@@ -56,6 +56,11 @@ public final class LiteV1Api {
             return new Answer(200, "", "", null, Map.of());
         }
 
+        /** Whether this is {@link #written}'s answer: a 200 with no body, no media type and no headers of its own. */
+        public boolean isWritten() {
+            return status == 200 && json.isEmpty() && bytes == null && contentType.isEmpty() && headers.isEmpty();
+        }
+
         /** The body as bytes: the binary body, else the text as UTF-8. */
         public byte[] body() {
             return bytes != null ? bytes : json.getBytes(java.nio.charset.StandardCharsets.UTF_8);
@@ -97,11 +102,24 @@ public final class LiteV1Api {
             return body;
         }
 
-        /** {@code routed}, the route's answer, with the body written to this response where the route wrote one. */
+        /** {@code routed}, the route's answer, with the body written to this response where the route wrote one: a
+         *  refusal stands (the held body dropped); a route that answered {@link Answer#written} with no body opened, or
+         *  opened one and answered a body of its own too, is refused by name (G7: neither is guessed at). */
         public Answer answer(Answer routed) {
             String type = contentType;
-            return type == null || routed.status() != 200 ? routed
-                    : new Answer(200, "", type, body.toByteArray(), headers);
+            if (type == null) {
+                if (routed.isWritten()) {
+                    throw new IllegalStateException("a route answered that it wrote its body, and opened none");
+                }
+                return routed;
+            }
+            if (routed.status() != 200) {
+                return routed;
+            }
+            if (!routed.isWritten()) {
+                throw new IllegalStateException("a route wrote a body and answered a body of its own too");
+            }
+            return new Answer(200, "", type, body.toByteArray(), headers);
         }
     }
 

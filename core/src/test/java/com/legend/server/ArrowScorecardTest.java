@@ -73,12 +73,13 @@ final class ArrowScorecardTest {
             // across machines; the timed rows wait for the CI runner's).
             // Moved 2026-12-07 by P0's streamed answer (the server's Streamed response: query/run and legend-engine's
             // execute in Arrow written as the run makes them), five runs each: 1398, 2572-2573, 2 and 4. The two
-            // ratios pinned at 5 and 10, not 2 and 4: a socket's buffers differ by platform, and the plan's targets
-            // are 10 and 25.
+            // ratios pinned at the plan's targets, 10 and 25, not at what macOS measured (2026-12-07, the P0 audit's
+            // SHOULD-FIX 2): how far the server writes ahead and when its first byte lands depend on the platform's
+            // socket buffers (Linux's loopback autotunes to 4 MB of send buffer) -- PLATFORM_BOUND.
             "arrow.alloc_bytes_per_row", 1398,
             "arrow.alloc_x100_per_answer_byte", 2573,
-            "arrow.first_byte_x100", 5,
-            "arrow.run_ahead_x100", 10);
+            "arrow.first_byte_x100", 10,
+            "arrow.run_ahead_x100", 25);
 
     /** The plan's targets, printed beside each row (not gated: a target becomes the pin once a phase meets it). */
     static final Map<String, String> TARGETS = Map.of(
@@ -101,6 +102,10 @@ final class ArrowScorecardTest {
             "arrow.concurrent_x100", 15);
 
     private static final int SLACK = 2;
+
+    /** The rows pinned at the plan's target rather than at a measurement (their measure depends on the platform's
+     *  socket buffers): held to the target, never told to move toward a better measurement. */
+    private static final List<String> PLATFORM_BOUND = List.of("arrow.first_byte_x100", "arrow.run_ahead_x100");
 
     /** The rows a shared runner's clock decides: gated only where the pins were taken, Linux on x86_64. */
     private static final List<String> TIMED = List.of("arrow.speed_x100", "arrow.concurrent_x100");
@@ -216,21 +221,22 @@ final class ArrowScorecardTest {
     }
 
     /**
-     * THE CARD BITES: an answer copied five more times on its way out (a sink that copies each write five times, where
-     * the JIT cannot drop the copies) moves the allocation row past its pin's limit. Five copies, not one: today one
-     * copy is about 100 of the row's 2,900 per answer byte, inside its 10% tolerance; once the per-cell work goes (P2)
-     * one copy is the row's whole size, and this plant drops to one.
+     * THE CARD BITES: an answer copied eight more times on its way out (a sink that copies each write eight times,
+     * where the JIT cannot drop the copies) moves the allocation row past its pin's limit. Not one copy: today one copy
+     * is about 100 of the row's 2,573 per answer byte, inside its 10% tolerance (the per-cell work dominates the row);
+     * once that work goes (P2) one copy is the row's whole size, and this plant drops to one. Eight, not five: five
+     * cleared the limit by 9.5% (the P0 audit's SHOULD-FIX 2, 2026-12-07), eight by about 19%.
      */
     @Test
     void theCardBitesAPlantedCopy() throws Exception {
         String row = "arrow.alloc_x100_per_answer_byte";
         Integer pin = PINS.get(row);
-        long[] planted = allocation(Bench.request(model), () -> new Copying(5));
+        long[] planted = allocation(Bench.request(model), () -> new Copying(8));
         long measured = planted[0] * 100 / planted[1];
         long limit = limit(row, pin);
-        System.out.println("[scorecard] planted: five more copies of the answer -> " + row + " = " + measured
+        System.out.println("[scorecard] planted: eight more copies of the answer -> " + row + " = " + measured
                 + " (pin " + pin + ", limit " + limit + ")");
-        assertTrue(measured > limit, "a planted five copies of the answer stay inside the card's limit (" + measured
+        assertTrue(measured > limit, "a planted eight copies of the answer stay inside the card's limit (" + measured
                 + " <= " + limit + "): the allocation row does not see copies");
     }
 
@@ -303,7 +309,7 @@ final class ArrowScorecardTest {
                 if (measured > limit) {
                     failures.add(row + ": " + measured + " is worse than its pin " + pin + " (limit " + limit
                             + "): the build diverges from the outcome '" + TARGETS.get(row) + "'");
-                } else if (measured * 100 < pin * 85L) {
+                } else if (measured * 100 < pin * 85L && !PLATFORM_BOUND.contains(row)) {
                     moves.add(row + ": " + measured + " is more than 15% better than its pin " + pin
                             + ": move the pin, with a dated line");
                 }

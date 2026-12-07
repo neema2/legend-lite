@@ -112,8 +112,10 @@ WATCHED = {
     # the Java-eval ledger's named residue, file by file
     "core/src/test/java/com/legend/JavaEvalLedgerTest.java": ["EVICT_SIZE"],
     # the Arrow scorecard's pins (docs/ARROW_DATA_PATH_PLAN_2026_12_06.md section 3, 2026-12-07): each lower is better;
-    # one raised loosens the card
-    "core/src/test/java/com/legend/server/ArrowScorecardTest.java": ["PINS"],
+    # one raised loosens the card, as does a tolerance or the slack raised, or a row made timed (the P0 audit's
+    # SHOULD-FIX 7, 2026-12-07); the capped heap's pin, PASSES, likewise
+    "core/src/test/java/com/legend/server/ArrowScorecardTest.java": ["PINS", "TOLERANCE_PERCENT", "SLACK", "TIMED"],
+    "core/src/test/java/com/legend/server/ArrowScorecardHeapTest.java": ["PASSES"],
     # the GUARD stream's pins (section C, 2026-11-17)
     "core/src/test/java/com/legend/TerminalRowsFrozenTest.java": ["TERMINAL"],
     # (HookLambdasTest's TWO_FORM_CALLERS: deleted 2026-12-04 by build 4 of the one-edition program, 92e780c, with

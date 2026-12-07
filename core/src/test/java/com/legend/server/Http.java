@@ -42,11 +42,19 @@ final class Http {
      *  bytes read so far after each read, on this thread (a slow reader waits inside it). */
     static Response post(int port, String path, String body, java.util.function.@com.legend.base.Nullable LongConsumer progress)
             throws IOException {
+        return post(port, path, body, progress, "HTTP/1.1", 300_000);
+    }
+
+    /** {@link #post(int, String, String, LongConsumer)} as {@code version} ({@code HTTP/1.1} or {@code HTTP/1.0}), a read
+     *  waiting at most {@code timeoutMillis}. An HTTP/1.0 body of no stated length ends when the connection closes: it
+     *  reads as whole, which is why the server holds an HTTP/1.0 client's answer whole. */
+    static Response post(int port, String path, String body, java.util.function.@com.legend.base.Nullable LongConsumer progress,
+            String version, int timeoutMillis) throws IOException {
         byte[] payload = body.getBytes(StandardCharsets.UTF_8);
         try (Socket socket = new Socket(InetAddress.getLoopbackAddress(), port)) {
-            socket.setSoTimeout(300_000);
+            socket.setSoTimeout(timeoutMillis);
             OutputStream out = socket.getOutputStream();
-            out.write(("POST " + path + " HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Type: application/json\r\n"
+            out.write(("POST " + path + " " + version + "\r\nHost: 127.0.0.1\r\nContent-Type: application/json\r\n"
                     + "Content-Length: " + payload.length + "\r\nConnection: close\r\n\r\n")
                     .getBytes(StandardCharsets.US_ASCII));
             out.write(payload);
@@ -61,6 +69,9 @@ final class Http {
             Map<String, String> headers = new LinkedHashMap<>();
             for (String h = line(in); h != null && !h.isEmpty(); h = line(in)) {
                 int colon = h.indexOf(':');
+                if (colon < 0) {
+                    throw new IOException("a header line with no colon: " + h);
+                }
                 headers.put(h.substring(0, colon).trim().toLowerCase(Locale.ROOT), h.substring(colon + 1).trim());
             }
             Body b = new Body(sent, progress);

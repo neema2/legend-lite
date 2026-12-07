@@ -12,16 +12,18 @@ short, no terminal chunk) and 7 (legend-engine's ARROW_IPC zstd frame states no 
 |---|---|---|---|
 | `arrow.alloc_bytes_per_row` | 1,563-1,564 | 1,398 | 1,398 |
 | `arrow.alloc_x100_per_answer_byte` | 2,876-2,877 | 2,572-2,573 | 2,573 |
-| `arrow.first_byte_x100` (first byte's share of one request's time) | 98 | 2 | 5 |
-| `arrow.run_ahead_x100` (the server's work done while a client that read 1 MB waits) | 99 | 4 | 10 |
+| `arrow.first_byte_x100` (first byte's share of one request's time) | 98 | 2 | 10 (the target: platform-bound) |
+| `arrow.run_ahead_x100` (the server's work done while a client that read 1 MB waits) | 99 | 4 | 25 (the target: platform-bound) |
 | `arrow.speed_x100` (one HTTP request over the raw JDBC read, same job) | 126-132 | 127-131 | reported (timed) |
 | `arrow.concurrent_x100` (four requests at once over four single ones) | 99-102 | 26 | reported (timed) |
 | `arrow.same_answer` (HTTP body = the in-process run's) | 1 | 1 | must be 1 |
-| `arrow.capped_heap_passes` (4,000,000 rows, 220,796,888 bytes of answer, 256 MB heap) | no: out of memory before the first byte | yes | yes |
+| `arrow.capped_heap_passes` (256 MB heap) | no: 4,000,000 rows through the route, out of memory before the first byte | yes: 10,000,000 rows, 553,656,128 bytes, through the server over a socket, in 11.8 s | yes |
 
   The two timed rows gate on Linux x86_64 once a CI run's numbers set their pins (not yet: no CI run). The card bites:
-  five extra copies of the answer planted in the sink move the allocation row to 3,073-3,377, past its limit in every
-  run (2,830 after P0). A heap reading of a held answer was 52 MB in four runs of eight and 0 in the other four (the
+  eight extra copies of the answer planted in the sink move the allocation row to 3,373, past its limit 2,830 (five
+  copies cleared it by 9.5%). Two deterministic tests hold what no ratio can: two requests meet inside a route
+  (`StreamedResponseTest.twoRequestsMeet`), and legend-engine's Arrow answer reaches its response in many writes
+  (`PureV1ApiTest.e8_executeArrow_isWrittenAsTheRunMakesIt`). A heap reading of a held answer was 52 MB in four runs of eight and 0 in the other four (the
   JDK's direct-buffer copy and the JIT's liveness), so back pressure is counted in allocation.
 - **The streamed answer.** lite's `query/run` in Arrow and legend-engine's execute in `ARROW_IPC` write each batch to
   the response as the run makes it (`LiteV1Api.Response`; the server's `LegendHttpServer.Streamed` holds the first 64
@@ -31,6 +33,10 @@ short, no terminal chunk) and 7 (legend-engine's ARROW_IPC zstd frame states no 
 - **The server's pool.** Each request on a bounded pool of platform threads (2 per core, at least 8) where every
   request ran on the JDK server's one dispatcher thread. The one race an audit of the server's shared state found, the
   LSP server's documents map, is handled one message at a time.
+- **The independent audit's fixes:** an HTTP/1.0 client's answer is held whole (no chunked body there, so a cut answer
+  would read as whole); the platform-bound pins at the plan's targets; the card's loosening knobs watched; a route that
+  answers `written()` without a body, or with a body of its own beside one, refused by name. Its other findings are the
+  plan's open items (P0 as built).
 - **Measured locally:** //core:census, //core:guardrails, //compatibility/test-runner:guardrails,
   //test-runner:guardrails, the two scorecard targets, //core:core_tests_server, //core:arrow_writer_test,
   //core:core_edge_tests, //compatibility/test-runner:tests, //engine-client:lite_api_server_test; //wasm:planner and

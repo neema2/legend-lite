@@ -216,7 +216,8 @@ class EdgeOnlyMembersTest {
             Map.entry("com.legend.arrowipc.ZstdFrame#writer(java.io.OutputStream)",
                     "2026-12-07: the zstd frame written as its content is, legend-engine's streamed ARROW_IPC answer (the"
                             + " Arrow data path's P0 and the user's decision 7); legend-engine's format, the edge its one"
-                            + " user, as ZstdFrame#of"),
+                            + " user, as ZstdFrame#of -- pinned beside ZstdFrame#of's ruling by the author, the user's"
+                            + " own ruling asked (the P0 audit's SHOULD-FIX 3)"),
             // (DataSize$TooLarge#characters() and #limitMegabytes(), the size limit's refusal's facts: the product reads
             // them since stage B's B1, 2026-11-20 -- a planned failure carries them, Failures.factOf -- so they are no
             // longer the edge's alone; a down move)
@@ -330,12 +331,8 @@ class EdgeOnlyMembersTest {
                     "2026-11-18: the server's mount context, lite's own"),
             // (LiteV1Api$Answer#bytes: the product answers with it again, train 19's host train; deleted 2026-12-07 with the
             // held Arrow answers it made, the Arrow data path's P0 -- a binary answer is the canonical constructor's)
-            Map.entry("com.legend.server.LiteV1Api$Buffered#<init>()",
-                    "2026-12-07: an answer held whole, the response of a host with no stream of its own (the Arrow"
-                            + " data path's P0: the server streams); the edge's browser route and its pure/v1 route's"
-                            + " callers hold whole answers, and a response the edge made would be a hook"),
-            Map.entry("com.legend.server.LiteV1Api$Buffered#answer(com.legend.server.LiteV1Api$Answer)",
-                    "2026-12-07: an answer held whole, as LiteV1Api$Buffered#<init>()"),
+            // (LiteV1Api$Buffered's constructor and answer: pinned 2026-12-07 and unpinned the same day, the product's
+            // server holding an HTTP/1.0 client's answer whole with them -- the P0 audit's MUST-FIX 1)
             Map.entry("com.legend.server.LiteV1Api$Runner#run(com.legend.TypedQuery, java.lang.String, com.legend.result.Output)",
                     "2026-11-18: lite v1's own answer and runner seams"),
             // (ModelInput$Data#model, ModelInput$Text#code: gone 2026-11-18 with the type to the edge, J40.ModelInput)

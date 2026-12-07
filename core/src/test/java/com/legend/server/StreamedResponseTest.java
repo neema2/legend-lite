@@ -24,7 +24,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * writes a body of a size it is asked, and fails where it is asked. A body that ends within the bytes the server holds
  * goes with its length; a longer one goes chunked as it is written; a failure while the body is held is answered as
  * the route's refusal; a failure after the body has started to go cuts it short, with no terminal chunk (the user's
- * ruling of 2026-12-07, the plan's decision 4).
+ * ruling of 2026-12-07, the plan's decision 4). An HTTP/1.0 client's answer is held whole (no chunked body there to
+ * cut). And the server answers requests at once, on its pool: two requests meet inside a route.
  */
 final class StreamedResponseTest {
 
@@ -55,10 +56,33 @@ final class StreamedResponseTest {
         }
     };
 
+    /** Requests that meet: each waits, at most ten seconds, for the other to arrive. */
+    private static final java.util.concurrent.CountDownLatch MEET = new java.util.concurrent.CountDownLatch(2);
+
+    /** {@code /test/meet}: "met" when another request reached the route while this one waited, else "alone". */
+    private static final LegendHttpServer.Routes MEETING = new LegendHttpServer.Routes() {
+        @Override
+        public String prefix() {
+            return "/test/meet";
+        }
+
+        @Override
+        public LiteV1Api.Answer answer(String method, String path, String rawQuery, String body,
+                LiteV1Api.Response response) {
+            MEET.countDown();
+            try {
+                return new LiteV1Api.Answer(200, MEET.await(10, java.util.concurrent.TimeUnit.SECONDS) ? "met" : "alone");
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return new LiteV1Api.Answer(500, "interrupted");
+            }
+        }
+    };
+
     @BeforeAll
     static void start() throws IOException {
         server = new LegendHttpServer(0, java.net.InetAddress.getLoopbackAddress(), LegendHttpServer.Origins.LOOPBACK,
-                null, LegendHttpServer.NO_SOURCES, context -> List.of(STREAM));
+                null, LegendHttpServer.NO_SOURCES, context -> List.of(STREAM, MEETING));
         server.start();
     }
 
@@ -126,5 +150,40 @@ final class StreamedResponseTest {
         assertFalse(r.complete(), "a cut answer has no terminal chunk");
         // and the server goes on serving
         assertTrue(get(100, false).complete());
+    }
+
+    @Test
+    @DisplayName("an HTTP/1.0 client's answer is held whole: its length stated, and a failure past the held bytes still"
+            + " the route's refusal (HTTP/1.0 has no chunked body, so a cut answer would read as whole)")
+    void anHttp10AnswerIsHeldWhole() throws IOException {
+        int size = 5 * LegendHttpServer.Streamed.HELD + 123;
+        Http.Response whole = Http.post(server.getPort(), "/test/stream?size=" + size, "", null, "HTTP/1.0", 60_000);
+        assertEquals(200, whole.status());
+        assertEquals(String.valueOf(size), whole.headers().get("content-length"));
+        assertNull(whole.headers().get("transfer-encoding"));
+        assertEquals("streamed", whole.headers().get("x-test"));
+        assertEquals(crc(size), whole.crc());
+        Http.Response failed = Http.post(server.getPort(), "/test/stream?size=" + size + "&fail", "", null, "HTTP/1.0",
+                60_000);
+        assertEquals(422, failed.status(), failed.text());
+        assertTrue(failed.text().contains("the run failed after " + size + " bytes"), failed.text());
+    }
+
+    @Test
+    @DisplayName("the server answers two requests at once: each meets the other inside the route (on the one dispatcher"
+            + " thread the second could not arrive while the first waited)")
+    void twoRequestsMeet() throws Exception {
+        String[] said = new String[2];
+        Thread other = Thread.ofPlatform().start(() -> {
+            try {
+                said[1] = Http.post(server.getPort(), "/test/meet", "", null).text();
+            } catch (IOException e) {
+                said[1] = e.toString();
+            }
+        });
+        said[0] = Http.post(server.getPort(), "/test/meet", "", null).text();
+        other.join();
+        assertEquals("met", said[0]);
+        assertEquals("met", said[1]);
     }
 }

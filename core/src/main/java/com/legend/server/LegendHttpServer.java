@@ -371,11 +371,11 @@ public class LegendHttpServer {
             // decodes its own segments (SavedQueries' and SavedCubes' ids), so an encoded "../" stays one segment, a
             // refused id (#81's saved-pages test); the DECODED path for every other module, as pure/v1's handler read it
             // (the D part 1 audit's nit, 2026-11-15: a percent-encoded pure/v1 path 404ed)
-            Streamed response = new Streamed(exchange);
+            LiteV1Api.Response response = Streamed.of(exchange);
             LiteV1Api.Answer answer = module.answer(exchange.getRequestMethod(), module.rawPath()
                     ? exchange.getRequestURI().getRawPath() : exchange.getRequestURI().getPath(),
                     exchange.getRequestURI().getRawQuery(), body, response);
-            if (answer.status() == 204 && !response.opened()) {
+            if (answer.status() == 204 && !(response instanceof Streamed s && s.opened())) {
                 answer.headers().forEach((k, v) -> exchange.getResponseHeaders().add(k, v));
                 exchange.sendResponseHeaders(204, -1);
                 exchange.close();
@@ -386,25 +386,44 @@ public class LegendHttpServer {
     }
 
     /**
-     * An answer sent: a streamed one's body finished ({@link Streamed}), any other in one piece. A streamed answer that
-     * failed is answered as its refusal while none of its body has gone, and cut short once some has: the handler
-     * throws with its write unfinished, which the JDK's server answers by closing the connection with no terminal chunk
-     * (sun.net.httpserver.ServerImpl.Exchange#run), so no client takes the part for the whole (the user's ruling of
-     * 2026-12-07, the plan's decision 4).
+     * An answer sent: a streamed one's body finished ({@link Streamed}), a held one ({@link LiteV1Api.Buffered}: an
+     * HTTP/1.0 client's) and any other in one piece. A streamed answer that failed is answered as its refusal while none
+     * of its body has gone, and cut short once some has: the handler throws with its write unfinished, which the JDK's
+     * server answers by closing the connection with no terminal chunk (sun.net.httpserver.ServerImpl.Exchange#run), so
+     * no HTTP/1.1 client takes the part for the whole (the user's ruling of 2026-12-07, the plan's decision 4). A route that answered {@link LiteV1Api.Answer#written} with no body
+     * opened, or opened one and answered a body of its own, is refused by name.
      */
-    static void respond(HttpExchange exchange, LiteV1Api.Answer answer, Streamed response) throws IOException {
-        if (!response.opened()) {
-            answer.headers().forEach((k, v) -> exchange.getResponseHeaders().add(k, v));
-            sendResponse(exchange, answer.status(), answer.body(), answer.contentType());
+    static void respond(HttpExchange exchange, LiteV1Api.Answer answer, LiteV1Api.Response response)
+            throws IOException {
+        if (response instanceof LiteV1Api.Buffered whole) {
+            sendWhole(exchange, whole.answer(answer));
+            return;
+        }
+        Streamed streamed = (Streamed) response;
+        if (!streamed.opened()) {
+            if (answer.isWritten()) {
+                throw new IllegalStateException("a route answered that it wrote its body, and opened none");
+            }
+            sendWhole(exchange, answer);
         } else if (answer.status() == 200) {
-            response.finish();
-        } else if (!response.committed()) {
-            answer.headers().forEach((k, v) -> exchange.getResponseHeaders().add(k, v));
-            sendResponse(exchange, answer.status(), answer.body(), answer.contentType());
+            if (!answer.isWritten()) {
+                throw new IllegalStateException("a route wrote a body and answered a body of its own too");
+            }
+            streamed.finish();
+        } else if (!streamed.committed()) {
+            sendWhole(exchange, answer);
         } else {
+            // (no line of the server's own: stderr's prints are frozen until the trace switchboard exists,
+            // ObservabilityGuardrailTest; the JDK's server logs the throw at TRACE)
             throw new IOException("the answer failed after its first bytes were sent, cut short (" + answer.status()
                     + "): " + answer.json());
         }
+    }
+
+    /** An answer sent in one piece, its headers with it. */
+    private static void sendWhole(HttpExchange exchange, LiteV1Api.Answer answer) throws IOException {
+        answer.headers().forEach((k, v) -> exchange.getResponseHeaders().add(k, v));
+        sendResponse(exchange, answer.status(), answer.body(), answer.contentType());
     }
 
     /**
@@ -422,6 +441,18 @@ public class LegendHttpServer {
 
         Streamed(HttpExchange exchange) {
             this.exchange = exchange;
+        }
+
+        /**
+         * The response {@code exchange}'s answer is written to: streamed, or held whole for an HTTP/1.0 client. HTTP/1.0
+         * has no chunked body, so a streamed body there is ended by closing the connection, and an answer cut short
+         * would read as whole (the P0 audit's MUST-FIX 1, 2026-12-07: a proxy speaking HTTP/1.0 to its upstream, nginx's
+         * default, would hand its own client the part as the whole). Held whole, it goes with its length, as every
+         * answer went before P0.
+         */
+        static LiteV1Api.Response of(HttpExchange exchange) {
+            return "HTTP/1.0".equalsIgnoreCase(exchange.getProtocol()) ? new LiteV1Api.Buffered()
+                    : new Streamed(exchange);
         }
 
         @Override
@@ -543,7 +574,7 @@ public class LegendHttpServer {
             }
             String path = exchange.getRequestURI().getPath();
             // a streamed answer (query/run's Arrow) written to the response as the run makes it
-            Streamed response = new Streamed(exchange);
+            LiteV1Api.Response response = Streamed.of(exchange);
             LiteV1Api.Answer answer = "POST".equals(exchange.getRequestMethod())
                     ? LiteV1Api.route(path, body, runner, LiteV1Api.Models.COMPILED, response)
                     : LiteV1Api.refuse(LiteV1Api.Kind.REQUEST, "lite's operations take POST, not "

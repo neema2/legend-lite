@@ -118,20 +118,23 @@ number is an exact count, a ratio taken within one request, or a ratio against a
 |---|---|---|---|---|---|
 | `arrow.alloc_bytes_per_row` | heap bytes allocated per row | the route called on the test's own thread (Q4 keeps the whole run there), `getCurrentThreadAllocatedBytes`; no product hook | pin + 10% | 1,564 | 1,398 |
 | `arrow.alloc_x100_per_answer_byte` | the same per byte of the answer, x100 (the copies) | the same counter | pin + 10% | 2,877 | 2,573 |
-| `arrow.first_byte_x100` | time to the answer's first byte as a share of its last, x100, one HTTP request | within one request | pin + 15% or 2 | 98 | 2 (pinned 5) |
-| `arrow.run_ahead_x100` | back pressure: the share of the request's allocation the server has made while a client that read 1 MB waits, x100 | allocation counters, not the heap (a heap reading was 52 MB in four runs of eight and 0 in the others: the JDK's direct-buffer copy and the JIT) | pin + 10% or 2 | 100 | 4 (pinned 10) |
+| `arrow.first_byte_x100` | time to the answer's first byte as a share of its last, x100, one HTTP request | within one request | pin + 15% or 2 | 98 | 2 (pinned at the target, 10: platform-bound) |
+| `arrow.run_ahead_x100` | back pressure: the share of the request's allocation the server has made while a client that read 1 MB waits, x100 | allocation counters, not the heap (a heap reading was 52 MB in four runs of eight and 0 in the others: the JDK's direct-buffer copy and the JIT) | pin + 10% or 2 | 100 | 4 (pinned at the target, 25: Linux's socket buffers autotune larger than macOS's) |
 | `arrow.speed_x100` | one HTTP request's time over the raw JDBC read of the same rows, x100 | same job, median of 5 | timed: gated on Linux x86_64 once the CI runner's numbers set the pin | 126-132 | 128-131 |
 | `arrow.concurrent_x100` | four requests at once over four single ones, x100 | same job | timed, as speed | 99-102 | (after the server's pool) |
 | `arrow.same_answer` | the HTTP answer byte for byte the in-process run's | same job | must be 1 | 1 | 1 |
-| `arrow.capped_heap_passes` | 4,000,000 rows (221 MB of answer) in a 256 MB heap | its own target | the pin, either way | no (out of memory) | yes |
+| `arrow.capped_heap_passes` | 10,000,000 rows (about 552 MB of answer, twice the heap) asked of the server over a socket, in a 256 MB heap | its own target | the pin, either way | no (out of memory; measured at 4,000,000 rows through the route) | yes |
 
 The speed row's reference is the raw JDBC read of the same rows in the same JVM (a getter per cell), not DuckDB's own
 Arrow export as first written here: the export needs a Java Arrow library or a Python step in the same job. From P2
 the reference becomes lite's own ADBC pull with no writer, which is DuckDB's export.
 
-**The card bites** (`theCardBitesAPlantedCopy`): five extra copies of the answer, planted in the sink, move the
-allocation row past its limit in every run. One copy does not: per-cell work dominates the row today (one copy is
-about 100 of its 2,573), so the plant drops to one when P2 removes the per-cell work.
+**The card bites** (`theCardBitesAPlantedCopy`): eight extra copies of the answer, planted in the sink, move the
+allocation row past its limit in every run (five cleared it by 9.5%, too thin for another platform's JIT). One copy
+does not: per-cell work dominates the row today (one copy is about 100 of its 2,573), so the plant drops to one when
+P2 removes the per-cell work. Beside the card, two deterministic tests hold the outcomes no ratio can: the server
+answers two requests at once (`StreamedResponseTest.twoRequestsMeet`), and legend-engine's Arrow answer is written in
+many writes as the run makes it (`PureV1ApiTest.e8_executeArrow_isWrittenAsTheRunMakesIt`).
 
 **Where it runs.**
 - Every pull request and push to `main`: the `perf` lane (`.github/workflows/gates-run.yml`, gate.yml's list, and the
@@ -146,8 +149,9 @@ about 100 of its 2,573), so the plant drops to one when P2 removes the per-cell 
 the test's outputs. A row worse than its limit fails the lane and names the outcome it diverges from; a row more than
 15% better than its pin prints the pin to move. Not built: the card in the CI job's summary.
 
-**The pins** are a constant of the test (`ArrowScorecardTest.PINS`), watched by `tools/guards/shrink_only.py`: a
-raised pin needs a dated line. A pin new at the head is not checked, and CI runs the merge-base's copy of the script,
+**The pins** are a constant of the test (`ArrowScorecardTest.PINS`), watched by `tools/guards/shrink_only.py` with
+the card's other loosening knobs (`TOLERANCE_PERCENT`, `SLACK`, `TIMED`, the heap test's `PASSES`): a raised pin needs
+a dated line. A pin new at the head is not checked, and CI runs the merge-base's copy of the script,
 so the watch bites from the change after this one lands.
 
 **Black box first.** The timed rows are measured at the HTTP boundary, so the same harness answers spike S4 (the JDK
@@ -206,6 +210,24 @@ numbers in `docs/GATES.md`, 2026-12-07).** Items 1-6 built; item 7 (the optional
   answers is the product's (`LiteV1Api.Buffered`, pinned as edge-only with its reason). `LiteV1Api.route` takes the
   response (its four-argument form and `Answer.bytes` deleted). `HostAnswers.arrowAnswer` uses the same frame shape
   through `ZstdFrame.of`. The scorecard has no switches (a harness property is a switch by another road).
+- The independent audit of P0 (2026-12-07), its findings and what became of them:
+  - MUST-FIX 1, fixed: an HTTP/1.0 client has no chunked body, so a streamed answer cut short would read as whole (a
+    proxy speaking HTTP/1.0 upstream, nginx's default, would pass the part on as the whole). The server holds an
+    HTTP/1.0 client's answer whole (`LegendHttpServer.Streamed.of`), as before P0.
+  - SHOULD-FIX 2, fixed: the two platform-bound rows pinned at the plan's targets; the bite widened to eight copies.
+  - SHOULD-FIX 3, the user's: `LiteV1Api.Response` (the server's and the held answer's implementations) is a type whose
+    implementation differs by host, not by audience; and `ZstdFrame#writer` is pinned in `EdgeOnlyMembersTest`'s
+    `READ_API` beside `ZstdFrame#of`'s ruling, by the author.
+  - SHOULD-FIX 4, fixed: the overlap and the edge's streaming each held by a test; the heap test through the server at
+    10,000,000 rows.
+  - SHOULD-FIX 5 and 6, open (below, items 1-4).
+  - SHOULD-FIX 7, fixed: the card's tolerances, slack, timed rows and the heap pin watched.
+  - NITs: a route that answers `written()` with no body opened, or opens one and answers a body of its own, is refused
+    by name. Not done: a cut answer is logged only by the JDK server, at TRACE (stderr's prints are frozen until the
+    trace switchboard exists, ObservabilityGuardrailTest); a client's disconnect mid-stream is still
+    classified `internal` with its stack trace printed; two LSP `didChange`s on two connections may apply out of
+    order (no version check); an `Error` escaping a handler leaves its client waiting (worse before: it killed the one
+    thread).
 - Open items found while building it, for the user:
   1. A request on a kept (in-memory) database holds its session's lock while its answer streams, so a slow or stalled
      client holds that database for every other request. Before P0 the lock was released before the answer was sent.
@@ -215,6 +237,9 @@ numbers in `docs/GATES.md`, 2026-12-07).** Items 1-6 built; item 7 (the optional
   3. The JDK server has no response timeout by default (`sun.net.httpserver.ServerConfig`, `DEFAULT_MAX_RSP_TIME = -1`,
      "forever"; the property `sun.net.httpserver.maxRspTime` sets one), so a client that stops reading holds its
      thread, and with item 1 its database.
+  4. The answers still held whole (every JSON answer, `query/run`'s and pure/v1's) now run up to the pool's size at
+     once, where the one thread held one at a time: peak memory is a held answer times the pool. Until JSON streams, a
+     bound on concurrent held answers would cap it.
 
 ### P1. Spikes (measure only; run in parallel; nothing lands)
 
