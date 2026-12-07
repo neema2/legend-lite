@@ -49,6 +49,11 @@ same uncommitted probes: a count of the statements JDBC sent, and a print of the
 are byte-identical to `main`'s, every PCT ledger matches, and the statement counts are equal to the flip's to the
 statement. The deletion moves nothing beyond what un-fusing moved.
 
+**The runner's tests on the deletion (`f548b7ba`)**: 9 of 11 targets pass. `runner_tests_testplan` fails on the same two
+`AssertBarTest` pins as above. `runner_tests_testexec` fails on one hand-built plan:
+`TestRunTest#aConstantHostVerdictGetsItsSidesUnderTheDatabaseJudge` puts a host-judged verdict inside a database-judged
+plan. Part 2 makes the planner never produce that plan, and the deletion removes the runner's path for it.
+
 **Not run:** PCT channel B in legend-pure's edition (`//pct:pct_channel_b_<suite>`). Part 1 reaches the host judge
 there too: the census's M1 counts 22 "not asked" bodies.
 
