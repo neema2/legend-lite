@@ -203,6 +203,13 @@ The orchestrator keeps it. A step's state changes here in the commit that change
 ## What "done" means for each goal
 
 
+- **The user's ruling of 2026-12-07 ~12:50Z, on the placement pass's `==` row:** "Legend-pure we should only care
+  about compiled". legend-pure's meaning is compiled legend-pure's (`CompiledSupport`), never the interpreter's. So
+  `1 == 1D` outside a store query is true in compiled legend-pure (`CompiledSupport.eq(Number,Number)`, lines
+  994-1011), legend-engine 4.145.0 (asked of the engine runner) and lite alike: no register row. A follow-up, for a
+  later train: every row, edition row and register entry that took legend-pure's answer from its interpreter (for
+  one, `EqualityUtilities.eq`; S460's `eq(1, 1D)`; legend-pure's door's cross-type `==`) is read again against compiled
+  legend-pure, and what moves is measured before anything is built.
 - **The user's rulings of 2026-12-07 ~10:20Z, on the six questions of the map of the 140** ("Okay on the 6", to the
   orchestrator's answers to the user's questions on each):
   1. The result writer: its plumbing (columns, batch, end) is the product's, the same for every asker; each door's
