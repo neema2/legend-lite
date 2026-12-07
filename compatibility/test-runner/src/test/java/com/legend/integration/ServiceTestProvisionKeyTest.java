@@ -211,12 +211,10 @@ class ServiceTestProvisionKeyTest {
      *  of the load, its rows a content blob (B2b, 2026-11-11: until then {@code SeedTexts}, texts) -- and nowhere
      *  else. */
     @org.junit.jupiter.api.Test
-    void underTheEdgeTheSuitesDataIsALoadAndTheRefereesCopyAlone() {
+    void underTheEdgeTheSuitesDataIsALoadAlone() {
         String json;
         try (ServiceTestRunner r = runner(Compiler.compileModel(MODEL))) {
-            json = r.planJson(service("local::ServiceA"), "suiteA", "readsA", com.legend.testdoor.ExecuteOptions.recording(
-                    new com.legend.compat.CompatEdge(new com.legend.compat.RawLedger.Recorder(),
-                            com.legend.executionplan.DataStores.none()), com.legend.executionplan.DataStores.none()));
+            json = r.planJson(service("local::ServiceA"), "suiteA", "readsA", com.legend.testdoor.ExecuteOptions.hostJudged(com.legend.executionplan.DataStores.none()));
         }
         com.legend.json.Json.Obj plan = (com.legend.json.Json.Obj) com.legend.json.Json.parse(json,
                 new com.legend.json.Json.Config(com.legend.executionplan.PlanJson.MAX_DEPTH));
@@ -224,12 +222,11 @@ class ServiceTestProvisionKeyTest {
         find(plan, "", false, where);
         org.junit.jupiter.api.Assertions.assertTrue(where.stream().anyMatch(ServiceTestProvisionKeyTest::inLoadSteps),
                 json);
-        // the edge's record alone beside the loads: its copy's bundle, pinned to that field (the re-audit's small item,
-        // 2026-11-09: until then any string under the extensions passed)
+        // the suite's row in the loads alone: no copy of the referee's beside them (the referee spike of 2026-12-07:
+        // until then the edge's copy's bundle rode the plan's extensions, its row a second time)
         org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(), where.stream()
-                .filter(w -> !inLoadSteps(w) && !(w.startsWith("outside:/extensions/byStep/") && w.contains("/content/")))
-                .toList(), "the suite's row outside a load's steps and the edge's copy's bundle: " + json);
-        org.junit.jupiter.api.Assertions.assertTrue(json.contains("\"refereeLoad\""), "the edge's copy: " + json);
+                .filter(w -> !inLoadSteps(w)).toList(), "the suite's row outside a load's steps: " + json);
+        org.junit.jupiter.api.Assertions.assertFalse(json.contains("\"refereeLoad\""), "no referee's copy: " + json);
     }
 
     /** Whether {@code where} (a {@link #find} path) is inside a load node's steps. */

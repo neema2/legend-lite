@@ -91,8 +91,7 @@ class GeneratedTestDataPrintingTest {
         }
         assertEquals(List.of("assertEquals true"), run(backend, ctx, body("default\nEVENT\nID,STAMP\n"
                 + "1,2020-01-02 03:04:05\n2,---null---\n-----\n"),
-                ExecuteOptions.recording(new com.legend.compat.CompatEdge(new com.legend.compat.RawLedger.Recorder(),
-                        com.legend.executionplan.DataStores.none()), com.legend.executionplan.DataStores.none())
+                ExecuteOptions.hostJudged(com.legend.executionplan.DataStores.none())
                         .withJudgeMode(judge), com.legend.testing.EdgeDoors.PURE),
                 what + " compat");
     }

@@ -784,12 +784,12 @@ class DataDeliveryMatrixTest {
             Outcome copy = attempt(() -> {
                 ModelContext ctx = Compiler.compileModel(TYPES_MODEL.formatted(DatabaseType.DuckDB, localH2(
                         "testDataSetupCSV: 'default\\nTYPES\\n" + TYPES_CSV + "'")));
-                // (the referee's copy made by the test runner since step 9's S7, 2026-11-30: testplan.RefereeCopy)
+                // (the referee's copy made by the test runner from step 9's S7, 2026-11-30, testplan.RefereeCopy, until the
+                // referee spike of 2026-12-07: the referee reads the seed planned for its own H2, as its twin plans it)
                 java.util.List<com.legend.setup.CsvSeed.Step> declared = com.legend.setup.CsvSeed.declaredSteps("x::RT",
-                        ctx, com.legend.database.Databases.dialect(DatabaseType.DuckDB));
-                java.util.function.Supplier<com.legend.setup.LoadSteps> copyOf = com.legend.testplan.RefereeCopy.of(
-                        declared, com.legend.setup.CsvSeed.planned(declared,
-                                com.legend.database.Databases.dialect(DatabaseType.DuckDB)));
+                        ctx, com.legend.database.Databases.dialect(DatabaseType.H2));
+                java.util.function.Supplier<com.legend.setup.LoadSteps> copyOf = () -> com.legend.setup.CsvSeed.planned(
+                        declared, com.legend.database.Databases.dialect(DatabaseType.H2));
                 try (Connection c = session(DatabaseType.H2)) {
                     try (java.sql.Statement st = c.createStatement()) {
                         com.legend.setup.LoadSteps refereeCopy = copyOf.get();
