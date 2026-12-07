@@ -186,9 +186,9 @@ Goal 2, the one-seam guard (calls from outside a hook's place / flags / hook typ
 | `main` (3b336f7c) | 166 | 4 | 22 | 64 / 35 (8 existing reads not counted) |
 | + B1a (#159, open) | 166 | 4 | 22 | 70 / 39 (the 8 counted, 1 deleted) |
 | + PlanStyle (built, on B1a) | 164 | 4 | 22 | 48 / 17 |
-| B1b (built, on B1a, without PlanStyle) | 140 | 4 | 22 | 64 / 14 |
+| B1b (built, on B1a, without PlanStyle) | 140 | 4 | 22 | 64 / 34 (20 of them PlanStyle's) |
 
-The three together are measured once B1b merges PlanStyle's head. The 140 left are not yet mapped to roadmap steps (a gap: the guard's own report gives the list).
+The three together are measured once B1b merges PlanStyle's head. Expected from the ledgers' rows: 12 edition reads left outside the compiler, every one a door or its rows naming the code's edition (`Compiler` and `server.LiteV1Planning` lite's, `edge.*` legend-engine's and legend-pure's) -- nothing after the type-checker reads the edition. The 140 left are not yet mapped to roadmap steps (a gap: the guard's own report gives the list).
 
 Goal 3, the census's eight steps: 2, 3 (but F9a, F9b, F10a), 4 and 6's first part are on `main`; 1 is folded into every step; 5, 6's rest, 7 and 8 remain, with B3.
 
