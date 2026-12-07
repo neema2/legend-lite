@@ -148,7 +148,7 @@ What the spikes found in the product (to `FOLLOW-UPS-ALL.md`; each posted to the
 - A3: the referee's first leniencies (PR #155, 99f02ac7; main's CI at 99f02ac7 55/55 green, read 21:51Z).
 - Step 0: the one-seam guard pinned (PR #156, 0d595e79): calls from outside a hook's place 166, flags 4, hook types 22.
 - A2: the planner stops asking "is this a test?" (PR #157, bd53fe44; every lane and the heavy round on main bd53fe44 clean).
-- A1: two judges for lite's own tests, fallbacks into refusals (PR #158, 3b336f7c; every lane and the heavy round on its head 8ea1b8ca clean).
+- A1: two judges for lite's own tests, fallbacks into refusals (PR #158, 3b336f7c; every lane and the heavy round on its head 8ea1b8ca clean; main's CI at 3b336f7c 58/58 green, read 01:53Z on 2026-12-07).
 
 ## Not in these goals, and parked
 
