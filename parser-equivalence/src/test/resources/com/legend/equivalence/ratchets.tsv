@@ -75,4 +75,4 @@
 # own_corpus.matched 3450 -> 3456 (2026-12-06, A1's both-judges build, measured by //parser-equivalence:update_ratchets): ServiceTestUnjudgedAssertionTest's model (local::P, DB, M, Conn, RT, S); a floor rising, the user's standing word of 2026-11-24 ("parser bumps are always okay"); UP)
 # own_corpus.matched 3456 -> 3457 (2026-12-07, B1a of the one-edition program, measured by //parser-equivalence:update_ratchets): EngineToOneOfNothingTest's model (t::DB, its classes, mapping, connection and runtime, one text block); a floor rising, the user's standing word of 2026-11-24 ("parser bumps are always okay"); UP)
 mutation.deck	950
-own_corpus.matched	3457
+own_corpus.matched	3458

@@ -547,8 +547,10 @@ public final class BodyDriver {
         // unlowerable diagnostic); engine parity is the statement's inertness
         m.put(com.legend.builtin.NativeFn.Effect.PRINTLN.fqn(),
                 (body, nc, env) -> new TypedSide.Scalar(null, "String"));
-        // (connectionByElement's arm, a side of no value: deleted 2026-12-07, the backfill fixes -- an orchestration
-        // handle, refused by name by the side's planner, ProductStatements.notAHandle, as a Prepared.Handle is)
+        // connectionByElement: an orchestration handle, refused by name by the side's planner (ProductStatements
+        // .notAHandle); its arm answered a side of no value until the backfill fixes, 2026-12-07
+        m.put(com.legend.builtin.NativeFn.Effect.CONNECTION_BY_ELEMENT.fqn(), (body, nc, env) -> {
+            throw new IllegalStateException("'" + nc.callee().qualifiedName() + "': a handle the planner refuses"); });
         return java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(m));
     }
 

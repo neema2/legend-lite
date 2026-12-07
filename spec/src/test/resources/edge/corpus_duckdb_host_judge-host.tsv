@@ -4641,7 +4641,7 @@ meta::relational::tests::query::openvariables::testExistsOpenVariable	2	meta::re
 meta::relational::tests::query::openvariables::testGroupOpenVariable	0	meta::pure::functions::asserts::assertSize	PASS
 meta::relational::tests::query::openvariables::testGroupOpenVariable	1	meta::pure::functions::asserts::assertEquals	PASS
 meta::relational::tests::query::openvariables::testGroupOpenVariable	2	meta::relational::functions::asserts::assertSameSQL	PASS
-meta::relational::tests::query::paginate::testPaginatedByVendor	0	meta::pure::functions::asserts::assertEquals	PASS
+meta::relational::tests::query::paginate::testPaginatedByVendor	0	meta::pure::functions::asserts::assertEquals	FAIL	AssertFailed: assertEquals (sql-text, oracle declined: a page of a sorted input whose sort keys are not columns of its output: which rows the page holds is defined, and the referee cannot tell which)
 meta::relational::tests::query::qualifier::advanced::filterAbstractPropertyWithConditionOnLeftAndRightTable	0	meta::pure::functions::asserts::assertSize	PASS
 meta::relational::tests::query::qualifier::advanced::filterAbstractPropertyWithConditionOnLeftAndRightTable	1	meta::relational::functions::asserts::assertSameSQL	PASS
 meta::relational::tests::query::qualifier::advanced::filterAbstractPropertyWithConditionOnRightTableExistsExpression	0	meta::pure::functions::asserts::assertSize	PASS

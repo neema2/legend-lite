@@ -240,8 +240,7 @@ is the one the earlier audit's scenario described (said here by the build audit'
 |---|---|---|
 | `CoreContractLedgerTest.CONTRACT_MEMBERS` | 1,398 | 1,396 (D, dated) |
 | `MinimalCorpusTest.PAGE_VERDICTS` page-keys-unmappable | 1 | 0 (C, dated); the entry deleted (section 6) |
-| `CoreContractLedgerTest.CONTRACT_MEMBERS` (section 6) | 1,396 | 1,395 (dated) |
-| `SystemJavaEvalLedgerTest` `BodyDriver.java` (section 6) | 489 | 487 (dated) |
+| `parser-equivalence` `ratchets.tsv` `own_corpus.matched` (section 6) | 3,457 | 3,458 (a match more; regenerated) |
 
 No pin moved up.
 
@@ -364,9 +363,20 @@ a cut tie (S131). "Project the tie keys into our population" is a follow-up (sec
   region (section B), piece 2b's "by one" now "by two", the `-Dlegend.test.judge` note (section 1).
 - `FrameBoundaryTest`'s javadoc no longer credits legend-engine with the `true` answer (item H).
 - `PAGE_VERDICTS["page-keys-unmappable"]` deleted (a kind with no entry is held at 0).
-- D's `connectionByElement`: refused by name (`ProductStatements.notAHandle` asks `handle()`), its `BodyDriver` arm
-  deleted (two lines). `TestDoorTest.aJudgesSideThatIsAHandleIsRefusedByName`, both judges, both kinds of handle.
-  Pins down: `CoreContractLedgerTest.CONTRACT_MEMBERS` 1,396 -> 1,395 (`NativeFn$Effect#CONNECTION_BY_ELEMENT`),
-  `SystemJavaEvalLedgerTest` `BodyDriver.java` 489 -> 487.
+- D's `connectionByElement`: refused by name (`ProductStatements.notAHandle` asks `handle()`).
+  `TestDoorTest.aJudgesSideThatIsAHandleIsRefusedByName` covers both judges and both kinds of handle.
+  Its `BodyDriver` effect arm, which answered a null, now throws: a lite bug if reached.
+  The arm is kept because `NativeRegistryGovernanceTest` holds every EFFECT row to a registered arm.
+  Deleting the arm, as first done, turned `//test-runner:runner_tests_root` red in the final round.
+  No pin moves: `CONTRACT_MEMBERS` stays 1,396 and `BodyDriver.java` stays 489.
+  (The first fix moved both down, to 1,395 and 487; both are restored.)
   The answer that moves: a judge's side over `connectionByElement`, a null (`assertEquals($c, $c)` passed) -> refused,
   "a meta::core::runtime::Connection (an orchestration handle) answered by a query: it has no value a plan can answer".
+- The final round's goldens:
+  - `native-claims.tsv`: `toOne(values, message)`'s claimants no longer list `EngineEditionRows`, whose comment no
+    longer names the form in the scanned words.
+  - The edge corpus goldens (both lanes): `testPaginatedByVendor` PASS -> FAIL, "oracle declined: a page of a sorted
+    input whose sort keys are not columns of its output". This is item C's own move, already in the rosters.
+    The build left the edge golden unregenerated (`//spec:update_edge_corpus_{duckdb,h2}_1_test` red at bce3e2c2).
+  - `own_corpus.matched` 3,457 -> 3,458: the own-corpus parse matched one more file on this head (a floor, rising: one more parse matched; which file was not traced).
+
