@@ -1,0 +1,41 @@
+# 2026-12-07 — The Arrow data path's P0: the scorecard on every CI run, the answer streamed, the server's thread pool
+
+Branch `claude/byte-stream-arrow-plan-643271`; the plan `docs/ARROW_DATA_PATH_PLAN_2026_12_06.md` (sections 3 and 4);
+commits a029bd9b6c (the scorecard) and 72263a1552 (the streamed answer and the pool). The user's rulings of
+2026-12-07: decision 2 (the JDK server now, Jetty after spike S4), 4 (a failure after the answer's first bytes cuts it
+short, no terminal chunk) and 7 (legend-engine's ARROW_IPC zstd frame states no content size).
+- **The scorecard, a new lane (`//gates:perf`: `//core:arrow_scorecard_test`, `//core:arrow_scorecard_heap_test`),**
+  lite's `query/run` in Arrow over a generated DuckDB relation of 1,000,000 rows (the seam benchmark's five columns),
+  measured on macOS arm64, every number below repeated in five to eight runs:
+
+| Row | main (e515db55f5) | after P0 | pin |
+|---|---|---|---|
+| `arrow.alloc_bytes_per_row` | 1,563-1,564 | 1,398 | 1,398 |
+| `arrow.alloc_x100_per_answer_byte` | 2,876-2,877 | 2,572-2,573 | 2,573 |
+| `arrow.first_byte_x100` (first byte's share of one request's time) | 98 | 2 | 5 |
+| `arrow.run_ahead_x100` (the server's work done while a client that read 1 MB waits) | 99 | 4 | 10 |
+| `arrow.speed_x100` (one HTTP request over the raw JDBC read, same job) | 126-132 | 127-131 | reported (timed) |
+| `arrow.concurrent_x100` (four requests at once over four single ones) | 99-102 | 26 | reported (timed) |
+| `arrow.same_answer` (HTTP body = the in-process run's) | 1 | 1 | must be 1 |
+| `arrow.capped_heap_passes` (4,000,000 rows, 220,796,888 bytes of answer, 256 MB heap) | no: out of memory before the first byte | yes | yes |
+
+  The two timed rows gate on Linux x86_64 once a CI run's numbers set their pins (not yet: no CI run). The card bites:
+  five extra copies of the answer planted in the sink move the allocation row to 3,073-3,377, past its limit in every
+  run (2,830 after P0). A heap reading of a held answer was 52 MB in four runs of eight and 0 in the other four (the
+  JDK's direct-buffer copy and the JIT's liveness), so back pressure is counted in allocation.
+- **The streamed answer.** lite's `query/run` in Arrow and legend-engine's execute in `ARROW_IPC` write each batch to
+  the response as the run makes it (`LiteV1Api.Response`; the server's `LegendHttpServer.Streamed` holds the first 64
+  KiB, then goes chunked). A body that ends within 64 KiB still goes whole with its length. legend-engine's zstd frame
+  now states no content size; the Arrow IPC inside is byte-identical (`arrow.same_answer`; `//core:arrow_writer_test`;
+  the edge's E8 tests in `//compatibility/test-runner:tests`).
+- **The server's pool.** Each request on a bounded pool of platform threads (2 per core, at least 8) where every
+  request ran on the JDK server's one dispatcher thread. The one race an audit of the server's shared state found, the
+  LSP server's documents map, is handled one message at a time.
+- **Measured locally:** //core:census, //core:guardrails, //compatibility/test-runner:guardrails,
+  //test-runner:guardrails, the two scorecard targets, //core:core_tests_server, //core:arrow_writer_test,
+  //core:core_edge_tests, //compatibility/test-runner:tests, //engine-client:lite_api_server_test; //wasm:planner and
+  //wasm:engine_planner build.
+- **Not measured:** the full round, CI on any platform, the database lanes. The scorecard's numbers on the CI runners.
+- **Known, not fixed (the plan's open items):** a request on a kept (in-memory) database holds its session's lock while
+  its answer streams, so a slow client holds that database for every other request; and the session locks wait with no
+  timeout.
