@@ -15,7 +15,7 @@
 name: gates
 on:
   push:
-    branches: [main]
+    branches: [main, claude/ci-llvm-spike]
     # Prose cannot change a gate's verdict, and a job costs runner minutes — a documentation commit must not spend them.
     paths-ignore:
       - "**/*.md"
