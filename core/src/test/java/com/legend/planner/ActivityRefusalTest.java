@@ -3,7 +3,6 @@
 
 package com.legend.planner;
 
-import com.legend.error.NotImplementedException;
 import com.legend.sql.DialectCapability;
 import org.junit.jupiter.api.Test;
 
@@ -17,12 +16,15 @@ class ActivityRefusalTest {
 
     @Test
     void aRenderTheDialectCannotWriteIsRefusedByName_inTheseWordsAndTheDialectsOwn() {
-        NotImplementedException refused = assertThrows(NotImplementedException.class,
+        DialectCapability dialects = new DialectCapability("no spelling for LIST_FILTER");
+        // still a DialectCapability (its readers key on the class), the dialect's own as its cause
+        DialectCapability refused = assertThrows(DialectCapability.class,
                 () -> PlanAllocations.activityOrRefused(() -> {
-                    throw new DialectCapability("no spelling for LIST_FILTER");
+                    throw dialects;
                 }));
         assertEquals("an execute()'s activity SQL the dialect cannot write, refused by name: no spelling for LIST_FILTER",
                 refused.getMessage());
+        assertSame(dialects, refused.getCause());
     }
 
     @Test

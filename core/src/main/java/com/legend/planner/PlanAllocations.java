@@ -65,12 +65,12 @@ public final class PlanAllocations {
     // ruling "Okay we can delete the second PlanGen" -- no plan handle is answered; where to find it,
     // docs/records/engine-plan-generator-NOTE-2026-12-04.md)
 
-    /** The SQL an execute() call's RelationalActivity records: the
-     * engine-style render of the frame's OWN assembled chain (the caller's
-     * lets already folded, the mapping attached — the same chain the frame
-     * runs; the same pipeline as toSQLString(query, mapping, H2, ext)).
-     * Null when the call's mapping is not a literal reference or the chain
-     * does not render (the frame's own walls stand). */
+    /** The SQL an execute() call's RelationalActivity records: lite's own
+     * render of the frame's OWN assembled chain (the caller's lets already
+     * folded, the mapping attached — the same chain the frame runs, the SQL
+     * that runs: S310). Null when the call's mapping is not a literal
+     * reference; a chain its dialect cannot write is refused by name
+     * ({@link #activityOrRefused}). */
     public static @Nullable String activitySql(
             TypedNativeCall ec,
             TypedSpec chain,
@@ -87,7 +87,8 @@ public final class PlanAllocations {
     record Activity(String sql, @Nullable String routedTo) {
     }
 
-    /** {@link #activitySql}'s activity, with the set its query was routed to; null as {@link #activitySql} is. */
+    /** {@link #activitySql}'s activity, with the set its query was routed to; null, or refused, as
+     *  {@link #activitySql} is. */
     static @Nullable Activity activity(TypedNativeCall ec, TypedSpec chain, List<TypedSpec> letPrefix,
             SpecCompiler specs, PlanEnv env) {
         if (ec.args().size() < 2) {
@@ -108,17 +109,21 @@ public final class PlanAllocations {
 
     /**
      * An activity's SQL, or a refusal by name: the ONE rule for an {@code execute()}'s activity ({@link #activitySql}).
-     * The engine-style render reaching a reduction its dialect cannot encode is refused by name, in these words and the
-     * dialect's own (census F10b, 2026-12-07; AGENTS.md invariant 4): until then the activity recorded no SQL, and a
-     * body that never read it passed. Measured before the change: it was reached zero times in both corpus lanes and
-     * every suite of the core, the test runner and compatibility ({@code docs/records/build-g1-fallbacks-2026-12-07}).
-     * Anything else fails the body by its own name, as before.
+     * Lite's render reaching a reduction its dialect cannot encode is refused by name, in these words and the
+     * dialect's own, still a {@link com.legend.sql.DialectCapability} (its readers key on the class) with the
+     * dialect's as its cause (census F10b, 2026-12-07; AGENTS.md invariant 4): until then the activity recorded no SQL,
+     * and a body that never read it passed. Measured before the change: it was reached zero times in both corpus
+     * lanes, PCT on DuckDB and every suite of the core, the test runner and compatibility
+     * ({@code docs/records/build-g1-fallbacks-2026-12-07}). Anything else fails the body by its own name, as before.
      */
     static <T> T activityOrRefused(java.util.function.Supplier<T> render) {
         try {
             return render.get();
         } catch (com.legend.sql.DialectCapability e) {
-            throw new com.legend.error.NotImplementedException(REFUSED_ACTIVITY + e.getMessage());
+            com.legend.sql.DialectCapability refused = new com.legend.sql.DialectCapability(
+                    REFUSED_ACTIVITY + e.getMessage());
+            refused.initCause(e);
+            throw refused;
         }
     }
 

@@ -22428,7 +22428,8 @@ it is code:
   - CoreGrammar parses through the door, and the rule reads `//sdlc-server/grammar`;
   - only the reducers' membership sits below both layers; the `SqlAgg.Fn` binding is back in `lowering.Aggregates`,
     with a class-init check that the two key sets are one;
-  - one activity rule (`PlanAllocations.activityOrNone`). The executeLegendQuery activity is not lazy and cannot be,
+  - one activity rule (`PlanAllocations.activityOrNone`; `activityOrRefused` since 2026-12-07, census F10b: refused by
+    name, no longer "none"). The executeLegendQuery activity is not lazy and cannot be,
     since it is part of the envelope's value;
   - the sort walls are `IsolationWall`;
   - the comment that was false, the stale javadocs, the dead overload, the wrong name and AGENTS.md's facts door are

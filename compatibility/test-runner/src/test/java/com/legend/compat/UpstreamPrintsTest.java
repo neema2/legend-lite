@@ -836,16 +836,22 @@ class UpstreamPrintsTest {
     }
 
     @Test
-    @DisplayName("a statement whose inlining in the planner's form is refused is refused by name at the door, in the"
-            + " inliner's own words")
-    void aHelperTheInlinerRefusesAsPlannedIsRefusedByName() {
+    @DisplayName("a statement whose helper the inliner refuses holds no print at the door, and the planner refuses the"
+            + " helper by name where it plans the body: the door's \"no print\" is no fallback (census F11)")
+    void aHelperTheInlinerRefusesIsRefusedByThePlanner() {
         com.legend.TypedQuery typed = typed(refusedHelperCtx(), "|t::bad(1);");
         RuntimeException inliners = assertThrows(RuntimeException.class,
                 () -> new com.legend.compiler.spec.UserCallInliner(typed.specs()).inlineBody(typed.body(), 0));
-        RuntimeException doors = assertThrows(RuntimeException.class, () -> UpstreamPrints.marked(typed));
-        assertSame(inliners.getClass(), doors.getClass());
-        assertEquals(inliners.getMessage(), doors.getMessage());
-        assertTrue(doors.getMessage().contains("t::bad"), doors.getMessage());
+        // the door marks nothing and refuses nothing: a later door may rewrite the statement, so a refusal here could
+        // name a function the plan never runs
+        com.legend.TypedQuery marked = UpstreamPrints.marked(typed);
+        assertSame(typed, marked);
+        // planned through the test door, the planner refuses the same helper by name
+        RuntimeException planners = assertThrows(RuntimeException.class,
+                () -> com.legend.testdoor.TestExecution.planBody(marked, com.legend.testbackend.StorelessRuntime.RUNTIME,
+                        options(new RawLedger.Recorder())));
+        assertSame(inliners.getClass(), planners.getClass(), planners.toString());
+        assertTrue(planners.getMessage().contains("in function 't::bad'"), planners.getMessage());
     }
 
     @Test

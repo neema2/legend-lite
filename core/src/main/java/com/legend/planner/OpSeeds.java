@@ -213,8 +213,8 @@ final class OpSeeds {
             }
             var cd = ctx.findClassDefinition(cur).orElse(null);
             if (cd == null) {
-                // a superclass with no declaration in the model (in a tolerant model, a name that resolves to
-                // nothing): skipped, and rightly -- the catalog lists a Property row only for a declared class
+                // a class with no declaration in the model -- the mapped class itself, visited first, or one of its
+                // superclasses (in a tolerant model, a name that resolves to nothing): skipped, and rightly -- the catalog lists a Property row only for a declared class
                 // (MetamodelSeeds.properties), so an owner named here would join no row; the walk goes on to the
                 // association that may own the property, as for a class that declares none
                 continue;
@@ -222,7 +222,7 @@ final class OpSeeds {
             if (declaresStored(cd, prop)) {
                 return cur;
             }
-            work.addAll(declaredSuperClassFqns(cd));
+            work.addAll(com.legend.compiler.KnowledgeLayer.superClassFqns(cd));
         }
         var assoc = ctx.findAssociationOf(classFqn, prop).orElse(null);
         if (assoc != null) {
@@ -250,20 +250,6 @@ final class OpSeeds {
             }
         }
         return false;
-    }
-
-    /** {@code cd}'s declared superclasses by name, as the compiled class names them
-     *  ({@link com.legend.protocol.TypeExpression#rawClassName}); a structural head (a function or relation type) is no
-     *  class and declares no stored property. */
-    private static List<String> declaredSuperClassFqns(com.legend.model.ClassDefinition cd) {
-        List<String> out = new ArrayList<>(cd.superClasses().size());
-        for (com.legend.protocol.TypeExpression s : cd.superClasses()) {
-            String name = com.legend.protocol.TypeExpression.rawClassName(s);
-            if (name != null) {
-                out.add(name);
-            }
-        }
-        return out;
     }
 
     private List<String> dbs() {
