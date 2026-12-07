@@ -140,6 +140,25 @@ The orchestrator keeps it. A step's state changes here in the commit that change
     verbatim, and `audit_coverage.py` passing on the PR's final head. #161's proof: 8 main-code commits, 0 uncovered.
   - Still open: 18-28.
 
+- **The backfill audits are in (2026-12-07 ~04:25Z):** `docs/records/audits/BACKFILL-*.md`. They found no blocker and,
+  by reading, no wrong product answer. The SHOULD-FIXes, for one fix-forward build with its own audit:
+  - #157: a pin went up, 1,399 to 1,400 (`CoreContractLedgerTest`), without the user's word. It paid for a new reach,
+    the test runner calling `ProductStatements.handleRefused`. The count is 1,398 since #159, but the reach is still
+    there. Remove it or have the user rule it.
+  - #157: a moved answer, false to true, for `...->from(m::M, m::RT.runtimeValue)->toOne().id == 1.0` in a test body,
+    was credited to legend-engine without support. Read Pure's and legend-engine's answers, then bring it to the user.
+  - #157: a wrong refusal is pinned. A relation query's whole Result is refused when the mapping is empty
+    (`PlanAllocations:99`). Fix it in the product; the answer moves.
+  - #157: for a keyed region, the activity text shows the template. Fail loudly or add it to S486.
+  - #158: a silent override. A judge asked for explicitly is replaced by the door's one judge, depending on call order.
+    Refuse a mismatch by name.
+  - #159: legend-engine's `toOne(values, message)` on `[0..1]` in a store query answers NULL where Pure raises. That
+    is never accepted. Make it raise; the answer moves.
+  - #159: `ServiceTestRunner`'s catch now covers session and seed failures. Let them propagate.
+  - #155: the referee passes a sorted, limited page on membership alone when its keys do not map to output columns.
+    Refuse it as N1 does.
+  - NITs: false comments, a dead constructor and a tautological assertion.
+
 ## What "done" means for each goal
 
 - **Goal 2 is done** when behaviour differs by who is asking (lite, legend-pure, legend-engine, a door, a harness) only at the allowed places, ruled once by the user, and nowhere else. The allowed places are the close-out plan's section 3:
