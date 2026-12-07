@@ -519,8 +519,9 @@ The narrow audit of db52f073..5109ebda (`docs/records/audits/BACKFILL-FIXES-narr
   - Test: `WholeResultTest.theTdsJsonDocumentsOfColumnsNotKnownWhenPlannedAreRefused`.
 - A join with a pivot on its RIGHT: probed on DuckDB, it lowered and lost the generated columns,
   `[{"ID":1,"K":1},{"ID":2,"K":2}]`. With the pivot on the left they stay: `[{"K":1,"Acme__|__n":1,"Beta__|__n":null,
-  "ID":1},...]`. The type-checker's schema union (`InferenceKernel`, the `T+V` of a join) now refuses a right operand
-  with a pivot's generated columns, by name: "a relation joined with a pivot whose columns nothing names: the pivot's
+  "ID":1},...]`. The type-checker's join (`JoinChecker.namedRight`, at each of its three `TypedJoin`s: the user's join, the
+  legacy TDS join and the join with a prefix) now refuses a right operand with a pivot's generated columns, by name
+  (first written in `InferenceKernel`'s schema union, which a join does not reach: measured, the test stayed red): "a relation joined with a pivot whose columns nothing names: the pivot's
   generated columns are known only once the database is asked -- put the pivot on the left, or name its columns with a
   cast". A late-bound grid's wildcard is not refused: its columns are stamped before lowering.
   Test: `WholeResultTest.aJoinWithAPivotOnItsRightIsRefused`, which also pins the left-side answer.

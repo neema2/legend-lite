@@ -77,8 +77,22 @@ final class JoinChecker {
             throw new TypeInferenceException(
                     "join expects (rel1, rel2, JoinKind, {t,v|cond} [, 'prefix'])");
         }
-        return new TypedJoin(a.args().get(0), a.args().get(1), kind, cond,
+        return new TypedJoin(a.args().get(0), namedRight(a.args().get(1)), kind, cond,
                 Optional.empty(), null, a.out(), true /* USER lambda */);
+    }
+
+    /** A join's right operand, refused by name where it is a pivot whose generated columns nothing names: the joined
+     *  schema carries the left's templates alone, so the pivot's generated columns would leave the answer silently (the
+     *  narrow audit of 5109ebda, 2026-12-07: {@code [{"ID":1,"K":1},...]} on DuckDB, measured). A late-bound grid's
+     *  wildcard is not a pivot's template: its columns are stamped before lowering. */
+    private static TypedSpec namedRight(TypedSpec right) {
+        Type.RelationType rr = Type.relationSchema(right.info().type());
+        if (rr != null && !rr.isLateBound() && !rr.dynamicColumns().isEmpty()) {
+            throw new com.legend.error.NotImplementedException("a relation joined with a pivot whose columns nothing"
+                    + " names: the pivot's generated columns are known only once the database is asked -- put the pivot"
+                    + " on the left, or name its columns with a cast");
+        }
+        return right;
     }
 
     /** The legacy TDS join's KIND through the let-alias channel: the
@@ -355,7 +369,7 @@ final class JoinChecker {
                 kept.add(c);
             }
         }
-        return new TypedJoin(left, right, tk, tc, Optional.empty(), null,
+        return new TypedJoin(left, namedRight(right), tk, tc, Optional.empty(), null,
                 new ExprType(Type.relation(new Type.RelationType(kept)),
                         sig.returnMultiplicity()),
                 true /* USER condition: the legacy keys, equated */);
@@ -473,7 +487,7 @@ final class JoinChecker {
 
         // Bespoke output: left columns + EVERY right column renamed prefix+name.
         Type.RelationType schema = Checkers.prefixedUnion(left, right, prefix, c -> true);
-        return new TypedJoin(left, right, kind, cond, Optional.of(prefix), null,
+        return new TypedJoin(left, namedRight(right), kind, cond, Optional.of(prefix), null,
                 new ExprType(Type.relation(schema), sig.returnMultiplicity()), true);
     }
 }

@@ -206,7 +206,7 @@ class WholeResultTest {
         String right = "|#>{s::DB.T}#->select(~[ID])->join(" + pivot + ", meta::pure::functions::relation::JoinKind.INNER,"
                 + " {a, b | $a.ID == $b.K})->from(s::RT)";
         com.legend.error.NotImplementedException refused = assertThrows(com.legend.error.NotImplementedException.class,
-                () -> Compiler.query(Compiler.compileModel(MODEL), right));
+                () -> Compiler.query(Compiler.compileModel(MODEL), right).executionPlan("s::RT"));
         assertEquals("a relation joined with a pivot whose columns nothing names: the pivot's generated columns are"
                 + " known only once the database is asked -- put the pivot on the left, or name its columns with a cast",
                 refused.getMessage());
