@@ -1464,7 +1464,7 @@ final class StackBuilder {
             if (!seen.add(re)) {
                 continue;
             }
-            or = or == null ? re : new TypedNativeCall(orFn(), List.of(or, re), boolOne, null);
+            or = or == null ? re : TypedNativeCall.mintedInside(orFn(), List.of(or, re), boolOne, null);
         }
         return lambda(s, u, java.util.Objects.requireNonNull(or), srcRow, urow);
     }
@@ -1486,7 +1486,7 @@ final class StackBuilder {
                 if (!seen.add(re)) {
                     continue;   // two routes spelling one conjunct (a self-join's arms)
                 }
-                or = or == null ? re : new TypedNativeCall(orFn(), List.of(or, re), boolOne, null);
+                or = or == null ? re : TypedNativeCall.mintedInside(orFn(), List.of(or, re), boolOne, null);
             }
         }
         return lambda(s, u, java.util.Objects.requireNonNull(or), srcRow, urow);
@@ -1538,7 +1538,7 @@ final class StackBuilder {
                 if (!seen.add(re)) {
                     continue;
                 }
-                or = or == null ? re : new TypedNativeCall(orFn(), List.of(or, re), boolOne, null);
+                or = or == null ? re : TypedNativeCall.mintedInside(orFn(), List.of(or, re), boolOne, null);
             }
         }
         return lambda(s, u, java.util.Objects.requireNonNull(or), srcRow, tRow);

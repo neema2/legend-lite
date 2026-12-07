@@ -203,7 +203,7 @@ public final class DatabaseJudge {
         // the verdict is that, with neither value compared, and the record the two values.
         // (under eq an Integer beside a Decimal are two types too: the user's ruling of 2026-11-29)
         boolean twoTypes = twoTypes(eT, aT, env.ctx())
-                || name.endsWith("Eq") && com.legend.lowering.EqSame.ofTwoExactTypes(eSpec, aSpec);
+                || name.endsWith("Eq") && com.legend.compiler.spec.typed.ExactTypes.ofTwoExactTypes(eSpec, aSpec);
         if (plainValue(eT) && plainValue(aT)) {
             // (plain values of one type, an enumeration's, exact numbers at any scale, dates of which one is typed
             // the abstract Date: bound as the types they are declared)

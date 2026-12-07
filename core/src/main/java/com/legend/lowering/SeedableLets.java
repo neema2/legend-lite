@@ -34,6 +34,9 @@ public final class SeedableLets {
         for (var qe : queryLets.entrySet()) {
             var let = new TypedLet(qe.getKey(), qe.getValue(),
                     qe.getValue().info());
+            // a value the placement pass did not decide is the planner's bug, never "not seedable": refused here, outside
+            // the probe (the audit of the placement-pass build, 2026-12-07, SHOULD-FIX 2: the probe's catch swallowed it)
+            com.legend.compiler.spec.typed.Venue.assertPlaced(qe.getValue());
             try {
                 // a probe whose tree is discarded: a Float literal's kind changes no answer to "can it seed?"
                 new Lowerer(t -> ClassLayouts.layoutOf(ctx, t),

@@ -638,4 +638,196 @@ class PureMeaningEngineTest {
         assertTrue(arrow.json().contains("an execute(...)'s whole Result (an object holding a table) has no ARROW_IPC"
                 + " form: answer its .values or its .activities instead"), arrow.json());
     }
+
+    /** A COMPARISON IN A GENERIC BODY, OUTSIDE ANY STORE QUERY (B1b's audit, MUST-FIX 2, 2026-12-06; ported to the venue spike, 2026-12-07): legend-engine's
+     *  own Java runs it, which means legend-pure's answer -- two values of different types are never equal, a membership
+     *  across types finds nothing, an index -1 -- decided by the types the arguments have at the call, which the body
+     *  typed against {@code Any} cannot see. */
+    @Test
+    void aComparisonInAGenericBodyOutsideAStore_legendPuresAnswerByTheCallsTypes() {
+        String model = MODEL + "###Pure\n"
+                + "function t::same(a: Any[1], b: Any[1]): Boolean[1] { $a == $b }\n"
+                + "function t::has(a: Any[*], b: Any[1]): Boolean[1] { $a->contains($b) }\n"
+                + "function t::at(a: Any[*], b: Any[1]): Integer[1] { $a->indexOf($b) }\n";
+        java.util.Map<String, String> lambdas = new java.util.LinkedHashMap<>();
+        lambdas.put("|t::same(1, 1.0)", "false");
+        lambdas.put("|t::same(1, 'a')", "false");
+        lambdas.put("|t::same(2, 2)", "true");
+        lambdas.put("|t::has([1, 2], 2.0)", "false");
+        lambdas.put("|t::at([1, 2], 2.0)", "-1");
+        for (var e : lambdas.entrySet()) {
+            String request = body(model, e.getKey()).replace(",\"context\":", ",\"runtime\":{\"_type\":"
+                    + "\"runtimePointer\",\"runtime\":\"t::RT\"},\"context\":");
+            LiteV1Api.Answer a = PureV1Routes.route("/api/pure/v1/execution/execute", null, request, EDGE,
+                    LiteV1Api.Models.COMPILED);
+            assertEquals(200, a.status(), e.getKey() + ": " + a.json());
+            // a constant answer is the value itself (no statement is sent); one the database computed, its one row
+            String json = a.json().replaceAll("\\s", "");
+            assertTrue(json.equals(e.getValue()) || json.contains("\"values\":[" + e.getValue() + "]"),
+                    e.getKey() + ": " + a.json());
+        }
+    }
+
+    /** legend-engine's execute route over {@code model}, the runtime {@code t::RT} named, its answer's JSON. */
+    private static LiteV1Api.Answer outsideAStore(String model, String lambda) {
+        String request = body(model, lambda).replace(",\"context\":", ",\"runtime\":{\"_type\":"
+                + "\"runtimePointer\",\"runtime\":\"t::RT\"},\"context\":");
+        return PureV1Routes.route("/api/pure/v1/execution/execute", null, request, EDGE, LiteV1Api.Models.COMPILED);
+    }
+
+    /** {@code lambda}'s one answer at legend-engine's door outside any store query: {@code expected} as a constant or as
+     *  the one value of the database's row. */
+    private static void outsideAStoreAnswers(String model, String lambda, String expected) {
+        LiteV1Api.Answer a = outsideAStore(model, lambda);
+        assertEquals(200, a.status(), lambda + ": " + a.json());
+        String json = a.json().replaceAll("\\s", "");
+        assertTrue(json.equals(expected) || json.contains("\"values\":[" + expected + "]"), lambda + ": " + a.json());
+    }
+
+    /** A DOOR'S COMPARISON OUTSIDE ANY STORE QUERY IS LITE'S OWN (the placement-pass build's option 2, the user's "Okay"
+     *  of 2026-12-07): legend-engine's own Java runs it there, and lite answers it by its own rule, the same type and the
+     *  same value. Two types that can never be equal answer false, both sides evaluated, before the database's own
+     *  {@code =} is reached ({@code 1 == 1.0}); a pair whose types differ inside it, likewise; values whose types are
+     *  known only when the query runs, by the type each holds. MOVED ANSWER: an Integer and a Decimal of one value
+     *  compare by value, equal, where legend-pure answers not equal (the register row this build proposes). */
+    @Test
+    void aComparisonOutsideAStore_isLitesOwn_theSameTypeAndTheSameValue() {
+        String model = MODEL + "###Pure\n"
+                + "function t::firstOf(a: Any[*]): Any[1] { $a->at(0) }\n";
+        java.util.Map<String, String> lambdas = new java.util.LinkedHashMap<>();
+        // the trap: two known types, never the database's own =
+        lambdas.put("|1 == 1.0", "false");
+        lambdas.put("|[1, 2]->contains(2.0)", "false");
+        // a pair whose types differ inside it
+        lambdas.put("|pair(1, 'a') == pair(1.0, 'a')", "false");
+        lambdas.put("|pair(1, 'a') == pair(1, 'a')", "true");
+        // values whose types are known only when the query runs: a mixed list, and a map of them
+        lambdas.put("|t::firstOf([1, 'a']) == '1'", "false");
+        lambdas.put("|t::firstOf([1, 'a']) == 1", "true");
+        lambdas.put("|t::firstOf(newMap([pair('k', 1)])->get('k')) == '1'", "false");
+        // an Integer and a Decimal of one value, as legend-engine's own Java answers each outside a store query (the
+        // engine runner, 4.145.0, 2026-12-07): == by value, the moved answer (legend-pure: not equal); in, contains
+        // and indexOf by type, as legend-pure answers them too
+        lambdas.put("|1 == 1D", "true");
+        lambdas.put("|1->in([1D, 2D])", "false");
+        lambdas.put("|[1D, 2D]->contains(1)", "false");
+        lambdas.put("|[1D, 2D]->indexOf(1)", "-1");
+        // unchanged: eq is the same type and the same value (S436, S460); an Integer and a Float never compare (S462)
+        lambdas.put("|eq(1, 1D)", "false");
+        lambdas.put("|1 == 1.0", "false");
+        for (var e : lambdas.entrySet()) {
+            outsideAStoreAnswers(model, e.getKey(), e.getValue());
+        }
+    }
+
+    /** A side that raises is still evaluated where two types answer "never equal" (the placement-pass build's option 2:
+     *  until then legend-pure's rule answered the constant false and the side was not run, where legend-pure itself
+     *  evaluates it): {@code [1, 2]->at(5)} raises. */
+    @Test
+    void aSideThatRaises_outsideAStore_isEvaluatedAndRaises() {
+        LiteV1Api.Answer a = outsideAStore(MODEL, "|[1, 2]->at(5) == 1.0");
+        assertTrue(a.status() != 200, a.json());
+    }
+
+    // ---- the placement pass's audit (2026-12-07, docs/records/audits/PLACEMENT-PASS-build-audit-d00e9322.md) ---------
+
+    /** A person table with a to-many firm table under it, the classes, an association and a relational mapping, on H2
+     *  with rows declared: person 1 has firm 1 ('ab'), person 2 has firm 2 ('cd'). A text block, so the parser corpus
+     *  reads it as one sectioned program. */
+    static final String PERSON_FIRMS = """
+            ###Relational
+            Database t::FDB ( Table PER ( ID INTEGER PRIMARY KEY, NAME VARCHAR(32) )\
+             Table FIRM ( ID INTEGER PRIMARY KEY, PER_ID INTEGER, LEGAL VARCHAR(32) )\
+             Join PerFirm(PER.ID = FIRM.PER_ID) )
+            ###Pure
+            Class t::P { id: Integer[1]; name: String[1];\
+             firmNamed(n: String[1]) { $this.firms->filter(f|$f.legalName == $n) }: t::F[*]; }
+            Class t::F { id: Integer[1]; legalName: String[1]; }
+            Association t::PF { owner: t::P[1]; firms: t::F[*]; }
+            ###Mapping
+            Mapping t::FM ( t::P: Relational { ~mainTable [t::FDB]PER id: [t::FDB]PER.ID, name: [t::FDB]PER.NAME }\
+             t::F: Relational { ~mainTable [t::FDB]FIRM id: [t::FDB]FIRM.ID, legalName: [t::FDB]FIRM.LEGAL }\
+             t::PF: Relational { AssociationMapping ( owner: [t::FDB]@PerFirm, firms: [t::FDB]@PerFirm ) } )
+            ###Connection
+            RelationalDatabaseConnection t::FConn { store: t::FDB; type: H2; specification: LocalH2 {\
+             testDataSetupCSV: 'default\\nPER\\nID,NAME\\n1,a\\n2,b\\n-----\\ndefault\\nFIRM\\n\
+            ID,PER_ID,LEGAL\\n1,1,ab\\n2,2,cd\\n'; }; auth: DefaultH2; }
+            ###Runtime
+            Runtime t::FRT { mappings: [t::FM]; connections: [ t::FDB: [ c1: t::FConn ] ]; }
+            """;
+
+    private static LiteV1Api.Answer personFirms(String lambda) {
+        String request = body(PERSON_FIRMS, lambda).replace(",\"context\":", ",\"runtime\":{\"_type\":"
+                + "\"runtimePointer\",\"runtime\":\"t::FRT\"},\"context\":");
+        return PureV1Routes.route("/api/pure/v1/execution/execute", null, request, EDGE, LiteV1Api.Models.COMPILED);
+    }
+
+    /** BLOCKER 1, where it happens: a membership over a to-many navigation, placed outside any store query (as the
+     *  resolver's placing marks a model-to-model mapping's code: {@code ClassSources.outsideStore}), which the resolver
+     *  rewrites into an EXISTS over the firms. The EXISTS's equality is the membership's, placed where the membership
+     *  was, so the pass answers it as legend-pure does across types (an Integer id against a Float: never equal), and
+     *  no comparison of the id with 1.0 reaches the database. Until the audit's fix the equality was minted inside a
+     *  store query and the database compared {@code "t1".ID = CAST(1.0 AS DOUBLE PRECISION)}. (The audit's end-to-end
+     *  scenario does not reach this rewrite in lite: a graph fetch of the transform takes the scalar subquery route and
+     *  answers false on both builds, and a projection of it stops at the resolver's undemanded-navigation wall.) */
+    @Test
+    void aMembershipPlacedOutsideAStoreQuery_itsExistsEqualityIsPlacedWithIt() {
+        com.legend.compiler.element.ModelContext c = com.legend.Compiler.compileModel(PERSON_FIRMS);
+        com.legend.TypedQuery q = com.legend.Compiler.query(c, "|t::P.all()->filter(p|$p.firms.id->contains(1.0))"
+                + "->project(~[i: x|$x.id])->from(t::FM, t::FRT)").inEdition(com.legend.compiler.spec.edition.Edition.ENGINE);
+        java.util.List<com.legend.compiler.spec.typed.TypedSpec> marked = new java.util.ArrayList<>();
+        for (com.legend.compiler.spec.typed.TypedSpec st : q.body()) {
+            marked.add(membershipsOutside(st, c));
+        }
+        String inside = q.withConnectionData(PureText.ENGINE_CONNECTION_DATA).plan("t::FRT").sql();
+        assertTrue(inside.contains("CAST(1.0 AS DOUBLE PRECISION)"), "inside a store query, the database's: " + inside);
+        String outside = q.withBody(marked).withConnectionData(PureText.ENGINE_CONNECTION_DATA).plan("t::FRT").sql();
+        // never equal, answered by the two types (option 2, 2026-12-07: lite's own rule): never the database's own =
+        assertFalse(outside.contains("\"t1\".ID = CAST(1.0"), "outside a store query, never the database's =: " + outside);
+    }
+
+    private static com.legend.compiler.spec.typed.TypedSpec membershipsOutside(
+            com.legend.compiler.spec.typed.TypedSpec n, com.legend.compiler.element.ModelContext c) {
+        com.legend.compiler.spec.typed.TypedSpec kids = n.mapChildren(k -> membershipsOutside(k, c));
+        return kids instanceof com.legend.compiler.spec.typed.TypedNativeCall call
+                && call.callee().qualifiedName().contains("contains")
+                ? com.legend.compiler.spec.Placing.outside(call, c) : kids;
+    }
+
+    /** SHOULD-FIX 2: a value let kept for a later read (a graph fetch's qualified property's argument) is decided by the
+     *  pass like any statement: legend-pure's {@code substring(0, 2)} outside any store query, 'ab', and seeded. */
+    @Test
+    void aValueLetAGraphFetchReads_isDecidedAndSeeded() {
+        LiteV1Api.Answer a = personFirms("{|let n = 'abcdef'->substring(0, 2); t::P.all()->graphFetch(#{t::P{name,"
+                + "firmNamed($n){legalName}}}#)->serialize(#{t::P{name,firmNamed($n){legalName}}}#)->from(t::FM, t::FRT);}");
+        assertEquals(200, a.status(), a.json());
+        assertTrue(a.json().replaceAll("\\s", "").contains("\"legalName\":\"ab\""), a.json());
+    }
+
+    /** SHOULD-FIX 3: a computed function value whose code reads an earlier let's value, substituted by reference. The
+     *  earlier let is already placed outside any store query (its calls marked, decided by the pass), so it means the
+     *  same wherever the function value runs, and the inliner's one early question ({@code placedAlike}) admits the
+     *  value; its own placement-dependent code is still refused. Asked of the typed value itself: lite plans no
+     *  evaluation of a computed function value on either build (its eval is never lowered), and the audit's own scenario
+     *  ({@code ->at(0)} of a written list) is folded to the lambda, code alone, which is never asked. */
+    @Test
+    void aComputedFunctionValueHoldingAnEarlierLetsPlacedCode_isPlacedAlike() {
+        com.legend.compiler.element.ModelContext c = com.legend.Compiler.compileModel(PERSON_FIRMS);
+        com.legend.compiler.spec.typed.TypedSpec value = com.legend.Compiler.query(c,
+                "|[{s: String[1]|$s + 'abcdef'->substring(0, 2)}, {s: String[1]|$s}]->reverse()")
+                .inEdition(com.legend.compiler.spec.edition.Edition.ENGINE).expression();
+        // its own substring, placement-dependent at legend-engine's door, is not placed alike
+        assertFalse(com.legend.compiler.spec.edition.OutsideAStoreQuery.placedAlike(value, c));
+        // the same code read from a let the inliner placed outside a store query: placed alike
+        assertTrue(com.legend.compiler.spec.edition.OutsideAStoreQuery.placedAlike(substringsOutside(value, c), c));
+    }
+
+    private static com.legend.compiler.spec.typed.TypedSpec substringsOutside(
+            com.legend.compiler.spec.typed.TypedSpec n, com.legend.compiler.element.ModelContext c) {
+        if (n instanceof com.legend.compiler.spec.typed.TypedNativeCall call
+                && call.callee().qualifiedName().contains("substring")) {
+            return com.legend.compiler.spec.Placing.allOutside(call, c);
+        }
+        return n.mapChildren(k -> substringsOutside(k, c));
+    }
 }

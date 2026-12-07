@@ -520,7 +520,7 @@ final class AssociationJoins {
             throw new IllegalStateException(
                     "resolver bug: expected one 2-arg boolean::" + op);
         }
-        return new TypedNativeCall(fns.get(0), List.of(a, b), boolT);
+        return TypedNativeCall.mintedInside(fns.get(0), List.of(a, b), boolT);
     }
 
     /** OUTER-ROW date ($o.product($o.orderDate)): the temporal window
@@ -1632,7 +1632,7 @@ final class AssociationJoins {
                     + " boolean::and, found " + andFns.size());
         }
         TypedSpec existing = cond.body().get(cond.body().size() - 1);
-        TypedSpec anded = new com.legend.compiler.spec.typed.TypedNativeCall(
+        TypedSpec anded = com.legend.compiler.spec.typed.TypedNativeCall.mintedInside(
                 andFns.get(0), List.of(existing, body), existing.info());
         return new TypedLambda(cond.parameters(), List.of(anded), cond.info());
     }
@@ -2113,7 +2113,7 @@ final class AssociationJoins {
                     .orElseThrow(() -> new IllegalStateException(
                             "resolver bug: parent key '" + k
                             + "' missing from the source row"));
-            TypedSpec eq = new TypedNativeCall(eqFns.get(0), List.of(
+            TypedSpec eq = TypedNativeCall.mintedInside(eqFns.get(0), List.of(
                     new com.legend.compiler.spec.typed.TypedPropertyAccess(
                             new com.legend.compiler.spec.typed.TypedVariable("s",
                                     new ExprType(srcRow,
@@ -2128,7 +2128,7 @@ final class AssociationJoins {
                             sk, new ExprType(sCol.type(), sCol.multiplicity()))),
                     boolOne);
             acc = acc == null ? eq
-                    : new TypedNativeCall(andFns.get(0), List.of(acc, eq), boolOne);
+                    : TypedNativeCall.mintedInside(andFns.get(0), List.of(acc, eq), boolOne);
         }
         return new com.legend.compiler.spec.typed.TypedLambda(
                 List.of("s", "t"), List.of(acc),

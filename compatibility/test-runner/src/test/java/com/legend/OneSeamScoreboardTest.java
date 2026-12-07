@@ -1518,9 +1518,20 @@ class OneSeamScoreboardTest {
             // 2026-12-06: first pinned on main (e515db55), at what the guard measures there, as its report prints it;
             // the rows' history before it is the guard's branch's (claude/build-guard-f4703r, build-5.md), the
             // changes on main in docs/records/build-guard-pin-2026-12-06/BUILD.md
-            Map.entry("com.legend.compiler.spec.CrossTypeRule", c(43, 40, 40, 0, 43, 0, 0)),
+            // 43 -> 40 raw, 40 -> 37 method level and ruled, 43 -> 40 at a layer (the placement-pass build, 2026-12-07, a shrink: the placing places
+            // only mark a call -- compiler.spec.Placing -- and the one placement pass after store resolution decides it)
+            // 40 -> 39 raw, 37 -> 36 method level and ruled, 40 -> 39 at a layer (the placement pass's audit fixes, 2026-12-07, a shrink: one
+            // cross-type rule asked once outside a store query, OutsideAStoreQuery.acrossTypesAsPure; it asked twice)
+            // 39 -> 36 raw, 36 -> 13 method level and ruled, 39 -> 36 at a layer (the placement-pass build's option 2, corrected, 2026-12-07 (the user's "Okay", relayed by the orchestrator), a shrink:
+            // deleted the pass's call into the rule, OutsideAStoreQuery -> CrossTypeRule.inBody, and the chains through it;
+            // a door's comparison outside a store query is answered by lite's own never-equal rule, no edition read)
+            Map.entry("com.legend.compiler.spec.CrossTypeRule", c(36, 13, 13, 0, 36, 0, 0)),
             Map.entry("com.legend.compiler.spec.OrderedAsserts$AtAssert", c(4, 4, 4, 0, 4, 0, 0)),
-            Map.entry("com.legend.compiler.spec.edition.EditionRows", c(147, 147, 0, 0, 147, 0, 0)),
+            // 147 -> 146 (the placement-pass build, 2026-12-07, a shrink, as CrossTypeRule's above)
+            // 146 -> 143 (the placement pass's audit fixes, 2026-12-07, a shrink: puresCrossTypes asked once and through crossTypes, the one
+            // reader of the rows' rule; the pass decides a slice through OutsideAStoreQuery.node, not a copy of it)
+            // 143 -> 140 (the placement-pass build's option 2, corrected, 2026-12-07 (the user's "Okay", relayed by the orchestrator), a shrink: EditionRules.puresCrossTypes deleted)
+            Map.entry("com.legend.compiler.spec.edition.EditionRows", c(140, 140, 0, 0, 140, 0, 0)),
             Map.entry("com.legend.compiler.spec.typed.TypedJudgedAtEdge$Judgment", c(0, 0, 0, 0, 0, 0, 0)),
             Map.entry("com.legend.compiler.spec.typed.TypedPrinted$Print", c(0, 0, 0, 0, 0, 0, 0)),
             Map.entry("com.legend.error.ErrorRecord$Words", c(15, 15, 15, 0, 15, 0, 0)),
@@ -1552,11 +1563,20 @@ class OneSeamScoreboardTest {
     // at the measured value is no raise; from here each pin moves up only on the user's word
     // 2026-12-06, PlanStyle deleted (the user's "agree on b - lets delete the code"; a shrink): ruled 166 -> 164, raw
     // 320 -> 318, method level 317 -> 315, layer 257 -> 255 -- ResultSink's two callers, the styled Execution overloads
-    static final int RULED_TOTAL = 164;
-    static final int RAW_TOTAL = 318;
-    static final int METHOD_TOTAL = 315;
+    // the placement-pass build, 2026-12-07, a shrink (deleted 3, reclassified 0): ruled 166 -> 163, raw 320 -> 316, method level 317 -> 313,
+    // counted 23, layer 257 -> 253 -- the five calls that decided a call by where it runs as they found it, one pass
+    // the placement pass's audit fixes, 2026-12-07, a shrink (deleted 1, reclassified 0): ruled 163 -> 162, raw 316 -> 312, method level
+    // 313 -> 309, layer 253 -> 249 -- the duplicated cross-type and slice decisions deleted
+    // the placement-pass build's option 2, corrected, 2026-12-07 (the user's "Okay", relayed by the orchestrator), a shrink (deleted 1 call site and the
+    // 23 chains through it, reclassified 0): ruled 162 -> 139, raw 312 -> 306, method level 309 -> 283, layer 249 -> 243
+    // -- the pass's call into the cross-type rule and EditionRules.puresCrossTypes deleted
+    // merged onto main's PlanStyle deletion (2026-12-07): main's ruled 164, raw 318, method level 315, layer 255, less this
+    // build's own shrinks above (ruled -27, raw -14, method level -34, layer -14)
+    static final int RULED_TOTAL = 137;
+    static final int RAW_TOTAL = 304;
+    static final int METHOD_TOTAL = 281;
     static final int COUNTED_TOTAL = 23;
-    static final int LAYER_TOTAL = 255;
+    static final int LAYER_TOTAL = 241;
 
     /** M2's chain ends: every method where a wrapper's chain ends (the raw view), a label in effect. */
     static final Set<String> CHAIN_ENDS = Set.of(
@@ -1583,8 +1603,10 @@ class OneSeamScoreboardTest {
             "com.legend.compiler.spec.edition.EditionRules#puresOwn",
             "com.legend.compiler.spec.edition.EditionRules#traceWords",
             "com.legend.compiler.spec.edition.EditionRules#typedFunction",
-            "com.legend.compiler.spec.edition.OutsideAStoreQuery#all",
-            "com.legend.compiler.spec.edition.OutsideAStoreQuery#node",
+            // (OutsideAStoreQuery#all: gone, the placement-pass build, 2026-12-07 -- the placing places mark a call, the one
+            // placement pass decides it. OutsideAStoreQuery#node, main's row, back: the pass decides every call and slice
+            // through it, the audit's fix of 2026-12-07; the build's own end, OutsideAStoreQuery#call, is private and gone.
+            // OutsideAStoreQuery#node gone again, the placement-pass build's option 2, corrected, 2026-12-07 (the user's "Okay", relayed by the orchestrator): it reaches no hook)
             "com.legend.error.ErrorRecord#sentence",
             "com.legend.exec.ProductRun#onProjectDatabases",
             "com.legend.exec.ProductRun#run",

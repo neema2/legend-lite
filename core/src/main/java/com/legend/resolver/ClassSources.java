@@ -242,9 +242,9 @@ public final class ClassSources {
         if (n instanceof TypedUserCall uc && uc.callee().body().isPresent()) {
             TypedSpec expanded = new com.legend.compiler.spec.UserCallInliner(specs)
                     .inlineBody(new ArrayList<>(List.of(n))).get(0);
-            return com.legend.compiler.spec.edition.OutsideAStoreQuery.all(expanded, specs.ctx());
+            return com.legend.compiler.spec.Placing.allOutside(expanded, specs.ctx());
         }
-        return com.legend.compiler.spec.edition.OutsideAStoreQuery.node(n.mapChildren(this::outsideStore), specs.ctx());
+        return com.legend.compiler.spec.Placing.outside(n.mapChildren(this::outsideStore), specs.ctx());
     }
 
 
@@ -961,7 +961,7 @@ public final class ClassSources {
         // loudly, not silently.
         if (anchoredInFlow(pipeline)) {
             var nested = new StoreResolver(ctx, specs, outside)
-                    .resolve(java.util.List.of(pipeline), null, mappingFqn);
+                    .resolveNested(java.util.List.of(pipeline), mappingFqn);
             pipeline = nested.get(0);
         }
 
@@ -1121,7 +1121,7 @@ public final class ClassSources {
                 List.of(new Type.Param(parent.rowType(), one), new Type.Param(child.rowType(), one)),
                 new Type.Param(Type.Primitive.BOOLEAN, one));
         TypedLambda cond = new TypedLambda(List.of(p, c),
-                List.of(new TypedNativeCall(eq, List.of(pk, ck), bool)), new ExprType(routeFn, one));
+                List.of(TypedNativeCall.mintedInside(eq, List.of(pk, ck), bool)), new ExprType(routeFn, one));
         // the step's predicate over (parent row, the routed union's key row)
         Type.RelationType urow = new Type.RelationType(List.of(
                 new Type.Column(key, ck.info().type(), optional)));
@@ -1131,7 +1131,7 @@ public final class ClassSources {
         TypedSpec uk = new TypedPropertyAccess(new TypedVariable("u_ws", ExprType.one(urow)), key,
                 new ExprType(ck.info().type(), optional));
         TypedLambda predicate = new TypedLambda(List.of(p, "u_ws"),
-                List.of(new TypedNativeCall(eq, List.of(pk, uk), bool)), new ExprType(stepFn, one));
+                List.of(TypedNativeCall.mintedInside(eq, List.of(pk, uk), bool)), new ExprType(stepFn, one));
         MappingDefinition mapping = ctx.findMapping(mappingFqn).orElseThrow();
         MappingDefinition.ClassBinding cb = findBinding(mapping, cast.classFqn(),
                 cast.targetSetId(), new LinkedHashSet<>());

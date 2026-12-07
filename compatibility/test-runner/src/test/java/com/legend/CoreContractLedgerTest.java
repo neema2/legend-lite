@@ -218,6 +218,10 @@ class CoreContractLedgerTest {
     // type (760f9513 had raised this pin 1,399 -> 1,400 for that reach without the user's word)
     // 1,395 -> 1,393 (2026-12-07, landing train 1: the backfill build merged onto main; measured on the
     // merged tree, both shrinks together)
+    // 1,395 -> 1,394 (the placement-pass build, 2026-12-07, on its own branch, merged onto main's 1,395; its own 1,398 -> 1,397, a shrink): StepAfterInlining#checked out -- the test runner's
+    // body driver no longer refuses a helper's side before store resolution; the one refusal runs after the placement
+    // pass, where the planner resolves the side (BodyPlanner#stagedSide)
+    // 1,393 -> @@M@@ (2026-12-07, landing train 1: the placement-pass build merged; measured on the merged tree)
     static final int CONTRACT_MEMBERS = 1393;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured

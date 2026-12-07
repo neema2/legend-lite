@@ -176,7 +176,7 @@ final class SyntheticHeads {
                 new ExprType(Type.Primitive.INTEGER, Multiplicity.Bounded.ZERO_ONE));
         var eq = ctx.findFunction("meta::pure::functions::boolean::equal").stream()
                 .filter(f -> f.parameters().size() == 2).findFirst().orElseThrow();
-        TypedSpec cond = new com.legend.compiler.spec.typed.TypedNativeCall(eq, List.of(read,
+        TypedSpec cond = com.legend.compiler.spec.typed.TypedNativeCall.mintedInside(eq, List.of(read,
                 new com.legend.compiler.spec.typed.TypedCInteger((long) k,
                         new ExprType(Type.Primitive.INTEGER, one))),
                 new ExprType(Type.Primitive.BOOLEAN, one));
@@ -584,7 +584,7 @@ final class SyntheticHeads {
             throw new IllegalStateException("resolver bug: expected exactly"
                     + " one 2-arg boolean::and, found " + fns.size());
         }
-        return new TypedNativeCall(fns.get(0), List.of(a, b), b.info());
+        return TypedNativeCall.mintedInside(fns.get(0), List.of(a, b), b.info());
     }
 
     private TypedSpec liftArms(TypedSpec n, boolean enabled,
@@ -795,7 +795,7 @@ final class SyntheticHeads {
                     liftFilteredHeads(l.source(), enabled), l.count(), l.info());
             case TypedDrop d -> new TypedDrop(
                     liftFilteredHeads(d.source(), enabled), d.count(), d.info());
-            case TypedSlice sl -> new TypedSlice(
+            case TypedSlice sl -> sl.rebuilt(
                     liftFilteredHeads(sl.source(), enabled),
                     sl.start(), sl.stop(), sl.info(), sl.function());
             case TypedFrom fr -> fr.withSource(
@@ -1722,7 +1722,7 @@ final class SyntheticHeads {
                         p2.parameters().get(0), Map.of(), Set.of(),
                         vv -> new TypedVariable(v, vv.info()));
         return new TypedLambda(p1.parameters(),
-                List.of(new TypedNativeCall(fns.get(0), List.of(b1, b2),
+                List.of(TypedNativeCall.mintedInside(fns.get(0), List.of(b1, b2),
                         b1.info())), p1.info());
     }
 
@@ -1829,7 +1829,7 @@ final class SyntheticHeads {
                     l.count(), l.info());
             case TypedDrop d -> new TypedDrop(f.apply(d.source()),
                     d.count(), d.info());
-            case TypedSlice sl -> new TypedSlice(f.apply(sl.source()),
+            case TypedSlice sl -> sl.rebuilt(f.apply(sl.source()),
                     sl.start(), sl.stop(), sl.info(), sl.function());
             case TypedFrom fr -> fr.withSource(f.apply(fr.source()), fr.info());
             case TypedLambda l -> new TypedLambda(l.parameters(),
