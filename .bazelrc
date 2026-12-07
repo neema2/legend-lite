@@ -165,3 +165,6 @@ build:bazel10 --incompatible_resolve_select_keys_eagerly
 build:bazel10 --incompatible_disable_starlark_host_transitions
 build:bazel10 --incompatible_check_external_repo_source_dir_package_boundary
 build:bazel10 --incompatible_disable_non_executable_java_binary
+
+# TRIAL ONLY (scratch branch): measure the PR workflow with no cached test result
+test:ci --nocache_test_results
