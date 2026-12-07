@@ -29,7 +29,8 @@ import java.util.Set;
 public final class ProgramState {
 
     // (Door, QUERY or TEST, the door a program came through: deleted with step 9's S9, 2026-11-30 -- what a test's
-    // program needs is a question its kinds answer, ProgramKinds.ownsItsTarget and answersAsATest)
+    // program needs is a question its kinds answer, ProgramKinds.ownsItsTarget; answersAsATest was deleted by piece
+    // 2(b), 2026-12-06)
 
     private final TypedQuery query;
     private final String runtime;
@@ -69,9 +70,9 @@ public final class ProgramState {
 
     ProgramState(TypedQuery query, String runtime, SqlDialect dialect,
             ExecutionPlan.Target target,
-            List<SqlExpr.PlanParam> slots, Set<Feature> features, CatalogReads catalogReads, boolean testBody) {
+            List<SqlExpr.PlanParam> slots, Set<Feature> features, CatalogReads catalogReads) {
         this.catalogReads = catalogReads;
-        this.frames = new ProgramFrames(testBody);
+        this.frames = new ProgramFrames();
         this.query = query;
         this.runtime = runtime;
         this.dialect = dialect;

@@ -63,12 +63,13 @@ public final class Program {
         return ExecuteOptions.NONE.withJudgeMode(laneJudge());
     }
 
-    /** The lane's judge for a body whose test names none ({@code -Dlegend.test.judge=HOST|DATABASE|BOTH}; the host
-     *  with no property): core's tests of verdicts run under each judge alone and under both, as channel B's suites
+    /** The lane's judge for a body whose test names none ({@code -Dlegend.test.judge=HOST|DATABASE|BOTH}; both judges
+     *  with no property, the product's default since 2026-12-06 -- the user, "Flip / CI - okay": until then the host's,
+     *  and a judge matrix of lanes ran the packages again under DATABASE and BOTH): core's tests of verdicts run under each judge alone and under both, as channel B's suites
      *  do (the core parity program, 2026-11-03: the user's "100% parity on host+database on our core tests"). A test
      *  that passes its own options keeps its own judge. */
     public static com.legend.testplan.PlanningOptions.JudgeMode laneJudge() {
-        return com.legend.testplan.PlanningOptions.JudgeMode.valueOf(System.getProperty("legend.test.judge", "HOST"));
+        return com.legend.testplan.PlanningOptions.JudgeMode.valueOf(System.getProperty("legend.test.judge", "BOTH"));
     }
 
     /** The last statement's side of {@code body} run through the program entry, read through the twin's reader: for

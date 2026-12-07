@@ -152,8 +152,19 @@ public final class PlanAllocations {
                 com.legend.resolver.StampedCode.NONE);
         body = resolver.resolve(body, env.runtimeFqn(), mappingFqn, List.of());
         List<String> routed = resolver.routedSets();
-        return new Activity(dialect.render(BodyPlanner.lowerAndPrepare(body, env, env.ctx(), dialect, false)),
+        return new Activity(sent(BodyPlanner.lowerAndPrepare(body, env, env.ctx(), dialect, false), dialect),
                 routed.isEmpty() ? null : routed.get(0));
+    }
+
+    /** THE TEXT THE RUNNER SENDS for the query {@code q} (S461, the user, 2026-12-03, "yes the sql lite ran!"; the
+     *  orchestrator's audit of piece 2(b), item 3): the steps every product statement takes after lowering -- its enum
+     *  values' tables ({@code EnumValueTables}), its {@code data:} sources read as the database takes them
+     *  ({@link DataSources#read}) -- and the statement's own render ({@code renderStatement}), a bound parameter as the
+     *  {@code ?} the runner sends. Until then a second render ({@code render}) without those steps. Not applied: a shared
+     *  relation staged into a temporary table first ({@code PlanMaker.stagedShared}, ClickHouse alone), whose table's
+     *  name is the program's to number. */
+    static String sent(SqlQuery q, com.legend.sql.dialect.SqlDialect dialect) {
+        return dialect.renderStatement(DataSources.read(com.legend.sql.EnumValueTables.apply(q), dialect)).sql();
     }
 
     /** The mapping the chain itself carries (an in-query {@code from(m, r)}

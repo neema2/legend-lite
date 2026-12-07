@@ -541,7 +541,11 @@ class DataDeliveryMatrixTest {
                         ? lf.body() : List.of(parsed);
         com.legend.protocol.spec.ValueSpecification resolved = Compiler.resolveQuery(statements,
                 new com.legend.model.ImportScope(List.of()), ctx);
-        ExecuteOptions options = new ExecuteOptions(com.legend.testexecutionplan.NoEdge.NONE, DataStores.resources(dir), Set.of());
+        // the host judge, named (2026-12-06, when the product's default became both): this matrix measures DATA DELIVERY on
+        // the caller's one session, and a body that loads data writes, so both judges isolated need a session each and
+        // refuse a given one by name (IsolatedRun.NEEDS_A_SESSION_PER_JUDGE)
+        ExecuteOptions options = new ExecuteOptions(com.legend.testexecutionplan.NoEdge.NONE, DataStores.resources(dir), Set.of())
+                .withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.HOST);
         Collector collector = new Collector();
         List<String> failed = new ArrayList<>();
         int[] verdicts = {0};
@@ -631,7 +635,11 @@ class DataDeliveryMatrixTest {
                 var parsed = Compiler.parseQuery(LOAD_PEOPLE);
                 var statements = ((com.legend.protocol.spec.LambdaFunction) parsed).body();
                 var resolved = Compiler.resolveQuery(statements, new com.legend.model.ImportScope(List.of()), ctx);
-                ExecuteOptions options = new ExecuteOptions(com.legend.testexecutionplan.NoEdge.NONE, DataStores.resources(changing), Set.of());
+                // the host judge, named (2026-12-06, when the product's default became both): this matrix measures DATA DELIVERY on
+                // the caller's one session, and a body that loads data writes, so both judges isolated need a session each and
+                // refuse a given one by name (IsolatedRun.NEEDS_A_SESSION_PER_JUDGE)
+                ExecuteOptions options = new ExecuteOptions(com.legend.testexecutionplan.NoEdge.NONE, DataStores.resources(changing), Set.of())
+                        .withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.HOST);
                 var plan = TestExecution.planBody(Compiler.queryResolved(ctx, resolved), "x::RT", options);
                 Files.writeString(changing.resolve("people.csv"), "ID,NAME\n1,z\n", StandardCharsets.UTF_8);
                 try (Connection c = session(db)) {

@@ -26,7 +26,7 @@ class ExecuteInDbDuckDbEdgeTest {
 
     /** The compatibility edge's road. */
     private static final com.legend.testdoor.ExecuteOptions EDGE =
-            com.legend.testdoor.ExecuteOptions.NONE;
+            com.legend.testdoor.ExecuteOptions.NONE.withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.HOST);
 
     private Connection conn;
 

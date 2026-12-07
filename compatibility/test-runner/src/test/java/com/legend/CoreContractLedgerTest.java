@@ -193,6 +193,13 @@ class CoreContractLedgerTest {
     // 2B's +32 -- the test runner's reader of a test's H2 text building the core's DDL/DML tree (SqlDdl, SqlDml, SqlExpr,
     // SqlFn, NameQuoting, a dialect's finest digits), RULED by the user 2026-12-06, "1 accept 2 accept 3 accept 4
     // accept", item 24 of RULINGS.md (docs/records/honest-verdicts-2026-12-05/, on claude/c07-wip-z7trsb at 6179dcb7))
+    // 1,400 -> 1,399 (2026-12-06, piece 2(b)'s build, a shrink: the test runner no longer calls
+    // ProductStatements.asATestAnswers, deleted with the planner's test-body question)
+    // 1,399 -> 1,400 (2026-12-06, piece 2(b)'s audit fixes, item 5: a judge's side refuses a handle in the product's one
+    // wording, ProductStatements.handleRefused, which the test runner now calls -- back to main's 1,400, net zero against
+    // main for the piece)
+    // 1,400 -> 1,398 (2026-12-07, main merged into B1a of the one-edition program: B1a's two shrinks over main's 1,400,
+    // below)
     // 1,400 -> 1,399 (2026-12-06, B1a of the one-edition program, a shrink): SpecCompiler#unchecked(ModelContext) out -- the
     // test planner's effect scan reads the admitted query's own spec compiler (TypedQuery#specs, already in the contract)
     // 1,399 -> 1,398 (2026-12-06, B1a's audit fixes, N5, a shrink): SpecCompiler#typeQueryBody(ValueSpecification) out --

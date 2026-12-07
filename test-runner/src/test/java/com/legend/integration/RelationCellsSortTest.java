@@ -3,7 +3,6 @@
 
 package com.legend.integration;
 
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.legend.error.AssertFailed;
@@ -64,19 +63,43 @@ class RelationCellsSortTest {
 
     @Test
     @DisplayName("a relation's Integer and StrictDate cells sort as one list: the numbers, then the dates")
-    void cellsSortNumbersThenDates() throws Exception {
+    void cellsSortNumbersThenDates() throws Throwable {
         try (Connection c = seeded()) {
-            assertTrue(Program.run(MODEL, body("[1, 2, 3, %2014-12-01, %2014-12-02, %2016-02-04]"), "m::RT", c)
-                    .passed());
+            answeredOrRefusedByName(() -> assertTrue(Program.run(MODEL,
+                    body("[1, 2, 3, %2014-12-01, %2014-12-02, %2016-02-04]"), "m::RT", c).passed()));
         }
     }
 
     @Test
     @DisplayName("the sorted cells are in order: the same values in another order fail")
-    void cellsOutOfOrderFail() throws Exception {
+    void cellsOutOfOrderFail() throws Throwable {
         try (Connection c = seeded()) {
-            assertThrows(AssertFailed.class, () -> Program.run(MODEL,
-                    body("[1, 2, 3, %2016-02-04, %2014-12-01, %2014-12-02]"), "m::RT", c));
+            answeredOrRefusedByName(() -> {
+                try {
+                    Program.run(MODEL, body("[1, 2, 3, %2016-02-04, %2014-12-01, %2014-12-02]"), "m::RT", c);
+                } catch (AssertFailed expected) {
+                    return;
+                }
+                throw new AssertionError("the same values in another order passed");
+            });
         }
+    }
+
+    /** On the h2 lane, under the database judge (both judges, the default since 2026-12-06), the body is REFUSED BY
+     *  NAME: lite's H2 dialect writes no list filter yet (follow-up of docs/records/build-both-judges-2026-12-06/BUILD.md;
+     *  H2 2.5 has arrays, AGENTS.md mistake 12), so the database judge cannot plan it -- never answered by the host judge
+     *  alone in its place (invariant 4); until then, under the host alone, both cases passed there. On the h2 lane the
+     *  refusal is REQUIRED (an answer fails, asking for this to go); on every other lane an answer is (a refusal fails).
+     *  The lane is named by its name, as its floor file is (lanes/h2.txt names the core's tests alone, so the test
+     *  runner's test holds its refusal itself). */
+    private static void answeredOrRefusedByName(org.junit.jupiter.api.function.Executable run) throws Throwable {
+        if (!"h2".equals(LaneFloor.lane()) || Program.laneJudge() == com.legend.testplan.PlanningOptions.JudgeMode.HOST) {
+            run.execute();
+            return;
+        }
+        com.legend.sql.DialectCapability refused = org.junit.jupiter.api.Assertions.assertThrows(
+                com.legend.sql.DialectCapability.class, run, "the h2 lane answers it now: remove this refusal");
+        assertTrue(String.valueOf(refused.getMessage()).startsWith(
+                "LIST_FILTER reached a dialect without a list encoding"), refused.getMessage());
     }
 }

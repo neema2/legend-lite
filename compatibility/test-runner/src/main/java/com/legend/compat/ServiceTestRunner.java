@@ -74,7 +74,8 @@ import java.util.Map;
  *       its value(s); DEFAULT on a tabular result is SKIPPED, loudly;</li>
  *   <li><b>judgment</b>: {@code EqualToJson} through {@link EqualToJson}
  *       (null ≡ missing, unordered arrays, exact decimals). Other assertion
- *       kinds are SKIPPED, loudly — never a silent pass.</li>
+ *       kinds FAIL, refused by name (census F14, 2026-12-06: until then SKIPPED, a test no verdict was given counted
+ *       apart from the failures) — never a silent pass.</li>
  * </ul>
   *
  * <p>At the compatibility edge (phase D's D1.4, 2026-11-15): a Legend service's test is legend-engine's, its expected
@@ -105,9 +106,17 @@ public final class ServiceTestRunner implements AutoCloseable {
         }
     }
 
-    /** A test the runner cannot judge: the reason travels as the result. */
+    /** A test the runner cannot run (its provisioning, its runtime): the reason travels as the result. */
     private static final class Skip extends RuntimeException {
         Skip(String why) {
+            super(why);
+        }
+    }
+
+    /** An assertion the runner does not judge: the test FAILS, refused by name (census F14, 2026-12-06; AGENTS.md
+     *  invariant 4) -- an assertion is the test's verdict, and a test whose verdict no judge gave is no skip. */
+    private static final class Refused extends RuntimeException {
+        Refused(String why) {
             super(why);
         }
     }
@@ -210,6 +219,9 @@ public final class ServiceTestRunner implements AutoCloseable {
                 } catch (Skip s) {
                     r = new Result(svc.qualifiedName(), suite.id(), test.id(), Status.SKIPPED,
                             String.valueOf(s.getMessage()), 0);
+                } catch (Refused refused) {
+                    r = new Result(svc.qualifiedName(), suite.id(), test.id(), Status.FAIL,
+                            "refused by name: " + refused.getMessage(), 0);
                 } catch (RuntimeException e) {
                     r = new Result(svc.qualifiedName(), suite.id(), test.id(), Status.FAIL,
                             "harness: " + e.getClass().getSimpleName() + ": "
@@ -580,7 +592,7 @@ public final class ServiceTestRunner implements AutoCloseable {
         return switch (a.expected()) {
             case Protocol.PExternalFormatData ef -> {
                 if (!"application/json".equalsIgnoreCase(ef.contentType())) {
-                    throw new Skip("assertion '" + a.id() + "': content type '"
+                    throw new Refused("assertion '" + a.id() + "': content type '"
                             + ef.contentType() + "' is not judged by this runner");
                 }
                 Object expected;
@@ -591,9 +603,9 @@ public final class ServiceTestRunner implements AutoCloseable {
                 }
                 yield EqualToJson.diff(expected, actual);
             }
-            case Protocol.PEqualToValue eq -> throw new Skip("assertion '" + a.id()
+            case Protocol.PEqualToValue eq -> throw new Refused("assertion '" + a.id()
                     + "': EqualTo (a spec value) is not judged by this runner");
-            case Protocol.PRelationElement rel -> throw new Skip("assertion '" + a.id()
+            case Protocol.PRelationElement rel -> throw new Refused("assertion '" + a.id()
                     + "': a Relation assertion is not judged by this runner");
         };
     }

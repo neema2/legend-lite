@@ -170,12 +170,18 @@ public final class TestPlanner {
                 // program's (M10c item 10)
                 BodyDriver.ExecEnv on = java.util.Objects.requireNonNull(env);
                 String runtime = java.util.Objects.requireNonNull(runtimeFqn);
-                // a frame program with no assert judges nothing (2026-11-04, the core program): its frames run and its
-                // last statement answers as the host's planner plans them, whatever the judge -- the database judge's
-                // planner composes frames into verdict statements and splices none into an answer (ExecuteFrameTest
-                // under the database judge alone)
-                boolean judgesNothing = bodyClass == BodyClass.FRAME_PROGRAM && !BodyClass.anAssert(typed, runtime);
-                switch (judgesNothing ? PlanningOptions.JudgeMode.HOST : mode) {
+                // a frame program with no assert judges nothing: under the database judge ALONE it is refused by name
+                // (census F2, 2026-12-06; AGENTS.md invariant 4) -- the database judge's planner composes frames into
+                // verdict statements and splices none into an answer, and until then the host's planner planned it in
+                // the database judge's place (2026-11-04, the core program). Under BOTH an assert-less body is the
+                // host's plan (planIsolated); under the host's, the host's
+                if (mode == PlanningOptions.JudgeMode.DATABASE && bodyClass == BodyClass.FRAME_PROGRAM
+                        && !BodyClass.anAssert(typed, runtime)) {
+                    throw new com.legend.error.NotImplementedException("a frame program with no assert under the"
+                            + " database judge alone: the database judge's planner splices no frame into an answer;"
+                            + " refused by name (run it under both judges or the host's)");
+                }
+                switch (mode) {
                     case HOST -> host = HostAsserts.plan(typed, runtime, on, systemRouted);
                     case DATABASE -> database = DatabaseAsserts.plan(typed, runtime, on, systemRouted);
                     // both judges are planned ISOLATED, each alone (planIsolated): the fused agreement is deleted

@@ -372,7 +372,9 @@ class SystemArchitectureTest {
             // + a legend-engine project's own tests' door, which allows the host's judge alone (L8, the audit's finding 1)
             "testplan.PlanningOptions$JudgeMode#HOST",
             "com.legend.testdoor.ExecuteOptions com.legend.compat.HarnessDoor com.legend.compat.EngineProjectAudience",
-            "testplan.PlanningOptions$JudgeMode#BOTH", "com.legend.compat.HarnessDoor",
+            // + the test door's options (2026-12-06, the user's "Flip / CI - okay": the product's default judge is BOTH,
+            // read where the options are made; docs/records/build-both-judges-2026-12-06/BUILD.md)
+            "testplan.PlanningOptions$JudgeMode#BOTH", "com.legend.compat.HarnessDoor com.legend.testdoor.ExecuteOptions",
             "testplan.PlanningOptions$JudgeMode#valueOf(java.lang.String)", "com.legend.compat.HarnessDoor",
             // the core's caller (com.legend.Compiler) is the core's row
             "lowering.PlatformRegistrations#current()", "com.legend.probe.Shadow");
@@ -2335,7 +2337,7 @@ class SystemArchitectureTest {
                     java.util.Map.entry("com.legend.compiler.spec.TsIslands", 2),
                     java.util.Map.entry("com.legend.lineage.ScanRelations", 2),
                     java.util.Map.entry("com.legend.model.MappingFromProtocol", 4),
-                    java.util.Map.entry("com.legend.test.PureTestRunner", 2),
+                    java.util.Map.entry("com.legend.test.PureTestRunner", 1),   // 2 -> 1 (2026-12-06, piece 2(b), decision 4: the fixture program written through the parser, no AppliedFunction built by hand; a shrink)
                     // com.legend.compat.ServiceTestRunner (2): gone from the scan 2026-11-16 (W1's merge of D1.4): the
                     // runner is //core:edge_service_tests, the compatibility edge's own library, outside core's classes
                     java.util.Map.entry("com.legend.validation.ValidateDesugar", 22)

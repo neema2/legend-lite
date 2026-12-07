@@ -10,7 +10,6 @@ import com.legend.testdoor.ExecuteOptions;
 import com.legend.compiler.element.ModelContext;
 import com.legend.testexecutionplan.AssertListener;
 import com.legend.model.ImportScope;
-import com.legend.protocol.spec.AppliedFunction;
 import com.legend.protocol.spec.CBoolean;
 import com.legend.protocol.spec.ValueSpecification;
 import java.util.ArrayList;
@@ -218,11 +217,31 @@ public final class PureTestRunner implements AutoCloseable {
     }
 
     private ValueSpecification deriveSetup(String fqn) {
-        // the resolved program alone: whether it is inert is read where its door admits it, in its code's edition
-        // (runSetups; B1a of the one-edition program, 2026-12-06: until then here, typed with no edition's reading,
-        // SpecCompiler.unchecked, deleted)
-        return setupPrograms.computeIfAbsent(fqn, f -> Compiler.resolveQuery(
-                List.of(new AppliedFunction(f, List.of())), new ImportScope(List.of()), ctx));
+        return setupPrograms.computeIfAbsent(fqn, f ->
+            // A SETUP'S ANSWER IS READ BY NOBODY (piece 2(b), the user's decision 4, 2026-12-06: a connection or runtime
+            // is refused wherever its answer is read): the fixture's program calls the setup as a statement before its
+            // last, a literal, so a setup returning its Runtime plans no answer. Written through the parser, as any
+            // program is (no protocol node built by hand). The resolved program alone: whether it is inert is read where
+            // its door admits it, in its code's edition (runSetups; B1a of the one-edition program, 2026-12-06: until
+            // then here, typed with no edition's reading, SpecCompiler.unchecked, deleted)
+            Compiler.resolveQuery(
+                    ((com.legend.protocol.spec.LambdaFunction) Compiler.parseQuery("{|" + spelled(f) + "(); true;}"))
+                            .body(),
+                    new ImportScope(List.of()), ctx));
+    }
+
+    /** {@code fqn} as Pure's grammar spells it: each element of its path that is no plain identifier quoted
+     *  ({@code 'a name'}, its quotes and backslashes escaped), so a setup whose name needs quoting still parses. */
+    static String spelled(String fqn) {
+        StringBuilder out = new StringBuilder();
+        for (String element : fqn.split("::", -1)) {
+            if (out.length() > 0) {
+                out.append("::");
+            }
+            out.append(element.matches("[A-Za-z_][A-Za-z0-9_$]*") ? element
+                    : "'" + element.replace("\\", "\\\\").replace("'", "\\'") + "'");
+        }
+        return out.toString();
     }
 
     /** The setup {@code call} run on {@code target} as a fixture (track C, 2026-10-29: the setup's body typed once):

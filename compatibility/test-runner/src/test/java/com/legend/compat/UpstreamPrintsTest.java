@@ -586,7 +586,11 @@ class UpstreamPrintsTest {
                     com.legend.testbackend.StorelessRuntime.RUNTIME,
                     com.legend.exec.SessionSource.given(com.legend.testbackend.TestSessions.over(c)), null,
                     com.legend.testexec.NoEdgeRun.NONE, com.legend.testdoor.ExecuteOptions.NONE));
-            assertTrue(String.valueOf(e.getMessage()).contains("printed at the compatibility edge"), e.toString());
+            // refused by name under both judges (the product's default since 2026-12-06): the host's planner refuses the
+            // side printed at the edge, the database judge's planner where it would lower it -- each words it
+            String said = String.valueOf(e.getMessage());
+            assertTrue(said.contains("printed at the compatibility edge")
+                    || said.contains("a compatibility door took a print off"), e.toString());
             // and a printed node that stands where no judge's side stands (here a body's answer) is refused by name
             // where it would be lowered
             TypedSpec node = printedNodes(marked).get(0);

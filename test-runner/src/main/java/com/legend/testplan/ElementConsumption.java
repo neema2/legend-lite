@@ -249,7 +249,12 @@ final class ElementConsumption {
                     known[p] = inner.consumedName(pname);
                 }
             } catch (com.legend.error.TypeInferenceException e) {
-                // an un-typeable callee: not consumed (the scan does not decide on it)
+                // an un-typeable callee: refused by name (census F9c, 2026-12-06: until then "not consumed"). Its
+                // in-progress row is dropped, so no later read takes the default either
+                parameters.remove(id);
+                throw new com.legend.error.NotImplementedException("the test planner's scan (whether a callee consumes its parameters) reached "
+                        + "the callee " + callee.qualifiedName() + ", which does not type: refused by name, never scored as if it "
+                        + "ran nothing (AGENTS.md invariant 4; census F9, 2026-12-06): " + e);
             }
         }
         return k < known.length && known[k];

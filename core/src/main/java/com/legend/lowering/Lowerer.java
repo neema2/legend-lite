@@ -780,6 +780,17 @@ public final class Lowerer {
         return this;
     }
 
+    /** The plan parameter {@code name} this lowering binds ({@link #bindPlanParam}); refused by name where it binds
+     *  none (invariant 4). */
+    SqlExpr boundPlanParam(String name) {
+        SqlExpr bound = letBindings.get(name);
+        if (!(bound instanceof SqlExpr.PlanParam)) {
+            throw new IllegalStateException("the plan parameter '" + name + "' is not bound by this statement's"
+                    + " lowering (bindPlanParam)");
+        }
+        return bound;
+    }
+
     public Lowerer bindPlanParam(SqlExpr.PlanParam proto) {
         letBindings.put(proto.name(), proto);
         return this;
@@ -1125,6 +1136,10 @@ public final class Lowerer {
             // 2026-11-17: legend-engine's JsonBuilder fold written in SQL at the edge): that fold is a format, printed in
             // Java at the edge where a test's assert reads the values (the print rule; compat.PrintedSides)
             return conformJsonEgress(serializeGraph(g, streamingGraphRoot));
+        }
+        // Pure's whole Result of an execute(...) (piece 2(b), decision 2): one JSON object the database builds
+        if (spec instanceof com.legend.compiler.spec.typed.TypedResultValue rv) {
+            return JsonEmission.resultValue(this, rv);
         }
         // A terminal concatenate is a BARE set operation — no wrapping SELECT *.
         if (spec instanceof TypedConcatenate c) {
