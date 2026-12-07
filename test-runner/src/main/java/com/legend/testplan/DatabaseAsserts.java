@@ -258,17 +258,30 @@ final class DatabaseAsserts implements TestDoor.Asserts {
                     byStatement.put(i, List.of(judged));
                     continue;
                 }
-                if (step.assertion().beforeTheArm() == null && HostJudgment.core(
-                        step.assertion().check().judgment()) instanceof HostJudgment.AssertError) {
+                com.legend.testexecutionplan.@Nullable Failure raised = step.assertion().beforeTheArm() != null
+                        ? step.assertion().beforeTheArm()
+                        : HostJudgment.core(step.assertion().check().judgment()) instanceof HostJudgment.Raise r
+                                ? r.failure() : null;
+                if (raised == null) {
                     // strict (the user, 2026-11-05: the database judge has no fallback): an assertError it cannot
                     // plan as its verdict is refused by name, never judged by the host
                     com.legend.diagnostics.Diagnostics.judgeDecline("unplanned", step.assertion().listenerName(),
                             "the database judge cannot plan this assertError as its verdict");
                     return null;
                 }
-                byStatement.put(i, List.of(step.step()));
-                com.legend.diagnostics.Diagnostics.judgeSend("host-step", AssertVerdicts.listenerName(
-                        Lets.bare(statement)));
+                // H3 (the one-road spike, part 2, 2026-12-07): an assertError that raises before its arm (or whose
+                // planning raised an error no arm takes) is the database judge's own raise at its turn -- a wall at the
+                // root's place, as a let's held error is -- never a host step in a database-judged plan
+                batch.open(step.assertion().listenerName());
+                batch.wall(raised);
+                batch.close();
+                byStatement.put(i, List.of());
+                lastAssert = i;
+                batch.fragments(fragments);
+                if (!close(batch, place, segment, lastAssert, env, byStatement)) {
+                    return null;
+                }
+                walled = true;
                 continue;
             }
             if (!kinds.equals(EnumSet.of(QueryDoor.TestOnly.ASSERT)) || statement instanceof TypedLet) {
