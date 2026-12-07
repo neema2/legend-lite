@@ -31,10 +31,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * or constructor whose signature takes or returns one. A local of the edition's type is seen through the last three:
  * a local is only ever filled by a parameter, a field, a constant or a call; and ONE CALL AWAY: a call of a method
  * outside them that itself reads the edition on the caller's behalf (the audit of the placement-pass build,
- * 2026-12-07: {@code EditionRules.puresCrossTypes()} takes and returns no edition, and reads {@code Edition.PURE}).
+ * 2026-12-07: {@code EditionRules.puresCrossTypes()} took and returned no edition, and read {@code Edition.PURE}; it
+ * was deleted by the build's option (b) the same day, the cross-type answer a fact of the comparison functions,
+ * {@code CrossTypesAsPure}).
  * Pinned at 0, and bitten by planted classes ({@link #theGuardBitesAPlantedHolder}, {@link #theGuardBitesAPlantedCall}).
  *
- * <p>The pass reads a function's facts by the function's id ({@code EditionRules.puresOwn}, {@code puresCrossTypes},
+ * <p>The pass reads a function's facts by the function's id ({@code EditionRules.puresOwn}, {@code CrossTypesAsPure},
  * the database rows), never the edition the code is in.
  */
 @Tag("guardrail")
@@ -53,13 +55,11 @@ class NoEditionAfterTheTypeCheckerTest {
     /** The measure, pinned at zero: holders and handlers of the edition after the type-checker. */
     private static final int PIN = 0;
 
-    /** THE RULED EXCEPTIONS, each with its reason: a finding the user rules may stand, read here and nowhere else. EMPTY
-     *  until the user rules (the orchestrator's ruling of 2026-12-07 on the audit of the placement-pass build, finding
-     *  6, option (a)): the one read this guard finds one call away is
-     *  "com.legend.compiler.spec.edition.OutsideAStoreQuery: calls EditionRules.puresCrossTypes, which reads
-     *  Edition.PURE" -- Pure's meaning outside a store query, legend-pure's cross-type rule; on main since before the
-     *  build (OutsideAStoreQuery's {@code EditionRules.crossTypes(Edition.PURE)}), renamed by it. Until the entry is
-     *  ruled in, {@link #nothingAfterTheTypeCheckerHoldsOrIsHandedAnEdition} is red on that row alone, by design. */
+    /** THE RULED EXCEPTIONS, each with its reason: a finding the user rules may stand, read here and nowhere else.
+     *  Empty: the one read this guard found one call away when it was written ({@code OutsideAStoreQuery} calling
+     *  {@code EditionRules.puresCrossTypes}, which read {@code Edition.PURE}) was deleted by the placement-pass build's
+     *  option (b), the orchestrator's ruling of 2026-12-07 under decision 11 ("one placement pass keyed by function"),
+     *  not ruled in. */
     private static final Set<String> RULED = Set.of();
 
     @Test
@@ -112,8 +112,9 @@ class NoEditionAfterTheTypeCheckerTest {
     @Test
     void theGuardBitesAReadOneCallAway() {
         Set<String> found = violations(new ClassFileImporter().importClasses(
-                com.legend.resolver.PlantedEditionCall.class, com.legend.compiler.spec.edition.EditionRules.class));
-        assertTrue(found.stream().anyMatch(f -> f.contains("calls EditionRules.puresCrossTypes, which reads Edition.PURE")),
+                com.legend.resolver.PlantedEditionCall.class,
+                com.legend.compiler.spec.edition.PlantedEditionRead.class));
+        assertTrue(found.stream().anyMatch(f -> f.contains("calls PlantedEditionRead.pures, which reads Edition.PURE")),
                 "a read one call away unseen: " + found);
     }
 

@@ -56,6 +56,8 @@ class UpstreamTiesTest {
             function u::less(a: Number[1], b: Number[1]): Boolean[1] { $a < $b }
             function u::amongWholes(a: Number[1]): Boolean[1] { $a->in([0, 1]) }
             function u::amongFloats(a: Number[1]): Boolean[1] { $a->in([0.0, 1.0]) }
+            function u::alike(a: Any[1], b: Any[1]): Boolean[1] { $a == $b }
+            function u::holds(a: Any[*], b: Any[1]): Boolean[1] { $a->contains($b) }
             ###Relational
             Database s::DB ( Table T ( ID INTEGER PRIMARY KEY, I INTEGER, F FLOAT ) )
             ###Connection
@@ -269,6 +271,29 @@ class UpstreamTiesTest {
         // lite's own door: by the types too, but a literal the function's author wrote reads as the argument's type
         assertEquals(List.of("Boolean false"), answer(Door.LITE, "|u::same(1, 1.0)"));
         assertEquals(List.of("Boolean true"), answer(Door.LITE, "|u::amongWholes(1.0)"));
+    }
+
+    @Test
+    @DisplayName("a function written for Any: each compatibility door answers by the types its arguments have at the"
+            + " call, as legend-pure does")
+    void aFunctionWrittenForAnyAnswersByTheCallsTypesAtEachCompatibilityDoor() throws Exception {
+        // the placement-pass build's option (b), 2026-12-07: legend-pure's cross-type answer is a fact of the door's
+        // comparison function (CrossTypesAsPure), read by the placement pass by the function's id and by legend-pure's
+        // rows where its code is typed. A body typed against Any sees no type: the call's own types decide it, at
+        // legend-pure's door where the body is typed into the call, and at legend-engine's where its own Java runs the
+        // body outside any store query (two types never equal, a membership across them finds nothing; answers.md,
+        // group D, run 2026-11-26)
+        Map<String, String> cases = new java.util.LinkedHashMap<>();
+        cases.put("|u::alike(1, 1.0)", "Boolean false");
+        cases.put("|u::alike(1, 'a')", "Boolean false");
+        cases.put("|u::alike(2, 2)", "Boolean true");
+        cases.put("|u::holds([1, 2], 2.0)", "Boolean false");
+        cases.put("|u::holds([1, 2], 2)", "Boolean true");
+        for (Door door : UPSTREAMS) {
+            for (Map.Entry<String, String> e : cases.entrySet()) {
+                assertEquals(List.of(e.getValue()), answer(door, e.getKey()), door + " " + e.getKey());
+            }
+        }
     }
 
     @Test

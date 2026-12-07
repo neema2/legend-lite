@@ -59,7 +59,9 @@ public final class OutsideAStoreQuery {
      *  legend-pure answers it. Any other call as it is: lite's own comparisons refuse two types where they are typed,
      *  and legend-pure's were answered so there. The two types are the ones recorded where the call was placed, while
      *  its operands had them (the venue spike, 2026-12-07), else read off the operands; one rule asked once (the audit
-     *  of the placement-pass build, 2026-12-07: two branches asked it twice). */
+     *  of the placement-pass build, 2026-12-07: two branches asked it twice). The answer is a fact of the door's
+     *  comparison function, read by its id ({@link CrossTypesAsPure}); no edition is asked (the build's option (b),
+     *  2026-12-07: until then the rows of {@code Edition.PURE}, through {@code EditionRules.puresCrossTypes}). */
     private static TypedSpec acrossTypesAsPure(TypedNativeCall call, ModelContext ctx) {
         TypedNativeCall decided = call.decided();
         FunctionId id = call.callee().id();
@@ -68,7 +70,7 @@ public final class OutsideAStoreQuery {
         }
         TypedNativeCall.Across across = call.across() != null ? call.across()
                 : com.legend.compiler.spec.Placing.across(call, ctx);
-        return across == null ? decided : EditionRules.puresCrossTypes().inBody(
+        return across == null ? decided : CrossTypesAsPure.inBody(
                 new com.legend.compiler.spec.typed.TypedCrossTypeComparison(decided, across.kind(), across.operator(),
                         across.left(), across.right(), call.pos()));
     }

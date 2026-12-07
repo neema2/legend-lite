@@ -72,17 +72,6 @@ public final class EditionRules {
         };
     }
 
-    /** PURE'S OWN RULE FOR A COMPARISON ACROSS TYPES: what such a comparison is outside any store query, where
-     *  legend-engine's own Java runs the code with Pure's meaning ({@code OutsideAStoreQuery}, read by the placement
-     *  pass after store resolution), as {@link #puresOwn} is Pure's own function there. Asked by no edition: outside a
-     *  store query a comparison means Pure's, whoever's code it is (the placement-pass build, 2026-12-07: the pass
-     *  asked {@code crossTypes(Edition.PURE)} until then, a method that takes an edition). */
-    public static CrossTypeRule puresCrossTypes() {
-        // through the one row reader of the cross-type rule (the audit of the placement-pass build, 2026-12-07: a second
-        // reader of the rows' rule was a call into the hook of its own)
-        return crossTypes(Edition.PURE);
-    }
-
     /** THE FUNCTION A CALL IS IN ITS EDITION, for a function whose meaning differs by edition and is no comparison: null
      *  for the call's own; another edition's, its rows'. */
     public static @Nullable FunctionId calledFunction(Edition edition, FunctionId called) {

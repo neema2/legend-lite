@@ -255,9 +255,10 @@ class EditionReadsLedgerTest {
             Map.entry("compiler.spec.edition.OfTheDatabase -> compiler.spec.edition.EditionRules.installedRows", 1),
             Map.entry("compiler.spec.edition.OfTheDatabase -> platform.Feature.CORRECT_SQL_SUBSTRING_INDEXING", 1),
             Map.entry("compiler.spec.edition.OfTheDatabase -> platform.Feature.LEGACY_SQL_NULL_UNSAFE_EQUALS", 1),
-            Map.entry("compiler.spec.edition.OutsideAStoreQuery -> compiler.spec.CrossTypeRule.inBody", 1),
             Map.entry("compiler.spec.edition.OutsideAStoreQuery -> compiler.spec.edition.EditionRules.CAST", 1),
-            Map.entry("compiler.spec.edition.OutsideAStoreQuery -> compiler.spec.edition.EditionRules.puresCrossTypes", 1),
+            // (OutsideAStoreQuery -> CrossTypeRule.inBody and -> EditionRules.puresCrossTypes, 1 each: gone 2026-12-07, the
+            // placement-pass build's option (b) -- legend-pure's cross-type answer a fact of the door's comparison
+            // function, compiler.spec.edition.CrossTypesAsPure, read by its id; 8 -> 6, deleted 2)
             Map.entry("compiler.spec.edition.OutsideAStoreQuery -> compiler.spec.edition.EditionRules.puresOwn", 2),
             // (planner.FramePlanner -> lowering.ProductLoweringForms.envelopeRefused, 2: the refusal is the frame
             // planner's own, FramePlanner.envelopeRefused (2026-12-03, the one-edition program's L7, census C12d, the user's "Connection - okay": the two-form kind lowering.LoweringForms deleted with its last form; an object reference's connection is the door's connection data, PlanStyle#objectReferenceConnection, L6's kind); a down move)
