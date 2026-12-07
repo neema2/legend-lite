@@ -193,6 +193,7 @@ COMPAT_GUARD_SRCS = [
     "src/test/java/com/legend/testplan/PlantedScoreboardGate.java",
     "src/test/java/com/legend/compat/PlantedScoreboardEdge.java",
     "src/test/java/com/legend/testexec/PlantedScoreboardOutsider.java",
+    "src/test/java/com/legend/compat/PlantedWriterChoices.java",
 ]
 
 # The core's ArchitectureTest rules that hold of every class whatever its module: run again here, over every module's

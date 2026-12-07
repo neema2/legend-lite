@@ -215,7 +215,7 @@
 > | The door's input | admit: program -> program, or a refusal | the door, before the planner |
 > | The door's presenter | present: typed answer -> text | the door, after the run |
 > | The harness | the harness's door table | the harness's run entry, once |
-> | The server | the server's mounting of each door's routes (`server.LegendHttpServer.Mount`) | the server's start, once (`LegendHttpServer`'s constructor, entered from `EdgeServer#main` / `#loopback`) |
+> | The server | which doors it serves: three hook types, `server.MountProvider` (`engines()`), `LegendHttpServer.Mount` (`routes`) and `LegendHttpServer.Routes` (`answer`) | inside `LegendHttpServer`, one each: the provider asked once in `configured` (from `LegendHttpServer#main`, the shipped `//core:server`'s entry), the mount once in the constructor, a door's routes per request in `ModuleHandler#handle` |
 >
 > (The server row was added on the user's word, 2026-12-07, "Okay on the 6": which doors a server serves is asked once at startup, each door's prefix and routes as data; the reasoning is `docs/records/build-g2-writer-server-2026-12-07/BUILD.md`.)
 >
@@ -223,7 +223,8 @@
 > added on 2026-12-03 and DELETED by build 3 of the one-edition program, its commit Z (2026-12-04): its last use, a
 > table's DDL text for three tests, is written at the compatibility door's input since, and nothing after the door calls
 > out. The table is back to four places: the user, 2026-12-04, "Okay", to piece 1's batch 3, row 5, and to C5 of
-> `docs/records/edition-homework/builds-2026-12-04/FOR-THE-USER.md`. `planner.StepAfterInlining` keeps its name as the
+> `docs/records/edition-homework/builds-2026-12-04/FOR-THE-USER.md`; five again since the server row, the user's word of
+> 2026-12-07, "Okay on the 6". `planner.StepAfterInlining` keeps its name as the
 > planner's refusal of a function whose value the core does not compute, no seam.)
 >
 > Connection data (which database, its settings) is data the dialect reads, not a hook. A seam is added only on the
@@ -258,7 +259,7 @@
 >    (`docs/records/edition-homework/one-edition-MAP-2026-12-03.md`, section 5). It was missing from the table.
 >    SUPERSEDED (2026-12-04): build 3 of the one-edition program deleted the step (commit Z, the orchestrator's ruling on
 >    the user's "Okay we can delete the second PlanGen"), and the table is back to four places (the user, 2026-12-04,
->    "Okay", piece 1's batch 3, row 5).
+>    "Okay", piece 1's batch 3, row 5); five again since the server row (the user, 2026-12-07, "Okay on the 6").
 > 2. **The finish line is ZERO CALLS FROM OUTSIDE A HOOK'S PLACE, not "4 and 4".** The rule stands as written: a
 >    difference by who is asking lives only at a named place, and nothing in between calls out. What changes is the
 >    number that proves it. One hook called once cannot be reached by the design the spikes proved, and the guard's own
@@ -268,7 +269,7 @@
 >    type-checker. Chasing "4 and 4" is how a step came to move a decision and call it progress (batch A: hooks 31 to
 >    33, the plan-text decision 15 calls to 14, measured by the guard on both commits). So:
 >    - every hook type belongs to exactly ONE of the places (five as ruled that day; four since build 3's commit Z,
->      2026-12-04), named as one class;
+>      2026-12-04; five since the server row, the user's word of 2026-12-07), named as one class;
 >    - the number that must reach zero is the calls into a hook from outside its place, and the flags with them;
 >    - the hook types of each place are listed, and the list grows only on the user's word.
 >

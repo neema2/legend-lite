@@ -83,20 +83,30 @@ group resultsink-layer-ruling read 32 at its commit, before the PlanStyle build 
 `testexec.TestRunner$Moved#columns` (two), B3; a body's verdict answered as host rows `testexec.SideShapes#host`
 (four) and `testexec.TestRunner#run -> SideShapes.host`, B4.
 
-## Ruling 1 in code: each door chooses its writer once
+## Ruling 1's code half: NOT done (the landing audit's B1, 2026-12-07)
 
-The guard does not count where an `Output` is made, so this half is in the code and a new pinned measure:
+Ruling 1 asked that each door's CHOICE of writer become ONE presenter decision per door. This build does not do it. A
+first attempt added a helper, `edge.EngineAnswers#run`, that every legend-engine route called with the receiver it had
+already chosen; the helper chose nothing (it wrapped the receiver in `Output.Rows`), and a call site counts "directly or
+through a wrapper" (AGENTS.md), so it was still four choices. The landing audit caught it and the helper is reverted:
+each route makes its `Output` as on train 1.
 
-| door | before | after |
-|---|---|---|
-| legend-engine's | 4: `edge.PureV1Routes` (a lifted print's run, the execute answer, the Arrow answer) and `edge.TestDataRoutes#run` (the generator's one text) | 1: `edge.EngineAnswers#run` -- every run of the door hands its receiver there |
-| lite's | 1: `server.LiteV1Planning#queryRun` | 1, unchanged |
-| the harness (service tests) | 1: `compat.ServiceTestRunner` | 1, unchanged |
+Where the doors choose today:
 
-Each route still makes its own receiver (it holds the route's stream and facts); what is one is where the door hands
-it to the run. New guard: `OneSeamScoreboardTest.theDoorsChooseTheirWriterOnceEach` pins every class that makes an
-`Output` and how many places in it do (EngineAnswers 1, LiteV1Planning 1, ServiceTestRunner 1); a second place is
-refused.
+| door | choices |
+|---|---|
+| legend-engine's | 4 routes: `edge.PureV1Routes` (a lifted print's rows, the execute answer, the Arrow answer) and `edge.TestDataRoutes` (a generator's one text); plus the host halves, `edge.HostAnswers`, which choose a receiver with no `Output` |
+| lite's | 1: `server.LiteV1Planning` |
+| the harness (service tests) | 1: `compat.ServiceTestRunner` |
+
+The real change -- the routes stop choosing, and the door presents once after the run -- redesigns the door's request
+path and is the next build's.
+
+What this build adds is a measure that pins the truth: `OneSeamScoreboardTest.theDoorsChoicesOfWriterAreThePinnedOnes`
+counts the places in each class of ours that make an `Output` (PureV1Routes 3, TestDataRoutes 1, LiteV1Planning 1,
+ServiceTestRunner 1). A new class or a further place is refused; its bite (`theWriterChoicesBite`, the planted
+`compat.PlantedWriterChoices`) shows a second place in a class pinned at one fails it. It does not see a choice made
+without an `Output` (the host halves) and is a floor, not the one decision.
 
 ## Ruling 6 in code
 
@@ -105,7 +115,7 @@ refused.
   (the URI signature is train 1's item 3, merged; the prefix leaving `Routes` is this build's).
 - The routes (lite's store and user, the edge's pure/v1, store and current user) are lambdas.
 
-Main code: +97 / -137 (this build's own, against train 1's tip).
+Main code: +82 / -131 (this build's own, against train 1's tip b5f4db7f8a, after the writer helper's revert).
 
 ## The guard's changes
 
@@ -118,7 +128,11 @@ Main code: +97 / -137 (this build's own, against train 1's tip).
 
 ## Not done here
 
-- AGENTS.md's one-seam table has no SERVER row; adding it is left to the orchestrator.
+- Ruling 1's code half (above): the doors' choices of writer, one per door, the next build's.
+
+AGENTS.md's one-seam table has its server row since c4831cd3, corrected after the landing audit's B2: three hook types
+(`MountProvider`, `Mount`, `Routes`), each with its one call site inside `LegendHttpServer`, the shipped entry
+`LegendHttpServer#main`; the table's "four places" now say five.
 
 ## The round
 

@@ -34,16 +34,6 @@ public final class EngineAnswers {
     private EngineAnswers() {
     }
 
-    /** LEGEND-ENGINE'S DOOR'S ONE CHOICE OF WRITER (build G2, the user's ruling 1 of 2026-12-07: the result writer's
-     *  plumbing is the product's own layer, and each door's choice of writer is its presenter's one call site):
-     *  {@code query} run on {@code runtime} by the door's {@code runner}, its answer written by {@code presented}, the
-     *  receiver the route made (its execute answer, its Arrow answer, a lifted print's rows, a generator's one text).
-     *  Every run of this door hands its writer here, and nowhere else (until then each of its four routes handed it). */
-    static void run(com.legend.server.LiteV1Api.Runner runner, com.legend.TypedQuery query, String runtime,
-            ResultSink presented) throws IOException {
-        runner.run(query, runtime, new com.legend.result.Output.Rows(presented));
-    }
-
     /** legend-engine's {@code pure/v1} execute answer onto {@code out}, its relation's envelope from {@code facts}. */
     public static ResultSink engine(java.io.Writer out, PureV1Writer.Facts facts) {
         return new Planned((answer, states) -> switch (answer.shape()) {

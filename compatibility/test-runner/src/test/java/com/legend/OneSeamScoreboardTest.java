@@ -1070,8 +1070,8 @@ class OneSeamScoreboardTest {
      *  and counted until that build lands. A row moves only on the user's word ({@link #LABELS}).
      *  The result writer: the user, 2026-12-07 ~10:20Z, "Okay on the 6", to ruling 1 of the one-seam map (its plumbing
      *  -- ResultSink's columns, batch and end, Output.writerFor, Batcher, the program and plan runners' streaming -- is
-     *  the product's own, a LAYER; each door's CHOICE of writer is its presenter's one call site, measured by
-     *  {@link #theDoorsChooseTheirWriterOnceEach}); build G2. Still counted: the walk's cardinality holder and the body
+     *  the product's own, a LAYER; each door's CHOICE of writer to be its presenter's one decision, NOT DONE: see
+     *  {@link #theDoorsChoicesOfWriterAreThePinnedOnes}); build G2. Still counted: the walk's cardinality holder and the body
      *  run's sink that wraps it (B3, walk-cardinality-holder), and a body's verdict answered as host rows (B4,
      *  verdict-as-answer), as the map lists them. */
     static final Map<String, Set<String>> RULED_LAYERS = Map.of(
@@ -2261,12 +2261,20 @@ class OneSeamScoreboardTest {
                 asPinnedRows(m.edgeOnlyCheckRows()));
     }
 
-    /** THE DOORS' CHOICES OF WRITER (build G2, the user's ruling 1 of 2026-12-07, "Okay on the 6": the result
-     *  writer's plumbing is a product LAYER, and each door's choice of writer is its presenter's ONE call site): every
-     *  class of ours that makes an {@code Output} -- where a door says what its answer is written by -- with how many
-     *  places in it make one. Target one place per door: legend-engine's door ({@code edge.EngineAnswers#run}), lite's
-     *  ({@code server.LiteV1Planning#queryRun}), the harness's service test ({@code compat.ServiceTestRunner}). A new
-     *  class or a second place is refused, the user's word; one that went is pinned down. */
+    /** THE DOORS' CHOICES OF WRITER, MEASURED (build G2, 2026-12-07): every class of ours that makes an
+     *  {@code Output} -- the result library's form for "this answer is written by that writer" -- with how many places
+     *  in it make one. What it counts: constructor calls to {@code com.legend.result.Output}'s variants, per top-level
+     *  class. What it does not see: a writer chosen with no {@code Output} (the host halves, {@code edge.HostAnswers},
+     *  which hand a receiver to the host's run directly), and a choice made through a helper that makes the
+     *  {@code Output} for its caller (one place here, however many callers choose). So it is a floor of the choices, not
+     *  the one decision per door.
+     *  NOT DONE (the user's ruling 1 of 2026-12-07, "Okay on the 6", asked that each door's CHOICE of writer become ONE
+     *  presenter decision per door): legend-engine's door still chooses in four places, three routes of
+     *  {@code edge.PureV1Routes} (a lifted print's rows, the execute answer, the Arrow answer) and one of
+     *  {@code edge.TestDataRoutes} (a generator's one text), plus the host halves; making that one decision is a
+     *  redesign of the door's request path (the routes stop choosing; the door presents once after the run), the next
+     *  build's. Until then this pins what is true: a new class or a further place is refused (the user's word), one that
+     *  went is pinned down with a dated note. */
     static Map<String, Integer> writerChoices(JavaClasses classes) {
         Map<String, Integer> out = new TreeMap<>();
         for (JavaClass c : classes) {
@@ -2280,18 +2288,30 @@ class OneSeamScoreboardTest {
         return out;
     }
 
-    // 2026-12-07, first pinned (build G2, ruling 1): legend-engine's door chose its writer in four places, two classes
-    // (edge.PureV1Routes 3, edge.TestDataRoutes 1), until this build brought them to edge.EngineAnswers#run
+    // 2026-12-07, first pinned (build G2, at the true per-class numbers after the landing audit's B1: a helper that made
+    // the Output for four routes was reverted, as it only wrapped the choice)
     static final Map<String, Integer> WRITER_CHOICES = Map.of(
             "com.legend.compat.ServiceTestRunner", 1,
-            "com.legend.edge.EngineAnswers", 1,
+            "com.legend.edge.PureV1Routes", 3,
+            "com.legend.edge.TestDataRoutes", 1,
             "com.legend.server.LiteV1Planning", 1);
 
     @Test
-    void theDoorsChooseTheirWriterOnceEach() {
+    void theDoorsChoicesOfWriterAreThePinnedOnes() {
         Map<String, Integer> now = writerChoices(OneEditionFinishLineTest.imported());
         check("the doors' choices of writer", countMoves(WRITER_CHOICES, now, Map.of(), false, false),
                 asPinnedCounts(now));
+    }
+
+    /** The writer choices' bite: a class pinned at one choice that makes a second is refused. */
+    @Test
+    void theWriterChoicesBite() {
+        Map<String, Integer> now = writerChoices(
+                new ClassFileImporter().importClasses(com.legend.compat.PlantedWriterChoices.class));
+        String moves = countMoves(Map.of("com.legend.compat.PlantedWriterChoices", 1), now, Map.of(), false, false);
+        if (!moves.contains("UP 1 -> 2")) {
+            throw new AssertionError("the writer choices' bite did not bite: " + now + moves);
+        }
     }
 
     /** A ruled layer's still-counted sites each name a site the measure finds (a stale row is pinned down). */
