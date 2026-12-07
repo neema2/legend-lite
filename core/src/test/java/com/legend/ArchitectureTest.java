@@ -2552,9 +2552,13 @@ final class ArchitectureTest {
             }
         }
         // HostAnswers in place of the WebAssembly host's EdgeBoundary (2026-12-02, the one-edition program's L2, census
-        // C37: the host doors name their own style, the host hands none in)
+        // C37: the host doors name their own style, the host hands none in). Since 2026-12-06 (the PlanStyle build's
+        // independent audit, 4b) the data is read by the doors' admits alone, the door-input seam -- legend-engine's
+        // (EngineComparisons, which the pure/v1 routes, the hosts' routes and the shipped runner's queries are typed
+        // through) and legend-pure's (PureComparisons); EdgeServer, HostAnswers and PureV1Routes handed it per route
+        // until then: a down move, three readers to two
         org.junit.jupiter.api.Assertions.assertEquals(new java.util.TreeSet<>(java.util.Set.of(
-                "com.legend.edge.EdgeServer", "com.legend.edge.HostAnswers", "com.legend.edge.PureV1Routes")),
+                "com.legend.edge.EngineComparisons", "com.legend.edge.PureComparisons")),
                 callers, "PureText.ENGINE_CONNECTION_DATA is selected by the pure/v1 routes alone (B7, 2026-11-17)");
     }
 

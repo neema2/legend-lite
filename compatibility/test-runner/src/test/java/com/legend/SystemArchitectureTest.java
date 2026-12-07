@@ -2956,7 +2956,8 @@ class SystemArchitectureTest {
         java.util.Set<String> data = connectionData(CORE_AND_EDGE_CLASSES);
         org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(
                 "com.legend.testexec.PlantedConnectionDataMaker makes connection data",
-                "com.legend.testexec.PlantedConnectionDataMaker overlays connection data"),
+                "com.legend.testexec.PlantedConnectionDataMaker overlays connection data",
+                "com.legend.testexec.PlantedUnadmittedDoor overlays connection data"),
                 connectionDataMadeOutsideItsMakers(planted));
         // a field read, and a call of the edge's dialect (its nested Writer, counted against the top class)
         org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(

@@ -202,7 +202,10 @@ class CoreContractLedgerTest {
     // settings on the connection"; a shrink): PlanStyle's members the test runner and compatibility called (its
     // PRODUCT, its dialect, its constructor) out; in, the connection's data in their place --
     // TypedQuery#withConnectionData, Databases#dialect(Target) and (DatabaseType, Target), Target#type
-    static final int CONTRACT_MEMBERS = 1397;
+    // 1,397 -> 1,395 (2026-12-06, the PlanStyle build's audit fixes, 4b; a shrink): HarnessDoor's and the tests'
+    // overlays gone with the overlay at the door's admit (TypedQuery#withConnectionData and Target#objectReferenceName
+    // no longer called from outside the core)
+    static final int CONTRACT_MEMBERS = 1395;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured
      *  2026-11-30, as above: 240 (of 442 test-only units in all: the count 5 research's 769, less the collector's and

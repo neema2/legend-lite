@@ -447,11 +447,11 @@ class EdgeOnlyMembersTest {
             // the harness's doors call it; the product's queries keep their connections as declared
             Map.entry("com.legend.TypedQuery#withConnectionData(com.legend.model.ConnectionData)",
                     "2026-12-06: the door's connection data handed with its query (PlanStyle's two hook entries deleted)"),
+            // (ConnectionData$SessionSetting#<init>, a session setting of a door's connection data, added 2026-12-06:
+            // gone the same day -- the product's settings are named, ConnectionData.PRODUCT_SESSION_SETTINGS, so the
+            // product makes them too; a down move)
             Map.entry("com.legend.compiler.element.ModelContext#withConnectionData(com.legend.model.ConnectionData)",
-                    "2026-12-06: the model's view a door's connection data makes, TypedQuery#withConnectionData's one step"),
-            Map.entry("com.legend.model.ConnectionData$SessionSetting#<init>(java.lang.String, java.lang.String)",
-                    "2026-12-06: a session setting of a door's connection data (legend-engine's H2's MODE and"
-                            + " DEFAULT_NULL_ORDERING): no connection the product declares has one"));
+                    "2026-12-06: the model's view a door's connection data makes, TypedQuery#withConnectionData's one step"));
             // (testplan.JudgePlans$PlannedSide#root(): the product reads it too since 2026-11-28, the edition program's
             // step 8 -- JudgePlans carries a side's root where it plans a side a door took a print off, "the print
             // rule" -- no longer the edge's alone, so its pin is deleted: a shrink)

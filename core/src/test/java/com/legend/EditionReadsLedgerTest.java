@@ -159,7 +159,9 @@ class EditionReadsLedgerTest {
             // the doors at the core's front: the compiler's entries and the typed query
             Map.entry("Compiler -> compiler.spec.edition.Edition.LITE", 3),
             // the edge: the styles, the doors' editions, legend-engine's feature flags
-            Map.entry("edge.EngineComparisons -> compiler.spec.edition.Edition.ENGINE", 3),
+            // 3 -> 1 (2026-12-06, the PlanStyle build's independent audit, 4b; a down move): EngineComparisons.query types
+            // through asTheDatabases, the one admit that sets the edition and the door's connection data
+            Map.entry("edge.EngineComparisons -> compiler.spec.edition.Edition.ENGINE", 1),
             // (edge.EngineEdition -> compiler.spec.edition.Edition.ENGINE, 1: build 4 of the one-edition program, 2026-12-04: planner.Edition, LiteEdition, edge.PureEdition and EngineEdition deleted with PlanStyle.twoForm and PlanEnv's edition check -- the edition the type-checker's alone, the style a record of connection data; a down move)
             // (edge.EngineEdition -> platform.Feature.CORRECT_SQL_SUBSTRING_INDEXING, 1: deleted with writtenFlagsRead (2026-12-03, the one-edition program's L4, census C16c and C25: the flags settled by the planner, OfTheDatabase; a down move))
             // (2026-12-06, B1a: legend-engine's rule moved to the edge, edge.EngineCrossTypes, from CrossTypeRule.AS_WRITTEN)
