@@ -108,13 +108,19 @@ public final class StoreResolver {
     // the one-edition program -- a key with arguments is the property call as Pure writes it on every door,
     // GraphEmission#callKey, and legend-engine's door re-spells it, edge.Presenter#engineKeys)
 
-    /** P2 (2026-12-02): the planner's settling of each function whose answer depends on the statement's database
-     *  ({@code compiler.spec.edition.OfTheDatabase}), applied to each statement once it is resolved. */
-    private java.util.function.UnaryOperator<TypedSpec> settled = java.util.function.UnaryOperator.identity();
+    /** THE EDITION PASS's facts (the venue spike, 2026-12-07): the statement's database and the execution flags its
+     *  code wrote, the planner's; none on a road the planner does not configure (the pass then decides what was placed
+     *  outside a store query, and leaves a call inside one as the type-checker wrote it). */
+    private java.util.function.@com.legend.base.Nullable Supplier<
+            com.legend.model.ConnectionDefinition.@com.legend.base.Nullable DatabaseType> database;
+    private java.util.Set<com.legend.platform.Feature> flags = java.util.Set.of();
 
-    /** {@link #settled}: the planner's, which knows the statement's database. */
-    public StoreResolver withDatabaseSettled(java.util.function.UnaryOperator<TypedSpec> settle) {
-        this.settled = settle;
+    /** The edition pass's facts: the planner's, which knows the statement's database and its flags. */
+    public StoreResolver withVenueFacts(java.util.function.Supplier<
+            com.legend.model.ConnectionDefinition.@com.legend.base.Nullable DatabaseType> database,
+            java.util.Set<com.legend.platform.Feature> flags) {
+        this.database = database;
+        this.flags = flags;
         return this;
     }
 
@@ -279,7 +285,10 @@ public final class StoreResolver {
             }
             assertNoStoreOnlyEscapees(stmt);
         }
-        out.replaceAll(settled);
+        // THE EDITION PASS, once per statement, between store resolution and lowering, on every road; then its escape
+        // check (the venue spike, 2026-12-07)
+        out.replaceAll(stmt -> com.legend.compiler.spec.edition.EditionPass.settle(stmt, database, flags, ctx));
+        out.forEach(com.legend.compiler.spec.edition.EditionPass::assertPlaced);
         return out;
     }
 
@@ -3108,7 +3117,7 @@ public final class StoreResolver {
      *  are found; the mapping's transforms it brought in are placed alike already. */
     private TypedLambda placedFilter(ClassSource cs, TypedLambda predicate) {
         return outside.filters() && sources.madeByModelToModel(cs.classFqn())
-                ? (TypedLambda) com.legend.compiler.spec.edition.OutsideAStoreQuery.all(predicate, ctx)
+                ? (TypedLambda) com.legend.compiler.spec.typed.Venue.all(predicate)
                 : predicate;
     }
 

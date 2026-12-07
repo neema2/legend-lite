@@ -36,9 +36,16 @@ import java.util.List;
  *               six); the reference lane reads it, to compare the overload the code chose with legend-pure's. Kept
  *               by every rewrite of the call ({@link #withChildren}, {@link #withInfo}, {@link #with}). Excluded
  *               from equality, as {@code pos} is.
+ * @param outside WHERE THE CALL RUNS, a fact of the program's shape (the venue spike, 2026-12-07): true where the
+ *               planner placed it outside any store query (the inliner for a query's own code, the resolver for model
+ *               and mapping code: {@code compiler.spec.typed.Venue}). Never who is asking, and never an
+ *               answer: the one pass after store resolution reads it ({@code compiler.spec.edition.EditionPass}) and
+ *               writes the call each placement-dependent function is there, and no call leaves that pass marked. Kept by
+ *               every rewrite of the call; excluded from equality, as {@code pos} is.
  */
 public record TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprType info,
-        @com.legend.base.Nullable com.legend.protocol.SourceInfo pos, @com.legend.base.Nullable Written written)
+        @com.legend.base.Nullable com.legend.protocol.SourceInfo pos, @com.legend.base.Nullable Written written,
+        boolean outside)
         implements TypedSpec {
 
     /**
@@ -73,6 +80,23 @@ public record TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprTy
             throw new IllegalStateException("a call of " + callee.qualifiedName() + " written with " + written.args()
                     + " arguments holds " + args.size());
         }
+    }
+
+    /** A call placed where the planner places it (inside a store query, until a pass says otherwise). */
+    public TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprType info,
+            @com.legend.base.Nullable com.legend.protocol.SourceInfo pos, @com.legend.base.Nullable Written written) {
+        this(callee, args, info, pos, written, false);
+    }
+
+    /** This call placed outside any store query (the venue spike, 2026-12-07): read by the pass after store
+     *  resolution alone. */
+    public TypedNativeCall placedOutside() {
+        return outside ? this : new TypedNativeCall(callee, args, info, pos, written, true);
+    }
+
+    /** This call with its placement consumed: the pass after store resolution has written it as it is there. */
+    public TypedNativeCall placed() {
+        return outside ? new TypedNativeCall(callee, args, info, pos, written, false) : this;
     }
 
     /** A call no edition swapped. */
@@ -118,21 +142,21 @@ public record TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprTy
 
     @Override
     public TypedSpec withChildren(java.util.List<TypedSpec> kids) {
-        return new TypedNativeCall(callee, kids, info, pos, written);
+        return new TypedNativeCall(callee, kids, info, pos, written, outside);
     }
     /** This call rebuilt over {@code args}, typed {@code info}, at {@code pos}: the same function, and what its code
      *  wrote kept (a rewrite that keeps the call keeps it; one that changes how many arguments a call an edition swapped
      *  holds is refused, above). */
     public TypedNativeCall with(List<TypedSpec> args, ExprType info,
             @com.legend.base.Nullable com.legend.protocol.SourceInfo pos) {
-        return new TypedNativeCall(callee, args, info, pos, written);
+        return new TypedNativeCall(callee, args, info, pos, written, outside);
     }
 
     /** This call with {@code other} in its callee's place: its arguments, type and position, and what its code wrote,
      *  kept (an edition's function that answers by another, a database's or Pure's own: census C11, 2026-12-03). What
      *  the code wrote is carried here, never read out of the call (ArchitectureTest.nothingDecidesByWhatAnEditionSwapped). */
     public TypedNativeCall calling(TypedFunction other) {
-        return new TypedNativeCall(other, args, info, pos, written);
+        return new TypedNativeCall(other, args, info, pos, written, outside);
     }
 
     /** The id of the function this call's code wrote: the overload the written call resolved to, where its edition
@@ -157,11 +181,11 @@ public record TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprTy
      *  resolver.FunctionBodyRows.scopeId}; the door-parity lanes' move of 2026-12-07): read through the call, as
      *  {@link #writtenId} is, never out of it. */
     public TypedNativeCall asWritten() {
-        return written == null ? this : new TypedNativeCall(written.callee(), writtenArgs(), info, pos, null);
+        return written == null ? this : new TypedNativeCall(written.callee(), writtenArgs(), info, pos, null, outside);
     }
 
     @Override
     public TypedSpec withInfo(ExprType info) {
-        return new TypedNativeCall(callee, args, info, pos, written);
+        return new TypedNativeCall(callee, args, info, pos, written, outside);
     }
 }

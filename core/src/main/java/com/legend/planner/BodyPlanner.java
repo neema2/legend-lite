@@ -72,8 +72,7 @@ public final class BodyPlanner {
                 // P2 (2026-12-02): which database, settled for the statement's (OfTheDatabase); and the flags its
                 // execution runs under, settled into the functions they make of its calls (L4, 2026-12-03: the flags
                 // written in the statements are the environment's by here, ProductStatements and EnginePlans)
-                .withDatabaseSettled(n -> com.legend.compiler.spec.edition.OfTheDatabase.settle(n, env::database,
-                        featuresOf(env, List.of()), env.ctx()))
+                .withVenueFacts(env::database, featuresOf(env, List.of()))
                 // (a graph fetch's key arguments in the plan's style, D1.2: gone 2026-12-03, census C06 -- a key is the
                 // call as Pure writes it on every door, legend-engine's door re-spells it)
                 .withLetBindings(env.queryLets()).withPlanRows(env.planRows())

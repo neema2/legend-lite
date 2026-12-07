@@ -19,8 +19,33 @@ import java.util.List;
  *                 bounds inside a store query; L4 of the one-edition program, 2026-12-02). A function, never who is
  *                 asking: a reader of the node's shape reads none of it
  */
-public record TypedSlice(TypedSpec source, TypedSpec start, TypedSpec stop, ExprType info, FunctionId function)
+public record TypedSlice(TypedSpec source, TypedSpec start, TypedSpec stop, ExprType info, FunctionId function,
+        boolean outside)
         implements TypedRelationOp {
+
+    /** A slice placed where the planner places it. {@code outside}: placed outside any store query, a fact of the
+     *  program's shape read by the pass after store resolution alone (the venue spike, 2026-12-07; as
+     *  {@code TypedNativeCall.outside}). */
+    public TypedSlice(TypedSpec source, TypedSpec start, TypedSpec stop, ExprType info, FunctionId function) {
+        this(source, start, stop, info, function, false);
+    }
+
+    /** Its placement excluded from equality, as a call's is: where code runs is not what it is. */
+    @Override
+    public boolean equals(Object o) {
+        return o instanceof TypedSlice other && source.equals(other.source) && start.equals(other.start)
+                && stop.equals(other.stop) && info.equals(other.info) && function.equals(other.function);
+    }
+
+    @Override
+    public int hashCode() {
+        return java.util.Objects.hash(source, start, stop, info, function);
+    }
+
+    /** This slice placed outside any store query. */
+    public TypedSlice placedOutside() {
+        return outside ? this : new TypedSlice(source, start, stop, info, function, true);
+    }
 
     /** Pure's slice of a list. */
     public static final FunctionId OF_A_LIST = FunctionId.of(com.legend.builtin.Pure.SLICE__T_MANY__INTEGER_1__INTEGER_1);
@@ -41,15 +66,15 @@ public record TypedSlice(TypedSpec source, TypedSpec start, TypedSpec stop, Expr
     @Override
     public TypedSpec withChildren(java.util.List<TypedSpec> kids) {
         TypedSpec.expectChildren(kids, 3, "TypedSlice");
-        return new TypedSlice(kids.get(0), kids.get(1), kids.get(2), info, function);
+        return new TypedSlice(kids.get(0), kids.get(1), kids.get(2), info, function, outside);
     }
     @Override
     public TypedSpec withInfo(ExprType info) {
-        return new TypedSlice(source, start, stop, info, function);
+        return new TypedSlice(source, start, stop, info, function, outside);
     }
 
     /** This slice meaning {@code function}. */
     public TypedSlice meaning(FunctionId function) {
-        return new TypedSlice(source, start, stop, info, function);
+        return new TypedSlice(source, start, stop, info, function, false);
     }
 }
