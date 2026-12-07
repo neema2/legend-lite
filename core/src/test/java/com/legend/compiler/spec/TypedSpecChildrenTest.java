@@ -454,7 +454,7 @@ class TypedSpecChildrenTest {
                     new com.legend.compiler.spec.typed.TypedNativeCall.Across(
                             com.legend.compiler.spec.typed.TypedCrossTypeComparison.Kind.EQUALITY, "==",
                             com.legend.compiler.element.type.Type.Primitive.INTEGER,
-                            com.legend.compiler.element.type.Type.Primitive.FLOAT));
+                            com.legend.compiler.element.type.Type.Primitive.FLOAT), false);
         }
         throw new IllegalStateException("TypedSpecChildrenTest needs a dummy rule for "
                 + type.getName() + " — add one when introducing new node component types");

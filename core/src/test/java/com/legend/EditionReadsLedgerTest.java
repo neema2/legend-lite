@@ -246,6 +246,19 @@ class EditionReadsLedgerTest {
             // cannot place apart from its code is refused unless its code means the same wherever it runs)
             Map.entry("compiler.spec.UserCallInliner -> compiler.spec.edition.OutsideAStoreQuery.placedAlike", 1),
             Map.entry("resolver.StoreResolver -> compiler.spec.edition.EditionPass.settle", 1),
+            // THE RULED PLACE'S OWN READS (the audit of the placement-pass build, 2026-12-07, SHOULD-FIX 6): the one pass
+            // and the two classes it decides a call through, counted since that audit -- inside the edition's package,
+            // whose exemption hid them. Reclassified 8 rows, added none: each was there on the build's code, uncounted
+            // (the flags' two and Feature.answered are the statement's execution flags, read by the pass as the planner
+            // hands them; the cross-type read is the one NoEditionAfterTheTypeCheckerTest finds one call away)
+            Map.entry("compiler.spec.edition.EditionPass -> platform.Feature.answered", 1),
+            Map.entry("compiler.spec.edition.OfTheDatabase -> compiler.spec.edition.EditionRules.installedRows", 1),
+            Map.entry("compiler.spec.edition.OfTheDatabase -> platform.Feature.CORRECT_SQL_SUBSTRING_INDEXING", 1),
+            Map.entry("compiler.spec.edition.OfTheDatabase -> platform.Feature.LEGACY_SQL_NULL_UNSAFE_EQUALS", 1),
+            Map.entry("compiler.spec.edition.OutsideAStoreQuery -> compiler.spec.CrossTypeRule.inBody", 1),
+            Map.entry("compiler.spec.edition.OutsideAStoreQuery -> compiler.spec.edition.EditionRules.CAST", 1),
+            Map.entry("compiler.spec.edition.OutsideAStoreQuery -> compiler.spec.edition.EditionRules.puresCrossTypes", 1),
+            Map.entry("compiler.spec.edition.OutsideAStoreQuery -> compiler.spec.edition.EditionRules.puresOwn", 2),
             // (planner.FramePlanner -> lowering.ProductLoweringForms.envelopeRefused, 2: the refusal is the frame
             // planner's own, FramePlanner.envelopeRefused (2026-12-03, the one-edition program's L7, census C12d, the user's "Connection - okay": the two-form kind lowering.LoweringForms deleted with its last form; an object reference's connection is the door's connection data, PlanStyle#objectReferenceConnection, L6's kind); a down move)
             // (planner.Placement -> planner.Edition.programsRunInTheStore, 1: gone 2026-12-03, L5, census C16b -- every
@@ -326,6 +339,13 @@ class EditionReadsLedgerTest {
             Map.entry("compiler.spec.Typer -> compiler.spec.edition.EditionRules.typedFunction", 1),
             Map.entry("compiler.spec.typed.ContextReading -> platform.Feature.valueOf", 1));
 
+    /** THE ONE PLACEMENT PASS after store resolution and the two classes it decides a call through: inside the
+     *  edition's package, yet after the type-checker, so their reads of a carrier outside the three are counted, the
+     *  ruled place's own (the audit of the placement-pass build, 2026-12-07: the package's exemption hid them). Their
+     *  calls of one another are the pass itself, not counted. */
+    static final Set<String> THE_PASS = Set.of("com.legend.compiler.spec.edition.EditionPass",
+            "com.legend.compiler.spec.edition.OutsideAStoreQuery", "com.legend.compiler.spec.edition.OfTheDatabase");
+
     /** The ledger this run holds the measure to: the core's rows here, the system's in its subclass. */
     protected Map<String, Integer> ledger() {
         return CORE_READS;
@@ -339,13 +359,14 @@ class EditionReadsLedgerTest {
         Map<String, Integer> counted = new TreeMap<>();
         for (JavaClass c : classes) {
             String reader = top(c.getName());
-            if (reader.startsWith("com.legend.compiler.spec.edition.") || carriers.contains(reader)) {
+            boolean thePass = THE_PASS.contains(reader);
+            if (!thePass && (reader.startsWith("com.legend.compiler.spec.edition.") || carriers.contains(reader))) {
                 continue;
             }
             for (JavaAccess<?> access : c.getAccessesFromSelf()) {
                 JavaClass owner = access.getTargetOwner();
-                if (top(owner.getName()).equals(reader) || !carries(owner, carriers)
-                        && !carriesMember(owner, access.getName(), members)) {
+                if (top(owner.getName()).equals(reader) || thePass && THE_PASS.contains(top(owner.getName()))
+                        || !carries(owner, carriers) && !carriesMember(owner, access.getName(), members)) {
                     continue;
                 }
                 counted.merge(shortName(reader) + " -> " + shortName(owner.getName()) + "." + access.getName(), 1,

@@ -28,13 +28,13 @@ public final class NoUpstreamPlans implements UpstreamPlans {
     @Override
     public List<String> engineSeedSql(String csv, com.legend.model.DatabaseDefinition db,
             java.util.function.Function<String, java.util.Optional<com.legend.model.DatabaseDefinition>> lookup) {
-        throw com.legend.planner.StepAfterInlining.refusal();
+        throw com.legend.compiler.spec.NoValueOfTheCores.refusal();
     }
 
     @Override
     public List<String> engineSeedSqlFromRecords(List<List<String>> records, com.legend.model.DatabaseDefinition db,
             java.util.function.Function<String, java.util.Optional<com.legend.model.DatabaseDefinition>> lookup) {
-        throw com.legend.planner.StepAfterInlining.refusal();
+        throw com.legend.compiler.spec.NoValueOfTheCores.refusal();
     }
 
     // (check(body), which refused a body binding any plan handle -- the plan an execute runs included -- before either

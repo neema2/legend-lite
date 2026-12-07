@@ -26,13 +26,19 @@ public final class Placing {
     /** {@code n} itself placed outside any store query (its children as they are). */
     public static TypedSpec outside(TypedSpec n, ModelContext ctx) {
         if (n instanceof TypedNativeCall c) {
-            return c.placedOutside(EqualityClasses.crossing(c.callee(), c.args(), ctx)
-                    .map(x -> new TypedNativeCall.Across(x.kind(), x.operator(), x.left(), x.right())).orElse(null));
+            return c.placedOutside(across(c, ctx));
         }
         if (n instanceof TypedSlice s) {
             return s.placedOutside();
         }
         return n;
+    }
+
+    /** {@code c}'s two operands' types, read off them, where {@code c} compares two values of different types; null
+     *  for any other call. A type fact, never an answer. */
+    public static TypedNativeCall.@com.legend.base.Nullable Across across(TypedNativeCall c, ModelContext ctx) {
+        return EqualityClasses.crossing(c.callee(), c.args(), ctx)
+                .map(x -> new TypedNativeCall.Across(x.kind(), x.operator(), x.left(), x.right())).orElse(null);
     }
 
     /** {@code n} with every call and slice in it placed outside any store query. */

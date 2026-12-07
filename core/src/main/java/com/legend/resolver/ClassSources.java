@@ -961,7 +961,7 @@ public final class ClassSources {
         // loudly, not silently.
         if (anchoredInFlow(pipeline)) {
             var nested = new StoreResolver(ctx, specs, outside)
-                    .resolve(java.util.List.of(pipeline), null, mappingFqn);
+                    .resolveNested(java.util.List.of(pipeline), mappingFqn);
             pipeline = nested.get(0);
         }
 

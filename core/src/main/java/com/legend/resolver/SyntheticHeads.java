@@ -795,9 +795,9 @@ final class SyntheticHeads {
                     liftFilteredHeads(l.source(), enabled), l.count(), l.info());
             case TypedDrop d -> new TypedDrop(
                     liftFilteredHeads(d.source(), enabled), d.count(), d.info());
-            case TypedSlice sl -> new TypedSlice(
+            case TypedSlice sl -> sl.rebuilt(
                     liftFilteredHeads(sl.source(), enabled),
-                    sl.start(), sl.stop(), sl.info(), sl.function(), sl.outside());
+                    sl.start(), sl.stop(), sl.info(), sl.function());
             case TypedFrom fr -> fr.withSource(
                     liftFilteredHeads(fr.source(), enabled), fr.info());
             case TypedLambda l -> new TypedLambda(l.parameters(),
@@ -1829,8 +1829,8 @@ final class SyntheticHeads {
                     l.count(), l.info());
             case TypedDrop d -> new TypedDrop(f.apply(d.source()),
                     d.count(), d.info());
-            case TypedSlice sl -> new TypedSlice(f.apply(sl.source()),
-                    sl.start(), sl.stop(), sl.info(), sl.function(), sl.outside());
+            case TypedSlice sl -> sl.rebuilt(f.apply(sl.source()),
+                    sl.start(), sl.stop(), sl.info(), sl.function());
             case TypedFrom fr -> fr.withSource(f.apply(fr.source()), fr.info());
             case TypedLambda l -> new TypedLambda(l.parameters(),
                     l.body().stream().map(f).toList(), l.info());

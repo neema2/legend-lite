@@ -864,11 +864,10 @@ public final class Pipelines {
                     .compiler.spec.typed.TypedDrop(
                     walk(d.source(), demanded, demandedNavs, targets,
                             prefixes, stripped, classFqn), d.count(), d.info());
-            case com.legend.compiler.spec.typed.TypedSlice sl -> new com.legend
-                    .compiler.spec.typed.TypedSlice(
+            case com.legend.compiler.spec.typed.TypedSlice sl -> sl.rebuilt(
                     walk(sl.source(), demanded, demandedNavs, targets,
                             prefixes, stripped, classFqn), sl.start(), sl.stop(),
-                    sl.info(), sl.function(), sl.outside());
+                    sl.info(), sl.function());
             default -> throw new IllegalStateException("not a row-set wrapper: "
                     + n.getClass().getSimpleName());
         };

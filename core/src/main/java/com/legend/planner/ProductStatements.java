@@ -157,12 +157,11 @@ public final class ProductStatements {
         List<TypedSpec> body = new ArrayList<>(inlined.body());
         // the stamp on the model's and the mappings' code its audience's own Java runs, read off the body's shape
         com.legend.resolver.StampedCode outside = stampedCode(body);
-        body = BodyPlanner.resolver(specs, env, outside).resolve(body, runtime);   // Phase H, then the placement pass
-        // a call of a function whose value the core does not compute refused by name, on every door, once the placement
-        // pass has written each call as it is where it runs (the placement-pass build, 2026-12-07: before resolution
-        // until then, where a call the pass deletes -- the operand of a comparison across types answered false outside
-        // a store query -- was refused before the pass could delete it)
-        StepAfterInlining.checked(body);
+        // Phase H, then the placement pass, then the refusal by name of a call of a function whose value the core does
+        // not compute, on every door (NoValueOfTheCores.refused; before resolution until the placement-pass build,
+        // 2026-12-07, where a call the pass deletes -- the operand of a comparison across types answered false outside a
+        // store query -- was refused before the pass could delete it)
+        body = BodyPlanner.resolver(specs, env, outside).resolve(body, runtime);
         // the SQL is for this runtime's session: the runtime decided first (no runtime is refused there, by name),
         // then every store the statement touches must be bound to it (C3b)
         Compiler.executesOn(ctx, runtime);

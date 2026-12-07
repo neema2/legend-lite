@@ -171,7 +171,9 @@ class OneSeamLedgerTest {
             // (3 until piece 2A's build, 2026-12-05, a shrink: a helper's assert root refused by OrderedAsserts.refuse (the body's own refusal),
             // where BodyDriver handed the walk its refusal itself)
             Map.entry("com.legend.compiler.spec.OrderedAsserts$AtAssert", 2),
-            Map.entry("com.legend.compiler.spec.edition.EditionRows", 26),
+            // 26 -> 25 (the placement pass's audit fixes, 2026-12-07, a shrink: the pass decides a call and a slice through
+            // OutsideAStoreQuery.node alone, and asks Pure's cross-type rule once, through crossTypes)
+            Map.entry("com.legend.compiler.spec.edition.EditionRows", 25),
             // NEW, RULED by the user 2026-12-04, "Hmm okay" (piece 1's batch 2, B1, B6, B7, said after "Sounds like we didn't build the referee correctly?"; the referee is one item of the list of record) (2026-12-04, the one-seam program's build 1): the record a compatibility door
             // writes on an assert it hands its edge (compiler.spec.typed.TypedJudgedAtEdge's Judgment, implemented by the
             // corpus's door, compat.SqlTextAtTheDoor$Judged) -- a hook type of the door's input, to be listed as such on

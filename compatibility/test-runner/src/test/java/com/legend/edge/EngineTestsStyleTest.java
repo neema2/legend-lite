@@ -180,7 +180,7 @@ class EngineTestsStyleTest {
 
     @Test
     @DisplayName("a flag on an execute's context changes the calls of the query that execute runs: its substring"
-            + " corrected (the type-checker reads the context where it types the execute)")
+            + " corrected (its chain folds the context into its frame, and the placement pass reads it there)")
     void aFlagOnAnExecutesContextChangesItsQuerysCalls() {
         // the execute as the body's statement, and as a let's value the body reads (the corpus's shape)
         assertNotEquals(planned("{| " + executed(CUT) + ";}", ENGINES),

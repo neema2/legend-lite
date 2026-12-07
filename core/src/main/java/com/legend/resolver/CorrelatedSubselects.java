@@ -1177,7 +1177,7 @@ private static boolean referencesVar(TypedSpec n, String var) {
         }
         TypedSpec reduceCall = com.legend.compiler.spec.typed
                 .TypedNativeCall.mintedInside(d.node().callee(), reduceArgs,
-                d.node().info());
+                d.node().info()).placedAs(d.node());
         TypedLambda reduce = new TypedLambda(List.of(yv),
                 List.of(reduceCall),
                 new ExprType(

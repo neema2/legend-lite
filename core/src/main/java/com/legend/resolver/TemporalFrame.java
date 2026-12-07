@@ -856,7 +856,7 @@ final class TemporalFrame {
             var fns = ctx.findFunction(
                     com.legend.builtin.Pure.Lite.ADJUST_TEMPORAL);
             if (fns.size() == 1) {
-                return TypedNativeCall.mintedInside(fns.get(0), c.args(), c.info());
+                return TypedNativeCall.mintedInside(fns.get(0), c.args(), c.info()).placedAs(c);
             }
         }
         return r;

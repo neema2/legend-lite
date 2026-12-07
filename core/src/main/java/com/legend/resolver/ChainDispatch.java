@@ -269,7 +269,8 @@ final class ChainDispatch {
      * nor an object-space if (no branch reads the store: {@code ^C(...)}
      * instances evaluate on the constructed-instance route). */
     TypedSpec runtimeIfsAsUnions(TypedSpec n, java.util.function.Predicate<TypedSpec> readsStore) {
-        if (n instanceof TypedLambda) {
+        // (a call whose value the core does not compute passes through as it is, NoValueOfTheCores)
+        if (n instanceof TypedLambda || com.legend.compiler.spec.NoValueOfTheCores.of(n)) {
             return n;
         }
         TypedSpec r = n.mapChildren(c -> runtimeIfsAsUnions(c, readsStore));

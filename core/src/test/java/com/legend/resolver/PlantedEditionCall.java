@@ -18,4 +18,11 @@ public final class PlantedEditionCall {
     public static Object asksByEdition() {
         return com.legend.compiler.spec.edition.EditionRules.crossTypes(null);
     }
+
+    /** The same one call away: a method that takes no edition and reads one for its caller (the audit of the
+     *  placement-pass build, 2026-12-07: {@code EditionRules.puresCrossTypes} read {@code Edition.PURE} on the pass's
+     *  behalf, and the guard looked at the call's signature alone). */
+    public static Object asksOneCallAway() {
+        return com.legend.compiler.spec.edition.EditionRules.puresCrossTypes();
+    }
 }

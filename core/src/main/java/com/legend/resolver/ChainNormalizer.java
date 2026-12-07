@@ -51,6 +51,10 @@ public final class ChainNormalizer {
 
     static TypedSpec normalize(TypedSpec n, ModelContext ctx,
             Function<TypedPackageableRef, java.util.Optional<String>> trackedElementClass) {
+        if (com.legend.compiler.spec.NoValueOfTheCores.of(n)) {
+            // passed through as it is: the one refusal after the placement pass refuses it by name
+            return n;
+        }
         TypedSpec r = n.mapChildren(c -> normalize(c, ctx, trackedElementClass));
         if (r instanceof TypedNativeCall c && c.args().size() == 1
                 && LAST_FQN.equals(c.callee().qualifiedName())) {
@@ -58,7 +62,7 @@ public final class ChainNormalizer {
             if (flipped != null) {
                 return TypedNativeCall.mintedInside(oneArgCallee(ctx,
                         "meta::pure::functions::collection::first"),
-                        List.of(flipped), c.info());
+                        List.of(flipped), c.info()).placedAs(c);
             }
         }
         if (r instanceof TypedNativeCall c && c.args().size() == 2

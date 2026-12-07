@@ -878,11 +878,9 @@ class JavaEvalLedgerTest {
                     // and takes back checked, names none of upstream's text; planning, nothing evaluated; the step
                     // itself, AfterInlining.java, deleted 2026-12-04 by build 3 of the one-edition program, its commit Z)
                     "BodyPlanner.java",
-                    // the step's checks and the product's step (2026-12-03, census C07b and the one-seam audit): a
-                    // statement taken back from the step checked (its type kept, no user call written in), and the
-                    // product's step, which refuses a plan-text call by name; nothing evaluated (since build 3's commit Z,
-                    // 2026-12-04: the refusal alone, checking each statement the planner prepares)
-                    "StepAfterInlining.java",
+                    // (StepAfterInlining.java, the refusal of a plan-text call by name: deleted 2026-12-07 by the audit
+                    // of the placement-pass build -- the refusal runs at the end of every store resolution,
+                    // compiler.spec.NoValueOfTheCores; a down move)
                     // where legend-engine runs code, worked out for every program from its shape (P10 of the one-edition
                     // proof, 2026-12-02; landed with L3 under item 22 (3) of the plan of record): two facts of the program, nothing evaluated
                     "Placement.java",

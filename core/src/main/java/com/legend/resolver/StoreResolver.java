@@ -125,8 +125,16 @@ public final class StoreResolver {
 
     public StoreResolver withLetBindings(Map<String, TypedSpec> lets) {
         letBindings.putAll(lets);
+        this.keptLets = lets;
         return this;
     }
+
+    /** The lets the planner keeps for a later read (a graph tree's qualifier argument; the lowering seeds them,
+     *  {@code lowering.SeedableLets}), as {@link #withLetBindings} was handed them: the top-level resolution decides
+     *  their values in the one placement pass with its statements and writes them back (the audit of the placement-pass
+     *  build, 2026-12-07, SHOULD-FIX 2: they skipped the pass, and a value placed outside a store query reached the
+     *  seeding probe undecided). */
+    private Map<String, TypedSpec> keptLets = Map.of();
 
     /** THE STAMP ON THE MODEL'S AND THE MAPPINGS' CODE (the edition program's step 2, 2026-11-25): the code this
      *  resolution stamps as outside any store query as it brings it into a statement ({@link StampedCode}):
@@ -218,8 +226,47 @@ public final class StoreResolver {
     }
 
     /** {@code chainMappings}: ModelChainConnection mapping FQNs from the
-     * DRIVER runtime (execute threads via TypedFrom; plan-text here). */
+     * DRIVER runtime (execute threads via TypedFrom; plan-text here). Then THE PLACEMENT PASS, once per statement,
+     * between store resolution and lowering, on every road (the venue spike, 2026-12-07), and THE ONE REFUSAL of a call
+     * whose value the core does not compute, which resolution passed through as it is (NoValueOfTheCores; the audit of
+     * the placement-pass build, 2026-12-07, SHOULD-FIX 4: here, so no road that resolves skips it). The pass decides
+     * each mark and keeps it; its escape check runs once, at lowering's entry (Lowerer.lower), where a road that skipped
+     * it is refused. */
     public List<TypedSpec> resolve(List<TypedSpec> body,
+            @com.legend.base.Nullable String driverRuntimeFqn,
+            @com.legend.base.Nullable String explicitMappingFqn,
+            List<String> chainMappings) {
+        List<TypedSpec> statements = resolved(body, driverRuntimeFqn, explicitMappingFqn, chainMappings);
+        // the kept lets first, as the lets they are, so the pass decides them with the statements that read them
+        int kept = keptLets.size();
+        List<TypedSpec> all = statements;
+        if (kept > 0) {
+            all = new ArrayList<>(kept + statements.size());
+            for (Map.Entry<String, TypedSpec> e : keptLets.entrySet()) {
+                all.add(new com.legend.compiler.spec.typed.TypedLet(e.getKey(), e.getValue(), e.getValue().info()));
+            }
+            all.addAll(statements);
+        }
+        List<TypedSpec> settled = com.legend.compiler.spec.edition.EditionPass.settle(all, placementFacts, ctx);
+        for (int i = 0; i < kept; i++) {
+            com.legend.compiler.spec.typed.TypedLet let = (com.legend.compiler.spec.typed.TypedLet) settled.get(i);
+            if (let != all.get(i)) {
+                keptLets.put(let.name(), let.value());
+            }
+        }
+        return com.legend.compiler.spec.NoValueOfTheCores.refused(kept == 0 ? settled
+                : settled.subList(kept, settled.size()));
+    }
+
+    /** A sub-body resolved inside a resolution ({@code ClassSources}' {@code ~func} pipeline, {@code SubQueryLift}'s
+     *  subqueries), against {@code explicitMappingFqn}: spliced into the statement the outer resolution resolves, which
+     *  the placement pass and the refusal then walk whole, once (the audit of the placement-pass build, 2026-12-07: the
+     *  pass ran on every nested resolution too, a second walk of the same code). */
+    List<TypedSpec> resolveNested(List<TypedSpec> body, @com.legend.base.Nullable String explicitMappingFqn) {
+        return resolved(body, null, explicitMappingFqn, List.of());
+    }
+
+    private List<TypedSpec> resolved(List<TypedSpec> body,
             @com.legend.base.Nullable String driverRuntimeFqn,
             @com.legend.base.Nullable String explicitMappingFqn,
             List<String> chainMappings) {
@@ -284,10 +331,7 @@ public final class StoreResolver {
             }
             assertNoStoreOnlyEscapees(stmt);
         }
-        // THE PLACEMENT PASS, once per statement, between store resolution and lowering, on every road (the venue spike,
-        // 2026-12-07). It leaves no mark in what it walks; its escape check runs once, at lowering's entry
-        // (Lowerer.lower: the placement-pass build, here too until then), where a road that skipped it is refused
-        return com.legend.compiler.spec.edition.EditionPass.settle(out, placementFacts, ctx);
+        return out;
     }
 
     /** ENGINE ON-FORM post-pass (memory milestoning-onclause-seam): a
@@ -1493,7 +1537,7 @@ public final class StoreResolver {
                         .stream().findFirst().orElseThrow(() -> new IllegalStateException(
                                 "relation size overload missing from the catalog"));
                 return TypedNativeCall.mintedInside(relSize,
-                        List.of(rel), nc.info());
+                        List.of(rel), nc.info()).placedAs(nc);
                 }
 
     /** Scalar-space filter over an exploded hop column: the folded source
@@ -3360,8 +3404,8 @@ public final class StoreResolver {
                 // ->first() is Foo by declaration, Active by key)
                 case TypedLimit l -> new TypedLimit(FlattenOps.byDeclarationOrder(pipeline), l.count(), pipeline.info());
                 case TypedDrop d -> new TypedDrop(FlattenOps.byDeclarationOrder(pipeline), d.count(), pipeline.info());
-                case TypedSlice sl -> new TypedSlice(FlattenOps.byDeclarationOrder(pipeline), sl.start(), sl.stop(),
-                        pipeline.info(), sl.function(), sl.outside());
+                case TypedSlice sl -> sl.rebuilt(FlattenOps.byDeclarationOrder(pipeline), sl.start(), sl.stop(),
+                        pipeline.info(), sl.function());
                 case TypedSortBy sb -> new TypedSortBy(pipeline,
                         substitution(cs, m, assocs, assocEnds, existsSubs, aggReads, inQueryReads, false, fresh, sb.key(), context).rewriteLambda(sb.key()),
                         sb.ascending(), sb.keyAlias(), pipeline.info());

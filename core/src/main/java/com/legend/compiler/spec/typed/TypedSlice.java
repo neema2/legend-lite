@@ -20,14 +20,18 @@ import java.util.List;
  *                 asking: a reader of the node's shape reads none of it
  */
 public record TypedSlice(TypedSpec source, TypedSpec start, TypedSpec stop, ExprType info, FunctionId function,
-        boolean outside)
+        @com.legend.base.Nullable Placed placed)
         implements TypedRelationOp {
 
-    /** A slice placed where the planner places it. {@code outside}: placed outside any store query, a fact of the
-     *  program's shape read by the pass after store resolution alone (the venue spike, 2026-12-07; as
-     *  {@code TypedNativeCall.outside}). */
+    /** WHERE A SLICE RUNS, where the planner placed it outside any store query (the venue spike, 2026-12-07; as
+     *  {@code TypedNativeCall.Placed}): {@link #OUTSIDE} until the one pass after store resolution decides it, then
+     *  {@link #SETTLED}, kept so no later pass decides it again. A fact of the program's shape, read by the pass and its
+     *  escape check alone; a slice with none is one the type-checker wrote or the planner minted inside a store query. */
+    public enum Placed { OUTSIDE, SETTLED }
+
+    /** A slice the type-checker writes: nothing placed yet. */
     public TypedSlice(TypedSpec source, TypedSpec start, TypedSpec stop, ExprType info, FunctionId function) {
-        this(source, start, stop, info, function, false);
+        this(source, start, stop, info, function, null);
     }
 
     /** Its placement excluded from equality, as a call's is: where code runs is not what it is. */
@@ -52,15 +56,37 @@ public record TypedSlice(TypedSpec source, TypedSpec start, TypedSpec stop, Expr
     }
 
     /** A slice the planner makes after the type-checker, placed inside a store query (the placement-pass build,
-     *  2026-12-07; as {@code TypedNativeCall#mintedInside}). */
+     *  2026-12-07; as {@code TypedNativeCall#mintedInside}, at a site {@code NoDefaultPlacementTest} lists). */
     public static TypedSlice mintedInside(TypedSpec source, TypedSpec start, TypedSpec stop, ExprType info,
             FunctionId function) {
-        return new TypedSlice(source, start, stop, info, function, false);
+        return new TypedSlice(source, start, stop, info, function, null);
+    }
+
+    /** This slice rebuilt over {@code source}, {@code start}, {@code stop}, typed {@code info}, meaning
+     *  {@code function}: placed where this one was (the audit of the placement-pass build, 2026-12-07: a rebuild
+     *  carries its slice's mark, never a literal). */
+    public TypedSlice rebuilt(TypedSpec source, TypedSpec start, TypedSpec stop, ExprType info, FunctionId function) {
+        return new TypedSlice(source, start, stop, info, function, placed);
+    }
+
+    /** Whether the planner placed this slice outside any store query, decided or not. */
+    public boolean outside() {
+        return placed != null;
+    }
+
+    /** Whether this slice is placed outside any store query and the pass has not decided it yet. */
+    public boolean undecided() {
+        return placed == Placed.OUTSIDE;
     }
 
     /** This slice placed outside any store query. */
     public TypedSlice placedOutside() {
-        return outside ? this : new TypedSlice(source, start, stop, info, function, true);
+        return outside() ? this : new TypedSlice(source, start, stop, info, function, Placed.OUTSIDE);
+    }
+
+    /** This slice decided by the pass after store resolution: still placed outside, never decided again. */
+    public TypedSlice decided() {
+        return placed == Placed.OUTSIDE ? new TypedSlice(source, start, stop, info, function, Placed.SETTLED) : this;
     }
 
     /** Pure's slice of a list. */
@@ -82,15 +108,15 @@ public record TypedSlice(TypedSpec source, TypedSpec start, TypedSpec stop, Expr
     @Override
     public TypedSpec withChildren(java.util.List<TypedSpec> kids) {
         TypedSpec.expectChildren(kids, 3, "TypedSlice");
-        return new TypedSlice(kids.get(0), kids.get(1), kids.get(2), info, function, outside);
+        return new TypedSlice(kids.get(0), kids.get(1), kids.get(2), info, function, placed);
     }
     @Override
     public TypedSpec withInfo(ExprType info) {
-        return new TypedSlice(source, start, stop, info, function, outside);
+        return new TypedSlice(source, start, stop, info, function, placed);
     }
 
-    /** This slice meaning {@code function}. */
+    /** This slice meaning {@code function}, placed where it was. */
     public TypedSlice meaning(FunctionId function) {
-        return new TypedSlice(source, start, stop, info, function, false);
+        return new TypedSlice(source, start, stop, info, function, placed);
     }
 }

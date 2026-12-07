@@ -668,4 +668,103 @@ class PureMeaningEngineTest {
                     e.getKey() + ": " + a.json());
         }
     }
+
+    // ---- the placement pass's audit (2026-12-07, docs/records/audits/PLACEMENT-PASS-build-audit-d00e9322.md) ---------
+
+    /** A person table with a to-many firm table under it, the classes, an association, a relational mapping and a
+     *  model-to-model mapping over it, on H2 with rows declared: person 1 has firm 1, person 2 has firm 2. */
+    static final String PERSON_FIRMS = String.join("\n",
+            "###Relational\nDatabase t::FDB ( Table PER ( ID INTEGER PRIMARY KEY, NAME VARCHAR(32) )"
+                    + " Table FIRM ( ID INTEGER PRIMARY KEY, PER_ID INTEGER, LEGAL VARCHAR(32) )"
+                    + " Join PerFirm(PER.ID = FIRM.PER_ID) )",
+            "###Pure",
+            "Class t::P { id: Integer[1]; name: String[1];"
+                    + " firmNamed(n: String[1]) { $this.firms->filter(f|$f.legalName == $n) }: t::F[*]; }",
+            "Class t::F { id: Integer[1]; legalName: String[1]; }",
+            "Association t::PF { owner: t::P[1]; firms: t::F[*]; }",
+            "Class t::T { id: Integer[1]; atOne: Boolean[1]; }",
+            "###Mapping\nMapping t::FM ( t::P: Relational { ~mainTable [t::FDB]PER id: [t::FDB]PER.ID,"
+                    + " name: [t::FDB]PER.NAME }"
+                    + " t::F: Relational { ~mainTable [t::FDB]FIRM id: [t::FDB]FIRM.ID, legalName: [t::FDB]FIRM.LEGAL }"
+                    + " t::PF: Relational { AssociationMapping ( owner: [t::FDB]@PerFirm, firms: [t::FDB]@PerFirm ) } )",
+            "###Mapping\nMapping t::FM2 ( t::T: Pure { ~src t::P id: $src.id, atOne: $src.firms.id->contains(1.0) } )",
+            "###Connection\nRelationalDatabaseConnection t::FConn { store: t::FDB; type: H2; specification: LocalH2 {"
+                    + " testDataSetupCSV: 'default\\nPER\\nID,NAME\\n1,a\\n2,b\\n-----\\ndefault\\nFIRM\\n"
+                    + "ID,PER_ID,LEGAL\\n1,1,ab\\n2,2,cd\\n'; }; auth: DefaultH2; }",
+            "###Runtime\nRuntime t::FRT { mappings: [t::FM, t::FM2]; connections: [ t::FDB: [ c1: t::FConn ] ]; }",
+            "");
+
+    private static LiteV1Api.Answer personFirms(String lambda) {
+        String request = body(PERSON_FIRMS, lambda).replace(",\"context\":", ",\"runtime\":{\"_type\":"
+                + "\"runtimePointer\",\"runtime\":\"t::FRT\"},\"context\":");
+        return PureV1Routes.route("/api/pure/v1/execution/execute", null, request, EDGE, LiteV1Api.Models.COMPILED);
+    }
+
+    /** BLOCKER 1, where it happens: a membership over a to-many navigation, placed outside any store query (as the
+     *  resolver's placing marks a model-to-model mapping's code: {@code ClassSources.outsideStore}), which the resolver
+     *  rewrites into an EXISTS over the firms. The EXISTS's equality is the membership's, placed where the membership
+     *  was, so the pass answers it as legend-pure does across types (an Integer id against a Float: never equal), and
+     *  no comparison of the id with 1.0 reaches the database. Until the audit's fix the equality was minted inside a
+     *  store query and the database compared {@code "t1".ID = CAST(1.0 AS DOUBLE PRECISION)}. (The audit's end-to-end
+     *  scenario does not reach this rewrite in lite: a graph fetch of the transform takes the scalar subquery route and
+     *  answers false on both builds, and a projection of it stops at the resolver's undemanded-navigation wall.) */
+    @Test
+    void aMembershipPlacedOutsideAStoreQuery_itsExistsEqualityIsPlacedWithIt() {
+        com.legend.compiler.element.ModelContext c = com.legend.Compiler.compileModel(PERSON_FIRMS);
+        com.legend.TypedQuery q = com.legend.Compiler.query(c, "|t::P.all()->filter(p|$p.firms.id->contains(1.0))"
+                + "->project(~[i: x|$x.id])->from(t::FM, t::FRT)").inEdition(com.legend.compiler.spec.edition.Edition.ENGINE);
+        java.util.List<com.legend.compiler.spec.typed.TypedSpec> marked = new java.util.ArrayList<>();
+        for (com.legend.compiler.spec.typed.TypedSpec st : q.body()) {
+            marked.add(membershipsOutside(st, c));
+        }
+        String inside = q.plan("t::FRT", PureText.EDGE_CONNECTION).sql();
+        assertTrue(inside.contains("CAST(1.0 AS DOUBLE PRECISION)"), "inside a store query, the database's: " + inside);
+        String outside = q.withBody(marked).plan("t::FRT", PureText.EDGE_CONNECTION).sql();
+        assertFalse(outside.contains("1.0"), "outside a store query, legend-pure's across types: " + outside);
+    }
+
+    private static com.legend.compiler.spec.typed.TypedSpec membershipsOutside(
+            com.legend.compiler.spec.typed.TypedSpec n, com.legend.compiler.element.ModelContext c) {
+        com.legend.compiler.spec.typed.TypedSpec kids = n.mapChildren(k -> membershipsOutside(k, c));
+        return kids instanceof com.legend.compiler.spec.typed.TypedNativeCall call
+                && call.callee().qualifiedName().contains("contains")
+                ? com.legend.compiler.spec.Placing.outside(call, c) : kids;
+    }
+
+    /** SHOULD-FIX 2: a value let kept for a later read (a graph fetch's qualified property's argument) is decided by the
+     *  pass like any statement: legend-pure's {@code substring(0, 2)} outside any store query, 'ab', and seeded. */
+    @Test
+    void aValueLetAGraphFetchReads_isDecidedAndSeeded() {
+        LiteV1Api.Answer a = personFirms("{|let n = 'abcdef'->substring(0, 2); t::P.all()->graphFetch(#{t::P{name,"
+                + "firmNamed($n){legalName}}}#)->serialize(#{t::P{name,firmNamed($n){legalName}}}#)->from(t::FM, t::FRT);}");
+        assertEquals(200, a.status(), a.json());
+        assertTrue(a.json().replaceAll("\\s", "").contains("\"legalName\":\"ab\""), a.json());
+    }
+
+    /** SHOULD-FIX 3: a computed function value whose code reads an earlier let's value, substituted by reference. The
+     *  earlier let is already placed outside any store query (its calls marked, decided by the pass), so it means the
+     *  same wherever the function value runs, and the inliner's one early question ({@code placedAlike}) admits the
+     *  value; its own placement-dependent code is still refused. Asked of the typed value itself: lite plans no
+     *  evaluation of a computed function value on either build (its eval is never lowered), and the audit's own scenario
+     *  ({@code ->at(0)} of a written list) is folded to the lambda, code alone, which is never asked. */
+    @Test
+    void aComputedFunctionValueHoldingAnEarlierLetsPlacedCode_isPlacedAlike() {
+        com.legend.compiler.element.ModelContext c = com.legend.Compiler.compileModel(PERSON_FIRMS);
+        com.legend.compiler.spec.typed.TypedSpec value = com.legend.Compiler.query(c,
+                "|[{s: String[1]|$s + 'abcdef'->substring(0, 2)}, {s: String[1]|$s}]->reverse()")
+                .inEdition(com.legend.compiler.spec.edition.Edition.ENGINE).expression();
+        // its own substring, placement-dependent at legend-engine's door, is not placed alike
+        assertFalse(com.legend.compiler.spec.edition.OutsideAStoreQuery.placedAlike(value, c));
+        // the same code read from a let the inliner placed outside a store query: placed alike
+        assertTrue(com.legend.compiler.spec.edition.OutsideAStoreQuery.placedAlike(substringsOutside(value, c), c));
+    }
+
+    private static com.legend.compiler.spec.typed.TypedSpec substringsOutside(
+            com.legend.compiler.spec.typed.TypedSpec n, com.legend.compiler.element.ModelContext c) {
+        if (n instanceof com.legend.compiler.spec.typed.TypedNativeCall call
+                && call.callee().qualifiedName().contains("substring")) {
+            return com.legend.compiler.spec.Placing.allOutside(call, c);
+        }
+        return n.mapChildren(k -> substringsOutside(k, c));
+    }
 }

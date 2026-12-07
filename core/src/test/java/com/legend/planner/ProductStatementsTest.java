@@ -266,7 +266,7 @@ class ProductStatementsTest {
         // the generator's other kinds are the core's own (its data is generated, its seed's text written)
         assertEquals(false, com.legend.compiler.spec.NoValueOfTheCores.of(new com.legend.compiler.spec.typed.TypedTestDataGen(
                 List.of(), "generate", List.of(), plan.info())));
-        assertTrue(StepAfterInlining.refusal().getMessage().contains("are not a user's to call"));
+        assertTrue(com.legend.compiler.spec.NoValueOfTheCores.refusal().getMessage().contains("are not a user's to call"));
     }
 
     @Test

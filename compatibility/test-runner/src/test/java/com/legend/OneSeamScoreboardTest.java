@@ -1520,10 +1520,14 @@ class OneSeamScoreboardTest {
             // changes on main in docs/records/build-guard-pin-2026-12-06/BUILD.md
             // 43 -> 40 raw, 40 -> 37 method level and ruled, 43 -> 40 at a layer (the placement-pass build, 2026-12-07, a shrink: the placing places
             // only mark a call -- compiler.spec.Placing -- and the one placement pass after store resolution decides it)
-            Map.entry("com.legend.compiler.spec.CrossTypeRule", c(40, 37, 37, 0, 40, 0, 0)),
+            // 40 -> 39 raw, 37 -> 36 method level and ruled, 40 -> 39 at a layer (the placement pass's audit fixes, 2026-12-07, a shrink: one
+            // cross-type rule asked once outside a store query, OutsideAStoreQuery.acrossTypesAsPure; it asked twice)
+            Map.entry("com.legend.compiler.spec.CrossTypeRule", c(39, 36, 36, 0, 39, 0, 0)),
             Map.entry("com.legend.compiler.spec.OrderedAsserts$AtAssert", c(4, 4, 4, 0, 4, 0, 0)),
             // 147 -> 146 (the placement-pass build, 2026-12-07, a shrink, as CrossTypeRule's above)
-            Map.entry("com.legend.compiler.spec.edition.EditionRows", c(146, 146, 0, 0, 146, 0, 0)),
+            // 146 -> 143 (the placement pass's audit fixes, 2026-12-07, a shrink: puresCrossTypes asked once and through crossTypes, the one
+            // reader of the rows' rule; the pass decides a slice through OutsideAStoreQuery.node, not a copy of it)
+            Map.entry("com.legend.compiler.spec.edition.EditionRows", c(143, 143, 0, 0, 143, 0, 0)),
             Map.entry("com.legend.compiler.spec.typed.TypedJudgedAtEdge$Judgment", c(0, 0, 0, 0, 0, 0, 0)),
             Map.entry("com.legend.compiler.spec.typed.TypedPrinted$Print", c(0, 0, 0, 0, 0, 0, 0)),
             Map.entry("com.legend.error.ErrorRecord$Words", c(15, 15, 15, 0, 15, 0, 0)),
@@ -1553,11 +1557,13 @@ class OneSeamScoreboardTest {
     // at the measured value is no raise; from here each pin moves up only on the user's word
     // the placement-pass build, 2026-12-07, a shrink (deleted 3, reclassified 0): ruled 166 -> 163, raw 320 -> 316, method level 317 -> 313,
     // counted 23, layer 257 -> 253 -- the five calls that decided a call by where it runs as they found it, one pass
-    static final int RULED_TOTAL = 163;
-    static final int RAW_TOTAL = 316;
-    static final int METHOD_TOTAL = 313;
+    // the placement pass's audit fixes, 2026-12-07, a shrink (deleted 1, reclassified 0): ruled 163 -> 162, raw 316 -> 312, method level
+    // 313 -> 309, layer 253 -> 249 -- the duplicated cross-type and slice decisions deleted
+    static final int RULED_TOTAL = 162;
+    static final int RAW_TOTAL = 312;
+    static final int METHOD_TOTAL = 309;
     static final int COUNTED_TOTAL = 23;
-    static final int LAYER_TOTAL = 253;
+    static final int LAYER_TOTAL = 249;
 
     /** M2's chain ends: every method where a wrapper's chain ends (the raw view), a label in effect. */
     static final Set<String> CHAIN_ENDS = Set.of(
@@ -1584,8 +1590,10 @@ class OneSeamScoreboardTest {
             "com.legend.compiler.spec.edition.EditionRules#puresOwn",
             "com.legend.compiler.spec.edition.EditionRules#traceWords",
             "com.legend.compiler.spec.edition.EditionRules#typedFunction",
-            // (OutsideAStoreQuery#all and #node: gone, the placement-pass build, 2026-12-07 -- the placing places mark a call, the one
-            // placement pass decides it; the pass's end, OutsideAStoreQuery#call, waits on the user's word, NOT pinned)
+            // (OutsideAStoreQuery#all: gone, the placement-pass build, 2026-12-07 -- the placing places mark a call, the one
+            // placement pass decides it. OutsideAStoreQuery#node, main's row, back: the pass decides every call and slice
+            // through it, the audit's fix of 2026-12-07; the build's own end, OutsideAStoreQuery#call, is private and gone)
+            "com.legend.compiler.spec.edition.OutsideAStoreQuery#node",
             "com.legend.error.ErrorRecord#sentence",
             "com.legend.exec.ProductRun#onProjectDatabases",
             "com.legend.exec.ProductRun#run",

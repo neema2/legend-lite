@@ -86,7 +86,7 @@ class EdgeSpellingHookTest {
      *  ({@code compat.EnginePlanTexts}; {@code HookRulingTest.onlyTheHarnessesDoorInstallsThePlanTexts}). */
     @Test
     void theProductRefusesEngineTextByNameAndTheEdgeAnswersIt() {
-        String refused = com.legend.planner.StepAfterInlining.refusal().getMessage();
+        String refused = com.legend.compiler.spec.NoValueOfTheCores.refusal().getMessage();
         assertTrue(refused.contains("legend-engine's plan-text functions") && refused.contains("are not a user's to call"),
                 refused);
         // (the edge's step after inlining, EnginePlans.AFTER_INLINING, installed by EnginePlanTexts: deleted with the step,

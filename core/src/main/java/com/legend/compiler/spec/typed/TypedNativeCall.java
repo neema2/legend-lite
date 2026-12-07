@@ -56,9 +56,11 @@ public record TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprTy
     }
 
     /** A call placed outside any store query, with what its code wrote ({@code written}, or null) and its comparison's
-     *  two types where they differ ({@code across}, or null). */
-    public record Placed(@com.legend.base.Nullable Written written, @com.legend.base.Nullable Across across)
-            implements Notes {
+     *  two types where they differ ({@code across}, or null); {@code decided} once the one pass after store resolution
+     *  has written it as it is there, the mark kept so no later pass decides it again (the audit of the placement-pass
+     *  build, 2026-12-07: a decided call that lost its mark read as one placed inside a store query). */
+    public record Placed(@com.legend.base.Nullable Written written, @com.legend.base.Nullable Across across,
+            boolean decided) implements Notes {
     }
 
     /** What the code wrote, where an edition chose another function for the call; null for any other call. */
@@ -66,9 +68,15 @@ public record TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprTy
         return notes instanceof Written w ? w : notes instanceof Placed p ? p.written() : null;
     }
 
-    /** Whether the planner placed this call outside any store query (see the class's {@code outside}). */
+    /** Whether the planner placed this call outside any store query, decided or not (see the class's
+     *  {@code outside}). */
     public boolean outside() {
         return notes instanceof Placed;
+    }
+
+    /** Whether this call is placed outside any store query and the pass has not decided it yet. */
+    public boolean undecided() {
+        return notes instanceof Placed p && !p.decided();
     }
 
     /** A placed comparison's two types where they differ, recorded where it was placed; null otherwise. */
@@ -76,10 +84,16 @@ public record TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprTy
         return notes instanceof Placed p ? p.across() : null;
     }
 
-    /** The notes of a call with {@code written}, placed outside a store query where {@code outside}. */
-    private static @com.legend.base.Nullable Notes notes(@com.legend.base.Nullable Written written, boolean outside,
-            @com.legend.base.Nullable Across across) {
-        return outside ? new Placed(written, across) : written;
+    /** The notes of a call with {@code written}, placed as {@code placed} says (null: not placed outside), with
+     *  {@code across}. */
+    private static @com.legend.base.Nullable Notes notes(@com.legend.base.Nullable Written written,
+            @com.legend.base.Nullable Placed placed, @com.legend.base.Nullable Across across) {
+        return placed == null ? written : new Placed(written, across, placed.decided());
+    }
+
+    /** This call's placement, or null where it is not placed outside a store query. */
+    private @com.legend.base.Nullable Placed placement() {
+        return notes instanceof Placed p ? p : null;
     }
 
     /** A comparison's two sides' types where they differ, read where the planner placed the call outside any store
@@ -128,7 +142,7 @@ public record TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprTy
     /** This call placed outside any store query (the venue spike, 2026-12-07): read by the pass after store
      *  resolution alone. */
     public TypedNativeCall placedOutside(@com.legend.base.Nullable Across across) {
-        return outside() ? this : new TypedNativeCall(callee, args, info, pos, new Placed(written(), across));
+        return outside() ? this : new TypedNativeCall(callee, args, info, pos, new Placed(written(), across, false));
     }
 
     /** A call the planner makes after the type-checker, placed inside a store query (the placement-pass build,
@@ -153,17 +167,20 @@ public record TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprTy
     /** This call, rebuilt from {@code from}, placed where {@code from} was (the placement-pass build, 2026-12-07): the
      *  mark alone is carried, never what the code wrote, so a rebuild moves no scope id. The comparison's recorded
      *  types are carried only where the rebuild is the same function over as many operands; otherwise the pass reads
-     *  them off the operands. Every rebuild of an existing call after the planner's placing places goes through here,
-     *  so no placement is dropped and none is a default. */
+     *  them off the operands. Every call made from another after the planner's placing places goes through here, so
+     *  no placement is dropped and none is a default. */
     public TypedNativeCall placedAs(TypedNativeCall from) {
-        Across kept = from.callee.equals(callee) && from.args.size() == args.size() ? from.across() : null;
-        return from.outside() == outside() && kept == across() ? this
-                : new TypedNativeCall(callee, args, info, pos, notes(written(), from.outside(), kept));
+        Placed placed = from.placement();
+        Across kept = placed != null && from.callee.equals(callee) && from.args.size() == args.size()
+                ? placed.across() : null;
+        return java.util.Objects.equals(placed, placement()) && kept == across() ? this
+                : new TypedNativeCall(callee, args, info, pos, notes(written(), placed, kept));
     }
 
-    /** This call with its placement consumed: the pass after store resolution has written it as it is there. */
-    public TypedNativeCall placed() {
-        return outside() ? new TypedNativeCall(callee, args, info, pos, written()) : this;
+    /** This call decided by the pass after store resolution: still placed outside, its recorded types consumed, never
+     *  decided again. */
+    public TypedNativeCall decided() {
+        return undecided() ? new TypedNativeCall(callee, args, info, pos, new Placed(written(), null, true)) : this;
     }
 
     /** A call no edition swapped. */
@@ -253,7 +270,7 @@ public record TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprTy
     public TypedNativeCall asWritten() {
         Written written = written();
         return written == null ? this : new TypedNativeCall(written.callee(), writtenArgs(), info, pos,
-                notes(null, outside(), across()));
+                notes(null, placement(), across()));
     }
 
     @Override

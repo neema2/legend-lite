@@ -214,13 +214,12 @@ public final class BodyPlanner {
         return body;
     }
 
-    /** The inlined side resolved for execution, then checked ({@link StepAfterInlining#checked}: a plan or SQL text
-     *  refused by name, once the placement pass has written each call as it is where it runs; before resolution until
-     *  the placement-pass build, 2026-12-07). */
+    /** The inlined side resolved for execution: a plan or SQL text refused by name at the end of resolution, once the
+     *  placement pass has written each call as it is where it runs ({@code NoValueOfTheCores#refused}; before
+     *  resolution until the placement-pass build, 2026-12-07). */
     public static List<TypedSpec> stagedSide(List<TypedSpec> body,
             SpecCompiler specs, PlanEnv env) {
-        return StepAfterInlining.checked(
-                resolvedToExecute(resolver(specs, env, ProductStatements.sideStamp(body)), body, env));
+        return resolvedToExecute(resolver(specs, env, ProductStatements.sideStamp(body)), body, env);
     }
 
     /** Phase H for a body that EXECUTES on the env's session: resolved, then every store it touches checked
@@ -315,11 +314,9 @@ public final class BodyPlanner {
         }
         // (a toDDL string generator's text, evaluated here from the plan style's facet, Prepared.DdlText: gone
         // 2026-12-03, census C07b -- a DDL text is a function whose value the core does not compute, written at a
-        // compatibility door's input since build 3 of the one-edition program's commit Z, 2026-12-04, compat.UpstreamDdlTexts; one left is
-        // refused here by name)
-        if (root instanceof TypedNativeCall ds && com.legend.compiler.spec.NoValueOfTheCores.of(ds)) {
-            throw StepAfterInlining.refusalOf(ds);
-        }
+        // compatibility door's input since build 3 of the one-edition program's commit Z, 2026-12-04,
+        // compat.UpstreamDdlTexts; one left was refused here by name until the audit of the placement-pass build,
+        // 2026-12-07: every body prepared here is resolved, and resolution refuses it, NoValueOfTheCores.refused)
         com.legend.compiler.element.type.@Nullable Type handle = handleType(root, env.ctx());
         if (handle != null) {
             return new Prepared.Handle(handle);

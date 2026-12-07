@@ -29,8 +29,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * and {@code OfTheDatabase}), has a field, a parameter or a return of the edition's type
  * ({@code compiler.spec.edition.Edition}), reads one of its constants or calls one of its members, or calls any method
  * or constructor whose signature takes or returns one. A local of the edition's type is seen through the last three:
- * a local is only ever filled by a parameter, a field, a constant or a call. Pinned at 0, and bitten by planted classes
- * ({@link #theGuardBitesAPlantedHolder}, {@link #theGuardBitesAPlantedCall}).
+ * a local is only ever filled by a parameter, a field, a constant or a call; and ONE CALL AWAY: a call of a method
+ * outside them that itself reads the edition on the caller's behalf (the audit of the placement-pass build,
+ * 2026-12-07: {@code EditionRules.puresCrossTypes()} takes and returns no edition, and reads {@code Edition.PURE}).
+ * Pinned at 0, and bitten by planted classes ({@link #theGuardBitesAPlantedHolder}, {@link #theGuardBitesAPlantedCall}).
  *
  * <p>The pass reads a function's facts by the function's id ({@code EditionRules.puresOwn}, {@code puresCrossTypes},
  * the database rows), never the edition the code is in.
@@ -96,6 +98,15 @@ class NoEditionAfterTheTypeCheckerTest {
         assertTrue(found.stream().anyMatch(f -> f.contains("EditionRules.crossTypes")), "a call unseen: " + found);
     }
 
+    /** A planted resolver class calling a method that takes and returns no edition but reads one for it. */
+    @Test
+    void theGuardBitesAReadOneCallAway() {
+        Set<String> found = violations(new ClassFileImporter().importClasses(
+                com.legend.resolver.PlantedEditionCall.class, com.legend.compiler.spec.edition.EditionRules.class));
+        assertTrue(found.stream().anyMatch(f -> f.contains("calls EditionRules.puresCrossTypes, which reads Edition.PURE")),
+                "a read one call away unseen: " + found);
+    }
+
     /** Each holding or handing of the edition by a class in scope, "class: what". */
     static Set<String> violations(JavaClasses classes) {
         Set<String> out = new TreeSet<>();
@@ -127,6 +138,11 @@ class NoEditionAfterTheTypeCheckerTest {
                     out.add(c.getName() + ": reads " + what);
                 } else if (takesOrGives(a)) {
                     out.add(c.getName() + ": calls " + what);
+                } else if (!inScope(owner)) {
+                    String read = readsAnEdition(a);
+                    if (read != null) {
+                        out.add(c.getName() + ": calls " + what + ", which reads " + read);
+                    }
                 }
             }
         }
@@ -136,6 +152,29 @@ class NoEditionAfterTheTypeCheckerTest {
     private static boolean inScope(String name) {
         String top = name.contains("$") ? name.substring(0, name.indexOf('$')) : name;
         return THE_PASS.contains(top) || PACKAGES.stream().anyMatch(top::startsWith);
+    }
+
+    /** The edition the code unit {@code a} calls reads itself (a constant or member of the edition's type, or a call
+     *  that takes or returns one), or null: one call away. */
+    private static @com.legend.base.Nullable String readsAnEdition(JavaAccess<?> a) {
+        if (!(a.getTarget() instanceof com.tngtech.archunit.core.domain.AccessTarget.CodeUnitAccessTarget t)) {
+            return null;
+        }
+        String handed = null;
+        for (JavaCodeUnit unit : t.resolveMember().stream().toList()) {
+            for (JavaAccess<?> inner : unit.getAccessesFromSelf()) {
+                String owner = inner.getTargetOwner().getName();
+                String what = owner.substring(owner.lastIndexOf('.') + 1) + "." + inner.getName();
+                if (owner.equals(EDITION) || inner instanceof JavaFieldAccess fa
+                        && fa.getTarget().getRawType().getName().equals(EDITION)) {
+                    return what;   // the edition's own value named: the read itself
+                }
+                if (handed == null && takesOrGives(inner)) {
+                    handed = what;
+                }
+            }
+        }
+        return handed;
     }
 
     /** Whether the member {@code a} calls takes or returns the edition's type. */
