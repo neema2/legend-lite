@@ -215,6 +215,9 @@
 > | The door's input | admit: program -> program, or a refusal | the door, before the planner |
 > | The door's presenter | present: typed answer -> text | the door, after the run |
 > | The harness | the harness's door table | the harness's run entry, once |
+> | The server | the server's mounting of each door's routes (`server.LegendHttpServer.Mount`) | the server's start, once (`LegendHttpServer`'s constructor, entered from `EdgeServer#main` / `#loopback`) |
+>
+> (The server row was added on the user's word, 2026-12-07, "Okay on the 6": which doors a server serves is asked once at startup, each door's prefix and routes as data; the reasoning is `docs/records/build-g2-writer-server-2026-12-07/BUILD.md`.)
 >
 > (A fifth row, the planner's step after inlining (`planner.AfterInlining`, called at `planner.StepAfterInlining`), was
 > added on 2026-12-03 and DELETED by build 3 of the one-edition program, its commit Z (2026-12-04): its last use, a
