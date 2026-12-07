@@ -348,13 +348,6 @@ public final class ValueCollections {
     }
 
     /**
-     * The order a relation of NO sort keys of its own still carries, read outside it as columns of {@code innerCell}
-     * (the subselect the numbering ranges over): a DISTINCT frame's own ORDER BY (the number cannot stand among its
-     * projections, which would undo the distinct), and a star frame's ordered SOURCE ({@link Sorts#carriedName}: the
-     * name the source shows each key under, as a sort over a sorted subselect carries them). A key that cannot be
-     * read outside is refused by name: the order would be dropped silently.
-     */
-    /**
      * THE QUERY'S ORDER, CARRIED INTO WHAT GATHERS ITS ROWS (decision 20, the user, 2026-12-07: "Yes on 20"): a list or a
      * text gathered from {@code rel}'s rows (a LIST or a STRING_AGG over it, read as {@code sub}) is ordered by the
      * order the query defines for {@code rel}: its own ORDER BY, lifted over {@code sub} ({@link Render#liftOrder});
@@ -393,6 +386,13 @@ public final class ValueCollections {
     record Gathered(com.legend.sql.SqlQuery source, List<SqlSelect.SortKey> keys) {
     }
 
+    /**
+     * The order a relation of NO sort keys of its own still carries, read outside it as columns of {@code innerCell}
+     * (the subselect the numbering ranges over): a DISTINCT frame's own ORDER BY (the number cannot stand among its
+     * projections, which would undo the distinct), and a star frame's ordered SOURCE ({@link Sorts#carriedName}: the
+     * name the source shows each key under, as a sort over a sorted subselect carries them). A key that cannot be
+     * read outside is refused by name: the order would be dropped silently.
+     */
     private static List<SqlSelect.SortKey> carriedOrder(SqlSelect rel,
             java.util.function.Function<String, SqlExpr.Column> innerCell) {
         List<SqlSelect.SortKey> out = new ArrayList<>();
