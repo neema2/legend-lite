@@ -1,0 +1,142 @@
+Any	meta::pure::tds::tests::extensions::testFirstNotNull
+Any	meta::relational::metamodel::execute::tests::testExecuteInDbToTDS
+Any	meta::relational::tests::ddl::dropAndCreateTable
+Any	meta::relational::tests::fromMapping::testEnumProjection
+Any	meta::relational::tests::functions::fetchDbMetaData::testFetchDbColumnsMetaData
+Any	meta::relational::tests::groupBy::testAggFunctionUsingMultipleSetImplementation
+Any	meta::relational::tests::groupBy::testAggToManyWithFilter
+Any	meta::relational::tests::groupBy::testAggToManyWithMaxDate
+Any	meta::relational::tests::groupBy::testAggToManyWithMaxInteger
+Any	meta::relational::tests::groupBy::testAggToManyWithMinDate
+Any	meta::relational::tests::groupBy::testAggToManyWithMinInteger
+Any	meta::relational::tests::groupBy::testFilterWithQualifiedProperty
+Any	meta::relational::tests::groupBy::testGroupByWithJoinH2
+Any	meta::relational::tests::groupBy::testJoinStringsTwiceWithAssociation
+Any	meta::relational::tests::groupBy::testMax
+Any	meta::relational::tests::groupBy::testMin
+Any	meta::relational::tests::groupBy::testSimple
+Any	meta::relational::tests::groupBy::testSimpleOneAggInAnArray
+Any	meta::relational::tests::groupBy::testSimpleTwoAggs
+Any	meta::relational::tests::groupBy::testSimpleWithFilter
+Any	meta::relational::tests::groupBy::testStdDevPopulation
+Any	meta::relational::tests::groupBy::testStdDevSample
+Any	meta::relational::tests::groupBy::testUniqueValueOnly2
+Any	meta::relational::tests::groupBy::testUniqueValueOnly3
+Any	meta::relational::tests::groupBy::testUniqueValueOnly4
+Any	meta::relational::tests::groupBy::testUsingAFunctionInTheMapLambdaAndAMultiplyInTheAggregation
+Any	meta::relational::tests::groupBy::testUsingAMultiplyInTheAggregation
+Any	meta::relational::tests::groupBy::testUsingAnAssociationInTheMapFunction
+Any	meta::relational::tests::groupBy::testUsingAnAssociationInTheMapFunctionNestedInAFunctionAndTwoGroupBysUsingOneAssociation
+Any	meta::relational::tests::groupBy::testUsingFunctionInMapLambdaTakingAFirstParameterThatMustBeProcessed
+Any	meta::relational::tests::groupBy::testUsingFunctionInMapLambdaTakingAParameter
+Any	meta::relational::tests::groupBy::testUsingFunctionInMapLambdaTakingAParameterPartial
+Any	meta::relational::tests::groupBy::testUsingFunctionInMapLambdaTakingAPathParameterPartial
+Any	meta::relational::tests::groupBy::testVariancePopulation
+Any	meta::relational::tests::groupBy::testVarianceSample
+Any	meta::relational::tests::mapping::dates::strictdate::testProject
+Any	meta::relational::tests::mapping::enumeration::testEnumMappings
+Any	meta::relational::tests::mapping::enumeration::testEnumMappingsWithInclude
+Any	meta::relational::tests::mapping::enumeration::testEnumTheSame
+Any	meta::relational::tests::mapping::innerjoin::isolation::testIsolationOfInnerJoins
+Any	meta::relational::tests::mapping::union::multipleChainedJoins::testUnionWithChainedJoinsAcross2SetsV1
+Any	meta::relational::tests::mapping::union::multipleChainedJoins::testUnionWithChainedJoinsAcross2SetsV2
+Any	meta::relational::tests::mapping::union::multipleChainedJoins::testUnionWithChainedJoinsAcross2SetsV3
+Any	meta::relational::tests::mapping::union::multipleChainedJoins::testUnionWithChainedJoinsAcross2SetsV4
+Any	meta::relational::tests::mapping::union::multipleChainedJoins::testUnionWithChainedJoinsAcross2SetsV5
+Any	meta::relational::tests::mapping::union::multipleChainedJoins::testUnionWithChainedJoinsAcross3SetsV1
+Any	meta::relational::tests::mapping::union::multipleChainedJoins::testUnionWithChainedJoinsAcross3SetsV2
+Any	meta::relational::tests::mapping::union::multipleChainedJoins::testUnionWithChainedJoinsAcross3SetsV3
+Any	meta::relational::tests::mapping::union::multipleChainedJoins::testUnionWithChainedJoinsAcross3SetsV4
+Any	meta::relational::tests::mapping::union::multipleChainedJoins::testUnionWithChainedJoinsAcross3SetsV5
+Any	meta::relational::tests::mapping::union::multipleChainedJoins::testUnionWithChainedJoinsAcross4SetsV1
+Any	meta::relational::tests::mapping::union::multipleChainedJoins::testUnionWithChainedJoinsAcross4SetsV2
+Any	meta::relational::tests::mapping::union::multipleChainedJoins::testUnionWithChainedJoinsAcross4SetsV3
+Any	meta::relational::tests::mapping::union::multipleChainedJoins::testUnionWithChainedJoinsAcross4SetsV4
+Any	meta::relational::tests::mapping::union::multipleChainedJoins::testUnionWithChainedJoinsAcross4SetsV5
+Any	meta::relational::tests::mapping::union::sqlQueryMerging::testSQLQueryMergingForFilters
+Any	meta::relational::tests::mapping::union::sqlQueryMerging::testSQLQueryMergingForFiltersAndProjections
+Any	meta::relational::tests::mapping::union::sqlQueryMerging::testSQLQueryMergingForFiltersAndProjectionsDeep
+Any	meta::relational::tests::mapping::union::sqlQueryMerging::testSQLQueryMergingForFiltersDeep
+Any	meta::relational::tests::mapping::union::sqlQueryMerging::testSQLQueryMergingForInnerJoins
+Any	meta::relational::tests::mapping::union::sqlQueryMerging::testSQLQueryMergingForInnerJoins2
+Any	meta::relational::tests::mapping::union::sqlQueryMerging::testSQLQueryMergingForProjections
+Any	meta::relational::tests::mapping::union::sqlQueryMerging::testSQLQueryMergingForProjectionsDeep
+Any	meta::relational::tests::milestoning::businessdate::testCalculationOnBusinessDateInGetAll
+Any	meta::relational::tests::milestoning::processingSnapshot::testAllVersionInRangeForProcessingSnapshotMilestoning
+Any	meta::relational::tests::milestoning::processingSnapshot::testDateTimeMilestoningParam
+Any	meta::relational::tests::milestoning::processingSnapshot::testDateTimeMilestoningParamPropagation
+Any	meta::relational::tests::milestoning::processingSnapshot::testDateTimeMilestoningParamUnion
+Any	meta::relational::tests::milestoning::processingSnapshot::testDateTimeVariableMilestoningParam
+Any	meta::relational::tests::milestoning::processingSnapshot::testDateTimeVariableMilestoningParamPropagation
+Any	meta::relational::tests::milestoning::processingSnapshot::testDateTimeVariableMilestoningParamUnion
+Any	meta::relational::tests::milestoning::processingSnapshot::testQueryOnNonTemporalRootWithTemporalProperty
+Any	meta::relational::tests::milestoning::processingSnapshot::testQueryOnTemporalRoot
+Any	meta::relational::tests::milestoning::processingSnapshot::testQueryWithPropagationOnNonTemporalRootWithTemporalProperty
+Any	meta::relational::tests::milestoning::processingSnapshot::testQueryWithPropagationOnTemporalRoot
+Any	meta::relational::tests::milestoning::processingSnapshot::testUnionQueryOnNonTemporalRootWithTemporalProperty
+Any	meta::relational::tests::milestoning::processingSnapshot::testUnionQueryOnTemporalRoot
+Any	meta::relational::tests::milestoning::processingSnapshot::testUnionQueryWithPropagationOnNonTemporalRootWithTemporalProperty
+Any	meta::relational::tests::milestoning::processingSnapshot::testUnionQueryWithPropagationOnTemporalRoot
+Any	meta::relational::tests::milestoning::projection::testMilestoningColumnProjectionWithNonMilestonedTable
+Any	meta::relational::tests::milestoning::snapshot::testAllVersionInRangeForBuisnessSnapshotMilestoning
+Any	meta::relational::tests::milestoning::snapshot::testDateTimeMilestoningParam
+Any	meta::relational::tests::milestoning::snapshot::testDateTimeMilestoningParamPropagation
+Any	meta::relational::tests::milestoning::snapshot::testDateTimeMilestoningParamUnion
+Any	meta::relational::tests::milestoning::snapshot::testDateTimeVariableMilestoningParam
+Any	meta::relational::tests::milestoning::snapshot::testDateTimeVariableMilestoningParamPropagation
+Any	meta::relational::tests::milestoning::snapshot::testDateTimeVariableMilestoningParamUnion
+Any	meta::relational::tests::milestoning::snapshot::testQueryOnNonTemporalRootWithTemporalProperty
+Any	meta::relational::tests::milestoning::snapshot::testQueryOnTemporalRoot
+Any	meta::relational::tests::milestoning::snapshot::testQueryWithPropagationOnNonTemporalRootWithTemporalProperty
+Any	meta::relational::tests::milestoning::snapshot::testQueryWithPropagationOnTemporalRoot
+Any	meta::relational::tests::milestoning::snapshot::testUnionQueryOnNonTemporalRootWithTemporalProperty
+Any	meta::relational::tests::milestoning::snapshot::testUnionQueryOnTemporalRoot
+Any	meta::relational::tests::milestoning::snapshot::testUnionQueryWithPropagationOnNonTemporalRootWithTemporalProperty
+Any	meta::relational::tests::milestoning::snapshot::testUnionQueryWithPropagationOnTemporalRoot
+Any	meta::relational::tests::projection::filter::greaterThan::testGreaterThanWithOptionalProperty
+Any	meta::relational::tests::projection::filter::in::H2Test
+Any	meta::relational::tests::projection::filter::in::testInWithDynaFunction
+Any	meta::relational::tests::projection::filter::testIsNotNullColumn
+Any	meta::relational::tests::projection::function::concatenate::testConcatenateClassJoin
+Any	meta::relational::tests::projection::function::date::testDateDiffZeroToOne
+Any	meta::relational::tests::projection::function::date::testDayOfMonth
+Any	meta::relational::tests::projection::function::date::testMonthNumberZeroToOne
+Any	meta::relational::tests::projection::function::date::testWeekOfYearWithZeroToOne
+Any	meta::relational::tests::projection::function::date::testYearZeroToOne
+Any	meta::relational::tests::projection::qualifier::testFilterInQualifierWithFilterInMappingInAggGroupBy
+Any	meta::relational::tests::projection::qualifier::testFilterInQualifierWithFilterInMappingInProjectGroupBy
+Any	meta::relational::tests::query::enumeration::testAggregationFunctionWithEnum
+Any	meta::relational::tests::tds::distinct::testSimpleDistinctGroupBy
+Any	meta::relational::tests::tds::groupBy::GroupByWithIfInMap
+Any	meta::relational::tests::tds::groupBy::GroupByWithMapFnColumns
+Any	meta::relational::tests::tds::groupBy::GroupByWithMapFnConstant
+Any	meta::relational::tests::tds::groupBy::simpleGroupByAggFuncAsLambdaWithTake
+Any	meta::relational::tests::tds::groupBy::simpleGroupByAnd
+Any	meta::relational::tests::tds::groupBy::simpleGroupByAverage
+Any	meta::relational::tests::tds::groupBy::simpleGroupByMax
+Any	meta::relational::tests::tds::groupBy::simpleGroupByMin
+Any	meta::relational::tests::tds::groupBy::simpleGroupByOr
+Any	meta::relational::tests::tds::groupBy::simpleGroupBySum
+Any	meta::relational::tests::tds::groupBy::simpleGroupByTwo
+Any	meta::relational::tests::tds::groupBy::simpleGroupConstantAggregates
+Any	meta::relational::tests::tds::groupBy::simpleGroupCount
+Any	meta::relational::tests::tds::groupBy::simpleGroupDistinctCount
+Any	meta::relational::tests::tds::groupBy::simpleGroupDistinctCountWithExtendedPrimitives
+Any	meta::relational::tests::tds::tdsContains::testTDSContainsType1NegationFurtherOps
+Any	meta::relational::tests::tds::tdsContains::testTDSContainsType2NegationFurtherOps
+Any	meta::relational::tests::tds::tdsFilter::testFilterOnDynaFunctionColumn
+Any	meta::relational::tests::tds::tdsFilter::testInOnColumnInSubselect
+a carrier	meta::relational::tests::functions::pureToSqlQuery::testFindFunctionSequenceMultiplicity
+a carrier	meta::relational::tests::mapping::selfJoin::testSelfJoinPropertyMapping
+a carrier	meta::relational::tests::mapping::sqlFunction::stringToFloat::testProject
+a platform value	meta::relational::tests::mapping::inheritance::relational::testGetAll
+a platform value	meta::relational::tests::mapping::inheritance::relational::union::testGetAll
+a platform value	meta::relational::tests::semistructured::explode::testExplodeReturnTypeAcceptedNames
+a platform value	meta::relational::tests::tds::groupBy::simpleGroupCount
+a platform value	meta::relational::tests::tds::tabletds::simpleGroupCount
+a platform value	meta::relational::tests::tds::tdsExtend::testFunctionOnStringColumn
+a platform value	meta::relational::tests::tds::tdsJoin::testFullOuterJoinSimple
+a platform value	meta::relational::tests::tds::tdsJoin::testRightOuterJoinSimple
+a platform value	meta::relational::tests::tds::tdsProject::testProjectFunctionOnStringColumn
+a platform value	meta::relational::tests::tds::tdsRestrict::testRestrictOnGroupByColumn_SubSetOfGroupByColumns
+a type variable	meta::relational::tests::functions::pureToSqlQuery::testMergeOldAliasToNewAlias

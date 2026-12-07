@@ -1,0 +1,25 @@
+Any	com.legend.exec.LiteralChannelTest#anyMeetsTyped
+Any	com.legend.exec.LiteralChannelTest#kindDisjointness
+Any	com.legend.exec.LiteralChannelTest#mixedClaims
+Any	com.legend.exec.TaggedListProgramTest#aFailingMultisetOverARawGridFailsUnderEachJudge
+Any	com.legend.exec.TaggedListProgramTest#anUntypedGridsCellsAreReadOnTheVariantLane
+Any	com.legend.integration.RelationCellsSortTest#cellsOutOfOrderFail
+Any	com.legend.integration.RelationCellsSortTest#cellsSortNumbersThenDates
+Any	com.legend.testplan.AssertBarTest#anAssertOfTwoKnownTypesIsRefusedWhenTheBodyIsCompiled
+Any	com.legend.testplan.AssertBarTest#everyAssertDoesWhatItSaysUnderEveryJudge
+Any	com.legend.testplan.AssertBarTest#everyFailureIsItsRecordsSentence
+Any	com.legend.testplan.AssertBarTest#theLastFamiliesAreTypedOrRefusedByName
+a Variant	com.legend.testplan.AssertBarTest#everyFailureIsItsRecordsSentence
+a Variant	com.legend.testplan.AssertBarTest#theLastFamiliesAreTypedOrRefusedByName
+a carrier	com.legend.exec.LiteralChannelTest#treesDecline
+a carrier	com.legend.testexec.InstanceIdentityTest#pairOfPairsKeys
+a carrier	com.legend.testplan.AssertBarTest#eachBodyIsOneOutcomeUnderEveryJudgeOnEachDatabase
+a carrier	com.legend.testplan.AssertBarTest#everyAssertDoesWhatItSaysUnderEveryJudge
+a carrier	com.legend.testplan.AssertBarTest#instancesAreComparedByTheirKeysOrTheirIdentity
+a carrier	com.legend.testplan.AssertBarTest#theLastFamiliesAreTypedOrRefusedByName
+a carrier	com.legend.testplan.QuantifiedRowsTest#equalsRows
+a carrier	com.legend.testplan.QuantifiedRowsTest#toleranceRows
+a frame run	com.legend.testplan.AssertBarTest#aGraphsSizeIsItsRootObjectsUnderEveryJudge
+a frame run	com.legend.testplan.AssertBarTest#everyFailureIsItsRecordsSentence
+a frame run	com.legend.testplan.AssertBarTest#theLastFamiliesAreTypedOrRefusedByName
+a platform value	com.legend.testplan.AssertBarTest#theLastFamiliesAreTypedOrRefusedByName
