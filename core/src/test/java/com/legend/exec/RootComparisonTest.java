@@ -465,7 +465,6 @@ class RootComparisonTest {
         List<String> refused = List.of(
                 "|" + names + "->removeDuplicates() == ['A', 'B']",
                 "|" + names + "->reverse() == ['A', 'B']",
-                "|" + names + "->tail() == ['A', 'B']",
                 "|if(" + names + "->reverse() == ['A', 'B'], |'same', |'other')");
         Map<String, Object> compared = new LinkedHashMap<>();
         compared.put("|[3, 1, 2]->filter(x | $x > 0)->reverse() == [2, 1, 3]", true);
@@ -485,6 +484,16 @@ class RootComparisonTest {
                 }
             }
         }
+        // a tail of unordered rows drops a row the database chose: refused with the one fix, a sort (decision 19 of
+        // 2026-12-07, the user: "it should let users write those but assert should not be allowed on those")
+        String tail = "|" + names + "->tail() == ['A', 'B']";
+        try (Connection connection = backend.open()) {
+            wrong.add(tail + " -> " + Lean.established(model, tail, "p::RT", connection).rows());
+        } catch (com.legend.error.ModelException e) {
+            if (!String.valueOf(e.getMessage()).contains("the database's choice")) {
+                wrong.add(tail + " -> " + e.getMessage());
+            }
+        }
         for (Map.Entry<String, Object> c : compared.entrySet()) {
             String got = outcome(backend, model, c.getKey());
             if (!String.valueOf(List.of(List.of(c.getValue()))).equals(got)) {
@@ -500,6 +509,41 @@ class RootComparisonTest {
             if (String.valueOf(e.getMessage()).contains("order")) {
                 wrong.add("a parameter's side -> " + e.getMessage());
             }
+        }
+        assertEquals(List.of(), wrong, "every case");
+    }
+
+    /** A GROUP'S JOINED TEXT IS THE DATABASE'S CHOICE UNLESS ITS AGGREGATE ORDERS IT (decision 19 of 2026-12-07, the
+     *  user: "it should let users write those but assert should not be allowed on those"; register S446): a sort of the
+     *  grouped rows orders the rows, never a group's values, so {@code ==} and {@code hasSameElements} of such a table
+     *  are refused, naming the fix -- the joinStrings's own order ({@code ~s->ascending()}), with which the same table
+     *  is compared. Both branches of {@code OrderView.chosenByTheDatabase}'s group rule, seen to fire. */
+    @Test
+    void aGroupsJoinedTextIsComparedOnlyWhereItsAggregateOrdersIt() throws Exception {
+        String rows = "#TDS\n g, s\n 1, b\n 1, a\n 2, c\n#";
+        String expected = "#TDS\n g, j\n 1, a*b\n 2, c\n#";
+        List<String> refused = List.of(
+                "|" + rows + "->groupBy(~g, ~j : x | $x.s : y | $y->joinStrings('*'))->sort(~g->ascending()) == "
+                        + expected,
+                "|meta::legend::lite::hasSameElements(" + rows
+                        + "->groupBy(~g, ~j : x | $x.s : y | $y->joinStrings('*')), " + expected + ")");
+        List<String> wrong = new java.util.ArrayList<>();
+        var backend = TestBackends.platform();
+        String model = MODEL.formatted(backend.type());
+        for (String q : refused) {
+            try (Connection connection = backend.open()) {
+                wrong.add(q + " -> " + Lean.established(model, q, "p::RT", connection).rows());
+            } catch (com.legend.error.ModelException e) {
+                if (!String.valueOf(e.getMessage()).contains("the database's choice")) {
+                    wrong.add(q + " -> " + e.getMessage());
+                }
+            }
+        }
+        String ordered = "|" + rows + "->groupBy(~g, ~j : r | $r->joinStrings(~s, '*', ~s->ascending()))"
+                + "->sort(~g->ascending()) == " + expected;
+        String got = outcome(backend, model, ordered);
+        if (!"[[true]]".equals(got)) {
+            wrong.add(ordered + " -> " + got);
         }
         assertEquals(List.of(), wrong, "every case");
     }

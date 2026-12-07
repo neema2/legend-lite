@@ -377,8 +377,14 @@ public enum OrderView {
      * equality over it is.
      */
     public static boolean chosenByTheDatabase(TypedSpec side, List<TypedSpec> lets) {
-        return chosen(side, lets, new java.util.HashSet<>(), 0);
+        return chosen(side, lets, new java.util.HashSet<>(), 0) != NOT_CHOSEN;
     }
+
+    /** What of a side is the database's choice: nothing, a gathered cell's content (the rows themselves are fixed), or
+     *  which rows it holds. Ordered: the larger wins where two meet. */
+    private static final int NOT_CHOSEN = 0;
+    private static final int CELLS_CHOSEN = 1;
+    private static final int ROWS_CHOSEN = 2;
 
     /** The calls that pick rows by their place in the input: which ones, where the input's order is not defined. */
     private static final java.util.Set<String> PICKING = java.util.Set.of(
@@ -398,10 +404,27 @@ public enum OrderView {
             com.legend.model.FunctionId.of(com.legend.builtin.Pure.JOIN_STRINGS__RELATION_1__FUNCTION_1__STRING_1),
             com.legend.model.FunctionId.of(com.legend.builtin.Pure.JOIN_STRINGS__RELATION_1__COL_SPEC_1__STRING_1));
 
-    private static boolean chosen(TypedSpec s, List<TypedSpec> lets, java.util.Set<String> seen, int depth) {
+    /** THE CLOSED LIST of functions whose answer depends neither on which rows were chosen nor on their order, nor on
+     *  what a chosen cell holds: how many there are, and whether there are any (the orchestrator's brief of 2026-12-07,
+     *  decision 19 (b): "size, count, isEmpty, isNotEmpty. Nothing else. A sum or a max over a pick still depends on
+     *  which rows were picked"). */
+    private static boolean clears(TypedNativeCall c) {
+        com.legend.model.FunctionId id = c.callee().id();
+        return com.legend.builtin.Pure.AT_COLLECTION_SIZE.contains(id)
+                || com.legend.builtin.Pure.AT_RELATION_SIZE.contains(id)
+                || com.legend.builtin.Pure.AT_COLLECTION_COUNT.contains(id)
+                || com.legend.builtin.Pure.AT_COLLECTION_IS_EMPTY.contains(id)
+                || com.legend.builtin.Pure.AT_COLLECTION_IS_NOT_EMPTY.contains(id);
+    }
+
+    private static int chosen(TypedSpec s, List<TypedSpec> lets, java.util.Set<String> seen, int depth) {
         if (depth > 64 || s instanceof com.legend.compiler.spec.typed.TypedLambda
                 || s instanceof com.legend.compiler.spec.typed.TypedPrinted) {
-            return false;
+            return NOT_CHOSEN;
+        }
+        if (s instanceof TypedNativeCall c && clears(c)) {
+            // a count or an emptiness over what was picked: the number of rows a pick keeps is no choice (only which)
+            return NOT_CHOSEN;
         }
         TypedSpec picked = s instanceof com.legend.compiler.spec.typed.TypedLimit l ? l.source()
                 : s instanceof com.legend.compiler.spec.typed.TypedDrop d ? d.source()
@@ -409,31 +432,32 @@ public enum OrderView {
                 : s instanceof TypedNativeCall c && PICKING.contains(c.callee().qualifiedName()) && !c.args().isEmpty()
                         ? c.args().get(0) : null;
         if (picked != null && of(picked, lets) == INCIDENTAL) {
-            return true;
+            return ROWS_CHOSEN;
         }
         if (s instanceof TypedNativeCall c && JOINING_ROWS.contains(c.callee().id()) && !c.args().isEmpty()
                 && of(c.args().get(0), lets) == INCIDENTAL) {
-            return true;
+            return ROWS_CHOSEN;
         }
+        int level = NOT_CHOSEN;
         List<com.legend.compiler.spec.typed.TypedAggCol> aggs =
                 s instanceof com.legend.compiler.spec.typed.TypedGroupBy g ? g.aggs()
                 : s instanceof com.legend.compiler.spec.typed.TypedAggregate a ? a.aggs()
                 : s instanceof com.legend.compiler.spec.typed.TypedExtendAgg e ? e.aggs() : List.of();
         for (com.legend.compiler.spec.typed.TypedAggCol agg : aggs) {
             if (agg.order().isEmpty() && gathersInOrder(agg.reduce())) {
-                return true;
+                level = CELLS_CHOSEN;
             }
         }
         if (s instanceof com.legend.compiler.spec.typed.TypedVariable v) {
             if (!seen.add(v.name())) {
-                return false;
+                return NOT_CHOSEN;
             }
             for (int i = lets.size() - 1; i >= 0; i--) {
                 if (lets.get(i) instanceof com.legend.compiler.spec.typed.TypedLet let && let.name().equals(v.name())) {
                     return chosen(let.value(), lets.subList(0, i), seen, depth + 1);
                 }
             }
-            return false;
+            return NOT_CHOSEN;
         }
         if (s instanceof TypedNativeCall c && EXECUTE_FRAMES.contains(c.callee().qualifiedName())
                 && !c.args().isEmpty()) {
@@ -442,14 +466,31 @@ public enum OrderView {
                 return chosen(qv, lets, seen, depth + 1);
             }
             return query instanceof com.legend.compiler.spec.typed.TypedLambda lam && !lam.body().isEmpty()
-                    && chosen(lam.body().get(lam.body().size() - 1), lets, seen, depth + 1);
+                    ? chosen(lam.body().get(lam.body().size() - 1), lets, seen, depth + 1) : NOT_CHOSEN;
+        }
+        // a map whose every value is a count or an emptiness of what it reads ($r.hashValue->isNotEmpty()): a gathered
+        // cell's content no longer shows (which rows were chosen still does)
+        TypedSpec mapped = s instanceof com.legend.compiler.spec.typed.TypedMap m ? m.source()
+                : s instanceof TypedNativeCall c && c.args().size() == 2
+                        && (c.callee().qualifiedName().equals(
+                                com.legend.builtin.Pure.MAP__T_MANY__FUNCTION_1.qualifiedName())
+                                || c.callee().qualifiedName().equals(
+                                        com.legend.builtin.Pure.MAP__RELATION_1__FUNCTION_1.qualifiedName()))
+                        ? c.args().get(0) : null;
+        TypedSpec mapper = s instanceof com.legend.compiler.spec.typed.TypedMap m ? m.mapper()
+                : mapped != null ? ((TypedNativeCall) s).args().get(1) : null;
+        if (mapped != null && mapper instanceof com.legend.compiler.spec.typed.TypedLambda lam && !lam.body().isEmpty()
+                && lam.body().get(lam.body().size() - 1) instanceof TypedNativeCall last && clears(last)) {
+            int source = chosen(mapped, lets, seen, depth + 1);
+            return source == ROWS_CHOSEN ? ROWS_CHOSEN : NOT_CHOSEN;
         }
         for (TypedSpec k : s.children()) {
-            if (chosen(k, lets, seen, depth + 1)) {
-                return true;
+            level = Math.max(level, chosen(k, lets, seen, depth + 1));
+            if (level == ROWS_CHOSEN) {
+                return level;
             }
         }
-        return false;
+        return level;
     }
 
     /** Whether a group's reduction {@code reduce} answers from the order its values arrive in: it joins them as text,
