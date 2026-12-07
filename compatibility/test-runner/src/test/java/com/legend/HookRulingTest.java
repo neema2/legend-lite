@@ -163,7 +163,7 @@ class HookRulingTest {
     void theHostIsTheOnlyJudgeAtACompatibilityDoor() {
         for (com.legend.compat.HarnessDoor door : com.legend.compat.HarnessDoor.values()) {
             boolean compatibility = door.options(com.legend.compat.Harness.PCT_CASES,
-                    new com.legend.compat.RawLedger.Recorder(), com.legend.executionplan.DataStores.none()).edge()
+                    com.legend.executionplan.DataStores.none()).edge()
                     .records();
             for (com.legend.testplan.PlanningOptions.JudgeMode judge
                     : com.legend.testplan.PlanningOptions.JudgeMode.values()) {
@@ -378,7 +378,7 @@ class HookRulingTest {
                 false);
         var step = new com.legend.testexecutionplan.TestPlan.Verdicts(List.of(verdict), null, null);
         return new com.legend.testexecutionplan.TestPlan(List.of(), List.of(step),
-                com.legend.testexecutionplan.TestPlan.Judge.HOST, Map.of(), false, target,
+                com.legend.testexecutionplan.TestPlan.Judge.HOST, false, target,
                 new com.legend.testexecutionplan.BodyFacts(false, false, true, "A", "meta::pure::functions::boolean::equal_Any_MANY__Any_MANY__Boolean_1_"));
     }
 

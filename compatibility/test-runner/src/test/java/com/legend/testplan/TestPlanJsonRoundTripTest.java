@@ -92,7 +92,7 @@ class TestPlanJsonRoundTripTest {
         TestPlan.Verdict v = new TestPlan.Verdict(1, "v1", "arm", List.of(constant()), null, null, false,
                 new TestPlan.Host(ASSERTION, new HostJudgment.Raise(ASSERT_FAILURE), List.of(shape())));
         TestPlan plan = new TestPlan(List.of(), List.of(new TestPlan.Verdicts(List.of(v), null, null)),
-                TestPlan.Judge.HOST, Map.of(), false, anyTarget(),
+                TestPlan.Judge.HOST, false, anyTarget(),
                 new com.legend.testexecutionplan.BodyFacts(true, false, true, "A", "meta::pure::functions::boolean::equal_Any_MANY__Any_MANY__Boolean_1_"));
         String json = com.legend.testexecutionplan.TestPlanJson.write(plan);
         String one = json.replaceFirst("\\[\"1\",\\s*\"2\"\\]", "[\"1\"]");

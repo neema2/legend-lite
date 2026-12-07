@@ -68,7 +68,7 @@ class HostJudgeAloneTest {
                 new com.legend.executionplan.ExecutionPlan.Database.Platform(
                         com.legend.planner.ConnectionPlans.type(com.legend.database.Databases.PLATFORM), null),
                 List.of(), List.of(), null, null, null);
-        return new TestPlan(List.of(), List.of(step), judge, Map.of(), false, target,
+        return new TestPlan(List.of(), List.of(step), judge, false, target,
                 new com.legend.testexecutionplan.BodyFacts(false, false, true, "A",
                         "meta::pure::functions::boolean::equal_Any_MANY__Any_MANY__Boolean_1_"));
     }

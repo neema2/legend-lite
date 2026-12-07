@@ -26,11 +26,11 @@ import java.util.List;
 class JudgeLedgerTest {
 
     private static PureTestRunner.Verdict passed(String name) {
-        return new PureTestRunner.Verdict(name, true, null, null, null);
+        return new PureTestRunner.Verdict(name, true, null);
     }
 
     private static PureTestRunner.Verdict failed(String name) {
-        return new PureTestRunner.Verdict(name, false, null, null, null);
+        return new PureTestRunner.Verdict(name, false, null);
     }
 
     /** The rows {@link JudgeLedger#record} writes for {@code test}, read back. */

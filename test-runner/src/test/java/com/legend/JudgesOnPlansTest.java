@@ -135,10 +135,6 @@ class JudgesOnPlansTest {
                                             + (detail == null ? "" : ": " + detail));
                                 }
 
-                                @Override
-                                public void declined(String assertName, String reason) {
-                                    told.add("declined: " + reason);
-                                }
 
                                 @Override
                                 public void unjudged(String assertName, String reason) {

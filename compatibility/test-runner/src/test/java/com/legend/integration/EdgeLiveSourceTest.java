@@ -47,8 +47,7 @@ class EdgeLiveSourceTest {
         var resolved = Compiler.resolveQuery(statements, new com.legend.model.ImportScope(List.of()), ctx);
         com.legend.compat.RawLedger.Recorder recorder = new com.legend.compat.RawLedger.Recorder();
         // the compatibility edge's run: its style and its hook together (census C1, 2026-11-17)
-        ExecuteOptions options = ExecuteOptions.recording(new com.legend.compat.CompatEdge(recorder, DataStores.none()),
-                DataStores.none());
+        ExecuteOptions options = ExecuteOptions.hostJudged(DataStores.none());
         try (Connection c = DeliveryFixtures.session(PLATFORM)) {
             Collector edged = new Collector();
             TestExecution.runProgram(
@@ -63,7 +62,7 @@ class EdgeLiveSourceTest {
             Collector collector = new Collector();
             TestExecution.runProgram(Compiler.queryResolved(ctx, resolved), "x::RT",
                     SessionSource.given(TestSessions.over(c)), (name, pass, detail) -> { }, com.legend.testexec.NoEdgeRun.NONE,
-                    new ExecuteOptions(com.legend.testexecutionplan.NoEdge.NONE, DataStores.none(), java.util.Set.of()), new Output.Rows(collector));
+                    new ExecuteOptions(DataStores.none(), java.util.Set.of()), new Output.Rows(collector));
             assertEquals(DeliveryFixtures.ROWS, DeliveryFixtures.strings(collector));
         }
     }

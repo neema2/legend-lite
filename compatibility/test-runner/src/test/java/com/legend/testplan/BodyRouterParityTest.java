@@ -2492,8 +2492,7 @@ class BodyRouterParityTest {
             // body, lite's otherwise (2026-12-06: read off the options' style until then)
             boolean edgeDoor = COMPAT.get() || body.contains("meta::legend::executeLegendQuery(");
             ExecuteOptions options = (COMPAT.get()
-                    ? UPSTREAMS.dressed(ExecuteOptions.recording(new com.legend.compat.CompatEdge(recorder,
-                            com.legend.executionplan.DataStores.none()), com.legend.executionplan.DataStores.none()),
+                    ? UPSTREAMS.dressed(ExecuteOptions.hostJudged(com.legend.executionplan.DataStores.none()),
                             com.legend.compat.Harness.CORPUS)
                     // a body whose executeLegendQuery answers legend-engine's result envelope runs on the edge's
                     // style: the product refuses it at LOWER (Phase 6's B5, 2026-11-17, ResultEnvelopeRefusalTest); so
@@ -2535,15 +2534,7 @@ class BodyRouterParityTest {
                     verdicts.add(assertName + " unjudged " + reason);
                 }
 
-                @Override
-                public void declined(String assertName, String reason) {
-                    verdicts.add(assertName + " declined " + reason);
-                }
 
-                @Override
-                public void refereed(String assertName, String outcome) {
-                    verdicts.add(assertName + " refereed " + outcome);
-                }
             };
             java.util.SortedMap<String, Long> censusBefore = new java.util.TreeMap<>(
                     com.legend.testexecutionplan.VerdictCensus.sqlCensus());

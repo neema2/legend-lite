@@ -773,9 +773,9 @@ public final class SqlTextAtTheDoor {
                     .read(java.util.Optional.empty(), rt);
             dialect = frame.databaseType() == null ? "unresolved" : frame.databaseType();
         }
-        // the referee's database named by its owner, the test runner's referee copy (public; the dialect-leak guard
-        // keeps a database's name with its owners)
-        String contract = com.legend.testplan.RefereeCopy.DATABASE.name().equals(dialect) ? null : dialect;
+        // the referee's database named by its owner, the referee's ledger (public; the dialect-leak guard keeps a
+        // database's name with its owners; the test runner's referee copy until the referee spike of 2026-12-07)
+        String contract = PlanLedger.DATABASE.name().equals(dialect) ? null : dialect;
         com.legend.compiler.spec.typed.ExecutionContext base = frame == null
                 ? com.legend.compiler.spec.typed.ExecutionContext.NONE : frame;
         com.legend.compiler.spec.typed.ExecutionContext legCtx =

@@ -54,8 +54,7 @@ public final class EdgeProgram {
         // the compatibility rules' runs carry the compatibility edge, which names its rules (census C1, the orchestrator's
         // ruling of 2026-11-17): the door's options (L8, 2026-12-02), its judges among them, so a judge but the host's is
         // refused by name (rule 4)
-        return DOOR.options(com.legend.compat.Harness.EDGE_TESTS, new com.legend.compat.RawLedger.Recorder(),
-                com.legend.executionplan.DataStores.none()).withJudgeMode(mode);
+        return DOOR.options(com.legend.compat.Harness.EDGE_TESTS, com.legend.executionplan.DataStores.none()).withJudgeMode(mode);
     }
 
     /** {@link #compat(com.legend.testplan.PlanningOptions.JudgeMode)} under the host judge, the only judge in

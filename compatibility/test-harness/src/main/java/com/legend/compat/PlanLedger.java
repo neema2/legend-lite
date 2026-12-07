@@ -39,6 +39,11 @@ import java.util.function.Function;
  */
 public final class PlanLedger {
 
+    /** The database the SQL-text replay referee runs on: its ledger is read in this database's spelling (the test
+     *  runner's {@code testplan.RefereeCopy.DATABASE} until the referee spike of 2026-12-07). */
+    public static final com.legend.model.ConnectionDefinition.DatabaseType DATABASE =
+            com.legend.model.ConnectionDefinition.DatabaseType.H2;
+
     /** Load or effect steps inside a planned branch, not recorded (a measurement: the run alone knows the arm). */
     public static final java.util.concurrent.atomic.LongAdder BRANCHED = new java.util.concurrent.atomic.LongAdder();
     /** Plans read through their H2 twin. */
@@ -177,7 +182,7 @@ public final class PlanLedger {
     /** Whether {@code plan} runs on the referee's own database: its texts are the referee's. */
     private static boolean onReferee(TestPlan plan) {
         return plan.session().database() instanceof ExecutionPlan.Database.Declared d
-                && d.type() == com.legend.executionplan.DatabaseType.H2;
+                && d.type().name().equals(DATABASE.name());
     }
 
     /** {@code plan}'s load and effect steps and its SQL-text asserts, in the order the run reaches them. */
