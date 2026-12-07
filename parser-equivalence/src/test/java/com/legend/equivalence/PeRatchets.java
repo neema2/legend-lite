@@ -296,7 +296,12 @@ public final class PeRatchets {
             "own_corpus.matched 3450 -> 3456 (2026-12-06, A1's both-judges build, measured by"
                     + " //parser-equivalence:update_ratchets): ServiceTestUnjudgedAssertionTest's model (local::P, DB, M,"
                     + " Conn, RT, S); a floor rising, the user's standing word of 2026-11-24 (\"parser bumps are always"
-                    + " okay\"); UP)");
+                    + " okay\"); UP)",
+            "own_corpus.matched 3456 -> 3462 (2026-12-07, the goal-1 fallbacks build, measured by"
+                    + " //parser-equivalence:update_ratchets): six elements of its new tests' models joined and matched,"
+                    + " none stopped matching -- CatalogListsUncompiledClassTest's two snippets (t::Db, t::M; t::B, t::A)"
+                    + " and UpstreamPrintsTest's REFUSED_HELPER_MODEL (t::bad, t::check); a floor rising, the user's"
+                    + " standing word of 2026-11-24 (\"parser bumps are always okay\"); UP)");
 
     public static void main(String[] args) throws Exception {
         if (args.length != 1) {
