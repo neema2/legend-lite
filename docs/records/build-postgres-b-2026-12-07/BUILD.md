@@ -164,6 +164,25 @@ On 25bc7d96 (the audit's fixes, on the forward merge of `main` at 836bd31e), thi
 So the declared-field order moves no answer the suites hold: none of them takes the least or greatest of two instances
 that jsonb's order and the declared order rank differently.
 
+### The guards after the narrow audit of 93d3c020 (tests and record only; nothing under `src/main`)
+
+`//core:guardrails` and `//core:census` had not run since c99bb112 (the audit's NIT 5). Run on this round's commit,
+with `PostgresDialectTest` and `//core:instance_extreme_postgres_test`, unprivileged, one invocation:
+
+- **They found two of this branch's own test faults** (both now fixed in the tests, no pin moved):
+  `RawSqlLedgerTest.rawSqlSourceConstructionIsQuarantined` (`//core:guardrails`) failed on a9d8b9b7, and so on
+  25bc7d96: `InstanceExtremePostgresTest` built its rows as a `SqlSource.RawSql` (authored SQL as a source, quarantined
+  to three main-code sites); `PostgresDialectTest`'s two windowed tests did the same through the fully qualified name,
+  which the guard's pattern does not see. A temp table instead tripped the census (a test file's JDBC writes are
+  pinned). The tests now read the MIR's own sources: `InstanceExtremePostgresTest` a `SqlSource.Values` of the rows,
+  each instance its JSON text cast to jsonb; the windowed tests a `SqlSource.Table` (render only).
+- **Then, on the final tests:** `//core:guardrails` pass, `//core:census` pass, `//core:core_tests_sql` pass (276
+  tests, `PostgresDialectTest`'s 21 among them), `//core:instance_extreme_postgres_test` pass (3 tests: the declared
+  order, a NULL field inside an instance, every row NULL; each answer equal to DuckDB's over the same rows as structs).
+  `InstanceExtremePostgresTest` measured red again with the first version's arm (jsonb's own order): `MIN over [b/1,
+  a/2, NULL]: Postgres against DuckDB ==> expected: <a/2> but was: <b/1>`, and for the NULL field `expected: <a/2> but
+  was: <null/1>`.
+
 ## Follow-ups closed
 
 - **5c3** (`min(jsonb)` in comparing two instances): fixed, section 1.

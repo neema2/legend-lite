@@ -129,8 +129,8 @@ class PostgresDialectTest {
                 com.legend.sql.SqlAgg.Fn.MIN, java.util.List.of(com.legend.sql.SqlExpr.Column.of("r", p)), false,
                 java.util.List.of()), java.util.List.of(), java.util.List.of(), null);
         com.legend.sql.SqlQuery q = new com.legend.sql.SqlSelect(java.util.List.of(new com.legend.sql.SqlSelect
-                .Projection(windowed, "m", p)), false, new com.legend.sql.SqlSource.RawSql("SELECT NULL::jsonb AS p", "r",
-                java.util.List.of(p), "Postgres"), null, java.util.List.of(), null, null, java.util.List.of(), null, null,
+                .Projection(windowed, "m", p)), false, new com.legend.sql.SqlSource.Table("r", "r",
+                java.util.List.of(p), false, java.util.Map.of(), com.legend.sql.NameQuoting.BARE), null, java.util.List.of(), null, null, java.util.List.of(), null, null,
                 java.util.List.of(p));
         com.legend.sql.DialectCapability refused = org.junit.jupiter.api.Assertions.assertThrows(
                 com.legend.sql.DialectCapability.class,
@@ -147,8 +147,8 @@ class PostgresDialectTest {
                 com.legend.sql.SqlAgg.Fn.MAX, java.util.List.of(com.legend.sql.SqlExpr.Column.of("r", v)), false,
                 java.util.List.of()), java.util.List.of(), java.util.List.of(), null);
         com.legend.sql.SqlQuery q = new com.legend.sql.SqlSelect(java.util.List.of(new com.legend.sql.SqlSelect
-                .Projection(windowed, "m", v)), false, new com.legend.sql.SqlSource.RawSql("SELECT NULL::jsonb AS v", "r",
-                java.util.List.of(v), "Postgres"), null, java.util.List.of(), null, null, java.util.List.of(), null, null,
+                .Projection(windowed, "m", v)), false, new com.legend.sql.SqlSource.Table("r", "r",
+                java.util.List.of(v), false, java.util.Map.of(), com.legend.sql.NameQuoting.BARE), null, java.util.List.of(), null, null, java.util.List.of(), null, null,
                 java.util.List.of(v));
         com.legend.sql.DialectCapability refused = org.junit.jupiter.api.Assertions.assertThrows(
                 com.legend.sql.DialectCapability.class, () -> new Postgres().render(q));

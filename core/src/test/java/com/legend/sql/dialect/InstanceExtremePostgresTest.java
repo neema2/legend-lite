@@ -46,10 +46,13 @@ class InstanceExtremePostgresTest {
      *  field, or null for no instance. */
     private static String onPostgres(Connection c, SqlAgg.Fn fn, List<Row> rows) throws Exception {
         OutputCol p = new OutputCol("p", PERSON, true);
-        String values = rows.stream().map(r -> r == null ? "(NULL)" : "('{\"name\": " + (r.name() == null ? "null"
-                : "\"" + r.name() + "\"") + ", \"age\": " + r.age() + "}')").collect(Collectors.joining(", "));
-        SqlSource source = new SqlSource.RawSql("SELECT CAST(v AS JSONB) AS \"p\" FROM (VALUES " + values
-                + ") AS t(v)", "r", List.of(p), "Postgres");
+        // the rows as the MIR's own literal rows, each instance its JSON text cast to the jsonb Postgres holds it as
+        // (never authored SQL as a source, RawSqlLedgerTest; never a JDBC write of the test's own, the census)
+        List<List<SqlExpr>> literal = rows.stream().map(r -> List.<SqlExpr>of(new SqlExpr.Cast(r == null
+                ? new SqlExpr.NullLit() : new SqlExpr.StringLit("{\"name\": " + (r.name() == null ? "null"
+                : "\"" + r.name() + "\"") + ", \"age\": " + r.age() + "}"), SqlType.Scalar.JSON,
+                SqlExpr.Reason.CARRIER))).collect(Collectors.toList());
+        SqlSource source = new SqlSource.Values(literal, List.of("p"), "r", List.of(p));
         OutputCol out = new OutputCol("m", PERSON, true);
         SqlQuery q = new SqlSelect(List.of(new SqlSelect.Projection(new SqlAgg.Reducer(fn,
                 List.of(SqlExpr.Column.of("r", p)), false, List.of()), "m", out)), false, source, null, List.of(), null,
