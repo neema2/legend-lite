@@ -204,6 +204,25 @@ The first version of this page was built only from the three per-PR follow-up fi
 | 34 | S484's and DIFFERENCES entry 40's wording. | step 1 #14 | NO |
 | 35 | Parked until a defect appears: the object graph's type check, the transcript replay, a strength label per verdict, the tie order's fallback (0 cases). | step 1 #6, #8 | parked |
 
+## Part 3: found on 2026-12-07 (the builds of goals 1 and 2, and landing train 1's audit)
+
+The way of working from 2026-12-07: one audit per landing, blockers only; everything else lands here, and leaves only
+by being done or by the user's word.
+
+| # | Follow-up | Source | Can give a wrong answer? |
+|---|---|---|---|
+| 36 | `pivot == pivot` compares the group columns only, so two pivots that differ in their values answer true (`planner.RootComparison`). Pre-existing on main. | backfill build (112294a9) | YES |
+| 37 | The user's ruling "Legend-pure we should only care about compiled" (2026-12-07 ~12:50Z): re-read every register row whose legend-pure answer came from the interpreter (`EqualityUtilities.eq`; S460 `eq(1, 1D)`; legend-pure's door's cross-type `==`) against compiled legend-pure (`CompiledSupport`), from the pinned sources. Includes train 1's audit's follow-up 1: compiled legend-pure answers `in` and `contains` of an Integer against a Decimal true, and lite answers false with no row. | the user's ruling; train 1 audit F1 | YES (a recorded difference may be wrong) |
+| 38 | The H2 `LIST_POSITION` arm (lite's H2 dialect does not write it yet; AGENTS.md mistake 12). | placement build | NO (refused by name) |
+| 39 | A mixed-kind list in a relation column is refused at the renderer (`AnsiSqlRenderer`, the tagged-list arm); a product fix, needed by the assert-as-a-product-statement design for tables. | spike 27 (d55698f1) | NO (refused) |
+| 40 | S462 cites the deleted `acrossTypesAsPure`; S460 should also name `ExactTypes`. | train 1 audit F2 | NO |
+| 41 | `OrderedAsserts`' javadoc links the deleted `#rewrite`. | train 1 audit F3 | NO |
+| 42 | `ExactTypes.written` also treats a list of Decimal literals as written: probe whether `eq(1, [1D])` types and whether lite's own `eq` answer moves. | train 1 audit F4 | maybe |
+| 43 | The `OpenClassMembersTest` floor went from >10 to >8 on the orchestrator's word, not the user's (dated; its rows stay exact). Tell the user. | train 1 audit F5 | NO |
+| 44 | `OneEqualityLedgerTest` does not count the comparison decisions in `OutsideAStoreQuery`. | train 1 audit F6 | NO (a measure gap) |
+| 45 | `NoDefaultPlacementTest` should name every road that lowers without going through `StoreResolver.resolve`. | train 1 audit F7 | NO (a guard gap) |
+| 46 | The parser corpus floor `own_corpus.matched` rose 3,463 -> 3,468 in train 1 (new test models). A floor rising is good, but told to the user. | train 1 | NO |
+
 ## Waiting on the user's word (4)
 
 | # | Question | Source |
