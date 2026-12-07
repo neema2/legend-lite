@@ -181,7 +181,8 @@ jobs:
       # six of those .bzl files until then. One list, read by the restore and both saves below;
       # //tools/guards:ci_policy_test holds that every tools/**/*.bzl with a sha256 is in it.
       # ONE DOWNLOADS CACHE PER KIND OF JOB (the CI clean sheet, 2026-12-07): the product job's (no suffix, which
-      # pages.yml and engine-verdict.yml read too), the no-C test jobs' (-noc) and the C test jobs' (-c). Measured: a
+      # pages.yml and engine-verdict.yml read too), the no-C test jobs' (-tests-noc) and the C test jobs' (-tests-c;
+      # named so after a first design whose entries, saved by whichever shard finished first, were incomplete). Measured: a
       # DataCube shard whose every test was answered from the cache still fetched about 4 GB inside Bazel -- the npm
       # packages, node and the browser -- that the product's entry never held. A pool with no entry starts from the
       # product's (restore-keys below); its first job to finish saves the pool's.
@@ -190,7 +191,7 @@ jobs:
         env:
           # (not `key == 'product' && '' || ...`: an empty string is false in GitHub's expressions, so the product job fell
           # through to the C pool's entry -- the trial of 2026-12-07)
-          POOL: ${{ matrix.lane.key != 'product' && (matrix.lane.noc && '-noc' || '-c') || '' }}
+          POOL: ${{ matrix.lane.key != 'product' && (matrix.lane.noc && '-tests-noc' || '-tests-c') || '' }}
         run: |
           hash="${{ hashFiles('MODULE.bazel', 'MODULE.bazel.lock', 'maven_*_install.json', '.bazelversion', '**/pnpm-lock.yaml', 'tools/python/requirements_lock.txt', 'tools/deps/jars*.bzl', 'tools/browser/extensions.bzl', 'tools/clickhouse/*.bzl', 'tools/mariadb/*.bzl', 'tools/mongodb/*.bzl', 'tools/mysql/*.bzl', 'tools/postgres/*.bzl', 'tools/trino/*.bzl') }}"
           {
@@ -320,7 +321,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: ~/.cache/bazel-repo/content_addressable
-          key: bazel-repo-${{ inputs.platform }}-noc=${{ steps.pins.outputs.hash }}
+          key: bazel-repo-${{ inputs.platform }}-tests-noc=${{ steps.pins.outputs.hash }}
           lookup-only: true
       - name: the C pool's entry exists?
         id: c_pool
@@ -328,7 +329,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: ~/.cache/bazel-repo/content_addressable
-          key: bazel-repo-${{ inputs.platform }}-c=${{ steps.pins.outputs.hash }}
+          key: bazel-repo-${{ inputs.platform }}-tests-c=${{ steps.pins.outputs.hash }}
           lookup-only: true
       - name: the no-C pool's downloads, fetched
         if: matrix.lane.key == 'product' && steps.noc_pool.outputs.cache-hit != 'true'
@@ -347,7 +348,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: ~/.cache/bazel-repo/content_addressable
-          key: bazel-repo-${{ inputs.platform }}-noc=${{ steps.pins.outputs.hash }}
+          key: bazel-repo-${{ inputs.platform }}-tests-noc=${{ steps.pins.outputs.hash }}
       - name: the C pool's downloads, fetched
         if: matrix.lane.key == 'product' && steps.c_pool.outputs.cache-hit != 'true'
         env:
@@ -364,7 +365,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: ~/.cache/bazel-repo/content_addressable
-          key: bazel-repo-${{ inputs.platform }}-c=${{ steps.pins.outputs.hash }}
+          key: bazel-repo-${{ inputs.platform }}-tests-c=${{ steps.pins.outputs.hash }}
       - name: the warehouse lane's two native images, built before its tests
         # well under the job's 90 minutes: Bazel hung after its last test 4 times in 21 days (PLAN.md 1.3); a timed-out
         # step is an infrastructure failure the auto-rerun workflow retries
