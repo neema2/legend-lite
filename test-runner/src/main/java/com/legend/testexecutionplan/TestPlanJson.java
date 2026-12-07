@@ -99,7 +99,7 @@ public final class TestPlanJson {
     /** The {@code _type} tags of a test plan's steps and sides, one spelling for the writer and the reader. */
     enum StepTag { run, frameRun, verdicts, branch, isolated }
 
-    enum SideTag { rows, keyedRows, constant, printed }
+    enum SideTag { rows, keyedRows, constant, printed, cell }
 
     private static <E extends Enum<E>> E tag(Class<E> family, Json.Obj o, String what) {
         String name = o.getString("_type");
@@ -263,6 +263,12 @@ public final class TestPlanJson {
                 so.put("columns", PlanJson.columnsJson(c.columns()));
                 so.put("cells", c.cells());
                 so.put("folded", c.folded());
+            }
+            case TestPlan.Side.Cell c -> {
+                so.put("_type", SideTag.cell.name());
+                so.put("row", PlanJson.nodeJson(c.row()));
+                so.put("column", c.column());
+                so.put("shaped", PlanJson.columnsJson(List.of(c.shaped())));
             }
             case TestPlan.Side.Printed p -> {
                 so.put("_type", SideTag.printed.name());
@@ -444,6 +450,8 @@ public final class TestPlanJson {
             }
             case constant -> new TestPlan.Side.Constant(PlanJson.columnsOf(so.getArr("columns")),
                     PlanJson.textCells(so.getArr("cells"), "a constant side"), so.getBool("folded"));
+            case cell -> new TestPlan.Side.Cell(typedResult(so.getObj("row"), "a cell side"), so.getInt("column"),
+                    PlanJson.columnsOf(so.getArr("shaped")).get(0));
             case printed -> new TestPlan.Side.Printed(readSide(so.getObj("operand")),
                     TestPlan.Side.Printed.Answers.valueOf(so.getString("answers")), so.getBool("oneValue"),
                     readExtension(so.getObj("print")));

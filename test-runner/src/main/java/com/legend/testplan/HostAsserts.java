@@ -47,7 +47,17 @@ final class HostAsserts implements TestDoor.Asserts {
     /** One assert planned: its classification and judgment, its sides' plans (what shaping each needs), and its
      *  verdict step. */
     record Planned(AssertVerdicts.HostAssert assertion, HostSides.Planned sides, TestPlan.@Nullable Verdicts step,
-            TestPlan.Verdicts.@Nullable Savepoint savepoint, int id) {
+            TestPlan.Verdicts.@Nullable Savepoint savepoint, int id, @Nullable TypedSpec oneRow) {
+
+        Planned(AssertVerdicts.HostAssert assertion, HostSides.Planned sides, TestPlan.@Nullable Verdicts step,
+                TestPlan.Verdicts.@Nullable Savepoint savepoint, int id) {
+            this(assertion, sides, step, savepoint, id, null);
+        }
+
+        /** This written assert's sides read as one row (the split design): {@code row} the one statement. */
+        Planned withOneRow(TypedSpec row) {
+            return new Planned(assertion, sides, step, savepoint, id, row);
+        }
 
         Planned(AssertVerdicts.HostAssert assertion, HostSides.Planned sides, TestPlan.Verdicts step) {
             this(assertion, sides, step, null, -1);
@@ -494,7 +504,40 @@ final class HostAsserts implements TestDoor.Asserts {
             // any run (M9d)
             return null;
         }
-        return planned(assertion, sides, env);
+        Planned p = planned(assertion, sides, env);
+        return judge == TestPlan.Judge.HOST ? oneRow(p, specs) : p;
+    }
+
+    /** SPIKE (the split design, 2026-12-07): the host judge's WRITTEN sides of {@code p}, two or more and none a
+     *  relation, read as ONE ROW of the product's answer ({@code AssertConditions.sidesAsOneRow}); any other as it is. */
+    private static Planned oneRow(Planned p, SpecCompiler specs) {
+        if (!p.written()) {
+            return p;
+        }
+        List<TypedSpec> roots = new ArrayList<>();
+        for (JudgePlans.PlannedSide side : p.sides().sides()) {
+            if (side.kind() == JudgePlans.Kind.WRITTEN) {
+                TypedSpec root = java.util.Objects.requireNonNull(side.root(), "a written side's statement");
+                if (root instanceof com.legend.compiler.spec.typed.TypedPrinted
+                        || com.legend.compiler.element.type.Type.isRelation(root.info().type())) {
+                    return p;
+                }
+                roots.add(root);
+            }
+        }
+        if (roots.size() < 2) {
+            return p;
+        }
+        try {
+            return p.withOneRow(com.legend.compiler.spec.AssertConditions.sidesAsOneRow(roots,
+                    com.legend.parser.SpecParser.parse(com.legend.compiler.spec.AssertConditions.oneRowText(
+                            roots.size()), com.legend.parser.GrammarLevel.LEGEND_LITE), specs));
+        } catch (RuntimeException e) {
+            // the one row the type-checker does not type: the sides keep their own reads
+            com.legend.diagnostics.Diagnostics.judgeDecline("host", p.assertion().listenerName(),
+                    "one row not typed: " + e.getMessage());
+            return p;
+        }
     }
 
     /**
@@ -653,6 +696,9 @@ final class HostAsserts implements TestDoor.Asserts {
         if (p == null || !p.written()) {
             return null;
         }
+        if (p.oneRow() != null) {
+            return List.of(p.oneRow());
+        }
         List<TypedSpec> out = new ArrayList<>();
         for (JudgePlans.PlannedSide side : p.sides().sides()) {
             if (side.kind() == JudgePlans.Kind.WRITTEN) {
@@ -700,8 +746,23 @@ final class HostAsserts implements TestDoor.Asserts {
         List<TestPlan.Side> base = new ArrayList<>();
         List<com.legend.testexecutionplan.SideShape> shapes = new ArrayList<>();
         int r = 0;
+        int cell = 0;
+        ExecutionPlan.@Nullable TdsResult row = p.oneRow() == null ? null : (ExecutionPlan.TdsResult) reads.get(0);
         for (JudgePlans.PlannedSide side : p.sides().sides()) {
-            if (side.kind() == JudgePlans.Kind.WRITTEN) {
+            if (side.kind() == JudgePlans.Kind.WRITTEN && row != null) {
+                // one column of the one row (column 0 is the row's own): read as the side's own read is shaped
+                int column = 1 + cell++;
+                ExecutionPlan.Column c = row.columns().get(column);
+                ExecutionPlan.Column shaped = new ExecutionPlan.Column("value", c.type(), c.multiplicity(), c.slot(),
+                        c.store(), c.precision(), c.decimal());
+                JudgePlans.Read read = JudgePlans.read(java.util.Objects.requireNonNull(side.root()),
+                        new ExecutionPlan.TdsResult(ExecutionPlan.TdsResult.Shape.VALUE, List.of(shaped), row.sql()));
+                base.add(new TestPlan.Side.Cell(row, column, shaped));
+                shapes.add(read.shape());
+                if (cell == 1) {
+                    r = 1;
+                }
+            } else if (side.kind() == JudgePlans.Kind.WRITTEN) {
                 JudgePlans.Read read = JudgePlans.read(java.util.Objects.requireNonNull(side.root()), reads.get(r++));
                 base.add(read.side());
                 shapes.add(read.shape());

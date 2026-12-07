@@ -654,6 +654,48 @@ public final class AssertConditions {
                 List.of(collection, value), Type.Primitive.BOOLEAN));
     }
 
+    /** The name each side stands under in {@link #sidesAsOneRow}'s row: its column. */
+    public static String sideColumn(int i) {
+        return "side" + i;
+    }
+
+    /**
+     * SPIKE (the assert-as-product spike's split design, 2026-12-07, a spike-only member): an assert's sides read as ONE
+     * ROW of the product's own answer -- a one-row relation, each side a computed column ({@code #TDS ...#->extend(~[
+     * side0: r|$side0, side1: r|$side1])}), typed by the type-checker over the sides' own types and the sides then put
+     * in their names' places. The product answers it as one statement; a list side is a list column.
+     */
+    public static TypedSpec sidesAsOneRow(List<TypedSpec> sides,
+            com.legend.protocol.spec.ValueSpecification template, SpecCompiler specs) {
+        java.util.Map<String, ExprType> bindings = new java.util.LinkedHashMap<>();
+        java.util.Map<String, TypedSpec> bound = new java.util.LinkedHashMap<>();
+        for (int i = 0; i < sides.size(); i++) {
+            bindings.put(sideColumn(i), sides.get(i).info());
+            bound.put(sideColumn(i), sides.get(i));
+        }
+        com.legend.protocol.spec.ValueSpecification body = template;
+        if (body instanceof com.legend.protocol.spec.LambdaFunction l) {
+            body = l.body().get(l.body().size() - 1);
+        }
+        return substituted(specs.typeExpression(body, bindings), bound);
+    }
+
+    /** {@link #sidesAsOneRow}'s text over {@code n} sides, which the caller parses (the compiler reads no text). */
+    public static String oneRowText(int n) {
+        StringBuilder cols = new StringBuilder();
+        for (int i = 0; i < n; i++) {
+            cols.append(i == 0 ? "" : ", ").append(sideColumn(i)).append(": r|$").append(sideColumn(i));
+        }
+        return "|#TDS\n  oneRow:Integer\n  1\n#->meta::pure::functions::relation::extend(~[" + cols + "])";
+    }
+
+    private static TypedSpec substituted(TypedSpec n, java.util.Map<String, TypedSpec> bound) {
+        if (n instanceof com.legend.compiler.spec.typed.TypedVariable v && bound.containsKey(v.name())) {
+            return bound.get(v.name());
+        }
+        return n.mapChildren(c -> substituted(c, bound));
+    }
+
     /** A call of exactly {@code declaration}, a function the platform declares, by its identity: never absent, never
      *  another overload of its name (NO FALLBACKS, invariant 4; the audit of 2026-11-26, S1). */
     private static TypedNativeCall declared(SpecCompiler specs, com.legend.model.Function declaration,

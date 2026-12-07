@@ -174,10 +174,39 @@ final class TestRun {
      *  {@code batch}, every other side its own statement. */
     private static List<Rows> hostSides(TestPlan.Verdict each, ProgramRunner.OpenProgram open) throws IOException {
         List<Rows> sides = new ArrayList<>(each.base().size());
+        // a one-row read the verdict's sides share is sent once (the split design, the assert-as-product spike)
+        java.util.Map<ExecutionPlan.TdsResult, Rows> shared = new java.util.HashMap<>();
         for (TestPlan.Side side : each.base()) {
-            sides.add(sideRows(side, open));
+            if (side instanceof TestPlan.Side.Cell c) {
+                Rows row = shared.get(c.row());
+                if (row == null) {
+                    row = Rows.read(open, c.row(), null, Map.of());
+                    shared.put(c.row(), row);
+                }
+                sides.add(cell(row, c));
+            } else {
+                sides.add(sideRows(side, open));
+            }
         }
         return sides;
+    }
+
+    /** Column {@code c.column()} of a one-row read as the side's own read answers it: one row a value, a list cell's
+     *  elements each a row, no value no row. */
+    private static Rows cell(Rows row, TestPlan.Side.Cell c) {
+        if (row.rows().size() != 1) {
+            throw new IllegalStateException("a one-row read answered " + row.rows().size() + " rows");
+        }
+        Object v = row.rows().get(0).get(c.column());
+        List<List<Object>> rows = new ArrayList<>();
+        if (v instanceof java.util.Collection<?> l) {
+            for (Object e : l) {
+                rows.add(java.util.Collections.singletonList(e));
+            }
+        } else if (v != null) {
+            rows.add(java.util.Collections.singletonList(v));
+        }
+        return new Rows(List.of(c.shaped()), rows);
     }
 
     /** A side's typed rows: a statement's or a keyed result's read through the open program, a constant's its TEXT
@@ -194,6 +223,7 @@ final class TestRun {
     private static ExecutionPlan.Node statement(TestPlan.Side side) {
         return switch (side) {
             case TestPlan.Side.Rows r -> r.result();
+            case TestPlan.Side.Cell c -> c.row();
             case TestPlan.Side.KeyedRows k -> k.keyed();
             case TestPlan.Side.Constant c -> throw new IllegalStateException("a constant side sends no statement");
             case TestPlan.Side.Printed p -> statement(p.operand());

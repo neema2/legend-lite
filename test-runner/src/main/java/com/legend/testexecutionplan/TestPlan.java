@@ -322,6 +322,11 @@ public record TestPlan(List<ExecutionPlan.Parameter> parameters, List<TestStep> 
     private static void sideStatement(Side side, List<Node> out) {
         switch (side) {
             case Side.Rows r -> out.add(r.result());
+            case Side.Cell c -> {
+                if (!out.contains(c.row())) {
+                    out.add(c.row());
+                }
+            }
             case Side.KeyedRows k -> out.add(k.keyed());
             case Side.Constant c -> {
             }
@@ -480,7 +485,14 @@ public record TestPlan(List<ExecutionPlan.Parameter> parameters, List<TestStep> 
 
     /** A side of an assert: a result the database answers (typed rows, or a keyed result's), or a constant the
      *  program wrote. */
-    public sealed interface Side permits Side.Rows, Side.KeyedRows, Side.Constant, Side.Printed {
+    public sealed interface Side permits Side.Rows, Side.KeyedRows, Side.Constant, Side.Printed, Side.Cell {
+
+        /** SPIKE (the split design, the assert-as-product spike, 2026-12-07): one column of a ONE-ROW read the verdict's
+         *  sides share ({@code AssertConditions.sidesAsOneRow}): {@code row} is sent once for the verdict, and this side
+         *  is its column {@code column}, a list cell read as one row a value; {@code shaped} the column as the side's
+         *  own read would have answered it (its declared type and multiplicity). */
+        record Cell(TdsResult row, int column, ExecutionPlan.Column shaped) implements Side {
+        }
 
         /** A statement with its column facts, run as any typed result is. */
         record Rows(TdsResult result) implements Side {
