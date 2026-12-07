@@ -1,4 +1,4 @@
-# Goal 1's fallbacks: F10a and F11 refused by name, F3 and F10b measured (2026-12-07)
+# Goal 1's fallbacks: F10a, F10b and half of F11 refused by name, F3 measured (2026-12-07)
 
 The user's goal 1 (2026-12-07): "I want the tests to actually test the product, that means comparisons, that means no
 fallbacks, no duplication of logic etc". The rule this build serves: no fallbacks; each is refused by name (AGENTS.md
@@ -8,13 +8,21 @@ onto this branch with its four rows updated).
 ## The numbers first
 
 - **F10a: built.** The catalog lists every class by its declaration. In the corpus's model, 374 classes that did not
-  compile were LEFT OUT (1,241 stored properties); they are listed now. Both corpus lanes' rosters are unchanged.
-- **F11: built.** Both sites refuse by name in the inliner's own words. Both corpus lanes' rosters and compatibility's
-  tests are unchanged.
+  compile were LEFT OUT (1,241 stored properties); they are listed now. A read of what did not compile is refused by
+  name by the existing refusal (the compiler's). Both corpus lanes' rosters are unchanged.
+- **F10b: built** (the orchestrator's go after the measurement, 2026-12-07). An activity's SQL the dialect cannot write
+  is refused by name. Measured first: it fired zero times in every suite (§4).
+- **F11: half built.** The second site (the planner's form) refuses by name in the inliner's own words. The first site
+  (the statement read alone) keeps main's behaviour, because a refusal there can name a function the body never reaches
+  (§2, the audit's should-fix 2).
 - **F3: measured, not built.** Refusing it moves 12 test methods (§3), all lite's own. For the user.
-- **F10b: measured.** Refused by name, it fired zero times in every suite run here (§4). It moves nothing measured.
+- Each built row is pinned by a test that goes red if it is reverted: `CatalogListsUncompiledClassTest`,
+  `ActivityRefusalTest`, and `UpstreamPrintsTest#aHelperTheInlinerRefusesAsPlannedIsRefusedByName`.
+- PCT on DuckDB, channel A (`//pct:pct_duckdb`) and channel B (`//pct:pct_channel_b`, lite's door's lanes included),
+  against main's own run: 0 of 1,199 testcases moved (§5).
 - OneSeamScoreboardTest: unchanged (§5). No pin, ceiling or ledger moved; no hook, flag or call site added.
-- Main code: +53, -47 lines, three files (`OpSeeds`, `MetamodelSeeds`, `UpstreamPrints`).
+- Main code, the branch against main: +68, -53 lines in four files (`OpSeeds`, `MetamodelSeeds`, `PlanAllocations`,
+  `UpstreamPrints`).
 
 ## 1. F10a: the catalog lists a class that did not compile
 
@@ -41,26 +49,54 @@ tolerant model is LISTED in the catalog; a query that reads what did not compile
   failed the corpus's whole preload on `SqlPlanningModuleExtension`. Here nothing is refused at the seed, and the class
   is listed.
 
+**Since the audit of e9ab062c:**
+- The superclass walk reads `TypeExpression.rawClassName`, the existing reader, instead of a copy of it.
+- A class of the extent with no declaration throws, naming it; it was an unreachable `continue`.
+- The walk's skip of a superclass with no declaration says why it is right: the catalog lists a Property row only for
+  a declared class, so an owner named there would join no row.
+
+**Pinned:** `core/.../planner/CatalogListsUncompiledClassTest`, on a tolerant model (`Compiler.buildModule`) of
+`class B { x: t::Unknown[1]; y: String[1]; }`, `class A extends B`, and a relational mapping of `A.y`:
+- `B` does not compile; the compiler refuses it naming `t::Unknown`;
+- `properties` holds (B, x) and (B, y), and the `property_mappings` row for `y` has owner `B`;
+- a query reading `$a.x` is refused naming `t::Unknown` when it is typed (`TypedQuery.resultType`);
+- for the same model with `x: Integer[1]`, the rows equal the compiled classes' stored properties.
+
 **Measured** with a temporary probe, deleted before the commit, that compiled each class the seed lists. In the corpus's
 model, 374 classes do not compile; 1,241 stored properties are now listed that were not. They are almost all
 legend-engine's protocol classes (`meta::protocols::pure::v1_*::...`), plus
 `meta::external::store::relational::sqlPlanning::SqlPlanningModuleExtension`: engine source naming types the corpus does
 not carry. Both lanes' rosters are unchanged.
 
-## 2. F11: the print door refuses an inlining that is refused
+## 2. F11: the print door and an inlining that is refused (half built)
 
 **Was:** `UpstreamPrints` caught the inliner's `LegendCompileException` or `NotImplementedException` at two sites:
-- `holdsAPrintAsPlanned`: answered "no print", so the statement was planned as written.
-- `throughHelpers`: left the statement as written, so its print was not stripped. The print rule says "however the test
-  wrote it".
+- `holdsAPrintAsPlanned` (the statement in the planner's form, its lets bound): answered "no print", so the statement was
+  planned as written.
+- `throughHelpers` (the statement read alone): left the statement as written, so its print was not stripped. The print
+  rule says "however the test wrote it".
 
-**Now:** neither site catches. The refusal propagates by name, in the inliner's words. At the first site, these are the
-words the planner gives when it inlines the same form. At the second, a statement that holds a print as the planner
-reads it is refused rather than planned with its print left on as lite's own text.
+**Now, the second site:** it no longer catches. The refusal propagates by name, in the inliner's own words, which are
+the planner's words for the same form. Pinned by `UpstreamPrintsTest#aHelperTheInlinerRefusesAsPlannedIsRefusedByName`:
+the door's exception equals `UserCallInliner.inlineBody`'s, class and message. On main the door answered "no print".
 
-**Measured:** both corpus lanes' rosters are unchanged. `toPostgresModel::tests::testConvertSubqueryPredicates`, the
-census's named reach, PASSES on DuckDB (both asserts, in the run's ledger) and is in H2's fail roster, as before.
-Compatibility's tests (`//compatibility/test-runner:tests`, `:tests_as_legend_engine`) moved nothing from F11.
+**The first site keeps main's behaviour** (the audit of e9ab062c, should-fix 2):
+- Read alone, the statement's arguments are free, and every branch is inlined. So the inliner can refuse a function the
+  planner's form never reaches.
+- Reproduced (`UpstreamPrintsTest#aHelperRefusedOnlyReadAloneIsNotRefusedAtTheDoor`): `let v = 1.5; t::check($v)`,
+  where `check` branches on `instanceOf(Float)` and its other branch calls a helper the type-checker refuses. The
+  planner's form inlines; read alone, the inlining is refused naming `t::bad`; the door refuses nothing.
+- Refusing at the first site would word a refusal for a function the body never reaches.
+- The honest fix is to inline the first site in the planner's form, its lets bound. It is not done here: that form
+  substitutes the lets into the statement and leaves them unread, and an unread let becomes a statement of its own
+  (for example, an `execute(...)` run a second time). For the user, or a later build.
+
+**What stays:** a statement whose print is marked in the planner's form, but whose inlining is refused read alone, is
+left as written. Its print is then lite's own text. No corpus or compatibility test reached it in this build's runs.
+
+**Measured** (the first build, with both sites refusing): both corpus lanes' rosters unchanged; compatibility's tests
+unchanged. `toPostgresModel::tests::testConvertSubqueryPredicates`, the census's named reach, PASSES on DuckDB and is in
+H2's fail roster, as before.
 
 ## 3. F3: both judges for an assert-less body (measured, not built)
 
@@ -95,34 +131,40 @@ the open question is the user's: which of three rules holds for an assert-less f
 - (b) It is refused by name: the 12 tests above move.
 - (c) The fix above.
 
-## 4. F10b: an activity's SQL that the dialect cannot write (measured)
+## 4. F10b: an activity's SQL that the dialect cannot write (built)
 
 **The site:** `PlanAllocations.activityOrNone`. A `DialectCapability` raised while rendering an `execute()`'s activity
-SQL answers null ("no SQL"). A later read of that activity's SQL is loud; a body that never reads it passes.
+SQL answered null ("no SQL"). A later read of that activity's SQL was loud; a body that never read it passed.
 
-**Measured:** a temporary change made it refuse by name with a marked message (deleted before the commit). It fired
-**zero times** in:
+**Measured first:** a temporary change made it refuse by name with a marked message. It fired **zero times** in:
 - both corpus lanes (rosters unchanged; no marked message in either pass log or assert ledger);
 - `//core:core_tests`, `//core:edge_tests` and `//test-runner:runner_tests`;
-- `//compatibility/test-runner:tests` and `:tests_as_legend_engine`.
+- `//compatibility/test-runner:tests` and `:tests_as_legend_engine`;
+- PCT on DuckDB, channels A and B (§5).
 
-PCT was not run: its bodies do not read an `execute()`'s activity.
-
-**What refusing it would move:** nothing measured. The site is unreached by every suite here, so it can be refused by
-name (S) with no answer moving. It was not built, as asked.
+**Now** (the orchestrator's go, 2026-12-07): `activityOrRefused` refuses by name:
+`an execute()'s activity SQL the dialect cannot write, refused by name: <the dialect's words>`. Any other failure keeps
+its own name, as before. The env-gated debug print is gone. Pinned by `core/.../planner/ActivityRefusalTest`.
 
 ## 5. Checks run (this container)
 
-The final commit's round, one Bazel invocation:
+**The final commit's round** (after the audit's fixes and F10b), one Bazel invocation, `--cache_test_results=no`:
 - `//spec:corpus_duckdb` and `//spec:corpus_h2`, each with its `update_rcorpus_*` diff tests;
+- `//pct:pct_duckdb` (channel A) and `//pct:pct_channel_b` (DuckDB's channel B: the legend-pure door's suites and lite's
+  door's `pct_channel_b_lite_*`; the repository has no `pct_channel_b_duckdb` target);
 - `//core:core_tests`, `//core:edge_tests` and `//test-runner:runner_tests`;
 - `//compatibility/test-runner:tests` and `:tests_as_legend_engine`;
 - `//core:guardrails` and `//compatibility/test-runner:guardrails`.
 
-**49 of 49 pass** on the final commit. Both corpus passes re-ran on this tree (`CorpusHostPass` for each lane, no probe
-output in either pass log). Their measured rosters equal the committed ones: the `update_rcorpus_*` diff tests pass, and
-read cached because the measured files are byte-identical. The same rosters held in the measuring round, which ran with
-F10b refusing.
+**69 of 69 pass**, after one pin was moved down for a shrink. `SystemOneEditionFinishLineTest`'s `LL_TMP_DEBUG` went
+4 -> 3: F10b's env-gated debug print went with its "no SQL". The guard target re-ran green with the pin moved.
+- Corpus: both passes re-ran on this tree; their measured rosters equal the committed ones.
+- **PCT against main's own run** (main `3b336f7cdf`, the same two targets, `--cache_test_results=no`, every testcase's
+  status read from its JUnit report): main 1,199 testcases, all pass; this head 1,199, all pass; **0 moved**. Channel B's
+  `ledger.tsv` pins every expected failure's text, so a changed message would fail its test. The same held on the
+  intermediate head with both F11 sites refusing.
+
+The first build's round (e9ab062c): 49 of 49, both rosters unchanged.
 
 OneSeamScoreboardTest (in `//compatibility/test-runner:guardrails`, exact pins; green on main and here, so before =
 after):
@@ -134,6 +176,6 @@ after):
 ## Follow-ups
 
 - F3, for the user's word (§3).
-- F10b can be refused by name with nothing measured moving (§4); not built, as scoped.
+- F11's first site: inline in the planner's form without leaving the lets unread (§2).
 - F9a and F9b wait on the spike that decides whether a function reads a store after inlining and store resolution (out
   of scope).

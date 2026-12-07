@@ -820,4 +820,46 @@ class UpstreamPrintsTest {
         com.legend.TypedQuery plain = typed(ctx, "|assertEquals(1, 1);");
         assertSame(plain, UpstreamPrints.marked(plain));
     }
+
+    // ---- a helper the inliner refuses (census F11, 2026-12-07; docs/records/build-g1-fallbacks-2026-12-07/BUILD.md)
+
+    /** A test's helpers: one whose body lite's type-checker refuses; one that dispatches on its argument, its Float
+     *  branch an assert over a print and its other branch the refused helper. */
+    private static final String REFUSED_HELPER_MODEL = MODEL
+            + "function t::bad(n:Integer[1]):Boolean[1]\n{\n  $n->meta::pure::functions::string::substring(0, 1) == 'x'\n}\n"
+            + "function t::check(x:Number[1]):Boolean[1]\n{\n  if($x->instanceOf(Float), | assertEquals('1.5',"
+            + " $x->toString()), | t::bad($x->cast(@Integer)))\n}\n";
+
+    private static com.legend.compiler.element.ModelContext refusedHelperCtx() {
+        return com.legend.Compiler.compileModel(com.legend.testbackend.StorelessRuntime.with(REFUSED_HELPER_MODEL,
+                com.legend.database.Databases.PLATFORM));
+    }
+
+    @Test
+    @DisplayName("a statement whose inlining in the planner's form is refused is refused by name at the door, in the"
+            + " inliner's own words")
+    void aHelperTheInlinerRefusesAsPlannedIsRefusedByName() {
+        com.legend.TypedQuery typed = typed(refusedHelperCtx(), "|t::bad(1);");
+        RuntimeException inliners = assertThrows(RuntimeException.class,
+                () -> new com.legend.compiler.spec.UserCallInliner(typed.specs()).inlineBody(typed.body(), 0));
+        RuntimeException doors = assertThrows(RuntimeException.class, () -> UpstreamPrints.marked(typed));
+        assertSame(inliners.getClass(), doors.getClass());
+        assertEquals(inliners.getMessage(), doors.getMessage());
+        assertTrue(doors.getMessage().contains("t::bad"), doors.getMessage());
+    }
+
+    @Test
+    @DisplayName("a statement whose inlining is refused only read alone, in a branch the planner's form never reaches,"
+            + " is no refusal at the door: never one naming a function the body does not reach (census F11)")
+    void aHelperRefusedOnlyReadAloneIsNotRefusedAtTheDoor() {
+        com.legend.TypedQuery typed = typed(refusedHelperCtx(), "|let v = 1.5; t::check($v);");
+        // the planner's form, its let bound, inlines
+        new com.legend.compiler.spec.UserCallInliner(typed.specs()).inlineBody(typed.body(), 1);
+        // read alone, its argument free, the other branch's helper is inlined and refused
+        RuntimeException alone = assertThrows(RuntimeException.class, () -> new com.legend.compiler.spec
+                .UserCallInliner(typed.specs()).inlineBody(List.of(typed.body().get(1)), 1));
+        assertTrue(alone.getMessage().contains("t::bad"), alone.getMessage());
+        // the door refuses nothing: the body is planned as the planner reads it
+        assertSame(typed, UpstreamPrints.marked(typed));
+    }
 }

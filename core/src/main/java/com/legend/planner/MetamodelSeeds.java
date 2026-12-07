@@ -710,10 +710,9 @@ public final class MetamodelSeeds {
         for (String fqn : extent(ctx,
                 com.legend.compiler.element.type.PlatformTypes.CLASS_METACLASS)) {
             // its DECLARATION's stored properties, compiled or not (census F10a: OpSeeds.declaresStored)
-            var cd = ctx.findClassDefinition(fqn).orElse(null);
-            if (cd == null) {
-                continue;
-            }
+            // (a class of the extent is a class the model declares: one with no declaration is a bug, named)
+            var cd = ctx.findClassDefinition(fqn).orElseThrow(() -> new IllegalStateException(
+                    "the class extent lists '" + fqn + "', which the model does not declare"));
             for (var p : cd.properties()) {
                 rows.add(List.of(fqn, p.name()));
             }

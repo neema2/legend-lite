@@ -178,13 +178,24 @@ public final class UpstreamPrints {
             if (value instanceof com.legend.compiler.spec.typed.TypedUserCall && mayHoldAPrint(statement)
                     && holdsAPrintAsPlanned(statement, out, i, typed)) {
                 // inlined as the statement it is: its own evaluations under its place's mark, so two calls that build
-                // an object build two (UserCallInliner.inlineBody's statement; the independent audit of B8a). The
-                // statement holds a print as the planner reads it (holdsAPrintAsPlanned), so a helper the inliner
-                // refuses as written is refused by name: the print rule strips a print however the test wrote it, and
-                // a print left on would be planned as lite's own text (census F11, 2026-12-07; AGENTS.md invariant 4:
-                // until then the statement stayed as written, its print not stripped)
-                TypedSpec inlined = new com.legend.compiler.spec.UserCallInliner(typed.specs())
-                        .inlineBody(List.of(value), i).get(0);
+                // an object build two (UserCallInliner.inlineBody's statement; the independent audit of B8a). A helper
+                // the inliner refuses as written -- a body lite's type-checker refuses in an arm the planner's own
+                // reading never reaches, a recursion -- is not read through: the statement stays as written, planned as
+                // before (the round of B8 on DuckDB, 2026-11-30: toPostgresModel's testConvertSubqueryPredicates, whose
+                // assertConversion reaches convertSemiStructuredArrayFlatten). Only those two named refusals. Census
+                // F11's half that stays (2026-12-07, the audit of e9ab062c): read alone, the statement's arguments are
+                // free and every arm is inlined, so a refusal here can name a function the body never reaches; refusing
+                // it would refuse a body the planner plans. Its print is then not taken off, lite's own text: the
+                // honest fix inlines here in the planner's form, its lets bound, without leaving those lets unread
+                // (an unread let becomes a statement of its own) -- docs/records/build-g1-fallbacks-2026-12-07
+                TypedSpec inlined;
+                try {
+                    inlined = new com.legend.compiler.spec.UserCallInliner(typed.specs())
+                            .inlineBody(List.of(value), i).get(0);
+                } catch (com.legend.error.LegendCompileException | com.legend.error.NotImplementedException refused) {
+                    out.add(statement);
+                    continue;
+                }
                 TypedSpec read = statement instanceof TypedLet let ? new TypedLet(let.name(), inlined, let.info())
                         : inlined;
                 if (marksAPrint(read, out, typed)) {

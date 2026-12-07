@@ -213,7 +213,10 @@ final class OpSeeds {
             }
             var cd = ctx.findClassDefinition(cur).orElse(null);
             if (cd == null) {
-                // not a class of the model (a platform type): it declares no property a mapping binds
+                // a superclass with no declaration in the model (in a tolerant model, a name that resolves to
+                // nothing): skipped, and rightly -- the catalog lists a Property row only for a declared class
+                // (MetamodelSeeds.properties), so an owner named here would join no row; the walk goes on to the
+                // association that may own the property, as for a class that declares none
                 continue;
             }
             if (declaresStored(cd, prop)) {
@@ -249,15 +252,15 @@ final class OpSeeds {
         return false;
     }
 
-    /** {@code cd}'s declared superclasses by name, as the compiled class names them ({@code TypeClassifier.headFqn});
-     *  a structural head (a function or relation type) is no class and declares no stored property. */
+    /** {@code cd}'s declared superclasses by name, as the compiled class names them
+     *  ({@link com.legend.protocol.TypeExpression#rawClassName}); a structural head (a function or relation type) is no
+     *  class and declares no stored property. */
     private static List<String> declaredSuperClassFqns(com.legend.model.ClassDefinition cd) {
         List<String> out = new ArrayList<>(cd.superClasses().size());
         for (com.legend.protocol.TypeExpression s : cd.superClasses()) {
-            if (s instanceof com.legend.protocol.TypeExpression.NameRef nr) {
-                out.add(nr.name());
-            } else if (s instanceof com.legend.protocol.TypeExpression.Generic g) {
-                out.add(g.name());
+            String name = com.legend.protocol.TypeExpression.rawClassName(s);
+            if (name != null) {
+                out.add(name);
             }
         }
         return out;
