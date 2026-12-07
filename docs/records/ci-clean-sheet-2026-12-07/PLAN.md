@@ -1,0 +1,378 @@
+# CI, clean sheet: measured, then redesigned (2026-12-07)
+
+The user, 2026-12-07: "rethink our whole CI completely clean sheet from scratch, it's not working for us - need it to be
+expert level fast ... Speed is really top priority - but we can't sacrifice safety". This page is the measurement and the
+plan. It is a PROPOSAL: nothing is built, and section 11 lists what the user rules before anything lands.
+
+Everything below is measured from GitHub's API (read-only) unless it says "estimate". The raw data is in `evidence/`
+(section 12): 32 recent runs for timing (1,760 jobs, 22,672 steps), and 21 days for failures (271 runs, 312 failed jobs
+each classified from its log).
+
+---
+
+## 0. The answer on one screen
+
+| | Today (measured) | After phase 1 (free runners, estimate) | After phase 2 (warm compute, estimate) |
+|---|---|---|---|
+| PR push to verdict, p50 | **75 min** (p90 98) | **10-15 min** | **5-8 min** |
+| Red runs that were not real | **74%** (53 of 72) | under 5% | under 5% |
+| Manual re-runs | 12 in 21 days, **19 hours** red to green | 0 (retries are automatic, capped, reported) | 0 |
+| Required check passes a red run | **yes, 17 times** (3 hid real failures) | never (fails closed) | never |
+| Runner jobs per PR run | 52 lane jobs | about 12 | 1-3 |
+| Heavy tests (about 65 targets) | never run by CI | nightly on Linux | nightly; the embedded-database lanes per PR |
+| macOS / Windows | every push, 5-slot queue | nightly + PRs touching platform paths; red blocks merges | same |
+
+The five moves, in order of payoff:
+
+1. **Linux per PR; macOS and Windows nightly, plus PRs that touch the platform-sensitive paths.** All 18 real red runs
+   in 21 days were red on Linux too; none of the 35 runs that were red only on macOS or Windows was real.
+2. **Kill the 4-5 minute cold start every job pays.** Bazel's analysis takes 190-335 s per Linux job (49-73 s on macOS
+   for the same lane), most of it apparently unpacking the LLVM toolchain's sysroot. pct_duckdb runs 2.3 min of tests
+   inside an 8.7 min job; the corpus runs 6 s to 1.5 min inside 5.5 min.
+3. **Cache test results like every other Bazel action, with an uncached nightly as the auditor.** Today every test
+   reruns on every push (`--nocache_test_results`), even when nothing it reads changed.
+4. **Split work by measured time, not by topic.** core is one 28-minute job of 87 targets on 4 vCPUs; seven single
+   targets run 5-9 minutes each and none is sharded.
+5. **Retry infrastructure failures automatically, once, and report every retry.** No human clicks "re-run".
+
+---
+
+## 1. What the data says
+
+### 1.1 Waiting, not working, is most of the 75 minutes
+
+- The account is GitHub Free (a public repository owned by a user): **20 jobs at once, 5 on macOS**. The measured
+  maximum was exactly 20; the account sat at 20/20 for about 220 minutes of the 32-run sample.
+- One run asks for **52 lane jobs** (16 lanes on 3 platforms, plus linux-arm's warehouse lane), so even a single run
+  queues; two sessions' PRs at once queue each other.
+- Queue wait before a job starts: Linux p50 5.3 min (p90 21); **macOS p50 23 min (p90 59, max 93)**; Windows p50 9 min.
+- **macOS finishes last in 13 of 16 runs.** Linux alone finishes at 34 min p50 (that already includes waiting behind
+  the other platforms' jobs).
+- 104 macOS jobs in 21 days were never started at all ("The job was not acquired by Runner of type hosted even after
+  multiple attempts"), after a median 58 minutes in the queue.
+
+### 1.2 Each job starts from nothing
+
+A Linux lane's job, p50 (run 47784509679, every Linux lane; `evidence/lane_phases_and_parallelism_*.tsv`):
+
+| lane | job | before Bazel | analysis | tests/build after analysis |
+|---|---|---|---|---|
+| corpus_duckdb | 290 s | 70 s | **205 s** | 6 s |
+| pct_duckdb | 423 s | 74 s | **203 s** | 136 s |
+| sdlc | 329 s | 32 s | **270 s** | 19 s |
+| edge_net | 267 s | 36 s | **207 s** | 15 s |
+| core | 1,826 s | 49 s | 267 s | 1,499 s |
+
+- Analysis is **190-335 s on Linux, 49-73 s on macOS, 76-139 s on Windows**, for the same lanes. Linux configures about
+  16,000 more targets (40,012 against 23,903 for corpus_duckdb), and the log stalls for 110-260 s just before the
+  hermetic LLVM toolchain's sysroot (15,676 files) appears. The reading that the sysroot's unpacking and globbing is the
+  stall is an inference; step 3's spike proves or refutes it.
+- The downloads cache (3.07 GB on Linux) restores in about 32 s, but only the ARCHIVES are cached: every job unpacks
+  about 13 GB of external repositories again.
+- The product job adds a second, full analysis of `//...` under `--config=bazel10` (about 5 minutes).
+- Bazel's remote cache WORKS: core had 1,452 remote hits and 87 local actions; the product job 1,224 hits and none
+  local; the native image and WebAssembly came from the cache. **What runs locally is the tests**, because CI forces
+  them to rerun.
+- 16 Linux lanes × about 4-5 minutes of overhead = **65-80 runner-minutes of pure overhead per run**, against about
+  54 runner-minutes of actual test execution (12,853 test-seconds at about 4× parallelism).
+
+### 1.3 Three quarters of the red is noise, and humans clear it
+
+21 days, 72 red run-attempts: **18 real (25%), 53 not real (74%)**. Nightly: 12 red of 20, **none real**. The 12 manual
+re-runs: all 12 first failures were noise; 19.1 hours red to green, **815 minutes of it waiting for someone to click**.
+
+| Cause of the 175 not-real failed jobs | Jobs | Gone with Linux-only PRs? | The fix in this plan |
+|---|---|---|---|
+| macOS runner never acquired | 104 | yes | moved off the PR path |
+| Maven Central 404/429 (all before 2026-11-19's mirror) | 20 | already fixed | — |
+| Test timeout ("TIMEOUT in 300.1s", mostly Windows) | 13 | mostly | timeouts from measurement; flaky attempts |
+| archive.mariadb.org timeout/503 (no mirror) | 7 | no | a second URL (a mirror we own) |
+| `//datacube:live_channel_test` flake | 6 | no | flaky attempts + the flaky ledger |
+| Bazel hung after the last test, 70+ min to the 90-min limit | 4 | no | a step timeout, then an automatic retry |
+| Runner lost (always the Linux datacube lane at 52-57 min) | 3 | no | short jobs; an automatic retry |
+| macOS native image on the 7 GB runner; macOS roster quirk | 7 | yes | nightly platform run |
+| others (bazelisk download, a corrupt lock file, single-platform flakes) | 11 | mostly | retries; bazelisk cached |
+
+### 1.4 Safety holes today
+
+- **The required check fails open.** A macOS job that is never acquired makes its result `abandoned`; `gates green`
+  greps only for `failure|cancelled`, so **17 red runs had a green required check**, 3 of them hiding real macOS test
+  failures (45788970603, 46762929697, 46904294108).
+- **The nightly is created 8-13 hours late** (scheduled `23 6 * * *` UTC; created 14:44-19:32 UTC most days; none on
+  2026-12-01). GitHub's scheduler delays and sometimes drops `schedule` events; nothing notices.
+- archive.mariadb.org has no mirror.
+
+### 1.5 Long poles nobody split
+
+Slowest Linux test targets (in-JVM seconds, `evidence/test_times_*.tsv`): stress_suites_h2 516, cypher_parity_postgres
+434, verify_flow 418, cypher_parity_native 401, equality_positions_pin 375, cypher_parity 368, iq_parity 344, the system
+guardrails 337, parser_parity 311, stress_suites 310. Only the DataCube browser tests are sharded. core is CPU-bound
+(5,343 test-seconds in 1,499 s: 3.6× on 4 vCPUs), so it is one long job by construction.
+
+### 1.6 Waste
+
+- Superseded PR runs (cancelled when a newer push arrives) used **27% of all runner-minutes**, after running a median
+  30 minutes, and held slots under the 20-job cap meanwhile.
+- The heavy suite (about 65 targets: six embedded-database PCT lanes, channel B on seven databases, the cloud lanes,
+  the replays, the oracles, the measurements) runs only when a session remembers to.
+- `diagnostics.yml` is a separate workflow for a target that is also in `//gates:heavy`; its two failures in 21 days
+  were a compile error every lane would also have caught.
+
+---
+
+## 2. Principles
+
+1. **One required check, fail-closed.** Anything but `success` (or a `skipped` the plan intended) is red.
+2. **The PR path is everything a change can break that Linux can see; it is as fast as the hardware allows.**
+   Other platforms are covered on a schedule and on the paths that are known to break them, and a red platform run
+   blocks merges until fixed or waived (section 7).
+3. **Never redo work whose inputs did not change** (Bazel's whole contract), and audit that contract every night with
+   a run that caches nothing.
+4. **Every job has a budget** (target: none over 10 minutes on a free runner), held by a guard that reads measured
+   times, and long targets are sharded instead of tolerated.
+5. **Infrastructure failures are retried by machines, once; test failures are never hidden.** A test that passes only
+   on retry is reported as FLAKY on the run and in a ledger; it is not silent.
+6. **The suites in `gates/BUILD.bazel` stay the one list of what is tested.** CI's jobs are a SCHEDULE of those suites
+   (shards by time), not a second list. `//gates:local` and "tests in no lane" stay.
+
+---
+
+## 3. The new shape
+
+| Workflow | When | What | Blocks |
+|---|---|---|---|
+| `ci.yml` | every PR push; every push to main; dispatch | Linux x86_64: about 10-12 balanced shards of `//gates:lanes` + the product build + shrink-only; `ci green` aggregates, fail-closed | the required check |
+| `ci.yml` (platform leg) | PRs touching the platform-sensitive paths (`.github/CODEOWNERS`'s list: `.bazelrc`, `MODULE.bazel`, the workflows, `tools/junit`, `tools/postgres`, ...); a label `run-platforms` | the same suites on macOS + Windows (+ linux-arm warehouse) | the required check, on those PRs |
+| `platforms.yml` | nightly on main (with a backup trigger, below); dispatch | macOS, Windows, linux-arm, uncached; red opens or updates an issue and sets the platform-health status | merges (section 7) |
+| `nightly.yml` | nightly on main; dispatch | Linux, **uncached** (`--nocache_test_results`), the whole of `//gates:lanes` + the Linux heavy tests (embedded databases, oracles, replays) + the parser diagnostics + the `bazel10` analysis + measurements as artifacts; flaky detection | issue + the health status |
+| `weekly.yml` | weekly; dispatch | the cloud lanes (Databricks, Snowflake, BigQuery) from a protected environment's secrets; `engine_stress` (6 runner-hours) stays dispatch-only | issue |
+| `auto-rerun.yml` | `workflow_run` completed with failure, attempt 1 | reads the failed jobs; if every failure is an infrastructure signature, re-runs the failed jobs once | — |
+| `pages.yml` | unchanged (after a green main) | | |
+| `diagnostics.yml` | **deleted**: its battery moves into `nightly.yml` | | |
+
+**Nightly reliability.** GitHub created the nightly 8-13 hours late most days. Move it off the busy :00-:30 band and
+add a backup: a second schedule two hours later that exits at once if today's nightly already ran. Both runs are cheap
+to skip.
+
+**Concurrency.** PRs: cancel the superseded run (as today). main: a group per commit, so pushes never wait in one
+queue (three of seven first pushes waited 30, 59 and 82 minutes) and GitHub's one-pending-run rule never drops a
+commit's verdict. Platform and nightly runs get groups of their own, so they never wait behind pushes.
+
+---
+
+## 4. Making one job fast (why 2 minutes on a desk is 8-10 in CI)
+
+A desk's run is fast because its Bazel server is WARM: the external repositories are unpacked, the analysis is in
+memory, the outputs are on disk. A CI job pays all of that from zero. pct_duckdb's 8.7 minutes:
+
+| Part | Today | After phase 1 (estimate) | How |
+|---|---|---|---|
+| Runner wait | 5-20 min | about 0 | Linux only; fewer jobs; Pro's 40 slots (11, D5) |
+| Checkout + downloads cache | 40-75 s | 40-60 s | — |
+| Bazelisk download | 4 s, sometimes fails | 0 | cache the Bazel binary |
+| Unpack 13 GB of externals + analysis | 203 s | **about 60 s** | step 3: stop the Java lanes needing the LLVM sysroot, or serve unpacked repos from BuildBuddy |
+| Tests | 136 s | 136 s, or **0 s** if nothing they read changed | test-result caching |
+| **Total** | **8.7 min + wait** | **about 4 min, about 1.5 when cached** | |
+
+The fixes, in order:
+
+1. **The LLVM sysroot.** A spike runs `bazel cquery`/`aquery` on `//gates:pct_duckdb` to find which edges reach the
+   C toolchain, and measures analysis with and without them. Candidate fixes, best first: (a) only the targets that
+   compile C (the native image, the native library, the Python bindings) resolve the hermetic C toolchain, so the Java
+   lanes never touch it; (b) the sysroot as one archive input instead of a 15,676-file glob; (c) Bazel 9's
+   `--experimental_remote_repo_contents_cache`, which serves unpacked external repositories from the remote cache
+   (BuildBuddy) instead of unpacking them in every job (experimental; needs reproducible repository rules). macOS,
+   which has no such sysroot, analyses the same lanes in 49-73 s: that is the target.
+2. **The `bazel10` analysis of `//...`** (about 5 minutes) moves to the nightly.
+3. **Test-result caching** on PRs and main pushes (section 7.3 says why it is safe).
+4. **Bazel itself cached** (the bazelisk binary), so no job downloads it.
+
+**For a session or a desk (the user's question 4, "teach me"):**
+
+- A warm Bazel server is the whole trick. Keep one server per tree; never `bazel clean`; run the narrow target
+  (`bazel test //gates:pct_duckdb`, `--test_filter`, `bazel run //spec:corpus_one -- duckdb <test>`).
+- A fresh cloud session pays CI's cold start and more (no BuildBuddy). Give sessions a READ-ONLY BuildBuddy key as an
+  environment network secret and `--config=remote`: a new session then downloads what CI already built instead of
+  building it (the native image, the planner, the bundles). The key never enters the repository.
+- In CI, one lane or one target on demand: `ci.yml`'s dispatch takes `targets=` (any Bazel pattern) and `platform=`.
+- With test-result caching, re-running a failed CI job reruns only the tests that failed; the rest answer from cache
+  in seconds.
+
+---
+
+## 5. Rebalancing: shards by measured time (question 3)
+
+Topic lanes stay as the suites; CI runs SHARDS, each a list of test targets packed by measured time.
+
+- **Budget:** about 6-8 minutes of test execution per shard, so a shard's job is under about 10 minutes with phase
+  1's overhead. Linux's total is about 54 runner-minutes of test execution, so about 8-10 test shards, plus the
+  product build and the checks.
+- **The packing is generated, not hand-kept**: a script reads the nightly's per-target times (the BEP or test.xml,
+  already uploaded), packs targets into N shards (longest first), and writes `gates/shards.bzl`; a guard fails when a
+  test is in no shard or a shard's measured time is over budget. The nightly proposes a repack when the times drift.
+- **Long poles get `shard_count`** (JUnitMain already speaks Bazel's sharding protocol): stress_suites_h2 (516 s),
+  the three cypher parity tests (368-434 s), equality_positions_pin (375 s), iq_parity (344 s), the system guardrails
+  (337 s), parser_parity (311 s), stress_suites (310 s), verify_flow and verify_cubes (418 and 293 s). Target: no
+  single target over about 3 minutes.
+- **Memory**: each target's `memory_mb` already tells Bazel how many JVMs fit; a 4-vCPU/16 GB runner keeps the same
+  packing it has today.
+
+---
+
+## 6. Never re-run by hand (question 5)
+
+Four layers, each capped and each visible:
+
+1. **Downloads.** Every external download has a second URL (`downloader.cfg`, or a mirror under this repository's own
+   GitHub releases for archive.mariadb.org); Bazel's downloader retries are already on.
+2. **Bazel's infrastructure exits.** `tools/ci/bazel.sh` wraps every CI Bazel call: on exit 36 (local environment),
+   37 (internal error), 38 (build event upload) or 39 (remote cache lost inputs), it runs the same command
+   once more and annotates the run. Exit 1 (build failed) and 3 (tests failed) are never retried here, except a
+   build failure whose log names a download error.
+3. **Tests.** `--flaky_test_attempts=2` on PR and main runs. A test that fails, then passes, is FLAKY: the run stays
+   green, the job summary lists it, and a flaky ledger artifact records it. The nightly runs WITHOUT retries and with
+   `--runs_per_test=3` on the ledger's recent flakes, so a flake is reproduced and fixed, not tolerated. A test that
+   fails twice fails the run. (The user rules on this trade, D3.)
+4. **Jobs.** `auto-rerun.yml` re-runs the failed jobs of a run ONCE when every failure carries an infrastructure
+   signature measured in section 1.3: runner lost, never acquired, a step timeout with no test failure, a download
+   error. Anything that looks like a test failure is left red for a human.
+
+Plus **timeouts that fail fast**: the Bazel step gets a timeout well under the job's (a hang after the last test then
+costs 25 minutes and is retried, not 90); each test's timeout comes from its measured time (the 300-s TIMEOUTs).
+
+Expected: of the 53 not-real red runs measured, the PR path would have shown at most a handful, each retried by
+machine.
+
+---
+
+## 7. Safety: what protects main, and what we trade
+
+### 7.1 Platforms
+
+- **Evidence for the trade:** in 21 days, all 18 real red runs were red on Linux; the platform-only reds were 35, none
+  real. What Linux-only PRs would have missed: one macOS-only roster difference on one branch (which today's gate
+  ALSO missed, through the `abandoned` hole), and three Windows-only failures the analysis could not judge.
+- **Coverage kept:** PRs that touch the platform-sensitive paths (the CODEOWNERS list, which names the Windows
+  contributor) run macOS and Windows before they merge; everything else is covered within 24 hours by `platforms.yml`.
+- **"Can break the build if red"** (the user's words): the PR gate's last job reads the latest completed
+  `platforms.yml` run on main. If it is red, every PR fails its required check unless it carries the label
+  `platform-fix` (the fix itself) or `platform-waived` (the user's explicit waiver, named in the PR). So a platform
+  regression stops new landings within a day, exactly as a red main would. (D1 offers a softer version.)
+- **The architecture bug class that started three platforms** (DuckDB's `percentile_cont` differing on arm64): Linux
+  arm64 runners are free for public repositories and their measured queue is 1.6 min p50. Running the numerics-
+  sensitive lanes (corpus_duckdb, pct_duckdb, pct_h2) on linux-arm per PR catches that class without macOS's queue (D4).
+
+### 7.2 The required check
+
+`ci green` passes only when every job it needs is `success`, or `skipped` where the plan says so (a platform leg on a
+PR that did not touch platform paths). `abandoned`, `cancelled`, `timed_out` and anything new are red. A guard test
+reads the workflow and fails if the aggregator's rule loosens.
+
+### 7.3 Test-result caching
+
+Today's rule (`test:ci --nocache_test_results`, L1e, 2026-10-07) gives every push a verdict of its own and stops a
+flake that passed once from staying passed. The trade proposed:
+
+- A cached result is reused only when EVERY input of the test is byte-identical: its code, its data, its toolchain,
+  its flags. That is the same contract under which CI already trusts cached compiles and the cached native image, and
+  under which the corpus (a build action) is already cached today.
+- Tests that read the world (the network, the wall clock, a cloud database) are tagged `external` and never cached.
+  Step 5 lists them by running every test twice under the network sandbox.
+- **The nightly caches nothing** and reruns everything, so a flake or a non-hermetic test is found within a day.
+- What it buys: a change to the UI does not rerun the compiler's 5,343 test-seconds; a re-run of a failed job reruns
+  only what failed; main's push after a PR (same tree) answers from cache in minutes.
+
+### 7.4 Merges
+
+Merge queues are for organization-owned repositories only; this one is user-owned. Today's practice stays (a PR merged
+up to date with `[skip ci]`, main's push otherwise checked). With test caching, main's own run is cheap enough to always
+run. Moving the repository into an organization (free for public repositories) would add a merge queue; that is a
+separate decision (D6), not needed for this plan.
+
+---
+
+## 8. Heavy tests and diagnostics (questions 1 and 2)
+
+The heavy suite, by what it needs:
+
+| Group | Examples | Where |
+|---|---|---|
+| Embedded-database PCT and channel B (no credentials) | `pct_sqlite`, `_mariadb`, `_mysql`, `_trino`, `_clickhouse`, `_mongodb`, `pct_channel_b_{h2,postgres,sqlite,mariadb,mysql,trino,clickhouse}`, the ClickHouse and Postgres replays | **nightly Linux**, sharded; promoted to the PR path once phase 2's compute makes them cheap |
+| Oracles, references, parity | the door-parity corpora, `reference_lane`, the engine-runner oracles, `iq_corpus_test`, `pg_regress_corpus_test`, `pct_channel_b_twice` | nightly Linux |
+| Cloud (credentials) | Databricks, Snowflake, BigQuery lanes and probes | weekly + dispatch, secrets in a protected GitHub environment, never on a PR |
+| Measurements and benchmarks | the `*_measure` targets, `seam_benchmark`, `answer_snapshot`, `manifest_world_census`, the parser diagnostics | nightly, as reports (artifacts), never a gate |
+| Very long | `engine_stress` (about 6 runner-hours) | dispatch only, as today's `engine-verdict.yml` |
+
+Step 6 classifies every heavy target by measured time and needs; a target that turns out not to run on a Linux runner
+says why beside it. The parser diagnostics are measurements, not gates: they belong in the nightly's reports, and
+`diagnostics.yml` goes.
+
+---
+
+## 9. Compute: free runners first, then warm compute
+
+Phase 1 is designed for free GitHub runners and gets most of the gain. Phase 2 removes the cold start itself, and
+needs money or a machine. Options to spike against the same suites:
+
+| Option | Gain | Cost and risk |
+|---|---|---|
+| **GitHub Pro** for the account | 40 concurrent jobs instead of 20 (macOS stays 5) | a few dollars a month; nothing to build |
+| **One warm self-hosted Linux runner** (for example 32-48 cores, 128 GB, NVMe; a cloud VM or a rented server) running `bazel test` on all suites in one invocation with a persistent Bazel server | no unpack, no analysis after the first run, all targets packed by Bazel at once; estimate **5-8 min** a PR | about $100-300 a month; one machine to keep healthy (the hosted path stays the fallback); a public repository: the runner takes only same-repository events, never a fork's PR (fork PRs already need approval) |
+| **BuildBuddy Workflows** (CI on BuildBuddy's warm runners) or **remote execution** | warm Bazel or wide parallelism, managed | pricing to be checked; remote execution needs every test hermetic in BuildBuddy's executors (Postgres as non-root, the browsers), a larger migration |
+| Third-party runners with persistent disks (Blacksmith, Namespace, RunsOn on our own AWS) | bigger machines and a warm Bazel cache per job | per-minute cost; account support to be checked |
+
+Recommendation: Pro now (cheap, no work). Phase 1 on free runners. Then a one-week spike of the warm self-hosted runner
+against BuildBuddy Workflows, judged by measured PR p50/p90 and noise rate, and the user picks.
+
+---
+
+## 10. Rollout, step by step
+
+Each step lands on its own, is measured against the numbers in section 1, and is independently reviewed.
+
+| Step | What | Size | Expected effect |
+|---|---|---|---|
+| 0 | **Safety now:** fail-closed aggregator (+ its guard); nightly time moved + backup trigger; MariaDB mirror; Bazel binary cached | hours | the 17 false greens become impossible |
+| 1 | **Linux per PR**; `platforms.yml`; the platform leg on platform paths; the platform-health rule; AGENTS.md's CI sections updated | 1 day | PR p50 75 → about 30-35 min; 35 of 71 noise reds gone |
+| 2 | **Never by hand:** `bazel.sh` retries, flaky attempts + report + ledger, `auto-rerun.yml`, step timeouts, measured test timeouts | 1 day | manual re-runs → 0 |
+| 3 | **Cold start:** the LLVM sysroot spike and fix; `bazel10` to nightly | spike + 1-2 days | about 2-3 min off EVERY job |
+| 4 | **Shards by time:** generated `gates/shards.bzl`, the budget guard, `shard_count` on the long poles | 1-2 days | longest job 28 → under 10 min; PR p50 about 15 min |
+| 5 | **Test-result caching** + the `external` tags + the uncached nightly auditor | 1 day | unchanged tests 0 s; re-runs rerun only failures; PR p50 about 10 min for most changes |
+| 6 | **Nightly Linux heavy** + measurements + the diagnostics battery; `diagnostics.yml` deleted; weekly cloud lanes | 1 day | the heavy tests run every day |
+| 7 | **Compute spike** (warm runner vs BuildBuddy) and the user's choice | 1 week elapsed | PR p50 5-8 min |
+
+Throughout, a small dashboard job (nightly) writes the numbers this page measured: PR p50/p90, queue wait, noise-red
+rate, auto-retries, flaky ledger, per-shard time. "Is CI fast and safe?" is answered by those numbers.
+
+---
+
+## 11. Decisions for the user
+
+- **D1 Platform red.** (a) blocks every PR's merge until fixed or waived by label (recommended, "can break the build");
+  (b) an issue and a warning only.
+- **D2 Test-result caching** on PRs and main, with the uncached nightly as auditor (recommended), replacing L1e's
+  "every push reruns every test".
+- **D3 Flakes.** Retry once and report as FLAKY, with a ledger and a nightly that reproduces them (recommended); or
+  strict (any failure is red).
+- **D4 linux-arm per PR** for corpus_duckdb, pct_duckdb and pct_h2 (recommended: free runners, short queue, the
+  architecture bug class).
+- **D5 Spend.** GitHub Pro now (recommended); a budget for phase 2's compute spike.
+- **D6 Organization** for the repository (merge queue, larger runners later): optional, not needed by this plan.
+- **D7 Cloud credentials as GitHub secrets** in a protected environment, for the weekly cloud lanes.
+
+---
+
+## 12. Evidence (`evidence/`)
+
+Timing (32 runs, 2026-12-06 08:47 to 2026-12-07 11:43 UTC): `timing-SUMMARY.md`, `timing-summary_jobs.md`,
+`lane_platform_durations.tsv` (p50/p90 per lane and platform), `step_breakdown_p50.tsv`, `run_wall.tsv`, `runs.tsv`,
+`lane_phases_and_parallelism_run47784509679_linux.tsv` (analysis vs execution per lane), `test_times_run47784509679_linux.tsv`
+(every Linux test target's time).
+
+Failures (271 runs, 2026-11-16 to 2026-12-07): `failures-SUMMARY.md`, `gate_runs_window.tsv`, `red_runs.tsv` (72
+red attempts, real or not, and whether the required check was green), `classified_jobs.tsv` (312 failed jobs, each with
+its cause and decisive log line), `reruns.tsv` (the 12 manual re-runs).
+
+Not measured: BuildBuddy's per-action timings (no API access), so the LLVM cause of the analysis stall is an inference;
+test times on macOS and Windows; the logs of the 3 lost-runner jobs (expired). "Real" means the same target failed on
+two or more platforms in one run, or failed again on a re-run.

@@ -1,0 +1,13 @@
+run	event	branch	attempt1_mins	wait_before_rerun_mins	rerun_mins	red_to_green_mins	jobs_rerun	red_jobs_attempt1
+44123918118	schedule	main	97	482	29	510	7	lin:core mac:pct_duckdb mac:parser_equivalence mac:sdlc mac:pct_channel_b mac:datacube
+44437840195	push	main	44	2	67	68	6	lin:pct_h2 lin:product lin:ui lin:pct_channel_b win:warehouse
+44580527071	pull_request	claude/compat-engine-lane	157	9	13	22	3	mac:checks mac:corpus_duckdb
+44773972136	push	main	151	22	42	64	5	lin:checks lin:product win:checks win:product
+44856586109	pull_request	claude/compat-stage-b	65	11	19	30	2	mac:checks
+45921303592	pull_request	claude/modest-galileo-h6swr4	52	110	25	135	2	lin:datacube
+46181981675	pull_request	claude/modest-galileo-h6swr4	69	16	28	43	2	win:core
+46413093649	pull_request	claude/step8-carrier	114	20	13	33	2	mac:warehouse
+47650190084	push	main	52	18	21	39	2	lin:datacube
+47694287541	pull_request	claude/build-piece2b-f4703r	119	2	16	18	2	lin:datacube
+47747433423	pull_request	claude/build-postgres-b-f470	120	119	23	141	2	mac:warehouse
+47785089171	pull_request	claude/build-g1-fallbacks-f4	121	4	36	40	3	mac:warehouse lin:warehouse

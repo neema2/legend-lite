@@ -1,0 +1,18 @@
+lane	job_s	pre_bazel_s	analysis_s	exec_after_analysis_s	bazel_elapsed_s	critical_path_s	test_targets	test_time_sum_s	slowest_target_s	slowest_target	sum_over_exec
+core	1826	49	267	1499	1773	448	87	5343	434	//core:cypher_parity_postgres_test	3.56
+checks	853	61	238	548	787	341	202	1219	337	//compatibility/test-runner:guardrails	2.22
+datacube	1302	45	334	913	1257	422	239	2832	418	//datacube:verify_flow_test	3.1
+stress	767	49	187	522	716	519	2	825	516	//compatibility/test-runner:stress_suites_h2	1.58
+parser_equivalence	637	32	264	331	602	321	3	541	311	//parser-equivalence:parser_parity	1.64
+warehouse	635	41	251	320	584	243	25	784	242	//python:engine_test	2.45
+pct_postgres	542	39	243	250	500	173	10	353	89	//pct:pct_postgres_relation	1.41
+pct_h2	504	45	257	191	455	148	11	206	71	//pct:pct_h2_relation	1.08
+pct_duckdb	423	74	203	136	344	119	15	146	52	//pct:pct_duckdb_relation	1.07
+pct_channel_b	408	41	200	158	364	68	14	297	46	//pct:pct_channel_b_lite_relation	1.88
+ui	418	39	224	147	377	108	33	274	102	//query:verify_test	1.86
+sdlc	329	32	270	19	295	11	7	32	8	//sdlc-server:git_repository_test	1.67
+edge_net	267	36	207	15	227	5	38	1	1	//pct:pct_edge_net_planted_test	0.08
+corpus_duckdb	290	70	205	6	216	3	7	0	0	//spec:corpus_duckdb_verdict	0.02
+corpus_h2	258	39	204	8	218	4	7	0	0	//spec:corpus_h2_verdict	0.01
+product	608	41	226	36	559	9	0	0	0		0.0
+# checks: analysis overlapped execution (actions ran during analysis); warehouse: analysis 235s in its native-image step (//native:compiler, critical path 2.9s: a cache hit) + 16s

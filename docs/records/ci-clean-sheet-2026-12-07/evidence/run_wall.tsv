@@ -1,0 +1,17 @@
+run	event	conclusion	wall_min	run_created_to_first_job_min	last_job	linux_done_min	macos_done_min	windows_done_min	linux-arm_done_min
+47785003491	push	success	108.0	59.1	macos/edge_net	42.6	107.9	28.9	18.2
+47784509679	push	success	62.3	0.0	macos/edge_net	30.6	62.2	42.9	14.8
+47759196194	pull_request	success	98.4	0.6	macos/checks	31.4	98.3	39.7	15.4
+47754442389	pull_request	success	86.8	2.3	macos/checks	52.6	86.7	37.2	14.5
+47739180036	push	success	51.3	0.0	windows/core	22.6	45.7	50.8	9.8
+47733555541	pull_request	success	43.5	0.5	macos/checks	31.8	43.4	28.6	14.6
+47723611488	push	success	58.5	0.0	windows/core	32.4	46.9	57.8	9.4
+47712435030	pull_request	success	72.9	0.0	macos/datacube	48.4	72.8	39.2	15.8
+47709267167	push	success	57.8	30.4	windows/core	35.0	35.7	57.6	15.9
+47700871933	pull_request	failure	97.7	0.0	macos/core	36.7	97.6	49.0	9.6
+47694147689	push	failure	93.8	81.9	macos/checks	42.5	93.7	52.5	10.2
+47694112931	push	success	82.2	0.0	macos/checks	26.0	80.5	36.1	10.1
+47684831435	pull_request	success	45.1	0.0	macos/datacube	32.7	45.0	32.6	9.9
+47675859907	pull_request	success	81.5	0.0	macos/datacube	37.8	81.3	55.4	12.5
+47674144958	pull_request	failure	76.5	0.5	macos/datacube	54.5	76.3	37.6	11.3
+47669293174	schedule	failure	60.5	0.0	macos/parser_equivalence	26.0	56.3	33.5	20.9
