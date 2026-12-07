@@ -99,6 +99,42 @@ class PostgresDialectTest {
     }
 
     @Test
+    void aOneValuedSideOfInstancesIsReadInJsonbsOwnOrder() {
+        // an instance (a struct) is held as jsonb, which has no MIN: a side of at most one value read as its least
+        // value (SideEqualities.single, the judges' comparison of two instances) was "function min(jsonb) does not
+        // exist" -- first::testFirstComplex, find::testFindInstance, find::testFindUsingVarForFunction and
+        // head::testHeadComplex at lite's door (follow-up 5c3, docs/records/build-postgres-b-2026-12-07/BUILD.md)
+        com.legend.sql.SqlType person = new com.legend.sql.SqlType.Struct(java.util.List.of(
+                new com.legend.sql.SqlType.Struct.Field("name", com.legend.sql.SqlType.Scalar.VARCHAR)));
+        com.legend.sql.OutputCol o = new com.legend.sql.OutputCol(com.legend.lowering.SideEqualities.O, person, true);
+        com.legend.sql.SqlQuery rows = new com.legend.sql.SqlSelect(java.util.List.of(new com.legend.sql.SqlSelect
+                .Projection(new com.legend.sql.SqlExpr.NullLit(), o.name(), o)), false,
+                new com.legend.sql.SqlSource.Dual(), null, java.util.List.of(), null, null, java.util.List.of(), null,
+                null, java.util.List.of(o));
+        String sql = new Postgres().render(com.legend.lowering.SideEqualities.single("__a", rows));
+        assertTrue(sql.contains("(array_agg(\"__a\".\"__o\" ORDER BY \"__a\".\"__o\" ASC NULLS LAST))[1]"), sql);
+        assertFalse(sql.contains("MIN("), sql);
+    }
+
+    @Test
+    void aListSlotWithNoTypeOfItsOwnIsTheSlotsType() {
+        // a verdict batch's member that held writes its list slot as a CASE of NULLs, which Postgres types as text;
+        // in a UNION with another member's typed list that was "UNION types text and character varying[] cannot be
+        // matched" -- hashCode::testHashCode and parseDate::testParseDateTypes at lite's door (follow-up 5c4)
+        com.legend.sql.OutputCol list = new com.legend.sql.OutputCol("__s1",
+                new com.legend.sql.SqlType.Array(com.legend.sql.SqlType.Scalar.VARCHAR), true);
+        com.legend.sql.SqlExpr held = new com.legend.sql.SqlExpr.Case(java.util.List.of(
+                new com.legend.sql.SqlExpr.Case.When(new com.legend.sql.SqlExpr.BoolLit(true),
+                        new com.legend.sql.SqlExpr.NullLit())), new com.legend.sql.SqlExpr.NullLit(),
+                com.legend.sql.SqlExpr.Reason.OPERATOR);
+        com.legend.sql.SqlQuery q = new com.legend.sql.SqlSelect(java.util.List.of(new com.legend.sql.SqlSelect
+                .Projection(held, list.name(), list)), false, new com.legend.sql.SqlSource.Dual(), null,
+                java.util.List.of(), null, null, java.util.List.of(), null, null, java.util.List.of(list));
+        String sql = new Postgres().render(q);
+        assertTrue(sql.contains("CAST(CASE WHEN TRUE THEN NULL ELSE NULL END AS VARCHAR[]) AS \"__s1\""), sql);
+    }
+
+    @Test
     void aConstantKeyIsATypedExpression() {
         // DataCube's root row groups by the constant '[ROOT]': Postgres refuses a bare
         // non-integer constant in GROUP BY and reads an integer as a position (found driving
