@@ -7,8 +7,13 @@ CI. Branch `claude/build-postgres-b-f4703r`, on `main` at 3b336f7c. The spike it
 
 ## The numbers first
 
-- The fix: one file of product code, `core/src/main/java/com/legend/sql/dialect/Postgres.java`, +9/-3 lines; two
-  tests in `PostgresDialectTest`, one per arm, each red without its arm.
+- The fix: one file of product code, `core/src/main/java/com/legend/sql/dialect/Postgres.java`, **+30/-2 lines against
+  `main`** (measured on 93d3c020: the two arms of the first build, +9/-3, then the audit's declared-field order for an
+  instance's least and greatest and the windowed refusal, section 6).
+- Tests: five cases in `PostgresDialectTest` (one per arm, each red without its arm; the windowed refusal's two
+  branches, an instance and a Variant; the list slot's three element kinds) and a new target,
+  `//core:instance_extreme_postgres_test` (`InstanceExtremePostgresTest`, three cases on the embedded Postgres 16, each
+  answer also asked of DuckDB over the same rows as structs), in the core lane's Postgres list.
 - The six bodies: all PASS at the lite door, both judges agreeing on the answer the host judge already gave.
 - `//pct:pct_channel_b_lite_postgres`: 3 of 5 suites red before, 5 of 5 green after; its census rises by exactly the
   six (Essential 315 -> 319, Grammar 124 -> 125, Standard 187 -> 188; Relation 437, Unclassified 92 unchanged). Its
@@ -50,9 +55,10 @@ type of its own by its slot for a scalar, a Decimal and a struct slot (2026-10-1
   already were (+5/-3 lines).
 
 Tests (`core/src/test/java/com/legend/sql/dialect/PostgresDialectTest.java`):
-- `aOneValuedSideOfInstancesIsReadInJsonbsOwnOrder`: `SideEqualities.single` over rows of a struct, rendered by
-  `Postgres`. Red without the struct arm of `extreme` (measured: `SELECT MIN("__a"."__o") AS "__v"`), the other test
-  green.
+- `aOneValuedSideOfInstancesIsReadByItsDeclaredFields` (named `aOneValuedSideOfInstancesIsReadInJsonbsOwnOrder` until
+  the audit of 93d3c020: it asserts the declared-field order of section 6): `SideEqualities.single` over rows of a
+  struct, rendered by `Postgres`. Red without the struct arm of `extreme` (measured: `SELECT MIN("__a"."__o") AS
+  "__v"`), the other test green.
 - `aListSlotWithNoTypeOfItsOwnIsTheSlotsType`: a projection of `CASE WHEN TRUE THEN NULL ELSE NULL END` into a
   `VARCHAR[]` slot. Red without the list arm of `projection` (measured: `SELECT CASE WHEN TRUE THEN NULL ELSE NULL END
   AS "__s1"`), the other test green.
@@ -165,7 +171,22 @@ that jsonb's order and the declared order rank differently.
 
 ## Follow-ups opened
 
-- A list of instances' `min()`/`max()` on Postgres (`min(jsonb)` at run): the user's choice of an order on a class.
+- **The same question, two answers on Postgres** (the audit of 93d3c020, its NIT 2): the AGGREGATE path (`extreme`:
+  `collection::min`/`max` as aggregates, `uniqueValueOnlyAgg`, `reducedOverRelation`, `SideEqualities.single`) now
+  takes DuckDB's declared-field order; the LIST path (`LIST_MIN`/`LIST_MAX`) still writes `min(x)` over jsonb, so
+  `[^P(..), ^P(..)]->min()` still fails at run (`function min(jsonb) does not exist`). Postgres answers an aggregate
+  min over instances and fails a list min over the same instances. Both wait on the user's choice of an order on a
+  class.
 - `agg(p|$p, y|$y->min())` over a class plans `MIN(*)`: a lowering defect.
 - `Postgres.carrier()` answers `JSONB` for a `SqlType.Tagged` (a mixed selection's tag and slots) instead of refusing
   it (pre-existing; the audit of PR #160): a tagged value is never held, so it should be refused by name.
+- **Residual differences from DuckDB in the struct arm** (the audit of 93d3c020, its NIT 3; all unlikely to be reached,
+  recorded, not fixed):
+  - an instance held as JSON `'null'` (not SQL NULL) is not `IS NULL`, its fields all read NULL, and under DESC
+    Postgres puts NULLs first, so MAX returns it (DuckDB ignores a NULL struct);
+  - a NULL nested-struct field ties with a nested struct whose fields are all NULL (DuckDB ranks the NULL one greater);
+  - a Variant, map or list field inside an instance is still ordered by jsonb's own order;
+  - a struct with no fields would render `ORDER BY x IS NULL, ))[1]`, a syntax error (the same gap `sortKey` already
+    has for `LIST_SORT`).
+- **Duplicate helper** (the audit's NIT 6): `Postgres.structOf` repeats `typeOf(e) instanceof SqlType.Struct`.
+  Cosmetic; left so the audited main code is unchanged.

@@ -99,7 +99,7 @@ class PostgresDialectTest {
     }
 
     @Test
-    void aOneValuedSideOfInstancesIsReadInJsonbsOwnOrder() {
+    void aOneValuedSideOfInstancesIsReadByItsDeclaredFields() {
         // an instance (a struct) is held as jsonb, which has no MIN: a side of at most one value read as its least
         // value (SideEqualities.single, the judges' comparison of two instances) was "function min(jsonb) does not
         // exist" -- first::testFirstComplex, find::testFindInstance, find::testFindUsingVarForFunction and
@@ -136,6 +136,23 @@ class PostgresDialectTest {
                 com.legend.sql.DialectCapability.class,
                 () -> new Postgres().render(q));
         assertTrue(refused.getMessage().contains("over a window of a value held as jsonb"), refused.getMessage());
+    }
+
+    @Test
+    void aWindowedGreatestOfAVariantIsRefusedByName() {
+        // the windowed refusal's other branch: a Variant (JSON), whose least or greatest is the same ordered
+        // array_agg's first element (the audit of 93d3c020)
+        com.legend.sql.OutputCol v = new com.legend.sql.OutputCol("v", com.legend.sql.SqlType.Scalar.JSON, true);
+        com.legend.sql.SqlExpr windowed = new com.legend.sql.SqlExpr.WindowCall(new com.legend.sql.SqlAgg.Reducer(
+                com.legend.sql.SqlAgg.Fn.MAX, java.util.List.of(com.legend.sql.SqlExpr.Column.of("r", v)), false,
+                java.util.List.of()), java.util.List.of(), java.util.List.of(), null);
+        com.legend.sql.SqlQuery q = new com.legend.sql.SqlSelect(java.util.List.of(new com.legend.sql.SqlSelect
+                .Projection(windowed, "m", v)), false, new com.legend.sql.SqlSource.RawSql("SELECT NULL::jsonb AS v", "r",
+                java.util.List.of(v), "Postgres"), null, java.util.List.of(), null, null, java.util.List.of(), null, null,
+                java.util.List.of(v));
+        com.legend.sql.DialectCapability refused = org.junit.jupiter.api.Assertions.assertThrows(
+                com.legend.sql.DialectCapability.class, () -> new Postgres().render(q));
+        assertTrue(refused.getMessage().contains("MAX over a window of a value held as jsonb"), refused.getMessage());
     }
 
     @Test
