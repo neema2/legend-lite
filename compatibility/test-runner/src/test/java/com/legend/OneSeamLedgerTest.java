@@ -185,7 +185,7 @@ class OneSeamLedgerTest {
             // PlanStyle#dialect: grown with build 4 of the one-edition program, 2026-12-04, pending the user's word, and
             // gone with the setup-SQL build, 2026-12-05; a down move. The seven still ask for a database's dialect, PlanStyle#dialect, now a plain
             // call of the product's owner, Databases.dialect, which no door supplies)
-            Map.entry("com.legend.error.ErrorRecord$Words", 1),
+            // (com.legend.error.ErrorRecord$Words, 1: gone 2026-12-07, the one-seam goal's deletes build, item 1 (error-words-as-data): ErrorRecord.sentence() words lite's code directly and ErrorRecord.wrapped(sentence) places any code sentence in the frames and after the position, data; edge.PureMessages words legend-engine's and legend-pure's from the record's code and values; a shrink)
             // (com.legend.planner.AfterInlining: 6 -> 5 (2026-12-04, the one-edition program's build 3, the user's ruling
             // "Okay we can delete the second PlanGen": PlanAllocations.registerPlanRows, which handed a plan handle's
             // bound query to the step, deleted), then 5 -> gone (the same day, build 3's commit Z: the step deleted

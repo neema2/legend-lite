@@ -283,8 +283,7 @@ class OneSeamScoreboardTest {
             Map.entry("com.legend.compiler.spec.typed.TypedPrinted$Print", place(Place.PRESENTER,
                     "com.legend.testplan.JudgePlans", "the door's note of the print it took off, read where a side is"
                     + " planned for the edge to print (JudgePlans: \"the one place that sees both\")")),
-            Map.entry("com.legend.error.ErrorRecord$Words", layer("an error worded from its record: every door words"
-                    + " the product's errors")),
+            // (com.legend.error.ErrorRecord$Words, a LAYER: gone 2026-12-07, the one-seam goal's deletes build, item 1 (error-words-as-data): ErrorRecord.sentence() words lite's code directly and ErrorRecord.wrapped(sentence) places any code sentence in the frames and after the position, data; edge.PureMessages words legend-engine's and legend-pure's from the record's code and values; a shrink)
             Map.entry("com.legend.result.ResultSink", layer("the result writer: every door's answer is streamed to"
                     + " the writer it asks for (JSON, CSV, Arrow are the product's own)")),
             Map.entry("com.legend.server.LegendHttpServer$Mount", place(Place.DOOR_INPUT,
@@ -1460,7 +1459,7 @@ class OneSeamScoreboardTest {
             "hook com.legend.compiler.spec.edition.EditionRows: LAYER",
             "hook com.legend.compiler.spec.typed.TypedJudgedAtEdge$Judgment: PLACE DOOR_INPUT at com.legend.compiler.spec.typed.TypedJudgedAtEdge",
             "hook com.legend.compiler.spec.typed.TypedPrinted$Print: PLACE PRESENTER at com.legend.testplan.JudgePlans",
-            "hook com.legend.error.ErrorRecord$Words: LAYER",
+            // (hook com.legend.error.ErrorRecord$Words: LAYER -- gone 2026-12-07, the one-seam goal's deletes build, item 1 (error-words-as-data): ErrorRecord.sentence() words lite's code directly and ErrorRecord.wrapped(sentence) places any code sentence in the frames and after the position, data; edge.PureMessages words legend-engine's and legend-pure's from the record's code and values; a shrink)
             "hook com.legend.result.ResultSink: LAYER",
             "hook com.legend.server.LegendHttpServer$Mount: PLACE DOOR_INPUT at com.legend.server.LegendHttpServer",
             "hook com.legend.server.LegendHttpServer$Routes: PLACE DOOR_INPUT at com.legend.server.LegendHttpServer",
@@ -1495,7 +1494,7 @@ class OneSeamScoreboardTest {
             "com.legend.compiler.spec.edition.EditionRows",
             "com.legend.compiler.spec.typed.TypedJudgedAtEdge$Judgment",
             "com.legend.compiler.spec.typed.TypedPrinted$Print",
-            "com.legend.error.ErrorRecord$Words",
+            // (com.legend.error.ErrorRecord$Words: gone 2026-12-07, the one-seam goal's deletes build, item 1 (error-words-as-data): ErrorRecord.sentence() words lite's code directly and ErrorRecord.wrapped(sentence) places any code sentence in the frames and after the position, data; edge.PureMessages words legend-engine's and legend-pure's from the record's code and values; a shrink)
             "com.legend.result.ResultSink",
             "com.legend.server.LegendHttpServer$Mount",
             "com.legend.server.LegendHttpServer$Routes",
@@ -1523,7 +1522,7 @@ class OneSeamScoreboardTest {
             Map.entry("com.legend.compiler.spec.edition.EditionRows", c(147, 147, 0, 0, 147, 0, 0)),
             Map.entry("com.legend.compiler.spec.typed.TypedJudgedAtEdge$Judgment", c(0, 0, 0, 0, 0, 0, 0)),
             Map.entry("com.legend.compiler.spec.typed.TypedPrinted$Print", c(0, 0, 0, 0, 0, 0, 0)),
-            Map.entry("com.legend.error.ErrorRecord$Words", c(15, 15, 15, 0, 15, 0, 0)),
+            // (com.legend.error.ErrorRecord$Words, c(15, 15, 15, 0, 15, 0, 0): gone 2026-12-07, the one-seam goal's deletes build, item 1 (error-words-as-data): ErrorRecord.sentence() words lite's code directly and ErrorRecord.wrapped(sentence) places any code sentence in the frames and after the position, data; edge.PureMessages words legend-engine's and legend-pure's from the record's code and values; a shrink)
             // 44 -> 42 (2026-12-06, PlanStyle deleted, the user's "agree on b - lets delete the code"; a shrink): the
             // styled overloads of Execution#run and #runOnProjectDatabases, each a caller of the writer, deleted
             Map.entry("com.legend.result.ResultSink", c(42, 42, 42, 0, 42, 0, 0)),
@@ -1552,11 +1551,13 @@ class OneSeamScoreboardTest {
     // at the measured value is no raise; from here each pin moves up only on the user's word
     // 2026-12-06, PlanStyle deleted (the user's "agree on b - lets delete the code"; a shrink): ruled 166 -> 164, raw
     // 320 -> 318, method level 317 -> 315, layer 257 -> 255 -- ResultSink's two callers, the styled Execution overloads
-    static final int RULED_TOTAL = 164;
-    static final int RAW_TOTAL = 318;
-    static final int METHOD_TOTAL = 315;
+    // 2026-12-07, the one-seam goal's deletes build, item 1 (error-words-as-data, a shrink): ruled 164 -> 149, raw
+    // 318 -> 303, method level 315 -> 300, layer 255 -> 240 -- ErrorRecord$Words's 15 calls, the type deleted
+    static final int RULED_TOTAL = 149;
+    static final int RAW_TOTAL = 303;
+    static final int METHOD_TOTAL = 300;
     static final int COUNTED_TOTAL = 23;
-    static final int LAYER_TOTAL = 255;
+    static final int LAYER_TOTAL = 240;
 
     /** M2's chain ends: every method where a wrapper's chain ends (the raw view), a label in effect. */
     static final Set<String> CHAIN_ENDS = Set.of(
@@ -1585,7 +1586,7 @@ class OneSeamScoreboardTest {
             "com.legend.compiler.spec.edition.EditionRules#typedFunction",
             "com.legend.compiler.spec.edition.OutsideAStoreQuery#all",
             "com.legend.compiler.spec.edition.OutsideAStoreQuery#node",
-            "com.legend.error.ErrorRecord#sentence",
+            // (com.legend.error.ErrorRecord#sentence: gone 2026-12-07, the one-seam goal's deletes build, item 1 (error-words-as-data): ErrorRecord.sentence() words lite's code directly and ErrorRecord.wrapped(sentence) places any code sentence in the frames and after the position, data; edge.PureMessages words legend-engine's and legend-pure's from the record's code and values; a shrink)
             "com.legend.exec.ProductRun#onProjectDatabases",
             "com.legend.exec.ProductRun#run",
             "com.legend.exec.ProgramRunner$Through#answers",
