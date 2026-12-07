@@ -337,8 +337,8 @@ public final class PureV1Routes {
                             throw new IllegalStateException("not reached: legend-engine's door writes no print itself;"
                                     + " it lifts a relation's, whose rows are run");
                         }
-                        PrintedRelations.Answered printed = lifted.printed(sink -> runner.run(lifted.relation(), runtime,
-                                new com.legend.result.Output.Rows(sink)));
+                        PrintedRelations.Answered printed = lifted.printed(sink -> EngineAnswers.run(runner,
+                                lifted.relation(), runtime, sink));
                         if (printed.statement() == null || printed.execution() == null) {
                             // the relation was run: the run tells its receiver the plan's statement and its execution
                             // before any column, and the answer's activity reports both
@@ -350,8 +350,7 @@ public final class PureV1Routes {
                         PureV1Writer.printed(out, printed.type(), printed.statement(), printed.execution(),
                                 printed.value());
                     } else {
-                        runner.run(query, runtime, new com.legend.result.Output.Rows(
-                                EngineAnswers.engine(out, facts(query))));
+                        EngineAnswers.run(runner, query, runtime, EngineAnswers.engine(out, facts(query)));
                     }
                 } catch (java.io.IOException e) {
                     throw new java.io.UncheckedIOException(e);
@@ -411,7 +410,7 @@ public final class PureV1Routes {
                 com.legend.TypedQuery query = EngineComparisons.query(model, lambda);
                 String runtime = runtimeOf(request, query);
                 try {
-                    runner.run(query, runtime, new com.legend.result.Output.Rows(EngineAnswers.arrow(out, facts(query))));
+                    EngineAnswers.run(runner, query, runtime, EngineAnswers.arrow(out, facts(query)));
                 } catch (java.io.IOException e) {
                     throw new java.io.UncheckedIOException(e);
                 }

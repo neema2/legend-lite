@@ -216,7 +216,10 @@ class OneSeamScoreboardTest {
      *  POINT -- the user's to rule; its ways in are reported either way). */
     enum Place {
         TYPE_CHECKER(Kind.LAYER), DOOR_INPUT(Kind.POINT), PRESENTER(Kind.LAYER), AFTER_INLINING(Kind.POINT),
-        HARNESS(Kind.POINT);
+        HARNESS(Kind.POINT),
+        // which doors a server serves (the user, 2026-12-07 ~10:20Z, "Okay on the 6", ruling 6 of the one-seam map:
+        // an allowed place; build G2)
+        SERVER(Kind.POINT);
 
         final Kind kind;
 
@@ -287,11 +290,12 @@ class OneSeamScoreboardTest {
                     + " the product's errors")),
             Map.entry("com.legend.result.ResultSink", layer("the result writer: every door's answer is streamed to"
                     + " the writer it asks for (JSON, CSV, Arrow are the product's own)")),
-            Map.entry("com.legend.server.LegendHttpServer$Mount", place(Place.DOOR_INPUT,
+            Map.entry("com.legend.server.LegendHttpServer$Mount", place(Place.SERVER,
                     "com.legend.server.LegendHttpServer", "which doors a server serves")),
-            Map.entry("com.legend.server.LegendHttpServer$Routes", place(Place.DOOR_INPUT,
+            Map.entry("com.legend.server.LegendHttpServer$Routes", place(Place.SERVER,
                     "com.legend.server.LegendHttpServer", "which doors a server serves")),
-            Map.entry("com.legend.server.MountProvider", place(Place.DOOR_INPUT, "com.legend.server.LegendHttpServer",
+            // SERVER since build G2 (the user, 2026-12-07 ~10:20Z, "Okay on the 6", ruling 6): DOOR_INPUT until then
+            Map.entry("com.legend.server.MountProvider", place(Place.SERVER, "com.legend.server.LegendHttpServer",
                     "which doors a server serves")),
             Map.entry("com.legend.server.LiteV1Api$Models", place(Place.DOOR_INPUT, "com.legend.server.LiteV1Api",
                     "how lite's routes read their model, reused by legend-engine's door with its own input")),
@@ -338,6 +342,10 @@ class OneSeamScoreboardTest {
         });
         out.add("flag doors of kind DATA: " + flagDoors.values().stream().filter(k -> k.kind() == DoorKind.DATA).count());
         RULED.forEach((h, place) -> out.add("ruled seam " + h + ": " + place));
+        RULED_LAYERS.forEach((h, toGo) -> {
+            out.add("ruled layer " + h);
+            toGo.forEach(site -> out.add("ruled layer " + h + ", still counted until its build: " + site));
+        });
         return out;
     }
 
@@ -1051,7 +1059,42 @@ class OneSeamScoreboardTest {
      *  row moves only on the user's word ({@link #LABELS}). */
     static final Map<String, String> RULED = Map.of(
             "com.legend.compiler.spec.edition.EditionRows", "com.legend.compiler.spec.edition.",
-            "com.legend.test.Audience", "com.legend.test.PureTestRunner");
+            "com.legend.test.Audience", "com.legend.test.PureTestRunner",
+            // which doors a server serves, a place: the user, 2026-12-07 ~10:20Z, "Okay on the 6", to ruling 6 of the
+            // one-seam map (docs/records/one-seam-map-2026-12-07/MAP.md); build G2. The provider asked once at
+            // startup, the mount once, and each module's answer by its prefix, data (no call asks a module its prefix
+            // or which path it reads), all inside the server
+            "com.legend.server.MountProvider", "com.legend.server.LegendHttpServer",
+            "com.legend.server.LegendHttpServer$Mount", "com.legend.server.LegendHttpServer",
+            "com.legend.server.LegendHttpServer$Routes", "com.legend.server.LegendHttpServer");
+
+    /** THE GOAL'S RULED LAYERS: a hook type ruled a LAYER of the product, the same for every asker, its calls reported,
+     *  not counted -- but the sites a build of the roadmap deletes, named here each as {@code caller#method -> target}
+     *  and counted until that build lands. A row moves only on the user's word ({@link #LABELS}).
+     *  The result writer: the user, 2026-12-07 ~10:20Z, "Okay on the 6", to ruling 1 of the one-seam map (its plumbing
+     *  -- ResultSink's columns, batch and end, Output.writerFor, Batcher, the program and plan runners' streaming -- is
+     *  the product's own, a LAYER; each door's CHOICE of writer is its presenter's one call site, measured by
+     *  {@link #theDoorsChooseTheirWriterOnceEach}); build G2. Still counted: the walk's cardinality holder and the body
+     *  run's sink that wraps it (B3, walk-cardinality-holder), and a body's verdict answered as host rows (B4,
+     *  verdict-as-answer), as the map lists them. */
+    static final Map<String, Set<String>> RULED_LAYERS = Map.of(
+            "com.legend.result.ResultSink", Set.of(
+                    "com.legend.testexec.SideShapes$Cardinality#answers -> ResultSink.answers",
+                    "com.legend.testexec.SideShapes$Cardinality#batch -> ResultSink.batch",
+                    "com.legend.testexec.SideShapes$Cardinality#columns -> ResultSink.columns",
+                    "com.legend.testexec.SideShapes$Cardinality#end -> ResultSink.end",
+                    "com.legend.testexec.TestRunner$Moved#columns -> ResultSink.columns",
+                    "com.legend.testexec.TestRunner$Moved#columns -> Output.writerFor",
+                    "com.legend.testexec.SideShapes#host -> Output.writerFor",
+                    "com.legend.testexec.SideShapes#host -> Batcher.start",
+                    "com.legend.testexec.SideShapes#host -> Batcher.row",
+                    "com.legend.testexec.SideShapes#host -> Batcher.end",
+                    "com.legend.testexec.TestRunner#run -> SideShapes.host"));
+
+    /** A site's key in {@link #RULED_LAYERS}: its caller's method and its target, no line. */
+    static String layerKey(Site s) {
+        return s.callerClass() + "#" + s.caller() + " -> " + s.target();
+    }
     // (2026-12-06: the row "planner.AfterInlining at planner.StepAfterInlining" left with its seam: build 3 of the
     // one-edition program deleted the step, its commit Z, and the table is back to four places -- the user, 2026-12-04,
     // "Okay", piece 1's batch 3, row 5, AGENTS.md's one-seam table; on main since PR #148. The place AFTER_INLINING
@@ -1158,7 +1201,8 @@ class OneSeamScoreboardTest {
             int placed = total(atPlace);
             b.append("calls from outside a hook's place, four ways (the user rules which is the headline):\n");
             b.append("  (iv)  THE RULED SEAMS ALONE, method level: ").append(total(ruled)).append(" -> 0 (the edition"
-                    + " rows read in compiler.spec.edition, the harness's door table at its run entry; ").append(ruledWithCrossType).append(" if CrossTypeRule is ruled part of"
+                    + " rows read in compiler.spec.edition, the harness's door table at its run entry, which doors a server serves"
+                    + " in the server; the result writer a layer, its walk residue counted; ").append(ruledWithCrossType).append(" if CrossTypeRule is ruled part of"
                     + " the edition's seam)\n");
             b.append("  (i)   raw, no places: ").append(total(raw)).append(" -> 0 (").append(total(raw) - through)
                     .append(" direct, ").append(through).append(" through a wrapper, ").append(ends.size())
@@ -1233,7 +1277,8 @@ class OneSeamScoreboardTest {
             List<Site> m = reach(ix, hook, ix.hooked.get(hook), null, false).counted();
             method.put(hook, m);
             List<Site> rs = RULED.containsKey(hook) ? reach(ix, hook, ix.hooked.get(hook), RULED.get(hook), false)
-                    .counted() : m;
+                    .counted() : RULED_LAYERS.containsKey(hook)
+                    ? m.stream().filter(x -> RULED_LAYERS.get(hook).contains(layerKey(x))).toList() : m;
             ruled.put(hook, rs);
             ruledWithCrossType += hook.equals(CROSS_TYPE_RULE) ? reach(ix, hook, ix.hooked.get(hook),
                     RULED.get("com.legend.compiler.spec.edition.EditionRows"), false).counted().size() : rs.size();
@@ -2146,6 +2191,53 @@ class OneSeamScoreboardTest {
         Scoreboard m = measured();
         check("M7, the edge-only types checked outside the edge", rowMoves(EDGE_ONLY_CHECKS, m.edgeOnlyCheckRows()),
                 asPinnedRows(m.edgeOnlyCheckRows()));
+    }
+
+    /** THE DOORS' CHOICES OF WRITER (build G2, the user's ruling 1 of 2026-12-07, "Okay on the 6": the result
+     *  writer's plumbing is a product LAYER, and each door's choice of writer is its presenter's ONE call site): every
+     *  class of ours that makes an {@code Output} -- where a door says what its answer is written by -- with how many
+     *  places in it make one. Target one place per door: legend-engine's door ({@code edge.EngineAnswers#run}), lite's
+     *  ({@code server.LiteV1Planning#queryRun}), the harness's service test ({@code compat.ServiceTestRunner}). A new
+     *  class or a second place is refused, the user's word; one that went is pinned down. */
+    static Map<String, Integer> writerChoices(JavaClasses classes) {
+        Map<String, Integer> out = new TreeMap<>();
+        for (JavaClass c : classes) {
+            if (!ours(c.getName())) {
+                continue;
+            }
+            c.getConstructorCallsFromSelf().stream()
+                    .filter(call -> call.getTargetOwner().getName().startsWith("com.legend.result.Output$"))
+                    .forEach(call -> out.merge(top(c.getName()), 1, Integer::sum));
+        }
+        return out;
+    }
+
+    // 2026-12-07, first pinned (build G2, ruling 1): legend-engine's door chose its writer in four places, two classes
+    // (edge.PureV1Routes 3, edge.TestDataRoutes 1), until this build brought them to edge.EngineAnswers#run
+    static final Map<String, Integer> WRITER_CHOICES = Map.of(
+            "com.legend.compat.ServiceTestRunner", 1,
+            "com.legend.edge.EngineAnswers", 1,
+            "com.legend.server.LiteV1Planning", 1);
+
+    @Test
+    void theDoorsChooseTheirWriterOnceEach() {
+        Map<String, Integer> now = writerChoices(OneEditionFinishLineTest.imported());
+        check("the doors' choices of writer", countMoves(WRITER_CHOICES, now, Map.of(), false, false),
+                asPinnedCounts(now));
+    }
+
+    /** A ruled layer's still-counted sites each name a site the measure finds (a stale row is pinned down). */
+    @Test
+    void theRuledLayersStillCountedSitesAreFound() {
+        Scoreboard m = measured();
+        StringBuilder b = new StringBuilder();
+        RULED_LAYERS.forEach((h, toGo) -> {
+            Set<String> found = new TreeSet<>();
+            m.method().getOrDefault(h, List.of()).forEach(x -> found.add(layerKey(x)));
+            toGo.stream().filter(k -> !found.contains(k)).sorted().forEach(k -> b.append("\n  GONE (take its row out,"
+                    + " with a dated note naming the build that deleted it): ").append(h).append(": ").append(k));
+        });
+        check("the ruled layers' still-counted sites", b.toString(), "");
     }
 
     /** THE FINISH TABLE (report only): every hook type with its three counts and its PROPOSED label, and the bottom

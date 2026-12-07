@@ -15,6 +15,7 @@ import java.io.*;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
@@ -55,24 +56,19 @@ public class LegendHttpServer {
     private final LiteV1Planning.Runner liteRunner;
 
     /**
-     * A module of routes the server mounts beside lite's own (phase D's D1.0b, 2026-11-12): everything under its
-     * {@link #prefix}, answered by {@link #answer}. Lite's own server mounts none; the shipped binary's root, the edge's
-     * ({@code com.legend.edge.EdgeServer}), mounts legend-engine's API (G5: the product names no module of the edge's).
+     * A module of routes the server mounts beside lite's own (phase D's D1.0b, 2026-11-12): everything under the path
+     * prefix its {@link Mount} names it by, answered by {@link #answer}. Lite's own server mounts none; the shipped
+     * binary's root, the edge's ({@code com.legend.edge.EdgeServer}), mounts legend-engine's API (G5: the product names
+     * no module of the edge's). Its prefix is data, the key it is mounted under, and every module is handed the
+     * request's URI whole, its raw and its decoded path both (build G2's ruling 6, 2026-12-07: until then a module
+     * answered its prefix, and whether it read the raw path, each a call the server made of it).
      */
+    @FunctionalInterface
     public interface Routes {
-        /** The path prefix it answers under ({@code /api/pure/v1/}). */
-        String prefix();
-
-        /** Whether it reads the request's RAW path, decoding its own segments (the saved-query store: an encoded
-         *  {@code ../} stays one segment, a refused id); every other module reads the decoded path, as pure/v1's
-         *  handler always did (the D part 1 audit's nit, 2026-11-15). */
-        default boolean rawPath() {
-            return false;
-        }
-
-        /** The answer of one request: its method, path, raw query string (or null) and body. */
-        LiteV1Api.Answer answer(String method, String path, @com.legend.base.Nullable String rawQuery, String body)
-                throws IOException;
+        /** The answer of one request: its method, its URI and its body. A module reads the URI's RAW path where it
+         *  decodes its own segments (the saved-query store: an encoded {@code ../} stays one segment, a refused id),
+         *  the decoded path otherwise, as pure/v1's handler always did (the D part 1 audit's nit, 2026-11-15). */
+        LiteV1Api.Answer answer(String method, java.net.URI uri, String body) throws IOException;
     }
 
     /** What the server hands a module it mounts: its file fence and its stores. */
@@ -80,14 +76,15 @@ public class LegendHttpServer {
             @com.legend.base.Nullable SavedCubes cubeStore) {
     }
 
-    /** The modules a server mounts, made from its {@link Context}. */
+    /** The modules a server mounts, made from its {@link Context}: each module by the path prefix it answers under
+     *  ({@code /api/pure/v1/}), data. */
     @FunctionalInterface
     public interface Mount {
-        List<Routes> routes(Context context);
+        Map<String, Routes> routes(Context context);
     }
 
     /** Lite's own server: no module beside its own routes. */
-    public static final Mount LITE = context -> List.of();
+    public static final Mount LITE = context -> Map.of();
 
     /** On the loopback interface, loopback origins only: the development server, reading no file: source. */
     public LegendHttpServer(int port) throws IOException {
@@ -125,9 +122,8 @@ public class LegendHttpServer {
         this.cubeStore = queryStore == null ? null
                 : new SavedCubes(new FileCubeRecords(queryStore.resolve("dataCube")), System::currentTimeMillis);
         setupRoutes();
-        for (Routes module : mount.routes(new Context(sources, this.queryStore, this.cubeStore))) {
-            route(module.prefix(), new ModuleHandler(module));
-        }
+        mount.routes(new Context(sources, this.queryStore, this.cubeStore))
+                .forEach((prefix, module) -> route(prefix, new ModuleHandler(module)));
     }
 
     /**
@@ -273,43 +269,32 @@ public class LegendHttpServer {
      */
     public static Routes storeRoutes(String prefix, @com.legend.base.Nullable SavedQueries queryStore,
             @com.legend.base.Nullable SavedCubes cubeStore) {
-        return new Routes() {
-            @Override
-            public String prefix() {
-                return prefix;
+        return (method, uri, body) -> {
+            // the RAW path: the store decodes its own segments (SavedQueries' and SavedCubes' ids), so an encoded
+            // "../" stays one segment, a refused id (#81's saved-pages test)
+            SavedQueries.Answer a = storeAnswer(prefix, queryStore, cubeStore, method, uri.getRawPath(),
+                    uri.getRawQuery(), body);
+            SavedQueries.Refusal refusal = a.refusal();
+            if (refusal == null) {
+                return new LiteV1Api.Answer(a.status(), a.json());
             }
-
-            @Override
-            public boolean rawPath() {
-                return true;
+            // the store's refusal, its words its own message, its kind the store's own (read from the typed
+            // refusal since the one-edition program's L7, C39, 2026-12-03: until then from the JSON the store
+            // wrote): lite's shape, the store's status
+            String message = String.valueOf(refusal.getMessage());
+            String storeKind = refusal.kind() == null ? "" : refusal.kind().name().toLowerCase(java.util.Locale.ROOT);
+            // a record missing first, whatever the store's status (a batch's is upstream's 500), answered with its
+            // kind's 404; any other refusal its store's status
+            if (MISSING.contains(storeKind)) {
+                return new LiteV1Api.Answer(LiteV1Api.Kind.NOT_FOUND.status(),
+                        new LiteV1Api.Refusal(LiteV1Api.Kind.NOT_FOUND, message, null, null).json());
             }
-
-            @Override
-            public LiteV1Api.Answer answer(String method, String path, @com.legend.base.Nullable String rawQuery,
-                    String body) throws IOException {
-                SavedQueries.Answer a = storeAnswer(prefix, queryStore, cubeStore, method, path, rawQuery, body);
-                SavedQueries.Refusal refusal = a.refusal();
-                if (refusal == null) {
-                    return new LiteV1Api.Answer(a.status(), a.json());
-                }
-                // the store's refusal, its words its own message, its kind the store's own (read from the typed
-                // refusal since the one-edition program's L7, C39, 2026-12-03: until then from the JSON the store
-                // wrote): lite's shape, the store's status
-                String message = String.valueOf(refusal.getMessage());
-                String storeKind = refusal.kind() == null ? "" : refusal.kind().name().toLowerCase(java.util.Locale.ROOT);
-                // a record missing first, whatever the store's status (a batch's is upstream's 500), answered with its
-                // kind's 404; any other refusal its store's status
-                if (MISSING.contains(storeKind)) {
-                    return new LiteV1Api.Answer(LiteV1Api.Kind.NOT_FOUND.status(),
-                            new LiteV1Api.Refusal(LiteV1Api.Kind.NOT_FOUND, message, null, null).json());
-                }
-                if (MALFORMED_REQUEST.contains(storeKind)) {
-                    return new LiteV1Api.Answer(LiteV1Api.Kind.REQUEST.status(),
-                            new LiteV1Api.Refusal(LiteV1Api.Kind.REQUEST, message, null, null).json());
-                }
-                LiteV1Api.Kind kind = a.status() >= 500 ? LiteV1Api.Kind.INTERNAL : LiteV1Api.Kind.REQUEST;
-                return new LiteV1Api.Answer(a.status(), new LiteV1Api.Refusal(kind, message, null, null).json());
+            if (MALFORMED_REQUEST.contains(storeKind)) {
+                return new LiteV1Api.Answer(LiteV1Api.Kind.REQUEST.status(),
+                        new LiteV1Api.Refusal(LiteV1Api.Kind.REQUEST, message, null, null).json());
             }
+            LiteV1Api.Kind kind = a.status() >= 500 ? LiteV1Api.Kind.INTERNAL : LiteV1Api.Kind.REQUEST;
+            return new LiteV1Api.Answer(a.status(), new LiteV1Api.Refusal(kind, message, null, null).json());
         };
     }
 
@@ -348,13 +333,8 @@ public class LegendHttpServer {
             try (InputStream in = exchange.getRequestBody()) {
                 body = new String(in.readAllBytes(), StandardCharsets.UTF_8);
             }
-            // the RAW path for the query store, as its route read it before the modules (main's LegendHttpServer): it
-            // decodes its own segments (SavedQueries' and SavedCubes' ids), so an encoded "../" stays one segment, a
-            // refused id (#81's saved-pages test); the DECODED path for every other module, as pure/v1's handler read it
-            // (the D part 1 audit's nit, 2026-11-15: a percent-encoded pure/v1 path 404ed)
-            LiteV1Api.Answer answer = module.answer(exchange.getRequestMethod(), module.rawPath()
-                    ? exchange.getRequestURI().getRawPath() : exchange.getRequestURI().getPath(),
-                    exchange.getRequestURI().getRawQuery(), body);
+            // the request's URI whole: the query store reads its RAW path, every other module the decoded one (Routes)
+            LiteV1Api.Answer answer = module.answer(exchange.getRequestMethod(), exchange.getRequestURI(), body);
             answer.headers().forEach((k, v) -> exchange.getResponseHeaders().add(k, v));
             if (answer.status() == 204) {
                 exchange.sendResponseHeaders(204, -1);
@@ -403,27 +383,18 @@ public class LegendHttpServer {
     /** Lite's {@code user} operation: {@code {user}}, who the store keeps saved queries for -- its user, the owner of
      *  what is saved (the orchestrator's Q-b ruling of 2026-11-17; spec §2; legend-engine's
      *  {@code /api/server/v1/currentUser} is the edge's). POST, its request none: an empty body, or an empty object. */
-    static final Routes USER = new Routes() {
-        @Override
-        public String prefix() {
-            return "/api/lite/v1/user";
+    static final Routes USER = (method, uri, body) -> {
+        if (!"POST".equals(method) || !uri.getPath().equals("/api/lite/v1/user")) {
+            return LiteV1Api.refuse(LiteV1Api.Kind.REQUEST, "lite's user operation is POST /api/lite/v1/user, not "
+                    + method + " " + uri.getPath());
         }
-
-        @Override
-        public LiteV1Api.Answer answer(String method, String path, @com.legend.base.Nullable String rawQuery,
-                String body) {
-            if (!"POST".equals(method) || !path.equals(prefix())) {
-                return LiteV1Api.refuse(LiteV1Api.Kind.REQUEST, "lite's user operation is POST " + prefix() + ", not "
-                        + method + " " + path);
+        return LiteV1Api.answer(() -> {
+            // strip().isEmpty(), not isBlank(): text the tab writes alike (ArchitectureTest's portable-text rule)
+            if (!body.strip().isEmpty()) {
+                LiteV1Api.read(body, "a user request", java.util.Set.of());
             }
-            return LiteV1Api.answer(() -> {
-                // strip().isEmpty(), not isBlank(): text the tab writes alike (ArchitectureTest's portable-text rule)
-                if (!body.strip().isEmpty()) {
-                    LiteV1Api.read(body, "a user request", java.util.Set.of());
-                }
-                return Json.toCompact(java.util.Map.of("user", SavedQueries.ANONYMOUS));
-            });
-        }
+            return Json.toCompact(java.util.Map.of("user", SavedQueries.ANONYMOUS));
+        });
     };
 
     /** The CORS answer for an ALLOWED origin (the route's check ran first): it names that origin, never {@code *}. */
@@ -610,8 +581,8 @@ public class LegendHttpServer {
         return null;
     }
 
-    /** The module {@code engine} names: none ({@link #LITE}) where it names none; else the {@link MountProvider} on the
-     *  class path whose {@link MountProvider#engine} it is, found by {@link java.util.ServiceLoader} -- the product
+    /** The module {@code engine} names: none ({@link #LITE}) where it names none; else the one a {@link MountProvider}
+     *  on the class path mounts by that name ({@link MountProvider#engines}), found by {@link java.util.ServiceLoader} -- the product
      *  names no module of its own -- an engine none answers refused by name, never served without it. */
     public static Mount configured(@com.legend.base.Nullable String engine) {
         if (engine == null) {
@@ -619,10 +590,13 @@ public class LegendHttpServer {
         }
         List<String> known = new java.util.ArrayList<>();
         for (MountProvider p : java.util.ServiceLoader.load(MountProvider.class)) {
-            if (p.engine().equals(engine)) {
-                return p.mount();
+            // each provider asked once, for the engines it mounts, by name (build G2's ruling 6, 2026-12-07)
+            Map<String, Mount> engines = p.engines();
+            Mount named = engines.get(engine);
+            if (named != null) {
+                return named;
             }
-            known.add(p.engine());
+            known.addAll(engines.keySet());
         }
         throw new IllegalArgumentException("no module answers the engine '" + engine + "' (--engine);"
                 + " this server carries " + (known.isEmpty() ? "none" : String.join(", ", known)));

@@ -541,7 +541,7 @@ public final class TestDataRoutes {
                 statement, shape.body().get(0).info())));
         java.io.StringWriter out = new java.io.StringWriter();
         try {
-            runner.run(query, runtime, new com.legend.result.Output.Rows(new OneText(out)));
+            EngineAnswers.run(runner, query, runtime, new OneText(out));
         } catch (java.io.IOException e) {
             throw new java.io.UncheckedIOException(e);
         }

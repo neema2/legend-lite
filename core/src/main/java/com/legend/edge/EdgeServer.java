@@ -8,7 +8,7 @@ import com.legend.server.LegendHttpServer;
 import com.legend.server.LiteV1Api;
 
 import java.io.IOException;
-import java.util.List;
+import java.util.Map;
 
 /**
  * THE SHIPPED SERVER'S COMPOSITION ROOT (phase D's D1.0b, the orchestrator's ruling of 2026-11-12): lite's own server
@@ -28,10 +28,10 @@ public final class EdgeServer {
 
     /** legend-engine's API, mounted beside lite's own routes. Its routes answer legend-engine's meaning, with no setting
      *  (the user's ruling of 2026-11-20 ~07:55: {@link PureV1Routes#asLegendEngine}). */
-    public static final LegendHttpServer.Mount UPSTREAM = context -> List.of(
-            pureV1(runner(context.sources())),
-            engineStore(context.queryStore(), context.cubeStore()),
-            currentUser());
+    public static final LegendHttpServer.Mount UPSTREAM = context -> Map.of(
+            PureV1Routes.PREFIX, pureV1(runner(context.sources())),
+            QUERY_STORE, engineStore(context.queryStore(), context.cubeStore()),
+            "/api/server/v1/currentUser", currentUser());
 
     /** The run of an upstream execute: the product's door, planned in the edge's dialects, its file: sources fenced
      *  to {@code sources} as the server's own runner fences them. */
@@ -49,37 +49,14 @@ public final class EdgeServer {
 
     /** {@code /api/pure/v1/...}: POST only, as upstream serves it. */
     static LegendHttpServer.Routes pureV1(LiteV1Api.Runner runner) {
-        return new LegendHttpServer.Routes() {
-            @Override
-            public String prefix() {
-                return PureV1Routes.PREFIX;
-            }
-
-            @Override
-            public LiteV1Api.Answer answer(String method, String path, @com.legend.base.Nullable String rawQuery,
-                    String body) {
-                if (!"POST".equals(method)) {
-                    return new LiteV1Api.Answer(405, "{\"error\":\"Method not allowed\"}");
-                }
-                return PureV1Routes.route(path, rawQuery, body, runner, LiteV1Api.Models.COMPILED);
-            }
-        };
+        return (method, uri, body) -> !"POST".equals(method)
+                ? new LiteV1Api.Answer(405, "{\"error\":\"Method not allowed\"}")
+                : PureV1Routes.route(uri.getPath(), uri.getRawQuery(), body, runner, LiteV1Api.Models.COMPILED);
     }
 
     /** {@code /api/server/v1/currentUser}: legend-engine's current user, the store's anonymous one. */
     static LegendHttpServer.Routes currentUser() {
-        return new LegendHttpServer.Routes() {
-            @Override
-            public String prefix() {
-                return "/api/server/v1/currentUser";
-            }
-
-            @Override
-            public LiteV1Api.Answer answer(String method, String path, @com.legend.base.Nullable String rawQuery,
-                    String body) {
-                return new LiteV1Api.Answer(200, "\"" + SavedQueries.ANONYMOUS + "\"");
-            }
-        };
+        return (method, uri, body) -> new LiteV1Api.Answer(200, "\"" + SavedQueries.ANONYMOUS + "\"");
     }
 
     /** The shipped server on {@code port} of the loopback interface, loopback origins only, no saved-query store and no
@@ -98,24 +75,11 @@ public final class EdgeServer {
      *  the one-edition program's L7, C39, 2026-12-03: the words too, from the store's typed refusal). */
     static LegendHttpServer.Routes engineStore(@com.legend.base.Nullable com.legend.queries.SavedQueries queryStore,
             @com.legend.base.Nullable com.legend.queries.SavedCubes cubeStore) {
-        return new LegendHttpServer.Routes() {
-            @Override
-            public String prefix() {
-                return QUERY_STORE;
-            }
-
-            @Override
-            public boolean rawPath() {
-                return true;
-            }
-
-            @Override
-            public com.legend.server.LiteV1Api.Answer answer(String method, String path,
-                    @com.legend.base.Nullable String rawQuery, String body) {
-                com.legend.queries.SavedQueries.Answer a =
-                        LegendHttpServer.storeAnswer(QUERY_STORE, queryStore, cubeStore, method, path, rawQuery, body);
-                return new com.legend.server.LiteV1Api.Answer(a.status(), StoreWords.engineAnswer(a));
-            }
+        return (method, uri, body) -> {
+            // the RAW path: the store decodes its own segments, as lite's own store route does
+            com.legend.queries.SavedQueries.Answer a = LegendHttpServer.storeAnswer(QUERY_STORE, queryStore, cubeStore,
+                    method, uri.getRawPath(), uri.getRawQuery(), body);
+            return new com.legend.server.LiteV1Api.Answer(a.status(), StoreWords.engineAnswer(a));
         };
     }
 }

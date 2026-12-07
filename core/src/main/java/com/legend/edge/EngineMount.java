@@ -16,12 +16,7 @@ public final class EngineMount implements com.legend.server.MountProvider {
     public static final String ENGINE = "legend-engine";
 
     @Override
-    public String engine() {
-        return ENGINE;
-    }
-
-    @Override
-    public com.legend.server.LegendHttpServer.Mount mount() {
-        return EdgeServer.UPSTREAM;
+    public java.util.Map<String, com.legend.server.LegendHttpServer.Mount> engines() {
+        return java.util.Map.of(ENGINE, EdgeServer.UPSTREAM);
     }
 }

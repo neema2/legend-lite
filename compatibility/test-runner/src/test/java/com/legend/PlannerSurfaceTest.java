@@ -2276,16 +2276,16 @@ class PlannerSurfaceTest {
 
     /** The server's HTTP routes as one source: the product's ({@code LegendHttpServer}'s {@code route(...)}s) and the
      *  compatibility edge's mount ({@code edge.EdgeServer.UPSTREAM}), each of the edge's routes read from its real
-     *  declaration -- the mount asked for its routes and each route for its prefix, as the server itself registers them
-     *  ({@code LegendHttpServer}: {@code route(module.prefix(), ...)}) -- and written as a route of the one surface
+     *  declaration -- the mount asked for its routes, each by its prefix, as the server itself registers them
+     *  ({@code LegendHttpServer}: {@code route(prefix, ...)}) -- and written as a route of the one surface
      *  (phase D's D1.0b moved them, 2026-11-12; read so since the D part 1 audit's S8, 2026-11-15: a regex over
      *  {@code EdgeServer}'s text missed a prefix spelled any other way). */
     private static String httpSource() {
         StringBuilder edge = new StringBuilder();
-        for (com.legend.server.LegendHttpServer.Routes r : com.legend.edge.EdgeServer.UPSTREAM.routes(
+        for (String prefix : new java.util.TreeSet<>(com.legend.edge.EdgeServer.UPSTREAM.routes(
                 new com.legend.server.LegendHttpServer.Context(com.legend.server.LegendHttpServer.NO_SOURCES, null,
-                        null))) {
-            edge.append("\n        route(\"").append(r.prefix()).append("\", edge);");
+                        null)).keySet())) {
+            edge.append("\n        route(\"").append(prefix).append("\", edge);");
         }
         return read(HTTP_SOURCE) + edge;
     }
