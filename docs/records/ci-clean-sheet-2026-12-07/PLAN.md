@@ -2,7 +2,8 @@
 
 The user, 2026-12-07: "rethink our whole CI completely clean sheet from scratch, it's not working for us - need it to be
 expert level fast ... Speed is really top priority - but we can't sacrifice safety". This page is the measurement and the
-plan. It is a PROPOSAL: nothing is built, and section 11 lists what the user rules before anything lands.
+plan. It is a PROPOSAL: nothing is built, and section 11 lists what the user rules before anything lands. **Section 13
+holds the user's first answers (2026-12-07) and supersedes the sections above where they differ.**
 
 Everything below is measured from GitHub's API (read-only) unless it says "estimate". The raw data is in `evidence/`
 (section 12): 32 recent runs for timing (1,760 jobs, 22,672 steps), and 21 days for failures (271 runs, 312 failed jobs
@@ -376,3 +377,142 @@ its cause and decisive log line), `reruns.tsv` (the 12 manual re-runs).
 Not measured: BuildBuddy's per-action timings (no API access), so the LLVM cause of the analysis stall is an inference;
 test times on macOS and Windows; the logs of the 3 lost-runner jobs (expired). "Real" means the same target failed on
 two or more platforms in one run, or failed again on a re-run.
+
+---
+
+## 13. Round 2: the user's answers (2026-12-07) and what they change
+
+The user, 2026-12-07: "Don't worry about code owners, we can completely remove that is not a real thing"; "Yes retry
+once"; "Linux arm yes"; "I do think we need to think about some of the heavy tests running regularly, right now have to
+run them manually before commit which makes CI not really full gate"; "I really would like to run everything nightly
+including cloud dbs"; "Definitely look at places where back up downloads help flakiness"; "Can I turn my repo into org
+or no?"; and on caching: "Why do you think we were not reusing test results? Does that make things crazy unsafe?"
+
+### 13.1 Ruled
+
+- **D3: retry once.** `--flaky_test_attempts=2` on PR and main; a pass on the second try is reported FLAKY (summary +
+  ledger); the nightly runs without retries.
+- **D4: linux-arm per PR**, for the numerics-sensitive lanes and the heavy targets that are meaningful on arm64.
+- **CODEOWNERS goes.** `.github/CODEOWNERS` is deleted with step 1, and AGENTS.md's "Windows-sensitive changes" rule
+  with it. The platform leg on a PR is then triggered by a short path list kept IN the workflow (the build's own
+  settings: `.bazelrc`, `.bazelversion`, `MODULE.bazel*`, `.github/workflows/**`, `tools/ci/**`) or by the label
+  `run-platforms`; everything else gets macOS and Windows from the nightly.
+- **Everything nightly, cloud databases included** (13.4).
+
+### 13.2 Why test results were not reused, and whether reusing them is unsafe
+
+The record (docs/REBUILD_PROGRAM_2026_10_06.md, L1e, 2026-10-07): when BuildBuddy was turned on, the user said "start
+with running the tests every time and see what that looks like, then make a call", and the alternative was written down
+beside it ("cached test results per push ... with the nightly run fresh"). The call was never made. It was a cautious
+starting point, not a finding that caching is unsafe.
+
+It is not unsafe; it is how Bazel is meant to run (Google's own presubmit works this way). A cached result is reused
+only when every input of the test is byte-identical. The real risks, and what covers each:
+
+| Risk | Covered by |
+|---|---|
+| A test reads something Bazel does not see (the network, a cloud database, the wall clock, a file outside its inputs) | the network/cloud tests are ALREADY tagged `external` (never cached; 8 targets); Linux's sandbox hides undeclared files; the uncached nightly |
+| A flaky test passes once and is not rerun until its inputs change | the nightly reruns everything uncached and without retries; the flaky ledger |
+| Someone plants a passing result in the cache | only CI writes to BuildBuddy (desks read only: `noremote_upload_local_results`, already so) |
+
+And the biggest gate already works this way: the corpus's verdict is a build action, so it has been cached since L1e.
+What it buys, honestly: a change to the compiler still reruns nearly everything (nearly everything depends on it); the
+gain is for every other change, for re-runs (only the failed tests rerun), and for main's run after a merge (same tree,
+answered from cache).
+
+### 13.3 Heavy tests: which make CI the full gate
+
+All 64 targets of `//gates:heavy` were read and classified (`evidence/heavy_classification.md`: kind, needs, measured
+duration with its source, known state, placement). Proposed:
+
+| Placement | Count | What |
+|---|---|---|
+| **Every PR (Linux x86)** | 24 | `pct_duckdb_lite`; SQLite channel A and B; channel B on H2 and Postgres; both door-parity corpora; `reference_lane` + its golden; `pure_v1_oracle_test`; `ts_replay_postgres_test`; and a new **servers** job: channel A on MariaDB, MySQL, ClickHouse, Trino, MongoDB, channel B on MySQL, Trino, ClickHouse, `mongodb_plan_test`, `data_source_servers_test`, the three ClickHouse tests |
+| **Every PR (arm64)** | about 6 | the subset meaningful on arm64 (DuckDB lite, SQLite, H2/Postgres channel B, Trino, the Postgres replay); MariaDB, MySQL, ClickHouse and MongoDB are pinned x86-only |
+| **Nightly** | everything else, the 24 above again uncached, and the cloud lanes | the rest of the suite, as below |
+| **Retire?** (the user's word) | 9 | `phase3b_probes` (no asserts), `frame_offset_probe_test` (no asserts), `ts_line_spike_test` (spike evidence, red), the five `pct_bc_date_probe_*` ("measure only"), `update_ratchets_test` (gate 9 already holds its file) |
+
+Cost of the PR set: about +40-50 runner-minutes and 1-2 more jobs a PR (estimate from recorded times); with Linux-only
+PRs that is cheap. No heavy target needs Docker; GitHub's Linux runners are not root, so the embedded Postgres runs
+(as `pct_postgres` already does per push).
+
+**Before they gate, some must be made green** (red on main at the last heavy attribution, 2026-11-26, no later fix
+found): `reference_lane` and its golden, `corpus_warehouse_verdict` (41 unlisted tests), `manifest_world_census`,
+`requirements.test`; and two are known broken: `pct_channel_b_mariadb` (row order not deterministic: `ROW_NUMBER() OVER
+()` in channel B's batch) and `pct_channel_b_bigquery` (19 unledgered UNION ALL type errors). Each joins its gate when
+green; until then the nightly reports it without turning red, by an explicit list that only shrinks (the guard-file
+rule: an entry moves only with a dated note).
+
+`//gates:heavy` as one suite is red by construction (the licensed corpora, the probes that need a variable), so it is
+split into suites by where they run: `heavy_pr`, `heavy_nightly`, `heavy_cloud`, `heavy_reports`, and a `dispatch`
+remainder; "tests in no lane" keeps holding every test somewhere.
+
+### 13.4 Everything nightly, cloud included
+
+- **The cloud credentials, without a key in GitHub.** The cloud lanes read their database secrets from AWS Secrets
+  Manager (`tools/cloud-lane-credentials.sh`) with an AWS key the sessions' environment holds. In GitHub the expert
+  form is OIDC: an AWS role that trusts only this repository's nightly workflow on main (a protected environment
+  `cloud`), allowed `GetSecretValue` on the three secrets and nothing else. No long-lived AWS key is stored in GitHub;
+  a fork's PR can never reach it. (The role's trust names the repository's owner and name: set it up AFTER a move to an
+  organization, 13.6.)
+- **The long ones.** `engine_stress` (about 6 runner-hours) fits the night as 8 parallel jobs (about an hour of wall
+  clock); `ts_replay_snowflake` (34 minutes) and `ts_island_snowflake` (past its one-hour timeout) cost Snowflake
+  warehouse time every night: the user decides whether nightly or weekly for those two.
+- **Two cannot run in public CI as they are:** `iq_corpus_test` and `pg_regress_corpus_test` need licensed corpora.
+  They can join the nightly if those inputs are fetched from private storage under the same AWS role.
+- **The nightly is several workflows' worth of jobs**: Linux uncached (all lanes, sharded), Linux heavy (sharded),
+  arm64, macOS, Windows, cloud, engine_stress, reports. At night the 20-job cap is free, so it fits; it finishes in
+  about 1-1.5 hours (estimate), and every red opens or updates one issue.
+
+### 13.5 Backup downloads
+
+What failed in 21 days: Maven Central (20 jobs; fixed 2026-11-19 by the Google mirror in `tools/ci/downloader.cfg`),
+archive.mariadb.org (7 jobs; no mirror), the Bazel binary from GitHub (1). Every other download has ONE source today:
+github.com (ClickHouse, Trino, rules_graalvm, actionlint, shellcheck, the legend-engine and legend-pure source tarballs,
+the LLVM toolchain, Python), cdn.mysql.com, fastdl.mongodb.org, extensions.duckdb.org, registry.npmjs.org, gitlab.com,
+the Chromium sysroot, snapshot.debian.org, cdn.playwright.dev.
+
+The plan, in layers (each download is pinned by sha256, so any source serving those bytes is as good as the original):
+
+1. **Hit the cache, not the internet.** The downloads cache (`actions/cache`, keyed by the pins) holds about 3 GB for
+   Linux, and about 1 GB each for macOS and Windows, against GitHub's 10 GB per repository; every pin change adds a new
+   set, so older ones are evicted and jobs download from scratch. Linux-only PRs make room; the key
+   should hash every pin file (today only `tools/postgres/postgres.bzl` among the server pins).
+2. **One mirror we own, for everything.** First choice, one flag to try: Bazel's remote downloader
+   (`--experimental_remote_downloader`) pointed at BuildBuddy, which would fetch each pinned file once and serve it by
+   checksum afterwards (whether BuildBuddy serves this API is not confirmed: the first spike). Fallback: a bucket (the
+   AWS account the cloud lanes use) that a nightly job fills with every pinned file, listed as the second source for
+   every host in `tools/ci/downloader.cfg`.
+3. **A second URL in the pin itself** for the hosts that failed: MariaDB's mirror network or the bucket.
+4. **The Bazel binary cached** (no bazelisk download per job), and Bazel's own download retries (already on, 3).
+
+### 13.6 Can the repository move to an organization?
+
+Yes. Make a free organization and transfer the repository into it (Settings, General, Transfer). Do not convert the
+personal account itself: that turns the login into the organization.
+
+What moves with it: the code and history, issues, pull requests, stars; git URLs and web links redirect (sessions' and
+desks' remotes keep working). What to redo: the Pages site moves to `<org>.github.io/legend-lite` and the old URL does
+NOT redirect; the Claude GitHub App must be installed on the organization and the sessions' repository setting changed;
+the Actions secret (`BUILDBUDDY_API_KEY`) and the ruleset should be checked after the move and re-added if missing.
+
+What it buys:
+
+| | User account (today) | Free organization | Organization on Team (a few dollars a user a month) |
+|---|---|---|---|
+| Concurrent jobs | 20 (40 with Pro) | 20 | 60 |
+| Merge queue | no | **yes** (public repository) | yes |
+| Larger runners (more cores) | no | no | yes, billed per minute |
+
+Note that Pro is a personal plan and does not apply to an organization's repositories. With several sessions landing at
+once, the merge queue is the real prize: each PR is tested against main plus the PRs ahead of it, so main stays green
+without the "merge up to date with [skip ci]" ritual. Recommendation: move to an organization on Team before step 1
+(the workflows, the OIDC role and the Pages URL all name the owner, so moving first avoids doing them twice).
+
+### 13.7 Still for the user
+
+- D1 platform red: block merges (recommended) or an issue only.
+- D2 test-result caching, given 13.2.
+- The PR set of heavy targets (13.3), and the nine retire candidates.
+- The two Snowflake TS tests: nightly or weekly (cost).
+- The organization, and Team or Free (13.6); or Pro on the personal account.
