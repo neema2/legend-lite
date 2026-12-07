@@ -127,10 +127,17 @@ class RealWorkflows(unittest.TestCase):
             self.assertEqual([], schedule_problems(wf), name)
 
     def test_the_downloads_cache_is_keyed_by_every_pin(self):
+        # every workflow that restores or saves the downloads (pages.yml kept the old list until 2026-12-07: the user's
+        # catch, "the pages step that publishes the website")
         pinned = pinned_bzl_files(ROOT)
         self.assertIn("tools/mariadb/mariadb.bzl", pinned, "the pin scan found nothing it should")
-        wf = load(os.path.join(WORKFLOWS, "gates-run.yml"))
-        self.assertEqual([], cache_key_problems(wf, pinned))
+        seen = 0
+        for name, wf in self.workflows():
+            if any("bazel-repo" in str((step.get("with") or {}).get("path", ""))
+                   for job in (wf.get("jobs") or {}).values() for step in job.get("steps") or []):
+                seen += 1
+                self.assertEqual([], cache_key_problems(wf, pinned), name)
+        self.assertGreaterEqual(seen, 2, "gates-run.yml and pages.yml restore the downloads")
 
 
 class Bites(unittest.TestCase):
