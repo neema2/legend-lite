@@ -207,10 +207,9 @@ public final class UpstreamPrints {
      * converter dispatches on the element it is handed, took about 1.3 s a statement that way where the planner takes
      * about 30 ms, and the corpus spent about 50 s of its run there (2026-12-01, measured; no such statement holds a
      * print). Only where this says yes is the statement read on its own and marked as before. Where its inlining is
-     * refused, the statement is left as written: the door's one rule for a helper the inliner refuses (below), here
-     * applied to the form the planner reads, which refuses it by name too (2026-12-02: read on its own instead, two of
-     * the corpus's failing toPostgresModel tests took about 11 s and held no print; across the compatibility tests and
-     * both corpus lanes, no statement whose inlining this refuses held a print read on its own).
+     * refused, the refusal is the door's, by name: the planner reads this same form and refuses it in the same words
+     * (census F11, 2026-12-07: until then the door answered "no print" and the statement was left as written; both
+     * corpus lanes' rosters are unchanged by the refusal).
      */
     private static boolean holdsAPrintAsPlanned(TypedSpec statement, List<TypedSpec> before, int at,
             com.legend.TypedQuery typed) {
