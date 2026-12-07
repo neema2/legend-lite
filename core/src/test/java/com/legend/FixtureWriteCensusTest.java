@@ -237,7 +237,8 @@ class FixtureWriteCensusTest {
             // 4 -> 3 (2026-12-06, the setup-SQL build's part 10, the orchestrator's ruling on SQLite's ISO check): the
             // ticks are written as the dialect writes a date-time literal, no literal INSERT of the test's own
             Map.entry("core/src/test/java/com/legend/integration/TsIslandTest.java", 3),
-            Map.entry("core/src/test/java/com/legend/integration/TsLineSpikeTest.java", 1),
+            // TsLineSpikeTest.java's entry (1) went with the file: the CI clean sheet, 2026-12-07, the user's "9 look
+            // okay to delete too"
             Map.entry("core/src/test/java/com/legend/integration/TsReplayTest.java", 1),
             Map.entry("core/src/test/java/com/legend/integration/TsScaleMeasureTest.java", 5),
             Map.entry("core/src/test/java/com/legend/sql/dialect/SelectLayersTest.java", 2),

@@ -627,8 +627,16 @@ retire candidates by the user's word).
 **Phase 6 — hardening.** The cloud credentials through OIDC (13.4) in place of stored keys; the licensed corpora
 fetched from private storage; the result-caching experiment's verdict written here.
 
+### 14.3a Ruled later the same evening
+
+The user, 2026-12-07: "Snowflake nightly"; "9 look okay to delete too".
+- Both Snowflake time-series replays run in the nightly (`ts_replay_snowflake_test`, about 34 minutes;
+  `ts_island_snowflake_test`, past its one-hour timeout until it is split or its timeout raised: on the nightly's
+  known-red list until then).
+- The nine retire candidates are deleted: `//spec:phase3b_probes`, `//core:frame_offset_probe_test`,
+  `//core:ts_line_spike_test`, the five `//pct:pct_bc_date_probe_*`, `//pct:update_ratchets_test`.
+
 ### 14.4 Open for the user
 
 - Concurrency: the support ticket (re-measured with the probe branch on request).
-- The nine retire candidates (13.3).
-- Snowflake's two long replays: nightly or weekly (13.4).
+- (Ruled in 14.3a: the nine deleted; Snowflake nightly.)
