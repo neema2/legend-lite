@@ -130,7 +130,7 @@ final class JsonSourceFrame {
                     && !PlatformTypes.isVariant(ct)) {
                 continue;
             }
-            TypedSpec v = new TypedNativeCall(getFn, List.of(data,
+            TypedSpec v = TypedNativeCall.mintedInside(getFn, List.of(data,
                     new TypedCString(p.name(),
                             new ExprType(Type.Primitive.STRING, one))),
                     new ExprType(variant, zeroOne));
@@ -142,7 +142,7 @@ final class JsonSourceFrame {
             if (one.equals(p.multiplicity())) {
                 // conform to the declared [1] BY EMISSION (toOne erases
                 // value-wise in SQL — an absent key stays a NULL cell)
-                v = new TypedNativeCall(toOneFn, List.of(v),
+                v = TypedNativeCall.mintedInside(toOneFn, List.of(v),
                         new ExprType(p.type(), one));
             }
             bindings.put(p.name(), v);

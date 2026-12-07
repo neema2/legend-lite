@@ -30,7 +30,9 @@ import java.util.Optional;
  *                execute's chain is assembled ({@code ExecuteChainAssembly.chain})
  *                and kept by every rebuild below; read by the inliner's placement
  *                alone ({@code UserCallInliner}), never by the resolver or the
- *                lowering. A query's own from() never carries it.
+ *                lowering. The from() envelopes an execute's query carries
+ *                itself carry it too ({@code ExecuteChainAssembly.executeRows});
+ *                a from() outside an execute's query never does.
  * @param info    the source type unchanged
  */
 public record TypedFrom(TypedSpec source, ExecutionContext context,
@@ -39,12 +41,6 @@ public record TypedFrom(TypedSpec source, ExecutionContext context,
 
     public TypedFrom(TypedSpec source, ExecutionContext context, ExprType info) {
         this(source, context, false, null, false, info);
-    }
-
-    /** An envelope with no frame boundary ({@link #executeRows} false). */
-    public TypedFrom(TypedSpec source, ExecutionContext context,
-                     boolean executedExtent, @com.legend.base.Nullable String extentFrame, ExprType info) {
-        this(source, context, executedExtent, extentFrame, false, info);
     }
 
     /** The same envelope as an {@code execute(...)}'s query: the frame boundary ({@link #executeRows}). */
@@ -67,7 +63,7 @@ public record TypedFrom(TypedSpec source, ExecutionContext context,
     /** References only (a wrapper envelope). */
     public TypedFrom(TypedSpec source, Optional<TypedPackageableRef> mapping,
                      Optional<TypedPackageableRef> runtime, ExprType info) {
-        this(source, ExecutionContext.of(mapping, runtime), false, null, info);
+        this(source, ExecutionContext.of(mapping, runtime), false, null, false, info);
     }
 
     /** The same envelope flagged as an executed frame's extent. */

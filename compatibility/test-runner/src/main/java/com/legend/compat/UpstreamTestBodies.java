@@ -722,29 +722,44 @@ public final class UpstreamTestBodies {
         List<TypedSpec> lets = new java.util.ArrayList<>();
         boolean changed = false;
         for (TypedSpec statement : body) {
-            // the planner's own walk (OrderedAsserts.rewrite): the door rewrites exactly the asserts lite would refuse
+            // the planner's own walk (OrderedAsserts.found): the door rewrites exactly the asserts lite would refuse
             // (lets read by the order rule through a user call that answers an execution's envelope: piece 2A's spike,
             // round 2 -- OrderView sees no user function's body, so a let bound to executeInternal(|q) read as one value,
             // its order DEFINED, and S131's rewrite missed the frame's unsorted rows)
-            TypedSpec r = com.legend.compiler.spec.OrderedAsserts.rewrite(statement, frameLetsSeen(typed, lets),
-                    (call, fn, side, scope) -> fn == NativeFn.Verdict.ASSERT_EQUALS
-                            // a TDS's flattened cells against a literal golden: compared as rows (asRows); otherwise
-                            // each assertEquals overload its assertSameElements twin (the message, the formatted
-                            // message, the message function: step 4's review, M1), the typer choosing it
-                            ? java.util.Objects.requireNonNullElseGet(asRows(typed, call, side, scope),
-                                    () -> EngineSubstitutes.call(typed.context(),
-                                            com.legend.builtin.Pure.AT_ASSERTS_ASSERT_SAME_ELEMENTS, call.args(),
-                                            call.pos()))
-                            // assert($a == $b): the same comparison written with the operator, the same twin
-                            : fn == NativeFn.Verdict.ASSERT ? assertOfEqualsOrderFree(typed, call)
-                            // assertNotEquals has no order-free twin in Pure: left as written, so lite's planner refuses
-                            // it by name (none in the corpus or PCT, measured 2026-11-24)
-                            : call);
+            java.util.Map<TypedSpec, TypedSpec> rewritten = new java.util.IdentityHashMap<>();
+            for (com.legend.compiler.spec.OrderedAsserts.Found f
+                    : com.legend.compiler.spec.OrderedAsserts.found(statement, frameLetsSeen(typed, lets))) {
+                rewritten.putIfAbsent(f.call(), orderFree(typed, f));
+            }
+            TypedSpec r = rewritten.isEmpty() ? statement : replaced(statement, rewritten);
             changed |= r != statement;
             out.add(r);
             lets.add(r);
         }
         return changed ? out : body;
+    }
+
+    /** An order-dependent assert's order-free form (S131): an {@code assertEquals} its {@code assertSameElements} twin,
+     *  or a TDS's flattened cells against a literal golden compared as rows ({@link #asRows}); an
+     *  {@code assert($a == $b)} the same twin; an {@code assertNotEquals}, which has no order-free twin in Pure, left as
+     *  written, so lite's planner refuses it by name (none in the corpus or PCT, measured 2026-11-24). */
+    private static TypedSpec orderFree(com.legend.TypedQuery typed, com.legend.compiler.spec.OrderedAsserts.Found f) {
+        com.legend.compiler.spec.typed.TypedNativeCall call = f.call();
+        return f.fn() == NativeFn.Verdict.ASSERT_EQUALS
+                // a TDS's flattened cells against a literal golden: compared as rows (asRows); otherwise each
+                // assertEquals overload its assertSameElements twin (the message, the formatted message, the message
+                // function: step 4's review, M1), the typer choosing it
+                ? java.util.Objects.requireNonNullElseGet(asRows(typed, call, f.side(), f.lets()),
+                        () -> EngineSubstitutes.call(typed.context(),
+                                com.legend.builtin.Pure.AT_ASSERTS_ASSERT_SAME_ELEMENTS, call.args(), call.pos()))
+                : f.fn() == NativeFn.Verdict.ASSERT ? assertOfEqualsOrderFree(typed, call)
+                : call;
+    }
+
+    /** {@code n} with each node of {@code by} (by identity) replaced by its value: a typed tree's generic replace. */
+    private static TypedSpec replaced(TypedSpec n, java.util.Map<TypedSpec, TypedSpec> by) {
+        TypedSpec r = by.get(n);
+        return r != null ? r : n.mapChildren(k -> replaced(k, by));
     }
 
     /**

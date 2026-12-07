@@ -40,7 +40,9 @@ final class FunctionBodyRows {
      * entries printed, no hash map keyed by identity (W1.5). */
     static String scopeId(TypedLambda lam) {
         // the lambda as its code wrote it: a call its edition chose printed as the call the code wrote, so the scope's
-        // name is the same in every edition the code is typed in, as its rows are (they record no function's name).
+        // name is the same in every edition the code is typed in. Its ROWS are not always (the backfill audit of
+        // 2026-12-07): they walk the edition's tree ({@link #rows}), which holds an argument an edition adds to a call
+        // (a word argument, Typer's edition rows) where the name drops it.
         // Until 2026-12-07 the raw typed text: legend-engine's toOneAsTheDatabase (B1a's row) named the same lambda
         // apart from lite's toOne (the door-parity lanes' move on #159, testAutoInferPKThroughExtend and its twin)
         String text = asWritten(lam).toString();

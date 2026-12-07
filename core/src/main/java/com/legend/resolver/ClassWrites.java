@@ -214,7 +214,7 @@ final class ClassWrites {
         Type.Column pkCol = columnOf(tableRow, pk);
         Type.Column keyCol = columnOf(rowType, key);
         ExprType one = ExprType.one(Type.Primitive.BOOLEAN);
-        TypedSpec eq = new TypedNativeCall(java.util.Objects.requireNonNull(callees.equal(),
+        TypedSpec eq = TypedNativeCall.mintedInside(java.util.Objects.requireNonNull(callees.equal(),
                 "resolver bug: no equal registration"), List.of(
                 new TypedPropertyAccess(new TypedVariable("_r", ExprType.one(rowType)), key,
                         new ExprType(keyCol.type(), keyCol.multiplicity())),
@@ -224,7 +224,7 @@ final class ClassWrites {
         // (a filter correlated with the table's row: the delete's own predicate reads it)
         TypedSpec found = new com.legend.compiler.spec.typed.TypedFilter(rows, match, rows.info(),
                 com.legend.compiler.spec.typed.TypedFilter.Stamp.CORRELATION);
-        TypedSpec some = new TypedNativeCall(callees.isNotEmpty(), List.of(found), one);
+        TypedSpec some = TypedNativeCall.mintedInside(callees.isNotEmpty(), List.of(found), one);
         return lambda("_t", tableRow, some, one);
     }
 

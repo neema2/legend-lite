@@ -594,7 +594,7 @@ final class Substitution {
             Type.Column tc0 = tRow.columns().get(0);
             String tv = "_tc";
             // (the equality tdsContains is defined by: the function's own -- lite's, or a door's)
-            TypedSpec eqT = new TypedNativeCall(eqCalleeOf(call.callee().id()),
+            TypedSpec eqT = TypedNativeCall.mintedInside(eqCalleeOf(call.callee().id()),
                     List.of(outer,
                             new TypedPropertyAccess(
                                     new TypedVariable(tv, new ExprType(
@@ -604,7 +604,7 @@ final class Substitution {
                                     new ExprType(tc0.type(),
                                             tc0.multiplicity()))),
                     new ExprType(Type.Primitive.BOOLEAN,
-                            Multiplicity.Bounded.ONE));
+                            Multiplicity.Bounded.ONE)).placedAs(call);
             TypedLambda tPred = new TypedLambda(List.of(tv),
                     List.of(eqT),
                     new ExprType(new Type.FunctionType(
@@ -615,8 +615,8 @@ final class Substitution {
                             Multiplicity.Bounded.ONE));
             TypedSpec tFiltered = new TypedFilter(tq.relation(), tPred,
                     tq.relation().info(), TypedFilter.Stamp.NONE /* constructed EXISTS equality; kind open, push 10 */);
-            return new TypedNativeCall(neCallee(),
-                    List.of(tFiltered), n.info());
+            return TypedNativeCall.mintedInside(neCallee(),
+                    List.of(tFiltered), n.info()).placedAs(call);
     }
 
     /** tdsContains CROSS-OPERATION form (task #78): the cross lambda's
@@ -683,8 +683,8 @@ final class Substitution {
                         Multiplicity.Bounded.ONE));
         TypedSpec tFiltered = new TypedFilter(tq.relation(), tPred,
                 tq.relation().info(), TypedFilter.Stamp.NONE /* constructed EXISTS equality; kind open, push 10 */);
-        return new TypedNativeCall(neCallee(),
-                List.of(tFiltered), n.info());
+        return TypedNativeCall.mintedInside(neCallee(),
+                List.of(tFiltered), n.info()).placedAs(call);
     }
 
     /** Substitute cross-lambda cell reads: {@code $a.getString(id)} — the
@@ -799,12 +799,12 @@ final class Substitution {
         var one = com.legend.compiler.element.type.Multiplicity.Bounded.ONE;
         ExprType boolOne =
                 new ExprType(Type.Primitive.BOOLEAN, one);
-        TypedNativeCall present = new TypedNativeCall(
-                target.regs().isNotEmptyCallee(), List.of(headRead), boolOne);
-        TypedNativeCall leafEmpty = new TypedNativeCall(
-                call.callee(), List.of(stripped), call.info(), null);
-        return new TypedNativeCall(target.regs().andCallee(),
-                List.of(present, leafEmpty), boolOne);
+        TypedNativeCall present = TypedNativeCall.mintedInside(
+                target.regs().isNotEmptyCallee(), List.of(headRead), boolOne).placedAs(call);
+        TypedNativeCall leafEmpty = TypedNativeCall.mintedInside(
+                call.callee(), List.of(stripped), call.info(), null).placedAs(call);
+        return TypedNativeCall.mintedInside(target.regs().andCallee(),
+                List.of(present, leafEmpty), boolOne).placedAs(call);
     }
 
     /** The chain with every explicit toOne()/first()/head-of-one wrapper
@@ -1108,7 +1108,7 @@ final class Substitution {
                                     new IllegalStateException("resolver bug:"
                                             + " in-subquery column '"
                                             + q.column() + "' missing"));
-                    TypedSpec eq = new TypedNativeCall(eqCalleeOf(mkey),
+                    TypedSpec eq = TypedNativeCall.mintedInside(eqCalleeOf(mkey),
                             List.of(new TypedPropertyAccess(
                                             new TypedVariable(qv, new ExprType(
                                                     qRow, Multiplicity.Bounded.ONE)),
@@ -1117,7 +1117,7 @@ final class Substitution {
                                                     qc.multiplicity())),
                                     rewrite(singletonNeedle(needle))),
                             new ExprType(Type.Primitive.BOOLEAN,
-                                    Multiplicity.Bounded.ONE));
+                                    Multiplicity.Bounded.ONE)).placedAs(mc);
                     TypedLambda qPred = new TypedLambda(List.of(qv),
                             List.of(eq),
                             new ExprType(new Type.FunctionType(
@@ -1128,8 +1128,8 @@ final class Substitution {
                                     Multiplicity.Bounded.ONE));
                     TypedSpec filtered = new TypedFilter(q.relation(), qPred,
                             q.relation().info(), TypedFilter.Stamp.NONE /* constructed EXISTS equality; kind open, push 10 */);
-                    return new TypedNativeCall(neCallee(),
-                            List.of(filtered), n.info());
+                    return TypedNativeCall.mintedInside(neCallee(),
+                            List.of(filtered), n.info()).placedAs(mc);
                 }
                 List<String> cp = coll
                         instanceof TypedPropertyAccess ? pathOf(coll, target.userVar()) : null;
@@ -1137,7 +1137,7 @@ final class Substitution {
                         && target.existsSubs().containsKey(cp.get(0))
                         && target.existsSubs().get(cp.get(0)).toMany()) {
                     return rewriteMembershipExists(
-                            target.existsSubs().get(cp.get(0)), cp.get(1), needle, mkey);
+                            target.existsSubs().get(cp.get(0)), cp.get(1), needle, mc);
                 }
                 // audit 23: a DEEPER to-many membership path must not fall
                 // to the generic walk (bare join = duplicated parents
@@ -1217,7 +1217,7 @@ final class Substitution {
                 boolean filteredHead = crossPath != null
                         && SyntheticHeads.isFiltered(crossPath.get(0));
                 return new TypedIf(
-                        new TypedNativeCall(neCallee(),
+                        TypedNativeCall.mintedInside(neCallee(),
                                 List.of(readInner),
                                 new ExprType(Type.Primitive.BOOLEAN,
                                         Multiplicity.Bounded.ONE)),
@@ -1521,7 +1521,7 @@ final class Substitution {
                 ? (b.upper() != null && b.upper() == 1 ? com.legend.compiler.element.type.Multiplicity.Bounded.ZERO_ONE
                         : new com.legend.compiler.element.type.Multiplicity.Bounded(0, b.upper()))
                 : applied.info().multiplicity();
-        return new com.legend.compiler.spec.typed.TypedIf(new TypedNativeCall(holdsAValue, List.of(m.source()),
+        return new com.legend.compiler.spec.typed.TypedIf(TypedNativeCall.mintedInside(holdsAValue, List.of(m.source()),
                 com.legend.compiler.element.type.ExprType.one(Type.Primitive.BOOLEAN)), applied,
                 java.util.Optional.empty(), new com.legend.compiler.element.type.ExprType(applied.info().type(),
                         answered));
@@ -1808,7 +1808,7 @@ final class Substitution {
                 pkVals.add(pkLiteral(m.values().iterator().next()));
             }
             Type valT = pkVals.get(0).info().type();
-            return new TypedNativeCall(java.util.Objects.requireNonNull(
+            return TypedNativeCall.mintedInside(java.util.Objects.requireNonNull(
                     target.regs().inCallee()),
                     List.of(pkColRead(soleKey), new com.legend.compiler.spec
                             .typed.TypedCollection(pkVals,
@@ -1828,13 +1828,13 @@ final class Substitution {
         for (Map<String, Object> m : pkMaps) {
             TypedSpec conj = null;
             for (var e : m.entrySet()) {
-                TypedSpec eq = new TypedNativeCall(eqCallee(),
+                TypedSpec eq = TypedNativeCall.mintedInside(eqCallee(),
                         List.of(pkColRead(e.getKey()),
                                 pkLiteral(e.getValue())), bool1);
                 conj = conj == null ? eq
-                        : new TypedNativeCall(and, List.of(conj, eq), bool1);
+                        : TypedNativeCall.mintedInside(and, List.of(conj, eq), bool1);
             }
-            orAll = orAll == null ? conj : new TypedNativeCall(or,
+            orAll = orAll == null ? conj : TypedNativeCall.mintedInside(or,
                     List.of(orAll, java.util.Objects.requireNonNull(conj)),
                     bool1);
         }
@@ -1937,7 +1937,7 @@ final class Substitution {
             return read;
         }
         return new TypedIf(
-                new TypedNativeCall(neCallee(), List.of(read),
+                TypedNativeCall.mintedInside(neCallee(), List.of(read),
                         new ExprType(Type.Primitive.BOOLEAN,
                                 Multiplicity.Bounded.ONE)),
                 read,
@@ -1958,6 +1958,10 @@ final class Substitution {
     }
 
     private TypedSpec rewrite(TypedSpec n) {
+        // a call whose value the core does not compute passes through, as StoreResolver.resolveNode passes it
+        if (com.legend.compiler.spec.NoValueOfTheCores.of(n)) {
+            return n;
+        }
         // AGGREGATE over a to-many navigation (identity-registered by the
         // demand scan): the whole call reads its grouped-subselect column —
         // same ExprType as the node it replaces (discipline, plan risk #1).
@@ -2332,7 +2336,7 @@ final class Substitution {
 
     /** {@code isNotEmpty(witness(fqn))} — the row's type test. */
     private TypedSpec witnessTest(String fqn) {
-        return new TypedNativeCall(neCallee(),
+        return TypedNativeCall.mintedInside(neCallee(),
                 List.of(assocLeaf(SUBTYPE_KEY + fqn,
                         com.legend.model.ClassMapping.memberWitness())),
                 new ExprType(Type.Primitive.BOOLEAN, Multiplicity.Bounded.ONE));
@@ -2836,7 +2840,7 @@ final class Substitution {
     }
 
     private TypedSpec rewriteMembershipExists(ExistsSub ex, String leaf,
-            TypedSpec needle, com.legend.model.FunctionId membership) {
+            TypedSpec needle, TypedNativeCall membership) {
         TypedLambda cond = ex.orientedCond();
         String pVar = cond.parameters().get(0);
         String tVar = cond.parameters().get(1);
@@ -2869,9 +2873,11 @@ final class Substitution {
                     + "' has no binding in mapping '" + target.mappingFqn()
                     + "' (membership crossing leaf)", ex.targetClassFqn());
         }
-        TypedSpec eq = new TypedNativeCall(eqCalleeOf(membership),
+        // the equality the membership stands for, placed where the membership was: the EXISTS is where its SQL sits,
+        // not where its code runs (the placement pass's audit, BLOCKER 1, 2026-12-07)
+        TypedSpec eq = TypedNativeCall.mintedInside(eqCalleeOf(membership.callee().id()),
                 List.of(leafBinding, rewrite(singletonNeedle(needle))),
-                new ExprType(Type.Primitive.BOOLEAN, Multiplicity.Bounded.ONE));
+                new ExprType(Type.Primitive.BOOLEAN, Multiplicity.Bounded.ONE)).placedAs(membership);
         TypedLambda memberPred = new TypedLambda(List.of(ex.targetRowVar()),
                 List.of(eq), predType);
         TypedSpec exPipe = widenForCorr(ex.targetPipeline(), corr);
@@ -2881,8 +2887,8 @@ final class Substitution {
                         com.legend.compiler.spec.typed.TypedFilter
                                 .Stamp.CORRELATION),
                 memberPred, exPipe.info(), TypedFilter.Stamp.NONE /* member predicate */);
-        return new TypedNativeCall(neCallee(), List.of(rel),
-                new ExprType(Type.Primitive.BOOLEAN, Multiplicity.Bounded.ONE));
+        return TypedNativeCall.mintedInside(neCallee(), List.of(rel),
+                new ExprType(Type.Primitive.BOOLEAN, Multiplicity.Bounded.ONE)).placedAs(membership);
     }
 
     /** The {@code $p.head.leaf} read inside a boolean leaf whose head is
@@ -3227,9 +3233,9 @@ final class Substitution {
                 ? target.regs().andCallee() : target.regs().orCallee();
         TypedSpec out = branches.get(0);
         for (int i = 1; i < branches.size(); i++) {
-            out = new TypedNativeCall(
+            out = TypedNativeCall.mintedInside(
                     java.util.Objects.requireNonNull(fold, "fold callee"),
-                    List.of(out, branches.get(i)), call.info());
+                    List.of(out, branches.get(i)), call.info()).placedAs(call);
         }
         return out;
     }
@@ -3253,7 +3259,7 @@ final class Substitution {
     private TypedSpec boolFold(List<TypedSpec> conj, TypedFunction callee) {
         TypedSpec out = conj.get(0);
         for (int i = 1; i < conj.size(); i++) {
-            out = new TypedNativeCall(callee, List.of(out, conj.get(i)),
+            out = TypedNativeCall.mintedInside(callee, List.of(out, conj.get(i)),
                     new ExprType(Type.Primitive.BOOLEAN,
                             Multiplicity.Bounded.ONE));
         }

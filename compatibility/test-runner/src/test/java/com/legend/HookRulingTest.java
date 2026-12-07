@@ -178,6 +178,15 @@ class HookRulingTest {
                             refused.getMessage());
                 }
             }
+            // ONE definition of a door's own judge (the backfill fixes, 2026-12-07, the build audit's SHOULD-FIX 3): the
+            // options the door MAKES for a run (its base, ExecuteOptions.recording at a compatibility door, dressed) plan
+            // the judge the door names for none (the narrow audit of 5109ebda, N1: tied to dressed(NONE) until then, the
+            // same derivation on both sides; recording's HOST is the one other statement of it, below the door)
+            for (com.legend.compat.Harness harness : com.legend.compat.Harness.values()) {
+                assertEquals(door.judge(null), door.options(harness, new com.legend.compat.RawLedger.Recorder(),
+                        com.legend.executionplan.DataStores.none()).judgeMode(),
+                        door.value() + "'s options' own judge for " + harness);
+            }
             if (compatibility) {
                 assertEquals(com.legend.testplan.PlanningOptions.JudgeMode.HOST, door.judge(null),
                         door.value() + "'s door's own judge");
@@ -192,8 +201,15 @@ class HookRulingTest {
                         IllegalArgumentException refused = assertThrows(IllegalArgumentException.class,
                                 () -> options.withJudgeMode(judge), door.value() + "'s options took the " + judge
                                         + " judge for " + harness);
-                        assertTrue(refused.getMessage().contains("the host judge is compatibility's only judge"),
+                        assertTrue(refused.getMessage().contains("judge: this run's door allows [HOST]"),
                                 refused.getMessage());
+                        // and in the other order: options asking another judge, dressed by the door, are refused by
+                        // name, never replaced by the door's one judge (the backfill audit of 2026-12-07)
+                        IllegalArgumentException dressed = assertThrows(IllegalArgumentException.class,
+                                () -> door.dressed(com.legend.testdoor.ExecuteOptions.NONE.withJudgeMode(judge), harness),
+                                door.value() + "'s door dressed the " + judge + " judge for " + harness);
+                        assertTrue(dressed.getMessage().contains("judge: this run's door allows [HOST]"),
+                                dressed.getMessage());
                     }
                 }
             }

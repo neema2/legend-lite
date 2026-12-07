@@ -878,12 +878,21 @@ public final class NativeFn {
 
         /** The routine implementing a lifted qualified-property callee, or empty. */
         public static Optional<JavaRoutine> ofDerived(@com.legend.base.Nullable String liftedFqn) {
+            return liftedFqn == null ? Optional.empty() : Optional.ofNullable(BY_DERIVED.get(liftedFqn));
+        }
+
+        /** Each lifted qualified property to the first routine that implements it (a map since the placement-pass
+         *  build, 2026-12-07, which asks of every node of a resolved tree: a scan of {@code values()} until then). */
+        private static final Map<String, JavaRoutine> BY_DERIVED = byDerived();
+
+        private static Map<String, JavaRoutine> byDerived() {
+            Map<String, JavaRoutine> m = new java.util.LinkedHashMap<>();
             for (JavaRoutine r : values()) {
-                if (r.implementedDerived != null && r.implementedDerived.equals(liftedFqn)) {
-                    return Optional.of(r);
+                if (r.implementedDerived != null) {
+                    m.putIfAbsent(r.implementedDerived, r);
                 }
             }
-            return Optional.empty();
+            return java.util.Collections.unmodifiableMap(m);
         }
 
         private static final Map<com.legend.model.FunctionId, JavaRoutine> BY_ID = indexById(values());

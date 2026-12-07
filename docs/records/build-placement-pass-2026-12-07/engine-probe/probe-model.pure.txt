@@ -1,0 +1,2 @@
+###Pure
+Class p::A { n: Integer[1]; }

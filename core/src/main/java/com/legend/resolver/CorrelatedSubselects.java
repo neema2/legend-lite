@@ -1175,9 +1175,9 @@ private static boolean referencesVar(TypedSpec n, String var) {
             }
             reduceArgs.add(extra);
         }
-        TypedSpec reduceCall = new com.legend.compiler.spec.typed
-                .TypedNativeCall(d.node().callee(), reduceArgs,
-                d.node().info());
+        TypedSpec reduceCall = com.legend.compiler.spec.typed
+                .TypedNativeCall.mintedInside(d.node().callee(), reduceArgs,
+                d.node().info()).placedAs(d.node());
         TypedLambda reduce = new TypedLambda(List.of(yv),
                 List.of(reduceCall),
                 new ExprType(
@@ -2302,7 +2302,7 @@ static void scanLambda(TypedLambda lambda, Set<List<String>> out) {
                         com.legend.compiler.element.type
                                 .Multiplicity.Bounded.ZERO_ONE));
         return new TypedLambda(List.of("v_stw"),
-                List.of(new TypedNativeCall(isNotEmpty, List.of(wRead), bool1)),
+                List.of(TypedNativeCall.mintedInside(isNotEmpty, List.of(wRead), bool1)),
                 new ExprType(new Type.FunctionType(
                         List.of(new Type.Param(navCt,
                                 com.legend.compiler.element.type

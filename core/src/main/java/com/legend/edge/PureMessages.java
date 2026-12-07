@@ -105,7 +105,8 @@ public final class PureMessages {
      *  words them, after its position. A code upstream has no sentence for is worded by lite's catalog, ONE ruled
      *  mapping (Q3 = B, the user, 2026-11-20 ~16:40: compile errors keep lite's words where upstream has none). */
     public static String upstream(com.legend.error.ErrorRecord record) {
-        return record.sentence((code, values) -> switch (code) {
+        java.util.List<String> values = record.values();
+        return record.wrapped(switch (record.code()) {
             case com.legend.error.CompileKind k -> upstream(k, values);
             // a run's error with no site: the catalog's sentence (a load's refused file legend-engine's, FILE_TOO_LARGE)
             case com.legend.error.ErrorKind k -> k.sentence(values);

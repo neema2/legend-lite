@@ -65,44 +65,20 @@ public final class FramePlanner {
         return chain -> BodyPlanner.bare(chain, letPrefix, specs, fc.env());
     }
 
-    /** THE PLAN AN EXECUTE RUNS: the {@code executionPlan(...)} build {@code execute} executes, where the planner's
-     *  plan-execute normalization plans it as its query ({@link #chain}), else null. The one predicate for it: {@link
-     *  #chain} plans the build it names and refuses the rest, {@link #relationRooted} reads its query, and the refusal
-     *  after inlining ({@link StepAfterInlining#checked}) leaves exactly it unrefused. The plan argument is the build,
-     *  written in place or bound by one of {@code letPrefix}'s lets; the values are none, written or bound by a let (a
-     *  helper's parametersValues parameter bound to [] at the call): binding values is not planned. {@code execute} is
-     *  a call of {@code meta::pure::executionPlan::execute}. (Until the audit of build 3 of the one-edition program, its
-     *  fix F3, 2026-12-04, the normalization and the refusal each decided it: the refusal skipped a build written in
-     *  place whatever its values, and the normalization walled the rest with messages of its own.) Its first half is
-     *  {@link #executedBuild}: a build executed WITH values is refused by a sentence of its own, lite's gap and no ruled
-     *  refusal ({@link StepAfterInlining#planValuesNotBound}; the second audit of build 3's fixes, its item 2,
-     *  2026-12-04). */
-    static @Nullable TypedNativeCall executedPlan(TypedNativeCall execute, List<TypedSpec> letPrefix) {
-        TypedNativeCall build = executedBuild(execute, letPrefix);
-        // and its values none, written or bound by a let
-        boolean noValues = execute.args().size() < 2 || Lets.bound(execute.args().get(1), letPrefix)
-                instanceof TypedCollection values && values.elements().isEmpty();
-        return build != null && noValues ? build : null;
-    }
-
-    /** The {@code executionPlan(...)} build {@code execute} executes, written in place or bound by one of
-     *  {@code letPrefix}'s lets, whatever its values; else null. */
-    static @Nullable TypedNativeCall executedBuild(TypedNativeCall execute, List<TypedSpec> letPrefix) {
-        return !execute.args().isEmpty() && Lets.bound(execute.args().get(0), letPrefix) instanceof TypedNativeCall build
-                && PlatformTypes.EXECUTION_PLAN.equals(build.callee().qualifiedName()) ? build : null;
-    }
+    // (executedPlan and executedBuild, the one predicate for the plan an execute runs: compiler.spec.NoValueOfTheCores
+    // since the audit of the placement-pass build, 2026-12-07, beside the one refusal that reads it)
 
     /** Whether the frame {@code ec} binds is RELATION-rooted (its value a relation or a TDS: one TDS in its values
      *  envelope, the fact {@link FrameChain#relationRooted} carries), decided from the query lambda's typed root
      *  without building the chain (the test-is-the-product plan's M9b audit, F5: the body-class rule asks it of every
      *  frame before any plan); null where the shape is not one {@link #chain} builds (no zero-argument lambda at the
-     *  query position, a plan-execute whose build {@link #executedBuild} does not name), which a rule leaves to the run's
+     *  query position, a plan-execute whose build {@code NoValueOfTheCores.executedBuild} does not name), which a rule leaves to the run's
      *  own refusal at the let's turn; a build executed with values is read as one is without (its refusal, by a sentence of
      *  its own, is the planner's: {@link #chain}). The string entry is never relation-rooted (its value one string). */
     public static @Nullable Boolean relationRooted(TypedNativeCall ec, List<TypedSpec> letPrefix,
             SpecCompiler specs) {
         if (PlatformTypes.EXECUTION_PLAN_EXECUTE.equals(ec.callee().qualifiedName())) {
-            TypedNativeCall pb = executedBuild(ec, letPrefix);
+            TypedNativeCall pb = com.legend.compiler.spec.NoValueOfTheCores.executedBuild(ec, letPrefix);
             if (pb == null) {
                 return null;
             }
@@ -130,10 +106,13 @@ public final class FramePlanner {
         // it does not consume by the plan's sentence (NativeFn.PLAN_NOT_A_VALUE; register S427's until the audit of
         // build 3's follow-ups, F-3)
         if (PlatformTypes.EXECUTION_PLAN_EXECUTE.equals(ec.callee().qualifiedName())) {
-            TypedNativeCall pb = executedPlan(ec, letPrefix);
+            TypedNativeCall pb = com.legend.compiler.spec.NoValueOfTheCores.executedPlan(ec, letPrefix);
             if (pb == null) {
-                throw executedBuild(ec, letPrefix) != null ? StepAfterInlining.planValuesNotBound()
-                        : StepAfterInlining.refusalOf(ec);
+                // live: the refusal after the placement pass leaves an execute whose plan is no build it can read (a
+                // function's parameter, say) to this, the place that plans the plan an execute runs
+                throw com.legend.compiler.spec.NoValueOfTheCores.executedBuild(ec, letPrefix) != null
+                        ? com.legend.compiler.spec.NoValueOfTheCores.planValuesNotBound()
+                        : com.legend.compiler.spec.NoValueOfTheCores.refusalOf(ec);
             }
             ec = pb;
         }

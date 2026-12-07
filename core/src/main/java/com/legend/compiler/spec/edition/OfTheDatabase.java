@@ -38,26 +38,19 @@ public final class OfTheDatabase {
         return java.util.Collections.unmodifiableMap(m);
     }
 
-    /** {@code n} with each function whose answer depends on the database settled for {@code database} (null: no single
-     *  database), asked only where such a function stands -- lite's code has none, and is never asked (the audit of the
-     *  proof, B7: a runtime the planner cannot place on one database must not fail lite's planning here).
-     *  {@code written}: the execution flags the statement's code wrote (L4's flags, 2026-12-03, census C16c and C25:
-     *  a fact of the program, read by the planner; until then the lowering selected a rule by the flag). */
-    public static TypedSpec settle(TypedSpec n, java.util.function.Supplier<@Nullable DatabaseType> database,
+    // (settle, the planner's walk of a resolved statement settling each such function for its database: folded into
+    // the one pass after store resolution, EditionPass, 2026-12-07, the venue spike -- its step on one call below)
+
+    /** {@code c}, a call inside a store query, settled for {@code database} and the flags its statement's code wrote:
+     *  {@link EditionPass}'s inside branch (the venue spike, 2026-12-07). */
+    static TypedSpec settledCall(TypedNativeCall c, java.util.function.Supplier<@Nullable DatabaseType> database,
             java.util.Set<com.legend.platform.Feature> written, ModelContext ctx) {
         if (WHERE.isEmpty()) {
-            return n;
-        }
-        TypedSpec kids = n.mapChildren(k -> settle(k, database, written, ctx));
-        if (!(kids instanceof TypedNativeCall c)) {
-            return kids;
+            return c;
         }
         TypedNativeCall flagged = flagged(c, written, ctx);
         EditionRows.DatabaseRow w = WHERE.get(flagged.callee().id());
-        if (w == null) {
-            return flagged;
-        }
-        return settled(flagged, w, database.get(), ctx);
+        return w == null ? flagged : settled(flagged, w, database.get(), ctx);
     }
 
     /** {@code c} as the flags its statement's code wrote make it, inside a store query (where an "as the database"

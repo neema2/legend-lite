@@ -57,7 +57,8 @@ final class SubQueryLift {
             Map<String, TypedSpec> letBindings,
             java.util.function.Predicate<TypedSpec> storeRooted, boolean underLambda,
             StampedCode outside) {
-        if (n instanceof com.legend.compiler.spec.typed.TypedFrom) {
+        if (n instanceof com.legend.compiler.spec.typed.TypedFrom || com.legend.compiler.spec.NoValueOfTheCores.of(n)) {
+            // (a call whose value the core does not compute passes through as it is, NoValueOfTheCores)
             // a from() carries its OWN mapping/runtime context: its
             // subqueries lift when the resolver reaches it (the TypedFrom
             // arm lifts under fromContext) — never under the enclosing
@@ -94,8 +95,8 @@ final class SubQueryLift {
             // row: [NOT] EXISTS over the query resolved as a relation (the
             // lowerer's relation-predicate family) — the engine's
             // isEmpty/isNotEmpty over the fetched instances
-            return new TypedNativeCall(ec.callee(), List.of(resolveExistsRelation(
-                    ec.args().get(0), context, ctx, specs, letBindings, outside)), ec.info(), null);
+            return TypedNativeCall.mintedInside(ec.callee(), List.of(resolveExistsRelation(
+                    ec.args().get(0), context, ctx, specs, letBindings, outside)), ec.info(), null).placedAs(ec);
         }
         boolean nowUnder = underLambda || n instanceof TypedLambda;
         return SyntheticHeads.rebuildChildren(n,
@@ -240,7 +241,7 @@ final class SubQueryLift {
                 m, r, context.chainMappings(), context.jsonSources()), proj.info());
         TypedSpec resolved = new StoreResolver(ctx, specs, outside)
                 .withLetBindings(letBindings)
-                .resolve(List.of(wrapped), null).get(0);
+                .resolveNested(List.of(wrapped), null).get(0);
         while (resolved instanceof TypedFrom fr) {
             resolved = fr.source();
         }
@@ -277,7 +278,7 @@ final class SubQueryLift {
                 m, r, context.chainMappings(), context.jsonSources()), proj.info());
         TypedSpec resolved = new StoreResolver(ctx, specs, outside)
                 .withLetBindings(letBindings)
-                .resolve(List.of(wrapped), null).get(0);
+                .resolveNested(List.of(wrapped), null).get(0);
         while (resolved instanceof TypedFrom fr) {
             resolved = fr.source();
         }
@@ -321,7 +322,7 @@ final class SubQueryLift {
                 m, r, context.chainMappings(), context.jsonSources()), proj.info());
         TypedSpec resolved = new StoreResolver(ctx, specs, outside)
                 .withLetBindings(letBindings)
-                .resolve(List.of(wrapped), null).get(0);
+                .resolveNested(List.of(wrapped), null).get(0);
         while (resolved instanceof TypedFrom fr) {
             resolved = fr.source();
         }

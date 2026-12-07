@@ -212,7 +212,20 @@ class CoreContractLedgerTest {
     // 1,397 -> 1,395 (2026-12-06, the PlanStyle build's audit fixes, 4b; a shrink): HarnessDoor's and the tests'
     // overlays gone with the overlay at the door's admit (TypedQuery#withConnectionData and Target#objectReferenceName
     // no longer called from outside the core)
-    static final int CONTRACT_MEMBERS = 1395;
+    // 1,398 -> 1,396 (2026-12-07, the backfill audit of #157, a shrink; on its own branch, beside the PlanStyle build):
+    // ProductStatements#handleRefused and Prepared$Handle#type() out -- the side's planner (SidePlanner#staged, already
+    // in the contract) refuses a handle itself, so the test runner no longer reaches the refusal or reads the handle's
+    // type (760f9513 had raised this pin 1,399 -> 1,400 for that reach without the user's word)
+    // 1,395 -> 1,393 (2026-12-07, landing train 1: the backfill build merged onto main; measured on the
+    // merged tree, both shrinks together)
+    // 1,395 -> 1,394 (the placement-pass build, 2026-12-07, on its own branch, merged onto main's 1,395; its own 1,398 -> 1,397, a shrink): StepAfterInlining#checked out -- the test runner's
+    // body driver no longer refuses a helper's side before store resolution; the one refusal runs after the placement
+    // pass, where the planner resolves the side (BodyPlanner#stagedSide)
+    // 1,393 -> 1,392 (2026-12-07, landing train 1: the placement-pass build merged; measured on the merged tree, a shrink)
+    // 1,395 -> 1,399 (2026-12-07, the one-seam goal's deletes build, item 5, ordered-asserts-as-data, RULED by the user, 2026-12-07 ~11:25Z: "Keep item 5" (a growth): the order rule answers its order-dependent asserts as data, so legend-engine's test-body door (compat.UpstreamTestBodies) reads OrderedAsserts#found and the record's call(), fn(), side() and lets() in, OrderedAsserts#rewrite (the walk with the deleted AtAssert callback) out)
+    // 1,392 -> 1,396 (2026-12-07, landing train 1: the deletes build merged; measured on the merged tree -- its item 5's ruled
+    // rise, +4, with the shrinks above)
+    static final int CONTRACT_MEMBERS = 1396;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured
      *  2026-11-30, as above: 240 (of 442 test-only units in all: the count 5 research's 769, less the collector's and
@@ -283,7 +296,8 @@ class CoreContractLedgerTest {
     // claude/c07-wip-z7trsb, which replaces item 24's "net doors unchanged"): the test planner's reading of a seed's raw
     // text into the tree -- setup.CsvSeed$Step$Sql#writtenFor and CsvSeed$Step$Values#<init> in; PlanStyle#withWriters
     // out, the plan style's writers deleted
-    static final int TEST_ONLY_DOORS = 255;
+    // 255 -> 259 (2026-12-07, the one-seam goal's deletes build, item 5, ordered-asserts-as-data, RULED by the user, 2026-12-07 ~11:25Z: "Keep item 5" (a growth): the order rule answers its order-dependent asserts as data, so legend-engine's test-body door (compat.UpstreamTestBodies) reads OrderedAsserts#found and the record's call(), fn(), side() and lets() in, OrderedAsserts#rewrite (the walk with the deleted AtAssert callback) out)
+    static final int TEST_ONLY_DOORS = 259;
 
     static final Set<String> MACHINERY_PACKAGES = Set.of("com.legend.testplan", "com.legend.testexec",
             "com.legend.testexecutionplan", "com.legend.test", "com.legend.testdoor", "com.legend.probe");
