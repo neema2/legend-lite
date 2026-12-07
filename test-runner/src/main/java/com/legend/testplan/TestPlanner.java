@@ -102,7 +102,7 @@ public final class TestPlanner {
             return host;
         }
         TestPlan both = new TestPlan(List.of(), List.of(new TestPlan.Isolated(host, database)),
-                TestPlan.Judge.AGREEMENT, java.util.Map.of(), host.answersLastVerdict(),
+                TestPlan.Judge.AGREEMENT, host.answersLastVerdict(),
                 host.session(), host.facts());
         // run as read back from its JSON (F1), as each half was
         return com.legend.testexecutionplan.TestPlanJson.readBack(both);
@@ -209,7 +209,7 @@ public final class TestPlanner {
             // the body as the test planner writes it for the product planner: the host judge's asserts as statements
             // whose answers their verdicts read (piece 2's spike)
             plan = TestDoor.planned(typed, runtimeFqn, options.features(), placed, systemRouted, options.stores(),
-                    options.edge(), facts, options.catalogPreloaded());
+                    facts, options.catalogPreloaded());
         }
         // the caller's sink for an answer a statement sends is asked for before anything is sent, as the walk asks
         // for it before its last statement runs (M5f's audit S1: a caller may refuse the shape); a constant's when the

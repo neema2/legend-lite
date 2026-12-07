@@ -10,12 +10,14 @@ import com.legend.testexecutionplan.AssertListener;
  * The seam a caller instruments a {@link PureTestRunner} through. Every
  * method has a no-op default: a user running their own tests attaches
  * nothing; the corpus harness attaches its referee (the replay referee, the
- * H2 mirror), its raw-SQL recorder and its strength census here — and
- * nowhere else. The runner owns the judgment; the observer only watches.
+ * H2 mirror) and its strength census here — and nowhere else. The runner
+ * owns the judgment; the observer only watches.
  *
- * <p>The assert events ({@link #verdict}, {@link #declined}, {@link #refereed})
- * are forwarded exactly as the platform reports them, after the runner has
- * recorded them for its own result.
+ * <p>The assert events ({@link #verdict}) are forwarded exactly as the
+ * platform reports them, after the runner has recorded them for its own
+ * result. (declined and refereed, the referee's reports forwarded: deleted
+ * with them, the referee spike of 2026-12-07 -- the referee reports to its
+ * own harness.)
  */
 public interface TestObserver extends AssertListener {
 
@@ -58,8 +60,7 @@ public interface TestObserver extends AssertListener {
     default void bodyFailed(com.legend.exec.Sessions.Session conn, boolean effectful) {
     }
 
-    /** The test finished on a shared session with {@code options}' recorder
-     *  holding everything it executed — the caller's seed ledger reads it. */
+    /** The test finished, on a shared session or not, with {@code options}. */
     default void bodyFinished(PureTests.TestCase test, boolean shared, ExecuteOptions options) {
     }
 

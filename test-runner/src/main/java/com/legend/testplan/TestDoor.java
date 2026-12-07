@@ -39,18 +39,8 @@ public final class TestDoor {
         return planned(body, runtime, features);
     }
 
-    /** A statement the raw-SQL ledger records once it ran: the text the walk records (the referee's spelling) and
-     *  whether it answered rows (M5: the referee mirrors the ledger to replay the golden SQL of later bodies). */
-    public record Recorded(String text, boolean query) {
-    }
-
-    /** An effect step beside the plan: its statements' ledger texts in order, recorded once the step ran (a step
-     *  that fails records nothing: its failure is the database's own error, P1, 2026-11-07). */
-    public record Effect(List<Recorded> statements) {
-        public Effect {
-            statements = List.copyOf(statements);
-        }
-    }
+    // (Recorded and Effect, the raw-SQL ledger's texts of an effect step beside the plan: deleted with the ledger, the
+    // referee spike of 2026-12-07 -- the referee reads the plan's own steps at its hearing)
 
     /**
      * A body's asserts, each planned by its judge before the program is (the test-is-the-product plan's M6, brief B3):
@@ -175,7 +165,7 @@ public final class TestDoor {
     public static TestPlan planned(TypedQuery body, String runtime, Set<Feature> features, Asserts asserts,
             boolean systemRouted) {
         return planned(body, runtime, features, asserts, systemRouted, com.legend.executionplan.DataStores.none(),
-                com.legend.testexecutionplan.NoEdge.NONE, TestPlanner.facts(body));
+                TestPlanner.facts(body));
     }
 
     /** {@link #planned(TypedQuery, String, Set, Asserts, boolean)} with the stores a CSV load's file is read from at
@@ -184,33 +174,30 @@ public final class TestDoor {
     public static TestPlan planned(TypedQuery body, String runtime, Set<Feature> features, Asserts asserts,
             boolean systemRouted,
             com.legend.executionplan.DataStores stores,
-            com.legend.testexecutionplan.Edge edge,
             com.legend.testexecutionplan.BodyFacts facts) {
-        return planned(body, runtime, features, asserts, systemRouted, stores, edge, facts, false);
+        return planned(body, runtime, features, asserts, systemRouted, stores, facts, false);
     }
 
     /** {@link #planned(TypedQuery, String, Set, Asserts, boolean, com.legend.executionplan.DataStores,
-     *  com.legend.testexecutionplan.Edge, com.legend.testexecutionplan.BodyFacts)};
+     *  com.legend.testexecutionplan.BodyFacts)};
      *  {@code catalogPreloaded}: CONNECTION DATA -- the session's database already holds the system catalog with the
      *  body's model's rows, committed by its runner's preload (2026-12-01, the corpus's), so the program names that
      *  catalog and places no registration of the model's rows ({@code ProgramKinds.catalogPreloaded}). */
     public static TestPlan planned(TypedQuery body, String runtime, Set<Feature> features, Asserts asserts,
             boolean systemRouted,
             com.legend.executionplan.DataStores stores,
-            com.legend.testexecutionplan.Edge edge,
             com.legend.testexecutionplan.BodyFacts facts,
             boolean catalogPreloaded) {
         // the body as the test planner WRITES it: a host judge's asserts as statements whose answers their verdicts
         // read (piece 2A's spike); any other judge's as given
         Written written = asserts instanceof HostAsserts host ? host.write(body) : Written.asGiven(body, asserts);
-        return planned(written, runtime, features, asserts, systemRouted, stores, edge, facts, catalogPreloaded);
+        return planned(written, runtime, features, asserts, systemRouted, stores, facts, catalogPreloaded);
     }
 
     /** {@link #planned}, over the body as the test planner wrote it ({@link Written}). */
     static TestPlan planned(Written written, String runtime, Set<Feature> features, Asserts given,
             boolean systemRouted,
             com.legend.executionplan.DataStores stores,
-            com.legend.testexecutionplan.Edge edge,
             com.legend.testexecutionplan.BodyFacts facts,
             boolean catalogPreloaded) {
         TypedQuery body = written.body();
@@ -233,24 +220,9 @@ public final class TestDoor {
                 case PlannedStep.Extension e -> kinds.extension(e.handle());
             });
         }
-        Map<Integer, Effect> effects = byStep(planned, kinds.effects());
-        Map<Integer, java.util.function.Supplier<com.legend.setup.LoadSteps>> seeds = byStep(planned, kinds.seeds());
-        // the ledger texts are the compatibility edge's to plan, by the step's index (the plan-as-data design's step 8,
-        // 2.7: a recorder implies the compatibility rules); a run whose hook records no ledger (the product's NoEdge)
-        // plans none
-        Map<Integer, List<com.legend.testexecutionplan.Extension>> byStep = new LinkedHashMap<>();
-        if (edge.records()) {
-            unseededLoads(planned, seeds);
-            effects.forEach((i, e) -> byStep.put(i, edge.effect(e.statements().stream().map(Recorded::text).toList(),
-                    e.statements().stream().map(Recorded::query).toList())));
-            seeds.forEach((i, copy) -> {
-                com.legend.setup.LoadSteps referee = copy.get();
-                byStep.put(i, edge.seed(referee.steps(), referee.content()));
-            });
-            // (legend-pure's words of the raise sites, recorded at planning and filed at the step that sends their
-            // statement (K10): gone with stage B's B1, 2026-11-20 -- the edge words a raise after the run, from its
-            // site's record)
-        }
+        // (the ledger texts the compatibility edge planned by the step's index, a seed's referee's copy and an effect's
+        // texts in the referee's spelling: deleted with the ledger, the referee spike of 2026-12-07 -- no step of the
+        // test plan carries a second rendering; the referee reads the plan's own steps at its hearing)
         // whether the body's last statement is an assert, whose verdict is then the body's answer: a fact of the plan
         // (the slice 2 invariant audit's hole 3, 2026-11-08)
         boolean answersLastVerdict = written.answersLastVerdict();
@@ -258,7 +230,7 @@ public final class TestDoor {
         // door planned it beside the plan until then)
         // the body's facts, stated over the body as its caller gave it, before any rewrite (C5-J item 2, 2026-11-15;
         // the C5-J audit's SHOULD 1: the record the test door's facts state, TestPlanner.plan)
-        TestPlan plan = new TestPlan(program.parameters(), steps, asserts.judge(), byStep, answersLastVerdict,
+        TestPlan plan = new TestPlan(program.parameters(), steps, asserts.judge(), answersLastVerdict,
                 PlanMaker.repeatableTarget(body.context(), runtime), facts);
         return plan;
     }
@@ -266,38 +238,6 @@ public final class TestDoor {
     // (answerSizeWords, the body's answer's refusal of no rows worded at planning: deleted with stage B's B1, 2026-11-20, errors as records
     // -- the run raises the refusal as its record, SideShapes.holding)
 
-    /**
-     * Under the compatibility edge, every load step of the body's program is a seed the test planner planned texts for
-     * ({@code TestKinds.seeds}), which the edge's ledger records; one with none is refused by name, since it would fail
-     * the run at it. The graph's system store's load is no body's, and the ledger records none of it, as at the run.
-     * (A {@code data:} payload's session table, recorded as nothing, went with the JSON pass, 2026-11-11: a payload is
-     * bound or inline.)
-     */
-    private static void unseededLoads(List<PlannedStep> steps,
-            Map<Integer, java.util.function.Supplier<com.legend.setup.LoadSteps>> seeds) {
-        for (int i = 0; i < steps.size(); i++) {
-            if (steps.get(i) instanceof PlannedStep.Product p && p.node() instanceof ExecutionPlan.Load u
-                    && !(u.target().database() instanceof ExecutionPlan.Database.System) && !seeds.containsKey(i)) {
-                throw new IllegalStateException("a load step of the test door's plan (" + u.identity() + ") is not a"
-                        + " seed the edge's ledger records");
-            }
-        }
-    }
-
-    /** {@code beside}, keyed by the step it rides, re-keyed by the step's place in {@code steps}; a step the library
-     *  planned that is not one of them is refused by name (its texts would never reach the ledger). */
-    private static <T> Map<Integer, T> byStep(List<PlannedStep> steps, Map<ExecutionPlan.Node, T> beside) {
-        Map<Integer, T> byIndex = new LinkedHashMap<>();
-        for (int i = 0; i < steps.size(); i++) {
-            T texts = steps.get(i) instanceof PlannedStep.Product p ? beside.get(p.node()) : null;
-            if (texts != null) {
-                byIndex.put(i, texts);
-            }
-        }
-        if (byIndex.size() != beside.size()) {
-            throw new IllegalStateException(beside.size() - byIndex.size() + " effect or seed step(s) of the test"
-                    + " door's plan are not in its sequence: their ledger texts have no step to ride");
-        }
-        return byIndex;
-    }
+    // (unseededLoads and byStep, every load step of the body's program a seed the ledger recorded and the ledger texts
+    // re-keyed by step: deleted with the ledger, the referee spike of 2026-12-07)
 }

@@ -97,11 +97,9 @@ class DataLoadsTest {
             st.execute("CREATE TABLE data_loads_people (FIRSTNAME VARCHAR(200), LASTNAME VARCHAR(200), AGE INT)");
             try {
                 Sessions.Session session = TestSessions.over(c);
-                List<List<Boolean>> ran = new ArrayList<>();
                 try (var run = com.legend.base.RunScope.enter()) {
-                    PlanRunner.seed(load, session, PlanRunner.opened(session, load.target()), stores, ran::add);
+                    PlanRunner.seed(load, session, PlanRunner.opened(session, load.target()), stores);
                 }
-                assertEquals(List.of(List.of(false)), ran, "the load ran its one step");
                 List<List<Object>> rows = new ArrayList<>();
                 try (ResultSet rs = st.executeQuery(
                         "SELECT FIRSTNAME, LASTNAME, AGE FROM data_loads_people ORDER BY CASE WHEN AGE IS NULL THEN 1 ELSE 0 END, AGE")) {
@@ -183,8 +181,7 @@ class DataLoadsTest {
                     ExecutionPlan.Load failing = load(b, file.apply(wide));
                     assertThrows(RuntimeException.class, () -> {
                         try (var run = com.legend.base.RunScope.enter()) {
-                            PlanRunner.seed(failing, session, PlanRunner.opened(session, failing.target()), stores,
-                                    answered -> { });
+                            PlanRunner.seed(failing, session, PlanRunner.opened(session, failing.target()), stores);
                         }
                     });
                     try (ResultSet rs = st.executeQuery("SELECT @legend_csv")) {
@@ -364,7 +361,7 @@ class DataLoadsTest {
             try {
                 Sessions.Session session = TestSessions.over(c);
                 try (var run = com.legend.base.RunScope.enter()) {
-                    PlanRunner.seed(load, session, PlanRunner.opened(session, load.target()), stores, ran -> { });
+                    PlanRunner.seed(load, session, PlanRunner.opened(session, load.target()), stores);
                 }
                 List<List<Object>> rows = new ArrayList<>();
                 try (ResultSet rs = st.executeQuery(

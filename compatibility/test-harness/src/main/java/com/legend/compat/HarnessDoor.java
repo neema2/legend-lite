@@ -72,7 +72,7 @@ public enum HarnessDoor {
     /** A case as the door sends it to be run where upstream sent the harness's programs to the store whole. */
     /** A door's run hook, made with the referee of the harness's replays where it has one. */
     public interface Hearing {
-        com.legend.testexec.EdgeRun with(@Nullable SqlReplayReferee referee);
+        com.legend.testexec.EdgeRun with(@Nullable SqlReplayReferee referee, @Nullable PlanLedger ledger);
     }
 
     public interface Send {
@@ -234,12 +234,12 @@ public enum HarnessDoor {
     // (harnessStyle(), this door's style in the harness's dialects, compat.HarnessText: gone with the setup-SQL build, 2026-12-05 -- the test
     // planner reads text written for H2 into the tree, testplan.ForeignSql)
 
-    /** The options a run of {@code harness} at this door starts from: the compatibility edge recording into
-     *  {@code recorder} with {@code stores} at a compatibility door, the product's otherwise, with this door's planning
-     *  parts for the harness ({@link #dressed}). */
-    public com.legend.testdoor.ExecuteOptions options(Harness harness, RawLedger.Recorder recorder,
-            com.legend.executionplan.DataStores stores) {
-        return dressed(edge.base().apply(recorder, stores), harness);
+    /** The options a run of {@code harness} at this door starts from: the host judge's over {@code stores} at a
+     *  compatibility door, the product's otherwise, with this door's planning parts for the harness ({@link #dressed}).
+     *  (The recorder of the referee's raw-SQL ledger handed in them: deleted with the ledger in the run, the referee
+     *  spike of 2026-12-07 -- the referee reads the plans its hearing is opened with, {@link PlanLedger}.) */
+    public com.legend.testdoor.ExecuteOptions options(Harness harness, com.legend.executionplan.DataStores stores) {
+        return dressed(edge.base().apply(stores), harness);
     }
 
     /** {@code options} with this door's planning parts for {@code harness} (its connection data is handed with the body, {@link #admittedBody}): (the arm that
@@ -269,37 +269,43 @@ public enum HarnessDoor {
      *  its tests' code, where the hooks' closed list could not see it. */
     public com.legend.test.Audience audience(Harness harness,
             java.util.function.Function<Boolean, RawLedger.Recorder> recorderFor,
-            java.util.function.Supplier<SqlReplayReferee> referee, com.legend.executionplan.DataStores stores) {
-        return new HarnessAudience(this, harness, recorderFor, referee, stores);
+            java.util.function.Supplier<SqlReplayReferee> referee, PlanLedger ledger,
+            com.legend.executionplan.DataStores stores) {
+        return new HarnessAudience(this, harness, recorderFor, referee, ledger, stores);
     }
 
-    /** One test's audience at a door: the harness's recorder in the door's options, the door's run hook deciding by the
-     *  harness's referee. It holds no state of its own: the harness keeps its per-test machinery. */
+    /** One test's audience at a door: the door's options, its run hook deciding by the harness's referee over the
+     *  harness's ledger, which reads each program the door admits and each plan the hook hears (the referee spike of
+     *  2026-12-07). It holds no state of its own: the harness keeps its per-test machinery. */
     private record HarnessAudience(HarnessDoor door, Harness harness,
             java.util.function.Function<Boolean, RawLedger.Recorder> recorderFor,
-            java.util.function.Supplier<SqlReplayReferee> referee, com.legend.executionplan.DataStores stores)
+            java.util.function.Supplier<SqlReplayReferee> referee, PlanLedger ledger,
+            com.legend.executionplan.DataStores stores)
             implements com.legend.test.Audience {
 
         @Override
         public com.legend.testdoor.ExecuteOptions options(boolean shared) {
-            return door.options(harness, recorderFor.apply(shared), stores);
+            ledger.recordInto(recorderFor.apply(shared));
+            return door.options(harness, stores);
         }
 
         @Override
         public com.legend.testexec.EdgeRun edgeRun() {
-            return door.run(referee.get());
+            return door.run(referee.get(), ledger);
         }
 
         @Override
         public TypedQuery admitted(TypedQuery typed) {
-            return door.admittedBody(typed, harness);
+            TypedQuery admitted = door.admittedBody(typed, harness);
+            ledger.admitted(admitted);
+            return admitted;
         }
     }
 
-    /** The run hook at this door: the compatibility edge's appeals, decided by {@code referee} where the harness has
-     *  one; none at lite's own door. */
-    public com.legend.testexec.EdgeRun run(@Nullable SqlReplayReferee referee) {
-        return edge.run().with(referee);
+    /** The run hook at this door: the compatibility edge's appeals, decided by {@code referee} over {@code ledger}
+     *  where the harness has them; none at lite's own door. */
+    public com.legend.testexec.EdgeRun run(@Nullable SqlReplayReferee referee, @Nullable PlanLedger ledger) {
+        return edge.run().with(referee, ledger);
     }
 
     /** The judge {@code asked} names ({@code null}: this door's own), refused by name where this door does not allow it
@@ -321,8 +327,8 @@ public enum HarnessDoor {
      * legend-pure's and legend-engine's install the edge's ({@link #COMPATIBILITY}), and a harness's own parts (its
      * marks: the print rule's, and the corpus's SQL-text asserts recognised at the door) only through it. Nothing asks which of the two a door holds: each part is called.
      *
-     * @param base       the run's options before the door dresses them: the product's, or the edge's recorder over the
-     *                   referee's raw-SQL ledger
+     * @param base       the run's options before the door dresses them: the product's, or the host judge's over the
+     *                   harness's data stores
      * @param run        the run hook: no appeal heard, or the edge's appeals decided by the referee
      * @param plans      the plan text: the product's, which refuses each plan-text call, or the harness's
      * @param marks      a harness's marks at this door: none, or the harness's own
@@ -330,23 +336,21 @@ public enum HarnessDoor {
      * one-seam program's build 1, 2026-12-04)
      */
     public record Edge(
-            java.util.function.BiFunction<RawLedger.Recorder, com.legend.executionplan.DataStores,
-                    com.legend.testdoor.ExecuteOptions> base,
+            Function<com.legend.executionplan.DataStores, com.legend.testdoor.ExecuteOptions> base,
             Hearing run,
             com.legend.testplan.UpstreamPlans plans,
             Function<Harness, UnaryOperator<TypedQuery>> marks) {
 
         /** Lite's own door: the product's options, run hook and plan text; nothing marked. */
-        static final Edge NONE = new Edge((recorder, stores) -> com.legend.testdoor.ExecuteOptions.NONE,
-                referee -> com.legend.testexec.NoEdgeRun.NONE, com.legend.testplan.NoUpstreamPlans.NONE,
+        static final Edge NONE = new Edge(stores -> com.legend.testdoor.ExecuteOptions.NONE,
+                (referee, ledger) -> com.legend.testexec.NoEdgeRun.NONE, com.legend.testplan.NoUpstreamPlans.NONE,
                 harness -> UnaryOperator.identity());
 
-        /** A compatibility door: the edge's recorder, its hearing, the harness's seed SQL, and its marks: legend-engine's
+        /** A compatibility door: the host judge's options, its hearing, the harness's seed SQL, and its marks: legend-engine's
          *  deprecated toDDL texts written in the body (UpstreamDdlTexts; the planner's step after inlining answered them
          *  until build 3 of the one-edition program's commit Z, 2026-12-04), then the harness's own. */
         static final Edge COMPATIBILITY = new Edge(
-                (recorder, stores) -> com.legend.testdoor.ExecuteOptions.recording(new CompatEdge(recorder, stores),
-                        stores),
+                com.legend.testdoor.ExecuteOptions::hostJudged,
                 AppealRun::with, EnginePlanTexts.INSTANCE,
                 harness -> query -> harness.marked(UpstreamDdlTexts.answered(query)));
     }

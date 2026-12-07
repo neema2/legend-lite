@@ -36,9 +36,31 @@ public final class ReplayReferee implements com.legend.compat.SqlReplayReferee {
      * {@code ExecuteOptions}, and to this referee — the seeds the goldens
      * replay over. One referee per test; the mirror stays run-wide. */
     private final com.legend.compat.RawLedger.Recorder recorder;
+    /** The harness's own reports of each assert's rows leg (the referee spike of 2026-12-07: through the test runner's
+     *  listener until then): a decline, and the row verdict's outcome. */
+    private final java.util.function.BiConsumer<String, String> declined;
+    private final java.util.function.BiConsumer<String, String> refereed;
 
     public ReplayReferee(com.legend.compat.RawLedger.Recorder recorder) {
+        this(recorder, (name, reason) -> { }, (name, outcome) -> { });
+    }
+
+    public ReplayReferee(com.legend.compat.RawLedger.Recorder recorder,
+            java.util.function.BiConsumer<String, String> declined,
+            java.util.function.BiConsumer<String, String> refereed) {
         this.recorder = recorder;
+        this.declined = declined;
+        this.refereed = refereed;
+    }
+
+    @Override
+    public void declined(String assertName, String reason) {
+        declined.accept(assertName, reason);
+    }
+
+    @Override
+    public void refereed(String assertName, String outcome) {
+        refereed.accept(assertName, outcome);
     }
 
     private static final java.util.concurrent.atomic.AtomicInteger COUNTER =

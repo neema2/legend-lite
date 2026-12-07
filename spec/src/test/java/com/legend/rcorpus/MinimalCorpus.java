@@ -125,6 +125,9 @@ public final class MinimalCorpus {
 
     static final String RUNTIME = "rcorpus::Rt";
     private static final String CONNECTION = "rcorpus::Conn";
+    /** The referee's runtime and connection (H2), on a lane not on H2 (the referee spike of 2026-12-07). */
+    private static final String REFEREE_RUNTIME = "rcorpus::RefereeRt";
+    private static final String REFEREE_CONNECTION = "rcorpus::RefereeConn";
     /** Corpus files that are the ENGINE'S IMPLEMENTATION of a platform-owned
      * function family, not test input: loaded, they would redefine the
      * family as user Pure and every test would resolve to the engine's
@@ -212,6 +215,8 @@ public final class MinimalCorpus {
     /** The product's discovery over the corpus world, and its runner. */
     private final PureTests.Discovery discovery;
     private final PureTestRunner runner;
+    /** The harness's per-test machinery: the referee, its ledger and its reports (the referee spike of 2026-12-07). */
+    private final CorpusObserver observer;
 
     // ---- FIND + ASSEMBLE --------------------------------------------------
 
@@ -304,6 +309,9 @@ public final class MinimalCorpus {
         // declares yields to the prelude later (Compiler.withoutPreludeShadows,
         // the T4 receipt list). Each element keeps its section's imports.
         parsed = withShapes(parsed);
+        // SPIKE (the referee spike of 2026-12-07): a lane not on the referee's database plans each program a second time
+        // for the referee's H2, with the product's own planner, so the referee reads its ledger from that plan's steps
+        parsed = withRefereeRuntime(parsed);
         Compiler.BuiltModule built = Compiler.buildModule(parsed.model());
         Map<String, String> dbBindings = new LinkedHashMap<>();
         for (PackageableElement el : parsed.model().elements()) {
@@ -358,8 +366,9 @@ public final class MinimalCorpus {
         // docs/records/corpus-catalog-preload-2026-12-01.md; until then each body that read the catalog inserted the
         // model's 8 MB of rows and rolled them back)
         com.legend.testdoor.TestExecution.preloadCatalog(ctx, RUNTIME);
+        observer = new CorpusObserver();
         runner = new PureTestRunner(ctx, RUNTIME, MinimalCorpus::openWorkspace, sharedSetups,
-                discovery.setupsByPackage(), new CorpusObserver(),
+                discovery.setupsByPackage(), observer,
                 // the judge mode alone: the style is the audience's (B3 step 2b, 2026-11-24 -- a style set here was
                 // dropped by judgedAs, which keeps the judge mode alone: the review of step 2's M1); and the preloaded
                 // catalog, which every body is planned over
@@ -418,6 +427,32 @@ public final class MinimalCorpus {
                 new com.legend.model.ParsedModel(elements, parsed.model().imports(), null,
                         offsets, imports, sources, parsed.model().unclaimedSections()),
                 parsed.duplicateElements(), texts);
+    }
+
+    /** The referee's runtime (the referee spike of 2026-12-07): every database the model declares on one H2
+     *  connection, as {@link #RUNTIME} binds them on the lane's, for the twin a lane not on H2 plans of each program
+     *  ({@code compat.PlanLedger}); a lane on H2 reads its own plans and declares none. */
+    private static Compiler.ParsedModule withRefereeRuntime(Compiler.ParsedModule parsed) {
+        if (BACKEND.type() == com.legend.model.ConnectionDefinition.DatabaseType.H2) {
+            return parsed;
+        }
+        Map<String, String> bindings = new LinkedHashMap<>();
+        for (PackageableElement el : parsed.model().elements()) {
+            if (el instanceof com.legend.model.DatabaseDefinition db) {
+                bindings.put(db.qualifiedName(), REFEREE_CONNECTION);
+            }
+        }
+        List<PackageableElement> elements = new ArrayList<>(parsed.model().elements());
+        elements.add(new com.legend.model.RuntimeDefinition(REFEREE_RUNTIME, List.of(), bindings, List.of()));
+        elements.add(new com.legend.model.ConnectionDefinition(REFEREE_CONNECTION, null,
+                com.legend.model.ConnectionDefinition.DatabaseType.H2,
+                new com.legend.model.ConnectionSpecification.InMemory(),
+                new com.legend.model.AuthenticationSpec.NoAuth()));
+        return new Compiler.ParsedModule(
+                new com.legend.model.ParsedModel(elements, parsed.model().imports(), null,
+                        parsed.model().elementOffsets(), parsed.model().elementImports(),
+                        parsed.model().elementSources(), parsed.model().unclaimedSections()),
+                parsed.duplicateElements(), parsed.sourceTexts());
     }
 
     private static List<Compiler.ModelSource> sharedSources() throws IOException {
@@ -557,6 +592,14 @@ public final class MinimalCorpus {
         private final List<com.legend.compat.RawLedger.Raw> seedLedger = new ArrayList<>();
         private @com.legend.base.Nullable com.legend.compat.RawLedger.Recorder recorder;
         private @com.legend.base.Nullable com.legend.harness.ReplayReferee referee;
+        /** The test's ledger, read from the plans the referee's hearing is opened with (the referee spike). */
+        private @com.legend.base.Nullable com.legend.compat.PlanLedger ledger;
+        /** The referee's reports for the upcoming verdict, then each verdict's, in order, and whether it matched at any
+         *  point of the test (the harness's own, the referee spike of 2026-12-07: the runner's verdicts until then). */
+        private @com.legend.base.Nullable String declinedAhead;
+        private @com.legend.base.Nullable String refereedAhead;
+        private final List<String[]> reportsByVerdict = new ArrayList<>();
+        private boolean refereeMatched;
         private com.legend.compat.RawLedger.Recorder.@com.legend.base.Nullable Mark mark;
         private @com.legend.base.Nullable String currentTest;
 
@@ -565,6 +608,10 @@ public final class MinimalCorpus {
             // the referee's declines and verdict roster name the test they
             // belong to (display attribution only, no verdict flows through it)
             currentTest = t.fqn();
+            declinedAhead = null;
+            refereedAhead = null;
+            reportsByVerdict.clear();
+            refereeMatched = false;
             com.legend.harness.RefereeVerify.CURRENT_TEST.set(t.fqn());
             // the measurement's one attribution label: the censuses' samples name the running test (leg 3.0: database
             // mode's bug list); 2026-11-09, one label where each census held a hook of its own
@@ -618,20 +665,32 @@ public final class MinimalCorpus {
          *  load read, B2b). */
         @Override
         public com.legend.test.Audience audience(PureTests.TestCase t) {
+            com.legend.executionplan.DataStores stores =
+                    com.legend.executionplan.DataStores.resources(Corpus.RELATIONAL.getParent().getParent());
+            // the referee spike (2026-12-07): the ledger is read from the plans the hearing hears, through their H2 twin
+            // on a lane not on H2 -- the same admitted program planned by the product's planner for the referee's H2
+            com.legend.testdoor.ExecuteOptions twinOptions = DOOR.options(com.legend.compat.Harness.CORPUS, stores)
+                    .withCatalogPreloaded();
+            ledger = new com.legend.compat.PlanLedger(stores,
+                    BACKEND.type() == com.legend.model.ConnectionDefinition.DatabaseType.H2 ? null
+                            : q -> com.legend.testdoor.TestExecution.planBody(q, REFEREE_RUNTIME, twinOptions));
             return DOOR.audience(com.legend.compat.Harness.CORPUS,
                     shared -> {
                         com.legend.compat.RawLedger.Recorder made = new com.legend.compat.RawLedger.Recorder(
                                 shared ? seedLedger : List.of());
                         recorder = made;
-                        referee = new com.legend.harness.ReplayReferee(made);
+                        referee = new com.legend.harness.ReplayReferee(made, this::refereeDeclined,
+                                this::refereeOutcome);
                         return made;
                     },
                     () -> java.util.Objects.requireNonNull(referee, "the test's referee, made with its options"),
-                    com.legend.executionplan.DataStores.resources(Corpus.RELATIONAL.getParent().getParent()));
+                    ledger, stores);
         }
 
         @Override
         public void bodyStarting(com.legend.exec.Sessions.Session conn, boolean effectful) {
+            // the setups ran through: their plans recorded whole, before the attempt's mark (the referee spike)
+            java.util.Objects.requireNonNull(ledger).complete();
             // the harness's own referee brackets the attempt on the driver's connection: the session's, asked for it
             try {
                 mark = effectful ? java.util.Objects.requireNonNull(referee).beginAttempt(com.legend.testbackend.TestSessions.connectionOf(conn)) : null;
@@ -644,6 +703,7 @@ public final class MinimalCorpus {
         public void bodyPassed(com.legend.exec.Sessions.Session conn, boolean effectful) {
             // the session state the body produced is what the engine's run
             // leaves too — kept whether or not the body adjudicated anything
+            java.util.Objects.requireNonNull(ledger).complete();
             if (effectful) {
                 try {
                     com.legend.harness.ReplayReferee.commitAttempt(com.legend.testbackend.TestSessions.connectionOf(conn));
@@ -656,6 +716,7 @@ public final class MinimalCorpus {
 
         @Override
         public void bodyFailed(com.legend.exec.Sessions.Session conn, boolean effectful) {
+            java.util.Objects.requireNonNull(ledger).abandon();
             if (effectful && mark != null) {
                 try {
                     java.util.Objects.requireNonNull(referee).rollbackAttempt(com.legend.testbackend.TestSessions.connectionOf(conn), mark);
@@ -668,6 +729,10 @@ public final class MinimalCorpus {
 
         @Override
         public void bodyFinished(PureTests.TestCase t, boolean shared, com.legend.testdoor.ExecuteOptions options) {
+            // a setup that failed: its plan not recorded past what an assert read (none: a setup asserts nothing)
+            if (ledger != null) {
+                ledger.abandon();
+            }
             if (shared && recorder != null) {
                 seedLedger.clear();
                 for (var stmt : recorder.entries()) {
@@ -679,10 +744,26 @@ public final class MinimalCorpus {
             com.legend.harness.RefereeVerify.CURRENT_TEST.remove();
         }
 
-        @Override
-        public void declined(String name, String reason) {
-            // a text-decided verdict, named by the arm (Phase 0.6)
+        /** The referee declined an assert's rows leg (Phase 0.6): a text-decided verdict, named by the arm; its reason
+         *  marks the upcoming verdict. The referee's own report (the referee spike of 2026-12-07). */
+        private void refereeDeclined(String name, String reason) {
+            declinedAhead = reason;
             textDecided.merge(reason + " " + currentTest, 1, Integer::sum);
+        }
+
+        /** The referee judged an assert's rows leg: its outcome marks the upcoming verdict; a MATCH witnesses the test. */
+        private void refereeOutcome(String name, String outcome) {
+            refereedAhead = outcome;
+            if ("MATCH".equals(outcome)) {
+                refereeMatched = true;
+            }
+        }
+
+        @Override
+        public void verdict(String assertName, boolean pass, @com.legend.base.Nullable String detail) {
+            reportsByVerdict.add(new String[] {declinedAhead, refereedAhead});
+            declinedAhead = null;
+            refereedAhead = null;
         }
     }
 
@@ -704,10 +785,11 @@ public final class MinimalCorpus {
         // 2026-12-04, the orchestrator's done-when): counted by the harness's own referee where it compares (its
         // audit, the same day: no label the test runner reads), listed by test with its status and whether another
         // kind of verdict judged it too -- a weak witness, never counted apart in the strength ladder yet
-        long refereed = r.verdicts().stream().filter(v -> v.refereeOutcome() != null).count();
+        List<String[]> reports = List.copyOf(observer.reportsByVerdict);
+        long refereed = reports.stream().filter(v -> v[1] != null).count();
         long empty = com.legend.harness.ReplayReferee.EMPTY_MATCHES.sum() - emptyBefore;
         if (refereed > 0 && empty == refereed) {
-            boolean other = r.verdicts().stream().anyMatch(v -> v.refereeOutcome() == null);
+            boolean other = reports.stream().anyMatch(v -> v[1] == null);
             System.out.println("[corpus2] empty-match-only " + t.fqn() + " " + r.status() + " refereed=" + refereed
                     + (other ? " +other-verdicts" : ""));
             if (!other && r.status() == PureTestRunner.Status.PASS) {
@@ -727,10 +809,12 @@ public final class MinimalCorpus {
                 int textDecidedCount = 0;
                 int cardinality = 0;
                 int literal = 0;
-                for (PureTestRunner.Verdict v : r.verdicts()) {
-                    if (v.declinedReason() != null) {
+                for (int i = 0; i < r.verdicts().size(); i++) {
+                    PureTestRunner.Verdict v = r.verdicts().get(i);
+                    String[] rep = i < reports.size() ? reports.get(i) : new String[2];
+                    if (rep[0] != null) {
                         textDecidedCount++;
-                    } else if (v.refereeOutcome() != null) {
+                    } else if (rep[1] != null) {
                         continue;
                     } else if (CARDINALITY_ASSERTS.contains(v.assertName())) {
                         cardinality++;
@@ -738,7 +822,7 @@ public final class MinimalCorpus {
                         literal++;
                     }
                 }
-                Strength strength = r.refereeMatched() ? Strength.DIFFERENTIAL
+                Strength strength = observer.refereeMatched ? Strength.DIFFERENTIAL
                         : literal > 0 ? Strength.LITERAL
                         : cardinality > 0 ? Strength.CARDINALITY
                         : Strength.SPELLING;

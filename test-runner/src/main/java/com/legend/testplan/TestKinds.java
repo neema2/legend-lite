@@ -73,24 +73,17 @@ final class TestKinds implements ProgramKinds {
     /** This body's raw setup as its plan carries it, by program (its target and dialect, and the date-time columns its
      *  read statements declared: ruling 7, ForeignSql.Body). */
     private final Map<ProgramState, ForeignSql.Body> foreign = new IdentityHashMap<>();
-    /** Each effect step this program planned, its segment and ledger texts beside it (M5): beside the plan, never in
-     *  it. */
-    private final Map<ExecutionPlan.Node, TestDoor.Effect> effects = new IdentityHashMap<>();
-    /** Each seed step this program planned, the referee's copy of its load beside it (M5; a load since B2b). */
-    // each load's referee texts, made only when an edge asks for them (the M1 tenets audit's finding 8, 2026-11-09: a
-    // file's rows were rendered as the referee's insert for every plan, with no edge too)
-    private final Map<ExecutionPlan.Node, java.util.function.Supplier<com.legend.setup.LoadSteps>> seeds =
-            new IdentityHashMap<>();
+    // (effects and seeds, each effect step's ledger texts and each seed step's referee's copy beside the plan: deleted
+    // with the ledger, the referee spike of 2026-12-07 -- the referee reads the plan's own steps at its hearing)
     /** The seed sources placed since the program's last write. */
     private final Set<Seeds.Sources> established = new HashSet<>();
     /** The seeds' steps, generated once per sources value. */
     private final Map<Seeds.Sources, Seeded> generated =
             new HashMap<>();
 
-    /** A statement's seeds as the plan loads them, and the referee's copy of them (step 9's S7, 2026-11-30: the core's
-     *  {@code CsvSeed.Planned} until then). */
-    private record Seeded(com.legend.setup.LoadSteps steps,
-            java.util.function.Supplier<com.legend.setup.LoadSteps> referee) {
+    /** A statement's seeds as the plan loads them (step 9's S7, 2026-11-30: the core's {@code CsvSeed.Planned} until
+     *  then; the referee's copy beside them: deleted with the ledger, the referee spike of 2026-12-07). */
+    private record Seeded(com.legend.setup.LoadSteps steps) {
     }
 
     /** The body's asserts, as its judge planned them (M6). */
@@ -536,10 +529,7 @@ final class TestKinds implements ProgramKinds {
             // a connection's setup SQL written for another database than the plan's: read into the tree (ForeignSql)
             List<CsvSeed.Step> authored = com.legend.planner.LoadPlanner.statementSeeds(statement, program.runtime(), ctx,
                     program.dialect());
-            com.legend.setup.LoadSteps load = CsvSeed.planned(foreign(program).steps(authored), program.dialect());
-            // the referee's copy, made from the author's steps when an edge asks for it (step 9's S7, 2026-11-30; the
-            // audit of the setup-SQL build, S2: the referee runs the author's H2 text, never lite's reading of it)
-            return new Seeded(load, RefereeCopy.of(authored, load));
+            return new Seeded(CsvSeed.planned(foreign(program).steps(authored), program.dialect()));
         });
         if (planned.steps().isEmpty()) {
             return;
@@ -555,9 +545,6 @@ final class TestKinds implements ProgramKinds {
         ExecutionPlan.Load setup = com.legend.planner.LoadPlanner.load(ExecutionPlan.Load.Cadence.BEFORE_STEP,
                 planned.steps(), program.target());
         program.add(setup);
-        // the referee's own copy, written in its dialect (A2), the edge's data -- when an edge asks for it (the A
-        // checkpoint's tenets audit, 8)
-        seeds.put(setup, planned.referee());
     }
 
     /** The effect {@code statement}'s statements added to the open script; the script closed and the effect's answer
@@ -649,19 +636,8 @@ final class TestKinds implements ProgramKinds {
         }
     }
 
-    /** The effect steps this program planned, each with its segment and ledger texts. */
-    Map<ExecutionPlan.Node, TestDoor.Effect> effects() {
-        return Collections.unmodifiableMap(effects);
-    }
-
-    /** The seed steps this program planned, each with the referee's copy of its load (B2b). */
-    Map<ExecutionPlan.Node, java.util.function.Supplier<com.legend.setup.LoadSteps>> seeds() {
-        return Collections.unmodifiableMap(seeds);
-    }
-
     /** A CSV file's load {@code e}, placed after the open script as a load of its own, run every time it is reached
-     *  ({@code AT_STEP}), the referee's copy of its rows beside it as a seed's (a file of no row: the database reads
-     *  none). Its identity: the file's digest and the statements it is delivered by. */
+     *  ({@code AT_STEP}) (a file of no row: the database reads none). Its identity: the file's digest and the statements it is delivered by. */
     private void load(ProgramState program, Prepared.Effect e, Resource resource) {
         EffectPlanner.PlannedLoad planned = EffectPlanner.loadCsv(e.call(), resource.ref(),
                 e.body(), e.env().withDialect(program.dialect()));
@@ -669,11 +645,9 @@ final class TestKinds implements ProgramKinds {
         ExecutionPlan.Load load = com.legend.planner.LoadPlanner.load(ExecutionPlan.Load.Cadence.AT_STEP,
                 List.of(planned.step()), program.target());
         program.add(load);
-        seeds.put(load, () -> com.legend.setup.LoadSteps.of(List.of(planned.referee().get())));
     }
 
-    /** The open script, if any, placed as one effect step, its segment (the walk's: the body's statements it holds)
-     *  and ledger texts beside it. */
+    /** The open script, if any, placed as one effect step, its segment (the walk's: the body's statements it holds). */
     private void close(ProgramState program) {
         if (script.isEmpty()) {
             return;
@@ -687,8 +661,6 @@ final class TestKinds implements ProgramKinds {
                 List.of(), program.target(), null, List.of()), new ExecutionPlan.Effect.Script(executed,
                 dialect.script(executed), dialect.scriptAbort()));
         program.add(effect);
-        effects.put(effect, new TestDoor.Effect(script.stream()
-                .map(s -> new TestDoor.Recorded(s.recorded(), RawSql.isSingleQuery(s.executed()))).toList()));
         script.clear();
     }
 }

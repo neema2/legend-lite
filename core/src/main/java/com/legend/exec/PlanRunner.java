@@ -276,7 +276,7 @@ public final class PlanRunner {
      *  rows, never a file (they are given no store; a file step is refused by name). */
     static void establishOn(ExecutionPlan.Load load, Sessions.Session session) {
         seed(load, session, opened(session, load.target(), StatementOrigin.SEED),
-                com.legend.executionplan.DataStores.none(), answered -> { });
+                com.legend.executionplan.DataStores.none());
     }
 
     /** A typed answer on its way to a sink: the columns once the statement has answered (its first row, or its
@@ -466,12 +466,10 @@ public final class PlanRunner {
     /** A program's load (B12; docs/DATA_IN_THE_PLAN_2026_11_09.md 2.2): a {@code BEFORE_STEP} load (the seeds) skipped
      *  where the session holds its identity and has run no write since, and its identity recorded once run; an
      *  {@code AT_STEP} load (a program's own, {@code loadCsvToDbTable}) run every time, a write, recording nothing. Its
-     *  steps run as a target's setup's are, a file's through {@link DataLoads} over {@code stores}. {@code ran} is told
-     *  which of its steps ran, and whether each answered rows -- on a failure, those before it, as the walk records a
-     *  setup's statements as each runs (the M5 audit's S1). The system store's load is sent under the SYSTEM mark, as
+     *  steps run as a target's setup's are, a file's through {@link DataLoads} over {@code stores}. The system store's load is sent under the SYSTEM mark, as
      *  its holder sent it; every other under SEED. */
     static void seed(ExecutionPlan.Load seeds, Sessions.Session session, Statements st,
-            com.legend.executionplan.DataStores stores, java.util.function.Consumer<List<Boolean>> ran) {
+            com.legend.executionplan.DataStores stores) {
         // a seed (BEFORE_STEP) and a registration (PER_TRANSACTION) are memoed -- a seed until a write, a registration
         // until its transaction rolls back (the B checkpoint's correctness audit, C1, 2026-11-11: a write forgot it, and
         // the model's rows were inserted twice into the catalog's keyed tables); a program's own load and a target's
@@ -493,20 +491,16 @@ public final class PlanRunner {
             // a program's own load writes, as an effect does: a seed established before it is established no more
             session.state().markWriting();
         }
-        List<Boolean> answered = new ArrayList<>(seeds.steps().size());
         boolean system = seeds.target().database() instanceof ExecutionPlan.Database.System;
         Statements seeding = Statements.marked(st, system ? StatementOrigin.SYSTEM : StatementOrigin.SEED);
-        try {
-            // a load happens whole or not at all (docs/DATA_DELIVERY_DESIGN_2026_11_10.md §3 rule 1, A4): its steps in
-            // one transaction, its own or the caller's (a program's, a catalog turn's), joined -- a refusal leaves none
-            // of its rows
-            seeding.inTransaction(() -> {
-                deliver(seeds, seeding, stores, answered);
-                return null;
-            });
-        } finally {
-            ran.accept(List.copyOf(answered));
-        }
+        // a load happens whole or not at all (docs/DATA_DELIVERY_DESIGN_2026_11_10.md §3 rule 1, A4): its steps in one
+        // transaction, its own or the caller's (a program's, a catalog turn's), joined -- a refusal leaves none of its
+        // rows. (Each step's answer told to the program's sink, the referee's ledger's one reader: deleted with the
+        // ledger, the referee spike of 2026-12-07.)
+        seeding.inTransaction(() -> {
+            deliver(seeds, seeding, stores);
+            return null;
+        });
         if (registration) {
             session.state().register(key);
         } else if (memo) {
@@ -514,15 +508,15 @@ public final class PlanRunner {
         }
     }
 
-    /** {@code seeds}' steps sent in order on {@code seeding}, each step's answer recorded in {@code answered} as it
-     *  runs: a statement's, a statements blob's each as written, a file's statements reading its verified copy. */
+    /** {@code seeds}' steps sent in order on {@code seeding}: a statement, a statements blob's each as written, a file's
+     *  statements reading its verified copy. */
     private static void deliver(ExecutionPlan.Load seeds, Statements seeding,
-            com.legend.executionplan.DataStores stores, List<Boolean> answered) {
+            com.legend.executionplan.DataStores stores) {
         for (ExecutionPlan.LoadStep each : seeds.steps()) {
             switch (each) {
                 case ExecutionPlan.LoadStep.Statement s -> {
                     StatementOrigin.sent(seeding.mark(), s.sql());
-                    answered.add(seeding.execute(s.planned()));
+                    seeding.execute(s.planned());
                 }
                 case ExecutionPlan.LoadStep.Statements s -> {
                     // the model's data: the blob's statements, from the load's own bundle (its bytes checked against
@@ -540,7 +534,6 @@ public final class PlanRunner {
                                             String.valueOf(e.getMessage()))), null, e);
                         }
                     }
-                    answered.add(false);
                 }
                 case ExecutionPlan.LoadStep.File f -> {
                     // the file by its reference, its verified bytes delivered as the plan says (DataLoads): the model's
@@ -590,7 +583,6 @@ public final class PlanRunner {
                             }
                         }
                     }
-                    answered.add(false);
                 }
                 // a host's statement, bound from its own store (B3's Q3): only a HOST_SESSION load holds one, which exec
                 // never runs; exec holds no host's store

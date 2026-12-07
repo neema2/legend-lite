@@ -122,12 +122,12 @@ final class ForeignSql {
         }
 
         /** An {@code executeInDb} call's statements ({@code text}, written for {@code writtenFor}, the call's function
-         *  {@code called}), each as the plan sends it and as its author wrote it (the ledger's record). */
+         *  {@code called}), each as the plan sends it. */
         List<EffectPlanner.Statement> statements(String text, String writtenFor, com.legend.model.FunctionId called) {
             Meaning meaning = meaningOf(called);
             List<EffectPlanner.Statement> out = new ArrayList<>();
             for (String statement : com.legend.sql.RawSql.splitStatements(text)) {
-                out.add(new EffectPlanner.Statement(sent(statement, writtenFor, meaning), statement, false));
+                out.add(new EffectPlanner.Statement(sent(statement, writtenFor, meaning)));
             }
             return out;
         }

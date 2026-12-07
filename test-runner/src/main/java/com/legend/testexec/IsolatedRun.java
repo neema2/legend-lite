@@ -36,8 +36,9 @@ final class IsolatedRun {
     private IsolatedRun() {
     }
 
-    /** What a judge reported of one assert: a verdict, or that it declined the assert or left it unjudged. */
-    enum Report { VERDICT, DECLINED, UNJUDGED, REFEREED }
+    /** What a judge reported of one assert: a verdict, or that it left it unjudged. (DECLINED and REFEREED, the replay
+     *  referee's reports: deleted with them, the referee spike of 2026-12-07.) */
+    enum Report { VERDICT, UNJUDGED }
 
     /** One assert's report, as the listener heard it, in order ({@code detail} a verdict's message, or a decline's or
      *  an unjudged assert's reason). */
@@ -59,24 +60,13 @@ final class IsolatedRun {
         }
 
         @Override
-        public void declined(String assertName, String reason) {
-            verdicts.add(new Heard(Report.DECLINED, assertName, false, reason));
-        }
-
-        @Override
         public void unjudged(String assertName, String reason) {
             verdicts.add(new Heard(Report.UNJUDGED, assertName, false, reason));
         }
 
-        @Override
-        public void refereed(String assertName, String outcome) {
-            verdicts.add(new Heard(Report.REFEREED, assertName, true, outcome));
-        }
-
-        /** The reports two judges' runs are compared by: every one but the referee's (a compatibility appeal's
-         *  decision, the host's report to its caller; its verdict is the assert's). */
+        /** The reports two judges' runs are compared by: every one. */
         List<Heard> compared() {
-            return verdicts.stream().filter(h -> h.report() != Report.REFEREED).toList();
+            return verdicts;
         }
 
         /** The run's end, as text: its failure's class and message, or none. */
@@ -116,9 +106,7 @@ final class IsolatedRun {
             for (Heard h : host.verdicts) {
                 switch (h.report()) {
                     case VERDICT -> callers.verdict(h.name(), h.pass(), h.detail());
-                    case DECLINED -> callers.declined(h.name(), Objects.requireNonNull(h.detail()));
                     case UNJUDGED -> callers.unjudged(h.name(), Objects.requireNonNull(h.detail()));
-                    case REFEREED -> callers.refereed(h.name(), Objects.requireNonNull(h.detail()));
                 }
             }
         }
@@ -197,9 +185,7 @@ final class IsolatedRun {
         }
         String what = switch (h.report()) {
             case VERDICT -> h.pass() ? "held" : "failed";
-            case DECLINED -> "declined";
             case UNJUDGED -> "unjudged";
-            case REFEREED -> "refereed";
         };
         return h.name() + " " + what + (h.detail() == null ? "" : " " + quote(h.detail()));
     }

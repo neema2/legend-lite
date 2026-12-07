@@ -85,16 +85,16 @@ class CatalogTurnFailureTest {
                 Sessions.beginTurn(session);
                 try {
                     Statements st = statements(session, type);
-                    PlanRunner.seed(registration, session, st, com.legend.executionplan.DataStores.none(), ran -> { });
+                    PlanRunner.seed(registration, session, st, com.legend.executionplan.DataStores.none());
                     // a staged table's CREATE ... AS, a store write: the session writes
                     session.state().markWriting();
-                    PlanRunner.seed(registration, session, st, com.legend.executionplan.DataStores.none(), ran -> { });
+                    PlanRunner.seed(registration, session, st, com.legend.executionplan.DataStores.none());
                     assertEquals(1, count(c), type + ": registered once");
                     // the turn's transaction rolled back, as after a statement that aborted it (JdbcStatements)
                     c.rollback();
                     session.state().rolledBack();
                     assertEquals(0, count(c), type + ": the rollback took the row back");
-                    PlanRunner.seed(registration, session, st, com.legend.executionplan.DataStores.none(), ran -> { });
+                    PlanRunner.seed(registration, session, st, com.legend.executionplan.DataStores.none());
                     assertEquals(1, count(c), type + ": registered again after a rollback");
                 } finally {
                     Sessions.endTurn(session);

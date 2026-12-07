@@ -9,7 +9,7 @@ import com.legend.testplan.PlanningOptions;
  * The execute OPTIONS a caller passes with one test body's execution -- they ride the request, never a static slot (the
  * PctRenderOption thread-local died here, batch 122). Two parts, one per half (the full audit, 2026-11-09: the options
  * held both halves' fields and mapped them, a switch and a check inside the test door's library): what planning reads
- * ({@link PlanningOptions}: the edge, the data stores, the feature flags, the judge, the judging rules) and what the run
+ * ({@link PlanningOptions}: the data stores, the feature flags, the judge, the judging rules) and what the run
  * reads (the data stores its loads resolve through; the host's system connections went with B4, 2026-11-11: every
  * statement reading the system metamodel store runs on the process's in-process catalog). A record of the two and its
  * withers, no logic ({@code JavaEvalLedgerTest.theDoorsHoldNoLogic}). The data stores are each half's own copy of one
@@ -21,29 +21,20 @@ import com.legend.testplan.PlanningOptions;
  */
 public record ExecuteOptions(PlanningOptions planning, com.legend.executionplan.DataStores stores) {
 
-    /** Options with {@code edge} (the compatibility edge the run is handed, with the referee's raw-SQL ledger;
-     *  {@code NoEdge.NONE}: none, lite's own rules -- an edge implies the compatibility rules, the plan-as-data design's step 8),
-     *  {@code stores} (where a load's data reference resolves, for planning and for the run alike) and
+    /** Options with {@code stores} (where a load's data reference resolves, for planning and for the run alike) and
      *  {@code features}, judged by BOTH judges: the product's default (tenet 5 of the six, "two judges in the product";
      *  the user, 2026-12-06, "Flip / CI - okay": until then the host's alone). Compatibility names the host judge where
-     *  its options are made ({@link #recording}). */
+     *  its options are made ({@link #hostJudged}). */
     public ExecuteOptions(
-            com.legend.testexecutionplan.Edge edge,
             com.legend.executionplan.DataStores stores,
             java.util.Set<com.legend.platform.Feature> features) {
-        this(new PlanningOptions(edge, stores, features, PlanningOptions.JudgeMode.BOTH,
+        this(new PlanningOptions(stores, features, PlanningOptions.JudgeMode.BOTH,
                 java.util.Set.of()),
                 stores);
     }
 
-    public static final ExecuteOptions NONE = new ExecuteOptions(com.legend.testexecutionplan.NoEdge.NONE,
-            com.legend.executionplan.DataStores.none(),
+    public static final ExecuteOptions NONE = new ExecuteOptions(com.legend.executionplan.DataStores.none(),
             java.util.Set.of());
-
-    /** The compatibility edge the run is handed, or the product's {@code NoEdge.NONE} (lite's own rules). */
-    public com.legend.testexecutionplan.Edge edge() {
-        return planning.edge();
-    }
 
     /** The judge the body's asserts are planned for. */
     public PlanningOptions.JudgeMode judgeMode() {
@@ -104,13 +95,13 @@ public record ExecuteOptions(PlanningOptions planning, com.legend.executionplan.
         return planning.catalogPreloaded();
     }
 
-    /** The raw-SQL ledger this execution appends to (Phase 2b) and the data stores its loads resolve through
-     *  (2026-11-09: a resource by its name under the store's root, its digest checked; the reference checkout stays
-     *  spec, never runtime): the caller owns both, the executor keeps neither. */
-    public static ExecuteOptions recording(com.legend.testexecutionplan.Edge edge,
-            com.legend.executionplan.DataStores stores) {
+    /** Compatibility's options over {@code stores} (the data stores its loads resolve through; 2026-11-09: a resource by
+     *  its name under the store's root, its digest checked; the reference checkout stays spec, never runtime): the host
+     *  judge alone. (recording(edge, stores), the run handed the referee's raw-SQL ledger recorder through its options:
+     *  deleted with the ledger, the referee spike of 2026-12-07.) */
+    public static ExecuteOptions hostJudged(com.legend.executionplan.DataStores stores) {
         // compatibility's: the host judge alone (tenet 5 of the six; rule 4 of the compatibility program's rules of
         // record), named here since the product's default is both judges (2026-12-06)
-        return new ExecuteOptions(edge, stores, java.util.Set.of()).withJudgeMode(PlanningOptions.JudgeMode.HOST);
+        return new ExecuteOptions(stores, java.util.Set.of()).withJudgeMode(PlanningOptions.JudgeMode.HOST);
     }
 }

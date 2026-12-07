@@ -501,8 +501,7 @@ public final class ChannelB {
      *  substring is Pure's by default; register S130). */
     private static com.legend.testdoor.ExecuteOptions options(com.legend.compat.HarnessDoor door,
             com.legend.testplan.PlanningOptions.JudgeMode judge) {
-        return door.options(com.legend.compat.Harness.PCT_BODIES, new com.legend.compat.RawLedger.Recorder(),
-                        com.legend.executionplan.DataStores.none())
+        return door.options(com.legend.compat.Harness.PCT_BODIES, com.legend.executionplan.DataStores.none())
                 .withOptions(java.util.Set.of(com.legend.platform.PlanOption.DETERMINISTIC_AS_OF))
                 .withJudgeMode(judge);
     }

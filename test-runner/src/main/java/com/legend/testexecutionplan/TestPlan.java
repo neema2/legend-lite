@@ -24,11 +24,8 @@ import java.util.Objects;
  * @param parameters the body's declared parameters, the product plan's own
  * @param steps      the program's steps, in order
  * @param judge      the judge the body's asserts were planned for
- * @param extensionsByStep    the compatibility edge's records planned at a step, by the step's index (an effect's or a
- *                            seed's ledger texts: the plan-as-data design's step 8, 2.7); empty under lite's own rules
- *                            (extensionsByVerdict, the edge's records planned for a verdict by its id -- the old
- *                            SQL-text arm's appeals: deleted with the arm and the hold, the one-seam program's build 1,
- *                            2026-12-04; an edge-judged comparison carries its record in its judgment)
+ *                   (extensionsByStep, the compatibility edge's ledger texts planned at a step: deleted with the
+ *                   ledger, the referee spike of 2026-12-07 -- the referee reads the plan's own steps at its hearing)
  * @param answersLastVerdict  the body's last statement is an assert: its verdict is the body's answer, written as host
  *                            rows to the caller's sink (a fact the planner decides; the slice 2 invariant audit's hole
  *                            3, 2026-11-08: the router decided it after the run from the planner's objects)
@@ -42,7 +39,7 @@ import java.util.Objects;
  *                            audience)
  */
 public record TestPlan(List<ExecutionPlan.Parameter> parameters, List<TestStep> steps, Judge judge,
-        Map<Integer, List<Extension>> extensionsByStep, boolean answersLastVerdict, ExecutionPlan.Target session, BodyFacts facts) {
+        boolean answersLastVerdict, ExecutionPlan.Target session, BodyFacts facts) {
 
     public TestPlan {
         Objects.requireNonNull(session, "session");
@@ -54,7 +51,6 @@ public record TestPlan(List<ExecutionPlan.Parameter> parameters, List<TestStep> 
         if (steps.isEmpty()) {
             throw new IllegalArgumentException("a test plan has at least one step");
         }
-        extensionsByStep = copied(extensionsByStep);
     }
 
     // (2026-11-08, the slice 3 invariant audit: the two shorter constructors went -- each defaulted answersLastVerdict
@@ -62,12 +58,6 @@ public record TestPlan(List<ExecutionPlan.Parameter> parameters, List<TestStep> 
 
     // (answerSizeWords and withAnswerSizeWords, the answer's refusal of no rows worded at planning: deleted with
     // stage B's B1, 2026-11-20, errors as records -- the run raises the refusal as its record)
-
-    private static Map<Integer, List<Extension>> copied(Map<Integer, List<Extension>> m) {
-        java.util.TreeMap<Integer, List<Extension>> out = new java.util.TreeMap<>();
-        m.forEach((k, v) -> out.put(k, List.copyOf(v)));
-        return java.util.Collections.unmodifiableMap(out);
-    }
 
     /** Which judge a body's verdict steps were planned for: the DATABASE judge (each group's fused statement, or each
      *  verdict's wrapper), the HOST judge (each verdict's base sides), or both, the AGREEMENT judge. */

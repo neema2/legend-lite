@@ -5,7 +5,7 @@ package com.legend.testplan;
 
 /**
  * WHAT A TEST BODY'S PLANNING READS of the caller's options (the plan-as-data design's slice 5, 2026-11-09): the
- * compatibility edge (its planning hook), the data stores a load's reference is read from for its digest (data, never
+ * data stores a load's reference is read from for its digest (data, never
  * a function: docs/DATA_IN_THE_PLAN_2026_11_09.md L1, 2026-11-09), the feature flags, the judge, and the rules the asserts
  * are judged by. The door makes it from its own options ({@code ExecuteOptions.planning}); the run's options -- the
  * system connections -- are never planning's.
@@ -28,7 +28,6 @@ package com.legend.testplan;
  *                     program's audit of that day)
  */
 public record PlanningOptions(
-        com.legend.testexecutionplan.Edge edge,
         com.legend.executionplan.DataStores stores,
         java.util.Set<com.legend.platform.Feature> features,
         JudgeMode judgeMode,
@@ -38,7 +37,6 @@ public record PlanningOptions(
         UpstreamPlans upstreamPlans) {
 
     public PlanningOptions {
-        java.util.Objects.requireNonNull(edge, "edge");
         java.util.Objects.requireNonNull(upstreamPlans, "upstreamPlans");
         java.util.Objects.requireNonNull(stores, "stores");
         features = java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(features));
@@ -56,10 +54,10 @@ public record PlanningOptions(
     }
 
     /** Options whose catalog holds no preloaded model: the body's model is registered in its run's turn. */
-    public PlanningOptions(com.legend.testexecutionplan.Edge edge, com.legend.executionplan.DataStores stores,
+    public PlanningOptions(com.legend.executionplan.DataStores stores,
             java.util.Set<com.legend.platform.Feature> features, JudgeMode judgeMode,
             java.util.Set<com.legend.platform.PlanOption> options) {
-        this(edge, stores, features, judgeMode, options, false,
+        this(stores, features, judgeMode, options, false,
                 java.util.EnumSet.allOf(JudgeMode.class), NoUpstreamPlans.NONE);
     }
 
@@ -77,23 +75,23 @@ public record PlanningOptions(
      *  the model's rows. Nothing is trusted: where no preload made that catalog in the process, or the process's catalog
      *  is another, exec refuses the run by the catalog's name. */
     public PlanningOptions withCatalogPreloaded() {
-        return new PlanningOptions(edge, stores, features, judgeMode, options, true, judges,
+        return new PlanningOptions(stores, features, judgeMode, options, true, judges,
                 upstreamPlans);
     }
 
     public PlanningOptions withJudgeMode(JudgeMode mode) {
-        return new PlanningOptions(edge, stores, features, mode, options, catalogPreloaded, judges,
+        return new PlanningOptions(stores, features, mode, options, catalogPreloaded, judges,
                 upstreamPlans);
     }
 
     public PlanningOptions withFeatures(java.util.Set<com.legend.platform.Feature> f) {
-        return new PlanningOptions(edge, stores, f, judgeMode, options, catalogPreloaded, judges,
+        return new PlanningOptions(stores, f, judgeMode, options, catalogPreloaded, judges,
                 upstreamPlans);
     }
 
     /** Lite's own planning options for every query of the body ({@link com.legend.platform.PlanOption}). */
     public PlanningOptions withOptions(java.util.Set<com.legend.platform.PlanOption> o) {
-        return new PlanningOptions(edge, stores, features, judgeMode, o, catalogPreloaded, judges,
+        return new PlanningOptions(stores, features, judgeMode, o, catalogPreloaded, judges,
                 upstreamPlans);
     }
 
@@ -101,7 +99,7 @@ public record PlanningOptions(
      *  answers the plan-text functions a body calls, and its seeds' setup SQL in legend-engine's text), or the
      *  product's, {@link NoUpstreamPlans#NONE}, which refuses each such call by name (census C07b, 2026-12-03). */
     public PlanningOptions withUpstreamPlans(UpstreamPlans plans) {
-        return new PlanningOptions(edge, stores, features, judgeMode, options, catalogPreloaded,
+        return new PlanningOptions(stores, features, judgeMode, options, catalogPreloaded,
                 judges, plans);
     }
 
@@ -111,7 +109,7 @@ public record PlanningOptions(
      *  names a mode besides it). A door that allows several keeps the options' own judge, refused by name where it is
      *  not among them; a judge asked for afterwards is refused the same way. */
     public PlanningOptions withJudges(java.util.Set<JudgeMode> allowed) {
-        return new PlanningOptions(edge, stores, features, allowed.size() == 1 ? allowed.iterator().next() : judgeMode,
+        return new PlanningOptions(stores, features, allowed.size() == 1 ? allowed.iterator().next() : judgeMode,
                 options, catalogPreloaded, allowed, upstreamPlans);
     }
 }

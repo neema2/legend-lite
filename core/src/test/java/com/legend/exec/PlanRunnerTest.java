@@ -345,7 +345,7 @@ class PlanRunnerTest {
                 var refused = assertThrows(com.legend.error.DataError.class, () -> {
                     try (var run = com.legend.base.RunScope.enter()) {
                         PlanRunner.seed(load, session, PlanRunner.opened(session, load.target()),
-                                com.legend.executionplan.DataStores.none(), ran -> { });
+                                com.legend.executionplan.DataStores.none());
                     }
                 }, b.name());
                 assertTrue(refused.getMessage().startsWith("the data of the table WHOLE_K: "), refused.getMessage());

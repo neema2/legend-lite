@@ -164,11 +164,6 @@ public final class TestPlanJson {
         out.put("facts", facts);
         out.put("parameters", plan.parameters().stream().map(PlanJson::parameterJson).toList());
         out.put("steps", steps(plan.steps()));
-        if (!plan.extensionsByStep().isEmpty()) {
-            Map<String, Object> ext = new LinkedHashMap<>();
-            ext.put("byStep", extensions(plan.extensionsByStep()));
-            out.put("extensions", ext);
-        }
         // each load once, every target naming it by identity (the data-in-the-plan design's 2.6, L2)
         out.put("loads", PlanJson.hoistLoads(out));
         return Json.toCompact(out);
@@ -324,9 +319,7 @@ public final class TestPlanJson {
         if (j == null) {
             throw new IllegalArgumentException("a test plan's judge '" + judge + "'");
         }
-        Json.Obj ext = o.getObjOr("extensions", null);
-        return new TestPlan(parameters, readSteps(o.getArr("steps")), j,
-                ext == null ? Map.of() : readExtensions(ext.getObj("byStep")), o.getBool("answersLastVerdict"),
+        return new TestPlan(parameters, readSteps(o.getArr("steps")), j, o.getBool("answersLastVerdict"),
                 PlanJson.targetOf(o.getObj("session")), factsOf(o.getObj("facts")));
     }
 
@@ -357,18 +350,6 @@ public final class TestPlanJson {
         }
     }
 
-    private static Map<String, Object> extensions(Map<Integer, List<Extension>> byKey) {
-        Map<String, Object> out = new LinkedHashMap<>();
-        byKey.forEach((key, records) -> {
-            List<Object> written = new ArrayList<>(records.size());
-            for (Extension e : records) {
-                written.add(extension(e));
-            }
-            out.put(Integer.toString(key), written);
-        });
-        return out;
-    }
-
     /** One extension record as its codec writes it, tagged; refused by name where no codec writes it (census C3,
      *  2026-11-17: an edge-judged comparison's record, held by its verdict's judgment, written so too). */
     static Map<String, Object> extension(Extension e) {
@@ -393,17 +374,6 @@ public final class TestPlanJson {
         throw new IllegalArgumentException("a test plan's extension tagged '" + tag + "' no codec reads");
     }
 
-    private static Map<Integer, List<Extension>> readExtensions(Json.Obj byKey) {
-        Map<Integer, List<Extension>> out = new LinkedHashMap<>();
-        for (Map.Entry<String, Json.Node> e : byKey.fields().entrySet()) {
-            List<Extension> records = new ArrayList<>();
-            for (Json.Node n : ((Json.Arr) e.getValue()).items()) {
-                records.add(readExtension((Json.Obj) n));
-            }
-            out.put(Integer.parseInt(e.getKey()), records);
-        }
-        return out;
-    }
 
     private static List<TestPlan.TestStep> readSteps(Json.Arr steps) {
         List<TestPlan.TestStep> out = new ArrayList<>();

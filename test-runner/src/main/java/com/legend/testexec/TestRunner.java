@@ -4,7 +4,6 @@
 package com.legend.testexec;
 
 import com.legend.testexecutionplan.TestCensus;
-import com.legend.testexecutionplan.Edge;
 
 import com.legend.exec.StatementOrigin;
 import com.legend.exec.SystemDatabase;
@@ -54,19 +53,19 @@ public final class TestRunner {
      * {@code runProgram}: no fixture is provided between the body's plan and its run.
      */
     public static void runOpening(TestPlan plan, com.legend.exec.SessionSource sessions,
-            com.legend.executionplan.DataStores stores, Edge edge,
+            com.legend.executionplan.DataStores stores,
             @Nullable AssertListener callers, EdgeRun edgeRun, @Nullable Output answer,
             java.util.UUID execution) {
         // both judges isolated: each plan its own run, then compared (IsolatedRun)
         if (plan.steps().size() == 1 && plan.steps().get(0) instanceof com.legend.testexecutionplan.TestPlan.Isolated pair) {
-            IsolatedRun.run(pair, sessions, (p, s, l, a) -> run(p, s, stores, edge, l, edgeRun, a,
+            IsolatedRun.run(pair, sessions, (p, s, l, a) -> run(p, s, stores, l, edgeRun, a,
                     com.legend.exec.StatementOrigin.OTHER, execution), callers, answer);
             return;
         }
         // the caller's session source is called back before the plan's run opens: it plans nothing
         try (var callbacks = com.legend.base.RunScope.callingBack();
                 Sessions.Session session = sessions.open(plan.session())) {
-            run(plan, session, stores, edge, callers, edgeRun, answer, StatementOrigin.OTHER, execution);
+            run(plan, session, stores, callers, edgeRun, answer, StatementOrigin.OTHER, execution);
         }
     }
 
@@ -81,12 +80,12 @@ public final class TestRunner {
      * 2026-11-12), which the run names.
      */
     public static void run(TestPlan plan, Sessions.Session session,
-            com.legend.executionplan.DataStores stores, com.legend.testexecutionplan.Edge edge,
+            com.legend.executionplan.DataStores stores,
             @Nullable AssertListener callers, EdgeRun edgeRun,
             @Nullable Output answer, com.legend.exec.StatementOrigin origin, java.util.UUID execution) {
         if (plan.steps().size() == 1 && plan.steps().get(0) instanceof TestPlan.Isolated pair) {
             // both judges isolated on the caller's own session: read-only plans alone (IsolatedRun's refusal)
-            IsolatedRun.run(pair, com.legend.exec.SessionSource.given(session), (p, s, l, a) -> run(p, s, stores, edge,
+            IsolatedRun.run(pair, com.legend.exec.SessionSource.given(session), (p, s, l, a) -> run(p, s, stores,
                     l, edgeRun, a, origin, execution), callers, answer);
             return;
         }
@@ -108,7 +107,7 @@ public final class TestRunner {
             // one, leased for the run), opened when a step first asks
             try (SystemDatabase.Leases leases = SystemDatabase.leases()) {
                 SystemDatabase.Leases systemSessions = leases;
-                Moved moved = new Moved(plan, edge, answer, early, listener, appeals, execution);
+                Moved moved = new Moved(plan, answer, early, listener, appeals, execution);
                 PlanSessions.Source sessions = PlanSessions.marked(PlanSessions.of(session, systemSessions), origin);
                 TestRun.run(plan, Map.of(), sessions, stores, moved, moved, execution);
                 // (the held appeals decided here after the run, completed or failed: deleted with the hold, the one-seam
@@ -126,15 +125,12 @@ public final class TestRunner {
     // (sessionsByTarget, the run's session for a target handed to the held appeals' decision after the run: deleted
     // with the hold, the one-seam program's build 1, 2026-12-04)
 
-    /** The run's sink: its answer to the caller's, by the shape of the plan's answer; its effect and seed statements'
-     *  ledger texts to the edge as each runs (the referee mirrors the ledger to replay the golden SQL of later bodies),
-     *  and an effect's failure named; each assert's verdict judged at its step by the judge the plan names and reported
+    /** The run's sink: its answer to the caller's, by the shape of the plan's answer; an effect's failure named; each assert's verdict judged at its step by the judge the plan names and reported
      *  to the listener. */
     private static final class Moved implements com.legend.exec.ProgramRunner.ProgramSink, TestRun.Judges {
         private final TestPlan planned;
-        /** The edge hook the run was handed: the compatibility edge's recorder of the referee's ledger, or the product's
-         *  {@code NoEdge.NONE} (lite's rules), which records none. */
-        private final com.legend.testexecutionplan.Edge edge;
+        // (edge, the compatibility edge's recorder of the referee's ledger, told each effect and seed step that ran: deleted
+        // with the ledger, the referee spike of 2026-12-07 -- the referee reads the plan it is handed at its hearing)
         private final @Nullable Output answer;
         /** The run the answer is of: the id the test door minted. */
         private final java.util.UUID execution;
@@ -151,21 +147,13 @@ public final class TestRunner {
         /** The last assert's verdict, once judged: a body ending on an assert answers it. */
         private @Nullable TypedSide lastVerdict;
 
-        Moved(TestPlan planned, com.legend.testexecutionplan.Edge edge,
+        Moved(TestPlan planned,
                 @Nullable Output answer, @Nullable ResultSink early, @Nullable AssertListener listener,
                 EdgeHearing appeals, java.util.UUID execution) {
-            if (!edge.records() && !planned.extensionsByStep().isEmpty()) {
-                // records planned for the edge (the compatibility rules' ledger texts, a raise site's words) with no
-                // edge to hand them: the plan was made for another run, refused by name, never run with its records
-                // dropped (the slice 3 invariant audit, 2026-11-08)
-                throw new IllegalStateException("a test plan carrying the edge's records at steps "
-                        + planned.extensionsByStep().keySet() + " run with no edge");
-            }
             this.planned = planned;
             // the run record (hole 6, 2026-11-09): what the judges share while the plan runs, handed to each
             // explicitly; it reads the program's reader as this sink holds it
             this.run = new BodyRun(appeals, () -> reader, HostEquality.of(planned.facts().equality()));
-            this.edge = edge;
             this.answer = answer;
             this.execution = execution;
             this.early = early;
@@ -347,13 +335,6 @@ public final class TestRunner {
             lastVerdict = v;
         }
 
-        /** Whether the program's step {@code step} is the graph's system store's seed step (the planner's). */
-        private boolean systemStore(int step) {
-            return planned.steps().get(step) instanceof TestPlan.Run r
-                    && r.node() instanceof ExecutionPlan.Load u
-                    && u.target().database() instanceof ExecutionPlan.Database.System;
-        }
-
         @Override
         public void columns(List<ExecutionPlan.Column> columns) throws IOException {
             if (answer != null) {
@@ -401,24 +382,6 @@ public final class TestRunner {
         }
 
         @Override
-        public void seeded(int step, List<Boolean> answeredRows) {
-            com.legend.testexecutionplan.Edge e = edge;
-            if (!e.records()) {
-                return;   // lite's own rules: nothing planned for the edge, no ledger
-            }
-            List<com.legend.testexecutionplan.Extension> texts = planned.extensionsByStep().get(step);
-            if (texts == null && systemStore(step)) {
-                // the graph's system store's seeds are no body's: the walk's ledger recorded none of them
-                return;
-            }
-            if (texts == null) {
-                throw new IllegalStateException("seed step " + step + " of a moved body ran " + answeredRows.size()
-                        + " statement(s) with no ledger texts planned at it");
-            }
-            e.seeded(texts, answeredRows);
-        }
-
-        @Override
         public void effectRan(int step) {
             // the census counts the effect's statements from the plan's own step (its script), whatever the rules
             if (!(planned.steps().get(step) instanceof TestPlan.Run r
@@ -428,15 +391,6 @@ public final class TestRunner {
             }
             for (int i = 0; i < effect.script().statements().size(); i++) {
                 TestCensus.inc(TestCensus.Key.EFFECTS_IN_SCRIPT);
-            }
-            com.legend.testexecutionplan.Edge e = edge;
-            if (e.records()) {
-                List<com.legend.testexecutionplan.Extension> texts = planned.extensionsByStep().get(step);
-                if (texts == null) {
-                    throw new IllegalStateException("effect step " + step + " of a moved body ran with no ledger texts"
-                            + " planned at it");
-                }
-                e.effectRan(texts);
             }
         }
     }

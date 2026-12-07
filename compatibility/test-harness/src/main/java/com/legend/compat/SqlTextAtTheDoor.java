@@ -1059,8 +1059,7 @@ public final class SqlTextAtTheDoor {
      * the harness's words. (A messaged assert's failure is the caller's message alone: the planner's wrapper.)
      */
     static com.legend.testexecutionplan.TypedSide judged(Judged d, HostJudgment.EdgeJudged j,
-            List<com.legend.testexecutionplan.TypedSide> sides, @Nullable SqlReplayReferee referee,
-            com.legend.testexecutionplan.@Nullable AssertListener listener) {
+            List<com.legend.testexecutionplan.TypedSide> sides, @Nullable SqlReplayReferee referee) {
         int carried = d.contract() != null ? 0 : d.population() ? 2 : 1;
         if (j.reads().size() != carried) {
             throw new IllegalStateException(d.name() + ": the plan carries " + j.reads().size() + " of the assert's "
@@ -1079,7 +1078,7 @@ public final class SqlTextAtTheDoor {
             throw new IllegalStateException(d.name() + ": the verdict step's golden is not the golden the door read");
         }
         String golden = d.strip() ? SqlTextReferee.stripChainedPlanWarning(read) : read;
-        String failure = failure(d, j, sides, golden, referee, listener);
+        String failure = failure(d, j, sides, golden, referee);
         // (a caller's message is the planner's own lazy wrapper around this judgment: where the assert fails, its
         // failure is the caller's message alone, as upstream raises it -- the build's audit, 2026-12-04)
         return failure == null ? com.legend.testexecutionplan.Verdicts.ok() : SqlTextReferee.fail(failure);
@@ -1087,12 +1086,11 @@ public final class SqlTextAtTheDoor {
 
     /** Why the door's assert {@code d} fails, or null where it holds. */
     private static @Nullable String failure(Judged d, HostJudgment.EdgeJudged j,
-            List<com.legend.testexecutionplan.TypedSide> sides, String golden, @Nullable SqlReplayReferee referee,
-            com.legend.testexecutionplan.@Nullable AssertListener listener) {
+            List<com.legend.testexecutionplan.TypedSide> sides, String golden, @Nullable SqlReplayReferee referee) {
         if (d.contract() != null) {
             // the old arm's foreign-dialect residue (its "foreign-dialect:" decline): no reference database replays
             // the dialect, and no text of ours is written
-            SqlTextRuns.declinedTo(listener, d.name(), "foreign-dialect:" + d.contract());
+            SqlTextRuns.declinedTo(referee, d.name(), "foreign-dialect:" + d.contract());
             return d.name() + " (sql-text, " + d.contract() + " — no reference database replays this dialect, and no"
                     + " text of ours is written)";
         }
@@ -1102,7 +1100,7 @@ public final class SqlTextAtTheDoor {
             // rows-underivable decline
             RuntimeException e = com.legend.testexecutionplan.Failures.raised(
                     java.util.Objects.requireNonNull(rows.failure(), "a carried side planned or failed"));
-            SqlTextRuns.declinedTo(listener, d.name(), "rows-underivable");
+            SqlTextRuns.declinedTo(referee, d.name(), "rows-underivable");
             return d.name() + " (sql-text, rows underivable — " + e.getClass().getSimpleName() + ": "
                     + com.legend.edge.PureMessages.compile(e) + ")";
         }
@@ -1131,8 +1129,7 @@ public final class SqlTextAtTheDoor {
             replaySql = filled.contains("${") ? null : SqlTextVerdicts.planReplaySql(filled);
             goldenPlan = replaySql == null ? golden : null;
         }
-        return SqlTextRuns.rowsAtTheDoor(d, j.on(), golden, replaySql, goldenPlan, referee, listener, ourRows,
-                population);
+        return SqlTextRuns.rowsAtTheDoor(d, j.on(), golden, replaySql, goldenPlan, referee, ourRows, population);
     }
 
     /** The referee reads a column as an enumeration only where its type is in the door's set, so a column of our rows

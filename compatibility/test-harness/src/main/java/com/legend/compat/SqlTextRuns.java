@@ -27,7 +27,7 @@ final class SqlTextRuns {
     static @com.legend.base.Nullable String rowsAtTheDoor(SqlTextAtTheDoor.Judged r,
             com.legend.executionplan.ExecutionPlan.Target on, String golden, @com.legend.base.Nullable String replaySql,
             @com.legend.base.Nullable String goldenPlan, @com.legend.base.Nullable SqlReplayReferee referee,
-            com.legend.testexecutionplan.@com.legend.base.Nullable AssertListener listener, TypedSide rows,
+            TypedSide rows,
             @com.legend.base.Nullable TypedSide population) {
         String name = r.name();
         if (referee == null) {
@@ -48,27 +48,24 @@ final class SqlTextRuns {
                         r.classFqn(), facts, r.enums(),
                         temps.isEmpty() ? (seed == null ? List.of() : inListTemps(seed, golden))
                                 : temps);
-        if (listener != null) {
-            // (an empty-against-empty match is the harness referee's own count, where it compares the rows: the
-            // listener hears the referee's outcome, as on the base -- the build's audit, 2026-12-04)
-            listener.refereed(name, rv.outcome().name());
-        }
+        // the referee's outcome, reported to the harness that owns the referee (an empty-against-empty match is its own
+        // count, where it compares the rows; through the test runner's listener until the referee spike of 2026-12-07)
+        referee.refereed(name, rv.outcome().name());
         return switch (rv.outcome()) {
             case MATCH -> null;
             case DIVERGED -> name + " (sql-text ROW verdict — golden rows vs ours diverged): " + rv.detail();
             case FAULT -> name + " (sql-text: referee FAULT — the referee's own machinery failed): " + rv.detail();
             case DECLINED -> {
-                declinedTo(listener, name, "oracle-declined");
+                declinedTo(referee, name, "oracle-declined");
                 yield name + " (sql-text, oracle declined: " + rv.detail() + ")";
             }
         };
     }
 
-    /** A decline reported to the run's listener. */
-    static void declinedTo(com.legend.testexecutionplan.@com.legend.base.Nullable AssertListener listener, String name,
-            String reason) {
-        if (listener != null) {
-            listener.declined(name, reason);
+    /** A decline reported to the harness's referee, where the harness registered one. */
+    static void declinedTo(@com.legend.base.Nullable SqlReplayReferee referee, String name, String reason) {
+        if (referee != null) {
+            referee.declined(name, reason);
         }
     }
 

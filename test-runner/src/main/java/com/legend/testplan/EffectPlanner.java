@@ -15,7 +15,6 @@ import com.legend.compiler.spec.typed.TypedNativeCall;
 import com.legend.compiler.spec.typed.TypedNewInstance;
 import com.legend.compiler.spec.typed.TypedPackageableRef;
 import com.legend.compiler.spec.typed.TypedSpec;
-import com.legend.database.Databases;
 import com.legend.error.NotImplementedException;
 import com.legend.executionplan.ExecutionPlan;
 import com.legend.model.DatabaseDefinition;
@@ -37,7 +36,7 @@ import java.util.function.Function;
  * An EFFECT's statements, planned (the planner-driver seam program's S2d, 2026-10-31; the body driver's effect arms
  * wrote and sent them until then): the text each of {@code executeInDb}, {@code dropAndCreateSchemaInDb},
  * {@code dropAndCreateTableInDb}, {@code createTempTable} and {@code dropTempTable} sends, in the session's dialect,
- * with the text the replay referee's ledger records. Two phases, so no value is computed here: {@link #stringArgs}
+ * once (the referee's second rendering beside it deleted, the referee spike of 2026-12-07). Two phases, so no value is computed here: {@link #stringArgs}
  * names the String arguments a call needs, the driver gives their values (a literal folded, a computed one evaluated
  * by the database: the one place a value feeds a statement's text, as the engine evaluates the string before it runs
  * it), and {@link #statements} writes the statements from them. The driver sends them (an effect segment's script);
@@ -50,16 +49,10 @@ public final class EffectPlanner {
     private EffectPlanner() {
     }
 
-    /** One statement of an effect: the text sent ({@code executed}, the session's dialect), the text the replay
-     *  ledger records ({@code recorded}: the referee's spelling of DDL, the authored text of raw SQL), and whether it
-     *  is DDL the platform wrote (the ledger's kind). */
-    public record Statement(String executed, String recorded, boolean ddl) {
-    }
-
-    /** The replay ledger records DDL in its referee database's spelling on EVERY session. */
-    private static SqlDialect refereeDdl() {
-        // one per use (2026-11-09): a dialect keeps state while it writes a statement, so none is shared statically
-        return Databases.dialect(RefereeCopy.DATABASE);
+    /** One statement of an effect: the text sent ({@code executed}, the session's dialect). (The text the replay
+     *  ledger recorded beside it, the referee's spelling of DDL rendered a second time, and its kind: deleted with the
+     *  ledger, the referee spike of 2026-12-07 -- every DDL is rendered once, in the plan's dialect.) */
+    public record Statement(String executed) {
     }
 
     /** The String arguments {@code call} needs, in the order {@link #statements} takes their values; a call this
@@ -99,8 +92,7 @@ public final class EffectPlanner {
                 String writtenFor = ExecutionContext.rawLanguage(
                         Lets.bound(call.args().get(1), body));
                 // each statement by where it stands (ForeignSql): written for the target's database, as written (B4
-                // (ii)); written for H2 on another, read into the tree and written by the target's dialect; else refused.
-                // The ledger records each as authored, the text the referee's H2 runs
+                // (ii)); written for H2 on another, read into the tree and written by the target's dialect; else refused
                 yield foreign.statements(values.get(0), writtenFor, call.callee().id());
             }
             case DROP_AND_CREATE_SCHEMA_IN_DB -> {
@@ -150,13 +142,10 @@ public final class EffectPlanner {
         };
     }
 
-    /** A CSV file's load as the program runs it ({@code step}), with THE REFEREE'S COPY of it ({@code referee}, B2b,
-     *  2026-11-11): the same file by the same reference, read by the replay referee's own H2 ({@code CSVREAD}), as
-     *  every seed's copy is the plan's load in the referee's dialect -- written when an edge asks for it (a format its
-     *  reader cannot take refused by name there). Until B2b the referee's copy was the file's cells, split in Java
-     *  ({@code base.CsvCells}, census M15). */
-    public record PlannedLoad(ExecutionPlan.LoadStep.File step,
-            java.util.function.Supplier<ExecutionPlan.LoadStep.File> referee) {
+    /** A CSV file's load as the program runs it ({@code step}). (THE REFEREE'S COPY beside it, the same file read by
+     *  the replay referee's own H2, written when an edge asked and able to refuse the test by name: deleted with the
+     *  ledger, the referee spike of 2026-12-07.) */
+    public record PlannedLoad(ExecutionPlan.LoadStep.File step) {
     }
 
     /**
@@ -164,8 +153,7 @@ public final class EffectPlanner {
      * 2026-11-09, docs/DATA_IN_THE_PLAN_2026_11_09.md L1): the file by its reference {@code ref} -- never its path, never
      * its rows -- delivered as the program's database takes it ({@link SqlDialect#csvLoad}); the table the store
      * navigation the call names, its columns in declared order, the file's cells loaded positionally after its header
-     * (legend-engine's native drops the header and inserts each row into the table's columns); the referee's copy the
-     * same file read by its own H2, written only when an edge asks.
+     * (legend-engine's native drops the header and inserts each row into the table's columns).
      */
     public static PlannedLoad loadCsv(TypedNativeCall call,
             com.legend.executionplan.DataRef ref, List<TypedSpec> body, PlanEnv env) {
@@ -211,22 +199,8 @@ public final class EffectPlanner {
             throw new com.legend.sql.DialectCapability("loadCsvToDbTable: the CSV file '" + ref.name() + "' for table '"
                     + qualified + "': " + e.getMessage());
         }
-        // the referee's copy (B2b): the same file, read by the replay referee's own H2 with its CSVREAD and record
-        // checks (the referee's H2 2.1.214 runs H2's spelling as written, measured 2026-11-11), the edge's data, never
-        // the product's path -- written when an edge asks, a format H2's reader cannot take refused by name there
-        // each reading statement and its raise sites offered to the plan's style (K10b, 2026-11-17)
         return new PlannedLoad(new ExecutionPlan.LoadStep.File(ref, com.legend.setup.LoadSteps.reads(
-                reads), SIZE_LIMIT_MEGABYTES), () -> {
-                    SqlDialect.CsvLoad referee;
-                    try {
-                        referee = refereeDdl().csvLoad(load);
-                    } catch (com.legend.sql.DialectCapability e) {
-                        throw new com.legend.sql.DialectCapability("loadCsvToDbTable: the referee's copy of the CSV"
-                                + " file '" + ref.name() + "' for table '" + qualified + "': " + e.getMessage());
-                    }
-                    return new ExecutionPlan.LoadStep.File(ref, com.legend.setup.LoadSteps.reads(
-                            referee), SIZE_LIMIT_MEGABYTES);
-                });
+                reads), SIZE_LIMIT_MEGABYTES));
     }
 
     /** The largest file {@code loadCsvToDbTable} loads: upstream's, in both its natives (legend-pure 5.99.0:
@@ -244,9 +218,9 @@ public final class EffectPlanner {
         return cur;
     }
 
-    /** A DDL statement: the session's dialect's text sent, the referee's recorded. */
+    /** A DDL statement: the session's dialect's text sent. */
     private static Statement ddl(SqlDdl ddl, PlanEnv env) {
-        return new Statement(env.writtenIn().render(ddl), refereeDdl().render(ddl), true);
+        return new Statement(env.writtenIn().render(ddl));
     }
 
     /** {@code dropAndCreateTableInDb}'s store: its first argument, a store reference, or refused by name. */

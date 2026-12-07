@@ -61,27 +61,18 @@ public final class PureTestRunner implements AutoCloseable {
     public enum Status { PASS, FAIL, SKIPPED }
 
     /** One adjudicated assert, with what the platform reported BEFORE it
-     *  decided: {@code declinedReason} when the rows leg was declined to the
-     *  text channel (the arm's own vocabulary), {@code refereeOutcome} when a
-     *  referee judged the rows leg (MATCH / DIVERGED / …), {@code
-     *  unjudgedReason} when the database judge declined the shape (the
-     *  verdict is then a failure) — each may be set; null means the event
-     *  did not happen for this assert. */
+     *  decided: {@code unjudgedReason} when the database judge declined the
+     *  shape (the verdict is then a failure); null means the event did not
+     *  happen for this assert. (declinedReason and refereeOutcome, the replay
+     *  referee's reports: deleted with them, the referee spike of 2026-12-07 --
+     *  the referee reports to its own harness.) */
     public record Verdict(String assertName, boolean pass,
-            @com.legend.base.Nullable String declinedReason, @com.legend.base.Nullable String refereeOutcome,
             @com.legend.base.Nullable String unjudgedReason) {
     }
 
-    /** One test's outcome with its reason and its verdict log.
-     *  {@code refereeMatched}: a referee reported MATCH at any point of the run
-     *  (the differential witness — counted even when the assert it preceded
-     *  was then declined, or never followed by a verdict). */
-    public record Result(String fqn, Status status, List<Verdict> verdicts, String reason,
-            boolean refereeMatched) {
-        public Result(String fqn, Status status, List<Verdict> verdicts, String reason) {
-            this(fqn, status, verdicts, reason, false);
-        }
-
+    /** One test's outcome with its reason and its verdict log. (refereeMatched, whether the referee reported a MATCH:
+     *  deleted with the referee's reports, the referee spike of 2026-12-07.) */
+    public record Result(String fqn, Status status, List<Verdict> verdicts, String reason) {
         public Result {
             verdicts = List.copyOf(verdicts);
         }
@@ -374,12 +365,9 @@ public final class PureTestRunner implements AutoCloseable {
         boolean effectful = facts.effects();
         List<Verdict> verdicts = new ArrayList<>();
         List<String> failedAsserts = new ArrayList<>();
-        // the arm reports a decline/referee BEFORE it decides: the mark applies
-        // to the upcoming verdict (index verdicts.size())
-        Map<Integer, String> declinedAhead = new HashMap<>();
-        Map<Integer, String> refereedAhead = new HashMap<>();
+        // the database judge reports an unjudged assert BEFORE it decides: the mark applies to the upcoming verdict
+        // (index verdicts.size())
         Map<Integer, String> unjudgedAhead = new HashMap<>();
-        boolean[] refereeMatched = {false};
         observer.bodyStarting(conn, effectful);
         boolean passed = false;
         try {
@@ -397,9 +385,7 @@ public final class PureTestRunner implements AutoCloseable {
                             @Override
                             public void verdict(String name, boolean pass, @com.legend.base.Nullable String detail) {
                                 int i = verdicts.size();
-                                verdicts.add(new Verdict(name, pass,
-                                        declinedAhead.get(i), refereedAhead.get(i),
-                                        unjudgedAhead.get(i)));
+                                verdicts.add(new Verdict(name, pass, unjudgedAhead.get(i)));
                                 if (!pass) {
                                     failedAsserts.add("#" + verdicts.size() + " " + name
                                             + (detail == null ? "" : ": " + whole(detail)));
@@ -408,23 +394,8 @@ public final class PureTestRunner implements AutoCloseable {
                             }
 
                             @Override
-                            public void declined(String name, String reason) {
-                                declinedAhead.put(verdicts.size(), reason);
-                                observer.declined(name, reason);
-                            }
-
-                            @Override
                             public void unjudged(String name, String reason) {
                                 unjudgedAhead.put(verdicts.size(), reason);
-                            }
-
-                            @Override
-                            public void refereed(String name, String outcome) {
-                                refereedAhead.put(verdicts.size(), outcome);
-                                if ("MATCH".equals(outcome)) {
-                                    refereeMatched[0] = true;
-                                }
-                                observer.refereed(name, outcome);
                             }
 
                         },
@@ -443,7 +414,7 @@ public final class PureTestRunner implements AutoCloseable {
                 failure = "no verdict: the body calls an assert the platform did not adjudicate";
             }
             if (failure != null) {
-                return new Result(t.fqn(), Status.FAIL, verdicts, failure, refereeMatched[0]);
+                return new Result(t.fqn(), Status.FAIL, verdicts, failure);
             }
             passed = true;
             observer.bodyPassed(conn, effectful);
@@ -451,9 +422,9 @@ public final class PureTestRunner implements AutoCloseable {
                 // the plan's facts().verdicts() is false here: the program reaches no
                 // verdict function — nothing was proved
                 return new Result(t.fqn(), Status.SKIPPED, verdicts,
-                        "no assertion reachable (the program calls no verdict function)", refereeMatched[0]);
+                        "no assertion reachable (the program calls no verdict function)");
             }
-            return new Result(t.fqn(), Status.PASS, verdicts, verdicts.size() + " verdict(s)", refereeMatched[0]);
+            return new Result(t.fqn(), Status.PASS, verdicts, verdicts.size() + " verdict(s)");
         } finally {
             if (!passed) {
                 observer.bodyFailed(conn, effectful);

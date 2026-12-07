@@ -132,11 +132,8 @@ public final class ProgramRunner {
     /** Where a program's steps deliver: its answer, as any typed result's, and what the steps did. */
     public interface ProgramSink extends ResultSink {
 
-        /** The program's seed step {@code step} ran (a step the session held established runs nothing and is not
-         *  told): each of its setup steps that ran, in order, whether it answered rows -- where one failed, those
-         *  before it. */
-        default void seeded(int step, List<Boolean> answeredRows) {
-        }
+        // (seeded, the program's seed step ran and which of its steps answered rows: deleted with its one reader, the
+        // referee's ledger, the referee spike of 2026-12-07)
 
         /** The program's effect step {@code step} ran: its script applied. */
         default void effectRan(int step) {
@@ -604,8 +601,7 @@ public final class ProgramRunner {
                 // (a program's own load, AT_STEP, told the sink it writes, as an effect did: deleted with
                 // ProgramSink#writing, 2026-12-04, build 1)
                 PlanRunner.seed(u, beside ? Objects.requireNonNull(rt.systemSession()) : session,
-                        beside ? Statements.marked(Objects.requireNonNull(rt.system()), mark) : st, stores,
-                        answered -> sink.seeded(i, answered));
+                        beside ? Statements.marked(Objects.requireNonNull(rt.system()), mark) : st, stores);
             }
             case ExecutionPlan.TdsResult t -> {
                 // the program's answering statement is a statement of the body on its own, as the walk marks a value

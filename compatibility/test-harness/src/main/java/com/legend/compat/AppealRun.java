@@ -17,20 +17,35 @@ import com.legend.testexecutionplan.TestPlan;
 public final class AppealRun implements EdgeRun {
 
     private final @Nullable SqlReplayReferee referee;
+    /** The referee's ledger, read from the plans this run hears, or none (the harness registered no referee). */
+    private final @Nullable PlanLedger ledger;
 
-    private AppealRun(@Nullable SqlReplayReferee referee) {
+    private AppealRun(@Nullable SqlReplayReferee referee, @Nullable PlanLedger ledger) {
         this.referee = referee;
+        this.ledger = ledger;
     }
 
-    /** The edge's run judging its SQL-text asserts with {@code referee} (none: the harness registered no referee). */
+    /** The edge's run judging its SQL-text asserts with {@code referee} (none: the harness registered no referee), with
+     *  no ledger read from its plans. */
     public static AppealRun with(@Nullable SqlReplayReferee referee) {
-        return new AppealRun(referee);
+        return new AppealRun(referee, null);
+    }
+
+    /** The edge's run judging its SQL-text asserts with {@code referee} over the ledger {@code ledger} reads from the
+     *  plans this run hears (the referee spike of 2026-12-07: until then the test runner told the edge each step that
+     *  ran, {@code testexecutionplan.Edge}). */
+    public static AppealRun with(@Nullable SqlReplayReferee referee, @Nullable PlanLedger ledger) {
+        return new AppealRun(referee, ledger);
     }
 
     @Override
     public EdgeHearing open(TestPlan plan, @Nullable AssertListener callers) {
         // a plan the host judge planned, alone (tenet 5 of the six; the one-seam program's build C, 2026-12-04)
         HostJudgeAlone.required(plan, "a compatibility door's hearing (compat.AppealRun)");
-        return new Appeals(callers, referee);
+        if (ledger != null) {
+            ledger.opened(plan);
+        }
+        // the referee reports to its own harness, never through the run's listener (the referee spike of 2026-12-07)
+        return new Appeals(referee, ledger);
     }
 }

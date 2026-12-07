@@ -5,7 +5,6 @@ package com.legend.compat;
 
 import com.legend.base.Nullable;
 import com.legend.executionplan.ExecutionPlan;
-import com.legend.testexecutionplan.AssertListener;
 import com.legend.testexecutionplan.TestPlan;
 import com.legend.testexecutionplan.TypedSide;
 
@@ -15,7 +14,7 @@ import java.util.List;
  * A BODY'S HEARING AT THE COMPATIBILITY EDGE (census C2, 2026-11-17; P1.2, docs/GOALS_OF_RECORD_2026_11_07.md, G4 and
  * G5): opened for one run of a body's plan, asked at a verdict step to judge an assert a compatibility door handed its
  * edge, from the step's typed sides ({@link #judged}), to print a side a door took a print off ({@link #printed}), and to
- * word a caught error ({@link #caught}). Its reports go to the caller's listener, as they happen.
+ * word a caught error ({@link #caught}). The referee reports to its own harness (the referee spike of 2026-12-07).
  *
  * <p>An SQL-text assert is decided at its verdict, in the run (the one-seam program's build 1, 2026-12-04): its rows were
  * planned with the body and read at the step; the referee replays the golden beside them. Until then a failed text was
@@ -24,14 +23,15 @@ import java.util.List;
  */
 final class Appeals implements com.legend.testexec.EdgeHearing {
 
-    private final @Nullable AssertListener listener;
     /** The referee that replays a golden, or none. */
     private final @Nullable SqlReplayReferee referee;
+    /** The referee's ledger, read from the plan this hearing was opened for, or none. */
+    private final @Nullable PlanLedger ledger;
 
-    /** A hearing for one run, its reports to {@code listener}, its goldens replayed by {@code referee}. */
-    Appeals(@Nullable AssertListener listener, @Nullable SqlReplayReferee referee) {
-        this.listener = listener;
+    /** A hearing for one run, its goldens replayed by {@code referee} over {@code ledger}. */
+    Appeals(@Nullable SqlReplayReferee referee, @Nullable PlanLedger ledger) {
         this.referee = referee;
+        this.ledger = ledger;
     }
 
     // the edge's one printer over the side's own typed rows (the print rule, 2026-11-28), by what the plan states the
@@ -49,7 +49,11 @@ final class Appeals implements com.legend.testexec.EdgeHearing {
     @Override
     public TypedSide judged(com.legend.testexecutionplan.HostJudgment.EdgeJudged j, List<TypedSide> sides) {
         if (j.judgment() instanceof SqlTextAtTheDoor.Judged d) {
-            return SqlTextAtTheDoor.judged(d, j, sides, referee, listener);
+            // the plan's steps before this assert recorded, as the referee replays them (the referee spike of 2026-12-07)
+            if (ledger != null) {
+                ledger.upTo(j);
+            }
+            return SqlTextAtTheDoor.judged(d, j, sides, referee);
         }
         throw new IllegalStateException("an edge-judged comparison whose record is no door's: "
                 + j.judgment().getClass().getName());

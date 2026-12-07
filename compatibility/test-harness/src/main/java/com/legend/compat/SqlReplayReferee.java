@@ -171,4 +171,15 @@ public interface SqlReplayReferee {
             return new RowVerdict(Outcome.FAULT, detail);
         }
     }
+
+    /** The harness's own report (the referee spike of 2026-12-07: until then reported through the test runner's
+     *  listener, {@code AssertListener.declined}): the rows leg of {@code assertName} was not judged by rows, for
+     *  {@code reason}. Reported before the assert's verdict. */
+    default void declined(String assertName, String reason) {
+    }
+
+    /** The harness's own report (until the referee spike of 2026-12-07, {@code AssertListener.refereed}): this referee
+     *  judged {@code assertName}'s rows leg, {@code outcome} its row verdict's name. Reported before the verdict. */
+    default void refereed(String assertName, String outcome) {
+    }
 }

@@ -19,26 +19,14 @@ public interface AssertListener {
     void verdict(String assertName, boolean pass,
             @com.legend.base.Nullable String detail);
 
-    /** A verdict arm DECIDED BY TEXT (Phase 0.6): the rows leg could not
-     * be judged — {@code reason} names why (the arm's own vocabulary:
-     * {@code foreign-dialect}, {@code rows-underivable}, {@code
-     * oracle-declined}, …) — and the byte-equal text is the contract for
-     * this assert. Reported BEFORE the text decides, never silently; the
-     * runner counts per test and pins ceilings. The platform's fact
-     * ledger rides this seam, not a static sink. */
-    default void declined(String assertName, String reason) {
-    }
+    // (declined, a verdict arm decided by text, and refereed, the replay referee's row verdict: deleted with the
+    // referee's reports through the run, the referee spike of 2026-12-07 -- the referee reports to its own harness,
+    // never through the test runner's listener)
 
     /** The DATABASE judge declined this assert's shape (leg 3.3): the
      * verdict that follows is a failure carrying {@code reason}. Reported
      * BEFORE the verdict, like a decline; the differential ledger keys its
      * UNJUDGED rows on this event, never on message text. */
     default void unjudged(String assertName, String reason) {
-    }
-
-    /** The REFEREE judged this assert's rows leg (Phase 0.7): {@code outcome}
-     * is the row verdict's name (MATCH / DIVERGED / DECLINED / FAULT). A
-     * MATCH is the differential witness — the strength census reads it. */
-    default void refereed(String assertName, String outcome) {
     }
 }
