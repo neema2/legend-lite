@@ -174,4 +174,50 @@ class WholeResultTest {
                     + " the query is planned"), refused.getMessage());
         }
     }
+
+    /** The same relation under legend-pure's two TDS documents, {@code toJSON} and
+     *  {@code tdsToJSONKeyValueObjectString}: refused by name in the one helper all three JSON documents share (the
+     *  narrow audit of 5109ebda, S1, 2026-12-07: they answered {@code {"columns":[],"rows":[{"values":[]}...]}} and
+     *  {@code [{},{}]}, the generated columns lost). */
+    @Test
+    @DisplayName("toJSON and tdsToJSONKeyValueObjectString of a pivot whose columns nothing names: refused by name")
+    void theTdsJsonDocumentsOfColumnsNotKnownWhenPlannedAreRefused() {
+        String pivot = "#>{s::DB.T}#->select(~[ID, NAME])->pivot(~NAME, ~[n: x | $x.ID : y | $y->plus()])";
+        for (String[] doc : new String[][] {{"meta::json::toJSON", "toJSON"},
+                {"meta::json::tdsToJSONKeyValueObjectString", "tdsToJSONKeyValueObjectString"}}) {
+            String query = "|" + pivot + "->" + doc[0] + "()";
+            com.legend.error.NotImplementedException refused = assertThrows(
+                    com.legend.error.NotImplementedException.class,
+                    () -> Compiler.query(Compiler.compileModel(MODEL), query).executionPlan("s::RT"), doc[0]);
+            assertEquals(doc[1] + " of a relation whose columns are not known when the query is planned (a pivot"
+                    + " whose columns nothing names, or a grid whose columns only the database names): its keys exist"
+                    + " only once the database is asked", refused.getMessage());
+        }
+    }
+
+    /** A join whose RIGHT side is a pivot whose columns nothing names is refused by name where it is typed: the joined
+     *  schema carried the left's templates alone, so the pivot's generated columns left the answer silently (the narrow
+     *  audit of 5109ebda, 2026-12-07: {@code [{"ID":1,"K":1},{"ID":2,"K":2}]} on DuckDB, measured). The pivot on the
+     *  LEFT keeps them. Not a whole Result's question: the plain query lost them too. */
+    @Test
+    @DisplayName("a join with a pivot whose columns nothing names on its right is refused by name; on its left it answers")
+    void aJoinWithAPivotOnItsRightIsRefused() throws Exception {
+        String pivot = "#>{s::DB.T}#->select(~[ID, NAME])->extend(~K: x | $x.ID)->pivot(~NAME, ~[n: x | $x.ID : y | $y->plus()])";
+        String right = "|#>{s::DB.T}#->select(~[ID])->join(" + pivot + ", meta::pure::functions::relation::JoinKind.INNER,"
+                + " {a, b | $a.ID == $b.K})->from(s::RT)";
+        com.legend.error.NotImplementedException refused = assertThrows(com.legend.error.NotImplementedException.class,
+                () -> Compiler.query(Compiler.compileModel(MODEL), right));
+        assertEquals("a relation joined with a pivot whose columns nothing names: the pivot's generated columns are"
+                + " known only once the database is asked -- put the pivot on the left, or name its columns with a cast",
+                refused.getMessage());
+        String left = "|" + pivot + "->join(#>{s::DB.T}#->select(~[ID]), meta::pure::functions::relation::JoinKind.INNER,"
+                + " {a, b | $a.K == $b.ID})->from(s::RT)";
+        StringWriter w = new StringWriter();
+        try (Connection c = TestBackends.platform().open()) {
+            com.legend.Execution.run(MODEL, left, "s::RT", com.legend.exec.SessionSource.given(TestSessions.over(c)),
+                    com.legend.exec.PlanSessions.of(TestSessions.over(c)), new com.legend.result.Output.JsonRows(w));
+        }
+        assertEquals("[{\"K\":1,\"Acme__|__n\":1,\"Beta__|__n\":null,\"ID\":1},"
+                + "{\"K\":2,\"Acme__|__n\":null,\"Beta__|__n\":2,\"ID\":2}]", w.toString());
+    }
 }

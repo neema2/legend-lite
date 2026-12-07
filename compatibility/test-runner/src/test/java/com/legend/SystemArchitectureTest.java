@@ -339,7 +339,7 @@ class SystemArchitectureTest {
             // phase D's D1.0 (merged 2026-11-15): the test door's plan style, the product's or the edge's
             "testplan.PlanningOptions#withStyle(com.legend.database.PlanStyle)", "com.legend.testdoor.ExecuteOptions",
             "testplan.PlanningOptions#edge()", "com.legend.testdoor.ExecuteOptions",
-            "testplan.PlanningOptions#judgeMode()", "com.legend.testdoor.ExecuteOptions",
+            "testplan.PlanningOptions#judge()", "com.legend.testdoor.ExecuteOptions",
             // (testplan.PlanningOptions#judgingRules() gone 2026-11-18, train 17: the judging rules deleted)
             // testplan.PlanningOptions#rules(boolean) from ExecuteOptions gone (2026-11-17, census C1: the edge hook names
             // its run's rules, Edge.rules())

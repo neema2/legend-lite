@@ -16,8 +16,9 @@ package com.legend.testplan;
  * @param style        where the body's statements take their dialects (phase D's D1.0: the product's own, or the
  *                     compatibility edge's)
  * @param judges       the judges the run's door allows (the one-edition program's L8, 2026-12-02, census C26's link "onto
- *                     the setting's judges"): options whose judge is not among them are refused by name wherever they are
- *                     made -- the host's alone at a compatibility door (rule 4 of the compatibility program's rules of
+ *                     the setting's judges"): options asking a judge not among them are refused by name wherever they are
+ *                     made, and a door's own judge, worked out where it is read ({@link #judge}), is refused there --
+ *                     the host's alone at a compatibility door (rule 4 of the compatibility program's rules of
  *                     record: the host judge is compatibility's only judge), every judge at lite's own. Until L8 the test
  *                     planner held rule 4 by asking the run's style whether it was the product's.
  * (sqlTextArm, the arm that judged an assert on legend-engine's SQL text where the tests' harness installed it: deleted
@@ -64,9 +65,10 @@ public record PlanningOptions(
 
     /** The judge the body's asserts are planned for: the one asked for ({@link #withJudgeMode}), else the door's own
      *  ({@link #planned}). A judge asked for is never replaced (the backfill audit of 2026-12-07: from 2026-12-06 a door
-     *  allowing one judge replaced it silently, by call order). */
-    @Override
-    public JudgeMode judgeMode() {
+     *  allowing one judge replaced it silently, by call order). The record's component {@code judgeMode} stays the
+     *  judge asked for, plain data, none where none was (the narrow audit of 5109ebda, N5, 2026-12-07: its accessor
+     *  derived this until then). */
+    public JudgeMode judge() {
         return planned(judgeMode, judges);
     }
 

@@ -1007,6 +1007,16 @@ public final class InferenceKernel {
         switch (sa.op()) {
             case UNION -> {
                 List<Type.Column> cols = new ArrayList<>(lr.columns());
+                // a right operand whose generated columns nothing names (a pivot's templates): the schema carries the
+                // left's templates alone, so its generated columns would leave the answer silently -- refused by name
+                // (the narrow audit of 5109ebda, 2026-12-07: a join with such a pivot on its right answered without
+                // them, measured on DuckDB). A late-bound grid's wildcard is not a pivot's template: its columns are
+                // stamped before lowering
+                if (right instanceof Type.RelationType rr && !rr.isLateBound() && !rr.dynamicColumns().isEmpty()) {
+                    throw new com.legend.error.NotImplementedException("a relation joined with a pivot whose columns"
+                            + " nothing names: the pivot's generated columns are known only once the database is asked"
+                            + " -- put the pivot on the left, or name its columns with a cast");
+                }
                 if (right instanceof Type.RelationType rr) {
                     for (Type.Column c : rr.columns()) {
                         // Real legend-pure errors on a name collision (extend/rename/join/

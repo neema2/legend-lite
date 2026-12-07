@@ -80,7 +80,8 @@ final class JsonEmission {
         SqlQuery inner = rel;
         SqlExpr envelope;
         boolean bareTdsJson = jr.kind() == TypedJsonResult.Kind.TDS_JSON;
-        Columns c = columns(rel, jr.chain(), alias, bareTdsJson);
+        Columns c = columns(rel, jr.chain(), alias, bareTdsJson,
+                bareTdsJson ? "toJSON" : "tdsToJSONKeyValueObjectString");
         SqlExpr rows = new SqlExpr.JsonArrayAgg(new SqlExpr.JsonObject(List.of(
                 new SqlExpr.StringLit("values"), new SqlExpr.JsonArray(c.cells()))));
         if (!bareTdsJson) {
@@ -117,18 +118,9 @@ final class JsonEmission {
      * plan runs). No timing (register row S486).
      */
     static SqlQuery resultValue(Lowerer lw, com.legend.compiler.spec.typed.TypedResultValue rv) {
-        // a relation whose columns are known only once the database is asked (a dynamic pivot): each value's keys are
-        // the plan's, so it is refused by name -- never answered with values of no key (the narrow audit of db52f073,
-        // 2026-12-07: a DuckDB pivot's whole Result answered "values":[{}])
-        if (Type.relationSchema(rv.values().info().type()) instanceof Type.RelationType rt
-                && !rt.dynamicColumns().isEmpty()) {
-            throw new com.legend.error.NotImplementedException("the whole Result of a relation whose columns are not"
-                    + " known when the query is planned (a pivot whose columns nothing names): its values' keys exist"
-                    + " only once the database is asked");
-        }
         String alias = "_lq";   // the wrapper select's own scope — no collision possible
         SqlSelect rel = lw.relation(rv.values());
-        Columns c = columns(rel, rv.values(), alias, false);
+        Columns c = columns(rel, rv.values(), alias, false, "the whole Result");
         SqlExpr rows = new SqlExpr.Call(SqlFn.COALESCE, List.of(
                 new SqlExpr.JsonArrayAgg(new SqlExpr.JsonObject(c.rowObject())),
                 new SqlExpr.Cast(new SqlExpr.StringLit("[]"), SqlType.Scalar.JSON, SqlExpr.Reason.CARRIER)));
@@ -151,9 +143,20 @@ final class JsonEmission {
     private record Columns(List<SqlExpr> colMeta, List<SqlExpr> cells, List<SqlExpr> rowObject) {
     }
 
-    private static Columns columns(SqlSelect rel, TypedSpec chain, String alias, boolean withMetaType) {
-        List<String> names = rel.outputs().stream().map(o -> o.name()).toList();
+    /** A relation's columns for a JSON document. Each document's keys are the plan's outputs, so a relation whose columns are not known when the query
+     *  is planned -- a pivot whose columns nothing names, a grid whose columns only the database names -- is refused by
+     *  name here, for every document at once (the narrow audits of db52f073 and 5109ebda, 2026-12-07: such a document
+     *  answered no key for a generated column, the whole Result {@code "values":[{}]}, toJSON
+     *  {@code {"columns":[],"rows":[{"values":[]}...]}}, tdsToJSONKeyValueObjectString {@code [{},{}]}), as
+     *  {@code ProductRelationText.columns} refuses its texts. The one helper all three call is the one place. */
+    private static Columns columns(SqlSelect rel, TypedSpec chain, String alias, boolean withMetaType, String what) {
         Type.RelationType schema = Type.relationSchema(chain.info().type());
+        if (schema != null && !schema.dynamicColumns().isEmpty()) {
+            throw new com.legend.error.NotImplementedException(what + " of a relation whose columns are not known when"
+                    + " the query is planned (a pivot whose columns nothing names, or a grid whose columns only the"
+                    + " database names): its keys exist only once the database is asked");
+        }
+        List<String> names = rel.outputs().stream().map(o -> o.name()).toList();
         List<SqlExpr> colMeta = new ArrayList<>();
         List<SqlExpr> cells = new ArrayList<>();
         List<SqlExpr> rowObject = new ArrayList<>();

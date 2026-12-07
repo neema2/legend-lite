@@ -179,9 +179,12 @@ class HookRulingTest {
                 }
             }
             // ONE definition of a door's own judge (the backfill fixes, 2026-12-07, the build audit's SHOULD-FIX 3): the
-            // options the door dresses, asking for none, plan the judge the door names for none
+            // options the door MAKES for a run (its base, ExecuteOptions.recording at a compatibility door, dressed) plan
+            // the judge the door names for none (the narrow audit of 5109ebda, N1: tied to dressed(NONE) until then, the
+            // same derivation on both sides; recording's HOST is the one other statement of it, below the door)
             for (com.legend.compat.Harness harness : com.legend.compat.Harness.values()) {
-                assertEquals(door.judge(null), door.dressed(com.legend.testdoor.ExecuteOptions.NONE, harness).judgeMode(),
+                assertEquals(door.judge(null), door.options(harness, new com.legend.compat.RawLedger.Recorder(),
+                        com.legend.executionplan.DataStores.none()).judgeMode(),
                         door.value() + "'s options' own judge for " + harness);
             }
             if (compatibility) {

@@ -315,9 +315,11 @@ Results:
 - (H: ruled 2026-12-07, S488.)
 - E: no embedded database reaches `PlanAllocations.sent`'s per-key refusal (measured 2026-12-07, section 6). A dialect
   whose activity render keeps a per-key region would.
-- (A dynamic pivot's whole Result answering `"values":[{}]`: fixed by the narrow audit's SHOULD-FIX 4, refused by name,
-  section 7.) The same defect may stand in `JsonEmission`'s other relation envelopes (a bare `toJSON` of such a
-  relation), which build their keys from the plan's outputs alike: not measured.
+- (A dynamic pivot's whole Result answering `"values":[{}]`, and `toJSON` and `tdsToJSONKeyValueObjectString` of one
+  losing its generated columns: refused by name, sections 7 and 8.) Still open: the key-value document of an
+  `execute(...).values` cast to `TabularDataSet`, whose schema is not known to the type-checker (`TdsJsonChecker`'s
+  `tdsValue`), reaches the same helper with no type to read; whether a pivot's rows can arrive there unrefused is not
+  measured.
 - (G's departure from legend-engine: ruled 2026-12-07, S487. The caller's message, dropped for the `[*]`, `[1]` and
   `[0..1]` operands alike, stays a follow-up.)
 
@@ -342,7 +344,10 @@ blocker, three SHOULD-FIXes and a list of NITs. Each is fixed below, or recorded
   - `HarnessDoor`'s `judge` field and constructor argument are deleted. `judge(null)` answers
     `allowing(ExecuteOptions.NONE).judgeMode()`, through the one private helper `dressed` uses, so the door states its
     allowed judges once and its own judge is read from `PlanningOptions`.
-  - The constructor checks only a judge asked for. So the order of `withJudges` and `withJudgeMode` decides nothing:
+  - The constructor checks only a judge asked for. So, from options with no judge asked before, the order of
+    `withJudges` and `withJudgeMode` decides nothing (options already asking a judge X are refused by `withJudges(S)`
+    where S does not hold X, even if a later `withJudgeMode` would make them valid: a refusal by name, no main caller
+    does it; the narrow audit of 5109ebda, N3):
     `withJudges({HOST, DATABASE}).withJudgeMode(HOST)` and `withJudgeMode(HOST).withJudges({HOST, DATABASE})` both plan
     HOST, and with none asked both are refused when the judge is read (`HostOnlyCompatibilityTest`).
   - The refusal no longer gives the compatibility reason: `PlanningOptions` knows the allowed set, not whether the door
@@ -497,3 +502,61 @@ The cause is one element, `TestDoorTest`'s `###Pure function x::rt()`.
 - One planner-entry row was deleted (`JudgeMode#BOTH <- compat.HarnessDoor`).
 - The one-seam scoreboard equals main: `FLAG_DOOR_ROWS` 47, flags 4, hook types 22; ruled 166, raw 320, method 317,
   counted 23. Its pins hold unchanged in `//compatibility/test-runner:guardrails`.
+
+## 8. The second narrow audit's fixes (2026-12-07)
+
+The narrow audit of db52f073..5109ebda (`docs/records/audits/BACKFILL-FIXES-narrow2-5109ebda.md` on
+`claude/c07-wip-z7trsb`) found no blocker, one SHOULD-FIX and nine NITs. Its verdict: land after fixes.
+
+**S1, a pivot's generated columns lost in legend-pure's two TDS documents, and in a join.**
+- The refusal moved into `JsonEmission.columns`, the one helper all three JSON documents call: the whole Result,
+  `toJSON` and `tdsToJSONKeyValueObjectString`. It refuses a relation whose type carries generated columns nothing
+  names. The message: "<the document> of a relation whose columns are not known when the query is planned (a pivot
+  whose columns nothing names, or a grid whose columns only the database names): its keys exist only once the database
+  is asked". It names both cases its condition matches (N6).
+  - It stays in lowering, not in `ProductStatements.wholeResult` beside its two siblings: the one shared helper is the
+    one place all three documents meet, as `ProductRelationText.columns` is for the texts (N6's reason).
+  - Test: `WholeResultTest.theTdsJsonDocumentsOfColumnsNotKnownWhenPlannedAreRefused`.
+- A join with a pivot on its RIGHT: probed on DuckDB, it lowered and lost the generated columns,
+  `[{"ID":1,"K":1},{"ID":2,"K":2}]`. With the pivot on the left they stay: `[{"K":1,"Acme__|__n":1,"Beta__|__n":null,
+  "ID":1},...]`. The type-checker's schema union (`InferenceKernel`, the `T+V` of a join) now refuses a right operand
+  with a pivot's generated columns, by name: "a relation joined with a pivot whose columns nothing names: the pivot's
+  generated columns are known only once the database is asked -- put the pivot on the left, or name its columns with a
+  cast". A late-bound grid's wildcard is not refused: its columns are stamped before lowering.
+  Test: `WholeResultTest.aJoinWithAPivotOnItsRightIsRefused`, which also pins the left-side answer.
+
+**NITs.**
+- N1: `HookRulingTest` now ties `door.judge(null)` to the options the door makes for a run, `door.options(harness,
+  recorder, stores)`. `ExecuteOptions.recording`'s HOST is kept and says why: the test runner makes those options
+  below the door, and compatibility's own tests take them undressed, so the door's definition cannot be reached there.
+  It is the one other statement of the judge, held equal by the test.
+- N2: the floor comment names the three deleted reads: one BOTH and two HOST.
+- N3: section 6 now says "from options with no judge asked before", and names the refusal that remains.
+- N4: `ExecuteOptions`' constructor javadoc and `PlanningOptions`' `@param judges` say the rule as it is now.
+- N5: the derivation moved out of the record's accessor into `PlanningOptions.judge()`. The component `judgeMode` is
+  plain data again: the judge asked for, or none. Callers moved: `TestPlanner`, `AssertVerdicts`, `ExecuteOptions`,
+  PCT's `ChannelB`. `SystemArchitectureTest`'s planner-entry row `PlanningOptions#judgeMode()` became `#judge()`, a
+  rename.
+- N6: the message and its place, above.
+- N7: S486 lists the new refusal.
+- N8: S488 says its upstream answer was READ, NOT RUN: neither the engine runner nor legend-pure was asked. "At EVERY
+  door" is narrowed to where it is shown, legend-engine's door and the product's road; legend-pure's door is not
+  tested.
+- N9:
+  - S487 says READ for legend-pure's answer too.
+  - S485 to S488 are entries 41 to 44 of `docs/DIFFERENCES_FROM_LEGEND_ENGINE.md`.
+  - The piece-2(b) record names the renamed test.
+
+**Moved answers.**
+- `|<pivot>->meta::json::toJSON()` on DuckDB: `{"columns":[],"rows":[{"values":[]},...]}`, read by the audit, not run ->
+  refused, "toJSON of a relation whose columns are not known when the query is planned ...".
+- `|<pivot>->meta::json::tdsToJSONKeyValueObjectString()` on DuckDB: `[{},{}]`, read by the audit, not run -> refused,
+  "tdsToJSONKeyValueObjectString of a relation whose columns are not known when the query is planned ...".
+- A join with a pivot on its right, on DuckDB: `[{"ID":1,"K":1},{"ID":2,"K":2}]`, measured -> refused when typed, "a
+  relation joined with a pivot whose columns nothing names: ...".
+- A whole Result over such a pivot: the message text is unchanged in substance. Its parenthetical now names both cases
+  ("a pivot whose columns nothing names, or a grid whose columns only the database names"), where it named the pivot
+  alone, and it ends "its keys exist only once the database is asked" (it said "its values' keys").
+- A static pivot over two or more pivot columns carries templates too (the audit's VERIFIED FINE, question 2), so its
+  whole Result and JSON documents are refused as well; they answered its group keys alone.
+
