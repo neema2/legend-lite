@@ -110,6 +110,8 @@ public final class PureTestRunner implements AutoCloseable {
     /** Each setup's resolved program (or {@link #INERT_SETUP}) — derived once. */
     private final Map<String, ValueSpecification> setupPrograms = new HashMap<>();
     private final Set<String> inertSetups = new LinkedHashSet<>();
+    /** The setups whose effects were read and found (once per setup: B1a's audit, N4). */
+    private final Set<String> effectfulSetups = new LinkedHashSet<>();
 
     /**
      * @param ctx            the compiled model the tests live in (with its execution overlay)
@@ -205,9 +207,9 @@ public final class PureTestRunner implements AutoCloseable {
         return new ArrayList<>(new LinkedHashSet<>(candidates));
     }
 
-    /** A setup's resolved program and its effect verdict are facts about the
-     * MODEL: derived once per setup, at session start — so nothing resolves
-     * between a test's own resolution and its execution. */
+    /** A setup's resolved program is a fact about the MODEL: resolved once per setup, at session start -- so nothing
+     * resolves between a test's own resolution and its execution. Its effect verdict is read once, where its door first
+     * admits it, in its code's edition ({@link #runSetups}; B1a of the one-edition program, 2026-12-06). */
     private void deriveSetups(String pkg) {
         for (String fqn : setupCandidates(pkg)) {
             deriveSetup(fqn);
@@ -215,21 +217,17 @@ public final class PureTestRunner implements AutoCloseable {
     }
 
     private ValueSpecification deriveSetup(String fqn) {
-        return setupPrograms.computeIfAbsent(fqn, f -> {
+        return setupPrograms.computeIfAbsent(fqn, f ->
             // A SETUP'S ANSWER IS READ BY NOBODY (piece 2(b), the user's decision 4, 2026-12-06: a connection or runtime
             // is refused wherever its answer is read): the fixture's program calls the setup as a statement before its
             // last, a literal, so a setup returning its Runtime plans no answer. Written through the parser, as any
-            // program is (no protocol node built by hand)
-            ValueSpecification resolved = Compiler.resolveQuery(
+            // program is (no protocol node built by hand). The resolved program alone: whether it is inert is read where
+            // its door admits it, in its code's edition (runSetups; B1a of the one-edition program, 2026-12-06: until
+            // then here, typed with no edition's reading, SpecCompiler.unchecked, deleted)
+            Compiler.resolveQuery(
                     ((com.legend.protocol.spec.LambdaFunction) Compiler.parseQuery("{|" + spelled(f) + "(); true;}"))
                             .body(),
-                    new ImportScope(List.of()), ctx);
-            if (com.legend.testdoor.TestExecution.statementEffects(resolved, ctx)) {
-                return resolved;
-            }
-            inertSetups.add(f);
-            return INERT_SETUP;
-        });
+                    new ImportScope(List.of()), ctx));
     }
 
     /** {@code fqn} as Pure's grammar spells it: each element of its path that is no plain identifier quoted
@@ -249,12 +247,11 @@ public final class PureTestRunner implements AutoCloseable {
     /** The setup {@code call} run on {@code target} as a fixture (track C, 2026-10-29: the setup's body typed once):
      *  planned whole, then run with its statements counted as seeding (slice 5, 2026-11-09: the run's origin is passed,
      *  where a thread-scoped SEED mark around the program counted them until then). */
-    private void runSetup(ValueSpecification call, com.legend.exec.Sessions.Session target, ExecuteOptions options,
-            com.legend.testexec.EdgeRun edgeRun, Audience audience) {
+    private void runSetup(com.legend.TypedQuery admitted, com.legend.exec.Sessions.Session target,
+            ExecuteOptions options, com.legend.testexec.EdgeRun edgeRun) {
         // a setup asserts nothing, so it hears no appeal; it is heard by the body's own hook, which goes with the run's
         // style (census C1, the orchestrator's ruling of 2026-11-17: one choice per run)
-        TestExecution.runFixture(TestExecution.planBody(audience.admitted(Compiler.queryResolved(ctx, call)), runtimeFqn,
-                options), target, edgeRun, options);
+        TestExecution.runFixture(TestExecution.planBody(admitted, runtimeFqn, options), target, edgeRun, options);
     }
 
     private List<String> runSetups(PureTests.TestCase t, com.legend.exec.Sessions.Session conn, boolean shared,
@@ -270,9 +267,22 @@ public final class PureTestRunner implements AutoCloseable {
                 continue;
             }
             try {
+                // admitted by the test's door, in its code's edition; a setup with no statement effects is INERT and
+                // never runs, read once on the admitted program (B1a, 2026-12-06: until then at session start, with no
+                // edition's reading)
+                com.legend.TypedQuery admitted = audience.admitted(Compiler.queryResolved(ctx, call));
+                // read once per setup (B1a's audit, N4): an effectful setup's verdict kept for the tests after
+                if (!effectfulSetups.contains(fqn)) {
+                    if (!com.legend.testdoor.TestExecution.statementEffects(admitted)) {
+                        setupPrograms.put(fqn, INERT_SETUP);
+                        inertSetups.add(fqn);
+                        continue;
+                    }
+                    effectfulSetups.add(fqn);
+                }
                 // the fixture's statements counted under SEED: the program's own mark (TestExecution.runFixture's
                 // origin); a package-start fixture keeps the engine's own rule -- the later one wins the name
-                runSetup(call, conn, options, edgeRun, audience);
+                runSetup(admitted, conn, options, edgeRun);
                 if (shared) {
                     setupsDone.add(fqn);
                 }

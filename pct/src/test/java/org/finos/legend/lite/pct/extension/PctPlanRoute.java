@@ -194,10 +194,11 @@ final class PctPlanRoute {
         }
         java.util.List<String> product;
         try {
-            // (the product's plan of the same text: its comparisons lite's own functions and none across types
-            // checked, TypedQuery.unchecked -- the query as the edge's door typed it is refused in the product's
-            // style since step 6B's slice 7, planner.PlanEnv.refuseAnothersEdition)
-            product = statements(query.unchecked()
+            // (the product's plan of the same text: the query as its door typed it, planned with the product's
+            // connection data -- B1a of the one-edition program, 2026-12-06: until then TypedQuery.unchecked, lite's
+            // functions with no cross-type check, for a refusal, planner.PlanEnv.refuseAnothersEdition, that build 4
+            // deleted)
+            product = statements(query
                     .executionPlan(com.legend.testbackend.StorelessRuntime.RUNTIME, features,
                             com.legend.database.PlanStyle.PRODUCT));
         } catch (RuntimeException e) {

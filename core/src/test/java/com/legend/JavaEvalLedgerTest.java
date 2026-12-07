@@ -1351,6 +1351,11 @@ class JavaEvalLedgerTest {
                             // legend-pure's comparison across types (moved from compiler.spec.edition by the proof's P3:
                             // legend-pure's edition is the edge's) -- typed code for typed code, nothing computed
                             "PureCrossTypes.java",
+                            // legend-engine's comparison across types, as written (B1a of the one-edition program,
+                            // 2026-12-06: moved from compiler.spec.CrossTypeRule.AS_WRITTEN, whose last user its rows
+                            // were) -- the comparison handed to the database as the code wrote it, typed code for typed
+                            // code, nothing computed (the database compares)
+                            "EngineCrossTypes.java",
                             // an engine-text assert's comparison, the edge's own record in the plan (census C3,
                             // 2026-11-17: moved out of the product's HostJudgment) -- data, nothing evaluated
                             // (EngineTextJudgment.java: left for the tests' harness, 2026-11-30, step 9's S3 -- registered there)

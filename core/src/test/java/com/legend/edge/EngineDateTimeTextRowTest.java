@@ -61,10 +61,10 @@ class EngineDateTimeTextRowTest {
     }
 
     private static String asWritten(ModelContext c, String query) {
-        // typed as written, the row's own setting aside (as EngineTablePlacementTest.asWritten: a query typed under
-        // legend-engine's setting and planned with the product's edition is refused since step 6B's slice 7)
-        return EngineTablePlacementTest.asWrittenWithNoRow(Compiler.query(c, query)).plan("f::RT",
-                EngineTablePlacementTest.AS_WRITTEN).sql();
+        // lite's own toString, as written with no row: the query typed in lite's edition (Compiler.query's), with
+        // legend-engine's connection data (B1a, 2026-12-06: until then TypedQuery.unchecked, deleted; these queries compare
+        // nothing across types)
+        return Compiler.query(c, query).plan("f::RT", EngineTablePlacementTest.AS_WRITTEN).sql();
     }
 
     private static String printed(String value) {

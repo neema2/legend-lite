@@ -31,7 +31,6 @@ import java.util.function.Supplier;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -337,9 +336,33 @@ class UpstreamTiesTest {
         return Compiler.query(CONTEXT, body);
     }
 
+    /** The functions the editions' rows write for these calls: the ties functions ({@code UpstreamTies}), and
+     *  legend-engine's max and min of two numbers, its own row over the same calls (the database's CASE inside a store
+     *  query, the ties function outside one, where the planner places the call). What a door's typed call is where its
+     *  row applied; lite's edition writes none of them. */
+    private static final java.util.Set<String> TIES = java.util.Set.of(com.legend.builtin.Pure.Lite.SORT_KEEPING_TIES,
+            com.legend.builtin.Pure.Lite.MAX_KEEPING_TIES, com.legend.builtin.Pure.Lite.MIN_AS_A_FOLD,
+            com.legend.builtin.Pure.Lite.MIN_AS_A_SORT, com.legend.builtin.Pure.Lite.GREATEST_KEEPING_TIES,
+            com.legend.builtin.Pure.Lite.LEAST_KEEPING_TIES, com.legend.builtin.Pure.Lite.MAX_OF_TWO_AS_THE_DATABASE,
+            com.legend.builtin.Pure.Lite.MIN_OF_TWO_AS_THE_DATABASE);
+
+    /** The ties functions {@code typed}'s code calls, as typed (B1a, 2026-12-06: what a row's effect is read off, where
+     *  until then a statement typed with no row at all, TypedQuery.unchecked, an edition of no one's, was compared). */
+    private static List<String> tiesCalledIn(TypedQuery typed) {
+        List<String> found = new java.util.ArrayList<>();
+        java.util.ArrayDeque<com.legend.compiler.spec.typed.TypedSpec> todo = new java.util.ArrayDeque<>(typed.body());
+        while (!todo.isEmpty()) {
+            var n = todo.pop();
+            if (n instanceof com.legend.compiler.spec.typed.TypedNativeCall c && TIES.contains(c.callee().qualifiedName())) {
+                found.add(c.callee().qualifiedName());
+            }
+            n.children().forEach(todo::push);
+        }
+        return found;
+    }
+
     /** {@code typed}'s test plan with {@code style}'s connection data, as text: the body admitted by its door first
-     *  (legend-pure's tests' {@code admittedForPure}, legend-engine's runners' {@code admitted}), or typed in the
-     *  product's edition with no row at all ({@code asWrittenWithNoRow}). Build 4, 2026-12-04: until then the
+     *  (legend-pure's tests' {@code admittedForPure}, legend-engine's runners' {@code admitted}). Build 4, 2026-12-04: until then the
      *  admit was chosen by the style's edition, which a style no longer carries. */
     private static String planned(TypedQuery typed, PlanStyle style) {
         return com.legend.testexecutionplan.TestPlanJson.write(com.legend.testdoor.TestExecution.planBody(typed, "s::RT",
@@ -354,9 +377,10 @@ class UpstreamTiesTest {
         for (String body : List.of("{|[3.0, 3, 1]->sort();}", "{|[3.0, 3]->max();}", "{|max(3, 3.0);}")) {
             assertEquals(run(planned(UpstreamTestBodies.admittedForPure(body(body)), PureText.EDGE_CONNECTION)),
                     run(planned(UpstreamTestBodies.admitted(body(body)), PureText.EDGE_CONNECTION)), body);
-            assertNotEquals(planned(EngineTablePlacementTest.asWrittenWithNoRow(body(body)), PureText.EDGE_CONNECTION),
-                    planned(UpstreamTestBodies.admitted(body(body)), PureText.EDGE_CONNECTION),
+            // the edition's ties function is the door's typed call, and lite's own code calls none
+            assertFalse(tiesCalledIn(UpstreamTestBodies.admitted(body(body))).isEmpty(),
                     body + ": the edition's ties functions apply to the test's own code");
+            assertEquals(List.of(), tiesCalledIn(body(body)), body + ": lite's code");
         }
     }
 
@@ -637,12 +661,12 @@ class UpstreamTiesTest {
 
     // ---- the rows add nothing where no two number types meet ------------------------------------------------------
 
-    /** {@code query}'s SQL with the door's connection data, typed in the product's edition with no check, so the
-     *  door's code is admitted: the same door's plan with no row at all. What a row's effect is read against (as
-     *  {@code EngineTablePlacementTest} reads legend-engine's rows). Build 4, 2026-12-04: until then a style with the
-     *  product's edition in the door's place ({@code withNoRow}); the style carries no edition now. */
+    /** {@code query}'s SQL with the door's connection data, typed in lite's edition, which has no row: the same door's
+     *  plan with no row at all, for a query of one number type (B1a, 2026-12-06: until then typed with no check,
+     *  TypedQuery.unchecked, an edition of no one's, deleted; build 4, 2026-12-04: until then a style with the product's
+     *  edition in the door's place, withNoRow). */
     private static String sqlWithNoRow(Door door, String query) {
-        return EngineTablePlacementTest.asWrittenWithNoRow(Compiler.query(CONTEXT, query)).plan("s::RT", door.style).sql();
+        return Compiler.query(CONTEXT, query).plan("s::RT", door.style).sql();
     }
 
     /** {@code query}'s SQL at {@code door}: admitted by the door, planned with {@code style}'s connection data. */
@@ -702,9 +726,12 @@ class UpstreamTiesTest {
             + " the three compatibility doors write one statement")
     void theRowsAnswerInsideAStoreQuery() {
         for (Door door : UPSTREAMS) {
-            assertNotEquals(sqlWithNoRow(door, IN_A_STORE), sql(door, door.style, IN_A_STORE),
+            // the row applied: the door's typed call is the edition's ties function (B1a, 2026-12-06: until then read
+            // off a statement typed with no row at all, an edition of no one's)
+            assertFalse(tiesCalledIn(door.admitted(Compiler.query(CONTEXT, IN_A_STORE))).isEmpty(),
                     door + ": the row applies to a store query's call");
         }
+        assertEquals(List.of(), tiesCalledIn(Compiler.query(CONTEXT, IN_A_STORE)), "lite's code");
         assertEquals(sql(Door.LEGEND_PURE, PureText.EDGE_CONNECTION, IN_A_STORE),
                 sql(Door.LEGEND_ENGINE, PureText.EDGE_CONNECTION, IN_A_STORE));
         assertEquals(sql(Door.LEGEND_PURE, PureText.EDGE_CONNECTION, IN_A_STORE),
@@ -790,10 +817,10 @@ class UpstreamTiesTest {
                         + "->from(t::RT)")) {
             TypedQuery admitted = com.legend.edge.EngineComparisons.asTheDatabases(Compiler.query(unchecked, query));
             // planned in the door's style: a refusal would be raised here, while the statement is planned; and the
-            // row applied, the statement is not the one written with no row (the product's own reading throughout)
-            assertNotEquals(EngineTablePlacementTest.asWrittenWithNoRow(Compiler.query(unchecked, query))
-                            .plan("t::RT", PureText.EDGE_CONNECTION).sql(),
-                    admitted.plan("t::RT", PureText.EDGE_CONNECTION).sql(), query);
+            // row applied, the door's typed call is the edition's ties function (B1a, 2026-12-06: until then read off a
+            // statement typed with no row at all, an edition of no one's)
+            admitted.plan("t::RT", PureText.EDGE_CONNECTION);
+            assertFalse(tiesCalledIn(admitted).isEmpty(), query);
         }
     }
 }

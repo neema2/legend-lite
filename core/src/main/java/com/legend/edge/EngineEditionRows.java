@@ -32,7 +32,7 @@ public final class EngineEditionRows implements EditionRows {
     /** A comparison sent to the database as written: {@code 1 == 1.0} is the database's {@code 1 = 1.0}. */
     @Override
     public CrossTypeRule crossTypes() {
-        return CrossTypeRule.AS_WRITTEN;
+        return EngineCrossTypes.RULE;
     }
 
     /** As written, and an equality's empty side the database's inside a store query (step 6B's slice 7). */
@@ -258,11 +258,20 @@ public final class EngineEditionRows implements EditionRows {
         m.put(FunctionId.of(Pure.TO_STRING__ANY_1), java.util.List.of(
                 new WhenTyped(Fact.FIRST_OPERAND_A_FLOAT, Pure.AT_LEGEND_LITE_FLOAT_TEXT_AS_THE_DATABASE.get(0)),
                 new WhenTyped(Fact.FIRST_OPERAND_A_DATE_TIME, Pure.AT_LEGEND_LITE_DATE_TIME_TEXT_AS_THE_DATABASE.get(0))));
-        // toOne: of an operand that is always empty, the operand's SQL null; of one that holds no value or one, no
-        // check (legend-engine's processNoOp; its census class A, SIZE_NOT_MULTIPLICITY: EditionTable.checks until L4)
+        // toOne: of an operand that is always empty, the operand's SQL null; of any other, no check inside a store
+        // query (legend-engine's processNoOp, registered for toOne_T_MANY__T_1_, the one-argument form alone, by
+        // function, whatever the operand's multiplicity: pureToSQLQuery.pure:10793; its census class A,
+        // SIZE_NOT_MULTIPLICITY: EditionTable.checks until L4). Every operand, not only one typed [0..1] (spike theme E, 2026-12-06, S482): the store resolver makes a
+        // [*] or [1] operand a [0..1] read after the type-checker (a filtered to-many, a milestoned navigation, a
+        // LEFT OUTER JOIN's column), which a fact of the typed operand cannot see. Outside a store query it is Pure's own
+        // toOne (OUTSIDE, below).
         m.put(FunctionId.of(Pure.TO_ONE__T_MANY), java.util.List.of(
                 new WhenTyped(Fact.FIRST_OPERAND_ALWAYS_EMPTY, Pure.AT_LEGEND_LITE_TO_ONE_OF_EMPTY_AS_THE_DATABASE.get(0)),
-                new WhenTyped(Fact.FIRST_OPERAND_ZERO_OR_ONE, Pure.AT_LEGEND_LITE_TO_ONE_AS_THE_DATABASE.get(0))));
+                new WhenTyped(Fact.ALWAYS, Pure.AT_LEGEND_LITE_TO_ONE_AS_THE_DATABASE.get(0))));
+        // the message form keeps main's row (B1a's audit, B1, 2026-12-06): legend-engine maps only toOne_T_MANY__T_1_ to
+        // processNoOp; toOne(values, message) has no SQL translation there ("No SQL translation exists",
+        // pureToSQLQuery.pure:2892), so it is not the database's for a [*] or [1] operand. A [0..1] operand keeps main's
+        // answer, a recorded follow-up (docs/records/build-theme-e-a-2026-12-06/BUILD.md)
         m.put(FunctionId.of(Pure.TO_ONE__T_MANY__STRING_1), java.util.List.of(
                 new WhenTyped(Fact.FIRST_OPERAND_ZERO_OR_ONE, Pure.AT_LEGEND_LITE_TO_ONE_AS_THE_DATABASE.get(1))));
         // max and min of two numbers: the database's CASE, never the tie's row of the same overload

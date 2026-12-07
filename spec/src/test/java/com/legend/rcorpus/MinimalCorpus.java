@@ -337,7 +337,17 @@ public final class MinimalCorpus {
                 ValueSpecification resolved = Compiler.resolveQuery(
                         List.of(new AppliedFunction(f.qualifiedName(), List.of())),
                         new ImportScope(List.of()), ctx);
-                if (com.legend.testdoor.TestExecution.statementEffects(resolved, ctx)) {
+                // read in the corpus's door's edition, as the door admits a body (B1a, 2026-12-06: until then with no
+                // edition's reading); a helper that does not type there is kept as a setup, so that running it names
+                // it in each test's failure, rather than failing the corpus's construction (B1a's audit, N3)
+                boolean effects;
+                try {
+                    effects = com.legend.testdoor.TestExecution.statementEffects(
+                            DOOR.admittedBody(Compiler.queryResolved(ctx, resolved), com.legend.compat.Harness.CORPUS));
+                } catch (RuntimeException typingFails) {
+                    effects = true;
+                }
+                if (effects) {
                     sharedSetups.add(f.qualifiedName());
                     sharedSetupPrograms.put(f.qualifiedName(), resolved);
                 }

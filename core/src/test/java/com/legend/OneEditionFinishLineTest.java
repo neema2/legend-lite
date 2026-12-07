@@ -303,7 +303,10 @@ class OneEditionFinishLineTest {
      *  (L1). A new implementation fails: a door's choice is not carried by a new class or lambda; one that goes is
      *  unpinned in its change. */
     private static final Map<String, Set<String>> CORE_HOOKS = Map.ofEntries(
-            Map.entry("com.legend.compiler.spec.CrossTypeRule", Set.of("com.legend.compiler.spec.CrossTypeRule (anonymous, 1)", "com.legend.compiler.spec.LiteCrossTypeRule", "com.legend.edge.PureCrossTypes")),
+            // (2026-12-06, B1a of the one-edition program: the core's anonymous CrossTypeRule.AS_WRITTEN out, legend-engine's
+            // own rule in its place at the edge, edge.EngineCrossTypes -- the same rule moved to its one user, legend-engine's
+            // rows, once SpecCompiler.unchecked went; a swap, three implementations as before)
+            Map.entry("com.legend.compiler.spec.CrossTypeRule", Set.of("com.legend.edge.EngineCrossTypes", "com.legend.compiler.spec.LiteCrossTypeRule", "com.legend.edge.PureCrossTypes")),
             // (PureCrossTypes moved to the edge 2026-12-02, L3: legend-pure's rule is the edition rows' provider's)
             // (com.legend.database.PlanStyle -> PlanStyle (anonymous, 1), PureText (anonymous, 3): gone build 4 of the one-edition program, 2026-12-04 -- the style
             // a record no door implements; a down move)

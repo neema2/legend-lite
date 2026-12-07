@@ -39,6 +39,11 @@ EDGE_TEST_SRCS = [
     "src/test/java/com/legend/edge/PlanHandleEditionTest.java",
     # P4 (the one-edition program's proof, 2026-12-02): code of two editions typed together
     "src/test/java/com/legend/edge/EditionMixingTest.java",
+    # legend-engine's toOne() of nothing inside a store query is NULL, in the query and in model code (B1a, 2026-12-06)
+    "src/test/java/com/legend/edge/EngineToOneOfNothingTest.java",
+    # a function body's rows named by its code as written, the same in every edition (2026-12-07, the door-parity
+    # lanes' move on #159): it types in legend-engine's edition, whose rows the edge installs
+    "src/test/java/com/legend/resolver/FunctionBodyScopeIdTest.java",
     # the proof's open checks (2026-12-02)
     "src/test/java/com/legend/edge/ProofChecksTest.java",
     # the edge's package a boundary: no dotless prefix check, no edge class in a product jar (the GUARD stream, C.14)
