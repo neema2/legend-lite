@@ -687,7 +687,8 @@ class PureMeaningEngineTest {
     /** A DOOR'S COMPARISON OUTSIDE ANY STORE QUERY IS LITE'S OWN (the placement-pass build's option 2, the user's "Okay"
      *  of 2026-12-07): legend-engine's own Java runs it there, and lite answers it by its own rule, the same type and the
      *  same value. Two types that can never be equal answer false, both sides evaluated, before the database's own
-     *  {@code =} is reached ({@code 1 == 1.0}); a pair whose types differ inside it, likewise; values whose types are
+     *  {@code =} is reached ({@code 1 == 1.0}); a pair whose types differ only inside it is the database's {@code =}, as
+     *  before the placement pass (landing train 1's audit, B2, 2026-12-07); values whose types are
      *  known only when the query runs, by the type each holds. MOVED ANSWER: an Integer and a Decimal of one value
      *  compare by value, equal, where legend-pure answers not equal (the register row this build proposes). */
     @Test
@@ -698,7 +699,9 @@ class PureMeaningEngineTest {
         // the trap: two known types, never the database's own =
         lambdas.put("|1 == 1.0", "false");
         lambdas.put("|[1, 2]->contains(2.0)", "false");
-        // a pair whose types differ inside it
+        // a pair whose types differ only inside it: the database's =, as before the placement pass (landing train 1's
+        // audit, B2, 2026-12-07; legend-pure's rule does not read inside a container) -- on H2 the two objects differ,
+        // false, the database's row (measured on main, 2a35b99442, the same day; DuckDB's = answers true)
         lambdas.put("|pair(1, 'a') == pair(1.0, 'a')", "false");
         lambdas.put("|pair(1, 'a') == pair(1, 'a')", "true");
         // values whose types are known only when the query runs: a mixed list, and a map of them
@@ -712,12 +715,21 @@ class PureMeaningEngineTest {
         lambdas.put("|1->in([1D, 2D])", "false");
         lambdas.put("|[1D, 2D]->contains(1)", "false");
         lambdas.put("|[1D, 2D]->indexOf(1)", "-1");
+        // and the same against a COMPUTED Decimal: by type too, a literal 1 the Integer it is (landing train 1's audit,
+        // B1, 2026-12-07: lite's literal rule, eq($x.salary, 50000), is not this door's)
+        lambdas.put("|[1D, 2D]->filter(x|$x > 0D)->contains(1)", "false");
+        lambdas.put("|1->in([1D, 2D]->filter(x|$x > 0D))", "false");
+        lambdas.put("|[1D, 2D]->filter(x|$x > 0D)->indexOf(1)", "-1");
+        lambdas.put("|eq(1, 2D - 1D)", "false");
         // unchanged: eq is the same type and the same value (S436, S460); an Integer and a Float never compare (S462)
         lambdas.put("|eq(1, 1D)", "false");
         lambdas.put("|1 == 1.0", "false");
         for (var e : lambdas.entrySet()) {
             outsideAStoreAnswers(model, e.getKey(), e.getValue());
         }
+        // the pair's false is the database's own =, not an answer by the types
+        String pairs = outsideAStore(model, "|pair(1, 'a') == pair(1.0, 'a')").json().replaceAll("\\s", "");
+        assertTrue(pairs.contains("'a')=JSON_OBJECT(") && pairs.contains("\"values\":[false]"), pairs);
     }
 
     /** A side that raises is still evaluated where two types answer "never equal" (the placement-pass build's option 2:
