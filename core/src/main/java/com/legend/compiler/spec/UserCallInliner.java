@@ -360,7 +360,7 @@ public final class UserCallInliner {
         if (isABoundary(n) || handed.contains(n) || reducedTerms.containsKey(n) && !holdsCode(n.info().type())) {
             return n;
         }
-        return com.legend.compiler.spec.typed.Venue.node(n.mapChildren(c -> stampAroundBoundaries(c, handed)));
+        return Placing.outside(n.mapChildren(c -> stampAroundBoundaries(c, handed)), specs.ctx());
     }
 
     /** Whether {@code t} is a function's type, or holds one (a collection or a pair of functions). */
@@ -416,7 +416,7 @@ public final class UserCallInliner {
         if (reducedTerms.containsKey(n) && !holdsCode(n.info().type())) {
             return n;
         }
-        return com.legend.compiler.spec.typed.Venue.node(n.mapChildren(this::stampOutside));
+        return Placing.outside(n.mapChildren(this::stampOutside), specs.ctx());
     }
 
     public List<TypedSpec> inlineBody(List<TypedSpec> body) {

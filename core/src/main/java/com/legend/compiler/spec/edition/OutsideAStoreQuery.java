@@ -59,6 +59,14 @@ public final class OutsideAStoreQuery {
         if (com.legend.builtin.Comparisons.lites(id).equals(id)) {
             return call;
         }
+        // the two types recorded where the call was placed, while its operands had them (the venue spike, 2026-12-07);
+        // read off the operands for a call placed with none recorded
+        TypedNativeCall.Across across = call.across();
+        if (across != null) {
+            return EditionRules.crossTypes(Edition.PURE).inBody(new com.legend.compiler.spec.typed
+                    .TypedCrossTypeComparison(call.placed(), across.kind(), across.operator(), across.left(),
+                            across.right(), call.pos()));
+        }
         return com.legend.compiler.spec.EqualityClasses.crossing(call.callee(), call.args(), ctx)
                 .map(c -> EditionRules.crossTypes(Edition.PURE).inBody(
                         new com.legend.compiler.spec.typed.TypedCrossTypeComparison(call, c.kind(), c.operator(),

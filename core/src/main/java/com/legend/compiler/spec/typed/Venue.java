@@ -4,7 +4,7 @@
 package com.legend.compiler.spec.typed;
 
 /**
- * WHERE CODE RUNS, MARKED (the venue spike, 2026-12-07; the user's direction of that day: decisions that need facts known
+ * WHERE CODE RUNS, CHECKED DECIDED (the venue spike, 2026-12-07; the marking is {@code compiler.spec.Placing}'s; the user's direction of that day: decisions that need facts known
  * only after inlining and store resolution are made in ONE place after both). The planner's places that learn where code
  * runs -- the inliner for a query's own code, the store resolver for model and mapping code -- mark each call and slice
  * they place outside any store query, and nothing else: a fact of the typed tree's own (this package), no edition's row
@@ -17,19 +17,19 @@ public final class Venue {
     private Venue() {
     }
 
-    /** {@code n} itself placed outside any store query (its children as they are). */
-    public static TypedSpec node(TypedSpec n) {
-        if (n instanceof TypedNativeCall c) {
-            return c.placedOutside();
+    /** THE ESCAPE CHECK, as {@code StoreResolver.assertNoStoreOnlyEscapees} is for store-only nodes: no call or slice
+     *  reaches lowering still marked with where it runs (the edition pass after store resolution decides each one). Read
+     *  at the end of store resolution and at lowering's entry, so a road that skips the pass is refused, never lowered
+     *  as the database's. */
+    public static void assertPlaced(TypedSpec n) {
+        if (n instanceof TypedNativeCall c && c.outside() || n instanceof TypedSlice s && s.outside()) {
+            throw new IllegalStateException("planner bug: a call placed outside a store query reached lowering"
+                    + " undecided (" + (n instanceof TypedNativeCall c ? c.callee().qualifiedName() : "a slice")
+                    + "); the edition pass after store resolution decides every one");
         }
-        if (n instanceof TypedSlice s) {
-            return s.placedOutside();
+        for (TypedSpec c : n.children()) {
+            assertPlaced(c);
         }
-        return n;
     }
 
-    /** {@code n} with every call and slice in it placed outside any store query. */
-    public static TypedSpec all(TypedSpec n) {
-        return node(n.mapChildren(Venue::all));
-    }
 }

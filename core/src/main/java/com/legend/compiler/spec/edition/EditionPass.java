@@ -25,7 +25,7 @@ import com.legend.model.FunctionId;
  *       flags its code wrote ({@link OfTheDatabase#settledCall}).</li>
  * </ul>
  * Type-preserving: a call is swapped for one of the same type, never re-typed. After it no call is marked
- * ({@link #assertPlaced}), and lowering, the dialects, exec and the plan see no edition.
+ * ({@code compiler.spec.typed.Venue#assertPlaced}), and lowering, the dialects, exec and the plan see no edition.
  */
 public final class EditionPass {
 
@@ -67,7 +67,8 @@ public final class EditionPass {
         TypedSpec kids = n.mapChildren(k -> settle(k, database, under, ctx, bind));
         if (kids instanceof TypedNativeCall c) {
             if (c.outside()) {
-                return OutsideAStoreQuery.call(c.placed(), ctx);
+                TypedSpec decided = OutsideAStoreQuery.call(c, ctx);
+                return decided instanceof TypedNativeCall d ? d.placed() : decided;
             }
             return database == null ? c : OfTheDatabase.settledCall(c, database, flags, ctx);
         }
@@ -117,17 +118,5 @@ public final class EditionPass {
         both.addAll(a);
         both.addAll(b);
         return java.util.Collections.unmodifiableSet(both);
-    }
-
-    /** THE ESCAPE CHECK, as {@code StoreResolver.assertNoStoreOnlyEscapees} is for store-only nodes: no call or slice
-     *  reaches lowering still marked with where it runs. */
-    public static void assertPlaced(TypedSpec n) {
-        if (n instanceof TypedNativeCall c && c.outside() || n instanceof TypedSlice s && s.outside()) {
-            throw new IllegalStateException("planner bug: a call placed outside a store query reached lowering"
-                    + " undecided (" + n.getClass().getSimpleName() + "); the edition pass decides every one");
-        }
-        for (TypedSpec c : n.children()) {
-            assertPlaced(c);
-        }
     }
 }

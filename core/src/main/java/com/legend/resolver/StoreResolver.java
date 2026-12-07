@@ -288,7 +288,7 @@ public final class StoreResolver {
         // THE EDITION PASS, once per statement, between store resolution and lowering, on every road; then its escape
         // check (the venue spike, 2026-12-07)
         List<TypedSpec> decided = com.legend.compiler.spec.edition.EditionPass.settle(out, database, flags, ctx);
-        decided.forEach(com.legend.compiler.spec.edition.EditionPass::assertPlaced);
+        decided.forEach(com.legend.compiler.spec.typed.Venue::assertPlaced);
         return decided;
     }
 
@@ -3117,7 +3117,7 @@ public final class StoreResolver {
      *  are found; the mapping's transforms it brought in are placed alike already. */
     private TypedLambda placedFilter(ClassSource cs, TypedLambda predicate) {
         return outside.filters() && sources.madeByModelToModel(cs.classFqn())
-                ? (TypedLambda) com.legend.compiler.spec.typed.Venue.all(predicate)
+                ? (TypedLambda) com.legend.compiler.spec.Placing.allOutside(predicate, ctx)
                 : predicate;
     }
 
