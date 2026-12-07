@@ -130,8 +130,11 @@ activity of a pivot's query.
 
 **What was done.**
 - The message form's row is deleted, with its outside-a-store mapping.
-- In legend-engine's edition, `toOne(values, message)` is Pure's `toOne` for every operand. An empty `[0..1]` raises its
-  message, as `[*]` and `[1]` operands already did (B1a's audit, B1).
+- In legend-engine's edition, `toOne(values, message)` is Pure's `toOne` for every operand. An empty `[0..1]` raises, as
+  `[*]` and `[1]` operands already did (B1a's audit, B1).
+- What it raises, measured: Pure's size text, "Cannot cast a collection of size 0 to multiplicity [1]". It does not
+  raise the caller's message: lite's store lowering of `toOne` (`lowering/Coercions`) ignores the message argument for
+  every operand of the message form. That gap was there before this build; it is a follow-up below.
 
 **Test.** `EngineToOneOfNothingTest.theMessageFormOfAZeroOrOneOperandThatIsEmpty_raisesItsMessage`.
 
@@ -205,6 +208,9 @@ NOTRUN
 - `ReplayGates.java:35-43` uses an empty list as an in-band marker for "sorted, keys not derivable".
 - `Pure.TO_ONE_AS_THE_DATABASE__T_MANY__STRING_1` (`toOneAsTheDatabase(values, message)`) has no edition row since G.
   Deleting the native, its lowering arm (`Coercions`) and its registration is its own small step.
+- `toOne(values, message)` inside a store query raises Pure's size text, not the caller's message (legend-pure raises
+  the message, `CompiledSupport.java:340,354`). This holds for every operand, in every edition, and predates this build.
+  Carrying the message means a raise text that holds it (`SqlExpr.RaiseText`), and it may move PCT's `toOne` tests.
 - H: the user's ruling on `FrameBoundaryTest`'s body.
 - G: the departure from legend-engine (lite raises where legend-engine refuses at plan time) waits for the user's
   ruling and a register row. It is shared with the `[*]`/`[1]` operands.

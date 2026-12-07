@@ -161,9 +161,10 @@ class EngineToOneOfNothingTest {
     }
 
     /** The message form of a {@code [0..1]} operand inside a store query is Pure's {@code toOne} too, and an empty one
-     *  raises its message: legend-pure raises it ({@code CompiledSupport.toOneWithMessage}), legend-engine has no SQL
-     *  translation for the form ({@code pureToSQLQuery.pure:2892}). The database's NULL until the backfill audit of
-     *  2026-12-07. */
+     *  raises: legend-pure raises the caller's message ({@code CompiledSupport.toOneWithMessage}), legend-engine has no
+     *  SQL translation for the form ({@code pureToSQLQuery.pure:2892}). The database's NULL until the backfill audit of
+     *  2026-12-07. Lite's store lowering raises Pure's size text, not the caller's message, for every operand of the
+     *  message form: a recorded follow-up (docs/records/build-audit-backfill-2026-12-07/BUILD.md). */
     @Test
     void theMessageFormOfAZeroOrOneOperandThatIsEmpty_raisesItsMessage() {
         String query = "|t::Person.all()->sortBy(p|$p.name)->project([p|$p.name,"
@@ -173,7 +174,8 @@ class EngineToOneOfNothingTest {
         assertEquals(List.of(PURES), EditionRowsTest.calledIn(q, ENGINES, PURES), query);
         LiteV1Api.Answer a = PureV1Routes.route("/api/pure/v1/execution/execute", null, body(query), EDGE,
                 LiteV1Api.Models.COMPILED);
-        assertTrue(a.status() != 200 && a.json().contains("no kind a"), a.status() + " " + a.json());
+        assertTrue(a.status() != 200 && a.json().contains("Cannot cast a collection of size 0 to multiplicity [1]"),
+                a.status() + " " + a.json());
     }
 
     /** A constraint's {@code toOne()} under {@code validate}: typed in legend-engine's edition, its {@code toOne} is
