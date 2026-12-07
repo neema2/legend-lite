@@ -1,0 +1,28 @@
+today's overhead (C toolchain), no pole split, arm x3
+  N= 8  C=8  26.9  C=20  14.9  C=60  14.9  C=500  14.9   runner-min 158
+  N=12  C=8  25.6  C=20  14.6  C=60  14.6  C=500  14.6   runner-min 192
+  N=16  C=8  34.5  C=20  14.6  C=60  14.6  C=500  14.6   runner-min 226
+  N=20  C=8  34.6  C=20  21.0  C=60  14.6  C=500  14.6   runner-min 260
+  N=24  C=8  41.7  C=20  20.3  C=60  14.6  C=500  14.6   runner-min 290
+  N=30  C=8  47.9  C=20  20.8  C=60  14.6  C=500  14.6   runner-min 329
+no-C overhead, no pole split, arm x3
+  N= 8  C=8  20.9  C=20  11.9  C=60  11.9  C=500  11.9   runner-min 122
+  N=12  C=8  19.6  C=20  11.6  C=60  11.6  C=500  11.6   runner-min 144
+  N=16  C=8  25.5  C=20  11.6  C=60  11.6  C=500  11.6   runner-min 166
+  N=20  C=8  25.6  C=20  15.0  C=60  11.6  C=500  11.6   runner-min 188
+  N=24  C=8  29.7  C=20  14.3  C=60  11.6  C=500  11.6   runner-min 206
+  N=30  C=8  32.9  C=20  14.8  C=60  11.6  C=500  11.6   runner-min 227
+no-C overhead, poles split <=3 min, arm x6
+  N= 8  C=8  19.8  C=20  12.3  C=60  12.3  C=500  12.3   runner-min 131
+  N=12  C=8  20.2  C=20   9.2  C=60   9.2  C=500   9.2   runner-min 139
+  N=16  C=8  21.0  C=20  12.0  C=60   8.5  C=500   8.5   runner-min 147
+  N=20  C=8  23.7  C=20  12.5  C=60   8.5  C=500   8.5   runner-min 155
+  N=24  C=8  22.2  C=20  11.5  C=60   8.5  C=500   8.5   runner-min 166
+  N=30  C=8  26.5  C=20  11.4  C=60   8.5  C=500   8.5   runner-min 191
+same, product build 3.3 min
+  N= 8  C=8  17.8  C=20  12.3  C=60  12.3  C=500  12.3   runner-min 129
+  N=12  C=8  20.2  C=20   9.2  C=60   9.2  C=500   9.2   runner-min 137
+  N=16  C=8  19.8  C=20  12.0  C=60   7.7  C=500   7.7   runner-min 145
+  N=20  C=8  23.5  C=20  12.2  C=60   6.7  C=500   6.7   runner-min 153
+  N=24  C=8  22.1  C=20  11.5  C=60   6.5  C=500   6.5   runner-min 164
+  N=30  C=8  26.5  C=20  11.4  C=60   6.5  C=500   6.5   runner-min 189
