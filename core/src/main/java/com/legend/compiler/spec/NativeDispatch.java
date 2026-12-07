@@ -32,8 +32,13 @@ public final class NativeDispatch {
          *  the one implementing the qualified property; empty otherwise. */
         public static java.util.Optional<com.legend.builtin.NativeFn.JavaRoutine> routineOf(TypedSpec n) {
             return switch (n) {
-                case TypedNativeCall nc -> com.legend.builtin.NativeFn.JavaRoutine.of(nc.callee().id())
-                        .or(() -> com.legend.builtin.NativeFn.JavaRoutine.ofDerived(nc.callee().qualifiedName()));
+                // no Optional chain: asked of every node the store resolver meets (NoValueOfTheCores, the placement-pass
+                // build, 2026-12-07)
+                case TypedNativeCall nc -> {
+                    var byId = com.legend.builtin.NativeFn.JavaRoutine.of(nc.callee().id());
+                    yield byId.isPresent() ? byId
+                            : com.legend.builtin.NativeFn.JavaRoutine.ofDerived(nc.callee().qualifiedName());
+                }
                 default -> java.util.Optional.empty();
             };
         }

@@ -25,11 +25,8 @@ public final class NoValueOfTheCores {
      *  plan handle, or the plan of a test-data generation ({@code planTestDataGeneration}, typed as the generator's node
      *  of the "plan" kind: its plan's text and fetches went with legend-engine's plan text for tests). */
     public static boolean of(TypedSpec call) {
-        // a routine ({@code NativeDispatch.RoutineCall.routineOf}'s two lookups, asked here without its Optional chain:
-        // this is asked of every node the store resolver meets)
-        return call instanceof TypedNativeCall nc && (NativeFn.JavaRoutine.of(nc.callee().id()).isPresent()
-                        || NativeFn.JavaRoutine.ofDerived(nc.callee().qualifiedName()).isPresent()
-                        || NativeFn.DdlStatement.of(nc.callee().id()).isPresent())
+        return NativeDispatch.RoutineCall.routineOf(call).isPresent()
+                || call instanceof TypedNativeCall nc && NativeFn.DdlStatement.of(nc.callee().id()).isPresent()
                 || planHandle(call);
     }
 
