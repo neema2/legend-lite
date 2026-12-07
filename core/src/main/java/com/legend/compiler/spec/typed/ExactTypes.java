@@ -34,24 +34,25 @@ public final class ExactTypes {
     public static boolean ofTwoExactTypes(TypedSpec left, TypedSpec right) {
         TypedSpec l = upcastHeld(left);
         TypedSpec r = upcastHeld(right);
-        Type lt = l.info().type();
-        Type rt = r.info().type();
+        boolean wholeLeft = l.info().type() == Type.Primitive.INTEGER;
+        return ofTwoExactTypesHeld(left, right) && !readsAsDecimal(wholeLeft ? l : r, wholeLeft ? r : l);
+    }
+
+    /** Whether the two sides' values HOLD an Integer and a Decimal, with no literal read as the other side's type: the
+     *  question a door's {@code eq}, membership and index ask outside any store query, where legend-engine's own Java
+     *  runs them and a literal is the Integer it is ({@code 1->in([1D, 2D]->filter(...))} as {@code 1->in([1D, 2D])};
+     *  landing train 1's audit, B1, 2026-12-07). */
+    public static boolean ofTwoExactTypesHeld(TypedSpec left, TypedSpec right) {
+        Type lt = upcastHeld(left).info().type();
+        Type rt = upcastHeld(right).info().type();
         return EqualityFacts.exactNumber(lt) && EqualityFacts.exactNumber(rt)
-                && (lt == Type.Primitive.INTEGER) != (rt == Type.Primitive.INTEGER)
-                && !readsAsDecimal(lt == Type.Primitive.INTEGER ? l : r, lt == Type.Primitive.INTEGER ? r : l);
+                && (lt == Type.Primitive.INTEGER) != (rt == Type.Primitive.INTEGER);
     }
 
     /** Whether {@code whole}, the Integer side, is a literal written against {@code decimal}, a Decimal value that is
-     *  no literal itself: the literal rule reads it as a Decimal there. A list of Decimal literals written where it
-     *  stands is literals too ({@code 1->in([1D, 2D])}: a membership's list, the placement-pass build's option 2,
-     *  2026-12-07; {@code eq}'s sides are single values, so its reading is as it was). */
+     *  no literal itself: the literal rule reads it as a Decimal there. */
     private static boolean readsAsDecimal(TypedSpec whole, TypedSpec decimal) {
-        return whole instanceof com.legend.compiler.spec.typed.TypedCInteger && !written(decimal);
-    }
-
-    private static boolean written(TypedSpec decimal) {
-        return decimal instanceof com.legend.compiler.spec.typed.TypedCDecimal
-                || decimal instanceof com.legend.compiler.spec.typed.TypedCollection c && !c.elements().isEmpty()
-                && c.elements().stream().allMatch(e -> e instanceof com.legend.compiler.spec.typed.TypedCDecimal);
+        return whole instanceof com.legend.compiler.spec.typed.TypedCInteger
+                && !(decimal instanceof com.legend.compiler.spec.typed.TypedCDecimal);
     }
 }

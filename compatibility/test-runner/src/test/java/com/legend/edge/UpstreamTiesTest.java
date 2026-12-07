@@ -305,6 +305,78 @@ class UpstreamTiesTest {
         }
     }
 
+    /** {@code query}'s answer at {@code door}, or the refusal or error it raised, by its class's simple name. */
+    private static String answerOrRaised(Door door, String query) {
+        try {
+            return String.join("; ", answer(door, query));
+        } catch (Exception | AssertionError e) {
+            return "raised " + e.getClass().getSimpleName();
+        }
+    }
+
+    @Test
+    @DisplayName("outside any store query, an Integer against a computed Decimal answers as it does against a written"
+            + " one, by type: in, contains and indexOf find nothing, eq is false, at legend-pure's door and"
+            + " legend-engine's")
+    void anIntegerAgainstAComputedDecimalOutsideAStore_byTypeAsAgainstAWrittenOne() throws Exception {
+        // landing train 1's audit, B1 (2026-12-07): the placement pass's eq question carried lite's literal rule (a
+        // whole-number literal written against a Decimal VALUE reads as a Decimal: eq($x.salary, 50000)), so against a
+        // COMPUTED Decimal the literal 1 matched by value, true, 0, where a written Decimal list answered by type. Main
+        // (2a35b99442) answered all four by type, as legend-pure and legend-engine's own Java do (answers.md, group D;
+        // S460); the written list's answers are the control
+        String decimals = "[1D, 2D]->filter(x|$x > 0D)";
+        Map<String, String> cases = new LinkedHashMap<>();
+        cases.put("|" + decimals + "->contains(1)", "Boolean false");
+        cases.put("|1->in(" + decimals + ")", "Boolean false");
+        cases.put("|" + decimals + "->indexOf(1)", "Integer -1");
+        cases.put("|eq(1, " + decimals + "->at(0))", "Boolean false");
+        cases.put("|eq(1, 2D - 1D)", "Boolean false");
+        cases.put("|1->in([1D, 2D])", "Boolean false");
+        cases.put("|[1D, 2D]->indexOf(1)", "Integer -1");
+        Map<String, String> expected = new LinkedHashMap<>();
+        Map<String, String> answered = new LinkedHashMap<>();
+        for (Door door : List.of(Door.LEGEND_PURE, Door.LEGEND_ENGINE)) {
+            for (Map.Entry<String, String> e : cases.entrySet()) {
+                expected.put(door + " " + e.getKey(), e.getValue());
+                answered.put(door + " " + e.getKey(), answerOrRaised(door, e.getKey()));
+            }
+        }
+        assertEquals(expected, answered);
+    }
+
+    @Test
+    @DisplayName("outside any store query, two containers whose types differ inside them are left to the database's"
+            + " comparison, as before the placement pass; two sides that may both be empty answer as before")
+    void containersOutsideAStore_areTheDatabases() throws Exception {
+        // landing train 1's audit, B2 (2026-12-07): the placement pass's option 2 answered two pairs or lists whose
+        // types differ inside them by lite's never-equal rule, false; main (2a35b99442) left them to the database's =,
+        // legend-pure's rule not reading inside a container (PureCrossTypes.answer, insideAContainer). Two sides of two
+        // types that may both be empty did not move (measured on main and the train's head, 98e3acafeb, the same day):
+        // legend-engine's door answers false, legend-pure's door refuses them by name (PureComparisons.asPures)
+        Map<String, String> pure = new LinkedHashMap<>();
+        Map<String, String> engine = new LinkedHashMap<>();
+        for (String q : List.of("|pair(1, 'a') == pair(1.0, 'a')", "|list([1, 2]) == list([1.0, 2.0])")) {
+            pure.put(q, "Boolean true");
+            engine.put(q, "Boolean true");
+        }
+        for (String q : List.of("|[1]->first() == [1.0]->first()", "|['1']->first() == [1]->first()")) {
+            pure.put(q, "raised NotImplementedException");
+            engine.put(q, "Boolean false");
+        }
+        // and a side that is never empty: answered by the types
+        pure.put("|1 == [1.0]->first()", "Boolean false");
+        engine.put("|1 == [1.0]->first()", "Boolean false");
+        Map<String, String> expected = new LinkedHashMap<>();
+        Map<String, String> answered = new LinkedHashMap<>();
+        for (Door door : List.of(Door.LEGEND_PURE, Door.LEGEND_ENGINE)) {
+            for (Map.Entry<String, String> e : (door == Door.LEGEND_PURE ? pure : engine).entrySet()) {
+                expected.put(door + " " + e.getKey(), e.getValue());
+                answered.put(door + " " + e.getKey(), answerOrRaised(door, e.getKey()));
+            }
+        }
+        assertEquals(expected, answered);
+    }
+
     @Test
     @DisplayName("of several arguments the compatibility doors keep the first of a tie: max(3, 3.0) is the Integer")
     void ofSeveralArgumentsTheCompatibilityDoorsKeepTheFirst() throws Exception {

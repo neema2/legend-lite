@@ -497,7 +497,11 @@ None of this is committed as code. The log is `engine-probe/probe-2026-12-07.log
 | `1 == 1.0` | `constant=true` | false (S462, ruled) |
 
 legend-engine's own Java answers `==` by value, but `in`, `contains` and `indexOf` by type. Lite matches it on all
-four.
+four, against a written Decimal and a computed one alike since landing train 1's audit (B1, 2026-12-07): until then the
+placement pass asked `eq`'s question with lite's literal rule, so a literal `1` against a COMPUTED Decimal
+(`[1D, 2D]->filter(x|$x > 0D)->contains(1)`, `1->in(...)`, `indexOf(1)`, `eq(1, ...)`) matched by value (true, true, 0,
+true) where main answered false, false, -1, false; the held types are asked now, with no literal exception
+(`ExactTypes.ofTwoExactTypesHeld`), and main's answers are back (`UpstreamTiesTest`, `PureMeaningEngineTest`).
 
 ### legend-pure's answer, read from the pinned sources (5.99.0)
 
@@ -548,4 +552,9 @@ difference to record. Interpreted legend-pure's false (`EqualityUtilities.eq`, l
   meets the plan-text refusal, by name. It was a passing assert.
 - A side that raises is evaluated and raises, where it was a constant false.
 
-**legend-pure's door:** nothing moves.
+**legend-pure's door:** nothing moves (corrected by landing train 1's audit, B2, 2026-12-07: it was not so as built --
+two pairs or lists whose types differ only inside them, `pair(1, 'a') == pair(1.0, 'a')`, were answered false at
+legend-pure's door and legend-engine's, where main left them to the database's `=`, true on DuckDB; the pass leaves
+them to the database again, so nothing moves. Two sides of two types that may both be empty,
+`[1]->first() == [1.0]->first()`, the audit's second case, measured unmoved on main and the train: false at
+legend-engine's door, refused by name at legend-pure's).
