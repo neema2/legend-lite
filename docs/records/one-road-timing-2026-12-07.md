@@ -65,4 +65,27 @@ difference, test by test, in either pair.
 delete?")
 
 Requested of the cloud lane: four more interleaved pairs on Snowflake alone, suites one at a time, with Snowflake's own
-query history per run (statements, elapsed, compilation, execution, queued). Pending.
+query history per run (statements, elapsed, compilation, execution, queued).
+
+**Part 1 (reported ~11:41Z): NOT a real problem.** Four interleaved pairs of `//pct:pct_channel_b_snowflake`
+(b, s, b, s, b, s, b, s), built first each time, `--local_test_jobs=1`; server times from
+`INFORMATION_SCHEMA.QUERY_HISTORY_BY_USER` (one Snowflake session per suite, so per suite exactly). All 40 suite runs
+passed, with the same failing-statement counts per suite (18/1/2) on both commits.
+
+| Per commit, mean (min-max) | Base | Spike |
+|---|---|---|
+| Whole target, s | 562.8 (521-645, sd 56) | 552.9 (524-587, sd 26) |
+| Statements | 4,395 | 4,434 (+39, +0.9%; essential 1,329 -> 1,360) |
+| Snowflake server time, s | 279.5 (249-336) | 272.1 (250-302) |
+| Execution time, s | 11.63 | 11.63 |
+| Server time a statement, ms | 63.6 | 61.4 |
+
+Every suite's mean is inside its own commit's spread, and four of five are lower on the spike. About 95% of server time
+is Snowflake compiling; this round's slow outlier was a BASE run (s3-base, 645 s: compilation 323 s against 238-258 s
+in the other base runs, the same statement count). The first round's 199 s `snowflake_standard` on the spike is read
+as the same compile-time variance, which hits either commit. Part 2 (`snowflake_standard` alone, four a commit, with
+per-test logs for a message diff) was still running when this was written.
+
+**So: the one-road spike is slower on no database measured** (MariaDB, MySQL, ClickHouse, Snowflake, Databricks,
+BigQuery, Postgres, Trino, the corpus on Postgres). Under ruling 23 ("batching if slower"), no database needs its
+batching kept; the judge-statement pin (1,427 -> 2,636) is the user's word.
