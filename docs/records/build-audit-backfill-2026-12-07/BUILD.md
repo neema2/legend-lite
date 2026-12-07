@@ -305,5 +305,65 @@ Results:
   judged, a tie cut at its edge accepted as Pure leaves it free (S131). It would take `testPaginatedByVendor` off the
   fail rosters if lite's page is right. Not built (the build audit's SHOULD-FIX 2).
 - H: the user's ruling on `FrameBoundaryTest`'s body.
+- E: no embedded database reaches `PlanAllocations.sent`'s per-key refusal (measured 2026-12-07, section 6). A dialect
+  whose activity render keeps a per-key region would.
+- A dynamic pivot's whole Result on DuckDB answers `"values":[{}]`: one empty object, the pivot's columns lost
+  (measured 2026-12-07 by the probe in section 6; predates this build). The query's own rows are right; the whole
+  Result's JSON object names no generated column. A wrong answer, not fixed here.
 - G: the departure from legend-engine (lite raises where legend-engine refuses at plan time) waits for the user's
   ruling and a register row. It is shared with the `[*]`/`[1]` operands.
+
+## 6. The build audit's fixes (2026-12-07)
+
+The build audit (`docs/records/audits/BACKFILL-FIXES-build-audit-bce3e2c2.md` on `claude/c07-wip-z7trsb`) found no
+blocker, three SHOULD-FIXes and a list of NITs. Each is fixed below, or recorded.
+
+**SHOULD-FIX 3 (A): one definition of a door's own judge.**
+- `PlanningOptions` carries the door's own judge, `judge`, as data beside its allowed set, `judges`. A door states both:
+  `withJudges(allowed, own)`. `HarnessDoor.dressed` passes `judges, judge` (its one definition, which `judge(null)`
+  answers too), and `EngineProjectAudience` passes `{HOST}, HOST`. The product's default, both judges, is the default
+  constructor's.
+- The derivation in `PlanningOptions.judgeMode()` (`judges.size() == 1 ? the one : BOTH`) is deleted: `judgeMode()` is
+  the judge asked for, else the door's own.
+- The constructor checks every judge, the door's own as well as one asked for, against the allowed set, refused by
+  name otherwise. `NONE.withJudges({HOST, DATABASE}, BOTH)` is refused ("the BOTH judge: this run's door allows [HOST,
+  DATABASE]").
+- `ExecuteOptions.judgedAs(run)` takes the judge `run` ASKS for, or none (`PlanningOptions.judgedAs`), never `run`'s
+  door's default made explicit. A `PureTestRunner` judging as `ExecuteOptions.NONE` at a compatibility door now plans
+  the host's judge, where every test was refused as "the BOTH judge".
+- Tests: `HostOnlyCompatibilityTest` (the audit's example, a door's own judge outside its set, `judgedAs(NONE)`);
+  `HookRulingTest` (for every door and harness, the options the door dresses plan the judge `door.judge(null)` names).
+- Hooks, flags, call sites: none new. Guard rows: the `withJudges` rows renamed by their new signature
+  (`EdgeOnlyMembersTest` two, `PlannerSurfaceTest` one, `SystemArchitectureTest` one, each dated). **One row added**:
+  `SystemArchitectureTest`'s reach `PlanningOptions#judgedAs` from `ExecuteOptions`, dated. It replaces `judgedAs`'
+  reach of `withJudgeMode`; that member stays reached by `ExecuteOptions.withJudgeMode`, so the allowlist is one row
+  longer. Reported to the orchestrator.
+
+**SHOULD-FIX 1 (G).** The test is named for what it asserts, Pure's size text, and names the dropped message as a known
+gap; `EngineEditionRows`' comment and section G's "For the user" say the same. The message itself is a follow-up
+(section 5). No register row: the user is being asked.
+
+**SHOULD-FIX 2 (C).** `docs/GATES.md` and section C say lite's page is not shown to be wrong: the referee cannot judge
+a cut tie (S131). "Project the tie keys into our population" is a follow-up (section 5), not built.
+
+**NITs.**
+- The orphaned javadocs: `MinimalCorpusTest.kindOf` moved above `pinChannels`' javadoc; `ProductStatements`' "THE ONE
+  REFUSAL" javadoc back on `handleRefused`. And `PlanningOptions.withStyle`'s, orphaned by two blank lines.
+- `BodyDriver.answer`'s javadoc no longer lists a handle as answered.
+- `PlanAllocations.java:96-99`'s comment says a class fetch with no mapping resolves through the `from()`'s runtime's
+  mappings, as the run does, and is refused by name only where none or several bind it.
+- `WholeResultTest.aRelationQuerysResultNeedsNoMapping` compares the activity with the statement lite sends for the
+  query (recorded on the connection): equal.
+- E's refusal: **no embedded database reaches it**, measured. DuckDB writes PIVOT natively (no region); on H2 the
+  activity's render refuses the pivot first (`DialectCapability`, "pivot reached a dialect without a PIVOT
+  strategy"), so the whole Result is refused as unwritten. `WholeResultTest.aDynamicPivotsWholeResultIsRefusedOnH2`
+  pins H2's refusal. The probe on DuckDB found a wrong answer that predates the build (section 5).
+- B's shared path: `ServiceTestUnjudgedAssertionTest` runs the session failure under both policies.
+- The record: answers 3 and 4 (sections G and B), B's "shared seed" wording, the `opening` boolean as a second catch
+  region (section B), piece 2b's "by one" now "by two", the `-Dlegend.test.judge` note (section 1).
+- `FrameBoundaryTest`'s javadoc no longer credits legend-engine with the `true` answer (item H).
+- `PAGE_VERDICTS["page-keys-unmappable"]` deleted (a kind with no entry is held at 0).
+- D's `connectionByElement`: refused by name (`ProductStatements.notAHandle` asks `handle()`), its `BodyDriver` arm
+  deleted (two lines). `TestDoorTest.aJudgesSideThatIsAHandleIsRefusedByName`, both judges, both kinds of handle.
+  The answer that moves: a judge's side over `connectionByElement`, a null (`assertEquals($c, $c)` passed) -> refused,
+  "a meta::core::runtime::Connection (an orchestration handle) answered by a query: it has no value a plan can answer".

@@ -141,29 +141,43 @@ class WholeResultTest {
                 assertInstanceOf(Json.Arr.class, Json.parse(json)).items().get(0));
         assertEquals("[{\"NAME\":\"Acme\"},{\"NAME\":\"Beta\"}]", Json.toCompact(result.getArr("values")), json);
         Json.Obj activity = assertInstanceOf(Json.Obj.class, result.getArr("activities").items().get(0));
-        // the activity is the statement lite sent, not a text beside it (the build audit's NIT, 2026-12-07: checked by
-        // contains("select") until then)
-        assertTrue(sent.contains(activity.getString("sql")), "the activity " + activity.getString("sql")
-                + " is a statement sent: " + sent);
+        // the activity is the statement lite sends for the query, not a text beside it (the build audit's NIT,
+        // 2026-12-07: checked by contains("select") until then). The whole Result is answered by one statement that
+        // carries the query's rows and its activity's text, so the query's own statement is recorded where it is the
+        // answer, alone
+        List<String> alone = new java.util.ArrayList<>();
+        try (Connection c = com.legend.testbackend.RecordingConnection.wrap(TestBackends.platform().open(), alone)) {
+            com.legend.Execution.run(MODEL, "|#>{s::DB.T}#->select(~[NAME])->from(s::RT)", "s::RT",
+                    com.legend.exec.SessionSource.given(TestSessions.over(c)),
+                    com.legend.exec.PlanSessions.of(TestSessions.over(c)),
+                    new com.legend.result.Output.JsonRows(new StringWriter()));
+        }
+        assertEquals(alone.get(alone.size() - 1), activity.getString("sql"), "the query's statement, sent: " + alone);
     }
 
-    /** A dynamic pivot's statement holds a region written once per key, so no one text is what runs: its activity is
-     *  refused by name when read (the backfill audit of 2026-12-07, item E; a test reaches it since the build audit's NIT
-     *  of that day). */
+    /** A dynamic pivot's whole Result on H2 is refused by name, never answered with a text that is not what runs (the
+     *  build audit's NIT of 2026-12-07, "a test that reaches E's new refusal", measured): H2 runs a dynamic pivot as a
+     *  statement whose columns are written once per key, and its activity's render refuses the pivot first
+     *  ({@code DialectCapability}, "pivot reached a dialect without a PIVOT strategy"), so the activity is none and
+     *  the whole Result is refused as unwritten -- before {@code PlanAllocations.sent}'s own refusal of a per-key region
+     *  (item E) is reached. DuckDB writes PIVOT natively, with no region. No embedded database reaches E's refusal; it
+     *  stays the guard for a dialect whose activity render keeps the region (docs/records/build-audit-backfill-2026-12-07,
+     *  section 6). */
     @Test
-    @DisplayName("a dynamic pivot's activity is refused by name: its text runs once per key")
-    void aDynamicPivotsActivityIsRefused() throws Exception {
+    @DisplayName("a dynamic pivot's whole Result on H2 is refused by name: no one text runs")
+    void aDynamicPivotsWholeResultIsRefusedOnH2() throws Exception {
         String query = "|meta::pure::router::execute(|#>{s::DB.T}#->select(~[ID, NAME])"
                 + "->pivot(~NAME, ~[s: x | $x.ID : y | $y->plus()])->from(s::RT),"
                 + " ^meta::pure::mapping::Mapping(name=''), ^meta::core::runtime::Runtime(), [])";
-        try (Connection c = TestBackends.platform().open()) {
+        String h2 = MODEL.replace("type: DuckDB;", "type: H2;");
+        try (Connection c = TestBackends.of(com.legend.model.ConnectionDefinition.DatabaseType.H2).open()) {
             com.legend.error.NotImplementedException refused = assertThrows(
-                    com.legend.error.NotImplementedException.class, () -> com.legend.Execution.run(MODEL, query,
+                    com.legend.error.NotImplementedException.class, () -> com.legend.Execution.run(h2, query,
                             "s::RT", com.legend.exec.SessionSource.given(TestSessions.over(c)),
                             com.legend.exec.PlanSessions.of(TestSessions.over(c)),
                             new com.legend.result.Output.JsonRows(new StringWriter())));
-            assertEquals("an activity's SQL of a statement written once per key (a dynamic pivot's columns): the text"
-                    + " that runs is the runner's, one copy of the region per key", refused.getMessage());
+            assertEquals("a program answering the whole Result of an execute(...) whose query's SQL is not written:"
+                    + " its activity has no SQL to answer -- read its .values", refused.getMessage());
         }
     }
 }

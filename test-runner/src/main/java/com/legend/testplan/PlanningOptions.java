@@ -85,7 +85,8 @@ public record PlanningOptions(
      *  runner judging as {@code ExecuteOptions.NONE} at a compatibility door had every test refused as "the BOTH
      *  judge"). */
     public PlanningOptions judgedAs(PlanningOptions run) {
-        return withJudgeMode(run.judgeMode);
+        return new PlanningOptions(edge, stores, features, run.judgeMode, options, style, catalogPreloaded, judges,
+                judge, upstreamPlans);
     }
 
     /** Options whose catalog holds no preloaded model: the body's model is registered in its run's turn. */
