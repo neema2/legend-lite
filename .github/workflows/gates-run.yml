@@ -253,6 +253,9 @@ jobs:
       # else; //tools/guards:compile_only_test holds them to compiles and file plumbing. A step of its own, so the
       # downloads cache is saved right after it (below), before the analysis of everything fetches every pool.
       - name: bazel build product
+        # well under the job's 90 minutes: Bazel hung after its last test 4 times in 21 days (PLAN.md 1.3); a timed-out
+        # step is an infrastructure failure the auto-rerun workflow retries
+        timeout-minutes: 70
         if: matrix.lane.key == 'product'
         # what tools/ci/lane-flags.sh reads, as every step that sources it is given it
         env:
@@ -270,7 +273,7 @@ jobs:
           # //:native: it builds where COMPILER_LIBRARY_PLATFORMS says (not Windows on Arm), and an incompatible member
           # would make //:native, and so the warehouse's image, skipped there; --skip_incompatible_explicit_targets
           # skips the library alone
-          bazel build "${flags[@]}" --skip_incompatible_explicit_targets //:java //:web //:wasm //:native //:sites \
+          tools/ci/bazel-retry.sh build "${flags[@]}" --skip_incompatible_explicit_targets //:java //:web //:wasm //:native //:sites \
             //datacube:app //datacube:app_package //native:compiler
           # the folder, what is saved (content_addressable/, the downloads: 3.1 GB on Linux, about 1 GB on macOS and Windows in
           # the cold run of L1e, under the 10 GB cap) and what is not (contents/, the unpacked repositories)
@@ -284,6 +287,9 @@ jobs:
           path: ~/.cache/bazel-repo/content_addressable
           key: ${{ steps.pins.outputs.key }}
       - name: the warehouse lane's two native images, built before its tests
+        # well under the job's 90 minutes: Bazel hung after its last test 4 times in 21 days (PLAN.md 1.3); a timed-out
+        # step is an infrastructure failure the auto-rerun workflow retries
+        timeout-minutes: 70
         # TWO NATIVE IMAGES in this lane, the warehouse's and the compiler's (//native:compiler, for //python's tests):
         # each is a whole-machine build, so they are built first, one after the other, and the tests run after. A test
         # beside an image build timed out (//warehouse:tests_native, run 37830923226, 2026-10-08), and two images at
@@ -301,8 +307,8 @@ jobs:
         run: |
           set -euo pipefail
           . tools/ci/lane-flags.sh
-          bazel build "${tflags[@]}" --skip_incompatible_explicit_targets //native:compiler
-          bazel build "${tflags[@]}" --build_tests_only //gates:warehouse
+          tools/ci/bazel-retry.sh build "${tflags[@]}" --skip_incompatible_explicit_targets //native:compiler
+          tools/ci/bazel-retry.sh build "${tflags[@]}" --build_tests_only //gates:warehouse
       # THE CLOUD DATABASES' CREDENTIALS (the CI clean sheet, 2026-12-07: "Nightly run should do cloud dbs"): a cloud
       # group reads its database's secret from AWS Secrets Manager with the repository's AWS key, as the session lanes do
       # (tools/cloud-lane-credentials.sh: it writes ~/.legendlite/cloud-pct.properties at 0600 and prints no secret).
@@ -321,6 +327,9 @@ jobs:
           tools/cloud-lane-credentials.sh "${KEY#heavy_cloud_}" > /dev/null
           echo "LEGENDLITE_PCT_CLOUD_PROPERTIES=$HOME/.legendlite/cloud-pct.properties" >> "$GITHUB_ENV"
       - name: bazel ${{ matrix.lane.cmd }} ${{ matrix.lane.key }}
+        # well under the job's 90 minutes: Bazel hung after its last test 4 times in 21 days (PLAN.md 1.3); a timed-out
+        # step is an infrastructure failure the auto-rerun workflow retries
+        timeout-minutes: 70
         env:
           LOW_MEMORY: ${{ inputs.low-memory }}
           PLATFORM: ${{ inputs.platform }}
@@ -357,16 +366,23 @@ jobs:
           else
             # a lane's suite, or a shard's targets (word-split on purpose: Bazel labels hold no spaces)
             if [ "$NIGHTLY" != true ]; then
+              # once more only on an infrastructure failure (tools/ci/bazel-retry.sh); a flaky test's second try is
+              # Bazel's own (--flaky_test_attempts=2), named in the summary and the ledger (tools/ci/flaky-report.sh)
+              set +e
               # shellcheck disable=SC2086
-              bazel test "${tflags[@]}" ${{ matrix.lane.targets }}
+              tools/ci/bazel-retry.sh test "${tflags[@]}" ${{ matrix.lane.targets }}
+              code=$?
+              set -e
+              tools/ci/flaky-report.sh "$RUNNER_TEMP/bazel.out" "${{ inputs.platform }}/${{ matrix.lane.key }}"
+              exit "$code"
             else
               # THE NIGHTLY'S KNOWN-RED LIST (tools/ci/nightly_known_red.txt; PLAN.md 13.3): a listed target's failure is
               # reported and does not turn the night red; any other failure does; a listed target that passed is named,
               # so the list only shrinks (an entry moves only with a dated note, as every guard file's)
               set +e
               # shellcheck disable=SC2086
-              bazel test "${tflags[@]}" --keep_going ${{ matrix.lane.targets }} 2>&1 | tee "$RUNNER_TEMP/bazel.out"
-              code=${PIPESTATUS[0]}
+              tools/ci/bazel-retry.sh test "${tflags[@]}" --keep_going ${{ matrix.lane.targets }}
+              code=$?
               set -e
               python3 -I tools/ci/nightly_verdict.py "$code" "$RUNNER_TEMP/bazel.out" tools/ci/nightly_known_red.txt
             fi
@@ -399,6 +415,7 @@ jobs:
             bazel-bin/pct/edge_norm/*.tsv
             bazel-bin/spec/judge_host_*/*.tsv
             bazel-bin/core/edge/*/*.tsv
+            ${{ runner.temp }}/flaky.tsv
           if-no-files-found: ignore
       # the wheel this platform built (//python:wheel: the warehouse lane builds it for //python:wheel_test), kept for
       # anyone to install without building it -- only once the lane is green, so a kept wheel is a tested one: macOS,

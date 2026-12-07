@@ -7,6 +7,8 @@ load("//tools/guards:defs.bzl", "guards_package")
 filegroup(
     name = "scripts",
     srcs = [
+        "bazel-retry.sh",
+        "flaky-report.sh",
         "lane-flags.sh",
         "repack.sh",
     ],

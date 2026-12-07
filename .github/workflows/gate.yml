@@ -84,6 +84,9 @@ jobs:
             # the latest FINISHED nightly on main; none yet (the workflow's first days) reads as green
             last=$(gh api "repos/$REPO/actions/workflows/nightly.yml/runs?branch=main&status=completed&per_page=1" \
               --jq '.workflow_runs[0].id // empty' 2>/dev/null || true)
+            # a number, or nothing: gh prints a 404's body on stdout (no nightly.yml on main yet: the trial run of
+            # 2026-12-07 read that body as a run id)
+            case "$last" in ''|*[!0-9]*) last="" ;; esac
             if [ -n "$last" ]; then
               red=$(for page in 1 2 3; do
                 gh api "repos/$REPO/actions/runs/$last/jobs?per_page=100&page=$page" \
