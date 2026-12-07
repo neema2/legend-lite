@@ -100,6 +100,20 @@ jobs:
           echo "macos=$macos" >> "$GITHUB_OUTPUT"
           echo "windows=$windows" >> "$GITHUB_OUTPUT"
 
+  # TRIAL ONLY: the repository's Actions caches, their sizes and the limit
+  cache-usage:
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh api "repos/$REPO/actions/cache/usage" || true
+          gh api "repos/$REPO/actions/caches?per_page=50&sort=size_in_bytes" --jq '.total_count, (.actions_caches[] | [.key, (.size_in_bytes/1048576|floor), .ref, .last_accessed_at] | @tsv)' || true
+          gh api "repos/$REPO/actions/cache/storage-limit" || true
+
   linux:
     needs: [plan]
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.platforms == 'all' || inputs.platforms == 'linux' }}
@@ -203,7 +217,7 @@ jobs:
   green:
     name: gates green
     if: ${{ always() && github.event_name != 'workflow_dispatch' }}
-    needs: [plan, linux, linux-arm, macos, windows, shrink-only]
+    needs: [plan, linux, linux-arm, macos, windows, shrink-only, cache-usage]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
