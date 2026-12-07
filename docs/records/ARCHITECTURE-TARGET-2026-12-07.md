@@ -1,4 +1,4 @@
-# The target architecture, on one page (2026-12-07, a proposal for the user's word)
+# The target architecture, on one page (2026-12-07; its invariants RULED by the user ~02:45Z)
 
 The orchestrator proposed this page on 2026-12-07 ~01:40Z, and the user asked for it at ~02:25Z: "Are we writing the
 architecture?". It states where the code is going, which invariant each layer keeps, how each invariant is measured
@@ -38,6 +38,12 @@ core reaches no test machinery; no package is declared in two modules; the MIR d
 `SystemArchitectureTest`, `tools/deps`).
 
 ## The invariants, derived from the two goals, each with an exact target (v2)
+
+**RULED** (the user, 2026-12-07 ~02:45Z, to v2's twelve: "Yes those look exactly like what I want"). They are the measure
+of the two goals from here on. The one-seam count stays as invariant 2.5's guard.
+
+One design consequence, sent to the venue-pass spike the same minute: a marked call carries the edition's ANSWER for each
+placement, never the edition, so the one placement pass (2.4) never reads an edition (2.1).
 
 Rewritten on the user's word (~02:40Z): "Reads of the edition outside of compiler - teach me why that's not exactly one?
 ... Most of the rest don't seem to have targets for the invariant - try the invariants again from the two main goals I

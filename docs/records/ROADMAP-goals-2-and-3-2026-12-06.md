@@ -26,6 +26,14 @@ The orchestrator keeps it. A step's state changes here in the commit that change
   - **build, the last fallbacks refused by name** (`claude/build-g1-fallbacks-f4703r`, from main): F10a as ruled, F11 and F3 if they move nothing, F10b measured;
   - F9a and F9b asked of the venue-pass spike: does its one pass decide "reads a store?" on what runs?
 
+- **The measure of the two goals RULED** (the user, ~02:45Z, "Yes those look exactly like what I want"): the twelve
+  invariants of `docs/records/ARCHITECTURE-TARGET-2026-12-07.md` (v2), each with an exact target. Goal 1: 1.1 every
+  value a test checks computed by the product, 0 off the product's road; 1.2 one comparison in the product plus the host
+  judge; 1.3 no fallbacks, 0 open; 1.4 one planner for a test side, 0 Java computing on the test road; 1.5 the referee
+  inside the core and the test runner, 0. Goal 2: 2.1 the edition read once; 2.2 set once; 2.3 one row table per
+  edition; 2.4 one placement pass; 2.5 0 calls from outside a hook's place and 0 flags; 2.6 no SQL pin rises; 2.7 no
+  build slower than main beyond the measured noise. Every report leads with these.
+
 ## What "done" means for each goal
 
 - **Goal 2 is done** when behaviour differs by who is asking (lite, legend-pure, legend-engine, a door, a harness) only at the allowed places, ruled once by the user, and nowhere else. The allowed places are the close-out plan's section 3:
