@@ -47,6 +47,15 @@ final class ChannelBLane {
             held(suite + " judge statements", j[0], PctRatchets.measured(key + "statements"));
             held(suite + " judge characters", j[1], PctRatchets.measured(key + "chars"));
             held(suite + " judge plan JSON", j[2], PctRatchets.measured(key + "plan"));
+            // decision 21 (2026-12-07): the rows the judge's SQL numbers with no order, shrink-only and exact -- a
+            // growth fails, a shrink fails until re-pinned down (bazel run //pct:update_ratchets)
+            long unordered = PctRatchets.measured(key + "unorderedRowNumbers");
+            if (j[3] != unordered) {
+                throw new AssertionError(suite + " judge ROW_NUMBER() OVER () " + (j[3] > unordered ? "grew" : "shrank")
+                        + ": " + j[3] + " against its pin " + unordered + (j[3] > unordered
+                                ? " -- a numbering the database chooses; give it an order"
+                                : " -- re-pin it down: bazel run //pct:update_ratchets") + " (ratchets.tsv)");
+            }
         }
     }
 

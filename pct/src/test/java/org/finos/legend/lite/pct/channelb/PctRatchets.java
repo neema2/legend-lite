@@ -36,6 +36,9 @@ import java.util.LinkedHashMap;
  * in that one fused step: its statement's text (+47) and the same query's typed tree (+799: seven more nodes, each
  * carrying its type). Put to the user as its own decision, with that explanation; the user's word: "Yes to 7" (the
  * user, 2026-12-04; decision 7 of the list put to them that day).</li>
+ * <li>2026-12-07, {@code channel_b.<suite>.judge.unorderedRowNumbers} added (decision 21, the determinism build,
+ * invariant 1.6 of goal 1): the {@code ROW_NUMBER() OVER ()} the judge's DuckDB SQL writes, each a numbering the
+ * database chooses, pinned at the measured value; shrink-only (ChannelBLane.judgeSqlHeld).</li>
  * </ul>
  *
  * <pre>
@@ -81,6 +84,7 @@ public final class PctRatchets {
         out.put("channel_b." + suite + ".judge.statements", Math.toIntExact(j[0]));
         out.put("channel_b." + suite + ".judge.chars", Math.toIntExact(j[1]));
         out.put("channel_b." + suite + ".judge.plan", Math.toIntExact(j[2]));
+        out.put("channel_b." + suite + ".judge.unorderedRowNumbers", Math.toIntExact(j[3]));
     }
 
     /** The committed file, read on first use only: the generator ({@link #main}) never reads it, so a damaged copy

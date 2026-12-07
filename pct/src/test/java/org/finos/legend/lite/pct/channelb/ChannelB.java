@@ -88,6 +88,7 @@ public final class ChannelB {
         JUDGE_SQL[0] = 0;
         JUDGE_SQL[1] = 0;
         JUDGE_SQL[2] = 0;
+        JUDGE_SQL[3] = 0;
         // LOUD, NOT SILENT (upstream boundary batch 2): every model root and
         // every scope directory is a hardcoded upstream path — ten across the
         // five suites — and a moved one must fail by name, never walk an empty
@@ -369,7 +370,7 @@ public final class ChannelB {
      *  body's verdict groups' fused statements and the sides that keep statements of their own -- and their characters,
      *  summed from each body's plan (planning only) under the lane's judge. Pinned per suite in {@code ratchets.tsv}
      *  ({@link PctRatchets}) and held by the product's rule on the reference lane under BOTH ({@link ChannelBLane}). */
-    private static final long[] JUDGE_SQL = new long[3];
+    private static final long[] JUDGE_SQL = new long[4];
 
     /** The judge statements and characters the last {@link #run} summed (both zero where it measured none). */
     static long[] judgeSql() {
@@ -456,7 +457,21 @@ public final class ChannelB {
     private static void addJudge(String statement) {
         JUDGE_SQL[0]++;
         JUDGE_SQL[1] += statement.length();
+        JUDGE_SQL[3] += unorderedRowNumbers(statement);
     }
+
+    /** The rows numbered with no order ({@code ROW_NUMBER() OVER ()}) in {@code statement}: each a numbering the
+     *  database chooses (invariant 1.6 of goal 1, decision 21 of 2026-12-07; shrink-only, pinned in ratchets.tsv). */
+    static int unorderedRowNumbers(String statement) {
+        int n = 0;
+        for (int i = statement.indexOf(UNORDERED_ROW_NUMBER); i >= 0;
+                i = statement.indexOf(UNORDERED_ROW_NUMBER, i + UNORDERED_ROW_NUMBER.length())) {
+            n++;
+        }
+        return n;
+    }
+
+    private static final String UNORDERED_ROW_NUMBER = "ROW_NUMBER() OVER ()";
 
     /** The session settings this lane's door plans with, read off a query its admit admits (the admit sets a door's
      *  connection data, 2026-12-06), so a session opens on what the plans declare and nothing asks the door which it is. */
