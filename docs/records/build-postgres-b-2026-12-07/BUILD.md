@@ -95,8 +95,21 @@ the arm changes no product answer found, and no register row is written.
 
 ## 5. The round
 
-Run on the branch's head in this container (root, Postgres through `tools/postgres/as_unprivileged.sh`): filled in by
-the commit that records it.
+Run on c99bb112 (the code and the gate as landed; this section is the one change after it) in this container, root,
+every target through `tools/postgres/as_unprivileged.sh ubuntu`, one invocation, `--cache_test_results=no --jobs=3
+--local_test_jobs=2`, 448 s: **30 of 30 test targets pass.**
+
+| Target | Result |
+|---|---|
+| `//pct:pct_channel_b_lite_postgres` (5 suites) | pass; census Essential 319/26, Grammar 125/12, Relation 437/32, Standard 188/17, Unclassified 92/1 (pass/error), the 88 ledger rows matched, no disagreement |
+| `//pct:pct_postgres` (channel A, 5 suites) | pass; 345/137/469/205/93 test cases, as on main (no expected failure became a pass) |
+| `//gates:pct_h2` (`pct_h2` 5 suites, `pct_channel_b_lite_h2_relation`, `engine_lane_h2` 0-4) | pass |
+| PCT channel B on DuckDB (`//pct:pct_channel_b_{essential,grammar,relation,standard,unclassified}`) | pass |
+| `//core:core_tests_sql` (the two new `PostgresDialectTest` cases among them) | pass |
+| `//core:lean_sql_baseline_test` (the product's SQL size pins) | pass: no pin moved |
+| `//core:guardrails`, `//core:census` | pass: no pin moved |
+
+The spike measured the same 23 PCT and core targets on 5fde6d92 (the fix alone) with the same answers.
 
 ## Follow-ups closed
 
