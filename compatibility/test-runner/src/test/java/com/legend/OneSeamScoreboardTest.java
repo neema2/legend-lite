@@ -2464,13 +2464,13 @@ class OneSeamScoreboardTest {
     @Test
     void m3_bitesASecondWayIntoAPoint() {
         Scoreboard m = planted();
-        assertEquals(Map.of("AFTER_INLINING", 4, "DOOR_INPUT", 0, "HARNESS", 0), m.waysIntoPoints(),
+        assertEquals(Map.of("AFTER_INLINING", 4, "DOOR_INPUT", 0, "HARNESS", 0, "SERVER", 0), m.waysIntoPoints(),
                 "the ways into the planted point miscounted");
         String s = "PlantedScoreboardSeam$";
         assertEquals(List.of(EDGE + "#enter -> " + s + "Step.step", OUTSIDER + "#again -> " + s + "Step.step",
                 OUTSIDER + "#make -> " + s + "Step.<init>", OUTSIDER + "#once -> " + s + "Step.step"),
                 pairs(m.waysIn().get(HOOK)), "a constructor's way in, or the edge's, unseen");
-        assertTrue(countMoves(Map.of("AFTER_INLINING", 1, "DOOR_INPUT", 0, "HARNESS", 0), m.waysIntoPoints(), Map.of(),
+        assertTrue(countMoves(Map.of("AFTER_INLINING", 1, "DOOR_INPUT", 0, "HARNESS", 0, "SERVER", 0), m.waysIntoPoints(), Map.of(),
                 true, false).contains("UP 1 -> 4"), "a second way into a point passed");
     }
 
