@@ -179,4 +179,19 @@ What the spikes found in the product (to `FOLLOW-UPS-ALL.md`; each posted to the
 
 ## The numbers
 
-The one-seam guard is built (piece 5) but not pinned. Step 0 pins it; until it lands, a report on goal 2 says it has no current number (the last measured totals are in the build records of 2026-12-04).
+Goal 2, the one-seam guard (calls from outside a hook's place / flags / hook types; target 0 / 0 / listed), measured by each build on its own base (2026-12-07 ~01:15Z):
+
+| Where | Calls | Flags | Hook types | Core edition reads (all / outside the compiler) |
+|---|---|---|---|---|
+| `main` (3b336f7c) | 166 | 4 | 22 | 64 / 35 (8 existing reads not counted) |
+| + B1a (#159, open) | 166 | 4 | 22 | 70 / 39 (the 8 counted, 1 deleted) |
+| + PlanStyle (built, on B1a) | 164 | 4 | 22 | 48 / 17 |
+| B1b (built, on B1a, without PlanStyle) | 140 | 4 | 22 | 64 / 14 |
+
+The three together are measured once B1b merges PlanStyle's head. The 140 left are not yet mapped to roadmap steps (a gap: the guard's own report gives the list).
+
+Goal 3, the census's eight steps: 2, 3 (but F9a, F9b, F10a), 4 and 6's first part are on `main`; 1 is folded into every step; 5, 6's rest, 7 and 8 remain, with B3.
+
+**F10a ruled (the user, 2026-12-07 ~01:20Z: "Agree, we should add to the catalog"):** a class that does not compile in a tolerant model is LISTED in the catalog, and a query that reads what did not compile is refused by name ("poison, don't drop", the model loader's own rule), never left out. A small build when a slot frees.
+
+**The Postgres defects (5c3, 5c4) are being priced by a spike** (the user, the same minute: "Size the postgres things up as a spike"), on the Postgres lane session after B1a's round.
