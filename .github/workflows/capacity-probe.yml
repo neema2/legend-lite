@@ -1,0 +1,49 @@
+name: capacity-probe
+on:
+  push:
+    branches: [claude/ci-capacity-probe]
+permissions:
+  contents: read
+jobs:
+  sleep:
+    strategy:
+      fail-fast: false
+      matrix:
+        i: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80]
+    runs-on: ubuntu-24.04
+    steps:
+      - run: nproc; free -g | head -2; sleep 90
+  measure:
+    needs: sleep
+    if: always()
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      RUN: ${{ github.run_id }}
+    steps:
+      - run: |
+          : > jobs.tsv
+          for page in 1 2; do
+            gh api "repos/$REPO/actions/runs/$RUN/jobs?per_page=100&page=$page" \
+              --jq '.jobs[] | select(.name | startswith("sleep")) | [.started_at, .completed_at] | @tsv' >> jobs.tsv
+          done
+          python3 - <<'PY' > result.txt
+          import datetime as d
+          ev=[]
+          rows=[l.split('\t') for l in open('jobs.tsv').read().splitlines() if l.strip()]
+          p=lambda s: d.datetime.fromisoformat(s.replace('Z','+00:00'))
+          for s,c in rows:
+              ev.append((p(s),1)); ev.append((p(c),-1))
+          ev.sort(key=lambda e:(e[0],e[1]))
+          cur=peak=0
+          for _,k in ev:
+              cur+=k; peak=max(peak,cur)
+          st=sorted(p(s) for s,_ in rows)
+          print(f"jobs={len(rows)} peak_concurrent={peak} first_start={st[0].isoformat()} last_start={st[-1].isoformat()} start_spread_s={(st[-1]-st[0]).total_seconds():.0f}")
+          PY
+          cat result.txt
+          echo "::notice title=capacity::$(cat result.txt)"
+          echo "$(cat result.txt)" >> "$GITHUB_STEP_SUMMARY"
