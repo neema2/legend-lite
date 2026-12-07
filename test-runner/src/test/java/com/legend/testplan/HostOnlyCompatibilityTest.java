@@ -7,7 +7,7 @@ import com.legend.Compiler;
 import com.legend.testdoor.ExecuteOptions;
 import com.legend.testdoor.TestExecution;
 import com.legend.TypedQuery;
-import com.legend.database.PlanStyle;
+import com.legend.model.ConnectionData;
 import com.legend.model.ConnectionDefinition.DatabaseType;
 import com.legend.sql.dialect.SqlDialect;
 import org.junit.jupiter.api.Test;
@@ -54,25 +54,25 @@ class HostOnlyCompatibilityTest {
      *  that compared a run's style with the product's (a "what am I" by equality) would see another door. Build 4,
      *  2026-12-04: until then a style that implemented the interface and answered each of its questions as the
      *  product's; then, until the setup-SQL build, 2026-12-05, the product's writers behind a writer of its own (the style's writers deleted). */
-    private static final PlanStyle PLANTED = new PlanStyle(PlanStyle.PRODUCT.settings(), "planted");
+    private static final ConnectionData PLANTED = new ConnectionData(ConnectionData.PRODUCT.sessionSettings(), "planted");
 
     @Test
     void thePlantIsNotTheProductsValue() {
-        org.junit.jupiter.api.Assertions.assertNotEquals(PlanStyle.PRODUCT, PLANTED);
+        org.junit.jupiter.api.Assertions.assertNotEquals(ConnectionData.PRODUCT, PLANTED);
     }
 
     private static TypedQuery body() {
         return Compiler.query(Compiler.compileModel(MODEL), BODY);
     }
 
-    private static com.legend.testexecutionplan.TestPlan plan(PlanStyle style, PlanningOptions.JudgeMode judge) {
-        return TestExecution.planBody(body(), "x::RT", ExecuteOptions.NONE.withStyle(style).withJudgeMode(judge));
+    private static com.legend.testexecutionplan.TestPlan plan(ConnectionData data, PlanningOptions.JudgeMode judge) {
+        return TestExecution.planBody(body().withConnectionData(data), "x::RT", ExecuteOptions.NONE.withJudgeMode(judge));
     }
 
     @Test
     void thePlannerAsksNoStyleWhoItIs() {
         for (PlanningOptions.JudgeMode judge : PlanningOptions.JudgeMode.values()) {
-            assertEquals(plan(PlanStyle.PRODUCT, judge).judge(), plan(PLANTED, judge).judge(),
+            assertEquals(plan(ConnectionData.PRODUCT, judge).judge(), plan(PLANTED, judge).judge(),
                     "a style that answers as the product's plans the " + judge + " judge as the product's does");
         }
     }
@@ -101,7 +101,7 @@ class HostOnlyCompatibilityTest {
     @Test
     void theProductPlansBothJudges() {
         for (PlanningOptions.JudgeMode judge : PlanningOptions.JudgeMode.values()) {
-            assertNotNull(plan(PlanStyle.PRODUCT, judge), "the product plans the " + judge + " judge");
+            assertNotNull(plan(ConnectionData.PRODUCT, judge), "the product plans the " + judge + " judge");
         }
     }
 }

@@ -969,9 +969,10 @@ final class ArchitectureTest {
             // SYSTEM_PLANNER_ENTRIES since step 9's S6, count 8, 2026-11-30: a path move; this list is the core's
             // callers' and the hosts' doors', which the core's run reads)
             // the query door, from the root's TypedQuery: a query's plan (QueryDoor first), its runtime, its parameters
-            // its plan style the fifth parameter (phase D's D1.0: the product's or the edge's; merged 2026-11-15)
-            "planner.PlanMaker#plan(com.legend.TypedQuery, java.lang.String, java.util.Set, boolean, "
-                    + "com.legend.database.PlanStyle)", "com.legend.TypedQuery",
+            // (its plan style the fifth parameter, phase D's D1.0, merged 2026-11-15: deleted 2026-12-06 with PlanStyle,
+            // the user's "yes put settings on the connection" -- the query's connections carry their data)
+            "planner.PlanMaker#plan(com.legend.TypedQuery, java.lang.String, java.util.Set, boolean)",
+            "com.legend.TypedQuery",
             "planner.PlanMaker#runtimeOf(com.legend.TypedQuery, java.lang.String)", "com.legend.TypedQuery",
             "planner.QueryParameters$Declared#<init>(java.lang.String, com.legend.compiler.element.type.Type, "
                     + "com.legend.compiler.element.type.Multiplicity)", "com.legend.TypedQuery",
@@ -1010,8 +1011,9 @@ final class ArchitectureTest {
             // planned as the door plans every query, its edition's table included, where until then the door rewrote
             // the typed seed and lowered it in the product's style. One entry and one caller before and after: the
             // two-parameter overload is reached from inside the planners alone now, the test planner's generator)
-            "planner.ProductStatements#lowerTestDataSeed(com.legend.TypedQuery, java.lang.String, "
-                    + "com.legend.database.PlanStyle)",
+            // (2026-12-06, PlanStyle deleted: the door's connection data rides on the seed's TypedQuery,
+            // withConnectionData, where it was the third parameter)
+            "planner.ProductStatements#lowerTestDataSeed(com.legend.TypedQuery, java.lang.String)",
             "com.legend.edge.PureV1Routes",
             "planner.QueryDoor#refuseRawSql(com.legend.TypedQuery)", "com.legend.edge.TestDataRoutes",
             // the planning observer (E-1's capture hook), from the root's Compiler and TypedQuery: told, never asked
@@ -1080,7 +1082,9 @@ final class ArchitectureTest {
             // "Connection - okay"): an object reference's connection is connection data the Lowerer is given, chosen as
             // its style is -- the product's lowerResolved the product's (none), the edge's engine SQL its plan
             // environment's (a lowering form of the style's two-form kind until then, LoweringForms)
-            "lowering.Lowerer#withObjectReferenceConnection(java.lang.String)", "com.legend.Compiler",
+            // 2026-12-06 (PlanStyle deleted; the user's ruling on S362): the connection's model name, read lazily from
+            // the query's Target where an object reference is lowered (a Supplier where it was the style's text)
+            "lowering.Lowerer#withObjectReferenceConnection(java.util.function.Supplier)", "com.legend.Compiler",
             "lowering.Lowerer#withInstanceKeys(java.util.function.Function)", "com.legend.Compiler",
             "lowering.Lowerer#withObjectIdentity(java.util.function.Function)", "com.legend.Compiler",
             "lowering.ObjectSites#<init>()", "com.legend.Compiler",
@@ -1844,11 +1848,13 @@ final class ArchitectureTest {
 
     /**
      * ONLY THE EDGE SPELLS A PLAN UPSTREAM'S WAY (phase D's D1.0, guard (b), 2026-11-12): the doors that take a
-     * {@link com.legend.database.PlanStyle} -- {@code TypedQuery.executionPlan}/{@code projectPlan},
-     * {@code Execution.run}/{@code runOnProjectDatabases}, {@code ExecuteOptions}/{@code PlanningOptions.withDialects}
-     * -- are called from the edge alone (the harnesses outside core call them too; they are not product). The product's
-     * doors plan with the product's dialects ({@code com.legend.database.PlanStyle.PRODUCT}) and nothing in the product picks another
-     * source; {@code ExecuteOptions.withDialects} hands its argument to the planning half's. A lambda passed as a source
+     * {@link com.legend.model.ConnectionData} -- since 2026-12-06 {@code TypedQuery.withConnectionData}, a door's
+     * overlay of its query's connections (a {@code com.legend.database.PlanStyle} handed to
+     * {@code TypedQuery.executionPlan}/{@code projectPlan}, {@code Execution.run}/{@code runOnProjectDatabases},
+     * {@code ExecuteOptions}/{@code PlanningOptions.withDialects} until then) -- are called from the edge alone (the
+     * harnesses outside core call them too; they are not product). The product's doors plan on their connections as the
+     * model declares them, the product's settings named ({@code ConnectionData.PRODUCT_SESSION_SETTINGS}), and nothing in
+     * the product picks another source; {@code ExecuteOptions.withDialects} hands its argument to the planning half's. A lambda passed as a source
      * is a call's argument, never a call of these: the rule pins the callers. Held over the hosts' doors as
      * {@link #hostDoorRules}' row {@code onlyTheEdgeCallsTheSpellingDoors};
      * {@link #theSpellingDoorRuleBitesAPlantedCaller} shows it bites.
@@ -1876,15 +1882,15 @@ final class ArchitectureTest {
             // (LiteV1Api's exemption, 2026-11-15's M2, went 2026-11-16 with the P2 checkpoint audit's S3: its host plan
             // halves moved to the edge's HostAnswers, so it calls no door taking a style)
             .should().callMethodWhere(new com.tngtech.archunit.base.DescribedPredicate<
-                    com.tngtech.archunit.core.domain.JavaMethodCall>("a door taking a PlanStyle") {
+                    com.tngtech.archunit.core.domain.JavaMethodCall>("a door taking a connection data") {
                 @Override
                 public boolean test(com.tngtech.archunit.core.domain.JavaMethodCall call) {
                     return owners.contains(call.getTargetOwner().getFullName())
                             && call.getTarget().getRawParameterTypes().stream().anyMatch(
-                                    t -> t.isEquivalentTo(com.legend.database.PlanStyle.class));
+                                    t -> t.isEquivalentTo(com.legend.model.ConnectionData.class));
                 }
             })
-            .as("only the edge spells a plan upstream's way: the doors taking a PlanStyle are the edge's to call");
+            .as("only the edge spells a plan upstream's way: the doors taking connection data are the edge's to call");
     }
 
     /** The spelling-door rule fails on a product class calling such a door ({@code planner.PlantedDialect.Spells}, a
@@ -2513,7 +2519,7 @@ final class ArchitectureTest {
 
     /**
      * THE PURE/V1 STYLE'S CALLERS (B7, the orchestrator's condition (2) on the {@code plainRaises} hook, 2026-11-17):
-     * in the core and the hosts' doors, the edge's connection data ({@code edge.PureText.EDGE_CONNECTION}) is read by the
+     * in the core and the hosts' doors, the edge's connection data ({@code edge.PureText.ENGINE_CONNECTION_DATA}) is read by the
      * pure/v1 routes alone: the route module, the shipped server's runner and the embedded hosts' execute halves. Every
      * other compatibility door that plans with it (PCT's, the corpus's, a project's service tests) is compatibility's or
      * the harness's, outside these jars. Build 4 of the one-edition program, 2026-12-04: until then the routes' own style,
@@ -2538,7 +2544,7 @@ final class ArchitectureTest {
             for (com.tngtech.archunit.core.domain.JavaFieldAccess a : c.getFieldAccessesFromSelf()) {
                 // (compatibility's classes, which the system's run of this rule imports too, plan with the same data at
                 // the harness's and the project's doors: outside the core and the hosts' doors this rule holds)
-                if (a.getTargetOwner().getName().equals("com.legend.edge.PureText") && a.getName().equals("EDGE_CONNECTION")
+                if (a.getTargetOwner().getName().equals("com.legend.edge.PureText") && a.getName().equals("ENGINE_CONNECTION_DATA")
                         && !a.getOriginOwner().getName().startsWith("com.legend.edge.PureText")
                         && !a.getOriginOwner().getPackageName().equals("com.legend.compat")) {
                     callers.add(a.getOriginOwner().getName().replaceAll("\\$.*$", ""));
@@ -2546,10 +2552,14 @@ final class ArchitectureTest {
             }
         }
         // HostAnswers in place of the WebAssembly host's EdgeBoundary (2026-12-02, the one-edition program's L2, census
-        // C37: the host doors name their own style, the host hands none in)
+        // C37: the host doors name their own style, the host hands none in). Since 2026-12-06 (the PlanStyle build's
+        // independent audit, 4b) the data is read by the doors' admits alone, the door-input seam -- legend-engine's
+        // (EngineComparisons, which the pure/v1 routes, the hosts' routes and the shipped runner's queries are typed
+        // through) and legend-pure's (PureComparisons); EdgeServer, HostAnswers and PureV1Routes handed it per route
+        // until then: a down move, three readers to two
         org.junit.jupiter.api.Assertions.assertEquals(new java.util.TreeSet<>(java.util.Set.of(
-                "com.legend.edge.EdgeServer", "com.legend.edge.HostAnswers", "com.legend.edge.PureV1Routes")),
-                callers, "PureText.EDGE_CONNECTION is selected by the pure/v1 routes alone (B7, 2026-11-17)");
+                "com.legend.edge.EngineComparisons", "com.legend.edge.PureComparisons")),
+                callers, "PureText.ENGINE_CONNECTION_DATA is selected by the pure/v1 routes alone (B7, 2026-11-17)");
     }
 
     /** The classes of core, of the hosts' doors and of the edge ({@code //core:product_jars},

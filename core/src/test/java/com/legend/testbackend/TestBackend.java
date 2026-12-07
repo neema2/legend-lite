@@ -33,15 +33,15 @@ public interface TestBackend {
     /** Its name as a lane spells it ({@code LEGENDLITE_PCT_BACKEND}): lower case. */
     String name();
 
-    /** A session on it, for one test, THE PRODUCT'S ({@code PlanStyle.PRODUCT}'s database: the audit's J22, 2026-11-17,
-     *  the orchestrator's ruling -- an edge run opens {@link #open(com.legend.database.PlanStyle)}, and exec's read-back
+    /** A session on it, for one test, THE PRODUCT'S ({@code ConnectionData.PRODUCT}'s database: the audit's J22, 2026-11-17,
+     *  the orchestrator's ruling -- an edge run opens {@link #open(com.legend.model.ConnectionData)}, and exec's read-back
      *  refuses by name an edge plan run on a product session): in-process, a private in-memory instance; a server, a new
      *  session on the test server's database; a cloud, the suite's one session (closing it is a no-op). */
     Connection open() throws SQLException;
 
     /** A session on the database {@code style}'s plans run on (H2's settings are its connection's data, the list its H2
      *  dialect was made with: the audit's J22, L6). A backend whose database is the same under every style opens its one. */
-    default Connection open(com.legend.database.PlanStyle style) throws SQLException {
+    default Connection open(com.legend.model.ConnectionData style) throws SQLException {
         return open();
     }
 
@@ -124,7 +124,7 @@ public interface TestBackend {
 
     /** {@link #openWorkspace()} on the database {@code style}'s plans run on (H2's settings are the style's: the audit's
      *  J22, 2026-11-17). A backend whose database is the same under every style opens its one. */
-    default Connection openWorkspace(com.legend.database.PlanStyle style) throws SQLException {
+    default Connection openWorkspace(com.legend.model.ConnectionData style) throws SQLException {
         return openWorkspace();
     }
 

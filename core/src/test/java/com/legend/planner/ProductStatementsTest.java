@@ -197,11 +197,11 @@ class ProductStatementsTest {
         com.legend.protocol.spec.ValueSpecification resolved = Compiler.resolveQuery(
                 ((com.legend.protocol.spec.LambdaFunction) raw).body(), com.legend.model.ImportScope.empty(), ctx);
         com.legend.error.NotImplementedException refused = assertThrows(com.legend.error.NotImplementedException.class,
-                () -> Compiler.lowerResolved(resolved, ctx, "s::RT"));
+                () -> Compiler.lowerResolved(resolved, new com.legend.compiler.spec.SpecCompiler(ctx), "s::RT", null));
         assertTrue(refused.getMessage().startsWith("an executeInDb's SQL in a query"), refused.getMessage());
         com.legend.protocol.spec.ValueSpecification plain = Compiler.resolveQuery(((com.legend.protocol.spec.LambdaFunction)
                 Compiler.parseQuery("|#>{s::DB.T}#->select(~[ID])")).body(), com.legend.model.ImportScope.empty(), ctx);
-        assertInstanceOf(com.legend.sql.SqlSelect.class, Compiler.lowerResolved(plain, ctx, "s::RT"));
+        assertInstanceOf(com.legend.sql.SqlSelect.class, Compiler.lowerResolved(plain, new com.legend.compiler.spec.SpecCompiler(ctx), "s::RT", null));
     }
 
     /** The plan handles' scans answer "no rows" for a lowering's failure, but never for the raw-SQL refusal, which
@@ -214,7 +214,7 @@ class ProductStatementsTest {
                 + "::executeInDb('select 7 as A', $c).columnNames;\n#>{s::DB.T}#->select(~[ID]);}")).body(),
                 com.legend.model.ImportScope.empty(), ctx);
         com.legend.error.NotImplementedException refusal = assertThrows(com.legend.error.NotImplementedException.class,
-                () -> Compiler.lowerResolved(resolved, ctx, "s::RT"));
+                () -> Compiler.lowerResolved(resolved, new com.legend.compiler.spec.SpecCompiler(ctx), "s::RT", null));
         assertTrue(QueryDoor.isRawSqlRefusal(refusal));
         assertInstanceOf(com.legend.error.RawSqlRefusal.class, refusal);
         assertEquals(false, PlanAllocations.noLineageRows(refusal));
@@ -244,7 +244,7 @@ class ProductStatementsTest {
                 com.legend.testing.EdgeDoors.PURE)) {
             com.legend.error.NotImplementedException refused = assertThrows(
                     com.legend.error.NotImplementedException.class,
-                    () -> door.typed(typed).executionPlan(StorelessRuntime.RUNTIME, java.util.Set.of(), door.style()));
+                    () -> door.typed(typed).executionPlan(StorelessRuntime.RUNTIME, java.util.Set.of()));
             assertTrue(refused.getMessage().contains("are not a user's to call"), refused.getMessage());
         }
         // the product's lowering refuses it too, by the same name (S309; before 2026-11-13: "DDL text")

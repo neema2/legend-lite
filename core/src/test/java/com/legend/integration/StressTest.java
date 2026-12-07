@@ -351,7 +351,7 @@ class StressTest {
 
                 phase = "lower";
                 t = System.nanoTime();
-                var sqlq = com.legend.Compiler.lowerResolved(vs, ctx, "test::RT");
+                var sqlq = com.legend.Compiler.lowerResolved(vs, new com.legend.compiler.spec.SpecCompiler(ctx), "test::RT", null);
                 lowerUs = (System.nanoTime() - t) / 1000;
 
                 phase = "render";
@@ -384,7 +384,7 @@ class StressTest {
                         com.legend.testing.Own.spec(query));
                 parseNs += System.nanoTime() - t;
                 t = System.nanoTime();
-                var sqlq = com.legend.Compiler.lowerResolved(vs, ctx, "test::RT");
+                var sqlq = com.legend.Compiler.lowerResolved(vs, new com.legend.compiler.spec.SpecCompiler(ctx), "test::RT", null);
                 lowerNs += System.nanoTime() - t;
                 t = System.nanoTime();
                 String sql = dialect.render(sqlq);

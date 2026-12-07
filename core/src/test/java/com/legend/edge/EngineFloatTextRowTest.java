@@ -61,14 +61,14 @@ class EngineFloatTextRowTest {
     /** {@code query} planned as legend-engine's door plans it, and with the product's edition in legend-engine's
      *  place: the door's own plan of the query as written. */
     private static String engines(ModelContext c, String query) {
-        return PureV1Routes.asLegendEngine(Compiler.query(c, query)).plan("f::RT", PureText.EDGE_CONNECTION).sql();
+        return PureV1Routes.asLegendEngine(Compiler.query(c, query)).withConnectionData(PureText.ENGINE_CONNECTION_DATA).plan("f::RT").sql();
     }
 
     private static String asWritten(ModelContext c, String query) {
-        // typed as written, the row's own setting aside (as EngineTablePlacementTest.asWritten: a query typed under
-        // legend-engine's setting and planned with the product's edition is refused since step 6B's slice 7)
-        return EngineTablePlacementTest.asWrittenWithNoRow(Compiler.query(c, query)).plan("f::RT",
-                EngineTablePlacementTest.AS_WRITTEN).sql();
+        // typed in legend-pure's edition, legend-engine's rows aside (as EngineTablePlacementTest.asWritten; B1a,
+        // 2026-12-06), on legend-engine's connection data
+        return EngineTablePlacementTest.inLegendPuresEdition(Compiler.query(c, query))
+                .withConnectionData(EngineTablePlacementTest.AS_WRITTEN).plan("f::RT").sql();
     }
 
     @Test

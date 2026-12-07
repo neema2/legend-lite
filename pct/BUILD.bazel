@@ -705,10 +705,9 @@ _LITE_CHANNEL_B_LANES = {
         "-Dlegend.harness.door=lite",
     ],
     select = ["--select-class=org.finos.legend.lite.pct.channelb.ChannelB%sTest" % s],
-    # Postgres's is manual, in //gates:heavy, until lite's Postgres SQL stops making the two judges disagree on six
-    # bodies (follow-ups 5c3 and 5c4: min(jsonb) in comparing two instances, a UNION of text with an array in
-    # instanceOf); a disagreement is never a ledger row, so the lane is red until then
-    tags = ["ci-linux-only"] + (["manual"] if lane == "postgres" else []),
+    # Postgres's was manual, in //gates:heavy, from 2026-12-06 until lite's Postgres SQL stopped making the two judges
+    # disagree on six bodies (follow-ups 5c3 and 5c4, fixed 2026-12-07: docs/records/build-postgres-b-2026-12-07/BUILD.md)
+    tags = ["ci-linux-only"],
     target_compatible_with = compat,
     upstream = True,
     runtime_deps = [":pct_tests_lib"] + deps,
@@ -717,7 +716,6 @@ _LITE_CHANNEL_B_LANES = {
 
 [test_suite(
     name = "pct_channel_b_lite_" + lane,
-    tags = ["manual"] if lane == "postgres" else [],
     tests = [":pct_channel_b_lite_%s_%s" % (lane, s.lower()) for s in suites],
 ) for lane, suites in _LITE_CHANNEL_B_LANES.items()]
 

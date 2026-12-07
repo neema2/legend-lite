@@ -146,7 +146,7 @@ public final class PlanAllocations {
     private static Activity activityLite(List<TypedSpec> raw, @Nullable String mappingFqn, SpecCompiler specs,
             PlanEnv env) {
         com.legend.sql.dialect.SqlDialect dialect = env.dialect() != null ? env.dialect()
-                : env.style().dialect(com.legend.Compiler.executesOn(env.ctx(), env.runtimeFqn()).type());
+                : com.legend.database.Databases.dialect(com.legend.Compiler.executesOn(env.ctx(), env.runtimeFqn()));
         List<TypedSpec> body = new com.legend.compiler.spec.UserCallInliner(specs).inlineBody(raw);
         com.legend.resolver.StoreResolver resolver = BodyPlanner.resolver(specs, env,
                 com.legend.resolver.StampedCode.NONE);
@@ -286,7 +286,7 @@ public final class PlanAllocations {
             registerLineageRows(letName, pn, letPrefix, env);
         } else if (PlatformTypes.SCAN_COLUMNS
                 .equals(fqn)) {
-            registerColumnLineageRows(letName, pn, letPrefix, env);
+            registerColumnLineageRows(letName, pn, letPrefix, specs, env);
         }
     }
 
@@ -306,6 +306,7 @@ public final class PlanAllocations {
     private static void registerColumnLineageRows(String letName,
             TypedNativeCall pn,
             List<TypedSpec> letPrefix,
+            SpecCompiler specs,
             PlanEnv env) {
         String scope = PlanRows.scopeId(pn);
         if (env.planRows().containsKey(scope)) {
@@ -352,7 +353,8 @@ public final class PlanAllocations {
             return;
         }
         try {
-            SqlQuery plan = Compiler.lowerResolved(ql, env.ctx(),
+            // the nested query is the enclosing query's code: typed by its spec compiler, in its edition (B1a)
+            SqlQuery plan = Compiler.lowerResolved(ql, specs,
                     runtimeFqn, mr.fullPath());
             var rows = ColumnLineageRows.rows(scope, env.ctx(),
                     mr.fullPath(), ScanColumns.entries(plan));

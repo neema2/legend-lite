@@ -148,6 +148,9 @@ class GuardNamesExistTest {
             Map.entry("OneEditionFinishLineTest.java | com.legend.sql.dialect.SqlDialect#raw",
                     "held deleted (C04, the setup-SQL build: the raw arm and the harness's dialects that overrode it deleted; a"
                             + " test's text written for H2 read into the product's tree, testplan.ForeignSql), 2026-12-05"),
+            Map.entry("OneEditionFinishLineTest.java | com.legend.database.PlanStyle",
+                    "held deleted (C01, the door's plan style: deleted with the PlanStyle build, its connection data a"
+                            + " connection's own and a door's admit's), 2026-12-06"),
             Map.entry("OneEditionFinishLineTest.java | com.legend.database.PlanStyle#traceCell",
                     "held deleted (C05, L7: an activity's comment in legend-engine's words is its edition's), 2026-12-03"),
             Map.entry("OneEditionFinishLineTest.java | com.legend.result.ResultSink#execution",

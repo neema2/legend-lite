@@ -29,6 +29,8 @@ import java.util.Objects;
  * @param databaseType   one of the supported relational dialects
  * @param specification  how to reach the database instance
  * @param authentication how to authenticate
+ * @param data           the connection's data beyond its address ({@link ConnectionData}): {@link ConnectionData#declared}
+ *                       as the model declares it, a door's where the door overlays its model's connections (2026-12-06)
  */
 public record ConnectionDefinition(
         String qualifiedName,
@@ -36,7 +38,8 @@ public record ConnectionDefinition(
         DatabaseType databaseType,
         ConnectionSpecification specification,
         AuthenticationSpec authentication,
-        List<String> rowMappers) implements PackageableElement {
+        List<String> rowMappers,
+        ConnectionData data) implements PackageableElement {
 
     public ConnectionDefinition {
         Objects.requireNonNull(qualifiedName, "Qualified name cannot be null");
@@ -44,6 +47,31 @@ public record ConnectionDefinition(
         Objects.requireNonNull(specification, "Specification cannot be null");
         Objects.requireNonNull(authentication, "Authentication cannot be null");
         rowMappers = List.copyOf(rowMappers);
+        Objects.requireNonNull(data, "data");
+    }
+
+    /** A connection the model declares as an element, with the post-processors that map its tables: named in an object
+     *  reference by its path ({@link ConnectionData#declared}). */
+    public ConnectionDefinition(String qualifiedName, @com.legend.base.Nullable String storeName,
+            DatabaseType databaseType, ConnectionSpecification specification, AuthenticationSpec authentication,
+            List<String> rowMappers) {
+        this(qualifiedName, storeName, databaseType, specification, authentication, rowMappers,
+                ConnectionData.declared(qualifiedName));
+    }
+
+    /** The name a project resolves a connection written inside a runtime by (2026-12-06, the user: "if there is a
+     *  feature in engine that people use - why dont we have a cheap version of that in the product too"): where the
+     *  runtime writes it, {@code runtime[store: id]}, as its grammar does ({@code connections: [ store: [ id: ... ] ]});
+     *  carried from where the runtime declares it ({@code FromProtocol}), never parsed back from the reserved name the
+     *  connection is hoisted under. Never its details: no host, port, database, user or credential. */
+    public static String inRuntime(String runtime, String store, String id) {
+        return runtime + "[" + store + ": " + id + "]";
+    }
+
+    /** This connection with a door's {@code data} (an overlay of the door's model, never the model's text). */
+    public ConnectionDefinition withData(ConnectionData data) {
+        return new ConnectionDefinition(qualifiedName, storeName, databaseType, specification, authentication,
+                rowMappers, data);
     }
 
     /** A connection that declares no post-processor that maps its tables (the common form). */

@@ -78,12 +78,9 @@ public final class SpecCompiler {
         this.typer = new Typer(ctx, new InferenceKernel(ctx), editions, java.util.Objects.requireNonNull(crossTypes));
     }
 
-    /** A compiler for a reading that is no compile check ({@link CrossTypeRule#AS_WRITTEN}): the planner's own account of
-     *  a program (its facts, a nested query's lineage), where the code was or will be checked by the door that admitted
-     *  it. Lite's comparison functions, and no comparison across types checked. */
-    public static SpecCompiler unchecked(ModelContext ctx) {
-        return new SpecCompiler(ctx, CrossTypeRule.AS_WRITTEN);
-    }
+    // (unchecked(ModelContext), a compiler for a reading that is no compile check -- lite's functions with
+    // CrossTypeRule.AS_WRITTEN, an edition of no one's: deleted by B1a of the one-edition program, 2026-12-06; its last
+    // users, a nested query's lineage and the test planner's effect scan, read the code in its own edition)
 
     private TypedSpec viewBody(TypedFunction fn) {
         List<TypedSpec> body = compile(fn).body();

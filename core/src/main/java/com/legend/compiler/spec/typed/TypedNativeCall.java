@@ -151,6 +151,15 @@ public record TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprTy
         return written == null ? args : args.subList(0, written.args());
     }
 
+    /** This call as its code wrote it: the overload the written call resolved to, over the arguments its code wrote,
+     *  where its edition chose another function for it; itself for any other call. For a name a piece of code is known
+     *  by that must not depend on the edition it was typed in (a function body's rows' scope, {@code
+     *  resolver.FunctionBodyRows.scopeId}; the door-parity lanes' move of 2026-12-07): read through the call, as
+     *  {@link #writtenId} is, never out of it. */
+    public TypedNativeCall asWritten() {
+        return written == null ? this : new TypedNativeCall(written.callee(), writtenArgs(), info, pos, null);
+    }
+
     @Override
     public TypedSpec withInfo(ExprType info) {
         return new TypedNativeCall(callee, args, info, pos, written);

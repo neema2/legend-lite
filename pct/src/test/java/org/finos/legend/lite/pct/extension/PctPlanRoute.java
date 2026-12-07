@@ -121,7 +121,7 @@ final class PctPlanRoute {
                     com.legend.compat.Harness.PCT_CASES, com.legend.testbackend.StorelessRuntime.RUNTIME),
                     com.legend.testbackend.StorelessRuntime.RUNTIME, PctBackend.executionSource(),
                     PctBackend.planSessions(), com.legend.exec.ProductRun.Establish.DECLARED_SETUP, features,
-                    door.bodyStyle(), new com.legend.result.Output.Rows(sink),
+                    new com.legend.result.Output.Rows(sink),
                     com.legend.result.Batcher.DEFAULT_CAPACITY)).value();
             // the plans compared are the relation's (the review of 54d922e92: the print's own query, which the product
             // refuses at lowering, reported every lifted case as PRODUCT_REFUSES): the ones the case ran, or for a
@@ -147,13 +147,12 @@ final class PctPlanRoute {
         // its code is a store query's by its shape; the one-edition program's L5, 2026-12-03: until then a style of its
         // own whose edition said so). The measurement below plans the case as the door admitted it
         ExecutionPlan plan = com.legend.Execution.run(door.sent(query, com.legend.compat.Harness.PCT_CASES,
-                com.legend.testbackend.StorelessRuntime.RUNTIME), com.legend.testbackend.StorelessRuntime.RUNTIME,
+                com.legend.testbackend.StorelessRuntime.RUNTIME),
+                com.legend.testbackend.StorelessRuntime.RUNTIME,
                 // the session for the target the plan answers on, handed to the source by the run (2026-11-09, the full
                 // audit's must-fix: a supplier here planned the query again inside the run)
                 PctBackend.executionSource(),
                 PctBackend.planSessions(), com.legend.exec.ProductRun.Establish.DECLARED_SETUP, features,
-                // the PCT compares against legend-pure's texts: the plan is spelled by the edge (phase D's D1.0)
-                door.bodyStyle(),
                 new com.legend.result.Output.Rows(collector), com.legend.result.Batcher.DEFAULT_CAPACITY);
         com.legend.testexec.Collector.Collected c = collector.collected();
         boolean relation = plan.answerShape() == ExecutionPlan.TdsResult.Shape.RELATION;
@@ -177,6 +176,11 @@ final class PctPlanRoute {
                 relation ? json.toString() : null, relation ? rootOrder(plan) : null);
     }
 
+    /** The storeless runtime's one connection as the model declares it: the product's session settings, named by its
+     *  model name ({@code storeless::Connection}, {@code StorelessRuntime}). */
+    private static final com.legend.model.ConnectionData PRODUCTS_CONNECTION =
+            com.legend.model.ConnectionData.declared("storeless::Connection");
+
     /** G3 OF THE PRESENTATION PROGRAM, REPORT-ONLY (S0, 2026-11-18, docs/records/presentation-program-design-2026-11-18.md
      *  §6): the case planned under the edge's style and under the product's, after its run (never inside it), and
      *  their statements compared, in order: {@code IDENTICAL}, {@code DIFFERS <n of m>} (the statements that differ),
@@ -186,20 +190,23 @@ final class PctPlanRoute {
     static String onePlan(TypedQuery query, java.util.Set<com.legend.platform.Feature> features) {
         java.util.List<String> edge;
         try {
-            edge = statements(query.executionPlan(com.legend.testbackend.StorelessRuntime.RUNTIME, features,
-                    com.legend.edge.PureText.EDGE_CONNECTION));
+            edge = statements(query.withConnectionData(com.legend.edge.PureText.ENGINE_CONNECTION_DATA)
+                    .executionPlan(com.legend.testbackend.StorelessRuntime.RUNTIME, features));
         } catch (RuntimeException e) {
             // the measurement never fails the case it measures: a plan it cannot remake is reported by its class
             return "EDGE_REPLAN_REFUSES\t" + e.getClass().getSimpleName();
         }
         java.util.List<String> product;
         try {
-            // (the product's plan of the same text: its comparisons lite's own functions and none across types
-            // checked, TypedQuery.unchecked -- the query as the edge's door typed it is refused in the product's
-            // style since step 6B's slice 7, planner.PlanEnv.refuseAnothersEdition)
-            product = statements(query.unchecked()
-                    .executionPlan(com.legend.testbackend.StorelessRuntime.RUNTIME, features,
-                            com.legend.database.PlanStyle.PRODUCT));
+            // (the product's plan of the same text: the query as its door typed it, planned with the product's
+            // connection data -- B1a of the one-edition program, 2026-12-06: until then TypedQuery.unchecked, lite's
+            // functions with no cross-type check, for a refusal, planner.PlanEnv.refuseAnothersEdition, that build 4
+            // deleted)
+            // the case's connection as the model declares it, its data the product's (2026-12-06, the independent audit
+            // of the PlanStyle build: the case arrives on its door's connection data, so without this the measure compared
+            // the edge's plan with itself)
+            product = statements(query.withConnectionData(PRODUCTS_CONNECTION)
+                    .executionPlan(com.legend.testbackend.StorelessRuntime.RUNTIME, features));
         } catch (RuntimeException e) {
             return "PRODUCT_REFUSES\t" + e.getClass().getSimpleName();
         }

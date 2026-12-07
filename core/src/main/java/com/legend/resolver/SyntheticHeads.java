@@ -1644,10 +1644,10 @@ final class SyntheticHeads {
             TypedSpec un = filterBehindToOne(paw.source());
             TypedSpec canon = canonNavChain(un);
             if (canon != un && canon instanceof TypedFilter) {
+                // the wrapping call rebuilt over the canonical chain, what its code wrote kept (an edition's toOne,
+                // legend-engine's toOneAsTheDatabase, carries it: spike theme E, 2026-12-06)
                 TypedSpec rewrapped = un == paw.source() ? canon
-                        : new TypedNativeCall(
-                                ((TypedNativeCall) paw.source()).callee(),
-                                List.of(canon), paw.source().info(), null);
+                        : ((TypedNativeCall) paw.source()).with(List.of(canon), paw.source().info(), null);
                 return new TypedPropertyAccess(rewrapped,
                         paw.property(), paw.info());
             }

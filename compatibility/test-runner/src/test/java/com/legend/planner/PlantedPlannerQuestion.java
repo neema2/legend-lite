@@ -19,8 +19,7 @@ public final class PlantedPlannerQuestion {
     }
 
     static Object entries(ProgramState state, com.legend.TypedQuery query, com.legend.compiler.spec.SpecCompiler specs) {
-        Object program = PlanMaker.program(query, "r", java.util.Set.of(), (p, i, s, l) -> false, false,
-                com.legend.database.PlanStyle.PRODUCT);
+        Object program = PlanMaker.program(query, "r", java.util.Set.of(), (p, i, s, l) -> false, false);
         Object answer = PlanMaker.answer(state, 0, query.body().get(0), null);
         Object verdict = com.legend.compiler.spec.UserCallInliner.forVerdictSource(specs, null);
         return java.util.List.of(program, java.util.Objects.requireNonNull(answer), verdict);

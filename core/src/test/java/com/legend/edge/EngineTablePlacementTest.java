@@ -6,7 +6,7 @@ package com.legend.edge;
 import com.legend.Compiler;
 import com.legend.TypedQuery;
 import com.legend.compiler.element.ModelContext;
-import com.legend.database.PlanStyle;
+import com.legend.model.ConnectionData;
 import com.legend.error.NotImplementedException;
 import com.legend.model.ConnectionDefinition.DatabaseType;
 import com.legend.sql.dialect.SqlDialect;
@@ -86,24 +86,25 @@ class EngineTablePlacementTest {
     static final String CORRECTED = "->meta::pure::executionPlan::featureFlag::withFeatureFlags("
             + "meta::pure::executionPlan::features::Feature.CORRECT_SQL_SUBSTRING_INDEXING)";
 
-    /** The door's style with the product's edition in legend-engine's place: the door's own plan of a query as written,
-     *  every call by its own rule. What a row's effect is read against. */
-    /** {@code typed} as the side a row's effect is read against: its comparisons lite's own functions, and no
-     *  comparison across types checked ({@code TypedQuery.unchecked}), so that code a compatibility door admits
-     *  ({@code max(3, 3.0)}) is admitted here too. The two sides of such a check then differ in their comparison
-     *  functions as well as in the row (the door's side calls the door's): it isolates the row only where a
-     *  comparison in the query is one both functions write alike, as the plain ones in these tests' queries are
-     *  (the second audit of slice 7, M-D). UpstreamTiesTest's until it left the core's tests for compatibility/test-runner
-     *  (step 9, 2026-11-30); the core's edge tests read it here. */
-    static TypedQuery asWrittenWithNoRow(TypedQuery typed) {
-        return typed.unchecked();
+    /** {@code typed} as the side a row's effect is read against: typed in legend-pure's edition, Pure's meaning with
+     *  every call by its own rule, where a comparison across types ({@code max(3, 3.0)}, an Integer column against a
+     *  Float) is answered as Pure answers it, as a compatibility door admits it, rather than refused. The two sides
+     *  then differ wherever legend-engine's rows and legend-pure's do, which is what these tests read (B1a of the
+     *  one-edition program, 2026-12-06: until then typed with lite's functions and no cross-type check,
+     *  TypedQuery.unchecked, an edition of no one's, deleted; the ties tests, UpstreamTiesTest, read the door's typed
+     *  call instead). */
+    static TypedQuery inLegendPuresEdition(TypedQuery typed) {
+        // legend-pure's edition (B1a, 2026-12-06: until then TypedQuery.unchecked, lite's functions with no cross-type
+        // check, an edition of no one's, deleted): Pure's meaning, every call by its own rule, and a comparison across
+        // types answered as Pure answers it rather than refused
+        return typed.inEdition(com.legend.compiler.spec.edition.Edition.PURE);
     }
 
-    /** legend-engine's connection data, which the side read against plans with: its code typed as written, in lite's
-     *  edition ({@link #asWrittenWithNoRow}). Build 4 of the one-edition program, 2026-12-04: until then a style of
-     *  pure/v1's in every part but the edition it handed the planner, the product's; the edition is the type-checker's
-     *  since, set where the code is typed. */
-    static final PlanStyle AS_WRITTEN = PureText.EDGE_CONNECTION;
+    /** legend-engine's connection data, which the side read against plans with, that side typed in legend-pure's edition
+     *  ({@link #inLegendPuresEdition}). Build 4 of the one-edition program, 2026-12-04: until then a style of pure/v1's
+     *  in every part but the edition it handed the planner, the product's; the edition is the type-checker's since, set
+     *  where the code is typed. Connection data since 2026-12-06 (the style deleted). */
+    static final com.legend.model.ConnectionData AS_WRITTEN = PureText.ENGINE_CONNECTION_DATA;
 
     private static final ModelContext MODELLED = Compiler.compileModel(MODEL);
 
@@ -113,7 +114,7 @@ class EngineTablePlacementTest {
 
     /** {@code query} planned as the door plans it. */
     private static String engines(ModelContext c, String query, String runtime) {
-        return PureV1Routes.asLegendEngine(Compiler.query(c, query)).plan(runtime, PureText.EDGE_CONNECTION).sql();
+        return PureV1Routes.asLegendEngine(Compiler.query(c, query)).withConnectionData(PureText.ENGINE_CONNECTION_DATA).plan(runtime).sql();
     }
 
     private static String engines(String query) {
@@ -122,10 +123,8 @@ class EngineTablePlacementTest {
 
     /** {@code query} planned in the door's style with no row: every call by its own rule. */
     private static String asWritten(ModelContext c, String query, String runtime) {
-        // (its comparisons the product's own functions, none across types checked, as the style's edition is the
-        // product's: a query typed under legend-engine's setting and planned with the product's edition is refused
-        // since step 6B's slice 7)
-        return asWrittenWithNoRow(Compiler.query(c, query)).plan(runtime, AS_WRITTEN).sql();
+        // typed in legend-pure's edition, with legend-engine's connection data (B1a, 2026-12-06)
+        return inLegendPuresEdition(Compiler.query(c, query)).withConnectionData(AS_WRITTEN).plan(runtime).sql();
     }
 
     private static String asWritten(String query) {
@@ -239,7 +238,9 @@ class EngineTablePlacementTest {
                 "{|let x = t::firstThree('abcdef'); " + TABLE + "->filter(r|$r.NAME == $x)->from(t::RT);}");
         AS_PURE.put("the three-argument indexOf",
                 "|" + TABLE + "->extend(~[b: r|$r.NAME->toOne()->indexOf('o', 1)])->from(t::RT)");
-        AS_PURE.put("a toOne of a value that may be empty, and of one that is exactly one",
+        // (legend-engine's toOneAsTheDatabase for both since B1a, 2026-12-06: inside a store query its SQL, no check, is
+        // the same as Pure's toOne writes for a column that may be empty and one that is exactly one)
+        AS_PURE.put("a toOne of a value that may be empty, and of one that is exactly one: the same SQL",
                 "|" + TABLE + "->extend(~[b: r|$r.NAME->toOne(), c: r|$r.ID->toOne()])->from(t::RT)");
         AS_PURE.put("a class read whose constraint calls substring",
                 "|t::Person.all()->project(~[n: p|$p.name])->from(t::M, t::RT)");
@@ -435,7 +436,7 @@ class EngineTablePlacementTest {
         assertTrue(engines(host).contains("LG#"), engines(host));
         String store = "|" + TABLE + "->extend(~m: r|$r.ID->toOne()->rem(0))->from(t::RT)";
         assertFalse(engines(store).contains("LG#"), engines(store));
-        // the product's edition writes the check in both places
+        // legend-pure's edition writes the check in both places
         assertTrue(asWritten(host).contains("LG#") && asWritten(store).contains("LG#"), asWritten(store));
     }
 
