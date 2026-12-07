@@ -97,6 +97,10 @@ public final class SideOrdinal {
             // H2's corpus: the union's ordinal written beside a SUM, "must be in the GROUP BY list")
             return null;
         }
+        SqlQuery written = writtenRows(s);
+        if (written != null) {
+            return written;
+        }
         String alias;
         SqlSource from;
         if (s.from() instanceof SqlSource.Values v) {
@@ -236,6 +240,55 @@ public final class SideOrdinal {
         return new SqlSelect(ps, false, new SqlSource.Subselect(numbered, "__o", null), null, List.of(), null, null,
                 List.of(), null, null, outs);
     }
+
+    /**
+     * A WRITTEN list's elements as rows ({@code SELECT UNNEST([e1, ..., en]) AS c}, no FROM, no other clause): the list's
+     * rows with their positions, {@code SELECT w.c, w.__ord FROM (VALUES (e1, 1), ..., (en, n)) w} -- the order Pure
+     * defines, written where the plan states it (G10, invariant 1.6 of goal 1, 2026-12-07). Numbered by arrival
+     * ({@code ROW_NUMBER() OVER ()}) the list's order was the database's: the explode of a written list is a UNION ALL
+     * of one-row selects on H2, MariaDB and MySQL (CarrierStrategies), which MariaDB returned permuted -- channel B's
+     * zip tests failed there on 3 runs of 4, both sides of the assert out of order. Null for any other select, for an
+     * empty list (no rows to number), and for elements a VALUES column could not hold as the list does (differing types;
+     * an element that may be NULL under a compaction, which drops it; an element that raises).
+     */
+    private static @com.legend.base.Nullable SqlQuery writtenRows(SqlSelect s) {
+        if (!(s.from() instanceof SqlSource.Dual) || s.where() != null || s.qualify() != null
+                || s.projections().size() != 1 || s.projections().get(0).alias() == null
+                || !(s.projections().get(0).expr() instanceof SqlExpr.Call u)
+                || u.fn() != com.legend.sql.SqlFn.UNNEST || u.args().size() != 1 || s.outputs().size() != 1) {
+            return null;
+        }
+        SqlExpr arg = u.args().get(0);
+        boolean compacted = false;
+        while (arg instanceof SqlExpr.CompactList cl) {
+            arg = cl.list();
+            compacted = true;
+        }
+        if (!(arg instanceof SqlExpr.ArrayLit list) || list.elements().isEmpty()) {
+            return null;
+        }
+        SqlType type = null;
+        List<List<SqlExpr>> rows = new ArrayList<>(list.elements().size());
+        for (SqlExpr e : list.elements()) {
+            if (!(e.type() instanceof com.legend.sql.TypeFact.Typed t) || compacted && t.nullable()
+                    || type != null && !type.equals(t.type()) || !SqlExpr.raisesNothing(e)) {
+                return null;
+            }
+            type = t.type();
+            rows.add(List.of(e, new SqlExpr.IntLit(rows.size() + 1)));
+        }
+        String name = s.projections().get(0).alias();
+        OutputCol out = s.outputs().get(0);
+        List<OutputCol> outs = List.of(out, ORD_OUT);
+        String alias = WRITTEN;
+        SqlSource.Values values = new SqlSource.Values(rows, List.of(out.name(), ORD), alias, outs);
+        return new SqlSelect(List.of(new SqlSelect.Projection(SqlExpr.Column.of(alias, outs, out.name()), name, out),
+                new SqlSelect.Projection(SqlExpr.Column.of(alias, ORD_OUT), ORD, ORD_OUT)), false, values, null,
+                List.of(), null, null, List.of(), null, null, outs);
+    }
+
+    /** The alias of a written list's rows ({@link #writtenRows}). */
+    private static final String WRITTEN = "__w";
 
     /** A literal's rows, each with its index. */
     private static SqlSource.Values indexed(SqlSource.Values v) {

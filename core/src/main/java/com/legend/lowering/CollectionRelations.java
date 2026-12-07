@@ -186,73 +186,75 @@ public final class CollectionRelations {
         return rows != null ? rows : explode(lo, z);
     }
 
-    /** The relation of {@code zip(a, b)}: rows (first, second) joined on the row number;
-     * null when an arm does not lower to exactly one column. */
+    /** The relation of {@code zip(a, b)}: rows (first, second) joined on the row number, in the left side's row
+     * number (a zip's order is its lists' positions: G10, invariant 1.6 of goal 1, 2026-12-07 -- the join's output
+     * keeps no order of its own, and MariaDB answered channel B's zips in a varying order, 3 runs of 4); null when an
+     * arm does not lower to exactly one column. */
     static @com.legend.base.Nullable SqlSelect zipRows(Lowerer lo, TypedNativeCall z) {
         List<Type.Column> layout = lo.classLayout(z.info().type()).orElseThrow(() ->
                 new com.legend.error.NotImplementedException("zip at row position: no Pair layout for "
                         + z.info().type()));
-        String l = lo.nextAlias();
-        String r = lo.nextAlias();
-        SqlSelect left = armRows(lo, z.args().get(0), layout.get(0), l);
-        SqlSelect right = armRows(lo, z.args().get(1), layout.get(1), r);
+        Arm left = arm(lo, z.args().get(0), layout.get(0), lo.nextAlias());
+        Arm right = arm(lo, z.args().get(1), layout.get(1), lo.nextAlias());
         if (left == null || right == null) {
             return null;
         }
-        SqlSource join = new SqlSource.Join(
-                new SqlSource.Subselect(left, l, null), new SqlSource.Subselect(right, r, null),
-                SqlSource.Join.Kind.INNER,
-                SqlExpr.Call.of(SqlFn.EQUAL, SqlExpr.Column.of(l, left.outputs(), RN),
-                        SqlExpr.Column.of(r, right.outputs(), RN)));
-        List<SqlSelect.Projection> ps = new ArrayList<>(2);
-        List<OutputCol> outs = new ArrayList<>(2);
-        OutputCol fo = left.outputs().get(0);
-        OutputCol so = right.outputs().get(0);
-        outs.add(fo);
-        outs.add(so);
-        ps.add(new SqlSelect.Projection(SqlExpr.Column.of(l, left.outputs(), fo.name()), fo.name(), fo));
-        ps.add(new SqlSelect.Projection(SqlExpr.Column.of(r, right.outputs(), so.name()), so.name(), so));
-        return new SqlSelect(ps, false, join, null, List.of(), null, null, List.of(), null, null, outs);
+        SqlSource join = new SqlSource.Join(left.source(), right.source(), SqlSource.Join.Kind.INNER,
+                SqlExpr.Call.of(SqlFn.EQUAL, left.number(), right.number()));
+        OutputCol fo = new OutputCol(layout.get(0).name(), left.type(), true);
+        OutputCol so = new OutputCol(layout.get(1).name(), right.type(), true);
+        return new SqlSelect(List.of(new SqlSelect.Projection(left.value(), fo.name(), fo),
+                new SqlSelect.Projection(right.value(), so.name(), so)), false, join, null, List.of(), null, null,
+                List.of(new SqlSelect.SortKey(left.number(), true, null, null)), null, null, List.of(fo, so));
     }
 
     private static final String RN = "__rn";
 
-    /** One zip arm as numbered rows {@code (<field>, __rn)}: a relation's first
-     * column in its order, or a literal collection as VALUES in list order. */
-    private static @com.legend.base.Nullable SqlSelect armRows(Lowerer lo, TypedSpec arm, Type.Column field, String alias) {
-        String inner = lo.nextAlias();
-        SqlSource src;
-        SqlExpr value;
-        SqlType type;
+    /** One zip arm as a source of numbered rows: its {@code value} (of {@code type}) and its row {@code number}. */
+    private record Arm(SqlSource source, SqlExpr value, SqlType type, SqlExpr number) {
+    }
+
+    /** One zip arm: a literal collection as VALUES, each row its written position; a relation's first column by the
+     * ordinal its plan defines (a sort, a literal, a zip: SideOrdinal), else as the database returns its rows. */
+    private static @com.legend.base.Nullable Arm arm(Lowerer lo, TypedSpec arm, Type.Column field, String alias) {
+        OutputCol rnOut = new OutputCol(RN, SqlType.Scalar.BIGINT, false);
         if (arm instanceof com.legend.compiler.spec.typed.TypedCollection c) {
             List<List<SqlExpr>> rows = new ArrayList<>(c.elements().size());
             for (TypedSpec e : c.elements()) {
-                rows.add(List.of(lo.scalar(e, lo.noScope())));
+                rows.add(List.of(lo.scalar(e, lo.noScope()), new SqlExpr.IntLit(rows.size() + 1)));
             }
-            type = lo.sqlTypeOf(field.type());
+            SqlType type = lo.sqlTypeOf(field.type());
             OutputCol vo = new OutputCol("value", type, rows.isEmpty());
-            src = new SqlSource.Values(rows, List.of("value"), inner, List.of(vo));
-            value = SqlExpr.Column.of(inner, List.of(vo), "value");
-        } else if (Type.relationValued(arm.info()) || classValued(lo, arm) || zipCall(arm)) {
-            SqlSelect rel = lo.relation(arm);
-            if (rel.outputs().size() != 1) {
-                return null;   // not one value per row: the list form stays the road
-            }
-            OutputCol vo = rel.outputs().get(0);
-            type = vo.type();
-            src = new SqlSource.Subselect(rel, inner, null);
-            value = SqlExpr.Column.of(inner, rel.outputs(), vo.name());
-        } else {
+            List<OutputCol> outs = List.of(vo, rnOut);
+            return new Arm(new SqlSource.Values(rows, List.of("value", RN), alias, outs),
+                    SqlExpr.Column.of(alias, outs, "value"), type, SqlExpr.Column.of(alias, outs, RN));
+        }
+        if (!(Type.relationValued(arm.info()) || classValued(lo, arm) || zipCall(arm))) {
             throw new com.legend.error.NotImplementedException("zip at row position: arm "
                     + arm.getClass().getSimpleName() + " is neither rows nor a literal collection");
         }
-        OutputCol fieldOut = new OutputCol(field.name(), type, true);
-        OutputCol rnOut = new OutputCol(RN, SqlType.Scalar.BIGINT, false);
+        SqlSelect rel = lo.relation(arm);
+        if (rel.outputs().size() != 1) {
+            return null;   // not one value per row: the list form stays the road
+        }
+        OutputCol vo = rel.outputs().get(0);
+        com.legend.sql.SqlQuery ordered = SideOrdinal.defined(rel);
+        if (ordered != null) {
+            return new Arm(new SqlSource.Subselect(ordered, alias, null),
+                    SqlExpr.Column.of(alias, ordered.outputs(), vo.name()), vo.type(),
+                    SqlExpr.Column.of(alias, ordered.outputs(), SideOrdinal.ORD));
+        }
+        // a side whose order its plan does not define (a table read unsorted): its rows as the database returns them
+        String inner = lo.nextAlias();
         SqlExpr rn = new SqlExpr.WindowCall(new SqlAgg.RankingFn(SqlAgg.Fn.ROW_NUMBER, List.of()),
                 List.of(), List.of(), null);
-        return new SqlSelect(List.of(
-                new SqlSelect.Projection(value, field.name(), fieldOut),
+        SqlSelect numbered = new SqlSelect(List.of(
+                new SqlSelect.Projection(SqlExpr.Column.of(inner, rel.outputs(), vo.name()), vo.name(), vo),
                 new SqlSelect.Projection(rn, RN, rnOut)),
-                false, src, null, List.of(), null, null, List.of(), null, null, List.of(fieldOut, rnOut));
+                false, new SqlSource.Subselect(rel, inner, null), null, List.of(), null, null, List.of(), null, null,
+                List.of(vo, rnOut));
+        return new Arm(new SqlSource.Subselect(numbered, alias, null),
+                SqlExpr.Column.of(alias, numbered.outputs(), vo.name()), vo.type(),
+                SqlExpr.Column.of(alias, numbered.outputs(), RN));
     }
 }

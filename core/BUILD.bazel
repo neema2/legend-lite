@@ -3210,6 +3210,8 @@ legend_java_library(
     srcs = [
         "src/test/java/com/legend/leansql/CastCaseCensus.java",
         "src/test/java/com/legend/leansql/LeanSqlBaseline.java",
+        # the order census (a spike's measure, G10, 2026-12-07)
+        "src/test/java/com/legend/leansql/OrderCensus.java",
         # the census's reader of a dialect's tree after its passes (E-4, 2026-11-12)
         "src/test/java/com/legend/sql/dialect/PassedTrees.java",
         # the test-side lowering, TypedQuery.lower's replacement (main's 795a7b8af5; merged with cf865632c, 2026-11-15)
@@ -3347,6 +3349,21 @@ legend_java_binary(
         "-Dlegend.lean_sql.channel_a=$(rlocationpath src/test/resources/lean-sql/channel_a.jsonl)",
     ],
     main_class = "com.legend.leansql.CastCaseCensus",
+    tags = ["manual"],
+    runtime_deps = [":lean_sql_baseline_lib"],
+)
+
+# THE ORDER CENSUS (a spike's measure, G10 and invariant 1.6 of goal 1, 2026-12-07): channel A's cases on every relational
+# database, each dialect's tree after its passes, and every node that leaves an order undefined counted (OrderCensus)
+legend_java_binary(
+    name = "order_census",
+    testonly = True,
+    data = ["src/test/resources/lean-sql/channel_a.jsonl"],
+    jvm_flags = [
+        "-Xmx3g",
+        "-Dlegend.lean_sql.channel_a=$(rlocationpath src/test/resources/lean-sql/channel_a.jsonl)",
+    ],
+    main_class = "com.legend.leansql.OrderCensus",
     tags = ["manual"],
     runtime_deps = [":lean_sql_baseline_lib"],
 )
