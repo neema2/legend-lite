@@ -98,6 +98,33 @@ The orchestrator keeps it. A step's state changes here in the commit that change
   - 17, the speed guards: "okay if useful".
   - Still open: F3's and PCT's downsides, referee 4-5, 12, and 18-28.
 
+- **Audit coverage of the merged PRs, measured (the user, ~04:00Z: "Before we land anything else we need to understand
+  why PRs are not getting audits, that's not acceptable - what about all the earlier ones that we merged today starting
+  from like around 150ish").** Every merged PR from #150 to #159 had an independent audit of its build. But main code
+  written AFTER that audit (the audit's own fixes, late fixes from CI or the lanes) landed with no independent audit in
+  five of them:
+  - #150: e454fa58, +35/-15;
+  - #155: efca720e, +14/-3;
+  - #157: c5bd99ff, 760f9513 and 3c8d3dcd (B2 reverted), +116/-93;
+  - #158: 3d62f39f, +13/-11 (a design change: a door's one allowed judge is its mode);
+  - #159: 3e634e78 and 442f2348 (the door-parity fix), +53/-21.
+
+  #151, #152, #153 and #156 were covered to their final code: after the last audit only records, pins, goldens, or one
+  line. #160 was opened with NO audit (it is done now, at the user's question). #161's fixes were unaudited until the
+  narrow audit of ~03:35Z.
+
+  Why:
+  1. The orchestrator read "a lot less audits" as one audit per build and checked an audit's fixes itself. That is the
+     author-side check the rule says is not enough.
+  2. Late fixes from CI and the lanes were treated as covered by green checks.
+  3. #160 came from a spike that became a build inside a lane session, and skipped the audit step.
+  4. Nothing checks coverage before the merge word is asked for.
+
+  The backfill audits of the five deltas are running (two auditors). **New rule, from now on:** before the merge word is
+  asked for, an independent audit covers every main-code line of the PR's final diff. Code after an audit gets a narrow
+  audit of that delta alone. Commits that touch only records, pins, goldens or comments are named and need none. Each
+  PR body has an "Audits" section: the commits audited, and the delta since. **No merge until the backfill is in.**
+
 ## What "done" means for each goal
 
 - **Goal 2 is done** when behaviour differs by who is asking (lite, legend-pure, legend-engine, a door, a harness) only at the allowed places, ruled once by the user, and nowhere else. The allowed places are the close-out plan's section 3:
