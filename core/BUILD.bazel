@@ -3174,10 +3174,8 @@ legend_java_binary(
     main_class = "com.legend.integration.CompileLatency",
     tags = ["manual"],
     visibility = ["//tools/metrics:__pkg__"],
-    # it only plans: no database driver (the comment at :drivers). The edge on its classpath (B1b's audit, 2026-12-07,
-    # carried to the venue spike): the stress corpus's services are legend-engine's code, typed in its edition since
-    # B1a, whose rows come with the edge
-    runtime_deps = [":core_tests_lib", ":edge"],
+    # it only plans: no database driver (the comment at :drivers)
+    runtime_deps = [":core_tests_lib"],
 )
 
 # PRODUCT SQL, MEASURED (E3 of the total-wall program, 2026-11-12, docs/LEAN_PRODUCT_SQL_DESIGN_2026_11_12.md): the

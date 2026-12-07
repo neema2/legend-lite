@@ -24,22 +24,24 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  */
 class LitesCodeWritesNoEditionAnswerTest {
 
-    private static final String MODEL = String.join("\n",
-            "###Relational",
-            "Database t::DB ( Table PERSON ( ID INTEGER PRIMARY KEY, NAME VARCHAR(32), AGE INTEGER, SCORE FLOAT ) )",
-            "###Pure",
-            "Class t::Person { name: String[1]; age: Integer[0..1]; score: Float[1];",
-            "  short() { $this.name->substring(0, 1) }: String[1]; }",
-            "function t::same(a: Integer[1], b: Integer[1]): Boolean[1] { $a == $b }",
-            "function t::firstThree(s: String[1]): String[1] { $s->substring(0, 3) }",
-            "###Mapping",
-            "Mapping t::M ( t::Person: Relational { ~mainTable [t::DB]PERSON name: [t::DB]PERSON.NAME,"
-                    + " age: [t::DB]PERSON.AGE, score: [t::DB]PERSON.SCORE } )",
-            "###Connection",
-            "RelationalDatabaseConnection t::Conn { store: t::DB; type: DuckDB; specification: DuckDB { }; auth: Test; }",
-            "###Runtime",
-            "Runtime t::RT { mappings: [t::M]; connections: [ t::DB: [ c1: t::Conn ] ]; }",
-            "");
+    // a text block, so the parser corpus reads the model as one sectioned program (B1a's 2eeb4f90, for
+    // EngineToOneOfNothingTest; the audit of the placement-pass build, 2026-12-07: four snippets, each refused)
+    private static final String MODEL = """
+            ###Relational
+            Database t::DB ( Table PERSON ( ID INTEGER PRIMARY KEY, NAME VARCHAR(32), AGE INTEGER, SCORE FLOAT ) )
+            ###Pure
+            Class t::Person { name: String[1]; age: Integer[0..1]; score: Float[1];
+              short() { $this.name->substring(0, 1) }: String[1]; }
+            function t::same(a: Integer[1], b: Integer[1]): Boolean[1] { $a == $b }
+            function t::firstThree(s: String[1]): String[1] { $s->substring(0, 3) }
+            ###Mapping
+            Mapping t::M ( t::Person: Relational { ~mainTable [t::DB]PERSON name: [t::DB]PERSON.NAME,\
+             age: [t::DB]PERSON.AGE, score: [t::DB]PERSON.SCORE } )
+            ###Connection
+            RelationalDatabaseConnection t::Conn { store: t::DB; type: DuckDB; specification: DuckDB { }; auth: Test; }
+            ###Runtime
+            Runtime t::RT { mappings: [t::M]; connections: [ t::DB: [ c1: t::Conn ] ]; }
+            """;
 
     private static final List<String> QUERIES = List.of(
             "|1 + 2 * 3",

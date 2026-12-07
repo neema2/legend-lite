@@ -671,28 +671,30 @@ class PureMeaningEngineTest {
 
     // ---- the placement pass's audit (2026-12-07, docs/records/audits/PLACEMENT-PASS-build-audit-d00e9322.md) ---------
 
-    /** A person table with a to-many firm table under it, the classes, an association, a relational mapping and a
-     *  model-to-model mapping over it, on H2 with rows declared: person 1 has firm 1, person 2 has firm 2. */
-    static final String PERSON_FIRMS = String.join("\n",
-            "###Relational\nDatabase t::FDB ( Table PER ( ID INTEGER PRIMARY KEY, NAME VARCHAR(32) )"
-                    + " Table FIRM ( ID INTEGER PRIMARY KEY, PER_ID INTEGER, LEGAL VARCHAR(32) )"
-                    + " Join PerFirm(PER.ID = FIRM.PER_ID) )",
-            "###Pure",
-            "Class t::P { id: Integer[1]; name: String[1];"
-                    + " firmNamed(n: String[1]) { $this.firms->filter(f|$f.legalName == $n) }: t::F[*]; }",
-            "Class t::F { id: Integer[1]; legalName: String[1]; }",
-            "Association t::PF { owner: t::P[1]; firms: t::F[*]; }",
-            "Class t::T { id: Integer[1]; atOne: Boolean[1]; }",
-            "###Mapping\nMapping t::FM ( t::P: Relational { ~mainTable [t::FDB]PER id: [t::FDB]PER.ID,"
-                    + " name: [t::FDB]PER.NAME }"
-                    + " t::F: Relational { ~mainTable [t::FDB]FIRM id: [t::FDB]FIRM.ID, legalName: [t::FDB]FIRM.LEGAL }"
-                    + " t::PF: Relational { AssociationMapping ( owner: [t::FDB]@PerFirm, firms: [t::FDB]@PerFirm ) } )",
-            "###Mapping\nMapping t::FM2 ( t::T: Pure { ~src t::P id: $src.id, atOne: $src.firms.id->contains(1.0) } )",
-            "###Connection\nRelationalDatabaseConnection t::FConn { store: t::FDB; type: H2; specification: LocalH2 {"
-                    + " testDataSetupCSV: 'default\\nPER\\nID,NAME\\n1,a\\n2,b\\n-----\\ndefault\\nFIRM\\n"
-                    + "ID,PER_ID,LEGAL\\n1,1,ab\\n2,2,cd\\n'; }; auth: DefaultH2; }",
-            "###Runtime\nRuntime t::FRT { mappings: [t::FM, t::FM2]; connections: [ t::FDB: [ c1: t::FConn ] ]; }",
-            "");
+    /** A person table with a to-many firm table under it, the classes, an association and a relational mapping, on H2
+     *  with rows declared: person 1 has firm 1 ('ab'), person 2 has firm 2 ('cd'). A text block, so the parser corpus
+     *  reads it as one sectioned program. */
+    static final String PERSON_FIRMS = """
+            ###Relational
+            Database t::FDB ( Table PER ( ID INTEGER PRIMARY KEY, NAME VARCHAR(32) )\
+             Table FIRM ( ID INTEGER PRIMARY KEY, PER_ID INTEGER, LEGAL VARCHAR(32) )\
+             Join PerFirm(PER.ID = FIRM.PER_ID) )
+            ###Pure
+            Class t::P { id: Integer[1]; name: String[1];\
+             firmNamed(n: String[1]) { $this.firms->filter(f|$f.legalName == $n) }: t::F[*]; }
+            Class t::F { id: Integer[1]; legalName: String[1]; }
+            Association t::PF { owner: t::P[1]; firms: t::F[*]; }
+            ###Mapping
+            Mapping t::FM ( t::P: Relational { ~mainTable [t::FDB]PER id: [t::FDB]PER.ID, name: [t::FDB]PER.NAME }\
+             t::F: Relational { ~mainTable [t::FDB]FIRM id: [t::FDB]FIRM.ID, legalName: [t::FDB]FIRM.LEGAL }\
+             t::PF: Relational { AssociationMapping ( owner: [t::FDB]@PerFirm, firms: [t::FDB]@PerFirm ) } )
+            ###Connection
+            RelationalDatabaseConnection t::FConn { store: t::FDB; type: H2; specification: LocalH2 {\
+             testDataSetupCSV: 'default\\nPER\\nID,NAME\\n1,a\\n2,b\\n-----\\ndefault\\nFIRM\\n\
+            ID,PER_ID,LEGAL\\n1,1,ab\\n2,2,cd\\n'; }; auth: DefaultH2; }
+            ###Runtime
+            Runtime t::FRT { mappings: [t::FM]; connections: [ t::FDB: [ c1: t::FConn ] ]; }
+            """;
 
     private static LiteV1Api.Answer personFirms(String lambda) {
         String request = body(PERSON_FIRMS, lambda).replace(",\"context\":", ",\"runtime\":{\"_type\":"
