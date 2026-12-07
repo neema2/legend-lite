@@ -59,6 +59,7 @@ reads was that mistake. The census's numbers are of 2026-12-06, before A1 landed
 | 1.3 | **No fallbacks** | Census fallback rows neither refused by name nor ruled | 7 (F1, F3, F9a, F9b, F10a, F10b, F11) | **0**; the 4 kept by a ruling stay register rows and grow only on the user's word |
 | 1.4 | **No duplicated logic on the test road** | Planners of one test side; Java computing or converting values on the test road, unruled (census section 2) | 2 planners; 8 sites | **1 and 0** |
 | 1.5 | **The referee shapes neither the product nor the test runner** | Referee classes, branches and fields inside `core/` and `test-runner/` | 15 classes, 4 "do you record?" branches, 5 fields in run and result types, 2 places rendering DDL twice | **0**; the harness reaches the run through 1 hook called from 1 place |
+| 1.6 | **The same answer on every run** (added by the user, ~02:55Z, "Yes to both"; G10, determinism) | Answers whose order Pure defines but our SQL leaves undefined, per database | Not measured. First known case: on MariaDB, PCT channel B's five `zip` tests answer the right pairs in a varying order (fails on main in 3 of 4 runs) | **0** |
 
 ### Goal 2: editions as wrappers around a lean core ("one place, not 20 different ifs and checks")
 
@@ -68,7 +69,7 @@ reads was that mistake. The census's numbers are of 2026-12-06, before A1 landed
 | 2.2 | **The edition is set exactly once** | Places that name an edition to say which edition code is | 9: lite named in `Compiler` (3), `SpecCompiler` (2), `Typer` (1) and `server.LiteV1Planning` (1), most as default overloads; legend-engine named in `edge.ModelInput` (2) | **1**: the door table; 0 once projects declare their edition |
 | 2.3 | **Each edition's meaning is written in one place** | Classes defining an edition's rows | legend-engine: `EngineEditionRows`, `EngineComparisons`, `EngineCrossTypes`; legend-pure: `PureEditionRows`, `PureComparisons`, `PureCrossTypes` | **1 per edition** (lite's rows are the core's own) |
 | 2.4 | **Decisions needing facts after inlining and store resolution are made in one place** | Sites deciding by placement after the type-checker | Spread across the planner and resolver on main; B1b brought them to 6 picks in 3 classes | **1 pass**, if the venue-pass spike proves it; otherwise 0 |
-| 2.5 | **Nothing else branches on who is asking** | `OneSeamScoreboardTest`: calls from outside a hook's place, and flags | 166 and 4 | **0 and 0** |
+| 2.5 | **Nothing else branches on who is asking** | `OneSeamScoreboardTest`: calls from outside a hook's place, and flags. Always reported as two numbers, "deleted N, reclassified M" (the user, ~02:55Z, "Yes to both"): a site leaves the count by deleting code, or by a reclassification the user ruled, never silently | 166 and 4 | **0 and 0** |
 | 2.6 | **The product's SQL is lean** | The SQL size pins | Pinned | **No pin rises**: shrink-only |
 | 2.7 | **The product is fast** | Typing, planning and run time against main | Not measured. B1b typed about 13% slower and nothing caught it | **No build slower than main beyond the measured noise**; numbers when the speed measurement reports |
 
@@ -100,7 +101,7 @@ Every structural build also reports main code lines added and deleted, and delet
 
 ## What the user is asked
 
-1. **This page.** Are these twelve invariants, with their targets, the measure of the two goals?
+1. **This page.** Are these twelve invariants, with their targets, the measure of the two goals? (Ruled yes, ~02:45Z; 1.6 added ~02:55Z: thirteen.)
 2. **The one placement pass:** the venue-pass spike's result decides between it and B1b. That ruling comes with the
    result.
 3. **Speed budgets:** their numbers, when the measurement reports.

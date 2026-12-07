@@ -33,6 +33,9 @@ The orchestrator keeps it. A step's state changes here in the commit that change
   inside the core and the test runner, 0. Goal 2: 2.1 the edition read once; 2.2 set once; 2.3 one row table per
   edition; 2.4 one placement pass; 2.5 0 calls from outside a hook's place and 0 flags; 2.6 no SQL pin rises; 2.7 no
   build slower than main beyond the measured noise. Every report leads with these.
+- **Two more rulings** (the user, ~02:55Z, "Yes to both"): 2.5 is always reported as "deleted N, reclassified M"; and
+  invariant **1.6, the same answer on every run** (answers whose order Pure defines have an order in our SQL; target 0
+  undefined), MariaDB's `zip` order its first case. A measure-only spike started for it.
 
 ## What "done" means for each goal
 
