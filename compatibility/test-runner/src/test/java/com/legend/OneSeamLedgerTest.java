@@ -164,7 +164,9 @@ class OneSeamLedgerTest {
             // the presenter's; the harness's door table, whose parts are function values this measure does not see yet);
             // every other row is a hook to delete or fold into a seam, and every count above one is call sites to
             // collapse (the plan of record, section 0a)
-            Map.entry("com.legend.compiler.spec.CrossTypeRule", 10),
+            // 10 -> 9 (the placement-pass build's option (b), 2026-12-07: the placement pass's call, OutsideAStoreQuery ->
+            // CrossTypeRule.inBody, deleted; legend-pure's answer a fact of the door's comparison function, CrossTypesAsPure)
+            Map.entry("com.legend.compiler.spec.CrossTypeRule", 9),
             // (com.legend.compiler.spec.NativeDispatch$Routine, 1: the hook type deleted 2026-12-04, the one-edition
             // program's build 3, the user's "Okay we can delete the second PlanGen" -- no routine's value is staged; a
             // shrink)

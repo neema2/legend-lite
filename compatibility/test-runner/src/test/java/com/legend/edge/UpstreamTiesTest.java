@@ -274,7 +274,7 @@ class UpstreamTiesTest {
     }
 
     @Test
-    @DisplayName("a function written for Any: each compatibility door answers by the types its arguments have at the"
+    @DisplayName("a function written for Any: legend-pure's door and legend-engine's answer by the types its arguments have at the"
             + " call, as legend-pure does")
     void aFunctionWrittenForAnyAnswersByTheCallsTypesAtEachCompatibilityDoor() throws Exception {
         // the placement-pass build's option (b), 2026-12-07: legend-pure's cross-type answer is a fact of the door's
@@ -282,14 +282,15 @@ class UpstreamTiesTest {
         // rows where its code is typed. A body typed against Any sees no type: the call's own types decide it, at
         // legend-pure's door where the body is typed into the call, and at legend-engine's where its own Java runs the
         // body outside any store query (two types never equal, a membership across them finds nothing; answers.md,
-        // group D, run 2026-11-26)
+        // group D, run 2026-11-26). Not legend-engine's PCT door: it writes the program into a store query
+        // (->from(runtime)), where the comparison is the database's, legend-engine's meaning there
         Map<String, String> cases = new java.util.LinkedHashMap<>();
         cases.put("|u::alike(1, 1.0)", "Boolean false");
         cases.put("|u::alike(1, 'a')", "Boolean false");
         cases.put("|u::alike(2, 2)", "Boolean true");
         cases.put("|u::holds([1, 2], 2.0)", "Boolean false");
         cases.put("|u::holds([1, 2], 2)", "Boolean true");
-        for (Door door : UPSTREAMS) {
+        for (Door door : List.of(Door.LEGEND_PURE, Door.LEGEND_ENGINE)) {
             for (Map.Entry<String, String> e : cases.entrySet()) {
                 assertEquals(List.of(e.getValue()), answer(door, e.getKey()), door + " " + e.getKey());
             }

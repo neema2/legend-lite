@@ -17,6 +17,6 @@ public final class PlantedEditionRead {
 
     /** Legend-pure's edition, read on the caller's behalf, handed back as no edition. */
     public static Object pures() {
-        return Edition.PURE.toString();
+        return Edition.PURE;
     }
 }
