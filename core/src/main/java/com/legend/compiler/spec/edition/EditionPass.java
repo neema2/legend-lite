@@ -98,8 +98,9 @@ public final class EditionPass {
                 out.merge(v.name(), own, EditionPass::union);
             }
         }
-        for (TypedSpec k : n.children()) {
-            executedLets(k, bind, out);
+        java.util.List<TypedSpec> kids = n.children();
+        for (int i = 0; i < kids.size(); i++) {
+            executedLets(kids.get(i), bind, out);
         }
     }
 

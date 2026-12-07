@@ -605,9 +605,13 @@ public final class ExecuteChainAssembly {
      * exeCtx overload (f, mapping, runtime, exeCtx, extensions); null on
      * the others. Identified by the overload's SIGNATURE, never by shape. */
     public static @com.legend.base.Nullable TypedSpec executionContextArg(TypedNativeCall ec) {
-        return com.legend.model.FunctionId.of(com.legend.builtin.Pure.ROUTER_EXECUTE__FN_1__MAPPING_1__RUNTIME_1__EXECUTION_CONTEXT_1__EXTENSION_MANY).equals(ec.callee().id()) && ec.args().size() == 5
-                ? ec.args().get(3) : null;
+        return ec.args().size() == 5 && EXECUTE_WITH_A_CONTEXT.equals(ec.callee().id()) ? ec.args().get(3) : null;
     }
+
+    /** The execute that takes an execution context, its id made once (the placement-pass build, 2026-12-07: the one
+     *  placement pass asks {@link #executionContextArg} of every call, and the id was made on each ask). */
+    private static final com.legend.model.FunctionId EXECUTE_WITH_A_CONTEXT = com.legend.model.FunctionId.of(
+            com.legend.builtin.Pure.ROUTER_EXECUTE__FN_1__MAPPING_1__RUNTIME_1__EXECUTION_CONTEXT_1__EXTENSION_MANY);
 
     /** Whether the chain carries a {@code ->from()} of its OWN — on its
      * pipeline, not inside a lambda: a subquery spliced into a predicate

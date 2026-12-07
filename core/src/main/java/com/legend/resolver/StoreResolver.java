@@ -284,11 +284,10 @@ public final class StoreResolver {
             }
             assertNoStoreOnlyEscapees(stmt);
         }
-        // THE EDITION PASS, once per statement, between store resolution and lowering, on every road; then its escape
-        // check (the venue spike, 2026-12-07)
-        List<TypedSpec> decided = com.legend.compiler.spec.edition.EditionPass.settle(out, placementFacts, ctx);
-        decided.forEach(com.legend.compiler.spec.typed.Venue::assertPlaced);
-        return decided;
+        // THE PLACEMENT PASS, once per statement, between store resolution and lowering, on every road (the venue spike,
+        // 2026-12-07). It leaves no mark in what it walks; its escape check runs once, at lowering's entry
+        // (Lowerer.lower: the placement-pass build, here too until then), where a road that skipped it is refused
+        return com.legend.compiler.spec.edition.EditionPass.settle(out, placementFacts, ctx);
     }
 
     /** ENGINE ON-FORM post-pass (memory milestoning-onclause-seam): a

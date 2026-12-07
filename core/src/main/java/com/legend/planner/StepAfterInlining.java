@@ -102,8 +102,9 @@ public final class StepAfterInlining {
                 return;
             }
         }
-        for (TypedSpec c : n.children()) {
-            refuseAny(c, letPrefix);
+        List<TypedSpec> kids = n.children();
+        for (int i = 0; i < kids.size(); i++) {
+            refuseAny(kids.get(i), letPrefix);
         }
     }
 }

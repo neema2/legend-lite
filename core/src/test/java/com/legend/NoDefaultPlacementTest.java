@@ -23,17 +23,21 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * (ii) of that day, on invariant 4 of AGENTS.md: a call whose placement mark a rebuild dropped would be decided by the
  * one placement pass as placed inside a store query, a silent wrong answer). Read from the compiled classes of the
  * core's jars: in the store resolver, the planner, the inliner and the placement pass, a typed call
- * ({@code compiler.spec.typed.TypedNativeCall}) or slice ({@code TypedSlice}) is made only through its canonical
- * constructor, which states the placement, or a method that names it -- {@code mintedInside}, {@code placedAs},
- * {@code placedOutside} -- never through a constructor that defaults it. Pinned at 0, and bitten by a planted class
+ * ({@code compiler.spec.typed.TypedNativeCall}) is made only through a method that names its placement --
+ * {@code mintedInside}, {@code placedAs}, {@code placedOutside}, or a rewrite of a call that keeps it ({@code with},
+ * {@code calling}, {@code withChildren}) -- and a slice ({@code TypedSlice}) through its canonical constructor, which
+ * states the placement, or {@code mintedInside}; never through a constructor that defaults it. Pinned at 0, and bitten by a planted class
  * ({@link #theGuardBitesAPlantedDefault}).
  */
 @Tag("guardrail")
 class NoDefaultPlacementTest {
 
-    /** Each placed type, to the number of parameters of its canonical constructor (the one that states the placement). */
+    /** Each placed type, to the number of parameters of the one constructor that states the placement, or -1 where
+     *  none does: a call's placement shares its one component of notes with what its code wrote
+     *  ({@code TypedNativeCall.Notes}), so a constructor handed {@code c.written()} would drop it -- a call is made only
+     *  through the methods that name its placement. */
     private static final Map<String, Integer> CANONICAL = Map.of(
-            "com.legend.compiler.spec.typed.TypedNativeCall", 7,
+            "com.legend.compiler.spec.typed.TypedNativeCall", -1,
             "com.legend.compiler.spec.typed.TypedSlice", 6);
 
     /** The packages after the type-checker, held whole. */
