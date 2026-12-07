@@ -51,14 +51,14 @@ with two bite tests (a planted holder and a planted call).
 The `CodeShapeGuardrailTest` allowlist row `StoreResolver.settled` became `StoreResolver.placementFacts` (renamed, not
 added).
 
-**Main code against main `836bd31e`: +627 -194.**
+**Main code against main `836bd31e`: +631 -196.**
 
 | Part | Lines |
 |---|---|
 | The spike's own commits | +317 -42 |
-| This build | +351 -193 |
+| This build | +355 -195 |
 | of which option (ii), no default placement (79 sites converted, one line each) | +107 -81 |
-| of which the notes record and the speed fixes | +95 -40 |
+| of which the notes record and the speed fixes | +100 -43 |
 
 Why it grows: it adds a stage.
 - The pass (`EditionPass`, 131 lines, a third of them javadoc).
@@ -68,7 +68,7 @@ Why it grows: it adds a stage.
 The deletion it pays for is in the guards' numbers above. Five calls that decided where code runs became marks, and one
 pass decides them. The resolver's own refusal of a plan handle is deleted.
 
-Tests: +509 -20. The two new guards and their plants, and the spike's ported tests.
+Tests: +512 -20. The two new guards and their plants, and the spike's ported tests.
 
 **Speed** (the stress corpus, 5,798 cases ok in every run, allocated bytes per stage, against main `836bd31e`; the
 method of `docs/records/speed-baselines-2026-12-07/RESULTS.md` section 6):
@@ -103,7 +103,10 @@ does not touch: the container's noise (RESULTS.md section 2 found the same).
 
 ## Done
 
-All on the final commit. One invocation of every target below; the results are in the commit that carries this record.
+On the final code commit, `57e53f83`: one invocation of every target below, 72 targets, 71 pass. The one red target is
+`//compatibility/test-runner:guardrails`, red only on the two ruled tests above. The speed numbers above were measured on
+`93a06e5c`. The final commit after it changes no allocation: the one predicate asks `routineOf` again, with no
+`Optional` chain, and a test gets its stand-in value.
 
 | Check | Result |
 |---|---|
@@ -113,7 +116,7 @@ All on the final commit. One invocation of every target below; the results are i
 | PCT channel B (`//pct:pct_channel_b`: the five DuckDB suites at the legend-engine door and at lite's, its ledger, the twice guard, the route tests) | pass |
 | `//core:core_tests`, `//core:edge_tests`, `//test-runner:runner_tests`, `//compatibility/test-runner:tests` | pass |
 | `//core:guardrails`, `//core:census`, `//core:guardrails_edge`, `//test-runner:guardrails` | pass |
-| `//compatibility/test-runner:guardrails` | 331 of 333; the two reds are the ruled ones above |
+| `//compatibility/test-runner:guardrails` | 331 of 333; the two reds are the ruled ones above (measured on the final commit: `CrossTypeRule` 11, pinned 10; `EditionRows` 29, pinned 26; the new chain end `OutsideAStoreQuery#call`) |
 | B1b's ported tests: `PureMeaningEngineTest`'s generic-body test, `EngineTestsStyleTest`'s flag tests, `LitesCodeWritesNoEditionAnswerTest`, `EngineToOneOfNothingTest`, `FunctionBodyScopeIdTest` | pass |
 
 **No test's expected answer changed.** The five tests the refusal's move first broke end with main's answers, unedited:
