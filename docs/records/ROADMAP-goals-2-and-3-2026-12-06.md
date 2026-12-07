@@ -203,6 +203,27 @@ The orchestrator keeps it. A step's state changes here in the commit that change
 ## What "done" means for each goal
 
 
+- **The user's rulings of 2026-12-07 ~10:20Z, on the six questions of the map of the 140** ("Okay on the 6", to the
+  orchestrator's answers to the user's questions on each):
+  1. The result writer: its plumbing (columns, batch, end) is the product's, the same for every asker; each door's
+     CHOICE of writer becomes ONE presenter decision per door (legend-engine's 4 choices in `PureV1Routes` and
+     `TestDataRoutes` to 1). A real change, folded into the goal-2 deletions build (its item 7).
+  2. The cross-type rule as edition rows: "yes ... if that actually works? Are we guessing or we know?" -- not known; a
+     one-day spike first (held: the user interrupted its start, ~10:22Z).
+  3. The harness's one entry is the Pure test runner; the test door takes nothing harness-specific (a build; the
+     service tests need an entry that takes a program).
+  4. No harness record in the test plan: its two records (`EffectTexts`, `RefereeLoad`) are the referee's, deleted
+     with the referee's rebuild (invariant 1.5).
+  5. No verdict row for a body ending in an assert ("hopefully just not needed"), with B4.
+  6. "Which doors a server serves" is an allowed place, and its 6 calls become ONE at startup (the provider asked once
+     for the mounted modules, each with its prefix and routes as data). Folded into the deletions build (its item 8).
+- **Spike 27 reported** (`claude/spike-g1-assert-as-product-f4703r` 32e8782f; its REPORT.md): every assert's condition
+  a product statement under both judges; main code -5,082 net (VerdictSql, DatabaseJudge, DatabaseAsserts,
+  VerdictBatch deleted); the equality ledger 13,691 -> 10,783; no PCT B or corpus verdict moved; 113 PCT B tests
+  refused by name (TdsEquivalent 89, AssertError 22, InstanceOf 2) -- the user: "We can't have that right?": it lands
+  only at 0 refused; three product defects exposed. Judge statements 2,636 -> 6,016; measuring next: the values read
+  only when the condition fails or raises (exec's planned branches). Asked of the user: one core-contract member,
+  `tdsEquivalentOf`, for the 89.
 - **The user's rulings of 2026-12-07 ~09:40Z:**
   - 20: "Yes on 20". F1, F2 and F4 carry the query's sort into the list or text they gather; the lean-SQL size pins
     rise by what that costs (about 15-25 characters a sorted list), in the build that lands it.
