@@ -10,6 +10,7 @@ filegroup(
         "bazel-retry.sh",
         "flaky-report.sh",
         "lane-flags.sh",
+        "net-bytes.sh",
         "repack.sh",
     ],
     visibility = ["//tools/guards:__pkg__"],
