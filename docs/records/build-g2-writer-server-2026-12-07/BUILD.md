@@ -42,36 +42,41 @@ Ruling 6, at the place SERVER (`com.legend.server.LegendHttpServer`, the calls a
 2. `LegendHttpServer#<init> -> LegendHttpServer$Mount.routes`
 3. `LegendHttpServer$ModuleHandler#handle -> LegendHttpServer$Routes.answer`
 
-Ruling 1, `ResultSink` a product LAYER (31 sites; the map's group resultsink-layer-ruling, less the 2 the PlanStyle
-build already deleted):
-4. `result.Output#told -> ResultSink.answers`
-5. `result.Batcher#start -> ResultSink.columns`
-6. `result.Batcher#row -> ResultSink.batch`
-7. `result.Batcher#end -> ResultSink.batch`
-8. `result.Batcher#end -> ResultSink.end`
-9. `exec.ProgramRunner$Through#answers -> ResultSink.answers`
-10. `exec.ProgramRunner$Through#columns -> ResultSink.columns`
-11. `exec.ProgramRunner$Through#batch -> ResultSink.batch`
-12. `exec.ProgramRunner$Through#end -> ResultSink.end`
-13. `testexec.TestRunner$Moved#batch -> ResultSink.batch`
-14. `testexec.TestRunner$Moved#end -> ResultSink.end`
-15. `exec.PlanRunner$Streamed#row -> Batcher.start`
-16. `exec.PlanRunner$Streamed#end -> Batcher.start`
-17. `exec.PlanRunner$Streamed#row -> Batcher.row`
-18. `exec.PlanRunner$Streamed#end -> Batcher.end`
-19. `result.HostRows#stream -> Batcher.start`
-20. `result.HostRows#stream -> Batcher.row`
-21. `result.HostRows#stream -> Batcher.end`
-22. `testexec.TestRunner#run -> Output.writerFor`
-23. `exec.ProductRun#run -> Output.writerFor`
-24. `testdoor.TestExecution#runBody -> TestRunner.run`
-25. `testdoor.TestExecution#runFixture -> TestRunner.run`
-26. `testdoor.TestExecution#runProgram -> TestRunner.runOpening`
-27-31. `Execution#run -> ProductRun.run` (4 overloads) and `Execution#runOnProjectDatabases ->
-    ProductRun.onProjectDatabases` (the guard measures 9 sites of the front door across the overloads; the
-    measured list is the scoreboard report's, `one-seam-scoreboard.txt`)
+Ruling 1, `ResultSink` a product LAYER (31 sites: its 42 method-level sites less the 11 still counted; the map's
+group resultsink-layer-ruling read 32 at its commit, before the PlanStyle build deleted the styled overloads):
+4. `result.Output#told:69 -> ResultSink.answers`
+5. `result.Batcher#end:65 -> ResultSink.batch`
+6. `result.Batcher#end:67 -> ResultSink.end`
+7. `result.Batcher#start:43 -> ResultSink.columns`
+8. `result.Batcher#row:53 -> ResultSink.batch`
+9. `exec.ProgramRunner$Through#columns:191 -> ResultSink.columns`
+10. `exec.ProgramRunner$Through#batch:196 -> ResultSink.batch`
+11. `exec.ProgramRunner$Through#end:201 -> ResultSink.end`
+12. `exec.ProgramRunner$Through#answers:186 -> ResultSink.answers`
+13. `testexec.TestRunner$Moved#end:399 -> ResultSink.end`
+14. `testexec.TestRunner$Moved#batch:392 -> ResultSink.batch`
+15. `exec.PlanRunner$Streamed#row:297 -> Batcher.row` (through an instance wrapper)
+16. `result.HostRows#stream:59 -> Batcher.row` (through an instance wrapper)
+17. `exec.PlanRunner$Streamed#row:295 -> Batcher.start` (through an instance wrapper)
+18. `exec.PlanRunner$Streamed#end:303 -> Batcher.start` (through an instance wrapper)
+19. `result.HostRows#stream:44 -> Batcher.start` (through an instance wrapper)
+20. `exec.PlanRunner$Streamed#end:305 -> Batcher.end` (through an instance wrapper)
+21. `result.HostRows#stream:61 -> Batcher.end` (through an instance wrapper)
+22. `exec.ProductRun#run:56 -> Output.writerFor` (through a forwarder, an instance wrapper)
+23. `Execution#runOnProjectDatabases:78 -> ProductRun.onProjectDatabases` (through a static wrapper)
+24. `Execution#runOnProjectDatabases:97 -> ProductRun.onProjectDatabases` (through a static wrapper)
+25. `Execution#run:46 -> ProductRun.run` (through a static wrapper)
+26. `Execution#run:117 -> ProductRun.run` (through a static wrapper)
+27. `Execution#run:55 -> ProductRun.run` (through a static wrapper)
+28. `Execution#run:67 -> ProductRun.run` (through a static wrapper)
+29. `Execution#run:106 -> ProductRun.run` (through a static wrapper)
+30. `Execution#runOnProjectDatabases:88 -> ProductRun.onProjectDatabases` (through a static wrapper)
+31. `testexec.TestRunner#run:104 -> Output.writerFor` (through a forwarder, an instance wrapper)
+32. `testdoor.TestExecution#runFixture:107 -> TestRunner.run` (through a static wrapper)
+33. `testdoor.TestExecution#runBody:100 -> TestRunner.run` (through a static wrapper)
+34. `testdoor.TestExecution#runProgram:49 -> TestRunner.runOpening` (through a static wrapper)
 
-(The guard measures the 31 as the method-level list less the 11 below; the numbering above follows the map's rows.)
+(The guard's measured list, `one-seam-scoreboard.txt`, at this head; lines are the merged tree's.)
 
 **Still counted (11), named in the guard (`RULED_LAYERS`), until their builds:** the walk's cardinality holder
 `testexec.SideShapes$Cardinality` (answers, columns, batch, end), the body run's sink that wraps it
