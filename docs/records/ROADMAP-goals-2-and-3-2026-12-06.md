@@ -203,6 +203,23 @@ The orchestrator keeps it. A step's state changes here in the commit that change
 ## What "done" means for each goal
 
 
+- **The user's rulings of 2026-12-07 ~09:30Z:**
+  - G: "Okay so throw on message form in engine mode? I'm okay with that". The backfill build writes its register row.
+  - H: "From() okay". A test body's top-level `from()` runs as a query at every door; the backfill build writes its row.
+  - 19: "it should let users write those but assert should not be allowed on those ... Isn't that what we did for
+    others? ... Tests for 19 and 20 can use hassameelement". The equality rule of 2026-11-27 applied to (a) a written
+    table under limit (defined: written order), a limit without a sort over a database table (which rows, not only
+    their order, is undefined: a sort is the only fix), (b) a join (undefined), (c) a group's list (undefined) and a
+    group's joined text (refused unless sorted). Lite's edition only. Measured first: session_0195rQEkNqDta8MPMS5YcFPF,
+    `claude/spike-g1-order-rule-f4703r`.
+  - 20: asked "Same for 20?". Answered: no, 20 is a query that asks for an order and lite's SQL drops it (a wrong
+    answer); the size pins rise. Open.
+  - 21: asked "are these our own tests?". Answered: yes, the combined assert statement's; deleted with 23.
+  - 23: asked "why not fix product?". Answered: deleting the test-only shortcut is the product side; product batching
+    (per database, days) only if the cloud lanes slow. Open.
+  - 24: asked "we can just hardcode true? What if assert doesn't pass". Answered: an assert raises or answers true; the
+    constant follows the check. Goes into the build.
+  - 26: "26 okay".
 - **The user's rulings of 2026-12-07 ~09:20Z, on decisions 18-27** (the user's words in quotes):
   - 18: "18 okay". The three ladder pins of the database judge's DuckDB SQL (r06, r11, r12) rise +89 each.
   - 19a: "I thought in lite we refuse with no order". Answered: lite refuses a `limit` with no sort only for a shared
