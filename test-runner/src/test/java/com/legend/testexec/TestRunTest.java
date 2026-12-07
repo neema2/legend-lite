@@ -436,7 +436,7 @@ final class TestRunTest {
                 List.of(group(fused(FUSED))), List.of());
         TestPlan plan = new TestPlan(List.of(), List.of(
                 new TestPlan.Branch(condition, List.of(oneVerdict("then@1", "SELECT 1 AS value"), inner),
-                        List.of(oneVerdict("else@1", "SELECT 2 AS value")))), TestPlan.Judge.HOST, Map.of(),
+                        List.of(oneVerdict("else@1", "SELECT 2 AS value")))), TestPlan.Judge.HOST,
                 false, target, FACTS);
         String json = TestPlanJson.write(plan);
         assertEquals(plan, TestPlanJson.read(json), "the plan read back differs");
