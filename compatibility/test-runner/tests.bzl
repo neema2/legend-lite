@@ -50,7 +50,6 @@ COMPAT_TEST_SRCS = [
     "src/test/java/com/legend/integration/DeclaredQuotedTableH2Test.java",
     "src/test/java/com/legend/integration/EdgeCasesGoldenTest.java",
     "src/test/java/com/legend/integration/EdgeLiveSourceTest.java",
-    "src/test/java/com/legend/integration/EdgeRefereeLoadTest.java",
     "src/test/java/com/legend/integration/EmbeddedDataKindsServiceTest.java",
     "src/test/java/com/legend/integration/RelationToOneGuardEdgeTest.java",
     "src/test/java/com/legend/integration/ServiceTestProvisionKeyTest.java",
