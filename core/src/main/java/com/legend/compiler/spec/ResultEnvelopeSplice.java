@@ -683,7 +683,7 @@ public final class ResultEnvelopeSplice {
             if (f.planned()) {
                 TypedSpec root = plainExtentRoot(fr.source());
                 if (root != null) {
-                    return new TypedFrom(root, fr.context(), true, f.cteName(), fr.info());
+                    return fr.withSource(root, fr.info()).withExtentFrame(java.util.Objects.requireNonNull(f.cteName()));
                 }
             }
             return fr.withExecutedExtent();
@@ -703,5 +703,14 @@ public final class ResultEnvelopeSplice {
         return n instanceof com.legend.compiler.spec.typed.TypedGetAll g
                 && g.milestoning().isEmpty() && !g.versionSweep() && !g.forEachDate()
                 ? g : null;
+    }
+
+    /** PURE'S WHOLE RESULT of an execute(...) a program answers (piece 2(b), the user's decision 2, 2026-12-06): the
+     *  frame {@code view}'s rows as its values, and its one activity, {@code activitySql} with the answering statement's
+     *  trace stamp {@code stamp} as its comment, typed as the execute call {@code ec} is ({@code Result<...>[1]}). The
+     *  compiler mints the node (Invariant 7); the planner decides where it stands ({@code planner.ProductStatements}). */
+    public static com.legend.compiler.spec.typed.TypedResultValue wholeResult(View view, TypedNativeCall ec,
+            String activitySql, String stamp) {
+        return new com.legend.compiler.spec.typed.TypedResultValue(view.chain(), activitySql, stamp, ec.info());
     }
 }

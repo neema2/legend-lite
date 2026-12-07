@@ -1617,11 +1617,14 @@ class AssertBarTest {
                     com.legend.testplan.PlanningOptions.JudgeMode.DATABASE);
             assertTrue(json.contains("not one literal"), "a joined JSON golden refused by name: " + json);
         }
+        // the host judge's plan, named (2026-12-06, when the default became both): the folded join is a fact of the host's
+        // plan; each judge's outcome is asserted above
+        ExecuteOptions host = ExecuteOptions.NONE.withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.HOST);
         String compared = com.legend.testexecutionplan.TestPlanJson.write(Program.plan(model,
-                "{|assertEquals('ab', 'a' + 'b')}", StorelessRuntime.RUNTIME, ExecuteOptions.NONE));
+                "{|assertEquals('ab', 'a' + 'b')}", StorelessRuntime.RUNTIME, host));
         assertTrue(!compared.contains("\"folded\":true"), "a compared join is no joined constant: " + compared);
         String messaged = com.legend.testexecutionplan.TestPlanJson.write(Program.plan(model,
-                "{|assertEquals('ab', 'a' + 'c', 'got ' + 'it')}", StorelessRuntime.RUNTIME, ExecuteOptions.NONE));
+                "{|assertEquals('ab', 'a' + 'c', 'got ' + 'it')}", StorelessRuntime.RUNTIME, host));
         assertTrue(messaged.contains("\"folded\":true"), "a caller's message keeps its join: " + messaged);
     }
 

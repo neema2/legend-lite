@@ -13,7 +13,7 @@ load("//tools/junit:defs.bzl", "junit_test")
 load("//tools/guards:defs.bzl", "guards_package")
 load("//tools/jars:defs.bzl", "file_list", "java_jars")
 load("//core:layers.bzl", "core_layer_queries")
-load(":runner_tests.bzl", "TEST_RUNNER_TEST_SRCS", "judged_packages", "runner_test_classes", "runner_test_packages")
+load(":runner_tests.bzl", "TEST_RUNNER_TEST_SRCS", "runner_test_classes", "runner_test_packages")
 
 package(default_visibility = ["//visibility:private"])
 
@@ -365,40 +365,9 @@ _LANES = ["sqlite", "h2"]
     visibility = ["//core:__pkg__", "//gates:__pkg__"],
 ) for lane in _LANES]
 
-# THE JUDGE MATRIX (the asserts-as-plan-nodes program, step 7, 2026-11-04; core/BUILD.bazel's): each package's test
-# runner classes again under the database judge alone and under BOTH (testing.Program reads -Dlegend.test.judge).
-# Linux only in CI for cost (the host's run is every platform's).
-_JUDGED_PACKAGES = judged_packages()   # one list: core's core_tests_judges suite names these targets by it
-
-[junit_test(
-    name = "runner_tests_" + p + "_judge_" + judge.lower(),
-    memory_mb = _MEMORY_MB,
-    jvm_flags = ["-Dlegend.test.judge=" + judge],
-    size = "large" if p in _LARGE else "medium",
-    select = runner_test_classes([p]) + ["--exclude-classname=.*CorpusDifferentialTest"],
-    exclude_tags = _EXCLUDED_TAGS,
-    tags = ["ci-linux-only"],
-    runtime_deps = [
-        ":runner_tests_lib",
-        "//core:drivers",
-    ],
-    visibility = ["//core:__pkg__"],
-) for p in _JUDGED_PACKAGES for judge in ["DATABASE", "BOTH"]]
-
-[junit_test(
-    name = "runner_tests_root_judge_" + judge.lower(),
-    memory_mb = _MEMORY_MB,
-    jvm_flags = ["-Dlegend.test.judge=" + judge],
-    size = "medium",
-    select = runner_test_classes([], root_besides = runner_test_packages()),
-    exclude_tags = _EXCLUDED_TAGS,
-    tags = ["ci-linux-only"],
-    runtime_deps = [
-        ":runner_tests_lib",
-        "//core:drivers",
-    ],
-    visibility = ["//core:__pkg__"],
-) for judge in ["DATABASE", "BOTH"]]
+# (THE JUDGE MATRIX, runner_tests_<package>_judge_{database,both} and runner_tests_root_judge_*: deleted 2026-12-06,
+# the user's "Flip / CI - okay" -- lite's own tests take both judges by default, so runner_tests is the two judges' run;
+# docs/records/build-both-judges-2026-12-06/BUILD.md)
 
 # THE EQUALITY MEASUREMENT (step 6.0 of the edition program, tools/equality-measure/README.md; //core's until step 9's
 # S6, 2026-11-30 -- it runs Pure test bodies through the test door): every collected assert body as written and as its

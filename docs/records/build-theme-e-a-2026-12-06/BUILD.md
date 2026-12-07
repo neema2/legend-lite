@@ -241,3 +241,64 @@ count, marked "COUNTED UNTIL DELETED". It is deleted by its own build, based on 
 - `EngineTablePlacementTest`: the orphan javadoc and the stale comments are cleared. The AS_PURE `toOne` case is named
   for what it pins: the same SQL.
 - `EngineFloatTextRowTest`: line 68.
+
+## For the user's decision (2026-12-07, put in place with `main`'s merge, `3b336f7c`)
+
+Four things this build brings to the user. Each is in this section in full; the sections above say how each was found.
+
+**1. Four edition-reads ledger pins move up, by counting reads that already existed, never by adding one.** The
+ledgers (`EditionReadsLedgerTest`, `SystemEditionReadsLedgerTest`) had not counted the calls into
+`compiler.spec.edition.OutsideAStoreQuery` and `OfTheDatabase`, nor the test plan's read of the equality function's
+name. B1a made the two classes carriers, and `SpecCompiler.equalityFunction` a carrier member, so the ledgers count
+them:
+
+| Pin | Before | After | Why |
+|---|---|---|---|
+| Core, all sites | 64 | 70 | -1 deleted (`SpecCompiler -> CrossTypeRule.AS_WRITTEN`), +7 newly counted |
+| Core, outside the compiler package | 35 | 39 | +4 newly counted |
+| Core, the compiler package's own | 29 | 31 | -1 deleted, +3 newly counted |
+| System rows | 52 | 53 | +1 newly counted |
+
+The eight newly counted sites, each present on `main` before B1a (checked by `git grep` at `0d595e79`: the same calls,
+the same count per file). Lines are as of this merge:
+- `core/src/main/java/com/legend/resolver/ClassSources.java:245`: `OutsideAStoreQuery.all`
+- `core/src/main/java/com/legend/resolver/ClassSources.java:247`: `OutsideAStoreQuery.node`
+- `core/src/main/java/com/legend/resolver/StoreResolver.java:3111`: `OutsideAStoreQuery.all`
+- `core/src/main/java/com/legend/planner/BodyPlanner.java:75`: `OfTheDatabase.settle`
+- `core/src/main/java/com/legend/compiler/spec/UserCallInliner.java:255`: `OutsideAStoreQuery.placedAlike`
+- `core/src/main/java/com/legend/compiler/spec/UserCallInliner.java:363`: `OutsideAStoreQuery.node`
+- `core/src/main/java/com/legend/compiler/spec/UserCallInliner.java:420`: `OutsideAStoreQuery.node`
+- `test-runner/src/main/java/com/legend/testplan/TestPlanner.java:242`: `SpecCompiler.equalityFunction`, the system rows
+
+The 20 core and 5 system rows of `database.PlanStyle` are `main`'s own, unchanged, and counted until PlanStyle is
+deleted. That is the user's ruling, "agree on b - lets delete the code and remove that  from going through all the
+pipleine at all!", quoted beside them. B1b moves the 8 newly counted calls into the type-checker.
+
+**2. One failure's wording moves.** In `ServiceTestRunner` (N6), a legend-engine service test whose private session
+fails to OPEN now reads "execute: <message>". On `main` that failure was thrown to the suite's loop: "harness: <class>:
+<message>". A service query that fails to type keeps `main`'s "execute: " wording.
+
+**3. A follow-up, `main`'s answer, not changed here: the message form of `toOne` over a `[0..1]` operand inside a store
+query.** In legend-engine's edition, `toOne(values, 'message')` of an operand typed `[0..1]` is `toOneAsTheDatabase` on
+`main` (its row, unchanged since L4). An empty one answers NULL. legend-engine has no SQL translation for the message
+form ("No SQL translation exists", `pureToSQLQuery.pure:2892`) and refuses it. A `[*]` or `[1]` operand is Pure's
+`toOne` (pinned by `EngineToOneOfNothingTest.theMessageFormOfAToOneThatIsNotTypedZeroOrOne_isPuresToOne`).
+
+**4. S384's proposed wording** (`docs/SEMANTICS_REGISTER.md`, the row at :260, stale since L4; not edited here). For the
+part of the row's lite column about legend-engine's door:
+
+> At legend-engine's door, a `toOne()` inside a store query is legend-engine's edition's `toOneAsTheDatabase`, for
+> every operand, whatever its typed multiplicity (`EngineEditionRows`; legend-engine's `processNoOp`, registered for
+> `toOne_T_MANY__T_1_` by function, `pureToSQLQuery.pure:10793`, 4.145.0). The database writes no check there, so an
+> operand that reads nothing answers legend-engine's `null`: one that is always empty, a filtered to-many, a navigation
+> over an outer join, a qualified property's or a constraint's body (`EngineToOneOfNothingTest`, on H2). An operand
+> always empty is its SQL null (`processValue`, `:714`). Outside a store query it is Pure's own `toOne`, which raises,
+> as legend-engine's own Java does. Still lite's raise at that door: a literal list of two or more (legend-engine
+> refuses it at planning with legend-pure's sentence, the oracle's `raise.toOneOverMany`). The message form,
+> `toOne(values, message)`, has no SQL translation in legend-engine (`:2892`). Inside a store query lite types it as
+> Pure's `toOne` for a `[*]` or `[1]` operand, and as `toOneAsTheDatabase` for a `[0..1]` one, which answers `null`
+> where legend-engine refuses: item 3 above.
+
+**Also fixed with the merge:** `edge/EngineCrossTypes.java`, the class B1a's route (c) added, is registered in
+`JavaEvalLedgerTest`'s funnel class register with its tenet argument. The PlanStyle build found `//core:census` red on
+`theFunnelPackagesAreClosedRegisters` on B1a's base.

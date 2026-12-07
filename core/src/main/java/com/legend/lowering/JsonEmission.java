@@ -107,6 +107,36 @@ final class JsonEmission {
     }
 
 
+    /**
+     * PURE'S WHOLE RESULT of an execute(...) ({@link com.legend.compiler.spec.typed.TypedResultValue}; piece 2(b), the
+     * user's decision 2, 2026-12-06): ONE statement over the query's rows answering one JSON object, built by the
+     * database -- {@code {"values": [{"col": value, ...}, ...], "activities": [{"sql": ..., "comment": ...}]}}. The
+     * values are the rows as key-value objects (the product's toJSON vocabulary, {@link #columns}: numbers and booleans
+     * bare, strings and dates quoted, a NULL cell null; {@code []} when the query answers none); the one activity the SQL
+     * lite runs for the query and its comment, the answering statement's trace stamp (a plan parameter, bound when the
+     * plan runs). No timing (register row S486).
+     */
+    static SqlQuery resultValue(Lowerer lw, com.legend.compiler.spec.typed.TypedResultValue rv) {
+        String alias = "_lq";   // the wrapper select's own scope — no collision possible
+        SqlSelect rel = lw.relation(rv.values());
+        Columns c = columns(rel, rv.values(), alias, false);
+        SqlExpr rows = new SqlExpr.Call(SqlFn.COALESCE, List.of(
+                new SqlExpr.JsonArrayAgg(new SqlExpr.JsonObject(c.rowObject())),
+                new SqlExpr.Cast(new SqlExpr.StringLit("[]"), SqlType.Scalar.JSON, SqlExpr.Reason.CARRIER)));
+        SqlExpr activity = new SqlExpr.JsonObject(List.of(
+                new SqlExpr.StringLit("sql"), new SqlExpr.StringLit(rv.activitySql()),
+                new SqlExpr.StringLit("comment"), lw.boundPlanParam(rv.stamp())));
+        SqlExpr envelope = new SqlExpr.JsonObject(List.of(
+                new SqlExpr.StringLit("values"), rows,
+                new SqlExpr.StringLit("activities"), new SqlExpr.JsonArray(List.of(activity))));
+        return new SqlSelect(
+                List.of(new SqlSelect.Projection(
+                        new SqlExpr.Cast(envelope, PureSql.type(Type.Primitive.STRING), SqlExpr.Reason.CARRIER),
+                        "value", new com.legend.sql.OutputCol("value", PureSql.type(Type.Primitive.STRING), false))),
+                false, new SqlSource.Subselect(rel, alias, null), null, List.of(),
+                null, null, List.of(), null, null, List.of());
+    }
+
     /** A relation's columns as the product's toJSON vocabulary writes them: the column metadata (with
      *  {@code metaType} for the bare toJSON document), each row's cells and its key-value object. */
     private record Columns(List<SqlExpr> colMeta, List<SqlExpr> cells, List<SqlExpr> rowObject) {

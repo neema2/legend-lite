@@ -43,7 +43,7 @@ class MixedRunRefusalTest {
     @Test
     void eachStyleWithItsOwnHookRuns() throws Exception {
         run(ExecuteOptions.NONE, com.legend.testing.Lean.Door.LITE, NoEdgeRun.NONE);
-        run(ExecuteOptions.NONE.withStyle(com.legend.edge.PureText.EDGE_CONNECTION), com.legend.testing.EdgeDoors.PURE,
+        run(ExecuteOptions.NONE.withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.HOST).withStyle(com.legend.edge.PureText.EDGE_CONNECTION), com.legend.testing.EdgeDoors.PURE,
                 com.legend.compat.AppealRun.with(null));
     }
 }

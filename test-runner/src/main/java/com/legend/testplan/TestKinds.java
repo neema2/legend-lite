@@ -147,12 +147,8 @@ final class TestKinds implements ProgramKinds {
         return true;
     }
 
-    /** A test body's last statement answers as the walk answered it (M5): no value as no row, a handle as no value, an
-     *  {@code execute(...)}'s frame as its rows; an effect no kind planned refused in the test door's words. */
-    @Override
-    public boolean answersAsATest() {
-        return true;
-    }
+    // (answersAsATest, the planner's question whether this program's last statement answered as a test body's:
+    // deleted by piece 2(b), 2026-12-06 -- one rule answers every program's last statement)
 
     /** A statement reading the system metamodel store alone, in a program whose target is the user's: the graph's
      *  system database beside it (per-statement routing, the walker-deletion program, 2026-11-03). */
@@ -362,6 +358,10 @@ final class TestKinds implements ProgramKinds {
         throw new NotImplementedException(kind.what() + " on the test door's program road: not"
                 + " planned yet (the test-is-the-product plan's " + step + ")");
     }
+
+    // (openAnswer, a test's last handle and last execute(...) answered as on main while the user's decisions 4 and 2
+    // were open: deleted when they were ruled, 2026-12-06 -- a handle is refused wherever its answer is read, and a last
+    // execute(...) answers Pure's whole Result, each the planner's one rule on every road)
 
     /**
      * A FRAME bound by a let (D15, B10, decision 1; the test-is-the-product plan's M3f): {@code let r =
@@ -647,8 +647,8 @@ final class TestKinds implements ProgramKinds {
             boolean dropsAndCreates = effect == NativeFn.Effect.DROP_AND_CREATE_TABLE_IN_DB
                     || effect == NativeFn.Effect.DROP_AND_CREATE_SCHEMA_IN_DB;
             TypedSpec value = statement instanceof TypedLet l ? l.value() : statement;
-            program.add(ProductStatements.asATestAnswers(dropsAndCreates ? ProductStatements.scalar("Boolean", "true")
-                    : ProductStatements.scalar(value.info().type().typeName(), null)));
+            program.add(dropsAndCreates ? ProductStatements.scalar("Boolean", "true")
+                    : ProductStatements.scalar(value.info().type().typeName(), null));
         }
     }
 
