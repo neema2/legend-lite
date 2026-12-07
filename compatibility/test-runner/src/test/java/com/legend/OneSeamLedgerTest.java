@@ -196,7 +196,9 @@ class OneSeamLedgerTest {
             // a down move)
             Map.entry("com.legend.result.ResultSink", 5),
             Map.entry("com.legend.server.LegendHttpServer$Mount", 1),
-            Map.entry("com.legend.server.LegendHttpServer$Routes", 3),
+            // 3 -> 2 (2026-12-07, the one-seam goal's deletes build, item 3: the server's read of the rawPath flag deleted
+            // with it; a shrink)
+            Map.entry("com.legend.server.LegendHttpServer$Routes", 2),
             Map.entry("com.legend.server.LiteV1Api$Models", 6),
             Map.entry("com.legend.server.LiteV1Api$Runner", 0),
             Map.entry("com.legend.server.LiteV1Planning$Runner", 2),
@@ -249,7 +251,7 @@ class OneSeamLedgerTest {
             "com.legend.compiler.spec.edition.EditionRows#edition",
             "com.legend.compiler.spec.edition.EditionRows#impossibleCastIsTheDatabases",
             // (com.legend.planner.Edition#typedIn: deleted build 4 of the one-edition program, 2026-12-04 with the interface; a down move)
-            "com.legend.server.LegendHttpServer$Routes#rawPath",
+            // (com.legend.server.LegendHttpServer$Routes#rawPath: gone 2026-12-07, the one-seam goal's deletes build, item 3 (server-rawpath-flag): every module is handed the request's URI and reads the raw or the decoded path it needs, Routes#answer(method, uri, body); the flag the server branched on is deleted; a shrink)
             // (the dialects' twelve capability questions, AnsiSqlRenderer's four and SqlDialect's eight: no longer a
             // hook's with the setup-SQL build, 2026-12-05, the dialects no hook since the harness's subclasses went; a down move.
             // They are each database's own facts, asked of the product's dialect)

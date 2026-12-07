@@ -1527,7 +1527,9 @@ class OneSeamScoreboardTest {
             // styled overloads of Execution#run and #runOnProjectDatabases, each a caller of the writer, deleted
             Map.entry("com.legend.result.ResultSink", c(42, 42, 42, 0, 42, 0, 0)),
             Map.entry("com.legend.server.LegendHttpServer$Mount", c(1, 1, 1, 0, 0, 1, 2)),
-            Map.entry("com.legend.server.LegendHttpServer$Routes", c(3, 3, 3, 0, 0, 3, 2)),
+            // 3 -> 2 raw, method level, ruled and at its place (2026-12-07, the one-seam goal's deletes build, item 3: the
+            // server's read of the rawPath flag, ModuleHandler#handle, deleted with the flag; a shrink)
+            Map.entry("com.legend.server.LegendHttpServer$Routes", c(2, 2, 2, 0, 0, 2, 2)),
             Map.entry("com.legend.server.LiteV1Api$Models", c(7, 7, 7, 1, 0, 3, 3)),
             Map.entry("com.legend.server.LiteV1Api$Runner", c(0, 0, 0, 0, 0, 0, 0)),
             Map.entry("com.legend.server.LiteV1Planning$Runner", c(2, 2, 2, 1, 0, 0, 0)),
@@ -1553,9 +1555,11 @@ class OneSeamScoreboardTest {
     // 320 -> 318, method level 317 -> 315, layer 257 -> 255 -- ResultSink's two callers, the styled Execution overloads
     // 2026-12-07, the one-seam goal's deletes build, item 1 (error-words-as-data, a shrink): ruled 164 -> 149, raw
     // 318 -> 303, method level 315 -> 300, layer 255 -> 240 -- ErrorRecord$Words's 15 calls, the type deleted
-    static final int RULED_TOTAL = 149;
-    static final int RAW_TOTAL = 303;
-    static final int METHOD_TOTAL = 300;
+    // 2026-12-07, item 3 of the same build (server-rawpath-flag, a shrink): ruled 149 -> 148, raw 303 -> 302, method
+    // level 300 -> 299 -- the server's read of Routes#rawPath, the flag deleted
+    static final int RULED_TOTAL = 148;
+    static final int RAW_TOTAL = 302;
+    static final int METHOD_TOTAL = 299;
     static final int COUNTED_TOTAL = 23;
     static final int LAYER_TOTAL = 240;
 
@@ -1644,7 +1648,7 @@ class OneSeamScoreboardTest {
             "com.legend.compiler.spec.CrossTypeRule#readsBodies",
             "com.legend.compiler.spec.edition.EditionRows#edition",
             "com.legend.compiler.spec.edition.EditionRows#impossibleCastIsTheDatabases",
-            "com.legend.server.LegendHttpServer$Routes#rawPath",
+            // (com.legend.server.LegendHttpServer$Routes#rawPath: gone 2026-12-07, the one-seam goal's deletes build, item 3 (server-rawpath-flag): every module is handed the request's URI and reads the raw or the decoded path it needs, Routes#answer(method, uri, body); the flag the server branched on is deleted; a shrink)
             "com.legend.testexecutionplan.Edge#records");
 
     /** M4 at the method level: the flags the edge overrides or implements. */
@@ -1655,7 +1659,7 @@ class OneSeamScoreboardTest {
             "com.legend.compiler.spec.CrossTypeRule#readsBodies",
             "com.legend.compiler.spec.edition.EditionRows#edition",
             "com.legend.compiler.spec.edition.EditionRows#impossibleCastIsTheDatabases",
-            "com.legend.server.LegendHttpServer$Routes#rawPath",
+            // (com.legend.server.LegendHttpServer$Routes#rawPath: gone 2026-12-07, the one-seam goal's deletes build, item 3 (server-rawpath-flag): every module is handed the request's URI and reads the raw or the decoded path it needs, Routes#answer(method, uri, body); the flag the server branched on is deleted; a shrink)
             "com.legend.testexecutionplan.Edge#records");
 
     /** The named objects, each with its reads from another class (fix 7 of the guard's audit). */
