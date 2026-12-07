@@ -105,6 +105,13 @@ class EdgeOnlyMembersTest {
     /** The members only the edge uses that are a product API the edge reads (READ_API: a fact the product owns and names
      *  in lite's terms; the orchestrator's triage ruling of 2026-11-18), each with its dated reason. Not counted. */
     static final Map<String, String> READ_API = Map.ofEntries(
+            // 2026-12-07, the one-seam goal's deletes build, item 5 (ordered-asserts-as-data), PENDING THE USER'S WORD:
+            // the order rule's answer as data, which legend-engine's test-body door reads to rewrite each assert it found
+            // (the product reads the record's fn() and side() to refuse; the call and its lets are the door's to rewrite)
+            Map.entry("com.legend.compiler.spec.OrderedAsserts$Found#call()",
+                    "2026-12-07: an order-dependent assert the order rule found, the node the door replaces"),
+            Map.entry("com.legend.compiler.spec.OrderedAsserts$Found#lets()",
+                    "2026-12-07: the statements an order-dependent assert is read with, which the door's rows form reads"),
             // B3 step 5 (the one equality; the user's ruling of 2026-11-24, "Love it"): the typer's marker of a comparison
             // across types, its components what a door reads to answer it (the product refuses the whole marker); and
             // the catalog's assertSameElements overloads, which the door's order-free rewrite builds its typed call from
