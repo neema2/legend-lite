@@ -163,6 +163,12 @@ The orchestrator keeps it. A step's state changes here in the commit that change
   - #160's fixes (25bc7d96 and merge a44c86b6) get a narrow audit.
   - The fix-forward build runs on `claude/build-audit-backfill-f4703r`, worker session_0195rQEk2YLGAqgt29pEKtF3. It gets its own audit before a PR. Its moved answers go to the user: F (the whole Result with an empty mapping), G (toOne raises) and H (the `from()` body, reading only).
 
+- **A process gap found by CI (2026-12-07 ~04:50Z).** #161's CI on 96987833 failed in `//core:core_edge_tests_integration_h2`:
+  three `PureRelationTextParityTest` tests ran on a session with legend-engine's H2 settings, but the plan's target now
+  declares lite's. The worker's final round, the lanes and the heavy round did not run that target; only CI's core lane
+  does. From now on, a build's final round runs every target of CI's core lane (`gates/BUILD.bazel`), not a chosen
+  list. #161's fix goes back to its builder; if main code changes, it gets a narrow audit.
+
 ## What "done" means for each goal
 
 - **Goal 2 is done** when behaviour differs by who is asking (lite, legend-pure, legend-engine, a door, a harness) only at the allowed places, ruled once by the user, and nowhere else. The allowed places are the close-out plan's section 3:
