@@ -118,23 +118,15 @@ public final class StoreResolver {
     /** The placement pass's facts: the planner's, which knows the statement's database and its flags. */
     public StoreResolver withVenueFacts(java.util.function.Supplier<
             com.legend.model.ConnectionDefinition.@com.legend.base.Nullable DatabaseType> database,
-            java.util.Set<com.legend.platform.Feature> flags) {
-        this.placementFacts = new com.legend.compiler.spec.edition.EditionPass.Facts(database, flags);
+            java.util.Set<com.legend.platform.Feature> flags, Map<String, TypedSpec> keptLets) {
+        this.placementFacts = new com.legend.compiler.spec.edition.EditionPass.Facts(database, flags, keptLets);
         return this;
     }
 
     public StoreResolver withLetBindings(Map<String, TypedSpec> lets) {
         letBindings.putAll(lets);
-        this.keptLets = lets;
         return this;
     }
-
-    /** The lets the planner keeps for a later read (a graph tree's qualifier argument; the lowering seeds them,
-     *  {@code lowering.SeedableLets}), as {@link #withLetBindings} was handed them: the top-level resolution decides
-     *  their values in the one placement pass with its statements and writes them back (the audit of the placement-pass
-     *  build, 2026-12-07, SHOULD-FIX 2: they skipped the pass, and a value placed outside a store query reached the
-     *  seeding probe undecided). */
-    private Map<String, TypedSpec> keptLets = Map.of();
 
     /** THE STAMP ON THE MODEL'S AND THE MAPPINGS' CODE (the edition program's step 2, 2026-11-25): the code this
      *  resolution stamps as outside any store query as it brings it into a statement ({@link StampedCode}):
@@ -238,6 +230,7 @@ public final class StoreResolver {
             List<String> chainMappings) {
         List<TypedSpec> statements = resolved(body, driverRuntimeFqn, explicitMappingFqn, chainMappings);
         // the kept lets first, as the lets they are, so the pass decides them with the statements that read them
+        Map<String, TypedSpec> keptLets = placementFacts.keptLets();
         int kept = keptLets.size();
         List<TypedSpec> all = statements;
         if (kept > 0) {

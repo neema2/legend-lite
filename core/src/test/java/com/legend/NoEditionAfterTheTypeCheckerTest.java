@@ -53,10 +53,20 @@ class NoEditionAfterTheTypeCheckerTest {
     /** The measure, pinned at zero: holders and handlers of the edition after the type-checker. */
     private static final int PIN = 0;
 
+    /** THE RULED EXCEPTIONS, each with its reason: a finding the user rules may stand, read here and nowhere else. EMPTY
+     *  until the user rules (the orchestrator's ruling of 2026-12-07 on the audit of the placement-pass build, finding
+     *  6, option (a)): the one read this guard finds one call away is
+     *  "com.legend.compiler.spec.edition.OutsideAStoreQuery: calls EditionRules.puresCrossTypes, which reads
+     *  Edition.PURE" -- Pure's meaning outside a store query, legend-pure's cross-type rule; on main since before the
+     *  build (OutsideAStoreQuery's {@code EditionRules.crossTypes(Edition.PURE)}), renamed by it. Until the entry is
+     *  ruled in, {@link #nothingAfterTheTypeCheckerHoldsOrIsHandedAnEdition} is red on that row alone, by design. */
+    private static final Set<String> RULED = Set.of();
+
     @Test
     void nothingAfterTheTypeCheckerHoldsOrIsHandedAnEdition() {
         JavaClasses core = coreClasses();
         Set<String> found = violations(core);
+        found.removeAll(RULED);
         assertEquals(PIN, found.size(), "an edition held or handed after the type-checker: " + found);
         // the subject is there: a guard over no class passes vacuously
         for (String c : THE_PASS) {

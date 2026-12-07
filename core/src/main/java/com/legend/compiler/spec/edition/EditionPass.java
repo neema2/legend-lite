@@ -32,12 +32,15 @@ public final class EditionPass {
     private EditionPass() {
     }
 
-    /** The pass's facts about a statement: its database (null on a road that names none) and the execution flags its
-     *  code wrote. Facts of the program and its connection, never who is asking. */
+    /** The pass's facts about a statement: its database (null on a road that names none), the execution flags its
+     *  code wrote, and the lets the planner keeps for a later read (a graph tree's qualifier argument, which the lowering
+     *  seeds), which the store resolver decides in the pass with the statements and writes back into this map (the
+     *  audit of the placement-pass build, 2026-12-07, SHOULD-FIX 2: they skipped the pass). Facts of the program and its
+     *  connection, never who is asking. */
     public record Facts(java.util.function.@Nullable Supplier<@Nullable DatabaseType> database,
-            java.util.Set<com.legend.platform.Feature> flags) {
-        /** No database and no flags: a road the planner does not configure. */
-        public static final Facts NONE = new Facts(null, java.util.Set.of());
+            java.util.Set<com.legend.platform.Feature> flags, java.util.Map<String, TypedSpec> keptLets) {
+        /** No database, no flags, no kept lets: a road the planner does not configure. */
+        public static final Facts NONE = new Facts(null, java.util.Set.of(), java.util.Map.of());
     }
 
     /** {@code statements}, one resolved body (its lets and the statement), each with every placement-dependent call
