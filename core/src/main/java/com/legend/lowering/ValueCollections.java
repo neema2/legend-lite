@@ -58,13 +58,14 @@ public final class ValueCollections {
      * contract holds (C1). */
     static SqlExpr collectAsList(SqlSelect proj, boolean collMapper,
             boolean scalarCells, String sub) {
+        Render.Lifted order = gatheredOrder(proj, sub, "a mapped relation's values gathered into a list");
         SqlExpr cellRead = SqlExpr.Column.of(sub, proj.outputs(), "value");
         SqlExpr collected = scalarCells
                 ? new SqlExpr.ArrayLit(List.of(cellRead)) : cellRead;
-        SqlSelect agg = SqlSelect.starOf(new SqlSource.Subselect(proj, sub, null))
+        SqlSelect agg = SqlSelect.starOf(new SqlSource.Subselect(order.source(), sub, null))
                 .withProjections(List.of(new SqlSelect.Projection(
                         new SqlAgg.Reducer(SqlAgg.Fn.LIST, List.of(
-                                collected), false, List.of()),
+                                collected), false, order.keys()),
                         null,
                         new OutputCol("value",
                                 SqlType.Scalar.VARCHAR, true))));
@@ -77,12 +78,13 @@ public final class ValueCollections {
     /** {@code SELECT LIST(col)} over {@code rel} — the single-column
      * value collection. */
     static SqlSelect columnList(SqlSelect rel, String col, String sub) {
-        return SqlSelect.starOf(new SqlSource.Subselect(rel, sub, null))
+        Render.Lifted order = gatheredOrder(rel, sub, "a relation's column gathered into a list");
+        return SqlSelect.starOf(new SqlSource.Subselect(order.source(), sub, null))
                 .withProjections(List.of(new SqlSelect.Projection(
                         new SqlAgg.Reducer(SqlAgg.Fn.LIST, List.of(
                                 SqlExpr.Column.of(sub, rel.outputs(),
                                         col)),
-                                false, java.util.List.of()),
+                                false, order.keys()),
                         null,
                         new OutputCol(col, SqlType.Scalar.VARCHAR,
                                 true))));
@@ -352,6 +354,28 @@ public final class ValueCollections {
      * name the source shows each key under, as a sort over a sorted subselect carries them). A key that cannot be
      * read outside is refused by name: the order would be dropped silently.
      */
+    /**
+     * THE QUERY'S ORDER, CARRIED INTO WHAT GATHERS ITS ROWS (decision 20, the user, 2026-12-07: "Yes on 20"): a list or a
+     * text gathered from {@code rel}'s rows (a LIST or a STRING_AGG over it, read as {@code sub}) is ordered by the
+     * order {@code rel}'s plan states -- its own ORDER BY, lifted over {@code sub} ({@link Render#liftOrder}), else the
+     * ORDER BY of the subselect a star wrapper reads ({@link #carriedOrder}). A relation whose plan states no order
+     * gathers in the database's order, as its rows arrive; one whose order cannot be carried is refused by name, never
+     * gathered unordered. Until then the aggregate carried no ORDER BY and the order a sort asked for was the
+     * database's luck (stable by accident on DuckDB, H2 and Postgres; documented as varying on Trino, ClickHouse,
+     * Databricks, BigQuery and Snowflake: the determinism spike, 2026-12-07, its F1, F2 and F4).
+     */
+    static Render.Lifted gatheredOrder(SqlSelect rel, String sub, String what) {
+        Render.Lifted lifted = Render.liftOrder(rel, sub, what);
+        if (lifted == null) {
+            throw new com.legend.error.NotImplementedException(what + " over a DISTINCT or star select ordered by a"
+                    + " key that is not one of its columns");
+        }
+        if (!lifted.keys().isEmpty()) {
+            return lifted;
+        }
+        return new Render.Lifted(rel, carriedOrder(rel, SqlExpr.Column.lookup(sub, rel.outputs())));
+    }
+
     private static List<SqlSelect.SortKey> carriedOrder(SqlSelect rel,
             java.util.function.Function<String, SqlExpr.Column> innerCell) {
         List<SqlSelect.SortKey> out = new ArrayList<>();

@@ -263,12 +263,8 @@ final class ProductRelationText {
             throw new com.legend.error.NotImplementedException(what + " over a relation whose plan names no column:"
                     + " its columns exist only once the database is asked");
         }
-        Render.Lifted lifted = Render.liftOrder(inner, alias, what);
-        if (lifted == null) {
-            throw new com.legend.error.NotImplementedException(what + " over a DISTINCT or star select ordered by a"
-                    + " key that is not one of its columns");
-        }
-        return lifted;
+        // the relation's order, its own or the one a star wrapper carries (decision 20, 2026-12-07)
+        return ValueCollections.gatheredOrder(inner, alias, what);
     }
 
     /** The typed relation column of the output {@code oc}. */
