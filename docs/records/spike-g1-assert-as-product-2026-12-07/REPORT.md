@@ -506,3 +506,81 @@ clean yet. It needs:
 - the product to answer class-instance values as one column rather than flattened struct columns;
 - lite's H2 dialect to write list operations;
 - or a narrower merge rule: scalars of one kind only, keeping lists, `Any` and instances on their own reads.
+
+## 12. The tuple: one statement per assert for each judge (built as a spike, measured), and a table assert as the tuple (probed)
+
+**Built: `f295fa44`.** Each judge's written sides become ONE row of the product's answer, each judge in its own session
+as now. The row is `AssertConditions.sidesAsOneRow`, one `#TDS ...#->extend(~[side0: ..., side1: ...])`:
+
+- **Host judge:** its values (expected and actual). It does not read the condition; the cross-check stays
+  `IsolatedRun.conclude`'s.
+- **Database judge:** its values and its condition, last. `Answered` reads the condition's cell and words a failure
+  from the values in hand. There is no second trip.
+- **Not merged:** a table side, or an assert of one side, keeps its own read. The split's planned branch is removed.
+
+PCT B lite, DuckDB, the suites one at a time, by the uncommitted probe. Head is `5aa87573`.
+
+| | Head | Split `6a27c197` (side column) | **Tuple `f295fa44`** |
+|---|---|---|---|
+| Database judge statements | 6,016 | 8,197 | **2,473** |
+| — per suite: Ess / Gram / Rel / Std / Uncl | 2,056 / 632 / 1,161 / 1,907 / 260 | 2,848 / 989 / 1,550 / 2,428 / 382 | 904 / 394 / 389 / 656 / 130 |
+| Host judge statements | 4,097 | 2,419 | **2,419** |
+| — per suite | 1,357 / 494 / 774 / 1,309 / 163 | 860 / 387 / 389 / 656 / 127 | 860 / 387 / 389 / 656 / 127 |
+| JDBC statements sent, both runs (pre-spike base 9,567) | 12,255 | 7,030 | **7,094** |
+| Database judge characters | 1,754,704 | 2,744,630 | 1,710,741 |
+| Host judge characters | 846,719 | 930,094 | 930,094 |
+| Database judge plan JSON | 31,874,964 | 47,593,477 | 73,921,401 |
+| Host judge plan JSON | 18,595,805 | 34,524,870 | 34,524,870 |
+| Wall time, the five suites one at a time | 70.8 s | 79.8 s | 77.9 s |
+
+Notes on the table:
+
+- **The database judge statements fall below the pre-spike base** (2,636 there, 2,473 here).
+- **The plan JSON's growth is this spike's encoding**, not the design's. A `Cell` side carries the whole one-row node
+  once per side. Referring to the row once per verdict would remove it.
+
+**Verdicts and messages moved, against head:**
+
+- **The four BigNumber tests KEEP their ledger.** Both judges run a row statement that computes the side, and on
+  DuckDB both surface the side's own error: "Conversion Error: date field value out of range: "800002016-02-29"",
+  "…236611261-10-03", "…33803336-12-17", and "timestamp field value out of range: "1410404-07-12T00:00:00"". This is
+  the error the host reported at head; the judges agree.
+- **New moves: 12 PCT tests,** each refused at planning, which refuses the whole BOTH plan:
+  - **11 for a tagged (mixed-kind) value in a relation column.** Essential: `testMixedSortNoComparator`. Standard:
+    greatest and least of Number and Date, max and min of a date array and of a number array, `testMode_Number`, and
+    one more.
+  - **1 for a value drawn afresh read in a row lambda:** `testGenerateGuidWithRelation`, "$res holds a value drawn
+    afresh where it is written (random(), generateGuid()) and is read once per row".
+- **The corpus is judged by the host alone.** The host half is unchanged from the split, so the corpus moves are
+  section 11's: DuckDB 3 roster tests; H2 about 785 fail-roster lines, from lite's H2 dialect's list gap and
+  class-instance sides. It was not rerun on `f295fa44`, and the runner's own tests were not rerun either.
+
+**Core contract:** +2 members, `AssertConditions.sidesAsOneRow` and `oneRowText`. A third, `sideColumn`, is public but
+is not called by the test runner.
+
+**B. A TABLE assert as the same tuple: it does not work today.** Probed as an ordinary product query (an uncommitted
+test, then removed), `let e = <table>; let a = <table>; #TDS x:Integer 1#->extend(~[ok: r|<cond>, expected: r|$e,
+actual: r|$a])`, on DuckDB, H2 and Postgres (embedded, run unprivileged). Six shapes: ordered `==` (`sort`),
+unordered (`hasSameElements`), one column, a date and a Decimal column, a failing pair, and a computed `extend`.
+
+- **`ok` WORKS on every database tried.** The product's `==` (or `hasSameElements`) of two tables plans inside an
+  extend's lambda. On DuckDB the `ok`-only tuple is 902 to 1,066 characters, against 887 to 1,051 for the condition as
+  its own statement: one statement, about the same size.
+- **`expected` and `actual` do NOT plan, on any of the three databases.** Two refusals:
+  - **A table whose columns are all of one kind** (one column; `id, w` Integers; a date with a Decimal): `IllegalStateException:
+    no SQL type for generic Relation<(…)> at the lowering boundary`, from `lowering/PureSql.java:166`. The relation-typed
+    cell never reaches the Lowerer's arm for a relation value in a scalar position (`Lowerer.java:4959`); the column's
+    type has no SQL type.
+  - **A table of mixed kinds** (`id:Integer, v:String`): the arm builds `ValueCollections.rowMajorTaggedList`, and the
+    renderer refuses it as a projected column, "DialectCapability: a tagged list reached the renderer", from
+    `AnsiSqlRenderer.java:1081`.
+- **H2's list gap (D7) is not reached:** the refusals come first. Lite's H2 dialect would still have to write the list
+  cell once these are fixed; that is lite's dialect, not H2's limit.
+- **What new code would be needed**, listed and not written:
+  1. a SQL type for a relation-typed computed column, or the Lowerer's relation-value arm reached from an `extend`
+     column;
+  2. the renderer writing a tagged list as a projected column (an array of tagged structs);
+  3. lite's H2 dialect writing list cells;
+  4. the host judge rebuilding two tables from row-major cells and the type's column count.
+- **SQL size today, the separate reads,** DuckDB characters: e 57 to 115, a 76 to 133, ok 887 to 1,051. H2 and
+  Postgres: e 67 to 133, a 90 to 155, ok 1,693 to 2,047.
