@@ -59,6 +59,9 @@ class EditionReadsLedgerTest {
             // B1b moves them into the type-checker
             "com.legend.compiler.spec.edition.OutsideAStoreQuery",
             "com.legend.compiler.spec.edition.OfTheDatabase",
+            // THE ONE PLACEMENT PASS after store resolution (the placement-pass build, 2026-12-07; invariant 2.4 of
+            // docs/records/ARCHITECTURE-TARGET-2026-12-07.md): counted, so its one call -- the ruled place -- is seen
+            "com.legend.compiler.spec.edition.EditionPass",
             // the one value and its rules (the one-edition program's E-2, 2026-12-01; CrossTypeRule's Comparing, the
             // functions a setting compared by, went into them): read by the type-checker alone, so every read here is
             // a door handing its code's edition or a reader after the type-checker still to move
@@ -233,12 +236,16 @@ class EditionReadsLedgerTest {
             // edition package's calls from after the type-checker, uncounted until OutsideAStoreQuery and OfTheDatabase
             // were carriers -- the theme-E spike's 7 (docs/records/spike-theme-e-2026-12-06/SPIKE.md). B1b moves them
             // into the type-checker and takes these rows to zero
-            Map.entry("compiler.spec.UserCallInliner -> compiler.spec.edition.OutsideAStoreQuery.node", 2),
+            // THE PLACEMENT PASS (the placement-pass build, 2026-12-07, on the venue spike): 6 calls -> 2. Gone, the five
+            // that decided a call by where it runs as they found it (UserCallInliner -> OutsideAStoreQuery.node, 2;
+            // ClassSources -> OutsideAStoreQuery.all and .node, 1 each; StoreResolver -> OutsideAStoreQuery.all, 1;
+            // BodyPlanner -> OfTheDatabase.settle, 1): each place now only marks the call (compiler.spec.Placing), and
+            // the one pass after store resolution decides every mark, by the function's id, the statement's database
+            // and the program's flags, never the code's edition. Come, the pass's one call, the ruled place. Kept, the
+            // one early refusal, decided before store resolution: placedAlike (a computed function value the planner
+            // cannot place apart from its code is refused unless its code means the same wherever it runs)
             Map.entry("compiler.spec.UserCallInliner -> compiler.spec.edition.OutsideAStoreQuery.placedAlike", 1),
-            Map.entry("planner.BodyPlanner -> compiler.spec.edition.OfTheDatabase.settle", 1),
-            Map.entry("resolver.ClassSources -> compiler.spec.edition.OutsideAStoreQuery.all", 1),
-            Map.entry("resolver.ClassSources -> compiler.spec.edition.OutsideAStoreQuery.node", 1),
-            Map.entry("resolver.StoreResolver -> compiler.spec.edition.OutsideAStoreQuery.all", 1),
+            Map.entry("resolver.StoreResolver -> compiler.spec.edition.EditionPass.settle", 1),
             // (planner.FramePlanner -> lowering.ProductLoweringForms.envelopeRefused, 2: the refusal is the frame
             // planner's own, FramePlanner.envelopeRefused (2026-12-03, the one-edition program's L7, census C12d, the user's "Connection - okay": the two-form kind lowering.LoweringForms deleted with its last form; an object reference's connection is the door's connection data, PlanStyle#objectReferenceConnection, L6's kind); a down move)
             // (planner.Placement -> planner.Edition.programsRunInTheStore, 1: gone 2026-12-03, L5, census C16b -- every

@@ -3364,7 +3364,7 @@ public final class StoreResolver {
                 case TypedLimit l -> new TypedLimit(FlattenOps.byDeclarationOrder(pipeline), l.count(), pipeline.info());
                 case TypedDrop d -> new TypedDrop(FlattenOps.byDeclarationOrder(pipeline), d.count(), pipeline.info());
                 case TypedSlice sl -> new TypedSlice(FlattenOps.byDeclarationOrder(pipeline), sl.start(), sl.stop(),
-                        pipeline.info(), sl.function());
+                        pipeline.info(), sl.function(), sl.outside());
                 case TypedSortBy sb -> new TypedSortBy(pipeline,
                         substitution(cs, m, assocs, assocEnds, existsSubs, aggReads, inQueryReads, false, fresh, sb.key(), context).rewriteLambda(sb.key()),
                         sb.ascending(), sb.keyAlias(), pipeline.info());

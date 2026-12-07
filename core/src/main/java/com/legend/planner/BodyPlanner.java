@@ -214,12 +214,13 @@ public final class BodyPlanner {
         return body;
     }
 
-    /** The inlined side checked ({@link StepAfterInlining#checked}: a plan or SQL text refused by name) and resolved for
-     *  execution. */
+    /** The inlined side resolved for execution, then checked ({@link StepAfterInlining#checked}: a plan or SQL text
+     *  refused by name, once the placement pass has written each call as it is where it runs; before resolution until
+     *  the placement-pass build, 2026-12-07). */
     public static List<TypedSpec> stagedSide(List<TypedSpec> body,
             SpecCompiler specs, PlanEnv env) {
-        StepAfterInlining.checked(body);
-        return resolvedToExecute(resolver(specs, env, ProductStatements.sideStamp(body)), body, env);
+        return StepAfterInlining.checked(
+                resolvedToExecute(resolver(specs, env, ProductStatements.sideStamp(body)), body, env));
     }
 
     /** Phase H for a body that EXECUTES on the env's session: resolved, then every store it touches checked

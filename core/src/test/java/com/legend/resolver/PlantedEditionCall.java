@@ -1,0 +1,21 @@
+// Copyright 2026 Legend Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package com.legend.resolver;
+
+/**
+ * A class PLANTED in the store resolver's package that calls a method taking the code's edition, handing it no value
+ * of its own (a null): the bite of {@code NoEditionAfterTheTypeCheckerTest.theGuardBitesAPlantedCall}, which must see
+ * the call by the method's signature alone. A test class: the guard's real check reads the product's classes, never
+ * this (the placement-pass build, 2026-12-07).
+ */
+public final class PlantedEditionCall {
+
+    private PlantedEditionCall() {
+    }
+
+    /** The defect the guard refuses: a resolving class asking the edition's rules a question keyed by an edition. */
+    public static Object asksByEdition() {
+        return com.legend.compiler.spec.edition.EditionRules.crossTypes(null);
+    }
+}

@@ -63,12 +63,12 @@ public final class OutsideAStoreQuery {
         // read off the operands for a call placed with none recorded
         TypedNativeCall.Across across = call.across();
         if (across != null) {
-            return EditionRules.crossTypes(Edition.PURE).inBody(new com.legend.compiler.spec.typed
+            return EditionRules.puresCrossTypes().inBody(new com.legend.compiler.spec.typed
                     .TypedCrossTypeComparison(call.placed(), across.kind(), across.operator(), across.left(),
                             across.right(), call.pos()));
         }
         return com.legend.compiler.spec.EqualityClasses.crossing(call.callee(), call.args(), ctx)
-                .map(c -> EditionRules.crossTypes(Edition.PURE).inBody(
+                .map(c -> EditionRules.puresCrossTypes().inBody(
                         new com.legend.compiler.spec.typed.TypedCrossTypeComparison(call, c.kind(), c.operator(),
                                 c.left(), c.right(), call.pos())))
                 .orElse(call);

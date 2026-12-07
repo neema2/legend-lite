@@ -12,8 +12,8 @@ import java.util.List;
 
 
 /**
- * THE REFUSAL AFTER INLINING: a call left in a statement, once inlined, of a function whose value the core does not
- * compute -- legend-engine's plan and SQL texts, its DDL text generators and its plan handle -- is refused by name,
+ * THE REFUSAL AFTER PLACEMENT: a call left in a statement, once inlined, resolved and placed, of a function whose value
+ * the core does not compute -- legend-engine's plan and SQL texts, its DDL text generators and its plan handle -- is refused by name,
  * register S427, the same on every door: a text by S427's sentence, a plan by its own ({@code NativeFn.PLAN_NOT_A_VALUE},
  * the audit of build 3's follow-ups, its F-3, 2026-12-04). The one exception is the plan an execute runs, which the
  * planner's plan-execute normalization plans as its query ({@code FramePlanner.chain}), decided by the predicate the
@@ -32,10 +32,13 @@ public final class StepAfterInlining {
     private StepAfterInlining() {
     }
 
-    /** {@code body}, inlined, with no call left in any statement of a function whose value the core does not compute
+    /** {@code body}, inlined, resolved and placed (the placement pass after store resolution has written each call as
+     *  it is where it runs), with no call left in any statement of a function whose value the core does not compute
      *  (each refused by name), but the plan an execute runs, read with the statement's preceding lets as the
      *  normalization reads it. (Statement by statement, with no lets, until the audit of build 3 of the one-edition
-     *  program, its fix F3, 2026-12-04.) */
+     *  program, its fix F3, 2026-12-04. Before store resolution until the placement-pass build, 2026-12-07, where a call
+     *  the pass deletes -- the operand of a comparison across types it answers false outside a store query -- was
+     *  refused first: its two callers, ProductStatements and BodyPlanner.stagedSide, ask it after the resolver.) */
     public static List<TypedSpec> checked(List<TypedSpec> body) {
         for (int i = 0; i < body.size(); i++) {
             refuseAny(body.get(i), body.subList(0, i));

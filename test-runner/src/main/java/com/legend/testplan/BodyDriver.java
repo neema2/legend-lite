@@ -276,9 +276,9 @@ public final class BodyDriver {
         // code stamped where the door's edition stamps test bodies)
         java.util.List<TypedSpec> body = com.legend.planner.BodyPlanner.inlinedSide(bare, letPrefix, specs, env.plan(),
                 hook);
-        // a call of a function whose value the core does not compute refused by name (the step after inlining it was
-        // handed to went with build 3 of the one-edition program's commit Z, 2026-12-04)
-        com.legend.planner.StepAfterInlining.checked(body);
+        // (a call of a function whose value the core does not compute was refused here, before the placement pass: the
+        // root this returns is planned as a side, refused by name where the side is resolved and placed,
+        // BodyPlanner.stagedSide -- the placement-pass build, 2026-12-07)
         TypedSpec preRoot = com.legend.compiler.spec.typed.Lets.bare(body.get(body.size() - 1));
         while (preRoot instanceof com.legend.compiler.spec.typed.TypedFrom pf) {
             preRoot = pf.source();
