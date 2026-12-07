@@ -247,3 +247,40 @@ The test edits (44 files) are call-site moves, with no expected answer changed:
   - The tool had refused every service since B1a: its services are typed in legend-engine's edition, whose rows the
     edge installs, and the edge was not on its classpath. It is a manual tool, which no round runs. It is given the
     edge here (`core/BUILD.bazel`), and B1a's run used the same one-line change, never committed there.
+
+## For the user's decision: why a build that confines the edition grows the main code (2026-12-07)
+
+**B1b's main code against B1a (`3e634e78`): +730 -313 lines, net +417.** Of that, code is +465 -232, net +233, and
+comments are +218 -79, net +139. Blank lines are the rest.
+
+**Why it grows.** The build trades one call for two halves.
+- Before: the planner, the resolver and the inliner each called into the edition after the type-checker. They asked
+  `OutsideAStoreQuery.all` and `.node` "what does this call mean outside a store query", asked
+  `OfTheDatabase.settle` "which function on this database", and merged legend-engine's flags in
+  `BodyPlanner.featuresOf`.
+- After: the type-checker writes each answer on the call as typed data, and the planner's side reads that data. A
+  question asked in one line at the place of use becomes a record (what can be answered), a writer (the type-checker's
+  last pass) and a reader (where code runs).
+- What is bought: no class after the type-checker can see the edition (the zero rule, held by a guard), and the
+  edition's reads outside the compiler package go from 19 to 14.
+
+| File | Net | Code / comments | What it is | What it deletes or replaces |
+|---|---|---|---|---|
+| `compiler/spec/typed/TypedNativeCall.java` | +154 | +89 -1 / +49 | The records on the call: `Outside` (Pure's function, a cast, false, -1, `SAME`, and `acrossTypes`), `ByDatabase` (the database's own function per database, Pure's fallback, the refusal's name) and their accessors | The planner's and resolver's questions to the edition's rows after the type-checker, which had no data to read |
+| `compiler/spec/edition/OutsideAStoreQuery.java` | +132 | +119 -15 / +29 -6 | The type-checker's last pass (`written`), which writes each call's answers: across types (MUST-FIX 2); the execute context's flags and the let-bound query (MUST-FIX 1) | Its `all`, `node` and `placedAlike`, which the resolver and the inliner called after the type-checker (moved to `OutsideForms`, reading the records); and `BodyPlanner.featuresOf`'s frame read, which never had a frame (MUST-FIX 1) |
+| `compiler/spec/SpecCompiler.java` | +65 | +45 -10 / +23 | The pass at each typing exit; the program's flags, set once (N4); the equality function fixed at construction (N5) | `BodyPlanner.featuresOf` (BodyPlanner -19); the flags' four carriers: `PlanEnv` -6, `ProgramState` -6, `Execution` -9, `TypedQuery` -6, `ProductStatements` -4, `PlanMaker` -1, `PlanningOptions` and `ExecuteOptions` -6, `BodyDriver` -4 |
+| `compiler/spec/OutsideForms.java` (new) | +52 | +28 / +17 | Where code is placed outside a store query, reading the call's records; the across-types answer finished by the call's types | `OutsideAStoreQuery.all`, `.node` and `.placedAlike`, which read the edition's rows from the resolver and the inliner |
+| `planner/DatabaseSettled.java` (new) | +48 | +30 / +13 | The planner picks the call's function for the statement's database from `ByDatabase` | `OfTheDatabase.settle`, which read every installed edition's database rows in the planner (deleted; `OfTheDatabase` +32 -26 code, now its writer `answered` and `flagsOf`) |
+| `compiler/spec/typed/TypedSlice.java` | +12 | | A slice's Pure slice as data on it | The resolver's `puresOwn` question for a slice |
+| `compiler/spec/typed/ExecutionContext.java` | +8 | | The public reader of an execute context's flags, for the type-checker | (MUST-FIX 1's reading) |
+| Everything else | -46 | | The callers moved: the carriers' parameters deleted, the readers re-pointed | |
+
+**What the growth buys, in the guards' own numbers:**
+- the edition's reads outside the compiler package: 19 -> 14 (`EditionReadsLedgerTest`);
+- the zero rule, new: nothing but the type-checker's four classes and the 10 seams depends on the edition;
+- the one-seam guard: 166 -> 140;
+- the flags no longer travel past the type-checker (four carriers deleted);
+- the one new reader rule: the call's answers are read by their readers alone.
+
+What it costs: about +233 lines of code, and 13% more time in the typing stage of the stress corpus, measured beside
+B1a (+51 ms over 6,087 cases; the timings above).
