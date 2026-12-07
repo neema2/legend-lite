@@ -154,8 +154,10 @@ the card's other loosening knobs (`TOLERANCE_PERCENT`, `SLACK`, `TIMED`, the hea
 a dated line. A pin new at the head is not checked, and CI runs the merge-base's copy of the script,
 so the watch bites from the change after this one lands.
 
-**Black box first.** The timed rows are measured at the HTTP boundary, so the same harness answers spike S4 (the JDK
-server against Jetty) and later measures the Rust port's exec, with no change to the harness.
+**Black box first, in part.** The timed rows are measured at the HTTP boundary, so they answer for any server or exec
+behind it, the Rust port's included. The allocation rows are not: they call the route with a response that passes
+each write on, so they never see the server's own copies (its 64 KiB hold, the JDK's 4 KiB chunks). Spike S4 (the JDK
+server against Jetty) needs an allocation row taken over HTTP, which the harness does not have yet.
 
 ## 4. The phases
 
@@ -228,6 +230,10 @@ numbers in `docs/GATES.md`, 2026-12-07).** Items 1-6 built; item 7 (the optional
     classified `internal` with its stack trace printed; two LSP `didChange`s on two connections may apply out of
     order (no version check); an `Error` escaping a handler leaves its client waiting (worse before: it killed the one
     thread).
+- Pins that moved looser in P0, each with its dated line: `FixtureWriteCensusTest`'s ceiling 951 -> 952 (the
+  scorecard's one generated relation); one `EdgeOnlyMembersTest.READ_API` entry (`ZstdFrame#writer`, decision 8);
+  six `CodeShapeGuardrailTest` mutable-field entries (the streamed answer's state); the parser-equivalence floor
+  `own_corpus.matched` 3445 -> 3456 (a floor rising: the new tests' Pure models).
 - Open items found while building it, for the user:
   1. A request on a kept (in-memory) database holds its session's lock while its answer streams, so a slow or stalled
      client holds that database for every other request. Before P0 the lock was released before the answer was sent.
@@ -329,7 +335,9 @@ rules out); no float64 column for a decimal slot.
 | 4 | A failure after the 200 | **RULED 2026-12-07** (the user chose "Abort now, trailer later"): abort without the terminal chunk now; the native protocol draft's JSON trailer after the end marker when that protocol is built | end of P0 |
 | 5 | The timestamp unit | The slot's unit, us or ns (register S125 settled with it) | P3 |
 | 6 | The Arrow type of a Snowflake Integer column (`NUMBER(38,0)`) | Measured in S6, then put with the two answers | P4 |
-| 7 | legend-engine's `ARROW_IPC` frame header drops its content size (upstream's frame has none) | **RULED 2026-12-07** (the user chose "Yes, drop the size"): the IPC inside is unchanged, and the header then matches upstream's shape | P0 item 5 |
+| 7 | legend-engine's `ARROW_IPC` frame header drops its content size (upstream's frame has none) | **RULED 2026-12-07** (the user chose "Yes, drop the size"): the IPC inside is unchanged, and the header then matches upstream's shape. As built it covers the hosts' Arrow answer too (`HostAnswers.arrowAnswer` through `ZstdFrame.of`); pyarrow reads the new frame (`//core:arrow_writer_test`'s judge), the browser's fzstd is not tested on it | P0 item 5 |
+| 8 | `LiteV1Api.Response`, the type a streamed route writes to: the server's response and the held answer implement it, so it varies by host, not by audience (by AGENTS.md's letter, an abstract class whose implementation differs could read as a hook; the guard counts only types the edge implements); and `ZstdFrame#writer` pinned in `EdgeOnlyMembersTest.READ_API` beside `ZstdFrame#of`'s ruling, by the author | Accept both as built | landing P0 |
+| 9 | A kept (in-memory) database's lock held while its answer streams; no lock-wait or response timeouts; held JSON answers now concurrent (P0 as built, open items 1-4) | A response timeout now; lock-wait timeouts with the session work of P2 | landing P0 |
 
 ## 6. Guard edits this plan expects (each a dated row; who may move it)
 
