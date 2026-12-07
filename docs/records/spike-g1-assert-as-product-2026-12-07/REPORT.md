@@ -271,3 +271,51 @@ bazel test //test-runner:runner_tests //pct:pct_channel_b_lite_{essential,gramma
 
 The PCT judge measures came from an uncommitted probe, one `System.out` line before `ChannelBLedger.judge` in
 `ChannelBLane`. It printed `ChannelB.judgeSql()` and the `SQL_ROUND_TRIPS` census. The same probe was run on the base.
+
+## 8. Addendum: values read only when needed (the orchestrator's follow-up, the same day)
+
+**Asked.** Plan each assert as its condition alone, with its value statements as planned steps that run only where the
+condition is false or raises. The mechanism is exec's exception (b), planned branches, which a test body's `if` already
+uses. Mint no new mechanism; if (b) cannot carry it, say so and stop.
+
+**(b) cannot carry the raise case. Stopped; nothing was built.**
+
+- **What (b) does.** `TestRun.branch` reads the branch's condition and runs the arm its Boolean names. It is unguarded:
+  a condition that raises leaves the program with the condition's own error. No arm runs.
+- **Why that blocks the build.** To read the values when the condition raises (so a side's own error is reported, as
+  for the four `testAdjustBy*BigNumber` tests), the branch would need a third outcome, "raised, run this arm". That is a
+  change to (b), which `docs/TENET_CHARTER.md` A3 lists and the user ratified (2026-11-12). It is a new mechanism, not
+  (b).
+- **The false case alone is within (b).** Two arms, each holding the verdict with a constant Boolean side: the failing
+  arm with the values, the holding arm with none. That needs no new mechanism.
+
+**What it would save, measured without building.** An uncommitted probe in `TestRun.verdicts` counted each
+database-judge verdict's value statements (constants excluded) and its outcome. It ran on the PCT B lite suites, one
+at a time:
+
+| Suite | Asserts run | Held / failed / raised | Condition statements | Value statements sent | Needed (failed or raised) |
+|---|---|---|---|---|---|
+| Essential | 807 | 802 / 5 / 0 | 774 | 1,230 | 5 |
+| Grammar | 486 | 486 / 0 / 0 | 357 | 275 | 0 |
+| Relation | 385 | 355 / 30 / 0 | 385 | 764 | 60 |
+| Standard | 673 | 670 / 3 / 0 | 663 | 1,244 | 6 |
+| Unclassified | 122 | 122 / 0 / 0 | 122 | 138 | 0 |
+| **Total** | **2,473** | **2,435 / 38 / 0** | **2,301** | **3,651** | **71** |
+
+- **Statements sent.** Lazy values would send about 3,580 fewer statements (98% of the value statements). That takes
+  JDBC statements sent from 12,255 to about 8,675, below the base's 9,567.
+- **The judge-statement ratchet would not fall.** The ratchet's measure (`TestPlan.sent`) counts what either arm of a
+  branch may send, so the plan still holds every value statement. Its figure stays near 6,016. The characters and the
+  plan JSON grow slightly, by the constant sides and the branch nodes.
+- **No database-judge verdict raised in these suites.** The raise case is narrow here, but it decides the four BigNumber
+  tests' ledger.
+
+**The second variant: one statement answering the condition and the values as a tuple. Not possible today without a
+new mechanism.**
+
+- **A Pair or another class instance is not written.** `HostSides.writable` writes only primitives, precision Decimals,
+  enumerations and relations. A Pair or another class instance stays on the judge's road, because the product answers an
+  instance as rows, not as the instance (the audits' causes D and E).
+- **A mixed list `[cond, e, a]` does not work either.** It is typed `Any`, which is not written. It would also flatten
+  a many-valued side, so the boundaries between the values are lost.
+- **A relation built from computed cells has no Pure constructor.** A relation literal holds literal cells only.
