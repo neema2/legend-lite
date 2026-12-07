@@ -193,9 +193,11 @@ jobs:
           POOL: ${{ matrix.lane.key != 'product' && (matrix.lane.noc && '-noc' || '-c') || '' }}
         run: |
           hash="${{ hashFiles('MODULE.bazel', 'MODULE.bazel.lock', 'maven_*_install.json', '.bazelversion', '**/pnpm-lock.yaml', 'tools/python/requirements_lock.txt', 'tools/deps/jars*.bzl', 'tools/browser/extensions.bzl', 'tools/clickhouse/*.bzl', 'tools/mariadb/*.bzl', 'tools/mongodb/*.bzl', 'tools/mysql/*.bzl', 'tools/postgres/*.bzl', 'tools/trino/*.bzl') }}"
-          echo "pool=$POOL" >> "$GITHUB_OUTPUT"
-          echo "hash=$hash" >> "$GITHUB_OUTPUT"
-          echo "key=bazel-repo-${{ inputs.platform }}$POOL=$hash" >> "$GITHUB_OUTPUT"
+          {
+            echo "pool=$POOL"
+            echo "hash=$hash"
+            echo "key=bazel-repo-${{ inputs.platform }}$POOL=$hash"
+          } >> "$GITHUB_OUTPUT"
       # THE BAZEL BINARY (step 0): bazelisk fetches Bazel itself from GitHub's releases on every job, one download a
       # job that failed once in 21 days (PLAN.md section 1.3). Cached by .bazelversion, in one folder on every platform.
       - name: the Bazel binary's folder
