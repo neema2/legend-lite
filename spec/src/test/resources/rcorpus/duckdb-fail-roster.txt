@@ -262,6 +262,7 @@ meta::relational::tests::query::legacyNullUnsafeEquals::testDefaultProjectionIsN
 meta::relational::tests::query::legacyNullUnsafeEquals::testLegacyFlagProjectionEmitsPlainEquals
 meta::relational::tests::query::legacyNullUnsafeEquals::testLegacyFlagRestoresOptionalParamFreeMarkerSelector
 meta::relational::tests::query::paginate::testPaginated
+meta::relational::tests::query::paginate::testPaginatedByVendor
 meta::relational::tests::query::paginate::testPaginatedWithVariables
 meta::relational::tests::query::routing::multipleexpressions::testPlatformExpressionDependencyOnAFromExpression
 meta::relational::tests::query::routing::multipleexpressions::testPlatformExpressionDependencyOnAFromExpression2

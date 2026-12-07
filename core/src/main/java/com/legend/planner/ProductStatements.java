@@ -314,21 +314,29 @@ public final class ProductStatements {
      *  connection -- a value a program passes around, which plans no step before its last statement and has no
      *  value to answer as its last (B12 item 4). */
     public static boolean handle(Statement s) {
-        if (s.prepared() instanceof Prepared.Effect e) {
+        return handle(s.prepared());
+    }
+
+    private static boolean handle(Prepared prepared) {
+        if (prepared instanceof Prepared.Effect e) {
             TypedNativeCall call = e.call();
             return NativeFn.Effect.of(call.callee().id()).orElse(null)
                     == NativeFn.Effect.CONNECTION_BY_ELEMENT;
         }
-        return s.prepared() instanceof Prepared.Handle;
+        return prepared instanceof Prepared.Handle;
     }
 
     /** A handle's type ({@link #handle}). */
     public static String handleType(Statement s) {
-        return switch (s.prepared()) {
+        return handleType(s.prepared());
+    }
+
+    private static String handleType(Prepared prepared) {
+        return switch (prepared) {
             case Prepared.Handle h -> h.type().typeName();
-            case Prepared.Effect e when handle(s) -> e.call().info().type().typeName();
+            case Prepared.Effect e when handle(prepared) -> e.call().info().type().typeName();
             default -> throw new IllegalStateException("not an orchestration handle: "
-                    + s.prepared().getClass().getSimpleName());
+                    + prepared.getClass().getSimpleName());
         };
     }
 
@@ -370,11 +378,22 @@ public final class ProductStatements {
         };
     }
 
+    /** {@code prepared}, refused by name where it is a handle -- a {@code Prepared.Handle}, or the effect that reads a
+     *  connection by its element ({@link #handle}) -- a judge's side whose answer is read (the side's planner,
+     *  {@code SidePlanner.staged}; the test runner refused it with this wording until the backfill audit of 2026-12-07,
+     *  and a judge's side over {@code connectionByElement} answered null until the backfill fixes of that day). */
+    static Prepared notAHandle(Prepared prepared) {
+        if (handle(prepared)) {
+            throw handleRefused(handleType(prepared));
+        }
+        return prepared;
+    }
+
     /** THE ONE REFUSAL of an orchestration handle (a connection, a runtime) whose answer is read -- a query's, a
      *  program's last statement's, a written assert side's, a judge's side (piece 2(b), 2026-12-06: the user's decision
      *  4, "refuse wherever answer read as long as doesn't change corpus results"; two wordings, and a test's answer of no
      *  value, until then). A handle whose answer nobody reads plans no step. */
-    public static NotImplementedException handleRefused(String type) {
+    static NotImplementedException handleRefused(String type) {
         return new NotImplementedException("a " + type + " (an orchestration handle) answered by a query: it has no"
                 + " value a plan can answer");
     }

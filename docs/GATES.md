@@ -164,6 +164,24 @@ seven-family "regression" that does not exist. It cost an hour and a false
 check the flag before reading the scoreboard. Prefer `tools/allgates.sh`,
 which cannot make this mistake.
 
+## The audit backfill, 2026-12-07 -- the corpus rosters' written reason (branch `claude/build-audit-backfill-f4703r`)
+
+- **`{duckdb,h2}-fail-roster.txt`.** IN on both lanes: `meta::relational::tests::query::paginate::testPaginatedByVendor`.
+  - Item C of `docs/records/build-audit-backfill-2026-12-07/BUILD.md`, the backfill audit of #155.
+  - Its assert is on legend-engine's SQL text of `Person.all()->sortBy(firstName)->paginated(1,4)`.
+  - The referee judged it by membership alone (`page-keys-unmappable`): the sort key is not a column of the class
+    frame's rows, so the wrong four rows of the population would have passed.
+  - Now the referee refuses such a page by name: "a page of a sorted input whose sort keys are not columns of its
+    output". With the oracle declining, the text assert fails.
+  - **Lite's page is not shown to be wrong.** The FAIL is the referee's limit, not lite's error: the replay's witness is
+    a tie cut on the sort key (`firstName` "John": golden `22|John|Johnson`, lite's `12|John|Hill`), and Pure leaves the
+    rows a sort ties free (S131), so lite's page is probably right; it is not shown wrong (the witness is batch 0.5b's
+    reading, `RefereeVerify`, not re-measured). The referee cannot judge a cut tie because the sort
+    key is not in the rows it compares (the build audit of 2026-12-07, SHOULD-FIX 2).
+  - The sound way to judge it, a follow-up not built: project the tie keys into our population (the 2026-09-07 harness
+    audit's "project the tie keys"), so the referee sees which rows tie at the page's edge.
+  - The page-verdict ceiling `page-keys-unmappable` goes 1 -> 0.
+
 ## Piece 1 of the one-edition close-out, 2026-12-04 -- the corpus rosters', registers' and edge goldens' written reasons (branch `claude/piece1-landing-f4703r`)
 
 ONE re-pin on the integrated tree (builds 1, 3 and 4 merged, `bd8194dc`, and piece 1's own commits), every moved line

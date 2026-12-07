@@ -146,10 +146,19 @@ class FrameBoundaryTest {
      *  and {@code substring} at :10642). Only a handed-over query (an {@code execute(...)}'s, ruling 1b (iii)) is a
      *  boundary. So {@code 1 == 1.0} after a query's own {@code from} is the database's comparison, true, in a test body
      *  (a moved answer: Pure's false on main, where a test body's code around its frames was placed outside any store
-     *  query) and in a product query (main's answer, unchanged). */
+     *  query) and in a product query (main's answer, unchanged).
+     *
+     *  <p>NOT legend-engine's answer for THIS body (the backfill audit's item H, 2026-12-07, read from the pinned sources;
+     *  the credit above is corrected by the build audit's NIT of that day): in a TEST BODY, legend-engine runs the
+     *  three-argument {@code from} as its Pure body, {@code { $t }} ({@code core/pure/mapping/mappingExtension.pure:404-407}),
+     *  since only the router, plan generation and the protocol handle it and none sees a test body's top level; so
+     *  {@code P.all()} finds no in-memory instance and {@code toOne()} raises "Cannot cast a collection of size 0 to
+     *  multiplicity [1]". legend-pure raises the same. Lite's {@code true} here is the router's placement applied to a
+     *  test body, a ruled departure: register row S488 (the user, 2026-12-07, "From() okay"; upstream's raise comes from its
+     *  test runner, not from what {@code from} means); this test pins lite's answer, not upstream's. */
     @Test
-    @DisplayName("a query's own ->from(...) is not a boundary: the database's meaning after it, as legend-engine's router")
-    void aQuerysOwnFromIsTheStoresAsLegendEnginesRouterPlacesIt() throws Exception {
+    @DisplayName("a query's own ->from(...) is not a boundary: the database's meaning after it, lite's answer")
+    void aQuerysOwnFromIsNotABoundary_theDatabasesMeaningAfterIt() throws Exception {
         String own = "m::P.all()->filter(p|$p.id == 1)->from(m::M, m::RT.runtimeValue)->toOne().id == 1.0";
         try (Connection c = seeded()) {
             assertTrue(atLegendEnginesDoor(c, "{| assert(" + own + ");}").passed());

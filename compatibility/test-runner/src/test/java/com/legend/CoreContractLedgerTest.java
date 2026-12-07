@@ -212,6 +212,12 @@ class CoreContractLedgerTest {
     // 1,397 -> 1,395 (2026-12-06, the PlanStyle build's audit fixes, 4b; a shrink): HarnessDoor's and the tests'
     // overlays gone with the overlay at the door's admit (TypedQuery#withConnectionData and Target#objectReferenceName
     // no longer called from outside the core)
+    // 1,398 -> 1,396 (2026-12-07, the backfill audit of #157, a shrink; on its own branch, beside the PlanStyle build):
+    // ProductStatements#handleRefused and Prepared$Handle#type() out -- the side's planner (SidePlanner#staged, already
+    // in the contract) refuses a handle itself, so the test runner no longer reaches the refusal or reads the handle's
+    // type (760f9513 had raised this pin 1,399 -> 1,400 for that reach without the user's word)
+    // landing train 1 (2026-12-07): the backfill build merged onto main; the number is measured on the
+    // merged tree, both shrinks together)
     static final int CONTRACT_MEMBERS = 1395;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured

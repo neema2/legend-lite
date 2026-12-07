@@ -160,6 +160,29 @@ class EngineToOneOfNothingTest {
         }
     }
 
+    /** The message form of a {@code [0..1]} operand inside a store query is Pure's {@code toOne} too, and an empty one
+     *  raises (the database's NULL until the backfill audit of 2026-12-07). What it raises is PURE'S SIZE TEXT, "Cannot
+     *  cast a collection of size 0 to multiplicity [1]", and that is what this test asserts. It is NOT what legend-pure
+     *  raises: legend-pure raises the caller's message ({@code toOne.pure:86},
+     *  {@code assertError(|[]->toOne('Something wrong'), 'Something wrong')}; {@code CompiledSupport.java:340,354}).
+     *  KNOWN GAP, a follow-up (docs/records/build-audit-backfill-2026-12-07/BUILD.md, section 5): lite's store lowering
+     *  of {@code toOne} drops the message argument for every operand of the message form, {@code [*]} and {@code [1]}
+     *  included. Once it carries the message, this test asserts the message. legend-engine has no SQL translation for
+     *  the form ({@code pureToSQLQuery.pure:2892}) and refuses it when the plan is made: a departure the user is asked
+     *  to rule. */
+    @Test
+    void theMessageFormOfAZeroOrOneOperandThatIsEmpty_raisesPuresSizeText_notYetTheCallersMessage() {
+        String query = "|t::Person.all()->sortBy(p|$p.name)->project([p|$p.name,"
+                + " p|$p.events->filter(e|$e.kind == 'a').kind->first()->toOne('no kind a')], ['n', 'k'])"
+                + "->from(t::M, t::RT)";
+        com.legend.TypedQuery q = EngineComparisons.query(com.legend.Compiler.compileModel(MODEL), query);
+        assertEquals(List.of(PURES), EditionRowsTest.calledIn(q, ENGINES, PURES), query);
+        LiteV1Api.Answer a = PureV1Routes.route("/api/pure/v1/execution/execute", null, body(query), EDGE,
+                LiteV1Api.Models.COMPILED);
+        assertTrue(a.status() != 200 && a.json().contains("Cannot cast a collection of size 0 to multiplicity [1]"),
+                a.status() + " " + a.json());
+    }
+
     /** A constraint's {@code toOne()} under {@code validate}: typed in legend-engine's edition, its {@code toOne} is
      *  {@code toOneAsTheDatabase} (no check inside the store query), so a row whose read finds nothing is NULL there,
      *  as legend-engine's {@code validate} (a filter on the constraint's negation) answers. The constraint's body is the

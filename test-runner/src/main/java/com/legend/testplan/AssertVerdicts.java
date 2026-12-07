@@ -415,7 +415,7 @@ public final class AssertVerdicts {
         }
         // a caller's failure message (the asserts-as-plan-nodes program, step 2, 2026-11-04): the family's arm judges the
         // base overload; under the database judge its verdict row fails with the message's text (DatabaseJudge.runTyped)
-        com.legend.compiler.spec.AssertMessages.Split split = env.options().judgeMode() == PlanningOptions.JudgeMode.HOST
+        com.legend.compiler.spec.AssertMessages.Split split = env.options().judge() == PlanningOptions.JudgeMode.HOST
                 ? null : com.legend.compiler.spec.AssertMessages.split(bare, specs);
         if (split != null) {
             DatabaseJudge.@com.legend.base.Nullable PlannedMessage message = null;
@@ -1478,8 +1478,8 @@ public final class AssertVerdicts {
         // the host judge's asserts are planned by its own planner (HostAsserts) and judged at their verdict steps; the
         // agreement judge plans each half with its judge's planner: an arm judged in place is the database planner's
         // alone (I2, 2026-11-07: the host arm in place and the agreement arm deleted with the walk, measured unreached)
-        if (env.options().judgeMode() != PlanningOptions.JudgeMode.DATABASE) {
-            throw new IllegalStateException("the arms are the database judge's planner's; a " + env.options().judgeMode()
+        if (env.options().judge() != PlanningOptions.JudgeMode.DATABASE) {
+            throw new IllegalStateException("the arms are the database judge's planner's; a " + env.options().judge()
                     + " judge plans its asserts with its own planner");
         }
         return DatabaseJudge.ARM;

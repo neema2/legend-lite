@@ -549,8 +549,10 @@ public final class BodyDriver {
         // unlowerable diagnostic); engine parity is the statement's inertness
         m.put(com.legend.builtin.NativeFn.Effect.PRINTLN.fqn(),
                 (body, nc, env) -> new TypedSide.Scalar(null, "String"));
-        m.put(com.legend.builtin.NativeFn.Effect.CONNECTION_BY_ELEMENT.fqn(),
-                (body, nc, env) -> new TypedSide.Scalar(null, nc.info().type().typeName()));
+        // connectionByElement: an orchestration handle, refused by name by the side's planner (ProductStatements
+        // .notAHandle); its arm answered a side of no value until the backfill fixes, 2026-12-07
+        m.put(com.legend.builtin.NativeFn.Effect.CONNECTION_BY_ELEMENT.fqn(), (body, nc, env) -> {
+            throw new IllegalStateException("'" + nc.callee().qualifiedName() + "': a handle the planner refuses"); });
         return java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(m));
     }
 
@@ -629,8 +631,9 @@ public final class BodyDriver {
     }
 
     /** A prepared kind given its answer with no plan, answered on {@code env} (its route's session): an effect's
-     *  registered arm run, a store write sent, the plan-time texts written, a handle, an effectful map's elements
-     *  run. */
+     *  registered arm run. A store write and an effectful map are steps of the body's plan and a handle is refused by
+     *  the side's planner ({@code SidePlanner.staged}), so each of their arms throws: reaching one is a lite bug (the
+     *  backfill fixes, 2026-12-07: this javadoc listed a handle as answered). */
     private static TypedSide answer(com.legend.planner.Prepared prepared, ExecEnv env,
             @com.legend.base.Nullable CanonRider rider, boolean identityLane) {
         return switch (prepared) {
@@ -650,9 +653,9 @@ public final class BodyDriver {
             }
             case com.legend.planner.Prepared.StoreWrite w -> throw new IllegalStateException("a write into a store"
                     + " table is a step of the body's plan, never a side answered while the body is planned");
-            // a handle whose answer is read (the user's decision 4, 2026-12-06): refused by name, the product's one wording
-            // (the judges' side answered it as a null until then)
-            case com.legend.planner.Prepared.Handle h -> throw com.legend.planner.ProductStatements.handleRefused(h.type().typeName());
+            // a handle whose answer is read (the user's decision 4, 2026-12-06): refused by name by the side's planner,
+            // SidePlanner.staged, the product's one wording (the judges' side answered it as a null until then)
+            case com.legend.planner.Prepared.Handle h -> throw new IllegalStateException("a handle's side is refused by its planner");
             case com.legend.planner.Prepared.EffectfulMap m -> throw new IllegalStateException("a map over an"
                     + " effectful lambda is a step of the body's plan, never a side answered while the body is planned");
         };

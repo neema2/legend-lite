@@ -33,7 +33,7 @@ public final class TestPlanner {
      *  runtime's dialect chosen, an unread let made the statement it binds (the user's ruling, 2026-11-02), then
      *  {@link #plan(TypedQuery, String, SqlDialect, PlanningOptions)}. */
     public static TestPlan plan(TypedQuery typed, @Nullable String given, PlanningOptions options) {
-        if (options.judgeMode() == PlanningOptions.JudgeMode.BOTH) {
+        if (options.judge() == PlanningOptions.JudgeMode.BOTH) {
             // both judges ISOLATED (the user's judge model, 2026-11-17): each plans the body alone, and their verdicts and
             // messages agree. Lite's own door alone chooses BOTH: a compatibility door's judge is the host's (A4 of the
             // compatibility program, stage A ratified by the user 2026-11-19; the reviewer's S3), held by the door
@@ -116,7 +116,7 @@ public final class TestPlanner {
      */
     static TestPlan plan(TypedQuery given, @Nullable String runtimeFqn, SqlDialect dialect,
             PlanningOptions options, com.legend.testexecutionplan.BodyFacts facts) {
-        PlanningOptions.JudgeMode mode = options.judgeMode();
+        PlanningOptions.JudgeMode mode = options.judge();
         TypedQuery typed;
         BodyClass bodyClass;
         boolean systemRouted;
