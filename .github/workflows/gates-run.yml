@@ -288,7 +288,14 @@ jobs:
           else
             bazel test "${tflags[@]}" "//gates:${{ matrix.lane.key }}"
             # TRIAL ONLY (claude/ci-step0-trial): the MariaDB tarball through the remote downloader
-            if [ "${{ matrix.lane.key }}" = checks ]; then time bazel fetch "${flags[@]}" @embedded_mariadb//... 2>&1 | tail -20; fi
+            if [ "${{ matrix.lane.key }}" = checks ]; then
+              R=@@+embedded_mariadb+embedded_mariadb_linux_x86_64
+              time bazel fetch "${flags[@]}" --repo="$R" 2>&1 | tail -5
+              echo "0.0.0.0 archive.mariadb.org" | sudo tee -a /etc/hosts
+              curl -sS -m 10 -o /dev/null https://archive.mariadb.org/ && echo "BLOCK FAILED" || echo "archive.mariadb.org is blocked"
+              time bazel --output_base="$RUNNER_TEMP/ob2" fetch --config=ci --repository_cache="$RUNNER_TEMP/rc2" --repo="$R" 2>&1 | tail -8
+              echo "second fetch, archive.mariadb.org blocked, empty caches: exit ${PIPESTATUS[0]}"
+            fi
             if [ "${{ matrix.lane.key }}" = warehouse ]; then
               # L1c (2026-10-07): the native server started by `bazel run` itself, with no script between, keeps an
               # argument holding '&' and a space intact, on every platform (PHASE_8.md U-6; what the launcher test
