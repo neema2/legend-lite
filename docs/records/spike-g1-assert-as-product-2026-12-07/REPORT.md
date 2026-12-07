@@ -416,3 +416,93 @@ a one-row relation computes each cell, a list included, as one typed column.
 - **Unprobed shapes.** Instances, maps and tables inside a cell were not probed.
 - **A raise inside the one statement.** Which side's error is reported is the database's choice. Running the reads in
   order on a raise remains section 8's blocker: exec's exception (b) has no "raised" outcome.
+
+## 11. The split design: each judge sends only what it needs (built as a spike, measured)
+
+**Asked.** Under isolated BOTH, each judge's plan should send only what that judge needs:
+
+- **The database judge** sends its condition alone, first. Its values are read only where the condition answers false,
+  through exec's existing planned branch.
+- **The host judge** reads its sides as ONE row, a one-row `#TDS` with `extend`. The builder lives in core, as a
+  spike-only commit.
+
+**Built:**
+
+- **`fd35583e`, the database judge.** `HostAsserts.conditionFirst` turns each `Answered` verdict into a
+  `TestPlan.Branch` on its condition statement.
+  - Where the assert holds, a verdict is decided at planning (`Decided(true)`) and nothing more is read.
+  - Where it fails, the verdict over the values and the condition runs, so the condition is sent a second time, on
+    failures only.
+  - Nothing is new in exec.
+- **`6a27c197`, the host judge, spike only.**
+  - Core: `AssertConditions.sidesAsOneRow(sides, template, specs)` and `oneRowText(n)`. The type-checker types the
+    template over the sides' types, and the sides are put in place.
+  - The compiler may not read text (its library has no parser dependency), so the test planner parses the template. A
+    landing would build the tree in core.
+  - Core contract count 9 rises by 2 (`sidesAsOneRow`, `oneRowText`). That is counted from the code; the guard was
+    not run.
+  - A new test-plan side, `TestPlan.Side.Cell(row, column, shaped)`: one column of the one-row read, sent once per
+    verdict and projected by the runner, with a list cell read as one row per element.
+  - Written sides, two or more and none a relation, are merged. A table side keeps its own read.
+
+**Numbers.** PCT B lite, the five suites run one at a time on DuckDB, measured by an uncommitted probe that walks each
+half of the isolated plan.
+
+| | Head `5aa87573` | Database half only (`fd35583e`) | Split (`6a27c197`) |
+|---|---|---|---|
+| **Database judge statements** (planned, both arms counted) | 6,016 | 8,343 | 8,197 |
+| — per suite: Ess / Gram / Rel / Std / Uncl | 2,056 / 632 / 1,161 / 1,907 / 260 | 2,852 / 989 / 1,550 / 2,570 / 382 | 2,848 / 989 / 1,550 / 2,428 / 382 |
+| **Host judge statements** | 4,097 | 4,097 | **2,419** |
+| — per suite | 1,357 / 494 / 774 / 1,309 / 163 | (unchanged) | 860 / 387 / 389 / 656 / 127 |
+| **JDBC statements sent** (both runs; the pre-spike base sends 9,567) | 12,255 | 8,724 | **7,030** |
+| Database judge characters | 1,754,704 | 2,782,746 | 2,744,630 |
+| Host judge characters | 846,719 | 846,719 | 930,094 |
+| Database judge plan JSON | 31,874,964 | 48,414,275 | 47,593,477 |
+| Host judge plan JSON | 18,595,805 | 18,595,805 | 34,524,870 |
+| Wall time, five suites one at a time | 70.8 s | 75.4 s | 79.8 s |
+
+Reading the table:
+
+- **What is sent falls; what is planned grows.** JDBC statements fall by 43% against head and by 27% against the
+  pre-spike base.
+- **The database judge's planned count rises.** The ratchet's measure (`TestPlan.sent`) counts both arms, and the
+  condition appears twice (the branch's condition and the failing arm's verdict).
+- **The plan JSON grows.** The branch nodes, and a `Cell` side that carries the whole one-row node once per side.
+- **The wall time does not fall** on in-process DuckDB. Round trips would matter on a server.
+
+**Verdicts and messages moved:**
+
+- **The database half alone: only the 4 expected raises.** No other move.
+- **The split adds 11 PCT tests that move,** all one cause: a mixed-kind (tagged) value in a relation column. The
+  product refuses it at planning, "DialectCapability: a tagged value/list reached the renderer".
+  - Essential: `testMixedSortNoComparator`.
+  - Standard: `testGreatest_Number`, `testGreatest_Date`, `testLeast_Number`, `testLeast_Date`, `testMax_DateArray`,
+    `testMin_DateArray`, `testMax_NumbersArray`, `testMin_NumbersArray`, `testMode_Number`, and one more.
+  - The planning refusal refuses the whole BOTH plan, so the host's verdict is lost too.
+- **The relational corpus (host judge alone) moves under the split:**
+  - DuckDB: 3 roster tests are no longer accepted.
+  - H2: about 785 lines of the fail roster changed. Two causes:
+    - lite's H2 dialect writes no list operation inside a relation column (`LIST_TRANSFORM`, `LIST_GET`,
+      `LIST_FILTER`, `LIST_MIN` "reached a dialect without a list encoding"; AGENTS.md mistake 12, a gap in lite's
+      dialect, not H2's);
+    - a side whose value is a class instance becomes struct columns: "declared output 'side1' missing from the contract
+      list [oneRow, side0, side1_name, ...]".
+- **The runner's own tests fail 34 of 275,** against 25 of 275 at head.
+
+**Raises.** An assert whose condition statement raises under the database judge leaves the run through the branch's
+condition read. Only the 4 expected tests do, in PCT B lite:
+
+| Test | Condition's error (database judge) | Host's error |
+|---|---|---|
+| `testAdjustByMonthsBigNumber` | Invalid Input Error: Type INT64 with value 9600000000 can't be cast … INT32 | Conversion Error: date field value out of range: "800002016-02-29" |
+| `testAdjustByWeeksBigNumber` | … value 12345678912 can't be cast … INT32 | … "236611261-10-03" |
+| `testAdjustByDaysBigNumber` | … value 12345678912 can't be cast … INT32 | … "33803336-12-17" |
+| `testAdjustByHoursBigNumber` | Out of Range Error: Interval value 12345678912 hours out of range | Conversion Error: timestamp field value out of range: "1410404-07-12T00:00:00" |
+
+**Read.** The database half is clean apart from the 4 raises it was expected to show. The host one-row read is not
+clean yet. It needs:
+
+- the product to answer tagged (mixed-kind) values in a relation column;
+- the product to answer class-instance values as one column rather than flattened struct columns;
+- lite's H2 dialect to write list operations;
+- or a narrower merge rule: scalars of one kind only, keeping lists, `Any` and instances on their own reads.
