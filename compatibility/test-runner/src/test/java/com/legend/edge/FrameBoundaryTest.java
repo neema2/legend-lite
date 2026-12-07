@@ -156,8 +156,8 @@ class FrameBoundaryTest {
      *  since only the router, plan generation and the protocol handle it and none sees a test body's top level; so
      *  {@code P.all()} finds no in-memory instance and {@code toOne()} raises "Cannot cast a collection of size 0 to
      *  multiplicity [1]". legend-pure raises the same. Lite's {@code true} here is the router's placement applied to a
-     *  test body, a difference the user is asked to rule (docs/records/build-audit-backfill-2026-12-07/BUILD.md, item H);
-     *  this test pins lite's answer, not upstream's. */
+     *  test body, a ruled departure: register row S488 (the user, 2026-12-07, "From() okay"; upstream's raise comes from its
+     *  test runner, not from what {@code from} means); this test pins lite's answer, not upstream's. */
     @Test
     @DisplayName("a query's own ->from(...) is not a boundary: the database's meaning after it, lite's answer")
     void aQuerysOwnFromIsNotABoundary_theDatabasesMeaningAfterIt() throws Exception {
