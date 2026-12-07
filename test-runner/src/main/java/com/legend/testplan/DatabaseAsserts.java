@@ -418,7 +418,7 @@ final class DatabaseAsserts implements TestDoor.Asserts {
         if (inner != null) {
             v = v.withInner(inner);
         }
-        return new TestPlan.Verdicts(List.of(v), null, host.savepoint());
+        return new TestPlan.Verdicts(List.of(v), host.savepoint());
     }
 
     /** The assert {@code statement}'s assertError holds as its function ({@code assertError(|assertEquals(...), m)}),

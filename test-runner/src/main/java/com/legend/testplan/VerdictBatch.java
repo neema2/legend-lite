@@ -613,8 +613,8 @@ public final class VerdictBatch {
                 // the same verdict with its message: the same id, so its member stands
                 verdicts.add(withMessage);
             }
-            out.add(new Group(new TestPlan.Verdicts(verdicts, g.step().fused(), g.step().savepoint(), null,
-                    g.step().layout()), g.on(), g.keyed()));
+            out.add(new Group(new TestPlan.Verdicts(verdicts, g.step().savepoint()), g.on(),
+                    g.keyed()));
         }
         return out;
     }

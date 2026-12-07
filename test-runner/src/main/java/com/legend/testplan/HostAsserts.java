@@ -729,7 +729,7 @@ final class HostAsserts implements TestDoor.Asserts {
         TestPlan.Verdict verdict = new TestPlan.Verdict(id, assertion.listenerName(),
                 assertion.name(), base, null, message).withHost(new TestPlan.Host(AssertVerdicts.assertionOf(assertion),
                 judgment, shapes));
-        return new TestPlan.Verdicts(List.of(verdict), null, savepoint);
+        return new TestPlan.Verdicts(List.of(verdict), savepoint);
     }
 
     @Override
