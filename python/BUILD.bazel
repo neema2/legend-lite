@@ -1130,7 +1130,7 @@ build_test(
     target_compatible_with = _PLATFORMS,
 )
 
-# RUFF AND TY HOLD THE PACKAGE (2026-11-23; tools/lint/linters.bzl, their settings //:pyproject.toml's): every Python
+# RUFF AND TY HOLD THE PACKAGE (tools/lint/linters.bzl, their settings //:pyproject.toml's): every Python
 # target here -- the libraries, the tests, the REPL -- with no finding from Ruff's default rules and none from ty. A
 # target added to this package is added here. Not on Windows: rules_lint's actions are bash
 # (aspect-build/rules_lint#1029). Formatting is held beside them by //tools/format:format_test.

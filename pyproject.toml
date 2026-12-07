@@ -54,7 +54,7 @@ extend-exclude = [
     "python/legend_lite/_commands.py",
     "python/legend_lite/_ts_words.py",
     "python/legend_lite/_type_facts.py",
-    # NOT YET HELD (2026-11-23): Ruff and ty start on python/, legend-lite's package. A directory joins by leaving
+    # NOT YET HELD: Ruff and ty start on python/, legend-lite's package. A directory joins by leaving
     # this list (and its targets by joining a ruff_test and a ty_test, tools/lint/linters.bzl).
     "core",
     "datacube",

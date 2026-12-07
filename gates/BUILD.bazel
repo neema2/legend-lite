@@ -186,7 +186,7 @@ test_suite(
         "//projects:tests",
         "//python:host_sql_test",
         "//python:planned_guard_test",
-        # Python's linter and type checker over legend-lite's package (2026-11-23): Ruff's default rules and ty, each with
+        # Python's linter and type checker over legend-lite's package (#133): Ruff's default rules and ty, each with
         # nothing to say (Linux and macOS; tools/lint)
         "//python:ruff_test",
         # Python's plan/exec split, a plain dependency rule (C5-P, 2026-11-15: it replaced the run wall's Python half,
@@ -249,7 +249,7 @@ test_suite(
         "//tools/deps:warehouse_closure_test",
         # the tab's planner module is a product root: its closure holds no edge (the user's K2 ruling, 2026-11-18)
         "//tools/deps:wasm_planner_closure_test",
-        # Python's formatter over legend-lite's package (2026-11-23): Ruff's format, with nothing to say (Linux and macOS)
+        # Python's formatter over legend-lite's package (#133): Ruff's format, with nothing to say (Linux and macOS)
         "//tools/format:format_test",
         # the #TS{...}# island's gs-quant oracle (tools/gs-quant-oracle/README.md): built here, run by hand (snap.sh installs
         # the pin, tools/gs-quant-oracle/pins.env)
@@ -671,7 +671,7 @@ test_suite(
         # the pure/v1 golden requests planned and run by legend-engine 4.145.0, its answers and how each golden differs
         # from them pinned
         "//tools/engine-runner:pure_v1_oracle_test",
-        # //tools/python:requirements.test went with pip-compile's lock (2026-11-23: the Python lock is uv's, //:uv.lock,
+        # //tools/python:requirements.test went with pip-compile's lock (#133: the Python lock is uv's, //:uv.lock,
         # and rules_python's uv rule makes no test; the per-push check is //tools/python:lock_matches_pyproject)
     ],
 )

@@ -618,7 +618,7 @@ use_repo(
 # PYTHON (Bazel workplan P1-07; decision D12: 3.12): one hermetic interpreter, never the machine's python3
 # (binaries start from a bash stub: .bazelrc bootstrap_impl),
 # and one locked pip hub. The lock is uv's (//:uv.lock, written from //:pyproject.toml; pip-compile's
-# requirements_lock.txt until 2026-11-23): it changes only by `bazel run //:uv_lock.update`, and
+# requirements_lock.txt until #133): it changes only by `bazel run //:uv_lock.update`, and
 # //tools/python:lock_matches_pyproject checks it offline.
 bazel_dep(name = "rules_python", version = "2.3.4")
 
@@ -667,7 +667,7 @@ use_repo(pip, "pypi")
 uv = use_extension("@rules_python//python/uv:uv.bzl", "uv", dev_dependency = True)
 uv.configure(version = "0.13.6")
 
-# PYTHON'S LINTER, FORMATTER AND TYPE CHECKER (2026-11-23): Ruff and ty, each a pinned binary rules_lint brings (ruff
+# PYTHON'S LINTER, FORMATTER AND TYPE CHECKER: Ruff and ty, each a pinned binary rules_lint brings (ruff
 # 0.16.8, ty 0.0.81 at this release: they move with it), run as aspects over the Python targets (tools/lint) and as
 # `bazel run //tools/format`; their settings are //:pyproject.toml's. Not on Windows (rules_lint's actions are bash;
 # aspect-build/rules_lint#1029).

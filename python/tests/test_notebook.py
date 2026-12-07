@@ -300,7 +300,7 @@ class InAKernel(Widget):
     def test_a_closed_cube_displayed_again_shows_its_words(self):
         # ipywidgets takes a closed widget's bundle away (Widget.close sets _repr_mimebundle_ to None): displayed in a
         # later cell, the cube says it is closed, as IPython shows any object's words -- it raised a TypeError (found
-        # by ty, 2026-11-23)
+        # by ty)
         cube = ll.show(trades())
         self.cell_ends()
         cube.close()

@@ -1,4 +1,4 @@
-"""Ruff and ty over the Python targets (2026-11-23): rules_lint's aspects, each on the binary that release pins,
+"""Ruff and ty over the Python targets: rules_lint's aspects, each on the binary that release pins,
 both reading //:pyproject.toml.
 
 By hand, a finding failing the build: `bazel build --config=lint //python/...` (Ruff), `--config=typecheck` (ty); the configs are

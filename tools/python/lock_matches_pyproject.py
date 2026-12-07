@@ -1,5 +1,5 @@
 """Every pin in pyproject.toml is in uv.lock at the same version, with hashes (Bazel workplan P1-07; uv's lock
-since 2026-11-23). Offline: the gate's check that the lock was regenerated after pyproject.toml changed. The
+since #133). Offline: the gate's check that the lock was regenerated after pyproject.toml changed. The
 network re-resolution, `uv lock --check`, stays a manual run."""
 
 import re

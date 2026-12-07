@@ -9,7 +9,7 @@ load("//tools/jars:defs.bzl", "java_runtime_jars")
 # and as the home for workspace-wide targets later.
 exports_files(["MODULE.bazel", "release.MODULE.bazel"] + ["%s_install.json" % pool for pool in POOLS])
 
-# THE PYTHON DEPENDENCIES (Bazel workplan P1-07; uv's lock since 2026-11-23): pyproject.toml names them; uv.lock pins
+# THE PYTHON DEPENDENCIES (Bazel workplan P1-07; uv's lock since #133): pyproject.toml names them; uv.lock pins
 # every one, for every platform, with its hashes, and the pip hub reads it (MODULE.bazel). `bazel run //:uv_lock.update`
 # is the only way the lock changes: it runs uv (the network; never part of a build). The gate's check is offline,
 # //tools/python:lock_matches_pyproject.
