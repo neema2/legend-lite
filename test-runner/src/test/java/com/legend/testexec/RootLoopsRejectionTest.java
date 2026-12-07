@@ -46,7 +46,6 @@ class RootLoopsRejectionTest {
         RootLoops.Run run = run();
         // the first group answered its row; the second, its own fused statement, was rejected
         run.received(FIRST, List.of(true));
-        run.fused(REFUSED);
         List<Object> judged = new java.util.ArrayList<>();
         DataError raised = assertThrows(DataError.class, () -> run.judgeRejected(REFUSED, null, null, false,
                 (name, row, report) -> judged.add(name)));

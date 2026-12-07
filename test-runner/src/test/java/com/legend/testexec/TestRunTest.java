@@ -138,8 +138,8 @@ final class TestRunTest {
         TestPlan.Verdict second = new TestPlan.Verdict(nextVerdictId(), "assertEquals@3", "assertEquals",
                 List.of(left, right), wrapper(false, "a", "b"));
         // the database judge's fused statement carries each member's columns; the host's side batch none
-        boolean database = fused != null && fused.columns().get(0).name().equals("__m");
-        return new TestPlan.Verdicts(List.of(first, second), fused, null, null, database ? LAYOUT : null);
+        // (the one-road spike: no fused statement -- each verdict its own wrapper)
+        return new TestPlan.Verdicts(List.of(first, second));
     }
 
     /** What the judges and the program's sink received, in order. */
@@ -172,8 +172,8 @@ final class TestRunTest {
         }
 
         @Override
-        public void fused(TestPlan.Verdicts group, com.legend.error.DataError rejected) {
-            events.add(rejected == null ? "fused" : "fused rejected: " + rejected.getMessage().split("\n")[0]);
+        public void rejected(TestPlan.Verdict verdict, com.legend.error.DataError rejected) {
+            events.add("rejected " + verdict.name() + ": " + rejected.getMessage().split("\n")[0]);
         }
 
         @Override
@@ -253,58 +253,6 @@ final class TestRunTest {
     }
 
     @Test
-    @DisplayName("database judging: the fused statement's rows, one per verdict, in the group's order; the judges told"
-            + " it ran")
-    void databaseJudgingReadsTheFusedStatement() throws IOException {
-        Recording sink = new Recording();
-        run(plan(TestPlan.Judge.DATABASE, group(fused(FUSED))), sessions(), sink);
-        assertEquals(List.of("fused", "verdict assertEquals@2", "verdict assertEquals@3"), sink.events);
-        assertEquals(java.util.Arrays.asList(true, "x", "x", null, false), cells(sink.verdictRows.get(0)));
-        assertEquals(java.util.Arrays.asList(false, "a", "b", null, false), cells(sink.verdictRows.get(1)));
-    }
-
-    @Test
-    @DisplayName("the database rejects the fused statement: the judges handed the rejection (they judge its segment on"
-            + " it, raising it at its first verdict, as the host's batch does), no verdict handed a row, the program"
-            + " fails with the database's own error, no wrapper run in its place (P1.2: exec runs only the plan's"
-            + " statements)")
-    void aRejectedFusedStatementFailsTheProgram() {
-        Recording sink = new Recording();
-        com.legend.error.DataError e = assertThrows(com.legend.error.DataError.class,
-                () -> run(plan(TestPlan.Judge.DATABASE, group(fused("SELECT * FROM no_such_table_s1b"))), sessions(),
-                        sink));
-        assertEquals(1, sink.events.size(), sink.events.toString());
-        assertTrue(sink.events.get(0).startsWith("fused rejected: "), sink.events.get(0));
-        // the database's own error, as the host judge's batch raises it (the compatibility program's A4 gate,
-        // 2026-11-19: until then the verdicts' names followed it, and the two judges' runs ended differently)
-        assertTrue(e.getMessage().contains("no_such_table_s1b"), e.getMessage());
-        assertFalse(e.getMessage().contains("rejected the verdict statement"), e.getMessage());
-        assertTrue(sink.verdictRows.stream().allMatch(java.util.Objects::isNull),
-                "no wrapper ran in the fused statement's place: " + sink.verdictRows);
-    }
-
-    @Test
-    @DisplayName("no fused statement: each verdict's wrapper runs; a verdict without one is the host judge's: its sides"
-            + " read, no row")
-    void noFusedStatementRunsEachWrapper() throws IOException {
-        TestPlan.Verdicts g = group(null);
-        TestPlan.Verdict unjudged = new TestPlan.Verdict(nextVerdictId(), "assertIs@4", "assertIs",
-                g.verdicts().get(0).base(), null);
-        TestPlan.Verdicts withUnjudged = new TestPlan.Verdicts(
-                List.of(g.verdicts().get(0), unjudged, g.verdicts().get(1)), null);
-        Recording sink = new Recording();
-        run(plan(TestPlan.Judge.DATABASE, withUnjudged), sessions(), sink);
-        // 2026-11-03 (assertError an ordinary verdict under the database judge, ruling N3): a verdict with sides and no
-        // wrapper is the HOST judge's in a database-judged program -- its sides read (and only its: no fused statement
-        // and no other verdict's sides are sent for it), then every verdict in the group's order, its own with no row
-        assertEquals(List.of("sides assertIs@4", "verdict assertEquals@2", "verdict assertIs@4",
-                "verdict assertEquals@3"), sink.events);
-        assertEquals(java.util.Arrays.asList(true, "x", "x", null, false), cells(sink.verdictRows.get(0)));
-        assertNull(sink.verdictRows.get(1), "a verdict with no wrapper: the database judges nothing, the host its sides");
-        assertEquals(java.util.Arrays.asList(false, "a", "b", null, false), cells(sink.verdictRows.get(2)));
-    }
-
-    @Test
     @DisplayName("host judging: each verdict's sides as typed rows, a constant side its text cells; nothing fused is sent")
     void hostJudgingHandsTheSides() throws IOException {
         Recording sink = new Recording();
@@ -324,7 +272,7 @@ final class TestRunTest {
         run(plan(TestPlan.Judge.DATABASE, new TestPlan.Run(new ExecutionPlan.Check(ExecutionPlan.Sql.of("SELECT 1",
                 target))), group(fused(FUSED)), new TestPlan.Run(relation("SELECT 7 AS value",
                 List.of(col("value", "Integer", "INTEGER"))))), sessions(), sink);
-        assertEquals(List.of("fused", "verdict assertEquals@2", "verdict assertEquals@3", "columns", "batch", "end"),
+        assertEquals(List.of("verdict assertEquals@2", "verdict assertEquals@3", "columns", "batch", "end"),
                 sink.events);
         assertEquals(List.of(List.of(7L)), sink.answerRows);
         assertEquals("value", sink.answerColumns.get(0).name());
@@ -336,7 +284,7 @@ final class TestRunTest {
         Recording sink = new Recording();
         run(plan(TestPlan.Judge.DATABASE, new TestPlan.Run(new ExecutionPlan.Check(ExecutionPlan.Sql.of("SELECT 1",
                 target))), group(fused(FUSED))), sessions(), sink);
-        assertEquals(List.of("fused", "verdict assertEquals@2", "verdict assertEquals@3"), sink.events);
+        assertEquals(List.of("verdict assertEquals@2", "verdict assertEquals@3"), sink.events);
         assertNull(sink.answerColumns);
     }
 
@@ -361,7 +309,7 @@ final class TestRunTest {
                 null);
         TestPlan plan = new TestPlan(List.of(), List.of(
                 new TestPlan.Run(new ExecutionPlan.Check(ExecutionPlan.Sql.of("SELECT 1", target))),
-                new TestPlan.Verdicts(List.of(g.verdicts().get(0), g.verdicts().get(1), third), g.fused()),
+                new TestPlan.Verdicts(List.of(g.verdicts().get(0), g.verdicts().get(1), third)),
                 new TestPlan.Run(relation("SELECT 7 AS value", List.of(col("value", "Integer", "INTEGER"))))),
                 TestPlan.Judge.DATABASE, Map.of(), false, target, FACTS);
         String json = TestPlanJson.write(plan);
@@ -470,28 +418,4 @@ final class TestRunTest {
         }
     }
 
-    @Test
-    @DisplayName("F11: a fused statement inside a transaction is sent bare -- no savepoint around it (its rejection"
-            + " fails the program, whose transaction rolls back whole: P1.2)")
-    void aFusedStatementInATransactionIsSentBare() throws Exception {
-        // the savepoint's three texts are stand-ins that log their step (DuckDB has no savepoint)
-        exec("CREATE OR REPLACE TABLE m3b_sp (step VARCHAR)");
-        exec("CREATE OR REPLACE TABLE m3b_w (a INTEGER)");
-        TestPlan.Verdicts.Savepoint sp = new TestPlan.Verdicts.Savepoint(
-                "INSERT INTO m3b_sp VALUES ('set')", "INSERT INTO m3b_sp VALUES ('rollbackTo')",
-                "INSERT INTO m3b_sp VALUES ('release')");
-        TestPlan.Run write = new TestPlan.Run(new ExecutionPlan.Update(ExecutionPlan.Sql.of(
-                "INSERT INTO m3b_w VALUES (1)", target), null));
-        TestPlan.Verdicts held = group(fused(FUSED));
-        TestPlan.Verdicts guarded = new TestPlan.Verdicts(held.verdicts(), held.fused(), sp, null, held.layout());
-        Recording ran = new Recording();
-        run(plan(TestPlan.Judge.DATABASE, write, guarded), sessions(), ran);
-        assertEquals(2, ran.verdictRows.size());
-        assertEquals(0, count("m3b_sp"), "no savepoint statement around the fused statement");
-        TestPlan.Verdicts rejected = group(fused("SELECT * FROM no_such_table_m3b"));
-        assertThrows(com.legend.error.DataError.class, () -> run(plan(TestPlan.Judge.DATABASE, write,
-                new TestPlan.Verdicts(rejected.verdicts(), rejected.fused(), sp, null, rejected.layout())), sessions(),
-                new Recording()));
-        assertEquals(0, count("m3b_sp"), "the rejection sent no savepoint statement and ran no wrapper");
-    }
 }
