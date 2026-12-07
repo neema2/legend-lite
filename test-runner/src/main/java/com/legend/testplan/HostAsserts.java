@@ -67,7 +67,8 @@ final class HostAsserts implements TestDoor.Asserts {
     /** A branch planned (the asserts-as-plan-nodes program, step 4): its plan node, its condition as the host's
      *  planner planned it, each side's asserts as this planner planned them over the side's body, the branch's parts
      *  and the lets before it (the prefix both sides were planned over). */
-    record Branched(TestPlan.Branch node, TestPlan.Side condition, HostAsserts then, HostAsserts otherwise,
+    record Branched(TestPlan.@Nullable Branch node, TestPlan.@Nullable Side condition, HostAsserts then,
+            HostAsserts otherwise,
             AssertBranch.Parts parts, List<TypedSpec> lets) {
         Branched {
             lets = List.copyOf(lets);
@@ -200,7 +201,7 @@ final class HostAsserts implements TestDoor.Asserts {
                     // neither judge plans the shape (refused by name, as the database judge refuses it)
                     return null;
                 }
-                Branched b = planBranch(typed, runtime, env, systemRouted, parts, letPrefix, frames);
+                Branched b = planBranch(typed, runtime, env, systemRouted, parts, letPrefix, frames, written);
                 if (b == null) {
                     return null;
                 }
@@ -215,7 +216,7 @@ final class HostAsserts implements TestDoor.Asserts {
                         ? planned(AssertVerdicts.HostAssert.raisingBeforeTheArm(AssertVerdicts.listenerName(bare),
                                 com.legend.testexecutionplan.Failures.planned(pendingLet, "HostAsserts.plan: a let's handle registration")),
                                 HostSides.Planned.NONE, env)
-                        : planAssertError(statement, bare, letPrefix, frames, specs, env);
+                        : planAssertError(statement, bare, letPrefix, frames, specs, env, written);
                 if (p == null) {
                     return null;
                 }
@@ -254,7 +255,25 @@ final class HostAsserts implements TestDoor.Asserts {
      */
     private static @Nullable Branched planBranch(TypedQuery typed, String runtime, BodyDriver.ExecEnv env,
             boolean systemRouted, AssertBranch.Parts parts, List<TypedSpec> letPrefix,
-            Map<String, BodyDriver.ExecFrame> frames) {
+            Map<String, BodyDriver.ExecFrame> frames, boolean written) {
+        if (written && parts.then().stream().noneMatch(st -> st instanceof TypedLet)
+                && parts.otherwise().stream().noneMatch(st -> st instanceof TypedLet)) {
+            // THE BRANCH WRITTEN (the one-road spike, part 1, 2026-12-07): its condition and each side's asserts'
+            // sides statements the product planner answers at the branch's turn, over the lets before it
+            // (PlanMaker.answer, as a statement-root assert's written side); its node made then (branchNode)
+            HostAsserts then = plan(AssertBranch.body(typed, parts.then()), runtime, env, systemRouted, letPrefix,
+                    frames, true);
+            HostAsserts otherwise = then == null ? null
+                    : plan(AssertBranch.body(typed, parts.otherwise()), runtime, env, systemRouted, letPrefix,
+                            frames, true);
+            if (then == null || otherwise == null) {
+                return null;
+            }
+            return new Branched(null, null, then, otherwise, parts, letPrefix);
+        }
+        if (written) {
+            com.legend.diagnostics.Diagnostics.judgeDecline("host", "if", "a branch side holding a let: not written");
+        }
         TestPlan.Side condition = JudgePlans.plannedSide(parts.condition(), letPrefix, typed.specs(), env, false,
                 HostSides.Fold.NONE, null).side();
         HostAsserts then = plan(AssertBranch.body(typed, parts.then()), runtime, env, systemRouted, letPrefix, frames,
@@ -268,6 +287,78 @@ final class HostAsserts implements TestDoor.Asserts {
         TestPlan.Branch node = new TestPlan.Branch(condition, then.steps(parts.then().size()),
                 otherwise.steps(parts.otherwise().size()));
         return new Branched(node, condition, then, otherwise, parts, letPrefix);
+    }
+
+    /** Whether the branch at {@code statement} is WRITTEN: its node made at its turn ({@link #branchNode}). */
+    boolean writtenBranch(int statement) {
+        Branched b = branches.get(statement);
+        return b != null && b.node() == null;
+    }
+
+    /** The WRITTEN branch at {@code statement}'s node, each statement it reads answered by {@code reader} (the product
+     *  planner's {@code PlanMaker.answer} at the branch's turn); null where the reader answered none (the program's
+     *  probe). */
+    TestPlan.@Nullable Branch branchNode(int statement,
+            java.util.function.Function<TypedSpec, ExecutionPlan.@Nullable Node> reader) {
+        Branched b = java.util.Objects.requireNonNull(branches.get(statement), "a branch at " + statement);
+        boolean[] probing = {false};
+        java.util.function.Function<TypedSpec, ExecutionPlan.@Nullable Node> r = side -> {
+            ExecutionPlan.Node n = reader.apply(side);
+            probing[0] |= n == null;
+            return n;
+        };
+        ExecutionPlan.Node c = r.apply(b.parts().condition());
+        List<TestPlan.TestStep> then = b.then().writtenSteps(b.parts().then().size(), r);
+        List<TestPlan.TestStep> otherwise = b.otherwise().writtenSteps(b.parts().otherwise().size(), r);
+        if (probing[0] || c == null) {
+            return null;
+        }
+        return new TestPlan.Branch(JudgePlans.read(b.parts().condition(), c).side(), then, otherwise);
+    }
+
+    /** The steps of this (a written branch side's) body's {@code statements} statements, in order: a written assert's
+     *  sides read by {@code r} and its step completed, a written branch made, any other step as planned. */
+    private List<TestPlan.TestStep> writtenSteps(int statements,
+            java.util.function.Function<TypedSpec, ExecutionPlan.@Nullable Node> r) {
+        List<TestPlan.TestStep> out = new ArrayList<>();
+        for (int i = 0; i < statements; i++) {
+            if (writtenBranch(i)) {
+                TestPlan.Branch n = branchNode(i, r);
+                if (n != null) {
+                    out.add(n);
+                }
+                continue;
+            }
+            Planned p = byStatement.get(i);
+            if (p != null && p.written()) {
+                TestPlan.Verdicts step;
+                try {
+                    List<ExecutionPlan.Node> reads = new ArrayList<>();
+                    boolean probe = false;
+                    for (TypedSpec side : java.util.Objects.requireNonNull(written(i))) {
+                        ExecutionPlan.Node n = r.apply(side);
+                        probe |= n == null;
+                        reads.add(n);
+                    }
+                    if (probe) {
+                        continue;
+                    }
+                    step = completed(i, reads);
+                } catch (com.legend.error.AssertFailed | com.legend.error.DataError
+                        | com.legend.error.LegendCompileException e) {
+                    // as TestKinds' written arm (F2): an error upstream raises when the side runs is its assert's
+                    step = raisedAtItsTurn(i, e);
+                }
+                out.add(step);
+                continue;
+            }
+            List<? extends TestPlan.TestStep> at = at(i);
+            if (at == null) {
+                throw new IllegalStateException("a written branch side's statement " + i + " planned no step");
+            }
+            out.addAll(at);
+        }
+        return out;
     }
 
     /** The steps of this body's {@code statements} statements, in order. */
@@ -385,6 +476,13 @@ final class HostAsserts implements TestDoor.Asserts {
      */
     static @Nullable Planned planAssertError(TypedSpec statement, TypedSpec bare, List<TypedSpec> letPrefix,
             Map<String, BodyDriver.ExecFrame> frames, SpecCompiler specs, BodyDriver.ExecEnv env) {
+        return planAssertError(statement, bare, letPrefix, frames, specs, env, false);
+    }
+
+    /** {@link #planAssertError}; {@code written}: an inner assert's sides are WRITTEN into the body's program, as a
+     *  statement-root assert's are (the one-road spike, part 1, 2026-12-07: until then never written). */
+    static @Nullable Planned planAssertError(TypedSpec statement, TypedSpec bare, List<TypedSpec> letPrefix,
+            Map<String, BodyDriver.ExecFrame> frames, SpecCompiler specs, BodyDriver.ExecEnv env, boolean written) {
         String name = AssertVerdicts.listenerName(bare);
         if (!(bare instanceof com.legend.compiler.spec.typed.TypedNativeCall ae)) {
             return null;
@@ -403,7 +501,7 @@ final class HostAsserts implements TestDoor.Asserts {
         if (inner != null) {
             // f IS one assert (the asserts-as-plan-nodes program, 2026-11-04): planned as any assert, its sides the
             // step's; its failure is the error assertError matches (com.legend.testexec.AssertErrorRuns.judge)
-            Planned p = planAssert(inner, inner, letPrefix, frames, specs, env, env, false);
+            Planned p = planAssert(inner, inner, letPrefix, frames, specs, env, env, written);
             if (p == null) {
                 return null;
             }
@@ -579,9 +677,20 @@ final class HostAsserts implements TestDoor.Asserts {
      *  body's refusal at planning, thrown here. */
     TestPlan.Verdicts raisedAtItsTurn(int statement, RuntimeException e) {
         Planned p = java.util.Objects.requireNonNull(byStatement.get(statement), "an assert written at " + statement);
+        com.legend.testexecutionplan.Failure failure = com.legend.testexecutionplan.Failures.planned(e,
+                "HostAsserts.raisedAtItsTurn: a written side's planning");
+        if (p.assertion().check().judgment() instanceof HostJudgment.AssertError ae && ae.inner() != null) {
+            // an assertError's inner assert whose written side raised at planning: f raised it, the assertError's
+            // match judges it, as the judge's road plans an inner side that fails to plan (planAssert's catch)
+            AssertVerdicts.HostAssert innerRaising = AssertVerdicts.HostAssert.raising(
+                    ae.inner().assertion().listenerName(), ae.inner().assertion().family(), failure);
+            AssertVerdicts.HostAssert wrapped = new AssertVerdicts.HostAssert(p.assertion().listenerName(), null, true,
+                    new HostSides.Check(List.of(), new HostJudgment.AssertError(ae.expected(), ae.line(),
+                            ae.column(), null, AssertVerdicts.part(innerRaising))));
+            return verdicts(wrapped, List.of(), List.of(), p.savepoint(), p.id());
+        }
         AssertVerdicts.HostAssert raising = AssertVerdicts.HostAssert.raising(p.assertion().listenerName(),
-                p.assertion().family(), com.legend.testexecutionplan.Failures.planned(e,
-                        "HostAsserts.raisedAtItsTurn: a written side's planning"));
+                p.assertion().family(), failure);
         return verdicts(raising, List.of(), List.of(), p.savepoint(), p.id());
     }
 
@@ -630,7 +739,8 @@ final class HostAsserts implements TestDoor.Asserts {
     public @Nullable List<? extends TestPlan.TestStep> at(int statement) {
         Branched b = branches.get(statement);
         if (b != null) {
-            return List.of(b.node());
+            // a written branch's node is made at its turn (TestKinds asks branchNode first)
+            return b.node() == null ? null : List.of(b.node());
         }
         List<TestPlan.TestStep> merged = batched.get(statement);
         if (merged != null) {

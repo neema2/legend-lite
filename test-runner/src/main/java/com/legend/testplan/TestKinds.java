@@ -328,6 +328,19 @@ final class TestKinds implements ProgramKinds {
             // where it stands first, as a check (2026-11-06)
             // (read through the user functions it calls: the statement as the program plans it, inlined)
             eagerReads(program, index, statement);
+            HostAsserts host = written.host();
+            int original = written.originalOf().get(index);
+            if (host != null && original >= 0 && host.writtenBranch(original)) {
+                // a WRITTEN BRANCH (the one-road spike, part 1): its condition and its sides' written sides answered by
+                // the product planner here, at the branch's turn, as a statement-root assert's written side is
+                TestPlan.Branch node = host.branchNode(original, side -> com.legend.planner.PlanMaker.answer(program,
+                        index, side, targetOf(program, index, side)));
+                if (node != null) {
+                    extensions.add(node);
+                    program.addExtension(extensions.size() - 1, TestPlan.statements(node));
+                }
+                return true;
+            }
             List<? extends TestPlan.TestStep> steps = asserts.at(index);
             if (steps != null) {
                 for (TestPlan.TestStep step : steps) {
