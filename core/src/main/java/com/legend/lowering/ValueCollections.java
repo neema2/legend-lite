@@ -58,7 +58,7 @@ public final class ValueCollections {
      * contract holds (C1). */
     static SqlExpr collectAsList(SqlSelect proj, boolean collMapper,
             boolean scalarCells, String sub) {
-        Render.Lifted order = gatheredOrder(proj, sub, "a mapped relation's values gathered into a list");
+        Gathered order = gatheredOrder(proj, sub, "a mapped relation's values gathered into a list");
         SqlExpr cellRead = SqlExpr.Column.of(sub, proj.outputs(), "value");
         SqlExpr collected = scalarCells
                 ? new SqlExpr.ArrayLit(List.of(cellRead)) : cellRead;
@@ -78,7 +78,7 @@ public final class ValueCollections {
     /** {@code SELECT LIST(col)} over {@code rel} — the single-column
      * value collection. */
     static SqlSelect columnList(SqlSelect rel, String col, String sub) {
-        Render.Lifted order = gatheredOrder(rel, sub, "a relation's column gathered into a list");
+        Gathered order = gatheredOrder(rel, sub, "a relation's column gathered into a list");
         return SqlSelect.starOf(new SqlSource.Subselect(order.source(), sub, null))
                 .withProjections(List.of(new SqlSelect.Projection(
                         new SqlAgg.Reducer(SqlAgg.Fn.LIST, List.of(
@@ -357,23 +357,40 @@ public final class ValueCollections {
     /**
      * THE QUERY'S ORDER, CARRIED INTO WHAT GATHERS ITS ROWS (decision 20, the user, 2026-12-07: "Yes on 20"): a list or a
      * text gathered from {@code rel}'s rows (a LIST or a STRING_AGG over it, read as {@code sub}) is ordered by the
-     * order {@code rel}'s plan states -- its own ORDER BY, lifted over {@code sub} ({@link Render#liftOrder}), else the
-     * ORDER BY of the subselect a star wrapper reads ({@link #carriedOrder}). A relation whose plan states no order
-     * gathers in the database's order, as its rows arrive; one whose order cannot be carried is refused by name, never
-     * gathered unordered. Until then the aggregate carried no ORDER BY and the order a sort asked for was the
-     * database's luck (stable by accident on DuckDB, H2 and Postgres; documented as varying on Trino, ClickHouse,
-     * Databricks, BigQuery and Snowflake: the determinism spike, 2026-12-07, its F1, F2 and F4).
+     * order the query defines for {@code rel}: its own ORDER BY, lifted over {@code sub} ({@link Render#liftOrder});
+     * else the ORDER BY of the subselect a star wrapper reads ({@link #carriedOrder}); else the ordinal its plan
+     * defines ({@link SideOrdinal#defined}: a written {@code #TDS}'s rows, a concatenate's operands in turn, a written
+     * list's positions), carried as the source's {@code __ord}. A relation whose query defines no order (a store read
+     * with no sort) gathers in the database's order, as its rows arrive (S446's kind: an equality over it is refused,
+     * decision 19); one whose sort cannot be carried is refused by name, never gathered unordered. Until then the
+     * aggregate carried no ORDER BY, and the order the query defined was the database's luck (stable by accident on
+     * DuckDB, H2 and Postgres; documented as varying on Trino, ClickHouse, Databricks, BigQuery and Snowflake: the
+     * determinism spike, 2026-12-07, its F1, F2 and F4).
      */
-    static Render.Lifted gatheredOrder(SqlSelect rel, String sub, String what) {
+    static Gathered gatheredOrder(SqlSelect rel, String sub, String what) {
         Render.Lifted lifted = Render.liftOrder(rel, sub, what);
         if (lifted == null) {
             throw new com.legend.error.NotImplementedException(what + " over a DISTINCT or star select ordered by a"
                     + " key that is not one of its columns");
         }
         if (!lifted.keys().isEmpty()) {
-            return lifted;
+            return new Gathered(lifted.source(), lifted.keys());
         }
-        return new Render.Lifted(rel, carriedOrder(rel, SqlExpr.Column.lookup(sub, rel.outputs())));
+        List<SqlSelect.SortKey> carried = carriedOrder(rel, SqlExpr.Column.lookup(sub, rel.outputs()));
+        if (!carried.isEmpty()) {
+            return new Gathered(rel, carried);
+        }
+        com.legend.sql.SqlQuery defined = SideOrdinal.defined(rel);
+        if (defined != null && defined != rel) {
+            return new Gathered(defined, List.of(new SqlSelect.SortKey(
+                    SqlExpr.Column.of(sub, defined.outputs(), SideOrdinal.ORD), true, null, null)));
+        }
+        return new Gathered(rel, List.of());
+    }
+
+    /** What gathers a relation's rows reads: its {@code source} (the relation, its sort key or its ordinal beside its
+     *  columns) and the {@code keys} the aggregate orders by. */
+    record Gathered(com.legend.sql.SqlQuery source, List<SqlSelect.SortKey> keys) {
     }
 
     private static List<SqlSelect.SortKey> carriedOrder(SqlSelect rel,

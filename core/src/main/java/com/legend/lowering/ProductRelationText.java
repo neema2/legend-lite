@@ -84,7 +84,7 @@ final class ProductRelationText {
         Map<String, Type.Column> byName = columns(rel, what);
         SqlSelect inner = relation.apply(rel);
         List<OutputCol> cols = inner.outputs();
-        Render.Lifted lifted = ordered(inner, alias, what);
+        ValueCollections.Gathered lifted = ordered(inner, alias, what);
         StringBuilder header = new StringBuilder("#TDS\n   ");
         SqlExpr line = new SqlExpr.StringLit("   ");
         for (int i = 0; i < cols.size(); i++) {
@@ -157,7 +157,7 @@ final class ProductRelationText {
         }
         Map<String, Type.Column> byName = columns(rel, what);
         List<OutputCol> cols = inner.outputs();
-        Render.Lifted lifted = ordered(inner, alias, what);
+        ValueCollections.Gathered lifted = ordered(inner, alias, what);
         List<String> names = new ArrayList<>(cols.size());
         SqlExpr line = null;
         for (OutputCol oc : cols) {
@@ -256,7 +256,7 @@ final class ProductRelationText {
 
     /** {@code inner}'s order lifted over {@code alias} ({@link Render#liftOrder}); a relation whose plan names no
      *  column, and a DISTINCT or star select ordered by a key that is no column, refused by name. */
-    private static Render.Lifted ordered(SqlSelect inner, String alias, String what) {
+    private static ValueCollections.Gathered ordered(SqlSelect inner, String alias, String what) {
         if (inner.outputs().isEmpty()) {
             // a pivot's plan whose columns the lowering does not name (the edge's toCSV refused it by name as a dynamic
             // pivot's text until S5b): its columns exist only once the database is asked
