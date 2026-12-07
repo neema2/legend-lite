@@ -1578,12 +1578,13 @@ class OneSeamScoreboardTest {
     // 2026-12-07, item 5 of the same build (ordered-asserts-as-data, a shrink): ruled 148 -> 144, raw 302 -> 298,
     // method level 299 -> 295, layer 240 -> 236 -- OrderedAsserts$AtAssert's 4 calls, the type deleted
     // landing train 1 (2026-12-07): the placement-pass build and the deletes build merged onto main with the backfill
-    // build; the totals measured on the merged tree: @@OSB@@
-    static final int RULED_TOTAL = 137;
-    static final int RAW_TOTAL = 304;
-    static final int METHOD_TOTAL = 281;
+    // build; the totals measured on the merged tree, both builds' shrinks together (deleted, no rise): ruled 137 -> 117,
+    // raw 304 -> 284, method level 281 -> 261, layer 241 -> 222; counted 23 unchanged
+    static final int RULED_TOTAL = 117;
+    static final int RAW_TOTAL = 284;
+    static final int METHOD_TOTAL = 261;
     static final int COUNTED_TOTAL = 23;
-    static final int LAYER_TOTAL = 241;
+    static final int LAYER_TOTAL = 222;
 
     /** M2's chain ends: every method where a wrapper's chain ends (the raw view), a label in effect. */
     static final Set<String> CHAIN_ENDS = Set.of(

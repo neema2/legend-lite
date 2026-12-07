@@ -223,9 +223,9 @@ class CoreContractLedgerTest {
     // pass, where the planner resolves the side (BodyPlanner#stagedSide)
     // 1,393 -> 1,392 (2026-12-07, landing train 1: the placement-pass build merged; measured on the merged tree, a shrink)
     // 1,395 -> 1,399 (2026-12-07, the one-seam goal's deletes build, item 5, ordered-asserts-as-data, RULED by the user, 2026-12-07 ~11:25Z: "Keep item 5" (a growth): the order rule answers its order-dependent asserts as data, so legend-engine's test-body door (compat.UpstreamTestBodies) reads OrderedAsserts#found and the record's call(), fn(), side() and lets() in, OrderedAsserts#rewrite (the walk with the deleted AtAssert callback) out)
-    // 1,392 -> @@CCL@@ (2026-12-07, landing train 1: the deletes build merged; measured on the merged tree -- its item 5's ruled
+    // 1,392 -> 1,396 (2026-12-07, landing train 1: the deletes build merged; measured on the merged tree -- its item 5's ruled
     // rise, +4, with the shrinks above)
-    static final int CONTRACT_MEMBERS = 1392;
+    static final int CONTRACT_MEMBERS = 1396;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured
      *  2026-11-30, as above: 240 (of 442 test-only units in all: the count 5 research's 769, less the collector's and
