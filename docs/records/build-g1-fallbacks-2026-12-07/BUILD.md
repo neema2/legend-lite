@@ -119,9 +119,17 @@ The final commit's round, one Bazel invocation:
 - `//compatibility/test-runner:tests` and `:tests_as_legend_engine`;
 - `//core:guardrails` and `//compatibility/test-runner:guardrails`.
 
-FINAL_RESULTS
+**49 of 49 pass** on the final commit. Both corpus passes re-ran on this tree (`CorpusHostPass` for each lane, no probe
+output in either pass log). Their measured rosters equal the committed ones: the `update_rcorpus_*` diff tests pass, and
+read cached because the measured files are byte-identical. The same rosters held in the measuring round, which ran with
+F10b refusing.
 
-OneSeamScoreboardTest (in `//compatibility/test-runner:guardrails`, exact pins): SCOREBOARD
+OneSeamScoreboardTest (in `//compatibility/test-runner:guardrails`, exact pins; green on main and here, so before =
+after):
+- calls from outside a hook's place: (iv) the ruled seams alone, method level, 166; (i) raw 320; (ii) method level 317;
+  (iii) under the proposal 23;
+- flags: 4 (method level 3);
+- hook types: 22 (13 PLACE, 7 LAYER, 0 TO_GO, 2 OPEN).
 
 ## Follow-ups
 
