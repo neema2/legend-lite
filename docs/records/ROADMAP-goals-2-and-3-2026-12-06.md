@@ -125,6 +125,21 @@ The orchestrator keeps it. A step's state changes here in the commit that change
   audit of that delta alone. Commits that touch only records, pins, goldens or comments are named and need none. Each
   PR body has an "Audits" section: the commits audited, and the delta since. **No merge until the backfill is in.**
 
+- **The user's rulings of 2026-12-07 ~04:10Z:**
+  - F3: "f3 okay". Option (c): the product's planner plans an assert-less frame program as an answer. It is its own
+    small build, or part of the one-road build; until then, main's behaviour stays.
+  - The referee: item 4, "whatever is simple and makes sense with I'm fine" (the referee reports to its own harness);
+    item 5, "okay" (one hook per test; no harness record in the plan; a follow-up spike for the print and SQL-text
+    records).
+  - PCT 6-10: "as long as not losing PCT tests then I'm okay". The route change lands only after 6 and 7, with no PCT
+    test lost. pct_types.pure holds no test: it declares the old JSON route's classes.
+  - Instances: 12 "okay". A store object's identity is its mapping's primary key, as a register row; with no key, an
+    identity read is refused by name.
+  - 17, the speed guards: "okay".
+  - **"You can only merge with proof of audit."** The proof is `docs/records/audits/README.md`: every audit report filed
+    verbatim, and `audit_coverage.py` passing on the PR's final head. #161's proof: 8 main-code commits, 0 uncovered.
+  - Still open: 18-28.
+
 ## What "done" means for each goal
 
 - **Goal 2 is done** when behaviour differs by who is asking (lite, legend-pure, legend-engine, a door, a harness) only at the allowed places, ruled once by the user, and nowhere else. The allowed places are the close-out plan's section 3:
