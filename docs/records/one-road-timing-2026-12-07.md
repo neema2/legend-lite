@@ -28,7 +28,22 @@ latency; the cloud lanes measure that.
 
 ## Snowflake, Databricks, BigQuery (cloud; session_0195rQEn2HzwxSPcMKhkAD1z)
 
-Pending.
+Base, spike, base, spike, back to back; a build before each test run; 15 suites, `--local_test_jobs=6`. Sum of the
+five suites' test.log time per database, seconds:
+
+| Database | Base runs | Base mean | Spike runs | Spike mean | Change |
+|---|---|---|---|---|---|
+| Snowflake | 568.9, 513.3 | 541.1 | 516.2, 640.9 | 578.5 | +37.4 (+6.9%): all of it spike run 2's `snowflake_standard` (199.3 against 143.9-157.6 in the other three runs) |
+| Databricks | 632.9, 596.8 | 614.9 | 601.1, 603.7 | 602.4 | -12.4 (-2.0%) |
+| BigQuery | 381.5, 323.3 | 352.4 | 319.7, 334.1 | 326.9 | -25.5 (-7.2%) |
+| All | 1583.3, 1433.4 | | 1437.0, 1578.7 | | -0.5 (-0.0%) |
+
+Two runs of the same commit differ by about 10% in total and up to 35% on one suite: more than any base-to-spike
+difference.
+
+Verdicts: BigQuery Unclassified goes red to green. Its 3 known failures (`coalesce_AllEmpty`, `coalesce2_AllEmpty`,
+`coalesce3_AllEmpty`: "Column 4 in UNION ALL has incompatible types: STRING, INT64") were the fused assert
+statement's UNION ALL, which the spike deletes: AGREE-PASS 88 -> 91, WIRE-BUG 3 -> 0. Nothing else moved.
 
 ## Postgres, Trino, the corpus on Postgres (embedded; session_0195rQEmuduDF1tnwdrmGeEW)
 
