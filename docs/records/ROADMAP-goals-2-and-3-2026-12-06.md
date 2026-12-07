@@ -20,6 +20,12 @@ The orchestrator keeps it. A step's state changes here in the commit that change
 - **Order:** structure, layers and invariants first; then hill-climb on wrong answers, features and tests (the user: "once the right structure and design and architecture is in place, we can hill climb ... So I would love to spend time fixing structure and architecture and layers and invariants now first"). Nothing is moved for the sake of moving it ("I don't want to move things for the sake of moving them"); the one-seam count is a proxy, not the goal.
 - **B1b HELD; the spike runs** (the user, ~02:05Z: "yes hold B1b and run the spike"): a marked call for each placement-dependent construct, one pass after inlining and store resolution, an escape check, measured against B1b; on `claude/spike-venue-pass-f4703r`, one day.
 
+- **Goal 1 put to full speed** (the user, ~02:10Z: "In the meantime, are we going full speed with goal 1 that we 100% agreed on together?" It was not: no session was on it). Started ~02:15Z, in code the goal-2 work does not touch:
+  - **spike, instances as product sides** (`claude/spike-g1-instances-f4703r`, from main): the largest cause `HostSides.writable` keeps on the judge's road outside the print rule (447 corpus bodies, 172 PCT channel B), and the `zip` computed in Java (B4's core);
+  - **spike, the referee out of the test runner** (`claude/spike-g1-referee-out-f4703r`, on PlanStyle's head 888435c868): 15 classes, 1,328 lines, the "do you record?" branches, the DDL rendered twice, the referee fields in product types (B5's rest), with the map's rulings 3 and 4 answered by evidence;
+  - **build, the last fallbacks refused by name** (`claude/build-g1-fallbacks-f4703r`, from main): F10a as ruled, F11 and F3 if they move nothing, F10b measured;
+  - F9a and F9b asked of the venue-pass spike: does its one pass decide "reads a store?" on what runs?
+
 ## What "done" means for each goal
 
 - **Goal 2 is done** when behaviour differs by who is asking (lite, legend-pure, legend-engine, a door, a harness) only at the allowed places, ruled once by the user, and nowhere else. The allowed places are the close-out plan's section 3:
