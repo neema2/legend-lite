@@ -122,4 +122,24 @@ Main code: +97 / -137 (this build's own, against train 1's tip).
 
 ## The round
 
-(filled in below when it is in)
+On 2a0f5c28: `bazel test //gates:local //core:core_tests //compatibility/test-runner:guardrails //spec:corpus_duckdb
+//spec:corpus_h2 //pct:pct_duckdb //pct:pct_h2 //pct:pct_channel_b //pct:pct_channel_b_h2 //spec:door_parity_corpus_duckdb
+//spec:door_parity_corpus_h2 --keep_going --jobs=3 --local_test_jobs=2 --test_timeout=3600`: 603 tests, 587 passed, 1
+skipped (`//tools/guards:classpath_test`, as on main), 15 failed. All 15 failed only because the container runs as root, and all
+15 passed when rerun through `tools/postgres/as_unprivileged.sh ubuntu`: the 13 Postgres-backed targets
+(`//compatibility/test-runner:data_delivery_matrix_postgres_test`, `//core:{cypher_parity,instance_extreme,iq_parity,
+postgres_arm,pure_meaning,relation_to_one,sql_island,sql_parity,store_writes,ts_documents,ts_island,
+window_read_through_a_list}_postgres_test`), `//core:is_numeric_probe_test` and `//datacube:verify_app_test`.
+
+Target by target:
+- every `//core:core_tests` shard green;
+- `//compatibility/test-runner:guardrails` green;
+- the corpus verdicts (`//spec:corpus_duckdb_verdict`, `//spec:corpus_h2_verdict`) green, and every roster
+  `update_rcorpus_*_test` green, so no roster line moved;
+- PCT on DuckDB and H2, all five suites each, green;
+- channel B, on lite's and H2's routes, green;
+- door parity, on the corpus (DuckDB and H2) and on PCT, green;
+- lean SQL on both corpora green;
+- `//spec:spec_tests` green.
+
+No answer, message, golden or roster line moved.
