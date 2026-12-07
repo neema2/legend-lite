@@ -43,9 +43,16 @@ public final class ExactTypes {
     }
 
     /** Whether {@code whole}, the Integer side, is a literal written against {@code decimal}, a Decimal value that is
-     *  no literal itself: the literal rule reads it as a Decimal there. */
+     *  no literal itself: the literal rule reads it as a Decimal there. A list of Decimal literals written where it
+     *  stands is literals too ({@code 1->in([1D, 2D])}: a membership's list, the placement-pass build's option 2,
+     *  2026-12-07; {@code eq}'s sides are single values, so its reading is as it was). */
     private static boolean readsAsDecimal(TypedSpec whole, TypedSpec decimal) {
-        return whole instanceof com.legend.compiler.spec.typed.TypedCInteger
-                && !(decimal instanceof com.legend.compiler.spec.typed.TypedCDecimal);
+        return whole instanceof com.legend.compiler.spec.typed.TypedCInteger && !written(decimal);
+    }
+
+    private static boolean written(TypedSpec decimal) {
+        return decimal instanceof com.legend.compiler.spec.typed.TypedCDecimal
+                || decimal instanceof com.legend.compiler.spec.typed.TypedCollection c && !c.elements().isEmpty()
+                && c.elements().stream().allMatch(e -> e instanceof com.legend.compiler.spec.typed.TypedCDecimal);
     }
 }

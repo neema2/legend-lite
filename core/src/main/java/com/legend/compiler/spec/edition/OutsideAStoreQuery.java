@@ -57,12 +57,14 @@ public final class OutsideAStoreQuery {
      *  until then legend-pure's cross-type rule, read off the rows of {@code Edition.PURE}). Outside any store query
      *  legend-engine's own Java runs the comparison. Two types that can never be equal under lite's rule
      *  ({@code compiler.spec.EqualityClasses.neverEqual}: an Integer and a Float, a String and a number; inside a pair, a
-     *  list or a map too; and for {@code eq}, an Integer and a Decimal, {@code ExactTypes.ofTwoExactTypes}) answer
+     *  list or a map too; and for {@code eq}, a membership and an index, an Integer and a Decimal,
+     *  {@code ExactTypes.ofTwoExactTypes}) answer
      *  "never equal", both sides still evaluated ({@code TypedRunTimeComparison.answeredNeverEqual}); that answer comes
      *  first, so {@code 1 == 1.0} never reaches the database's own {@code =}. Any other: an in-place function is its
      *  {@code ...AsWritten} twin, what it means outside a store query (P6, {@link #inPlaceAsWritten}); every other keeps
-     *  its function. So an Integer and a Decimal of one value compare by value under {@code ==}, {@code in} and
-     *  {@code contains}, equal (where legend-pure answers not equal: the register row this build proposes), and an
+     *  its function. So an Integer and a Decimal of one value compare by value under {@code ==} alone, equal, as
+     *  legend-engine's own Java answers it (where legend-pure answers not equal: the register row this build
+     *  proposes); {@code in}, {@code contains} and {@code indexOf} find nothing, as both upstreams answer; and an
      *  ordering across types is the database's, as legend-pure's rule left it. The two types are the ones recorded where
      *  the call was placed, while its operands had them (the venue spike, 2026-12-07), else read off the operands. Any
      *  other call as it is. */
@@ -77,9 +79,14 @@ public final class OutsideAStoreQuery {
                 : com.legend.compiler.spec.Placing.across(call, ctx);
         FunctionId twin = inPlaceAsWritten(id);
         TypedNativeCall asWritten = twin == null ? decided : decided.calling(only(twin, ctx));
-        // eq is the same type and the same value: an Integer and a Decimal are two types to it (S436, S460), the
-        // question lite's own eq asks (ExactTypes.ofTwoExactTypes); == compares them by value
-        boolean eqOfTwoExactTypes = com.legend.builtin.Comparisons.EQ.contains(id) && call.args().size() == 2
+        // eq, a membership and an index read an Integer and a Decimal as two types (eq: S436, S460; in, contains,
+        // indexOf: legend-engine's own Java and legend-pure agree, false and -1 -- asked of the engine runner and read
+        // from the pinned sources, 2026-12-07), the question lite's own eq asks (ExactTypes.ofTwoExactTypes); == alone
+        // compares them by value
+        boolean byType = com.legend.builtin.Comparisons.EQ.contains(id) || across != null
+                && (across.kind() == TypedCrossTypeComparison.Kind.MEMBERSHIP
+                || across.kind() == TypedCrossTypeComparison.Kind.INDEX);
+        boolean eqOfTwoExactTypes = byType && call.args().size() == 2
                 && com.legend.compiler.spec.ExactTypes.ofTwoExactTypes(call.args().get(0), call.args().get(1));
         if (!eqOfTwoExactTypes && (across == null || across.kind() == TypedCrossTypeComparison.Kind.ORDERING
                 || across.kind() == TypedCrossTypeComparison.Kind.ASSERT

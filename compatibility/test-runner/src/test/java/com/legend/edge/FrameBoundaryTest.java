@@ -160,16 +160,22 @@ class FrameBoundaryTest {
                 productAnswer("|" + own), own);
     }
 
-    /** A query handed to {@code toSQLString} is a boundary (ruling 1b (iii)): the code around the call is Pure's -- one
-     *  representative of the queries handed over (the others, executionPlan, the lineage scans and a store lambda an
-     *  instance holds, are listed in the build's record). */
+    /** A query handed to {@code toSQLString} is a boundary (ruling 1b (iii)), and the code around the call is outside
+     *  any store query. Its comparison across types, {@code ->size() == 1.0} (an Integer against a Float), answers
+     *  "never equal" with both sides evaluated, as Pure evaluates them (the placement-pass build's option 2,
+     *  2026-12-07: until then legend-pure's rule answered the constant false and the side was not run). The side is a
+     *  plan text, so evaluating it meets the refusal of the ruled "no plan or SQL text for tests" (legend-engine's
+     *  plan-text functions are not a user's to call), raised by name. A moved answer, the assert's pass to that
+     *  refusal, brought to the user by the orchestrator. */
     @Test
-    @DisplayName("the code around a toSQLString call is Pure's")
+    @DisplayName("the code around a toSQLString call evaluates its side: the plan-text refusal, by name")
     void theCodeAroundToSqlStringIsPures() throws Exception {
         try (Connection c = seeded()) {
-            assertTrue(atLegendEnginesDoor(c, "{| assertFalse(meta::relational::functions::sqlstring::toSQLString("
-                    + "|m::P.all()->project([p|$p.name], ['n']), m::M, meta::relational::runtime::DatabaseType.H2,"
-                    + " [])->size() == 1.0);}").passed());
+            RuntimeException raised = assertThrows(RuntimeException.class, () -> atLegendEnginesDoor(c,
+                    "{| assertFalse(meta::relational::functions::sqlstring::toSQLString(|m::P.all()->project([p|$p.name],"
+                    + " ['n']), m::M, meta::relational::runtime::DatabaseType.H2, [])->size() == 1.0);}"));
+            assertTrue(raised.getMessage().contains("legend-engine's plan-text functions")
+                    && raised.getMessage().contains("are not a user's to call"), raised.getMessage());
         }
     }
 }

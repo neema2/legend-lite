@@ -706,14 +706,16 @@ class PureMeaningEngineTest {
         lambdas.put("|t::firstOf([1, 'a']) == '1'", "false");
         lambdas.put("|t::firstOf([1, 'a']) == 1", "true");
         lambdas.put("|t::firstOf(newMap([pair('k', 1)])->get('k')) == '1'", "false");
-        // moved answer 1: an Integer and a Decimal of one value, by value
+        // an Integer and a Decimal of one value, as legend-engine's own Java answers each outside a store query (the
+        // engine runner, 4.145.0, 2026-12-07): == by value, the moved answer (legend-pure: not equal); in, contains
+        // and indexOf by type, as legend-pure answers them too
         lambdas.put("|1 == 1D", "true");
-        lambdas.put("|1->in([1D, 2D])", "true");
-        lambdas.put("|[1D, 2D]->contains(1)", "true");
-        // (indexOf across the two exact types reaches the lowering of a list's position, which lite's H2 dialect does
-        // not write yet -- AGENTS.md, common mistake 12; this model is on H2)
-        // eq is the same type and the same value: an Integer and a Decimal are never eq (S436, S460)
+        lambdas.put("|1->in([1D, 2D])", "false");
+        lambdas.put("|[1D, 2D]->contains(1)", "false");
+        lambdas.put("|[1D, 2D]->indexOf(1)", "-1");
+        // unchanged: eq is the same type and the same value (S436, S460); an Integer and a Float never compare (S462)
         lambdas.put("|eq(1, 1D)", "false");
+        lambdas.put("|1 == 1.0", "false");
         for (var e : lambdas.entrySet()) {
             outsideAStoreAnswers(model, e.getKey(), e.getValue());
         }
