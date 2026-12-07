@@ -709,14 +709,12 @@ public final class MetamodelSeeds {
         Set<List<String>> rows = new LinkedHashSet<>();
         for (String fqn : extent(ctx,
                 com.legend.compiler.element.type.PlatformTypes.CLASS_METACLASS)) {
-            var tc = OpSeeds.classOrNull(ctx, fqn);
-            if (tc == null) {
-                continue;
-            }
-            for (var p : tc.properties()) {
-                if (p instanceof com.legend.compiler.element.Property.Stored) {
-                    rows.add(List.of(fqn, p.name()));
-                }
+            // its DECLARATION's stored properties, compiled or not (census F10a: OpSeeds.declaresStored)
+            // (a class of the extent is a class the model declares: one with no declaration is a bug, named)
+            var cd = ctx.findClassDefinition(fqn).orElseThrow(() -> new IllegalStateException(
+                    "the class extent lists '" + fqn + "', which the model does not declare"));
+            for (var p : cd.properties()) {
+                rows.add(List.of(fqn, p.name()));
             }
         }
         rows.addAll(OpSeeds.of(ctx).associationProperties);

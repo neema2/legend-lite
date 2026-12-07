@@ -828,6 +828,7 @@ public final class Lowerer {
      */
     public SqlQuery lower(List<TypedSpec> body) {
         com.legend.base.RunScope.planning("lower a spec");
+        body.forEach(com.legend.compiler.spec.typed.Venue::assertPlaced);
         // a comparison of two whole sides as the body's answer: the planner's statement for it (wholeAnswer)
         SqlQuery whole = wholeAnswer(body);
         if (whole != null) {
@@ -1118,6 +1119,7 @@ public final class Lowerer {
     /** Lower a typed query to SQL: relation pipelines and scalar roots. */
     public SqlQuery lower(TypedSpec spec) {
         com.legend.base.RunScope.planning("lower a spec");
+        com.legend.compiler.spec.typed.Venue.assertPlaced(spec);
         if (cellGrids == null) {
             cellGrids = cellGrids(List.of(spec));
         }

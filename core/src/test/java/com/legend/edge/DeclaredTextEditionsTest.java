@@ -86,7 +86,7 @@ class DeclaredTextEditionsTest {
         var call = new com.legend.compiler.spec.typed.TypedNativeCall(generic.get(0),
                 java.util.List.of(new com.legend.compiler.spec.typed.TypedCInteger(7, one)), one);
         com.legend.compiler.spec.typed.TypedSpec outside =
-                com.legend.compiler.spec.edition.OutsideAStoreQuery.call(call, ctx);
+                com.legend.compiler.spec.edition.OutsideAStoreQuery.node(call, ctx);
         assertEquals(com.legend.model.FunctionId.of(com.legend.builtin.Pure.TYPE_AS_DECLARED__ANY_01),
                 ((com.legend.compiler.spec.typed.TypedNativeCall) outside).callee().id(), outside.toString());
         assertEquals(one, outside.info());

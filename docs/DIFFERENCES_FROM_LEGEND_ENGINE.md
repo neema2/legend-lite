@@ -672,6 +672,49 @@ legend-engine writes no check for these, so the database answers. Lite raises Pu
 - **What to do:** where a client of yours reads the number, declare the property as the column's type (`Integer`), or
   read the text it now holds.
 
+### 41. A Boolean property legend-engine's SQL writes as text (the referee build, 2026-12-06; register S485, ruled by the user: "B - that's in each one's own compatibility mode right? Then it's good")
+- **You write** a Boolean property mapped through `case(equal(col, 'Y'), 'true', 'false')`, as legend-engine's own
+  test models do.
+- **legend-engine** answers a Boolean (asked of its runner, 2026-12-06), though its SQL writes the text `'true'` and
+  `'false'`.
+- **lite** answers the same Boolean. Only legend-engine's SQL text differs, which lite does not promise.
+- **What to do:** nothing.
+
+### 42. An `execute(...)` answered whole (piece 2(b), 2026-12-06; register S486, ruled by the user: "Yes whole result")
+- **You write** a program whose last statement is a bare `execute(...)` of a query rooted at a relation.
+- **legend-engine** refuses it at pure/v1's execute: its compiler has no handler for `meta::pure::router::execute`
+  (read in the pinned sources).
+- **lite** answers Pure's whole Result, `{"values": [...], "activities": [{"sql": ..., "comment": ...}]}`, with no
+  timing, and the activity is the SQL lite runs. Refused by name:
+  - a CSV or Arrow answer;
+  - a query rooted at a class;
+  - a relation whose columns are not known when the query is planned, such as a pivot whose columns nothing names
+    (2026-12-07).
+- **What to do:** read `.values` or `.activities` where you need one of them alone.
+
+### 43. `toOne(values, message)` of nothing inside a query sent to the database, in legend-engine's edition (the audit backfill build, 2026-12-07; register S487, ruled by the user: "Okay so throw on message form in engine mode? I'm okay with that")
+- **You write** `toOne($x.maybe, 'none')` inside a query sent to the database, over an operand that may hold no value.
+- **legend-engine** refuses the call when it builds the plan: "No SQL translation exists for the PURE function
+  'toOne'" (read in the pinned sources, not run).
+- **legend-pure** raises your message.
+- **lite** raises when the query runs, as Pure does. It raises Pure's size text, "Cannot cast a collection of size 0 to
+  multiplicity [1]", not your message: a known gap, a follow-up.
+- **The no-message `toOne()` is unchanged:** inside a query sent to the database it answers legend-engine's NULL
+  (S384).
+- **What to do:** use `first()` where you want the database's NULL.
+
+### 44. A test body's own `->from(mapping, runtime)` (the audit backfill build, 2026-12-07; register S488, ruled by the user: "From() okay")
+- **You write** a test body whose top-level code reads a query with its own `->from(...)`:
+  `assert(m::P.all()->filter(...)->from(m::M, m::RT.runtimeValue)->toOne().id == 1.0)`.
+- **legend-engine and legend-pure** raise "Cannot cast a collection of size 0 to multiplicity [1]". Their test runners
+  call the test function's compiled Java directly, with no router or plan generation
+  (`PureTestHelperFramework.java:341-357`, `PureTestBuilderCompiled.java:126-150`). So `from` runs its Pure body, which
+  returns its argument, and `P.all()` finds no instance. This was read in the pinned sources, not run.
+- **lite** runs it as a query against the store, so the body passes. This is shown at legend-engine's door and on the
+  product's road. It is not tested at legend-pure's door.
+- **Why:** upstream's raise comes from its test runner, not from what `from` means.
+- **What to do:** nothing, unless a test of yours expects the raise.
+
 ## Gaps lite has today (not differences by design)
 
 - **H2 functions lite does not write yet** are refused by name, never answered wrongly: `greatest`, `least`, `mode`,
@@ -706,6 +749,18 @@ legend-engine writes no check for these, so the database answers. Lite raises Pu
   - external formats;
   - databases lite has no dialect for;
   - handing plans to legend-engine, or taking plans from it (deferred).
+- **A JSON document of a relation whose columns nothing names** (2026-12-07; S486) is refused by name. This covers a pivot
+  whose generated columns no cast names, and a grid whose columns only the database names, under the whole Result,
+  `toJSON` or `tdsToJSONKeyValueObjectString`. Pure answers it; until then lite's answer lost the generated columns. To
+  read such a relation as JSON, name its columns with a cast first.
+- **A join over such a relation, where the join's result would not carry its columns** (2026-12-07), is refused by name:
+  - a pivot on the right of a join;
+  - a pivot on the left of a prefix join or a legacy TDS join;
+  - a pivot on the right of an asOfJoin, or on either side of a prefixed one.
+
+  A plain join with the pivot on its left answers. Until then each of these answered without the generated columns.
+- **Two tables compared with `==` where a side is a pivot whose columns nothing names** may compare its group columns
+  alone: measured on DuckDB 2026-12-07, two pivots whose generated columns differ compared `true`. Not fixed yet.
 
 ## What is the same
 

@@ -250,8 +250,10 @@ class OpenClassMembersTest {
         // program's build 3, the user's ruling "Okay we can delete the second PlanGen": legend-engine's plan text, the
         // edge's main reader of the planners, deleted (measured 21 after it); 15 -> 10 the same day, build 1's audit
         // fixes merged into build 3 (measured 13 on the merged tree: the two deletions together, a floor that follows
-        // the files deleted); the rows themselves are exact, below
-        assertTrue(reads > 10, "the edge's reads of the planners are read, its nested classes' too: " + reads);
+        // the files deleted); the rows themselves are exact, below; 10 -> 8 on 2026-12-07: follows the deletion of
+        // HarnessDoor's judge argument, three reads (one BOTH, two HOST; the narrow audit's SHOULD-FIX 3, 2026-12-07);
+        // the rows stay exact through the assertEquals that follows (measured 9; the orchestrator's word, the user told)
+        assertTrue(reads > 8, "the edge's reads of the planners are read, its nested classes' too: " + reads);
         assertEquals(List.of(), unlisted, "an edge read of the planners keyed other than by its member, or unlisted");
     }
 

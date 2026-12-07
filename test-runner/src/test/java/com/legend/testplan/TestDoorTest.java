@@ -320,6 +320,37 @@ class TestDoorTest {
         assertEquals(product.getMessage(), test.getMessage(), "one refusal, in one wording, on both doors");
     }
 
+    /** Decision 4 at a judge's side: a side that is an orchestration handle -- a connection made in the body, or the
+     *  connection {@code connectionByElement} reads off a runtime -- is refused by name by the side's planner
+     *  ({@code SidePlanner.staged}, {@code ProductStatements.notAHandle}), in the product's one wording, under either
+     *  judge (the backfill fixes, 2026-12-07: a side over {@code connectionByElement} answered a null until then, so
+     *  {@code assertEquals($c, $c)} passed comparing two nulls). */
+    @Test
+    void aJudgesSideThatIsAHandleIsRefusedByName() {
+        String runtime = SEEDED + """
+                ###Pure
+                function x::rt(): meta::core::runtime::Runtime[1]
+                { ^meta::core::runtime::Runtime(connectionStores = ^meta::core::runtime::ConnectionStore(element = x::DB,
+                    connection = ^meta::external::store::relational::runtime::TestDatabaseConnection(
+                      type = meta::relational::runtime::DatabaseType.H2))) }
+                """;
+        TypedQuery byElement = Compiler.query(Compiler.compileModel(runtime),
+                "{| let c = x::rt()->meta::core::runtime::connectionByElement(x::DB); assertEquals($c, $c);}");
+        TypedQuery made = Compiler.query(Compiler.compileModel(StorelessRuntime.with("", Databases.PLATFORM)),
+                CONN + "assertEquals($c, $c);}");
+        for (PlanningOptions.JudgeMode judge : List.of(PlanningOptions.JudgeMode.HOST,
+                PlanningOptions.JudgeMode.DATABASE)) {
+            PlanningOptions options = com.legend.testdoor.ExecuteOptions.NONE.withJudgeMode(judge).planning();
+            for (Map.Entry<TypedQuery, String> body : Map.of(byElement, "x::RT", made, StorelessRuntime.RUNTIME)
+                    .entrySet()) {
+                NotImplementedException refused = assertThrows(NotImplementedException.class,
+                        () -> TestPlanner.plan(body.getKey(), body.getValue(), options), judge + " judge");
+                assertTrue(refused.getMessage().endsWith(" (an orchestration handle) answered by a query: it has no"
+                        + " value a plan can answer"), refused.getMessage());
+            }
+        }
+    }
+
     /** Decision 4: a handle whose answer nobody reads -- a statement before the program's last, as the test runner's
      *  fixture calls its setup ({@code PureTestRunner.deriveSetup}: {@code {|setup(); true;}}) -- plans no step. */
     @Test

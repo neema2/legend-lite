@@ -43,7 +43,7 @@ final class ObjectReferenceArms {
                         new com.legend.compiler.element.TypedParameter("index",
                                 Type.Primitive.INTEGER, Multiplicity.Bounded.ONE)),
                 new Type.ClassType(com.legend.compiler.element.type.PlatformTypes.ANY));
-        TypedSpec body = new TypedNativeCall(reader, List.of(
+        TypedSpec body = TypedNativeCall.mintedInside(reader, List.of(
                 new TypedVariable(rv, str1),
                 new com.legend.compiler.spec.typed.TypedCInteger(0,
                         new ExprType(Type.Primitive.INTEGER, Multiplicity.Bounded.ONE))),
@@ -55,7 +55,7 @@ final class ObjectReferenceArms {
                 new com.legend.compiler.spec.typed.TypedLambda(List.of(rv),
                         List.of(body), new ExprType(ft, Multiplicity.Bounded.ONE)),
                 new ExprType(pk.info().type(), Multiplicity.Bounded.ZERO_MANY));
-        return new TypedNativeCall(inCallee, List.of(pk, values), oc.info());
+        return TypedNativeCall.mintedInside(inCallee, List.of(pk, values), oc.info());
     }
 
     /** A callee for a lite-internal native minted here (the resolver has

@@ -40,8 +40,8 @@ public final class SidePlanner {
     }
 
     /** A side planned before the canon wrap: a body the database queries ({@link Bare}), or a prepared kind given
-     *  its answer with no plan ({@link Unplanned}: an effect, a store write, a DDL text, a handle, an effectful map),
-     *  which the driver answers. */
+     *  its answer with no plan ({@link Unplanned}: an effect, a store write, a DDL text, an effectful map), which the
+     *  driver answers; a handle is refused by name ({@link ProductStatements#handleRefused}). */
     public sealed interface Staged {
         SystemRoutes.@Nullable Route route();
     }
@@ -67,7 +67,7 @@ public final class SidePlanner {
         }
         Routed r = prepare(body, env);
         if (!(r.prepared() instanceof Prepared.Planned p)) {
-            return new Unplanned(r.prepared(), r.route());
+            return new Unplanned(ProductStatements.notAHandle(r.prepared()), r.route());
         }
         PlanEnv penv = p.env();
         SqlQuery plan = BodyPlanner.lowerAndPrepare(p.body(), penv, penv.ctx(), penv.writtenIn(), identityLane);

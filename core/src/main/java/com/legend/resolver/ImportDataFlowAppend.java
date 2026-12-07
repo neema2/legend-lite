@@ -110,7 +110,7 @@ public final class ImportDataFlowAppend {
             TypedSpec read = new TypedPropertyAccess(new TypedVariable(rowVar, rowInfo),
                     src.name(), new ExprType(src.type(), src.multiplicity()));
             ExprType one = new ExprType(t.type(), Multiplicity.Bounded.ONE);
-            TypedSpec value = new TypedNativeCall(coalesce,
+            TypedSpec value = TypedNativeCall.mintedInside(coalesce,
                     List.of(read, defaultLiteral(t.type(), one)), one);
             cols.add(new TypedFuncCol(t.name(), new TypedLambda(List.of(rowVar),
                     List.of(value), ExprType.one(new Type.FunctionType(

@@ -347,7 +347,7 @@ public enum OrderView {
                 read = lambda.body().get(lambda.body().size() - 1);
                 scope = new java.util.ArrayList<>(own);
                 for (String p : lambda.parameters()) {
-                    // (the rule OrderedAsserts.rewrite has for a lambda it walks into)
+                    // (the rule OrderedAsserts.found has for a lambda it walks into)
                     scope.add(unseen(p, lambda));
                 }
                 scope.addAll(lambda.body().subList(0, lambda.body().size() - 1));

@@ -5,6 +5,7 @@ package com.legend.compiler.spec.edition;
 
 import com.legend.compiler.element.ModelContext;
 import com.legend.compiler.spec.typed.TypedCast;
+import com.legend.compiler.spec.typed.TypedCrossTypeComparison;
 import com.legend.compiler.spec.typed.TypedNativeCall;
 import com.legend.compiler.spec.typed.TypedSpec;
 import com.legend.model.FunctionId;
@@ -12,63 +13,94 @@ import com.legend.model.FunctionId;
 /**
  * P1 (the one-edition program's proof, 2026-12-02; docs/records/edition-homework/one-edition-holistic-design-2026-12-02.md,
  * D2): A CALL WHERE LEGEND-ENGINE'S OWN JAVA RUNS IT, outside any store query. The planner's two places that learn
- * where code runs -- the inliner for a query's own code, the store resolver for mapping code -- hand each call they find
- * outside here. A function that means "as the database" ({@link EditionRules#puresOwn}) is replaced by Pure's own
- * function, so whatever reaches the lowering as the database's is inside a store query by construction; nothing marks
- * any call (the comparisons read a mark until P6, 2026-12-02, and the outside-store stamp went with L4 the same day).
+ * where code runs -- the inliner for a query's own code, the store resolver for mapping code -- mark each call they place
+ * outside ({@code compiler.spec.Placing}); the one placement pass after store resolution ({@link EditionPass}) decides
+ * each marked call and slice here ({@link #node}): a function that means "as the database"
+ * ({@link EditionRules#puresOwn}) is replaced by Pure's own function, a door's comparison by lite's own, answered by
+ * lite's rule ({@link #asLitesComparison}), and the mark kept, decided. The inliner's one early question, {@link #placedAlike}, asks the same of code not placed
+ * yet (the venue spike and the placement-pass build, 2026-12-07: until then the two places called here as they found
+ * each call).
  */
 public final class OutsideAStoreQuery {
 
     private OutsideAStoreQuery() {
     }
 
-    /** {@code call} as it is outside any store query. */
-    public static TypedSpec call(TypedNativeCall call, ModelContext ctx) {
-        // P6 (2026-12-02): legend-engine's in-place comparison, outside a store query, is legend-pure's as written
-        FunctionId comparison = inPlaceAsWritten(call.callee().id());
-        FunctionId pures = comparison != null ? comparison : EditionRules.puresOwn(call.callee().id());
+    /** {@code call} as it is outside any store query, decided. */
+    private static TypedSpec call(TypedNativeCall call, ModelContext ctx) {
+        FunctionId pures = EditionRules.puresOwn(call.callee().id());
         if (pures == null) {
             // a function whose meaning does not depend on where it runs (L4, 2026-12-02: the mark the rest of
-            // legend-engine's table read went with its last row) -- but a comparison across types (below)
-            return acrossTypesAsPure(call, ctx);
+            // legend-engine's table read went with its last row) -- but a door's comparison (below)
+            return asLitesComparison(call, ctx);
         }
         if (pures.equals(EditionRules.CAST)) {
             return new TypedCast(call.args().get(0), call.info().type(), call.info(), TypedCast.PURE_CAST);
         }
-        var fn = ctx.findFunctionById(pures.qualified());
-        if (fn.size() != 1) {
-            throw new IllegalStateException("Pure's own " + pures + " is declared " + fn.size() + " times");
-        }
         // what the code wrote kept: Pure's own may itself be a function an edition writes in place of the code's call
         // (a written DateTime's text, dateTimeTextAsPure: census C11, 2026-12-03)
-        return acrossTypesAsPure(call.calling(fn.get(0)), ctx);
+        return asLitesComparison(call.calling(only(pures, ctx)), ctx);
     }
 
-    /** {@code call}, a comparison a door writes as written ({@code builtin.Comparisons}), whose two sides' types differ:
-     *  answered as legend-pure answers it, by the types (legend-pure's cross-type rule's answer in a body: an equality
-     *  and a membership false, an index -1, an ordering by its numbers). Outside any store query legend-engine's own Java
-     *  runs a comparison, and that Java means legend-pure's but in the registered places (item 14 of the one-edition plan
-     *  of record, the user's ruling of 2026-12-02; S460 the one of them a comparison is: {@code eq(1, 1D)} false; L4,
-     *  2026-12-03). One case found since (the L4-L7 audit, 2026-12-03) waits on the user's ruling, item 28 of that plan:
-     *  an Integer and a Float of one value each, which legend-engine's Java holds as {@code long} and {@code double} and
-     *  compares with Java's {@code ==} ({@code equalTo}, legend-engine's {@code boolean.pure}:111-116; {@code
-     *  math.pure}:30-31), so {@code 1 == 1.0} is true there and false here, as legend-pure answers it. Any other call as
-     *  it is: lite's own comparisons refuse two types where they are typed, and legend-pure's were answered so there. */
-    private static TypedSpec acrossTypesAsPure(TypedNativeCall call, ModelContext ctx) {
-        FunctionId id = call.callee().id();
-        if (com.legend.builtin.Comparisons.lites(id).equals(id)) {
-            return call;
+    /** The one declaration of {@code id}. */
+    private static com.legend.compiler.element.TypedFunction only(FunctionId id, ModelContext ctx) {
+        var fn = ctx.findFunctionById(id.qualified());
+        if (fn.size() != 1) {
+            throw new IllegalStateException("the function " + id + " is declared " + fn.size() + " times");
         }
-        return com.legend.compiler.spec.EqualityClasses.crossing(call.callee(), call.args(), ctx)
-                .map(c -> EditionRules.crossTypes(Edition.PURE).inBody(
-                        new com.legend.compiler.spec.typed.TypedCrossTypeComparison(call, c.kind(), c.operator(),
-                                c.left(), c.right(), call.pos())))
-                .orElse(call);
+        return fn.get(0);
     }
 
-    /** P6: legend-pure's {@code ...AsWritten} function for one of legend-engine's in-place comparisons -- the one it is
-     *  outside any store query, where legend-engine's own Java compares as Pure does; null for any other function.
-     *  Read off the comparisons' families ({@code builtin.Comparisons}), so the comparison code does not grow. */
+    /** {@code call}, decided, and where it is a comparison a door writes ({@code builtin.Comparisons}: legend-engine's
+     *  in-place comparisons, and the {@code ...AsWritten} ones), answered by LITE'S OWN NEVER-EQUAL RULE and no edition
+     *  (the placement-pass build's option 2, corrected; the user's "Okay" of 2026-12-07, relayed by the orchestrator:
+     *  until then legend-pure's cross-type rule, read off the rows of {@code Edition.PURE}). Outside any store query
+     *  legend-engine's own Java runs the comparison. Two types that can never be equal under lite's rule
+     *  ({@code compiler.spec.EqualityClasses.neverEqual}: an Integer and a Float, a String and a number; inside a pair, a
+     *  list or a map too; and for {@code eq}, a membership and an index, an Integer and a Decimal,
+     *  {@code ExactTypes.ofTwoExactTypes}) answer
+     *  "never equal", both sides still evaluated ({@code TypedRunTimeComparison.answeredNeverEqual}); that answer comes
+     *  first, so {@code 1 == 1.0} never reaches the database's own {@code =}. Any other: an in-place function is its
+     *  {@code ...AsWritten} twin, what it means outside a store query (P6, {@link #inPlaceAsWritten}); every other keeps
+     *  its function. So an Integer and a Decimal of one value compare by value under {@code ==} alone, equal, as
+     *  legend-engine's own Java answers it (where legend-pure answers not equal: the register row this build
+     *  proposes); {@code in}, {@code contains} and {@code indexOf} find nothing, as both upstreams answer; and an
+     *  ordering across types is the database's, as legend-pure's rule left it. The two types are the ones recorded where
+     *  the call was placed, while its operands had them (the venue spike, 2026-12-07), else read off the operands. Any
+     *  other call as it is. */
+    private static TypedSpec asLitesComparison(TypedNativeCall call, ModelContext ctx) {
+        TypedNativeCall decided = call.decided();
+        FunctionId id = call.callee().id();
+        FunctionId lites = com.legend.builtin.Comparisons.lites(id);
+        if (lites.equals(id)) {
+            return decided;
+        }
+        TypedNativeCall.Across across = call.across() != null ? call.across()
+                : com.legend.compiler.spec.Placing.across(call, ctx);
+        FunctionId twin = inPlaceAsWritten(id);
+        TypedNativeCall asWritten = twin == null ? decided : decided.calling(only(twin, ctx));
+        // eq, a membership and an index read an Integer and a Decimal as two types (eq: S436, S460; in, contains,
+        // indexOf: legend-engine's own Java and legend-pure agree, false and -1 -- asked of the engine runner and read
+        // from the pinned sources, 2026-12-07), the question lite's own eq asks (ExactTypes.ofTwoExactTypes); == alone
+        // compares them by value
+        boolean byType = com.legend.builtin.Comparisons.EQ.contains(id) || across != null
+                && (across.kind() == TypedCrossTypeComparison.Kind.MEMBERSHIP
+                || across.kind() == TypedCrossTypeComparison.Kind.INDEX);
+        boolean eqOfTwoExactTypes = byType && call.args().size() == 2
+                && com.legend.compiler.spec.typed.ExactTypes.ofTwoExactTypes(call.args().get(0), call.args().get(1));
+        if (!eqOfTwoExactTypes && (across == null || across.kind() == TypedCrossTypeComparison.Kind.ORDERING
+                || across.kind() == TypedCrossTypeComparison.Kind.ASSERT
+                || com.legend.compiler.spec.EqualityClasses.neverEqual(across.left(), across.right(), ctx).isEmpty())) {
+            return asWritten;
+        }
+        TypedCrossTypeComparison.Kind kind = across == null ? TypedCrossTypeComparison.Kind.EQUALITY : across.kind();
+        return new com.legend.compiler.spec.typed.TypedRunTimeComparison(asWritten, kind,
+                across == null ? "eq" : across.operator(), false, false, false, null).answeredNeverEqual();
+    }
+
+    /** P6: legend-pure's {@code ...AsWritten} function for one of legend-engine's in-place comparisons -- what the
+     *  in-place function means outside any store query, where legend-engine's own Java compares as Pure does; null for
+     *  any other function. Read off the comparisons' families ({@code builtin.Comparisons}). */
     private static @com.legend.base.Nullable FunctionId inPlaceAsWritten(FunctionId id) {
         FunctionId own = com.legend.builtin.Comparisons.lites(id);
         if (own.equals(id) || !com.legend.builtin.Comparisons.readByADoor(own)) {
@@ -79,22 +111,33 @@ public final class OutsideAStoreQuery {
                 : null;
     }
 
-    /** {@code n}, whose children are already as they are outside any store query, as it is there itself: a call
-     *  ({@link #call}), and a list's slice as Pure's (legend-engine's {@code sliceAsTheDatabase} is a slice node's
-     *  function, not a call; L4, 2026-12-02); any other node as it is. */
+    /** {@code n}, whose children are already as they are outside any store query, as it is there itself, decided: a
+     *  call ({@link #call}), and a list's slice as Pure's (legend-engine's {@code sliceAsTheDatabase} is a slice node's
+     *  function, not a call; L4, 2026-12-02); any other node, and a call or slice already decided, as it is. The one
+     *  place a call or slice is decided outside a store query: the pass after store resolution asks it of each one
+     *  placed there ({@link EditionPass}), and {@link #placedAlike} of code not placed yet. */
     public static TypedSpec node(TypedSpec n, ModelContext ctx) {
         if (n instanceof TypedNativeCall c) {
-            return call(c, ctx);
+            return c.outside() && !c.undecided() ? c : call(c, ctx);
         }
         if (n instanceof com.legend.compiler.spec.typed.TypedSlice s) {
+            if (s.outside() && !s.undecided()) {
+                return s;
+            }
             FunctionId pures = EditionRules.puresOwn(s.function());
-            return pures == null ? s : s.meaning(pures);
+            return (pures == null ? s : s.meaning(pures)).decided();
         }
         return n;
     }
 
-    /** {@code n} with every call in it as it is outside any store query. */
-    public static TypedSpec all(TypedSpec n, ModelContext ctx) {
+    /** {@code n} with every call in it as it is outside any store query; a call or slice already placed outside one is
+     *  as it is, its code included: it means the same wherever the code around it runs (an earlier let's value, read by
+     *  reference; the audit of the placement-pass build, 2026-12-07, SHOULD-FIX 3). */
+    private static TypedSpec all(TypedSpec n, ModelContext ctx) {
+        if (n instanceof TypedNativeCall c && c.outside() || n instanceof com.legend.compiler.spec.typed.TypedSlice s
+                && s.outside()) {
+            return n;
+        }
         return node(n.mapChildren(k -> all(k, ctx)), ctx);
     }
 

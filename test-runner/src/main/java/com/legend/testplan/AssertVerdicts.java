@@ -415,7 +415,7 @@ public final class AssertVerdicts {
         }
         // a caller's failure message (the asserts-as-plan-nodes program, step 2, 2026-11-04): the family's arm judges the
         // base overload; under the database judge its verdict row fails with the message's text (DatabaseJudge.runTyped)
-        com.legend.compiler.spec.AssertMessages.Split split = env.options().judgeMode() == PlanningOptions.JudgeMode.HOST
+        com.legend.compiler.spec.AssertMessages.Split split = env.options().judge() == PlanningOptions.JudgeMode.HOST
                 ? null : com.legend.compiler.spec.AssertMessages.split(bare, specs);
         if (split != null) {
             DatabaseJudge.@com.legend.base.Nullable PlannedMessage message = null;
@@ -892,7 +892,7 @@ public final class AssertVerdicts {
                     : fn == NativeFn.Verdict.ASSERT_CONTAINS ? HostJudge.planContains(args, env, hook)
                     : HostJudge.negated(HostJudge.planContains(args, env, hook), "NOT_CONTAINS");
             // (an Integer beside a Decimal is never eq, whatever the two values: the user's ruling of 2026-11-29)
-            case ASSERT_EQ -> args.size() < 2 ? null : com.legend.lowering.EqSame.ofTwoExactTypes(args.get(0),
+            case ASSERT_EQ -> args.size() < 2 ? null : com.legend.compiler.spec.typed.ExactTypes.ofTwoExactTypes(args.get(0),
                     args.get(1)) ? HostJudge.planNeverEq(args, hook) : HostJudge.planEq(args, letPrefix, env, hook);
             case ASSERT_EQ_WITHIN_TOLERANCE -> args.size() < 3 ? null : HostJudge.planTolerance(args, hook);
             case ASSERT, ASSERT_FALSE -> args.isEmpty() ? null
@@ -920,7 +920,7 @@ public final class AssertVerdicts {
             // keyed class's key equality, which eq is not) is no shape planned yet, refused by name
             // (assertNotEq of an Integer beside a Decimal always holds: they are never eq, as assertEq says above)
             case ASSERT_NOT_EQ, ASSERT_IS_NOT -> args.size() != 2 || !primitivePair(args.get(0), args.get(1)) ? null
-                    : HostJudge.negated(fn == NativeFn.Verdict.ASSERT_NOT_EQ && com.legend.lowering.EqSame
+                    : HostJudge.negated(fn == NativeFn.Verdict.ASSERT_NOT_EQ && com.legend.compiler.spec.typed.ExactTypes
                             .ofTwoExactTypes(args.get(0), args.get(1)) ? HostJudge.planNeverEq(args, hook)
                             : HostJudge.planEq(args, letPrefix, env, hook),
                             fn == NativeFn.Verdict.ASSERT_NOT_EQ ? "NOT_EQ" : "IS_NOT");
@@ -1478,8 +1478,8 @@ public final class AssertVerdicts {
         // the host judge's asserts are planned by its own planner (HostAsserts) and judged at their verdict steps; the
         // agreement judge plans each half with its judge's planner: an arm judged in place is the database planner's
         // alone (I2, 2026-11-07: the host arm in place and the agreement arm deleted with the walk, measured unreached)
-        if (env.options().judgeMode() != PlanningOptions.JudgeMode.DATABASE) {
-            throw new IllegalStateException("the arms are the database judge's planner's; a " + env.options().judgeMode()
+        if (env.options().judge() != PlanningOptions.JudgeMode.DATABASE) {
+            throw new IllegalStateException("the arms are the database judge's planner's; a " + env.options().judge()
                     + " judge plans its asserts with its own planner");
         }
         return DatabaseJudge.ARM;

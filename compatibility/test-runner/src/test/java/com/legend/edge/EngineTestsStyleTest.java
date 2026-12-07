@@ -164,4 +164,47 @@ class EngineTestsStyleTest {
         org.junit.jupiter.api.Assertions.assertEquals(asWritten + "/1",
                 admitted.apply("{|assert(" + NAMES + " == " + NAMES + ");}"));
     }
+
+    // ---- legend-engine's execution flags on an execute's context (B1b's audit, MUST-FIX 1, 2026-12-06) -------------
+
+    /** {@code query} handed to {@code execute()} under an {@code ExecutionOptionContext} whose one option is
+     *  {@code flag}, legend-engine's first carrier of its execution flags. */
+    private static String executedUnder(String flag, String query) {
+        return "meta::pure::router::execute(|" + query + ", x::M, x::RT.runtimeValue,"
+                + " ^meta::pure::executionPlan::ExecutionOptionContext(executionOptions ="
+                + " ^meta::pure::executionPlan::featureFlag::FeatureFlagOption(flags ="
+                + " meta::pure::executionPlan::features::Feature." + flag + ")), [])";
+    }
+
+    private static final String CUT = "x::Firm.all()->filter(f|$f.name->substring(1, 3) == 'cm')"
+            + "->project([f|$f.name], ['name'])";
+
+    @Test
+    @DisplayName("a flag on an execute's context changes the calls of the query that execute runs: its substring"
+            + " corrected (its chain folds the context into its frame, and the placement pass reads it there)")
+    void aFlagOnAnExecutesContextChangesItsQuerysCalls() {
+        // the execute as the body's statement, and as a let's value the body reads (the corpus's shape)
+        assertNotEquals(planned("{| " + executed(CUT) + ";}", ENGINES),
+                planned("{| " + executedUnder("CORRECT_SQL_SUBSTRING_INDEXING", CUT) + ";}", ENGINES));
+        assertNotEquals(planned("{| let r = " + executed(CUT) + ";\n$r.values;}", ENGINES),
+                planned("{| let r = " + executedUnder("CORRECT_SQL_SUBSTRING_INDEXING", CUT) + ";\n$r.values;}",
+                        ENGINES));
+        // and the query a let binds, which the execute runs
+        assertNotEquals(planned("{| let q = {|" + CUT + "};\n meta::pure::router::execute($q, x::M,"
+                        + " x::RT.runtimeValue, []);}", ENGINES),
+                planned("{| let q = {|" + CUT + "};\n meta::pure::router::execute($q, x::M, x::RT.runtimeValue,"
+                        + " ^meta::pure::executionPlan::ExecutionOptionContext(executionOptions ="
+                        + " ^meta::pure::executionPlan::featureFlag::FeatureFlagOption(flags ="
+                        + " meta::pure::executionPlan::features::Feature.CORRECT_SQL_SUBSTRING_INDEXING)), []);}",
+                        ENGINES));
+    }
+
+    @Test
+    @DisplayName("a flag on an execute's context that nothing consumes is refused by name, never ignored")
+    void anUnconsumedFlagOnAnExecutesContextIsRefusedByName() {
+        String body = "{| " + executedUnder("VARIANT_TYPE_AS_INPUT", CUT) + ";}";
+        RuntimeException refused = org.junit.jupiter.api.Assertions.assertThrows(RuntimeException.class,
+                () -> planned(body, ENGINES));
+        assertTrue(String.valueOf(refused.getMessage()).contains("VARIANT_TYPE_AS_INPUT"), refused.getMessage());
+    }
 }

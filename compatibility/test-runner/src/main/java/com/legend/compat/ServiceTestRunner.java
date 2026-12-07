@@ -303,6 +303,7 @@ public final class ServiceTestRunner implements AutoCloseable {
         // to type it is worded as the run's, as before (B1a's audit, N6)
         com.legend.test.Audience door = EngineProjectAudience.INSTANCE;
         boolean privateSession = false;
+        boolean opening = false;
         com.legend.exec.Sessions.Session conn = null;
         try {
             java.io.StringWriter out = new java.io.StringWriter();
@@ -310,7 +311,9 @@ public final class ServiceTestRunner implements AutoCloseable {
                 com.legend.TypedQuery admitted = door.admitted(Compiler.queryResolved(rt.ctx(), resolved));
                 privateSession = policy == Sessions.FRESH_PER_TEST
                         || com.legend.testdoor.TestExecution.statementEffects(admitted);
+                opening = true;
                 conn = privateSession ? opener.open() : shared(rt.data());
+                opening = false;
                 // the one entry for a program (track C, 2026-10-29): the test's body typed once, run on the
                 // session; its last statement's answer streams through the boundary's writer for the test's format
                 // (the doors, 2026-10-29) -- what the service would serve, read back below as the tree the
@@ -321,6 +324,11 @@ public final class ServiceTestRunner implements AutoCloseable {
             } catch (Skip s) {
                 throw s;
             } catch (RuntimeException e) {
+                if (opening) {
+                    // a session that does not open, or a shared session that fails to open, is the run's failure, never one
+                    // test's FAIL (the backfill audit of 2026-12-07: B1a's N6 had worded it as the test's)
+                    throw e;
+                }
                 if (System.getenv("LEGEND_LITE_STACKS") != null) {
                     e.printStackTrace();   // the same diagnostic switch the resolver walls honor
                 }

@@ -540,7 +540,7 @@ public final class Pipelines {
             TypedLambda st = stamps.get(i);
             TypedSpec pb = renameStampVar(st.body().get(0),
                     st.parameters().get(0), tv, rowInfo);
-            merged = new com.legend.compiler.spec.typed.TypedNativeCall(
+            merged = com.legend.compiler.spec.typed.TypedNativeCall.mintedInside(
                     andFn, List.of(merged, pb), boolT);
         }
         return new Object[] {cur, new TypedLambda(cond.parameters(),
@@ -864,8 +864,7 @@ public final class Pipelines {
                     .compiler.spec.typed.TypedDrop(
                     walk(d.source(), demanded, demandedNavs, targets,
                             prefixes, stripped, classFqn), d.count(), d.info());
-            case com.legend.compiler.spec.typed.TypedSlice sl -> new com.legend
-                    .compiler.spec.typed.TypedSlice(
+            case com.legend.compiler.spec.typed.TypedSlice sl -> sl.rebuilt(
                     walk(sl.source(), demanded, demandedNavs, targets,
                             prefixes, stripped, classFqn), sl.start(), sl.stop(),
                     sl.info(), sl.function());

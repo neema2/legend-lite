@@ -387,7 +387,7 @@ public final class ChannelB {
     static boolean measuresJudgeSql() {
         // (both judges are planned at lite's own door alone: legend-pure's door plans the host judge's, rule 4)
         return Boolean.getBoolean("pct.channelb.judgeSql") || ChannelBLane.isReference()
-                && OPTIONS.planning().judgeMode() == com.legend.testplan.PlanningOptions.JudgeMode.BOTH
+                && OPTIONS.planning().judge() == com.legend.testplan.PlanningOptions.JudgeMode.BOTH
                 && !Boolean.getBoolean("pct.channelb.twice");
     }
 

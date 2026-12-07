@@ -19,11 +19,12 @@ final class StoreEscapees {
     }
 
     private static void check(TypedSpec n, String path) {
-        if (n instanceof com.legend.compiler.spec.typed.TypedNativeCall nc
-                && (com.legend.compiler.element.type.PlatformTypes
-                        .EXECUTION_PLAN.equals(nc.callee().qualifiedName())
-                        || com.legend.compiler.element.type.PlatformTypes
-                                .PREVAL.equals(nc.callee().qualifiedName()))) {
+        if (com.legend.compiler.spec.NoValueOfTheCores.of(n)
+                || n instanceof com.legend.compiler.spec.typed.TypedNativeCall nc
+                        && com.legend.compiler.element.type.PlatformTypes
+                                .PREVAL.equals(nc.callee().qualifiedName())) {
+            // a call whose value the core does not compute passed through resolution as it is (the placement-pass
+            // build, 2026-12-07): the one refusal after the placement pass refuses it by name
             // the PLAN HANDLE is opaque (#47): its query lambda is
             // compiled by the PLAN LANE at consumption (planToString /
             // plan walks) under the call's own mapping and plan

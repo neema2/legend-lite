@@ -63,16 +63,13 @@ public class LegendHttpServer {
         /** The path prefix it answers under ({@code /api/pure/v1/}). */
         String prefix();
 
-        /** Whether it reads the request's RAW path, decoding its own segments (the saved-query store: an encoded
-         *  {@code ../} stays one segment, a refused id); every other module reads the decoded path, as pure/v1's
-         *  handler always did (the D part 1 audit's nit, 2026-11-15). */
-        default boolean rawPath() {
-            return false;
-        }
-
-        /** The answer of one request: its method, path, raw query string (or null) and body. */
-        LiteV1Api.Answer answer(String method, String path, @com.legend.base.Nullable String rawQuery, String body)
-                throws IOException;
+        /** The answer of one request: its method, its URI and its body. A module reads the path it needs from the URI:
+         *  the saved-query store its RAW path, decoding its own segments (an encoded {@code ../} stays one segment, a
+         *  refused id), every other module the decoded path, as pure/v1's handler always did (the D part 1 audit's nit,
+         *  2026-11-15); each its raw query string (or null). (Until 2026-12-07 the module answered a {@code rawPath()}
+         *  flag the server branched on; deleted by the one-seam goal's deletes build: which path a route reads is the
+         *  route's own code.) */
+        LiteV1Api.Answer answer(String method, java.net.URI uri, String body) throws IOException;
     }
 
     /** What the server hands a module it mounts: its file fence and its stores. */
@@ -280,14 +277,10 @@ public class LegendHttpServer {
             }
 
             @Override
-            public boolean rawPath() {
-                return true;
-            }
-
-            @Override
-            public LiteV1Api.Answer answer(String method, String path, @com.legend.base.Nullable String rawQuery,
-                    String body) throws IOException {
-                SavedQueries.Answer a = storeAnswer(prefix, queryStore, cubeStore, method, path, rawQuery, body);
+            public LiteV1Api.Answer answer(String method, java.net.URI uri, String body) throws IOException {
+                // the RAW path: the store decodes its own segments (SavedQueries' and SavedCubes' ids)
+                SavedQueries.Answer a = storeAnswer(prefix, queryStore, cubeStore, method, uri.getRawPath(),
+                        uri.getRawQuery(), body);
                 SavedQueries.Refusal refusal = a.refusal();
                 if (refusal == null) {
                     return new LiteV1Api.Answer(a.status(), a.json());
@@ -348,13 +341,8 @@ public class LegendHttpServer {
             try (InputStream in = exchange.getRequestBody()) {
                 body = new String(in.readAllBytes(), StandardCharsets.UTF_8);
             }
-            // the RAW path for the query store, as its route read it before the modules (main's LegendHttpServer): it
-            // decodes its own segments (SavedQueries' and SavedCubes' ids), so an encoded "../" stays one segment, a
-            // refused id (#81's saved-pages test); the DECODED path for every other module, as pure/v1's handler read it
-            // (the D part 1 audit's nit, 2026-11-15: a percent-encoded pure/v1 path 404ed)
-            LiteV1Api.Answer answer = module.answer(exchange.getRequestMethod(), module.rawPath()
-                    ? exchange.getRequestURI().getRawPath() : exchange.getRequestURI().getPath(),
-                    exchange.getRequestURI().getRawQuery(), body);
+            // the request's URI: each module reads the raw or the decoded path it needs (Routes#answer)
+            LiteV1Api.Answer answer = module.answer(exchange.getRequestMethod(), exchange.getRequestURI(), body);
             answer.headers().forEach((k, v) -> exchange.getResponseHeaders().add(k, v));
             if (answer.status() == 204) {
                 exchange.sendResponseHeaders(204, -1);
@@ -410,8 +398,8 @@ public class LegendHttpServer {
         }
 
         @Override
-        public LiteV1Api.Answer answer(String method, String path, @com.legend.base.Nullable String rawQuery,
-                String body) {
+        public LiteV1Api.Answer answer(String method, java.net.URI uri, String body) {
+            String path = uri.getPath();
             if (!"POST".equals(method) || !path.equals(prefix())) {
                 return LiteV1Api.refuse(LiteV1Api.Kind.REQUEST, "lite's user operation is POST " + prefix() + ", not "
                         + method + " " + path);

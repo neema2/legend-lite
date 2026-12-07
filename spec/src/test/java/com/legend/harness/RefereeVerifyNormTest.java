@@ -161,6 +161,20 @@ class RefereeVerifyNormTest {
                 key, true, key));
     }
 
+    /** A page of a sorted input whose sort keys are not columns of its output ({@code sort(~id)->limit(2)->select(~name)})
+     *  is refused by name, never judged by membership: the wrong two rows of the population would pass (the backfill
+     *  audit of 2026-12-07). A page that holds the whole population is still the population. */
+    @Test
+    void aSortedPageWhoseKeysAreNotItsColumnsIsRefusedByName() {
+        var population = rows("a", "b", "c");
+        RefereeVerify.Unverifiable refused = org.junit.jupiter.api.Assertions.assertThrows(
+                RefereeVerify.Unverifiable.class, () -> RefereeVerify.pageVerdict(rows("a", "b"), rows("b", "c"),
+                        population, null, true, null));
+        assertTrue(refused.getMessage().contains("sort keys are not columns of its output"), refused.getMessage());
+        org.junit.jupiter.api.Assertions.assertNull(RefereeVerify.pageVerdict(rows("c", "a", "b"), rows("a", "b", "c"),
+                population, null, true, null), "a page holding the whole population is judged as the population");
+    }
+
     private static void assertFails(String reason, String verdict) {
         org.junit.jupiter.api.Assertions.assertNotNull(verdict, "expected a divergence: " + reason);
         assertTrue(verdict.contains(reason), verdict);
