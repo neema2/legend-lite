@@ -540,7 +540,7 @@ public final class Pipelines {
             TypedLambda st = stamps.get(i);
             TypedSpec pb = renameStampVar(st.body().get(0),
                     st.parameters().get(0), tv, rowInfo);
-            merged = new com.legend.compiler.spec.typed.TypedNativeCall(
+            merged = com.legend.compiler.spec.typed.TypedNativeCall.mintedInside(
                     andFn, List.of(merged, pb), boolT);
         }
         return new Object[] {cur, new TypedLambda(cond.parameters(),

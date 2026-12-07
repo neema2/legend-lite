@@ -94,7 +94,7 @@ final class SubQueryLift {
             // row: [NOT] EXISTS over the query resolved as a relation (the
             // lowerer's relation-predicate family) — the engine's
             // isEmpty/isNotEmpty over the fetched instances
-            return new TypedNativeCall(ec.callee(), List.of(resolveExistsRelation(
+            return TypedNativeCall.mintedInside(ec.callee(), List.of(resolveExistsRelation(
                     ec.args().get(0), context, ctx, specs, letBindings, outside)), ec.info(), null).placedAs(ec);
         }
         boolean nowUnder = underLambda || n instanceof TypedLambda;

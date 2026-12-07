@@ -102,6 +102,25 @@ public record TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprTy
         return outside ? this : new TypedNativeCall(callee, args, info, pos, written, true, across);
     }
 
+    /** A call the planner makes after the type-checker, placed inside a store query (the placement-pass build,
+     *  2026-12-07: after the type-checker a call is made only through the canonical constructor or a method that names
+     *  its placement, {@code NoDefaultPlacementTest}; a rebuild of an existing call is {@link #placedAs}). */
+    public static TypedNativeCall mintedInside(TypedFunction callee, List<TypedSpec> args, ExprType info) {
+        return new TypedNativeCall(callee, args, info, null, null, false, null);
+    }
+
+    /** {@link #mintedInside}, at {@code pos}. */
+    public static TypedNativeCall mintedInside(TypedFunction callee, List<TypedSpec> args, ExprType info,
+            com.legend.protocol.@com.legend.base.Nullable SourceInfo pos) {
+        return new TypedNativeCall(callee, args, info, pos, null, false, null);
+    }
+
+    /** {@link #mintedInside}, at {@code pos}, with what its code wrote. */
+    public static TypedNativeCall mintedInside(TypedFunction callee, List<TypedSpec> args, ExprType info,
+            com.legend.protocol.@com.legend.base.Nullable SourceInfo pos, @com.legend.base.Nullable Written written) {
+        return new TypedNativeCall(callee, args, info, pos, written, false, null);
+    }
+
     /** This call, rebuilt from {@code from}, placed where {@code from} was (the placement-pass build, 2026-12-07): the
      *  mark alone is carried, never what the code wrote, so a rebuild moves no scope id. The comparison's recorded
      *  types are carried only where the rebuild is the same function over as many operands; otherwise the pass reads

@@ -66,7 +66,7 @@ final class ObjectReferenceDecode {
                                     Multiplicity.Bounded.ONE)),
                     Type.Primitive.STRING);
             var str1 = new ExprType(Type.Primitive.STRING, Multiplicity.Bounded.ONE);
-            return new TypedNativeCall(reader, List.of(
+            return TypedNativeCall.mintedInside(reader, List.of(
                     walk(c.args().get(1), graph, ctx, sources),
                     new TypedCString(pkNamesJson(ctx, sources, mapping), str1)), c.info());
         }

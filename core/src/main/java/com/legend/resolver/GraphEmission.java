@@ -1698,7 +1698,7 @@ final class GraphEmission {
         var existsFn = new Type.FunctionType(
                 List.of(new Type.Param(midRow, one)),
                 new Type.Param(Type.Primitive.BOOLEAN, one));
-        TypedSpec existsCall = new TypedNativeCall(existsCallee(),
+        TypedSpec existsCall = TypedNativeCall.mintedInside(existsCallee(),
                 List.of(midRel,
                         new TypedLambda(List.of(midName),
                                 List.of(andFold(conj)),
@@ -1785,7 +1785,7 @@ final class GraphEmission {
         TypedSpec out = conj.get(0);
         var one = com.legend.compiler.element.type.Multiplicity.Bounded.ONE;
         for (int i = 1; i < conj.size(); i++) {
-            out = new TypedNativeCall(andCallee(),
+            out = TypedNativeCall.mintedInside(andCallee(),
                     List.of(out, conj.get(i)),
                     new ExprType(Type.Primitive.BOOLEAN, one));
         }
@@ -2773,7 +2773,7 @@ final class GraphEmission {
                 && containsVar(ec.args().get(0), thisVar)) {
             HeadRel hr = navHeadRelation(env, ec.args().get(0), thisVar);
             if (hr != null) {
-                return new TypedNativeCall(ec.callee(),
+                return TypedNativeCall.mintedInside(ec.callee(),
                         List.of(hr.rel()), n.info(), null).placedAs(ec);
             }
         }
@@ -3263,7 +3263,7 @@ final class GraphEmission {
         }
         var one = com.legend.compiler.element.type.Multiplicity.Bounded.ONE;
         // the run ['<enum fqn>.', body] — string::plus(String[*]) (batch 5 leg 5)
-        TypedSpec prefixed = new TypedNativeCall(plusCallee, List.of(
+        TypedSpec prefixed = TypedNativeCall.mintedInside(plusCallee, List.of(
                 new com.legend.compiler.spec.typed.TypedCollection(List.of(
                         new com.legend.compiler.spec.typed.TypedCString(
                                 et.fqn() + ".",

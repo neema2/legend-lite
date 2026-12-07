@@ -502,7 +502,7 @@ final class FlattenOps {
                                 com.legend.compiler.element.type.Multiplicity
                                         .Bounded.ZERO_ONE));
                 acc = acc == null ? read
-                        : new TypedNativeCall(coalesce, List.of(read, acc),
+                        : TypedNativeCall.mintedInside(coalesce, List.of(read, acc),
                                 read.info());
             }
             return java.util.Objects.requireNonNull(acc);

@@ -51,6 +51,13 @@ public record TypedSlice(TypedSpec source, TypedSpec start, TypedSpec stop, Expr
                 + function + "]";
     }
 
+    /** A slice the planner makes after the type-checker, placed inside a store query (the placement-pass build,
+     *  2026-12-07; as {@code TypedNativeCall#mintedInside}). */
+    public static TypedSlice mintedInside(TypedSpec source, TypedSpec start, TypedSpec stop, ExprType info,
+            FunctionId function) {
+        return new TypedSlice(source, start, stop, info, function, false);
+    }
+
     /** This slice placed outside any store query. */
     public TypedSlice placedOutside() {
         return outside ? this : new TypedSlice(source, start, stop, info, function, true);

@@ -1121,7 +1121,7 @@ public final class ClassSources {
                 List.of(new Type.Param(parent.rowType(), one), new Type.Param(child.rowType(), one)),
                 new Type.Param(Type.Primitive.BOOLEAN, one));
         TypedLambda cond = new TypedLambda(List.of(p, c),
-                List.of(new TypedNativeCall(eq, List.of(pk, ck), bool)), new ExprType(routeFn, one));
+                List.of(TypedNativeCall.mintedInside(eq, List.of(pk, ck), bool)), new ExprType(routeFn, one));
         // the step's predicate over (parent row, the routed union's key row)
         Type.RelationType urow = new Type.RelationType(List.of(
                 new Type.Column(key, ck.info().type(), optional)));
@@ -1131,7 +1131,7 @@ public final class ClassSources {
         TypedSpec uk = new TypedPropertyAccess(new TypedVariable("u_ws", ExprType.one(urow)), key,
                 new ExprType(ck.info().type(), optional));
         TypedLambda predicate = new TypedLambda(List.of(p, "u_ws"),
-                List.of(new TypedNativeCall(eq, List.of(pk, uk), bool)), new ExprType(stepFn, one));
+                List.of(TypedNativeCall.mintedInside(eq, List.of(pk, uk), bool)), new ExprType(stepFn, one));
         MappingDefinition mapping = ctx.findMapping(mappingFqn).orElseThrow();
         MappingDefinition.ClassBinding cb = findBinding(mapping, cast.classFqn(),
                 cast.targetSetId(), new LinkedHashSet<>());

@@ -76,7 +76,7 @@ public final class DriverPkAppend {
             TypedSpec src = appendTo(tc.args().get(0), ctx);
             List<TypedSpec> args = new ArrayList<>(tc.args());
             args.set(0, src);
-            return new com.legend.compiler.spec.typed.TypedNativeCall(
+            return com.legend.compiler.spec.typed.TypedNativeCall.mintedInside(
                     tc.callee(), args, tc.info(), null).placedAs(tc);
         }
         // the option only affects PROJECTIONS (engine: addDriverTablePk

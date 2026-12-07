@@ -854,7 +854,7 @@ public final class UserCallInliner {
                 pargs.add(rewrite(a));
             }
             return NormalizeFolds.foldReflection(
-                    new TypedNativeCall(call.callee(), pargs, call.info(), null));
+                    TypedNativeCall.mintedInside(call.callee(), pargs, call.info(), null));
         }
         if (row instanceof com.legend.platform.Implementation.Refused refused
                 && refused.reason() != com.legend.platform.Implementation.Reason.MOOT) {
@@ -1623,9 +1623,9 @@ public final class UserCallInliner {
                             com.legend.compiler.element.type.PlatformTypes.LIST,
                             Map.of("values", new com.legend.compiler.spec.typed.TypedCollection(
                                     g.getValue(), valuesInfo)), listInfo);
-                    pairs.add(new TypedNativeCall(pairFn, List.of(keyNodes.get(g.getKey()), list), pairInfo));
+                    pairs.add(TypedNativeCall.mintedInside(pairFn, List.of(keyNodes.get(g.getKey()), list), pairInfo));
                 }
-                yield Optional.of(new TypedNativeCall(newMapFn, List.of(
+                yield Optional.of(TypedNativeCall.mintedInside(newMapFn, List.of(
                         new com.legend.compiler.spec.typed.TypedCollection(pairs, new ExprType(
                                 pairInfo.type(), com.legend.compiler.element.type.Multiplicity.Bounded.ZERO_MANY))),
                         gb.info()));

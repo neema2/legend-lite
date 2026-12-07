@@ -1427,7 +1427,7 @@ public final class StoreResolver {
             com.legend.compiler.element.type.Multiplicity mult) {
         TypedSpec binding = java.util.Objects.requireNonNull(cs.bindings().get(key));
         TypedSpec read = new TypedPropertyAccess(instance, key, new ExprType(binding.info().type(), mult));
-        TypedSpec text = new TypedNativeCall(callees.toStringFn(), List.of(read),
+        TypedSpec text = TypedNativeCall.mintedInside(callees.toStringFn(), List.of(read),
                 new ExprType(Type.Primitive.STRING, mult));
         // the identity is unique across the model: the class's FQN, a colon, the key's text (Neo4j's elementId
         // carries its type and database the same way) -- the run ['<fqn>:', text] of string::plus(String[*])
@@ -1436,7 +1436,7 @@ public final class StoreResolver {
                 ? new com.legend.compiler.element.type.Multiplicity.Bounded(1 + b.lower(),
                         b.upper() == null ? null : 1 + b.upper())
                 : com.legend.compiler.element.type.Multiplicity.Bounded.ONE_MANY;
-        TypedSpec prefixed = new TypedNativeCall(GraphEmission.stringPlusCallee(ctx), List.of(
+        TypedSpec prefixed = TypedNativeCall.mintedInside(GraphEmission.stringPlusCallee(ctx), List.of(
                 new com.legend.compiler.spec.typed.TypedCollection(List.of(
                         new TypedCString(classFqn + ":", new ExprType(Type.Primitive.STRING, one)), text),
                         new ExprType(Type.Primitive.STRING, bound), false)),
@@ -1450,7 +1450,7 @@ public final class StoreResolver {
         var gated = mult instanceof com.legend.compiler.element.type.Multiplicity.Bounded b
                 && b.upper() != null && b.upper() == 1
                 ? com.legend.compiler.element.type.Multiplicity.Bounded.ZERO_ONE : mult;
-        return new TypedIf(new TypedNativeCall(callees.isNotEmpty(), List.of(read),
+        return new TypedIf(TypedNativeCall.mintedInside(callees.isNotEmpty(), List.of(read),
                 new ExprType(Type.Primitive.BOOLEAN, one)),
                 prefixed,
                 Optional.of(new com.legend.compiler.spec.typed.TypedCollection(List.of(),
@@ -1493,7 +1493,7 @@ public final class StoreResolver {
                 var relSize = ctx.findFunction("meta::pure::functions::relation::size")
                         .stream().findFirst().orElseThrow(() -> new IllegalStateException(
                                 "relation size overload missing from the catalog"));
-                return new TypedNativeCall(relSize,
+                return TypedNativeCall.mintedInside(relSize,
                         List.of(rel), nc.info());
                 }
 
@@ -2934,7 +2934,7 @@ public final class StoreResolver {
                 // at(k) over instances = the k-th row: slice(k, k+1)
                 long k = ((TypedCInteger)
                         nc.args().get(1)).value().longValue();
-                cur = new TypedSlice(nc.args().get(0),
+                cur = TypedSlice.mintedInside(nc.args().get(0),
                         new TypedCInteger(k, com.legend.compiler.element.type
                                 .ExprType.one(com.legend.compiler.element.type
                                         .Type.Primitive.INTEGER)),

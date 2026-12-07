@@ -102,7 +102,7 @@ final class ChainDispatch {
             String v = "_ma" + fresh.getAsInt();
             TypedVariable var = new TypedVariable(v, ExprType.one(rowClass));
             ExprType boolOne = new ExprType(Type.Primitive.BOOLEAN, Multiplicity.Bounded.ONE);
-            TypedSpec test = new TypedNativeCall(instanceOf, List.of(var,
+            TypedSpec test = TypedNativeCall.mintedInside(instanceOf, List.of(var,
                     new TypedTypeRef(armType, ExprType.one(armType))), boolOne);
             TypedLambda pred = new TypedLambda(List.of(v), List.of(test),
                     new ExprType(new Type.FunctionType(
@@ -121,7 +121,7 @@ final class ChainDispatch {
                             Multiplicity.Bounded.ONE));
             TypedSpec branch = new TypedMap(cast, body, mr.info());
             out = out == null ? branch
-                    : new TypedNativeCall(concatCallee, List.of(out, branch), mr.info());
+                    : TypedNativeCall.mintedInside(concatCallee, List.of(out, branch), mr.info());
         }
         return java.util.Objects.requireNonNull(out, "a match has at least one arm");
     }
@@ -199,7 +199,7 @@ final class ChainDispatch {
         ExprType boolOne = new ExprType(Type.Primitive.BOOLEAN,
                 Multiplicity.Bounded.ONE);
         TypedVariable var = new TypedVariable(v, ExprType.one(from));
-        TypedSpec test = new TypedNativeCall(instanceOfCallee(), List.of(var,
+        TypedSpec test = TypedNativeCall.mintedInside(instanceOfCallee(), List.of(var,
                 new TypedTypeRef(to, ExprType.one(to))),
                 boolOne);
         // the product's raise of its kind (W5 of docs/records/d-plan-2026-11-16.md), the two classes' NAMES as
@@ -235,7 +235,7 @@ final class ChainDispatch {
                         Multiplicity.Bounded.ONE)).toList();
         TypedFunction callee = ObjectReferenceArms.liteCallee(com.legend.builtin.Pure.Lite.TYPE_RAISE, params,
                 Type.Primitive.BOOLEAN);
-        return new TypedNativeCall(callee, List.of(new TypedCString(kind.name(), text), new TypedCString(from, text),
+        return TypedNativeCall.mintedInside(callee, List.of(new TypedCString(kind.name(), text), new TypedCString(from, text),
                 new TypedCString(to, text)), as);
     }
 
@@ -293,12 +293,12 @@ final class ChainDispatch {
     TypedSpec ifAsUnion(TypedIf i) {
         TypedSpec c = i.condition();
         ExprType boolOne = new ExprType(Type.Primitive.BOOLEAN, Multiplicity.Bounded.ONE);
-        TypedSpec notC = new TypedNativeCall(notCallee(), List.of(c), boolOne);
+        TypedSpec notC = TypedNativeCall.mintedInside(notCallee(), List.of(c), boolOne);
         TypedSpec a = guarded(LiteralFolds.unthunk(i.thenBranch()), c);
         TypedSpec b = guarded(LiteralFolds.unthunk(i.elseBranch().orElseThrow(() ->
                 new NotImplementedException("class query under if() without an else branch"))),
                 notC);
-        return new TypedNativeCall(concatCallee(), List.of(a, b), i.info());
+        return TypedNativeCall.mintedInside(concatCallee(), List.of(a, b), i.info());
     }
 
     private TypedSpec guarded(TypedSpec branch, TypedSpec cond) {
