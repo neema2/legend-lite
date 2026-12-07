@@ -152,6 +152,11 @@ jobs:
           git config --global core.eol lf
           git config --global core.longpaths true
       - uses: actions/checkout@v4
+      # WHAT A JOB DOWNLOADS (the CI clean sheet, 2026-12-07): the runner's received bytes at the start, before the Bazel
+      # step, and at the end (tools/ci/net-bytes.sh; the summary step below)
+      - name: network, at the start
+        if: startsWith(inputs.platform, 'linux')
+        run: echo "NET_START=$(tools/ci/net-bytes.sh)" >> "$GITHUB_ENV"
       # THE PRODUCT'S DOWNLOADS ONLY (docs/build-inventory/program/evidence/phase8/CI_LANES_2026_10_07.md §4 and §8):
       # Bazel's repository cache as the product build leaves it (the JDK, the product's jars, GraalVM, esbuild, Node
       # and the bundles' npm packages), one entry per platform shared by every lane, keyed by every pin (the lock
@@ -210,12 +215,11 @@ jobs:
         run: |
           tzutil /s "Eastern Standard Time"
           tzutil /g
-      - name: Linux host prerequisites of the hermetic toolchain (D7) and bazelisk where the image has none
+      # (libxml2 for LLVM's prebuilt ld.lld, D7, went 2026-12-07: the slim LLVM is static, MODULE.bazel)
+      - name: bazelisk where the image has none
         if: startsWith(inputs.platform, 'linux')
         run: |
           set -euo pipefail
-          # LLVM's prebuilt ld.lld links libxml2.so.2: the C toolchain's one recorded host library (MODULE.bazel)
-          ldconfig -p | grep -q 'libxml2\.so\.2' || { sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends libxml2; }
           # the arm64 image may carry no bazelisk: the pinned one, by sha256 (spike S3's)
           if ! command -v bazel >/dev/null 2>&1; then
             case "$(uname -m)" in
@@ -250,6 +254,9 @@ jobs:
           else
             echo "::warning ::no BUILDBUDDY_API_KEY secret: building without the remote cache"
           fi
+      - name: network, before Bazel
+        if: startsWith(inputs.platform, 'linux')
+        run: echo "NET_BAZEL=$(tools/ci/net-bytes.sh)" >> "$GITHUB_ENV"
       # THE PRODUCT (docs/BUILD_REBUILD_DESIGN_2026_10_05.md §4.1): the compile targets and the app's packaging, nothing
       # else; //tools/guards:compile_only_test holds them to compiles and file plumbing. A step of its own, so the
       # downloads cache is saved right after it (below), before the analysis of everything fetches every pool.
@@ -405,6 +412,13 @@ jobs:
                 || { echo "::error ::the argument did not reach the server intact"; exit 1; }
             fi
           fi
+      - name: network used
+        if: always() && startsWith(inputs.platform, 'linux') && env.NET_START != ''
+        run: |
+          now=$(tools/ci/net-bytes.sh)
+          line="network received: $(( (now - NET_START) / 1048576 )) MB in the job, $(( (now - ${NET_BAZEL:-$now}) / 1048576 )) MB in its Bazel steps"
+          echo "$line"
+          echo "$line" >> "$GITHUB_STEP_SUMMARY"
       - name: test logs
         if: always()
         uses: actions/upload-artifact@v4

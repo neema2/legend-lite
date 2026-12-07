@@ -310,9 +310,9 @@ bazel_dep(name = "toolchains_llvm", version = "1.11.0")
 bazel_dep(name = "zlib", version = "1.3.2.bcr.2")
 
 llvm = use_extension("@toolchains_llvm//toolchain/extensions:llvm.bzl", "llvm")
-# D7 (2026-10-04): LLVM's prebuilt ld.lld links libxml2.so.2, the one host library this toolchain needs on
-# Linux. A recorded exception until P1-09's final form (D7 (b): an LLVM build without it), owed with P5-02's
-# pinned CI image; CI's Linux lanes make sure it is there (gates-run.yml).
+# D7 (2026-10-04): LLVM's prebuilt ld.lld linked libxml2.so.2, the one host library this toolchain needed on Linux, a
+# recorded exception until "an LLVM build without it" (D7 (b)). CLOSED 2026-12-07 by the slim LLVM below: static, no
+# host library; CI's Linux jobs no longer install it.
 # THE SLIM LLVM (the CI clean sheet's phase 3b spike, 2026-12-07; the user's yes): LLVM's own 20.1.8 release unpacks to 11
 # GB, 274 s of every cold job that touches C (measured); static-clang's minimal 20.1.1 is about 50 MB, 418 MB unpacked,
 # statically linked (no host library). Its archives hold no libc++/libunwind, so a C++ link takes the sysroot's

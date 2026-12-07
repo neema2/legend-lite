@@ -80,11 +80,11 @@ jobs:
           key: ${{ steps.pins.outputs.key }}
           restore-keys: |
             bazel-repo-${{ inputs.platform }}=
-      - name: Linux host prerequisites of the hermetic toolchain and bazelisk where the image has none
+      # (libxml2 for LLVM's prebuilt ld.lld, D7, went 2026-12-07: the slim LLVM is static, MODULE.bazel)
+      - name: bazelisk where the image has none
         if: startsWith(inputs.platform, 'linux')
         run: |
           set -euo pipefail
-          ldconfig -p | grep -q 'libxml2\.so\.2' || { sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends libxml2; }
           if ! command -v bazel >/dev/null 2>&1; then
             case "$(uname -m)" in
               x86_64)  arch=amd64; sha=5a408715e932c0250d28bd84555f12edbf70117de42f9181691c736eacc4a992 ;;
