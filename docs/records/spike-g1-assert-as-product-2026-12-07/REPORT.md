@@ -369,3 +369,50 @@ BigNumber tests cannot keep their ledger without it.
 - **The tuple would save the most.** It would cut each assert to one statement for both judges. For the 91% of asserts
   with scalar sides, the arithmetic says PCT B's judge statements would fall from about 6,016 to about 2,500, near the
   base's 2,636. That figure is an estimate, not a measurement.
+
+## 10. Addendum: shared reads under BOTH (A), and the tuple as an ordinary product query (B)
+
+**A. One read shared by the two judges' verdicts does not fit what exists. Not built.**
+
+- **How BOTH runs today.** BOTH is `TestPlan.Isolated(host, database)`: two plans, run by `IsolatedRun` one after the
+  other, each on its own session, through two program runs. Only the listener reports are compared afterwards.
+- **Why a read cannot be shared.** No step of one plan can read the other plan's rows. The isolation is ruled: the
+  user's judge model of 2026-11-17, "(b') isolated". Under it, the fused agreement was deleted. A plan that writes also
+  needs a session per judge (`IsolatedRun.NEEDS_A_SESSION_PER_JUDGE`).
+- **What it would need.** One program run carrying both judges' verdicts at one step. Either of these would do:
+  - a verdict with two judgments (the host's comparison, and `Answered`), the disagreement checked at the step;
+  - a step whose rows feed two verdicts.
+
+  Either one changes the isolated-BOTH ruling, and needs a rule for bodies that write. That is the user's to rule.
+
+**B. The tuple as an ordinary product query: the product answers it today on DuckDB and SQLite. H2 refuses the list
+case.**
+
+The probe used `Compiler.query(...).executionPlan` and `Program.last`, through an uncommitted test that was removed
+after it ran. The query:
+
+```
+|let e = <expected>; let a = <actual>;
+ #TDS x:Integer 1 #->extend(~[ok: r|$e == $a, expected: r|$e, actual: r|$a]);
+```
+
+| Case | H2 | DuckDB | SQLite |
+|---|---|---|---|
+| Scalar, equal (`1`, `3 - 2`) | `[1, true, 1, 1]` | `[1, true, 1, 1]` | `[1, true, 1, 1]` |
+| Scalar, different (`1`, `5 - 2`) | `[1, false, 1, 3]` | `[1, false, 1, 3]` | `[1, false, 1, 3]` |
+| String (`'a'`, `'a' + 'b'`) | `[1, false, a, ab]` | `[1, false, a, ab]` | `[1, false, a, ab]` |
+| List (`[1, 2]`, `[1, 2]->map(x\|$x + 0)`) | **planning refused**: "DialectCapability: UNNEST reached a dialect without an unnest placement" (lite's H2 dialect, AGENTS.md mistake 12) | `[1, true, [1, 2], [1, 2]]`, the list columns typed `Integer[2..2]` | `[1, true, [1, 2], [1, 2]]` |
+
+**What this corrects in sections 8 and 9.** They said a relation could not carry computed cells. It can: `extend` over
+a one-row relation computes each cell, a list included, as one typed column.
+
+**What it still needs before a build.**
+
+- **A builder for the typed tree.** The test planner would mint the `#TDS` / `extend` tree around each assert, and
+  minting typed nodes is compiler work (invariant 7). The builder belongs in `AssertConditions`, a new member of the
+  core contract (count 9), on the user's word. No new execution mechanism is needed.
+- **Writing a relation side.** The relation side is written today: a relation type passes `HostSides.writable`.
+- **H2's list encoding.** It is a dialect gap to close (database recheck D7), not an H2 limit.
+- **Unprobed shapes.** Instances, maps and tables inside a cell were not probed.
+- **A raise inside the one statement.** Which side's error is reported is the database's choice. Running the reads in
+  order on a raise remains section 8's blocker: exec's exception (b) has no "raised" outcome.
