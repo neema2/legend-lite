@@ -83,8 +83,16 @@ passed, with the same failing-statement counts per suite (18/1/2) on both commit
 Every suite's mean is inside its own commit's spread, and four of five are lower on the spike. About 95% of server time
 is Snowflake compiling; this round's slow outlier was a BASE run (s3-base, 645 s: compilation 323 s against 238-258 s
 in the other base runs, the same statement count). The first round's 199 s `snowflake_standard` on the spike is read
-as the same compile-time variance, which hits either commit. Part 2 (`snowflake_standard` alone, four a commit, with
-per-test logs for a message diff) was still running when this was written.
+as the same compile-time variance, which hits either commit.
+
+**Part 2 (reported ~12:05Z): confirms it.** `//pct:pct_channel_b_snowflake_standard` alone, four interleaved pairs:
+base mean 165.6 s (157-182, median 161.4), spike 174.4 s (154-222, median 161.2); statements 1,360 on both. The one
+slow run (ss4-spike, 222 s) is the same event: Snowflake's compile time 121.5 s against 71-91 s in the other runs, the
+statement count unchanged. Over all 16 standard runs: base mean 164.5 s, spike 166.9 s (median 159.6). Execution time
+a statement 3.29 against 3.39 ms; client-side time 83.3 against 83.2 s a run. The spike's real cost is its +39
+statements a full target at about 62 ms of server time each: about +2.4 s, against a same-commit spread of 50-120 s.
+**Verdicts and messages: nothing moved** (part 2, test by test: 0 verdict and 0 message differences in all four pairs,
+205 agree-pass each run; part 1: every suite passed in all 8 runs, its per-test logs lost to a script bug).
 
 **So: the one-road spike is slower on no database measured** (MariaDB, MySQL, ClickHouse, Snowflake, Databricks,
 BigQuery, Postgres, Trino, the corpus on Postgres). Under ruling 23 ("batching if slower"), no database needs its
