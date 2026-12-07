@@ -100,8 +100,10 @@ class AsorRefRoundTripTest {
             for (int i = 0; i < KEYS.size(); i++) {
                 String reference = references.get(i);
                 // byte for byte the Java side's reference: the static prefix's segments (the store kind, the mapping,
-                // the root set id, the set id, the connection) and the key's, each framed by its length
-                assertEquals(AsorRef.ref("test::M", setId, setId, "", KEYS.get(i)), reference,
+                // the root set id, the set id, the connection) and the key's, each framed by its length; the
+                // connection by its model name (2026-12-06, the user's ruling on S362: "no we should not delete it ...";
+                // the product's reference named no connection, an empty segment, until then -- a moved answer)
+                assertEquals(AsorRef.ref("test::M", setId, setId, "store::Conn", KEYS.get(i)), reference,
                         backend.name() + ": row " + i);
                 AsorRef.Ref decoded = AsorRef.decode(reference);
                 assertNotNull(decoded, backend.name() + ": " + reference + " does not decode");

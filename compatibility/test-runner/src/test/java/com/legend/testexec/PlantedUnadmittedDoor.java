@@ -15,7 +15,7 @@ public final class PlantedUnadmittedDoor {
     }
 
     static Object plan(com.legend.TypedQuery query, String runtime) {
-        return query.plan(runtime, com.legend.edge.PureText.EDGE_CONNECTION);
+        return query.withConnectionData(com.legend.edge.PureText.ENGINE_CONNECTION_DATA).plan(runtime);
     }
 
     /** The same door taking a writer of the edge's connection data through the edge's method, not its field (the audit

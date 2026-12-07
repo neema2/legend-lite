@@ -84,7 +84,7 @@ class PlanHandleAtACompatibilityDoorTest {
      *  H2 lane's run of the one test that runs the plan was refused on. */
     @BeforeEach
     void setUp() throws Exception {
-        connection = LaneFloor.backend().open(com.legend.edge.PureText.EDGE_CONNECTION);
+        connection = LaneFloor.backend().open(com.legend.edge.PureText.ENGINE_CONNECTION_DATA);
     }
 
     @AfterEach

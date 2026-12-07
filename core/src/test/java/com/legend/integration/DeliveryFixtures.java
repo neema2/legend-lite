@@ -75,12 +75,12 @@ final class DeliveryFixtures {
      * database (dropped when the session closes), so no cell reads another's tables.
      */
     static Connection session(DatabaseType db) throws java.sql.SQLException {
-        return session(db, com.legend.database.PlanStyle.PRODUCT);
+        return session(db, com.legend.model.ConnectionData.PRODUCT);
     }
 
     /** {@link #session(DatabaseType)} on the database {@code style}'s plans run on: an in-process database made with the
      *  settings that style's target declares (H2's own, or legend-engine's for a legend-engine project's tests). */
-    static Connection session(DatabaseType db, com.legend.database.PlanStyle style) throws java.sql.SQLException {
+    static Connection session(DatabaseType db, com.legend.model.ConnectionData style) throws java.sql.SQLException {
         TestBackend backend = TestBackends.of(db);
         return backend.inProcess() ? backend.open(style) : backend.openWorkspace(style);
     }

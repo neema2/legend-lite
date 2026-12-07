@@ -175,7 +175,7 @@ class CoreContractLedgerTest {
     // interface's were, twoForm and objectReferenceConnection among them, planner.Edition's typedIn gone); the harness's
     // writers call the product's owner, Databases.dialect, not the style's PRODUCTS
     // 1,364 -> 1,363 (the audit of build 4 (one-edition program), 2026-12-04, a shrink: HarnessText's two constants one, HARNESS_CONNECTION, and EngineProjectAudience's
-    // BODY_STYLE gone -- one edge constant, PureText.EDGE_CONNECTION, read in their place)
+    // BODY_STYLE gone -- one edge constant, PureText.ENGINE_CONNECTION_DATA, read in their place)
     // 1,381 (build 1 at 71908c3), 1,363 (build 4) and 1,368 (build 3) -> 1,369 (2026-12-04, build 4 and build 1 merged
     // into build 3 of the one-edition program: the measured number on the merged tree, the three builds' moves
     // together; build 1's growth RULED by the user 2026-12-04, "Okay" (piece 1's batch 2, B2))
@@ -205,7 +205,14 @@ class CoreContractLedgerTest {
     // 1,399 -> 1,398 (2026-12-06, B1a's audit fixes, N5, a shrink): SpecCompiler#typeQueryBody(ValueSpecification) out --
     // the test planner's effect scan reads the body its door admitted (TypedQuery#body, already in the contract), not
     // its resolved statements typed again
-    static final int CONTRACT_MEMBERS = 1398;
+    // 1,398 -> 1,397 (2026-12-06, PlanStyle deleted, the user's "agree on b - lets delete the code" and "yes put
+    // settings on the connection"; a shrink): PlanStyle's members the test runner and compatibility called (its
+    // PRODUCT, its dialect, its constructor) out; in, the connection's data in their place --
+    // TypedQuery#withConnectionData, Databases#dialect(Target) and (DatabaseType, Target), Target#type
+    // 1,397 -> 1,395 (2026-12-06, the PlanStyle build's audit fixes, 4b; a shrink): HarnessDoor's and the tests'
+    // overlays gone with the overlay at the door's admit (TypedQuery#withConnectionData and Target#objectReferenceName
+    // no longer called from outside the core)
+    static final int CONTRACT_MEMBERS = 1395;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured
      *  2026-11-30, as above: 240 (of 442 test-only units in all: the count 5 research's 769, less the collector's and

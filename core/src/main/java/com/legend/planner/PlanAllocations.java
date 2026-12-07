@@ -147,7 +147,7 @@ public final class PlanAllocations {
     private static Activity activityLite(List<TypedSpec> raw, @Nullable String mappingFqn, SpecCompiler specs,
             PlanEnv env) {
         com.legend.sql.dialect.SqlDialect dialect = env.dialect() != null ? env.dialect()
-                : env.style().dialect(com.legend.Compiler.executesOn(env.ctx(), env.runtimeFqn()).type());
+                : com.legend.database.Databases.dialect(com.legend.Compiler.executesOn(env.ctx(), env.runtimeFqn()));
         List<TypedSpec> body = new com.legend.compiler.spec.UserCallInliner(specs).inlineBody(raw);
         com.legend.resolver.StoreResolver resolver = BodyPlanner.resolver(specs, env,
                 com.legend.resolver.StampedCode.NONE);

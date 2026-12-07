@@ -44,9 +44,17 @@ class PctPlanRouteAudienceTest {
         // one style for each door (the one-edition program's L5, 2026-12-03): a PCT case legend-engine's adapter sends
         // to the database whole is written so by legend-engine's door (HarnessDoor.sent), not planned in a style of its
         // own
-        assertEquals(com.legend.edge.PureText.EDGE_CONNECTION, HarnessDoor.PURE.bodyStyle());
-        assertEquals(com.legend.edge.PureText.EDGE_CONNECTION, HarnessDoor.ENGINE.bodyStyle());
-        assertEquals(com.legend.database.PlanStyle.PRODUCT, HarnessDoor.LITE.bodyStyle());
+        // each door's admit sets its connection data, the door-input seam (2026-12-06, PlanStyle deleted; the independent
+        // audit's 4b): the compatibility doors legend-engine's, lite's the connections as the model declares them
+        java.util.Map<HarnessDoor, java.util.List<com.legend.model.ConnectionData.SessionSetting>> settings = java.util.Map.of(
+                HarnessDoor.PURE, com.legend.edge.PureText.ENGINE_CONNECTION_DATA.sessionSettings(),
+                HarnessDoor.ENGINE, com.legend.edge.PureText.ENGINE_CONNECTION_DATA.sessionSettings(),
+                HarnessDoor.LITE, com.legend.model.ConnectionData.PRODUCT_SESSION_SETTINGS);
+        for (HarnessDoor door : HarnessDoor.values()) {
+            com.legend.TypedQuery admitted = door.admittedQuery(com.legend.Compiler.query(ctx, "|1 + 1"));
+            assertEquals(settings.get(door), com.legend.Compiler.executesOn(admitted.context(),
+                    com.legend.testbackend.StorelessRuntime.RUNTIME).sessionSettings(), door + "'s connection data");
+        }
     }
 
     @Test

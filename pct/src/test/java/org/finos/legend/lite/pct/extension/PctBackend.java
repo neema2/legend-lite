@@ -64,14 +64,14 @@ public final class PctBackend {
     /** A session on this lane's database. */
     public static Connection connect() throws SQLException {
         // PCT runs on the edge's database (the audit's J22, 2026-11-17: H2's settings are the plan style's)
-        return connect(com.legend.edge.PureText.EDGE_CONNECTION);
+        return connect(com.legend.edge.PureText.ENGINE_CONNECTION_DATA);
     }
 
-    /** A session on this lane's database in {@code style}'s settings: channel B's, its door's body style
-     *  ({@code compat.HarnessDoor.bodyStyle}), so lite's own lane on H2 opens the product's settings its plans declare
-     *  (2026-12-06: until then every channel B session opened the edge's, and exec refused lite's plans on H2 by name). */
-    public static Connection connect(com.legend.database.PlanStyle style) throws SQLException {
-        return backend().open(style);
+    /** A session on this lane's database on {@code data}'s session settings: channel B's, the settings its door's admit
+     *  plans with, so lite's own lane on H2 opens the product's settings its plans declare (2026-12-06: until then every
+     *  channel B session opened the edge's, and exec refused lite's plans on H2 by name). */
+    public static Connection connect(com.legend.model.ConnectionData data) throws SQLException {
+        return backend().open(data);
     }
 
     /** Whether the lane's database's sessions are its connector's own, not JDBC's (MongoDB's,
@@ -127,7 +127,7 @@ public final class PctBackend {
         }
         if (backend.inProcess()) {
             // PCT's plans are the edge's, so each fresh session is the edge's database (the audit's J22)
-            return new com.legend.exec.SessionSource.Fresh(() -> backend.open(com.legend.edge.PureText.EDGE_CONNECTION));
+            return new com.legend.exec.SessionSource.Fresh(() -> backend.open(com.legend.edge.PureText.ENGINE_CONNECTION_DATA));
         }
         // the lane's rule as exec's data (as planSessions's): the held session where the backend holds one, else a new
         // system session per query

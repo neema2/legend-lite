@@ -3,7 +3,7 @@
 
 package com.legend;
 
-import com.legend.database.PlanStyle;
+import com.legend.model.ConnectionData;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.domain.JavaCodeUnit;
@@ -481,16 +481,16 @@ class HookLambdasTest {
             return (x, written) -> x;
         }
 
-        static java.util.function.Supplier<PlanStyle> style() {
-            return () -> PlanStyle.PRODUCT;
+        static java.util.function.Supplier<ConnectionData> style() {
+            return () -> ConnectionData.PRODUCT;
         }
 
-        static PlanStyle styleRef(java.util.function.Function<String, PlanStyle> f) {
+        static ConnectionData styleRef(java.util.function.Function<String, ConnectionData> f) {
             return f.apply("x");
         }
 
-        static PlanStyle asStyle() {
-            java.util.function.Function<String, PlanStyle> f = s -> PlanStyle.PRODUCT;
+        static ConnectionData asStyle() {
+            java.util.function.Function<String, ConnectionData> f = s -> ConnectionData.PRODUCT;
             return styleRef(f);
         }
 

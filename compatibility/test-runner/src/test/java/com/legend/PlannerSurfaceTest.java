@@ -1093,6 +1093,9 @@ class PlannerSurfaceTest {
             // 2026-12-02 (the one-edition proof's P4; landed with L3 under item 22 (3) of the plan of record): the editions its code is typed in, the query's
             // and each package's -- an option, as inEdition
             Map.entry("TypedQuery#inEditions(Editions)", List.of(OPTION)),
+            // 2026-12-06 (PlanStyle deleted, the user's "yes put settings on the connection"): a door's connection data
+            // overlaid on the query's connections -- data, as the style it replaces (an option)
+            Map.entry("TypedQuery#withConnectionData(ConnectionData)", List.of(OPTION)),
             // (TypedQuery#unchecked(): deleted 2026-12-06, B1a of the one-edition program -- an edition of no one's)
             Map.entry("TypedQuery#options()", List.of()),
             Map.entry("TypedQuery#context()", List.of()),
@@ -1114,10 +1117,7 @@ class PlannerSurfaceTest {
             Map.entry("TypedQuery#executionPlan(String, Set<Feature>)", List.of(NAME, OPTION)),
             Map.entry("TypedQuery#projectPlan(String)", List.of(NAME)),
             // phase D (D1.0, 2026-11-12; merged 2026-11-15): the same doors in a plan style, the edge's supplier of
-            // upstream's spellings (PureText.EDGE_CONNECTION) or the product's own
-            Map.entry("TypedQuery#plan(String, PlanStyle)", List.of(NAME, OPTION)),
-            Map.entry("TypedQuery#executionPlan(String, Set<Feature>, PlanStyle)", List.of(NAME, OPTION, OPTION)),
-            Map.entry("TypedQuery#projectPlan(String, PlanStyle)", List.of(NAME, OPTION)),
+            // upstream's spellings (PureText.ENGINE_CONNECTION_DATA) or the product's own
             // HeldModels: a model's text held by its handle, its compiled model handed to the caller's function
             // a host's own holder, empty (its constructor read since the follow-up audit's G1, 2026-11-14)
             Map.entry("HeldModels#new()", List.of()),
@@ -1142,11 +1142,6 @@ class PlannerSurfaceTest {
                     List.of(MODEL_TEXT, LAMBDA, NAME, SESSION, SESSION, OUTPUT, OPTION)),
             Map.entry("Execution#runOnProjectDatabases(TypedQuery, String, Output)", List.of(LAMBDA, NAME, OUTPUT)),
             // phase D (D1.0; merged 2026-11-15): the same doors in a plan style (the edge's mount runs upstream's)
-            Map.entry("Execution#run(TypedQuery, String, SessionSource, PlanSessions.Source, ProductRun.Establish,"
-                    + " Set<Feature>, PlanStyle, Output, int)", List.of(LAMBDA, NAME, SESSION, SESSION, SESSION, OPTION,
-                    OPTION, OUTPUT, OPTION)),
-            Map.entry("Execution#runOnProjectDatabases(TypedQuery, String, String, PlanStyle, Output)",
-                    List.of(LAMBDA, NAME, OPTION, OPTION, OUTPUT)),
             // the sources a server admits: its configuration's text
             Map.entry("Execution#runOnProjectDatabases(TypedQuery, String, String, Output)",
                     List.of(LAMBDA, NAME, OPTION, OUTPUT)),
@@ -1185,7 +1180,6 @@ class PlannerSurfaceTest {
             Map.entry("ExecuteOptions#judgedAs(ExecuteOptions)", List.of(OPTION)),
             Map.entry("ExecuteOptions#withJudgeMode(PlanningOptions.JudgeMode)", List.of(OPTION)),
             Map.entry("ExecuteOptions#withFeatures(Set<Feature>)", List.of(OPTION)),
-            Map.entry("ExecuteOptions#withStyle(PlanStyle)", List.of(OPTION)),
             Map.entry("ExecuteOptions#withOptions(Set<PlanOption>)", List.of(OPTION)),
             // the options over the preloaded catalog (2026-12-01, the corpus's preload): the switch, and its reader
             Map.entry("ExecuteOptions#withCatalogPreloaded()", List.of()),
@@ -1248,6 +1242,7 @@ class PlannerSurfaceTest {
             Map.entry("TypedQuery#withOptions(Set<PlanOption>)", QueryRoad.PLANS_NOTHING),
             Map.entry("TypedQuery#inEdition(Edition)", QueryRoad.PLANS_NOTHING),
             Map.entry("TypedQuery#inEditions(Editions)", QueryRoad.PLANS_NOTHING),
+            Map.entry("TypedQuery#withConnectionData(ConnectionData)", QueryRoad.PLANS_NOTHING),
             // (TypedQuery#unchecked(): deleted 2026-12-06, B1a of the one-edition program -- an edition of no one's)
             Map.entry("TypedQuery#options()", QueryRoad.PLANS_NOTHING),
             Map.entry("TypedQuery#context()", QueryRoad.PLANS_NOTHING),
@@ -1264,13 +1259,6 @@ class PlannerSurfaceTest {
             Map.entry("TypedQuery#executionPlan(String)", QueryRoad.REFUSES_RAW_SQL),
             Map.entry("TypedQuery#executionPlan(String, Set<Feature>)", QueryRoad.REFUSES_RAW_SQL),
             Map.entry("TypedQuery#projectPlan(String)", QueryRoad.REFUSES_RAW_SQL),
-            Map.entry("TypedQuery#plan(String, PlanStyle)", QueryRoad.REFUSES_RAW_SQL),
-            Map.entry("TypedQuery#executionPlan(String, Set<Feature>, PlanStyle)", QueryRoad.REFUSES_RAW_SQL),
-            Map.entry("TypedQuery#projectPlan(String, PlanStyle)", QueryRoad.REFUSES_RAW_SQL),
-            Map.entry("Execution#run(TypedQuery, String, SessionSource, PlanSessions.Source, ProductRun.Establish,"
-                    + " Set<Feature>, PlanStyle, Output, int)", QueryRoad.REFUSES_RAW_SQL),
-            Map.entry("Execution#runOnProjectDatabases(TypedQuery, String, String, PlanStyle, Output)",
-                    QueryRoad.REFUSES_RAW_SQL),
             Map.entry("Execution#run(TypedQuery, String, SessionSource, PlanSessions.Source, ProductRun.Establish,"
                     + " Output)", QueryRoad.REFUSES_RAW_SQL),
             Map.entry("Execution#run(TypedQuery, String, SessionSource, PlanSessions.Source, ProductRun.Establish,"
@@ -2432,18 +2420,6 @@ class PlannerSurfaceTest {
                 Map.entry("TypedQuery#executionPlan(String, Set<Feature>)",
                         () -> typed.get().executionPlan(runtime, Set.of())),
                 Map.entry("TypedQuery#projectPlan(String)", () -> typed.get().projectPlan(runtime)),
-                Map.entry("TypedQuery#plan(String, PlanStyle)",
-                        () -> typed.get().plan(runtime, com.legend.edge.PureText.EDGE_CONNECTION)),
-                Map.entry("TypedQuery#executionPlan(String, Set<Feature>, PlanStyle)",
-                        () -> typed.get().executionPlan(runtime, Set.of(), com.legend.edge.PureText.EDGE_CONNECTION)),
-                Map.entry("TypedQuery#projectPlan(String, PlanStyle)",
-                        () -> typed.get().projectPlan(runtime, com.legend.edge.PureText.EDGE_CONNECTION)),
-                Map.entry("Execution#run(TypedQuery, String, SessionSource, PlanSessions.Source, ProductRun.Establish,"
-                        + " Set<Feature>, PlanStyle, Output, int)", () -> Execution.run(typed.get(), runtime, null, null,
-                        declared, Set.of(), com.legend.edge.PureText.EDGE_CONNECTION, null, 1)),
-                Map.entry("Execution#runOnProjectDatabases(TypedQuery, String, String, PlanStyle, Output)",
-                        () -> Execution.runOnProjectDatabases(typed.get(), runtime, null,
-                                com.legend.edge.PureText.EDGE_CONNECTION, null)),
                 Map.entry("Execution#run(TypedQuery, String, SessionSource, PlanSessions.Source, ProductRun.Establish,"
                         + " Output)", () -> Execution.run(typed.get(), runtime, null, null, declared, null)),
                 Map.entry("Execution#run(TypedQuery, String, SessionSource, PlanSessions.Source, ProductRun.Establish,"

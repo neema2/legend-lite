@@ -36,10 +36,10 @@ public final class PlantedMethodReference {
         private TestEntry() {
         }
 
-        /** {@code PlanMaker.program}, as a function of its six parameters (its plan style the sixth, phase D). */
+        /** {@code PlanMaker.program}, as a function of its five parameters (its plan style the sixth until 2026-12-06). */
         public interface Entry {
             PlanMaker.Program plan(TypedQuery query, String runtime, Set<Feature> features, ProgramKinds kinds,
-                    boolean systemRouted, com.legend.database.PlanStyle style);
+                    boolean systemRouted);
         }
 
         public static Entry entry() {

@@ -122,14 +122,10 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             Map.entry("testplan.TestDoor -> testexecutionplan.Edge.seed", 1),
             Map.entry("testplan.TestDoor -> testexecutionplan.NoEdge.NONE", 1),
             Map.entry("testplan.TestPlanner -> testplan.PlanningOptions.catalogPreloaded", 1),
-            // PlanStyle, COUNTED UNTIL DELETED (2026-12-06, B1a of the one-edition program): the relabel of these rows as
-            // connection data dropped by the user's ruling, "agree on b - lets delete the code and remove that  from going
-            // through all the pipleine at all!" -- PlanStyle is deleted by its own build; until then its reads count here
-            Map.entry("testdoor.ExecuteOptions -> database.PlanStyle.PRODUCT", 1),
-            Map.entry("testplan.BodyDriver -> database.PlanStyle.dialect", 1),
-            Map.entry("testplan.TestDoor -> database.PlanStyle.PRODUCT", 1),
-            Map.entry("testplan.TestPlanner -> database.PlanStyle.dialect", 1),
-            Map.entry("compat.HarnessDoor -> database.PlanStyle.PRODUCT", 1),
+            // (testdoor.ExecuteOptions, testplan.TestDoor and compat.HarnessDoor -> database.PlanStyle.PRODUCT, and
+            // testplan.BodyDriver and testplan.TestPlanner -> database.PlanStyle.dialect, 1 each, counted until deleted by
+            // B1a, 2026-12-06: DELETED 2026-12-06 with PlanStyle, the user's "agree on b - lets delete the code" and "yes
+            // put settings on the connection" -- the dialect read from the query's Target; a down move)
             // COUNTED, not grown (B1a of the one-edition program, 2026-12-06): the equality function a body's plan names,
             // read off the spec compiler after typing (SpecCompiler.equalityFunction, a carrier member since B1a; the
             // theme-E spike's measure). B1b chooses it in the type-checker
@@ -160,7 +156,7 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             // legend-engine's door for a test body built on the product's (L8, 2026-12-02, C30 option A, the user's word):
             // its body style and its body reader, defined once in compat.EngineProjectAudience
             // (compat.HarnessDoor -> compat.EngineProjectAudience.BODY_STYLE, 1: gone, the audit of build 4 (one-edition
-            // program), 2026-12-04, fix 2 -- one value with the edge's connection data, PureText.EDGE_CONNECTION, which
+            // program), 2026-12-04, fix 2 -- one value with the edge's connection data, PureText.ENGINE_CONNECTION_DATA, which
             // HarnessDoor reads in its place; a down move)
             Map.entry("compat.HarnessDoor -> compat.EngineProjectAudience.read", 1),
             // the judges a door allows, set by the doors (L8, 2026-12-02, the independent audit's finding 1)

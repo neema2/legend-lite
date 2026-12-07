@@ -57,14 +57,14 @@ class EngineDateTimeTextRowTest {
     }
 
     private static String engines(ModelContext c, String query) {
-        return PureV1Routes.asLegendEngine(Compiler.query(c, query)).plan("f::RT", PureText.EDGE_CONNECTION).sql();
+        return PureV1Routes.asLegendEngine(Compiler.query(c, query)).withConnectionData(PureText.ENGINE_CONNECTION_DATA).plan("f::RT").sql();
     }
 
     private static String asWritten(ModelContext c, String query) {
         // lite's own toString, as written with no row: the query typed in lite's edition (Compiler.query's), with
         // legend-engine's connection data (B1a, 2026-12-06: until then TypedQuery.unchecked, deleted; these queries compare
         // nothing across types)
-        return Compiler.query(c, query).plan("f::RT", EngineTablePlacementTest.AS_WRITTEN).sql();
+        return Compiler.query(c, query).withConnectionData(EngineTablePlacementTest.AS_WRITTEN).plan("f::RT").sql();
     }
 
     private static String printed(String value) {

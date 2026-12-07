@@ -56,7 +56,6 @@ class DatabaseHalfDe5Test {
      *  from C07, 2026-12-03, until build 3 of the one-edition program, 2026-12-04: refused by name since, register
      *  S427). */
     private static final ExecuteOptions EDGE = ExecuteOptions.NONE.withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.HOST)
-            .withStyle(com.legend.edge.PureText.EDGE_CONNECTION)
             .withUpstreamPlans(com.legend.compat.EnginePlanTexts.INSTANCE);
 
     /** The judges a body on the edge runs under: the host's alone (rule 4 of the compatibility program's rules of

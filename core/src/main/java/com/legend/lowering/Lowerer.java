@@ -201,12 +201,14 @@ public final class Lowerer {
     }
 
     /** The connection an object reference names, its fifth segment: the door's connection data (census C12d, the
-     *  one-edition program's L7, 2026-12-03; {@code PlanStyle#objectReferenceConnection}), written as given -- the
+     *  one-edition program's L7, 2026-12-03; {@code ConnectionData#objectReferenceName}, the connection's own since 2026-12-06), written as given -- the
      *  product's the empty text (register S362), legend-engine's door its tests' declared connection. Null until a
      *  planner hands it: a reference then is refused by name (no default, G7). */
-    private @com.legend.base.Nullable String objectReferenceConnection;
+    private java.util.function.@com.legend.base.Nullable Supplier<String> objectReferenceConnection;
 
-    public Lowerer withObjectReferenceConnection(String connection) {
+    /** {@code connection} read where an object reference is lowered, and only there: the query's connection's name for
+     *  itself (a query with no reference never asks its runtime for it). */
+    public Lowerer withObjectReferenceConnection(java.util.function.Supplier<String> connection) {
         this.objectReferenceConnection = java.util.Objects.requireNonNull(connection, "an object reference's connection");
         return this;
     }
@@ -1925,7 +1927,7 @@ public final class Lowerer {
                     cc -> envelopeScalar(cc, fr[0], "checked constraint"), hoists);
         }
         if (g.objectRefPrefix() != null) {   // ASOR {objectReference, value}
-            String connection = objectReferenceConnection;
+            String connection = objectReferenceConnection == null ? null : objectReferenceConnection.get();
             if (connection == null) {
                 throw new IllegalStateException("an object reference names the connection its door hands the planner"
                         + " (PlanEnv.configure, or withObjectReferenceConnection): this Lowerer was handed none");
