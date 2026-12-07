@@ -237,9 +237,6 @@ public record TestPlan(List<ExecutionPlan.Parameter> parameters, List<TestStep> 
     private static void statementsOf(TestStep step, List<Node> out) {
         switch (step) {
             case Verdicts v -> {
-                if (v.fused() != null) {
-                    out.add(v.fused());
-                }
                 for (Verdict each : v.verdicts()) {
                     if (each.wrapper() != null) {
                         out.add(each.wrapper());
@@ -282,11 +279,8 @@ public record TestPlan(List<ExecutionPlan.Parameter> parameters, List<TestStep> 
     private static void sentOf(TestStep step, List<Node> out) {
         switch (step) {
             case Verdicts v -> {
-                if (v.fused() != null) {
-                    out.add(v.fused());
-                }
                 for (Verdict each : v.verdicts()) {
-                    if (each.wrapper() != null && (v.fused() == null || each.raises())) {
+                    if (each.wrapper() != null) {
                         out.add(each.wrapper());
                     }
                     each.base().forEach(side -> sideStatement(side, out));
@@ -337,8 +331,6 @@ public record TestPlan(List<ExecutionPlan.Parameter> parameters, List<TestStep> 
             case Side.KeyedRows k -> out.add(k.keyed());
             case Side.Constant c -> {
             }
-            case Side.FusedCell f -> {
-            }
             case Side.Printed p -> sideStatement(p.operand(), out);
         }
     }
@@ -365,78 +357,29 @@ public record TestPlan(List<ExecutionPlan.Parameter> parameters, List<TestStep> 
      * order (E-5c, the user's ruling O5 of 2026-11-13: a segment's group may carry several asserts) -- or the one
      * assert of a group with no loop (a raising assert's, or one the database judge declines); empty otherwise.
      */
-    public record Verdicts(List<Verdict> verdicts, @com.legend.base.Nullable TdsResult fused,
-            @com.legend.base.Nullable Savepoint savepoint, @com.legend.base.Nullable RootLoop roots,
-            @com.legend.base.Nullable List<List<Integer>> layout)
+    public record Verdicts(List<Verdict> verdicts, @com.legend.base.Nullable Savepoint savepoint,
+            @com.legend.base.Nullable RootLoop roots)
             implements TestStep {
         public Verdicts {
             verdicts = List.copyOf(verdicts);
             if (verdicts.isEmpty()) {
                 throw new IllegalArgumentException("a verdict group holds at least one verdict");
             }
-            if (layout != null) {
-                // the database judge's fused statement (item 3's S4, 2026-11-22): a row per verdict, its member's
-                // number first; each verdict's row the fused columns its layout names, in its own order
-                layout = layout.stream().map(List::copyOf).toList();
-                if (fused == null || layout.size() != verdicts.size()) {
-                    throw new IllegalArgumentException("a fused layout of " + layout.size() + " members for "
-                            + verdicts.size() + " verdicts" + (fused == null ? " and no fused statement" : ""));
-                }
-                if (fused.columns().isEmpty() || !"__m".equals(fused.columns().get(0).name())) {
-                    throw new IllegalArgumentException("a fused layout over a statement whose first column is not the"
-                            + " member's number (__m)");
-                }
-                for (List<Integer> member : layout) {
-                    for (int c : member) {
-                        if (c < 1 || c >= fused.columns().size()) {
-                            throw new IllegalArgumentException("a member's row reads fused column " + c + " of "
-                                    + fused.columns().size() + " (the first is the member's number)");
-                        }
-                    }
-                }
-            }
-            if (fused != null && fused.shape() != TdsResult.Shape.RELATION) {
-                throw new IllegalArgumentException("a fused verdict statement answers a relation, one row per verdict");
-            }
-            for (Verdict v : verdicts) {
-                for (Side side : v.base()) {
-                    // a printed side read from the batch is read where its operand is
-                    Side read = side instanceof Side.Printed p ? p.operand() : side;
-                    if (read instanceof Side.FusedCell cell) {
-                        readsFused(fused, cell, v.name());
-                    }
-                }
-            }
         }
 
-        /** A fused-cell side of verdict {@code name} reads columns of its group's fused statement. */
-        private static void readsFused(@com.legend.base.Nullable TdsResult fused, Side.FusedCell cell, String name) {
-            if (fused == null) {
-                throw new IllegalArgumentException(name + ": a side read from the fused row of a group with no fused"
-                        + " statement");
-            }
-            if (cell.at() + cell.columns().size() > fused.columns().size()) {
-                throw new IllegalArgumentException(name + ": a side reads the batch's columns from " + cell.at()
-                        + ", past the " + fused.columns().size() + " it answers");
-            }
-        }
-
-        /** A group with no savepoint: its database's transaction survives a failing statement, the group runs
-         *  outside any transaction, or no failure of its statements is one the program survives but the fused
-         *  statement's. */
-        public Verdicts(List<Verdict> verdicts, @com.legend.base.Nullable TdsResult fused) {
-            this(verdicts, fused, null, null, null);
+        /** A group with no savepoint. */
+        public Verdicts(List<Verdict> verdicts) {
+            this(verdicts, null, null);
         }
 
         /** A group that closes no database segment and pairs no assert. */
-        public Verdicts(List<Verdict> verdicts, @com.legend.base.Nullable TdsResult fused,
-                @com.legend.base.Nullable Savepoint savepoint) {
-            this(verdicts, fused, savepoint, null, null);
+        public Verdicts(List<Verdict> verdicts, @com.legend.base.Nullable Savepoint savepoint) {
+            this(verdicts, savepoint, null);
         }
 
         /** The same group closing a database segment, judged by {@code r} once its last verdict is in. */
         public Verdicts withRoots(@com.legend.base.Nullable RootLoop r) {
-            return new Verdicts(verdicts, fused, savepoint, r, layout);
+            return new Verdicts(verdicts, savepoint, r);
         }
 
         /**
@@ -589,7 +532,7 @@ public record TestPlan(List<ExecutionPlan.Parameter> parameters, List<TestStep> 
 
     /** A side of an assert: a result the database answers (typed rows, or a keyed result's), or a constant the
      *  program wrote. */
-    public sealed interface Side permits Side.Rows, Side.KeyedRows, Side.Constant, Side.FusedCell, Side.Printed {
+    public sealed interface Side permits Side.Rows, Side.KeyedRows, Side.Constant, Side.Printed {
 
         /** A statement with its column facts, run as any typed result is. */
         record Rows(TdsResult result) implements Side {
@@ -631,26 +574,6 @@ public record TestPlan(List<ExecutionPlan.Parameter> parameters, List<TestStep> 
             public enum Answers { TEXT, LINES, INTEGER, BOOLEAN }
         }
 
-        /**
-         * A side read from its group's batch (the host plan's own batch, the orchestrator's (1), 2026-11-17: an
-         * assert's sides read by one statement, no verdict in it; per assert, never across asserts): {@code index},
-         * the side's place in the batch, its rows the batch's rows of that index in their order; {@code columns}, the side's own columns with
-         * their names and type facts, read from the batch's columns at {@code at} on, in order. Nothing is sent for
-         * it; its group's batch is read once, and the cells decode by these columns' facts as the side's own
-         * statement's would. Only in a group with a batch that answers those columns ({@link Verdicts}' invariant).
-         */
-        record FusedCell(int index, int at, List<Column> columns) implements Side {
-            public FusedCell {
-                if (index < 0 || at < 0) {
-                    throw new IllegalArgumentException("a batched side's index is its place in the batch, its columns"
-                            + " a place among the batch's");
-                }
-                columns = List.copyOf(columns);
-                if (columns.isEmpty()) {
-                    throw new IllegalArgumentException("a fused-cell side reads at least one column");
-                }
-            }
-        }
         /**
          * A constant the program wrote (a literal side: {@code assertEquals(3, ...)}'s 3): its columns with their
          * type facts, and its rows as TEXT cells, each cell the literal's spelling as the program wrote it (null an

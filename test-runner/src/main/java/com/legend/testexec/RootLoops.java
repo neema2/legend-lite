@@ -88,26 +88,8 @@ public final class RootLoops {
             }
         }
 
-        /** The runner's word on one of the segment's fused statements: sent, or rejected -- counted here; nothing
-         *  retried another way (P1.2, G7, 2026-11-07). A rejection is not held: the caller hands it to
-         *  {@link #judgeRejected} at once (the user, 2026-11-20 ~13:10, "Yes remove mutable next"). */
-        public void fused(com.legend.error.@com.legend.base.Nullable DataError rejected) {
-            counted();
-            if (rejected == null) {
-                TestCensus.inc(TestCensus.Key.VERDICT_FUSED);
-            } else {
-                TestCensus.verdictFallback(rejected, loop.fragments());
-            }
-        }
-
-        /** The segment judged at once on the database's rejection of one of its fused statements: its later groups are
-         *  never sent (a fused group starts at each verdict that may raise, VerdictBatch: the compatibility owner's
-         *  (b1), 2026-11-19), so the roots with rows are judged in body order and the first that reads none raises
-         *  {@code rejected}, as the host's side batch raises it at its first verdict's (2026-11-19). Never returns:
-         *  where every root held, {@code rejected} is raised whole, the body failing with the database's error (PR
-         *  #127's review, 2026-11-19, the owner's ruling) -- not reached by any plan, since a rejected group's verdicts
-         *  are members and a member read with no row raises it first. The rejection is this call's argument, never
-         *  the run's state (until 2026-11-20 a field set by {@link #fused} and read here). */
+        /** The segment judged at once on the database's rejection of one of its verdicts' own statements: the roots
+         *  with rows judged in body order, the first that reads none raises {@code rejected}. Never returns. */
         public void judgeRejected(com.legend.error.DataError rejected, @com.legend.base.Nullable AssertListener l,
                 @com.legend.base.Nullable SideReader reader, boolean messages, Judge judge) {
             counted();

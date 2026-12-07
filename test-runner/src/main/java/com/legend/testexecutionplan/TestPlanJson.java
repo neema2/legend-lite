@@ -99,7 +99,7 @@ public final class TestPlanJson {
     /** The {@code _type} tags of a test plan's steps and sides, one spelling for the writer and the reader. */
     enum StepTag { run, frameRun, verdicts, branch, isolated }
 
-    enum SideTag { rows, keyedRows, constant, fusedCell, printed }
+    enum SideTag { rows, keyedRows, constant, printed }
 
     private static <E extends Enum<E>> E tag(Class<E> family, Json.Obj o, String what) {
         String name = o.getString("_type");
@@ -230,7 +230,6 @@ public final class TestPlanJson {
                     verdicts.add(vo);
                 }
                 o.put("verdicts", verdicts);
-                o.put("fused", v.fused() == null ? null : PlanJson.nodeJson(v.fused()));
                 if (v.savepoint() != null) {
                     Map<String, Object> sp = new LinkedHashMap<>();
                     sp.put("set", v.savepoint().set());
@@ -240,9 +239,6 @@ public final class TestPlanJson {
                 }
                 if (v.roots() != null) {
                     o.put("roots", HostJson.wRootLoop(v.roots()));
-                }
-                if (v.layout() != null) {
-                    o.put("layout", new ArrayList<Object>(v.layout()));
                 }
             }
             case TestPlan.Branch b -> {
@@ -278,12 +274,6 @@ public final class TestPlanJson {
                 so.put("columns", PlanJson.columnsJson(c.columns()));
                 so.put("cells", c.cells());
                 so.put("folded", c.folded());
-            }
-            case TestPlan.Side.FusedCell f -> {
-                so.put("_type", SideTag.fusedCell.name());
-                so.put("index", f.index());
-                so.put("at", f.at());
-                so.put("columns", PlanJson.columnsJson(f.columns()));
             }
             case TestPlan.Side.Printed p -> {
                 so.put("_type", SideTag.printed.name());
@@ -440,13 +430,12 @@ public final class TestPlanJson {
                             vo.getBoolOr("raises", false),
                             h == null ? null : HostJson.rHost(h), in == null ? null : HostJson.rRsReport(in)));
                 }
-                Json.Obj f = o.getObjOr("fused", null);
                 Json.Obj sp = o.getObjOr("savepoint", null);
                 Json.Obj roots = o.getObjOr("roots", null);
-                yield new TestPlan.Verdicts(verdicts, f == null ? null : typedResult(f, "a fused verdict statement"),
+                yield new TestPlan.Verdicts(verdicts,
                         sp == null ? null : new TestPlan.Verdicts.Savepoint(sp.getString("set"),
                                 sp.getString("rollbackTo"), sp.getString("release")),
-                        roots == null ? null : HostJson.rRootLoop(roots), readLayout(o));
+                        roots == null ? null : HostJson.rRootLoop(roots));
             }
             case branch -> new TestPlan.Branch(readSide(o.getObj("condition")), readSteps(o.getArr("then")),
                     readSteps(o.getArr("otherwise")));
@@ -458,22 +447,6 @@ public final class TestPlanJson {
             throw new IllegalArgumentException(what + " is a typed result, not a " + o.getString("_type"));
         }
         return t;
-    }
-
-    /** A database judge's fused group's layout: each member's fused columns, or null where the group has none. */
-    private static @com.legend.base.Nullable List<List<Integer>> readLayout(Json.Obj o) {
-        if (!(o.getArrOr("layout", null) instanceof Json.Arr members)) {
-            return null;
-        }
-        List<List<Integer>> out = new ArrayList<>(members.items().size());
-        for (Json.Node m : members.items()) {
-            List<Integer> columns = new ArrayList<>();
-            for (Json.Node c : ((Json.Arr) m).items()) {
-                columns.add((int) ((Json.Num) c).longValue());
-            }
-            out.add(columns);
-        }
-        return out;
     }
 
     /** A verdict's side, or a branch's condition ({@code side}'s inverse). */
@@ -488,8 +461,6 @@ public final class TestPlanJson {
             }
             case constant -> new TestPlan.Side.Constant(PlanJson.columnsOf(so.getArr("columns")),
                     PlanJson.textCells(so.getArr("cells"), "a constant side"), so.getBool("folded"));
-            case fusedCell -> new TestPlan.Side.FusedCell(so.getInt("index"), so.getInt("at"),
-                    PlanJson.columnsOf(so.getArr("columns")));
             case printed -> new TestPlan.Side.Printed(readSide(so.getObj("operand")),
                     TestPlan.Side.Printed.Answers.valueOf(so.getString("answers")), so.getBool("oneValue"),
                     readExtension(so.getObj("print")));

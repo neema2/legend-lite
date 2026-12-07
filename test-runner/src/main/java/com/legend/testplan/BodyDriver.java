@@ -195,7 +195,7 @@ public final class BodyDriver {
     /** The body's verdict batch: the fusion (flat WITH + UNION ALL), the judge, and the runner that sends each
      * statement as a plan (JudgePlans, step 6). */
     static com.legend.testplan.VerdictBatch newVerdictBatch(ExecEnv env) {
-        return new com.legend.testplan.VerdictBatch(VerdictSql::batch, JudgePlans.runner(env),
+        return new com.legend.testplan.VerdictBatch(JudgePlans.runner(env),
                 env.verdictIds());
     }
 

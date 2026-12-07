@@ -40,10 +40,9 @@ final class TestRun {
          *  removed); null where the verdict has no wrapper. In the group's order. */
         void verdict(TestPlan.Verdict verdict, @Nullable List<Object> row) throws IOException;
 
-        /** The group's fused statement ran ({@code rejected} null) or the database rejected it: the judges then judge
-         *  its segment on the rejection, and the run fails with it, nothing retried, no verdict of the group handed a
-         *  row. Once per group that has one, before its verdicts. */
-        void fused(TestPlan.Verdicts group, @Nullable DataError rejected) throws IOException;
+        /** The database rejected {@code verdict}'s own statement: the judges judge its segment on the rejection (the
+         *  roots before it by their rows, its own root raising it), and the run fails with it, nothing retried. */
+        void rejected(TestPlan.Verdict verdict, DataError rejected) throws IOException;
 
         /** The HOST judge's sides for {@code verdict}: each base side's typed rows in the base's order. */
         void sides(TestPlan.Verdict verdict, List<Rows> sides) throws IOException;
@@ -157,32 +156,16 @@ final class TestRun {
             }
             TestPlan.Judge judge = plan.judge();
             boolean hostAll = judge == TestPlan.Judge.HOST;
-            // a HOST-JUDGED verdict in a database-judged program: its sides and no statement of the database's (no
-            // wrapper, no fused statement) -- an assertError's step (ruling N3: Java compares the error in both judge
-            // modes)
-            boolean hostOnly = !hostAll && group.fused() == null
-                    && group.verdicts().stream().anyMatch(v -> v.wrapper() == null && !v.base().isEmpty());
-            if (hostAll || hostOnly) {
+            if (hostAll) {
                 // F11 for the host's reads: inside the program's transaction a side whose failure the program may
                 // survive (an assertError's) is read under the group's savepoint, so the transaction stays live for
                 // the steps after it
                 ProgramRunner.Savepoint guard = guard(group, open);
-                // the host plan's own batch (the orchestrator's (1), 2026-11-17): an assert's single-value
-                // sides read by ONE statement, each verdict's cells its row (by the row's index); the batch's failure
-                // is its first batched verdict's, as a fused statement's was -- nothing retried (G7)
-                @Nullable Batch batch = hostAll && group.fused() != null ? hostBatch(group, open)
-                        : null;
-                if (hostAll && group.fused() != null && batch == null) {
-                    return;
-                }
                 for (int at = 0; at < group.verdicts().size(); at++) {
                     TestPlan.Verdict each = group.verdicts().get(at);
-                    if (!hostAll && (each.wrapper() != null || each.base().isEmpty())) {
-                        continue;
-                    }
                     // the read's own failure is the verdict's (its sides could not be read); a savepoint statement's
                     // is the program's
-                    List<Rows> sides = open.guarded(guard, () -> hostSides(each, batch, open), e -> {
+                    List<Rows> sides = open.guarded(guard, () -> hostSides(each, open), e -> {
                         judges.sidesFailed(each, e instanceof IOException io ? new UncheckedIOException(io)
                                 : (RuntimeException) e);
                         return null;
@@ -197,32 +180,6 @@ final class TestRun {
             }
         }
 
-        /** The host batch of {@code group} read once: its rows by their side's index, in the order the statement
-         *  returns them (by index and row order); null where the read failed -- told to the group's first batched
-         *  verdict, whose failure it is, as a fused statement's rejection was the program's. */
-        private @Nullable Batch hostBatch(TestPlan.Verdicts group, ProgramRunner.OpenProgram open) throws IOException {
-            ExecutionPlan.TdsResult fused = java.util.Objects.requireNonNull(group.fused());
-            Map<Integer, List<List<Object>>> rows = new HashMap<>();
-            try {
-                for (List<Object> row : Rows.read(open, fused, null, Map.of()).rows()) {
-                    if (row.isEmpty() || !(row.get(0) instanceof Number index)) {
-                        throw new IllegalStateException("a host batch row's first cell is its side's index: "
-                                + (row.isEmpty() ? "no cell" : row.get(0)));
-                    }
-                    rows.computeIfAbsent(index.intValue(), i -> new ArrayList<>()).add(row);
-                }
-            } catch (DataError e) {
-                for (TestPlan.Verdict v : group.verdicts()) {
-                    if (v.base().stream().anyMatch(side -> fusedCell(side) != null)) {
-                        judges.sidesFailed(v, e);
-                        return null;
-                    }
-                }
-                throw e;
-            }
-            return new Batch(rows);
-        }
-
         /**
          * An assertError's verdict (the user's ruling S135, 2026-11-05: the host catches, the database judges): its
          * base read once under the group's savepoint; what reading it RAISED (a database's error or a deferred guard's,
@@ -231,13 +188,13 @@ final class TestRun {
          * parameters (each absent where the base raised nothing, the position absent where the raise carried none).
          */
         private void raisingVerdict(TestPlan.Verdicts group, ProgramRunner.OpenProgram open) throws IOException {
-            if (group.fused() != null || group.verdicts().size() != 1) {
+            if (group.verdicts().size() != 1) {
                 throw new IllegalStateException("a raising verdict is a group of its own: its statement reads what its"
                         + " own base raised");
             }
             TestPlan.Verdict each = group.verdicts().get(0);
             RuntimeException[] caught = new RuntimeException[1];
-            List<Rows> sides = open.guarded(guard(group, open), () -> hostSides(each, null, open), e -> {
+            List<Rows> sides = open.guarded(guard(group, open), () -> hostSides(each, open), e -> {
                 if (e instanceof DataError || e instanceof com.legend.error.ModelException) {
                     // the errors assertError takes; any other is a wall, raised as it was -- never judged as "no error"
                     caught[0] = (RuntimeException) e;
@@ -302,45 +259,9 @@ final class TestRun {
          *  rejects fails the program with the database's error, named: nothing is retried another way (P1.2,
          *  2026-11-07, G4 and G7). */
         private void databaseVerdicts(TestPlan.Verdicts group, ProgramRunner.OpenProgram open) throws IOException {
-            Map<Integer, List<Object>> rows = new HashMap<>();
-            ExecutionPlan.TdsResult fused = group.fused();
-            if (fused != null) {
-                // no savepoint guards it: a rejection fails the program, whose transaction is rolled back whole
-                try {
-                    // a row per member, its number first, its columns shared by position and type: each member's
-                    // row the columns its layout names (item 3's S4, 2026-11-22, the user: one column per type each
-                    // assert reuses; 2026-11-21 to 22, one wide row, each member's columns under its prefix)
-                    List<List<Integer>> layout = java.util.Objects.requireNonNull(group.layout(),
-                            "a fused verdict group with no layout");
-                    for (List<Object> answered : Rows.read(open, fused, null, Map.of()).rows()) {
-                        int m = ((Number) answered.get(0)).intValue();
-                        if (m < 0 || m >= layout.size()
-                                || rows.put(m, layout.get(m).stream().map(answered::get).toList()) != null) {
-                            throw new IllegalStateException("the fused verdict statement answered member " + m
-                                    + " of " + layout.size() + " twice or out of range");
-                        }
-                    }
-                    if (rows.size() != group.verdicts().size()) {
-                        throw new IllegalStateException("the fused verdict statement answered " + rows.size()
-                                + " members for " + group.verdicts().size() + " verdicts");
-                    }
-                    judges.fused(group, null);
-                } catch (DataError e) {
-                    // the rejection is its group's first verdict's failure, as the host's side batch's is (the
-                    // compatibility program's A4 gate, 2026-11-19, G2): handed to the judges, which judge its segment at
-                    // once -- its root loop raises the database's error at the first root that reads a row, reported as
-                    // that assert's failure -- and the body ends with the database's own text, as the host's does (until
-                    // then the run failed here with the verdicts' names after it, and no assert was reported: under
-                    // lite's rules the judges disagreed, PCT's testAdjustBy*BigNumber); nothing is run in its place.
-                    // Since 2026-11-20 (the user's "Yes remove mutable next") the judges get it as an argument, where
-                    // each verdict was handed no row and the segment's run held the rejection until the next one.
-                    judges.fused(group, e);
-                    throw e;
-                }
-            }
             for (int i = 0; i < group.verdicts().size(); i++) {
                 TestPlan.Verdict each = group.verdicts().get(i);
-                List<Object> row = rows.get(i);
+                List<Object> row = null;
                 ExecutionPlan.Node wrapper = each.wrapper();
                 if (row == null && wrapper != null) {
                     // a group planned with no fused statement runs its wrappers under its caller's origin (the batch's
@@ -352,7 +273,7 @@ final class TestRun {
                         // a verdict's own statement the database rejects is that verdict's failure (the one-road
                         // spike, part 3: one statement an assert): its segment judged on the rejection, the roots
                         // before it by their rows, as a rejected fused statement's group was
-                        judges.fused(group, e);
+                        judges.rejected(each, e);
                         throw e;
                     }
                     if (single.rows().size() != 1) {
@@ -373,41 +294,14 @@ final class TestRun {
                 ? new ProgramRunner.Savepoint(sp.plannedSet(), sp.plannedRollbackTo(), sp.plannedRelease()) : null;
     }
 
-    /** A group's host batch as read: its rows by their side's index. */
-    private record Batch(Map<Integer, List<List<Object>>> rows) {
-    }
-
     /** {@code each}'s base sides read for the host judge, in the base's order: a batched side from its group's
      *  {@code batch}, every other side its own statement. */
-    private static List<Rows> hostSides(TestPlan.Verdict each, @Nullable Batch batch,
-            ProgramRunner.OpenProgram open) throws IOException {
+    private static List<Rows> hostSides(TestPlan.Verdict each, ProgramRunner.OpenProgram open) throws IOException {
         List<Rows> sides = new ArrayList<>(each.base().size());
         for (TestPlan.Side side : each.base()) {
-            TestPlan.Side.@Nullable FusedCell cell = fusedCell(side);
-            if (cell != null) {
-                sides.add(cellsOf(cell, java.util.Objects.requireNonNull(batch, "a batched side with no batch")));
-            } else {
-                sides.add(sideRows(side, open));
-            }
+            sides.add(sideRows(side, open));
         }
         return sides;
-    }
-
-    /** The batch cell {@code side} is read from, or null where it sends its own statement: a printed side's is its
-     *  operand's (the run's edge prints the cell's rows where the judge is handed them). */
-    private static TestPlan.Side.@Nullable FusedCell fusedCell(TestPlan.Side side) {
-        return side instanceof TestPlan.Side.FusedCell f ? f
-                : side instanceof TestPlan.Side.Printed p && p.operand() instanceof TestPlan.Side.FusedCell f ? f
-                : null;
-    }
-
-    /** A batched side's rows: the batch's rows of its index, in their order, its columns read from its place on. */
-    private static Rows cellsOf(TestPlan.Side.FusedCell cell, Batch batch) {
-        List<List<Object>> out = new ArrayList<>();
-        for (List<Object> row : batch.rows().getOrDefault(cell.index(), List.of())) {
-            out.add(new ArrayList<>(row.subList(cell.at(), cell.at() + cell.columns().size())));
-        }
-        return new Rows(cell.columns(), out);
     }
 
     /** A side's typed rows: a statement's or a keyed result's read through the open program, a constant's its TEXT
@@ -426,8 +320,6 @@ final class TestRun {
             case TestPlan.Side.Rows r -> r.result();
             case TestPlan.Side.KeyedRows k -> k.keyed();
             case TestPlan.Side.Constant c -> throw new IllegalStateException("a constant side sends no statement");
-            case TestPlan.Side.FusedCell f -> throw new IllegalStateException("a fused-cell side sends no statement:"
-                    + " it is read from its group's batch row");
             case TestPlan.Side.Printed p -> statement(p.operand());
         };
     }

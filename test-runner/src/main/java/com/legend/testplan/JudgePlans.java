@@ -123,27 +123,6 @@ public final class JudgePlans {
             public boolean keyed(SqlQuery statement) {
                 return PlanMaker.readsGridReport(statement);
             }
-
-            @Override
-            public TestPlan.Verdicts.@com.legend.base.Nullable Savepoint savepoint() {
-                com.legend.sql.dialect.SqlDialect.Savepoint s = env.dialect().failureSavepoint();
-                return s == null ? null : new TestPlan.Verdicts.Savepoint(s.set(), s.rollbackTo(), s.release());
-            }
-
-            @Override
-            public int chars(SqlQuery statement) {
-                return env.dialect().renderStatement(env.read(statement)).sql().length();
-            }
-
-            @Override
-            public int fusedBudget() {
-                return env.dialect().statementCharacterBudget();
-            }
-
-            @Override
-            public int fusedMembers() {
-                return env.dialect().unionMemberBudget();
-            }
         };
     }
 

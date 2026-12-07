@@ -230,21 +230,14 @@ public final class TestRunner {
             com.legend.testexec.DatabaseVerdicts.typedVerdictOf(name, row, report);
         }
 
-        /** A fused statement's word, counted; a rejected one's segment judged at once on the rejection, handed to the
-         *  judging step (the user, 2026-11-20 ~13:10, "Yes remove mutable next": until then held in the segment's run
-         *  and read at its next verdict): its later groups are never sent, the roots with rows are judged and the first
-         *  without one raises the rejection (the compatibility owner's (b1), 2026-11-19). */
+        /** A verdict's own statement the database rejected: its segment judged at once on the rejection. */
         @Override
-        public void fused(TestPlan.Verdicts group, @Nullable DataError rejected) {
+        public void rejected(TestPlan.Verdict verdict, DataError rejected) {
             com.legend.testexec.RootLoops.Runs runs = databaseRuns;
             if (runs == null) {
-                throw new IllegalStateException("a fused verdict group in a body the host judge planned");
+                throw new IllegalStateException("a database verdict in a body the host judge planned");
             }
-            com.legend.testexec.RootLoops.Run run = runs.of(group.verdicts().get(0));
-            run.fused(rejected);
-            if (rejected != null) {
-                run.judgeRejected(rejected, listener, reader, true, this::databaseVerdict);
-            }
+            runs.of(verdict).judgeRejected(rejected, listener, reader, true, this::databaseVerdict);
         }
 
         /** The assert {@code verdict} planned, judged over the rows the runner read for it -- counted and reported

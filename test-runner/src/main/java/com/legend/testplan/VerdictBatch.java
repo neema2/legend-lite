@@ -47,16 +47,6 @@ import java.util.Map;
  * this class holds no dialect, no shape and no executor). */
 public final class VerdictBatch {
 
-    /** The lowering's fused statement over the deferred statements, with
-     * the frame definitions the sides reference at its head. */
-    @FunctionalInterface
-    public interface Fusion {
-        /** {@code members}' rows as one statement, {@code frames} at its head: a row per member, its columns shared by
-         *  position and type with the others', each member's {@code schemas} its own (item 3's S4, 2026-11-22). */
-        VerdictSql.Batch fuse(List<SqlQuery> members,
-                List<com.legend.compiler.element.type.Type.RelationType> schemas, Map<String, SqlQuery> frames);
-    }
-
     // (Either, the lowering's one row over a generic verdict row and its ruled row -- 2026-11-06, VerdictSql.either --
     // deleted with the ruled comparison, A4 of the compatibility program, stage A ratified by the user 2026-11-19: its
     // one caller, the rendered-text rule's rows fallback, left the database judge with legend-pure's comparison rules)
@@ -76,26 +66,6 @@ public final class VerdictBatch {
         /** Whether {@code statement} reads a raw grid's report, so its wrapper is keyed and never fused (the keys are
          *  one grid's columns; the planner-driver seam program's S3c, 2026-10-30). */
         boolean keyed(SqlQuery statement);
-
-        /** The statement's rendered length (the prepare trace's census). */
-        int chars(SqlQuery statement);
-
-        /** The most characters a fused statement may have on the body's database ({@code SqlDialect
-         *  .statementCharacterBudget}); a longer group is planned as several fused statements. */
-        default int fusedBudget() {
-            return Integer.MAX_VALUE;
-        }
-
-        /** The most members one fused statement may hold on the body's database ({@code SqlDialect.unionMemberBudget}): a
-         *  member is a branch of its {@code UNION ALL}; a larger group is halved as an over-budget one is. */
-        default int fusedMembers() {
-            return Integer.MAX_VALUE;
-        }
-
-        /** The savepoint that guards a fused statement inside a transaction where the body's database aborts one on a
-         *  failing statement (F11, the test-is-the-product plan's B12), or null where none is needed or none exists
-         *  ({@code SqlDialect.failureSavepoint}). */
-        TestPlan.Verdicts.@com.legend.base.Nullable Savepoint savepoint();
     }
 
     /** The arm a verdict's name spells: the assert function's simple name (the name is its callee's FQN, or the
@@ -167,7 +137,6 @@ public final class VerdictBatch {
                 + " class=" + TestCensus.count(TestCensus.Key.FRAME_CLASS) + " class-cte=" + TestCensus.count(TestCensus.Key.FRAME_CLASS_CTE);
     }
 
-    private final Fusion fusion;
     /** The body's verdict ids: each verdict this batch plans takes the next. */
     private final VerdictIds ids;
     private final Runner runner;
@@ -240,9 +209,8 @@ public final class VerdictBatch {
     private final Map<String, SqlQuery> frames = new LinkedHashMap<>();
 
 
-    public VerdictBatch(Fusion fusion, Runner runner, VerdictIds ids) {
+    public VerdictBatch(Runner runner, VerdictIds ids) {
         this.ids = ids;
-        this.fusion = fusion;
         this.runner = runner;
     }
 
@@ -519,43 +487,11 @@ public final class VerdictBatch {
             // failure (TestRun, RootLoops) -- exact only where no later member of the group may raise. Until then one
             // statement held every member, and Postgres's refusal of testAdjustByMinutesBigNumber's second expected
             // literal was blamed on the first assert, which the host held
-            if (UNFUSED) {
-                // 7.8 (the one-road spike, part 3, 2026-12-07): ONE STATEMENT AN ASSERT, as the product plans one
-                // statement an expression -- each member its own verdict statement, no fused statement
-                Group own = ownStatements(ps, g.getKey(), members, unspelled, false);
-                if (own != null) {
-                    out.add(own);
-                }
-                continue;
-            }
-            for (List<Pending> run : raisingRuns(ps)) {
-                Fused fusedPlan;
-                try {
-                    fusedPlan = fusedOf(run, g.getKey());
-                } catch (com.legend.sql.DialectCapability e) {
-                    // the split rung at planning (P1, 2026-11-07, the milestone audit's 1): the fused statement the
-                    // dialect cannot spell -- each member its own statement, a group with no fused statement as the
-                    // keyed members' (the runner runs each verdict's wrapper); a member whose own statement the dialect
-                    // cannot spell is refused at its place in the root loop, nothing sent. Until the audit the members
-                    // the dialect spelled alone were dropped from every group, and the root loop found no row for them
-                    com.legend.testexecutionplan.TestCensus.verdictFallback(e, fragments);
-                    Group own = ownStatements(run, g.getKey(), members, unspelled, false);
-                    if (own != null) {
-                        out.add(own);
-                    }
-                    continue;
-                }
-                for (Map.Entry<List<Pending>, Fused> part : withinBudget(run, fusedPlan, g.getKey())) {
-                    List<TestPlan.Verdict> verdicts = new ArrayList<>(part.getKey().size());
-                    for (Pending p : part.getKey()) {
-                        TestPlan.Verdict v = new TestPlan.Verdict(ids.next(), p.name(), armOf(p.name()), List.of(),
-                                null);
-                        verdicts.add(v);
-                        members.put(v.id(), p);
-                    }
-                    out.add(new Group(new TestPlan.Verdicts(verdicts, part.getValue().plan(), runner.savepoint(),
-                            null, part.getValue().layout()), g.getKey(), false));
-                }
+            // ONE STATEMENT AN ASSERT (the one-road spike, part 3, 2026-12-07): each member its own verdict
+            // statement, as the product plans one statement an expression; no fused statement
+            Group own = ownStatements(ps, g.getKey(), members, unspelled, false);
+            if (own != null) {
+                out.add(own);
             }
         }
         // a member the dialect cannot spell refuses the body at planning, nothing sent (D, 2026-11-21, as above; P1.2,
@@ -746,89 +682,6 @@ public final class VerdictBatch {
                 isKeyed);
     }
 
-    /** {@code ps} in runs, in order, a new run at each member whose statement may raise ({@link MayRaise}): within a run
-     *  only its first member may, so a rejection of a run's fused statement -- or of a half of it, the budget's split
-     *  keeps the order -- is that first member's (the compatibility owner's (beta), 2026-11-19). The gap, named: what
-     *  a database refuses beside no raising function -- a literal past its range (a date's), or a cast reading text as
-     *  a number it does not spell (casts are left out of SqlExpr.raisesItself, measured) -- is not seen, and stays
-     *  blamed on its run's first member. */
-    private static List<List<Pending>> raisingRuns(List<Pending> ps) {
-        List<List<Pending>> out = new ArrayList<>();
-        List<Pending> run = new ArrayList<>();
-        for (Pending p : ps) {
-            if (!run.isEmpty() && MayRaise.of(p.query())) {
-                out.add(run);
-                run = new ArrayList<>();
-            }
-            run.add(p);
-        }
-        out.add(run);
-        return out;
-    }
-
-    /** Whether any expression of a statement, at any depth, may raise an error itself ({@code SqlExpr.raisesItself}):
-     *  a walk that reads, the statement unchanged. */
-    private static final class MayRaise extends com.legend.sql.SqlRewriter {
-        /** The expressions the walk met that may raise (as HostSideBatch's RowBound collects what it meets). */
-        private final List<com.legend.sql.SqlExpr> met = new ArrayList<>();
-
-        static boolean of(SqlQuery q) {
-            MayRaise walk = new MayRaise();
-            walk.rewrite(q);
-            return !walk.met.isEmpty();
-        }
-
-        @Override
-        protected com.legend.sql.SqlExpr expr(com.legend.sql.SqlExpr e) {
-            if (com.legend.sql.SqlExpr.raisesItself(e)) {
-                met.add(e);
-            }
-            return e;
-        }
-    }
-
-    /** A fused statement's plan: one typed result (a member that reads a raw grid's report never joins one). */
-    /** {@code ps}'s fused statement {@code fused}, or -- where its text passes the database's budget
-     *  ({@link Runner#fusedBudget}) -- {@code ps} halved, each half fused and halved again until it fits or is one
-     *  member: the same members in their order, each part a fused group of its own, all planned here (2026-11-05, PCT
-     *  round 22: ClickHouse's analyzer over 50 asserts of nested instances, 1.3M characters). */
-    private List<Map.Entry<List<Pending>, Fused>> withinBudget(List<Pending> ps,
-            Fused fused, ExecutionPlan.Target on) {
-        if (ps.size() == 1 || ps.size() <= runner.fusedMembers()
-                && fused.plan().sql().statement().length() <= runner.fusedBudget()) {
-            return List.of(Map.entry(ps, fused));
-        }
-        List<Map.Entry<List<Pending>, Fused>> out = new ArrayList<>();
-        int half = ps.size() / 2;
-        for (List<Pending> part : List.of(ps.subList(0, half), ps.subList(half, ps.size()))) {
-            out.addAll(withinBudget(part, fusedOf(part, on), on));
-        }
-        return out;
-    }
-
-    /** A fused statement as planned, and each member's columns in it. */
-    private record Fused(ExecutionPlan.TdsResult plan, List<List<Integer>> layout) {
-    }
-
-    /** {@code ps}'s fused statement. */
-    private Fused fusedOf(List<Pending> ps, ExecutionPlan.Target on) {
-        List<SqlQuery> ms = new ArrayList<>(ps.size());
-        List<com.legend.compiler.element.type.Type.RelationType> schemas = new ArrayList<>(ps.size());
-        for (Pending p : ps) {
-            ms.add(p.query());
-            schemas.add(p.schema());
-        }
-        VerdictSql.Batch batch = fusion.fuse(ms, schemas, frames);
-        return new Fused(typed(runner.plan(batch.query(), batch.schema(), on)), batch.layout());
-    }
-
-    private static ExecutionPlan.TdsResult typed(ExecutionPlan.Node plan) {
-        if (plan instanceof ExecutionPlan.TdsResult t) {
-            return t;
-        }
-        throw new IllegalStateException("a fused verdict statement planned as " + plan.getClass().getSimpleName()
-                + ": a keyed member is judged at its place");
-    }
 
 
 }

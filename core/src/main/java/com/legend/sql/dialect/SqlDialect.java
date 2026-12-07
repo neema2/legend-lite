@@ -415,24 +415,6 @@ public interface SqlDialect {
         return null;
     }
 
-    /** The most characters a statement may have on this database: unbounded where the database has no limit a statement
-     *  meets; a database with a hard limit on a statement's text or its parse says so. The test runner's fused verdict
-     *  statement over several asserts ({@code VerdictBatch}) is halved until it fits -- the same verdicts, more
-     *  statements (named for what it is since step 9's S9, 2026-11-30; until then {@code fusedStatementBudget}; PCT
-     *  rounds 21-22, 2026-11-05: ClickHouse refused a 1.3M-character statement at its AST limit, and with the limit raised its
-     *  analyzer took 10-12 GB; SQLite and BigQuery cap a statement near 1M characters). */
-    default int statementCharacterBudget() {
-        return Integer.MAX_VALUE;
-    }
-
-    /** The most branches a {@code UNION ALL} may hold on this database: a database with a cap on a compound statement's
-     *  terms says so; unbounded elsewhere (item 3's S4, 2026-11-22). The test runner's fused verdict statement, one
-     *  branch a member, is halved to fit as an over-budget one is (named for what it is since step 9's S9, 2026-11-30;
-     *  until then {@code fusedMembers}). */
-    default int unionMemberBudget() {
-        return Integer.MAX_VALUE;
-    }
-
     /** {@link #failureSavepoint}'s three texts. */
     record Savepoint(String set, String rollbackTo, String release) {
     }
