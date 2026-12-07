@@ -156,6 +156,8 @@ test_suite(
         "//tools/deps:shipped_artifacts_hold_no_test_machinery_test",
         # the query-store page is a product root: its module's closure holds no edge (the user's K2 ruling, 2026-11-18)
         "//tools/deps:query_store_page_closure_test",
+        # the CI policy read from the workflows: the fail-closed check, the schedules, the cache key (CI clean sheet, step 0)
+        "//tools/guards:ci_policy_test",
         # the shrink-only reader and rule on planted pins (the GUARD stream's C.13-CI, 2026-11-17)
         "//tools/guards:shrink_only_test",
         # the tab's planner module is a product root: its closure holds no edge (the user's K2 ruling, 2026-11-18)

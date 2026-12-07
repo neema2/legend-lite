@@ -30,8 +30,12 @@ on:
   # Every night on main. A PR merged up to date carries [skip ci] in its merge message (its run already tested
   # exactly the merged result), so this is main's own verdict, and it refreshes the downloads cache every branch
   # run starts from (a branch's run can read main's cache; main cannot read a branch's).
+  # Off the top of the hour and the half hour, when GitHub's scheduler is busiest and drops or delays runs (the CI clean
+  # sheet, 2026-12-07, step 0). The second time is the backup: it runs the gates only when the first did not start a
+  # run today (the `when` job below), so a dropped schedule still gets its night.
   schedule:
-    - cron: "23 6 * * *"
+    - cron: "41 6 * * *"
+    - cron: "47 9 * * *"
   workflow_dispatch:
     inputs:
       gates:
@@ -59,8 +63,38 @@ jobs:
   # A workflow whose OWN file is invalid never runs (GitHub reports zero jobs and names the run after the file
   # path — how the first version of this file failed). So the workflows are linted by a test in the checks lane,
   # //tools/guards:workflows_test (actionlint, pinned in MODULE.bazel), which runs locally before a push too.
+  # WHETHER TO RUN (the CI clean sheet, 2026-12-07, step 0): yes, except for the backup schedule (09:47) on a day the
+  # first schedule (06:41) already started a run. A skip here is the one INTENDED skip, and `gates green` passes on it
+  # alone.
+  when:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    outputs:
+      run: ${{ steps.decide.outputs.run }}
+    steps:
+      - id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          SCHEDULE: ${{ github.event.schedule }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          run=true
+          if [ "$EVENT" = schedule ] && [ "$SCHEDULE" = "47 9 * * *" ]; then
+            today=$(date -u +%Y-%m-%d)
+            earlier=$(gh api "repos/$REPO/actions/workflows/gate.yml/runs?event=schedule&branch=main&created=>=$today&per_page=20" \
+              --jq "[.workflow_runs[] | select(.id != $RUN_ID)] | length")
+            if [ "$earlier" -gt 0 ]; then run=false; echo "the 06:41 schedule already ran today: the backup skips"; fi
+          fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+
   linux:
-    if: ${{ github.event_name != 'workflow_dispatch' || inputs.platforms == 'all' || inputs.platforms == 'linux' }}
+    needs: [when]
+    if: ${{ needs.when.outputs.run == 'true' && (github.event_name != 'workflow_dispatch' || inputs.platforms == 'all' || inputs.platforms == 'linux') }}
     uses: ./.github/workflows/gates-run.yml
     # the repository's secrets reach the called workflow (BUILDBUDDY_API_KEY, the remote cache: L1e)
     secrets: inherit
@@ -79,7 +113,8 @@ jobs:
     # macos-14 -> macos-15 (2026-11-02, PR #85, the user's go): GitHub retires the macos-14 image on 2026-11-02 after
     # brownouts and cut capacity; every macOS job queued with no runner and was cancelled from 2026-11-01. macos-15 is
     # arm64 too, the architecture the rosters and goldens were minted on.
-    if: ${{ github.event_name != 'workflow_dispatch' || inputs.platforms == 'all' || inputs.platforms == 'macos' }}
+    needs: [when]
+    if: ${{ needs.when.outputs.run == 'true' && (github.event_name != 'workflow_dispatch' || inputs.platforms == 'all' || inputs.platforms == 'macos') }}
     uses: ./.github/workflows/gates-run.yml
     # the repository's secrets reach the called workflow (BUILDBUDDY_API_KEY, the remote cache: L1e)
     secrets: inherit
@@ -92,7 +127,8 @@ jobs:
       gates: ${{ inputs.gates }}
 
   windows:
-    if: ${{ github.event_name != 'workflow_dispatch' || inputs.platforms == 'all' || inputs.platforms == 'windows' }}
+    needs: [when]
+    if: ${{ needs.when.outputs.run == 'true' && (github.event_name != 'workflow_dispatch' || inputs.platforms == 'all' || inputs.platforms == 'windows') }}
     uses: ./.github/workflows/gates-run.yml
     # the repository's secrets reach the called workflow (BUILDBUDDY_API_KEY, the remote cache: L1e)
     secrets: inherit
@@ -106,7 +142,8 @@ jobs:
   # toolchain. CI had never run Linux arm64; the native-image crash seen under Docker Desktop on Apple silicon
   # does not happen on real hardware (run 37139357779). The warehouse lane only.
   linux-arm:
-    if: ${{ github.event_name != 'workflow_dispatch' || inputs.platforms == 'all' || inputs.platforms == 'linux-arm' }}
+    needs: [when]
+    if: ${{ needs.when.outputs.run == 'true' && (github.event_name != 'workflow_dispatch' || inputs.platforms == 'all' || inputs.platforms == 'linux-arm') }}
     uses: ./.github/workflows/gates-run.yml
     # the repository's secrets reach the called workflow (BUILDBUDDY_API_KEY, the remote cache: L1e)
     secrets: inherit
@@ -125,7 +162,8 @@ jobs:
   # push is checked; a force push whose old tip is gone exits 2, a failure); the schedule, main against itself (nothing).
   shrink-only:
     name: guard pins shrink only
-    if: ${{ github.event_name != 'workflow_dispatch' }}
+    needs: [when]
+    if: ${{ needs.when.outputs.run == 'true' && github.event_name != 'workflow_dispatch' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -156,21 +194,30 @@ jobs:
           python3 "$RUNNER_TEMP/shrink_only.py" --repo "$GITHUB_WORKSPACE" --base "$BASE_REF" --head "$HEAD_REF"
 
   # THE ONE REQUIRED CHECK (Bazel workplan P0-14, D17): main's ruleset requires this job, not the ~50 lane
-  # jobs, whose names move with every lane change. It fails unless every job above succeeded. It does not
-  # run on workflow_dispatch: a dispatch can choose a subset of lanes or platforms, and its green would
-  # satisfy the required check on that commit.
+  # jobs, whose names move with every lane change. It does not run on workflow_dispatch: a dispatch can choose a subset
+  # of lanes or platforms, and its green would satisfy the required check on that commit.
+  # FAIL CLOSED (the CI clean sheet, 2026-12-07, step 0; PLAN.md's 17 false greens): every job it needs must have
+  # SUCCEEDED. A skipped, cancelled or failed job is red, whatever made it so; the one intended skip is the backup
+  # schedule's, when `when` says not to run, and then every other job skipped with it. Held by
+  # //tools/guards:ci_policy_test (it needs every other job of this file, and its script is this one).
   green:
     name: gates green
     if: ${{ always() && github.event_name != 'workflow_dispatch' }}
-    needs: [linux, macos, windows, linux-arm, shrink-only]
-    runs-on: ubuntu-latest
+    needs: [when, linux, macos, windows, linux-arm, shrink-only]
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - env:
-          RESULTS: ${{ toJSON(needs.*.result) }}
+          NEEDS: ${{ toJSON(needs) }}
         run: |
-          echo "results: $RESULTS"
-          if echo "$RESULTS" | grep -q -E '"(failure|cancelled)"'; then
-            echo "::error ::a gate job did not succeed: $RESULTS"
+          set -euo pipefail
+          echo "$NEEDS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          if [ "$(echo "$NEEDS" | jq -r '.when.result + "/" + (.when.outputs.run // "")')" = "success/false" ]; then
+            echo "the backup schedule's intended skip: the first schedule ran today"
+            exit 0
+          fi
+          bad=$(echo "$NEEDS" | jq -r '[to_entries[] | select(.value.result != "success") | .key] | join(" ")')
+          if [ -n "$bad" ]; then
+            echo "::error ::gates did not all succeed (fail closed): $bad"
             exit 1
           fi

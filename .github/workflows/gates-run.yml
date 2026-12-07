@@ -126,12 +126,34 @@ jobs:
       # disabled it instead, and on Windows the product job's `--config=bazel10` command, whose incompatible flags make
       # Bazel refetch every repository, then re-extracted the JDK over its own java.dll, held open by a worker
       # ("Permission denied", the cold run of L1e, 2026-10-07); re-linking from the contents cache has no such step.
+      # THE PINS' HASH, ONCE (the CI clean sheet, 2026-12-07, step 0): every file that pins a download -- the lock files,
+      # MODULE.bazel's own archives, and each tools/<db>/*.bzl that names a URL and its sha256 (MariaDB, MySQL,
+      # ClickHouse, Trino, MongoDB, Postgres, the browsers, the jars) -- so a new pin makes a new entry. The key missed
+      # six of those .bzl files until then. One list, read by the restore and both saves below;
+      # //tools/guards:ci_policy_test holds that every tools/**/*.bzl with a sha256 is in it.
+      - name: the pins' hash
+        id: pins
+        run: |
+          echo "key=bazel-repo-${{ inputs.platform }}=${{ hashFiles('MODULE.bazel', 'MODULE.bazel.lock', 'maven_*_install.json', '.bazelversion', '**/pnpm-lock.yaml', 'tools/python/requirements_lock.txt', 'tools/deps/jars*.bzl', 'tools/browser/extensions.bzl', 'tools/clickhouse/*.bzl', 'tools/mariadb/*.bzl', 'tools/mongodb/*.bzl', 'tools/mysql/*.bzl', 'tools/postgres/*.bzl', 'tools/trino/*.bzl') }}" >> "$GITHUB_OUTPUT"
+      # THE BAZEL BINARY (step 0): bazelisk fetches Bazel itself from GitHub's releases on every job, one download a
+      # job that failed once in 21 days (PLAN.md section 1.3). Cached by .bazelversion, in one folder on every platform.
+      - name: the Bazel binary's folder
+        # in Windows' own form there (cygpath): bazelisk.exe reads the variable itself, and an MSYS '/c/...' is no path to it
+        run: |
+          home=$HOME
+          if command -v cygpath > /dev/null 2>&1; then home=$(cygpath -m "$HOME"); fi
+          echo "BAZELISK_HOME=$home/.cache/bazelisk" >> "$GITHUB_ENV"
+      - name: the Bazel binary, cached by its version
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/bazelisk
+          key: bazelisk-${{ inputs.platform }}=${{ hashFiles('.bazelversion') }}
       - name: Bazel downloads, keyed by the pins
         id: repo
         uses: actions/cache/restore@v4
         with:
           path: ~/.cache/bazel-repo/content_addressable
-          key: bazel-repo-${{ inputs.platform }}=${{ hashFiles('MODULE.bazel', 'MODULE.bazel.lock', 'maven_*_install.json', 'tools/deps/jars*.bzl', '.bazelversion', '**/pnpm-lock.yaml', 'tools/python/requirements_lock.txt', 'tools/postgres/postgres.bzl') }}
+          key: ${{ steps.pins.outputs.key }}
           restore-keys: |
             bazel-repo-${{ inputs.platform }}=
       - name: a zone that is not UTC (the Windows warehouse, datacube and ui lanes)
@@ -175,6 +197,11 @@ jobs:
           if [ -n "$BUILDBUDDY_API_KEY" ]; then
             printf 'common --config=remote\ncommon --remote_header=x-buildbuddy-api-key=%s\ncommon --bes_header=x-buildbuddy-api-key=%s\ncommon --remote_upload_local_results\n' \
               "$BUILDBUDDY_API_KEY" "$BUILDBUDDY_API_KEY" >> "$HOME/.bazelrc"
+            # A SECOND SOURCE FOR EVERY DOWNLOAD (the CI clean sheet, 2026-12-07, step 0): BuildBuddy's remote downloader
+            # fetches each pinned URL once and keeps the file by its sha256, so a host that times out (archive.mariadb.org,
+            # 7 failed jobs in 21 days, no public mirror holds 11.4.13: checked 2026-12-07) is not asked again. Bazel
+            # still checks the sha256 its pin records; when BuildBuddy cannot serve a file, Bazel downloads it itself.
+            printf 'common --experimental_remote_downloader=grpcs://remote.buildbuddy.io\ncommon --experimental_remote_downloader_local_fallback\n' >> "$HOME/.bazelrc"
             echo "the remote cache is on (BuildBuddy)"
           else
             echo "::warning ::no BUILDBUDDY_API_KEY secret: building without the remote cache"
@@ -210,7 +237,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: ~/.cache/bazel-repo/content_addressable
-          key: bazel-repo-${{ inputs.platform }}=${{ hashFiles('MODULE.bazel', 'MODULE.bazel.lock', 'maven_*_install.json', 'tools/deps/jars*.bzl', '.bazelversion', '**/pnpm-lock.yaml', 'tools/python/requirements_lock.txt', 'tools/postgres/postgres.bzl') }}
+          key: ${{ steps.pins.outputs.key }}
       - name: the warehouse lane's two native images, built before its tests
         # TWO NATIVE IMAGES in this lane, the warehouse's and the compiler's (//native:compiler, for //python's tests):
         # each is a whole-machine build, so they are built first, one after the other, and the tests run after. A test
@@ -307,4 +334,4 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: ~/.cache/bazel-repo/content_addressable
-          key: bazel-repo-${{ inputs.platform }}=${{ hashFiles('MODULE.bazel', 'MODULE.bazel.lock', 'maven_*_install.json', 'tools/deps/jars*.bzl', '.bazelversion', '**/pnpm-lock.yaml', 'tools/python/requirements_lock.txt', 'tools/postgres/postgres.bzl') }}
+          key: ${{ steps.pins.outputs.key }}
