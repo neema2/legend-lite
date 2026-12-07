@@ -210,7 +210,10 @@ public final class OutsideAStoreQuery {
     static TypedNativeCall.@com.legend.base.Nullable Outside answerOf(TypedNativeCall swapped, ModelContext ctx) {
         TypedSpec r = call(swapped, ctx);
         if (r == swapped) {
-            return null;
+            // the same outside, but for a comparison of the edition's whose types may cross at the call
+            TypedNativeCall.Outside.AcrossTypes across = acrossTypes(swapped);
+            return across == null ? null
+                    : new TypedNativeCall.Outside(TypedNativeCall.Outside.Kind.SAME, null, across);
         }
         if (r instanceof TypedNativeCall rc && rc.args().equals(swapped.args())) {
             return rc.callee().equals(swapped.callee()) ? null

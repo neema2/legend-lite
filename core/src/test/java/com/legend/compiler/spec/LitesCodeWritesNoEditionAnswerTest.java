@@ -50,9 +50,9 @@ class LitesCodeWritesNoEditionAnswerTest {
             "|1->toString() + 2.5->toString()",
             "|%2024-01-01T10:00:00->toString()",
             "|[]->cast(@Integer)->first()",
-            "|t::same(1, 2) && 'a' == 'b'",
+            "|t::same(1, 2) && ('a' == 'b')",
             "|t::firstThree('abcdef')",
-            "|t::Person.all()->filter(p|$p.name->startsWith('a') && $p.age->toOne() > 3)"
+            "|t::Person.all()->filter(p|$p.name->startsWith('a') && ($p.age->toOne() > 3))"
                     + "->project([p|$p.name, p|$p.short(), p|$p.score->toString()], ['n', 's', 'f'])->from(t::M, t::RT)",
             "|#>{t::DB.PERSON}#->filter(r|$r.NAME->toOne()->indexOf('o') > 0)->extend(~[l: r|$r.NAME->toOne()"
                     + "->substring(0, 2)])->select(~[l])->from(t::RT)");

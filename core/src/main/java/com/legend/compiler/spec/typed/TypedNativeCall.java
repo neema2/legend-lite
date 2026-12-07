@@ -119,7 +119,7 @@ public record TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprTy
      *                    answer to a comparison across types in a body: false, or an index of -1); or the call itself,
      *                    written so ({@link Kind#SAME}: an edition chose the call and it means the same outside)
      * @param function    Pure's own function, for {@link Kind#FUNCTION}
-     * @param acrossTypes for {@link Kind#FUNCTION} alone, a comparison whose arguments' types the body cannot see (typed
+     * @param acrossTypes for {@link Kind#FUNCTION} or {@link Kind#SAME}, a comparison whose arguments' types the body cannot see (typed
      *                    against {@code Any} or a type variable): legend-pure's answer where they cross at the call,
      *                    finished where the code is placed outside a store query and the types are the call's (B1b's
      *                    audit, MUST-FIX 2, 2026-12-06); null where the types decide nothing more
@@ -137,9 +137,9 @@ public record TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprTy
             if ((kind == Kind.FUNCTION) != (function != null)) {
                 throw new IllegalArgumentException("an outside answer names a function exactly when it is one: " + kind);
             }
-            if (acrossTypes != null && kind != Kind.FUNCTION) {
-                throw new IllegalArgumentException("an answer across types is a comparison's, as Pure's own function: "
-                        + kind);
+            if (acrossTypes != null && kind != Kind.FUNCTION && kind != Kind.SAME) {
+                throw new IllegalArgumentException("an answer across types is a comparison's, as Pure's own function or"
+                        + " as itself: " + kind);
             }
         }
 

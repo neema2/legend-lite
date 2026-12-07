@@ -615,7 +615,9 @@ class PureMeaningEngineTest {
             LiteV1Api.Answer a = PureV1Routes.route("/api/pure/v1/execution/execute", null, request, EDGE,
                     LiteV1Api.Models.COMPILED);
             assertEquals(200, a.status(), e.getKey() + ": " + a.json());
-            assertTrue(a.json().replaceAll("\\s", "").contains("\"values\":[" + e.getValue() + "]"),
+            // a constant answer is the value itself (no statement is sent); one the database computed, its one row
+            String json = a.json().replaceAll("\\s", "");
+            assertTrue(json.equals(e.getValue()) || json.contains("\"values\":[" + e.getValue() + "]"),
                     e.getKey() + ": " + a.json());
         }
     }
