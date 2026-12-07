@@ -530,21 +530,15 @@ Read in `$(bazel info output_base)/external/+http_archive+legend_pure_src`.
 **The two runtimes disagree on `==`.** The register's "legend-pure answers not equal" is the interpreted runtime's
 answer.
 
-### The register row proposed for the user (the one moved answer)
+### No register row: the user's ruling (2026-12-07)
 
-Its id is the next free one at the merge with main; S486 is the highest today.
-
-> S4xx | outcome (`==` between an Integer and a Decimal of one value, outside any store query, at legend-engine's door;
-> the route ruled "Okay" by the user, 2026-12-07, knowing this case) | legend-engine 4.145.0, asked through the
-> engine runner (PlanGenerator then PlanExecutor, a PureExpressionPlatformExecutionNode): `1 == 1D` `constant=true`;
-> `1->in([1D, 2D])` `constant=false`; `[1D, 2D]->contains(1)` `constant=false`; `[1D, 2D]->indexOf(1)` `constant=-1`.
-> legend-pure 5.99.0, read: interpreted `EqualityUtilities.eq` (lines 67-71) requires one primitive type name, so
-> `1 == 1D` is false; compiled `CompiledSupport.eq(Number, Number)` (lines 994-1011) compares the two texts, so it is
-> true. | lite: `1 == 1D` true, by value (lite's own rule: within the exact family by value), as legend-engine and
-> compiled legend-pure answer it, where interpreted legend-pure answers false; `in`, `contains` and `indexOf` by
-> type (false, false, -1), as legend-engine and interpreted legend-pure answer them; `eq(1, 1D)` false (S460) |
-> `OutsideAStoreQuery.asLitesComparison`, `ExactTypes.ofTwoExactTypes` |
-> `PureMeaningEngineTest.aComparisonOutsideAStore_isLitesOwn_theSameTypeAndTheSameValue`
+The user, 2026-12-07 ~12:50Z: "Legend-pure we should only care about compiled". The register row proposed here for
+`==` alone (an Integer and a Decimal of one value, outside any store query, at legend-engine's door) is therefore not
+written, and no S-number is taken for it in `docs/SEMANTICS_REGISTER.md` or `docs/DIFFERENCES_FROM_LEGEND_ENGINE.md`.
+Compiled legend-pure (`CompiledSupport.eq(Number, Number)`, lines 994-1011), legend-engine 4.145.0 (asked through the
+engine runner, `1 == 1D` `constant=true`) and lite all answer `1 == 1D` true outside a store query, so there is no
+difference to record. Interpreted legend-pure's false (`EqualityUtilities.eq`, lines 67-71, above) is not the measure.
+(Recorded at landing train 1's merge of this build.)
 
 ### Moved answers against 33f09af4, by door (the focused suites)
 
