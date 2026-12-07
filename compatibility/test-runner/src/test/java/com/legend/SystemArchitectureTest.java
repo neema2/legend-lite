@@ -1319,7 +1319,8 @@ class SystemArchitectureTest {
             com.legend.result.ResultSink.class, com.legend.testexecutionplan.AssertListener.class,
             java.io.Writer.class, java.io.OutputStream.class,
             // EdgeRun: the referee's slot retyped (census C2, 2026-11-17: the referee's slot retyped, the orchestrator's P2)
-            com.legend.testexecutionplan.Edge.class, com.legend.testexec.EdgeRun.class,
+            // (testexecutionplan.Edge: deleted with the ledger in the run, the referee spike of 2026-12-07)
+            com.legend.testexec.EdgeRun.class,
             com.legend.testexecutionplan.Extension.class, com.legend.exec.Sessions.Opener.class,
             com.legend.exec.Sessions.Session.class);
 
