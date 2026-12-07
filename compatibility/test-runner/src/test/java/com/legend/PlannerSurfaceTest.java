@@ -198,10 +198,12 @@ class PlannerSurfaceTest {
             // 2026-11-17: Python's native edge half calls it)
             door("refused", p("message", MESSAGE)),
             door("holdModel", p("model", MODEL_TEXT)),
-            // a request's model text compiled once by this host's held models, for the edge's routes (EdgeBoundary; F's
-            // A1, 2026-11-17): unlisted until step 2c, which found it so
-            new Door("withModelText", List.of(p("text", MODEL_TEXT),
-                    new Param("use", java.util.function.Function.class, CALLBACK)), Map.of()),
+            // this host's held models as the one road reads a request's model text, for the edge's routes (EdgeBoundary;
+            // F's A1, 2026-11-17: withModelText(text MODEL_TEXT, use CALLBACK) until 2026-12-07, the one-seam goal's
+            // deletes build, item 2 -- the edge's second implementation of LiteV1Api.Models deleted, the product's own,
+            // HELD, handed to it). Its inputs, a model text and a callback, enter through Models.with, the boundary's
+            // own HELD, which reads HeldModels#withText (a root door)
+            door("heldModels"),
             // merged main 3a217086a (#81), 2026-11-14: a model held over a library (both Pure text, compiled by the planner)
             door("holdModelOver", p("model", MODEL_TEXT), p("library", MODEL_TEXT)),
             door("releaseModel", handle()),
