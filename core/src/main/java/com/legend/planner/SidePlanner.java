@@ -66,13 +66,8 @@ public final class SidePlanner {
             BodyPlanner.collectStores(n, stores);
         }
         Routed r = prepare(body, env);
-        if (r.prepared() instanceof Prepared.Handle h) {
-            // a handle whose answer is read: refused by name here, the product's one wording (the user's decision 4,
-            // 2026-12-06; the test runner refused it with the planner's wording until the backfill audit of 2026-12-07)
-            throw ProductStatements.handleRefused(h.type().typeName());
-        }
         if (!(r.prepared() instanceof Prepared.Planned p)) {
-            return new Unplanned(r.prepared(), r.route());
+            return new Unplanned(ProductStatements.notAHandle(r.prepared()), r.route());
         }
         PlanEnv penv = p.env();
         SqlQuery plan = BodyPlanner.lowerAndPrepare(p.body(), penv, penv.ctx(), penv.writtenIn(), identityLane);

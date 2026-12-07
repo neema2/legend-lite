@@ -34,7 +34,7 @@ public record PlanningOptions(
         com.legend.testexecutionplan.Edge edge,
         com.legend.executionplan.DataStores stores,
         java.util.Set<com.legend.platform.Feature> features,
-        JudgeMode judgeMode,
+        @com.legend.base.Nullable JudgeMode judgeMode,
         java.util.Set<com.legend.platform.PlanOption> options,
         com.legend.database.PlanStyle style,
         boolean catalogPreloaded,
@@ -54,15 +54,24 @@ public record PlanningOptions(
             throw new IllegalArgumentException("a run whose door allows no judge");
         }
         judges = java.util.Collections.unmodifiableSet(java.util.EnumSet.copyOf(judges));
-        if (!judges.contains(judgeMode)) {
+        if (judgeMode != null && !judges.contains(judgeMode)) {
             throw new IllegalArgumentException("the " + judgeMode + " judge: this run's door allows " + judges + " (the"
                     + " host judge is compatibility's only judge, rule 4 of the compatibility program's rules of record)");
         }
     }
 
+    /** The judge the body's asserts are planned for: the one asked for ({@link #withJudgeMode}), else the door's own --
+     *  the one judge a door that allows one allows, both judges (the product's default, tenet 5 of the six) where the
+     *  door allows several. A judge asked for is never replaced (the backfill audit of 2026-12-07: from 2026-12-06 a
+     *  door allowing one judge replaced it silently, by call order). */
+    @Override
+    public JudgeMode judgeMode() {
+        return judgeMode != null ? judgeMode : judges.size() == 1 ? judges.iterator().next() : JudgeMode.BOTH;
+    }
+
     /** Options whose catalog holds no preloaded model: the body's model is registered in its run's turn. */
     public PlanningOptions(com.legend.testexecutionplan.Edge edge, com.legend.executionplan.DataStores stores,
-            java.util.Set<com.legend.platform.Feature> features, JudgeMode judgeMode,
+            java.util.Set<com.legend.platform.Feature> features, @com.legend.base.Nullable JudgeMode judgeMode,
             java.util.Set<com.legend.platform.PlanOption> options, com.legend.database.PlanStyle style) {
         this(edge, stores, features, judgeMode, options, style, false,
                 java.util.EnumSet.allOf(JudgeMode.class), NoUpstreamPlans.NONE);
@@ -119,10 +128,9 @@ public record PlanningOptions(
                 judges, plans);
     }
 
-    /** These options with the judges their door allows ({@code allowed}); refused by name where the options' own judge is
-     *  not among them, in either order: a judge asked for afterwards is refused the same way (the constructor). A door
-     *  names its judge where it makes its options, never by this call (the backfill audit of 2026-12-07: from
-     *  2026-12-06 a door allowing one judge replaced the options' judge here, silently and by call order). */
+    /** These options with the judges their door allows ({@code allowed}); refused by name where a judge asked for is not
+     *  among them, in either order (the constructor). Options that asked for none take the door's own ({@link
+     *  #judgeMode}). */
     public PlanningOptions withJudges(java.util.Set<JudgeMode> allowed) {
         return new PlanningOptions(edge, stores, features, judgeMode, options, style, catalogPreloaded,
                 allowed, upstreamPlans);

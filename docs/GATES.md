@@ -164,6 +164,17 @@ seven-family "regression" that does not exist. It cost an hour and a false
 check the flag before reading the scoreboard. Prefer `tools/allgates.sh`,
 which cannot make this mistake.
 
+## The audit backfill, 2026-12-07 -- the corpus rosters' written reason (branch `claude/build-audit-backfill-f4703r`)
+
+- **`{duckdb,h2}-fail-roster.txt`.** IN on both lanes: `meta::relational::tests::query::paginate::testPaginatedByVendor`.
+  - Item C of `docs/records/build-audit-backfill-2026-12-07/BUILD.md`, the backfill audit of #155.
+  - Its assert is on legend-engine's SQL text of `Person.all()->sortBy(firstName)->paginated(1,4)`.
+  - The referee judged it by membership alone (`page-keys-unmappable`): the sort key is not a column of the class
+    frame's rows, so the wrong four rows of the population would have passed.
+  - Now the referee refuses such a page by name: "a page of a sorted input whose sort keys are not columns of its
+    output". With the oracle declining, the text assert fails.
+  - The page-verdict ceiling `page-keys-unmappable` goes 1 -> 0.
+
 ## Piece 1 of the one-edition close-out, 2026-12-04 -- the corpus rosters', registers' and edge goldens' written reasons (branch `claude/piece1-landing-f4703r`)
 
 ONE re-pin on the integrated tree (builds 1, 3 and 4 merged, `bd8194dc`, and piece 1's own commits), every moved line

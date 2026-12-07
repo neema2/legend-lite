@@ -205,10 +205,11 @@ class CoreContractLedgerTest {
     // 1,399 -> 1,398 (2026-12-06, B1a's audit fixes, N5, a shrink): SpecCompiler#typeQueryBody(ValueSpecification) out --
     // the test planner's effect scan reads the body its door admitted (TypedQuery#body, already in the contract), not
     // its resolved statements typed again
-    // 1,398 -> 1,397 (2026-12-07, the backfill audit of #157, a shrink): ProductStatements#handleRefused out -- the side's
-    // planner (SidePlanner#staged, already in the contract) refuses a handle itself, so the test runner no longer reaches
-    // the refusal (760f9513 had raised this pin 1,399 -> 1,400 for that reach without the user's word)
-    static final int CONTRACT_MEMBERS = 1397;
+    // 1,398 -> 1,396 (2026-12-07, the backfill audit of #157, a shrink): ProductStatements#handleRefused and
+    // Prepared$Handle#type() out -- the side's planner (SidePlanner#staged, already in the contract) refuses a handle
+    // itself, so the test runner no longer reaches the refusal or reads the handle's type (760f9513 had raised this pin
+    // 1,399 -> 1,400 for that reach without the user's word)
+    static final int CONTRACT_MEMBERS = 1396;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured
      *  2026-11-30, as above: 240 (of 442 test-only units in all: the count 5 research's 769, less the collector's and

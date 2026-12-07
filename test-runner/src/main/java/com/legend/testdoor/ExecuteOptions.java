@@ -24,14 +24,15 @@ public record ExecuteOptions(PlanningOptions planning, com.legend.executionplan.
     /** Options with {@code edge} (the compatibility edge the run is handed, with the referee's raw-SQL ledger;
      *  {@code NoEdge.NONE}: none, lite's own rules -- an edge implies the compatibility rules, the plan-as-data design's step 8),
      *  {@code stores} (where a load's data reference resolves, for planning and for the run alike) and
-     *  {@code features}, judged by BOTH judges: the product's default (tenet 5 of the six, "two judges in the product";
-     *  the user, 2026-12-06, "Flip / CI - okay": until then the host's alone). Compatibility names the host judge where
-     *  its options are made ({@link #recording}). */
+     *  {@code features}, with no judge asked for: the door's own, BOTH judges where the door allows every judge -- the
+     *  product's default (tenet 5 of the six, "two judges in the product"; the user, 2026-12-06, "Flip / CI - okay": until
+     *  then the host's alone) -- and the one judge of a door that allows one ({@link PlanningOptions#judgeMode}; the
+     *  backfill audit of 2026-12-07). */
     public ExecuteOptions(
             com.legend.testexecutionplan.Edge edge,
             com.legend.executionplan.DataStores stores,
             java.util.Set<com.legend.platform.Feature> features) {
-        this(new PlanningOptions(edge, stores, features, PlanningOptions.JudgeMode.BOTH,
+        this(new PlanningOptions(edge, stores, features, null,
                 java.util.Set.of(), com.legend.database.PlanStyle.PRODUCT),
                 stores);
     }

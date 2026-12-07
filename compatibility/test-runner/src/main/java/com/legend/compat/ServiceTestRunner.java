@@ -284,15 +284,6 @@ public final class ServiceTestRunner implements AutoCloseable {
         throw new IllegalArgumentException("no test " + suiteId + "." + testId + " in " + svc.qualifiedName());
     }
 
-    /** A test whose body does not type or run: its FAIL, "execute:" and legend-pure's words of the failure. */
-    private static Result executeFailed(ServiceDefinition svc, Protocol.PServiceTestSuite suite,
-            Protocol.PServiceTestSuite.PSuiteTest test, RuntimeException e) {
-        if (System.getenv("LEGEND_LITE_STACKS") != null) {
-            e.printStackTrace();   // the same diagnostic switch the resolver walls honor
-        }
-        return fail(svc, suite, test, "execute: " + PureTestRunner.whole(PureMessages.compile(e)));
-    }
-
     private Result runOne(ServiceDefinition svc, Protocol.PServiceTestSuite suite,
             Protocol.PServiceTestSuite.PSuiteTest test) {
         Program program = program(svc, suite, test);
@@ -311,23 +302,18 @@ public final class ServiceTestRunner implements AutoCloseable {
         // code's edition (B1a of the one-edition program, 2026-12-06: until then with no edition's reading); a failure
         // to type it is worded as the run's, as before (B1a's audit, N6)
         com.legend.test.Audience door = EngineProjectAudience.INSTANCE;
-        com.legend.TypedQuery admitted;
-        boolean privateSession;
-        try {
-            admitted = door.admitted(Compiler.queryResolved(rt.ctx(), resolved));
-            privateSession = policy == Sessions.FRESH_PER_TEST
-                    || com.legend.testdoor.TestExecution.statementEffects(admitted);
-        } catch (Skip s) {
-            throw s;
-        } catch (RuntimeException e) {
-            return executeFailed(svc, suite, test, e);
-        }
-        // the session outside the test's catch: a session that does not open, or a shared seed that fails, is the run's
-        // failure and propagates, never one test's FAIL (the backfill audit of 2026-12-07: B1a's N6 had put it inside)
-        com.legend.exec.Sessions.Session conn = privateSession ? opener.open() : shared(rt.data());
+        boolean privateSession = false;
+        boolean opening = false;
+        com.legend.exec.Sessions.Session conn = null;
         try {
             java.io.StringWriter out = new java.io.StringWriter();
             try {
+                com.legend.TypedQuery admitted = door.admitted(Compiler.queryResolved(rt.ctx(), resolved));
+                privateSession = policy == Sessions.FRESH_PER_TEST
+                        || com.legend.testdoor.TestExecution.statementEffects(admitted);
+                opening = true;
+                conn = privateSession ? opener.open() : shared(rt.data());
+                opening = false;
                 // the one entry for a program (track C, 2026-10-29): the test's body typed once, run on the
                 // session; its last statement's answer streams through the boundary's writer for the test's format
                 // (the doors, 2026-10-29) -- what the service would serve, read back below as the tree the
@@ -338,7 +324,15 @@ public final class ServiceTestRunner implements AutoCloseable {
             } catch (Skip s) {
                 throw s;
             } catch (RuntimeException e) {
-                return executeFailed(svc, suite, test, e);
+                if (opening) {
+                    // a session that does not open, or a shared seed that fails, is the run's failure, never one
+                    // test's FAIL (the backfill audit of 2026-12-07: B1a's N6 had worded it as the test's)
+                    throw e;
+                }
+                if (System.getenv("LEGEND_LITE_STACKS") != null) {
+                    e.printStackTrace();   // the same diagnostic switch the resolver walls honor
+                }
+                return fail(svc, suite, test, "execute: " + PureTestRunner.whole(PureMessages.compile(e)));
             }
             if (out.getBuffer().length() == 0) {
                 return fail(svc, suite, test, "execute: the platform produced no result");
@@ -356,7 +350,7 @@ public final class ServiceTestRunner implements AutoCloseable {
             return new Result(svc.qualifiedName(), suite.id(), test.id(), Status.PASS,
                     test.assertions().size() + " assertion(s)", 0);
         } finally {
-            if (privateSession) {
+            if (privateSession && conn != null) {
                 conn.close();
             }
         }
