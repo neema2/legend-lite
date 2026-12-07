@@ -182,8 +182,9 @@ public final class HostSides {
      *       identity, and the host judge compares a keyed class's by their class and keys, a keyless one's by its
      *       identity (the equality rule's "Classes"; goal 1's spike, 2026-12-07). Written. A type whose values the row
      *       does not type -- {@code Any}, a type variable --, a carrier's ({@code List}, {@code Pair}, {@code Map}: its
-     *       order, a keyed object in a map's value, e4d20fde's bug), a plan's {@code Result}, a Variant, a function or a
-     *       schema: not written, named ({@link #valueKind}).</li>
+     *       order, a keyed object in a map's value, e4d20fde's bug), any other parameterised type but a relation's (a plan's
+     *       {@code Result}, a parameterised class), a Variant, a function or a schema: not written, named
+     *       ({@link #valueKind}).</li>
      *   <li>{@code at} (a side's own environment) and {@code lets} (lets of its own): a written statement has the
      *       program's environment and lets alone. Not written.</li>
      *   <li>(not an input) a side that runs an {@code execute(...)} where it stands: the product refuses one there
@@ -226,7 +227,7 @@ public final class HostSides {
 
     /** Why a side of {@code type} stays on the judge's road whatever else it holds, or null: a primitive, a Decimal of
      *  a precision, an enumeration's value, a relation (a {@code Relation<...>} or {@code TDS<...>} written as a
-     *  parameterised class too), a model class's instance, or {@code Nil} (the empty list's type: no value at all). */
+     *  parameterised type), a model class's instance, or {@code Nil} (the empty list's type: no value at all). */
     static @com.legend.base.Nullable String valueKind(com.legend.compiler.element.type.Type type) {
         return switch (type) {
             case com.legend.compiler.element.type.Type.Primitive p -> null;
@@ -237,14 +238,14 @@ public final class HostSides {
                     com.legend.compiler.element.type.PlatformTypes.isAny(c) ? "Any"
                     : com.legend.compiler.element.type.PlatformTypes.isVariant(c) ? "a Variant"
                     : null;
+            // a parameterised type: a relation's (Relation<...>, TDS<...>) is rows; a carrier's and any other's -- a
+            // plan's Result, a Variant's, a function's, a column specification, a parameterised class -- stays
             case com.legend.compiler.element.type.Type.GenericType g ->
-                    com.legend.compiler.element.type.PlatformTypes.isListCarrier(g)
+                    com.legend.compiler.element.type.Type.schemaView(g) != null ? null
+                    : com.legend.compiler.element.type.PlatformTypes.isListCarrier(g)
                             || com.legend.compiler.element.type.PlatformTypes.isPairCarrier(g)
                             || com.legend.compiler.element.type.PlatformTypes.isMapCarrier(g) ? "a carrier"
-                    : com.legend.compiler.element.type.PlatformTypes.isValueCarrier(g)
-                            || com.legend.compiler.element.type.PlatformTypes.isFunctionCarrier(g)
-                            || com.legend.compiler.element.type.PlatformTypes.isClassMetaclass(g) ? "a platform value"
-                    : null;
+                    : "a parameterised type";
             case com.legend.compiler.element.type.Type.TypeVar v -> "a type variable";
             case com.legend.compiler.element.type.Type.FunctionType f -> "a function";
             case com.legend.compiler.element.type.Type.SchemaAlgebra s -> "a schema";

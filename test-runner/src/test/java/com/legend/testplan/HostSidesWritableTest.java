@@ -46,8 +46,9 @@ class HostSidesWritableTest {
     }
 
     @Test
-    void aModelClassesInstancesAreNotKeptByTheirType() {
+    void aModelClassesInstancesAreNotKeptByTheirType_aParameterisedClassIs() {
         assertNull(HostSides.valueKind(new Type.ClassType("x::Q")));
-        assertNull(HostSides.valueKind(new Type.GenericType("x::G", List.of(Type.Primitive.INTEGER), List.of())));
+        assertEquals("a parameterised type",
+                HostSides.valueKind(new Type.GenericType("x::G", List.of(Type.Primitive.INTEGER), List.of())));
     }
 }
