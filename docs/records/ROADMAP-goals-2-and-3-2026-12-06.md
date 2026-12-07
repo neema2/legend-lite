@@ -51,6 +51,18 @@ The orchestrator keeps it. A step's state changes here in the commit that change
 - **PR #160 opened** (the Postgres fix, follow-ups 5c3 and 5c4), its lane round on its merge with main started.
   PlanStyle: a fresh session merges main, applies S384, runs the final round; then its PR.
 
+- **Decision 11 ruled: the one placement pass, keyed by function; B1b CLOSED** (the user, ~03:20Z: "if you are confident
+  it will work and confident that it's better design/architecture let's go for it", after asking "How much should we care
+  if edition is read once or twice? I'd much rather not try to compute every possible path? With a clear rule that after
+  store/inline can only make single decision?"). The type-checker names the function (no answers computed ahead: B1b's
+  extra typing pass cost +13.5% CPU, +14.5% bytes, confirmed by the speed measurement); after inlining and store
+  resolution ONE pass keeps each placement-dependent call's body by where it ran, reading the function's own facts by its
+  id, never the code's edition (the spike's pass already does). Invariant 2.1's measure made precise: nothing after the
+  type-checker holds or is handed the edition. Build: `claude/build-placement-pass-f4703r`, from the spike's 520d361a;
+  accept only with typing +0% within noise and the prepare stage at most +3% (allocated bytes).
+- **The speed measurement reported** (301f3dd2 on `claude/measure-speed-f4703r`): guards proposed on allocated bytes per
+  stage and on statements per corpus run (110,430), no wall-clock gate yet; with the user as decision 17.
+
 ## What "done" means for each goal
 
 - **Goal 2 is done** when behaviour differs by who is asking (lite, legend-pure, legend-engine, a door, a harness) only at the allowed places, ruled once by the user, and nowhere else. The allowed places are the close-out plan's section 3:
