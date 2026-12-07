@@ -669,6 +669,65 @@ class PureMeaningEngineTest {
         }
     }
 
+    /** legend-engine's execute route over {@code model}, the runtime {@code t::RT} named, its answer's JSON. */
+    private static LiteV1Api.Answer outsideAStore(String model, String lambda) {
+        String request = body(model, lambda).replace(",\"context\":", ",\"runtime\":{\"_type\":"
+                + "\"runtimePointer\",\"runtime\":\"t::RT\"},\"context\":");
+        return PureV1Routes.route("/api/pure/v1/execution/execute", null, request, EDGE, LiteV1Api.Models.COMPILED);
+    }
+
+    /** {@code lambda}'s one answer at legend-engine's door outside any store query: {@code expected} as a constant or as
+     *  the one value of the database's row. */
+    private static void outsideAStoreAnswers(String model, String lambda, String expected) {
+        LiteV1Api.Answer a = outsideAStore(model, lambda);
+        assertEquals(200, a.status(), lambda + ": " + a.json());
+        String json = a.json().replaceAll("\\s", "");
+        assertTrue(json.equals(expected) || json.contains("\"values\":[" + expected + "]"), lambda + ": " + a.json());
+    }
+
+    /** A DOOR'S COMPARISON OUTSIDE ANY STORE QUERY IS LITE'S OWN (the placement-pass build's option 2, the user's "Okay"
+     *  of 2026-12-07): legend-engine's own Java runs it there, and lite answers it by its own rule, the same type and the
+     *  same value. Two types that can never be equal answer false, both sides evaluated, before the database's own
+     *  {@code =} is reached ({@code 1 == 1.0}); a pair whose types differ inside it, likewise; values whose types are
+     *  known only when the query runs, by the type each holds. MOVED ANSWER: an Integer and a Decimal of one value
+     *  compare by value, equal, where legend-pure answers not equal (the register row this build proposes). */
+    @Test
+    void aComparisonOutsideAStore_isLitesOwn_theSameTypeAndTheSameValue() {
+        String model = MODEL + "###Pure\n"
+                + "function t::firstOf(a: Any[*]): Any[1] { $a->at(0) }\n";
+        java.util.Map<String, String> lambdas = new java.util.LinkedHashMap<>();
+        // the trap: two known types, never the database's own =
+        lambdas.put("|1 == 1.0", "false");
+        lambdas.put("|[1, 2]->contains(2.0)", "false");
+        // a pair whose types differ inside it
+        lambdas.put("|pair(1, 'a') == pair(1.0, 'a')", "false");
+        lambdas.put("|pair(1, 'a') == pair(1, 'a')", "true");
+        // values whose types are known only when the query runs: a mixed list, and a map of them
+        lambdas.put("|t::firstOf([1, 'a']) == '1'", "false");
+        lambdas.put("|t::firstOf([1, 'a']) == 1", "true");
+        lambdas.put("|t::firstOf(newMap([pair('k', 1)])->get('k')) == '1'", "false");
+        // moved answer 1: an Integer and a Decimal of one value, by value
+        lambdas.put("|1 == 1D", "true");
+        lambdas.put("|1->in([1D, 2D])", "true");
+        lambdas.put("|[1D, 2D]->contains(1)", "true");
+        // (indexOf across the two exact types reaches the lowering of a list's position, which lite's H2 dialect does
+        // not write yet -- AGENTS.md, common mistake 12; this model is on H2)
+        // eq is the same type and the same value: an Integer and a Decimal are never eq (S436, S460)
+        lambdas.put("|eq(1, 1D)", "false");
+        for (var e : lambdas.entrySet()) {
+            outsideAStoreAnswers(model, e.getKey(), e.getValue());
+        }
+    }
+
+    /** A side that raises is still evaluated where two types answer "never equal" (the placement-pass build's option 2:
+     *  until then legend-pure's rule answered the constant false and the side was not run, where legend-pure itself
+     *  evaluates it): {@code [1, 2]->at(5)} raises. */
+    @Test
+    void aSideThatRaises_outsideAStore_isEvaluatedAndRaises() {
+        LiteV1Api.Answer a = outsideAStore(MODEL, "|[1, 2]->at(5) == 1.0");
+        assertTrue(a.status() != 200, a.json());
+    }
+
     // ---- the placement pass's audit (2026-12-07, docs/records/audits/PLACEMENT-PASS-build-audit-d00e9322.md) ---------
 
     /** A person table with a to-many firm table under it, the classes, an association and a relational mapping, on H2
@@ -722,7 +781,8 @@ class PureMeaningEngineTest {
         String inside = q.plan("t::FRT", PureText.EDGE_CONNECTION).sql();
         assertTrue(inside.contains("CAST(1.0 AS DOUBLE PRECISION)"), "inside a store query, the database's: " + inside);
         String outside = q.withBody(marked).plan("t::FRT", PureText.EDGE_CONNECTION).sql();
-        assertFalse(outside.contains("1.0"), "outside a store query, legend-pure's across types: " + outside);
+        // never equal, answered by the two types (option 2, 2026-12-07: lite's own rule): never the database's own =
+        assertFalse(outside.contains("\"t1\".ID = CAST(1.0"), "outside a store query, never the database's =: " + outside);
     }
 
     private static com.legend.compiler.spec.typed.TypedSpec membershipsOutside(

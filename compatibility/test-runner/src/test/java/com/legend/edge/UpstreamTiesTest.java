@@ -277,12 +277,11 @@ class UpstreamTiesTest {
     @DisplayName("a function written for Any: legend-pure's door and legend-engine's answer by the types its arguments have at the"
             + " call, as legend-pure does")
     void aFunctionWrittenForAnyAnswersByTheCallsTypesAtEachCompatibilityDoor() throws Exception {
-        // the placement-pass build's option (b), 2026-12-07: legend-pure's cross-type answer is a fact of the door's
-        // comparison function (CrossTypesAsPure), read by the placement pass by the function's id and by legend-pure's
-        // rows where its code is typed. A body typed against Any sees no type: the call's own types decide it, at
-        // legend-pure's door where the body is typed into the call, and at legend-engine's where its own Java runs the
-        // body outside any store query (two types never equal, a membership across them finds nothing; answers.md,
-        // group D, run 2026-11-26). Not legend-engine's PCT door: it writes the program into a store query
+        // the placement-pass build's option 2, 2026-12-07: a body typed against Any sees no type, so the call's own types
+        // decide it -- at legend-pure's door by legend-pure's rule where the body is typed into the call, and at
+        // legend-engine's by lite's own rule, where its own Java runs the body outside any store query (EqualityClasses
+        // .neverEqual: two types that can never be equal, a membership across them finds nothing). The two agree here
+        // (answers.md, group D, run 2026-11-26). Not legend-engine's PCT door: it writes the program into a store query
         // (->from(runtime)), where the comparison is the database's, legend-engine's meaning there
         Map<String, String> cases = new java.util.LinkedHashMap<>();
         cases.put("|u::alike(1, 1.0)", "Boolean false");

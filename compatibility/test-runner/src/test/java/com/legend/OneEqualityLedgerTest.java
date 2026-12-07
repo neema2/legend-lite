@@ -254,7 +254,11 @@ class OneEqualityLedgerTest {
             "lowering/EqTagged.java", "lowering/EqOverRows.java",
             // (phase 3, 2026-11-29: the rule's facts about types, stated once -- counted with the clean classes so
             // that what moves out of the old code is still counted)
-            "compiler/element/type/EqualityFacts.java");
+            "compiler/element/type/EqualityFacts.java",
+            // (the placement-pass build's option 2, 2026-12-07: eq's never-equal question and the upcast reading, moved
+            // from lowering/EqSame and lowering/EqForm, both clean, to compiler/spec/ExactTypes, so the placement pass and
+            // the lowering ask one statement of it -- a move, counted where it landed, with the classes it left)
+            "compiler/spec/ExactTypes.java");
 
     /** The lines of the compatibility doors' comparison rules ({@code lowering/AsWritten.java}) and of the relation
      *  they compare by ({@code lowering/KindFamilies.java}): every line of comparison code that is not lite's own

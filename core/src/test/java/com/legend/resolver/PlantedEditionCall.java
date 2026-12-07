@@ -21,7 +21,7 @@ public final class PlantedEditionCall {
 
     /** The same one call away: a method that takes no edition and reads one for its caller (the audit of the
      *  placement-pass build, 2026-12-07: {@code EditionRules.puresCrossTypes} read {@code Edition.PURE} on the pass's
-     *  behalf, and the guard looked at the call's signature alone; that method deleted by the build's option (b), the
+     *  behalf, and the guard looked at the call's signature alone; that method deleted by the build's option 2, the
      *  same day, the read is planted). */
     public static Object asksOneCallAway() {
         return com.legend.compiler.spec.edition.PlantedEditionRead.pures();

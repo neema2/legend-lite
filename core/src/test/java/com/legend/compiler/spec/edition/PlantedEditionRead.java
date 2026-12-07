@@ -7,7 +7,7 @@ package com.legend.compiler.spec.edition;
  * A class PLANTED beside the edition's rules: a method that takes and returns no edition and reads one for its caller,
  * the read {@code NoEditionAfterTheTypeCheckerTest.theGuardBitesAReadOneCallAway} must see one call away
  * ({@code resolver.PlantedEditionCall.asksOneCallAway} calls it). A test class: the guard's real check reads the
- * product's classes, never this (the placement-pass build's option (b), 2026-12-07: until then the bite called
+ * product's classes, never this (the placement-pass build's option 2, 2026-12-07: until then the bite called
  * {@code EditionRules.puresCrossTypes}, deleted by it).
  */
 public final class PlantedEditionRead {

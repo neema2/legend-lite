@@ -1454,11 +1454,7 @@ class OneSeamScoreboardTest {
             "flag door record com.legend.compiler.spec.edition.EditionRows$WhenTyped.<init>(com.legend.compiler.spec.edition.EditionRows$Fact, com.legend.model.FunctionId, java.lang.String) <- com.legend.edge.EmptyCellTexts: EDITION",
             "flag door record com.legend.compiler.spec.typed.ExecutionContext$PostProcessors.<init>(java.util.Map, boolean, boolean) <- com.legend.compat.SqlTextAtTheDoor: FLAG",
             "flag door record com.legend.testexecutionplan.PrintedAnswer$BooleanValue.<init>(java.lang.Boolean) <- com.legend.compat.PrintedSides: EDGE_ALONE",
-            // 31 -> 30 (the placement-pass build's option (b), 2026-12-07): no label moved -- the one DATA row whose class was
-            // deleted with the edge's copy of legend-pure's cross-type answer (TypedCBoolean.<init> <- edge.PureCrossTypes,
-            // FLAG_DOORS above) took its count with it; every remaining row keeps its ruled kind. Flagged to the orchestrator
-            // for the user, as the guard asks of a label's count
-            "flag doors of kind DATA: 30",
+            "flag doors of kind DATA: 31",
             "hook com.legend.compiler.spec.CrossTypeRule: LAYER",
             "hook com.legend.compiler.spec.OrderedAsserts$AtAssert: LAYER",
             "hook com.legend.compiler.spec.edition.EditionRows: LAYER",
@@ -1526,18 +1522,15 @@ class OneSeamScoreboardTest {
             // only mark a call -- compiler.spec.Placing -- and the one placement pass after store resolution decides it)
             // 40 -> 39 raw, 37 -> 36 method level and ruled, 40 -> 39 at a layer (the placement pass's audit fixes, 2026-12-07, a shrink: one
             // cross-type rule asked once outside a store query, OutsideAStoreQuery.acrossTypesAsPure; it asked twice)
-            // 39 -> 36 raw, 36 -> 13 method level and ruled, 39 -> 36 at a layer (the placement-pass build's option (b),
-            // 2026-12-07, a shrink: deleted 1, the pass's call into the rule, OutsideAStoreQuery -> CrossTypeRule.inBody, now
-            // a fact of the door's comparison function, compiler.spec.edition.CrossTypesAsPure; the rest reclassified --
-            // legend-pure's answer moved out of the edge's PureCrossTypes into that core class, which the edge delegates
-            // to, so the chains through its private methods no longer end at a method the edge implements)
+            // 39 -> 36 raw, 36 -> 13 method level and ruled, 39 -> 36 at a layer (the placement-pass build's option 2, corrected, 2026-12-07 (the user's "Okay", relayed by the orchestrator), a shrink:
+            // deleted the pass's call into the rule, OutsideAStoreQuery -> CrossTypeRule.inBody, and the chains through it;
+            // a door's comparison outside a store query is answered by lite's own never-equal rule, no edition read)
             Map.entry("com.legend.compiler.spec.CrossTypeRule", c(36, 13, 13, 0, 36, 0, 0)),
             Map.entry("com.legend.compiler.spec.OrderedAsserts$AtAssert", c(4, 4, 4, 0, 4, 0, 0)),
             // 147 -> 146 (the placement-pass build, 2026-12-07, a shrink, as CrossTypeRule's above)
             // 146 -> 143 (the placement pass's audit fixes, 2026-12-07, a shrink: puresCrossTypes asked once and through crossTypes, the one
             // reader of the rows' rule; the pass decides a slice through OutsideAStoreQuery.node, not a copy of it)
-            // 143 -> 140 (the placement-pass build's option (b), 2026-12-07, a shrink: EditionRules.puresCrossTypes deleted,
-            // the pass reads legend-pure's cross-type answer by the function, CrossTypesAsPure, no edition's rows)
+            // 143 -> 140 (the placement-pass build's option 2, corrected, 2026-12-07 (the user's "Okay", relayed by the orchestrator), a shrink: EditionRules.puresCrossTypes deleted)
             Map.entry("com.legend.compiler.spec.edition.EditionRows", c(140, 140, 0, 0, 140, 0, 0)),
             Map.entry("com.legend.compiler.spec.typed.TypedJudgedAtEdge$Judgment", c(0, 0, 0, 0, 0, 0, 0)),
             Map.entry("com.legend.compiler.spec.typed.TypedPrinted$Print", c(0, 0, 0, 0, 0, 0, 0)),
@@ -1570,10 +1563,9 @@ class OneSeamScoreboardTest {
     // counted 23, layer 257 -> 253 -- the five calls that decided a call by where it runs as they found it, one pass
     // the placement pass's audit fixes, 2026-12-07, a shrink (deleted 1, reclassified 0): ruled 163 -> 162, raw 316 -> 312, method level
     // 313 -> 309, layer 253 -> 249 -- the duplicated cross-type and slice decisions deleted
-    // the placement-pass build's option (b), 2026-12-07, a shrink (deleted 1, reclassified 22): ruled 162 -> 139, raw
-    // 312 -> 306, method level 309 -> 283, layer 249 -> 243 -- the pass's call into the cross-type rule and
-    // EditionRules.puresCrossTypes deleted (the answer a fact of the door's comparison function, CrossTypesAsPure); the
-    // rest the rule's body moved from the edge to that core class (CrossTypeRule's note above)
+    // the placement-pass build's option 2, corrected, 2026-12-07 (the user's "Okay", relayed by the orchestrator), a shrink (deleted 1 call site and the
+    // 23 chains through it, reclassified 0): ruled 162 -> 139, raw 312 -> 306, method level 309 -> 283, layer 249 -> 243
+    // -- the pass's call into the cross-type rule and EditionRules.puresCrossTypes deleted
     static final int RULED_TOTAL = 139;
     static final int RAW_TOTAL = 306;
     static final int METHOD_TOTAL = 283;
@@ -1608,8 +1600,7 @@ class OneSeamScoreboardTest {
             // (OutsideAStoreQuery#all: gone, the placement-pass build, 2026-12-07 -- the placing places mark a call, the one
             // placement pass decides it. OutsideAStoreQuery#node, main's row, back: the pass decides every call and slice
             // through it, the audit's fix of 2026-12-07; the build's own end, OutsideAStoreQuery#call, is private and gone.
-            // OutsideAStoreQuery#node gone again, the build's option (b), 2026-12-07: it reaches no hook, the cross-type
-            // answer a fact of the door's comparison function, CrossTypesAsPure)
+            // OutsideAStoreQuery#node gone again, the placement-pass build's option 2, corrected, 2026-12-07 (the user's "Okay", relayed by the orchestrator): it reaches no hook)
             "com.legend.error.ErrorRecord#sentence",
             "com.legend.exec.ProductRun#onProjectDatabases",
             "com.legend.exec.ProductRun#run",
@@ -1817,8 +1808,8 @@ class OneSeamScoreboardTest {
                     new Kinded(DoorKind.DATA, "a value the run answered, read back as a literal")),
             Map.entry("record com.legend.compiler.spec.typed.TypedCBoolean.<init>(boolean, com.legend.compiler.element.type.ExprType) <- com.legend.compat.UpstreamTestBodies",
                     new Kinded(DoorKind.DATA, "the condition the door writes for assertSize(S->at(i), 1), the literal true once the row's reach is asserted: a value of the program the door rewrites, which no product code branches on as a door's choice (piece 2A, PR #152; first pinned on main, 2026-12-06, a reviewer's kind)")),
-            // (TypedCBoolean.<init> <- edge.PureCrossTypes: gone 2026-12-07, the placement-pass build's option (b) -- legend-pure's
-            // answer, false, is written by the core's CrossTypesAsPure, a fact of the door's comparison function)
+            Map.entry("record com.legend.compiler.spec.typed.TypedCBoolean.<init>(boolean, com.legend.compiler.element.type.ExprType) <- com.legend.edge.PureCrossTypes",
+                    new Kinded(DoorKind.DATA, "legend-pure's answer to a cross-type comparison the program wrote: false, as its edition defines it (the door's ruled rewrite)")),
             Map.entry("record com.legend.compiler.spec.typed.TypedCrossTypeComparison.<init>(com.legend.compiler.spec.typed.TypedSpec, com.legend.compiler.spec.typed.TypedCrossTypeComparison$Kind, java.lang.String, com.legend.compiler.element.type.Type, com.legend.compiler.element.type.Type, com.legend.protocol.SourceInfo) <- com.legend.edge.PureCrossTypes",
                     new Kinded(DoorKind.DATA, "the comparison's kind, computed by the product (EqualityClasses.heldCrossing) from the call the program wrote")),
             Map.entry("record com.legend.executionplan.ExecutionPlan$Column.<init>(java.lang.String, java.lang.String, com.legend.executionplan.ExecutionPlan$Multiplicity, java.lang.String, com.legend.sql.SqlDdl$ColumnType, com.legend.executionplan.ExecutionPlan$Precision) <- com.legend.edge.PureV1Writer",
@@ -1851,8 +1842,7 @@ class OneSeamScoreboardTest {
                     new Kinded(DoorKind.EDGE_ALONE, "made by the edge alone (the ruled hook EdgeHearing#printed's answer, build C)")));
 
     /** M6's rows, every kind: the label-free number a drop of the FLAG rows is checked against. */
-    // 47 -> 46 (the placement-pass build's option (b), 2026-12-07: PureCrossTypes' TypedCBoolean row gone, above)
-    static final int FLAG_DOOR_ROWS = 46;   // 2026-12-06, first pinned on main (e515db55): 47 rows, as pinned in FLAG_DOORS
+    static final int FLAG_DOOR_ROWS = 47;   // 2026-12-06, first pinned on main (e515db55): 47 rows, as pinned in FLAG_DOORS
 
     /** M6's headline: the measured rows of kind FLAG (target none). */
     // 2026-12-04, after the guard's audit (its fix 5, the plan's test): 11 first, 6 then 5 after re-kinds, 8 now

@@ -338,29 +338,9 @@ public final class EqSame {
      *  under both; two Pairs or Lists built apart are compared by their values (lite holds no identity for a
      *  written value: the register's row). */
     static SqlExpr eq(com.legend.compiler.spec.typed.TypedNativeCall n, List<SqlExpr> args) {
-        return ofTwoExactTypes(n.args().get(0), n.args().get(1))
+        return com.legend.compiler.spec.ExactTypes.ofTwoExactTypes(n.args().get(0), n.args().get(1))
                 ? Equalities.neverEqualButEvaluated(args.get(0), args.get(1))
                 : Equalities.equal(n, args, SAME_TYPE);
-    }
-
-    /** Whether the two sides are an Integer and a Decimal as {@code eq} reads them: two types, never {@code eq}.
-     *  The one statement of it: {@link #eq} and a test's {@code assertEq} (which asks {@code eq} then) read it. */
-    public static boolean ofTwoExactTypes(TypedSpec left, TypedSpec right) {
-        TypedSpec l = EqForm.held(left);
-        TypedSpec r = EqForm.held(right);
-        Type lt = l.info().type();
-        Type rt = r.info().type();
-        return com.legend.compiler.element.type.EqualityFacts.exactNumber(lt)
-                && com.legend.compiler.element.type.EqualityFacts.exactNumber(rt)
-                && (lt == Type.Primitive.INTEGER) != (rt == Type.Primitive.INTEGER)
-                && !readsAsDecimal(lt == Type.Primitive.INTEGER ? l : r, lt == Type.Primitive.INTEGER ? r : l);
-    }
-
-    /** Whether {@code whole}, the Integer side, is a literal written against {@code decimal}, a Decimal value that is
-     *  no literal itself: the literal rule reads it as a Decimal there. */
-    private static boolean readsAsDecimal(TypedSpec whole, TypedSpec decimal) {
-        return whole instanceof com.legend.compiler.spec.typed.TypedCInteger
-                && !(decimal instanceof com.legend.compiler.spec.typed.TypedCDecimal);
     }
 
     /** Two maps are the same when their entries are, in any order: each map as the list of its (key, value)

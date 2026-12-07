@@ -32,11 +32,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * a local is only ever filled by a parameter, a field, a constant or a call; and ONE CALL AWAY: a call of a method
  * outside them that itself reads the edition on the caller's behalf (the audit of the placement-pass build,
  * 2026-12-07: {@code EditionRules.puresCrossTypes()} took and returned no edition, and read {@code Edition.PURE}; it
- * was deleted by the build's option (b) the same day, the cross-type answer a fact of the comparison functions,
- * {@code CrossTypesAsPure}).
+ * was deleted by the build's option 2 the same day, the user's "Okay": a door's comparison outside a store query is lite's
+ * own, by lite's rule, no edition read).
  * Pinned at 0, and bitten by planted classes ({@link #theGuardBitesAPlantedHolder}, {@link #theGuardBitesAPlantedCall}).
  *
- * <p>The pass reads a function's facts by the function's id ({@code EditionRules.puresOwn}, {@code CrossTypesAsPure},
+ * <p>The pass reads a function's facts by the function's id ({@code EditionRules.puresOwn}, {@code EqualityClasses.neverEqual},
  * the database rows), never the edition the code is in.
  */
 @Tag("guardrail")
@@ -58,8 +58,8 @@ class NoEditionAfterTheTypeCheckerTest {
     /** THE RULED EXCEPTIONS, each with its reason: a finding the user rules may stand, read here and nowhere else.
      *  Empty: the one read this guard found one call away when it was written ({@code OutsideAStoreQuery} calling
      *  {@code EditionRules.puresCrossTypes}, which read {@code Edition.PURE}) was deleted by the placement-pass build's
-     *  option (b), the orchestrator's ruling of 2026-12-07 under decision 11 ("one placement pass keyed by function"),
-     *  not ruled in. */
+     *  option 2, the user's "Okay" of 2026-12-07 (relayed by the orchestrator): a door's comparison outside a store query
+     *  is lite's own, by lite's rule, so no edition is read; not ruled in. */
     private static final Set<String> RULED = Set.of();
 
     @Test
