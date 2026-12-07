@@ -374,10 +374,42 @@ audit's own scenario does not reach the defect in lite, the test asks the defect
   inside and an outside call; nothing changed.
 - **Stale texts**: `EngineTestsStyleTest`'s DisplayName, `Venue`'s javadoc, `ExecutionContext`'s orphaned javadoc,
   `OutsideAStoreQuery`'s class javadoc.
-- **The build's answer-asserting tests on main**: see the final round below.
+- **The build's answer-asserting tests on main** (d00e9322's versions of the test files laid over main's sources):
+  `PureMeaningEngineTest`, 33 of 33 pass on main (the build moved no answer there). `EngineTestsStyleTest`, 6 of 8:
+  `aFlagOnAnExecutesContextChangesItsQuerysCalls` and `anUnconsumedFlagOnAnExecutesContextIsRefusedByName` fail on
+  main -- the behaviour the build adds (a flag on an execute's context reaching its query; an unconsumed flag refused by
+  name), not a moved answer. `LitesCodeWritesNoEditionAnswerTest` reads the build's marks (`outside()`) and does not
+  compile on main; it is a guard on the build's own structure.
 - **CI's per-push run on `d00e9322`** (the orchestrator, 2026-12-07: 615 targets, 611 pass): the parser corpus read
   `LitesCodeWritesNoEditionAnswerTest`'s model as four snippets, each refused (a new class, GRAMMAR-REFUSAL-nullmsg=4):
   written as one text block, as B1a did for `EngineToOneOfNothingTest`, and `PureMeaningEngineTest`'s new model too;
   the class is gone and `own_corpus.matched` rose 3457 -> 3460 (a floor rising, the user's standing word). And
   `//core:compile_latency` had taken `:edge` into its deps, so the product's test closure reached the edge
   (`edge_separation_closure_test`, A5): back to main's deps; the speed measure adds the edge locally, uncommitted.
+
+### Allocation (the stress corpus, escape analysis off, two runs each, 5,798 cases ok in every run)
+
+| Stage | main (MB) | d00e9322 | head |
+|---|---|---|---|
+| names | 428.5 | +0.00% | +0.00% |
+| typing | 338.9 | +0.00% | +0.00% |
+| inline, resolve, pass, lowering | 5924.1 | +0.30% | +0.14% (-0.15% against the build) |
+| render | 125.7 | +0.00% | +0.00% |
+| sum | 6817.2 | +0.26% | +0.12% (-0.13% against the build) |
+
+Budgets: typing 0%, the sum under 2%: met. Measured by a probe kept out of the commit; the tools were built at each
+commit with `:edge` added locally.
+
+### The final round (2731ea4c54, then f8af170418)
+
+`//gates:lanes`, `//spec:door_parity_corpus_duckdb`, `//spec:door_parity_corpus_h2`: 686 targets, 663 pass. The reds:
+- 21 Postgres-backed targets (PCT's five Postgres suites, the warehouse's two live targets, `//core:is_numeric_probe_test`,
+  `//datacube:verify_app_test`, the core's and compatibility's Postgres parity tests): the container runs as root. Rerun
+  through `tools/postgres/as_unprivileged.sh`: 21 of 21 pass.
+- `//parser-equivalence:update_ratchets_test`: the 3457 -> 3460 line was written in the file but not in
+  `PeRatchets.HISTORY`, which the regeneration writes it from; added (f8af170418), the test passes.
+- `//core:guardrails`: `NoEditionAfterTheTypeCheckerTest`'s main test, on the one row ruling (a) leaves to the user
+  (`OutsideAStoreQuery` calls `EditionRules.puresCrossTypes`, which reads `Edition.PURE`). Red by design until the user
+  rules; every other guard is green.
+
+Both relational corpora and their rosters exact; door parity on DuckDB, H2 and PCT green.
