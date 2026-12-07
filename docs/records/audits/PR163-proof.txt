@@ -1,0 +1,40 @@
+proof of audit: b5f4db7f8a against 2a35b99442; audited at 98e3acafeb, 33d72e4fec, b5f4db7f8a
+commit      kind    main files  covered by   subject
+3e9f9b3fe3  commit           9  98e3acafeb   Venue spike (WIP): where code runs a mark on the call; one edition pass after store resolu
+77793d2876  commit           3  98e3acafeb   Venue spike: the pass reads an execute's context flags (B1b's MUST-FIX 1, ported)
+da46237fc0  commit           9  98e3acafeb   Venue spike: the comparison's types recorded with the venue mark; the escape check at lowe
+7c9f8f4b40  commit           9  98e3acafeb   Placement pass build (WIP): the plan-text refusal after the pass; slices keep their placem
+4bb429e462  commit          16  98e3acafeb   Placement pass build (WIP): the resolver passes a call whose value the core does not compu
+3d76b90337  commit           1  98e3acafeb   Placement pass build (WIP): a user call carries no mark (the inliner's rebuild from one)
+82c8b1614e  commit           1  98e3acafeb   Placement pass build (WIP): a call whose value the core does not compute anchors nothing i
+9be26cd12b  commit          25  98e3acafeb   Placement pass build (WIP): no placement by default after the type-checker -- a call or sl
+914495a9af  commit           1  98e3acafeb   Placement pass build (WIP): the guard's find, a slice rebuild in Pipelines that dropped it
+979aad360d  commit          11  98e3acafeb   Audit backfill (WIP, untested): A-G and the NITs from the backfill audits of #150/#155/#15
+93a06e5c7b  commit           8  98e3acafeb   Placement pass build (WIP): a call's placement in its one component of notes (no call grow
+57e53f83af  commit           2  98e3acafeb   Placement pass build: the one predicate through routineOf again (no second by-name lookup,
+d226076b55  commit           7  98e3acafeb   Backfill round 1's fixes: guards held without a pin up; the moved corpus verdict recorded
+6135c6e357  commit          27  98e3acafeb   Placement pass audit fixes: marks carried and kept, one refusal at the end of every resolu
+4fa6d1594d  commit           8  98e3acafeb   Backfill fixes (WIP, untested): the door states its own judge; toOne's message gap named; 
+425900faa2  commit           1  98e3acafeb   Backfill fixes: NullAway in judgedAs; WholeResultTest compares the sent statement; H2 pivo
+2d6ce865b9  commit           4  98e3acafeb   Backfill fixes: withJudges(allowed, own) reverted (M6 47 -> 49 needs the user's word); the
+fc274f5654  commit           3  98e3acafeb   Placement pass audit fixes: the kept lets in the placement facts (no new mutable field), t
+db52f0738e  commit           2  98e3acafeb   Backfill fixes, final round: connectionByElement's effect arm kept and made to throw (Nati
+f46c31fe37  commit           3  98e3acafeb   Narrow audit fixes (WIP, unverified): the door's judge one definition (PlanningOptions.pla
+97bc6412ae  commit           1  98e3acafeb   Narrow audit NITs (WIP): JudgeMode#BOTH <- HarnessDoor's planner-entry row deleted (a shri
+187cb10b58  commit           4  98e3acafeb   Placement pass, option (b): legend-pure's cross-type answer a fact of the door's compariso
+2b384b6214  commit           9  98e3acafeb   WIP placement pass, option 2 corrected: a door's comparison outside a store query answered
+b197df37d1  commit           2  98e3acafeb   Placement pass, option 2: in, contains and indexOf outside a store query ask lite's exact-
+212862ce7e  commit           6  98e3acafeb   Second narrow audit's fixes (round pending): a pivot's unknown columns refused in JsonEmis
+4af90c4b69  commit           2  98e3acafeb   One-seam deletes, item 1: an error's words are data -- ErrorRecord$Words deleted
+54c4d28e5d  commit           2  98e3acafeb   One-seam deletes, item 3: the server's rawPath flag deleted -- every module reads the path
+0718feebcc  commit           3  98e3acafeb   One-seam deletes, item 5: the order rule answers its asserts as data -- OrderedAsserts$AtA
+f854c044c7  commit           1  98e3acafeb   One-seam deletes, item 2 (part): the wasm edge's copy of the host's held Models deleted
+c6fa576b8d  commit           3  98e3acafeb   One-seam deletes, item 6: the seed's query lowered at the door and passed as data -- TestD
+36ed8b2ee4  commit           2  98e3acafeb   The join refusal of a right-side pivot moved to JoinChecker.namedRight (the schema union i
+f1a4c5dfc9  commit           5  98e3acafeb   Third narrow audit's fixes (round running): one join check for every join form, grids incl
+c8b47c079c  commit           4  98e3acafeb   Scope freeze for the landing: items 2 (part) and 6 taken out (revert of c6fa576b and f854c
+c1eaec6b7b  merge            5  98e3acafeb   Landing train 1: merge the audit-backfill build (112294a9) onto main (2a35b994)
+79fbaae754  commit           6  98e3acafeb   Move ExactTypes into compiler.spec.typed, where the lowering may read it
+33d72e4fec  commit           2  33d72e4fec   Landing train 1, the audit's two blockers: main's answers back outside a store query
+b5f4db7f8a  commit           1  b5f4db7f8a   Landing train 1, B2(b): an equality whose sides may both be empty is the database's again
+37 commits change main code; 0 not covered
