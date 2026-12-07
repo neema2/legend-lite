@@ -35,8 +35,6 @@ public final class ProgramState {
     private final TypedQuery query;
     private final String runtime;
     private final SqlDialect dialect;
-    /** Where a statement routed off the program's own database takes its dialect (the door's, D1.0). */
-    private final com.legend.database.PlanStyle style;
     private final ExecutionPlan.Target target;
     private final List<SqlExpr.PlanParam> slots;
     private final Set<Feature> features;
@@ -70,7 +68,7 @@ public final class ProgramState {
     /** The reads this pass admits ({@link CatalogReads}). */
     private final CatalogReads catalogReads;
 
-    ProgramState(TypedQuery query, String runtime, SqlDialect dialect, com.legend.database.PlanStyle style,
+    ProgramState(TypedQuery query, String runtime, SqlDialect dialect,
             ExecutionPlan.Target target,
             List<SqlExpr.PlanParam> slots, Set<Feature> features, CatalogReads catalogReads) {
         this.catalogReads = catalogReads;
@@ -78,7 +76,6 @@ public final class ProgramState {
         this.query = query;
         this.runtime = runtime;
         this.dialect = dialect;
-        this.style = style;
         this.target = target;
         this.slots = slots;
         this.features = features;
@@ -99,9 +96,10 @@ public final class ProgramState {
         return dialect;
     }
 
-    /** Where a statement routed off the program's own database takes its dialect (the door's, D1.0). */
-    public com.legend.database.PlanStyle style() {
-        return style;
+    /** The data of the program's connection (its session settings: a statement routed off the program's own
+     *  database, to its catalog, is written on them; 2026-12-06, a planner's style until then). */
+    public java.util.List<com.legend.model.ConnectionData.SessionSetting> connectionSettings() {
+        return com.legend.Compiler.executesOn(query.context(), runtime).sessionSettings();
     }
 
     /** The program's target. */

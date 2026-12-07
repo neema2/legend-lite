@@ -5,7 +5,7 @@ package com.legend.integration;
 
 import com.legend.Compiler;
 import com.legend.database.Databases;
-import com.legend.database.PlanStyle;
+import com.legend.model.ConnectionData;
 import com.legend.edge.PureText;
 import com.legend.executionplan.ExecutionPlan;
 import com.legend.executionplan.PlanJson;
@@ -57,23 +57,23 @@ class EdgeSpellingHookTest {
      *  (MODE=LEGACY) in the plan's session. The raw-SQL build of the one-edition program, 2026-12-04: until then a writer
      *  of DuckDB's of the test's own that spelled every label differently, handed through the style's writers, deleted
      *  with them -- a door hands no dialect now, only connection data. */
-    private static final PlanStyle EDGE = com.legend.edge.PureText.EDGE_CONNECTION;
+    private static final com.legend.model.ConnectionData EDGE = com.legend.edge.PureText.ENGINE_CONNECTION_DATA;
 
     @Test
     void aPlanMadeThroughOneDoorIsNeverServedToTheOther() {
         var typed = Compiler.query(Compiler.compileModel(MODEL.replace("type: DuckDB;", "type: H2;")), QUERY);
         String product = PlanJson.write(typed.executionPlan("s::RT"));
-        String edge = PlanJson.write(typed.executionPlan("s::RT", Set.of(), EDGE));
+        String edge = PlanJson.write(typed.withConnectionData(EDGE).executionPlan("s::RT", Set.of()));
         String productAgain = PlanJson.write(typed.executionPlan("s::RT"));
         assertNotEquals(product, edge, "the other door's plan is its own");
         assertEquals(product, productAgain, "the product door's plan, after the other door planned the same query");
         assertTrue(edge.contains("LEGACY"), edge);
         assertTrue(!product.contains("LEGACY"), product);
         // the project's database (memoized on the compiled model, by its dialect): the same, both ways round
-        String projectEdge = PlanJson.write(typed.projectPlan("s::RT", EDGE));
+        String projectEdge = PlanJson.write(typed.withConnectionData(EDGE).projectPlan("s::RT"));
         String project = PlanJson.write(typed.projectPlan("s::RT"));
         assertNotEquals(project, projectEdge);
-        assertEquals(projectEdge, PlanJson.write(typed.projectPlan("s::RT", EDGE)));
+        assertEquals(projectEdge, PlanJson.write(typed.withConnectionData(EDGE).projectPlan("s::RT")));
         assertEquals(project, PlanJson.write(typed.projectPlan("s::RT")));
     }
 

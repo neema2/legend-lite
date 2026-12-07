@@ -54,10 +54,10 @@ class PureMeaningPostgresTest {
         assertFalse(PureText.ENGINE_FUNCTIONS_READ.contains(DatabaseType.Postgres),
                 "Postgres is not yet checked: the case this covers");
         try (Connection c = postgres.openWorkspace()) {
-            LiteV1Api.Runner onPostgres = (query, runtime, output) -> com.legend.Execution.run(query, runtime,
+            LiteV1Api.Runner onPostgres = (query, runtime, output) -> com.legend.Execution.run(query.withConnectionData(PureText.ENGINE_CONNECTION_DATA), runtime,
                             com.legend.exec.SessionSource.given(com.legend.testbackend.TestSessions.over(c)),
                             com.legend.exec.PlanSessions.of(com.legend.testbackend.TestSessions.over(c)),
-                            com.legend.exec.ProductRun.Establish.DECLARED_SETUP, java.util.Set.of(), PureText.EDGE_CONNECTION, output,
+                            com.legend.exec.ProductRun.Establish.DECLARED_SETUP, java.util.Set.of(), output,
                             com.legend.result.Batcher.DEFAULT_CAPACITY);
             String model = model(postgres);
             LiteV1Api.Answer flagged = withSeed(model, FLAGGED, onPostgres);

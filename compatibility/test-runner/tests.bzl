@@ -117,7 +117,6 @@ COMPAT_GUARD_SRCS = [
     "src/test/java/com/legend/HookRulingsAgreeTest.java",
     "src/test/java/com/legend/OpenClassMembersTest.java",
     "src/test/java/com/legend/OpenLineMarkedTest.java",
-    "src/test/java/com/legend/PlanStyleSurfaceTest.java",
     "src/test/java/com/legend/PlanTypesAreDataTest.java",
     "src/test/java/com/legend/PlannerSurfaceTest.java",
     "src/test/java/com/legend/ProductFormsUseTheirArgumentsTest.java",

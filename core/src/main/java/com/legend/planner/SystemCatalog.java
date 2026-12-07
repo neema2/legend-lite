@@ -32,10 +32,12 @@ public final class SystemCatalog {
     }
 
     /** The dialect a statement on {@code runtime}'s database that reads the catalog is written in: its catalog's
-     *  engine's ({@link #engine}). */
+     *  engine's ({@link #engine}), on the session settings of the
+     *  runtime's connection ({@code data}: an in-process catalog is the runtime's own database). */
     public static com.legend.sql.dialect.SqlDialect dialect(com.legend.executionplan.DatabaseType runtime,
-            com.legend.database.PlanStyle style) {
-        return style.dialect(ConnectionPlans.model(engine(runtime)));
+            java.util.List<com.legend.model.ConnectionData.SessionSetting> settings) {
+        return com.legend.database.Databases.dialect(ConnectionPlans.model(engine(runtime)),
+                com.legend.database.Databases.settings(settings));
     }
 
     /**

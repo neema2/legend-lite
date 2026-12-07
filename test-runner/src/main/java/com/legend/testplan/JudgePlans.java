@@ -96,7 +96,7 @@ public final class JudgePlans {
         }
         // each data: source read from the body's table of its content (B2a, 2026-11-11), made by the program ahead
         return PlanMaker.rowsOrGridKeyed(shape, columns, TypedRows.statement(env.read(statement)), env.dialect(),
-                env.target(), env.plan().style());
+                env.target());
     }
 
     /** {@code plan} with the definitions of the frames it references at its head -- the verdict batch's, in
@@ -475,8 +475,7 @@ public final class JudgePlans {
             SqlQuery framed = env.read(withFrames(plan, env));
             com.legend.sql.SqlSource.Pivot pivot = java.util.Objects.requireNonNull(
                     com.legend.lowering.KeyedPivot.dynamic(framed), "a dynamic pivot side whose plan holds no such pivot");
-            ExecutionPlan.Keyed keyed = PlanMaker.keyed(framed, pivot, schema, env.dialect(), env.target(),
-                    env.plan().style());
+            ExecutionPlan.Keyed keyed = PlanMaker.keyed(framed, pivot, schema, env.dialect(), env.target());
             return new PlannedSide(new TestPlan.Side.KeyedRows(keyed), Kind.KEYED, w, null, root, schema);
         }
         // a grid that is a UNION ALL read in its branches' order, the order the database judge numbers it by

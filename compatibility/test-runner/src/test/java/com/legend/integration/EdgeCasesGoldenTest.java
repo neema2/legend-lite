@@ -5,7 +5,7 @@ package com.legend.integration;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
-import com.legend.database.PlanStyle;
+import com.legend.model.ConnectionData;
 import com.legend.model.ConnectionDefinition.DatabaseType;
 import com.legend.testbackend.StorelessRuntime;
 import com.legend.testbackend.TestBackend;
@@ -162,11 +162,11 @@ class EdgeCasesGoldenTest {
             }
             if (lifted != null) {
                 List<String> text = new java.util.ArrayList<>();
-                try (java.sql.Connection c = backend.open(door.style())) {
-                    com.legend.Execution.run(lifted.relation(), StorelessRuntime.RUNTIME,
+                try (java.sql.Connection c = backend.open(door.opens())) {
+                    com.legend.Execution.run(lifted.relation().withConnectionData(door.data()), StorelessRuntime.RUNTIME,
                             com.legend.exec.SessionSource.given(com.legend.testbackend.TestSessions.over(c)),
                             com.legend.exec.PlanSessions.of(com.legend.testbackend.TestSessions.over(c)),
-                            com.legend.exec.ProductRun.Establish.DECLARED_SETUP, java.util.Set.of(), door.style(),
+                            com.legend.exec.ProductRun.Establish.DECLARED_SETUP, java.util.Set.of(),
                             new com.legend.result.Output.Rows(lifted.writer(text::add)),
                             com.legend.result.Batcher.DEFAULT_CAPACITY);
                 } catch (java.sql.SQLException | IOException e) {

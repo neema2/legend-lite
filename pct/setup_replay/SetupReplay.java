@@ -73,9 +73,9 @@ public final class SetupReplay {
         }
         SqlDialect dialect = com.legend.database.Databases.dialect(type);
         long t0 = System.nanoTime();
-        Connection ref = TestBackends.of(DatabaseType.H2).open(com.legend.edge.PureText.EDGE_CONNECTION);
+        Connection ref = TestBackends.of(DatabaseType.H2).open(com.legend.edge.PureText.ENGINE_CONNECTION_DATA);
         Connection db = type == DatabaseType.H2 ? TestBackends.of(DatabaseType.H2).open(
-                com.legend.edge.PureText.EDGE_CONNECTION) : TestBackends.of(type).open();
+                com.legend.edge.PureText.ENGINE_CONNECTION_DATA) : TestBackends.of(type).open();
         List<String> session = new ArrayList<>(dialect.sessionSetup());
         session.addAll(TestBackends.of(type).sessionSetUp());
         for (String s : session) {

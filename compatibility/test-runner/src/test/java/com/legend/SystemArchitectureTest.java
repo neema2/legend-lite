@@ -332,12 +332,14 @@ class SystemArchitectureTest {
             // the test door's options, from the root's ExecuteOptions: planning's half, a record of closed words (its
             // PlanStyle parameter 2026-11-15, phase D's D1.0, merged with main's #101 in ca5c4338f9; dated 2026-11-17 by
             // the GUARD stream's C.13-CI, which found the row changed with no note)
+            // (its PlanStyle parameter deleted 2026-12-06 with PlanStyle, the user's "agree on b - lets delete the code";
+            // a down move: the same constructor, one parameter fewer)
             "testplan.PlanningOptions#<init>(com.legend.testexecutionplan.Edge, com.legend.executionplan.DataStores, "
                     + "java.util.Set, com.legend.testplan.PlanningOptions$JudgeMode, "
-                    + "java.util.Set, com.legend.database.PlanStyle)",
+                    + "java.util.Set)",
             "com.legend.testdoor.ExecuteOptions",
-            // phase D's D1.0 (merged 2026-11-15): the test door's plan style, the product's or the edge's
-            "testplan.PlanningOptions#withStyle(com.legend.database.PlanStyle)", "com.legend.testdoor.ExecuteOptions",
+            // (phase D's D1.0 (merged 2026-11-15), the test door's plan style, PlanningOptions#withStyle and the
+            // constructor's style: deleted 2026-12-06 with PlanStyle, the user's "delete the code"; a down move)
             "testplan.PlanningOptions#edge()", "com.legend.testdoor.ExecuteOptions",
             "testplan.PlanningOptions#judgeMode()", "com.legend.testdoor.ExecuteOptions",
             // (testplan.PlanningOptions#judgingRules() gone 2026-11-18, train 17: the judging rules deleted)
@@ -2546,7 +2548,7 @@ class SystemArchitectureTest {
 
     /**
      * ONE HOOK, ITS UPSTREAM SIDE THE EDGE'S (D's hook fold, 2026-11-16, agreed by D and E-Java: CompatForms, a second
-     * road with a default, deleted; {@link com.legend.database.PlanStyle} the one hook): a class that implements the
+     * road with a default, deleted; {@code com.legend.database.PlanStyle} the one hook): a class that implements the
      * plan style (or, until A2 of 2026-11-19 deleted it, printed legend-engine's text, EngineTextDialect), is the
      * compatibility edge's ({@code com.legend.edge}) -- the product's own style, {@code PlanStyle.PRODUCT}, is the one
      * other, and it refuses every upstream form by name. A product class that spelled upstream's forms would be a mode.
@@ -2578,22 +2580,9 @@ class SystemArchitectureTest {
         return out;
     }
 
-    /** THE STYLES THE FACET TESTS HOLD ARE EVERY STYLE (the P2 checkpoint audit's S2, 2026-11-16):
-     *  {@code PlanStyleFacetsTest.STYLES} names a class for each concrete {@link com.legend.database.PlanStyle}
-     *  implementer in the product's and the edge's jars, so a new style is held to the closed facet list. */
-    @Test
-    void theFacetTestsHoldEveryStyle() {
-        java.util.Set<String> implementers = new java.util.TreeSet<>();
-        for (com.tngtech.archunit.core.domain.JavaClass c : CORE_AND_EDGE_CLASSES) {
-            if (!c.isInterface() && c.isAssignableTo(com.legend.database.PlanStyle.class)) {
-                implementers.add(c.getName());
-            }
-        }
-        java.util.Set<String> held = new java.util.TreeSet<>();
-        PlanStyleFacetsTest.STYLES.forEach(s -> held.add(s.getClass().getName()));
-        org.junit.jupiter.api.Assertions.assertEquals(implementers, held,
-                "a plan style the facet tests do not hold: add it to PlanStyleFacetsTest.STYLES");
-    }
+    // (THE STYLES THE FACET TESTS HOLD ARE EVERY STYLE, theFacetTestsHoldEveryStyle (the P2 checkpoint audit's S2,
+    // 2026-11-16): deleted 2026-12-06 with PlanStyle -- connection data is a record on the connection, no style to
+    // implement)
 
     /** A DOOR'S JUDGED ASSERT IS A PLAN EXTENSION (the one-seam program's build 1, 2026-12-04): every record a
      *  compatibility door hands its edge in a {@code TypedJudgedAtEdge} node ({@code TypedJudgedAtEdge.Judgment}) is
@@ -2801,26 +2790,53 @@ class SystemArchitectureTest {
      */
     static java.util.List<String> connectionDataMadeOutsideItsMakers(JavaClasses classes) {
         java.util.List<String> out = new java.util.ArrayList<>();
-        String style = com.legend.database.PlanStyle.class.getName();
+        String style = com.legend.model.ConnectionData.class.getName();
         for (com.tngtech.archunit.core.domain.JavaClass c : classes) {
             String top = c.getName().split("\\$")[0];
             String pkg = c.getPackageName();
             for (com.tngtech.archunit.core.domain.JavaAccess<?> a : c.getAccessesFromSelf()) {
-                if (!a.getTargetOwner().getName().equals(style) || top.equals(style)) {
-                    continue;
-                }
+                String owner = a.getTargetOwner().getName();
                 String name = a.getTarget().getName();
-                if (name.equals("<init>") && !pkg.equals("com.legend.edge")) {
+                // MADE: by the edge (a door's, legend-engine's connection data), and, since 2026-12-06 (PlanStyle
+                // deleted: the user's "yes put settings on the connection" and the ruling on S362), by the model where it
+                // declares a connection ({@code ConnectionData.declared}: the product's settings, its model name)
+                if (owner.equals(style) && !top.equals(style) && (name.equals("<init>") || name.equals("declared"))
+                        && !pkg.equals("com.legend.edge") && !CONNECTION_DECLARERS.contains(top)) {
                     out.add(top + " makes connection data");
+                }
+                // OVERLAID (the surface PlanStyleSurfaceTest pinned for the style, held for the data; the independent
+                // audit of the PlanStyle build, 2026-12-06): a door's admit at the edge, and the model's own steps that
+                // carry an overlay or a declaration through
+                if (OVERLAYS.contains(owner + "." + name) && !pkg.equals("com.legend.edge")
+                        && !OVERLAY_CARRIERS.contains(top)) {
+                    out.add(top + " overlays connection data");
                 }
             }
         }
         return out.stream().distinct().sorted().toList();
     }
 
+    /** The model's classes that declare a connection's data where the model declares the connection: an element's
+     *  connection ({@code ConnectionDefinition}) and a runtime's own ({@code FromProtocol}). */
+    static final java.util.Set<String> CONNECTION_DECLARERS = java.util.Set.of("com.legend.model.ConnectionDefinition",
+            "com.legend.model.FromProtocol");
+
+    /** The overlays of connection data: a query's, a model's, a connection's. */
+    static final java.util.Set<String> OVERLAYS = java.util.Set.of("com.legend.TypedQuery.withConnectionData",
+            "com.legend.compiler.element.ModelContext.withConnectionData",
+            "com.legend.compiler.element.PureModelContext.withConnectionData",
+            "com.legend.model.ConnectionDefinition.withData");
+
+    /** The classes an overlay passes through, each the overlay's own step: the query's to the model's, the model's to
+     *  each connection's ({@code PureModelContext.findConnection}), and a runtime's own connection named where the
+     *  runtime declares it ({@code FromProtocol}). */
+    static final java.util.Set<String> OVERLAY_CARRIERS = java.util.Set.of("com.legend.TypedQuery",
+            "com.legend.compiler.element.PureModelContext", "com.legend.model.ConnectionDefinition",
+            "com.legend.model.FromProtocol");
+
     /** THE EDGE'S CONNECTION DATA, derived from the classes (the audit of build 4, fix 4: a list kept by hand would miss
-     *  a new constant): every static field typed {@code PlanStyle} that a class of the edge ({@code com.legend.edge}) or
-     *  of compatibility ({@code com.legend.compat}) declares -- since the setup-SQL build, 2026-12-05 {@code PureText.EDGE_CONNECTION} alone (the
+     *  a new constant): every static field typed {@code ConnectionData} that a class of the edge ({@code com.legend.edge}) or
+     *  of compatibility ({@code com.legend.compat}) declares -- since the setup-SQL build, 2026-12-05 {@code PureText.ENGINE_CONNECTION_DATA} alone (the
      *  harness's {@code HarnessText.HARNESS_CONNECTION} until then) -- as "owner.field"; and {@link #CONNECTION_DATA_METHODS}, the
      *  edge's methods that hand a door a writer of that data. */
     static java.util.Set<String> connectionData(JavaClasses classes) {
@@ -2832,7 +2848,7 @@ class SystemArchitectureTest {
             }
             for (com.tngtech.archunit.core.domain.JavaField f : c.getFields()) {
                 if (f.getModifiers().contains(com.tngtech.archunit.core.domain.JavaModifier.STATIC)
-                        && f.getRawType().isEquivalentTo(com.legend.database.PlanStyle.class)) {
+                        && f.getRawType().isEquivalentTo(com.legend.model.ConnectionData.class)) {
                     out.add(c.getName() + "." + f.getName());
                 }
             }
@@ -2845,7 +2861,8 @@ class SystemArchitectureTest {
      *  dialect as legend-engine's connection data writes it). */
     static final java.util.Set<String> CONNECTION_DATA_METHODS = java.util.Set.of("com.legend.edge.PureText.dialect");
 
-    /** The doors' admits: each types the code it is handed in its door's edition ({@code TypedQuery.inEdition}). */
+    /** The doors' admits: each types the code it is handed in its door's edition ({@code TypedQuery.inEdition}), and a
+     *  compatibility door's sets its connection data (2026-12-06). */
     static final java.util.Set<String> ADMITS = java.util.Set.of("com.legend.edge.EngineComparisons.query",
             "com.legend.edge.EngineComparisons.asTheDatabases", "com.legend.edge.PureComparisons.asPures",
             "com.legend.compat.UpstreamTestBodies.admitted", "com.legend.compat.UpstreamTestBodies.admittedForPure",
@@ -2855,8 +2872,8 @@ class SystemArchitectureTest {
      *  door that runs only what another admitted. */
     static final java.util.Map<String, String> READS_WITHOUT_ADMITTING = java.util.Map.of(
             "com.legend.edge.PureText", "declares legend-engine's connection data",
-            "com.legend.edge.EdgeServer", "its runner runs the pure/v1 routes' queries, each admitted by those routes"
-                    + " (PureV1Routes, EngineComparisons.query) before it is handed over; the runner is its only reader",
+            // (com.legend.edge.EdgeServer, its runner's reader of the data for the pure/v1 routes' queries: gone
+            // 2026-12-06 -- the routes' admit sets it, EngineComparisons.query, and the runner reads none; a shrink)
             // found when the list was derived from the classes and PureText.dialect counted as a read (the audit of
             // build 4, fix 4): legend-engine's plan text, which wrote the SQL a plan's text shows in legend-engine's
             // dialect for a query some door already admitted -- it types no code. Narrowed 2026-12-04 with the merge of
@@ -2878,7 +2895,7 @@ class SystemArchitectureTest {
      *
      * <p>What it measures, and no more: that the class calls an admit, not that every path through it does, nor that
      * the admit comes before the plan. And what it does not see: connection data reached through an accessor or a
-     * parameter rather than read from its field -- {@code HarnessDoor.bodyStyle()}, {@code HarnessDoor.style(harness)},
+     * parameter rather than read from its field -- {@code HarnessDoor.connectionData()} (deleted 2026-12-06), {@code HarnessDoor.style(harness)},
      * {@code Harness.style}, a style handed in through {@code ExecuteOptions.withStyle} -- whose holder is the class that
      * read the field (HarnessDoor's constants, which call their admits), not the class that plans with it.
      */
@@ -2887,6 +2904,11 @@ class SystemArchitectureTest {
         java.util.Map<String, boolean[]> seen = new java.util.TreeMap<>();
         for (com.tngtech.archunit.core.domain.JavaClass c : classes) {
             String top = c.getName().split("\\$")[0];
+            // an admit itself sets its door's connection data (2026-12-06, the independent audit of the PlanStyle build,
+            // 4b: the door-input seam), so the class that declares one admits
+            for (com.tngtech.archunit.core.domain.JavaMethod m : c.getMethods()) {
+                seen.computeIfAbsent(top, k -> new boolean[2])[1] |= ADMITS.contains(c.getName() + "." + m.getName());
+            }
             for (com.tngtech.archunit.core.domain.JavaAccess<?> a : c.getAccessesFromSelf()) {
                 String target = a.getTargetOwner().getName() + "." + a.getTarget().getName();
                 boolean[] readsAdmits = seen.computeIfAbsent(top, k -> new boolean[2]);
@@ -2911,7 +2933,7 @@ class SystemArchitectureTest {
         java.util.Set<String> data = connectionData(CORE_AND_EDGE_CLASSES);
         // the derived list holds the edge's and the harness's constants, so the derivation read the right packages
         org.junit.jupiter.api.Assertions.assertTrue(data.containsAll(java.util.Set.of(
-                "com.legend.edge.PureText.EDGE_CONNECTION")), data
+                "com.legend.edge.PureText.ENGINE_CONNECTION_DATA")), data
                 .toString());
         for (String member : java.util.stream.Stream.concat(data.stream(), ADMITS.stream()).toList()) {
             int dot = member.lastIndexOf('.');
@@ -2937,7 +2959,9 @@ class SystemArchitectureTest {
                 com.legend.testexec.PlantedUnadmittedDoor.Writer.class);
         java.util.Set<String> data = connectionData(CORE_AND_EDGE_CLASSES);
         org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(
-                "com.legend.testexec.PlantedConnectionDataMaker makes connection data"),
+                "com.legend.testexec.PlantedConnectionDataMaker makes connection data",
+                "com.legend.testexec.PlantedConnectionDataMaker overlays connection data",
+                "com.legend.testexec.PlantedUnadmittedDoor overlays connection data"),
                 connectionDataMadeOutsideItsMakers(planted));
         // a field read, and a call of the edge's dialect (its nested Writer, counted against the top class)
         org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(
@@ -2993,7 +3017,7 @@ class SystemArchitectureTest {
      *  program, 2026-12-04: until then the style's two-form table, edge.PlanStyleFacets, deleted with the kinds). */
     static final class PlantedStyleReach {
         static Object styles() {
-            return com.legend.edge.PureText.EDGE_CONNECTION;
+            return com.legend.edge.PureText.ENGINE_CONNECTION_DATA;
         }
     }
 }

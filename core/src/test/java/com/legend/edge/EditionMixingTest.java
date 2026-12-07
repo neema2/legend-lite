@@ -50,7 +50,7 @@ class EditionMixingTest {
     }
 
     private static String planned(String query, Editions editions) {
-        return Compiler.query(CTX, query).inEditions(editions).plan("t::RT", PureText.EDGE_CONNECTION).sql();
+        return Compiler.query(CTX, query).inEditions(editions).withConnectionData(PureText.ENGINE_CONNECTION_DATA).plan("t::RT").sql();
     }
 
     private static String extend(String function) {
@@ -125,11 +125,11 @@ class EditionMixingTest {
         // the lite body's own comparison, answered where the call stands (its columns the caller's): lite's mistake,
         // refused at legend-engine's door too; legend-engine's own body sends it as written
         RuntimeException refused = assertThrows(RuntimeException.class, () -> Compiler.query(CTX, tds + "->lib::ones()")
-                .inEditions(engineWithLib(Edition.LITE)).plan("t::RT", PureText.EDGE_CONNECTION));
+                .inEditions(engineWithLib(Edition.LITE)).withConnectionData(PureText.ENGINE_CONNECTION_DATA).plan("t::RT"));
         assertTrue(refused.getMessage().contains("Integer") && refused.getMessage().contains("Float"),
                 refused.getMessage());
         assertDoesNotThrow(() -> Compiler.query(CTX, tds + "->lib::ones()").inEditions(Editions.all(Edition.ENGINE))
-                .plan("t::RT", PureText.EDGE_CONNECTION));
+                .withConnectionData(PureText.ENGINE_CONNECTION_DATA).plan("t::RT"));
         // the query's lambda inside the lite body: legend-engine's comparison, as written
         assertEquals(List.of(), CrossTypeComparisons.in(Compiler.query(CTX, tds + "->lib::keep(x | $x.n == 1.5)")
                 .inEditions(engineWithLib(Edition.LITE)).body()));

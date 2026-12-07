@@ -32,12 +32,13 @@ class FloatLiteralKindTest {
         String model = backend.withStorelessRuntime("");
         String query = "|(0.1 + 0.2) == 0.3";
         try (Connection c = backend.open()) {
-            boolean productDecimal = com.legend.database.PlanStyle.PRODUCT.dialect(backend.type()).floatLiteralKind()
+            boolean productDecimal = com.legend.database.Databases.dialect(backend.type()).floatLiteralKind()
                     == com.legend.sql.SqlExpr.FloatLit.Kind.DECIMAL;
             assertEquals(String.valueOf(productDecimal),
                     String.valueOf(Lean.run(model, query, StorelessRuntime.RUNTIME, c).rows().get(0).get(0)),
                     backend.name() + " product");
-            boolean edgeDecimal = com.legend.edge.PureText.EDGE_CONNECTION.dialect(backend.type()).floatLiteralKind()
+            boolean edgeDecimal = com.legend.database.Databases.dialect(backend.type(),
+                    com.legend.database.Databases.settings(com.legend.edge.PureText.ENGINE_CONNECTION_DATA.sessionSettings())).floatLiteralKind()
                     == com.legend.sql.SqlExpr.FloatLit.Kind.DECIMAL;
             assertEquals(String.valueOf(edgeDecimal), String.valueOf(Lean.runAt(model, query,
                     StorelessRuntime.RUNTIME, backend, com.legend.testing.EdgeDoors.PURE).rows().get(0).get(0)),

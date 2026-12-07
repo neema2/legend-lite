@@ -19,8 +19,8 @@ public final class EdgeDoors {
     }
 
     /** legend-pure's door: legend-engine's connection data, the code admitted as legend-pure's door admits it. */
-    public static final Lean.Door PURE = new Lean.Door(PureText.EDGE_CONNECTION, PureComparisons::asPures);
+    public static final Lean.Door PURE = new Lean.Door(PureText.ENGINE_CONNECTION_DATA, PureComparisons::asPures);
 
     /** legend-engine's door (pure/v1, its tests): its connection data, the code admitted as its door admits it. */
-    public static final Lean.Door ENGINE = new Lean.Door(PureText.EDGE_CONNECTION, EngineComparisons::asTheDatabases);
+    public static final Lean.Door ENGINE = new Lean.Door(PureText.ENGINE_CONNECTION_DATA, EngineComparisons::asTheDatabases);
 }

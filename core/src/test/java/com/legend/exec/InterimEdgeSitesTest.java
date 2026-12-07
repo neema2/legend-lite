@@ -54,7 +54,7 @@ class InterimEdgeSitesTest {
                 """;
         return com.legend.Compiler.query(com.legend.Compiler.compileModel(model), query)
                 .inEdition(com.legend.compiler.spec.edition.Edition.PURE)
-                .executionPlan("s::RT", java.util.Set.of(), com.legend.edge.PureText.EDGE_CONNECTION);
+                .withConnectionData(com.legend.edge.PureText.ENGINE_CONNECTION_DATA).executionPlan("s::RT", java.util.Set.of());
     }
 
     @Test

@@ -28,14 +28,14 @@ public final class TestBackends {
      *  H2; the C checkpoint's SHOULD-FIX 3, 2026-11-12: until then {@code H2Connector.SETTINGS}). */
     public static String h2UrlSettings() {
         // the product's database, named (the audit's J22, 2026-11-17)
-        return h2UrlSettings(com.legend.database.PlanStyle.PRODUCT);
+        return h2UrlSettings(com.legend.model.ConnectionData.PRODUCT);
     }
 
     /** {@link #h2UrlSettings()} for {@code style}'s H2 database (the settings its H2 dialect was made with, its
      *  connection's data: the audit's J22; a list since the one-edition program's L6, 2026-12-03). */
-    public static String h2UrlSettings(com.legend.database.PlanStyle style) {
+    public static String h2UrlSettings(com.legend.model.ConnectionData style) {
         StringBuilder url = new StringBuilder(";NON_KEYWORDS=" + com.legend.sql.dialect.H2.NON_KEYWORDS);
-        for (com.legend.sql.dialect.SqlDialect.Setting s : style.dialect(DatabaseType.H2).databaseSettings()
+        for (com.legend.sql.dialect.SqlDialect.Setting s : com.legend.database.Databases.dialect(DatabaseType.H2, com.legend.database.Databases.settings(style.sessionSettings())).databaseSettings()
                 .required()) {
             url.append(';').append(s.name()).append('=').append(s.value());
         }

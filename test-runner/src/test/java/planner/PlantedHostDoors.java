@@ -25,7 +25,10 @@ public final class PlantedHostDoors {
         }
 
         public static com.legend.executionplan.ExecutionPlan plan(com.legend.TypedQuery typed) {
-            return typed.executionPlan(null, java.util.Set.of(), com.legend.database.PlanStyle.PRODUCT);
+            // a door's connection data handed outside the edge (2026-12-06: a plan style until PlanStyle was deleted)
+            return typed.withConnectionData(new com.legend.model.ConnectionData(
+                    com.legend.model.ConnectionData.PRODUCT_SESSION_SETTINGS, "planted"))
+                    .executionPlan(null, java.util.Set.of());
         }
     }
 
