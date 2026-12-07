@@ -177,6 +177,29 @@ The orchestrator keeps it. A step's state changes here in the commit that change
     the duplication instead of asking the user to raise pins.
   - The fixes are on a fresh session, session_0195rQEoPFMXDhMizsRMzgyW; the builder was at 541K context.
 
+- **2026-12-07 ~08:00-09:00Z.**
+  - **PR #160 MERGED as 606bfe42** at the user's "Merge yes", pinned to 8288d1d0. CI was 55 of 55 after the user
+    reran macOS warehouse, a stalled native-image runner. Main's CI on 606bfe42 is watched; revert on red.
+  - **Stacking, the user's catch ("You didn't stack the PRs? What a disaster").** #160, #161 and #162 were built in
+    parallel from main and each was tested alone. They merge without conflict in every order, but #161 and #162 edit
+    one product file (`PlanAllocations.java`) in different places and no run has seen them together.
+    - **New rule:** every PR is based on the one before it in landing order, decided when it opens. CI and the lanes
+      on the top of the stack then test the combination.
+  - **The placement pass's last edition read: option 2 ruled** (the user, "Okay").
+    - The user's test: "Does lite use that same code? Would be okay to move if it did? If not then not sure that's
+      defensible?" Option (b) as built moved legend-pure's cross-type rule into the core (`CrossTypesAsPure`), which
+      no lite code calls. The count fell 162 -> 139 by 1 deletion and 22 relocations. It is withdrawn.
+    - Option 2: the move undone, the rule back at the edge. Outside a store query the pass answers legend-engine's
+      comparison by lite's own rule (`EqualityClasses.neverEqual`; otherwise lite's run-time comparison, each value
+      with its type beside it). No edition, no exception.
+    - Moved answer 1: an Integer and a Decimal of one value compare equal there, where legend-pure answers not equal.
+      It is a register row, its wording for the user.
+    - Moves 2 and 3 go toward legend-pure: a side that raises is evaluated; containers differing inside are false.
+  - **The orchestrator's lapses, recorded:**
+    - The narrow audit was started while a design question was open.
+    - Option (a), an exception to a ruled invariant, was offered to the user at all.
+    - The five ruled builds (instances, the referee out, F3, the speed guards, 2.2/2.3) were not started.
+
 ## What "done" means for each goal
 
 - **Goal 2 is done** when behaviour differs by who is asking (lite, legend-pure, legend-engine, a door, a harness) only at the allowed places, ruled once by the user, and nowhere else. The allowed places are the close-out plan's section 3:
