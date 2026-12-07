@@ -456,3 +456,102 @@ Pins, all down:
   word, so it is flagged.
 - `OneSeamLedgerTest`'s EditionRows measures 25, unchanged. The estimate's 25 -> 24 did not happen; the scoreboard's
   EditionRows calls fell 143 -> 140 instead.
+
+## Option 2: lite's own never-equal rule outside a store query (2026-12-07, the user's "Okay", relayed)
+
+Option (b), which moved legend-pure's rule into the core, is undone: it relocated the rule rather than deleting it.
+`PureCrossTypes` is back in the edge as on 33f09af4; `EditionRules.puresCrossTypes` stays deleted.
+
+For a door's comparison placed outside any store query, `OutsideAStoreQuery.asLitesComparison` does two things:
+- **Never equal:** where lite's rule says the two types can never be equal, the comparison answers "never equal",
+  both sides still evaluated (`TypedRunTimeComparison.answeredNeverEqual`). That is the case when
+  `EqualityClasses.neverEqual` holds; and for `eq`, `in`, `contains` and `indexOf`, also when the two sides are an
+  Integer and a Decimal (`compiler.spec.ExactTypes.ofTwoExactTypes`).
+- **Otherwise:** an in-place function becomes its `...AsWritten` twin (P6), and every other function keeps its callee.
+
+No edition is read, and no hook is called.
+
+`ExactTypes` is lite's own `eq` question, one statement:
+- It moved from `lowering.EqSame` and `EqForm`.
+- lite's `eq`, the test runner's `assertEq` and the pass all ask it.
+- It is counted with the clean equality classes.
+- A written list of Decimal literals now reads as written under the literal rule.
+
+### The engine runner's answers (legend-engine 4.145.0, PlanGenerator then PlanExecutor, outside any store query)
+
+Reproduce:
+1. Copy `engine-probe/EqualityProbe.java.txt` to `tools/engine-runner/src/main/java/planoracle/EqualityProbe.java`.
+2. Add `("equality_probe", "EqualityProbe")` to the plan oracle's binaries in `tools/engine-runner/BUILD.bazel`.
+3. Run `bazel run //tools/engine-runner:equality_probe -- <engine-probe/probe-model.pure.txt> '<lambda>'...`.
+
+None of this is committed as code. The log is `engine-probe/probe-2026-12-07.log`. Each lambda planned as a
+`PureExpressionPlatformExecutionNode`, so legend-engine's own Java ran it:
+
+| Lambda | legend-engine | lite (this build, legend-engine's door) |
+|---|---|---|
+| `1 == 1D` | `constant=true` | true |
+| `1->in([1D, 2D])` | `constant=false` | false |
+| `[1D, 2D]->contains(1)` | `constant=false` | false |
+| `[1D, 2D]->indexOf(1)` | `constant=-1` | -1 |
+| `eq(1, 1D)` | `constant=true` | false (S460, ruled legend-pure's) |
+| `1 == 1.0` | `constant=true` | false (S462, ruled) |
+
+legend-engine's own Java answers `==` by value, but `in`, `contains` and `indexOf` by type. Lite matches it on all
+four.
+
+### legend-pure's answer, read from the pinned sources (5.99.0)
+
+Read in `$(bazel info output_base)/external/+http_archive+legend_pure_src`.
+
+**The definitions:**
+- `==` is native: `legend-pure-m3-core/.../platform/pure/grammar/functions/boolean/equality/equal.pure:18-29`.
+- `contains` is defined by `==`:
+  `legend-pure-m3-core/.../platform/pure/essential/collection/boolean/contains.pure:42-45`,
+  `$collection->exists(x | $value == $x)`.
+- `in` is legend-engine's `core_functions_standard/collection/in.pure:18-26`, also `exists(x | $value == $x)`.
+- `indexOf` is native: `legend-pure-m3-core/.../essential/collection/index/indexOf.pure:38`.
+
+**Interpreted legend-pure:**
+- `==` goes through `Equal.java:45` to `EqualityUtilities.equal`. Two primitives compare through
+  `EqualityUtilities.eq`, lines 67-71, which require one primitive type name before comparing values. Integer and
+  Decimal differ, so it is false.
+- `indexOf` (`natives/essentials/collection/index/IndexOf.java:55`) uses the same `EqualityUtilities.equal`, so it is
+  -1.
+- `in` and `contains`, defined by `==`, are false.
+
+**Compiled legend-pure:**
+- `CompiledSupport.equal`, at `CompiledSupport.java:1086-1088`, sends two Numbers to `eq(Number, Number)`
+  (lines 994-1011).
+- That method ends `left.equals(right) || left.toString().equals(right.toString())`, so `Long 1` against
+  `BigDecimal 1` is `"1".equals("1")`, which is true.
+- So compiled legend-pure answers `1 == 1D` true, and `in` and `contains`, defined by `==`, follow it.
+- Its `indexOf` (`CoreGen.indexOf`) was not read.
+
+**The two runtimes disagree on `==`.** The register's "legend-pure answers not equal" is the interpreted runtime's
+answer.
+
+### The register row proposed for the user (the one moved answer)
+
+Its id is the next free one at the merge with main; S486 is the highest today.
+
+> S4xx | outcome (`==` between an Integer and a Decimal of one value, outside any store query, at legend-engine's door;
+> the route ruled "Okay" by the user, 2026-12-07, knowing this case) | legend-engine 4.145.0, asked through the
+> engine runner (PlanGenerator then PlanExecutor, a PureExpressionPlatformExecutionNode): `1 == 1D` `constant=true`;
+> `1->in([1D, 2D])` `constant=false`; `[1D, 2D]->contains(1)` `constant=false`; `[1D, 2D]->indexOf(1)` `constant=-1`.
+> legend-pure 5.99.0, read: interpreted `EqualityUtilities.eq` (lines 67-71) requires one primitive type name, so
+> `1 == 1D` is false; compiled `CompiledSupport.eq(Number, Number)` (lines 994-1011) compares the two texts, so it is
+> true. | lite: `1 == 1D` true, by value (lite's own rule: within the exact family by value), as legend-engine and
+> compiled legend-pure answer it, where interpreted legend-pure answers false; `in`, `contains` and `indexOf` by
+> type (false, false, -1), as legend-engine and interpreted legend-pure answer them; `eq(1, 1D)` false (S460) |
+> `OutsideAStoreQuery.asLitesComparison`, `ExactTypes.ofTwoExactTypes` |
+> `PureMeaningEngineTest.aComparisonOutsideAStore_isLitesOwn_theSameTypeAndTheSameValue`
+
+### Moved answers against 33f09af4, by door (the focused suites)
+
+**legend-engine's door:**
+- `1 == 1D` is now true; it was false.
+- `FrameBoundaryTest.theCodeAroundToSqlStringIsPures`: `toSQLString(...)->size() == 1.0` now evaluates its side and
+  meets the plan-text refusal, by name. It was a passing assert.
+- A side that raises is evaluated and raises, where it was a constant false.
+
+**legend-pure's door:** nothing moves.
