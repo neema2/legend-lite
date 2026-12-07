@@ -1,5 +1,5 @@
 {
-  "note": "2026-11-18 (the user's K2 ruling, 'Product root, edge opt-in'; the orchestrator's option A): captured from //wasm:planner BEFORE the split, at the host train's tip 1f2842680e (train 19), when the module's entry still exported legend-engine's four routes (wasm/engine_routes.mjs, ENGINE_ROUTES_CAPTURE; twice, identical). The engine module (//wasm:engine_planner) answers each request exactly so. (A draft's pins, captured at a337be421f, differed in the two executeJsonPlan answers alone: the train's own commits between the two, not the split.) Re-captured 2026-11-18 at train 19's base claude/total-wall-h-train19 @ 1a96dbd2df before the split: all 35 identical. Re-pinned 2026-11-20 (stage B's B1, errors as records; plan v59): executeJsonPlan and its parameterized request answer a plan whose raises are a list of kinds ([]), no longer a map of sentences ({}); no other byte moved.",
+  "note": "2026-11-18 (the user's K2 ruling, 'Product root, edge opt-in'; the orchestrator's option A): captured from //wasm:planner BEFORE the split, at the host train's tip 1f2842680e (train 19), when the module's entry still exported legend-engine's four routes (wasm/engine_routes.mjs, ENGINE_ROUTES_CAPTURE; twice, identical). The engine module (//wasm:engine_planner) answers each request exactly so. (A draft's pins, captured at a337be421f, differed in the two executeJsonPlan answers alone: the train's own commits between the two, not the split.) Re-captured 2026-11-18 at train 19's base claude/total-wall-h-train19 @ 1a96dbd2df before the split: all 35 identical. Re-pinned 2026-11-20 (stage B's B1, errors as records; plan v59): executeJsonPlan and its parameterized request answer a plan whose raises are a list of kinds ([]), no longer a map of sentences ({}); no other byte moved. Re-pinned 2026-12-07 (the Arrow data path's P0, decision 7 ruled by the user, 'Yes, drop the size': the zstd frame is written as the answer streams, so its header carries no content size; docs/ARROW_DATA_PATH_PLAN_2026_12_06.md): the two executeArrowAnswer answers with rows moved; their Arrow bytes did not -- each new answer's frame, read and written again with the old header (an 8-byte content size), hashes to its old pin (1848 and 1496 bytes of Arrow); no other byte moved.",
   "pins": {
     "grammarToJson/model": "86cb35b1a336401e9b5df73b4f9549fb448ac2cf4c263356bf67767dd1d9f9a7",
     "grammarToJson/model, source information": "64f2b09811251c754940b500009d87cf19a89dd0a74c391517d38d9d0f1f672c",
@@ -33,8 +33,8 @@
     "executeJsonAnswer, a null cell": "029391915a4fa411f78706970e647431414cbff58e8ddf13394da69a3f839ed3",
     "executeJsonAnswer, a plan that is not jsonPlan's": "93695a51932a5b46c3a832dba7dfee10eaf9410081f4b8e8634324bf34963543",
     "executeJsonAnswer, a plan that does not parse": "df9a1e1ffe791b67e5bf0bfd7f45d58d251577562158fcb619b521a02727117b",
-    "executeArrowAnswer, three rows": "214e4a71e6e53b034fac248282a10305da1228c61bc99a73d4458bf41e922f7f",
-    "executeArrowAnswer, no rows": "4c60190ba451cbf31ca72c99fec0be4f7ce6209837bcf58df3b228e4e5869bcf",
+    "executeArrowAnswer, three rows": "40f7d66d5ee77ab614d58cdd09c8c441f7755347717040676f6d8187574c8b31",
+    "executeArrowAnswer, no rows": "fb700f45153cc8df18705e399815b3c83bd16d162f7708ec057df0794896d6e5",
     "executeArrowAnswer, a plan that is not jsonPlan's": "93695a51932a5b46c3a832dba7dfee10eaf9410081f4b8e8634324bf34963543"
   }
 }
