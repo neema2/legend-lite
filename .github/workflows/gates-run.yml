@@ -188,10 +188,14 @@ jobs:
       - name: the pins' hash
         id: pins
         env:
-          POOL: ${{ matrix.lane.key == 'product' && '' || (matrix.lane.noc && '-noc' || '-c') }}
+          # (not `key == 'product' && '' || ...`: an empty string is false in GitHub's expressions, so the product job fell
+          # through to the C pool's entry -- the trial of 2026-12-07)
+          POOL: ${{ matrix.lane.key != 'product' && (matrix.lane.noc && '-noc' || '-c') || '' }}
         run: |
+          hash="${{ hashFiles('MODULE.bazel', 'MODULE.bazel.lock', 'maven_*_install.json', '.bazelversion', '**/pnpm-lock.yaml', 'tools/python/requirements_lock.txt', 'tools/deps/jars*.bzl', 'tools/browser/extensions.bzl', 'tools/clickhouse/*.bzl', 'tools/mariadb/*.bzl', 'tools/mongodb/*.bzl', 'tools/mysql/*.bzl', 'tools/postgres/*.bzl', 'tools/trino/*.bzl') }}"
           echo "pool=$POOL" >> "$GITHUB_OUTPUT"
-          echo "key=bazel-repo-${{ inputs.platform }}$POOL=${{ hashFiles('MODULE.bazel', 'MODULE.bazel.lock', 'maven_*_install.json', '.bazelversion', '**/pnpm-lock.yaml', 'tools/python/requirements_lock.txt', 'tools/deps/jars*.bzl', 'tools/browser/extensions.bzl', 'tools/clickhouse/*.bzl', 'tools/mariadb/*.bzl', 'tools/mongodb/*.bzl', 'tools/mysql/*.bzl', 'tools/postgres/*.bzl', 'tools/trino/*.bzl') }}" >> "$GITHUB_OUTPUT"
+          echo "hash=$hash" >> "$GITHUB_OUTPUT"
+          echo "key=bazel-repo-${{ inputs.platform }}$POOL=$hash" >> "$GITHUB_OUTPUT"
       # THE BAZEL BINARY (step 0): bazelisk fetches Bazel itself from GitHub's releases on every job, one download a
       # job that failed once in 21 days (PLAN.md section 1.3). Cached by .bazelversion, in one folder on every platform.
       - name: the Bazel binary's folder
@@ -303,6 +307,62 @@ jobs:
         with:
           path: ~/.cache/bazel-repo/content_addressable
           key: ${{ steps.pins.outputs.key }}
+      # THE TEST POOLS' DOWNLOADS, FILLED BY THE PRODUCT JOB (the CI clean sheet, 2026-12-07): each pool's entry holds
+      # every external repository its shards fetch (the npm packages, node and the browser are about 4 GB a DataCube
+      # shard fetched each run, measured), so the product job fetches them for the shards' targets (tools/ci/shards.json)
+      # and saves each pool's entry once per pin hash. A shard never saves (the first to finish would save what it alone
+      # used); linux-arm, with no product job, keeps the first-finisher save below.
+      - name: the no-C pool's entry exists?
+        id: noc_pool
+        if: matrix.lane.key == 'product'
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/bazel-repo/content_addressable
+          key: bazel-repo-${{ inputs.platform }}-noc=${{ steps.pins.outputs.hash }}
+          lookup-only: true
+      - name: the C pool's entry exists?
+        id: c_pool
+        if: matrix.lane.key == 'product'
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/bazel-repo/content_addressable
+          key: bazel-repo-${{ inputs.platform }}-c=${{ steps.pins.outputs.hash }}
+          lookup-only: true
+      - name: the no-C pool's downloads, fetched
+        if: matrix.lane.key == 'product' && steps.noc_pool.outputs.cache-hit != 'true'
+        env:
+          LOW_MEMORY: ${{ inputs.low-memory }}
+          PLATFORM: ${{ inputs.platform }}
+          LINUX_ONLY_TESTS: ${{ inputs.linux-only-tests }}
+          NO_C: "true"
+        run: |
+          set -euo pipefail
+          . tools/ci/lane-flags.sh
+          mapfile -t targets < <(jq -r '.shards[] | select(.noc) | .targets[]' tools/ci/shards.json)
+          tools/ci/bazel-retry.sh fetch "${flags[@]}" "${targets[@]}"
+      - name: the no-C pool's entry, saved
+        if: matrix.lane.key == 'product' && steps.noc_pool.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/bazel-repo/content_addressable
+          key: bazel-repo-${{ inputs.platform }}-noc=${{ steps.pins.outputs.hash }}
+      - name: the C pool's downloads, fetched
+        if: matrix.lane.key == 'product' && steps.c_pool.outputs.cache-hit != 'true'
+        env:
+          LOW_MEMORY: ${{ inputs.low-memory }}
+          PLATFORM: ${{ inputs.platform }}
+          LINUX_ONLY_TESTS: ${{ inputs.linux-only-tests }}
+        run: |
+          set -euo pipefail
+          . tools/ci/lane-flags.sh
+          mapfile -t targets < <(jq -r '(.shards[] | select(.noc | not) | .targets[]), (.whole_lanes[] | .targets[])' tools/ci/shards.json)
+          tools/ci/bazel-retry.sh fetch "${flags[@]}" "${targets[@]}"
+      - name: the C pool's entry, saved
+        if: matrix.lane.key == 'product' && steps.c_pool.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/bazel-repo/content_addressable
+          key: bazel-repo-${{ inputs.platform }}-c=${{ steps.pins.outputs.hash }}
       - name: the warehouse lane's two native images, built before its tests
         # well under the job's 90 minutes: Bazel hung after its last test 4 times in 21 days (PLAN.md 1.3); a timed-out
         # step is an infrastructure failure the auto-rerun workflow retries
@@ -465,10 +525,10 @@ jobs:
           name: legend-lite-wheel-${{ inputs.platform }}
           path: bazel-bin/python/legend_lite-*.whl
           if-no-files-found: ignore
-      # a test job's pool saved by its first job to finish, even after a red test (the downloads are the pins', not the
-      # tests'); a second job saving the same key is refused by actions/cache with a warning, which is harmless
-      - name: Bazel downloads, saved by the pool's first job
-        if: always() && matrix.lane.key != 'product' && steps.repo.outputs.cache-hit != 'true'
+      # linux-arm has no product job: a test job's pool is saved by its first job to finish, even after a red test (the
+      # downloads are the pins', not the tests'); a second job saving the same key is refused with a warning, harmless
+      - name: Bazel downloads, saved by the pool's first job (linux-arm)
+        if: always() && inputs.platform == 'linux-arm' && matrix.lane.key != 'product' && steps.repo.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
           path: ~/.cache/bazel-repo/content_addressable
