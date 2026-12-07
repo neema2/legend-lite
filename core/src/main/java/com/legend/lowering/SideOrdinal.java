@@ -254,8 +254,10 @@ public final class SideOrdinal {
     private static @com.legend.base.Nullable SqlQuery writtenRows(SqlSelect s) {
         if (!(s.from() instanceof SqlSource.Dual) || s.where() != null || s.qualify() != null
                 || s.projections().size() != 1 || s.projections().get(0).alias() == null
-                || !(s.projections().get(0).expr() instanceof SqlExpr.Call u)
-                || u.fn() != com.legend.sql.SqlFn.UNNEST || u.args().size() != 1 || s.outputs().size() != 1) {
+                || !(s.projections().get(0).expr() instanceof SqlExpr.Call u) || u.args().size() != 1
+                || !Fold.unnestInProjections(s) || s.outputs().size() != 1) {
+            // the one projection an explode of its one argument (a call over a written list holds an explode only
+            // where it is the explode itself: Fold's recognizer reads calls' arguments, never a list's elements)
             return null;
         }
         SqlExpr arg = u.args().get(0);
