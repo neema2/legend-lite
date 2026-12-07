@@ -42,7 +42,9 @@ type of its own by its slot for a scalar, a Decimal and a struct slot (2026-10-1
 
 ## 2. The fixes (`Postgres.java`)
 
-- `extreme`: the jsonb arm also takes an argument typed as a struct (+4 lines, with its comment).
+- `extreme`: a struct argument takes an arm of its own, an ordered `array_agg(...)[1]` by the struct's fields in their
+  declared order (`sortKey`), a NULL instance last (as amended after the audit, section 6; the first version reused
+  the JSON arm, jsonb's own order).
 - `projection`: a value with no type of its own in a list slot is cast to the slot's type, its elements' carrier
   followed by `[]` (`VARCHAR[]` here; `JSONB[]` for a list of instances), as the scalar, Decimal and struct slots
   already were (+5/-3 lines).
@@ -111,6 +113,35 @@ every target through `tools/postgres/as_unprivileged.sh ubuntu`, one invocation,
 
 The spike measured the same 23 PCT and core targets on 5fde6d92 (the fix alone) with the same answers.
 
+## 6. After the independent audit of PR #160 (2026-12-07)
+
+No blockers. Fixed forward on this branch, after a forward merge of `main` at 836bd31e (#159):
+
+- **SHOULD-FIX 1, a silent different answer.** The struct arm fired for every MIN or MAX over a struct, not only
+  `SideEqualities.single`'s side of at most one row: `collection::min`/`max` as aggregates (`Aggregates.java:45-46`),
+  `uniqueValueOnlyAgg`'s MAX (`CollectionLanes.java:506`), `reducedOverRelation` (`Scalars.java:3612`). Ordered by
+  jsonb's own order (an object's keys in their storage order, shorter keys first), the least of `(name, age)` rows
+  `{b, 1}` and `{a, 2}` was `{b, 1}` on Postgres and `{a, 2}` on DuckDB: an error before the fix, a quietly different
+  answer after it. The arm now orders by the declared fields (`sortKey`, which exists for that reason: a list's sort of
+  structs), with a leading `x IS NULL` key so a NULL instance stays last. **This aligns Postgres with DuckDB and decides
+  nothing more**: which order an instance has is the user's open question (the first opened follow-up below).
+  Test: `//core:instance_extreme_postgres_test` (`InstanceExtremePostgresTest`, its own target, in the core lane's
+  Postgres list), the two rows above and a NULL on the embedded Postgres 16: MIN `a/2`, MAX `b/1`. Red with the first
+  version's arm (measured: section 7).
+- **Nit, refused by name.** A windowed MIN or MAX over a value held as jsonb (a Variant or an instance) rendered
+  `(array_agg(...))[1] OVER (...)`, a Postgres syntax error (`AnsiSqlRenderer`'s window appends OVER). `Postgres.windowCall`
+  now refuses it by name, beside the ordered-set aggregates it already refused: `DialectCapability: MIN over a window of
+  a value held as jsonb reached Postgres, ...`. Test: `PostgresDialectTest.aWindowedLeastOfAnInstanceIsRefusedByName`.
+- **Tests for the projection arm:** a list of instances (`JSONB[]`) and of Decimals (`DECIMAL(18, 6)[]`) beside the
+  `VARCHAR[]` case (`aListSlotWithNoTypeOfItsOwnIsTheSlotsType`).
+- **`docs/GATES.md`:** the `pct_postgres` row says the lite lane is Linux only in CI, as the `pct_h2` row does.
+- **What this branch's rounds did not run:** the core lane's Postgres-backed targets (`gates/BUILD.bazel`'s core lane,
+  `//core:postgres_arm_test`, `//core:sql_parity_postgres_test`, `//core:sql_island_postgres_test`,
+  `//core:data_loads_postgres_test`, `//core:pure_meaning_postgres_test`, the timeseries, IQ and Cypher Postgres
+  parities, `//core:store_writes_postgres_test`, `//core:relation_to_one_postgres_test`,
+  `//core:window_read_through_a_list_postgres_test`, `//compatibility/test-runner:data_delivery_matrix_postgres_test`)
+  except the new `//core:instance_extreme_postgres_test`: they run in the pull request's CI on the merge ref.
+
 ## Follow-ups closed
 
 - **5c3** (`min(jsonb)` in comparing two instances): fixed, section 1.
@@ -120,3 +151,5 @@ The spike measured the same 23 PCT and core targets on 5fde6d92 (the fix alone) 
 
 - A list of instances' `min()`/`max()` on Postgres (`min(jsonb)` at run): the user's choice of an order on a class.
 - `agg(p|$p, y|$y->min())` over a class plans `MIN(*)`: a lowering defect.
+- `Postgres.carrier()` answers `JSONB` for a `SqlType.Tagged` (a mixed selection's tag and slots) instead of refusing
+  it (pre-existing; the audit of PR #160): a tagged value is never held, so it should be refused by name.

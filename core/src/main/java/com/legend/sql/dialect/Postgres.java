@@ -2439,14 +2439,28 @@ public class Postgres extends AnsiSqlRenderer {
         if (r.args().size() == 1 && r.orderBy().isEmpty() && isBoolean(r.args().get(0))) {
             return writer.append(overBoolean).append("(").expr(r.args().get(0), 0).append(")");
         }
-        // an instance (a struct) is held as jsonb too, which has no MIN or MAX: a one-valued side read as its least
-        // value compared two instances ("function min(jsonb) does not exist")
-        if (r.args().size() == 1 && r.orderBy().isEmpty() && (isJson(r.args().get(0))
-                || r.args().get(0).type() instanceof com.legend.sql.TypeFact.Typed st && st.type() instanceof SqlType.Struct)) {
+        if (r.args().size() == 1 && r.orderBy().isEmpty() && isJson(r.args().get(0))) {
             return writer.append("(array_agg(").expr(r.args().get(0), 0).append(" ORDER BY ").expr(r.args().get(0), 0)
                     .append(direction).append(" NULLS LAST))[1]");
         }
+        // an instance (a struct) is held as jsonb too, which has no MIN or MAX ("function min(jsonb) does not exist":
+        // a one-valued side read as its least value comparing two instances). It is ordered by its fields in their
+        // declared order (sortKey), as DuckDB compares a struct, never by jsonb's own order (an object's keys in their
+        // storage order, shorter keys first, gave another least row); a NULL instance last, as NULLS LAST. This aligns
+        // Postgres's answer with DuckDB's; which order an instance has is the user's open question
+        // (docs/records/build-postgres-b-2026-12-07/BUILD.md)
+        if (r.args().size() == 1 && r.orderBy().isEmpty() && structOf(r.args().get(0)) instanceof SqlType.Struct st) {
+            SqlExpr x = r.args().get(0);
+            SqlWriter.Piece held = w -> w.expr(x, 0);
+            return writer.append("(array_agg(").expr(x, 0).append(" ORDER BY ").expr(x, 0).append(" IS NULL, ")
+                    .piece(sortKey(held, st, direction)).append("))[1]");
+        }
         return aggregate(writer, name, r);
+    }
+
+    /** The struct an expression's value is, or null: an instance, which Postgres holds as jsonb. */
+    private static SqlType.@com.legend.base.Nullable Struct structOf(SqlExpr e) {
+        return e.type() instanceof com.legend.sql.TypeFact.Typed t && t.type() instanceof SqlType.Struct st ? st : null;
     }
 
     /** The {@code MEDIAN} arm of {@link #reducer}. */
@@ -2530,6 +2544,14 @@ public class Postgres extends AnsiSqlRenderer {
                 SqlAgg.Fn.MODE, SqlAgg.Fn.QUANTILE_CONT, SqlAgg.Fn.QUANTILE_DISC).contains(r.fn())) {
             throw new DialectCapability(r.fn() + " over a window reached Postgres, where"
                     + " ordered-set aggregates take no OVER clause");
+        }
+        // the least or greatest of a value held as jsonb (a Variant, an instance) is an ordered array_agg's first
+        // element (extreme), and an element of an array takes no OVER clause: refused by name, never a syntax error
+        if (w.fn() instanceof SqlAgg.Reducer r && (r.fn() == SqlAgg.Fn.MIN || r.fn() == SqlAgg.Fn.MAX)
+                && r.args().size() == 1 && r.orderBy().isEmpty()
+                && (isJson(r.args().get(0)) || structOf(r.args().get(0)) != null)) {
+            throw new DialectCapability(r.fn() + " over a window of a value held as jsonb reached Postgres, where its"
+                    + " least or greatest is an ordered array_agg's first element, which takes no OVER clause");
         }
         // a windowed avg or moment is numeric here too, and the pass sees only grouped ones
         return w.fn() instanceof SqlAgg.Reducer r && DOUBLE_AGGREGATES.contains(r.fn())

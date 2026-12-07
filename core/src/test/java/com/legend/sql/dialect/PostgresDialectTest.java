@@ -112,8 +112,30 @@ class PostgresDialectTest {
                 new com.legend.sql.SqlSource.Dual(), null, java.util.List.of(), null, null, java.util.List.of(), null,
                 null, java.util.List.of(o));
         String sql = new Postgres().render(com.legend.lowering.SideEqualities.single("__a", rows));
-        assertTrue(sql.contains("(array_agg(\"__a\".\"__o\" ORDER BY \"__a\".\"__o\" ASC NULLS LAST))[1]"), sql);
+        // by its declared fields, as DuckDB orders a struct (never jsonb's own order: the audit of PR #160), NULL last
+        assertTrue(sql.contains("(array_agg(\"__a\".\"__o\" ORDER BY \"__a\".\"__o\" IS NULL, CAST(((\"__a\".\"__o\""
+                + " -> 'name') #>> '{}') AS VARCHAR) ASC))[1]"), sql);
         assertFalse(sql.contains("MIN("), sql);
+    }
+
+    @Test
+    void aWindowedLeastOfAnInstanceIsRefusedByName() {
+        // the least of a value held as jsonb is an ordered array_agg's first element, which takes no OVER clause: a
+        // windowed one is refused by name, never written as a syntax error (the audit of PR #160)
+        com.legend.sql.SqlType person = new com.legend.sql.SqlType.Struct(java.util.List.of(
+                new com.legend.sql.SqlType.Struct.Field("name", com.legend.sql.SqlType.Scalar.VARCHAR)));
+        com.legend.sql.OutputCol p = new com.legend.sql.OutputCol("p", person, true);
+        com.legend.sql.SqlExpr windowed = new com.legend.sql.SqlExpr.WindowCall(new com.legend.sql.SqlAgg.Reducer(
+                com.legend.sql.SqlAgg.Fn.MIN, java.util.List.of(com.legend.sql.SqlExpr.Column.of("r", p)), false,
+                java.util.List.of()), java.util.List.of(), java.util.List.of(), null);
+        com.legend.sql.SqlQuery q = new com.legend.sql.SqlSelect(java.util.List.of(new com.legend.sql.SqlSelect
+                .Projection(windowed, "m", p)), false, new com.legend.sql.SqlSource.RawSql("SELECT NULL::jsonb AS p", "r",
+                java.util.List.of(p), "Postgres"), null, java.util.List.of(), null, null, java.util.List.of(), null, null,
+                java.util.List.of(p));
+        com.legend.sql.DialectCapability refused = org.junit.jupiter.api.Assertions.assertThrows(
+                com.legend.sql.DialectCapability.class,
+                () -> new Postgres().render(q));
+        assertTrue(refused.getMessage().contains("over a window of a value held as jsonb"), refused.getMessage());
     }
 
     @Test
@@ -132,6 +154,25 @@ class PostgresDialectTest {
                 java.util.List.of(), null, null, java.util.List.of(), null, null, java.util.List.of(list));
         String sql = new Postgres().render(q);
         assertTrue(sql.contains("CAST(CASE WHEN TRUE THEN NULL ELSE NULL END AS VARCHAR[]) AS \"__s1\""), sql);
+        // a list of instances is a JSONB[] (each element its carrier), a list of Decimals keeps its precision and scale
+        assertTrue(listSlot(new com.legend.sql.SqlType.Struct(java.util.List.of(new com.legend.sql.SqlType.Struct.Field(
+                "name", com.legend.sql.SqlType.Scalar.VARCHAR)))).contains("AS JSONB[]) AS \"__s1\""));
+        assertTrue(listSlot(new com.legend.sql.SqlType.Decimal(18, 6)).contains("AS DECIMAL(18, 6)[]) AS \"__s1\""));
+    }
+
+    /** A projection of a CASE of NULLs into a list slot of {@code element}s, rendered by Postgres. */
+    private static String listSlot(com.legend.sql.SqlType element) {
+        com.legend.sql.OutputCol list = new com.legend.sql.OutputCol("__s1", new com.legend.sql.SqlType.Array(element),
+                true);
+        com.legend.sql.SqlExpr held = new com.legend.sql.SqlExpr.Case(java.util.List.of(
+                new com.legend.sql.SqlExpr.Case.When(new com.legend.sql.SqlExpr.BoolLit(true),
+                        new com.legend.sql.SqlExpr.NullLit())), new com.legend.sql.SqlExpr.NullLit(),
+                com.legend.sql.SqlExpr.Reason.OPERATOR);
+        String sql = new Postgres().render(new com.legend.sql.SqlSelect(java.util.List.of(new com.legend.sql.SqlSelect
+                .Projection(held, list.name(), list)), false, new com.legend.sql.SqlSource.Dual(), null,
+                java.util.List.of(), null, null, java.util.List.of(), null, null, java.util.List.of(list)));
+        assertTrue(sql.contains("CAST(CASE WHEN TRUE THEN NULL ELSE NULL END AS "), sql);
+        return sql;
     }
 
     @Test
