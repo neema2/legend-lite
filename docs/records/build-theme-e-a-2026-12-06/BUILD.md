@@ -302,3 +302,20 @@ part of the row's lite column about legend-engine's door:
 **Also fixed with the merge:** `edge/EngineCrossTypes.java`, the class B1a's route (c) added, is registered in
 `JavaEvalLedgerTest`'s funnel class register with its tenet argument. The PlanStyle build found `//core:census` red on
 `theFunnelPackagesAreClosedRegisters` on B1a's base.
+
+**The heavy round's one move, fixed (2026-12-07).** Both door-parity lanes (`//spec:door_parity_corpus_duckdb`, `_h2`)
+went UNEXPLAINED 73 -> 75 and 70 -> 72 on #159's head (`12246055`), on the same two bodies:
+`testAutoInferPKThroughExtend` and `testAutoInferPKThroughExtendThenSelectDroppingPK`.
+- **The cause:** B1a's `toOne` row (`Fact.ALWAYS`). A reflected function body is typed in legend-engine's edition at the
+  door, where that row makes its `toOne` `toOneAsTheDatabase`, and in lite's on the product side (`DoorParity.compare`
+  plans the door's body with the product's spec compiler), where it stays Pure's `toOne`.
+- **The scope id:** the body's VALUES rows are registered under a scope id that hashed the raw typed text
+  (`FunctionBodyRows.scopeId`), so the same lambda got two names (`fn:9ac5f018:7022` and `fn:42b73a97:7034`).
+- **Nothing else:** with the ids masked, the two plans were byte-identical (8,568,657 and 8,564,370 characters); the rows
+  record no function's name.
+- **The fix (the orchestrator's option A):** the scope id hashes the lambda as its code wrote it. Each call an edition
+  chose is printed as the call its code wrote (`TypedNativeCall.asWritten`, read through the call as `writtenId` is),
+  so the name is the same in every edition.
+- **Lite's ids are byte-identical**: its code holds no call an edition chose.
+- **Pinned by `resolver/FunctionBodyScopeIdTest`:** the same lambda in both editions has one scope, though typed apart;
+  and lite's scope is the raw text's hash and length, as before.
