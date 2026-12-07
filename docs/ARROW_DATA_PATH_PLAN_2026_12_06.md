@@ -1,0 +1,330 @@
+# The Arrow data path: the implementation plan (DRAFT, 2026-12-06)
+
+> **Status: DRAFT for the user's review. Not committed, nothing built. Ruled so far (2026-12-07): decisions 2, 4 and
+> 7 (section 5), which are all P0 needs; the others are asked before the phase that needs each.** The user, 2026-12-06: "we
+> recently created a document on doing byte stream end to end in arrow format to minimize copies in memory and CPU
+> transforming values. Can we start putting a plan to implement this?"
+>
+> The design is the Claude Doc **"Legend Lite: Arrow end-to-end data path"**
+> (https://claude.ai/artifact/KTYzYKBBUWs4KAaCXBCvo3, 2026-12-06). This file turns it into builds and checks it against
+> the repository at `e515db55f5` (main, 2026-12-06): its ratified rulings, its guards and its measurements. Where the
+> two differ, section 2 says which rule decides and whether it is the user's to rule. Every recommendation below not
+> marked RULED is PENDING until the user rules it (section 5).
+>
+> Who this is for: a fresh session with no memory of this one. Evidence: `docs/GATES.md` (2026-11-01, "The product
+> path's payoff measured"), `docs/RESULT_BOUNDARY_PROGRAM_2026_10_26.md` (R8, R9, §2, §8 item 4),
+> `docs/PLAN_AND_RESULT_MODEL_2026_10_18.md` (Q1-Q6), `docs/GOALS_OF_RECORD_2026_11_07.md` (G1-G11),
+> `docs/TENET_CHARTER.md` (A3), `docs/NATIVE_PROTOCOL_DESIGN_2026_11_11.md` (a draft),
+> `docs/records/lite-api-v1-2026-11-17.md`.
+
+## 0. The plan on one screen
+
+**Goal.** A query's answer leaves the server as Arrow without a Java object per cell: where a database hands over
+Arrow buffers, lite frames them and writes them to the response as they are; JSON and CSV are written from the same
+batches. The plan's SQL, the plan, and every answer's values stay what they are today.
+
+**Where the time goes** (`docs/GATES.md`, 2026-11-01; DuckDB, 10M rows x 5 columns, one machine):
+
+| Route (each row includes the rows above it) | Time |
+|---|---|
+| Raw JDBC read, a getter per cell | 4.6-4.95 s |
+| Lite's plan runner, no writer | 5.7-6.0 s |
+| Lite's runner + `ArrowWriter` | 7.0-7.1 s |
+| DuckDB's own Arrow export, every value read (a scratch probe, not in the repository) | 1.19 s |
+| The same export written as IPC, 515 MB | 1.1-1.2 s |
+
+The rows are cumulative: the whole Arrow answer costs 7.0-7.1 s today, not the read plus the writer (the design's
+"about 12 s" counts the read twice). All of it is per-cell work: the driver's getters (about 4.9 s), lite's decode into
+batches (about 1 s more) and the writer's re-encoding (about 1 s more). The copies are not in those numbers: copying
+515 MB once is estimated (not measured) at about 50 ms, and today's path copies it about five times, an estimated
+0.25 s beside the measured 7 s. Against the 1.2 s target, though, 0.25 s is about a fifth, which is what spike S4
+measures. So the order of work is: remove the per-cell work first (an Arrow-native read), then the buffering
+(streaming), then the copies (an off-heap server), each behind a measurement.
+
+**Phases** (each starts when the one before it is DONE; section 4 has the items, and section 3 the scorecard that
+every CI run checks them against):
+
+| Phase | What | New dependency | Done when (short) |
+|---|---|---|---|
+| P0 | The scorecard on every CI run; stream the answer lite already writes; the server on a thread pool | none | scorecard lane green with today's baseline; memory bounded by a batch; same IPC bytes; concurrent requests overlap |
+| P1 | Spikes, measure only, in parallel (S1-S6) | none | each a recorded pass or fail; the user rules what they inform |
+| P2 | DuckDB over ADBC through FFM, end to end; an Arrow-backed batch | a pinned native driver (runtime) | DuckDB's lanes over ADBC at JDBC's counts; 10M rows in 1.5 s or less |
+| P3 | The writers read Arrow; the Arrow type of every slot ruled | none | JSON and CSV byte-identical on every lane |
+| P4 | Snowflake over ADBC | the Snowflake ADBC driver (runtime) | its PCT lanes at JDBC's counts; a rate set from S6 |
+| P5 | Databricks, Postgres, then the rest | per database | per database, the same lanes at the same counts |
+| P6 | Jetty, only if S4 measured a gap; the conformance suite shared with the Rust port | Jetty 12 (if ruled) | per S4's numbers |
+
+JDBC stays every connection's route until P2 proves a database's lanes over ADBC and the user rules the switch. Every
+gate number is a proposed target, set against lite's own measurements, never a baseline already met.
+
+## 1. Today's path, read in the code
+
+1. `exec/PlanRunner.stream` (`:67`) enters `RunScope`, sends the plan's statement through `Statements.rows`, and
+   receives one `List<Object>` of carriers per row (`JdbcStatements`, `JdbcDecode`).
+2. `result/Batcher` gathers 1,024 rows (`DEFAULT_CAPACITY`) into a `result/Batch`: one typed Java array per column, a
+   `BigDecimal`, a `PureDateLiteral` or a `String` per cell where the type is not a primitive.
+3. `result/ArrowWriter` (`:82`) re-encodes every cell into heap `byte[]` buffers and frames them with
+   `arrow_ipc/ArrowIpc.recordBatch`, which copies the body into a `ByteArrayOutputStream`.
+4. The two Arrow routes hold the whole answer before sending it:
+   - lite's own `query/run` with `format: arrow`: `server/LiteV1Planning.java:142` and `:174`
+     (`ByteArrayOutputStream`, then `Answer.bytes(..., arrow.toByteArray(), ...)`);
+   - legend-engine's `ARROW_IPC`: `edge/PureV1Routes.executeArrow` (`:404`), then `ZstdFrame.of(out.toByteArray())`,
+     one more copy into a zstd frame of raw blocks.
+5. `server/LegendHttpServer.sendResponse` (`:462`) sends a fixed length from one `byte[]`.
+6. `server/LegendHttpServer.start` (`:571`) calls `server.setExecutor(null)`: the JDK server then runs **every
+   request's handler on its one dispatcher thread**, so one long answer holds every other request.
+
+The browser and Python read Arrow straight from DuckDB (DuckDB-WASM, duckdb-python) and never pass through this
+path. It serves the server's clients: remote DataCube, remote Python, legend-engine clients, and every cloud
+database.
+
+## 2. The design, the repository's rules, and what this plan does
+
+Status of the rule: **ratified** rules decide; **pending** and **draft** ones only inform a question to the user.
+
+| # | The design says | The repository's rule (status) | This plan does |
+|---|---|---|---|
+| 1 | Anything the conformer cannot handle falls back to the JDBC path | G7, no fallbacks, "This includes RUNTIME fallbacks" (ratified 2026-11-07) | The route is fixed per connection before the run, as connection data. A schema the route cannot carry is refused by name. |
+| 2 | Fetch `get_next` on a bounded platform-thread pool, one-slot queue | Q4, "One thread of control ... no queue, no second thread" (ratified 2026-10-18); `RunScope` is thread-local, so a statement act on another thread is refused | Pull and write on the run's own thread. The data route's handlers run on platform threads, never virtual ones, so no native call pins a carrier. |
+| 3 | `ColumnarSink`, a new seam between core and the edge | R8 and RESULT_BOUNDARY §2 (ruled 2026-10-26): "an Arrow-backed batch implements the same accessor and no writer changes"; AGENTS.md: `ResultSink` is the product's one streaming protocol. The same ruling (§8 item 4): "never in the compiler or the native image, never the default" | **Pending, decision 1.** Recommended: no second sink. `Batch` exposes its representation through an accessor in `//core:result`; the Arrow-backed implementation lives exec-side, so none of it is compiled into the WebAssembly planner or `//native:compiler` (spike S2). The Arrow route becomes a connection's route once its lanes pass, which lifts "never the default" and only that clause. |
+| 4 | The data edge moves to Jetty 12 | R9, zero third-party dependencies in the compiler, the WebAssembly planner and the native image (ratified); "Arrow and compression land only with a measured gap" (PLAN_AND_RESULT §8, ratified) | **Decision 2, ruled 2026-12-07:** P0 streams on the JDK server, and Jetty waits for spike S4. The copies Jetty removes are an estimated 0.25 s beside today's 7 s, unmeasured. |
+| 4a | "On DuckDB, the read and the writer together cost about 12 s" | `docs/GATES.md` 2026-11-01, items 1 and 10: the rows are cumulative; the runner plus the writer is 7.0-7.1 s, read included | Section 0 uses 7.0-7.1 s. |
+| 5 | `//adbc`: FFM downcalls in Java | `REFLECTION_BANNED` (ArchitectureTest `:2098`): no class outside the edge depends on `java.lang.invoke..`, "no pardons". `Linker.downcallHandle` returns a `MethodHandle`. | **Pending, decision 3.** Recommended: the binding is a driver module outside the judged jars, as the warehouse is, with guards of its own; core's exec reaches it through plain methods. Spike S3 proves the shape. |
+| 6 | Conformer casts per column: us to ns, decimal32/64 to decimal128, Utf8View to Utf8, decimal128(38,0) to int64 with an overflow check | Tenet 2 of the six, Java decides nothing about a value; `WriterCarriageGuardTest`; the native protocol draft, "a host may only relabel ... or refuse by name, never convert a value" (draft) | The conformer checks the schema and relabels metadata. Driver options and the target's session statements pin the layout. Any other difference is refused by name, and each exception is a registered row. |
+| 7 | Canonical timestamp unit open: ns or us | D55, timestamp[ns, UTC] (made); S125, pending; S181 and S306, "we should not cut timestamps in lite" (ruled 2026-12-05) | **Pending, decision 5.** Recommended: the unit is the slot's. A microsecond column is timestamp[us, UTC] and a nanosecond column timestamp[ns, UTC]: no digit is cut, nothing is converted, and 9999-12-31 holds on microsecond databases. |
+| 8 | Push casts into the final projection | RESULTS_AND_RENDERERS D1, "The output format is never chosen at plan time" (ratified 2026-10-26); the product's SQL size pins only go down | One SQL for every format. A cast is added only where a database's Arrow type differs from the slot's and no driver option fixes it; each is named, and the size pins hold. |
+| 9 | One driver-options file read by both ports | Charter A3, exec writes no SQL of its own (ratified 2026-11-12); AGENTS.md, connection data is data the dialect reads | Driver options are connection data in the plan's `Connection`; DuckDB's `arrow_*` settings are the target's session statements. The Rust port reads the same plan. |
+| 10 | Phase 0 gate: "Bytes identical to today's output" | Today's zstd frame carries an 8-byte content size. Upstream's frame has none and one compressed block (`e8-arrow-*.arrows.zst`, read 2026-12-06) | The IPC stream inside is byte-identical. The streamed frame drops the content size, as upstream's does; its blocks stay raw. |
+| 11 | Reword `ArrowClosureTest` | It reads five roots only: `//core:plan_side`, `//wasm:tab`, `//wasm:edge_tab`, `//native:entry`, `//warehouse:server_lib` | No rewording while native drivers stay out of those closures. A new guard pins the driver artifacts. |
+| 12 | (not in the design) | `LegendHttpServer` runs every request on one thread | P0 gives the server a bounded platform-thread pool, after reading the handlers' shared state for thread safety. |
+| 13 | Gate numbers from DuckDB's export and Snowflake ADBC via JNI | G9, every goal has a mechanical guard; neither probe is in the repository | P0's first item is the scorecard (section 3): a checked-in harness and CI lane that reproduce every gate number. |
+
+## 3. The scorecard: every CI run measures the design
+
+> The user, 2026-12-06: "as part of the plan we should include a mechanism to stress test and measuring the design, so
+> that on each CI, we can undertand if we diverging from the outcomes we setting here".
+
+One harness, one targets file, one CI lane. It is built first (P0 item 1) with today's numbers as its first rows, so
+CI shows where the product stands before any phase lands. Each phase then adds its rows, and once a row meets its
+target it is pinned, so every later CI run catches a divergence from it.
+
+**What it measures.** Each outcome of this plan, as a number a CI runner can reproduce. Wall-clock time on a shared
+runner moves by tens of percent from run to run, so a gated number is either an exact count, a pass or fail, or a
+ratio against a reference measured in the same job on the same machine.
+
+| Outcome | Metric | How it is measured | Gate | Rows set by |
+|---|---|---|---|---|
+| No Java object per cell | bytes allocated per row | `ThreadMXBean.getThreadAllocatedBytes` around the run, on the run's thread (Q4 keeps the whole run there); no product hook | pin + 10% | P0 (JDBC baseline), P2 (ADBC) |
+| Few copies | bytes allocated per byte of response | the same counter divided by the response's length | pin + 10% | P0, P6 |
+| Memory bounded by a batch | 10M rows served with the heap capped | `-Xmx256m` | pass or fail | P0 |
+| Speed | lite's route time divided by DuckDB's own Arrow export time | both in the same job, median of 5; the reference is duckdb-python with pyarrow (already pinned in `tools/python`), then lite's own ADBC pull with no writer once P2 lands | pin x 1.15 | P0 (today about 6x), P2 (target 1.3x or less) |
+| Time to first byte | first byte of a 10-row answer divided by the raw JDBC read of the same rows | same job, median of 50 | pin x 1.15 | P0 |
+| Back pressure | heap while a client reads at 1 MB/s | a slow reader | stays under the cap | P0 |
+| Concurrency | 8 clients at once: total time divided by 8 times one client's time | same job | pin x 1.15 | P0 |
+| No value converted | columns the conformer touched | an exact count the conformer reports | 0, exact | P3 |
+| Same answer | values pyarrow reads equal the JDBC route's, over the stress dataset | `core/src/test/python/arrow_matches_rows.py` | equal | P0, then every phase |
+| Lean SQL | the product's SQL size pins | existing | unchanged | existing |
+
+**The stress dataset.** Generated by the database from a statement in the test, no data file: 1M rows on every pull
+request, 10M nightly. One column of each Arrow type the plan's slots map to, nulls in each, decimal extremes at each
+declared scale, timestamps at both ends of their range (9999-12-31 in a microsecond column), NaN and the infinities,
+empty and wide text, a list, a struct and a tagged column.
+
+**Where it runs.**
+- Every pull request and push to `main`: a `perf` lane in `.github/workflows/gates-run.yml` on the Linux x86_64
+  runner, at 1M rows, with a budget of 10 minutes to be confirmed when built. Timed rows run only there
+  (`ci-linux-only`): the macOS runner has 3 vCPU and 7 GB, and its timings would gate on noise. Exact counts and
+  pass-or-fail rows run on every operating system.
+- Nightly (the existing `23 6 * * *` run): 10M rows, the concurrency and slow-reader rows, and a JFR profile kept as
+  an artifact (`-Dseam.jfr`).
+- Cloud databases (Snowflake, Databricks): CI holds no credentials ("a CI workflow for them is not built",
+  `gates/BUILD.bazel`), so their rows run in the database lanes at each phase's milestone and are recorded in the
+  targets file as lane rows, each with its date and commit.
+
+**What CI shows.** Each run writes a table to the job summary, the target beside the measured number, and keeps a
+JSON scorecard as an artifact. A row worse than its gate fails the lane and names the outcome it diverges from. A row
+better than its pin by more than 15% does not fail; it prints the pin to move, which moves in the next commit.
+
+**The targets file** (`perf/arrow-scorecard.tsv`, path to settle): one row per outcome, giving its metric, its pin,
+its gate, the phase that set it, the date and the commit. A pin moves toward better with a dated line, watched by
+`tools/guards/shrink_only.py` as the other pins are. It moves toward worse only on the user's word.
+
+**Black box first.** The timed rows are measured at the HTTP boundary, so the same harness answers spike S4 (the JDK
+server against Jetty) and later measures the Rust port's exec, with no change to the harness.
+
+## 4. The phases
+
+Each phase lands as its own pull request, with an independent audit of its diff, the full round, and the database
+lanes it can touch (AGENTS.md, the fast setup). A phase is DONE only when every line of its DONE WHEN holds,
+including its scorecard rows (section 3) at their targets and pinned.
+
+### P0. Stream the answer lite already writes (JDBC, no new dependency)
+
+1. **The scorecard, checked in** (section 3). It grows from `//core:seam_benchmark`
+   (`core/src/test/java/com/legend/exec/SeamBenchmark.java`): an HTTP round trip over loopback, the stress dataset,
+   the allocation counter, the heap cap, the slow reader and the concurrent clients; the targets file; the `perf`
+   lane; today's numbers as its first rows.
+2. **The server's threads.** Replace `setExecutor(null)` with a bounded pool of platform threads. Before that, read
+   every handler's shared state (`LiteV1Api.Models`, `QueryLog`, `PureLspServer`, the mounts) for thread safety and
+   list what it found.
+3. **How a streamed body crosses the route seam.** Today every route returns `LiteV1Api.Answer`, a record holding one
+   `byte[]`, and legend-engine's routes sit behind the edge's `LegendHttpServer$Routes` hook. A body that writes
+   itself (a callback on `Answer`) is a function-typed field, which the one-seam rule counts as a hook. The streamed
+   answer is therefore data the server's one call site runs (what to run and in which format), never a callback. This
+   item is designed and audited first, with `OneSeamLedgerTest` and `HookRulingTest` green and unchanged.
+4. **Stream lite's `query/run` in Arrow.** `LiteV1Planning.queryRun` writes each batch to the response as it arrives
+   (chunked). The 200 and its headers (`Legend-Execution-Id`) go when the first batch, or the end, is ready, so a
+   planning or statement error before it keeps its typed status.
+5. **Stream legend-engine's `ARROW_IPC`.** `PureV1Routes.executeArrow` writes one zstd frame whose header carries no
+   content size, then one raw block per batch (128 KiB at most a block), then the last block: the streamed frame
+   D57 (18) named. The header change is a change of legend-engine's door's output bytes, ruled by the user
+   2026-12-07 (decision 7). `HostAnswers.arrowAnswer` is left as it is: it answers base64 through a C entry and a WebAssembly
+   export, with no response to stream.
+6. **A failure after the 200** (decision 4, ruled 2026-12-07): the response is aborted without its terminal chunk, so
+   no reader takes a partial stream for a whole one. The typed error in a JSON trailer comes with the native protocol.
+7. **Optional, each the user's go** (GATES 2026-11-01, item 6, "named, not built"): `ArrowWriter`'s buffers reused
+   across batches; batches without boxing; a numeric timestamp carrier. Each lowers the 7.0 s that every JDBC
+   database keeps.
+
+DONE WHEN: 10M rows are served as Arrow with the heap capped at 256 MB; the IPC stream equals today's for every Arrow
+test (`//core:arrow_writer_test`, the E8 fixtures, `LiteV1PlanningTest.queryRunInArrow`,
+`//engine-client:lite_api_server_test`); a planted failure mid-stream leaves no terminal chunk; two concurrent
+requests overlap in time; the `perf` lane runs on every pull request with today's baseline pinned, and a planted
+regression (a deliberate extra copy per batch) turns it red.
+
+### P1. Spikes (measure only; run in parallel; nothing lands)
+
+| Spike | Question | Pass |
+|---|---|---|
+| S1 | Does the pinned DuckDB library (`duckdb_jdbc` 1.5.6.0's native entry) export an ADBC driver entry, and does a 12-function FFM binding stream `ArrowArrayStream` batches with correct release? | The entry is found; 10M x 5 to IPC bytes in 1.5 s or less; pyarrow reads values equal to the JDBC route; no leak under Native Memory Tracking |
+| S2 | Can `Batch` expose its representation through an accessor in `//core:result` (buffers as `ByteBuffer`, no FFM type) whose Arrow-backed implementation lives exec-side? `//core:result` compiles into `//wasm:planner` (TeaVM) and `//native:compiler`, and the 2026-10-26 ruling keeps an Arrow-backed batch out of both | Both build, with no Arrow-backed class reachable in either; the exec-side implementation passes `//core:arrow_writer_test` |
+| S3 | Where do FFM downcalls live under `REFLECTION_BANNED`? Build `//adbc` outside the judged jars; exec's glue in `com.legend.exec` (`core/src/main/adbc`, MongoDB's shape) calls it through plain methods | `//core:guardrails` and `//compatibility/test-runner:guardrails` green, every guard edit listed with its reason |
+| S4 | What does Jetty save? Serve 515 MB from off-heap memory through (a) the JDK server, chunked, with heap copies, and (b) a Jetty 12 core `Handler`; 1 and 8 clients on loopback. Also Jetty's jar route: `http_jar` for jetty-server, -http, -io, -util and slf4j-api under `CompileOnlyTest` and `ClasspathTest` | CPU seconds and wall time for both; a recommendation with the numbers |
+| S5 | Can one DuckDB database (a held or named in-memory one) be reached through JDBC and through FFM at once? | Yes, or a held database's route is all-JDBC or all-ADBC, written down |
+| S6 | Does the Snowflake ADBC driver (Go) run inside the JVM through FFM? Signal handling, rows per second at 10M rows, process resident memory | Loads and runs; rows/s measured against 2.0M (JDBC, 8 threads) and 1.84M (ADBC via JNI) |
+
+DONE WHEN: every spike's result is a `docs/GATES.md` entry with its numbers, and the user has ruled decisions 1 and 3
+(decision 2 is ruled before P0; S4's numbers decide whether P6 builds Jetty at all).
+
+### P2. DuckDB over ADBC, end to end
+
+1. **The binding** (where decision 3 puts it): the ADBC C API's database, connection and statement functions,
+   `ArrowArrayStream.get_schema` and `get_next`, each array's `release`. The driver is loaded from a pinned
+   artifact whose hash a guard checks.
+2. **The connector and its statements**, in `com.legend.exec`, MongoDB's shape (`core/src/main/mongodb`): an
+   `AdbcStatements` implementing every `Statements` method DuckDB's lanes use, among them `rows`, `query`, `update`,
+   `execute`, `inTransaction`, `columns`, `describe`, `reportedRows`, `inSnapshot` and `readsFile`. A method it cannot
+   do is refused by name, and then the route is not offered for that database.
+3. **Parameters** bound as one row of an `ArrowArray`, typed by their declared Pure types (decision D1 of the goals).
+4. **The Arrow-backed batch** (as decision 1 rules): `ArrowWriter` frames such a batch's buffers as they are.
+   `//arrow_ipc` gains a record-batch header written from buffer lengths alone, so the body is never copied.
+5. **The route** is the connection's: a field of its connection data, read where the session is opened. JDBC stays
+   the default.
+6. **Guards** (G9: a new module unseen by the old guards is not thereby compliant):
+   - FFM (`java.lang.foreign`) only in the named module(s);
+   - one ADBC send point, taking `PlannedSql`, each act inside `RunScope.statement`;
+   - a recording witness that the statements sent over ADBC are the plan's texts in the plan's order (the twin of
+     `SentStatementsAreThePlansTest`);
+   - the new sources among `JdbcSurfaceCensusTest`'s roots, or a census of their own;
+   - the native driver artifacts pinned by hash, with a closure test.
+
+DONE WHEN: `//pct:pct_duckdb`, PCT channel B on DuckDB and `//spec:corpus_duckdb` run over ADBC at the same counts
+as over JDBC; the scorecard's nightly run serves 10M x 5 in 1.5 s or less; the pyarrow oracle (`arrow_matches_rows.py`) reads equal
+values; every guard edit is a dated row (section 6).
+
+### P3. The writers read Arrow
+
+1. **Each slot's Arrow type ruled** (decision 5, register S125): the schema the conformer checks against.
+2. **The conformer**: one schema check per query; relabel (`legend.*` field metadata); refuse by name. Layout pinned
+   by driver options and session statements, for example DuckDB's `arrow_output_version`,
+   `arrow_lossless_conversion` and `produce_arrow_string_view=false`.
+3. **JSON and CSV** read batches through typed accessors (`getLong`, `isNull`, a text view), no boxing; their output
+   byte-identical to today's.
+
+DONE WHEN: `JsonRowsWriter` and `CsvWriter` outputs are byte-identical on every lane; `WriterCarriageGuardTest`'s
+rows are unchanged or each moved with a dated row; each query's count of columns the conformer touched is reported
+(target 0).
+
+### P4. Snowflake over ADBC
+
+1. `adbc.snowflake.sql.client_option.use_high_precision=true` as connection data (with it off, a scaled number
+   arrives as float64, which is lossy).
+2. The timestamp unit per slot; the Arrow type of an Integer column held as `NUMBER(38,0)` (decision 6).
+3. A concurrency test: twice the core count of slow queries at once, no stall.
+
+DONE WHEN: `//pct:pct_snowflake` and channel B on Snowflake at JDBC's counts; a rate at 10M rows set from S6 (for
+reference: lite's JDBC route today 0.81M rows/s, ADBC through JNI 1.84M; the 2.0M of JDBC on 8 threads is a route Q4
+rules out); no float64 column for a decimal slot.
+
+### P5. Databricks, Postgres, then the rest
+
+- **Databricks**: the Statement Execution API's `ARROW_STREAM` with `EXTERNAL_LINKS`, its chunks spliced into one
+  stream (an IPC header reader in `//arrow_ipc`, refusing differing schemas by name), or the Databricks ADBC driver
+  once mature. Presigned URLs never leave lite.
+- **Postgres** over ADBC: the driver takes `$1` placeholders, so the dialect writes them from connection data.
+- **SingleStore**: not started until its ADBC driver is released.
+
+### P6. Jetty, and the conformance suite shared with the Rust port
+
+- **Jetty 12** only if S4 measured a gap the user accepts, in its own module, behind `ResultSink`.
+- **The conformance suite**: golden Arrow files per query and database; schema bytes compared exactly, then the
+  concatenated column values (batch boundaries differ); the same SQL corpus diff in the same CI job.
+
+## 5. Decisions for the user (asked one at a time, at the phase that needs each)
+
+| # | Decision | Recommendation | Needed before |
+|---|---|---|---|
+| 1 | How Arrow buffers reach the writers, and whether an Arrow route may become a connection's default (the 2026-10-26 ruling said "never in the compiler or the native image, never the default") | An accessor on `Batch`, its Arrow-backed implementation exec-side, no second sink; a database switches to its Arrow route once its lanes pass at JDBC's counts (lifts "never the default" only) | P2 |
+| 2 | Jetty now, or after spike S4's measurement | **RULED 2026-12-07** (the user chose "JDK server now, Jetty after S4"): P0 streams on the JDK server; Jetty lands in P6 only if S4 measures a gap worth a new jar | P0 |
+| 3 | Where FFM downcalls live, given `REFLECTION_BANNED` ("no pardons") | A driver module outside the judged jars, with guards of its own (S3) | P2 |
+| 4 | A failure after the 200 | **RULED 2026-12-07** (the user chose "Abort now, trailer later"): abort without the terminal chunk now; the native protocol draft's JSON trailer after the end marker when that protocol is built | end of P0 |
+| 5 | The timestamp unit | The slot's unit, us or ns (register S125 settled with it) | P3 |
+| 6 | The Arrow type of a Snowflake Integer column (`NUMBER(38,0)`) | Measured in S6, then put with the two answers | P4 |
+| 7 | legend-engine's `ARROW_IPC` frame header drops its content size (upstream's frame has none) | **RULED 2026-12-07** (the user chose "Yes, drop the size"): the IPC inside is unchanged, and the header then matches upstream's shape | P0 item 5 |
+
+## 6. Guard edits this plan expects (each a dated row; who may move it)
+
+| Guard | Edit | Moved by |
+|---|---|---|
+| `tools/deps/core-layers.txt`, `CoreLayeringTest` | a line for each new `//core` library, or a `not_layers` entry with its reason (as `mongodb_connector`) | the plan item that allows it |
+| `OneSeamLedgerTest`, `HookRulingTest` (P0) | none: P0's streamed answer is data the server runs, never a callback (P0 item 3) | the user's word only |
+| `JavaEvalLedgerTest` server register (P0) | a row for each new file in `server/` | a dated note |
+| `ArchitectureTest.EXEC_MAY_REACH` | will grow under decision 3's recommendation: exec's glue reaches the binding's `com.legend.*` package | a dated note |
+| `ArchitectureTest` `SESSION_SEAM`; `execPluginsAreExecClasses`; `ServiceLoaderSitesTest.PROVIDERS` (shrink-only watched) | `AdbcStatements`; the ADBC connector as a provider | a dated note |
+| `SystemArchitectureTest.PRODUCT_LIBRARIES` | the connector's library | a dated note |
+| `JavaEvalLedgerTest` `EXEC_CLASSES`, `RESULT_CLASSES`, the server register | each new file in `exec/`, `result/`, `server/` | a dated note with its tenet argument |
+| `WriterCarriageGuardTest.REGISTERED` | each vocabulary hit of a new or changed writer | a dated note |
+| `CodeShapeGuardrailTest.MUTABLE_FIELD_ALLOWLIST` | each new writer cursor | a dated note |
+| `CoreClosureTest.DRIVER_JARS` | only if a jar joins `//core:drivers` | the same change, with its reason |
+| `OneSeamLedgerTest`, `SystemArchitectureTest` `CALLER_INTERFACES` | none, if decision 1 goes as recommended (no new hook, no new caller interface) | the user's word only |
+| `CoreContractLedgerTest` | none, unless the test runner or compatibility calls a new core member | the user's word |
+| `tools/deps/jars_table.bzl` | Jetty's five jars, only after decision 2 | a reviewed edit with its reason |
+| New guards | FFM confined; one ADBC send point; the ADBC sent-statements witness; native driver artifacts pinned | new, each with a planted violator that bites |
+
+## 7. Coordination
+
+`docs/IN_FLIGHT.md` is stale (its newest line is 2026-11-08). Live branches that touch this plan's files, on
+2026-12-06:
+
+- `worktree-rust-port-phase0`: `result/Batch.java` (a non-carrier cell raises a `DataError`),
+  `result/JsonRowsWriter.java` (the `[` deferred to the first batch), `tools/deps/core-layers.txt`.
+- `origin/claude/spike-datetime-precision-f4703r`: `exec/JdbcDecode.java`, `exec/PlanRunner.java`,
+  `result/RowDecode.java` (a plan fact `ExecutionPlan.DateDigits`, which decision 5 should read).
+- `product-fixes-f4703r`, `build-noplantext-v2`, the step-8 branches: `core/BUILD.bazel` and `core-layers.txt` only.
+
+The Rust port keeps exec and the HTTP server in Java in its first iteration (`docs/rust-port/ROADMAP.md` on
+`worktree-rust-port-phase0`), so P0-P5 do not collide with it; P6's conformance suite is where the two meet.
+
+## 8. Sources
+
+- The design: https://claude.ai/artifact/KTYzYKBBUWs4KAaCXBCvo3 (2026-12-06).
+- Measurements: `docs/GATES.md`, 2026-11-01 (items 1, 10, 11), 2026-10-18 (the §8 measurement);
+  `docs/WAREHOUSE_FFM_HOMEWORK_2026_09_26.md` (an FFM call about 8 ns on the JVM, 2.3 us in a native image).
+- Rulings: `docs/GOALS_OF_RECORD_2026_11_07.md`; `docs/PLAN_AND_RESULT_MODEL_2026_10_18.md` §6;
+  `docs/RESULT_BOUNDARY_PROGRAM_2026_10_26.md` R8, R9, §2, §8 item 4; `docs/RESULTS_AND_RENDERERS_2026_10_22.md`
+  D1-D5; `docs/TENET_CHARTER.md` A3; `docs/SEMANTICS_REGISTER.md` S125, S181, S306;
+  `docs/result-boundary-homework/DECISIONS_LOG.md` D55-D57, D72.
+- Drafts that inform without deciding: `docs/NATIVE_PROTOCOL_DESIGN_2026_11_11.md`.
+- Code read: `exec/PlanRunner.java`, `result/{Batch,Batcher,ArrowWriter,JsonRowsWriter,Output,ResultSink}.java`,
+  `server/{LegendHttpServer,LiteV1Api,LiteV1Planning}.java`, `edge/{PureV1Routes,HostAnswers}.java`, `arrow_ipc/`,
+  `warehouse/src/main/java/com/legend/warehouse/server/duck/`, and the guards named in section 6.
