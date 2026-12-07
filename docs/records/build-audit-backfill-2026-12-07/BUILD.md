@@ -11,11 +11,11 @@ Both are on `claude/c07-wip-z7trsb`.
 **Numbers.**
 - Pins moved up: **none**.
 - Pins moved down, each dated in the code:
-  - `CoreContractLedgerTest.CONTRACT_MEMBERS` 1,398 -> 1,397 (item D).
+  - `CoreContractLedgerTest.CONTRACT_MEMBERS` 1,398 -> 1,396 (item D).
   - `MinimalCorpusTest.PAGE_VERDICTS["page-keys-unmappable"]` 1 -> 0 (item C).
 - New hooks, flags, call sites, "what am I" methods: **none**.
 - New `default ->` arms: **none**.
-- New broad catches: **none**. Item B splits one existing catch into two, so that the session is outside both.
+- New broad catches: **none**. `ServiceTestRunner` keeps its 4.
 
 ## 1. The items
 
@@ -27,15 +27,26 @@ result depended on call order:
 - `withJudges({HOST}).withJudgeMode(DATABASE)` was refused.
 
 **What was done.**
-- `withJudges` no longer touches the options' judge. The constructor refuses a judge outside the door's set by name,
-  in either order, as it did before #158.
-- A door names its judge where it makes its options:
-  - `EngineProjectAudience.options` names HOST, as before #158.
-  - `EdgeProgram.upstream` (test code) takes its door's own judge, `DOOR.judge(null)`. Before #158 it named HOST; in
-    #158 it took the lane's judge, replaced silently.
-- The stale "no door names a mode besides it" text is gone with the override. The javadocs the audit named are true
-  again: `HarnessDoor.dressed` ("Refused by name here"), `PlanningOptions`' `@param judges`, and
-  `ExecuteOptions.withJudges`.
+- `PlanningOptions` now tells a judge asked for (`withJudgeMode`) apart from none asked for: its stored judge is
+  `@Nullable`.
+- A judge asked for is never replaced. It is refused by name where the door does not allow it, in either order: by the
+  constructor, as before #158.
+- Options that asked for none take the door's own (`PlanningOptions.judgeMode()`):
+  - the one judge of a door that allows one;
+  - BOTH, the product's default, where the door allows several.
+- `ExecuteOptions`' base constructor asks for none. `NONE` still judges BOTH where nothing narrows the door.
+- `EngineProjectAudience.options` asks for no judge and gets HOST from its one allowed judge. So no door names a mode
+  besides its allowed set.
+  - First tried: restoring `withJudgeMode(HOST)` there, as before #158. The one-seam scoreboard refused it as a new flag
+    door: M6 went 47 -> 48, and its rows are up only on the user's word.
+- `EdgeProgram.upstream` (test code) passes `ExecuteOptions.NONE` and takes its door's own judge. In #158 it passed
+  the lane's judge, which was replaced silently.
+- The javadocs the audit named are true again: `HarnessDoor.dressed` ("Refused by name here"), `PlanningOptions`'
+  `@param judges`, and `ExecuteOptions.withJudges`.
+- A choice the auditor may question: `judgeMode()` reads the door's allowed set, `judges.size() == 1`. That is the
+  audit's Q3 ("a branch on door-given data inside `testplan`"), kept where the data lives.
+  - The alternative: `withJudges(allowed, own)`, the door handing its own judge, `HarnessDoor.judge`. It changes a
+    signature that three guards pin by name.
 
 **Tests.**
 - `HostOnlyCompatibilityTest.theOptionsHoldTheJudgesTheirDoorAllows`: the other order is refused too.
@@ -47,16 +58,17 @@ result depended on call order:
 ### B. A catch that covered too much (#159; `ServiceTestRunner.runOne`)
 
 **What was done.**
-- `opener.open()` and `shared(rt.data())` are back outside the test's catch. A session that does not open, or a shared
-  seed that fails, propagates to the runner's harness wording (`harness: <exception>`), as before B1a.
-- The admission and the effect scan stay worded as the test's `execute:` failure (B1a's N6). They have a catch of
-  their own, and both catches call one helper, `executeFailed`.
+- A session that does not open (`opener.open()`), or a shared seed that fails (`shared(rt.data())`), is rethrown from
+  the test's one catch and propagates to the runner's harness wording (`harness: <exception>`), as before B1a.
+- The admission and the effect scan stay worded as the test's `execute:` failure (B1a's N6).
+- First tried: a second catch for the admission. The broad-catch pin refused it (`ServiceTestRunner` 5 > 4). So there is
+  one catch, and a local `opening` marks the session's step.
 
 **Test.** `ServiceTestUnjudgedAssertionTest.aSessionThatDoesNotOpenIsTheHarnessesFailure_neverTheTestsExecute`.
 
 **Answers moved:** none.
 
-**Code growth:** +10 lines of main code for the helper and the second catch.
+**Code growth:** +8 lines of main code: the `opening` marker and the rethrow.
 
 ### C. A referee page that passed on membership alone (#155; `RefereeVerify.pageVerdict`)
 
@@ -69,16 +81,24 @@ result depended on call order:
 
 **Test.** `RefereeVerifyNormTest.aSortedPageWhoseKeysAreNotItsColumnsIsRefusedByName`.
 
-**The verdict that moves:** RESULT-C.
+**The verdict that moves:** `meta::relational::tests::query::paginate::testPaginatedByVendor`, on both corpus lanes.
+- Before: PASS. Its assert is on legend-engine's SQL text of `Person.all()->sortBy(firstName)->paginated(1,4)`, and the
+  referee judged the replayed page by membership (`page-keys-unmappable`, the ceiling's one).
+- After: FAIL. The oracle declines: "a page of a sorted input whose sort keys are not columns of its output: which rows
+  the page holds is defined, and the referee cannot tell which". So the text assert fails.
+- The fail rosters take it, with the written reason in `docs/GATES.md`.
 
 ### D. A new reach paid for by a pin that went up (#157; `ProductStatements.handleRefused`)
 
 **What was done.**
-- The side's planner, `SidePlanner.staged`, now refuses a handle itself, with the same product wording.
-  `SidePlanner.staged` is already in the contract, and the test runner is its one caller.
+- The side's planner, `SidePlanner.staged`, now refuses a handle itself, with the same product wording:
+  `ProductStatements.notAHandle`, package-private, applied where `staged` hands back an unplanned kind.
+  - `SidePlanner.staged` is already in the contract, and the test runner is its one caller.
+  - `SidePlanner`'s line count holds. It is in the one-equality ledger's count, whose first cut went 5 lines over.
 - `ProductStatements.handleRefused` is package-private again.
 - `BodyDriver.answer`'s handle arm cannot be reached now. It throws an `IllegalStateException` that says so.
-- `CoreContractLedgerTest` count 9: 1,398 -> 1,397, dated.
+- `CoreContractLedgerTest` count 9: 1,398 -> 1,396, dated. Two members went: `handleRefused`, and
+  `Prepared$Handle#type()`, which the test runner no longer reads.
 - #157's record lines are corrected with dated notes in `docs/records/build-piece2b-2026-12-06/BUILD.md`:
   "pins moved up: none" and "the reach shrank".
 
@@ -182,7 +202,7 @@ The body: `{| assert(m::P.all()->filter(p|$p.id == 1)->from(m::M, m::RT.runtimeV
 
 | Pin | Before | After |
 |---|---|---|
-| `CoreContractLedgerTest.CONTRACT_MEMBERS` | 1,398 | 1,397 (D, dated) |
+| `CoreContractLedgerTest.CONTRACT_MEMBERS` | 1,398 | 1,396 (D, dated) |
 | `MinimalCorpusTest.PAGE_VERDICTS` page-keys-unmappable | 1 | 0 (C, dated) |
 
 No pin moved up.
