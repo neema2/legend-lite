@@ -188,6 +188,8 @@ Goal 2, the one-seam guard (calls from outside a hook's place / flags / hook typ
 | + PlanStyle (built, on B1a) | 164 | 4 | 22 | 48 / 17 |
 | B1b (built, on B1a, without PlanStyle) | 140 | 4 | 22 | 64 / 34 (20 of them PlanStyle's) |
 
+**The 140, site by site (2026-12-07, measure only; the user: "How are we doing any real work to burn down the 140/4/22 if we don't know what they even are?"):** `docs/records/one-seam-map-2026-12-07/MAP.md` on `claude/map-one-seam-f4703r` (770808e4), every call from outside a hook's place on B1b's head, read at its caller. DELETE 49, MOVE 22, a RULING 69 (six questions); 64 sites no roadmap step covered. Goal 2's builds are picked from its groups from here on, each with the number the guard reads after it. The orchestrator's lapse: until then goal 2's builds were chosen from the list of record's themes, and the guard was read as a scoreboard only.
+
 The three together are measured once B1b merges PlanStyle's head. Expected from the ledgers' rows: 12 edition reads left outside the compiler, every one a door or its rows naming the code's edition (`Compiler` and `server.LiteV1Planning` lite's, `edge.*` legend-engine's and legend-pure's) -- nothing after the type-checker reads the edition. The 140 left are not yet mapped to roadmap steps (a gap: the guard's own report gives the list).
 
 Goal 3, the census's eight steps: 2, 3 (but F9a, F9b, F10a), 4 and 6's first part are on `main`; 1 is folded into every step; 5, 6's rest, 7 and 8 remain, with B3.
