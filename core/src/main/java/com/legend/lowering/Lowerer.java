@@ -1587,10 +1587,10 @@ public final class Lowerer {
             // a CLASS-typed collection VALUE in relation position (batch 76:
             // range->map->zip feeding project): the relation of its
             // elements' layout fields, in list order
-            // zip AT ROW POSITION: a join on the row number (CollectionRelations.zipRows —
-            // plain SQL on every target), never the list vocabulary
+            // zip AT ROW POSITION: its pairs exploded (the join on the row number it was, zipRows, was reached by no
+            // test or query and deleted: decision 22 of 2026-12-07, the determinism build)
             case TypedNativeCall z when CollectionRelations.zipCall(z) && CollectionRelations.rowArms(z) ->
-                    CollectionRelations.zipRelation(this, z);
+                    CollectionRelations.explode(this, z);
             case TypedSpec cv when CollectionRelations.classValued(this, cv) ->
                     CollectionRelations.explode(this, cv);
 
