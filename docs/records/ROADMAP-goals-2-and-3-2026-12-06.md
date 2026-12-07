@@ -88,7 +88,7 @@ PR #157 (A2, piece 2(b)) merged as bd53fe44 at ~22:18Z on the user's word, with 
 
 | # | Step | Goal | Done means | Size | Where |
 |---|---|---|---|---|---|
-| A1 | **Two judges for lite's own tests, fallbacks into refusals** (census steps 2 and 3) | 3 | All five of: <br>(1) lite's own tests run under BOTH judges by default; <br>(2) `//core:core_tests_judges` deleted; <br>(3) the fallbacks F9, F10a, F7, F14, F2 each refuse by name; <br>(4) channel B on H2 and Postgres held inside existing CI jobs (no new job); <br>(5) every moved answer brought to the user | S-M | `claude/build-both-judges-f4703r` |
+| A1 | **Two judges for lite's own tests, fallbacks into refusals** (ON MAIN: PR #158 merged as 3b336f7c at the user's word, 2026-12-07 ~00:35Z, on head 8ea1b8ca: CI 56 green, every database lane and the heavy round clean; F9a, F9b and F10a still the user's to rule) (census steps 2 and 3) | 3 | All five of: <br>(1) lite's own tests run under BOTH judges by default; <br>(2) `//core:core_tests_judges` deleted; <br>(3) the fallbacks F9, F10a, F7, F14, F2 each refuse by name; <br>(4) channel B on H2 and Postgres held inside existing CI jobs (no new job); <br>(5) every moved answer brought to the user | S-M | `claude/build-both-judges-f4703r` |
 | A2 | **Piece 2(b): the planner stops asking "is this a test?"** (census step 4) (PR #157; the user's word to land it, ~19:50Z; its rows ruled and numbered S486, then CI, then merge) | 2 and 3 | The planner's test questions (`answersAsATest` and the rest) are deleted, each replaced by one rule for every program (the user's decisions 1, 1b, 3); the target reads (`ownsItsTarget`, `catalogPreloaded`) move to B3 with the preload's product caller (scope cut, 2026-12-06). `execute()` returns Pure's whole Result: values and activities (decision 2). A print's answer is refused where it is read, with the corpus unchanged (decision 4). The moved answers go to the user; one of them is item 28, already ruled (S462, 2026-12-03: Pure's false) | L | `claude/build-piece2b-f4703r` |
 | A3 | **The referee's first leniencies** (ON MAIN: PR #155 merged as 99f02ac7 at the user's word, 2026-12-06 ~19:50Z) (census step 6, first part; piece 3(b) begins) | 3 | L4 is compared by type inside the referee. L4n is final: S484, with legend-engine asked about the three text Booleans. L9 follows the sort rule. L3 and the dead code are deleted. Nothing changes in the product for the referee | M | `claude/build-referee-f4703r` |
 
@@ -147,6 +147,8 @@ What the spikes found in the product (to `FOLLOW-UPS-ALL.md`; each posted to the
 - 2B: a connection's H2 setup text written by the product's own dialects (PR #153).
 - A3: the referee's first leniencies (PR #155, 99f02ac7; main's CI at 99f02ac7 55/55 green, read 21:51Z).
 - Step 0: the one-seam guard pinned (PR #156, 0d595e79): calls from outside a hook's place 166, flags 4, hook types 22.
+- A2: the planner stops asking "is this a test?" (PR #157, bd53fe44; every lane and the heavy round on main bd53fe44 clean).
+- A1: two judges for lite's own tests, fallbacks into refusals (PR #158, 3b336f7c; every lane and the heavy round on its head 8ea1b8ca clean).
 
 ## Not in these goals, and parked
 
