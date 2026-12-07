@@ -648,7 +648,6 @@ class UpstreamPrintsTest {
                     }
                     assertTrue(p.oneValue(), "the print is of one value: " + p);
                     List<com.legend.executionplan.ExecutionPlan.Column> columns = switch (p.operand()) {
-                        case com.legend.testexecutionplan.TestPlan.Side.FusedCell f -> f.columns();
                         case com.legend.testexecutionplan.TestPlan.Side.Rows r -> r.result().columns();
                         default -> throw new AssertionError("an operand of a kind this test does not empty: " + p);
                     };
@@ -664,8 +663,8 @@ class UpstreamPrintsTest {
                 verdicts.add(new com.legend.testexecutionplan.TestPlan.Verdict(v.id(), v.name(), v.arm(), base,
                         v.wrapper(), v.message(), v.raises(), v.host(), v.inner()));
             }
-            steps.add(new com.legend.testexecutionplan.TestPlan.Verdicts(verdicts, group.fused(), group.savepoint(),
-                    group.roots(), group.layout()));
+            steps.add(new com.legend.testexecutionplan.TestPlan.Verdicts(verdicts, group.savepoint(),
+                    group.roots()));
         }
         assertEquals(1, printed, "one printed side");
         return new com.legend.testexecutionplan.TestPlan(plan.parameters(), steps, plan.judge(),
