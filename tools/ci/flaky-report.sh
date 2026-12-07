@@ -9,7 +9,9 @@ out=$1
 job=$2
 ledger=${RUNNER_TEMP:-/tmp}/flaky.tsv
 : > "$ledger"
-grep -oE '^(//|@)[^ ]+ +FLAKY' "$out" | awk '{print $1}' | sort -u | while read -r t; do
+# no FLAKY line is the usual case: grep's exit 1 then is not a failure (the third phase-1 trial, 2026-12-07: every green
+# job went red on it, under pipefail)
+{ grep -oE '^(//|@)[^ ]+ +FLAKY' "$out" || true; } | awk '{print $1}' | sort -u | while read -r t; do
   printf '%s\t%s\t%s\n' "$(date -u +%Y-%m-%d)" "$job" "$t" >> "$ledger"
   echo "::warning ::FLAKY (passed on its second try): $t"
 done
