@@ -85,6 +85,19 @@ The orchestrator keeps it. A step's state changes here in the commit that change
   un-fuse (a pin up); an assert answers Boolean true as a planned constant; H3 recorded as a raise; a branch side's
   lets as program lets; the per-assert verdict road the next spike.
 
+- **The user's rulings of 2026-12-07 ~03:45Z** (on the plain-English list, by its sections):
+  - #161, PlanStyle deleted: "I'm good with PlanStyle delete". Its six items are ruled, S362's wording and the
+    two-connection refusal included. The merge itself still waits for the user's word once CI, the lanes and the heavy
+    round are clean.
+  - F3: "yes, but first any downside?" Option (c), once its downsides are answered.
+  - The referee: "1/2/3 accepted, 4/5 don't fully understand". Items 4 and 5 are re-explained.
+  - PCT 6-10: "good with all, but first any downside?"
+  - Instances: 13 "okay", 14 "yes", 15 "okay", 16 "okay". 12 asked: "I thought we generated an id for objects in
+    the db?" Answered: lite mints an id for objects the program builds (S111), never for objects a mapping builds
+    from a store's rows.
+  - 17, the speed guards: "okay if useful".
+  - Still open: F3's and PCT's downsides, referee 4-5, 12, and 18-28.
+
 ## What "done" means for each goal
 
 - **Goal 2 is done** when behaviour differs by who is asking (lite, legend-pure, legend-engine, a door, a harness) only at the allowed places, ruled once by the user, and nowhere else. The allowed places are the close-out plan's section 3:
