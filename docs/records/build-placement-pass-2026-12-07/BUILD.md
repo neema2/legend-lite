@@ -413,3 +413,46 @@ commit with `:edge` added locally.
   rules; every other guard is green.
 
 Both relational corpora and their rosters exact; door parity on DuckDB, H2 and PCT green.
+
+## Option (b): the function-keyed cross-type answer (2026-12-07, the orchestrator's ruling under decision 11)
+
+Ruling (a) is dropped: it would have been a ruled exception to invariant 2.1. The cross-type answer outside a store query
+is a fact of the door's comparison function, read by the pass by the function's id, and no edition is named.
+- `compiler.spec.edition.CrossTypesAsPure` (new, core): legend-pure's answer for a comparison across types, `inQuery` and
+  `inBody`, moved whole from the edge's `PureCrossTypes`, which now delegates to it (its `inQuery`, `inBody` and
+  `atTheCall`).
+- `OutsideAStoreQuery.acrossTypesAsPure` asks `CrossTypesAsPure.inBody` for a door's comparison, `Comparisons.lites(id) !=
+  id`, a fact of the id.
+- `EditionRules.puresCrossTypes` is deleted. `NoEditionAfterTheTypeCheckerTest` is green with `RULED` empty. Its
+  one-call-away bite now calls a planted read, `compiler.spec.edition.PlantedEditionRead`, a test class.
+- `Comparisons` and `EngineEditionRows.outsideFunctions` were in the estimate and needed no change: the pass already keys
+  on the comparison families.
+- The risk test: `UpstreamTiesTest.aFunctionWrittenForAnyAnswersByTheCallsTypesAtEachCompatibilityDoor` (`u::alike(a:
+  Any, b: Any)`, `u::holds`) at legend-pure's door and legend-engine's. `PureMeaningEngineTest`'s `t::same` test
+  already held it at legend-engine's door. legend-engine's PCT door is not in the new test: it writes the program into
+  a store query, where the comparison is the database's (`1 == 1.0` true there).
+- Main code: +109/-87 (the estimate was +100/-75).
+
+Pins, all down:
+
+| Pin | From | To |
+|---|---|---|
+| OneSeamLedger CrossTypeRule | 10 | 9 |
+| Scoreboard CrossTypeRule | c(39,36,36,0,39) | c(36,13,13,0,36) |
+| Scoreboard EditionRows | 143 | 140 |
+| Scoreboard ruled total | 162 | 139 |
+| Scoreboard raw total | 312 | 306 |
+| Scoreboard method total | 309 | 283 |
+| Scoreboard layer total | 249 | 243 |
+| Flag door rows | 47 | 46 |
+| Flag doors of kind DATA | 31 | 30 |
+| EditionReadsLedger, the pass's rows | 8 | 6 |
+
+- The chain end `OutsideAStoreQuery#node` is gone.
+- In the scoreboard, deleted 1 and reclassified 22. The deletion is the pass's call into the rule. The other 22: the
+  rule's body moved from the edge to the core, so the chains through `PureCrossTypes`' private methods no longer end at
+  a method the edge implements. No decision was deleted with them.
+- The DATA-kind count fell with its row's deletion; no label moved. The guard reserves a label's count for the user's
+  word, so it is flagged.
+- `OneSeamLedgerTest`'s EditionRows measures 25, unchanged. The estimate's 25 -> 24 did not happen; the scoreboard's
+  EditionRows calls fell 143 -> 140 instead.
