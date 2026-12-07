@@ -100,7 +100,7 @@ jobs:
           echo "macos=$macos" >> "$GITHUB_OUTPUT"
           echo "windows=$windows" >> "$GITHUB_OUTPUT"
 
-  # TRIAL ONLY: the repository's Actions caches, their sizes and the limit
+  # TRIAL ONLY (2026-12-07, the CI clean sheet's cache measurement): the repository's Actions caches, their sizes
   cache-usage:
     runs-on: ubuntu-24.04
     permissions:
