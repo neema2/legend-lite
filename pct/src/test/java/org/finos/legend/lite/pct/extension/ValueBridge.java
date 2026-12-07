@@ -577,10 +577,8 @@ final class ValueBridge {
                 Object cell = answer.rows().get(r).get(i);
                 cells[r] = cell == null ? null : held(written ? cell : trimmedDates(cell), raw, column, ps);
             }
-            // EXPERIMENT: legend-pure's pivot names a pivoted column with its quotes (TestTDS.PivotColumnInfo)
-            String name = column.name().contains("__|__") ? "'" + column.name() + "'" : column.name();
-            tds.addColumn(name, type, multiplicity, cells);
-            columns.add(org.finos.legend.pure.m3.navigation.relation._Column.getColumnInstance(name, false,
+            tds.addColumn(column.name(), type, multiplicity, cells);
+            columns.add(org.finos.legend.pure.m3.navigation.relation._Column.getColumnInstance(column.name(), false,
                     type, multiplicity, null, ps));
         }
         GenericType tdsType = (GenericType) org.finos.legend.pure.m3.navigation.type.Type.wrapGenericType(
@@ -601,12 +599,7 @@ final class ValueBridge {
             case BigDecimal d when subTypeOf(raw, M3Paths.Float, ps) -> d.doubleValue();
             case Long l when subTypeOf(raw, M3Paths.Decimal, ps) -> BigDecimal.valueOf(l);
             case String json when subTypeOf(raw, M3Paths.Variant, ps) -> variant(json, ps);
-            case com.legend.values.PureDateLiteral d -> {   // EXPERIMENT: TestTDS's reader holds a date-time to the ms
-                PureDate p = DateFunctions.parsePureDate(d.canonicalText());
-                yield !p.hasHour() ? p : DateFunctions.newPureDate(p.getYear(), p.getMonth(), p.getDay(), p.getHour(),
-                        p.hasMinute() ? p.getMinute() : 0, p.hasSecond() ? p.getSecond() : 0,
-                        ((p.hasSubsecond() ? p.getSubsecond() : "") + "000").substring(0, 3));
-            }
+            case com.legend.values.PureDateLiteral d -> DateFunctions.parsePureDate(d.canonicalText());
             case Long l -> l;
             case String text -> text;
             case Boolean b -> b;
