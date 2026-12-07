@@ -345,7 +345,16 @@ final class TestRun {
                 if (row == null && wrapper != null) {
                     // a group planned with no fused statement runs its wrappers under its caller's origin (the batch's
                     // keyed verdicts as the body's: the planner-driver seam program's S3c, 2026-10-31)
-                    Rows single = Rows.read(open, wrapper, null, Map.of());
+                    Rows single;
+                    try {
+                        single = Rows.read(open, wrapper, null, Map.of());
+                    } catch (DataError e) {
+                        // a verdict's own statement the database rejects is that verdict's failure (the one-road
+                        // spike, part 3: one statement an assert): its segment judged on the rejection, the roots
+                        // before it by their rows, as a rejected fused statement's group was
+                        judges.fused(group, e);
+                        throw e;
+                    }
                     if (single.rows().size() != 1) {
                         throw new IllegalStateException(each.name() + ": the verdict statement answered "
                                 + single.rows().size() + " rows");

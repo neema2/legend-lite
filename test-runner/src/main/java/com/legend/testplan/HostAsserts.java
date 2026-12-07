@@ -644,7 +644,8 @@ final class HostAsserts implements TestDoor.Asserts {
         }
         int last = body.size() - 1;
         Planned lastPlanned = byStatement.get(last);
-        boolean answersLastVerdict = lastPlanned != null && lastPlanned.written() || at(last) != null;
+        boolean answersLastVerdict = lastPlanned != null && lastPlanned.written() || at(last) != null
+                || writtenBranch(last);
         return new TestDoor.Written(typed.withBody(out), originalOf, assertOf, answersLastVerdict, this);
     }
 
