@@ -287,9 +287,9 @@ public final class StoreResolver {
         }
         // THE EDITION PASS, once per statement, between store resolution and lowering, on every road; then its escape
         // check (the venue spike, 2026-12-07)
-        out.replaceAll(stmt -> com.legend.compiler.spec.edition.EditionPass.settle(stmt, database, flags, ctx));
-        out.forEach(com.legend.compiler.spec.edition.EditionPass::assertPlaced);
-        return out;
+        List<TypedSpec> decided = com.legend.compiler.spec.edition.EditionPass.settle(out, database, flags, ctx);
+        decided.forEach(com.legend.compiler.spec.edition.EditionPass::assertPlaced);
+        return decided;
     }
 
     /** ENGINE ON-FORM post-pass (memory milestoning-onclause-seam): a
