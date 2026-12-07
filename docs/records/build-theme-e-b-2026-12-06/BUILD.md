@@ -273,7 +273,7 @@ comments are +218 -79, net +139. Blank lines are the rest.
 | `planner/DatabaseSettled.java` (new) | +48 | +30 / +13 | The planner picks the call's function for the statement's database from `ByDatabase` | `OfTheDatabase.settle`, which read every installed edition's database rows in the planner (deleted; `OfTheDatabase` +32 -26 code, now its writer `answered` and `flagsOf`) |
 | `compiler/spec/typed/TypedSlice.java` | +12 | | A slice's Pure slice as data on it | The resolver's `puresOwn` question for a slice |
 | `compiler/spec/typed/ExecutionContext.java` | +8 | | The public reader of an execute context's flags, for the type-checker | (MUST-FIX 1's reading) |
-| Everything else | -46 | | The callers moved: the carriers' parameters deleted, the readers re-pointed | |
+| Everything else | -54 | | The callers moved (the carriers' parameters deleted, the readers re-pointed), `OfTheDatabase` +10 and `Scalars` +1 among them | |
 
 **What the growth buys, in the guards' own numbers:**
 - the edition's reads outside the compiler package: 19 -> 14 (`EditionReadsLedgerTest`);
