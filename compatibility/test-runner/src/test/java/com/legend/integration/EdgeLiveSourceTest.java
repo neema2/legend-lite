@@ -46,6 +46,9 @@ class EdgeLiveSourceTest {
                         ? lf.body() : List.of(parsed);
         var resolved = Compiler.resolveQuery(statements, new com.legend.model.ImportScope(List.of()), ctx);
         com.legend.compat.RawLedger.Recorder recorder = new com.legend.compat.RawLedger.Recorder();
+        // the referee's ledger, read from the plan the hearing hears (the referee spike of 2026-12-07)
+        com.legend.compat.PlanLedger ledger = new com.legend.compat.PlanLedger(DataStores.none(), null);
+        ledger.recordInto(recorder);
         // the compatibility edge's run: its style and its hook together (census C1, 2026-11-17)
         ExecuteOptions options = ExecuteOptions.hostJudged(DataStores.none());
         try (Connection c = DeliveryFixtures.session(PLATFORM)) {
@@ -53,8 +56,9 @@ class EdgeLiveSourceTest {
             TestExecution.runProgram(
                     com.legend.testing.EdgeDoors.PURE.typed(Compiler.queryResolved(ctx, resolved)),
                     "x::RT",
-                    SessionSource.given(TestSessions.over(c)), (name, pass, detail) -> { }, com.legend.compat.AppealRun.with(null), options,
-                    new Output.Rows(edged));
+                    SessionSource.given(TestSessions.over(c)), (name, pass, detail) -> { }, com.legend.compat.AppealRun.with(null, ledger),
+                    options, new Output.Rows(edged));
+            ledger.complete();
             assertEquals(DeliveryFixtures.ROWS, DeliveryFixtures.strings(edged));
             // no load of the payload's, so none in the ledger
             assertTrue(recorder.seeds().isEmpty(), String.valueOf(recorder.seeds()));

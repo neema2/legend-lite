@@ -46,19 +46,28 @@ public final class PlanLedger {
 
     /** Load or effect steps inside a planned branch, not recorded (a measurement: the run alone knows the arm). */
     public static final java.util.concurrent.atomic.LongAdder BRANCHED = new java.util.concurrent.atomic.LongAdder();
-    /** Plans read through their H2 twin. */
+    /** Twins planned. */
     public static final java.util.concurrent.atomic.LongAdder TWINNED = new java.util.concurrent.atomic.LongAdder();
-    /** Twins whose SQL-text asserts do not line up with the run's plan (a measurement: the run's plan read instead). */
+    /** Plans with no twin, or one whose SQL-text asserts do not line up with the run's plan: nothing recorded for them
+     *  (a measurement). */
     public static final java.util.concurrent.atomic.LongAdder UNALIGNED = new java.util.concurrent.atomic.LongAdder();
 
     private final DataStores stores;
     /** The admitted program planned for the referee's H2, or none (the harness's lane runs on H2). */
     private final @Nullable Function<TypedQuery, TestPlan> twin;
     private @Nullable RawLedger.Recorder recorder;
-    /** The test's body: the first program its door admitted. */
-    private @Nullable TypedQuery body;
-    /** A setup admitted after the body and not yet opened. */
-    private @Nullable TypedQuery setup;
+    /** The test's body's twin: the first program its door admitted, planned for the referee's H2 (or none: no twin,
+     *  or the planner refused it, which refuses the run's own plan too). */
+    private @Nullable Twin body;
+    /** A setup admitted after the body and not yet opened, with its twin. */
+    private @Nullable Twin setup;
+    private boolean bodySeen;
+
+    /** A program's twin, planned when its door admitted it -- planning is refused inside a run (the runtime wall,
+     *  {@code base.RunScope}), and the hearing is opened inside one -- and whether the program has statement effects
+     *  (a setup with none never runs). */
+    private record Twin(@Nullable TestPlan plan, boolean effects) {
+    }
     /** The plan opened last, and how far it is recorded. */
     private @Nullable Open open;
 
@@ -74,37 +83,59 @@ public final class PlanLedger {
         this.recorder = r;
     }
 
-    /** A program the test's door admitted: the body first, then each setup. */
+    /** A program the test's door admitted: the body first, then each setup. On a lane not on the referee's database,
+     *  its twin is planned here, at the door, before any run. */
     public void admitted(TypedQuery q) {
-        if (body == null) {
-            body = q;
+        if (twin == null) {
+            return;
+        }
+        boolean first = !bodySeen;
+        bodySeen = true;
+        boolean effects = first || com.legend.testdoor.TestExecution.statementEffects(q);
+        TestPlan planned = null;
+        if (effects) {
+            try {
+                planned = twin.apply(q);
+                TWINNED.increment();
+            } catch (RuntimeException refused) {
+                // the product's planner refuses the program for the referee's H2: the twin is none, counted
+                UNPLANNED.increment();
+            }
+        }
+        if (first) {
+            body = new Twin(planned, true);
         } else {
-            setup = q;
+            setup = new Twin(planned, effects);
         }
     }
+
+    /** Programs the product's planner refused to plan for the referee's H2 (a measurement). */
+    public static final java.util.concurrent.atomic.LongAdder UNPLANNED = new java.util.concurrent.atomic.LongAdder();
 
     /** A plan is about to run: the plan opened before it ran through (a setup's: the runner opens the next only after
      *  it), recorded whole; this one recorded as its asserts are judged. */
     public void opened(TestPlan plan) {
         complete();
-        TestPlan source = plan;
+        @Nullable TestPlan source = plan;
         if (twin != null && !onReferee(plan)) {
-            TypedQuery from = setup != null && com.legend.testdoor.TestExecution.statementEffects(setup) ? setup : body;
+            Twin from = setup != null && setup.effects() ? setup : body;
             setup = null;
             if (from == null) {
                 throw new IllegalStateException("a plan opened with no program admitted to plan its twin from");
             }
-            TestPlan h2 = twin.apply(from);
-            TWINNED.increment();
-            if (judged(h2).size() != judged(plan).size()) {
+            TestPlan h2 = from.plan();
+            if (h2 == null || judged(h2).size() != judged(plan).size()) {
+                // no twin, or one whose SQL-text asserts do not line up: nothing recorded for the plan, counted -- never
+                // the run's own texts, which are another database's (no fallback, AGENTS.md invariant 4)
                 UNALIGNED.increment();
+                source = null;
             } else {
                 source = h2;
             }
         } else {
             setup = null;
         }
-        open = new Open(plan, flattened(source));
+        open = new Open(plan, source == null ? List.of() : flattened(source));
     }
 
     /** The SQL-text assert {@code j} of the open plan is judged: every load and effect step before it recorded. */

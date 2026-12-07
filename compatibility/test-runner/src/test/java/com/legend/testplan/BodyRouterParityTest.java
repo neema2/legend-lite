@@ -2483,8 +2483,11 @@ class BodyRouterParityTest {
                 }
             }
             RawLedger.Recorder recorder = new RawLedger.Recorder();
-            // a run under the compatibility rules is handed the edge, which records the ledger; lite's own records
-            // none (the plan-as-data design's step 8, 2026-11-08: an edge implies the compatibility rules)
+            // a run under the compatibility rules is heard by the edge, whose referee reads its ledger from the plan it
+            // hears; lite's own records none (the referee spike of 2026-12-07: the run told the edge each step until then)
+            com.legend.compat.PlanLedger plans = new com.legend.compat.PlanLedger(
+                    com.legend.executionplan.DataStores.none(), null);
+            plans.recordInto(recorder);
             // (the edge's style in the tests' harness's dialects, and the SQL-text arm, are legend-pure's door's parts
             // for the corpus's harness since the one-edition program's L8, 2026-12-02: UPSTREAMS.dressed; until then the
             // arm was a facet of HarnessText.HARNESS_CONNECTION)
@@ -2542,8 +2545,9 @@ class BodyRouterParityTest {
                 // the run's hook goes with its style (census C1, the orchestrator's ruling of 2026-11-17)
                 TestExecution.runProgram(q, runtime, com.legend.exec.SessionSource.given(session), listener,
                         !edgeDoor
-                                ? com.legend.testexec.NoEdgeRun.NONE : com.legend.compat.AppealRun.with(referee), options,
-                        new com.legend.result.Output.Rows(capture));
+                                ? com.legend.testexec.NoEdgeRun.NONE : com.legend.compat.AppealRun.with(referee, plans),
+                        options, new com.legend.result.Output.Rows(capture));
+                plans.complete();
             } catch (RuntimeException e) {
                 outcome = e.getClass().getSimpleName() + ": " + e.getMessage();
             }

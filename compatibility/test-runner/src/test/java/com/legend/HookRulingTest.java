@@ -82,11 +82,9 @@ class HookRulingTest {
             // words are the run's HostWords, lite's form the product's and legend-pure's the edge's, never refused)
             // census C1, 2026-11-17 (the orchestrator's ruling that day: the edge hook typed, the product's refusal
             // where a null selected lite's rules): the ledger's recorder, each ask refused by the product's NoEdge
-            Map.entry(com.legend.testexecutionplan.Edge.class, List.of(
-                    () -> com.legend.testexecutionplan.NoEdge.NONE.effect(List.of(), List.of()),
-                    () -> com.legend.testexecutionplan.NoEdge.NONE.seed(List.of(), Map.of()),
-                    () -> com.legend.testexecutionplan.NoEdge.NONE.seeded(List.of(), List.of()),
-                    () -> com.legend.testexecutionplan.NoEdge.NONE.effectRan(List.of()))),
+            // (testexecutionplan.Edge, the ledger's recorder, each ask refused by the product's NoEdge: the hook type
+            // deleted with the ledger in the run, the referee spike of 2026-12-07 -- the referee reads the plans its
+            // hearing hears)
                     // (siteWords, a raise site's words planned by the edge, K10 of 2026-11-18: the member deleted
                     // 2026-11-20 with stage B's B1, NARROWS A HOOK, a down move)
             // census B3 and B1 (EngineTextDialect and PlanStyle's signatures naming it): CLOSED 2026-11-17 by Phase 6 --
@@ -162,9 +160,9 @@ class HookRulingTest {
     @Test
     void theHostIsTheOnlyJudgeAtACompatibilityDoor() {
         for (com.legend.compat.HarnessDoor door : com.legend.compat.HarnessDoor.values()) {
-            boolean compatibility = door.options(com.legend.compat.Harness.PCT_CASES,
-                    com.legend.executionplan.DataStores.none()).edge()
-                    .records();
+            // a compatibility door installs the harness's plan text (the edge's recorder told it until the referee spike
+            // of 2026-12-07)
+            boolean compatibility = door.edge().plans() != com.legend.testplan.NoUpstreamPlans.NONE;
             for (com.legend.testplan.PlanningOptions.JudgeMode judge
                     : com.legend.testplan.PlanningOptions.JudgeMode.values()) {
                 if (!compatibility) {
@@ -507,9 +505,8 @@ class HookRulingTest {
      *  the product's edge hook records no ledger and the edge's does. */
     @Test
     void theHooksCapabilitiesAreTheProductsAndTheEdges() {
-        assertFalse(com.legend.testexecutionplan.NoEdge.NONE.records(), "the product records no ledger");
-        assertTrue(new com.legend.compat.CompatEdge(new com.legend.compat.RawLedger.Recorder(),
-                com.legend.executionplan.DataStores.none()).records(), "the edge's recorder records the ledger");
+        // (NoEdge.NONE.records() false and CompatEdge's true: the hook deleted with the ledger in the run, the referee
+        // spike of 2026-12-07)
         // (EdgeRun.wordsAlike, whose two answers -- lite's judges alike, the edge's words the host's alone -- were
         // asserted here: deleted, NARROWS A HOOK THE USER RULED, A4 of the compatibility program, stage A ratified by
         // the user 2026-11-19; moved down by the user's ruling of 2026-11-19 ~20:45 ("Approved to move guards down"):
@@ -520,8 +517,6 @@ class HookRulingTest {
         // program's L7, census C29b; lite's hearing words a caught error as its own message)
         assertEquals("raised", productHearing().caught(new IllegalStateException("raised")),
                 "lite's runs word a caught error as its own message");
-        assertTrue(com.legend.testdoor.ExecuteOptions.NONE.edge() == com.legend.testexecutionplan.NoEdge.NONE,
-                "the product's options carry the product's edge hook, never a null");
     }
 
     // (noProductDoorIsPlannedInTheEdgesStyle, the product's one style and the derivations that kept it: deleted

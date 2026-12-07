@@ -59,13 +59,20 @@ class UpstreamPrintsTest {
     /** {@link #run(com.legend.TypedQuery, java.sql.Connection)}, every statement the run sends recorded by
      *  {@code sent}. */
     private static void run(com.legend.TypedQuery marked, java.sql.Connection c, RawLedger.Recorder sent) {
-        com.legend.testdoor.TestExecution.runProgram(marked, com.legend.testbackend.StorelessRuntime.RUNTIME,
-                com.legend.exec.SessionSource.given(com.legend.testbackend.TestSessions.over(c)), null,
-                AppealRun.with(null), options(sent));
+        // the referee's ledger, read from the plan the hearing hears (the referee spike of 2026-12-07)
+        PlanLedger ledger = new PlanLedger(com.legend.executionplan.DataStores.none(), null);
+        ledger.recordInto(sent);
+        try {
+            com.legend.testdoor.TestExecution.runProgram(marked, com.legend.testbackend.StorelessRuntime.RUNTIME,
+                    com.legend.exec.SessionSource.given(com.legend.testbackend.TestSessions.over(c)), null,
+                    AppealRun.with(null, ledger), options());
+        } finally {
+            ledger.complete();
+        }
     }
 
-    /** The compatibility edge's options, every statement the run sends recorded by {@code sent}. */
-    private static com.legend.testdoor.ExecuteOptions options(RawLedger.Recorder sent) {
+    /** The compatibility edge's options. */
+    private static com.legend.testdoor.ExecuteOptions options() {
         return com.legend.testdoor.ExecuteOptions.hostJudged(com.legend.executionplan.DataStores.none());
     }
 
@@ -512,7 +519,7 @@ class UpstreamPrintsTest {
             com.legend.TypedQuery marked = UpstreamPrints.marked(typed(ctx, body));
             assertEquals(2, printedNodes(marked).size(), body);
             String json = com.legend.testexecutionplan.TestPlanJson.write(com.legend.testdoor.TestExecution.planBody(marked,
-                    com.legend.testbackend.StorelessRuntime.RUNTIME, options(new RawLedger.Recorder())));
+                    com.legend.testbackend.StorelessRuntime.RUNTIME, options()));
             assertEquals(2, count(json, "\"_type\"\\s*:\\s*\"printed\""), json);
             assertEquals(2, count(json, "\"operand\"\\s*:\\s*\\{\\s*\"_type\"\\s*:\\s*\"fusedCell\""), json);
         }
@@ -622,7 +629,7 @@ class UpstreamPrintsTest {
     private static com.legend.testexecutionplan.TestPlan oneValuePlan() {
         com.legend.TypedQuery marked = UpstreamPrints.marked(typed(ctx(), ONE_VALUE));
         return com.legend.testdoor.TestExecution.planBody(marked, com.legend.testbackend.StorelessRuntime.RUNTIME,
-                options(new RawLedger.Recorder()));
+                options());
     }
 
     /** {@code plan} with its one printed side's operand read from a statement of its own that answers no row, as a
@@ -668,7 +675,7 @@ class UpstreamPrintsTest {
         }
         assertEquals(1, printed, "one printed side");
         return new com.legend.testexecutionplan.TestPlan(plan.parameters(), steps, plan.judge(),
-                plan.extensionsByStep(), plan.answersLastVerdict(), plan.session(),
+                plan.answersLastVerdict(), plan.session(),
                 plan.facts());
     }
 
@@ -722,10 +729,10 @@ class UpstreamPrintsTest {
         try (java.sql.Connection c = com.legend.testbackend.TestBackends.platform().open()) {
             // the plan as planned, with the edge's own printer: it holds
             com.legend.testdoor.TestExecution.runBody(plan, com.legend.testbackend.TestSessions.over(c), null,
-                    ProjectRun.INSTANCE, options(new RawLedger.Recorder()), null);
+                    ProjectRun.INSTANCE, options(), null);
             IllegalStateException e = assertThrows(IllegalStateException.class,
                     () -> com.legend.testdoor.TestExecution.runBody(plan, com.legend.testbackend.TestSessions.over(c),
-                            null, wrong, options(new RawLedger.Recorder()), null));
+                            null, wrong, options(), null));
             assertEquals("a printed side the plan states answers TEXT was answered INTEGER by the edge's printer",
                     e.getMessage());
         }
@@ -779,7 +786,7 @@ class UpstreamPrintsTest {
                 + " (its parameter a let inside it); the lets that read the result text gone");
         // the record crosses into the plan as the edge's data: the walk's steps and its envelope
         String json = com.legend.testexecutionplan.TestPlanJson.write(com.legend.testdoor.TestExecution.planBody(marked,
-                com.legend.testbackend.StorelessRuntime.RUNTIME, options(new RawLedger.Recorder())));
+                com.legend.testbackend.StorelessRuntime.RUNTIME, options()));
         assertEquals(1, count(json, "\"form\"\\s*:\\s*\"ENGINE_RESULT\""), json);
         assertEquals(1, count(json, "\"key\"\\s*:\\s*\"result\""), json);
         assertEquals(1, count(json, "\"envelope\"\\s*:\\s*\"TDS\""), json);
