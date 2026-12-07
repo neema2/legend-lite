@@ -32,38 +32,38 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class EngineToOneOfNothingTest {
 
-    static final String MODEL = String.join("\n",
-            "###Relational",
-            "Database t::DB (",
-            "  Table PERSON ( ID INTEGER PRIMARY KEY, NAME VARCHAR(32), FIRMID INTEGER )",
-            "  Table EVT ( ID INTEGER PRIMARY KEY, PID INTEGER, KIND VARCHAR(8) )",
-            "  Table FIRM ( ID INTEGER PRIMARY KEY, LEGAL VARCHAR(32) )",
-            "  Join PE(PERSON.ID = EVT.PID)",
-            "  Join PF(PERSON.FIRMID = FIRM.ID) )",
-            "###Pure",
-            "Class t::Event { kind: String[1]; }",
-            "Class t::Firm { legal: String[1]; }",
-            "Association t::PersonEvent { owner: t::Person[1]; events: t::Event[*]; }",
-            "Association t::PersonFirm { staff: t::Person[*]; firm: t::Firm[1]; }",
-            "Class t::Person",
-            "[ kindAIsEmpty: $this.events->filter(e|$e.kind == 'a').kind->toOne()->length()->isEmpty() ]",
-            "{",
-            "    name: String[1];",
-            "    kindA() { $this.events->filter(e|$e.kind == 'a').kind->toOne() }: String[1];",
-            "}",
-            "###Mapping",
-            "Mapping t::M (",
-            "  t::Person: Relational { ~mainTable [t::DB]PERSON name: [t::DB]PERSON.NAME, events: [t::DB]@PE,"
-                    + " firm: [t::DB]@PF }",
-            "  t::Event: Relational { ~mainTable [t::DB]EVT kind: [t::DB]EVT.KIND }",
-            "  t::Firm: Relational { ~mainTable [t::DB]FIRM legal: [t::DB]FIRM.LEGAL } )",
-            "###Connection",
-            "RelationalDatabaseConnection t::Conn { store: t::DB; type: H2; specification: LocalH2 { testDataSetupCSV:"
-                    + " 'default\\nPERSON\\nID,NAME,FIRMID\\n1,a,10\\n2,b,20\\n-----\\ndefault\\nEVT\\nID,PID,KIND\\n"
-                    + "1,1,a\\n-----\\ndefault\\nFIRM\\nID,LEGAL\\n10,Acme\\n'; }; auth: DefaultH2; }",
-            "###Runtime",
-            "Runtime t::RT { mappings: [t::M]; connections: [ t::DB: [ c1: t::Conn ] ]; }",
-            "");
+    static final String MODEL = """
+            ###Relational
+            Database t::DB (
+              Table PERSON ( ID INTEGER PRIMARY KEY, NAME VARCHAR(32), FIRMID INTEGER )
+              Table EVT ( ID INTEGER PRIMARY KEY, PID INTEGER, KIND VARCHAR(8) )
+              Table FIRM ( ID INTEGER PRIMARY KEY, LEGAL VARCHAR(32) )
+              Join PE(PERSON.ID = EVT.PID)
+              Join PF(PERSON.FIRMID = FIRM.ID) )
+            ###Pure
+            Class t::Event { kind: String[1]; }
+            Class t::Firm { legal: String[1]; }
+            Association t::PersonEvent { owner: t::Person[1]; events: t::Event[*]; }
+            Association t::PersonFirm { staff: t::Person[*]; firm: t::Firm[1]; }
+            Class t::Person
+            [ kindAIsEmpty: $this.events->filter(e|$e.kind == 'a').kind->toOne()->length()->isEmpty() ]
+            {
+                name: String[1];
+                kindA() { $this.events->filter(e|$e.kind == 'a').kind->toOne() }: String[1];
+            }
+            ###Mapping
+            Mapping t::M (
+              t::Person: Relational { ~mainTable [t::DB]PERSON name: [t::DB]PERSON.NAME, events: [t::DB]@PE, \
+            firm: [t::DB]@PF }
+              t::Event: Relational { ~mainTable [t::DB]EVT kind: [t::DB]EVT.KIND }
+              t::Firm: Relational { ~mainTable [t::DB]FIRM legal: [t::DB]FIRM.LEGAL } )
+            ###Connection
+            RelationalDatabaseConnection t::Conn { store: t::DB; type: H2; specification: LocalH2 { testDataSetupCSV: \
+            'default\\nPERSON\\nID,NAME,FIRMID\\n1,a,10\\n2,b,20\\n-----\\ndefault\\nEVT\\nID,PID,KIND\\n\
+            1,1,a\\n-----\\ndefault\\nFIRM\\nID,LEGAL\\n10,Acme\\n'; }; auth: DefaultH2; }
+            ###Runtime
+            Runtime t::RT { mappings: [t::M]; connections: [ t::DB: [ c1: t::Conn ] ]; }
+            """;
 
     private static final LiteV1Api.Runner EDGE = EdgeServer.runner(null);
 
@@ -171,13 +171,13 @@ class EngineToOneOfNothingTest {
      *  non-temporal twin), on both lanes. */
     @Test
     void aConstraintsToOneUnderValidate_isLegendEnginesToOne() {
-        com.legend.compiler.element.ModelContext ctx = com.legend.Compiler.compileModel(MODEL + String.join("\n",
-                "###Pure",
-                "function t::rt(): meta::core::runtime::Runtime[1]",
-                "{ ^meta::core::runtime::Runtime(connectionStores = ^meta::core::runtime::ConnectionStore(element = t::DB,",
-                "    connection = ^meta::external::store::relational::runtime::TestDatabaseConnection(",
-                "      type = meta::relational::runtime::DatabaseType.H2))) }",
-                ""));
+        com.legend.compiler.element.ModelContext ctx = com.legend.Compiler.compileModel(MODEL + """
+                ###Pure
+                function t::rt(): meta::core::runtime::Runtime[1]
+                { ^meta::core::runtime::Runtime(connectionStores = ^meta::core::runtime::ConnectionStore(element = t::DB,
+                    connection = ^meta::external::store::relational::runtime::TestDatabaseConnection(
+                      type = meta::relational::runtime::DatabaseType.H2))) }
+                """);
         var lambda = (com.legend.protocol.spec.LambdaFunction) com.legend.Compiler.parseQuery(
                 "|meta::relational::validation::validate({|t::Person.all()}, t::M, t::rt(), [])");
         com.legend.TypedQuery q = EngineComparisons.asTheDatabases(com.legend.Compiler.queryResolved(ctx,
