@@ -166,7 +166,7 @@ jobs:
       # cached: build outputs (GitHub keeps 10 GB per repository), and the test pools' jars (the product job saves
       # right after the product build, before its analysis of //... fetches every pool: that cache was 19 GB). Every
       # lane restores the entry; only the product job saves it, since actions/cache never adds to an existing key.
-      # linux-arm has no product job, so its one lane (warehouse) saves at its end. What is saved is the downloads folder
+      # linux-arm has no product job, so its jobs save their pools' entries (below). What is saved is the downloads folder
       # itself, `content_addressable/`, and not `contents/` beside it: Bazel 9's repo contents cache, the UNPACKED
       # repositories (13 of Linux's 16 GB in L1c's run, evidence §10). A negated pattern (`!~/.cache/bazel-repo/contents`)
       # was tried first and saved everything (L1e's warm run: Linux 6.28 GB again, evidence §11): `path` matches entries,
@@ -180,10 +180,18 @@ jobs:
       # ClickHouse, Trino, MongoDB, Postgres, the browsers, the jars) -- so a new pin makes a new entry. The key missed
       # six of those .bzl files until then. One list, read by the restore and both saves below;
       # //tools/guards:ci_policy_test holds that every tools/**/*.bzl with a sha256 is in it.
+      # ONE DOWNLOADS CACHE PER KIND OF JOB (the CI clean sheet, 2026-12-07): the product job's (no suffix, which
+      # pages.yml and engine-verdict.yml read too), the no-C test jobs' (-noc) and the C test jobs' (-c). Measured: a
+      # DataCube shard whose every test was answered from the cache still fetched about 4 GB inside Bazel -- the npm
+      # packages, node and the browser -- that the product's entry never held. A pool with no entry starts from the
+      # product's (restore-keys below); its first job to finish saves the pool's.
       - name: the pins' hash
         id: pins
+        env:
+          POOL: ${{ matrix.lane.key == 'product' && '' || (matrix.lane.noc && '-noc' || '-c') }}
         run: |
-          echo "key=bazel-repo-${{ inputs.platform }}=${{ hashFiles('MODULE.bazel', 'MODULE.bazel.lock', 'maven_*_install.json', '.bazelversion', '**/pnpm-lock.yaml', 'tools/python/requirements_lock.txt', 'tools/deps/jars*.bzl', 'tools/browser/extensions.bzl', 'tools/clickhouse/*.bzl', 'tools/mariadb/*.bzl', 'tools/mongodb/*.bzl', 'tools/mysql/*.bzl', 'tools/postgres/*.bzl', 'tools/trino/*.bzl') }}" >> "$GITHUB_OUTPUT"
+          echo "pool=$POOL" >> "$GITHUB_OUTPUT"
+          echo "key=bazel-repo-${{ inputs.platform }}$POOL=${{ hashFiles('MODULE.bazel', 'MODULE.bazel.lock', 'maven_*_install.json', '.bazelversion', '**/pnpm-lock.yaml', 'tools/python/requirements_lock.txt', 'tools/deps/jars*.bzl', 'tools/browser/extensions.bzl', 'tools/clickhouse/*.bzl', 'tools/mariadb/*.bzl', 'tools/mongodb/*.bzl', 'tools/mysql/*.bzl', 'tools/postgres/*.bzl', 'tools/trino/*.bzl') }}" >> "$GITHUB_OUTPUT"
       # THE BAZEL BINARY (step 0): bazelisk fetches Bazel itself from GitHub's releases on every job, one download a
       # job that failed once in 21 days (PLAN.md section 1.3). Cached by .bazelversion, in one folder on every platform.
       - name: the Bazel binary's folder
@@ -204,6 +212,7 @@ jobs:
           path: ~/.cache/bazel-repo/content_addressable
           key: ${{ steps.pins.outputs.key }}
           restore-keys: |
+            bazel-repo-${{ inputs.platform }}${{ steps.pins.outputs.pool }}=
             bazel-repo-${{ inputs.platform }}=
       - name: a zone that is not UTC (the Windows warehouse, datacube and ui lanes)
         # The hosted runners are UTC, which hides a test that reads the machine's zone where it should set its
@@ -449,10 +458,10 @@ jobs:
           name: legend-lite-wheel-${{ inputs.platform }}
           path: bazel-bin/python/legend_lite-*.whl
           if-no-files-found: ignore
-      # linux-arm has no product job: its one lane (warehouse) saves the downloads at its end, even after a red test
-      # (the downloads are the pins', not the tests')
-      - name: Bazel downloads, saved by the linux-arm lane
-        if: always() && inputs.platform == 'linux-arm' && steps.repo.outputs.cache-hit != 'true'
+      # a test job's pool saved by its first job to finish, even after a red test (the downloads are the pins', not the
+      # tests'); a second job saving the same key is refused by actions/cache with a warning, which is harmless
+      - name: Bazel downloads, saved by the pool's first job
+        if: always() && matrix.lane.key != 'product' && steps.repo.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
           path: ~/.cache/bazel-repo/content_addressable
