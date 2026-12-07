@@ -1518,9 +1518,12 @@ class OneSeamScoreboardTest {
             // 2026-12-06: first pinned on main (e515db55), at what the guard measures there, as its report prints it;
             // the rows' history before it is the guard's branch's (claude/build-guard-f4703r, build-5.md), the
             // changes on main in docs/records/build-guard-pin-2026-12-06/BUILD.md
-            Map.entry("com.legend.compiler.spec.CrossTypeRule", c(43, 40, 40, 0, 43, 0, 0)),
+            // 43 -> 40 raw, 40 -> 37 method level and ruled, 43 -> 40 at a layer (the placement-pass build, 2026-12-07, a shrink: the placing places
+            // only mark a call -- compiler.spec.Placing -- and the one placement pass after store resolution decides it)
+            Map.entry("com.legend.compiler.spec.CrossTypeRule", c(40, 37, 37, 0, 40, 0, 0)),
             Map.entry("com.legend.compiler.spec.OrderedAsserts$AtAssert", c(4, 4, 4, 0, 4, 0, 0)),
-            Map.entry("com.legend.compiler.spec.edition.EditionRows", c(147, 147, 0, 0, 147, 0, 0)),
+            // 147 -> 146 (the placement-pass build, 2026-12-07, a shrink, as CrossTypeRule's above)
+            Map.entry("com.legend.compiler.spec.edition.EditionRows", c(146, 146, 0, 0, 146, 0, 0)),
             Map.entry("com.legend.compiler.spec.typed.TypedJudgedAtEdge$Judgment", c(0, 0, 0, 0, 0, 0, 0)),
             Map.entry("com.legend.compiler.spec.typed.TypedPrinted$Print", c(0, 0, 0, 0, 0, 0, 0)),
             Map.entry("com.legend.error.ErrorRecord$Words", c(15, 15, 15, 0, 15, 0, 0)),
@@ -1548,11 +1551,13 @@ class OneSeamScoreboardTest {
     // 2026-12-06, first pinned on main (e515db55), at what the guard measures there (BUILD.md of
     // docs/records/build-guard-pin-2026-12-06): ruled 166, raw 320, method level 317, counted 23, layer 257. A first pin
     // at the measured value is no raise; from here each pin moves up only on the user's word
-    static final int RULED_TOTAL = 166;
-    static final int RAW_TOTAL = 320;
-    static final int METHOD_TOTAL = 317;
+    // the placement-pass build, 2026-12-07, a shrink (deleted 3, reclassified 0): ruled 166 -> 163, raw 320 -> 316, method level 317 -> 313,
+    // counted 23, layer 257 -> 253 -- the five calls that decided a call by where it runs as they found it, one pass
+    static final int RULED_TOTAL = 163;
+    static final int RAW_TOTAL = 316;
+    static final int METHOD_TOTAL = 313;
     static final int COUNTED_TOTAL = 23;
-    static final int LAYER_TOTAL = 257;
+    static final int LAYER_TOTAL = 253;
 
     /** M2's chain ends: every method where a wrapper's chain ends (the raw view), a label in effect. */
     static final Set<String> CHAIN_ENDS = Set.of(
@@ -1579,8 +1584,8 @@ class OneSeamScoreboardTest {
             "com.legend.compiler.spec.edition.EditionRules#puresOwn",
             "com.legend.compiler.spec.edition.EditionRules#traceWords",
             "com.legend.compiler.spec.edition.EditionRules#typedFunction",
-            "com.legend.compiler.spec.edition.OutsideAStoreQuery#all",
-            "com.legend.compiler.spec.edition.OutsideAStoreQuery#node",
+            // (OutsideAStoreQuery#all and #node: gone, the placement-pass build, 2026-12-07 -- the placing places mark a call, the one
+            // placement pass decides it; the pass's end, OutsideAStoreQuery#call, waits on the user's word, NOT pinned)
             "com.legend.error.ErrorRecord#sentence",
             "com.legend.exec.ProductRun#onProjectDatabases",
             "com.legend.exec.ProductRun#run",

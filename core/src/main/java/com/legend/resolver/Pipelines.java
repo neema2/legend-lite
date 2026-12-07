@@ -868,7 +868,7 @@ public final class Pipelines {
                     .compiler.spec.typed.TypedSlice(
                     walk(sl.source(), demanded, demandedNavs, targets,
                             prefixes, stripped, classFqn), sl.start(), sl.stop(),
-                    sl.info(), sl.function());
+                    sl.info(), sl.function(), sl.outside());
             default -> throw new IllegalStateException("not a row-set wrapper: "
                     + n.getClass().getSimpleName());
         };
