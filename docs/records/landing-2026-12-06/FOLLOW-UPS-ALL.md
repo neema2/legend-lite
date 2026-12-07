@@ -222,7 +222,6 @@ by being done or by the user's word.
 | 44 | `OneEqualityLedgerTest` does not count the comparison decisions in `OutsideAStoreQuery`. | train 1 audit F6 | NO (a measure gap) |
 | 45 | `NoDefaultPlacementTest` should name every road that lowers without going through `StoreResolver.resolve`. | train 1 audit F7 | NO (a guard gap) |
 | 46 | The parser corpus floor `own_corpus.matched` rose 3,463 -> 3,468 in train 1 (new test models). A floor rising is good, but told to the user. | train 1 | NO |
-
 | 47 | The placement pass reads an operand's multiplicity at the pass, after store resolution; main read it where the call was placed. No rewrite in between is known to change one; if one turns up, record the lower bounds with the types. | train 1 fix-2 audit F1 | maybe |
 | 48 | On main (and train 1), an equality of never-equal types whose sides may both be empty is the database's null-safe `=` (`2 IS NOT DISTINCT FROM 2.0`, true) where legend-pure answers false; no register row records it. | train 1 fix-2 audit F2 | YES (unrecorded difference) |
 | 49 | `eq(1->cast(@Number), 1D)` at legend-engine's door outside a store query: main true, train 1 false (S460's answer; the door's by-type question reads through the upcast). Listed as a moved answer of train 1; re-read with S460 under follow-up 37. | train 1 fix-1 probe | listed |
