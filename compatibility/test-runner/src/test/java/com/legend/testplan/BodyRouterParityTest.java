@@ -2512,7 +2512,10 @@ class BodyRouterParityTest {
             // process-wide observer is gone)
             List<String> statements = new ArrayList<>();
             Sessions.Session session = Sessions.borrowed(com.legend.testbackend.RecordingConnection.wrap(c, statements));
-            com.legend.compat.SqlReplayReferee referee = new StubReferee(c);
+            // the referee's reports, in order with the verdicts (the referee reports to its own harness since the referee
+            // spike of 2026-12-07: through the run's listener until then)
+            List<String> verdicts = new ArrayList<>();
+            com.legend.compat.SqlReplayReferee referee = new StubReferee(c, verdicts);
             // a body lite cannot fully plan is refused at planning, nothing run (the user's ruling of 2026-11-21,
             // "D"): the refusal itself, before the run's counters are read
             String refused = null;
@@ -2525,7 +2528,6 @@ class BodyRouterParityTest {
             long effectsBefore = TestCensus.count(TestCensus.Key.EFFECTS_IN_SCRIPT);
             long movedBefore = TestCensus.count(TestCensus.Key.BODIES_MOVED);
             String outcome = "ok";
-            List<String> verdicts = new ArrayList<>();
             com.legend.testexecutionplan.AssertListener listener = new com.legend.testexecutionplan.AssertListener() {
                 @Override
                 public void verdict(String assertName, boolean pass, @com.legend.base.Nullable String detail) {
@@ -2588,9 +2590,21 @@ class BodyRouterParityTest {
      *  refuses is a decline. The generator's fetch entries are not exercised by any witness here. */
     private static final class StubReferee implements com.legend.compat.SqlReplayReferee {
         private final Connection c;
+        private final List<String> reports;
 
-        StubReferee(Connection c) {
+        StubReferee(Connection c, List<String> reports) {
             this.c = c;
+            this.reports = reports;
+        }
+
+        @Override
+        public void declined(String assertName, String reason) {
+            reports.add(assertName + " declined " + reason);
+        }
+
+        @Override
+        public void refereed(String assertName, String outcome) {
+            reports.add(assertName + " refereed " + outcome);
         }
 
         @Override
