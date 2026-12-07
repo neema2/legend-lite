@@ -17,6 +17,11 @@ public final class PlantedConnectionDataMaker {
     }
 
     static ConnectionData make() {
-        return new ConnectionData(ConnectionData.DECLARED.sessionSettings(), "planted");
+        return new ConnectionData(ConnectionData.PRODUCT.sessionSettings(), "planted");
+    }
+
+    /** And overlays a query's connections with data of its own, which only a door's admit may (2026-12-06). */
+    static com.legend.TypedQuery overlay(com.legend.TypedQuery query) {
+        return query.withConnectionData(make());
     }
 }

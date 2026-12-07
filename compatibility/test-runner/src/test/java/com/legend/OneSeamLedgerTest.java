@@ -179,9 +179,9 @@ class OneSeamLedgerTest {
             // plan's Extension, JudgePlans.edgeRecord, by instanceof alone)
             Map.entry("com.legend.compiler.spec.typed.TypedJudgedAtEdge$Judgment", 0),
             Map.entry("com.legend.compiler.spec.typed.TypedPrinted$Print", 5),
-            // (com.legend.model.ConnectionData, 17: gone with build 4 of the one-edition program, 2026-12-04 -- the style is a record of connection data no door
+            // (com.legend.database.PlanStyle, 17: gone with build 4 of the one-edition program, 2026-12-04 -- the style is a record of connection data no door
             // implements; a down move)
-            // (com.legend.model.ConnectionData$Writers, 1 -- 7 honestly counted, the planner's seven askers through
+            // (com.legend.database.PlanStyle$Writers, 1 -- 7 honestly counted, the planner's seven askers through
             // PlanStyle#dialect: grown with build 4 of the one-edition program, 2026-12-04, pending the user's word, and
             // gone with the setup-SQL build, 2026-12-05; a down move. The seven still ask for a database's dialect, PlanStyle#dialect, now a plain
             // call of the product's owner, Databases.dialect, which no door supplies)

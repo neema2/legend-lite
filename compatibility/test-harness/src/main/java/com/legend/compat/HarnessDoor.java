@@ -42,7 +42,7 @@ public enum HarnessDoor {
     // 2026-12-04; until then spelled here a second way, the same expression)
     LITE(typed -> typed, typed -> typed, e -> com.legend.testexec.LiteWords.caught(e), query -> null,
             (query, runtime) -> query,
-            null, Edge.NONE, EnumSet.allOf(JudgeMode.class), JudgeMode.BOTH),
+            Edge.NONE, EnumSet.allOf(JudgeMode.class), JudgeMode.BOTH),
     // legend-pure's door: a body read as legend-pure's tests read it (the edge's test-body door, B3 step 2, 2026-11-24),
     // a query's comparisons across types answered Pure's way, legend-pure's words, a final print lifted (a value's too),
     // legend-pure's style (UPSTREAM, in the harness's dialects where its setup SQL is H2's), the compatibility edge, the
@@ -50,7 +50,7 @@ public enum HarnessDoor {
     // its PCT with no store)
     PURE(UpstreamTestBodies::admittedForPure, com.legend.edge.PureComparisons::asPures,
             com.legend.edge.PureMessages::compile, query -> com.legend.edge.PrintedRelations.lift(query, true),
-            (query, runtime) -> query, com.legend.edge.PureText.ENGINE_CONNECTION_DATA, Edge.COMPATIBILITY,
+            (query, runtime) -> query, Edge.COMPATIBILITY,
             EnumSet.of(JudgeMode.HOST), JudgeMode.HOST),
     // legend-engine's door: a body read and planned as the product's legend-engine door for a body reads and plans it
     // (EngineProjectAudience, a project's own tests: the door defined once there, this one built on it -- L8, C30, the
@@ -59,8 +59,7 @@ public enum HarnessDoor {
     // whole as its own PCT adapter sends it (see the class's note), the compatibility edge, the host judge alone
     ENGINE(EngineProjectAudience::read, com.legend.edge.EngineComparisons::asTheDatabases,
             com.legend.edge.PureMessages::compile, query -> com.legend.edge.PrintedRelations.lift(query, false),
-            HarnessDoor::underTheRuntime, com.legend.edge.PureText.ENGINE_CONNECTION_DATA,
-            Edge.COMPATIBILITY, EnumSet.of(JudgeMode.HOST), JudgeMode.HOST);
+            HarnessDoor::underTheRuntime, Edge.COMPATIBILITY, EnumSet.of(JudgeMode.HOST), JudgeMode.HOST);
 
     /** The property, read here alone. */
     public static final String PROPERTY = "legend.harness.door";
@@ -85,20 +84,17 @@ public enum HarnessDoor {
     private final Function<Throwable, String> words;
     private final Lift lifts;
     private final Send sends;
-    private final com.legend.model.@Nullable ConnectionData connectionData;
     private final Edge edge;
     private final Set<JudgeMode> judges;
     private final JudgeMode judge;
 
     HarnessDoor(UnaryOperator<TypedQuery> admitsBody, UnaryOperator<TypedQuery> admitsQuery,
-            Function<Throwable, String> words, Lift lifts, Send sends, com.legend.model.@Nullable ConnectionData connectionData,
-            Edge edge, Set<JudgeMode> judges, JudgeMode judge) {
+            Function<Throwable, String> words, Lift lifts, Send sends, Edge edge, Set<JudgeMode> judges, JudgeMode judge) {
         this.admitsBody = admitsBody;
         this.admitsQuery = admitsQuery;
         this.words = words;
         this.lifts = lifts;
         this.sends = sends;
-        this.connectionData = connectionData;
         this.edge = edge;
         this.judges = judges;
         this.judge = judge;
@@ -150,22 +146,17 @@ public enum HarnessDoor {
     }
 
     /** A test body as this door reads it, before it is planned; where the harness asks for it, each print that is an
-     *  assert's argument taken off (the print rule, 2026-11-28: {@code compat.UpstreamPrints.marked}); on this door's
-     *  connection data ({@link #connectionData}: handed with the body's connections, 2026-12-06). */
+     *  assert's argument taken off (the print rule, 2026-11-28: {@code compat.UpstreamPrints.marked}). A compatibility
+     *  door's admit sets its connection data ({@code edge.PureComparisons.asPures},
+     *  {@code edge.EngineComparisons.asTheDatabases}: the door-input seam, 2026-12-06); lite's sets none. */
     public TypedQuery admittedBody(TypedQuery typed, Harness harness) {
-        return onConnectionData(edge.marks().apply(harness).apply(admitsBody.apply(typed)));
+        return edge.marks().apply(harness).apply(admitsBody.apply(typed));
     }
 
-    /** A query (a PCT case) as this door admits each comparison across types in it (B3 step 5, the one equality), on
-     *  this door's connection data. */
+    /** A query (a PCT case) as this door admits each comparison across types in it (B3 step 5, the one equality), and
+     *  on its connection data where its admit sets one (as {@link #admittedBody}). */
     public TypedQuery admittedQuery(TypedQuery typed) {
-        return onConnectionData(admitsQuery.apply(typed));
-    }
-
-    /** {@code typed} on this door's connection data: a compatibility door's overlays its connections (legend-engine's
-     *  H2 settings, its test connection's name); lite's own door hands the connections as the model declares them. */
-    private TypedQuery onConnectionData(TypedQuery typed) {
-        return connectionData == null ? typed : typed.withConnectionData(connectionData);
+        return admitsQuery.apply(typed);
     }
 
     /** Any error of a case in this door's words. */
@@ -182,13 +173,8 @@ public enum HarnessDoor {
     // gone with the setup-SQL build, 2026-12-05 -- the test planner reads text written for H2 into the tree where a lane runs elsewhere (testplan.ForeignSql), so every harness plans
     // with the door's one style, bodyStyle)
 
-    /** This door's connection data, for every harness's programs: the session settings its connections' databases are
-     *  opened with, and the name an object reference gives a connection (2026-12-06, the user: "yes put settings on the
-     *  connection"; a plan style until then). Handed with a body's or a query's connections where this door admits
-     *  it; a harness opens its sessions on its settings. */
-    public com.legend.model.@Nullable ConnectionData connectionData() {
-        return connectionData;
-    }
+    // (connectionData(), this door's connection data: deleted 2026-12-06 with its field, the independent audit of the
+    // PlanStyle build, 4b -- a compatibility door's admit sets it, the door-input seam, so nothing asks a door for it)
 
     /** {@code query} (a case after its print is lifted, or the relation a lifted print reads) as this door sends it to be
      *  run under {@code runtime}: where upstream sent {@code harness}'s programs to the store whole, as its own harness

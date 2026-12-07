@@ -25,7 +25,7 @@ abstract class InProcessBackend implements TestBackend {
     @Override
     public final Connection open() throws SQLException {
         // the product's session, named (the audit's J22, 2026-11-17: no implicit style)
-        return open(com.legend.model.ConnectionData.DECLARED);
+        return open(com.legend.model.ConnectionData.PRODUCT);
     }
 
     /** A private in-memory instance made with the settings {@code style}'s plan target on it declares. */

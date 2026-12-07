@@ -68,7 +68,7 @@ public final class Lean {
         /** The connection data a session for this door's plans is opened with: the door's, or the product's when it
          *  overlays none (lite's door). */
         public com.legend.model.ConnectionData opens() {
-            return data == null ? com.legend.model.ConnectionData.DECLARED : data;
+            return data == null ? com.legend.model.ConnectionData.PRODUCT : data;
         }
     }
 

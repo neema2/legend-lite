@@ -111,7 +111,7 @@ class EngineSubstitutesTest {
      *  backends' sessions are the product's), the code admitted as legend-engine's door admits it, so every store-bound
      *  {@code substring} is the function legend-engine's edition writes. Until build 4 (2026-12-04) a style of the
      *  test's own carried that edition to the planner. */
-    private static final Lean.Door PRODUCT_WITH_THE_TABLE = new Lean.Door(com.legend.model.ConnectionData.DECLARED,
+    private static final Lean.Door PRODUCT_WITH_THE_TABLE = new Lean.Door(com.legend.model.ConnectionData.PRODUCT,
             com.legend.edge.EngineComparisons::asTheDatabases);
 
     private static String query(String subject, String args) {

@@ -64,8 +64,8 @@ public enum EngineProjectAudience implements com.legend.test.Audience {
         // legend-engine's deprecated toDDL texts written in the body (UpstreamDdlTexts: the planner's step after
         // inlining answered them until build 3 of the one-edition program's commit Z, 2026-12-04), then the print rule's
         // marks
-        return UpstreamPrints.marked(UpstreamDdlTexts.answered(read(typed)))
-                // legend-engine's connection data, handed with the body's connections (2026-12-06: a style until then)
-                .withConnectionData(PureText.ENGINE_CONNECTION_DATA);
+        // (on legend-engine's connection data: its door's admit sets it, EngineComparisons.asTheDatabases, the one
+        // place -- 2026-12-06, the independent audit of the PlanStyle build, 4b)
+        return UpstreamPrints.marked(UpstreamDdlTexts.answered(read(typed)));
     }
 }

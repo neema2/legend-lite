@@ -118,7 +118,7 @@ class UpstreamTiesTest {
         }
 
         com.legend.model.ConnectionData opens() {
-            return style == null ? ConnectionData.DECLARED : style;
+            return style == null ? ConnectionData.PRODUCT : style;
         }
 
         abstract TypedQuery admitted(TypedQuery typed);

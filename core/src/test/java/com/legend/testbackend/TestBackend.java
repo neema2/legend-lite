@@ -33,7 +33,7 @@ public interface TestBackend {
     /** Its name as a lane spells it ({@code LEGENDLITE_PCT_BACKEND}): lower case. */
     String name();
 
-    /** A session on it, for one test, THE PRODUCT'S ({@code ConnectionData.DECLARED}'s database: the audit's J22, 2026-11-17,
+    /** A session on it, for one test, THE PRODUCT'S ({@code ConnectionData.PRODUCT}'s database: the audit's J22, 2026-11-17,
      *  the orchestrator's ruling -- an edge run opens {@link #open(com.legend.model.ConnectionData)}, and exec's read-back
      *  refuses by name an edge plan run on a product session): in-process, a private in-memory instance; a server, a new
      *  session on the test server's database; a cloud, the suite's one session (closing it is a no-op). */

@@ -93,7 +93,11 @@ class OneEditionFinishLineTest {
     /** The core's and its edge's rows, measured 2026-12-02 on claude/jolly-dirac-z7trsb ({@code main} at f9d7c7c53 with
      *  the one-edition program's E-1 and E-2): every anchor present. */
     private static final List<Row> CORE_ROWS = List.of(
-            live("C01 the door's plan style", "com.legend.model.ConnectionData", Fate.DELETED),
+            // CLOSED 2026-12-06 (the PlanStyle build, the orchestrator's ruling on its independent audit, item 3): AGENTS.md's
+            // one-seam goal says "Connection data (which database, its settings) is data the dialect reads, not a hook",
+            // and the user ruled "yes put settings on the connection" -- the style is deleted, a connection carries its
+            // data, and a door's overlay is applied inside its admit (compat.HarnessDoor), the door-input seam
+            new Row("C01 the door's plan style", "com.legend.database.PlanStyle", Fate.DELETED, false),
             // gone 2026-12-02, L4 (defect F05, the user's ruling "for sqlite try to be consistent with other dbs"): a
             // Decimal's arithmetic on SQLite is refused by name at every door and in every edition, the product's
             // dialect's own refusal; the edge's subclass that wrote it as REAL arithmetic is deleted
@@ -111,11 +115,11 @@ class OneEditionFinishLineTest {
                     Fate.DELETED, false),
             // gone 2026-12-03, L7 (the user: "7 okay", an edition row): an activity's comment in legend-engine's words is
             // its edition's, written by the type-checker around the read (compiler.spec.edition.TraceComments)
-            new Row("C05 the trace cell's text", "com.legend.model.ConnectionData#traceCell", Fate.DELETED, false),
+            new Row("C05 the trace cell's text", "com.legend.database.PlanStyle#traceCell", Fate.DELETED, false),
             // gone 2026-12-03, L7 (the user's rulings of that day, "For graph I'm fine with presentation rewrite", then
             // "Okay let's do it"): a key with arguments is the property call as Pure writes it on every door
             // (resolver.GraphEmission#callKey), and legend-engine's presenter re-spells it (edge.Presenter#engineKeys)
-            new Row("C06 a graph fetch's key text", "com.legend.model.ConnectionData#graphKeyDate", Fate.PRESENTER, false),
+            new Row("C06 a graph fetch's key text", "com.legend.database.PlanStyle#graphKeyDate", Fate.PRESENTER, false),
             // C07 in its census's two halves (the review of L1): the admission is the query doors' input, the values the
             // test door's presenter; one anchor, the facet kind both go through
             // gone 2026-12-03, L7 (the user's ruling that day, plan of record item 35, "Yes to the first two"): the
@@ -265,7 +269,10 @@ class OneEditionFinishLineTest {
                     Fate.DELETED, false));
 
     /** The rows still to leave, over the core's rows: measured 2026-12-02 (L1), 37 of 45. The finish line is 0. */
-    private static final int CORE_TO_GO = 1;   // 2 -> 1, the setup-SQL build, 2026-12-05 (pinned 2026-12-06, at its gate): C04, raw SQL's translation in the harness's dialects, deleted -- a test's text written for H2 read by the test planner and written by each dialect (testplan.ForeignSql); 3 -> 2, build 4 of the one-edition program, 2026-12-04: C16a, the planner's edition and its check; item 22 (3) of the plan of record, each a deletion: 37 -> 33, L2 (2026-12-02): C44, C37, C12e, C12f; 33 -> 32, L3: C12a; 32 -> 28, L4: C16d, C17, C18, C19; 28 -> 25, L4: C02, C08, C12b; 25 -> 23, L4 (2026-12-03): C16c, C25, the flags settled by the planner; 23 -> 22, L6 (2026-12-03): C03, H2's settings a list, its connection's data; 22 -> 21, L5 (2026-12-03): C16b, legend-engine's PCT door writes the store query; 21 -> 20, L7 (2026-12-03): C38, a door words a model's compile errors; 20 -> 19, L7: C39, a mount words a store's refusal; 19 -> 18, L7: C35's needsAPlan, no test body's run makes legend-engine's answer; 18 -> 17, L7: C34, legend-pure's cell text a receiver at the edge; 17 -> 16, L7 (2026-12-03, the user's "yes the sql lite ran!"): C14, every door's activity reports lite's SQL; 16 -> 15, L7 (2026-12-03, the user's "7 okay"): C05, the trace comment an edition row; 15 -> 13, L7 (2026-12-03, the user's "Yes on run id"): C35's execution and planned, the run's id a fact of every answer; 13 -> 12, L7 (2026-12-03, the user's "One object - okay"): C12c, legend-engine's one object bare printed at its door; 12 -> 10, L7 (2026-12-03, the user's "Connection - okay"): C12d, a reference's connection the door's connection data, and with it C12, the lowering's two-form kind, its last form gone; 10 -> 9, L7 (2026-12-03, the user's "Test data - okay"): C13, the generator's printing, the routes laying out the tables and rows the plan states; 9 -> 8, L7 (2026-12-03, the user's ruling of that day, item 35): C15, the routing activity a product fact, legend-engine's print of the routed query at its door; 8 -> 7, L7 (2026-12-03, item 35): C06, a graph key the call as Pure writes it, legend-engine's presenter re-spells it; 7 -> 5, L7 (2026-12-03, the user's "Okay let's do it"): C10, a list's text Pure's in every edition, and C11, a written DateTime's text legend-pure's a function its edition and legend-engine's write; 5 -> 3, L7 (2026-12-03, the user's "Yes to the first two", item 35): C07a and C07b, the plan texts answered after inlining by the one neutral step the harness alone installs
+    // 1 -> 0, the PlanStyle build, 2026-12-06 (the orchestrator's ruling on its audit, citing AGENTS.md -- "Connection
+    // data (which database, its settings) is data the dialect reads, not a hook" -- and the user's "yes put settings on the
+    // connection"): C01, the door's plan style, deleted; a door's connection data an overlay inside its admit
+    private static final int CORE_TO_GO = 0;   // 2 -> 1, the setup-SQL build, 2026-12-05 (pinned 2026-12-06, at its gate): C04, raw SQL's translation in the harness's dialects, deleted -- a test's text written for H2 read by the test planner and written by each dialect (testplan.ForeignSql); 3 -> 2, build 4 of the one-edition program, 2026-12-04: C16a, the planner's edition and its check; item 22 (3) of the plan of record, each a deletion: 37 -> 33, L2 (2026-12-02): C44, C37, C12e, C12f; 33 -> 32, L3: C12a; 32 -> 28, L4: C16d, C17, C18, C19; 28 -> 25, L4: C02, C08, C12b; 25 -> 23, L4 (2026-12-03): C16c, C25, the flags settled by the planner; 23 -> 22, L6 (2026-12-03): C03, H2's settings a list, its connection's data; 22 -> 21, L5 (2026-12-03): C16b, legend-engine's PCT door writes the store query; 21 -> 20, L7 (2026-12-03): C38, a door words a model's compile errors; 20 -> 19, L7: C39, a mount words a store's refusal; 19 -> 18, L7: C35's needsAPlan, no test body's run makes legend-engine's answer; 18 -> 17, L7: C34, legend-pure's cell text a receiver at the edge; 17 -> 16, L7 (2026-12-03, the user's "yes the sql lite ran!"): C14, every door's activity reports lite's SQL; 16 -> 15, L7 (2026-12-03, the user's "7 okay"): C05, the trace comment an edition row; 15 -> 13, L7 (2026-12-03, the user's "Yes on run id"): C35's execution and planned, the run's id a fact of every answer; 13 -> 12, L7 (2026-12-03, the user's "One object - okay"): C12c, legend-engine's one object bare printed at its door; 12 -> 10, L7 (2026-12-03, the user's "Connection - okay"): C12d, a reference's connection the door's connection data, and with it C12, the lowering's two-form kind, its last form gone; 10 -> 9, L7 (2026-12-03, the user's "Test data - okay"): C13, the generator's printing, the routes laying out the tables and rows the plan states; 9 -> 8, L7 (2026-12-03, the user's ruling of that day, item 35): C15, the routing activity a product fact, legend-engine's print of the routed query at its door; 8 -> 7, L7 (2026-12-03, item 35): C06, a graph key the call as Pure writes it, legend-engine's presenter re-spells it; 7 -> 5, L7 (2026-12-03, the user's "Okay let's do it"): C10, a list's text Pure's in every edition, and C11, a written DateTime's text legend-pure's a function its edition and legend-engine's write; 5 -> 3, L7 (2026-12-03, the user's "Yes to the first two", item 35): C07a and C07b, the plan texts answered after inlining by the one neutral step the harness alone installs
 
     /** The rows this measure holds. */
     protected List<Row> rows() {
@@ -308,9 +315,9 @@ class OneEditionFinishLineTest {
             // rows, once SpecCompiler.unchecked went; a swap, three implementations as before)
             Map.entry("com.legend.compiler.spec.CrossTypeRule", Set.of("com.legend.edge.EngineCrossTypes", "com.legend.compiler.spec.LiteCrossTypeRule", "com.legend.edge.PureCrossTypes")),
             // (PureCrossTypes moved to the edge 2026-12-02, L3: legend-pure's rule is the edition rows' provider's)
-            // (com.legend.model.ConnectionData -> PlanStyle (anonymous, 1), PureText (anonymous, 3): gone build 4 of the one-edition program, 2026-12-04 -- the style
+            // (com.legend.database.PlanStyle -> PlanStyle (anonymous, 1), PureText (anonymous, 3): gone build 4 of the one-edition program, 2026-12-04 -- the style
             // a record no door implements; a down move)
-            // (com.legend.model.ConnectionData$Writers -> PlanStyle (lambda, 1), grown with build 4 of the one-edition
+            // (com.legend.database.PlanStyle$Writers -> PlanStyle (lambda, 1), grown with build 4 of the one-edition
             // program, 2026-12-04, pending the user's word: gone with the setup-SQL build, 2026-12-05; a down move)
             Map.entry("com.legend.exec.ProgramRunner$ProgramSink", Set.of("com.legend.exec.ProgramRunner$Through")),
             // (com.legend.lowering.DateTimeTexts: deleted 2026-12-03, L7, census C11)

@@ -29,7 +29,7 @@ import java.util.Objects;
  * @param databaseType   one of the supported relational dialects
  * @param specification  how to reach the database instance
  * @param authentication how to authenticate
- * @param data           the connection's data beyond its address ({@link ConnectionData}): {@link ConnectionData#DECLARED}
+ * @param data           the connection's data beyond its address ({@link ConnectionData}): {@link ConnectionData#declared}
  *                       as the model declares it, a door's where the door overlays its model's connections (2026-12-06)
  */
 public record ConnectionDefinition(
@@ -50,30 +50,22 @@ public record ConnectionDefinition(
         Objects.requireNonNull(data, "data");
     }
 
-    /** A connection as the model declares it, with the post-processors that map its tables. */
+    /** A connection the model declares as an element, with the post-processors that map its tables: named in an object
+     *  reference by its path ({@link ConnectionData#declared}). */
     public ConnectionDefinition(String qualifiedName, @com.legend.base.Nullable String storeName,
             DatabaseType databaseType, ConnectionSpecification specification, AuthenticationSpec authentication,
             List<String> rowMappers) {
         this(qualifiedName, storeName, databaseType, specification, authentication, rowMappers,
-                new ConnectionData(List.of(), modelName(qualifiedName)));
+                ConnectionData.declared(qualifiedName));
     }
 
-    /** The name a project resolves this connection by (2026-12-06, the user: "if there is a feature in engine that
-     *  people use - why dont we have a cheap version of that in the product too"): an element's path, or, for a
-     *  connection written inside a runtime (no element of its own, hoisted under the reserved {@code runtime$store$id}
-     *  name), where the runtime writes it -- {@code runtime[store: id]}, as its grammar does
-     *  ({@code connections: [ store: [ id: ... ] ]}). Never its details: no host, port, database, user or credential.
-     *  Null for a connection a harness or a door made under a reserved name of its own (no project resolves it): an
-     *  object reference over it is refused by name ({@code Target.objectReferenceName}), never named some other way. */
-    public static @com.legend.base.Nullable String modelName(String qualifiedName) {
-        String[] parts = qualifiedName.split("\\$", -1);
-        if (parts.length == 1) {
-            return qualifiedName;
-        }
-        if (parts.length != 3 || parts[0].isEmpty() || parts[1].isEmpty() || parts[2].isEmpty()) {
-            return null;
-        }
-        return parts[0] + "[" + parts[1] + ": " + parts[2] + "]";
+    /** The name a project resolves a connection written inside a runtime by (2026-12-06, the user: "if there is a
+     *  feature in engine that people use - why dont we have a cheap version of that in the product too"): where the
+     *  runtime writes it, {@code runtime[store: id]}, as its grammar does ({@code connections: [ store: [ id: ... ] ]});
+     *  carried from where the runtime declares it ({@code FromProtocol}), never parsed back from the reserved name the
+     *  connection is hoisted under. Never its details: no host, port, database, user or credential. */
+    public static String inRuntime(String runtime, String store, String id) {
+        return runtime + "[" + store + ": " + id + "]";
     }
 
     /** This connection with a door's {@code data} (an overlay of the door's model, never the model's text). */

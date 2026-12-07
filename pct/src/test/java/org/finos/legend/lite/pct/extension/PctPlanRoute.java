@@ -118,8 +118,7 @@ final class PctPlanRoute {
             // the relation sent as the door sends a case (legend-engine's: under ->from(runtime), as its own PCT adapter
             // sends one; the one-edition program's L5, 2026-12-03)
             Object answered = lifted.printed(sink -> com.legend.Execution.run(door.sent(lifted.relation(),
-                    com.legend.compat.Harness.PCT_CASES, com.legend.testbackend.StorelessRuntime.RUNTIME)
-                    .withConnectionData(door.connectionData()),
+                    com.legend.compat.Harness.PCT_CASES, com.legend.testbackend.StorelessRuntime.RUNTIME),
                     com.legend.testbackend.StorelessRuntime.RUNTIME, PctBackend.executionSource(),
                     PctBackend.planSessions(), com.legend.exec.ProductRun.Establish.DECLARED_SETUP, features,
                     new com.legend.result.Output.Rows(sink),
@@ -148,7 +147,7 @@ final class PctPlanRoute {
         // its code is a store query's by its shape; the one-edition program's L5, 2026-12-03: until then a style of its
         // own whose edition said so). The measurement below plans the case as the door admitted it
         ExecutionPlan plan = com.legend.Execution.run(door.sent(query, com.legend.compat.Harness.PCT_CASES,
-                com.legend.testbackend.StorelessRuntime.RUNTIME).withConnectionData(door.connectionData()),
+                com.legend.testbackend.StorelessRuntime.RUNTIME),
                 com.legend.testbackend.StorelessRuntime.RUNTIME,
                 // the session for the target the plan answers on, handed to the source by the run (2026-11-09, the full
                 // audit's must-fix: a supplier here planned the query again inside the run)
@@ -183,10 +182,16 @@ final class PctPlanRoute {
      *  {@code PRODUCT_REFUSES <its class>}, or {@code EDGE_REPLAN_REFUSES <its class>} (a plan the measurement cannot
      *  remake outside the run, reported, never failing the case). Recorded beside the case when the net asks
      *  ({@code -Dlegend.edge.oneplan}). */
+    /** The storeless runtime's one connection as the model declares it: the product's session settings, named by its
+     *  model name ({@code storeless::Connection}, {@code StorelessRuntime}). */
+    private static final com.legend.model.ConnectionData PRODUCTS_CONNECTION =
+            com.legend.model.ConnectionData.declared("storeless::Connection");
+
     static String onePlan(TypedQuery query, java.util.Set<com.legend.platform.Feature> features) {
         java.util.List<String> edge;
         try {
-            edge = statements(query.withConnectionData(com.legend.edge.PureText.ENGINE_CONNECTION_DATA).executionPlan(com.legend.testbackend.StorelessRuntime.RUNTIME, features));
+            edge = statements(query.withConnectionData(com.legend.edge.PureText.ENGINE_CONNECTION_DATA)
+                    .executionPlan(com.legend.testbackend.StorelessRuntime.RUNTIME, features));
         } catch (RuntimeException e) {
             // the measurement never fails the case it measures: a plan it cannot remake is reported by its class
             return "EDGE_REPLAN_REFUSES\t" + e.getClass().getSimpleName();
@@ -197,7 +202,10 @@ final class PctPlanRoute {
             // connection data -- B1a of the one-edition program, 2026-12-06: until then TypedQuery.unchecked, lite's
             // functions with no cross-type check, for a refusal, planner.PlanEnv.refuseAnothersEdition, that build 4
             // deleted)
-            product = statements(query
+            // the case's connection as the model declares it, its data the product's (2026-12-06, the independent audit
+            // of the PlanStyle build: the case arrives on its door's connection data, so without this the measure compared
+            // the edge's plan with itself)
+            product = statements(query.withConnectionData(PRODUCTS_CONNECTION)
                     .executionPlan(com.legend.testbackend.StorelessRuntime.RUNTIME, features));
         } catch (RuntimeException e) {
             return "PRODUCT_REFUSES\t" + e.getClass().getSimpleName();

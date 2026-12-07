@@ -29,11 +29,6 @@ public final class EdgeProgram {
     private static final com.legend.compat.HarnessDoor DOOR = com.legend.compat.HarnessDoor.current(
             com.legend.compat.Harness.EDGE_TESTS);
 
-    /** The connection data of the door this run is (its connections' session settings: a session is opened on them). */
-    public static com.legend.model.ConnectionData connectionData() {
-        return DOOR.connectionData();
-    }
-
     // (harnessStyle(), the style of the door this run is in the tests' harness's dialects: gone with the setup-SQL build, 2026-12-05 -- the product's
     // DuckDB and Postgres adapt text written for H2 themselves)
 

@@ -252,8 +252,8 @@ public final class HostAnswers {
     public static Answer arrowPlan(String body, java.util.Collection<String> models) {
         return answer(500, "COMPILATION", () -> {
             Hosted hosted = hosted(body, models);
-            // the door's connection data, handed with its query (2026-12-06: a style until then)
-            QueryPlan plan = hosted.query().withConnectionData(PureText.ENGINE_CONNECTION_DATA).plan(hosted.runtime());
+            // on the door's connection data, which its admit set (EngineComparisons.query; 2026-12-06)
+            QueryPlan plan = hosted.query().plan(hosted.runtime());
             String refused = plan.beyondItsText();
             if (refused != null) {
                 throw new com.legend.error.NotImplementedException("a host runs a plan's statement itself, and this"
@@ -319,7 +319,7 @@ public final class HostAnswers {
                         + " a print, which the door prints from the relation's rows; legend-lite's server runs it");
             }
             com.legend.executionplan.ExecutionPlan plan = hosted.query()
-                    .withConnectionData(PureText.ENGINE_CONNECTION_DATA).executionPlan(hosted.runtime(), java.util.Set.of());
+                    .executionPlan(hosted.runtime(), java.util.Set.of());
             if (!(plan.root() instanceof com.legend.executionplan.ExecutionPlan.TdsResult result)) {
                 throw new com.legend.error.NotImplementedException("a host runs one statement, and this query's plan "
                         + "is not one (" + plan.root().getClass().getSimpleName() + ": a pivot whose columns the data "

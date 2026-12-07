@@ -39,7 +39,7 @@ public final class EdgeServer {
         // planned in the edge's style; a raise says the one catalog's sentence, legend-pure's, as the product's run
         // words it (stage B's BE, 2026-11-21: until then RaisedWords reworded it here)
         return (query, runtime, output) -> com.legend.Execution.runOnProjectDatabases(
-                query.withConnectionData(PureText.ENGINE_CONNECTION_DATA), runtime, sources, output);
+                query, runtime, sources, output);
     }
 
     /** The shipped route's runner, by its type: what an edge golden net that claims to record pure/v1 must run

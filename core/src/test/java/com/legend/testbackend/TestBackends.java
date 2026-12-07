@@ -28,7 +28,7 @@ public final class TestBackends {
      *  H2; the C checkpoint's SHOULD-FIX 3, 2026-11-12: until then {@code H2Connector.SETTINGS}). */
     public static String h2UrlSettings() {
         // the product's database, named (the audit's J22, 2026-11-17)
-        return h2UrlSettings(com.legend.model.ConnectionData.DECLARED);
+        return h2UrlSettings(com.legend.model.ConnectionData.PRODUCT);
     }
 
     /** {@link #h2UrlSettings()} for {@code style}'s H2 database (the settings its H2 dialect was made with, its

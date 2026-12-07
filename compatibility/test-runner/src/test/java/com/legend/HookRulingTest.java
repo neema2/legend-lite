@@ -487,8 +487,9 @@ class HookRulingTest {
         // the lowering's forms, LoweringForms, gone 2026-12-03 with the kind, census C12d -- an object reference's
         // connection is the door's connection data, the product's none and legend-engine's door its tests' declared one)
         // the product's object reference names its connection by its model name (2026-12-06, the user's ruling on S362)
-        assertEquals("store::Conn", com.legend.model.ConnectionDefinition.modelName("store::Conn"));
-        assertEquals("app::RT[store::DB: c1]", com.legend.model.ConnectionDefinition.modelName("app::RT$store::DB$c1"));
+        // (an element's path; a runtime's own connection where the runtime writes it, carried from its declaration)
+        assertEquals("store::Conn", com.legend.model.ConnectionData.declared("store::Conn").objectReferenceName());
+        assertEquals("app::RT[store::DB: c1]", com.legend.model.ConnectionDefinition.inRuntime("app::RT", "store::DB", "c1"));
         assertTrue(com.legend.edge.PureText.ENGINE_CONNECTION_DATA.objectReferenceName()
                         .startsWith("{\"_type\":\"RelationalDatabaseConnection\""),
                 "legend-engine's door names its tests' declared connection: "

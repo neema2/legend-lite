@@ -80,18 +80,24 @@ public final class Databases {
     }
 
     /** The dialect a query on {@code target} is planned and executed with: its database's own, on the session settings
-     *  its connection declares ({@link com.legend.model.ConnectionData}; the product's where it declares none). New
+     *  its connection carries ({@link com.legend.model.ConnectionData}: the product's, named, where the model declares
+     *  it; a door's where the door overlays it). New
      *  for each use (a dialect holds state while it writes). The planner's one read of a connection's settings
      *  (2026-12-06: until then a PlanStyle the planner was handed). */
     public static SqlDialect dialect(Target target) {
         return dialect(target.type(), settings(target.sessionSettings()));
     }
 
-    /** A connection's session settings as its dialect reads them: the product's where it declares none. */
+    /** A connection's session settings as its dialect reads them, as the connection carries them: never none (the
+     *  product's are a named value, {@code ConnectionData.PRODUCT_SESSION_SETTINGS}; the independent audit of
+     *  2026-12-06, 4a: an empty list meant the product's until then). */
     public static java.util.List<SqlDialect.Setting> settings(
             java.util.List<com.legend.model.ConnectionData.SessionSetting> settings) {
-        return settings.isEmpty() ? PRODUCT_SETTINGS : settings.stream()
-                .map(s -> new SqlDialect.Setting(s.name(), s.value())).toList();
+        if (settings.isEmpty()) {
+            throw new IllegalArgumentException("a connection's session settings, none: the product's are named"
+                    + " (ConnectionData.PRODUCT_SESSION_SETTINGS), never none");
+        }
+        return settings.stream().map(s -> new SqlDialect.Setting(s.name(), s.value())).toList();
     }
 
     /** The dialect a statement on {@code type} is written in beside a query on {@code on}: that database's own, on the

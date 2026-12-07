@@ -105,8 +105,8 @@ class DoorParityCanaryTest {
     private record Canary(boolean engine, boolean connection) {
 
         ConnectionData data() {
-            return connection ? new ConnectionData(ConnectionData.DECLARED.sessionSettings(), "planted")
-                    : ConnectionData.DECLARED;
+            return connection ? new ConnectionData(ConnectionData.PRODUCT.sessionSettings(), "planted")
+                    : ConnectionData.PRODUCT;
         }
     }
 }

@@ -75,7 +75,7 @@ final class DeliveryFixtures {
      * database (dropped when the session closes), so no cell reads another's tables.
      */
     static Connection session(DatabaseType db) throws java.sql.SQLException {
-        return session(db, com.legend.model.ConnectionData.DECLARED);
+        return session(db, com.legend.model.ConnectionData.PRODUCT);
     }
 
     /** {@link #session(DatabaseType)} on the database {@code style}'s plans run on: an in-process database made with the

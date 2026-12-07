@@ -59,7 +59,7 @@ final class H2Backend extends InProcessBackend {
     @Override
     public Connection openWorkspace() throws SQLException {
         // the product's database, named (the audit's J22, 2026-11-17)
-        return openWorkspace(com.legend.model.ConnectionData.DECLARED);
+        return openWorkspace(com.legend.model.ConnectionData.PRODUCT);
     }
 
     /** A corpus workspace on {@code style}'s H2 database (the corpus's, the edge's: the audit's J22). */

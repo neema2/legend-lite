@@ -1848,11 +1848,13 @@ final class ArchitectureTest {
 
     /**
      * ONLY THE EDGE SPELLS A PLAN UPSTREAM'S WAY (phase D's D1.0, guard (b), 2026-11-12): the doors that take a
-     * {@link com.legend.model.ConnectionData} -- {@code TypedQuery.executionPlan}/{@code projectPlan},
-     * {@code Execution.run}/{@code runOnProjectDatabases}, {@code ExecuteOptions}/{@code PlanningOptions.withDialects}
-     * -- are called from the edge alone (the harnesses outside core call them too; they are not product). The product's
-     * doors plan with the product's dialects ({@code com.legend.model.ConnectionData.DECLARED}) and nothing in the product picks another
-     * source; {@code ExecuteOptions.withDialects} hands its argument to the planning half's. A lambda passed as a source
+     * {@link com.legend.model.ConnectionData} -- since 2026-12-06 {@code TypedQuery.withConnectionData}, a door's
+     * overlay of its query's connections (a {@code com.legend.database.PlanStyle} handed to
+     * {@code TypedQuery.executionPlan}/{@code projectPlan}, {@code Execution.run}/{@code runOnProjectDatabases},
+     * {@code ExecuteOptions}/{@code PlanningOptions.withDialects} until then) -- are called from the edge alone (the
+     * harnesses outside core call them too; they are not product). The product's doors plan on their connections as the
+     * model declares them, the product's settings named ({@code ConnectionData.PRODUCT_SESSION_SETTINGS}), and nothing in
+     * the product picks another source; {@code ExecuteOptions.withDialects} hands its argument to the planning half's. A lambda passed as a source
      * is a call's argument, never a call of these: the rule pins the callers. Held over the hosts' doors as
      * {@link #hostDoorRules}' row {@code onlyTheEdgeCallsTheSpellingDoors};
      * {@link #theSpellingDoorRuleBitesAPlantedCaller} shows it bites.

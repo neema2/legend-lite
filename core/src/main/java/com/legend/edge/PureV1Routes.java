@@ -282,12 +282,12 @@ public final class PureV1Routes {
                 // a value the program wrote and folds (a String or Boolean literal, a model's DDL text): upstream's own
                 // constant node (M5, the user's ruling); a diagnostic's (print) stays refused below, as upstream refuses
                 // it (S128); a value the database computes (|1+1) is a statement, below
-                if (query.withConnectionData(PureText.ENGINE_CONNECTION_DATA).executionPlan(runtime, java.util.Set.of()).root() instanceof com.legend.executionplan.ExecutionPlan.Constant constant
+                if (query.executionPlan(runtime, java.util.Set.of()).root() instanceof com.legend.executionplan.ExecutionPlan.Constant constant
                         && !answersADiagnostic(query)) {
                     return Json.toCompact(constantPlan(constant));
                 }
                 com.legend.Compiler.Target target = query.target();
-                QueryPlan plan = query.withConnectionData(PureText.ENGINE_CONNECTION_DATA).plan(runtime);
+                QueryPlan plan = query.plan(runtime);
                 // upstream's plan and nothing beside it (M5, the user's ruling of 2026-11-11: "yes, take out of
                 // compatibility plan"): legend-engine's SingleExecutionPlan reader fails on an unknown field, and
                 // lite's own plan -- what runs a data: payload, a file: path, a pivot's keys -- reaches a lite host by
@@ -387,7 +387,7 @@ public final class PureV1Routes {
      *  (the seed's query is the one whose meaning chooses the keys), or refused by name. Here, with the door's other
      *  plannings, because the door's style is selected by the pure/v1 routes' module alone. */
     static com.legend.sql.SqlQuery loweredSeed(com.legend.TypedQuery seed, String runtime) {
-        return com.legend.planner.ProductStatements.lowerTestDataSeed(asLegendEngine(seed).withConnectionData(PureText.ENGINE_CONNECTION_DATA), runtime);
+        return com.legend.planner.ProductStatements.lowerTestDataSeed(asLegendEngine(seed), runtime);
     }
 
     /**

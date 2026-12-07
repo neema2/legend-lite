@@ -17,7 +17,9 @@ import java.util.Objects;
  * its model's connections, made where the door makes its model ({@code PureModelContext.withConnectionData}), never
  * through the planner.
  *
- * @param sessionSettings      the session settings, in order; empty: the database's own as lite opens it
+ * @param sessionSettings      the session settings, in order: never none -- the product's are a named value,
+ *                             {@link #PRODUCT_SESSION_SETTINGS}, so an overlay that declares none is refused by name (the
+ *                             independent audit of 2026-12-06, 4a: no empty-means-the-product's)
  * @param objectReferenceName  the connection's name in an object reference; null where it has none a project resolves
  *                             (a reference over it is refused by name)
  */
@@ -32,10 +34,28 @@ public record ConnectionData(List<SessionSetting> sessionSettings, @com.legend.b
     }
 
     public ConnectionData {
+        if (sessionSettings.isEmpty()) {
+            throw new IllegalArgumentException("a connection's data declares no session settings: the product's are"
+                    + " ConnectionData.PRODUCT_SESSION_SETTINGS, named, never none");
+        }
         sessionSettings = List.copyOf(sessionSettings);
     }
 
-    /** No session settings of its own and no name: the product's session as lite opens one (a test's backend opens
-     *  its sessions on it); never a declared connection's, which is named by its model name. */
-    public static final ConnectionData DECLARED = new ConnectionData(List.of(), null);
+    /** THE PRODUCT'S SESSION SETTINGS, the ones every connection the model declares carries (H2's own defaults,
+     *  declared: {@code MODE=REGULAR}, {@code DEFAULT_NULL_ORDERING=LOW}, the audit's J22, ruled by the user
+     *  2026-11-17; read by H2's dialect alone, the same values as {@code sql.dialect.H2.PRODUCT_SETTINGS}, which the
+     *  SQL layer declares for itself -- held equal by {@code model.ProductSettingsTest}). */
+    public static final List<SessionSetting> PRODUCT_SESSION_SETTINGS = List.of(new SessionSetting("MODE", "REGULAR"),
+            new SessionSetting("DEFAULT_NULL_ORDERING", "LOW"));
+
+    /** The product's session settings and no name: the session lite opens on a database no connection declares (a
+     *  test's backend opens its sessions on it); never a declared connection's, which is named by its model name. */
+    public static final ConnectionData PRODUCT = new ConnectionData(PRODUCT_SESSION_SETTINGS, null);
+
+    /** A connection the model declares, as the model declares it: the product's session settings, and its model name
+     *  as an object reference names it ({@code name}: an element's path, or where a runtime writes it,
+     *  {@link ConnectionDefinition#inRuntime}). */
+    public static ConnectionData declared(String name) {
+        return new ConnectionData(PRODUCT_SESSION_SETTINGS, Objects.requireNonNull(name, "name"));
+    }
 }

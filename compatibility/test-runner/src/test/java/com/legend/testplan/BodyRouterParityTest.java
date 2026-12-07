@@ -2455,7 +2455,7 @@ class BodyRouterParityTest {
         // the edge's style in the tests' harness's dialects: the SQL-text assert's arm is the harness's (step 9's S3,
         // 2026-11-30: the shipped edge's styles judge no legend-engine SQL text)
         try (Connection c = backend.open(edgeStyle ? com.legend.edge.PureText.ENGINE_CONNECTION_DATA
-                : com.legend.model.ConnectionData.DECLARED)) {
+                : com.legend.model.ConnectionData.PRODUCT)) {
             try (Statement st = c.createStatement()) {
                 for (String sql : setup) {
                     st.execute(sql);

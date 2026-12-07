@@ -46,7 +46,7 @@ class HookLambdasTest {
             // plan-text call by name (the one-seam audit, 2026-12-03, the user's "we can do A"): gone 2026-12-04 with
             // the step, build 3 of the one-edition program's commit Z -- StepAfterInlining is the refusal alone, a
             // static check the planner calls; a shrink)
-            // (com.legend.model.ConnectionData -> PlanStyle$Writers, 1, the product's writers, PlanStyle.PRODUCTS: grown
+            // (com.legend.database.PlanStyle -> PlanStyle$Writers, 1, the product's writers, PlanStyle.PRODUCTS: grown
             // with build 4 of the one-edition program, 2026-12-04, pending the user's word, and gone with the setup-SQL build, 2026-12-05 -- the
             // style's writers deleted, the product's DuckDB and Postgres adapting text written for H2; a down move)
             );
@@ -118,7 +118,7 @@ class HookLambdasTest {
             // (D's train 4's three product forms -- a rendered golden's null word, a date literal's message text, the
             // rendered-text rule -- deleted with their kinds: A4 of the compatibility program, stage A ratified by the
             // user 2026-11-19; moved down by the user's ruling of 2026-11-19 ~20:45 ("Approved to move guards down"))
-            // (the product's style, ConnectionData.DECLARED's anonymous class, PlanStyle$1 -> PlanStyle: gone build 4 of the one-edition program, 2026-12-04 -- the style
+            // (the product's style, PlanStyle.PRODUCT's anonymous class, PlanStyle$1 -> PlanStyle: gone build 4 of the one-edition program, 2026-12-04 -- the style
             // a record no class implements, its writers a method reference, LAMBDA_HOOKS; a down move)
             // the ruled hooks' product answers, each refusing by name (census C1, C2; HookRulingsAgreeTest's
             // RULED_UNCOUNTED): the run hook and its hearing, the test plan's edge
@@ -482,7 +482,7 @@ class HookLambdasTest {
         }
 
         static java.util.function.Supplier<ConnectionData> style() {
-            return () -> ConnectionData.DECLARED;
+            return () -> ConnectionData.PRODUCT;
         }
 
         static ConnectionData styleRef(java.util.function.Function<String, ConnectionData> f) {
@@ -490,7 +490,7 @@ class HookLambdasTest {
         }
 
         static ConnectionData asStyle() {
-            java.util.function.Function<String, ConnectionData> f = s -> ConnectionData.DECLARED;
+            java.util.function.Function<String, ConnectionData> f = s -> ConnectionData.PRODUCT;
             return styleRef(f);
         }
 

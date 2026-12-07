@@ -20,7 +20,7 @@ public sealed interface Target {
     DatabaseType type();
 
     /** The session settings of the connection the query runs on (its connection's data, 2026-12-06): the
-     *  connections' own, the platform's none. */
+     *  connections' own, the platform's the product's ({@code ConnectionData.PRODUCT_SESSION_SETTINGS}, named). */
     List<com.legend.model.ConnectionData.SessionSetting> sessionSettings();
 
     /** The name an object reference read through this target gives its connection (its connection's data,
@@ -80,7 +80,7 @@ public sealed interface Target {
 
         @Override
         public List<com.legend.model.ConnectionData.SessionSetting> sessionSettings() {
-            return List.of();
+            return com.legend.model.ConnectionData.PRODUCT_SESSION_SETTINGS;
         }
 
         @Override

@@ -54,11 +54,11 @@ class HostOnlyCompatibilityTest {
      *  that compared a run's style with the product's (a "what am I" by equality) would see another door. Build 4,
      *  2026-12-04: until then a style that implemented the interface and answered each of its questions as the
      *  product's; then, until the setup-SQL build, 2026-12-05, the product's writers behind a writer of its own (the style's writers deleted). */
-    private static final ConnectionData PLANTED = new ConnectionData(ConnectionData.DECLARED.sessionSettings(), "planted");
+    private static final ConnectionData PLANTED = new ConnectionData(ConnectionData.PRODUCT.sessionSettings(), "planted");
 
     @Test
     void thePlantIsNotTheProductsValue() {
-        org.junit.jupiter.api.Assertions.assertNotEquals(ConnectionData.DECLARED, PLANTED);
+        org.junit.jupiter.api.Assertions.assertNotEquals(ConnectionData.PRODUCT, PLANTED);
     }
 
     private static TypedQuery body() {
@@ -72,7 +72,7 @@ class HostOnlyCompatibilityTest {
     @Test
     void thePlannerAsksNoStyleWhoItIs() {
         for (PlanningOptions.JudgeMode judge : PlanningOptions.JudgeMode.values()) {
-            assertEquals(plan(ConnectionData.DECLARED, judge).judge(), plan(PLANTED, judge).judge(),
+            assertEquals(plan(ConnectionData.PRODUCT, judge).judge(), plan(PLANTED, judge).judge(),
                     "a style that answers as the product's plans the " + judge + " judge as the product's does");
         }
     }
@@ -101,7 +101,7 @@ class HostOnlyCompatibilityTest {
     @Test
     void theProductPlansBothJudges() {
         for (PlanningOptions.JudgeMode judge : PlanningOptions.JudgeMode.values()) {
-            assertNotNull(plan(ConnectionData.DECLARED, judge), "the product plans the " + judge + " judge");
+            assertNotNull(plan(ConnectionData.PRODUCT, judge), "the product plans the " + judge + " judge");
         }
     }
 }

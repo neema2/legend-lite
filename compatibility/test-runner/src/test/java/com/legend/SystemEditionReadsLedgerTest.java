@@ -38,7 +38,7 @@ class SystemEditionReadsLedgerTest extends EditionReadsLedgerTest {
             Map.entry("testplan.SeedSqlForms -> testplan.UpstreamPlans.engineSeedSqlFromRecords", 1),
             // (testplan.TestPlanner -> testplan.UpstreamPlans.afterInlining, 1, the step after inlining the test planner
             // installed: gone 2026-12-04 with the step, build 3 of the one-edition program's commit Z; a down move)
-            // (testplan.TestPlanner -> database.ConnectionData.DECLARED, 1: the judge's link to the audience, census C26,
+            // (testplan.TestPlanner -> database.PlanStyle.PRODUCT, 1: the judge's link to the audience, census C26,
             // deleted 2026-12-02 by L8 -- rule 4 held where the judge is chosen, the doors' one definition)
             // (testplan.TestPlanner -> database.PlanStyle.twoForm and -> testdatagen.LitePrinting.INSTANCE, 1 each: the
             // generator's printing asked of the style, deleted 2026-12-03 by C13 of the one-edition program -- a fact of
