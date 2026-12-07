@@ -142,6 +142,22 @@ No blockers. Fixed forward on this branch, after a forward merge of `main` at 83
   `//core:window_read_through_a_list_postgres_test`, `//compatibility/test-runner:data_delivery_matrix_postgres_test`)
   except the new `//core:instance_extreme_postgres_test`: they run in the pull request's CI on the merge ref.
 
+## 7. The narrow round after the audit (on 25bc7d96)
+
+On 25bc7d96 (the audit's fixes, on the forward merge of `main` at 836bd31e), this container, root, every target through
+`tools/postgres/as_unprivileged.sh ubuntu`, one test invocation (205 s), then the corpus (180 s):
+
+| Target | Result | Against the merge ref's round (`refs/pull/160/merge` at bc10e0d8) |
+|---|---|---|
+| `//core:core_tests_sql` (`PostgresDialectTest`: the amended struct case, the windowed refusal, the three list slots) | pass | -- |
+| `//core:instance_extreme_postgres_test` | pass (MIN `a/2`, MAX `b/1`) | new; measured red with the first version's arm, jsonb's own order: `expected: <a/2> but was: <b/1>` |
+| `//pct:pct_channel_b_lite_postgres` (5 suites) | pass; census 319/26, 125/12, 437/32, 188/17, 92/1 | 0 differences, test by test |
+| `//pct:pct_postgres` (5 suites) | pass; 345/137/469/205/93 test cases, 0 failures | 0 differences, test by test |
+| `//spec:corpus_on_postgres` (2,611 tests) | pass=642 fail=1964 skipped=5 | the same; 0 verdicts and 0 failure messages moved |
+
+So the declared-field order moves no answer the suites hold: none of them takes the least or greatest of two instances
+that jsonb's order and the declared order rank differently.
+
 ## Follow-ups closed
 
 - **5c3** (`min(jsonb)` in comparing two instances): fixed, section 1.
