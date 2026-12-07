@@ -316,10 +316,12 @@ Results:
 - E: no embedded database reaches `PlanAllocations.sent`'s per-key refusal (measured 2026-12-07, section 6). A dialect
   whose activity render keeps a per-key region would.
 - (A dynamic pivot's whole Result answering `"values":[{}]`, and `toJSON` and `tdsToJSONKeyValueObjectString` of one
-  losing its generated columns: refused by name, sections 7 and 8.) Still open: the key-value document of an
-  `execute(...).values` cast to `TabularDataSet`, whose schema is not known to the type-checker (`TdsJsonChecker`'s
-  `tdsValue`), reaches the same helper with no type to read; whether a pivot's rows can arrive there unrefused is not
-  measured.
+  losing its generated columns: refused by name, sections 7 and 8.) The key-value document of an `execute(...).values`
+  cast to `TabularDataSet` (`TdsJsonChecker`'s `tdsValue`) reaches the same refusal by reading: the envelope's splice
+  strips the cast to `TabularDataSet` (`ResultEnvelopeSplice.java:242-248`), so the helper reads the query's own
+  relation type (the narrow audit of b0c5ff66). Not tested.
+- `==` of two tables where a side is a pivot whose columns nothing names compares the group columns alone (measured
+  2026-12-07 on DuckDB, section 9: `true` where the generated columns differ). A wrong answer, not fixed here.
 - (G's departure from legend-engine: ruled 2026-12-07, S487. The caller's message, dropped for the `[*]`, `[1]` and
   `[0..1]` operands alike, stays a follow-up.)
 
@@ -521,7 +523,9 @@ The narrow audit of db52f073..5109ebda (`docs/records/audits/BACKFILL-FIXES-narr
   `[{"ID":1,"K":1},{"ID":2,"K":2}]`. With the pivot on the left they stay: `[{"K":1,"Acme__|__n":1,"Beta__|__n":null,
   "ID":1},...]`. The type-checker's join (`JoinChecker.namedRight`, at each of its three `TypedJoin`s: the user's join, the
   legacy TDS join and the join with a prefix) now refuses a right operand with a pivot's generated columns, by name
-  (first written in `InferenceKernel`'s schema union, which a join does not reach: measured, the test stayed red): "a relation joined with a pivot whose columns nothing names: the pivot's
+  (first written in `InferenceKernel`'s schema union for a right operand alone; the test stayed red at 212862ce
+  because it typed the query without planning it, and typing is lazy -- a join and an asOfJoin DO resolve their
+  `T+V` there; corrected by the narrow audit of b0c5ff66, which also found the forms that check missed: section 9): "a relation joined with a pivot whose columns nothing names: the pivot's
   generated columns are known only once the database is asked -- put the pivot on the left, or name its columns with a
   cast". A late-bound grid's wildcard is not refused: its columns are stamped before lowering.
   Test: `WholeResultTest.aJoinWithAPivotOnItsRightIsRefused`, which also pins the left-side answer.
@@ -575,3 +579,74 @@ The narrow audit of db52f073..5109ebda (`docs/records/audits/BACKFILL-FIXES-narr
   com.legend.error.NotImplementedException to be thrown, but nothing was thrown". The refusal sat in the schema union,
   which a join does not reach, and the test typed the query without planning it. Both fixed in 36ed8b2e.
 - `FLAG_DOOR_ROWS` stays 47, and no pin moved: the guardrails pass with their pins unchanged.
+
+## 9. The third narrow audit's fixes (2026-12-07)
+
+The narrow audit of 5109ebda..b0c5ff66 (`docs/records/audits/BACKFILL-FIXES-narrow3-b0c5ff66.md` on
+`claude/c07-wip-z7trsb`) found no blocker, four SHOULD-FIXes and seven NITs. Its verdict: land after fixes.
+
+**SHOULD-FIX 1: the join forms the refusal missed.**
+- One check now covers every join form: `JoinChecker.unnamedKept`, called where each typed join is made.
+  - In `JoinChecker`: the user's join, the legacy shared-key TDS join and the prefix join.
+  - In `AsOfJoinChecker`: the asOfJoin and the prefixed asOfJoin.
+- The check: an operand carrying columns nothing names (a pivot's generated columns, or a grid's) whose columns the
+  join's own type does not carry is refused by name. It replaces `namedRight`, which looked at the user join's right
+  operand alone.
+- The message no longer says "put the pivot on the left", which is wrong for the prefix and legacy forms:
+  "a join over a relation whose columns nothing names (a pivot's generated columns, or a grid's columns only the
+  database names): the join's result would not carry them -- name its columns with a cast before the join". It names
+  both cases its condition matches.
+- Test: `WholeResultTest.everyJoinFormThatDropsAPivotsColumnsIsRefused` covers the prefix join and the legacy TDS join
+  with the pivot on the left, the asOfJoin with it on the right, and the prefixed asOfJoin with it on the left.
+  - Each is red without the fix: run with the check disabled, all four planned unrefused (2026-12-07).
+  - `aJoinWithAPivotOnItsRightIsRefused` keeps the user's join on the right, and the left-side answer.
+
+**SHOULD-FIX 2: the grid's exemption rested on a false reason.**
+- Grids are no longer stamped before lowering: that stamping was deleted on 2026-10-30.
+- The exemption is gone. A grid's late-bound wildcard is a dynamic column like a pivot's templates, so the one check
+  refuses a join whose result would not carry a grid's columns: a grid on the right of a join, on either side of a
+  prefix join, and so on. A grid on the left of the user's join still answers.
+- No test pins a grid: a grid is the test road's alone, and core's tests cannot write one. The corpus rounds measure
+  whether any corpus test joins one.
+
+**SHOULD-FIX 3: S488 and DIFFERENCES entry 44 now say the same true thing.**
+- I read legend-engine's test runners in the pinned sources:
+  - `PureTestHelperFramework.java:431-441` builds each test as a `PureTestCase`;
+  - its `runTest` (`:341-357`) invokes the test function's compiled Java directly, at `:354`, with no router or plan
+    generation;
+  - legend-pure's `PureTestBuilderCompiled.executeFn` (`:126-150`) does the same.
+- Both documents cite these lines and say "read, not run".
+
+**SHOULD-FIX 4: the round.** `//gates:local` and every shard of `//core:core_tests`, on the final commit (below).
+
+**NITs.**
+- The stale "the one definition" comments now name `judge()`: `PlanningOptions.withJudges`, `HarnessDoor.judge`,
+  `SystemArchitectureTest`.
+- The renamed guard row has its dated note.
+- Section 8 now says a join does reach the schema union, and that the red run at 212862ce never planned the query.
+- The join message names both cases.
+- DIFFERENCES' "Gaps lite has today" lists the JSON documents' refusal, the join refusal and the `==` probe's finding.
+- The tdsValue item is narrowed: by reading, the splice strips the cast, so the refusal applies there. Not tested.
+- `recording`'s comment names `EngineProjectAudience` and `HarnessDoor` as the doors that state the allowed set
+  `{HOST}`, and itself as the one judge stated beside them.
+
+**The probe (measured, not fixed).** `RootComparison`'s table `==` over two pivots whose generated columns differ, on
+DuckDB:
+- `|<pivot n = plus(ID)>->sort(~K) == <pivot n = plus(ID * 10)>->sort(~K)` answers `[{"value":true}]`, where the
+  generated columns hold 1 and 2 against 10 and 20.
+- A pivot compared with itself answers `true` as well.
+- So the comparison reads the group columns alone. A wrong answer, recorded in section 5 and in DIFFERENCES' gaps.
+
+**Moved answers.**
+- A prefix join with a pivot on its left (`pivot->join(T->select(~[ID]), INNER, {a,b|$a.K==$b.ID}, 'p_')`): plain rows
+  without the generated columns (`[{"K":1,"p_ID":1},...]`, the audit's reading, not run) -> refused when planned.
+- A legacy TDS join with a pivot on its left: likewise, by reading -> refused.
+- An asOfJoin with a pivot on its right: likewise, by reading -> refused.
+- A prefixed asOfJoin with a pivot on its left: likewise, by reading -> refused.
+- A user join with a pivot on its right: still refused; the message changed:
+  - before: "a relation joined with a pivot whose columns nothing names: the pivot's generated columns are known only
+    once the database is asked -- put the pivot on the left, or name its columns with a cast";
+  - after: "a join over a relation whose columns nothing names (a pivot's generated columns, or a grid's columns only
+    the database names): the join's result would not carry them -- name its columns with a cast before the join".
+- A join whose result would not carry a grid's columns: lost columns or a run-time column-count failure, by the audit's
+  reading -> refused when typed. The corpus round says whether any test reaches it.

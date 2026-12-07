@@ -149,7 +149,7 @@ public record PlanningOptions(
 
     /** These options with the judges their door allows ({@code allowed}); refused by name where a judge asked for is not
      *  among them, in either order (the constructor). Options that asked for none take the door's own ({@link
-     *  #judgeMode}). */
+     *  #judge}). */
     public PlanningOptions withJudges(java.util.Set<JudgeMode> allowed) {
         return new PlanningOptions(edge, stores, features, judgeMode, options, style, catalogPreloaded,
                 allowed, upstreamPlans);

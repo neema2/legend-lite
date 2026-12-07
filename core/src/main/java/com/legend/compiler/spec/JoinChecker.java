@@ -77,22 +77,28 @@ final class JoinChecker {
             throw new TypeInferenceException(
                     "join expects (rel1, rel2, JoinKind, {t,v|cond} [, 'prefix'])");
         }
-        return new TypedJoin(a.args().get(0), namedRight(a.args().get(1)), kind, cond,
-                Optional.empty(), null, a.out(), true /* USER lambda */);
+        return unnamedKept(new TypedJoin(a.args().get(0), a.args().get(1), kind, cond,
+                Optional.empty(), null, a.out(), true /* USER lambda */), a.args().get(0), a.args().get(1));
     }
 
-    /** A join's right operand, refused by name where it is a pivot whose generated columns nothing names: the joined
-     *  schema carries the left's templates alone, so the pivot's generated columns would leave the answer silently (the
-     *  narrow audit of 5109ebda, 2026-12-07: {@code [{"ID":1,"K":1},...]} on DuckDB, measured). A late-bound grid's
-     *  wildcard is not a pivot's template: its columns are stamped before lowering. */
-    private static TypedSpec namedRight(TypedSpec right) {
-        Type.RelationType rr = Type.relationSchema(right.info().type());
-        if (rr != null && !rr.isLateBound() && !rr.dynamicColumns().isEmpty()) {
-            throw new com.legend.error.NotImplementedException("a relation joined with a pivot whose columns nothing"
-                    + " names: the pivot's generated columns are known only once the database is asked -- put the pivot"
-                    + " on the left, or name its columns with a cast");
+    /** A join, refused by name where an operand carries columns nothing names -- a pivot's generated columns, or the
+     *  columns of a grid only the database names -- that the join's own type does not carry: the plan's outputs are its
+     *  type's, so those columns would leave the answer silently (the narrow audits of 5109ebda and b0c5ff66,
+     *  2026-12-07: a pivot on a join's right, on a prefix join's or a legacy TDS join's left, on an asOfJoin's right,
+     *  each measured or read to lose them). One check for every join form, here and in {@code AsOfJoinChecker}: the
+     *  user's join keeps its left operand's, so a pivot or grid on its left answers. */
+    static <J extends TypedSpec> J unnamedKept(J join, TypedSpec left, TypedSpec right) {
+        Type.RelationType out = Type.relationSchema(join.info().type());
+        for (TypedSpec side : List.of(left, right)) {
+            Type.RelationType in = Type.relationSchema(side.info().type());
+            if (in != null && !in.dynamicColumns().isEmpty()
+                    && (out == null || !out.dynamicColumns().containsAll(in.dynamicColumns()))) {
+                throw new com.legend.error.NotImplementedException("a join over a relation whose columns nothing names"
+                        + " (a pivot's generated columns, or a grid's columns only the database names): the join's"
+                        + " result would not carry them -- name its columns with a cast before the join");
+            }
         }
-        return right;
+        return join;
     }
 
     /** The legacy TDS join's KIND through the let-alias channel: the
@@ -369,10 +375,10 @@ final class JoinChecker {
                 kept.add(c);
             }
         }
-        return new TypedJoin(left, namedRight(right), tk, tc, Optional.empty(), null,
+        return unnamedKept(new TypedJoin(left, right, tk, tc, Optional.empty(), null,
                 new ExprType(Type.relation(new Type.RelationType(kept)),
                         sig.returnMultiplicity()),
-                true /* USER condition: the legacy keys, equated */);
+                true /* USER condition: the legacy keys, equated */), left, right);
     }
 
     private static String joinKindNameOf(EnumValue kind) {
@@ -487,7 +493,7 @@ final class JoinChecker {
 
         // Bespoke output: left columns + EVERY right column renamed prefix+name.
         Type.RelationType schema = Checkers.prefixedUnion(left, right, prefix, c -> true);
-        return new TypedJoin(left, namedRight(right), kind, cond, Optional.of(prefix), null,
-                new ExprType(Type.relation(schema), sig.returnMultiplicity()), true);
+        return unnamedKept(new TypedJoin(left, right, kind, cond, Optional.of(prefix), null,
+                new ExprType(Type.relation(schema), sig.returnMultiplicity()), true), left, right);
     }
 }

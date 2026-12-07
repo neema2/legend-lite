@@ -207,9 +207,7 @@ class WholeResultTest {
                 + " {a, b | $a.ID == $b.K})->from(s::RT)";
         com.legend.error.NotImplementedException refused = assertThrows(com.legend.error.NotImplementedException.class,
                 () -> Compiler.query(Compiler.compileModel(MODEL), right).executionPlan("s::RT"));
-        assertEquals("a relation joined with a pivot whose columns nothing names: the pivot's generated columns are"
-                + " known only once the database is asked -- put the pivot on the left, or name its columns with a cast",
-                refused.getMessage());
+        assertEquals(JOIN_REFUSED, refused.getMessage());
         String left = "|" + pivot + "->join(#>{s::DB.T}#->select(~[ID]), meta::pure::functions::relation::JoinKind.INNER,"
                 + " {a, b | $a.K == $b.ID})->from(s::RT)";
         StringWriter w = new StringWriter();
@@ -219,5 +217,40 @@ class WholeResultTest {
         }
         assertEquals("[{\"K\":1,\"Acme__|__n\":1,\"Beta__|__n\":null,\"ID\":1},"
                 + "{\"K\":2,\"Acme__|__n\":null,\"Beta__|__n\":2,\"ID\":2}]", w.toString());
+    }
+
+    private static final String JOIN_REFUSED = "a join over a relation whose columns nothing names (a pivot's generated"
+            + " columns, or a grid's columns only the database names): the join's result would not carry them -- name its"
+            + " columns with a cast before the join";
+
+    /** Every other join form whose type drops an operand's generated columns, refused by name by the one check (the
+     *  narrow audit of b0c5ff66, SHOULD-FIX 1, 2026-12-07): a prefix join and a legacy TDS join with the pivot on the
+     *  LEFT, an asOfJoin with it on the RIGHT, a prefixed asOfJoin with it on the left. Each planned plain rows without
+     *  its generated columns until then (by reading; the prefix join's {@code [{"K":1,"p_ID":1},...]}). */
+    @Test
+    @DisplayName("every join form that would drop a pivot's generated columns is refused by name")
+    void everyJoinFormThatDropsAPivotsColumnsIsRefused() {
+        String pivot = "#>{s::DB.T}#->select(~[ID, NAME])->extend(~K: x | $x.ID)->pivot(~NAME, ~[n: x | $x.ID : y | $y->plus()])";
+        String ids = "#>{s::DB.T}#->select(~[ID])";
+        List<String> answered = new java.util.ArrayList<>();
+        for (String q : List.of(
+                // a prefix join, the pivot on the left
+                "|" + pivot + "->join(" + ids + ", meta::pure::functions::relation::JoinKind.INNER, {a, b | $a.K == $b.ID},"
+                        + " 'p_')->from(s::RT)",
+                // the legacy TDS join on a shared key, the pivot on the left
+                "|" + pivot + "->join(" + ids + "->rename(~ID, ~K), meta::relational::metamodel::join::JoinType.INNER,"
+                        + " ['K'])->from(s::RT)",
+                // an asOfJoin, the pivot on the right
+                "|" + ids + "->asOfJoin(" + pivot + ", {a, b | $a.ID > $b.K})->from(s::RT)",
+                // a prefixed asOfJoin, the pivot on the left
+                "|" + pivot + "->asOfJoin(" + ids + ", {a, b | $a.K > $b.ID}, {a, b | $a.K == $b.ID}, 'p_')->from(s::RT)")) {
+            try {
+                Compiler.query(Compiler.compileModel(MODEL), q).executionPlan("s::RT");
+                answered.add(q);
+            } catch (com.legend.error.NotImplementedException e) {
+                assertEquals(JOIN_REFUSED, e.getMessage(), q);
+            }
+        }
+        assertEquals(List.of(), answered, "planned, not refused");
     }
 }

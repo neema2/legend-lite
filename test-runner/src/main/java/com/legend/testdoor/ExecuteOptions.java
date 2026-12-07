@@ -118,11 +118,12 @@ public record ExecuteOptions(PlanningOptions planning, com.legend.executionplan.
     public static ExecuteOptions recording(com.legend.testexecutionplan.Edge edge,
             com.legend.executionplan.DataStores stores) {
         // compatibility's: the host judge alone (tenet 5 of the six; rule 4 of the compatibility program's rules of
-        // record), named here since the product's default is both judges (2026-12-06). The one statement of the judge
-        // beside a door's allowed set (compat.HarnessDoor, which dresses these options with it): kept because these
-        // options are made below the door, by the test runner, and compatibility's own tests take them undressed --
-        // the door's definition is not reachable from here (the narrow audit of 5109ebda, N1, 2026-12-07); the two
-        // are held equal by HookRulingTest
+        // record), named here since the product's default is both judges (2026-12-06). Kept: these options are made
+        // below the door, by the test runner, and compatibility's own tests take them undressed, so a door's definition
+        // cannot reach here (the narrow audit of 5109ebda, N1, 2026-12-07). Compatibility's doors state their allowed
+        // judges as data, {HOST}: compat.HarnessDoor's legend-pure and legend-engine doors and
+        // compat.EngineProjectAudience; this is the one judge stated beside them, held equal to HarnessDoor's by
+        // HookRulingTest
         return new ExecuteOptions(edge, stores, java.util.Set.of()).withJudgeMode(PlanningOptions.JudgeMode.HOST);
     }
 }

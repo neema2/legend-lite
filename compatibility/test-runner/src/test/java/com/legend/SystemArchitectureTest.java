@@ -339,6 +339,8 @@ class SystemArchitectureTest {
             // phase D's D1.0 (merged 2026-11-15): the test door's plan style, the product's or the edge's
             "testplan.PlanningOptions#withStyle(com.legend.database.PlanStyle)", "com.legend.testdoor.ExecuteOptions",
             "testplan.PlanningOptions#edge()", "com.legend.testdoor.ExecuteOptions",
+            // (PlanningOptions#judgeMode() until 2026-12-07, renamed judge(): the narrow audit of 5109ebda, N5 -- the record's
+            // component judgeMode stays plain data, the derived judge a method of its own; a rename, no new reach)
             "testplan.PlanningOptions#judge()", "com.legend.testdoor.ExecuteOptions",
             // (testplan.PlanningOptions#judgingRules() gone 2026-11-18, train 17: the judging rules deleted)
             // testplan.PlanningOptions#rules(boolean) from ExecuteOptions gone (2026-11-17, census C1: the edge hook names
@@ -374,7 +376,7 @@ class SystemArchitectureTest {
             "com.legend.testdoor.ExecuteOptions com.legend.compat.HarnessDoor com.legend.compat.EngineProjectAudience",
             // (JudgeMode#BOTH: the test door's options, com.legend.testdoor.ExecuteOptions, 2026-12-06 to 2026-12-07,
             // and compat.HarnessDoor until the narrow audit of db52f073, 2026-12-07: lite's door states its allowed
-            // judges alone, its own judge read from PlanningOptions#judgeMode, the one definition; a shrink)
+            // judges alone, its own judge read from PlanningOptions#judge, the one definition; a shrink)
             "testplan.PlanningOptions$JudgeMode#valueOf(java.lang.String)", "com.legend.compat.HarnessDoor",
             // the core's caller (com.legend.Compiler) is the core's row
             "lowering.PlatformRegistrations#current()", "com.legend.probe.Shadow");

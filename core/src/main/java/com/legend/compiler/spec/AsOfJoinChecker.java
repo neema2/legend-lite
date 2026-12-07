@@ -44,8 +44,8 @@ final class AsOfJoinChecker {
         }
         Optional<TypedLambda> cond = a.args().size() >= 4
                 ? Optional.of((TypedLambda) a.args().get(3)) : Optional.empty();
-        return new TypedAsOfJoin(a.args().get(0), a.args().get(1), match, cond,
-                Optional.empty(), a.out());
+        return JoinChecker.unnamedKept(new TypedAsOfJoin(a.args().get(0), a.args().get(1), match, cond,
+                Optional.empty(), a.out()), a.args().get(0), a.args().get(1));
     }
 
     private static TypedSpec withPrefix(Typer t, AppliedFunction af, Env env) {
@@ -83,7 +83,7 @@ final class AsOfJoinChecker {
         }
         Type.RelationType schema = Checkers.prefixedUnion(left, right, prefix,
                 c -> leftNames.contains(c.name()));
-        return new TypedAsOfJoin(left, right, match, Optional.of(cond), Optional.of(prefix),
-                new ExprType(Type.relation(schema), sig.returnMultiplicity()));
+        return JoinChecker.unnamedKept(new TypedAsOfJoin(left, right, match, Optional.of(cond), Optional.of(prefix),
+                new ExprType(Type.relation(schema), sig.returnMultiplicity())), left, right);
     }
 }

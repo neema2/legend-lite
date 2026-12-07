@@ -311,7 +311,7 @@ public enum HarnessDoor {
     }
 
     /** The judge {@code asked} names ({@code null}: this door's own, the judge options allowing this door's judges plan
-     *  where none is asked, {@code PlanningOptions#judgeMode}: one definition), refused by name where this door does not
+     *  where none is asked, {@code PlanningOptions#judge}: one definition), refused by name where this door does not
      *  allow it (the host judge is compatibility's only judge, rule 4). */
     public JudgeMode judge(@Nullable String asked) {
         JudgeMode mode = asked == null ? allowing(com.legend.testdoor.ExecuteOptions.NONE).judgeMode()

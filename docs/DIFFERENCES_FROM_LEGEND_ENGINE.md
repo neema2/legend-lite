@@ -707,7 +707,9 @@ legend-engine writes no check for these, so the database answers. Lite raises Pu
 - **You write** a test body whose top-level code reads a query with its own `->from(...)`:
   `assert(m::P.all()->filter(...)->from(m::M, m::RT.runtimeValue)->toOne().id == 1.0)`.
 - **legend-engine and legend-pure** raise "Cannot cast a collection of size 0 to multiplicity [1]". Their test runners
-  never send such a `from` to a store, so `P.all()` finds no instance. This was read in the pinned sources, not run.
+  call the test function's compiled Java directly, with no router or plan generation
+  (`PureTestHelperFramework.java:341-357`, `PureTestBuilderCompiled.java:126-150`). So `from` runs its Pure body, which
+  returns its argument, and `P.all()` finds no instance. This was read in the pinned sources, not run.
 - **lite** runs it as a query against the store, so the body passes. This is shown at legend-engine's door and on the
   product's road. It is not tested at legend-pure's door.
 - **Why:** upstream's raise comes from its test runner, not from what `from` means.
@@ -747,6 +749,18 @@ legend-engine writes no check for these, so the database answers. Lite raises Pu
   - external formats;
   - databases lite has no dialect for;
   - handing plans to legend-engine, or taking plans from it (deferred).
+- **A JSON document of a relation whose columns nothing names** (2026-12-07; S486) is refused by name. This covers a pivot
+  whose generated columns no cast names, and a grid whose columns only the database names, under the whole Result,
+  `toJSON` or `tdsToJSONKeyValueObjectString`. Pure answers it; until then lite's answer lost the generated columns. To
+  read such a relation as JSON, name its columns with a cast first.
+- **A join over such a relation, where the join's result would not carry its columns** (2026-12-07), is refused by name:
+  - a pivot on the right of a join;
+  - a pivot on the left of a prefix join or a legacy TDS join;
+  - a pivot on the right of an asOfJoin, or on either side of a prefixed one.
+
+  A plain join with the pivot on its left answers. Until then each of these answered without the generated columns.
+- **Two tables compared with `==` where a side is a pivot whose columns nothing names** may compare its group columns
+  alone: measured on DuckDB 2026-12-07, two pivots whose generated columns differ compared `true`. Not fixed yet.
 
 ## What is the same
 
