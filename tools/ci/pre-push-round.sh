@@ -11,7 +11,7 @@ set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 lanes=("$@")
 if [ "${#lanes[@]}" -eq 0 ]; then
-  lanes=(core checks corpus_duckdb corpus_h2 pct_duckdb pct_h2 pct_channel_b parser_equivalence stress)
+  lanes=(core checks corpus_duckdb corpus_h2 pct_duckdb pct_h2 pct_channel_b parser_equivalence stress perf)
 fi
 labels=()
 for l in "${lanes[@]}"; do

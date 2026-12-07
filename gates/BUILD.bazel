@@ -379,6 +379,16 @@ test_suite(
     ],
 )
 
+# the Arrow scorecard (docs/ARROW_DATA_PATH_PLAN_2026_12_06.md section 3, 2026-12-07): every outcome of the Arrow data
+# path held to its pin on every push; the timed rows gated on Linux x86_64 alone, by the test itself
+test_suite(
+    name = "perf",
+    tests = [
+        "//core:arrow_scorecard_heap_test",
+        "//core:arrow_scorecard_test",
+    ],
+)
+
 # the warehouse's tests on the JVM: the server, and its SQL API compiled to WebAssembly (P3-24)
 test_suite(
     name = "warehouse_jvm",
@@ -679,6 +689,7 @@ test_suite(
         ":pct_h2",
         ":pct_more",
         ":pct_postgres",
+        ":perf",
         ":sdlc",
         ":servers",
         ":stress",
@@ -716,6 +727,7 @@ test_suite(
         ":pct_duckdb",
         ":pct_h2",
         ":pct_postgres",
+        ":perf",
         ":sdlc",
         ":stress",
         ":ui",

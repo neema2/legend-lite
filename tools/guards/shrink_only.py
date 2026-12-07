@@ -111,6 +111,9 @@ WATCHED = {
     "core/src/test/java/com/legend/CompatSpellingGuardTest.java": ["REGISTER"],
     # the Java-eval ledger's named residue, file by file
     "core/src/test/java/com/legend/JavaEvalLedgerTest.java": ["EVICT_SIZE"],
+    # the Arrow scorecard's pins (docs/ARROW_DATA_PATH_PLAN_2026_12_06.md section 3, 2026-12-07): each lower is better;
+    # one raised loosens the card
+    "core/src/test/java/com/legend/server/ArrowScorecardTest.java": ["PINS"],
     # the GUARD stream's pins (section C, 2026-11-17)
     "core/src/test/java/com/legend/TerminalRowsFrozenTest.java": ["TERMINAL"],
     # (HookLambdasTest's TWO_FORM_CALLERS: deleted 2026-12-04 by build 4 of the one-edition program, 92e780c, with

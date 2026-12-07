@@ -882,6 +882,7 @@ _CORE_TEST_EXCLUDED_TAGS = [
     "guardrail",
     "stress",
     "arrow",       # the Arrow writer's round-trip gate (track A, 2026-10-29): :arrow_writer_test, with its pyarrow judge
+    "perf",        # the Arrow scorecard (docs/ARROW_DATA_PATH_PLAN_2026_12_06.md section 3, 2026-12-07): its own targets below
 ]
 
 # THE MANUAL PROBES, each excluded from its package's suites BY NAME (the C4 audit's M3, 2026-11-13: until then by a
@@ -1281,6 +1282,35 @@ junit_test(
     # had built against :core alone since the test backends split)
     runtime_deps = [
         ":core_edge_tests_lib",
+        ":drivers",
+    ],
+)
+
+# THE ARROW SCORECARD (docs/ARROW_DATA_PATH_PLAN_2026_12_06.md section 3; the user, 2026-12-06: "as part of the plan we
+# should include a mechanism to stress test and measuring the design, so that on each CI, we can undertand if we
+# diverging from the outcomes we setting here"): lite's query/run in Arrow over a generated DuckDB relation, each
+# outcome of the plan a row held to its pin on every run of //gates:perf. Its timed rows gate on Linux x86_64 alone (the
+# test reads the platform), so the lane runs everywhere. The capped heap's row is a target of its own, its heap the cap.
+junit_test(
+    name = "arrow_scorecard_test",
+    memory_mb = 2048,
+    size = "large",
+    select = ["--select-class=com.legend.server.ArrowScorecardTest"],
+    visibility = ["//gates:__pkg__"],
+    runtime_deps = [
+        ":core_tests_lib",
+        ":drivers",
+    ],
+)
+
+junit_test(
+    name = "arrow_scorecard_heap_test",
+    memory_mb = 256,
+    size = "large",
+    select = ["--select-class=com.legend.server.ArrowScorecardHeapTest"],
+    visibility = ["//gates:__pkg__"],
+    runtime_deps = [
+        ":core_tests_lib",
         ":drivers",
     ],
 )

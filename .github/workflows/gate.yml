@@ -39,7 +39,7 @@ on:
   workflow_dispatch:
     inputs:
       gates:
-        description: "Comma-separated lanes to run (empty = all the platform runs: Linux x86-64 every lane, the others //gates:lanes_every_platform's): product,core,checks,corpus_duckdb,corpus_h2,pct_duckdb,pct_h2,pct_postgres,pct_channel_b,edge_net,parser_equivalence,stress,warehouse,datacube,ui,sdlc,servers,pct_more,corpora,browser (gates/BUILD.bazel)."
+        description: "Comma-separated lanes to run (empty = all the platform runs: Linux x86-64 every lane, the others //gates:lanes_every_platform's): product,core,checks,corpus_duckdb,corpus_h2,pct_duckdb,pct_h2,pct_postgres,pct_channel_b,edge_net,parser_equivalence,stress,perf,warehouse,datacube,ui,sdlc,servers,pct_more,corpora,browser (gates/BUILD.bazel)."
         default: ""
         type: string
       platforms:
