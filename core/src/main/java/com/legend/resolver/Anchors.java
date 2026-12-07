@@ -73,7 +73,11 @@ final class Anchors {
             return hit;
         }
         boolean v = false;
-        if (n instanceof TypedGetAll
+        if (com.legend.compiler.spec.NoValueOfTheCores.of(n)) {
+            // a call whose value the core does not compute anchors nothing, whatever store it reads: it passes
+            // through resolution as it is (the placement-pass build, 2026-12-07; NoValueOfTheCores)
+            v = false;
+        } else if (n instanceof TypedGetAll
                 // leg 3.4 step 2: a PLANNED frame referenced by name is a
                 // resolved relation root — the chain it stands for was
                 // anchored, so every reader of an anchored chain (the csv
