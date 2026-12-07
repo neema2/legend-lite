@@ -142,7 +142,7 @@ public final class SystemDatabase {
                 throw new IllegalStateException("a run on the system catalog inside another run's turn on it, on one"
                         + " thread: its rollback would undo the other's registration");
             }
-            catalog.turn.lock();
+            Sessions.take(catalog.turn, Sessions.LOCK_WAIT_SECONDS, "the system catalog");
             boolean taken = false;
             try {
                 if (catalog.broken) {

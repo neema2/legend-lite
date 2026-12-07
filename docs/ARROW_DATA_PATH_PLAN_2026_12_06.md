@@ -217,12 +217,14 @@ numbers in `docs/GATES.md`, 2026-12-07).** Items 1-6 built; item 7 (the optional
     proxy speaking HTTP/1.0 upstream, nginx's default, would pass the part on as the whole). The server holds an
     HTTP/1.0 client's answer whole (`LegendHttpServer.Streamed.of`), as before P0.
   - SHOULD-FIX 2, fixed: the two platform-bound rows pinned at the plan's targets; the bite widened to eight copies.
-  - SHOULD-FIX 3, the user's: `LiteV1Api.Response` (the server's and the held answer's implementations) is a type whose
-    implementation differs by host, not by audience; and `ZstdFrame#writer` is pinned in `EdgeOnlyMembersTest`'s
-    `READ_API` beside `ZstdFrame#of`'s ruling, by the author.
+  - SHOULD-FIX 3, ruled by the user 2026-12-07 (decision 8, "Accept both"): `LiteV1Api.Response` (the server's and
+    the held answer's implementations) is the host's transport, not a hook; `ZstdFrame#writer` a product API the edge
+    reads, beside `ZstdFrame#of`.
   - SHOULD-FIX 4, fixed: the overlap and the edge's streaming each held by a test; the heap test through the server at
     10,000,000 rows.
-  - SHOULD-FIX 5 and 6, open (below, items 1-4).
+  - SHOULD-FIX 5, ruled by the user 2026-12-07 (decision 9, "Lock-wait timeout") and built: a kept database's and
+    the system catalog's waits refused by name after 30 s (`Sessions.take`; `KeptSessionWaitTest`). SHOULD-FIX 6,
+    open (below, item 4).
   - SHOULD-FIX 7, fixed: the card's tolerances, slack, timed rows and the heap pin watched.
   - NITs: a route that answers `written()` with no body opened, or opens one and answers a body of its own, is refused
     by name. Not done: a cut answer is logged only by the JDK server, at TRACE (stderr's prints are frozen until the
@@ -238,8 +240,10 @@ numbers in `docs/GATES.md`, 2026-12-07).** Items 1-6 built; item 7 (the optional
   1. A request on a kept (in-memory) database holds its session's lock while its answer streams, so a slow or stalled
      client holds that database for every other request. Before P0 the lock was released before the answer was sent.
      Databases opened per request (a file, a server) take no such lock.
-  2. The session locks and the handle store's waits have no timeout: requests queued on one kept database each hold a
-     pool thread, and a full pool waits behind them, `/health` included.
+  2. Bounded since decision 9 (2026-12-07): a kept database's and the system catalog's waits are refused by name
+     after 30 s, so a full pool no longer waits behind one stalled client. The refusal is answered as `internal` (500):
+     a "busy" kind (503) would be a change of lite's API spec, not made here. The handle store's wait for a database
+     being opened (`HandleStore`) is still unbounded; an opening is bounded by its connection's own timeouts.
   3. The JDK server has no response timeout by default (`sun.net.httpserver.ServerConfig`, `DEFAULT_MAX_RSP_TIME = -1`,
      "forever"; the property `sun.net.httpserver.maxRspTime` sets one), so a client that stops reading holds its
      thread, and with item 1 its database.
@@ -336,8 +340,8 @@ rules out); no float64 column for a decimal slot.
 | 5 | The timestamp unit | The slot's unit, us or ns (register S125 settled with it) | P3 |
 | 6 | The Arrow type of a Snowflake Integer column (`NUMBER(38,0)`) | Measured in S6, then put with the two answers | P4 |
 | 7 | legend-engine's `ARROW_IPC` frame header drops its content size (upstream's frame has none) | **RULED 2026-12-07** (the user chose "Yes, drop the size"): the IPC inside is unchanged, and the header then matches upstream's shape. As built it covers the hosts' Arrow answer too (`HostAnswers.arrowAnswer` through `ZstdFrame.of`); pyarrow reads the new frame (`//core:arrow_writer_test`'s judge), the browser's fzstd is not tested on it | P0 item 5 |
-| 8 | `LiteV1Api.Response`, the type a streamed route writes to: the server's response and the held answer implement it, so it varies by host, not by audience (by AGENTS.md's letter, an abstract class whose implementation differs could read as a hook; the guard counts only types the edge implements); and `ZstdFrame#writer` pinned in `EdgeOnlyMembersTest.READ_API` beside `ZstdFrame#of`'s ruling, by the author | Accept both as built | landing P0 |
-| 9 | A kept (in-memory) database's lock held while its answer streams; no lock-wait or response timeouts; held JSON answers now concurrent (P0 as built, open items 1-4) | A response timeout now; lock-wait timeouts with the session work of P2 | landing P0 |
+| 8 | `LiteV1Api.Response`, the type a streamed route writes to: the server's response and the held answer implement it, so it varies by host, not by audience (by AGENTS.md's letter, an abstract class whose implementation differs could read as a hook; the guard counts only types the edge implements); and `ZstdFrame#writer` pinned in `EdgeOnlyMembersTest.READ_API` beside `ZstdFrame#of`'s ruling | **RULED 2026-12-07** (the user chose "Accept both"): `Response` is the host's transport, not a hook; `ZstdFrame#writer` a product API the edge reads | landing P0 |
+| 9 | A kept (in-memory) database's lock held while its answer streams; no lock-wait or response timeouts; held JSON answers now concurrent (P0 as built, open items 1-4) | **RULED 2026-12-07** (the user chose "Lock-wait timeout"): a request that cannot take a kept database, or the system catalog's turn, within 30 s is refused by name (`Sessions.LOCK_WAIT_SECONDS`), so the requests queued behind a stalled client free their threads; no response timeout (the JDK's caps the whole response, which would cut a long download) | landing P0 |
 
 ## 6. Guard edits this plan expects (each a dated row; who may move it)
 

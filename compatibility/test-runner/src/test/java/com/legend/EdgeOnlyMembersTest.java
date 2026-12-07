@@ -216,8 +216,8 @@ class EdgeOnlyMembersTest {
             Map.entry("com.legend.arrowipc.ZstdFrame#writer(java.io.OutputStream)",
                     "2026-12-07: the zstd frame written as its content is, legend-engine's streamed ARROW_IPC answer (the"
                             + " Arrow data path's P0 and the user's decision 7); legend-engine's format, the edge its one"
-                            + " user, as ZstdFrame#of -- pinned beside ZstdFrame#of's ruling by the author, the user's"
-                            + " own ruling asked (the P0 audit's SHOULD-FIX 3)"),
+                            + " user, as ZstdFrame#of; ruled a product API the edge reads by the user, 2026-12-07"
+                            + " (decision 8 of the plan, \"Accept both\")"),
             // (DataSize$TooLarge#characters() and #limitMegabytes(), the size limit's refusal's facts: the product reads
             // them since stage B's B1, 2026-11-20 -- a planned failure carries them, Failures.factOf -- so they are no
             // longer the edge's alone; a down move)

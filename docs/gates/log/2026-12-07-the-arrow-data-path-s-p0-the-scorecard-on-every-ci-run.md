@@ -42,6 +42,7 @@ short, no terminal chunk) and 7 (legend-engine's ARROW_IPC zstd frame states no 
   //core:core_edge_tests, //compatibility/test-runner:tests, //engine-client:lite_api_server_test; //wasm:planner and
   //wasm:engine_planner build.
 - **Not measured:** the full round, CI on any platform, the database lanes. The scorecard's numbers on the CI runners.
-- **Known, not fixed (the plan's open items):** a request on a kept (in-memory) database holds its session's lock while
-  its answer streams, so a slow client holds that database for every other request; and the session locks wait with no
-  timeout.
+- **Known (the plan's open items):** a request on a kept (in-memory) database holds its session's lock while its answer
+  streams, so a slow client holds that database for every other request; since decision 9 (the user, 2026-12-07,
+  "Lock-wait timeout") the requests queued behind it are refused by name after 30 s (`KeptSessionWaitTest`), so the
+  pool cannot fill. Held JSON answers now run concurrently (peak memory up to the pool's size of them).
