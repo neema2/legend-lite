@@ -15,6 +15,12 @@ import '../../tools/browser/pinned-chromium.mjs';
 import { chromium } from 'playwright';
 import { outPath, serve, siteRoot } from './harness.mjs';
 
+// A PROBE FOR AN ELEMENT THAT IS USUALLY ABSENT (a refusal's status line, a close button already gone) waits this long,
+// not Playwright's default 30 s: the CI clean sheet's profile of 2026-12-07 found 8 such probes in verify-flow (~245 s
+// of its 418 s on CI) and 6 in verify-cubes (~205 s of 293 s) each waiting the full 30 s for nothing. 2 s still sees an
+// element that appears a moment late, so no check is weakened.
+const PROBE_MS = 2_000;
+
 let failed = false;
 function bad(m) { console.log(`FAIL: ${m}`); failed = true; }
 function check(ok, m) { if (ok) console.log(`ok: ${m}`); else bad(m); }
@@ -385,7 +391,7 @@ try {
   await row.waitFor({ timeout: 10_000 });
   await row.locator('.dc-lib-button', { hasText: 'Open' }).click();
   await page.waitForFunction(() => /opened/.test(document.querySelector('#cubelib .dc-lib-message')?.textContent ?? ''), undefined, { timeout: 60_000 });
-  await page.locator('#cubelib .dc-lib-close, #cubelib [aria-label="Close"]').first().click().catch(() => undefined);
+  await page.locator('#cubelib .dc-lib-close, #cubelib [aria-label="Close"]').first().click({ timeout: PROBE_MS }).catch(() => undefined);
   await page.locator('.dc-sheet-tab', { hasText: 'Flow 2' }).click();
   await boxCount(4);
   const reopened = await boxes();
@@ -1244,7 +1250,7 @@ try {
     await page.locator('.dc-flow-dock .dc-sample-foot .dc-primary').click();
     await settled();
     const box = (await boxes()).find((b) => b.id === made.id);
-    const refused = await page.locator('.dc-flow-dock .dc-sample-status').textContent().catch(() => '');
+    const refused = await page.locator('.dc-flow-dock .dc-sample-status').textContent({ timeout: PROBE_MS }).catch(() => '');
     check(box?.tool === tool && box.says === expect.says, `a ${window} box: ${JSON.stringify(box)}${refused ? `, refused: ${refused}` : ''}`);
     for (const c of expect.columns) {
       check(await page.locator(`.dc-flow-results .dc-th[data-column="${c}"]`).count() > 0, `its column ${c} in its rows`);
@@ -1284,7 +1290,7 @@ try {
   await page.locator('.dc-flow-dock .dc-sample-foot .dc-primary').click();
   await settled();
   const filledBox = (await boxes()).find((b) => b.id === filling.id);
-  const imputeRefused = await page.locator('.dc-flow-dock .dc-sample-status').textContent().catch(() => '');
+  const imputeRefused = await page.locator('.dc-flow-dock .dc-sample-status').textContent({ timeout: PROBE_MS }).catch(() => '');
   check(filledBox?.tool === 'impute' && filledBox.says === "notional's empties → its average in place", `an Imputation box: ${JSON.stringify(filledBox)}${imputeRefused ? `, refused: ${imputeRefused}` : ''}`);
   check(await page.locator('.dc-flow-results .dc-th[data-column="notional_filled"]').count() > 0
     && await page.locator('.dc-flow-results .dc-th[data-column="notional__average"]').count() === 0, 'its column in its rows, its average hidden');
@@ -1349,7 +1355,7 @@ try {
   await tw.locator('.dc-sample-foot .dc-primary').click();
   await settled();
   const turnedBox = (await boxes()).find((b) => b.id === turned.id);
-  const turnRefused = await tw.locator('.dc-sample-status').textContent().catch(() => '');
+  const turnRefused = await tw.locator('.dc-sample-status').textContent({ timeout: PROBE_MS }).catch(() => '');
   check(turnedBox?.tool === 'transpose' && turnedBox.says === 'notional, pnl to rows', `a Transpose box: ${JSON.stringify(turnedBox)}${turnRefused ? `, refused: ${turnRefused}` : ''}`);
   check(await resultRows() === fewer * 2, `each of the Filter's ${fewer} rows twice: ${fewer * 2}`);
   const turnedHeads = await page.locator('.dc-flow-results .dc-th[data-column]').evaluateAll((els) => els.map((e) => e.dataset.column));
@@ -1629,7 +1635,7 @@ try {
   await page.locator('.dc-flow-dock .dc-sample-foot .dc-primary').click();
   await settled();
   const replacedBox = (await boxes()).find((b) => b.id === replaceBox.id);
-  const replaceRefused = await page.locator('.dc-flow-dock .dc-sample-status').last().textContent().catch(() => '');
+  const replaceRefused = await page.locator('.dc-flow-dock .dc-sample-status').last().textContent({ timeout: PROBE_MS }).catch(() => '');
   check(replacedBox?.tool === 'dynamicReplace' && replacedBox.says === 'region by 1 rule in place',
     `a Dynamic Replace box: ${JSON.stringify(replacedBox)}${replaceRefused ? `, refused: ${replaceRefused}` : ''}`);
   check(await page.locator('.dc-flow-results .dc-th[data-column="region_replaced"]').count() > 0, 'its column in its rows, handed on as region');

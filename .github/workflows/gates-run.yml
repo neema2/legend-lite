@@ -324,8 +324,15 @@ jobs:
         run: |
           set -euo pipefail
           . tools/ci/lane-flags.sh
-          tools/ci/bazel-retry.sh build "${tflags[@]}" --skip_incompatible_explicit_targets //native:compiler
-          tools/ci/bazel-retry.sh build "${tflags[@]}" --build_tests_only //gates:warehouse
+          if [ "$LOW_MEMORY" = true ]; then
+            tools/ci/bazel-retry.sh build "${tflags[@]}" --skip_incompatible_explicit_targets //native:compiler
+            tools/ci/bazel-retry.sh build "${tflags[@]}" --build_tests_only //gates:warehouse
+          else
+            # one build on a 16 GB runner (the CI clean sheet's profile C, 2026-12-07: three images -- //native:compiler,
+            # //warehouse:server_native and //native:engine -- peak about 3.1 GB each, and built one after another they
+            # cost about 100 s more on a PR that changes them); the 7 GB macOS runner keeps them one at a time (above)
+            tools/ci/bazel-retry.sh build "${tflags[@]}" --skip_incompatible_explicit_targets //native:compiler //gates:warehouse
+          fi
       # THE CLOUD DATABASES' CREDENTIALS (the CI clean sheet, 2026-12-07: "Nightly run should do cloud dbs"): a cloud
       # group reads its database's secret from AWS Secrets Manager with the repository's AWS key, as the session lanes do
       # (tools/cloud-lane-credentials.sh: it writes ~/.legendlite/cloud-pct.properties at 0600 and prints no secret).
