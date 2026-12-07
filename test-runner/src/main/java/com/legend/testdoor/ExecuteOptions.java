@@ -32,7 +32,7 @@ public record ExecuteOptions(PlanningOptions planning, com.legend.executionplan.
             com.legend.executionplan.DataStores stores,
             java.util.Set<com.legend.platform.Feature> features) {
         this(new PlanningOptions(edge, stores, features, PlanningOptions.JudgeMode.BOTH,
-                java.util.Set.of(), com.legend.database.PlanStyle.PRODUCT),
+                java.util.Set.of()),
                 stores);
     }
 
@@ -69,13 +69,6 @@ public record ExecuteOptions(PlanningOptions planning, com.legend.executionplan.
      *  on {@code DETERMINISTIC_AS_OF}. Planning's, as the features are. */
     public ExecuteOptions withOptions(java.util.Set<com.legend.platform.PlanOption> o) {
         return new ExecuteOptions(planning.withOptions(o), stores);
-    }
-
-    /** THE SPELLING HOOK (phase D's D1.0): the body's statements written in {@code spelling}'s dialects -- the
-     *  compatibility edge's ({@code com.legend.edge.PureText}) for a harness that compares against upstream's texts;
-     *  the product's own ({@code com.legend.database.PlanStyle.PRODUCT}) otherwise, which these options carry from their making. */
-    public ExecuteOptions withStyle(com.legend.database.PlanStyle style) {
-        return new ExecuteOptions(planning.withStyle(style), stores);
     }
 
     /** These options with the judges their door allows: options asking another judge are refused by name, wherever they

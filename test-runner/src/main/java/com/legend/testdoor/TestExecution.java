@@ -69,10 +69,11 @@ public final class TestExecution {
 
     /** Whether a program's statements carry effects -- store writes, executions, test-data generation: the compiler's
      *  effect scan, statement by statement ({@code Compiler.hasStatementEffects} until step 9's S9, 2026-11-30), for a
-     *  runner that runs such a body statement by statement. Planning only: one planning call. */
-    public static boolean statementEffects(com.legend.protocol.spec.ValueSpecification resolved,
-            com.legend.compiler.element.ModelContext ctx) {
-        return com.legend.testplan.ProgramFacts.statementEffects(resolved, ctx);
+     *  runner that runs such a body statement by statement. {@code admitted}: the program as its door admitted it, read in
+     *  its code's edition (B1a of the one-edition program, 2026-12-06: until then a resolved program and its model,
+     *  typed with no edition's reading). Planning only: one planning call. */
+    public static boolean statementEffects(TypedQuery admitted) {
+        return com.legend.testplan.ProgramFacts.statementEffects(admitted);
     }
 
     /** THE CORPUS'S PRELOAD (2026-12-01; docs/records/corpus-catalog-preload-2026-12-01.md): {@code model}'s own

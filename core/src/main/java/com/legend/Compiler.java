@@ -922,28 +922,21 @@ public final class Compiler {
      * Phases G&frac12;&rarr;I for an already NAME-RESOLVED query AST — the
      * SQL PLAN without execution (the {@code toSQLString} surface: the
      * caller renders with a dialect of its choosing and compares text).
-     */
-    /**
-     * (Its {@code relationalRootForm} flag, legend-engine's flat relational SELECT of a bare class root, which every
-     * caller passed false, went with legend-engine's SQL text: A2 of the compatibility program, 2026-11-19, CP-4.)
+     * {@code specs}: the spec compiler of the code the query belongs to -- a nested query's, its enclosing query's -- so
+     * it is typed in that code's edition (B1a of the one-edition program, 2026-12-06: until then the model, typed with
+     * {@code SpecCompiler.unchecked}, lite's functions with no cross-type check whatever the code's edition; the
+     * three-argument form, lite's code in lite's edition, deleted with it: the product called it nowhere, and typing in
+     * an edition here reached the edition rows from outside the type-checker). {@code explicitMappingFqn}: class
+     * fetches resolve against THIS mapping — the caller's API surface named one (scanColumns(tree, m): lineage lowering
+     * must dispatch under the call's own mapping, never the ambient runtime candidates). (Its
+     * {@code relationalRootForm} flag, legend-engine's flat relational SELECT of a bare class root, which every caller
+     * passed false, went with legend-engine's SQL text: A2 of the compatibility program, 2026-11-19, CP-4.)
      */
     public static com.legend.sql.SqlQuery lowerResolved(
-            com.legend.protocol.spec.ValueSpecification resolved, ModelContext ctx,
-            String runtimeFqn) {
-        return lowerResolved(resolved, ctx, runtimeFqn, null);
-    }
-
-    /** {@code explicitMappingFqn}: class fetches resolve against THIS
-     * mapping — the caller's API surface named one (scanColumns(tree, m):
-     * lineage lowering must dispatch under the call's own mapping, never
-     * the ambient runtime candidates). */
-    public static com.legend.sql.SqlQuery lowerResolved(
-            com.legend.protocol.spec.ValueSpecification resolved, ModelContext ctx,
+            com.legend.protocol.spec.ValueSpecification resolved, SpecCompiler specs,
             String runtimeFqn,
             @com.legend.base.Nullable String explicitMappingFqn) {
-        // the SQL of an already resolved query, for a caller that reads it (a nested query's lineage inside a plan,
-        // a test's SQL text): no compile check, so no comparison setting of its own
-        SpecCompiler specs = SpecCompiler.unchecked(ctx);
+        ModelContext ctx = specs.ctx();
         java.util.List<TypedSpec> body = specs.typeQueryBody(resolved);
         // a statement's own SQL text (an executeInDb's read) refused by name first, as every product door and the
         // seed's one entry refuse it: this lowers on its own (the follow-up audit's G1, 2026-11-14)
@@ -959,11 +952,12 @@ public final class Compiler {
                 f -> ctx.findClass(f).isPresent(), ctx.implementations())
                 .withInstanceKeys(t -> com.legend.compiler.element.EqualityKeys.resolve(ctx, t))
                 .withObjectIdentity(new com.legend.lowering.ObjectSites()::idOf)
-                // the product's connection data: its object references name none (register S362; census C12d)
-                .withObjectReferenceConnection(com.legend.database.PlanStyle.PRODUCT.objectReferenceConnection())
-                // a Float literal as the runtime's database computes it in the product (register S20, Phase 5b)
-                .withFloatLiteralKind(() -> runtimeFqn == null ? null : com.legend.database.PlanStyle.PRODUCT
-                        .dialect(executesOn(ctx, runtimeFqn).type()).floatLiteralKind());
+                // the query's connection's data: the name its object references give it (register S362; census C12d;
+                // the connection's own since 2026-12-06)
+                .withObjectReferenceConnection(() -> executesOn(ctx, runtimeFqn).objectReferenceName())
+                // a Float literal as the runtime's database computes it (register S20, Phase 5b)
+                .withFloatLiteralKind(() -> runtimeFqn == null ? null
+                        : com.legend.database.Databases.dialect(executesOn(ctx, runtimeFqn)).floatLiteralKind());
         return lw.lower(body);
     }
 

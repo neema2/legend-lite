@@ -1696,8 +1696,8 @@ class BodyRouterParityTest {
         }
         ExecuteOptions options = UPSTREAMS.dressed(ExecuteOptions.NONE.withJudgeMode(UPSTREAMS.judge(null)), com.legend.compat.Harness.CORPUS)
                 .withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.HOST);
-        BodyDriver.ExecEnv env = BodyDriver.bodyEnv(q, "x::RT", options.planning().style().dialect(
-                Compiler.executesOn(q.context(), "x::RT").type()), options.planning());
+        BodyDriver.ExecEnv env = BodyDriver.bodyEnv(q, "x::RT", com.legend.database.Databases.dialect(
+                Compiler.executesOn(q.context(), "x::RT")), options.planning());
         // planned once: the carried side's nodes seen while the node is planned, none while the step's sides are
         int[] seen = {0};
         AssertVerdicts.SpliceHook counting = (n, bound) -> {
@@ -2475,8 +2475,8 @@ class BodyRouterParityTest {
         boolean edgeStyle = edgeStyle(body);
         // the edge's style in the tests' harness's dialects: the SQL-text assert's arm is the harness's (step 9's S3,
         // 2026-11-30: the shipped edge's styles judge no legend-engine SQL text)
-        try (Connection c = backend.open(edgeStyle ? com.legend.edge.PureText.EDGE_CONNECTION
-                : com.legend.database.PlanStyle.PRODUCT)) {
+        try (Connection c = backend.open(edgeStyle ? com.legend.edge.PureText.ENGINE_CONNECTION_DATA
+                : com.legend.model.ConnectionData.PRODUCT)) {
             try (Statement st = c.createStatement()) {
                 for (String sql : setup) {
                     st.execute(sql);
@@ -2488,6 +2488,9 @@ class BodyRouterParityTest {
             // (the edge's style in the tests' harness's dialects, and the SQL-text arm, are legend-pure's door's parts
             // for the corpus's harness since the one-edition program's L8, 2026-12-02: UPSTREAMS.dressed; until then the
             // arm was a facet of HarnessText.HARNESS_CONNECTION)
+            // the door the body is admitted at: legend-pure's for the compatibility rules and an executeLegendQuery
+            // body, lite's otherwise (2026-12-06: read off the options' style until then)
+            boolean edgeDoor = COMPAT.get() || body.contains("meta::legend::executeLegendQuery(");
             ExecuteOptions options = (COMPAT.get()
                     ? UPSTREAMS.dressed(ExecuteOptions.recording(new com.legend.compat.CompatEdge(recorder,
                             com.legend.executionplan.DataStores.none()), com.legend.executionplan.DataStores.none()),
@@ -2500,7 +2503,7 @@ class BodyRouterParityTest {
                             : ExecuteOptions.NONE).withJudgeMode(judgeFor(body, mode));
             // (typed in the edition of the door whose connection data the options plan with: legend-pure's, UPSTREAMS,
             // for the edge's; lite's for the product's -- build 4, 2026-12-04: until then read off the style)
-            TypedQuery q = door.apply((options.planning().style().equals(com.legend.database.PlanStyle.PRODUCT)
+            TypedQuery q = door.apply((!edgeDoor
                     ? com.legend.testing.Lean.Door.LITE : com.legend.testing.EdgeDoors.PURE).typed(typed(ctx, body)));
             Capture capture = new Capture();
             // every statement the body sends, recorded on the connection it is handed (2026-11-09: the product's
@@ -2547,7 +2550,7 @@ class BodyRouterParityTest {
             try {
                 // the run's hook goes with its style (census C1, the orchestrator's ruling of 2026-11-17)
                 TestExecution.runProgram(q, runtime, com.legend.exec.SessionSource.given(session), listener,
-                        options.planning().style() == com.legend.database.PlanStyle.PRODUCT
+                        !edgeDoor
                                 ? com.legend.testexec.NoEdgeRun.NONE : com.legend.compat.AppealRun.with(referee), options,
                         new com.legend.result.Output.Rows(capture));
             } catch (RuntimeException e) {

@@ -217,6 +217,10 @@ public interface ModelContext extends StoreLookups {
      */
     Optional<com.legend.model.ConnectionDefinition> findConnection(String fqn);
 
+    /** This context, every connection it resolves carrying a door's {@code data} (2026-12-06: a door's connection data
+     *  enters with its connections, made where the door makes its model -- never a planner's parameter). */
+    ModelContext withConnectionData(com.legend.model.ConnectionData data);
+
     /** Whether {@code fqn} names a MODEL-store connection (Json/Xml/
      *  ModelChain) — defined, but carrying no database type, so dialect
      *  selection skips rather than refuses it. No default: a context that

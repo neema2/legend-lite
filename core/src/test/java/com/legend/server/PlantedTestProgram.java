@@ -18,7 +18,6 @@ public final class PlantedTestProgram {
 
     /** A test's program planned outside the test door: the defect the rule refuses. */
     public static Object planned(TypedQuery query) {
-        return PlanMaker.program(query, "r", java.util.Set.of(), null, false,
-                com.legend.database.PlanStyle.PRODUCT);
+        return PlanMaker.program(query, "r", java.util.Set.of(), null, false);
     }
 }

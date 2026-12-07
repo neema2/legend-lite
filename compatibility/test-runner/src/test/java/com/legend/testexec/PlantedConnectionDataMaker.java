@@ -3,7 +3,7 @@
 
 package com.legend.testexec;
 
-import com.legend.database.PlanStyle;
+import com.legend.model.ConnectionData;
 
 /**
  * A PLANTED VIOLATOR for {@code SystemArchitectureTest.theConnectionDataRulesBiteAPlantedMakerAndDoor} (build 4 of the
@@ -16,7 +16,12 @@ public final class PlantedConnectionDataMaker {
     private PlantedConnectionDataMaker() {
     }
 
-    static PlanStyle make() {
-        return new PlanStyle(PlanStyle.PRODUCT.settings(), "planted");
+    static ConnectionData make() {
+        return new ConnectionData(ConnectionData.PRODUCT.sessionSettings(), "planted");
+    }
+
+    /** And overlays a query's connections with data of its own, which only a door's admit may (2026-12-06). */
+    static com.legend.TypedQuery overlay(com.legend.TypedQuery query) {
+        return query.withConnectionData(make());
     }
 }

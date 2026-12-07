@@ -109,12 +109,25 @@ class DoorEditionsTest {
     // (legend-engine's API door's own typing of a query from its text, EngineComparisons.query, package-private: the
     // core's edge test EngineComparisonsEditionTest's, as no outer test may reach the core's package-private code)
 
-    /** The edition is what tells the compatibility doors apart: their connection data is one value. */
+    /** Every admit sets its door's connection data, the door-input seam (2026-12-06, PlanStyle deleted; the independent
+     *  audit's 4b): a compatibility door's admit legend-engine's, one value for both doors -- the edition is what tells
+     *  them apart -- and lite's routes the connection as the model declares it, the product's settings and its model
+     *  name. A route that types a query through its door's admit cannot plan it on another's data. */
     @Test
-    void theCompatibilityDoorsShareTheirConnectionData() {
-        assertEquals(PureText.EDGE_CONNECTION, HarnessDoor.PURE.bodyStyle());
-        assertEquals(PureText.EDGE_CONNECTION, HarnessDoor.ENGINE.bodyStyle());
-        assertEquals(PureText.EDGE_CONNECTION,
-                EngineProjectAudience.INSTANCE.options(true).planning().style());
+    void eachDoorsAdmitSetsItsConnectionData() {
+        List<String> wrong = new ArrayList<>();
+        for (Admit a : admits()) {
+            com.legend.database.Target target = Compiler.executesOn(a.admit().apply(Compiler.query(CTX, a.code())).context(),
+                    "x::RT");
+            List<String> expected = a.edition() == Edition.LITE
+                    ? List.of(String.valueOf(com.legend.model.ConnectionData.PRODUCT_SESSION_SETTINGS), "x::Conn")
+                    : List.of(String.valueOf(PureText.ENGINE_CONNECTION_DATA.sessionSettings()),
+                            String.valueOf(PureText.ENGINE_CONNECTION_DATA.objectReferenceName()));
+            List<String> measured = List.of(String.valueOf(target.sessionSettings()), target.objectReferenceName());
+            if (!expected.equals(measured)) {
+                wrong.add(a.name() + ": " + measured);
+            }
+        }
+        assertEquals(List.of(), wrong, "an admit plans on another door's connection data");
     }
 }

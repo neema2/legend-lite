@@ -93,10 +93,7 @@ class GeneratedTestDataPrintingTest {
                 + "1,2020-01-02 03:04:05\n2,---null---\n-----\n"),
                 ExecuteOptions.recording(new com.legend.compat.CompatEdge(new com.legend.compat.RawLedger.Recorder(),
                         com.legend.executionplan.DataStores.none()), com.legend.executionplan.DataStores.none())
-                        .withJudgeMode(judge)
-                        // upstream's timestamp text is the edge's style's (the UpstreamPlans facet; Phase 6's B13,
-                        // 2026-11-17): the compatibility rules run on the edge's style, as PCT runs them
-                        .withStyle(com.legend.edge.PureText.EDGE_CONNECTION), com.legend.testing.EdgeDoors.PURE),
+                        .withJudgeMode(judge), com.legend.testing.EdgeDoors.PURE),
                 what + " compat");
     }
 
@@ -106,7 +103,7 @@ class GeneratedTestDataPrintingTest {
             com.legend.testing.Lean.Door door)
             throws Exception {
         List<String> verdicts = new ArrayList<>();
-        try (Connection c = backend.open(options.planning().style())) {   // the run's style's database (the audit's J22)
+        try (Connection c = backend.open(door.opens())) {   // the door's connection data's database (the audit's J22)
             try (Statement s = c.createStatement()) {
                 for (String sql : CsvSeed.sqls(CSV, "t::DB", ctx, backend.dialect())) {
                     s.execute(sql);

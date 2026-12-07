@@ -20,7 +20,7 @@ class ProofChecksTest {
     private static final ModelContext MODELLED = Compiler.compileModel(EngineTablePlacementTest.MODEL);
 
     private static String engines(String query) {
-        return PureV1Routes.asLegendEngine(Compiler.query(MODELLED, query)).plan("t::RT", PureText.EDGE_CONNECTION).sql();
+        return PureV1Routes.asLegendEngine(Compiler.query(MODELLED, query)).withConnectionData(PureText.ENGINE_CONNECTION_DATA).plan("t::RT").sql();
     }
 
     @Test

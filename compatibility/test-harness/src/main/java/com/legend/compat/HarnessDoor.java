@@ -5,7 +5,6 @@ package com.legend.compat;
 
 import com.legend.TypedQuery;
 import com.legend.base.Nullable;
-import com.legend.database.PlanStyle;
 import com.legend.testplan.PlanningOptions.JudgeMode;
 
 import java.util.EnumSet;
@@ -43,7 +42,7 @@ public enum HarnessDoor {
     // 2026-12-04; until then spelled here a second way, the same expression)
     LITE(typed -> typed, typed -> typed, e -> com.legend.testexec.LiteWords.caught(e), query -> null,
             (query, runtime) -> query,
-            PlanStyle.PRODUCT, Edge.NONE, EnumSet.allOf(JudgeMode.class), JudgeMode.BOTH),
+            Edge.NONE, EnumSet.allOf(JudgeMode.class), JudgeMode.BOTH),
     // legend-pure's door: a body read as legend-pure's tests read it (the edge's test-body door, B3 step 2, 2026-11-24),
     // a query's comparisons across types answered Pure's way, legend-pure's words, a final print lifted (a value's too),
     // legend-pure's style (UPSTREAM, in the harness's dialects where its setup SQL is H2's), the compatibility edge, the
@@ -51,7 +50,7 @@ public enum HarnessDoor {
     // its PCT with no store)
     PURE(UpstreamTestBodies::admittedForPure, com.legend.edge.PureComparisons::asPures,
             com.legend.edge.PureMessages::compile, query -> com.legend.edge.PrintedRelations.lift(query, true),
-            (query, runtime) -> query, com.legend.edge.PureText.EDGE_CONNECTION, Edge.COMPATIBILITY,
+            (query, runtime) -> query, Edge.COMPATIBILITY,
             EnumSet.of(JudgeMode.HOST), JudgeMode.HOST),
     // legend-engine's door: a body read and planned as the product's legend-engine door for a body reads and plans it
     // (EngineProjectAudience, a project's own tests: the door defined once there, this one built on it -- L8, C30, the
@@ -60,8 +59,7 @@ public enum HarnessDoor {
     // whole as its own PCT adapter sends it (see the class's note), the compatibility edge, the host judge alone
     ENGINE(EngineProjectAudience::read, com.legend.edge.EngineComparisons::asTheDatabases,
             com.legend.edge.PureMessages::compile, query -> com.legend.edge.PrintedRelations.lift(query, false),
-            HarnessDoor::underTheRuntime, com.legend.edge.PureText.EDGE_CONNECTION,
-            Edge.COMPATIBILITY, EnumSet.of(JudgeMode.HOST), JudgeMode.HOST);
+            HarnessDoor::underTheRuntime, Edge.COMPATIBILITY, EnumSet.of(JudgeMode.HOST), JudgeMode.HOST);
 
     /** The property, read here alone. */
     public static final String PROPERTY = "legend.harness.door";
@@ -86,20 +84,17 @@ public enum HarnessDoor {
     private final Function<Throwable, String> words;
     private final Lift lifts;
     private final Send sends;
-    private final PlanStyle bodyStyle;
     private final Edge edge;
     private final Set<JudgeMode> judges;
     private final JudgeMode judge;
 
     HarnessDoor(UnaryOperator<TypedQuery> admitsBody, UnaryOperator<TypedQuery> admitsQuery,
-            Function<Throwable, String> words, Lift lifts, Send sends, PlanStyle bodyStyle,
-            Edge edge, Set<JudgeMode> judges, JudgeMode judge) {
+            Function<Throwable, String> words, Lift lifts, Send sends, Edge edge, Set<JudgeMode> judges, JudgeMode judge) {
         this.admitsBody = admitsBody;
         this.admitsQuery = admitsQuery;
         this.words = words;
         this.lifts = lifts;
         this.sends = sends;
-        this.bodyStyle = bodyStyle;
         this.edge = edge;
         this.judges = judges;
         this.judge = judge;
@@ -151,12 +146,15 @@ public enum HarnessDoor {
     }
 
     /** A test body as this door reads it, before it is planned; where the harness asks for it, each print that is an
-     *  assert's argument taken off (the print rule, 2026-11-28: {@code compat.UpstreamPrints.marked}). */
+     *  assert's argument taken off (the print rule, 2026-11-28: {@code compat.UpstreamPrints.marked}). A compatibility
+     *  door's admit sets its connection data ({@code edge.PureComparisons.asPures},
+     *  {@code edge.EngineComparisons.asTheDatabases}: the door-input seam, 2026-12-06); lite's sets none. */
     public TypedQuery admittedBody(TypedQuery typed, Harness harness) {
         return edge.marks().apply(harness).apply(admitsBody.apply(typed));
     }
 
-    /** A query (a PCT case) as this door admits each comparison across types in it (B3 step 5, the one equality). */
+    /** A query (a PCT case) as this door admits each comparison across types in it (B3 step 5, the one equality), and
+     *  on its connection data where its admit sets one (as {@link #admittedBody}). */
     public TypedQuery admittedQuery(TypedQuery typed) {
         return admitsQuery.apply(typed);
     }
@@ -175,10 +173,8 @@ public enum HarnessDoor {
     // gone with the setup-SQL build, 2026-12-05 -- the test planner reads text written for H2 into the tree where a lane runs elsewhere (testplan.ForeignSql), so every harness plans
     // with the door's one style, bodyStyle)
 
-    /** This door's connection data, for every harness's programs. */
-    public PlanStyle bodyStyle() {
-        return bodyStyle;
-    }
+    // (connectionData(), this door's connection data: deleted 2026-12-06 with its field, the independent audit of the
+    // PlanStyle build, 4b -- a compatibility door's admit sets it, the door-input seam, so nothing asks a door for it)
 
     /** {@code query} (a case after its print is lifted, or the relation a lifted print reads) as this door sends it to be
      *  run under {@code runtime}: where upstream sent {@code harness}'s programs to the store whole, as its own harness
@@ -246,7 +242,7 @@ public enum HarnessDoor {
         return dressed(edge.base().apply(recorder, stores), harness);
     }
 
-    /** {@code options} with this door's planning parts for {@code harness}: its style ({@link #bodyStyle}); (the arm that
+    /** {@code options} with this door's planning parts for {@code harness} (its connection data is handed with the body, {@link #admittedBody}): (the arm that
      *  judged an assert on legend-engine's SQL text, the harness's own at a compatibility door: deleted with the arm,
      *  the one-seam program's build 1, 2026-12-04 -- the corpus's door recognises such an assert in its marks); the
      *  plan text its edge names ({@link Edge#plans}: legend-engine's, {@link EnginePlanTexts}, the step after inlining
@@ -258,7 +254,7 @@ public enum HarnessDoor {
      *  product's). Refused by name here where {@code options}' judge is not one of them. A measure that plans a harness's bodies with
      *  options of its own takes the door's parts here. */
     public com.legend.testdoor.ExecuteOptions dressed(com.legend.testdoor.ExecuteOptions options, Harness harness) {
-        return options.withStyle(bodyStyle())
+        return options
                 .withUpstreamPlans(edge.plans())
                 .withJudges(judges);
     }

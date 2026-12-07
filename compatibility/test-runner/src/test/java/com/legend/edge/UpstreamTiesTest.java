@@ -10,7 +10,7 @@ import com.legend.TypedQuery;
 import com.legend.builtin.Pure;
 import com.legend.compiler.element.ModelContext;
 import com.legend.database.Databases;
-import com.legend.database.PlanStyle;
+import com.legend.model.ConnectionData;
 import com.legend.exec.PlanRunner;
 import com.legend.exec.PlanSessions;
 import com.legend.executionplan.ExecutionPlan;
@@ -31,7 +31,6 @@ import java.util.function.Supplier;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -76,21 +75,21 @@ class UpstreamTiesTest {
     /** A door: the style its plans are made in, and how it admits a typed query (each compatibility door answers a
      *  comparison across types its own way before anything is planned). */
     private enum Door {
-        LITE(PlanStyle.PRODUCT) {
+        LITE(null) {
             @Override
             TypedQuery admitted(TypedQuery typed) {
                 return typed;
             }
         },
         /** PCT's legend-pure run. */
-        LEGEND_PURE(PureText.EDGE_CONNECTION) {
+        LEGEND_PURE(PureText.ENGINE_CONNECTION_DATA) {
             @Override
             TypedQuery admitted(TypedQuery typed) {
                 return PureComparisons.asPures(typed);
             }
         },
         /** legend-engine's API, where a statement that reads no store is stamped as its own Java's. */
-        LEGEND_ENGINE(PureText.EDGE_CONNECTION) {
+        LEGEND_ENGINE(PureText.ENGINE_CONNECTION_DATA) {
             @Override
             TypedQuery admitted(TypedQuery typed) {
                 return com.legend.edge.EngineComparisons.asTheDatabases(typed);
@@ -99,7 +98,7 @@ class UpstreamTiesTest {
         /** PCT's legend-engine run: the case under {@code ->from(runtime)}, as legend-engine's own PCT adapter sends it
          *  (the door's part, {@code HarnessDoor.sent}; the one-edition program's L5, 2026-12-03: until then a style of
          *  its own whose edition said its programs all ran in the store). */
-        LEGEND_ENGINE_PCT(PureText.EDGE_CONNECTION) {
+        LEGEND_ENGINE_PCT(PureText.ENGINE_CONNECTION_DATA) {
             @Override
             TypedQuery admitted(TypedQuery typed) {
                 return com.legend.compat.HarnessDoor.ENGINE.sent(EngineComparisons.asTheDatabases(typed),
@@ -107,10 +106,19 @@ class UpstreamTiesTest {
             }
         };
 
-        final PlanStyle style;
+        /** The connection data the door overlays on the query's connections: none at lite's own door. */
+        final com.legend.model.@com.legend.base.Nullable ConnectionData style;
 
-        Door(PlanStyle style) {
+        Door(com.legend.model.@com.legend.base.Nullable ConnectionData style) {
             this.style = style;
+        }
+
+        TypedQuery onItsConnections(TypedQuery typed) {
+            return style == null ? typed : typed.withConnectionData(style);
+        }
+
+        com.legend.model.ConnectionData opens() {
+            return style == null ? ConnectionData.PRODUCT : style;
         }
 
         abstract TypedQuery admitted(TypedQuery typed);
@@ -119,13 +127,13 @@ class UpstreamTiesTest {
     private static final List<Door> UPSTREAMS = List.of(Door.LEGEND_PURE, Door.LEGEND_ENGINE, Door.LEGEND_ENGINE_PCT);
 
     private static ExecutionPlan plan(Door door, String query) {
-        return door.admitted(Compiler.query(CONTEXT, query)).executionPlan("s::RT", java.util.Set.of(), door.style);
+        return door.onItsConnections(door.admitted(Compiler.query(CONTEXT, query))).executionPlan("s::RT", java.util.Set.of());
     }
 
     /** {@code query}'s answer at {@code door}, each value with its type. */
     private static List<String> answer(Door door, String query) throws Exception {
         ExecutionPlan plan = plan(door, query);
-        try (Connection c = TestBackends.platform().open(door.style)) {
+        try (Connection c = TestBackends.platform().open(door.opens())) {
             List<String> out = new ArrayList<>();
             for (List<Object> row : com.legend.testexec.Rows.of(plan, Map.of(), plan.sendsTheAnswer()
                     ? PlanSessions.acquired(TestSessions.over(c), plan.answerSql().target())
@@ -337,13 +345,37 @@ class UpstreamTiesTest {
         return Compiler.query(CONTEXT, body);
     }
 
+    /** The functions the editions' rows write for these calls: the ties functions ({@code UpstreamTies}), and
+     *  legend-engine's max and min of two numbers, its own row over the same calls (the database's CASE inside a store
+     *  query, the ties function outside one, where the planner places the call). What a door's typed call is where its
+     *  row applied; lite's edition writes none of them. */
+    private static final java.util.Set<String> TIES = java.util.Set.of(com.legend.builtin.Pure.Lite.SORT_KEEPING_TIES,
+            com.legend.builtin.Pure.Lite.MAX_KEEPING_TIES, com.legend.builtin.Pure.Lite.MIN_AS_A_FOLD,
+            com.legend.builtin.Pure.Lite.MIN_AS_A_SORT, com.legend.builtin.Pure.Lite.GREATEST_KEEPING_TIES,
+            com.legend.builtin.Pure.Lite.LEAST_KEEPING_TIES, com.legend.builtin.Pure.Lite.MAX_OF_TWO_AS_THE_DATABASE,
+            com.legend.builtin.Pure.Lite.MIN_OF_TWO_AS_THE_DATABASE);
+
+    /** The ties functions {@code typed}'s code calls, as typed (B1a, 2026-12-06: what a row's effect is read off, where
+     *  until then a statement typed with no row at all, TypedQuery.unchecked, an edition of no one's, was compared). */
+    private static List<String> tiesCalledIn(TypedQuery typed) {
+        List<String> found = new java.util.ArrayList<>();
+        java.util.ArrayDeque<com.legend.compiler.spec.typed.TypedSpec> todo = new java.util.ArrayDeque<>(typed.body());
+        while (!todo.isEmpty()) {
+            var n = todo.pop();
+            if (n instanceof com.legend.compiler.spec.typed.TypedNativeCall c && TIES.contains(c.callee().qualifiedName())) {
+                found.add(c.callee().qualifiedName());
+            }
+            n.children().forEach(todo::push);
+        }
+        return found;
+    }
+
     /** {@code typed}'s test plan with {@code style}'s connection data, as text: the body admitted by its door first
-     *  (legend-pure's tests' {@code admittedForPure}, legend-engine's runners' {@code admitted}), or typed in the
-     *  product's edition with no row at all ({@code asWrittenWithNoRow}). Build 4, 2026-12-04: until then the
+     *  (legend-pure's tests' {@code admittedForPure}, legend-engine's runners' {@code admitted}). Build 4, 2026-12-04: until then the
      *  admit was chosen by the style's edition, which a style no longer carries. */
-    private static String planned(TypedQuery typed, PlanStyle style) {
-        return com.legend.testexecutionplan.TestPlanJson.write(com.legend.testdoor.TestExecution.planBody(typed, "s::RT",
-                com.legend.testdoor.ExecuteOptions.NONE.withStyle(style)
+    private static String planned(TypedQuery typed, com.legend.model.ConnectionData style) {
+        return com.legend.testexecutionplan.TestPlanJson.write(com.legend.testdoor.TestExecution.planBody(
+                typed.withConnectionData(style), "s::RT", com.legend.testdoor.ExecuteOptions.NONE
                         .withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.HOST)));
     }
 
@@ -352,11 +384,12 @@ class UpstreamTiesTest {
             + " query, keeps upstream's ties, as legend-pure's door does")
     void theCorpussOwnCodeKeepsUpstreamsTies() {
         for (String body : List.of("{|[3.0, 3, 1]->sort();}", "{|[3.0, 3]->max();}", "{|max(3, 3.0);}")) {
-            assertEquals(run(planned(UpstreamTestBodies.admittedForPure(body(body)), PureText.EDGE_CONNECTION)),
-                    run(planned(UpstreamTestBodies.admitted(body(body)), PureText.EDGE_CONNECTION)), body);
-            assertNotEquals(planned(EngineTablePlacementTest.asWrittenWithNoRow(body(body)), PureText.EDGE_CONNECTION),
-                    planned(UpstreamTestBodies.admitted(body(body)), PureText.EDGE_CONNECTION),
+            assertEquals(run(planned(UpstreamTestBodies.admittedForPure(body(body)), PureText.ENGINE_CONNECTION_DATA)),
+                    run(planned(UpstreamTestBodies.admitted(body(body)), PureText.ENGINE_CONNECTION_DATA)), body);
+            // the edition's ties function is the door's typed call, and lite's own code calls none
+            assertFalse(tiesCalledIn(UpstreamTestBodies.admitted(body(body))).isEmpty(),
                     body + ": the edition's ties functions apply to the test's own code");
+            assertEquals(List.of(), tiesCalledIn(body(body)), body + ": lite's code");
         }
     }
 
@@ -392,13 +425,13 @@ class UpstreamTiesTest {
         for (String compared : List.of("$x.n == $x.m", "eq($x.n, $x.m)", "$x.n->in([1.5, 2.5])",
                 "[1.5, 2.5]->contains($x.n)", "$x.n < $x.m", "$x.n <= $x.m", "$x.n > $x.m", "$x.n >= $x.m")) {
             String query = "|u::Loose.all()->filter(x|" + compared + ")->project(~[n: x|$x.n])";
-            RuntimeException refused = assertThrows(RuntimeException.class, () -> Door.LITE.admitted(
-                    Compiler.query(LOOSE, query)).executionPlan("s::RT", java.util.Set.of(), Door.LITE.style), query);
+            RuntimeException refused = assertThrows(RuntimeException.class, () -> Door.LITE.onItsConnections(Door.LITE.admitted(
+                    Compiler.query(LOOSE, query))).executionPlan("s::RT", java.util.Set.of()), query);
             assertTrue(String.valueOf(refused.getMessage()).contains("the types of the columns its two sides read"),
                     query + ": " + refused.getMessage());
             for (Door door : UPSTREAMS) {
-                org.junit.jupiter.api.Assertions.assertNotNull(door.admitted(Compiler.query(LOOSE, query))
-                        .executionPlan("s::RT", java.util.Set.of(), door.style), door + ": " + query);
+                org.junit.jupiter.api.Assertions.assertNotNull(door.onItsConnections(door.admitted(Compiler.query(LOOSE, query)))
+                        .executionPlan("s::RT", java.util.Set.of()), door + ": " + query);
             }
         }
     }
@@ -449,13 +482,13 @@ class UpstreamTiesTest {
         String full = "|date(2015, 4, 16, 14) == %2015-04-16T14:00:00";
         String sameHour = "|date(2015, 4, 16, 14) == %2015-04-16T14";
         java.util.function.BiFunction<Door, String, Boolean> never = (door, query) -> {
-            String text = sql(door, door.style, query).toLowerCase(java.util.Locale.ROOT);
+            String text = sql(door, query).toLowerCase(java.util.Locale.ROOT);
             return text.contains("concat('l'") && text.contains("concat('r'");
         };
         for (Door door : List.of(Door.LEGEND_PURE, Door.LEGEND_ENGINE)) {
             assertTrue(never.apply(door, full), door + ": never equal, both sides read");
-            assertTrue(sql(door, door.style, sameHour).contains("= '2015-04-16T14'"),
-                    door + ": the same where the two are written alike: " + sql(door, door.style, sameHour));
+            assertTrue(sql(door, sameHour).contains("= '2015-04-16T14'"),
+                    door + ": the same where the two are written alike: " + sql(door, sameHour));
             // a date built to the hour against one written to the MINUTE: two written precisions, never equal
             assertTrue(never.apply(door, "|date(2015, 4, 16, 14) == %2015-04-16T14:00"), door + ": two precisions");
             // a date built with a fraction of a second is a FULL date-time, carried as text only for its digits: by
@@ -518,7 +551,7 @@ class UpstreamTiesTest {
         String query = "|m::Person.all()->filter(p | $p.events.at->contains(date(2015, 4, 16, 14)))"
                 + "->project([p | $p.name], ['name'])";
         java.util.function.Function<Door, String> sql = door ->
-                door.admitted(Compiler.query(MAPPED, query)).plan("m::RT", door.style).sql();
+                door.onItsConnections(door.admitted(Compiler.query(MAPPED, query))).plan("m::RT").sql();
         for (Door door : List.of(Door.LEGEND_PURE, Door.LEGEND_ENGINE)) {
             String text = sql.apply(door).toLowerCase(java.util.Locale.ROOT);
             assertTrue(text.contains("concat('l'") && text.contains("concat('r'"),
@@ -538,7 +571,7 @@ class UpstreamTiesTest {
         String query = "|m::Event.all()->filter(e | $e->tdsContains([e | date(2015, 4, 16, 14)],"
                 + " m::Event.all()->project([y | $y.at], ['at'])))->project([e | $e.at], ['at'])";
         java.util.function.Function<Door, String> sql = door ->
-                door.admitted(Compiler.query(MAPPED, query)).plan("m::RT", door.style).sql();
+                door.onItsConnections(door.admitted(Compiler.query(MAPPED, query))).plan("m::RT").sql();
         for (Door door : List.of(Door.LEGEND_PURE, Door.LEGEND_ENGINE)) {
             String text = sql.apply(door).toLowerCase(java.util.Locale.ROOT);
             assertTrue(text.contains("concat('l'") && text.contains("concat('r'"),
@@ -550,7 +583,7 @@ class UpstreamTiesTest {
 
     /** {@code query} over {@link #MAPPED}, planned at {@code door}: its statement in lower case. */
     private static String mapped(Door door, String query) {
-        return door.admitted(Compiler.query(MAPPED, query)).plan("m::RT", door.style).sql()
+        return door.onItsConnections(door.admitted(Compiler.query(MAPPED, query))).plan("m::RT").sql()
                 .toLowerCase(java.util.Locale.ROOT);
     }
 
@@ -637,17 +670,17 @@ class UpstreamTiesTest {
 
     // ---- the rows add nothing where no two number types meet ------------------------------------------------------
 
-    /** {@code query}'s SQL with the door's connection data, typed in the product's edition with no check, so the
-     *  door's code is admitted: the same door's plan with no row at all. What a row's effect is read against (as
-     *  {@code EngineTablePlacementTest} reads legend-engine's rows). Build 4, 2026-12-04: until then a style with the
-     *  product's edition in the door's place ({@code withNoRow}); the style carries no edition now. */
+    /** {@code query}'s SQL with the door's connection data, typed in lite's edition, which has no row: the same door's
+     *  plan with no row at all, for a query of one number type (B1a, 2026-12-06: until then typed with no check,
+     *  TypedQuery.unchecked, an edition of no one's, deleted; build 4, 2026-12-04: until then a style with the product's
+     *  edition in the door's place, withNoRow). */
     private static String sqlWithNoRow(Door door, String query) {
-        return EngineTablePlacementTest.asWrittenWithNoRow(Compiler.query(CONTEXT, query)).plan("s::RT", door.style).sql();
+        return door.onItsConnections(Compiler.query(CONTEXT, query)).plan("s::RT").sql();
     }
 
-    /** {@code query}'s SQL at {@code door}: admitted by the door, planned with {@code style}'s connection data. */
-    private static String sql(Door door, PlanStyle style, String query) {
-        return door.admitted(Compiler.query(CONTEXT, query)).plan("s::RT", style).sql();
+    /** {@code query}'s SQL at {@code door}: admitted by the door, planned on its connection data. */
+    private static String sql(Door door, String query) {
+        return door.onItsConnections(door.admitted(Compiler.query(CONTEXT, query))).plan("s::RT").sql();
     }
 
     /** Calls of the rows' functions where no two number types meet: a list of one number type, a sort of texts, a
@@ -673,7 +706,7 @@ class UpstreamTiesTest {
     void theRowsAddNothingWhereNoTwoNumberTypesMeet() {
         for (Door door : UPSTREAMS) {
             for (String query : ONE_TYPE) {
-                assertEquals(sqlWithNoRow(door, query), sql(door, door.style, query),
+                assertEquals(sqlWithNoRow(door, query), sql(door, query),
                         door + " " + query);
             }
         }
@@ -683,9 +716,9 @@ class UpstreamTiesTest {
     @DisplayName("the same calls are one SQL text at lite's door, legend-pure's and legend-engine's")
     void oneTextAtTheThreeDoors() {
         for (String query : ONE_TYPE) {
-            String lites = sql(Door.LITE, PlanStyle.PRODUCT, query);
+            String lites = sql(Door.LITE, query);
             for (Door door : UPSTREAMS) {
-                assertEquals(lites, sql(door, door.style, query), door + " " + query);
+                assertEquals(lites, sql(door, query), door + " " + query);
             }
         }
     }
@@ -702,13 +735,16 @@ class UpstreamTiesTest {
             + " the three compatibility doors write one statement")
     void theRowsAnswerInsideAStoreQuery() {
         for (Door door : UPSTREAMS) {
-            assertNotEquals(sqlWithNoRow(door, IN_A_STORE), sql(door, door.style, IN_A_STORE),
+            // the row applied: the door's typed call is the edition's ties function (B1a, 2026-12-06: until then read
+            // off a statement typed with no row at all, an edition of no one's)
+            assertFalse(tiesCalledIn(door.admitted(Compiler.query(CONTEXT, IN_A_STORE))).isEmpty(),
                     door + ": the row applies to a store query's call");
         }
-        assertEquals(sql(Door.LEGEND_PURE, PureText.EDGE_CONNECTION, IN_A_STORE),
-                sql(Door.LEGEND_ENGINE, PureText.EDGE_CONNECTION, IN_A_STORE));
-        assertEquals(sql(Door.LEGEND_PURE, PureText.EDGE_CONNECTION, IN_A_STORE),
-                sql(Door.LEGEND_ENGINE_PCT, Door.LEGEND_ENGINE_PCT.style, IN_A_STORE));
+        assertEquals(List.of(), tiesCalledIn(Compiler.query(CONTEXT, IN_A_STORE)), "lite's code");
+        assertEquals(sql(Door.LEGEND_PURE, IN_A_STORE),
+                sql(Door.LEGEND_ENGINE, IN_A_STORE));
+        assertEquals(sql(Door.LEGEND_PURE, IN_A_STORE),
+                sql(Door.LEGEND_ENGINE_PCT, IN_A_STORE));
     }
 
     /** {@code max} and {@code min} of an Integer column and a Float column inside a store query (the user,
@@ -724,34 +760,33 @@ class UpstreamTiesTest {
         String max = "|#>{s::DB.T}#->extend(~m: r | max($r.I->toOne(), $r.F->toOne()))->select(~[m])->from(s::RT)";
         String min = "|#>{s::DB.T}#->extend(~m: r | min($r.F->toOne(), $r.I->toOne()))->select(~[m])->from(s::RT)";
         // legend-engine's own CASE (max: when l < r then r else l; min: when r < l then r else l), the Integer converted
-        String engines = sql(Door.LEGEND_ENGINE, PureText.EDGE_CONNECTION, max);
+        String engines = sql(Door.LEGEND_ENGINE, max);
         assertTrue(engines.contains("CASE WHEN CAST(t0.I AS DOUBLE) < t0.F THEN t0.F ELSE CAST(t0.I AS DOUBLE) END"),
                 engines);
-        String least = sql(Door.LEGEND_ENGINE, PureText.EDGE_CONNECTION, min);
+        String least = sql(Door.LEGEND_ENGINE, min);
         assertTrue(least.contains("CASE WHEN CAST(t0.I AS DOUBLE) < t0.F THEN CAST(t0.I AS DOUBLE) ELSE t0.F END"),
                 least);
         // legend-engine's PCT door sends a case to the database whole, so the extreme is inside a store query there
         // too and writes legend-engine's CASE (the one-edition program's L4, 2026-12-03: legend-engine's rows are
         // placed by the program's shape, and the PCT door's programs are all inside one; until then that door told no
         // inside from outside and the winner kept its type, a move toward legend-engine's own PCT answer)
-        String pcts = sql(Door.LEGEND_ENGINE_PCT, Door.LEGEND_ENGINE_PCT.style, max);
+        String pcts = sql(Door.LEGEND_ENGINE_PCT, max);
         assertTrue(pcts.contains("CASE WHEN CAST(t0.I AS DOUBLE) < t0.F THEN t0.F ELSE CAST(t0.I AS DOUBLE) END"), pcts);
         // legend-pure's has no such rule: the winner keeps its type there, as before, and a column of such a value is
         // the product's limit it was (measured 2026-11-27)
         RuntimeException limit = assertThrows(RuntimeException.class,
-                () -> sql(Door.LEGEND_PURE, Door.LEGEND_PURE.style, max));
+                () -> sql(Door.LEGEND_PURE, max));
         assertTrue(String.valueOf(limit.getMessage()).contains("a tagged value reached the renderer"),
                 Door.LEGEND_PURE + ": " + limit.getMessage());
         // two written values keep the winner's type, outside any store query (ARGUMENTS holds the answer) and inside
         // one (run on legend-engine's H2 2026-11-27: max(3, 3.0) there is 3): never this rule's statement
         for (String written : List.of("|max(3, 3.0)",
                 "|#>{s::DB.T}#->extend(~m: r | max(3, 3.0)->toString())->select(~[m])->from(s::RT)")) {
-            assertFalse(sql(Door.LEGEND_ENGINE, PureText.EDGE_CONNECTION, written).contains("CASE WHEN CAST(3 AS DOUBLE) < 3.0"),
+            assertFalse(sql(Door.LEGEND_ENGINE, written).contains("CASE WHEN CAST(3 AS DOUBLE) < 3.0"),
                     written);
         }
         // two columns of one type: the call's own rule, no conversion
-        assertFalse(sql(Door.LEGEND_ENGINE, PureText.EDGE_CONNECTION,
-                "|#>{s::DB.T}#->extend(~m: r | max($r.I->toOne(), $r.ID->toOne()))->select(~[m])->from(s::RT)")
+        assertFalse(sql(Door.LEGEND_ENGINE, "|#>{s::DB.T}#->extend(~m: r | max($r.I->toOne(), $r.ID->toOne()))->select(~[m])->from(s::RT)")
                 .contains("AS DOUBLE)"));
     }
 
@@ -764,7 +799,7 @@ class UpstreamTiesTest {
         // empty), and outside any store query its own Java answers false, as Pure does
         // (the guard is one COALESCE, spelled in the database's case)
         java.util.function.BiFunction<Door, String, Boolean> guarded =
-                (door, query) -> sql(door, door.style, query).toUpperCase(java.util.Locale.ROOT).contains("COALESCE(");
+                (door, query) -> sql(door, query).toUpperCase(java.util.Locale.ROOT).contains("COALESCE(");
         String inside = "|#>{s::DB.T}#->extend(~e: r | $r.I == 1)->select(~[e])->from(s::RT)";
         String outside = "|[1, 2]->filter(x | $x > 5)->first() == 1";
         assertTrue(guarded.apply(Door.LITE, inside), "lite, a column's value");
@@ -790,10 +825,10 @@ class UpstreamTiesTest {
                         + "->from(t::RT)")) {
             TypedQuery admitted = com.legend.edge.EngineComparisons.asTheDatabases(Compiler.query(unchecked, query));
             // planned in the door's style: a refusal would be raised here, while the statement is planned; and the
-            // row applied, the statement is not the one written with no row (the product's own reading throughout)
-            assertNotEquals(EngineTablePlacementTest.asWrittenWithNoRow(Compiler.query(unchecked, query))
-                            .plan("t::RT", PureText.EDGE_CONNECTION).sql(),
-                    admitted.plan("t::RT", PureText.EDGE_CONNECTION).sql(), query);
+            // row applied, the door's typed call is the edition's ties function (B1a, 2026-12-06: until then read off a
+            // statement typed with no row at all, an edition of no one's)
+            admitted.withConnectionData(PureText.ENGINE_CONNECTION_DATA).plan("t::RT");
+            assertFalse(tiesCalledIn(admitted).isEmpty(), query);
         }
     }
 }

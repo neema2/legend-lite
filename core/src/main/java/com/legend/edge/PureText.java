@@ -3,14 +3,13 @@
 
 package com.legend.edge;
 
-import com.legend.database.PlanStyle;
 import com.legend.model.ConnectionDefinition.DatabaseType;
 import com.legend.sql.dialect.SqlDialect;
 
 /**
  * THE EDGE'S SQL RENDER TARGET (phase D's D1.0; docs/DATA_DELIVERY_DESIGN_2026_11_10.md §6.1, Q15: "Pure's exact
  * texts at the edge, as the edge's own SQL render target"): the dialect source the compatibility harnesses and
- * routes hand the planner ({@link #EDGE_CONNECTION}) -- PCT's channel A, the corpus, pure/v1's upstream routes -- so the
+ * routes hand the planner ({@link #ENGINE_CONNECTION_DATA}) -- PCT's channel A, the corpus, pure/v1's upstream routes -- so the
  * product's typed plan is spelled as legend-pure and legend-engine spell it. Each dialect here SUBCLASSES the
  * product's (open recursion: an arm the product's renderer reaches from inside its own walk is overridden, which a
  * wrapper could not do) and overrides ONLY the arms that spell upstream's text; an override that changes a product
@@ -114,8 +113,9 @@ public final class PureText {
      *  the database already orders that way (H2Manager / H2Defaults, 4.145.0). Data only: the dialect writes the
      *  read-back. (The edge's form of a two-form kind, {@code EngineDatabaseSettings}, until the one-edition program's
      *  L6, 2026-12-03, census C03.) */
-    private static final java.util.List<SqlDialect.Setting> ENGINES_H2_SETTINGS = java.util.List.of(
-            new SqlDialect.Setting("MODE", "LEGACY"), new SqlDialect.Setting("DEFAULT_NULL_ORDERING", "HIGH"));
+    private static final java.util.List<com.legend.model.ConnectionData.SessionSetting> ENGINES_H2_SETTINGS =
+            java.util.List.of(new com.legend.model.ConnectionData.SessionSetting("MODE", "LEGACY"),
+                    new com.legend.model.ConnectionData.SessionSetting("DEFAULT_NULL_ORDERING", "HIGH"));
 
     /** legend-engine's test connection as its tests declare it, printed as legend-engine's connection JSON: the
      *  connection its object references name, whatever database a lane runs on (census C12d, the one-edition program's
@@ -134,8 +134,12 @@ public final class PureText {
      *  legend-pure run, legend-pure's own tests), the pure/v1 routes, legend-engine's tests (the corpus, PCT's
      *  legend-engine run, a project's service tests) -- and what tells the doors apart is the edition each admits code
      *  in, the type-checker's ({@code TypedQuery.inEdition}, set by the door's admit). Build 4, 2026-12-04: until then
-     *  three styles each door implemented (UPSTREAM, PURE_V1, ENGINE_TESTS), which also handed the planner its edition. */
-    public static final PlanStyle EDGE_CONNECTION = new PlanStyle(ENGINES_H2_SETTINGS, ENGINES_TEST_CONNECTION);
+     *  three styles each door implemented (UPSTREAM, PURE_V1, ENGINE_TESTS), which also handed the planner its edition.
+     *  Since 2026-12-06 (the user: "yes put settings on the connection") it is the data of the door's connections, which
+     *  each door hands with its query ({@code TypedQuery.withConnectionData}) or its model, never the planner's
+     *  parameter: until then a PlanStyle, EDGE_CONNECTION, that every planning entry took. */
+    public static final com.legend.model.ConnectionData ENGINE_CONNECTION_DATA =
+            new com.legend.model.ConnectionData(ENGINES_H2_SETTINGS, ENGINES_TEST_CONNECTION);
 
     /** legend-engine's connection JSON of its test connection in {@code timeZone}: H2's, the one database legend-engine's
      *  tests declare (whatever database a lane runs on, the connection the tests declare is the one a reference names). */
@@ -157,7 +161,8 @@ public final class PureText {
     public static SqlDialect dialect(DatabaseType type) {
         // (an arm of its own for H2, given legend-engine's settings, until build 4, 2026-12-04: the settings are
         // connection data the product's owner hands its H2 dialect, Databases.dialect(type, settings))
-        return EDGE_CONNECTION.dialect(type);
+        return com.legend.database.Databases.dialect(type,
+                com.legend.database.Databases.settings(ENGINE_CONNECTION_DATA.sessionSettings()));
     }
 
     // (H2, the edge's subclass that read legend-engine's settings from the style: gone with P8, 2026-12-02 -- the door's

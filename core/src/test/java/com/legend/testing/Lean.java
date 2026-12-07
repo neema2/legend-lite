@@ -49,19 +49,26 @@ public final class Lean {
     }
 
     /** A DOOR AS A TEST PLANS THROUGH IT (the one-edition program's build 4, 2026-12-04): the connection data its plans
-     *  are written with ({@code style}) and the door's admit ({@code admit}), which types the code in the door's edition
+     *  are written with ({@code data}) and the door's admit ({@code admit}), which types the code in the door's edition
      *  as the door does. Until build 4 a test read the edition off the style ({@code editionOf}, through the planner's
      *  {@code Edition}); the style is connection data now, and legend-pure's and legend-engine's are one value, so a test
      *  names its door. The product's is {@link #LITE}; the edge's doors are the edge tests' ({@code testing.EdgeDoors}). */
-    public record Door(com.legend.database.PlanStyle style,
+    public record Door(com.legend.model.@com.legend.base.Nullable ConnectionData data,
             java.util.function.UnaryOperator<com.legend.TypedQuery> admit) {
         /** lite's own door: the product's connection data, the code as the product types it (lite's edition). */
-        public static final Door LITE = new Door(com.legend.database.PlanStyle.PRODUCT,
+        public static final Door LITE = new Door(null,
                 java.util.function.UnaryOperator.identity());
 
-        /** {@code typed} as this door admits it. */
+        /** {@code typed} as this door admits it, on this door's connection data (handed with the query's connections,
+         *  2026-12-06: the plan's style until then). */
         public com.legend.TypedQuery typed(com.legend.TypedQuery typed) {
-            return admit.apply(typed);
+            return data == null ? admit.apply(typed) : admit.apply(typed).withConnectionData(data);
+        }
+
+        /** The connection data a session for this door's plans is opened with: the door's, or the product's when it
+         *  overlays none (lite's door). */
+        public com.legend.model.ConnectionData opens() {
+            return data == null ? com.legend.model.ConnectionData.PRODUCT : data;
         }
     }
 
@@ -70,7 +77,7 @@ public final class Lean {
      *  for this run and closed after it. */
     public static Result runAt(String model, String query, @com.legend.base.Nullable String runtime,
             com.legend.testbackend.TestBackend backend, Door door) {
-        try (Connection c = backend.open(door.style())) {
+        try (Connection c = backend.open(door.opens())) {
             return runAt(model, query, runtime, c, door);
         } catch (java.sql.SQLException e) {
             throw new IllegalStateException(e);
@@ -78,7 +85,7 @@ public final class Lean {
     }
 
     /** {@link #run(String, String, String, Connection)} through {@code door}: typed in its edition and planned with its
-     *  connection data (the compatibility edge's, {@code edge.PureText.EDGE_CONNECTION}, raises legend-pure's sentence -- a size
+     *  connection data (the compatibility edge's, {@code edge.PureText.ENGINE_CONNECTION_DATA}, raises legend-pure's sentence -- a size
      *  or a value a test pins: the D part 1 audit's S5, 2026-11-15). */
     public static Result runAt(String model, String query, @com.legend.base.Nullable String runtime, Connection c,
             Door door) {
@@ -90,7 +97,7 @@ public final class Lean {
                             LaneFloor.model(model, c)), query)).withOptions(TEST_OPTIONS), runtime,
                     com.legend.exec.SessionSource.given(com.legend.testbackend.TestSessions.over(c)),
                     PlanSessions.of(com.legend.testbackend.TestSessions.over(c)),
-                    com.legend.exec.ProductRun.Establish.DECLARED_SETUP, java.util.Set.of(), door.style(),
+                    com.legend.exec.ProductRun.Establish.DECLARED_SETUP, java.util.Set.of(),
                     new com.legend.result.Output.Rows(sink), com.legend.result.Batcher.DEFAULT_CAPACITY);
         } catch (IOException e) {
             throw new UncheckedIOException(e);

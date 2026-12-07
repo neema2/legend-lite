@@ -268,7 +268,7 @@ public final class ChannelB {
             visitor.visit(fqn, ctx, resolved);
             return new Outcome(fqn, Status.PASS, "");
         }
-        try (Connection conn = org.finos.legend.lite.pct.extension.PctBackend.connect(DOOR.bodyStyle())) {
+        try (Connection conn = org.finos.legend.lite.pct.extension.PctBackend.connect(sessionData(ctx))) {
             ValueSpecification resolved = resolved(fd, body, module, ctx);
             // ONE universe with channel A (PctExecuteNative): the PCT runs
             // with no feature flag (A3, 2026-11-19; S130) — the flag is the lowering's, so channel
@@ -458,6 +458,15 @@ public final class ChannelB {
         JUDGE_SQL[1] += statement.length();
     }
 
+    /** The session settings this lane's door plans with, read off a query its admit admits (the admit sets a door's
+     *  connection data, 2026-12-06), so a session opens on what the plans declare and nothing asks the door which it is. */
+    private static com.legend.model.ConnectionData sessionData(ModelContext ctx) {
+        com.legend.database.Target target = com.legend.Compiler.executesOn(
+                DOOR.admittedQuery(com.legend.Compiler.query(ctx, "|1")).context(),
+                com.legend.testbackend.StorelessRuntime.RUNTIME);
+        return new com.legend.model.ConnectionData(target.sessionSettings(), null);
+    }
+
     /** This run's door (the one-edition program's L8, 2026-12-02): the harness's one setting, read for channel B's
      *  harness ({@code compat.Harness.PCT_BODIES}: legend-pure's door by default, lite's own the LITE-PCT lane's, the
      *  compatibility program's A4 gate). Channel B asks it for its parts and never which door it is. */
@@ -519,7 +528,7 @@ public final class ChannelB {
      *  (H2: four Relation tests, found by the heavy gate on the edition program's branch; the read is B3 step 2b's,
      *  2026-11-24). */
     private static String plannedAsRun(ModelContext ctx, ValueSpecification resolved) {
-        try (Connection conn = org.finos.legend.lite.pct.extension.PctBackend.connect(DOOR.bodyStyle())) {
+        try (Connection conn = org.finos.legend.lite.pct.extension.PctBackend.connect(sessionData(ctx))) {
             return com.legend.testexecutionplan.TestPlanJson.write(TestExecution.planBody(typed(ctx, resolved),
                     com.legend.testbackend.StorelessRuntime.RUNTIME, OPTIONS));
         } catch (java.sql.SQLException e) {
@@ -553,7 +562,7 @@ public final class ChannelB {
         List<String> told = new java.util.ArrayList<>();
         com.legend.testexecutionplan.AssertListener listener = (name, pass, detail) ->
                 told.add(name + (pass ? " pass" : " FAIL " + detail));
-        try (Connection conn = org.finos.legend.lite.pct.extension.PctBackend.connect(DOOR.bodyStyle())) {
+        try (Connection conn = org.finos.legend.lite.pct.extension.PctBackend.connect(sessionData(ctx))) {
             TestExecution.runProgram(typed(ctx, resolved),
                     com.legend.testbackend.StorelessRuntime.RUNTIME,
                     com.legend.exec.SessionSource.given(com.legend.testbackend.TestSessions.over(conn)), listener, referee(),
