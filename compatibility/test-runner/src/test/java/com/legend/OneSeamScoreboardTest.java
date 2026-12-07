@@ -274,9 +274,7 @@ class OneSeamScoreboardTest {
                     + " compatibility")),
             Map.entry("com.legend.compiler.spec.edition.EditionRows", layer("the type-checker reading the edition rows:"
                     + " every door's code is typed in its edition, lite's own rows included")),
-            // a LAYER since the guard's audit (2026-12-04, the orchestrator's ask): the walk has a product implementation
-            Map.entry("com.legend.compiler.spec.OrderedAsserts$AtAssert", layer("the one walk the product's refusal"
-                    + " (its own implementation, OrderedAsserts::refused) and a door's rewrite share")),
+            // (com.legend.compiler.spec.OrderedAsserts$AtAssert, a LAYER since the guard's audit, 2026-12-04: gone 2026-12-07, the one-seam goal's deletes build, item 5 (ordered-asserts-as-data): OrderedAsserts.found answers the order-dependent asserts as data (OrderedAsserts$Found); the product refuses them, the door (compat.UpstreamTestBodies) rewrites them with a generic typed-tree replace; a shrink)
             Map.entry("com.legend.compiler.spec.typed.TypedJudgedAtEdge$Judgment", place(Place.DOOR_INPUT,
                     "com.legend.compiler.spec.typed.TypedJudgedAtEdge", "the door's record on the SQL-text assert's"
                     + " node, opaque between the door and the edge")),
@@ -1455,7 +1453,7 @@ class OneSeamScoreboardTest {
             "flag door record com.legend.testexecutionplan.PrintedAnswer$BooleanValue.<init>(java.lang.Boolean) <- com.legend.compat.PrintedSides: EDGE_ALONE",
             "flag doors of kind DATA: 31",
             "hook com.legend.compiler.spec.CrossTypeRule: LAYER",
-            "hook com.legend.compiler.spec.OrderedAsserts$AtAssert: LAYER",
+            // (hook com.legend.compiler.spec.OrderedAsserts$AtAssert: LAYER -- gone 2026-12-07, the one-seam goal's deletes build, item 5 (ordered-asserts-as-data): OrderedAsserts.found answers the order-dependent asserts as data (OrderedAsserts$Found); the product refuses them, the door (compat.UpstreamTestBodies) rewrites them with a generic typed-tree replace; a shrink)
             "hook com.legend.compiler.spec.edition.EditionRows: LAYER",
             "hook com.legend.compiler.spec.typed.TypedJudgedAtEdge$Judgment: PLACE DOOR_INPUT at com.legend.compiler.spec.typed.TypedJudgedAtEdge",
             "hook com.legend.compiler.spec.typed.TypedPrinted$Print: PLACE PRESENTER at com.legend.testplan.JudgePlans",
@@ -1490,7 +1488,7 @@ class OneSeamScoreboardTest {
             // the rows' history before it is the guard's branch's (claude/build-guard-f4703r, build-5.md), the
             // changes on main in docs/records/build-guard-pin-2026-12-06/BUILD.md
             "com.legend.compiler.spec.CrossTypeRule",
-            "com.legend.compiler.spec.OrderedAsserts$AtAssert",
+            // (com.legend.compiler.spec.OrderedAsserts$AtAssert: gone 2026-12-07, the one-seam goal's deletes build, item 5 (ordered-asserts-as-data): OrderedAsserts.found answers the order-dependent asserts as data (OrderedAsserts$Found); the product refuses them, the door (compat.UpstreamTestBodies) rewrites them with a generic typed-tree replace; a shrink)
             "com.legend.compiler.spec.edition.EditionRows",
             "com.legend.compiler.spec.typed.TypedJudgedAtEdge$Judgment",
             "com.legend.compiler.spec.typed.TypedPrinted$Print",
@@ -1518,7 +1516,7 @@ class OneSeamScoreboardTest {
             // the rows' history before it is the guard's branch's (claude/build-guard-f4703r, build-5.md), the
             // changes on main in docs/records/build-guard-pin-2026-12-06/BUILD.md
             Map.entry("com.legend.compiler.spec.CrossTypeRule", c(43, 40, 40, 0, 43, 0, 0)),
-            Map.entry("com.legend.compiler.spec.OrderedAsserts$AtAssert", c(4, 4, 4, 0, 4, 0, 0)),
+            // (com.legend.compiler.spec.OrderedAsserts$AtAssert, c(4, 4, 4, 0, 4, 0, 0): gone 2026-12-07, the one-seam goal's deletes build, item 5 (ordered-asserts-as-data): OrderedAsserts.found answers the order-dependent asserts as data (OrderedAsserts$Found); the product refuses them, the door (compat.UpstreamTestBodies) rewrites them with a generic typed-tree replace; a shrink)
             Map.entry("com.legend.compiler.spec.edition.EditionRows", c(147, 147, 0, 0, 147, 0, 0)),
             Map.entry("com.legend.compiler.spec.typed.TypedJudgedAtEdge$Judgment", c(0, 0, 0, 0, 0, 0, 0)),
             Map.entry("com.legend.compiler.spec.typed.TypedPrinted$Print", c(0, 0, 0, 0, 0, 0, 0)),
@@ -1557,11 +1555,13 @@ class OneSeamScoreboardTest {
     // 318 -> 303, method level 315 -> 300, layer 255 -> 240 -- ErrorRecord$Words's 15 calls, the type deleted
     // 2026-12-07, item 3 of the same build (server-rawpath-flag, a shrink): ruled 149 -> 148, raw 303 -> 302, method
     // level 300 -> 299 -- the server's read of Routes#rawPath, the flag deleted
-    static final int RULED_TOTAL = 148;
-    static final int RAW_TOTAL = 302;
-    static final int METHOD_TOTAL = 299;
+    // 2026-12-07, item 5 of the same build (ordered-asserts-as-data, a shrink): ruled 148 -> 144, raw 302 -> 298,
+    // method level 299 -> 295, layer 240 -> 236 -- OrderedAsserts$AtAssert's 4 calls, the type deleted
+    static final int RULED_TOTAL = 144;
+    static final int RAW_TOTAL = 298;
+    static final int METHOD_TOTAL = 295;
     static final int COUNTED_TOTAL = 23;
-    static final int LAYER_TOTAL = 240;
+    static final int LAYER_TOTAL = 236;
 
     /** M2's chain ends: every method where a wrapper's chain ends (the raw view), a label in effect. */
     static final Set<String> CHAIN_ENDS = Set.of(
@@ -1570,7 +1570,7 @@ class OneSeamScoreboardTest {
             // changes on main in docs/records/build-guard-pin-2026-12-06/BUILD.md
             "com.legend.compiler.spec.CastChecker#check",
             "com.legend.compiler.spec.CrossTypeRule#inGenericBody",
-            "com.legend.compiler.spec.OrderedAsserts#refuse",
+            // (com.legend.compiler.spec.OrderedAsserts#refuse: gone 2026-12-07, the one-seam goal's deletes build, item 5 (ordered-asserts-as-data): OrderedAsserts.found answers the order-dependent asserts as data (OrderedAsserts$Found); the product refuses them, the door (compat.UpstreamTestBodies) rewrites them with a generic typed-tree replace; a shrink)
             "com.legend.compiler.spec.SpecCompiler#<init>",
             "com.legend.compiler.spec.Typer#asItsAuthors",
             "com.legend.compiler.spec.Typer#atTheCall",
