@@ -650,3 +650,12 @@ DuckDB:
     the database names): the join's result would not carry them -- name its columns with a cast before the join".
 - A join whose result would not carry a grid's columns: lost columns or a run-time column-count failure, by the audit's
   reading -> refused when typed. The corpus round says whether any test reaches it.
+
+**The round (f1a4c5df, the tree as committed).**
+- Command: `bazel test --lockfile_mode=error --jobs=3 --local_test_jobs=2 --keep_going //gates:local //core:core_tests`,
+  plus `//compatibility/test-runner:tests`, `//compatibility/test-runner:guardrails`, `//spec:corpus_duckdb` and
+  `//spec:corpus_h2`.
+- Result: 575 tests, 560 pass, 1 skipped, 14 fail. Every shard of `//core:core_tests` passed.
+- The 14 failures are the Postgres-backed targets and `//datacube:verify_app_test`, which fail as root. Rerun through
+  `tools/postgres/as_unprivileged.sh ubuntu`: 14 of 14 PASS.
+- No corpus answer moved: the roster diffs and both verdicts passed. So no corpus test joins a grid on a losing side.
