@@ -89,15 +89,15 @@ public final class TestPlanner {
      */
     static TestPlan planIsolated(TypedQuery typed, @Nullable String given, PlanningOptions options) {
         TestPlan host = plan(typed, given, options.withJudgeMode(PlanningOptions.JudgeMode.HOST));
-        if (host.judge() != TestPlan.Judge.HOST || !host.facts().verdicts()) {
-            // a body with no assert has nothing two judges could disagree on: planned once
-            return host;
-        }
+        // both judges plan every body asked of both, an assert-less one too (census F3, 2026-12-07; AGENTS.md invariant
+        // 4): a body the database judge refuses by name is refused by name here (a frame program with no assert, F2).
+        // Until then a body with no assert ran the host's plan alone, unasked
         TestPlan database = plan(typed, given, options.withJudgeMode(PlanningOptions.JudgeMode.DATABASE));
         if (database.judge() != TestPlan.Judge.DATABASE) {
-            // a body whose only asserts raise in the product's own statements (an in-body guard, a fail): the database
-            // judge plans what the host plans, so there is one plan (the audit of e13a9c6d, 2026-11-23: such a body
-            // was refused, an agreement of two host plans)
+            // no judge's planner made either plan: the body's class plans no assert (an assert-less query, or a body
+            // whose only asserts raise in the product's own statements: an in-body guard, a fail), so both judges
+            // plan the one plan the product makes (the audit of e13a9c6d, 2026-11-23: such a body was refused, an
+            // agreement of two host plans)
             return host;
         }
         TestPlan both = new TestPlan(List.of(), List.of(new TestPlan.Isolated(host, database)),
@@ -172,13 +172,13 @@ public final class TestPlanner {
                 // a frame program with no assert judges nothing: under the database judge ALONE it is refused by name
                 // (census F2, 2026-12-06; AGENTS.md invariant 4) -- the database judge's planner composes frames into
                 // verdict statements and splices none into an answer, and until then the host's planner planned it in
-                // the database judge's place (2026-11-04, the core program). Under BOTH an assert-less body is the
-                // host's plan (planIsolated); under the host's, the host's
+                // the database judge's place (2026-11-04, the core program). Under BOTH it is refused here too, from the
+                // database judge's half (planIsolated, census F3, 2026-12-07); under the host's, the host's plan
                 if (mode == PlanningOptions.JudgeMode.DATABASE && bodyClass == BodyClass.FRAME_PROGRAM
                         && !BodyClass.anAssert(typed, runtime)) {
                     throw new com.legend.error.NotImplementedException("a frame program with no assert under the"
                             + " database judge alone: the database judge's planner splices no frame into an answer;"
-                            + " refused by name (run it under both judges or the host's)");
+                            + " refused by name (run it under the host's judge)");
                 }
                 switch (mode) {
                     case HOST -> host = HostAsserts.plan(typed, runtime, on, systemRouted);

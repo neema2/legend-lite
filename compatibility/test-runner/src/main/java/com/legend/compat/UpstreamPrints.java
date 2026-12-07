@@ -178,19 +178,13 @@ public final class UpstreamPrints {
             if (value instanceof com.legend.compiler.spec.typed.TypedUserCall && mayHoldAPrint(statement)
                     && holdsAPrintAsPlanned(statement, out, i, typed)) {
                 // inlined as the statement it is: its own evaluations under its place's mark, so two calls that build
-                // an object build two (UserCallInliner.inlineBody's statement; the independent audit of B8a). A helper
-                // the inliner refuses as written -- a body lite's type-checker refuses in an arm the planner's own
-                // reading never reaches, a recursion -- is not read through: the statement stays as written, planned as
-                // before (the round of B8 on DuckDB, 2026-11-30: toPostgresModel's testConvertSubqueryPredicates, whose
-                // assertConversion reaches convertSemiStructuredArrayFlatten). Only those two named refusals
-                TypedSpec inlined;
-                try {
-                    inlined = new com.legend.compiler.spec.UserCallInliner(typed.specs())
-                            .inlineBody(List.of(value), i).get(0);
-                } catch (com.legend.error.LegendCompileException | com.legend.error.NotImplementedException refused) {
-                    out.add(statement);
-                    continue;
-                }
+                // an object build two (UserCallInliner.inlineBody's statement; the independent audit of B8a). The
+                // statement holds a print as the planner reads it (holdsAPrintAsPlanned), so a helper the inliner
+                // refuses as written is refused by name: the print rule strips a print however the test wrote it, and
+                // a print left on would be planned as lite's own text (census F11, 2026-12-07; AGENTS.md invariant 4:
+                // until then the statement stayed as written, its print not stripped)
+                TypedSpec inlined = new com.legend.compiler.spec.UserCallInliner(typed.specs())
+                        .inlineBody(List.of(value), i).get(0);
                 TypedSpec read = statement instanceof TypedLet let ? new TypedLet(let.name(), inlined, let.info())
                         : inlined;
                 if (marksAPrint(read, out, typed)) {
@@ -222,12 +216,10 @@ public final class UpstreamPrints {
             com.legend.TypedQuery typed) {
         List<TypedSpec> program = new ArrayList<>(letsRead(statement, before));
         program.add(statement instanceof TypedLet let ? let.value() : statement);
-        TypedSpec inlined;
-        try {
-            inlined = new com.legend.compiler.spec.UserCallInliner(typed.specs()).inlineBody(program, at).get(0);
-        } catch (com.legend.error.LegendCompileException | com.legend.error.NotImplementedException refused) {
-            return false;
-        }
+        // a statement whose inlining is refused is refused by name: the planner reads this same form, and its own
+        // inlining refuses it with these words (census F11, 2026-12-07; AGENTS.md invariant 4: until then the door
+        // answered "no print" and left the refusal to the planner)
+        TypedSpec inlined = new com.legend.compiler.spec.UserCallInliner(typed.specs()).inlineBody(program, at).get(0);
         return marksAPrint(statement instanceof TypedLet let ? new TypedLet(let.name(), inlined, let.info()) : inlined,
                 before, typed);
     }

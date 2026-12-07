@@ -211,17 +211,15 @@ final class OpSeeds {
             if (!seen.add(cur)) {
                 continue;
             }
-            var tc = classOrNull(ctx, cur);
-            if (tc == null) {
+            var cd = ctx.findClassDefinition(cur).orElse(null);
+            if (cd == null) {
+                // not a class of the model (a platform type): it declares no property a mapping binds
                 continue;
             }
-            for (var p : tc.properties()) {
-                if (p instanceof com.legend.compiler.element.Property.Stored
-                        && p.name().equals(prop)) {
-                    return cur;
-                }
+            if (declaresStored(cd, prop)) {
+                return cur;
             }
-            work.addAll(tc.superClassFqns());
+            work.addAll(declaredSuperClassFqns(cd));
         }
         var assoc = ctx.findAssociationOf(classFqn, prop).orElse(null);
         if (assoc != null) {
@@ -234,17 +232,35 @@ final class OpSeeds {
     // ------------------------------------------------------------------
     // the tree
 
-    /** A class's typed declaration, or null when it does not compile — a
-     * corpus class whose property types the model does not carry (engine
-     * source referencing protocol classes) has no rows; its own reads stay
-     * loud where they happen, the seed never fails on its account. */
-    static com.legend.compiler.element.@com.legend.base.Nullable TypedClass classOrNull(
-            ModelContext ctx, String fqn) {
-        try {
-            return ctx.findClass(fqn).orElse(null);
-        } catch (com.legend.error.LegendCompileException e) {
-            return null;
+    /** Whether {@code cd} DECLARES the stored property {@code prop}. A class's catalog facts -- its stored properties'
+     *  names, its superclasses -- are its DECLARATION's, read without compiling it (census F10a, the user's ruling of
+     *  2026-12-07: "Agree, we should add to the catalog"): the compiled class takes them from the declaration unchanged
+     *  ({@code ClassCompiler.compile}: a stored property per declared one, a superclass per declared head), so a class
+     *  that compiles has the same rows, and one that does not compile in a tolerant model is LISTED, never left out (the
+     *  model loader's own rule, poison, don't drop: {@code Compiler.buildModule}). What did not compile is a property's
+     *  TYPE, which the catalog does not hold: a query that reads it compiles the class, and is refused by name there.
+     *  Until then a class that did not compile had no rows here (its properties, the owner walk through it), silently. */
+    private static boolean declaresStored(com.legend.model.ClassDefinition cd, String prop) {
+        for (com.legend.model.ClassDefinition.PropertyDefinition p : cd.properties()) {
+            if (p.name().equals(prop)) {
+                return true;
+            }
         }
+        return false;
+    }
+
+    /** {@code cd}'s declared superclasses by name, as the compiled class names them ({@code TypeClassifier.headFqn});
+     *  a structural head (a function or relation type) is no class and declares no stored property. */
+    private static List<String> declaredSuperClassFqns(com.legend.model.ClassDefinition cd) {
+        List<String> out = new ArrayList<>(cd.superClasses().size());
+        for (com.legend.protocol.TypeExpression s : cd.superClasses()) {
+            if (s instanceof com.legend.protocol.TypeExpression.NameRef nr) {
+                out.add(nr.name());
+            } else if (s instanceof com.legend.protocol.TypeExpression.Generic g) {
+                out.add(g.name());
+            }
+        }
+        return out;
     }
 
     private List<String> dbs() {

@@ -709,14 +709,13 @@ public final class MetamodelSeeds {
         Set<List<String>> rows = new LinkedHashSet<>();
         for (String fqn : extent(ctx,
                 com.legend.compiler.element.type.PlatformTypes.CLASS_METACLASS)) {
-            var tc = OpSeeds.classOrNull(ctx, fqn);
-            if (tc == null) {
+            // its DECLARATION's stored properties, compiled or not (census F10a: OpSeeds.declaresStored)
+            var cd = ctx.findClassDefinition(fqn).orElse(null);
+            if (cd == null) {
                 continue;
             }
-            for (var p : tc.properties()) {
-                if (p instanceof com.legend.compiler.element.Property.Stored) {
-                    rows.add(List.of(fqn, p.name()));
-                }
+            for (var p : cd.properties()) {
+                rows.add(List.of(fqn, p.name()));
             }
         }
         rows.addAll(OpSeeds.of(ctx).associationProperties);
