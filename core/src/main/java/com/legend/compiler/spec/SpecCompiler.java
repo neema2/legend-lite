@@ -416,8 +416,7 @@ public final class SpecCompiler {
         // the program's flags (the withFeatureFlags its own statements write, refused by name where nothing consumes
         // one), for every body it reaches: a body compiled before they were known is compiled again. Set once: a spec
         // compiler is one program's (TypedQuery makes one per query; B1b's audit, N4, 2026-12-06)
-        java.util.Set<com.legend.platform.Feature> flags =
-                com.legend.compiler.spec.edition.OfTheDatabase.flagsOf(body);
+        java.util.Set<com.legend.platform.Feature> flags = ownFlags(body);
         if (!flags.isEmpty() && !flags.equals(programFlags)) {
             if (!programFlags.isEmpty()) {
                 throw new IllegalStateException("a spec compiler types one program: its flags " + programFlags
@@ -545,8 +544,14 @@ public final class SpecCompiler {
      *  nothing consumes it. */
     private java.util.Set<com.legend.platform.Feature> withOwnFlags(List<TypedSpec> typed) {
         java.util.EnumSet<com.legend.platform.Feature> all = java.util.EnumSet.copyOf(programFlags);
-        all.addAll(com.legend.compiler.spec.edition.OfTheDatabase.flagsOf(typed));
+        all.addAll(ownFlags(typed));
         return java.util.Collections.unmodifiableSet(all);
+    }
+
+    /** The flags a program's own statements write ({@code withFeatureFlags}), each refused by name where nothing
+     *  consumes it: the one read of them. */
+    private static java.util.Set<com.legend.platform.Feature> ownFlags(List<TypedSpec> typed) {
+        return com.legend.compiler.spec.edition.OfTheDatabase.flagsOf(typed);
     }
 
     /** {@code query} with each of its statements that is a Cypher statement updating the graph replaced by that

@@ -125,28 +125,16 @@ public final class EqualityClasses {
     /** The crossing {@code chosen} applied to {@code args} makes, if it is a comparison whose sides' types are known and
      *  differ. */
     public static Optional<Crossing> crossing(TypedFunction chosen, List<TypedSpec> args, ModelContext ctx) {
-        return !compares(chosen, args) ? Optional.empty()
-                : crossing(chosen, args.get(0).info().type(), args.get(1).info().type(), ctx);
+        return comparisonOf(chosen, args).flatMap(c -> crossing(chosen, c.left(), c.right(), ctx));
     }
 
-    /** The comparison {@code chosen} applied to {@code args} is, as a crossing of its two sides' types as they are typed
-     *  now, whether or not those cross: for asking what a rule answers where they do, before the types are the call's
-     *  (a body typed against {@code Any}; B1b's audit, MUST-FIX 2, 2026-12-06). Empty for a call that compares
-     *  nothing. */
+    /** The comparison {@code chosen} applied to {@code args} is (of its two arguments, or an assert's of its first two),
+     *  by its sides' types now, crossing or not (B1b's audit, MUST-FIX 2: a rule asked before the types are the call's). */
     public static Optional<Crossing> comparisonOf(TypedFunction chosen, List<TypedSpec> args) {
-        Comparison c = COMPARISONS.get(com.legend.builtin.Comparisons.lites(chosen.id()));
-        if (c == null || !compares(chosen, args)) {
-            return Optional.empty();
-        }
-        return Optional.of(new Crossing(c.kind(), c.operator(), args.get(0).info().type(), args.get(1).info().type()));
-    }
-
-    /** Whether {@code chosen} applied to {@code args} is a comparison the rule reads: of its two arguments, or an
-     *  assert's of its first two. */
-    private static boolean compares(TypedFunction chosen, List<TypedSpec> args) {
-        Comparison comparison = chosen.definition() == null ? null : COMPARISONS.get(com.legend.builtin.Comparisons.lites(chosen.id()));
-        return comparison != null && (args.size() == 2
-                || args.size() > 2 && comparison.kind() == TypedCrossTypeComparison.Kind.ASSERT);
+        Comparison c = chosen.definition() == null ? null : COMPARISONS.get(com.legend.builtin.Comparisons.lites(chosen.id()));
+        return c == null || args.size() < 2 || args.size() > 2 && c.kind() != TypedCrossTypeComparison.Kind.ASSERT
+                ? Optional.empty() : Optional.of(new Crossing(c.kind(), c.operator(), args.get(0).info().type(),
+                        args.get(1).info().type()));
     }
 
     /** {@link #crossing} by the types the two sides' values HOLD, where an upcast written over a side hides it:
@@ -155,8 +143,7 @@ public final class EqualityClasses {
      *  {@code Any} by such a cast is still known to be between two types (the equality rule's run-time item: equal
      *  means the same type and the same value). */
     public static Optional<Crossing> heldCrossing(TypedFunction chosen, List<TypedSpec> args, ModelContext ctx) {
-        return !compares(chosen, args) ? Optional.empty()
-                : crossing(chosen, held(args.get(0)), held(args.get(1)), ctx);
+        return comparisonOf(chosen, args).flatMap(c -> crossing(chosen, held(args.get(0)), held(args.get(1)), ctx));
     }
 
     private static Type held(TypedSpec side) {

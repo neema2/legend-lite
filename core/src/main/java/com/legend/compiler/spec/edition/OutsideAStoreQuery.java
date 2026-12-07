@@ -61,10 +61,15 @@ public final class OutsideAStoreQuery {
             return call;
         }
         return com.legend.compiler.spec.EqualityClasses.crossing(call.callee(), call.args(), ctx)
-                .map(c -> EditionRules.crossTypes(Edition.PURE).inBody(
-                        new com.legend.compiler.spec.typed.TypedCrossTypeComparison(call, c.kind(), c.operator(),
-                                c.left(), c.right(), call.pos())))
+                .map(c -> puresAcross(call, c))
                 .orElse(call);
+    }
+
+    /** legend-pure's answer to {@code call}, a comparison, where its sides' types are {@code c}'s: its cross-type rule
+     *  in a body (one way to it, for the types the code is typed with and the probe of {@link #acrossTypes}). */
+    private static TypedSpec puresAcross(TypedNativeCall call, com.legend.compiler.spec.EqualityClasses.Crossing c) {
+        return EditionRules.crossTypes(Edition.PURE).inBody(new com.legend.compiler.spec.typed.TypedCrossTypeComparison(
+                call, c.kind(), c.operator(), c.left(), c.right(), call.pos()));
     }
 
     /** P6: legend-pure's {@code ...AsWritten} function for one of legend-engine's in-place comparisons -- the one it is
@@ -186,9 +191,7 @@ public final class OutsideAStoreQuery {
             return null;
         }
         return com.legend.compiler.spec.EqualityClasses.comparisonOf(asPures.callee(), asPures.args())
-                .map(c -> EditionRules.crossTypes(Edition.PURE).inBody(
-                        new com.legend.compiler.spec.typed.TypedCrossTypeComparison(asPures, c.kind(), c.operator(),
-                                c.left(), c.right(), asPures.pos())))
+                .map(c -> puresAcross(asPures, c))
                 .map(OutsideAStoreQuery::acrossTypesOf)
                 .orElse(null);
     }
