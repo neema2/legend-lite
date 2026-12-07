@@ -274,17 +274,14 @@ class OneSeamScoreboardTest {
                     + " compatibility")),
             Map.entry("com.legend.compiler.spec.edition.EditionRows", layer("the type-checker reading the edition rows:"
                     + " every door's code is typed in its edition, lite's own rows included")),
-            // a LAYER since the guard's audit (2026-12-04, the orchestrator's ask): the walk has a product implementation
-            Map.entry("com.legend.compiler.spec.OrderedAsserts$AtAssert", layer("the one walk the product's refusal"
-                    + " (its own implementation, OrderedAsserts::refused) and a door's rewrite share")),
+            // (com.legend.compiler.spec.OrderedAsserts$AtAssert, a LAYER since the guard's audit, 2026-12-04: gone 2026-12-07, the one-seam goal's deletes build, item 5 (ordered-asserts-as-data): OrderedAsserts.found answers the order-dependent asserts as data (OrderedAsserts$Found); the product refuses them, the door (compat.UpstreamTestBodies) rewrites them with a generic typed-tree replace; a shrink)
             Map.entry("com.legend.compiler.spec.typed.TypedJudgedAtEdge$Judgment", place(Place.DOOR_INPUT,
                     "com.legend.compiler.spec.typed.TypedJudgedAtEdge", "the door's record on the SQL-text assert's"
                     + " node, opaque between the door and the edge")),
             Map.entry("com.legend.compiler.spec.typed.TypedPrinted$Print", place(Place.PRESENTER,
                     "com.legend.testplan.JudgePlans", "the door's note of the print it took off, read where a side is"
                     + " planned for the edge to print (JudgePlans: \"the one place that sees both\")")),
-            Map.entry("com.legend.error.ErrorRecord$Words", layer("an error worded from its record: every door words"
-                    + " the product's errors")),
+            // (com.legend.error.ErrorRecord$Words, a LAYER: gone 2026-12-07, the one-seam goal's deletes build, item 1 (error-words-as-data): ErrorRecord.sentence() words lite's code directly and ErrorRecord.wrapped(sentence) places any code sentence in the frames and after the position, data; edge.PureMessages words legend-engine's and legend-pure's from the record's code and values; a shrink)
             Map.entry("com.legend.result.ResultSink", layer("the result writer: every door's answer is streamed to"
                     + " the writer it asks for (JSON, CSV, Arrow are the product's own)")),
             Map.entry("com.legend.server.LegendHttpServer$Mount", place(Place.DOOR_INPUT,
@@ -1456,11 +1453,11 @@ class OneSeamScoreboardTest {
             "flag door record com.legend.testexecutionplan.PrintedAnswer$BooleanValue.<init>(java.lang.Boolean) <- com.legend.compat.PrintedSides: EDGE_ALONE",
             "flag doors of kind DATA: 31",
             "hook com.legend.compiler.spec.CrossTypeRule: LAYER",
-            "hook com.legend.compiler.spec.OrderedAsserts$AtAssert: LAYER",
+            // (hook com.legend.compiler.spec.OrderedAsserts$AtAssert: LAYER -- gone 2026-12-07, the one-seam goal's deletes build, item 5 (ordered-asserts-as-data): OrderedAsserts.found answers the order-dependent asserts as data (OrderedAsserts$Found); the product refuses them, the door (compat.UpstreamTestBodies) rewrites them with a generic typed-tree replace; a shrink)
             "hook com.legend.compiler.spec.edition.EditionRows: LAYER",
             "hook com.legend.compiler.spec.typed.TypedJudgedAtEdge$Judgment: PLACE DOOR_INPUT at com.legend.compiler.spec.typed.TypedJudgedAtEdge",
             "hook com.legend.compiler.spec.typed.TypedPrinted$Print: PLACE PRESENTER at com.legend.testplan.JudgePlans",
-            "hook com.legend.error.ErrorRecord$Words: LAYER",
+            // (hook com.legend.error.ErrorRecord$Words: LAYER -- gone 2026-12-07, the one-seam goal's deletes build, item 1 (error-words-as-data): ErrorRecord.sentence() words lite's code directly and ErrorRecord.wrapped(sentence) places any code sentence in the frames and after the position, data; edge.PureMessages words legend-engine's and legend-pure's from the record's code and values; a shrink)
             "hook com.legend.result.ResultSink: LAYER",
             "hook com.legend.server.LegendHttpServer$Mount: PLACE DOOR_INPUT at com.legend.server.LegendHttpServer",
             "hook com.legend.server.LegendHttpServer$Routes: PLACE DOOR_INPUT at com.legend.server.LegendHttpServer",
@@ -1491,11 +1488,11 @@ class OneSeamScoreboardTest {
             // the rows' history before it is the guard's branch's (claude/build-guard-f4703r, build-5.md), the
             // changes on main in docs/records/build-guard-pin-2026-12-06/BUILD.md
             "com.legend.compiler.spec.CrossTypeRule",
-            "com.legend.compiler.spec.OrderedAsserts$AtAssert",
+            // (com.legend.compiler.spec.OrderedAsserts$AtAssert: gone 2026-12-07, the one-seam goal's deletes build, item 5 (ordered-asserts-as-data): OrderedAsserts.found answers the order-dependent asserts as data (OrderedAsserts$Found); the product refuses them, the door (compat.UpstreamTestBodies) rewrites them with a generic typed-tree replace; a shrink)
             "com.legend.compiler.spec.edition.EditionRows",
             "com.legend.compiler.spec.typed.TypedJudgedAtEdge$Judgment",
             "com.legend.compiler.spec.typed.TypedPrinted$Print",
-            "com.legend.error.ErrorRecord$Words",
+            // (com.legend.error.ErrorRecord$Words: gone 2026-12-07, the one-seam goal's deletes build, item 1 (error-words-as-data): ErrorRecord.sentence() words lite's code directly and ErrorRecord.wrapped(sentence) places any code sentence in the frames and after the position, data; edge.PureMessages words legend-engine's and legend-pure's from the record's code and values; a shrink)
             "com.legend.result.ResultSink",
             "com.legend.server.LegendHttpServer$Mount",
             "com.legend.server.LegendHttpServer$Routes",
@@ -1526,7 +1523,7 @@ class OneSeamScoreboardTest {
             // deleted the pass's call into the rule, OutsideAStoreQuery -> CrossTypeRule.inBody, and the chains through it;
             // a door's comparison outside a store query is answered by lite's own never-equal rule, no edition read)
             Map.entry("com.legend.compiler.spec.CrossTypeRule", c(36, 13, 13, 0, 36, 0, 0)),
-            Map.entry("com.legend.compiler.spec.OrderedAsserts$AtAssert", c(4, 4, 4, 0, 4, 0, 0)),
+            // (com.legend.compiler.spec.OrderedAsserts$AtAssert, c(4, 4, 4, 0, 4, 0, 0): gone 2026-12-07, the one-seam goal's deletes build, item 5 (ordered-asserts-as-data): OrderedAsserts.found answers the order-dependent asserts as data (OrderedAsserts$Found); the product refuses them, the door (compat.UpstreamTestBodies) rewrites them with a generic typed-tree replace; a shrink)
             // 147 -> 146 (the placement-pass build, 2026-12-07, a shrink, as CrossTypeRule's above)
             // 146 -> 143 (the placement pass's audit fixes, 2026-12-07, a shrink: puresCrossTypes asked once and through crossTypes, the one
             // reader of the rows' rule; the pass decides a slice through OutsideAStoreQuery.node, not a copy of it)
@@ -1534,12 +1531,14 @@ class OneSeamScoreboardTest {
             Map.entry("com.legend.compiler.spec.edition.EditionRows", c(140, 140, 0, 0, 140, 0, 0)),
             Map.entry("com.legend.compiler.spec.typed.TypedJudgedAtEdge$Judgment", c(0, 0, 0, 0, 0, 0, 0)),
             Map.entry("com.legend.compiler.spec.typed.TypedPrinted$Print", c(0, 0, 0, 0, 0, 0, 0)),
-            Map.entry("com.legend.error.ErrorRecord$Words", c(15, 15, 15, 0, 15, 0, 0)),
+            // (com.legend.error.ErrorRecord$Words, c(15, 15, 15, 0, 15, 0, 0): gone 2026-12-07, the one-seam goal's deletes build, item 1 (error-words-as-data): ErrorRecord.sentence() words lite's code directly and ErrorRecord.wrapped(sentence) places any code sentence in the frames and after the position, data; edge.PureMessages words legend-engine's and legend-pure's from the record's code and values; a shrink)
             // 44 -> 42 (2026-12-06, PlanStyle deleted, the user's "agree on b - lets delete the code"; a shrink): the
             // styled overloads of Execution#run and #runOnProjectDatabases, each a caller of the writer, deleted
             Map.entry("com.legend.result.ResultSink", c(42, 42, 42, 0, 42, 0, 0)),
             Map.entry("com.legend.server.LegendHttpServer$Mount", c(1, 1, 1, 0, 0, 1, 2)),
-            Map.entry("com.legend.server.LegendHttpServer$Routes", c(3, 3, 3, 0, 0, 3, 2)),
+            // 3 -> 2 raw, method level, ruled and at its place (2026-12-07, the one-seam goal's deletes build, item 3: the
+            // server's read of the rawPath flag, ModuleHandler#handle, deleted with the flag; a shrink)
+            Map.entry("com.legend.server.LegendHttpServer$Routes", c(2, 2, 2, 0, 0, 2, 2)),
             Map.entry("com.legend.server.LiteV1Api$Models", c(7, 7, 7, 1, 0, 3, 3)),
             Map.entry("com.legend.server.LiteV1Api$Runner", c(0, 0, 0, 0, 0, 0, 0)),
             Map.entry("com.legend.server.LiteV1Planning$Runner", c(2, 2, 2, 1, 0, 0, 0)),
@@ -1572,6 +1571,14 @@ class OneSeamScoreboardTest {
     // -- the pass's call into the cross-type rule and EditionRules.puresCrossTypes deleted
     // merged onto main's PlanStyle deletion (2026-12-07): main's ruled 164, raw 318, method level 315, layer 255, less this
     // build's own shrinks above (ruled -27, raw -14, method level -34, layer -14)
+    // 2026-12-07, the one-seam goal's deletes build, item 1 (error-words-as-data, a shrink): ruled 164 -> 149, raw
+    // 318 -> 303, method level 315 -> 300, layer 255 -> 240 -- ErrorRecord$Words's 15 calls, the type deleted
+    // 2026-12-07, item 3 of the same build (server-rawpath-flag, a shrink): ruled 149 -> 148, raw 303 -> 302, method
+    // level 300 -> 299 -- the server's read of Routes#rawPath, the flag deleted
+    // 2026-12-07, item 5 of the same build (ordered-asserts-as-data, a shrink): ruled 148 -> 144, raw 302 -> 298,
+    // method level 299 -> 295, layer 240 -> 236 -- OrderedAsserts$AtAssert's 4 calls, the type deleted
+    // landing train 1 (2026-12-07): the placement-pass build and the deletes build merged onto main with the backfill
+    // build; the totals measured on the merged tree: @@OSB@@
     static final int RULED_TOTAL = 137;
     static final int RAW_TOTAL = 304;
     static final int METHOD_TOTAL = 281;
@@ -1585,7 +1592,7 @@ class OneSeamScoreboardTest {
             // changes on main in docs/records/build-guard-pin-2026-12-06/BUILD.md
             "com.legend.compiler.spec.CastChecker#check",
             "com.legend.compiler.spec.CrossTypeRule#inGenericBody",
-            "com.legend.compiler.spec.OrderedAsserts#refuse",
+            // (com.legend.compiler.spec.OrderedAsserts#refuse: gone 2026-12-07, the one-seam goal's deletes build, item 5 (ordered-asserts-as-data): OrderedAsserts.found answers the order-dependent asserts as data (OrderedAsserts$Found); the product refuses them, the door (compat.UpstreamTestBodies) rewrites them with a generic typed-tree replace; a shrink)
             "com.legend.compiler.spec.SpecCompiler#<init>",
             "com.legend.compiler.spec.Typer#asItsAuthors",
             "com.legend.compiler.spec.Typer#atTheCall",
@@ -1607,7 +1614,7 @@ class OneSeamScoreboardTest {
             // placement pass decides it. OutsideAStoreQuery#node, main's row, back: the pass decides every call and slice
             // through it, the audit's fix of 2026-12-07; the build's own end, OutsideAStoreQuery#call, is private and gone.
             // OutsideAStoreQuery#node gone again, the placement-pass build's option 2, corrected, 2026-12-07 (the user's "Okay", relayed by the orchestrator): it reaches no hook)
-            "com.legend.error.ErrorRecord#sentence",
+            // (com.legend.error.ErrorRecord#sentence: gone 2026-12-07, the one-seam goal's deletes build, item 1 (error-words-as-data): ErrorRecord.sentence() words lite's code directly and ErrorRecord.wrapped(sentence) places any code sentence in the frames and after the position, data; edge.PureMessages words legend-engine's and legend-pure's from the record's code and values; a shrink)
             "com.legend.exec.ProductRun#onProjectDatabases",
             "com.legend.exec.ProductRun#run",
             "com.legend.exec.ProgramRunner$Through#answers",
@@ -1665,7 +1672,7 @@ class OneSeamScoreboardTest {
             "com.legend.compiler.spec.CrossTypeRule#readsBodies",
             "com.legend.compiler.spec.edition.EditionRows#edition",
             "com.legend.compiler.spec.edition.EditionRows#impossibleCastIsTheDatabases",
-            "com.legend.server.LegendHttpServer$Routes#rawPath",
+            // (com.legend.server.LegendHttpServer$Routes#rawPath: gone 2026-12-07, the one-seam goal's deletes build, item 3 (server-rawpath-flag): every module is handed the request's URI and reads the raw or the decoded path it needs, Routes#answer(method, uri, body); the flag the server branched on is deleted; a shrink)
             "com.legend.testexecutionplan.Edge#records");
 
     /** M4 at the method level: the flags the edge overrides or implements. */
@@ -1676,7 +1683,7 @@ class OneSeamScoreboardTest {
             "com.legend.compiler.spec.CrossTypeRule#readsBodies",
             "com.legend.compiler.spec.edition.EditionRows#edition",
             "com.legend.compiler.spec.edition.EditionRows#impossibleCastIsTheDatabases",
-            "com.legend.server.LegendHttpServer$Routes#rawPath",
+            // (com.legend.server.LegendHttpServer$Routes#rawPath: gone 2026-12-07, the one-seam goal's deletes build, item 3 (server-rawpath-flag): every module is handed the request's URI and reads the raw or the decoded path it needs, Routes#answer(method, uri, body); the flag the server branched on is deleted; a shrink)
             "com.legend.testexecutionplan.Edge#records");
 
     /** The named objects, each with its reads from another class (fix 7 of the guard's audit). */

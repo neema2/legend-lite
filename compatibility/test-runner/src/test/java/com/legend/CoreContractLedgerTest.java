@@ -222,6 +222,9 @@ class CoreContractLedgerTest {
     // body driver no longer refuses a helper's side before store resolution; the one refusal runs after the placement
     // pass, where the planner resolves the side (BodyPlanner#stagedSide)
     // 1,393 -> 1,392 (2026-12-07, landing train 1: the placement-pass build merged; measured on the merged tree, a shrink)
+    // 1,395 -> 1,399 (2026-12-07, the one-seam goal's deletes build, item 5, ordered-asserts-as-data, RULED by the user, 2026-12-07 ~11:25Z: "Keep item 5" (a growth): the order rule answers its order-dependent asserts as data, so legend-engine's test-body door (compat.UpstreamTestBodies) reads OrderedAsserts#found and the record's call(), fn(), side() and lets() in, OrderedAsserts#rewrite (the walk with the deleted AtAssert callback) out)
+    // 1,392 -> @@CCL@@ (2026-12-07, landing train 1: the deletes build merged; measured on the merged tree -- its item 5's ruled
+    // rise, +4, with the shrinks above)
     static final int CONTRACT_MEMBERS = 1392;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured
@@ -293,7 +296,8 @@ class CoreContractLedgerTest {
     // claude/c07-wip-z7trsb, which replaces item 24's "net doors unchanged"): the test planner's reading of a seed's raw
     // text into the tree -- setup.CsvSeed$Step$Sql#writtenFor and CsvSeed$Step$Values#<init> in; PlanStyle#withWriters
     // out, the plan style's writers deleted
-    static final int TEST_ONLY_DOORS = 255;
+    // 255 -> 259 (2026-12-07, the one-seam goal's deletes build, item 5, ordered-asserts-as-data, RULED by the user, 2026-12-07 ~11:25Z: "Keep item 5" (a growth): the order rule answers its order-dependent asserts as data, so legend-engine's test-body door (compat.UpstreamTestBodies) reads OrderedAsserts#found and the record's call(), fn(), side() and lets() in, OrderedAsserts#rewrite (the walk with the deleted AtAssert callback) out)
+    static final int TEST_ONLY_DOORS = 259;
 
     static final Set<String> MACHINERY_PACKAGES = Set.of("com.legend.testplan", "com.legend.testexec",
             "com.legend.testexecutionplan", "com.legend.test", "com.legend.testdoor", "com.legend.probe");

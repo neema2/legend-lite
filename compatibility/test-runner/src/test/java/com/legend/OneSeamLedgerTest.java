@@ -172,7 +172,7 @@ class OneSeamLedgerTest {
             // shrink)
             // (3 until piece 2A's build, 2026-12-05, a shrink: a helper's assert root refused by OrderedAsserts.refuse (the body's own refusal),
             // where BodyDriver handed the walk its refusal itself)
-            Map.entry("com.legend.compiler.spec.OrderedAsserts$AtAssert", 2),
+            // (com.legend.compiler.spec.OrderedAsserts$AtAssert, 2: gone 2026-12-07, the one-seam goal's deletes build, item 5 (ordered-asserts-as-data): OrderedAsserts.found answers the order-dependent asserts as data (OrderedAsserts$Found); the product refuses them, the door (compat.UpstreamTestBodies) rewrites them with a generic typed-tree replace; a shrink)
             // 26 -> 25 (the placement pass's audit fixes, 2026-12-07, a shrink: the pass decides a call and a slice through
             // OutsideAStoreQuery.node alone, and asks Pure's cross-type rule once, through crossTypes)
             Map.entry("com.legend.compiler.spec.edition.EditionRows", 25),
@@ -189,7 +189,7 @@ class OneSeamLedgerTest {
             // PlanStyle#dialect: grown with build 4 of the one-edition program, 2026-12-04, pending the user's word, and
             // gone with the setup-SQL build, 2026-12-05; a down move. The seven still ask for a database's dialect, PlanStyle#dialect, now a plain
             // call of the product's owner, Databases.dialect, which no door supplies)
-            Map.entry("com.legend.error.ErrorRecord$Words", 1),
+            // (com.legend.error.ErrorRecord$Words, 1: gone 2026-12-07, the one-seam goal's deletes build, item 1 (error-words-as-data): ErrorRecord.sentence() words lite's code directly and ErrorRecord.wrapped(sentence) places any code sentence in the frames and after the position, data; edge.PureMessages words legend-engine's and legend-pure's from the record's code and values; a shrink)
             // (com.legend.planner.AfterInlining: 6 -> 5 (2026-12-04, the one-edition program's build 3, the user's ruling
             // "Okay we can delete the second PlanGen": PlanAllocations.registerPlanRows, which handed a plan handle's
             // bound query to the step, deleted), then 5 -> gone (the same day, build 3's commit Z: the step deleted
@@ -200,7 +200,9 @@ class OneSeamLedgerTest {
             // a down move)
             Map.entry("com.legend.result.ResultSink", 5),
             Map.entry("com.legend.server.LegendHttpServer$Mount", 1),
-            Map.entry("com.legend.server.LegendHttpServer$Routes", 3),
+            // 3 -> 2 (2026-12-07, the one-seam goal's deletes build, item 3: the server's read of the rawPath flag deleted
+            // with it; a shrink)
+            Map.entry("com.legend.server.LegendHttpServer$Routes", 2),
             Map.entry("com.legend.server.LiteV1Api$Models", 6),
             Map.entry("com.legend.server.LiteV1Api$Runner", 0),
             Map.entry("com.legend.server.LiteV1Planning$Runner", 2),
@@ -253,7 +255,7 @@ class OneSeamLedgerTest {
             "com.legend.compiler.spec.edition.EditionRows#edition",
             "com.legend.compiler.spec.edition.EditionRows#impossibleCastIsTheDatabases",
             // (com.legend.planner.Edition#typedIn: deleted build 4 of the one-edition program, 2026-12-04 with the interface; a down move)
-            "com.legend.server.LegendHttpServer$Routes#rawPath",
+            // (com.legend.server.LegendHttpServer$Routes#rawPath: gone 2026-12-07, the one-seam goal's deletes build, item 3 (server-rawpath-flag): every module is handed the request's URI and reads the raw or the decoded path it needs, Routes#answer(method, uri, body); the flag the server branched on is deleted; a shrink)
             // (the dialects' twelve capability questions, AnsiSqlRenderer's four and SqlDialect's eight: no longer a
             // hook's with the setup-SQL build, 2026-12-05, the dialects no hook since the harness's subclasses went; a down move.
             // They are each database's own facts, asked of the product's dialect)
