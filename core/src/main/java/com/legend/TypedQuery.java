@@ -67,12 +67,9 @@ public final class TypedQuery {
         return retyped(() -> new SpecCompiler(ctx, editions));
     }
 
-    /** This query typed for a reading that is no compile check ({@code SpecCompiler.unchecked}): lite's comparison
-     *  functions, and no comparison across types checked -- for a measurement that plans a compatibility door's code in
-     *  the product's style. */
-    public TypedQuery unchecked() {
-        return retyped(() -> SpecCompiler.unchecked(ctx));
-    }
+    // (unchecked(), this query typed for a reading that is no compile check -- lite's functions with no cross-type
+    // check, an edition of no one's -- deleted by B1a of the one-edition program, 2026-12-06: its callers plan the query
+    // as its door typed it, or in lite's edition)
 
     private TypedQuery retyped(java.util.function.Supplier<SpecCompiler> with) {
         if (bodyRewritten) {

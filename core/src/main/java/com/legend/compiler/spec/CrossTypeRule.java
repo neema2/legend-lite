@@ -34,30 +34,9 @@ import com.legend.compiler.spec.typed.TypedSpec;
  */
 public interface CrossTypeRule {
 
-    /** THE SETTING THAT CHECKS NOTHING: a comparison across types is the call as written, in the query and in every
-     *  body. For a reading that is no compile check -- the planner's own account of a program (its facts, a nested
-     *  query's lineage), where the code was or will be checked by the door that admitted it -- and legend-engine's
-     *  edition's, which sends every comparison to the database as written ({@code EditionRules.crossTypes}). A compile
-     *  check takes the setting of the edition its door names ({@code Compiler.compileErrors}'s), never this by
-     *  default (the edition program's step 4, 2026-11-26: until that day a type-checker made for such a reading
-     *  carried lite's setting, which read no body; once lite's setting reads bodies, it would have refused a
-     *  compatibility door's code from inside the planner). */
-    CrossTypeRule AS_WRITTEN = new CrossTypeRule() {
-        @Override
-        public TypedSpec inQuery(TypedCrossTypeComparison crossing) {
-            return crossing.comparison();
-        }
-
-        @Override
-        public boolean readsBodies() {
-            return false;
-        }
-
-        @Override
-        public TypedSpec inBody(TypedCrossTypeComparison crossing) {
-            return crossing.comparison();
-        }
-    };
+    // (AS_WRITTEN, the comparison sent to the database as written: moved to the edge as legend-engine's own rule,
+    // edge.EngineCrossTypes, by B1a of the one-edition program, 2026-12-06 -- once SpecCompiler.unchecked, the core's
+    // reading with no edition's rule, was deleted, legend-engine's rows were its one user)
 
 
     /** A comparison across types written in the query or test body the door receives. */

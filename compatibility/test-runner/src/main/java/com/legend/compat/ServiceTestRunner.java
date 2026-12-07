@@ -294,23 +294,28 @@ public final class ServiceTestRunner implements AutoCloseable {
         } catch (RuntimeException e) {
             return fail(svc, suite, test, "resolve: " + PureTestRunner.whole(PureMessages.compile(e)));
         }
-        boolean privateSession = policy == Sessions.FRESH_PER_TEST
-                || com.legend.testdoor.TestExecution.statementEffects(resolved, rt.ctx());
-        com.legend.exec.Sessions.Session conn = privateSession ? opener.open() : shared(rt.data());
+        // a legend-engine project's code means what legend-engine says (defect F09 of the one-edition program's census,
+        // fixed in its L4, 2026-12-03; meaning follows the code, the plan of record's item 22 (5)): the service's query
+        // typed in legend-engine's edition and run at legend-engine's door for a project's tests, its options and its
+        // hook one choice ({@link EngineProjectAudience}; census C1, 2026-11-17: one choice per run). Until then the
+        // product's style and lite's edition. Admitted before its session is chosen, so its effects are read in its
+        // code's edition (B1a of the one-edition program, 2026-12-06: until then with no edition's reading); a failure
+        // to type it is worded as the run's, as before (B1a's audit, N6)
+        com.legend.test.Audience door = EngineProjectAudience.INSTANCE;
+        boolean privateSession = false;
+        com.legend.exec.Sessions.Session conn = null;
         try {
             java.io.StringWriter out = new java.io.StringWriter();
             try {
+                com.legend.TypedQuery admitted = door.admitted(Compiler.queryResolved(rt.ctx(), resolved));
+                privateSession = policy == Sessions.FRESH_PER_TEST
+                        || com.legend.testdoor.TestExecution.statementEffects(admitted);
+                conn = privateSession ? opener.open() : shared(rt.data());
                 // the one entry for a program (track C, 2026-10-29): the test's body typed once, run on the
                 // session; its last statement's answer streams through the boundary's writer for the test's format
                 // (the doors, 2026-10-29) -- what the service would serve, read back below as the tree the
                 // assertions compare
-                // a legend-engine project's code means what legend-engine says (defect F09 of the one-edition
-                // program's census, fixed in its L4, 2026-12-03; meaning follows the code, the plan of record's item 22
-                // (5)): the service's query typed in legend-engine's edition and run at legend-engine's door for a
-                // project's tests, its options and its hook one choice ({@link EngineProjectAudience}; census C1,
-                // 2026-11-17: one choice per run). Until then the product's style and lite's edition
-                com.legend.test.Audience door = EngineProjectAudience.INSTANCE;
-                TestExecution.runProgram(door.admitted(Compiler.queryResolved(rt.ctx(), resolved)), rt.runtimeFqn(),
+                TestExecution.runProgram(admitted, rt.runtimeFqn(),
                         com.legend.exec.SessionSource.given(conn), null, door.edgeRun(), door.options(!privateSession),
                         new com.legend.result.Output.Rows(new ServiceAnswer(out, test.serializationFormat())));
             } catch (Skip s) {
@@ -337,7 +342,7 @@ public final class ServiceTestRunner implements AutoCloseable {
             return new Result(svc.qualifiedName(), suite.id(), test.id(), Status.PASS,
                     test.assertions().size() + " assertion(s)", 0);
         } finally {
-            if (privateSession) {
+            if (privateSession && conn != null) {
                 conn.close();
             }
         }

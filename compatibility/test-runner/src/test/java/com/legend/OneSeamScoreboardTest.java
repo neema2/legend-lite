@@ -1658,7 +1658,8 @@ class OneSeamScoreboardTest {
             // 2026-12-06: first pinned on main (e515db55), at what the guard measures there, as its report prints it;
             // the rows' history before it is the guard's branch's (claude/build-guard-f4703r, build-5.md), the
             // changes on main in docs/records/build-guard-pin-2026-12-06/BUILD.md
-            Map.entry("com.legend.compiler.spec.CrossTypeRule.AS_WRITTEN (com.legend.compiler.spec.CrossTypeRule)", 1),
+            // (com.legend.compiler.spec.CrossTypeRule.AS_WRITTEN, 1: gone 2026-12-06, B1a of the one-edition program -- moved to
+            // the edge as legend-engine's own rule, edge.EngineCrossTypes.RULE, its one user's; 7 -> 6 named objects)
             Map.entry("com.legend.compiler.spec.LiteCrossTypeRule.INSTANCE (com.legend.compiler.spec.LiteCrossTypeRule)", 4),
             Map.entry("com.legend.server.LiteV1Api$Models.COMPILED (com.legend.server.LiteV1Api$Models)", 1),
             Map.entry("com.legend.test.Audience.PRODUCT (com.legend.test.Audience)", 1),
