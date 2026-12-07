@@ -105,7 +105,7 @@ class EdgeOnlyMembersTest {
     /** The members only the edge uses that are a product API the edge reads (READ_API: a fact the product owns and names
      *  in lite's terms; the orchestrator's triage ruling of 2026-11-18), each with its dated reason. Not counted. */
     static final Map<String, String> READ_API = Map.ofEntries(
-            // 2026-12-07, the one-seam goal's deletes build, item 5 (ordered-asserts-as-data), PENDING THE USER'S WORD:
+            // 2026-12-07, the one-seam goal's deletes build, item 5 (ordered-asserts-as-data), RULED by the user, 2026-12-07 ~11:25Z: "Keep item 5":
             // the order rule's answer as data, which legend-engine's test-body door reads to rewrite each assert it found
             // (the product reads the record's fn() and side() to refuse; the call and its lets are the door's to rewrite)
             Map.entry("com.legend.compiler.spec.OrderedAsserts$Found#call()",

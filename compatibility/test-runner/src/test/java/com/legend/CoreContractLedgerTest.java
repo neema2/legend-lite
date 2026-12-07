@@ -212,7 +212,7 @@ class CoreContractLedgerTest {
     // 1,397 -> 1,395 (2026-12-06, the PlanStyle build's audit fixes, 4b; a shrink): HarnessDoor's and the tests'
     // overlays gone with the overlay at the door's admit (TypedQuery#withConnectionData and Target#objectReferenceName
     // no longer called from outside the core)
-    // 1,395 -> 1,399 (2026-12-07, the one-seam goal's deletes build, item 5, ordered-asserts-as-data, PENDING THE USER'S WORD (a growth): the order rule answers its order-dependent asserts as data, so legend-engine's test-body door (compat.UpstreamTestBodies) reads OrderedAsserts#found and the record's call(), fn(), side() and lets() in, OrderedAsserts#rewrite (the walk with the deleted AtAssert callback) out)
+    // 1,395 -> 1,399 (2026-12-07, the one-seam goal's deletes build, item 5, ordered-asserts-as-data, RULED by the user, 2026-12-07 ~11:25Z: "Keep item 5" (a growth): the order rule answers its order-dependent asserts as data, so legend-engine's test-body door (compat.UpstreamTestBodies) reads OrderedAsserts#found and the record's call(), fn(), side() and lets() in, OrderedAsserts#rewrite (the walk with the deleted AtAssert callback) out)
     static final int CONTRACT_MEMBERS = 1399;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured
@@ -284,7 +284,7 @@ class CoreContractLedgerTest {
     // claude/c07-wip-z7trsb, which replaces item 24's "net doors unchanged"): the test planner's reading of a seed's raw
     // text into the tree -- setup.CsvSeed$Step$Sql#writtenFor and CsvSeed$Step$Values#<init> in; PlanStyle#withWriters
     // out, the plan style's writers deleted
-    // 255 -> 259 (2026-12-07, the one-seam goal's deletes build, item 5, ordered-asserts-as-data, PENDING THE USER'S WORD (a growth): the order rule answers its order-dependent asserts as data, so legend-engine's test-body door (compat.UpstreamTestBodies) reads OrderedAsserts#found and the record's call(), fn(), side() and lets() in, OrderedAsserts#rewrite (the walk with the deleted AtAssert callback) out)
+    // 255 -> 259 (2026-12-07, the one-seam goal's deletes build, item 5, ordered-asserts-as-data, RULED by the user, 2026-12-07 ~11:25Z: "Keep item 5" (a growth): the order rule answers its order-dependent asserts as data, so legend-engine's test-body door (compat.UpstreamTestBodies) reads OrderedAsserts#found and the record's call(), fn(), side() and lets() in, OrderedAsserts#rewrite (the walk with the deleted AtAssert callback) out)
     static final int TEST_ONLY_DOORS = 259;
 
     static final Set<String> MACHINERY_PACKAGES = Set.of("com.legend.testplan", "com.legend.testexec",
