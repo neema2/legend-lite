@@ -63,6 +63,18 @@ The orchestrator keeps it. A step's state changes here in the commit that change
 - **The speed measurement reported** (301f3dd2 on `claude/measure-speed-f4703r`): guards proposed on allocated bytes per
   stage and on statements per corpus run (110,430), no wall-clock gate yet; with the user as decision 17.
 
+- **The determinism spike (invariant 1.6) reported** (`claude/spike-g1-determinism-f4703r` 61b48bd9, from main 3b336f7c;
+  measure only, no PR). The MariaDB zip flake's cause: a written list's explode had no positions (`SideOrdinal`), so a
+  side was numbered `ROW_NUMBER() OVER ()` over a UNION ALL, which MariaDB returns permuted (main failed 3 of 5 runs;
+  the fix 8 of 8 clean). Fixed by giving a written list's rows their written positions; `zipRows` ordered too (no suite
+  reaches it: keep with a test or drop). Main code +100/-46; product SQL unchanged; three ladder pins of the database
+  judge's DuckDB SQL rise +89 each (r06, r11, r12; not re-pinned). Found by reading, beyond the zip: F1-F8, lists and
+  texts gathered with no ORDER BY (seen varying only on Trino, ClickHouse, Databricks, BigQuery, Snowflake by the
+  vendors' documents; stable by accident on DuckDB, H2, Postgres). The order census (channel A, per database) needs
+  rulings first: a written `#TDS` under `limit` without a sort, a join's row order, group aggregates into lists (S446).
+  Guard proposed: count `ROW_NUMBER() OVER ()` in channel B DuckDB's planned statements, shrink-only, 8 -> 0. To the
+  user as decisions 18-22.
+
 ## What "done" means for each goal
 
 - **Goal 2 is done** when behaviour differs by who is asking (lite, legend-pure, legend-engine, a door, a harness) only at the allowed places, ruled once by the user, and nowhere else. The allowed places are the close-out plan's section 3:
