@@ -203,6 +203,14 @@ The orchestrator keeps it. A step's state changes here in the commit that change
 ## What "done" means for each goal
 
 
+- **The user's rulings of 2026-12-07 ~09:40Z:**
+  - 20: "Yes on 20". F1, F2 and F4 carry the query's sort into the list or text they gather; the lean-SQL size pins
+    rise by what that costs (about 15-25 characters a sorted list), in the build that lands it.
+  - 23: "why isn't batching the right product fix? Anyway we need to measure remote databases before we delete not
+    after". Batching is the product's fix where a round trip costs (invariant 2.7: no build slower than main). The
+    one-road spike is timed against its base (3b336f7c) on PCT channel B on Snowflake, Databricks, BigQuery, MariaDB,
+    MySQL, ClickHouse, Postgres and Trino (and the corpus on Postgres), BEFORE anything is deleted. If a database is
+    slower, the deletion ships with that database's batching.
 - **The user's rulings of 2026-12-07 ~09:30Z:**
   - G: "Okay so throw on message form in engine mode? I'm okay with that". The backfill build writes its register row.
   - H: "From() okay". A test body's top-level `from()` runs as a query at every door; the backfill build writes its row.
