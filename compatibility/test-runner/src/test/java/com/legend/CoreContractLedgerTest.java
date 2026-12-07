@@ -221,8 +221,8 @@ class CoreContractLedgerTest {
     // 1,395 -> 1,394 (the placement-pass build, 2026-12-07, on its own branch, merged onto main's 1,395; its own 1,398 -> 1,397, a shrink): StepAfterInlining#checked out -- the test runner's
     // body driver no longer refuses a helper's side before store resolution; the one refusal runs after the placement
     // pass, where the planner resolves the side (BodyPlanner#stagedSide)
-    // 1,393 -> @@M@@ (2026-12-07, landing train 1: the placement-pass build merged; measured on the merged tree)
-    static final int CONTRACT_MEMBERS = 1393;
+    // 1,393 -> 1,392 (2026-12-07, landing train 1: the placement-pass build merged; measured on the merged tree, a shrink)
+    static final int CONTRACT_MEMBERS = 1392;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured
      *  2026-11-30, as above: 240 (of 442 test-only units in all: the count 5 research's 769, less the collector's and

@@ -319,9 +319,9 @@ public final class PeRatchets {
                     + " //parser-equivalence:update_ratchets on the merged tree): the backfill's TestDoorTest ###Pure"
                     + " function x::rt(), one element (the handle refusal's test; 3457 -> 3458 on its own branch); a floor"
                     + " rising, the user's standing word of 2026-11-24 (\"parser bumps are always okay\"); UP)",
-            "own_corpus.matched 3464 -> @@P@@ (2026-12-07, landing train 1: the placement-pass build merged, measured by"
+            "own_corpus.matched 3464 -> 3468 (2026-12-07, landing train 1: the placement-pass build merged, measured by"
                     + " //parser-equivalence:update_ratchets on the merged tree): the placement-pass build's test models"
-                    + " (3457 -> 3460 on its own branch); a floor
+                    + " (+4, as on its own branch, 3457 -> 3461); a floor"
                     + " rising, the user's standing word of 2026-11-24 (\"parser bumps are always okay\"); UP)");
 
     public static void main(String[] args) throws Exception {
