@@ -1,0 +1,123 @@
+"""THE PR SHARD MAP (the CI clean sheet, 2026-12-07, phase 1; docs/records/ci-clean-sheet-2026-12-07/PLAN.md section 14).
+
+Packs every test target of the PR lanes into N shards by MEASURED time, and writes tools/ci/shards.json, which
+gate.yml's plan job reads. Generated, never edited by hand; //tools/ci:shards_test holds the committed map against the
+lanes' tests (every one in exactly one job).
+
+    python3 tools/ci/shards.py --lanes lanes.tsv --times times.tsv --count 12 > tools/ci/shards.json
+
+--lanes  `lane<TAB>target` for every lane of //gates:lanes (tools/ci/lanes_tsv.sh writes it from `bazel query`).
+--times  `target<TAB>seconds`, or the evidence TSV (columns target and best_estimate_s): a run's per-target test time.
+--count  the number of test shards (the one setting that follows the organization's concurrency).
+
+What it decides:
+- Lanes whose job does more than `bazel test` stay whole jobs of their own (WHOLE_LANES: the warehouse builds two
+  native images first and runs its server once); the product build is the workflow's own job.
+- A target in a lane that reaches a native image (C_LANES) needs the C toolchain at analysis; such targets are packed
+  into their own shards, which run without --config=no-c. Every other shard runs with it (217 s -> 13 s of analysis).
+- The shard count is split between the two pools by their time, at least one shard each; inside a pool, longest first
+  onto the shard whose estimated wall is least, a shard's wall being max(its longest target, its sum / PARALLEL).
+- A target with no measured time is given UNMEASURED_S, and listed in the map's "unmeasured" so the next repack has it.
+"""
+
+import argparse
+import csv
+import json
+import sys
+
+PARALLEL = 3.0  # tests a 4-vCPU runner runs at once (core measured 3.56; memory-bound lanes fewer)
+UNMEASURED_S = 30.0
+C_LANES = {"checks", "datacube", "ui"}
+WHOLE_LANES = {"warehouse": False}  # lane -> noc
+
+
+def read_lanes(path):
+    lanes = {}
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            lane, target = line.split("\t")
+            lanes.setdefault(lane, []).append(target)
+    return lanes
+
+
+def read_times(path):
+    times = {}
+    with open(path, encoding="utf-8") as f:
+        rows = list(csv.reader(f, delimiter="\t"))
+    header = rows[0]
+    if "target" in header:
+        ti, si = header.index("target"), header.index("best_estimate_s" if "best_estimate_s" in header else "seconds")
+        body = rows[1:]
+    else:
+        ti, si, body = 0, 1, rows
+    for r in body:
+        if len(r) > max(ti, si) and r[si]:
+            times[r[ti]] = max(times.get(r[ti], 0.0), float(r[si]))
+    return times
+
+
+def pack(targets, times, n):
+    bins = [{"targets": [], "sum": 0.0, "max": 0.0} for _ in range(n)]
+
+    def wall(b):
+        return max(b["max"], b["sum"] / PARALLEL)
+
+    for t in sorted(targets, key=lambda t: (-times.get(t, UNMEASURED_S), t)):
+        s = times.get(t, UNMEASURED_S)
+        b = min(bins, key=wall)
+        b["targets"].append(t)
+        b["sum"] += s
+        b["max"] = max(b["max"], s)
+    return [(sorted(b["targets"]), wall(b)) for b in bins if b["targets"]]
+
+
+def build(lanes, times, count):
+    jobs, pools = [], {True: [], False: []}
+    member = {}
+    for lane, targets in lanes.items():
+        for t in targets:
+            member.setdefault(t, set()).add(lane)
+    for t in sorted(member):
+        if member[t] & set(WHOLE_LANES):
+            continue  # a whole lane's job runs it
+        pools[not (member[t] & C_LANES)].append(t)  # in any lane that reaches a native image: the C pool
+    for lane, noc in sorted(WHOLE_LANES.items()):
+        if lane in lanes:
+            jobs.append({"key": lane, "noc": noc, "targets": ["//gates:" + lane], "est_s": None})
+    load = {k: sum(times.get(t, UNMEASURED_S) for t in v) for k, v in pools.items()}
+    total = sum(load.values()) or 1.0
+    n_c = max(1, round(count * load[False] / total)) if pools[False] else 0
+    n_noc = max(1, count - n_c) if pools[True] else 0
+    shards = []
+    for noc, n in ((True, n_noc), (False, n_c)):
+        for targets, est in pack(pools[noc], times, n):
+            shards.append({"noc": noc, "targets": targets, "est_s": round(est)})
+    shards.sort(key=lambda s: -s["est_s"])
+    for i, s in enumerate(shards, 1):
+        s["key"] = "shard-%02d" % i
+    unmeasured = sorted(t for v in pools.values() for t in v if t not in times)
+    return {
+        "generated_by": "tools/ci/shards.py",
+        "count": count,
+        "parallel": PARALLEL,
+        "shards": [{k: s[k] for k in ("key", "noc", "est_s", "targets")} for s in shards],
+        "whole_lanes": jobs,
+        "unmeasured": unmeasured,
+    }
+
+
+def main(argv):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--lanes", required=True)
+    ap.add_argument("--times", required=True)
+    ap.add_argument("--count", type=int, required=True)
+    a = ap.parse_args(argv)
+    json.dump(build(read_lanes(a.lanes), read_times(a.times), a.count), sys.stdout, indent=1, sort_keys=False)
+    sys.stdout.write("\n")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

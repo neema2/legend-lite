@@ -1,0 +1,17 @@
+# THE NIGHTLY'S KNOWN-RED LIST (the CI clean sheet, 2026-12-07, phase 1b; PLAN.md 13.3): targets red on main before the
+# nightly gated them. A listed target's failure is reported and does not turn the night red; any other failure does.
+# The list only shrinks: an entry leaves when its target is green (the nightly names it), and an entry is added only
+# with a dated note naming its incident (AGENTS.md: guard files move only with a dated justification).
+#
+# 2026-12-07, red at the last heavy attribution (2026-11-26), no later fix found (PLAN.md 13.3):
+//spec:reference_lane
+//spec:update_reference_lane_test
+//spec:corpus_warehouse_verdict
+//spec:manifest_world_census
+//tools/python:requirements.test
+# 2026-12-07, known broken (PLAN.md 13.3): channel B's batch orders rows by ROW_NUMBER() OVER () on MariaDB; BigQuery's
+# 19 unledgered UNION ALL type errors
+//pct:pct_channel_b_mariadb
+//pct:pct_channel_b_bigquery
+# 2026-12-07, past its one-hour timeout until split or its timeout raised (TS_DECISIONS 18b, 2026-11-09; PLAN.md 14.3a)
+//core:ts_island_snowflake_test

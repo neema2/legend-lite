@@ -48,10 +48,12 @@ build:windows --shell_executable="C:/Program Files/Git/usr/bin/bash.exe"
 # CI: `--config=ci` — every test's log on failure, and no progress-bar noise.
 common:ci --color=no --curses=no --show_progress_rate_limit=30
 test:ci --test_output=errors --test_summary=terse
-# CI runs every test, every time (L1e, 2026-10-07): with a remote cache Bazel would otherwise answer an unchanged test
-# with its last result, so a push would get no verdict of its own and a flaky test that passed once would stay passed.
-# The cache's gain is the build: the native image, the planner, the bundles.
-test:ci --nocache_test_results
+# TEST RESULTS: cached on PRs and main pushes, fresh every night (the CI clean sheet, 2026-12-07, the user: "Let's try
+# regular CI WITH test caching and see if it actually helps"; docs/records/ci-clean-sheet-2026-12-07/PLAN.md 13.2, 14.1).
+# A test is answered from the cache only when every input it declares is byte-identical; the network and cloud tests
+# are tagged `external` (never cached); the nightly (`--config=nightly`) reruns everything. Until 2026-12-07 CI ran
+# every test every time (L1e, 2026-10-07: "start with running the tests every time and see what that looks like").
+test:nightly --nocache_test_results
 # CI never updates a lock file: MODULE.bazel.lock must already match MODULE.bazel (and each jar
 # pool's maven_*_install.json must match its artifacts: fail_if_repin_required in MODULE.bazel).
 # A dependency edit without its lock fails here instead of resolving silently.

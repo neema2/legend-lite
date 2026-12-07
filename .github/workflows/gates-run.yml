@@ -20,7 +20,24 @@ on:
         required: true
         type: string
       gates:
-        description: "Comma-separated lane keys to run (empty = all)."
+        description: "Comma-separated lane keys to run (empty = all). Lanes mode only."
+        default: ""
+        type: string
+      mode:
+        description: >-
+          "lanes": one job per lane of gates/BUILD.bazel (bazel test //gates:<lane>), the product job beside them.
+          "shards": the PR shard map (tools/ci/shards.json: test shards packed by measured time, and the lanes kept whole),
+          the product job beside them (the CI clean sheet, 2026-12-07, phase 1).
+        default: lanes
+        type: string
+      nightly:
+        description: "Every test afresh (--config=nightly): the nightly's runs."
+        default: false
+        type: boolean
+      suites:
+        description: >-
+          "suites" mode: comma-separated suites of gates/BUILD.bazel, one job each (`bazel test --keep_going //gates:<suite>`):
+          the nightly's heavy groups.
         default: ""
         type: string
       low-memory:
@@ -43,10 +60,17 @@ jobs:
     outputs:
       lanes: ${{ steps.pick.outputs.lanes }}
     steps:
+      # the shard map alone (tools/ci/shards.json), for the shards mode
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/ci
+          sparse-checkout-cone-mode: true
       - id: pick
         env:
           WANT: ${{ inputs.gates }}
           PLATFORM: ${{ inputs.platform }}
+          MODE: ${{ inputs.mode }}
+          SUITES: ${{ inputs.suites }}
         run: |
           set -euo pipefail
           # "noc": the lane builds no C, so it runs with --config=no-c (tools/ci/lane-flags.sh; the CI clean sheet,
@@ -72,7 +96,23 @@ jobs:
             {"key":"ui",                 "cmd":"test",  "name":"Studio, Query, the saved-query store"},
             {"key":"sdlc",               "cmd":"test", "noc":true,  "name":"the model home: SDLC and Depot, server and page"}
           ]')
-          if [ -n "${WANT:-}" ]; then
+          # each entry's targets: a lane's suite
+          all=$(printf '%s' "$all" | jq -c '[.[] | .targets = "//gates:" + .key]')
+          if [ "$MODE" = suites ]; then
+            # the nightly's heavy groups (gates/BUILD.bazel; //tools/ci:heavy_groups_test): one job a suite. A cloud
+            # group's job reads its credentials (the cloud step below); the C toolchain stays on (a heavy group's members
+            # are not measured without it yet)
+            lanes=$(jq -nc --arg s "$SUITES" '[$s | split(",")[] | select(. != "")
+              | {key: ., cmd: "test", noc: false, targets: ("//gates:" + .), name: ("the heavy group " + .)}]')
+          elif [ "$MODE" = shards ]; then
+            # THE PR SHARDS (tools/ci/shards.json, packed by measured time by tools/ci/shards.py; //tools/ci:shards_test
+            # holds every lane test in exactly one job): the product job, the lanes kept whole, then the shards
+            lanes=$(jq -c --argjson all "$all" '
+              [$all[] | select(.key == "product")]
+              + [.whole_lanes[] as $w | $all[] | select(.key == $w.key)]
+              + [.shards[] | {key, cmd: "test", noc, targets: (.targets | join(" ")),
+                  name: ("\(.targets | length) tests, about \(.est_s) s of test time")}]' tools/ci/shards.json)
+          elif [ -n "${WANT:-}" ]; then
             lanes=$(printf '%s' "$all" | jq -c --arg w ",$WANT," '[.[] | . as $e | select($w | contains("," + $e.key + ","))]')
           else
             lanes=$all
@@ -82,7 +122,7 @@ jobs:
             exit 1
           }
           echo "lanes=$lanes" >> "$GITHUB_OUTPUT"
-          echo "$lanes" | jq -r '.[] | "lane: \(.key) -> bazel \(.cmd) (\(.name))"'
+          echo "$lanes" | jq -r '.[] | "job: \(.key) -> bazel \(.cmd) \(.targets | .[0:120]) (\(.name))"'
 
   lanes:
     name: ${{ matrix.lane.key }} (${{ inputs.platform }})
@@ -220,6 +260,7 @@ jobs:
           PLATFORM: ${{ inputs.platform }}
           LINUX_ONLY_TESTS: ${{ inputs.linux-only-tests }}
           NO_C: ${{ matrix.lane.noc && 'true' || 'false' }}
+          NIGHTLY: ${{ inputs.nightly }}
         run: |
           set -euo pipefail
           # the lane's Bazel flags, one file for every step (tools/ci/lane-flags.sh)
@@ -256,17 +297,36 @@ jobs:
           PLATFORM: ${{ inputs.platform }}
           LINUX_ONLY_TESTS: ${{ inputs.linux-only-tests }}
           NO_C: ${{ matrix.lane.noc && 'true' || 'false' }}
+          NIGHTLY: ${{ inputs.nightly }}
         run: |
           set -euo pipefail
           . tools/ci/lane-flags.sh
           bazel build "${tflags[@]}" --skip_incompatible_explicit_targets //native:compiler
           bazel build "${tflags[@]}" --build_tests_only //gates:warehouse
+      # THE CLOUD DATABASES' CREDENTIALS (the CI clean sheet, 2026-12-07: "Nightly run should do cloud dbs"): a cloud
+      # group reads its database's secret from AWS Secrets Manager with the repository's AWS key, as the session lanes do
+      # (tools/cloud-lane-credentials.sh: it writes ~/.legendlite/cloud-pct.properties at 0600 and prints no secret).
+      # Only the nightly passes the secrets' names here; a PR's run never reaches this step.
+      - name: the cloud database's credentials
+        if: startsWith(matrix.lane.key, 'heavy_cloud_')
+        env:
+          DB_AWS_ACCESS_KEY_ID: ${{ secrets.DB_AWS_ACCESS_KEY_ID }}
+          DB_AWS_SECRET_ACCESS_KEY: ${{ secrets.DB_AWS_SECRET_ACCESS_KEY }}
+          KEY: ${{ matrix.lane.key }}
+        run: |
+          set -euo pipefail
+          for v in DB_AWS_ACCESS_KEY_ID DB_AWS_SECRET_ACCESS_KEY; do
+            if [ -n "${!v:-}" ]; then echo "$v is set"; else echo "::error ::the repository secret $v is not set"; exit 1; fi
+          done
+          tools/cloud-lane-credentials.sh "${KEY#heavy_cloud_}" > /dev/null
+          echo "LEGENDLITE_PCT_CLOUD_PROPERTIES=$HOME/.legendlite/cloud-pct.properties" >> "$GITHUB_ENV"
       - name: bazel ${{ matrix.lane.cmd }} ${{ matrix.lane.key }}
         env:
           LOW_MEMORY: ${{ inputs.low-memory }}
           PLATFORM: ${{ inputs.platform }}
           LINUX_ONLY_TESTS: ${{ inputs.linux-only-tests }}
           NO_C: ${{ matrix.lane.noc && 'true' || 'false' }}
+          NIGHTLY: ${{ inputs.nightly }}
         run: |
           set -euo pipefail
           # the lane's Bazel flags -- flags, qflags (the queries'), tflags (the builds' and tests') -- one file for every
@@ -276,7 +336,10 @@ jobs:
             # the product is built (the step above); here everything is analysed, and every test's lane checked
             # G14 (Bazel workplan P6-14): every target still analyzes under Bazel 10's incompatible flags (.bazelrc);
             # the manual hand targets by name, since //... leaves them out and no lane reaches them
-            bazel build --nobuild --config=bazel10 "${flags[@]}" //... //:update_generated //tools/census:render_census //tools/census:lanes_diff //tools/junit:compare_testcases //wasm:startup
+            # (the nightly's alone since 2026-12-07, the CI clean sheet: about 5 minutes of every PR's product job)
+            if [ "$NIGHTLY" = true ]; then
+              bazel build --nobuild --config=bazel10 "${flags[@]}" //... //:update_generated //tools/census:render_census //tools/census:lanes_diff //tools/junit:compare_testcases //wasm:startup
+            fi
             # A25 (Bazel workplan P1-19, tools/platforms/BUILD.bazel): every non-test target of the native packages
             # analyzes for a platform none of them supports, the platform-specific ones skipped as incompatible
             S='//warehouse/... + //pct/... + //datacube/...'
@@ -292,7 +355,21 @@ jobs:
             unlaned=$(bazel query "${qflags[@]}" 'tests(//...) except tests(//gates:lanes) except tests(//gates:heavy)')
             [ -z "$unlaned" ] || { echo "::error ::tests in no lane of gates/BUILD.bazel:"; echo "$unlaned"; exit 1; }
           else
-            bazel test "${tflags[@]}" "//gates:${{ matrix.lane.key }}"
+            # a lane's suite, or a shard's targets (word-split on purpose: Bazel labels hold no spaces)
+            if [ "$NIGHTLY" != true ]; then
+              # shellcheck disable=SC2086
+              bazel test "${tflags[@]}" ${{ matrix.lane.targets }}
+            else
+              # THE NIGHTLY'S KNOWN-RED LIST (tools/ci/nightly_known_red.txt; PLAN.md 13.3): a listed target's failure is
+              # reported and does not turn the night red; any other failure does; a listed target that passed is named,
+              # so the list only shrinks (an entry moves only with a dated note, as every guard file's)
+              set +e
+              # shellcheck disable=SC2086
+              bazel test "${tflags[@]}" --keep_going ${{ matrix.lane.targets }} 2>&1 | tee "$RUNNER_TEMP/bazel.out"
+              code=${PIPESTATUS[0]}
+              set -e
+              python3 -I tools/ci/nightly_verdict.py "$code" "$RUNNER_TEMP/bazel.out" tools/ci/nightly_known_red.txt
+            fi
             if [ "${{ matrix.lane.key }}" = warehouse ]; then
               # L1c (2026-10-07): the native server started by `bazel run` itself, with no script between, keeps an
               # argument holding '&' and a space intact, on every platform (PHASE_8.md U-6; what the launcher test
