@@ -98,8 +98,7 @@ final class GeneratedTestData {
             }
             LambdaFunction query = (LambdaFunction) ps.get(0);
             String mapping = ((PackageableElementPtr) ps.get(1)).fullPath();
-            TestDataPlanner.Seed seed = TestDataPlanner.seed(typed.context(), query, mapping, false,
-                    queries(typed, mapping, runtimeFqn));
+            TestDataPlanner.Seed seed = seed(typed, query, mapping, runtimeFqn);
             TypedSpec value = GeneratorSplice.plannedValue(TestDataPlanner.seedString(typed.context(), seed), g.info());
             planned.add(value);
             return value;
@@ -118,19 +117,35 @@ final class GeneratedTestData {
         return changed ? n.withChildren(next) : n;
     }
 
-    /** The user's query lowered as a product query on the body's runtime, read through {@code mapping} whatever
-     *  mappings that runtime declares ({@link TestDataPlanner#underMapping}, as upstream executes the seed's function
-     *  with the given mapping): typed, inlined, resolved and lowered by the planner's one entry for a seed
-     *  ({@link com.legend.planner.ProductStatements#lowerTestDataSeed}, which refuses raw SQL by name; the seed carries
-     *  its keys through it). */
-    static TestDataPlanner.Queries queries(TypedQuery typed, String mapping,
+    /** generateSeedDataString's seed of {@code query} over {@code mapping}: its one root ({@link TestDataPlanner#seedRoot}),
+     *  the query lowered as a product query on the body's runtime, read through {@code mapping} whatever mappings that
+     *  runtime declares ({@link TestDataPlanner#underMapping}, as upstream executes the seed's function with the given
+     *  mapping: typed, inlined, resolved and lowered by the planner's one entry for a seed,
+     *  {@link com.legend.planner.ProductStatements#lowerTestDataSeed}, which refuses raw SQL by name; the seed carries
+     *  its keys through it), one branch, a table at the root -- refused with upstream's words for the seed string
+     *  (TDG:221-222): a query of other than one root ({@code SEED_SINGLE_ROOT}), a view at the root
+     *  ({@code SEED_ROOT_TABLE}) -- then the seed. */
+    static TestDataPlanner.Seed seed(TypedQuery typed, com.legend.protocol.spec.LambdaFunction query, String mapping,
             @com.legend.base.Nullable String runtimeFqn) {
-        return q -> {
+        ModelContext ctx = typed.context();
+        try {
+            com.legend.lineage.ScanRelations.Rel root = TestDataPlanner.seedRoot(ctx, query, mapping);
             String runtime = java.util.Objects.requireNonNull(runtimeFqn,
                     "the seed's query is planned on the body's runtime, and the body names none");
-            return com.legend.planner.ProductStatements.lowerTestDataSeed(com.legend.Compiler.query(typed.context(),
-                    TestDataPlanner.underMapping(q, mapping, runtime, com.legend.Compiler::parseQuery)), runtime);
-        };
+            com.legend.sql.SqlQuery lowered = com.legend.planner.ProductStatements.lowerTestDataSeed(
+                    com.legend.Compiler.query(ctx, TestDataPlanner.underMapping(query, mapping, runtime,
+                            com.legend.Compiler::parseQuery)), runtime);
+            TestDataPlanner.oneBranch(lowered);
+            if (TestDataPlanner.viewRoot(ctx, root)) {
+                // upstream's words (the B2d.3 audit's L9): the root node's type()->makeString(), the relation tree
+                // node's class, whose name Pure's toString answers (TDG:222)
+                throw new com.legend.error.AssertFailed(com.legend.error.AssertKind.SEED_ROOT_TABLE.record());
+            }
+            return TestDataPlanner.seed(ctx, root, lowered);
+        } catch (TestDataPlanner.SeedRoots roots) {
+            throw new com.legend.error.AssertFailed(com.legend.error.AssertKind.SEED_SINGLE_ROOT.record(
+                    java.util.Map.of("count", Integer.toString(roots.count()))));
+        }
     }
 
     /** {@code typed} with each test-data census ({@code getRelationalCSVDataFromQuery}, the checker's

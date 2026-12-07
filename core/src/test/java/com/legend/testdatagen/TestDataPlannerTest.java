@@ -200,8 +200,7 @@ class TestDataPlannerTest {
                             .csv()), type.name());
             // the default seed over an empty table: no key, so every row -- none -- and the block's blank line
             LambdaFunction none = query("|t::None.all()->project([x|$x.n], ['n'])");
-            TestDataPlanner.Seed seed = TestDataPlanner.seed(ctx, none, "t::M", true,
-                    PlannerViews.queries(ctx, "t::M", "t::RT"));
+            TestDataPlanner.Seed seed = PlannerViews.seed(ctx, none, "t::M", "t::RT");
             assertEquals("default\nNONE\nID,N\n\n-----\n", routesText(c, dialect,
                     TestDataPlanner.plan(ctx, none, "t::M", List.of(), null, false, PlannerViews.of(ctx), seed,
                             LitePrinting.INSTANCE)),
@@ -229,8 +228,8 @@ class TestDataPlannerTest {
                     s.execute(sql);
                 }
             }
-            TestDataPlanner.Seed seed = TestDataPlanner.seed(ctx, query("|t::C.all()->project([x|$x.n], ['n'])"),
-                    "t::M", false, PlannerViews.queries(ctx, "t::M", "t::RT"));
+            TestDataPlanner.Seed seed = PlannerViews.seed(ctx, query("|t::C.all()->project([x|$x.n], ['n'])"),
+                    "t::M", "t::RT");
             List<String> keys = new java.util.ArrayList<>();
             try (Statement s = c.createStatement(); ResultSet r = s.executeQuery(dialect.render(seed.rows()))) {
                 while (r.next()) {
@@ -275,7 +274,6 @@ class TestDataPlannerTest {
                 + com.legend.testbackend.TestBackends.of(type).connectionBody() + " }\n###Runtime\n"
                 + "Runtime t::RT { mappings: [t::M]; connections: [ t::DB: [ c0: t::C ] ]; }\n";
         ModelContext ctx = Compiler.compileModel(model);
-        TestDataPlanner.Queries queries = PlannerViews.queries(ctx, "t::M", "t::RT");
         try (Connection c = com.legend.testbackend.TestBackends.of(type).open()) {
             try (Statement s = c.createStatement()) {
                 for (String sql : CsvSeed.sqls("default\nKEYS\nID,NAME\n1,x\n2,x\n3,y\n4,z\n-----\n"
@@ -287,20 +285,18 @@ class TestDataPlannerTest {
             // a grouped query: three groups of names, but the keys carried regroup it -- every key the query reaches
             LambdaFunction grouped = query(
                     "|t::K.all()->groupBy([k|$k.name], [agg(k|$k.id, y|$y->count())], ['n', 'c'])");
-            assertFalse(((com.legend.sql.SqlSelect) queries.lowered(grouped)).groupBy().isEmpty(), "a grouped root");
-            assertEquals(List.of(1L, 2L, 3L, 4L), keys(c, dialect, TestDataPlanner.seed(ctx, grouped, "t::M", false,
-                    queries)), type.name());
+            assertFalse(((com.legend.sql.SqlSelect) PlannerViews.lowered(ctx, grouped, "t::M", "t::RT")).groupBy().isEmpty(), "a grouped root");
+            assertEquals(List.of(1L, 2L, 3L, 4L), keys(c, dialect, PlannerViews.seed(ctx, grouped, "t::M", "t::RT")), type.name());
             // a root reading a derived table (a column extended over a limited projection): the keys carried up
             // through it
             LambdaFunction derived = query("|t::K.all()->filter(k|$k.name == 'x')->project([k|$k.name], ['n'])"
                     + "->limit(10)->extend(~u: r|$r.n->toOne()->toUpper())");
-            assertTrue(((com.legend.sql.SqlSelect) queries.lowered(derived)).from()
+            assertTrue(((com.legend.sql.SqlSelect) PlannerViews.lowered(ctx, derived, "t::M", "t::RT")).from()
                     instanceof com.legend.sql.SqlSource.Subselect, "a root reading a derived table");
-            assertEquals(List.of(1L, 2L), keys(c, dialect, TestDataPlanner.seed(ctx, derived, "t::M", false,
-                    queries)), type.name());
+            assertEquals(List.of(1L, 2L), keys(c, dialect, PlannerViews.seed(ctx, derived, "t::M", "t::RT")), type.name());
             // no primary key: its non-null columns A and B are the keys; the seed string names none
-            TestDataPlanner.Seed noKey = TestDataPlanner.seed(ctx, query("|t::NoKey.all()->project([x|$x.c], ['c'])"),
-                    "t::M", false, queries);
+            TestDataPlanner.Seed noKey = PlannerViews.seed(ctx, query("|t::NoKey.all()->project([x|$x.c], ['c'])"),
+                    "t::M", "t::RT");
             assertEquals(List.of("A", "B"), noKey.keys());
             String line = "       meta::relational::testDataGeneration::createRowIdentifier([], [%s])";
             assertEquals("\nmeta::relational::testDataGeneration::createTableRowIdentifiers(t::DB, 'default', 'NOKEY', [\n"
@@ -309,26 +305,20 @@ class TestDataPlannerTest {
             // neither: upstream's words (TDG:272)
             assertEquals("Table : NEITHER must have atleast 1 primary key or non-null column to utilise this feature",
                     org.junit.jupiter.api.Assertions.assertThrows(com.legend.error.AssertFailed.class,
-                            () -> TestDataPlanner.seed(ctx, query("|t::Neither.all()->project([x|$x.a], ['a'])"),
-                                    "t::M", false, queries)).getMessage());
-            // a union: two roots, upstream's words -- the seed string's (TDG:221) and the seed route's (TDG:805)
+                            () -> PlannerViews.seed(ctx, query("|t::Neither.all()->project([x|$x.a], ['a'])"),
+                                    "t::M", "t::RT")).getMessage());
+            // a union: two roots, the fact SeedRoots, which each caller words its own way -- the seed string's
+            // (TDG:221, GeneratedTestData.seed) and the seed route's (TDG:805, edge.TestDataRoutes)
             LambdaFunction union = query("|t::K.all()->project([k|$k.id], ['i'])->concatenate("
                     + "t::C.all()->project([x|$x.n], ['i']))");
-            assertEquals("Seed data generation currently supports queries with a single root (got: 2)",
-                    org.junit.jupiter.api.Assertions.assertThrows(com.legend.error.AssertFailed.class,
-                            () -> TestDataPlanner.seed(ctx, union, "t::M", false, queries)).getMessage());
-            assertEquals("Seed data generation currently supports queries with a single root table/view (unions are"
-                    + " not supported)", org.junit.jupiter.api.Assertions.assertThrows(
-                            com.legend.error.AssertFailed.class,
-                            () -> TestDataPlanner.seed(ctx, union, "t::M", true, queries)).getMessage());
+            assertEquals(2, org.junit.jupiter.api.Assertions.assertThrows(TestDataPlanner.SeedRoots.class,
+                    () -> PlannerViews.seed(ctx, union, "t::M", "t::RT")).count());
         }
-        // a view root: the seed string's words, upstream's (the audit's L9)
+        // a view root: a fact the seed string's caller refuses with upstream's words (the audit's L9,
+        // GeneratedTestData.seed), and the seed route starts from the view's main table
         ModelContext views = Compiler.compileModel(viewModel(type));
-        assertEquals("Seed data generation currently supports queries with a root table (unions/views are not"
-                + " supported, got: RelationTree)", org.junit.jupiter.api.Assertions.assertThrows(
-                        com.legend.error.AssertFailed.class, () -> TestDataPlanner.seed(views,
-                                query("|t::OrderPnl.all()->project([o|$o.pnl], ['p'])"), "t::M", false,
-                                PlannerViews.queries(views, "t::M", "t::RT"))).getMessage());
+        assertTrue(TestDataPlanner.viewRoot(views, TestDataPlanner.seedRoot(views,
+                query("|t::OrderPnl.all()->project([o|$o.pnl], ['p'])"), "t::M")));
     }
 
     /** An expected text's default-schema table looked up in the default schema (the B2d.3 audit's L1, 2026-11-12):
@@ -593,7 +583,6 @@ class TestDataPlannerTest {
             csv.append(i).append(",k").append(i).append('\n');
         }
         csv.append("-----\ndefault\nCODES\nCODE,N\n\"a'b\",1\n\"c\\d\",2\n\"e\nf\",3\n");
-        TestDataPlanner.Queries queries = PlannerViews.queries(ctx, "t::M", "t::RT");
         try (Connection c = com.legend.testbackend.TestBackends.of(type).open()) {
             try (Statement s = c.createStatement()) {
                 for (String sql : CsvSeed.sqls(csv.toString(), "t::DB", ctx, dialect)) {
@@ -601,23 +590,23 @@ class TestDataPlannerTest {
                 }
             }
             // 25 keys: the 10 at rows 1, 3, 6, 9, 11, 14, 17, 19, 22, 25 of the sorted keys
-            assertEquals(List.of(1L, 3L, 6L, 9L, 11L, 14L, 17L, 19L, 22L, 25L), keys(c, dialect, TestDataPlanner.seed(
-                    ctx, query("|t::K.all()->project([k|$k.name], ['n'])"), "t::M", false, queries)));
+            assertEquals(List.of(1L, 3L, 6L, 9L, 11L, 14L, 17L, 19L, 22L, 25L), keys(c, dialect, PlannerViews.seed(
+                    ctx, query("|t::K.all()->project([k|$k.name], ['n'])"), "t::M", "t::RT")));
             // the keys the query reaches, not the table's: 13 of them, over 10, spread from 13 to 25
             assertEquals(List.of(13L, 14L, 15L, 17L, 18L, 19L, 21L, 22L, 23L, 25L), keys(c, dialect,
-                    TestDataPlanner.seed(ctx, query("|t::K.all()->filter(k|$k.id > 12)->project([k|$k.name], ['n'])"),
-                            "t::M", false, queries)));
+                    PlannerViews.seed(ctx, query("|t::K.all()->filter(k|$k.id > 12)->project([k|$k.name], ['n'])"),
+                            "t::M", "t::RT")));
             // 10 or fewer: all of them, as the seed string writes them
-            TestDataPlanner.Seed three = TestDataPlanner.seed(ctx,
-                    query("|t::K.all()->filter(k|$k.id <= 3)->project([k|$k.name], ['n'])"), "t::M", false, queries);
+            TestDataPlanner.Seed three = PlannerViews.seed(ctx,
+                    query("|t::K.all()->filter(k|$k.id <= 3)->project([k|$k.name], ['n'])"), "t::M", "t::RT");
             assertEquals("\nmeta::relational::testDataGeneration::createTableRowIdentifiers(t::DB, 'default', 'KEYS', [\n"
                     + "       meta::relational::testDataGeneration::createRowIdentifier(['ID'], [1]),\n"
                     + "       meta::relational::testDataGeneration::createRowIdentifier(['ID'], [2]),\n"
                     + "       meta::relational::testDataGeneration::createRowIdentifier(['ID'], [3])\n  ])\n",
                     text(c, dialect, TestDataPlanner.seedString(ctx, three)));
             // a text key: quoted, its quote, backslash and line feed escaped (Pure's toRepresentation)
-            TestDataPlanner.Seed codes = TestDataPlanner.seed(ctx, query("|t::C.all()->project([x|$x.n], ['n'])"),
-                    "t::M", false, queries);
+            TestDataPlanner.Seed codes = PlannerViews.seed(ctx, query("|t::C.all()->project([x|$x.n], ['n'])"),
+                    "t::M", "t::RT");
             assertEquals("\nmeta::relational::testDataGeneration::createTableRowIdentifiers(t::DB, 'default', 'CODES', [\n"
                     + "       meta::relational::testDataGeneration::createRowIdentifier(['CODE'], ['a\\'b']),\n"
                     + "       meta::relational::testDataGeneration::createRowIdentifier(['CODE'], ['c\\\\d']),\n"
@@ -636,8 +625,8 @@ class TestDataPlannerTest {
                     text(c, dialect, com.legend.edge.TestDataRoutes.seedJson(TestDataPlanner.seedFacts(ctx, codes), NO_TIMESTAMP_KEY)));
             // no key: an empty list
             assertEquals(table.formatted("KEYS") + "]}", text(c, dialect, com.legend.edge.TestDataRoutes.seedJson(TestDataPlanner.seedFacts(ctx,
-                    TestDataPlanner.seed(ctx, query("|t::K.all()->filter(k|$k.id > 99)->project([k|$k.name], ['n'])"),
-                            "t::M", false, queries)), NO_TIMESTAMP_KEY)));
+                    PlannerViews.seed(ctx, query("|t::K.all()->filter(k|$k.id > 99)->project([k|$k.name], ['n'])"),
+                            "t::M", "t::RT")), NO_TIMESTAMP_KEY)));
         }
     }
 
@@ -712,8 +701,8 @@ class TestDataPlannerTest {
                             UPSTREAM).csv()), type.name());
             // the seed's JSON: a timestamp key as the caller writes it (here the product's DateTime text; the seed
             // route's, upstream's ValueTransformer text, is the edge's: TestDataRoutesTest, B11, 2026-11-17)
-            TestDataPlanner.Seed stamps = TestDataPlanner.seed(ctx, query("|t::S.all()->project([x|$x.n], ['n'])"),
-                    "t::M", false, PlannerViews.queries(ctx, "t::M", "t::RT"));
+            TestDataPlanner.Seed stamps = PlannerViews.seed(ctx, query("|t::S.all()->project([x|$x.n], ['n'])"),
+                    "t::M", "t::RT");
             assertEquals("{\"table\":{\"_type\":\"table\",\"table\":\"STAMPS\",\"schema\":\"default\",\"database\":"
                     + "\"t::DB\"},\"rowIdentifiers\":[{\"columnValuePairs\":[{\"name\":\"STAMP\",\"value\":"
                     + "\"2020-01-02T03:04:05.123000000Z\"}]},{\"columnValuePairs\":[{\"name\":\"STAMP\",\"value\":"
