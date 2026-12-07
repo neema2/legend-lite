@@ -37,20 +37,36 @@ The walls already enforced, and kept: exec reaches no planning library; the plan
 core reaches no test machinery; no package is declared in two modules; the MIR depends on nothing (`ArchitectureTest`,
 `SystemArchitectureTest`, `tools/deps`).
 
-## The invariants, how each is measured, and the gap
+## The invariants, derived from the two goals, each with an exact target (v2)
 
-The numbers are on main 3b336f7cdf unless a branch is named.
+Rewritten on the user's word (~02:40Z): "Reads of the edition outside of compiler - teach me why that's not exactly one?
+... Most of the rest don't seem to have targets for the invariant - try the invariants again from the two main goals I
+laid out". v1's targets were what the builds in flight would leave, not what the goals require; v1's "about 12" edition
+reads was that mistake. The census's numbers are of 2026-12-06, before A1 landed.
 
-| # | Invariant | Its measure | Today | Target | The work that closes it |
-|---|---|---|---|---|---|
-| 1 | **Nothing after the type-checker (or the one placement pass) knows the edition** | `EditionReadsLedgerTest`: the reads outside the compiler package | 35 | about 12, every one of them a door naming its own edition | B1a (#159, in CI), PlanStyle's deletion (frozen until #159), then B1b or the one placement pass (the spike decides) |
-| 2 | **The core never branches on who is asking**, apart from the places ruled | `OneSeamScoreboardTest`: calls from outside a hook's place / flags / hook types | 166 / 4 / 22 | 0 calls and 0 flags, once invariant 1 is met and the referee and the edge are out. The 140 left after B1b were mapped: 49 to delete, 22 to move, 69 to rule. A site whose only fix is a new label is dropped, not chased | The rows above and below. Label-only rulings stay off the queue unless they unlock a deletion |
-| 3 | **A test's verdict is the product's own answer** | The census's M1: bodies with a side kept on the judge's road, per lane | Corpus on DuckDB 1,305 of 2,540; PCT channel B 617 in legend-pure's edition and 194 in lite's. The print rule covers the prints (788 corpus bodies, 423 PCT). The largest cause outside it is instances (447 corpus, 172 PCT) | Only sides the print rule rules, plus causes the user ruled | Spike: instances as product sides. Spike: no test-only road (branches, `assertError`, the fused verdict statements). Spike: PCT channel A hands the bridge typed rows |
-| 4 | **The test runner compares nothing itself except the host judge** | `OneEqualityLedgerTest`: lines of comparison code | 13,857 | One comparison code: the product's, and the host judge's | One equality (B7) comes last, after the spikes in row 3 delete the test runner's own comparisons |
-| 5 | **No fallbacks; each is refused by name** | The census's fallback rows | Refused by name: F2, F7, F9c, F14. Kept by a ruling: F4, F5, F6, F15. Open: F1, F3, F9a, F9b, F10a, F10b, F11 | Every row refused by name or ruled | Build: F10a (as ruled), F11, F3; F10b measured. F9a and F9b wait on the placement pass (decide on what runs). F1 is row 3's instances spike |
-| 6 | **Compatibility and the referee are outside the core, the test plan and the test run** | The census's 6.3 | 15 referee classes (1,328 lines) inside the test runner; 4 "do you record?" branches; every DDL rendered twice; a referee step that can refuse a test; referee fields in product types | None. The harness reaches the run at one seam | Spike: the referee out of the test runner (on PlanStyle's head) |
-| 7 | **The product stays lean and fast** | SQL size: pinned. Typing time: nothing. Run time: nothing | B1b typed about 13% slower and nothing caught it | One budget each, guarded inside an existing CI job | Measurement running; a guard per budget once you rule the budgets |
-| 8 | **Structural work deletes more than it adds** | Main code lines added and deleted, reported by every build | B1b about +420 net; PlanStyle's deletion +87 net (+438 / -351) | Each build shrinks the main code, or says why it cannot | Every brief asks for it; an audit checks it |
+### Goal 1: tests that test the product ("comparisons, no fallbacks, no duplication of logic")
+
+| # | Invariant | Measure | Today | Target |
+|---|---|---|---|---|
+| 1.1 | **Every value a test checks is computed by the product** | Test sides not planned by the product's planner (`HostSides.writable`'s judge's road; the census's M1), apart from prints, which the product computes and the edge spells by the print rule | Lite's own tests (PCT channel B, lite's edition): 194 bodies. Corpus: 1,305 bodies, 788 of them with a print | **0** |
+| 1.2 | **Exactly one comparison in the product, and exactly one independent check** (the host judge) | The product's comparison codes; Java value comparisons on the test road that are not the host judge | 2 product codes (`Equalities`, `SideEqualities`); 8 other Java comparisons | **1 and 0** |
+| 1.3 | **No fallbacks** | Census fallback rows neither refused by name nor ruled | 7 (F1, F3, F9a, F9b, F10a, F10b, F11) | **0**; the 4 kept by a ruling stay register rows and grow only on the user's word |
+| 1.4 | **No duplicated logic on the test road** | Planners of one test side; Java computing or converting values on the test road, unruled (census section 2) | 2 planners; 8 sites | **1 and 0** |
+| 1.5 | **The referee shapes neither the product nor the test runner** | Referee classes, branches and fields inside `core/` and `test-runner/` | 15 classes, 4 "do you record?" branches, 5 fields in run and result types, 2 places rendering DDL twice | **0**; the harness reaches the run through 1 hook called from 1 place |
+
+### Goal 2: editions as wrappers around a lean core ("one place, not 20 different ifs and checks")
+
+| # | Invariant | Measure | Today | Target |
+|---|---|---|---|---|
+| 2.1 | **The edition is read exactly once** | Places that read an edition value. Today `EditionRules` switches on the edition in each of its questions, and the type-checker carries the edition and passes it to about ten questions | The edition-reads ledger: 64 sites (35 outside the compiler) | **1**: one call turns the edition into its rows; after it, nothing holds an edition |
+| 2.2 | **The edition is set exactly once** | Places that name an edition to say which edition code is | 9: lite named in `Compiler` (3), `SpecCompiler` (2), `Typer` (1) and `server.LiteV1Planning` (1), most as default overloads; legend-engine named in `edge.ModelInput` (2) | **1**: the door table; 0 once projects declare their edition |
+| 2.3 | **Each edition's meaning is written in one place** | Classes defining an edition's rows | legend-engine: `EngineEditionRows`, `EngineComparisons`, `EngineCrossTypes`; legend-pure: `PureEditionRows`, `PureComparisons`, `PureCrossTypes` | **1 per edition** (lite's rows are the core's own) |
+| 2.4 | **Decisions needing facts after inlining and store resolution are made in one place** | Sites deciding by placement after the type-checker | Spread across the planner and resolver on main; B1b brought them to 6 picks in 3 classes | **1 pass**, if the venue-pass spike proves it; otherwise 0 |
+| 2.5 | **Nothing else branches on who is asking** | `OneSeamScoreboardTest`: calls from outside a hook's place, and flags | 166 and 4 | **0 and 0** |
+| 2.6 | **The product's SQL is lean** | The SQL size pins | Pinned | **No pin rises**: shrink-only |
+| 2.7 | **The product is fast** | Typing, planning and run time against main | Not measured. B1b typed about 13% slower and nothing caught it | **No build slower than main beyond the measured noise**; numbers when the speed measurement reports |
+
+Every structural build also reports main code lines added and deleted, and deletes more than it adds or says why.
 
 ## How the next build is picked
 
@@ -64,21 +80,21 @@ The numbers are on main 3b336f7cdf unless a branch is named.
 
 | Work | Invariants | State |
 |---|---|---|
-| B1a, PR #159 | 1, 2 | Every lane and the heavy round clean; CI running on 2eeb4f90; then your word |
-| PlanStyle's deletion | 1, 2, 6 | Built and frozen; its PR follows #159 |
+| B1a, PR #159 | 2.1, 2.5 | Every lane and the heavy round clean; CI running on 2eeb4f90; then your word |
+| PlanStyle's deletion | 2.1, 2.5, 1.5 | Built and frozen; its PR follows #159 |
 | The Postgres fixes | Hill-climb (two Postgres defects) | Built; its PR follows #159 |
-| The venue-pass spike (the one placement pass) | 1, 2, 5 (F9) | Running; B1b is held for it |
-| Spike: instances as product sides | 3, 4, 5 (F1) | Running |
-| Spike: the referee out of the test runner | 2, 6 | Running |
-| Spike: no test-only road | 3, 4 | Running |
-| Spike: PCT channel A's typed route | 3 | Running |
-| Build: the last fallbacks | 5 | Running |
-| Measurement: speed baselines and budgets | 7 | Running |
+| The venue-pass spike (the one placement pass) | 2.4, 2.5, 1.3 (F9) | Running; B1b is held for it |
+| Spike: instances as product sides | 1.1, 1.2, 1.3 (F1), 1.4 | Running |
+| Spike: the referee out of the test runner | 1.5, 2.5 | Running |
+| Spike: no test-only road | 1.1, 1.4 | Running |
+| Spike: PCT channel A's typed route | 1.1, 1.4 | Running |
+| Build: the last fallbacks | 1.3 | Running |
+| Measurement: speed baselines and budgets | 2.6, 2.7 | Running |
+| **Not started:** the edition read once, set once, its rows in one place | 2.1, 2.2, 2.3 | A small build that deletes code: the type-checker holds its edition's rows, not the edition; the default-to-lite overloads go (they are defaults, invariant 4); one door table sets the edition. After the venue-pass spike, because both touch the type-checker |
 
 ## What the user is asked
 
-1. **This page.** Are these eight invariants the measure of the two goals, with the one-seam count kept as a guard but
-   no longer the headline?
+1. **This page.** Are these twelve invariants, with their targets, the measure of the two goals?
 2. **The one placement pass:** the venue-pass spike's result decides between it and B1b. That ruling comes with the
    result.
 3. **Speed budgets:** their numbers, when the measurement reports.
