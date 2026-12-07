@@ -661,10 +661,9 @@ class UpstreamPrintsTest {
                     printed++;
                 }
                 verdicts.add(new com.legend.testexecutionplan.TestPlan.Verdict(v.id(), v.name(), v.arm(), base,
-                        v.wrapper(), v.message(), v.raises(), v.host(), v.inner()));
+                        v.message(), v.host()));
             }
-            steps.add(new com.legend.testexecutionplan.TestPlan.Verdicts(verdicts, group.savepoint(),
-                    group.roots()));
+            steps.add(new com.legend.testexecutionplan.TestPlan.Verdicts(verdicts, group.savepoint()));
         }
         assertEquals(1, printed, "one printed side");
         return new com.legend.testexecutionplan.TestPlan(plan.parameters(), steps, plan.judge(),

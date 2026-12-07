@@ -80,12 +80,6 @@ public final class AssertVerdicts {
                 && com.legend.compiler.element.type.PlatformTypes.isTdsShaped(a.info().type()) && sqlGridPair(e, a);
     }
 
-    /** Whether {@code grid}'s columns exist only when the plan runs: a raw grid (its relation type late-bound). */
-    private static boolean rawGrid(TypedSpec grid) {
-        return com.legend.compiler.element.type.Type.schemaView(grid.info().type())
-                instanceof com.legend.compiler.element.type.Type.RelationType late && late.isLateBound();
-    }
-
     /** A statement-root HELPER call: a user function that is no verdict native (the test-is-the-product plan's M10c
      *  item 4; {@code BodyDriver.helperAssertRoot} says what it reduces to; a root engine-text arm's helper was none
      *  until the old arm's gates went, the one-seam program's build 1, 2026-12-04: the door claims such a call). */

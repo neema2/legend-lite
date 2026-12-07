@@ -374,9 +374,9 @@ class HookRulingTest {
                 new com.legend.executionplan.ExecutionPlan.Database.Platform(
                         com.legend.planner.ConnectionPlans.type(com.legend.database.Databases.PLATFORM), null),
                 List.of(), List.of(), null, null, null);
-        var verdict = new com.legend.testexecutionplan.TestPlan.Verdict(1, "assert", "assert", List.of(), null, null,
-                false);
-        var step = new com.legend.testexecutionplan.TestPlan.Verdicts(List.of(verdict), null, null);
+        var verdict = new com.legend.testexecutionplan.TestPlan.Verdict(1, "assert", "assert", List.of(),
+                (com.legend.testexecutionplan.TestPlan.Side) null);
+        var step = new com.legend.testexecutionplan.TestPlan.Verdicts(List.of(verdict), null);
         return new com.legend.testexecutionplan.TestPlan(List.of(), List.of(step),
                 com.legend.testexecutionplan.TestPlan.Judge.HOST, Map.of(), false, target,
                 new com.legend.testexecutionplan.BodyFacts(false, false, true, "A", "meta::pure::functions::boolean::equal_Any_MANY__Any_MANY__Boolean_1_"));

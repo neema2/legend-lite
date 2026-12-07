@@ -59,8 +59,8 @@ class HostJudgeAloneTest {
 
     /** A plan of one verdict step, planned by {@code judge}. */
     private static TestPlan plan(TestPlan.Judge judge) {
-        var verdict = new TestPlan.Verdict(1, "assert", "assert", List.of(), null, null, false);
-        return plan(judge, new TestPlan.Verdicts(List.of(verdict), null, null));
+        var verdict = new TestPlan.Verdict(1, "assert", "assert", List.of(), (TestPlan.Side) null);
+        return plan(judge, new TestPlan.Verdicts(List.of(verdict), null));
     }
 
     private static TestPlan plan(TestPlan.Judge judge, TestPlan.TestStep step) {
