@@ -311,6 +311,7 @@ final class HostJudgments {
             case HostJudgment.AssertError a -> com.legend.testexec.AssertErrorRuns.judge(a, () -> sides, run);
             case HostJudgment.Messaged m -> messagedOf(m, sides, rules, message, run);
             case HostJudgment.Negated n -> negatedOf(n, sides, rules, run);
+            case HostJudgment.Answered a -> answeredOf(a, sides);
         };
     }
 
@@ -494,6 +495,58 @@ final class HostJudgments {
     }
 
     /** A default-message assert: its positive judgment over the same sides, negated, worded by the rules (#28). */
+    /**
+     * THE DATABASE JUDGE'S VERDICT (the assert-as-product spike, 2026-12-07): the product's own answer to the condition
+     * the assert means, {@code sides}' first -- one Boolean the database computed -- read and decided as the report
+     * wants it; where it does not hold, the failure is the record {@link AssertRecords#ofTypedRow} chooses from the
+     * values the product answered for the other sides, in order. No value is compared here: the Boolean decides, and
+     * the values are only written.
+     */
+    private static TypedSide answeredOf(HostJudgment.Answered j, List<TypedSide> sides) {
+        List<Object> answered = values(sides.get(0));
+        if (answered.size() > 1) {
+            throw new IllegalStateException("an assert's condition answered " + answered.size()
+                    + " values: the product's answer to it is one Boolean");
+        }
+        Object c = answered.isEmpty() ? null : answered.get(0);
+        if (c != null && !(c instanceof Boolean)) {
+            throw new IllegalStateException("an assert's condition answered a " + c.getClass().getSimpleName()
+                    + ": the product's answer to it is one Boolean");
+        }
+        // (a condition that answers no value holds for no polarity, as the verdict row's IS NOT DISTINCT FROM read it)
+        boolean held = c != null && (Boolean) c == j.report().want();
+        List<Object> row = new ArrayList<>(sides.size());
+        row.add(held);
+        boolean grids = j.report().family() == com.legend.testexecutionplan.RootLoop.Family.GRIDS;
+        for (TypedSide side : sides.subList(1, sides.size())) {
+            row.add(answeredValue(side, grids));
+        }
+        return DatabaseVerdicts.typedVerdictOf(j.report().family().name(), row, j.report());
+    }
+
+    /** A side's values as a typed row's cell carried them: a grid compared as a grid ({@code grids}) its rows (each a
+     *  struct of its cells in order); any other side its one value, or none, or the list of its values. */
+    private static @com.legend.base.Nullable Object answeredValue(TypedSide side, boolean grids) {
+        if (grids && side instanceof TypedSide.Tabular t) {
+            List<Object> rows = new ArrayList<>(t.rows().size());
+            for (com.legend.testexecutionplan.Row r : t.rows()) {
+                java.util.Map<String, Object> cells = new java.util.LinkedHashMap<>();
+                for (int i = 0; i < r.values().size(); i++) {
+                    cells.put(t.columns().get(i).name(), r.values().get(i));
+                }
+                rows.add(cells);
+            }
+            return rows;
+        }
+        List<Object> values = values(side);
+        return values.isEmpty() ? null : values.size() == 1 ? values.get(0) : values;
+    }
+
+    /** A side's values as the product answered them: a table's cells row by row, any other side's values. */
+    private static List<Object> values(TypedSide side) {
+        return side instanceof TypedSide.Tabular t ? AssertRuns.cells(t) : AssertRuns.decodeSide(side);
+    }
+
     private static TypedSide negatedOf(HostJudgment.Negated n, List<TypedSide> sides,
             HostRules rules, BodyRun run) {
         try {

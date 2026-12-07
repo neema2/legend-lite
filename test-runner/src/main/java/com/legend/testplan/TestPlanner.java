@@ -121,7 +121,6 @@ public final class TestPlanner {
         BodyClass bodyClass;
         boolean systemRouted;
         HostAsserts host = null;
-        DatabaseAsserts database = null;
         // THE WALL's rule 2 (2026-11-06): the body is PLANNED -- lifted, classed, its environment made, its asserts
         // planned -- with no run started, no session opened and no statement sent, each refused by name (until then
         // only the asserts' planning was scoped, and the system database's session was opened just before it)
@@ -183,7 +182,10 @@ public final class TestPlanner {
                 }
                 switch (mode) {
                     case HOST -> host = HostAsserts.plan(typed, runtime, on, systemRouted);
-                    case DATABASE -> database = DatabaseAsserts.plan(typed, runtime, on, systemRouted);
+                    // the database judge plans as the host does, each assert the product's own statement (the
+                    // assert-as-product spike, 2026-12-07: DatabaseAsserts' verdict rows until then)
+                    case DATABASE -> host = HostAsserts.plan(typed, runtime, on, systemRouted,
+                            TestPlan.Judge.DATABASE);
                     // both judges are planned ISOLATED, each alone (planIsolated): the fused agreement is deleted
                     // (the orchestrator's (b), 2026-11-17)
                     case BOTH -> throw new IllegalStateException("BOTH is planned isolated, each judge alone");
@@ -191,7 +193,7 @@ public final class TestPlanner {
             }
         }
         boolean assertsPlanned = bodyClass == BodyClass.ASSERT_PROGRAM || bodyClass == BodyClass.FRAME_PROGRAM;
-        TestDoor.Asserts asserts = host != null ? host : database;
+        TestDoor.Asserts asserts = host;
         if (runtimeFqn == null || bodyClass == null || assertsPlanned && asserts == null) {
             String queryRule = runtimeFqn == null || bodyClass != null ? null : BodyClass.queryRuleRefusal(typed, runtimeFqn);
             String why = (runtimeFqn == null ? "no runtime" : bodyClass == null ? "no class admits the body"

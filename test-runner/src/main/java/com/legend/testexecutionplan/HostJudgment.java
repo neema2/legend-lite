@@ -27,7 +27,7 @@ public sealed interface HostJudgment permits HostJudgment.AllRows, HostJudgment.
         HostJudgment.Empty, HostJudgment.Eq, HostJudgment.InstanceOf, HostJudgment.Is, HostJudgment.Decided,
         HostJudgment.SameElements, HostJudgment.Equals, HostJudgment.Json,
         HostJudgment.Raise, HostJudgment.EdgeJudged, HostJudgment.AssertError, HostJudgment.Messaged,
-        HostJudgment.Negated {
+        HostJudgment.Negated, HostJudgment.Answered {
 
     /** The static facts of one side's typed argument the equality arms read: the keyed class it declares (null for a
      *  non-class side), its kind class, whether it is Any-stamped, Nil-typed, a map carrier; its type's name for the
@@ -252,6 +252,19 @@ public sealed interface HostJudgment permits HostJudgment.AllRows, HostJudgment.
      *  ({@code NOT_EQ}, {@code IS_NOT}, {@code NOT_CONTAINS}, {@code NOT_SIZE}) by the run's rules: lite's sentence,
      *  or legend-pure's words. */
     record Negated(HostJudgment inner, String kind) implements HostJudgment {
+    }
+
+    /** AN ASSERT AS THE PRODUCT'S OWN STATEMENT (the assert-as-product spike, 2026-12-07; AGENTS.md, "Asserts are a
+     *  product feature, run by the test runner"): the database judge's verdict. Its first side is the condition the
+     *  assert means ({@code compiler.spec.AssertConditions}), a statement of the body's program the product planned
+     *  ({@code PlanMaker.answer}) and the database computed: one Boolean. The assert holds where that Boolean is
+     *  {@code report.want()}; the runner reads it and decides, and compares no value. The sides after it are the values
+     *  the failure's record names, read back as the product answers them, worded by the report's family
+     *  ({@code AssertRecords.ofTypedRow}: the one choice of the words, the host's builders). */
+    record Answered(RootLoop.Report report) implements HostJudgment {
+        public Answered {
+            java.util.Objects.requireNonNull(report, "report");
+        }
     }
 
     /** A planned RAISE at the assert's turn (R14): the planning raised {@code failure} inside the arm or before it --

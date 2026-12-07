@@ -83,8 +83,13 @@ final class HostAsserts implements TestDoor.Asserts {
      *  binds and the sides reading the frame's activities carry. */
     private final Map<Integer, String> frameStamps;
 
+    /** The judge these asserts were planned for: the host's, or the database's (the assert-as-product spike,
+     *  2026-12-07: each assert's judgment the product's answer to its condition, {@link ProductAnswers}). */
+    private final TestPlan.Judge judge;
+
     private HostAsserts(Map<Integer, Planned> byStatement, Map<Integer, String> frameStamps,
-            Map<Integer, Branched> branches) {
+            Map<Integer, Branched> branches, TestPlan.Judge judge) {
+        this.judge = judge;
         this.byStatement = Collections.unmodifiableMap(new LinkedHashMap<>(byStatement));
         this.frameStamps = Collections.unmodifiableMap(new LinkedHashMap<>(frameStamps));
         this.branches = Collections.unmodifiableMap(new LinkedHashMap<>(branches));
@@ -109,7 +114,21 @@ final class HostAsserts implements TestDoor.Asserts {
      *  asserts' appeals, planned on the body's own environment: deleted with the old arm; an assert judged at the edge
      *  in such a body is refused by name, TestPlanner -- the one-seam program's build 1 and its audit, 2026-12-04.) */
     static @Nullable HostAsserts plan(TypedQuery typed, String runtime, BodyDriver.ExecEnv env, boolean systemRouted) {
-        return plan(typed, runtime, env, systemRouted, List.of(), Map.of(), true);
+        return plan(typed, runtime, env, systemRouted, TestPlan.Judge.HOST);
+    }
+
+    /** {@link #plan(TypedQuery, String, BodyDriver.ExecEnv, boolean)} for {@code judge}: the host's, or the
+     *  database's -- each assert the product's own statement ({@link ProductAnswers}; the assert-as-product spike,
+     *  2026-12-07: {@code DatabaseAsserts} and its verdict rows until then), an assert with no product form refused by
+     *  name. */
+    static @Nullable HostAsserts plan(TypedQuery typed, String runtime, BodyDriver.ExecEnv env, boolean systemRouted,
+            TestPlan.Judge judge) {
+        return plan(typed, runtime, env, systemRouted, List.of(), Map.of(), true, judge);
+    }
+
+    @Override
+    public TestPlan.Judge judge() {
+        return judge;
     }
 
     /** {@link #plan(TypedQuery, String, BodyDriver.ExecEnv, BodyDriver.ExecEnv)} over a body whose statements follow
@@ -117,7 +136,7 @@ final class HostAsserts implements TestDoor.Asserts {
      *  already planned there). */
     private static @Nullable HostAsserts plan(TypedQuery typed, String runtime, BodyDriver.ExecEnv env,
             boolean systemRouted, List<TypedSpec> lets,
-            Map<String, BodyDriver.ExecFrame> knownFrames, boolean written) {
+            Map<String, BodyDriver.ExecFrame> knownFrames, boolean written, TestPlan.Judge judge) {
         SpecCompiler specs = typed.specs();
         QueryDoor.Scan scan = new QueryDoor.Scan(typed, runtime);
         List<TypedSpec> body = typed.body();
@@ -197,7 +216,7 @@ final class HostAsserts implements TestDoor.Asserts {
                     // neither judge plans the shape (refused by name, as the database judge refuses it)
                     return null;
                 }
-                Branched b = planBranch(typed, runtime, env, systemRouted, parts, letPrefix, frames, written);
+                Branched b = planBranch(typed, runtime, env, systemRouted, parts, letPrefix, frames, written, judge);
                 if (b == null) {
                     return null;
                 }
@@ -208,6 +227,11 @@ final class HostAsserts implements TestDoor.Asserts {
                 // assertError (the walker-deletion program, 2026-11-03): its function's body the step's side, the
                 // error it raises the answer
                 TypedSpec bare = Lets.bare(statement);
+                if (judge == TestPlan.Judge.DATABASE) {
+                    // what an assertError's function raised is no value a product statement answers: its match is the
+                    // host's alone (the assert-as-product spike, 2026-12-07)
+                    throw ProductAnswers.refused("AssertError", AssertVerdicts.listenerName(bare));
+                }
                 Planned p = pendingLet != null
                         ? planned(AssertVerdicts.HostAssert.raisingBeforeTheArm(AssertVerdicts.listenerName(bare),
                                 com.legend.testexecutionplan.Failures.planned(pendingLet, "HostAsserts.plan: a let's handle registration")),
@@ -231,7 +255,7 @@ final class HostAsserts implements TestDoor.Asserts {
                         HostSides.Planned.NONE, env);
                 raisedByAnAssert = true;
             } else {
-                p = planAssert(statement, bare, letPrefix, frames, specs, env, env, written);
+                p = planAssert(statement, bare, letPrefix, frames, specs, env, env, written, judge);
                 if (p == null) {
                     com.legend.diagnostics.Diagnostics.judgeDecline("host", AssertVerdicts.listenerName(bare),
                             "the host's arm planned none" + (systemRouted ? " (system-routed)" : ""));
@@ -243,7 +267,7 @@ final class HostAsserts implements TestDoor.Asserts {
         if (pendingLet != null && !raisedByAnAssert) {
             throw pendingLet;
         }
-        return new HostAsserts(planned, frameStamps, branches);
+        return new HostAsserts(planned, frameStamps, branches, judge);
     }
 
     /** A branch statement planned: its condition a side (the lets before it), each side's statements a body of their
@@ -251,21 +275,25 @@ final class HostAsserts implements TestDoor.Asserts {
      */
     private static @Nullable Branched planBranch(TypedQuery typed, String runtime, BodyDriver.ExecEnv env,
             boolean systemRouted, AssertBranch.Parts parts, List<TypedSpec> letPrefix,
-            Map<String, BodyDriver.ExecFrame> frames, boolean written) {
+            Map<String, BodyDriver.ExecFrame> frames, boolean written, TestPlan.Judge judge) {
         if (written && parts.then().stream().noneMatch(st -> st instanceof TypedLet)
                 && parts.otherwise().stream().noneMatch(st -> st instanceof TypedLet)) {
             // THE BRANCH WRITTEN (the one-road spike, part 1, 2026-12-07): its condition and each side's asserts'
             // sides statements the product planner answers at the branch's turn, over the lets before it
             // (PlanMaker.answer, as a statement-root assert's written side); its node made then (branchNode)
             HostAsserts then = plan(AssertBranch.body(typed, parts.then()), runtime, env, systemRouted, letPrefix,
-                    frames, true);
+                    frames, true, judge);
             HostAsserts otherwise = then == null ? null
                     : plan(AssertBranch.body(typed, parts.otherwise()), runtime, env, systemRouted, letPrefix,
-                            frames, true);
+                            frames, true, judge);
             if (then == null || otherwise == null) {
                 return null;
             }
             return new Branched(null, null, then, otherwise, parts, letPrefix);
+        }
+        if (judge == TestPlan.Judge.DATABASE) {
+            // a side's asserts on the judge's road have no product statement (the assert-as-product spike, 2026-12-07)
+            throw ProductAnswers.refused("branch side holding a let (an if whose side is not written)", "if");
         }
         if (written) {
             com.legend.diagnostics.Diagnostics.judgeDecline("host", "if", "a branch side holding a let: not written");
@@ -273,10 +301,10 @@ final class HostAsserts implements TestDoor.Asserts {
         TestPlan.Side condition = JudgePlans.plannedSide(parts.condition(), letPrefix, typed.specs(), env, false,
                 HostSides.Fold.NONE, null).side();
         HostAsserts then = plan(AssertBranch.body(typed, parts.then()), runtime, env, systemRouted, letPrefix, frames,
-                false);
+                false, judge);
         HostAsserts otherwise = then == null ? null
                 : plan(AssertBranch.body(typed, parts.otherwise()), runtime, env, systemRouted, letPrefix, frames,
-                        false);
+                        false, judge);
         if (then == null || otherwise == null) {
             return null;
         }
@@ -383,7 +411,7 @@ final class HostAsserts implements TestDoor.Asserts {
      *  engine-text assert of a system-routed body (M10c item 10). */
     private static @Nullable Planned planAssert(TypedSpec statement, TypedSpec bare, List<TypedSpec> letPrefix,
             Map<String, BodyDriver.ExecFrame> frames, SpecCompiler specs, BodyDriver.ExecEnv env,
-            BodyDriver.ExecEnv program, boolean written) {
+            BodyDriver.ExecEnv program, boolean written, TestPlan.Judge judge) {
         com.legend.executionplan.ExecutionPlan.Target target = program.target();
         // the lets before the assert, as they stood at its turn (its judgment reads them after the program ran)
         List<TypedSpec> before = new ArrayList<>(letPrefix);
@@ -426,6 +454,11 @@ final class HostAsserts implements TestDoor.Asserts {
         if (assertion == null) {
             return null;
         }
+        if (judge == TestPlan.Judge.DATABASE) {
+            // the database judge: the assert's judgment the product's answer to the condition it means, refused by name
+            // where it has no product form (the assert-as-product spike, 2026-12-07)
+            assertion = ProductAnswers.answered(assertion, specs);
+        }
         HostSides.Planned sides;
         try {
             BodyDriver.ExecEnv sidesAt = program == env ? at
@@ -433,6 +466,13 @@ final class HostAsserts implements TestDoor.Asserts {
             HostSides.PlannedCheck pc = HostSides.planChecked(assertion.name(), assertion.check(), before, specs,
                     sidesAt, written);
             sides = pc.planned();
+            if (judge == TestPlan.Judge.DATABASE
+                    && HostJudgment.core(pc.check().judgment()) instanceof HostJudgment.Answered
+                    && (sides.sides().isEmpty() || sides.sides().get(0).kind() != JudgePlans.Kind.WRITTEN)) {
+                // the condition is no statement of the body's program: it would be a side the judge's own road plans
+                throw ProductAnswers.refused("condition the product does not answer as a statement of the body",
+                        assertion.listenerName());
+            }
             if (pc.check() != assertion.check()) {
                 // a caller's message the planner cannot plan: raised where the assert fails (HostSides.planChecked)
                 assertion = new AssertVerdicts.HostAssert(assertion.listenerName(), assertion.family(),
@@ -497,7 +537,8 @@ final class HostAsserts implements TestDoor.Asserts {
         if (inner != null) {
             // f IS one assert (the asserts-as-plan-nodes program, 2026-11-04): planned as any assert, its sides the
             // step's; its failure is the error assertError matches (com.legend.testexec.AssertErrorRuns.judge)
-            Planned p = planAssert(inner, inner, letPrefix, frames, specs, env, env, written);
+            Planned p = planAssert(inner, inner, letPrefix, frames, specs, env, env, written,
+                    TestPlan.Judge.HOST);   // (the database judge refuses an assertError before it is planned)
             if (p == null) {
                 return null;
             }
@@ -727,7 +768,7 @@ final class HostAsserts implements TestDoor.Asserts {
             judgment = new HostJudgment.Unrolled(parts);
         }
         TestPlan.Verdict verdict = new TestPlan.Verdict(id, assertion.listenerName(),
-                assertion.name(), base, null, message).withHost(new TestPlan.Host(AssertVerdicts.assertionOf(assertion),
+                assertion.name(), base, message).withHost(new TestPlan.Host(AssertVerdicts.assertionOf(assertion),
                 judgment, shapes));
         return new TestPlan.Verdicts(List.of(verdict), savepoint);
     }

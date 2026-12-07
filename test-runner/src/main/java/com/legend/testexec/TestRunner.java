@@ -9,7 +9,6 @@ import com.legend.testexecutionplan.Edge;
 import com.legend.exec.StatementOrigin;
 import com.legend.exec.SystemDatabase;
 import com.legend.base.Nullable;
-import com.legend.error.DataError;
 import com.legend.exec.PlanRunner;
 import com.legend.exec.PlanSessions;
 import com.legend.exec.Sessions;
@@ -140,8 +139,6 @@ public final class TestRunner {
         private final java.util.UUID execution;
         /** The caller's sink, asked for before the program ran (a sent answer), or null (none, or a constant's). */
         private final @Nullable ResultSink early;
-        /** The database judge's segments, read from the plan (step 5, 2026-11-08), or null under another judge. */
-        private final com.legend.testexec.RootLoops.@Nullable Runs databaseRuns;
         private final @Nullable AssertListener listener;
         /** The run record (hole 6, 2026-11-09): the held appeals and the caller's-message depth the judges share. */
         private final BodyRun run;
@@ -170,11 +167,8 @@ public final class TestRunner {
             this.execution = execution;
             this.early = early;
             this.listener = listener;
-            // each judge's run read from the plan: its judge, and the segments or pairings its verdict groups carry
-            // (the plan-as-data design's steps 5 and 6, 2026-11-08)
-            TestPlan.Judge judge = planned.judge();
-            this.databaseRuns = judge == TestPlan.Judge.DATABASE
-                    ? new com.legend.testexec.RootLoops.Runs(planned.steps()) : null;
+            // (the database judge's segments, its root loops read from the plan: deleted with its verdict rows, the
+            // assert-as-product spike, 2026-12-07)
             // (a database row's appeal heard by its number, step 8b: deleted with the database judge's appeal path,
             // A4 of the compatibility program, stage A ratified by the user 2026-11-19)
             // (the verdict steps' text origins, the origin a step read an engine-text assert's text under: deleted with
@@ -185,60 +179,8 @@ public final class TestRunner {
             return java.util.Objects.requireNonNull(lastVerdict, "a body ending on an assert judged none");
         }
 
-        /** The database judge's row for {@code verdict} (M7): to its segment's batch, judged at the segment's last
-         *  verdict by the batch's root loop; a body ending on an assert answers the verdict the walk answers. */
-        @Override
-        public void verdict(TestPlan.Verdict verdict, @Nullable List<Object> row) {
-            com.legend.testexec.RootLoops.Runs runs = databaseRuns;
-            if (runs == null) {
-                throw new IllegalStateException("a database verdict in a body the host judge planned");
-            }
-            TestPlan.Host hostStep = verdict.host();
-            if (hostStep != null && verdict.wrapper() != null) {
-                // an assertError's verdict the database judges (S135): its row is its statement's, judged alone at its
-                // step -- the host's facts name the assert it reports under
-                com.legend.testexec.AssertRuns.judgedRowAtItsStep(hostStep.assertion(),
-                        (com.legend.testexecutionplan.HostJudgment.AssertError) com.legend.testexecutionplan.HostJudgment
-                                .core(hostStep.judgment()), java.util.Objects.requireNonNull(row,
-                        "an assertError's verdict statement answered no row"), listener);
-                lastVerdict = com.legend.testexecutionplan.Verdicts.ok();
-                return;
-            }
-            if (hostStep != null) {
-                // an assertError's step under the database judge: judged at its sides (ruling N3) -- or here, at its
-                // turn, where it has no side to read (its error caught at planning, or its inner assert decided there):
-                // the runner hands no sides for an empty base, and until 2026-11-04 such a step was never judged (a
-                // body ending on it failed on its missing verdict, any other passed it silently)
-                if (verdict.base().isEmpty()) {
-                    judged(hostStep, List::of, null);
-                }
-                return;
-            }
-            // a row of a segment: to its root loop, the plan's, judged once the segment's last verdict is in (inside
-            // the program's run: a row the loop planned ahead is read through the program's reader, THE WALL)
-            com.legend.testexec.RootLoops.Run run = runs.of(verdict);
-            run.received(verdict, row);
-            // judged at the segment's last verdict (a rejected fused statement's segment is judged at once, in fused)
-            if (runs.closes(verdict)) {
-                run.judge(listener, reader, true, this::databaseVerdict);
-            }
-            lastVerdict = com.legend.testexecutionplan.Verdicts.ok();
-        }
-
-        /** The database judge's verdict arm over one root's row: a typed row by its report (item 3's S4). */
-        private void databaseVerdict(String name, List<Object> row, com.legend.testexecutionplan.RootLoop.Report report) {
-            com.legend.testexec.DatabaseVerdicts.typedVerdictOf(name, row, report);
-        }
-
-        /** A verdict's own statement the database rejected: its segment judged at once on the rejection. */
-        @Override
-        public void rejected(TestPlan.Verdict verdict, DataError rejected) {
-            com.legend.testexec.RootLoops.Runs runs = databaseRuns;
-            if (runs == null) {
-                throw new IllegalStateException("a database verdict in a body the host judge planned");
-            }
-            runs.of(verdict).judgeRejected(rejected, listener, reader, true, this::databaseVerdict);
-        }
+        // (verdict, databaseVerdict and rejected, the database judge's verdict rows to their segment's root loop:
+        // deleted with the rows, the assert-as-product spike, 2026-12-07)
 
         /** The assert {@code verdict} planned, judged over the rows the runner read for it -- counted and reported
          *  as the walk's {@code AssertVerdicts.tryAdjudicate} does: the assert entered, a verdict reported, a
@@ -293,10 +235,8 @@ public final class TestRunner {
         private TestPlan.Host hostOf(TestPlan.Verdict verdict) {
             TestPlan.Host h = verdict.host();
             if (h == null) {
-                throw new IllegalStateException(databaseRuns != null
-                        ? "host sides for a verdict the database judge planned: " + verdict.name()
-                        : "a verdict's sides in a moved body whose plan carries no host facts for it: "
-                                + verdict.name());
+                throw new IllegalStateException("a verdict's sides in a moved body whose plan carries no judgment for"
+                        + " it: " + verdict.name());
             }
             return h;
         }

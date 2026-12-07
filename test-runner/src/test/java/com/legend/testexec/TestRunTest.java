@@ -134,9 +134,9 @@ final class TestRunTest {
         TestPlan.Side right = new TestPlan.Side.Constant(List.of(col("value", "Integer", null)),
                 List.of(List.of("3")), false);
         TestPlan.Verdict first = new TestPlan.Verdict(nextVerdictId(), "assertEquals@2", "assertEquals",
-                List.of(left, right), wrapper(true, "x", "x"));
+                List.of(left, right), (TestPlan.Side) null);
         TestPlan.Verdict second = new TestPlan.Verdict(nextVerdictId(), "assertEquals@3", "assertEquals",
-                List.of(left, right), wrapper(false, "a", "b"));
+                List.of(left, right), (TestPlan.Side) null);
         // the database judge's fused statement carries each member's columns; the host's side batch none
         // (the one-road spike: no fused statement -- each verdict its own wrapper)
         return new TestPlan.Verdicts(List.of(first, second));
@@ -151,12 +151,6 @@ final class TestRunTest {
         final List<List<Object>> answerRows = new ArrayList<>();
 
         @Override
-        public void verdict(TestPlan.Verdict verdict, List<Object> row) {
-            events.add("verdict " + verdict.name());
-            verdictRows.add(row);
-        }
-
-        @Override
         public void sides(TestPlan.Verdict verdict, List<com.legend.testexec.Rows> rows) {
             events.add("sides " + verdict.name());
             sides.add(rows);
@@ -169,11 +163,6 @@ final class TestRunTest {
 
         @Override
         public void reader(SideReader reader) {
-        }
-
-        @Override
-        public void rejected(TestPlan.Verdict verdict, com.legend.error.DataError rejected) {
-            events.add("rejected " + verdict.name() + ": " + rejected.getMessage().split("\n")[0]);
         }
 
         @Override
@@ -221,8 +210,8 @@ final class TestRunTest {
         TestPlan.Side raising = new TestPlan.Side.Rows(relation("SELECT * FROM no_such_table_message",
                 List.of(col("value", "String", "VARCHAR"))));
         TestPlan.Verdicts group = new TestPlan.Verdicts(List.of(
-                new TestPlan.Verdict(nextVerdictId(), "assert@1", "assert", List.of(base), null, raising),
-                new TestPlan.Verdict(nextVerdictId(), "assert@2", "assert", List.of(base), null, message)),
+                new TestPlan.Verdict(nextVerdictId(), "assert@1", "assert", List.of(base), raising),
+                new TestPlan.Verdict(nextVerdictId(), "assert@2", "assert", List.of(base), message)),
                 null);
         List<Object> read = new ArrayList<>();
         SideReader[] reader = new SideReader[1];
@@ -272,7 +261,9 @@ final class TestRunTest {
         run(plan(TestPlan.Judge.DATABASE, new TestPlan.Run(new ExecutionPlan.Check(ExecutionPlan.Sql.of("SELECT 1",
                 target))), group(fused(FUSED)), new TestPlan.Run(relation("SELECT 7 AS value",
                 List.of(col("value", "Integer", "INTEGER"))))), sessions(), sink);
-        assertEquals(List.of("verdict assertEquals@2", "verdict assertEquals@3", "columns", "batch", "end"),
+        // (the assert-as-product spike, 2026-12-07: the database judge's verdict rows deleted -- its verdicts' sides
+        // are handed to their judgment, as the host's are)
+        assertEquals(List.of("sides assertEquals@2", "sides assertEquals@3", "columns", "batch", "end"),
                 sink.events);
         assertEquals(List.of(List.of(7L)), sink.answerRows);
         assertEquals("value", sink.answerColumns.get(0).name());
@@ -284,7 +275,7 @@ final class TestRunTest {
         Recording sink = new Recording();
         run(plan(TestPlan.Judge.DATABASE, new TestPlan.Run(new ExecutionPlan.Check(ExecutionPlan.Sql.of("SELECT 1",
                 target))), group(fused(FUSED))), sessions(), sink);
-        assertEquals(List.of("verdict assertEquals@2", "verdict assertEquals@3"), sink.events);
+        assertEquals(List.of("sides assertEquals@2", "sides assertEquals@3"), sink.events);
         assertNull(sink.answerColumns);
     }
 
@@ -371,7 +362,8 @@ final class TestRunTest {
                 "assertError", List.of(three), null)), null);
         Recording sink = new Recording();
         run(plan(TestPlan.Judge.DATABASE, step), PlanSessions.shared(), sink);
-        assertEquals(List.of("sides assertError@1", "verdict assertError@1"), sink.events);
+        // (the database judge's verdict row after the sides: deleted with the rows, the assert-as-product spike)
+        assertEquals(List.of("sides assertError@1"), sink.events);
     }
 
     @Test

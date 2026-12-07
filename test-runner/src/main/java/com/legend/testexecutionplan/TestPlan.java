@@ -238,9 +238,6 @@ public record TestPlan(List<ExecutionPlan.Parameter> parameters, List<TestStep> 
         switch (step) {
             case Verdicts v -> {
                 for (Verdict each : v.verdicts()) {
-                    if (each.wrapper() != null) {
-                        out.add(each.wrapper());
-                    }
                     each.base().forEach(side -> sideStatement(side, out));
                     if (each.message() != null) {
                         sideStatement(each.message(), out);
@@ -280,9 +277,6 @@ public record TestPlan(List<ExecutionPlan.Parameter> parameters, List<TestStep> 
         switch (step) {
             case Verdicts v -> {
                 for (Verdict each : v.verdicts()) {
-                    if (each.wrapper() != null) {
-                        out.add(each.wrapper());
-                    }
                     each.base().forEach(side -> sideStatement(side, out));
                     if (each.message() != null) {
                         sideStatement(each.message(), out);
@@ -357,8 +351,7 @@ public record TestPlan(List<ExecutionPlan.Parameter> parameters, List<TestStep> 
      * order (E-5c, the user's ruling O5 of 2026-11-13: a segment's group may carry several asserts) -- or the one
      * assert of a group with no loop (a raising assert's, or one the database judge declines); empty otherwise.
      */
-    public record Verdicts(List<Verdict> verdicts, @com.legend.base.Nullable Savepoint savepoint,
-            @com.legend.base.Nullable RootLoop roots)
+    public record Verdicts(List<Verdict> verdicts, @com.legend.base.Nullable Savepoint savepoint)
             implements TestStep {
         public Verdicts {
             verdicts = List.copyOf(verdicts);
@@ -369,18 +362,11 @@ public record TestPlan(List<ExecutionPlan.Parameter> parameters, List<TestStep> 
 
         /** A group with no savepoint. */
         public Verdicts(List<Verdict> verdicts) {
-            this(verdicts, null, null);
+            this(verdicts, null);
         }
 
-        /** A group that closes no database segment and pairs no assert. */
-        public Verdicts(List<Verdict> verdicts, @com.legend.base.Nullable Savepoint savepoint) {
-            this(verdicts, savepoint, null);
-        }
-
-        /** The same group closing a database segment, judged by {@code r} once its last verdict is in. */
-        public Verdicts withRoots(@com.legend.base.Nullable RootLoop r) {
-            return new Verdicts(verdicts, savepoint, r);
-        }
+        // (roots, the database judge's root loop of the segment a group closed, and withRoots: deleted with its verdict
+        // rows, the assert-as-product spike, 2026-12-07)
 
         /**
          * F11 (the test-is-the-product plan's B12): on a database that ABORTS a transaction on a failing statement,
@@ -444,14 +430,12 @@ public record TestPlan(List<ExecutionPlan.Parameter> parameters, List<TestStep> 
      * row's values, is what the function raised; null otherwise.
      */
     public record Verdict(int id, String name, String arm, List<Side> base,
-            @com.legend.base.Nullable Node wrapper, @com.legend.base.Nullable Side message, boolean raises,
-            @com.legend.base.Nullable Host host, RootLoop.@com.legend.base.Nullable Report inner) {
-        /** The parameter a raising verdict's statement reads the message its base raised from (absent: none). */
-        public static final String RAISED_MESSAGE = "__raised_message";
-        /** The parameter a raising verdict's statement reads the raise's line from (absent: none or no position). */
-        public static final String RAISED_LINE = "__raised_line";
-        /** The parameter a raising verdict's statement reads the raise's column from (absent: none or no position). */
-        public static final String RAISED_COLUMN = "__raised_column";
+            @com.legend.base.Nullable Side message, @com.legend.base.Nullable Host host) {
+        // (wrapper, the verdict statement the planner composed around the base for the DATABASE judge; raises, an
+        // assertError's verdict that statement compared, with the parameters it read what the base raised from; and
+        // inner, an inner assert's typed row: deleted with the verdict rows, the assert-as-product spike, 2026-12-07 --
+        // every verdict's judgment reads its base, the database judge's the product's answer to the assert's
+        // condition, HostJudgment.Answered)
 
         public Verdict {
             // the verdict's id, unique in its plan (the plan-as-data design's step 0, 2026-11-08): every reference to
@@ -466,52 +450,16 @@ public record TestPlan(List<ExecutionPlan.Parameter> parameters, List<TestStep> 
                 throw new IllegalArgumentException("a verdict names its arm");
             }
             base = List.copyOf(base);
-            // a wrapper answers the verdict's one row: a typed relation, or a keyed one where it reads a raw grid's
-            // column names or cells (the planner-driver seam program's S3c, 2026-10-30)
-            if (wrapper != null && !(wrapper instanceof TdsResult t && t.shape() == TdsResult.Shape.RELATION)
-                    && !(wrapper instanceof Keyed)) {
-                throw new IllegalArgumentException("a verdict's wrapper answers a relation: the verdict's one row");
-            }
-            if (raises && (wrapper == null || message != null)) {
-                throw new IllegalArgumentException("a raising verdict's statement compares what its base raised: it"
-                        + " has one, and its message is the statement's");
-            }
-            if (inner != null && (!raises || base.size() != 1)) {
-                throw new IllegalArgumentException("an inner assert's typed row is a raising verdict's one base side");
-            }
         }
 
-        /** A verdict with its host facts and no inner typed row. */
-        public Verdict(int id, String name, String arm, List<Side> base, @com.legend.base.Nullable Node wrapper,
-                @com.legend.base.Nullable Side message, boolean raises, @com.legend.base.Nullable Host host) {
-            this(id, name, arm, base, wrapper, message, raises, host, null);
+        /** A verdict that reads its base as any assert does; no judgment yet. */
+        public Verdict(int id, String name, String arm, List<Side> base, @com.legend.base.Nullable Side message) {
+            this(id, name, arm, base, message, null);
         }
 
-        /** A verdict that reads its base as any assert does. */
-        public Verdict(int id, String name, String arm, List<Side> base, @com.legend.base.Nullable Node wrapper,
-                @com.legend.base.Nullable Side message) {
-            this(id, name, arm, base, wrapper, message, false, null);
-        }
-
-        /** A verdict that reads its base as any assert does, or a raising one ({@code raises}); no host facts. */
-        public Verdict(int id, String name, String arm, List<Side> base, @com.legend.base.Nullable Node wrapper,
-                @com.legend.base.Nullable Side message, boolean raises) {
-            this(id, name, arm, base, wrapper, message, raises, null);
-        }
-
-        /** This verdict judged by the HOST judge with {@code h}'s facts. */
+        /** This verdict judged with {@code h}'s facts. */
         public Verdict withHost(@com.legend.base.Nullable Host h) {
-            return new Verdict(id, name, arm, base, wrapper, message, raises, h, inner);
-        }
-
-        /** This raising verdict's base an inner assert's typed row, recorded by {@code report} where it fails. */
-        public Verdict withInner(RootLoop.Report report) {
-            return new Verdict(id, name, arm, base, wrapper, message, raises, host, report);
-        }
-
-        /** A verdict whose failure message is its judge's own (the family's, or one the plan spelled). */
-        public Verdict(int id, String name, String arm, List<Side> base, @com.legend.base.Nullable Node wrapper) {
-            this(id, name, arm, base, wrapper, null);
+            return new Verdict(id, name, arm, base, message, h);
         }
     }
 

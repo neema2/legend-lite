@@ -108,6 +108,7 @@ final class AssertRecords {
             case SAME_ELEMENTS -> equality(true, report.want(), e, a, variant(report.e()) ? e : List.of(),
                     variant(report.a()) ? a : List.of(), report.e(), report.a());
             case IS_NOT -> negated("IS_NOT", e, a);
+            case NOT_EQ -> negated("NOT_EQ", e, a);
             case EQ -> notEq(e.isEmpty() ? null : LiteWords.enumNames(report.e(), report.a(), e).get(0),
                     a.isEmpty() ? null : LiteWords.enumNames(report.a(), report.e(), a).get(0), eClass, aClass,
                     report.e() == null ? null : report.e().declared(), report.a() == null ? null : report.a().declared());

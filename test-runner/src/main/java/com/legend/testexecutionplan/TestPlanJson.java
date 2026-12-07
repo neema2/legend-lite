@@ -212,20 +212,12 @@ public final class TestPlanJson {
                         base.add(side(side));
                     }
                     vo.put("base", base);
-                    vo.put("wrapper", each.wrapper() == null ? null : PlanJson.nodeJson(each.wrapper()));
                     if (each.message() != null) {
                         vo.put("message", side(each.message()));
-                    }
-                    if (each.raises()) {
-                        vo.put("raises", true);
                     }
                     if (each.host() != null) {
                         // the host judge's facts, the judgment and the side shapes: the test plan's own codec
                         vo.put("host", HostJson.wHost(each.host()));
-                    }
-                    if (each.inner() != null) {
-                        // an inner assert's typed row's report (item 3's S4)
-                        vo.put("inner", HostJson.wRsReport(each.inner()));
                     }
                     verdicts.add(vo);
                 }
@@ -236,9 +228,6 @@ public final class TestPlanJson {
                     sp.put("rollbackTo", v.savepoint().rollbackTo());
                     sp.put("release", v.savepoint().release());
                     o.put("savepoint", sp);
-                }
-                if (v.roots() != null) {
-                    o.put("roots", HostJson.wRootLoop(v.roots()));
                 }
             }
             case TestPlan.Branch b -> {
@@ -421,21 +410,15 @@ public final class TestPlanJson {
                     for (Json.Node sn : vo.getArr("base").items()) {
                         base.add(readSide((Json.Obj) sn));
                     }
-                    Json.Obj w = vo.getObjOr("wrapper", null);
                     Json.Obj m = vo.getObjOr("message", null);
                     Json.Obj h = vo.getObjOr("host", null);
-                    Json.Obj in = vo.getObjOr("inner", null);
                     verdicts.add(new TestPlan.Verdict(vo.getInt("id"), vo.getString("name"), vo.getString("arm"),
-                            base, w == null ? null : PlanJson.nodeOf(w), m == null ? null : readSide(m),
-                            vo.getBoolOr("raises", false),
-                            h == null ? null : HostJson.rHost(h), in == null ? null : HostJson.rRsReport(in)));
+                            base, m == null ? null : readSide(m), h == null ? null : HostJson.rHost(h)));
                 }
                 Json.Obj sp = o.getObjOr("savepoint", null);
-                Json.Obj roots = o.getObjOr("roots", null);
                 yield new TestPlan.Verdicts(verdicts,
                         sp == null ? null : new TestPlan.Verdicts.Savepoint(sp.getString("set"),
-                                sp.getString("rollbackTo"), sp.getString("release")),
-                        roots == null ? null : HostJson.rRootLoop(roots));
+                                sp.getString("rollbackTo"), sp.getString("release")));
             }
             case branch -> new TestPlan.Branch(readSide(o.getObj("condition")), readSteps(o.getArr("then")),
                     readSteps(o.getArr("otherwise")));

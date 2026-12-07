@@ -5,125 +5,18 @@ package com.legend.testexecutionplan;
 
 import com.legend.base.Nullable;
 
-import java.util.Collections;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 
 /**
- * THE DATABASE JUDGE'S ROOT LOOP AS DATA (docs/PLAN_AS_DATA_2026_11_07.md, the design's step 5, 2026-11-08): one
- * segment's statement-root asserts in body order, each with its steps -- a verdict row the plan reads, by its verdict's
- * id, or an outcome decided at planning -- and its caller's message. The run judges them in this order once the
- * segment's last verdict group has run, the first failure raising (the walk's first-failure sequencing). Carried on the
- * segment's last group ({@link TestPlan.Verdicts#roots}). Until this step the planner's batch held the same facts in
- * maps keyed by object identity, and judged them itself.
- *
- * @param roots     the segment's asserts, in body order
- * @param fragments each frame name of the body and the let or assert it came from: a database error on the segment's
- *                  fused statement names the statement that owns it (the census's reason)
+ * HOW THE DATABASE JUDGE'S FAILURE IS WORDED: an assert's {@link Report}, which of the host judge's builders records its
+ * failure from the values the product answered ({@code HostJudgment.Answered}). The root loop this class held -- a
+ * segment's statement-root asserts over the database judge's verdict rows, judged once the segment's last group ran
+ * (docs/PLAN_AS_DATA_2026_11_07.md, the design's step 5, 2026-11-08) -- is deleted with the verdict rows (the
+ * assert-as-product spike, 2026-12-07): each assert's verdict is its own step's, judged at its turn.
  */
-public record RootLoop(List<Root> roots, Map<String, String> fragments) {
+public final class RootLoop {
 
-
-    // (NO_APPEAL, an edge-judged comparison that named no appeal: deleted with the appeals by number, the one-seam
-    // program's build 1, 2026-12-04)
-
-    /** A typed verdict row's verdict, by position: its first column, as every typed member selects it (pinned by
-     *  {@code VerdictRowOrderTest}); the run reads a row by position, never by the compiler's schema (slice 5,
-     *  2026-11-09; item 3's S4: the seven-column row and its sentence gone). */
-    public static final int VERDICT_COLUMN = 0;
-
-    public RootLoop {
-        roots = List.copyOf(roots);
-        fragments = Collections.unmodifiableMap(new LinkedHashMap<>(fragments));
-    }
-
-    /**
-     * One statement-root assert.
-     *
-     * @param listenerName the name the test listener hears its verdict under
-     * @param steps        its rows and decided outcomes, in the order they decide (an unrolled assert is several rows)
-     * @param message      its caller's message where it READS (a side read only where the assert fails), or null
-     * @param unplanned    computing its caller's message raises an error upstream raises at run, found while planning:
-     *                     that error, raised in place of the assert's failure where the root fails and only there (item
-     *                     3, 2026-11-21, the user's ruling: the message lazy, its error the outcome; the host judge's
-     *                     {@code HostJudgment.Messaged#unplanned}); null where the message planned, or there is none
-     */
-    public record Root(String listenerName, List<Step> steps, @Nullable Message message, @Nullable Failure unplanned) {
-        public Root {
-            Objects.requireNonNull(listenerName, "listenerName");
-            steps = List.copyOf(steps);
-            if (message != null && unplanned != null) {
-                throw new IllegalArgumentException(listenerName + ": a message that planned and one that did not");
-            }
-        }
-
-        /** A root whose message, if any, planned. */
-        public Root(String listenerName, List<Step> steps, @Nullable Message message) {
-            this(listenerName, steps, message, null);
-        }
-    }
-
-    /**
-     * A root's caller's message that reads: the side the plan reads for it (a message the dialect cannot spell refuses
-     * the body at planning, D: its refusal slot went 2026-11-21, stage B's BE, always empty since D).
-     *
-     * @param side    the message's statement, a side of the plan
-     * @param carried whether a verdict of the plan carries the side (a root every member of which was decided at
-     *                planning has no statement to carry it: its message is refused by name)
-     */
-    public record Message(TestPlan.Side side, boolean carried) {
-        public Message {
-            Objects.requireNonNull(side, "a caller's message's side");
-        }
-    }
-
-    /** A root's step. */
-    public sealed interface Step permits Row, Decided, Judged {
-    }
-
-    /**
-     * A verdict the database judge decided at planning (a static decision: two primitive kinds that differ, a grid's
-     * columns, a rendered header, a statically identified {@code is} pair): the verdict census counts it at its turn,
-     * so a plan run twice counts it twice and a root not run counts nothing (J39, 2026-11-18: until then planning
-     * counted it as it planned). It carries no name: the census counts it under its root's listener name.
-     */
-    public record Judged() implements Step {
-    }
-
-    /**
-     * A verdict row the database computes.
-     *
-     * @param name    the row's assert name (the row's own message names it)
-     * @param verdict the id of the plan's verdict whose row this is; {@code message} / {@code unplanned}: an unrolled
-     *                element's own caller's message that reads, or its error, used where THIS row fails (item 3's S4
-     *                step 3, the user's decision 4) (a row the dialect cannot spell refuses the body at
-     *                planning, D: its refusal slot and NO_VERDICT went 2026-11-21, stage B's BE, always empty since D)
-     *
-     * <p>(Three fields went with A4 of the compatibility program, stage A ratified by the user 2026-11-19, the test
-     * plan's version 33: {@code orElse}, the row's ruled comparison -- the rendered-text rule's rows fallback,
-     * compatibility mode's S131/S132 --; {@code appeal}, the appeal a failed row was heard by; and {@code decline}, the
-     * engine-text arm's reason decided before its texts were compared. The host judge is the only judge in
-     * compatibility, so no database row carries any of them.)
-     */
-    public record Row(String name, int verdict, Report report, @Nullable Message message,
-            @Nullable Failure unplanned) implements Step {
-        public Row {
-            Objects.requireNonNull(name, "name");
-            Objects.requireNonNull(report, "report");
-            if (verdict < 0) {
-                throw new IllegalArgumentException(name + ": a row's verdict is an id of the plan's: " + verdict);
-            }
-            if (message != null && unplanned != null) {
-                throw new IllegalArgumentException(name + ": a row's message that planned and one that did not");
-            }
-        }
-
-        /** A typed row whose failure is its report's, or the root's message. */
-        public Row(String name, int verdict, Report report) {
-            this(name, verdict, report, null, null);
-        }
+    private RootLoop() {
     }
 
     /**
@@ -162,15 +55,6 @@ public record RootLoop(List<Root> roots, Map<String, String> fragments) {
             this(family, want, e, a, fixed, index, null);
         }
 
-        /** This report framed at an unrolled quantifier's element {@code at}. */
-        public Report atElement(int at) {
-            return new Report(family, want, e, a, fixed, at, keys);
-        }
-
-        /** This report with the caller's literal message as its failure. */
-        public Report withFixed(com.legend.error.ErrorRecord failure) {
-            return new Report(family, want, e, a, failure, index, keys);
-        }
     }
 
     /** A typed row's family: which of the host judge's builders records its failure. */
@@ -182,6 +66,9 @@ public record RootLoop(List<Root> roots, Map<String, String> fragments) {
         SAME_ELEMENTS,
         /** {@code assertIsNot} over values its equality decides: {@code [verdict, expected, actual]}. */
         IS_NOT,
+        /** {@code assertNotEq} over values its eq decides: {@code [verdict, expected, actual]} (the assert-as-product
+         *  spike, 2026-12-07). */
+        NOT_EQ,
         /** {@code assertEq} / {@code assertIs} over instances: {@code [verdict, expected, actual]}, each a one-value list,
          *  recorded as the host's identity assert names its values -- an instance its class and its identity (item 3's
          *  S4, instances, 2026-11-22). */
@@ -241,17 +128,6 @@ public record RootLoop(List<Root> roots, Map<String, String> fragments) {
         /** The equality family: in any order or in order, over tagged values or typed ones. */
         public static Family equality(boolean multiset, boolean tagged) {
             return tagged ? multiset ? SAME_ELEMENTS_TAGGED : EQUALS_TAGGED : multiset ? SAME_ELEMENTS : EQUALS;
-        }
-    }
-
-    /**
-     * An outcome decided at planning: a static decision, an unjudged decline, a planned raise ({@code reported}: the
-     * listener hears its verdict), or a WALL the arm left through ({@code reported} false: raised at its turn after the
-     * roots before it, told to no listener).
-     */
-    public record Decided(Failure failure, boolean reported) implements Step {
-        public Decided {
-            Objects.requireNonNull(failure, "failure");
         }
     }
 }

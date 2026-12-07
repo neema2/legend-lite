@@ -451,6 +451,16 @@ final class HostJson {
         return new HostJudgment.Tolerance();
     }
 
+    static Map<String, Object> wHjAnswered(HostJudgment.Answered x) {
+        Map<String, Object> o = new LinkedHashMap<>();
+        o.put("report", wRsReport(x.report()));
+        return o;
+    }
+
+    static HostJudgment.Answered rHjAnswered(Json.Obj o) {
+        return new HostJudgment.Answered(rRsReport(obj(field(o, "report", "Answered"))));
+    }
+
     static Map<String, Object> wHjCondition(HostJudgment.Condition x) {
         Map<String, Object> o = new LinkedHashMap<>();
         o.put("name", x.name());
@@ -805,68 +815,6 @@ final class HostJson {
         return new HostJudgment.Part(v_assertion, v_judgment, v_asks, v_message, v_shape);
     }
 
-    static Map<String, Object> wRootLoop(RootLoop x) {
-        Map<String, Object> o = new LinkedHashMap<>();
-        o.put("roots", list(x.roots(), e0 -> wRlRoot(e0)));
-        o.put("fragments", map(x.fragments(), e0 -> e0));
-        return o;
-    }
-
-    static RootLoop rRootLoop(Json.Obj o) {
-        List<RootLoop.Root> v_roots = readList(field(o, "roots", "RootLoop"), n0 -> rRlRoot(obj(n0)));
-        Map<String, String> v_fragments = readMap(field(o, "fragments", "RootLoop"), n0 -> str(n0));
-        return new RootLoop(v_roots, v_fragments);
-    }
-
-    static Map<String, Object> wRlRoot(RootLoop.Root x) {
-        Map<String, Object> o = new LinkedHashMap<>();
-        o.put("listenerName", x.listenerName());
-        o.put("steps", list(x.steps(), e0 -> wRootStep(e0)));
-        o.put("message", x.message() == null ? null : wRlMessage(x.message()));
-        o.put("unplanned", x.unplanned() == null ? null : wFailure(x.unplanned()));
-        return o;
-    }
-
-    static RootLoop.Root rRlRoot(Json.Obj o) {
-        String v_listenerName = str(field(o, "listenerName", "Root"));
-        List<RootLoop.Step> v_steps = readList(field(o, "steps", "Root"), n0 -> rRootStep(obj(n0)));
-        RootLoop.@Nullable Message v_message = absent(o, "message", "Root") ? null : rRlMessage(obj(o.get("message")));
-        @Nullable Failure v_unplanned = absent(o, "unplanned", "Root") ? null : rFailure(obj(o.get("unplanned")));
-        return new RootLoop.Root(v_listenerName, v_steps, v_message, v_unplanned);
-    }
-
-    static Map<String, Object> wRlMessage(RootLoop.Message x) {
-        Map<String, Object> o = new LinkedHashMap<>();
-        o.put("side", TestPlanJson.side(x.side()));
-        o.put("carried", x.carried());
-        return o;
-    }
-
-    static RootLoop.Message rRlMessage(Json.Obj o) {
-        TestPlan.Side v_side = TestPlanJson.readSide(obj(field(o, "side", "Message")));
-        boolean v_carried = bool(field(o, "carried", "Message"));
-        return new RootLoop.Message(v_side, v_carried);
-    }
-
-    static Map<String, Object> wRsRow(RootLoop.Row x) {
-        Map<String, Object> o = new LinkedHashMap<>();
-        o.put("name", x.name());
-        o.put("verdict", x.verdict());
-        o.put("report", wRsReport(x.report()));
-        o.put("message", x.message() == null ? null : wRlMessage(x.message()));
-        o.put("unplanned", x.unplanned() == null ? null : wFailure(x.unplanned()));
-        return o;
-    }
-
-    static RootLoop.Row rRsRow(Json.Obj o) {
-        String v_name = str(field(o, "name", "Row"));
-        int v_verdict = Math.toIntExact(num(field(o, "verdict", "Row")));
-        RootLoop.Report v_report = rRsReport(obj(field(o, "report", "Row")));
-        RootLoop.@Nullable Message v_message = absent(o, "message", "Row") ? null : rRlMessage(obj(o.get("message")));
-        @Nullable Failure v_unplanned = absent(o, "unplanned", "Row") ? null : rFailure(obj(o.get("unplanned")));
-        return new RootLoop.Row(v_name, v_verdict, v_report, v_message, v_unplanned);
-    }
-
     static Map<String, Object> wRsReport(RootLoop.Report x) {
         Map<String, Object> o = new LinkedHashMap<>();
         o.put("family", x.family().name());
@@ -895,27 +843,6 @@ final class HostJson {
         HostJudgment.@Nullable Keys v_keys = !o.has("keys") || o.get("keys") instanceof Json.Null ? null
                 : rKeys(obj(o.get("keys")));
         return new RootLoop.Report(v_family, v_want, v_e, v_a, v_fixed, v_index, v_keys);
-    }
-
-    static Map<String, Object> wRsDecided(RootLoop.Decided x) {
-        Map<String, Object> o = new LinkedHashMap<>();
-        o.put("failure", wFailure(x.failure()));
-        o.put("reported", x.reported());
-        return o;
-    }
-
-    static RootLoop.Decided rRsDecided(Json.Obj o) {
-        Failure v_failure = rFailure(obj(field(o, "failure", "Decided")));
-        boolean v_reported = bool(field(o, "reported", "Decided"));
-        return new RootLoop.Decided(v_failure, v_reported);
-    }
-
-    static Map<String, Object> wRsJudged(RootLoop.Judged x) {
-        return new LinkedHashMap<>();
-    }
-
-    static RootLoop.Judged rRsJudged(Json.Obj o) {
-        return new RootLoop.Judged();
     }
 
     static Map<String, Object> wKindClass(KindClass x) {
@@ -1006,6 +933,12 @@ final class HostJson {
                 Map<String, Object> o = new LinkedHashMap<>();
                 o.put(TAG, "Tolerance");
                 o.putAll(wHjTolerance(m));
+                yield o;
+            }
+            case HostJudgment.Answered m -> {
+                Map<String, Object> o = new LinkedHashMap<>();
+                o.put(TAG, "Answered");
+                o.putAll(wHjAnswered(m));
                 yield o;
             }
             case HostJudgment.Condition m -> {
@@ -1114,6 +1047,7 @@ final class HostJson {
             case "Contains" -> rHjContains(o);
             case "Tolerance" -> rHjTolerance(o);
             case "Condition" -> rHjCondition(o);
+            case "Answered" -> rHjAnswered(o);
             case "Subset" -> rHjSubset(o);
             case "Empty" -> rHjEmpty(o);
             case "Eq" -> rHjEq(o);
@@ -1191,38 +1125,4 @@ final class HostJson {
             default -> throw new IllegalArgumentException("no member '" + tag + "' of Pairing");
         };
     }
-
-    static Map<String, Object> wRootStep(RootLoop.Step x) {
-        return switch (x) {
-            case RootLoop.Row m -> {
-                Map<String, Object> o = new LinkedHashMap<>();
-                o.put(TAG, "Row");
-                o.putAll(wRsRow(m));
-                yield o;
-            }
-            case RootLoop.Decided m -> {
-                Map<String, Object> o = new LinkedHashMap<>();
-                o.put(TAG, "Decided");
-                o.putAll(wRsDecided(m));
-                yield o;
-            }
-            case RootLoop.Judged m -> {
-                Map<String, Object> o = new LinkedHashMap<>();
-                o.put(TAG, "Judged");
-                o.putAll(wRsJudged(m));
-                yield o;
-            }
-        };
-    }
-
-    static RootLoop.Step rRootStep(Json.Obj o) {
-        String tag = o.getString(TAG);
-        return switch (tag) {
-            case "Row" -> rRsRow(o);
-            case "Decided" -> rRsDecided(o);
-            case "Judged" -> rRsJudged(o);
-            default -> throw new IllegalArgumentException("no member '" + tag + "' of Step");
-        };
-    }
-
 }

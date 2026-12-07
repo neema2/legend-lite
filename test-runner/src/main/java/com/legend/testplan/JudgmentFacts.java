@@ -33,18 +33,6 @@ final class JudgmentFacts {
         return com.legend.lowering.SideEqualities.refuseIdentityOnly(e, a) == com.legend.compiler.spec.typed.VariantEquality.Verdict.COMPUTED;
     }
 
-    /** Whether a side's Variants meet values of other types alone (after {@link #refuseIdentityOnly}'s refusal). */
-    static boolean variantDisjoint(TypedSpec e, TypedSpec a) {
-        return com.legend.lowering.SideEqualities.refuseIdentityOnly(e, a) == com.legend.compiler.spec.typed.VariantEquality.Verdict.DISJOINT;
-    }
-
-    /** A membership of or in a Variant (after {@link #refuseIdentityOnly}'s refusal): the database judge's has no
-     *  typed form. */
-    static boolean variantMembership(TypedSpec coll, TypedSpec val) {
-        return variantDisjoint(coll, val) || PlatformTypes.isVariant(coll.info().type())
-                || PlatformTypes.isVariant(val.info().type());
-    }
-
     /** {@code s}'s static facts: the keyed class it declares, its kind class, whether it is Any-stamped, Nil-typed, a
      *  map carrier; its type's name for the census and the declared type's name its values are judged by. */
     static HostJudgment.SideFacts sideFacts(TypedSpec s) {

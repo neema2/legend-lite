@@ -16,7 +16,6 @@ final class AssertRuns {
     private AssertRuns() {
     }
 
-
     private static void familyEntered(String family) {
         com.legend.testexecutionplan.VerdictCensus.sqlFamily(family);
     }
@@ -101,20 +100,6 @@ final class AssertRuns {
                 com.legend.testexecutionplan.VerdictCensus.sqlRaised();
             }
         }
-    }
-
-    /** {@code a}'s verdict ROW, the database judge's own statement's (an assertError's, S135, 2026-11-05), judged at
-     *  its step and counted and reported as {@link #judgedAtItsStep} counts and reports a host verdict: entered, its
-     *  verdict to the listener, a failure counted as raised. The row's verdict decides (the database's); its failure
-     *  the record {@link DatabaseVerdicts#errorOfRow} names over the raised values the row carries (item 3's S4). */
-    static void judgedRowAtItsStep(com.legend.testexecutionplan.Assertion a,
-            com.legend.testexecutionplan.HostJudgment.AssertError ae, List<Object> row,
-            com.legend.testexecutionplan.@com.legend.base.Nullable AssertListener listener) {
-        reported(a, listener, () -> {
-            com.legend.testexecutionplan.VerdictCensus.sqlJudgedInDatabase(a.name());
-            DatabaseVerdicts.errorOfRow(ae, row);
-            return com.legend.testexecutionplan.Verdicts.ok();
-        });
     }
 
     /** A verdict row's evidence column for a message: at most 600

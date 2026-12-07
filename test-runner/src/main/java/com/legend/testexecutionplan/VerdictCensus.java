@@ -50,14 +50,6 @@ public final class VerdictCensus {
         CHANNEL_SEEN.set(true);   // a nested entry's raise is one raise
     }
 
-    /** A root of a database judge's plan RAISED at its turn with no row of it judged (a failure decided at planning,
-     *  a wall its arm left through): counted on {@code family}, the root's own, read from the plan's data -- the run
-     *  reads no attribution state planning wrote (the slice 3 invariant audit, 2026-11-08: {@link #sqlRaised} read the
-     *  family the LAST planned assert left). */
-    public static void sqlRaisedAt(String family) {
-        SQL_CENSUS.merge("not-attempted " + family + " raised", 1L, Long::sum);
-    }
-
     /** The current assert's switch arm yielded null (not this arm's
      * shape; the generic path continues): counted, so "adjudicated"
      * minus the channels is explained. */
@@ -82,16 +74,6 @@ public final class VerdictCensus {
     /** Leg 3.1: database mode decided the assert (the verdict row). */
     public static void sqlJudgedInDatabase(String family) {
         SQL_CENSUS.merge("judged-in-database " + family, 1L, Long::sum);
-        CHANNEL_SEEN.set(true);
-    }
-
-    /** Leg 3.1: database mode could NOT decide the assert — the assert
-     * failed with this reason; the per-mode ceiling the register pins. */
-    public static void sqlUnjudged(String family, String reason) {
-        com.legend.diagnostics.Diagnostics.judgeDecline("unjudged", family, reason);
-        int c = reason.indexOf(':');
-        String head = c < 0 ? reason : reason.substring(0, c);
-        SQL_CENSUS.merge("unjudged " + family + " " + head, 1L, Long::sum);
         CHANNEL_SEEN.set(true);
     }
 

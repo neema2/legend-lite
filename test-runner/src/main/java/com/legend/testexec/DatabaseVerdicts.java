@@ -5,7 +5,6 @@ package com.legend.testexec;
 
 import com.legend.testexecutionplan.RootLoop;
 
-
 import com.legend.testexecutionplan.TypedSide;
 import com.legend.testexecutionplan.Verdicts;
 import java.util.List;
@@ -14,7 +13,6 @@ final class DatabaseVerdicts {
 
     private DatabaseVerdicts() {
     }
-
 
     /**
      * The verdict of one TYPED row (item 3's S4, 2026-11-21, the user's Q-A): {@code [verdict, expected, actual]}, the
@@ -27,17 +25,4 @@ final class DatabaseVerdicts {
         return Boolean.TRUE.equals(row.get(0)) ? Verdicts.ok() : Verdicts.fail(AssertRecords.ofTypedRow(report, row));
     }
 
-    /** The database judge's typed assertError row ({@code VerdictSql.assertError}: its verdict, then what f raised --
-     *  message, line, column): the database's verdict; where it fails, the record {@link AssertRecords#errorFailure}
-     *  names over the values the row carries (one choice of the words, the host's). */
-    static void errorOfRow(com.legend.testexecutionplan.HostJudgment.AssertError a, List<Object> row) {
-        if (Boolean.TRUE.equals(row.get(0))) {
-            return;
-        }
-        com.legend.error.ErrorRecord failure = AssertRecords.errorFailure(a.expected(), a.line(), a.column(),
-                (String) row.get(1), row.get(2) == null ? null : ((Number) row.get(2)).longValue(),
-                row.get(3) == null ? null : ((Number) row.get(3)).longValue());
-        throw new com.legend.error.AssertFailed(java.util.Objects.requireNonNull(failure,
-                "the database's assertError verdict failed over values that hold"));
-    }
 }

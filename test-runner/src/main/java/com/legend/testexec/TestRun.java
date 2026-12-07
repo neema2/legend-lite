@@ -4,8 +4,6 @@
 package com.legend.testexec;
 
 import com.legend.base.Nullable;
-import com.legend.error.DataError;
-import com.legend.exec.PlanParameters;
 import com.legend.exec.PlanRunner;
 import com.legend.exec.PlanSessions;
 import com.legend.exec.ProgramRunner;
@@ -16,7 +14,6 @@ import com.legend.testexecutionplan.TestPlan;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -36,15 +33,11 @@ final class TestRun {
     /** Where a verdict step's rows go: the judges, as the plan's judge asks. */
     interface Judges {
 
-        /** The DATABASE judge's row for {@code verdict}: the verdict schema's cells (the fused statement's index cell
-         *  removed); null where the verdict has no wrapper. In the group's order. */
-        void verdict(TestPlan.Verdict verdict, @Nullable List<Object> row) throws IOException;
+        // (verdict, the DATABASE judge's verdict row, and rejected, its rejection: deleted with the verdict rows, the
+        // assert-as-product spike, 2026-12-07 -- every verdict's sides are read and handed to its judgment, the
+        // database judge's the product's answer to the assert's condition)
 
-        /** The database rejected {@code verdict}'s own statement: the judges judge its segment on the rejection (the
-         *  roots before it by their rows, its own root raising it), and the run fails with it, nothing retried. */
-        void rejected(TestPlan.Verdict verdict, DataError rejected) throws IOException;
-
-        /** The HOST judge's sides for {@code verdict}: each base side's typed rows in the base's order. */
+        /** A verdict's sides for {@code verdict}: each base side's typed rows in the base's order. */
         void sides(TestPlan.Verdict verdict, List<Rows> sides) throws IOException;
 
         /** The HOST judge's sides for {@code verdict} could not be read ({@code failure}): judged as rows are. */
@@ -72,26 +65,23 @@ final class TestRun {
 
     /** The test runner's statement labels (exec's census, opened by step 9's S8, 2026-11-30): the body's own statement
      *  (an effect step's script, the database judge's fused verdict statement) and a frame let's eager run. A side the
-     *  host judge reads is labelled by name in its plan ({@code SIDE}), as the referee's are. */
+     *  host judge reads is labelled by name in its plan ({@code SIDE}), as the referee's are. (The database judge's
+     *  verdict statements under BODY: deleted with them, the assert-as-product spike, 2026-12-07.) */
     static final StatementOrigin BODY = StatementOrigin.named("BODY");
     static final StatementOrigin LET = StatementOrigin.named("LET");
 
     /** {@code plan} as the runner's program: a product step a node, a frame let's eager run a node under LET (M9),
-     *  a verdict group or a branch a callback at its place, declaring its statements, under BODY where the database
-     *  judge alone judges (its fused statements, as the walk's flush sent them, M7). */
+     *  a verdict group or a branch a callback at its place, declaring its statements. */
     static ProgramRunner.Program program(TestPlan plan) {
         List<ProgramRunner.Step> steps = new ArrayList<>(plan.steps().size());
-        boolean databaseAlone = plan.judge() == TestPlan.Judge.DATABASE;
         for (int i = 0; i < plan.steps().size(); i++) {
             steps.add(switch (plan.steps().get(i)) {
                 // an effect step is the body's statement, under the mark of the run (a fixture's seeding stands)
                 case TestPlan.Run r -> new ProgramRunner.Node(r.node(),
                         r.node() instanceof ExecutionPlan.Effect ? BODY : null);
                 case TestPlan.FrameRun f -> new ProgramRunner.Node(f.check(), LET);
-                case TestPlan.Verdicts v -> new ProgramRunner.Callback(i, TestPlan.statements(v),
-                        databaseAlone ? BODY : null);
-                case TestPlan.Branch b -> new ProgramRunner.Callback(i, TestPlan.statements(b),
-                        databaseAlone ? BODY : null);
+                case TestPlan.Verdicts v -> new ProgramRunner.Callback(i, TestPlan.statements(v), null);
+                case TestPlan.Branch b -> new ProgramRunner.Callback(i, TestPlan.statements(b), null);
                 case TestPlan.Isolated p -> throw new IllegalStateException("an isolated pair is run at the top, as two plans");
             });
         }
@@ -146,145 +136,31 @@ final class TestRun {
             }
         }
 
-        /** A verdict group as the plan's judge asks: the DATABASE judge's rows from the fused statement (each
-         *  verdict's own wrapper where the plan fused none; a rejected fused statement fails the program) and the HOST
-         *  judge's sides, each verdict's rows to the judges in the group's order. */
+        /** A verdict group: each verdict's sides read and handed to the judges in the group's order, its judgment
+         *  the plan's (the host's comparison, or the database judge's reading of the product's answer: the
+         *  assert-as-product spike, 2026-12-07, which deleted the database judge's verdict rows). */
         private void verdicts(TestPlan.Verdicts group, ProgramRunner.OpenProgram open) throws IOException {
-            if (group.verdicts().stream().anyMatch(TestPlan.Verdict::raises)) {
-                raisingVerdict(group, open);
-                return;
-            }
-            TestPlan.Judge judge = plan.judge();
-            boolean hostAll = judge == TestPlan.Judge.HOST;
-            if (hostAll) {
-                // F11 for the host's reads: inside the program's transaction a side whose failure the program may
-                // survive (an assertError's) is read under the group's savepoint, so the transaction stays live for
-                // the steps after it
-                ProgramRunner.Savepoint guard = guard(group, open);
-                for (int at = 0; at < group.verdicts().size(); at++) {
-                    TestPlan.Verdict each = group.verdicts().get(at);
-                    // the read's own failure is the verdict's (its sides could not be read); a savepoint statement's
-                    // is the program's
-                    List<Rows> sides = open.guarded(guard, () -> hostSides(each, open), e -> {
-                        judges.sidesFailed(each, e instanceof IOException io ? new UncheckedIOException(io)
-                                : (RuntimeException) e);
-                        return null;
-                    });
-                    if (sides != null) {
-                        judges.sides(each, sides);
-                    }
-                }
-            }
-            if (judge == TestPlan.Judge.DATABASE) {
-                databaseVerdicts(group, open);
-            }
-        }
-
-        /**
-         * An assertError's verdict (the user's ruling S135, 2026-11-05: the host catches, the database judges): its
-         * base read once under the group's savepoint; what reading it RAISED (a database's error or a deferred guard's,
-         * the errors assertError takes) is the outcome, any other exception a wall raised as it was. The host judge is
-         * handed the sides or the error; the database judge's statement is run with the outcome bound to its
-         * parameters (each absent where the base raised nothing, the position absent where the raise carried none).
-         */
-        private void raisingVerdict(TestPlan.Verdicts group, ProgramRunner.OpenProgram open) throws IOException {
-            if (group.verdicts().size() != 1) {
-                throw new IllegalStateException("a raising verdict is a group of its own: its statement reads what its"
-                        + " own base raised");
-            }
-            TestPlan.Verdict each = group.verdicts().get(0);
-            RuntimeException[] caught = new RuntimeException[1];
-            List<Rows> sides = open.guarded(guard(group, open), () -> hostSides(each, open), e -> {
-                if (e instanceof DataError || e instanceof com.legend.error.ModelException) {
-                    // the errors assertError takes; any other is a wall, raised as it was -- never judged as "no error"
-                    caught[0] = (RuntimeException) e;
+            // F11 for the reads: inside the program's transaction a side whose failure the program may survive (an
+            // assertError's) is read under the group's savepoint, so the transaction stays live for the steps after it
+            ProgramRunner.Savepoint guard = guard(group, open);
+            for (int at = 0; at < group.verdicts().size(); at++) {
+                TestPlan.Verdict each = group.verdicts().get(at);
+                // the read's own failure is the verdict's (its sides could not be read); a savepoint statement's is
+                // the program's
+                List<Rows> sides = open.guarded(guard, () -> hostSides(each, open), e -> {
+                    judges.sidesFailed(each, e instanceof IOException io ? new UncheckedIOException(io)
+                            : (RuntimeException) e);
                     return null;
+                });
+                if (sides != null) {
+                    judges.sides(each, sides);
                 }
-                if (e instanceof IOException io) {
-                    throw io;
-                }
-                throw (RuntimeException) e;
-            });
-            RuntimeException raised = caught[0];
-            if (raised == null && each.inner() != null) {
-                // the asserted function IS one assert read as a typed row (item 3's S4): where it fails, its failure,
-                // recorded from the row's values by the host's builders, is what the function raised
-                List<List<Object>> rows = java.util.Objects.requireNonNull(sides).get(0).rows();
-                if (rows.size() != 1) {
-                    throw new IllegalStateException(each.name() + ": an inner assert's row answered " + rows.size()
-                            + " rows");
-                }
-                try {
-                    DatabaseVerdicts.typedVerdictOf(each.name(), rows.get(0), each.inner());
-                } catch (com.legend.error.AssertFailed e) {
-                    raised = e;
-                }
-            }
-            TestPlan.Judge judge = plan.judge();
-            if (judge == TestPlan.Judge.HOST) {
-                if (raised != null) {
-                    judges.sidesFailed(each, raised);
-                } else {
-                    judges.sides(each, java.util.Objects.requireNonNull(sides));
-                }
-            }
-            if (judge == TestPlan.Judge.DATABASE) {
-                Map<String, PlanParameters.Checked> bound = new HashMap<>();
-                PlanParameters.Checked none = new PlanParameters.None();
-                RuntimeException error = raised;
-                // the message the database judge matches: lite's words of the error, the product's one function of
-                // them -- the database judge runs at no compatibility door, whose hearing refuses a plan it planned
-                // (the one-seam program's build C, 2026-12-04: asked of the run's hearing until then)
-                bound.put(TestPlan.Verdict.RAISED_MESSAGE,
-                        error != null ? new PlanParameters.One(LiteWords.caught(error)) : none);
-                com.legend.exec.RaisedErrors.Positioned at = error instanceof DataError d
-                        && d.getCause() instanceof com.legend.exec.RaisedErrors.Positioned p ? p : null;
-                bound.put(TestPlan.Verdict.RAISED_LINE, at != null ? new PlanParameters.One((long) at.line()) : none);
-                bound.put(TestPlan.Verdict.RAISED_COLUMN,
-                        at != null ? new PlanParameters.One((long) at.column()) : none);
-                if (!(each.wrapper() instanceof ExecutionPlan.TdsResult t)) {
-                    throw new IllegalStateException(each.name() + ": a raising verdict's statement is a typed result");
-                }
-                Rows single = Rows.read(open, t, null, bound);
-                if (single.rows().size() != 1) {
-                    throw new IllegalStateException(each.name() + ": the verdict statement answered "
-                            + single.rows().size() + " rows");
-                }
-                judges.verdict(each, single.rows().get(0));
             }
         }
 
-        /** The DATABASE judge's rows for {@code group}: its fused statement, else each verdict's own wrapper (as the
-         *  plan holds them), each row handed to the judges in the group's order. A fused statement the database
-         *  rejects fails the program with the database's error, named: nothing is retried another way (P1.2,
-         *  2026-11-07, G4 and G7). */
-        private void databaseVerdicts(TestPlan.Verdicts group, ProgramRunner.OpenProgram open) throws IOException {
-            for (int i = 0; i < group.verdicts().size(); i++) {
-                TestPlan.Verdict each = group.verdicts().get(i);
-                List<Object> row = null;
-                ExecutionPlan.Node wrapper = each.wrapper();
-                if (row == null && wrapper != null) {
-                    // a group planned with no fused statement runs its wrappers under its caller's origin (the batch's
-                    // keyed verdicts as the body's: the planner-driver seam program's S3c, 2026-10-31)
-                    Rows single;
-                    try {
-                        single = Rows.read(open, wrapper, null, Map.of());
-                    } catch (DataError e) {
-                        // a verdict's own statement the database rejects is that verdict's failure (the one-road
-                        // spike, part 3: one statement an assert): its segment judged on the rejection, the roots
-                        // before it by their rows, as a rejected fused statement's group was
-                        judges.rejected(each, e);
-                        throw e;
-                    }
-                    if (single.rows().size() != 1) {
-                        throw new IllegalStateException(each.name() + ": the verdict statement answered "
-                                + single.rows().size() + " rows");
-                    }
-                    row = single.rows().get(0);
-                }
-                judges.verdict(each, row);
-            }
-        }
+        // (raisingVerdict, an assertError's verdict the database judge compared with a statement of its own over what
+        // the base raised: deleted with the verdict rows, the assert-as-product spike, 2026-12-07 -- an assertError's
+        // base is read as any side is, its error handed to its judgment, AssertErrorRuns)
     }
 
     /** {@code group}'s savepoint where the program's session is inside a transaction; else none. */

@@ -3,7 +3,6 @@
 
 package com.legend.testplan;
 
-
 import com.legend.TypedQuery;
 
 import com.legend.compiler.element.ModelContext;
@@ -59,8 +58,8 @@ public final class BodyDriver {
     public record ExecEnv(com.legend.planner.PlanEnv plan,
             com.legend.executionplan.ExecutionPlan.Target target,
             PlanningOptions options,
-            com.legend.testplan.@com.legend.base.Nullable VerdictBatch verdictBatch,
-            VerdictSql.@com.legend.base.Nullable FailureMessage failureMessage,
+            // (verdictBatch, the database judge's deferred verdicts, and failureMessage, a caller's message its verdict
+            // row carried: deleted with the verdict rows, the assert-as-product spike, 2026-12-07)
             // the body's verdict ids, one counter shared by every copy of the environment and every planner of the body
             // (the plan-as-data design's step 0, 2026-11-08): planning state, never read at run
             com.legend.testplan.VerdictIds verdictIds) {
@@ -77,8 +76,7 @@ public final class BodyDriver {
                     options.features())
                             .withOptions(options.options()),
                     JudgePlans.target(com.legend.Compiler.executesOn(ctx, runtimeFqn), dialect),
-                    options, null, null,
-                    new com.legend.testplan.VerdictIds());
+                    options, new com.legend.testplan.VerdictIds());
         }
 
         ModelContext ctx() {
@@ -120,17 +118,11 @@ public final class BodyDriver {
         /** The same environment over another planning half. */
         ExecEnv withPlan(com.legend.planner.PlanEnv p) {
             return p == plan ? this
-                    : new ExecEnv(p, target, options, verdictBatch,
-                            failureMessage, verdictIds);
-        }
-        /** Leg 3.4: the body's deferred verdicts (database mode). */
-        ExecEnv withVerdictBatch(com.legend.testplan.VerdictBatch b) {
-            return new ExecEnv(plan, target, options, b, failureMessage, verdictIds);
+                    : new ExecEnv(p, target, options, verdictIds);
         }
         /** The caller's execute options (the PCT wire render); their features are the planning half's. */
         ExecEnv withOptions(PlanningOptions o) {
-            return new ExecEnv(plan.withFeatures(o.features()).withOptions(o.options()), target, o,
-                    verdictBatch, failureMessage, verdictIds);
+            return new ExecEnv(plan.withFeatures(o.features()).withOptions(o.options()), target, o, verdictIds);
         }
         /** The executing frame's bound context (post-processors, time zone,
          * options) — set where an execute frame is entered. */
@@ -139,13 +131,6 @@ public final class BodyDriver {
         }
         ExecEnv withTableReplace(java.util.Map<String, String> tr) {
             return withPlan(plan.withTableReplace(tr));
-        }
-        /** The same environment with a caller's failure message for the assert its arm judges (the asserts-as-plan-nodes
-         *  program, step 2, 2026-11-04): the database judge's verdict row carries it ({@code DatabaseJudge.runTyped}),
-         *  or none. */
-        ExecEnv withFailureMessage(VerdictSql.@com.legend.base.Nullable FailureMessage m) {
-            return new ExecEnv(plan, target, options, verdictBatch,
-                    m, verdictIds);
         }
         /** The same environment over another target -- the process's catalog for a body that reads the metamodel
          *  (targets compare by value: two sides on one database name one target) -- written in that target's dialect:
@@ -162,7 +147,7 @@ public final class BodyDriver {
             com.legend.database.Target bodys = com.legend.Compiler.executesOn(ctx(), runtimeFqn());
             com.legend.planner.PlanEnv p = from == to ? plan : plan.withDialect(com.legend.database.Databases.dialect(
                     to != null ? com.legend.planner.ConnectionPlans.model(to) : bodys.type(), bodys));
-            return new ExecEnv(p, other, options, verdictBatch, failureMessage, verdictIds);
+            return new ExecEnv(p, other, options, verdictIds);
         }
 
         /** The engine of the catalog {@code t} names where it is not the runtime's own engine (a body on a server);
@@ -192,13 +177,6 @@ public final class BodyDriver {
                 java.util.List<com.legend.protocol.spec.ValueSpecification> body) {
             return withPlan(plan.withProtocolBody(body));
         }
-    }
-
-    /** The body's verdict batch: the fusion (flat WITH + UNION ALL), the judge, and the runner that sends each
-     * statement as a plan (JudgePlans, step 6). */
-    static com.legend.testplan.VerdictBatch newVerdictBatch(ExecEnv env) {
-        return new com.legend.testplan.VerdictBatch(JudgePlans.runner(env),
-                env.verdictIds());
     }
 
     /** Whether {@code nc} is a native of the asserts package, asked by its declaration: the verdict family's members
@@ -341,16 +319,9 @@ public final class BodyDriver {
     record ExecFrame(TypedSpec chain, boolean relationRooted,
             java.util.Map<String, String> tableReplace,
             @com.legend.base.Nullable com.legend.compiler.spec.typed
-                    .TypedNativeCall sourceExec,
-            com.legend.sql.@com.legend.base.Nullable SqlQuery plan,
-            com.legend.compiler.element.type.@com.legend.base.Nullable ExprType plannedInfo,
-            com.legend.sql.@com.legend.base.Nullable SqlSelect extentRows) {
-        ExecFrame(TypedSpec chain, boolean relationRooted,
-                java.util.Map<String, String> tableReplace,
-                @com.legend.base.Nullable com.legend.compiler.spec.typed
-                        .TypedNativeCall sourceExec) {
-            this(chain, relationRooted, tableReplace, sourceExec, null, null, null);
-        }
+                    .TypedNativeCall sourceExec) {
+        // (plan, plannedInfo and extentRows, a frame's CTE under the database judge's batch: deleted with the batch,
+        // the assert-as-product spike, 2026-12-07)
     }
 
     /**
@@ -375,9 +346,9 @@ public final class BodyDriver {
             com.legend.compiler.spec.typed.TypedNativeCall ec,
             java.util.List<TypedSpec> letPrefix, SpecCompiler specs, ExecEnv env, String stamp) {
         env.plan().stamp(stamp);
-        // under a verdict batch (the database judge, M7) the frame's CTE is defined on the batch, which is what the
-        // asserts' planner wants
-        return buildFrame(ec, letPrefix, env.verdictBatch() != null, specs, env, stamp);
+        // (under a verdict batch the frame's CTE was defined on the batch: deleted with the database judge's verdict
+        // rows, the assert-as-product spike, 2026-12-07 -- a frame's readers paste its chain under every judge)
+        return buildFrame(ec, letPrefix, false, specs, env, stamp);
     }
 
     /** The stamp of an inline {@code execute(...)}'s activity, named by its call site -- registered on the environment
@@ -407,21 +378,9 @@ public final class BodyDriver {
             // the string entry's value is one string: no planned CTE, no read kind
             return new ExecFrame(fc.chain(), false, env.tableReplace(), ec);
         }
-        // under the database judge a frame's readers reference its planned CTE where it has one (the planner's)
-        com.legend.planner.FramePlanner.Cte cte = eager && env.verdictBatch() != null
-                ? FrameCtePlanner.cte(fc, letPrefix, specs) : com.legend.planner.FramePlanner.Cte.NONE;
-        com.legend.sql.SqlQuery plan = cte.plan();
-        com.legend.compiler.element.type.ExprType plannedInfo = cte.plannedInfo();
-        com.legend.sql.SqlSelect extentRows = cte.extentRows();
-        if (env.verdictBatch() != null) {
-            com.legend.testplan.VerdictBatch.frame(extentRows != null ? com.legend.testplan.VerdictBatch.FrameRead.CLASS_CTE
-                    : plan != null ? com.legend.testplan.VerdictBatch.FrameRead.CTE
-                    : fc.relationRooted() ? com.legend.testplan.VerdictBatch.FrameRead.PASTED
-                    : com.legend.testplan.VerdictBatch.FrameRead.CLASS);
-        }
-        return new ExecFrame(fc.chain(),
-                fc.relationRooted(), env.tableReplace(), ec, plan, plannedInfo,
-                extentRows);
+        // (under the database judge a frame's readers referenced its planned CTE: deleted with the verdict batch, the
+        // assert-as-product spike, 2026-12-07)
+        return new ExecFrame(fc.chain(), fc.relationRooted(), env.tableReplace(), ec);
     }
 
     /** A callee body with a NON-LET statement before its last (a
@@ -465,21 +424,10 @@ public final class BodyDriver {
                 if (f == null) {
                     return null;
                 }
-                // leg 3.4 step 2: a planned frame is read by REFERENCE
-                // (its CTE, named after the let, DEFINED on the body's batch
-                // — attached wherever its SQL is made); an unplanned one pastes
-                var batch = env.verdictBatch();
-                if (f.plan() == null || batch == null
-                        || (!f.relationRooted() && f.extentRows() == null)) {
-                    return new com.legend.compiler.spec.ResultEnvelopeSplice
-                            .View(f.chain(), f.relationRooted(), f.sourceExec());
-                }
-                // a class frame's CTE is its EXTENT ROWS; a relation frame's, its plan
-                batch.defineFrame("frame_" + name,
-                        f.extentRows() != null ? f.extentRows() : f.plan());
+                // a frame pastes its chain (read by REFERENCE, its CTE defined on the database judge's batch: deleted
+                // with the batch, the assert-as-product spike, 2026-12-07)
                 return new com.legend.compiler.spec.ResultEnvelopeSplice
-                        .View(f.chain(), f.relationRooted(), f.sourceExec(),
-                                "frame_" + name, f.plan(), f.plannedInfo());
+                        .View(f.chain(), f.relationRooted(), f.sourceExec());
             }
 
             @Override
@@ -681,29 +629,6 @@ public final class BodyDriver {
          *  the plan's constant side marks it). */
     }
 
-    /** Plan a VALUE, stopping after the canon wrap: null when the value answers without a plan
-     * (an orchestration handle, an effect, a host-evaluated navigation —
-     * database mode reports those as UNJUDGED by name). */
-    static PlannedValue planValue(TypedSpec value,
-            java.util.List<TypedSpec> letPrefix,
-            com.legend.compiler.spec.SpecCompiler specs, ExecEnv env,
-            @com.legend.base.Nullable CanonRider rider,
-            java.util.function.@com.legend.base.Nullable BiFunction<TypedSpec,
-                    java.util.Set<String>, TypedSpec> hook) {
-        BarePlan b = planBare(value, letPrefix, specs, env, rider, hook);
-        if (b.answered() == null) {
-            // a relation the statement reads more than once, which the lowering writes once at the statement's head
-            // (WITH __let<n>, lowering.SharedRelations, 2026-11-04), written back where each read stands: database
-            // mode composes the side into a verdict statement of its own (VerdictSql), as a derived table or a wrapped
-            // select, and a WITH cannot sit there -- the corpus's database judge cast nine graph fetches' WITH to a
-            // SELECT (2026-11-06, CI on #81). The side's rows are the same; the host judge and the program's own
-            // statements keep the WITH.
-            b = new BarePlan(null, com.legend.sql.dialect.SharedRelationsInPlace.all().rewriteRoot(b.plan()), b.root(),
-                    b.declaredInfo(), b.env(), b.storeFree());
-        }
-        return planned(b, rider);
-    }
-
     /** The host judge's side on the plan path (the plan path program's step 6, 2026-10-18): planned exactly as
      *  the legacy host route prepared it -- no canon rider, the identity lane when
      *  {@code identity} asks, the plan's slots the typer's own (no wire reconciliation: the literal channel's label
@@ -754,15 +679,6 @@ public final class BodyDriver {
             com.legend.sql.SqlQuery plan, TypedSpec root,
             com.legend.compiler.element.type.@com.legend.base.Nullable ExprType declaredInfo,
             ExecEnv env, boolean storeFree) {
-    }
-
-    private static BarePlan planBare(TypedSpec value,
-            java.util.List<TypedSpec> letPrefix,
-            com.legend.compiler.spec.SpecCompiler specs, ExecEnv env,
-            @com.legend.base.Nullable CanonRider rider,
-            java.util.function.@com.legend.base.Nullable BiFunction<TypedSpec,
-                    java.util.Set<String>, TypedSpec> hook) {
-        return planStaged(com.legend.planner.BodyPlanner.sideBody(value, letPrefix, specs, env.plan(), hook), value, env, rider, false, false);
     }
 
     /** {@link #planBare} over a side already inlined, staged and resolved ({@code body}); {@code identityLane} the

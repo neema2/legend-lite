@@ -127,14 +127,6 @@ public final class CanonRider {
         return wrap == null ? -1 : wrap.literalIndex();
     }
 
-    /** F10 v1 — TRUE when the side's ONLY channel is the literal one
-     * (an Any-stamped or JSON-carried side): by construction its
-     * literal candidate is column 0; typed sides project bare
-     * candidates first, so their literal index is always &ge; 1. */
-    public boolean literalOnly() {
-        return wrap != null && wrap.literalIndex() == 0;
-    }
-
     /** The canon owner (or a non-SQL driver arm) records a decline. */
     public void decline(String reason) {
         this.wrap = null;

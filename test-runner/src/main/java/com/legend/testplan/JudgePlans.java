@@ -99,31 +99,11 @@ public final class JudgePlans {
                 env.target());
     }
 
-    /** {@code plan} with the definitions of the frames it references at its head -- the verdict batch's, in
-     *  database mode, where a let's relation is one CTE every statement of the body reads (leg 3.4 step 2); the
-     *  legacy executor attached them at its render ({@code BodyDriver.renderFor}), and a side's plan needs
-     *  them the same way (the plan path program's step 6, 2026-10-18: `//spec:corpus_h2`'s database pass found
-     *  660 row legs reading a frame that was not there). In host mode a frame is pasted, and the plan is its own. */
+    /** {@code plan} with the frames it references: in the host's mode a frame is pasted, and the plan is its own (the
+     *  verdict batch's CTEs at its head, the database judge's: deleted with the batch, the assert-as-product spike,
+     *  2026-12-07). */
     static SqlQuery withFrames(SqlQuery plan, BodyDriver.ExecEnv env) {
-        var batch = env.verdictBatch();
-        return batch == null ? plan : com.legend.sql.FrameCtes.attach(plan, batch.frames());
-    }
-
-    /** The database judge's statements as plans ({@link com.legend.testplan.VerdictBatch.Runner}): a verdict statement,
-     *  or a fused batch's, as a typed-rows plan of the verdict schema the batch runs as a verdict group (the seam
-     *  program's S2e, 2026-10-30; until then the batch asked this for the rows). */
-    static com.legend.testplan.VerdictBatch.Runner runner(BodyDriver.ExecEnv env) {
-        return new com.legend.testplan.VerdictBatch.Runner() {
-            @Override
-            public ExecutionPlan.Node plan(SqlQuery statement, Type.RelationType schema, ExecutionPlan.Target on) {
-                return rowsPlan(statement, schema, env.withTarget(on));
-            }
-
-            @Override
-            public boolean keyed(SqlQuery statement) {
-                return PlanMaker.readsGridReport(statement);
-            }
-        };
+        return plan;
     }
 
     /**
@@ -315,7 +295,7 @@ public final class JudgePlans {
             // a side that is a UNION ALL read in its branches' order, the order the database judge numbers it by
             // (2026-11-06, the final audit: the two judges read one order)
             case SCALAR, COLLECTION -> new PlannedSide(sideOf(rowsPlan(withFrames(
-                    VerdictSql.inBranchOrder(w.plan()), env), TypedRows.schema(info), env)),
+                    com.legend.lowering.SideOrdinal.inBranchOrder(w.plan()), env), TypedRows.schema(info), env)),
                     Kind.VALUES, w, null, root, null);
         };
     }
@@ -459,7 +439,7 @@ public final class JudgePlans {
         }
         // a grid that is a UNION ALL read in its branches' order, the order the database judge numbers it by
         // (2026-11-06, the final audit: the two judges read one order)
-        plan = VerdictSql.inBranchOrder(plan);
+        plan = com.legend.lowering.SideOrdinal.inBranchOrder(plan);
         // (no scan-order key: ScanOrder, which ordered a grid under assertion by its base table's row order, was
         // deleted by ruling 5 of 2026-12-05 -- a position read of unordered rows is refused in a test body, made
         // order-free at a compatibility door, OrderedAsserts)

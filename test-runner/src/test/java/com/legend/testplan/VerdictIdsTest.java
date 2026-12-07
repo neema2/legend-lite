@@ -51,7 +51,7 @@ class VerdictIdsTest {
             BodyDriver.ExecEnv env = BodyDriver.bodyEnv(typed, rt, Databases.dialect(Databases.PLATFORM), options.planning());
             TestDoor.Asserts asserts = switch (mode) {
                 case HOST -> HostAsserts.plan(typed, rt, env);
-                case DATABASE -> DatabaseAsserts.plan(typed, rt, env);
+                case DATABASE -> HostAsserts.plan(typed, rt, env, false, TestPlan.Judge.DATABASE);
                 case BOTH -> throw new IllegalStateException("BOTH is planned isolated");
             };
             assertNotNull(asserts, mode + ": the body's asserts planned");
