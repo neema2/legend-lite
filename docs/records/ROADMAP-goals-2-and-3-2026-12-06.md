@@ -37,6 +37,20 @@ The orchestrator keeps it. A step's state changes here in the commit that change
   invariant **1.6, the same answer on every run** (answers whose order Pure defines have an order in our SQL; target 0
   undefined), MariaDB's `zip` order its first case. A measure-only spike started for it.
 
+- **PR #159 (B1a) MERGED as 836bd31e** at the user's word (~03:00Z, "Merge it, agree with the 4"), pinned to its head
+  2eeb4f90: CI 56/56 green; every database lane and the heavy round clean on 442f2348 (the last commit only regenerates
+  the parser ratchet, +1). Its four items ruled: (1) the four edition-reads pins up by counting existing reads (64->70,
+  35->39, 29->31, 52->53); (2) N6's wording "execute: ..."; (3) the message form of `toOne` over a `[0..1]` operand
+  inside a store query at legend-engine's door answers NULL where legend-engine refuses: a FOLLOW-UP, to refuse by name;
+  (4) S384's wording accepted (applied in PlanStyle's PR).
+- **The venue-pass spike reported** (520d361a): one picking pass at the end of store resolution works (rosters, door
+  parity, PCT exact), but as built it reads the edition (breaks 2.1); the type facts must be recorded before store
+  resolution; a pick that deletes code must come before what refuses it. Recommendation: B1b's design with its six
+  picking sites replaced by one pass reading only the call's answers. F9a/F9b: not the pass's (untypeable callees, before
+  inlining). Put to the user as decision 11.
+- **PR #160 opened** (the Postgres fix, follow-ups 5c3 and 5c4), its lane round on its merge with main started.
+  PlanStyle: a fresh session merges main, applies S384, runs the final round; then its PR.
+
 ## What "done" means for each goal
 
 - **Goal 2 is done** when behaviour differs by who is asking (lite, legend-pure, legend-engine, a door, a harness) only at the allowed places, ruled once by the user, and nowhere else. The allowed places are the close-out plan's section 3:
