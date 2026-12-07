@@ -183,7 +183,10 @@ class PureRelationTextParityTest {
             throws Exception {
         List<String> text = new ArrayList<>();
         com.legend.Execution.run(com.legend.Compiler.query(com.legend.Compiler.compileModel(LaneFloor.model(model, c)),
-                                "|" + rel).inEdition(com.legend.compiler.spec.edition.Edition.PURE).withOptions(Lean.TEST_OPTIONS),
+                                "|" + rel).inEdition(com.legend.compiler.spec.edition.Edition.PURE).withOptions(Lean.TEST_OPTIONS)
+                        // the session's settings ride the connection's data since PlanStyle was deleted (2026-12-06):
+                        // the session opened on legend-engine's H2 settings, the plan declares the same
+                        .withConnectionData(PureText.ENGINE_CONNECTION_DATA),
                 StorelessRuntime.RUNTIME,
                 com.legend.exec.SessionSource.given(com.legend.testbackend.TestSessions.over(c)),
                 com.legend.exec.PlanSessions.of(com.legend.testbackend.TestSessions.over(c)),
