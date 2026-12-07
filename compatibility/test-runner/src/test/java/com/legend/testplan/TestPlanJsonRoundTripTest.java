@@ -6,8 +6,6 @@ package com.legend.testplan;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
-import com.legend.compat.EffectTexts;
-import com.legend.compat.RefereeLoad;
 import com.legend.executionplan.DatabaseType;
 import com.legend.executionplan.ExecutionPlan;
 import com.legend.compat.Appeal;
@@ -133,12 +131,11 @@ class TestPlanJsonRoundTripTest {
                 Map.of("fragment", "reason"));
         TestPlan.Verdicts group = new TestPlan.Verdicts(verdicts, null, null, roots, null);
         TestPlan.Branch branch = new TestPlan.Branch(constant(), List.of(), List.of());
-        Map<Integer, List<Extension>> byStep = new LinkedHashMap<>();
-        byStep.put(0, List.of(new EffectTexts(List.of(new EffectTexts.Statement("insert", false),
-                new EffectTexts.Statement("select", true))), refereeLoad()));
+        // (byStep, an effect's ledger texts and a seed's referee's copy by step: deleted with the ledger in the plan, the
+        // referee spike of 2026-12-07)
         // (byVerdict, the old SQL-text arm's appeals by number: deleted with them, the one-seam program's build 1,
         // 2026-12-04 -- the door's record rides its EdgeJudged, round-tripped among the judgments)
-        TestPlan plan = new TestPlan(List.of(), List.of(group, branch), TestPlan.Judge.DATABASE, byStep,
+        TestPlan plan = new TestPlan(List.of(), List.of(group, branch), TestPlan.Judge.DATABASE,
                 true, anyTarget(), new com.legend.testexecutionplan.BodyFacts(true, false, true, "FLAXEO", "meta::pure::functions::boolean::equal_Any_MANY__Any_MANY__Boolean_1_"));
 
         assertNull(TestPlanJson.roundTripDifference(plan));
@@ -223,19 +220,5 @@ class TestPlanJsonRoundTripTest {
                 List.of(new SideShape.Column("sum", "Integer", null)), true, false, 1, "[1]", false, true, false);
     }
 
-    /** A seed's referee's copy (B2b): a statement, the rows as a content blob, a file by its reference read by the
-     *  referee's own statements. */
-    private static RefereeLoad refereeLoad() {
-        com.legend.setup.LoadSteps rows = com.legend.setup.LoadSteps.blob(List.of("INSERT INTO T VALUES (1)"),
-                "T");
-        List<com.legend.executionplan.ExecutionPlan.LoadStep> steps = new java.util.ArrayList<>();
-        steps.add(new com.legend.executionplan.ExecutionPlan.LoadStep.Statement("create table t"));
-        steps.addAll(rows.steps());
-        steps.add(new com.legend.executionplan.ExecutionPlan.LoadStep.File(new com.legend.executionplan.DataRef(
-                com.legend.executionplan.DataRef.Namespace.RESOURCE, "people.csv", "0".repeat(64), 3,
-                com.legend.executionplan.DataRef.Csv.DEFAULT), new com.legend.executionplan.ExecutionPlan.LoadStep
-                .Delivery.Reads(List.of("SET @legend_csv = ?", "INSERT INTO T SELECT 1"), List.of(
-                "SET @legend_csv = NULL"), List.of()), 500));
-        return new RefereeLoad(steps, rows.content());
-    }
+    // (refereeLoad, a seed's referee's copy: deleted with it, the referee spike of 2026-12-07)
 }
