@@ -35,10 +35,6 @@ public final class EdgeCodec implements ExtensionCodec {
         switch (e) {
             // (an effect's ledger texts and a seed's referee's copy, the referee's ledger planned into the test plan:
             // deleted with the ledger, the referee spike of 2026-12-07)
-                o.put("steps", steps);
-                // the bundle inline, sorted by digest: the edge's data, one blob of inserts per table
-                o.put("content", new java.util.TreeMap<String, Object>(r.content()));
-            }
             // (an engine-text assert's appeal and its comparison, the old arm's records: deleted with the arm and the
             // hold, the one-seam program's build 1, 2026-12-04)
             case SqlTextAtTheDoor.Judged d -> {
