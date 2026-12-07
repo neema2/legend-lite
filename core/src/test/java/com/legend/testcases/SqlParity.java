@@ -27,6 +27,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Deque;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -1146,8 +1147,14 @@ public final class SqlParity {
                         : " (" + o.detail() + ")"));
             }
         }
+        // the cases' keys once: a scan of every case per ledger key was O(cases x ledger) with a regex per call, about 13 s of
+        // each #IQ lane's 100 (the CI clean sheet's profile B, 2026-12-07)
+        Set<String> caseKeys = new HashSet<>();
+        for (Case c : cases) {
+            caseKeys.add(key(c));
+        }
         for (String pinnedKey : ledger.keySet()) {
-            if (cases.stream().noneMatch(c -> key(c).equals(pinnedKey))) {
+            if (!caseKeys.contains(pinnedKey)) {
                 problems.add("GONE: " + pinnedKey + " is in the ledger and not in the corpus");
             }
         }
