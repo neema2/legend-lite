@@ -1504,12 +1504,12 @@ class OneSeamScoreboardTest {
             "hook com.legend.compiler.spec.typed.TypedPrinted$Print: PLACE PRESENTER at com.legend.testplan.JudgePlans",
             // (hook com.legend.error.ErrorRecord$Words: LAYER -- gone 2026-12-07, the one-seam goal's deletes build, item 1 (error-words-as-data): ErrorRecord.sentence() words lite's code directly and ErrorRecord.wrapped(sentence) places any code sentence in the frames and after the position, data; edge.PureMessages words legend-engine's and legend-pure's from the record's code and values; a shrink)
             "hook com.legend.result.ResultSink: LAYER",
-            "hook com.legend.server.LegendHttpServer$Mount: PLACE DOOR_INPUT at com.legend.server.LegendHttpServer",
-            "hook com.legend.server.LegendHttpServer$Routes: PLACE DOOR_INPUT at com.legend.server.LegendHttpServer",
+            "hook com.legend.server.LegendHttpServer$Mount: PLACE SERVER at com.legend.server.LegendHttpServer",
+            "hook com.legend.server.LegendHttpServer$Routes: PLACE SERVER at com.legend.server.LegendHttpServer",
             "hook com.legend.server.LiteV1Api$Models: PLACE DOOR_INPUT at com.legend.server.LiteV1Api",
             "hook com.legend.server.LiteV1Api$Runner: PLACE DOOR_INPUT at com.legend.server.LiteV1Api",
             "hook com.legend.server.LiteV1Planning$Runner: PLACE DOOR_INPUT at com.legend.server.LiteV1Api",
-            "hook com.legend.server.MountProvider: PLACE DOOR_INPUT at com.legend.server.LegendHttpServer",
+            "hook com.legend.server.MountProvider: PLACE SERVER at com.legend.server.LegendHttpServer",
             "hook com.legend.test.Audience: PLACE HARNESS at com.legend.test.PureTestRunner",
             "hook com.legend.testdatagen.TestDataPlanner$Queries: LAYER",
             "hook com.legend.testdatagen.TestDataPlanner$Views: LAYER",
@@ -1523,8 +1523,28 @@ class OneSeamScoreboardTest {
             "place DOOR_INPUT: POINT",
             "place HARNESS: POINT",
             "place PRESENTER: LAYER",
+            "place SERVER: POINT",
             "place TYPE_CHECKER: LAYER",
+            // 2026-12-07, build G2: the user, 2026-12-07 ~10:20Z, "Okay on the 6", to the one-seam map's six questions -- ruling 1 (the
+            // result writer's plumbing a product LAYER, the map's B3 and B4 sites still counted until their builds) and
+            // ruling 6 (SERVER, which doors a server serves, a place: the server's three hooks moved to it from
+            // DOOR_INPUT, and ruled there)
+            "ruled layer com.legend.result.ResultSink",
+            "ruled layer com.legend.result.ResultSink, still counted until its build: com.legend.testexec.SideShapes#host -> Batcher.end",
+            "ruled layer com.legend.result.ResultSink, still counted until its build: com.legend.testexec.SideShapes#host -> Batcher.row",
+            "ruled layer com.legend.result.ResultSink, still counted until its build: com.legend.testexec.SideShapes#host -> Batcher.start",
+            "ruled layer com.legend.result.ResultSink, still counted until its build: com.legend.testexec.SideShapes#host -> Output.writerFor",
+            "ruled layer com.legend.result.ResultSink, still counted until its build: com.legend.testexec.SideShapes$Cardinality#answers -> ResultSink.answers",
+            "ruled layer com.legend.result.ResultSink, still counted until its build: com.legend.testexec.SideShapes$Cardinality#batch -> ResultSink.batch",
+            "ruled layer com.legend.result.ResultSink, still counted until its build: com.legend.testexec.SideShapes$Cardinality#columns -> ResultSink.columns",
+            "ruled layer com.legend.result.ResultSink, still counted until its build: com.legend.testexec.SideShapes$Cardinality#end -> ResultSink.end",
+            "ruled layer com.legend.result.ResultSink, still counted until its build: com.legend.testexec.TestRunner#run -> SideShapes.host",
+            "ruled layer com.legend.result.ResultSink, still counted until its build: com.legend.testexec.TestRunner$Moved#columns -> Output.writerFor",
+            "ruled layer com.legend.result.ResultSink, still counted until its build: com.legend.testexec.TestRunner$Moved#columns -> ResultSink.columns",
             "ruled seam com.legend.compiler.spec.edition.EditionRows: com.legend.compiler.spec.edition.",
+            "ruled seam com.legend.server.LegendHttpServer$Mount: com.legend.server.LegendHttpServer",
+            "ruled seam com.legend.server.LegendHttpServer$Routes: com.legend.server.LegendHttpServer",
+            "ruled seam com.legend.server.MountProvider: com.legend.server.LegendHttpServer",
             "ruled seam com.legend.test.Audience: com.legend.test.PureTestRunner");
 
     /** M1: every hook type. */
@@ -1579,15 +1599,24 @@ class OneSeamScoreboardTest {
             // (com.legend.error.ErrorRecord$Words, c(15, 15, 15, 0, 15, 0, 0): gone 2026-12-07, the one-seam goal's deletes build, item 1 (error-words-as-data): ErrorRecord.sentence() words lite's code directly and ErrorRecord.wrapped(sentence) places any code sentence in the frames and after the position, data; edge.PureMessages words legend-engine's and legend-pure's from the record's code and values; a shrink)
             // 44 -> 42 (2026-12-06, PlanStyle deleted, the user's "agree on b - lets delete the code"; a shrink): the
             // styled overloads of Execution#run and #runOnProjectDatabases, each a caller of the writer, deleted
-            Map.entry("com.legend.result.ResultSink", c(42, 42, 42, 0, 42, 0, 0)),
-            Map.entry("com.legend.server.LegendHttpServer$Mount", c(1, 1, 1, 0, 0, 1, 2)),
+            // ruled 42 -> 11 (2026-12-07, build G2, ruling 1, the user, 2026-12-07 ~10:20Z, "Okay on the 6", to the one-seam map's six questions: the
+            // writer's plumbing a product LAYER, 31 sites reclassified; the 11 the map leaves to B3 and B4 still counted)
+            Map.entry("com.legend.result.ResultSink", c(42, 42, 11, 0, 42, 0, 0)),
+            // ruled 1 -> 0 (2026-12-07, build G2, ruling 6: SERVER a place, its one call reclassified, at the place)
+            Map.entry("com.legend.server.LegendHttpServer$Mount", c(1, 1, 0, 0, 0, 1, 2)),
             // 3 -> 2 raw, method level, ruled and at its place (2026-12-07, the one-seam goal's deletes build, item 3: the
             // server's read of the rawPath flag, ModuleHandler#handle, deleted with the flag; a shrink)
-            Map.entry("com.legend.server.LegendHttpServer$Routes", c(2, 2, 2, 0, 0, 2, 2)),
+            // 2 -> 1 raw, method level and at its place, ruled 2 -> 0, ways in 2 -> 0 (2026-12-07, build G2, ruling 6:
+            // the module's prefix is data, the key its mount names it by -- the call asking it deleted; its answer, the
+            // one call left, reclassified at the place SERVER)
+            Map.entry("com.legend.server.LegendHttpServer$Routes", c(1, 1, 0, 0, 0, 1, 0)),
             Map.entry("com.legend.server.LiteV1Api$Models", c(7, 7, 7, 1, 0, 3, 3)),
             Map.entry("com.legend.server.LiteV1Api$Runner", c(0, 0, 0, 0, 0, 0, 0)),
             Map.entry("com.legend.server.LiteV1Planning$Runner", c(2, 2, 2, 1, 0, 0, 0)),
-            Map.entry("com.legend.server.MountProvider", c(3, 3, 3, 0, 0, 3, 0)),
+            // 3 -> 1 raw, method level and at its place, ruled 3 -> 0 (2026-12-07, build G2, ruling 6: the provider asked
+            // once, engines(), for its mounts by name -- the two calls asking its name and its mount deleted; the one
+            // left reclassified at the place SERVER)
+            Map.entry("com.legend.server.MountProvider", c(1, 1, 0, 0, 0, 1, 0)),
             Map.entry("com.legend.test.Audience", c(4, 4, 0, 0, 0, 4, 0)),
             Map.entry("com.legend.testdatagen.TestDataPlanner$Queries", c(2, 2, 2, 0, 2, 0, 0)),
             Map.entry("com.legend.testdatagen.TestDataPlanner$Views", c(2, 2, 2, 0, 2, 0, 0)),
@@ -1625,9 +1654,13 @@ class OneSeamScoreboardTest {
     // landing train 1 (2026-12-07): the placement-pass build and the deletes build merged onto main with the backfill
     // build; the totals measured on the merged tree, both builds' shrinks together (deleted, no rise): ruled 137 -> 117,
     // raw 304 -> 284, method level 281 -> 261, layer 241 -> 222; counted 23 unchanged
-    static final int RULED_TOTAL = 117;
-    static final int RAW_TOTAL = 284;
-    static final int METHOD_TOTAL = 261;
+    // 2026-12-07, build G2 (rulings 1 and 6, the user, 2026-12-07 ~10:20Z, "Okay on the 6", to the one-seam map's six questions; deleted 3, reclassified
+    // 34): ruled 117 -> 80, raw 284 -> 281, method level 261 -> 258 -- deleted: Routes#prefix's call, MountProvider's two
+    // calls (its name and its mount, asked once now); reclassified: ResultSink's 31 plumbing sites (a LAYER), and the
+    // server's three calls left (the provider, the mount, a module's answer) at the place SERVER
+    static final int RULED_TOTAL = 80;
+    static final int RAW_TOTAL = 281;
+    static final int METHOD_TOTAL = 258;
     static final int COUNTED_TOTAL = 23;
     static final int LAYER_TOTAL = 222;
 
@@ -1705,8 +1738,13 @@ class OneSeamScoreboardTest {
             // the rows' history before it is the guard's branch's (claude/build-guard-f4703r, build-5.md), the
             // changes on main in docs/records/build-guard-pin-2026-12-06/BUILD.md
             Map.entry("AFTER_INLINING", 0),
-            Map.entry("DOOR_INPUT", 5),
-            Map.entry("HARNESS", 9));
+            // 5 -> 3 (2026-12-07, build G2, ruling 6, the user, 2026-12-07 ~10:20Z, "Okay on the 6", to the one-seam map's six questions: the server's
+            // hooks left DOOR_INPUT for the place SERVER, and their two ways in with them)
+            Map.entry("DOOR_INPUT", 3),
+            Map.entry("HARNESS", 9),
+            // new (2026-12-07, build G2, ruling 6, the same word: SERVER a place): the shipped server's two starts,
+            // edge.EdgeServer#loopback and #main, the ways into it the label brought from DOOR_INPUT (no new code)
+            Map.entry("SERVER", 2));
 
     /** M4: the "what am I" methods of the hook types, at the raw level (target: none but the edition rows' own, the
      *  ruled exception). */

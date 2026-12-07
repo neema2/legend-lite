@@ -202,11 +202,14 @@ class OneSeamLedgerTest {
             Map.entry("com.legend.server.LegendHttpServer$Mount", 1),
             // 3 -> 2 (2026-12-07, the one-seam goal's deletes build, item 3: the server's read of the rawPath flag deleted
             // with it; a shrink)
-            Map.entry("com.legend.server.LegendHttpServer$Routes", 2),
+            // 2 -> 1 (2026-12-07, build G2, ruling 6: a module's prefix is data, its mount's key; the call asking it deleted)
+            Map.entry("com.legend.server.LegendHttpServer$Routes", 1),
             Map.entry("com.legend.server.LiteV1Api$Models", 6),
             Map.entry("com.legend.server.LiteV1Api$Runner", 0),
             Map.entry("com.legend.server.LiteV1Planning$Runner", 2),
-            Map.entry("com.legend.server.MountProvider", 3),
+            // 3 -> 1 (2026-12-07, build G2, ruling 6: the provider asked once, engines(); its name and its mount, two
+            // calls, deleted)
+            Map.entry("com.legend.server.MountProvider", 1),
             // (com.legend.sql.SqlRewriter, 1: no longer a hook, 2026-12-04, the one-edition program's build 3, the user's ruling "Okay we can delete the second PlanGen" -- the edge's
             // classes that implemented it, legend-engine's in-list protocol and plan variables, deleted; the product's
             // rewriters keep it; a shrink)
