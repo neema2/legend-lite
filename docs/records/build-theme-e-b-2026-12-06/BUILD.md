@@ -117,3 +117,133 @@ The test edits (44 files) are call-site moves, with no expected answer changed:
 - `PlannerSurfaceTest`'s signature rows;
 - `DeclaredTextEditionsTest` types its call and reads it through `OutsideForms`;
 - the guards' pins and notes above.
+
+## The audit's fixes (2026-12-06/07, the orchestrator's independent audit of `dddeb7af`: land after fixes)
+
+**The guards, measured on the head:**
+- **The one-seam guard:** 140 / 4 / 22, unchanged by the fixes (raw 309, method level 286, layer 246, counted 23). An
+  intermediate form raised it, and was refused, not pinned: asking legend-pure's cross-type rule for the across-types
+  answer at a second place (`CrossTypeRule` 38 -> 39, `EditionRows` 142 -> 143). Both asks go through one helper,
+  `OutsideAStoreQuery.puresAcross`.
+- **The edition-reads ledgers:** core 64, system 53, unchanged. An intermediate form read the program's flags at a
+  second place (`SpecCompiler -> OfTheDatabase.flagsOf` 1 -> 2), refused; one helper, `SpecCompiler.ownFlags`.
+- **The zero rule:** tightened (S3) and green, over the core's jars and the system's.
+- **New:** `ArchitectureTest.theCallsAnswersAreReadByTheirReadersAlone` (N1), green over both.
+- **The comparison code** (`OneEqualityLedgerTest`): 13,857 -> 13,856, a shrink pinned down. `EqualityClasses`' private
+  comparison check is folded into `comparisonOf`; an intermediate form was 12 lines over and was refused.
+- **The core's contract with the test runner:** count 9 1,394, count 5's doors 255, unchanged.
+- **Main code of the fixes:** +292 -99 lines. Tests, tools and build: +230 -20.
+
+**The round on the head: all green.**
+- 55 of 55 on the fixes' first full form, but for the guards' moves above.
+- Then on the head:
+  - the three guard targets;
+  - 51 of 51 of `//core:core_tests`, `//core:core_edge_tests`, `//compatibility/test-runner:tests`,
+    `//test-runner:runner_tests`, both roster suites (all eight roster files EXACT) and PCT channel B on DuckDB (its
+    five suites).
+
+
+### Answers that move, for the user
+
+1. **legend-engine's execution flags on an execute's context now change that execute's query (MUST-FIX 1).** The flags
+   are those an `execute(f, m, r, ^ExecutionOptionContext(executionOptions = ^FeatureFlagOption(flags = ...)), ext)`
+   writes. This is a fix of a defect `main` and B1a already had, not a repair:
+   - On B1a (`3e634e78`), the planner read an execute's context flags off the frame it built (`BodyPlanner.featuresOf`,
+     `env.frame()`). A temporary print, never committed, showed the frame was never set where the flags were merged
+     on legend-engine's test door, so the flags were dropped: "no frame" in all 12 merges, never a frame.
+   - Two shapes were measured: a body whose statement is the execute, and a let bound to the execute's result.
+   - `main` (`0d595e79`) has the same code there: no change to `BodyPlanner`, `ProductStatements`, `FramePlanner` or
+     `ExecuteChainAssembly` between `main` and B1a. Measured by the code, not run.
+   - Now the type-checker reads the context where it types the execute, bound through the body's lets, the query a let
+     binds included, and writes the flagged functions on the calls of that execute's query
+     (`OutsideAStoreQuery.written`, `ExecutionContext.contextFeatures`).
+   - **What moves:**
+     - `CORRECT_SQL_SUBSTRING_INDEXING` on the context makes legend-engine's `substring` in that execute's query its
+       corrected `substr`;
+     - `LEGACY_SQL_NULL_UNSAFE_EQUALS` makes its equality the database's plain `=`;
+     - a flag nothing consumes (`VARIANT_TYPE_AS_INPUT`, `USE_DB_NATIVE_IMPLICIT_NULL_ORDERING`) is refused by name.
+   - **How many tests move: none.** Both roster suites are EXACT and PCT channel B is green. No test of the corpus's,
+     PCT's or the core's writes an `ExecutionOptionContext` (the only text that names one is in main code and the
+     prelude).
+   - Pinned by `EngineTestsStyleTest.aFlagOnAnExecutesContextChangesItsQuerysCalls` (three shapes: the statement, a let
+     of the result, a let of the query) and `anUnconsumedFlagOnAnExecutesContextIsRefusedByName`. Both are RED on
+     `dddeb7af` and on `3e634e78`, and GREEN here.
+2. **A new refusal (S2's residue).** An execute inside a function's body whose context names a flag nothing consumes is
+   refused by name when that body is typed, which the model check (`compilation/compile`) does for every body. Before,
+   it was refused only if a planned query reached the body. A body's own `withFeatureFlags` is no longer read at all
+   (S1), so it never refuses anything there.
+
+### What was fixed
+
+- **MUST-FIX 2: a comparison in a generic body, outside a store query, answered as legend-pure answers it by the call's
+  types.**
+  - The type-checker writes legend-pure's answer across types on the call (`TypedNativeCall.Outside.acrossTypes`: false,
+    or -1), asked of legend-pure's cross-type rule where it chooses the call.
+  - The place where code is placed outside a store query (`compiler.spec.OutsideForms`, moved from
+    `compiler.spec.typed`, given the model) finishes it once the types are the call's: where `EqualityClasses.crossing`
+    finds two types, the answer; otherwise the call.
+  - `EqualityClasses` reads types alone. No new hook, flag or edition read outside the type-checker.
+  - `same(1, 1.0)` is false again, as on B1a; on `dddeb7af` it was `SELECT 1 = CAST(1.0 AS DOUBLE PRECISION)`, true.
+  - Pinned by `PureMeaningEngineTest.aComparisonInAGenericBodyOutsideAStore_legendPuresAnswerByTheCallsTypes`, five
+    calls: `same(1, 1.0)`, `same(1, 'a')`, `same(2, 2)`, `has([1, 2], 2.0)`, `at([1, 2], 2.0)`. RED on `dddeb7af`,
+    GREEN on `3e634e78` and here.
+- **S1, the flags' scope:** the program's flags are those its own statements write (`withFeatureFlags` in the door's
+  query), as before B1b. A function's body is under the program's flags alone; its own `withFeatureFlags` is not read.
+- **S2, where the refusal fires:** a program's unconsumed flag is refused where the door types the query. A function
+  body's `withFeatureFlags` refuses nothing. The one residue is above.
+- **S3, the zero rule tightened:**
+  - No main class depends on `compiler.spec.edition` but its own package, the type-checker's four readers (`SpecCompiler`,
+    `Typer`, `CastChecker`, `GenerateTestDataChecker`; `THE_TYPE_CHECKERS_READERS`) and the 10 seams.
+  - The inliner, the chain assembly, the result splice and the typed tree are inside the rule now; none of them reads
+    the edition.
+- **S4, a missing answer refused by name:**
+  - Every call an edition chose carries an answer outside a store query, `SAME` written where it is the call itself.
+  - A chosen call that reaches the place where code is placed with no answer (one built after the type-checker's last
+    pass) is refused by name (`TypedNativeCall.outsideAStoreQuery`). Before, it read as "the same".
+  - A call no edition chose carries no record, and is itself.
+- **N4, the spec compiler's mutable flags, bounded:**
+  - A spec compiler is made per query (`TypedQuery`'s constructor, `inEdition`, `inEditions`), shared only by that
+    query's own rewrites (`withBody`, `withOptions`), and the model check makes its own (`Compiler.bodyFailures`).
+  - No held model, server or cache keeps one, so one program's flags cannot reach another's.
+  - The set is final and filled once (`typeQueryBodyMarked`); a second program's different flags are refused by name.
+  - Not removed: knowing the flags before the first body is typed needs a second reader of the protocol tree, or
+    typing the query twice.
+- **N5:** the equality function a body's plan names is fixed where the spec compiler is made
+  (`SpecCompiler.equalityFunction`, a final field), the type-checker's choice in the admitted edition, no longer read
+  off the edition after typing.
+
+### The nits
+
+- **N1:** the call's answers (`outsideAnswer`, `acrossTypesAnswer`, `byDatabase`) are read only by their readers:
+  `OutsideForms`, `planner.DatabaseSettled` and the type-checker's pass that writes them. This is held by a new rule,
+  `ArchitectureTest.theCallsAnswersAreReadByTheirReadersAlone`, also run over the system's jars.
+- **N2:** the edition-reads ledger's two new rows, both the type-checker's own:
+  - `compiler.spec.SpecCompiler -> compiler.spec.edition.OutsideAStoreQuery.written`, the last pass that writes the
+    answers;
+  - `compiler.spec.SpecCompiler -> compiler.spec.edition.OfTheDatabase.flagsOf`, the program's flags.
+
+  They go to the user with the PR.
+- **N3:** PCT's `RouteAudience` counts each door's cases, the flag half gone with the flags; the ENGINE lane's check
+  reads the door alone.
+
+### The cheap checks
+
+- (a) `LitesCodeWritesNoEditionAnswerTest`: typing lite's programs (13 query shapes the core's tests use, and the
+  functions they reach) writes no outside answer and no answer by database on any call.
+- (b) **The stress corpus's compile timings**, `bazel run //core:compile_latency -- --corpus stress --passes 3`, 6,087
+  cases, B1a (`3e634e78`) against this head. The sums are in milliseconds, over each case's last pass:
+
+  | Run | total | names | type | lower | render | total p50 / p95 |
+  |---|---|---|---|---|---|---|
+  | B1a | 8,315 | 448 | 396 | 7,105 | 365 | 1.08 / 2.98 |
+  | this head, the run beside B1a's | 8,534 | 450 | 447 | 7,254 | 383 | 1.10 / 3.04 |
+  | this head, two earlier runs | 9,353 / 9,406 | 483 / 506 | 544 / 499 | 7,917 / 7,999 | 409 / 402 | 1.23 / 1.19 |
+
+  - Measured beside each other, the head is 2.6% slower in all, and 13% slower in typing (+51 ms over 6,087 cases).
+    That is the type-checker's new last pass, which writes the answers outside a store query and by database.
+  - The machine's own drift between runs is about 12%: the two earlier runs of the same head against the run beside
+    B1a's. So only the order of the typing stage's cost is measured, not its exact size.
+  - The failures and skips are the same on both, 25 kinds.
+  - The tool had refused every service since B1a: its services are typed in legend-engine's edition, whose rows the
+    edge installs, and the edge was not on its classpath. It is a manual tool, which no round runs. It is given the
+    edge here (`core/BUILD.bazel`), and B1a's run used the same one-line change, never committed there.
