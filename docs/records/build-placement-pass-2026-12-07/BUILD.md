@@ -242,3 +242,142 @@ construction, proven by a guard.
 - **What the run-time check does not cover.** The mark is still binary, so a mark dropped by code OUTSIDE the guarded
   packages (the type-checker's own rewrites run before placing, so they cannot drop one) would not be seen at run time.
   The guard covers every package between the placing places and the pass.
+
+## The audit's fixes (2026-12-07, a second session)
+
+The independent audit at `d00e9322` (`docs/records/audits/PLACEMENT-PASS-build-audit-d00e9322.md` on
+`claude/c07-wip-z7trsb`) found one blocker and five should-fixes; verdict "land after fixes". Each finding below, what
+was done and its test. A test is RED on `d00e9322`'s code and GREEN after, where one could be written; where the
+audit's own scenario does not reach the defect in lite, the test asks the defect where it happens, and that is said.
+
+### The numbers
+
+- **Scoreboard** (`OneSeamScoreboardTest`): ruled **163 -> 162, deleted 1, reclassified 0** (main 166: deleted 4 in
+  all); raw 316 -> 312, method level 313 -> 309, layer 253 -> 249, counted 23; flags 4 -> 4.
+- **`OneSeamLedgerTest`**: `EditionRows` **29 measured on the build -> 25** (main's pin 26, pinned DOWN 26 -> 25);
+  `CrossTypeRule` **11 -> 10** (= main's pin).
+- **`CrossTypeRule` calls**: raw 40 -> 39, method level and ruled 37 -> 36, layer 40 -> 39. **`EditionRows` calls**:
+  146 -> 143.
+- **Chain ends**: no new one. The build's `OutsideAStoreQuery#call` is private; the pass decides through
+  `OutsideAStoreQuery#node`, main's own row, restored.
+- **Edition-reads ledger** (2.5): the build's move was 6 -> 2 placement rows. Read again against main: deleted 5
+  (the five deciding calls), added 1 (`StoreResolver -> EditionPass.settle`), and the build's `EditionPass` carrier
+  counted besides. These fixes add no read and delete none: they **reclassify 8 rows (9 calls)** that the edition
+  package's exemption hid, the pass's own reads, now counted as the ruled place.
+- **Every pin moved, down only**: `EditionRows` 26 -> 25 (ledger), 146 -> 143 (scoreboard); `CrossTypeRule` 40 -> 39 /
+  37 -> 36; scoreboard totals as above; `StepAfterInlining.java` out of the planner's closed register (the class deleted).
+- **Main code**: against main `836bd31e` +843 -381 (the build alone was +631 -196); these fixes against `d00e9322`
+  +386 -359, **net +27** (the refusal moved whole from `planner.StepAfterInlining`, deleted, into
+  `compiler.spec.NoValueOfTheCores`; the pass's second reading of the execute flags deleted; the duplicated cross-type and
+  slice decisions deleted).
+
+### BLOCKER 1: a membership's EXISTS lost the membership's mark
+
+- **Done.** The equality a membership stands for inside the EXISTS it becomes carries the membership's mark
+  (`Substitution` in-subquery and `rewriteMembershipExists`: `placedAs(membership)`), and so does the `isNotEmpty` that
+  wraps it. Every other call made from a code call now carries it too: `CorrelatedSubselects`' reducer,
+  `TemporalFrame`'s adjust swap, `ChainNormalizer`'s `last` -> `first`, `StoreResolver.classExtentCount`'s size, and
+  the wrappers that stand for a code call (`tdsContains`' two `isNotEmpty`s, the empty-leaf rewrite's `and` and
+  `isNotEmpty`, the exists fold).
+- **Test.** `PureMeaningEngineTest.aMembershipPlacedOutsideAStoreQuery_itsExistsEqualityIsPlacedWithIt`: a membership
+  over a to-many navigation, placed outside as the resolver's placing marks mapping code, planned at legend-engine's
+  door. RED on `d00e9322` (`"t1".ID = CAST(1.0 AS DOUBLE PRECISION)` in the EXISTS), GREEN after (no comparison with
+  1.0: legend-pure's answer across types).
+- **The audit's end-to-end scenario does not reach the rewrite in lite.** Run on `d00e9322`: a model-to-model
+  property `$src.firms.id->contains(1.0)` over an association is not bound ("not mapped"); over a class-mapped
+  navigation, a graph fetch takes the scalar-subquery route and answers `false` on both builds (the pass decides it); a
+  projection stops at the resolver's undemanded-navigation wall on both. No answer moved.
+
+### SHOULD-FIX 2: kept lets skipped the pass
+
+- **Done.** The lets kept for later reads go through the one pass with the statements (`StoreResolver.resolve`: the
+  kept lets prepended as lets, decided, written back to the map the planner seeds from; still one call of
+  `EditionPass.settle`). `SeedableLets` checks placement (`Venue.assertPlaced`) before its probe, so a placement bug is
+  thrown, never swallowed as "not seedable"; the probe's catch is unchanged and covers lowering alone.
+- **Test.** `PureMeaningEngineTest.aValueLetAGraphFetchReads_isDecidedAndSeeded` (the audit's scenario): RED on
+  `d00e9322` (`UnfoldableRef: <whole variable>`, the unseeded-let wall), GREEN after (`legalName: "ab"`).
+
+### SHOULD-FIX 3: placedAlike walked into placed code
+
+- **Done.** `OutsideAStoreQuery.all` (now private, `placedAlike`'s means) leaves a call or slice already placed outside
+  as it is, its code included.
+- **Test.** `PureMeaningEngineTest.aComputedFunctionValueHoldingAnEarlierLetsPlacedCode_isPlacedAlike`, asked of
+  `placedAlike` itself: RED on `d00e9322`, GREEN after. The audit's scenario (`->at(0)` of a written list) is folded to
+  the lambda, code alone, and is admitted on both builds; a computed function value that reaches `placedAlike`
+  (`->reverse()->at(0)`) is now admitted and then stops at the lowering's `TypedEval` wall, as it would on main (lite
+  lowers no evaluation of a computed function value).
+
+### SHOULD-FIX 4: the one refusal on every road; invariant 7
+
+- **Done.** The refusal walk moved from `planner.StepAfterInlining` (deleted) to `compiler.spec.NoValueOfTheCores`
+  (`refused`, with the one predicate and the plan-execute predicate `executedPlan`/`executedBuild`, which
+  `FramePlanner` now reads). It runs at the end of every top-level `StoreResolver.resolve`, after the pass: every road
+  that resolves (the product's statements, the judged sides, `PlanAllocations.activityLite`, `Compiler.lowerResolved`).
+  Its two callers in the planner are deleted. `ChainNormalizer.normalize`, `runtimeIfsAsUnions`, `SubQueryLift.lift`
+  and the pass check the predicate first and do not descend. So no `TypedGetAll` or `TypedUserCall` inside such a call
+  survives phase H on any road: the call is refused before the statement leaves resolution.
+- **Nested resolutions** (`ClassSources`' `~func` pipeline, `SubQueryLift`'s three) call `resolveNested`, which runs
+  neither the pass nor the refusal: what they resolve is spliced into the outer statement, which the pass and the
+  refusal walk whole, once (the NIT's "is it needed": no).
+- **`BodyPlanner:320`** deleted: every body `prepare` sees is resolved, and resolution refuses such a root.
+  **`FramePlanner:136`** stays, live: an execute whose plan is no build the refusal can read (a parameter, say) is
+  refused where its chain is planned.
+- **Tests.** `PlanHandleAtACompatibilityDoorTest` (the thrower is now `NoValueOfTheCores`; every sentence unchanged),
+  `PureMeaningEngineTest.aUsersPlanTextCallIsRefusedByName_asLegendEngineRefusesIt`, `FrameBoundaryTest`.
+
+### SHOULD-FIX 5: the duplication deleted, no pin up
+
+- One `inBody` call and one `puresCrossTypes()` read in `acrossTypesAsPure`; `puresCrossTypes` reads through
+  `crossTypes(Edition.PURE)`, the existing reader; the pass decides calls and slices through `OutsideAStoreQuery.node`.
+  Numbers above.
+
+### SHOULD-FIX 6: the guards say what is true
+
+- **Marks kept.** A decided call or slice keeps its mark, marked decided (`TypedNativeCall.Placed.decided`,
+  `TypedSlice.Placed.SETTLED`); `meaning()` keeps it; the escape check refuses only an undecided mark; a later pass
+  never decides a decided call again.
+- **`NoDefaultPlacementTest`**: no slice constructor at all in the guarded classes (`TypedSlice.rebuilt` carries the
+  slice's mark); `mintedInside` only at the 43 listed sites, each with its reason in `MINTED_INSIDE`, a mint carried by
+  `placedAs` in its method not listed; every rebuild keeps the mark (`everyRebuildKeepsTheMark`). Bites: a guessed
+  canonical slice and an unlisted mint from a call (the blocker's shape), `PlantedDefaultPlacement`.
+- **`NoEditionAfterTheTypeCheckerTest`** sees a read one call away (`theGuardBitesAReadOneCallAway`). It finds one:
+  `OutsideAStoreQuery -> EditionRules.puresCrossTypes`, which reads `Edition.PURE` (Pure's cross-type rule outside a
+  store query; on main since before the build as `EditionRules.crossTypes(Edition.PURE)`, renamed by it). **The
+  orchestrator's ruling (a), 2026-12-07:** the guard reads its one exception from a list (`RULED`), which stays EMPTY
+  until the user rules; until then the guard is RED on that row alone, by design. Not pinned up.
+- **The function-keyed alternative, estimated (nothing built).** The type-checker, where it writes legend-engine's
+  in-place comparison, would write a function whose meaning outside a store query is fixed: legend-engine's row's
+  `outsideFunctions` would map each in-place comparison to a comparison function whose answer across types is
+  legend-pure's, held as a fact of that function in the core (the answer kinds: an equality false where a side is never
+  empty, a membership false, an index -1, an ordering by its numbers; today `edge.PureCrossTypes.answer`, about 45
+  lines, would move to the core and the edge's rule read it, so it is written once). The pass then reads the function
+  alone, through `puresOwn`. Touched: `builtin.Comparisons` (the outside functions, one per kind, and their signatures
+  in the catalogue), `edge.EngineEditionRows` (`outsideFunctions` rows), `edge.PureCrossTypes` (delegates),
+  `OutsideAStoreQuery` (`inPlaceAsWritten` and the cross-type branch deleted), `EditionRules.puresCrossTypes` (deleted),
+  one new core class for the answer. Roughly +100 -75 lines. Pins: `EditionRows` 25 -> 24, `CrossTypeRule` 10 -> 9 (raw
+  39 -> 38), this guard 1 -> 0, the edition-reads ledger's pass rows 8 -> 6; the catalogue's function counts up by the
+  new functions (a signature census, not a seam). Its risk: the generic body (`t::same(a: Any, b: Any)`), typed against
+  `Any`, must still reach the answer by the types at the call, which the pass reads off the operands as it does now.
+- **`EditionReadsLedgerTest`** counts the pass's own reads (`THE_PASS`): 8 rows, reclassified.
+
+### NITs
+
+- **Flags read once.** The pass no longer reads an execute's context argument or the lets it runs: the chain's
+  assembly folds the context's flags into the execute's frame (`ExecutionContext.withExecutionContext`), and the pass
+  reads the frame. `EngineTestsStyleTest`'s flag tests pass. `ExecutionContext.contextFeatures` deleted.
+- **Nested resolves**: see SHOULD-FIX 4.
+- **`OrderedAsserts.refuse` before S427**: kept as the build has it. Main's order needs a refusal before store
+  resolution, which ruling (a) deleted (one refusal, after the pass). A body holding both an unordered assert and a plan
+  text now gets the order rule's sentence; both are refusals by name.
+- **Marks outside equality**: checked. `aggReads` is an `IdentityHashMap` (no merge by content);
+  `StackBuilder`'s `seen` sets hold route conditions from mapping joins, minted inside, never marked. No merge of an
+  inside and an outside call; nothing changed.
+- **Stale texts**: `EngineTestsStyleTest`'s DisplayName, `Venue`'s javadoc, `ExecutionContext`'s orphaned javadoc,
+  `OutsideAStoreQuery`'s class javadoc.
+- **The build's answer-asserting tests on main**: see the final round below.
+- **CI's per-push run on `d00e9322`** (the orchestrator, 2026-12-07: 615 targets, 611 pass): the parser corpus read
+  `LitesCodeWritesNoEditionAnswerTest`'s model as four snippets, each refused (a new class, GRAMMAR-REFUSAL-nullmsg=4):
+  written as one text block, as B1a did for `EngineToOneOfNothingTest`, and `PureMeaningEngineTest`'s new model too;
+  the class is gone and `own_corpus.matched` rose 3457 -> 3460 (a floor rising, the user's standing word). And
+  `//core:compile_latency` had taken `:edge` into its deps, so the product's test closure reached the edge
+  (`edge_separation_closure_test`, A5): back to main's deps; the speed measure adds the edge locally, uncommitted.
