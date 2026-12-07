@@ -319,3 +319,53 @@ new mechanism.**
 - **A mixed list `[cond, e, a]` does not work either.** It is typed `Any`, which is not written. It would also flatten
   a many-valued side, so the boundaries between the values are lost.
 - **A relation built from computed cells has no Pure constructor.** A relation literal holds literal cells only.
+
+## 9. Addendum: one statement per assert answering (condition, expected, actual), the tuple variant
+
+**Asked** (the user's question, relayed by the orchestrator): "Why don't we send 1 statement per assert that does all
+three?" One row per assert would serve both judges. The database judge reads the Boolean; the host judge compares the
+two values in Java.
+
+**1. Can the product plan it today? No. It needs a product feature, so this part stopped here and nothing was built.**
+Each Pure form that could carry one row was checked against the product as it stands:
+
+| Form | Today |
+|---|---|
+| An instance of a class, or a `Pair` | Not written: `HostSides.writable` admits only primitives, precision Decimals, enumerations and relations. The product answers an instance as rows of its properties, not as one value (the audits' causes D and E). |
+| A list `[cond, e, a]` | Typed `Any[*]`, not written. It would also flatten a many-valued side, so the boundaries between the values are lost. |
+| A relation literal | Holds literal cells only. Pure has no constructor of a relation from computed cells. |
+| `extend` over a one-row relation, each column a computed side | Not probed. A relation's columns are scalar, so a list side would need a list-typed column. |
+
+**What it would need, for the user.** A core builder (`AssertConditions`) of the one-row form, which is a new member of
+the core contract (count 9). The product would also have to answer a row of mixed typed values, a list included, as
+one value. That means either admitting a carrier or instance type to the written road, or list-typed relation columns.
+
+**2. Which shapes would fit one row.** An uncommitted probe on the PCT B lite suites read each database-judge assert's
+widest value side, measured at the plan's result shape:
+
+| Suite | Scalar | List | Table (relation, objects or several columns) |
+|---|---|---|---|
+| Essential | 688 | 70 | 49 |
+| Grammar | 436 | 37 | 13 |
+| Relation | 383 | 2 | 0 (its grid asserts are refused, TdsEquivalent) |
+| Standard | 638 | 3 | 32 |
+| Unclassified | 112 | 5 | 5 |
+| **Total** | **2,257 (91%)** | **117 (5%)** | **99 (4%)** |
+
+The 99 table asserts are of the families EQUALS (92), EMPTY (6) and EQ (1). Some may be lists or objects that the plan
+answers in a relation's shape. The probe reads only the shape, so it cannot tell those apart.
+
+**3. A raise inside the one statement.** The same blocker as section 8. Exec's exception (b) reads a branch's condition
+unguarded and has no "raised" arm. Running the sides' reads in order after a raise would be a change to (b). The four
+BigNumber tests cannot keep their ledger without it.
+
+**4. Numbers.**
+
+- **The tuple variant cannot be measured:** it cannot be built without the product feature above.
+- **The lazy variant** was measured as a projection only (section 8). It is not built, so its wall time is not
+  measured.
+- **Under BOTH, the lazy plan sends condition + host reads.** The host's value reads stay in every case, so it saves
+  only the database judge's own value reads, about 3,580 statements. The judge-statement ratchet does not move.
+- **The tuple would save the most.** It would cut each assert to one statement for both judges. For the 91% of asserts
+  with scalar sides, the arithmetic says PCT B's judge statements would fall from about 6,016 to about 2,500, near the
+  base's 2,636. That figure is an estimate, not a measurement.
