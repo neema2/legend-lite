@@ -216,9 +216,9 @@ class CoreContractLedgerTest {
     // ProductStatements#handleRefused and Prepared$Handle#type() out -- the side's planner (SidePlanner#staged, already
     // in the contract) refuses a handle itself, so the test runner no longer reaches the refusal or reads the handle's
     // type (760f9513 had raised this pin 1,399 -> 1,400 for that reach without the user's word)
-    // landing train 1 (2026-12-07): the backfill build merged onto main; the number is measured on the
+    // 1,395 -> 1,393 (2026-12-07, landing train 1: the backfill build merged onto main; measured on the
     // merged tree, both shrinks together)
-    static final int CONTRACT_MEMBERS = 1395;
+    static final int CONTRACT_MEMBERS = 1393;
 
     /** Count 5's public face: the core's test-only units the test runner and compatibility call directly. Measured
      *  2026-11-30, as above: 240 (of 442 test-only units in all: the count 5 research's 769, less the collector's and

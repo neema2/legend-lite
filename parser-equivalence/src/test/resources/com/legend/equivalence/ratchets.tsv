@@ -75,5 +75,6 @@
 # own_corpus.matched 3450 -> 3456 (2026-12-06, A1's both-judges build, measured by //parser-equivalence:update_ratchets): ServiceTestUnjudgedAssertionTest's model (local::P, DB, M, Conn, RT, S); a floor rising, the user's standing word of 2026-11-24 ("parser bumps are always okay"); UP)
 # own_corpus.matched 3456 -> 3457 (2026-12-07, B1a of the one-edition program, measured by //parser-equivalence:update_ratchets): EngineToOneOfNothingTest's model (t::DB, its classes, mapping, connection and runtime, one text block); a floor rising, the user's standing word of 2026-11-24 ("parser bumps are always okay"); UP)
 # own_corpus.matched 3457 -> 3463 (2026-12-07, the goal-1 fallbacks build, merged with main's B1a; measured by CI's parser_parity lane on the PR's merge commit, 3463): six elements of its new tests' models joined and matched, none stopped matching -- CatalogListsUncompiledClassTest's two snippets (t::Db, t::M; t::B, t::A) and UpstreamPrintsTest's REFUSED_HELPER_MODEL (t::bad, t::check); a floor rising, the user's standing word of 2026-11-24 ("parser bumps are always okay"); UP)
+# own_corpus.matched 3463 -> 3464 (2026-12-07, landing train 1: the backfill build merged onto main, measured by //parser-equivalence:update_ratchets on the merged tree): the backfill's TestDoorTest ###Pure function x::rt(), one element (the handle refusal's test; 3457 -> 3458 on its own branch); a floor rising, the user's standing word of 2026-11-24 ("parser bumps are always okay"); UP)
 mutation.deck	950
-own_corpus.matched	3463
+own_corpus.matched	3464

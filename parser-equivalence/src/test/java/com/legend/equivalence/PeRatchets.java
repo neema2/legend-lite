@@ -306,7 +306,7 @@ public final class PeRatchets {
                     + " joined and matched, none stopped matching -- CatalogListsUncompiledClassTest's two snippets (t::Db,"
                     + " t::M; t::B, t::A) and UpstreamPrintsTest's REFUSED_HELPER_MODEL (t::bad, t::check); a floor rising,"
                     + " the user's standing word of 2026-11-24 (\"parser bumps are always okay\"); UP)",
-            "own_corpus.matched 3463 -> (measured next) (2026-12-07, landing train 1: the backfill build merged onto main, measured by"
+            "own_corpus.matched 3463 -> 3464 (2026-12-07, landing train 1: the backfill build merged onto main, measured by"
                     + " //parser-equivalence:update_ratchets on the merged tree): the backfill's TestDoorTest ###Pure"
                     + " function x::rt(), one element (the handle refusal's test; 3457 -> 3458 on its own branch); a floor"
                     + " rising, the user's standing word of 2026-11-24 (\"parser bumps are always okay\"); UP)");
