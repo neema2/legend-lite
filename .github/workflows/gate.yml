@@ -17,7 +17,7 @@
 name: gates
 on:
   push:
-    branches: [main]
+    branches: [main, claude/ci-step3-trial]
     # Prose cannot change a gate's verdict, and a lane costs runner minutes — a
     # documentation commit must not spend them.
     paths-ignore:
@@ -105,7 +105,7 @@ jobs:
       runs-on: ubuntu-24.04
       platform: linux
       linux-only-tests: ${{ inputs.linux_only_tests || 'ci-policy' }}
-      gates: ${{ inputs.gates }}
+      gates: ${{ inputs.gates || (github.ref == 'refs/heads/claude/ci-step3-trial' && 'pct_duckdb,core,pct_h2') || '' }}
 
   macos:
     # macos-14 and later are arm64. Pinned rather than -latest so a runner
@@ -114,7 +114,7 @@ jobs:
     # brownouts and cut capacity; every macOS job queued with no runner and was cancelled from 2026-11-01. macos-15 is
     # arm64 too, the architecture the rosters and goldens were minted on.
     needs: [when]
-    if: ${{ needs.when.outputs.run == 'true' && (github.event_name != 'workflow_dispatch' || inputs.platforms == 'all' || inputs.platforms == 'macos') }}
+    if: ${{ needs.when.outputs.run == 'true' && (github.event_name != 'workflow_dispatch' || inputs.platforms == 'all' || inputs.platforms == 'macos') && github.ref != 'refs/heads/claude/ci-step3-trial' }}
     uses: ./.github/workflows/gates-run.yml
     # the repository's secrets reach the called workflow (BUILDBUDDY_API_KEY, the remote cache: L1e)
     secrets: inherit
@@ -128,7 +128,7 @@ jobs:
 
   windows:
     needs: [when]
-    if: ${{ needs.when.outputs.run == 'true' && (github.event_name != 'workflow_dispatch' || inputs.platforms == 'all' || inputs.platforms == 'windows') }}
+    if: ${{ needs.when.outputs.run == 'true' && (github.event_name != 'workflow_dispatch' || inputs.platforms == 'all' || inputs.platforms == 'windows') && github.ref != 'refs/heads/claude/ci-step3-trial' }}
     uses: ./.github/workflows/gates-run.yml
     # the repository's secrets reach the called workflow (BUILDBUDDY_API_KEY, the remote cache: L1e)
     secrets: inherit
@@ -143,7 +143,7 @@ jobs:
   # does not happen on real hardware (run 37139357779). The warehouse lane only.
   linux-arm:
     needs: [when]
-    if: ${{ needs.when.outputs.run == 'true' && (github.event_name != 'workflow_dispatch' || inputs.platforms == 'all' || inputs.platforms == 'linux-arm') }}
+    if: ${{ needs.when.outputs.run == 'true' && (github.event_name != 'workflow_dispatch' || inputs.platforms == 'all' || inputs.platforms == 'linux-arm') && github.ref != 'refs/heads/claude/ci-step3-trial' }}
     uses: ./.github/workflows/gates-run.yml
     # the repository's secrets reach the called workflow (BUILDBUDDY_API_KEY, the remote cache: L1e)
     secrets: inherit
