@@ -239,7 +239,10 @@ class OneEqualityLedgerTest {
     // 13,831 put to the user counted SqlTextReads twice, -144; the door at 982 lines, which it was before build 1's
     // second and third audits and the ruling on its nonExecutable post-processor grew it to 1,154, +172; and
     // SqlTextVerdicts at 430, which build 1's audits brought to 428, -2: 13,831 - 144 + 172 - 2 = 13,857.)
-    private static final int LINES = 13_857;
+    // 13,857 -> 13,856 (2026-12-07, B1b's audit fixes, a shrink): EqualityClasses' private comparison check folded into
+    // comparisonOf, the comparison a call is by its sides' types now, which legend-pure's answer across types is asked
+    // with where the type-checker writes it on the call (MUST-FIX 2)
+    private static final int LINES = 13_856;
 
     /** The ceiling of the CLEAN equality's own classes ({@link #CLEAN_EQUALITY}), counted apart from the
      *  old code (the user, 2026-11-28: "Yes own pin for new classes"; the ceiling ruled the same day with the design,
