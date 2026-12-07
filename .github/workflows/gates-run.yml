@@ -110,7 +110,7 @@ jobs:
             lanes=$(jq -c --argjson all "$all" '
               [$all[] | select(.key == "product")]
               + [.whole_lanes[] as $w | $all[] | select(.key == $w.key)]
-              + [.shards[] | {key, cmd: "test", noc, targets: (.targets | join(" ")),
+              + [.shards[] | {key, title, cmd: "test", noc, targets: (.targets | join(" ")),
                   name: ("\(.targets | length) tests, about \(.est_s) s of test time")}]' tools/ci/shards.json)
           elif [ -n "${WANT:-}" ]; then
             lanes=$(printf '%s' "$all" | jq -c --arg w ",$WANT," '[.[] | . as $e | select($w | contains("," + $e.key + ","))]')
@@ -125,7 +125,8 @@ jobs:
           echo "$lanes" | jq -r '.[] | "job: \(.key) -> bazel \(.cmd) \(.targets | .[0:120]) (\(.name))"'
 
   lanes:
-    name: ${{ matrix.lane.key }} (${{ inputs.platform }})
+    # a shard is named by the lanes it holds (tools/ci/shards.py: "shard-07: datacube 36, ui 2")
+    name: ${{ matrix.lane.title || matrix.lane.key }} (${{ inputs.platform }})
     needs: [setup]
     runs-on: ${{ inputs.runs-on }}
     timeout-minutes: 90
@@ -376,6 +377,7 @@ jobs:
               code=$?
               set -e
               tools/ci/flaky-report.sh "$RUNNER_TEMP/bazel.out" "${{ inputs.platform }}/${{ matrix.lane.key }}"
+              python3 -I tools/ci/failures_by_lane.py "$RUNNER_TEMP/bazel.out" tools/ci/shards.json
               exit "$code"
             else
               # THE NIGHTLY'S KNOWN-RED LIST (tools/ci/nightly_known_red.txt; PLAN.md 13.3): a listed target's failure is
@@ -386,6 +388,7 @@ jobs:
               tools/ci/bazel-retry.sh test "${tflags[@]}" --skip_incompatible_explicit_targets --keep_going ${{ matrix.lane.targets }}
               code=$?
               set -e
+              python3 -I tools/ci/failures_by_lane.py "$RUNNER_TEMP/bazel.out" tools/ci/shards.json
               python3 -I tools/ci/nightly_verdict.py "$code" "$RUNNER_TEMP/bazel.out" tools/ci/nightly_known_red.txt
             fi
             if [ "${{ matrix.lane.key }}" = warehouse ]; then

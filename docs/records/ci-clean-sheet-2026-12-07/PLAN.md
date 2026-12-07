@@ -636,6 +636,25 @@ The user, 2026-12-07: "Snowflake nightly"; "9 look okay to delete too".
 - The nine retire candidates are deleted: `//spec:phase3b_probes`, `//core:frame_offset_probe_test`,
   `//core:ts_line_spike_test`, the five `//pct:pct_bc_date_probe_*`, `//pct:update_ratchets_test`.
 
+### 14.3b Ruled late evening (2026-12-07)
+
+The user: "Yes to both" (the shards' names and the failure summary by lane; the slim LLVM spike); "try your idea of
+grouping too as later step please - might be worth extra min to have sane names for developers"; "add a step to test
+using our 300$ credit on larger machines for nightly builds too - see how much costs and if can majorly speed up the
+whole nightly". Measured: 26 jobs at once (probe run 47931689697, 22:14), up from 20.
+
+Added to the phases:
+- **Phase 1c (now): names and failures by lane.** Each shard's job is named by the lanes it holds; each job's summary
+  lists its failing tests grouped by lane.
+- **Phase 3b (spike): a slim LLVM.** LLVM's release archive unpacks to 11 GB (274 s of every cold C job, measured);
+  dzbarsky/static-clang v20.1.1-4's minimal archive is 418 MB unpacked, static (no libxml2). Passes only if both native
+  images build and their tests pass on x86 and arm64.
+- **Phase 4b (later): lane-shaped shards.** Shards packed within a lane (core-2/4, datacube-1/5), for names developers
+  read; worth about a minute of wall clock and 3-5 more jobs.
+- **Phase 7: larger runners for the nightly,** on the organization's credit: the nightly's jobs on 8- and 16-core
+  runners, cost and wall clock measured against the standard runners. Needs the user to create the runner labels in the
+  organization's settings.
+
 ### 14.4 Open for the user
 
 - Concurrency: the support ticket (re-measured with the probe branch on request).
