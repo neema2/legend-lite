@@ -998,24 +998,27 @@ class AssertBarTest {
         java.util.Map<String, String> want = new java.util.LinkedHashMap<>();
         // (a model class's instance is refused by name on H2 today, under every judge: its dialect has no list encoding
         // for the instance's carrier -- a gap of the dialect, docs/DIFFERENCES_FROM_LEGEND_ENGINE.md)
+        // (H2 under the host checker: Pure's answer since goal 1's spike, 2026-12-07 -- an instance side written as a
+        // statement of the body's program, answered by the product without the identity lane's canon H2's dialect does
+        // not write (LIST_GET); until then refused by name on every H2 judge. A refusal that became Pure's answer)
         String k1 = "^p::K(id=1, at=%2020-01-01T10:00:00.5, note='a')";
-        want.put("{|assertEquals(" + k1 + ", ^p::K(id=1, at=%2020-01-01T10:00:00.500, note='b'))}", "pass|H2=DialectCapability: LIST_GET");
-        want.put("{|assertEquals(" + k1 + ", ^p::K(id=2, at=%2020-01-01T10:00:00.5, note='a'))}", "AssertFailed|H2=DialectCapability: LIST_GET");
-        want.put("{|assertEquals(" + k1 + ", ^p::K(id=1, at=%2020-01-01T10:00:00.6, note='a'))}", "AssertFailed|H2=DialectCapability: LIST_GET");
-        want.put("{|assertNotEquals(" + k1 + ", ^p::K(id=2, at=%2020-01-01T10:00:00.5, note='a'))}", "pass|H2=DialectCapability: LIST_GET");
+        want.put("{|assertEquals(" + k1 + ", ^p::K(id=1, at=%2020-01-01T10:00:00.500, note='b'))}", "pass|H2/DATABASE=DialectCapability: LIST_GET|H2/BOTH=DialectCapability: LIST_GET");
+        want.put("{|assertEquals(" + k1 + ", ^p::K(id=2, at=%2020-01-01T10:00:00.5, note='a'))}", "AssertFailed|H2/DATABASE=DialectCapability: LIST_GET|H2/BOTH=DialectCapability: LIST_GET");
+        want.put("{|assertEquals(" + k1 + ", ^p::K(id=1, at=%2020-01-01T10:00:00.6, note='a'))}", "AssertFailed|H2/DATABASE=DialectCapability: LIST_GET|H2/BOTH=DialectCapability: LIST_GET");
+        want.put("{|assertNotEquals(" + k1 + ", ^p::K(id=2, at=%2020-01-01T10:00:00.5, note='a'))}", "pass|H2/DATABASE=DialectCapability: LIST_GET|H2/BOTH=DialectCapability: LIST_GET");
         want.put("{|assertEquals(^p::KN(k=" + k1 + ", f=1.5), ^p::KN(k=^p::K(id=1, at=%2020-01-01T10:00:00.5,"
-                + " note='z'), f=1.5))}", "pass|H2=DialectCapability: LIST_GET");
-        want.put("{|assertEquals(^p::KN(k=" + k1 + ", f=1.5), ^p::KN(k=" + k1 + ", f=2.5))}", "AssertFailed|H2=DialectCapability: LIST_GET");
+                + " note='z'), f=1.5))}", "pass|H2/DATABASE=DialectCapability: LIST_GET|H2/BOTH=DialectCapability: LIST_GET");
+        want.put("{|assertEquals(^p::KN(k=" + k1 + ", f=1.5), ^p::KN(k=" + k1 + ", f=2.5))}", "AssertFailed|H2/DATABASE=DialectCapability: LIST_GET|H2/BOTH=DialectCapability: LIST_GET");
         // SQLITE IS OUT OF THE EQUALITY WORK (the user, 2026-11-29: "we can skip sqllite for this whole thing"):
         // where its database checker moved with step 6B's deletions it is RECORDED AS IT ANSWERS, not worked --
         // hasSameElements over rows refused by name, a Pair's Decimal compared by its JSON text. To the user in
         // phase 0's report.
         String overRowsThere = "|SQLite/DATABASE=DialectCapability: hasSameElements|SQLite/BOTH=DialectCapability: hasSameElements";
         want.put("{|assertSameElements([" + k1 + ", ^p::K(id=2, at=%2020-01-01T10:00:00, note='c')], [^p::K(id=2,"
-                + " at=%2020-01-01T10:00:00.000, note='d'), " + k1 + "])}", "pass|H2=DialectCapability: LIST_GET"
+                + " at=%2020-01-01T10:00:00.000, note='d'), " + k1 + "])}", "pass|H2/DATABASE=DialectCapability: LIST_GET|H2/BOTH=DialectCapability: LIST_GET"
                 + overRowsThere);
-        want.put("{|let x = ^p::P(id=1, d=1.5D); assertEquals($x, $x);}", "pass|H2=DialectCapability: LIST_GET");
-        want.put("{|assertEquals(^p::P(id=1, d=1.5D), ^p::P(id=1, d=1.5D))}", "AssertFailed|H2=DialectCapability: LIST_GET");
+        want.put("{|let x = ^p::P(id=1, d=1.5D); assertEquals($x, $x);}", "pass|H2/DATABASE=DialectCapability: LIST_GET|H2/BOTH=DialectCapability: LIST_GET");
+        want.put("{|assertEquals(^p::P(id=1, d=1.5D), ^p::P(id=1, d=1.5D))}", "AssertFailed|H2/DATABASE=DialectCapability: LIST_GET|H2/BOTH=DialectCapability: LIST_GET");
         want.put("{|assertEquals(pair(1, 'a'), pair(1, 'a'))}", "pass");
         want.put("{|assertEquals(pair(1, 2.5), pair(1, 2.5))}", "pass");
         want.put("{|assertEquals(pair(1, true), pair(1, false))}", "AssertFailed");
@@ -1130,7 +1133,7 @@ class AssertBarTest {
         // review of a39883f3: every property had been read, and the comparison refused); H2 has no list encoding for
         // the keyed instances' rows, as before the change
         want.put("{|assertEquals(^p::KVN(id=1, v='1'->fromJson()), ^p::KVN(id=1, v='2'->fromJson()))}",
-                "pass|H2=DialectCapability");
+                "pass|H2/DATABASE=DialectCapability|H2/BOTH=DialectCapability");
         // (H2 under the host checker: pass since piece 2A's build, 2026-12-05 -- the assert's side written as a
         // statement of the body's program, answered by the product without the list encoding H2's dialect lacks; until
         // then refused by name on every H2 judge, "pass|H2=DialectCapability". A refusal that became Pure's answer)
@@ -1323,8 +1326,8 @@ class AssertBarTest {
         String k = "^p::K(id=1, at=%2020-01-01T10:00:00.5, note='a')";
         want.put("{|assertContains([" + k + "], " + k.replace("'a'", "'b'") + ")}", "pass|H2/DATABASE=DialectCapability: LIST_GET|H2/BOTH=DialectCapability: LIST_GET");
         want.put("{|assertContains([" + k + "], " + k.replace("id=1", "id=2") + ")}", "AssertFailed|H2/DATABASE=DialectCapability: LIST_GET|H2/BOTH=DialectCapability: LIST_GET");
-        want.put("{|assertContains([^p::N(name='x')], ^p::N(name='x'))}", "AssertFailed|H2=DialectCapability: LIST_GET");
-        want.put("{|let n = ^p::N(name='x'); assertContains([$n], $n);}", "pass|H2=DialectCapability: LIST_GET");
+        want.put("{|assertContains([^p::N(name='x')], ^p::N(name='x'))}", "AssertFailed|H2/DATABASE=DialectCapability: LIST_GET|H2/BOTH=DialectCapability: LIST_GET");
+        want.put("{|let n = ^p::N(name='x'); assertContains([$n], $n);}", "pass|H2/DATABASE=DialectCapability: LIST_GET|H2/BOTH=DialectCapability: LIST_GET");
         // an instance whose data names no class is of its static class
         want.put("{|assertInstanceOf(^p::N(name='x'), p::N)}",
                 "pass|H2/DATABASE=DialectCapability: LIST_GET|H2/BOTH=DialectCapability: LIST_GET");

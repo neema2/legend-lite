@@ -97,12 +97,12 @@ public sealed interface HostJudgment permits HostJudgment.AllRows, HostJudgment.
 
     /** A quantified {@code assertEquals} / {@code assertEqWithinTolerance} over a source's ROWS, judged row by row as
      *  the element arm judges a pair ({@code testexec.PureAsserts}: the same decision, the same message, the
-     *  first failing row's): the sides are the zip's arms ({@code pairing}: their pairing by position, stopped at the
-     *  shorter, zip's own rule) or one relation source ({@code pairing} null: its rows as records by column name); each
+     *  first failing row's): its one side the source's rows, computed by the database: a zip's pairs (stopped at the
+     *  shorter, zip's own rule), each a {first, second}, or a relation's rows as records by column name; each
      *  argument a row's field, the row itself, or a literal, decided at planning (2026-11-04, the core program: until
      *  then the walk's alone, HostJudge.quantifiedRows). */
     record Rows(String name, boolean tolerance, List<RowArg> args, @Nullable String expectedClass,
-            @Nullable String actualClass, @Nullable Pairing pairing) implements HostJudgment {
+            @Nullable String actualClass) implements HostJudgment {
         public Rows {
             args = List.copyOf(args);
         }
@@ -120,15 +120,6 @@ public sealed interface HostJudgment permits HostJudgment.AllRows, HostJudgment.
          *  {@code Double}, {@code Long}, {@code Integer}, {@code BigInteger}) and its text, read back to the same value
          *  at the step (a double's {@code Double.toString} reads back exactly). */
         record Literal(String carrier, String text) implements RowArg {
-        }
-    }
-
-    /** The zip's shape over its arms, left to right: an arm by its index among the sides, or a zip of two. */
-    sealed interface Pairing permits Pairing.Arm, Pairing.Zip {
-        record Arm(int index) implements Pairing {
-        }
-
-        record Zip(Pairing left, Pairing right) implements Pairing {
         }
     }
 

@@ -257,11 +257,11 @@ final class HostJudge {
                 new HostJudgment.AllRows(fqn, wantTrue, failure));
     }
 
-    /** A quantified assert over rows planned for the program road (HostJudgment.Rows): its asks the zip's arms or the
-     *  one relation source, its arguments read at planning -- a row's field, the row, or a literal; any other argument
+    /** A quantified assert over rows planned for the program road (HostJudgment.Rows): its ask the one source (a zip's
+     *  pairs, or a relation's rows), its arguments read at planning -- a row's field, the row, or a literal; any other argument
      *  refused by name, never evaluated here (the walk's rule, {@link #rowValue}). Null: another family or source. */
     static @com.legend.base.Nullable HostSides.Check planRows(String fqn, TypedSpec source,
-            com.legend.compiler.spec.typed.TypedLambda lam, TypedSpec root, List<TypedSpec> letPrefix,
+            com.legend.compiler.spec.typed.TypedLambda lam, TypedSpec root,
             @com.legend.base.Nullable AssertVerdicts.SpliceHook hook) {
         com.legend.builtin.NativeFn.Verdict family = com.legend.builtin.NativeFn.Verdict
                 .of(com.legend.compiler.spec.typed.Calls.calleeIdOf(root)).orElse(null);
@@ -280,17 +280,13 @@ final class HostJudge {
             }
             read.add(a);
         }
-        List<TypedSpec> arms = new java.util.ArrayList<>();
-        TypedSpec bound = com.legend.compiler.spec.typed.Lets.bound(source, letPrefix);
-        zipArms(bound, letPrefix, arms);
-        List<HostSides.Ask> asks = new java.util.ArrayList<>(arms.size());
-        for (TypedSpec arm : arms) {
-            asks.add(valueAsk(arms.size() == 1 ? source : arm, hook));
-        }
-        HostJudgment.Pairing pairing = arms.size() == 1 ? null : pairing(bound, letPrefix, new int[] {0});
-        return new HostSides.Check(asks, new HostJudgment.Rows(fqn, isTolerance, read,
+        // the source as ONE side, a zip's pairs among them: the database computes the zip, stopped at the shorter
+        // (zip's own rule; the product's zip, ListEncodings.zip, CollectionRelations' join on the row number), as the
+        // per-element form's operand pairs (planPerElement); goal 1's spike, 2026-12-07: until then each arm was a side
+        // and Java paired them (HostJudgments.pairedOf)
+        return new HostSides.Check(List.of(valueAsk(source, hook)), new HostJudgment.Rows(fqn, isTolerance, read,
                 com.legend.compiler.element.EqualityKeys.fqnOf(args.get(0).info().type()),
-                com.legend.compiler.element.EqualityKeys.fqnOf(args.get(1).info().type()), pairing));
+                com.legend.compiler.element.EqualityKeys.fqnOf(args.get(1).info().type())));
     }
 
     /** A row assert's argument as data: {@link #rowValue}'s shapes, read at planning. */
@@ -325,40 +321,7 @@ final class HostJudge {
         return new HostSides.Check(List.of(valueAsk(pairs, hook)), new HostJudgment.Rows(fqn, false,
                 List.of(new HostJudgment.RowArg.Field("first"), new HostJudgment.RowArg.Field("second")),
                 com.legend.compiler.element.EqualityKeys.fqnOf(expected.type()),
-                com.legend.compiler.element.EqualityKeys.fqnOf(actual.type()), null));
-    }
-
-    /** The zip's pairing over its arms, in {@link #zipArms}' order. */
-    private static HostJudgment.Pairing pairing(TypedSpec arm, List<TypedSpec> letPrefix, int[] next) {
-        TypedSpec bound = com.legend.compiler.spec.typed.Lets.bound(arm, letPrefix);
-        if (bound instanceof com.legend.compiler.spec.typed.TypedNativeCall z
-                && com.legend.compiler.element.type.PlatformTypes.COLLECTION_ZIP.equals(z.callee().qualifiedName())
-                && z.args().size() == 2) {
-            HostJudgment.Pairing left = pairing(z.args().get(0), letPrefix, next);
-            HostJudgment.Pairing right = pairing(z.args().get(1), letPrefix, next);
-            return new HostJudgment.Pairing.Zip(left, right);
-        }
-        return new HostJudgment.Pairing.Arm(next[0]++);
-    }
-
-    /** The arms of a (nested) zip, left to right; a source that is no zip is its own one arm. */
-    private static void zipArms(TypedSpec source, List<TypedSpec> letPrefix, List<TypedSpec> out) {
-        if (source instanceof com.legend.compiler.spec.typed.TypedNativeCall z
-                && com.legend.compiler.element.type.PlatformTypes.COLLECTION_ZIP.equals(z.callee().qualifiedName())
-                && z.args().size() == 2) {
-            for (TypedSpec arm : z.args()) {
-                TypedSpec bound = com.legend.compiler.spec.typed.Lets.bound(arm, letPrefix);
-                if (bound instanceof com.legend.compiler.spec.typed.TypedNativeCall inner
-                        && com.legend.compiler.element.type.PlatformTypes.COLLECTION_ZIP.equals(
-                                inner.callee().qualifiedName())) {
-                    zipArms(bound, letPrefix, out);
-                } else {
-                    out.add(arm);
-                }
-            }
-            return;
-        }
-        out.add(source);
+                com.legend.compiler.element.EqualityKeys.fqnOf(actual.type())));
     }
 
     static HostSides.Check planEquals(String name, boolean wantEqual, List<TypedSpec> args, boolean gridPair, List<TypedSpec> letPrefix, BodyDriver.ExecEnv env, @com.legend.base.Nullable AssertVerdicts.SpliceHook hook) {

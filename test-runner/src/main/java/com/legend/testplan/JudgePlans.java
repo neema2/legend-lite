@@ -193,7 +193,7 @@ public final class JudgePlans {
     }
 
     static Read read(TypedSpec arg, ExecutionPlan.Node node) {
-        // (a door's print and a graph's objects are not written: HostSides.writable)
+        // (a door's print, a graph fetch and a serialize are not written: HostSides.writable)
         ExprType info = com.legend.plan.ResultShape.valueInfo(arg.info());
         Type type = info.type();
         return switch (node) {
@@ -216,8 +216,17 @@ public final class JudgePlans {
                         templates, oneCarrier(arg.info().type()), false, 0, "", false, false, false));
             }
             case ExecutionPlan.TdsResult t -> switch (t.shape()) {
-                case OBJECTS -> throw new IllegalStateException("a written side read as a graph's objects: a graph's"
-                        + " side is the judge's (HostSides.writable)");
+                // a class's objects the product answers one a row (the resolver's envelope: a store's or the metamodel's
+                // objects): each row's cell one object, read as the side's values (goal 1's spike, 2026-12-07: the
+                // judge's road reads them as one array cell; a graph fetch's and a serialize's sides stay there,
+                // HostSides.writable)
+                case OBJECTS -> {
+                    long lower = info.multiplicity().requireBounded("result shape").lower();
+                    yield new Read(new TestPlan.Side.Rows(t), sideShape(
+                            com.legend.testexecutionplan.SideShape.Kind.VALUES, type.typeName(), List.of(), List.of(),
+                            false, !info.multiplicity().isMany(), lower, info.multiplicity().text(), false, false,
+                            false));
+                }
                 case RELATION -> {
                     List<com.legend.testexecutionplan.SideShape.Column> columns = new ArrayList<>();
                     if (!t.columns().isEmpty()) {

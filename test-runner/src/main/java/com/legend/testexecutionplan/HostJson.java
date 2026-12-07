@@ -365,7 +365,6 @@ final class HostJson {
         o.put("args", list(x.args(), e0 -> wRowArg(e0)));
         o.put("expectedClass", x.expectedClass() == null ? null : x.expectedClass());
         o.put("actualClass", x.actualClass() == null ? null : x.actualClass());
-        o.put("pairing", x.pairing() == null ? null : wPairing(x.pairing()));
         return o;
     }
 
@@ -375,8 +374,7 @@ final class HostJson {
         List<HostJudgment.RowArg> v_args = readList(field(o, "args", "Rows"), n0 -> rRowArg(obj(n0)));
         @Nullable String v_expectedClass = absent(o, "expectedClass", "Rows") ? null : str(o.get("expectedClass"));
         @Nullable String v_actualClass = absent(o, "actualClass", "Rows") ? null : str(o.get("actualClass"));
-        HostJudgment.@Nullable Pairing v_pairing = absent(o, "pairing", "Rows") ? null : rPairing(obj(o.get("pairing")));
-        return new HostJudgment.Rows(v_name, v_tolerance, v_args, v_expectedClass, v_actualClass, v_pairing);
+        return new HostJudgment.Rows(v_name, v_tolerance, v_args, v_expectedClass, v_actualClass);
     }
 
     static Map<String, Object> wHjUnrolled(HostJudgment.Unrolled x) {
@@ -760,30 +758,6 @@ final class HostJson {
         return new HostJudgment.RowArg.Literal(v_carrier, v_text);
     }
 
-    static Map<String, Object> wPaArm(HostJudgment.Pairing.Arm x) {
-        Map<String, Object> o = new LinkedHashMap<>();
-        o.put("index", x.index());
-        return o;
-    }
-
-    static HostJudgment.Pairing.Arm rPaArm(Json.Obj o) {
-        int v_index = Math.toIntExact(num(field(o, "index", "Arm")));
-        return new HostJudgment.Pairing.Arm(v_index);
-    }
-
-    static Map<String, Object> wPaZip(HostJudgment.Pairing.Zip x) {
-        Map<String, Object> o = new LinkedHashMap<>();
-        o.put("left", wPairing(x.left()));
-        o.put("right", wPairing(x.right()));
-        return o;
-    }
-
-    static HostJudgment.Pairing.Zip rPaZip(Json.Obj o) {
-        HostJudgment.Pairing v_left = rPairing(obj(field(o, "left", "Zip")));
-        HostJudgment.Pairing v_right = rPairing(obj(field(o, "right", "Zip")));
-        return new HostJudgment.Pairing.Zip(v_left, v_right);
-    }
-
     static Map<String, Object> wPart(HostJudgment.Part x) {
         Map<String, Object> o = new LinkedHashMap<>();
         o.put("assertion", wAssertion(x.assertion()));
@@ -1163,32 +1137,6 @@ final class HostJson {
             case "Field" -> rRaField(o);
             case "Literal" -> rRaLiteral(o);
             default -> throw new IllegalArgumentException("no member '" + tag + "' of RowArg");
-        };
-    }
-
-    static Map<String, Object> wPairing(HostJudgment.Pairing x) {
-        return switch (x) {
-            case HostJudgment.Pairing.Arm m -> {
-                Map<String, Object> o = new LinkedHashMap<>();
-                o.put(TAG, "Arm");
-                o.putAll(wPaArm(m));
-                yield o;
-            }
-            case HostJudgment.Pairing.Zip m -> {
-                Map<String, Object> o = new LinkedHashMap<>();
-                o.put(TAG, "Zip");
-                o.putAll(wPaZip(m));
-                yield o;
-            }
-        };
-    }
-
-    static HostJudgment.Pairing rPairing(Json.Obj o) {
-        String tag = o.getString(TAG);
-        return switch (tag) {
-            case "Arm" -> rPaArm(o);
-            case "Zip" -> rPaZip(o);
-            default -> throw new IllegalArgumentException("no member '" + tag + "' of Pairing");
         };
     }
 

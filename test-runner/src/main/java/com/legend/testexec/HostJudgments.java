@@ -688,12 +688,11 @@ final class HostJudgments {
     private static @com.legend.base.Nullable TypedSide rowsOf(HostJudgment.Rows j, List<TypedSide> sides,
             HostRules rules, BodyRun run) {
         List<Object> rows;
-        if (j.pairing() == null && !(sides.get(0) instanceof TypedSide.Tabular)) {
-            // the per-element operand pairs (planPerElement): one value per element, each a {first, second} the
-            // database computed, in the source's order
+        if (!(sides.get(0) instanceof TypedSide.Tabular t)) {
+            // the source's values (a zip's pairs, planPerElement's operand pairs): one value per element, each a
+            // {first, second} the database computed, in the source's order
             rows = com.legend.testexec.AssertRuns.decodeSide(sides.get(0));
-        } else if (j.pairing() == null) {
-            TypedSide.Tabular t = (TypedSide.Tabular) sides.get(0);
+        } else {
             rows = new java.util.ArrayList<>(t.rows().size());
             for (com.legend.testexecutionplan.Row r : t.rows()) {
                 java.util.Map<String, Object> m = new java.util.LinkedHashMap<>();
@@ -702,12 +701,6 @@ final class HostJudgments {
                 }
                 rows.add(m);
             }
-        } else {
-            List<List<Object>> values = new java.util.ArrayList<>(sides.size());
-            for (TypedSide r : sides) {
-                values.add(r instanceof TypedSide.Tabular t ? com.legend.testexec.AssertRuns.cells(t) : com.legend.testexec.AssertRuns.decodeSide(r));
-            }
-            rows = pairedOf(j.pairing(), values);
         }
         for (int index = 0; index < rows.size(); index++) {
             Object row = rows.get(index);
@@ -738,25 +731,6 @@ final class HostJudgments {
             case "BigInteger" -> new java.math.BigInteger(l.text());
             default -> throw new IllegalStateException("a row assert's literal of carrier '" + l.carrier()
                     + "': String, Boolean, Double, Long, Integer or BigInteger");
-        };
-    }
-
-    private static List<Object> pairedOf(HostJudgment.Pairing p, List<List<Object>> values) {
-        return switch (p) {
-            case HostJudgment.Pairing.Arm arm -> values.get(arm.index());
-            case HostJudgment.Pairing.Zip z -> {
-                List<Object> left = pairedOf(z.left(), values);
-                List<Object> right = pairedOf(z.right(), values);
-                int n = Math.min(left.size(), right.size());
-                List<Object> out = new java.util.ArrayList<>(n);
-                for (int i = 0; i < n; i++) {
-                    java.util.Map<String, Object> pair = new java.util.LinkedHashMap<>();
-                    pair.put("first", left.get(i));
-                    pair.put("second", right.get(i));
-                    out.add(pair);
-                }
-                yield out;
-            }
         };
     }
 

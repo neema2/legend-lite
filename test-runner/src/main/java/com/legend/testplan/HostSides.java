@@ -174,18 +174,16 @@ public final class HostSides {
      *   <li>{@code fold} {@link Fold#MESSAGE}: the compiler's join of a message's literals ({@code Literals.joined}, a
      *       ruled carve-out) has no product counterpart (a product statement computes {@code 'a' + 'b'} in SQL).
      *       Not written.</li>
-     *   <li>{@code identity}: the lowering's identity lane carries an instance's identity; a side whose values are no
-     *       instances lowers the same either way. Written there. A side of instances ({@code Any} included): an
-     *       instance's keys or identity as the side's value has no product answer (the audit's cause D; out of this
-     *       spike's scope). Not written.</li>
+     *   <li>{@code identity}: the lowering's identity lane carries an instance's identity; the product's lane carries it
+     *       too, {@code __id} beside {@code __type} on every object ({@code ClassLayouts.objectLayoutOf}). Written.</li>
      *   <li>(not an input) a side holding an effect -- the test-data generator's texts -- which the product answers no
      *       value for (its query door refuses one; the judge's road answers it). Not written.</li>
-     *   <li>(not an input, the side's TYPE) a side of any type but a primitive, a Decimal of a precision, an
-     *       enumeration's value or a relation -- a class's, {@code Any}, a carrier's ({@code List}, {@code Pair},
-     *       {@code Map}), a parameterised class, a plan's {@code Result}, a type variable -- on any lane: it may hold
-     *       instances, and the product answers an instance's values as rows, not the instance (its keys, its identity, a
-     *       carrier's order: the audit's causes D and E, a product build or a ruling this spike does not make). An
-     *       allowlist (the second audit's fix 2, 2026-12-06). Not written.</li>
+     *   <li>(not an input, the side's TYPE) a model class's instances: the product answers each with its class and its
+     *       identity, and the host judge compares a keyed class's by their class and keys, a keyless one's by its
+     *       identity (the equality rule's "Classes"; goal 1's spike, 2026-12-07). Written. A type whose values the row
+     *       does not type -- {@code Any}, a type variable --, a carrier's ({@code List}, {@code Pair}, {@code Map}: its
+     *       order, a keyed object in a map's value, e4d20fde's bug), a plan's {@code Result}, a Variant, a function or a
+     *       schema: not written, named ({@link #valueKind}).</li>
      *   <li>{@code at} (a side's own environment) and {@code lets} (lets of its own): a written statement has the
      *       program's environment and lets alone. Not written.</li>
      *   <li>(not an input) a side that runs an {@code execute(...)} where it stands: the product refuses one there
@@ -197,18 +195,21 @@ public final class HostSides {
      * </ul>
      */
     static boolean writable(String name, Ask a, SpecCompiler specs, List<TypedSpec> lets) {
-        com.legend.compiler.element.type.Type type = a.arg().info().type();
-        // WRITTEN ONLY FOR A TYPE WHOSE VALUES ARE ROWS' CELLS (the second audit's fix 2, 2026-12-06: an allowlist, as
-        // on main every side stayed on the judge's road): a primitive, a Decimal of a precision, an enumeration's value, a
-        // relation. Any other type -- a class's, Any, a carrier's (List, Pair, Map), a parameterised class, a plan's
-        // Result, a type variable left after typing -- may hold instances, which the product answers as rows, not as the
-        // instance (its keys, its identity, a carrier's order: e4d20fde's bug, a keyed object in a map's value compared by
-        // every field), so it stays on the judge's road
-        boolean instances = !(type instanceof com.legend.compiler.element.type.Type.Primitive
-                || type instanceof com.legend.compiler.element.type.Type.PrecisionDecimal
-                || type instanceof com.legend.compiler.element.type.Type.EnumType
-                || type instanceof com.legend.compiler.element.type.Type.RelationType);
-        String why = instances ? (a.identity() ? "identity (instances)" : "instances")
+        return keptBecause(a, specs, lets) == null;
+    }
+
+    /** Why {@code a} stays on the judge's road ({@link #writable}), named, or null where it is written. */
+    static @com.legend.base.Nullable String keptBecause(Ask a, SpecCompiler specs, List<TypedSpec> lets) {
+        // WRITTEN FOR A TYPE WHOSE VALUES ARE ROWS' CELLS OR A MODEL CLASS'S INSTANCES (the second audit's fix 2,
+        // 2026-12-06, an allowlist; goal 1's spike, 2026-12-07, adds a model class's instances: the product answers each
+        // instance with its class and its identity, __type and __id, on every lane (ClassLayouts.objectLayoutOf), and the
+        // host judge compares a keyed class's instances by their class and keys, a keyless one's by its identity -- the
+        // equality rule's "Classes"). Any other type stays on the judge's road, named: Any and a type variable (a value
+        // of any type, an instance or a primitive, whose type the row carries only on the judge's lane), a carrier's
+        // (List, Pair, Map: its order and its instances' keys, e4d20fde's bug, a keyed object in a map's value compared
+        // by every field), a plan's Result
+        String why = valueKind(a.arg().info().type());
+        why = why != null ? why
                 // an effect the product answers no value for (the test-data generator's texts, which the judge's road
                 // answers: the design's "what the product does not have" stays the test plan's)
                 : readsAnEffect(a.arg(), lets, specs) ? "effect"
@@ -220,7 +221,34 @@ public final class HostSides {
                 // printers; the graph's array), the product answers a graph one object a row (cause G, not grown)
                 : a.arg() instanceof com.legend.compiler.spec.typed.TypedPrinted || readsAGraph(a.arg(), lets, a.hook()) ? "a print or a graph"
                 : a.at() != null ? "at" : !a.lets().isEmpty() ? "lets" : null;
-        return why == null;
+        return why;
+    }
+
+    /** Why a side of {@code type} stays on the judge's road whatever else it holds, or null: a primitive, a Decimal of
+     *  a precision, an enumeration's value, a relation (a {@code Relation<...>} or {@code TDS<...>} written as a
+     *  parameterised class too), a model class's instance, or {@code Nil} (the empty list's type: no value at all). */
+    static @com.legend.base.Nullable String valueKind(com.legend.compiler.element.type.Type type) {
+        return switch (type) {
+            case com.legend.compiler.element.type.Type.Primitive p -> null;
+            case com.legend.compiler.element.type.Type.PrecisionDecimal d -> null;
+            case com.legend.compiler.element.type.Type.EnumType e -> null;
+            case com.legend.compiler.element.type.Type.RelationType r -> null;
+            case com.legend.compiler.element.type.Type.ClassType c ->
+                    com.legend.compiler.element.type.PlatformTypes.isAny(c) ? "Any"
+                    : com.legend.compiler.element.type.PlatformTypes.isVariant(c) ? "a Variant"
+                    : null;
+            case com.legend.compiler.element.type.Type.GenericType g ->
+                    com.legend.compiler.element.type.PlatformTypes.isListCarrier(g)
+                            || com.legend.compiler.element.type.PlatformTypes.isPairCarrier(g)
+                            || com.legend.compiler.element.type.PlatformTypes.isMapCarrier(g) ? "a carrier"
+                    : com.legend.compiler.element.type.PlatformTypes.isValueCarrier(g)
+                            || com.legend.compiler.element.type.PlatformTypes.isFunctionCarrier(g)
+                            || com.legend.compiler.element.type.PlatformTypes.isClassMetaclass(g) ? "a platform value"
+                    : null;
+            case com.legend.compiler.element.type.Type.TypeVar v -> "a type variable";
+            case com.legend.compiler.element.type.Type.FunctionType f -> "a function";
+            case com.legend.compiler.element.type.Type.SchemaAlgebra s -> "a schema";
+        };
     }
 
     /** Whether {@code arg} holds a graph fetch or a serialize, or reads a let of {@code lets} whose value holds one
