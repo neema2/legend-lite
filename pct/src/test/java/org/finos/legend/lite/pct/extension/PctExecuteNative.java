@@ -41,9 +41,9 @@ import java.util.Stack;
  * THE THIN ENTRY (the derived minimum's orchestration piece, census
  * §5b): read the expression + semantic roots, plan and run the packed
  * model's query ({@link PctPlanRoute}), hand its answer over by the
- * plan's shape -- a relation as the engine's JSON answer read by
- * legend-engine's own adapter steps, a value's typed elements, both
- * through the {@link ValueBridge} -- and re-address errors to the
+ * plan's shape -- a relation's typed rows as the reference's own TDS, a
+ * value's typed elements, both through the {@link ValueBridge} -- and
+ * re-address errors to the
  * test's own call site. Every decision lives in the platform or in the
  * named pieces — this file only sequences them. Type information flows
  * from the PLATFORM's typed facts (the plan's columns, the query's result
@@ -147,11 +147,9 @@ public class PctExecuteNative extends NativeFunction {
             PctPlanRoute.Answer answer = PctPlanRoute.execute(model, pureExpression);
             PctCaseRecorder.recordShape(pureExpression, answer);   // the shape census: -Dlegend.diagnostics=pct-shapes
             return switch (answer.shape()) {
-                case RELATION -> {
-                    System.out.println("[LegendLite PCT] engine JSON: " + answer.engineJson());
-                    yield bridge.engineTDS(java.util.Objects.requireNonNull(answer.engineJson(),
-                            "a relation's answer carries the engine's JSON"), processorSupport);
-                }
+                // a relation as the reference's own TDS, built from the typed rows the product computed (goal 1,
+                // 2026-12-07: no re-read of legend-engine's JSON)
+                case RELATION -> bridge.relation(answer.rows(), processorSupport);
                 case VALUE -> bridge.values(answer.rows().rows().stream().map(r -> r.get(0)).toList(),
                         answer.rows().columns().get(0), answer.resultType(), processorSupport);
                 case OBJECTS -> throw new IllegalStateException("a graph fetch's objects have no PCT crossing:"

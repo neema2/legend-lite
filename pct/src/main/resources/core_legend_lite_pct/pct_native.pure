@@ -9,5 +9,5 @@
 //        plus the SEMANTIC dependency roots (R1: element paths collected
 //        off the M3 tree by collectRoots — classes, enumerations and
 //        test-support functions the expression references)
-// Output: a value's typed elements, or a relation as the engine's JSON answer in an EngineTDSResult
+// Output: a value's typed elements, or a relation as the reference's own TDS built from the plan's typed rows
 native function meta::legend::lite::pct::executeLegendLiteQuery(pureGrammar: String[1], dependents: String[*]): Any[*];

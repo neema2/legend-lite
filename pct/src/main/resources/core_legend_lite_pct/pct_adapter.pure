@@ -488,8 +488,8 @@ function <<PCT.adapter>> {PCT.adapterName='LegendLite'}
 
     // Execute through Legend-Lite's plan via the native bridge, which
     // answers by the plan's shape:
-    //   - a relation: an EngineTDSResult, the engine's JSON answer as
-    //     legend-engine's own adapter reads it (engineTDS, below)
+    //   - a relation: the reference's own TDS, built from the plan's
+    //     typed rows (ValueBridge.relation)
     //   - a value: its typed elements (Integer, Float, Boolean, String,
     //     Date, ...; a List or a Map as one real typed instance)
     let result = executeLegendLiteQuery($pureText, $roots);
@@ -514,56 +514,16 @@ function <<PCT.adapter>> {PCT.adapterName='LegendLite'}
             | // Single-value result: a relation or a scalar (Map and List
               // results arrive as REAL typed instances Java built from
               // the platform's own generic returnType — B2)
-              let single = $result->toOne();
-              if($single->instanceOf(EngineTDSResult),
-                | // a relation as legend-engine's adapter reads the engine's JSON answer (engineTDS; the result
-                  // boundary program's stage 1, step 3, 2026-10-28: the Java-written TDS text it was measured
-                  // against is deleted). A value never crosses as a text: Java builds the reference's own
-                  // instances from its typed elements.
-                  engineTDS($single->cast(@EngineTDSResult), $f->functionReturnType())->cast(@X)->toMultiplicity(@[o]),
-                | // B8 (the P7 relabel is DELETED): the platform now
-                  // labels precision-exact float literals FLOAT end to
-                  // end — proved against the reference source
-                  // (FloatCoreInstance IS BigDecimal-backed), so the
-                  // adapter's LAST declared-type read is gone; every
-                  // scalar passes through untouched.
-                  $single->cast(@X)->toMultiplicity(@[o]);
-              );
+              // B8 (the P7 relabel is DELETED): the platform now
+              // labels precision-exact float literals FLOAT end to
+              // end — proved against the reference source
+              // (FloatCoreInstance IS BigDecimal-backed), so the
+              // adapter's LAST declared-type read is gone; every
+              // scalar passes through untouched. A relation arrives as
+              // the reference's own TDS, built by Java from the typed
+              // rows the product computed (goal 1, 2026-12-07: the
+              // engine JSON's text round trip, engineTDS, is deleted).
+              $result->toOne()->cast(@X)->toMultiplicity(@[o]);
           );
     );
-}
-
-// legend-engine's getTDSResultFromProtocol (core_relational, protocols/pure/vX_X_X/invocations/execution_relational_execute
-// .pure), its steps as written there: the header from the function's relation type where it has one (a pivot's columns
-// lose their types in the plan), else from the builder; each cell a String's toCSVString, TDSNull's 'null', any other
-// value's toString; then stringToTDS.
-function <<access.private>> meta::legend::lite::pct::engineTDS(r:EngineTDSResult[1], funcReturnType:GenericType[1]):Any[1]
-{
-  let columns = if ($funcReturnType.typeArguments->at(0).rawType->toOne()->instanceOf(RelationType),
-                    | $funcReturnType.typeArguments->at(0).rawType->cast(@RelationType<Any>).columns->map(x |
-                        let multiplicity = $x->functionReturnMultiplicity();
-                        engineName($x.name) + ':'+$x->functionReturnType()->printGenericType(true)+'['+if ($multiplicity == ZeroMany,|PureOne, |$multiplicity)->printMultiplicity()+']';
-                      ),
-                    | $r.columns->map(c | $c.type->map(t |
-                        if($t == 'meta::pure::precisePrimitives::Varchar', |'String', |$t);
-                      )->map(t | engineName($c.name) + ':' + $t)));
-
-  let tdsString = $columns->joinStrings(',') + '\n' +
-                                $r.rows->map(x|
-                                  range($x.values->size())->map(z |
-                                      $x.values->at($z)->match([
-                                        s: String[1] | $s->meta::pure::functions::relation::toCSVString(),
-                                        a: Any[1] | if($a == meta::pure::tds::TDSNull, |'null', |$a->toString())
-                                      ]);
-                                  )->makeString(',')
-                                )->joinStrings('\n');
-
-  $tdsString->stringToTDS();
-}
-
-// legend-engine's manageName: a column's name as its representation
-function <<access.private>> meta::legend::lite::pct::engineName(_name:String[0..1]):String[1]
-{
-    let name = $_name->toOne()->trim();
-    $name->meta::pure::functions::string::toRepresentation();
 }

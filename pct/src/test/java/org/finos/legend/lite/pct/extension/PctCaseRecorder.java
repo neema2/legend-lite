@@ -156,7 +156,7 @@ final class PctCaseRecorder {
             return;
         }
         if (answer.engineJson() != null) {
-            com.legend.json.Json.Obj json = com.legend.json.Json.parseObject(answer.engineJson());
+            com.legend.json.Json.Obj json = com.legend.json.Json.parseObject(answer.engineJson().get());
             edge(expression, answer.shape().name(), relationText(json, answer.order()), activities(json));
             return;
         }

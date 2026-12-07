@@ -18,10 +18,9 @@ import java.io.IOException;
  * plan route's sessions chose it), its plan made for that session's server, its declared setup established, with no
  * feature flag, as upstream's PCT adapter sets none (A3 of the compatibility program, 2026-11-19: substring is Pure's
  * by default, so the 2026-09-12 written deviation, the adapter setting CORRECT_SQL_SUBSTRING_INDEXING, is reversed;
- * register S130). Its answer is the plan's TYPED rows, and, for a relation, the engine's JSON
- * answer the server writes from them ({@code edge.EngineAnswers.engine}, after the run, from the rows it collected), which the adapter reads as legend-engine's own
- * PCT adapter reads it ({@link ValueBridge#engineTDS}); a value's elements cross as the reference's own instances
- * ({@link ValueBridge}).
+ * register S130). Its answer is the plan's TYPED rows: a relation's built as the reference's own TDS
+ * ({@link ValueBridge#relation}; goal 1 of 2026-12-07 deleted the re-read of legend-engine's JSON), a value's elements
+ * as the reference's own instances ({@link ValueBridge}).
  */
 final class PctPlanRoute {
 
@@ -29,14 +28,15 @@ final class PctPlanRoute {
     }
 
     /** A case's answer: what the plan answers ({@code shape}), its typed rows, the query's result type, which a
-     *  value's elements are built by, and for a relation the engine's JSON answer the server writes ({@code
-     *  engineJson}; null for a value). {@code order}: the output columns the answering statement's root ORDER BY
+     *  value's elements are built by, and for a relation the engine's JSON answer the server writes, made only when
+     *  the edge golden net's recorder asks for it ({@code engineJson}; null for a value). {@code order}: the output columns the answering statement's root ORDER BY
      *  sorts on, in its order, {@code "?"} for a key that names no output column; null when the root does not sort.
      *  The edge golden net's recorder writes it, so its normalizer keeps the rows' order across distinct keys
      *  (S0 of the presentation program, docs/records/presentation-program-design-2026-11-18.md §4 (d)); it is a fact
      *  of the plan, read here, never an ordering this module does. */
     record Answer(ExecutionPlan.TdsResult.Shape shape, com.legend.testexec.Rows rows, ExprType resultType,
-            @com.legend.base.Nullable String engineJson, java.util.@com.legend.base.Nullable List<String> order) {
+            java.util.function.@com.legend.base.Nullable Supplier<String> engineJson,
+            java.util.@com.legend.base.Nullable List<String> order) {
     }
 
     /** The root ORDER BY's output columns of a plan's answering statement ({@link Answer#order}): a key by its output
@@ -84,7 +84,6 @@ final class PctPlanRoute {
         TypedQuery typed = Compiler.query(Compiler.compileModel(PctBackend.withStorelessRuntime(model)), expression)
                 .withOptions(java.util.Set.of(com.legend.platform.PlanOption.DETERMINISTIC_AS_OF));
         com.legend.testexec.Collector collector = new com.legend.testexec.Collector();
-        java.io.StringWriter json = new java.io.StringWriter();
         // THE AUDIENCE, one of three (audience, above): legend-pure's by default, legend-engine's under
         // -Dlegend.harness.door=engine (the ENGINE lane, H7), lite's own rules under -Dlegend.harness.door=lite (the LITE-PCT
         // lane's channel A); a combination refused by name
@@ -157,11 +156,21 @@ final class PctPlanRoute {
                 new com.legend.result.Output.Rows(collector), com.legend.result.Batcher.DEFAULT_CAPACITY);
         com.legend.testexec.Collector.Collected c = collector.collected();
         boolean relation = plan.answerShape() == ExecutionPlan.TdsResult.Shape.RELATION;
-        if (relation) {
-            // a relation crosses as legend-engine's PCT adapter reads one (the result boundary program's stage 1, step
-            // 3): the server's own writer of the engine's answer, written from the rows the run collected, after it
-            // (2026-11-09: a tee the run called back until then)
-            // made after the run for the execution that ran the SQL, its door's id as the run named it to the collector
+        PctCaseRecorder.onePlan(() -> onePlan(query, features));
+        // a relation's answer is its typed rows, handed to the bridge as they are (goal 1 of 2026-12-07: the re-read of
+        // legend-engine's JSON is deleted); the engine's JSON the server writes from them is made only for the edge
+        // golden net's recorder, which pins that writer, never for the verdict
+        return new Answer(plan.answerShape(), new com.legend.testexec.Rows(c.columns(), c.rows()), query.resultType(),
+                relation ? () -> engineJson(plan, query, collector, c) : null,
+                relation ? rootOrder(plan) : null);
+    }
+
+    /** The engine's JSON answer the server writes from a relation's collected rows (edge.EngineAnswers), for the edge
+     *  golden net's recorder alone. */
+    private static String engineJson(ExecutionPlan plan, TypedQuery query, com.legend.testexec.Collector collector,
+            com.legend.testexec.Collector.Collected c) {
+        java.io.StringWriter json = new java.io.StringWriter();
+        try {
             com.legend.result.ResultSink engine = new com.legend.result.Output.Rows(com.legend.edge.EngineAnswers.engine(
                     json, com.legend.edge.HostAnswers.facts(query))).writerFor(plan, collector.execution());
             com.legend.result.Batcher batcher = new com.legend.result.Batcher(c.columns(), engine,
@@ -171,10 +180,10 @@ final class PctPlanRoute {
                 batcher.row(row);
             }
             batcher.end();
+        } catch (IOException e) {
+            throw new java.io.UncheckedIOException(e);
         }
-        PctCaseRecorder.onePlan(() -> onePlan(query, features));
-        return new Answer(plan.answerShape(), new com.legend.testexec.Rows(c.columns(), c.rows()), query.resultType(),
-                relation ? json.toString() : null, relation ? rootOrder(plan) : null);
+        return json.toString();
     }
 
     /** G3 OF THE PRESENTATION PROGRAM, REPORT-ONLY (S0, 2026-11-18, docs/records/presentation-program-design-2026-11-18.md

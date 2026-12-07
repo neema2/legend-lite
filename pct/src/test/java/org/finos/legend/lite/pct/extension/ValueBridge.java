@@ -18,7 +18,10 @@ import org.eclipse.collections.api.map.MutableMap;
 import com.legend.compiler.element.type.Type;
 import com.legend.compiler.element.type.ExprType;
 
+import org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.multiplicity.Multiplicity;
+import org.finos.legend.pure.m3.coreinstance.meta.pure.metamodel.type.generics.GenericType;
 import org.finos.legend.pure.m3.navigation.Instance;
+import org.finos.legend.pure.m3.navigation.M3Paths;
 import org.finos.legend.pure.m3.navigation.M3Properties;
 import org.finos.legend.pure.m3.navigation.ProcessorSupport;
 import org.finos.legend.pure.m3.navigation.ValueSpecificationBootstrap;
@@ -544,74 +547,81 @@ final class ValueBridge {
 
 
 
-    // ===== TDS formatting =====
+    // ===== a relation =====
 
     /**
-     * A relation's answer, the engine's JSON the server writes ({@code PureV1Writer}), read as legend-engine's own PCT
-     * adapter reads it (pct_relational.pure: parseJSON, then fromJSON into its RelationalTDSResult with
-     * nullReplacementInArray=TDSNull): the TDS builder's columns, each row's values as json-simple types them -- an
-     * integral number an Integer, any other number a Float of its double (json-simple reads a Double, and the engine's
-     * JsonParser makes the Float from its text), a string a String (a Variant's cell among them: the engine writes its JSON
-     * as a string, measured 2026-10-28), a boolean a Boolean, a JSON null TDSNull. A structure's object or array
-     * (json-simple's JSONObject or JSONArray) crosses as its compact JSON text, which toCSVString quotes.
-     * The adapter's Pure writes the TDS text with getTDSResultFromProtocol's steps (pct_adapter.pure, engineTDS).
+     * A relation's answer, built as the reference's own TDS from the TYPED ROWS the product computed (goal 1 of
+     * 2026-12-07, "tests that test the product": the spike that deleted the re-read of legend-engine's JSON, whose
+     * json-simple typing made every Decimal a Float, and the adapter's TDS text round trip, which spelled a NULL cell
+     * as the String 'null'). Each column is the plan's typed column, its Pure type resolved in the reference's model;
+     * each cell is held as legend-engine's TestTDS holds its type (TestTDS.getDataAsType,
+     * TestTDSInterpreted.getValueAsCoreInstance: an Integer a Long, a Float a Double, a Decimal a BigDecimal, a date a
+     * PureDate, a Variant its parsed JSON, an enumeration its value's name; each column an Object[], as TestTDS reads
+     * every one), a NULL cell as TestTDS's null. A cell of a carrier TestTDS does not hold is refused by name, and a
+     * column of a type it does not hold by TestTDSInterpreted when it is read.
      */
-    CoreInstance engineTDS(String engineJson, ProcessorSupport ps) {
-        com.legend.json.Json.Obj answer = com.legend.json.Json.parseObject(engineJson);
-        CoreInstance result = modelRepository.newCoreInstance("EngineTDSResult",
-                pctClass("meta::legend::lite::pct::EngineTDSResult", ps), null);
-        CoreInstance columnClass = pctClass("meta::legend::lite::pct::EngineTDSColumn", ps);
-        CoreInstance rowClass = pctClass("meta::legend::lite::pct::EngineTDSRow", ps);
-        com.legend.json.Json.Obj builder = (com.legend.json.Json.Obj) answer.get("builder");
-        for (com.legend.json.Json.Node c : ((com.legend.json.Json.Arr) builder.get("columns")).items()) {
-            com.legend.json.Json.Obj column = (com.legend.json.Json.Obj) c;
-            CoreInstance col = modelRepository.newCoreInstance("EngineTDSColumn", columnClass, null);
-            Instance.addValueToProperty(col, "name", modelRepository.newStringCoreInstance(
-                    ((com.legend.json.Json.Str) column.get("name")).value()), ps);
-            if (column.get("type") instanceof com.legend.json.Json.Str type) {
-                Instance.addValueToProperty(col, "type", modelRepository.newStringCoreInstance(type.value()), ps);
+    CoreInstance relation(com.legend.testexec.Rows answer, ProcessorSupport ps) throws ReflectiveOperationException {
+        var tds = new org.finos.legend.pure.runtime.java.extension.external.relation.interpreted.natives.shared
+                .TestTDSInterpreted(modelRepository, ps);
+        List<CoreInstance> columns = new ArrayList<>();
+        for (int i = 0; i < answer.columns().size(); i++) {
+            com.legend.executionplan.ExecutionPlan.Column column = answer.columns().get(i);
+            CoreInstance raw = java.util.Objects.requireNonNull(ps.package_getByUserPath(column.type()),
+                    () -> "a relation's column type " + column.type() + " is not in the PCT's Pure model");
+            GenericType type = (GenericType) org.finos.legend.pure.m3.navigation.type.Type.wrapGenericType(raw, ps);
+            Multiplicity multiplicity = (Multiplicity) ps.package_getByUserPath(column.multiplicity().lower() == 1
+                    && Integer.valueOf(1).equals(column.multiplicity().upper()) ? M3Paths.PureOne : M3Paths.ZeroOne);
+            boolean written = column.precision() == com.legend.executionplan.ExecutionPlan.Precision.WRITTEN;
+            Object[] cells = new Object[answer.rows().size()];
+            for (int r = 0; r < cells.length; r++) {
+                Object cell = answer.rows().get(r).get(i);
+                cells[r] = cell == null ? null : held(written ? cell : trimmedDates(cell), raw, column, ps);
             }
-            Instance.addValueToProperty(result, "columns", col, ps);
+            tds.addColumn(column.name(), type, multiplicity, cells);
+            columns.add(org.finos.legend.pure.m3.navigation.relation._Column.getColumnInstance(column.name(), false,
+                    type, multiplicity, null, ps));
         }
-        com.legend.json.Json.Obj data = (com.legend.json.Json.Obj) answer.get("result");
-        CoreInstance tdsNull = pctClass("meta::pure::tds::TDSNull", ps);
-        for (com.legend.json.Json.Node r : ((com.legend.json.Json.Arr) data.get("rows")).items()) {
-            CoreInstance row = modelRepository.newCoreInstance("EngineTDSRow", rowClass, null);
-            for (com.legend.json.Json.Node v : ((com.legend.json.Json.Arr) ((com.legend.json.Json.Obj) r).get("values"))
-                    .items()) {
-                Instance.addValueToProperty(row, "values", engineValue(v, tdsNull), ps);
-            }
-            Instance.addValueToProperty(result, "rows", row, ps);
-        }
-        return ValueSpecificationBootstrap.wrapValueSpecification(result, true, ps);
+        GenericType tdsType = (GenericType) org.finos.legend.pure.m3.navigation.type.Type.wrapGenericType(
+                ps.package_getByUserPath("meta::pure::metamodel::relation::TDS"), ps);
+        Instance.addValueToProperty(tdsType, M3Properties.typeArguments, org.finos.legend.pure.m3.navigation.type.Type
+                .wrapGenericType(org.finos.legend.pure.m3.navigation.relation._RelationType.build(
+                        org.eclipse.collections.api.factory.Lists.immutable.withAll(columns), null, ps), ps), ps);
+        return ValueSpecificationBootstrap.wrapValueSpecification(new org.finos.legend.pure.runtime.java.extension
+                .external.relation.interpreted.natives.shared.TDSCoreInstance(tds, tdsType, modelRepository, ps), true,
+                ps);
     }
 
-    /** One JSON value of the engine's row as json-simple and the engine's JsonParser make it. */
-    private CoreInstance engineValue(com.legend.json.Json.Node v, CoreInstance tdsNull) {
-        return switch (v) {
-            case com.legend.json.Json.Str s -> modelRepository.newStringCoreInstance(s.value());
-            case com.legend.json.Json.Bool b -> modelRepository.newBooleanCoreInstance(b.value());
-            case com.legend.json.Json.Null n -> tdsNull;
-            case com.legend.json.Json.Num n -> {
-                String token = n.token() != null ? n.token() : com.legend.json.Json.toCompact(n);
-                // json-simple's lexer: a number with a fraction or an exponent is a Double, any other a Long (one past
-                // a long its parse refuses, as json-simple's does)
-                yield token.contains(".") || token.contains("e") || token.contains("E")
-                        ? modelRepository.newCoreInstance(Double.toString(Double.parseDouble(token)),
-                                modelRepository.getTopLevel("Float"), null)
-                        : modelRepository.newIntegerCoreInstance(Long.parseLong(token));
-            }
-            case com.legend.json.Json.Obj o -> modelRepository.newStringCoreInstance(com.legend.json.Json.toCompact(o));
-            case com.legend.json.Json.Arr a -> modelRepository.newStringCoreInstance(com.legend.json.Json.toCompact(a));
+    /** One non-NULL cell as TestTDS holds its column's type: the carrier itself, or, where one carrier serves two
+     *  types, the holding of the column's (one carrier hop, nothing computed). */
+    private static Object held(Object cell, CoreInstance raw, com.legend.executionplan.ExecutionPlan.Column column,
+            ProcessorSupport ps) throws ReflectiveOperationException {
+        return switch (cell) {
+            case BigDecimal d when subTypeOf(raw, M3Paths.Float, ps) -> d.doubleValue();
+            case Long l when subTypeOf(raw, M3Paths.Decimal, ps) -> BigDecimal.valueOf(l);
+            case String json when subTypeOf(raw, M3Paths.Variant, ps) -> variant(json, ps);
+            case com.legend.values.PureDateLiteral d -> DateFunctions.parsePureDate(d.canonicalText());
+            case Long l -> l;
+            case String text -> text;
+            case Boolean b -> b;
+            case Double d -> d;
+            case BigDecimal d -> d;
+            default -> throw new UnsupportedOperationException("a relation's cell in column '" + column.name()
+                    + "' (" + column.type() + ") crossed as " + cell.getClass().getName() + ", which TestTDS"
+                    + " does not hold");
         };
     }
 
-    private static CoreInstance pctClass(String path, ProcessorSupport ps) {
-        CoreInstance c = ps.package_getByUserPath(path);
-        if (c == null) {
-            throw new IllegalStateException(path + " is not in the PCT's Pure model");
-        }
-        return c;
+    /** A Variant of {@code json}, made by legend-engine's own factory (VariantInstanceImpl.newVariant, the one TestTDS
+     *  uses). Reached by reflection: its jar (legend-engine-pure-runtime-java-extension-shared-functions-variant) is on
+     *  the runtime classpath but is a transitive artifact, invisible to a BUILD file under strict_visibility until
+     *  release.MODULE.bazel lists it and the lock is repinned (a follow-up the spike did not take). */
+    private static Object variant(String json, ProcessorSupport ps) throws ReflectiveOperationException {
+        return Class.forName("org.finos.legend.pure.runtime.java.extension.external.variant.VariantInstanceImpl")
+                .getMethod("newVariant", String.class, ProcessorSupport.class).invoke(null, json, ps);
+    }
+
+    private static boolean subTypeOf(CoreInstance raw, String path, ProcessorSupport ps) {
+        return ps.type_subTypeOf(raw, ps.package_getByUserPath(path));
     }
 
 }
