@@ -31,7 +31,9 @@ public final class PureComparisons {
         if (!left.isEmpty()) {
             throw refusal(left.get(0));
         }
-        return typed;
+        // on the door's connection data (2026-12-06: the door's admit is the one place a door's connection data enters,
+        // the door-input seam -- the independent audit of the PlanStyle build, 4b)
+        return typed.withConnectionData(PureText.ENGINE_CONNECTION_DATA);
     }
 
     private static com.legend.error.NotImplementedException refusal(TypedCrossTypeComparison c) {

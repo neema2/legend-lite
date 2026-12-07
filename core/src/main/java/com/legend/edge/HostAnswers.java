@@ -243,17 +243,17 @@ public final class HostAnswers {
      * the activities WITHOUT their {@code _type}; {@code legend.columns}, the column names. The host writes the rows
      * as upstream does: an Arrow IPC stream with this metadata, compressed as one zstd frame. {@code models} are the
      * only models the host runs: a request over any other is refused. Planned with the edge's connection data
-     * ({@link PureText#EDGE_CONNECTION}); legend-engine's meaning at this door is legend-engine's edition, which the door's
+     * ({@link PureText#ENGINE_CONNECTION_DATA}); legend-engine's meaning at this door is legend-engine's edition, which the door's
      * admit types the query in ({@code EngineComparisons.query}; until build 4 of the one-edition program, 2026-12-04, the
      * edition the door's style handed the planner, the edition program's step 2, 2026-11-26). Until 2026-12-02 the host
      * handed the style in and an identity check refused any other (PureText.requirePureV1: deleted, the one-edition
      * program's L2, census C37 -- the door names its own connection data, so there is nothing to check).
      */
     public static Answer arrowPlan(String body, java.util.Collection<String> models) {
-        com.legend.database.PlanStyle style = PureText.EDGE_CONNECTION;
         return answer(500, "COMPILATION", () -> {
             Hosted hosted = hosted(body, models);
-            QueryPlan plan = hosted.query().plan(hosted.runtime(), style);
+            // on the door's connection data, which its admit set (EngineComparisons.query; 2026-12-06)
+            QueryPlan plan = hosted.query().plan(hosted.runtime());
             String refused = plan.beyondItsText();
             if (refused != null) {
                 throw new com.legend.error.NotImplementedException("a host runs a plan's statement itself, and this"
@@ -304,7 +304,6 @@ public final class HostAnswers {
      * a program that writes, a statement that binds values -- is refused by name: legend-lite's server runs it. Planned in pure/v1's style, as {@link #arrowPlan}.
      */
     public static Answer jsonPlan(String body, java.util.Collection<String> models) {
-        com.legend.database.PlanStyle style = PureText.EDGE_CONNECTION;
         return answer(500, "COMPILATION", () -> {
             Hosted hosted = hosted(body, models);
             // a relation's print the door does not lift: refused by name, as the server's execute refuses it
@@ -319,8 +318,8 @@ public final class HostAnswers {
                 throw new com.legend.error.NotImplementedException("a host runs one statement, and this query ends in"
                         + " a print, which the door prints from the relation's rows; legend-lite's server runs it");
             }
-            com.legend.executionplan.ExecutionPlan plan = hosted.query().executionPlan(hosted.runtime(),
-                    java.util.Set.of(), style);
+            com.legend.executionplan.ExecutionPlan plan = hosted.query()
+                    .executionPlan(hosted.runtime(), java.util.Set.of());
             if (!(plan.root() instanceof com.legend.executionplan.ExecutionPlan.TdsResult result)) {
                 throw new com.legend.error.NotImplementedException("a host runs one statement, and this query's plan "
                         + "is not one (" + plan.root().getClass().getSimpleName() + ": a pivot whose columns the data "

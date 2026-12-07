@@ -6,7 +6,7 @@ package com.legend.doorparitycanary;
 import com.legend.Compiler;
 import com.legend.testdoor.ExecuteOptions;
 import com.legend.TypedQuery;
-import com.legend.database.PlanStyle;
+import com.legend.model.ConnectionData;
 import com.legend.doorparity.DoorParity;
 import com.legend.model.ConnectionDefinition.DatabaseType;
 import com.legend.testbackend.StorelessRuntime;
@@ -71,9 +71,9 @@ class DoorParityCanaryTest {
     private static DoorParity.Result compare(String text, DatabaseType database, Canary door) {
         com.legend.compiler.spec.edition.Edition typed = door.engine() ? com.legend.compiler.spec.edition.Edition.ENGINE
                 : com.legend.compiler.spec.edition.Edition.LITE;
-        return DoorParity.compare("canary", body(text, database, typed),
+        return DoorParity.compare("canary", body(text, database, typed).withConnectionData(door.data()),
                 body(text, database, com.legend.compiler.spec.edition.Edition.LITE), StorelessRuntime.RUNTIME,
-                PRODUCT.withStyle(door.style()), PRODUCT);
+                PRODUCT, PRODUCT);
     }
 
     @Test
@@ -81,8 +81,9 @@ class DoorParityCanaryTest {
         String model = MAPPED.formatted(DatabaseType.DuckDB, com.legend.exec.Connectors.of(
                 com.legend.planner.ConnectionPlans.type(DatabaseType.DuckDB)).storelessDeclaration());
         com.legend.compiler.element.ModelContext ctx = Compiler.compileModel(model);
-        DoorParity.Result r = DoorParity.compare("canary", Compiler.query(ctx, REFERENCED),
-                Compiler.query(ctx, REFERENCED), "test::RT", PRODUCT.withStyle(new Canary(false, true).style()), PRODUCT);
+        DoorParity.Result r = DoorParity.compare("canary",
+                Compiler.query(ctx, REFERENCED).withConnectionData(new Canary(false, true).data()),
+                Compiler.query(ctx, REFERENCED), "test::RT", PRODUCT, PRODUCT);
         assertEquals(DoorParity.Verdict.UNEXPLAINED, r.verdict(), r.line());
         assertTrue(r.explanations().contains("connection"), r.line());
     }
@@ -103,8 +104,9 @@ class DoorParityCanaryTest {
      *  the body, {@link #compare}). */
     private record Canary(boolean engine, boolean connection) {
 
-        PlanStyle style() {
-            return connection ? new PlanStyle(PlanStyle.PRODUCT.settings(), "planted") : PlanStyle.PRODUCT;
+        ConnectionData data() {
+            return connection ? new ConnectionData(ConnectionData.PRODUCT.sessionSettings(), "planted")
+                    : ConnectionData.PRODUCT;
         }
     }
 }

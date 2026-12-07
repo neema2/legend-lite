@@ -37,7 +37,7 @@ final class H2Backend extends InProcessBackend {
     }
 
     /** A session of lite's H2 named {@code name}, with the engine's extension functions. */
-    private static Connection withExtensions(String name, com.legend.database.PlanStyle style) throws SQLException {
+    private static Connection withExtensions(String name, com.legend.model.ConnectionData style) throws SQLException {
         Connection referee = DriverManager.getConnection("jdbc:h2:mem:" + name + TestBackends.h2UrlSettings(style),
                 "sa", "");
         // the engine's H2 test database carries its extension functions, and the corpus's raw text may call them
@@ -59,12 +59,12 @@ final class H2Backend extends InProcessBackend {
     @Override
     public Connection openWorkspace() throws SQLException {
         // the product's database, named (the audit's J22, 2026-11-17)
-        return openWorkspace(com.legend.database.PlanStyle.PRODUCT);
+        return openWorkspace(com.legend.model.ConnectionData.PRODUCT);
     }
 
     /** A corpus workspace on {@code style}'s H2 database (the corpus's, the edge's: the audit's J22). */
     @Override
-    public Connection openWorkspace(com.legend.database.PlanStyle style) throws SQLException {
+    public Connection openWorkspace(com.legend.model.ConnectionData style) throws SQLException {
         return withExtensions("c2s" + workspaces.getAndIncrement(), style);
     }
 }

@@ -305,7 +305,10 @@ public final class PeRatchets {
                     + " //parser-equivalence:update_ratchets): LitesCodeWritesNoEditionAnswerTest's model written as one"
                     + " text block (four snippets, each refused, GRAMMAR-REFUSAL-nullmsg=4, until then -- the class"
                     + " gone) and PureMeaningEngineTest's PERSON_FIRMS model, one text block; a floor rising, the"
-                    + " user's standing word of 2026-11-24 (\"parser bumps are always okay\"); UP)");
+                    + " user's standing word of 2026-11-24 (\"parser bumps are always okay\"); UP)",
+            "own_corpus.matched 3460 -> 3461 (2026-12-07, main 808d54e6 merged into the placement-pass build, measured by"
+                    + " //parser-equivalence:update_ratchets on the merged tree: main's own new test models, +1; a floor"
+                    + " rising, the user's standing word of 2026-11-24 (\"parser bumps are always okay\"); UP)");
 
     public static void main(String[] args) throws Exception {
         if (args.length != 1) {

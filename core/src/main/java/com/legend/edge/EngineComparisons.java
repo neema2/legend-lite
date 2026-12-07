@@ -21,7 +21,9 @@ public final class EngineComparisons {
     /** {@code query} typed with each comparison across types answered by the database, as legend-engine sends it. The
      *  door asks where it types the query, before anything reads its body ({@code TypedQuery.inEdition}). */
     public static TypedQuery asTheDatabases(TypedQuery query) {
-        return query.inEdition(Edition.ENGINE);
+        // on the door's connection data (2026-12-06: the door's admit is the one place a door's connection data enters,
+        // the door-input seam -- the independent audit of the PlanStyle build, 4b; until then each route handed it)
+        return query.inEdition(Edition.ENGINE).withConnectionData(PureText.ENGINE_CONNECTION_DATA);
     }
 
     /** A QUERY AS LEGEND-ENGINE'S DOOR ADMITS IT: typed, with the door's comparison setting handed over before
@@ -32,12 +34,12 @@ public final class EngineComparisons {
      *  function compares across types -- through the door's own raw-SQL check, which types the bodies a query
      *  reaches. */
     static TypedQuery query(com.legend.compiler.element.ModelContext ctx, String query) {
-        return com.legend.Compiler.query(ctx, query).inEdition(Edition.ENGINE);
+        return asTheDatabases(com.legend.Compiler.query(ctx, query));
     }
 
     /** {@link #query(com.legend.compiler.element.ModelContext, String)} for a query given as a value. */
     static TypedQuery query(com.legend.compiler.element.ModelContext ctx,
             com.legend.protocol.spec.ValueSpecification query) {
-        return com.legend.Compiler.query(ctx, query).inEdition(Edition.ENGINE);
+        return asTheDatabases(com.legend.Compiler.query(ctx, query));
     }
 }

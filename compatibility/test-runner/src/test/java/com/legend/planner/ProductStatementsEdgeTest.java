@@ -40,7 +40,7 @@ class ProductStatementsEdgeTest {
                 com.legend.testing.EdgeDoors.PURE)) {
             com.legend.error.NotImplementedException refused = assertThrows(
                     com.legend.error.NotImplementedException.class,
-                    () -> door.typed(typed).executionPlan(StorelessRuntime.RUNTIME, java.util.Set.of(), door.style()));
+                    () -> door.typed(typed).executionPlan(StorelessRuntime.RUNTIME, java.util.Set.of()));
             assertTrue(refused.getMessage().contains("are not a user's to call"), refused.getMessage());
         }
         try (Connection conn = TestBackends.platform().open()) {

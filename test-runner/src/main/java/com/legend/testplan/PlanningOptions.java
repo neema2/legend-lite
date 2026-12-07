@@ -10,11 +10,8 @@ package com.legend.testplan;
  * are judged by. The door makes it from its own options ({@code ExecuteOptions.planning}); the run's options -- the
  * system connections -- are never planning's.
  *
- * @param spelling     the dialects the program's statements are written in (D1.0's spelling hook)
  * @param options      lite's own planning options for every query of the body ({@link com.legend.platform.PlanOption}:
  *                     the tests turn on {@code DETERMINISTIC_AS_OF})
- * @param style        where the body's statements take their dialects (phase D's D1.0: the product's own, or the
- *                     compatibility edge's)
  * @param judges       the judges the run's door allows (the one-edition program's L8, 2026-12-02, census C26's link "onto
  *                     the setting's judges"): options whose judge is not among them are refused by name wherever they are
  *                     made -- the host's alone at a compatibility door (rule 4 of the compatibility program's rules of
@@ -36,7 +33,6 @@ public record PlanningOptions(
         java.util.Set<com.legend.platform.Feature> features,
         JudgeMode judgeMode,
         java.util.Set<com.legend.platform.PlanOption> options,
-        com.legend.database.PlanStyle style,
         boolean catalogPreloaded,
         java.util.Set<JudgeMode> judges,
         UpstreamPlans upstreamPlans) {
@@ -45,7 +41,6 @@ public record PlanningOptions(
         java.util.Objects.requireNonNull(edge, "edge");
         java.util.Objects.requireNonNull(upstreamPlans, "upstreamPlans");
         java.util.Objects.requireNonNull(stores, "stores");
-        java.util.Objects.requireNonNull(style, "style");
         features = java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(features));
         // an enum set: its order the declaration's (NoSaltedIterationOrderTest)
         options = options.isEmpty() ? java.util.Set.of()
@@ -63,8 +58,8 @@ public record PlanningOptions(
     /** Options whose catalog holds no preloaded model: the body's model is registered in its run's turn. */
     public PlanningOptions(com.legend.testexecutionplan.Edge edge, com.legend.executionplan.DataStores stores,
             java.util.Set<com.legend.platform.Feature> features, JudgeMode judgeMode,
-            java.util.Set<com.legend.platform.PlanOption> options, com.legend.database.PlanStyle style) {
-        this(edge, stores, features, judgeMode, options, style, false,
+            java.util.Set<com.legend.platform.PlanOption> options) {
+        this(edge, stores, features, judgeMode, options, false,
                 java.util.EnumSet.allOf(JudgeMode.class), NoUpstreamPlans.NONE);
     }
 
@@ -82,32 +77,23 @@ public record PlanningOptions(
      *  the model's rows. Nothing is trusted: where no preload made that catalog in the process, or the process's catalog
      *  is another, exec refuses the run by the catalog's name. */
     public PlanningOptions withCatalogPreloaded() {
-        return new PlanningOptions(edge, stores, features, judgeMode, options, style, true, judges,
+        return new PlanningOptions(edge, stores, features, judgeMode, options, true, judges,
                 upstreamPlans);
     }
 
     public PlanningOptions withJudgeMode(JudgeMode mode) {
-        return new PlanningOptions(edge, stores, features, mode, options, style, catalogPreloaded, judges,
+        return new PlanningOptions(edge, stores, features, mode, options, catalogPreloaded, judges,
                 upstreamPlans);
     }
 
     public PlanningOptions withFeatures(java.util.Set<com.legend.platform.Feature> f) {
-        return new PlanningOptions(edge, stores, f, judgeMode, options, style, catalogPreloaded, judges,
+        return new PlanningOptions(edge, stores, f, judgeMode, options, catalogPreloaded, judges,
                 upstreamPlans);
     }
 
     /** Lite's own planning options for every query of the body ({@link com.legend.platform.PlanOption}). */
     public PlanningOptions withOptions(java.util.Set<com.legend.platform.PlanOption> o) {
-        return new PlanningOptions(edge, stores, features, judgeMode, o, style, catalogPreloaded, judges,
-                upstreamPlans);
-    }
-
-    /** These options with the program's statements written in {@code d}'s dialects (the spelling hook, D1.0: the
-     *  compatibility edge's, {@code com.legend.edge.PureText}, for PCT and the corpus). */
-
-
-    public PlanningOptions withStyle(com.legend.database.PlanStyle d) {
-        return new PlanningOptions(edge, stores, features, judgeMode, options, d, catalogPreloaded, judges,
+        return new PlanningOptions(edge, stores, features, judgeMode, o, catalogPreloaded, judges,
                 upstreamPlans);
     }
 
@@ -115,7 +101,7 @@ public record PlanningOptions(
      *  answers the plan-text functions a body calls, and its seeds' setup SQL in legend-engine's text), or the
      *  product's, {@link NoUpstreamPlans#NONE}, which refuses each such call by name (census C07b, 2026-12-03). */
     public PlanningOptions withUpstreamPlans(UpstreamPlans plans) {
-        return new PlanningOptions(edge, stores, features, judgeMode, options, style, catalogPreloaded,
+        return new PlanningOptions(edge, stores, features, judgeMode, options, catalogPreloaded,
                 judges, plans);
     }
 
@@ -126,6 +112,6 @@ public record PlanningOptions(
      *  not among them; a judge asked for afterwards is refused the same way. */
     public PlanningOptions withJudges(java.util.Set<JudgeMode> allowed) {
         return new PlanningOptions(edge, stores, features, allowed.size() == 1 ? allowed.iterator().next() : judgeMode,
-                options, style, catalogPreloaded, allowed, upstreamPlans);
+                options, catalogPreloaded, allowed, upstreamPlans);
     }
 }

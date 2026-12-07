@@ -49,7 +49,7 @@ class PureMeaningEngineTest {
     /** A runner that plans as the edge's does ({@link EdgeServer#runner}: planned in the door's style, then run) and
      *  must never get as far as running: a refusal is raised while the request is planned, before anything is sent. */
     private static final LiteV1Api.Runner PLANS_AND_NEVER_RUNS = (query, runtime, output) -> {
-        query.executionPlan(runtime, java.util.Set.of(), PureText.EDGE_CONNECTION);
+        query.withConnectionData(PureText.ENGINE_CONNECTION_DATA).executionPlan(runtime, java.util.Set.of());
         throw new AssertionError("a refused request is never run");
     };
 
@@ -87,7 +87,7 @@ class PureMeaningEngineTest {
     private static String puresPlan(String model, String query) {
         return com.legend.Compiler.query(com.legend.Compiler.compileModel(model), query)
                 .inEdition(com.legend.compiler.spec.edition.Edition.PURE)
-                .plan("t::RT", PureText.EDGE_CONNECTION).sql().toLowerCase(java.util.Locale.ROOT);
+                .withConnectionData(PureText.ENGINE_CONNECTION_DATA).plan("t::RT").sql().toLowerCase(java.util.Locale.ROOT);
     }
 
     @Test
@@ -252,7 +252,7 @@ class PureMeaningEngineTest {
     void theSeedIsLegendEngines_whereAStartOfZeroDiffers() {
         String seeded = "|t::Person.all()->filter(p|$p.name == 'abcdef'->substring(0, 3))->project([p|$p.name], ['n'])";
         java.util.List<String> sql = new java.util.ArrayList<>();
-        LiteV1Api.Runner planOnly = (query, runtime, output) -> sql.add(query.plan(runtime, PureText.EDGE_CONNECTION).sql());
+        LiteV1Api.Runner planOnly = (query, runtime, output) -> sql.add(query.withConnectionData(PureText.ENGINE_CONNECTION_DATA).plan(runtime).sql());
         LiteV1Api.Answer a = PureV1Routes.route("/api/pure/v1/execution/testDataGeneration/generateSeedData", null,
                 testDataBody(ZERO_START, seeded, false), planOnly, LiteV1Api.Models.COMPILED);
         assertEquals(1, sql.size(), a.json());
@@ -281,8 +281,7 @@ class PureMeaningEngineTest {
         routes.put("/api/pure/v1/execution/generatePlan", body(loose, query + "->from(t::M, t::RT)"));
         routes.put("/api/pure/v1/execution/testDataGeneration/generateSeedData", testDataBody(loose, query, false));
         routes.put("/api/pure/v1/testData/generation/DONOTUSE_generateTestData", census);
-        LiteV1Api.Runner plansOnly = (q, runtime, output) -> q.executionPlan(runtime, java.util.Set.of(),
-                PureText.EDGE_CONNECTION);
+        LiteV1Api.Runner plansOnly = (q, runtime, output) -> q.withConnectionData(PureText.ENGINE_CONNECTION_DATA).executionPlan(runtime, java.util.Set.of());
         routes.forEach((path, request) -> {
             LiteV1Api.Answer a = PureV1Routes.route(path, null, request, plansOnly, LiteV1Api.Models.COMPILED);
             assertFalse(String.valueOf(a.json()).contains("compares"), path + ": " + a.json());
@@ -513,7 +512,7 @@ class PureMeaningEngineTest {
     void aRefusedRequestRunsNoStatement_onEveryRouteWhoseAnswerTheCallChooses() {
         java.util.concurrent.atomic.AtomicInteger runs = new java.util.concurrent.atomic.AtomicInteger();
         LiteV1Api.Runner counting = (query, runtime, output) -> {
-            query.executionPlan(runtime, java.util.Set.of(), PureText.EDGE_CONNECTION);
+            query.withConnectionData(PureText.ENGINE_CONNECTION_DATA).executionPlan(runtime, java.util.Set.of());
             runs.incrementAndGet();
         };
         String testData = testDataBody(EngineTablePlacementTest.UNCHECKED,
@@ -780,9 +779,9 @@ class PureMeaningEngineTest {
         for (com.legend.compiler.spec.typed.TypedSpec st : q.body()) {
             marked.add(membershipsOutside(st, c));
         }
-        String inside = q.plan("t::FRT", PureText.EDGE_CONNECTION).sql();
+        String inside = q.withConnectionData(PureText.ENGINE_CONNECTION_DATA).plan("t::FRT").sql();
         assertTrue(inside.contains("CAST(1.0 AS DOUBLE PRECISION)"), "inside a store query, the database's: " + inside);
-        String outside = q.withBody(marked).plan("t::FRT", PureText.EDGE_CONNECTION).sql();
+        String outside = q.withBody(marked).withConnectionData(PureText.ENGINE_CONNECTION_DATA).plan("t::FRT").sql();
         // never equal, answered by the two types (option 2, 2026-12-07: lite's own rule): never the database's own =
         assertFalse(outside.contains("\"t1\".ID = CAST(1.0"), "outside a store query, never the database's =: " + outside);
     }

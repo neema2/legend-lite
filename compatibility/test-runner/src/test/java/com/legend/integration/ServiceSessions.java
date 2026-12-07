@@ -20,7 +20,7 @@ final class ServiceSessions {
     static com.legend.exec.Sessions.Session of(com.legend.testbackend.TestBackend backend) {
         try {
             return com.legend.testbackend.TestSessions.owning(
-                    backend.open(com.legend.edge.PureText.EDGE_CONNECTION));
+                    backend.open(com.legend.edge.PureText.ENGINE_CONNECTION_DATA));
         } catch (java.sql.SQLException e) {
             throw new com.legend.error.DataError(String.valueOf(e.getMessage()), e);
         }

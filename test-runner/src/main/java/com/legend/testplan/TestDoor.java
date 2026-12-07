@@ -175,8 +175,7 @@ public final class TestDoor {
     public static TestPlan planned(TypedQuery body, String runtime, Set<Feature> features, Asserts asserts,
             boolean systemRouted) {
         return planned(body, runtime, features, asserts, systemRouted, com.legend.executionplan.DataStores.none(),
-                com.legend.testexecutionplan.NoEdge.NONE,
-                com.legend.database.PlanStyle.PRODUCT, TestPlanner.facts(body));
+                com.legend.testexecutionplan.NoEdge.NONE, TestPlanner.facts(body));
     }
 
     /** {@link #planned(TypedQuery, String, Set, Asserts, boolean)} with the stores a CSV load's file is read from at
@@ -186,13 +185,12 @@ public final class TestDoor {
             boolean systemRouted,
             com.legend.executionplan.DataStores stores,
             com.legend.testexecutionplan.Edge edge,
-            com.legend.database.PlanStyle style,
             com.legend.testexecutionplan.BodyFacts facts) {
-        return planned(body, runtime, features, asserts, systemRouted, stores, edge, style, facts, false);
+        return planned(body, runtime, features, asserts, systemRouted, stores, edge, facts, false);
     }
 
     /** {@link #planned(TypedQuery, String, Set, Asserts, boolean, com.legend.executionplan.DataStores,
-     *  com.legend.testexecutionplan.Edge, com.legend.database.PlanStyle, com.legend.testexecutionplan.BodyFacts)};
+     *  com.legend.testexecutionplan.Edge, com.legend.testexecutionplan.BodyFacts)};
      *  {@code catalogPreloaded}: CONNECTION DATA -- the session's database already holds the system catalog with the
      *  body's model's rows, committed by its runner's preload (2026-12-01, the corpus's), so the program names that
      *  catalog and places no registration of the model's rows ({@code ProgramKinds.catalogPreloaded}). */
@@ -200,13 +198,12 @@ public final class TestDoor {
             boolean systemRouted,
             com.legend.executionplan.DataStores stores,
             com.legend.testexecutionplan.Edge edge,
-            com.legend.database.PlanStyle style,
             com.legend.testexecutionplan.BodyFacts facts,
             boolean catalogPreloaded) {
         // the body as the test planner WRITES it: a host judge's asserts as statements whose answers their verdicts
         // read (piece 2A's spike); any other judge's as given
         Written written = asserts instanceof HostAsserts host ? host.write(body) : Written.asGiven(body, asserts);
-        return planned(written, runtime, features, asserts, systemRouted, stores, edge, style, facts, catalogPreloaded);
+        return planned(written, runtime, features, asserts, systemRouted, stores, edge, facts, catalogPreloaded);
     }
 
     /** {@link #planned}, over the body as the test planner wrote it ({@link Written}). */
@@ -214,13 +211,12 @@ public final class TestDoor {
             boolean systemRouted,
             com.legend.executionplan.DataStores stores,
             com.legend.testexecutionplan.Edge edge,
-            com.legend.database.PlanStyle style,
             com.legend.testexecutionplan.BodyFacts facts,
             boolean catalogPreloaded) {
         TypedQuery body = written.body();
         Asserts asserts = written.asWritten(given);
         TestKinds kinds = new TestKinds(body, runtime, asserts, stores, catalogPreloaded, written);
-        PlanMaker.Program program = PlanMaker.program(body, runtime, features, kinds, systemRouted, style);
+        PlanMaker.Program program = PlanMaker.program(body, runtime, features, kinds, systemRouted);
         // EVERY WRITTEN ASSERT JUDGED (piece 2A's spike, P1, the audit's 1a): an assert whose sides were written as
         // statements gets its verdict step once all of them are read; one that did not is refused by name, never left
         // unjudged
@@ -263,7 +259,7 @@ public final class TestDoor {
         // the body's facts, stated over the body as its caller gave it, before any rewrite (C5-J item 2, 2026-11-15;
         // the C5-J audit's SHOULD 1: the record the test door's facts state, TestPlanner.plan)
         TestPlan plan = new TestPlan(program.parameters(), steps, asserts.judge(), byStep, answersLastVerdict,
-                PlanMaker.repeatableTarget(body.context(), runtime, style), facts);
+                PlanMaker.repeatableTarget(body.context(), runtime), facts);
         return plan;
     }
 

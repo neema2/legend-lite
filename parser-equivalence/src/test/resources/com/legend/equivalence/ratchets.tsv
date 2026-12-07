@@ -75,5 +75,6 @@
 # own_corpus.matched 3450 -> 3456 (2026-12-06, A1's both-judges build, measured by //parser-equivalence:update_ratchets): ServiceTestUnjudgedAssertionTest's model (local::P, DB, M, Conn, RT, S); a floor rising, the user's standing word of 2026-11-24 ("parser bumps are always okay"); UP)
 # own_corpus.matched 3456 -> 3457 (2026-12-07, B1a of the one-edition program, measured by //parser-equivalence:update_ratchets): EngineToOneOfNothingTest's model (t::DB, its classes, mapping, connection and runtime, one text block); a floor rising, the user's standing word of 2026-11-24 ("parser bumps are always okay"); UP)
 # own_corpus.matched 3457 -> 3460 (2026-12-07, the placement-pass build and its audit's fixes, measured by //parser-equivalence:update_ratchets): LitesCodeWritesNoEditionAnswerTest's model written as one text block (four snippets, each refused, GRAMMAR-REFUSAL-nullmsg=4, until then -- the class gone) and PureMeaningEngineTest's PERSON_FIRMS model, one text block; a floor rising, the user's standing word of 2026-11-24 ("parser bumps are always okay"); UP)
+# own_corpus.matched 3460 -> 3461 (2026-12-07, main 808d54e6 merged into the placement-pass build, measured by //parser-equivalence:update_ratchets on the merged tree: main's own new test models, +1; a floor rising, the user's standing word of 2026-11-24 ("parser bumps are always okay"); UP)
 mutation.deck	950
-own_corpus.matched	3460
+own_corpus.matched	3461

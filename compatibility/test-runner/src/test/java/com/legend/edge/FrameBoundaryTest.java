@@ -61,7 +61,6 @@ class FrameBoundaryTest {
      *  this run of the edge's tests is (no door named: the harness's doors are pinned, SystemOneEditionFinishLineTest). */
     private static Program.Report atLegendEnginesDoor(Connection c, String body) {
         return Program.run(MODEL, body, "m::RT", c, com.legend.testdoor.ExecuteOptions.NONE
-                        .withStyle(PureText.EDGE_CONNECTION)
                         .withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.HOST),
                 com.legend.compat.AppealRun.with(null), com.legend.compat.UpstreamTestBodies::admitted);
     }
@@ -126,8 +125,7 @@ class FrameBoundaryTest {
      *  legend-engine's), on the platform's database. */
     private static java.util.List<java.util.List<Object>> productAnswer(String query) throws Exception {
         com.legend.executionplan.ExecutionPlan plan = EngineComparisons.asTheDatabases(com.legend.Compiler.query(
-                com.legend.Compiler.compileModel(MODEL), query)).executionPlan("m::RT", java.util.Set.of(),
-                PureText.EDGE_CONNECTION);
+                com.legend.Compiler.compileModel(MODEL), query)).executionPlan("m::RT", java.util.Set.of());
         try (Connection c = seeded()) {
             return com.legend.testexec.Rows.of(plan, java.util.Map.of(),
                     plan.sendsTheAnswer()

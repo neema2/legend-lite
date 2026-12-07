@@ -1535,7 +1535,9 @@ class OneSeamScoreboardTest {
             Map.entry("com.legend.compiler.spec.typed.TypedJudgedAtEdge$Judgment", c(0, 0, 0, 0, 0, 0, 0)),
             Map.entry("com.legend.compiler.spec.typed.TypedPrinted$Print", c(0, 0, 0, 0, 0, 0, 0)),
             Map.entry("com.legend.error.ErrorRecord$Words", c(15, 15, 15, 0, 15, 0, 0)),
-            Map.entry("com.legend.result.ResultSink", c(44, 44, 44, 0, 44, 0, 0)),
+            // 44 -> 42 (2026-12-06, PlanStyle deleted, the user's "agree on b - lets delete the code"; a shrink): the
+            // styled overloads of Execution#run and #runOnProjectDatabases, each a caller of the writer, deleted
+            Map.entry("com.legend.result.ResultSink", c(42, 42, 42, 0, 42, 0, 0)),
             Map.entry("com.legend.server.LegendHttpServer$Mount", c(1, 1, 1, 0, 0, 1, 2)),
             Map.entry("com.legend.server.LegendHttpServer$Routes", c(3, 3, 3, 0, 0, 3, 2)),
             Map.entry("com.legend.server.LiteV1Api$Models", c(7, 7, 7, 1, 0, 3, 3)),
@@ -1559,6 +1561,8 @@ class OneSeamScoreboardTest {
     // 2026-12-06, first pinned on main (e515db55), at what the guard measures there (BUILD.md of
     // docs/records/build-guard-pin-2026-12-06): ruled 166, raw 320, method level 317, counted 23, layer 257. A first pin
     // at the measured value is no raise; from here each pin moves up only on the user's word
+    // 2026-12-06, PlanStyle deleted (the user's "agree on b - lets delete the code"; a shrink): ruled 166 -> 164, raw
+    // 320 -> 318, method level 317 -> 315, layer 257 -> 255 -- ResultSink's two callers, the styled Execution overloads
     // the placement-pass build, 2026-12-07, a shrink (deleted 3, reclassified 0): ruled 166 -> 163, raw 320 -> 316, method level 317 -> 313,
     // counted 23, layer 257 -> 253 -- the five calls that decided a call by where it runs as they found it, one pass
     // the placement pass's audit fixes, 2026-12-07, a shrink (deleted 1, reclassified 0): ruled 163 -> 162, raw 316 -> 312, method level
@@ -1566,11 +1570,13 @@ class OneSeamScoreboardTest {
     // the placement-pass build's option 2, corrected, 2026-12-07 (the user's "Okay", relayed by the orchestrator), a shrink (deleted 1 call site and the
     // 23 chains through it, reclassified 0): ruled 162 -> 139, raw 312 -> 306, method level 309 -> 283, layer 249 -> 243
     // -- the pass's call into the cross-type rule and EditionRules.puresCrossTypes deleted
-    static final int RULED_TOTAL = 139;
-    static final int RAW_TOTAL = 306;
-    static final int METHOD_TOTAL = 283;
+    // merged onto main's PlanStyle deletion (2026-12-07): main's ruled 164, raw 318, method level 315, layer 255, less this
+    // build's own shrinks above (ruled -27, raw -14, method level -34, layer -14)
+    static final int RULED_TOTAL = 137;
+    static final int RAW_TOTAL = 304;
+    static final int METHOD_TOTAL = 281;
     static final int COUNTED_TOTAL = 23;
-    static final int LAYER_TOTAL = 243;
+    static final int LAYER_TOTAL = 241;
 
     /** M2's chain ends: every method where a wrapper's chain ends (the raw view), a label in effect. */
     static final Set<String> CHAIN_ENDS = Set.of(
@@ -1756,8 +1762,11 @@ class OneSeamScoreboardTest {
                     new Kinded(DoorKind.EDITION, "the door's admit setting its code's edition, read by the type-checker's one reader (called by the edge alone)")),
             Map.entry("com.legend.TypedQuery.inEdition(com.legend.compiler.spec.edition.Edition) <- com.legend.edge.PureComparisons",
                     new Kinded(DoorKind.EDITION, "the door's admit setting its code's edition, read by the type-checker's one reader (called by the edge alone)")),
-            Map.entry("com.legend.database.PlanStyle.dialect(com.legend.model.ConnectionDefinition$DatabaseType) <- com.legend.edge.PureText",
-                    new Kinded(DoorKind.DATA, "the connection's database type: connection data, which the goal's table rules data, not a hook")),
+            // RENAMED, not added (2026-12-06, PlanStyle deleted, the user's "yes put settings on the connection"): the same
+            // door, PlanStyle.dialect(DatabaseType) until then -- the connection data's dialect is the product's
+            // Databases given the data's session settings; the rows 47 and the FLAG kind 8 unchanged
+            Map.entry("com.legend.database.Databases.dialect(com.legend.model.ConnectionDefinition$DatabaseType, java.util.List) <- com.legend.edge.PureText",
+                    new Kinded(DoorKind.DATA, "the connection's database type and its session settings: connection data, which the goal's table rules data, not a hook")),
             Map.entry("com.legend.error.ModelException.<init>(com.legend.error.LegendCompileException$Phase, java.lang.String) <- com.legend.compat.UpstreamTestBodies",
                     new Kinded(DoorKind.DATA, "the phase of an error the door raises: the record's own value, which the product spells; it branches on one phase in one place, never on the one the door passes (server.LiteV1Api#refusal reads PARSE; the door passes TYPE; the guard's second audit, 2026-12-04)")),
             Map.entry("com.legend.executionplan.DataStores.read(com.legend.executionplan.DataRef$Namespace, java.lang.String) <- com.legend.compat.CompatEdge",

@@ -6,7 +6,7 @@ package com.legend.edge;
 import com.legend.Compiler;
 import com.legend.TypedQuery;
 import com.legend.compiler.element.ModelContext;
-import com.legend.database.PlanStyle;
+import com.legend.model.ConnectionData;
 import com.legend.error.NotImplementedException;
 import com.legend.model.ConnectionDefinition.DatabaseType;
 import com.legend.sql.dialect.SqlDialect;
@@ -103,8 +103,8 @@ class EngineTablePlacementTest {
     /** legend-engine's connection data, which the side read against plans with, that side typed in legend-pure's edition
      *  ({@link #inLegendPuresEdition}). Build 4 of the one-edition program, 2026-12-04: until then a style of pure/v1's
      *  in every part but the edition it handed the planner, the product's; the edition is the type-checker's since, set
-     *  where the code is typed. */
-    static final PlanStyle AS_WRITTEN = PureText.EDGE_CONNECTION;
+     *  where the code is typed. Connection data since 2026-12-06 (the style deleted). */
+    static final com.legend.model.ConnectionData AS_WRITTEN = PureText.ENGINE_CONNECTION_DATA;
 
     private static final ModelContext MODELLED = Compiler.compileModel(MODEL);
 
@@ -114,7 +114,7 @@ class EngineTablePlacementTest {
 
     /** {@code query} planned as the door plans it. */
     private static String engines(ModelContext c, String query, String runtime) {
-        return PureV1Routes.asLegendEngine(Compiler.query(c, query)).plan(runtime, PureText.EDGE_CONNECTION).sql();
+        return PureV1Routes.asLegendEngine(Compiler.query(c, query)).withConnectionData(PureText.ENGINE_CONNECTION_DATA).plan(runtime).sql();
     }
 
     private static String engines(String query) {
@@ -124,7 +124,7 @@ class EngineTablePlacementTest {
     /** {@code query} planned in the door's style with no row: every call by its own rule. */
     private static String asWritten(ModelContext c, String query, String runtime) {
         // typed in legend-pure's edition, with legend-engine's connection data (B1a, 2026-12-06)
-        return inLegendPuresEdition(Compiler.query(c, query)).plan(runtime, AS_WRITTEN).sql();
+        return inLegendPuresEdition(Compiler.query(c, query)).withConnectionData(AS_WRITTEN).plan(runtime).sql();
     }
 
     private static String asWritten(String query) {
