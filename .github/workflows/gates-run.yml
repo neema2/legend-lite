@@ -331,8 +331,11 @@ jobs:
           path: ~/.cache/bazel-repo/content_addressable
           key: bazel-repo-${{ inputs.platform }}-tests-c=${{ steps.pins.outputs.hash }}
           lookup-only: true
+      # filling a pool never fails the product job: a failed fetch saves nothing, and the next run tries again
       - name: the no-C pool's downloads, fetched
+        id: noc_fetch
         if: matrix.lane.key == 'product' && steps.noc_pool.outputs.cache-hit != 'true'
+        continue-on-error: true
         env:
           LOW_MEMORY: ${{ inputs.low-memory }}
           PLATFORM: ${{ inputs.platform }}
@@ -342,15 +345,17 @@ jobs:
           set -euo pipefail
           . tools/ci/lane-flags.sh
           mapfile -t targets < <(jq -r '.shards[] | select(.noc) | .targets[]' tools/ci/shards.json)
-          tools/ci/bazel-retry.sh fetch "${flags[@]}" "${targets[@]}"
+          tools/ci/bazel-retry.sh fetch "${flags[@]}" --skip_incompatible_explicit_targets "${targets[@]}"
       - name: the no-C pool's entry, saved
-        if: matrix.lane.key == 'product' && steps.noc_pool.outputs.cache-hit != 'true'
+        if: matrix.lane.key == 'product' && steps.noc_fetch.outcome == 'success'
         uses: actions/cache/save@v4
         with:
           path: ~/.cache/bazel-repo/content_addressable
           key: bazel-repo-${{ inputs.platform }}-tests-noc=${{ steps.pins.outputs.hash }}
       - name: the C pool's downloads, fetched
+        id: c_fetch
         if: matrix.lane.key == 'product' && steps.c_pool.outputs.cache-hit != 'true'
+        continue-on-error: true
         env:
           LOW_MEMORY: ${{ inputs.low-memory }}
           PLATFORM: ${{ inputs.platform }}
@@ -359,9 +364,9 @@ jobs:
           set -euo pipefail
           . tools/ci/lane-flags.sh
           mapfile -t targets < <(jq -r '(.shards[] | select(.noc | not) | .targets[]), (.whole_lanes[] | .targets[])' tools/ci/shards.json)
-          tools/ci/bazel-retry.sh fetch "${flags[@]}" "${targets[@]}"
+          tools/ci/bazel-retry.sh fetch "${flags[@]}" --skip_incompatible_explicit_targets "${targets[@]}"
       - name: the C pool's entry, saved
-        if: matrix.lane.key == 'product' && steps.c_pool.outputs.cache-hit != 'true'
+        if: matrix.lane.key == 'product' && steps.c_fetch.outcome == 'success'
         uses: actions/cache/save@v4
         with:
           path: ~/.cache/bazel-repo/content_addressable
