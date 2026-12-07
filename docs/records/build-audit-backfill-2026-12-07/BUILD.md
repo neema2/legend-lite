@@ -419,6 +419,14 @@ definition. `HarnessDoor` holds no judge of its own. `FLAG_DOOR_ROWS` stays 47, 
 **SHOULD-FIX 2: the parser floor.** `own_corpus.matched` 3,457 -> 3,458, dated in `ratchets.tsv` and `PeRatchets`.
 The cause is one element, `TestDoorTest`'s `###Pure function x::rt()`.
 
+**Guard moves (this section).**
+- Deleted: `SystemArchitectureTest`'s planner-entry row `PlanningOptions$JudgeMode#BOTH <- compat.HarnessDoor`, a shrink.
+- `OpenClassMembersTest.theFacadesAreListedByMember`'s sanity floor `reads > 10` lowered to `reads > 8`. It measured 9
+  after `HarnessDoor`'s BOTH read was deleted, and it follows that deletion, as 15 -> 10 did on 2026-12-04. The rows
+  themselves stay exact through the `assertEquals` that follows. The orchestrator's word (2026-12-07), and the user
+  is told.
+- Nothing else moved the loose way.
+
 **SHOULD-FIX 1: the rounds.** Every round is recorded below.
 
 **NITs.**
