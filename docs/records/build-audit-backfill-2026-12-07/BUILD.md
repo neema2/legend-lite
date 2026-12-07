@@ -31,9 +31,9 @@ result depended on call order:
   `@Nullable`.
 - A judge asked for is never replaced. It is refused by name where the door does not allow it, in either order: by the
   constructor, as before #158.
-- Options that asked for none take the door's own (`PlanningOptions.judgeMode()`):
-  - the one judge of a door that allows one;
-  - BOTH, the product's default, where the door allows several.
+- Options that asked for none take the door's own (`PlanningOptions.judgeMode()`). As first built: the one judge of a
+  door that allows one, BOTH where the door allows several -- worked out from the allowed set. **Superseded the same
+  day** by the build audit's SHOULD-FIX 3 (section 6): the door states its own judge as data.
 - `ExecuteOptions`' base constructor asks for none. `NONE` still judges BOTH where nothing narrows the door.
 - `EngineProjectAudience.options` asks for no judge and gets HOST from its one allowed judge. So no door names a mode
   besides its allowed set.
@@ -43,10 +43,9 @@ result depended on call order:
   the lane's judge, which was replaced silently.
 - The javadocs the audit named are true again: `HarnessDoor.dressed` ("Refused by name here"), `PlanningOptions`'
   `@param judges`, and `ExecuteOptions.withJudges`.
-- A choice the auditor may question: `judgeMode()` reads the door's allowed set, `judges.size() == 1`. That is the
-  audit's Q3 ("a branch on door-given data inside `testplan`"), kept where the data lives.
-  - The alternative: `withJudges(allowed, own)`, the door handing its own judge, `HarnessDoor.judge`. It changes a
-    signature that three guards pin by name.
+- (A choice first kept here, `judgeMode()` reading the door's allowed set, `judges.size() == 1`: the audit's Q3. The
+  build audit found it a second definition of the door's judge and its BOTH unchecked; replaced by the alternative named
+  here, `withJudges(allowed, own)`, in section 6.)
 
 **Tests.**
 - `HostOnlyCompatibilityTest.theOptionsHoldTheJudgesTheirDoorAllows`: the other order is refused too.
@@ -58,15 +57,23 @@ result depended on call order:
 ### B. A catch that covered too much (#159; `ServiceTestRunner.runOne`)
 
 **What was done.**
-- A session that does not open (`opener.open()`), or a shared seed that fails (`shared(rt.data())`), is rethrown from
-  the test's one catch and propagates to the runner's harness wording (`harness: <exception>`), as before B1a.
+- A session that does not open (`opener.open()`, or the shared session `shared(rt.data())` opens on first use) is
+  rethrown from the test's one catch and propagates to the runner's harness wording (`harness: <exception>`), as before
+  B1a. (Corrected 2026-12-07 by the build audit: this said "or a shared seed that fails". `shared()` seeds nothing,
+  `ServiceTestRunner.java:526-533`: a seed runs inside `runProgram` and a failing one is still worded `execute:`.)
 - The admission and the effect scan stay worded as the test's `execute:` failure (B1a's N6).
 - First tried: a second catch for the admission. The broad-catch pin refused it (`ServiceTestRunner` 5 > 4). So there is
   one catch, and a local `opening` marks the session's step.
+  - Said plainly (the build audit, 2026-12-07): the `opening` boolean works as a second catch region inside the one
+    catch statement. The broad-catch pin counts catch statements, so it does not see it. It is accepted because it
+    narrows what the catch takes (the session's step is rethrown, not caught), never widens it.
 
-**Test.** `ServiceTestUnjudgedAssertionTest.aSessionThatDoesNotOpenIsTheHarnessesFailure_neverTheTestsExecute`.
+**Test.** `ServiceTestUnjudgedAssertionTest.aSessionThatDoesNotOpenIsTheHarnessesFailure_neverTheTestsExecute`, for
+both session policies, `FRESH_PER_TEST` and `SHARED` (the shared path added 2026-12-07, the build audit's NIT).
 
-**Answers moved:** none.
+**Answers moved** (corrected 2026-12-07; "none" until then, the build audit's moved answer 4): a `ServiceTestRunner`
+test whose session fails to open, "execute: ..." -> "harness: IllegalStateException: ...". No corpus, PCT or core
+answer moved.
 
 **Code growth:** +8 lines of main code: the `opening` marker and the rethrow.
 
@@ -87,6 +94,12 @@ result depended on call order:
 - After: FAIL. The oracle declines: "a page of a sorted input whose sort keys are not columns of its output: which rows
   the page holds is defined, and the referee cannot tell which". So the text assert fails.
 - The fail rosters take it, with the written reason in `docs/GATES.md`.
+- **Lite's page is not shown to be wrong** (the build audit's SHOULD-FIX 2, 2026-12-07). The FAIL is the referee's
+  limit: the replay's witness (`RefereeVerify.java:381-383`) is a tie cut on "John" (golden `22|John|Johnson`, ours
+  `12|John|Hill`), and Pure leaves a cut tie free (S131), so lite's page is probably right. The referee cannot judge a
+  cut tie while the sort key is not among the rows it compares. Refusing is still right: no false PASS remains (the
+  size, foreign-row, membership and whole-population checks run before the refusal, `RefereeVerify.java:1375-1381`).
+  The sound judgment is a follow-up (section 5).
 
 ### D. A new reach paid for by a pin that went up (#157; `ProductStatements.handleRefused`)
 
@@ -103,6 +116,11 @@ result depended on call order:
   "pins moved up: none" and "the reach shrank".
 
 **Answers moved:** none (the same message). The refusal now comes before the side's route is opened, not after.
+
+**Found by the build audit, fixed 2026-12-07** (it predates this build): `notAHandle` checked `Prepared.Handle` alone,
+while `ProductStatements.handle()` also counts the effect `connectionByElement`. A judge's side over it answered a null
+(`BodyDriver`'s `CONNECTION_BY_ELEMENT` effect arm), so `assertEquals($c, $c)` passed comparing two nulls, against
+decision 4. `notAHandle` now asks `handle()`, and the arm is deleted. See section 6.
 
 ### E. The activity text hid keyed regions (#157; `PlanAllocations.sent`)
 
@@ -157,14 +175,20 @@ runner, compatibility, both corpora and PCT's channels A and B on DuckDB.
   raise the caller's message: lite's store lowering of `toOne` (`lowering/Coercions`) ignores the message argument for
   every operand of the message form. That gap was there before this build; it is a follow-up below.
 
-**Test.** `EngineToOneOfNothingTest.theMessageFormOfAZeroOrOneOperandThatIsEmpty_raisesItsMessage`.
+**Test.** `EngineToOneOfNothingTest.theMessageFormOfAZeroOrOneOperandThatIsEmpty_raisesPuresSizeText_notYetTheCallersMessage`.
+It asserts Pure's size text, what lite raises, and names the dropped message as a known gap (corrected 2026-12-07 by
+the build audit's SHOULD-FIX 1: the test was named `..._raisesItsMessage` and asserted the size text).
 
-**For the user.** Lite now answers Pure's way (it raises the message). legend-engine refuses when the plan is made.
-This is the same departure the `[*]`/`[1]` operands have had since B1a. It is posted here and has no register row
-until the user rules it.
+**For the user.** Lite now raises where it answered NULL, but it raises Pure's size text ("Cannot cast a collection of
+size 0 to multiplicity [1]"), not the caller's message, which legend-pure raises. The dropped message is a known gap
+and a follow-up (section 5), shared with the `[*]`/`[1]` operands. legend-engine refuses when the plan is made. This is
+the same departure the `[*]`/`[1]` operands have had since B1a. It is posted here and has no register row until the
+user rules it. (Corrected 2026-12-07 by the build audit's SHOULD-FIX 1: this paragraph said lite raises the message.)
 
-**Answers moved:** none in the round, beyond the new test. No corpus, PCT or core test holds the message form over a
-`[0..1]` operand.
+**Answers moved:** in the round, none beyond the new test. No corpus, PCT or core test holds the message form over a
+`[0..1]` operand. The answer that moves, at legend-engine's door, inside a store query (the build audit's moved answer
+3): `toOne(values, 'no kind a')` over an empty `[0..1]` operand, NULL -> raises "Cannot cast a collection of size 0 to
+multiplicity [1]".
 
 ### H. Reading only (#157; `FrameBoundaryTest`)
 
@@ -199,6 +223,14 @@ The body: `{| assert(m::P.all()->filter(p|$p.id == 1)->from(m::M, m::RT.runtimeV
   input's round trip is asserted equal. The assertion could never fail before.
 - `MinimalCorpusTest`: a roster key's kind is read by `kindOf`, which refuses a key with no test by name. Before, a
   bare index-out-of-bounds was thrown from four places.
+
+### The `-Dlegend.test.judge` property and the edge tests
+
+`-Dlegend.test.judge` names the lane's judge for the test runner's own tests (`testing.Program.judge()`). The edge
+tests (`//core:edge_tests` and compatibility's) do not read it: they run at a compatibility door, under the host judge
+alone (rule 4 of the compatibility program's rules of record), so `-Dlegend.test.judge=DATABASE` leaves them under
+HOST, silently. Since item A that is because the property is not read there, not because it is replaced; the outcome
+is the one the earlier audit's scenario described (said here by the build audit's NIT, 2026-12-07).
 
 ## 2. Pins
 
@@ -268,6 +300,10 @@ Results:
 - `toOne(values, message)` inside a store query raises Pure's size text, not the caller's message (legend-pure raises
   the message, `CompiledSupport.java:340,354`). This holds for every operand, in every edition, and predates this build.
   Carrying the message means a raise text that holds it (`SqlExpr.RaiseText`), and it may move PCT's `toOne` tests.
+- C: project the tie keys into our population (the 2026-09-07 harness audit's "project the tie keys"): the sort key
+  of a sorted page put back into the rows the referee compares, so a page whose sort key is not an output column is
+  judged, a tie cut at its edge accepted as Pure leaves it free (S131). It would take `testPaginatedByVendor` off the
+  fail rosters if lite's page is right. Not built (the build audit's SHOULD-FIX 2).
 - H: the user's ruling on `FrameBoundaryTest`'s body.
 - G: the departure from legend-engine (lite raises where legend-engine refuses at plan time) waits for the user's
   ruling and a register row. It is shared with the `[*]`/`[1]` operands.

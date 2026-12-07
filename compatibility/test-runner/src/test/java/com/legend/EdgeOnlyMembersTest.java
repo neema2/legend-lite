@@ -414,9 +414,11 @@ class EdgeOnlyMembersTest {
                     "2026-12-02: a door's judge named by its word, -Dpct.channelb.judge's (compat.HarnessDoor.judge)"),
             // the SQL-text arm installed in a run's options (the one-edition program's L8, 2026-12-02, census C09: until
             // then a facet of the harness's styles): the test runner's own API, which the doors' one definition alone calls
-            Map.entry("com.legend.testdoor.ExecuteOptions#withJudges(java.util.Set)",
+            // (2026-12-07, the backfill fixes, the build audit's SHOULD-FIX 3: withJudges takes the door's own judge beside
+            // the judges it allows, data the door states; the same two members, renamed by their signature)
+            Map.entry("com.legend.testdoor.ExecuteOptions#withJudges(java.util.Set, com.legend.testplan.PlanningOptions$JudgeMode)",
                     "2026-12-02: the judges a door allows, set by the doors (compat.HarnessDoor, EngineProjectAudience)"),
-            Map.entry("com.legend.testplan.PlanningOptions#withJudges(java.util.Set)",
+            Map.entry("com.legend.testplan.PlanningOptions#withJudges(java.util.Set, com.legend.testplan.PlanningOptions$JudgeMode)",
                     "2026-12-02: the test planner's options with a door's judges, ExecuteOptions#withJudges's one step"),
             // (TypedSide#rowCount and #rows, read by the edge's rows leg to report an empty match apart: gone 2026-12-04,
             // the one-seam program's build 1 and its audit, fix 5 -- the harness's referee counts it, test code; a shrink)

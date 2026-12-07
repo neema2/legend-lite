@@ -547,8 +547,8 @@ public final class BodyDriver {
         // unlowerable diagnostic); engine parity is the statement's inertness
         m.put(com.legend.builtin.NativeFn.Effect.PRINTLN.fqn(),
                 (body, nc, env) -> new TypedSide.Scalar(null, "String"));
-        m.put(com.legend.builtin.NativeFn.Effect.CONNECTION_BY_ELEMENT.fqn(),
-                (body, nc, env) -> new TypedSide.Scalar(null, nc.info().type().typeName()));
+        // (connectionByElement's arm, a side of no value: deleted 2026-12-07, the backfill fixes -- an orchestration
+        // handle, refused by name by the side's planner, ProductStatements.notAHandle, as a Prepared.Handle is)
         return java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(m));
     }
 
@@ -627,8 +627,9 @@ public final class BodyDriver {
     }
 
     /** A prepared kind given its answer with no plan, answered on {@code env} (its route's session): an effect's
-     *  registered arm run, a store write sent, the plan-time texts written, a handle, an effectful map's elements
-     *  run. */
+     *  registered arm run. A store write and an effectful map are steps of the body's plan and a handle is refused by
+     *  the side's planner ({@code SidePlanner.staged}), so each of their arms throws: reaching one is a lite bug (the
+     *  backfill fixes, 2026-12-07: this javadoc listed a handle as answered). */
     private static TypedSide answer(com.legend.planner.Prepared prepared, ExecEnv env,
             @com.legend.base.Nullable CanonRider rider, boolean identityLane) {
         return switch (prepared) {

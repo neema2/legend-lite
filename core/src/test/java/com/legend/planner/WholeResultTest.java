@@ -130,7 +130,8 @@ class WholeResultTest {
         assertTrue(com.legend.result.WholeResults.isOne(
                 assertInstanceOf(ExecutionPlan.TdsResult.class, plan.root()).columns()), plan.root().toString());
         StringWriter w = new StringWriter();
-        try (Connection c = TestBackends.platform().open()) {
+        List<String> sent = new java.util.ArrayList<>();
+        try (Connection c = com.legend.testbackend.RecordingConnection.wrap(TestBackends.platform().open(), sent)) {
             com.legend.Execution.run(MODEL, query, "s::RT",
                     com.legend.exec.SessionSource.given(TestSessions.over(c)),
                     com.legend.exec.PlanSessions.of(TestSessions.over(c)), new com.legend.result.Output.JsonRows(w));
@@ -140,6 +141,29 @@ class WholeResultTest {
                 assertInstanceOf(Json.Arr.class, Json.parse(json)).items().get(0));
         assertEquals("[{\"NAME\":\"Acme\"},{\"NAME\":\"Beta\"}]", Json.toCompact(result.getArr("values")), json);
         Json.Obj activity = assertInstanceOf(Json.Obj.class, result.getArr("activities").items().get(0));
-        assertTrue(activity.getString("sql").toLowerCase(java.util.Locale.ROOT).contains("select"), json);
+        // the activity is the statement lite sent, not a text beside it (the build audit's NIT, 2026-12-07: checked by
+        // contains("select") until then)
+        assertTrue(sent.contains(activity.getString("sql")), "the activity " + activity.getString("sql")
+                + " is a statement sent: " + sent);
+    }
+
+    /** A dynamic pivot's statement holds a region written once per key, so no one text is what runs: its activity is
+     *  refused by name when read (the backfill audit of 2026-12-07, item E; a test reaches it since the build audit's NIT
+     *  of that day). */
+    @Test
+    @DisplayName("a dynamic pivot's activity is refused by name: its text runs once per key")
+    void aDynamicPivotsActivityIsRefused() throws Exception {
+        String query = "|meta::pure::router::execute(|#>{s::DB.T}#->select(~[ID, NAME])"
+                + "->pivot(~NAME, ~[s: x | $x.ID : y | $y->plus()])->from(s::RT),"
+                + " ^meta::pure::mapping::Mapping(name=''), ^meta::core::runtime::Runtime(), [])";
+        try (Connection c = TestBackends.platform().open()) {
+            com.legend.error.NotImplementedException refused = assertThrows(
+                    com.legend.error.NotImplementedException.class, () -> com.legend.Execution.run(MODEL, query,
+                            "s::RT", com.legend.exec.SessionSource.given(TestSessions.over(c)),
+                            com.legend.exec.PlanSessions.of(TestSessions.over(c)),
+                            new com.legend.result.Output.JsonRows(new StringWriter())));
+            assertEquals("an activity's SQL of a statement written once per key (a dynamic pivot's columns): the text"
+                    + " that runs is the runner's, one copy of the region per key", refused.getMessage());
+        }
     }
 }

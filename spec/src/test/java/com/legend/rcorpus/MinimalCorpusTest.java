@@ -629,12 +629,6 @@ public class MinimalCorpusTest {
     // DIFFERENTIAL-only 169 -> 168.
     private static final int[] REFEREE_STRENGTH = {944, 22, 27};
 
-    /** Phase 0.6 — the verdict CHANNELS the platform and the referee
-     * reported: text-decided verdicts by the arm's reason (ceilings per
-     * reason), referee FAULTS (pinned at ZERO — a fault of our own machinery
-     * never stands in for a verdict and never hides in a decline count),
-     * and the referee's leniencies (ceilings). Counts are TESTS, not
-     * firings, where a test may fire several times. */
     /** A roster key's kind, the words before its test's name ({@code kind + " " + test}); a key with no test is
      *  refused by name (the backfill audit of 2026-12-07: a bare index out of bounds until then). */
     private static String kindOf(String key) {
@@ -645,6 +639,12 @@ public class MinimalCorpusTest {
         return key.substring(0, space);
     }
 
+    /** Phase 0.6 — the verdict CHANNELS the platform and the referee
+     * reported: text-decided verdicts by the arm's reason (ceilings per
+     * reason), referee FAULTS (pinned at ZERO — a fault of our own machinery
+     * never stands in for a verdict and never hides in a decline count),
+     * and the referee's leniencies (ceilings). Counts are TESTS, not
+     * firings, where a test may fire several times. */
     private static void pinChannels(String only, MinimalCorpus corpus) {
         java.util.Map<String, Integer> byReason = new java.util.LinkedHashMap<>();
         for (String k : corpus.textDecided().keySet()) {
@@ -859,8 +859,10 @@ public class MinimalCorpusTest {
      *  N2): the verdicts each rule judged, measured on the build's run, the same on both lanes. */
     private static final java.util.Map<String, Integer> PAGE_VERDICTS = java.util.Map.of(
             // page-keys-unmappable 1 -> 0 (2026-12-07, the backfill audit of #155: a sorted page whose keys are not
-            // columns of its output is refused by name, RefereeVerify.pageVerdict, never judged by membership)
-            "page-whole", 12, "page-sorted", 4, "page-membership", 28, "page-keys-unmappable", 0);
+            // columns of its output is refused by name, RefereeVerify.pageVerdict, never judged by membership); its
+            // entry deleted the same day (the build audit's NIT: nothing counts that verdict now, and a kind with no
+            // entry is held at 0)
+            "page-whole", 12, "page-sorted", 4, "page-membership", 28);
     // float-10-digits 48 -> 49 (DuckDB) / 32 -> 33 (H2), 2026-09-12 (fixture on
     // demand): one of the newly row-judged tests compares a float column
     private static final java.util.Map<String, Integer> PLATFORM_LENIENCY = java.util.Map.of(

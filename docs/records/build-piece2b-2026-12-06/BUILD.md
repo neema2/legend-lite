@@ -24,7 +24,7 @@ scratch only and never landed.
 | the test runner's 48 test targets + PCT channel B (examined 349,887 placements) | -- | **0** |
 | corpus DuckDB (examined: not totalled, the pass's log ends before the shutdown line) | spike: 68 statements in 35 tests | **66 statements in 34 tests, every one INSIDE a query handed over (section 2); around a boundary: 0** |
 | corpus H2 (examined 361,200) | spike: 68 in 35 | **66 in 34**, the same list line for line |
-| pins moved up | -- | **none** (CORRECTED 2026-12-07, the backfill audit of #157: one moved up -- `CoreContractLedgerTest` count 9, 1,399 -> 1,400 in 760f9513, without the user's word, paying for the new reach `ProductStatements.handleRefused` from `BodyDriver`; the reach was removed and the pin taken down by one in `docs/records/build-audit-backfill-2026-12-07/BUILD.md`, item D) |
+| pins moved up | -- | **none** (CORRECTED 2026-12-07, the backfill audit of #157: one moved up -- `CoreContractLedgerTest` count 9, 1,399 -> 1,400 in 760f9513, without the user's word, paying for the new reach `ProductStatements.handleRefused` from `BodyDriver`; the reach was removed and the pin taken down by two, 1,398 -> 1,396 (`handleRefused` and `Prepared$Handle#type()`; "by one" until the build audit of 2026-12-07 corrected it), in `docs/records/build-audit-backfill-2026-12-07/BUILD.md`, item D) |
 
 ## 1. What was built
 

@@ -178,6 +178,12 @@ class HookRulingTest {
                             refused.getMessage());
                 }
             }
+            // ONE definition of a door's own judge (the backfill fixes, 2026-12-07, the build audit's SHOULD-FIX 3): the
+            // options the door dresses, asking for none, plan the judge the door names for none
+            for (com.legend.compat.Harness harness : com.legend.compat.Harness.values()) {
+                assertEquals(door.judge(null), door.dressed(com.legend.testdoor.ExecuteOptions.NONE, harness).judgeMode(),
+                        door.value() + "'s options' own judge for " + harness);
+            }
             if (compatibility) {
                 assertEquals(com.legend.testplan.PlanningOptions.JudgeMode.HOST, door.judge(null),
                         door.value() + "'s door's own judge");

@@ -82,7 +82,8 @@ class HostOnlyCompatibilityTest {
      *  audit of L8, finding 1). */
     @Test
     void theOptionsHoldTheJudgesTheirDoorAllows() {
-        ExecuteOptions hostOnly = ExecuteOptions.NONE.withJudgeMode(PlanningOptions.JudgeMode.HOST).withJudges(java.util.EnumSet.of(PlanningOptions.JudgeMode.HOST));
+        ExecuteOptions hostOnly = ExecuteOptions.NONE.withJudgeMode(PlanningOptions.JudgeMode.HOST).withJudges(
+                java.util.EnumSet.of(PlanningOptions.JudgeMode.HOST), PlanningOptions.JudgeMode.HOST);
         for (PlanningOptions.JudgeMode judge : new PlanningOptions.JudgeMode[] {PlanningOptions.JudgeMode.DATABASE,
                 PlanningOptions.JudgeMode.BOTH}) {
             for (org.junit.jupiter.api.function.Executable asked : java.util.List.<org.junit.jupiter.api.function.Executable>of(
@@ -91,7 +92,10 @@ class HostOnlyCompatibilityTest {
                     // the other order: a judge asked for first is refused by the door's judges, never replaced by the
                     // door's one judge (the backfill audit of 2026-12-07)
                     () -> ExecuteOptions.NONE.withJudgeMode(judge).withJudges(
-                            java.util.EnumSet.of(PlanningOptions.JudgeMode.HOST)))) {
+                            java.util.EnumSet.of(PlanningOptions.JudgeMode.HOST), PlanningOptions.JudgeMode.HOST),
+                    // a door's own judge is checked as one asked for is (the backfill fixes, 2026-12-07, the build
+                    // audit's SHOULD-FIX 3: a door allowing two judges answered BOTH, which it does not allow)
+                    () -> ExecuteOptions.NONE.withJudges(java.util.EnumSet.of(PlanningOptions.JudgeMode.HOST), judge))) {
                 IllegalArgumentException refused = org.junit.jupiter.api.Assertions.assertThrows(
                         IllegalArgumentException.class, asked, "a host-only run took the " + judge + " judge");
                 org.junit.jupiter.api.Assertions.assertTrue(refused.getMessage().startsWith("the " + judge
@@ -100,6 +104,19 @@ class HostOnlyCompatibilityTest {
             }
         }
         assertEquals(PlanningOptions.JudgeMode.HOST, hostOnly.withJudgeMode(PlanningOptions.JudgeMode.HOST).judgeMode());
+        // NONE.withJudges({HOST, DATABASE}) states no judge of its own: refused by name, never BOTH silently (the audit's
+        // example)
+        IllegalArgumentException both = org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                () -> ExecuteOptions.NONE.withJudges(java.util.EnumSet.of(PlanningOptions.JudgeMode.HOST,
+                        PlanningOptions.JudgeMode.DATABASE), PlanningOptions.JudgeMode.BOTH));
+        org.junit.jupiter.api.Assertions.assertTrue(both.getMessage().startsWith(
+                "the BOTH judge: this run's door allows [HOST, DATABASE]"), both.getMessage());
+        // a runner judging as options that ask for no judge leaves the door's own: the host's at a compatibility door,
+        // never the product's default made explicit and refused
+        ExecuteOptions door = ExecuteOptions.NONE.withJudges(java.util.EnumSet.of(PlanningOptions.JudgeMode.HOST),
+                PlanningOptions.JudgeMode.HOST);
+        assertEquals(PlanningOptions.JudgeMode.HOST, door.judgedAs(ExecuteOptions.NONE).judgeMode());
+        assertEquals(PlanningOptions.JudgeMode.BOTH, ExecuteOptions.NONE.judgeMode());
     }
 
     @Test

@@ -1196,7 +1196,9 @@ class PlannerSurfaceTest {
             // census C07a and C07b: a facet of the door's style until then)
             Map.entry("ExecuteOptions#withUpstreamPlans(UpstreamPlans)", List.of(OPTION)),
             // the judges a door allows (L8, 2026-12-02, census C26; the independent audit's finding 1)
-            Map.entry("ExecuteOptions#withJudges(Set<PlanningOptions.JudgeMode>)", List.of(OPTION)),
+            // (with the door's own judge beside them since 2026-12-07, the backfill fixes: the same member, its signature)
+            Map.entry("ExecuteOptions#withJudges(Set<PlanningOptions.JudgeMode>, PlanningOptions.JudgeMode)",
+                    List.of(OPTION)),
             Map.entry("ExecuteOptions#catalogPreloaded()", List.of()),
             // (ExecuteOptions#withEngineCompat(boolean) gone 2026-11-17, census C1: the rules are the edge hook's)
             Map.entry("ExecuteOptions#recording(Edge, DataStores)", List.of(CALLBACK, DATA_REFERENCE))));

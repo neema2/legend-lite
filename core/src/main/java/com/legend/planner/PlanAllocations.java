@@ -95,8 +95,10 @@ public final class PlanAllocations {
         TypedSpec m = Lets.bound(ec.args().get(1), letPrefix);
         // no mapping named (a placeholder ^Mapping() and none in the chain): the query is written all the same -- a
         // relation query needs none, as legend-engine's router runs a store cluster with no mapping under a dummy one
-        // (router_execution.pure:78-82); a class fetch with no mapping is refused by the resolver, by name, when the
-        // activity is read (the backfill audit of 2026-12-07: no activity at all until then)
+        // (router_execution.pure:78-82). A class fetch with no mapping resolves as the run resolves it, through the
+        // mappings the from()'s runtime declares (ClassSources, the chain's own from() first), and is refused by name
+        // only where none or several of them bind the class -- when the activity is read (the backfill audit of
+        // 2026-12-07: no activity at all until then; this comment made precise by the build audit's NIT, the same day)
         String mappingFqn = m instanceof TypedPackageableRef pr
                 ? pr.fullPath() : chainMapping(chain);
         // S310 (RULED by the user 2026-11-14, DE2 (a)): the activity reports the SQL that runs, at every door (C14 of the

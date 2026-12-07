@@ -269,7 +269,9 @@ public final class EngineEditionRows implements EditionRows {
                 new WhenTyped(Fact.FIRST_OPERAND_ALWAYS_EMPTY, Pure.AT_LEGEND_LITE_TO_ONE_OF_EMPTY_AS_THE_DATABASE.get(0)),
                 new WhenTyped(Fact.ALWAYS, Pure.AT_LEGEND_LITE_TO_ONE_AS_THE_DATABASE.get(0))));
         // (the message form, toOne(values, message), has no row: it is Pure's toOne for every operand, an empty one
-        // raising the message. legend-engine maps only toOne_T_MANY__T_1_ to processNoOp and has no SQL translation for
+        // raising. It raises Pure's size text, not the caller's message, which legend-pure raises: lite's store lowering
+        // drops the message argument, a known gap and a follow-up (docs/records/build-audit-backfill-2026-12-07/BUILD.md,
+        // section 5; the backfill fixes, 2026-12-07). legend-engine maps only toOne_T_MANY__T_1_ to processNoOp and has no SQL translation for
         // the message form, "No SQL translation exists" (pureToSQLQuery.pure:2892); legend-pure raises the message
         // (CompiledSupport.toOneWithMessage). Its [0..1] operand answered the database's NULL until the backfill audit
         // of 2026-12-07, a NULL where Pure raises)

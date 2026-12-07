@@ -362,7 +362,14 @@ class SystemArchitectureTest {
             // build 1, 2026-12-04; a shrink)
             // the judges a door allows in the options (L8, 2026-12-02, census C26's link "onto the setting's judges"; the
             // independent audit's finding 1): set by the doors through ExecuteOptions#withJudges
-            "testplan.PlanningOptions#withJudges(java.util.Set)", "com.legend.testdoor.ExecuteOptions",
+            // (with the door's own judge beside them since 2026-12-07, the backfill fixes, the build audit's SHOULD-FIX 3:
+            // the same member, its signature)
+            "testplan.PlanningOptions#withJudges(java.util.Set, com.legend.testplan.PlanningOptions$JudgeMode)",
+            "com.legend.testdoor.ExecuteOptions",
+            // the judge a runner asks for, read raw where the options are judged as its (2026-12-07, the backfill fixes,
+            // the build audit's NIT on ExecuteOptions#judgedAs: until then judgedAs reached withJudgeMode with the
+            // runner's door's default made explicit; this member replaces that reach, the wither's own reach stays)
+            "testplan.PlanningOptions#judgedAs(com.legend.testplan.PlanningOptions)", "com.legend.testdoor.ExecuteOptions",
             // the options over the preloaded catalog (2026-12-01, the corpus's preload): the switch, and its reader
             "testplan.PlanningOptions#withCatalogPreloaded()", "com.legend.testdoor.ExecuteOptions",
             "testplan.PlanningOptions#catalogPreloaded()", "com.legend.testdoor.ExecuteOptions",

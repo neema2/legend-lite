@@ -104,9 +104,17 @@ class ServiceTestUnjudgedAssertionTest {
 
     /** A session that does not open is the run's failure, outside the test's catch: it reaches the runner's harness
      *  wording, never the test's "execute:" (the backfill audit of 2026-12-07: B1a's N6 had put the session inside the
-     *  test's catch, worded through legend-pure's compile message). */
+     *  test's catch, worded through legend-pure's compile message). Both session policies: a fresh session per test,
+     *  and the shared session a read-only test opens on first use (the build audit's NIT, 2026-12-07: the fresh one
+     *  alone was tested). */
     @Test
     void aSessionThatDoesNotOpenIsTheHarnessesFailure_neverTheTestsExecute() {
+        for (ServiceTestRunner.Sessions policy : ServiceTestRunner.Sessions.values()) {
+            aSessionThatDoesNotOpenIsTheHarnessesFailure(policy);
+        }
+    }
+
+    private static void aSessionThatDoesNotOpenIsTheHarnessesFailure(ServiceTestRunner.Sessions policy) {
         String model = model("application/json");
         var ctx = Compiler.compileModel(model);
         ServiceDefinition svc = Own.model(model).elements().stream()
@@ -114,12 +122,12 @@ class ServiceTestUnjudgedAssertionTest {
                 .map(e -> (ServiceDefinition) e).findFirst().orElseThrow();
         try (ServiceTestRunner runner = new ServiceTestRunner(ctx, () -> {
                     throw new IllegalStateException("no session for this test");
-                }, ServiceTestRunner.Sessions.FRESH_PER_TEST, LaneFloor.backend().type())) {
+                }, policy, LaneFloor.backend().type())) {
             List<ServiceTestRunner.Result> results = runner.run(svc);
-            assertEquals(1, results.size(), results.toString());
+            assertEquals(1, results.size(), policy + ": " + results);
             ServiceTestRunner.Result r = results.get(0);
-            assertEquals(ServiceTestRunner.Status.FAIL, r.status(), r.reason());
-            assertTrue(r.reason().startsWith("harness: IllegalStateException"), r.reason());
+            assertEquals(ServiceTestRunner.Status.FAIL, r.status(), policy + ": " + r.reason());
+            assertTrue(r.reason().startsWith("harness: IllegalStateException"), policy + ": " + r.reason());
         }
     }
 
