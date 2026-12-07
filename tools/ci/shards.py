@@ -26,6 +26,9 @@ import json
 import sys
 
 PARALLEL = 3.0  # tests a 4-vCPU runner runs at once (core measured 3.56; memory-bound lanes fewer)
+# the C pool's (checks, datacube, ui): measured on CI uncached (trial 6, run 47925988772, 2026-12-07), its shards ran
+# 1.1-1.9x their sum / 3 after start-up -- the browser and JS tests barely run side by side -- so it packs at 1.5
+PARALLEL_C = 1.5
 UNMEASURED_S = 30.0
 C_LANES = {"checks", "datacube", "ui"}
 WHOLE_LANES = {"warehouse": False}  # lane -> noc
@@ -59,11 +62,11 @@ def read_times(path):
     return times
 
 
-def pack(targets, times, n):
+def pack(targets, times, n, parallel=PARALLEL):
     bins = [{"targets": [], "sum": 0.0, "max": 0.0} for _ in range(n)]
 
     def wall(b):
-        return max(b["max"], b["sum"] / PARALLEL)
+        return max(b["max"], b["sum"] / parallel)
 
     for t in sorted(targets, key=lambda t: (-times.get(t, UNMEASURED_S), t)):
         s = times.get(t, UNMEASURED_S)
@@ -87,13 +90,14 @@ def build(lanes, times, count):
     for lane, noc in sorted(WHOLE_LANES.items()):
         if lane in lanes:
             jobs.append({"key": lane, "noc": noc, "targets": ["//gates:" + lane], "est_s": None})
-    load = {k: sum(times.get(t, UNMEASURED_S) for t in v) for k, v in pools.items()}
+    # a pool's load is its measured time over its parallelism: the C pool's shards run fewer tests at once
+    load = {k: sum(times.get(t, UNMEASURED_S) for t in v) / (PARALLEL if k else PARALLEL_C) for k, v in pools.items()}
     total = sum(load.values()) or 1.0
     n_c = max(1, round(count * load[False] / total)) if pools[False] else 0
     n_noc = max(1, count - n_c) if pools[True] else 0
     shards = []
     for noc, n in ((True, n_noc), (False, n_c)):
-        for targets, est in pack(pools[noc], times, n):
+        for targets, est in pack(pools[noc], times, n, PARALLEL if noc else PARALLEL_C):
             shards.append({"noc": noc, "targets": targets, "est_s": round(est)})
     shards.sort(key=lambda s: -s["est_s"])
     for i, s in enumerate(shards, 1):
@@ -103,6 +107,7 @@ def build(lanes, times, count):
         "generated_by": "tools/ci/shards.py",
         "count": count,
         "parallel": PARALLEL,
+        "parallel_c": PARALLEL_C,
         "shards": [{k: s[k] for k in ("key", "noc", "est_s", "targets")} for s in shards],
         "whole_lanes": jobs,
         "unmeasured": unmeasured,
