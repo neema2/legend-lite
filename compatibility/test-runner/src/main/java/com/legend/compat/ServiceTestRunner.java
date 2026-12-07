@@ -325,7 +325,7 @@ public final class ServiceTestRunner implements AutoCloseable {
                 throw s;
             } catch (RuntimeException e) {
                 if (opening) {
-                    // a session that does not open, or a shared seed that fails, is the run's failure, never one
+                    // a session that does not open, or a shared session that fails to open, is the run's failure, never one
                     // test's FAIL (the backfill audit of 2026-12-07: B1a's N6 had worded it as the test's)
                     throw e;
                 }

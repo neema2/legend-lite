@@ -159,8 +159,8 @@ class FrameBoundaryTest {
      *  test body, a difference the user is asked to rule (docs/records/build-audit-backfill-2026-12-07/BUILD.md, item H);
      *  this test pins lite's answer, not upstream's. */
     @Test
-    @DisplayName("a query's own ->from(...) is not a boundary: the database's meaning after it, as legend-engine's router")
-    void aQuerysOwnFromIsTheStoresAsLegendEnginesRouterPlacesIt() throws Exception {
+    @DisplayName("a query's own ->from(...) is not a boundary: the database's meaning after it, lite's answer")
+    void aQuerysOwnFromIsNotABoundary_theDatabasesMeaningAfterIt() throws Exception {
         String own = "m::P.all()->filter(p|$p.id == 1)->from(m::M, m::RT.runtimeValue)->toOne().id == 1.0";
         try (Connection c = seeded()) {
             assertTrue(atLegendEnginesDoor(c, "{| assert(" + own + ");}").passed());

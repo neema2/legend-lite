@@ -372,10 +372,9 @@ class SystemArchitectureTest {
             // + a legend-engine project's own tests' door, which allows the host's judge alone (L8, the audit's finding 1)
             "testplan.PlanningOptions$JudgeMode#HOST",
             "com.legend.testdoor.ExecuteOptions com.legend.compat.HarnessDoor com.legend.compat.EngineProjectAudience",
-            // (the test door's options, com.legend.testdoor.ExecuteOptions, 2026-12-06 to 2026-12-07: they ask for no
-            // judge since the backfill audit of 2026-12-07, and the product's default, BOTH, is the planning options'
-            // own, PlanningOptions#judgeMode; a shrink)
-            "testplan.PlanningOptions$JudgeMode#BOTH", "com.legend.compat.HarnessDoor",
+            // (JudgeMode#BOTH: the test door's options, com.legend.testdoor.ExecuteOptions, 2026-12-06 to 2026-12-07,
+            // and compat.HarnessDoor until the narrow audit of db52f073, 2026-12-07: lite's door states its allowed
+            // judges alone, its own judge read from PlanningOptions#judgeMode, the one definition; a shrink)
             "testplan.PlanningOptions$JudgeMode#valueOf(java.lang.String)", "com.legend.compat.HarnessDoor",
             // the core's caller (com.legend.Compiler) is the core's row
             "lowering.PlatformRegistrations#current()", "com.legend.probe.Shadow");
