@@ -363,8 +363,20 @@ jobs:
         run: |
           set -euo pipefail
           . tools/ci/lane-flags.sh
+          # `bazel test --nobuild` analyses, then exits 1 by design ("Couldn't start the build. Unable to run tests"); that
+          # exit, after a successful analysis, is the one taken as success (the first trial of this step, run 48062729618)
+          set +e
           # shellcheck disable=SC2086
-          tools/ci/bazel-retry.sh test "${tflags[@]}" --remote_download_minimal --skip_incompatible_explicit_targets --nobuild ${{ matrix.lane.targets }}
+          bazel test "${tflags[@]}" --remote_download_minimal --skip_incompatible_explicit_targets --nobuild ${{ matrix.lane.targets }} 2>&1 | tee "$RUNNER_TEMP/analysis.out"
+          code=${PIPESTATUS[0]}
+          set -e
+          if [ "$code" -ne 0 ]; then
+            if ! grep -q "INFO: Build completed successfully" "$RUNNER_TEMP/analysis.out" \
+                || ! grep -q "Couldn't start the build. Unable to run tests" "$RUNNER_TEMP/analysis.out"; then
+              echo "::error ::the analysis failed (exit $code)"
+              exit "$code"
+            fi
+          fi
       - name: wait for the build stage
         if: inputs.wait-for != ''
         timeout-minutes: 60
