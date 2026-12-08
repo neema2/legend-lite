@@ -26,11 +26,26 @@ on:
     - cron: "47 9 * * *"
   workflow_dispatch:
     inputs:
+      # LARGER RUNNERS (phase 7, the user, 2026-12-07: "test using our 300$ credit on larger machines for nightly builds
+      # too - see how much costs and if can majorly speed up the whole nightly"; 2026-12-08: 8-core runners made for Linux
+      # x86 and arm64 and Windows, a 5-core macOS): a runner the organization made (Settings > Actions > Runners), by its
+      # name, per platform. A dispatch's input wins; then the repository variable (NIGHT_RUNNER_LINUX, _ARM, _WINDOWS,
+      # _MACOS: Settings > Secrets and variables > Actions > Variables), so the scheduled night moves with no commit;
+      # empty: the standard runner. The heavy groups run on the Linux x86 runner.
       linux_runner:
-        # LARGER RUNNERS (phase 7, the user, 2026-12-07: "test using our 300$ credit on larger machines for nightly builds
-        # too - see how much costs and if can majorly speed up the whole nightly"): a runner label the organization has
-        # made (Settings > Actions > Runners), for the Linux x86 lanes and the heavy groups. Empty: the standard runner.
-        description: "Linux x86 runner label for the lanes and the heavy groups (empty = ubuntu-24.04)"
+        description: "Linux x86 runner (lanes and heavy groups; empty = NIGHT_RUNNER_LINUX or ubuntu-24.04)"
+        default: ""
+        type: string
+      arm_runner:
+        description: "Linux arm64 runner (empty = NIGHT_RUNNER_ARM or ubuntu-24.04-arm)"
+        default: ""
+        type: string
+      windows_runner:
+        description: "Windows runner (empty = NIGHT_RUNNER_WINDOWS or windows-2022)"
+        default: ""
+        type: string
+      macos_runner:
+        description: "macOS runner (empty = NIGHT_RUNNER_MACOS or macos-15; a larger one runs tests in parallel, not one at a time)"
         default: ""
         type: string
       platforms:
@@ -107,7 +122,7 @@ jobs:
     uses: ./.github/workflows/gates-run.yml
     secrets: inherit
     with:
-      runs-on: ${{ inputs.linux_runner || 'ubuntu-24.04' }}
+      runs-on: ${{ inputs.linux_runner || vars.NIGHT_RUNNER_LINUX || 'ubuntu-24.04' }}
       platform: linux
       mode: builds
       nightly: true
@@ -119,7 +134,7 @@ jobs:
     uses: ./.github/workflows/gates-run.yml
     secrets: inherit
     with:
-      runs-on: ${{ inputs.linux_runner || 'ubuntu-24.04' }}
+      runs-on: ${{ inputs.linux_runner || vars.NIGHT_RUNNER_LINUX || 'ubuntu-24.04' }}
       platform: linux
       mode: shards
       stage: early
@@ -132,7 +147,7 @@ jobs:
     uses: ./.github/workflows/gates-run.yml
     secrets: inherit
     with:
-      runs-on: ${{ inputs.linux_runner || 'ubuntu-24.04' }}
+      runs-on: ${{ inputs.linux_runner || vars.NIGHT_RUNNER_LINUX || 'ubuntu-24.04' }}
       platform: linux
       mode: shards
       stage: late
@@ -145,7 +160,7 @@ jobs:
     uses: ./.github/workflows/gates-run.yml
     secrets: inherit
     with:
-      runs-on: ubuntu-24.04-arm
+      runs-on: ${{ inputs.arm_runner || vars.NIGHT_RUNNER_ARM || 'ubuntu-24.04-arm' }}
       platform: linux-arm
       mode: builds
       nightly: true
@@ -157,7 +172,7 @@ jobs:
     uses: ./.github/workflows/gates-run.yml
     secrets: inherit
     with:
-      runs-on: ubuntu-24.04-arm
+      runs-on: ${{ inputs.arm_runner || vars.NIGHT_RUNNER_ARM || 'ubuntu-24.04-arm' }}
       platform: linux-arm
       mode: shards
       stage: early
@@ -170,7 +185,7 @@ jobs:
     uses: ./.github/workflows/gates-run.yml
     secrets: inherit
     with:
-      runs-on: ubuntu-24.04-arm
+      runs-on: ${{ inputs.arm_runner || vars.NIGHT_RUNNER_ARM || 'ubuntu-24.04-arm' }}
       platform: linux-arm
       mode: shards
       stage: late
@@ -183,10 +198,11 @@ jobs:
     uses: ./.github/workflows/gates-run.yml
     secrets: inherit
     with:
-      runs-on: macos-15
+      runs-on: ${{ inputs.macos_runner || vars.NIGHT_RUNNER_MACOS || 'macos-15' }}
       platform: macos
       mode: builds
-      low-memory: true
+      # one test JVM at a time on the standard 7 GB runner only
+      low-memory: ${{ !(inputs.macos_runner || vars.NIGHT_RUNNER_MACOS) }}
       nightly: true
       max-parallel: ${{ fromJSON(needs.when.outputs.caps)['macos-build'] }}
 
@@ -196,11 +212,12 @@ jobs:
     uses: ./.github/workflows/gates-run.yml
     secrets: inherit
     with:
-      runs-on: macos-15
+      runs-on: ${{ inputs.macos_runner || vars.NIGHT_RUNNER_MACOS || 'macos-15' }}
       platform: macos
       mode: shards
       stage: early
-      low-memory: true
+      # one test JVM at a time on the standard 7 GB runner only
+      low-memory: ${{ !(inputs.macos_runner || vars.NIGHT_RUNNER_MACOS) }}
       nightly: true
       max-parallel: ${{ fromJSON(needs.when.outputs.caps)['macos-early'] }}
 
@@ -210,11 +227,12 @@ jobs:
     uses: ./.github/workflows/gates-run.yml
     secrets: inherit
     with:
-      runs-on: macos-15
+      runs-on: ${{ inputs.macos_runner || vars.NIGHT_RUNNER_MACOS || 'macos-15' }}
       platform: macos
       mode: shards
       stage: late
-      low-memory: true
+      # one test JVM at a time on the standard 7 GB runner only
+      low-memory: ${{ !(inputs.macos_runner || vars.NIGHT_RUNNER_MACOS) }}
       nightly: true
       max-parallel: ${{ fromJSON(needs.when.outputs.caps)['macos'] }}
 
@@ -224,7 +242,7 @@ jobs:
     uses: ./.github/workflows/gates-run.yml
     secrets: inherit
     with:
-      runs-on: windows-2022
+      runs-on: ${{ inputs.windows_runner || vars.NIGHT_RUNNER_WINDOWS || 'windows-2022' }}
       platform: windows
       mode: builds
       nightly: true
@@ -236,7 +254,7 @@ jobs:
     uses: ./.github/workflows/gates-run.yml
     secrets: inherit
     with:
-      runs-on: windows-2022
+      runs-on: ${{ inputs.windows_runner || vars.NIGHT_RUNNER_WINDOWS || 'windows-2022' }}
       platform: windows
       mode: shards
       stage: early
@@ -249,7 +267,7 @@ jobs:
     uses: ./.github/workflows/gates-run.yml
     secrets: inherit
     with:
-      runs-on: windows-2022
+      runs-on: ${{ inputs.windows_runner || vars.NIGHT_RUNNER_WINDOWS || 'windows-2022' }}
       platform: windows
       mode: shards
       stage: late
@@ -265,7 +283,7 @@ jobs:
     uses: ./.github/workflows/gates-run.yml
     secrets: inherit
     with:
-      runs-on: ${{ inputs.linux_runner || 'ubuntu-24.04' }}
+      runs-on: ${{ inputs.linux_runner || vars.NIGHT_RUNNER_LINUX || 'ubuntu-24.04' }}
       platform: linux
       mode: suites
       suites: heavy_scale,heavy_scale_postgres,heavy_servers_a,heavy_corpora_b,heavy_reports,heavy_servers_b,heavy_corpora_a,heavy_pct
@@ -283,7 +301,7 @@ jobs:
     uses: ./.github/workflows/gates-run.yml
     secrets: inherit
     with:
-      runs-on: ${{ inputs.linux_runner || 'ubuntu-24.04' }}
+      runs-on: ${{ inputs.linux_runner || vars.NIGHT_RUNNER_LINUX || 'ubuntu-24.04' }}
       platform: linux
       mode: suites
       suites: heavy_cloud_snowflake_island,heavy_cloud_snowflake_replay,heavy_cloud_snowflake,heavy_cloud_databricks,heavy_cloud_bigquery
