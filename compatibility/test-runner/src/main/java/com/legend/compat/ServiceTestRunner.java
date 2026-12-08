@@ -163,43 +163,43 @@ public final class ServiceTestRunner implements AutoCloseable {
         }
     }
 
-    // A SUITE'S DATA, LOADED ONCE UPFRONT AS A FIXTURE (the CI clean sheet, 2026-12-08; the user: "load once upfront",
-    // as the corpus runner runs a package's setups as a fixture; legend-engine seeds a test connection when it
-    // ESTABLISHES it): each data set is planned ONCE as a fixture over a seeding runtime, whose connection carries the
-    // suite's CSV, and run when a session opens -- once per shared session, and before the body on a private one (a
-    // body with statement effects, or the FRESH_PER_TEST policy). The bodies plan over a runtime whose connection
-    // carries no data, so a body's plan carries no seed: until then every test planned the 575 KB seed again
-    // (rendering and hashing its rows) and round-tripped it in its plan's JSON. Measured on the stress corpus, uncached:
-    // DuckDB 399 s -> 118 s, H2 639 s -> 384 s, every verdict and every failure's reason the same (a body's refusal
+    // A SUITE'S DATA, LOADED AS A FIXTURE WHEN A SESSION OPENS (the CI clean sheet, 2026-12-08; the user: "load once
+    // upfront", as the corpus runner runs a package's setups as a fixture; legend-engine seeds a test connection when
+    // it ESTABLISHES it): the data is a fixture over a seeding runtime, whose connection carries the suite's CSV, run
+    // when a session opens -- once per shared session, and before the body on a private one (a body with statement
+    // effects) -- through the same admit and run as a body (admit, runOn). The bodies plan over a runtime whose
+    // connection carries no data, so a body's plan carries no seed: until then every test planned the 575 KB seed again
+    // (rendering and hashing its rows) and round-tripped it in its plan's JSON. Measured on the stress corpus, uncached
+    // and with every session shared: DuckDB 399 s -> 37 s, H2 639 s -> 27 s, every verdict the same (a body's refusal
     // lists no 'declares-test-data' kind: its runtime declares none).
-    /** Each seeding runtime's fixture, planned once. */
-    private final Map<String, com.legend.testexecutionplan.TestPlan> fixtures = new java.util.HashMap<>();
-
-    private com.legend.testexecutionplan.@com.legend.base.Nullable TestPlan fixture(TestRuntime rt) {
-        if (rt.seedCtx() == null) {
-            return null;
+    private static void seedOn(com.legend.test.Audience door, TestRuntime rt, com.legend.exec.Sessions.Session conn,
+            boolean sharedSession) {
+        PureModelContext seed = rt.seedCtx();
+        if (seed == null) {
+            return;
         }
-        return fixtures.computeIfAbsent(java.util.Objects.requireNonNull(rt.seedRuntimeFqn()),
-                name -> planFixture(rt, EngineProjectAudience.INSTANCE.options(true)));
+        runOn(door, admit(door, seed, fixtureBody(seed)), java.util.Objects.requireNonNull(rt.seedRuntimeFqn()), conn,
+                sharedSession, null);
     }
 
-    /** {@code rt}'s fixture planned under {@code options}: a body that names the seeding runtime and computes nothing,
-     *  so its plan is the data's load and no more. */
-    private static com.legend.testexecutionplan.TestPlan planFixture(TestRuntime rt,
-            com.legend.testdoor.ExecuteOptions options) {
-        PureModelContext seed = java.util.Objects.requireNonNull(rt.seedCtx());
-        ValueSpecification resolved = Compiler.resolveQuery(
-                ((LambdaFunction) Compiler.parseQuery("{|true}")).body(), new ImportScope(List.of()), seed);
-        return TestExecution.planBody(EngineProjectAudience.INSTANCE.admitted(Compiler.queryResolved(seed, resolved)),
-                java.util.Objects.requireNonNull(rt.seedRuntimeFqn()), options);
+    /** The fixture's program: a body that computes nothing, so its plan is the seeding runtime's load and no more. */
+    private static ValueSpecification fixtureBody(PureModelContext seed) {
+        return Compiler.resolveQuery(((LambdaFunction) Compiler.parseQuery("{|true}")).body(),
+                new ImportScope(List.of()), seed);
     }
 
-    private void seedOn(TestRuntime rt, com.legend.exec.Sessions.Session conn, boolean sharedSession) {
-        com.legend.testexecutionplan.TestPlan f = fixture(rt);
-        if (f != null) {
-            TestExecution.runFixture(f, conn, EngineProjectAudience.INSTANCE.edgeRun(),
-                    EngineProjectAudience.INSTANCE.options(sharedSession));
-        }
+    /** A program, resolved over {@code ctx}, admitted at {@code door}: the one admit of a body and of a fixture. */
+    private static com.legend.TypedQuery admit(com.legend.test.Audience door, PureModelContext ctx,
+            ValueSpecification resolved) {
+        return door.admitted(Compiler.queryResolved(ctx, resolved));
+    }
+
+    /** {@code admitted} run on {@code conn} at {@code door}: the one run of a body and of a fixture. */
+    private static void runOn(com.legend.test.Audience door, com.legend.TypedQuery admitted, String runtimeFqn,
+            com.legend.exec.Sessions.Session conn, boolean sharedSession,
+            com.legend.result.@com.legend.base.Nullable Output answer) {
+        TestExecution.runProgram(admitted, runtimeFqn, com.legend.exec.SessionSource.given(conn), null,
+                door.edgeRun(), door.options(sharedSession), answer);
     }
 
     /** One test's computed answer, as its serialization format spells it,
@@ -312,19 +312,7 @@ public final class ServiceTestRunner implements AutoCloseable {
      *  one-edition program, 2026-12-04 (its audit's fix 5): until then the body was typed in lite's edition and planned
      *  under the caller's options, which a door's planning check refused for an edge's style until build 4 deleted it. */
     public String planJson(ServiceDefinition svc, String suiteId, String testId, com.legend.testdoor.ExecuteOptions options) {
-        for (Protocol.PServiceTestSuite suite : java.util.Objects.requireNonNull(svc.testSuites())) {
-            for (Protocol.PServiceTestSuite.PSuiteTest test : suite.tests()) {
-                if (suite.id().equals(suiteId) && test.id().equals(testId)) {
-                    Program p = program(svc, suite, test);
-                    ValueSpecification resolved = Compiler.resolveQuery(p.statements(), new ImportScope(List.of()),
-                            p.rt().ctx());
-                    return com.legend.testexecutionplan.TestPlanJson.write(TestExecution.planBody(
-                            EngineProjectAudience.INSTANCE.admitted(Compiler.queryResolved(p.rt().ctx(), resolved)),
-                            p.rt().runtimeFqn(), options));
-                }
-            }
-        }
-        throw new IllegalArgumentException("no test " + suiteId + "." + testId + " in " + svc.qualifiedName());
+        return java.util.Objects.requireNonNull(planned(svc, suiteId, testId, options, false));
     }
 
     /** The FIXTURE's plan the suite of {@code svc}'s test {@code testId} runs on, as JSON, planned under {@code options}
@@ -332,12 +320,25 @@ public final class ServiceTestRunner implements AutoCloseable {
      *  and a body's plan not at all); null when the suite provisions no data. */
     public @com.legend.base.Nullable String fixtureJson(ServiceDefinition svc, String suiteId,
             String testId, com.legend.testdoor.ExecuteOptions options) {
+        return planned(svc, suiteId, testId, options, true);
+    }
+
+    private @com.legend.base.Nullable String planned(ServiceDefinition svc, String suiteId, String testId,
+            com.legend.testdoor.ExecuteOptions options, boolean fixture) {
         for (Protocol.PServiceTestSuite suite : java.util.Objects.requireNonNull(svc.testSuites())) {
             for (Protocol.PServiceTestSuite.PSuiteTest test : suite.tests()) {
                 if (suite.id().equals(suiteId) && test.id().equals(testId)) {
-                    TestRuntime rt = program(svc, suite, test).rt();
-                    return rt.seedCtx() == null ? null
-                            : com.legend.testexecutionplan.TestPlanJson.write(planFixture(rt, options));
+                    Program p = program(svc, suite, test);
+                    PureModelContext ctx = fixture ? p.rt().seedCtx() : p.rt().ctx();
+                    String runtimeFqn = fixture ? p.rt().seedRuntimeFqn() : p.rt().runtimeFqn();
+                    if (ctx == null || runtimeFqn == null) {
+                        return null;
+                    }
+                    ValueSpecification resolved = fixture ? fixtureBody(ctx)
+                            : Compiler.resolveQuery(p.statements(), new ImportScope(List.of()), ctx);
+                    return com.legend.testexecutionplan.TestPlanJson.write(TestExecution.planBody(
+                            EngineProjectAudience.INSTANCE.admitted(Compiler.queryResolved(ctx, resolved)),
+                            runtimeFqn, options));
                 }
             }
         }
@@ -367,19 +368,18 @@ public final class ServiceTestRunner implements AutoCloseable {
         try {
             java.io.StringWriter out = new java.io.StringWriter();
             try {
-                com.legend.TypedQuery admitted = door.admitted(Compiler.queryResolved(rt.ctx(), resolved));
+                com.legend.TypedQuery admitted = admit(door, rt.ctx(), resolved);
                 privateSession = policy == Sessions.FRESH_PER_TEST
                         || com.legend.testdoor.TestExecution.statementEffects(admitted);
-                conn = privateSession ? opener.open() : shared(rt);
+                conn = privateSession ? opener.open() : shared(door, rt);
                 if (privateSession) {
-                    seedOn(rt, conn, false);
+                    seedOn(door, rt, conn, false);
                 }
                 // the one entry for a program (track C, 2026-10-29): the test's body typed once, run on the
                 // session; its last statement's answer streams through the boundary's writer for the test's format
                 // (the doors, 2026-10-29) -- what the service would serve, read back below as the tree the
                 // assertions compare
-                TestExecution.runProgram(admitted, rt.runtimeFqn(),
-                        com.legend.exec.SessionSource.given(conn), null, door.edgeRun(), door.options(!privateSession),
+                runOn(door, admitted, rt.runtimeFqn(), conn, !privateSession,
                         new com.legend.result.Output.Rows(new ServiceAnswer(out, test.serializationFormat())));
             } catch (Skip s) {
                 throw s;
@@ -573,7 +573,7 @@ public final class ServiceTestRunner implements AutoCloseable {
         // the bodies' runtime: the same store on a connection that carries no data; the fixture's (its seeding
         // runtime): the data, as the connection's declared test data (the fixture section above)
         ConnectionDefinition bare = new ConnectionDefinition(connName, store, sessionType,
-                new ConnectionSpecification.LocalH2(null, null, null), new AuthenticationSpec.TestAuth());
+                ConnectionSpecification.carryingTestData(null), new AuthenticationSpec.TestAuth());
         String seedName = rtName + "$seed";
         RuntimeDefinition seedRt = new RuntimeDefinition(seedName, runtime.mappings(),
                 Map.of(store, List.of(connName + "$seed")), List.of(), List.of(), ids);
@@ -585,18 +585,21 @@ public final class ServiceTestRunner implements AutoCloseable {
         return built;
     }
 
-    private com.legend.exec.Sessions.Session shared(TestRuntime rt) {
+    private com.legend.exec.Sessions.Session shared(com.legend.test.Audience door, TestRuntime rt) {
         com.legend.exec.Sessions.Session conn = shared.get(rt.data());
         if (conn == null) {
             conn = opener.open();
             // held only once seeded: a fixture that fails (test data the CSV reader refuses) closes its session, and
             // the next test opens and seeds again, reporting the same failure -- never a held session left unseeded
             // (the spike's first measurement: 13 tests then failed later, on the empty session, for another reason)
+            boolean seeded = false;
             try {
-                seedOn(rt, conn, true);
-            } catch (RuntimeException e) {
-                conn.close();
-                throw e;
+                seedOn(door, rt, conn, true);
+                seeded = true;
+            } finally {
+                if (!seeded) {
+                    conn.close();
+                }
             }
             shared.put(rt.data(), conn);
         }

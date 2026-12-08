@@ -101,15 +101,6 @@ public final class TestExecution {
                 StatementOrigin.OTHER, java.util.UUID.randomUUID());
     }
 
-    /** {@code plan} RUN on sessions {@code sessions} opens (the run half of {@link #runProgram}, for a caller that
-     *  planned the body with {@link #planBody} and runs that same plan: planned once, not again by
-     *  {@code runProgram}; the CI clean sheet's profile A, 2026-12-07: the equality measure planned every body twice). */
-    public static void runBody(TestPlan plan, SessionSource sessions, @Nullable AssertListener listener,
-            EdgeRun referee, ExecuteOptions options, @Nullable Output answer) {
-        TestRunner.runOpening(plan, sessions, options.stores(), options.edge(), listener, referee, answer,
-                java.util.UUID.randomUUID());
-    }
-
     /** A fixture's {@code plan} (a package's setup, planned by {@link #planBody}) run on {@code session}, its
      *  statements counted as seeding (the census's SEED). */
     public static void runFixture(TestPlan plan, Sessions.Session session, EdgeRun edgeRun, ExecuteOptions options) {

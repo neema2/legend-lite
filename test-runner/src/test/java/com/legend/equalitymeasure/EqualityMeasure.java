@@ -1597,8 +1597,9 @@ public final class EqualityMeasure {
     }
 
     private static Outcome answer(ModelContext ctx, String body, DatabaseType db, String runtime) {
-        // planned once: a refusal where it is planned is REFUSED, and that same plan is the one run (until 2026-12-08
-        // runProgram planned it again)
+        // planned once: a refusal where it is planned is REFUSED, and that same plan is the one run, on a session this
+        // measure opens (its judges are HOST or DATABASE, never BOTH: one session a plan); until 2026-12-08 runProgram
+        // planned it again
         com.legend.testexecutionplan.TestPlan plan;
         try {
             plan = TestExecution.planBody(typed(ctx, body, List.of()), runtime,
@@ -1608,9 +1609,11 @@ public final class EqualityMeasure {
         }
         StringWriter answer = new StringWriter();
         try {
-            TestExecution.runBody(plan, sessions(db, runtime),
-                    null, NoEdgeRun.NONE, ExecuteOptions.NONE.withJudgeMode(JudgeMode.HOST),
-                    new Output.JsonRows(answer));
+            try (var session = sessions(db, runtime).open(plan.session())) {
+                TestExecution.runBody(plan, session,
+                        null, NoEdgeRun.NONE, ExecuteOptions.NONE.withJudgeMode(JudgeMode.HOST),
+                        new Output.JsonRows(answer));
+            }
         } catch (Throwable t) {
             return outcomeOf(t, "ERROR");
         }
@@ -1658,13 +1661,15 @@ public final class EqualityMeasure {
         }
         int[] verdicts = {0, 0};
         try {
-            TestExecution.runBody(plan, sessions(db, runtime),
-                    new com.legend.testexecutionplan.AssertListener() {
-                        @Override
-                        public void verdict(String name, boolean pass, @com.legend.base.Nullable String detail) {
-                            verdicts[pass ? 0 : 1]++;
-                        }
-                    }, NoEdgeRun.NONE, options, new Output.JsonRows(new StringWriter()));
+            try (var session = sessions(db, runtime).open(plan.session())) {
+                TestExecution.runBody(plan, session,
+                        new com.legend.testexecutionplan.AssertListener() {
+                            @Override
+                            public void verdict(String name, boolean pass, @com.legend.base.Nullable String detail) {
+                                verdicts[pass ? 0 : 1]++;
+                            }
+                        }, NoEdgeRun.NONE, options, new Output.JsonRows(new StringWriter()));
+            }
         } catch (Throwable t) {
             return outcomeOf(t, "ERROR");
         }

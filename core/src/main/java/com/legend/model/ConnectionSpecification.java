@@ -48,8 +48,9 @@ public sealed interface ConnectionSpecification
      *  and the specification only carries the rows. KEPT in the product though its one caller is the edge's
      *  ServiceTestRunner (J40's only-edge-callers census, 2026-11-18): which specification carries a connection's test
      *  data is the model's vocabulary, and its name is a database's -- the edge writing it would name a database outside
-     *  its owners (DialectOwnerExclusivityTest). */
-    static ConnectionSpecification carryingTestData(String csv) {
+     *  its owners (DialectOwnerExclusivityTest). A null {@code csv}: the same specification carrying none (a service
+     *  suite's bodies plan over it, the suite's data loaded once as a fixture; the CI clean sheet, 2026-12-08). */
+    static ConnectionSpecification carryingTestData(@com.legend.base.Nullable String csv) {
         return new LocalH2(null, csv, null);
     }
 
