@@ -519,3 +519,35 @@ The user ruled: "design it for 150 and then we scale it down to 75 for now until
 The nightly takes each platform's runner from a dispatch input or a repository variable (`NIGHT_RUNNER_LINUX`, `_ARM`,
 `_WINDOWS`, `_MACOS`), and from the standard runner when neither is set. The plan: one confirming night on the
 standard runners, then one trial night on the larger runners to measure what it costs, platform by platform.
+
+### 9.4 Follow-up, not ruled: heavy tests onto the PR path (2026-12-08)
+
+The user: "lets not do it yet, but write it down for potential follow up so we dont lose it".
+
+Every candidate below passed in the trial night (run 48151257590); the times are from that run. Each would join PRs
+only after a week of green nights, one group at a time, and only on the user's word (PLAN.md 14.1: "a heavy target
+joins the PR path one at a time once it is green and the user says so"). In order:
+
+1. **legend-engine's oracles and the two door-parity corpora.**
+   - Targets: `pure_v1_oracle_test` and `batteries_oracle_test` (seconds); `door_parity_corpus_duckdb` (428 s) and
+     `door_parity_corpus_h2` (396 s).
+   - Why: a planner change moves the door-parity pins, and today they are re-pinned the next morning; on the PR, the
+     author re-pins in the same change.
+2. **The embedded servers' channels A and B: MariaDB, MySQL, ClickHouse**, with ClickHouse's own three tests.
+   - Time: about 12 minutes as one job. Packed as two late shards, PR wall time stays about 10 minutes.
+   - Why: the dialect regressions a lowering change makes.
+3. **The PCT extras** (`heavy_pct`), without `ts_replay_postgres_test`, which is known red.
+   - Time: about 11 minutes.
+4. **Later, or nightly only: Trino and MongoDB** (`heavy_servers_a`).
+   - Time: about 15 minutes.
+   - Cost: each Trino target needs about 6 GB of memory.
+
+Never on PRs:
+- the measures, the benchmarks and the scale measures (they print numbers, are noisy on shared runners, and the scale
+  measures take an hour);
+- the DataCube tour;
+- `heavy_corpora_b`, mostly known red;
+- the cloud databases, which cost money on every run.
+
+Estimated cost: 4-6 more late jobs and about 30-40 more runner-minutes on a core change. A change outside the core
+gets most of them answered from the test-result cache.
