@@ -55,6 +55,11 @@ test:ci --test_output=errors --test_summary=short
 # A test is answered from the cache only when every input it declares is byte-identical; the network and cloud tests
 # are tagged `external` (never cached); the nightly (`--config=nightly`) reruns everything. Until 2026-12-07 CI ran
 # every test every time (L1e, 2026-10-07: "start with running the tests every time and see what that looks like").
+# defined for every command (the nightly redesign, 2026-12-08): the nightly's `bazel build` and `bazel query` carry the
+# config too, and a config with only `test:` lines is "not defined in any .rc file" there (the trial night's first run,
+# 48150849246: every build job failed on it, as the landed nightly's product job would have). Metadata only: no action key.
+common:nightly --build_metadata=NIGHTLY=true
+common:fresh --build_metadata=FRESH=true
 test:nightly --nocache_test_results
 # a PR's job of the last night's red Linux targets (tools/ci/lane-flags.sh's FRESH; the nightly redesign, 2026-12-08)
 test:fresh --nocache_test_results
