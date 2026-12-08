@@ -20,9 +20,16 @@
   {
    "key": "image_server",
    "noc": false,
-   "name": "the warehouse server as a native image, and its corpus judge",
+   "name": "the warehouse server as a native image",
    "targets": [
-    "//warehouse:server_native",
+    "//warehouse:server_native"
+   ]
+  },
+  {
+   "key": "judge_warehouse",
+   "noc": false,
+   "name": "the warehouse's corpus judge (it reads the server's image: 4 minutes after it in run 47997140713)",
+   "targets": [
     "//spec:judge_host_warehouse"
    ]
   },

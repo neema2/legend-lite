@@ -31,6 +31,13 @@ on:
           product job, and the heavy pieces many shards read, each built once.
         default: lanes
         type: string
+      wait-for:
+        description: >-
+          A job-name prefix of this run (e.g. "linux-build /"): each job first analyses its targets, then waits until
+          every job of the run whose name starts with it has succeeded, and fails if one did not (the late shards,
+          2026-12-08: started with the build stage, they analyse while it builds).
+        default: ""
+        type: string
       stage:
         description: >-
           "shards" mode: "early" (the shards none of whose tests reads a piece of the build stage), "late" (the rest,
@@ -339,7 +346,50 @@ jobs:
         with:
           path: ~/.cache/bazel-repo/content_addressable
           key: ${{ steps.pins.outputs.key }}
-      - name: the warehouse lane's two native images, built before its tests
+      # THE LATE SHARDS' HEAD START (the CI clean sheet, 2026-12-08; the user: "I do really like the late shard idea"): a
+      # late shard starts with the build stage, not after it. Bazel's analysis of its targets -- 1-3 minutes, a third of
+      # a late shard's job in run 47997140713 -- runs here, with the very flags of the test step below, so that step finds
+      # it done in the same Bazel server; then the job waits for the stage. It fails, closed, when a job of the stage did
+      # not succeed (gate.yml's needs: linux-build did that before).
+      - name: the shard's analysis, while the build stage builds
+        if: inputs.wait-for != '' && matrix.lane.cmd == 'test'
+        timeout-minutes: 30
+        env:
+          LOW_MEMORY: ${{ inputs.low-memory }}
+          PLATFORM: ${{ inputs.platform }}
+          LINUX_ONLY_TESTS: ${{ inputs.linux-only-tests }}
+          NO_C: ${{ matrix.lane.noc && 'true' || 'false' }}
+          NIGHTLY: ${{ inputs.nightly }}
+        run: |
+          set -euo pipefail
+          . tools/ci/lane-flags.sh
+          # shellcheck disable=SC2086
+          tools/ci/bazel-retry.sh test "${tflags[@]}" --remote_download_minimal --skip_incompatible_explicit_targets --nobuild ${{ matrix.lane.targets }}
+      - name: wait for the build stage
+        if: inputs.wait-for != ''
+        timeout-minutes: 60
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN: ${{ github.run_id }}
+          ATTEMPT: ${{ github.run_attempt }}
+          PREFIX: ${{ inputs.wait-for }}
+        run: |
+          set -euo pipefail
+          while true; do
+            jobs=$(for page in 1 2; do
+              gh api "repos/$REPO/actions/runs/$RUN/attempts/$ATTEMPT/jobs?per_page=100&page=$page" \
+                --jq '.jobs[] | select(.name | startswith(env.PREFIX)) | select(.name | test("lane matrix") | not) | [.name, .status, (.conclusion // "")] | @tsv'
+            done)
+            [ -n "$jobs" ] || { echo "no job of this run starts with '$PREFIX' yet"; sleep 20; continue; }
+            bad=$(printf '%s\n' "$jobs" | awk -F'\t' '$2 == "completed" && $3 != "success" {print $1 " (" $3 ")"}')
+            if [ -n "$bad" ]; then echo "::error ::the build stage did not succeed: $bad"; exit 1; fi
+            left=$(printf '%s\n' "$jobs" | awk -F'\t' '$2 != "completed"' | wc -l)
+            if [ "$left" -eq 0 ]; then echo "the build stage succeeded ($(printf '%s\n' "$jobs" | wc -l) jobs)"; break; fi
+            echo "$(date -u +%H:%M:%S) waiting for $left job(s) of the build stage"
+            sleep 20
+          done
+      - name: the warehouse lane's three native images, built before its tests
         # well under the job's 90 minutes: Bazel hung after its last test 4 times in 21 days (PLAN.md 1.3); a timed-out
         # step is an infrastructure failure the auto-rerun workflow retries
         timeout-minutes: 70
