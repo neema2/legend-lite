@@ -516,8 +516,8 @@ jobs:
           NIGHTLY: ${{ inputs.nightly }}
           FRESH: ${{ inputs.fresh }}
           FAILED_OUT: ${{ runner.temp }}/failed.txt
-          BUILDS: ${{ matrix.lane.builds }}
-          TARGETS: ${{ matrix.lane.targets }}
+          LANE_BUILDS: ${{ matrix.lane.builds }}
+          LANE_TARGETS: ${{ matrix.lane.targets }}
         run: |
           set -euo pipefail
           # the lane's Bazel flags -- flags, qflags (the queries'), tflags (the builds' and tests') -- one file for every
@@ -557,13 +557,13 @@ jobs:
             # shellcheck disable=SC2086
             tools/ci/bazel-retry.sh build "${flags[@]}" --remote_download_minimal --skip_incompatible_explicit_targets ${{ matrix.lane.targets }}
           else
-            targets="$TARGETS"
+            targets="$LANE_TARGETS"
             if [ "$MODE" = targets ]; then
               # the last night's red targets: those the PR's tree still has (a PR may rename or delete one), its builds
               # first (word-split on purpose: Bazel labels hold no spaces)
               have() { [ -z "$1" ] && return 0; bazel query "${qflags[@]}" --keep_going "set($1)" 2> /dev/null | tr '\n' ' ' || true; }
-              builds=$(have "$BUILDS")
-              targets=$(have "$TARGETS")
+              builds=$(have "$LANE_BUILDS")
+              targets=$(have "$LANE_TARGETS")
               echo "the last night's red targets this tree has: ${targets:-none}; builds: ${builds:-none}"
               # shellcheck disable=SC2086
               if [ -n "${builds// /}" ]; then tools/ci/bazel-retry.sh build "${flags[@]}" --skip_incompatible_explicit_targets $builds; fi
