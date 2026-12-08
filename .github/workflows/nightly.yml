@@ -35,10 +35,10 @@ on:
         type: string
       platforms:
         # a trial of one part of the night (NIGHTLY-DESIGN.md §5): the rest is skipped, and `nightly green` reds on it
-        description: "What to run: all, or one of linux, linux-arm, macos, windows, heavy (a trial: the night is then red by design)"
+        description: "What to run: all; all but the cloud databases; or one of linux, linux-arm, macos, windows, heavy, cloud (anything but all is a trial: the night is then red by design)"
         default: all
         type: choice
-        options: [all, linux, linux-arm, macos, windows, heavy]
+        options: [all, all-but-cloud, linux, linux-arm, macos, windows, heavy, cloud]
 
 concurrency:
   group: nightly-${{ github.ref }}
@@ -83,7 +83,7 @@ jobs:
   # heavy groups 6; a stage and its shards share their platform's cap, the stage's jobs created first.
   linux-build:
     needs: [when]
-    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","linux","heavy"]'), inputs.platforms || 'all') }}
+    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","all-but-cloud","linux","heavy","cloud"]'), inputs.platforms || 'all') }}
     uses: ./.github/workflows/gates-run.yml
     secrets: inherit
     with:
@@ -95,7 +95,7 @@ jobs:
 
   linux-early:
     needs: [when]
-    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","linux"]'), inputs.platforms || 'all') }}
+    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","all-but-cloud","linux"]'), inputs.platforms || 'all') }}
     uses: ./.github/workflows/gates-run.yml
     secrets: inherit
     with:
@@ -108,7 +108,7 @@ jobs:
 
   linux:
     needs: [when, linux-build]
-    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","linux"]'), inputs.platforms || 'all') }}
+    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","all-but-cloud","linux"]'), inputs.platforms || 'all') }}
     uses: ./.github/workflows/gates-run.yml
     secrets: inherit
     with:
@@ -121,7 +121,7 @@ jobs:
 
   linux-arm-build:
     needs: [when]
-    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","linux-arm"]'), inputs.platforms || 'all') }}
+    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","all-but-cloud","linux-arm"]'), inputs.platforms || 'all') }}
     uses: ./.github/workflows/gates-run.yml
     secrets: inherit
     with:
@@ -133,7 +133,7 @@ jobs:
 
   linux-arm-early:
     needs: [when]
-    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","linux-arm"]'), inputs.platforms || 'all') }}
+    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","all-but-cloud","linux-arm"]'), inputs.platforms || 'all') }}
     uses: ./.github/workflows/gates-run.yml
     secrets: inherit
     with:
@@ -146,7 +146,7 @@ jobs:
 
   linux-arm:
     needs: [when, linux-arm-build]
-    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","linux-arm"]'), inputs.platforms || 'all') }}
+    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","all-but-cloud","linux-arm"]'), inputs.platforms || 'all') }}
     uses: ./.github/workflows/gates-run.yml
     secrets: inherit
     with:
@@ -159,7 +159,7 @@ jobs:
 
   macos-build:
     needs: [when]
-    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","macos"]'), inputs.platforms || 'all') }}
+    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","all-but-cloud","macos"]'), inputs.platforms || 'all') }}
     uses: ./.github/workflows/gates-run.yml
     secrets: inherit
     with:
@@ -172,7 +172,7 @@ jobs:
 
   macos-early:
     needs: [when]
-    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","macos"]'), inputs.platforms || 'all') }}
+    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","all-but-cloud","macos"]'), inputs.platforms || 'all') }}
     uses: ./.github/workflows/gates-run.yml
     secrets: inherit
     with:
@@ -186,7 +186,7 @@ jobs:
 
   macos:
     needs: [when, macos-build]
-    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","macos"]'), inputs.platforms || 'all') }}
+    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","all-but-cloud","macos"]'), inputs.platforms || 'all') }}
     uses: ./.github/workflows/gates-run.yml
     secrets: inherit
     with:
@@ -200,7 +200,7 @@ jobs:
 
   windows-build:
     needs: [when]
-    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","windows"]'), inputs.platforms || 'all') }}
+    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","all-but-cloud","windows"]'), inputs.platforms || 'all') }}
     uses: ./.github/workflows/gates-run.yml
     secrets: inherit
     with:
@@ -212,7 +212,7 @@ jobs:
 
   windows-early:
     needs: [when]
-    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","windows"]'), inputs.platforms || 'all') }}
+    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","all-but-cloud","windows"]'), inputs.platforms || 'all') }}
     uses: ./.github/workflows/gates-run.yml
     secrets: inherit
     with:
@@ -225,7 +225,7 @@ jobs:
 
   windows:
     needs: [when, windows-build]
-    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","windows"]'), inputs.platforms || 'all') }}
+    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","all-but-cloud","windows"]'), inputs.platforms || 'all') }}
     uses: ./.github/workflows/gates-run.yml
     secrets: inherit
     with:
@@ -241,7 +241,7 @@ jobs:
   # The long ones first: a matrix starts its entries in order.
   heavy:
     needs: [when, linux-build]
-    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","heavy"]'), inputs.platforms || 'all') }}
+    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","all-but-cloud","heavy"]'), inputs.platforms || 'all') }}
     uses: ./.github/workflows/gates-run.yml
     secrets: inherit
     with:
@@ -259,7 +259,7 @@ jobs:
   # a PR (a PR's run would spend the clouds' money)
   heavy-cloud:
     needs: [when, linux-build]
-    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","heavy"]'), inputs.platforms || 'all') }}
+    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","cloud"]'), inputs.platforms || 'all') }}
     uses: ./.github/workflows/gates-run.yml
     secrets: inherit
     with:
