@@ -79,8 +79,10 @@ jobs:
           echo "run=$run" >> "$GITHUB_OUTPUT"
 
   # EACH PLATFORM: the build stage, the early shards, the late shards after the stage (needs: a waiting job holds no
-  # runner). The caps sum to the night's 45 runners (NIGHTLY-DESIGN.md §3.1): Linux 14, ARM 8, Windows 8, macOS 9, the
-  # heavy groups 6; a stage and its shards share their platform's cap, the stage's jobs created first.
+  # runner). The caps keep the night near its 45 runners (NIGHTLY-DESIGN.md §3.1): at the start the stages and early
+  # shards (Linux 11 + 6, ARM 4 + 5, macOS 5 + 4, Windows 4 + 5 = 44), then the late shards (Linux 14, ARM 8, macOS 9,
+  # Windows 8) and the heavy groups (4 + 5). Measured by the trial night (48151257590): with the early shards capped at 2,
+  # Windows' last early shard started 49 minutes in and set the night's length (61.9 min).
   linux-build:
     needs: [when]
     if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","all-but-cloud","linux","heavy","cloud"]'), inputs.platforms || 'all') }}
@@ -129,7 +131,7 @@ jobs:
       platform: linux-arm
       mode: builds
       nightly: true
-      max-parallel: 6
+      max-parallel: 4
 
   linux-arm-early:
     needs: [when]
@@ -142,7 +144,7 @@ jobs:
       mode: shards
       stage: early
       nightly: true
-      max-parallel: 2
+      max-parallel: 5
 
   linux-arm:
     needs: [when, linux-arm-build]
@@ -168,7 +170,7 @@ jobs:
       mode: builds
       low-memory: true
       nightly: true
-      max-parallel: 7
+      max-parallel: 5
 
   macos-early:
     needs: [when]
@@ -182,7 +184,7 @@ jobs:
       stage: early
       low-memory: true
       nightly: true
-      max-parallel: 2
+      max-parallel: 4
 
   macos:
     needs: [when, macos-build]
@@ -208,7 +210,7 @@ jobs:
       platform: windows
       mode: builds
       nightly: true
-      max-parallel: 6
+      max-parallel: 4
 
   windows-early:
     needs: [when]
@@ -221,7 +223,7 @@ jobs:
       mode: shards
       stage: early
       nightly: true
-      max-parallel: 2
+      max-parallel: 5
 
   windows:
     needs: [when, windows-build]

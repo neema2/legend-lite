@@ -434,3 +434,51 @@ An audit was given the diff and the intent, not the author's conclusions. It fou
 | NIT 8 | The plan job read the verdict artifact in no defined order. | It reads the newest. |
 
 NIT 7 (`builds` cannot reach a PR) is documented as kept for the record. NIT 9 needs no change.
+
+### 9.2 The trial nights (2026-12-08, runs 48150849246 and 48151257590; dispatched on the branch, `all-but-cloud`)
+
+**First trial (48150849246).** Every build job failed at once with "Config value 'nightly' is not defined in any .rc
+file". `--config=nightly` had only `test:` lines, so `bazel build` refused it. This bug came from main: the nightly as
+it landed would have failed every product job at 06:41. Fixed: `common:nightly` and `common:fresh` (build metadata
+only).
+
+**Second trial (48151257590).** It ran 147 jobs over 61.9 minutes, with at most 45 running at once.
+
+| Family | Jobs | Runner-minutes | Ends at |
+|---|---|---|---|
+| Linux x86 | 37 | 138 | +15.0 min |
+| Linux ARM | 37 | 133 | +30.9 min |
+| macOS | 26 | 172 | +53.6 min |
+| Windows | 37 | 220 | +61.5 min |
+| heavy (non-cloud) | 8 | 87 | +29.4 min |
+
+- Linux x86 and Windows are all green. ARM is green except one test.
+- The report wrote a correct verdict, scoped `all-but-cloud`:
+  - heavy: 7 named targets;
+  - linux-arm: 1 named target;
+  - macos: whole, because a stage job failed with no list.
+
+Found and fixed during or after this run:
+- **The known-red list named suites; Bazel reports their member tests.** `//pct:pct_channel_b_mariadb` never matched
+  `..._mariadb_essential`, so a listed known red turned `heavy_servers_b` red. The nightly now expands the list with
+  `bazel query 'tests(set(...))'` before the verdict.
+- **The early shards' cap of 2 set the night's length.** Windows' last early shard started 49 minutes in. The caps are
+  rebalanced (§3.1, nightly.yml's comment).
+- **macOS `image_engine` lost its runner after 45 minutes**, building cold on the 7 GB runner ("starves it for
+  CPU/Memory"). The cause is not certain. A build-stage job on the low-memory runner now runs `--jobs=2`. Because a
+  failed stage job skips every late shard of its platform, macOS's late phase did not run in this trial.
+
+Red on main, already red before this redesign, and found by the night:
+
+| Target | Family | Result |
+|---|---|---|
+| `//core:seam_benchmark` | heavy | failed, 494 s |
+| `//core:seam_benchmark_small_heap` | heavy | failed, 384 s |
+| `//core:ts_scale_measure` | heavy | failed, 74 s |
+| `//core:ts_replay_postgres_test` | heavy | failed, 213 s |
+| `//datacube:timeseries_sql_measure` | heavy | failed |
+| `//datacube:ts_examples_measure` | heavy | failed |
+| `//pct:pct_channel_b_lite_postgres_standard` | Linux ARM | failed; this lane had not run on ARM before |
+
+Under N2, until a green night, every PR would run these targets and stay red. So before landing, the user rules on
+each: fix it first, or add it to the known-red list with a dated note, which only shrinks.

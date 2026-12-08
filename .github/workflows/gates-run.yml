@@ -563,7 +563,11 @@ jobs:
             # an image or a generator builds nothing (the nightly redesign, 2026-12-08: the stage runs there now); the
             # test filters are no part of an action's key, so the shards find these in the cache all the same
             # shellcheck disable=SC2086
-            tools/ci/bazel-retry.sh build "${flags[@]}" --remote_download_minimal --skip_incompatible_explicit_targets ${{ matrix.lane.targets }}
+            # the 7 GB macOS runner builds a native image with two actions at most beside it (the trial night, 48151257590:
+            # macOS's image_engine, cold, lost its runner after 45 minutes -- "starves it for CPU/Memory")
+            jobs=()
+            if [ "$LOW_MEMORY" = true ]; then jobs=(--jobs=2); fi
+            tools/ci/bazel-retry.sh build "${flags[@]}" "${jobs[@]}" --remote_download_minimal --skip_incompatible_explicit_targets ${{ matrix.lane.targets }}
           else
             targets="$LANE_TARGETS"
             if [ "$MODE" = targets ]; then
