@@ -74,14 +74,7 @@ class Bites(unittest.TestCase):
         self.assertEqual([False], [s["noc"] for s in m["shards"]])
 
     def test_a_whole_lane_target_is_left_to_its_job(self):
-        kept = dict(shards.WHOLE_LANES)
-        shards.WHOLE_LANES.clear()
-        shards.WHOLE_LANES["whole"] = False
-        try:
-            m = shards.build({"core": ["//a:x", "//a:y"], "whole": ["//a:x"]}, {}, 2)
-        finally:
-            shards.WHOLE_LANES.clear()
-            shards.WHOLE_LANES.update(kept)
+        m = shards.build({"core": ["//a:x", "//a:y"], "warehouse": ["//a:x"]}, {}, 2)
         self.assertEqual(["//a:y"], [t for s in m["shards"] for t in s["targets"]])
 
     def test_the_longest_target_starts_its_own_shard(self):

@@ -138,8 +138,6 @@ jobs:
             lanes=$(jq -c --argjson all "$all" --arg stage "$STAGE" '
               (if $stage != "late" then [{key: "product_checks", cmd: "check", noc: false, targets: "", name: "the product: everything analysed, every test in a lane"}] else [] end)
               + (if $stage != "early" then [.whole_lanes[] as $w | $all[] | select(.key == $w.key) | . + {waits: (($w.waits_for // []) | join(" "))}] else [] end)
-              + (if $stage != "early" then [{key: "warehouse_launch", cmd: "check", noc: false, targets: "", waits: "image_compiler image_engine image_server",
-                  name: "the warehouse: the wheel kept for anyone, and the native server launched by bazel run"}] else [] end)
               + [.shards[] | select($stage == "" or .stage == $stage) | {key, title, cmd: "test", noc, targets: (.targets | join(" ")), waits: ((.waits_for // []) | join(" ")),
                   name: ("\(.targets | length) tests, about \(.est_s) s of test time")}]' tools/ci/shards.json)
           elif [ -n "${WANT:-}" ]; then
@@ -499,21 +497,6 @@ jobs:
             [ -z "$unlaned" ] || { echo "::error ::tests in no lane of gates/BUILD.bazel:"; echo "$unlaned"; exit 1; }
           elif [ "${{ matrix.lane.key }}" = product ]; then
             echo "the build stage's product job: built in the step above; its checks are product_checks, beside the shards"
-          elif [ "${{ matrix.lane.key }}" = warehouse_launch ]; then
-            # THE WAREHOUSE LANE'S TWO ACTS BESIDE ITS TESTS, which the late shards run since 2026-12-08: the wheel this
-            # platform keeps (the step after this one), and L1c's launch (2026-10-07): the native server started by
-            # `bazel run` itself, with no script between, keeps an argument holding '&' and a space intact (PHASE_8.md
-            # U-6): the server's own refusal quotes the argument back, and exits 2. (In the lane's job a PR's test
-            # step exited before it: only the nightly ran it.)
-            tools/ci/bazel-retry.sh build "${tflags[@]}" //python:wheel
-            set +e
-            said=$(bazel run "${flags[@]}" //warehouse:serve -- --port 'x&y z' 2>&1)
-            code=$?
-            set -e
-            printf '%s\n' "$said" | tail -2
-            [ "$code" = 2 ] || { echo "::error ::bazel run //warehouse:serve exited $code, not 2 (the refusal)"; exit 1; }
-            printf '%s\n' "$said" | grep -F "takes a number, not 'x&y z'" > /dev/null \
-              || { echo "::error ::the argument did not reach the server intact"; exit 1; }
           elif [ "${{ matrix.lane.cmd }}" = build ]; then
             # the build stage's pieces (mode builds): built and uploaded to the remote cache, kept nowhere here
             # shellcheck disable=SC2086
@@ -535,7 +518,9 @@ jobs:
               set -e
               tools/ci/flaky-report.sh "$RUNNER_TEMP/bazel.out" "${{ inputs.platform }}/${{ matrix.lane.key }}"
               python3 -I tools/ci/failures_by_lane.py "$RUNNER_TEMP/bazel.out" tools/ci/shards.json
-              exit "$code"
+              # a red test ends the step here; a green one goes on to the warehouse's launch check below, which a PR
+              # skipped until 2026-12-08 (this step exited here whatever its code: only the nightly reached it)
+              if [ "$code" -ne 0 ]; then exit "$code"; fi
             else
               # THE NIGHTLY'S KNOWN-RED LIST (tools/ci/nightly_known_red.txt; PLAN.md 13.3): a listed target's failure is
               # reported and does not turn the night red; any other failure does; a listed target that passed is named,
@@ -590,7 +575,7 @@ jobs:
       # anyone to install without building it -- only once the lane is green, so a kept wheel is a tested one: macOS,
       # Linux, Linux ARM and Windows (x86-64)
       - name: the legend-lite wheel
-        if: (matrix.lane.key == 'warehouse' || matrix.lane.key == 'warehouse_launch') && success()
+        if: matrix.lane.key == 'warehouse' && success()
         uses: actions/upload-artifact@v4
         with:
           name: legend-lite-wheel-${{ inputs.platform }}
