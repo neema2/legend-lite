@@ -25,8 +25,14 @@ jobs:
         run: |
           set -euo pipefail
           # the infrastructure signatures (PLAN.md 1.3's causes): a runner lost or never acquired, a download that
-          # failed, Bazel's own infrastructure exits, a step stopped by its timeout
-          sig='The runner has received a shutdown signal|lost communication with the server|The job was not acquired by Runner|The hosted runner encountered an error|Error downloading|Failed to fetch|exit code 3[6-9]\b|exited with code 3[6-9]\b|The action .* has timed out after|has exceeded the maximum execution time'
+          # failed (on Bazel's own ERROR: line, so a test that prints the words is not one), Bazel's own infrastructure
+          # exits, a step stopped by its timeout, a late shard that could not read the build stage. A message the
+          # workflow raises is matched on its "##[error]" line: the step's script, which the log prints, holds the words too.
+          sig='The runner has received a shutdown signal|lost communication with the server|The job was not acquired by Runner|The hosted runner encountered an error|ERROR: .*(Error downloading|Failed to fetch|An error occurred during the fetch of repository)|exit code 3[6-9]\b|exited with code 3[6-9]\b|The action .* has timed out after|has exceeded the maximum execution time|##\[error\]the build stage could not be read'
+          # a late shard that failed BECAUSE the build stage did (gates-run.yml's wait, tools/ci/stage_wait.py) says
+          # nothing of its own, like the aggregators: the stage's own failed job is judged, and a re-run of the failed
+          # jobs runs the shard again with it
+          consequence='##\[error\]the build stage (did not succeed|.s matrix did not succeed)'
           : > failed.txt
           for page in 1 2 3; do
             gh api "repos/$REPO/actions/runs/$RUN/jobs?per_page=100&page=$page" \
@@ -35,9 +41,15 @@ jobs:
           # the aggregators fail BECAUSE another job failed: they say nothing of their own
           grep -v -E $'\t(gates green|nightly green)$' failed.txt > jobs.txt || true
           if [ ! -s jobs.txt ]; then echo "no failed job but the aggregator: nothing to judge"; exit 0; fi
-          infra=0; other=0
+          infra=0; other=0; after=0
           while IFS=$'\t' read -r id name; do
-            if gh api "repos/$REPO/actions/jobs/$id/logs" 2>/dev/null | grep -qE "$sig"; then
+            # the log to a file first: grep -q on gh's pipe ends it early, and pipefail read gh's SIGPIPE as a failure
+            # (the landing audit, 2026-12-08); a log that cannot be read is left for a person
+            if ! gh api "repos/$REPO/actions/jobs/$id/logs" > job.log 2>/dev/null; then
+              echo "log not read (left for a person): $name"; other=$((other + 1))
+            elif grep -qE "$consequence" job.log; then
+              echo "a consequence of the build stage: $name"; after=$((after + 1))
+            elif grep -qE "$sig" job.log; then
               echo "infrastructure: $name"; infra=$((infra + 1))
             else
               echo "not infrastructure (left for a person): $name"; other=$((other + 1))
@@ -45,7 +57,7 @@ jobs:
           done < jobs.txt
           {
             echo "### auto-rerun of run $RUN"
-            echo "infrastructure failures: $infra; other failures: $other"
+            echo "infrastructure failures: $infra; other failures: $other; failed because the build stage did: $after"
           } >> "$GITHUB_STEP_SUMMARY"
           if [ "$other" -eq 0 ] && [ "$infra" -gt 0 ]; then
             echo "::notice ::every failure is infrastructure: re-running the failed jobs of run $RUN once"

@@ -389,24 +389,41 @@ jobs:
           # the build jobs this shard's tests read (tools/ci/shards.json's waits_for; knob 1, 2026-12-08); none named,
           # every job of the stage
           WAITS: ${{ matrix.lane.waits }}
+        # The decision is tools/ci/stage_wait.py's (//tools/ci:stage_wait_test; the landing audit's SHOULD-FIX 4,
+        # 2026-12-08): go, wait or fail, closed. One read a poll (a second page past 100 jobs), every 30 s; an API error
+        # is retried, and 10 in a row fail the shard as "could not be read", which auto-rerun.yml retries.
         run: |
           set -euo pipefail
           echo "waiting for: ${WAITS:-every job of the stage}"
+          url="repos/$REPO/actions/runs/$RUN/attempts/$ATTEMPT/jobs?per_page=100"
+          read_jobs() {
+            gh api "$url&page=1" > "$RUNNER_TEMP/jobs1.json" || return 1
+            total=$(jq -e .total_count "$RUNNER_TEMP/jobs1.json") || return 1
+            if [ "$total" -gt 100 ]; then
+              gh api "$url&page=2" > "$RUNNER_TEMP/jobs2.json" || return 1
+              jq -s '{jobs: (.[0].jobs + .[1].jobs)}' "$RUNNER_TEMP/jobs1.json" "$RUNNER_TEMP/jobs2.json" \
+                > "$RUNNER_TEMP/jobs.json" || return 1
+            else
+              cp "$RUNNER_TEMP/jobs1.json" "$RUNNER_TEMP/jobs.json"
+            fi
+          }
+          start=$(date +%s)
+          failures=0
           while true; do
-            # shellcheck disable=SC2016  # the $ are jq's
-            jobs=$(for page in 1 2; do
-              gh api "repos/$REPO/actions/runs/$RUN/attempts/$ATTEMPT/jobs?per_page=100&page=$page" \
-                --jq '.jobs[] | select(.name | startswith(env.PREFIX)) | select(.name | test("lane matrix") | not)
-                  | select(env.WAITS == "" or ((env.WAITS | split(" ")) as $k | (.name | ltrimstr(env.PREFIX) | ltrimstr(" ") | split(" ")[0]) as $j | $k | index($j)))
-                  | [.name, .status, (.conclusion // "")] | @tsv'
-            done)
-            [ -n "$jobs" ] || { echo "no job of this run starts with '$PREFIX' yet"; sleep 20; continue; }
-            bad=$(printf '%s\n' "$jobs" | awk -F'\t' '$2 == "completed" && $3 != "success" {print $1 " (" $3 ")"}')
-            if [ -n "$bad" ]; then echo "::error ::the build stage did not succeed: $bad"; exit 1; fi
-            left=$(printf '%s\n' "$jobs" | awk -F'\t' '$2 != "completed"' | wc -l)
-            if [ "$left" -eq 0 ]; then echo "the build stage succeeded ($(printf '%s\n' "$jobs" | wc -l) jobs)"; break; fi
-            echo "$(date -u +%H:%M:%S) waiting for $left job(s) of the build stage"
-            sleep 20
+            if read_jobs; then
+              failures=0
+              verdict=$(python3 -I tools/ci/stage_wait.py "$RUNNER_TEMP/jobs.json" "$PREFIX" "$WAITS" "$(( $(date +%s) - start ))")
+              case "$verdict" in
+                go:*) echo "$verdict"; break ;;
+                fail:*) echo "::error ::${verdict#fail: }"; exit 1 ;;
+                *) echo "$(date -u +%H:%M:%S) $verdict" ;;
+              esac
+            else
+              failures=$(( failures + 1 ))
+              echo "$(date -u +%H:%M:%S) the run's jobs could not be read ($failures in a row)"
+              if [ "$failures" -ge 10 ]; then echo "::error ::the build stage could not be read"; exit 1; fi
+            fi
+            sleep 30
           done
       - name: the warehouse lane's three native images, built before its tests
         # well under the job's 90 minutes: Bazel hung after its last test 4 times in 21 days (PLAN.md 1.3); a timed-out

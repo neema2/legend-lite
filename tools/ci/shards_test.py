@@ -23,7 +23,11 @@ class ShardMap(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.total = lines(ARGS[0])
-        cls.lanes = {k: lines(v) for k, v in (a.split("=", 1) for a in ARGS[1:])}
+        pairs = [a.split("=", 1) for a in ARGS[1:]]
+        cls.lanes = {k: lines(v) for k, v in pairs if ":" not in k}
+        # tools/ci/stage.bzl, as BUILD.bazel passes it: each build job's lane tests that read its pieces, and its pieces
+        cls.reads = {k[len("reads:"):]: lines(v) for k, v in pairs if k.startswith("reads:")}
+        cls.pieces = {k[len("piece:"):]: v.split(",") for k, v in pairs if k.startswith("piece:")}
         with open(os.path.join(HERE, "shards.json"), encoding="utf-8") as f:
             cls.map = json.load(f)
 
@@ -60,6 +64,37 @@ class ShardMap(unittest.TestCase):
         self.assertIsInstance(self.map["count_late"], int)
         # each stage's count, plus at most one shard more a stage when both kinds of runner have its tests
         self.assertGreaterEqual(self.map["count"] + self.map["count_late"] + 2, len(self.map["shards"]))
+
+    def test_a_shard_waits_only_for_a_job_of_the_build_stage(self):
+        # gates-run.yml's wait fails a shard whose waits_for names no job of the stage (tools/ci/stage_wait.py); a key
+        # renamed in builds.json without a repack is caught here, before a run (the landing audit, 2026-12-08)
+        with open(os.path.join(HERE, "builds.json"), encoding="utf-8") as f:
+            keys = {"product"} | {b["key"] for b in json.load(f)["builds"]}
+        for job in self.map["shards"] + self.map["whole_lanes"]:
+            self.assertEqual([], sorted(set(job.get("waits_for") or []) - keys),
+                             job["key"] + " waits for a job the build stage does not have: run tools/ci/repack.sh")
+
+    def test_the_stage_bazel_reads_is_the_stage_the_workflow_builds(self):
+        with open(os.path.join(HERE, "builds.json"), encoding="utf-8") as f:
+            builds = json.load(f)
+        written = {b["key"]: b["targets"] for b in builds["builds"]}
+        written["product"] = builds["product_heavy"]
+        self.assertEqual(written, self.pieces, "tools/ci/stage.bzl and tools/ci/builds.json differ: edit both")
+
+    def test_a_test_that_reads_a_piece_waits_for_its_job(self):
+        # an early shard holding one would build the piece again beside the stage; a late one not waiting for its job
+        # would start before the piece is uploaded (the landing audit's nit, 2026-12-08: the placement was unguarded)
+        where = {}
+        for s in self.map["shards"]:
+            for t in s["targets"]:
+                where[t] = (s["key"], s["stage"], set(s.get("waits_for") or []))
+        for w in self.map["whole_lanes"]:
+            for t in self.lanes[w["targets"][0].split(":", 1)[1]]:
+                where[t] = (w["key"], "late", set(w.get("waits_for") or []))
+        wrong = sorted("%s reads %s's pieces but %s %s" % (t, job, key, "is early" if stage == "early" else "does not wait for it")
+                       for job, tests in self.reads.items() for t in tests if t in where
+                       for key, stage, waits in [where[t]] if stage == "early" or job not in waits)
+        self.assertEqual([], wrong, "run tools/ci/repack.sh")
 
     def test_no_c_shards_hold_no_native_image_lane_test(self):
         c_tests = set().union(*(self.lanes[l] for l in shards.C_LANES if l in self.lanes))

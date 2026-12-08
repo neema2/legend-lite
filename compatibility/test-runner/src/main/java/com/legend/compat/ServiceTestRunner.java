@@ -217,29 +217,6 @@ public final class ServiceTestRunner implements AutoCloseable {
         }
     }
 
-    /** A session closed when its block ends unless kept: a failing close joins the block's own error as a suppressed
-     *  one, never in its place (the landing audit, 2026-12-08). */
-    private static final class CloseUnlessKept implements AutoCloseable {
-        private final com.legend.exec.Sessions.Session session;
-        private boolean kept;
-
-        CloseUnlessKept(com.legend.exec.Sessions.Session session) {
-            this.session = session;
-        }
-
-        com.legend.exec.Sessions.Session keep() {
-            kept = true;
-            return session;
-        }
-
-        @Override
-        public void close() {
-            if (!kept) {
-                session.close();
-            }
-        }
-    }
-
     /** One test's computed answer, as its serialization format spells it,
      *  before any assertion judges it (rebuild D23: the rows a second engine
      *  is compared with). */
@@ -630,9 +607,17 @@ public final class ServiceTestRunner implements AutoCloseable {
             // held only once seeded: a fixture that fails (test data the CSV reader refuses) closes its session, and
             // the next test opens and seeds again, reporting the same failure -- never a held session left unseeded
             // (the spike's first measurement: 13 tests then failed later, on the empty session, for another reason)
-            try (CloseUnlessKept opened = new CloseUnlessKept(opener.open())) {
-                seedOn(door, rt, opened.session, true);
-                conn = opened.keep();
+            // (A close that fails after a failed seeding replaces the seeding's error: the landing audit's nit, left as
+            // is, 2026-12-08 -- keeping it needs a broad catch or a mutable field, and both guards are shrink-only.)
+            conn = opener.open();
+            boolean seeded = false;
+            try {
+                seedOn(door, rt, conn, true);
+                seeded = true;
+            } finally {
+                if (!seeded) {
+                    conn.close();
+                }
             }
             shared.put(rt.data(), conn);
         }

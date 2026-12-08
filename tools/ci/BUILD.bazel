@@ -2,6 +2,7 @@
 # workflows' own embedded shell is by actionlint.
 load("@rules_python//python:py_library.bzl", "py_library")
 load("@rules_python//python:py_test.bzl", "py_test")
+load(":stage.bzl", "STAGE_PIECES")
 load("//tools/guards:defs.bzl", "guards_package")
 
 filegroup(
@@ -53,17 +54,40 @@ genquery(
     scope = ["//gates:lanes"],
 )
 
+# THE LATE TESTS, by the build job they wait for (tools/ci/stage.bzl): the lane tests that read one of the job's pieces
+[genquery(
+    name = "reads_%s" % job,
+    expression = "tests(//gates:lanes) intersect rdeps(tests(//gates:lanes), set(%s))" % " ".join(pieces),
+    scope = ["//gates:lanes"] + pieces,
+) for job, pieces in STAGE_PIECES.items()]
+
 py_test(
     name = "shards_test",
     size = "small",
     srcs = ["shards_test.py"],
-    args = ["$(rootpath :lanes_total)"] + ["%s=$(rootpath :lane_%s)" % (lane, lane) for lane in _LANES],
+    args = ["$(rootpath :lanes_total)"] + ["%s=$(rootpath :lane_%s)" % (lane, lane) for lane in _LANES] +
+           ["reads:%s=$(rootpath :reads_%s)" % (job, job) for job in STAGE_PIECES] +
+           ["piece:%s=%s" % (job, ",".join(pieces)) for job, pieces in STAGE_PIECES.items()],
     data = [
+        "builds.json",
         "shards.json",
         ":lanes_total",
-    ] + [":lane_%s" % lane for lane in _LANES],
+    ] + [":lane_%s" % lane for lane in _LANES] + [":reads_%s" % job for job in STAGE_PIECES],
     main = "shards_test.py",
     deps = [":shards_lib"],
+)
+
+# THE LATE SHARDS' WAIT (the landing audit's SHOULD-FIX 4, 2026-12-08): whether a late shard may go, read by
+# gates-run.yml's "wait for the build stage" step each poll.
+py_test(
+    name = "stage_wait_test",
+    size = "small",
+    srcs = [
+        "stage_wait.py",
+        "stage_wait_test.py",
+    ],
+    imports = ["."],
+    main = "stage_wait_test.py",
 )
 
 py_library(

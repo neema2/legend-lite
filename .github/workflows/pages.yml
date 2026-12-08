@@ -30,13 +30,43 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # WHETHER THE RUN RAN (the landing audit, 2026-12-08): the nightly's backup schedule starts a run every day that skips
+  # itself when the first one ran -- green, and every job but `when` and the aggregator skipped. It tested nothing, so it
+  # publishes nothing; any other green run publishes. A run's jobs that cannot be read publish nothing (the next green run
+  # publishes).
+  ran:
+    if: github.event_name == 'workflow_run'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    outputs:
+      ran: ${{ steps.read.outputs.ran }}
+    steps:
+      - id: read
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          jobs=$(for page in 1 2; do
+            gh api "repos/$REPO/actions/runs/$RUN/jobs?per_page=100&page=$page" --jq '.jobs[] | [.name, (.conclusion // "")] | @tsv'
+          done)
+          ran=$(printf '%s\n' "$jobs" | awk -F'\t' '$1 != "" && $1 != "when" && $1 != "nightly green" && $2 != "skipped"' | wc -l)
+          echo "run $RUN: $ran job(s) ran"
+          echo "ran=$([ "$ran" -gt 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
   build:
-    # a green, whole run of main: the gates' on a push, or the nightly's on its schedule (never a PR's -- a fork's branch
-    # may be named main too -- nor a dispatch of some lanes only); or a run by hand
+    needs: [ran]
+    # a green, whole run of main that ran: the gates' on a push, or the nightly's on its schedule (never a PR's -- a
+    # fork's branch may be named main too -- nor a dispatch of some lanes only); or a run by hand
     if: >-
+      always() && (
       github.event_name == 'workflow_dispatch' ||
-      (github.event.workflow_run.conclusion == 'success' &&
-       (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'schedule'))
+      (needs.ran.outputs.ran == 'true' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'schedule')))
     # pinned (2026-11-05; its libxml2 reason went with the slim LLVM, 2026-12-07): the build step installed libxml2 (soname 2) for LLVM's ld.lld, which ubuntu-latest's image no
     # longer carries; gate.yml's Linux lanes pin the same image
     runs-on: ubuntu-24.04

@@ -770,6 +770,37 @@ Concurrency: 5, 6, 9, 14, 20, 26 jobs at once across the evening (the 80-job pro
 The stress corpus (local, every verdict and reason the same): H2 639 s -> 27 s, DuckDB 399 s -> 37 s.
 Peak concurrency of a core PR: 35 jobs; the 80-job probe measured 50 at once (2026-12-08).
 
+### 17.3a The landing audits' fixes (2026-12-08)
+Two independent audits, one of the code and one of the workflows. Fixed:
+- **The plan job and the pages read the nightly** (MUST-FIX): a skipped backup run read as green, and an API error let
+  every platform off. The plan job reads up to 10 completed nightlies, skips the runs that ran nothing, and on an error
+  every platform joins (fail closed); pages.yml publishes only after a run whose jobs ran.
+- **The late shards' wait** (tools/ci/stage_wait.py, //tools/ci:stage_wait_test): go, wait or fail, closed. One read a
+  poll every 30 s, a second page past 100 jobs, API errors retried and 10 in a row a failure ("could not be read"). A
+  shard fails when its job failed, when the stage's matrix failed, when a job it waits for is missing once the matrix
+  has ended (a renamed key used to hang the shard for 60 minutes), and when no job of the stage shows in 10 minutes.
+  //tools/ci:shards_test holds every `waits_for` to a job the stage has.
+- **auto-rerun.yml**: a job's log is written to a file and then read (grep -q on gh's pipe ended it early, and pipefail
+  read the SIGPIPE as a failure, so a real infrastructure failure was left for a person); a download's signature only on
+  Bazel's `ERROR:` line; a late shard that failed because the build stage did is a consequence, like the aggregators,
+  and "the build stage could not be read" is infrastructure. So a build-stage job lost to the infrastructure is re-run
+  (once), with the late shards that failed after it: until then the shards' own failures left the run red. A message the workflow raises is matched on its
+  `##[error]` line, since the log prints the step's script too.
+- **run_times.py** reads the early shards too (`linux-early /`), and the FLAKY and "FAILED in N out of M" lines.
+- **The placement**: tools/ci/stage.bzl is the stage's pieces as Bazel reads them (held equal to builds.json); one
+  genquery per build job lists the lane tests that read its pieces, and shards_test fails when one sits in an early
+  shard or in a late shard that does not wait for that job.
+- The code audit's two SHOULD-FIXes (a fixture's statements counted as seeding; the runner's javadocs). Its nit, a
+  failing close replacing a failed seeding's error, is left as it was: keeping both needs a broad catch or a mutable
+  field, and both of those guards are shrink-only.
+
+Known and not fixed:
+- **Runner starvation.** A late shard holds a runner while it analyses and waits (about 4 minutes on a core change).
+  One core PR fits (35 jobs at its peak, 50 slots measured); a second at the same moment queues about 20 jobs, and a
+  queued build-stage job delays every late shard waiting for it. It frees itself: the early shards wait on nothing and
+  end in minutes, so the queued jobs start. It could stall only if every running slot were a late shard waiting for a
+  queued build job, about five core PRs at once (10 late jobs each), and then the wait step's 60 minutes end it.
+
 ### 17.4 Left, beyond simple knobs
 The floor is the pieces a late shard needs (ready at 3.9-4.6 min), its longest test (the system guards 3.5-4.5 min,
 whose time is loading every class; browser walkthroughs 2.5-3), and about 30 s of download. Further: faster specific
