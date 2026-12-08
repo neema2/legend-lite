@@ -114,23 +114,31 @@ jobs:
             # A JVM action's key is its command and inputs, the same with or without the C toolchain, so a generator
             # built here with --config=no-c serves both kinds of shard. The lists are every NativeImage, TeaVM,
             # CorpusHostPass, CorpusOverlay, EngineLane*, and EdgeContract* action the lanes' tests reach (bazel
-            # aquery, 2026-12-08); one left out is only built by its shards again, as before.
+            # aquery, 2026-12-08); one left out is only built by its shards again, as before. The generators are split by
+            # their measured time (runs 47974625584 and 47978610275: one job of all PCT's took 714 s on its 4 cores
+            # against a critical path of 223 s; the corpus's 7.1 minutes and the engine lanes' 6.3 led the stage), and
+            # two WebAssembly pages the toolchain-free shards read are built in a toolchain-free job (a shard without
+            # the toolchain built //wasm:engine_planner again though the product job had built it, with it).
             lanes=$(printf '%s' "$all" | jq -c '[.[] | select(.key == "product")]
               + [{key: "image_compiler", cmd: "build", noc: false, targets: "//native:compiler", name: "the compiler as a native library"},
                  {key: "image_engine", cmd: "build", noc: false, targets: "//native:engine", name: "the engine as a native library"},
                  {key: "image_server", cmd: "build", noc: false, targets: "//warehouse:server_native //spec:judge_host_warehouse", name: "the warehouse server as a native image, and its corpus judge"},
-                 {key: "generators_pct_engine", cmd: "build", noc: true, name: "PCT: the engine lanes, their tables and summaries",
+                 {key: "generators_pct_engine_duckdb", cmd: "build", noc: true, name: "PCT: the engine lanes on DuckDB, their tables and summary",
                   targets: ([("essential", "grammar", "relation", "standard", "unclassified") as $s | "//pct:engine_lane_table_duckdb_\($s)"]
-                    + [("essential", "relation", "standard") as $s | "//pct:engine_lane_table_h2_\($s)"]
-                    + ["//pct:engine_lane_summary_duckdb", "//pct:engine_lane_summary_h2"] | join(" "))},
+                    + ["//pct:engine_lane_summary_duckdb"] | join(" "))},
+                 {key: "generators_pct_engine_h2", cmd: "build", noc: true, name: "PCT: the engine lanes on H2, their tables and summary",
+                  targets: ([("essential", "relation", "standard") as $s | "//pct:engine_lane_table_h2_\($s)"]
+                    + ["//pct:engine_lane_summary_h2"] | join(" "))},
                  {key: "generators_pct_edge", cmd: "build", noc: true, name: "PCT: the edge contracts on DuckDB and H2",
                   targets: ([("essential", "grammar", "relation", "standard", "unclassified") as $s | "//pct:edge_duckdb_\($s)"]
                     + ["//pct:edge_h2_relation"] | join(" "))},
                  {key: "generators_pct_edge_more", cmd: "build", noc: true, name: "PCT: the edge contracts on SQLite and of channel B",
                   targets: ([("essential", "grammar", "relation", "standard", "unclassified") as $s | "//pct:edge_sqlite_\($s)", "//pct:edge_channel_b_\($s)", "//pct:edge_channel_b_sqlite_\($s)"]
                     + ["//pct:edge_channel_b_h2_relation"] | join(" "))},
-                 {key: "generators_corpus", cmd: "build", noc: true, name: "the corpus judges and overlays, the edge cases, pure/v1",
-                  targets: "//spec:judge_host_duckdb //spec:judge_host_h2 //spec:corpus_overlay_duckdb_corpus_duckdb_host_judge-host //spec:corpus_overlay_duckdb_duckdb-fail-roster //spec:corpus_overlay_duckdb_duckdb-unordered-register //spec:corpus_overlay_h2_corpus_h2_host_judge-host //spec:corpus_overlay_h2_h2-fail-roster //spec:corpus_overlay_h2_h2-unordered-register //compatibility/test-runner:edge_cases //core:edge_pure_v1 //parser-equivalence:gen_roster //core:capability_matrix //wasm:engine_planner //sdlc-server:page"}]')
+                 {key: "generators_corpus_duckdb", cmd: "build", noc: true, name: "the DuckDB corpus judge and overlays, the edge cases, pure/v1, the parser roster",
+                  targets: "//spec:judge_host_duckdb //spec:corpus_overlay_duckdb_corpus_duckdb_host_judge-host //spec:corpus_overlay_duckdb_duckdb-fail-roster //spec:corpus_overlay_duckdb_duckdb-unordered-register //compatibility/test-runner:edge_cases //core:edge_pure_v1 //parser-equivalence:gen_roster"},
+                 {key: "generators_corpus_h2", cmd: "build", noc: true, name: "the H2 corpus judge and overlays, the capability matrix, two WebAssembly pages",
+                  targets: "//spec:judge_host_h2 //spec:corpus_overlay_h2_corpus_h2_host_judge-host //spec:corpus_overlay_h2_h2-fail-roster //spec:corpus_overlay_h2_h2-unordered-register //core:capability_matrix //wasm:engine_planner //sdlc-server:page"}]')
           elif [ "$MODE" = shards ]; then
             # THE PR SHARDS (tools/ci/shards.json, packed by measured time by tools/ci/shards.py; //tools/ci:shards_test
             # holds every lane test in exactly one job): the lanes kept whole, then the shards (the product job is the

@@ -7,8 +7,13 @@ lanes' tests (every one in exactly one job).
     python3 tools/ci/shards.py --lanes lanes.tsv --times times.tsv --count 12 > tools/ci/shards.json
 
 --lanes  `lane<TAB>target` for every lane of //gates:lanes (tools/ci/lanes_tsv.sh writes it from `bazel query`).
---times  `target<TAB>seconds`, or the evidence TSV (columns target and best_estimate_s): a run's per-target test time.
+--times  `target<TAB>seconds`, or the evidence TSV (columns target and best_estimate_s): a run's per-target test time,
+         by wall time (tools/ci/run_times.py <run id>).
 --count  the number of test shards (the one setting that follows the organization's concurrency).
+--cpus   optional `target<TAB>N` for the tests tagged `cpu:N` (repack.sh writes it from `bazel query`): such a test
+         holds N of the runner's cores while it runs, so its time counts N times toward its shard's load.
+--shards optional `target<TAB>N` for the tests with a shard_count (repack.sh writes it): a target's time is its
+         slowest shard's (Bazel's summary gives that), and its N shards all run in its job.
 
 What it decides:
 - Lanes whose job does more than `bazel test` stay whole jobs of their own (WHOLE_LANES: the warehouse builds two
@@ -25,14 +30,16 @@ import csv
 import json
 import sys
 
-PARALLEL = 3.0  # tests a 4-vCPU runner runs at once (core measured 3.56; memory-bound lanes fewer)
-# the C pool's (checks, datacube, ui): measured on CI uncached (trial 6, run 47925988772, 2026-12-07), its shards ran
-# 1.1-1.9x their sum / 3 after start-up -- the browser and JS tests barely run side by side -- so it packs at 1.5
-PARALLEL_C = 1.5
+# tests a 4-vCPU runner runs at once, measured by wall time (run 47978610275, 2026-12-08: the JVM shards ran their
+# tests' wall time 3.3-3.9 times over, the browser shards' 1.8-3.3; tools/ci/run_times.py gives the wall times)
+PARALLEL = 3.5
+# the C pool's (checks, datacube, ui): their browser and JS tests run fewer at once (2.5; it was 1.5 on in-JVM times,
+# 2026-12-07, which read a browser test as 0 s)
+PARALLEL_C = 2.5
 UNMEASURED_S = 30.0
-# the least a test costs a job (2026-12-08): a test whose time reads 0 s (the browser and shell tests' test.xml carries
-# none) still starts its process and its browser; at 0 the packer piled 296 of them on one shard (run 47974625584)
-FLOOR_S = 5.0
+# the least a test costs a job (2026-12-08): by wall time the 247 tests whose test.xml carries no time took 0.7 s each
+# (run 47978610275; 5 s until their wall times were measured)
+FLOOR_S = 1.0
 C_LANES = {"checks", "datacube", "ui"}
 WHOLE_LANES = {"warehouse": False}  # lane -> noc
 
@@ -65,7 +72,20 @@ def read_times(path):
     return times
 
 
-def pack(targets, times, n, parallel=PARALLEL):
+def read_cpus(path):
+    cpus = {}
+    if path:
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                if line.strip():
+                    target, n = line.split("\t")
+                    cpus[target] = int(n)
+    return cpus
+
+
+def pack(targets, times, n, parallel=PARALLEL, cpus=None, shards=None):
+    cpus = cpus or {}
+    shards = shards or {}
     bins = [{"targets": [], "sum": 0.0, "max": 0.0} for _ in range(n)]
 
     def wall(b):
@@ -75,12 +95,12 @@ def pack(targets, times, n, parallel=PARALLEL):
         s = times.get(t, UNMEASURED_S)
         b = min(bins, key=wall)
         b["targets"].append(t)
-        b["sum"] += s
+        b["sum"] += s * cpus.get(t, 1) * shards.get(t, 1)
         b["max"] = max(b["max"], s)
     return [(sorted(b["targets"]), wall(b)) for b in bins if b["targets"]]
 
 
-def build(lanes, times, count):
+def build(lanes, times, count, cpus=None, split=None):
     jobs, pools = [], {True: [], False: []}
     member = {}
     for lane, targets in lanes.items():
@@ -94,13 +114,14 @@ def build(lanes, times, count):
         if lane in lanes:
             jobs.append({"key": lane, "noc": noc, "targets": ["//gates:" + lane], "est_s": None})
     # a pool's load is its measured time over its parallelism: the C pool's shards run fewer tests at once
-    load = {k: sum(times.get(t, UNMEASURED_S) for t in v) / (PARALLEL if k else PARALLEL_C) for k, v in pools.items()}
+    weight = lambda t: times.get(t, UNMEASURED_S) * (cpus or {}).get(t, 1) * (split or {}).get(t, 1)
+    load = {k: sum(weight(t) for t in v) / (PARALLEL if k else PARALLEL_C) for k, v in pools.items()}
     total = sum(load.values()) or 1.0
     n_c = max(1, round(count * load[False] / total)) if pools[False] else 0
     n_noc = max(1, count - n_c) if pools[True] else 0
     shards = []
     for noc, n in ((True, n_noc), (False, n_c)):
-        for targets, est in pack(pools[noc], times, n, PARALLEL if noc else PARALLEL_C):
+        for targets, est in pack(pools[noc], times, n, PARALLEL if noc else PARALLEL_C, cpus, split):
             shards.append({"noc": noc, "targets": targets, "est_s": round(est)})
     shards.sort(key=lambda s: -s["est_s"])
     for i, s in enumerate(shards, 1):
@@ -132,8 +153,11 @@ def main(argv):
     ap.add_argument("--lanes", required=True)
     ap.add_argument("--times", required=True)
     ap.add_argument("--count", type=int, required=True)
+    ap.add_argument("--cpus", default="")
+    ap.add_argument("--shards", default="")
     a = ap.parse_args(argv)
-    json.dump(build(read_lanes(a.lanes), read_times(a.times), a.count), sys.stdout, indent=1, sort_keys=False)
+    json.dump(build(read_lanes(a.lanes), read_times(a.times), a.count, read_cpus(a.cpus), read_cpus(a.shards)),
+              sys.stdout, indent=1, sort_keys=False)
     sys.stdout.write("\n")
 
 

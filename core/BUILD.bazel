@@ -1591,6 +1591,9 @@ junit_test(
 junit_test(
     name = "ts_island_test",
     memory_mb = 512,
+    # three shards (the CI clean sheet, 2026-12-08: 273 s by wall time, one of a PR's longest targets; 67 methods, the
+    # longest 40 s)
+    shard_count = 3,
     # large (900 s): 79 s here, past medium's 300 s on CI's Windows (run 42574044591, 2026-11-09)
     size = "large",
     srcs = ["src/test/java/com/legend/integration/TsIslandTest.java"],
@@ -1727,6 +1730,8 @@ junit_test(
 junit_test(
     name = "ts_island_postgres_test",
     memory_mb = 768,
+    # two shards (the CI clean sheet, 2026-12-08: 224 s; 67 methods, the longest 25 s), each with its own Postgres
+    shard_count = 2,
     # large (900 s): 66 s here, past medium's 300 s on CI's Windows (run 42574044591, 2026-11-09)
     size = "large",
     srcs = ["src/test/java/com/legend/integration/TsIslandTest.java"],
