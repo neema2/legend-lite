@@ -6,6 +6,7 @@
 
 // first: points Playwright at the Chromium Bazel fetched (as a browser_test; a no-op under bazel run)
 import '../../tools/browser/pinned-chromium.mjs';
+import { writeFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { extname } from 'node:path';
 import { chromium } from 'playwright';
@@ -21,6 +22,18 @@ const pageErrors = [];
 page.on('pageerror', (e) => pageErrors.push(e.message));
 
 const results = [];
+// BAZEL'S SHARDS (TEST_TOTAL_SHARDS, TEST_SHARD_INDEX; the status file tells Bazel this test shards itself)
+const SHARDS = Number(process.env.TEST_TOTAL_SHARDS ?? 1);
+const SHARD = Number(process.env.TEST_SHARD_INDEX ?? 0);
+if (process.env.TEST_SHARD_STATUS_FILE) writeFileSync(process.env.TEST_SHARD_STATUS_FILE, '');
+const CHAINED_HERE = SHARD === 0;
+let exampleIndex = -1;
+/** The next example page's shard: all of them unsharded, else shards 1.. in turn. */
+function exampleHere() {
+  exampleIndex += 1;
+  return SHARDS === 1 || 1 + (exampleIndex % (SHARDS - 1)) === SHARD;
+}
+
 async function check(name, fn) {
   try {
     const detail = await fn();
@@ -101,6 +114,10 @@ try {
   /** The page's Undo: the last step of the page's history taken back. */
   const undo = async () => { await page.evaluate(() => window.__dataPage.undo()); await settle(); };
 
+  // SHARDED (the CI clean sheet, 2026-12-08: 150 s, one of a PR's longest late tests): shard 0 runs the chained checks
+  // above the examples (each builds on the one before it), the other shards share the example pages, each opened from
+  // Open... on its own; every shard checks for page errors. Unsharded, all of them, as before.
+  if (CHAINED_HERE) {
   await check('two charts both follow the grid, badged, and a pivot changes both', async () => {
     await addChart();
     await addChart();
@@ -321,7 +338,10 @@ try {
   // THE EXAMPLE PAGES (docs/DATACUBE_CHARTS_DESIGN_2026_10_09.md §3.3): each opened from Open…'s Examples, over the
   // sales sample it makes itself; on each of its sheets every chart draws -- batch 2's, then batch 3's kinds
   // the gallery too (the user, 2026-10-23): one of each kind, every sheet fitting its window
+  }
+
   for (const [example, marker, least] of [['charts-gallery', 'g-bar', 32], ['charts-dashboard', 'c-bars', 20], ['charts-kinds', 'k-lollipop', 20]]) {
+    if (!exampleHere()) continue;
     await check(`the example page ${example} opens from Open…, and every chart on every sheet draws`, async () => {
       await page.click('.dc-titlebar-menu');
       const open = page.locator('.dc-menu-item:has(> .dc-menu-label:text-is("Open\u2026"))').first();
@@ -376,6 +396,7 @@ try {
   // of the markets project
   for (const [example, marker, least] of [['markets', 'performance', 6], ['timeseries-gallery', 'returns', 36], ['markets-classes', 'sectors', 3],
     ['markets-on-classes', 'performance', 6], ['gallery-on-classes', 'returns', 36]]) {
+    if (!exampleHere()) continue;
     await check(`the example page ${example} opens from Open…, and every timeseries on every sheet draws`, async () => {
       await page.click('.dc-titlebar-menu');
       const open = page.locator('.dc-menu-item:has(> .dc-menu-label:text-is("Open\u2026"))').first();
