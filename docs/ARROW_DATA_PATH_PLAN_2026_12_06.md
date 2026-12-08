@@ -120,8 +120,8 @@ number is an exact count, a ratio taken within one request, or a ratio against a
 | `arrow.alloc_x100_per_answer_byte` | the same per byte of the answer, x100 (the copies) | the same counter | pin + 10% | 2,877 | 2,573 |
 | `arrow.first_byte_x100` | time to the answer's first byte as a share of its last, x100, one HTTP request | within one request | pin + 15% or 2 | 98 | 2 (pinned at the target, 10: platform-bound) |
 | `arrow.run_ahead_x100` | back pressure: the share of the request's allocation the server has made while a client that read 1 MB waits, x100 | allocation counters, not the heap (a heap reading was 52 MB in four runs of eight and 0 in the others: the JDK's direct-buffer copy and the JIT) | pin + 10% or 2 | 100 | 4 (pinned at the target, 25: Linux's socket buffers autotune larger than macOS's) |
-| `arrow.speed_x100` | one HTTP request's time over the raw JDBC read of the same rows, x100 | same job, median of 5 | timed: gated on Linux x86_64 once the CI runner's numbers set the pin | 126-132 | 128-131 |
-| `arrow.concurrent_x100` | four requests at once over four single ones, x100 | same job | timed, as speed | 99-102 | (after the server's pool) |
+| `arrow.speed_x100` | one HTTP request's time over the raw JDBC read of the same rows, x100 | same job, median of 5 | timed: gated on Linux x86_64, pin + 15% | 126-132 | 128-131 on macOS; 169-191 on Linux x86_64 CI, pinned 191 |
+| `arrow.concurrent_x100` | four requests at once over four single ones, x100 | same job | timed, as speed | 99-102 | 26 on macOS; 44-50 on Linux x86_64 CI, pinned 50 |
 | `arrow.same_answer` | the HTTP answer byte for byte the in-process run's | same job | must be 1 | 1 | 1 |
 | `arrow.capped_heap_passes` | 10,000,000 rows (about 552 MB of answer, twice the heap) asked of the server over a socket, in a 256 MB heap | its own target | the pin, either way | no (out of memory; measured at 4,000,000 rows through the route) | yes |
 
@@ -205,8 +205,9 @@ numbers in `docs/GATES.md`, 2026-12-07).** Items 1-6 built; item 7 (the optional
   10M-row run is a manual measurement, not built); the IPC stream byte-identical (the card's `arrow.same_answer`, the
   Arrow tests named above); a failure after the first bytes leaves no terminal chunk (`StreamedResponseTest`); four
   requests at once take 26% of four in a row; the planted copies turn the allocation row red.
-- Not yet: the `perf` lane has never run in CI, so the two timed rows (`speed`, `concurrent`) have no pins. P0 is done
-  when a pull request's run sets them.
+- Done 2026-12-07: the two timed rows (`speed`, `concurrent`) pinned at the worst of four Linux x86_64 runs of the
+  `perf` lane on the fork's CI (the user, "Worst of four"): 191 and 50, gated at 219 and 57. The first-byte row
+  measured 9-11 there against its gate of 12: a platform-bound row with little room on that runner.
 - Differences from the items above: the streamed answer is data the route writes to a response the server owns
   (`LiteV1Api.Response`), not a callback; a response the edge made would be a hook, so the response that holds whole
   answers is the product's (`LiteV1Api.Buffered`, pinned as edge-only with its reason). `LiteV1Api.route` takes the

@@ -14,12 +14,15 @@ short, no terminal chunk) and 7 (legend-engine's ARROW_IPC zstd frame states no 
 | `arrow.alloc_x100_per_answer_byte` | 2,876-2,877 | 2,572-2,573 | 2,573 |
 | `arrow.first_byte_x100` (first byte's share of one request's time) | 98 | 2 | 10 (the target: platform-bound) |
 | `arrow.run_ahead_x100` (the server's work done while a client that read 1 MB waits) | 99 | 4 | 25 (the target: platform-bound) |
-| `arrow.speed_x100` (one HTTP request over the raw JDBC read, same job) | 126-132 | 127-131 | reported (timed) |
-| `arrow.concurrent_x100` (four requests at once over four single ones) | 99-102 | 26 | reported (timed) |
+| `arrow.speed_x100` (one HTTP request over the raw JDBC read, same job) | 126-132 | 127-131 | 191 (Linux x86_64 CI: 169-191) |
+| `arrow.concurrent_x100` (four requests at once over four single ones) | 99-102 | 26 | 50 (Linux x86_64 CI: 44-50) |
 | `arrow.same_answer` (HTTP body = the in-process run's) | 1 | 1 | must be 1 |
 | `arrow.capped_heap_passes` (256 MB heap) | no: 4,000,000 rows through the route, out of memory before the first byte | yes: 10,000,000 rows, 553,656,128 bytes, through the server over a socket, in 11.8 s | yes |
 
-  The two timed rows gate on Linux x86_64 once a CI run's numbers set their pins (not yet: no CI run). The card bites:
+  The two timed rows gate on Linux x86_64 alone, pinned at the worst of four runs of the perf lane there (the user,
+  2026-12-07, "Worst of four"; the fork's CI runs 47917731930, 47937202072, 47937206364 and 47937212028): speed 191,
+  169, 189 and 172; concurrent 48, 50, 44 and 50 (Windows Server 2022: 216 and 41). The allocation rows measured the
+  same on Linux and Windows as on macOS. The card bites:
   eight extra copies of the answer planted in the sink move the allocation row to 3,373, past its limit 2,830 (five
   copies cleared it by 9.5%). Two deterministic tests hold what no ratio can: two requests meet inside a route
   (`StreamedResponseTest.twoRequestsMeet`), and legend-engine's Arrow answer reaches its response in many writes
@@ -41,7 +44,12 @@ short, no terminal chunk) and 7 (legend-engine's ARROW_IPC zstd frame states no 
   //test-runner:guardrails, the two scorecard targets, //core:core_tests_server, //core:arrow_writer_test,
   //core:core_edge_tests, //compatibility/test-runner:tests, //engine-client:lite_api_server_test; //wasm:planner and
   //wasm:engine_planner build.
-- **Not measured:** the full round, CI on any platform, the database lanes. The scorecard's numbers on the CI runners.
+- **CI (the fork's gates run 47917731930, 2026-12-07):** every lane green on Linux, Windows and Linux arm but datacube,
+  whose one failure was `//wasm:engine_routes_test`: legend-engine's two Arrow answers with rows moved by decision 7's
+  frame header alone (re-framed with the old header, each hashes to its old pin), re-pinned with a dated note
+  (14038aa74d); datacube and perf green on Linux at that commit (run 47937202072). macOS: GitHub acquired no runner for
+  most lanes in two runs (corpus_duckdb, pct_channel_b, datacube and warehouse passed there).
+- **Not measured:** the full round, the database lanes, most lanes on macOS.
 - **Known (the plan's open items):** a request on a kept (in-memory) database holds its session's lock while its answer
   streams, so a slow client holds that database for every other request; since decision 9 (the user, 2026-12-07,
   "Lock-wait timeout") the requests queued behind it are refused by name after 30 s (`KeptSessionWaitTest`), so the

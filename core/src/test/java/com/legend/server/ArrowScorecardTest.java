@@ -63,8 +63,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 final class ArrowScorecardTest {
 
     /**
-     * THE PINS (each lower is better; a ratio in hundredths). A row absent here is reported, not gated: the timed rows
-     * wait for the CI runner's own numbers (the plan's P0 item 1 is done when a pull request's run sets them).
+     * THE PINS (each lower is better; a ratio in hundredths). A row absent here is reported, not gated. The timed rows'
+     * pins are the CI runner's own numbers (Linux x86_64), gated there alone.
      * Each pin moves with a dated line: down when the card says a row has improved, up only on the user's word.
      */
     static final Map<String, Integer> PINS = Map.of(
@@ -79,7 +79,12 @@ final class ArrowScorecardTest {
             "arrow.alloc_bytes_per_row", 1398,
             "arrow.alloc_x100_per_answer_byte", 2573,
             "arrow.first_byte_x100", 10,
-            "arrow.run_ahead_x100", 25);
+            "arrow.run_ahead_x100", 25,
+            // The timed rows, pinned 2026-12-07 by the user's word ("Worst of four") at the worst of four Linux x86_64
+            // runs of the perf lane on the fork's CI (runs 47917731930, 47937202072, 47937206364, 47937212028): speed
+            // 191, 169, 189, 172; concurrent 48, 50, 44, 50. Gated on Linux x86_64 alone (TIMED).
+            "arrow.speed_x100", 191,
+            "arrow.concurrent_x100", 50);
 
     /** The plan's targets, printed beside each row (not gated: a target becomes the pin once a phase meets it). */
     static final Map<String, String> TARGETS = Map.of(
