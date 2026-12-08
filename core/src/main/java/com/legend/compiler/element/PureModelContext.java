@@ -37,7 +37,7 @@ import java.util.Optional;
  */
 public final class PureModelContext implements ModelContext {
     /** TRIAL ONLY (scratch branch, 2026-12-08): a core edit, so the trial pays what a PR that changes the core pays. */
-    private static final String CI_STAGE_TRIAL = "9";
+    private static final String CI_STAGE_TRIAL = "10";
 
     /** TRIAL ONLY (scratch branch, 2026-12-08): a public member, so core's interface changes as a PR's API change does. */
     public static String ciStageTrial() {
