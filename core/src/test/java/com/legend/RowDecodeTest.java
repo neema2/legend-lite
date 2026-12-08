@@ -24,6 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * host adjudication layer reads; a token not of its column's kind refused by name.
  */
 class RowDecodeTest {
+    private static final String BASELINE_ROW = "7";
 
     private static final Multiplicity ONE = new Multiplicity(1, 1);
 
