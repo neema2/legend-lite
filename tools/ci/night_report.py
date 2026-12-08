@@ -14,7 +14,8 @@ groups (heavy) or the cloud groups (heavy_cloud). A red job with a list gives it
 build or analysis error, a stage job, a job that died, the matrix itself) makes a platform family WHOLE (the user's
 ruling: the whole platform only if the night failed to build); a heavy job without one gives its whole group. A red
 caller with no red job of its own (cancelled or failed before its matrix) makes its family whole; a skipped one is a
-trial's choice of platforms, or follows a red stage that is red itself. The verdict records the night's scope (`all`,
+trial's choice of platforms (in a whole night, a skipped caller's family is whole). A family's `builds` are kept for
+the record: a stage job with no list makes its platform whole, whose builds the plan does not run alone. The verdict records the night's scope (`all`,
 or the one part a trial ran), and gate.yml's plan job reads only a whole night's. Prints the summary
 table (markdown) on stdout.
 """
@@ -65,7 +66,7 @@ def job_targets(key, shards, builds):
     return None
 
 
-def verdict(jobs, needs, failed, shards, builds):
+def verdict(jobs, needs, failed, shards, builds, scope="all"):
     fams = {f: {"red": False, "whole": False, "tests": [], "builds": [], "jobs": []} for f in FAMILIES}
     seen_red = set()
     for job in jobs:
@@ -87,15 +88,18 @@ def verdict(jobs, needs, failed, shards, builds):
             f["tests"] += listed
             continue
         own = job_targets(key, shards, builds)
-        if fam in PLATFORMS or own is None:
-            f["whole"] = True
+        # no list: a platform joins whole; a heavy group goes to the issue alone -- its suite holds known-red members
+        # and hour-long measures, which a PR's job would run with no known-red list (the audit of 2026-12-08, MUST-FIX 2)
+        f["whole"] = True
         if own is not None:
             f["tests"] += own[0]
             f["builds"] += own[1]
     for caller, result in needs.items():
         fam = family_of(caller)
-        # a skipped caller is a trial's choice (nightly.yml's `platforms`) or follows a red stage, which is red itself
-        if fam and result.get("result") not in ("success", "skipped") and caller not in seen_red:
+        # a skipped caller is a trial's choice (nightly.yml's `platforms`); in a whole night it follows a red stage, and
+        # its family is unknown, so whole (the audit of 2026-12-08: a red Linux stage skipped the heavy groups, read green)
+        ok = ("success", "skipped") if scope != "all" else ("success",)
+        if fam and result.get("result") not in ok and caller not in seen_red:
             fams[fam]["red"] = True
             fams[fam]["whole"] = True
             fams[fam]["jobs"].append(caller + " (" + str(result.get("result")) + ")")
@@ -161,7 +165,7 @@ def main(argv):
         shards = json.load(f)
     with open(builds_path, encoding="utf-8") as f:
         builds = json.load(f)
-    fams = verdict(jobs, needs, read_failed(failed_dir), shards, builds)
+    fams = verdict(jobs, needs, read_failed(failed_dir), shards, builds, scope)
     with open(out, "w", encoding="utf-8") as f:
         json.dump({"version": 1, "run": run, "sha": sha, "scope": scope, "families": fams}, f, indent=1, sort_keys=True)
     sys.stdout.write(summary(fams, run))

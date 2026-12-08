@@ -123,6 +123,7 @@ _HEAVY_GROUPS = [
     "heavy_cloud_databricks",
     "heavy_cloud_snowflake",
     "heavy_cloud_snowflake_replay",
+    "heavy_cloud_snowflake_island",
     "heavy_cloud_bigquery",
     "heavy_dispatch",
 ]

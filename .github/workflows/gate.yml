@@ -141,7 +141,7 @@ jobs:
             # THE NIGHT'S VERDICT (nightly.yml's report job): each family's red targets. A night from before it carries
             # none: its red platforms, read by their jobs' names, join whole, as until 2026-12-08
             rc=0
-            art=$(api "repos/$REPO/actions/runs/$id/artifacts?name=night-verdict" --jq '.artifacts[0].id // empty') || rc=$?
+            art=$(api "repos/$REPO/actions/runs/$id/artifacts?name=night-verdict" --jq '.artifacts | sort_by(.created_at) | last | .id // empty') || rc=$?
             if [ "$rc" -ne 0 ] && [ "$rc" -ne 4 ]; then decide --unread "nightly run $id's verdict could not be listed"; fi
             if [ -n "$art" ]; then
               rc=1
@@ -274,6 +274,7 @@ jobs:
       mode: targets
       targets: ${{ needs.plan.outputs.macos-tests }}
       build-targets: ${{ needs.plan.outputs.macos-builds }}
+      fresh: true
       low-memory: true
 
   windows-reds:
@@ -287,6 +288,7 @@ jobs:
       mode: targets
       targets: ${{ needs.plan.outputs.windows-tests }}
       build-targets: ${{ needs.plan.outputs.windows-builds }}
+      fresh: true
 
   linux-arm-reds:
     needs: [plan]
@@ -299,6 +301,7 @@ jobs:
       mode: targets
       targets: ${{ needs.plan.outputs.linux-arm-tests }}
       build-targets: ${{ needs.plan.outputs.linux-arm-builds }}
+      fresh: true
 
   linux-reds:
     needs: [plan]

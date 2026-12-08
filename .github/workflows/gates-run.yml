@@ -54,6 +54,14 @@ on:
           the nightly's heavy groups.
         default: ""
         type: string
+      step-timeout:
+        description: "Minutes for the Bazel step (the cloud groups run longer: the Snowflake island's shards are an hour each)."
+        default: 70
+        type: number
+      job-timeout:
+        description: "Minutes for the job, above the step's."
+        default: 90
+        type: number
       max-parallel:
         description: >-
           The most jobs of this call's matrix at once (the nightly redesign, 2026-12-08: the night's share of the
@@ -185,7 +193,7 @@ jobs:
     name: ${{ matrix.lane.title || matrix.lane.key }} (${{ inputs.platform }})
     needs: [setup]
     runs-on: ${{ inputs.runs-on }}
-    timeout-minutes: 90
+    timeout-minutes: ${{ inputs.job-timeout }}
     defaults:
       run:
         shell: bash
@@ -505,8 +513,8 @@ jobs:
           echo "LEGENDLITE_PCT_CLOUD_PROPERTIES=$HOME/.legendlite/cloud-pct.properties" >> "$GITHUB_ENV"
       - name: bazel ${{ matrix.lane.cmd }} ${{ matrix.lane.key }}
         # well under the job's 90 minutes: Bazel hung after its last test 4 times in 21 days (PLAN.md 1.3); a timed-out
-        # step is an infrastructure failure the auto-rerun workflow retries
-        timeout-minutes: 70
+        # step is an infrastructure failure the auto-rerun workflow retries (the cloud groups: their own, longer)
+        timeout-minutes: ${{ inputs.step-timeout }}
         env:
           LOW_MEMORY: ${{ inputs.low-memory }}
           PLATFORM: ${{ inputs.platform }}
@@ -561,7 +569,15 @@ jobs:
             if [ "$MODE" = targets ]; then
               # the last night's red targets: those the PR's tree still has (a PR may rename or delete one), its builds
               # first (word-split on purpose: Bazel labels hold no spaces)
-              have() { [ -z "$1" ] && return 0; bazel query "${qflags[@]}" --keep_going "set($1)" 2> /dev/null | tr '\n' ' ' || true; }
+              # a query that fails (not a partial answer, exit 3) fails the job: an empty list would pass it green with
+              # the night's red targets never run (the audit of 2026-12-08, MUST-FIX 3)
+              have() {
+                [ -z "$1" ] && return 0
+                local rc=0
+                bazel query "${qflags[@]}" --keep_going "set($1)" > "$RUNNER_TEMP/have.txt" 2> "$RUNNER_TEMP/have.err" || rc=$?
+                if [ "$rc" -ne 0 ] && [ "$rc" -ne 3 ]; then cat "$RUNNER_TEMP/have.err" >&2; echo "::error ::the query of the night's targets failed (exit $rc)" >&2; return 1; fi
+                tr '\n' ' ' < "$RUNNER_TEMP/have.txt"
+              }
               builds=$(have "$LANE_BUILDS")
               targets=$(have "$LANE_TARGETS")
               echo "the last night's red targets this tree has: ${targets:-none}; builds: ${builds:-none}"
@@ -634,11 +650,14 @@ jobs:
       # THE NIGHT'S RED TARGETS (the nightly redesign, 2026-12-08): what made a nightly test job red, by platform and key,
       # for the nightly's report (tools/ci/night_report.py), which turns them into the targets the PRs run
       - name: the job's red targets, for the night's verdict
-        if: always() && inputs.nightly && hashFiles(format('{0}/failed.txt', runner.temp)) != ''
+        # (no hashFiles here: it reads only files under the workspace, and runner.temp is not -- the audit of
+        # 2026-12-08, MUST-FIX 1; a job with no list uploads nothing)
+        if: always() && inputs.nightly
         uses: actions/upload-artifact@v4
         with:
           name: failed=${{ inputs.platform }}=${{ matrix.lane.key }}
           path: ${{ runner.temp }}/failed.txt
+          if-no-files-found: ignore
       - name: test logs
         if: always()
         uses: actions/upload-artifact@v4

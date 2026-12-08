@@ -766,8 +766,16 @@ test_suite(
     tests = [
         "//pct:pct_snowflake",
         "//pct:pct_channel_b_snowflake",
-        "//core:ts_island_snowflake_test",
         "//core:ts_documents_snowflake_test",
+    ],
+)
+
+# NAMED LONG: the #TS island on Snowflake, six shards at once (up to an hour each), a job of its own
+test_suite(
+    name = "heavy_cloud_snowflake_island",
+    tags = ["manual"],
+    tests = [
+        "//core:ts_island_snowflake_test",
     ],
 )
 

@@ -417,3 +417,20 @@ Not built tonight, and why:
 - B10, the weekly run: N5 has not been ruled.
 - In gate.yml, a whole platform on a PR still runs the lanes shape (17 jobs). Only the nightly moved to the stage
   shape.
+
+### 9.1 The independent audit's fixes (2026-12-08, evening)
+
+An audit was given the diff and the intent, not the author's conclusions. It found 3 MUST-FIX, 3 SHOULD-FIX and
+3 NIT. Every MUST-FIX and SHOULD-FIX is fixed, along with NIT 8:
+
+| Finding | What it was | The fix |
+|---|---|---|
+| MUST-FIX 1 | The `failed=` artifact was never uploaded. `hashFiles` reads only files under the workspace, and the list was written under `runner.temp`. So no red job ever had a list. | The upload step uses `if-no-files-found: ignore` instead of `hashFiles`. |
+| MUST-FIX 2 | A heavy group with no list put its whole suite on every PR. That suite holds known-red members and hour-long measures, and no PR can fix those, so every PR would stay red. | A heavy group with no list goes to the issue only. |
+| MUST-FIX 3 | When the red-targets job's query failed, the job read an empty list and passed green. | Only exit 0 or exit 3 (a partial answer) is read; any other exit fails the job. |
+| SHOULD-FIX 4 | Only the Linux red-targets job ran its targets afresh. | `fresh: true` on all four red-targets jobs. |
+| SHOULD-FIX 5 | The Snowflake island's six one-hour shards would run past the job's 70-minute step. | The island is a group of its own (`heavy_cloud_snowflake_island`); the cloud and heavy callers get a 100-minute step and a 120-minute job through two new inputs, `step-timeout` and `job-timeout`. |
+| SHOULD-FIX 6 | A red Linux stage skipped the heavy groups, and the verdict read them as green. | In a whole night, a skipped caller makes its family whole. In a trial, a skipped caller is the trial's choice of platforms. |
+| NIT 8 | The plan job read the verdict artifact in no defined order. | It reads the newest. |
+
+NIT 7 (`builds` cannot reach a PR) is documented as kept for the record. NIT 9 needs no change.

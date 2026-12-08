@@ -51,9 +51,11 @@ class Report(unittest.TestCase):
         fams = self.v([job("linux-arm / lane matrix", "failure")])
         self.assertTrue(fams["linux-arm"]["whole"])
 
-    def test_a_heavy_job_without_a_list_gives_its_group_and_is_not_whole(self):
+    def test_a_heavy_job_without_a_list_goes_to_the_issue_alone(self):
         fams = self.v([job("heavy / heavy_pct (linux)", "failure")])
-        self.assertEqual((False, ["//gates:heavy_pct"]), (fams["heavy"]["whole"], fams["heavy"]["tests"]))
+        self.assertTrue(fams["heavy"]["whole"])
+        _, reds, _ = night_plan.plan({"families": fams})
+        self.assertEqual(([], []), reds["linux"])
 
     def test_a_heavy_listed_failure_is_read_under_linux(self):
         fams = self.v([job("heavy / heavy_pct (linux)", "failure")], {("linux", "heavy_pct"): ["//pct:pct_sqlite"]})
@@ -72,7 +74,12 @@ class Report(unittest.TestCase):
 
     def test_a_skipped_caller_is_a_trials_choice_not_red(self):
         needs = dict(GREEN_NEEDS, windows={"result": "skipped"})
-        self.assertFalse(self.v([], needs=needs)["windows"]["red"])
+        fams = night_report.verdict([], needs, {}, SHARDS, BUILDS, scope="macos")
+        self.assertFalse(fams["windows"]["red"])
+
+    def test_a_skipped_caller_in_a_whole_night_is_whole(self):
+        needs = dict(GREEN_NEEDS, heavy={"result": "skipped"})
+        self.assertTrue(self.v([], needs=needs)["heavy"]["whole"])
 
     def test_the_nightlys_own_jobs_are_no_family(self):
         fams = self.v([job("nightly green", "failure"), job("when", "failure")])

@@ -251,6 +251,9 @@ jobs:
       suites: heavy_scale,heavy_servers_a,heavy_corpora_b,heavy_reports,heavy_servers_b,heavy_corpora_a,heavy_pct
       nightly: true
       max-parallel: 4
+      # heavy_scale's two measures are `enormous` (an hour each)
+      step-timeout: 100
+      job-timeout: 120
 
   # the cloud databases (the repository's secrets), a family of their own: their red goes to the issue alone, never to
   # a PR (a PR's run would spend the clouds' money)
@@ -263,9 +266,12 @@ jobs:
       runs-on: ${{ inputs.linux_runner || 'ubuntu-24.04' }}
       platform: linux
       mode: suites
-      suites: heavy_cloud_snowflake_replay,heavy_cloud_snowflake,heavy_cloud_databricks,heavy_cloud_bigquery
+      suites: heavy_cloud_snowflake_island,heavy_cloud_snowflake_replay,heavy_cloud_snowflake,heavy_cloud_databricks,heavy_cloud_bigquery
       nightly: true
-      max-parallel: 4
+      max-parallel: 5
+      # the island's six shards are up to an hour each, at once; a step cut by its timeout is never re-run here
+      step-timeout: 100
+      job-timeout: 120
 
   # THE NIGHT'S VERDICT (tools/ci/night_report.py; NIGHTLY-DESIGN.md §2.3): every family's red targets, from each job's
   # `failed=<platform>=<key>` artifact, written as the artifact `night-verdict` that gate.yml's plan job reads; the
