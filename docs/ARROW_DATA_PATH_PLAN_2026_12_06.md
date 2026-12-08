@@ -251,18 +251,20 @@ numbers in `docs/GATES.md`, 2026-12-07).** Items 1-6 built; item 7 (the optional
      a "busy" kind (503) would be a change of lite's API spec, not made here. The handle store's wait for a database
      being opened (`HandleStore`) is still unbounded; an opening is bounded by its connection's own timeouts.
   3. The JDK server has no response timeout by default (`sun.net.httpserver.ServerConfig`, `DEFAULT_MAX_RSP_TIME = -1`,
-     "forever"; the property `sun.net.httpserver.maxRspTime` caps a whole response, a long download's too), so a
-     client that stops reading held its thread, and with item 1 its database. Bounded since decision 10 (proposed by
-     the contributor 2026-12-07, awaiting the owner's ruling; found by the owner's review of the pull request): a
-     streamed answer's write that makes no progress for `--write-stall SECONDS` (20 by default) is cut
-     (`server.WriteStall`: the writing thread interrupted inside that write, which closes the connection; the run
-     unwinds and lets its database go; no terminal chunk). Writes are timed in 64 KiB pieces, so a client that reads
-     slowly is never cut. A spike on JDK 25's server measured it first: the blocked write ended 8 ms after the
-     interrupt, and the pool thread served the next request (`WriteStallTest` holds both). Not covered: a whole answer
-     sent in one piece (written after its run let its database go: a thread held, no database), a request body read
-     from its client, and enough clients stalled at once to hold the pool's threads, each for up to the limit. A
-     bounded queue that answers 503 when the pool is full would change lite's API spec: the owner's to rule, not built.
-     `stop()` now waits for its handlers, 10 s at most (the review's minor finding).
+     "forever"; the property `sun.net.httpserver.maxRspTime` caps a whole response, a long download's too), so a client
+     that stops reading held its thread, and with item 1 its database. Bounded since decision 10 (proposed by the
+     contributor 2026-12-07, awaiting the owner's ruling; found by the owner's review of the pull request): a streamed
+     answer's write that makes no progress for `--write-stall SECONDS` (20 by default) is cut (`server.WriteStall`: the
+     writing thread interrupted inside that write, which closes the connection; the run unwinds and lets its database
+     go, about 22 s after its client stopped at the default; no terminal chunk). Writes are timed in 64 KiB pieces, so a
+     client that reads at least one piece per limit (about 3 KB/s at 20 s) is not cut. A spike on JDK 25's server
+     measured it first: the blocked write ended 8 ms after the interrupt, and the pool thread served the next request
+     (`WriteStallTest` holds both; `LiteV1PlanningTest.aFailedStreamLetsItsKeptDatabaseGo` holds a real kept database
+     let go when its answer's write fails). Not covered: a client that reads slowly, but reads, holds a kept database
+     for its whole download; a whole answer sent in one piece (written after its run let its database go: a thread held,
+     no database), a request body read from its client, and enough clients stalled at once to hold the pool's threads,
+     each for up to the limit. A bounded queue that answers 503 when the pool is full would change lite's API spec: the
+     owner's to rule, not built. `stop()` now waits for its handlers, 10 s at most (the review's minor finding).
   4. The answers still held whole (every JSON answer, `query/run`'s and pure/v1's) now run up to the pool's size at
      once, where the one thread held one at a time: peak memory is a held answer times the pool. Until JSON streams, a
      bound on concurrent held answers would cap it.

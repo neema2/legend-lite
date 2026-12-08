@@ -296,6 +296,47 @@ class LiteV1PlanningTest {
     }
 
     @Test
+    @DisplayName("query/run in Arrow on a kept database: an answer whose client fails mid-write lets the database go")
+    void aFailedStreamLetsItsKeptDatabaseGo() throws Exception {
+        // the client's stream fails at its first write, as a stalled client's does once the server cuts it
+        // (server.WriteStall, decision 10, proposed by the contributor 2026-12-07, awaiting the owner's ruling)
+        LiteV1Api.Response gone = new LiteV1Api.Response() {
+            @Override
+            public java.io.OutputStream open(String contentType, Map<String, String> headers) {
+                return new java.io.OutputStream() {
+                    @Override
+                    public void write(int b) throws java.io.IOException {
+                        throw new java.io.IOException("the client accepted no bytes: its answer is cut short");
+                    }
+
+                    @Override
+                    public void write(byte[] b, int off, int len) throws java.io.IOException {
+                        write(0);
+                    }
+                };
+            }
+        };
+        String arrow = Json.toCompact(request("model", PARTY, "query", lambdaOf(SINCE), "runtime", RUNTIME,
+                "params", request("since", "2020-01-01"), "format", "arrow"));
+        LiteV1Api.Answer failed = LiteV1Api.route(LiteV1Planning.API + "query/run", arrow,
+                ConnectionResolver.liteRunner(null), LiteV1Api.Models.COMPILED, gone);
+        assertNotEquals(200, failed.status(), failed.json());
+        assertTrue(failed.json().contains("its answer is cut short"), failed.json());
+        // the same kept database from another thread (its lock is reentrant: this thread would take it again even if
+        // it were still held): were it held, that request would wait 30 s for it and be refused
+        java.util.concurrent.ExecutorService other = java.util.concurrent.Executors.newSingleThreadExecutor();
+        try {
+            LiteV1Api.Answer next = other.submit(() -> run("query/run", request("model", PARTY, "query",
+                    lambdaOf(SINCE), "runtime", RUNTIME, "params", request("since", "2020-01-01"), "format", "json")))
+                    .get(20, java.util.concurrent.TimeUnit.SECONDS);
+            assertEquals(200, next.status(), next.json());
+            assertEquals(2, Json.parseObject(next.json()).getArr("rows").items().size(), next.json());
+        } finally {
+            other.shutdownNow();
+        }
+    }
+
+    @Test
     @DisplayName("query/run binds an Integer parameter in the 64-bit range, exact: 2^63-1 itself")
     void anIntegerParameterTakesThe64BitRange() {
         LiteV1Api.Answer max = run("query/run", request("model", PARTY, "query", lambdaOf(UP_TO), "runtime", RUNTIME,

@@ -23,8 +23,9 @@ import java.util.concurrent.atomic.AtomicLong;
  * the socket is timed, in pieces of at most {@link #SLICE} bytes; one that makes no progress for the limit is cut: the
  * writing thread is interrupted inside that write, which closes the connection (a blocking {@code SocketChannel} is
  * interruptible), so the write fails, the run unwinds and lets its database go, and the client sees no terminal chunk
- * (decision 4: a cut answer never reads as whole). A client that reads slowly makes progress on each piece and is never
- * cut; one that reads nothing for the limit is.
+ * (decision 4: a cut answer never reads as whole). A client that reads at least a piece in each limit (64 KiB in 20 s,
+ * about 3 KB/s) makes progress and is not cut; one that reads nothing for the limit is, its database let go once the
+ * tick sees it (a tenth of the limit) and its run has unwound: about 22 s at the default.
  *
  * <p>The interrupt is confined to the write it cuts: it is issued, and the write ended, under the stream's one monitor,
  * and the writer clears its own flag before the failure goes up, so nothing after the write (a lock's wait, a native
@@ -32,7 +33,8 @@ import java.util.concurrent.atomic.AtomicLong;
  * ended 8 ms after the interrupt, the client read to its end with no terminal chunk, and the interrupted pool thread
  * served the next request.
  *
- * <p>What it does not cover: a whole answer sent in one piece ({@code LegendHttpServer.sendWhole}: written after its
+ * <p>What it does not cover: a client that reads slowly, but reads, holds a kept database for its whole download; a
+ * whole answer sent in one piece ({@code LegendHttpServer.sendWhole}: written after its
  * run let its database go, so it holds a thread but no database), and a request's body read from its client. Enough
  * clients stalled at once still hold the pool's threads, each for up to the limit.
  */

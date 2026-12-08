@@ -31,17 +31,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * A STREAMED ANSWER WHOSE CLIENT STOPS READING IS CUT ({@link WriteStall}; decision 10 of
  * docs/ARROW_DATA_PATH_PLAN_2026_12_06.md, proposed by the contributor 2026-12-07, awaiting the owner's ruling; the
  * owner's review of the pull request, 2026-12-07: "a client that stops reading holds that project's database
- * indefinitely"), over a real socket, the limit half a second here. A module mounted on the server stands for a run on
+ * indefinitely"), over a real socket, the limit a second here. A module mounted on the server stands for a run on
  * a kept database: it holds a lock while it writes its answer, as a run holds its kept database ({@code exec.Sessions}),
  * and lets it go when its write fails, as a run does. A client that stops reading is cut, the lock let go and taken by
  * the next request, the cut answer ending with no terminal chunk (decision 4); a client that reads slowly, but reads,
- * is never cut. That a run on a kept database lets it go when its sink fails is the run's own, held by the exec tests;
- * a kept database's answer large enough to fill a socket's buffers (Linux's loopback autotunes to 4 MB) is not built
- * here.
+ * is not cut. That a run on a kept database lets it go when its answer's write fails is
+ * {@code LiteV1PlanningTest.aFailedStreamLetsItsKeptDatabaseGo}'s (the session and the catalog's turn are the run's
+ * try-with-resources, {@code exec.ProductRun}); a kept database's answer large enough to fill a socket's buffers
+ * (Linux's loopback autotunes to 4 MB) is not built here.
  */
 final class WriteStallTest {
 
-    private static final Duration LIMIT = Duration.ofMillis(500);
+    private static final Duration LIMIT = Duration.ofSeconds(1);
 
     /** The database a run holds while its answer is written. */
     private static final ReentrantLock DATABASE = new ReentrantLock();
@@ -137,7 +138,7 @@ final class WriteStallTest {
             }
             // the client reads no more: the server's write blocks, and is cut after the limit
             String ended = ENDED.get(15, TimeUnit.SECONDS);
-            assertTrue(ended.contains("the client accepted no bytes for 500 ms"), ended);
+            assertTrue(ended.contains("the client accepted no bytes for 1000 ms"), ended);
             assertTrue(ended.endsWith("interrupted after: false"), "the interrupt is the write's alone: " + ended);
 
             // the database is the next request's
@@ -189,7 +190,7 @@ final class WriteStallTest {
             long pauses = 0;
             for (int n; (n = in.read(buf)) >= 0; ) {
                 all.write(buf, 0, n);
-                // about 64 KiB every 20 ms: the 8 MB take seconds, many times the limit, each write progressing
+                // about 64 KiB every 20 ms: the 8 MB take about 2.6 s, past the limit, each write progressing
                 if (all.size() / (64 * 1024) > pauses) {
                     pauses++;
                     Thread.sleep(20);
