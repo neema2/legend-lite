@@ -36,6 +36,9 @@ import java.util.Optional;
  * a single compile is single-threaded.
  */
 public final class PureModelContext implements ModelContext {
+    /** TRIAL ONLY (scratch branch, 2026-12-08): a core edit, so the trial pays what a PR that changes the core pays. */
+    private static final String CI_STAGE_TRIAL = "1";
+
 
     private final ModelBuilder model;
     /** The platform's registrations — the implementation table's input beside the declarations. */
