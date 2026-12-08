@@ -482,3 +482,40 @@ Red on main, already red before this redesign, and found by the night:
 
 Under N2, until a green night, every PR would run these targets and stay red. So before landing, the user rules on
 each: fix it first, or add it to the known-red list with a dated note, which only shrinks.
+
+### 9.3 Sized for 150 jobs, run at 75; the larger runners (2026-12-08, late)
+
+The user ruled: "design it for 150 and then we scale it down to 75 for now until we get to 150 ramp".
+
+**The night's size.**
+- A 200-job probe measured how many jobs the account runs at once: 87, flat (run 48169512281, cancelled after four
+  minutes).
+- The night is about 141 jobs. Its share of the runners is one repository variable, `NIGHT_SLOTS` (75 when unset), split
+  over the callers by `tools/ci/night_caps.py`.
+
+**Each platform's own shard map**, `tools/ci/shards-<platform>.json`, packed from the trial night's per-test times:
+
+| Platform | Jobs | Note |
+|---|---|---|
+| Linux ARM | 16 | |
+| Windows | 17 | |
+| macOS | 25 | macOS runs one test at a time on its standard runner |
+
+`shards_test` holds every map to the PR map's rules.
+
+**Two long jobs split.**
+- `heavy_scale` became two jobs.
+- The Snowflake replay became four parts (`-Dts.replay.part=i/n`); its suite keeps the old name.
+
+**The larger runners.** The user made them, all in the Default runner group:
+
+| Runner | Platform |
+|---|---|
+| `nightly-linux-x84-8core` | Linux x86, and the heavy groups |
+| `nightly-linux-arm-8core` | Linux arm64 |
+| `nightly-windows-x86-8core` | Windows |
+| `nightly-mac-arm-5core` | macOS |
+
+The nightly takes each platform's runner from a dispatch input or a repository variable (`NIGHT_RUNNER_LINUX`, `_ARM`,
+`_WINDOWS`, `_MACOS`), and from the standard runner when neither is set. The plan: one confirming night on the
+standard runners, then one trial night on the larger runners to measure what it costs, platform by platform.
