@@ -352,7 +352,9 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
             Map.entry("legend.warehouse.data", 1),
             Map.entry("legend.warehouse.library", 1),
             Map.entry("legend.warehouse.server", 1),
-            Map.entry("manifest.census", 3),
+            // 3 -> 1 (2026-12-07, the CI clean sheet: Phase3bProbesTest and its //spec:phase3b_probes deleted, the user's
+            // "9 look okay to delete too"; its two reads went with it)
+            Map.entry("manifest.census", 1),
             Map.entry("measure.backends", 1),
             Map.entry("measure.reuse", 1),
             Map.entry("measure.threads", 1),
@@ -376,7 +378,8 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
             Map.entry("pct.suite.Unclassified", 1),
             Map.entry("pe.reachable", 1),
             Map.entry("pe.roster", 1),
-            Map.entry("probe.servers", 1),
+            // probe.servers (1) went with FrameOffsetProbeTest (2026-12-07, the CI clean sheet, the user's "9 look okay to
+            // delete too")
             Map.entry("rcorpus.backend", 3),
             Map.entry("rcorpus.committed", 1),
             Map.entry("rcorpus.measured.out", 2),

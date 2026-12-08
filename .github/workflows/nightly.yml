@@ -1,0 +1,138 @@
+# THE NIGHTLY (the CI clean sheet, 2026-12-07, phase 1b; docs/records/ci-clean-sheet-2026-12-07/PLAN.md §14): main,
+# every test afresh (--config=nightly: no cached test result) on every platform, every lane, the heavy groups, and the
+# cloud databases. The PRs run Linux shards with cached results (gate.yml); this is where the cache is checked, and where
+# macOS and Windows are judged: a red night on either makes every PR run that platform until a night is green again
+# (gate.yml's plan job reads this workflow's last finished run).
+#
+# A heavy target red on main before the nightly gated it is on tools/ci/nightly_known_red.txt: reported, not red, and
+# the list only shrinks.
+name: nightly
+on:
+  # Off the top of the hour and the half hour, when GitHub's scheduler is busiest and drops or delays runs (the CI clean
+  # sheet, 2026-12-07, step 0). The second time is the backup: it runs only when the first did not start a run today
+  # (the `when` job below), so a dropped schedule still gets its night.
+  schedule:
+    - cron: "41 6 * * *"
+    - cron: "47 9 * * *"
+  workflow_dispatch:
+    inputs:
+      linux_runner:
+        # LARGER RUNNERS (phase 7, the user, 2026-12-07: "test using our 300$ credit on larger machines for nightly builds
+        # too - see how much costs and if can majorly speed up the whole nightly"): a runner label the organization has
+        # made (Settings > Actions > Runners), for the Linux x86 lanes and the heavy groups. Empty: the standard runner.
+        description: "Linux x86 runner label for the lanes and the heavy groups (empty = ubuntu-24.04)"
+        default: ""
+        type: string
+
+concurrency:
+  group: nightly-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # WHETHER TO RUN: yes, except for the backup schedule (09:47) on a day the first schedule (06:41) already started a
+  # run. A skip here is the one INTENDED skip, and `nightly green` passes on it alone.
+  when:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    outputs:
+      run: ${{ steps.decide.outputs.run }}
+    steps:
+      - id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          SCHEDULE: ${{ github.event.schedule }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          run=true
+          if [ "$EVENT" = schedule ] && [ "$SCHEDULE" = "47 9 * * *" ]; then
+            today=$(date -u +%Y-%m-%d)
+            earlier=$(gh api "repos/$REPO/actions/workflows/nightly.yml/runs?event=schedule&branch=main&created=>=$today&per_page=20" \
+              --jq "[.workflow_runs[] | select(.id != $RUN_ID)] | length")
+            if [ "$earlier" -gt 0 ]; then run=false; echo "the 06:41 schedule already ran today: the backup skips"; fi
+          fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+
+  # every lane on each platform, afresh
+  linux:
+    needs: [when]
+    if: ${{ needs.when.outputs.run == 'true' }}
+    uses: ./.github/workflows/gates-run.yml
+    secrets: inherit
+    with:
+      runs-on: ${{ inputs.linux_runner || 'ubuntu-24.04' }}
+      platform: linux
+      nightly: true
+
+  linux-arm:
+    needs: [when]
+    if: ${{ needs.when.outputs.run == 'true' }}
+    uses: ./.github/workflows/gates-run.yml
+    secrets: inherit
+    with:
+      runs-on: ubuntu-24.04-arm
+      platform: linux-arm
+      nightly: true
+
+  macos:
+    needs: [when]
+    if: ${{ needs.when.outputs.run == 'true' }}
+    uses: ./.github/workflows/gates-run.yml
+    secrets: inherit
+    with:
+      runs-on: macos-15
+      platform: macos
+      low-memory: true
+      nightly: true
+
+  windows:
+    needs: [when]
+    if: ${{ needs.when.outputs.run == 'true' }}
+    uses: ./.github/workflows/gates-run.yml
+    secrets: inherit
+    with:
+      runs-on: windows-2022
+      platform: windows
+      nightly: true
+
+  # the heavy groups (gates/BUILD.bazel; heavy_dispatch is by hand only) and the cloud databases, on Linux x86 (the
+  # embedded MariaDB, MySQL, ClickHouse and MongoDB ship x86 builds only)
+  heavy:
+    needs: [when]
+    if: ${{ needs.when.outputs.run == 'true' }}
+    uses: ./.github/workflows/gates-run.yml
+    secrets: inherit
+    with:
+      runs-on: ${{ inputs.linux_runner || 'ubuntu-24.04' }}
+      platform: linux
+      mode: suites
+      suites: heavy_servers,heavy_pct,heavy_corpora,heavy_reports,heavy_cloud_databricks,heavy_cloud_snowflake,heavy_cloud_bigquery
+      nightly: true
+
+  # FAIL CLOSED: every job must have succeeded; the one intended skip is the backup schedule's (`when` said not to run).
+  # Held by //tools/guards:ci_policy_test.
+  green:
+    name: nightly green
+    if: ${{ always() }}
+    needs: [when, linux, linux-arm, macos, windows, heavy]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          set -euo pipefail
+          echo "$NEEDS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          if [ "$(echo "$NEEDS" | jq -r '.when.result + "/" + (.when.outputs.run // "")')" = "success/false" ]; then
+            echo "the backup schedule's intended skip: the first schedule ran today"
+            exit 0
+          fi
+          bad=$(echo "$NEEDS" | jq -r '[to_entries[] | select(.value.result != "success") | .key] | join(" ")')
+          if [ -n "$bad" ]; then
+            echo "::error ::the nightly did not all succeed (fail closed): $bad"
+            exit 1
+          fi

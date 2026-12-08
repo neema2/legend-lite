@@ -1031,10 +1031,17 @@ need/doesnt overlap with other stuff running?"; and, the same day, of lanes star
 start all the work if it's not done that mean we have to do it again"). The outside runs start once, on the FINAL
 commit: after the working session's own round and the audit of the last fixes are in and fixed. And each check has
 one runner:
-- **CI on the pull request** holds every per-push lane on every operating system (`gates/BUILD.bazel`, `lanes`): the
-  product build, core, the guards, both corpora, PCT on DuckDB, H2 and Postgres (channel A), channel B on DuckDB, parser
-  equivalence, stress, the warehouse, DataCube, the UI. With CI running, NO session reruns the local gate, the corpus
-  or the stress suites; a red CI lane is reproduced alone, by the session that will fix it.
+- **CI on the pull request** (`gate.yml`; the CI clean sheet, 2026-12-07, `docs/records/ci-clean-sheet-2026-12-07/PLAN.md`
+  §14) holds every per-push lane (`gates/BUILD.bazel`, `lanes`: the product build, core, the guards, both corpora, PCT on
+  DuckDB, H2 and Postgres (channel A), channel B on DuckDB, parser equivalence, stress, the warehouse, DataCube, the UI)
+  on LINUX, as shards packed by measured time (`tools/ci/shards.json`, repacked by `tools/ci/repack.sh`; a new test in a
+  lane fails `//tools/ci:shards_test` until repacked), with the numerics-sensitive lanes on Linux arm64 too. Test
+  results are cached (an unchanged test answers from BuildBuddy). macOS and Windows run nightly; while the last
+  nightly is red on either, every PR runs that platform too, and the label `run-platforms` adds both. **The nightly**
+  (`nightly.yml`, 06:41 UTC, a 09:47 backup) runs everything afresh on every platform, the heavy groups and the cloud
+  databases; a heavy target red before it gated is on `tools/ci/nightly_known_red.txt`, a list that only shrinks.
+  With CI running, NO session reruns the local gate, the corpus or the stress suites; a red CI job is reproduced
+  alone, by the session that will fix it.
 - **The database lanes** hold what CI cannot: PCT's two channels on the databases with no per-push lane (channel B alone
   on Postgres), and each database's own manual tests the change can touch (the time-series replays on ClickHouse,
   Postgres and Snowflake when the library's text moved; MongoDB's plan test).
@@ -1115,17 +1122,16 @@ by GitHub:
    `bazel test --lockfile_mode=error //gates:local` (CI's lock check: a `MODULE.bazel` edit without its lock
    fails here, not in CI); push only if it passes. Say so in the commit message ("local gate: //gates:local
    green"). It is lighter than CI: the heavy lanes and `bazel build //...` run there only.
-2. **Windows-sensitive changes go through a PR: SUSPENDED until the Bazel program ends** (USER, 2026-10-04:
-   most of its items touch `.github/CODEOWNERS` paths, and the rule would put each one behind a CI wait;
-   restored by P8-01). Until then a change to those paths may be pushed like any other, and `main`'s CI on
-   Windows plus rule 3 are the Windows guard. A change large enough to need an independent review still
-   goes through a PR (`.github/pull_request_template.md`).
+2. **(Retired 2026-12-07, kept so the numbering holds.)** Windows-sensitive changes went through a PR by
+   `.github/CODEOWNERS`, suspended since 2026-10-04; the user deleted CODEOWNERS ("we can completely remove that is not a
+   real thing", the CI clean sheet, 2026-12-07). The Windows guard is the nightly and its block on PRs (above). A change
+   large enough to need an independent review still goes through a PR (`.github/pull_request_template.md`).
 3. **Revert on red.** After a push, watch `main`'s CI. If it goes red, revert your own commit at once, then fix
    it in a PR. Tell the user either way.
 
 **The build rebuild program lands without PRs** (the user, 2026-10-06): an audit, the local gate, one full CI run on
 the branch, then that exact commit pushed to `main` (`docs/build-inventory/program/START_HERE.md` §4). Whether other
-work keeps rule 2's PR path is open (`docs/build-inventory/program/PHASE_8.md` OD-9).
+work keeps a PR path is open (`docs/build-inventory/program/PHASE_8.md` OD-9).
 
 **No session pushes to `main` without the user's explicit word, in that session (the user, 2026-10-26, after the
 plan path branch's 170-commit landing went straight to `main` on the strength of the rules above, turned 15 CI lanes

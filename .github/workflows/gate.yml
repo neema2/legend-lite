@@ -1,37 +1,30 @@
-# THE STANDING GATE — every lane (gates/BUILD.bazel, one suite each) on Linux, macOS and
-# Windows, in parallel, on every push to main: `bazel test //gates:<lane>` per lane and
-# `bazel build` of the product (gates-run.yml). Lane policy lives in the BUILD files — each
-# lane is a suite — so adding a test adds it to a suite, never to a script.
+# THE PR AND MAIN GATE (the CI clean sheet, 2026-12-07, phase 1; docs/records/ci-clean-sheet-2026-12-07/PLAN.md §14).
+# Fast and Linux-first: the PR lanes' tests run as SHARDS packed by measured time (tools/ci/shards.json, written by
+# tools/ci/shards.py; //tools/ci:shards_test holds every lane test in exactly one job), beside the product build, the
+# lanes whose job does more than `bazel test` (the warehouse), the numerics-sensitive lanes on Linux arm64, and the
+# shrink-only check. Test results are cached (.bazelrc: an unchanged test answers from the remote cache); everything
+# runs afresh every night (nightly.yml), on Linux x86 and arm64, macOS and Windows.
 #
-# WHY THREE PLATFORMS. On 2026-09-09 the first CI run found that DuckDB's
-# percentile_cont returns a different double on x86_64 than on arm64, reddening
-# three lanes. A single-platform pipeline cannot see that class of bug by
-# construction. The three are independent jobs, so the wall clock is the SLOWEST
-# platform rather than the sum, and the runners are free for a public repository.
-#
-# macOS is arm64 — the architecture the rosters and goldens were minted on, so it
-# is the reference configuration. Windows is the genuinely new surface;
-# gates-run.yml carries its checkout guards (autocrlf would rewrite the .pure
-# corpus and break byte-exact parser parity; the upstream trees' deep paths need
-# core.longpaths).
+# WHY macOS AND WINDOWS ARE NOT ON EVERY PR, AND HOW THEY STILL BLOCK. On 2026-09-09 the first CI run found that
+# DuckDB's percentile_cont returns a different double on x86_64 than on arm64: a single-platform pipeline cannot see
+# that class of bug. The arm64 shards keep it on every PR; macOS (arm64, where the rosters were minted) and Windows (its
+# checkout and paths) run nightly. The user, 2026-12-07: "Mac and Windows FAILS and blocks": while the latest nightly
+# is red on macOS or Windows, every PR also runs that platform's lanes and `gates green` needs them, so the PR that
+# fixes the platform proves its own fix; once a nightly is green again, PRs are Linux only. The label `run-platforms`
+# adds both to any PR.
 name: gates
 on:
   push:
     branches: [main]
-    # Prose cannot change a gate's verdict, and a lane costs runner minutes — a
-    # documentation commit must not spend them.
+    # Prose cannot change a gate's verdict, and a job costs runner minutes — a documentation commit must not spend them.
     paths-ignore:
       - "**/*.md"
       - progress*.txt
   pull_request:
+    types: [opened, synchronize, reopened, labeled]
     paths-ignore:
       - "**/*.md"
       - progress*.txt
-  # Every night on main. A PR merged up to date carries [skip ci] in its merge message (its run already tested
-  # exactly the merged result), so this is main's own verdict, and it refreshes the downloads cache every branch
-  # run starts from (a branch's run can read main's cache; main cannot read a branch's).
-  schedule:
-    - cron: "23 6 * * *"
   workflow_dispatch:
     inputs:
       gates:
@@ -40,7 +33,7 @@ on:
         type: string
       platforms:
         description: "Which platforms to run."
-        default: all
+        default: linux
         type: choice
         options: [all, linux, macos, windows, linux-arm]
       linux_only_tests:
@@ -59,31 +52,168 @@ jobs:
   # A workflow whose OWN file is invalid never runs (GitHub reports zero jobs and names the run after the file
   # path — how the first version of this file failed). So the workflows are linted by a test in the checks lane,
   # //tools/guards:workflows_test (actionlint, pinned in MODULE.bazel), which runs locally before a push too.
+
+  # THE PLAN (no Bazel): which platforms this run needs beyond Linux. macOS and Windows join when the latest finished
+  # nightly on main was red on that platform, or the PR carries the label `run-platforms`, or a dispatch asks.
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      macos: ${{ steps.decide.outputs.macos }}
+      windows: ${{ steps.decide.outputs.windows }}
+      linux-arm: ${{ steps.decide.outputs.linux-arm }}
+    steps:
+      - id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+          PLATFORMS: ${{ inputs.platforms }}
+        run: |
+          set -euo pipefail
+          # Linux ARM as macOS and Windows (the user, 2026-12-08: "I wonder if we should just run the arm tests nightly
+          # and make CI build fully x86 for now"): the nightly runs it; a PR runs it while the last nightly is red on it,
+          # or by the label
+          macos=false; windows=false; arm=false
+          if [ "$EVENT" = workflow_dispatch ]; then
+            case "$PLATFORMS" in all) macos=true; windows=true; arm=true ;; macos) macos=true ;; windows) windows=true ;; linux-arm) arm=true ;; esac
+          else
+            if printf '%s' "$LABELS" | jq -e 'index("run-platforms")' > /dev/null 2>&1; then
+              macos=true; windows=true; arm=true; echo "the label run-platforms: macOS, Windows and Linux ARM join"
+            fi
+            # THE LAST NIGHT THAT RAN (the landing audit, 2026-12-08, MUST-FIX 1): the newest finished nightly on main
+            # whose jobs ran. The backup schedule (09:47) starts a run every day that skips itself when the first one ran:
+            # every job but `when` and the aggregator skipped, a run that ran nothing -- read as green, it let a red night
+            # stop blocking PRs from 09:48 to the next night. Only a 404 (no nightly.yml on main yet) reads as no night;
+            # any other error, after three tries, makes every platform join (fail closed; until then any error read as
+            # no night).
+            api() {
+              local out
+              for _ in 1 2 3; do
+                # stderr apart, so a notice gh writes there never reaches the JSON read from stdout
+                if out=$(gh api "$@" 2> "$RUNNER_TEMP/gh.err"); then printf '%s\n' "$out"; return 0; fi
+                if grep -q "HTTP 404" "$RUNNER_TEMP/gh.err"; then return 4; fi
+                sleep 5
+              done
+              cat "$RUNNER_TEMP/gh.err" >&2
+              return 1
+            }
+            unread() { macos=true; windows=true; arm=true; echo "::warning ::$1: every platform joins (fail closed)"; }
+            rc=0
+            ids=$(api "repos/$REPO/actions/workflows/nightly.yml/runs?branch=main&status=completed&per_page=10" \
+              --jq '.workflow_runs[].id') || rc=$?
+            if [ "$rc" -eq 4 ]; then
+              echo "no nightly.yml on main yet: no night to read"
+            elif [ "$rc" -ne 0 ]; then
+              unread "the nightly's runs could not be read"
+            else
+              found=""
+              for id in $ids; do
+                case "$id" in ''|*[!0-9]*) continue ;; esac
+                rc=0
+                jobs=$(for page in 1 2; do
+                  api "repos/$REPO/actions/runs/$id/jobs?per_page=100&page=$page" \
+                    --jq '.jobs[] | [.name, (.conclusion // "")] | @tsv' || exit 1
+                done) || rc=$?
+                if [ "$rc" -ne 0 ]; then unread "nightly run $id's jobs could not be read"; found=$id; break; fi
+                ran=$(printf '%s\n' "$jobs" | awk -F'\t' '$1 != "" && $1 != "when" && $1 != "nightly green" && $2 != "skipped"' | wc -l)
+                if [ "$ran" -eq 0 ]; then echo "nightly run $id ran nothing (the backup schedule's skip): the one before it"; continue; fi
+                red=$(printf '%s\n' "$jobs" | awk -F'\t' '$2 != "success" && $2 != "skipped" {print $1}')
+                echo "nightly run $id: jobs not green: ${red:-none}"
+                if printf '%s\n' "$red" | grep -q '^macos'; then macos=true; echo "the last nightly is red on macOS: it joins"; fi
+                if printf '%s\n' "$red" | grep -q '^windows'; then windows=true; echo "the last nightly is red on Windows: it joins"; fi
+                if printf '%s\n' "$red" | grep -q '^linux-arm'; then arm=true; echo "the last nightly is red on Linux ARM: it joins"; fi
+                found=$id
+                break
+              done
+              [ -n "$found" ] || echo "none of the last 10 nightlies ran: no night to read"
+            fi
+          fi
+          {
+            echo "macos=$macos"
+            echo "windows=$windows"
+            echo "linux-arm=$arm"
+          } >> "$GITHUB_OUTPUT"
+
+  # THE BUILD STAGE (the CI clean sheet, 2026-12-08): the product job and the heavy pieces many shards read -- the
+  # native images, the corpus's and PCT's generators -- each built once, on a job of its own, and uploaded to the remote
+  # cache; the shards start after it and take them from there (gates-run.yml, mode builds, says why). A dispatch runs
+  # the lanes it names, the product among them, with no stage.
+  linux-build:
+    needs: [plan]
+    if: ${{ github.event_name != 'workflow_dispatch' }}
+    uses: ./.github/workflows/gates-run.yml
+    secrets: inherit
+    with:
+      runs-on: ubuntu-24.04
+      platform: linux
+      mode: builds
+      linux-only-tests: ${{ inputs.linux_only_tests || 'ci-policy' }}
+
+  # THE EARLY SHARDS (2026-12-08): the shards none of whose tests reads a piece of the build stage (tools/ci/builds.json)
+  # start with the stage, not after it; a dispatch runs its lanes in the job below
+  linux-early:
+    needs: [plan]
+    if: ${{ github.event_name != 'workflow_dispatch' }}
+    uses: ./.github/workflows/gates-run.yml
+    secrets: inherit
+    with:
+      runs-on: ubuntu-24.04
+      platform: linux
+      mode: shards
+      stage: early
+      linux-only-tests: ${{ inputs.linux_only_tests || 'ci-policy' }}
+
+  # THE LATE SHARDS (or every lane a dispatch names): started with the build stage, they analyse their targets and then
+  # wait for it inside the job (gates-run.yml's wait-for; 2026-12-08, the user's "I do really like the late shard idea":
+  # the analysis, 1-3 minutes of a late shard, no longer follows the stage). A failed stage fails them, as needing it did.
   linux:
+    needs: [plan]
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.platforms == 'all' || inputs.platforms == 'linux' }}
+    # the wait reads this run's jobs
+    permissions:
+      actions: read
+      contents: read
     uses: ./.github/workflows/gates-run.yml
     # the repository's secrets reach the called workflow (BUILDBUDDY_API_KEY, the remote cache: L1e)
     secrets: inherit
     with:
       # pinned (2026-11-05): ubuntu-latest moved to an image with no `libxml2` package (its soname 2 is gone), which
-      # LLVM's prebuilt ld.lld links; every Linux lane failed at its setup step ("Package 'libxml2' has no installation
-      # candidate"). 24.04 carries it, as the arm lane's pinned image does
+      # LLVM's prebuilt ld.lld links; 24.04 carries it, as the arm lane's pinned image does
       runs-on: ubuntu-24.04
       platform: linux
+      # a PR and main: the shards; a dispatch: the lanes it names
+      mode: ${{ github.event_name == 'workflow_dispatch' && 'lanes' || 'shards' }}
+      # the late shards (a dispatch's lanes mode reads no stage, and waits for none)
+      stage: late
+      wait-for: ${{ github.event_name != 'workflow_dispatch' && 'linux-build /' || '' }}
       linux-only-tests: ${{ inputs.linux_only_tests || 'ci-policy' }}
       gates: ${{ inputs.gates }}
 
-  macos:
-    # macos-14 and later are arm64. Pinned rather than -latest so a runner
-    # image flip is a deliberate commit, like the upstream pins.
-    # macos-14 -> macos-15 (2026-11-02, PR #85, the user's go): GitHub retires the macos-14 image on 2026-11-02 after
-    # brownouts and cut capacity; every macOS job queued with no runner and was cancelled from 2026-11-01. macos-15 is
-    # arm64 too, the architecture the rosters and goldens were minted on.
-    if: ${{ github.event_name != 'workflow_dispatch' || inputs.platforms == 'all' || inputs.platforms == 'macos' }}
+  # LINUX ARM64 (the user, 2026-12-07, D4: on every PR; 2026-12-08: nightly, and on a PR while the last night is red on it
+  # or by the label -- the plan job): the numerics-sensitive lanes (DuckDB's doubles differ between x86_64 and arm64,
+  # 2026-09-09) and the warehouse (its native image on arm64; Bazel workplan P1-13).
+  linux-arm:
+    needs: [plan]
+    if: ${{ needs.plan.outputs.linux-arm == 'true' }}
     uses: ./.github/workflows/gates-run.yml
-    # the repository's secrets reach the called workflow (BUILDBUDDY_API_KEY, the remote cache: L1e)
     secrets: inherit
     with:
+      runs-on: ubuntu-24.04-arm
+      platform: linux-arm
+      gates: ${{ github.event_name == 'workflow_dispatch' && inputs.gates || 'corpus_duckdb,pct_duckdb,pct_h2,warehouse' }}
+
+  macos:
+    needs: [plan]
+    if: ${{ needs.plan.outputs.macos == 'true' }}
+    uses: ./.github/workflows/gates-run.yml
+    secrets: inherit
+    with:
+      # arm64, the architecture the rosters and goldens were minted on (macos-15 since 2026-11-02, PR #85)
       runs-on: macos-15
       platform: macos
       linux-only-tests: ${{ inputs.linux_only_tests || 'ci-policy' }}
@@ -92,28 +222,15 @@ jobs:
       gates: ${{ inputs.gates }}
 
   windows:
-    if: ${{ github.event_name != 'workflow_dispatch' || inputs.platforms == 'all' || inputs.platforms == 'windows' }}
+    needs: [plan]
+    if: ${{ needs.plan.outputs.windows == 'true' }}
     uses: ./.github/workflows/gates-run.yml
-    # the repository's secrets reach the called workflow (BUILDBUDDY_API_KEY, the remote cache: L1e)
     secrets: inherit
     with:
       runs-on: windows-2022
       platform: windows
       linux-only-tests: ${{ inputs.linux_only_tests || 'ci-policy' }}
       gates: ${{ inputs.gates }}
-
-  # LINUX ARM64 (Bazel workplan P1-13): the native warehouse on a real arm64 runner, with the hermetic C
-  # toolchain. CI had never run Linux arm64; the native-image crash seen under Docker Desktop on Apple silicon
-  # does not happen on real hardware (run 37139357779). The warehouse lane only.
-  linux-arm:
-    if: ${{ github.event_name != 'workflow_dispatch' || inputs.platforms == 'all' || inputs.platforms == 'linux-arm' }}
-    uses: ./.github/workflows/gates-run.yml
-    # the repository's secrets reach the called workflow (BUILDBUDDY_API_KEY, the remote cache: L1e)
-    secrets: inherit
-    with:
-      runs-on: ubuntu-24.04-arm
-      platform: linux-arm
-      gates: warehouse
 
   # SHRINK-ONLY, BY THE MERGE-BASE (the edge audit's C.11, second half; the GUARD stream's C.13-CI, the orchestrator's GO
   # of 2026-11-17): a guard file's pin -- an allowlist entry, a ceiling, a ledger row -- grows only with a dated note, read
@@ -122,9 +239,10 @@ jobs:
   # hold. What it reads (the review of C.13-CI, M1 and M2, 2026-11-18): a pull request's own head commit against its
   # base branch (the merge ref's HEAD is a merge whose merge-base with main is main's tip, so it read nothing of the
   # change's dates); a push to main, the pushed commit against the tip before it (a fast-forward's commits, so a direct
-  # push is checked; a force push whose old tip is gone exits 2, a failure); the schedule, main against itself (nothing).
+  # push is checked; a force push whose old tip is gone exits 2, a failure).
   shrink-only:
     name: guard pins shrink only
+    needs: [plan]
     if: ${{ github.event_name != 'workflow_dispatch' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -155,22 +273,34 @@ jobs:
           fi
           python3 "$RUNNER_TEMP/shrink_only.py" --repo "$GITHUB_WORKSPACE" --base "$BASE_REF" --head "$HEAD_REF"
 
-  # THE ONE REQUIRED CHECK (Bazel workplan P0-14, D17): main's ruleset requires this job, not the ~50 lane
-  # jobs, whose names move with every lane change. It fails unless every job above succeeded. It does not
-  # run on workflow_dispatch: a dispatch can choose a subset of lanes or platforms, and its green would
-  # satisfy the required check on that commit.
+  # THE ONE REQUIRED CHECK (Bazel workplan P0-14, D17): main's ruleset requires this job, not the shard jobs, whose
+  # names move with every repack. It does not run on workflow_dispatch: a dispatch can choose a subset of lanes or
+  # platforms, and its green would satisfy the required check on that commit.
+  # FAIL CLOSED (the CI clean sheet, 2026-12-07; PLAN.md's 17 false greens): every job it needs must have SUCCEEDED. A
+  # skipped, cancelled or failed job is red, whatever made it so; the only intended skips are macOS's and Windows's when
+  # the plan said they are not needed. Held by //tools/guards:ci_policy_test.
   green:
     name: gates green
     if: ${{ always() && github.event_name != 'workflow_dispatch' }}
-    needs: [linux, macos, windows, linux-arm, shrink-only]
-    runs-on: ubuntu-latest
+    # linux-build and linux-early (2026-12-08, the CI clean sheet: the build stage and the early shards) are needed as
+    # every other job is, and fail closed with them; linux-arm's skip is an intended one, as macOS's and Windows's, when
+    # the plan did not ask for it (2026-12-08: Linux ARM nightly, on a PR while its last night is red)
+    needs: [plan, linux-build, linux-early, linux, linux-arm, macos, windows, shrink-only]
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - env:
-          RESULTS: ${{ toJSON(needs.*.result) }}
+          NEEDS: ${{ toJSON(needs) }}
         run: |
-          echo "results: $RESULTS"
-          if echo "$RESULTS" | grep -q -E '"(failure|cancelled)"'; then
-            echo "::error ::a gate job did not succeed: $RESULTS"
+          set -euo pipefail
+          echo "$NEEDS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          # the intended skips: a platform the plan did not ask for
+          bad=$(echo "$NEEDS" | jq -r '
+            .plan.outputs as $p
+            | [to_entries[] | select(.value.result != "success")
+               | select((.value.result == "skipped" and (.key == "macos" or .key == "windows" or .key == "linux-arm") and $p[.key] == "false") | not)
+               | .key] | join(" ")')
+          if [ -n "$bad" ]; then
+            echo "::error ::gates did not all succeed (fail closed): $bad"
             exit 1
           fi

@@ -27,7 +27,10 @@ startup:windows --output_user_root=C:/bzl
 # Linux's C toolchain is the hermetic LLVM (MODULE.bazel, Bazel workplan P1-09), registered here because
 # the repository exists with these targets only on a Linux or macOS host. A platform it does not match
 # fails, never falling back to the host's gcc. `common`, so query and build see one configuration.
-common:linux --extra_toolchains=@llvm_toolchain//:cc-toolchain-x86_64-linux,@llvm_toolchain//:cc-toolchain-aarch64-linux
+common:linux --extra_toolchains=//tools/cc:all
+# A lane that builds no C (the CI clean sheet, 2026-12-07, step 3; tools/cc/BUILD.bazel): the hermetic C toolchain is
+# switched off, so nothing fetches or unpacks LLVM and its sysroot; a target that needs C fails analysis there.
+common:no-c --//tools/platforms:hermetic_c=false
 common:linux --repo_env=BAZEL_DO_NOT_DETECT_CPP_TOOLCHAIN=1
 startup --windows_enable_symlinks
 build:windows --enable_runfiles
@@ -44,11 +47,20 @@ build:windows --shell_executable="C:/Program Files/Git/usr/bin/bash.exe"
 
 # CI: `--config=ci` — every test's log on failure, and no progress-bar noise.
 common:ci --color=no --curses=no --show_progress_rate_limit=30
-test:ci --test_output=errors --test_summary=terse
-# CI runs every test, every time (L1e, 2026-10-07): with a remote cache Bazel would otherwise answer an unchanged test
-# with its last result, so a push would get no verdict of its own and a flaky test that passed once would stay passed.
-# The cache's gain is the build: the native image, the planner, the bundles.
-test:ci --nocache_test_results
+# a line per test with its wall time (2026-12-08, the CI clean sheet: under terse, the browser and shell tests, whose
+# test.xml carries no time, read as 0 s, and the shard packer piled 296 of them on one job; tools/ci/shards.py reads it)
+test:ci --test_output=errors --test_summary=short
+# TEST RESULTS: cached on PRs and main pushes, fresh every night (the CI clean sheet, 2026-12-07, the user: "Let's try
+# regular CI WITH test caching and see if it actually helps"; docs/records/ci-clean-sheet-2026-12-07/PLAN.md 13.2, 14.1).
+# A test is answered from the cache only when every input it declares is byte-identical; the network and cloud tests
+# are tagged `external` (never cached); the nightly (`--config=nightly`) reruns everything. Until 2026-12-07 CI ran
+# every test every time (L1e, 2026-10-07: "start with running the tests every time and see what that looks like").
+test:nightly --nocache_test_results
+# A FLAKY TEST GETS ONE SECOND TRY on PRs and main (the user, 2026-12-07: "Yes retry once"); a pass on the second try is
+# reported FLAKY (tools/ci/flaky-report.sh: the job's summary and its ledger). The nightly gives none, so a flake is red
+# there and is seen.
+test:ci --flaky_test_attempts=2
+test:nightly --flaky_test_attempts=1
 # CI never updates a lock file: MODULE.bazel.lock must already match MODULE.bazel (and each jar
 # pool's maven_*_install.json must match its artifacts: fail_if_repin_required in MODULE.bazel).
 # A dependency edit without its lock fails here instead of resolving silently.

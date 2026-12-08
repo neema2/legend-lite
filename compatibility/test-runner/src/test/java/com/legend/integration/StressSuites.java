@@ -71,20 +71,15 @@ final class StressSuites {
 
         String only = c.only();
         TestBackend backend = c.backend();
-        // TWO LANES, two purposes (user ruling 2026-09-16):
-        //   the referee's database (H2) = the engine-faithful reference: a fresh, freshly
-        //            seeded session per test, exactly the engine's shape (~1.9 min; the engine ~1 h);
-        //   every other (the platform's, DuckDB) = the fast gate: one seeded session per distinct provisioning,
-        //            SHARED across the tests that declare it. Isolation is by write
-        //            detection — a session that executed a statement with an effect
-        //            is re-seeded before the next test — so a read-only corpus sees
-        //            a pristine seed every test and the pass count equals the
-        //            fresh-per-test run's (measured 2026-09-16: 2,765 both ways;
-        //            fresh took 27 min, shared ~30 s).
-        // //compatibility/test-runner:stress_tool --sessions overrides either lane's default.
-        ServiceTestRunner.Sessions policy = c.sessions() != null ? c.sessions()
-                : backend.type() == com.legend.testbackend.RefereeBackend.instance().type() ? ServiceTestRunner.Sessions.FRESH_PER_TEST
-                        : ServiceTestRunner.Sessions.SHARED;
+        // ONE SESSION POLICY, SHARED, on every database (the user, 2026-12-08: "We should turn on the shared loading for
+        // the h2 corpus too"; it supersedes the ruling of 2026-09-16, under which H2, the referee's database, opened a
+        // fresh, freshly seeded session per test, the engine's shape): one seeded session per distinct provisioning,
+        // SHARED across the tests that declare it. Isolation is by the program's effects -- a body whose statements
+        // have an effect runs on a private session of its own, seeded and then closed -- so a read-only corpus sees a
+        // pristine seed every test and the pass count equals the fresh-per-test run's (measured 2026-09-16 on DuckDB: 2,765 both
+        // ways; fresh took 27 min, shared ~30 s). //compatibility/test-runner:stress_tool --sessions fresh still runs
+        // the engine's shape by hand.
+        ServiceTestRunner.Sessions policy = c.sessions() != null ? c.sessions() : ServiceTestRunner.Sessions.SHARED;
         // each: a private in-memory database per session, the one legend-engine's style declares (ServiceSessions: a
         // service's test is a legend-engine project's, F09); H2's carries the engine's own session settings (its
         // session statement's NON_KEYWORDS incl VALUE/YEAR, and its database's MODE=LEGACY on the URL, its

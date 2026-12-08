@@ -185,7 +185,11 @@ class ServiceTestProvisionKeyTest {
     }
 
     /**
-     * THE M4 GUARD (docs/DATA_IN_THE_PLAN_2026_11_09.md, census row M4, the orchestrator's decision of 2026-11-09: option 1,
+     * THE M4 GUARD, ON TWO PLANS SINCE 2026-12-08 (the CI clean sheet; the user: "load once upfront", as the corpus runner
+     * loads a package's setups as a fixture, reversing the 2026-11-09 decision below that declined a door-level fixture):
+     * a suite's data is planned once as the FIXTURE's load, run when a session opens, and a test body's plan carries
+     * none of it. So the guard checks both: in the fixture's plan the data is inside a load's steps and nowhere else; in
+     * the body's plan it is nowhere. Before: THE M4 GUARD (docs/DATA_IN_THE_PLAN_2026_11_09.md, census row M4, the orchestrator's decision of 2026-11-09: option 1,
      * the upstream-faithful overlay kept -- upstream's own shape, so no divergence; option 2, a door-level fixture, was
      * declined as surface with no gain to the seal): a suite's data, which the harness overlays as a synthetic connection's declared
      * test data exactly as legend-engine's service test runner does, reaches the test plan ONLY inside a load's steps --
@@ -194,16 +198,28 @@ class ServiceTestProvisionKeyTest {
     @org.junit.jupiter.api.Test
     void aSuitesDataReachesThePlanOnlyAsALoad() {
         String json;
+        String fixture;
         try (ServiceTestRunner r = runner(Compiler.compileModel(MODEL))) {
             json = r.planJson(service("local::ServiceA"), "suiteA", "readsA");
+            fixture = r.fixtureJson(service("local::ServiceA"), "suiteA", "readsA",
+                    com.legend.compat.EngineProjectAudience.INSTANCE.options(true));
         }
+        org.junit.jupiter.api.Assertions.assertNotNull(fixture, "the suite's data has a fixture");
+        java.util.List<String> where = places(fixture);
+        org.junit.jupiter.api.Assertions.assertFalse(where.isEmpty(), "the suite's row is loaded: " + fixture);
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(), where.stream()
+                .filter(w -> !inLoadSteps(w)).toList(), "the suite's row outside a load's steps: " + fixture);
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(), places(json),
+                "a body's plan carries none of the suite's data (the fixture loads it): " + json);
+    }
+
+    /** Every place the suite's value sits in {@code json}, a plan's JSON ({@link #find}). */
+    private static java.util.List<String> places(String json) {
         com.legend.json.Json.Obj plan = (com.legend.json.Json.Obj) com.legend.json.Json.parse(json,
                 new com.legend.json.Json.Config(com.legend.executionplan.PlanJson.MAX_DEPTH));
         java.util.List<String> where = new java.util.ArrayList<>();
         find(plan, "", false, where);
-        org.junit.jupiter.api.Assertions.assertFalse(where.isEmpty(), "the suite's row is loaded: " + json);
-        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(), where.stream()
-                .filter(w -> !inLoadSteps(w)).toList(), "the suite's row outside a load's steps: " + json);
+        return where;
     }
 
     /** The same guard under the compatibility edge (the M1 correctness audit's C2, 2026-11-09): the suite's data reaches
@@ -212,16 +228,19 @@ class ServiceTestProvisionKeyTest {
      *  else. */
     @org.junit.jupiter.api.Test
     void underTheEdgeTheSuitesDataIsALoadAndTheRefereesCopyAlone() {
+        String body;
         String json;
         try (ServiceTestRunner r = runner(Compiler.compileModel(MODEL))) {
-            json = r.planJson(service("local::ServiceA"), "suiteA", "readsA", com.legend.testdoor.ExecuteOptions.recording(
+            com.legend.testdoor.ExecuteOptions recording = com.legend.testdoor.ExecuteOptions.recording(
                     new com.legend.compat.CompatEdge(new com.legend.compat.RawLedger.Recorder(),
-                            com.legend.executionplan.DataStores.none()), com.legend.executionplan.DataStores.none()));
+                            com.legend.executionplan.DataStores.none()), com.legend.executionplan.DataStores.none());
+            body = r.planJson(service("local::ServiceA"), "suiteA", "readsA", recording);
+            // the fixture's plan holds the load, and the edge's record of it (2026-12-08: a body's plan holds neither)
+            json = java.util.Objects.requireNonNull(r.fixtureJson(service("local::ServiceA"), "suiteA", "readsA", recording));
         }
-        com.legend.json.Json.Obj plan = (com.legend.json.Json.Obj) com.legend.json.Json.parse(json,
-                new com.legend.json.Json.Config(com.legend.executionplan.PlanJson.MAX_DEPTH));
-        java.util.List<String> where = new java.util.ArrayList<>();
-        find(plan, "", false, where);
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(), places(body),
+                "a body's plan carries none of the suite's data: " + body);
+        java.util.List<String> where = places(json);
         org.junit.jupiter.api.Assertions.assertTrue(where.stream().anyMatch(ServiceTestProvisionKeyTest::inLoadSteps),
                 json);
         // the edge's record alone beside the loads: its copy's bundle, pinned to that field (the re-audit's small item,

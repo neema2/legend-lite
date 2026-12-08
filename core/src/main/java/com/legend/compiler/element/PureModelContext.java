@@ -42,6 +42,11 @@ public final class PureModelContext implements ModelContext {
     private final com.legend.platform.Registrations registrations;
     private com.legend.platform.@com.legend.base.Nullable DeclarationTable declarations;
     private com.legend.platform.@com.legend.base.Nullable ImplementationTable implementations;
+    /** The context whose tables an overlay view shares (null for a base context): both tables are a function of the
+     *  model and the registrations alone, which a view shares, so a view asks its base for them rather than building
+     *  its own (the CI clean sheet's profiles A and B, 2026-12-07: a view per test built both tables again, about 10 ms
+     *  each time -- 60 s of each stress lane). */
+    private final @com.legend.base.Nullable PureModelContext tablesOf;
     private final TypeClassifier classifier;
     private final FunctionCompiler functions;
     private final ClassCompiler classes;
@@ -80,6 +85,7 @@ public final class PureModelContext implements ModelContext {
             com.legend.platform.Registrations registrations) {
         this.model = Objects.requireNonNull(model, "model");
         this.registrations = Objects.requireNonNull(registrations, "registrations");
+        this.tablesOf = null;
         this.classifier = new TypeClassifier(model);
         this.functions = new FunctionCompiler(model, classifier);
         this.classes = new ClassCompiler(classifier, functions);
@@ -594,6 +600,7 @@ public final class PureModelContext implements ModelContext {
         this.overlayConnection = connection;
         this.connectionData = connectionData;
         this.registrations = base.registrations;
+        this.tablesOf = base.tablesOf != null ? base.tablesOf : base;
     }
 
     /**
@@ -642,6 +649,9 @@ public final class PureModelContext implements ModelContext {
 
     @Override
     public com.legend.platform.DeclarationTable declarations() {
+        if (tablesOf != null) {
+            return tablesOf.declarations();
+        }
         com.legend.platform.DeclarationTable d = declarations;
         if (d == null) {
             d = com.legend.platform.DeclarationTable.of(java.util.stream.Stream.concat(
@@ -653,6 +663,9 @@ public final class PureModelContext implements ModelContext {
 
     @Override
     public com.legend.platform.ImplementationTable implementations() {
+        if (tablesOf != null) {
+            return tablesOf.implementations();
+        }
         com.legend.platform.ImplementationTable t = implementations;
         if (t == null) {
             t = com.legend.platform.ImplementationTable.build(declarations(), registrations);

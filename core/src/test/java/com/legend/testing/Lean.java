@@ -147,13 +147,49 @@ public final class Lean {
      *  directories (a {@code file:} source, L6: the user's ruling of 2026-11-10). */
     public static Result run(String model, String query, @com.legend.base.Nullable String runtime, Connection c,
             com.legend.exec.SourceAdmission admitted) {
+        return runOn(com.legend.Compiler.compileModel(LaneFloor.model(model, c)), query, runtime, c, admitted);
+    }
+
+    /**
+     * A LANE'S MODELS HELD (the CI clean sheet's profile B, 2026-12-07: the parity lanes compiled the model text again
+     * for every query -- one model for #IQ's 8,984 runs, 732 for cypher's 5,081 cases -- 12-14 s of each lane): each
+     * distinct model text compiled once and held through the product's own {@link com.legend.HeldModels} (a held context
+     * is a function of its model alone; no query writes into it), each query planned and run against it as
+     * {@link #run(String, String, String, Connection)} plans and runs. One per lane; a lane's queries one at a time.
+     */
+    public static final class Held {
+        /** The models held at once (2026-12-08): the Cypher corpus's graphs grew the heap to 1.1 GB of its 1.5 held
+         *  forever, and its run went from 114 s to 354 s on CI; a corpus's cases on one model run together, so the
+         *  most recently used few are the ones asked for again. */
+        private static final int HELD_AT_ONCE = 32;
+        private final com.legend.HeldModels models = new com.legend.HeldModels();
+        /** each text's handle: its text hashed once, when first held; the least recently used released past the bound */
+        private final java.util.Map<String, Integer> handles = new java.util.LinkedHashMap<>(64, 0.75f, true) {
+            @Override
+            protected boolean removeEldestEntry(java.util.Map.Entry<String, Integer> eldest) {
+                if (size() <= HELD_AT_ONCE) {
+                    return false;
+                }
+                models.release(eldest.getValue());
+                return true;
+            }
+        };
+
+        public Result run(String model, String query, @com.legend.base.Nullable String runtime, Connection c) {
+            int handle = handles.computeIfAbsent(LaneFloor.model(model, c), models::hold);
+            return models.with(handle, ctx -> runOn(ctx, query, runtime, c, com.legend.exec.SourceAdmission.any()));
+        }
+    }
+
+    private static Result runOn(com.legend.compiler.element.ModelContext ctx, String query,
+            @com.legend.base.Nullable String runtime, Connection c, com.legend.exec.SourceAdmission admitted) {
         StringWriter out = new StringWriter();
         Capturing sink = new Capturing(out);
         ExecutionPlan plan;
         try {
             // the tests' planning options: as-of joins answer the same row on every database (PlanOption, off by
             // default; the user, 2026-11-07: "our tests should use the option")
-            plan = Execution.run(com.legend.Compiler.query(com.legend.Compiler.compileModel(LaneFloor.model(model, c)), query)
+            plan = Execution.run(com.legend.Compiler.query(ctx, query)
                             .withOptions(TEST_OPTIONS), runtime,
                     com.legend.exec.SessionSource.given(com.legend.testbackend.TestSessions.over(c)),
                     PlanSessions.admitting(PlanSessions.of(com.legend.testbackend.TestSessions.over(c)), admitted),

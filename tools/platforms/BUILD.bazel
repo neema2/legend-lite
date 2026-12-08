@@ -1,5 +1,6 @@
 # THE PLATFORMS (Bazel workplan P1-19): every platform config_setting the repository selects on lives here;
 # tools/platforms/defs.bzl holds the selects over them.
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
 load("//tools/guards:defs.bzl", "guards_package")
 
 package(default_visibility = ["//visibility:public"])
@@ -66,6 +67,20 @@ platform(
         "@platforms//os:linux",
         "@platforms//cpu:s390x",
     ],
+)
+
+# THE HERMETIC C TOOLCHAIN'S SWITCH (the CI clean sheet, 2026-12-07, step 3): tools/cc/BUILD.bazel registers Linux's
+# LLVM toolchains behind it, and says why; `--config=no-c` (.bazelrc) turns it off for a lane that builds no C.
+bool_flag(
+    name = "hermetic_c",
+    build_setting_default = True,
+    visibility = ["//visibility:public"],
+)
+
+config_setting(
+    name = "hermetic_c_on",
+    flag_values = {":hermetic_c": "True"},
+    visibility = ["//tools/cc:__pkg__"],
 )
 
 guards_package()

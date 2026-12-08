@@ -156,6 +156,13 @@ test_suite(
         "//tools/deps:shipped_artifacts_hold_no_test_machinery_test",
         # the query-store page is a product root: its module's closure holds no edge (the user's K2 ruling, 2026-11-18)
         "//tools/deps:query_store_page_closure_test",
+        # the CI policy read from the workflows: the fail-closed check, the schedules, the cache key (CI clean sheet, step 0)
+        "//tools/guards:ci_policy_test",
+        # the PR shard map against the lanes, and the nightly's heavy groups against //gates:heavy (CI clean sheet, phase 1)
+        "//tools/ci:shards_test",
+        "//tools/ci:heavy_groups_test",
+        # the late shards' wait, decided on planted job lists (the CI clean sheet's landing audit, 2026-12-08)
+        "//tools/ci:stage_wait_test",
         # the shrink-only reader and rule on planted pins (the GUARD stream's C.13-CI, 2026-11-17)
         "//tools/guards:shrink_only_test",
         # the tab's planner module is a product root: its closure holds no edge (the user's K2 ruling, 2026-11-18)
@@ -526,8 +533,6 @@ test_suite(
         "//spec:update_reference_lane_test",
         "//spec:corpus_warehouse_verdict",
         "//spec:manifest_world_census",
-        # Phase 3b's homework probes (2026-10-09): manual, over the census's inputs; in no per-push lane
-        "//spec:phase3b_probes",
         # the DataCube model design's measurement (docs/DATACUBE_MODEL_DESIGN_2026_10_10.md §11, 2026-10-10): manual
         "//datacube:model_scale_measure",
         # the timeseries SQL's measurement (docs/DATACUBE_TIMESERIES_DESIGN_2026_10_25.md, the SQL's size, 2026-10-30):
@@ -555,11 +560,6 @@ test_suite(
         # on CI's Windows runner sharpe A passed the replay's two-minute statement bound (run 42676077309, 2026-11-09);
         # the core lane held it for one run
         "//core:ts_replay_postgres_test",
-        # the library-defines-the-language spike and C1's frame-offset probe (2026-10-31,
-        # docs/TS_LIBRARY_DEFINES_THE_LANGUAGE_2026_10_31.md §3 and §3a): manual evidence, run by hand; found in no lane
-        # by the lane guard on PR #86 (2026-11-01)
-        "//core:ts_line_spike_test",
-        "//core:frame_offset_probe_test",
         # the DataCube screenshot tour (docs/DATACUBE_TOUR.md, 2026-10-17): manual, run from time to time; its gallery
         # in the test's outputs
         "//datacube:tour_test",
@@ -580,15 +580,10 @@ test_suite(
         # (-Dsql.corpus.regress) and fails without it
         "//core:pg_regress_corpus_test",
         # manual measurements and guards found in no lane by PR1's review (2026-11-15): channel B run twice (the G10
-        # determinism lanes), P3's before-Christ date probe per lane, and channel A's answer snapshot
+        # determinism lanes) and channel A's answer snapshot (the before-Christ date probes and update_ratchets_test deleted:
+        # the CI clean sheet, 2026-12-07, the user's "9 look okay to delete too")
         "//pct:pct_channel_b_twice",
-        "//pct:pct_bc_date_probe_bigquery",
-        "//pct:pct_bc_date_probe_databricks",
-        "//pct:pct_bc_date_probe_h2",
-        "//pct:pct_bc_date_probe_snowflake",
-        "//pct:pct_bc_date_probe_sqlite",
         "//core:answer_snapshot",
-        "//pct:update_ratchets_test",
         # (//pct:edge_contract_test, the edge golden net's updaters: a per-push lane of its own since 2026-11-19,
         # //gates:edge_net -- the compatibility program's slice 0.2, CP-9 ruled by the user)
         # the plan oracle (slice R of the presentation program, 2026-11-18; docs/records/engine-oracle-pure-v1-2026-11-18.md):
@@ -646,6 +641,131 @@ test_suite(
         "//tools/guards:shrink_only_check",
     ],
 )
+
+# THE HEAVY ONES BY WHERE THEY RUN (the CI clean sheet, 2026-12-07, phase 1b; PLAN.md 13.3 and 14): the nightly runs
+# each group as a job of its own (nightly.yml); heavy_dispatch runs by hand only. Together exactly //gates:heavy's
+# members (//tools/ci:heavy_groups_test), so a heavy target lands in a group or the build fails.
+# the embedded database servers, Linux x86 (MariaDB, MySQL, ClickHouse and MongoDB ship x86 builds only): PCT channel A and B on each, and their own tests
+test_suite(
+    name = "heavy_servers",
+    tags = ["manual"],
+    tests = [
+        "//pct:pct_mariadb",
+        "//pct:pct_mysql",
+        "//pct:pct_trino",
+        "//pct:pct_clickhouse",
+        "//pct:pct_mongodb",
+        "//pct:pct_channel_b_mariadb",
+        "//pct:pct_channel_b_mysql",
+        "//pct:pct_channel_b_trino",
+        "//pct:pct_channel_b_clickhouse",
+        "//core:mongodb_plan_test",
+        "//core:data_source_servers_test",
+        "//core:ts_replay_clickhouse_test",
+        "//core:ts_documents_clickhouse_test",
+        "//core:clickhouse_lambda_raise_test",
+    ],
+)
+
+# the in-process and Postgres PCT beyond the PR lanes: DuckDB's lite door, SQLite, channel B on H2, Postgres and SQLite, channel B twice, the Postgres replay
+test_suite(
+    name = "heavy_pct",
+    tags = ["manual"],
+    tests = [
+        "//pct:pct_duckdb_lite",
+        "//pct:pct_sqlite",
+        "//pct:pct_channel_b_h2",
+        "//pct:pct_channel_b_postgres",
+        "//pct:pct_channel_b_sqlite",
+        "//pct:pct_channel_b_twice",
+        "//core:ts_replay_postgres_test",
+    ],
+)
+
+# the corpora and the oracles: the door-parity corpora, the reference lane and its golden, the warehouse corpus, the manifest census, parser equivalence's diagnostics, legend-engine's oracles, the Python lock's check
+test_suite(
+    name = "heavy_corpora",
+    tags = ["manual"],
+    tests = [
+        "//spec:door_parity_corpus_duckdb",
+        "//spec:door_parity_corpus_h2",
+        "//spec:reference_lane",
+        "//spec:update_reference_lane_test",
+        "//spec:corpus_warehouse_verdict",
+        "//spec:manifest_world_census",
+        "//parser-equivalence:diagnostics",
+        "//tools/engine-runner:pure_v1_oracle_test",
+        "//tools/engine-runner:batteries_oracle_test",
+        "//tools/python:requirements.test",
+    ],
+)
+
+# the measurements (their numbers in the test's outputs) and the DataCube tour
+test_suite(
+    name = "heavy_reports",
+    tags = ["manual"],
+    tests = [
+        "//datacube:model_scale_measure",
+        "//datacube:timeseries_sql_measure",
+        "//datacube:ts_examples_measure",
+        "//core:ts_scale_measure",
+        "//core:ts_scale_measure_postgres",
+        "//core:seam_benchmark",
+        "//core:seam_benchmark_small_heap",
+        "//datacube:tour_test",
+    ],
+)
+
+# Databricks (the nightly's credentials)
+test_suite(
+    name = "heavy_cloud_databricks",
+    tags = ["manual"],
+    tests = [
+        "//pct:pct_databricks",
+        "//pct:pct_channel_b_databricks",
+    ],
+)
+
+# Snowflake (the nightly's credentials), the #TS island and replays with it (the user, 2026-12-07: "Snowflake nightly")
+test_suite(
+    name = "heavy_cloud_snowflake",
+    tags = ["manual"],
+    tests = [
+        "//pct:pct_snowflake",
+        "//pct:pct_channel_b_snowflake",
+        "//core:ts_island_snowflake_test",
+        "//core:ts_replay_snowflake_test",
+        "//core:ts_documents_snowflake_test",
+    ],
+)
+
+# BigQuery (the nightly's credentials)
+test_suite(
+    name = "heavy_cloud_bigquery",
+    tags = ["manual"],
+    tests = [
+        "//pct:pct_bigquery",
+        "//pct:pct_channel_b_bigquery",
+    ],
+)
+
+# by hand only: legend-engine's stress corpus (hours; engine-verdict.yml), the two corpora kept out of the repository, the answer snapshot, the probes that need a variable naming their database, and the shrink-only check (gate.yml's own job)
+test_suite(
+    name = "heavy_dispatch",
+    tags = ["manual"],
+    tests = [
+        "//scripts/corpus:engine_stress",
+        "//core:iq_corpus_test",
+        "//core:pg_regress_corpus_test",
+        "//core:answer_snapshot",
+        "//core:identifier_escaping_cloud_probe",
+        "//core:product_raise_probe",
+        # the shrink-only check, here because heavy_dispatch lists every manual member of //gates:heavy by hand (the CI
+        # clean sheet, 2026-12-07, phase 1b); it runs in //gates:local and gate.yml's shrink-only job, never dispatched
+        "//tools/guards:shrink_only_check",
+    ],
+)
+
 
 # THE LOCAL GATE (decision D17's fast loop): what a session runs before it pushes to main, after rebasing onto the
 # latest origin/main: `bazel test //gates:local`. Light and cached: every lane but the heavy ones, which stay CI-only

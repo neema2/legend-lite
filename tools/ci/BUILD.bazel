@@ -1,14 +1,126 @@
 # The scripts CI's workflows source (.github/workflows): checked by shellcheck (//tools/guards:ci_scripts_test), as the
 # workflows' own embedded shell is by actionlint.
+load("@rules_python//python:py_library.bzl", "py_library")
+load("@rules_python//python:py_test.bzl", "py_test")
+load(":stage.bzl", "STAGE_PIECES")
 load("//tools/guards:defs.bzl", "guards_package")
 
 filegroup(
     name = "scripts",
-    srcs = ["lane-flags.sh"],
+    srcs = [
+        "bazel-retry.sh",
+        "flaky-report.sh",
+        "lane-flags.sh",
+        "net-bytes.sh",
+        "repack.sh",
+    ],
     visibility = ["//tools/guards:__pkg__"],
 )
 
 # Bazel's downloader in CI: Maven Central, then Google's mirror of it (.bazelrc's `common:ci --downloader_config`)
 exports_files(["downloader.cfg"])
+
+# THE PR SHARD MAP'S GUARD (the CI clean sheet, 2026-12-07, phase 1): each lane of //gates:lanes, its tests as Bazel
+# sees them now, against tools/ci/shards.json (written by shards.py through repack.sh): every test in exactly one job
+# (a shard, or a whole lane's own job), and no job runs a test no lane holds. A lane added to //gates:lanes and not here
+# fails too (the total query). Repack: tools/ci/repack.sh.
+_LANES = [
+    "core",
+    "checks",
+    "corpus_duckdb",
+    "corpus_h2",
+    "pct_duckdb",
+    "pct_h2",
+    "pct_postgres",
+    "pct_channel_b",
+    "edge_net",
+    "parser_equivalence",
+    "stress",
+    "warehouse",
+    "datacube",
+    "ui",
+    "sdlc",
+]
+
+[genquery(
+    name = "lane_%s" % lane,
+    expression = "tests(//gates:%s)" % lane,
+    scope = ["//gates:%s" % lane],
+) for lane in _LANES]
+
+genquery(
+    name = "lanes_total",
+    expression = "tests(//gates:lanes)",
+    scope = ["//gates:lanes"],
+)
+
+# THE LATE TESTS, by the build job they wait for (tools/ci/stage.bzl): the lane tests that read one of the job's pieces
+[genquery(
+    name = "reads_%s" % job,
+    expression = "tests(//gates:lanes) intersect rdeps(tests(//gates:lanes), set(%s))" % " ".join(pieces),
+    scope = ["//gates:lanes"] + pieces,
+) for job, pieces in STAGE_PIECES.items()]
+
+py_test(
+    name = "shards_test",
+    size = "small",
+    srcs = ["shards_test.py"],
+    args = ["$(rootpath :lanes_total)"] + ["%s=$(rootpath :lane_%s)" % (lane, lane) for lane in _LANES] +
+           ["reads:%s=$(rootpath :reads_%s)" % (job, job) for job in STAGE_PIECES] +
+           ["piece:%s=%s" % (job, ",".join(pieces)) for job, pieces in STAGE_PIECES.items()],
+    data = [
+        "builds.json",
+        "shards.json",
+        ":lanes_total",
+    ] + [":lane_%s" % lane for lane in _LANES] + [":reads_%s" % job for job in STAGE_PIECES],
+    main = "shards_test.py",
+    deps = [":shards_lib"],
+)
+
+# THE LATE SHARDS' WAIT (the landing audit's SHOULD-FIX 4, 2026-12-08): whether a late shard may go, read by
+# gates-run.yml's "wait for the build stage" step each poll.
+py_test(
+    name = "stage_wait_test",
+    size = "small",
+    srcs = [
+        "stage_wait.py",
+        "stage_wait_test.py",
+    ],
+    imports = ["."],
+    main = "stage_wait_test.py",
+)
+
+py_library(
+    name = "shards_lib",
+    srcs = ["shards.py"],
+    imports = ["."],
+)
+
+# THE HEAVY GROUPS' GUARD (phase 1b): the nightly's groups of //gates:heavy are exactly its members, each in one group.
+_HEAVY_GROUPS = [
+    "heavy_servers",
+    "heavy_pct",
+    "heavy_corpora",
+    "heavy_reports",
+    "heavy_cloud_databricks",
+    "heavy_cloud_snowflake",
+    "heavy_cloud_bigquery",
+    "heavy_dispatch",
+]
+
+[genquery(
+    name = "group_%s" % g,
+    expression = "tests(//gates:%s)" % g,
+    scope = ["//gates:%s" % g],
+) for g in ["heavy"] + _HEAVY_GROUPS]
+
+py_test(
+    name = "heavy_groups_test",
+    size = "small",
+    srcs = ["heavy_groups_test.py"],
+    args = ["$(rootpath :group_heavy)"] + ["$(rootpath :group_%s)" % g for g in _HEAVY_GROUPS],
+    data = [":group_%s" % g for g in ["heavy"] + _HEAVY_GROUPS],
+    main = "heavy_groups_test.py",
+)
 
 guards_package()

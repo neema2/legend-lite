@@ -257,7 +257,8 @@ junit_test(
     visibility = ["//gates:__pkg__"],
 )
 
-# Gate 10 on H2 (Bazel workplan P3-12): the same suites on H2, a fresh, freshly seeded session per test (the engine's
+# Gate 10 on H2 (Bazel workplan P3-12): the same suites on H2, its sessions shared as DuckDB's since 2026-12-08 (the
+# user: "turn on the shared loading for the h2 corpus too"; until then a fresh, freshly seeded session per test, the engine's
 # shape), held by StressServiceSuitesH2Test.MIN_PASS.
 junit_test(
     name = "stress_suites_h2",
@@ -426,6 +427,9 @@ genrule(
 junit_test(
     name = "guardrails",
     memory_mb = 1536,
+    # two shards (the CI clean sheet, 2026-12-08: 261 s by wall time; 328 methods, the longest 56 s, and no class
+    # checks anything after all its methods ran)
+    shard_count = 2,
     # large, as :guardrails_edge was (about 200 s alone; PR #118 fix round, 2026-11-18)
     size = "large",
     data = [

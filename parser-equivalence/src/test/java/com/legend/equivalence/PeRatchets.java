@@ -301,11 +301,18 @@ public final class PeRatchets {
                     + " //parser-equivalence:update_ratchets): EngineToOneOfNothingTest's model (t::DB, its classes,"
                     + " mapping, connection and runtime, one text block); a floor rising, the user's standing word of"
                     + " 2026-11-24 (\"parser bumps are always okay\"); UP)",
+            "own_corpus.matched 3457 -> 3456 (2026-12-07, the CI clean sheet's deletion of the nine retired heavy targets,"
+                    + " the user's \"9 look okay to delete too\": TsLineSpikeTest's model leaves with its file; measured by"
+                    + " CI's phase-1 trial run 47906939243, //parser-equivalence:parser_parity \"expected: <3457> but was:"
+                    + " <3456>\"; DOWN)",
             "own_corpus.matched 3457 -> 3463 (2026-12-07, the goal-1 fallbacks build, merged with main's B1a; measured"
                     + " by CI's parser_parity lane on the PR's merge commit, 3463): six elements of its new tests' models"
                     + " joined and matched, none stopped matching -- CatalogListsUncompiledClassTest's two snippets (t::Db,"
                     + " t::M; t::B, t::A) and UpstreamPrintsTest's REFUSED_HELPER_MODEL (t::bad, t::check); a floor rising,"
-                    + " the user's standing word of 2026-11-24 (\"parser bumps are always okay\"); UP)");
+                    + " the user's standing word of 2026-11-24 (\"parser bumps are always okay\"); UP)",
+            "own_corpus.matched 3463 -> 3462 (2026-12-08, the CI clean sheet's branch merged with main for its landing,"
+                    + " measured by //parser-equivalence:update_ratchets): main's six joined elements and the branch's"
+                    + " deleted TsLineSpikeTest's one, each side's note above; DOWN)");
 
     public static void main(String[] args) throws Exception {
         if (args.length != 1) {

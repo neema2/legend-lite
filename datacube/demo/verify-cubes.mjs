@@ -18,6 +18,12 @@ import { extname, join } from 'node:path';
 import { chromium } from 'playwright';
 
 import { readView, sameTyped, stamp } from './typed-view.mjs';
+
+// A PROBE FOR AN ELEMENT THAT IS USUALLY ABSENT (a refusal's status line, a close button already gone) waits this long,
+// not Playwright's default 30 s: the CI clean sheet's profile of 2026-12-07 found 8 such probes in verify-flow (~245 s
+// of its 418 s on CI) and 6 in verify-cubes (~205 s of 293 s) each waiting the full 30 s for nothing. 2 s still sees an
+// element that appears a moment late, so no check is weakened.
+const PROBE_MS = 2_000;
 import { frames, serve, siteRoot, tmpDir } from './harness.mjs';
 
 const ROOT = siteRoot();
@@ -548,7 +554,7 @@ try {
     await openSaved(name);
     await waitMessage(/opened/);
     for (const g of grids) await page.locator(`[data-tile="${g}"] .dc-row`).first().waitFor({ timeout: 60_000 });
-    await page.click('#cubeswin .dc-picker-close').catch(() => {});
+    await page.click('#cubeswin .dc-picker-close', { timeout: PROBE_MS }).catch(() => {});
   };
   /** The page is not marked as changed (its tab's title has no dot). */
   const unchanged = async () => {
@@ -620,7 +626,7 @@ try {
     await page.locator('[data-tile^="chart-"]').first().waitFor({ timeout: 20_000 });
     const now = await views();
     if (now !== saved) throw new Error(`reopened as ${now}, saved as ${saved}`);
-    await page.click('#cubeswin .dc-picker-close').catch(() => {});
+    await page.click('#cubeswin .dc-picker-close', { timeout: PROBE_MS }).catch(() => {});
     if ((await page.title()).startsWith('\u2022')) throw new Error(`marked as changed on opening: ${await page.title()}`);
     return 'the same views and layout; not marked as changed';
   });
@@ -644,7 +650,7 @@ try {
     // each grid's source in its status bar (its header shows its state and title)
     const heads = await page.locator('.dc-band-tile .dc-status-source').allTextContents();
     if (!(heads.some((h) => /trades/.test(h)) && heads.some((h) => /dates/.test(h)))) throw new Error(`status bars: ${heads.join(' | ')}`);
-    await page.click('#cubeswin .dc-picker-close').catch(() => {});
+    await page.click('#cubeswin .dc-picker-close', { timeout: PROBE_MS }).catch(() => {});
     await unchanged();
     return `${heads.join(' and ')}; not marked as changed`;
   });
@@ -749,7 +755,7 @@ try {
     // it reopens on its first sheet, the chart's; the grid is on the other, running for it
     await page.locator(`[data-tile="${chartId}"]`).waitFor({ timeout: 60_000 });
     await page.locator('[data-tile="grid-1"] .dc-row').first().waitFor({ state: 'attached', timeout: 60_000 });
-    await page.click('#cubeswin .dc-picker-close').catch(() => {});
+    await page.click('#cubeswin .dc-picker-close', { timeout: PROBE_MS }).catch(() => {});
     if (await page.evaluate(() => window.__dataPage.shownSheet) !== sheets[0]) throw new Error('it did not reopen on its first sheet');
     const got = await views();
     if (got !== want) throw new Error(`reopened as ${got}, saved as ${want}`);
@@ -785,7 +791,7 @@ try {
     await openSaved('A stack');
     await waitMessage(/opened/);
     await page.locator('[data-tile="grid-1"] .dc-row').first().waitFor({ timeout: 60_000 });
-    await page.click('#cubeswin .dc-picker-close').catch(() => {});
+    await page.click('#cubeswin .dc-picker-close', { timeout: PROBE_MS }).catch(() => {});
     const got = await views();
     if (got !== want) throw new Error(`reopened as ${got}, saved as ${want}`);
     // on its first tab: the chart that was there first, in front

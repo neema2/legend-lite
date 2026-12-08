@@ -293,6 +293,9 @@ _OWN_TARGETS = [
 # gate the moment it exists: no hand-kept roster of class names to go stale.
 junit_test(
     name = "parser_parity",
+    # two cores (the CI clean sheet, 2026-12-08): its time swung 2-3 times between runs of one commit beside three other
+    # test JVMs on a 4-core runner (219 s and 446 s); held two, it shares the runner with fewer
+    tags = ["cpu:2"],
     memory_mb = 2816,
     data = _INPUTS + _FILE_DATA + [
         ":engine_jars",
@@ -315,6 +318,9 @@ junit_test(
 # projects it alone reads are its data alone.
 junit_test(
     name = "round_trip_proof",
+    # two cores (the CI clean sheet, 2026-12-08): its time swung 2-3 times between runs of one commit beside three other
+    # test JVMs on a 4-core runner (246 s and 144 s); held two, it shares the runner with fewer
+    tags = ["cpu:2"],
     memory_mb = 2816,
     # what it reads: the corpus (the upstream trees, `upstream`; the fixture snapshot, held to the oracle pins) and the
     # projects

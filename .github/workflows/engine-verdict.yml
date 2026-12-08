@@ -68,18 +68,23 @@ jobs:
       - uses: actions/checkout@v4
       # the downloads the gate's product job saved for this platform (gates-run.yml says what they are); read only:
       # this workflow never saves, so it cannot fix a key's content
+      # the pins' hash, the same list as gates-run.yml's (//tools/guards:ci_policy_test holds every workflow's)
+      - name: the pins' hash
+        id: pins
+        run: |
+          echo "key=bazel-repo-${{ inputs.platform }}=${{ hashFiles('MODULE.bazel', 'MODULE.bazel.lock', 'maven_*_install.json', '.bazelversion', '**/pnpm-lock.yaml', 'tools/python/requirements_lock.txt', 'tools/deps/jars*.bzl', 'tools/browser/extensions.bzl', 'tools/clickhouse/*.bzl', 'tools/mariadb/*.bzl', 'tools/mongodb/*.bzl', 'tools/mysql/*.bzl', 'tools/postgres/*.bzl', 'tools/trino/*.bzl') }}" >> "$GITHUB_OUTPUT"
       - name: Bazel downloads, keyed by the pins
         uses: actions/cache/restore@v4
         with:
           path: ~/.cache/bazel-repo/content_addressable
-          key: bazel-repo-${{ inputs.platform }}=${{ hashFiles('MODULE.bazel', 'MODULE.bazel.lock', 'maven_*_install.json', 'tools/deps/jars*.bzl', '.bazelversion', '**/pnpm-lock.yaml', 'tools/python/requirements_lock.txt', 'tools/postgres/postgres.bzl') }}
+          key: ${{ steps.pins.outputs.key }}
           restore-keys: |
             bazel-repo-${{ inputs.platform }}=
-      - name: Linux host prerequisites of the hermetic toolchain and bazelisk where the image has none
+      # (libxml2 for LLVM's prebuilt ld.lld, D7, went 2026-12-07: the slim LLVM is static, MODULE.bazel)
+      - name: bazelisk where the image has none
         if: startsWith(inputs.platform, 'linux')
         run: |
           set -euo pipefail
-          ldconfig -p | grep -q 'libxml2\.so\.2' || { sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends libxml2; }
           if ! command -v bazel >/dev/null 2>&1; then
             case "$(uname -m)" in
               x86_64)  arch=amd64; sha=5a408715e932c0250d28bd84555f12edbf70117de42f9181691c736eacc4a992 ;;

@@ -406,3 +406,16 @@ py_test(
     visibility = ["//gates:__pkg__"],
     deps = [":shrink_only_lib"],
 )
+
+# THE CI POLICY, READ FROM THE WORKFLOWS (the CI clean sheet, 2026-12-07, step 0): the required check fails closed (it
+# needs every job and reds on any result but success), no schedule on the busy half hour and each has a backup time,
+# and the downloads cache is keyed by every pinned tools/**/*.bzl. Each rule is bitten on a planted copy. It reads the
+# workflows and every tools/ package's files (a new pin anywhere under tools/ is seen).
+py_test(
+    name = "ci_policy_test",
+    size = "small",
+    srcs = ["ci_policy_test.py"],
+    data = ["//:workflows"] + ["//%s:all_files" % p for p in PACKAGES if p.startswith("tools/")],
+    main = "ci_policy_test.py",
+    deps = ["@pypi//pyyaml"],
+)
