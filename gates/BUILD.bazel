@@ -738,12 +738,20 @@ test_suite(
     ],
 )
 
-# NAMED LONG: the #TS scale measures, 10M rows made by the database (`enormous`: up to an hour each)
+# NAMED LONG: the #TS scale measures, 10M rows made by the database (`enormous`: up to an hour each), a job each (the
+# trial night of 2026-12-08: the Postgres one 1,210 s, so together they were the heavy groups' longest job)
 test_suite(
     name = "heavy_scale",
     tags = ["manual"],
     tests = [
         "//core:ts_scale_measure",
+    ],
+)
+
+test_suite(
+    name = "heavy_scale_postgres",
+    tags = ["manual"],
+    tests = [
         "//core:ts_scale_measure_postgres",
     ],
 )

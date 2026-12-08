@@ -72,6 +72,7 @@ py_test(
         "builds.json",
         "shards.json",
         ":lanes_total",
+    ] + glob(["shards-*.json"]) + [
     ] + [":lane_%s" % lane for lane in _LANES] + [":reads_%s" % job for job in STAGE_PIECES],
     main = "shards_test.py",
     deps = [":shards_lib"],
@@ -96,11 +97,16 @@ py_test(
     name = "night_test",
     size = "small",
     srcs = [
+        "night_caps.py",
         "night_plan.py",
         "night_report.py",
         "night_test.py",
         "nightly_verdict.py",
     ],
+    data = [
+        "builds.json",
+        "shards.json",
+    ] + glob(["shards-*.json"]),
     imports = ["."],
     main = "night_test.py",
 )
@@ -120,6 +126,7 @@ _HEAVY_GROUPS = [
     "heavy_corpora_b",
     "heavy_reports",
     "heavy_scale",
+    "heavy_scale_postgres",
     "heavy_cloud_databricks",
     "heavy_cloud_snowflake",
     "heavy_cloud_snowflake_replay",

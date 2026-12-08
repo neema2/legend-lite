@@ -27,6 +27,16 @@ def gh(path):
 
 
 def main(runs):
+    # --prefix <job-name prefix>, repeatable (the nightly redesign, 2026-12-08): another platform's shards, e.g.
+    # `windows-early /` and `windows /` for tools/ci/shards-windows.json; the Linux x86 PR shards when none
+    global SHARDS
+    prefixes = []
+    while "--prefix" in runs:
+        i = runs.index("--prefix")
+        prefixes.append(runs[i + 1])
+        runs = runs[:i] + runs[i + 2:]
+    if prefixes:
+        SHARDS = tuple(prefixes)
     times = {}
     for run in runs:
         jobs = []

@@ -2,11 +2,18 @@
 # REPACK THE PR SHARDS (the CI clean sheet, 2026-12-07, phase 1): each lane's tests from Bazel, the per-target times
 # from a run's evidence, packed by tools/ci/shards.py into tools/ci/shards.json.
 #   tools/ci/repack.sh <times.tsv> [count] [count_late]     (the early and late shard counts, default the committed map's)
+# A platform's own map (the nightly redesign, 2026-12-08): SHARDS_OUT=tools/ci/shards-macos.json SHARDS_PARALLEL=1
+# SHARDS_PARALLEL_C=1 tools/ci/repack.sh <macOS times> 16 14
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 times=${1:?a times TSV (target TAB seconds, or the evidence TSV of a run)}
-count=${2:-$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["count"])' tools/ci/shards.json)}
-count_late=${3:-$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1])).get("count_late", 0))' tools/ci/shards.json)}
+out=${SHARDS_OUT:-tools/ci/shards.json}
+[ -f "$out" ] || cp tools/ci/shards.json "$out"
+count=${2:-$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["count"])' "$out")}
+count_late=${3:-$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1])).get("count_late", 0))' "$out")}
+parallel=()
+[ -z "${SHARDS_PARALLEL:-}" ] || parallel+=(--parallel "$SHARDS_PARALLEL")
+[ -z "${SHARDS_PARALLEL_C:-}" ] || parallel+=(--parallel-c "$SHARDS_PARALLEL_C")
 lanes=$(mktemp)
 cpus=$(mktemp)
 sharded=$(mktemp)
@@ -41,6 +48,6 @@ for l in sys.stdin:
     t,k=l.rstrip("\n").split("\t"); d[t].append(k)
 [print(t + "\t" + ",".join(sorted(ks))) for t,ks in sorted(d.items())]' > "$needs"
 python3 -I tools/ci/shards.py --lanes "$lanes" --times "$times" --count "$count" --cpus "$cpus" --shards "$sharded" \
-  --late "$late" --count-late "$count_late" --needs "$needs" --builds tools/ci/builds.json > tools/ci/shards.json
+  --late "$late" --count-late "$count_late" --needs "$needs" --builds tools/ci/builds.json "${parallel[@]}" > "$out"
 rm -f "$needs"
-echo "tools/ci/shards.json: $(python3 -I -c 'import json,sys; m=json.load(open(sys.argv[1])); print(len(m["shards"]), "shards,", sum(len(s["targets"]) for s in m["shards"]), "targets; longest estimate", m["shards"][0]["est_s"], "s; unmeasured", len(m["unmeasured"]))' tools/ci/shards.json)"
+echo "$out: $(python3 -I -c 'import json,sys; m=json.load(open(sys.argv[1])); print(len(m["shards"]), "shards,", sum(len(s["targets"]) for s in m["shards"]), "targets; longest estimate", m["shards"][0]["est_s"], "s; unmeasured", len(m["unmeasured"]))' "$out")"

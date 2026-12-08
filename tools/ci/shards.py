@@ -116,7 +116,8 @@ def pack(targets, times, n, parallel=PARALLEL, cpus=None, shards=None, needs=Non
     return [(sorted(b["targets"]), wall(b)) for b in bins if b["targets"]]
 
 
-def build(lanes, times, count, cpus=None, split=None, late=None, count_late=0, needs=None, ready=None):
+def build(lanes, times, count, cpus=None, split=None, late=None, count_late=0, needs=None, ready=None,
+          parallel=PARALLEL, parallel_c=PARALLEL_C):
     """`count` early shards and `count_late` late ones: a LATE test reads a piece of the build stage (`late`, from
     tools/ci/builds.json by repack.sh) and its shard starts after the stage; every other test's shard starts with it."""
     late = late or set()
@@ -145,12 +146,12 @@ def build(lanes, times, count, cpus=None, split=None, late=None, count_late=0, n
             continue
         if n_stage < 1:
             raise ValueError("%s tests and no %s shard (--count%s)" % (stage, stage, "-late" if stage == "late" else ""))
-        load = {k: sum(weight(t) for t in v) / (PARALLEL if k else PARALLEL_C) for k, v in p.items()}
+        load = {k: sum(weight(t) for t in v) / (parallel if k else parallel_c) for k, v in p.items()}
         total = sum(load.values()) or 1.0
         n_c = max(1, round(n_stage * load[False] / total)) if p[False] else 0
         n_noc = max(1, n_stage - n_c) if p[True] else 0
         for noc, n in ((True, n_noc), (False, n_c)):
-            for targets, est in pack(p[noc], times, n, PARALLEL if noc else PARALLEL_C, cpus, split,
+            for targets, est in pack(p[noc], times, n, parallel if noc else parallel_c, cpus, split,
                                      needs if stage == "late" else None, ready if stage == "late" else None):
                 shards.append({"stage": stage, "noc": noc, "targets": targets, "est_s": round(est)})
     shards.sort(key=lambda s: (s["stage"] != "early", -s["est_s"]))
@@ -172,8 +173,8 @@ def build(lanes, times, count, cpus=None, split=None, late=None, count_late=0, n
         "generated_by": "tools/ci/shards.py",
         "count": count,
         "count_late": count_late,
-        "parallel": PARALLEL,
-        "parallel_c": PARALLEL_C,
+        "parallel": parallel,
+        "parallel_c": parallel_c,
         "shards": [{k: s[k] for k in ("key", "title", "stage", "noc", "est_s", "waits_for", "lanes", "targets")} for s in shards],
         "whole_lanes": jobs,
         # every lane's tests, for a failure's lane in the job summary (tools/ci/failures-by-lane.py)
@@ -193,6 +194,9 @@ def main(argv):
     ap.add_argument("--count-late", type=int, default=0)
     ap.add_argument("--needs", default="", help="`test<TAB>job,job`: the build stage's jobs a test reads (repack.sh)")
     ap.add_argument("--builds", default="", help="tools/ci/builds.json: each build job's ready_s")
+    # A PLATFORM'S OWN MAP (the nightly redesign, 2026-12-08): the tests its runner runs at once (macOS's 7 GB: one)
+    ap.add_argument("--parallel", type=float, default=PARALLEL)
+    ap.add_argument("--parallel-c", type=float, default=PARALLEL_C)
     a = ap.parse_args(argv)
     late = set(open(a.late, encoding="utf-8").read().split()) if a.late else set()
     needs = {}
@@ -207,7 +211,7 @@ def main(argv):
         ready = {g["key"]: float(g.get("ready_s", 0)) for g in b["builds"]}
         ready["product"] = float(b.get("product_ready_s", 0))
     json.dump(build(read_lanes(a.lanes), read_times(a.times), a.count, read_cpus(a.cpus), read_cpus(a.shards), late,
-                    a.count_late, needs, ready), sys.stdout, indent=1, sort_keys=False)
+                    a.count_late, needs, ready, a.parallel, a.parallel_c), sys.stdout, indent=1, sort_keys=False)
     sys.stdout.write("\n")
 
 

@@ -2,6 +2,7 @@
 phase 1). Every lane test in exactly one job; no job's test outside the lanes; a shard that runs with --config=no-c holds
 no test of a lane that reaches a native image; every lane of //gates:lanes is read here. Fix: tools/ci/repack.sh."""
 
+import glob
 import json
 import os
 import sys
@@ -20,6 +21,10 @@ def lines(path):
 
 
 class ShardMap(unittest.TestCase):
+    # the PR map; each platform's own (tools/ci/shards-<platform>.json, the nightly redesign, 2026-12-08) is held to the
+    # same rules by the subclasses made below
+    MAP = "shards.json"
+
     @classmethod
     def setUpClass(cls):
         cls.total = lines(ARGS[0])
@@ -28,7 +33,7 @@ class ShardMap(unittest.TestCase):
         # tools/ci/stage.bzl, as BUILD.bazel passes it: each build job's lane tests that read its pieces, and its pieces
         cls.reads = {k[len("reads:"):]: lines(v) for k, v in pairs if k.startswith("reads:")}
         cls.pieces = {k[len("piece:"):]: v.split(",") for k, v in pairs if k.startswith("piece:")}
-        with open(os.path.join(HERE, "shards.json"), encoding="utf-8") as f:
+        with open(os.path.join(HERE, cls.MAP), encoding="utf-8") as f:
             cls.map = json.load(f)
 
     def jobs(self):
@@ -141,6 +146,12 @@ class Bites(unittest.TestCase):
     def test_the_count_written_is_the_count_asked(self):
         self.assertEqual(3, shards.build({"core": ["//a:x", "//a:y", "//a:z"]}, {}, 3)["count"])
 
+
+# each platform's map, held to every rule the PR map is
+for _path in sorted(glob.glob(os.path.join(HERE, "shards-*.json"))):
+    _name = os.path.basename(_path)
+    globals()["ShardMap_" + _name[len("shards-"):-len(".json")].replace("-", "_")] = type(
+        "ShardMap_" + _name, (ShardMap,), {"MAP": _name})
 
 if __name__ == "__main__":
     unittest.main()

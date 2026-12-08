@@ -12,7 +12,7 @@
 # PR path does: a build stage (`<p>-build`), the shards that read none of it (`<p>-early`), and the shards that do
 # (`<p>`), which here wait for the stage by `needs` -- a waiting job holds no runner, so the night's ~160 jobs cannot
 # starve. The heavy groups wait for the Linux stage and take what it built. Each platform's matrix is capped
-# (`max-parallel`): the night's 45 of the account's ~60 runners, the rest for a PR opened meanwhile. Then `report`
+# (`max-parallel`): its share of NIGHT_SLOTS, one repository variable (75 until the account runs 150 at once). Then `report`
 # writes the night's verdict (tools/ci/night_report.py) -- the red targets of each family, which gate.yml's plan job
 # puts on the PRs until a green night (the user: "Only the failed targets") -- and keeps one issue: opened when the night
 # is red, a comment each red night, closed by a green one.
@@ -54,6 +54,7 @@ jobs:
       actions: read
     outputs:
       run: ${{ steps.decide.outputs.run }}
+      caps: ${{ steps.caps.outputs.caps }}
     steps:
       - id: decide
         env:
@@ -78,11 +79,28 @@ jobs:
           fi
           echo "run=$run" >> "$GITHUB_OUTPUT"
 
+      # THE NIGHT'S SHARE OF THE RUNNERS, ONE NUMBER (the user, 2026-12-08: "design it for 150 and then we scale it down
+      # to 75 for now until we get to 150 ramp"): the repository variable NIGHT_SLOTS (Settings > Secrets and variables >
+      # Actions > Variables; 75 when unset), split over the night's callers in proportion to the jobs each holds, read
+      # from the maps (each platform's stage, tools/ci/builds.json and the product; its early and late shards,
+      # tools/ci/shards-<platform>.json; the heavy and cloud groups). Measured 2026-12-08: the account ran 87 jobs at
+      # once (a 200-job probe, run 48169512281); at NIGHT_SLOTS >= the night's jobs (about 150) nothing queues.
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/ci
+          sparse-checkout-cone-mode: true
+      - id: caps
+        env:
+          SLOTS: ${{ vars.NIGHT_SLOTS || '75' }}
+        run: |
+          set -euo pipefail
+          caps=$(python3 -I tools/ci/night_caps.py "$SLOTS" tools/ci)
+          echo "NIGHT_SLOTS=$SLOTS: $caps"
+          echo "caps=$caps" >> "$GITHUB_OUTPUT"
   # EACH PLATFORM: the build stage, the early shards, the late shards after the stage (needs: a waiting job holds no
-  # runner). The caps keep the night near its 45 runners (NIGHTLY-DESIGN.md §3.1): at the start the stages and early
-  # shards (Linux 11 + 6, ARM 4 + 5, macOS 5 + 4, Windows 4 + 5 = 44), then the late shards (Linux 14, ARM 8, macOS 9,
-  # Windows 8) and the heavy groups (4 + 5). Measured by the trial night (48151257590): with the early shards capped at 2,
-  # Windows' last early shard started 49 minutes in and set the night's length (61.9 min).
+  # runner). Each matrix's cap is its share of NIGHT_SLOTS (the `when` job's `caps`). Measured by the trial night
+  # (48151257590): with the early shards capped at 2, Windows' last early shard started 49 minutes in and set the night's
+  # length (61.9 min).
   linux-build:
     needs: [when]
     if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","all-but-cloud","linux","heavy","cloud"]'), inputs.platforms || 'all') }}
@@ -93,7 +111,7 @@ jobs:
       platform: linux
       mode: builds
       nightly: true
-      max-parallel: 11
+      max-parallel: ${{ fromJSON(needs.when.outputs.caps)['linux-build'] }}
 
   linux-early:
     needs: [when]
@@ -106,7 +124,7 @@ jobs:
       mode: shards
       stage: early
       nightly: true
-      max-parallel: 6
+      max-parallel: ${{ fromJSON(needs.when.outputs.caps)['linux-early'] }}
 
   linux:
     needs: [when, linux-build]
@@ -119,7 +137,7 @@ jobs:
       mode: shards
       stage: late
       nightly: true
-      max-parallel: 14
+      max-parallel: ${{ fromJSON(needs.when.outputs.caps)['linux'] }}
 
   linux-arm-build:
     needs: [when]
@@ -131,7 +149,7 @@ jobs:
       platform: linux-arm
       mode: builds
       nightly: true
-      max-parallel: 4
+      max-parallel: ${{ fromJSON(needs.when.outputs.caps)['linux-arm-build'] }}
 
   linux-arm-early:
     needs: [when]
@@ -144,7 +162,7 @@ jobs:
       mode: shards
       stage: early
       nightly: true
-      max-parallel: 5
+      max-parallel: ${{ fromJSON(needs.when.outputs.caps)['linux-arm-early'] }}
 
   linux-arm:
     needs: [when, linux-arm-build]
@@ -157,7 +175,7 @@ jobs:
       mode: shards
       stage: late
       nightly: true
-      max-parallel: 8
+      max-parallel: ${{ fromJSON(needs.when.outputs.caps)['linux-arm'] }}
 
   macos-build:
     needs: [when]
@@ -170,7 +188,7 @@ jobs:
       mode: builds
       low-memory: true
       nightly: true
-      max-parallel: 5
+      max-parallel: ${{ fromJSON(needs.when.outputs.caps)['macos-build'] }}
 
   macos-early:
     needs: [when]
@@ -184,7 +202,7 @@ jobs:
       stage: early
       low-memory: true
       nightly: true
-      max-parallel: 4
+      max-parallel: ${{ fromJSON(needs.when.outputs.caps)['macos-early'] }}
 
   macos:
     needs: [when, macos-build]
@@ -198,7 +216,7 @@ jobs:
       stage: late
       low-memory: true
       nightly: true
-      max-parallel: 9
+      max-parallel: ${{ fromJSON(needs.when.outputs.caps)['macos'] }}
 
   windows-build:
     needs: [when]
@@ -210,7 +228,7 @@ jobs:
       platform: windows
       mode: builds
       nightly: true
-      max-parallel: 4
+      max-parallel: ${{ fromJSON(needs.when.outputs.caps)['windows-build'] }}
 
   windows-early:
     needs: [when]
@@ -223,7 +241,7 @@ jobs:
       mode: shards
       stage: early
       nightly: true
-      max-parallel: 5
+      max-parallel: ${{ fromJSON(needs.when.outputs.caps)['windows-early'] }}
 
   windows:
     needs: [when, windows-build]
@@ -236,7 +254,7 @@ jobs:
       mode: shards
       stage: late
       nightly: true
-      max-parallel: 8
+      max-parallel: ${{ fromJSON(needs.when.outputs.caps)['windows'] }}
 
   # THE HEAVY GROUPS (gates/BUILD.bazel; heavy_dispatch is by hand only), on Linux x86 (the embedded MariaDB, MySQL,
   # ClickHouse and MongoDB ship x86 builds only), after the Linux stage, whose pieces they take from the remote cache.
@@ -250,9 +268,9 @@ jobs:
       runs-on: ${{ inputs.linux_runner || 'ubuntu-24.04' }}
       platform: linux
       mode: suites
-      suites: heavy_scale,heavy_servers_a,heavy_corpora_b,heavy_reports,heavy_servers_b,heavy_corpora_a,heavy_pct
+      suites: heavy_scale,heavy_scale_postgres,heavy_servers_a,heavy_corpora_b,heavy_reports,heavy_servers_b,heavy_corpora_a,heavy_pct
       nightly: true
-      max-parallel: 4
+      max-parallel: ${{ fromJSON(needs.when.outputs.caps)['heavy'] }}
       # heavy_scale's two measures are `enormous` (an hour each)
       step-timeout: 100
       job-timeout: 120
@@ -270,7 +288,7 @@ jobs:
       mode: suites
       suites: heavy_cloud_snowflake_island,heavy_cloud_snowflake_replay,heavy_cloud_snowflake,heavy_cloud_databricks,heavy_cloud_bigquery
       nightly: true
-      max-parallel: 5
+      max-parallel: ${{ fromJSON(needs.when.outputs.caps)['heavy-cloud'] }}
       # the island's six shards are up to an hour each, at once; a step cut by its timeout is never re-run here
       step-timeout: 100
       job-timeout: 120

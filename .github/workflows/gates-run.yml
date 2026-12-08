@@ -164,6 +164,11 @@ jobs:
             lanes=$(jq -c --argjson all "$all" '[$all[] | select(.key == "product")]
               + [.builds[] | {key, cmd: "build", noc, name, targets: (.targets | join(" "))}]' tools/ci/builds.json)
           elif [ "$MODE" = shards ]; then
+            # A PLATFORM'S OWN MAP (the nightly redesign, 2026-12-08): tools/ci/shards-<platform>.json, packed from that
+            # platform's measured times (macOS runs one test at a time); Linux x86's PR map where it has none
+            map=tools/ci/shards-$PLATFORM.json
+            [ -f "$map" ] || map=tools/ci/shards.json
+            echo "the shard map: $map"
             # THE PR SHARDS (tools/ci/shards.json, packed by measured time by tools/ci/shards.py; //tools/ci:shards_test
             # holds every lane test in exactly one job): the lanes kept whole, then the shards (the product job is the
             # build stage's since 2026-12-08)
@@ -175,7 +180,7 @@ jobs:
               + (if $stage != "early" then [.whole_lanes[] as $w | $all[] | select(.key == $w.key) | . + {waits: (($w.waits_for // []) | join(" "))}] else [] end)
               + [.shards[] | select($stage == "" or .stage == $stage) | {key, title, cmd: "test", noc, targets: (.targets | join(" ")), waits: ((.waits_for // []) | join(" ")),
                   tz: ((.lanes // {}) | has("datacube") or has("ui") or has("warehouse")),
-                  name: ("\(.targets | length) tests, about \(.est_s) s of test time")}]' tools/ci/shards.json)
+                  name: ("\(.targets | length) tests, about \(.est_s) s of test time")}]' "$map")
           elif [ -n "${WANT:-}" ]; then
             lanes=$(printf '%s' "$all" | jq -c --arg w ",$WANT," '[.[] | . as $e | select($w | contains("," + $e.key + ","))]')
           else

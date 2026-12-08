@@ -6,6 +6,7 @@ import os
 import tempfile
 import unittest
 
+import night_caps
 import night_plan
 import night_report
 import nightly_verdict
@@ -170,6 +171,27 @@ class VerdictList(unittest.TestCase):
 
     def test_a_build_error_writes_build(self):
         self.assertEqual((1, ["BUILD"]), self.run_it(1, "ERROR: something\n"))
+
+
+
+class Caps(unittest.TestCase):
+    HERE = os.path.dirname(os.path.abspath(__file__))
+
+    def test_the_maps_give_every_caller_its_jobs(self):
+        size = night_caps.sizes(self.HERE)
+        self.assertEqual({"heavy", "heavy-cloud"} | {p + s for p in night_caps.PLATFORMS for s in ("", "-build", "-early")},
+                         set(size))
+        self.assertTrue(all(v >= 1 for v in size.values()))
+
+    def test_enough_slots_is_every_job_at_once(self):
+        size = night_caps.sizes(self.HERE)
+        self.assertEqual(size, night_caps.caps(sum(size.values()), size))
+
+    def test_fewer_slots_stay_within_them(self):
+        size = night_caps.sizes(self.HERE)
+        got = night_caps.caps(75, size)
+        self.assertLessEqual(sum(got.values()), 75)
+        self.assertTrue(all(1 <= got[k] <= size[k] for k in size))
 
 
 if __name__ == "__main__":

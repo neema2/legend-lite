@@ -54,7 +54,8 @@ def parse(name):
 
 
 def job_targets(key, shards, builds):
-    """What a job runs, by its key: (tests, builds), or None when the key is not a test or build job's."""
+    """What a job runs, by its key: (tests, builds), or None when the key is not a test or build job's. `shards` is the
+    job's platform's map (tools/ci/shards-<platform>.json, or the PR map where a platform has none)."""
     for s in shards.get("shards", []) + shards.get("whole_lanes", []):
         if s["key"] == key:
             return list(s["targets"]), []
@@ -87,7 +88,7 @@ def verdict(jobs, needs, failed, shards, builds, scope="all"):
         if listed and "BUILD" not in listed:
             f["tests"] += listed
             continue
-        own = job_targets(key, shards, builds)
+        own = job_targets(key, shards.get(platform, shards.get("linux", {})) if "linux" in shards else shards, builds)
         # no list: a platform joins whole; a heavy group goes to the issue alone -- its suite holds known-red members
         # and hour-long measures, which a PR's job would run with no known-red list (the audit of 2026-12-08, MUST-FIX 2)
         f["whole"] = True
@@ -161,8 +162,12 @@ def main(argv):
     jobs = jobs.get("jobs", jobs) if isinstance(jobs, dict) else jobs
     with open(needs_path, encoding="utf-8") as f:
         needs = json.load(f)
-    with open(shards_path, encoding="utf-8") as f:
-        shards = json.load(f)
+    # each platform's map beside the PR map (tools/ci/shards-<platform>.json; the nightly redesign, 2026-12-08)
+    shards = {}
+    for p in PLATFORMS:
+        path = os.path.join(os.path.dirname(shards_path), "shards-%s.json" % p)
+        with open(path if os.path.exists(path) else shards_path, encoding="utf-8") as f:
+            shards[p] = json.load(f)
     with open(builds_path, encoding="utf-8") as f:
         builds = json.load(f)
     fams = verdict(jobs, needs, read_failed(failed_dir), shards, builds, scope)
