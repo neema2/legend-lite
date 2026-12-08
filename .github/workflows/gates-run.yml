@@ -515,7 +515,7 @@ jobs:
       # (tools/cloud-lane-credentials.sh: it writes ~/.legendlite/cloud-pct.properties at 0600 and prints no secret).
       # Only the nightly passes the secrets' names here; a PR's run never reaches this step.
       - name: the cloud database's credentials
-        if: startsWith(matrix.lane.key, 'heavy_cloud_')
+        if: startsWith(matrix.lane.key, 'cloud_')
         env:
           DB_AWS_ACCESS_KEY_ID: ${{ secrets.DB_AWS_ACCESS_KEY_ID }}
           DB_AWS_SECRET_ACCESS_KEY: ${{ secrets.DB_AWS_SECRET_ACCESS_KEY }}
@@ -525,7 +525,11 @@ jobs:
           for v in DB_AWS_ACCESS_KEY_ID DB_AWS_SECRET_ACCESS_KEY; do
             if [ -n "${!v:-}" ]; then echo "$v is set"; else echo "::error ::the repository secret $v is not set"; exit 1; fi
           done
-          tools/cloud-lane-credentials.sh "${KEY#heavy_cloud_}" > /dev/null
+          # the database is the key's word after `cloud_` (cloud_snowflake_ts: snowflake; the cloud trial of 2026-12-08,
+          # 48180468834: the whole remainder, snowflake_island, was no database the script knows)
+          db=${KEY#cloud_}
+          db=${db%%_*}
+          tools/cloud-lane-credentials.sh "$db" > /dev/null
           echo "LEGENDLITE_PCT_CLOUD_PROPERTIES=$HOME/.legendlite/cloud-pct.properties" >> "$GITHUB_ENV"
       - name: bazel ${{ matrix.lane.cmd }} ${{ matrix.lane.key }}
         # well under the job's 90 minutes: Bazel hung after its last test 4 times in 21 days (PLAN.md 1.3); a timed-out
