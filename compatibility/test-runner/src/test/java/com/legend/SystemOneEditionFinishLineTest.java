@@ -288,7 +288,7 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
             Map.entry("LL_SQLTEXT_DEBUG", 1),
             Map.entry("LL_STAMP_COUNT", 2),
             Map.entry("LL_TDG_DEBUG", 3),
-            Map.entry("LL_TMP_DEBUG", 4),
+            Map.entry("LL_TMP_DEBUG", 3),   // 4 -> 3 (2026-12-07, census F10b of the goal-1 fallbacks build, a shrink: PlanAllocations.activityOrNone's debug print went with its "no SQL", refused by name)
             Map.entry("LL_TMP_SQL", 1),
             Map.entry("LL_TOL_COUNT", 2),
             Map.entry("MODEL_COMPOSER_DUMP", 1),
