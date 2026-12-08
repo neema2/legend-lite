@@ -117,6 +117,14 @@ target it is pinned, so every later CI run catches a divergence from it.
 benchmark's five columns). Wall-clock time on a shared runner moves by tens of percent from run to run, so a gated
 number is an exact count, a ratio taken within one request, or a ratio against a reference in the same job.
 
+**Where it runs since main's CI clean sheet (merged 2026-12-08, main f671c5f211).** A PR runs the lanes' tests packed
+into shards (`tools/ci/shards.json`), Linux only, and reuses a test's cached result while its inputs are unchanged; the
+nightly runs every lane afresh on Linux, macOS and Windows. So "every CI run" now reads: every PR whose change reaches
+the scorecard's inputs, and every night. The timed test is tagged `exclusive` (no other test runs beside it, as
+datacube's timed browser test is), because its timed rows were pinned from runs where the perf lane had a job of its
+own; a shard runs about 3.5 tests at once. Its two tests were placed in the shard map by hand (the owner's packing
+times are not committed); the next `tools/ci/repack.sh` places them by measured time.
+
 | Row | Metric | How it is measured | Gate | Baseline (main) | After P0 |
 |---|---|---|---|---|---|
 | `arrow.alloc_bytes_per_row` | heap bytes allocated per row | the route called on the test's own thread (Q4 keeps the whole run there), `getCurrentThreadAllocatedBytes`; no product hook | pin + 10% | 1,564 | 1,398 |
@@ -236,11 +244,13 @@ numbers in `docs/GATES.md`, 2026-12-07).** Items 1-6 built; item 7 (the optional
     classified `internal` with its stack trace printed; two LSP `didChange`s on two connections may apply out of
     order (no version check); an `Error` escaping a handler leaves its client waiting (worse before: it killed the one
     thread).
-- Pins that moved looser in P0, each with its dated line: `FixtureWriteCensusTest`'s ceiling 951 -> 952 (the
-  scorecard's one generated relation); one `EdgeOnlyMembersTest.READ_API` entry (`ZstdFrame#writer`, decision 8);
-  six `CodeShapeGuardrailTest` mutable-field entries (the streamed answer's state); one `JavaEvalLedgerTest` funnel
-  register entry (`server/WriteStall.java`, decision 10); the parser-equivalence floor
-  `own_corpus.matched` 3463 -> 3474 (a floor rising, so it tightens: the new tests' Pure models). Each looser pin is
+- Pins that moved looser in P0, each with its dated line: one `EdgeOnlyMembersTest.READ_API` entry
+  (`ZstdFrame#writer`, decision 8); six `CodeShapeGuardrailTest` mutable-field entries (the streamed answer's state);
+  one `JavaEvalLedgerTest` funnel register entry (`server/WriteStall.java`, decision 10). Not loosened since the merge
+  with main f671c5f211 (2026-12-08): `FixtureWriteCensusTest`'s ceiling stays 951 (main's deletion of TsLineSpikeTest's
+  one write made room for the scorecard's one generated relation; the branch's 951 -> 952 is undone); the
+  parser-equivalence floor `own_corpus.matched` rose 3463 -> 3474 on the branch and is 3473 merged with main's 3462 (a
+  floor rising, so it tightens: the new tests' Pure models). Each looser pin is
   proposed by the contributor, awaiting the owner's ruling (AGENTS.md: a guard loosened is the owner's call).
 - Open items found while building it, for the owner:
   1. A request on a kept (in-memory) database holds its session's lock while its answer streams, so a slow or stalled

@@ -67,3 +67,14 @@ chunk), 7 (legend-engine's ARROW_IPC zstd frame states no content size), 8 and 9
   whole answers sent in one piece (a thread held, no database), request bodies read, and
   enough clients stalled at once to hold the pool's threads, each for up to the limit. `stop()` waits for its
   handlers, 10 s at most. Held JSON answers now run concurrently (peak memory up to the pool's size of them).
+- **Merged with main's CI clean sheet (f671c5f211, #166, and b9bc974688, #167; 2026-12-08):** a PR runs the lanes'
+  tests in shards (`tools/ci/shards.json`), Linux only, reusing a cached result while its inputs are unchanged; macOS
+  and Windows run nightly. `perf` joins the shard guard's lanes (`tools/ci/BUILD.bazel`), its two tests placed in the
+  map by hand (the owner's packing times are not committed; no times from main's four recent runs reproduce the map;
+  the next `tools/ci/repack.sh` places them); `//core:arrow_scorecard_test` tagged `exclusive`, as datacube's timed
+  browser test is, so its timed rows are measured alone as when they were pinned. `FixtureWriteCensusTest`'s ceiling
+  back to 951 (main's deletion of TsLineSpikeTest's one write made room for the scorecard's); the parser floor 3473,
+  measured on the merged tree. Measured locally on macOS: //tools/ci:shards_test, //tools/ci:stage_wait_test,
+  //tools/guards:shrink_only_test, :workflows_test and :ci_scripts_test, //core:census,
+  //parser-equivalence:parser_parity, the two scorecard targets; main's `shrink_only.py` against main. **Not measured:** the timed rows in a shard (they
+  gate on Linux x86_64, and a dispatch on the fork runs lanes, not shards).

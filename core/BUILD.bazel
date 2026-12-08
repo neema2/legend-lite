@@ -1289,13 +1289,18 @@ junit_test(
 # THE ARROW SCORECARD (docs/ARROW_DATA_PATH_PLAN_2026_12_06.md section 3; the contributor's request, 2026-12-06: "as
 # part of the plan we should include a mechanism to stress test and measuring the design, so that on each CI, we can
 # undertand if we diverging from the outcomes we setting here"): lite's query/run in Arrow over a generated DuckDB
-# relation, each outcome of the plan a row held to its pin on every run of //gates:perf. Its timed rows gate on Linux
-# x86_64 alone (the test reads the platform), so the lane runs everywhere. The capped heap's row is a target of its own,
-# its heap the cap.
+# relation, each outcome of the plan a row held to its pin whenever //gates:perf runs it (a PR's shards reuse a cached
+# result while its inputs are unchanged; the nightly runs it afresh). Its timed rows gate on Linux x86_64 alone (the test
+# reads the platform), so the lane runs on every platform. The capped heap's row is a target of its own, its heap the cap.
 junit_test(
     name = "arrow_scorecard_test",
     memory_mb = 2048,
     size = "large",
+    # measured alone (Bazel's "exclusive": no other test runs beside it), as datacube's timed browser test is: since
+    # the CI clean sheet (main f671c5f211, 2026-12-08) a PR runs the lanes' tests packed into shards, about 3.5 at once
+    # on a runner's four CPUs, and the timed rows were pinned (P0, 2026-12-08) from runs where the perf lane had its
+    # own job. The heap test's rows count bytes, not time, and share a shard as any test.
+    tags = ["exclusive"],
     select = ["--select-class=com.legend.server.ArrowScorecardTest"],
     visibility = ["//gates:__pkg__"],
     runtime_deps = [

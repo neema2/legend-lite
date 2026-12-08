@@ -380,7 +380,8 @@ test_suite(
 )
 
 # the Arrow scorecard (docs/ARROW_DATA_PATH_PLAN_2026_12_06.md section 3, 2026-12-07): every outcome of the Arrow data
-# path held to its pin on every push; the timed rows gated on Linux x86_64 alone, by the test itself
+# path held to its pin (a PR runs it in its shards, the nightly on every platform); the timed rows gated on Linux x86_64
+# alone, by the test itself
 test_suite(
     name = "perf",
     tests = [
