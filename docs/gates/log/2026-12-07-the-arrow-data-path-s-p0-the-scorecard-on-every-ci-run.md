@@ -55,4 +55,12 @@ chunk), 7 (legend-engine's ARROW_IPC zstd frame states no content size), 8 and 9
   streams, so a slow client holds that database for every other request; since decision 9 (proposed by the
   contributor, 2026-12-07, "Lock-wait timeout") the requests queued behind it are refused by name after 30 s
   (`KeptSessionWaitTest`), but each holds a pool thread for those 30 s and the pool's queue is unbounded, so about
-  eight such requests within 30 s still fill the pool (the owner's review, 2026-12-07). Held JSON answers now run concurrently (peak memory up to the pool's size of them).
+  eight such requests within 30 s still fill the pool (the owner's review, 2026-12-07). Since decision 10 (proposed by
+  the contributor, 2026-12-07, "20 sec, but make it parameterized") a streamed answer's write that makes no progress
+  for `--write-stall SECONDS` (20 by default) is cut, so a stalled client lets its database go within 20 s, and the
+  requests queued behind it take it (`server.WriteStall`; `WriteStallTest`, at half a second: a client that stops
+  reading is cut, its lock taken by the next request, no terminal chunk; one that reads slowly is not cut). A spike on
+  JDK 25's server first: the blocked write ended 8 ms after the interrupt that cut it, and the pool thread served the
+  next request. Not covered: whole answers sent in one piece (a thread held, no database), request bodies read, and
+  enough clients stalled at once to hold the pool's threads, each for up to the limit. `stop()` waits for its
+  handlers, 10 s at most. Held JSON answers now run concurrently (peak memory up to the pool's size of them).

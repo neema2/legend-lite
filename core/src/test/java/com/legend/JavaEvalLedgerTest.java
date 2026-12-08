@@ -1376,6 +1376,11 @@ class JavaEvalLedgerTest {
                             // heard by the server, which owns the file -- a JSON line of the texts it was given, nothing
                             // computed
                             "QueryLog.java",
+                            // 2026-12-07, the Arrow data path's P0, decision 10 (proposed by the contributor, awaiting
+                            // the owner's ruling; found by the owner's review of the pull request): a streamed answer's
+                            // socket writes timed, and one that makes no progress for --write-stall cut by interrupting
+                            // its writer inside that write -- transport only: no connection, no JDBC, no value computed
+                            "WriteStall.java",
                             // 2026-11-18, K2's server half (the user's ruling "Product root, edge opt-in"): the hook a
                             // module implements to offer the server a mount by its engine's name -- signatures only,
                             // no connection, no JDBC, no value computed (pinned in HookRulingTest)

@@ -1,12 +1,12 @@
 # The Arrow data path: the implementation plan (DRAFT, 2026-12-06)
 
 > **Status: DRAFT for the owner's review; P0 built on the branch. Proposed by the contributor (2026-12-07), each
-> awaiting the owner's ruling (the owner's review of the pull request, 2026-12-07): decisions 2, 4, 7, 8 and 9 (section
-> 5) and the pins P0 moved looser (section 4, P0 as built); the others are asked before the phase that needs each.** In
-> this file "the owner" is the repository's owner, whom AGENTS.md calls "the user", and "the contributor" is who asked
-> for the plan; a choice the contributor made is PROPOSED until the owner rules it. The contributor, 2026-12-06: "we
-> recently created a document on doing byte stream end to end in arrow format to minimize copies in memory and CPU
-> transforming values. Can we start putting a plan to implement this?"
+> awaiting the owner's ruling (the owner's review of the pull request, 2026-12-07): decisions 2, 4, 7, 8, 9 and 10
+> (section 5) and the pins P0 moved looser (section 4, P0 as built); the others are asked before the phase that needs
+> each.** In this file "the owner" is the repository's owner, whom AGENTS.md calls "the user", and "the contributor" is
+> who asked for the plan; a choice the contributor made is PROPOSED until the owner rules it. The contributor,
+> 2026-12-06: "we recently created a document on doing byte stream end to end in arrow format to minimize copies in
+> memory and CPU transforming values. Can we start putting a plan to implement this?"
 >
 > The design is the Claude Doc **"Legend Lite: Arrow end-to-end data path"**
 > (https://claude.ai/artifact/KTYzYKBBUWs4KAaCXBCvo3, 2026-12-06). This file turns it into builds and checks it against
@@ -238,7 +238,8 @@ numbers in `docs/GATES.md`, 2026-12-07).** Items 1-6 built; item 7 (the optional
     thread).
 - Pins that moved looser in P0, each with its dated line: `FixtureWriteCensusTest`'s ceiling 951 -> 952 (the
   scorecard's one generated relation); one `EdgeOnlyMembersTest.READ_API` entry (`ZstdFrame#writer`, decision 8);
-  six `CodeShapeGuardrailTest` mutable-field entries (the streamed answer's state); the parser-equivalence floor
+  six `CodeShapeGuardrailTest` mutable-field entries (the streamed answer's state); one `JavaEvalLedgerTest` funnel
+  register entry (`server/WriteStall.java`, decision 10); the parser-equivalence floor
   `own_corpus.matched` 3463 -> 3474 (a floor rising, so it tightens: the new tests' Pure models). Each looser pin is
   proposed by the contributor, awaiting the owner's ruling (AGENTS.md: a guard loosened is the owner's call).
 - Open items found while building it, for the owner:
@@ -250,8 +251,18 @@ numbers in `docs/GATES.md`, 2026-12-07).** Items 1-6 built; item 7 (the optional
      a "busy" kind (503) would be a change of lite's API spec, not made here. The handle store's wait for a database
      being opened (`HandleStore`) is still unbounded; an opening is bounded by its connection's own timeouts.
   3. The JDK server has no response timeout by default (`sun.net.httpserver.ServerConfig`, `DEFAULT_MAX_RSP_TIME = -1`,
-     "forever"; the property `sun.net.httpserver.maxRspTime` sets one), so a client that stops reading holds its
-     thread, and with item 1 its database.
+     "forever"; the property `sun.net.httpserver.maxRspTime` caps a whole response, a long download's too), so a
+     client that stops reading held its thread, and with item 1 its database. Bounded since decision 10 (proposed by
+     the contributor 2026-12-07, awaiting the owner's ruling; found by the owner's review of the pull request): a
+     streamed answer's write that makes no progress for `--write-stall SECONDS` (20 by default) is cut
+     (`server.WriteStall`: the writing thread interrupted inside that write, which closes the connection; the run
+     unwinds and lets its database go; no terminal chunk). Writes are timed in 64 KiB pieces, so a client that reads
+     slowly is never cut. A spike on JDK 25's server measured it first: the blocked write ended 8 ms after the
+     interrupt, and the pool thread served the next request (`WriteStallTest` holds both). Not covered: a whole answer
+     sent in one piece (written after its run let its database go: a thread held, no database), a request body read
+     from its client, and enough clients stalled at once to hold the pool's threads, each for up to the limit. A
+     bounded queue that answers 503 when the pool is full would change lite's API spec: the owner's to rule, not built.
+     `stop()` now waits for its handlers, 10 s at most (the review's minor finding).
   4. The answers still held whole (every JSON answer, `query/run`'s and pure/v1's) now run up to the pool's size at
      once, where the one thread held one at a time: peak memory is a held answer times the pool. Until JSON streams, a
      bound on concurrent held answers would cap it.
@@ -347,6 +358,7 @@ rules out); no float64 column for a decimal slot.
 | 7 | legend-engine's `ARROW_IPC` frame header drops its content size (upstream's frame has none) | **PROPOSED 2026-12-07, awaiting the owner's ruling** (the contributor chose "Yes, drop the size"): the IPC inside is unchanged, and the header then matches upstream's shape. As built it covers the hosts' Arrow answer too (`HostAnswers.arrowAnswer` through `ZstdFrame.of`); pyarrow reads the new frame (`//core:arrow_writer_test`'s judge), the browser's fzstd is not tested on it | P0 item 5 |
 | 8 | `LiteV1Api.Response`, the type a streamed route writes to: the server's response and the held answer implement it, so it varies by host, not by audience (by AGENTS.md's letter, an abstract class whose implementation differs could read as a hook; the guard counts only types the edge implements); and `ZstdFrame#writer` pinned in `EdgeOnlyMembersTest.READ_API` beside `ZstdFrame#of`'s ruling | **PROPOSED 2026-12-07, awaiting the owner's ruling** (the contributor chose "Accept both"): `Response` is the host's transport, not a hook; `ZstdFrame#writer` a product API the edge reads | landing P0 |
 | 9 | A kept (in-memory) database's lock held while its answer streams; no lock-wait or response timeouts; held JSON answers now concurrent (P0 as built, open items 1-4) | **PROPOSED 2026-12-07, awaiting the owner's ruling** (the contributor chose "Lock-wait timeout"): a request that cannot take a kept database, or the system catalog's turn, within 30 s is refused by name (`Sessions.LOCK_WAIT_SECONDS`), so the requests queued behind a stalled client free their threads; no response timeout (the JDK's caps the whole response, which would cut a long download) | landing P0 |
+| 10 | How long a streamed answer's client may accept no bytes before the answer is cut (the owner's review of the pull request, 2026-12-07: "a client that stops reading holds that project's database indefinitely") | **PROPOSED 2026-12-07, awaiting the owner's ruling** (the contributor chose "the recommended options of 20 sec, but make it parameterized"): 20 s by default, the server's `--write-stall SECONDS`; under the 30 s a request waits for a kept database, so the requests queued behind a stalled client take it once it is cut (`server.WriteStall`, `WriteStallTest`) | landing P0 |
 
 ## 6. Guard edits this plan expects (each a dated row; who may move it)
 

@@ -1,0 +1,205 @@
+// Copyright 2026 Legend Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package com.legend.server;
+
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.InetSocketAddress;
+import java.net.Socket;
+import java.net.SocketTimeoutException;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.ReentrantLock;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * A STREAMED ANSWER WHOSE CLIENT STOPS READING IS CUT ({@link WriteStall}; decision 10 of
+ * docs/ARROW_DATA_PATH_PLAN_2026_12_06.md, proposed by the contributor 2026-12-07, awaiting the owner's ruling; the
+ * owner's review of the pull request, 2026-12-07: "a client that stops reading holds that project's database
+ * indefinitely"), over a real socket, the limit half a second here. A module mounted on the server stands for a run on
+ * a kept database: it holds a lock while it writes its answer, as a run holds its kept database ({@code exec.Sessions}),
+ * and lets it go when its write fails, as a run does. A client that stops reading is cut, the lock let go and taken by
+ * the next request, the cut answer ending with no terminal chunk (decision 4); a client that reads slowly, but reads,
+ * is never cut. That a run on a kept database lets it go when its sink fails is the run's own, held by the exec tests;
+ * a kept database's answer large enough to fill a socket's buffers (Linux's loopback autotunes to 4 MB) is not built
+ * here.
+ */
+final class WriteStallTest {
+
+    private static final Duration LIMIT = Duration.ofMillis(500);
+
+    /** The database a run holds while its answer is written. */
+    private static final ReentrantLock DATABASE = new ReentrantLock();
+
+    /** How the endless answer's write ended. */
+    private static final CompletableFuture<String> ENDED = new CompletableFuture<>();
+
+    private static LegendHttpServer server;
+
+    /** {@code /test/endless}: the database held, and written until a write fails. */
+    private static final LegendHttpServer.Routes ENDLESS = route("/test/endless", Long.MAX_VALUE);
+
+    /** {@code /test/sized}: the database held, and 8 MB written. */
+    private static final LegendHttpServer.Routes SIZED = route("/test/sized", 8L << 20);
+
+    private static LegendHttpServer.Routes route(String prefix, long size) {
+        return new LegendHttpServer.Routes() {
+            @Override
+            public String prefix() {
+                return prefix;
+            }
+
+            @Override
+            public LiteV1Api.Answer answer(String method, String path, String rawQuery, String body,
+                    LiteV1Api.Response response) throws IOException {
+                try {
+                    if (!DATABASE.tryLock(5, TimeUnit.SECONDS)) {
+                        return new LiteV1Api.Answer(503, "the database is busy");
+                    }
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    return new LiteV1Api.Answer(500, "interrupted");
+                }
+                try {
+                    OutputStream out = response.open("application/octet-stream", Map.of());
+                    byte[] piece = new byte[16 * 1024];
+                    for (long sent = 0; sent < size; sent += piece.length) {
+                        out.write(piece, 0, (int) Math.min(piece.length, size - sent));
+                    }
+                    return LiteV1Api.Answer.written();
+                } catch (IOException e) {
+                    if (size == Long.MAX_VALUE) {
+                        ENDED.complete(e.getMessage() + "; interrupted after: " + Thread.currentThread().isInterrupted());
+                    }
+                    throw e;
+                } finally {
+                    DATABASE.unlock();
+                }
+            }
+        };
+    }
+
+    @BeforeAll
+    static void start() throws IOException {
+        server = new LegendHttpServer(0, java.net.InetAddress.getLoopbackAddress(), LegendHttpServer.Origins.LOOPBACK,
+                null, LegendHttpServer.NO_SOURCES, context -> List.of(ENDLESS, SIZED), LIMIT);
+        server.start();
+    }
+
+    @AfterAll
+    static void stop() {
+        server.stop();
+    }
+
+    /** A client whose socket holds little, so a server writing to one that does not read blocks soon. */
+    private static Socket client(String path) throws IOException {
+        Socket s = new Socket();
+        s.setReceiveBufferSize(4096);
+        s.connect(new InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), server.getPort()));
+        s.getOutputStream().write(("POST " + path + " HTTP/1.1\r\nHost: localhost\r\nContent-Length: 0\r\n"
+                + "Connection: close\r\n\r\n").getBytes(StandardCharsets.US_ASCII));
+        return s;
+    }
+
+    /** Whether {@code bytes} end with a chunked body's terminal chunk. */
+    private static boolean terminated(byte[] bytes) {
+        String tail = new String(bytes, Math.max(0, bytes.length - 5), Math.min(5, bytes.length),
+                StandardCharsets.ISO_8859_1);
+        return tail.equals("0\r\n\r\n");
+    }
+
+    @Test
+    @DisplayName("a client that stops reading is cut: its database let go and taken by the next request, no terminal chunk")
+    void aClientThatStopsReadingIsCut() throws Exception {
+        try (Socket stalled = client("/test/endless")) {
+            InputStream in = stalled.getInputStream();
+            byte[] some = new byte[256 * 1024];
+            int read = 0;
+            while (read < some.length) {
+                int n = in.read(some, read, some.length - read);
+                assertTrue(n > 0, "the answer started");
+                read += n;
+            }
+            // the client reads no more: the server's write blocks, and is cut after the limit
+            String ended = ENDED.get(15, TimeUnit.SECONDS);
+            assertTrue(ended.contains("the client accepted no bytes for 500 ms"), ended);
+            assertTrue(ended.endsWith("interrupted after: false"), "the interrupt is the write's alone: " + ended);
+
+            // the database is the next request's
+            Http.Response next = Http.post(server.getPort(), "/test/sized", "", null);
+            assertEquals(200, next.status(), next.text());
+            assertTrue(next.complete());
+            assertEquals(8L << 20, next.length());
+
+            // the cut answer: the connection closed, with no terminal chunk
+            stalled.setSoTimeout(10_000);
+            ByteArrayOutputStream rest = new ByteArrayOutputStream();
+            byte[] buf = new byte[64 * 1024];
+            try {
+                for (int n; (n = in.read(buf)) >= 0; ) {
+                    rest.write(buf, 0, n);
+                }
+            } catch (SocketTimeoutException e) {
+                throw new AssertionError("the cut answer's connection was left open", e);
+            } catch (IOException reset) {
+                // a reset is a close too
+            }
+            assertFalse(terminated(rest.toByteArray()), "a cut answer never reads as whole");
+        }
+    }
+
+    @Test
+    @DisplayName("--write-stall: 20 s unless named; a value that is no positive whole number of seconds refused by name")
+    void theLimitIsASetting() {
+        assertEquals(Duration.ofSeconds(20), WriteStall.of(null));
+        assertEquals(Duration.ofSeconds(7), WriteStall.of("7"));
+        var notANumber = org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                () -> WriteStall.of("soon"));
+        assertTrue(notANumber.getMessage().contains("--write-stall takes a whole number of seconds"),
+                notANumber.getMessage());
+        var zero = org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                () -> new WriteStall(WriteStall.of("0")));
+        assertTrue(zero.getMessage().contains("--write-stall must be a positive number of seconds"), zero.getMessage());
+        assertTrue(LegendHttpServer.USAGE.contains("--write-stall SECONDS"), LegendHttpServer.USAGE);
+    }
+
+    @Test
+    @DisplayName("a client that reads slowly, but reads, is never cut")
+    void aClientThatReadsSlowlyIsNotCut() throws Exception {
+        try (Socket slow = client("/test/sized")) {
+            InputStream in = slow.getInputStream();
+            slow.setSoTimeout(30_000);
+            ByteArrayOutputStream all = new ByteArrayOutputStream();
+            byte[] buf = new byte[64 * 1024];
+            long pauses = 0;
+            for (int n; (n = in.read(buf)) >= 0; ) {
+                all.write(buf, 0, n);
+                // about 64 KiB every 20 ms: the 8 MB take seconds, many times the limit, each write progressing
+                if (all.size() / (64 * 1024) > pauses) {
+                    pauses++;
+                    Thread.sleep(20);
+                }
+            }
+            byte[] bytes = all.toByteArray();
+            String head = new String(bytes, 0, Math.min(bytes.length, 200), StandardCharsets.ISO_8859_1);
+            assertTrue(head.startsWith("HTTP/1.1 200"), head);
+            assertTrue(terminated(bytes), "the whole answer, its terminal chunk sent");
+            assertTrue(bytes.length > 8L << 20, "every byte: " + bytes.length);
+        }
+    }
+}

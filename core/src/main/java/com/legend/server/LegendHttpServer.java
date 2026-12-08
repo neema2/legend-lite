@@ -66,6 +66,14 @@ public class LegendHttpServer {
             Math.max(8, 2 * Runtime.getRuntime().availableProcessors()),
             Thread.ofPlatform().name("legend-http-", 0).daemon(true).factory());
 
+    /** How long a handler {@link #stop} waits for, once interrupted: one inside a native driver's call may not hear the
+     *  interrupt (the owner's review of the pull request, 2026-12-07: it kept its database after stop returned). */
+    private static final long STOP_WAIT_SECONDS = 10;
+
+    /** A streamed answer whose client stops reading is cut ({@link WriteStall}: decision 10, proposed by the
+     *  contributor 2026-12-07, awaiting the owner's ruling). */
+    private final WriteStall stall;
+
     /**
      * A module of routes the server mounts beside lite's own (phase D's D1.0b, 2026-11-12): everything under its
      * {@link #prefix}, answered by {@link #answer}. Lite's own server mounts none; the shipped binary's root, the edge's
@@ -126,6 +134,16 @@ public class LegendHttpServer {
      *  modules beside lite's own routes. */
     public LegendHttpServer(int port, java.net.InetAddress bind, Origins origins,
             java.nio.file.@com.legend.base.Nullable Path queryStore, String sources, Mount mount) throws IOException {
+        this(port, bind, origins, queryStore, sources, mount, WriteStall.DEFAULT);
+    }
+
+    /** {@link #LegendHttpServer(int, java.net.InetAddress, Origins, java.nio.file.Path, String, Mount)}, a streamed
+     *  answer cut once its client has accepted no bytes for {@code writeStall} ({@code --write-stall SECONDS};
+     *  {@link WriteStall}). */
+    public LegendHttpServer(int port, java.net.InetAddress bind, Origins origins,
+            java.nio.file.@com.legend.base.Nullable Path queryStore, String sources, Mount mount,
+            java.time.Duration writeStall) throws IOException {
+        this.stall = new WriteStall(writeStall);
         // the folders validated once, where the server starts: a folder that is none refuses the start, never every
         // query after it (the A delta audit's 5, 2026-11-11)
         validateSources(sources);
@@ -139,7 +157,7 @@ public class LegendHttpServer {
                 : new SavedCubes(new FileCubeRecords(queryStore.resolve("dataCube")), System::currentTimeMillis);
         setupRoutes();
         for (Routes module : mount.routes(new Context(sources, this.queryStore, this.cubeStore))) {
-            route(module.prefix(), new ModuleHandler(module));
+            route(module.prefix(), new ModuleHandler(module, stall));
         }
     }
 
@@ -199,13 +217,14 @@ public class LegendHttpServer {
         // lite's own API, v1 (lite's API v1 spec §2, 2026-11-17): one POST per operation, /api/lite/v1/<operation>
         // (LiteV1Api.route); legend-engine's pure/v1 routes are the edge's module, mounted by the shipped binary's root
         // (phase D's D1.0b, 2026-11-12; spec §6)
-        route("/api/lite/v1/", new LiteHandler(liteRunner));
+        route("/api/lite/v1/", new LiteHandler(liteRunner, stall));
         // the saved queries and DataCube's saved pages at lite's own route, queries/ (spec §2 and §7: the same store and
         // the same records; the orchestrator's ruling of 2026-11-12: the store is the product's, legend-engine's
         // /api/pure/v1/query the edge's adapter over it)
-        route("/api/lite/v1/queries", new ModuleHandler(storeRoutes("/api/lite/v1/queries", queryStore, cubeStore)));
+        route("/api/lite/v1/queries", new ModuleHandler(storeRoutes("/api/lite/v1/queries", queryStore, cubeStore),
+                stall));
         // the current user, the store's (spec §2's user; the orchestrator's Q-b ruling of 2026-11-17)
-        route("/api/lite/v1/user", new ModuleHandler(USER));
+        route("/api/lite/v1/user", new ModuleHandler(USER, stall));
         route("/engine/diagram", new DiagramHandler());
 
         // Health check
@@ -350,9 +369,11 @@ public class LegendHttpServer {
      *  sent with its headers (none for a 204). */
     private static final class ModuleHandler implements HttpHandler {
         private final Routes module;
+        private final WriteStall stall;
 
-        ModuleHandler(Routes module) {
+        ModuleHandler(Routes module, WriteStall stall) {
             this.module = module;
+            this.stall = stall;
         }
 
         @Override
@@ -371,7 +392,7 @@ public class LegendHttpServer {
             // decodes its own segments (SavedQueries' and SavedCubes' ids), so an encoded "../" stays one segment, a
             // refused id (#81's saved-pages test); the DECODED path for every other module, as pure/v1's handler read it
             // (the D part 1 audit's nit, 2026-11-15: a percent-encoded pure/v1 path 404ed)
-            LiteV1Api.Response response = Streamed.of(exchange);
+            LiteV1Api.Response response = Streamed.of(exchange, stall);
             LiteV1Api.Answer answer = module.answer(exchange.getRequestMethod(), module.rawPath()
                     ? exchange.getRequestURI().getRawPath() : exchange.getRequestURI().getPath(),
                     exchange.getRequestURI().getRawQuery(), body, response);
@@ -439,10 +460,12 @@ public class LegendHttpServer {
         static final int HELD = 64 * 1024;
 
         private final HttpExchange exchange;
+        private final WriteStall stall;
         private @com.legend.base.Nullable Body body;
 
-        Streamed(HttpExchange exchange) {
+        Streamed(HttpExchange exchange, WriteStall stall) {
             this.exchange = exchange;
+            this.stall = stall;
         }
 
         /**
@@ -452,9 +475,9 @@ public class LegendHttpServer {
          * default, would hand its own client the part as the whole). Held whole, it goes with its length, as every
          * answer went before P0.
          */
-        static LiteV1Api.Response of(HttpExchange exchange) {
+        static LiteV1Api.Response of(HttpExchange exchange, WriteStall stall) {
             return "HTTP/1.0".equalsIgnoreCase(exchange.getProtocol()) ? new LiteV1Api.Buffered()
-                    : new Streamed(exchange);
+                    : new Streamed(exchange, stall);
         }
 
         @Override
@@ -462,7 +485,7 @@ public class LegendHttpServer {
             if (body != null) {
                 throw new IllegalStateException("an answer's body is opened once");
             }
-            body = new Body(exchange, contentType, headers);
+            body = new Body(exchange, contentType, headers, stall);
             return body;
         }
 
@@ -485,15 +508,17 @@ public class LegendHttpServer {
         private final HttpExchange exchange;
         private final String contentType;
         private final java.util.Map<String, String> headers;
+        private final WriteStall stall;
         private final byte[] held = new byte[Streamed.HELD];
         private int count;
         /** The exchange's body, once the answer has gone. */
         private @com.legend.base.Nullable OutputStream raw;
 
-        Body(HttpExchange exchange, String contentType, java.util.Map<String, String> headers) {
+        Body(HttpExchange exchange, String contentType, java.util.Map<String, String> headers, WriteStall stall) {
             this.exchange = exchange;
             this.contentType = contentType;
             this.headers = headers;
+            this.stall = stall;
         }
 
         @Override
@@ -545,7 +570,8 @@ public class LegendHttpServer {
             exchange.getResponseHeaders().add("Content-Type", contentType);
             headers.forEach((k, v) -> exchange.getResponseHeaders().add(k, v));
             exchange.sendResponseHeaders(200, length);
-            raw = exchange.getResponseBody();
+            // each write timed: a client that stops reading is cut (WriteStall), so the run lets its database go
+            raw = stall.watched(exchange.getResponseBody());
             return raw;
         }
     }
@@ -557,9 +583,11 @@ public class LegendHttpServer {
      */
     private static final class LiteHandler implements HttpHandler {
         private final LiteV1Planning.Runner runner;
+        private final WriteStall stall;
 
-        LiteHandler(LiteV1Planning.Runner runner) {
+        LiteHandler(LiteV1Planning.Runner runner, WriteStall stall) {
             this.runner = runner;
+            this.stall = stall;
         }
 
         @Override
@@ -576,7 +604,7 @@ public class LegendHttpServer {
             }
             String path = exchange.getRequestURI().getPath();
             // a streamed answer (query/run's Arrow) written to the response as the run makes it
-            LiteV1Api.Response response = Streamed.of(exchange);
+            LiteV1Api.Response response = Streamed.of(exchange, stall);
             LiteV1Api.Answer answer = "POST".equals(exchange.getRequestMethod())
                     ? LiteV1Api.route(path, body, runner, LiteV1Api.Models.COMPILED, response)
                     : LiteV1Api.refuse(LiteV1Api.Kind.REQUEST, "lite's operations take POST, not "
@@ -704,7 +732,8 @@ public class LegendHttpServer {
 
     /** The server's command line, its {@code --help}. */
     static final String USAGE = """
-            legend-lite server: [PORT] [--query-store DIR] [--sources DIR]... [--engine NAME] [--query-log FILE] [--help]
+            legend-lite server: [PORT] [--query-store DIR] [--sources DIR]... [--engine NAME] [--query-log FILE]
+                                [--write-stall SECONDS] [--help]
               PORT                the port to listen on (or $PORT; 8080 by default)
               --query-store DIR   the saved queries' directory (DataCube's saved pages in DIR/dataCube)
               --sources DIR       a folder a model's file: sources may read, repeatable (or $LEGEND_LITE_SOURCE_DIRS,
@@ -715,6 +744,9 @@ public class LegendHttpServer {
               --query-log FILE    append one JSON line per query the server plans from text to FILE: its model, its
                                   query and its runtime's name, as written (a secret written into a model's text is
                                   in the file: a file the server makes is its owner's alone); none by default
+              --write-stall SECONDS  cut a streamed answer whose client has accepted no bytes for SECONDS, so its run
+                                  lets its database go (20 by default; keep it under the 30 s a request waits for a
+                                  kept database, or the requests queued behind a stalled client are refused first)
             Environment: LEGEND_LITE_BIND (the listen address, loopback by default), LEGEND_LITE_ALLOWED_ORIGINS (the
             pages beside loopback that may call it), LEGEND_LITE_SOURCE_DIRS (as
             --sources).""";
@@ -754,13 +786,22 @@ public class LegendHttpServer {
 
     public void start() {
         server.setExecutor(handlers);
+        stall.start();
         server.start();
         System.out.println("Legend HTTP server started on port " + server.getAddress().getPort());
     }
 
+    /** Stopped: its connections closed, its handlers interrupted and waited for, {@link #STOP_WAIT_SECONDS} at most (a
+     *  handler inside a native driver's call may not hear the interrupt; it then runs on, holding its database). */
     public void stop() {
         server.stop(0);
+        stall.stop();
         handlers.shutdownNow();
+        try {
+            handlers.awaitTermination(STOP_WAIT_SECONDS, java.util.concurrent.TimeUnit.SECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
     }
 
     public int getPort() {
@@ -831,6 +872,7 @@ public class LegendHttpServer {
         // arguments: [port] [--query-store DIR] (the saved-query store's directory) [--sources DIR]... (the folders
         // a model's file: sources may read) [--help]
         java.nio.file.Path queryStore = null;
+        String writeStall = null;
         for (int i = 0; i < args.length; i++) {
             if ("--help".equals(args[i]) || "-h".equals(args[i])) {
                 System.out.println(USAGE);
@@ -842,6 +884,11 @@ public class LegendHttpServer {
                 i++;   // read by main (engineOf), which chose the module to mount
             } else if ("--sources".equals(args[i]) && i + 1 < args.length) {
                 i++;   // read by sources(args, ...) below
+            } else if ("--write-stall".equals(args[i]) && i + 1 < args.length) {
+                // how long a streamed answer's client may accept no bytes before it is cut (WriteStall; decision 10,
+                // proposed by the contributor 2026-12-07, awaiting the owner's ruling); read where the server is made,
+                // a value that is not a positive whole number refusing the start by name
+                writeStall = args[++i];
             } else if ("--query-log".equals(args[i]) && i + 1 < args.length) {
                 // the query log (step 9's S11, 2026-11-30): the planner's typed observer heard by the server, which
                 // owns the file; off unless named
@@ -875,9 +922,11 @@ public class LegendHttpServer {
         LegendHttpServer server;
         try {
             server = new LegendHttpServer(port, address,
-                    Origins.fromEnv(System.getenv("LEGEND_LITE_ALLOWED_ORIGINS")), queryStore, sources, mount);
+                    Origins.fromEnv(System.getenv("LEGEND_LITE_ALLOWED_ORIGINS")), queryStore, sources, mount,
+                    WriteStall.of(writeStall));
         } catch (IllegalArgumentException refused) {
-            // a startup setting that names no folder: refused by name, the server not started
+            // a startup setting that names no folder, or a --write-stall that is no positive whole number of seconds:
+            // refused by name, the server not started
             System.err.println("ERROR: " + refused.getMessage());
             System.exit(2);
             return;
