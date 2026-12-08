@@ -164,9 +164,9 @@ jobs:
       # the runner image's version (GitHub rotates images run to run, so such a key almost never matched twice), and
       # the separator is '=' so one platform's prefix cannot match another's (linux matched linux-arm once). Not
       # cached: build outputs (GitHub keeps 10 GB per repository), and the test pools' jars (the product job saves
-      # right after the product build, before its analysis of //... fetches every pool: that cache was 19 GB). Every
-      # lane restores the entry; only the product job saves it, since actions/cache never adds to an existing key.
-      # linux-arm has no product job, so its jobs save their pools' entries (below). What is saved is the downloads folder
+      # right after the product build, before its analysis of //... fetches every pool: that cache was 19 GB). Only the
+      # product job restores and saves the entry since 2026-12-07 (the test jobs fetch through BuildBuddy, below); a key
+      # is saved once, since actions/cache never adds to an existing key. What is saved is the downloads folder
       # itself, `content_addressable/`, and not `contents/` beside it: Bazel 9's repo contents cache, the UNPACKED
       # repositories (13 of Linux's 16 GB in L1c's run, evidence §10). A negated pattern (`!~/.cache/bazel-repo/contents`)
       # was tried first and saved everything (L1e's warm run: Linux 6.28 GB again, evidence §11): `path` matches entries,
@@ -180,25 +180,11 @@ jobs:
       # ClickHouse, Trino, MongoDB, Postgres, the browsers, the jars) -- so a new pin makes a new entry. The key missed
       # six of those .bzl files until then. One list, read by the restore and both saves below;
       # //tools/guards:ci_policy_test holds that every tools/**/*.bzl with a sha256 is in it.
-      # ONE DOWNLOADS CACHE PER KIND OF JOB (the CI clean sheet, 2026-12-07): the product job's (no suffix, which
-      # pages.yml and engine-verdict.yml read too), the no-C test jobs' (-tests-noc) and the C test jobs' (-tests-c;
-      # named so after a first design whose entries, saved by whichever shard finished first, were incomplete). Measured: a
-      # DataCube shard whose every test was answered from the cache still fetched about 4 GB inside Bazel -- the npm
-      # packages, node and the browser -- that the product's entry never held. A pool with no entry starts from the
-      # product's (restore-keys below); its first job to finish saves the pool's.
       - name: the pins' hash
         id: pins
-        env:
-          # (not `key == 'product' && '' || ...`: an empty string is false in GitHub's expressions, so the product job fell
-          # through to the C pool's entry -- the trial of 2026-12-07)
-          POOL: ${{ matrix.lane.key != 'product' && (matrix.lane.noc && '-tests-noc' || '-tests-c') || '' }}
         run: |
           hash="${{ hashFiles('MODULE.bazel', 'MODULE.bazel.lock', 'maven_*_install.json', '.bazelversion', '**/pnpm-lock.yaml', 'tools/python/requirements_lock.txt', 'tools/deps/jars*.bzl', 'tools/browser/extensions.bzl', 'tools/clickhouse/*.bzl', 'tools/mariadb/*.bzl', 'tools/mongodb/*.bzl', 'tools/mysql/*.bzl', 'tools/postgres/*.bzl', 'tools/trino/*.bzl') }}"
-          {
-            echo "pool=$POOL"
-            echo "hash=$hash"
-            echo "key=bazel-repo-${{ inputs.platform }}$POOL=$hash"
-          } >> "$GITHUB_OUTPUT"
+          echo "key=bazel-repo-${{ inputs.platform }}=$hash" >> "$GITHUB_OUTPUT"
       # THE BAZEL BINARY (step 0): bazelisk fetches Bazel itself from GitHub's releases on every job, one download a
       # job that failed once in 21 days (PLAN.md section 1.3). Cached by .bazelversion, in one folder on every platform.
       - name: the Bazel binary's folder
@@ -212,14 +198,19 @@ jobs:
         with:
           path: ~/.cache/bazelisk
           key: bazelisk-${{ inputs.platform }}=${{ hashFiles('.bazelversion') }}
+      # THE PRODUCT JOB ALONE RESTORES THE DOWNLOADS (the CI clean sheet, 2026-12-07): a test job restores none, and
+      # Bazel fetches what it needs through BuildBuddy's remote downloader (CI's rc), which keeps every pinned file by
+      # its sha256. Measured on the same tree, cached: with per-pool Actions caches (a C shard restoring 7.1 GB) 5.1 min,
+      # 89 GB received a run, C shards 3.5 / 4.8 min mean / max; with none, 3.4 min, 44 GB, C shards 2.2 / 3.0 min
+      # (runs 47948562692 and 47949496092). The repository's 10 GB of cache was also evicting entries.
       - name: Bazel downloads, keyed by the pins
         id: repo
+        if: matrix.lane.key == 'product'
         uses: actions/cache/restore@v4
         with:
           path: ~/.cache/bazel-repo/content_addressable
           key: ${{ steps.pins.outputs.key }}
           restore-keys: |
-            bazel-repo-${{ inputs.platform }}${{ steps.pins.outputs.pool }}=
             bazel-repo-${{ inputs.platform }}=
       - name: a zone that is not UTC (the Windows warehouse, datacube and ui lanes)
         # The hosted runners are UTC, which hides a test that reads the machine's zone where it should set its
@@ -310,67 +301,6 @@ jobs:
         with:
           path: ~/.cache/bazel-repo/content_addressable
           key: ${{ steps.pins.outputs.key }}
-      # THE TEST POOLS' DOWNLOADS, FILLED BY THE PRODUCT JOB (the CI clean sheet, 2026-12-07): each pool's entry holds
-      # every external repository its shards fetch (the npm packages, node and the browser are about 4 GB a DataCube
-      # shard fetched each run, measured), so the product job fetches them for the shards' targets (tools/ci/shards.json)
-      # and saves each pool's entry once per pin hash. A shard never saves (the first to finish would save what it alone
-      # used); linux-arm, with no product job, keeps the first-finisher save below.
-      - name: the no-C pool's entry exists?
-        id: noc_pool
-        if: matrix.lane.key == 'product'
-        uses: actions/cache/restore@v4
-        with:
-          path: ~/.cache/bazel-repo/content_addressable
-          key: bazel-repo-${{ inputs.platform }}-tests-noc=${{ steps.pins.outputs.hash }}
-          lookup-only: true
-      - name: the C pool's entry exists?
-        id: c_pool
-        if: matrix.lane.key == 'product'
-        uses: actions/cache/restore@v4
-        with:
-          path: ~/.cache/bazel-repo/content_addressable
-          key: bazel-repo-${{ inputs.platform }}-tests-c=${{ steps.pins.outputs.hash }}
-          lookup-only: true
-      # filling a pool never fails the product job: a failed fetch saves nothing, and the next run tries again
-      - name: the no-C pool's downloads, fetched
-        id: noc_fetch
-        if: matrix.lane.key == 'product' && steps.noc_pool.outputs.cache-hit != 'true'
-        continue-on-error: true
-        env:
-          LOW_MEMORY: ${{ inputs.low-memory }}
-          PLATFORM: ${{ inputs.platform }}
-          LINUX_ONLY_TESTS: ${{ inputs.linux-only-tests }}
-          NO_C: "true"
-        run: |
-          set -euo pipefail
-          . tools/ci/lane-flags.sh
-          mapfile -t targets < <(jq -r '.shards[] | select(.noc) | .targets[]' tools/ci/shards.json)
-          tools/ci/bazel-retry.sh fetch "${flags[@]}" --skip_incompatible_explicit_targets "${targets[@]}"
-      - name: the no-C pool's entry, saved
-        if: matrix.lane.key == 'product' && steps.noc_fetch.outcome == 'success'
-        uses: actions/cache/save@v4
-        with:
-          path: ~/.cache/bazel-repo/content_addressable
-          key: bazel-repo-${{ inputs.platform }}-tests-noc=${{ steps.pins.outputs.hash }}
-      - name: the C pool's downloads, fetched
-        id: c_fetch
-        if: matrix.lane.key == 'product' && steps.c_pool.outputs.cache-hit != 'true'
-        continue-on-error: true
-        env:
-          LOW_MEMORY: ${{ inputs.low-memory }}
-          PLATFORM: ${{ inputs.platform }}
-          LINUX_ONLY_TESTS: ${{ inputs.linux-only-tests }}
-        run: |
-          set -euo pipefail
-          . tools/ci/lane-flags.sh
-          mapfile -t targets < <(jq -r '(.shards[] | select(.noc | not) | .targets[]), (.whole_lanes[] | .targets[])' tools/ci/shards.json)
-          tools/ci/bazel-retry.sh fetch "${flags[@]}" --skip_incompatible_explicit_targets "${targets[@]}"
-      - name: the C pool's entry, saved
-        if: matrix.lane.key == 'product' && steps.c_fetch.outcome == 'success'
-        uses: actions/cache/save@v4
-        with:
-          path: ~/.cache/bazel-repo/content_addressable
-          key: bazel-repo-${{ inputs.platform }}-tests-c=${{ steps.pins.outputs.hash }}
       - name: the warehouse lane's two native images, built before its tests
         # well under the job's 90 minutes: Bazel hung after its last test 4 times in 21 days (PLAN.md 1.3); a timed-out
         # step is an infrastructure failure the auto-rerun workflow retries
@@ -533,11 +463,3 @@ jobs:
           name: legend-lite-wheel-${{ inputs.platform }}
           path: bazel-bin/python/legend_lite-*.whl
           if-no-files-found: ignore
-      # linux-arm has no product job: a test job's pool is saved by its first job to finish, even after a red test (the
-      # downloads are the pins', not the tests'); a second job saving the same key is refused with a warning, harmless
-      - name: Bazel downloads, saved by the pool's first job (linux-arm)
-        if: always() && inputs.platform == 'linux-arm' && matrix.lane.key != 'product' && steps.repo.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: ~/.cache/bazel-repo/content_addressable
-          key: ${{ steps.pins.outputs.key }}

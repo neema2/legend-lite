@@ -103,10 +103,7 @@ def cache_key_problems(wf, pinned):
         for step in job.get("steps") or []:
             uses = str(step.get("uses", ""))
             if uses.startswith("actions/cache") and "bazel-repo" in str((step.get("with") or {}).get("path", "")):
-                key = str((step.get("with") or {}).get("key", ""))
-                # the pins' key, or a pool's key built from the pins' one hash (gates-run.yml's test pools, 2026-12-07)
-                if key != "${{ steps.pins.outputs.key }}" and not re.fullmatch(
-                        r"bazel-repo-\$\{\{ inputs\.platform \}\}-[a-z-]+=\$\{\{ steps\.pins\.outputs\.hash \}\}", key):
+                if (step.get("with") or {}).get("key") != "${{ steps.pins.outputs.key }}":
                     problems.append("a downloads-cache step (%s) keys by its own list" % step.get("name"))
     return problems
 
