@@ -233,7 +233,8 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/bazelisk
-          key: bazelisk-${{ inputs.platform }}=${{ hashFiles('.bazelversion') }}
+          # BASELINE ONLY (the timing matrix, scratch branch, 2026-12-08): a [baseline-cold] commit misses this cache
+          key: bazelisk-${{ inputs.platform }}=${{ hashFiles('.bazelversion') }}${{ contains(github.event.head_commit.message, '[baseline-cold]') && format('-cold-{0}', github.run_id) || '' }}
       # THE PRODUCT JOB ALONE RESTORES THE DOWNLOADS (the CI clean sheet, 2026-12-07): a test job restores none, and
       # Bazel fetches what it needs through BuildBuddy's remote downloader (CI's rc), which keeps every pinned file by
       # its sha256. Measured on the same tree, cached: with per-pool Actions caches (a C shard restoring 7.1 GB) 5.1 min,
@@ -241,7 +242,8 @@ jobs:
       # (runs 47948562692 and 47949496092). The repository's 10 GB of cache was also evicting entries.
       - name: Bazel downloads, keyed by the pins
         id: repo
-        if: matrix.lane.key == 'product'
+        # BASELINE ONLY (the timing matrix, scratch branch, 2026-12-08): a [baseline-cold] commit restores no downloads
+        if: matrix.lane.key == 'product' && !contains(github.event.head_commit.message, '[baseline-cold]')
         uses: actions/cache/restore@v4
         with:
           path: ~/.cache/bazel-repo/content_addressable
@@ -283,6 +285,7 @@ jobs:
       - name: the remote cache (BuildBuddy)
         env:
           BUILDBUDDY_API_KEY: ${{ secrets.BUILDBUDDY_API_KEY }}
+          BASELINE_NAMESPACE: baseline-2026-12-08a
         run: |
           set -euo pipefail
           if [ -n "$BUILDBUDDY_API_KEY" ]; then
@@ -292,8 +295,11 @@ jobs:
             # fetches each pinned URL once and keeps the file by its sha256, so a host that times out (archive.mariadb.org,
             # 7 failed jobs in 21 days, no public mirror holds 11.4.13: checked 2026-12-07) is not asked again. Bazel
             # still checks the sha256 its pin records; when BuildBuddy cannot serve a file, Bazel downloads it itself.
-            printf 'common --experimental_remote_downloader=grpcs://remote.buildbuddy.io\ncommon --experimental_remote_downloader_local_fallback\n' >> "$HOME/.bazelrc"
-            echo "the remote cache is on (BuildBuddy)"
+            # BASELINE ONLY (the timing matrix, scratch branch, 2026-12-08): a cache namespace of its own, so no row reads
+            # main's cache; its first run, [baseline-cold], fills it
+            printf 'common --experimental_remote_downloader=grpcs://remote.buildbuddy.io\ncommon --experimental_remote_downloader_local_fallback\ncommon --remote_instance_name=%s\n' \
+              "$BASELINE_NAMESPACE" >> "$HOME/.bazelrc"
+            echo "the remote cache is on (BuildBuddy), namespace $BASELINE_NAMESPACE"
           else
             echo "::warning ::no BUILDBUDDY_API_KEY secret: building without the remote cache"
           fi
