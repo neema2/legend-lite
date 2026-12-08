@@ -74,9 +74,9 @@ final class StressSuites {
         // ONE SESSION POLICY, SHARED, on every database (the user, 2026-12-08: "We should turn on the shared loading for
         // the h2 corpus too"; it supersedes the ruling of 2026-09-16, under which H2, the referee's database, opened a
         // fresh, freshly seeded session per test, the engine's shape): one seeded session per distinct provisioning,
-        // SHARED across the tests that declare it. Isolation is by write detection -- a session that executed a
-        // statement with an effect is re-seeded before the next test -- so a read-only corpus sees a pristine seed
-        // every test and the pass count equals the fresh-per-test run's (measured 2026-09-16 on DuckDB: 2,765 both
+        // SHARED across the tests that declare it. Isolation is by the program's effects -- a body whose statements
+        // have an effect runs on a private session of its own, seeded and then closed -- so a read-only corpus sees a
+        // pristine seed every test and the pass count equals the fresh-per-test run's (measured 2026-09-16 on DuckDB: 2,765 both
         // ways; fresh took 27 min, shared ~30 s). //compatibility/test-runner:stress_tool --sessions fresh still runs
         // the engine's shape by hand.
         ServiceTestRunner.Sessions policy = c.sessions() != null ? c.sessions() : ServiceTestRunner.Sessions.SHARED;

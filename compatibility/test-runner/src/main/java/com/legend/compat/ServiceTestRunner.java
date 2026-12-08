@@ -43,10 +43,12 @@ import java.util.Map;
  * <p>The engine's design, followed exactly: a suite runs against a TEST
  * RUNTIME — the service's mappings with every store bound to a connection
  * that CARRIES the suite's data — and the platform loads that data when it
- * establishes the connection. Here the test runtime is the platform's
- * execution overlay ({@link PureModelContext#withExecutionOverlay}): one
- * {@code LocalH2}-shaped connection whose {@code testDataSetupCsv} is the
- * suite's provisioned CSV, seeded by the platform's own establish step. This
+ * establishes the connection. Here (since 2026-12-08) the data is a FIXTURE: a
+ * seeding runtime, the platform's execution overlay ({@link
+ * PureModelContext#withExecutionOverlay}) whose one {@code LocalH2}-shaped
+ * connection carries the suite's provisioned CSV as {@code testDataSetupCsv},
+ * runs a body that computes nothing on a session when it opens, and the bodies
+ * plan over a twin runtime whose connection carries no data. This
  * runner opens and closes sessions and hands them to the platform; it
  * executes no SQL of its own (tenet #1), like {@link PureTestRunner}.
  *
@@ -59,9 +61,11 @@ import java.util.Map;
  *       data kind is SKIPPED, loudly;</li>
  *   <li><b>sessions</b> ({@link Sessions}): {@code FRESH_PER_TEST} opens a
  *       new session for every test — the engine's shape, a fresh database per
- *       run, seeded on establishment; {@code SHARED} keeps one seeded session
- *       per distinct provisioning for every test whose program has no
- *       statement effects (an effectful body still gets a private session);</li>
+ *       run, the fixture run on it first; {@code SHARED} (both stress lanes'
+ *       since 2026-12-08) keeps one session per distinct provisioning, the
+ *       fixture run on it once when it opens, for every test whose program has
+ *       no statement effects; an effectful body gets a private session,
+ *       seeded by the fixture, and closed after it;</li>
  *   <li><b>execution</b>: parameters bind as query VARIABLES ({@code let}
  *       statements ahead of the body — never text substitution); the body
  *       executes through the ONE production entry
@@ -130,8 +134,8 @@ public final class ServiceTestRunner implements AutoCloseable {
     private final ConnectionDefinition.DatabaseType sessionType;
     /** The data a session is seeded with → the shared session (SHARED policy). One database per distinct data set,
      *  whichever runtimes read it (2026-11-07: keyed by runtime, the stress lane held 46 seeded databases, 26 of them
-     *  the same stress::TestData, ~340 MB each; the program's seed step is keyed by its content and skipped on a
-     *  session that holds it, so a second runtime over the same data seeds nothing). */
+     *  the same stress::TestData, ~340 MB each); held only once its fixture ran, so a second runtime over the same data
+     *  seeds nothing. */
     private final Map<List<ProvisionKey>, com.legend.exec.Sessions.Session> shared = new LinkedHashMap<>();
     /** the runtime and its provisioning, BY VALUE → the test runtime (an
      *  overlay context + its runtime name). Value records, never a hash of
@@ -167,7 +171,9 @@ public final class ServiceTestRunner implements AutoCloseable {
     // upfront", as the corpus runner runs a package's setups as a fixture; legend-engine seeds a test connection when
     // it ESTABLISHES it): the data is a fixture over a seeding runtime, whose connection carries the suite's CSV, run
     // when a session opens -- once per shared session, and before the body on a private one (a body with statement
-    // effects) -- through the same admit and run as a body (admit, runOn). The bodies plan over a runtime whose
+    // effects) -- through the same admit as a body (admit) and the same door's hooks (runOn); it is planned each time it
+    // seeds a session, once a shared session, and its statements are counted as seeding (runFixture). The bodies plan over
+    // a runtime whose
     // connection carries no data, so a body's plan carries no seed: until then every test planned the 575 KB seed again
     // (rendering and hashing its rows) and round-tripped it in its plan's JSON. Measured on the stress corpus, uncached
     // and with every session shared: DuckDB 399 s -> 37 s, H2 639 s -> 27 s, every verdict the same (a body's refusal
@@ -179,7 +185,7 @@ public final class ServiceTestRunner implements AutoCloseable {
             return;
         }
         runOn(door, admit(door, seed, fixtureBody(seed)), java.util.Objects.requireNonNull(rt.seedRuntimeFqn()), conn,
-                sharedSession, null);
+                sharedSession, null, true);
     }
 
     /** The fixture's program: a body that computes nothing, so its plan is the seeding runtime's load and no more. */
@@ -194,12 +200,44 @@ public final class ServiceTestRunner implements AutoCloseable {
         return door.admitted(Compiler.queryResolved(ctx, resolved));
     }
 
-    /** {@code admitted} run on {@code conn} at {@code door}: the one run of a body and of a fixture. */
+    /** {@code admitted} run on {@code conn} at {@code door}: the one run of a body and of a fixture, the door's options
+     *  and referee asked here alone. A fixture ({@code seeding}) runs by the test door's runFixture, its statements
+     *  counted as seeding (the census's SEED), as the corpus runner's package setups are (the landing audit, 2026-12-08:
+     *  through runProgram they were counted as a body's). */
     private static void runOn(com.legend.test.Audience door, com.legend.TypedQuery admitted, String runtimeFqn,
             com.legend.exec.Sessions.Session conn, boolean sharedSession,
-            com.legend.result.@com.legend.base.Nullable Output answer) {
-        TestExecution.runProgram(admitted, runtimeFqn, com.legend.exec.SessionSource.given(conn), null,
-                door.edgeRun(), door.options(sharedSession), answer);
+            com.legend.result.@com.legend.base.Nullable Output answer, boolean seeding) {
+        com.legend.testdoor.ExecuteOptions options = door.options(sharedSession);
+        com.legend.testexec.EdgeRun referee = door.edgeRun();
+        if (seeding) {
+            TestExecution.runFixture(TestExecution.planBody(admitted, runtimeFqn, options), conn, referee, options);
+        } else {
+            TestExecution.runProgram(admitted, runtimeFqn, com.legend.exec.SessionSource.given(conn), null, referee,
+                    options, answer);
+        }
+    }
+
+    /** A session closed when its block ends unless kept: a failing close joins the block's own error as a suppressed
+     *  one, never in its place (the landing audit, 2026-12-08). */
+    private static final class CloseUnlessKept implements AutoCloseable {
+        private final com.legend.exec.Sessions.Session session;
+        private boolean kept;
+
+        CloseUnlessKept(com.legend.exec.Sessions.Session session) {
+            this.session = session;
+        }
+
+        com.legend.exec.Sessions.Session keep() {
+            kept = true;
+            return session;
+        }
+
+        @Override
+        public void close() {
+            if (!kept) {
+                session.close();
+            }
+        }
     }
 
     /** One test's computed answer, as its serialization format spells it,
@@ -380,7 +418,7 @@ public final class ServiceTestRunner implements AutoCloseable {
                 // (the doors, 2026-10-29) -- what the service would serve, read back below as the tree the
                 // assertions compare
                 runOn(door, admitted, rt.runtimeFqn(), conn, !privateSession,
-                        new com.legend.result.Output.Rows(new ServiceAnswer(out, test.serializationFormat())));
+                        new com.legend.result.Output.Rows(new ServiceAnswer(out, test.serializationFormat())), false);
             } catch (Skip s) {
                 throw s;
             } catch (RuntimeException e) {
@@ -524,9 +562,10 @@ public final class ServiceTestRunner implements AutoCloseable {
     }
 
     /** The suite's TEST RUNTIME: the service runtime's mappings, its one
-     *  provisioned store bound to a connection carrying the CSV as declared
-     *  test data (the {@code LocalH2 { testDataSetupCSV }} shape the platform
-     *  seeds on establishment). One per distinct provisioning; overlays are
+     *  provisioned store bound to a connection that carries no data (the
+     *  bodies'), and its seeding twin, bound to one carrying the CSV as
+     *  declared test data (the {@code LocalH2 { testDataSetupCSV }} shape;
+     *  the fixture's). One per distinct provisioning; overlays are
      *  allocation-cheap views of the compiled model. */
     private TestRuntime testRuntime(RuntimeDefinition runtime, List<Provision> provisions) {
         RuntimeKey key = new RuntimeKey(runtime.qualifiedName(),
@@ -588,18 +627,12 @@ public final class ServiceTestRunner implements AutoCloseable {
     private com.legend.exec.Sessions.Session shared(com.legend.test.Audience door, TestRuntime rt) {
         com.legend.exec.Sessions.Session conn = shared.get(rt.data());
         if (conn == null) {
-            conn = opener.open();
             // held only once seeded: a fixture that fails (test data the CSV reader refuses) closes its session, and
             // the next test opens and seeds again, reporting the same failure -- never a held session left unseeded
             // (the spike's first measurement: 13 tests then failed later, on the empty session, for another reason)
-            boolean seeded = false;
-            try {
-                seedOn(door, rt, conn, true);
-                seeded = true;
-            } finally {
-                if (!seeded) {
-                    conn.close();
-                }
+            try (CloseUnlessKept opened = new CloseUnlessKept(opener.open())) {
+                seedOn(door, rt, opened.session, true);
+                conn = opened.keep();
             }
             shared.put(rt.data(), conn);
         }
