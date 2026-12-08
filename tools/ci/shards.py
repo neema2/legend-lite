@@ -30,6 +30,9 @@ PARALLEL = 3.0  # tests a 4-vCPU runner runs at once (core measured 3.56; memory
 # 1.1-1.9x their sum / 3 after start-up -- the browser and JS tests barely run side by side -- so it packs at 1.5
 PARALLEL_C = 1.5
 UNMEASURED_S = 30.0
+# the least a test costs a job (2026-12-08): a test whose time reads 0 s (the browser and shell tests' test.xml carries
+# none) still starts its process and its browser; at 0 the packer piled 296 of them on one shard (run 47974625584)
+FLOOR_S = 5.0
 C_LANES = {"checks", "datacube", "ui"}
 WHOLE_LANES = {"warehouse": False}  # lane -> noc
 
@@ -58,7 +61,7 @@ def read_times(path):
         ti, si, body = 0, 1, rows
     for r in body:
         if len(r) > max(ti, si) and r[si]:
-            times[r[ti]] = max(times.get(r[ti], 0.0), float(r[si]))
+            times[r[ti]] = max(times.get(r[ti], FLOOR_S), float(r[si]))
     return times
 
 

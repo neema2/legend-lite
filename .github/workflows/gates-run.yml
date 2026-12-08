@@ -130,7 +130,7 @@ jobs:
                   targets: ([("essential", "grammar", "relation", "standard", "unclassified") as $s | "//pct:edge_sqlite_\($s)", "//pct:edge_channel_b_\($s)", "//pct:edge_channel_b_sqlite_\($s)"]
                     + ["//pct:edge_channel_b_h2_relation"] | join(" "))},
                  {key: "generators_corpus", cmd: "build", noc: true, name: "the corpus judges and overlays, the edge cases, pure/v1",
-                  targets: "//spec:judge_host_duckdb //spec:judge_host_h2 //spec:corpus_overlay_duckdb_corpus_duckdb_host_judge-host //spec:corpus_overlay_duckdb_duckdb-fail-roster //spec:corpus_overlay_duckdb_duckdb-unordered-register //spec:corpus_overlay_h2_corpus_h2_host_judge-host //spec:corpus_overlay_h2_h2-fail-roster //spec:corpus_overlay_h2_h2-unordered-register //compatibility/test-runner:edge_cases //core:edge_pure_v1"}]')
+                  targets: "//spec:judge_host_duckdb //spec:judge_host_h2 //spec:corpus_overlay_duckdb_corpus_duckdb_host_judge-host //spec:corpus_overlay_duckdb_duckdb-fail-roster //spec:corpus_overlay_duckdb_duckdb-unordered-register //spec:corpus_overlay_h2_corpus_h2_host_judge-host //spec:corpus_overlay_h2_h2-fail-roster //spec:corpus_overlay_h2_h2-unordered-register //compatibility/test-runner:edge_cases //core:edge_pure_v1 //parser-equivalence:gen_roster //core:capability_matrix //wasm:engine_planner //sdlc-server:page"}]')
           elif [ "$MODE" = shards ]; then
             # THE PR SHARDS (tools/ci/shards.json, packed by measured time by tools/ci/shards.py; //tools/ci:shards_test
             # holds every lane test in exactly one job): the lanes kept whole, then the shards (the product job is the

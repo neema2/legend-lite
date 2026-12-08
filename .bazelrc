@@ -47,7 +47,9 @@ build:windows --shell_executable="C:/Program Files/Git/usr/bin/bash.exe"
 
 # CI: `--config=ci` — every test's log on failure, and no progress-bar noise.
 common:ci --color=no --curses=no --show_progress_rate_limit=30
-test:ci --test_output=errors --test_summary=terse
+# a line per test with its wall time (2026-12-08, the CI clean sheet: under terse, the browser and shell tests, whose
+# test.xml carries no time, read as 0 s, and the shard packer piled 296 of them on one job; tools/ci/shards.py reads it)
+test:ci --test_output=errors --test_summary=short
 # TEST RESULTS: cached on PRs and main pushes, fresh every night (the CI clean sheet, 2026-12-07, the user: "Let's try
 # regular CI WITH test caching and see if it actually helps"; docs/records/ci-clean-sheet-2026-12-07/PLAN.md 13.2, 14.1).
 # A test is answered from the cache only when every input it declares is byte-identical; the network and cloud tests
