@@ -154,3 +154,4 @@ function inTabSession(grammar: WasmGrammar, duckdbVendor: string, user: string):
     tabTables: async () => (await start()).tables,
   };
 }
+(globalThis as unknown as Record<string, unknown>).__legendBaselineRow = 11;

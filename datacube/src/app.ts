@@ -5738,4 +5738,3 @@ function readsOf(d: DerivedColumn): string[] {
   if (d.grain) add(d.grain.of);
   return out;
 }
-(globalThis as unknown as Record<string, unknown>).__legendBaselineRow = 10;
