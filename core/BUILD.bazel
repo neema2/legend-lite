@@ -1766,7 +1766,14 @@ junit_test(
 junit_test(
     name = "ts_island_snowflake_test",
     memory_mb = 1024,
-    size = "large",
+    # SIX SHARDS, EACH ENORMOUS (the nightly redesign, 2026-12-08; the user: "Let's fix it as part of our nightly
+    # redesign"): one run of the island's 67 methods on Snowflake took 2,020 s at cc3c98f4 and then ran past its timeout
+    # (TS_DECISIONS 18b: Snowflake compiles, at least 2,578 s of one run's query time; one statement 598.6 s to compile).
+    # Each shard is a JVM of its own with its own workspaces (SnowflakeBackend.openWorkspace: a schema a query), so the
+    # shards run at once, and the warehouse is up for one shard's length rather than the sum of the six. `enormous` is a
+    # shard's 3,600 s, room for the 598.6 s statement beside its other methods.
+    shard_count = 6,
+    size = "enormous",
     srcs = ["src/test/java/com/legend/integration/TsIslandTest.java"],
     data = ["//projects:timeseries/model.pure"],
     env_inherit = ["LEGENDLITE_PCT_CLOUD_PROPERTIES"],

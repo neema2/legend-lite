@@ -379,3 +379,41 @@ B2 and B9 are independent of everything else and can go first. B3 and B4 use the
 - **N7. Larger runners for the nightly (phase 7):** no longer needed for speed once the platforms are sharded. macOS
   larger runners cost about 10× a standard minute (check the price list). **Recommend: try only the macOS build stage
   on a larger runner once, after T3,** and only if macOS still sets the night's length.
+
+---
+
+## 9. Ruled, and built the same evening (2026-12-08)
+
+The user, asked N0-N3 in this session:
+- N0: "Let's try to actually get the nightly CI the way we want it before the next run!" So the redesign itself, not
+  only the Windows fix, is built before 06:41 UTC 2026-12-09.
+- N1: "Only the failed targets (Recommended)".
+- N2: "Yes, failed targets on PRs (Recommended)".
+- N3: "Let's fix it as part of our nightly redesign". ts_island_snowflake_test now runs as six `enormous` shards. Each
+  shard is a JVM with its own Snowflake workspaces, so they run at the same time, and the warehouse runs for about one
+  shard's length rather than the sum of six. It stays on the known-red list until a night passes it.
+
+Built on `claude/nightly-design`. Steps B0-B5, B7 and B9 of §7, and N3:
+
+| Piece | Where |
+|---|---|
+| The Windows guard (N0, §6) | `tools/guards/BUILD.bazel`: workflows_test `medium`, tagged `ci-linux-only` |
+| Every platform as a build stage, early shards, and late shards that wait by `needs` (§2.1) | nightly.yml: `<p>-build`, `<p>-early`, `<p>`, for linux, linux-arm, macos, windows |
+| The shard traps (§1.3.3) | gates-run.yml: Bazel's exit 4 under the Linux-only filter is "nothing runs here"; each shard gets a `tz` flag (it holds a datacube, ui or warehouse test), which sets Windows' Eastern time on that shard; the stage builds with the build flags (the test flags carry `--build_tests_only`, under which `bazel build` of an image or a generator builds nothing on macOS and Windows) |
+| The caps (§3.1) | `max-parallel` input; each stage starts at most 42 jobs at once, and the late jobs 47 |
+| The heavy split (§2.2) | gates/BUILD.bazel: 11 groups (`heavy_servers_a/b`, `heavy_corpora_a/b`, `heavy_scale`, `heavy_cloud_snowflake_replay`, ...), held by heavy_groups_test; the `heavy` and `heavy-cloud` callers need `linux-build` |
+| ts_island (N3) | core/BUILD.bazel: `shard_count = 6`, `size = "enormous"` |
+| The report and the verdict (§2.3) | nightly.yml `report`; tools/ci/night_report.py; nightly_verdict.py writes `$FAILED_OUT`; gates-run.yml uploads `failed=<platform>=<key>`; one issue, `nightly: red` |
+| The red-night PR rule (§4.1, N1, N2) | gate.yml's plan job; tools/ci/night_plan.py; the jobs `macos-reds`, `windows-reds`, `linux-arm-reds`, `linux-reds` (gates-run.yml mode `targets`; the Linux one runs afresh, `--config=fresh`); `gates green` treats a skipped red-night job as an intended skip only when the plan said "false" for it |
+| A trial's night is not a night | `nightly.yml` input `platforms`; the verdict records its scope; the plan job reads only a whole night's verdict |
+| The backup's check (§3.3) | nightly.yml `when`: it skips only for a run of the 06:41 schedule that started a job |
+| auto-rerun (§4.2) | `nightly report` counted as an aggregator; a cloud group cut by its step timeout is left for a person |
+| pages (§4.4) | a night publishes when its Linux x86 jobs are all green |
+| Tests | //tools/ci:night_test (24 cases: the verdict, the plan, the failed list), in the checks lane and in shard-11 of shards.json (unmeasured until the next repack) |
+
+Not built tonight, and why:
+- B6, per-platform shard maps: they need the first night's per-platform times (T1).
+- B8, the generators run fresh: N4 has not been ruled.
+- B10, the weekly run: N5 has not been ruled.
+- In gate.yml, a whole platform on a PR still runs the lanes shape (17 jobs). Only the nightly moved to the stage
+  shape.

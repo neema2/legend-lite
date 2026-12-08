@@ -2,7 +2,7 @@
 # THE BAZEL FLAGS OF A GATE LANE (.github/workflows/gates-run.yml), in one place: every step that runs Bazel for a
 # lane sources this, so the steps build and test in one configuration and a later step reuses what an earlier one
 # built (2026-10-08: the warehouse lane's builds became a step of their own, and their flags were the lane step's,
-# copied). It reads the step's env -- LOW_MEMORY, PLATFORM, LINUX_ONLY_TESTS, NO_C, NIGHTLY -- and defines three arrays for the
+# copied). It reads the step's env -- LOW_MEMORY, PLATFORM, LINUX_ONLY_TESTS, NO_C, NIGHTLY, FRESH -- and defines three arrays for the
 # step that sources it:
 #   flags   every command's: the CI config and the repository cache;
 #   qflags  the queries': taken before ci-small, a build-only config, which `query` refuses by name (the cold run of
@@ -20,6 +20,9 @@ flags=(--config=ci --repository_cache="$HOME/.cache/bazel-repo")
 if [ "${NO_C:-false}" = "true" ]; then flags+=(--config=no-c); fi
 # NIGHTLY: every test run afresh (--config=nightly: no cached test result; the PRs' and main's runs reuse them)
 if [ "${NIGHTLY:-false}" = "true" ]; then flags+=(--config=nightly); fi
+# FRESH (the nightly redesign, 2026-12-08): a PR's job of the last night's red Linux targets runs them afresh, as the
+# night did -- a test that fails fresh would otherwise pass from the cache on every PR
+if [ "${FRESH:-false}" = "true" ]; then flags+=(--config=fresh); fi
 qflags=("${flags[@]}")
 if [ "$LOW_MEMORY" = "true" ]; then flags+=(--config=ci-small); fi
 tflags=("${flags[@]}")

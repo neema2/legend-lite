@@ -14,4 +14,6 @@
 //pct:pct_channel_b_mariadb
 //pct:pct_channel_b_bigquery
 # 2026-12-07, past its one-hour timeout until split or its timeout raised (TS_DECISIONS 18b, 2026-11-09; PLAN.md 14.3a)
+# (2026-12-08: split into six enormous shards by the nightly redesign, NIGHTLY-DESIGN.md; it leaves this list when a
+# night passes it)
 //core:ts_island_snowflake_test

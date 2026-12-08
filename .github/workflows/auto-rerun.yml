@@ -33,13 +33,15 @@ jobs:
           # nothing of its own, like the aggregators: the stage's own failed job is judged, and a re-run of the failed
           # jobs runs the shard again with it
           consequence='##\[error\]the build stage (did not succeed|.s matrix did not succeed)'
+          timeout='The action .* has timed out after|has exceeded the maximum execution time'
           : > failed.txt
           for page in 1 2 3; do
             gh api "repos/$REPO/actions/runs/$RUN/jobs?per_page=100&page=$page" \
               --jq '.jobs[] | select(.conclusion == "failure" or .conclusion == "timed_out") | [.id, .name] | @tsv' >> failed.txt
           done
-          # the aggregators fail BECAUSE another job failed: they say nothing of their own
-          grep -v -E $'\t(gates green|nightly green)$' failed.txt > jobs.txt || true
+          # the aggregators fail BECAUSE another job failed: they say nothing of their own (the nightly's report job writes
+          # the verdict, and fails only with a job of its own failing to read: left to the jobs, as the aggregators)
+          grep -v -E $'\t(gates green|nightly green|nightly report)$' failed.txt > jobs.txt || true
           if [ ! -s jobs.txt ]; then echo "no failed job but the aggregator: nothing to judge"; exit 0; fi
           infra=0; other=0; after=0
           while IFS=$'\t' read -r id name; do
@@ -49,6 +51,10 @@ jobs:
               echo "log not read (left for a person): $name"; other=$((other + 1))
             elif grep -qE "$consequence" job.log; then
               echo "a consequence of the build stage: $name"; after=$((after + 1))
+            elif [[ "$name" == heavy-cloud* ]] && grep -qE "$timeout" job.log; then
+              # A CLOUD GROUP CUT BY ITS TIMEOUT IS A FINDING, NOT A RE-RUN (the nightly redesign, 2026-12-08): a second
+              # attempt is a second hour of the cloud's money for the same answer (ts_island_snowflake ran past its hour)
+              echo "a cloud group cut by its timeout (left for a person): $name"; other=$((other + 1))
             elif grep -qE "$sig" job.log; then
               echo "infrastructure: $name"; infra=$((infra + 1))
             else

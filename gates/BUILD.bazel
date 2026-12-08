@@ -163,6 +163,8 @@ test_suite(
         "//tools/ci:heavy_groups_test",
         # the late shards' wait, decided on planted job lists (the CI clean sheet's landing audit, 2026-12-08)
         "//tools/ci:stage_wait_test",
+        # the night's verdict and the PR's plan from it (the nightly redesign, 2026-12-08)
+        "//tools/ci:night_test",
         # the shrink-only reader and rule on planted pins (the GUARD stream's C.13-CI, 2026-11-17)
         "//tools/guards:shrink_only_test",
         # the tab's planner module is a product root: its closure holds no edge (the user's K2 ruling, 2026-11-18)
@@ -645,22 +647,35 @@ test_suite(
 # THE HEAVY ONES BY WHERE THEY RUN (the CI clean sheet, 2026-12-07, phase 1b; PLAN.md 13.3 and 14): the nightly runs
 # each group as a job of its own (nightly.yml); heavy_dispatch runs by hand only. Together exactly //gates:heavy's
 # members (//tools/ci:heavy_groups_test), so a heavy target lands in a group or the build fails.
-# the embedded database servers, Linux x86 (MariaDB, MySQL, ClickHouse and MongoDB ship x86 builds only): PCT channel A and B on each, and their own tests
+# THE SPLIT OF 2026-12-08 (the nightly redesign, docs/records/ci-clean-sheet-2026-12-07/NIGHTLY-DESIGN.md §2.2; the
+# user: "Let's try to actually get the nightly CI the way we want it before the next run!"): eleven groups where there
+# were seven, so that no job runs much past 25 minutes but the two named long ones (heavy_scale, the Snowflake replay),
+# each group a job of the nightly that starts once the Linux build stage has built what its tests read.
+# the embedded servers, Linux x86 (MariaDB, MySQL, ClickHouse and MongoDB ship x86 builds only), half A: Trino (a 4 GB
+# JVM and a 2 GB coordinator each, so two at a time at most), MongoDB, and the five-server data delivery test
 test_suite(
-    name = "heavy_servers",
+    name = "heavy_servers_a",
+    tags = ["manual"],
+    tests = [
+        "//pct:pct_trino",
+        "//pct:pct_channel_b_trino",
+        "//pct:pct_mongodb",
+        "//core:mongodb_plan_test",
+        "//core:data_source_servers_test",
+    ],
+)
+
+# half B: MariaDB, MySQL and ClickHouse, channels A and B, and ClickHouse's own tests
+test_suite(
+    name = "heavy_servers_b",
     tags = ["manual"],
     tests = [
         "//pct:pct_mariadb",
         "//pct:pct_mysql",
-        "//pct:pct_trino",
         "//pct:pct_clickhouse",
-        "//pct:pct_mongodb",
         "//pct:pct_channel_b_mariadb",
         "//pct:pct_channel_b_mysql",
-        "//pct:pct_channel_b_trino",
         "//pct:pct_channel_b_clickhouse",
-        "//core:mongodb_plan_test",
-        "//core:data_source_servers_test",
         "//core:ts_replay_clickhouse_test",
         "//core:ts_documents_clickhouse_test",
         "//core:clickhouse_lambda_raise_test",
@@ -682,21 +697,30 @@ test_suite(
     ],
 )
 
-# the corpora and the oracles: the door-parity corpora, the reference lane and its golden, the warehouse corpus, the manifest census, parser equivalence's diagnostics, legend-engine's oracles, the Python lock's check
+# the corpora, half A: the door-parity corpora, legend-engine's oracles, the Python lock's check
 test_suite(
-    name = "heavy_corpora",
+    name = "heavy_corpora_a",
     tags = ["manual"],
     tests = [
         "//spec:door_parity_corpus_duckdb",
         "//spec:door_parity_corpus_h2",
+        "//tools/engine-runner:pure_v1_oracle_test",
+        "//tools/engine-runner:batteries_oracle_test",
+        "//tools/python:requirements.test",
+    ],
+)
+
+# half B: the reference lane and its golden (an 8 GB dump), the warehouse corpus (the native server), the manifest
+# census, parser equivalence's diagnostics
+test_suite(
+    name = "heavy_corpora_b",
+    tags = ["manual"],
+    tests = [
         "//spec:reference_lane",
         "//spec:update_reference_lane_test",
         "//spec:corpus_warehouse_verdict",
         "//spec:manifest_world_census",
         "//parser-equivalence:diagnostics",
-        "//tools/engine-runner:pure_v1_oracle_test",
-        "//tools/engine-runner:batteries_oracle_test",
-        "//tools/python:requirements.test",
     ],
 )
 
@@ -708,11 +732,19 @@ test_suite(
         "//datacube:model_scale_measure",
         "//datacube:timeseries_sql_measure",
         "//datacube:ts_examples_measure",
-        "//core:ts_scale_measure",
-        "//core:ts_scale_measure_postgres",
         "//core:seam_benchmark",
         "//core:seam_benchmark_small_heap",
         "//datacube:tour_test",
+    ],
+)
+
+# NAMED LONG: the #TS scale measures, 10M rows made by the database (`enormous`: up to an hour each)
+test_suite(
+    name = "heavy_scale",
+    tags = ["manual"],
+    tests = [
+        "//core:ts_scale_measure",
+        "//core:ts_scale_measure_postgres",
     ],
 )
 
@@ -726,7 +758,8 @@ test_suite(
     ],
 )
 
-# Snowflake (the nightly's credentials), the #TS island and replays with it (the user, 2026-12-07: "Snowflake nightly")
+# Snowflake (the nightly's credentials), the #TS island (six shards since 2026-12-08) and documents with it (the user,
+# 2026-12-07: "Snowflake nightly")
 test_suite(
     name = "heavy_cloud_snowflake",
     tags = ["manual"],
@@ -734,8 +767,16 @@ test_suite(
         "//pct:pct_snowflake",
         "//pct:pct_channel_b_snowflake",
         "//core:ts_island_snowflake_test",
-        "//core:ts_replay_snowflake_test",
         "//core:ts_documents_snowflake_test",
+    ],
+)
+
+# NAMED LONG: the gallery's replay on Snowflake, one method of 215 statements (2,017 s at 0a1d84b2c), a job of its own
+test_suite(
+    name = "heavy_cloud_snowflake_replay",
+    tags = ["manual"],
+    tests = [
+        "//core:ts_replay_snowflake_test",
     ],
 )
 

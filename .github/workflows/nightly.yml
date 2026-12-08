@@ -6,6 +6,16 @@
 #
 # A heavy target red on main before the nightly gated it is on tools/ci/nightly_known_red.txt: reported, not red, and
 # the list only shrinks.
+#
+# THE SHAPE (the nightly redesign, 2026-12-08: docs/records/ci-clean-sheet-2026-12-07/NIGHTLY-DESIGN.md; the user:
+# "Let's try to actually get the nightly CI the way we want it before the next run!"). Every platform runs as the Linux
+# PR path does: a build stage (`<p>-build`), the shards that read none of it (`<p>-early`), and the shards that do
+# (`<p>`), which here wait for the stage by `needs` -- a waiting job holds no runner, so the night's ~160 jobs cannot
+# starve. The heavy groups wait for the Linux stage and take what it built. Each platform's matrix is capped
+# (`max-parallel`): the night's 45 of the account's ~60 runners, the rest for a PR opened meanwhile. Then `report`
+# writes the night's verdict (tools/ci/night_report.py) -- the red targets of each family, which gate.yml's plan job
+# puts on the PRs until a green night (the user: "Only the failed targets") -- and keeps one issue: opened when the night
+# is red, a comment each red night, closed by a green one.
 name: nightly
 on:
   # Off the top of the hour and the half hour, when GitHub's scheduler is busiest and drops or delays runs (the CI clean
@@ -23,6 +33,12 @@ on:
         description: "Linux x86 runner label for the lanes and the heavy groups (empty = ubuntu-24.04)"
         default: ""
         type: string
+      platforms:
+        # a trial of one part of the night (NIGHTLY-DESIGN.md §5): the rest is skipped, and `nightly green` reds on it
+        description: "What to run: all, or one of linux, linux-arm, macos, windows, heavy (a trial: the night is then red by design)"
+        default: all
+        type: choice
+        options: [all, linux, linux-arm, macos, windows, heavy]
 
 concurrency:
   group: nightly-${{ github.ref }}
@@ -51,74 +67,288 @@ jobs:
           run=true
           if [ "$EVENT" = schedule ] && [ "$SCHEDULE" = "47 9 * * *" ]; then
             today=$(date -u +%Y-%m-%d)
-            earlier=$(gh api "repos/$REPO/actions/workflows/nightly.yml/runs?event=schedule&branch=main&created=>=$today&per_page=20" \
-              --jq "[.workflow_runs[] | select(.id != $RUN_ID)] | length")
-            if [ "$earlier" -gt 0 ]; then run=false; echo "the 06:41 schedule already ran today: the backup skips"; fi
+            # a run of today's first schedule that got past this job: one GitHub queued and cancelled, or whose jobs
+            # never started, is no night (the nightly redesign, 2026-12-08: until then any run today made the backup skip)
+            for id in $(gh api "repos/$REPO/actions/workflows/nightly.yml/runs?event=schedule&branch=main&created=>=$today&per_page=20" \
+                --jq ".workflow_runs[] | select(.id != $RUN_ID) | .id"); do
+              started=$(gh api "repos/$REPO/actions/runs/$id/jobs?per_page=100" \
+                --jq '[.jobs[] | select(.name != "when" and .started_at != null and .conclusion != "skipped")] | length')
+              if [ "$started" -gt 0 ]; then run=false; echo "run $id of the 06:41 schedule ran today: the backup skips"; break; fi
+            done
           fi
           echo "run=$run" >> "$GITHUB_OUTPUT"
 
-  # every lane on each platform, afresh
-  linux:
+  # EACH PLATFORM: the build stage, the early shards, the late shards after the stage (needs: a waiting job holds no
+  # runner). The caps sum to the night's 45 runners (NIGHTLY-DESIGN.md §3.1): Linux 14, ARM 8, Windows 8, macOS 9, the
+  # heavy groups 6; a stage and its shards share their platform's cap, the stage's jobs created first.
+  linux-build:
     needs: [when]
-    if: ${{ needs.when.outputs.run == 'true' }}
+    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","linux","heavy"]'), inputs.platforms || 'all') }}
     uses: ./.github/workflows/gates-run.yml
     secrets: inherit
     with:
       runs-on: ${{ inputs.linux_runner || 'ubuntu-24.04' }}
       platform: linux
+      mode: builds
       nightly: true
+      max-parallel: 11
 
-  linux-arm:
+  linux-early:
     needs: [when]
-    if: ${{ needs.when.outputs.run == 'true' }}
+    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","linux"]'), inputs.platforms || 'all') }}
+    uses: ./.github/workflows/gates-run.yml
+    secrets: inherit
+    with:
+      runs-on: ${{ inputs.linux_runner || 'ubuntu-24.04' }}
+      platform: linux
+      mode: shards
+      stage: early
+      nightly: true
+      max-parallel: 6
+
+  linux:
+    needs: [when, linux-build]
+    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","linux"]'), inputs.platforms || 'all') }}
+    uses: ./.github/workflows/gates-run.yml
+    secrets: inherit
+    with:
+      runs-on: ${{ inputs.linux_runner || 'ubuntu-24.04' }}
+      platform: linux
+      mode: shards
+      stage: late
+      nightly: true
+      max-parallel: 14
+
+  linux-arm-build:
+    needs: [when]
+    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","linux-arm"]'), inputs.platforms || 'all') }}
     uses: ./.github/workflows/gates-run.yml
     secrets: inherit
     with:
       runs-on: ubuntu-24.04-arm
       platform: linux-arm
+      mode: builds
       nightly: true
+      max-parallel: 6
 
-  macos:
+  linux-arm-early:
     needs: [when]
-    if: ${{ needs.when.outputs.run == 'true' }}
+    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","linux-arm"]'), inputs.platforms || 'all') }}
+    uses: ./.github/workflows/gates-run.yml
+    secrets: inherit
+    with:
+      runs-on: ubuntu-24.04-arm
+      platform: linux-arm
+      mode: shards
+      stage: early
+      nightly: true
+      max-parallel: 2
+
+  linux-arm:
+    needs: [when, linux-arm-build]
+    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","linux-arm"]'), inputs.platforms || 'all') }}
+    uses: ./.github/workflows/gates-run.yml
+    secrets: inherit
+    with:
+      runs-on: ubuntu-24.04-arm
+      platform: linux-arm
+      mode: shards
+      stage: late
+      nightly: true
+      max-parallel: 8
+
+  macos-build:
+    needs: [when]
+    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","macos"]'), inputs.platforms || 'all') }}
     uses: ./.github/workflows/gates-run.yml
     secrets: inherit
     with:
       runs-on: macos-15
       platform: macos
+      mode: builds
       low-memory: true
       nightly: true
+      max-parallel: 7
 
-  windows:
+  macos-early:
     needs: [when]
-    if: ${{ needs.when.outputs.run == 'true' }}
+    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","macos"]'), inputs.platforms || 'all') }}
+    uses: ./.github/workflows/gates-run.yml
+    secrets: inherit
+    with:
+      runs-on: macos-15
+      platform: macos
+      mode: shards
+      stage: early
+      low-memory: true
+      nightly: true
+      max-parallel: 2
+
+  macos:
+    needs: [when, macos-build]
+    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","macos"]'), inputs.platforms || 'all') }}
+    uses: ./.github/workflows/gates-run.yml
+    secrets: inherit
+    with:
+      runs-on: macos-15
+      platform: macos
+      mode: shards
+      stage: late
+      low-memory: true
+      nightly: true
+      max-parallel: 9
+
+  windows-build:
+    needs: [when]
+    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","windows"]'), inputs.platforms || 'all') }}
     uses: ./.github/workflows/gates-run.yml
     secrets: inherit
     with:
       runs-on: windows-2022
       platform: windows
+      mode: builds
       nightly: true
+      max-parallel: 6
 
-  # the heavy groups (gates/BUILD.bazel; heavy_dispatch is by hand only) and the cloud databases, on Linux x86 (the
-  # embedded MariaDB, MySQL, ClickHouse and MongoDB ship x86 builds only)
-  heavy:
+  windows-early:
     needs: [when]
-    if: ${{ needs.when.outputs.run == 'true' }}
+    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","windows"]'), inputs.platforms || 'all') }}
+    uses: ./.github/workflows/gates-run.yml
+    secrets: inherit
+    with:
+      runs-on: windows-2022
+      platform: windows
+      mode: shards
+      stage: early
+      nightly: true
+      max-parallel: 2
+
+  windows:
+    needs: [when, windows-build]
+    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","windows"]'), inputs.platforms || 'all') }}
+    uses: ./.github/workflows/gates-run.yml
+    secrets: inherit
+    with:
+      runs-on: windows-2022
+      platform: windows
+      mode: shards
+      stage: late
+      nightly: true
+      max-parallel: 8
+
+  # THE HEAVY GROUPS (gates/BUILD.bazel; heavy_dispatch is by hand only), on Linux x86 (the embedded MariaDB, MySQL,
+  # ClickHouse and MongoDB ship x86 builds only), after the Linux stage, whose pieces they take from the remote cache.
+  # The long ones first: a matrix starts its entries in order.
+  heavy:
+    needs: [when, linux-build]
+    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","heavy"]'), inputs.platforms || 'all') }}
     uses: ./.github/workflows/gates-run.yml
     secrets: inherit
     with:
       runs-on: ${{ inputs.linux_runner || 'ubuntu-24.04' }}
       platform: linux
       mode: suites
-      suites: heavy_servers,heavy_pct,heavy_corpora,heavy_reports,heavy_cloud_databricks,heavy_cloud_snowflake,heavy_cloud_bigquery
+      suites: heavy_scale,heavy_servers_a,heavy_corpora_b,heavy_reports,heavy_servers_b,heavy_corpora_a,heavy_pct
       nightly: true
+      max-parallel: 4
+
+  # the cloud databases (the repository's secrets), a family of their own: their red goes to the issue alone, never to
+  # a PR (a PR's run would spend the clouds' money)
+  heavy-cloud:
+    needs: [when, linux-build]
+    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","heavy"]'), inputs.platforms || 'all') }}
+    uses: ./.github/workflows/gates-run.yml
+    secrets: inherit
+    with:
+      runs-on: ${{ inputs.linux_runner || 'ubuntu-24.04' }}
+      platform: linux
+      mode: suites
+      suites: heavy_cloud_snowflake_replay,heavy_cloud_snowflake,heavy_cloud_databricks,heavy_cloud_bigquery
+      nightly: true
+      max-parallel: 4
+
+  # THE NIGHT'S VERDICT (tools/ci/night_report.py; NIGHTLY-DESIGN.md §2.3): every family's red targets, from each job's
+  # `failed=<platform>=<key>` artifact, written as the artifact `night-verdict` that gate.yml's plan job reads; the
+  # summary table; and one issue, kept by title: opened by a red night, a comment each red night, closed by a green one.
+  report:
+    name: nightly report
+    needs: [when, linux-build, linux-early, linux, linux-arm-build, linux-arm-early, linux-arm, macos-build, macos-early, macos, windows-build, windows-early, windows, heavy, heavy-cloud]
+    if: ${{ always() && needs.when.outputs.run == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/ci
+          sparse-checkout-cone-mode: true
+      # none to download is a green night's case; a download that fails leaves a red job without its list, which reads as
+      # its whole family (night_report.py): the safe side
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: failed=*
+          path: ${{ runner.temp }}/failed
+      - name: the night's verdict
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN: ${{ github.run_id }}
+          ATTEMPT: ${{ github.run_attempt }}
+          SHA: ${{ github.sha }}
+          NEEDS: ${{ toJSON(needs) }}
+          SCOPE: ${{ inputs.platforms || 'all' }}
+        run: |
+          set -euo pipefail
+          # this attempt's jobs (a re-run's jobs are the attempt's; the ones it did not re-run keep their result there)
+          for page in 1 2 3; do
+            gh api "repos/$REPO/actions/runs/$RUN/attempts/$ATTEMPT/jobs?per_page=100&page=$page" --jq '.jobs'
+          done | jq -s 'add' > "$RUNNER_TEMP/jobs.json"
+          printf '%s' "$NEEDS" | jq 'del(.when)' > "$RUNNER_TEMP/needs.json"
+          mkdir -p "$RUNNER_TEMP/verdict"
+          python3 -I tools/ci/night_report.py "$RUNNER_TEMP/jobs.json" "$RUNNER_TEMP/needs.json" "$RUNNER_TEMP/failed" \
+            tools/ci/shards.json tools/ci/builds.json "$RUNNER_TEMP/verdict/night-verdict.json" "$RUN" "$SHA" "$SCOPE" \
+            | tee "$RUNNER_TEMP/summary.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: night-verdict
+          path: ${{ runner.temp }}/verdict/night-verdict.json
+          retention-days: 30
+      - name: the night's issue
+        # the scheduled nights only: a trial (a dispatch) keeps no issue
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          title="nightly: red"
+          red=$(jq '[.families[] | select(.red)] | length' "$RUNNER_TEMP/verdict/night-verdict.json")
+          open=$(gh api "repos/$REPO/issues?state=open&per_page=100" --jq "[.[] | select(.pull_request == null and .title == \"$title\")][0].number // empty")
+          body="$(cat "$RUNNER_TEMP/summary.md")
+
+          $RUN_URL"
+          if [ "$red" -gt 0 ]; then
+            if [ -n "$open" ]; then
+              gh api "repos/$REPO/issues/$open/comments" -f body="$body" > /dev/null; echo "issue #$open: the night is still red"
+            else
+              gh api "repos/$REPO/issues" -f title="$title" -f body="$body" --jq '"issue #\(.number) opened"'
+            fi
+          elif [ -n "$open" ]; then
+            gh api "repos/$REPO/issues/$open/comments" -f body="Green again. $RUN_URL" > /dev/null
+            gh api -X PATCH "repos/$REPO/issues/$open" -f state=closed > /dev/null; echo "issue #$open closed: the night is green"
+          fi
 
   # FAIL CLOSED: every job must have succeeded; the one intended skip is the backup schedule's (`when` said not to run).
   # Held by //tools/guards:ci_policy_test.
   green:
     name: nightly green
     if: ${{ always() }}
-    needs: [when, linux, linux-arm, macos, windows, heavy]
+    needs: [when, linux-build, linux-early, linux, linux-arm-build, linux-arm-early, linux-arm, macos-build, macos-early, macos, windows-build, windows-early, windows, heavy, heavy-cloud, report]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

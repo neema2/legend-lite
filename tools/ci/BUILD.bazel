@@ -90,6 +90,21 @@ py_test(
     main = "stage_wait_test.py",
 )
 
+# THE NIGHT'S VERDICT AND THE PR'S PLAN FROM IT (the nightly redesign, 2026-12-08; NIGHTLY-DESIGN.md §2.3, §4.1): the
+# families a red night names, and what a PR runs beyond Linux x86 until a green night.
+py_test(
+    name = "night_test",
+    size = "small",
+    srcs = [
+        "night_plan.py",
+        "night_report.py",
+        "night_test.py",
+        "nightly_verdict.py",
+    ],
+    imports = ["."],
+    main = "night_test.py",
+)
+
 py_library(
     name = "shards_lib",
     srcs = ["shards.py"],
@@ -98,12 +113,16 @@ py_library(
 
 # THE HEAVY GROUPS' GUARD (phase 1b): the nightly's groups of //gates:heavy are exactly its members, each in one group.
 _HEAVY_GROUPS = [
-    "heavy_servers",
+    "heavy_servers_a",
+    "heavy_servers_b",
     "heavy_pct",
-    "heavy_corpora",
+    "heavy_corpora_a",
+    "heavy_corpora_b",
     "heavy_reports",
+    "heavy_scale",
     "heavy_cloud_databricks",
     "heavy_cloud_snowflake",
+    "heavy_cloud_snowflake_replay",
     "heavy_cloud_bigquery",
     "heavy_dispatch",
 ]
