@@ -156,7 +156,40 @@ public final class ServiceTestRunner implements AutoCloseable {
 
     /** A suite's test runtime: the overlay context that resolves it, by name, and the data it is seeded with (the
      *  shared session's key). */
-    private record TestRuntime(PureModelContext ctx, String runtimeFqn, List<ProvisionKey> data) {
+    private record TestRuntime(PureModelContext ctx, String runtimeFqn, List<ProvisionKey> data,
+            @com.legend.base.Nullable PureModelContext seedCtx, @com.legend.base.Nullable String seedRuntimeFqn) {
+        TestRuntime(PureModelContext ctx, String runtimeFqn, List<ProvisionKey> data) {
+            this(ctx, runtimeFqn, data, null, null);
+        }
+    }
+
+    // SPIKE (the CI clean sheet, 2026-12-08: "load once upfront", as the corpus runs a package's setups as a fixture):
+    // a suite's data is planned ONCE as a fixture over a seeding runtime and run when a session opens; the bodies plan
+    // over a runtime whose connection carries no data, so their plans carry no seed. -Dlegend.stress.fixture=true.
+    private static final boolean FIXTURE = Boolean.getBoolean("legend.stress.fixture");
+    /** Each seeding runtime's fixture, planned once. */
+    private final Map<String, com.legend.testexecutionplan.TestPlan> fixtures = new java.util.HashMap<>();
+
+    private com.legend.testexecutionplan.@com.legend.base.Nullable TestPlan fixture(TestRuntime rt) {
+        if (rt.seedCtx() == null) {
+            return null;
+        }
+        return fixtures.computeIfAbsent(java.util.Objects.requireNonNull(rt.seedRuntimeFqn()), name -> {
+            PureModelContext seed = java.util.Objects.requireNonNull(rt.seedCtx());
+            ValueSpecification resolved = Compiler.resolveQuery(
+                    ((com.legend.protocol.spec.LambdaFunction) Compiler.parseQuery("{|true}")).body(),
+                    new ImportScope(List.of()), seed);
+            return TestExecution.planBody(EngineProjectAudience.INSTANCE.admitted(Compiler.queryResolved(seed, resolved)),
+                    name, EngineProjectAudience.INSTANCE.options(true));
+        });
+    }
+
+    private void seedOn(TestRuntime rt, com.legend.exec.Sessions.Session conn, boolean sharedSession) {
+        com.legend.testexecutionplan.TestPlan f = fixture(rt);
+        if (f != null) {
+            TestExecution.runFixture(f, conn, EngineProjectAudience.INSTANCE.edgeRun(),
+                    EngineProjectAudience.INSTANCE.options(sharedSession));
+        }
     }
 
     /** One test's computed answer, as its serialization format spells it,
@@ -310,7 +343,10 @@ public final class ServiceTestRunner implements AutoCloseable {
                 com.legend.TypedQuery admitted = door.admitted(Compiler.queryResolved(rt.ctx(), resolved));
                 privateSession = policy == Sessions.FRESH_PER_TEST
                         || com.legend.testdoor.TestExecution.statementEffects(admitted);
-                conn = privateSession ? opener.open() : shared(rt.data());
+                conn = privateSession ? opener.open() : shared(rt);
+                if (privateSession) {
+                    seedOn(rt, conn, false);
+                }
                 // the one entry for a program (track C, 2026-10-29): the test's body typed once, run on the
                 // session; its last statement's answer streams through the boundary's writer for the test's format
                 // (the doors, 2026-10-29) -- what the service would serve, read back below as the tree the
@@ -510,16 +546,31 @@ public final class ServiceTestRunner implements AutoCloseable {
         runtime.connectionIds().forEach((id, s) -> ids.put(id, s));
         RuntimeDefinition rt = new RuntimeDefinition(rtName, runtime.mappings(),
                 Map.of(store, List.of(connName)), List.of(), List.of(), ids);
-        TestRuntime built = new TestRuntime(ctx.withExecutionOverlay(rt, conn), rtName, key.provisions());
+        TestRuntime built;
+        if (FIXTURE) {
+            // the bodies' runtime: the same store on a connection that carries no data; the fixture's: the data
+            ConnectionDefinition bare = new ConnectionDefinition(connName, store, sessionType,
+                    new ConnectionSpecification.LocalH2(null, null, null), new AuthenticationSpec.TestAuth());
+            String seedName = rtName + "$seed";
+            RuntimeDefinition seedRt = new RuntimeDefinition(seedName, runtime.mappings(),
+                    Map.of(store, List.of(connName + "$seed")), List.of(), List.of(), ids);
+            ConnectionDefinition seedConn = new ConnectionDefinition(connName + "$seed", store, sessionType,
+                    ConnectionSpecification.carryingTestData(csv.toString()), new AuthenticationSpec.TestAuth());
+            built = new TestRuntime(ctx.withExecutionOverlay(rt, bare), rtName, key.provisions(),
+                    ctx.withExecutionOverlay(seedRt, seedConn), seedName);
+        } else {
+            built = new TestRuntime(ctx.withExecutionOverlay(rt, conn), rtName, key.provisions());
+        }
         runtimes.put(key, built);
         return built;
     }
 
-    private com.legend.exec.Sessions.Session shared(List<ProvisionKey> data) {
-        com.legend.exec.Sessions.Session conn = shared.get(data);
+    private com.legend.exec.Sessions.Session shared(TestRuntime rt) {
+        com.legend.exec.Sessions.Session conn = shared.get(rt.data());
         if (conn == null) {
             conn = opener.open();
-            shared.put(data, conn);
+            shared.put(rt.data(), conn);
+            seedOn(rt, conn, true);
         }
         return conn;
     }
