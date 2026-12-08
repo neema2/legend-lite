@@ -257,7 +257,8 @@ junit_test(
     visibility = ["//gates:__pkg__"],
 )
 
-# Gate 10 on H2 (Bazel workplan P3-12): the same suites on H2, a fresh, freshly seeded session per test (the engine's
+# Gate 10 on H2 (Bazel workplan P3-12): the same suites on H2, its sessions shared as DuckDB's since 2026-12-08 (the
+# user: "turn on the shared loading for the h2 corpus too"; until then a fresh, freshly seeded session per test, the engine's
 # shape), held by StressServiceSuitesH2Test.MIN_PASS.
 junit_test(
     name = "stress_suites_h2",

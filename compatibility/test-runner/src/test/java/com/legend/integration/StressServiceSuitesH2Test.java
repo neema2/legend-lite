@@ -7,7 +7,8 @@ import org.junit.jupiter.api.Test;
 
 /**
  * GATE 10 on H2 (//compatibility/test-runner:stress_suites_h2): the stress corpus's service suites ({@link StressSuites}) on H2 2.4.240, a
- * fresh, freshly seeded session per test — the engine's own shape — held to its floor
+ * its sessions shared as DuckDB's (the user, 2026-12-08; a fresh, freshly seeded session per test, the engine's own
+ * shape, until then) — held to its floor
  * ({@link #MIN_PASS}; StressServiceSuitesTest's until the dialect program's Phase 6, 2026-10-16). Enforced by a lane
  * since 2026-10-05 (Bazel workplan P3-12).
  */
@@ -15,7 +16,7 @@ import org.junit.jupiter.api.Test;
 @DisplayName("Stress corpus: service test suites through legend-lite (H2)")
 class StressServiceSuitesH2Test {
 
-    /** The H2 lane's own floor (fresh session per test; the engine's shape): the
+    /** The H2 lane's own floor (sessions shared since 2026-12-08, fresh per test before): the
      *  DuckDB floor minus the H2 walls (EPOCH_MS/REVERSE, last-digit floats,
      *  timestamp text — ledger F-P). */
     static final int MIN_PASS = 5519;
