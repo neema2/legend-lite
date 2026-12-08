@@ -100,8 +100,11 @@ def pack(targets, times, n, parallel=PARALLEL, cpus=None, shards=None):
     return [(sorted(b["targets"]), wall(b)) for b in bins if b["targets"]]
 
 
-def build(lanes, times, count, cpus=None, split=None):
-    jobs, pools = [], {True: [], False: []}
+def build(lanes, times, count, cpus=None, split=None, late=None, count_late=0):
+    """`count` early shards and `count_late` late ones: a LATE test reads a piece of the build stage (`late`, from
+    tools/ci/builds.json by repack.sh) and its shard starts after the stage; every other test's shard starts with it."""
+    late = late or set()
+    jobs, pools = [], {(stage, noc): [] for stage in ("early", "late") for noc in (True, False)}
     member = {}
     for lane, targets in lanes.items():
         for t in targets:
@@ -109,21 +112,28 @@ def build(lanes, times, count, cpus=None, split=None):
     for t in sorted(member):
         if member[t] & set(WHOLE_LANES):
             continue  # a whole lane's job runs it
-        pools[not (member[t] & C_LANES)].append(t)  # in any lane that reaches a native image: the C pool
+        # in any lane that reaches a native image: the C pool
+        pools[("late" if t in late else "early", not (member[t] & C_LANES))].append(t)
     for lane, noc in sorted(WHOLE_LANES.items()):
         if lane in lanes:
             jobs.append({"key": lane, "noc": noc, "targets": ["//gates:" + lane], "est_s": None})
     # a pool's load is its measured time over its parallelism: the C pool's shards run fewer tests at once
     weight = lambda t: times.get(t, UNMEASURED_S) * (cpus or {}).get(t, 1) * (split or {}).get(t, 1)
-    load = {k: sum(weight(t) for t in v) / (PARALLEL if k else PARALLEL_C) for k, v in pools.items()}
-    total = sum(load.values()) or 1.0
-    n_c = max(1, round(count * load[False] / total)) if pools[False] else 0
-    n_noc = max(1, count - n_c) if pools[True] else 0
     shards = []
-    for noc, n in ((True, n_noc), (False, n_c)):
-        for targets, est in pack(pools[noc], times, n, PARALLEL if noc else PARALLEL_C, cpus, split):
-            shards.append({"noc": noc, "targets": targets, "est_s": round(est)})
-    shards.sort(key=lambda s: -s["est_s"])
+    for stage, n_stage in (("early", count), ("late", count_late)):
+        p = {noc: pools[(stage, noc)] for noc in (True, False)}
+        if not any(p.values()):
+            continue
+        if n_stage < 1:
+            raise ValueError("%s tests and no %s shard (--count%s)" % (stage, stage, "-late" if stage == "late" else ""))
+        load = {k: sum(weight(t) for t in v) / (PARALLEL if k else PARALLEL_C) for k, v in p.items()}
+        total = sum(load.values()) or 1.0
+        n_c = max(1, round(n_stage * load[False] / total)) if p[False] else 0
+        n_noc = max(1, n_stage - n_c) if p[True] else 0
+        for noc, n in ((True, n_noc), (False, n_c)):
+            for targets, est in pack(p[noc], times, n, PARALLEL if noc else PARALLEL_C, cpus, split):
+                shards.append({"stage": stage, "noc": noc, "targets": targets, "est_s": round(est)})
+    shards.sort(key=lambda s: (s["stage"] != "early", -s["est_s"]))
     for i, s in enumerate(shards, 1):
         s["key"] = "shard-%02d" % i
         # THE LANES IT HOLDS, for its job's name (the user, 2026-12-07: sane names for developers): each lane and how
@@ -138,9 +148,10 @@ def build(lanes, times, count, cpus=None, split=None):
     return {
         "generated_by": "tools/ci/shards.py",
         "count": count,
+        "count_late": count_late,
         "parallel": PARALLEL,
         "parallel_c": PARALLEL_C,
-        "shards": [{k: s[k] for k in ("key", "title", "noc", "est_s", "lanes", "targets")} for s in shards],
+        "shards": [{k: s[k] for k in ("key", "title", "stage", "noc", "est_s", "lanes", "targets")} for s in shards],
         "whole_lanes": jobs,
         # every lane's tests, for a failure's lane in the job summary (tools/ci/failures-by-lane.py)
         "lanes": {lane: sorted(targets) for lane, targets in sorted(lanes.items())},
@@ -155,9 +166,12 @@ def main(argv):
     ap.add_argument("--count", type=int, required=True)
     ap.add_argument("--cpus", default="")
     ap.add_argument("--shards", default="")
+    ap.add_argument("--late", default="", help="the late tests, one a line (repack.sh: rdeps of tools/ci/builds.json)")
+    ap.add_argument("--count-late", type=int, default=0)
     a = ap.parse_args(argv)
-    json.dump(build(read_lanes(a.lanes), read_times(a.times), a.count, read_cpus(a.cpus), read_cpus(a.shards)),
-              sys.stdout, indent=1, sort_keys=False)
+    late = set(open(a.late, encoding="utf-8").read().split()) if a.late else set()
+    json.dump(build(read_lanes(a.lanes), read_times(a.times), a.count, read_cpus(a.cpus), read_cpus(a.shards), late,
+                    a.count_late), sys.stdout, indent=1, sort_keys=False)
     sys.stdout.write("\n")
 
 

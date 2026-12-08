@@ -50,10 +50,16 @@ class ShardMap(unittest.TestCase):
         self.assertEqual([], twice, "tests in two jobs: run tools/ci/repack.sh")
         self.assertEqual([], extra, "a shard runs a test no lane holds: run tools/ci/repack.sh")
 
+    def test_every_shard_names_its_stage(self):
+        # gate.yml's linux-early runs the early shards with the build stage, its linux the late ones after it
+        self.assertEqual(set(), {s["stage"] for s in self.map["shards"]} - {"early", "late"})
+
     def test_the_map_names_its_shard_count(self):
         # repack.sh reads it back as the default count (until 2026-12-08 the map wrote a shard's lane counts here)
         self.assertIsInstance(self.map["count"], int)
-        self.assertGreaterEqual(self.map["count"], len(self.map["shards"]))
+        self.assertIsInstance(self.map["count_late"], int)
+        # each stage's count, plus at most one shard more a stage when both kinds of runner have its tests
+        self.assertGreaterEqual(self.map["count"] + self.map["count_late"] + 2, len(self.map["shards"]))
 
     def test_no_c_shards_hold_no_native_image_lane_test(self):
         c_tests = set().union(*(self.lanes[l] for l in shards.C_LANES if l in self.lanes))
@@ -80,6 +86,14 @@ class Bites(unittest.TestCase):
         times = {"//a:big": 100, "//a:s1": 100, "//a:s2": 100, "//a:s3": 100}
         m = shards.build({"core": sorted(times)}, times, 2, {"//a:big": 4})
         self.assertIn(["//a:big"], [s["targets"] for s in m["shards"]])
+
+    def test_a_late_test_goes_to_a_late_shard(self):
+        m = shards.build({"core": ["//a:x", "//a:y"]}, {}, 1, late={"//a:y"}, count_late=1)
+        self.assertEqual({"early": ["//a:x"], "late": ["//a:y"]}, {s["stage"]: s["targets"] for s in m["shards"]})
+
+    def test_late_tests_and_no_late_shard_is_refused(self):
+        with self.assertRaises(ValueError):
+            shards.build({"core": ["//a:x", "//a:y"]}, {}, 1, late={"//a:y"})
 
     def test_the_count_written_is_the_count_asked(self):
         self.assertEqual(3, shards.build({"core": ["//a:x", "//a:y", "//a:z"]}, {}, 3)["count"])
