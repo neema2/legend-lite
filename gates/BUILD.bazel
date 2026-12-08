@@ -161,6 +161,8 @@ test_suite(
         # the PR shard map against the lanes, and the nightly's heavy groups against //gates:heavy (CI clean sheet, phase 1)
         "//tools/ci:shards_test",
         "//tools/ci:heavy_groups_test",
+        # the late shards' wait, decided on planted job lists (the CI clean sheet's landing audit, 2026-12-08)
+        "//tools/ci:stage_wait_test",
         # the shrink-only reader and rule on planted pins (the GUARD stream's C.13-CI, 2026-11-17)
         "//tools/guards:shrink_only_test",
         # the tab's planner module is a product root: its closure holds no edge (the user's K2 ruling, 2026-11-18)
