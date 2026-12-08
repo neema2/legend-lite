@@ -14,8 +14,7 @@ import os
 import sys
 
 PLATFORMS = ("linux", "linux-arm", "macos", "windows")
-HEAVY = 8   # nightly.yml's heavy suites
-CLOUD = 5   # its cloud suites
+# (the cloud has a fixed cap of its own in nightly.yml, outside NIGHT_SLOTS: its four jobs at once)
 
 
 def sizes(root):
@@ -31,8 +30,11 @@ def sizes(root):
         out[p + "-build"] = build
         out[p + "-early"] = 1 + sum(1 for s in m["shards"] if s["stage"] == "early")  # and product_checks
         out[p] = len(m["whole_lanes"]) + sum(1 for s in m["shards"] if s["stage"] == "late")
-    out["heavy"] = HEAVY
-    out["heavy-cloud"] = CLOUD
+    # Linux x86's night also runs the extra lanes' map (NIGHTLY-DESIGN.md §9.5)
+    with open(os.path.join(root, "shards-linux-nightly.json"), encoding="utf-8") as f:
+        m = json.load(f)
+    out["linux-extra-early"] = sum(1 for s in m["shards"] if s["stage"] == "early")
+    out["linux-extra"] = len(m["whole_lanes"]) + sum(1 for s in m["shards"] if s["stage"] == "late")
     return out
 
 

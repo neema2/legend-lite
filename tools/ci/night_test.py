@@ -23,7 +23,8 @@ def job(name, conclusion):
 
 
 GREEN_NEEDS = {c: {"result": "success"} for c in (
-    "linux-build", "linux-early", "linux", "macos-build", "macos-early", "macos", "heavy", "heavy-cloud")}
+    "linux-build", "linux-early", "linux", "linux-extra-early", "linux-extra", "macos-build", "macos-early", "macos",
+    "cloud")}
 
 
 class Report(unittest.TestCase):
@@ -52,21 +53,21 @@ class Report(unittest.TestCase):
         fams = self.v([job("linux-arm / lane matrix", "failure")])
         self.assertTrue(fams["linux-arm"]["whole"])
 
-    def test_a_heavy_job_without_a_list_goes_to_the_issue_alone(self):
-        fams = self.v([job("heavy / heavy_pct (linux)", "failure")])
-        self.assertTrue(fams["heavy"]["whole"])
+    def test_an_extra_job_without_a_list_goes_to_the_issue_alone(self):
+        fams = self.v([job("linux-extra-early / extra-03: nightly_pct 5 (linux)", "failure")])
+        self.assertTrue(fams["linux"]["red"] and fams["linux"]["whole"])
         _, reds, _ = night_plan.plan({"families": fams})
         self.assertEqual(([], []), reds["linux"])
 
-    def test_a_heavy_listed_failure_is_read_under_linux(self):
-        fams = self.v([job("heavy / heavy_pct (linux)", "failure")], {("linux", "heavy_pct"): ["//pct:pct_sqlite"]})
-        self.assertEqual(["//pct:pct_sqlite"], fams["heavy"]["tests"])
-        self.assertFalse(fams["linux"]["red"])
+    def test_an_extra_listed_failure_is_linux_x86s(self):
+        fams = self.v([job("linux-extra / extra-10: nightly_reports 1 (linux)", "failure")],
+                      {("linux", "extra-10"): ["//pct:pct_sqlite"]})
+        self.assertEqual(["//pct:pct_sqlite"], fams["linux"]["tests"])
 
-    def test_a_cloud_group_is_its_own_family(self):
-        fams = self.v([job("heavy-cloud / heavy_cloud_bigquery (linux)", "failure")])
-        self.assertTrue(fams["heavy_cloud"]["red"])
-        self.assertFalse(fams["heavy"]["red"])
+    def test_the_cloud_is_its_own_family(self):
+        fams = self.v([job("cloud / cloud_bigquery (linux)", "failure")])
+        self.assertTrue(fams["cloud"]["red"])
+        self.assertFalse(fams["linux"]["red"])
 
     def test_a_caller_that_did_not_succeed_with_no_red_job_is_whole(self):
         needs = dict(GREEN_NEEDS, windows={"result": "cancelled"})
@@ -79,8 +80,8 @@ class Report(unittest.TestCase):
         self.assertFalse(fams["windows"]["red"])
 
     def test_a_skipped_caller_in_a_whole_night_is_whole(self):
-        needs = dict(GREEN_NEEDS, heavy={"result": "skipped"})
-        self.assertTrue(self.v([], needs=needs)["heavy"]["whole"])
+        needs = dict(GREEN_NEEDS, cloud={"result": "skipped"})
+        self.assertTrue(self.v([], needs=needs)["cloud"]["whole"])
 
     def test_the_nightlys_own_jobs_are_no_family(self):
         fams = self.v([job("nightly green", "failure"), job("when", "failure")])
@@ -116,14 +117,13 @@ class Plan(unittest.TestCase):
         self.assertTrue(out["windows"])
         self.assertEqual(([], []), reds["windows"])
 
-    def test_linux_and_heavy_reds_join_one_linux_job(self):
-        _, reds, _ = night_plan.plan({"families": {"linux": self.fam(tests=["//core:a_test"]),
-                                                   "heavy": self.fam(tests=["//pct:pct_sqlite"])}})
+    def test_linux_reds_join_one_linux_job(self):
+        _, reds, _ = night_plan.plan({"families": {"linux": self.fam(tests=["//core:a_test", "//pct:pct_sqlite"])}})
         self.assertEqual((["//core:a_test", "//pct:pct_sqlite"], []), reds["linux"])
 
-    def test_the_cloud_and_a_whole_heavy_red_are_the_issues_alone(self):
-        _, reds, _ = night_plan.plan({"families": {"heavy": self.fam(whole=True, tests=["//gates:x"]),
-                                                   "heavy_cloud": self.fam(tests=["//pct:pct_bigquery"])}})
+    def test_the_cloud_and_a_whole_linux_red_are_the_issues_alone(self):
+        _, reds, _ = night_plan.plan({"families": {"linux": self.fam(whole=True, tests=["//gates:x"]),
+                                                   "cloud": self.fam(tests=["//pct:pct_bigquery"])}})
         self.assertEqual(([], []), reds["linux"])
 
     def test_an_unread_night_fails_closed(self):
@@ -179,7 +179,7 @@ class Caps(unittest.TestCase):
 
     def test_the_maps_give_every_caller_its_jobs(self):
         size = night_caps.sizes(self.HERE)
-        self.assertEqual({"heavy", "heavy-cloud"} | {p + s for p in night_caps.PLATFORMS for s in ("", "-build", "-early")},
+        self.assertEqual({"linux-extra", "linux-extra-early"} | {p + s for p in night_caps.PLATFORMS for s in ("", "-build", "-early")},
                          set(size))
         self.assertTrue(all(v >= 1 for v in size.values()))
 

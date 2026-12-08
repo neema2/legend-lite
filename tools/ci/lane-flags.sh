@@ -2,7 +2,7 @@
 # THE BAZEL FLAGS OF A GATE LANE (.github/workflows/gates-run.yml), in one place: every step that runs Bazel for a
 # lane sources this, so the steps build and test in one configuration and a later step reuses what an earlier one
 # built (2026-10-08: the warehouse lane's builds became a step of their own, and their flags were the lane step's,
-# copied). It reads the step's env -- LOW_MEMORY, PLATFORM, LINUX_ONLY_TESTS, NO_C, NIGHTLY, FRESH -- and defines three arrays for the
+# copied). It reads the step's env -- LOW_MEMORY, PLATFORM, LINUX_ONLY_TESTS, NO_C, NIGHTLY, FRESH, TEST_JOBS -- and defines three arrays for the
 # step that sources it:
 #   flags   every command's: the CI config and the repository cache;
 #   qflags  the queries': taken before ci-small, a build-only config, which `query` refuses by name (the cold run of
@@ -26,6 +26,9 @@ if [ "${FRESH:-false}" = "true" ]; then flags+=(--config=fresh); fi
 qflags=("${flags[@]}")
 if [ "$LOW_MEMORY" = "true" ]; then flags+=(--config=ci-small); fi
 tflags=("${flags[@]}")
+# TEST_JOBS (the nightly redesign, 2026-12-08): tests at once, where they wait on a database rather than the runner (the
+# cloud's #TS tests: Snowflake compiles, the runner idles)
+if [ "${TEST_JOBS:-0}" -gt 0 ]; then tflags+=(--local_test_jobs="$TEST_JOBS"); fi
 if [ "$LINUX_ONLY_TESTS" != everywhere ]; then
   case "$PLATFORM" in linux*) ;; *) tflags+=(--test_tag_filters=-ci-linux-only --build_tests_only) ;; esac
 fi

@@ -9,8 +9,9 @@ Writes `key=value` lines for $GITHUB_OUTPUT:
 - `macos`, `windows`, `linux-arm`: the whole platform joins (the label, a dispatch, a night that failed to build there,
   a night that could not be read: fail closed, or a night with no verdict, read by its jobs' names: --fallback);
 - `<p>-reds` and `<p>-tests`, `<p>-builds`: one job of a red platform's failed targets, when it does not join whole;
-- `linux-reds`, `linux-tests`, `linux-builds`: one Linux x86 job, uncached, of the night's red Linux x86 and heavy
-  (not cloud) targets. A cloud family's red, and a Linux or heavy red with no target named, go to the issue only.
+- `linux-reds`, `linux-tests`, `linux-builds`: one Linux x86 job, uncached, of the night's red Linux x86 targets, its
+  extra lanes' included (NIGHTLY-DESIGN.md §9.5). The cloud's red, and a Linux red with no target named, go to the issue
+  only.
 """
 
 import argparse
@@ -54,7 +55,7 @@ def plan(verdict=None, unread=None, fallback=(), label_all=False, dispatch=None)
                 reds[p] = (list(f.get("tests", [])), list(f.get("builds", [])))
                 notes.append("the last night is red on %s: its %d failed target(s) join" % (p, len(f.get("tests", [])) + len(f.get("builds", []))))
         tests, builds = [], []
-        for fam in ("linux", "heavy"):
+        for fam in ("linux",):
             f = fams.get(fam) or {}
             if f.get("red") and not f.get("whole"):
                 tests += f.get("tests", [])
@@ -62,7 +63,7 @@ def plan(verdict=None, unread=None, fallback=(), label_all=False, dispatch=None)
                 notes.append("the last night is red on %s: its failed targets join, uncached" % fam)
             elif f.get("red"):
                 notes.append("the last night is red on %s with no target named: the issue only" % fam)
-        if (fams.get("heavy_cloud") or {}).get("red"):
+        if (fams.get("cloud") or {}).get("red"):
             notes.append("the last night is red on the cloud databases: the issue only")
         reds["linux"] = (sorted(set(tests)), sorted(set(builds)))
     for p in WHOLE:

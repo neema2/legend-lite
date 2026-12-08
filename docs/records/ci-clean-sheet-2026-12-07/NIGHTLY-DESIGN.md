@@ -551,3 +551,27 @@ Never on PRs:
 
 Estimated cost: 4-6 more late jobs and about 30-40 more runner-minutes on a core change. A change outside the core
 gets most of them answered from the test-result cache.
+
+### 9.5 "A heavy test is just a test" (2026-12-08, late; the user: "lets do it")
+
+The heavy family is gone. What replaced it:
+
+- **The night's extra lanes.** `//gates:nightly_extra` holds five lanes: `nightly_servers`, `nightly_pct`,
+  `nightly_corpora`, `nightly_reports` and `nightly_scale`.
+  - They are the tests the PRs do not run.
+  - `tools/ci/repack.sh` packs them into Linux x86's nightly map, `tools/ci/shards-linux-nightly.json`, by the same rule
+    as the PR lanes: early shards start with the stage, and late ones wait for the stage jobs they read.
+  - Measured on the two trial nights: 12 jobs. Most take about 8 minutes; the scale measure on Postgres takes about
+    20 minutes and has a shard of its own. Three late shards wait for the product, the corpus generators, or the
+    warehouse server and judge.
+  - A test joins the PRs by moving from one of these suites into a lane of `//gates:lanes`, then a repack of both
+    maps (§9.4's list).
+- **The cloud.** Four jobs: `cloud_databricks`, `cloud_bigquery` and `cloud_snowflake` (each database's PCT, channels A
+  and B), and `cloud_snowflake_ts` (the documents, the island in six shards and the replay in four parts, all at once:
+  `--local_test_jobs=12`, because the runner waits on Snowflake's compiler).
+  - The cloud starts at once; it no longer waits for the Linux build stage.
+  - It has a fixed cap of 4 jobs, outside `NIGHT_SLOTS`.
+  - Its reds go to the issue alone.
+- **The verdict.** It now has five families: the four platforms (an extra-lane red is Linux x86's) and the cloud.
+- **Guards.** `shards_test` holds the extra map to every rule the PR map is held to, against its own lanes
+  (`NightlyMap`). `heavy_groups_test` holds the new suites to exactly `//gates:heavy`.

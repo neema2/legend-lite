@@ -51,7 +51,7 @@ jobs:
               echo "log not read (left for a person): $name"; other=$((other + 1))
             elif grep -qE "$consequence" job.log; then
               echo "a consequence of the build stage: $name"; after=$((after + 1))
-            elif [[ "$name" == heavy-cloud* ]] && grep -qE "$timeout" job.log; then
+            elif [[ "$name" == cloud* ]] && grep -qE "$timeout" job.log; then
               # A CLOUD GROUP CUT BY ITS TIMEOUT IS A FINDING, NOT A RE-RUN (the nightly redesign, 2026-12-08): a second
               # attempt is a second hour of the cloud's money for the same answer (ts_island_snowflake ran past its hour)
               echo "a cloud group cut by its timeout (left for a person): $name"; other=$((other + 1))

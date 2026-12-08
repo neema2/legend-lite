@@ -117,11 +117,12 @@ def pack(targets, times, n, parallel=PARALLEL, cpus=None, shards=None, needs=Non
 
 
 def build(lanes, times, count, cpus=None, split=None, late=None, count_late=0, needs=None, ready=None,
-          parallel=PARALLEL, parallel_c=PARALLEL_C):
+          parallel=PARALLEL, parallel_c=PARALLEL_C, c_lanes=None, key_prefix="shard"):
     """`count` early shards and `count_late` late ones: a LATE test reads a piece of the build stage (`late`, from
     tools/ci/builds.json by repack.sh) and its shard starts after the stage; every other test's shard starts with it."""
     late = late or set()
     needs = needs or {}
+    c_lanes = C_LANES if c_lanes is None else set(c_lanes)
     jobs, pools = [], {(stage, noc): [] for stage in ("early", "late") for noc in (True, False)}
     member = {}
     for lane, targets in lanes.items():
@@ -131,7 +132,7 @@ def build(lanes, times, count, cpus=None, split=None, late=None, count_late=0, n
         if member[t] & set(WHOLE_LANES):
             continue  # a whole lane's job runs it
         # in any lane that reaches a native image: the C pool
-        pools[("late" if t in late else "early", not (member[t] & C_LANES))].append(t)
+        pools[("late" if t in late else "early", not (member[t] & c_lanes))].append(t)
     for lane, noc in sorted(WHOLE_LANES.items()):
         if lane in lanes:
             # a whole lane waits for the build jobs its tests read (knob 1, 2026-12-08)
@@ -156,7 +157,7 @@ def build(lanes, times, count, cpus=None, split=None, late=None, count_late=0, n
                 shards.append({"stage": stage, "noc": noc, "targets": targets, "est_s": round(est)})
     shards.sort(key=lambda s: (s["stage"] != "early", -s["est_s"]))
     for i, s in enumerate(shards, 1):
-        s["key"] = "shard-%02d" % i
+        s["key"] = "%s-%02d" % (key_prefix, i)
         # THE LANES IT HOLDS, for its job's name (the user, 2026-12-07: sane names for developers): each lane and how
         # many of its tests, most first
         held = {}
@@ -175,6 +176,8 @@ def build(lanes, times, count, cpus=None, split=None, late=None, count_late=0, n
         "count_late": count_late,
         "parallel": parallel,
         "parallel_c": parallel_c,
+        # the lanes whose shards keep the C toolchain (the PR map's checks, datacube, ui; the night's extra map its own)
+        "c_lanes": sorted(c_lanes),
         "shards": [{k: s[k] for k in ("key", "title", "stage", "noc", "est_s", "waits_for", "lanes", "targets")} for s in shards],
         "whole_lanes": jobs,
         # every lane's tests, for a failure's lane in the job summary (tools/ci/failures-by-lane.py)
@@ -197,6 +200,10 @@ def main(argv):
     # A PLATFORM'S OWN MAP (the nightly redesign, 2026-12-08): the tests its runner runs at once (macOS's 7 GB: one)
     ap.add_argument("--parallel", type=float, default=PARALLEL)
     ap.add_argument("--parallel-c", type=float, default=PARALLEL_C)
+    # THE NIGHT'S EXTRA MAP (the nightly redesign, 2026-12-08, §9.5): its lanes that need the C toolchain (comma-separated;
+    # the default is the PR lanes' checks, datacube, ui), and its keys' prefix (`extra`: a key unique in the night)
+    ap.add_argument("--c-lanes", default=None)
+    ap.add_argument("--key-prefix", default="shard")
     a = ap.parse_args(argv)
     late = set(open(a.late, encoding="utf-8").read().split()) if a.late else set()
     needs = {}
@@ -211,7 +218,9 @@ def main(argv):
         ready = {g["key"]: float(g.get("ready_s", 0)) for g in b["builds"]}
         ready["product"] = float(b.get("product_ready_s", 0))
     json.dump(build(read_lanes(a.lanes), read_times(a.times), a.count, read_cpus(a.cpus), read_cpus(a.shards), late,
-                    a.count_late, needs, ready, a.parallel, a.parallel_c), sys.stdout, indent=1, sort_keys=False)
+                    a.count_late, needs, ready, a.parallel, a.parallel_c,
+                    None if a.c_lanes is None else [l for l in a.c_lanes.split(",") if l], a.key_prefix),
+              sys.stdout, indent=1, sort_keys=False)
     sys.stdout.write("\n")
 
 

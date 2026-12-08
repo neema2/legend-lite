@@ -14,35 +14,45 @@ count_late=${3:-$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[
 parallel=()
 [ -z "${SHARDS_PARALLEL:-}" ] || parallel+=(--parallel "$SHARDS_PARALLEL")
 [ -z "${SHARDS_PARALLEL_C:-}" ] || parallel+=(--parallel-c "$SHARDS_PARALLEL_C")
+# THE NIGHT'S EXTRA MAP (§9.5): SHARDS_ROOT=//gates:nightly_extra SHARDS_OUT=tools/ci/shards-linux-nightly.json
+# SHARDS_C_LANES=nightly_corpora,nightly_reports SHARDS_KEY_PREFIX=extra tools/ci/repack.sh <times> 4 4
+root=${SHARDS_ROOT:-//gates:lanes}
+[ -z "${SHARDS_C_LANES+x}" ] || parallel+=(--c-lanes "$SHARDS_C_LANES")
+[ -z "${SHARDS_KEY_PREFIX:-}" ] || parallel+=(--key-prefix "$SHARDS_KEY_PREFIX")
 lanes=$(mktemp)
 cpus=$(mktemp)
 sharded=$(mktemp)
 late=$(mktemp)
 trap 'rm -f "$lanes" "$cpus" "$sharded" "$late"' EXIT
 # the lanes are //gates:lanes' suites (each a test_suite of gates/BUILD.bazel)
-for lane in $(bazel query 'kind(test_suite, deps(//gates:lanes, 1)) except //gates:lanes' 2>/dev/null | sed 's#^//gates:##'); do
+# the lanes' tests, as one query expression: the union of each lane's (a manual suite inside the root, as the night's
+# extra lanes are, is not expanded by tests() of the root)
+lane_list=$(bazel query "kind(test_suite, deps($root, 1)) except $root" 2>/dev/null | sed 's#^//gates:##')
+tests_expr=$(for l in $lane_list; do printf 'tests(//gates:%s) + ' "$l"; done | sed 's/ + $//')
+[ -n "$tests_expr" ] || { echo "no lane under $root" >&2; exit 1; }
+for lane in $lane_list; do
   bazel query "tests(//gates:$lane)" 2>/dev/null | sed "s#^#$lane\t#" >> "$lanes"
 done
 # the tests that hold more than one core (a `cpu:N` tag): their time counts N times toward a shard's load
-bazel query 'attr(tags, "cpu:[0-9]+", tests(//gates:lanes))' --output=label_kind 2>/dev/null | awk '{print $NF}' | while read -r t; do
+bazel query "attr(tags, 'cpu:[0-9]+', ($tests_expr))" --output=label_kind 2>/dev/null | awk '{print $NF}' | while read -r t; do
   n=$(bazel query "$t" --output=build 2>/dev/null | grep -oE '"cpu:[0-9]+"' | head -1 | tr -dc 0-9)
   printf '%s\t%s\n' "$t" "$n"
 done > "$cpus"
 # the tests split by Bazel (a shard_count): a time is a shard's, and the target's N shards all run in its job
-bazel query 'attr(shard_count, "^([2-9]|[1-9][0-9]+)$", tests(//gates:lanes))' 2>/dev/null | while read -r t; do
+bazel query "attr(shard_count, '^([2-9]|[1-9][0-9]+)$', ($tests_expr))" 2>/dev/null | while read -r t; do
   n=$(bazel query "$t" --output=build 2>/dev/null | grep -oE 'shard_count = [0-9]+' | head -1 | tr -dc 0-9)
   printf '%s\t%s\n' "$t" "$n"
 done > "$sharded"
 # the LATE tests (2026-12-08): every test that reads a piece of the build stage (tools/ci/builds.json) waits for it;
 # the others start with it
 heavy=$(python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); print(" ".join([t for b in d["builds"] for t in b["targets"]] + d["product_heavy"]))' tools/ci/builds.json)
-bazel query "tests(//gates:lanes) intersect rdeps(tests(//gates:lanes), set($heavy))" 2>/dev/null > "$late"
+bazel query "($tests_expr) intersect rdeps(($tests_expr), set($heavy))" 2>/dev/null > "$late"
 # what each late test waits for (knob 1, 2026-12-08): the build jobs whose pieces it reads, one query a job (the
 # product job's are builds.json's product_heavy)
 needs=$(mktemp)
 groups=$(python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); [print(b["key"] + "=" + " ".join(b["targets"])) for b in d["builds"]]; print("product=" + " ".join(d["product_heavy"]))' tools/ci/builds.json)
 while IFS='=' read -r key targets; do
-  bazel query "tests(//gates:lanes) intersect rdeps(tests(//gates:lanes), set($targets))" 2>/dev/null | sed "s#\$#\t$key#"
+  bazel query "($tests_expr) intersect rdeps(($tests_expr), set($targets))" 2>/dev/null | sed "s#\$#\t$key#"
 done <<< "$groups" | python3 -I -c 'import sys,collections; d=collections.defaultdict(list)
 for l in sys.stdin:
     t,k=l.rstrip("\n").split("\t"); d[t].append(k)

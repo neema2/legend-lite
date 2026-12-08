@@ -9,8 +9,8 @@ the red targets not on the known-red list, or `BUILD`). Writes the verdict gate.
 
     {"red": bool, "whole": bool, "tests": [...], "builds": [...], "jobs": [...]}
 
-A family is a platform's three callers (linux, linux-arm, macos, windows: `<p>-build`, `<p>-early`, `<p>`), the heavy
-groups (heavy) or the cloud groups (heavy_cloud). A red job with a list gives its targets. A red job without one (a
+A family is a platform's callers (linux, linux-arm, macos, windows: `<p>-build`, `<p>-early`, `<p>`; Linux x86's also
+`linux-extra-early` and `linux-extra`, the night's extra lanes, NIGHTLY-DESIGN.md §9.5) or the cloud (`cloud`). A red job with a list gives its targets. A red job without one (a
 build or analysis error, a stage job, a job that died, the matrix itself) makes a platform family WHOLE (the user's
 ruling: the whole platform only if the night failed to build); a heavy job without one gives its whole group. A red
 caller with no red job of its own (cancelled or failed before its matrix) makes its family whole; a skipped one is a
@@ -25,20 +25,20 @@ import os
 import sys
 
 PLATFORMS = ("linux", "linux-arm", "macos", "windows")
-FAMILIES = PLATFORMS + ("heavy", "heavy_cloud")
+FAMILIES = PLATFORMS + ("cloud",)
 BAD = ("failure", "timed_out", "cancelled", "startup_failure", "action_required")
 # the jobs of the nightly itself, not of a family
 OWN = ("when", "nightly report", "nightly green")
 
 
 def family_of(caller):
-    if caller == "heavy-cloud":
-        return "heavy_cloud"
-    if caller == "heavy":
-        return "heavy"
+    if caller == "cloud":
+        return "cloud"
     for suffix in ("-build", "-early"):
         if caller.endswith(suffix):
             caller = caller[: -len(suffix)]
+    if caller == "linux-extra":
+        return "linux"
     return caller if caller in PLATFORMS else None
 
 
@@ -62,7 +62,7 @@ def job_targets(key, shards, builds):
     for b in builds.get("builds", []):
         if b["key"] == key:
             return [], list(b["targets"])
-    if key.startswith("heavy_"):
+    if key.startswith("cloud_"):
         return ["//gates:" + key], []
     return None
 
@@ -82,15 +82,15 @@ def verdict(jobs, needs, failed, shards, builds, scope="all"):
         f["red"] = True
         f["jobs"].append(name)
         seen_red.add(caller)
-        # the job's platform as gates-run.yml names its artifact: the caller's family, Linux x86 for the heavy groups
-        platform = "linux" if fam.startswith("heavy") else fam
+        # the job's platform as gates-run.yml names its artifact: the caller's family, Linux x86 for the cloud
+        platform = "linux" if fam == "cloud" else fam
         listed = failed.get((platform, key))
         if listed and "BUILD" not in listed:
             f["tests"] += listed
             continue
         own = job_targets(key, shards.get(platform, shards.get("linux", {})) if "linux" in shards else shards, builds)
-        # no list: a platform joins whole; a heavy group goes to the issue alone -- its suite holds known-red members
-        # and hour-long measures, which a PR's job would run with no known-red list (the audit of 2026-12-08, MUST-FIX 2)
+        # no list: a platform joins whole (Linux x86's: the issue alone -- an extra shard holds known-red members and
+        # hour-long measures, which a PR's job would run with no known-red list; the audit of 2026-12-08, MUST-FIX 2)
         f["whole"] = True
         if own is not None:
             f["tests"] += own[0]
@@ -136,7 +136,7 @@ def summary(fams, run=None):
         if not f["red"]:
             rows.append("| %s | green | nothing | |" % name)
             continue
-        if name == "heavy_cloud":
+        if name == "cloud":
             pr = "nothing (the issue only: a PR's run would spend cloud money)"
         elif f["whole"] and name in ("macos", "windows", "linux-arm"):
             pr = "the whole platform (a job failed with no target named)"
@@ -168,6 +168,13 @@ def main(argv):
         path = os.path.join(os.path.dirname(shards_path), "shards-%s.json" % p)
         with open(path if os.path.exists(path) else shards_path, encoding="utf-8") as f:
             shards[p] = json.load(f)
+    # Linux x86's night also runs the extra lanes' map (keys `extra-NN`, unique beside the PR map's `shard-NN`)
+    extra = os.path.join(os.path.dirname(shards_path), "shards-linux-nightly.json")
+    if os.path.exists(extra):
+        with open(extra, encoding="utf-8") as f:
+            m = json.load(f)
+        shards["linux"] = dict(shards["linux"], shards=shards["linux"]["shards"] + m["shards"],
+                               whole_lanes=shards["linux"]["whole_lanes"] + m["whole_lanes"])
     with open(builds_path, encoding="utf-8") as f:
         builds = json.load(f)
     fams = verdict(jobs, needs, read_failed(failed_dir), shards, builds, scope)

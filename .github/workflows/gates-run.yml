@@ -54,6 +54,16 @@ on:
           the nightly's heavy groups.
         default: ""
         type: string
+      map:
+        description: >-
+          "shards" mode: the shard map to read (the nightly redesign, 2026-12-08: tools/ci/shards-linux-nightly.json, the
+          night's extra lanes); empty: the platform's own map, or the PR map where it has none.
+        default: ""
+        type: string
+      test-jobs:
+        description: "Tests at once in a job (--local_test_jobs); 0: Bazel's own. The cloud's #TS tests wait on the database's compiler, not the runner."
+        default: 0
+        type: number
       step-timeout:
         description: "Minutes for the Bazel step (the cloud groups run longer: the Snowflake island's shards are an hour each)."
         default: 70
@@ -116,6 +126,7 @@ jobs:
           STAGE: ${{ inputs.stage }}
           TARGETS: ${{ inputs.targets }}
           BUILD_TARGETS: ${{ inputs.build-targets }}
+          MAP: ${{ inputs.map }}
         run: |
           set -euo pipefail
           # "noc": the lane builds no C, so it runs with --config=no-c (tools/ci/lane-flags.sh; the CI clean sheet,
@@ -166,7 +177,7 @@ jobs:
           elif [ "$MODE" = shards ]; then
             # A PLATFORM'S OWN MAP (the nightly redesign, 2026-12-08): tools/ci/shards-<platform>.json, packed from that
             # platform's measured times (macOS runs one test at a time); Linux x86's PR map where it has none
-            map=tools/ci/shards-$PLATFORM.json
+            map=${MAP:-tools/ci/shards-$PLATFORM.json}
             [ -f "$map" ] || map=tools/ci/shards.json
             echo "the shard map: $map"
             # THE PR SHARDS (tools/ci/shards.json, packed by measured time by tools/ci/shards.py; //tools/ci:shards_test
@@ -528,6 +539,7 @@ jobs:
           MODE: ${{ inputs.mode }}
           NIGHTLY: ${{ inputs.nightly }}
           FRESH: ${{ inputs.fresh }}
+          TEST_JOBS: ${{ inputs.test-jobs }}
           FAILED_OUT: ${{ runner.temp }}/failed.txt
           LANE_BUILDS: ${{ matrix.lane.builds }}
           LANE_TARGETS: ${{ matrix.lane.targets }}
