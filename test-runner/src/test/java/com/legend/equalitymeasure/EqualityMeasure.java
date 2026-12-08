@@ -1597,16 +1597,18 @@ public final class EqualityMeasure {
     }
 
     private static Outcome answer(ModelContext ctx, String body, DatabaseType db, String runtime) {
-        TypedQuery typed;
+        // planned once: a refusal where it is planned is REFUSED, and that same plan is the one run (until 2026-12-08
+        // runProgram planned it again)
+        com.legend.testexecutionplan.TestPlan plan;
         try {
-            typed = typed(ctx, body, List.of());
-            TestExecution.planBody(typed, runtime, ExecuteOptions.NONE.withJudgeMode(JudgeMode.HOST));
+            plan = TestExecution.planBody(typed(ctx, body, List.of()), runtime,
+                    ExecuteOptions.NONE.withJudgeMode(JudgeMode.HOST));
         } catch (Throwable t) {
             return outcomeOf(t, "REFUSED");
         }
         StringWriter answer = new StringWriter();
         try {
-            TestExecution.runProgram(typed, runtime, sessions(db, runtime),
+            TestExecution.runBody(plan, sessions(db, runtime),
                     null, NoEdgeRun.NONE, ExecuteOptions.NONE.withJudgeMode(JudgeMode.HOST),
                     new Output.JsonRows(answer));
         } catch (Throwable t) {
@@ -1647,16 +1649,16 @@ public final class EqualityMeasure {
     private static Outcome run(ModelContext ctx, String body, List<String> imports, String runtime, DatabaseType db,
             JudgeMode judge) {
         ExecuteOptions options = ExecuteOptions.NONE.withJudgeMode(judge);
-        TypedQuery typed;
+        // planned once, as answer(...) above
+        com.legend.testexecutionplan.TestPlan plan;
         try {
-            typed = typed(ctx, body, imports);
-            TestExecution.planBody(typed, runtime, options);
+            plan = TestExecution.planBody(typed(ctx, body, imports), runtime, options);
         } catch (Throwable t) {
             return outcomeOf(t, "REFUSED");
         }
         int[] verdicts = {0, 0};
         try {
-            TestExecution.runProgram(typed, runtime, sessions(db, runtime),
+            TestExecution.runBody(plan, sessions(db, runtime),
                     new com.legend.testexecutionplan.AssertListener() {
                         @Override
                         public void verdict(String name, boolean pass, @com.legend.base.Nullable String detail) {

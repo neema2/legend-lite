@@ -1,10 +1,6 @@
 {
  "generated_by": "tools/ci/shards.py",
- "count": {
-  "checks": 13,
-  "datacube": 19,
-  "ui": 3
- },
+ "count": 18,
  "parallel": 3.0,
  "parallel_c": 1.5,
  "shards": [

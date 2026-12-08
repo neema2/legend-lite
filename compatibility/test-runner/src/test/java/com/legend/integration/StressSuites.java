@@ -102,7 +102,6 @@ final class StressSuites {
         // per-test progress, flushed as it happens
         Path progressPath = c.outDir().resolve("stress-suites-progress" + suffix + ".txt");
         int done = 0;
-        long lastReport = System.nanoTime();
         java.util.function.Consumer<ServiceTestRunner.Rows> sink = rowsDir == null ? null : rows -> {
             String base = (rows.suiteId() + " / " + rows.testId()).replaceAll("[^A-Za-z0-9_.-]", "_");
             try {
@@ -112,42 +111,80 @@ final class StressSuites {
                 throw new java.io.UncheckedIOException(e);
             }
         };
-        try (var runner = new ServiceTestRunner(ctx,
-                () -> ServiceSessions.of(backend), policy, sessionType, sink);
-             var progress = Files.newBufferedWriter(progressPath)) {
-            for (var svc : services) {
-                if (!only.isEmpty() && !svc.qualifiedName().contains(only)) {
-                    continue;
-                }
-                long s0 = System.nanoTime();
-                for (var r : runner.run(svc)) {
-                    progress.write(r.status() + "\t" + r.millis() + "ms\t" + r.serviceFqn()
-                            + "\t" + r.testId() + "\n");
-                    progress.flush();
-                    done++;
-                    if (done % 200 == 0) {
-                        System.out.printf("[suites] progress %d tests, last 200 in %d ms"
-                                + " (pass=%d fail=%d skipped=%d so far)%n", done,
-                                (System.nanoTime() - lastReport) / 1_000_000,
-                                pass.size(), fail.size(), skipped.size());
-                        lastReport = System.nanoTime();
-                    }
-                    String line = r.serviceFqn() + " / " + r.suiteId() + " / " + r.testId()
-                            + " :: " + r.reason();
-                    switch (r.status()) {
-                        case PASS -> pass.add(line);
-                        case FAIL -> {
-                            fail.add(line);
-                            failBuckets.merge(bucket(r.reason()), 1, Integer::sum);
-                        }
-                        case SKIPPED -> skipped.add(line);
-                    }
-                    slow.add(r);
-                }
-                execNs += System.nanoTime() - s0;
-            }
-            System.out.printf("[suites] sessions opened: %d%n", runner.sessions().size());
+        // WORKERS (the CI clean sheet, 2026-12-08, a spike: the H2 lane is the PR's longest job, one service after
+        // another): `legend.stress.workers` runners side by side, each with a model of its own (a model's caches are
+        // not shared across threads), each service taken from one queue; the verdicts are put back in the services'
+        // order, so the ledgers are those of one runner
+        int workers = Math.max(1, Integer.getInteger("legend.stress.workers", 1));
+        List<com.legend.compiler.element.ModelContext> contexts = new ArrayList<>(List.of(ctx));
+        while (contexts.size() < workers) {
+            contexts.add(com.legend.Compiler.buildModel(module.model()));
         }
+        List<List<ServiceTestRunner.Result>> bySvc = new ArrayList<>(java.util.Collections.nCopies(services.size(), null));
+        var next = new java.util.concurrent.atomic.AtomicInteger();
+        var opened = new java.util.concurrent.atomic.AtomicInteger();
+        long s0 = System.nanoTime();
+        try (var progress = Files.newBufferedWriter(progressPath)) {
+            var pool = java.util.concurrent.Executors.newFixedThreadPool(workers);
+            try {
+                List<java.util.concurrent.Future<Void>> futures = new ArrayList<>();
+                for (var wctx : contexts) {
+                    futures.add(pool.submit(() -> {
+                        try (var runner = new ServiceTestRunner(wctx,
+                                () -> ServiceSessions.of(backend), policy, sessionType, sink)) {
+                            for (int i = next.getAndIncrement(); i < services.size(); i = next.getAndIncrement()) {
+                                var svc = services.get(i);
+                                List<ServiceTestRunner.Result> rs = new ArrayList<>();
+                                if (only.isEmpty() || svc.qualifiedName().contains(only)) {
+                                    for (var r : runner.run(svc)) {
+                                        rs.add(r);
+                                        synchronized (progress) {
+                                            progress.write(r.status() + "\t" + r.millis() + "ms\t" + r.serviceFqn()
+                                                    + "\t" + r.testId() + "\n");
+                                            progress.flush();
+                                        }
+                                    }
+                                }
+                                bySvc.set(i, rs);
+                            }
+                            opened.addAndGet(runner.sessions().size());
+                        }
+                        return null;
+                    }));
+                }
+                for (var f : futures) {
+                    try {
+                        f.get();
+                    } catch (java.util.concurrent.ExecutionException e) {
+                        throw e.getCause() instanceof Exception ex ? ex : new RuntimeException(e.getCause());
+                    }
+                }
+            } finally {
+                pool.shutdownNow();
+            }
+        }
+        execNs = System.nanoTime() - s0;
+        for (var rs : bySvc) {
+            for (var r : rs) {
+                done++;
+                if (done % 200 == 0) {
+                    System.out.printf("[suites] progress %d tests (pass=%d fail=%d skipped=%d so far)%n",
+                            done, pass.size(), fail.size(), skipped.size());
+                }
+                String line = r.serviceFqn() + " / " + r.suiteId() + " / " + r.testId()
+                        + " :: " + r.reason();
+                switch (r.status()) {
+                    case PASS -> pass.add(line);
+                    case FAIL -> {
+                        fail.add(line);
+                        failBuckets.merge(bucket(r.reason()), 1, Integer::sum);
+                    }
+                    case SKIPPED -> skipped.add(line);
+                }
+                slow.add(r);
+            }
+        }
+        System.out.printf("[suites] workers: %d; sessions opened: %d%n", workers, opened.get());
         Files.write(c.outDir().resolve("stress-suites-pass" + suffix + ".txt"), pass);
         Files.write(c.outDir().resolve("stress-suites-fail" + suffix + ".txt"), fail);
         Files.write(c.outDir().resolve("stress-suites-skipped" + suffix + ".txt"), skipped);

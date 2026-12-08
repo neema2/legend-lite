@@ -193,9 +193,12 @@ class CypherParityTest {
                     SqlParity.seed(PLATFORM, session, tables);
                 }
 
+                // each graph's model compiled once and held (the CI clean sheet's profile B, 2026-12-07)
+                private final Lean.Held held = new Lean.Held();
+
                 @Override
                 public Lean.Result run(String model, String island) throws Exception {
-                    return Lean.run(model, island, CypherGraph.RUNTIME, session);
+                    return held.run(model, island, CypherGraph.RUNTIME, session);
                 }
 
                 @Override

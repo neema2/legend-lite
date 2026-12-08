@@ -104,11 +104,11 @@ def build(lanes, times, count):
         s["key"] = "shard-%02d" % i
         # THE LANES IT HOLDS, for its job's name (the user, 2026-12-07: sane names for developers): each lane and how
         # many of its tests, most first
-        count = {}
+        held = {}
         for t in s["targets"]:
             for lane in sorted(member[t]):
-                count[lane] = count.get(lane, 0) + 1
-        s["lanes"] = dict(sorted(count.items(), key=lambda kv: (-kv[1], kv[0])))
+                held[lane] = held.get(lane, 0) + 1
+        s["lanes"] = dict(sorted(held.items(), key=lambda kv: (-kv[1], kv[0])))
         s["title"] = "%s: %s" % (s["key"], ", ".join("%s %d" % kv for kv in s["lanes"].items()))
     unmeasured = sorted(t for v in pools.values() for t in v if t not in times)
     return {

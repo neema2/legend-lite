@@ -179,14 +179,19 @@ public final class ServiceTestRunner implements AutoCloseable {
         if (rt.seedCtx() == null) {
             return null;
         }
-        return fixtures.computeIfAbsent(java.util.Objects.requireNonNull(rt.seedRuntimeFqn()), name -> {
-            PureModelContext seed = java.util.Objects.requireNonNull(rt.seedCtx());
-            ValueSpecification resolved = Compiler.resolveQuery(
-                    ((com.legend.protocol.spec.LambdaFunction) Compiler.parseQuery("{|true}")).body(),
-                    new ImportScope(List.of()), seed);
-            return TestExecution.planBody(EngineProjectAudience.INSTANCE.admitted(Compiler.queryResolved(seed, resolved)),
-                    name, EngineProjectAudience.INSTANCE.options(true));
-        });
+        return fixtures.computeIfAbsent(java.util.Objects.requireNonNull(rt.seedRuntimeFqn()),
+                name -> planFixture(rt, EngineProjectAudience.INSTANCE.options(true)));
+    }
+
+    /** {@code rt}'s fixture planned under {@code options}: a body that names the seeding runtime and computes nothing,
+     *  so its plan is the data's load and no more. */
+    private static com.legend.testexecutionplan.TestPlan planFixture(TestRuntime rt,
+            com.legend.testdoor.ExecuteOptions options) {
+        PureModelContext seed = java.util.Objects.requireNonNull(rt.seedCtx());
+        ValueSpecification resolved = Compiler.resolveQuery(
+                ((LambdaFunction) Compiler.parseQuery("{|true}")).body(), new ImportScope(List.of()), seed);
+        return TestExecution.planBody(EngineProjectAudience.INSTANCE.admitted(Compiler.queryResolved(seed, resolved)),
+                java.util.Objects.requireNonNull(rt.seedRuntimeFqn()), options);
     }
 
     private void seedOn(TestRuntime rt, com.legend.exec.Sessions.Session conn, boolean sharedSession) {
@@ -316,6 +321,23 @@ public final class ServiceTestRunner implements AutoCloseable {
                     return com.legend.testexecutionplan.TestPlanJson.write(TestExecution.planBody(
                             EngineProjectAudience.INSTANCE.admitted(Compiler.queryResolved(p.rt().ctx(), resolved)),
                             p.rt().runtimeFqn(), options));
+                }
+            }
+        }
+        throw new IllegalArgumentException("no test " + suiteId + "." + testId + " in " + svc.qualifiedName());
+    }
+
+    /** The FIXTURE's plan the suite of {@code svc}'s test {@code testId} runs on, as JSON, planned under {@code options}
+     *  and never run (the M4 guard's other half, 2026-12-08: a suite's data reaches the fixture's plan only as a load,
+     *  and a body's plan not at all); null when the suite provisions no data. */
+    public @com.legend.base.Nullable String fixtureJson(ServiceDefinition svc, String suiteId,
+            String testId, com.legend.testdoor.ExecuteOptions options) {
+        for (Protocol.PServiceTestSuite suite : java.util.Objects.requireNonNull(svc.testSuites())) {
+            for (Protocol.PServiceTestSuite.PSuiteTest test : suite.tests()) {
+                if (suite.id().equals(suiteId) && test.id().equals(testId)) {
+                    TestRuntime rt = program(svc, suite, test).rt();
+                    return rt.seedCtx() == null ? null
+                            : com.legend.testexecutionplan.TestPlanJson.write(planFixture(rt, options));
                 }
             }
         }

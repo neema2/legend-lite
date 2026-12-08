@@ -50,6 +50,11 @@ class ShardMap(unittest.TestCase):
         self.assertEqual([], twice, "tests in two jobs: run tools/ci/repack.sh")
         self.assertEqual([], extra, "a shard runs a test no lane holds: run tools/ci/repack.sh")
 
+    def test_the_map_names_its_shard_count(self):
+        # repack.sh reads it back as the default count (until 2026-12-08 the map wrote a shard's lane counts here)
+        self.assertIsInstance(self.map["count"], int)
+        self.assertGreaterEqual(self.map["count"], len(self.map["shards"]))
+
     def test_no_c_shards_hold_no_native_image_lane_test(self):
         c_tests = set().union(*(self.lanes[l] for l in shards.C_LANES if l in self.lanes))
         for key, noc, targets in self.jobs():
@@ -69,6 +74,9 @@ class Bites(unittest.TestCase):
     def test_the_longest_target_starts_its_own_shard(self):
         m = shards.build({"core": ["//a:big", "//a:s1", "//a:s2"]}, {"//a:big": 300, "//a:s1": 10, "//a:s2": 10}, 2)
         self.assertEqual(["//a:big"], m["shards"][0]["targets"])
+
+    def test_the_count_written_is_the_count_asked(self):
+        self.assertEqual(3, shards.build({"core": ["//a:x", "//a:y", "//a:z"]}, {}, 3)["count"])
 
 
 if __name__ == "__main__":
