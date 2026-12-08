@@ -144,7 +144,8 @@ jobs:
             # holds every lane test in exactly one job): the lanes kept whole, then the shards (the product job is the
             # build stage's since 2026-12-08)
             lanes=$(jq -c --argjson all "$all" '
-              [.whole_lanes[] as $w | $all[] | select(.key == $w.key)]
+              [{key: "product_checks", cmd: "check", noc: false, targets: "", name: "the product: everything analysed, every test in a lane"}]
+              + [.whole_lanes[] as $w | $all[] | select(.key == $w.key)]
               + [.shards[] | {key, title, cmd: "test", noc, targets: (.targets | join(" ")),
                   name: ("\(.targets | length) tests, about \(.est_s) s of test time")}]' tools/ci/shards.json)
           elif [ -n "${WANT:-}" ]; then
@@ -192,6 +193,14 @@ jobs:
       - name: network, at the start
         if: startsWith(inputs.platform, 'linux')
         run: echo "NET_START=$(tools/ci/net-bytes.sh)" >> "$GITHUB_ENV"
+      # the runner's CPU, in the job's summary (the CI clean sheet, 2026-12-08: a test's time swung 2-3 times between
+      # runs of one commit; this shows whether the machine did)
+      - name: the runner's CPU
+        if: startsWith(inputs.platform, 'linux')
+        run: |
+          cpu="$(nproc) cores, $(lscpu | sed -n 's/^Model name: *//p' | head -1)"
+          echo "$cpu"
+          echo "runner CPU: $cpu" >> "$GITHUB_STEP_SUMMARY"
       # THE PRODUCT'S DOWNLOADS ONLY (docs/build-inventory/program/evidence/phase8/CI_LANES_2026_10_07.md §4 and §8):
       # Bazel's repository cache as the product build leaves it (the JDK, the product's jars, GraalVM, esbuild, Node
       # and the bundles' npm packages), one entry per platform shared by every lane, keyed by every pin (the lock
@@ -401,14 +410,17 @@ jobs:
           PLATFORM: ${{ inputs.platform }}
           LINUX_ONLY_TESTS: ${{ inputs.linux-only-tests }}
           NO_C: ${{ matrix.lane.noc && 'true' || 'false' }}
+          MODE: ${{ inputs.mode }}
           NIGHTLY: ${{ inputs.nightly }}
         run: |
           set -euo pipefail
           # the lane's Bazel flags -- flags, qflags (the queries'), tflags (the builds' and tests') -- one file for every
           # step (tools/ci/lane-flags.sh says what each holds and why)
           . tools/ci/lane-flags.sh
-          if [ "${{ matrix.lane.key }}" = product ]; then
-            # the product is built (the step above); here everything is analysed, and every test's lane checked
+          if { [ "${{ matrix.lane.key }}" = product ] && [ "$MODE" != builds ]; } || [ "${{ matrix.lane.key }}" = product_checks ]; then
+            # the product is built (the step above); here everything is analysed, and every test's lane checked. In the
+            # build stage the product job only builds: these checks hold up nothing the shards need, so they are a job
+            # of the shards' stage, product_checks (2026-12-08: a typical PR's stage waited a minute on them)
             # G14 (Bazel workplan P6-14): every target still analyzes under Bazel 10's incompatible flags (.bazelrc);
             # the manual hand targets by name, since //... leaves them out and no lane reaches them
             # (the nightly's alone since 2026-12-07, the CI clean sheet: about 5 minutes of every PR's product job)
@@ -429,6 +441,8 @@ jobs:
             # query's //... includes manual targets, unlike a build's): a new test goes into a suite, never nowhere
             unlaned=$(bazel query "${qflags[@]}" 'tests(//...) except tests(//gates:lanes) except tests(//gates:heavy)')
             [ -z "$unlaned" ] || { echo "::error ::tests in no lane of gates/BUILD.bazel:"; echo "$unlaned"; exit 1; }
+          elif [ "${{ matrix.lane.key }}" = product ]; then
+            echo "the build stage's product job: built in the step above; its checks are product_checks, beside the shards"
           elif [ "${{ matrix.lane.cmd }}" = build ]; then
             # the build stage's pieces (mode builds): built and uploaded to the remote cache, kept nowhere here
             # shellcheck disable=SC2086
