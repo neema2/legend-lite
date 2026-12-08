@@ -286,10 +286,9 @@ jobs:
         env:
           BUILDBUDDY_API_KEY: ${{ secrets.BUILDBUDDY_API_KEY }}
           BASELINE_NAMESPACE: baseline-2026-12-08a
-          BASELINE_NO_REMOTE: ${{ contains(github.event.head_commit.message, '[baseline-no-remote]') }}
         run: |
           set -euo pipefail
-          if [ -n "$BUILDBUDDY_API_KEY" ] && [ "$BASELINE_NO_REMOTE" != true ]; then
+          if [ -n "$BUILDBUDDY_API_KEY" ]; then
             printf 'common --config=remote\ncommon --remote_header=x-buildbuddy-api-key=%s\ncommon --bes_header=x-buildbuddy-api-key=%s\ncommon --remote_upload_local_results\n' \
               "$BUILDBUDDY_API_KEY" "$BUILDBUDDY_API_KEY" >> "$HOME/.bazelrc"
             # A SECOND SOURCE FOR EVERY DOWNLOAD (the CI clean sheet, 2026-12-07, step 0): BuildBuddy's remote downloader
