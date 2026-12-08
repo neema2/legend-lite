@@ -100,9 +100,25 @@ jobs:
           echo "macos=$macos" >> "$GITHUB_OUTPUT"
           echo "windows=$windows" >> "$GITHUB_OUTPUT"
 
-  linux:
+  # THE BUILD STAGE (the CI clean sheet, 2026-12-08): the product job and the heavy pieces many shards read -- the
+  # native images, the corpus's and PCT's generators -- each built once, on a job of its own, and uploaded to the remote
+  # cache; the shards start after it and take them from there (gates-run.yml, mode builds, says why). A dispatch runs
+  # the lanes it names, the product among them, with no stage.
+  linux-build:
     needs: [plan]
-    if: ${{ github.event_name != 'workflow_dispatch' || inputs.platforms == 'all' || inputs.platforms == 'linux' }}
+    if: ${{ github.event_name != 'workflow_dispatch' }}
+    uses: ./.github/workflows/gates-run.yml
+    secrets: inherit
+    with:
+      runs-on: ubuntu-24.04
+      platform: linux
+      mode: builds
+      linux-only-tests: ${{ inputs.linux_only_tests || 'ci-policy' }}
+
+  linux:
+    needs: [plan, linux-build]
+    # after the build stage, or with none (a dispatch); never after a failed one
+    if: ${{ !cancelled() && needs.plan.result == 'success' && (needs.linux-build.result == 'success' || needs.linux-build.result == 'skipped') && (github.event_name != 'workflow_dispatch' || inputs.platforms == 'all' || inputs.platforms == 'linux') }}
     uses: ./.github/workflows/gates-run.yml
     # the repository's secrets reach the called workflow (BUILDBUDDY_API_KEY, the remote cache: L1e)
     secrets: inherit
@@ -203,7 +219,7 @@ jobs:
   green:
     name: gates green
     if: ${{ always() && github.event_name != 'workflow_dispatch' }}
-    needs: [plan, linux, linux-arm, macos, windows, shrink-only]
+    needs: [plan, linux-build, linux, linux-arm, macos, windows, shrink-only]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

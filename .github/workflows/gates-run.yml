@@ -26,8 +26,9 @@ on:
       mode:
         description: >-
           "lanes": one job per lane of gates/BUILD.bazel (bazel test //gates:<lane>), the product job beside them.
-          "shards": the PR shard map (tools/ci/shards.json: test shards packed by measured time, and the lanes kept whole),
-          the product job beside them (the CI clean sheet, 2026-12-07, phase 1).
+          "shards": the PR shard map (tools/ci/shards.json: test shards packed by measured time, and the lanes kept whole;
+          the CI clean sheet, 2026-12-07, phase 1). "builds": the build stage the shards wait for (2026-12-08): the
+          product job, and the heavy pieces many shards read, each built once.
         default: lanes
         type: string
       nightly:
@@ -104,12 +105,36 @@ jobs:
             # are not measured without it yet)
             lanes=$(jq -nc --arg s "$SUITES" '[$s | split(",")[] | select(. != "")
               | {key: ., cmd: "test", noc: false, targets: ("//gates:" + .), name: ("the heavy group " + .)}]')
+          elif [ "$MODE" = builds ]; then
+            # THE BUILD STAGE (the CI clean sheet, 2026-12-08: the user, "Let's start optimizing"). A PR that changes
+            # the core rebuilt the same heavy pieces in every shard that read one, all at once, so no shard could take
+            # another's from the remote cache (run 47966414173: the WebAssembly pages in up to 11 jobs, the warehouse's
+            # image in 5, the corpus's and PCT's generators piled on one shard for 26 minutes). Here each is built
+            # once, on a job of its own, and uploaded; the shards start after this stage and take them from the cache.
+            # A JVM action's key is its command and inputs, the same with or without the C toolchain, so a generator
+            # built here with --config=no-c serves both kinds of shard. The lists are every NativeImage, TeaVM,
+            # CorpusHostPass, CorpusOverlay, EngineLane*, and EdgeContract* action the lanes' tests reach (bazel
+            # aquery, 2026-12-08); one left out is only built by its shards again, as before.
+            lanes=$(printf '%s' "$all" | jq -c '[.[] | select(.key == "product")]
+              + [{key: "image_compiler", cmd: "build", noc: false, targets: "//native:compiler", name: "the compiler as a native library"},
+                 {key: "image_engine", cmd: "build", noc: false, targets: "//native:engine", name: "the engine as a native library"},
+                 {key: "image_server", cmd: "build", noc: false, targets: "//warehouse:server_native //spec:judge_host_warehouse", name: "the warehouse server as a native image, and its corpus judge"},
+                 {key: "generators_pct", cmd: "build", noc: true, name: "the PCT edge contracts and engine lanes",
+                  targets: ([("duckdb", "sqlite") as $d | ("essential", "grammar", "relation", "standard", "unclassified") as $s | "//pct:edge_\($d)_\($s)"]
+                    + ["//pct:edge_h2_relation"]
+                    + [("essential", "grammar", "relation", "standard", "unclassified") as $s | "//pct:edge_channel_b_\($s)", "//pct:edge_channel_b_sqlite_\($s)"]
+                    + ["//pct:edge_channel_b_h2_relation"]
+                    + [("essential", "grammar", "relation", "standard", "unclassified") as $s | "//pct:engine_lane_table_duckdb_\($s)"]
+                    + [("essential", "relation", "standard") as $s | "//pct:engine_lane_table_h2_\($s)"]
+                    + ["//pct:engine_lane_summary_duckdb", "//pct:engine_lane_summary_h2"] | join(" "))},
+                 {key: "generators_corpus", cmd: "build", noc: true, name: "the corpus judges and overlays, the edge cases, pure/v1",
+                  targets: "//spec:judge_host_duckdb //spec:judge_host_h2 //spec:corpus_overlay_duckdb_corpus_duckdb_host_judge-host //spec:corpus_overlay_duckdb_duckdb-fail-roster //spec:corpus_overlay_duckdb_duckdb-unordered-register //spec:corpus_overlay_h2_corpus_h2_host_judge-host //spec:corpus_overlay_h2_h2-fail-roster //spec:corpus_overlay_h2_h2-unordered-register //compatibility/test-runner:edge_cases //core:edge_pure_v1"}]')
           elif [ "$MODE" = shards ]; then
             # THE PR SHARDS (tools/ci/shards.json, packed by measured time by tools/ci/shards.py; //tools/ci:shards_test
-            # holds every lane test in exactly one job): the product job, the lanes kept whole, then the shards
+            # holds every lane test in exactly one job): the lanes kept whole, then the shards (the product job is the
+            # build stage's since 2026-12-08)
             lanes=$(jq -c --argjson all "$all" '
-              [$all[] | select(.key == "product")]
-              + [.whole_lanes[] as $w | $all[] | select(.key == $w.key)]
+              [.whole_lanes[] as $w | $all[] | select(.key == $w.key)]
               + [.shards[] | {key, title, cmd: "test", noc, targets: (.targets | join(" ")),
                   name: ("\(.targets | length) tests, about \(.est_s) s of test time")}]' tools/ci/shards.json)
           elif [ -n "${WANT:-}" ]; then
@@ -274,6 +299,7 @@ jobs:
         if: matrix.lane.key == 'product'
         # what tools/ci/lane-flags.sh reads, as every step that sources it is given it
         env:
+          MODE: ${{ inputs.mode }}
           LOW_MEMORY: ${{ inputs.low-memory }}
           PLATFORM: ${{ inputs.platform }}
           LINUX_ONLY_TESTS: ${{ inputs.linux-only-tests }}
@@ -288,8 +314,16 @@ jobs:
           # //:native: it builds where COMPILER_LIBRARY_PLATFORMS says (not Windows on Arm), and an incompatible member
           # would make //:native, and so the warehouse's image, skipped there; --skip_incompatible_explicit_targets
           # skips the library alone
-          tools/ci/bazel-retry.sh build "${flags[@]}" --skip_incompatible_explicit_targets //:java //:web //:wasm //:native //:sites \
-            //datacube:app //datacube:app_package //native:compiler
+          # The native images are not here on a PR (2026-12-08): the build stage builds each on a job of its own, and the
+          # warehouse lane, which tests them, builds them on every platform; two WebAssembly modules no tier names are
+          # (their tests read them: built once here, not in every shard)
+          if [ "$MODE" = builds ]; then
+            tools/ci/bazel-retry.sh build "${flags[@]}" --skip_incompatible_explicit_targets //:java //:web //:wasm //:sites \
+              //datacube:app //datacube:app_package //warehouse:sqlapi_wasm //wasm:conformance_module
+          else
+            tools/ci/bazel-retry.sh build "${flags[@]}" --skip_incompatible_explicit_targets //:java //:web //:wasm //:native //:sites \
+              //datacube:app //datacube:app_package //native:compiler
+          fi
           # the folder, what is saved (content_addressable/, the downloads: 3.1 GB on Linux, about 1 GB on macOS and Windows in
           # the cold run of L1e, under the 10 GB cap) and what is not (contents/, the unpacked repositories)
           du -sh "$HOME/.cache/bazel-repo" "$HOME/.cache/bazel-repo/content_addressable" "$HOME/.cache/bazel-repo/contents" 2>/dev/null || true
@@ -385,6 +419,10 @@ jobs:
             # query's //... includes manual targets, unlike a build's): a new test goes into a suite, never nowhere
             unlaned=$(bazel query "${qflags[@]}" 'tests(//...) except tests(//gates:lanes) except tests(//gates:heavy)')
             [ -z "$unlaned" ] || { echo "::error ::tests in no lane of gates/BUILD.bazel:"; echo "$unlaned"; exit 1; }
+          elif [ "${{ matrix.lane.cmd }}" = build ]; then
+            # the build stage's pieces (mode builds): built and uploaded to the remote cache, kept nowhere here
+            # shellcheck disable=SC2086
+            tools/ci/bazel-retry.sh build "${tflags[@]}" --remote_download_minimal --skip_incompatible_explicit_targets ${{ matrix.lane.targets }}
           else
             # a lane's suite, or a shard's targets (word-split on purpose: Bazel labels hold no spaces). A suite skips a
             # member incompatible with the platform; named one by one, Bazel refuses it unless told to skip it as the suite
