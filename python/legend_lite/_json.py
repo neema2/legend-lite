@@ -88,5 +88,3 @@ def _close(out: list[str], n: int, indent: int | None, depth: int) -> None:
     """Before an object's or a list's end: laid out and not empty, a new line at its own depth."""
     if indent is not None and n:
         out.append('\n' + ' ' * (indent * depth))
-
-_BASELINE_ROW = 9
