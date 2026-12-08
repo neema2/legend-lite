@@ -40,8 +40,11 @@ UNMEASURED_S = 30.0
 # the least a test costs a job (2026-12-08): by wall time the 247 tests whose test.xml carries no time took 0.7 s each
 # (run 47978610275; 5 s until their wall times were measured)
 FLOOR_S = 1.0
-C_LANES = {"checks", "datacube", "ui"}
-WHOLE_LANES = {"warehouse": False}  # lane -> noc
+C_LANES = {"checks", "datacube", "ui", "warehouse"}
+# lane -> noc: a lane kept as one job. None since 2026-12-08: the warehouse's tests are packed into the late shards (its
+# lane job held 25 tests after the stage, the run's last job), and its two acts beside them are the late job
+# warehouse_launch (gates-run.yml): the wheel kept for anyone, and the native server launched by `bazel run`
+WHOLE_LANES = {}
 
 
 def read_lanes(path):

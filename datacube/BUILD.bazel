@@ -2614,6 +2614,12 @@ _BROWSER_TESTS = {
     "verify-wasm-browser": "large",
 }
 
+# THE HARNESSES THAT SHARD THEMSELVES (Bazel's TEST_SHARD_INDEX; the CI clean sheet, 2026-12-08): verify-charts' chained
+# checks on shard 0, its example pages on the others (150 s, one of a PR's longest late tests)
+_BROWSER_TEST_SHARDS = {
+    "verify-charts": 2,
+}
+
 # THE BROWSER TESTS THAT ASSERT A WALL-CLOCK BUDGET, each measured alone (Bazel's "exclusive": no other test runs
 # beside it). 2026-11-13, CI's run 43433798750 (linux / datacube): verify-layout's "no task over 100 ms, nor two over
 # 50 ms, while a tile is dragged" read 127 ms with three other tests on the runner's four CPUs -- a budget of the
@@ -2688,6 +2694,7 @@ browser_test(
     # and live-vs-snap already checks x86_64 against the arm64 desks (the build rebuild's L1b, 2026-10-07); a test
     # that asserts a wall-clock budget runs alone (_TIMED_BROWSER_TESTS)
     tags = ["ci-linux-only"] + (["exclusive"] if h in _TIMED_BROWSER_TESTS else []),
+    shard_count = _BROWSER_TEST_SHARDS.get(h, 1),
     wasm = True,
 ) for h, size in _BROWSER_TESTS.items()]
 
