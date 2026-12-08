@@ -48,6 +48,7 @@ import java.util.concurrent.TimeUnit;
  * Nothing a previous statement did survives, because no connection is ever reused.
  */
 public final class Statements implements AutoCloseable {
+    private static final String BASELINE_ROW = "12";
 
     /** One statement's state. Fields are written by its worker and read by callers. */
     public static final class Run {
