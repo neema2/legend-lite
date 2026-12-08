@@ -687,3 +687,31 @@ the organization's settings or the vendor's current docs before relying on them.
 
 Order proposed: 9 and 10 (cheap, large), 7 and 2 (measure, then cut), 1 and 11 (safety for the landing), 3 (phase 7),
 then 4, 5 and 6 as spikes.
+
+---
+
+## 16. Measured, 2026-12-07 (every number from a real run; scratch branch claude/ci-phase1-trial)
+
+| Run | What changed | Wall | Notes |
+|---|---|---|---|
+| old CI | — | Linux lanes p50 32.7 / p90 48.4 min; whole run 72.9 / 98.4 | 52 jobs, 4 platforms |
+| 47906939243 | phase 1, 12 shards, uncached, ~14 slots | 42.8 (red: 2 bugs) | waits up to 23 min |
+| 47925988772 | 12 shards, uncached, 20 slots | 17.5 | |
+| 47923131153 | 12 shards, cached | 13.6 | |
+| 47933439463 | 18 shards, uncached | 13.5 | |
+| 47936249241 | 18 shards, cached, slim LLVM | 9.6 | native images rebuilt with it, x86 and arm64 |
+| 47941839925 | + download meter, no change | 4.3 | a cached no-change PR |
+| 47948562692 | per-pool Actions caches | 5.1 | 89 GB a run; cache evicting |
+| 47949496092 | **no Actions cache on test jobs** | **3.4** | 44 GB a run; C shards 2.2 / 3.0 min |
+
+Profiling (sessions A, B, C) and what was done with it:
+- DataCube: 2 s probes instead of Playwright's 30 s default on absent elements: verify_flow 398 -> 210 s,
+  verify_cubes 244 -> 97 s (here). Done.
+- python:engine_test in 4 shards (358 cases one after another, 242 s on CI). Done.
+- The parity ledger's GONE check, a set instead of O(cases x ledger): iq_parity 100 -> 85 s (here). Done.
+- Waiting on the user: the seed planned per test and the plan round trip carrying it (stress: test runner); the
+  implementation table rebuilt per context view (product, PureModelContext); H2's 455 tables per test (a design call);
+  the equality measure planning twice; the parity model recompiled per query; the round-trip check on twin lanes;
+  memory_mb from measured peaks; the second-database twins to the nightly (the profiles found them 99.9% agreeing).
+
+Concurrency: 5, 6, 9, 14, 20, 26 jobs at once across the evening (the 80-job probe).
