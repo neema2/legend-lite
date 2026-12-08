@@ -715,3 +715,64 @@ Profiling (sessions A, B, C) and what was done with it:
   memory_mb from measured peaks; the second-database twins to the nightly (the profiles found them 99.9% agreeing).
 
 Concurrency: 5, 6, 9, 14, 20, 26 jobs at once across the evening (the 80-job probe).
+
+## 17. 2026-12-08: the shape that lands (every number from a real run; scratch branches claude/ci-stage-trial, claude/ci-layered-trial)
+
+### 17.1 Ruled by the user
+- "We should turn on the shared loading for the h2 corpus too": the stress corpus's H2 lane shares its sessions as
+  DuckDB's does (it superseded the ruling of 2026-09-16, fresh per test); `stress_tool --sessions fresh` keeps the
+  engine's shape by hand.
+- "Why do we need 3 workers?": the stress corpus runs one runner; the in-JVM workers spike was dropped.
+- Fixes 1-2 (a suite's data loaded once, as a fixture), 3 (context views share their base's tables), 5 (the equality
+  measure plans once), 6 (parity models held), the memory set from measured peaks, the plan round trip kept.
+- "I wonder if we should just run the arm tests nightly": Linux ARM joins macOS and Windows -- nightly, on a PR while
+  the last nightly is red on it, or by the run-platforms label.
+- "I do really like the late shard idea"; "Def should trial knob 1"; "Yes let's trial both"; "Yes revert the warehouse
+  split, then start landing" (its 0.2 min was within a run's noise, for two more jobs at the peak).
+- "almost every PR touches core, so that's the typical PR": the number that matters is a core change's.
+
+### 17.2 The shape
+- **Build stage** (gate.yml `linux-build`, gates-run.yml mode `builds`, tools/ci/builds.json): the product job and ten
+  groups -- three native images, the warehouse's judge, PCT's and the corpus's generator actions -- each built once on a
+  job of its own. A "generator" is a test corpus run as a build action (java_run/JUnitAction): its verdict, outcomes and
+  answers are files that small tests diff against committed goldens; one heavy run, several cheap checks, cached.
+- **Early shards** (`linux-early`, needing only the plan): the 492 of 694 tests that read no piece of the stage.
+- **Late shards** (`linux`): started with the stage too; each analyses its targets (`bazel test --nobuild`, its exit 1
+  after a successful analysis taken as success), then waits for the build jobs its own tests read (`waits_for`, from a
+  `bazel query rdeps` per group), and fails if one did not succeed. The warehouse lane is one late job.
+- **Packing** (tools/ci/shards.py, repack.sh, run_times.py): by wall time from CI's per-test summary lines (in-JVM time
+  read a core test 24% short and a PCT target 2.5 times short); 3.5 JVM tests at once, 2.5 browser tests; a `cpu:N` test
+  counts N times; a `shard_count` target's time is its slowest shard's; a late test goes where its shard ends soonest, a
+  shard starting when the slowest job it waits for is ready (builds.json `ready_s`).
+- **Long tests**: ts_island in 3 shards, its Postgres twin 2, the system guards 2, verify_charts 2 (its chained checks
+  on shard 0, its example pages on the others); cpu:4 on the equality pin (it runs four workers), cpu:2 on the four
+  whose time swung 2-3 times between runs of one commit (parser_parity, round_trip_proof, both Cypher parity tests).
+- The warehouse's `bazel run //warehouse:serve` check runs on PRs (the PR path exited before it: only the nightly ran it).
+- Each Linux job writes its runner's CPU to its summary: x86 jobs ran on AMD EPYC 7763 and Intel Xeon Platinum 8573C in
+  one run.
+
+### 17.3 Measured
+| Run | Shape | A core change? | Wall |
+|---|---|---|---|
+| main, 2026-12-07 | the lanes | varies | Linux 22-28 min (the core lane); 46-62 with macOS and Windows |
+| 47960288113 | 18 shards, test results not reused | no | 13.7 |
+| 47974625584 | + build stage, first cut | yes | 27.3 (the PCT generators on one job; 296 browser tests read as 0 s) |
+| 47978610275 | + the stage split, generators spread | yes | 17.1 |
+| 47989246155 | + cheap fixes, repacked | yes | 15.1 |
+| 47991200909 | cached test results, nothing heavy changed (rerun) | no | 6.1 |
+| 47995235404 | test results reused, the stage then every shard | yes | 14.2 |
+| 47997140713 | early and late shards | yes | 12.3 |
+| 48063178410 | late shards analyse during the stage, wait in-job; arm nightly; the judge apart | yes | 10.1 |
+| 48065125893 | the same, a PUBLIC core API change | yes | 10.2 (one more jar compiled) |
+| 48069006298 | each late shard waits for its own jobs | yes | **9.7** |
+| 48073149388 | the warehouse's tests in late shards, verify_charts in 2 | yes | 9.5 (reverted: noise, 37 jobs) |
+
+The stress corpus (local, every verdict and reason the same): H2 639 s -> 27 s, DuckDB 399 s -> 37 s.
+Peak concurrency of a core PR: 35 jobs; the 80-job probe measured 50 at once (2026-12-08).
+
+### 17.4 Left, beyond simple knobs
+The floor is the pieces a late shard needs (ready at 3.9-4.6 min), its longest test (the system guards 3.5-4.5 min,
+whose time is loading every class; browser walkthroughs 2.5-3), and about 30 s of download. Further: faster specific
+tests from the inside (the guards' class loading, verify_cubes/verify_flow, the node:test files), larger runners for the
+stage and the late shards, remote execution, GraalVM layered images (the engine library is a superset of the compiler
+library and compiles it again).
