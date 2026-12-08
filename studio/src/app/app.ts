@@ -154,3 +154,4 @@ function inTabSession(grammar: WasmGrammar, duckdbVendor: string, user: string):
     tabTables: async () => (await start()).tables,
   };
 }
+if (typeof document !== 'undefined') document.documentElement.dataset.baselineRow = '11';
