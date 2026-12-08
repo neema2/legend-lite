@@ -158,9 +158,22 @@ public final class Lean {
      * {@link #run(String, String, String, Connection)} plans and runs. One per lane; a lane's queries one at a time.
      */
     public static final class Held {
+        /** The models held at once (2026-12-08): the Cypher corpus's graphs grew the heap to 1.1 GB of its 1.5 held
+         *  forever, and its run went from 114 s to 354 s on CI; a corpus's cases on one model run together, so the
+         *  most recently used few are the ones asked for again. */
+        private static final int HELD_AT_ONCE = 32;
         private final com.legend.HeldModels models = new com.legend.HeldModels();
-        /** each text's handle: its text hashed once, when first held */
-        private final java.util.Map<String, Integer> handles = new java.util.HashMap<>();
+        /** each text's handle: its text hashed once, when first held; the least recently used released past the bound */
+        private final java.util.Map<String, Integer> handles = new java.util.LinkedHashMap<>(64, 0.75f, true) {
+            @Override
+            protected boolean removeEldestEntry(java.util.Map.Entry<String, Integer> eldest) {
+                if (size() <= HELD_AT_ONCE) {
+                    return false;
+                }
+                models.release(eldest.getValue());
+                return true;
+            }
+        };
 
         public Result run(String model, String query, @com.legend.base.Nullable String runtime, Connection c) {
             int handle = handles.computeIfAbsent(LaneFloor.model(model, c), models::hold);
