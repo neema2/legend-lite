@@ -511,7 +511,7 @@ The user ruled: "design it for 150 and then we scale it down to 75 for now until
 
 | Runner | Platform |
 |---|---|
-| `nightly-linux-x84-8core` | Linux x86, and the heavy groups |
+| `nightly-linux-x86-8core` | Linux x86, and the heavy groups |
 | `nightly-linux-arm-8core` | Linux arm64 |
 | `nightly-windows-x86-8core` | Windows |
 | `nightly-mac-arm-5core` | macOS |
