@@ -73,10 +73,10 @@ public final class LiteV1Api {
      * response once -- a 200, its media type and headers -- writes its body as the run makes it, and answers
      * {@link Answer#written}. What the client sees is the host's: the server holds the body's first bytes, so a failure
      * before they go is answered as any refusal and a small body keeps its length; a failure after they go cuts the
-     * answer short, with no terminal chunk (the user's ruling of 2026-12-07, the plan's decision 4). A host that holds
-     * whole answers ({@link Buffered}) hands the body back as bytes. The stream is the host's: a route never closes it.
-     * A host's response is a class of the product's (the server's, {@link Buffered}): one the compatibility edge made
-     * would be a hook (AGENTS.md, the one-seam goal).
+     * answer short, with no terminal chunk (the plan's decision 4, proposed by the contributor 2026-12-07, awaiting the
+     * owner's ruling). A host that holds whole answers ({@link Buffered}) hands the body back as bytes. The stream is
+     * the host's: a route never closes it. A host's response is a class of the product's (the server's,
+     * {@link Buffered}): one the compatibility edge made would be a hook (AGENTS.md, the one-seam goal).
      */
     public abstract static class Response {
 

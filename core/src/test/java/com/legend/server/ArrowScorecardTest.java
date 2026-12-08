@@ -25,11 +25,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * THE ARROW SCORECARD (docs/ARROW_DATA_PATH_PLAN_2026_12_06.md section 3; the user, 2026-12-06: "as part of the plan
- * we should include a mechanism to stress test and measuring the design, so that on each CI, we can undertand if we
- * diverging from the outcomes we setting here"): each outcome of the Arrow data path as a number a CI runner can
- * reproduce, measured on lite's own {@code query/run} in Arrow over a generated DuckDB relation, printed as a card,
- * and held to its pin ({@link #PINS}) on every run of the {@code perf} lane ({@code //gates:perf}).
+ * THE ARROW SCORECARD (docs/ARROW_DATA_PATH_PLAN_2026_12_06.md section 3; the contributor's request, 2026-12-06: "as
+ * part of the plan we should include a mechanism to stress test and measuring the design, so that on each CI, we can
+ * undertand if we diverging from the outcomes we setting here"): each outcome of the Arrow data path as a number a CI
+ * runner can reproduce, measured on lite's own {@code query/run} in Arrow over a generated DuckDB relation, printed as
+ * a card, and held to its pin ({@link #PINS}) on every run of the {@code perf} lane ({@code //gates:perf}).
  *
  * <p>Wall-clock time on a shared runner moves by tens of percent from run to run, so a gated number is an exact
  * count, a ratio of two numbers taken in the same request, or a ratio against a reference measured in the same job.
@@ -80,9 +80,10 @@ final class ArrowScorecardTest {
             "arrow.alloc_x100_per_answer_byte", 2573,
             "arrow.first_byte_x100", 10,
             "arrow.run_ahead_x100", 25,
-            // The timed rows, pinned 2026-12-07 by the user's word ("Worst of four") at the worst of four Linux x86_64
-            // runs of the perf lane on the fork's CI (runs 47917731930, 47937202072, 47937206364, 47937212028): speed
-            // 191, 169, 189, 172; concurrent 48, 50, 44, 50. Gated on Linux x86_64 alone (TIMED).
+            // The timed rows, pinned 2026-12-07 at the worst of four Linux x86_64 runs ("Worst of four", proposed by
+            // the contributor; the timed rows were unpinned, so nothing loosens; the owner may tighten them). Four runs
+            // of the perf lane on the fork's CI (runs 47917731930, 47937202072, 47937206364, 47937212028): speed 191,
+            // 169, 189, 172; concurrent 48, 50, 44, 50. Gated on Linux x86_64 alone (TIMED).
             "arrow.speed_x100", 191,
             "arrow.concurrent_x100", 50);
 

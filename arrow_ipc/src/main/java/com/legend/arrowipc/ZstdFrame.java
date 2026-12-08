@@ -17,8 +17,8 @@ import java.io.OutputStream;
  * <p>The frame is written as its content is ({@link #writer}: the Arrow data path's P0, 2026-12-07), so its header
  * states no content size, as legend-engine's own frame states none (its two answers in
  * core/src/test/resources/upstream-api/e8-arrow-*.arrows.zst, read 2026-12-06: a header descriptor of 0x00, a window
- * descriptor, no size); the user's ruling of 2026-12-07, the plan's decision 7. Until then the header stated the
- * content's 8-byte size and the frame was written whole.
+ * descriptor, no size); the plan's decision 7, proposed by the contributor 2026-12-07, awaiting the owner's ruling.
+ * Until then the header stated the content's 8-byte size and the frame was written whole.
  */
 public final class ZstdFrame {
 

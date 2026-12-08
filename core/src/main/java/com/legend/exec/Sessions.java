@@ -320,10 +320,11 @@ public final class Sessions {
 
     /**
      * How long a request waits for a kept session another request holds, in seconds, before it is refused by name (the
-     * Arrow data path's P0, the user's ruling of 2026-12-07, decision 9: "Lock-wait timeout"). Since P0 a request's
-     * answer streams while it holds its kept database, so a client that stops reading holds that database; without a
-     * bound every request queued behind it held a server thread, and a full pool stopped the whole server. A refused
-     * request frees its thread. The system catalog's turn waits the same ({@code SystemDatabase}).
+     * Arrow data path's P0, decision 9, "Lock-wait timeout", proposed by the contributor 2026-12-07, awaiting the
+     * owner's ruling). Since P0 a request's answer streams while it holds its kept database, so a client that stops
+     * reading holds that database; without a bound every request queued behind it held a server thread, and a full pool
+     * stopped the whole server. A refused request frees its thread. The system catalog's turn waits the same
+     * ({@code SystemDatabase}).
      */
     static final long LOCK_WAIT_SECONDS = 30;
 

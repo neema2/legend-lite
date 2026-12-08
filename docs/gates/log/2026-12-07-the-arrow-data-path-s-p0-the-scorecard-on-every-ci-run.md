@@ -1,9 +1,10 @@
 # 2026-12-07 — The Arrow data path's P0: the scorecard on every CI run, the answer streamed, the server's thread pool
 
 Branch `claude/byte-stream-arrow-plan-643271`; the plan `docs/ARROW_DATA_PATH_PLAN_2026_12_06.md` (sections 3 and 4);
-commits a029bd9b6c (the scorecard) and 72263a1552 (the streamed answer and the pool). The user's rulings of
-2026-12-07: decision 2 (the JDK server now, Jetty after spike S4), 4 (a failure after the answer's first bytes cuts it
-short, no terminal chunk) and 7 (legend-engine's ARROW_IPC zstd frame states no content size).
+commits a029bd9b6c (the scorecard) and 72263a1552 (the streamed answer and the pool). Proposed by the
+contributor 2026-12-07, each awaiting the owner's ruling (the owner's review of the pull request, 2026-12-07): decision
+2 (the JDK server now, Jetty after spike S4), 4 (a failure after the answer's first bytes cuts it short, no terminal
+chunk), 7 (legend-engine's ARROW_IPC zstd frame states no content size), 8 and 9 (the plan's section 5).
 - **The scorecard, a new lane (`//gates:perf`: `//core:arrow_scorecard_test`, `//core:arrow_scorecard_heap_test`),**
   lite's `query/run` in Arrow over a generated DuckDB relation of 1,000,000 rows (the seam benchmark's five columns),
   measured on macOS arm64, every number below repeated in five to eight runs:
@@ -19,8 +20,8 @@ short, no terminal chunk) and 7 (legend-engine's ARROW_IPC zstd frame states no 
 | `arrow.same_answer` (HTTP body = the in-process run's) | 1 | 1 | must be 1 |
 | `arrow.capped_heap_passes` (256 MB heap) | no: 4,000,000 rows through the route, out of memory before the first byte | yes: 10,000,000 rows, 553,656,128 bytes, through the server over a socket, in 11.8 s | yes |
 
-  The two timed rows gate on Linux x86_64 alone, pinned at the worst of four runs of the perf lane there (the user,
-  2026-12-07, "Worst of four"; the fork's CI runs 47917731930, 47937202072, 47937206364 and 47937212028): speed 191,
+  The two timed rows gate on Linux x86_64 alone, pinned at the worst of four runs of the perf lane there (the
+  contributor's choice, 2026-12-07, "Worst of four"; the fork's CI runs 47917731930, 47937202072, 47937206364 and 47937212028): speed 191,
   169, 189 and 172; concurrent 48, 50, 44 and 50 (Windows Server 2022: 216 and 41). The allocation rows measured the
   same on Linux and Windows as on macOS. The card bites:
   eight extra copies of the answer planted in the sink move the allocation row to 3,373, past its limit 2,830 (five
@@ -51,6 +52,7 @@ short, no terminal chunk) and 7 (legend-engine's ARROW_IPC zstd frame states no 
   most lanes in two runs (corpus_duckdb, pct_channel_b, datacube and warehouse passed there).
 - **Not measured:** the full round, the database lanes, most lanes on macOS.
 - **Known (the plan's open items):** a request on a kept (in-memory) database holds its session's lock while its answer
-  streams, so a slow client holds that database for every other request; since decision 9 (the user, 2026-12-07,
-  "Lock-wait timeout") the requests queued behind it are refused by name after 30 s (`KeptSessionWaitTest`), so the
-  pool cannot fill. Held JSON answers now run concurrently (peak memory up to the pool's size of them).
+  streams, so a slow client holds that database for every other request; since decision 9 (proposed by the
+  contributor, 2026-12-07, "Lock-wait timeout") the requests queued behind it are refused by name after 30 s
+  (`KeptSessionWaitTest`), but each holds a pool thread for those 30 s and the pool's queue is unbounded, so about
+  eight such requests within 30 s still fill the pool (the owner's review, 2026-12-07). Held JSON answers now run concurrently (peak memory up to the pool's size of them).

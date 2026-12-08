@@ -387,11 +387,13 @@ public class LegendHttpServer {
 
     /**
      * An answer sent: a streamed one's body finished ({@link Streamed}), a held one ({@link LiteV1Api.Buffered}: an
-     * HTTP/1.0 client's) and any other in one piece. A streamed answer that failed is answered as its refusal while none
-     * of its body has gone, and cut short once some has: the handler throws with its write unfinished, which the JDK's
-     * server answers by closing the connection with no terminal chunk (sun.net.httpserver.ServerImpl.Exchange#run), so
-     * no HTTP/1.1 client takes the part for the whole (the user's ruling of 2026-12-07, the plan's decision 4). A route that answered {@link LiteV1Api.Answer#written} with no body
-     * opened, or opened one and answered a body of its own, is refused by name.
+     * HTTP/1.0 client's) and any other in one piece. A streamed answer that failed is answered as its refusal while
+     * none of its body has gone, and cut short once some has: the handler throws with its write unfinished, which the
+     * JDK's server answers by closing the connection with no terminal chunk
+     * (sun.net.httpserver.ServerImpl.Exchange#run), so no HTTP/1.1 client takes the part for the whole (the plan's
+     * decision 4, proposed by the contributor 2026-12-07, awaiting the owner's ruling). A route that answered
+     * {@link LiteV1Api.Answer#written} with no body opened, or opened one and answered a body of its own, is refused by
+     * name.
      */
     static void respond(HttpExchange exchange, LiteV1Api.Answer answer, LiteV1Api.Response response)
             throws IOException {

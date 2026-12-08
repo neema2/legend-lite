@@ -1286,11 +1286,12 @@ junit_test(
     ],
 )
 
-# THE ARROW SCORECARD (docs/ARROW_DATA_PATH_PLAN_2026_12_06.md section 3; the user, 2026-12-06: "as part of the plan we
-# should include a mechanism to stress test and measuring the design, so that on each CI, we can undertand if we
-# diverging from the outcomes we setting here"): lite's query/run in Arrow over a generated DuckDB relation, each
-# outcome of the plan a row held to its pin on every run of //gates:perf. Its timed rows gate on Linux x86_64 alone (the
-# test reads the platform), so the lane runs everywhere. The capped heap's row is a target of its own, its heap the cap.
+# THE ARROW SCORECARD (docs/ARROW_DATA_PATH_PLAN_2026_12_06.md section 3; the contributor's request, 2026-12-06: "as
+# part of the plan we should include a mechanism to stress test and measuring the design, so that on each CI, we can
+# undertand if we diverging from the outcomes we setting here"): lite's query/run in Arrow over a generated DuckDB
+# relation, each outcome of the plan a row held to its pin on every run of //gates:perf. Its timed rows gate on Linux
+# x86_64 alone (the test reads the platform), so the lane runs everywhere. The capped heap's row is a target of its own,
+# its heap the cap.
 junit_test(
     name = "arrow_scorecard_test",
     memory_mb = 2048,

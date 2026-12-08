@@ -1,15 +1,18 @@
 # The Arrow data path: the implementation plan (DRAFT, 2026-12-06)
 
-> **Status: DRAFT for the user's review. Not committed, nothing built. Ruled so far (2026-12-07): decisions 2, 4 and
-> 7 (section 5), which are all P0 needs; the others are asked before the phase that needs each.** The user, 2026-12-06: "we
+> **Status: DRAFT for the owner's review; P0 built on the branch. Proposed by the contributor (2026-12-07), each
+> awaiting the owner's ruling (the owner's review of the pull request, 2026-12-07): decisions 2, 4, 7, 8 and 9 (section
+> 5) and the pins P0 moved looser (section 4, P0 as built); the others are asked before the phase that needs each.** In
+> this file "the owner" is the repository's owner, whom AGENTS.md calls "the user", and "the contributor" is who asked
+> for the plan; a choice the contributor made is PROPOSED until the owner rules it. The contributor, 2026-12-06: "we
 > recently created a document on doing byte stream end to end in arrow format to minimize copies in memory and CPU
 > transforming values. Can we start putting a plan to implement this?"
 >
 > The design is the Claude Doc **"Legend Lite: Arrow end-to-end data path"**
 > (https://claude.ai/artifact/KTYzYKBBUWs4KAaCXBCvo3, 2026-12-06). This file turns it into builds and checks it against
 > the repository at `e515db55f5` (main, 2026-12-06): its ratified rulings, its guards and its measurements. Where the
-> two differ, section 2 says which rule decides and whether it is the user's to rule. Every recommendation below not
-> marked RULED is PENDING until the user rules it (section 5).
+> two differ, section 2 says which rule decides and whether it is the owner's to rule. Every recommendation below not
+> marked PROPOSED is PENDING until the owner rules it (section 5).
 >
 > Who this is for: a fresh session with no memory of this one. Evidence: `docs/GATES.md` (2026-11-01, "The product
 > path's payoff measured"), `docs/RESULT_BOUNDARY_PROGRAM_2026_10_26.md` (R8, R9, §2, §8 item 4),
@@ -47,14 +50,14 @@ every CI run checks them against):
 | Phase | What | New dependency | Done when (short) |
 |---|---|---|---|
 | P0 | The scorecard on every CI run; stream the answer lite already writes; the server on a thread pool | none | scorecard lane green with today's baseline; memory bounded by a batch; same IPC bytes; concurrent requests overlap |
-| P1 | Spikes, measure only, in parallel (S1-S6) | none | each a recorded pass or fail; the user rules what they inform |
+| P1 | Spikes, measure only, in parallel (S1-S6) | none | each a recorded pass or fail; the owner rules what they inform |
 | P2 | DuckDB over ADBC through FFM, end to end; an Arrow-backed batch | a pinned native driver (runtime) | DuckDB's lanes over ADBC at JDBC's counts; 10M rows in 1.5 s or less |
 | P3 | The writers read Arrow; the Arrow type of every slot ruled | none | JSON and CSV byte-identical on every lane |
 | P4 | Snowflake over ADBC | the Snowflake ADBC driver (runtime) | its PCT lanes at JDBC's counts; a rate set from S6 |
 | P5 | Databricks, Postgres, then the rest | per database | per database, the same lanes at the same counts |
 | P6 | Jetty, only if S4 measured a gap; the conformance suite shared with the Rust port | Jetty 12 (if ruled) | per S4's numbers |
 
-JDBC stays every connection's route until P2 proves a database's lanes over ADBC and the user rules the switch. Every
+JDBC stays every connection's route until P2 proves a database's lanes over ADBC and the owner rules the switch. Every
 gate number is a proposed target, set against lite's own measurements, never a baseline already met.
 
 ## 1. Today's path, read in the code
@@ -80,7 +83,7 @@ database.
 
 ## 2. The design, the repository's rules, and what this plan does
 
-Status of the rule: **ratified** rules decide; **pending** and **draft** ones only inform a question to the user.
+Status of the rule: **ratified** rules decide; **pending** and **draft** ones only inform a question to the owner.
 
 | # | The design says | The repository's rule (status) | This plan does |
 |---|---|---|---|
@@ -101,7 +104,7 @@ Status of the rule: **ratified** rules decide; **pending** and **draft** ones on
 
 ## 3. The scorecard: every CI run measures the design
 
-> The user, 2026-12-06: "as part of the plan we should include a mechanism to stress test and measuring the design, so
+> The contributor, 2026-12-06: "as part of the plan we should include a mechanism to stress test and measuring the design, so
 > that on each CI, we can undertand if we diverging from the outcomes we setting here".
 
 One harness, one targets file, one CI lane. It is built first (P0 item 1) with today's numbers as its first rows, so
@@ -184,12 +187,12 @@ including its scorecard rows (section 3) at their targets and pinned.
    planning or statement error before it keeps its typed status.
 5. **Stream legend-engine's `ARROW_IPC`.** `PureV1Routes.executeArrow` writes one zstd frame whose header carries no
    content size, then one raw block per batch (128 KiB at most a block), then the last block: the streamed frame
-   D57 (18) named. The header change is a change of legend-engine's door's output bytes, ruled by the user
-   2026-12-07 (decision 7). `HostAnswers.arrowAnswer` is left as it is: it answers base64 through a C entry and a WebAssembly
+   D57 (18) named. The header change is a change of legend-engine's door's output bytes, proposed by the
+   contributor 2026-12-07 (decision 7), awaiting the owner's ruling. `HostAnswers.arrowAnswer` is left as it is: it answers base64 through a C entry and a WebAssembly
    export, with no response to stream.
 6. **A failure after the 200** (decision 4, ruled 2026-12-07): the response is aborted without its terminal chunk, so
    no reader takes a partial stream for a whole one. The typed error in a JSON trailer comes with the native protocol.
-7. **Optional, each the user's go** (GATES 2026-11-01, item 6, "named, not built"): `ArrowWriter`'s buffers reused
+7. **Optional, each the owner's go** (GATES 2026-11-01, item 6, "named, not built"): `ArrowWriter`'s buffers reused
    across batches; batches without boxing; a numeric timestamp carrier. Each lowers the 7.0 s that every JDBC
    database keeps.
 
@@ -206,7 +209,7 @@ numbers in `docs/GATES.md`, 2026-12-07).** Items 1-6 built; item 7 (the optional
   Arrow tests named above); a failure after the first bytes leaves no terminal chunk (`StreamedResponseTest`); four
   requests at once take 26% of four in a row; the planted copies turn the allocation row red.
 - Done 2026-12-07: the two timed rows (`speed`, `concurrent`) pinned at the worst of four Linux x86_64 runs of the
-  `perf` lane on the fork's CI (the user, "Worst of four"): 191 and 50, gated at 219 and 57. The first-byte row
+  `perf` lane on the fork's CI (the contributor's choice, "Worst of four"; the rows were unpinned, so nothing loosens): 191 and 50, gated at 219 and 57. The first-byte row
   measured 9-11 there against its gate of 12: a platform-bound row with little room on that runner.
 - Differences from the items above: the streamed answer is data the route writes to a response the server owns
   (`LiteV1Api.Response`), not a callback; a response the edge made would be a hook, so the response that holds whole
@@ -218,12 +221,12 @@ numbers in `docs/GATES.md`, 2026-12-07).** Items 1-6 built; item 7 (the optional
     proxy speaking HTTP/1.0 upstream, nginx's default, would pass the part on as the whole). The server holds an
     HTTP/1.0 client's answer whole (`LegendHttpServer.Streamed.of`), as before P0.
   - SHOULD-FIX 2, fixed: the two platform-bound rows pinned at the plan's targets; the bite widened to eight copies.
-  - SHOULD-FIX 3, ruled by the user 2026-12-07 (decision 8, "Accept both"): `LiteV1Api.Response` (the server's and
+  - SHOULD-FIX 3, proposed by the contributor 2026-12-07 (decision 8, "Accept both"), awaiting the owner's ruling: `LiteV1Api.Response` (the server's and
     the held answer's implementations) is the host's transport, not a hook; `ZstdFrame#writer` a product API the edge
     reads, beside `ZstdFrame#of`.
   - SHOULD-FIX 4, fixed: the overlap and the edge's streaming each held by a test; the heap test through the server at
     10,000,000 rows.
-  - SHOULD-FIX 5, ruled by the user 2026-12-07 (decision 9, "Lock-wait timeout") and built: a kept database's and
+  - SHOULD-FIX 5, proposed by the contributor 2026-12-07 (decision 9, "Lock-wait timeout"), awaiting the owner's ruling, and built: a kept database's and
     the system catalog's waits refused by name after 30 s (`Sessions.take`; `KeptSessionWaitTest`). SHOULD-FIX 6,
     open (below, item 4).
   - SHOULD-FIX 7, fixed: the card's tolerances, slack, timed rows and the heap pin watched.
@@ -236,8 +239,9 @@ numbers in `docs/GATES.md`, 2026-12-07).** Items 1-6 built; item 7 (the optional
 - Pins that moved looser in P0, each with its dated line: `FixtureWriteCensusTest`'s ceiling 951 -> 952 (the
   scorecard's one generated relation); one `EdgeOnlyMembersTest.READ_API` entry (`ZstdFrame#writer`, decision 8);
   six `CodeShapeGuardrailTest` mutable-field entries (the streamed answer's state); the parser-equivalence floor
-  `own_corpus.matched` 3445 -> 3456 (a floor rising: the new tests' Pure models).
-- Open items found while building it, for the user:
+  `own_corpus.matched` 3463 -> 3474 (a floor rising, so it tightens: the new tests' Pure models). Each looser pin is
+  proposed by the contributor, awaiting the owner's ruling (AGENTS.md: a guard loosened is the owner's call).
+- Open items found while building it, for the owner:
   1. A request on a kept (in-memory) database holds its session's lock while its answer streams, so a slow or stalled
      client holds that database for every other request. Before P0 the lock was released before the answer was sent.
      Databases opened per request (a file, a server) take no such lock.
@@ -263,7 +267,7 @@ numbers in `docs/GATES.md`, 2026-12-07).** Items 1-6 built; item 7 (the optional
 | S5 | Can one DuckDB database (a held or named in-memory one) be reached through JDBC and through FFM at once? | Yes, or a held database's route is all-JDBC or all-ADBC, written down |
 | S6 | Does the Snowflake ADBC driver (Go) run inside the JVM through FFM? Signal handling, rows per second at 10M rows, process resident memory | Loads and runs; rows/s measured against 2.0M (JDBC, 8 threads) and 1.84M (ADBC via JNI) |
 
-DONE WHEN: every spike's result is a `docs/GATES.md` entry with its numbers, and the user has ruled decisions 1 and 3
+DONE WHEN: every spike's result is a `docs/GATES.md` entry with its numbers, and the owner has ruled decisions 1 and 3
 (decision 2 is ruled before P0; S4's numbers decide whether P6 builds Jetty at all).
 
 ### P2. DuckDB over ADBC, end to end
@@ -326,30 +330,30 @@ rules out); no float64 column for a decimal slot.
 
 ### P6. Jetty, and the conformance suite shared with the Rust port
 
-- **Jetty 12** only if S4 measured a gap the user accepts, in its own module, behind `ResultSink`.
+- **Jetty 12** only if S4 measured a gap the owner accepts, in its own module, behind `ResultSink`.
 - **The conformance suite**: golden Arrow files per query and database; schema bytes compared exactly, then the
   concatenated column values (batch boundaries differ); the same SQL corpus diff in the same CI job.
 
-## 5. Decisions for the user (asked one at a time, at the phase that needs each)
+## 5. Decisions for the owner (asked one at a time, at the phase that needs each; "PROPOSED" is the contributor's choice)
 
 | # | Decision | Recommendation | Needed before |
 |---|---|---|---|
 | 1 | How Arrow buffers reach the writers, and whether an Arrow route may become a connection's default (the 2026-10-26 ruling said "never in the compiler or the native image, never the default") | An accessor on `Batch`, its Arrow-backed implementation exec-side, no second sink; a database switches to its Arrow route once its lanes pass at JDBC's counts (lifts "never the default" only) | P2 |
-| 2 | Jetty now, or after spike S4's measurement | **RULED 2026-12-07** (the user chose "JDK server now, Jetty after S4"): P0 streams on the JDK server; Jetty lands in P6 only if S4 measures a gap worth a new jar | P0 |
+| 2 | Jetty now, or after spike S4's measurement | **PROPOSED 2026-12-07, awaiting the owner's ruling** (the contributor chose "JDK server now, Jetty after S4"): P0 streams on the JDK server; Jetty lands in P6 only if S4 measures a gap worth a new jar | P0 |
 | 3 | Where FFM downcalls live, given `REFLECTION_BANNED` ("no pardons") | A driver module outside the judged jars, with guards of its own (S3) | P2 |
-| 4 | A failure after the 200 | **RULED 2026-12-07** (the user chose "Abort now, trailer later"): abort without the terminal chunk now; the native protocol draft's JSON trailer after the end marker when that protocol is built | end of P0 |
+| 4 | A failure after the 200 | **PROPOSED 2026-12-07, awaiting the owner's ruling** (the contributor chose "Abort now, trailer later"): abort without the terminal chunk now; the native protocol draft's JSON trailer after the end marker when that protocol is built | end of P0 |
 | 5 | The timestamp unit | The slot's unit, us or ns (register S125 settled with it) | P3 |
 | 6 | The Arrow type of a Snowflake Integer column (`NUMBER(38,0)`) | Measured in S6, then put with the two answers | P4 |
-| 7 | legend-engine's `ARROW_IPC` frame header drops its content size (upstream's frame has none) | **RULED 2026-12-07** (the user chose "Yes, drop the size"): the IPC inside is unchanged, and the header then matches upstream's shape. As built it covers the hosts' Arrow answer too (`HostAnswers.arrowAnswer` through `ZstdFrame.of`); pyarrow reads the new frame (`//core:arrow_writer_test`'s judge), the browser's fzstd is not tested on it | P0 item 5 |
-| 8 | `LiteV1Api.Response`, the type a streamed route writes to: the server's response and the held answer implement it, so it varies by host, not by audience (by AGENTS.md's letter, an abstract class whose implementation differs could read as a hook; the guard counts only types the edge implements); and `ZstdFrame#writer` pinned in `EdgeOnlyMembersTest.READ_API` beside `ZstdFrame#of`'s ruling | **RULED 2026-12-07** (the user chose "Accept both"): `Response` is the host's transport, not a hook; `ZstdFrame#writer` a product API the edge reads | landing P0 |
-| 9 | A kept (in-memory) database's lock held while its answer streams; no lock-wait or response timeouts; held JSON answers now concurrent (P0 as built, open items 1-4) | **RULED 2026-12-07** (the user chose "Lock-wait timeout"): a request that cannot take a kept database, or the system catalog's turn, within 30 s is refused by name (`Sessions.LOCK_WAIT_SECONDS`), so the requests queued behind a stalled client free their threads; no response timeout (the JDK's caps the whole response, which would cut a long download) | landing P0 |
+| 7 | legend-engine's `ARROW_IPC` frame header drops its content size (upstream's frame has none) | **PROPOSED 2026-12-07, awaiting the owner's ruling** (the contributor chose "Yes, drop the size"): the IPC inside is unchanged, and the header then matches upstream's shape. As built it covers the hosts' Arrow answer too (`HostAnswers.arrowAnswer` through `ZstdFrame.of`); pyarrow reads the new frame (`//core:arrow_writer_test`'s judge), the browser's fzstd is not tested on it | P0 item 5 |
+| 8 | `LiteV1Api.Response`, the type a streamed route writes to: the server's response and the held answer implement it, so it varies by host, not by audience (by AGENTS.md's letter, an abstract class whose implementation differs could read as a hook; the guard counts only types the edge implements); and `ZstdFrame#writer` pinned in `EdgeOnlyMembersTest.READ_API` beside `ZstdFrame#of`'s ruling | **PROPOSED 2026-12-07, awaiting the owner's ruling** (the contributor chose "Accept both"): `Response` is the host's transport, not a hook; `ZstdFrame#writer` a product API the edge reads | landing P0 |
+| 9 | A kept (in-memory) database's lock held while its answer streams; no lock-wait or response timeouts; held JSON answers now concurrent (P0 as built, open items 1-4) | **PROPOSED 2026-12-07, awaiting the owner's ruling** (the contributor chose "Lock-wait timeout"): a request that cannot take a kept database, or the system catalog's turn, within 30 s is refused by name (`Sessions.LOCK_WAIT_SECONDS`), so the requests queued behind a stalled client free their threads; no response timeout (the JDK's caps the whole response, which would cut a long download) | landing P0 |
 
 ## 6. Guard edits this plan expects (each a dated row; who may move it)
 
 | Guard | Edit | Moved by |
 |---|---|---|
 | `tools/deps/core-layers.txt`, `CoreLayeringTest` | a line for each new `//core` library, or a `not_layers` entry with its reason (as `mongodb_connector`) | the plan item that allows it |
-| `OneSeamLedgerTest`, `HookRulingTest` (P0) | none: P0's streamed answer is data the server runs, never a callback (P0 item 3) | the user's word only |
+| `OneSeamLedgerTest`, `HookRulingTest` (P0) | none: P0's streamed answer is data the server runs, never a callback (P0 item 3) | the owner's word only |
 | `JavaEvalLedgerTest` server register (P0) | a row for each new file in `server/` | a dated note |
 | `ArchitectureTest.EXEC_MAY_REACH` | will grow under decision 3's recommendation: exec's glue reaches the binding's `com.legend.*` package | a dated note |
 | `ArchitectureTest` `SESSION_SEAM`; `execPluginsAreExecClasses`; `ServiceLoaderSitesTest.PROVIDERS` (shrink-only watched) | `AdbcStatements`; the ADBC connector as a provider | a dated note |
@@ -358,8 +362,8 @@ rules out); no float64 column for a decimal slot.
 | `WriterCarriageGuardTest.REGISTERED` | each vocabulary hit of a new or changed writer | a dated note |
 | `CodeShapeGuardrailTest.MUTABLE_FIELD_ALLOWLIST` | each new writer cursor | a dated note |
 | `CoreClosureTest.DRIVER_JARS` | only if a jar joins `//core:drivers` | the same change, with its reason |
-| `OneSeamLedgerTest`, `SystemArchitectureTest` `CALLER_INTERFACES` | none, if decision 1 goes as recommended (no new hook, no new caller interface) | the user's word only |
-| `CoreContractLedgerTest` | none, unless the test runner or compatibility calls a new core member | the user's word |
+| `OneSeamLedgerTest`, `SystemArchitectureTest` `CALLER_INTERFACES` | none, if decision 1 goes as recommended (no new hook, no new caller interface) | the owner's word only |
+| `CoreContractLedgerTest` | none, unless the test runner or compatibility calls a new core member | the owner's word |
 | `tools/deps/jars_table.bzl` | Jetty's five jars, only after decision 2 | a reviewed edit with its reason |
 | New guards | FFM confined; one ADBC send point; the ADBC sent-statements witness; native driver artifacts pinned | new, each with a planted violator that bites |
 

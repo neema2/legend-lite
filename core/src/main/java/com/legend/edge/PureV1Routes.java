@@ -405,11 +405,12 @@ public final class PureV1Routes {
      * each field's metadata), its schema carrying the metadata upstream's answer carries ({@code legend.builder},
      * {@code legend.activities}, {@code legend.columns}: {@link #arrowPlan}'s), the stream wrapped as one zstd frame
      * (raw blocks, our own: {@code arrowipc/ZstdFrame}) under upstream's headers (Content-Type application/json,
-     * x-legend-response-format FormatNotSet; measured 2026-10-08). A graph fetch under it is refused by name (upstream's
-     * answer unprobed; D57 (7)); a value's answer is unprobed. The columns' Arrow types are the plan's slots', not
-     * upstream's JDBC-driven ones (register S125, pending the user's ruling). The frame is written to {@code response} as
-     * the run makes it, its header stating no size, as upstream's states none (the Arrow data path's P0 and the user's
-     * ruling of 2026-12-07, the plan's decision 7; until then held whole and framed once).
+     * x-legend-response-format FormatNotSet; measured 2026-10-08). A graph fetch under it is refused by name
+     * (upstream's answer unprobed; D57 (7)); a value's answer is unprobed. The columns' Arrow types are the plan's
+     * slots', not upstream's JDBC-driven ones (register S125, pending the user's ruling). The frame is written to
+     * {@code response} as the run makes it, its header stating no size, as upstream's states none (the Arrow data
+     * path's P0, the plan's decision 7, proposed by the contributor 2026-12-07, awaiting the owner's ruling; until then
+     * held whole and framed once).
      */
     public static Answer executeArrow(String body, Runner runner, Models models, LiteV1Api.Response response) {
         Answer run = answer(500, "COMPILATION", () -> {
