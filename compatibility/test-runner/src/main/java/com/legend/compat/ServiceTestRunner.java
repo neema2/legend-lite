@@ -88,7 +88,6 @@ import java.util.Map;
  * (the edge depends on the product, never the reverse: G5).
  */
 public final class ServiceTestRunner implements AutoCloseable {
-    private static final String BASELINE_ROW = "8";
 
     public enum Status { PASS, FAIL, SKIPPED }
 
