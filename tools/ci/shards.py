@@ -10,6 +10,8 @@ lanes' tests (every one in exactly one job).
 --times  `target<TAB>seconds`, or the evidence TSV (columns target and best_estimate_s): a run's per-target test time,
          by wall time (tools/ci/run_times.py <run id>).
 --count  the number of test shards (the one setting that follows the organization's concurrency).
+--cpus   optional `target<TAB>N` for the tests tagged `cpu:N` (repack.sh writes it from `bazel query`): such a test
+         holds N of the runner's cores while it runs, so its time counts N times toward its shard's load.
 
 What it decides:
 - Lanes whose job does more than `bazel test` stay whole jobs of their own (WHOLE_LANES: the warehouse builds two
@@ -68,7 +70,19 @@ def read_times(path):
     return times
 
 
-def pack(targets, times, n, parallel=PARALLEL):
+def read_cpus(path):
+    cpus = {}
+    if path:
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                if line.strip():
+                    target, n = line.split("\t")
+                    cpus[target] = int(n)
+    return cpus
+
+
+def pack(targets, times, n, parallel=PARALLEL, cpus=None):
+    cpus = cpus or {}
     bins = [{"targets": [], "sum": 0.0, "max": 0.0} for _ in range(n)]
 
     def wall(b):
@@ -78,12 +92,12 @@ def pack(targets, times, n, parallel=PARALLEL):
         s = times.get(t, UNMEASURED_S)
         b = min(bins, key=wall)
         b["targets"].append(t)
-        b["sum"] += s
+        b["sum"] += s * cpus.get(t, 1)
         b["max"] = max(b["max"], s)
     return [(sorted(b["targets"]), wall(b)) for b in bins if b["targets"]]
 
 
-def build(lanes, times, count):
+def build(lanes, times, count, cpus=None):
     jobs, pools = [], {True: [], False: []}
     member = {}
     for lane, targets in lanes.items():
@@ -103,7 +117,7 @@ def build(lanes, times, count):
     n_noc = max(1, count - n_c) if pools[True] else 0
     shards = []
     for noc, n in ((True, n_noc), (False, n_c)):
-        for targets, est in pack(pools[noc], times, n, PARALLEL if noc else PARALLEL_C):
+        for targets, est in pack(pools[noc], times, n, PARALLEL if noc else PARALLEL_C, cpus):
             shards.append({"noc": noc, "targets": targets, "est_s": round(est)})
     shards.sort(key=lambda s: -s["est_s"])
     for i, s in enumerate(shards, 1):
@@ -135,8 +149,10 @@ def main(argv):
     ap.add_argument("--lanes", required=True)
     ap.add_argument("--times", required=True)
     ap.add_argument("--count", type=int, required=True)
+    ap.add_argument("--cpus", default="")
     a = ap.parse_args(argv)
-    json.dump(build(read_lanes(a.lanes), read_times(a.times), a.count), sys.stdout, indent=1, sort_keys=False)
+    json.dump(build(read_lanes(a.lanes), read_times(a.times), a.count, read_cpus(a.cpus)), sys.stdout, indent=1,
+              sort_keys=False)
     sys.stdout.write("\n")
 
 

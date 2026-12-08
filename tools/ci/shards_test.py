@@ -75,6 +75,12 @@ class Bites(unittest.TestCase):
         m = shards.build({"core": ["//a:big", "//a:s1", "//a:s2"]}, {"//a:big": 300, "//a:s1": 10, "//a:s2": 10}, 2)
         self.assertEqual(["//a:big"], m["shards"][0]["targets"])
 
+    def test_a_test_holding_cores_counts_them(self):
+        # a cpu:4 test's 100 s fill a 3.5-test runner: the three 100 s tests go to the other shard
+        times = {"//a:big": 100, "//a:s1": 100, "//a:s2": 100, "//a:s3": 100}
+        m = shards.build({"core": sorted(times)}, times, 2, {"//a:big": 4})
+        self.assertIn(["//a:big"], [s["targets"] for s in m["shards"]])
+
     def test_the_count_written_is_the_count_asked(self):
         self.assertEqual(3, shards.build({"core": ["//a:x", "//a:y", "//a:z"]}, {}, 3)["count"])
 
