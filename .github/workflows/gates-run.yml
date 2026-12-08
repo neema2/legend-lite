@@ -137,8 +137,8 @@ jobs:
             # both when empty. The product's checks are early; a whole lane is late (the warehouse reads the images).
             lanes=$(jq -c --argjson all "$all" --arg stage "$STAGE" '
               (if $stage != "late" then [{key: "product_checks", cmd: "check", noc: false, targets: "", name: "the product: everything analysed, every test in a lane"}] else [] end)
-              + (if $stage != "early" then [.whole_lanes[] as $w | $all[] | select(.key == $w.key)] else [] end)
-              + [.shards[] | select($stage == "" or .stage == $stage) | {key, title, cmd: "test", noc, targets: (.targets | join(" ")),
+              + (if $stage != "early" then [.whole_lanes[] as $w | $all[] | select(.key == $w.key) | . + {waits: (($w.waits_for // []) | join(" "))}] else [] end)
+              + [.shards[] | select($stage == "" or .stage == $stage) | {key, title, cmd: "test", noc, targets: (.targets | join(" ")), waits: ((.waits_for // []) | join(" ")),
                   name: ("\(.targets | length) tests, about \(.est_s) s of test time")}]' tools/ci/shards.json)
           elif [ -n "${WANT:-}" ]; then
             lanes=$(printf '%s' "$all" | jq -c --arg w ",$WANT," '[.[] | . as $e | select($w | contains("," + $e.key + ","))]')
@@ -386,12 +386,19 @@ jobs:
           RUN: ${{ github.run_id }}
           ATTEMPT: ${{ github.run_attempt }}
           PREFIX: ${{ inputs.wait-for }}
+          # the build jobs this shard's tests read (tools/ci/shards.json's waits_for; knob 1, 2026-12-08); none named,
+          # every job of the stage
+          WAITS: ${{ matrix.lane.waits }}
         run: |
           set -euo pipefail
+          echo "waiting for: ${WAITS:-every job of the stage}"
           while true; do
+            # shellcheck disable=SC2016  # the $ are jq's
             jobs=$(for page in 1 2; do
               gh api "repos/$REPO/actions/runs/$RUN/attempts/$ATTEMPT/jobs?per_page=100&page=$page" \
-                --jq '.jobs[] | select(.name | startswith(env.PREFIX)) | select(.name | test("lane matrix") | not) | [.name, .status, (.conclusion // "")] | @tsv'
+                --jq '.jobs[] | select(.name | startswith(env.PREFIX)) | select(.name | test("lane matrix") | not)
+                  | select(env.WAITS == "" or ((env.WAITS | split(" ")) as $k | (.name | ltrimstr(env.PREFIX) | ltrimstr(" ") | split(" ")[0]) as $j | $k | index($j)))
+                  | [.name, .status, (.conclusion // "")] | @tsv'
             done)
             [ -n "$jobs" ] || { echo "no job of this run starts with '$PREFIX' yet"; sleep 20; continue; }
             bad=$(printf '%s\n' "$jobs" | awk -F'\t' '$2 == "completed" && $3 != "success" {print $1 " (" $3 ")"}')

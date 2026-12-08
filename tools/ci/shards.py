@@ -83,27 +83,41 @@ def read_cpus(path):
     return cpus
 
 
-def pack(targets, times, n, parallel=PARALLEL, cpus=None, shards=None):
+def pack(targets, times, n, parallel=PARALLEL, cpus=None, shards=None, needs=None, ready=None):
+    """Longest first, each target onto the shard where it ends soonest. A late shard starts when the slowest build job
+    its tests read is ready (`needs`, `ready`: knob 1, 2026-12-08), so a test that reads a slow job goes where that job
+    is waited for already, rather than holding a fast shard back."""
     cpus = cpus or {}
     shards = shards or {}
-    bins = [{"targets": [], "sum": 0.0, "max": 0.0} for _ in range(n)]
+    needs = needs or {}
+    ready = ready or {}
+    bins = [{"targets": [], "sum": 0.0, "max": 0.0, "start": 0.0} for _ in range(n)]
 
     def wall(b):
-        return max(b["max"], b["sum"] / parallel)
+        return b["start"] + max(b["max"], b["sum"] / parallel)
 
     for t in sorted(targets, key=lambda t: (-times.get(t, UNMEASURED_S), t)):
         s = times.get(t, UNMEASURED_S)
-        b = min(bins, key=wall)
+        w = s * cpus.get(t, 1) * shards.get(t, 1)
+        start = max([ready.get(k, 0.0) for k in needs.get(t, ())] + [0.0])
+
+        def after(b):
+            return max(b["start"], start) + max(b["max"], s, (b["sum"] + w) / parallel)
+
+        # on a tie, the shard whose tests a later start would delay least (an empty shard delays none)
+        b = min(bins, key=lambda b: (after(b), (max(b["start"], start) - b["start"]) * len(b["targets"])))
         b["targets"].append(t)
-        b["sum"] += s * cpus.get(t, 1) * shards.get(t, 1)
+        b["start"] = max(b["start"], start)
+        b["sum"] += w
         b["max"] = max(b["max"], s)
     return [(sorted(b["targets"]), wall(b)) for b in bins if b["targets"]]
 
 
-def build(lanes, times, count, cpus=None, split=None, late=None, count_late=0):
+def build(lanes, times, count, cpus=None, split=None, late=None, count_late=0, needs=None, ready=None):
     """`count` early shards and `count_late` late ones: a LATE test reads a piece of the build stage (`late`, from
     tools/ci/builds.json by repack.sh) and its shard starts after the stage; every other test's shard starts with it."""
     late = late or set()
+    needs = needs or {}
     jobs, pools = [], {(stage, noc): [] for stage in ("early", "late") for noc in (True, False)}
     member = {}
     for lane, targets in lanes.items():
@@ -116,7 +130,9 @@ def build(lanes, times, count, cpus=None, split=None, late=None, count_late=0):
         pools[("late" if t in late else "early", not (member[t] & C_LANES))].append(t)
     for lane, noc in sorted(WHOLE_LANES.items()):
         if lane in lanes:
-            jobs.append({"key": lane, "noc": noc, "targets": ["//gates:" + lane], "est_s": None})
+            # a whole lane waits for the build jobs its tests read (knob 1, 2026-12-08)
+            waits = sorted({k for t in lanes[lane] for k in needs.get(t, ())})
+            jobs.append({"key": lane, "noc": noc, "targets": ["//gates:" + lane], "est_s": None, "waits_for": waits})
     # a pool's load is its measured time over its parallelism: the C pool's shards run fewer tests at once
     weight = lambda t: times.get(t, UNMEASURED_S) * (cpus or {}).get(t, 1) * (split or {}).get(t, 1)
     shards = []
@@ -131,7 +147,8 @@ def build(lanes, times, count, cpus=None, split=None, late=None, count_late=0):
         n_c = max(1, round(n_stage * load[False] / total)) if p[False] else 0
         n_noc = max(1, n_stage - n_c) if p[True] else 0
         for noc, n in ((True, n_noc), (False, n_c)):
-            for targets, est in pack(p[noc], times, n, PARALLEL if noc else PARALLEL_C, cpus, split):
+            for targets, est in pack(p[noc], times, n, PARALLEL if noc else PARALLEL_C, cpus, split,
+                                     needs if stage == "late" else None, ready if stage == "late" else None):
                 shards.append({"stage": stage, "noc": noc, "targets": targets, "est_s": round(est)})
     shards.sort(key=lambda s: (s["stage"] != "early", -s["est_s"]))
     for i, s in enumerate(shards, 1):
@@ -144,6 +161,9 @@ def build(lanes, times, count, cpus=None, split=None, late=None, count_late=0):
                 held[lane] = held.get(lane, 0) + 1
         s["lanes"] = dict(sorted(held.items(), key=lambda kv: (-kv[1], kv[0])))
         s["title"] = "%s: %s" % (s["key"], ", ".join("%s %d" % kv for kv in s["lanes"].items()))
+        # WHAT A LATE SHARD WAITS FOR (knob 1, 2026-12-08): the build stage's jobs its tests read, not the whole stage --
+        # the stage's last job (PCT's edge contracts) is read by one shard, and every late shard waited on it
+        s["waits_for"] = sorted({k for t in s["targets"] for k in needs.get(t, ())}) if s["stage"] == "late" else []
     unmeasured = sorted(t for v in pools.values() for t in v if t not in times)
     return {
         "generated_by": "tools/ci/shards.py",
@@ -151,7 +171,7 @@ def build(lanes, times, count, cpus=None, split=None, late=None, count_late=0):
         "count_late": count_late,
         "parallel": PARALLEL,
         "parallel_c": PARALLEL_C,
-        "shards": [{k: s[k] for k in ("key", "title", "stage", "noc", "est_s", "lanes", "targets")} for s in shards],
+        "shards": [{k: s[k] for k in ("key", "title", "stage", "noc", "est_s", "waits_for", "lanes", "targets")} for s in shards],
         "whole_lanes": jobs,
         # every lane's tests, for a failure's lane in the job summary (tools/ci/failures-by-lane.py)
         "lanes": {lane: sorted(targets) for lane, targets in sorted(lanes.items())},
@@ -168,10 +188,23 @@ def main(argv):
     ap.add_argument("--shards", default="")
     ap.add_argument("--late", default="", help="the late tests, one a line (repack.sh: rdeps of tools/ci/builds.json)")
     ap.add_argument("--count-late", type=int, default=0)
+    ap.add_argument("--needs", default="", help="`test<TAB>job,job`: the build stage's jobs a test reads (repack.sh)")
+    ap.add_argument("--builds", default="", help="tools/ci/builds.json: each build job's ready_s")
     a = ap.parse_args(argv)
     late = set(open(a.late, encoding="utf-8").read().split()) if a.late else set()
+    needs = {}
+    if a.needs:
+        for line in open(a.needs, encoding="utf-8"):
+            if line.strip():
+                t, ks = line.rstrip("\n").split("\t")
+                needs[t] = [k for k in ks.split(",") if k]
+    ready = {}
+    if a.builds:
+        b = json.load(open(a.builds, encoding="utf-8"))
+        ready = {g["key"]: float(g.get("ready_s", 0)) for g in b["builds"]}
+        ready["product"] = float(b.get("product_ready_s", 0))
     json.dump(build(read_lanes(a.lanes), read_times(a.times), a.count, read_cpus(a.cpus), read_cpus(a.shards), late,
-                    a.count_late), sys.stdout, indent=1, sort_keys=False)
+                    a.count_late, needs, ready), sys.stdout, indent=1, sort_keys=False)
     sys.stdout.write("\n")
 
 
