@@ -604,3 +604,4 @@ jobs:
           name: legend-lite-wheel-${{ inputs.platform }}
           path: bazel-bin/python/legend_lite-*.whl
           if-no-files-found: ignore
+# baseline row 4: a CI-only change
