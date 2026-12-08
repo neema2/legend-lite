@@ -407,6 +407,10 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
             Map.entry("ts.documents.session", 1),
             Map.entry("ts.gsquant.only", 1),
             Map.entry("ts.gsquant.update", 1),
+            // 2026-12-08, the nightly redesign (docs/records/ci-clean-sheet-2026-12-07/NIGHTLY-DESIGN.md §9.3): a
+            // measurement's partition, not a switch on who is asking -- TsReplayTest.part replays every n-th statement,
+            // so the Snowflake replay (2,017 s as one method) runs as four targets at once
+            Map.entry("ts.replay.part", 1),
             Map.entry("ts.replay.session", 1),
             Map.entry("ts.scale.barInstruments", 1),
             Map.entry("ts.scale.basket", 1),
