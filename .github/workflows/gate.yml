@@ -236,6 +236,8 @@ jobs:
   green:
     name: gates green
     if: ${{ always() && github.event_name != 'workflow_dispatch' }}
+    # linux-build and linux-early (2026-12-08, the CI clean sheet: the build stage and the early shards) are needed as
+    # every other job is, and fail closed with them
     needs: [plan, linux-build, linux-early, linux, linux-arm, macos, windows, shrink-only]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
