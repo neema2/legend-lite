@@ -64,6 +64,7 @@ jobs:
     outputs:
       macos: ${{ steps.decide.outputs.macos }}
       windows: ${{ steps.decide.outputs.windows }}
+      linux-arm: ${{ steps.decide.outputs.linux-arm }}
     steps:
       - id: decide
         env:
@@ -74,12 +75,15 @@ jobs:
           PLATFORMS: ${{ inputs.platforms }}
         run: |
           set -euo pipefail
-          macos=false; windows=false
+          # Linux ARM as macOS and Windows (the user, 2026-12-08: "I wonder if we should just run the arm tests nightly
+          # and make CI build fully x86 for now"): the nightly runs it; a PR runs it while the last nightly is red on it,
+          # or by the label
+          macos=false; windows=false; arm=false
           if [ "$EVENT" = workflow_dispatch ]; then
-            case "$PLATFORMS" in all) macos=true; windows=true ;; macos) macos=true ;; windows) windows=true ;; esac
+            case "$PLATFORMS" in all) macos=true; windows=true; arm=true ;; macos) macos=true ;; windows) windows=true ;; linux-arm) arm=true ;; esac
           else
             if printf '%s' "$LABELS" | jq -e 'index("run-platforms")' > /dev/null 2>&1; then
-              macos=true; windows=true; echo "the label run-platforms: macOS and Windows join"
+              macos=true; windows=true; arm=true; echo "the label run-platforms: macOS, Windows and Linux ARM join"
             fi
             # the latest FINISHED nightly on main; none yet (the workflow's first days) reads as green
             last=$(gh api "repos/$REPO/actions/workflows/nightly.yml/runs?branch=main&status=completed&per_page=1" \
@@ -95,10 +99,14 @@ jobs:
               echo "nightly run $last: jobs not green: ${red:-none}"
               if printf '%s\n' "$red" | grep -q '^macos'; then macos=true; echo "the last nightly is red on macOS: it joins"; fi
               if printf '%s\n' "$red" | grep -q '^windows'; then windows=true; echo "the last nightly is red on Windows: it joins"; fi
+              if printf '%s\n' "$red" | grep -q '^linux-arm'; then arm=true; echo "the last nightly is red on Linux ARM: it joins"; fi
             fi
           fi
-          echo "macos=$macos" >> "$GITHUB_OUTPUT"
-          echo "windows=$windows" >> "$GITHUB_OUTPUT"
+          {
+            echo "macos=$macos"
+            echo "windows=$windows"
+            echo "linux-arm=$arm"
+          } >> "$GITHUB_OUTPUT"
 
   # THE BUILD STAGE (the CI clean sheet, 2026-12-08): the product job and the heavy pieces many shards read -- the
   # native images, the corpus's and PCT's generators -- each built once, on a job of its own, and uploaded to the remote
@@ -129,11 +137,16 @@ jobs:
       stage: early
       linux-only-tests: ${{ inputs.linux_only_tests || 'ci-policy' }}
 
-  # the late shards, after the build stage (or every lane a dispatch names)
+  # THE LATE SHARDS (or every lane a dispatch names): started with the build stage, they analyse their targets and then
+  # wait for it inside the job (gates-run.yml's wait-for; 2026-12-08, the user's "I do really like the late shard idea":
+  # the analysis, 1-3 minutes of a late shard, no longer follows the stage). A failed stage fails them, as needing it did.
   linux:
-    needs: [plan, linux-build]
-    # after the build stage, or with none (a dispatch); never after a failed one
-    if: ${{ !cancelled() && needs.plan.result == 'success' && (needs.linux-build.result == 'success' || needs.linux-build.result == 'skipped') && (github.event_name != 'workflow_dispatch' || inputs.platforms == 'all' || inputs.platforms == 'linux') }}
+    needs: [plan]
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.platforms == 'all' || inputs.platforms == 'linux' }}
+    # the wait reads this run's jobs
+    permissions:
+      actions: read
+      contents: read
     uses: ./.github/workflows/gates-run.yml
     # the repository's secrets reach the called workflow (BUILDBUDDY_API_KEY, the remote cache: L1e)
     secrets: inherit
@@ -144,16 +157,18 @@ jobs:
       platform: linux
       # a PR and main: the shards; a dispatch: the lanes it names
       mode: ${{ github.event_name == 'workflow_dispatch' && 'lanes' || 'shards' }}
-      # the late shards (a dispatch's lanes mode reads no stage)
+      # the late shards (a dispatch's lanes mode reads no stage, and waits for none)
       stage: late
+      wait-for: ${{ github.event_name != 'workflow_dispatch' && 'linux-build /' || '' }}
       linux-only-tests: ${{ inputs.linux_only_tests || 'ci-policy' }}
       gates: ${{ inputs.gates }}
 
-  # LINUX ARM64 on every PR (the user, 2026-12-07, D4): the numerics-sensitive lanes (DuckDB's doubles differ between
-  # x86_64 and arm64, 2026-09-09) and the warehouse (its native image on arm64; Bazel workplan P1-13).
+  # LINUX ARM64 (the user, 2026-12-07, D4: on every PR; 2026-12-08: nightly, and on a PR while the last night is red on it
+  # or by the label -- the plan job): the numerics-sensitive lanes (DuckDB's doubles differ between x86_64 and arm64,
+  # 2026-09-09) and the warehouse (its native image on arm64; Bazel workplan P1-13).
   linux-arm:
     needs: [plan]
-    if: ${{ github.event_name != 'workflow_dispatch' || inputs.platforms == 'all' || inputs.platforms == 'linux-arm' }}
+    if: ${{ needs.plan.outputs.linux-arm == 'true' }}
     uses: ./.github/workflows/gates-run.yml
     secrets: inherit
     with:
@@ -237,7 +252,8 @@ jobs:
     name: gates green
     if: ${{ always() && github.event_name != 'workflow_dispatch' }}
     # linux-build and linux-early (2026-12-08, the CI clean sheet: the build stage and the early shards) are needed as
-    # every other job is, and fail closed with them
+    # every other job is, and fail closed with them; linux-arm's skip is an intended one, as macOS's and Windows's, when
+    # the plan did not ask for it (2026-12-08: Linux ARM nightly, on a PR while its last night is red)
     needs: [plan, linux-build, linux-early, linux, linux-arm, macos, windows, shrink-only]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -251,7 +267,7 @@ jobs:
           bad=$(echo "$NEEDS" | jq -r '
             .plan.outputs as $p
             | [to_entries[] | select(.value.result != "success")
-               | select((.value.result == "skipped" and (.key == "macos" or .key == "windows") and $p[.key] == "false") | not)
+               | select((.value.result == "skipped" and (.key == "macos" or .key == "windows" or .key == "linux-arm") and $p[.key] == "false") | not)
                | .key] | join(" ")')
           if [ -n "$bad" ]; then
             echo "::error ::gates did not all succeed (fail closed): $bad"
