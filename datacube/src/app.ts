@@ -5738,3 +5738,4 @@ function readsOf(d: DerivedColumn): string[] {
   if (d.grain) add(d.grain.of);
   return out;
 }
+if (typeof document !== 'undefined') document.documentElement.dataset.baselineRow = '10';

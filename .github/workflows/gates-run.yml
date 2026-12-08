@@ -285,7 +285,7 @@ jobs:
       - name: the remote cache (BuildBuddy)
         env:
           BUILDBUDDY_API_KEY: ${{ secrets.BUILDBUDDY_API_KEY }}
-          BASELINE_NAMESPACE: baseline-2026-12-08b
+          BASELINE_NAMESPACE: baseline-2026-12-08a
         run: |
           set -euo pipefail
           if [ -n "$BUILDBUDDY_API_KEY" ]; then
