@@ -115,6 +115,21 @@ jobs:
       mode: builds
       linux-only-tests: ${{ inputs.linux_only_tests || 'ci-policy' }}
 
+  # THE EARLY SHARDS (2026-12-08): the shards none of whose tests reads a piece of the build stage (tools/ci/builds.json)
+  # start with the stage, not after it; a dispatch runs its lanes in the job below
+  linux-early:
+    needs: [plan]
+    if: ${{ github.event_name != 'workflow_dispatch' }}
+    uses: ./.github/workflows/gates-run.yml
+    secrets: inherit
+    with:
+      runs-on: ubuntu-24.04
+      platform: linux
+      mode: shards
+      stage: early
+      linux-only-tests: ${{ inputs.linux_only_tests || 'ci-policy' }}
+
+  # the late shards, after the build stage (or every lane a dispatch names)
   linux:
     needs: [plan, linux-build]
     # after the build stage, or with none (a dispatch); never after a failed one
@@ -129,6 +144,8 @@ jobs:
       platform: linux
       # a PR and main: the shards; a dispatch: the lanes it names
       mode: ${{ github.event_name == 'workflow_dispatch' && 'lanes' || 'shards' }}
+      # the late shards (a dispatch's lanes mode reads no stage)
+      stage: late
       linux-only-tests: ${{ inputs.linux_only_tests || 'ci-policy' }}
       gates: ${{ inputs.gates }}
 
@@ -219,7 +236,7 @@ jobs:
   green:
     name: gates green
     if: ${{ always() && github.event_name != 'workflow_dispatch' }}
-    needs: [plan, linux-build, linux, linux-arm, macos, windows, shrink-only]
+    needs: [plan, linux-build, linux-early, linux, linux-arm, macos, windows, shrink-only]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
