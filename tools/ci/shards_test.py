@@ -95,6 +95,14 @@ class Bites(unittest.TestCase):
         with self.assertRaises(ValueError):
             shards.build({"core": ["//a:x", "//a:y"]}, {}, 1, late={"//a:y"})
 
+    def test_a_test_that_waits_long_joins_the_shard_that_waits_for_it(self):
+        # //a:slow reads the slow job (ready at 300 s): it joins //a:slow2's shard, never the fast shard's
+        times = {"//a:slow": 10, "//a:slow2": 10, "//a:fast": 10, "//a:fast2": 10}
+        needs = {"//a:slow": ["slow"], "//a:slow2": ["slow"], "//a:fast": ["fast"], "//a:fast2": ["fast"]}
+        m = shards.build({"core": sorted(times)}, times, 1, late=set(times), count_late=2, needs=needs,
+                         ready={"slow": 300, "fast": 60})
+        self.assertIn(["//a:slow", "//a:slow2"], [s["targets"] for s in m["shards"]])
+
     def test_the_count_written_is_the_count_asked(self):
         self.assertEqual(3, shards.build({"core": ["//a:x", "//a:y", "//a:z"]}, {}, 3)["count"])
 

@@ -30,6 +30,17 @@ done > "$sharded"
 # the others start with it
 heavy=$(python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); print(" ".join([t for b in d["builds"] for t in b["targets"]] + d["product_heavy"]))' tools/ci/builds.json)
 bazel query "tests(//gates:lanes) intersect rdeps(tests(//gates:lanes), set($heavy))" 2>/dev/null > "$late"
+# what each late test waits for (knob 1, 2026-12-08): the build jobs whose pieces it reads, one query a job (the
+# product job's are builds.json's product_heavy)
+needs=$(mktemp)
+groups=$(python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); [print(b["key"] + "=" + " ".join(b["targets"])) for b in d["builds"]]; print("product=" + " ".join(d["product_heavy"]))' tools/ci/builds.json)
+while IFS='=' read -r key targets; do
+  bazel query "tests(//gates:lanes) intersect rdeps(tests(//gates:lanes), set($targets))" 2>/dev/null | sed "s#\$#\t$key#"
+done <<< "$groups" | python3 -I -c 'import sys,collections; d=collections.defaultdict(list)
+for l in sys.stdin:
+    t,k=l.rstrip("\n").split("\t"); d[t].append(k)
+[print(t + "\t" + ",".join(sorted(ks))) for t,ks in sorted(d.items())]' > "$needs"
 python3 -I tools/ci/shards.py --lanes "$lanes" --times "$times" --count "$count" --cpus "$cpus" --shards "$sharded" \
-  --late "$late" --count-late "$count_late" > tools/ci/shards.json
+  --late "$late" --count-late "$count_late" --needs "$needs" --builds tools/ci/builds.json > tools/ci/shards.json
+rm -f "$needs"
 echo "tools/ci/shards.json: $(python3 -I -c 'import json,sys; m=json.load(open(sys.argv[1])); print(len(m["shards"]), "shards,", sum(len(s["targets"]) for s in m["shards"]), "targets; longest estimate", m["shards"][0]["est_s"], "s; unmeasured", len(m["unmeasured"]))' tools/ci/shards.json)"
