@@ -76,5 +76,5 @@ chunk), 7 (legend-engine's ARROW_IPC zstd frame states no content size), 8 and 9
   back to 951 (main's deletion of TsLineSpikeTest's one write made room for the scorecard's); the parser floor 3473,
   measured on the merged tree. Measured locally on macOS: //tools/ci:shards_test, //tools/ci:stage_wait_test,
   //tools/guards:shrink_only_test, :workflows_test and :ci_scripts_test, //core:census,
-  //parser-equivalence:parser_parity, the two scorecard targets; main's `shrink_only.py` against main. **Not measured:** the timed rows in a shard (they
-  gate on Linux x86_64, and a dispatch on the fork runs lanes, not shards).
+  //parser-equivalence:parser_parity, the two scorecard targets; main's `shrink_only.py` against main. **Not
+  measured:** the timed rows in a shard (they gate on Linux x86_64, and a dispatch on the fork runs lanes, not shards).
