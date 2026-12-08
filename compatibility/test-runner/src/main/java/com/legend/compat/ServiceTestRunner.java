@@ -163,10 +163,15 @@ public final class ServiceTestRunner implements AutoCloseable {
         }
     }
 
-    // SPIKE (the CI clean sheet, 2026-12-08: "load once upfront", as the corpus runs a package's setups as a fixture):
-    // a suite's data is planned ONCE as a fixture over a seeding runtime and run when a session opens; the bodies plan
-    // over a runtime whose connection carries no data, so their plans carry no seed. -Dlegend.stress.fixture=true.
-    private static final boolean FIXTURE = Boolean.getBoolean("legend.stress.fixture");
+    // A SUITE'S DATA, LOADED ONCE UPFRONT AS A FIXTURE (the CI clean sheet, 2026-12-08; the user: "load once upfront",
+    // as the corpus runner runs a package's setups as a fixture; legend-engine seeds a test connection when it
+    // ESTABLISHES it): each data set is planned ONCE as a fixture over a seeding runtime, whose connection carries the
+    // suite's CSV, and run when a session opens -- once per shared session, and before the body on a private one (a
+    // body with statement effects, or the FRESH_PER_TEST policy). The bodies plan over a runtime whose connection
+    // carries no data, so a body's plan carries no seed: until then every test planned the 575 KB seed again
+    // (rendering and hashing its rows) and round-tripped it in its plan's JSON. Measured on the stress corpus, uncached:
+    // DuckDB 399 s -> 118 s, H2 639 s -> 384 s, every verdict and every failure's reason the same (a body's refusal
+    // lists no 'declares-test-data' kind: its runtime declares none).
     /** Each seeding runtime's fixture, planned once. */
     private final Map<String, com.legend.testexecutionplan.TestPlan> fixtures = new java.util.HashMap<>();
 
@@ -539,28 +544,21 @@ public final class ServiceTestRunner implements AutoCloseable {
         // session)
         String rtName = runtime.qualifiedName() + "$test$" + runtimes.size();
         String connName = rtName + "$conn";
-        ConnectionDefinition conn = new ConnectionDefinition(connName, store, sessionType,
-                ConnectionSpecification.carryingTestData(csv.toString()),
-                new AuthenticationSpec.TestAuth());
         Map<String, String> ids = new LinkedHashMap<>();
         runtime.connectionIds().forEach((id, s) -> ids.put(id, s));
         RuntimeDefinition rt = new RuntimeDefinition(rtName, runtime.mappings(),
                 Map.of(store, List.of(connName)), List.of(), List.of(), ids);
-        TestRuntime built;
-        if (FIXTURE) {
-            // the bodies' runtime: the same store on a connection that carries no data; the fixture's: the data
-            ConnectionDefinition bare = new ConnectionDefinition(connName, store, sessionType,
-                    new ConnectionSpecification.LocalH2(null, null, null), new AuthenticationSpec.TestAuth());
-            String seedName = rtName + "$seed";
-            RuntimeDefinition seedRt = new RuntimeDefinition(seedName, runtime.mappings(),
-                    Map.of(store, List.of(connName + "$seed")), List.of(), List.of(), ids);
-            ConnectionDefinition seedConn = new ConnectionDefinition(connName + "$seed", store, sessionType,
-                    ConnectionSpecification.carryingTestData(csv.toString()), new AuthenticationSpec.TestAuth());
-            built = new TestRuntime(ctx.withExecutionOverlay(rt, bare), rtName, key.provisions(),
-                    ctx.withExecutionOverlay(seedRt, seedConn), seedName);
-        } else {
-            built = new TestRuntime(ctx.withExecutionOverlay(rt, conn), rtName, key.provisions());
-        }
+        // the bodies' runtime: the same store on a connection that carries no data; the fixture's (its seeding
+        // runtime): the data, as the connection's declared test data (the fixture section above)
+        ConnectionDefinition bare = new ConnectionDefinition(connName, store, sessionType,
+                new ConnectionSpecification.LocalH2(null, null, null), new AuthenticationSpec.TestAuth());
+        String seedName = rtName + "$seed";
+        RuntimeDefinition seedRt = new RuntimeDefinition(seedName, runtime.mappings(),
+                Map.of(store, List.of(connName + "$seed")), List.of(), List.of(), ids);
+        ConnectionDefinition seedConn = new ConnectionDefinition(connName + "$seed", store, sessionType,
+                ConnectionSpecification.carryingTestData(csv.toString()), new AuthenticationSpec.TestAuth());
+        TestRuntime built = new TestRuntime(ctx.withExecutionOverlay(rt, bare), rtName, key.provisions(),
+                ctx.withExecutionOverlay(seedRt, seedConn), seedName);
         runtimes.put(key, built);
         return built;
     }
@@ -569,8 +567,16 @@ public final class ServiceTestRunner implements AutoCloseable {
         com.legend.exec.Sessions.Session conn = shared.get(rt.data());
         if (conn == null) {
             conn = opener.open();
+            // held only once seeded: a fixture that fails (test data the CSV reader refuses) closes its session, and
+            // the next test opens and seeds again, reporting the same failure -- never a held session left unseeded
+            // (the spike's first measurement: 13 tests then failed later, on the empty session, for another reason)
+            try {
+                seedOn(rt, conn, true);
+            } catch (RuntimeException e) {
+                conn.close();
+                throw e;
+            }
             shared.put(rt.data(), conn);
-            seedOn(rt, conn, true);
         }
         return conn;
     }
