@@ -758,6 +758,8 @@ test_suite(
         "//core:answer_snapshot",
         "//core:identifier_escaping_cloud_probe",
         "//core:product_raise_probe",
+        # the shrink-only check, here because heavy_dispatch lists every manual member of //gates:heavy by hand (the CI
+        # clean sheet, 2026-12-07, phase 1b); it runs in //gates:local and gate.yml's shrink-only job, never dispatched
         "//tools/guards:shrink_only_check",
     ],
 )
