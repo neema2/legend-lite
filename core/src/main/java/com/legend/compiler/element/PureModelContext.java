@@ -36,7 +36,9 @@ import java.util.Optional;
  * a single compile is single-threaded.
  */
 public final class PureModelContext implements ModelContext {
-    private static final String BASELINE_ROW = "5";
+    public static String baselineRow() {
+        return "6";
+    }
 
     private final ModelBuilder model;
     /** The platform's registrations — the implementation table's input beside the declarations. */
