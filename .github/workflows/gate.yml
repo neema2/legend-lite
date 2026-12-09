@@ -42,6 +42,11 @@ on:
         type: choice
         options: [ci-policy, everywhere]
 
+# THE TOKEN'S LEAST (code scanning on #168, 2026-12-09): read the repository and nothing else; a job that needs more says
+# so itself (the plan job and the waits read the runs, actions: read; the nightly's report keeps the issue, issues: write)
+permissions:
+  contents: read
+
 concurrency:
   group: gates-${{ github.workflow }}-${{ github.ref }}
   # Only a PR's superseded run is cancelled: every commit on main gets a verdict, so `gates green` is never
@@ -65,7 +70,25 @@ jobs:
       macos: ${{ steps.decide.outputs.macos }}
       windows: ${{ steps.decide.outputs.windows }}
       linux-arm: ${{ steps.decide.outputs.linux-arm }}
+      # THE LAST NIGHT'S RED TARGETS (the nightly redesign, 2026-12-08; the user: "Only the failed targets", and "Yes,
+      # failed targets on PRs" for the Linux x86 reds, its extra lanes included): one job a red family, tools/ci/night_plan.py
+      macos-reds: ${{ steps.decide.outputs.macos-reds }}
+      macos-tests: ${{ steps.decide.outputs.macos-tests }}
+      macos-builds: ${{ steps.decide.outputs.macos-builds }}
+      windows-reds: ${{ steps.decide.outputs.windows-reds }}
+      windows-tests: ${{ steps.decide.outputs.windows-tests }}
+      windows-builds: ${{ steps.decide.outputs.windows-builds }}
+      linux-arm-reds: ${{ steps.decide.outputs.linux-arm-reds }}
+      linux-arm-tests: ${{ steps.decide.outputs.linux-arm-tests }}
+      linux-arm-builds: ${{ steps.decide.outputs.linux-arm-builds }}
+      linux-reds: ${{ steps.decide.outputs.linux-reds }}
+      linux-tests: ${{ steps.decide.outputs.linux-tests }}
+      linux-builds: ${{ steps.decide.outputs.linux-builds }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/ci
+          sparse-checkout-cone-mode: true
       - id: decide
         env:
           GH_TOKEN: ${{ github.token }}
@@ -77,67 +100,76 @@ jobs:
           set -euo pipefail
           # Linux ARM as macOS and Windows (the user, 2026-12-08: "I wonder if we should just run the arm tests nightly
           # and make CI build fully x86 for now"): the nightly runs it; a PR runs it while the last nightly is red on it,
-          # or by the label
-          macos=false; windows=false; arm=false
+          # or by the label. What joins is tools/ci/night_plan.py's (the nightly redesign, 2026-12-08): a red night's
+          # failed targets, one job a family; the whole platform when the night failed to build there.
           if [ "$EVENT" = workflow_dispatch ]; then
-            case "$PLATFORMS" in all) macos=true; windows=true; arm=true ;; macos) macos=true ;; windows) windows=true ;; linux-arm) arm=true ;; esac
-          else
-            if printf '%s' "$LABELS" | jq -e 'index("run-platforms")' > /dev/null 2>&1; then
-              macos=true; windows=true; arm=true; echo "the label run-platforms: macOS, Windows and Linux ARM join"
-            fi
-            # THE LAST NIGHT THAT RAN (the landing audit, 2026-12-08, MUST-FIX 1): the newest finished nightly on main
-            # whose jobs ran. The backup schedule (09:47) starts a run every day that skips itself when the first one ran:
-            # every job but `when` and the aggregator skipped, a run that ran nothing -- read as green, it let a red night
-            # stop blocking PRs from 09:48 to the next night. Only a 404 (no nightly.yml on main yet) reads as no night;
-            # any other error, after three tries, makes every platform join (fail closed; until then any error read as
-            # no night).
-            api() {
-              local out
+            python3 -I tools/ci/night_plan.py --no-night --dispatch "$PLATFORMS" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          label=()
+          if printf '%s' "$LABELS" | jq -e 'index("run-platforms")' > /dev/null 2>&1; then label=(--label-all); fi
+          # THE LAST NIGHT THAT RAN (the landing audit, 2026-12-08, MUST-FIX 1): the newest finished nightly on main
+          # whose jobs ran. The backup schedule (09:47) starts a run every day that skips itself when the first one ran:
+          # every job but `when` and the aggregator skipped, a run that ran nothing -- read as green, it let a red night
+          # stop blocking PRs from 09:48 to the next night. Only a 404 (no nightly.yml on main yet) reads as no night;
+          # any other error, after three tries, makes every platform join (fail closed; until then any error read as
+          # no night).
+          api() {
+            local out
+            for _ in 1 2 3; do
+              # stderr apart, so a notice gh writes there never reaches the JSON read from stdout
+              if out=$(gh api "$@" 2> "$RUNNER_TEMP/gh.err"); then printf '%s\n' "$out"; return 0; fi
+              if grep -q "HTTP 404" "$RUNNER_TEMP/gh.err"; then return 4; fi
+              sleep 5
+            done
+            cat "$RUNNER_TEMP/gh.err" >&2
+            return 1
+          }
+          decide() { python3 -I tools/ci/night_plan.py "$@" "${label[@]}" >> "$GITHUB_OUTPUT"; exit 0; }
+          rc=0
+          ids=$(api "repos/$REPO/actions/workflows/nightly.yml/runs?branch=main&status=completed&per_page=10" \
+            --jq '.workflow_runs[].id') || rc=$?
+          if [ "$rc" -eq 4 ]; then echo "no nightly.yml on main yet: no night to read"; decide --no-night; fi
+          if [ "$rc" -ne 0 ]; then decide --unread "the nightly's runs could not be read"; fi
+          for id in $ids; do
+            case "$id" in ''|*[!0-9]*) continue ;; esac
+            rc=0
+            jobs=$(for page in 1 2 3; do
+              api "repos/$REPO/actions/runs/$id/jobs?per_page=100&page=$page" \
+                --jq '.jobs[] | [.name, (.conclusion // "")] | @tsv' || exit 1
+            done) || rc=$?
+            if [ "$rc" -ne 0 ]; then decide --unread "nightly run $id's jobs could not be read"; fi
+            ran=$(printf '%s\n' "$jobs" | awk -F'\t' '$1 != "" && $1 != "when" && $1 != "nightly green" && $2 != "skipped"' | wc -l)
+            if [ "$ran" -eq 0 ]; then echo "nightly run $id ran nothing (the backup schedule's skip): the one before it"; continue; fi
+            red=$(printf '%s\n' "$jobs" | awk -F'\t' '$2 != "success" && $2 != "skipped" {print $1}')
+            echo "nightly run $id: jobs not green: ${red:-none}"
+            # THE NIGHT'S VERDICT (nightly.yml's report job): each family's red targets. A night from before it carries
+            # none: its red platforms, read by their jobs' names, join whole, as until 2026-12-08
+            rc=0
+            art=$(api "repos/$REPO/actions/runs/$id/artifacts?name=night-verdict" --jq '.artifacts | sort_by(.created_at) | last | .id // empty') || rc=$?
+            if [ "$rc" -ne 0 ] && [ "$rc" -ne 4 ]; then decide --unread "nightly run $id's verdict could not be listed"; fi
+            if [ -n "$art" ]; then
+              rc=1
               for _ in 1 2 3; do
-                # stderr apart, so a notice gh writes there never reaches the JSON read from stdout
-                if out=$(gh api "$@" 2> "$RUNNER_TEMP/gh.err"); then printf '%s\n' "$out"; return 0; fi
-                if grep -q "HTTP 404" "$RUNNER_TEMP/gh.err"; then return 4; fi
+                if gh api "repos/$REPO/actions/artifacts/$art/zip" > "$RUNNER_TEMP/verdict.zip" 2> "$RUNNER_TEMP/gh.err"; then rc=0; break; fi
                 sleep 5
               done
-              cat "$RUNNER_TEMP/gh.err" >&2
-              return 1
-            }
-            unread() { macos=true; windows=true; arm=true; echo "::warning ::$1: every platform joins (fail closed)"; }
-            rc=0
-            ids=$(api "repos/$REPO/actions/workflows/nightly.yml/runs?branch=main&status=completed&per_page=10" \
-              --jq '.workflow_runs[].id') || rc=$?
-            if [ "$rc" -eq 4 ]; then
-              echo "no nightly.yml on main yet: no night to read"
-            elif [ "$rc" -ne 0 ]; then
-              unread "the nightly's runs could not be read"
-            else
-              found=""
-              for id in $ids; do
-                case "$id" in ''|*[!0-9]*) continue ;; esac
-                rc=0
-                jobs=$(for page in 1 2; do
-                  api "repos/$REPO/actions/runs/$id/jobs?per_page=100&page=$page" \
-                    --jq '.jobs[] | [.name, (.conclusion // "")] | @tsv' || exit 1
-                done) || rc=$?
-                if [ "$rc" -ne 0 ]; then unread "nightly run $id's jobs could not be read"; found=$id; break; fi
-                ran=$(printf '%s\n' "$jobs" | awk -F'\t' '$1 != "" && $1 != "when" && $1 != "nightly green" && $2 != "skipped"' | wc -l)
-                if [ "$ran" -eq 0 ]; then echo "nightly run $id ran nothing (the backup schedule's skip): the one before it"; continue; fi
-                red=$(printf '%s\n' "$jobs" | awk -F'\t' '$2 != "success" && $2 != "skipped" {print $1}')
-                echo "nightly run $id: jobs not green: ${red:-none}"
-                if printf '%s\n' "$red" | grep -q '^macos'; then macos=true; echo "the last nightly is red on macOS: it joins"; fi
-                if printf '%s\n' "$red" | grep -q '^windows'; then windows=true; echo "the last nightly is red on Windows: it joins"; fi
-                if printf '%s\n' "$red" | grep -q '^linux-arm'; then arm=true; echo "the last nightly is red on Linux ARM: it joins"; fi
-                found=$id
-                break
-              done
-              [ -n "$found" ] || echo "none of the last 10 nightlies ran: no night to read"
+              if [ "$rc" -ne 0 ] || ! unzip -o -q "$RUNNER_TEMP/verdict.zip" -d "$RUNNER_TEMP/verdict"; then
+                decide --unread "nightly run $id's verdict could not be read"
+              fi
+              scope=$(jq -r '.scope // "all"' "$RUNNER_TEMP/verdict/night-verdict.json") || decide --unread "nightly run $id's verdict could not be read"
+              if [ "$scope" != all ]; then echo "nightly run $id was a trial of $scope: the one before it"; continue; fi
+              decide --verdict "$RUNNER_TEMP/verdict/night-verdict.json"
             fi
-          fi
-          {
-            echo "macos=$macos"
-            echo "windows=$windows"
-            echo "linux-arm=$arm"
-          } >> "$GITHUB_OUTPUT"
+            fams=""
+            for p in macos windows linux-arm; do
+              if printf '%s\n' "$red" | grep -q "^$p\( /\|-build /\|-early /\)"; then fams="$fams,$p"; fi
+            done
+            if [ -n "$fams" ]; then decide --fallback "${fams#,}"; fi
+            decide --no-night
+          done
+          echo "none of the last 10 nightlies ran: no night to read"
+          decide --no-night
 
   # THE BUILD STAGE (the CI clean sheet, 2026-12-08): the product job and the heavy pieces many shards read -- the
   # native images, the corpus's and PCT's generators -- each built once, on a job of its own, and uploaded to the remote
@@ -232,6 +264,63 @@ jobs:
       linux-only-tests: ${{ inputs.linux_only_tests || 'ci-policy' }}
       gates: ${{ inputs.gates }}
 
+  # THE LAST NIGHT'S RED TARGETS (the nightly redesign, 2026-12-08): one job a red family whose night named its red
+  # targets -- macOS, Windows, Linux ARM on their own runner; the Linux x86 ones (its extra lanes included, not the cloud) on Linux,
+  # afresh (a test that fails fresh would pass from the cache) -- so the PR that fixes them proves it, and every other
+  # PR pays one job, not a platform. A night that failed to build joins its platform whole (the jobs above).
+  macos-reds:
+    needs: [plan]
+    if: ${{ needs.plan.outputs.macos-reds == 'true' }}
+    uses: ./.github/workflows/gates-run.yml
+    secrets: inherit
+    with:
+      runs-on: macos-15
+      platform: macos
+      mode: targets
+      targets: ${{ needs.plan.outputs.macos-tests }}
+      build-targets: ${{ needs.plan.outputs.macos-builds }}
+      fresh: true
+      low-memory: true
+
+  windows-reds:
+    needs: [plan]
+    if: ${{ needs.plan.outputs.windows-reds == 'true' }}
+    uses: ./.github/workflows/gates-run.yml
+    secrets: inherit
+    with:
+      runs-on: windows-2022
+      platform: windows
+      mode: targets
+      targets: ${{ needs.plan.outputs.windows-tests }}
+      build-targets: ${{ needs.plan.outputs.windows-builds }}
+      fresh: true
+
+  linux-arm-reds:
+    needs: [plan]
+    if: ${{ needs.plan.outputs.linux-arm-reds == 'true' }}
+    uses: ./.github/workflows/gates-run.yml
+    secrets: inherit
+    with:
+      runs-on: ubuntu-24.04-arm
+      platform: linux-arm
+      mode: targets
+      targets: ${{ needs.plan.outputs.linux-arm-tests }}
+      build-targets: ${{ needs.plan.outputs.linux-arm-builds }}
+      fresh: true
+
+  linux-reds:
+    needs: [plan]
+    if: ${{ needs.plan.outputs.linux-reds == 'true' }}
+    uses: ./.github/workflows/gates-run.yml
+    secrets: inherit
+    with:
+      runs-on: ubuntu-24.04
+      platform: linux
+      mode: targets
+      targets: ${{ needs.plan.outputs.linux-tests }}
+      build-targets: ${{ needs.plan.outputs.linux-builds }}
+      fresh: true
+
   # SHRINK-ONLY, BY THE MERGE-BASE (the edge audit's C.11, second half; the GUARD stream's C.13-CI, the orchestrator's GO
   # of 2026-11-17): a guard file's pin -- an allowlist entry, a ceiling, a ledger row -- grows only with a dated note, read
   # against the merge-base with main (tools/guards/shrink_only.py; //gates:local runs the same check by name,
@@ -285,7 +374,7 @@ jobs:
     # linux-build and linux-early (2026-12-08, the CI clean sheet: the build stage and the early shards) are needed as
     # every other job is, and fail closed with them; linux-arm's skip is an intended one, as macOS's and Windows's, when
     # the plan did not ask for it (2026-12-08: Linux ARM nightly, on a PR while its last night is red)
-    needs: [plan, linux-build, linux-early, linux, linux-arm, macos, windows, shrink-only]
+    needs: [plan, linux-build, linux-early, linux, linux-arm, macos, windows, macos-reds, windows-reds, linux-arm-reds, linux-reds, shrink-only]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -294,11 +383,14 @@ jobs:
         run: |
           set -euo pipefail
           echo "$NEEDS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
-          # the intended skips: a platform the plan did not ask for
+          # the intended skips: a platform, or a red night's job, the plan did not ask for (its output of the job's own
+          # name is "false"; the nightly redesign, 2026-12-08, added the four red-night jobs)
           bad=$(echo "$NEEDS" | jq -r '
             .plan.outputs as $p
             | [to_entries[] | select(.value.result != "success")
-               | select((.value.result == "skipped" and (.key == "macos" or .key == "windows" or .key == "linux-arm") and $p[.key] == "false") | not)
+               | select((.value.result == "skipped" and (.key == "macos" or .key == "windows" or .key == "linux-arm"
+                   or .key == "macos-reds" or .key == "windows-reds" or .key == "linux-arm-reds" or .key == "linux-reds")
+                   and $p[.key] == "false") | not)
                | .key] | join(" ")')
           if [ -n "$bad" ]; then
             echo "::error ::gates did not all succeed (fail closed): $bad"

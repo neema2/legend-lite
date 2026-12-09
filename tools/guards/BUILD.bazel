@@ -243,9 +243,13 @@ git_marker(
     testonly = True,
 )
 
+# CI RUNS IT ON LINUX ALONE (the nightly redesign, 2026-12-08, NIGHTLY-DESIGN.md §6): the workflows' text is the same on
+# every platform, and on Windows shellcheck over main's 32 scripts (472 lines since the CI clean sheet) ran past the
+# 60 s of `small` 4 times of 4 (run 48097695554); 0.4 s on Linux. `ci-linux-only` is gates/BUILD.bazel's tag for a
+# test CI runs on Linux only as a matter of cost; `medium` gives a Windows desk room.
 native_test(
     name = "workflows_test",
-    size = "small",
+    size = "medium",
     src = _ACTIONLINT,
     args = [
         "-shellcheck=$(rootpath :shellcheck)",
@@ -257,6 +261,7 @@ native_test(
         ":workflows_git_marker",
         "//:workflows",
     ],
+    tags = ["ci-linux-only"],
     target_compatible_with = _SHELLCHECK_PLATFORMS,
 )
 

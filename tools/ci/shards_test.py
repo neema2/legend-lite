@@ -2,6 +2,7 @@
 phase 1). Every lane test in exactly one job; no job's test outside the lanes; a shard that runs with --config=no-c holds
 no test of a lane that reaches a native image; every lane of //gates:lanes is read here. Fix: tools/ci/repack.sh."""
 
+import glob
 import json
 import os
 import sys
@@ -20,15 +21,24 @@ def lines(path):
 
 
 class ShardMap(unittest.TestCase):
+    # the PR map; each platform's own (tools/ci/shards-<platform>.json, the nightly redesign, 2026-12-08) is held to the
+    # same rules by the subclasses made below
+    MAP = "shards.json"
+    PREFIX = ""
+
     @classmethod
     def setUpClass(cls):
-        cls.total = lines(ARGS[0])
-        pairs = [a.split("=", 1) for a in ARGS[1:]]
+        # the PR lanes' arguments, or (NightlyMap) the night's extra lanes', which tools/ci/BUILD.bazel passes prefixed
+        # `nightly-`
+        prefix = cls.PREFIX
+        args = [a[len(prefix):] for a in ARGS if a.startswith(prefix)] if prefix else [a for a in ARGS if not a.startswith("nightly-")]
+        cls.total = lines(args[0])
+        pairs = [a.split("=", 1) for a in args[1:]]
         cls.lanes = {k: lines(v) for k, v in pairs if ":" not in k}
         # tools/ci/stage.bzl, as BUILD.bazel passes it: each build job's lane tests that read its pieces, and its pieces
         cls.reads = {k[len("reads:"):]: lines(v) for k, v in pairs if k.startswith("reads:")}
         cls.pieces = {k[len("piece:"):]: v.split(",") for k, v in pairs if k.startswith("piece:")}
-        with open(os.path.join(HERE, "shards.json"), encoding="utf-8") as f:
+        with open(os.path.join(HERE, cls.MAP), encoding="utf-8") as f:
             cls.map = json.load(f)
 
     def jobs(self):
@@ -97,7 +107,7 @@ class ShardMap(unittest.TestCase):
         self.assertEqual([], wrong, "run tools/ci/repack.sh")
 
     def test_no_c_shards_hold_no_native_image_lane_test(self):
-        c_tests = set().union(*(self.lanes[l] for l in shards.C_LANES if l in self.lanes))
+        c_tests = set().union(*(self.lanes[l] for l in self.map.get("c_lanes", shards.C_LANES) if l in self.lanes))
         for key, noc, targets in self.jobs():
             if noc:
                 self.assertEqual([], sorted(set(targets) & c_tests), key + " runs --config=no-c over a C lane's test")
@@ -140,6 +150,26 @@ class Bites(unittest.TestCase):
 
     def test_the_count_written_is_the_count_asked(self):
         self.assertEqual(3, shards.build({"core": ["//a:x", "//a:y", "//a:z"]}, {}, 3)["count"])
+
+
+# each platform's map, held to every rule the PR map is
+for _path in sorted(glob.glob(os.path.join(HERE, "shards-*.json"))):
+    _name = os.path.basename(_path)
+    if _name == "shards-linux-nightly.json":
+        continue  # the night's extra lanes: NightlyMap below
+    globals()["ShardMap_" + _name[len("shards-"):-len(".json")].replace("-", "_")] = type(
+        "ShardMap_" + _name, (ShardMap,), {"MAP": _name})
+
+
+class NightlyMap(ShardMap):
+    """The night's extra map (tools/ci/shards-linux-nightly.json: //gates:nightly_extra's lanes, the nightly redesign,
+    2026-12-08, NIGHTLY-DESIGN.md §9.5), held to every rule the PR map is, against its own lanes."""
+    MAP = "shards-linux-nightly.json"
+    PREFIX = "nightly-"
+
+    def test_every_lane_is_read_here(self):
+        self.assertEqual(self.total, set().union(*self.lanes.values()),
+                         "a lane of //gates:nightly_extra is missing from tools/ci/BUILD.bazel's _NIGHTLY_LANES")
 
 
 if __name__ == "__main__":

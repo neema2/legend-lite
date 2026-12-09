@@ -61,18 +61,53 @@ genquery(
     scope = ["//gates:lanes"] + pieces,
 ) for job, pieces in STAGE_PIECES.items()]
 
+# THE NIGHT'S EXTRA LANES (the nightly redesign, 2026-12-08, NIGHTLY-DESIGN.md §9.5): //gates:nightly_extra's suites,
+# against tools/ci/shards-linux-nightly.json, as the PR lanes are against shards.json
+_NIGHTLY_LANES = [
+    "nightly_corpora",
+    "nightly_pct",
+    "nightly_reports",
+    "nightly_scale",
+    "nightly_servers",
+]
+
+[genquery(
+    name = "nightly_lane_%s" % lane,
+    expression = "tests(//gates:%s)" % lane,
+    scope = ["//gates:%s" % lane],
+) for lane in _NIGHTLY_LANES]
+
+genquery(
+    name = "nightly_total",
+    expression = "tests(//gates:nightly_extra)",
+    scope = ["//gates:nightly_extra"],
+)
+
+[genquery(
+    name = "nightly_reads_%s" % job,
+    expression = "tests(//gates:nightly_extra) intersect rdeps(tests(//gates:nightly_extra), set(%s))" % " ".join(pieces),
+    scope = ["//gates:nightly_extra"] + pieces,
+) for job, pieces in STAGE_PIECES.items()]
+
 py_test(
     name = "shards_test",
     size = "small",
     srcs = ["shards_test.py"],
     args = ["$(rootpath :lanes_total)"] + ["%s=$(rootpath :lane_%s)" % (lane, lane) for lane in _LANES] +
            ["reads:%s=$(rootpath :reads_%s)" % (job, job) for job in STAGE_PIECES] +
-           ["piece:%s=%s" % (job, ",".join(pieces)) for job, pieces in STAGE_PIECES.items()],
+           ["piece:%s=%s" % (job, ",".join(pieces)) for job, pieces in STAGE_PIECES.items()] +
+           ["nightly-$(rootpath :nightly_total)"] +
+           ["nightly-%s=$(rootpath :nightly_lane_%s)" % (lane, lane) for lane in _NIGHTLY_LANES] +
+           ["nightly-reads:%s=$(rootpath :nightly_reads_%s)" % (job, job) for job in STAGE_PIECES] +
+           ["nightly-piece:%s=%s" % (job, ",".join(pieces)) for job, pieces in STAGE_PIECES.items()],
     data = [
         "builds.json",
         "shards.json",
         ":lanes_total",
-    ] + [":lane_%s" % lane for lane in _LANES] + [":reads_%s" % job for job in STAGE_PIECES],
+    ] + glob(["shards-*.json"]) + [
+    ] + [":lane_%s" % lane for lane in _LANES] + [":reads_%s" % job for job in STAGE_PIECES] +
+           [":nightly_total"] + [":nightly_lane_%s" % lane for lane in _NIGHTLY_LANES] +
+           [":nightly_reads_%s" % job for job in STAGE_PIECES],
     main = "shards_test.py",
     deps = [":shards_lib"],
 )
@@ -90,6 +125,26 @@ py_test(
     main = "stage_wait_test.py",
 )
 
+# THE NIGHT'S VERDICT AND THE PR'S PLAN FROM IT (the nightly redesign, 2026-12-08; NIGHTLY-DESIGN.md §2.3, §4.1): the
+# families a red night names, and what a PR runs beyond Linux x86 until a green night.
+py_test(
+    name = "night_test",
+    size = "small",
+    srcs = [
+        "night_caps.py",
+        "night_plan.py",
+        "night_report.py",
+        "night_test.py",
+        "nightly_verdict.py",
+    ],
+    data = [
+        "builds.json",
+        "shards.json",
+    ] + glob(["shards-*.json"]),
+    imports = ["."],
+    main = "night_test.py",
+)
+
 py_library(
     name = "shards_lib",
     srcs = ["shards.py"],
@@ -98,13 +153,15 @@ py_library(
 
 # THE HEAVY GROUPS' GUARD (phase 1b): the nightly's groups of //gates:heavy are exactly its members, each in one group.
 _HEAVY_GROUPS = [
-    "heavy_servers",
-    "heavy_pct",
-    "heavy_corpora",
-    "heavy_reports",
-    "heavy_cloud_databricks",
-    "heavy_cloud_snowflake",
-    "heavy_cloud_bigquery",
+    "nightly_servers",
+    "nightly_pct",
+    "nightly_corpora",
+    "nightly_reports",
+    "nightly_scale",
+    "cloud_databricks",
+    "cloud_bigquery",
+    "cloud_snowflake",
+    "cloud_snowflake_ts",
     "heavy_dispatch",
 ]
 

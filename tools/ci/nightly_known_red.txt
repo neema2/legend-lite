@@ -13,5 +13,16 @@
 # 19 unledgered UNION ALL type errors
 //pct:pct_channel_b_mariadb
 //pct:pct_channel_b_bigquery
-# 2026-12-07, past its one-hour timeout until split or its timeout raised (TS_DECISIONS 18b, 2026-11-09; PLAN.md 14.3a)
-//core:ts_island_snowflake_test
+# (2026-12-09: //core:ts_island_snowflake_test left this list: split into six shards by the nightly redesign, it passed
+# in the cloud run 48187298691, its slowest shard 1,227 s; it had run past its one-hour timeout since 2026-11-09)
+# 2026-12-08, red on main and found by the trial night of the nightly redesign (run 48151257590; NIGHTLY-DESIGN.md
+# §9.2; the user, "Known-red list, dated"): the heavy measures and the Postgres replay, red at the heavy attribution of
+# 2026-11-26 or since; and channel B's lite door on Postgres, red on Linux ARM in its first run there. Each leaves this
+# list when a night passes it.
+//core:seam_benchmark
+//core:seam_benchmark_small_heap
+//core:ts_scale_measure
+//core:ts_replay_postgres_test
+//datacube:timeseries_sql_measure
+//datacube:ts_examples_measure
+//pct:pct_channel_b_lite_postgres_standard

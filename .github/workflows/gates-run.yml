@@ -51,7 +51,45 @@ on:
       suites:
         description: >-
           "suites" mode: comma-separated suites of gates/BUILD.bazel, one job each (`bazel test --keep_going //gates:<suite>`):
-          the nightly's heavy groups.
+          the nightly's cloud jobs.
+        default: ""
+        type: string
+      map:
+        description: >-
+          "shards" mode: the shard map to read (the nightly redesign, 2026-12-08: tools/ci/shards-linux-nightly.json, the
+          night's extra lanes); empty: the platform's own map, or the PR map where it has none.
+        default: ""
+        type: string
+      test-jobs:
+        description: "Tests at once in a job (--local_test_jobs); 0: Bazel's own. The cloud's #TS tests wait on the database's compiler, not the runner."
+        default: 0
+        type: number
+      step-timeout:
+        description: "Minutes for the Bazel step (the cloud groups run longer: the Snowflake island's shards are an hour each)."
+        default: 70
+        type: number
+      job-timeout:
+        description: "Minutes for the job, above the step's."
+        default: 90
+        type: number
+      max-parallel:
+        description: >-
+          The most jobs of this call's matrix at once (the nightly redesign, 2026-12-08: the night's share of the
+          account's ~60 runners, split by platform, so a PR opened during the night still finds runners).
+        default: 256
+        type: number
+      fresh:
+        description: "Every test of this call afresh (--nocache_test_results): a PR's job of the last night's red Linux targets."
+        default: false
+        type: boolean
+      targets:
+        description: >-
+          "targets" mode: the test targets of one job (space-separated): a PR's job of the last night's red targets on
+          this platform (gate.yml's plan job, tools/ci/night_plan.py). Targets the PR's tree no longer has are dropped.
+        default: ""
+        type: string
+      build-targets:
+        description: '"targets" mode: the build targets of that job, built before its tests (a red night''s stage jobs).'
         default: ""
         type: string
       low-memory:
@@ -86,6 +124,9 @@ jobs:
           MODE: ${{ inputs.mode }}
           SUITES: ${{ inputs.suites }}
           STAGE: ${{ inputs.stage }}
+          TARGETS: ${{ inputs.targets }}
+          BUILD_TARGETS: ${{ inputs.build-targets }}
+          MAP: ${{ inputs.map }}
         run: |
           set -euo pipefail
           # "noc": the lane builds no C, so it runs with --config=no-c (tools/ci/lane-flags.sh; the CI clean sheet,
@@ -113,12 +154,17 @@ jobs:
           ]')
           # each entry's targets: a lane's suite
           all=$(printf '%s' "$all" | jq -c '[.[] | .targets = "//gates:" + .key]')
-          if [ "$MODE" = suites ]; then
+          if [ "$MODE" = targets ]; then
+            # THE LAST NIGHT'S RED TARGETS (the nightly redesign, 2026-12-08; the user: "Only the failed targets"): one
+            # job, its builds first, then its tests
+            lanes=$(jq -nc --arg t "$TARGETS" --arg b "$BUILD_TARGETS" '[{key: "night_reds", title: "the last night'"'"'s red targets",
+              cmd: "test", noc: false, targets: $t, builds: $b, name: "the targets the last night found red here"}]')
+          elif [ "$MODE" = suites ]; then
             # the nightly's heavy groups (gates/BUILD.bazel; //tools/ci:heavy_groups_test): one job a suite. A cloud
             # group's job reads its credentials (the cloud step below); the C toolchain stays on (a heavy group's members
             # are not measured without it yet)
             lanes=$(jq -nc --arg s "$SUITES" '[$s | split(",")[] | select(. != "")
-              | {key: ., cmd: "test", noc: false, targets: ("//gates:" + .), name: ("the heavy group " + .)}]')
+              | {key: ., cmd: "test", noc: false, targets: ("//gates:" + .), name: ("the suite " + .)}]')
           elif [ "$MODE" = builds ]; then
             # THE BUILD STAGE (the CI clean sheet, 2026-12-08: the user, "Let's start optimizing"): the product job, and
             # each group of tools/ci/builds.json, which says why and what. A PR that changes the core rebuilt the same
@@ -129,17 +175,25 @@ jobs:
             lanes=$(jq -c --argjson all "$all" '[$all[] | select(.key == "product")]
               + [.builds[] | {key, cmd: "build", noc, name, targets: (.targets | join(" "))}]' tools/ci/builds.json)
           elif [ "$MODE" = shards ]; then
+            # A PLATFORM'S OWN MAP (the nightly redesign, 2026-12-08): tools/ci/shards-<platform>.json, packed from that
+            # platform's measured times (macOS runs one test at a time); Linux x86's PR map where it has none
+            map=${MAP:-tools/ci/shards-$PLATFORM.json}
+            [ -f "$map" ] || map=tools/ci/shards.json
+            echo "the shard map: $map"
             # THE PR SHARDS (tools/ci/shards.json, packed by measured time by tools/ci/shards.py; //tools/ci:shards_test
             # holds every lane test in exactly one job): the lanes kept whole, then the shards (the product job is the
             # build stage's since 2026-12-08)
             # Since 2026-12-08 a shard is EARLY (none of its tests reads a piece of the build stage: started with the
             # stage, by gate.yml's linux-early) or LATE (started after it, by gate.yml's linux); STAGE picks one, or
             # both when empty. The product's checks are early; a whole lane is late (the warehouse reads the images).
-            lanes=$(jq -c --argjson all "$all" --arg stage "$STAGE" '
-              (if $stage != "late" then [{key: "product_checks", cmd: "check", noc: false, targets: "", name: "the product: everything analysed, every test in a lane"}] else [] end)
+            # product_checks once a platform: with its PR map's early shards, not again with a map of its own (the night's
+            # extra lanes; the second audit, 2026-12-09)
+            lanes=$(jq -c --argjson all "$all" --arg stage "$STAGE" --arg own "${MAP:-}" '
+              (if $stage != "late" and $own == "" then [{key: "product_checks", cmd: "check", noc: false, targets: "", name: "the product: everything analysed, every test in a lane"}] else [] end)
               + (if $stage != "early" then [.whole_lanes[] as $w | $all[] | select(.key == $w.key) | . + {waits: (($w.waits_for // []) | join(" "))}] else [] end)
               + [.shards[] | select($stage == "" or .stage == $stage) | {key, title, cmd: "test", noc, targets: (.targets | join(" ")), waits: ((.waits_for // []) | join(" ")),
-                  name: ("\(.targets | length) tests, about \(.est_s) s of test time")}]' tools/ci/shards.json)
+                  tz: ((.lanes // {}) | has("datacube") or has("ui") or has("warehouse")),
+                  name: ("\(.targets | length) tests, about \(.est_s) s of test time")}]' "$map")
           elif [ -n "${WANT:-}" ]; then
             lanes=$(printf '%s' "$all" | jq -c --arg w ",$WANT," '[.[] | . as $e | select($w | contains("," + $e.key + ","))]')
           else
@@ -157,7 +211,7 @@ jobs:
     name: ${{ matrix.lane.title || matrix.lane.key }} (${{ inputs.platform }})
     needs: [setup]
     runs-on: ${{ inputs.runs-on }}
-    timeout-minutes: 90
+    timeout-minutes: ${{ inputs.job-timeout }}
     defaults:
       run:
         shell: bash
@@ -171,6 +225,7 @@ jobs:
       MSYS2_ARG_CONV_EXCL: "//"
     strategy:
       fail-fast: false
+      max-parallel: ${{ inputs.max-parallel }}
       matrix:
         lane: ${{ fromJSON(needs.setup.outputs.lanes) }}
     steps:
@@ -253,7 +308,9 @@ jobs:
         # own: on Windows DuckDB reads the system zone and ignores TZ (WarehouseJdbcTest's reference session,
         # found on an Eastern-time desk, 2026-10-02). These lanes (the old app lane's members) run in Eastern time
         # so that fix is exercised (review of neema2/legend-lite#14, 2026-10-03).
-        if: inputs.platform == 'windows' && (matrix.lane.key == 'warehouse' || matrix.lane.key == 'datacube' || matrix.lane.key == 'ui')
+        # a shard holding one of those lanes' tests too (its `tz`; the nightly redesign, 2026-12-08: a shard's key is
+        # shard-NN, and the zone would have stopped being exercised when Windows moved to shards)
+        if: inputs.platform == 'windows' && (matrix.lane.key == 'warehouse' || matrix.lane.key == 'datacube' || matrix.lane.key == 'ui' || matrix.lane.tz)
         shell: pwsh
         run: |
           tzutil /s "Eastern Standard Time"
@@ -460,7 +517,7 @@ jobs:
       # (tools/cloud-lane-credentials.sh: it writes ~/.legendlite/cloud-pct.properties at 0600 and prints no secret).
       # Only the nightly passes the secrets' names here; a PR's run never reaches this step.
       - name: the cloud database's credentials
-        if: startsWith(matrix.lane.key, 'heavy_cloud_')
+        if: startsWith(matrix.lane.key, 'cloud_')
         env:
           DB_AWS_ACCESS_KEY_ID: ${{ secrets.DB_AWS_ACCESS_KEY_ID }}
           DB_AWS_SECRET_ACCESS_KEY: ${{ secrets.DB_AWS_SECRET_ACCESS_KEY }}
@@ -470,12 +527,16 @@ jobs:
           for v in DB_AWS_ACCESS_KEY_ID DB_AWS_SECRET_ACCESS_KEY; do
             if [ -n "${!v:-}" ]; then echo "$v is set"; else echo "::error ::the repository secret $v is not set"; exit 1; fi
           done
-          tools/cloud-lane-credentials.sh "${KEY#heavy_cloud_}" > /dev/null
+          # the database is the key's word after `cloud_` (cloud_snowflake_ts: snowflake; the cloud trial of 2026-12-08,
+          # 48180468834: the whole remainder, snowflake_island, was no database the script knows)
+          db=${KEY#cloud_}
+          db=${db%%_*}
+          tools/cloud-lane-credentials.sh "$db" > /dev/null
           echo "LEGENDLITE_PCT_CLOUD_PROPERTIES=$HOME/.legendlite/cloud-pct.properties" >> "$GITHUB_ENV"
       - name: bazel ${{ matrix.lane.cmd }} ${{ matrix.lane.key }}
         # well under the job's 90 minutes: Bazel hung after its last test 4 times in 21 days (PLAN.md 1.3); a timed-out
-        # step is an infrastructure failure the auto-rerun workflow retries
-        timeout-minutes: 70
+        # step is an infrastructure failure the auto-rerun workflow retries (the cloud groups: their own, longer)
+        timeout-minutes: ${{ inputs.step-timeout }}
         env:
           LOW_MEMORY: ${{ inputs.low-memory }}
           PLATFORM: ${{ inputs.platform }}
@@ -483,6 +544,11 @@ jobs:
           NO_C: ${{ matrix.lane.noc && 'true' || 'false' }}
           MODE: ${{ inputs.mode }}
           NIGHTLY: ${{ inputs.nightly }}
+          FRESH: ${{ inputs.fresh }}
+          TEST_JOBS: ${{ inputs.test-jobs }}
+          FAILED_OUT: ${{ runner.temp }}/failed.txt
+          LANE_BUILDS: ${{ matrix.lane.builds }}
+          LANE_TARGETS: ${{ matrix.lane.targets }}
         run: |
           set -euo pipefail
           # the lane's Bazel flags -- flags, qflags (the queries'), tflags (the builds' and tests') -- one file for every
@@ -515,10 +581,44 @@ jobs:
           elif [ "${{ matrix.lane.key }}" = product ]; then
             echo "the build stage's product job: built in the step above; its checks are product_checks, beside the shards"
           elif [ "${{ matrix.lane.cmd }}" = build ]; then
-            # the build stage's pieces (mode builds): built and uploaded to the remote cache, kept nowhere here
+            # the build stage's pieces (mode builds): built and uploaded to the remote cache, kept nowhere here. The build
+            # flags, not the tests': on macOS and Windows tflags carries --build_tests_only, under which `bazel build` of
+            # an image or a generator builds nothing (the nightly redesign, 2026-12-08: the stage runs there now); the
+            # test filters are no part of an action's key, so the shards find these in the cache all the same
             # shellcheck disable=SC2086
-            tools/ci/bazel-retry.sh build "${tflags[@]}" --remote_download_minimal --skip_incompatible_explicit_targets ${{ matrix.lane.targets }}
+            # the 7 GB macOS runner builds a native image with two actions at most beside it (the trial night, 48151257590:
+            # macOS's image_engine, cold, lost its runner after 45 minutes -- "starves it for CPU/Memory")
+            jobs=()
+            if [ "$LOW_MEMORY" = true ]; then jobs=(--jobs=2); fi
+            tools/ci/bazel-retry.sh build "${flags[@]}" ${jobs[@]+"${jobs[@]}"} --remote_download_minimal --skip_incompatible_explicit_targets ${{ matrix.lane.targets }}
           else
+            targets="$LANE_TARGETS"
+            if [ "$MODE" = targets ]; then
+              # the last night's red targets: those the PR's tree still has (a PR may rename or delete one), its builds
+              # first (word-split on purpose: Bazel labels hold no spaces)
+              # a query that fails (not a partial answer, exit 3) fails the job: an empty list would pass it green with
+              # the night's red targets never run (the audit of 2026-12-08, MUST-FIX 3)
+              have() {
+                [ -z "$1" ] && return 0
+                local rc=0
+                bazel query "${qflags[@]}" --keep_going "set($1)" > "$RUNNER_TEMP/have.txt" 2> "$RUNNER_TEMP/have.err" || rc=$?
+                if [ "$rc" -ne 0 ] && [ "$rc" -ne 3 ]; then cat "$RUNNER_TEMP/have.err" >&2; echo "::error ::the query of the night's targets failed (exit $rc)" >&2; return 1; fi
+                tr '\n' ' ' < "$RUNNER_TEMP/have.txt"
+              }
+              builds=$(have "$LANE_BUILDS")
+              targets=$(have "$LANE_TARGETS")
+              echo "the last night's red targets this tree has: ${targets:-none}; builds: ${builds:-none}"
+              # shellcheck disable=SC2086
+              if [ -n "${builds// /}" ]; then tools/ci/bazel-retry.sh build "${flags[@]}" --skip_incompatible_explicit_targets $builds; fi
+              if [ -z "${targets// /}" ]; then echo "no test target left to run"; exit 0; fi
+            fi
+            # A SHARD WITH NOTHING TO RUN HERE (the nightly redesign, 2026-12-08): on macOS and Windows a shard whose every
+            # test is tagged ci-linux-only (the browser shards) is filtered empty, and Bazel exits 4 ("no test targets were
+            # found"): that is this platform's policy, not a failure
+            nothing_here() {
+              [ "$1" = 4 ] && [ "$LINUX_ONLY_TESTS" != everywhere ] && case "$PLATFORM" in linux*) false ;; *) true ;; esac \
+                && grep -q "No test targets were found, yet testing was requested" "$RUNNER_TEMP/bazel.out"
+            }
             # a lane's suite, or a shard's targets (word-split on purpose: Bazel labels hold no spaces). A suite skips a
             # member incompatible with the platform; named one by one, Bazel refuses it unless told to skip it as the suite
             # would (the first phase-1 trial, 2026-12-07: //tools/guards:classpath_test, shard-04)
@@ -530,9 +630,10 @@ jobs:
               # downloads only what an action it runs needs -- with the default (top-level outputs) a DataCube shard
               # whose every test was answered from the cache still pulled 4-8 GB of test binaries and runfiles
               # shellcheck disable=SC2086
-              tools/ci/bazel-retry.sh test "${tflags[@]}" --remote_download_minimal --skip_incompatible_explicit_targets ${{ matrix.lane.targets }}
+              tools/ci/bazel-retry.sh test "${tflags[@]}" --remote_download_minimal --skip_incompatible_explicit_targets $targets
               code=$?
               set -e
+              if nothing_here "$code"; then echo "::notice ::every test of this job is Linux-only in CI: nothing runs on $PLATFORM"; code=0; fi
               tools/ci/flaky-report.sh "$RUNNER_TEMP/bazel.out" "${{ inputs.platform }}/${{ matrix.lane.key }}"
               python3 -I tools/ci/failures_by_lane.py "$RUNNER_TEMP/bazel.out" tools/ci/shards.json
               # a red test ends the step here; a green one goes on to the warehouse's launch check below, which a PR
@@ -544,11 +645,25 @@ jobs:
               # so the list only shrinks (an entry moves only with a dated note, as every guard file's)
               set +e
               # shellcheck disable=SC2086
-              tools/ci/bazel-retry.sh test "${tflags[@]}" --skip_incompatible_explicit_targets --keep_going ${{ matrix.lane.targets }}
+              tools/ci/bazel-retry.sh test "${tflags[@]}" --skip_incompatible_explicit_targets --keep_going $targets
               code=$?
               set -e
+              if nothing_here "$code"; then echo "::notice ::every test of this job is Linux-only in CI: nothing runs on $PLATFORM"; code=0; fi
               python3 -I tools/ci/failures_by_lane.py "$RUNNER_TEMP/bazel.out" tools/ci/shards.json
-              python3 -I tools/ci/nightly_verdict.py "$code" "$RUNNER_TEMP/bazel.out" tools/ci/nightly_known_red.txt
+              # what made the job red, for the night's verdict ($FAILED_OUT; the artifact below)
+              # the list as Bazel names its failures: a listed suite (//pct:pct_channel_b_mariadb) is its member tests
+              # (the trial night of 2026-12-08: no listed suite ever matched, and its known reds turned the night red)
+              cp tools/ci/nightly_known_red.txt "$RUNNER_TEMP/known_red.txt"
+              # (an empty list, the list's goal, expands to nothing: the second audit, 2026-12-09)
+              listed=$( { grep -o '^//[^ #]*' tools/ci/nightly_known_red.txt || true; } | tr '\n' ' ')
+              if [ -n "${listed// /}" ]; then
+                qrc=0
+                bazel query "${qflags[@]}" --keep_going "tests(set($listed))" >> "$RUNNER_TEMP/known_red.txt" 2> "$RUNNER_TEMP/known_red.err" || qrc=$?
+                if [ "$qrc" -ne 0 ] && [ "$qrc" -ne 3 ]; then
+                  cat "$RUNNER_TEMP/known_red.err"; echo "::error ::the known-red list could not be expanded (exit $qrc)"; exit 1
+                fi
+              fi
+              python3 -I tools/ci/nightly_verdict.py "$code" "$RUNNER_TEMP/bazel.out" "$RUNNER_TEMP/known_red.txt"
             fi
             if [ "${{ matrix.lane.key }}" = warehouse ]; then
               # L1c (2026-10-07): the native server started by `bazel run` itself, with no script between, keeps an
@@ -571,6 +686,17 @@ jobs:
           line="network received: $(( (now - NET_START) / 1048576 )) MB in the job, $(( (now - ${NET_BAZEL:-$now}) / 1048576 )) MB in its Bazel steps"
           echo "$line"
           echo "$line" >> "$GITHUB_STEP_SUMMARY"
+      # THE NIGHT'S RED TARGETS (the nightly redesign, 2026-12-08): what made a nightly test job red, by platform and key,
+      # for the nightly's report (tools/ci/night_report.py), which turns them into the targets the PRs run
+      - name: the job's red targets, for the night's verdict
+        # (no hashFiles here: it reads only files under the workspace, and runner.temp is not -- the audit of
+        # 2026-12-08, MUST-FIX 1; a job with no list uploads nothing)
+        if: always() && inputs.nightly
+        uses: actions/upload-artifact@v4
+        with:
+          name: failed=${{ inputs.platform }}=${{ matrix.lane.key }}
+          path: ${{ runner.temp }}/failed.txt
+          if-no-files-found: ignore
       - name: test logs
         if: always()
         uses: actions/upload-artifact@v4

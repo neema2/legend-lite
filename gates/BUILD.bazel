@@ -163,6 +163,8 @@ test_suite(
         "//tools/ci:heavy_groups_test",
         # the late shards' wait, decided on planted job lists (the CI clean sheet's landing audit, 2026-12-08)
         "//tools/ci:stage_wait_test",
+        # the night's verdict and the PR's plan from it (the nightly redesign, 2026-12-08)
+        "//tools/ci:night_test",
         # the shrink-only reader and rule on planted pins (the GUARD stream's C.13-CI, 2026-11-17)
         "//tools/guards:shrink_only_test",
         # the tab's planner module is a product root: its closure holds no edge (the user's K2 ruling, 2026-11-18)
@@ -642,34 +644,43 @@ test_suite(
     ],
 )
 
-# THE HEAVY ONES BY WHERE THEY RUN (the CI clean sheet, 2026-12-07, phase 1b; PLAN.md 13.3 and 14): the nightly runs
-# each group as a job of its own (nightly.yml); heavy_dispatch runs by hand only. Together exactly //gates:heavy's
-# members (//tools/ci:heavy_groups_test), so a heavy target lands in a group or the build fails.
-# the embedded database servers, Linux x86 (MariaDB, MySQL, ClickHouse and MongoDB ship x86 builds only): PCT channel A and B on each, and their own tests
+# THE HEAVY ONES BY WHERE THEY RUN (the nightly redesign, 2026-12-08: docs/records/ci-clean-sheet-2026-12-07/
+# NIGHTLY-DESIGN.md §9.5; the user: "lets do it", to "a heavy test is just a test"). Together exactly //gates:heavy's
+# members (//tools/ci:heavy_groups_test):
+# - THE NIGHT'S EXTRA LANES (`nightly_extra`): tests the PRs do not run, packed by tools/ci/shards.py into Linux x86's
+#   nightly map (tools/ci/shards-linux-nightly.json) as the PR lanes are into theirs -- early shards, and late ones that
+#   wait for the build-stage jobs they read. A test joins the PRs by moving from one of these suites into a lane of
+#   //gates:lanes, and a repack of both maps.
+# - THE CLOUD (`cloud_*`): one job each, the repository's credentials, a red to the night's issue alone (a PR's run would
+#   spend the clouds' money): each database's PCT, channels A and B; Snowflake's #TS tests in one job, every shard and
+#   part at once (the warehouse is billed while it is up, and these wait on its compiler).
+# - BY HAND (`heavy_dispatch`).
+# the embedded database servers, Linux x86 (MariaDB, MySQL, ClickHouse and MongoDB ship x86 builds only): PCT channels A and
+# B on each, and their own tests
 test_suite(
-    name = "heavy_servers",
+    name = "nightly_servers",
     tags = ["manual"],
     tests = [
-        "//pct:pct_mariadb",
-        "//pct:pct_mysql",
         "//pct:pct_trino",
-        "//pct:pct_clickhouse",
-        "//pct:pct_mongodb",
-        "//pct:pct_channel_b_mariadb",
-        "//pct:pct_channel_b_mysql",
         "//pct:pct_channel_b_trino",
-        "//pct:pct_channel_b_clickhouse",
+        "//pct:pct_mongodb",
         "//core:mongodb_plan_test",
         "//core:data_source_servers_test",
+        "//pct:pct_mariadb",
+        "//pct:pct_mysql",
+        "//pct:pct_clickhouse",
+        "//pct:pct_channel_b_mariadb",
+        "//pct:pct_channel_b_mysql",
+        "//pct:pct_channel_b_clickhouse",
         "//core:ts_replay_clickhouse_test",
         "//core:ts_documents_clickhouse_test",
         "//core:clickhouse_lambda_raise_test",
     ],
 )
 
-# the in-process and Postgres PCT beyond the PR lanes: DuckDB's lite door, SQLite, channel B on H2, Postgres and SQLite, channel B twice, the Postgres replay
+# the in-process and Postgres PCT beyond the PR lanes
 test_suite(
-    name = "heavy_pct",
+    name = "nightly_pct",
     tags = ["manual"],
     tests = [
         "//pct:pct_duckdb_lite",
@@ -682,43 +693,64 @@ test_suite(
     ],
 )
 
-# the corpora and the oracles: the door-parity corpora, the reference lane and its golden, the warehouse corpus, the manifest census, parser equivalence's diagnostics, legend-engine's oracles, the Python lock's check
+# the corpora and the oracles
 test_suite(
-    name = "heavy_corpora",
+    name = "nightly_corpora",
     tags = ["manual"],
     tests = [
         "//spec:door_parity_corpus_duckdb",
         "//spec:door_parity_corpus_h2",
+        "//tools/engine-runner:pure_v1_oracle_test",
+        "//tools/engine-runner:batteries_oracle_test",
+        "//tools/python:requirements.test",
         "//spec:reference_lane",
         "//spec:update_reference_lane_test",
         "//spec:corpus_warehouse_verdict",
         "//spec:manifest_world_census",
         "//parser-equivalence:diagnostics",
-        "//tools/engine-runner:pure_v1_oracle_test",
-        "//tools/engine-runner:batteries_oracle_test",
-        "//tools/python:requirements.test",
     ],
 )
 
 # the measurements (their numbers in the test's outputs) and the DataCube tour
 test_suite(
-    name = "heavy_reports",
+    name = "nightly_reports",
     tags = ["manual"],
     tests = [
         "//datacube:model_scale_measure",
         "//datacube:timeseries_sql_measure",
         "//datacube:ts_examples_measure",
-        "//core:ts_scale_measure",
-        "//core:ts_scale_measure_postgres",
         "//core:seam_benchmark",
         "//core:seam_benchmark_small_heap",
         "//datacube:tour_test",
     ],
 )
 
-# Databricks (the nightly's credentials)
+# the #TS scale measures, 10M rows made by the database (`enormous`: up to an hour each)
 test_suite(
-    name = "heavy_cloud_databricks",
+    name = "nightly_scale",
+    tags = ["manual"],
+    tests = [
+        "//core:ts_scale_measure",
+        "//core:ts_scale_measure_postgres",
+    ],
+)
+
+# the night's extra lanes, as //gates:lanes holds the PRs' (tools/ci/repack.sh packs this suite's members)
+test_suite(
+    name = "nightly_extra",
+    tags = ["manual"],
+    tests = [
+        ":nightly_corpora",
+        ":nightly_pct",
+        ":nightly_reports",
+        ":nightly_scale",
+        ":nightly_servers",
+    ],
+)
+
+# Databricks: PCT channels A and B
+test_suite(
+    name = "cloud_databricks",
     tags = ["manual"],
     tests = [
         "//pct:pct_databricks",
@@ -726,26 +758,35 @@ test_suite(
     ],
 )
 
-# Snowflake (the nightly's credentials), the #TS island and replays with it (the user, 2026-12-07: "Snowflake nightly")
+# BigQuery: PCT channels A and B
 test_suite(
-    name = "heavy_cloud_snowflake",
-    tags = ["manual"],
-    tests = [
-        "//pct:pct_snowflake",
-        "//pct:pct_channel_b_snowflake",
-        "//core:ts_island_snowflake_test",
-        "//core:ts_replay_snowflake_test",
-        "//core:ts_documents_snowflake_test",
-    ],
-)
-
-# BigQuery (the nightly's credentials)
-test_suite(
-    name = "heavy_cloud_bigquery",
+    name = "cloud_bigquery",
     tags = ["manual"],
     tests = [
         "//pct:pct_bigquery",
         "//pct:pct_channel_b_bigquery",
+    ],
+)
+
+# Snowflake: PCT channels A and B (the user, 2026-12-07: "Snowflake nightly")
+test_suite(
+    name = "cloud_snowflake",
+    tags = ["manual"],
+    tests = [
+        "//pct:pct_snowflake",
+        "//pct:pct_channel_b_snowflake",
+    ],
+)
+
+# Snowflake's #TS tests, in one job at once: the documents' examples, the island (six shards), the gallery's replay (four
+# parts)
+test_suite(
+    name = "cloud_snowflake_ts",
+    tags = ["manual"],
+    tests = [
+        "//core:ts_documents_snowflake_test",
+        "//core:ts_island_snowflake_test",
+        "//core:ts_replay_snowflake_test",
     ],
 )
 

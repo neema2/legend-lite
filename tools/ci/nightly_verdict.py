@@ -5,7 +5,14 @@
 Reads Bazel's summary lines (`//pkg:target  FAILED in ...`, TIMEOUT, NO STATUS, INCOMPLETE, FAILED TO BUILD).
 Exits 1 when a target not on the list failed, or Bazel failed with no target named (a build or analysis error);
 exits 0 when every failure is listed. Names the listed targets that passed, so the list can shrink.
+
+With $FAILED_OUT set (the nightly redesign, 2026-12-08; docs/records/ci-clean-sheet-2026-12-07/NIGHTLY-DESIGN.md §2.3),
+it also writes there what made the job red: the failed targets not on the list, one a line, or the one line `BUILD`
+when Bazel failed with none named. tools/ci/night_report.py reads every job's file into the night's verdict, which
+gate.yml's plan job reads to put a red night's targets on the PRs.
 """
+
+import os
 
 import re
 import sys
@@ -33,15 +40,18 @@ def main(code, out_path, list_path):
     new = sorted(failed - known)
     for t in new:
         print("::error ::%s failed and is not on the known-red list" % t)
-    if new:
-        return 1
-    if code not in (0, 3) and not failed:
+    red = new
+    if not new and code not in (0, 3) and not failed:
         print("::error ::bazel exited %d with no failed test named (a build or analysis error)" % code)
-        return 1
-    if code == 3 and not failed:
+        red = ["BUILD"]
+    elif not new and code == 3 and not failed:
         print("::error ::bazel reported failed tests that this verdict could not name")
-        return 1
-    return 0
+        red = ["BUILD"]
+    out = os.environ.get("FAILED_OUT")
+    if out and red:
+        with open(out, "w", encoding="utf-8") as f:
+            f.write("".join(t + "\n" for t in red))
+    return 1 if red else 0
 
 
 if __name__ == "__main__":
