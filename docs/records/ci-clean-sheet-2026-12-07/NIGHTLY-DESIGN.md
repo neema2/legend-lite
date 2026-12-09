@@ -591,3 +591,25 @@ A cap protects nothing at night: a late shard waits with `needs` and holds no ru
 06:41. So `NIGHT_SLOTS` now defaults to 150, every caller runs all its jobs, and the account's limit does the queuing.
 The night opens with about 85 jobs (the build stages and the early shards), just under 87. Expected: about 22-25
 minutes.
+
+### 9.7 The cloud on the new grouping (run 48187298691, 2026-12-09)
+
+Every cloud test passed, the known-red BigQuery suite aside.
+
+| Job | Wall time |
+|---|---|
+| `cloud_databricks` | 10.5 min |
+| `cloud_bigquery` | 8.5 min |
+| `cloud_snowflake` | 12.6 min |
+| `cloud_snowflake_ts` | 27.8 min |
+
+Inside `cloud_snowflake_ts`:
+- the documents: 660 s;
+- the replay's four parts: 431, 233, 346 and 719 s;
+- the island's slowest shard: 1,227 s.
+
+**`ts_island_snowflake_test` passed for the first time since 2026-11-09**, and leaves the known-red list.
+
+Follow-up, not done: the time-series job is now the night's longest piece, set by the island's slowest shard. More
+island shards, and replay parts balanced by measured time instead of every n-th statement (part 3 takes three times
+part 1), would bring it to about 12-15 minutes.
