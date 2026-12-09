@@ -257,8 +257,8 @@ the frozen `engine/` tree: their reasoning governs, their type names do not; tak
 
 The walls between them are guarded: no package in two modules; the core reaches no test machinery; no shipped artifact
 carries the test runner or the harness. The core's contract with the test runner only shrinks
-(`CoreContractLedgerTest`). No row of a core guard registers a test-runner or compatibility class or file: such rows go in compatibility's
-`System<Guard>` subclasses. The SQL-text referee (`compatibility/test-harness`) always replays the SQL for a row match,
+(`CoreContractLedgerTest`). No row of a core guard registers a test-runner or compatibility class or file: such rows
+go in compatibility's `System<Guard>` subclasses. The SQL-text referee (`compatibility/test-harness`) always replays the SQL for a row match,
 even when the texts are equal. **The core collects no answer for a caller** `[CONVENTION: no guard measures
 it]`: exec writes every answer to the writer its caller hands it; collecting a whole answer is the test runner's. →
 [`docs/decisions/three-folders.md`](docs/decisions/three-folders.md)
