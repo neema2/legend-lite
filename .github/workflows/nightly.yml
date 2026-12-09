@@ -109,8 +109,11 @@ jobs:
           set -euo pipefail
           # every API read three times, its error shown (2026-12-09: a 502 from GitHub's API lost a night's verdict)
           api() {
+            local out
             for _ in 1 2 3; do
-              if gh api "$@" 2> "$RUNNER_TEMP/gh.err"; then return 0; fi
+              # the answer printed only when the call succeeded: gh writes an error's JSON body to stdout too (the landing
+              # audit of 2026-12-09: a failed try's body ahead of the answer broke the read), as gate.yml's api() does
+              if out=$(gh api "$@" 2> "$RUNNER_TEMP/gh.err"); then [ -z "$out" ] || printf '%s\n' "$out"; return 0; fi
               sleep 5
             done
             cat "$RUNNER_TEMP/gh.err" >&2
@@ -123,7 +126,7 @@ jobs:
             # night: one GitHub queued and cancelled, or whose jobs never started, is none (2026-12-08)
             # A READ THAT FAILS RUNS THE NIGHT: a second night in a day costs runners, a missing one costs a night
             ids=$(api "repos/$REPO/actions/workflows/nightly.yml/runs?branch=main&created=>=$today&per_page=30" \
-              --jq ".workflow_runs[] | select(.id != $RUN_ID and .display_title == \"nightly: night\") | .id") || ids=""
+              --jq ".workflow_runs[] | select(.id != $RUN_ID and .display_title == \"nightly: night\" and .head_repository.full_name == \"$REPO\" and (.event == \"schedule\" or .event == \"workflow_dispatch\")) | .id") || ids=""
             for id in $ids; do
               # fifty a page (2026-12-09: a first page of a hundred answered 500 for one run, every time); the first page
               # holds the stage jobs, which start first
@@ -431,8 +434,11 @@ jobs:
           # every API read three times, its error shown (2026-12-09: one 502 from GitHub's API lost a whole night's
           # verdict, and every PR read the night before it)
           api() {
+            local out
             for _ in 1 2 3; do
-              if gh api "$@" 2> "$RUNNER_TEMP/gh.err"; then return 0; fi
+              # the answer printed only when the call succeeded: gh writes an error's JSON body to stdout too (the landing
+              # audit of 2026-12-09: a failed try's body ahead of the answer broke the read), as gate.yml's api() does
+              if out=$(gh api "$@" 2> "$RUNNER_TEMP/gh.err"); then [ -z "$out" ] || printf '%s\n' "$out"; return 0; fi
               sleep 5
             done
             cat "$RUNNER_TEMP/gh.err" >&2
@@ -452,7 +458,7 @@ jobs:
           # alone, and the schedule never ran): a run by hand, whatever its scope, is no night (the review of
           # 2026-12-09), and night_report.py counts only a verdict that says it was one
           api "repos/$REPO/actions/workflows/nightly.yml/runs?branch=main&status=completed&per_page=20" \
-            --jq ".workflow_runs[] | select(.id != $RUN and .display_title == \"nightly: night\") | [.created_at, .id] | @tsv" \
+            --jq ".workflow_runs[] | select(.id != $RUN and .display_title == \"nightly: night\" and .head_repository.full_name == \"$REPO\" and (.event == \"schedule\" or .event == \"workflow_dispatch\")) | [.created_at, .id] | @tsv" \
             | while IFS=$'\t' read -r created id; do
                 art=$(gh api "repos/$REPO/actions/runs/$id/artifacts?name=night-verdict" --jq '.artifacts | sort_by(.created_at) | last | .id // empty' 2> /dev/null) || continue
                 [ -n "$art" ] || continue
@@ -484,8 +490,11 @@ jobs:
           # every API call three times, its error shown (the scenario audit of 2026-12-09: one error here lost the night's
           # issue, the verdict already written)
           api() {
+            local out
             for _ in 1 2 3; do
-              if gh api "$@" 2> "$RUNNER_TEMP/gh.err"; then return 0; fi
+              # the answer printed only when the call succeeded: gh writes an error's JSON body to stdout too (the landing
+              # audit of 2026-12-09: a failed try's body ahead of the answer broke the read), as gate.yml's api() does
+              if out=$(gh api "$@" 2> "$RUNNER_TEMP/gh.err"); then [ -z "$out" ] || printf '%s\n' "$out"; return 0; fi
               sleep 5
             done
             cat "$RUNNER_TEMP/gh.err" >&2

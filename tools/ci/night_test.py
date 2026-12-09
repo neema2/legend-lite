@@ -194,6 +194,21 @@ class Plan(unittest.TestCase):
         out, g, _ = night_plan.plan({"families": {"macos": {"red": True, "whole": True, "tests": ["//a:x"], "builds": ["//n:e"]}}})
         self.assertEqual((False, [{"key": "night", "targets": "//a:x", "tz": False}]), (out["macos"], g["macos"]))
 
+    def test_a_verdict_naming_what_is_not_a_label_is_read_as_unread(self):
+        # the landing audit, 2026-12-09: a test that is not a label would reach Bazel's command line as a flag
+        for groups in ({"shard-03": ["//a:x", "--run_under=/bin/sh"]}, {"shard-03": ["//a:x;rm"]}, {"../x": ["//a:x"]}):
+            out, g, notes = night_plan.plan({"families": {"macos": self.fam(groups), "linux": self.fam({"shard-01": ["//b:y"]})}})
+            self.assertFalse(any(out.values()) or any(g.values()), groups)
+            self.assertIn("could not be read", notes[-1])
+
+    def test_the_shard_maps_labels_and_keys_are_all_plain(self):
+        here = os.path.dirname(os.path.abspath(__file__))
+        for name in os.listdir(here):
+            if name.startswith("shards") and name.endswith(".json"):
+                with open(os.path.join(here, name), encoding="utf-8") as f:
+                    for shard in json.load(f).get("shards", []):
+                        night_plan.checked([{"key": shard["key"], "targets": " ".join(shard["targets"])}])
+
     def test_the_label_joins_every_platform_and_keeps_the_red_tests(self):
         out, g, _ = night_plan.plan({"families": {"macos": self.fam({"shard-03": ["//a:x"]})}}, label_all=True)
         self.assertTrue(all(out.values()))

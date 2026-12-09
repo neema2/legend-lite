@@ -76,7 +76,7 @@ def main(code, out_path, list_path):
         # The job did not finish judging: it is red, exits as Bazel did, and writes no list, so the night's verdict
         # counts it as a job that died -- run once more (auto-rerun.yml), its own tests to the PRs if it dies again --
         # whatever it had named. The message is one of auto-rerun.yml's signatures (a gates run's).
-        print("::error ::bazel exited %d, an infrastructure failure, with no failed test named" % code)
+        print("::error ::bazel exited %d, an infrastructure failure: the job did not finish, and names no test" % code)
         died = True
         red = []
     elif not new and code not in (0, 3) and not failed:

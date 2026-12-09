@@ -155,9 +155,11 @@ jobs:
           }
           rc=0
           # a cancelled night carries no verdict: the one before it is read (2026-12-09: a run cancelled by hand, whose jobs
-          # GitHub's API could not list, made every PR take every platform)
+          # GitHub's API could not list, made every PR take every platform). ONLY THIS REPOSITORY'S OWN RUNS, scheduled or
+          # dispatched (the landing audit of 2026-12-09): a fork's PR from a branch named main that ran its own copy of
+          # nightly.yml is listed under main too, and its verdict would choose what every PR runs
           ids=$(api "repos/$REPO/actions/workflows/nightly.yml/runs?branch=main&status=completed&per_page=10" \
-            --jq '.workflow_runs[] | select(.conclusion != "cancelled") | .id') || rc=$?
+            --jq ".workflow_runs[] | select(.conclusion != \"cancelled\" and .head_repository.full_name == \"$REPO\" and (.event == \"schedule\" or .event == \"workflow_dispatch\")) | .id") || rc=$?
           if [ "$rc" -eq 4 ]; then echo "no nightly.yml on main yet: no night to read"; decide --no-night; fi
           if [ "$rc" -ne 0 ]; then unread "the nightly's runs could not be read"; fi
           for id in $ids; do

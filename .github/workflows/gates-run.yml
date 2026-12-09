@@ -621,8 +621,9 @@ jobs:
             # A NIGHT'S STAGE JOB THAT FAILED TO BUILD (2026-12-09, the review of the nightly's fixes): a build error writes
             # BUILD, so the night does not count it as a job that died (it is not run again for it), and the tests it broke
             # are named FAILED TO BUILD by their own shards (tools/ci/night_report.py: a build job goes to the issue); an
-            # infrastructure exit, after its retry, writes nothing: the job died, and the night runs it once more
-            # (auto-rerun.yml)
+            # infrastructure exit, after its retry, writes nothing, and the job goes to the issue too: a build job never
+            # counts as one that died (its late shards ran all the same and built what it did not; the landing audit of
+            # 2026-12-09)
             if [ "$code" -ne 0 ] && [ "$NIGHTLY" = true ]; then
               case "$code" in 32|34|36|37|38|39) ;; *) echo BUILD > "$FAILED_OUT" ;; esac
             fi
@@ -711,8 +712,13 @@ jobs:
               # each entry by its member tests, written `<test><TAB><entry>`, so a night's results are judged per entry
               # (2026-12-09: the three-nights rule)
               for entry in $listed; do
-                qrc=0
-                bazel query "${qflags[@]}" --keep_going "tests($entry)" > "$RUNNER_TEMP/members.txt" 2> "$RUNNER_TEMP/known_red.err" || qrc=$?
+                # twice at most: the job's first Bazel command in a night, a download or the remote cache failing here
+                # would end the job (the landing audit of 2026-12-09); 3 is a partial answer, kept as before
+                for _ in 1 2; do
+                  qrc=0
+                  bazel query "${qflags[@]}" --keep_going "tests($entry)" > "$RUNNER_TEMP/members.txt" 2> "$RUNNER_TEMP/known_red.err" || qrc=$?
+                  if [ "$qrc" -eq 0 ] || [ "$qrc" -eq 3 ]; then break; fi
+                done
                 if [ "$qrc" -ne 0 ] && [ "$qrc" -ne 3 ]; then
                   cat "$RUNNER_TEMP/known_red.err"; echo "::error ::the known-red entry $entry could not be expanded (exit $qrc)"; exit 1
                 fi

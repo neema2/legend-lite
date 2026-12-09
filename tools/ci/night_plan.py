@@ -15,14 +15,22 @@ Writes `key=value` lines for $GITHUB_OUTPUT:
   cloud tests and checks went to the issue alone (night_report.py) and are not in the verdict's groups.
 
 A verdict from before the one rule (version 1: `whole`, `tests`, `builds`) is read by its tests alone, as one job.
+
+A verdict whose job keys are not plain names, or whose tests are not plain labels, is read as a night that cannot be
+read (the landing audit of 2026-12-09): this repository's report writes nothing else, and a test that is not a label
+would reach Bazel's command line as a flag.
 """
 
 import argparse
 import json
+import re
 import sys
 
 WHOLE = ("macos", "windows", "linux-arm")
 PLATFORMS = ("linux",) + WHOLE
+# a shard's key (tools/ci/shards*.json) and a test's label as the shard maps write them
+KEY = re.compile(r"^[A-Za-z0-9_-]+$")
+LABEL = re.compile(r"^//[A-Za-z0-9_./+-]*:[A-Za-z0-9_./+=,@~-]+$")
 
 
 def groups_of(f):
@@ -31,6 +39,14 @@ def groups_of(f):
         return [{"key": g["key"], "targets": " ".join(g["tests"]), "tz": bool(g.get("tz"))} for g in f["groups"] if g["tests"]]
     tests = f.get("tests") or []
     return [{"key": "night", "targets": " ".join(tests), "tz": False}] if tests else []
+
+
+def checked(groups):
+    """The groups as they are, or a ValueError when a key is not a plain name or a test not a plain label."""
+    for g in groups:
+        if not KEY.match(str(g["key"])) or not all(LABEL.match(t) for t in g["targets"].split()):
+            raise ValueError("job %r names something that is not a plain test label" % g["key"])
+    return groups
 
 
 def plan(verdict=None, unread=None, label_all=False, dispatch=None):
@@ -51,9 +67,16 @@ def plan(verdict=None, unread=None, label_all=False, dispatch=None):
         notes.append("%s: the last night's red tests do not run here" % unread)
     elif verdict is not None:
         fams = verdict.get("families", {})
+        try:
+            read = {p: checked(groups_of(fams.get(p) or {})) for p in PLATFORMS}
+        except ValueError as e:
+            # read as unread: fail open, as above, and say so
+            print("::warning ::the last night's verdict is not one this repository's report wrote (%s): its red tests "
+                  "do not run here" % e, file=sys.stderr)
+            return out, groups, notes + ["the last night's verdict could not be read: its red tests do not run here"]
         for p in PLATFORMS:
             f = fams.get(p) or {}
-            groups[p] = groups_of(f)
+            groups[p] = read[p]
             if groups[p]:
                 n = sum(len(g["targets"].split()) for g in groups[p])
                 notes.append("the last night is red on %s: %d test(s) join, afresh, in %d job(s)" % (p, n, len(groups[p])))

@@ -61,8 +61,11 @@ jobs:
           # every API read three times, its error shown (2026-12-09: a 502 from GitHub's API lost the night's verdict,
           # and a hidden error hid why no log was ever read)
           api() {
+            local out
             for _ in 1 2 3; do
-              if gh api "$@" 2> gh.err; then return 0; fi
+              # the answer printed only when the call succeeded: gh writes an error's JSON body to stdout too (the landing
+              # audit of 2026-12-09)
+              if out=$(gh api "$@" 2> gh.err); then [ -z "$out" ] || printf '%s\n' "$out"; return 0; fi
               sleep 5
             done
             return 1
@@ -87,11 +90,16 @@ jobs:
             if [ -n "$open" ]; then gh api "repos/$REPO/issues/$open/comments" -f body="$1" > /dev/null
             else gh api "repos/$REPO/issues" -f title="$title" -f body="$1" > /dev/null; fi
           }
-          if ! info=$(api "repos/$REPO/actions/runs/$RUN" --jq '[.name, .run_attempt, .display_title, .run_started_at] | @tsv'); then
+          if ! info=$(api "repos/$REPO/actions/runs/$RUN" --jq '[.name, .run_attempt, .display_title, .run_started_at, .event, .head_repository.full_name] | @tsv'); then
             echo "::error ::run $RUN could not be read: $(head -c 300 gh.err)"; exit 1
           fi
-          IFS=$'\t' read -r workflow attempt title started <<< "$info"
-          echo "run $RUN: $workflow, attempt $attempt, \"$title\", this attempt started $started"
+          IFS=$'\t' read -r workflow attempt title started event from <<< "$info"
+          echo "run $RUN: $workflow, attempt $attempt, \"$title\", this attempt started $started, $event, from $from"
+          # A NIGHT IS THIS REPOSITORY'S OWN, scheduled or dispatched (the landing audit of 2026-12-09): a fork's PR may run
+          # a workflow of its own named nightly, with a verdict of its own
+          if [ "$workflow" = nightly ] && { [ "$from" != "$REPO" ] || { [ "$event" != schedule ] && [ "$event" != workflow_dispatch ]; }; }; then
+            echo "run $RUN is no night of this repository's: nothing to do"; exit 0
+          fi
           : > red.txt
           # fifty a page, six pages (2026-12-09: a page of a hundred of a nightly's jobs answered 502, every time); every
           # job neither green nor skipped, with its conclusion
