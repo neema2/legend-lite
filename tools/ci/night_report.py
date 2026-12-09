@@ -128,7 +128,61 @@ def read_failed(root):
     return out
 
 
-def summary(fams, run=None):
+def read_known(root):
+    """Tonight's known-red results (gates-run.yml's `known=<platform>=<key>` artifacts, `<entry><TAB>passed|failed`):
+    each entry failed if it failed anywhere tonight."""
+    out = {}
+    if not os.path.isdir(root):
+        return out
+    for entry in sorted(os.listdir(root)):
+        if not entry.startswith("known="):
+            continue
+        folder = os.path.join(root, entry)
+        for fname in sorted(os.listdir(folder)):
+            with open(os.path.join(folder, fname), encoding="utf-8") as f:
+                for line in f:
+                    if "\t" in line:
+                        target, status = line.rstrip("\n").split("\t", 1)
+                        out[target] = "failed" if status == "failed" or out.get(target) == "failed" else "passed"
+    return out
+
+
+NIGHTS = 3  # a known red leaves its list after this many passing nights in a row (the user, 2026-12-09)
+
+
+def judge_known(tonight, earlier):
+    """`tonight`: entry -> passed|failed; `earlier`: the nights before, newest first, each the same map. Returns
+    (leave, flaky): the entries that passed tonight and the NIGHTS - 1 nights before, each night having run them; and
+    the entries that both passed and failed across those nights (a pass is no fix)."""
+    nights = [tonight] + list(earlier[: NIGHTS - 1])
+    leave, flaky = [], []
+    for e in sorted(tonight):
+        seen = [n[e] for n in nights if e in n]
+        if len(seen) == NIGHTS and all(s == "passed" for s in seen):
+            leave.append(e)
+        elif "passed" in seen and "failed" in seen:
+            flaky.append(e)
+    return leave, flaky
+
+
+def read_history(root):
+    """The nights before (their night-verdict.json, one folder a night, named so that a sort puts the newest first):
+    each night's `known` map -- a whole night's only, and only a night every caller of which ran (`complete`; the
+    review of 2026-12-09: a night with a platform cancelled had counted as a passing night)."""
+    out = []
+    if not os.path.isdir(root):
+        return out
+    for entry in sorted(os.listdir(root), reverse=True):
+        path = os.path.join(root, entry, "night-verdict.json")
+        if os.path.exists(path):
+            with open(path, encoding="utf-8") as f:
+                v = json.load(f)
+            if v.get("scope", "all") == "all" and v.get("complete") and "known" in v:
+                out.append(v["known"])
+    return out
+
+
+def summary(fams, run=None, known=None, leave=(), flaky=()):
     rows = ["### The night" + (" (run %s)" % run if run else ""), "",
             "| Family | Verdict | On PRs until a green night | Red jobs |", "|---|---|---|---|"]
     for name in FAMILIES:
@@ -149,6 +203,13 @@ def summary(fams, run=None):
         f = fams[name]
         if f["tests"] or f["builds"]:
             rows += ["", "%s: %s" % (name, " ".join(f["tests"] + f["builds"]))]
+    if known:
+        rows += ["", "#### The known-red list (tools/ci/nightly_known_red.txt)", "",
+                 "| Entry | Tonight | |", "|---|---|---|"]
+        for e in sorted(known):
+            mark = ("**can leave**: passed %d nights in a row" % NIGHTS if e in leave
+                    else "**FLAKY**: passed and failed in the last %d nights" % NIGHTS if e in flaky else "")
+            rows.append("| %s | %s | %s |" % (e, known[e], mark))
     return "\n".join(rows) + "\n"
 
 
@@ -178,9 +239,20 @@ def main(argv):
     with open(builds_path, encoding="utf-8") as f:
         builds = json.load(f)
     fams = verdict(jobs, needs, read_failed(failed_dir), shards, builds, scope)
+    # the known-red list's results: tonight's (the artifacts beside the failed lists), judged with the nights before
+    # ($NIGHT_HISTORY: the earlier verdicts the report job downloaded)
+    known = read_known(failed_dir)
+    # a night counts toward the three only when every caller ran to its end (succeeded or failed: none cancelled or
+    # skipped), so an entry's members all had their chance
+    complete = scope == "all" and all(r.get("result") in ("success", "failure") for r in needs.values())
+    leave, flaky = judge_known(known, read_history(os.environ.get("NIGHT_HISTORY", "")))
+    if not complete:
+        leave = []
     with open(out, "w", encoding="utf-8") as f:
-        json.dump({"version": 1, "run": run, "sha": sha, "scope": scope, "families": fams}, f, indent=1, sort_keys=True)
-    sys.stdout.write(summary(fams, run))
+        json.dump({"version": 1, "run": run, "sha": sha, "scope": scope, "complete": complete, "families": fams,
+                   "known": known,
+                   "known_leave": leave, "known_flaky": flaky}, f, indent=1, sort_keys=True)
+    sys.stdout.write(summary(fams, run, known, leave, flaky))
     return 0
 
 

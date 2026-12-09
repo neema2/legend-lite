@@ -10,6 +10,10 @@ With $FAILED_OUT set (the nightly redesign, 2026-12-08; docs/records/ci-clean-sh
 it also writes there what made the job red: the failed targets not on the list, one a line, or the one line `BUILD`
 when Bazel failed with none named. tools/ci/night_report.py reads every job's file into the night's verdict, which
 gate.yml's plan job reads to put a red night's targets on the PRs.
+
+With $KNOWN_OUT set (2026-12-09, the user: a single pass is not a fix), it writes there how each known-red target this
+job ran did, `<target><TAB>passed|failed`, one a line. The night's report gathers them, and with the nights before it
+says which have passed three nights in a row (they can leave the list) and which flip (FLAKY).
 """
 
 import os
@@ -23,7 +27,15 @@ PASSED = re.compile(r"^(//\S+|@\S+)\s+.*\bPASSED\b")
 
 def main(code, out_path, list_path):
     with open(list_path, encoding="utf-8") as f:
-        known = {l.split("#")[0].strip() for l in f if l.split("#")[0].strip()}
+        # a line is a listed entry, or `<member test><TAB><entry>` (gates-run.yml expands a listed suite so)
+        # every entry a test answers for: a test may be a member of two entries, or listed alone and in a suite (the
+        # review of 2026-12-09: the last line won, and the other entry never had a result)
+        entries_of = {}
+        for l in f:
+            fields = l.split("#")[0].split()
+            if fields:
+                entries_of.setdefault(fields[0], set()).add(fields[1] if len(fields) > 1 else fields[0])
+        known = set(entries_of)
     failed, passed = set(), set()
     with open(out_path, encoding="utf-8", errors="replace") as f:
         for line in f:
@@ -36,7 +48,17 @@ def main(code, out_path, list_path):
     for t in sorted(failed & known):
         print("::warning ::known red (tools/ci/nightly_known_red.txt): %s" % t)
     for t in sorted(passed & known):
-        print("::notice ::%s passed: it can leave tools/ci/nightly_known_red.txt" % t)
+        print("::notice ::%s passed tonight (it leaves tools/ci/nightly_known_red.txt after three nights in a row)" % t)
+    known_out = os.environ.get("KNOWN_OUT")
+    if known_out:
+        with open(known_out, "w", encoding="utf-8") as f:
+            # by the listed entry: failed when any of its members this job ran failed
+            outcome = {}
+            for t in (failed | passed) & known:
+                for e in entries_of[t]:
+                    outcome[e] = "failed" if t in failed or outcome.get(e) == "failed" else "passed"
+            for e in sorted(outcome):
+                f.write("%s\t%s\n" % (e, outcome[e]))
     new = sorted(failed - known)
     for t in new:
         print("::error ::%s failed and is not on the known-red list" % t)
