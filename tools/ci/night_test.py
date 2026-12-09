@@ -195,7 +195,7 @@ class KnownRed(unittest.TestCase):
 
     def test_an_incomplete_night_is_no_history(self):
         with tempfile.TemporaryDirectory() as d:
-            for name, complete in (("2026-12-09T06:41:00Z-1", False), ("2026-12-08T06:41:00Z-2", True)):
+            for name, complete in (("2026-12-09T064100Z-1", False), ("2026-12-08T064100Z-2", True)):
                 os.makedirs(os.path.join(d, name))
                 with open(os.path.join(d, name, "night-verdict.json"), "w") as f:
                     json.dump({"scope": "all", "complete": complete, "known": {"//a:x": "passed"}}, f)
