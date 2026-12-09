@@ -113,6 +113,19 @@ correctly. Its findings, all taken in the next commit:
 Left as named: two PRs that each add a test target still both edit the shard maps (rare, section 2's item 4);
 `nightly_verdict.py`'s "passed tonight" notice reads oddly on a PR's cached run.
 
+## 4c. The register split (2026-12-09)
+
+The user, the same day: "fix our original goal first of untangling all the shared docs and files". Measured again
+after this batch, the shared files that collide for no reason of their own are two: the register (27 landings) and
+AGENTS.md (17). The pin files that remain hot (`JavaEvalLedgerTest`, `CodeShapeGuardrailTest`, `native-claims.tsv`)
+are already one line a guarded source file, so two changes meet there only when they change the same source file, a
+real conflict.
+
+`docs/SEMANTICS_REGISTER.md` keeps its rules, kinds and renumbering history; its 304 rows are `docs/register/S<n>.md`,
+moved word for word (59 rows had more or fewer than the table's seven cells, escaped bars among them, so each was copied
+as written, not re-parsed). A new row is a file named by a slug, with no number: the number was what collided, three
+renumberings in five weeks. No program reads the register; its citations are prose.
+
 ## 5. What is next
 
 1. **The register's pilot**, one topic, five columns, one file a row; shown to the user before the rest.

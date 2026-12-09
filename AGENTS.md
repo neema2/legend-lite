@@ -983,7 +983,11 @@ for the heavy tests, a session per database lane) are in git history.
 | 3. Landing | the PR's last green run, the merge on the user's word | CI | -- |
 
 **The draft PR.** A session opens a DRAFT pull request as soon as it has a first commit worth checking, without asking
-(the user, 2026-12-09), and pushes to it for each round of feedback. Marking it ready for review, and merging, stay the
+(the user, 2026-12-09), and pushes to it for each round of feedback. **Never push to a PR while its CI is running**
+unless the push fixes a failure of that same run: a push cancels the run in progress (`gate.yml`'s concurrency), and
+a run cancelled with one job left is a round thrown away (2026-12-09, PR #170: 96 jobs done, cancelled by a push of
+unrelated work; the user: "This is the opposite of developer friendly fast loops"). New work waits on a local commit
+or a scratch branch until the run ends, then goes up in one push. Marking it ready for review, and merging, stay the
 user's word. Scratch branches (`claude/...`) stay free as before, for anything not meant for CI.
 
 **The labels** widen a PR's CI; each runs cached and judges as the nightly does (a target on
