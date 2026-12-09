@@ -42,6 +42,11 @@ on:
         type: choice
         options: [ci-policy, everywhere]
 
+# THE TOKEN'S LEAST (code scanning on #168, 2026-12-09): read the repository and nothing else; a job that needs more says
+# so itself (the plan job and the waits read the runs, actions: read; the nightly's report keeps the issue, issues: write)
+permissions:
+  contents: read
+
 concurrency:
   group: gates-${{ github.workflow }}-${{ github.ref }}
   # Only a PR's superseded run is cancelled: every commit on main gets a verdict, so `gates green` is never
