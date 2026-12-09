@@ -453,10 +453,12 @@ test_suite(
 # re-runs a cloud test only when its inputs change. Until then it was `external` and `local`, never cached: every push
 # to a PR labelled run-cloud re-ran all 36 cloud targets (about 28 minutes and the accounts' money, four times on PR
 # #170). The nightly still runs them afresh (--config=nightly: --nocache_test_results), so a change on the database's
-# side is seen within a night.
+# side is seen within a night; it uploads nothing, so a PR's labelled run is what fills the cache. A change to how CI
+# picks the account (tools/cloud-lane-credentials.sh, gates-run.yml's credentials step) is no input of these tests:
+# a PR changing it is proven by the nightly, not by its own cached run.
 # Their drivers are product jars used by this package alone until the server opens these databases. Arrow (both
 # Databricks' and Snowflake's result format) reads direct buffers, which JDK 17+ opens only on request.
-# the cloud targets' tags, channel A's and channel B's (above)
+# the cloud targets' tags, channel A's and channel B's (the reasons above)
 _CLOUD_TAGS = [
     "manual",
     "no-remote-exec",

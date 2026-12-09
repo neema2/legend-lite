@@ -21,10 +21,14 @@ on:
       - "**/*.md"
       - progress*.txt
   pull_request:
-    types: [opened, synchronize, reopened, labeled]
+    # unlabeled too (2026-12-09): removing run-heavy or run-cloud runs again without them
+    types: [opened, synchronize, reopened, labeled, unlabeled]
     paths-ignore:
       - "**/*.md"
       - progress*.txt
+  # THE MERGE QUEUE (2026-12-09, the contribution-friction fixes): the queue tests the exact commit main will become, so
+  # main's own run after it repeats a green; nothing happens until the queue is turned on in the repository's rules
+  merge_group:
   workflow_dispatch:
     inputs:
       gates:
@@ -84,7 +88,24 @@ jobs:
       linux-reds: ${{ steps.decide.outputs.linux-reds }}
       linux-tests: ${{ steps.decide.outputs.linux-tests }}
       linux-builds: ${{ steps.decide.outputs.linux-builds }}
+      # THE OPT-IN WIDENINGS (the user, 2026-12-09: "rarely rarely all platforms, sometimes all heavy with cloud and
+      # sometimes without"): the label run-heavy adds the nightly's heavy groups, run-cloud the cloud databases
+      heavy: ${{ steps.labels.outputs.heavy }}
+      cloud: ${{ steps.labels.outputs.cloud }}
     steps:
+      - id: labels
+        env:
+          LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+          # a fork's PR gets no secrets: its cloud job could only fail (the review of the friction batch, NIT 10)
+          FORK: ${{ github.event.pull_request.head.repo.full_name != '' && github.event.pull_request.head.repo.full_name != github.repository }}
+        run: |
+          set -euo pipefail
+          for l in heavy cloud; do
+            if printf '%s' "$LABELS" | jq -e --arg l "run-$l" 'index($l)' > /dev/null 2>&1; then v=true; else v=false; fi
+            if [ "$l" = cloud ] && [ "$FORK" = true ]; then v=false; fi
+            echo "$l=$v" >> "$GITHUB_OUTPUT"
+            echo "run-$l: $v"
+          done
       - uses: actions/checkout@v4
         with:
           sparse-checkout: tools/ci
@@ -127,15 +148,19 @@ jobs:
           }
           decide() { python3 -I tools/ci/night_plan.py "$@" "${label[@]}" >> "$GITHUB_OUTPUT"; exit 0; }
           rc=0
+          # a cancelled night carries no verdict: the one before it is read (2026-12-09: a run cancelled by hand, whose jobs
+          # GitHub's API could not list, made every PR take every platform)
           ids=$(api "repos/$REPO/actions/workflows/nightly.yml/runs?branch=main&status=completed&per_page=10" \
-            --jq '.workflow_runs[].id') || rc=$?
+            --jq '.workflow_runs[] | select(.conclusion != "cancelled") | .id') || rc=$?
           if [ "$rc" -eq 4 ]; then echo "no nightly.yml on main yet: no night to read"; decide --no-night; fi
           if [ "$rc" -ne 0 ]; then decide --unread "the nightly's runs could not be read"; fi
           for id in $ids; do
             case "$id" in ''|*[!0-9]*) continue ;; esac
             rc=0
-            jobs=$(for page in 1 2 3; do
-              api "repos/$REPO/actions/runs/$id/jobs?per_page=100&page=$page" \
+            # fifty a page (2026-12-09: GitHub's API answered a run's first page of a hundred with a 500, every time, and
+            # its first page of fifty at once)
+            jobs=$(for page in 1 2 3 4 5 6; do
+              api "repos/$REPO/actions/runs/$id/jobs?per_page=50&page=$page" \
                 --jq '.jobs[] | [.name, (.conclusion // "")] | @tsv' || exit 1
             done) || rc=$?
             if [ "$rc" -ne 0 ]; then decide --unread "nightly run $id's jobs could not be read"; fi
@@ -264,6 +289,58 @@ jobs:
       linux-only-tests: ${{ inputs.linux_only_tests || 'ci-policy' }}
       gates: ${{ inputs.gates }}
 
+  # THE HEAVY GROUPS ON A PR (the label run-heavy; the user, 2026-12-09): the nightly's extra lanes
+  # (tools/ci/shards-linux-nightly.json), with the cache -- a test the change does not reach answers from BuildBuddy --
+  # and judged as the nightly judges them: a target on tools/ci/nightly_known_red.txt is main's red and leaves the job
+  # green. For a change to core, the planner, a dialect or the build (AGENTS.md, the dev loop).
+  linux-heavy-early:
+    needs: [plan]
+    if: ${{ needs.plan.outputs.heavy == 'true' }}
+    uses: ./.github/workflows/gates-run.yml
+    secrets: inherit
+    with:
+      runs-on: ubuntu-24.04
+      platform: linux
+      mode: shards
+      stage: early
+      map: tools/ci/shards-linux-nightly.json
+      known-red: true
+      step-timeout: 100
+      job-timeout: 120
+
+  linux-heavy:
+    needs: [plan, linux-build]
+    if: ${{ needs.plan.outputs.heavy == 'true' }}
+    uses: ./.github/workflows/gates-run.yml
+    secrets: inherit
+    with:
+      runs-on: ubuntu-24.04
+      platform: linux
+      mode: shards
+      stage: late
+      map: tools/ci/shards-linux-nightly.json
+      known-red: true
+      step-timeout: 100
+      job-timeout: 120
+
+  # THE CLOUD DATABASES ON A PR (the label run-cloud; the user, 2026-12-09): the nightly's cloud jobs, with the cache
+  # (cacheable since 2026-12-09: pct/BUILD.bazel's cloud lanes) and its known-red list. One-shot: on for one run. The repository's AWS key reaches a branch of this repository only (never a fork's PR).
+  cloud:
+    needs: [plan]
+    if: ${{ needs.plan.outputs.cloud == 'true' }}
+    uses: ./.github/workflows/gates-run.yml
+    secrets: inherit
+    with:
+      runs-on: ubuntu-24.04
+      platform: linux
+      mode: suites
+      suites: cloud_snowflake_ts,cloud_snowflake,cloud_databricks,cloud_bigquery
+      known-red: true
+      max-parallel: 4
+      test-jobs: 12
+      step-timeout: 100
+      job-timeout: 120
+
   # THE LAST NIGHT'S RED TARGETS (the nightly redesign, 2026-12-08): one job a red family whose night named its red
   # targets -- macOS, Windows, Linux ARM on their own runner; the Linux x86 ones (its extra lanes included, not the cloud) on Linux,
   # afresh (a test that fails fresh would pass from the cache) -- so the PR that fixes them proves it, and every other
@@ -344,6 +421,7 @@ jobs:
           PR_BASE: ${{ github.base_ref }}
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
           BEFORE: ${{ github.event.before }}
+          MG_BASE: ${{ github.event.merge_group.base_sha }}
         # the merge-base's own copy of the check runs, never the change's (the review of 351e80daa2, 2026-11-18, M1: a
         # change that loosened the script was judged by its loosened script); a base without the script runs the
         # head's -- the check's own first landing
@@ -351,6 +429,8 @@ jobs:
           set -euo pipefail
           case "$EVENT" in
             pull_request) BASE_REF="origin/$PR_BASE"; HEAD_REF="$PR_HEAD" ;;
+            # the queue's own base, not main's tip: the entries ahead of it in the queue are theirs to judge
+            merge_group) BASE_REF="$MG_BASE"; HEAD_REF="HEAD" ;;
             push) BASE_REF="$BEFORE"; HEAD_REF="$GITHUB_SHA" ;;
             *) BASE_REF="origin/main"; HEAD_REF="HEAD" ;;
           esac
@@ -374,7 +454,7 @@ jobs:
     # linux-build and linux-early (2026-12-08, the CI clean sheet: the build stage and the early shards) are needed as
     # every other job is, and fail closed with them; linux-arm's skip is an intended one, as macOS's and Windows's, when
     # the plan did not ask for it (2026-12-08: Linux ARM nightly, on a PR while its last night is red)
-    needs: [plan, linux-build, linux-early, linux, linux-arm, macos, windows, macos-reds, windows-reds, linux-arm-reds, linux-reds, shrink-only]
+    needs: [plan, linux-build, linux-early, linux, linux-arm, macos, windows, macos-reds, windows-reds, linux-arm-reds, linux-reds, linux-heavy-early, linux-heavy, cloud, shrink-only]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -384,13 +464,17 @@ jobs:
           set -euo pipefail
           echo "$NEEDS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
           # the intended skips: a platform, or a red night's job, the plan did not ask for (its output of the job's own
-          # name is "false"; the nightly redesign, 2026-12-08, added the four red-night jobs)
+          # name is "false"; the nightly redesign, 2026-12-08, added the four red-night jobs); the heavy and cloud jobs
+          # when their label is absent (2026-12-09)
           bad=$(echo "$NEEDS" | jq -r '
             .plan.outputs as $p
             | [to_entries[] | select(.value.result != "success")
                | select((.value.result == "skipped" and (.key == "macos" or .key == "windows" or .key == "linux-arm"
                    or .key == "macos-reds" or .key == "windows-reds" or .key == "linux-arm-reds" or .key == "linux-reds")
                    and $p[.key] == "false") | not)
+               | select((.value.result == "skipped" and (.key == "linux-heavy-early" or .key == "linux-heavy")
+                   and $p.heavy == "false") | not)
+               | select((.value.result == "skipped" and .key == "cloud" and $p.cloud == "false") | not)
                | .key] | join(" ")')
           if [ -n "$bad" ]; then
             echo "::error ::gates did not all succeed (fail closed): $bad"

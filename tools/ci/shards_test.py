@@ -60,9 +60,9 @@ class ShardMap(unittest.TestCase):
         missing = sorted(self.total - set(seen))
         twice = sorted(t for t, ks in seen.items() if len(ks) > 1)
         extra = sorted(set(seen) - self.total)
-        self.assertEqual([], missing, "tests in no shard: run tools/ci/repack.sh")
-        self.assertEqual([], twice, "tests in two jobs: run tools/ci/repack.sh")
-        self.assertEqual([], extra, "a shard runs a test no lane holds: run tools/ci/repack.sh")
+        self.assertEqual([], missing, "tests in no shard: run tools/ci/repack.sh (no arguments: it packs from main's last green run)")
+        self.assertEqual([], twice, "tests in two jobs: run tools/ci/repack.sh (no arguments: it packs from main's last green run)")
+        self.assertEqual([], extra, "a shard runs a test no lane holds: run tools/ci/repack.sh (no arguments: it packs from main's last green run)")
 
     def test_every_shard_names_its_stage(self):
         # gate.yml's linux-early runs the early shards with the build stage, its linux the late ones after it
