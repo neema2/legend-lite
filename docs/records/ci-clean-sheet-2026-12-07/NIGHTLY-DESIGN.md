@@ -684,7 +684,26 @@ one that both passes and fails is FLAKY. The night's report says which.
 
 ### Batch 2, next: flakes and root causes
 
-5. **`//pct:pct_channel_b_mariadb`, FLAKY.** Channel B's batch numbers a list's elements with `ROW_NUMBER() OVER ()`
+5. **`//pct:pct_channel_b_mariadb`, FLAKY. Confirmed 2026-12-09: the test runner's batch scrambles the order, the
+   product does not.** The user's question was "why is the test not using the product?" The statements were dumped
+   from a channel B run (`LEGEND_LITE_DUMP_SQL`; the run failed only the three `zip` tests), then each was run 20 times
+   on the embedded MariaDB 11.4.13:
+
+   | Statement | Every one of 20 runs |
+   |---|---|
+   | The product's statement for a list of four Pairs, alone | `(1,a), (2,b), (3,c), (4,d)`: correct |
+   | Wrapped as the host judge's batch wraps it (`testplan.HostSideBatch`: `ROW_NUMBER() OVER ()` over the side read as a derived table) | `(4,d), (3,c), (2,b), (1,a)`: reversed |
+   | `range(5)`'s rows, numbered the same way | `3, 4, 0, 1, 2`: rotated |
+
+   Where a side's plan defines no ordinal (`SideOrdinal.defined` is null), the batch numbers the side "by its rows'
+   arrival", through a window that MariaDB evaluates with a sort. The test then judges that renumbering, not the
+   product's answer.
+   - **The fix (1), in the test runner:** never number a side by arrival. Read such a side as the product delivers
+     it, in its own statement.
+   - **The latent risk (2), in the product:** a list returned as rows is in order only because MariaDB happens to
+     stream a `UNION ALL` in the order it is written. It should carry its position and `ORDER BY` it.
+   - The user: "That's a big change I think". It waits for its own design step, together with items 10 and 11 below,
+     which may share the batch's cause. Channel B's batch numbers a list's elements with `ROW_NUMBER() OVER ()`
    over a `UNION ALL`. MariaDB's filesort rotates them. The fix, from the 2026-11-25 lane record: an explicit ordinal
    on each arm of the union, and `OVER (ORDER BY ord)`.
 6. **`//datacube:timeseries_sql_measure` and `//datacube:ts_examples_measure`.** "DuckDB's connection was sent a
