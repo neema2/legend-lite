@@ -82,11 +82,16 @@ class TsScaleMeasureTest {
             Map.entry("daily, every line", new long[] {100, 1_884}),
             Map.entry("wide, 20 items", new long[] {500, 47_105}),
             Map.entry("wide, 100 lines", new long[] {2_000, 447_306}),
-            Map.entry("sampled, 1w", new long[] {100, 3_684}),
-            Map.entry("sampled, 1mo", new long[] {100, 3_688}),
+            // 2026-12-09 (the user: "okay SQL pins"): the time model's D8 tie check (last/first under SAMPLE BY at one moment
+            // raises, 2026-11-09/10) came after this measure; its measure of 2026-12-09, 3,972 bytes, plus 5%
+            Map.entry("sampled, 1w", new long[] {100, 4_171}),
+            // 2026-12-09, D8's tie check as above: 3,975 bytes measured, plus 5% (hidden on CI behind 1w's failure, the same
+            // test method)
+            Map.entry("sampled, 1mo", new long[] {100, 4_174}),
             Map.entry("a basket of 500", new long[] {2_000, 350_773}),
             Map.entry("intraday, one line", new long[] {100, 1_802}),
-            Map.entry("intraday, one line by day", new long[] {100, 647}),
+            // 2026-12-09, D8's tie check as above: 1,092 bytes measured, plus 5%
+            Map.entry("intraday, one line by day", new long[] {100, 1_147}),
             Map.entry("as-of lag, one line", new long[] {100, 1_713}),
             Map.entry("as-of lag, every line", new long[] {100, 1_768}));
 

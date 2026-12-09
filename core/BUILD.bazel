@@ -1936,7 +1936,12 @@ junit_test(
     jvm_flags = ["-Dtimeseries.library=$(rlocationpath //projects:timeseries/model.pure)"],
     select = ["--select-class=com.legend.integration.TsScaleMeasureTest"],
     runtime_deps = [":drivers"],
-    tags = ["manual"],
+    # alone in its job (the user, 2026-12-09: "exclusive"): its plan-time budgets measure planning, not a runner it
+    # shares -- beside another test on the trial night it planned in 2,108 ms, alone on a 4-core desk in 1,143
+    tags = [
+        "exclusive",
+        "manual",
+    ],
     deps = [
         ":core",
         ":test_backends",
