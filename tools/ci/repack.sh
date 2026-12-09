@@ -58,6 +58,6 @@ for l in sys.stdin:
     t,k=l.rstrip("\n").split("\t"); d[t].append(k)
 [print(t + "\t" + ",".join(sorted(ks))) for t,ks in sorted(d.items())]' > "$needs"
 python3 -I tools/ci/shards.py --lanes "$lanes" --times "$times" --count "$count" --cpus "$cpus" --shards "$sharded" \
-  --late "$late" --count-late "$count_late" --needs "$needs" --builds tools/ci/builds.json "${parallel[@]}" > "$out"
+  --late "$late" --count-late "$count_late" --needs "$needs" --builds tools/ci/builds.json ${parallel[@]+"${parallel[@]}"} > "$out"
 rm -f "$needs"
 echo "$out: $(python3 -I -c 'import json,sys; m=json.load(open(sys.argv[1])); print(len(m["shards"]), "shards,", sum(len(s["targets"]) for s in m["shards"]), "targets; longest estimate", m["shards"][0]["est_s"], "s; unmeasured", len(m["unmeasured"]))' "$out")"

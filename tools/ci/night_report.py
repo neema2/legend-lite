@@ -12,7 +12,7 @@ the red targets not on the known-red list, or `BUILD`). Writes the verdict gate.
 A family is a platform's callers (linux, linux-arm, macos, windows: `<p>-build`, `<p>-early`, `<p>`; Linux x86's also
 `linux-extra-early` and `linux-extra`, the night's extra lanes, NIGHTLY-DESIGN.md §9.5) or the cloud (`cloud`). A red job with a list gives its targets. A red job without one (a
 build or analysis error, a stage job, a job that died, the matrix itself) makes a platform family WHOLE (the user's
-ruling: the whole platform only if the night failed to build); a heavy job without one gives its whole group. A red
+ruling: the whole platform only if the night failed to build); a job without one makes its family whole. A red
 caller with no red job of its own (cancelled or failed before its matrix) makes its family whole; a skipped one is a
 trial's choice of platforms (in a whole night, a skipped caller's family is whole). A family's `builds` are kept for
 the record: a stage job with no list makes its platform whole, whose builds the plan does not run alone. The verdict records the night's scope (`all`,

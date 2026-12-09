@@ -66,7 +66,7 @@ jobs:
       windows: ${{ steps.decide.outputs.windows }}
       linux-arm: ${{ steps.decide.outputs.linux-arm }}
       # THE LAST NIGHT'S RED TARGETS (the nightly redesign, 2026-12-08; the user: "Only the failed targets", and "Yes,
-      # failed targets on PRs" for the heavy and Linux x86 reds): one job a red family, tools/ci/night_plan.py
+      # failed targets on PRs" for the Linux x86 reds, its extra lanes included): one job a red family, tools/ci/night_plan.py
       macos-reds: ${{ steps.decide.outputs.macos-reds }}
       macos-tests: ${{ steps.decide.outputs.macos-tests }}
       macos-builds: ${{ steps.decide.outputs.macos-builds }}
@@ -260,7 +260,7 @@ jobs:
       gates: ${{ inputs.gates }}
 
   # THE LAST NIGHT'S RED TARGETS (the nightly redesign, 2026-12-08): one job a red family whose night named its red
-  # targets -- macOS, Windows, Linux ARM on their own runner; the Linux x86 and heavy (not cloud) ones on Linux,
+  # targets -- macOS, Windows, Linux ARM on their own runner; the Linux x86 ones (its extra lanes included, not the cloud) on Linux,
   # afresh (a test that fails fresh would pass from the cache) -- so the PR that fixes them proves it, and every other
   # PR pays one job, not a platform. A night that failed to build joins its platform whole (the jobs above).
   macos-reds:

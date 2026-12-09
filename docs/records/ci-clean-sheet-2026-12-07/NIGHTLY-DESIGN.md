@@ -632,3 +632,22 @@ The night was 32.1 minutes in the shape before §9.5, and 28.4 at 75 slots.
 
 With the cloud, the night's length is the Snowflake time-series job: 27.8 minutes in run 48187298691 (§9.7's
 follow-up).
+
+### 9.9 The second independent audit (2026-12-09, `d861c2e8..HEAD`)
+
+It found 1 MUST-FIX, 5 SHOULD-FIX and 3 NIT. Fixed:
+
+| Finding | What it was | The fix |
+|---|---|---|
+| MUST-FIX 1 | On a larger macOS runner, the build stage expanded an empty array under bash 3.2's `set -u`: every macOS build job red. | `${jobs[@]+"${jobs[@]}"}` |
+| SHOULD-FIX 2 | `product_checks` ran a second time with the extra lanes' map. | It runs once per platform, with the PR map. |
+| SHOULD-FIX 3 | An empty known-red list (the list's goal) would have failed the expansion step. | `grep \|\| true`, and the query only runs when the list holds something; its error output is kept. |
+| SHOULD-FIX 4 | `repack.sh` expanded an empty array under bash 3.2. | The same form as MUST-FIX 1. |
+| SHOULD-FIX 6 | Naming `macos-15` explicitly turned off low-memory. | Decided by the runner's label, not by whether a runner was named. |
+| NIT 8 | Stale "heavy" wording. | Reworded. |
+
+Not changed:
+- **SHOULD-FIX 5** (do nested manual suites expand?): checked by running `//tools/ci:shards_test`, whose `NightlyMap`
+  compares the extra map against `tests(//gates:nightly_extra)`, and `//tools/ci:heavy_groups_test`. Both pass locally.
+- **NIT 7** (failures labelled by the PR map's lanes): cosmetic, left as is.
+- **NIT 9** (the cloud outside the caps): harmless while `NIGHT_SLOTS` is at least 150, left as is.

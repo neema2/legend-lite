@@ -202,8 +202,8 @@ jobs:
       runs-on: ${{ inputs.macos_runner || vars.NIGHT_RUNNER_MACOS || 'macos-15' }}
       platform: macos
       mode: builds
-      # one test JVM at a time on the standard 7 GB runner only
-      low-memory: ${{ !(inputs.macos_runner || vars.NIGHT_RUNNER_MACOS) }}
+      # one test JVM at a time on the standard 7 GB runner only (by its label: the second audit, 2026-12-09)
+      low-memory: ${{ (inputs.macos_runner || vars.NIGHT_RUNNER_MACOS || 'macos-15') == 'macos-15' }}
       nightly: true
       max-parallel: ${{ fromJSON(needs.when.outputs.caps)['macos-build'] }}
 
@@ -217,8 +217,8 @@ jobs:
       platform: macos
       mode: shards
       stage: early
-      # one test JVM at a time on the standard 7 GB runner only
-      low-memory: ${{ !(inputs.macos_runner || vars.NIGHT_RUNNER_MACOS) }}
+      # one test JVM at a time on the standard 7 GB runner only (by its label: the second audit, 2026-12-09)
+      low-memory: ${{ (inputs.macos_runner || vars.NIGHT_RUNNER_MACOS || 'macos-15') == 'macos-15' }}
       nightly: true
       max-parallel: ${{ fromJSON(needs.when.outputs.caps)['macos-early'] }}
 
@@ -232,8 +232,8 @@ jobs:
       platform: macos
       mode: shards
       stage: late
-      # one test JVM at a time on the standard 7 GB runner only
-      low-memory: ${{ !(inputs.macos_runner || vars.NIGHT_RUNNER_MACOS) }}
+      # one test JVM at a time on the standard 7 GB runner only (by its label: the second audit, 2026-12-09)
+      low-memory: ${{ (inputs.macos_runner || vars.NIGHT_RUNNER_MACOS || 'macos-15') == 'macos-15' }}
       nightly: true
       max-parallel: ${{ fromJSON(needs.when.outputs.caps)['macos'] }}
 

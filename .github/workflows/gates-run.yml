@@ -51,7 +51,7 @@ on:
       suites:
         description: >-
           "suites" mode: comma-separated suites of gates/BUILD.bazel, one job each (`bazel test --keep_going //gates:<suite>`):
-          the nightly's heavy groups.
+          the nightly's cloud jobs.
         default: ""
         type: string
       map:
@@ -164,7 +164,7 @@ jobs:
             # group's job reads its credentials (the cloud step below); the C toolchain stays on (a heavy group's members
             # are not measured without it yet)
             lanes=$(jq -nc --arg s "$SUITES" '[$s | split(",")[] | select(. != "")
-              | {key: ., cmd: "test", noc: false, targets: ("//gates:" + .), name: ("the heavy group " + .)}]')
+              | {key: ., cmd: "test", noc: false, targets: ("//gates:" + .), name: ("the suite " + .)}]')
           elif [ "$MODE" = builds ]; then
             # THE BUILD STAGE (the CI clean sheet, 2026-12-08: the user, "Let's start optimizing"): the product job, and
             # each group of tools/ci/builds.json, which says why and what. A PR that changes the core rebuilt the same
@@ -186,8 +186,10 @@ jobs:
             # Since 2026-12-08 a shard is EARLY (none of its tests reads a piece of the build stage: started with the
             # stage, by gate.yml's linux-early) or LATE (started after it, by gate.yml's linux); STAGE picks one, or
             # both when empty. The product's checks are early; a whole lane is late (the warehouse reads the images).
-            lanes=$(jq -c --argjson all "$all" --arg stage "$STAGE" '
-              (if $stage != "late" then [{key: "product_checks", cmd: "check", noc: false, targets: "", name: "the product: everything analysed, every test in a lane"}] else [] end)
+            # product_checks once a platform: with its PR map's early shards, not again with a map of its own (the night's
+            # extra lanes; the second audit, 2026-12-09)
+            lanes=$(jq -c --argjson all "$all" --arg stage "$STAGE" --arg own "${MAP:-}" '
+              (if $stage != "late" and $own == "" then [{key: "product_checks", cmd: "check", noc: false, targets: "", name: "the product: everything analysed, every test in a lane"}] else [] end)
               + (if $stage != "early" then [.whole_lanes[] as $w | $all[] | select(.key == $w.key) | . + {waits: (($w.waits_for // []) | join(" "))}] else [] end)
               + [.shards[] | select($stage == "" or .stage == $stage) | {key, title, cmd: "test", noc, targets: (.targets | join(" ")), waits: ((.waits_for // []) | join(" ")),
                   tz: ((.lanes // {}) | has("datacube") or has("ui") or has("warehouse")),
@@ -588,7 +590,7 @@ jobs:
             # macOS's image_engine, cold, lost its runner after 45 minutes -- "starves it for CPU/Memory")
             jobs=()
             if [ "$LOW_MEMORY" = true ]; then jobs=(--jobs=2); fi
-            tools/ci/bazel-retry.sh build "${flags[@]}" "${jobs[@]}" --remote_download_minimal --skip_incompatible_explicit_targets ${{ matrix.lane.targets }}
+            tools/ci/bazel-retry.sh build "${flags[@]}" ${jobs[@]+"${jobs[@]}"} --remote_download_minimal --skip_incompatible_explicit_targets ${{ matrix.lane.targets }}
           else
             targets="$LANE_TARGETS"
             if [ "$MODE" = targets ]; then
@@ -652,10 +654,15 @@ jobs:
               # the list as Bazel names its failures: a listed suite (//pct:pct_channel_b_mariadb) is its member tests
               # (the trial night of 2026-12-08: no listed suite ever matched, and its known reds turned the night red)
               cp tools/ci/nightly_known_red.txt "$RUNNER_TEMP/known_red.txt"
-              listed=$(grep -o '^//[^ #]*' tools/ci/nightly_known_red.txt | tr '\n' ' ')
-              qrc=0
-              bazel query "${qflags[@]}" --keep_going "tests(set($listed))" >> "$RUNNER_TEMP/known_red.txt" 2> /dev/null || qrc=$?
-              if [ "$qrc" -ne 0 ] && [ "$qrc" -ne 3 ]; then echo "::error ::the known-red list could not be expanded (exit $qrc)"; exit 1; fi
+              # (an empty list, the list's goal, expands to nothing: the second audit, 2026-12-09)
+              listed=$( { grep -o '^//[^ #]*' tools/ci/nightly_known_red.txt || true; } | tr '\n' ' ')
+              if [ -n "${listed// /}" ]; then
+                qrc=0
+                bazel query "${qflags[@]}" --keep_going "tests(set($listed))" >> "$RUNNER_TEMP/known_red.txt" 2> "$RUNNER_TEMP/known_red.err" || qrc=$?
+                if [ "$qrc" -ne 0 ] && [ "$qrc" -ne 3 ]; then
+                  cat "$RUNNER_TEMP/known_red.err"; echo "::error ::the known-red list could not be expanded (exit $qrc)"; exit 1
+                fi
+              fi
               python3 -I tools/ci/nightly_verdict.py "$code" "$RUNNER_TEMP/bazel.out" "$RUNNER_TEMP/known_red.txt"
             fi
             if [ "${{ matrix.lane.key }}" = warehouse ]; then
