@@ -78,11 +78,27 @@ class Report(unittest.TestCase):
             fams = self.v([job("macos-build / image_engine (macos)", "failure")], failed)
             self.assertEqual(([], 1), (fams["macos"]["groups"], len(fams["macos"]["issue"])))
 
-    def test_a_check_that_names_no_test_goes_to_the_issue_alone(self):
-        fams = self.v([job("linux-arm / lane matrix", "failure"),
+    def test_a_check_that_names_no_test_goes_to_the_issue_alone_and_never_died(self):
+        # the product job and product_checks hold no test; never run again for them (the review of 2026-12-09)
+        fams = self.v([job("linux-build / product (linux)", "failure"),
                        job("linux-early / product_checks: the product (linux)", "failure")])
-        self.assertEqual(([], []), (fams["linux-arm"]["groups"], fams["linux"]["groups"]))
-        self.assertEqual((1, 1), (len(fams["linux-arm"]["issue"]), len(fams["linux"]["issue"])))
+        self.assertEqual(([], 2, []), (fams["linux"]["groups"], len(fams["linux"]["issue"]), fams["linux"]["died"]))
+
+    def test_a_build_job_never_died(self):
+        # its late shards built what it did not; its re-run would re-run them all (the review of 2026-12-09)
+        fams = self.v([job("macos-build / image_engine (macos)", "failure")])
+        self.assertEqual([], fams["macos"]["died"])
+
+    def test_a_failed_setup_job_gives_its_callers_tests_and_died(self):
+        # the review of 2026-12-09: a caller's matrix that never ran reached no PR
+        fams = self.v([job("macos / lane matrix", "failure")])
+        self.assertEqual({"shard-07": ["//datacube:c_test"], "warehouse": ["//gates:warehouse"]}, groups(fams["macos"]))
+        self.assertEqual(["macos / lane matrix"], fams["macos"]["died"])
+
+    def test_a_check_after_passing_tests_goes_to_the_issue_alone(self):
+        # the warehouse's launch check failed, its tests passed (CHECK, gates-run.yml)
+        fams = self.v([job("macos / warehouse (macos)", "failure")], {("macos", "warehouse"): ["CHECK"]})
+        self.assertEqual(([], 1, []), (fams["macos"]["groups"], len(fams["macos"]["issue"]), fams["macos"]["died"]))
 
     def test_a_measurement_goes_to_the_issue_and_a_heavy_correctness_test_to_the_prs(self):
         # the user, 2026-12-09: "we keep the measurement ones off PR if they failed"
@@ -114,6 +130,12 @@ class Report(unittest.TestCase):
     def test_a_skipped_caller_is_a_trials_choice_not_red(self):
         needs = dict(GREEN_NEEDS, windows={"result": "skipped"})
         self.assertFalse(self.v([], needs=needs, scope="macos")["windows"]["red"])
+        # every platform but the cloud's: its skipped cloud is no red
+        self.assertFalse(self.v([], needs=dict(GREEN_NEEDS, cloud={"result": "skipped"}), scope="all-but-cloud")["cloud"]["red"])
+
+    def test_a_skipped_caller_in_a_whole_night_gives_its_tests(self):
+        fams = self.v([], needs=dict(GREEN_NEEDS, macos={"result": "skipped"}))
+        self.assertEqual({"shard-07": ["//datacube:c_test"], "warehouse": ["//gates:warehouse"]}, groups(fams["macos"]))
 
     def test_the_nightlys_own_jobs_are_no_family(self):
         fams = self.v([job("nightly green", "failure"), job("when", "failure")])
@@ -204,9 +226,10 @@ class VerdictList(unittest.TestCase):
         self.assertEqual((1, ["BUILD"]), self.run_it(1, "ERROR: something\n"))
 
     def test_an_infrastructure_exit_is_red_and_writes_no_list(self):
-        # 2026-12-09: BuildBuddy unreachable twice (exit 34) is a job that died, not a build error: no BUILD, and red
+        # 2026-12-09: BuildBuddy unreachable twice (exit 34) is a job that died, not a build error: no BUILD, and red,
+        # its exit Bazel's (an infrastructure exit, which auto-rerun.yml's signatures know)
         for code in (32, 34, 36, 37, 38, 39):
-            self.assertEqual((1, None), self.run_it(code, "ERROR: Failed to query remote execution capabilities\n"))
+            self.assertEqual((code, None), self.run_it(code, "ERROR: Failed to query remote execution capabilities\n"))
 
 
 

@@ -501,7 +501,8 @@ jobs:
         # (COMPILER_LIBRARY_PLATFORMS: not Windows on Arm). A step of its own: inside the lane step's script, shellcheck never finished on Windows
         # (//tools/guards:workflows_test timed out, probe run 37848560951). Its flags are the lane's, one file for both
         # steps (tools/ci/lane-flags.sh), so the tests reuse what is built here.
-        if: matrix.lane.key == 'warehouse'
+        # and a PR's job of the last night's red warehouse tests (2026-12-09, the review of the one rule)
+        if: matrix.lane.key == 'warehouse' || matrix.lane.key == 'reds-warehouse'
         env:
           LOW_MEMORY: ${{ inputs.low-memory }}
           PLATFORM: ${{ inputs.platform }}
@@ -645,9 +646,14 @@ jobs:
               if [ -z "${targets// /}" ]; then echo "no test target left to run"; exit 0; fi
               # the 7 GB macOS runner builds them first, two actions at a time, as its stage builds a native image (one may
               # be among their inputs, not in the cache when the PR changed it; the review of 2026-12-09)
+              # Its exit is shown, not judged: a target that does not build fails its tests below, where main's known-red
+              # list judges it (a dead shard's tests hold known reds; the review of 2026-12-09).
               if [ "$LOW_MEMORY" = true ]; then
+                set +e
                 # shellcheck disable=SC2086
-                tools/ci/bazel-retry.sh build "${tflags[@]}" --jobs=2 --remote_download_minimal --skip_incompatible_explicit_targets $targets
+                BAZEL_OUT="$RUNNER_TEMP/build.out" tools/ci/bazel-retry.sh build "${tflags[@]}" --jobs=2 --keep_going --remote_download_minimal --skip_incompatible_explicit_targets $targets
+                echo "the build of the night's red tests exited $?; they run next"
+                set -e
               fi
             fi
             # A SHARD WITH NOTHING TO RUN HERE (the nightly redesign, 2026-12-08): on macOS and Windows a shard whose every
@@ -744,9 +750,16 @@ jobs:
               code=$?
               set -e
               printf '%s\n' "$said" | tail -2
-              [ "$code" = 2 ] || { echo "::error ::bazel run //warehouse:serve exited $code, not 2 (the refusal)"; exit 1; }
+              # a failure here, the lane's tests passed: CHECK for the night's verdict, the issue alone (2026-12-09, the
+              # review of the one rule: with no list it read as a job that died, run again and sent to the PRs)
+              launch_failed() {
+                echo "::error ::$1"
+                if [ "$NIGHTLY" = true ]; then echo CHECK > "$FAILED_OUT"; fi
+                exit 1
+              }
+              [ "$code" = 2 ] || launch_failed "bazel run //warehouse:serve exited $code, not 2 (the refusal)"
               printf '%s\n' "$said" | grep -F "takes a number, not 'x&y z'" > /dev/null \
-                || { echo "::error ::the argument did not reach the server intact"; exit 1; }
+                || launch_failed "the argument did not reach the server intact"
             fi
           fi
       - name: network used

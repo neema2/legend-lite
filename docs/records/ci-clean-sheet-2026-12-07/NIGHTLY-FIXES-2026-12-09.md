@@ -128,7 +128,19 @@ After the review, the user asked how it should work ("what is the sane way this 
 - **Retiring a red test as soon as a push to `main` passes it** was weighed and dropped ("is it worth the
   complexity?").
 
-Proven locally: `//tools/ci:night_test` (each rule, and a replay of the night run by hand, 48341949481, through the new
-report with the real maps: its killed arm shard sends its 31 tests in one job, not the platform); auto-rerun's script
-run against a fake API through eight cases (a job died, with and without a red cloud job; no verdict on the first and
-the second attempt; nothing died; an earlier attempt's verdict only; a trial).
+Proven locally: `//tools/ci:night_test` (each rule on planted maps); a replay by hand of the night run by hand,
+48341949481, through the new report with the real maps (its killed arm shard sends its 31 tests in one job, not the
+platform; not a test); auto-rerun's script run against a fake API through ten cases (a job died, with a red cloud job,
+with a cancelled cloud job, and with neither; no verdict on the first and the second attempt; nothing died; an earlier
+attempt's verdict only; a trial; an artifact listing that fails). On the PR (#174's CI, run 48375821392), the plan read
+the last night with the new code and ran its 31 arm tests afresh in one job, green.
+
+The second independent review (of e8a68cc0), and what became of it: a failed setup job (`lane matrix`) now sends its
+caller's tests, not nothing; a build, product or check job never counts as died (a build job's re-run re-ran its late
+shards); the warehouse's launch check writes CHECK (the issue alone); an infrastructure exit in a test job exits as
+Bazel did; auto-rerun fails on an API error rather than reading "no verdict", starts each download try afresh, counts a
+cancelled cloud job, and never opens a second issue on a failed read; a PR's warehouse red tests get the images' step,
+and the macOS build of the red tests is shown, not judged; stale comments and claims are fixed. Left: an extra-lane
+whole lane would be credited to `linux` (the extra map has none). Confirmed on a real re-run: a later attempt's report
+downloads the earlier attempt's artifacts of the jobs it did not run again (run 48341949481's attempt 2: 197 found,
+`known=linux-arm=shard-02` among them), which the FLAKY rule needs.

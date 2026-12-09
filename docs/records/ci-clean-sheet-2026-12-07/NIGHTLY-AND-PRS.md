@@ -32,8 +32,8 @@ Neither ever waits for the other.
    shard that had any, and are judged with `main`'s known-red list. Nothing else of the night joins: never a whole
    platform, never a build, never a measurement, never a cloud test.
 4. **Labels add more, by hand, for one run:** `run-heavy` (every heavy test), `run-cloud` (the cloud databases),
-   `run-platforms` (all of macOS, Windows and Linux arm). They read the cache too. `run-platforms` is the only way a
-   whole platform joins a PR.
+   `run-platforms` (all of macOS and Windows, and Linux arm's lanes: the numerics-sensitive ones and the warehouse).
+   They read the cache too. `run-platforms` is the only way a whole platform joins a PR.
 5. **`gates green`** passes only when everything above passed. So a test broken on `main` keeps every PR red until it
    is fixed, or put on the known-red list with a dated note.
 
@@ -49,21 +49,27 @@ Neither ever waits for the other.
 4. **A failed build job stops no test.** The shards run once the build stage is done, however it ended, and build
    what it did not.
 5. **Its report writes the verdict:**
-   - the tests that failed or did not get tested, by platform and by the night shard they ran in: these go to PRs;
+   - the tests that failed or did not get tested, by platform and by the night shard they ran in: these go to PRs. A
+     shard that died, or a platform's setup job that failed (its shards never ran), gives all its tests;
    - what goes to the issue alone: a failed measurement (the `nightly_reports` and `nightly_scale` lanes), a failed
-     cloud test, a check that names no test (the product's analysis, the lane guard), and a build job that failed (its
-     tests, which could not build, are named by their own shards);
-   - the jobs that died (red with no result: a runner lost, a step's timeout, an infrastructure exit after Bazel's
-     retry);
+     cloud test, a check that names no test (the product job, the analysis, the lane guard), a check that failed after
+     its tests passed (the warehouse's launch), and a build job that failed (its tests, which could not build, are
+     named by their own shards);
+   - the jobs that died (red with no result: a test job, or a platform's setup job, whose runner was lost, whose step
+     timed out, or that hit an infrastructure exit after Bazel's retry; a build or check job never counts, since
+     running it again would run its platform's late shards again too);
    - each known-red test's result tonight, and the flaky tests (below).
 
    A night, not a trial, comments on the issue "nightly: red", opening it on a red night and closing it on a green one.
 6. **A night where a job died runs its failed jobs once more** (`.github/workflows/auto-rerun.yml`, read from the
    verdict, no log reading). A real test failure is run again with them: one that fails again stays red; one that now
    passes is FLAKY, in the report and the issue, and does not go to PRs. The second attempt's verdict is final. While
-   it runs, PRs read the night before. Two exceptions: a night with a red cloud job is not run again (a second billed
-   cloud run for the same answer); the issue names its dead jobs for a person. And a night whose report failed is run
-   again for its verdict; if it still has none, the issue says so, and PRs read the night before it.
+   it runs, PRs read the night before. Two exceptions: a night with a red cloud job (cancelled ones too) is not run
+   again (a second billed cloud run for the same answer); the issue names its dead jobs for a person. And a night
+   whose report failed is run again for its verdict; if it still has none, the issue says so, and PRs read an earlier
+   attempt's verdict if one was written, or else the night before it. A re-run runs again each failed job and each
+   job that needs one: when a build job failed for real in a night where a test job died too, that platform's late
+   shards run again with it (rare, accepted).
 
 ## When something fails
 
@@ -76,7 +82,7 @@ Neither ever waits for the other.
 | A runner lost, a step's timeout, BuildBuddy unreachable | the job runs once more; if it dies again, its tests did not get tested and run on PRs |
 | A real build error | each test it breaks is named "failed to build" and runs on PRs; never the whole platform |
 | A measurement or a cloud test fails | night red, the issue alone |
-| The report itself fails | run once more; if there is still no verdict, the issue says so and PRs read the night before |
+| The report itself fails | run once more; if there is still no verdict, the issue says so and PRs read an earlier attempt's verdict, or the night before |
 | A PR cannot read the nights at all | the PR runs as normal, with a warning; nothing joins |
 | The whole night is cancelled | PRs read the night before |
 | No night runs at all | PRs keep reading the last one; the cache goes stale; nothing alerts (not covered yet) |

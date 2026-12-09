@@ -11,7 +11,10 @@
 # attempt's report and goes to no PR. A night with a red cloud job is not run again (a second billed cloud run for the same
 # answer: the nightly redesign, 2026-12-08); the night's issue names its dead jobs for a person. A night whose report
 # failed (no verdict of this attempt) is run again for its verdict; if the second attempt has none either, the issue
-# says so, and the PRs read the night before it (gate.yml).
+# says so, and the PRs read an earlier attempt's verdict if one was written, or else the night before it (gate.yml). A
+# re-run of a night runs again every failed job and each job that needs one: a failed build job's re-run would run its
+# platform's late shards again too, so a build job never counts as one that died (tools/ci/night_report.py); a night
+# where one died AND a build job failed for real still runs those shards again (rare, left so).
 #
 # A GATES RUN (a PR's, main's) is still judged by its failed jobs' logs, every one of which must match an infrastructure
 # signature. IT HAD NEVER READ A LOG (found 2026-12-09): every run since the landing audit's change of 2026-12-08 said
@@ -73,11 +76,14 @@ jobs:
               "tell the issue"*) issue "$2" ;;
             esac
           }
-          # the night's issue (nightly.yml's report keeps it): a comment on the open one, or a new one
+          # the night's issue (nightly.yml's report keeps it): a comment on the open one, or a new one; a list that cannot
+          # be read is an error, never "none open" (the review of 2026-12-09: a second issue)
           issue() {
             local title="nightly: red" open
-            open=$(api "repos/$REPO/issues?state=open&per_page=100" \
-              --jq "[.[] | select(.pull_request == null and .title == \"$title\")][0].number // empty") || open=""
+            if ! open=$(api "repos/$REPO/issues?state=open&per_page=100" \
+                --jq "[.[] | select(.pull_request == null and .title == \"$title\")][0].number // empty"); then
+              echo "::error ::the open issues could not be read: $(head -c 300 gh.err)"; exit 1
+            fi
             if [ -n "$open" ]; then gh api "repos/$REPO/issues/$open/comments" -f body="$1" > /dev/null
             else gh api "repos/$REPO/issues" -f title="$title" -f body="$1" > /dev/null; fi
           }
@@ -86,14 +92,17 @@ jobs:
           fi
           IFS=$'\t' read -r workflow attempt title started <<< "$info"
           echo "run $RUN: $workflow, attempt $attempt, \"$title\", this attempt started $started"
-          : > failed.txt
-          # fifty a page, six pages (2026-12-09: a page of a hundred of a nightly's jobs answered 502, every time)
+          : > red.txt
+          # fifty a page, six pages (2026-12-09: a page of a hundred of a nightly's jobs answered 502, every time); every
+          # job neither green nor skipped, with its conclusion
           for page in 1 2 3 4 5 6; do
             if ! api "repos/$REPO/actions/runs/$RUN/jobs?per_page=50&page=$page" \
-                --jq '.jobs[] | select(.conclusion == "failure" or .conclusion == "timed_out") | [.id, .name] | @tsv' >> failed.txt; then
+                --jq '.jobs[] | select(.conclusion != null and .conclusion != "success" and .conclusion != "skipped") | [.id, .name, .conclusion] | @tsv' >> red.txt; then
               echo "::error ::the jobs of run $RUN could not be read: $(head -c 300 gh.err)"; exit 1
             fi
           done
+          # the failed ones, as a gates run is judged
+          awk -F'\t' '$3 == "failure" || $3 == "timed_out" {print $1 "\t" $2}' red.txt > failed.txt
 
           if [ "$workflow" = nightly ]; then
             # THE NIGHT, BY ITS VERDICT: this attempt's (an artifact from before this attempt started is an earlier
@@ -101,18 +110,29 @@ jobs:
             night=false
             if [ "$title" = "nightly: night" ]; then night=true; fi
             verdict=""
-            art=$(api "repos/$REPO/actions/runs/$RUN/artifacts?name=night-verdict" \
-              --jq ".artifacts | map(select(.created_at >= \"$started\")) | sort_by(.created_at) | last | .id // empty") || art=""
-            if [ -n "$art" ] && api "repos/$REPO/actions/artifacts/$art/zip" > verdict.zip && unzip -o -q verdict.zip -d verdict; then
+            # an API that fails is an error, left for a person, never "no verdict" (the review of 2026-12-09: it re-ran a
+            # night where nothing died); each try of the download starts its file afresh
+            if ! art=$(api "repos/$REPO/actions/runs/$RUN/artifacts?name=night-verdict" \
+                --jq ".artifacts | map(select(.created_at >= \"$started\")) | sort_by(.created_at) | last | .id // empty"); then
+              echo "::error ::the night's artifacts could not be listed: $(head -c 300 gh.err)"; exit 1
+            fi
+            if [ -n "$art" ]; then
+              got=false
+              for _ in 1 2 3; do
+                if gh api "repos/$REPO/actions/artifacts/$art/zip" > verdict.zip 2> gh.err && unzip -o -q verdict.zip -d verdict; then got=true; break; fi
+                sleep 5
+              done
+              if [ "$got" != true ]; then echo "::error ::the night's verdict could not be read: $(head -c 300 gh.err)"; exit 1; fi
               verdict=verdict/night-verdict.json
             fi
-            cloud_red=$(grep -c $'\tcloud / ' failed.txt || true)
+            # a cloud job neither green nor skipped, cancelled ones too (a re-run runs them again: the review of 2026-12-09)
+            cloud_red=$(awk -F'\t' '$2 ~ /^cloud \// {n++} END {print n + 0}' red.txt)
             if [ -z "$verdict" ]; then
               if [ "$attempt" -eq 1 ] && [ "$cloud_red" -eq 0 ]; then
                 act "re-run the failed jobs of night run $RUN once: it has no verdict (its report failed)"
               elif [ "$night" = true ]; then
                 act "tell the issue that night run $RUN has no verdict" \
-                  "Night run $RUN has no verdict (its report failed$([ "$attempt" -gt 1 ] && echo ", run again too" || echo "; not run again: a cloud job is red")). The PRs read the night before it. ${RUN_URL}${RUN}"
+                  "Night run $RUN has no verdict of this attempt (its report failed$([ "$attempt" -gt 1 ] && echo ", run again too" || echo "; not run again: a cloud job is red")). The PRs read an earlier attempt's verdict if it has one, or else the night before it. ${RUN_URL}${RUN}"
               else
                 echo "::notice ::trial run $RUN has no verdict: nothing to do"
               fi

@@ -13,12 +13,15 @@ THE ONE RULE (the user, 2026-12-09): what goes to the PRs is TESTS -- each test 
 grouped by the night shard that held it (`groups`; `tests` is their union), and nothing else: never a whole platform,
 never a build. A red test job with a list gives its tests; one that named none (a BUILD list: Bazel failed before
 naming a test) or that died (no list at all: a runner lost, a step's timeout, an infrastructure exit after Bazel's
-retry) gives its own tests, the shard map's. A caller that did not succeed with no red job of its own (cancelled, or
-failed before its matrix; or skipped in a whole night) gives every test of its shards. What reaches no PR goes to the
-issue alone (`issue`): a measurement (the `nightly_reports` and `nightly_scale` lanes: "we keep the measurement ones off
-PR"), a cloud test, a build job (its tests, which could not build, are named FAILED TO BUILD by their own shards), and a
-check that names no test (the product's analysis, the lane guard, the matrix). `died` names the jobs that died (red, no
-list; the cloud's aside), which auto-rerun.yml runs once more. A family is a platform's callers (linux, linux-arm,
+retry) gives its own tests, the shard map's. A caller whose setup job (`lane matrix`) failed, or that did not succeed
+with no red job of its own (cancelled, or failed before its matrix; or skipped in a whole night), gives every test of its
+shards. What reaches no PR goes to the issue alone (`issue`): a measurement (the `nightly_reports` and `nightly_scale`
+lanes: "we keep the measurement ones off PR"), a cloud test, a build job (its tests, which could not build, are named
+FAILED TO BUILD by their own shards), a check that names no test (the product job, product_checks: the analysis, the
+lane guard), and a test job's CHECK (its tests passed, a check after them failed: the warehouse's launch). `died` names the jobs that died (red, no
+list, the cloud's aside: a test job, or a caller's setup job, `lane matrix`, whose tests then did not get tested), which
+auto-rerun.yml runs once more; a build, product or check job is never one (the review of 2026-12-09: a build job's
+re-run re-ran its platform's late shards too). A family is a platform's callers (linux, linux-arm,
 macos, windows: `<p>-build`, `<p>-early`, `<p>`; Linux x86's also `linux-extra-early` and `linux-extra`, the night's
 extra lanes) or the cloud (`cloud`).
 
@@ -40,6 +43,9 @@ BAD = ("failure", "timed_out", "cancelled", "startup_failure", "action_required"
 OWN = ("when", "nightly report", "nightly green")
 # the measurements: their lanes' failures reach the issue, never a PR (the user, 2026-12-09)
 MEASUREMENT_LANES = ("nightly_reports", "nightly_scale")
+# what a job's failed-targets file holds beside its tests: BUILD (Bazel failed before naming a test), CHECK (its tests
+# passed, a check after them failed: the warehouse's launch; gates-run.yml)
+MARKERS = ("BUILD", "CHECK")
 # a shard holding one of these lanes' tests runs in a zone that is not UTC on Windows (gates-run.yml's `tz`)
 TZ_LANES = ("datacube", "ui", "warehouse")
 
@@ -95,6 +101,8 @@ def caller_shards(caller, shards):
     for s in shards.get("shards", []):
         if s["key"].startswith("extra-") == extra and s.get("stage", "late") == stage:
             out.append(shard_of(s["key"], shards))
+    # the whole lanes are the PR map's (the warehouse); the extra lanes' map has none (were it to have one, it would be
+    # credited to `linux` here: the review of 2026-12-09)
     if stage == "late" and not extra:
         out += [shard_of(w["key"], shards) for w in shards.get("whole_lanes", [])]
     return out
@@ -136,17 +144,39 @@ def verdict(jobs, needs, failed, shards, builds, scope="all"):
         listed = failed.get((platform, key))
         if fam == "cloud":
             # the cloud: the issue alone (a PR's run would spend the cloud's money); never run again (auto-rerun.yml)
-            f["issue"] += [t + " (cloud)" for t in (listed or ["//gates:" + key]) if t != "BUILD"]
+            tests = [t for t in (listed or []) if t not in MARKERS]
+            f["issue"] += [t + " (cloud)" for t in (tests or ["//gates:" + key])]
             continue
-        if listed is None:
-            f["died"].append(name)
         entry = shard_of(key, platform_map(fam))
-        if entry is not None:
-            # a test job: the tests it named, or, naming none (BUILD) or dying, its own tests: none of them got judged
-            add(fam, entry, listed if listed and "BUILD" not in listed else entry["targets"])
+        if key == "lane matrix":
+            # THE CALLER'S SETUP JOB (gates-run.yml's matrix): its jobs never ran, so none of its tests got tested (the
+            # review of 2026-12-09: until then they reached no PR); it died, and the night runs it once more
+            f["died"].append(name)
+            entries = caller_shards(caller, platform_map(fam))
+            if not entries:
+                f["issue"].append("%s did not run (no test job of its own)" % caller)
+            for e in entries:
+                add(fam, e, e["targets"])
+        elif entry is not None:
+            # A TEST JOB: the tests it named; or, naming none (BUILD: Bazel failed before naming a test) or dying (no
+            # list: the night runs it once more, auto-rerun.yml), its own tests, none of which got judged. CHECK: its
+            # tests passed and a check after them failed (the warehouse's launch), the issue alone.
+            if listed is None:
+                f["died"].append(name)
+            if listed and "CHECK" in listed:
+                f["issue"].append("%s: its tests passed, a check after them failed" % name)
+            tests = [t for t in (listed or []) if t not in MARKERS]
+            if tests:
+                add(fam, entry, tests)
+            elif listed is None or "BUILD" in listed:
+                add(fam, entry, entry["targets"])
         elif key in build_keys:
+            # a build job holds no test, and its platform's late shards build what it did not (nightly.yml): never run
+            # again for it (the review of 2026-12-09: it re-ran all of them); a piece that does not build fails the
+            # tests that read it, named FAILED TO BUILD by their own shards
             f["issue"].append("the build job %s did not succeed (the tests it broke are named by their own shards)" % key)
         else:
+            # the product job, product_checks (the analysis, A25, the lane guard): the issue alone, never run again
             f["issue"].append("%s did not succeed (a check that names no test)" % name)
     for caller, result in needs.items():
         fam = family_of(caller)
@@ -185,7 +215,7 @@ def flaky_tests(jobs, failed):
         if fam is None:
             continue
         platform = "linux" if fam == "cloud" else fam
-        out.update(t for t in failed.get((platform, key)) or [] if t != "BUILD")
+        out.update(t for t in failed.get((platform, key)) or [] if t not in MARKERS)
     return sorted(out)
 
 
@@ -280,7 +310,8 @@ def summary(fams, run=None, known=None, leave=(), flaky=(), rerun_flaky=()):
         if f["issue"]:
             rows += ["", "%s, the issue alone: %s" % (name, "; ".join(f["issue"]))]
         if f["died"]:
-            rows += ["", "%s, died (run once more): %s" % (name, "; ".join(f["died"]))]
+            rows += ["", "%s, died with no result (the night runs its failed jobs once more when one died, unless a "
+                     "cloud job is red; auto-rerun.yml): %s" % (name, "; ".join(f["died"]))]
     if rerun_flaky:
         rows += ["", "**FLAKY** (failed, then passed when the night ran its failed jobs again; sent to no PR): "
                  + " ".join(rerun_flaky)]

@@ -87,7 +87,8 @@ def main(code, out_path, list_path):
     if out and red:
         with open(out, "w", encoding="utf-8") as f:
             f.write("".join(t + "\n" for t in red))
-    return 1 if red or died else 0
+    # a job that died exits as Bazel did (an infrastructure exit: auto-rerun.yml knows it; 2026-12-09)
+    return code if died else 1 if red else 0
 
 
 if __name__ == "__main__":

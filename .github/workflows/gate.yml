@@ -12,8 +12,8 @@
 # is red, every PR also runs the night's red tests -- each test that failed or did not get tested, on its own platform,
 # afresh -- and `gates green` needs them, so the PR that fixes one proves its own fix; once a nightly is green again,
 # PRs are Linux only (the one rule, the user, 2026-12-09: tests alone, never a whole platform;
-# docs/records/ci-clean-sheet-2026-12-07/NIGHTLY-AND-PRS.md). The label `run-platforms` adds macOS, Windows and Linux
-# arm whole to any PR.
+# docs/records/ci-clean-sheet-2026-12-07/NIGHTLY-AND-PRS.md). The label `run-platforms` adds macOS and Windows whole,
+# and Linux arm's lanes (the numerics-sensitive ones and the warehouse), to any PR.
 name: gates
 on:
   push:
@@ -64,8 +64,9 @@ jobs:
   # path — how the first version of this file failed). So the workflows are linted by a test in the checks lane,
   # //tools/guards:workflows_test (actionlint, pinned in MODULE.bazel), which runs locally before a push too.
 
-  # THE PLAN (no Bazel): which platforms this run needs beyond Linux. macOS and Windows join when the latest finished
-  # nightly on main was red on that platform, or the PR carries the label `run-platforms`, or a dispatch asks.
+  # THE PLAN (no Bazel): what this run needs beyond Linux: the latest finished nightly's red tests, each on its platform
+  # (the one rule, 2026-12-09); macOS, Windows and Linux arm's lanes when the PR carries the label `run-platforms`, or a
+  # dispatch asks.
   plan:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -120,9 +121,9 @@ jobs:
         run: |
           set -euo pipefail
           # Linux ARM as macOS and Windows (the user, 2026-12-08: "I wonder if we should just run the arm tests nightly
-          # and make CI build fully x86 for now"): the nightly runs it; a PR runs it while the last nightly is red on it,
-          # or by the label. What joins is tools/ci/night_plan.py's (the one rule, 2026-12-09): the night's red tests,
-          # one job a night shard; a whole platform only by the label run-platforms.
+          # and make CI build fully x86 for now"): the nightly runs it; a PR runs its lanes by the label alone. What else
+          # joins is tools/ci/night_plan.py's (the one rule, 2026-12-09): the night's red tests, one job a night shard, on
+          # every platform; a whole platform only by the label run-platforms.
           if [ "$EVENT" = workflow_dispatch ]; then
             python3 -I tools/ci/night_plan.py --no-night --dispatch "$PLATFORMS" >> "$GITHUB_OUTPUT"
             exit 0
@@ -255,8 +256,8 @@ jobs:
       linux-only-tests: ${{ inputs.linux_only_tests || 'ci-policy' }}
       gates: ${{ inputs.gates }}
 
-  # LINUX ARM64 (the user, 2026-12-07, D4: on every PR; 2026-12-08: nightly, and on a PR while the last night is red on it
-  # or by the label -- the plan job): the numerics-sensitive lanes (DuckDB's doubles differ between x86_64 and arm64,
+  # LINUX ARM64 (the user, 2026-12-07, D4: on every PR; 2026-12-08: nightly, and on a PR by the label -- the plan job; a
+  # red night's arm tests reach a PR as linux-arm-reds, 2026-12-09): the numerics-sensitive lanes (DuckDB's doubles differ between x86_64 and arm64,
   # 2026-09-09) and the warehouse (its native image on arm64; Bazel workplan P1-13).
   linux-arm:
     needs: [plan]
@@ -467,7 +468,7 @@ jobs:
     if: ${{ always() && github.event_name != 'workflow_dispatch' }}
     # linux-build and linux-early (2026-12-08, the CI clean sheet: the build stage and the early shards) are needed as
     # every other job is, and fail closed with them; linux-arm's skip is an intended one, as macOS's and Windows's, when
-    # the plan did not ask for it (2026-12-08: Linux ARM nightly, on a PR while its last night is red)
+    # the plan did not ask for it (2026-12-08: Linux ARM nightly, on a PR by the label; a red night's tests are the reds jobs)
     needs: [plan, linux-build, linux-early, linux, linux-arm, macos, windows, macos-reds, windows-reds, linux-arm-reds, linux-reds, linux-heavy-early, linux-heavy, cloud, shrink-only]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
