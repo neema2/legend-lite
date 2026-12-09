@@ -1,6 +1,7 @@
 # THE NIGHTLY (the CI clean sheet, 2026-12-07, phase 1b; docs/records/ci-clean-sheet-2026-12-07/PLAN.md §14): main,
-# every test afresh (--config=nightly: no cached test result) on every platform, every lane, Linux x86's extra lanes (the tests PRs do not run), and the
-# cloud databases. The PRs run Linux shards with cached results (gate.yml); this is where the cache is checked, and where
+# every test afresh (--config=nightly: no cached test result read) on every platform, every lane, Linux x86's extra lanes (the tests PRs do not run), and the
+# cloud databases, each result uploaded for the next day's PRs (2026-12-09: the builds come from the cache, the tests
+# never do; .bazelrc's `test:nightly` says how). The PRs run Linux shards with cached results (gate.yml); this is where the cache is checked, and where
 # macOS and Windows are judged: a red night on either makes every PR run that platform until a night is green again
 # (gate.yml's plan job reads this workflow's last finished run).
 #
@@ -19,8 +20,9 @@
 name: nightly
 on:
   # Off the top of the hour and the half hour, when GitHub's scheduler is busiest and drops or delays runs (the CI clean
-  # sheet, 2026-12-07, step 0). The second time is the backup: it runs only when the first did not start a run today
-  # (the `when` job below), so a dropped schedule still gets its night.
+  # sheet, 2026-12-07, step 0). The second time is the backup: it runs only when no night started today (the `when` job
+  # below), so a dropped schedule still gets its night. GitHub dropped both on 2026-12-09, their first day: the night's
+  # clock is a dispatch with `night` on (below), and these stay as its backups.
   schedule:
     - cron: "41 6 * * *"
     - cron: "47 9 * * *"
@@ -54,6 +56,18 @@ on:
         default: all
         type: choice
         options: [all, all-but-cloud, linux, linux-arm, macos, windows, cloud]
+      # A NIGHT, NOT A TRIAL (2026-12-09): GitHub's schedule missed both of its first two nights (2026-12-09's 06:41 and
+      # 09:47), so the nightly's clock starts the night by hand with this on. A night (this, with every platform, or a
+      # scheduled run) is named `nightly`, keeps the red-night issue, counts toward the known-red list's three nights,
+      # and runs once a day (the `when` job); a run by hand without it is a trial: `nightly trial (...)`.
+      night:
+        description: "A night, not a trial (the nightly's clock sets it; leave it off by hand)"
+        default: false
+        type: boolean
+
+# what the run is called: a night (a scheduled run, or the clock's with every platform) or a trial; the `when` job's
+# `night` output is the same rule, and tells a night by this name (the next day's `when` job reads it)
+run-name: ${{ (github.event_name == 'schedule' || (inputs.night && (inputs.platforms || 'all') == 'all')) && 'nightly' || format('nightly trial ({0})', inputs.platforms || 'all') }}
 
 # THE TOKEN'S LEAST (code scanning on #168, 2026-12-09): read the repository and nothing else; a job that needs more says
 # so itself (the plan job and the waits read the runs, actions: read; the nightly's report keeps the issue, issues: write)
@@ -65,8 +79,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # WHETHER TO RUN: yes, except for the backup schedule (09:47) on a day the first schedule (06:41) already started a
-  # run. A skip here is the one INTENDED skip, and `nightly green` passes on it alone.
+  # WHETHER TO RUN, AND WHETHER IT IS A NIGHT. ONE NIGHT A DAY (2026-12-09; until then: the 09:47 backup skipped after a
+  # 06:41 run): a night -- a scheduled run, or the clock's (`night`) -- skips when another night of today already got
+  # past this job, so the clock, the 06:41 schedule and its 09:47 backup make one night between them, whichever comes
+  # first; a trial by hand always runs. Two runs of this workflow never overlap (`concurrency`), so a second night waits
+  # for the first and then sees it. A skip here is the one INTENDED skip, and `nightly green` passes on it alone.
   when:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -74,32 +91,46 @@ jobs:
       actions: read
     outputs:
       run: ${{ steps.decide.outputs.run }}
+      night: ${{ steps.decide.outputs.night }}
       caps: ${{ steps.caps.outputs.caps }}
     steps:
       - id: decide
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          EVENT: ${{ github.event_name }}
-          SCHEDULE: ${{ github.event.schedule }}
           RUN_ID: ${{ github.run_id }}
+          # the run-name's rule (above), once
+          NIGHT: ${{ github.event_name == 'schedule' || (inputs.night && (inputs.platforms || 'all') == 'all') }}
         run: |
           set -euo pipefail
+          # every API read three times, its error shown (2026-12-09: a 502 from GitHub's API lost a night's verdict)
+          api() {
+            for _ in 1 2 3; do
+              if gh api "$@" 2> "$RUNNER_TEMP/gh.err"; then return 0; fi
+              sleep 5
+            done
+            cat "$RUNNER_TEMP/gh.err" >&2
+            return 1
+          }
           run=true
-          if [ "$EVENT" = schedule ] && [ "$SCHEDULE" = "47 9 * * *" ]; then
+          if [ "$NIGHT" = true ]; then
             today=$(date -u +%Y-%m-%d)
-            # a run of today's first schedule that got past this job: one GitHub queued and cancelled, or whose jobs
-            # never started, is no night (the nightly redesign, 2026-12-08: until then any run today made the backup skip)
-            for id in $(gh api "repos/$REPO/actions/workflows/nightly.yml/runs?event=schedule&branch=main&created=>=$today&per_page=20" \
-                --jq ".workflow_runs[] | select(.id != $RUN_ID) | .id"); do
+            # today's nights on main but this one (named `nightly`, run-name above); one that got past this job is a
+            # night: one GitHub queued and cancelled, or whose jobs never started, is none (2026-12-08)
+            # A READ THAT FAILS RUNS THE NIGHT: a second night in a day costs runners, a missing one costs a night
+            ids=$(api "repos/$REPO/actions/workflows/nightly.yml/runs?branch=main&created=>=$today&per_page=30" \
+              --jq ".workflow_runs[] | select(.id != $RUN_ID and .display_title == \"nightly\") | .id") || ids=""
+            for id in $ids; do
               # fifty a page (2026-12-09: a first page of a hundred answered 500 for one run, every time); the first page
               # holds the stage jobs, which start first
-              started=$(gh api "repos/$REPO/actions/runs/$id/jobs?per_page=50" \
-                --jq '[.jobs[] | select(.name != "when" and .started_at != null and .conclusion != "skipped")] | length')
-              if [ "$started" -gt 0 ]; then run=false; echo "run $id of the 06:41 schedule ran today: the backup skips"; break; fi
+              started=$(api "repos/$REPO/actions/runs/$id/jobs?per_page=50" \
+                --jq '[.jobs[] | select(.name != "when" and .started_at != null and .conclusion != "skipped")] | length') || started=0
+              if [ "$started" -gt 0 ]; then run=false; echo "night $id already ran today: this one skips"; break; fi
             done
           fi
+          echo "a night: $NIGHT; runs: $run"
           echo "run=$run" >> "$GITHUB_OUTPUT"
+          echo "night=$NIGHT" >> "$GITHUB_OUTPUT"
 
       # THE NIGHT'S SHARE OF THE RUNNERS, ONE NUMBER (the user, 2026-12-08: "design it for 150 and then we scale it down
       # to 75 for now until we get to 150 ramp"): the repository variable NIGHT_SLOTS (Settings > Secrets and variables >
@@ -124,6 +155,12 @@ jobs:
   # runner). Each matrix's cap is its share of NIGHT_SLOTS (the `when` job's `caps`). Measured by the trial night
   # (48151257590): with the early shards capped at 2, Windows' last early shard started 49 minutes in and set the night's
   # length (61.9 min).
+  # A FAILED BUILD JOB SKIPS NO TEST (2026-12-09): the late jobs (each platform's, and Linux x86's extra lanes) run once
+  # the stage is done, however it ended (`!cancelled()`): a late shard builds its targets before it tests them
+  # (gates-run.yml), from the cache where the stage put a piece and on its own runner where the stage failed to, so a
+  # failed build job costs time, never a test. Until then a late job needed the stage's success: on 2026-12-09 one
+  # runner that could not reach BuildBuddy failed a Linux build job, and the night ran none of its 15 late Linux jobs.
+  # A piece that does not build fails the tests that read it, in their shards, where the night's verdict names them.
   linux-build:
     needs: [when]
     if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","all-but-cloud","linux"]'), inputs.platforms || 'all') }}
@@ -151,7 +188,7 @@ jobs:
 
   linux:
     needs: [when, linux-build]
-    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","all-but-cloud","linux"]'), inputs.platforms || 'all') }}
+    if: ${{ !cancelled() && needs.when.outputs.run == 'true' && contains(fromJSON('["all","all-but-cloud","linux"]'), inputs.platforms || 'all') }}
     uses: ./.github/workflows/gates-run.yml
     secrets: inherit
     with:
@@ -189,7 +226,7 @@ jobs:
 
   linux-arm:
     needs: [when, linux-arm-build]
-    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","all-but-cloud","linux-arm"]'), inputs.platforms || 'all') }}
+    if: ${{ !cancelled() && needs.when.outputs.run == 'true' && contains(fromJSON('["all","all-but-cloud","linux-arm"]'), inputs.platforms || 'all') }}
     uses: ./.github/workflows/gates-run.yml
     secrets: inherit
     with:
@@ -231,7 +268,7 @@ jobs:
 
   macos:
     needs: [when, macos-build]
-    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","all-but-cloud","macos"]'), inputs.platforms || 'all') }}
+    if: ${{ !cancelled() && needs.when.outputs.run == 'true' && contains(fromJSON('["all","all-but-cloud","macos"]'), inputs.platforms || 'all') }}
     uses: ./.github/workflows/gates-run.yml
     secrets: inherit
     with:
@@ -271,7 +308,7 @@ jobs:
 
   windows:
     needs: [when, windows-build]
-    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","all-but-cloud","windows"]'), inputs.platforms || 'all') }}
+    if: ${{ !cancelled() && needs.when.outputs.run == 'true' && contains(fromJSON('["all","all-but-cloud","windows"]'), inputs.platforms || 'all') }}
     uses: ./.github/workflows/gates-run.yml
     secrets: inherit
     with:
@@ -305,7 +342,7 @@ jobs:
 
   linux-extra:
     needs: [when, linux-build]
-    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","all-but-cloud","linux"]'), inputs.platforms || 'all') }}
+    if: ${{ !cancelled() && needs.when.outputs.run == 'true' && contains(fromJSON('["all","all-but-cloud","linux"]'), inputs.platforms || 'all') }}
     uses: ./.github/workflows/gates-run.yml
     secrets: inherit
     with:
@@ -380,21 +417,35 @@ jobs:
           SHA: ${{ github.sha }}
           NEEDS: ${{ toJSON(needs) }}
           SCOPE: ${{ inputs.platforms || 'all' }}
+          # a night (the `when` job's rule), written into the verdict: only a night counts toward the known-red list
+          NIGHT: ${{ needs.when.outputs.night }}
         run: |
           set -euo pipefail
+          # every API read three times, its error shown (2026-12-09: one 502 from GitHub's API lost a whole night's
+          # verdict, and every PR read the night before it)
+          api() {
+            for _ in 1 2 3; do
+              if gh api "$@" 2> "$RUNNER_TEMP/gh.err"; then return 0; fi
+              sleep 5
+            done
+            cat "$RUNNER_TEMP/gh.err" >&2
+            return 1
+          }
           # this attempt's jobs (a re-run's jobs are the attempt's; the ones it did not re-run keep their result there)
           # fifty a page (2026-12-09: a first page of a hundred answered 500 for one run, every time)
           for page in 1 2 3 4 5 6; do
-            gh api "repos/$REPO/actions/runs/$RUN/attempts/$ATTEMPT/jobs?per_page=50&page=$page" --jq '.jobs'
+            api "repos/$REPO/actions/runs/$RUN/attempts/$ATTEMPT/jobs?per_page=50&page=$page" --jq '.jobs'
           done | jq -s 'add' > "$RUNNER_TEMP/jobs.json"
           printf '%s' "$NEEDS" | jq 'del(.when)' > "$RUNNER_TEMP/needs.json"
           # THE NIGHTS BEFORE (2026-12-09, the user: a single pass is not a fix): the last few finished nights' verdicts on
           # main, newest first by their folder's name, for the known-red list's three-nights rule. One that cannot be
           # read is left out: the rule then sees fewer nights and lets nothing leave.
           mkdir -p "$RUNNER_TEMP/history"
-          # the scheduled nights only: a run by hand, whatever its scope, is no night (the review of 2026-12-09)
-          gh api "repos/$REPO/actions/workflows/nightly.yml/runs?branch=main&event=schedule&status=completed&per_page=8" \
-            --jq ".workflow_runs[] | select(.id != $RUN) | [.created_at, .id] | @tsv" 2> /dev/null \
+          # the nights only (named `nightly`: a scheduled run or the clock's; 2026-12-09, until then the scheduled runs
+          # alone, and the schedule never ran): a run by hand, whatever its scope, is no night (the review of
+          # 2026-12-09), and night_report.py counts only a verdict that says it was one
+          api "repos/$REPO/actions/workflows/nightly.yml/runs?branch=main&status=completed&per_page=20" \
+            --jq ".workflow_runs[] | select(.id != $RUN and .display_title == \"nightly\") | [.created_at, .id] | @tsv" 2> /dev/null \
             | while IFS=$'\t' read -r created id; do
                 art=$(gh api "repos/$REPO/actions/runs/$id/artifacts?name=night-verdict" --jq '.artifacts | sort_by(.created_at) | last | .id // empty' 2> /dev/null) || continue
                 [ -n "$art" ] || continue
@@ -415,8 +466,8 @@ jobs:
           path: ${{ runner.temp }}/verdict/night-verdict.json
           retention-days: 30
       - name: the night's issue
-        # the scheduled nights only: a trial (a dispatch) keeps no issue
-        if: github.event_name == 'schedule'
+        # the nights only (a scheduled run or the clock's: the `when` job's rule; 2026-12-09): a trial keeps no issue
+        if: needs.when.outputs.night == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}

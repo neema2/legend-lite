@@ -18,7 +18,8 @@ flags=(--config=ci --repository_cache="$HOME/.cache/bazel-repo")
 # (--config=no-c, tools/cc/BUILD.bazel), so it never fetches LLVM and its sysroot: 217 s of a cold Linux analysis
 # to 13 s. Queries too, so a query and a build see one configuration.
 if [ "${NO_C:-false}" = "true" ]; then flags+=(--config=no-c); fi
-# NIGHTLY: every test run afresh (--config=nightly: no cached test result; the PRs' and main's runs reuse them)
+# NIGHTLY: every test run afresh and its result uploaded (--config=nightly: no cached test result read; the next day's
+# PRs reuse them). A nightly test step builds its targets first (gates-run.yml), or the build would run again too.
 if [ "${NIGHTLY:-false}" = "true" ]; then flags+=(--config=nightly); fi
 # FRESH (the nightly redesign, 2026-12-08): a PR's job of the last night's red Linux targets runs them afresh, as the
 # night did -- a test that fails fresh would otherwise pass from the cache on every PR

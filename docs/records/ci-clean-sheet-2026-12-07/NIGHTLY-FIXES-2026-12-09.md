@@ -1,0 +1,83 @@
+# The nightly's fixes (2026-12-09)
+
+What the user asked for (2026-12-09): "Nightly should ideally test everything from scratch but without going crazy long
+time - and fill caches", then, after the night's run by hand: "Need to fix all of the things we found first including
+letting night fill caches". This records what was found, what was measured, and what each fix is.
+
+## What was found
+
+The night run by hand on `main` after PR #172 (run [48341949481](https://github.com/neems2/legend-lite/actions/runs/48341949481),
+started 15:53 UTC, ended red 16:27):
+
+| # | Finding | Evidence |
+|---|---|---|
+| 1 | **The night fills no cache.** `--nocache_test_results` marks a test spawn no-cache, which blocks the upload as well as the read. | Bazel 9.2.0's `StandaloneTestStrategy.createTestRunnerSpawn` (its own TODO: "We want to reject a previously cached result, but not prevent the result of the current execution from being uploaded"); the spike's step 4, below. |
+| 2 | **One infrastructure failure skipped a platform's tests.** A Linux build job's runner could not reach BuildBuddy (`Failed to query remote execution capabilities: ... Connection timed out`, exit 34, not retried); every late Linux job `needs` the stage, so none of the 11 late Linux shards and 4 late extra jobs ran. | the job's log; Bazel 9.2.0's `ExitCode` (read from its server jar): 32 `REMOTE_ENVIRONMENTAL_ERROR`, 34 `REMOTE_ERROR`. |
+| 3 | **Auto-rerun had never read a log.** Every auto-rerun run since the landing audit's change (2026-12-08 14:21) says "log not read" for every failed job, and re-ran nothing; the error was thrown away. The same read with a person's token answers (exit 0, 89 KB), and GitHub documents Actions: read as enough. The cause is not known yet. | auto-rerun runs 48141752060 to 48349199390. |
+| 4 | **A killed runner read as "the whole platform failed to build".** An arm runner was shut down mid-shard (no failed list), and the verdict sent all of Linux arm to every PR (the PR plan replayed on the verdict file: `linux-arm=true`). | the night's verdict; `tools/ci/night_plan.py` run on it. |
+| 5 | **GitHub's schedule did not run.** `nightly.yml` reached `main` on 2026-12-08 17:31 UTC (#166); both of 2026-12-09's times (06:41, 09:47) passed with no run. `gate.yml`'s old schedule ran 1.5 to 20.8 hours late. | the workflow's runs by event: none `schedule`. |
+| 6 | **A night run by hand counted as no night**, so the known-red list's three-nights rule and the red-night issue could never act while the schedule does not run. | `nightly.yml`'s report job read `event=schedule` runs alone. |
+| 7 | **GitHub's API failed a whole verdict.** The re-run's report died on one `502` (no retry); and for this run, a page of 100 jobs answers `502` every time where a page of 50 answers. A re-run uses the run's own commit's workflow, from before PR #173's 50-a-page fix, so re-running could not fix it; `main`'s PR plan, at 100 a page, read the night as unreadable and failed closed (every platform on every PR) until #173 merged. | attempts 2 and 3 of the run; the job reads probed by page size. |
+
+The night's tests themselves were green but for those (the re-run's attempt 2 ran every skipped and failed job green);
+PR #172's three fixes held (`//datacube:live_channel_test` on arm, `//datacube:timeseries_queries_test` on macOS,
+`//tools/ci:night_test` on Windows, each run afresh).
+
+## The spike: fresh tests that fill the cache
+
+Real Bazel 9.2.0, the repository's own `.bazelrc`, a local HTTP remote cache that logs every request, one fresh output
+base and one empty disk cache a step (a fresh runner each), and a test whose own target and whose dependency each run a
+build action:
+
+| Step | What | Result |
+|---|---|---|
+| 1 | `main`'s run builds (`--config=ci`, uploads) | both build actions run and are uploaded |
+| 2a | the night's build (`--config=nightly`, cache read) | both build actions answered by the cache |
+| 2b | the night's test (`test:nightly --noremote_accept_cached`), same server | nothing rebuilt (`6 action cache hit`), the test run, its results uploaded |
+| 3 | a PR's test on a fresh runner (`--config=ci`, `--remote_download_minimal`, `--flaky_test_attempts=2`) | `(cached) PASSED`: the test's keys are the night's |
+| 4 | today's night (`--nocache_test_results`) | the test runs; its result is not uploaded (its spawn has no key at all) |
+| 5 | `--noremote_accept_cached` with no build first | every build action runs again on the runner, and the rebuilt output changes the test's key |
+
+Steps 2 and 3 were run twice: with `--remote_download_minimal` on both commands, and in the night's own shape (full
+downloads, `--keep_going`, `--skip_incompatible_explicit_targets`); both times the PR's run was answered by the night.
+The night's flags (`--flaky_test_attempts=1`, `--build_metadata=NIGHTLY=true`) are in no action's key. The night and the
+PRs run on the same runners (`ubuntu-24.04`, `ubuntu-24.04-arm`, `macos-15`, `windows-2022`: the jobs' own labels).
+
+Building from scratch every night was measured and left out: Linux x86 cold is 11.3 min against about 9 warm (the
+baseline of 2026-12-08), but macOS's engine image, cold on the 7 GB runner, ran 45 minutes and lost its runner (the trial
+night, 48151257590); and every job rebuilding for itself (24.6 min on Linux x86) would upload outputs that change the
+tests' keys. A once-a-week build from scratch into a throwaway cache namespace is the user's decision, not made.
+
+## The fixes
+
+1. **The night fills the cache** (`.bazelrc`, `gates-run.yml`): `test:nightly --noremote_accept_cached` in place of
+   `--nocache_test_results`, and every nightly test step builds its targets first with the same flags, in the same Bazel
+   server. A PR's job of the last night's red Linux targets keeps `--nocache_test_results` (one `bazel test`, no build
+   first). The disk cache is empty on a fresh runner, so it answers no test either.
+2. **An infrastructure failure costs time, never a test**: `tools/ci/bazel-retry.sh` retries exits 32 and 34; the
+   night's late jobs run once the stage is done, however it ended (`!cancelled()`), and build what it did not. A
+   macOS late shard that must build the engine image itself does so with all its jobs on the 7 GB runner (the stage
+   holds it to two): untested, left as a known risk of that rare case.
+3. **Auto-rerun** prints the error of a read it could not make, retries each read, reads jobs 50 a page, knows exits
+   32 and 34, and can be run by hand on a given run as a dry run (it judges and re-runs nothing) -- how its log reading
+   is tested on a real red run once this lands.
+4. **The verdict**: a job that died before judging (no list) gives its own targets, a shard's tests or a stage job's
+   builds, not its platform; a build error (`BUILD`) or a job of no known key still makes a platform whole (the user's
+   ruling: the whole platform only if the night failed to build), and a Linux extra job that died still goes to the
+   issue alone (the audit of 2026-12-08, MUST-FIX 2). `tools/ci/night_test.py` holds each case.
+5. **A night started by the clock is a night**: `nightly.yml` takes a `night` input; a night (a scheduled run, or a
+   dispatch with `night` and every platform) is named `nightly`, keeps the issue, writes `night: true` into its
+   verdict, and alone counts toward the known-red list's three nights. One night a day: a night skips itself when
+   another night already ran today, so the clock and GitHub's two times make one night between them.
+6. **GitHub's API**: every job read is 50 a page (the late shards' wait, auto-rerun, pages), and the report's reads are
+   retried three times.
+7. **The clock** (not code; the user's decision): a daily dispatch of `nightly.yml` on `main` with `night` on.
+
+## How it is proven
+
+- The spike, above (the cache); `//tools/ci:night_test` (the verdict and the history; each new case fails on the
+  report as it was); `//tools/guards:workflows_test` and `//tools/guards:ci_policy_test` (the workflows).
+- On the branch: one trial night by hand (`platforms: all`, not a night, so it is no night and no PR reads it), then a
+  pull request that changes nothing, labelled `run-heavy` and `run-cloud`, whose heavy and cloud tests must all be
+  answered from the cache.
+- After landing: auto-rerun run by hand as a dry run on a red run, and the clock's first nights.

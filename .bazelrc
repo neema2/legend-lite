@@ -54,17 +54,27 @@ test:ci --test_output=errors --test_summary=short
 # regular CI WITH test caching and see if it actually helps"; docs/records/ci-clean-sheet-2026-12-07/PLAN.md 13.2, 14.1).
 # A test is answered from the cache only when every input it declares is byte-identical; the cloud tests too, since
 # 2026-12-09 (pct/BUILD.bazel's cloud lanes: what they read outside their inputs, the account and the warehouse, is
-# checked by the nightly's fresh run); the `external` tests left are hand-run probes and the shrink-only check. The
-# nightly (`--config=nightly`) reruns everything, and uploads nothing: --nocache_test_results marks every test
-# no-cache, which blocks the upload too (Bazel 9.2.0, StandaloneTestStrategy), so only PR and main runs fill the cache. Until 2026-12-07 CI ran
-# every test every time (L1e, 2026-10-07: "start with running the tests every time and see what that looks like").
+# checked by the nightly's fresh run); the `external` tests left are hand-run probes and the shrink-only check. Until
+# 2026-12-07 CI ran every test every time (L1e, 2026-10-07: "start with running the tests every time and see what that
+# looks like").
+# THE NIGHTLY RUNS EVERY TEST AFRESH AND FILLS THE CACHE (2026-12-09, the user: "Nightly should ideally test everything
+# from scratch but without going crazy long time - and fill caches"): its tests read nothing from the remote cache
+# (--noremote_accept_cached) and upload their results as any CI run does, so the next day's PRs and the labelled
+# heavy and cloud runs find them. It is not --nocache_test_results: that marks a test no-cache, which blocks the upload
+# too (Bazel 9.2.0, StandaloneTestStrategy, its own TODO says so), and the night filled nothing. A `test:` line, so the
+# nightly's `bazel build` reads the cache: gates-run.yml builds a nightly job's targets first, then tests them in the
+# same Bazel server, where the build is already done (the spike of 2026-12-09, records/ci-clean-sheet-2026-12-07/
+# NIGHTLY-FIXES-2026-12-09.md: the build from the cache, nothing rebuilt by the test step, the test run and uploaded,
+# and a PR's run then answered from it). Without that build first, every build action ran again on every runner.
+# The disk cache (`build --disk_cache` below) is empty on a fresh runner, so it answers no test either.
 # defined for every command (the nightly redesign, 2026-12-08): the nightly's `bazel build` and `bazel query` carry the
 # config too, and a config with only `test:` lines is "not defined in any .rc file" there (the trial night's first run,
 # 48150849246: every build job failed on it, as the landed nightly's product job would have). Metadata only: no action key.
 common:nightly --build_metadata=NIGHTLY=true
 common:fresh --build_metadata=FRESH=true
-test:nightly --nocache_test_results
-# a PR's job of the last night's red Linux targets (tools/ci/lane-flags.sh's FRESH; the nightly redesign, 2026-12-08)
+test:nightly --noremote_accept_cached
+# a PR's job of the last night's red Linux targets (tools/ci/lane-flags.sh's FRESH; the nightly redesign, 2026-12-08):
+# its tests run afresh and upload nothing, its builds read the cache (one `bazel test`, no build step before it)
 test:fresh --nocache_test_results
 # A FLAKY TEST GETS ONE SECOND TRY on PRs and main (the user, 2026-12-07: "Yes retry once"); a pass on the second try is
 # reported FLAKY (tools/ci/flaky-report.sh: the job's summary and its ledger). The nightly gives none, so a flake is red

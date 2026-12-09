@@ -458,17 +458,22 @@ jobs:
         run: |
           set -euo pipefail
           echo "waiting for: ${WAITS:-every job of the stage}"
-          url="repos/$REPO/actions/runs/$RUN/attempts/$ATTEMPT/jobs?per_page=100"
+          # fifty a page, as many pages as the run holds (2026-12-09: a page of a hundred of a re-run's jobs answered 502,
+          # every time, where fifty answered)
+          url="repos/$REPO/actions/runs/$RUN/attempts/$ATTEMPT/jobs?per_page=50"
           read_jobs() {
             gh api "$url&page=1" > "$RUNNER_TEMP/jobs1.json" || return 1
             total=$(jq -e .total_count "$RUNNER_TEMP/jobs1.json") || return 1
-            if [ "$total" -gt 100 ]; then
-              gh api "$url&page=2" > "$RUNNER_TEMP/jobs2.json" || return 1
-              jq -s '{jobs: (.[0].jobs + .[1].jobs)}' "$RUNNER_TEMP/jobs1.json" "$RUNNER_TEMP/jobs2.json" \
-                > "$RUNNER_TEMP/jobs.json" || return 1
-            else
-              cp "$RUNNER_TEMP/jobs1.json" "$RUNNER_TEMP/jobs.json"
-            fi
+            # the pages this read fetched, named one by one (macOS's bash is 3.2: no `local` array)
+            local page=2
+            pages="$RUNNER_TEMP/jobs1.json"
+            while [ $(( (page - 1) * 50 )) -lt "$total" ] && [ "$page" -le 6 ]; do
+              gh api "$url&page=$page" > "$RUNNER_TEMP/jobs$page.json" || return 1
+              pages="$pages $RUNNER_TEMP/jobs$page.json"
+              page=$((page + 1))
+            done
+            # shellcheck disable=SC2086  # the runner's temp path holds no space on any of its runners
+            jq -s '{jobs: (map(.jobs) | add)}' $pages > "$RUNNER_TEMP/jobs.json" || return 1
           }
           start=$(date +%s)
           failures=0
@@ -664,6 +669,20 @@ jobs:
                 git show FETCH_HEAD:tools/ci/nightly_known_red.txt > "$RUNNER_TEMP/main_known_red.txt"
                 list="$RUNNER_TEMP/main_known_red.txt"
                 extra=(--remote_download_minimal)
+              fi
+              # THE NIGHT'S BUILD FIRST, FROM THE CACHE (2026-12-09, the nightly fills the cache): the night's tests read no
+              # cached result (test:nightly --noremote_accept_cached, .bazelrc), a flag of the whole command, so a `bazel
+              # test` alone would build every action again on this runner. Built here first, with the same flags and in the
+              # same Bazel server, the test command below finds the build done and runs only the tests, afresh, uploading
+              # their results (the spike of 2026-12-09, docs/records/ci-clean-sheet-2026-12-07/NIGHTLY-FIXES-2026-12-09.md).
+              # A target that does not build fails its tests below, where it is judged: this build's exit is shown, not
+              # judged, and its output kept apart from the test's ($BAZEL_OUT, which the judging reads).
+              if [ "$NIGHTLY" = true ]; then
+                set +e
+                # shellcheck disable=SC2086
+                BAZEL_OUT="$RUNNER_TEMP/build.out" tools/ci/bazel-retry.sh build "${tflags[@]}" --skip_incompatible_explicit_targets --keep_going $targets
+                echo "the night's build of this job's targets exited $?; its tests run next"
+                set -e
               fi
               set +e
               # shellcheck disable=SC2086

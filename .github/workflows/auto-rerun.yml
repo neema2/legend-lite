@@ -4,15 +4,31 @@
 # failed jobs once. Anything else -- a test's failure, a build error, one job of several unexplained -- is left red for
 # a person. The re-run is the run's second attempt, so it never loops; a test's own flakiness is not here (Bazel's
 # --flaky_test_attempts=2, reported FLAKY).
+#
+# IT HAD NEVER READ A LOG (found 2026-12-09): every run since the landing audit's change of 2026-12-08 said "log not
+# read" for every failed job and re-ran nothing, the night's two infrastructure failures included; the error was thrown
+# away. Reading a job's log works with a person's token, and GitHub documents Actions: read as enough, which this job
+# holds (actions: write includes it), so the cause is not known yet: the error is now printed, and a run by hand judges
+# a given run without re-running it (dry_run), which is how this is tested on a real red run.
 name: auto-rerun
 on:
   workflow_run:
     workflows: [gates, nightly]
     types: [completed]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "The gates or nightly run to judge (its latest attempt)"
+        required: true
+        type: string
+      dry_run:
+        description: "Judge only: say what would be re-run, and re-run nothing"
+        default: true
+        type: boolean
 
 jobs:
   rerun:
-    if: ${{ github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt == 1 }}
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt == 1) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -21,23 +37,39 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          RUN: ${{ github.event.workflow_run.id }}
+          RUN: ${{ github.event.workflow_run.id || inputs.run_id }}
+          DRY: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
         run: |
           set -euo pipefail
+          case "$RUN" in ''|*[!0-9]*) echo "::error ::not a run id: $RUN"; exit 1 ;; esac
+          # every API read three times, its error shown (2026-12-09: a 502 from GitHub's API lost the night's verdict,
+          # and a hidden error hid why no log was ever read)
+          api() {
+            for _ in 1 2 3; do
+              if gh api "$@" 2> gh.err; then return 0; fi
+              sleep 5
+            done
+            return 1
+          }
           # the infrastructure signatures (PLAN.md 1.3's causes): a runner lost or never acquired, a download that
           # failed (on Bazel's own ERROR: line, so a test that prints the words is not one), Bazel's own infrastructure
           # exits, a step stopped by its timeout, a late shard that could not read the build stage. A message the
           # workflow raises is matched on its "##[error]" line: the step's script, which the log prints, holds the words too.
-          sig='The runner has received a shutdown signal|lost communication with the server|The job was not acquired by Runner|The hosted runner encountered an error|ERROR: .*(Error downloading|Failed to fetch|An error occurred during the fetch of repository)|exit code 3[6-9]\b|exited with code 3[6-9]\b|The action .* has timed out after|has exceeded the maximum execution time|##\[error\]the build stage could not be read'
+          # Bazel's infrastructure exits are 32 and 34 (the remote cache unreachable) and 36 to 39 (tools/ci/bazel-retry.sh
+          # names each; 32 and 34 since 2026-12-09, when a runner that could not reach BuildBuddy failed the night with 34)
+          sig='The runner has received a shutdown signal|lost communication with the server|The job was not acquired by Runner|The hosted runner encountered an error|ERROR: .*(Error downloading|Failed to fetch|An error occurred during the fetch of repository)|exit code 3[246-9]\b|exited with code 3[246-9]\b|The action .* has timed out after|has exceeded the maximum execution time|##\[error\]the build stage could not be read'
           # a late shard that failed BECAUSE the build stage did (gates-run.yml's wait, tools/ci/stage_wait.py) says
           # nothing of its own, like the aggregators: the stage's own failed job is judged, and a re-run of the failed
           # jobs runs the shard again with it
           consequence='##\[error\]the build stage (did not succeed|.s matrix did not succeed)'
           timeout='The action .* has timed out after|has exceeded the maximum execution time'
           : > failed.txt
-          for page in 1 2 3; do
-            gh api "repos/$REPO/actions/runs/$RUN/jobs?per_page=100&page=$page" \
-              --jq '.jobs[] | select(.conclusion == "failure" or .conclusion == "timed_out") | [.id, .name] | @tsv' >> failed.txt
+          # fifty a page, six pages (2026-12-09: a page of a hundred of a nightly's jobs answered 502, every time)
+          for page in 1 2 3 4 5 6; do
+            if ! api "repos/$REPO/actions/runs/$RUN/jobs?per_page=50&page=$page" \
+                --jq '.jobs[] | select(.conclusion == "failure" or .conclusion == "timed_out") | [.id, .name] | @tsv' >> failed.txt; then
+              echo "::error ::the jobs of run $RUN could not be read: $(head -c 300 gh.err)"; exit 1
+            fi
           done
           # the aggregators fail BECAUSE another job failed: they say nothing of their own (the nightly's report job writes
           # the verdict, and fails only with a job of its own failing to read: left to the jobs, as the aggregators)
@@ -47,8 +79,8 @@ jobs:
           while IFS=$'\t' read -r id name; do
             # the log to a file first: grep -q on gh's pipe ends it early, and pipefail read gh's SIGPIPE as a failure
             # (the landing audit, 2026-12-08); a log that cannot be read is left for a person
-            if ! gh api "repos/$REPO/actions/jobs/$id/logs" > job.log 2>/dev/null; then
-              echo "log not read (left for a person): $name"; other=$((other + 1))
+            if ! api "repos/$REPO/actions/jobs/$id/logs" > job.log; then
+              echo "log not read (left for a person): $name -- $(head -c 300 gh.err | tr '\n' ' ')"; other=$((other + 1))
             elif grep -qE "$consequence" job.log; then
               echo "a consequence of the build stage: $name"; after=$((after + 1))
             elif [[ "$name" == cloud* ]] && grep -qE "$timeout" job.log; then
@@ -65,7 +97,9 @@ jobs:
             echo "### auto-rerun of run $RUN"
             echo "infrastructure failures: $infra; other failures: $other; failed because the build stage did: $after"
           } >> "$GITHUB_STEP_SUMMARY"
-          if [ "$other" -eq 0 ] && [ "$infra" -gt 0 ]; then
+          if [ "$other" -eq 0 ] && [ "$infra" -gt 0 ] && [ "$DRY" = true ]; then
+            echo "::notice ::dry run: every failure is infrastructure, so the failed jobs of run $RUN would be re-run once"
+          elif [ "$other" -eq 0 ] && [ "$infra" -gt 0 ]; then
             echo "::notice ::every failure is infrastructure: re-running the failed jobs of run $RUN once"
             gh api -X POST "repos/$REPO/actions/runs/$RUN/rerun-failed-jobs"
           else

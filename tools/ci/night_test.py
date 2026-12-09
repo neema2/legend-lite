@@ -44,10 +44,32 @@ class Report(unittest.TestCase):
         fams = self.v([job("windows-early / shard-03: core 2 (windows)", "failure")], {("windows", "shard-03"): ["BUILD"]})
         self.assertTrue(fams["windows"]["whole"])
 
-    def test_a_stage_job_without_a_list_makes_the_platform_whole_and_names_its_builds(self):
+    def test_a_stage_job_that_died_gives_its_builds_not_the_platform(self):
+        # 2026-12-09: a stage job's late shards run all the same and build what it did not; until then this made the
+        # platform whole
         fams = self.v([job("macos-build / image_engine (macos)", "failure")])
-        self.assertTrue(fams["macos"]["whole"])
-        self.assertEqual(["//native:engine"], fams["macos"]["builds"])
+        self.assertEqual((True, False, ["//native:engine"]), (fams["macos"]["red"], fams["macos"]["whole"], fams["macos"]["builds"]))
+        out, reds, _ = night_plan.plan({"families": fams})
+        self.assertEqual((False, ([], ["//native:engine"])), (out["macos"], reds["macos"]))
+
+    def test_a_shard_that_died_gives_its_tests_not_the_platform(self):
+        # 2026-12-09: an arm runner shut down mid-shard (no list), and the night sent all of Linux arm to every PR
+        fams = self.v([job("linux-arm / shard-03: core 2 (linux-arm)", "failure")],
+                      needs=dict(GREEN_NEEDS, **{"linux-arm": {"result": "failure"}}))
+        self.assertEqual((True, False, ["//core:a_test", "//core:b_test"]),
+                         (fams["linux-arm"]["red"], fams["linux-arm"]["whole"], fams["linux-arm"]["tests"]))
+        out, reds, _ = night_plan.plan({"families": fams})
+        self.assertEqual((False, (["//core:a_test", "//core:b_test"], [])), (out["linux-arm"], reds["linux-arm"]))
+
+    def test_a_linux_x86_shard_that_died_joins_its_tests_on_the_linux_job(self):
+        fams = self.v([job("linux / shard-03: core 2 (linux)", "failure")])
+        _, reds, _ = night_plan.plan({"families": fams})
+        self.assertEqual((["//core:a_test", "//core:b_test"], []), reds["linux"])
+
+    def test_a_listed_build_failure_still_makes_the_platform_whole(self):
+        fams = self.v([job("linux-arm / shard-03: core 2 (linux-arm)", "failure")], {("linux-arm", "shard-03"): ["BUILD"]})
+        out, _, _ = night_plan.plan({"families": fams})
+        self.assertTrue(fams["linux-arm"]["whole"] and out["linux-arm"])
 
     def test_the_matrix_failing_makes_the_platform_whole(self):
         fams = self.v([job("linux-arm / lane matrix", "failure")])
@@ -199,7 +221,7 @@ class KnownRed(unittest.TestCase):
             for name, verdict in (("2026-12-08T064100Z-2", "older"), ("2026-12-09T064100Z-1", "newer")):
                 os.makedirs(os.path.join(d, name))
                 with open(os.path.join(d, name, "night-verdict.json"), "w") as f:
-                    json.dump({"scope": "all", "complete": True, "known": {"//a:x": verdict}}, f)
+                    json.dump({"night": True, "scope": "all", "complete": True, "known": {"//a:x": verdict}}, f)
             self.assertEqual([{"//a:x": "newer"}, {"//a:x": "older"}], night_report.read_history(d))
 
     def test_an_incomplete_night_is_no_history(self):
@@ -207,8 +229,52 @@ class KnownRed(unittest.TestCase):
             for name, complete in (("2026-12-09T064100Z-1", False), ("2026-12-08T064100Z-2", True)):
                 os.makedirs(os.path.join(d, name))
                 with open(os.path.join(d, name, "night-verdict.json"), "w") as f:
-                    json.dump({"scope": "all", "complete": complete, "known": {"//a:x": "passed"}}, f)
+                    json.dump({"night": True, "scope": "all", "complete": complete, "known": {"//a:x": "passed"}}, f)
             self.assertEqual([{"//a:x": "passed"}], night_report.read_history(d))
+
+    def test_a_run_by_hand_is_no_history(self):
+        # 2026-12-09: only a night counts (a scheduled run, or the clock's); a verdict from before the field is no night
+        with tempfile.TemporaryDirectory() as d:
+            for name, extra in (("2026-12-09T170000Z-3", {"night": False}), ("2026-12-09T120000Z-2", {}),
+                                ("2026-12-08T064100Z-1", {"night": True})):
+                os.makedirs(os.path.join(d, name))
+                with open(os.path.join(d, name, "night-verdict.json"), "w") as f:
+                    json.dump(dict(extra, scope="all", complete=True, known={"//a:x": name}), f)
+            self.assertEqual([{"//a:x": "2026-12-08T064100Z-1"}], night_report.read_history(d))
+
+    def test_only_a_night_lets_an_entry_leave(self):
+        # three passing nights before, and tonight a pass: a night lets it leave, a run by hand never does
+        with tempfile.TemporaryDirectory() as d:
+            hist = os.path.join(d, "history")
+            for i in (1, 2):
+                os.makedirs(os.path.join(hist, "2026-12-0%dT064100Z-%d" % (i, i)))
+                with open(os.path.join(hist, "2026-12-0%dT064100Z-%d" % (i, i), "night-verdict.json"), "w") as f:
+                    json.dump({"night": True, "scope": "all", "complete": True, "known": {"//a:x": "passed"}}, f)
+            failed = os.path.join(d, "failed")
+            os.makedirs(os.path.join(failed, "known=linux=shard-03"))
+            with open(os.path.join(failed, "known=linux=shard-03", "known.txt"), "w") as f:
+                f.write("//a:x\tpassed\n")
+            paths = {}
+            for name, content in (("jobs.json", []), ("needs.json", GREEN_NEEDS), ("shards.json", dict(SHARDS)),
+                                  ("builds.json", BUILDS)):
+                paths[name] = os.path.join(d, name)
+                with open(paths[name], "w") as f:
+                    json.dump(content, f)
+            for night, expected in (("true", ["//a:x"]), ("false", [])):
+                out = os.path.join(d, "verdict-%s.json" % night)
+                env = dict(os.environ, NIGHT_HISTORY=hist, NIGHT=night)
+                old = os.environ.copy()
+                os.environ.clear()
+                os.environ.update(env)
+                try:
+                    night_report.main([paths["jobs.json"], paths["needs.json"], failed, paths["shards.json"],
+                                       paths["builds.json"], out, "9", "abc", "all"])
+                finally:
+                    os.environ.clear()
+                    os.environ.update(old)
+                with open(out) as f:
+                    v = json.load(f)
+                self.assertEqual((night == "true", expected), (v["night"], v["known_leave"]))
 
     def test_tonights_results_are_read_by_entry_failed_wins(self):
         with tempfile.TemporaryDirectory() as d:

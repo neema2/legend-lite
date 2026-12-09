@@ -10,14 +10,17 @@ the red targets not on the known-red list, or `BUILD`). Writes the verdict gate.
     {"red": bool, "whole": bool, "tests": [...], "builds": [...], "jobs": [...]}
 
 A family is a platform's callers (linux, linux-arm, macos, windows: `<p>-build`, `<p>-early`, `<p>`; Linux x86's also
-`linux-extra-early` and `linux-extra`, the night's extra lanes, NIGHTLY-DESIGN.md §9.5) or the cloud (`cloud`). A red job with a list gives its targets. A red job without one (a
-build or analysis error, a stage job, a job that died, the matrix itself) makes a platform family WHOLE (the user's
-ruling: the whole platform only if the night failed to build); a job without one makes its family whole. A red
+`linux-extra-early` and `linux-extra`, the night's extra lanes, NIGHTLY-DESIGN.md §9.5) or the cloud (`cloud`). A red job with a list gives its targets. A red job
+that died before judging (no list at all) gives its own targets: a shard's tests, a stage job's builds (2026-12-09; a
+Linux extra job's, which a PR does not run, go to the issue alone). A build error (BUILD in a list) or a job of no
+known key (the matrix itself) makes a platform family WHOLE (the user's ruling: the whole platform only if the night
+failed to build). A red
 caller with no red job of its own (cancelled or failed before its matrix) makes its family whole; a skipped one is a
-trial's choice of platforms (in a whole night, a skipped caller's family is whole). A family's `builds` are kept for
-the record: a stage job with no list makes its platform whole, whose builds the plan does not run alone. The verdict records the night's scope (`all`,
-or the one part a trial ran), and gate.yml's plan job reads only a whole night's. Prints the summary
-table (markdown) on stdout.
+trial's choice of platforms (in a whole night, a skipped caller's family is whole). A family's `builds` are the build
+targets a PR's job of that platform builds. The verdict records the night's scope (`all`, or the one part a trial ran),
+which gate.yml's plan job reads only when whole, and whether the run was a night (`night`: a scheduled run, or one the
+nightly's clock started; 2026-12-09), which the known-red list's history counts alone. Prints the summary table
+(markdown) on stdout.
 """
 
 import json
@@ -89,8 +92,19 @@ def verdict(jobs, needs, failed, shards, builds, scope="all"):
             f["tests"] += listed
             continue
         own = job_targets(key, shards.get(platform, shards.get("linux", {})) if "linux" in shards else shards, builds)
-        # no list: a platform joins whole (Linux x86's: the issue alone -- an extra shard holds known-red members and
-        # hour-long measures, which a PR's job would run with no known-red list; the audit of 2026-12-08, MUST-FIX 2)
+        # A JOB THAT DIED (no list at all: a runner shut down, a step's timeout, an infrastructure exit after its retry)
+        # judged nothing: what it holds is untested, not red, so its own targets join -- a shard's tests, a stage job's
+        # builds -- and not its platform (2026-12-09: one arm runner shut down mid-shard, and the night sent all of Linux
+        # arm to every PR). A stage job's late shards run all the same since that day (nightly.yml), and build what it
+        # did not: a piece that does not build fails their tests, BUILD in their lists, below.
+        if listed is None and own is not None and not caller.startswith("linux-extra"):
+            f["tests"] += own[0]
+            f["builds"] += own[1]
+            continue
+        # a build that failed (BUILD in a list), a job of no known key (the matrix itself): a platform joins whole (the
+        # user's ruling: the whole platform only if the night failed to build). Linux x86's: the issue alone -- as an
+        # extra job that died: an extra shard holds known-red members and hour-long measures, which a PR's job would
+        # run with no known-red list (the audit of 2026-12-08, MUST-FIX 2)
         f["whole"] = True
         if own is not None:
             f["tests"] += own[0]
@@ -168,7 +182,9 @@ def judge_known(tonight, earlier):
 def read_history(root):
     """The nights before (their night-verdict.json, one folder a night, named so that a sort puts the newest first):
     each night's `known` map -- a whole night's only, and only a night every caller of which ran (`complete`; the
-    review of 2026-12-09: a night with a platform cancelled had counted as a passing night)."""
+    review of 2026-12-09: a night with a platform cancelled had counted as a passing night), and only a NIGHT (`night`:
+    a scheduled run or one the nightly's clock started, never a run by hand: the review of 2026-12-09; a verdict from
+    before the field is no night)."""
     out = []
     if not os.path.isdir(root):
         return out
@@ -177,7 +193,7 @@ def read_history(root):
         if os.path.exists(path):
             with open(path, encoding="utf-8") as f:
                 v = json.load(f)
-            if v.get("scope", "all") == "all" and v.get("complete") and "known" in v:
+            if v.get("night") is True and v.get("scope", "all") == "all" and v.get("complete") and "known" in v:
                 out.append(v["known"])
     return out
 
@@ -246,11 +262,14 @@ def main(argv):
     # skipped), so an entry's members all had their chance
     complete = scope == "all" and all(r.get("result") in ("success", "failure") for r in needs.values())
     leave, flaky = judge_known(known, read_history(os.environ.get("NIGHT_HISTORY", "")))
-    if not complete:
+    # a night, not a trial ($NIGHT: nightly.yml sets it for a scheduled run and for one its clock started); only a night
+    # may let an entry leave the list
+    night = os.environ.get("NIGHT") == "true"
+    if not complete or not night:
         leave = []
     with open(out, "w", encoding="utf-8") as f:
-        json.dump({"version": 1, "run": run, "sha": sha, "scope": scope, "complete": complete, "families": fams,
-                   "known": known,
+        json.dump({"version": 1, "run": run, "sha": sha, "scope": scope, "complete": complete, "night": night,
+                   "families": fams, "known": known,
                    "known_leave": leave, "known_flaky": flaky}, f, indent=1, sort_keys=True)
     sys.stdout.write(summary(fams, run, known, leave, flaky))
     return 0
