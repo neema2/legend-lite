@@ -389,7 +389,8 @@ jobs:
           # main, newest first by their folder's name, for the known-red list's three-nights rule. One that cannot be
           # read is left out: the rule then sees fewer nights and lets nothing leave.
           mkdir -p "$RUNNER_TEMP/history"
-          gh api "repos/$REPO/actions/workflows/nightly.yml/runs?branch=main&status=completed&per_page=8" \
+          # the scheduled nights only: a run by hand, whatever its scope, is no night (the review of 2026-12-09)
+          gh api "repos/$REPO/actions/workflows/nightly.yml/runs?branch=main&event=schedule&status=completed&per_page=8" \
             --jq ".workflow_runs[] | select(.id != $RUN) | [.created_at, .id] | @tsv" 2> /dev/null \
             | while IFS=$'\t' read -r created id; do
                 art=$(gh api "repos/$REPO/actions/runs/$id/artifacts?name=night-verdict" --jq '.artifacts | sort_by(.created_at) | last | .id // empty' 2> /dev/null) || continue

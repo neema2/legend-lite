@@ -665,7 +665,8 @@ jobs:
                 if [ "$qrc" -ne 0 ] && [ "$qrc" -ne 3 ]; then
                   cat "$RUNNER_TEMP/known_red.err"; echo "::error ::the known-red entry $entry could not be expanded (exit $qrc)"; exit 1
                 fi
-                sed "s#\$#\t$entry#" "$RUNNER_TEMP/members.txt" >> "$RUNNER_TEMP/known_red.txt"
+                # awk, not sed: macOS's sed writes a `\t` as a `t` (the review of 2026-12-09)
+                awk -v e="$entry" '{print $0 "\t" e}' "$RUNNER_TEMP/members.txt" >> "$RUNNER_TEMP/known_red.txt"
               done
               python3 -I tools/ci/nightly_verdict.py "$code" "$RUNNER_TEMP/bazel.out" "$RUNNER_TEMP/known_red.txt"
             fi

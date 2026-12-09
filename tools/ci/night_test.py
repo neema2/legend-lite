@@ -193,6 +193,14 @@ class KnownRed(unittest.TestCase):
         leave, _ = night_report.judge_known({"//a:x": "passed"}, [{}, {"//a:x": "passed"}, {"//a:x": "passed"}])
         self.assertEqual([], leave)
 
+    def test_an_incomplete_night_is_no_history(self):
+        with tempfile.TemporaryDirectory() as d:
+            for name, complete in (("2026-12-09T06:41:00Z-1", False), ("2026-12-08T06:41:00Z-2", True)):
+                os.makedirs(os.path.join(d, name))
+                with open(os.path.join(d, name, "night-verdict.json"), "w") as f:
+                    json.dump({"scope": "all", "complete": complete, "known": {"//a:x": "passed"}}, f)
+            self.assertEqual([{"//a:x": "passed"}], night_report.read_history(d))
+
     def test_tonights_results_are_read_by_entry_failed_wins(self):
         with tempfile.TemporaryDirectory() as d:
             for name, text in (("known=linux=shard-01", "//a:x\tpassed\n"), ("known=macos=shard-02", "//a:x\tfailed\n")):
@@ -207,14 +215,15 @@ class KnownRed(unittest.TestCase):
             with open(out, "w") as f:
                 f.write("//p:s_a   PASSED in 1.0s\n//p:s_b   FAILED in 2.0s\n")
             with open(lst, "w") as f:
-                f.write("# a note\n//p:s\n//p:s_a\t//p:s\n//p:s_b\t//p:s\n")
+                f.write("# a note\n//p:s\n//p:s_a\t//p:s\n//p:s_b\t//p:s\n//p:s_b\t//p:other\n")
             os.environ["KNOWN_OUT"] = known
             try:
                 rc = nightly_verdict.main(3, out, lst)
             finally:
                 del os.environ["KNOWN_OUT"]
             self.assertEqual(0, rc)
-            self.assertEqual("//p:s\tfailed\n", open(known).read())
+            # a member of two entries answers for both
+            self.assertEqual("//p:other\tfailed\n//p:s\tfailed\n", open(known).read())
 
 
 class Caps(unittest.TestCase):

@@ -167,7 +167,8 @@ def judge_known(tonight, earlier):
 
 def read_history(root):
     """The nights before (their night-verdict.json, one folder a night, named so that a sort puts the newest first):
-    each night's `known` map, a whole night's only."""
+    each night's `known` map -- a whole night's only, and only a night every caller of which ran (`complete`; the
+    review of 2026-12-09: a night with a platform cancelled had counted as a passing night)."""
     out = []
     if not os.path.isdir(root):
         return out
@@ -176,7 +177,7 @@ def read_history(root):
         if os.path.exists(path):
             with open(path, encoding="utf-8") as f:
                 v = json.load(f)
-            if v.get("scope", "all") == "all" and "known" in v:
+            if v.get("scope", "all") == "all" and v.get("complete") and "known" in v:
                 out.append(v["known"])
     return out
 
@@ -241,9 +242,15 @@ def main(argv):
     # the known-red list's results: tonight's (the artifacts beside the failed lists), judged with the nights before
     # ($NIGHT_HISTORY: the earlier verdicts the report job downloaded)
     known = read_known(failed_dir)
+    # a night counts toward the three only when every caller ran to its end (succeeded or failed: none cancelled or
+    # skipped), so an entry's members all had their chance
+    complete = scope == "all" and all(r.get("result") in ("success", "failure") for r in needs.values())
     leave, flaky = judge_known(known, read_history(os.environ.get("NIGHT_HISTORY", "")))
+    if not complete:
+        leave = []
     with open(out, "w", encoding="utf-8") as f:
-        json.dump({"version": 1, "run": run, "sha": sha, "scope": scope, "families": fams, "known": known,
+        json.dump({"version": 1, "run": run, "sha": sha, "scope": scope, "complete": complete, "families": fams,
+                   "known": known,
                    "known_leave": leave, "known_flaky": flaky}, f, indent=1, sort_keys=True)
     sys.stdout.write(summary(fams, run, known, leave, flaky))
     return 0
