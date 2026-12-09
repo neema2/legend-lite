@@ -112,6 +112,7 @@ code; format follows the door.
   Connection data (which database, its settings) is data the dialect reads, not a hook.
 - **A hook** is any interface, abstract class, function-typed field or parameter, or enum constant with behaviour, whose
   implementation differs by who is asking; a product "does nothing" object is a hook implementation, not its absence.
+  Every hook type belongs to exactly one of the places, named as one class.
   **A flag** is a boolean or enum value that code branches on; flags are allowed nowhere but inside the edition rows'
   one reader.
 - **The finish line is ZERO calls into a hook from outside its place, and zero flags.** NOT consolidated: fewer ifs, an
@@ -321,8 +322,9 @@ or SQL function names, or import a dialect.
 - A dialect writes SQL into ONE `SqlWriter`, each bound parameter at its `?`; a run-time parameter's placeholder is
   typed by its declared Pure type.
 - Never edit rendered SQL after it is written. Exec may do exactly three things beyond sending a plan's text: keyed
-  regions, planned branches, declared read-backs (`docs/TENET_CHARTER.md` A3). Proven by type: a session's statements
-  take a `PlannedSql`, never a `String`.
+  regions, planned branches, declared read-backs (`docs/TENET_CHARTER.md` A3). Proven by type `[ENFORCED]`: a session's
+  statements take a `PlannedSql`, never a `String` (`ArchitectureTest.onlyThePlansReadersMintPlannedSql`,
+  `aSessionsStatementsTakeNoText`).
 - Render methods are switch expressions with **no `default ->` arm**; a variant a dialect cannot express gets an arm
   that throws.
 
@@ -427,9 +429,9 @@ the #IQ corpus, the Postgres regression, the probes needing a corpus or an accou
 run by hand when the change can touch them.
 
 **The nightly** (`nightly.yml`) runs everything AFRESH on every platform, the heavy groups and the cloud: it finds
-flakes and drift, and is never a step of a landing. Its schedule (06:41 UTC, a 09:47 backup) is GitHub's cron, which has run
-this repository's schedules 9 to 21 hours late and has never started the nightly (2026-12-09): until a dispatch from a
-clock outside GitHub replaces it, a night is started by hand (`workflow_dispatch` on `main`, all platforms).
+flakes and drift, and is never a step of a landing. Its schedule (06:41 UTC, a 09:47 backup) is GitHub's cron, which
+has run this repository's schedules 9 to 21 hours late and has never started the nightly (2026-12-09): until a dispatch
+from a clock outside GitHub replaces it, a night is started by hand (`workflow_dispatch` on `main`, all platforms).
 
 **What judges a change** is the tests' answers (core, PCT, the relational corpus, the stress corpus) and the product's
 SQL size pins, which may only go down. SQL text staying the same is not a goal.
@@ -437,8 +439,8 @@ SQL size pins, which may only go down. SQL text staying the same is not a goal.
 **How a session works:**
 1. **The narrowest runner first.** A failure, local or CI's, is reproduced alone (its target, `--test_filter`,
    `corpus_one`); never a full regeneration to see one failure. No session runs `//gates:local`, the corpus or the
-   stress suites as a round: the draft PR does. The one exception is condition 1 of "Pushing to main" below, for the
-   rare direct push the user asked for.
+   stress suites as a round: the draft PR does. The one exception is condition 1 of a direct push to `main` ("Landing a
+   change", below), for the rare direct push the user asked for.
 2. **Probe, don't guess.** Where a fix depends on a shape you have not seen (a typed tree, a plan, a SQL text), print
    it once with a temporary debug line in the Bazel tree (never committed) and the narrow runner, then write the fix.
 3. **Read the whole round before fixing anything.** Every failure of a CI run is read and grouped first; the fixes are
@@ -478,7 +480,9 @@ The rules of the former "Pushing to main", in one order; its text as written is
   170-commit landing went straight to `main`, turned 15 CI lanes red, and was reverted and reset). A ratified plan that
   names a landing is not the go. A revert, a reset or a force push of `main` is likewise the user's call, never a
   session's own.
-- **A direct push to `main`**, for one small change the user asked to land (decision D17's fast loop), needs all of:
+- **A direct push to `main`**, for one small change the user asked to land (decision D17's fast loop), needs all of
+  the following. `main`'s ruleset lets the repository owner push, and sessions run as the owner, so these are kept by
+  convention, not by GitHub:
   1. **The local gate is green.** Rebase onto the latest `origin/main`, then
      `bazel test --lockfile_mode=error //gates:local`; say so in the commit message ("local gate: //gates:local green").
   2. *(Retired 2026-12-07, kept so the numbering holds: the CODEOWNERS path for Windows-sensitive changes. The Windows
