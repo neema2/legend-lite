@@ -1,0 +1,134 @@
+{
+ "compare": {
+  "base": "d8c749b7e1e5048d57283a6137a765cd38653c6d",
+  "commits": [
+   {
+    "parents": [
+     "d8c749b7e1e5048d57283a6137a765cd38653c6d"
+    ],
+    "sha": "a8c82d4a997a00f2a776adf09b594b1dae910f22"
+   },
+   {
+    "parents": [
+     "a8c82d4a997a00f2a776adf09b594b1dae910f22"
+    ],
+    "sha": "7f4440f03e4a6bbceb75751fda2c4f90b74ba8a8"
+   },
+   {
+    "parents": [
+     "d8c749b7e1e5048d57283a6137a765cd38653c6d",
+     "7f4440f03e4a6bbceb75751fda2c4f90b74ba8a8"
+    ],
+    "sha": "af761b6c15704eae4006920a5121dd9e108071c3"
+   },
+   {
+    "parents": [
+     "af761b6c15704eae4006920a5121dd9e108071c3"
+    ],
+    "sha": "8f2ab700ad1143a6f6cdeffee8e361e11ca16a9f"
+   },
+   {
+    "parents": [
+     "8f2ab700ad1143a6f6cdeffee8e361e11ca16a9f"
+    ],
+    "sha": "716e6a5543d2539d771a6b46a30edb72af928d3e"
+   },
+   {
+    "parents": [
+     "af761b6c15704eae4006920a5121dd9e108071c3",
+     "716e6a5543d2539d771a6b46a30edb72af928d3e"
+    ],
+    "sha": "e1bd6659a6209bb42caa428f12d86788cb2b5a3b"
+   }
+  ],
+  "head": "e1bd6659a6209bb42caa428f12d86788cb2b5a3b",
+  "status": "ahead",
+  "total_commits": 6
+ },
+ "pulls": {
+  "716e6a5543d2539d771a6b46a30edb72af928d3e": [
+   {
+    "base": {
+     "ref": "main",
+     "repo": {
+      "id": 1136484595
+     }
+    },
+    "merge_commit_sha": "e1bd6659a6209bb42caa428f12d86788cb2b5a3b",
+    "merged_at": "2026-12-09T17:11:30Z",
+    "number": 173,
+    "state": "closed"
+   }
+  ],
+  "7f4440f03e4a6bbceb75751fda2c4f90b74ba8a8": [
+   {
+    "base": {
+     "ref": "main",
+     "repo": {
+      "id": 1136484595
+     }
+    },
+    "merge_commit_sha": "af761b6c15704eae4006920a5121dd9e108071c3",
+    "merged_at": "2026-12-09T15:53:01Z",
+    "number": 172,
+    "state": "closed"
+   }
+  ],
+  "8f2ab700ad1143a6f6cdeffee8e361e11ca16a9f": [
+   {
+    "base": {
+     "ref": "main",
+     "repo": {
+      "id": 1136484595
+     }
+    },
+    "merge_commit_sha": "e1bd6659a6209bb42caa428f12d86788cb2b5a3b",
+    "merged_at": "2026-12-09T17:11:30Z",
+    "number": 173,
+    "state": "closed"
+   }
+  ],
+  "a8c82d4a997a00f2a776adf09b594b1dae910f22": [
+   {
+    "base": {
+     "ref": "main",
+     "repo": {
+      "id": 1136484595
+     }
+    },
+    "merge_commit_sha": "af761b6c15704eae4006920a5121dd9e108071c3",
+    "merged_at": "2026-12-09T15:53:01Z",
+    "number": 172,
+    "state": "closed"
+   }
+  ],
+  "af761b6c15704eae4006920a5121dd9e108071c3": [
+   {
+    "base": {
+     "ref": "main",
+     "repo": {
+      "id": 1136484595
+     }
+    },
+    "merge_commit_sha": "af761b6c15704eae4006920a5121dd9e108071c3",
+    "merged_at": "2026-12-09T15:53:01Z",
+    "number": 172,
+    "state": "closed"
+   }
+  ],
+  "e1bd6659a6209bb42caa428f12d86788cb2b5a3b": [
+   {
+    "base": {
+     "ref": "main",
+     "repo": {
+      "id": 1136484595
+     }
+    },
+    "merge_commit_sha": "e1bd6659a6209bb42caa428f12d86788cb2b5a3b",
+    "merged_at": "2026-12-09T17:11:30Z",
+    "number": 173,
+    "state": "closed"
+   }
+  ]
+ }
+}

@@ -40,12 +40,21 @@ if [ "$1" = --bigquery ]; then
       "https://secretsmanager.${REGION}.amazonaws.com/" -o "$RAW"
   python3 -I - "$RAW" "$DIR" "$DATASET" <<'PY'
 import json, sys, os
+def mask(*values):
+    # IN CI, EACH SECRET MASKED IN THE LOGS (the simple nightly's security review, 2026-12-09): a test that prints its
+    # connection would otherwise show it in a public repository's log. Each line of a key, for a key of many lines.
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        for v in values:
+            for line in str(v).splitlines():
+                if len(line.strip()) >= 8 and not line.startswith("-----"):
+                    print("::add-mask::" + line.strip())
 raw, d, dataset = sys.argv[1], sys.argv[2], sys.argv[3]
 outer = json.load(open(raw))
 s = json.loads(outer["SecretString"])
 print("secret keys:", sorted(s))
 sa = s["service_account_json"]
 sa = json.loads(sa) if isinstance(sa, str) else sa
+mask(sa.get("private_key", ""), sa.get("private_key_id", ""))
 print("service account keys:", sorted(sa))
 key = os.path.join(d, "bigquery-sa.json")
 with os.fdopen(os.open(key, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as f: json.dump(sa, f)
@@ -74,9 +83,18 @@ if [ "$1" = --snowflake ]; then
     --data "{\"SecretId\":\"${SECRET_ID}\"}" "https://secretsmanager.${REGION}.amazonaws.com/" -o "$tmp/resp.json"
   python3 -I - "$tmp/resp.json" "$OUT" <<'PY'
 import json, sys, os, textwrap
+def mask(*values):
+    # IN CI, EACH SECRET MASKED IN THE LOGS (the simple nightly's security review, 2026-12-09): a test that prints its
+    # connection would otherwise show it in a public repository's log. Each line of a key, for a key of many lines.
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        for v in values:
+            for line in str(v).splitlines():
+                if len(line.strip()) >= 8 and not line.startswith("-----"):
+                    print("::add-mask::" + line.strip())
 resp, out = sys.argv[1], sys.argv[2]
 secret = json.loads(json.load(open(resp))["SecretString"])
 print("secret keys:", sorted(secret))
+mask(secret["private_key_encryption_password"], "\n".join(textwrap.wrap("".join(secret["encrypted_private_key"].split()), 64)))
 key = "".join(secret["encrypted_private_key"].split())
 if "BEGIN" not in key:
     key = "-----BEGIN ENCRYPTED PRIVATE KEY-----\n" + "\n".join(textwrap.wrap(key, 64)) + "\n-----END ENCRYPTED PRIVATE KEY-----\n"
@@ -116,10 +134,19 @@ if [ "$code" != 200 ]; then
 fi
 python3 -I - "$OUT" "$HOME/.legendlite/cloud-pct.properties" "$HOST" "$HTTP_PATH" <<'PY'
 import json, sys, os
+def mask(*values):
+    # IN CI, EACH SECRET MASKED IN THE LOGS (the simple nightly's security review, 2026-12-09): a test that prints its
+    # connection would otherwise show it in a public repository's log. Each line of a key, for a key of many lines.
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        for v in values:
+            for line in str(v).splitlines():
+                if len(line.strip()) >= 8 and not line.startswith("-----"):
+                    print("::add-mask::" + line.strip())
 src, dst, host, path = sys.argv[1:5]
 secret = json.loads(json.load(open(src))["SecretString"])
 print("secret keys:", sorted(secret))
 token = secret["integration_test.apitoken"]
+mask(token)
 def esc(v): return v.replace("\\", "\\\\").replace(":", "\\:").replace("=", "\\=")
 lines = [
   f"databricks.url=jdbc:databricks://{host}:443/default;transportMode=http;ssl=1;AuthMech=3;httpPath={path}",

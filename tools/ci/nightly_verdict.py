@@ -8,12 +8,13 @@ exits 0 when every failure is listed. Names the listed targets that passed, so t
 
 With $FAILED_OUT set (the nightly redesign, 2026-12-08; docs/records/ci-clean-sheet-2026-12-07/NIGHTLY-DESIGN.md §2.3),
 it also writes there what made the job red: the failed targets not on the list, one a line, or the one line `BUILD`
-when Bazel failed with none named. tools/ci/night_report.py reads every job's file into the night's verdict, which
-gate.yml's plan job reads to put a red night's targets on the PRs.
+when Bazel failed with none named -- but nothing when Bazel's exit was an infrastructure one (2026-12-09): the job is
+red and judged nothing, which the night's report reads as a job with no result. tools/ci/night_report.py reads every
+job's file into the night's report (the simple nightly, 2026-12-09: no PR reads it).
 
-With $KNOWN_OUT set (2026-12-09, the user: a single pass is not a fix), it writes there how each known-red target this
-job ran did, `<target><TAB>passed|failed`, one a line. The night's report gathers them, and with the nights before it
-says which have passed three nights in a row (they can leave the list) and which flip (FLAKY).
+With $KNOWN_OUT set (2026-12-09), it writes there how each known-red entry this job ran did, `<entry><TAB>passed|failed`,
+one a line. The night's report names an entry that passed as ready to come off the list; a person takes it off (the
+user, 2026-12-09: "go on and come off are both human").
 """
 
 import os
@@ -23,6 +24,10 @@ import sys
 
 BAD = re.compile(r"^(//\S+|@\S+)\s+.*\b(FAILED|TIMEOUT|NO STATUS|INCOMPLETE|FAILED TO BUILD)\b")
 PASSED = re.compile(r"^(//\S+|@\S+)\s+.*\bPASSED\b")
+# Bazel 9.2.0's infrastructure exits (its ExitCode; tools/ci/bazel-retry.sh retries each once): the remote cache
+# unreachable (32, 34), a local environmental issue (36), Bazel's internal error (37), publishing results (38), a remote
+# cache blob lost (39)
+INFRASTRUCTURE = (32, 34, 36, 37, 38, 39)
 
 
 def main(code, out_path, list_path):
@@ -48,7 +53,7 @@ def main(code, out_path, list_path):
     for t in sorted(failed & known):
         print("::warning ::known red (tools/ci/nightly_known_red.txt): %s" % t)
     for t in sorted(passed & known):
-        print("::notice ::%s passed tonight (it leaves tools/ci/nightly_known_red.txt after three nights in a row)" % t)
+        print("::notice ::%s passed tonight: ready to come off tools/ci/nightly_known_red.txt" % t)
     known_out = os.environ.get("KNOWN_OUT")
     if known_out:
         with open(known_out, "w", encoding="utf-8") as f:
@@ -63,7 +68,16 @@ def main(code, out_path, list_path):
     for t in new:
         print("::error ::%s failed and is not on the known-red list" % t)
     red = new
-    if not new and code not in (0, 3) and not failed:
+    died = False
+    if code in INFRASTRUCTURE:
+        # AN INFRASTRUCTURE EXIT IS NO VERDICT (2026-12-09): Bazel could not reach the remote cache, or broke down itself,
+        # after tools/ci/bazel-retry.sh's second try -- before naming any test, or part-way, the rest NO STATUS (a job
+        # whose named tests were known reds read GREEN until then). The job did not finish: it is red, exits as Bazel
+        # did, and writes no list, whatever it had named. The message is one of tools/ci/rerun.py's signatures.
+        print("::error ::bazel exited %d, an infrastructure failure: the job did not finish, and names no test" % code)
+        died = True
+        red = []
+    elif not new and code not in (0, 3) and not failed:
         print("::error ::bazel exited %d with no failed test named (a build or analysis error)" % code)
         red = ["BUILD"]
     elif not new and code == 3 and not failed:
@@ -73,7 +87,8 @@ def main(code, out_path, list_path):
     if out and red:
         with open(out, "w", encoding="utf-8") as f:
             f.write("".join(t + "\n" for t in red))
-    return 1 if red else 0
+    # a job that died exits as Bazel did: an infrastructure exit, which tools/ci/rerun.py knows
+    return code if died else 1 if red else 0
 
 
 if __name__ == "__main__":

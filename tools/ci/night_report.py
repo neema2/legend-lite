@@ -1,260 +1,224 @@
-"""THE NIGHT'S VERDICT (the nightly redesign, 2026-12-08; docs/records/ci-clean-sheet-2026-12-07/NIGHTLY-DESIGN.md §2.3
-and §4.1; the user: "Only the failed targets", and the same for the heavy and Linux x86 reds).
+"""THE NIGHT'S REPORT (the simple nightly, 2026-12-09; docs/records/ci-clean-sheet-2026-12-07/NIGHTLY-SIMPLE.md).
 
-    python3 night_report.py <jobs.json> <needs.json> <failed dir> <shards.json> <builds.json> <verdict out> [<run> <sha>]
+    python3 night_report.py <results dir> <out dir>
 
-Reads the night's jobs (the run's jobs as the API lists them: name, conclusion), its callers' results (`needs`), and
-each test job's failed-targets file (gates-run.yml's artifact `failed=<platform>=<key>`, written by nightly_verdict.py:
-the red targets not on the known-red list, or `BUILD`). Writes the verdict gate.yml's plan job reads, one entry a family:
+Run by nightly.yml's report job, in the night's own run. Reads:
+- the run's jobs (this attempt's, from GitHub's API: their names and results);
+- each test job's results, gates-run.yml's artifacts `failed=<platform>=<key>` (the failed tests not on the known-red
+  list, written by nightly_verdict.py) and `known=<platform>=<key>` (how each listed entry did), downloaded into
+  <results dir>;
+- the previous night's report (nights.py says which run is a night), for "new tonight" and "still red".
 
-    {"red": bool, "whole": bool, "tests": [...], "builds": [...], "jobs": [...]}
+Writes <out dir>/night-report.json (the next night reads it) and <out dir>/summary.md (the run's summary, and the text
+the night's issue gets). Nothing here decides what a PR runs: PRs never read the night.
 
-A family is a platform's callers (linux, linux-arm, macos, windows: `<p>-build`, `<p>-early`, `<p>`; Linux x86's also
-`linux-extra-early` and `linux-extra`, the night's extra lanes, NIGHTLY-DESIGN.md §9.5) or the cloud (`cloud`). A red job with a list gives its targets. A red job without one (a
-build or analysis error, a stage job, a job that died, the matrix itself) makes a platform family WHOLE (the user's
-ruling: the whole platform only if the night failed to build); a job without one makes its family whole. A red
-caller with no red job of its own (cancelled or failed before its matrix) makes its family whole; a skipped one is a
-trial's choice of platforms (in a whole night, a skipped caller's family is whole). A family's `builds` are kept for
-the record: a stage job with no list makes its platform whole, whose builds the plan does not run alone. The verdict records the night's scope (`all`,
-or the one part a trial ran), and gate.yml's plan job reads only a whole night's. Prints the summary
-table (markdown) on stdout.
+What it says, per family (linux, linux-arm, macos, windows, and the cloud apart):
+- the failed tests not on the known-red list, each new tonight or still red (not told apart when the previous night's
+  report cannot be read);
+- the red jobs that named no failed test: "no result" (the job died, or its matrix never ran its jobs) or "no test
+  named" (a build error, a check after its tests);
+- the known-red entries: failing still, or passed tonight and so ready to come off the list (a person takes the line
+  off); only on a night where every job gave its result (fail closed: an entry whose job died has not passed).
+`to_do` is whether a person has anything to do: the night's issue stays open while it is true.
+
+Environment: GH_TOKEN, GITHUB_REPOSITORY, GITHUB_REPOSITORY_ID, RUN (this run's id), ATTEMPT, NIGHT (true for a night,
+false for a trial), SCOPE (the dispatch's platforms). The run's commit and start are read from the API.
 """
 
+import io
 import json
 import os
+import re
 import sys
+import zipfile
 
-PLATFORMS = ("linux", "linux-arm", "macos", "windows")
-FAMILIES = PLATFORMS + ("cloud",)
-BAD = ("failure", "timed_out", "cancelled", "startup_failure", "action_required")
-# the jobs of the nightly itself, not of a family
-OWN = ("when", "nightly report", "nightly green")
+import gh as github
+import nights
+
+VERSION = 3
+FAMILIES = ("linux", "linux-arm", "macos", "windows", "cloud")
+RED = ("failure", "timed_out", "cancelled", "startup_failure", "action_required")
+# a Bazel label as the shard maps and Bazel's summary write them: nothing else reaches the issue or a comment
+LABEL = re.compile(r"^//[A-Za-z0-9_./+-]*:[A-Za-z0-9_./+=,@~-]+$")
+REPORT = "night-report.json"
+MAX_LISTED = 100
 
 
-def family_of(caller):
+def parse_job(name):
+    """'macos-early / shard-03: core 38, ... (macos)' -> ('macos-early', 'shard-03', 'macos'); None for a job of the
+    nightly's own (no caller)."""
+    if " / " not in name:
+        return None
+    caller, rest = (s.strip() for s in name.split(" / ", 1))
+    platform = None
+    m = re.search(r"\(([a-z-]+)\)$", rest)
+    if m:
+        platform, rest = m.group(1), rest[: m.start()].strip()
+    key = rest.split(":", 1)[0].strip()
+    return caller, key, platform
+
+
+def family_of(caller, platform):
     if caller == "cloud":
         return "cloud"
+    if platform in FAMILIES:
+        return platform
+    # a caller's own job (its lane matrix) names no platform: the caller's
     for suffix in ("-build", "-early"):
         if caller.endswith(suffix):
             caller = caller[: -len(suffix)]
-    if caller == "linux-extra":
-        return "linux"
-    return caller if caller in PLATFORMS else None
+    return "linux" if caller == "linux-extra" else caller
 
 
-def parse(name):
-    """'macos-early / shard-03: core 38, ... (macos)' -> ('macos-early', 'shard-03')."""
-    if " / " not in name:
-        return None, None
-    caller, rest = name.split(" / ", 1)
-    if rest.endswith(")") and " (" in rest:
-        rest = rest[: rest.rindex(" (")]
-    key = rest.split(":", 1)[0].strip()
-    return caller.strip(), key
-
-
-def job_targets(key, shards, builds):
-    """What a job runs, by its key: (tests, builds), or None when the key is not a test or build job's. `shards` is the
-    job's platform's map (tools/ci/shards-<platform>.json, or the PR map where a platform has none)."""
-    for s in shards.get("shards", []) + shards.get("whole_lanes", []):
-        if s["key"] == key:
-            return list(s["targets"]), []
-    for b in builds.get("builds", []):
-        if b["key"] == key:
-            return [], list(b["targets"])
-    if key.startswith("cloud_"):
-        return ["//gates:" + key], []
-    return None
-
-
-def verdict(jobs, needs, failed, shards, builds, scope="all"):
-    fams = {f: {"red": False, "whole": False, "tests": [], "builds": [], "jobs": []} for f in FAMILIES}
-    seen_red = set()
-    for job in jobs:
-        name, conclusion = job.get("name", ""), job.get("conclusion") or ""
-        if name in OWN or conclusion not in BAD:
-            continue
-        caller, key = parse(name)
-        fam = family_of(caller) if caller else None
-        if fam is None:
-            continue
-        f = fams[fam]
-        f["red"] = True
-        f["jobs"].append(name)
-        seen_red.add(caller)
-        # the job's platform as gates-run.yml names its artifact: the caller's family, Linux x86 for the cloud
-        platform = "linux" if fam == "cloud" else fam
-        listed = failed.get((platform, key))
-        if listed and "BUILD" not in listed:
-            f["tests"] += listed
-            continue
-        own = job_targets(key, shards.get(platform, shards.get("linux", {})) if "linux" in shards else shards, builds)
-        # no list: a platform joins whole (Linux x86's: the issue alone -- an extra shard holds known-red members and
-        # hour-long measures, which a PR's job would run with no known-red list; the audit of 2026-12-08, MUST-FIX 2)
-        f["whole"] = True
-        if own is not None:
-            f["tests"] += own[0]
-            f["builds"] += own[1]
-    for caller, result in needs.items():
-        fam = family_of(caller)
-        # a skipped caller is a trial's choice (nightly.yml's `platforms`); in a whole night it follows a red stage, and
-        # its family is unknown, so whole (the audit of 2026-12-08: a red Linux stage skipped the heavy groups, read green)
-        ok = ("success", "skipped") if scope != "all" else ("success",)
-        if fam and result.get("result") not in ok and caller not in seen_red:
-            fams[fam]["red"] = True
-            fams[fam]["whole"] = True
-            fams[fam]["jobs"].append(caller + " (" + str(result.get("result")) + ")")
-    for f in fams.values():
-        f["tests"] = sorted(set(f["tests"]))
-        f["builds"] = sorted(set(f["builds"]))
-    return fams
-
-
-def read_failed(root):
-    """The failed-targets files, by (platform, key): each artifact `failed=<platform>=<key>` is a folder of its own."""
+def read_results(folder):
+    """{(platform, key): {"failed": [line, ...] or None, "known": {entry: result}}} from the downloaded artifacts, each
+    in a folder named for its artifact."""
     out = {}
-    if not os.path.isdir(root):
+    if not os.path.isdir(folder):
         return out
-    for entry in sorted(os.listdir(root)):
-        parts = entry.split("=")
-        if len(parts) != 3 or parts[0] != "failed":
+    for name in sorted(os.listdir(folder)):
+        parts = name.split("=")
+        if len(parts) != 3 or parts[0] not in ("failed", "known"):
             continue
-        lines = []
-        folder = os.path.join(root, entry)
-        for fname in sorted(os.listdir(folder)):
-            with open(os.path.join(folder, fname), encoding="utf-8") as f:
-                lines += [l.strip() for l in f if l.strip()]
-        out[(parts[1], parts[2])] = lines
-    return out
-
-
-def read_known(root):
-    """Tonight's known-red results (gates-run.yml's `known=<platform>=<key>` artifacts, `<entry><TAB>passed|failed`):
-    each entry failed if it failed anywhere tonight."""
-    out = {}
-    if not os.path.isdir(root):
-        return out
-    for entry in sorted(os.listdir(root)):
-        if not entry.startswith("known="):
+        r = out.setdefault((parts[1], parts[2]), {"failed": None, "known": {}})
+        path = os.path.join(folder, name, parts[0] + ".txt")
+        if not os.path.isfile(path):
             continue
-        folder = os.path.join(root, entry)
-        for fname in sorted(os.listdir(folder)):
-            with open(os.path.join(folder, fname), encoding="utf-8") as f:
-                for line in f:
-                    if "\t" in line:
-                        target, status = line.rstrip("\n").split("\t", 1)
-                        out[target] = "failed" if status == "failed" or out.get(target) == "failed" else "passed"
-    return out
-
-
-NIGHTS = 3  # a known red leaves its list after this many passing nights in a row (the user, 2026-12-09)
-
-
-def judge_known(tonight, earlier):
-    """`tonight`: entry -> passed|failed; `earlier`: the nights before, newest first, each the same map. Returns
-    (leave, flaky): the entries that passed tonight and the NIGHTS - 1 nights before, each night having run them; and
-    the entries that both passed and failed across those nights (a pass is no fix)."""
-    nights = [tonight] + list(earlier[: NIGHTS - 1])
-    leave, flaky = [], []
-    for e in sorted(tonight):
-        seen = [n[e] for n in nights if e in n]
-        if len(seen) == NIGHTS and all(s == "passed" for s in seen):
-            leave.append(e)
-        elif "passed" in seen and "failed" in seen:
-            flaky.append(e)
-    return leave, flaky
-
-
-def read_history(root):
-    """The nights before (their night-verdict.json, one folder a night, named so that a sort puts the newest first):
-    each night's `known` map -- a whole night's only, and only a night every caller of which ran (`complete`; the
-    review of 2026-12-09: a night with a platform cancelled had counted as a passing night)."""
-    out = []
-    if not os.path.isdir(root):
-        return out
-    for entry in sorted(os.listdir(root), reverse=True):
-        path = os.path.join(root, entry, "night-verdict.json")
-        if os.path.exists(path):
-            with open(path, encoding="utf-8") as f:
-                v = json.load(f)
-            if v.get("scope", "all") == "all" and v.get("complete") and "known" in v:
-                out.append(v["known"])
-    return out
-
-
-def summary(fams, run=None, known=None, leave=(), flaky=()):
-    rows = ["### The night" + (" (run %s)" % run if run else ""), "",
-            "| Family | Verdict | On PRs until a green night | Red jobs |", "|---|---|---|---|"]
-    for name in FAMILIES:
-        f = fams[name]
-        if not f["red"]:
-            rows.append("| %s | green | nothing | |" % name)
-            continue
-        if name == "cloud":
-            pr = "nothing (the issue only: a PR's run would spend cloud money)"
-        elif f["whole"] and name in ("macos", "windows", "linux-arm"):
-            pr = "the whole platform (a job failed with no target named)"
-        elif f["whole"]:
-            pr = "nothing (no target named: the issue only)"
+        with open(path, encoding="utf-8", errors="replace") as f:
+            lines = [l.strip() for l in f if l.strip()]
+        if parts[0] == "failed":
+            r["failed"] = lines
         else:
-            pr = "%d test target(s), %d build target(s)" % (len(f["tests"]), len(f["builds"]))
-        rows.append("| %s | **red** | %s | %s |" % (name, pr, "<br>".join(f["jobs"][:12])))
-    for name in FAMILIES:
-        f = fams[name]
-        if f["tests"] or f["builds"]:
-            rows += ["", "%s: %s" % (name, " ".join(f["tests"] + f["builds"]))]
-    if known:
-        rows += ["", "#### The known-red list (tools/ci/nightly_known_red.txt)", "",
-                 "| Entry | Tonight | |", "|---|---|---|"]
-        for e in sorted(known):
-            mark = ("**can leave**: passed %d nights in a row" % NIGHTS if e in leave
-                    else "**FLAKY**: passed and failed in the last %d nights" % NIGHTS if e in flaky else "")
-            rows.append("| %s | %s | %s |" % (e, known[e], mark))
-    return "\n".join(rows) + "\n"
+            for l in lines:
+                entry, _, result = l.partition("\t")
+                if LABEL.match(entry) and result in ("passed", "failed"):
+                    r["known"][entry] = result
+    return out
 
 
-def main(argv):
-    jobs_path, needs_path, failed_dir, shards_path, builds_path, out = argv[:6]
-    run = argv[6] if len(argv) > 6 else None
-    sha = argv[7] if len(argv) > 7 else None
-    scope = argv[8] if len(argv) > 8 and argv[8] else "all"
-    with open(jobs_path, encoding="utf-8") as f:
-        jobs = json.load(f)
-    jobs = jobs.get("jobs", jobs) if isinstance(jobs, dict) else jobs
-    with open(needs_path, encoding="utf-8") as f:
-        needs = json.load(f)
-    # each platform's map beside the PR map (tools/ci/shards-<platform>.json; the nightly redesign, 2026-12-08)
-    shards = {}
-    for p in PLATFORMS:
-        path = os.path.join(os.path.dirname(shards_path), "shards-%s.json" % p)
-        with open(path if os.path.exists(path) else shards_path, encoding="utf-8") as f:
-            shards[p] = json.load(f)
-    # Linux x86's night also runs the extra lanes' map (keys `extra-NN`, unique beside the PR map's `shard-NN`)
-    extra = os.path.join(os.path.dirname(shards_path), "shards-linux-nightly.json")
-    if os.path.exists(extra):
-        with open(extra, encoding="utf-8") as f:
-            m = json.load(f)
-        shards["linux"] = dict(shards["linux"], shards=shards["linux"]["shards"] + m["shards"],
-                               whole_lanes=shards["linux"]["whole_lanes"] + m["whole_lanes"])
-    with open(builds_path, encoding="utf-8") as f:
-        builds = json.load(f)
-    fams = verdict(jobs, needs, read_failed(failed_dir), shards, builds, scope)
-    # the known-red list's results: tonight's (the artifacts beside the failed lists), judged with the nights before
-    # ($NIGHT_HISTORY: the earlier verdicts the report job downloaded)
-    known = read_known(failed_dir)
-    # a night counts toward the three only when every caller ran to its end (succeeded or failed: none cancelled or
-    # skipped), so an entry's members all had their chance
-    complete = scope == "all" and all(r.get("result") in ("success", "failure") for r in needs.values())
-    leave, flaky = judge_known(known, read_history(os.environ.get("NIGHT_HISTORY", "")))
-    if not complete:
-        leave = []
-    with open(out, "w", encoding="utf-8") as f:
-        json.dump({"version": 1, "run": run, "sha": sha, "scope": scope, "complete": complete, "families": fams,
-                   "known": known,
-                   "known_leave": leave, "known_flaky": flaky}, f, indent=1, sort_keys=True)
-    sys.stdout.write(summary(fams, run, known, leave, flaky))
+def tonight(jobs, results):
+    """The night's own findings, before any comparison."""
+    failures = {f: set() for f in FAMILIES}
+    red_jobs, known = [], {}
+    for j in jobs:
+        parsed = parse_job(j.get("name", ""))
+        if parsed is None:
+            continue
+        caller, key, platform = parsed
+        family = family_of(caller, platform)
+        r = results.get((platform, key))
+        if r:
+            for entry, result in r["known"].items():
+                known[entry] = "failed" if result == "failed" or known.get(entry) == "failed" else "passed"
+        if j.get("conclusion") not in RED:
+            continue
+        named = [t for t in (r or {}).get("failed") or [] if LABEL.match(t)]
+        if family in failures and named:
+            failures[family].update(named)
+        elif r is None or r["failed"] is None:
+            red_jobs.append({"name": j["name"], "family": family, "why": "no result"})
+        else:
+            red_jobs.append({"name": j["name"], "family": family, "why": "no test named"})
+    return {
+        "failures": {f: sorted(t) for f, t in failures.items() if t},
+        "jobs": red_jobs,
+        "known": dict(sorted(known.items())),
+        "complete": not any(rj["why"] == "no result" for rj in red_jobs),
+    }
+
+
+def compare(report, previous):
+    """Adds new/still (None when the previous night's report is unknown), the entries ready to come off, and to_do."""
+    if previous is None:
+        report["new"] = report["still"] = None
+    else:
+        before = {f: set(ts) for f, ts in (previous.get("failures") or {}).items()}
+        report["new"] = {f: [t for t in ts if t not in before.get(f, ())] for f, ts in report["failures"].items()}
+        report["still"] = {f: [t for t in ts if t in before.get(f, ())] for f, ts in report["failures"].items()}
+        report["new"] = {f: ts for f, ts in report["new"].items() if ts}
+        report["still"] = {f: ts for f, ts in report["still"].items() if ts}
+    report["ready"] = sorted(e for e, r in report["known"].items() if r == "passed") if report["complete"] else []
+    report["to_do"] = bool(report["failures"] or report["jobs"] or report["ready"])
+    return report
+
+
+def safe(text):
+    """A job's name in a code span: our own workflows name the jobs, and still only plain characters pass."""
+    return "`%s`" % re.sub(r"[^A-Za-z0-9 _./:,()+=#-]", "?", text)[:200]
+
+
+def listed(items):
+    shown = ", ".join("`%s`" % t for t in items[:MAX_LISTED])
+    return shown + (" and %d more" % (len(items) - MAX_LISTED) if len(items) > MAX_LISTED else "")
+
+
+def summary(report, run_url):
+    out = ["## Nightly run %d (attempt %d): %s" % (report["run"], report["attempt"],
+                                                   "something to do" if report["to_do"] else "nothing to do")]
+    prev = report.get("previous")
+    out.append("Compared with %s." % ("night run %d" % prev["run"] if prev else
+                                      "no earlier night (%s): new and still red are not told apart"
+                                      % (report.get("previous_why") or "unknown")))
+    sections = [("Failed tonight", report["failures"])] if report["new"] is None else [
+        ("New tonight", report["new"]), ("Still red", report["still"])]
+    for title, by_family in sections:
+        if by_family:
+            out.append("\n**%s**" % title)
+            out += ["- %s: %s" % (f, listed(ts)) for f, ts in by_family.items()]
+    if report["jobs"]:
+        out.append("\n**Jobs that named no failed test**")
+        out += ["- %s (%s): %s" % (safe(rj["name"]), rj["family"], rj["why"]) for rj in report["jobs"][:MAX_LISTED]]
+    if report["ready"]:
+        out.append("\n**Known red, passed tonight: ready to come off `tools/ci/nightly_known_red.txt`**")
+        out.append("- " + listed(report["ready"]))
+    still_known = sorted(e for e, r in report["known"].items() if r == "failed")
+    if still_known:
+        out.append("\n**Known red, still failing** (not counted): " + listed(still_known))
+    if not report["complete"]:
+        out.append("\nA job ended with no result, so no known-red entry is named ready to come off tonight.")
+    out.append("\n%s" % run_url)
+    return "\n".join(out) + "\n"
+
+
+def read_previous(gh, repo_id, run, created):
+    """(the previous night's run, its report, why not): the report is None when it cannot be read."""
+    try:
+        prev = nights.previous_night(gh, repo_id, run, created)
+        if prev is None:
+            return None, None, "none among the last 30 runs"
+        arts = gh.get("repos/%s/actions/runs/%d/artifacts?name=night-report" % (gh.repo, prev["id"]))["artifacts"]
+        arts = [a for a in arts if not a.get("expired")]
+        if not arts:
+            return prev, None, "night run %d has no report" % prev["id"]
+        art = max(arts, key=lambda a: a["created_at"])
+        with zipfile.ZipFile(io.BytesIO(gh.download("repos/%s/actions/artifacts/%d/zip" % (gh.repo, art["id"])))) as z:
+            # the one member, by its name: nothing in the zip is written to disk
+            return prev, json.loads(z.read(REPORT)), None
+    except (github.ApiError, KeyError, ValueError, zipfile.BadZipFile) as e:
+        return None, None, "the previous night could not be read: %s" % e
+
+
+def main(results_dir, out_dir):
+    env = os.environ
+    gh = github.GitHub.from_env()
+    repo_id, run, attempt = int(env["GITHUB_REPOSITORY_ID"]), int(env["RUN"]), int(env["ATTEMPT"])
+    this = gh.get("repos/%s/actions/runs/%d" % (gh.repo, run))
+    report = tonight(gh.jobs(run, attempt), read_results(results_dir))
+    prev_run, previous, why = read_previous(gh, repo_id, run, this["created_at"])
+    report.update({"version": VERSION, "run": run, "attempt": attempt, "sha": this["head_sha"],
+                   "night": env.get("NIGHT") == "true", "scope": env.get("SCOPE") or "all",
+                   "previous": {"run": prev_run["id"], "sha": prev_run["head_sha"],
+                                "created_at": prev_run["created_at"]} if previous is not None else None,
+                   "previous_why": why})
+    compare(report, previous)
+    os.makedirs(out_dir, exist_ok=True)
+    with open(os.path.join(out_dir, REPORT), "w", encoding="utf-8") as f:
+        json.dump(report, f, indent=1, sort_keys=True)
+    run_url = "%s/%s/actions/runs/%d" % (env.get("GITHUB_SERVER_URL", "https://github.com"), gh.repo, run)
+    with open(os.path.join(out_dir, "summary.md"), "w", encoding="utf-8") as f:
+        f.write(summary(report, run_url))
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    sys.exit(main(sys.argv[1], sys.argv[2]))

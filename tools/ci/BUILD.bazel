@@ -125,22 +125,28 @@ py_test(
     main = "stage_wait_test.py",
 )
 
-# THE NIGHT'S VERDICT AND THE PR'S PLAN FROM IT (the nightly redesign, 2026-12-08; NIGHTLY-DESIGN.md §2.3, §4.1): the
-# families a red night names, and what a PR runs beyond Linux x86 until a green night.
+# THE NIGHTLY'S DECISIONS (the simple nightly, 2026-12-09; docs/records/ci-clean-sheet-2026-12-07/NIGHTLY-SIMPLE.md):
+# the GitHub client, which runs are nights, each job's verdict, the night's report, telling people, the re-run rule,
+# Bazel's retry, the night's share of the runners, and what a PR runs beyond Linux x86 (its labels alone)
 py_test(
     name = "night_test",
     size = "small",
     srcs = [
+        "gh.py",
         "night_caps.py",
-        "night_plan.py",
         "night_report.py",
+        "night_tell.py",
         "night_test.py",
         "nightly_verdict.py",
+        "nights.py",
+        "pr_plan.py",
+        "rerun.py",
     ],
     data = [
+        "bazel-retry.sh",
         "builds.json",
         "shards.json",
-    ] + glob(["shards-*.json"]),
+    ] + glob(["shards-*.json", "testdata/*.json"]),
     imports = ["."],
     main = "night_test.py",
 )

@@ -10,6 +10,12 @@ Three rules a workflow edit could quietly break, each checked on the real files 
    of the hour), and a workflow that runs nightly has a second, backup time.
 3. THE DOWNLOADS CACHE IS KEYED BY EVERY PIN. Every tools/**/*.bzl that pins a download (it names a sha256) is matched
    by the pins' hash in gates-run.yml, and every downloads-cache step uses that one hash.
+4. THE NIGHTLY'S LOGIC STAYS IN TESTED SCRIPTS (the simple nightly, 2026-12-09; the user: no "random bash code that has
+   no test"): no inline script of nightly.yml or auto-rerun.yml runs past MAX_INLINE lines; a decision is a function of
+   tools/ci, tested by //tools/ci:night_test.
+5. ONLY THIS REPOSITORY'S OWN RUNS ARE TRUSTED (the simple nightly's security review, 2026-12-09): auto-rerun.yml's job
+   checks the run's head repository and file in its own condition, before any token is made; pages.yml follows the
+   gates alone, a push's, by repository and file.
 """
 
 import fnmatch
@@ -25,6 +31,11 @@ WORKFLOWS = os.path.join(ROOT, ".github", "workflows")
 
 # the result filter the aggregator's script must hold: any job not `success` is red
 FAIL_CLOSED = 'select(.value.result != "success")'
+# the longest inline script the nightly's own workflows may hold (rule 4)
+MAX_INLINE = 15
+THIN = ("nightly.yml", "auto-rerun.yml")
+OWNED = ("github.event.workflow_run.head_repository.id == github.event.repository.id",
+         "github.event.workflow_run.path == '.github/workflows/gate.yml'")
 
 
 def load(path):
@@ -108,6 +119,27 @@ def cache_key_problems(wf, pinned):
     return problems
 
 
+def inline_problems(wf):
+    problems = []
+    for name, job in (wf.get("jobs") or {}).items():
+        for step in job.get("steps") or []:
+            lines = [l for l in str(step.get("run", "")).splitlines() if l.strip() and not l.strip().startswith("#")]
+            if len(lines) > MAX_INLINE:
+                problems.append("job %s: an inline script of %d lines (at most %d: move it into tools/ci, tested)"
+                                % (name, len(lines), MAX_INLINE))
+    return problems
+
+
+def owned_problems(wf, need=OWNED):
+    problems = []
+    for name, job in (wf.get("jobs") or {}).items():
+        cond = " ".join(str(job.get("if", "")).split())
+        for clause in need:
+            if clause not in cond:
+                problems.append("job %s's condition does not check: %s" % (name, clause))
+    return problems
+
+
 class RealWorkflows(unittest.TestCase):
     def workflows(self):
         paths = sorted(glob.glob(os.path.join(WORKFLOWS, "*.yml")))
@@ -125,6 +157,17 @@ class RealWorkflows(unittest.TestCase):
     def test_no_schedule_on_the_busy_half_hour_and_a_backup(self):
         for name, wf in self.workflows():
             self.assertEqual([], schedule_problems(wf), name)
+
+    def test_the_nightlys_logic_stays_in_tested_scripts(self):
+        for name in THIN:
+            self.assertEqual([], inline_problems(load(os.path.join(WORKFLOWS, name))), name)
+
+    def test_only_this_repositorys_own_runs_are_trusted(self):
+        self.assertEqual([], owned_problems(load(os.path.join(WORKFLOWS, "auto-rerun.yml"))))
+        pages = load(os.path.join(WORKFLOWS, "pages.yml"))
+        self.assertEqual(["gates"], triggers(pages)["workflow_run"]["workflows"])
+        self.assertEqual([], owned_problems({"jobs": {"build": pages["jobs"]["build"]}},
+                                            OWNED + ("github.event.workflow_run.event == 'push'",)))
 
     def test_the_downloads_cache_is_keyed_by_every_pin(self):
         # every workflow that restores or saves the downloads (pages.yml kept the old list until 2026-12-07: the user's
@@ -173,6 +216,12 @@ class Bites(unittest.TestCase):
     def test_a_pin_the_key_misses_bites(self):
         wf = {"jobs": {"j": {"steps": [{"id": "pins", "run": "echo ${{ hashFiles('MODULE.bazel', 'tools/deps/jars*.bzl') }}"}]}}}
         self.assertTrue(cache_key_problems(wf, ["tools/mariadb/mariadb.bzl"]))
+
+    def test_a_long_inline_script_bites(self):
+        self.assertTrue(inline_problems({"jobs": {"j": {"steps": [{"run": "\n".join("echo %d" % i for i in range(16))}]}}}))
+
+    def test_a_condition_without_the_ownership_check_bites(self):
+        self.assertTrue(owned_problems({"jobs": {"j": {"if": "github.event.workflow_run.conclusion == 'failure'"}}}))
 
     def test_a_cache_step_with_its_own_key_bites(self):
         wf = {"jobs": {"j": {"steps": [
