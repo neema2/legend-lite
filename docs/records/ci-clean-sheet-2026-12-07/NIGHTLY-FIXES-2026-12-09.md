@@ -74,9 +74,9 @@ tests' keys. A once-a-week build from scratch into a throwaway cache namespace i
 5. **A night started by the clock is a night**: `nightly.yml` takes a `night` input; a night (a scheduled run, or a
    dispatch with `night` and every platform) is named `nightly: night` -- a name no run before this had, as a dispatch
    was named `nightly` --, keeps the issue, writes `night: true` into its verdict, alone counts toward the known-red
-   list's three nights, and is published by pages. One night a day: a night skips itself when another night already
-   ran jobs today (its own `when`, report and `nightly green` aside), so the clock and GitHub's two times make one
-   night between them; a read that fails runs the night.
+   list's three nights (pages publishes after a scheduled night alone, as before: the landing audit, below). One night
+   a day: a night skips itself when another night already ran jobs today (its own `when`, report and `nightly green`
+   aside), so the clock and GitHub's two times make one night between them; a read that fails runs the night.
 6. **GitHub's API**: every job read is 50 a page (the late shards' wait, auto-rerun, pages), a failed page fails the
    read, and the report's reads are retried three times.
 7. **The clock** (not code; the user's decision): a daily dispatch of `nightly.yml` on `main` with `night` on.
@@ -90,7 +90,7 @@ A fresh agent given the diff and the goals, not the author's conclusions. Its fi
 | 1 | Nights were named `nightly`, as every dispatch before this was: the landing day's first night would have skipped itself, green | fixed: `nightly: night` |
 | 2 | An infrastructure exit in a test job wrote `BUILD`, so the very failure this answers made a platform whole | fixed: no list, still red; auto-rerun knows the message |
 | 3 | A stage job never writes a list, so a real build error there read as died, against the ruling | fixed: stage jobs and the warehouse images write `BUILD` |
-| 4 | pages published after a scheduled night only, never a clock night | fixed: and after `nightly: night` |
+| 4 | pages published after a scheduled night only, never a clock night | fixed: and after `nightly: night`; taken out by the landing audit (below), a security hole |
 | 5 | The one-night-a-day check counted `nightly green`, which runs in any run | fixed: the night's own jobs aside |
 | 6 | A dead macOS stage job's image would be built by PRs at full parallelism on the 7 GB runner | fixed: two actions at a time there |
 | 7 | A comment said a failed artifact download reads as the whole family | fixed: it reads as died, said so |
@@ -167,3 +167,29 @@ printed the error the old one threw away: the runners' `gh` refuses to write a r
 sequences unless told `--allow-escape-sequences`, and every job log holds them. Every "log not read" since the workflow
 began was this. Its other dry runs, on the real nights: 48307086237 (an old verdict, nothing died: nothing to do) and
 48341949481's third attempt (only the first attempt's verdict: no verdict of its own; not a night: nothing to do).
+
+## The landing audit (of 852fbc7c and the whole PR, 2026-12-09)
+
+A fresh agent at the highest effort found 852fbc7c's six changes sound, with no regression against f7b8d7a1, and:
+
+- **Must fix, a security hole this PR added:** pages' build took a run titled `nightly: night` for a night, whatever
+  started it. A fork's PR from a branch named `main` matches the trigger's branch, and its run's title is the PR's own:
+  pages would have checked out the fork's code and built it with this repository's BuildBuddy key, then published it.
+  **Fixed by taking the condition out** (pages' build condition is `main`'s again): the site publishes after a push to
+  `main` and after a scheduled night, not after a clock night, until the follow-up below.
+- **Should fix:** the retry helpers (`api()`, three in `nightly.yml` and one in `auto-rerun.yml`) let a failed try's
+  output through: `gh` writes an error's JSON body to stdout, so one failure and then a success gave the error body
+  ahead of the answer (the night's report could fail on its job pages). **Fixed** as `gate.yml`'s helper does: an
+  answer is printed only when the call succeeded. Tested against a fake `gh` that fails once, each helper taken from
+  its workflow file: all four gave the error body before the fix, and the answer alone after it.
+- **Left for the follow-up PR**, the branch `claude/nightly-own-runs` (written, not yet reviewed): only this
+  repository's own scheduled or dispatched runs are nights (for PRs, the one-night-a-day check, the history and
+  auto-rerun; a fork's PR from a branch named `main` can run its own copy of `nightly.yml`, which PRs would read as the
+  night: on `main` before this PR, and not made worse by it); a verdict naming what is not a test label read as unread;
+  the docs site after a clock night, safely; the known-red query retried once; two wordings.
+
+**The bar for landing, after four rounds** (the user: "how do we close this out"; Claude's proposal, taken by the user:
+"Take out any code we don't need for must fix fix but fix the should fixes and let's get this done"): a finding blocks a
+landing only if it is a security hole, a regression against `main`, or silently wrong on every PR's path; a should-fix
+is fixed; the rest goes to a follow-up. A blocker fixed by removing code needs no further round.
+

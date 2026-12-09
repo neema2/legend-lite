@@ -68,17 +68,14 @@ jobs:
 
   build:
     needs: [ran]
-    # a green, whole run of main that ran: the gates' on a push, or a night's with its Linux x86 jobs green -- a scheduled
-    # run, or one the nightly's clock started, named `nightly: night` (2026-12-09, the review of the nightly's fixes: a
-    # clock night is a dispatch) -- never a PR's (a fork's branch may be named main too) nor a dispatch of some lanes
-    # only; or a run by hand
+    # a green, whole run of main that ran: the gates' on a push, or the nightly's on its schedule with its Linux x86 jobs
+    # green (never a PR's -- a fork's branch may be named main too -- nor a dispatch of some lanes only); or a run by hand
     if: >-
       always() && (
       github.event_name == 'workflow_dispatch' ||
       (needs.ran.outputs.ran == 'true' &&
        ((github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success') ||
-        ((github.event.workflow_run.event == 'schedule' || github.event.workflow_run.display_title == 'nightly: night')
-         && needs.ran.outputs.linux-green == 'true'))))
+        (github.event.workflow_run.event == 'schedule' && needs.ran.outputs.linux-green == 'true'))))
     # pinned (2026-11-05; its libxml2 reason went with the slim LLVM, 2026-12-07): the build step installed libxml2 (soname 2) for LLVM's ld.lld, which ubuntu-latest's image no
     # longer carries; gate.yml's Linux lanes pin the same image
     runs-on: ubuntu-24.04

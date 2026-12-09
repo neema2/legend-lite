@@ -61,8 +61,11 @@ jobs:
           # every API read three times, its error shown (2026-12-09: a 502 from GitHub's API lost the night's verdict,
           # and a hidden error hid why no log was ever read)
           api() {
+            local out
             for _ in 1 2 3; do
-              if gh api "$@" 2> gh.err; then return 0; fi
+              # the answer printed only on success: gh writes an error's JSON body to stdout too (the landing
+              # audit of 2026-12-09)
+              if out=$(gh api "$@" 2> gh.err); then [ -z "$out" ] || printf '%s\n' "$out"; return 0; fi
               sleep 5
             done
             return 1

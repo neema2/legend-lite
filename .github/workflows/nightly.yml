@@ -109,8 +109,11 @@ jobs:
           set -euo pipefail
           # every API read three times, its error shown (2026-12-09: a 502 from GitHub's API lost a night's verdict)
           api() {
+            local out
             for _ in 1 2 3; do
-              if gh api "$@" 2> "$RUNNER_TEMP/gh.err"; then return 0; fi
+              # the answer printed only on success: gh writes an error's JSON body to stdout too (the landing
+              # audit of 2026-12-09: a failed try's body ahead of the answer broke the read), as gate.yml's api() does
+              if out=$(gh api "$@" 2> "$RUNNER_TEMP/gh.err"); then [ -z "$out" ] || printf '%s\n' "$out"; return 0; fi
               sleep 5
             done
             cat "$RUNNER_TEMP/gh.err" >&2
@@ -431,8 +434,11 @@ jobs:
           # every API read three times, its error shown (2026-12-09: one 502 from GitHub's API lost a whole night's
           # verdict, and every PR read the night before it)
           api() {
+            local out
             for _ in 1 2 3; do
-              if gh api "$@" 2> "$RUNNER_TEMP/gh.err"; then return 0; fi
+              # the answer printed only on success: gh writes an error's JSON body to stdout too (the landing
+              # audit of 2026-12-09: a failed try's body ahead of the answer broke the read), as gate.yml's api() does
+              if out=$(gh api "$@" 2> "$RUNNER_TEMP/gh.err"); then [ -z "$out" ] || printf '%s\n' "$out"; return 0; fi
               sleep 5
             done
             cat "$RUNNER_TEMP/gh.err" >&2
@@ -484,8 +490,11 @@ jobs:
           # every API call three times, its error shown (the scenario audit of 2026-12-09: one error here lost the night's
           # issue, the verdict already written)
           api() {
+            local out
             for _ in 1 2 3; do
-              if gh api "$@" 2> "$RUNNER_TEMP/gh.err"; then return 0; fi
+              # the answer printed only on success: gh writes an error's JSON body to stdout too (the landing
+              # audit of 2026-12-09: a failed try's body ahead of the answer broke the read), as gate.yml's api() does
+              if out=$(gh api "$@" 2> "$RUNNER_TEMP/gh.err"); then [ -z "$out" ] || printf '%s\n' "$out"; return 0; fi
               sleep 5
             done
             cat "$RUNNER_TEMP/gh.err" >&2
