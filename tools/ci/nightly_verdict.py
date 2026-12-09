@@ -69,14 +69,16 @@ def main(code, out_path, list_path):
         print("::error ::%s failed and is not on the known-red list" % t)
     red = new
     died = False
-    if not new and code in INFRASTRUCTURE and not failed:
-        # AN INFRASTRUCTURE EXIT IS NO BUILD ERROR (2026-12-09, the review of the nightly's fixes): Bazel could not reach
-        # the remote cache, or broke down itself, after tools/ci/bazel-retry.sh's second try. The job judged nothing: it
-        # is red, and writes no list, so the night's verdict counts it as a job that died -- run once more
-        # (auto-rerun.yml), its own tests to the PRs if it dies again -- not as BUILD. The message is one of
-        # auto-rerun.yml's signatures (a gates run's).
+    if code in INFRASTRUCTURE:
+        # AN INFRASTRUCTURE EXIT IS NO VERDICT (2026-12-09, the reviews of the nightly's fixes): Bazel could not reach
+        # the remote cache, or broke down itself, after tools/ci/bazel-retry.sh's second try -- before naming any test,
+        # or part-way, with the rest NO STATUS (the scenario audit: a job whose named tests were known reds read GREEN).
+        # The job did not finish judging: it is red, exits as Bazel did, and writes no list, so the night's verdict
+        # counts it as a job that died -- run once more (auto-rerun.yml), its own tests to the PRs if it dies again --
+        # whatever it had named. The message is one of auto-rerun.yml's signatures (a gates run's).
         print("::error ::bazel exited %d, an infrastructure failure, with no failed test named" % code)
         died = True
+        red = []
     elif not new and code not in (0, 3) and not failed:
         print("::error ::bazel exited %d with no failed test named (a build or analysis error)" % code)
         red = ["BUILD"]

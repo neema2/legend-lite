@@ -108,6 +108,18 @@ Neither ever waits for the other.
 - A full run by hand on `main` counts for PRs ("I hope yes"). Claude's addition, the same day, not yet ruled on: a run
   of every platform but the cloud's counts too, since no cloud result reaches a PR.
 
+## Known limits (GitHub's behaviour, not yet seen; the scenario audit of 2026-12-09)
+
+- **Between a night's first attempt and its re-run,** PRs read the first attempt's verdict, so for those minutes a test
+  that will prove FLAKY reaches PRs (where it has its second try).
+- **After auto-rerun re-runs a night, GitHub may not start auto-rerun again** when that second attempt ends (a run
+  requested with the workflow's own token starts no other workflow). Then a night still without a verdict is not said
+  on the issue; the PRs skip it all the same.
+- **One run of the nightly at a time:** a run started while another waits to start replaces the waiting one (GitHub's
+  concurrency). Start a trial by hand when no night is waiting.
+
+The first real night that re-runs itself shows which of these hold.
+
 ## Not covered yet
 
 - **The clock**: the user's decision (a daily scheduled task that dispatches the nightly on `main` with `night` on; its

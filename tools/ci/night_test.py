@@ -89,6 +89,13 @@ class Report(unittest.TestCase):
         fams = self.v([job("macos-build / image_engine (macos)", "failure")])
         self.assertEqual([], fams["macos"]["died"])
 
+    def test_a_build_callers_failed_setup_job_never_died(self):
+        # the scenario audit of 2026-12-09: its re-run would re-run the platform's late shards, which ran all the same
+        fams = self.v([job("macos-build / lane matrix", "failure")])
+        self.assertEqual(([], [], 1), (fams["macos"]["died"], fams["macos"]["groups"], len(fams["macos"]["issue"])))
+        fams = self.v([job("cloud / lane matrix", "failure")])
+        self.assertEqual(["the cloud's jobs did not run: its setup job failed (cloud)"], fams["cloud"]["issue"])
+
     def test_a_failed_setup_job_gives_its_callers_tests_and_died(self):
         # the review of 2026-12-09: a caller's matrix that never ran reached no PR
         fams = self.v([job("macos / lane matrix", "failure")])
@@ -230,6 +237,13 @@ class VerdictList(unittest.TestCase):
         # its exit Bazel's (an infrastructure exit, which auto-rerun.yml's signatures know)
         for code in (32, 34, 36, 37, 38, 39):
             self.assertEqual((code, None), self.run_it(code, "ERROR: Failed to query remote execution capabilities\n"))
+
+    def test_an_infrastructure_exit_part_way_is_still_a_job_that_died(self):
+        # the scenario audit of 2026-12-09: after Bazel named some tests (a failure, the rest NO STATUS), and above all
+        # when the only ones named were known reds, which read green
+        text = "//core:a_test   FAILED in 2.0s\n//core:b_test   NO STATUS\n"
+        self.assertEqual((34, None), self.run_it(34, text))
+        self.assertEqual((34, None), self.run_it(34, "//core:a_test   FAILED in 2.0s\n", "//core:a_test\n"))
 
 
 

@@ -144,17 +144,23 @@ def verdict(jobs, needs, failed, shards, builds, scope="all"):
         listed = failed.get((platform, key))
         if fam == "cloud":
             # the cloud: the issue alone (a PR's run would spend the cloud's money); never run again (auto-rerun.yml)
+            if key == "lane matrix":
+                f["issue"].append("the cloud's jobs did not run: its setup job failed (cloud)")
+                continue
             tests = [t for t in (listed or []) if t not in MARKERS]
             f["issue"] += [t + " (cloud)" for t in (tests or ["//gates:" + key])]
             continue
         entry = shard_of(key, platform_map(fam))
         if key == "lane matrix":
             # THE CALLER'S SETUP JOB (gates-run.yml's matrix): its jobs never ran, so none of its tests got tested (the
-            # review of 2026-12-09: until then they reached no PR); it died, and the night runs it once more
-            f["died"].append(name)
+            # review of 2026-12-09: until then they reached no PR); it died, and the night runs it once more -- a test
+            # caller's alone: a build caller's re-run would re-run its platform's late shards, which ran all the same and
+            # built what it did not (the scenario audit of 2026-12-09)
             entries = caller_shards(caller, platform_map(fam))
-            if not entries:
-                f["issue"].append("%s did not run (no test job of its own)" % caller)
+            if entries:
+                f["died"].append(name)
+            else:
+                f["issue"].append("%s did not run: its setup job failed (no test job of its own)" % caller)
             for e in entries:
                 add(fam, e, e["targets"])
         elif entry is not None:

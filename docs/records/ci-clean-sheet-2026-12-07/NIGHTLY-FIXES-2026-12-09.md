@@ -144,3 +144,24 @@ and the macOS build of the red tests is shown, not judged; stale comments and cl
 whole lane would be credited to `linux` (the extra map has none). Confirmed on a real re-run: a later attempt's report
 downloads the earlier attempt's artifacts of the jobs it did not run again (run 48341949481's attempt 2: 197 found,
 `known=linux-arm=shard-02` among them), which the FLAKY rule needs.
+
+## The third audit: the scenarios traced through the code (of f7b8d7a1)
+
+A fresh agent traced fifteen failure scenarios end to end (`NIGHTLY-AND-PRS.md`'s table and more), running the report,
+the plan, auto-rerun's script, gate.yml's plan step and gates-run.yml's steps against fake `gh` and fake `bazel`: twelve
+held, two hold on GitHub behaviour not yet seen (now `NIGHTLY-AND-PRS.md`'s "Known limits"), and one did not:
+
+- **An infrastructure exit after Bazel had named a test was no died job**: its unrun tests (NO STATUS) went straight to
+  the PRs, and a job whose named tests were all known reds read GREEN. Now any infrastructure exit is a job that died,
+  whatever was named (`nightly_verdict.py`).
+- A build caller's failed setup job counted as died (its re-run re-runs the platform's late shards, which ran all the
+  same): now the issue alone.
+- The known-red list was expanded between the tests and the judging (a query that failed hid Bazel's exit): now before.
+- The night's issue step read and wrote with no retry: now retried (a new issue is opened once, never retried).
+- A failed cloud setup job read as a test named "//gates:lane matrix": now said plainly.
+
+**Auto-rerun's log reading, solved the same hour.** A dry run of the new auto-rerun on a red gates run (48141990593)
+printed the error the old one threw away: the runners' `gh` refuses to write a response holding terminal escape
+sequences unless told `--allow-escape-sequences`, and every job log holds them. Every "log not read" since the workflow
+began was this. Its other dry runs, on the real nights: 48307086237 (an old verdict, nothing died: nothing to do) and
+48341949481's third attempt (only the first attempt's verdict: no verdict of its own; not a night: nothing to do).

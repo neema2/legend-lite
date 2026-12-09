@@ -17,9 +17,9 @@
 # where one died AND a build job failed for real still runs those shards again (rare, left so).
 #
 # A GATES RUN (a PR's, main's) is still judged by its failed jobs' logs, every one of which must match an infrastructure
-# signature. IT HAD NEVER READ A LOG (found 2026-12-09): every run since the landing audit's change of 2026-12-08 said
-# "log not read" and re-ran nothing; the error was thrown away. Reading a job's log works with a person's token, and
-# GitHub documents Actions: read as enough, which this job holds, so the cause is not known yet: the error is printed now.
+# signature. IT HAD NEVER READ A LOG (found 2026-12-09): every run said "log not read" and re-ran nothing, the error
+# thrown away. Printed, it said why: the runners' gh refuses to write a response holding terminal escape sequences, which
+# every job log does, unless told --allow-escape-sequences (a dry run on a red gates run, 2026-12-09).
 #
 # A run by hand judges a given run as the automatic path would and, as a dry run (the default), says what it would do
 # and does nothing: how this workflow is tested on a real run.
@@ -177,7 +177,10 @@ jobs:
           while IFS=$'\t' read -r id name; do
             # the log to a file first: grep -q on gh's pipe ends it early, and pipefail read gh's SIGPIPE as a failure
             # (the landing audit, 2026-12-08); a log that cannot be read is left for a person
-            if ! api "repos/$REPO/actions/jobs/$id/logs" > job.log; then
+            # --allow-escape-sequences (found 2026-12-09 by a dry run on a red gates run): a job's log holds the terminal's
+            # colour codes, and the runners' gh refuses to write them out without it ("the response contains terminal
+            # escape sequences"): every log read failed so, since this workflow began
+            if ! api "repos/$REPO/actions/jobs/$id/logs" --allow-escape-sequences > job.log; then
               echo "log not read (left for a person): $name -- $(head -c 300 gh.err | tr '\n' ' ')"; other=$((other + 1))
             elif grep -qE "$consequence" job.log; then
               echo "a consequence of the build stage: $name"; after=$((after + 1))

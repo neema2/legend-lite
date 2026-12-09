@@ -481,21 +481,32 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -euo pipefail
+          # every API call three times, its error shown (the scenario audit of 2026-12-09: one error here lost the night's
+          # issue, the verdict already written)
+          api() {
+            for _ in 1 2 3; do
+              if gh api "$@" 2> "$RUNNER_TEMP/gh.err"; then return 0; fi
+              sleep 5
+            done
+            cat "$RUNNER_TEMP/gh.err" >&2
+            return 1
+          }
           title="nightly: red"
           red=$(jq '[.families[] | select(.red)] | length' "$RUNNER_TEMP/verdict/night-verdict.json")
-          open=$(gh api "repos/$REPO/issues?state=open&per_page=100" --jq "[.[] | select(.pull_request == null and .title == \"$title\")][0].number // empty")
+          open=$(api "repos/$REPO/issues?state=open&per_page=100" --jq "[.[] | select(.pull_request == null and .title == \"$title\")][0].number // empty")
           body="$(cat "$RUNNER_TEMP/summary.md")
 
           $RUN_URL"
           if [ "$red" -gt 0 ]; then
             if [ -n "$open" ]; then
-              gh api "repos/$REPO/issues/$open/comments" -f body="$body" > /dev/null; echo "issue #$open: the night is still red"
+              api "repos/$REPO/issues/$open/comments" -f body="$body" > /dev/null; echo "issue #$open: the night is still red"
             else
+              # once: a retried create could open two
               gh api "repos/$REPO/issues" -f title="$title" -f body="$body" --jq '"issue #\(.number) opened"'
             fi
           elif [ -n "$open" ]; then
-            gh api "repos/$REPO/issues/$open/comments" -f body="Green again. $RUN_URL" > /dev/null
-            gh api -X PATCH "repos/$REPO/issues/$open" -f state=closed > /dev/null; echo "issue #$open closed: the night is green"
+            api "repos/$REPO/issues/$open/comments" -f body="Green again. $RUN_URL" > /dev/null
+            api -X PATCH "repos/$REPO/issues/$open" -f state=closed > /dev/null; echo "issue #$open closed: the night is green"
           fi
 
   # FAIL CLOSED: every job must have succeeded; the one intended skip is the backup schedule's (`when` said not to run).
