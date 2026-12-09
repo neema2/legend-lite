@@ -654,9 +654,20 @@ jobs:
               # THE NIGHTLY'S KNOWN-RED LIST (tools/ci/nightly_known_red.txt; PLAN.md 13.3): a listed target's failure is
               # reported and does not turn the night red; any other failure does; a listed target that passed is named,
               # so the list only shrinks (an entry moves only with a dated note, as every guard file's)
+              # A PR's opt-in jobs (KNOWN_RED, 2026-12-09) judge by MAIN's list, never the PR's own copy: a PR that lists its
+              # own new red would otherwise pass (the review of the friction batch, SHOULD-FIX 5); and keep no output, as
+              # every PR job (--remote_download_minimal, below)
+              list=tools/ci/nightly_known_red.txt
+              extra=()
+              if [ "$NIGHTLY" != true ]; then
+                git fetch -q --depth=1 origin main
+                git show FETCH_HEAD:tools/ci/nightly_known_red.txt > "$RUNNER_TEMP/main_known_red.txt"
+                list="$RUNNER_TEMP/main_known_red.txt"
+                extra=(--remote_download_minimal)
+              fi
               set +e
               # shellcheck disable=SC2086
-              tools/ci/bazel-retry.sh test "${tflags[@]}" --skip_incompatible_explicit_targets --keep_going $targets
+              tools/ci/bazel-retry.sh test "${tflags[@]}" ${extra[@]+"${extra[@]}"} --skip_incompatible_explicit_targets --keep_going $targets
               code=$?
               set -e
               if nothing_here "$code"; then echo "::notice ::every test of this job is Linux-only in CI: nothing runs on $PLATFORM"; code=0; fi
@@ -664,9 +675,9 @@ jobs:
               # what made the job red, for the night's verdict ($FAILED_OUT; the artifact below)
               # the list as Bazel names its failures: a listed suite (//pct:pct_channel_b_mariadb) is its member tests
               # (the trial night of 2026-12-08: no listed suite ever matched, and its known reds turned the night red)
-              cp tools/ci/nightly_known_red.txt "$RUNNER_TEMP/known_red.txt"
+              cp "$list" "$RUNNER_TEMP/known_red.txt"
               # (an empty list, the list's goal, expands to nothing: the second audit, 2026-12-09)
-              listed=$( { grep -o '^//[^ #]*' tools/ci/nightly_known_red.txt || true; } | tr '\n' ' ')
+              listed=$( { grep -o '^//[^ #]*' "$list" || true; } | tr '\n' ' ')
               # each entry by its member tests, written `<test><TAB><entry>`, so a night's results are judged per entry
               # (2026-12-09: the three-nights rule)
               for entry in $listed; do

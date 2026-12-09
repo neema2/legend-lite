@@ -6,7 +6,7 @@ This file holds the standing rules alone. Each record of a landing -- what ran, 
 its own, `docs/gates/log/<date>-<slug>.md`: the date the entry is about, then a few words of its title. Two changes
 never write to the same file, so two branches' entries never conflict (the user, 2026-12-09, on what makes concurrent
 contributions painful: "gates.md and semantic register could clash all the time"). The folder sorted by name is the
-log in date order; there is no index to keep.
+log in date order (to the day: one date's entries sort by their titles); there is no index to keep.
 
 - **A new entry** is a new file there, named the same way, its first line the entry's title as a `#` heading.
 - **A citation from before the split** ("GATES.md, 2026-11-07", "GATES 2026-11-12 the B close") names an entry by its

@@ -3,7 +3,7 @@
 Each `tests = [...]` list of gates/BUILD.bazel is kept in label order, every entry with the comment lines above it, so
 two changes that each add a test land on different lines and merge without a conflict (an append at the end made every
 such pair conflict). Fix: put the new entry, with its comment, where its label sorts. A list that holds anything but
-labels and comments is not read.
+labels, comments and blank lines fails as unreadable, so the guard cannot be switched off by its shape.
 """
 
 import os
@@ -15,22 +15,23 @@ ITEM = re.compile(r'^\s*"([^"]+)",(\s*#.*)?$')
 
 
 def unsorted_lists(text):
-    """(line, the labels in order) of each `tests` list that is not in label order."""
+    """(line, the labels in order) of each `tests` list that is not in label order; a line neither a label, a comment
+    nor blank raises."""
     out = []
     lines = text.split("\n")
     i = 0
     while i < len(lines):
         if re.match(r"^\s*tests = \[\s*$", lines[i]):
-            start, labels, plain = i + 1, [], True
+            start, labels = i + 1, []
             i += 1
             while not re.match(r"^\s*\],?\s*$", lines[i]):
                 m = ITEM.match(lines[i])
                 if m:
                     labels.append(m.group(1))
-                elif not lines[i].strip().startswith("#"):
-                    plain = False
+                elif lines[i].strip() and not lines[i].strip().startswith("#"):
+                    raise ValueError("gates/BUILD.bazel line %d: not a label, a comment or blank: %s" % (i + 1, lines[i]))
                 i += 1
-            if plain and labels != sorted(labels):
+            if labels != sorted(labels):
                 out.append((start, labels))
         i += 1
     return out
@@ -49,6 +50,8 @@ class LanesSorted(unittest.TestCase):
         planted = 'x(\n    tests = [\n        "//b:t",\n        # a note\n        "//a:t",\n    ],\n)\n'
         self.assertEqual([2], [n for n, _ in unsorted_lists(planted)])
         self.assertEqual([], unsorted_lists(planted.replace('"//b:t"', '"//c:t"').replace('"//a:t"', '"//d:t"')))
+        with self.assertRaises(ValueError):
+            unsorted_lists(planted.replace('        # a note\n', '        ] + [\n'))
 
 
 if __name__ == "__main__":

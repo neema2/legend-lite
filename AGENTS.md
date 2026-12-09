@@ -925,7 +925,7 @@ numbering ("6g", "7a-c") that does **not** map to this list or to
 every check, one brief per remaining phase); the plan is `docs/REBUILD_PROGRAM_2026_10_06.md`
 (its §0 says what the whole program is for). Who is working on what: the open pull requests and `claude/...` branches (`docs/IN_FLIGHT.md`, retired 2026-12-09).
 **The compiler rebuild (`docs/EXECUTION_PLAN_2026_09_26.md`) is parked since 2026-10-04**
-(`docs/IN_FLIGHT.md`): do not follow its §0 checklist unless the user resumes it. Every deliberate difference from legend-pure/legend-engine is
+(recorded in `docs/IN_FLIGHT.md` until its retirement, 2026-12-09): do not follow its §0 checklist unless the user resumes it. Every deliberate difference from legend-pure/legend-engine is
 a row of `docs/SEMANTICS_REGISTER.md`. Older plans and queues (PROGRAM_MAP,
 ONE_PLATFORM_PLAN, END_TO_END_PLAN, OPEN_REGISTER, ENGINEERING_LOG's queue,
 REAL_PLAN_2026_09_25) are history, not instructions.
@@ -997,6 +997,14 @@ user's word. Scratch branches (`claude/...`) stay free as before, for anything n
 
 Linux arm64 and a platform whose last nightly was red join a PR by themselves (the plan job of `gate.yml`).
 
+**A major change takes the heavy run once, on its final commit.** This keeps two rulings of 2026-11-27 in the new
+form: "Have to run the lanes always when making major changes" -- a change to core, the planner, a dialect, exec or
+the build gets `run-heavy`, and `run-cloud` where a cloud database could answer differently, without asking; and "No
+check twice" / "Don't start all the work if it's not done" -- the labels go on once the code is final (the session's
+own round and the audit's fixes in), not on every draft push. The by-hand tests no label runs (`//gates:heavy_dispatch`:
+the #IQ corpus, the Postgres regression, the probes needing a corpus or an account kept out of the repository) are
+run by hand when the change can touch them.
+
 **The nightly** (`nightly.yml`, 06:41 UTC, a 09:47 backup) runs everything AFRESH on every platform, the heavy groups
 and the cloud: it finds flakes and drift, and is never a step of a landing. A person starts it by hand only to see a
 result without the cache.
@@ -1007,7 +1015,8 @@ SQL size pins, which may only go down. SQL text staying the same is not a goal.
 **How a session works:**
 1. **The narrowest runner first.** A failure, local or CI's, is reproduced alone (its target, `--test_filter`,
    `corpus_one`); never a full regeneration to see one failure. No session runs `//gates:local`, the corpus or the
-   stress suites as a round: the draft PR does.
+   stress suites as a round: the draft PR does. The one exception is condition 1 of "Pushing to main" below, for the
+   rare direct push the user asked for.
 2. **Probe, don't guess.** Where a fix depends on a shape you have not seen (a typed tree, a plan, a SQL text), print
    it once with a temporary debug line in the Bazel tree (never committed) and the narrow runner, then write the fix.
 3. **Read the whole round before fixing anything.** Every failure of a CI run is read and grouped first; the fixes are

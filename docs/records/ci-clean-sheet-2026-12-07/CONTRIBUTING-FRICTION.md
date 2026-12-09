@@ -71,6 +71,27 @@ DIFF 0, PARSE_FAIL 0. So the count goes and the test asserts no PARSE_FAIL, nami
 new test model that matches changes no file; a parser regression still fails, by name. `ratchets.tsv` keeps the mutant
 deck's size, which moves only when the deck does.
 
+## 4b. The independent review (2026-12-09) and its fixes
+
+A subagent that wrote none of it reviewed the batch (d2767467): intents 1-3 and 6 held, the aggregator fails closed
+correctly. Its findings, all taken in the next commit:
+- AGENTS.md said no session runs `//gates:local` while "Pushing to main" requires it: the exception is named.
+- `docs/build-inventory/program/START_HERE.md` still sent sessions to push IN_FLIGHT entries to main: rewritten.
+- The 2026-11-27 rulings ("run the lanes always when making major changes", "no check twice") were dropped: kept, as
+  "a major change takes run-heavy (and run-cloud where it matters) once, on its final commit".
+- `unlabeled` added, so removing a label reruns without it; a fork's PR gets no cloud job (it has no secrets).
+- A PR's heavy and cloud jobs judge by MAIN's known-red list, never their own copy (a PR could otherwise list its own
+  new red), and keep no output (`--remote_download_minimal`).
+- The parser test's `matched > 0` became a loose floor, 3,400 (2% under 3,462): a corpus that shrinks or a referee that
+  rejects far more still fails; test models joining or leaving never move it.
+- The ratchets generator no longer reads every test tree (it counts the mutant deck alone).
+- The comments the sort left pointing "above" reworded to name what they mean.
+- `repack.sh`: `// empty` on the run id, its temp file cleaned; `lanes_sorted_test` fails on a list it cannot read
+  instead of skipping it; the merge queue's shrink-only reads the queue's own base.
+
+Left as named: two PRs that each add a test target still both edit the shard maps (rare, section 2's item 4);
+`nightly_verdict.py`'s "passed tonight" notice reads oddly on a PR's cached run.
+
 ## 5. What is next
 
 1. **The register's pilot**, one topic, five columns, one file a row; shown to the user before the rest.

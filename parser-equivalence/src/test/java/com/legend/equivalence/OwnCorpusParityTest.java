@@ -51,6 +51,12 @@ class OwnCorpusParityTest {
     // changes no file. Until 2026-12-09 the count of matches was pinned exactly (own_corpus.matched in ratchets.tsv,
     // 2292 on 2026-09-11 to 3462 on 2026-12-08), and every new test model re-pinned it: 25 landings' merge conflicts.
 
+    /** A LOOSE FLOOR, not a pin (2026-12-09, the review of the friction batch, SHOULD-FIX 6): 3,462 matched on
+     *  2026-12-09; the floor is under it by about 2%, so test models joining or leaving never move it, and a corpus
+     *  that shrinks (a test tree dropped from the extraction, the step-9 incident) or a referee that rejects far more
+     *  still fails. Moves only with a dated note naming why. */
+    static final int MATCHED_FLOOR = 3400;
+
     @Test
     @DisplayName("every own-corpus snippet the oracle accepts emits the oracle's bytes, element by element")
     void ownSnippetsMatchTheRefereeByteForByte() throws Exception {
@@ -89,7 +95,9 @@ class OwnCorpusParityTest {
         pass.parseFails().forEach((k, d) -> parseFails.add(k + " — " + d));
         assertEquals(List.of(), parseFails, "own-corpus sources the referee reads and lite's parser cannot: fix the"
                 + " parser (a PARSE_FAIL is a regression; until 2026-12-09 it showed only as a smaller match count)");
-        assertTrue(matched > 0, "no own-corpus element matched: the comparison ran on nothing");
+        assertTrue(matched >= MATCHED_FLOOR, "only " + matched + " own-corpus elements matched, under the floor of "
+                + MATCHED_FLOOR + ": a test tree no longer read (the corpus's srcs), or a legend-engine bump whose"
+                + " referee rejects many more sources -- find which before moving the floor");
     }
 
     static Map<String, String> readLedger() throws IOException {

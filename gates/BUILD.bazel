@@ -37,7 +37,7 @@ test_suite(
         "//core:arrow_writer_test",
         "//core:core_tests",
         # (//core:core_tests_judges, the judge matrix: deleted 2026-12-06 -- lite's own tests take both judges by
-        # default, so runner_tests above is their run under both)
+        # default, so //test-runner:runner_tests in this list is their run under both)
         # the twin's lanes (track T, T-d, 2026-10-29): the integration tests on SQLite and H2, each held to its floor
         "//core:core_tests_lanes",
         # the cross-engine differential over the stress corpus (P3-18): seconds
@@ -113,7 +113,8 @@ test_suite(
         # a window's column read through a list operation, on the embedded Postgres 16 (the H11 record's P1)
         "//core:window_read_through_a_list_postgres_test",
         "//json:tests",
-        # ... and its fixture's files held to their generator (generate.py --check)
+        # the adversarial markets fixture's files held to their generator (generate.py --check; its test is
+        # //core:ts_adversarial_test)
         "//projects:timeseries_adversarial_fixture_test",
         "//pure-protocol:twins_test",
         # the stress corpus's engine verdict (//scripts/corpus:run) and :changed compile: built beside the runner the
@@ -184,7 +185,8 @@ test_suite(
         "//scripts/corpus:run_test",
         "//scripts/corpus:scoreboard_gate",
         "//scripts/corpus:stacking_gate",
-        # every hand tool compiles (L1b): the manual binaries of each package, built and not run; the three whose
+        # every hand tool compiles (L1b), the //<package>:tools_build_test entries of this list: the manual binaries of
+        # each package, built and not run; the three whose
         # closures hold the native image or the WebAssembly planner sit in the lanes that build those anyway
         "//site:tools_build_test",
         # the corpus's set (E3, 2026-11-12): every corpus body planned on DuckDB and H2, its product statements pinned
@@ -522,16 +524,17 @@ test_suite(
     name = "heavy",
     tags = ["manual"],
     tests = [
+        # channel A's answer snapshot (a manual measurement found in no lane by PR1's review, 2026-11-15)
         "//core:answer_snapshot",
-        # a guarded raise in a lambda on the embedded ClickHouse (2026-11-20, the warm lane's finding): manual as the two
-        # above
+        # a guarded raise in a lambda on the embedded ClickHouse (2026-11-20, the warm lane's finding): manual as the
+        # ClickHouse #TS replay and documents tests in this list
         "//core:clickhouse_lambda_raise_test",
         # a data: source on every embedded server database, each by its declared delivery (2026-11-11, the user: "we
         # need to make json work everywhere"; core/BUILD.bazel's data_source_servers_test): manual, its five servers'
         # lane, as MongoDB's plan test is (the orchestrator's catch, 2026-11-11: the product job's lane guard)
         "//core:data_source_servers_test",
         # the identifier escaping measured on a live cloud (core/BUILD.bazel's identifier_escaping_cloud_probe, the
-        # orchestrator's item 4, 2026-11-13): manual, external and local as the cloud PCT lanes above -- an account's
+        # orchestrator's item 4, 2026-11-13): manual, external and local as the cloud PCT lanes in this list -- an account's
         # credentials (LEGENDLITE_PCT_CLOUD_PROPERTIES) and its cost; found in no lane by CI's lane guard on PR #101
         # (2026-11-14)
         "//core:identifier_escaping_cloud_probe",
@@ -584,7 +587,7 @@ test_suite(
         "//pct:pct_channel_b_bigquery",
         "//pct:pct_channel_b_clickhouse",
         "//pct:pct_channel_b_databricks",
-        # channel B on each of those databases and on H2 and Postgres (2026-10-11, the user's ask): the same runner,
+        # channel B on each PCT database in this list, H2 and Postgres among them (2026-10-11, the user's ask): the same runner,
         # diffed against each lane's own channel A ledger (//pct:BUILD.bazel, CHANNEL B ON EVERY LANE)
         "//pct:pct_channel_b_h2",
         "//pct:pct_channel_b_mariadb",
@@ -594,12 +597,13 @@ test_suite(
         "//pct:pct_channel_b_sqlite",
         "//pct:pct_channel_b_trino",
         # manual measurements and guards found in no lane by PR1's review (2026-11-15): channel B run twice (the G10
-        # determinism lanes) and channel A's answer snapshot (the before-Christ date probes and update_ratchets_test deleted:
+        # determinism lanes) and channel A's answer snapshot, //core:answer_snapshot (the before-Christ date probes and update_ratchets_test deleted:
         # the CI clean sheet, 2026-12-07, the user's "9 look okay to delete too")
         "//pct:pct_channel_b_twice",
         "//pct:pct_clickhouse",
-        # the PCT suites on other databases (2026-10-11, docs/CLOUD_BACKENDS_PCT_2026_10_11.md): the cloud lanes need an
-        # account's credentials (its §4, never in the repository; a CI workflow for them is not built), and the SQLite
+        # the PCT suites on other databases, the //pct:pct_<database> entries of this list (2026-10-11,
+        # docs/CLOUD_BACKENDS_PCT_2026_10_11.md): the cloud lanes need an account's credentials (its §4, never in the
+        # repository; CI's nightly and a PR's run-cloud label read them since 2026-12-08 and 2026-12-09), and the SQLite
         # lanes run in-process but are manual until a per-push lane for them is the user's call
         "//pct:pct_databricks",
         # the LITE-PCT lane's channel A (the compatibility program's A4, 2026-11-19): manual, its five suites per push
@@ -653,8 +657,8 @@ test_suite(
 #   nightly map (tools/ci/shards-linux-nightly.json) as the PR lanes are into theirs -- early shards, and late ones that
 #   wait for the build-stage jobs they read. A test joins the PRs by moving from one of these suites into a lane of
 #   //gates:lanes, and a repack of both maps.
-# - THE CLOUD (`cloud_*`): one job each, the repository's credentials, a red to the night's issue alone (a PR's run would
-#   spend the clouds' money): each database's PCT, channels A and B; Snowflake's #TS tests in one job, every shard and
+# - THE CLOUD (`cloud_*`): one job each, the repository's credentials, a red to the night's issue, and on a PR only by its
+#   label run-cloud (2026-12-09; the clouds' money): each database's PCT, channels A and B; Snowflake's #TS tests in one job, every shard and
 #   part at once (the warehouse is billed while it is up, and these wait on its compiler).
 # - BY HAND (`heavy_dispatch`).
 # the embedded database servers, Linux x86 (MariaDB, MySQL, ClickHouse and MongoDB ship x86 builds only): PCT channels A and
@@ -826,11 +830,11 @@ test_suite(
         # 2026-11-12 (the orchestrator's item 3): a page's grid run by DataCube's own code in V8 on Python -- the product's
         # bridge (the answered set, a hosted fetch's statement, a host operation's texts), the planner's kinds and the
         # snapshot's pull -- ran in the warehouse lane alone; it shares the native library and the bundle the lanes
-        # above build
+        # of this suite build
         "//python:headless_test",
         # 2026-11-12 (the C final audit's H6): the one send's own test -- a statement no plan carries refused by name, the
         # bridge's answered set, a host operation's planner text typed -- ran in the warehouse lane alone, so a session's
-        # gate never saw it; it shares the native library the lane above builds
+        # gate never saw it; it shares the native library the lanes of this suite build
         "//python:planned_test",
         # 2026-11-17 (the GUARD stream's C.13-CI, the orchestrator's GO): a guard file's pin grows only with a dated note,
         # read against the merge-base with origin/main (tools/guards/shrink_only.py; manual, so listed by name)

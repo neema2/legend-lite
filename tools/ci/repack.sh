@@ -13,9 +13,10 @@ times=${1:-}
 if [ -z "$times" ]; then
   [ "$out" = tools/ci/shards.json ] || { echo "a platform's or the night's map takes a times TSV of its own runs (above)" >&2; exit 2; }
   run=$(gh api 'repos/{owner}/{repo}/actions/workflows/gate.yml/runs?branch=main&status=success&event=push&per_page=1' \
-    --jq '.workflow_runs[0].id')
+    --jq '.workflow_runs[0].id // empty')
   [ -n "$run" ] || { echo "no green run of gate.yml on main to read times from" >&2; exit 1; }
   times=$(mktemp)
+  fetched=$times
   python3 -I tools/ci/run_times.py "$run" > "$times"
   echo "times from main's last green run, $run: $(wc -l < "$times") targets"
 fi
@@ -34,7 +35,7 @@ lanes=$(mktemp)
 cpus=$(mktemp)
 sharded=$(mktemp)
 late=$(mktemp)
-trap 'rm -f "$lanes" "$cpus" "$sharded" "$late"' EXIT
+trap 'rm -f "$lanes" "$cpus" "$sharded" "$late" ${fetched:+"$fetched"}' EXIT
 # the lanes are //gates:lanes' suites (each a test_suite of gates/BUILD.bazel)
 # the lanes' tests, as one query expression: the union of each lane's (a manual suite inside the root, as the night's
 # extra lanes are, is not expanded by tests() of the root)

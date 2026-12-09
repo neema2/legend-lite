@@ -21,7 +21,8 @@ on:
       - "**/*.md"
       - progress*.txt
   pull_request:
-    types: [opened, synchronize, reopened, labeled]
+    # unlabeled too (2026-12-09): removing run-heavy or run-cloud runs again without them
+    types: [opened, synchronize, reopened, labeled, unlabeled]
     paths-ignore:
       - "**/*.md"
       - progress*.txt
@@ -95,10 +96,13 @@ jobs:
       - id: labels
         env:
           LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+          # a fork's PR gets no secrets: its cloud job could only fail (the review of the friction batch, NIT 10)
+          FORK: ${{ github.event.pull_request.head.repo.full_name != '' && github.event.pull_request.head.repo.full_name != github.repository }}
         run: |
           set -euo pipefail
           for l in heavy cloud; do
             if printf '%s' "$LABELS" | jq -e --arg l "run-$l" 'index($l)' > /dev/null 2>&1; then v=true; else v=false; fi
+            if [ "$l" = cloud ] && [ "$FORK" = true ]; then v=false; fi
             echo "$l=$v" >> "$GITHUB_OUTPUT"
             echo "run-$l: $v"
           done
@@ -413,6 +417,7 @@ jobs:
           PR_BASE: ${{ github.base_ref }}
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
           BEFORE: ${{ github.event.before }}
+          MG_BASE: ${{ github.event.merge_group.base_sha }}
         # the merge-base's own copy of the check runs, never the change's (the review of 351e80daa2, 2026-11-18, M1: a
         # change that loosened the script was judged by its loosened script); a base without the script runs the
         # head's -- the check's own first landing
@@ -420,6 +425,8 @@ jobs:
           set -euo pipefail
           case "$EVENT" in
             pull_request) BASE_REF="origin/$PR_BASE"; HEAD_REF="$PR_HEAD" ;;
+            # the queue's own base, not main's tip: the entries ahead of it in the queue are theirs to judge
+            merge_group) BASE_REF="$MG_BASE"; HEAD_REF="HEAD" ;;
             push) BASE_REF="$BEFORE"; HEAD_REF="$GITHUB_SHA" ;;
             *) BASE_REF="origin/main"; HEAD_REF="HEAD" ;;
           esac
