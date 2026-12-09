@@ -592,6 +592,7 @@
     "//tools/guards:ci_policy_test",
     "//tools/guards:host_sql_test",
     "//tools/guards:inventory_test",
+    "//tools/guards:lanes_sorted_test",
     "//tools/guards:locks_test",
     "//tools/iq-oracle:tools_build_test",
     "//tools/js:late_bundle_test",

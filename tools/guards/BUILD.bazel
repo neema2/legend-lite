@@ -387,6 +387,17 @@ py_test(
     visibility = ["//gates:__pkg__"],
 )
 
+# the lanes' lists in label order (2026-12-09, the contribution-friction fixes: two changes that each add a test merge
+# without a conflict)
+py_test(
+    name = "lanes_sorted_test",
+    size = "small",
+    srcs = ["lanes_sorted_test.py"],
+    args = ["$(rootpath //gates:BUILD.bazel)"],
+    data = ["//gates:BUILD.bazel"],
+    main = "lanes_sorted_test.py",
+)
+
 # ... and the check itself, HEAD against its merge-base with origin/main: it reads the repository's history, so it runs
 # outside the sandbox (local), is never answered from the cache (external: its inputs are the history and the guard
 # files, none of them declared -- the review of C.13-CI, M2, 2026-11-18: cached, //gates:local answered "PASSED"

@@ -44,11 +44,12 @@ class OwnCorpusParityTest {
     static Path ledger() {
         return com.legend.testing.ProgramPaths.file("ledger.own-corpus-protocol-diffs");
     }
-    // The MATCHED elements are MEASURED (OwnCorpusLedgerDraft.diffs) into this package's generated ratchets.tsv
-    // (own_corpus.matched; //parser-equivalence:update_ratchets, diff-tested in //:generated): a test model joining the
-    // own corpus moves the count there, as a reviewed diff, instead of a hand re-pin here. Its history -- 2292 on
-    // 2026-09-11 to 2685 on 2026-10-04, each step a test's models joining and matching -- is in git (Bazel workplan
-    // P2-16, D9).
+    // NO COUNT OF THE MATCHES (2026-12-09, the contribution-friction fixes; the user: "good idea on parser"): an element
+    // that matched can stop matching in two ways that lite's parser causes -- a DIFF, held by the ledger above, and a
+    // PARSE_FAIL (the referee reads the source, lite cannot), held below: none, by name. (A REFERENCE_REJECTED is the
+    // referee's verdict on the test's text, which lite's parser cannot move.) So a test model joining the own corpus
+    // changes no file. Until 2026-12-09 the count of matches was pinned exactly (own_corpus.matched in ratchets.tsv,
+    // 2292 on 2026-09-11 to 3462 on 2026-12-08), and every new test model re-pinned it: 25 landings' merge conflicts.
 
     @Test
     @DisplayName("every own-corpus snippet the oracle accepts emits the oracle's bytes, element by element")
@@ -84,9 +85,11 @@ class OwnCorpusParityTest {
                 + " the JSON path of each; fix the emitter, or add the row WITH A REASON — a draft with every"
                 + " current diff: bazel run //docs:draft_own_corpus_ledger)");
         assertEquals(List.of(), stale, "ledger rows that no longer diff — remove them (a stale row is a ledger lying)");
-        assertEquals(PeRatchets.measured("own_corpus.matched"), matched, "own-corpus matched elements moved -- a"
-                + " model that joined and matched, or one that stopped matching: bazel run"
-                + " //parser-equivalence:update_ratchets, and say which in the commit");
+        List<String> parseFails = new ArrayList<>();
+        pass.parseFails().forEach((k, d) -> parseFails.add(k + " — " + d));
+        assertEquals(List.of(), parseFails, "own-corpus sources the referee reads and lite's parser cannot: fix the"
+                + " parser (a PARSE_FAIL is a regression; until 2026-12-09 it showed only as a smaller match count)");
+        assertTrue(matched > 0, "no own-corpus element matched: the comparison ran on nothing");
     }
 
     static Map<String, String> readLedger() throws IOException {
