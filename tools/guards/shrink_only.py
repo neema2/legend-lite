@@ -844,6 +844,8 @@ def ratchet_moves(read_base, read_head, since, fresh, path=RATCHETS):
     if base_text is None or head_text is None:
         return []
     base, head = ratchet_values(base_text), ratchet_values(head_text)
+    if not any(":" in k for k in base):
+        return []       # the per-file counts' first landing (2026-12-09): their first values are the change's own
     lines = head_text.split("\n")
     new = fresh(path) if fresh is not None else None
     notes = [lines[n - 1] for n in range(1, len(lines) + 1)

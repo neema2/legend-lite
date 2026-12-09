@@ -362,6 +362,10 @@ class RatchetMovesTest(unittest.TestCase):
         head = "# A.java's model deleted with its test (2026-12-09)\n" + self.BASE.replace("A.java\t5", "A.java\t4")
         self.assertEqual([], self.moves(head))
 
+    def test_the_per_file_counts_first_landing_passes(self):
+        files = {"base": "mutation.deck\t950\nown_corpus.matched\t3462\n", "head": self.BASE}
+        self.assertEqual([], shrink_only.ratchet_moves(lambda p: files["base"], lambda p: files["head"], "2026-12-09", None))
+
     def test_a_note_naming_another_file_or_undated_does_not(self):
         bad = self.BASE.replace("A.java\t5", "A.java\t4")
         self.assertEqual(1, len(self.moves("# B.java moved (2026-12-09)\n" + bad)))
