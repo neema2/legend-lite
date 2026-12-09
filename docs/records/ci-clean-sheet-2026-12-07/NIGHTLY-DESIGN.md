@@ -613,3 +613,22 @@ Inside `cloud_snowflake_ts`:
 Follow-up, not done: the time-series job is now the night's longest piece, set by the island's slowest shard. More
 island shards, and replay parts balanced by measured time instead of every n-th statement (part 3 takes three times
 part 1), would bring it to about 12-15 minutes.
+
+### 9.8 The night at 150 (run 48196181897, 2026-12-09, everything but the cloud)
+
+Every test job passed. `nightly green` reds by design on a trial, because the cloud was skipped.
+
+| Part | Finished at |
+|---|---|
+| Linux x86 | 8.8 min |
+| Linux ARM | 9.3 min |
+| macOS | 15.2 min |
+| Windows | 17.6 min |
+| The night's extra lanes | 20.1 min (the scale measure on Postgres) |
+| **The whole night** | **20.5 min** |
+
+Up to 94 jobs ran at once, more than the 87 measured the evening before. No job waited more than 2.8 minutes to start.
+The night was 32.1 minutes in the shape before §9.5, and 28.4 at 75 slots.
+
+With the cloud, the night's length is the Snowflake time-series job: 27.8 minutes in run 48187298691 (§9.7's
+follow-up).
