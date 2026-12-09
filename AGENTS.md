@@ -1,10 +1,12 @@
 # Legend Lite — the briefing for coding agents
 
 > **This file is read by AI coding assistants. Follow these rules strictly.** It is the briefing: the goals, the rules,
-> the map, how to work. Each rule is stated here in brief and links to its ruling in `docs/decisions/`, which holds it
-> as the user made it, with their words and dates; where the two seem to differ, the ruling governs and this file is
-> fixed. Status and plans live in their own documents, never here. (Restructured 2026-12-09, the user: "What's the
-> right expert industry practice", then "Yes": the rulings moved word for word to `docs/decisions/`, one file each.)
+> the map, how to work. Each rule under "The rules" and "Invariants" is stated here in brief and links to its ruling in
+> `docs/decisions/`, which holds it as the user made it, with their words and dates; where the two seem to differ, the
+> ruling governs and this file is fixed. The goals, the guard-files rule, the layer table, the dev loop and the common
+> mistakes are in full here. Programs' plans and progress live in their own documents, never here. (Restructured
+> 2026-12-09, the user: "What's the right expert industry practice", then "Yes": the rulings moved word for word to
+> `docs/decisions/`, one file each.)
 
 ## The goals of record
 
@@ -26,15 +28,17 @@ live / may this run here" debate.
 about work (type-check bodies, lower, SQL, execute). Read `docs/TENETS.md` before any "lazy vs eager?" decision.
 
 **Guard files are load-bearing.** The ArchUnit rules, ratchet constants, allowlists, and ledgers under `core/src/test`
-(and `PctDisciplineTest`) are this file's rules in mechanical form. A ceiling, pin, or allowlist entry moves ONLY with a
-dated justification comment naming the task/incident — never as an edit-in-passing to make a build green
-(`docs/FOUNDATIONS_PLAN.md` §0.4). **Two ledgers are stricter:** `OneEqualityLedgerTest`'s and `OneSeamLedgerTest`'s
-pins, and the one-seam places' lists of hook types, move up ONLY on the user's own word, never by a dated note.
+(and `PctDisciplineTest`, and compatibility's system guards under `compatibility/test-runner/src/test`) are this file's
+rules in mechanical form. A ceiling, pin, or allowlist entry moves ONLY with a dated justification comment naming the
+task/incident — never as an edit-in-passing to make a build green (`docs/FOUNDATIONS_PLAN.md` §0.4). **Two ledgers are
+stricter:** `OneEqualityLedgerTest`'s and `OneSeamLedgerTest`'s pins, and the one-seam places' lists of hook types, move
+up ONLY on the user's own word, never by a dated note.
 
 ## The rules
 
 Each rule links to its ruling, which governs. Cite a rule by its name ("the print rule", "tenet 3 of the six"), never by
-its position here (the invariants keep their numbers). A citation "AGENTS.md, <rule or section>" written before
+its position here (the numbered lists keep their numbers: the invariants, the six tenets, the conditions of a push, the
+common mistakes). A citation "AGENTS.md, <rule or section>" written before
 2026-12-09 means that rule's file in `docs/decisions/`.
 
 ### The execution tenet — Java orchestrates, the database executes
@@ -44,11 +48,12 @@ An invariant, not an aspiration. → [`docs/decisions/execution-tenet.md`](docs/
   irreducible carriage sites plus a named, shrinking residue (`JavaEvalLedgerTest`).
 - JDBC and the drivers live only in the JDBC census's registered classes (`JdbcSurfaceCensusTest.REGISTER`), each pinned
   to the acts it may perform; in core's main code `JdbcStatements` is the one sender. `exec` depends on no planning
-  library (the wall:
-  `tools/deps/core-layers.txt`, `ArchitectureTest.execReachesNoPlanning`); every statement a session runs is the plan
-  runner's.
+  library (the wall: `tools/deps/core-layers.txt`, `ArchitectureTest.execReachesNoPlanning`); every statement a
+  session runs is the plan runner's; a session is made by `exec` alone; no `java.sql` or driver type appears in a
+  public signature outside `exec`.
 - Enforcement is mechanical, with known limits: guards catch drift, not adversaries.
-- Before any "may Java compute this?" decision: `docs/TENET_CHARTER.md` and `docs/JAVA_EVICTION_PLAN.md` §1's rule —
+- Before any "may Java compute this?" decision, consult the adjudication authority, `docs/TENET_CHARTER.md` and
+  `docs/JAVA_EVICTION_PLAN.md` §1's rule —
   query-time values go to the database; build-time model text to typed constants; engine-exact text to a render
   target of the one compiler.
 
@@ -104,8 +109,9 @@ guards, the questions are the enforcement. →
    the host judge alone.
 6. **No modes in the core.** The core never branches on who is asking; differences between audiences live only at the
    door (input) and in the presenters (output). Only door switches, read in one place and turned into a rewrite or a
-   refusal before the planner; one closed registry, ceiling 5. Its settings are deleted: legend-engine's door always
-   answers legend-engine's meaning, with no setting. The edition (below) is the registry's one permanent entry.
+   refusal before the planner; one closed registry, ceiling 5; guarded. The registry's one setting,
+   `LEGEND_LITE_PURE_MEANING`, is deleted: legend-engine's door always answers legend-engine's meaning, with no setting.
+   The edition (below) is the registry's one permanent entry.
 
 **The one exception, the edition** `[CONVENTION until the edition's guards land, phase E1]`: every piece of code has an
 edition — `lite`, `pure` (legend-pure's meaning) or `engine` (legend-engine's) — a property of the code (per project;
@@ -142,8 +148,8 @@ code; format follows the door.
   if moved behind an interface, a do-nothing object in place of a null, a hook "in one class" called from many places.
 - Proof is a number from a guard that reads the compiled classes, never a list a session keeps. **Every report leads
   with** "calls from outside a hook's place N -> 0; flags M -> 0; hook types K, each listed" (until the guard measures
-  it, the two old numbers, labelled as the old measure). "Are we consolidating?" is answered by those numbers, never by
-  a description.
+  it, the two old numbers, labelled as the old measure: "hooks N -> target 4; call sites M -> target 4"). "Are we
+  consolidating?" is answered by those numbers, never by a description.
 - Every step gets an independent audit, given the definition and the diff, never the author's conclusion; each
   uncertain piece gets a spike measured by the real suites first, and only what passed is built and landed.
 
@@ -171,21 +177,24 @@ replace it with a mechanism of your own.** → [`docs/decisions/print-rule.md`](
 1. **Strip.** At a compatibility door, a print at the END of what is answered or compared (a relation's `toString()`,
    `toCSV(...)`, a TDS's `csv`, a Float's `toString()`) is taken off by the door, however the test wrote it.
 2. **Plan as lite plans.** What is left is planned exactly as lite plans it: no second program, no second run, nothing
-   in the planner that knows a door.
+   in the planner that knows a door. The door leaves only a typed note of the print it took off
+   (`compiler.spec.typed.TypedPrinted`), which the planners carry and never read.
 3. **Typed results back to Java.** Java at the edge prints upstream's text from the typed rows, one printer per format;
    an assert's side goes to the host judge, which judges it; the edge compares nothing. One named exception (S131): the
    rows a sort ties are printed in the order the test's written golden lists them.
 4. **Basic string functions after the print are Java too:** a closed list whose Java meaning is legend-pure's own, with
-   literal arguments, and a plain `sort()`
-   of a printed list, applied at the edge; and the JSON walk, at legend-engine's door only — the product never walks
-   JSON.
+   literal arguments (`replace`, `length`, `trim`, `startsWith`, `endsWith`, `contains`, `indexOf`, `split`; `+` with
+   literals), and a plain `sort()` of a printed list, applied at the edge (`edge/PrintTail`); and a second closed list,
+   the JSON walk (`parseJSON`, `get`, `keyValuePairs`, `toOne`, `size`, `cast`), at legend-engine's door only — the
+   product never walks JSON.
 5. **A print in the MIDDLE of a computation** is lite's own text, a row of the register.
 6. **The product's SQL never imitates upstream's text.** What legend-engine sends inside a store query is meaning: a
    function of legend-engine's edition.
 
-**Never:** run anything in order to print; make the print a special kind of assert or judgment; add a printing special
-case that none of 1 to 6 covers. Step 8's follow-ups are one list, `docs/records/edition-homework/step8/BURNDOWN.md`: a
-follow-up is added there in the commit that finds it and leaves only by being done or by the user's word.
+Upstream's SQL text is never promised (CP-4). **Never:** run anything in order to print; make the print a special kind
+of assert or judgment; add a printing special case that none of 1 to 6 covers. Step 8's follow-ups are one list,
+`docs/records/edition-homework/step8/BURNDOWN.md`: a follow-up is added there in the commit that finds it and leaves
+only by being done or by the user's word.
 
 ### The text rule — which texts the database writes and which the edge writes `[CONVENTION]`
 
@@ -240,14 +249,14 @@ follow-up is added there in the commit that finds it and leaves only by being do
 - The platform ships declarations and views over its own system tables, no other Pure bodies; residue is named, never
   ported.
 
+## The map
+
 **The authoritative spec** is `core/README.md`: folder layout, per-package contracts, open decisions. The layers'
 rationale is `docs/pipeline-architecture.md` (backend) and `docs/frontend-architecture.md` (frontend), written against
 the frozen `engine/` tree: their reasoning governs, their type names do not; take names from here and `core/README.md`.
 
-## The map
-
-**One tree, three folders.** The legacy `engine/` module is deleted (2026-08-11; its sources are in git history before
-`4e3f0552`; never resurrect them). A file is placed by what it is:
+**One tree, three folders.** The legacy `engine/` module is deleted (2026-08-11; its sources are in git history at
+`4e3f0552` and its ancestors; never resurrect them). A file is placed by what it is:
 - `core/` is the product: the compiler, the planner, exec, the dialects, the server, the compatibility edge's product
   half (`com.legend.edge`), and the product's own tests.
 - `test-runner/` is the test runner, built on the core: `testplan`, `testexecutionplan`, `testexec`, `test`, `probe`,
@@ -258,8 +267,9 @@ the frozen `engine/` tree: their reasoning governs, their type names do not; tak
 The walls between them are guarded: no package in two modules; the core reaches no test machinery; no shipped artifact
 carries the test runner or the harness. The core's contract with the test runner only shrinks
 (`CoreContractLedgerTest`). No row of a core guard registers a test-runner or compatibility class or file: such rows
-go in compatibility's `System<Guard>` subclasses. The SQL-text referee (`compatibility/test-harness`) always replays the SQL for a row match,
-even when the texts are equal. **The core collects no answer for a caller** `[CONVENTION: no guard measures
+go in compatibility's `System<Guard>` subclasses. The SQL-text referee (`compatibility/test-harness`) runs the SQL for
+a row match even when the texts are equal (the user, 2026-12-04: "I don't mind always running the sql for row match
+no matter if equal or not"). **The core collects no answer for a caller** `[CONVENTION: no guard measures
 it]`: exec writes every answer to the writer its caller hands it; collecting a whole answer is the test runner's. →
 [`docs/decisions/three-folders.md`](docs/decisions/three-folders.md)
 
@@ -364,8 +374,11 @@ dispatch, and use binding tables to map a resolved signature to a typed MIR vari
 - A dialect writes SQL into ONE `SqlWriter`, each bound parameter at its `?`. A render method writes and returns the
   writer, never a rendered string a caller pastes; a helper that wraps SQL it does not build takes or returns a
   `SqlWriter.Piece`. A run-time parameter's placeholder is typed by its declared Pure type.
-- Never edit rendered SQL after it is written. Exec may do exactly three things beyond sending a plan's text: keyed
-  regions, planned branches, declared read-backs (`docs/TENET_CHARTER.md` A3). Proven by type `[ENFORCED]`: a session's
+- Never edit rendered SQL after it is written. Exec may do exactly three things beyond sending a plan's text, and
+  nothing else (`docs/TENET_CHARTER.md` A3): **keyed regions** (a dynamic pivot's columns: the plan's fragment written
+  once per key, each key bound); **planned branches** (only a test body's `if` whose sides hold asserts; a product `if`
+  stays the database's `CASE`); **declared read-backs** (statements the plan's target declares: MariaDB's and MySQL's
+  raised error, H2's settings). Proven by type `[ENFORCED]`: a session's
   statements take a `PlannedSql`, never a `String` (`ArchitectureTest.onlyThePlansReadersMintPlannedSql`,
   `aSessionsStatementsTakeNoText`).
 - Render methods are switch expressions with **no `default ->` arm**; a variant a dialect cannot express gets an arm
@@ -415,13 +428,18 @@ own rules, "6g", "7a-c": they do not map to this list.)
   (its rules) and `docs/register/` (one file a row; a new row is a file named by a slug, with no number).
 - **The gates**: `docs/GATES.md` (the standing rules; read it before claiming anything is green) and `docs/gates/log/`
   (one file an entry).
-- **The rulings**: `docs/decisions/` (one file each; a new ruling is a new file named by a slug).
+- **The rulings**: `docs/decisions/` (one file each; a new ruling is a new file named by a slug, an amendment a dated
+  "Amended" section added to its ruling's file).
+- **Data in the plan** (`docs/DATA_IN_THE_PLAN_2026_11_09.md`): data enters a database through a load and only a load
+  — a reference with a digest, never a machine path, never large rows.
 - **For people bringing a legend-engine project**: `docs/DIFFERENCES_FROM_LEGEND_ENGINE.md`.
 - **Programs and their state**: each program's own plan and start page under `docs/` and `docs/records/`. Who is
   working on what: the open pull requests and the `claude/...` branches. The table of program documents as it stood on
   2026-12-09: [`docs/decisions/standing-documents.md`](docs/decisions/standing-documents.md).
   - `docs/records/edition-homework/one-edition-CLEAN-SHEET-2026-12-04.md` is a DIRECTION, not rulings: the rulings
     (this file and `docs/decisions/`) stand where the two differ.
+  - The one-edition program's plan of record, the plan that is executed:
+    `docs/records/edition-homework/one-edition-BUILD-PLAN-2026-12-04.md`.
   - Read `docs/records/engine-plan-generator-NOTE-2026-12-04.md` before growing plan export or adding plan import.
   - `docs/PLANNER_DRIVER_SEAM_PROGRAM_2026_10_30.md` is NOT ratified: the user rules on its §6 first.
   - **The compiler rebuild (`docs/EXECUTION_PLAN_2026_09_26.md`) is parked since 2026-10-04**: do not follow its §0
@@ -455,11 +473,11 @@ unrelated work; the user: "This is the opposite of developer friendly fast loops
 or a scratch branch until the run ends, then goes up in one push. Marking it ready for review, and merging, stay the
 user's word. Scratch branches (`claude/...`) stay free as before, for anything not meant for CI.
 
-**The labels** widen a PR's CI; each runs cached (the cloud tests too, since 2026-12-09) and judges as the nightly
-does (a target on `tools/ci/nightly_known_red.txt` is main's red and leaves the job green). **A label is one-shot:** it
-goes on for one run, on the final commit, and comes off when that run ends; a label left on a PR re-runs its jobs on
-every later push (2026-12-09, PR #170: `run-cloud` left on re-ran the whole cloud suite, then never cached, for a
-documentation commit; the user: "Kill that run").
+**The labels** widen a PR's CI and judge as the nightly does (a target on `tools/ci/nightly_known_red.txt` is main's red
+and leaves the job green). `run-heavy`'s tests run cached; the cloud tests do not: they are tagged `external`, never
+cached, so every run with `run-cloud` re-runs all of them (about 28 minutes and the accounts' money). A label stays on
+until it is removed, so every later push re-runs its jobs; adding or removing a label starts a new run, cancelling one
+in progress, as a push does.
 
 | Label | Adds | When |
 |---|---|---|
@@ -520,11 +538,11 @@ SQL size pins, which may only go down. SQL text staying the same is not a goal.
 The rules of the former "Pushing to main", in one order; its text as written is
 [`docs/decisions/pushing-to-main.md`](docs/decisions/pushing-to-main.md).
 
-- **A change lands through a pull request, merged on the user's word** (the draft PR above). A landing of more than one
-  change (a long-lived branch, a merge of `main` carried back) always goes through a PR, so CI runs on every platform
-  before it lands; so does a change large enough to need an independent review (`.github/pull_request_template.md`).
-  A documentation-only PR gets no gate run (`gate.yml`'s `paths-ignore`), so `gates green` never reports on it: the
-  owner merges it by bypass.
+- **A change lands through a pull request, merged on the user's word** (the draft PR above), or by the direct push
+  below. A landing of more than one change (a long-lived branch, a merge of `main` carried back) always goes through a
+  PR, so CI runs before it lands (on macOS and Windows only with `run-platforms` or after a red nightly); so does a
+  change large enough to need an independent review (`.github/pull_request_template.md`). A documentation-only PR gets
+  no gate run (`gate.yml`'s `paths-ignore`), so `gates green` never reports on it: the owner merges it by bypass.
 - **No session pushes to `main` without the user's explicit word, in that session** (the user, 2026-10-26, after a
   170-commit landing went straight to `main`, turned 15 CI lanes red, and was reverted and reset). A ratified plan that
   names a landing is not the go. A revert, a reset or a force push of `main` is likewise the user's call, never a
@@ -540,9 +558,10 @@ The rules of the former "Pushing to main", in one order; its text as written is
   3. **Revert on red.** After the push, watch `main`'s CI; if it goes red, revert your own commit at once, fix it in a
      PR, and tell the user either way.
 
-  The conditions are necessary, never sufficient: a session that has met them says so and asks. (The build rebuild
-  program's landing without PRs, 2026-10-06, and its open question OD-9 are overtaken by the 2026-10-26 rule above and
-  the dev loop of 2026-12-09: the original text is in `docs/decisions/pushing-to-main.md`.)
+  The conditions are necessary, never sufficient: a session that has met them says so and asks. (Left out here, and
+  in the original text in `docs/decisions/pushing-to-main.md`: the build rebuild program's landing without PRs,
+  2026-10-06, and its question OD-9, which the original called open. The 2026-10-26 rule applies "whatever the rules
+  above say", so a branch landing goes through a PR.)
 
 ## Common mistakes (don't repeat)
 
