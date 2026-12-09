@@ -445,11 +445,27 @@ test_suite(
 # OWN expected failures (Test_LegendLite_<Cloud>_*Functions_PCT), as gate 7P's. The account's coordinates and
 # credentials come from the properties file LEGENDLITE_PCT_CLOUD_PROPERTIES names, inherited from the caller's
 # environment and never written into the repository or an action's key. So every target is:
-#   manual    -- out of //... and //gates:local: it needs an account, and a run costs money;
-#   external  -- never cached: its verdict is the account's, today;
-#   local     -- no sandbox and no remote execution: it reads that file and reaches the warehouse.
+#   manual           -- out of //... and //gates:local: it needs an account, and a run costs money;
+#   no-sandbox       -- it reads that file, outside the sandbox;
+#   requires-network -- it reaches the warehouse;
+#   no-remote-exec   -- it runs on the machine that holds the file.
+# CACHED, like every other test (2026-12-09, the user: "Yes of course we should cache everything on PR"): a PR's run
+# re-runs a cloud test only when its inputs change. Until then it was `external` and `local`, never cached: every push
+# to a PR labelled run-cloud re-ran all 36 cloud targets (about 28 minutes and the accounts' money, four times on PR
+# #170). The nightly still runs them afresh (--config=nightly: --nocache_test_results), so a change on the database's
+# side is seen within a night; it uploads nothing, so a PR's labelled run is what fills the cache. A change to how CI
+# picks the account (tools/cloud-lane-credentials.sh, gates-run.yml's credentials step) is no input of these tests:
+# a PR changing it is proven by the nightly, not by its own cached run.
 # Their drivers are product jars used by this package alone until the server opens these databases. Arrow (both
 # Databricks' and Snowflake's result format) reads direct buffers, which JDK 17+ opens only on request.
+# the cloud targets' tags, channel A's and channel B's (the reasons above)
+_CLOUD_TAGS = [
+    "manual",
+    "no-remote-exec",
+    "no-sandbox",
+    "requires-network",
+]
+
 _CLOUD_DRIVERS = {
     "bigquery": "@bigquery_jdbc//jar",
     "databricks": "@databricks_jdbc//jar",
@@ -469,11 +485,7 @@ _CLOUD_CLASSES = {
     env_inherit = ["LEGENDLITE_PCT_CLOUD_PROPERTIES"],
     jvm_flags = ["--add-opens=java.base/java.nio=ALL-UNNAMED"],
     select = ["--select-class=org.finos.legend.lite.pct.Test_LegendLite_%s_%sFunctions_PCT" % (_CLOUD_CLASSES[cloud], s)],
-    tags = [
-        "external",
-        "local",
-        "manual",
-    ],
+    tags = _CLOUD_TAGS,
     runtime_deps = [
         ":pct_tests_lib",
         "//core:drivers",
@@ -564,12 +576,6 @@ test_suite(
 # unpacked, the driver, the cloud's properties file. Manual, as their channel A lanes: the server lanes in
 # //gates:heavy, the cloud lanes outside every gate (a run needs the account and costs money).
 _LANE_MANIFEST = "@legend_engine_src//:legend-engine-xts-relationalStore/legend-engine-xt-relationalStore-dbExtension/legend-engine-xt-relationalStore-%s/legend-engine-xt-relationalStore-%s-PCT/src/main/resources/pct-manifests/relational-%s/%sFunctions_manifest.json"
-
-_CLOUD_TAGS = [
-    "external",
-    "local",
-    "manual",
-]
 
 # lane -> (its ledger classes' name, its suites, the engine's manifest directory or None, data, jvm_flags, deps, tags,
 # env_inherit, target_compatible_with)

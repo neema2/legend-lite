@@ -40,8 +40,8 @@ def main(runs):
     times = {}
     for run in runs:
         jobs = []
-        for page in (1, 2, 3):
-            jobs += json.loads(gh("repos/{owner}/{repo}/actions/runs/%s/jobs?per_page=100&page=%d" % (run, page)))["jobs"]
+        for page in (1, 2, 3, 4, 5, 6):
+            jobs += json.loads(gh("repos/{owner}/{repo}/actions/runs/%s/jobs?per_page=50&page=%d" % (run, page)))["jobs"]
         for job in jobs:
             if not job["name"].startswith(SHARDS) or job["conclusion"] in (None, "skipped"):
                 continue

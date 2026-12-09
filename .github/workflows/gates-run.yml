@@ -78,6 +78,12 @@ on:
           account's ~60 runners, split by platform, so a PR opened during the night still finds runners).
         default: 256
         type: number
+      known-red:
+        description: >-
+          Judge failures against tools/ci/nightly_known_red.txt as the nightly does (a listed target's failure leaves the
+          job green), with cached results: a PR's opt-in heavy and cloud jobs (the labels run-heavy and run-cloud).
+        default: false
+        type: boolean
       fresh:
         description: "Every test of this call afresh (--nocache_test_results): a PR's job of the last night's red Linux targets."
         default: false
@@ -515,7 +521,7 @@ jobs:
       # THE CLOUD DATABASES' CREDENTIALS (the CI clean sheet, 2026-12-07: "Nightly run should do cloud dbs"): a cloud
       # group reads its database's secret from AWS Secrets Manager with the repository's AWS key, as the session lanes do
       # (tools/cloud-lane-credentials.sh: it writes ~/.legendlite/cloud-pct.properties at 0600 and prints no secret).
-      # Only the nightly passes the secrets' names here; a PR's run never reaches this step.
+      # The nightly reaches this step, and a PR's run only with the label run-cloud (gate.yml's cloud job, 2026-12-09).
       - name: the cloud database's credentials
         if: startsWith(matrix.lane.key, 'cloud_')
         env:
@@ -544,6 +550,7 @@ jobs:
           NO_C: ${{ matrix.lane.noc && 'true' || 'false' }}
           MODE: ${{ inputs.mode }}
           NIGHTLY: ${{ inputs.nightly }}
+          KNOWN_RED: ${{ inputs.known-red }}
           FRESH: ${{ inputs.fresh }}
           TEST_JOBS: ${{ inputs.test-jobs }}
           FAILED_OUT: ${{ runner.temp }}/failed.txt
@@ -623,7 +630,10 @@ jobs:
             # a lane's suite, or a shard's targets (word-split on purpose: Bazel labels hold no spaces). A suite skips a
             # member incompatible with the platform; named one by one, Bazel refuses it unless told to skip it as the suite
             # would (the first phase-1 trial, 2026-12-07: //tools/guards:classpath_test, shard-04)
-            if [ "$NIGHTLY" != true ]; then
+            # the nightly's way of judging (below) runs for the nightly and for a PR's opt-in heavy and cloud jobs
+            # (KNOWN_RED, 2026-12-09: the user's "sometimes all heavy with cloud and sometimes without"), whose known reds
+            # are main's and must not turn the PR red
+            if [ "$NIGHTLY" != true ] && [ "$KNOWN_RED" != true ]; then
               # once more only on an infrastructure failure (tools/ci/bazel-retry.sh); a flaky test's second try is
               # Bazel's own (--flaky_test_attempts=2), named in the summary and the ledger (tools/ci/flaky-report.sh)
               set +e
@@ -644,9 +654,20 @@ jobs:
               # THE NIGHTLY'S KNOWN-RED LIST (tools/ci/nightly_known_red.txt; PLAN.md 13.3): a listed target's failure is
               # reported and does not turn the night red; any other failure does; a listed target that passed is named,
               # so the list only shrinks (an entry moves only with a dated note, as every guard file's)
+              # A PR's opt-in jobs (KNOWN_RED, 2026-12-09) judge by MAIN's list, never the PR's own copy: a PR that lists its
+              # own new red would otherwise pass (the review of the friction batch, SHOULD-FIX 5); and keep no output, as
+              # every PR job (--remote_download_minimal, below)
+              list=tools/ci/nightly_known_red.txt
+              extra=()
+              if [ "$NIGHTLY" != true ]; then
+                git fetch -q --depth=1 origin main
+                git show FETCH_HEAD:tools/ci/nightly_known_red.txt > "$RUNNER_TEMP/main_known_red.txt"
+                list="$RUNNER_TEMP/main_known_red.txt"
+                extra=(--remote_download_minimal)
+              fi
               set +e
               # shellcheck disable=SC2086
-              tools/ci/bazel-retry.sh test "${tflags[@]}" --skip_incompatible_explicit_targets --keep_going $targets
+              tools/ci/bazel-retry.sh test "${tflags[@]}" ${extra[@]+"${extra[@]}"} --skip_incompatible_explicit_targets --keep_going $targets
               code=$?
               set -e
               if nothing_here "$code"; then echo "::notice ::every test of this job is Linux-only in CI: nothing runs on $PLATFORM"; code=0; fi
@@ -654,9 +675,9 @@ jobs:
               # what made the job red, for the night's verdict ($FAILED_OUT; the artifact below)
               # the list as Bazel names its failures: a listed suite (//pct:pct_channel_b_mariadb) is its member tests
               # (the trial night of 2026-12-08: no listed suite ever matched, and its known reds turned the night red)
-              cp tools/ci/nightly_known_red.txt "$RUNNER_TEMP/known_red.txt"
+              cp "$list" "$RUNNER_TEMP/known_red.txt"
               # (an empty list, the list's goal, expands to nothing: the second audit, 2026-12-09)
-              listed=$( { grep -o '^//[^ #]*' tools/ci/nightly_known_red.txt || true; } | tr '\n' ' ')
+              listed=$( { grep -o '^//[^ #]*' "$list" || true; } | tr '\n' ' ')
               # each entry by its member tests, written `<test><TAB><entry>`, so a night's results are judged per entry
               # (2026-12-09: the three-nights rule)
               for entry in $listed; do

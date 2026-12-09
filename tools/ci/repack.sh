@@ -1,13 +1,25 @@
 #!/usr/bin/env bash
 # REPACK THE PR SHARDS (the CI clean sheet, 2026-12-07, phase 1): each lane's tests from Bazel, the per-target times
 # from a run's evidence, packed by tools/ci/shards.py into tools/ci/shards.json.
-#   tools/ci/repack.sh <times.tsv> [count] [count_late]     (the early and late shard counts, default the committed map's)
+#   tools/ci/repack.sh [<times.tsv> [count] [count_late]]   (the early and late shard counts, default the committed map's)
+# With no times, the PR map is packed from the last green run of gate.yml on main (tools/ci/run_times.py; 2026-12-09, so
+# a contributor whose new test fails //tools/ci:shards_test runs one command, with nothing to fetch first).
 # A platform's own map (the nightly redesign, 2026-12-08): SHARDS_OUT=tools/ci/shards-macos.json SHARDS_PARALLEL=1
 # SHARDS_PARALLEL_C=1 tools/ci/repack.sh <macOS times> 16 14
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-times=${1:?a times TSV (target TAB seconds, or the evidence TSV of a run)}
 out=${SHARDS_OUT:-tools/ci/shards.json}
+times=${1:-}
+if [ -z "$times" ]; then
+  [ "$out" = tools/ci/shards.json ] || { echo "a platform's or the night's map takes a times TSV of its own runs (above)" >&2; exit 2; }
+  run=$(gh api 'repos/{owner}/{repo}/actions/workflows/gate.yml/runs?branch=main&status=success&event=push&per_page=1' \
+    --jq '.workflow_runs[0].id // empty')
+  [ -n "$run" ] || { echo "no green run of gate.yml on main to read times from" >&2; exit 1; }
+  times=$(mktemp)
+  fetched=$times
+  python3 -I tools/ci/run_times.py "$run" > "$times"
+  echo "times from main's last green run, $run: $(wc -l < "$times") targets"
+fi
 [ -f "$out" ] || cp tools/ci/shards.json "$out"
 count=${2:-$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["count"])' "$out")}
 count_late=${3:-$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1])).get("count_late", 0))' "$out")}
@@ -23,7 +35,7 @@ lanes=$(mktemp)
 cpus=$(mktemp)
 sharded=$(mktemp)
 late=$(mktemp)
-trap 'rm -f "$lanes" "$cpus" "$sharded" "$late"' EXIT
+trap 'rm -f "$lanes" "$cpus" "$sharded" "$late" ${fetched:+"$fetched"}' EXIT
 # the lanes are //gates:lanes' suites (each a test_suite of gates/BUILD.bazel)
 # the lanes' tests, as one query expression: the union of each lane's (a manual suite inside the root, as the night's
 # extra lanes are, is not expanded by tests() of the root)

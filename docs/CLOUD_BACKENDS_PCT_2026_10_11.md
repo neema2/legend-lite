@@ -83,7 +83,8 @@ measured on the account before it is trusted (execution beats documentation).
   (`group:artifact:version:classifier`). Not in `THIRD_PARTY_NOTICES.md`: nothing ships them yet.
 - **The lanes** (`pct/BUILD.bazel`): `//pct:pct_<cloud>_<suite>` for cloud in `databricks`, `snowflake`, `bigquery`
   and the five suites, and `//pct:pct_<cloud>` for all five. Tagged `manual` (out of `//...` and `//gates:local`),
-  `external` (never cached) and `local` (no sandbox, no remote execution).
+  `external` (never cached) and `local` (no sandbox, no remote execution). Since 2026-12-09 they are cached on PRs
+  like every other test (`no-sandbox`, `requires-network`, `no-remote-exec`); the nightly runs them afresh.
 - **The plumbing** (`pct/.../extension/CloudLane.java`, `PctBackend`): `LEGENDLITE_PCT_BACKEND=<cloud>` selects the
   lane; one session per test JVM, held for the suite (a failed login fails every later test at once with its reason);
   the storeless runtime declares the cloud's coordinates and a credential REFERENCE, never the secret
