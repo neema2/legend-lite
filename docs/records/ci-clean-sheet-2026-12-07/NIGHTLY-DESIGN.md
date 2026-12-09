@@ -651,3 +651,65 @@ Not changed:
   compares the extra map against `tests(//gates:nightly_extra)`, and `//tools/ci:heavy_groups_test`. Both pass locally.
 - **NIT 7** (failures labelled by the PR map's lanes): cosmetic, left as is.
 - **NIT 9** (the cloud outside the caps): harmless while `NIGHT_SLOTS` is at least 150, left as is.
+
+---
+
+## 10. The known reds, one by one (from 2026-12-09; branch `claude/nightly-reds`, for the next PR)
+
+The inventory, built from the list and from the trial nights' logs (runs 48196181897 and 48187298691). **The list's
+rule since then** (the user: "Is one pass a flake though?"): an entry leaves after three passing nights in a row, and
+one that both passes and fails is FLAKY. The night's report says which.
+
+### Batch 1, done
+
+1. **The rule itself** (a07c53b7). `//spec:reference_lane` left the list: it passed four nights in a row.
+2. **`//spec:update_reference_lane_test` is a regression, not an improvement to re-bless.** Two bodies newly fail to
+   type: `meta::pure::functions::boolean::tests::is::testIsEnum` and `testIsPrimitive`. AGREE fell by 28, and the
+   failed bodies rose from 960 to 962. Parked for the debugging pass.
+   - The user's note: lite stopped allowing `is` on primitives entirely, but enums should still be checked.
+   - So the primitive case may be lite's intended refusal, and the enum case a real regression.
+   - To decide when it is debugged: keep refusing, or match Pure.
+   - First suspect: 25d2c75c ("instanceOf typed").
+3. **`//tools/python:requirements.test`** (e48d6483). The red was not PyPI drift; every version matched. It was
+   `appnope`, which `ipykernel` needs on macOS only: the lock was resolved on macOS, and the check re-resolves on
+   Linux. Fixed by pinning `appnope` in `requirements.in`, as `colorama` already is. Both lock checks pass.
+   - The lock already pins every indirect dependency with hashes, so the builds are hermetic.
+   - pip-compile keeps the lock's versions when it regenerates, so the check does not drift with PyPI.
+4. **`//core:ts_scale_measure`** (ee352e48).
+   - Three SQL pins moved for the time model's D8 tie check, each to its measure plus 5%: sampled 1w 4,171, sampled
+     1mo 4,174, intraday by day 1,147. The check came 2026-11-09/10; the pins date from 2026-11-07.
+   - The measure is tagged `exclusive`. On the trial night it shared its job and planned in 2,108 ms; alone it plans
+     in 997-1,473 ms against its 2,000.
+   - The user: "okay SQL pins and exclusive". It passes locally, 7 of 7.
+
+### Batch 2, next: flakes and root causes
+
+5. **`//pct:pct_channel_b_mariadb`, FLAKY.** Channel B's batch numbers a list's elements with `ROW_NUMBER() OVER ()`
+   over a `UNION ALL`. MariaDB's filesort rotates them. The fix, from the 2026-11-25 lane record: an explicit ordinal
+   on each arm of the union, and `OVER (ORDER BY ord)`.
+6. **`//datacube:timeseries_sql_measure` and `//datacube:ts_examples_measure`.** "DuckDB's connection was sent a
+   statement outside a run (inRun, G4)". Route the measurements through a run.
+7. **`//spec:manifest_world_census`.** Load walls 28, against a pin of 27: find the module that newly walls.
+8. **`//core:ts_replay_postgres_test`, FLAKY.** A statement sits near its two-minute bound.
+9. **`//core:seam_benchmark`, FLAKY, and `//core:seam_benchmark_small_heap`.** A timing assertion on a shared runner;
+   and an out-of-memory error at 256 MB ("5 csv whole text in one value").
+
+### Batch 3, deeper
+
+10. **`//pct:pct_channel_b_lite_postgres_standard`.** Red on Linux ARM only: `in compares Integer with Firm`;
+    `max`/`min` compare a DateTime with a StrictDate; a date-time's spelling.
+11. **`//pct:pct_channel_b_bigquery` (unclassified).** "UNION ALL has incompatible types: STRING, INT64" in the
+    `coalesce_AllEmpty` tests: the empty side needs a typed NULL.
+12. **`//spec:corpus_warehouse_verdict`.** 41 tests fail that are not in the roster; red since 2026-11-26.
+
+### Then: the long tests
+
+The nightly's longest pieces, to profile for low-hanging fixes:
+
+| Test | Time |
+|---|---|
+| Snowflake's #TS job | 27.8 min |
+| The #TS scale measure on Postgres | 19 min |
+| The seam benchmark | 9 min |
+| The door-parity corpora | 7 min each |
+| The longest MongoDB and Trino PCT suites | 3-4 min each |
