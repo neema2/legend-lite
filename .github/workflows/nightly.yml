@@ -92,7 +92,9 @@ jobs:
             # never started, is no night (the nightly redesign, 2026-12-08: until then any run today made the backup skip)
             for id in $(gh api "repos/$REPO/actions/workflows/nightly.yml/runs?event=schedule&branch=main&created=>=$today&per_page=20" \
                 --jq ".workflow_runs[] | select(.id != $RUN_ID) | .id"); do
-              started=$(gh api "repos/$REPO/actions/runs/$id/jobs?per_page=100" \
+              # fifty a page (2026-12-09: a first page of a hundred answered 500 for one run, every time); the first page
+              # holds the stage jobs, which start first
+              started=$(gh api "repos/$REPO/actions/runs/$id/jobs?per_page=50" \
                 --jq '[.jobs[] | select(.name != "when" and .started_at != null and .conclusion != "skipped")] | length')
               if [ "$started" -gt 0 ]; then run=false; echo "run $id of the 06:41 schedule ran today: the backup skips"; break; fi
             done
@@ -381,8 +383,9 @@ jobs:
         run: |
           set -euo pipefail
           # this attempt's jobs (a re-run's jobs are the attempt's; the ones it did not re-run keep their result there)
-          for page in 1 2 3; do
-            gh api "repos/$REPO/actions/runs/$RUN/attempts/$ATTEMPT/jobs?per_page=100&page=$page" --jq '.jobs'
+          # fifty a page (2026-12-09: a first page of a hundred answered 500 for one run, every time)
+          for page in 1 2 3 4 5 6; do
+            gh api "repos/$REPO/actions/runs/$RUN/attempts/$ATTEMPT/jobs?per_page=50&page=$page" --jq '.jobs'
           done | jq -s 'add' > "$RUNNER_TEMP/jobs.json"
           printf '%s' "$NEEDS" | jq 'del(.when)' > "$RUNNER_TEMP/needs.json"
           # THE NIGHTS BEFORE (2026-12-09, the user: a single pass is not a fix): the last few finished nights' verdicts on

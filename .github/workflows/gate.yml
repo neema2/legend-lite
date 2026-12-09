@@ -148,15 +148,19 @@ jobs:
           }
           decide() { python3 -I tools/ci/night_plan.py "$@" "${label[@]}" >> "$GITHUB_OUTPUT"; exit 0; }
           rc=0
+          # a cancelled night carries no verdict: the one before it is read (2026-12-09: a run cancelled by hand, whose jobs
+          # GitHub's API could not list, made every PR take every platform)
           ids=$(api "repos/$REPO/actions/workflows/nightly.yml/runs?branch=main&status=completed&per_page=10" \
-            --jq '.workflow_runs[].id') || rc=$?
+            --jq '.workflow_runs[] | select(.conclusion != "cancelled") | .id') || rc=$?
           if [ "$rc" -eq 4 ]; then echo "no nightly.yml on main yet: no night to read"; decide --no-night; fi
           if [ "$rc" -ne 0 ]; then decide --unread "the nightly's runs could not be read"; fi
           for id in $ids; do
             case "$id" in ''|*[!0-9]*) continue ;; esac
             rc=0
-            jobs=$(for page in 1 2 3; do
-              api "repos/$REPO/actions/runs/$id/jobs?per_page=100&page=$page" \
+            # fifty a page (2026-12-09: GitHub's API answered a run's first page of a hundred with a 500, every time, and
+            # its first page of fifty at once)
+            jobs=$(for page in 1 2 3 4 5 6; do
+              api "repos/$REPO/actions/runs/$id/jobs?per_page=50&page=$page" \
                 --jq '.jobs[] | [.name, (.conclusion // "")] | @tsv' || exit 1
             done) || rc=$?
             if [ "$rc" -ne 0 ]; then decide --unread "nightly run $id's jobs could not be read"; fi
