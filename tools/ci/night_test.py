@@ -1,5 +1,5 @@
 """The night's verdict and the PR's plan from it (tools/ci/night_report.py, night_plan.py, nightly_verdict.py's list;
-the nightly redesign, 2026-12-08). Each rule on planted inputs."""
+the nightly redesign, 2026-12-08; the one rule of 2026-12-09). Each rule on planted inputs."""
 
 import json
 import os
@@ -11,9 +11,18 @@ import night_plan
 import night_report
 import nightly_verdict
 
+# a platform's map: an early and a late shard, an extra lane's shard (Linux x86's night) holding a measurement and a
+# heavy correctness test, and the warehouse kept whole
 SHARDS = {
-    "shards": [{"key": "shard-03", "targets": ["//core:a_test", "//core:b_test"]}],
+    "shards": [
+        {"key": "shard-03", "stage": "early", "targets": ["//core:a_test", "//core:b_test"], "lanes": {"core": 2}},
+        {"key": "shard-07", "stage": "late", "targets": ["//datacube:c_test"], "lanes": {"datacube": 1}},
+        {"key": "extra-02", "stage": "early", "targets": ["//core:seam_benchmark", "//pct:pct_sqlite"],
+         "lanes": {"nightly_reports": 1, "nightly_pct": 1}},
+    ],
     "whole_lanes": [{"key": "warehouse", "targets": ["//gates:warehouse"]}],
+    "lanes": {"core": ["//core:a_test", "//core:b_test"], "datacube": ["//datacube:c_test"],
+              "nightly_reports": ["//core:seam_benchmark"], "nightly_pct": ["//pct:pct_sqlite"]},
 }
 BUILDS = {"builds": [{"key": "image_engine", "targets": ["//native:engine"]}]}
 
@@ -27,94 +36,95 @@ GREEN_NEEDS = {c: {"result": "success"} for c in (
     "cloud")}
 
 
+def groups(fam):
+    return {g["key"]: g["tests"] for g in fam["groups"]}
+
+
 class Report(unittest.TestCase):
-    def v(self, jobs, failed=None, needs=None):
-        return night_report.verdict(jobs, needs or GREEN_NEEDS, failed or {}, SHARDS, BUILDS)
+    """The one rule (the user, 2026-12-09; docs/records/ci-clean-sheet-2026-12-07/NIGHTLY-AND-PRS.md): tests to the PRs,
+    by the night shard that held them; never a whole platform, never a build; measurements, the cloud and checks that
+    name no test to the issue alone."""
+
+    def v(self, jobs, failed=None, needs=None, scope="all"):
+        return night_report.verdict(jobs, needs or GREEN_NEEDS, failed or {}, SHARDS, BUILDS, scope)
 
     def test_a_green_night_is_green_everywhere(self):
         fams = self.v([job("macos-early / shard-03: core 2 (macos)", "success")])
         self.assertFalse(any(f["red"] for f in fams.values()))
 
-    def test_a_listed_failure_gives_its_targets_not_the_platform(self):
+    def test_a_listed_failure_gives_its_tests(self):
         fams = self.v([job("macos-early / shard-03: core 2 (macos)", "failure")],
                       {("macos", "shard-03"): ["//core:a_test"]})
-        self.assertEqual((True, False, ["//core:a_test"]), (fams["macos"]["red"], fams["macos"]["whole"], fams["macos"]["tests"]))
+        self.assertEqual((True, {"shard-03": ["//core:a_test"]}, []),
+                         (fams["macos"]["red"], groups(fams["macos"]), fams["macos"]["died"]))
 
-    def test_a_build_failure_makes_the_platform_whole(self):
-        fams = self.v([job("windows-early / shard-03: core 2 (windows)", "failure")], {("windows", "shard-03"): ["BUILD"]})
-        self.assertTrue(fams["windows"]["whole"])
-
-    def test_a_stage_job_that_died_gives_its_builds_not_the_platform(self):
-        # 2026-12-09: a stage job's late shards run all the same and build what it did not; until then this made the
-        # platform whole
-        fams = self.v([job("macos-build / image_engine (macos)", "failure")])
-        self.assertEqual((True, False, ["//native:engine"]), (fams["macos"]["red"], fams["macos"]["whole"], fams["macos"]["builds"]))
-        out, reds, _ = night_plan.plan({"families": fams})
-        self.assertEqual((False, ([], ["//native:engine"])), (out["macos"], reds["macos"]))
-
-    def test_a_shard_that_died_gives_its_tests_not_the_platform(self):
+    def test_a_shard_that_died_gives_its_own_tests(self):
         # 2026-12-09: an arm runner shut down mid-shard (no list), and the night sent all of Linux arm to every PR
-        fams = self.v([job("linux-arm / shard-03: core 2 (linux-arm)", "failure")],
-                      needs=dict(GREEN_NEEDS, **{"linux-arm": {"result": "failure"}}))
-        self.assertEqual((True, False, ["//core:a_test", "//core:b_test"]),
-                         (fams["linux-arm"]["red"], fams["linux-arm"]["whole"], fams["linux-arm"]["tests"]))
-        out, reds, _ = night_plan.plan({"families": fams})
-        self.assertEqual((False, (["//core:a_test", "//core:b_test"], [])), (out["linux-arm"], reds["linux-arm"]))
+        fams = self.v([job("linux-arm / shard-07: datacube 1 (linux-arm)", "failure")])
+        self.assertEqual({"shard-07": ["//datacube:c_test"]}, groups(fams["linux-arm"]))
+        self.assertEqual(["linux-arm / shard-07: datacube 1 (linux-arm)"], fams["linux-arm"]["died"])
+        self.assertTrue(fams["linux-arm"]["groups"][0]["tz"])
 
-    def test_a_linux_x86_shard_that_died_joins_its_tests_on_the_linux_job(self):
-        fams = self.v([job("linux / shard-03: core 2 (linux)", "failure")])
-        _, reds, _ = night_plan.plan({"families": fams})
-        self.assertEqual((["//core:a_test", "//core:b_test"], []), reds["linux"])
+    def test_a_build_error_naming_no_test_gives_the_shards_own_tests(self):
+        # Bazel failed before naming a test (BUILD): none of the shard's tests got judged; still never the platform
+        fams = self.v([job("windows-early / shard-03: core 2 (windows)", "failure")], {("windows", "shard-03"): ["BUILD"]})
+        self.assertEqual({"shard-03": ["//core:a_test", "//core:b_test"]}, groups(fams["windows"]))
+        self.assertEqual([], fams["windows"]["died"])
 
-    def test_a_stage_jobs_build_error_still_makes_the_platform_whole(self):
-        # the user's ruling (the whole platform only if the night failed to build): a stage job that failed to build
-        # writes BUILD (gates-run.yml, 2026-12-09), which the died rule never reads as died
-        fams = self.v([job("macos-build / image_engine (macos)", "failure")], {("macos", "image_engine"): ["BUILD"]})
-        out, _, _ = night_plan.plan({"families": fams})
-        self.assertTrue(fams["macos"]["whole"] and out["macos"])
+    def test_a_build_job_goes_to_the_issue_alone(self):
+        # its tests, which could not build, are named FAILED TO BUILD by their own shards (they run all the same)
+        for listed in (None, ["BUILD"]):
+            failed = {("macos", "image_engine"): listed} if listed else {}
+            fams = self.v([job("macos-build / image_engine (macos)", "failure")], failed)
+            self.assertEqual(([], 1), (fams["macos"]["groups"], len(fams["macos"]["issue"])))
 
-    def test_a_listed_build_failure_still_makes_the_platform_whole(self):
-        fams = self.v([job("linux-arm / shard-03: core 2 (linux-arm)", "failure")], {("linux-arm", "shard-03"): ["BUILD"]})
-        out, _, _ = night_plan.plan({"families": fams})
-        self.assertTrue(fams["linux-arm"]["whole"] and out["linux-arm"])
+    def test_a_check_that_names_no_test_goes_to_the_issue_alone(self):
+        fams = self.v([job("linux-arm / lane matrix", "failure"),
+                       job("linux-early / product_checks: the product (linux)", "failure")])
+        self.assertEqual(([], []), (fams["linux-arm"]["groups"], fams["linux"]["groups"]))
+        self.assertEqual((1, 1), (len(fams["linux-arm"]["issue"]), len(fams["linux"]["issue"])))
 
-    def test_the_matrix_failing_makes_the_platform_whole(self):
-        fams = self.v([job("linux-arm / lane matrix", "failure")])
-        self.assertTrue(fams["linux-arm"]["whole"])
+    def test_a_measurement_goes_to_the_issue_and_a_heavy_correctness_test_to_the_prs(self):
+        # the user, 2026-12-09: "we keep the measurement ones off PR if they failed"
+        fams = self.v([job("linux-extra-early / extra-02: nightly_reports 1 (linux)", "failure")],
+                      {("linux", "extra-02"): ["//core:seam_benchmark", "//pct:pct_sqlite"]})
+        self.assertEqual({"extra-02": ["//pct:pct_sqlite"]}, groups(fams["linux"]))
+        self.assertEqual(["//core:seam_benchmark (a measurement)"], fams["linux"]["issue"])
 
-    def test_an_extra_job_without_a_list_goes_to_the_issue_alone(self):
-        fams = self.v([job("linux-extra-early / extra-03: nightly_pct 5 (linux)", "failure")])
-        self.assertTrue(fams["linux"]["red"] and fams["linux"]["whole"])
-        _, reds, _ = night_plan.plan({"families": fams})
-        self.assertEqual(([], []), reds["linux"])
+    def test_an_extra_shard_that_died_splits_the_same_way(self):
+        fams = self.v([job("linux-extra-early / extra-02: nightly_reports 1 (linux)", "failure")])
+        self.assertEqual({"extra-02": ["//pct:pct_sqlite"]}, groups(fams["linux"]))
+        self.assertEqual(["//core:seam_benchmark (a measurement)"], fams["linux"]["issue"])
 
-    def test_an_extra_listed_failure_is_linux_x86s(self):
-        fams = self.v([job("linux-extra / extra-10: nightly_reports 1 (linux)", "failure")],
-                      {("linux", "extra-10"): ["//pct:pct_sqlite"]})
-        self.assertEqual(["//pct:pct_sqlite"], fams["linux"]["tests"])
-
-    def test_the_cloud_is_its_own_family(self):
+    def test_the_cloud_is_the_issues_alone(self):
         fams = self.v([job("cloud / cloud_bigquery (linux)", "failure")])
-        self.assertTrue(fams["cloud"]["red"])
+        self.assertEqual((True, [], ["//gates:cloud_bigquery (cloud)"], []),
+                         (fams["cloud"]["red"], fams["cloud"]["groups"], fams["cloud"]["issue"], fams["cloud"]["died"]))
         self.assertFalse(fams["linux"]["red"])
 
-    def test_a_caller_that_did_not_succeed_with_no_red_job_is_whole(self):
-        needs = dict(GREEN_NEEDS, windows={"result": "cancelled"})
-        fams = self.v([], needs=needs)
-        self.assertTrue(fams["windows"]["red"] and fams["windows"]["whole"])
+    def test_a_caller_that_never_ran_gives_its_stages_tests(self):
+        # cancelled, or failed before its matrix: its shards' tests did not get tested (the late ones and the warehouse)
+        fams = self.v([], needs=dict(GREEN_NEEDS, macos={"result": "cancelled"}))
+        self.assertEqual({"shard-07": ["//datacube:c_test"], "warehouse": ["//gates:warehouse"]}, groups(fams["macos"]))
+        fams = self.v([], needs=dict(GREEN_NEEDS, **{"linux-extra-early": {"result": "failure"}}))
+        self.assertEqual({"extra-02": ["//pct:pct_sqlite"]}, groups(fams["linux"]))
+        fams = self.v([], needs=dict(GREEN_NEEDS, **{"macos-build": {"result": "failure"}}))
+        self.assertEqual(([], True), (fams["macos"]["groups"], fams["macos"]["red"]))
 
     def test_a_skipped_caller_is_a_trials_choice_not_red(self):
         needs = dict(GREEN_NEEDS, windows={"result": "skipped"})
-        fams = night_report.verdict([], needs, {}, SHARDS, BUILDS, scope="macos")
-        self.assertFalse(fams["windows"]["red"])
-
-    def test_a_skipped_caller_in_a_whole_night_is_whole(self):
-        needs = dict(GREEN_NEEDS, cloud={"result": "skipped"})
-        self.assertTrue(self.v([], needs=needs)["cloud"]["whole"])
+        self.assertFalse(self.v([], needs=needs, scope="macos")["windows"]["red"])
 
     def test_the_nightlys_own_jobs_are_no_family(self):
         fams = self.v([job("nightly green", "failure"), job("when", "failure")])
         self.assertFalse(any(f["red"] for f in fams.values()))
+
+    def test_a_job_green_now_with_a_list_was_flaky(self):
+        # 2026-12-09: the night ran its failed jobs again; this one passed, its first attempt's list is still there
+        jobs = [job("macos-early / shard-03: core 2 (macos)", "success"), job("macos / shard-07: datacube 1 (macos)", "success")]
+        self.assertEqual(["//core:a_test"], night_report.flaky_tests(jobs, {("macos", "shard-03"): ["//core:a_test"]}))
+        self.assertEqual({"red": False, "groups": []},
+                         {k: self.v(jobs, {("macos", "shard-03"): ["//core:a_test"]})["macos"][k] for k in ("red", "groups")})
 
     def test_the_artifacts_are_read_by_platform_and_key(self):
         with tempfile.TemporaryDirectory() as d:
@@ -126,54 +136,46 @@ class Report(unittest.TestCase):
 
 
 class Plan(unittest.TestCase):
-    def fam(self, **kw):
-        base = {"red": True, "whole": False, "tests": [], "builds": []}
-        base.update(kw)
-        return base
+    def fam(self, groups):
+        return {"red": True, "groups": [{"key": k, "tests": t, "tz": False} for k, t in groups.items()], "issue": []}
 
     def test_no_night_runs_nothing_more(self):
-        out, reds, _ = night_plan.plan()
+        out, groups_, _ = night_plan.plan()
+        self.assertFalse(any(out.values()) or any(groups_.values()))
+
+    def test_each_platforms_red_tests_join_one_job_a_night_shard(self):
+        out, g, _ = night_plan.plan({"families": {"macos": self.fam({"shard-03": ["//a:x", "//a:y"], "shard-07": ["//b:z"]}),
+                                                  "linux": self.fam({"extra-02": ["//pct:pct_sqlite"]})}})
         self.assertFalse(any(out.values()))
-        self.assertFalse(any(t or b for t, b in reds.values()))
+        self.assertEqual([{"key": "shard-03", "targets": "//a:x //a:y", "tz": False}, {"key": "shard-07", "targets": "//b:z", "tz": False}], g["macos"])
+        self.assertEqual("//pct:pct_sqlite", g["linux"][0]["targets"])
 
-    def test_a_red_platform_with_targets_runs_them_alone(self):
-        out, reds, _ = night_plan.plan({"families": {"macos": self.fam(tests=["//core:a_test"])}})
-        self.assertFalse(out["macos"])
-        self.assertEqual((["//core:a_test"], []), reds["macos"])
+    def test_a_night_never_sends_a_whole_platform(self):
+        out, g, _ = night_plan.plan({"families": {"windows": {"red": True, "groups": [], "issue": ["x"]},
+                                                  "cloud": {"red": True, "groups": [], "issue": ["y (cloud)"]}}})
+        self.assertFalse(any(out.values()) or any(g.values()))
 
-    def test_a_platform_that_failed_to_build_joins_whole(self):
-        out, reds, _ = night_plan.plan({"families": {"windows": self.fam(whole=True, tests=["//core:a_test"])}})
-        self.assertTrue(out["windows"])
-        self.assertEqual(([], []), reds["windows"])
+    def test_an_unread_night_fails_open(self):
+        # the user, 2026-12-09: a whole platform on every PR was "way too heavy for PR"; gate.yml warns
+        out, g, notes = night_plan.plan(unread="the nightly's runs could not be read")
+        self.assertFalse(any(out.values()) or any(g.values()))
+        self.assertTrue(notes)
 
-    def test_linux_reds_join_one_linux_job(self):
-        _, reds, _ = night_plan.plan({"families": {"linux": self.fam(tests=["//core:a_test", "//pct:pct_sqlite"])}})
-        self.assertEqual((["//core:a_test", "//pct:pct_sqlite"], []), reds["linux"])
+    def test_a_verdict_from_before_the_rule_is_read_by_its_tests(self):
+        out, g, _ = night_plan.plan({"families": {"macos": {"red": True, "whole": True, "tests": ["//a:x"], "builds": ["//n:e"]}}})
+        self.assertEqual((False, [{"key": "night", "targets": "//a:x", "tz": False}]), (out["macos"], g["macos"]))
 
-    def test_the_cloud_and_a_whole_linux_red_are_the_issues_alone(self):
-        _, reds, _ = night_plan.plan({"families": {"linux": self.fam(whole=True, tests=["//gates:x"]),
-                                                   "cloud": self.fam(tests=["//pct:pct_bigquery"])}})
-        self.assertEqual(([], []), reds["linux"])
-
-    def test_an_unread_night_fails_closed(self):
-        out, _, _ = night_plan.plan(unread="the nightly's runs could not be read")
+    def test_the_label_joins_every_platform_and_keeps_the_red_tests(self):
+        out, g, _ = night_plan.plan({"families": {"macos": self.fam({"shard-03": ["//a:x"]})}}, label_all=True)
         self.assertTrue(all(out.values()))
-
-    def test_a_night_without_a_verdict_falls_back_to_its_red_platforms(self):
-        out, _, _ = night_plan.plan(fallback=["macos"])
-        self.assertEqual({"macos": True, "windows": False, "linux-arm": False}, out)
-
-    def test_the_label_joins_every_platform_and_drops_their_narrow_jobs(self):
-        out, reds, _ = night_plan.plan({"families": {"macos": self.fam(tests=["//core:a_test"])}}, label_all=True)
-        self.assertTrue(all(out.values()))
-        self.assertEqual(([], []), reds["macos"])
+        self.assertEqual(1, len(g["macos"]))
 
     def test_the_outputs_name_every_key(self):
-        out, reds, _ = night_plan.plan({"families": {"macos": self.fam(tests=["//a:b", "//c:d"])}})
-        got = dict(l.split("=", 1) for l in night_plan.lines(out, reds))
-        self.assertEqual("true", got["macos-reds"])
-        self.assertEqual("//a:b //c:d", got["macos-tests"])
-        self.assertEqual("false", got["linux-reds"])
+        out, g, _ = night_plan.plan({"families": {"macos": self.fam({"shard-03": ["//a:b", "//c:d"]})}})
+        got = dict(l.split("=", 1) for l in night_plan.lines(out, g))
+        self.assertEqual(("true", "false"), (got["macos-reds"], got["linux-reds"]))
+        self.assertEqual([{"key": "shard-03", "targets": "//a:b //c:d", "tz": False}], json.loads(got["macos-groups"]))
+        self.assertEqual([], json.loads(got["linux-arm-groups"]))
 
 
 class VerdictList(unittest.TestCase):

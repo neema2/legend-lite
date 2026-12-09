@@ -2,7 +2,10 @@
 
 What the user asked for (2026-12-09): "Nightly should ideally test everything from scratch but without going crazy long
 time - and fill caches", then, after the night's run by hand: "Need to fix all of the things we found first including
-letting night fill caches". This records what was found, what was measured, and what each fix is.
+letting night fill caches". This records what was found, what was measured, and what each fix is. **How CI works since,
+end to end, is `NIGHTLY-AND-PRS.md`, the design of record**; two of the fixes below were replaced the same day by its
+one rule (fix 4: tests alone to the PRs, never a whole platform) and its re-runs read from the verdict (fix 3, for a
+night), as the last section says.
 
 ## What was found
 
@@ -104,3 +107,28 @@ A fresh agent given the diff and the goals, not the author's conclusions. Its fi
   request that changes nothing, labelled `run-heavy` and `run-cloud`, whose heavy and cloud tests must all be answered
   from the cache.
 - After landing: auto-rerun run by hand as a dry run on a red run, and the clock's first nights.
+
+## Replaced the same day: the one rule and the re-runs from the verdict
+
+After the review, the user asked how it should work ("what is the sane way this should work?"), and ruled
+(`NIGHTLY-AND-PRS.md` holds the whole of it):
+
+- **One rule: the PRs get tests, nothing else.** Each test that failed or did not get tested, by the night shard that
+  held it, run afresh on its platform, judged with `main`'s known-red list; never a whole platform, never a build. A
+  heavy correctness test goes to every PR; a measurement (the `nightly_reports` and `nightly_scale` lanes), a cloud
+  test and a check that names no test go to the issue alone. Fix 4's "whole" is gone: a build error that names no test
+  gives the shard's own tests; a build job goes to the issue (its tests, which could not build, are named by their
+  shards). This also settles the review's finding 9: a dead shard's known reds are judged by `main`'s list on the PR.
+- **A night is re-run from its verdict, not its logs.** The report names the jobs that died; a night where any died
+  runs its failed jobs once more (`auto-rerun.yml`), and a test that then passes is FLAKY, sent to no PR. A night with a
+  red cloud job is not run again; the issue says so. A night with no verdict is run again for it, then said on the
+  issue, and the PRs skip it.
+- **A night that cannot be read sends no whole platform** ("way too heavy for PR"): the PR runs as normal, with a
+  warning.
+- **Retiring a red test as soon as a push to `main` passes it** was weighed and dropped ("is it worth the
+  complexity?").
+
+Proven locally: `//tools/ci:night_test` (each rule, and a replay of the night run by hand, 48341949481, through the new
+report with the real maps: its killed arm shard sends its 31 tests in one job, not the platform); auto-rerun's script
+run against a fake API through eight cases (a job died, with and without a red cloud job; no verdict on the first and
+the second attempt; nothing died; an earlier attempt's verdict only; a trial).

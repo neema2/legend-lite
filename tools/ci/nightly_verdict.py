@@ -72,8 +72,9 @@ def main(code, out_path, list_path):
     if not new and code in INFRASTRUCTURE and not failed:
         # AN INFRASTRUCTURE EXIT IS NO BUILD ERROR (2026-12-09, the review of the nightly's fixes): Bazel could not reach
         # the remote cache, or broke down itself, after tools/ci/bazel-retry.sh's second try. The job judged nothing: it
-        # is red, and writes no list, so the night's verdict reads it as died (its own targets join the PRs), not as
-        # BUILD (its whole platform). The message is one of auto-rerun.yml's signatures.
+        # is red, and writes no list, so the night's verdict counts it as a job that died -- run once more
+        # (auto-rerun.yml), its own tests to the PRs if it dies again -- not as BUILD. The message is one of
+        # auto-rerun.yml's signatures (a gates run's).
         print("::error ::bazel exited %d, an infrastructure failure, with no failed test named" % code)
         died = True
     elif not new and code not in (0, 3) and not failed:

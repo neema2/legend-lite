@@ -1,17 +1,20 @@
-"""WHAT A PR RUNS BEYOND LINUX x86, from the last night (the nightly redesign, 2026-12-08;
-docs/records/ci-clean-sheet-2026-12-07/NIGHTLY-DESIGN.md §4.1; the user: "Only the failed targets", and "Yes, failed
-targets on PRs" for the heavy and Linux x86 reds). gate.yml's plan job calls it once it has read the night.
+"""WHAT A PR RUNS BEYOND LINUX x86, from the last night (the nightly redesign, 2026-12-08; the one rule of 2026-12-09:
+docs/records/ci-clean-sheet-2026-12-07/NIGHTLY-AND-PRS.md, the design of record). gate.yml's plan job calls it once it
+has read the night.
 
-    python3 night_plan.py --verdict <night-verdict.json> | --no-night | --unread <why> | --fallback <families>
+    python3 night_plan.py --verdict <night-verdict.json> | --no-night | --unread <why>
                           [--label-all] [--dispatch <all|linux|macos|windows|linux-arm>]
 
 Writes `key=value` lines for $GITHUB_OUTPUT:
-- `macos`, `windows`, `linux-arm`: the whole platform joins (the label, a dispatch, a night that failed to build there,
-  a night that could not be read: fail closed, or a night with no verdict, read by its jobs' names: --fallback);
-- `<p>-reds` and `<p>-tests`, `<p>-builds`: one job of a red platform's failed targets, when it does not join whole;
-- `linux-reds`, `linux-tests`, `linux-builds`: one Linux x86 job, uncached, of the night's red Linux x86 targets, its
-  extra lanes' included (NIGHTLY-DESIGN.md §9.5). The cloud's red, and a Linux red with no target named, go to the issue
-  only.
+- `macos`, `windows`, `linux-arm`: the whole platform joins -- by the label run-platforms or a dispatch, and nothing
+  else (2026-12-09: a night never sends a whole platform; a night that cannot be read sends nothing, "way too heavy for
+  PR", and the PR's run says so in a warning);
+- `<p>-reds` and `<p>-groups` for each platform (linux, linux-arm, macos, windows): the night's red tests -- each test
+  that failed or did not get tested -- as a JSON list of jobs, one for each night shard that held any:
+  `[{"key", "targets", "tz"}]`, run afresh on that platform (gates-run.yml's mode targets). The night's measurements,
+  cloud tests and checks went to the issue alone (night_report.py) and are not in the verdict's groups.
+
+A verdict from before the one rule (version 1: `whole`, `tests`, `builds`) is read by its tests alone, as one job.
 """
 
 import argparse
@@ -19,65 +22,53 @@ import json
 import sys
 
 WHOLE = ("macos", "windows", "linux-arm")
+PLATFORMS = ("linux",) + WHOLE
 
 
-def plan(verdict=None, unread=None, fallback=(), label_all=False, dispatch=None):
+def groups_of(f):
+    """A family's jobs of red tests: the verdict's groups, or a version-1 verdict's tests as one."""
+    if "groups" in f:
+        return [{"key": g["key"], "targets": " ".join(g["tests"]), "tz": bool(g.get("tz"))} for g in f["groups"] if g["tests"]]
+    tests = f.get("tests") or []
+    return [{"key": "night", "targets": " ".join(tests), "tz": False}] if tests else []
+
+
+def plan(verdict=None, unread=None, label_all=False, dispatch=None):
     out = {p: False for p in WHOLE}
-    reds = {p: ([], []) for p in WHOLE + ("linux",)}
+    groups = {p: [] for p in PLATFORMS}
     notes = []
     if dispatch is not None:
         for p in WHOLE:
             out[p] = dispatch in ("all", p)
-        return out, reds, ["a dispatch: %s" % dispatch]
+        return out, groups, ["a dispatch: %s" % dispatch]
     if label_all:
         notes.append("the label run-platforms: macOS, Windows and Linux ARM join")
         for p in WHOLE:
             out[p] = True
     if unread:
-        notes.append("%s: every platform joins (fail closed)" % unread)
-        for p in WHOLE:
-            out[p] = True
-    elif fallback:
-        for p in fallback:
-            if p in WHOLE:
-                out[p] = True
-                notes.append("the last night is red on %s and carries no verdict: the whole platform joins" % p)
+        # FAIL OPEN (the user, 2026-12-09: a whole platform on every PR was "way too heavy for PR"; until then every
+        # platform joined): the PR runs as normal, and gate.yml's plan job says so in a warning
+        notes.append("%s: the last night's red tests do not run here" % unread)
     elif verdict is not None:
         fams = verdict.get("families", {})
-        for p in WHOLE:
+        for p in PLATFORMS:
             f = fams.get(p) or {}
-            if not f.get("red"):
-                continue
-            if f.get("whole") or not (f.get("tests") or f.get("builds")):
-                out[p] = True
-                notes.append("the last night failed to build on %s: the whole platform joins" % p)
-            else:
-                reds[p] = (list(f.get("tests", [])), list(f.get("builds", [])))
-                notes.append("the last night is red on %s: its %d failed target(s) join" % (p, len(f.get("tests", [])) + len(f.get("builds", []))))
-        tests, builds = [], []
-        for fam in ("linux",):
-            f = fams.get(fam) or {}
-            if f.get("red") and not f.get("whole"):
-                tests += f.get("tests", [])
-                builds += f.get("builds", [])
-                notes.append("the last night is red on %s: its failed targets join, uncached" % fam)
+            groups[p] = groups_of(f)
+            if groups[p]:
+                n = sum(len(g["targets"].split()) for g in groups[p])
+                notes.append("the last night is red on %s: %d test(s) join, afresh, in %d job(s)" % (p, n, len(groups[p])))
             elif f.get("red"):
-                notes.append("the last night is red on %s with no target named: the issue only" % fam)
+                notes.append("the last night is red on %s with no test to run: the issue alone" % p)
         if (fams.get("cloud") or {}).get("red"):
-            notes.append("the last night is red on the cloud databases: the issue only")
-        reds["linux"] = (sorted(set(tests)), sorted(set(builds)))
-    for p in WHOLE:
-        if out[p]:
-            reds[p] = ([], [])
-    return out, reds, notes
+            notes.append("the last night is red on the cloud databases: the issue alone")
+    return out, groups, notes
 
 
-def lines(out, reds):
+def lines(out, groups):
     res = ["%s=%s" % (p, "true" if out[p] else "false") for p in WHOLE]
-    for p, (tests, builds) in reds.items():
-        res.append("%s-reds=%s" % (p, "true" if (tests or builds) else "false"))
-        res.append("%s-tests=%s" % (p, " ".join(tests)))
-        res.append("%s-builds=%s" % (p, " ".join(builds)))
+    for p in PLATFORMS:
+        res.append("%s-reds=%s" % (p, "true" if groups[p] else "false"))
+        res.append("%s-groups=%s" % (p, json.dumps(groups[p], separators=(",", ":"), sort_keys=True)))
     return res
 
 
@@ -87,7 +78,6 @@ def main(argv):
     g.add_argument("--verdict")
     g.add_argument("--no-night", action="store_true")
     g.add_argument("--unread")
-    g.add_argument("--fallback")
     ap.add_argument("--label-all", action="store_true")
     ap.add_argument("--dispatch")
     a = ap.parse_args(argv)
@@ -95,11 +85,10 @@ def main(argv):
     if a.verdict:
         with open(a.verdict, encoding="utf-8") as f:
             verdict = json.load(f)
-    fallback = [p for p in (a.fallback or "").split(",") if p]
-    out, reds, notes = plan(verdict, a.unread, fallback, a.label_all, a.dispatch)
+    out, groups, notes = plan(verdict, a.unread, a.label_all, a.dispatch)
     for n in notes:
         print(n, file=sys.stderr)
-    print("\n".join(lines(out, reds)))
+    print("\n".join(lines(out, groups)))
     return 0
 
 

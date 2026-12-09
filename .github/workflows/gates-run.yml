@@ -85,18 +85,15 @@ on:
         default: false
         type: boolean
       fresh:
-        description: "Every test of this call afresh (--nocache_test_results): a PR's job of the last night's red Linux targets."
+        description: "Every test of this call afresh (--nocache_test_results): a PR's jobs of the last night's red tests."
         default: false
         type: boolean
-      targets:
+      groups:
         description: >-
-          "targets" mode: the test targets of one job (space-separated): a PR's job of the last night's red targets on
-          this platform (gate.yml's plan job, tools/ci/night_plan.py). Targets the PR's tree no longer has are dropped.
-        default: ""
-        type: string
-      build-targets:
-        description: '"targets" mode: the build targets of that job, built before its tests (a red night''s stage jobs).'
-        default: ""
+          "targets" mode: the last night's red tests on this platform, one job for each night shard that held any, as
+          JSON: [{"key", "targets" (space-separated), "tz"}] (gate.yml's plan job, tools/ci/night_plan.py; the one rule
+          of 2026-12-09). Tests the PR's tree no longer has are dropped.
+        default: "[]"
         type: string
       low-memory:
         description: >-
@@ -130,8 +127,7 @@ jobs:
           MODE: ${{ inputs.mode }}
           SUITES: ${{ inputs.suites }}
           STAGE: ${{ inputs.stage }}
-          TARGETS: ${{ inputs.targets }}
-          BUILD_TARGETS: ${{ inputs.build-targets }}
+          RED_GROUPS: ${{ inputs.groups }}
           MAP: ${{ inputs.map }}
         run: |
           set -euo pipefail
@@ -161,10 +157,11 @@ jobs:
           # each entry's targets: a lane's suite
           all=$(printf '%s' "$all" | jq -c '[.[] | .targets = "//gates:" + .key]')
           if [ "$MODE" = targets ]; then
-            # THE LAST NIGHT'S RED TARGETS (the nightly redesign, 2026-12-08; the user: "Only the failed targets"): one
-            # job, its builds first, then its tests
-            lanes=$(jq -nc --arg t "$TARGETS" --arg b "$BUILD_TARGETS" '[{key: "night_reds", title: "the last night'"'"'s red targets",
-              cmd: "test", noc: false, targets: $t, builds: $b, name: "the targets the last night found red here"}]')
+            # THE LAST NIGHT'S RED TESTS (the one rule, the user, 2026-12-09): one job for each night shard that held any,
+            # its tests alone, afresh; keyed `reds-<shard>`, so no lane's own step (the warehouse's images) runs for it
+            lanes=$(printf '%s' "$RED_GROUPS" | jq -c '[.[] | select(.targets != "") | {key: ("reds-" + .key),
+              title: ("the last night'"'"'s red tests of " + .key), cmd: "test", noc: false, targets: .targets, tz: (.tz // false),
+              name: ("\(.targets | split(" ") | length) red test(s) of the last night'"'"'s " + .key)}]')
           elif [ "$MODE" = suites ]; then
             # the nightly's heavy groups (gates/BUILD.bazel; //tools/ci:heavy_groups_test): one job a suite. A cloud
             # group's job reads its credentials (the cloud step below); the C toolchain stays on (a heavy group's members
@@ -574,7 +571,6 @@ jobs:
           TEST_JOBS: ${{ inputs.test-jobs }}
           FAILED_OUT: ${{ runner.temp }}/failed.txt
           KNOWN_OUT: ${{ runner.temp }}/known.txt
-          LANE_BUILDS: ${{ matrix.lane.builds }}
           LANE_TARGETS: ${{ matrix.lane.targets }}
         run: |
           set -euo pipefail
@@ -622,9 +618,10 @@ jobs:
             code=$?
             set -e
             # A NIGHT'S STAGE JOB THAT FAILED TO BUILD (2026-12-09, the review of the nightly's fixes): a build error writes
-            # BUILD, so the night's verdict makes its platform whole (the user's ruling: the whole platform only if the
-            # night failed to build); an infrastructure exit, after its retry, writes nothing: the job died, and its builds
-            # alone join the PRs (tools/ci/night_report.py)
+            # BUILD, so the night does not count it as a job that died (it is not run again for it), and the tests it broke
+            # are named FAILED TO BUILD by their own shards (tools/ci/night_report.py: a build job goes to the issue); an
+            # infrastructure exit, after its retry, writes nothing: the job died, and the night runs it once more
+            # (auto-rerun.yml)
             if [ "$code" -ne 0 ] && [ "$NIGHTLY" = true ]; then
               case "$code" in 32|34|36|37|38|39) ;; *) echo BUILD > "$FAILED_OUT" ;; esac
             fi
@@ -632,27 +629,26 @@ jobs:
           else
             targets="$LANE_TARGETS"
             if [ "$MODE" = targets ]; then
-              # the last night's red targets: those the PR's tree still has (a PR may rename or delete one), its builds
-              # first (word-split on purpose: Bazel labels hold no spaces)
+              # the last night's red tests (the one rule, 2026-12-09): those the PR's tree still has (a PR may rename or
+              # delete one; word-split on purpose: Bazel labels hold no spaces)
               # a query that fails (not a partial answer, exit 3) fails the job: an empty list would pass it green with
-              # the night's red targets never run (the audit of 2026-12-08, MUST-FIX 3)
+              # the night's red tests never run (the audit of 2026-12-08, MUST-FIX 3)
               have() {
                 [ -z "$1" ] && return 0
                 local rc=0
                 bazel query "${qflags[@]}" --keep_going "set($1)" > "$RUNNER_TEMP/have.txt" 2> "$RUNNER_TEMP/have.err" || rc=$?
-                if [ "$rc" -ne 0 ] && [ "$rc" -ne 3 ]; then cat "$RUNNER_TEMP/have.err" >&2; echo "::error ::the query of the night's targets failed (exit $rc)" >&2; return 1; fi
+                if [ "$rc" -ne 0 ] && [ "$rc" -ne 3 ]; then cat "$RUNNER_TEMP/have.err" >&2; echo "::error ::the query of the night's tests failed (exit $rc)" >&2; return 1; fi
                 tr '\n' ' ' < "$RUNNER_TEMP/have.txt"
               }
-              builds=$(have "$LANE_BUILDS")
               targets=$(have "$LANE_TARGETS")
-              echo "the last night's red targets this tree has: ${targets:-none}; builds: ${builds:-none}"
-              # the 7 GB macOS runner builds them as its stage does, two actions at a time (2026-12-09, the review of the
-              # nightly's fixes: a stage job that died sends its builds here, a native image among them)
-              bjobs=()
-              if [ "$LOW_MEMORY" = true ]; then bjobs=(--jobs=2); fi
-              # shellcheck disable=SC2086
-              if [ -n "${builds// /}" ]; then tools/ci/bazel-retry.sh build "${flags[@]}" ${bjobs[@]+"${bjobs[@]}"} --skip_incompatible_explicit_targets $builds; fi
+              echo "the last night's red tests this tree has: ${targets:-none}"
               if [ -z "${targets// /}" ]; then echo "no test target left to run"; exit 0; fi
+              # the 7 GB macOS runner builds them first, two actions at a time, as its stage builds a native image (one may
+              # be among their inputs, not in the cache when the PR changed it; the review of 2026-12-09)
+              if [ "$LOW_MEMORY" = true ]; then
+                # shellcheck disable=SC2086
+                tools/ci/bazel-retry.sh build "${tflags[@]}" --jobs=2 --remote_download_minimal --skip_incompatible_explicit_targets $targets
+              fi
             fi
             # A SHARD WITH NOTHING TO RUN HERE (the nightly redesign, 2026-12-08): on macOS and Windows a shard whose every
             # test is tagged ci-linux-only (the browser shards) is filtered empty, and Bazel exits 4 ("no test targets were

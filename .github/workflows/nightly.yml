@@ -2,8 +2,9 @@
 # every test afresh (--config=nightly: no cached test result read) on every platform, every lane, Linux x86's extra lanes (the tests PRs do not run), and the
 # cloud databases, each result uploaded for the next day's PRs (2026-12-09: the builds come from the cache, the tests
 # never do; .bazelrc's `test:nightly` says how). The PRs run Linux shards with cached results (gate.yml); this is where the cache is checked, and where
-# macOS and Windows are judged: a red night on either makes every PR run that platform until a night is green again
-# (gate.yml's plan job reads this workflow's last finished run).
+# macOS and Windows are judged: a red night makes every PR run its red tests -- each test that failed or did not get
+# tested, on its own platform -- until a night is green again (gate.yml's plan job reads this workflow's last finished
+# run; the one rule, 2026-12-09: docs/records/ci-clean-sheet-2026-12-07/NIGHTLY-AND-PRS.md, the design of record).
 #
 # A heavy target red on main before the nightly gated it is on tools/ci/nightly_known_red.txt: reported, not red, and
 # the list only shrinks.
@@ -14,9 +15,10 @@
 # (`<p>`), which here wait for the stage by `needs` -- a waiting job holds no runner, so the night's ~160 jobs cannot
 # starve. Linux x86 also runs its extra lanes, packed the same way; the cloud starts at once. Each platform's matrix is capped
 # (`max-parallel`): its share of NIGHT_SLOTS, one repository variable (150: the account's own limit, 87 on 2026-12-08, does the queuing). Then `report`
-# writes the night's verdict (tools/ci/night_report.py) -- the red targets of each family, which gate.yml's plan job
-# puts on the PRs until a green night (the user: "Only the failed targets") -- and keeps one issue: opened when the night
-# is red, a comment each red night, closed by a green one.
+# writes the night's verdict (tools/ci/night_report.py) -- each family's red tests, which gate.yml's plan job puts on
+# the PRs until a green night (the user: "Only the failed targets"), and what goes to the issue alone: a measurement, a
+# cloud test, a check that names no test -- and keeps one issue: opened when the night is red, a comment each red
+# night, closed by a green one. A night where a job died runs its failed jobs once more (auto-rerun.yml).
 name: nightly
 on:
   # Off the top of the hour and the half hour, when GitHub's scheduler is busiest and drops or delays runs (the CI clean

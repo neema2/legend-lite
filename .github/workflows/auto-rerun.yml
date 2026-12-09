@@ -1,15 +1,25 @@
 # NEVER RE-RUN BY HAND (the CI clean sheet, 2026-12-07, phase 2; PLAN.md section 1.3: of 72 red run-attempts in 21 days,
-# 53 were not the code's, and the 12 manual re-runs spent 815 minutes waiting for someone to click). When a gates or
-# nightly run fails on its FIRST attempt and EVERY failed job's log matches an infrastructure signature, this re-runs the
-# failed jobs once. Anything else -- a test's failure, a build error, one job of several unexplained -- is left red for
-# a person. The re-run is the run's second attempt, so it never loops; a test's own flakiness is not here (Bazel's
-# --flaky_test_attempts=2, reported FLAKY).
+# 53 were not the code's, and the 12 manual re-runs spent 815 minutes waiting for someone to click). A red run whose
+# failures were the infrastructure's runs its failed jobs once more, by itself; the second attempt never loops, and a
+# test's own flakiness is not here (Bazel's --flaky_test_attempts=2 on PRs, reported FLAKY).
 #
-# IT HAD NEVER READ A LOG (found 2026-12-09): every run since the landing audit's change of 2026-12-08 said "log not
-# read" for every failed job and re-ran nothing, the night's two infrastructure failures included; the error was thrown
-# away. Reading a job's log works with a person's token, and GitHub documents Actions: read as enough, which this job
-# holds (actions: write includes it), so the cause is not known yet: the error is now printed, and a run by hand judges
-# a given run without re-running it (dry_run), which is how this is tested on a real red run.
+# A NIGHT IS JUDGED BY ITS VERDICT, NOT ITS LOGS (the user, 2026-12-09: "dont we want nightly infra problems to rerun?",
+# then "Yes"; docs/records/ci-clean-sheet-2026-12-07/NIGHTLY-AND-PRS.md). The night's report names the jobs that died --
+# red with no result: a runner lost, a step's timeout, an infrastructure exit after Bazel's retry (tools/ci/
+# night_report.py) -- and a night where any died runs its failed jobs once more. GitHub re-runs all the failed jobs
+# together, so a real test failure runs again with them: failing again it stays red, passing it is FLAKY in the second
+# attempt's report and goes to no PR. A night with a red cloud job is not run again (a second billed cloud run for the same
+# answer: the nightly redesign, 2026-12-08); the night's issue names its dead jobs for a person. A night whose report
+# failed (no verdict of this attempt) is run again for its verdict; if the second attempt has none either, the issue
+# says so, and the PRs read the night before it (gate.yml).
+#
+# A GATES RUN (a PR's, main's) is still judged by its failed jobs' logs, every one of which must match an infrastructure
+# signature. IT HAD NEVER READ A LOG (found 2026-12-09): every run since the landing audit's change of 2026-12-08 said
+# "log not read" and re-ran nothing; the error was thrown away. Reading a job's log works with a person's token, and
+# GitHub documents Actions: read as enough, which this job holds, so the cause is not known yet: the error is printed now.
+#
+# A run by hand judges a given run as the automatic path would and, as a dry run (the default), says what it would do
+# and does nothing: how this workflow is tested on a real run.
 name: auto-rerun
 on:
   workflow_run:
@@ -22,23 +32,26 @@ on:
         required: true
         type: string
       dry_run:
-        description: "Judge only: say what would be re-run, and re-run nothing"
+        description: "Judge only: say what would be done, and do nothing"
         default: true
         type: boolean
 
 jobs:
   rerun:
-    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt == 1) }}
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'failure' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       actions: write
+      # the night's issue: a night not run again, or still without a verdict, is said there
+      issues: write
     steps:
       - env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           RUN: ${{ github.event.workflow_run.id || inputs.run_id }}
           DRY: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/
         run: |
           set -euo pipefail
           case "$RUN" in ''|*[!0-9]*) echo "::error ::not a run id: $RUN"; exit 1 ;; esac
@@ -51,6 +64,79 @@ jobs:
             done
             return 1
           }
+          # what this does, or would do in a dry run
+          act() {
+            if [ "$DRY" = true ]; then echo "::notice ::dry run: would $1"; return 0; fi
+            echo "::notice ::$1"
+            case "$1" in
+              "re-run"*) gh api -X POST "repos/$REPO/actions/runs/$RUN/rerun-failed-jobs" ;;
+              "tell the issue"*) issue "$2" ;;
+            esac
+          }
+          # the night's issue (nightly.yml's report keeps it): a comment on the open one, or a new one
+          issue() {
+            local title="nightly: red" open
+            open=$(api "repos/$REPO/issues?state=open&per_page=100" \
+              --jq "[.[] | select(.pull_request == null and .title == \"$title\")][0].number // empty") || open=""
+            if [ -n "$open" ]; then gh api "repos/$REPO/issues/$open/comments" -f body="$1" > /dev/null
+            else gh api "repos/$REPO/issues" -f title="$title" -f body="$1" > /dev/null; fi
+          }
+          if ! info=$(api "repos/$REPO/actions/runs/$RUN" --jq '[.name, .run_attempt, .display_title, .run_started_at] | @tsv'); then
+            echo "::error ::run $RUN could not be read: $(head -c 300 gh.err)"; exit 1
+          fi
+          IFS=$'\t' read -r workflow attempt title started <<< "$info"
+          echo "run $RUN: $workflow, attempt $attempt, \"$title\", this attempt started $started"
+          : > failed.txt
+          # fifty a page, six pages (2026-12-09: a page of a hundred of a nightly's jobs answered 502, every time)
+          for page in 1 2 3 4 5 6; do
+            if ! api "repos/$REPO/actions/runs/$RUN/jobs?per_page=50&page=$page" \
+                --jq '.jobs[] | select(.conclusion == "failure" or .conclusion == "timed_out") | [.id, .name] | @tsv' >> failed.txt; then
+              echo "::error ::the jobs of run $RUN could not be read: $(head -c 300 gh.err)"; exit 1
+            fi
+          done
+
+          if [ "$workflow" = nightly ]; then
+            # THE NIGHT, BY ITS VERDICT: this attempt's (an artifact from before this attempt started is an earlier
+            # attempt's, its report having failed in this one)
+            night=false
+            if [ "$title" = "nightly: night" ]; then night=true; fi
+            verdict=""
+            art=$(api "repos/$REPO/actions/runs/$RUN/artifacts?name=night-verdict" \
+              --jq ".artifacts | map(select(.created_at >= \"$started\")) | sort_by(.created_at) | last | .id // empty") || art=""
+            if [ -n "$art" ] && api "repos/$REPO/actions/artifacts/$art/zip" > verdict.zip && unzip -o -q verdict.zip -d verdict; then
+              verdict=verdict/night-verdict.json
+            fi
+            cloud_red=$(grep -c $'\tcloud / ' failed.txt || true)
+            if [ -z "$verdict" ]; then
+              if [ "$attempt" -eq 1 ] && [ "$cloud_red" -eq 0 ]; then
+                act "re-run the failed jobs of night run $RUN once: it has no verdict (its report failed)"
+              elif [ "$night" = true ]; then
+                act "tell the issue that night run $RUN has no verdict" \
+                  "Night run $RUN has no verdict (its report failed$([ "$attempt" -gt 1 ] && echo ", run again too" || echo "; not run again: a cloud job is red")). The PRs read the night before it. ${RUN_URL}${RUN}"
+              else
+                echo "::notice ::trial run $RUN has no verdict: nothing to do"
+              fi
+              exit 0
+            fi
+            died=$(jq -r '[.families | to_entries[] | select(.key != "cloud") | .value.died // [] | .[]] | join("; ")' "$verdict")
+            if [ -z "$died" ]; then echo "::notice ::night run $RUN: no job died; nothing to run again"; exit 0; fi
+            echo "the jobs that died: $died"
+            if [ "$attempt" -gt 1 ]; then
+              echo "::notice ::night run $RUN was run again already: its dead jobs' tests go to the PRs as untested"; exit 0
+            fi
+            if [ "$cloud_red" -gt 0 ]; then
+              if [ "$night" = true ]; then
+                act "tell the issue that night run $RUN's dead jobs are not run again (a cloud job is red)" \
+                  "Night run $RUN: jobs died ($died), and they are not run again by themselves because a cloud job is red too (a second billed cloud run). Run its failed jobs again by hand if the cloud's result is wanted twice; otherwise their tests go to the PRs as untested. ${RUN_URL}${RUN}"
+              fi
+              exit 0
+            fi
+            act "re-run the failed jobs of night run $RUN once: jobs died ($died)"
+            exit 0
+          fi
+
+          # A GATES RUN, BY ITS LOGS: the first attempt alone
+          if [ "$attempt" -gt 1 ]; then echo "::notice ::gates run $RUN is attempt $attempt: not run again"; exit 0; fi
           # the infrastructure signatures (PLAN.md 1.3's causes): a runner lost or never acquired, a download that
           # failed (on Bazel's own ERROR: line, so a test that prints the words is not one), Bazel's own infrastructure
           # exits, a step stopped by its timeout, a late shard that could not read the build stage. A message the
@@ -64,17 +150,8 @@ jobs:
           # jobs runs the shard again with it
           consequence='##\[error\]the build stage (did not succeed|.s matrix did not succeed)'
           timeout='The action .* has timed out after|has exceeded the maximum execution time'
-          : > failed.txt
-          # fifty a page, six pages (2026-12-09: a page of a hundred of a nightly's jobs answered 502, every time)
-          for page in 1 2 3 4 5 6; do
-            if ! api "repos/$REPO/actions/runs/$RUN/jobs?per_page=50&page=$page" \
-                --jq '.jobs[] | select(.conclusion == "failure" or .conclusion == "timed_out") | [.id, .name] | @tsv' >> failed.txt; then
-              echo "::error ::the jobs of run $RUN could not be read: $(head -c 300 gh.err)"; exit 1
-            fi
-          done
-          # the aggregators fail BECAUSE another job failed: they say nothing of their own (the nightly's report job writes
-          # the verdict, and fails only with a job of its own failing to read: left to the jobs, as the aggregators)
-          grep -v -E $'\t(gates green|nightly green|nightly report)$' failed.txt > jobs.txt || true
+          # the aggregators fail BECAUSE another job failed: they say nothing of their own
+          grep -v -E $'\t(gates green)$' failed.txt > jobs.txt || true
           if [ ! -s jobs.txt ]; then echo "no failed job but the aggregator: nothing to judge"; exit 0; fi
           infra=0; other=0; after=0
           while IFS=$'\t' read -r id name; do
@@ -86,7 +163,7 @@ jobs:
               echo "a consequence of the build stage: $name"; after=$((after + 1))
             elif [[ "$name" == cloud* ]] && grep -qE "$timeout" job.log; then
               # A CLOUD GROUP CUT BY ITS TIMEOUT IS A FINDING, NOT A RE-RUN (the nightly redesign, 2026-12-08): a second
-              # attempt is a second hour of the cloud's money for the same answer (ts_island_snowflake ran past its hour)
+              # attempt is a second hour of the cloud's money for the same answer (a PR's run-cloud jobs)
               echo "a cloud group cut by its timeout (left for a person): $name"; other=$((other + 1))
             elif grep -qE "$sig" job.log; then
               echo "infrastructure: $name"; infra=$((infra + 1))
@@ -98,11 +175,8 @@ jobs:
             echo "### auto-rerun of run $RUN"
             echo "infrastructure failures: $infra; other failures: $other; failed because the build stage did: $after"
           } >> "$GITHUB_STEP_SUMMARY"
-          if [ "$other" -eq 0 ] && [ "$infra" -gt 0 ] && [ "$DRY" = true ]; then
-            echo "::notice ::dry run: every failure is infrastructure, so the failed jobs of run $RUN would be re-run once"
-          elif [ "$other" -eq 0 ] && [ "$infra" -gt 0 ]; then
-            echo "::notice ::every failure is infrastructure: re-running the failed jobs of run $RUN once"
-            gh api -X POST "repos/$REPO/actions/runs/$RUN/rerun-failed-jobs"
+          if [ "$other" -eq 0 ] && [ "$infra" -gt 0 ]; then
+            act "re-run the failed jobs of gates run $RUN once: every failure is infrastructure"
           else
             echo "::notice ::not re-run: $other failure(s) are not infrastructure"
           fi
