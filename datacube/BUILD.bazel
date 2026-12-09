@@ -754,14 +754,23 @@ _SLOW_ON_CI_TESTS = [
     "cube-transactions",
 ]
 
+# The tests near `medium`'s 300 s on a runner: `large` (900 s). //datacube:timeseries_queries_test takes 174 s on CI's
+# Linux and 179 s on its macOS runner (docs/records/ci-clean-sheet-2026-12-07/NIGHTLY-DESIGN.md), and timed out at
+# 301.9 s on the nightly's macOS runner, one test at a time, inside its last suite (the timeseries examples: every series
+# of every tile; run 48307086237, 2026-12-09); 127.1 s on the same kind of runner the same day: the runner's variance.
+# A follow-up: the examples suite as a test of its own, so no one test sits near a limit.
+_LARGE_TESTS = [
+    "timeseries-queries",
+]
+
 # node:test files, each its own node_test (tools/js/defs.bzl: types stripped, the spec and strict reporters, a
 # pinned locale and clock). Each finds its inputs through //tools/js:runfiles.
 [node_test(
     name = t[len("test/"):-len(".test.ts")].replace("-", "_") + "_test",
     # The tests that load the WebAssembly planner compile it first: seconds on a desk (infer: 6 s), but past
     # `small`'s 60 s on CI's Windows runner while the same lane builds the native image (main's CI run
-    # 37214692462, 2026-10-04). Those get `medium` (300 s); the rest stay `small`.
-    size = "medium" if t[len("test/"):-len(".test.ts")] in (
+    # 37214692462, 2026-10-04). Those get `medium` (300 s), the ones in _LARGE_TESTS `large`; the rest stay `small`.
+    size = "large" if t[len("test/"):-len(".test.ts")] in _LARGE_TESTS else "medium" if t[len("test/"):-len(".test.ts")] in (
         _WASM_TESTS + _SLOW_DOM_TESTS + _SLOW_WALK_TESTS + _SLOW_ON_CI_TESTS
     ) else "small",
     # a scanner reads every source; any other test, the files its imports reach (a test not yet in the generated

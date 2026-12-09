@@ -395,7 +395,9 @@ jobs:
             | while IFS=$'\t' read -r created id; do
                 art=$(gh api "repos/$REPO/actions/runs/$id/artifacts?name=night-verdict" --jq '.artifacts | sort_by(.created_at) | last | .id // empty' 2> /dev/null) || continue
                 [ -n "$art" ] || continue
-                dir="$RUNNER_TEMP/history/$created-$id"
+                # the time without its colons, the name tools/ci/night_test.py pins (2026-12-09: Windows refuses ':' in a
+                # name, which failed that test there); a fixed-width time sorts the same either way
+                dir="$RUNNER_TEMP/history/${created//:/}-$id"
                 mkdir -p "$dir"
                 if gh api "repos/$REPO/actions/artifacts/$art/zip" > "$dir.zip" 2> /dev/null; then unzip -o -q "$dir.zip" -d "$dir" || true; fi
               done || true
