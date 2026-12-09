@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Credentials for a CLOUD DATABASE LANE in a Claude Code cloud session (AGENTS.md, "The fast setup"; the properties
+# Credentials for a CLOUD DATABASE LANE in a Claude Code cloud session (AGENTS.md, the dev loop's traps; the properties
 # file is docs/CLOUD_BACKENDS_PCT_2026_10_11.md section 4).
 #
 #   tools/cloud-lane-credentials.sh databricks|snowflake|bigquery [dataset]

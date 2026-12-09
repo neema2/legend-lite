@@ -13,6 +13,6 @@ type-checker, counted from the code on 2026-12-02 -- is deleted or moved to its 
 the type-checker alone; the edition rows; the planner's facts about the program; the door's input, presenters and
 connection data; one harness setting naming the door). Building a new mechanism beside the old ones is never the
 outcome; a step is done when its old mechanism is gone, and success is the census's numbers reaching zero, held by
-a guard -- made exact by the one-seam goal below, which says what "consolidated" means. Start at
+a guard -- made exact by the one-seam goal below [now `docs/decisions/one-seam-goal.md`], which says what "consolidated" means. Start at
 `docs/records/edition-homework/one-edition-PLAN-2026-12-02.md`; the list is
 `docs/records/edition-homework/one-edition-code-census-2026-12-02.md`.

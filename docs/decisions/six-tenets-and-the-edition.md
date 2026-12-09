@@ -9,7 +9,7 @@ added below as a dated "Amended" section, or as a new file that names this one.*
 `docs/records/compat-rules-of-record-2026-11-19.md`) `[CONVENTION until B5's
 guards]`.** Each has a test, so it cannot quietly erode. The tests are
 questions a reviewer asks; nothing turns red until B5's guards land. Cite
-them as "tenet N of the six", never as "invariant N": the invariants below
+them as "tenet N of the six", never as "invariant N": the invariants below [now `AGENTS.md`, "Invariants", and `docs/decisions/the-invariants.md`]
 and `core/README.md`'s are separate lists.
 1. **The database computes.** In the PRODUCT, every value a program produces
    is computed by the database: numbers, `toString()` and `format()` text, an

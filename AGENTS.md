@@ -14,7 +14,7 @@ live / may this run here" debate.
 - **G2 Judge parity:** the host and database judges reach the same verdict everywhere.
 - **G3 A lean product path:** typed values matched by type and value, lean SQL, fast exec.
 - **G4 Provable separation:** plan only plans, exec only execs, judge and driver included. The plan is SQL and data
-  only, never Java; exec runs only the plan's statements; proven at run time (`RunScope`) and at compile time (ArchUnit).
+  only, never Java and never stuffed to dodge the rule; exec runs only the plan's statements; proven at run time (`RunScope`) and at compile time (ArchUnit).
 - **G5 Compatibility at the edge:** contained, one direction (the edge depends on the product, never the reverse).
 - **G6 The database does the work.** Small Java formatting, the appeals and the referee are allowed only at the edge.
 - **G7-G11** (accepted 2026-11-07): no fallbacks, ledgered fidelity, a guard for every goal, determinism, the plan as
@@ -23,20 +23,23 @@ live / may this run here" debate.
 **North star:** *Total Knowledge, Demand-Driven Work* — eager and total about knowledge (parse, index, manifest), lazy
 about work (type-check bodies, lower, SQL, execute). `docs/TENETS.md` before any "lazy vs eager?" decision.
 
-**Guard files are load-bearing.** The ArchUnit rules, ratchet constants, allowlists and ledgers under `core/src/test`
-(and `PctDisciplineTest`) are this file's rules in mechanical form. A ceiling, pin or allowlist entry moves ONLY with a
-dated justification comment naming the task or incident — never as an edit in passing to make a build green
-(`docs/FOUNDATIONS_PLAN.md` §0.4). CI's shrink-only job holds the watched pins against the merge-base.
+**Guard files are load-bearing.** The ArchUnit rules, ratchet constants, allowlists, and ledgers under `core/src/test`
+(and `PctDisciplineTest`) are this file's rules in mechanical form. A ceiling, pin, or allowlist entry moves ONLY with a
+dated justification comment naming the task/incident — never as an edit-in-passing to make a build green
+(`docs/FOUNDATIONS_PLAN.md` §0.4). **Stricter, two ledgers:** `OneEqualityLedgerTest`'s and `OneSeamLedgerTest`'s pins
+(and the one-seam places' hook-type lists) move up ONLY on the user's own word, never by a dated note.
 
 ## The rules, in brief
 
-Each links to its ruling. Cite them by name ("the print rule", "tenet 3 of the six"), never by a position here.
+Each links to its ruling, which governs. Cite them by name ("the print rule", "tenet 3 of the six"), never by a
+position here. A citation "AGENTS.md, <rule or section>" written before 2026-12-09 is to that rule's file in
+`docs/decisions/`.
 
 - **The execution tenet** — *Java orchestrates, the database executes*, an invariant: no host interpreter; the query
   compiler executes no values; the egress boundary is a few irreducible carriage sites plus a named, shrinking residue
   (`JavaEvalLedgerTest`). JDBC lives only in the registered seam classes; `exec` depends on no planning library (the
   wall, `tools/deps/core-layers.txt`, `ArchitectureTest.execReachesNoPlanning`); every statement a session runs is the
-  plan runner's. Adjudication: `docs/TENET_CHARTER.md` and `docs/JAVA_EVICTION_PLAN.md` §1 before any "may Java compute
+  plan runner's. Enforcement is mechanical with known limits: guards catch drift, not adversaries. Adjudication: `docs/TENET_CHARTER.md` and `docs/JAVA_EVICTION_PLAN.md` §1 before any "may Java compute
   this?" decision. → [`docs/decisions/execution-tenet.md`](docs/decisions/execution-tenet.md)
 - **The reference-checkout tenet** — legend-pure's and legend-engine's checkouts are spec and test input only, never
   runtime components; the platform stdlib is lite's own, signatures verified against the pinned sources, never loaded.
@@ -46,55 +49,85 @@ Each links to its ruling. Cite them by name ("the print rule", "tenet 3 of the s
   legend-engine's formats are matched at the edge, and its answers where they agree with Pure. A departure is posted to
   the user case by case before it lands and recorded in the register (`docs/SEMANTICS_REGISTER.md`, rows in
   `docs/register/`); both upstream answers are read from the pinned sources or asked of the engine runner, never
-  recalled. The core takes Pure's meaning; compatibility lives at the edge; where matching Pure needs disproportionate
-  SQL for a rare or cosmetic difference, the core takes the database's native answer and records it — never for a
-  verdict that flips on ordinary inputs, lost data, or a NULL where Pure raises.
+  recalled. **A divergence that is not a row is a defect; a row the user did not rule is a defect too.** The core takes
+  Pure's meaning; compatibility lives at the edge; where matching Pure needs disproportionate SQL (a CASE tree per
+  dialect, a subquery per value, a table function; a cast or one native function per value is proportionate) for a rare
+  or cosmetic difference, the core takes the database's native answer and records it (a register row, and a
+  known-quirks table that grows only by the user's word) — never for a verdict that flips on ordinary inputs, lost data,
+  or a NULL where Pure raises. Core presentation is one product spelling per type.
   → [`docs/decisions/upstream-fidelity-tenet.md`](docs/decisions/upstream-fidelity-tenet.md)
 - **The six tenets** `[CONVENTION until B5's guards]` — 1. the database computes every value the product produces
   (compatibility's presentation is Java at the edge where it can be); 2. Java orchestrates and decides nothing about a
-  value; 3. compatibility re-spells, never re-computes; 4. upstream is the spec of the answer, never the design; 5. two
-  judges in the product, one in compatibility; 6. no modes in the core — differences by audience live only at the door
-  and in the presenters, with one exception, **the edition** (`lite`, `pure`, `engine`), a property of the code read by
-  the type-checker alone (`compiler.spec.edition`), invisible after it.
+  value; 3. compatibility re-spells, never re-computes; 4. upstream is the spec of the answer, never the design (where a
+  tenet and upstream fidelity conflict, the tenet wins and the difference is recorded); 5. two judges in the product,
+  one in compatibility; 6. no modes in the core — differences by audience live only at the door and in the presenters;
+  only door switches, read in one place and turned into a rewrite or a refusal before the planner, one closed registry,
+  ceiling 5, and the registry is empty: no settings, legend-engine's door always answers legend-engine's meaning. One
+  exception, **the edition** (`lite`, `pure`, `engine`) `[CONVENTION until the edition's guards land, phase E1]`: a
+  property of the code, read by the type-checker alone (`compiler.spec.edition`), invisible after it (no edition field
+  in the plan). Meaning follows the code; format follows the door.
   → [`docs/decisions/six-tenets-and-the-edition.md`](docs/decisions/six-tenets-and-the-edition.md)
-- **The one-edition goal** — every mechanism that makes behaviour differ by who is asking is deleted or moved to its
-  kind's one home; a new mechanism beside the old ones is never the outcome; success is the census's numbers at zero,
-  held by a guard. → [`docs/decisions/one-edition-goal.md`](docs/decisions/one-edition-goal.md)
-- **The one-seam goal** — behaviour may differ by who is asking only at four seams (the edition rows, read by the
-  type-checker; the door's input; the door's presenter; the harness's door table). The finish line is ZERO calls into a
-  hook from outside its place and zero flags; fewer ifs, an if behind an interface, or a do-nothing object is not
-  consolidation. Proof is a number from a guard reading the compiled classes (`OneSeamLedgerTest`); every report leads
-  with the numbers; every step gets an independent audit; uncertain pieces get a spike first.
+- **The one-edition goal** `[CONVENTION until its guard, L1]` — every mechanism that makes behaviour differ by who is
+  asking is deleted or moved to its kind's one home; a new mechanism beside the old ones is never the outcome; a step is
+  done when its old mechanism is gone; success is the census's numbers at zero, held by a guard. → [`docs/decisions/one-edition-goal.md`](docs/decisions/one-edition-goal.md)
+- **The one-seam goal** `[CONVENTION until its guard, OneSeamLedgerTest; the zero-calls number until the guard
+  measures it]` — behaviour may differ by who is asking only at four seams: the edition rows (read by the type-checker,
+  `compiler.spec.edition`), the door's input (admit, before the planner), the door's presenter (after the run), the
+  harness's door table (its run entry). A seam is added, and a place's list of hook types grows, only on the user's word.
+  Flags are allowed nowhere but inside the edition rows' one reader. The finish line is ZERO calls into a hook from
+  outside its place, and zero flags; NOT consolidated: fewer ifs, an if moved behind an interface, a do-nothing object
+  in place of a null, a hook "in one class" called from many places. Proof is a number from a guard that reads the
+  compiled classes, never a list a session keeps. **Every report leads with:** "calls from outside a hook's place N -> 0;
+  flags M -> 0; hook types K, each listed" (until the guard measures it, the two old numbers, labelled the old measure).
+  Every step gets an independent audit given the definition and the diff; uncertain pieces get a spike first.
   → [`docs/decisions/one-seam-goal.md`](docs/decisions/one-seam-goal.md)
-- **Folds and error records** — the compiler folds constants and facts fixed by the types, never row data, and
+- **Folds and error records** — the compiler may fold constants and facts fixed by the types, never row data, and
   compares two written values only of a kind whose token is the value (String, Boolean, an enumeration's value, a whole
   number); a raised error's record is typed output, which compatibility may word in Java.
   → [`docs/decisions/folds-and-error-records.md`](docs/decisions/folds-and-error-records.md)
-- **Asserts are a product feature** — the core defines what an assert computes, planned like any query; the test runner
-  runs tests, decides pass or fail and words the failure, in Java, never in SQL.
+- **Asserts are a product feature** `[CONVENTION]` — the core defines what an assert computes, planned like any query;
+  the test runner runs tests, decides pass or fail and words the failure, in Java, never in SQL; compatibility only
+  adapts legend-engine's tests at its door. Not decided: shipping the test runner, and whether a product query may call
+  an assert (the query door refuses one today).
   → [`docs/decisions/asserts-are-a-product-feature.md`](docs/decisions/asserts-are-a-product-feature.md)
-- **The print rule** — at a compatibility door a print at the END (a `toString()`, `toCSV`, a TDS's `csv`) is stripped;
-  what is left is planned exactly as lite plans it; the typed answer comes back to Java, which prints upstream's text at
-  the edge with one printer per format; a closed list of string functions and the JSON walk after the print run in Java
-  at the edge; a print in the MIDDLE of a computation is lite's own text, a register row. Never run anything in order to
-  print. Do not re-derive it. → [`docs/decisions/print-rule.md`](docs/decisions/print-rule.md)
+- **The print rule** `[ENFORCED in part: see the ruling for which parts are guarded]` — tenet 1 of the six made
+  concrete. Do not re-derive it; do not replace it with a mechanism of your own. 1. At a compatibility door a print at
+  the END (a `toString()`, `toCSV`, a TDS's `csv`, a Float's `toString()`) is stripped by the door, however written.
+  2. What is left is planned exactly as lite plans it: no second program, no second run, nothing in the planner that
+  knows a door. 3. The typed answer comes back to Java: Java at the edge prints upstream's text with one printer per
+  format, and the host judge judges an assert's side; the edge compares nothing. 4. A closed list of string functions,
+  and a plain `sort()` of a printed list, after the print run in Java at the edge; so does the JSON walk, at
+  legend-engine's door only — the product never walks JSON. 5. A print in the MIDDLE of a computation is lite's own
+  text, a register row. 6. The product's SQL never imitates upstream's text (what legend-engine sends inside a store
+  query is meaning, a function of its edition). **Never:** run anything in order to print; make the print a special kind
+  of assert or judgment; add a printing special case that none of 1 to 6 covers. Step 8's follow-ups are one list,
+  `docs/records/edition-homework/step8/BURNDOWN.md`. → [`docs/decisions/print-rule.md`](docs/decisions/print-rule.md)
 - **The text rule** — who defines the format decides who writes it: a format the function defines (padding, quoting, a
   prefix, a separator) the database writes where it costs a cast or one native function; a value's own spelling as
-  upstream's Java runtime prints it (a Float's digits, a Decimal's scale) is never imitated in SQL. Test: can the format
-  be said in one line without "as Java prints it"? → [`docs/decisions/text-rule.md`](docs/decisions/text-rule.md)
-- **The equality rule — strict typing** — two values are equal only with the same type and the same value. Different
-  types known at compile time are a compile error naming the fix; numbers are two families (exact: Integer and Decimal,
-  compared by value; approximate: Float), never mixed; a number literal reads as the type it is written against when
-  exact there; two tables compare by columns and rows in order (`hasSameElements` for any order); an empty side follows
-  Pure; `eq` is legend-pure's; upstream's looseness lives at the doors. **There is not one comparison code yet**: its
-  finish line is `OneEqualityLedgerTest`'s numbers. → [`docs/decisions/equality-rule.md`](docs/decisions/equality-rule.md)
+  upstream's Java runtime prints it (a Float's digits, a Decimal's scale) is never imitated in SQL: the product has one
+  spelling a type, upstream's is written in Java at the edge where the print is at the end, and in the middle of a
+  computation it is lite's spelling, a register row. A format the function defines that would need a CASE tree per
+  dialect goes to the edge or is refused. Test: can the format be said in one line without "as Java prints it"? Then
+  SQL; otherwise the edge. → [`docs/decisions/text-rule.md`](docs/decisions/text-rule.md)
+- **The equality rule — strict typing** `[CONVENTION until B3 step 3]` — two values are equal only with the same type
+  and the same value; a value is what it denotes, not how it was written. Different types known at compile time are a
+  compile error naming the fix; numbers are two families (exact: Integer and Decimal, compared by value; approximate:
+  Float), never compared across the two (a compile error; at run time never equal) — arithmetic keeps its typed
+  promotion; a number literal reads as the type it is written against when exact there; types known only at run time
+  carry their type beside the value; two tables compare by columns and rows in order (`hasSameElements` for any order);
+  an empty side follows Pure; `eq` is the same type and the same value as legend-pure defines it, apart from S436; a
+  test's verdict is the product's own answer (the test checker compares nothing of its own); upstream's looseness lives
+  at the doors. **There is not one comparison code yet**: do not describe the product as having one, and do not add a
+  third; its finish line is `OneEqualityLedgerTest`'s numbers, which move only on the user's word. → [`docs/decisions/equality-rule.md`](docs/decisions/equality-rule.md)
 - **The world-map tenet** — Pure code is natives (one Java SQL lowering rule each), platform semantics (Java, designed
   from the engine's Pure as spec) or programs (input to the compiler, never ported to Java); the unroll compares
-  spelled tokens and never computes a value. `docs/WORLD_MAP.md`. → [`docs/decisions/world-map-tenet.md`](docs/decisions/world-map-tenet.md)
+  spelled tokens and never computes a value (the database does, through residual `CASE`s); the deletion test decides
+  what is platform semantics. The platform ships declarations and views over its own system tables, no other Pure
+  bodies; residue is named, never ported. `docs/WORLD_MAP.md`. → [`docs/decisions/world-map-tenet.md`](docs/decisions/world-map-tenet.md)
 
 **Authoritative spec:** `core/README.md` — folder layout, per-package contracts, open decisions. Layer rationale:
 `docs/pipeline-architecture.md` (backend) and `docs/frontend-architecture.md` (frontend), written against the frozen
-`engine/` tree: their reasoning governs, their type names do not.
+`engine/` tree: their reasoning governs, their type names do not; take names from here and from `core/README.md`.
 
 ## The map
 
@@ -104,7 +137,9 @@ compatibility edge's product half (`com.legend.edge`) and the product's tests. `
 on the core (`testplan`, `testexecutionplan`, `testexec`, `test`, `probe`, `testdoor`). `compatibility/` runs
 legend-engine's tests and judges against its text (`com.legend.compat`: the test runner and the harness). A file is
 placed by what it is. The walls between them are guarded (no package in two modules; the core reaches no test machinery;
-no shipped artifact carries the test runner): → [`docs/decisions/three-folders.md`](docs/decisions/three-folders.md)
+no shipped artifact carries the test runner): → [`docs/decisions/three-folders.md`](docs/decisions/three-folders.md).
+**The core collects no answer for a caller** `[CONVENTION: no guard measures it]`: exec writes every answer to the
+writer its caller hands it; collecting a whole answer is the test runner's.
 
 ## Pipeline — 11 steps, one driver
 
@@ -150,7 +185,8 @@ user-visible error carries one of these eight.
 map), `Compiler.compileAllBodies(ctx)`, `Compiler.compileFailures(model, edition)`, `Compiler.query(ctx, query)` →
 `TypedQuery`, `TypedQuery.plan(runtime)` and `Execution.run(...)` (the production seams), `testdoor.TestExecution`
 (a test body: planned whole by the test planner, run by the test runner; no walk). The full table, what each does and
-how it fails, and the rules on who may reach the planner's packages:
+how it fails: outside the planner, the test planner and the lowering, a class reaches the planner's packages only by a
+listed entry point (`ArchitectureTest.PLANNER_ENTRIES_ONLY`, default-deny). The full table:
 → [`docs/decisions/pipeline-and-entry-points.md`](docs/decisions/pipeline-and-entry-points.md)
 
 ## Layer ownership (the contract)
@@ -199,6 +235,8 @@ Sealed roots in `com.legend.sql` (`SqlQuery`, `SqlSource`, `SqlExpr`, `SqlAgg`, 
 returns SQL; no MIR type references a dialect; no `String` field encodes a SQL operation (one carve-out:
 `SqlExpr.Cast(expr, pureTypeName)`); no `FunctionCall(String name, args)` catch-all — a new native is a new MIR variant
 and a new render arm; lambdas are `SqlExpr.Lambda`. `ArchitectureTest.sqlLayerIsStandalone` holds the dependency half.
+**Stop signs:** a MIR record with a `toSql()`; a `FunctionCall("someFunc", args)` or a `mapXxxName(String)` in a
+lowering; `default ->` in a render method; a `sealed interface` with no `permits` clause.
 
 ### 4. NO FALLBACKS. NO DEFAULTING. `[CONVENTION]`
 If a type is unknown, fail. If a binding is missing for a resolved overload, throw. Every defaulting branch is a bug
@@ -206,8 +244,8 @@ hiding behind a safety net.
 
 ### 5. Lazy loading of user packageable elements `[CONVENTION in core]`
 Platform types are always loaded; user types are FQNs (`Type.ClassType("my::app::Person")` does not imply loaded).
-Structural access goes through `ModelContext.findClass` / `findEnum` / `findFunction`; long-lived fields hold FQN strings.
-No guard checks this in core.
+Structural access goes through `ModelContext.findClass` / `findEnum` / `findFunction`; long-lived fields hold FQN strings;
+never walk a dependency graph by field access. No guard checks this in core.
 
 ### 6. F must not trigger G `[CONVENTION]`
 Function bodies stay `ValueSpecification` inside `TypedFunction`, type-checked on demand.
@@ -216,7 +254,8 @@ Function bodies stay `ValueSpecification` inside `TypedFunction`, type-checked o
 `TypedGetAll` and `TypedUserCall` must not survive phase H (`StoreResolver.assertNoStoreOnlyEscapees`).
 
 ### 8. The wall `[ENFORCED — ArchitectureTest, rule "THE WALL"]`
-No `com.legend..` → `com.gs.legend..` dependency, ever; no `util/` package anywhere.
+No `com.legend..` → `com.gs.legend..` dependency, ever; no `util/` package anywhere. (`ArchitectureTest` numbers its
+own rules, "6g", "7a-c": they do not map to this list.)
 
 ## Where things are written down
 
@@ -227,7 +266,11 @@ No `com.legend..` → `com.gs.legend..` dependency, ever; no `util/` package any
 - **The rulings**: `docs/decisions/` (one file each; a new ruling is a new file named by a slug).
 - **People bringing a legend-engine project**: `docs/DIFFERENCES_FROM_LEGEND_ENGINE.md`.
 - **Programs and their state**: each program's own plan and start page under `docs/` and `docs/records/`; who is
-  working on what: the open pull requests and `claude/...` branches. The table of program documents as it stood on
+  working on what: the open pull requests and `claude/...` branches. A program's clean-sheet or direction page is a
+  DIRECTION, not rulings: this file's rules stand where the two differ. **The compiler rebuild
+  (`docs/EXECUTION_PLAN_2026_09_26.md`) is parked since 2026-10-04**: do not follow its §0 checklist unless the user
+  resumes it. Older plans and queues (PROGRAM_MAP, ONE_PLATFORM_PLAN, END_TO_END_PLAN, OPEN_REGISTER, ENGINEERING_LOG's
+  queue, REAL_PLAN_2026_09_25) are history, not instructions. The table of program documents as it stood on
   2026-12-09: [`docs/decisions/standing-documents.md`](docs/decisions/standing-documents.md).
 - **Bazel in a cloud session**: `docs/CLOUD_SESSIONS.md`.
 
