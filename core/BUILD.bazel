@@ -1789,9 +1789,11 @@ junit_test(
         "@snowflake_jdbc//jar",
     ],
     tags = [
-        "external",
-        "local",
+        # cached like every test (2026-12-09: pct/BUILD.bazel's cloud lanes say why); the nightly runs it afresh
         "manual",
+        "no-remote-exec",
+        "no-sandbox",
+        "requires-network",
     ],
     deps = [
         ":core",
@@ -1907,9 +1909,11 @@ _TS_REPLAY_SNOWFLAKE_PARTS = 4
         "@snowflake_jdbc//jar",
     ],
     tags = [
-        "external",
-        "local",
+        # cached like every test (2026-12-09: pct/BUILD.bazel's cloud lanes say why); the nightly runs it afresh
         "manual",
+        "no-remote-exec",
+        "no-sandbox",
+        "requires-network",
     ],
     deps = _TS_REPLAY_DEPS,
     visibility = ["//gates:__pkg__"],
@@ -2093,9 +2097,11 @@ junit_test(
         "@snowflake_jdbc//jar",
     ],
     tags = [
-        "external",
-        "local",
+        # cached like every test (2026-12-09: pct/BUILD.bazel's cloud lanes say why); the nightly runs it afresh
         "manual",
+        "no-remote-exec",
+        "no-sandbox",
+        "requires-network",
     ],
     deps = _TS_DOCUMENTS_DEPS,
     visibility = ["//gates:__pkg__"],
