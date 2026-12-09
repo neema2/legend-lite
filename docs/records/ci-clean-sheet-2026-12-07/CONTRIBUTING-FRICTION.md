@@ -32,7 +32,8 @@ counted once):
    answers -- upstream Pure, upstream legend-engine, lite's pure edition, lite's engine edition, lite's own -- so the
    places Pure and legend-engine disagree upstream show too. A cell equal to another says so ("= upstream Pure"). By
    topic, one file a row, a stable id. A pilot on one topic first, shown to the user.
-3. The parser ratchet: "good idea on parser" -- pin what does not match, not the count of what does.
+3. The parser ratchet: "good idea on parser" -- at first, pin what does not match, not the count of what does;
+   superseded the same day by the exact count split by test file (section 4).
 4. The shard maps: kept as built (they move only when a test TARGET is added, rare now the CI work is done); the
    failure names the one command.
 5. Hand-kept lists: "start cheap" -- sorted, one entry a line.
@@ -72,10 +73,22 @@ DIFF 0, PARSE_FAIL 0. The first version of this batch dropped the count and asse
 each test file's MATCH and REFERENCE_REJECTED counts are a line of `ratchets.tsv`
 (`own_corpus.matched:<file>`, `own_corpus.rejected:<file>`; 278 and 158 lines, totalling 3,462 and 349 on
 2026-12-09), compared exactly. Every element is accounted for as before -- a parser regression, a test tree no longer
-read, a referee that rejects more all fail, now naming the file -- and two changes that add models to different test
-files change different lines, which git merges. Only two changes to the models of one test file still meet. The
-file's dated history comments stop growing: a move needs no line (the user's standing word of 2026-11-24, "parser
-bumps are always okay"), and the history is git's.
+read, a referee that rejects more all fail, now naming the file -- and more is caught than before: moves between files
+that cancel in the total, and the rejected counts.
+
+**Merges.** A blank line stands between the file's rows, because git merges two changes to neighbouring lines only
+when an unchanged line is between them (tried in a scratch repository, 2026-12-09). So two changes to different test
+files' models merge as text. Still meeting: two brand-new test files sorting into one gap, and a new file beside another
+change's line; and a snippet copied into another test file can move a count between files (the extraction keeps an
+identical snippet once). The answer is one regeneration. The independent review of the per-file pin estimated, before
+the blank lines, a 1% chance of a conflict for two one-file changes and about one expected conflict for two ten-file
+changes; the blank lines remove most of those.
+
+**Notes only for bad moves** (the user, 2026-12-09: "We only want justification for bad changes"). A test file's
+matches down or gone, or its rejections up or new, needs a dated line in `PeRatchets.HISTORY` naming the file; a good
+move needs none (the standing word of 2026-11-24, "parser bumps are always okay", which every earlier move cited in a
+dated line). `tools/guards/shrink_only.py` holds it (`ratchet_moves`; CI's shrink-only job, against the merge-base).
+Two modules' test files at one path would share a line, so the extraction refuses that (`OwnCorpusConformanceTest`).
 
 ## 4b. The independent review (2026-12-09) and its fixes
 

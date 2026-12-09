@@ -29,17 +29,18 @@ public final class PeRatchets {
 
     private PeRatchets() {}
 
-    /** Each move of a value, dated and with its reason (AGENTS.md: a pin moves only with one; the A delta audit's note
-     *  16, 2026-11-11), written into the file as comments above the values. A move appends a line here in the change
-     *  that regenerates the file. THE USER'S STANDING WORD, 2026-11-24 (relayed by the orchestrator, verbatim: "Int as
-     *  float agree, parser bumps are always okay"): a parser-equivalence value moving with the tests' models is
-     *  approved; its line cites this word, and no move waits for another. */
+    /** The notes, dated, written into the file as comments above the values (AGENTS.md: a pin moves only with one).
+     *  Since 2026-12-09 (the user: "We only want justification for bad changes") only a BAD move needs one: a test file's
+     *  own-corpus matches down or gone, or its rejections up or new. Its note names the file's simple name and holds the
+     *  date, and tools/guards/shrink_only.py (ratchet_moves; CI's shrink-only job) fails a bad move without one. A good
+     *  move -- more matches, fewer rejections, the deck -- needs none: THE USER'S STANDING WORD, 2026-11-24 (relayed by
+     *  the orchestrator, verbatim: "Int as float agree, parser bumps are always okay"). The single total's moves, 3090
+     *  to 3462, each with its dated line until 2026-12-09, are in git (git log -p on ratchets.tsv). */
     static final java.util.List<String> HISTORY = java.util.List.of(
             "own_corpus.matched split by test file (2026-12-09, the contribution-friction fixes; the user, of a loose"
                     + " floor in its place: \"I really don't like the loosening of the guard\"): own_corpus.matched:<file>"
-                    + " and own_corpus.rejected:<file>, each exact, one line a file, so two changes that add models to"
-                    + " different test files merge without a conflict; a move needs no line here (the standing word"
-                    + " above); the total's moves, 3090 to 3462, are in git (git log -p -- this file)");
+                    + " and own_corpus.rejected:<file>, each exact, one line a file with a blank line between, so two"
+                    + " changes to different test files rarely meet; a bad move needs a dated line here naming the file");
 
     public static void main(String[] args) throws Exception {
         if (args.length != 1) {
@@ -51,7 +52,13 @@ public final class PeRatchets {
         StringBuilder text = new StringBuilder("# parser-equivalence's measured ratchet values (PeRatchets) --"
                 + " regenerate: bazel run //parser-equivalence:update_ratchets\n");
         HISTORY.forEach(h -> text.append("# ").append(h).append('\n'));
-        out.forEach((k, v) -> text.append(k).append('\t').append(v).append('\n'));
+        // a blank line between values (2026-12-09): git merges two changes to neighbouring lines only when an unchanged
+        // line stands between them, and two changes to neighbouring test files' counts are the common pair
+        String sep = "";
+        for (Map.Entry<String, Integer> e : out.entrySet()) {
+            text.append(sep).append(e.getKey()).append('\t').append(e.getValue()).append('\n');
+            sep = "\n";
+        }
         Files.writeString(Path.of(args[0]), text.toString(), StandardCharsets.UTF_8);
     }
 

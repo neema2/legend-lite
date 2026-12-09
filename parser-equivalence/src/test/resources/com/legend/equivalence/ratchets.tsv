@@ -1,437 +1,871 @@
 # parser-equivalence's measured ratchet values (PeRatchets) -- regenerate: bazel run //parser-equivalence:update_ratchets
-# own_corpus.matched split by test file (2026-12-09, the contribution-friction fixes; the user, of a loose floor in its place: "I really don't like the loosening of the guard"): own_corpus.matched:<file> and own_corpus.rejected:<file>, each exact, one line a file, so two changes that add models to different test files merge without a conflict; a move needs no line here (the standing word above); the total's moves, 3090 to 3462, are in git (git log -p -- this file)
+# own_corpus.matched split by test file (2026-12-09, the contribution-friction fixes; the user, of a loose floor in its place: "I really don't like the loosening of the guard"): own_corpus.matched:<file> and own_corpus.rejected:<file>, each exact, one line a file with a blank line between, so two changes to different test files rarely meet; a bad move needs a dated line here naming the file
 mutation.deck	950
+
 own_corpus.matched:src/test/java/com/legend/AssertVerdictSpliceTest.java	17
+
 own_corpus.matched:src/test/java/com/legend/AssertVerdictsTest.java	4
+
 own_corpus.matched:src/test/java/com/legend/AuditRound3Test.java	4
+
 own_corpus.matched:src/test/java/com/legend/AuditRound5Test.java	3
+
 own_corpus.matched:src/test/java/com/legend/CompilerFacadeTest.java	8
+
 own_corpus.matched:src/test/java/com/legend/CompilerModuleTest.java	15
+
 own_corpus.matched:src/test/java/com/legend/CompilerTest.java	7
+
 own_corpus.matched:src/test/java/com/legend/DecimalKindsTest.java	6
+
 own_corpus.matched:src/test/java/com/legend/HeldModelsTest.java	4
+
 own_corpus.matched:src/test/java/com/legend/ImportScopePerElementTest.java	5
+
 own_corpus.matched:src/test/java/com/legend/LetsTest.java	3
+
 own_corpus.matched:src/test/java/com/legend/ObjectIdentityTest.java	7
+
 own_corpus.matched:src/test/java/com/legend/PhaseEntriesRefusedInsideARunTest.java	5
+
 own_corpus.matched:src/test/java/com/legend/PipelineStageFailureTest.java	7
+
 own_corpus.matched:src/test/java/com/legend/PlanOnJavaBase.java	5
+
 own_corpus.matched:src/test/java/com/legend/PlanStyleFacetsTest.java	15
+
 own_corpus.matched:src/test/java/com/legend/PlatformPureTest.java	1
+
 own_corpus.matched:src/test/java/com/legend/QueryRuntimeTest.java	6
+
 own_corpus.matched:src/test/java/com/legend/ReferenceIntegrityTest.java	67
+
 own_corpus.matched:src/test/java/com/legend/RelationCountAssertsEdgeTest.java	1
+
 own_corpus.matched:src/test/java/com/legend/StoreTypesDuckDbTest.java	3
+
 own_corpus.matched:src/test/java/com/legend/StoreTypesTest.java	14
+
 own_corpus.matched:src/test/java/com/legend/StructuredValuesTest.java	5
+
 own_corpus.matched:src/test/java/com/legend/SubstrIndexingTest.java	4
+
 own_corpus.matched:src/test/java/com/legend/TabularFunctionTest.java	3
+
 own_corpus.matched:src/test/java/com/legend/architecture/NoEagerUserClassLoadsTest.java	6
+
 own_corpus.matched:src/test/java/com/legend/cache/Sha256Test.java	1
+
 own_corpus.matched:src/test/java/com/legend/catalogpreload/CatalogPreloadTest.java	2
+
 own_corpus.matched:src/test/java/com/legend/compat/UpstreamDdlTextsTest.java	3
+
 own_corpus.matched:src/test/java/com/legend/compat/UpstreamPrintsTest.java	2
+
 own_corpus.matched:src/test/java/com/legend/compiler/InternalNativeCallTest.java	1
+
 own_corpus.matched:src/test/java/com/legend/compiler/KnowledgeLayerTest.java	14
+
 own_corpus.matched:src/test/java/com/legend/compiler/LeniencyD6Test.java	20
+
 own_corpus.matched:src/test/java/com/legend/compiler/ModelBuilderTest.java	27
+
 own_corpus.matched:src/test/java/com/legend/compiler/NameResolutionContractTest.java	19
+
 own_corpus.matched:src/test/java/com/legend/compiler/OneIndexTest.java	22
+
 own_corpus.matched:src/test/java/com/legend/compiler/PctFunctionSuppressionTest.java	2
+
 own_corpus.matched:src/test/java/com/legend/compiler/SchemaViewLiftTest.java	6
+
 own_corpus.matched:src/test/java/com/legend/compiler/SectionImportScopeKnownDefectTest.java	4
+
 own_corpus.matched:src/test/java/com/legend/compiler/SourcelessPureMappingTest.java	8
+
 own_corpus.matched:src/test/java/com/legend/compiler/element/ClassLayoutsDiamondTest.java	3
+
 own_corpus.matched:src/test/java/com/legend/compiler/element/GraphEdgesTest.java	34
+
 own_corpus.matched:src/test/java/com/legend/compiler/element/PureModelContextTest.java	15
+
 own_corpus.matched:src/test/java/com/legend/compiler/spec/AmbiguousOverloadMessageTest.java	3
+
 own_corpus.matched:src/test/java/com/legend/compiler/spec/CaptureStressTest.java	1
+
 own_corpus.matched:src/test/java/com/legend/compiler/spec/CompileFunctionTest.java	17
+
 own_corpus.matched:src/test/java/com/legend/compiler/spec/ExactIntegerFoldTest.java	1
+
 own_corpus.matched:src/test/java/com/legend/compiler/spec/InferenceKernelTest.java	6
+
 own_corpus.matched:src/test/java/com/legend/compiler/spec/InlinerMatchCaptureTest.java	3
+
 own_corpus.matched:src/test/java/com/legend/compiler/spec/LiteralRuleAnswersTest.java	6
+
 own_corpus.matched:src/test/java/com/legend/compiler/spec/MultiplicityStrictnessTest.java	3
+
 own_corpus.matched:src/test/java/com/legend/compiler/spec/NumberLiteralsTest.java	1
+
 own_corpus.matched:src/test/java/com/legend/compiler/spec/OperatorRunTest.java	5
+
 own_corpus.matched:src/test/java/com/legend/compiler/spec/OrderedAssertsTest.java	2
+
 own_corpus.matched:src/test/java/com/legend/compiler/spec/PhaseHCensusTest.java	41
+
 own_corpus.matched:src/test/java/com/legend/compiler/spec/PickByTableTest.java	4
+
 own_corpus.matched:src/test/java/com/legend/compiler/spec/QualifiedPropertyLookupTest.java	3
+
 own_corpus.matched:src/test/java/com/legend/compiler/spec/TableReferenceOrderTest.java	1
+
 own_corpus.matched:src/test/java/com/legend/compiler/spec/TdsNullTypingPinTest.java	2
+
 own_corpus.matched:src/test/java/com/legend/compiler/spec/TdsRowReceiverTest.java	1
+
 own_corpus.matched:src/test/java/com/legend/compiler/spec/TypeCheckerTest.java	11
+
 own_corpus.matched:src/test/java/com/legend/compiler/spec/VarianceD4Test.java	3
+
 own_corpus.matched:src/test/java/com/legend/door/ModelFromTextTest.java	3
+
 own_corpus.matched:src/test/java/com/legend/edge/AnyCastAtPuresDoorH2Test.java	5
+
 own_corpus.matched:src/test/java/com/legend/edge/DeclaredTextEditionsTest.java	5
+
 own_corpus.matched:src/test/java/com/legend/edge/DoorEditionsTest.java	5
+
 own_corpus.matched:src/test/java/com/legend/edge/EditionMixingTest.java	3
+
 own_corpus.matched:src/test/java/com/legend/edge/EditionRowsTest.java	6
+
 own_corpus.matched:src/test/java/com/legend/edge/EngineComparisonsEditionTest.java	1
+
 own_corpus.matched:src/test/java/com/legend/edge/EngineDateTimeTextRowTest.java	4
+
 own_corpus.matched:src/test/java/com/legend/edge/EngineFloatTextRowTest.java	3
+
 own_corpus.matched:src/test/java/com/legend/edge/EngineSpansTest.java	1
+
 own_corpus.matched:src/test/java/com/legend/edge/EngineSubstitutesTest.java	2
+
 own_corpus.matched:src/test/java/com/legend/edge/EngineTablePlacementTest.java	10
+
 own_corpus.matched:src/test/java/com/legend/edge/EngineToOneOfNothingTest.java	1
+
 own_corpus.matched:src/test/java/com/legend/edge/PlanEnvelopeOrderH2Test.java	5
+
 own_corpus.matched:src/test/java/com/legend/edge/PlanHandleEditionTest.java	6
+
 own_corpus.matched:src/test/java/com/legend/edge/PrintedRelationsTest.java	1
+
 own_corpus.matched:src/test/java/com/legend/edge/PureMeaningEngineTest.java	6
+
 own_corpus.matched:src/test/java/com/legend/edge/PureMeaningPostgresTest.java	3
+
 own_corpus.matched:src/test/java/com/legend/edge/PureOnlyTextsEditionTest.java	9
+
 own_corpus.matched:src/test/java/com/legend/equalitymeasure/EqualityMeasure.java	2
+
 own_corpus.matched:src/test/java/com/legend/exec/ContainsOverloadTest.java	3
+
 own_corpus.matched:src/test/java/com/legend/exec/ContentBundleTest.java	4
+
 own_corpus.matched:src/test/java/com/legend/exec/ExecuteFrameTest.java	5
+
 own_corpus.matched:src/test/java/com/legend/exec/ExecuteInDbDuckDbTest.java	6
+
 own_corpus.matched:src/test/java/com/legend/exec/ExecutorTest.java	3
+
 own_corpus.matched:src/test/java/com/legend/exec/InterimEdgeSitesTest.java	3
+
 own_corpus.matched:src/test/java/com/legend/exec/LiteralChannelTest.java	3
+
 own_corpus.matched:src/test/java/com/legend/exec/MongoDbDifferentialTest.java	2
+
 own_corpus.matched:src/test/java/com/legend/exec/PlanDeclaresItsRaisesTest.java	3
+
 own_corpus.matched:src/test/java/com/legend/exec/RootComparisonTest.java	1
+
 own_corpus.matched:src/test/java/com/legend/exec/RowLoadH2Test.java	5
+
 own_corpus.matched:src/test/java/com/legend/exec/StructValueTest.java	5
+
 own_corpus.matched:src/test/java/com/legend/exec/TaggedListProgramTest.java	5
+
 own_corpus.matched:src/test/java/com/legend/ide/ModelIndexerTest.java	56
+
 own_corpus.matched:src/test/java/com/legend/ide/ModelOrchestratorTest.java	4
+
 own_corpus.matched:src/test/java/com/legend/integration/AbstractDatabaseTest.java	25
+
 own_corpus.matched:src/test/java/com/legend/integration/AssociationIntegrationTest.java	92
+
 own_corpus.matched:src/test/java/com/legend/integration/ComputedProjectIntegrationTest.java	14
+
 own_corpus.matched:src/test/java/com/legend/integration/CsvJsonColumnTest.java	2
+
 own_corpus.matched:src/test/java/com/legend/integration/CypherIslandIntegrationTest.java	2
+
 own_corpus.matched:src/test/java/com/legend/integration/DeclaredQuotedTableH2Test.java	4
+
 own_corpus.matched:src/test/java/com/legend/integration/DeliveryFixtures.java	4
+
 own_corpus.matched:src/test/java/com/legend/integration/DuckDBIntegrationTest.java	262
+
 own_corpus.matched:src/test/java/com/legend/integration/DynaFunctionIntegrationTest.java	93
+
 own_corpus.matched:src/test/java/com/legend/integration/EdgeCasesGoldenTest.java	1
+
 own_corpus.matched:src/test/java/com/legend/integration/EdgeSpellingHookTest.java	5
+
 own_corpus.matched:src/test/java/com/legend/integration/EmbeddedDataKindsTest.java	10
+
 own_corpus.matched:src/test/java/com/legend/integration/EnumIntegrationTest.java	43
+
 own_corpus.matched:src/test/java/com/legend/integration/FoldCheckerTest.java	1
+
 own_corpus.matched:src/test/java/com/legend/integration/GetCheckerTest.java	3
+
 own_corpus.matched:src/test/java/com/legend/integration/GraphFetchCheckedIntegrationTest.java	18
+
 own_corpus.matched:src/test/java/com/legend/integration/InheritanceIntegrationTest.java	7
+
 own_corpus.matched:src/test/java/com/legend/integration/IsDistinctByTreeIntegrationTest.java	6
+
 own_corpus.matched:src/test/java/com/legend/integration/JsonM2MIntegrationTest.java	6
+
 own_corpus.matched:src/test/java/com/legend/integration/JsonMappingIntegrationTest.java	36
+
 own_corpus.matched:src/test/java/com/legend/integration/LegendLiteGapTest.java	25
+
 own_corpus.matched:src/test/java/com/legend/integration/LetSharingTest.java	2
+
 own_corpus.matched:src/test/java/com/legend/integration/M2M2RTabularTest.java	15
+
 own_corpus.matched:src/test/java/com/legend/integration/M2MChainIntegrationTest.java	34
+
 own_corpus.matched:src/test/java/com/legend/integration/M2MIntegrationTest.java	24
+
 own_corpus.matched:src/test/java/com/legend/integration/MetamodelMappingStoreTest.java	21
+
 own_corpus.matched:src/test/java/com/legend/integration/MetamodelQueryFunctionsTest.java	8
+
 own_corpus.matched:src/test/java/com/legend/integration/MetamodelStoreSubstitutionTest.java	11
+
 own_corpus.matched:src/test/java/com/legend/integration/MetamodelStoreTest.java	2
+
 own_corpus.matched:src/test/java/com/legend/integration/PivotJoinColumnTest.java	3
+
 own_corpus.matched:src/test/java/com/legend/integration/ProductRelationTextTest.java	1
+
 own_corpus.matched:src/test/java/com/legend/integration/ProfileBuildCost.java	3
+
 own_corpus.matched:src/test/java/com/legend/integration/RelationCellsSortTest.java	5
+
 own_corpus.matched:src/test/java/com/legend/integration/RelationMappingWindowSeamTest.java	6
+
 own_corpus.matched:src/test/java/com/legend/integration/RelationalMappingCompositionTest.java	41
+
 own_corpus.matched:src/test/java/com/legend/integration/RelationalMappingIntegrationTest.java	347
+
 own_corpus.matched:src/test/java/com/legend/integration/RenderCsvIntegrationTest.java	5
+
 own_corpus.matched:src/test/java/com/legend/integration/SQLiteIntegrationTest.java	2
+
 own_corpus.matched:src/test/java/com/legend/integration/ServiceTestProvisionKeyTest.java	5
+
 own_corpus.matched:src/test/java/com/legend/integration/ServiceTestUnjudgedAssertionTest.java	6
+
 own_corpus.matched:src/test/java/com/legend/integration/StreamingIntegrationTest.java	5
+
 own_corpus.matched:src/test/java/com/legend/integration/TimeseriesLibraryTest.java	17
+
 own_corpus.matched:src/test/java/com/legend/integration/TsAdversarialTest.java	1
+
 own_corpus.matched:src/test/java/com/legend/integration/TsDocumentsTest.java	5
+
 own_corpus.matched:src/test/java/com/legend/integration/TsIslandTest.java	6
+
 own_corpus.matched:src/test/java/com/legend/integration/TsScaleMeasureTest.java	1
+
 own_corpus.matched:src/test/java/com/legend/integration/UnionJoinMappedPropertyTest.java	9
+
 own_corpus.matched:src/test/java/com/legend/integration/UnionTargetLeanJoinTest.java	7
+
 own_corpus.matched:src/test/java/com/legend/integration/UserFunctionIntegrationTest.java	89
+
 own_corpus.matched:src/test/java/com/legend/integration/VariantIntegrationTest.java	5
+
 own_corpus.matched:src/test/java/com/legend/integration/WindowFunctionTest.java	5
+
 own_corpus.matched:src/test/java/com/legend/integration/WritePlansH2Test.java	3
+
 own_corpus.matched:src/test/java/com/legend/ladder/LadderRender.java	17
+
 own_corpus.matched:src/test/java/com/legend/leansql/QueryCaptureTest.java	5
+
 own_corpus.matched:src/test/java/com/legend/lexer/LexerTest.java	5
+
 own_corpus.matched:src/test/java/com/legend/lexer/TokenStreamPositionsTest.java	1
+
 own_corpus.matched:src/test/java/com/legend/lowering/AnyLiteralByteDecidabilityTest.java	5
+
 own_corpus.matched:src/test/java/com/legend/lowering/ComparatorConventionTest.java	1
+
 own_corpus.matched:src/test/java/com/legend/lowering/GroupByAverageMappingTest.java	5
+
 own_corpus.matched:src/test/java/com/legend/lowering/JoinTortureTest.java	1
+
 own_corpus.matched:src/test/java/com/legend/lowering/LowerRelationDuckDbTest.java	6
+
 own_corpus.matched:src/test/java/com/legend/lowering/NullSemanticsTest.java	5
+
 own_corpus.matched:src/test/java/com/legend/lowering/OptionalCollectionNullDropTest.java	5
+
 own_corpus.matched:src/test/java/com/legend/lowering/Part1SemanticsTest.java	1
+
 own_corpus.matched:src/test/java/com/legend/lowering/QuotedColumnNameTest.java	3
+
 own_corpus.matched:src/test/java/com/legend/lowering/ReadThroughExecuteValuesTest.java	5
+
 own_corpus.matched:src/test/java/com/legend/lowering/TdsTemporalCellTest.java	3
+
 own_corpus.matched:src/test/java/com/legend/normalizer/AssocSimpleNameProbeTest.java	10
+
 own_corpus.matched:src/test/java/com/legend/normalizer/AssociationSetIdTest.java	7
+
 own_corpus.matched:src/test/java/com/legend/normalizer/AssociationViewJoinTest.java	7
+
 own_corpus.matched:src/test/java/com/legend/normalizer/IncludeRulesTest.java	29
+
 own_corpus.matched:src/test/java/com/legend/normalizer/LegacyCleanSheetConvergenceTest.java	14
+
 own_corpus.matched:src/test/java/com/legend/normalizer/MainTableInferenceTest.java	7
+
 own_corpus.matched:src/test/java/com/legend/normalizer/MappedInClosureTest.java	9
+
 own_corpus.matched:src/test/java/com/legend/normalizer/MappingClosuresTest.java	11
+
 own_corpus.matched:src/test/java/com/legend/normalizer/MappingNormalizerTest.java	392
+
 own_corpus.matched:src/test/java/com/legend/normalizer/ModelNormalizerTest.java	11
+
 own_corpus.matched:src/test/java/com/legend/normalizer/ValidationLineTest.java	7
+
 own_corpus.matched:src/test/java/com/legend/parser/CleanSheetProtocolShapeTest.java	1
+
 own_corpus.matched:src/test/java/com/legend/parser/DocumentationTest.java	16
+
 own_corpus.matched:src/test/java/com/legend/parser/ElementParserTest.java	143
+
 own_corpus.matched:src/test/java/com/legend/parser/SectionGrammarRegistryTest.java	1
+
 own_corpus.matched:src/test/java/com/legend/planner/BoundaryLiteExportsTest.java	1
+
 own_corpus.matched:src/test/java/com/legend/planner/BoundaryRequestsAreClosedTest.java	3
+
 own_corpus.matched:src/test/java/com/legend/planner/CatalogListsUncompiledClassTest.java	4
+
 own_corpus.matched:src/test/java/com/legend/planner/CrossStoreGuardTest.java	9
+
 own_corpus.matched:src/test/java/com/legend/planner/DataSourcesDeliveryTest.java	3
+
 own_corpus.matched:src/test/java/com/legend/planner/DateTimeFractionTest.java	4
+
 own_corpus.matched:src/test/java/com/legend/planner/DuckDbHostFileLoadTest.java	1
+
 own_corpus.matched:src/test/java/com/legend/planner/DuckDbSnapCopyTest.java	7
+
 own_corpus.matched:src/test/java/com/legend/planner/DuckDbSynthesizeTest.java	2
+
 own_corpus.matched:src/test/java/com/legend/planner/GraphAnswerTypeTest.java	7
+
 own_corpus.matched:src/test/java/com/legend/planner/PlanMakerTest.java	8
+
 own_corpus.matched:src/test/java/com/legend/planner/ProductStatementsEdgeTest.java	2
+
 own_corpus.matched:src/test/java/com/legend/planner/ProductStatementsTest.java	6
+
 own_corpus.matched:src/test/java/com/legend/planner/ProgramObjectSitesTest.java	5
+
 own_corpus.matched:src/test/java/com/legend/planner/QueryDoorTest.java	8
+
 own_corpus.matched:src/test/java/com/legend/planner/QueryParametersTest.java	1
+
 own_corpus.matched:src/test/java/com/legend/planner/SnapCopyTransactionTest.java	3
+
 own_corpus.matched:src/test/java/com/legend/planner/TypeToStringTest.java	1
+
 own_corpus.matched:src/test/java/com/legend/planner/WholeResultTest.java	5
+
 own_corpus.matched:src/test/java/com/legend/platform/DeclarationTableTest.java	5
+
 own_corpus.matched:src/test/java/com/legend/platform/ImplementationTableTest.java	2
+
 own_corpus.matched:src/test/java/com/legend/protocol/EngineDropsTest.java	15
+
 own_corpus.matched:src/test/java/com/legend/protocol/ModelComposerRoundTripTest.java	36
+
 own_corpus.matched:src/test/java/com/legend/protocol/ModelReaderRoundTripTest.java	9
+
 own_corpus.matched:src/test/java/com/legend/protocol/OlderModelShapesTest.java	7
+
 own_corpus.matched:src/test/java/com/legend/protocol/PrintedFormsReadTest.java	14
+
 own_corpus.matched:src/test/java/com/legend/protocol/SemiStructuredEmissionTest.java	2
+
 own_corpus.matched:src/test/java/com/legend/rcorpus/LibraryPlatformNamespaceGuardTest.java	2
+
 own_corpus.matched:src/test/java/com/legend/resolver/ChainTypeDispatchTest.java	7
+
 own_corpus.matched:src/test/java/com/legend/resolver/ClassSourceTest.java	7
+
 own_corpus.matched:src/test/java/com/legend/resolver/JsonSourceFrameArrayTextTest.java	1
+
 own_corpus.matched:src/test/java/com/legend/resolver/NavigationDepthTest.java	13
+
 own_corpus.matched:src/test/java/com/legend/resolver/NestedExistsCorrelationStampTest.java	9
+
 own_corpus.matched:src/test/java/com/legend/resolver/PivotOverClassQueryTest.java	5
+
 own_corpus.matched:src/test/java/com/legend/resolver/ResolveDeepEmptinessProbeTest.java	9
+
 own_corpus.matched:src/test/java/com/legend/resolver/ResolveDerivedLeafProbeTest.java	6
+
 own_corpus.matched:src/test/java/com/legend/resolver/ResolveFilterDemandTest.java	6
+
 own_corpus.matched:src/test/java/com/legend/resolver/ResolveGraphUnionProbeTest.java	13
+
 own_corpus.matched:src/test/java/com/legend/resolver/ResolveM2mTest.java	18
+
 own_corpus.matched:src/test/java/com/legend/resolver/ResolveNavigationTest.java	23
+
 own_corpus.matched:src/test/java/com/legend/resolver/ResolveNestedNavTest.java	12
+
 own_corpus.matched:src/test/java/com/legend/resolver/ResolveNestedTemporalFrameTest.java	6
+
 own_corpus.matched:src/test/java/com/legend/resolver/ResolveOtherwiseTest.java	6
+
 own_corpus.matched:src/test/java/com/legend/resolver/ResolveOuterDatedNavTest.java	6
+
 own_corpus.matched:src/test/java/com/legend/resolver/ResolveSerializeTest.java	7
+
 own_corpus.matched:src/test/java/com/legend/resolver/ResolveSimpleClassTest.java	8
+
 own_corpus.matched:src/test/java/com/legend/resolver/ResolveTemporalContextTest.java	27
+
 own_corpus.matched:src/test/java/com/legend/resolver/RuntimeIfClassQueryTest.java	5
+
 own_corpus.matched:src/test/java/com/legend/resolver/StoreResolverTest.java	4
+
 own_corpus.matched:src/test/java/com/legend/resolver/ValueMapPlacementTest.java	4
+
 own_corpus.matched:src/test/java/com/legend/server/ConnectionIsolationTest.java	10
+
 own_corpus.matched:src/test/java/com/legend/server/ConnectionLeaseH2Test.java	5
+
 own_corpus.matched:src/test/java/com/legend/server/ConnectionLeaseTest.java	5
+
 own_corpus.matched:src/test/java/com/legend/server/CreateClassTest.java	11
+
 own_corpus.matched:src/test/java/com/legend/server/DiagramServiceTest.java	19
+
 own_corpus.matched:src/test/java/com/legend/server/EngineAnswerRefusedBeforeTheRunTest.java	3
+
 own_corpus.matched:src/test/java/com/legend/server/LegendHttpServerIntegrationTest.java	11
+
 own_corpus.matched:src/test/java/com/legend/server/LiteV1PlanningTest.java	10
+
 own_corpus.matched:src/test/java/com/legend/server/ModelChangesRequestsAreClosedTest.java	3
+
 own_corpus.matched:src/test/java/com/legend/server/ModelChangesTest.java	5
+
 own_corpus.matched:src/test/java/com/legend/server/ProjectRowsTest.java	9
+
 own_corpus.matched:src/test/java/com/legend/server/PureLspServerTest.java	8
+
 own_corpus.matched:src/test/java/com/legend/server/PureV1ApiTest.java	6
+
 own_corpus.matched:src/test/java/com/legend/server/PureV1HttpTest.java	5
+
 own_corpus.matched:src/test/java/com/legend/server/PureV1SqlTextTest.java	1
+
 own_corpus.matched:src/test/java/com/legend/server/ServerSessionsTest.java	12
+
 own_corpus.matched:src/test/java/com/legend/server/TestDataRoutesTest.java	19
+
 own_corpus.matched:src/test/java/com/legend/sql/dialect/CatalogModelTest.java	2
+
 own_corpus.matched:src/test/java/com/legend/sql/dialect/EngineSeedRowTest.java	2
+
 own_corpus.matched:src/test/java/com/legend/sql/dialect/H2FirstInGroupTest.java	3
+
 own_corpus.matched:src/test/java/com/legend/sql/dialect/H2RegexpReplaceTest.java	3
+
 own_corpus.matched:src/test/java/com/legend/sql/dialect/H2SplitPartTest.java	3
+
 own_corpus.matched:src/test/java/com/legend/sql/dialect/HostOperationsTest.java	3
+
 own_corpus.matched:src/test/java/com/legend/sql/dialect/MongoDbDialectTest.java	4
+
 own_corpus.matched:src/test/java/com/legend/sql/dialect/PostgresCatalogTest.java	2
+
 own_corpus.matched:src/test/java/com/legend/sql/dialect/PostgresDialectTest.java	3
+
 own_corpus.matched:src/test/java/com/legend/sql/dialect/PreQuotedNamesTest.java	3
+
 own_corpus.matched:src/test/java/com/legend/sql/dialect/TrinoNanosecondTest.java	3
+
 own_corpus.matched:src/test/java/com/legend/sql/dialect/UpstreamProtocolFieldsTest.java	5
+
 own_corpus.matched:src/test/java/com/legend/test/PureTestRunnerTest.java	4
+
 own_corpus.matched:src/test/java/com/legend/testbackend/StorelessRuntime.java	1
+
 own_corpus.matched:src/test/java/com/legend/testcases/CypherGraph.java	1
+
 own_corpus.matched:src/test/java/com/legend/testcases/ReservedNames.java	1
+
 own_corpus.matched:src/test/java/com/legend/testcases/SqlIslandCases.java	1
+
 own_corpus.matched:src/test/java/com/legend/testdatagen/GeneratedTestDataPrintingTest.java	4
+
 own_corpus.matched:src/test/java/com/legend/testdatagen/GeneratorFixtures.java	11
+
 own_corpus.matched:src/test/java/com/legend/testdatagen/ReservedNamesGenerationTest.java	3
+
 own_corpus.matched:src/test/java/com/legend/testdatagen/TestDataPlannerTest.java	31
+
 own_corpus.matched:src/test/java/com/legend/testdatagen/TestDataTextAsWrittenTest.java	5
+
 own_corpus.matched:src/test/java/com/legend/testexec/InstanceIdentityTest.java	11
+
 own_corpus.matched:src/test/java/com/legend/testplan/AssertBarTest.java	4
+
 own_corpus.matched:src/test/java/com/legend/testplan/BodyRouterParityTest.java	5
+
 own_corpus.matched:src/test/java/com/legend/testplan/DatabaseHalfDe5Test.java	4
+
 own_corpus.matched:src/test/java/com/legend/testplan/ElementConsumptionEditionTest.java	6
+
 own_corpus.matched:src/test/java/com/legend/testplan/ElementConsumptionTest.java	13
+
 own_corpus.matched:src/test/java/com/legend/testplan/RenderedTextTest.java	5
+
 own_corpus.matched:src/test/java/com/legend/testplan/TestDoorTest.java	2
+
 own_corpus.matched:src/test/java/org/finos/legend/lite/pct/extension/PctPlanRoutePrintTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/CatalogOnEveryDatabaseProgramTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/DecimalKindsTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/JudgesOnPlansTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/KeyedPivotKeyRoundTripTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/OpenLineMarkedTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/OutputMatrixTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/PipelineStageFailureTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/PlanOnJavaBase.java	1
+
 own_corpus.rejected:src/test/java/com/legend/PlatformPureTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/ReferenceIntegrityTest.java	2
+
 own_corpus.rejected:src/test/java/com/legend/compat/EngineJavaPartTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/compat/UpstreamPrintsTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/compiler/InternalNativeCallTest.java	2
+
 own_corpus.rejected:src/test/java/com/legend/compiler/NameResolverTest.java	2
+
 own_corpus.rejected:src/test/java/com/legend/compiler/TdsLambdaProbeTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/compiler/element/GraphEdgesTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/compiler/element/PureModelContextTest.java	6
+
 own_corpus.rejected:src/test/java/com/legend/compiler/spec/CompileFunctionTest.java	6
+
 own_corpus.rejected:src/test/java/com/legend/compiler/spec/CrossTypeComparisonsTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/compiler/spec/CrossTypeRuleTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/compiler/spec/SpecCompilerTest.java	6
+
 own_corpus.rejected:src/test/java/com/legend/compiler/spec/TypeCheckerTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/compiler/spec/UserCallInlinerTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/compiler/spec/VarianceD4Test.java	2
+
 own_corpus.rejected:src/test/java/com/legend/doorparitycanary/DoorParityCanaryTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/edge/EditionMixingTest.java	3
+
 own_corpus.rejected:src/test/java/com/legend/edge/EngineDateTimeTextRowTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/edge/EngineSubstitutesTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/edge/EngineToOneOfNothingTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/edge/FrameBoundaryTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/edge/PrintedRelationsTest.java	2
+
 own_corpus.rejected:src/test/java/com/legend/edge/PureComparisonsTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/edge/PureMeaningEngineTest.java	4
+
 own_corpus.rejected:src/test/java/com/legend/edge/PureMeaningPostgresTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/edge/UpstreamTiesTest.java	3
+
 own_corpus.rejected:src/test/java/com/legend/equalitymeasure/EqualityMeasure.java	1
+
 own_corpus.rejected:src/test/java/com/legend/exec/DataSourceServersTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/exec/DatabaseSettingsH2Test.java	1
+
 own_corpus.rejected:src/test/java/com/legend/exec/DatesTypedByTheirColumnsTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/exec/EmptySideEqualityTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/exec/ExecuteInDbDuckDbTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/exec/MissingValueInComputedColumnTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/exec/MongoDbPlanTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/exec/NumberFamiliesTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/exec/PlanDeclaresItsRaisesTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/exec/RaiseReadBackTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/exec/RootComparisonTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/exec/RunTimeComparisonTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/exec/SubstringRangeTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/exec/TaggedListTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/exec/TaggedSelectionTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/ide/ModelIndexerTest.java	7
+
 own_corpus.rejected:src/test/java/com/legend/ide/ModelOrchestratorTest.java	2
+
 own_corpus.rejected:src/test/java/com/legend/integration/AbstractDatabaseTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/integration/AssociationIntegrationTest.java	6
+
 own_corpus.rejected:src/test/java/com/legend/integration/BazelSmokeTest.java	2
+
 own_corpus.rejected:src/test/java/com/legend/integration/ClassWritesExecutionTest.java	2
+
 own_corpus.rejected:src/test/java/com/legend/integration/ConnectionPostProcessorsTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/integration/CypherIslandIntegrationTest.java	2
+
 own_corpus.rejected:src/test/java/com/legend/integration/DataDeliveryMatrixTest.java	3
+
 own_corpus.rejected:src/test/java/com/legend/integration/DeliveryFixtures.java	2
+
 own_corpus.rejected:src/test/java/com/legend/integration/EnumIntegrationTest.java	4
+
 own_corpus.rejected:src/test/java/com/legend/integration/FrameFromParameterTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/integration/InheritanceIntegrationTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/integration/JsonM2MChainIntegrationTest.java	4
+
 own_corpus.rejected:src/test/java/com/legend/integration/JsonMappingIntegrationTest.java	2
+
 own_corpus.rejected:src/test/java/com/legend/integration/JsonPayloadFormsTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/integration/LegendLiteGapTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/integration/PlanHandleAtACompatibilityDoorTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/integration/PostgresRegressCorpusTest.java	3
+
 own_corpus.rejected:src/test/java/com/legend/integration/ProfileBuildCost.java	2
+
 own_corpus.rejected:src/test/java/com/legend/integration/RelationApiIntegrationTest.java	2
+
 own_corpus.rejected:src/test/java/com/legend/integration/RelationalMappingIntegrationTest.java	12
+
 own_corpus.rejected:src/test/java/com/legend/integration/SQLiteIntegrationTest.java	2
+
 own_corpus.rejected:src/test/java/com/legend/integration/ServiceTestProvisionKeyTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/integration/SqlWritesExecutionTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/integration/StagedRowsTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/integration/StoreWritesExecutionTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/integration/StressTest.java	4
+
 own_corpus.rejected:src/test/java/com/legend/integration/StressTest100K.java	1
+
 own_corpus.rejected:src/test/java/com/legend/integration/StressTestComplexQueries.java	1
+
 own_corpus.rejected:src/test/java/com/legend/integration/TimeseriesLibraryTest.java	2
+
 own_corpus.rejected:src/test/java/com/legend/integration/TsAdversarialTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/integration/TsDocumentsTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/integration/TsGsquantParityTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/integration/TsIslandTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/integration/TsScaleMeasureTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/integration/UserFunctionIntegrationTest.java	24
+
 own_corpus.rejected:src/test/java/com/legend/integration/WritePlansTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/ladder/FrameQuotedColumnTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/lexer/LexRangeTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/lexer/LexerTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/lowering/AsorRefRoundTripTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/lowering/AsorSqlDecodeTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/lowering/LowerRelationDuckDbTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/model/RelationFunctionDescriptorTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/model/SignatureMangleTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/normalizer/LegacyCleanSheetConvergenceTest.java	4
+
 own_corpus.rejected:src/test/java/com/legend/normalizer/MappingNormalizerTest.java	5
+
 own_corpus.rejected:src/test/java/com/legend/normalizer/ModelNormalizerTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/parser/CleanSheetProtocolShapeTest.java	6
+
 own_corpus.rejected:src/test/java/com/legend/parser/DocumentationTest.java	3
+
 own_corpus.rejected:src/test/java/com/legend/parser/ElementParserTest.java	61
+
 own_corpus.rejected:src/test/java/com/legend/parser/SectionGrammarRegistryTest.java	2
+
 own_corpus.rejected:src/test/java/com/legend/parser/SpecParserTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/planner/DataSourcesDeliveryTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/planner/DateTimeFractionTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/planner/IsNumericProbeTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/planner/PlanMakerTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/planner/ResultLabelsTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/planner/SeedsOnceTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/platform/PlatformInliningTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/protocol/sql/PostgresToPureTest.java	3
+
 own_corpus.rejected:src/test/java/com/legend/protocol/sql/iq/IqIslandRoundTripTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/resolver/NavPrefixCollisionTemporalTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/resolver/ResolveGraphUnionProbeTest.java	5
+
 own_corpus.rejected:src/test/java/com/legend/resolver/ResolveUnionChainTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/resolver/ResolveUnionJtcProbeTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/resolver/ResolveUnionMultiHopProbeTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/resolver/ResolveUnionOuterDateProbeTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/resolver/ResolveUnionSelfJoinProbeTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/resolver/ResolveUnionTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/resolver/ResolveUnionV4ProbeTest.java	2
+
 own_corpus.rejected:src/test/java/com/legend/resolver/RoutedChainKeyTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/resolver/RoutedEquiJoinTest.java	2
+
 own_corpus.rejected:src/test/java/com/legend/resolver/RoutedNavigateTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/resolver/RuntimeTypeDispatchTest.java	3
+
 own_corpus.rejected:src/test/java/com/legend/resolver/StackDesignWitnessTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/resolver/StackRatchetWitnessTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/resolver/StackShapeWitnessTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/server/CreateClassServiceTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/server/CreateClassTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/server/ModelTextInjectionFuzzTest.java	2
+
 own_corpus.rejected:src/test/java/com/legend/server/ModelWriterUpstreamTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/server/PostgresArmTest.java	3
+
 own_corpus.rejected:src/test/java/com/legend/server/PureLspServerTest.java	2
+
 own_corpus.rejected:src/test/java/com/legend/server/ServerSourceFenceTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/server/TestDataRoutesTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/setup/SeedRowsTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/sql/dialect/CapabilityMatrix.java	1
+
 own_corpus.rejected:src/test/java/com/legend/sql/dialect/InjectionFuzzTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/sql/dialect/SeedSpellingTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/sql/dialect/SharedRelationsInPlaceTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/testbackend/MongoDbBackend.java	1
+
 own_corpus.rejected:src/test/java/com/legend/testbackend/StorelessRuntime.java	1
+
 own_corpus.rejected:src/test/java/com/legend/testcases/CypherGraph.java	4
+
 own_corpus.rejected:src/test/java/com/legend/testcases/IqParity.java	1
+
 own_corpus.rejected:src/test/java/com/legend/testcases/PlanCases.java	1
+
 own_corpus.rejected:src/test/java/com/legend/testcases/ReservedNames.java	1
+
 own_corpus.rejected:src/test/java/com/legend/testcases/SqlIslandCases.java	1
+
 own_corpus.rejected:src/test/java/com/legend/testcases/SqlParity.java	1
+
 own_corpus.rejected:src/test/java/com/legend/testdatagen/GeneratedTestDataPrintingTest.java	2
+
 own_corpus.rejected:src/test/java/com/legend/testdatagen/GeneratorFixtures.java	1
+
 own_corpus.rejected:src/test/java/com/legend/testdatagen/TestDataPlannerTest.java	2
+
 own_corpus.rejected:src/test/java/com/legend/testplan/AssertBarTest.java	4
+
 own_corpus.rejected:src/test/java/com/legend/testplan/BodyRouterParityTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/testplan/NumberKindsEdgeTest.java	1

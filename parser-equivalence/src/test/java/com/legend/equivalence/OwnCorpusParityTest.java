@@ -13,7 +13,10 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -47,8 +50,10 @@ class OwnCorpusParityTest {
     // REFERENCE_REJECTED counts are measured into ratchets.tsv (own_corpus.matched:<file>, own_corpus.rejected:<file>;
     // //parser-equivalence:update_ratchets, diff-tested in //:generated) and compared here exactly, so every element is
     // accounted for: a parser regression (a DIFF, a PARSE_FAIL), a test tree no longer read, a referee that rejects more.
-    // One line a file, so two changes that add models to different test files merge without a conflict; until
-    // 2026-12-09 one total (2292 on 2026-09-11 to 3462 on 2026-12-08) conflicted on every pair.
+    // One line a file, a blank line between, so two changes to different test files' models merge as text, except two
+    // brand-new files sorting into one gap, or a new file beside another change's line (then: regenerate); until
+    // 2026-12-09 one total (2292 on 2026-09-11 to 3462 on 2026-12-08) conflicted on every pair. A move is noted only
+    // when it is bad (fewer matches, more rejections): PeRatchets.HISTORY, held by tools/guards/shrink_only.py.
 
     @Test
     @DisplayName("every own-corpus snippet the oracle accepts emits the oracle's bytes, element by element")
@@ -91,10 +96,10 @@ class OwnCorpusParityTest {
         Map<String, Integer> committed = new TreeMap<>(PeRatchets.measuredUnder("own_corpus.matched:"));
         committed.putAll(PeRatchets.measuredUnder("own_corpus.rejected:"));
         List<String> moved = new ArrayList<>();
-        java.util.Set<String> keys = new java.util.TreeSet<>(committed.keySet());
+        Set<String> keys = new TreeSet<>(committed.keySet());
         keys.addAll(pass.byFile().keySet());
         for (String k : keys) {
-            if (!java.util.Objects.equals(committed.get(k), pass.byFile().get(k))) {
+            if (!Objects.equals(committed.get(k), pass.byFile().get(k))) {
                 moved.add(k + ": committed " + committed.get(k) + ", measured " + pass.byFile().get(k));
             }
         }

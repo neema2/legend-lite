@@ -24,9 +24,18 @@ class OwnCorpusConformanceTest {
 
     static List<Corpus.Source> ownSnippets() {
         List<Corpus.Source> ours = new ArrayList<>();
+        // a test file's path, as its snippets' ids name it, is one module's (2026-12-09: the measured counts are pinned
+        // by that path, ratchets.tsv's own_corpus.*:<file>, so two modules' files at one path would share a line)
+        java.util.Map<String, String> owner = new java.util.HashMap<>();
         for (String module : new String[]{"core", "spec", "pct"}) {
-            ours.addAll(InlineSnippets.extract(module,
-                    "lite-" + module, InlineSnippets.OWN_DECL));
+            for (Corpus.Source src : InlineSnippets.extract(module, "lite-" + module, InlineSnippets.OWN_DECL)) {
+                String was = owner.putIfAbsent(OwnCorpusLedgerDraft.fileOf(src.id()), module);
+                if (was != null && !was.equals(module)) {
+                    throw new IllegalStateException(OwnCorpusLedgerDraft.fileOf(src.id()) + " is a test file of both "
+                            + was + " and " + module + ": rename one (the parser counts are pinned by its path)");
+                }
+                ours.add(src);
+            }
         }
         return ours;
     }
