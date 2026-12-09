@@ -4,7 +4,6 @@
 package com.legend.equivalence;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -44,18 +43,12 @@ class OwnCorpusParityTest {
     static Path ledger() {
         return com.legend.testing.ProgramPaths.file("ledger.own-corpus-protocol-diffs");
     }
-    // NO COUNT OF THE MATCHES (2026-12-09, the contribution-friction fixes; the user: "good idea on parser"): an element
-    // that matched can stop matching in two ways that lite's parser causes -- a DIFF, held by the ledger above, and a
-    // PARSE_FAIL (the referee reads the source, lite cannot), held below: none, by name. (A REFERENCE_REJECTED is the
-    // referee's verdict on the test's text, which lite's parser cannot move.) So a test model joining the own corpus
-    // changes no file. Until 2026-12-09 the count of matches was pinned exactly (own_corpus.matched in ratchets.tsv,
-    // 2292 on 2026-09-11 to 3462 on 2026-12-08), and every new test model re-pinned it: 25 landings' merge conflicts.
-
-    /** A LOOSE FLOOR, not a pin (2026-12-09, the review of the friction batch, SHOULD-FIX 6): 3,462 matched on
-     *  2026-12-09; the floor is under it by about 2%, so test models joining or leaving never move it, and a corpus
-     *  that shrinks (a test tree dropped from the extraction, the step-9 incident) or a referee that rejects far more
-     *  still fails. Moves only with a dated note naming why. */
-    static final int MATCHED_FLOOR = 3400;
+    // THE MATCHES, EXACT, BY TEST FILE (2026-12-09, the contribution-friction fixes): each test file's MATCH and
+    // REFERENCE_REJECTED counts are measured into ratchets.tsv (own_corpus.matched:<file>, own_corpus.rejected:<file>;
+    // //parser-equivalence:update_ratchets, diff-tested in //:generated) and compared here exactly, so every element is
+    // accounted for: a parser regression (a DIFF, a PARSE_FAIL), a test tree no longer read, a referee that rejects more.
+    // One line a file, so two changes that add models to different test files merge without a conflict; until
+    // 2026-12-09 one total (2292 on 2026-09-11 to 3462 on 2026-12-08) conflicted on every pair.
 
     @Test
     @DisplayName("every own-corpus snippet the oracle accepts emits the oracle's bytes, element by element")
@@ -95,9 +88,19 @@ class OwnCorpusParityTest {
         pass.parseFails().forEach((k, d) -> parseFails.add(k + " — " + d));
         assertEquals(List.of(), parseFails, "own-corpus sources the referee reads and lite's parser cannot: fix the"
                 + " parser (a PARSE_FAIL is a regression; until 2026-12-09 it showed only as a smaller match count)");
-        assertTrue(matched >= MATCHED_FLOOR, "only " + matched + " own-corpus elements matched, under the floor of "
-                + MATCHED_FLOOR + ": a test tree no longer read (the corpus's srcs), or a legend-engine bump whose"
-                + " referee rejects many more sources -- find which before moving the floor");
+        Map<String, Integer> committed = new TreeMap<>(PeRatchets.measuredUnder("own_corpus.matched:"));
+        committed.putAll(PeRatchets.measuredUnder("own_corpus.rejected:"));
+        List<String> moved = new ArrayList<>();
+        java.util.Set<String> keys = new java.util.TreeSet<>(committed.keySet());
+        keys.addAll(pass.byFile().keySet());
+        for (String k : keys) {
+            if (!java.util.Objects.equals(committed.get(k), pass.byFile().get(k))) {
+                moved.add(k + ": committed " + committed.get(k) + ", measured " + pass.byFile().get(k));
+            }
+        }
+        assertEquals(List.of(), moved, "own-corpus elements moved, by test file -- a model that joined, left or"
+                + " stopped matching, a test tree no longer read, or a referee that rejects more: bazel run"
+                + " //parser-equivalence:update_ratchets, and say which in the commit");
     }
 
     static Map<String, String> readLedger() throws IOException {

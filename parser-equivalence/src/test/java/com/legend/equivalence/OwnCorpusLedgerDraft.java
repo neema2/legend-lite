@@ -26,7 +26,13 @@ public final class OwnCorpusLedgerDraft {
     /** The verdicts by kind; each DIFF, and each source the reference parser rejected, by source and element, with its
      *  detail (a rejection's names the throwable: a run that counts one fewer match names the source that flipped). */
     public record Diffs(Map<String, Integer> kinds, Map<String, String> diffs, Map<String, String> rejected,
-            Map<String, String> parseFails, int matched) {
+            Map<String, String> parseFails, int matched, Map<String, Integer> byFile) {
+    }
+
+    /** The test file a source id names (`src/test/java/.../X.java#3`: the file, then the snippet's index in it). */
+    static String fileOf(String sourceId) {
+        int hash = sourceId.indexOf('#');
+        return hash < 0 ? sourceId : sourceId.substring(0, hash);
     }
 
     public static Diffs diffs() throws Exception {
@@ -39,22 +45,27 @@ public final class OwnCorpusLedgerDraft {
         Map<String, String> diffs = new TreeMap<>();
         Map<String, String> rejected = new TreeMap<>();
         Map<String, String> parseFails = new TreeMap<>();
+        // each test file's matches and rejections (2026-12-09): the exact pin, one line a file, so two changes that add
+        // models to different test files touch different lines (PeRatchets)
+        Map<String, Integer> byFile = new TreeMap<>();
         int matched = 0;
         for (Corpus.Source src : ours) {
             for (ParserEquivalence.Verdict v : eq.compare(src)) {
                 kinds.merge(v.kind().name(), 1, Integer::sum);
                 if (v.kind() == ParserEquivalence.Kind.MATCH) {
                     matched++;
+                    byFile.merge("own_corpus.matched:" + fileOf(v.sourceId()), 1, Integer::sum);
                 } else if (v.kind() == ParserEquivalence.Kind.DIFF) {
                     diffs.put(v.sourceId() + v.element(), v.detail());
                 } else if (v.kind() == ParserEquivalence.Kind.REFERENCE_REJECTED) {
                     rejected.put(v.sourceId() + v.element(), v.detail());
+                    byFile.merge("own_corpus.rejected:" + fileOf(v.sourceId()), 1, Integer::sum);
                 } else if (v.kind() == ParserEquivalence.Kind.PARSE_FAIL) {
                     parseFails.put(v.sourceId() + v.element(), v.detail());
                 }
             }
         }
-        return new Diffs(kinds, diffs, rejected, parseFails, matched);
+        return new Diffs(kinds, diffs, rejected, parseFails, matched, byFile);
     }
 
     public static void main(String[] args) throws Exception {

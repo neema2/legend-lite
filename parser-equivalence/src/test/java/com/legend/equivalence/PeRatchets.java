@@ -14,7 +14,8 @@ import java.util.TreeMap;
 
 /**
  * PARSER-EQUIVALENCE'S MEASURED RATCHET VALUES (Bazel workplan P2-16, decision D9 (b)): counts tests pinned by
- * hand-copied constants -- the mutant deck's size (the own-corpus match count until 2026-12-09) -- measured by this
+ * hand-copied constants -- the mutant deck's size, the own-corpus elements matching the referee and rejected by it,
+ * each by test file since 2026-12-09 -- measured by this
  * program into {@code ratchets.tsv} ({@code key<TAB>value}, sorted). {@code //parser-equivalence:ratchets} runs it,
  * {@code bazel run //parser-equivalence:update_ratchets} writes the committed copy and {@code //:generated} fails when
  * it is stale; a test compares its live value with the committed one ({@link #measured}). Allowances (the per-host
@@ -34,9 +35,11 @@ public final class PeRatchets {
      *  float agree, parser bumps are always okay"): a parser-equivalence value moving with the tests' models is
      *  approved; its line cites this word, and no move waits for another. */
     static final java.util.List<String> HISTORY = java.util.List.of(
-            "own_corpus.matched retired (2026-12-09, the contribution-friction fixes): the own corpus's guard is no"
-                    + " PARSE_FAIL and every DIFF ledgered (OwnCorpusParityTest), so a new test model moves no file;"
-                    + " the count's moves, 3090 to 3462, are in git (git log -p -- this file)");
+            "own_corpus.matched split by test file (2026-12-09, the contribution-friction fixes; the user, of a loose"
+                    + " floor in its place: \"I really don't like the loosening of the guard\"): own_corpus.matched:<file>"
+                    + " and own_corpus.rejected:<file>, each exact, one line a file, so two changes that add models to"
+                    + " different test files merge without a conflict; a move needs no line here (the standing word"
+                    + " above); the total's moves, 3090 to 3462, are in git (git log -p -- this file)");
 
     public static void main(String[] args) throws Exception {
         if (args.length != 1) {
@@ -44,6 +47,7 @@ public final class PeRatchets {
         }
         Map<String, Integer> out = new TreeMap<>();
         out.put("mutation.deck", MutationFuzzTest.deckSize());
+        out.putAll(OwnCorpusLedgerDraft.diffs().byFile());
         StringBuilder text = new StringBuilder("# parser-equivalence's measured ratchet values (PeRatchets) --"
                 + " regenerate: bazel run //parser-equivalence:update_ratchets\n");
         HISTORY.forEach(h -> text.append("# ").append(h).append('\n'));
@@ -80,6 +84,17 @@ public final class PeRatchets {
             }
             return m;
         }
+    }
+
+    /** The committed values whose keys start with {@code prefix}, sorted. */
+    static Map<String, Integer> measuredUnder(String prefix) {
+        Map<String, Integer> out = new TreeMap<>();
+        Committed.VALUES.forEach((k, v) -> {
+            if (k.startsWith(prefix)) {
+                out.put(k, v);
+            }
+        });
+        return out;
     }
 
     /** The committed measured value for {@code key}. */

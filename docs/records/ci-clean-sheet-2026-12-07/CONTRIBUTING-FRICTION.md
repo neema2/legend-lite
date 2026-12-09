@@ -48,7 +48,7 @@ counted once):
 |---|---|
 | GATES split | `docs/GATES.md` keeps the standing rules (the Bazel section, the root flag, "read this before trusting a green") and says where the log is; its 580 entries are `docs/gates/log/<date>-<slug>.md`, moved word for word by a script and checked line for line against the old file. The 462 citations of "GATES.md, <date>" stay: the date and title name the file |
 | IN_FLIGHT retired | a ten-line note: who is working is read from the open PRs and `claude/...` branches; the last full text by its commit |
-| The parser ratchet | see section 4 |
+| The parser ratchet | exact, one line a test file (section 4) |
 | The shard maps | `tools/ci/repack.sh` with no arguments packs the PR map from main's last green run (`run_times.py`); `shards_test`'s failures say so |
 | Sorted lists | every `tests` list of `gates/BUILD.bazel` sorted by label, each entry with its comment (the file's lines unchanged as a multiset); `//tools/guards:lanes_sorted_test` (checks lane) keeps them so |
 | Labels | `gate.yml`: `run-heavy` adds the nightly's extra lanes (`shards-linux-nightly.json`, early and late), `run-cloud` the four cloud suites; both cached and judged by the known-red list (`gates-run.yml`'s new `known-red` input); `gates green` accepts their skips when the label is absent |
@@ -67,9 +67,15 @@ and a stale row fails. What the count `own_corpus.matched` added was the last wa
 PARSE_FAIL. REFERENCE_REJECTED is the referee's verdict on the test's text, which lite's parser cannot change.
 
 Measured on main (d8c749b7, `//parser-equivalence:parser_parity`, 2026-12-09): MATCH 3,462, REFERENCE_REJECTED 349,
-DIFF 0, PARSE_FAIL 0. So the count goes and the test asserts no PARSE_FAIL, naming each one; no file holds a number. A
-new test model that matches changes no file; a parser regression still fails, by name. `ratchets.tsv` keeps the mutant
-deck's size, which moves only when the deck does.
+DIFF 0, PARSE_FAIL 0. The first version of this batch dropped the count and asserted no PARSE_FAIL, then (after the review) a loose floor of
+3,400. The user, 2026-12-09: "I really don't like the loosening of the guard." So the pin stays EXACT and is split:
+each test file's MATCH and REFERENCE_REJECTED counts are a line of `ratchets.tsv`
+(`own_corpus.matched:<file>`, `own_corpus.rejected:<file>`; 278 and 158 lines, totalling 3,462 and 349 on
+2026-12-09), compared exactly. Every element is accounted for as before -- a parser regression, a test tree no longer
+read, a referee that rejects more all fail, now naming the file -- and two changes that add models to different test
+files change different lines, which git merges. Only two changes to the models of one test file still meet. The
+file's dated history comments stop growing: a move needs no line (the user's standing word of 2026-11-24, "parser
+bumps are always okay"), and the history is git's.
 
 ## 4b. The independent review (2026-12-09) and its fixes
 
@@ -82,9 +88,8 @@ correctly. Its findings, all taken in the next commit:
 - `unlabeled` added, so removing a label reruns without it; a fork's PR gets no cloud job (it has no secrets).
 - A PR's heavy and cloud jobs judge by MAIN's known-red list, never their own copy (a PR could otherwise list its own
   new red), and keep no output (`--remote_download_minimal`).
-- The parser test's `matched > 0` became a loose floor, 3,400 (2% under 3,462): a corpus that shrinks or a referee that
-  rejects far more still fails; test models joining or leaving never move it.
-- The ratchets generator no longer reads every test tree (it counts the mutant deck alone).
+- The parser test's `matched > 0` let a shrinking corpus or a referee bump pass. First answered with a loose floor,
+  which the user rejected; now the exact count by test file (section 4).
 - The comments the sort left pointing "above" reworded to name what they mean.
 - `repack.sh`: `// empty` on the run id, its temp file cleaned; `lanes_sorted_test` fails on a list it cannot read
   instead of skipping it; the merge queue's shrink-only reads the queue's own base.
