@@ -1036,10 +1036,12 @@ one runner:
   DuckDB, H2 and Postgres (channel A), channel B on DuckDB, parser equivalence, stress, the warehouse, DataCube, the UI)
   on LINUX, as shards packed by measured time (`tools/ci/shards.json`, repacked by `tools/ci/repack.sh`; a new test in a
   lane fails `//tools/ci:shards_test` until repacked), with the numerics-sensitive lanes on Linux arm64 too. Test
-  results are cached (an unchanged test answers from BuildBuddy). macOS and Windows run nightly; while the last
-  nightly is red on either, every PR runs that platform too, and the label `run-platforms` adds both. **The nightly**
-  (`nightly.yml`, 06:41 UTC, a 09:47 backup) runs everything afresh on every platform, the heavy groups and the cloud
-  databases; a heavy target red before it gated is on `tools/ci/nightly_known_red.txt`, a list that only shrinks.
+  results are cached (an unchanged test answers from BuildBuddy). macOS, Windows and Linux arm run nightly, and the
+  label `run-platforms` adds them to a PR; PRs never read the night (the simple nightly, 2026-12-09:
+  `docs/records/ci-clean-sheet-2026-12-07/NIGHTLY-SIMPLE.md`). **The nightly** (`nightly.yml`, started daily by the
+  clock, GitHub's 06:41 and 09:47 UTC schedules its backups) runs everything afresh on every platform, the heavy groups
+  and the cloud databases, and fills the cache the PRs read; its failures go to its issue and to the PRs merged since
+  the night before. A target red on main is on `tools/ci/nightly_known_red.txt`: people add and remove its entries.
   With CI running, NO session reruns the local gate, the corpus or the stress suites; a red CI job is reproduced
   alone, by the session that will fix it.
 - **The database lanes** hold what CI cannot: PCT's two channels on the databases with no per-push lane (channel B alone
@@ -1124,7 +1126,7 @@ by GitHub:
    green"). It is lighter than CI: the heavy lanes and `bazel build //...` run there only.
 2. **(Retired 2026-12-07, kept so the numbering holds.)** Windows-sensitive changes went through a PR by
    `.github/CODEOWNERS`, suspended since 2026-10-04; the user deleted CODEOWNERS ("we can completely remove that is not a
-   real thing", the CI clean sheet, 2026-12-07). The Windows guard is the nightly and its block on PRs (above). A change
+   real thing", the CI clean sheet, 2026-12-07). The Windows guard is the nightly (above), and `run-platforms` on a PR. A change
    large enough to need an independent review still goes through a PR (`.github/pull_request_template.md`).
 3. **Revert on red.** After a push, watch `main`'s CI. If it goes red, revert your own commit at once, then fix
    it in a PR. Tell the user either way.

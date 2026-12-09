@@ -47,7 +47,7 @@ on:
         options: [ci-policy, everywhere]
 
 # THE TOKEN'S LEAST (code scanning on #168, 2026-12-09): read the repository and nothing else; a job that needs more says
-# so itself (the plan job and the waits read the runs, actions: read; the nightly's report keeps the issue, issues: write)
+# so itself (the late shards' wait reads this run's jobs, actions: read)
 permissions:
   contents: read
 

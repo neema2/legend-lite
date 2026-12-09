@@ -116,15 +116,24 @@ class Nights(unittest.TestCase):
         self.assertTrue(nights.ran(own + [{"name": "macos / x (macos)", "started_at": "t", "conclusion": "failure"}]))
 
     def test_the_backup_skips_for_a_night_and_never_for_a_forks_run(self):
-        listing = "repos/o/r/actions/workflows/nightly.yml/runs?branch=main&created=>=2026-12-10&per_page=30"
+        listing = "repos/o/r/actions/workflows/nightly.yml/runs?branch=main&event=%s&created=>=2026-12-10&per_page=30"
         ran = {"jobs": [{"name": "linux / shard-01 (linux)", "started_at": "t", "conclusion": "success"}]}
         night = dict(RUNS["schedule_main"], id=1)
-        fork = dict(RUNS["fork_as_night"], id=2)
+        fork = dict(RUNS["fork_as_night"], id=2, event="schedule")  # even were a listing to hold it
         jobs = "repos/o/r/actions/runs/%d/jobs?per_page=50&page=1"
-        gh = FakeGitHub({listing: {"workflow_runs": [fork]}, jobs % 2: ran})
+        none = {"workflow_runs": []}
+        gh = FakeGitHub({listing % "schedule": {"workflow_runs": [fork]}, listing % "workflow_dispatch": none, jobs % 2: ran})
         self.assertIsNone(nights.night_ran_today(gh, REPO_ID, "2026-12-10", 9))
-        gh = FakeGitHub({listing: {"workflow_runs": [fork, night]}, jobs % 1: ran, jobs % 2: ran})
+        gh = FakeGitHub({listing % "schedule": {"workflow_runs": [fork, night]}, listing % "workflow_dispatch": none,
+                         jobs % 1: ran, jobs % 2: ran})
         self.assertEqual(1, nights.night_ran_today(gh, REPO_ID, "2026-12-10", 9))
+
+    def test_the_listings_ask_only_for_the_schedules_and_dispatches_runs(self):
+        # a stranger's PR runs are `pull_request`: thirty of them can never crowd the night out (the review of #176)
+        gh = FakeGitHub({})
+        with self.assertRaises(github.ApiError):
+            nights.night_ran_today(gh, REPO_ID, "2026-12-10", 9)
+        self.assertIn("event=schedule", gh.calls[0][1])
 
 
 class Verdict(unittest.TestCase):
@@ -188,6 +197,14 @@ class Report(unittest.TestCase):
         self.assertEqual([], r["ready"])
         self.assertTrue(r["to_do"])
 
+    def test_a_caller_that_failed_before_its_matrix_is_a_job_with_no_result(self):
+        # the review of #176: a bare `macos` failing left the night "complete", and an entry ready to come off
+        r = night_report.compare(night_report.tonight(
+            [job("macos", "failure"), job("nightly green", "failure"), job("linux / shard-01: a (linux)")],
+            {("linux", "shard-01"): {"failed": None, "known": {"//a:x": "passed"}}}), {})
+        self.assertEqual([("macos", "macos", "no result")], [(j["name"], j["family"], j["why"]) for j in r["jobs"]])
+        self.assertEqual((False, []), (r["complete"], r["ready"]))
+
     def test_a_failure_naming_no_test_is_said_so_and_nothing_else_reaches_the_text(self):
         r = night_report.tonight([job("windows / shard-02: z (windows)", "failure")],
                                  {("windows", "shard-02"): {"failed": ["BUILD", "@everyone <b>"], "known": {}}})
@@ -222,7 +239,10 @@ class Report(unittest.TestCase):
             z.writestr("../../evil", "x")
         prev = dict(RUNS["schedule_main"], id=5, created_at="2026-12-09T06:41:00Z")
         gh = FakeGitHub({
-            "repos/o/r/actions/workflows/nightly.yml/runs?branch=main&status=completed&per_page=30": {"workflow_runs": [prev]},
+            "repos/o/r/actions/workflows/nightly.yml/runs?branch=main&event=schedule&status=completed&per_page=30":
+                {"workflow_runs": [prev]},
+            "repos/o/r/actions/workflows/nightly.yml/runs?branch=main&event=workflow_dispatch&status=completed&per_page=30":
+                {"workflow_runs": []},
             "repos/o/r/actions/runs/5/jobs?per_page=50&page=1": {"jobs": [{"name": "linux / a (linux)", "started_at": "t",
                                                                           "conclusion": "success"}]},
             "repos/o/r/actions/runs/5/artifacts?name=night-report": {"artifacts": [{"id": 8, "created_at": "t"}]},
@@ -240,13 +260,27 @@ ISSUES = "repos/o/r/issues?state=open&creator=github-actions[bot]&per_page=100"
 
 
 class Tell(unittest.TestCase):
-    def test_the_issue_is_the_bots_by_its_label_never_by_a_title_alone(self):
-        gh = FakeGitHub({ISSUES: [issue(3, login="someone", kind="User"), issue(5, labels=())]})
+    def test_the_issue_is_the_bots_never_anyone_elses(self):
+        gh = FakeGitHub({ISSUES: [issue(3, login="someone", kind="User"), issue(4, login="github-actions[bot]", kind="User"),
+                                  issue(5, title="something else", labels=())]})
         self.assertIsNone(night_tell.find_issue(gh))
         gh = FakeGitHub({ISSUES: [issue(5, labels=()), issue(7), issue(9, title="nightly: red", labels=())]})
         self.assertEqual(7, night_tell.find_issue(gh))
         gh = FakeGitHub({ISSUES: [issue(9, title="nightly: red", labels=())]})
         self.assertEqual(9, night_tell.find_issue(gh))
+
+    def test_the_bots_issue_is_found_by_its_title_when_its_label_was_dropped(self):
+        gh = FakeGitHub({ISSUES: [issue(3, login="someone", kind="User"), issue(8, labels=())]})
+        self.assertEqual(8, night_tell.find_issue(gh))
+
+    def test_the_issue_is_kept_when_the_prs_cannot_be_told(self):
+        # the review of #176: a 404 from compare (a force push) ended the job before the issue
+        gh = FakeGitHub({ISSUES: [issue(7)], ("POST", "repos/o/r/issues/7/comments"): {}})
+        now = datetime.datetime(2026, 12, 9, 7, 0, tzinfo=datetime.timezone.utc)
+        said, what = night_tell.tell(gh, REPO_ID, dict(self.report(), to_do=True), "s", "u", now)
+        self.assertIn("could not be told", said)
+        self.assertEqual("issue #7: something to do", what)
+        self.assertIn("could not be told", gh.calls[-1][3]["body"])
 
     def test_the_issue_opens_with_something_to_do_and_closes_with_nothing(self):
         gh = FakeGitHub({ISSUES: [], ("POST", "repos/o/r/issues"): {"number": 11}})

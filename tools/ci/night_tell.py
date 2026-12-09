@@ -45,12 +45,13 @@ def by_bot(item):
 
 
 def find_issue(gh):
-    """The night's open issue: the bot's, labelled `nightly`, or the bot's older one by its old title; or None."""
+    """The night's open issue: the bot's, labelled `nightly`, or the bot's by its title (the label may be dropped where it
+    does not exist yet), or the bot's older one by its old title; or None. Never anyone else's."""
     issues = gh.get("repos/%s/issues?state=open&creator=%s&per_page=100" % (gh.repo, BOT))
     mine = [i for i in issues if "pull_request" not in i and by_bot(i)]
     labelled = [i for i in mine if LABEL in [l.get("name") for l in i.get("labels") or []]]
-    legacy = [i for i in mine if i.get("title") == LEGACY_TITLE]
-    found = sorted(labelled, key=lambda i: i["number"]) or sorted(legacy, key=lambda i: i["number"])
+    titled = [i for i in mine if i.get("title") in (TITLE, LEGACY_TITLE)]
+    found = sorted(labelled, key=lambda i: i["number"]) or sorted(titled, key=lambda i: i["number"])
     return found[0]["number"] if found else None
 
 
@@ -134,20 +135,29 @@ def tell_prs(gh, repo_id, report, run_url, now):
     return "told %d pull request(s)" % len(told), told
 
 
+def tell(gh, repo_id, report, summary, run_url, now):
+    """The PRs, then the issue, which is kept whatever the PRs' comments did (the review of PR #176: a failed compare or
+    comment ended the job before the issue, on exactly the nights with new failures)."""
+    try:
+        said, told = tell_prs(gh, repo_id, report, run_url, now)
+    except github.ApiError as e:
+        said, told = "the pull requests could not be told (%s)" % e, []
+    if told:
+        summary += "\nTold the pull requests merged since the previous night: %s.\n" % ", ".join("#%d" % n for n in told)
+    elif report.get("new"):
+        summary += "\nNo pull request told: %s.\n" % said
+    what, _ = keep_issue(gh, report, summary)
+    return said, what
+
+
 def main(report_path, summary_path):
     with open(report_path, encoding="utf-8") as f:
         report = json.load(f)
     with open(summary_path, encoding="utf-8") as f:
         summary = f.read()
     gh = github.GitHub.from_env()
-    repo_id = int(os.environ["GITHUB_REPOSITORY_ID"])
-    run_url = os.environ["RUN_URL"]
-    said, told = tell_prs(gh, repo_id, report, run_url, datetime.datetime.now(datetime.timezone.utc))
-    if told:
-        summary += "\nTold the pull requests merged since the previous night: %s.\n" % ", ".join("#%d" % n for n in told)
-    elif report.get("new"):
-        summary += "\nNo pull request told: %s.\n" % said
-    what, _ = keep_issue(gh, report, summary)
+    said, what = tell(gh, int(os.environ["GITHUB_REPOSITORY_ID"]), report, summary, os.environ["RUN_URL"],
+                      datetime.datetime.now(datetime.timezone.utc))
     print(said)
     print(what)
     return 0

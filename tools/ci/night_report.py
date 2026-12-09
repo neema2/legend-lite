@@ -103,6 +103,10 @@ def tonight(jobs, results):
     for j in jobs:
         parsed = parse_job(j.get("name", ""))
         if parsed is None:
+            # a caller that failed before its matrix existed (a startup failure) is a bare `macos`: no job of it ran, so
+            # it is a job with no result (the review of PR #176); the nightly's own jobs are none of the night's tests
+            if j.get("conclusion") in RED and j.get("name") not in nights.OWN_JOBS:
+                red_jobs.append({"name": j["name"], "family": family_of(j["name"], None), "why": "no result"})
             continue
         caller, key, platform = parsed
         family = family_of(caller, platform)
@@ -185,7 +189,7 @@ def read_previous(gh, repo_id, run, created):
     try:
         prev = nights.previous_night(gh, repo_id, run, created)
         if prev is None:
-            return None, None, "none among the last 30 runs"
+            return None, None, "none among the last 30 runs of each event"
         arts = gh.get("repos/%s/actions/runs/%d/artifacts?name=night-report" % (gh.repo, prev["id"]))["artifacts"]
         arts = [a for a in arts if not a.get("expired")]
         if not arts:

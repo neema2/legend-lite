@@ -12,6 +12,7 @@ docs/records/ci-clean-sheet-2026-12-07/NIGHTLY-SIMPLE.md). Every call the nightl
 The transport is a function, so the tests give a fake GitHub (tools/ci/night_test.py).
 """
 
+import http.client
 import json
 import os
 import time
@@ -67,7 +68,7 @@ class GitHub:
         for i in range(tries):
             try:
                 status, rheaders, payload = self.transport(method, url, headers, data)
-            except OSError as e:  # urllib's URLError is an OSError
+            except (OSError, http.client.HTTPException) as e:  # URLError is an OSError; a cut answer an HTTPException
                 last = ApiError("%s %s: %s" % (method, _short(url), e))
             else:
                 if status not in RETRY:

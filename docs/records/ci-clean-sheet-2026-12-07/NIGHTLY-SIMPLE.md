@@ -100,7 +100,7 @@ settings refuse anonymous writes to the cache.
 
 ## How the code is built
 
-- **Every decision is a Python function with tests** in `tools/ci`, `//tools/ci:night_test` (41 cases): the GitHub
+- **Every decision is a Python function with tests** in `tools/ci`, `//tools/ci:night_test` (45 cases): the GitHub
   client (`gh.py`: three tries for a read, one for a write, an error never parsed as an answer, jobs read 50 a page, a
   log's redirect followed without the token), which runs are nights (`nights.py`), each job's verdict
   (`nightly_verdict.py`), the report (`night_report.py`), telling people (`night_tell.py`), the re-run rule
@@ -112,6 +112,19 @@ settings refuse anonymous writes to the cache.
 - **Deliberately not built:** a whole-night simulation harness (the user: "let's not go crazy overboard on python
   testing"); the three-nights history of the known-red list (one passing night names an entry, a person decides); the
   re-runs decided from the night's report (`main`'s one rule covers every run); PRs reading the night.
+
+## The reviews
+
+- **The design**, before code: an independent security review (2026-12-09). Its eight changes are the trust rules above.
+- **The code** (PR #176, 2026-12-09), held to the landing bar (a security hole, a regression against `main`, or something
+  silently wrong on every PR's path blocks; a should-fix is fixed): nothing blocked. Its three should-fixes, fixed and
+  each tested: a caller job that failed before its matrix was invisible to the report (now a job with no result, so the
+  night is not "complete"); a failed PR comment or `compare` ended the tell job before the issue (now the issue is kept
+  whatever the comments do); thirty runs of a stranger's PRs could crowd a night out of a listing (now the listings ask
+  for the schedule's and the dispatches' runs alone). Its notes taken: the bot's issue found by its title too (the
+  label may not exist yet), a connection cut mid-answer retried, any error in the backup check runs the night, the
+  Snowflake key masked as written, and the stale lines of `AGENTS.md`, the known-red list's header and two workflow
+  comments.
 
 ## What no test can show, and the first real night will
 

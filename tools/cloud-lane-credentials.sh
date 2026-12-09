@@ -46,7 +46,7 @@ def mask(*values):
     if os.environ.get("GITHUB_ACTIONS") == "true":
         for v in values:
             for line in str(v).splitlines():
-                if len(line.strip()) >= 8 and not line.startswith("-----"):
+                if len(line.strip()) >= 4 and not line.startswith("-----"):
                     print("::add-mask::" + line.strip())
 raw, d, dataset = sys.argv[1], sys.argv[2], sys.argv[3]
 outer = json.load(open(raw))
@@ -89,15 +89,16 @@ def mask(*values):
     if os.environ.get("GITHUB_ACTIONS") == "true":
         for v in values:
             for line in str(v).splitlines():
-                if len(line.strip()) >= 8 and not line.startswith("-----"):
+                if len(line.strip()) >= 4 and not line.startswith("-----"):
                     print("::add-mask::" + line.strip())
 resp, out = sys.argv[1], sys.argv[2]
 secret = json.loads(json.load(open(resp))["SecretString"])
 print("secret keys:", sorted(secret))
-mask(secret["private_key_encryption_password"], "\n".join(textwrap.wrap("".join(secret["encrypted_private_key"].split()), 64)))
 key = "".join(secret["encrypted_private_key"].split())
 if "BEGIN" not in key:
     key = "-----BEGIN ENCRYPTED PRIVATE KEY-----\n" + "\n".join(textwrap.wrap(key, 64)) + "\n-----END ENCRYPTED PRIVATE KEY-----\n"
+# masked as written, its armour or not (the review of PR #176)
+mask(secret["private_key_encryption_password"], key)
 kf = os.path.join(out, "snowflake_key.p8")
 with open(os.open(kf, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as f: f.write(key)
 esc = lambda s: s.replace("\\", "\\\\").replace(":", "\\:").replace("=", "\\=")
@@ -140,7 +141,7 @@ def mask(*values):
     if os.environ.get("GITHUB_ACTIONS") == "true":
         for v in values:
             for line in str(v).splitlines():
-                if len(line.strip()) >= 8 and not line.startswith("-----"):
+                if len(line.strip()) >= 4 and not line.startswith("-----"):
                     print("::add-mask::" + line.strip())
 src, dst, host, path = sys.argv[1:5]
 secret = json.loads(json.load(open(src))["SecretString"])

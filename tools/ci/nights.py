@@ -34,11 +34,20 @@ def ran(jobs):
                for j in jobs)
 
 
+def listing(gh, query):
+    """The nightly's runs on main started by its schedule or a dispatch, newest first, 30 of each: a listing by event, so
+    a stranger's runs (a fork's PR runs as `pull_request`) can never crowd a night out of it (the review of PR #176).
+    The filters narrow; every run is still checked by is_ours."""
+    runs = []
+    for event in ("schedule", "workflow_dispatch"):
+        runs += gh.get("repos/%s/actions/workflows/nightly.yml/runs?branch=main&event=%s%s&per_page=30"
+                       % (gh.repo, event, query))["workflow_runs"]
+    return sorted(runs, key=lambda r: r.get("created_at", ""), reverse=True)
+
+
 def night_ran_today(gh, repo_id, today, this_run):
     """Whether another night started jobs today (UTC): the backup schedule's skip. A read that fails raises."""
-    listing = gh.get("repos/%s/actions/workflows/nightly.yml/runs?branch=main&created=>=%s&per_page=30"
-                     % (gh.repo, today))
-    for run in listing["workflow_runs"]:
+    for run in listing(gh, "&created=>=%s" % today):
         if run["id"] != this_run and is_night(run, repo_id) and run.get("conclusion") != "cancelled":
             if ran(gh.jobs(run["id"])):
                 return run["id"]
@@ -47,10 +56,8 @@ def night_ran_today(gh, repo_id, today, this_run):
 
 def previous_night(gh, repo_id, this_run, before):
     """The newest finished night before `before` (an ISO time) that ran: its run, or None when there is none among the
-    last 30 runs. A read that fails raises: "unknown" is the caller's to handle, never "none"."""
-    listing = gh.get("repos/%s/actions/workflows/nightly.yml/runs?branch=main&status=completed&per_page=30"
-                     % gh.repo)
-    for run in listing["workflow_runs"]:
+    last 30 of each event. A read that fails raises: "unknown" is the caller's to handle, never "none"."""
+    for run in listing(gh, "&status=completed"):
         if (run["id"] != this_run and is_night(run, repo_id) and run.get("conclusion") != "cancelled"
                 and run.get("created_at", "") < before and ran(gh.jobs(run["id"]))):
             return run
@@ -73,8 +80,8 @@ def main():
         today = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
         try:
             other = night_ran_today(gh, int(os.environ["GITHUB_REPOSITORY_ID"]), today, int(os.environ["GITHUB_RUN_ID"]))
-        except github.ApiError as e:
-            print("the day's nights could not be read (%s): this night runs" % e)
+        except Exception as e:  # anything at all: a night that cannot tell runs (the review of PR #176)
+            print("the day's nights could not be read (%s): this night runs" % type(e).__name__)
             other = None
         if other is not None:
             print("night run %d already ran today: this one skips" % other)

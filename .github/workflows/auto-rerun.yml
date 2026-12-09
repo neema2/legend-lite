@@ -7,7 +7,8 @@
 # THIS REPOSITORY'S OWN RUNS ONLY, CHECKED BEFORE ANY TOKEN IS MADE (the simple nightly's security review, 2026-12-09):
 # `workflows:` matches a workflow by its name, and a fork's PR can add a workflow named `nightly`, whose run would start
 # this one. So the job's condition requires the run's head repository to be this one and its file to be gate.yml or
-# nightly.yml; rerun.py checks it again. The token can re-run jobs (actions: write) and do nothing else.
+# nightly.yml; rerun.py checks it again. Its token holds actions: write (which re-runs jobs, and could also cancel or
+# dispatch; main's own rerun.py is all that runs with it) and reads the repository, nothing more.
 #
 # By hand (a dispatch), it judges a given run as the automatic path would and, as a dry run (the default), says what it
 # would do and does nothing: how this workflow is tested on a real run.
