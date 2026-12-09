@@ -174,6 +174,49 @@ class VerdictList(unittest.TestCase):
 
 
 
+
+class KnownRed(unittest.TestCase):
+    """The known-red list's rule (2026-12-09, the user: a single pass is not a fix): an entry leaves after three passing
+    nights in a row; one that passes and fails is FLAKY."""
+
+    def test_three_passing_nights_can_leave(self):
+        leave, flaky = night_report.judge_known({"//a:x": "passed"}, [{"//a:x": "passed"}, {"//a:x": "passed"}])
+        self.assertEqual((["//a:x"], []), (leave, flaky))
+
+    def test_one_pass_is_not_enough(self):
+        self.assertEqual(([], []), night_report.judge_known({"//a:x": "passed"}, []))
+
+    def test_a_pass_after_a_failure_is_flaky(self):
+        self.assertEqual(([], ["//a:x"]), night_report.judge_known({"//a:x": "passed"}, [{"//a:x": "failed"}]))
+
+    def test_a_night_that_did_not_run_it_does_not_count(self):
+        leave, _ = night_report.judge_known({"//a:x": "passed"}, [{}, {"//a:x": "passed"}, {"//a:x": "passed"}])
+        self.assertEqual([], leave)
+
+    def test_tonights_results_are_read_by_entry_failed_wins(self):
+        with tempfile.TemporaryDirectory() as d:
+            for name, text in (("known=linux=shard-01", "//a:x\tpassed\n"), ("known=macos=shard-02", "//a:x\tfailed\n")):
+                os.makedirs(os.path.join(d, name))
+                with open(os.path.join(d, name, "known.txt"), "w") as f:
+                    f.write(text)
+            self.assertEqual({"//a:x": "failed"}, night_report.read_known(d))
+
+    def test_a_suites_members_are_judged_as_its_entry(self):
+        with tempfile.TemporaryDirectory() as d:
+            out, lst, known = (os.path.join(d, n) for n in ("bazel.out", "known.txt", "known_out.txt"))
+            with open(out, "w") as f:
+                f.write("//p:s_a   PASSED in 1.0s\n//p:s_b   FAILED in 2.0s\n")
+            with open(lst, "w") as f:
+                f.write("# a note\n//p:s\n//p:s_a\t//p:s\n//p:s_b\t//p:s\n")
+            os.environ["KNOWN_OUT"] = known
+            try:
+                rc = nightly_verdict.main(3, out, lst)
+            finally:
+                del os.environ["KNOWN_OUT"]
+            self.assertEqual(0, rc)
+            self.assertEqual("//p:s\tfailed\n", open(known).read())
+
+
 class Caps(unittest.TestCase):
     HERE = os.path.dirname(os.path.abspath(__file__))
 

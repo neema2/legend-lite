@@ -1,10 +1,12 @@
 # THE NIGHTLY'S KNOWN-RED LIST (the CI clean sheet, 2026-12-07, phase 1b; PLAN.md 13.3): targets red on main before the
 # nightly gated them. A listed target's failure is reported and does not turn the night red; any other failure does.
-# The list only shrinks: an entry leaves when its target is green (the nightly names it), and an entry is added only
-# with a dated note naming its incident (AGENTS.md: guard files move only with a dated justification).
+# The list only shrinks: an entry leaves after THREE PASSING NIGHTS IN A ROW (2026-12-09, the user: one pass is no fix;
+# the night's report names it "can leave", and one that both passes and fails "FLAKY"), and an entry is added only with
+# a dated note naming its incident (AGENTS.md: guard files move only with a dated justification).
 #
+# (2026-12-09: //spec:reference_lane left this list: it passed on four nights in a row, runs 48151257590, 48177988665,
+# 48186162394 and 48196181897 -- the three-nights rule, tools/ci/night_report.py)
 # 2026-12-07, red at the last heavy attribution (2026-11-26), no later fix found (PLAN.md 13.3):
-//spec:reference_lane
 //spec:update_reference_lane_test
 //spec:corpus_warehouse_verdict
 //spec:manifest_world_census

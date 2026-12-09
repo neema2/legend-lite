@@ -547,6 +547,7 @@ jobs:
           FRESH: ${{ inputs.fresh }}
           TEST_JOBS: ${{ inputs.test-jobs }}
           FAILED_OUT: ${{ runner.temp }}/failed.txt
+          KNOWN_OUT: ${{ runner.temp }}/known.txt
           LANE_BUILDS: ${{ matrix.lane.builds }}
           LANE_TARGETS: ${{ matrix.lane.targets }}
         run: |
@@ -656,13 +657,16 @@ jobs:
               cp tools/ci/nightly_known_red.txt "$RUNNER_TEMP/known_red.txt"
               # (an empty list, the list's goal, expands to nothing: the second audit, 2026-12-09)
               listed=$( { grep -o '^//[^ #]*' tools/ci/nightly_known_red.txt || true; } | tr '\n' ' ')
-              if [ -n "${listed// /}" ]; then
+              # each entry by its member tests, written `<test><TAB><entry>`, so a night's results are judged per entry
+              # (2026-12-09: the three-nights rule)
+              for entry in $listed; do
                 qrc=0
-                bazel query "${qflags[@]}" --keep_going "tests(set($listed))" >> "$RUNNER_TEMP/known_red.txt" 2> "$RUNNER_TEMP/known_red.err" || qrc=$?
+                bazel query "${qflags[@]}" --keep_going "tests($entry)" > "$RUNNER_TEMP/members.txt" 2> "$RUNNER_TEMP/known_red.err" || qrc=$?
                 if [ "$qrc" -ne 0 ] && [ "$qrc" -ne 3 ]; then
-                  cat "$RUNNER_TEMP/known_red.err"; echo "::error ::the known-red list could not be expanded (exit $qrc)"; exit 1
+                  cat "$RUNNER_TEMP/known_red.err"; echo "::error ::the known-red entry $entry could not be expanded (exit $qrc)"; exit 1
                 fi
-              fi
+                sed "s#\$#\t$entry#" "$RUNNER_TEMP/members.txt" >> "$RUNNER_TEMP/known_red.txt"
+              done
               python3 -I tools/ci/nightly_verdict.py "$code" "$RUNNER_TEMP/bazel.out" "$RUNNER_TEMP/known_red.txt"
             fi
             if [ "${{ matrix.lane.key }}" = warehouse ]; then
@@ -696,6 +700,14 @@ jobs:
         with:
           name: failed=${{ inputs.platform }}=${{ matrix.lane.key }}
           path: ${{ runner.temp }}/failed.txt
+          if-no-files-found: ignore
+      # HOW EACH KNOWN-RED TARGET DID (2026-12-09): for the report's three-nights rule and its FLAKY label
+      - name: the job's known-red results, for the night's report
+        if: always() && inputs.nightly
+        uses: actions/upload-artifact@v4
+        with:
+          name: known=${{ inputs.platform }}=${{ matrix.lane.key }}
+          path: ${{ runner.temp }}/known.txt
           if-no-files-found: ignore
       - name: test logs
         if: always()

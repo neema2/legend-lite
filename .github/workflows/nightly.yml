@@ -363,6 +363,12 @@ jobs:
         with:
           pattern: failed=*
           path: ${{ runner.temp }}/failed
+      # how each known-red target did tonight, beside the failed lists (2026-12-09: the three-nights rule)
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: known=*
+          path: ${{ runner.temp }}/failed
       - name: the night's verdict
         env:
           GH_TOKEN: ${{ github.token }}
@@ -379,6 +385,20 @@ jobs:
             gh api "repos/$REPO/actions/runs/$RUN/attempts/$ATTEMPT/jobs?per_page=100&page=$page" --jq '.jobs'
           done | jq -s 'add' > "$RUNNER_TEMP/jobs.json"
           printf '%s' "$NEEDS" | jq 'del(.when)' > "$RUNNER_TEMP/needs.json"
+          # THE NIGHTS BEFORE (2026-12-09, the user: a single pass is not a fix): the last few finished nights' verdicts on
+          # main, newest first by their folder's name, for the known-red list's three-nights rule. One that cannot be
+          # read is left out: the rule then sees fewer nights and lets nothing leave.
+          mkdir -p "$RUNNER_TEMP/history"
+          gh api "repos/$REPO/actions/workflows/nightly.yml/runs?branch=main&status=completed&per_page=8" \
+            --jq ".workflow_runs[] | select(.id != $RUN) | [.created_at, .id] | @tsv" 2> /dev/null \
+            | while IFS=$'\t' read -r created id; do
+                art=$(gh api "repos/$REPO/actions/runs/$id/artifacts?name=night-verdict" --jq '.artifacts | sort_by(.created_at) | last | .id // empty' 2> /dev/null) || continue
+                [ -n "$art" ] || continue
+                dir="$RUNNER_TEMP/history/$created-$id"
+                mkdir -p "$dir"
+                if gh api "repos/$REPO/actions/artifacts/$art/zip" > "$dir.zip" 2> /dev/null; then unzip -o -q "$dir.zip" -d "$dir" || true; fi
+              done || true
+          export NIGHT_HISTORY="$RUNNER_TEMP/history"
           mkdir -p "$RUNNER_TEMP/verdict"
           python3 -I tools/ci/night_report.py "$RUNNER_TEMP/jobs.json" "$RUNNER_TEMP/needs.json" "$RUNNER_TEMP/failed" \
             tools/ci/shards.json tools/ci/builds.json "$RUNNER_TEMP/verdict/night-verdict.json" "$RUN" "$SHA" "$SCOPE" \
