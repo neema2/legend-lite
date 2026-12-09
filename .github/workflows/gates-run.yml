@@ -511,17 +511,31 @@ jobs:
           LINUX_ONLY_TESTS: ${{ inputs.linux-only-tests }}
           NO_C: ${{ matrix.lane.noc && 'true' || 'false' }}
           NIGHTLY: ${{ inputs.nightly }}
+          FAILED_OUT: ${{ runner.temp }}/failed.txt
         run: |
           set -euo pipefail
           . tools/ci/lane-flags.sh
+          # A NIGHT'S IMAGE THAT FAILED TO BUILD (2026-12-09, the review of the nightly's fixes): BUILD for the night's
+          # verdict, as a stage job's (the lane step below never runs then, and would leave no list, read as a job that
+          # died); an infrastructure exit, after its retry, writes nothing
+          build() {
+            local code=0
+            tools/ci/bazel-retry.sh build "$@" || code=$?
+            if [ "$code" -ne 0 ]; then
+              if [ "$NIGHTLY" = true ]; then
+                case "$code" in 32|34|36|37|38|39) ;; *) echo BUILD > "$FAILED_OUT" ;; esac
+              fi
+              exit "$code"
+            fi
+          }
           if [ "$LOW_MEMORY" = true ]; then
-            tools/ci/bazel-retry.sh build "${tflags[@]}" --skip_incompatible_explicit_targets //native:compiler
-            tools/ci/bazel-retry.sh build "${tflags[@]}" --build_tests_only //gates:warehouse
+            build "${tflags[@]}" --skip_incompatible_explicit_targets //native:compiler
+            build "${tflags[@]}" --build_tests_only //gates:warehouse
           else
             # one build on a 16 GB runner (the CI clean sheet's profile C, 2026-12-07: three images -- //native:compiler,
             # //warehouse:server_native and //native:engine -- peak about 3.1 GB each, and built one after another they
             # cost about 100 s more on a PR that changes them); the 7 GB macOS runner keeps them one at a time (above)
-            tools/ci/bazel-retry.sh build "${tflags[@]}" --skip_incompatible_explicit_targets //native:compiler //gates:warehouse
+            build "${tflags[@]}" --skip_incompatible_explicit_targets //native:compiler //gates:warehouse
           fi
       # THE CLOUD DATABASES' CREDENTIALS (the CI clean sheet, 2026-12-07: "Nightly run should do cloud dbs"): a cloud
       # group reads its database's secret from AWS Secrets Manager with the repository's AWS key, as the session lanes do
@@ -603,7 +617,18 @@ jobs:
             # macOS's image_engine, cold, lost its runner after 45 minutes -- "starves it for CPU/Memory")
             jobs=()
             if [ "$LOW_MEMORY" = true ]; then jobs=(--jobs=2); fi
+            set +e
             tools/ci/bazel-retry.sh build "${flags[@]}" ${jobs[@]+"${jobs[@]}"} --remote_download_minimal --skip_incompatible_explicit_targets ${{ matrix.lane.targets }}
+            code=$?
+            set -e
+            # A NIGHT'S STAGE JOB THAT FAILED TO BUILD (2026-12-09, the review of the nightly's fixes): a build error writes
+            # BUILD, so the night's verdict makes its platform whole (the user's ruling: the whole platform only if the
+            # night failed to build); an infrastructure exit, after its retry, writes nothing: the job died, and its builds
+            # alone join the PRs (tools/ci/night_report.py)
+            if [ "$code" -ne 0 ] && [ "$NIGHTLY" = true ]; then
+              case "$code" in 32|34|36|37|38|39) ;; *) echo BUILD > "$FAILED_OUT" ;; esac
+            fi
+            if [ "$code" -ne 0 ]; then exit "$code"; fi
           else
             targets="$LANE_TARGETS"
             if [ "$MODE" = targets ]; then
@@ -621,8 +646,12 @@ jobs:
               builds=$(have "$LANE_BUILDS")
               targets=$(have "$LANE_TARGETS")
               echo "the last night's red targets this tree has: ${targets:-none}; builds: ${builds:-none}"
+              # the 7 GB macOS runner builds them as its stage does, two actions at a time (2026-12-09, the review of the
+              # nightly's fixes: a stage job that died sends its builds here, a native image among them)
+              bjobs=()
+              if [ "$LOW_MEMORY" = true ]; then bjobs=(--jobs=2); fi
               # shellcheck disable=SC2086
-              if [ -n "${builds// /}" ]; then tools/ci/bazel-retry.sh build "${flags[@]}" --skip_incompatible_explicit_targets $builds; fi
+              if [ -n "${builds// /}" ]; then tools/ci/bazel-retry.sh build "${flags[@]}" ${bjobs[@]+"${bjobs[@]}"} --skip_incompatible_explicit_targets $builds; fi
               if [ -z "${targets// /}" ]; then echo "no test target left to run"; exit 0; fi
             fi
             # A SHARD WITH NOTHING TO RUN HERE (the nightly redesign, 2026-12-08): on macOS and Windows a shard whose every

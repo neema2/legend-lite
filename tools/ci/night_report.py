@@ -92,11 +92,13 @@ def verdict(jobs, needs, failed, shards, builds, scope="all"):
             f["tests"] += listed
             continue
         own = job_targets(key, shards.get(platform, shards.get("linux", {})) if "linux" in shards else shards, builds)
-        # A JOB THAT DIED (no list at all: a runner shut down, a step's timeout, an infrastructure exit after its retry)
-        # judged nothing: what it holds is untested, not red, so its own targets join -- a shard's tests, a stage job's
-        # builds -- and not its platform (2026-12-09: one arm runner shut down mid-shard, and the night sent all of Linux
-        # arm to every PR). A stage job's late shards run all the same since that day (nightly.yml), and build what it
-        # did not: a piece that does not build fails their tests, BUILD in their lists, below.
+        # A JOB THAT DIED (no list at all: a runner shut down, a step's timeout, an infrastructure exit after its retry,
+        # which tools/ci/nightly_verdict.py and gates-run.yml's stage and image steps leave unlisted) judged nothing:
+        # what it holds is untested, not red, so its own targets join -- a shard's tests, a stage job's builds -- and not
+        # its platform (2026-12-09: one arm runner shut down mid-shard, and the night sent all of Linux arm to every PR).
+        # A build error is never unlisted: a test job's, a stage job's and the warehouse images' write BUILD (the review
+        # of 2026-12-09), so it reaches the rule below. A stage job's late shards run all the same since that day
+        # (nightly.yml), and build what it did not.
         if listed is None and own is not None and not caller.startswith("linux-extra"):
             f["tests"] += own[0]
             f["builds"] += own[1]

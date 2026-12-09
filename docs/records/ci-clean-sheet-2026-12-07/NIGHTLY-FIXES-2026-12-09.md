@@ -57,27 +57,50 @@ tests' keys. A once-a-week build from scratch into a throwaway cache namespace i
 2. **An infrastructure failure costs time, never a test**: `tools/ci/bazel-retry.sh` retries exits 32 and 34; the
    night's late jobs run once the stage is done, however it ended (`!cancelled()`), and build what it did not. A
    macOS late shard that must build the engine image itself does so with all its jobs on the 7 GB runner (the stage
-   holds it to two): untested, left as a known risk of that rare case.
+   holds it to two, and so, since the review, does a PR's job of a dead stage job's builds): untested, left as a
+   known risk of that rare case.
 3. **Auto-rerun** prints the error of a read it could not make, retries each read, reads jobs 50 a page, knows exits
    32 and 34, and can be run by hand on a given run as a dry run (it judges and re-runs nothing) -- how its log reading
    is tested on a real red run once this lands.
 4. **The verdict**: a job that died before judging (no list) gives its own targets, a shard's tests or a stage job's
    builds, not its platform; a build error (`BUILD`) or a job of no known key still makes a platform whole (the user's
    ruling: the whole platform only if the night failed to build), and a Linux extra job that died still goes to the
-   issue alone (the audit of 2026-12-08, MUST-FIX 2). `tools/ci/night_test.py` holds each case.
+   issue alone (the audit of 2026-12-08, MUST-FIX 2). A build error is never unlisted: a test job's, a stage job's
+   and the warehouse images' write `BUILD`; an infrastructure exit after its retry writes nothing and is still red
+   (`tools/ci/nightly_verdict.py`). `tools/ci/night_test.py` holds each case.
 5. **A night started by the clock is a night**: `nightly.yml` takes a `night` input; a night (a scheduled run, or a
-   dispatch with `night` and every platform) is named `nightly`, keeps the issue, writes `night: true` into its
-   verdict, and alone counts toward the known-red list's three nights. One night a day: a night skips itself when
-   another night already ran today, so the clock and GitHub's two times make one night between them.
-6. **GitHub's API**: every job read is 50 a page (the late shards' wait, auto-rerun, pages), and the report's reads are
-   retried three times.
+   dispatch with `night` and every platform) is named `nightly: night` -- a name no run before this had, as a dispatch
+   was named `nightly` --, keeps the issue, writes `night: true` into its verdict, alone counts toward the known-red
+   list's three nights, and is published by pages. One night a day: a night skips itself when another night already
+   ran jobs today (its own `when`, report and `nightly green` aside), so the clock and GitHub's two times make one
+   night between them; a read that fails runs the night.
+6. **GitHub's API**: every job read is 50 a page (the late shards' wait, auto-rerun, pages), a failed page fails the
+   read, and the report's reads are retried three times.
 7. **The clock** (not code; the user's decision): a daily dispatch of `nightly.yml` on `main` with `night` on.
+
+## The independent review (2026-12-09)
+
+A fresh agent given the diff and the goals, not the author's conclusions. Its findings, and what became of each:
+
+| # | Finding | Now |
+|---|---|---|
+| 1 | Nights were named `nightly`, as every dispatch before this was: the landing day's first night would have skipped itself, green | fixed: `nightly: night` |
+| 2 | An infrastructure exit in a test job wrote `BUILD`, so the very failure this answers made a platform whole | fixed: no list, still red; auto-rerun knows the message |
+| 3 | A stage job never writes a list, so a real build error there read as died, against the ruling | fixed: stage jobs and the warehouse images write `BUILD` |
+| 4 | pages published after a scheduled night only, never a clock night | fixed: and after `nightly: night` |
+| 5 | The one-night-a-day check counted `nightly green`, which runs in any run | fixed: the night's own jobs aside |
+| 6 | A dead macOS stage job's image would be built by PRs at full parallelism on the 7 GB runner | fixed: two actions at a time there |
+| 7 | A comment said a failed artifact download reads as the whole family | fixed: it reads as died, said so |
+| 8 | pages' job read ignored a failed middle page | fixed: a failed page fails the read |
+| 9 | A dead shard's targets join PRs without the known-red list's filter | left: as before the change (the whole platform ran them too); the list's entries are suites a report cannot expand without Bazel |
+| 10 | A failing build action runs twice (the build step, then the test step); a stage job's re-run re-runs its late shards; a retried log read appends; the history read hid its errors; the record said a full trial is read by no PR | the history read shows its errors, and the record is corrected; the rest are costs, left |
 
 ## How it is proven
 
 - The spike, above (the cache); `//tools/ci:night_test` (the verdict and the history; each new case fails on the
   report as it was); `//tools/guards:workflows_test` and `//tools/guards:ci_policy_test` (the workflows).
-- On the branch: one trial night by hand (`platforms: all`, not a night, so it is no night and no PR reads it), then a
-  pull request that changes nothing, labelled `run-heavy` and `run-cloud`, whose heavy and cloud tests must all be
-  answered from the cache.
+- On the branch: one trial night by hand (`platforms: all`, no `night`). PRs never read it, because their plan reads
+  runs on `main` alone; a full trial run by hand on `main`, by contrast, is read by PRs like a night. Then a pull
+  request that changes nothing, labelled `run-heavy` and `run-cloud`, whose heavy and cloud tests must all be answered
+  from the cache.
 - After landing: auto-rerun run by hand as a dry run on a red run, and the clock's first nights.

@@ -56,8 +56,9 @@ jobs:
           # exits, a step stopped by its timeout, a late shard that could not read the build stage. A message the
           # workflow raises is matched on its "##[error]" line: the step's script, which the log prints, holds the words too.
           # Bazel's infrastructure exits are 32 and 34 (the remote cache unreachable) and 36 to 39 (tools/ci/bazel-retry.sh
-          # names each; 32 and 34 since 2026-12-09, when a runner that could not reach BuildBuddy failed the night with 34)
-          sig='The runner has received a shutdown signal|lost communication with the server|The job was not acquired by Runner|The hosted runner encountered an error|ERROR: .*(Error downloading|Failed to fetch|An error occurred during the fetch of repository)|exit code 3[246-9]\b|exited with code 3[246-9]\b|The action .* has timed out after|has exceeded the maximum execution time|##\[error\]the build stage could not be read'
+          # names each; 32 and 34 since 2026-12-09, when a runner that could not reach BuildBuddy failed the night with 34); a
+          # nightly test job that ends on one, retried, says so itself (tools/ci/nightly_verdict.py)
+          sig='The runner has received a shutdown signal|lost communication with the server|The job was not acquired by Runner|The hosted runner encountered an error|ERROR: .*(Error downloading|Failed to fetch|An error occurred during the fetch of repository)|exit code 3[246-9]\b|exited with code 3[246-9]\b|##\[error\]bazel exited 3[246-9], an infrastructure failure|The action .* has timed out after|has exceeded the maximum execution time|##\[error\]the build stage could not be read'
           # a late shard that failed BECAUSE the build stage did (gates-run.yml's wait, tools/ci/stage_wait.py) says
           # nothing of its own, like the aggregators: the stage's own failed job is judged, and a re-run of the failed
           # jobs runs the shard again with it

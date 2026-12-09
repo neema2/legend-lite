@@ -58,8 +58,10 @@ on:
         options: [all, all-but-cloud, linux, linux-arm, macos, windows, cloud]
       # A NIGHT, NOT A TRIAL (2026-12-09): GitHub's schedule missed both of its first two nights (2026-12-09's 06:41 and
       # 09:47), so the nightly's clock starts the night by hand with this on. A night (this, with every platform, or a
-      # scheduled run) is named `nightly`, keeps the red-night issue, counts toward the known-red list's three nights,
-      # and runs once a day (the `when` job); a run by hand without it is a trial: `nightly trial (...)`.
+      # scheduled run) is named `nightly: night`, keeps the red-night issue, counts toward the known-red list's three
+      # nights, and runs once a day (the `when` job); a run by hand without it is a trial: `nightly: trial (...)`. No run
+      # before 2026-12-09 has the night's name (a dispatch was named `nightly`, the workflow's own name), so none of
+      # those counts as a night (the review of 2026-12-09: with `nightly`, the landing day's first night skipped itself).
       night:
         description: "A night, not a trial (the nightly's clock sets it; leave it off by hand)"
         default: false
@@ -67,7 +69,7 @@ on:
 
 # what the run is called: a night (a scheduled run, or the clock's with every platform) or a trial; the `when` job's
 # `night` output is the same rule, and tells a night by this name (the next day's `when` job reads it)
-run-name: ${{ (github.event_name == 'schedule' || (inputs.night && (inputs.platforms || 'all') == 'all')) && 'nightly' || format('nightly trial ({0})', inputs.platforms || 'all') }}
+run-name: "${{ (github.event_name == 'schedule' || (inputs.night && (inputs.platforms || 'all') == 'all')) && 'nightly: night' || format('nightly: trial ({0})', inputs.platforms || 'all') }}"
 
 # THE TOKEN'S LEAST (code scanning on #168, 2026-12-09): read the repository and nothing else; a job that needs more says
 # so itself (the plan job and the waits read the runs, actions: read; the nightly's report keeps the issue, issues: write)
@@ -115,16 +117,18 @@ jobs:
           run=true
           if [ "$NIGHT" = true ]; then
             today=$(date -u +%Y-%m-%d)
-            # today's nights on main but this one (named `nightly`, run-name above); one that got past this job is a
+            # today's nights on main but this one (named `nightly: night`, run-name above); one that got past this job is a
             # night: one GitHub queued and cancelled, or whose jobs never started, is none (2026-12-08)
             # A READ THAT FAILS RUNS THE NIGHT: a second night in a day costs runners, a missing one costs a night
             ids=$(api "repos/$REPO/actions/workflows/nightly.yml/runs?branch=main&created=>=$today&per_page=30" \
-              --jq ".workflow_runs[] | select(.id != $RUN_ID and .display_title == \"nightly\") | .id") || ids=""
+              --jq ".workflow_runs[] | select(.id != $RUN_ID and .display_title == \"nightly: night\") | .id") || ids=""
             for id in $ids; do
               # fifty a page (2026-12-09: a first page of a hundred answered 500 for one run, every time); the first page
               # holds the stage jobs, which start first
+              # the night's own jobs aside (`when`; the report and `nightly green`, which run in any run that got past
+              # queueing: the review of 2026-12-09), as gate.yml's and pages.yml's readers do
               started=$(api "repos/$REPO/actions/runs/$id/jobs?per_page=50" \
-                --jq '[.jobs[] | select(.name != "when" and .started_at != null and .conclusion != "skipped")] | length') || started=0
+                --jq '[.jobs[] | select(.name != "when" and .name != "nightly report" and .name != "nightly green" and .started_at != null and .conclusion != "skipped")] | length') || started=0
               if [ "$started" -gt 0 ]; then run=false; echo "night $id already ran today: this one skips"; break; fi
             done
           fi
@@ -396,7 +400,8 @@ jobs:
           sparse-checkout: tools/ci
           sparse-checkout-cone-mode: true
       # none to download is a green night's case; a download that fails leaves a red job without its list, which reads as
-      # its whole family (night_report.py): the safe side
+      # a job that died (night_report.py, 2026-12-09): all its own targets join the PRs, more than its list named, but a
+      # BUILD list lost so no longer makes its platform whole (the review of 2026-12-09; a rare case, left so)
       - uses: actions/download-artifact@v4
         continue-on-error: true
         with:
@@ -441,11 +446,11 @@ jobs:
           # main, newest first by their folder's name, for the known-red list's three-nights rule. One that cannot be
           # read is left out: the rule then sees fewer nights and lets nothing leave.
           mkdir -p "$RUNNER_TEMP/history"
-          # the nights only (named `nightly`: a scheduled run or the clock's; 2026-12-09, until then the scheduled runs
+          # the nights only (named `nightly: night`: a scheduled run or the clock's; 2026-12-09, until then the scheduled runs
           # alone, and the schedule never ran): a run by hand, whatever its scope, is no night (the review of
           # 2026-12-09), and night_report.py counts only a verdict that says it was one
           api "repos/$REPO/actions/workflows/nightly.yml/runs?branch=main&status=completed&per_page=20" \
-            --jq ".workflow_runs[] | select(.id != $RUN and .display_title == \"nightly\") | [.created_at, .id] | @tsv" 2> /dev/null \
+            --jq ".workflow_runs[] | select(.id != $RUN and .display_title == \"nightly: night\") | [.created_at, .id] | @tsv" \
             | while IFS=$'\t' read -r created id; do
                 art=$(gh api "repos/$REPO/actions/runs/$id/artifacts?name=night-verdict" --jq '.artifacts | sort_by(.created_at) | last | .id // empty' 2> /dev/null) || continue
                 [ -n "$art" ] || continue

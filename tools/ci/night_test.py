@@ -66,6 +66,13 @@ class Report(unittest.TestCase):
         _, reds, _ = night_plan.plan({"families": fams})
         self.assertEqual((["//core:a_test", "//core:b_test"], []), reds["linux"])
 
+    def test_a_stage_jobs_build_error_still_makes_the_platform_whole(self):
+        # the user's ruling (the whole platform only if the night failed to build): a stage job that failed to build
+        # writes BUILD (gates-run.yml, 2026-12-09), which the died rule never reads as died
+        fams = self.v([job("macos-build / image_engine (macos)", "failure")], {("macos", "image_engine"): ["BUILD"]})
+        out, _, _ = night_plan.plan({"families": fams})
+        self.assertTrue(fams["macos"]["whole"] and out["macos"])
+
     def test_a_listed_build_failure_still_makes_the_platform_whole(self):
         fams = self.v([job("linux-arm / shard-03: core 2 (linux-arm)", "failure")], {("linux-arm", "shard-03"): ["BUILD"]})
         out, _, _ = night_plan.plan({"families": fams})
@@ -193,6 +200,11 @@ class VerdictList(unittest.TestCase):
 
     def test_a_build_error_writes_build(self):
         self.assertEqual((1, ["BUILD"]), self.run_it(1, "ERROR: something\n"))
+
+    def test_an_infrastructure_exit_is_red_and_writes_no_list(self):
+        # 2026-12-09: BuildBuddy unreachable twice (exit 34) is a job that died, not a build error: no BUILD, and red
+        for code in (32, 34, 36, 37, 38, 39):
+            self.assertEqual((1, None), self.run_it(code, "ERROR: Failed to query remote execution capabilities\n"))
 
 
 
