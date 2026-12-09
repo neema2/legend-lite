@@ -323,8 +323,8 @@ jobs:
       step-timeout: 100
       job-timeout: 120
 
-  # THE CLOUD DATABASES ON A PR (the label run-cloud; the user, 2026-12-09): the nightly's cloud jobs, with the cache and
-  # its known-red list. The repository's AWS key reaches a branch of this repository only (never a fork's PR).
+  # THE CLOUD DATABASES ON A PR (the label run-cloud; the user, 2026-12-09): the nightly's cloud jobs, with the cache
+  # (cacheable since 2026-12-09: pct/BUILD.bazel's cloud lanes) and its known-red list. One-shot: on for one run. The repository's AWS key reaches a branch of this repository only (never a fork's PR).
   cloud:
     needs: [plan]
     if: ${{ needs.plan.outputs.cloud == 'true' }}

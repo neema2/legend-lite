@@ -990,8 +990,11 @@ unrelated work; the user: "This is the opposite of developer friendly fast loops
 or a scratch branch until the run ends, then goes up in one push. Marking it ready for review, and merging, stay the
 user's word. Scratch branches (`claude/...`) stay free as before, for anything not meant for CI.
 
-**The labels** widen a PR's CI; each runs cached and judges as the nightly does (a target on
-`tools/ci/nightly_known_red.txt` is main's red and leaves the job green):
+**The labels** widen a PR's CI; each runs cached (the cloud tests too, since 2026-12-09) and judges as the nightly
+does (a target on `tools/ci/nightly_known_red.txt` is main's red and leaves the job green). **A label is one-shot:** it
+goes on for one run, on the final commit, and comes off when that run ends; a label left on a PR re-runs its jobs on
+every later push (2026-12-09, PR #170: `run-cloud` left on re-ran the whole cloud suite, then never cached, for a
+documentation commit; the user: "Kill that run").
 
 | Label | Adds | When |
 |---|---|---|
