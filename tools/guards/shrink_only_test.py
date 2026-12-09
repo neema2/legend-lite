@@ -362,6 +362,26 @@ class RatchetMovesTest(unittest.TestCase):
         head = "# A.java's model deleted with its test (2026-12-09)\n" + self.BASE.replace("A.java\t5", "A.java\t4")
         self.assertEqual([], self.moves(head))
 
+    def moves_with(self, base, head, fresh=None):
+        files = {"base": base, "head": head}
+        return shrink_only.ratchet_moves(lambda p: files["base"], lambda p: files["head"], "2026-12-09", fresh)
+
+    def test_a_reworded_old_note_does_not_excuse(self):
+        # blame calls the reworded line new, but its date is older than the change
+        head = "# an old note, now naming A.java (2026-11-24)\n" + self.BASE.replace("A.java\t5", "A.java\t4")
+        self.assertEqual(1, len(self.moves_with(self.BASE, head, fresh=lambda p: {1})))
+
+    def test_the_file_gone_at_the_head_fails(self):
+        files = {"base": self.BASE}
+        self.assertEqual(1, len(shrink_only.ratchet_moves(lambda p: files["base"], lambda p: None, "2026-12-09", None)))
+
+    def test_a_shared_simple_name_needs_the_whole_path(self):
+        base = "own_corpus.matched:src/x/A.java\t5\n\nown_corpus.matched:src/y/A.java\t5\n"
+        head = base.replace("src/y/A.java\t5", "src/y/A.java\t4")
+        self.assertEqual(1, len(self.moves_with(base, "# A.java deleted (2026-12-09)\n" + head)))
+        self.assertEqual(1, len(self.moves_with(base, "# src/x/A.java deleted (2026-12-09)\n" + head)))
+        self.assertEqual([], self.moves_with(base, "# src/y/A.java's model deleted (2026-12-09)\n" + head))
+
     def test_the_per_file_counts_first_landing_passes(self):
         files = {"base": "mutation.deck\t950\nown_corpus.matched\t3462\n", "head": self.BASE}
         self.assertEqual([], shrink_only.ratchet_moves(lambda p: files["base"], lambda p: files["head"], "2026-12-09", None))

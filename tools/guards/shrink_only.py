@@ -841,15 +841,22 @@ def ratchet_moves(read_base, read_head, since, fresh, path=RATCHETS):
     """Each bad move of a parser count without a note: a comment line of the head's file, new in the change (or, without
     the history, dated on or after `since`), holding a YYYY-MM-DD and naming the test file's simple name."""
     base_text, head_text = read_base(path), read_head(path)
-    if base_text is None or head_text is None:
+    if base_text is None:
         return []
+    if head_text is None:
+        # moved or deleted: never read as nothing to check (the review of the bad-move rule, 2026-12-09, SHOULD 2)
+        return [f"{path}: the parser's measured counts are gone at the head (moved or deleted): update RATCHETS in {SELF}"
+                f" with a dated note"]
     base, head = ratchet_values(base_text), ratchet_values(head_text)
     if not any(":" in k for k in base):
         return []       # the per-file counts' first landing (2026-12-09): their first values are the change's own
     lines = head_text.split("\n")
     new = fresh(path) if fresh is not None else None
+    # new in the change AND dated on or after the change began: an old note reworded is new to blame but keeps its old
+    # date (the review of the bad-move rule, 2026-12-09, SHOULD 1)
     notes = [lines[n - 1] for n in range(1, len(lines) + 1)
-             if lines[n - 1].startswith("#") and noted(lines, n, since, new)]
+             if lines[n - 1].startswith("#") and noted(lines, n, since, new) and recent(lines[n - 1], since)]
+    simple_names = [k.partition(":")[2].rsplit("/", 1)[-1] for k in set(base) | set(head) if ":" in k]
     failures = []
     for key in sorted(set(base) | set(head)):
         kind, _, file = key.partition(":")
@@ -860,8 +867,13 @@ def ratchet_moves(read_base, read_head, since, fresh, path=RATCHETS):
         if not bad:
             continue
         simple = file.rsplit("/", 1)[-1]
-        if not any(names_it(note, simple) for note in notes):
-            failures.append(f"{path}: {key} {was} -> {now} -- {BAD_MOVE_RULE} ({simple}, in PeRatchets.HISTORY)")
+        # a simple name two test files share is named by its whole path (SHOULD 3): a note for one never excuses the other
+        name = simple if simple_names.count(simple) == 1 else file
+        if not any(names_it(note, name) for note in notes):
+            failures.append(f"{path}: {key} {was} -> {now} -- {BAD_MOVE_RULE} ({name}): add a line naming it and"
+                            f" dated to PeRatchets.HISTORY (why it is fewer: a test or model deleted, a snippet moved"
+                            f" to another file, a parser change accepted), then bazel run"
+                            f" //parser-equivalence:update_ratchets")
     return failures
 
 

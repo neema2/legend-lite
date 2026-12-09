@@ -16,7 +16,7 @@ import java.util.TreeMap;
  * PARSER-EQUIVALENCE'S MEASURED RATCHET VALUES (Bazel workplan P2-16, decision D9 (b)): counts tests pinned by
  * hand-copied constants -- the mutant deck's size, the own-corpus elements matching the referee and rejected by it,
  * each by test file since 2026-12-09 -- measured by this
- * program into {@code ratchets.tsv} ({@code key<TAB>value}, sorted). {@code //parser-equivalence:ratchets} runs it,
+ * program into {@code ratchets.tsv} ({@code key<TAB>value}, sorted, a blank line between values since 2026-12-09). {@code //parser-equivalence:ratchets} runs it,
  * {@code bazel run //parser-equivalence:update_ratchets} writes the committed copy and {@code //:generated} fails when
  * it is stale; a test compares its live value with the committed one ({@link #measured}). Allowances (the per-host
  * and per-file pins) stay hand-owned in Java.

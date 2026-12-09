@@ -80,14 +80,17 @@ that cancel in the total, and the rejected counts.
 when an unchanged line is between them (tried in a scratch repository, 2026-12-09). So two changes to different test
 files' models merge as text. Still meeting: two brand-new test files sorting into one gap, and a new file beside another
 change's line; and a snippet copied into another test file can move a count between files (the extraction keeps an
-identical snippet once). The answer is one regeneration. The independent review of the per-file pin estimated, before
+identical snippet once). The answer is one regeneration, and where a file's count falls (a snippet moved to another
+file included) a dated note naming it: the rule below is kept strict rather than taught to excuse moves between files. The independent review of the per-file pin estimated, before
 the blank lines, a 1% chance of a conflict for two one-file changes and about one expected conflict for two ten-file
 changes; the blank lines remove most of those.
 
 **Notes only for bad moves** (the user, 2026-12-09: "We only want justification for bad changes"). A test file's
 matches down or gone, or its rejections up or new, needs a dated line in `PeRatchets.HISTORY` naming the file; a good
 move needs none (the standing word of 2026-11-24, "parser bumps are always okay", which every earlier move cited in a
-dated line). `tools/guards/shrink_only.py` holds it (`ratchet_moves`; CI's shrink-only job, against the merge-base).
+dated line). The note is new in the change and dated on or after its start (a reworded old note does not count); a
+simple name two test files share is named by its whole path; the counts' file moved or deleted fails.
+`tools/guards/shrink_only.py` holds it (`ratchet_moves`; CI's shrink-only job, against the merge-base).
 Two modules' test files at one path would share a line, so the extraction refuses that (`OwnCorpusConformanceTest`).
 
 ## 4b. The independent review (2026-12-09) and its fixes
