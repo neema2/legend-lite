@@ -575,3 +575,19 @@ The heavy family is gone. What replaced it:
 - **The verdict.** It now has five families: the four platforms (an extra-lane red is Linux x86's) and the cloud.
 - **Guards.** `shards_test` holds the extra map to every rule the PR map is held to, against its own lanes
   (`NightlyMap`). `heavy_groups_test` holds the new suites to exactly `//gates:heavy`.
+
+### 9.6 The cap raised to 150 (2026-12-09; the user: "Yeah let's make it 150")
+
+The confirming nights showed that the caps, not the account's limit, made the night wait:
+
+| Run | Shape | Night | Most jobs at once | Longest queue |
+|---|---|---|---|---|
+| 48177988665 | before §9.5 | 32.1 min | 44 | Windows' early shards, 16.9 min behind a cap of 4 |
+| 48186162394 | after §9.5 | 28.4 min | 45 | |
+
+In both, the account's limit was 87, so the caps had held the night to about half of it.
+
+A cap protects nothing at night: a late shard waits with `needs` and holds no runner while it waits, and few PRs run at
+06:41. So `NIGHT_SLOTS` now defaults to 150, every caller runs all its jobs, and the account's limit does the queuing.
+The night opens with about 85 jobs (the build stages and the early shards), just under 87. Expected: about 22-25
+minutes.

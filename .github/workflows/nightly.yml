@@ -12,7 +12,7 @@
 # PR path does: a build stage (`<p>-build`), the shards that read none of it (`<p>-early`), and the shards that do
 # (`<p>`), which here wait for the stage by `needs` -- a waiting job holds no runner, so the night's ~160 jobs cannot
 # starve. Linux x86 also runs its extra lanes, packed the same way; the cloud starts at once. Each platform's matrix is capped
-# (`max-parallel`): its share of NIGHT_SLOTS, one repository variable (75 until the account runs 150 at once). Then `report`
+# (`max-parallel`): its share of NIGHT_SLOTS, one repository variable (150: the account's own limit, 87 on 2026-12-08, does the queuing). Then `report`
 # writes the night's verdict (tools/ci/night_report.py) -- the red targets of each family, which gate.yml's plan job
 # puts on the PRs until a green night (the user: "Only the failed targets") -- and keeps one issue: opened when the night
 # is red, a comment each red night, closed by a green one.
@@ -96,7 +96,7 @@ jobs:
 
       # THE NIGHT'S SHARE OF THE RUNNERS, ONE NUMBER (the user, 2026-12-08: "design it for 150 and then we scale it down
       # to 75 for now until we get to 150 ramp"): the repository variable NIGHT_SLOTS (Settings > Secrets and variables >
-      # Actions > Variables; 75 when unset), split over the night's callers in proportion to the jobs each holds, read
+      # Actions > Variables; 150 when unset: the user, 2026-12-08, "Yeah let's make it 150"), split over the night's callers in proportion to the jobs each holds, read
       # from the maps (each platform's stage, tools/ci/builds.json and the product; its early and late shards,
       # tools/ci/shards-<platform>.json; Linux x86's extra lanes, tools/ci/shards-linux-nightly.json; the cloud has a cap of
       # its own). Measured 2026-12-08: the account ran 87 jobs at
@@ -107,7 +107,7 @@ jobs:
           sparse-checkout-cone-mode: true
       - id: caps
         env:
-          SLOTS: ${{ vars.NIGHT_SLOTS || '75' }}
+          SLOTS: ${{ vars.NIGHT_SLOTS || '150' }}
         run: |
           set -euo pipefail
           caps=$(python3 -I tools/ci/night_caps.py "$SLOTS" tools/ci)
