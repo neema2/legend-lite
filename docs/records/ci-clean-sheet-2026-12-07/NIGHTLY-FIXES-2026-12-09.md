@@ -102,11 +102,13 @@ A fresh agent given the diff and the goals, not the author's conclusions. Its fi
 
 - The spike, above (the cache); `//tools/ci:night_test` (the verdict and the history; each new case fails on the
   report as it was); `//tools/guards:workflows_test` and `//tools/guards:ci_policy_test` (the workflows).
-- On the branch: one trial night by hand (`platforms: all`, no `night`). PRs never read it, because their plan reads
-  runs on `main` alone; a full trial run by hand on `main`, by contrast, is read by PRs like a night. Then a pull
-  request that changes nothing, labelled `run-heavy` and `run-cloud`, whose heavy and cloud tests must all be answered
-  from the cache.
-- After landing: auto-rerun run by hand as a dry run on a red run, and the clock's first nights.
+- Before landing: auto-rerun run by hand as a dry run on real runs (the third audit, below), and #174's own CI, whose
+  plan read the last night and ran its 31 red arm tests afresh. The trial night on the branch first planned here was
+  dropped (the user: "Do we even need trial or just do the real one"): it would cost a whole night and tell nothing
+  the first real night does not.
+- After landing: the first night started by hand on `main` with `night` on (it stands in for the clock), its verdict
+  read through the PR plan; then a pull request that changes nothing, labelled `run-heavy` and `run-cloud`, whose
+  heavy and cloud tests must all be answered from the cache; then the clock's first nights.
 
 ## Replaced the same day: the one rule and the re-runs from the verdict
 

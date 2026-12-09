@@ -93,7 +93,7 @@ Neither ever waits for the other.
 - **Read the issue**, above all for measurements and cloud tests, which reach no PR.
 - **Take an entry off the known-red list** once the report says it passed three nights in a row.
 - **Optionally, run a nightly by hand on `main` after a fix**, so PRs stop running the fixed test sooner: a full run
-  by hand counts for PRs (not for the known-red list's nights, and it keeps no issue).
+  by hand (`night` off, the default) counts for PRs (not for the known-red list's nights, and it keeps no issue).
 
 ## Rulings behind this page (the user, 2026-12-09)
 
@@ -105,10 +105,15 @@ Neither ever waits for the other.
 - The whole platform that joined a PR when a night could not be read, or had no verdict, was "way too heavy for PR":
   a night with no verdict is skipped (and the issue says so), a night that cannot be read is a warning on the PR.
   This reverses the 2026-12-08 audit's fail-closed reading of the night, by the user's word.
-- A full run by hand on `main` counts for PRs ("I hope yes"). Claude's addition, the same day, not yet ruled on: a run
-  of every platform but the cloud's counts too, since no cloud result reaches a PR.
+- A full run by hand on `main` counts for PRs ("I hope yes"). A run of every platform but the cloud's counts too, since
+  no cloud result reaches a PR (Claude's addition; the user: "Hand run sure, but nobody is going to be doing that they
+  going to run nightly I think?": a person runs the whole nightly, and `all-but-cloud` stays a rare choice).
+- The night's differences from a PR's run stand as the redesign left them: a failing test gets no second try, the
+  known-red list, the late shards waiting as jobs of their own, the test outputs kept, and the verdict and the issue
+  (the user, after "Everything else looks really good" to the whole account above: "We decided on the difference
+  right? Based on the redesign?").
 
-## Known limits (GitHub's behaviour, not yet seen; the scenario audit of 2026-12-09)
+## Known limits (not yet seen on a real run; the scenario audit of 2026-12-09)
 
 - **Between a night's first attempt and its re-run,** PRs read the first attempt's verdict, so for those minutes a test
   that will prove FLAKY reaches PRs (where it has its second try).
@@ -117,13 +122,16 @@ Neither ever waits for the other.
   on the issue; the PRs skip it all the same.
 - **One run of the nightly at a time:** a run started while another waits to start replaces the waiting one (GitHub's
   concurrency). Start a trial by hand when no night is waiting.
+- **The late shards running after a failed build job** (`gates-run.yml`'s stage wait) is traced by the scenario audit
+  against a fake API alone; it has no unit test. The first night with a failed build job is its first real run.
+- **Auto-rerun of PR and `main` runs** reads job logs since 2026-12-09 (it never had: the runners' `gh` refused a log
+  holding terminal colour codes); a dry run read a real red run's log and left it for a person. It has not yet re-run
+  a real infrastructure failure by itself.
 
-The first real night that re-runs itself shows which of these hold.
+The first real night that re-runs itself shows which of the first three hold.
 
 ## Not covered yet
 
 - **The clock**: the user's decision (a daily scheduled task that dispatches the nightly on `main` with `night` on; its
   first night on 2026-12-10 UTC or later).
 - **No alert when no night runs.**
-- **Auto-rerun of PR and `main` runs** still reads job logs, which it has never managed (its error is shown since
-  2026-12-09, to find out why).
