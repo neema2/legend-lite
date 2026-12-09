@@ -193,6 +193,15 @@ class KnownRed(unittest.TestCase):
         leave, _ = night_report.judge_known({"//a:x": "passed"}, [{}, {"//a:x": "passed"}, {"//a:x": "passed"}])
         self.assertEqual([], leave)
 
+    def test_history_reads_newest_first_by_the_folders_names(self):
+        # the report job names each night's folder by its time without the colons, then its run id (nightly.yml)
+        with tempfile.TemporaryDirectory() as d:
+            for name, verdict in (("2026-12-08T064100Z-2", "older"), ("2026-12-09T064100Z-1", "newer")):
+                os.makedirs(os.path.join(d, name))
+                with open(os.path.join(d, name, "night-verdict.json"), "w") as f:
+                    json.dump({"scope": "all", "complete": True, "known": {"//a:x": verdict}}, f)
+            self.assertEqual([{"//a:x": "newer"}, {"//a:x": "older"}], night_report.read_history(d))
+
     def test_an_incomplete_night_is_no_history(self):
         with tempfile.TemporaryDirectory() as d:
             for name, complete in (("2026-12-09T064100Z-1", False), ("2026-12-08T064100Z-2", True)):

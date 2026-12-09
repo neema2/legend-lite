@@ -578,9 +578,13 @@ function realPage(hooks: Hooks = {}): { cubes: Map<string, CubeApp>; over: (name
 
 const tileEl = (id: string): HTMLElement => host.querySelector(`[data-tile="${id}"]`) as HTMLElement;
 /** A mark of `chart` clicked: its condition on the chart's selection and on its grid's filter -- once the chart has
- *  drawn (its drawing is fetched when first wanted, and that outlasted settle() on macOS' CI, 2026-10-24). */
+ *  drawn (its drawing is fetched when first wanted, and that outlasted settle() on macOS' CI, 2026-10-24). Drawn means
+ *  shown, not only mounted: ECharts' instance exists from the mount, and a click before `show` is dropped
+ *  (chart-render.ts: no drawing, no mark), so the wait is for the drawing's label with no draw in flight. The first
+ *  chart a process draws loads `chart-option.ts` between the two, and the nightly's arm64 runner clicked in that gap
+ *  (2026-12-09, run 48307086237: "the mark is on the grid's filter"; reproduced by a probe delaying the draw). */
 async function markOf(chart: string): Promise<void> {
-  const el = await shown<HTMLElement>(tileEl(chart), '[_echarts_instance_]');
+  const el = await shown<HTMLElement>(tileEl(chart), '[_echarts_instance_][aria-label]:not([aria-busy])');
   echarts.getInstanceByDom(el)!.trigger('click', { seriesIndex: 0, dataIndex: 0 } as never);
 }
 const labelOf = (el: HTMLElement | null): string => el?.querySelector('.dc-menu-label')?.textContent ?? el?.textContent ?? '';
