@@ -1,7 +1,7 @@
 """THE CI POLICY, READ FROM THE WORKFLOWS (the CI clean sheet, 2026-12-07, step 0;
 docs/records/ci-clean-sheet-2026-12-07/PLAN.md).
 
-Three rules a workflow edit could quietly break, each checked on the real files and bitten on a planted copy:
+Five rules a workflow edit could quietly break, each checked on the real files and bitten on a planted copy:
 
 1. THE AGGREGATOR FAILS CLOSED. A workflow's required check (the job named `green`) needs every other job of its file,
    runs always, and its script reds on any job whose result is not `success` (PLAN.md's 17 false greens: a skipped or
@@ -10,11 +10,11 @@ Three rules a workflow edit could quietly break, each checked on the real files 
    of the hour), and a workflow that runs nightly has a second, backup time.
 3. NO ACTIONS CACHE OF BAZEL'S DOWNLOADS (CI where Bazel judges, PR 4, 2026-12-10:
    docs/records/ci-bazel-judges-2026-12-10/PLAN.md section 6.7). The downloads come through BuildBuddy's remote
-   downloader alone, which keeps each pinned file by its sha256; the product job's Actions cache of them, measured no
-   faster, was deleted with its restores in pages.yml and engine-verdict.yml. Until then this rule held that cache's key
-   to every pinning tools/**/*.bzl, so a new pin made a new entry (the CI clean sheet, 2026-12-07). No workflow
-   restores or saves Bazel's repository cache (a path under `bazel-repo`) with actions/cache: one brought back is a
-   decision, made with its measurement and its key's rule, never an edit in passing.
+   downloader alone, which keeps each pinned file by its sha256; the product job's Actions cache of them, not
+   measurably faster, was deleted with its restores in pages.yml and engine-verdict.yml. Until then this rule held that
+   cache's key to every pinning tools/**/*.bzl, so a new pin made a new entry (the CI clean sheet, 2026-12-07). No
+   workflow restores or saves Bazel's repository cache (a path under `bazel-repo`) with actions/cache: one brought back
+   is a decision, made with its measurement and its key's rule, never an edit in passing.
 4. THE NIGHTLY'S LOGIC STAYS IN TESTED SCRIPTS (the simple nightly, 2026-12-09; the user: no "random bash code that has
    no test"): no inline script of nightly.yml or auto-rerun.yml runs past MAX_INLINE lines; a decision is a function of
    tools/ci, tested by //tools/ci:night_test.

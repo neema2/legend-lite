@@ -5,8 +5,10 @@
 # Nothing here installs Java, Maven or the upstream checkouts: Bazel fetches the
 # pinned JDK, the jar pools and the legend-engine / legend-pure release archives
 # itself (MODULE.bazel), from their lock files and sha256s, through BuildBuddy's remote
-# downloader (below), which keeps each pinned file by its sha256. No Actions cache
-# holds the downloads (CI where Bazel judges, PR 4, 2026-12-10: measured, then deleted).
+# downloader (below) when the run has BuildBuddy's key, which keeps each pinned file by
+# its sha256; a run without the key (a fork's PR) fetches them from their sources. No
+# Actions cache holds the downloads (CI where Bazel judges, PR 4, 2026-12-10: measured,
+# then deleted).
 name: gates (run)
 
 on:
@@ -275,7 +277,7 @@ jobs:
             # jobs in 21 days, no public mirror holds 11.4.13: checked 2026-12-07) is not asked again. Bazel still checks
             # the sha256 its pin records; when BuildBuddy cannot serve a file, Bazel downloads it itself. The one cache of
             # the downloads: the test jobs dropped their Actions caches, measured faster without (2026-12-07), and the
-            # product job its own, measured no faster (CI where Bazel judges, PR 4: PLAN.md section 6.7).
+            # product job its own, not measurably faster (CI where Bazel judges, PR 4: PLAN.md section 6.7).
             printf 'common --experimental_remote_downloader=grpcs://remote.buildbuddy.io\ncommon --experimental_remote_downloader_local_fallback\n' >> "$HOME/.bazelrc"
             echo "the remote cache is on (BuildBuddy)"
           else
@@ -283,8 +285,9 @@ jobs:
           fi
       # THE PRODUCT (docs/BUILD_REBUILD_DESIGN_2026_10_05.md §4.1): the compile targets and the app's packaging, nothing
       # else; //tools/guards:compile_only_test holds them to compiles and file plumbing. A step of its own (until CI
-      # where Bazel judges, PR 4, the downloads cache was saved right after it); the product's checks follow in the
-      # job's own Bazel step, below.
+      # where Bazel judges, PR 4, the downloads cache was saved right after it); the product's checks follow, in the
+      # job's own Bazel step below when the workflow runs lanes, and in the `product_checks` job when it runs builds
+      # (every PR and every night).
       - name: bazel build product
         # well under the job's 90 minutes: Bazel hung after its last test 4 times in 21 days (PLAN.md 1.3); a timed-out
         # step is an infrastructure failure the auto-rerun workflow retries

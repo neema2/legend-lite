@@ -374,30 +374,34 @@ failed runs since 2026-11, and so what `tools/ci/rerun.py` reads:
 **As built (PR 4, 2026-12-10):**
 - **The download cache: measured, then deleted, a close call.** The product job, Linux x86, from a warm remote cache
   every time (its 1,514 actions all remote cache hits or internal), its step times from GitHub's job results and
-  Bazel's own from its log. With the cache: the 18 such product jobs of the last 22 green `gate.yml` runs on `main`
-  (48444555363 to 48665032576; the other 4 built 8 to 12 actions on the runner), and the 36 such of other PRs' runs on
-  2026-12-10 (48565319128 to 48667511297). Without: #210's first four runs (48669538664, 48670354106, 48671241321,
-  48672158212).
+  Bazel's own from its log. With the cache: the 18 such product jobs of the 22 green `gate.yml` push runs on `main`
+  from 48444555363 to 48665032576 (the range's 23rd, 48516464611, is a second attempt and left out; the other 4 built 8
+  to 12 actions on the runner), and the 36 such of other PRs' runs on 2026-12-10 (48565319128 to 48667511297). Without:
+  #210's five runs (48669538664, 48670354106, 48671241321, 48672158212, 48673474052). Each cell is the job's time (its
+  start to its end) or a step's, as GitHub records it; the audit of #210 rebuilt every number from GitHub's records.
 
-  | | with the cache, `main`: 18, median (range) | with the cache, PRs: 36, median (range) | without, #210: each of 4 |
+  | | with the cache, `main`: 18, median (range) | with the cache, PRs: 36, median (range) | without, #210: each of 5 |
   |---|---|---|---|
   | the restore (1,192 MB on Linux) | 9 s (8 to 14) | 9.5 s (7 to 14) | none |
-  | Bazel's analysis, where it fetches the downloads | 38.5 s (22.1 to 59.5) | 38.0 s (18.7 to 80.9) | 39.9, 49.5, 56.4, 51.4 s |
-  | **the restore and the analysis together** | **47.3 s (32.1 to 67.5); mean 48.4 s** | **47.5 s (27.7 to 87.9); mean 48.4 s** | **median 50.4 s; mean 49.3 s** |
-  | Bazel's execution, every action a cache hit | 29.4 s (10.0 to 43.1) | 39.3 s (13.2 to 151.1) | 23.0, 84.1, 34.9, 46.9 s |
-  | its critical path | 4.2 s (2.6 to 14.3) | 9.4 s (2.9 to 48.3) | 7.9, 35.4, 9.2, 12.9 s |
-  | the product build step | 67.5 s (51 to 93) | 80.5 s (48 to 185) | 63, 134, 92, 99 s |
-  | the job | 90.5 s (76 to 116) | 105.5 s (71 to 221) | 73, 147, 107, 111 s; median 109 s |
+  | Bazel's analysis, where it fetches the downloads | 38.5 s (22.1 to 59.5) | 38.0 s (18.7 to 80.9) | 39.9, 49.5, 56.4, 51.4, 75.4 s |
+  | **the restore and the analysis together** | **47.3 s (32.1 to 67.5); mean 48.4 s** | **47.5 s (27.7 to 87.9); mean 48.4 s** | **median 51.4 s; mean 54.5 s** |
+  | Bazel's execution, every action a cache hit | 29.4 s (10.0 to 43.1) | 39.3 s (13.2 to 151.1) | 23.0, 84.1, 34.9, 46.9, 22.1 s |
+  | its critical path | 4.2 s (2.6 to 14.3) | 9.4 s (2.9 to 48.3) | 7.9, 35.4, 9.2, 12.9, 8.9 s |
+  | the product build step | 67.5 s (51 to 93) | 80.5 s (48 to 185) | 63, 134, 92, 99, 99 s |
+  | the job | 90.5 s (76 to 116) | 105.5 s (71 to 221) | 77, 147, 107, 111, 116 s; median 111 s |
 
-  - **What the cache changes, its restore and the fetching in Bazel's analysis, is level within the noise:** a mean of
-    48.4 s with it (on `main` and on PRs alike), 49.3 s without; a median of 47.3 to 47.5 s with it, 50.4 s without.
-    One job's analysis alone varies more than that from run to run (with the cache, 18.7 to 80.9 s on PRs).
+  - **What the cache changes, its restore and the fetching in Bazel's analysis, is about 6 s, not measurably more than
+    the noise:** a mean of 48.4 s with it (on `main` and on PRs alike), 54.5 s without; a median of 47.3 to 47.5 s with
+    it, 51.4 s without. The difference of the means, +6.1 s, has a one-sided permutation p of about 0.10 (on the first
+    four runs alone it was +0.9 s). Bazel's analysis alone is 15.8 s slower without the cache (p about 0.004), and the
+    restore's 9.5 s, which goes, pays back most of that. One job's analysis alone varies more than 6 s from run to run
+    (with the cache, 18.7 to 80.9 s on PRs).
   - **The whole job, against other PRs' runs:** PR runs spend longer than `main`'s in Bazel's execution, where it reads
     its actions' outputs from BuildBuddy's action cache, which the downloads cache never held, with the cache or
-    without; so #210's runs are compared with theirs: a job median of 109 s without, 105.5 s with; the build step and
-    the restore, a median of 95.5 s without, 90 s with.
-  - **So deleted:** as fast as four runs can tell, with a point estimate a few seconds a product job slower without it
-    (one product job a PR, and one a platform a night), against what it costs: the restore and the save, the pins'
+    without; so #210's runs are compared with theirs: a job median of 111 s without, 105.5 s with; the build step and
+    the restore, a median of 99 s without, 91.5 s with (the median of each job's sum).
+  - **So deleted:** not measurably slower on five runs, with a point estimate of about 6 s a product job slower without
+    it (one product job a PR, and one a platform a night), against what it costs: the restore and the save, the pins'
     hash and its guard, and an entry a platform in the repository's 10 GB of Actions cache. The restore, the save and
     the pins' hash go from `gates-run.yml`, with the restores that read the cache in `pages.yml` and
     `engine-verdict.yml`. A close call: reverting it is one commit of #210 (0f32d98f2a, "the downloads cache

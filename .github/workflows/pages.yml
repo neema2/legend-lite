@@ -51,9 +51,10 @@ jobs:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           persist-credentials: false
       # (libxml2 for LLVM's prebuilt ld.lld, D7, went 2026-12-07: the slim LLVM is static, MODULE.bazel)
-      # the remote cache, read: this job writes nothing to it (no --remote_upload_local_results, which only the gates'
-      # jobs turn on: gates-run.yml); its build's events still go to BuildBuddy, as every build's under --config=remote.
-      # Its downloads through BuildBuddy's remote downloader, as the gates' jobs fetch theirs (gates-run.yml says why)
+      # the remote cache, read: this job uploads no action's result to it (no --remote_upload_local_results, which only
+      # the gates' jobs turn on: gates-run.yml); its build's events still go to BuildBuddy, as every build's under
+      # --config=remote. Its downloads through BuildBuddy's remote downloader, as the gates' jobs fetch theirs
+      # (gates-run.yml says why), which keeps each file it fetches by its sha256
       - name: the remote cache (BuildBuddy)
         env:
           BUILDBUDDY_API_KEY: ${{ secrets.BUILDBUDDY_API_KEY }}
