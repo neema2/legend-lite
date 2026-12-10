@@ -49,15 +49,24 @@ public final class ApiJson {
         return Json.toCompact(new Json.Obj(f));
     }
 
-    /** A statement's parameters as JSON: each its JSON value, a whole number its exact digits. */
+    /** A statement's parameters as JSON: each its JSON value, a whole number its exact digits, a double its own token
+     *  ({@link Double#toString}: always a {@code .} or an exponent, so a whole double -- 2.0, -0.0 -- is read back a
+     *  double with its sign, never a whole number; the A2 audit's 1, 2026-12-10). */
     public static Json.Arr parametersJson(List<@com.legend.base.Nullable Object> values) {
         List<Json.Node> out = new java.util.ArrayList<>(values.size());
         for (Object v : values) {
             out.add(v == null ? Json.Null.INSTANCE : v instanceof String s ? Json.str(s)
-                    : v instanceof Long l ? Json.Num.ofLong(l) : v instanceof Double d ? Json.Num.ofDouble(d)
+                    : v instanceof Long l ? Json.Num.ofLong(l) : v instanceof Double d ? doubleToken(d)
                     : v instanceof Boolean b ? Json.bool(b) : refusedValue(v));
         }
         return new Json.Arr(out);
+    }
+
+    private static Json.Num doubleToken(double d) {
+        if (Double.isNaN(d) || Double.isInfinite(d)) {
+            throw new IllegalArgumentException("JSON cannot represent NaN or Infinity");
+        }
+        return new Json.Num((long) d, d, false, null, Double.toString(d));
     }
 
     private static Json.Node refusedValue(Object v) {

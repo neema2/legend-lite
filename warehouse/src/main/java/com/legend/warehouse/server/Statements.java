@@ -329,7 +329,9 @@ public final class Statements implements AutoCloseable {
             }
             if (admin != null && !(admin instanceof AdminStatements.ShowGrants)) {
                 if (!run.request.describeOnly()) administer(admin);   // describing a change makes none
-                run.result = new ResultMeta(List.of(), run.request.describeOnly() ? 0 : -1, 0);
+                // a grant statement binds no parameters (refused above): described, it counts none
+                run.result = run.request.describeOnly() ? new ResultMeta(List.of(), 0, 0, 0L, false)
+                        : new ResultMeta(List.of(), -1, 0);
                 finish(run, State.SUCCEEDED, null);
                 return;
             }

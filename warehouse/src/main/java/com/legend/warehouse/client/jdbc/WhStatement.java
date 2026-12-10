@@ -15,6 +15,14 @@ import java.sql.SQLWarning;
  * null; the heavy-failures program's A2, 2026-12-10, after legend-lite's plans
  * came to bind values the driver refused). A value the API cannot carry is
  * refused at its setter, by its class, never bound as its text.
+ *
+ * <p>A NAMED DIFFERENCE from DuckDB's own driver: the API carries one whole
+ * number and one approximate number, so an int, a short or a byte binds as a
+ * BIGINT, and a float as a DOUBLE (its value exactly), where DuckDB's driver
+ * binds INTEGER, SMALLINT, TINYINT and FLOAT. A statement that fixes the
+ * parameter's type ({@code col = ?}, {@code ?::T}, an inserted column) answers
+ * alike; one that does not ({@code SELECT ?}) answers in the wider type. NaN
+ * and the infinities are refused (JSON carries no such number).
  */
 final class WhStatement implements java.sql.PreparedStatement {
 
@@ -117,19 +125,28 @@ final class WhStatement implements java.sql.PreparedStatement {
 
     @Override
     public boolean execute(String sql) throws SQLException {
-        return run(sql);
+        return run(unbound(sql));
     }
 
     @Override
     public ResultSet executeQuery(String sql) throws SQLException {
-        if (!run(sql)) throw new SQLException("the statement did not return rows");
+        if (!run(unbound(sql))) throw new SQLException("the statement did not return rows");
         return getResultSet();
     }
 
     @Override
     public int executeUpdate(String sql) throws SQLException {
-        if (run(sql)) throw new SQLException("the statement returned rows");
+        if (run(unbound(sql))) throw new SQLException("the statement returned rows");
         return (int) Math.max(0, updateCount);
+    }
+
+    /** {@code sql} run as text alone: refused on a prepared statement holding set values, never dropping them. */
+    private String unbound(String sql) throws SQLException {
+        if (parameters.size() > 1) {
+            throw new SQLException("a prepared statement with parameters set runs its own text (execute()), not "
+                    + "another's");
+        }
+        return sql;
     }
 
     @Override
@@ -390,6 +407,7 @@ final class WhStatement implements java.sql.PreparedStatement {
 
     @Override
     public void clearParameters() throws java.sql.SQLException {
+        if (closed) throw new SQLException("the statement is closed");
         parameters.clear();
     }
 
@@ -475,6 +493,8 @@ final class WhStatement implements java.sql.PreparedStatement {
 
     @Override
     public java.sql.ResultSetMetaData getMetaData() throws java.sql.SQLException {
+        // described without the values set (a describe binds none): a result typed only by its bound values is refused
+        // below until it has run
         WhResultSet r = results;
         if (r != null) return r.getMetaData();
         SqlApi.ResultMeta described = call(text(), true, java.util.List.of()).meta();

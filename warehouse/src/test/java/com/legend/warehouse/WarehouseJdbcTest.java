@@ -445,6 +445,40 @@ class WarehouseJdbcTest {
     }
 
     @Test
+    void aWholeDoubleStaysADoubleWithItsSign() throws SQLException {
+        // the A2 audit's 1: a double's token always has a . or an exponent, so 2.0 is never read back the whole number 2
+        try (java.sql.PreparedStatement p = remote.prepareStatement("SELECT ? a, ? b, ? c, ? d, ? e, ? f, ? g")) {
+            p.setDouble(1, 2.0);
+            p.setDouble(2, -0.0);
+            p.setDouble(3, 1e300);
+            p.setObject(4, 3.0d);
+            p.setObject(5, 0.5f);
+            p.setObject(6, (short) 4);
+            p.setObject(7, (byte) 5);
+            try (ResultSet rs = p.executeQuery()) {
+                assertTrue(rs.next());
+                assertEquals(Double.valueOf(2.0), rs.getObject(1));
+                assertEquals(Double.valueOf(-0.0), rs.getObject(2));
+                assertEquals(Double.valueOf(1e300), rs.getObject(3));
+                assertEquals(Double.valueOf(3.0), rs.getObject(4));
+                assertEquals(Double.valueOf(0.5), rs.getObject(5));
+                assertEquals(Long.valueOf(4), rs.getObject(6));
+                assertEquals(Long.valueOf(5), rs.getObject(7));
+            }
+        }
+    }
+
+    @Test
+    void setValuesAreNeverDroppedByRunningOtherText() throws SQLException {
+        try (java.sql.PreparedStatement p = remote.prepareStatement("SELECT ?")) {
+            p.setString(1, "x");
+            assertThrows(SQLException.class, () -> p.executeQuery("SELECT 1"));
+            p.close();
+            assertThrows(SQLException.class, p::clearParameters);
+        }
+    }
+
+    @Test
     void aBoundWriteChangesItsRowsAndAReboundStatementRunsAgain() throws SQLException {
         try (Connection c = connect(); Statement s = c.createStatement()) {
             s.execute("CREATE TABLE bound (k VARCHAR, v BIGINT)");
@@ -486,11 +520,17 @@ class WarehouseJdbcTest {
     }
 
     @Test
-    void aParameterLeftUnsetIsRefusedNeverSentShort() throws SQLException {
+    void aParameterLeftUnsetIsRefused() throws SQLException {
+        // a gap below the highest set: refused by the driver, by its index
         try (java.sql.PreparedStatement p = remote.prepareStatement("SELECT ?, ?")) {
             p.setString(2, "b");
             SQLException e = assertThrows(SQLException.class, p::executeQuery);
             assertTrue(e.getMessage().contains("parameter 1"), e.getMessage());
+        }
+        // a trailing one: sent short, refused by DuckDB (the driver keeps no count of its own, A2 audit's 3)
+        try (java.sql.PreparedStatement p = remote.prepareStatement("SELECT ?::VARCHAR, ?::VARCHAR")) {
+            p.setString(1, "a");
+            assertThrows(SQLException.class, p::executeQuery);
         }
     }
 
@@ -516,6 +556,18 @@ class WarehouseJdbcTest {
                 }
                 assertEquals(want, got, sql);
             }
+        }
+        for (Connection c : List.of(remote, local)) {
+            try (Statement s = c.createStatement()) {
+                s.execute("DROP TABLE csv_target");
+            }
+        }
+    }
+
+    @Test
+    void aGrantStatementCountsNoParameters() throws SQLException {
+        try (var r = remote.prepareStatement("GRANT SELECT ON TABLE nothing TO nobody")) {
+            assertEquals(0, r.getParameterMetaData().getParameterCount());
         }
     }
 
