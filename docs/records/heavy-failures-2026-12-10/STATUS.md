@@ -71,6 +71,7 @@ may share a cause; A2's first reading is warehouse-only, and corpus runs are the
 - 07:01: B1/B2's report (worker B, #180); checked; brought to the user; go sent (no ruling needed).
 - 07:08: B's fix on #180 (f8cc04fae), gates green, audit clean; orchestrator's review asks the audit's hoist (the timed region) and one run-heavy, the two targets' own lines read (the known-red list leaves the job green either way).
 - 07:04: C3's report (worker C, #179); checked; brought to the user; go sent (no ruling needed). C2 corrected: Jaro-Winkler already ledgered.
+- 07:50: worker A: A3's fix committed locally (`41d0f921f`; core_tests, test-runner tests and the census PASSED at loadWalls 27), audit running, then pushed to #183. (c) prototyped locally, not pushed: an explicit `inABody` mark on `TypedNativeCall` instead of a null position, the ledger's files changed within existing lines; being measured. Side finding: the null position also drops line:column from a body comparison's runtime error (`PureSql.raise`).
 - 07:43: check-in: A, A2, C, D running; B idle (done, #180 ready). Nothing blocked but the user's answers (A1's two, #180's merge).
 - 07:41: A1/A3's reports (worker A, #183); checked; A3 go sent; A1's rulings brought to the user (the re-bless waits for them, once, every number's cause named).
 - 07:40: the user ruled C1, D1, D2, A2b (above); go sent to C (C1), D (D1, D2), A2 (A2b). #180's merge not yet answered.
