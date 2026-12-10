@@ -63,7 +63,15 @@ public final class TestSessions {
      *  warehouse's {@code DuckDbWarehouseBackend}, so every harness on it -- the corpus, the stress tool, the #TS
      *  tests -- stages a load's copy where its server reads files). */
     public static void readsFilesFrom(Connection connection, Sessions.FileFolder folder) {
-        FOLDERS.put(connection, folder);
+        // registered before any session is made over the connection, and once: a late or second registration would be
+        // ignored or would silently replace the first (the landing audit's N1) -- refused by name instead
+        if (OVER.containsKey(connection)) {
+            throw new IllegalStateException("a file folder registered after a session was made over the connection");
+        }
+        Sessions.FileFolder before = FOLDERS.putIfAbsent(connection, folder);
+        if (before != null && !before.equals(folder)) {
+            throw new IllegalStateException("a connection registered with two file folders: " + before + ", " + folder);
+        }
     }
 
     /** Each connection's file folder, where its backend named one ({@link #readsFilesFrom}). */

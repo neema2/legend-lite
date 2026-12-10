@@ -966,11 +966,19 @@ public final class WarehouseServer implements AutoCloseable {
         if (table != null && (site == null || !singleUser || !TABLE.matcher(table).matches())) {
             throw new IllegalArgumentException("--table takes schema.name, with --app (or --site and --single-user)");
         }
-        if (importDir != null && tokenKeyFile != null) {
+        if (tokenKeyFile != null) {
             // the key that signs every token is never inside the folder a catalog reads (A2b's follow-up, 2): checked
             // before the key is made, so a refused start writes no key there (the high audit's 1); a missing or
-            // malformed --import is refused by name here too
-            Catalogs.notHolding(importDir, tokenKeyFile, "the token key file");
+            // malformed --import is refused by name here too. Without --import the folder is <data>/import, held to
+            // the same rule (the landing audit's S2; with no --data the data directory is a fresh one: nothing in it)
+            if (importDir != null) {
+                Catalogs.notHolding(importDir, tokenKeyFile, "the token key file");
+            } else if (data != null) {
+                Path defaultImport = data.toAbsolutePath().normalize().resolve("import");
+                Catalogs.notInside("<data>/import " + defaultImport, defaultImport,
+                        java.nio.file.Files.isDirectory(defaultImport) ? defaultImport.toRealPath() : null,
+                        tokenKeyFile, "the token key file");
+            }
         }
         // no --data: a fresh directory, removed when the server stops (start registers that)
         Path temporaryData = null;

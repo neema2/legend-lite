@@ -1590,8 +1590,9 @@ final class ArchitectureTest {
 
     /** D70 (the rule of {@link #theProductBorrowsNoConnection}): a call or a reference ({@link #invokesWhere}) of EVERY
      *  {@code borrowed} overload. Widened 2026-12-10 (A2b's follow-up, the high audit's 3): it named the one-connection
-     *  form alone, and {@code Sessions.borrowed(Connection, FileFolder)}, added by A2b for the test side, escaped it --
-     *  a tightening, no pin moved. */
+     *  form alone, and {@code Sessions.borrowed(Connection, FileFolder)}, added for the test side by the same follow-up,
+     *  would have escaped it; matched by owner and name, every overload is caught by construction -- a tightening, no
+     *  pin moved. */
     static final com.tngtech.archunit.lang.ArchRule PRODUCT_BORROWS_NO_CONNECTION = noClasses()
             .that().resideInAPackage("com.legend..")
             .should().accessTargetWhere(invokesWhere("com.legend.exec.Sessions.borrowed(any)",

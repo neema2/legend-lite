@@ -89,7 +89,21 @@ class ImportFolderTest {
             Path above = Files.createSymbolicLink(root.resolve("above-link"), real);
             assertEquals(above.resolve("sub").toAbsolutePath().normalize(), Catalogs.fenced(above.resolve("sub"), data));
             assertTrue(Files.isDirectory(sub));
+            // a path whose ".." follows a link is the file system's to resolve, never trimmed as text first (the
+            // landing audit's S1): <link to imp/sub>/../d is imp/d, inside the fence
+            Path imp = Files.createDirectories(root.resolve("imp"));
+            Path impSub = Files.createDirectories(imp.resolve("sub"));
+            Path intoImp = Files.createSymbolicLink(root.resolve("into-imp"), impSub);
+            Path dotted = Path.of(intoImp.toString(), "..", "d");
+            assertThrows(IllegalArgumentException.class, () -> Catalogs.fenced(imp, dotted));
         }
+        // without --import, the key is held off <data>/import too (the landing audit's S2), and none is written there
+        Path plainData = Files.createDirectories(root.resolve("plain-data"));
+        Path keyInDefault = plainData.resolve("import").resolve("token.key");
+        IllegalArgumentException inDefault = assertThrows(IllegalArgumentException.class, () -> WarehouseServer.parse(
+                new String[] {"--data", plainData.toString(), "--token-key-file", keyInDefault.toString()}));
+        assertTrue(inDefault.getMessage().contains("token key file"), inDefault.getMessage());
+        assertTrue(Files.notExists(keyInDefault));
         // a folder inside the data directory is the default's own shape: allowed
         Path inside = Files.createDirectories(data.resolve("import"));
         assertEquals(inside.toAbsolutePath().normalize(), Catalogs.fenced(inside, data));

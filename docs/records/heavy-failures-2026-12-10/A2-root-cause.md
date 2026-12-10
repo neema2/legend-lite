@@ -132,8 +132,9 @@ change.
       owner-only file inside it, and the database reads its absolute path. Without one, the copy is the private
       temporary file, exactly as on `main`.
     - **The lane's harness:** `DuckDbWarehouseBackend` makes a FRESH private folder (`Files.createTempDirectory`),
-      starts the server with `--import` set to it, and reports it (`TestBackend.fileFolder`). `MinimalCorpus`
-      opens each workspace session with it. No fixed name anywhere.
+      starts the server with `--import` set to it, and reports it (`TestBackend.fileFolder`, then; since the
+      follow-up, #194, it registers each connection it opens, `TestSessions.readsFilesFrom`, so every session made
+      over one carries it). No fixed name anywhere.
     - **So, unlike the driver fix, A2b changes core's exec:** `Sessions`, `PlanRunner`, `DataLoads` and the MongoDB
       connector's session.
   - **Follow-ups for the user,** recorded, not done: (i) refuse by name for a database that cannot read the runner's

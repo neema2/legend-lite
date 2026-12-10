@@ -141,8 +141,8 @@ orchestrator):**
 4. **Deliver** exactly the verified bytes, as the plan says (2.5). The staged copy is the runner's own file (short path,
    cached by digest), so what the database reads is what was verified. The Windows long path disappears with it.
    **Amended 2026-12-10 (A2b):** the copy is a private temporary file, or a fresh file in the session's
-   `Sessions.FileFolder` where it carries one (2.5). It is owner-only, so the database reading it runs as the
-   runner's own OS user.
+   `Sessions.FileFolder` where it carries one (2.5). It is owner-only where the file system is POSIX (on Windows the
+   folder's ACL decides), so the database reading it runs as the runner's own OS user.
 
 ### 2.8 What planning does
 
