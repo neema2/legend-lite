@@ -37,6 +37,18 @@ final class ClassSorts {
      * descending). Anything richer has no relation sort shape.
      */
     static @com.legend.base.Nullable TypedSortBy classSortOf(TypedSpec n) {
+        // reverse() over a class-space sort IS that sort the other way
+        // (2026-10-27: sortBy(..)->reverse() fell to the value lowering, an
+        // internal error); reverse over an unsorted extent has no order to
+        // turn, and stays unrecognized
+        if (n instanceof TypedNativeCall rv && rv.args().size() == 1
+                && com.legend.builtin.Pure.AT_COLLECTION_REVERSE.contains(rv.callee().id())) {
+            // the typer writes a class-space sortBy as the relation sort
+            TypedSortBy inner = rv.args().get(0) instanceof TypedSortBy sb ? sb
+                    : classSortOf(rv.args().get(0));
+            return inner == null ? null : new TypedSortBy(inner.source(),
+                    inner.key(), !inner.ascending(), inner.keyAlias(), rv.info());
+        }
         // class-space sortBy(coll, key)/sortByReversed — the 2-arg native
         // spelling of the relation sort (computed keys substitute like any)
         if (n instanceof TypedNativeCall sb && sb.args().size() == 2
