@@ -141,14 +141,23 @@ public class MariaDb extends AnsiSqlRenderer {
         return "MariaDB";
     }
 
-    /** A list's elements with their places ({@link SqlSource.ListElements}): {@code JSON_TABLE(xs, '$[*]' COLUMNS
-     *  (element <type> PATH '$', ordinal FOR ORDINALITY)) AS alias}, the element first, as the source's outputs are,
-     *  its place 1-based (2026-12-10, C3: numbered by its arrival, MariaDB's window filesort rotated an unnest). */
+    /** A list's elements with their places ({@link SqlSource.ListElements}): {@code (SELECT __e AS element, __o AS
+     *  ordinal FROM JSON_TABLE(xs, '$[*]' COLUMNS (__e <type> PATH '$', __o FOR ORDINALITY)) AS __lt) AS alias}, its
+     *  place 1-based (2026-12-10, C3: numbered by its arrival, MariaDB's window filesort rotated an unnest). Exactly the
+     *  two columns: MySQL's table function carries its list as a column of its own (the landing audit). A nested
+     *  element read as JSON answers a JSON null as the text {@code null}, which no {@code IS NOT NULL} sees: read through
+     *  {@code NULLIF}, as {@link #jsonMember} reads a member (the landing audit, measured on MariaDB 11.4). */
     @Override
     protected SqlWriter listElementsSource(SqlWriter writer, SqlSource.ListElements le) {
-        String spec = "'$[*]' COLUMNS (" + param(le.element().name()) + " " + columnType(le.element().type())
-                + " PATH '$', " + param(le.ordinal().name()) + " FOR ORDINALITY)";
-        return writer.piece(jsonTable(w -> w.expr(le.list(), 0), spec, aliasIdent(le.alias())));
+        String e = param("__e");
+        String o = param("__o");
+        String spec = "'$[*]' COLUMNS (" + e + " " + columnType(le.element().type()) + " PATH '$', " + o
+                + " FOR ORDINALITY)";
+        return writer.append("(SELECT ").append(nested(le.element().type()) ? "NULLIF(" + e + ", 'null')" : e)
+                .append(" AS ").append(aliasIdent(le.element().name())).append(", " + o + " AS ")
+                .append(aliasIdent(le.ordinal().name())).append(" FROM ")
+                .piece(jsonTable(w -> w.expr(le.list(), 0), spec, aliasIdent("__lt"))).append(") AS ")
+                .append(aliasIdent(le.alias()));
     }
 
     /** {@code JSON_TABLE(json, spec) AS alias}: a table function over a JSON value, its argument any expression (it

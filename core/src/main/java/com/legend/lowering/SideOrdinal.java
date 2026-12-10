@@ -24,8 +24,8 @@ import java.util.List;
  *
  * <ul>
  *   <li>A literal's rows (a VALUES source): its row index, a literal column of each row.</li>
- *   <li>A list's elements (a select of one {@code UNNEST(<list>)}): the list's elements with their places
- *       ({@link SqlSource.ListElements}, {@link #unnestedList}).</li>
+ *   <li>A list literal's elements (a select of one {@code UNNEST(<list literal>)}): the list's elements with their
+ *       places ({@link SqlSource.ListElements}, {@link #unnestedList}).</li>
  *   <li>A sorted select: {@code ROW_NUMBER() OVER (ORDER BY <its own sort expressions>)} among its own projections;
  *       a sorted DISTINCT select (the ordinal would count among its distinct columns) over its outputs, outside it,
  *       where its keys are outputs.</li>
@@ -262,8 +262,9 @@ public final class SideOrdinal {
      * with their places ({@link SqlSource.ListElements}), its ordinal the element's place. Numbered by its arrival
      * ({@code ROW_NUMBER() OVER ()}) the order was the database's: MariaDB writes the unnest as a UNION ALL of one-row
      * selects and its window's filesort rotated them, so the zip tests failed on about half the runs (measured: 2 of 4).
-     * A compacted list's places are counted after its compaction, as its unnest's rows are. Null for any other select:
-     * one that filters, groups, reads a source or holds more than the unnest.
+     * A compacted list's places are counted in the list as written and its NULL elements filtered after, so its places
+     * may have gaps: a reader orders by them (a reader that took a place for an index would see the gap). Null for any
+     * other select: one that filters, groups, reads a source or holds more than the unnest.
      */
     private static @com.legend.base.Nullable SqlQuery unnestedList(SqlSelect s) {
         if (!(s.from() instanceof SqlSource.Dual) || s.where() != null || s.qualify() != null

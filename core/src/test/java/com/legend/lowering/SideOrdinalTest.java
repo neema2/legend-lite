@@ -179,6 +179,43 @@ class SideOrdinalTest {
         }
     }
 
+    private static SqlSelect unnestOf(SqlExpr list, SqlType element) {
+        OutputCol value = new OutputCol("value", element, true);
+        return new SqlSelect(List.of(new SqlSelect.Projection(SqlExpr.Call.of(com.legend.sql.SqlFn.UNNEST, list), "value",
+                value)), false, new SqlSource.Dual(), null, List.of(), null, null, List.of(), null, null, List.of(value));
+    }
+
+    @Test
+    void aCompactedLiteralWithAComputedElementIsFilteredAfterItsPlaces() {
+        // a computed element may be NULL: the compaction is a row filter after the places (the landing audit, C3)
+        SqlExpr computed = SqlExpr.Call.of(com.legend.sql.SqlFn.LENGTH, new SqlExpr.StringLit("ab"));
+        SqlSelect q = (SqlSelect) SideOrdinal.defined(unnestOf(new SqlExpr.CompactList(new SqlExpr.ArrayLit(
+                List.of(new SqlExpr.IntLit(1), computed))), SqlType.Scalar.BIGINT));
+        assertEquals(true, q.where() != null, "a computed element's NULL is filtered");
+        assertEquals(false, ((SqlSource.ListElements) q.from()).list() instanceof SqlExpr.CompactList);
+        // written values only: no filter
+        SqlSelect w = (SqlSelect) SideOrdinal.defined(unnestOf(new SqlExpr.CompactList(new SqlExpr.ArrayLit(
+                List.of(new SqlExpr.IntLit(1), new SqlExpr.IntLit(2)))), SqlType.Scalar.BIGINT));
+        assertEquals(null, w.where());
+    }
+
+    @Test
+    void aComputedListKeepsItsUnnest() {
+        // a sorted list is a list function some dialects write only by placing the lone unnest (#179's round, C3)
+        SqlExpr sorted = SqlExpr.Call.of(com.legend.sql.SqlFn.LIST_SORT, new SqlExpr.ArrayLit(
+                List.of(new SqlExpr.IntLit(2), new SqlExpr.IntLit(1))));
+        assertEquals(null, SideOrdinal.defined(unnestOf(sorted, SqlType.Scalar.BIGINT)));
+    }
+
+    @Test
+    void aListsPlacesReadBackFromThePlansJson() {
+        // the plan carries the node (MirJson's listElements, plan format 62)
+        SqlQuery q = SideOrdinal.defined(unnestedPairs(false));
+        Object parsed = com.legend.json.Json.parse(com.legend.json.Json.toCompact(
+                com.legend.executionplan.MirJson.query(q)), new com.legend.json.Json.Config(256));
+        assertEquals(q, com.legend.executionplan.MirJson.readQuery((com.legend.json.Json.Obj) parsed));
+    }
+
     @Test
     void aFilteredUnnestKeepsItsArrivalOrder() {
         SqlSelect pairs = unnestedPairs(true);
