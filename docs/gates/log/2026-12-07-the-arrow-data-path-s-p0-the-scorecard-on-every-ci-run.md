@@ -90,7 +90,8 @@ same review (the last item below).
   Its four items:
   1. Main merged (6462a4c4a7). Since #168 the shard guard reads every platform's map: the perf lane's two tests
      placed by hand in `shards-macos.json`, `shards-windows.json` and `shards-linux-arm.json` beside
-     `//core:arrow_writer_test`.
+     `//core:arrow_writer_test`. Merged again at 699b3993e2 (main's "Bazel judges", #188, repacked the nightly's map):
+     the timing test placed by hand once more beside `//core:seam_benchmark`; nothing else conflicted.
   2. The scorecard split: "Gate PRs on the measures that repeat; move the timing measures to the nightly" ("first byte
      measured up to 11% against its 12% gate on Linux, so as a PR gate it would turn unrelated PRs red"). Every PR's
      card (`//core:arrow_scorecard_test`, lane perf): the two allocation rows and `arrow.same_answer`, with the planted
