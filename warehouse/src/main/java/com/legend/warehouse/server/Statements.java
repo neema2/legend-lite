@@ -344,8 +344,8 @@ public final class Statements implements AutoCloseable {
             }
             String sql = admin != null ? showGrants() : run.request.sql();
             if (run.request.describeOnly()) {
-                // What the statement will return, from DuckDB's prepare; nothing runs.
-                run.result = new ResultMeta(ResultEncoder.api(c.describe(sql)), 0, 0);
+                // What the statement will return and the parameters it binds, from DuckDB's prepare; nothing runs.
+                run.result = described(c.describe(sql));
                 finish(run, State.SUCCEEDED, null);
                 return;
             }
@@ -382,6 +382,13 @@ public final class Statements implements AutoCloseable {
         }
     }
 
+    /** A described statement's result: its columns (or that they await its parameters) and its parameters' count. */
+    private static ResultMeta described(Conn.Description d) throws ResultEncoder.Unsupported {
+        List<Result.Column> columns = d.columns();
+        return columns == null ? new ResultMeta(List.of(), 0, 0, d.parameters(), true)
+                : new ResultMeta(ResultEncoder.api(columns), 0, 0, d.parameters(), false);
+    }
+
     /**
      * A statement on an attached catalog ({@link Attachment}): that database's SQL, which no authorizer here
      * can read, so a reader needs USAGE of the whole catalog; then it runs there, tagged for a cancel.
@@ -406,7 +413,7 @@ public final class Statements implements AutoCloseable {
         String sql = attachment.passthrough(run.request.sql(), run.id);
         if (run.request.describeOnly()) {
             // DuckDB binds the passthrough by asking the attached database to prepare it: its columns, nothing run
-            run.result = new ResultMeta(ResultEncoder.api(c.describe(sql)), 0, 0);
+            run.result = described(c.describe(sql));
             finish(run, State.SUCCEEDED, null);
             return;
         }

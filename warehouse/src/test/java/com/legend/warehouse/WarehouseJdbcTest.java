@@ -402,6 +402,150 @@ class WarehouseJdbcTest {
         }
     }
 
+    // -- a prepared statement's parameters (the heavy-failures program's A2, 2026-12-10: legend-lite's plans bind
+    // values at ?, a data: payload's text, a CSV's path, a key, the run's stamp, which this driver refused) ----------
+
+    @Test
+    void eachSetterBindsItsValueThroughTheWarehouse() throws SQLException {
+        String sql = "SELECT ? a, ? b, ? c, ? d, ? e, ? f, ? g, ? h, ? i, ? j, ? k, ? l, ? m, ? n";
+        try (java.sql.PreparedStatement p = remote.prepareStatement(sql)) {
+            p.setString(1, "it's");
+            p.setLong(2, Long.MAX_VALUE);
+            p.setInt(3, -7);
+            p.setShort(4, (short) 3);
+            p.setByte(5, (byte) 2);
+            p.setDouble(6, 2.5);
+            p.setFloat(7, 0.5f);
+            p.setBoolean(8, true);
+            p.setNull(9, java.sql.Types.VARCHAR);
+            p.setObject(10, "x");
+            p.setObject(11, 42L);
+            p.setObject(12, 9);
+            p.setObject(13, 1.25d);
+            p.setObject(14, null);
+            try (ResultSet rs = p.executeQuery()) {
+                assertTrue(rs.next());
+                assertEquals("it's", rs.getString(1));
+                assertEquals(Long.MAX_VALUE, rs.getLong(2));
+                assertEquals(-7L, rs.getLong(3));
+                assertEquals(3L, rs.getLong(4));
+                assertEquals(2L, rs.getLong(5));
+                assertEquals(2.5, rs.getDouble(6));
+                assertEquals(0.5, rs.getDouble(7));
+                assertTrue(rs.getBoolean(8));
+                assertEquals(null, rs.getObject(9));
+                assertEquals("x", rs.getString(10));
+                assertEquals(42L, rs.getLong(11));
+                assertEquals(9L, rs.getLong(12));
+                assertEquals(1.25, rs.getDouble(13));
+                assertEquals(null, rs.getObject(14));
+                assertFalse(rs.next());
+            }
+        }
+    }
+
+    @Test
+    void aBoundWriteChangesItsRowsAndAReboundStatementRunsAgain() throws SQLException {
+        try (Connection c = connect(); Statement s = c.createStatement()) {
+            s.execute("CREATE TABLE bound (k VARCHAR, v BIGINT)");
+            try (java.sql.PreparedStatement p = c.prepareStatement("INSERT INTO bound VALUES (?, ?)")) {
+                p.setString(1, "a");
+                p.setLong(2, 1);
+                assertEquals(1, p.executeUpdate());
+                p.clearParameters();
+                p.setString(1, "b");
+                p.setNull(2, java.sql.Types.BIGINT);
+                assertEquals(1, p.executeUpdate());
+            }
+            try (ResultSet rs = s.executeQuery("SELECT k, v FROM bound ORDER BY k")) {
+                assertTrue(rs.next());
+                assertEquals("a", rs.getString(1));
+                assertEquals(1L, rs.getLong(2));
+                assertTrue(rs.next());
+                assertEquals("b", rs.getString(1));
+                assertEquals(null, rs.getObject(2));
+                assertFalse(rs.next());
+            }
+        }
+    }
+
+    @Test
+    void aValueTheWarehouseCannotCarryIsRefusedAtItsSetterByItsClass() throws SQLException {
+        try (java.sql.PreparedStatement p = remote.prepareStatement("SELECT ?")) {
+            SQLException decimal = assertThrows(SQLException.class, () -> p.setObject(1, new java.math.BigDecimal("1.5")));
+            assertTrue(decimal.getMessage().contains("java.math.BigDecimal"), decimal.getMessage());
+            SQLException uuid = assertThrows(SQLException.class, () -> p.setObject(1, java.util.UUID.randomUUID()));
+            assertTrue(uuid.getMessage().contains("java.util.UUID"), uuid.getMessage());
+            SQLException date = assertThrows(SQLException.class, () -> p.setObject(1, java.time.LocalDate.of(2020, 1, 1)));
+            assertTrue(date.getMessage().contains("java.time.LocalDate"), date.getMessage());
+            assertThrows(SQLException.class, () -> p.setDouble(1, Double.NaN));
+            assertThrows(SQLException.class, () -> p.setObject(1, Double.POSITIVE_INFINITY));
+            assertThrows(java.sql.SQLFeatureNotSupportedException.class, () -> p.setBigDecimal(1, java.math.BigDecimal.ONE));
+            assertThrows(java.sql.SQLFeatureNotSupportedException.class, () -> p.setObject(1, "x", java.sql.Types.VARCHAR));
+        }
+    }
+
+    @Test
+    void aParameterLeftUnsetIsRefusedNeverSentShort() throws SQLException {
+        try (java.sql.PreparedStatement p = remote.prepareStatement("SELECT ?, ?")) {
+            p.setString(2, "b");
+            SQLException e = assertThrows(SQLException.class, p::executeQuery);
+            assertTrue(e.getMessage().contains("parameter 1"), e.getMessage());
+        }
+    }
+
+    @Test
+    void theParameterCountIsDuckDBsAsItsOwnDriverGivesIt() throws SQLException {
+        for (Connection c : List.of(remote, local)) {
+            try (Statement s = c.createStatement()) {
+                s.execute("CREATE TABLE IF NOT EXISTS csv_target (c0 VARCHAR)");
+            }
+        }
+        for (String sql : List.of("SELECT 1", "SELECT ?", "SELECT * FROM range(?)", "SELECT ?::VARCHAR AS t", "SELECT ?::BIGINT + ?::BIGINT AS s, ?::VARCHAR AS t",
+                "SELECT '?' AS q, ?::INTEGER AS p -- ?",
+                // legend-lite's CSV load, its file's path the one ? (DuckDb.csvStatements; the corpus's testLoadCsv)
+                "INSERT INTO csv_target SELECT * FROM read_csv(?, header = true, auto_detect = false,"
+                        + " columns = {'c0': 'VARCHAR'})")) {
+            try (var r = remote.prepareStatement(sql); var l = local.prepareStatement(sql)) {
+                int want = l.getParameterMetaData().getParameterCount();
+                int got;
+                try {
+                    got = r.getParameterMetaData().getParameterCount();
+                } catch (SQLException e) {
+                    throw new AssertionError(sql + ": " + e.getMessage(), e);
+                }
+                assertEquals(want, got, sql);
+            }
+        }
+    }
+
+    @Test
+    void aStatementWhoseColumnsAwaitItsParametersIsCountedButItsColumnsAreNotGuessed() throws SQLException {
+        // DuckDB types such a result only once its ?s are bound (one column of the INVALID type until then): the
+        // warehouse says so, the count still DuckDB's, and the columns are refused by name, never guessed
+        for (String sql : List.of("SELECT ? AS x", "SELECT * FROM range(?)")) {
+            try (var r = remote.prepareStatement(sql)) {
+                assertEquals(1, r.getParameterMetaData().getParameterCount(), sql);
+                SQLException e = assertThrows(SQLException.class, r::getMetaData);
+                assertTrue(e.getMessage().contains("only once its parameters are bound"), e.getMessage());
+            }
+        }
+    }
+
+    @Test
+    void countingTheParametersDoesNotRunTheStatement() throws SQLException {
+        try (Connection c = connect(); Statement s = c.createStatement()) {
+            s.execute("CREATE TABLE counted (x INTEGER)");
+            try (var p = c.prepareStatement("INSERT INTO counted VALUES (?)")) {
+                assertEquals(1, p.getParameterMetaData().getParameterCount());
+            }
+            try (ResultSet rs = s.executeQuery("SELECT count(*) FROM counted")) {
+                assertTrue(rs.next());
+                assertEquals(0L, rs.getLong(1));
+            }
+        }
+    }
+
     @Test
     void theDatabaseIsTheEngineBehindTheSession() throws SQLException {
         assertEquals(local.getMetaData().getDatabaseProductName(), remote.getMetaData().getDatabaseProductName());

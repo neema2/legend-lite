@@ -239,6 +239,9 @@ public final class ApiJson {
         f.put("columns", new Json.Arr(cols));
         f.put("rowCount", Json.num(r.rowCount()));
         f.put("chunkCount", Json.num(r.chunkCount()));
+        Long parameters = r.parameterCount();
+        if (parameters != null) f.put("parameterCount", Json.num(parameters));
+        if (r.columnsAwaitParameters()) f.put("columnsAwaitParameters", Json.bool(true));
         return new Json.Obj(f);
     }
 
@@ -249,7 +252,10 @@ public final class ApiJson {
             Json.Node nullable = c.getOr("nullable", null);
             cols.add(new Column(str(c, "name"), str(c, "type"), !(nullable instanceof Json.Bool b) || b.value()));
         }
-        return new ResultMeta(cols, num(o, "rowCount").longValue(), (int) num(o, "chunkCount").longValue());
+        Json.Node parameters = o.getOr("parameterCount", null);
+        return new ResultMeta(cols, num(o, "rowCount").longValue(), (int) num(o, "chunkCount").longValue(),
+                parameters == null ? null : num(o, "parameterCount").longValue(),
+                o.getBoolOr("columnsAwaitParameters", false));
     }
 
     public static Json.Obj chunk(Chunk c) {
