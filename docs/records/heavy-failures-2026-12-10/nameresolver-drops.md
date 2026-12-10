@@ -94,3 +94,77 @@ flag, seam or door); `OneEqualityLedgerTest` unchanged (no comparison code added
   on resolved trees; no reader after D compares them.
 - **Tests:** `//core:core_tests_compiler`, `_platform`, `_normalizer` and `_protocol` green, the 19 new tests (18 in
   `NameResolverTest` and the guard) among them.
+
+## 6. Part 2: the rebuilders outside the resolver (2026-12-10, after #191)
+
+The orchestrator's go, after the step-1 table. The guard form was chosen as (A): an exact canonical-constructor rule
+over a declared list of rebuilders.
+
+### The probe
+
+An ArchUnit census measured the alternatives:
+- core's product classes make about **8,700** convenience-constructor calls on records;
+- the front end alone makes 526, about 144 of them rebuild-like by a heuristic (the method also reads a component of
+  the same record type), and many of those are still fresh synthesis.
+
+So a whole-core canonical rule would refuse legitimate fresh construction, and the guard is a declared list instead.
+
+| Site | Drop | Read after by | Effect |
+|---|---|---|---|
+| `StoreSubstitutionRewrite.pm` | an embedded `~primaryKey` (2/3) | `ViewRelation.pmThroughFrame` (a key the view does not carry is refused) | **none reachable** (see the correction below) |
+| `AssociationSynthesis.withInjectedPMs` | the same, when an association's mappings are injected into an embedded block | the same | none reachable, as above |
+| `Compiler.boot`/`withoutPreludeShadows`/`normalizeWithSystem`, `KnowledgeLayer` | `ParsedModel.elementSpans` (7/8) | `ParsedModel.position()`, read on the model before resolution | none |
+| `Compiler.parseSources` | every file's `unclaimedSections` (6/8): a module of several files reported none | only parse output's readers | none today; a module now reports them |
+| `Compiler.boot` | the prelude's unclaimed sections and spans (6/8) | as above | none (it has none) |
+| `ValueSpecification.withChildren` | `LambdaFunction`/`ColSpecArray` spans; a `ColSpec`'s stereotypes and tagged values; `AppliedProperty`'s span (a literal `null`) | emitters on unresolved trees | none: these were the four W1.2 `@KnownDefect` tests of `WithChildrenFieldPreservationTest`, which pass now and lose the marker |
+| `SourceSubst` | `NewInstance.typeMultiplicityArguments`; `LambdaFunction`/`PureCollection`/`ColSpecArray` spans; `AppliedProperty`'s span (a literal `null`) | the typer ignores the multiplicity arguments and places errors by `AppliedFunction.pos` | none |
+| Left as they are | `AssociationSynthesis.synthesizeAssociationMapping`, `Compiler.resolveNames`/`resolveQuery`, `Compiler.Layer` | fresh constructions, not rebuilds | — |
+
+**A correction to the step-1 table, items 1-2.** It said a store-substituted include skipped a view's refusal of an
+embedded key that the view does not carry. Probing it showed that cannot happen:
+- A substitution's new store must include the old one (`include M[DB1->DB2]` needs `DB2` to include `DB1`), so the
+  view is the same view.
+- The included mapping is normalized itself, and its own refusal already carries through the include. Both paths were
+  refused identically before the fix.
+
+So the fix is a consistency fix with no reachable effect. Its test (`aStoreSubstitutionKeepsAnEmbeddedKeySubstituted`)
+pins that the key survives the rebuild, its store substituted, rather than a refusal. The association-injection
+rebuild is held by the guard alone: reaching it needs a multi-hop association into an embedded block.
+
+### The guard
+
+`RebuildGuardTest` (renamed from `NameResolverRebuildGuardTest`) applies the canonical-constructor rule to every listed
+rebuilder:
+- `NameResolver`;
+- `SourceSubst`;
+- `ValueSpecification.withChildren`;
+- `StoreSubstitutionRewrite`;
+- `AssociationSynthesis.withInjectedPMs`;
+- `Compiler.parseSources`/`boot`/`withoutPreludeShadows`/`normalizeWithSystem`;
+- `KnowledgeLayer`.
+
+Each entry has a line saying why it rebuilds, and the javadoc says a new rebuilder is added there. A second test
+checks that every listed method exists and rebuilds a record, so the list cannot go stale. Literal-`null` spans are held
+by behavioural tests.
+
+Follow-up, not built: the guard could notice an unlisted rebuilder by flagging a method that reads a record's
+components and constructs the same record type by a convenience constructor (the census's heuristic). It is noisy
+(about 144 sites today), so it would be a report to read, not a gate.
+
+### What moves
+
+- The ledgers: calls from outside a hook's place 0 -> 0, flags 0 -> 0, hook types unchanged; `OneEqualityLedgerTest`
+  unchanged.
+- **No verdict.** Four `@KnownDefect` tests (W1.2) become ordinary passing tests.
+- A module of several files now reports each file's unclaimed sections; nothing reads them after parsing.
+- Inlined bodies' nodes keep their spans, so error wording that prints a record's `toString` may show spans where it
+  printed `null`, as in part 1.
+- The labelled heavy run on the final commit checks the census, PCT and corpus: no movement is predicted.
+
+### Tests
+
+`RebuildersKeepEveryComponentTest` (5 tests) and the four W1.2 tests: all 8 behavioural tests fail with the product
+sources reverted and pass with the fix, and so does the guard. Green: `//core:core_tests_compiler`, `_normalizer`,
+`_platform`, `_protocol`, `_resolver`, `_root` and `_parser`.
+
+**Not in this PR (its own PR, later):** `TypeClassifier.requireTypeVariables`' leniency (§4).

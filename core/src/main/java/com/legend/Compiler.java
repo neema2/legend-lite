@@ -331,6 +331,7 @@ public final class Compiler {
         java.util.Map<String, String> sourceTexts = new java.util.LinkedHashMap<>();
         java.util.Map<String, String> seen = new java.util.HashMap<>();   // key -> source
         List<String> duplicates = new java.util.ArrayList<>();
+        List<ParsedModel.UnclaimedSection> unclaimed = new java.util.ArrayList<>();
         for (ModelSource src : sources) {
             sourceTexts.put(src.name(), src.text());
             ParsedModel unit;
@@ -344,6 +345,9 @@ public final class Compiler {
                         String.valueOf(e.getMessage()).split("\n")[0]);
                 continue;
             }
+            // a section no grammar claims, reported from every file as from one (the merge dropped them: the
+            // NameResolver drops, 2); its offsets are into its own file's text
+            unclaimed.addAll(unit.unclaimedSections());
             for (com.legend.model.PackageableElement el : unit.elements()) {
                 // FUNCTIONS overload: same FQN with different signatures is
                 // NOT a duplicate — the dedup key carries the parameter
@@ -385,7 +389,7 @@ public final class Compiler {
         }
         return new ParsedModule(
                 new ParsedModel(elements, com.legend.model.ImportScope.empty(),
-                        null, offsets, elementImports, elementSources),
+                        null, offsets, elementImports, elementSources, unclaimed, java.util.Map.of()),
                 duplicates, sourceTexts);
     }
 
@@ -478,7 +482,8 @@ public final class Compiler {
                     com.legend.builtin.SystemMetamodel.elements());
             elements.addAll(pre.elements());
             ParsedModel boot = new ParsedModel(elements, com.legend.model.ImportScope.empty(), null,
-                    pre.elementOffsets(), pre.elementImports(), pre.elementSources());
+                    pre.elementOffsets(), pre.elementImports(), pre.elementSources(), pre.unclaimedSections(),
+                    pre.elementSpans());
             ParsedModel resolved = NameResolver.resolve(boot);
             // THE PLATFORM'S OWN PURE (Phase 3b, item 1b), merged AFTER resolution as
             // a graph is (normalizeWithSystem): a prelude function with a system
@@ -522,7 +527,7 @@ public final class Compiler {
             // prepared elements enter every graph's index at that graph's gate
             Layer layer = normalizeLayer(new ParsedModel(all, resolved.imports(), resolved.source(),
                     resolved.elementOffsets(), resolved.elementImports(), resolved.elementSources(),
-                    resolved.unclaimedSections()), null);
+                    resolved.unclaimedSections(), resolved.elementSpans()), null);
             java.util.Map<com.legend.model.FunctionId, com.legend.model.FunctionDefinition> byId =
                     new java.util.LinkedHashMap<>();
             for (com.legend.model.PackageableElement el : layer.model().elements()) {
@@ -595,7 +600,7 @@ public final class Compiler {
         return kept.size() == parsed.elements().size() ? parsed
                 : new ParsedModel(kept, parsed.imports(), parsed.source(),
                         parsed.elementOffsets(), parsed.elementImports(),
-                        parsed.elementSources(), parsed.unclaimedSections());
+                        parsed.elementSources(), parsed.unclaimedSections(), parsed.elementSpans());
     }
 
     /**
@@ -650,7 +655,8 @@ public final class Compiler {
         }
         Layer user = normalizeLayer(adopted.isEmpty() ? graph
                 : new ParsedModel(own, graph.imports(), graph.source(), graph.elementOffsets(),
-                        graph.elementImports(), graph.elementSources(), graph.unclaimedSections()), walls, library);
+                        graph.elementImports(), graph.elementSources(), graph.unclaimedSections(),
+                        graph.elementSpans()), walls, library);
         NormalizedModel sys = boot.model();
         List<com.legend.model.PackageableElement> elements = new java.util.ArrayList<>(
                 user.model().elements().size() + library.size() + sys.elements().size());

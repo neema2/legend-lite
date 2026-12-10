@@ -305,8 +305,9 @@ final class AssociationSynthesis {
                         List<PropertyMapping> sub =
                                 new ArrayList<>(emb.propertyMappings());
                         sub.addAll(en.getValue());
+                        // its ~primaryKey kept (the NameResolver drops, 2)
                         pms.set(i, new PropertyMapping.Embedded(
-                                emb.propertyName(), sub));
+                                emb.propertyName(), sub, emb.primaryKey()));
                         nested = true;
                     }
                 }

@@ -479,7 +479,7 @@ public final class KnowledgeLayer {
         // per-element sources and unclaimed sections all survive
         return new ParsedModel(out, parsed.imports(), parsed.source(),
                 parsed.elementOffsets(), parsed.elementImports(),
-                parsed.elementSources(), parsed.unclaimedSections());
+                parsed.elementSources(), parsed.unclaimedSections(), parsed.elementSpans());
     }
 
     /**
