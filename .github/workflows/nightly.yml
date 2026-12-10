@@ -4,8 +4,10 @@
 # (.bazelrc's test:nightly), so the PRs that follow find them in the cache -- with Linux x86's extra lanes (the tests PRs
 # do not run) and the cloud databases. PRS NEVER READ THE NIGHT: the cache is the one link between them.
 #
-# A test on tools/ci/nightly_known_red.txt that fails is reported and does not make the night red; one that passes is
-# named ready to come off. People add and remove entries (the user, 2026-12-09: "go on and come off are both human").
+# BAZEL JUDGES (CI where Bazel judges, 2026-12-10: docs/records/ci-bazel-judges-2026-12-10/PLAN.md): every test job is
+# Bazel's exit code. The known reds are not in any of them: gates/BUILD.bazel's known-red suites run in the two
+# report-only jobs below, whose results say which passed and so can come off (a person moves the test back). A PR never
+# adds a known red (the user, 2026-12-10: "PR can never tag something as known failure"; the shrink-only guard).
 #
 # THE SHAPE (the nightly redesign, 2026-12-08). Every platform runs as the Linux PR path does: a build stage
 # (`<p>-build`), the shards that read none of it (`<p>-early`), and the shards that do (`<p>`), which here wait for the
@@ -346,12 +348,50 @@ jobs:
       step-timeout: 100
       job-timeout: 120
 
-  # THE NIGHT'S REPORT (tools/ci/night_report.py): each job's results (gates-run.yml's `failed=` and `known=` artifacts),
-  # compared with the previous night's report; written as the artifact `night-report`, which the next night reads, and
-  # as the run's summary.
+  # THE KNOWN REDS, REPORTED NEVER JUDGED (CI where Bazel judges, 2026-12-10): gates/BUILD.bazel's known-red suites, the
+  # tests known to fail until the heavy failures' fixes land (docs/records/heavy-failures-2026-12-10/ORCHESTRATE.md).
+  # Their Bazel step may fail and the job stays green (report-only: continue-on-error); their results.json tells the
+  # report which passed. After the Linux build stage, as the extra lanes are: the corpora's tests read its pieces.
+  linux-known-red:
+    needs: [when, linux-build]
+    if: ${{ !cancelled() && needs.when.outputs.run == 'true' && contains(fromJSON('["all","all-but-cloud","linux"]'), inputs.platforms || 'all') }}
+    uses: ./.github/workflows/gates-run.yml
+    secrets: inherit
+    with:
+      runs-on: ${{ inputs.linux_runner || vars.NIGHT_RUNNER_LINUX || 'ubuntu-24.04' }}
+      platform: linux
+      mode: suites
+      suites: known_red
+      nightly: true
+      report-only: true
+      max-parallel: 1
+      step-timeout: 100
+      job-timeout: 120
+
+  # the cloud's known red, with its database's credentials (gates-run.yml reads them for a key that starts `cloud_`)
+  cloud-known-red:
+    needs: [when]
+    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","cloud"]'), inputs.platforms || 'all') }}
+    uses: ./.github/workflows/gates-run.yml
+    secrets: inherit
+    with:
+      runs-on: ${{ inputs.linux_runner || vars.NIGHT_RUNNER_LINUX || 'ubuntu-24.04' }}
+      platform: linux
+      mode: suites
+      suites: cloud_bigquery_known_red
+      nightly: true
+      report-only: true
+      max-parallel: 1
+      test-jobs: 12
+      step-timeout: 100
+      job-timeout: 120
+
+  # THE NIGHT'S REPORT (tools/ci/night_report.py): each test job's results.json (gates-run.yml's `results=` artifacts,
+  # every attempt's), compared with the previous night's report; written as the artifact `night-report`, which the next
+  # night reads, and as the run's summary.
   report:
     name: nightly report
-    needs: [when, linux-build, linux-early, linux, linux-arm-build, linux-arm-early, linux-arm, macos-build, macos-early, macos, windows-build, windows-early, windows, linux-extra-early, linux-extra, cloud]
+    needs: [when, linux-build, linux-early, linux, linux-arm-build, linux-arm-early, linux-arm, macos-build, macos-early, macos, windows-build, windows-early, windows, linux-extra-early, linux-extra, cloud, linux-known-red, cloud-known-red]
     if: ${{ always() && needs.when.outputs.run == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -368,7 +408,7 @@ jobs:
       - uses: actions/download-artifact@v4
         continue-on-error: true
         with:
-          pattern: "*=*=*"
+          pattern: "results=*"
           path: ${{ runner.temp }}/results
       - name: the night's report
         env:
@@ -421,7 +461,7 @@ jobs:
   green:
     name: nightly green
     if: ${{ always() }}
-    needs: [when, linux-build, linux-early, linux, linux-arm-build, linux-arm-early, linux-arm, macos-build, macos-early, macos, windows-build, windows-early, windows, linux-extra-early, linux-extra, cloud, report, tell]
+    needs: [when, linux-build, linux-early, linux, linux-arm-build, linux-arm-early, linux-arm, macos-build, macos-early, macos, windows-build, windows-early, windows, linux-extra-early, linux-extra, cloud, linux-known-red, cloud-known-red, report, tell]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

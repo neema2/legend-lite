@@ -760,5 +760,54 @@ class BuildTest(unittest.TestCase):
         self.assertIn('"external"', tags.group(1))
 
 
+
+def suites(*labels, cloud=()):
+    """gates/BUILD.bazel's text with the two known-red suites holding these labels."""
+    def suite(name, members):
+        return ('test_suite(\n    name = "%s",\n    tags = ["manual"],\n    tests = [\n        # a dated note\n%s    ],\n)\n'
+                % (name, "".join('        "%s",\n' % m for m in members)))
+    return 'test_suite(\n    name = "lanes",\n    tests = ["//a:b"],\n)\n\n' + suite("known_red", labels) + "\n" + \
+        suite("cloud_bigquery_known_red", cloud)
+
+
+def known(base, head):
+    return shrink_only.known_red_added(lambda p: base if p == shrink_only.KNOWN_RED_FILE else None,
+                                       lambda p: head if p == shrink_only.KNOWN_RED_FILE else None)
+
+
+class KnownRedTest(unittest.TestCase):
+    """Guard 1 of CI where Bazel judges (2026-12-10): a PR never adds a known red, note or none."""
+
+    def test_unchanged_and_removed_pass(self):
+        base = suites("//a:x", "//a:y", cloud=("//c:z",))
+        self.assertEqual([], known(base, base))
+        self.assertEqual([], known(base, suites("//a:x")))
+
+    def test_an_added_known_red_fails_whatever_its_note(self):
+        failures = known(suites("//a:x"), suites("//a:x", "//a:new").replace("a dated note", "2026-12-10: a note"))
+        self.assertEqual(1, len(failures))
+        self.assertIn("//a:new is a new known red", failures[0])
+
+    def test_a_swap_fails_and_the_cloud_suite_counts(self):
+        self.assertEqual(["//c:q"], [f.split(": ")[1].split(" ")[0] for f in known(suites("//a:x"), suites(cloud=("//c:q",)))])
+
+    def test_a_member_it_cannot_read_is_refused(self):
+        failures = known(suites("//a:x"), suites("//a:x").replace('"//a:x",', '":relative",'))
+        self.assertIn("does not read", failures[0])
+
+    def test_no_suites_on_either_side_pass(self):
+        self.assertEqual([], known("test_suite(name = \"x\")\n", "test_suite(name = \"x\")\n"))
+
+    def test_the_real_file_reads(self):
+        here = os.path.dirname(os.path.realpath(__file__))
+        path = os.path.join(here, "..", "..", "gates", "BUILD.bazel")
+        if not os.path.exists(path):
+            self.skipTest("gates/BUILD.bazel is not beside this file (run from the repository)")
+        with open(path, encoding="utf-8") as f:
+            got = shrink_only.known_reds(f.read())
+        self.assertEqual(set(shrink_only.KNOWN_RED_SUITES), set(got))
+        self.assertTrue(all(got.values()))
+
+
 if __name__ == "__main__":
     unittest.main()

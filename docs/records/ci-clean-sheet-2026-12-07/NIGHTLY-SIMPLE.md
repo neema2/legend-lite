@@ -5,6 +5,13 @@ the design; built the same day. It replaces PR #174 (left a draft, to be closed 
 `NIGHTLY-DESIGN.md` that had PRs read the night. A change to how the nightly or its link to PRs works changes this page
 in the same commit.
 
+**Since 2026-12-10, Bazel judges** (`docs/records/ci-bazel-judges-2026-12-10/PLAN.md`, approved by the user: "Yes go"):
+every job's result is Bazel's exit code, with nothing read in between; Bazel's event log, read by `tools/ci/bep.py`
+into each job's `results.json`, only describes. `tools/ci/nightly_verdict.py` and the known-red list
+(`tools/ci/nightly_known_red.txt`) are gone: the known reds are test suites (`//gates:known_red`,
+`//gates:cloud_bigquery_known_red`) in no gating job, run in two report-only jobs; a PR never adds one. Points 3, 4 and
+5 below, and "The known-red list", say what is true now.
+
 Why it was rebuilt: #174 put the nightly's decisions in untested bash inside the workflow files, and four review rounds
 each found real problems there, the last a security hole (a fork's PR could have had its code built with this
 repository's cache key and published). The user: "do this correctly the first time and not commit a bunch of random
@@ -43,26 +50,30 @@ instead, so that what matters blocks before a merge.
 3. **Survives infrastructure:** Bazel's infrastructure exits (32 and 34, the remote cache unreachable; 36 to 39) are
    tried once more (`tools/ci/bazel-retry.sh`: 32 and 34 were missing, which this change's own test found); the late
    shards run however the build stage ended, and build what it did not (`!cancelled()`); a job whose Bazel ended on an
-   infrastructure exit writes no result, so it reads as a job with no result, never as green
-   (`tools/ci/nightly_verdict.py`).
-4. **Writes its report** (`tools/ci/night_report.py`): the failed tests by platform (the cloud apart), each **new
-   tonight** or **still red** against the previous night's report; each red job that named no failed test ("no
-   result", or "no test named"); each known-red entry, still failing, or passed and so **ready to come off** the list.
+   infrastructure exit is red, as Bazel's exit code says (since 2026-12-10: no verdict reads it in between).
+4. **Writes its report** (`tools/ci/night_report.py`, from each job's `results.json`, every attempt's): the failed tests
+   by platform (the cloud apart), each **new tonight** or **still red** against the previous night's report; the tests
+   that failed on an earlier attempt of a job that later passed; **every flaky test**, with how many of the last 10
+   nights it flaked; each red job that named no failed test ("no result", or "no test named", with Bazel's exit); each
+   known red, still failing, or passed (not flaky) and so **ready to come off**.
    The report is an artifact, `night-report`, which the next night reads.
 5. **Tells people, only when there is something to do** (`tools/ci/night_tell.py`). One issue, opened by the bot and
-   labelled `nightly`, is open exactly while a person has something to do: a failure not on the known-red list, a job
-   with no result, or a listed test ready to come off. Each night with something to do comments there; the first night
-   with nothing to do closes it. **New failures also go to the PRs merged since the previous night**, one comment each.
+   labelled `nightly`, is open exactly while a person has something to do: a failure, a failure on an earlier attempt, a
+   flaky test, a job with no result, or a known red ready to come off. Each night with something to do comments there;
+   the first night with nothing to do closes it. **New failures also go to the PRs merged since the previous night**,
+   one comment each.
 6. **Re-runs infrastructure failures** by the one rule every run has (`tools/ci/rerun.py`, `auto-rerun.yml`): when a
    run's first attempt failed and every failed job's log shows infrastructure trouble, its failed jobs run once more. A
    cloud job cut by its timeout is left alone (a second billed hour for the same answer). Until this change the rule
    never ran: `gh` refused to print a log holding terminal colour codes, and every failure read "log not read".
 7. **Does not publish the site.** The playground publishes after every green push to `main` (`pages.yml`).
 
-**The known-red list** (`tools/ci/nightly_known_red.txt`) stays, and only people change it (the user: "go on and come
-off are both human"). A listed test that fails keeps the night green; one that passes is named ready to come off, and
-the issue stays open until someone takes the line off. Without the list, the 13 tests failing on `main` today would make
-every night red, and red would be ignored. A PR's labelled heavy and cloud jobs judge with `main`'s list, as before.
+**The known reds** (since 2026-12-10: test suites in `gates/BUILD.bazel`, replacing `tools/ci/nightly_known_red.txt`)
+are in no gating job, so Bazel's exit code judges every job whole; two report-only jobs run them. A known red that
+passes (not flaky) is named ready to come off, and a person moves it back to its group. A PR never adds one (the user,
+2026-12-10: "PR can never tag something as known failure"; held by `tools/guards/shrink_only.py`), and no test PRs run
+is ever one (`//tools/ci:heavy_groups_test`). A transition: it ends when the heavy failures are fixed
+(`docs/records/heavy-failures-2026-12-10/ORCHESTRATE.md`).
 
 ## Trust rules (the security review)
 
@@ -83,8 +94,8 @@ every night red, and red would be ignored. A PR's labelled heavy and cloud jobs 
    at most 10 PRs; none when the previous night is unknown or over 72 hours old; one comment per PR per night (a hidden
    marker: a re-run runs the job again). A comment holds only test labels (each checked against the label pattern, in
    code spans), family names from a fixed list, and the run's link.
-5. **Fail closed:** a job with no result keeps the issue open, and a known-red entry is never named ready to come off on
-   a night where any job ended with no result.
+5. **Fail closed:** a job with no result (died, skipped, or wrote no `results.json`) keeps the issue open, and a known
+   red is never named ready to come off on a night where any job ended with no result.
 6. **GitHub's command channels:** only fixed words go to `GITHUB_OUTPUT`; a job's name is printed with any `::` broken;
    the previous report is read from its zip by name, nothing written to disk from it; matrix values reach scripts
    through the environment, never written into a script.
@@ -104,12 +115,13 @@ settings refuse anonymous writes to the cache.
 
 ## How the code is built
 
-- **Every decision is a Python function with tests** in `tools/ci`, `//tools/ci:night_test` (45 cases): the GitHub
+- **Every decision is a Python function with tests** in `tools/ci`, `//tools/ci:night_test` (51 cases): the GitHub
   client (`gh.py`: three tries for a read, one for a write, an error never parsed as an answer, jobs read 50 a page, a
-  log's redirect followed without the token), which runs are nights (`nights.py`), each job's verdict
-  (`nightly_verdict.py`), the report (`night_report.py`), telling people (`night_tell.py`), the re-run rule
-  (`rerun.py`), what a PR runs (`pr_plan.py`), Bazel's retry (`bazel-retry.sh`, with a fake `bazel`), the night's share
-  of the runners (`night_caps.py`). The runs and jobs in `tools/ci/testdata/` are real ones, trimmed to the fields read.
+  log's redirect followed without the token), which runs are nights (`nights.py`), each job's results read from Bazel's
+  event log (`bep.py`, since 2026-12-10), the report (`night_report.py`), telling people (`night_tell.py`), the re-run
+  rule (`rerun.py`), what a PR runs (`pr_plan.py`), Bazel's retry (`bazel-retry.sh`, with a fake `bazel`), the night's
+  share of the runners (`night_caps.py`). The runs and jobs in `tools/ci/testdata/` are real ones, trimmed to the fields
+  read.
 - **The workflow files only call scripts and Bazel:** no inline script of `nightly.yml` or `auto-rerun.yml` runs past
   15 lines (`//tools/guards:ci_policy_test`). `gates-run.yml`'s shared test step keeps its bash; the night's part of it
   is one `bazel build` before the tests.

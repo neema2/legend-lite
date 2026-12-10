@@ -9,13 +9,21 @@ filegroup(
     name = "scripts",
     srcs = [
         "bazel-retry.sh",
-        "flaky-report.sh",
         "lane-flags.sh",
         "net-bytes.sh",
         "repack.sh",
     ],
     visibility = ["//tools/guards:__pkg__"],
 )
+
+# THE KNOWN REDS (CI where Bazel judges, 2026-12-10): gates/BUILD.bazel's suites of the tests known to fail, groups of
+# //gates:heavy like the rest (_HEAVY_GROUPS, below), run report-only by the nightly; //tools/ci:shards_test holds that
+# none is in a gating map, a PR's or the night's (the user: "once we fix all the current heavy and move heavy to PR
+# everything should always be green")
+_KNOWN_RED_GROUPS = [
+    "known_red",
+    "cloud_bigquery_known_red",
+]
 
 # Bazel's downloader in CI: Maven Central, then Google's mirror of it (.bazelrc's `common:ci --downloader_config`)
 exports_files(["downloader.cfg"])
@@ -99,7 +107,9 @@ py_test(
            ["nightly-$(rootpath :nightly_total)"] +
            ["nightly-%s=$(rootpath :nightly_lane_%s)" % (lane, lane) for lane in _NIGHTLY_LANES] +
            ["nightly-reads:%s=$(rootpath :nightly_reads_%s)" % (job, job) for job in STAGE_PIECES] +
-           ["nightly-piece:%s=%s" % (job, ",".join(pieces)) for job, pieces in STAGE_PIECES.items()],
+           ["nightly-piece:%s=%s" % (job, ",".join(pieces)) for job, pieces in STAGE_PIECES.items()] +
+           # the known reds, never in a gating map (CI where Bazel judges, 2026-12-10)
+           ["known-red-%s=$(rootpath :group_%s)" % (g, g) for g in _KNOWN_RED_GROUPS],
     data = [
         "builds.json",
         "shards.json",
@@ -107,7 +117,7 @@ py_test(
     ] + glob(["shards-*.json"]) + [
     ] + [":lane_%s" % lane for lane in _LANES] + [":reads_%s" % job for job in STAGE_PIECES] +
            [":nightly_total"] + [":nightly_lane_%s" % lane for lane in _NIGHTLY_LANES] +
-           [":nightly_reads_%s" % job for job in STAGE_PIECES],
+           [":nightly_reads_%s" % job for job in STAGE_PIECES] + [":group_%s" % g for g in _KNOWN_RED_GROUPS],
     main = "shards_test.py",
     deps = [":shards_lib"],
 )
@@ -126,18 +136,19 @@ py_test(
 )
 
 # THE NIGHTLY'S DECISIONS (the simple nightly, 2026-12-09; docs/records/ci-clean-sheet-2026-12-07/NIGHTLY-SIMPLE.md):
-# the GitHub client, which runs are nights, each job's verdict, the night's report, telling people, the re-run rule,
-# Bazel's retry, the night's share of the runners, and what a PR runs beyond Linux x86 (its labels alone)
+# the GitHub client, which runs are nights, each job's results read from Bazel's event log (bep.py, over the event logs
+# in testdata/bep/), the night's report, telling people, the re-run rule, Bazel's retry, the night's share of the
+# runners, and what a PR runs beyond Linux x86 (its labels alone)
 py_test(
     name = "night_test",
     size = "small",
     srcs = [
+        "bep.py",
         "gh.py",
         "night_caps.py",
         "night_report.py",
         "night_tell.py",
         "night_test.py",
-        "nightly_verdict.py",
         "nights.py",
         "pr_plan.py",
         "rerun.py",
@@ -146,7 +157,7 @@ py_test(
         "bazel-retry.sh",
         "builds.json",
         "shards.json",
-    ] + glob(["shards-*.json", "testdata/*.json"]),
+    ] + glob(["shards-*.json", "testdata/*.json", "testdata/bep/*.json"]),
     imports = ["."],
     main = "night_test.py",
 )
@@ -169,7 +180,7 @@ _HEAVY_GROUPS = [
     "cloud_snowflake",
     "cloud_snowflake_ts",
     "heavy_dispatch",
-]
+] + _KNOWN_RED_GROUPS
 
 [genquery(
     name = "group_%s" % g,

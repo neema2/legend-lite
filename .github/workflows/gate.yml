@@ -187,8 +187,9 @@ jobs:
 
   # THE HEAVY GROUPS ON A PR (the label run-heavy; the user, 2026-12-09): the nightly's extra lanes
   # (tools/ci/shards-linux-nightly.json), with the cache -- a test the change does not reach answers from BuildBuddy --
-  # and judged as the nightly judges them: a target on tools/ci/nightly_known_red.txt is main's red and leaves the job
-  # green. For a change to core, the planner, a dialect or the build (AGENTS.md, the dev loop).
+  # and judged as every job is: by Bazel's exit code. Main's known reds are in none of these jobs (gates/BUILD.bazel's
+  # known-red suites; CI where Bazel judges, 2026-12-10). For a change to core, the planner, a dialect or the build
+  # (AGENTS.md, the dev loop).
   linux-heavy-early:
     needs: [plan]
     if: ${{ needs.plan.outputs.heavy == 'true' }}
@@ -200,7 +201,6 @@ jobs:
       mode: shards
       stage: early
       map: tools/ci/shards-linux-nightly.json
-      known-red: true
       step-timeout: 100
       job-timeout: 120
 
@@ -215,12 +215,11 @@ jobs:
       mode: shards
       stage: late
       map: tools/ci/shards-linux-nightly.json
-      known-red: true
       step-timeout: 100
       job-timeout: 120
 
   # THE CLOUD DATABASES ON A PR (the label run-cloud; the user, 2026-12-09): the nightly's cloud jobs, with the cache
-  # (cacheable since 2026-12-09: pct/BUILD.bazel's cloud lanes) and its known-red list. One-shot: on for one run. The repository's AWS key reaches a branch of this repository only (never a fork's PR).
+  # (cacheable since 2026-12-09: pct/BUILD.bazel's cloud lanes), judged by Bazel's exit code. One-shot: on for one run. The repository's AWS key reaches a branch of this repository only (never a fork's PR).
   cloud:
     needs: [plan]
     if: ${{ needs.plan.outputs.cloud == 'true' }}
@@ -231,7 +230,6 @@ jobs:
       platform: linux
       mode: suites
       suites: cloud_snowflake_ts,cloud_snowflake,cloud_databricks,cloud_bigquery
-      known-red: true
       max-parallel: 4
       test-jobs: 12
       step-timeout: 100

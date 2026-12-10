@@ -1,0 +1,7 @@
+{"id":{"pattern":{"pattern":["//tmp_bep_probe:reads_fresh"]}},"children":[{"targetConfigured":{"label":"//tmp_bep_probe:reads_fresh"}}],"expanded":{}}
+{"id":{"targetConfigured":{"label":"//tmp_bep_probe:reads_fresh"}},"configured":{"targetKind":"native_test rule","testSize":"MEDIUM"}}
+{"id":{"targetCompleted":{"label":"//tmp_bep_probe:reads_fresh","configuration":{"id":"25dedf00e85000fe3ddfe5561bd27001c4c3c109d0cbff18ab132e30fd14bb3b"}}},"completed":{"success":true,"outputGroup":[{"name":"default","fileSets":[{"id":"0"}]}],"tag":["medium","moderate","noflaky","nolocal"],"testTimeoutSeconds":"300","testTimeout":"300s"}}
+{"id":{"buildFinished":{}},"finished":{"finishTimeMillis":"1796891575416","exitCode":{"name":"REMOTE_ERROR","code":34},"finishTime":"2026-12-10T08:32:55.416Z"}}
+{"id":{"testSummary":{"label":"//tmp_bep_probe:reads_fresh","configuration":{"id":"25dedf00e85000fe3ddfe5561bd27001c4c3c109d0cbff18ab132e30fd14bb3b"}}},"aborted":{}}
+{"id":{"testResult":{"label":"//tmp_bep_probe:reads_fresh","run":1,"shard":1,"attempt":1,"configuration":{"id":"25dedf00e85000fe3ddfe5561bd27001c4c3c109d0cbff18ab132e30fd14bb3b"}}},"aborted":{}}
+{"id":{"buildMetrics":{}},"lastMessage":true}

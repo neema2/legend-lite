@@ -164,6 +164,15 @@ GROW_ONLY = {
 RULE = "added or raised without a dated note"
 REMOVED_RULE = "removed from a grow-only pin without a dated note naming it"
 
+# NO PR ADDS A KNOWN RED (CI where Bazel judges, 2026-12-10: docs/records/ci-bazel-judges-2026-12-10/PLAN.md, guard 1;
+# the user: "PR can never tag something as known failure"). The tests of gates/BUILD.bazel's known-red suites, by name,
+# at the merge-base and at the head: a name the head holds and the merge-base does not fails, and no note passes it --
+# stricter than a pin, so only the user adds one, by a direct push to main. A name removed (a test fixed and moved back
+# to its group) always passes; one swapped for another fails, since the new one is new.
+KNOWN_RED_FILE = "gates/BUILD.bazel"
+KNOWN_RED_SUITES = ("known_red", "cloud_bigquery_known_red")
+KNOWN_RED_RULE = 'a PR never adds a known red (the user, 2026-12-10: "PR can never tag something as known failure")'
+
 DATE = re.compile(r"\b(20\d\d-\d\d-\d\d)\b")
 
 # a register row: "file | spelling | count | STATUS" -- its identity the three other fields, its count the third
@@ -922,6 +931,7 @@ def check(read_base, read_head, since, watched=None, grow_only=None, self_check=
             failures += watched_shrinks(read_base(SELF), head_script, since, new(SELF), renamed)
         failures += own_files_moved(read_base, read_head, since, fresh)
     failures += ratchet_moves(read_base, read_head, since, fresh)
+    failures += known_red_added(read_base, read_head)
     grow_only = GROW_ONLY if grow_only is None else grow_only
     for listed, names in (WATCHED if watched is None else watched).items():
         head_source = read_head(listed)
@@ -971,6 +981,45 @@ def check(read_base, read_head, since, watched=None, grow_only=None, self_check=
                                     f" note new in this change, holding a YYYY-MM-DD, on its line or in the comment"
                                     f" above it)")
     return failures
+
+
+def known_reds(source):
+    """{suite: [label, ...]} of the known-red suites in a BUILD file's text (a suite absent is left out). A member that is
+    not a quoted absolute label is refused (Unread), never read past."""
+    out = {}
+    for name in KNOWN_RED_SUITES:
+        m = re.search(r'^test_suite\(\s*name\s*=\s*"%s"\s*,(.*?)^\)' % re.escape(name), source, re.S | re.M)
+        if not m:
+            continue
+        tests = re.search(r"\btests\s*=\s*\[(.*?)\]", m.group(1), re.S)
+        if not tests:
+            raise Unread(f"{name}: no tests list")
+        labels = []
+        for line in tests.group(1).split("\n"):
+            for item in line.split("#", 1)[0].split(","):
+                item = item.strip()
+                if not item:
+                    continue
+                label = re.fullmatch(r'"(//[A-Za-z0-9_./+-]*:[A-Za-z0-9_./+=,@~-]+)"', item)
+                if not label:
+                    raise Unread(f"{name}: a member it does not read: {item}")
+                labels.append(label.group(1))
+        out[name] = labels
+    return out
+
+
+def known_red_added(read_base, read_head):
+    """Each known red the head holds that the merge-base does not, as messages."""
+    head = read_head(KNOWN_RED_FILE)
+    if head is None:
+        return []
+    base = read_base(KNOWN_RED_FILE)
+    try:
+        head_names = {label for labels in known_reds(head).values() for label in labels}
+        base_names = {label for labels in known_reds(base).values() for label in labels} if base is not None else set()
+    except Unread as e:
+        return [f"{KNOWN_RED_FILE}: the known-red suites hold text the check does not read: {e}"]
+    return [f"{KNOWN_RED_FILE}: {label} is a new known red -- {KNOWN_RED_RULE}" for label in sorted(head_names - base_names)]
 
 
 def git(repo, *args):

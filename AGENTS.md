@@ -243,7 +243,8 @@ the end. `[ENFORCED]` means a test fails if you break it; `[CONVENTION]` means n
 - **The rulings**: `docs/decisions/` (one file each, named by a slug; an amendment is a dated "Amended" section).
 - **Data in the plan**: `docs/DATA_IN_THE_PLAN_2026_11_09.md` — data enters a database through a load and only a load.
 - **For people bringing a legend-engine project**: `docs/DIFFERENCES_FROM_LEGEND_ENGINE.md`.
-- **CI**: `docs/records/ci-clean-sheet-2026-12-07/NIGHTLY-SIMPLE.md` (the clean sheet's plan is `PLAN.md` beside it).
+- **CI**: `docs/records/ci-clean-sheet-2026-12-07/NIGHTLY-SIMPLE.md` (the clean sheet's plan is `PLAN.md` beside it);
+  how CI judges, Bazel's exit code: `docs/records/ci-bazel-judges-2026-12-10/PLAN.md`.
   **Bazel in a cloud session**: `docs/CLOUD_SESSIONS.md`.
 - **Programs**: their own plans and start pages under `docs/` and `docs/records/`; who works on what is the open pull
   requests and the `claude/...` branches. Which documents stand, which are directions, which are parked or history:
@@ -269,11 +270,14 @@ with the user's words: [the ruling](docs/decisions/dev-loop-and-landing-2026-12-
 - **Labels are one-shot:** on for one run, on the final commit, put on or taken off only when no run is in progress,
   off when it ends. `run-heavy` (`//gates:nightly_extra`) for a change to core, the planner, a dialect, exec or the
   build; `run-cloud` where a cloud database could answer differently; `run-platforms` (macOS, Windows, Linux arm64)
-  rarely. A major change takes `run-heavy` once, on its final commit, without asking. A target on
-  `tools/ci/nightly_known_red.txt` leaves a heavy or cloud job green. The by-hand tests no label runs
+  rarely. A major change takes `run-heavy` once, on its final commit, without asking. The by-hand tests no label runs
   (`//gates:heavy_dispatch`) are run by hand when the change can touch them.
-- **The nightly** runs twice a day, everything afresh on every platform, and fills the cache; PRs never read it. People
-  put entries on the known-red list and take them off.
+- **Bazel judges:** every job's result is Bazel's exit code, with nothing read in between; Bazel's event log only
+  describes (the job's summary, the night's report). Main's known reds (`//gates:known_red`, a transition until the
+  heavy failures are fixed) are in no gating job. **A PR never adds a known red** (the user, 2026-12-10), and nothing
+  PRs run is ever one: it is fixed or reverted.
+- **The nightly** runs twice a day, everything afresh on every platform, and fills the cache; PRs never read it. A flaky
+  test gets one retry everywhere, and every flaky test is reported.
 - **What judges a change** is the tests' answers and the product's SQL size pins, which only go down. SQL text staying
   the same is not a goal.
 

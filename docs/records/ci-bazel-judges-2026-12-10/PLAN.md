@@ -1,6 +1,6 @@
 # CI where Bazel judges: the plan (2026-12-10)
 
-**Status: approved by the user, 2026-12-10 ("Yes go"); being built, PR 1 first.**
+**Status: approved by the user, 2026-12-10 ("Yes go"); being built, PR 1 first (built; in its trials).**
 
 The user, 2026-12-10:
 - "How do you know the verdict is only broken one way ... and can't be wrong the other way";
@@ -150,15 +150,29 @@ Two consequences:
    attempts: an hour. Bazel has a circuit breaker (`--experimental_circuit_breaker_strategy=failure`); it is measured
    before anyone adopts it, outside this plan.
 
-**Not confirmed, and settled by the probes of section 9:**
-- whether the two fallback flags avoid exit 34 on every path (only the lookup path is confirmed);
-- what the event log holds after a runner is killed (inferred: whatever was flushed, with no "build finished" event).
+**Probed, 2026-12-10** (Bazel 9.2.0, a throwaway package; the logs are `tools/ci/testdata/bep/`):
+- **An unreachable cache at the start** (`--remote_cache=grpc://127.0.0.1:1`): exit 34, "Failed to query remote
+  execution capabilities" (`dead_cache.json`). With the two fallback flags, the same run passes, exit 0, and its event
+  log names every test (`dead_cache_fallback.json`).
+- **The event-log file must not convert its paths.** By default Bazel uploads the files the log names to the remote
+  cache so that it can write their remote addresses; with the cache dead, that upload fails and Bazel exits 38
+  (`PUBLISH_ERROR`) with every test passed. `--build_event_json_file_upload_mode=fully_async` avoids the 38 but loses
+  the log's last events, the build-finished one with them. So every test step writes the file with
+  `--nobuild_event_json_file_path_conversion`: the log then names local paths, reads nothing from the cache, and is
+  always whole.
+
+**Not confirmed:**
+- whether the fallback flags avoid exit 34 on every path (the start and the lookups are confirmed);
+- what the event log holds after a runner is killed (inferred: whatever was flushed, with no "build finished" event;
+  `bep.py` reads it as far as it goes and marks it incomplete, tested on a log cut mid-line).
 
 ## 6. The design
 
 ### 6.1 Gating: Bazel's exit code
 - Every test step runs `bazel test ...` and exits with Bazel's code. On every job: PR lanes, labelled heavy and cloud,
   the nightly.
+- **Every test step runs with `--keep_going`,** so one test that fails to build never hides the rest: Bazel builds and
+  runs all it can, reports every failure, and still exits non-zero.
 - **Deleted:** `tools/ci/nightly_verdict.py`, and the `known-red` input of `gates-run.yml` with its fetch of main's
   list.
 - **Kept until PR 3:** the `nothing_here` exit-4 check. Its cause (macOS and Windows shards holding only browser
@@ -176,11 +190,16 @@ Two consequences:
   `continue-on-error`, GitHub's own way of saying a step's failure does not fail the job. Their `results.json` says
   which known reds PASSED (not FLAKY): "ready to come off".
 - **Guard 1, no PR adds a known red (ruling 1):** the known-red suites' members only shrink in a PR, checked against
-  `main` by the "guard pins shrink only" job (`tools/guards/shrink_only.py`). The migration PR counts the old list's 9
-  entries against the suites' 8 tests, so it passes. After it, only the user adds one, by a direct push.
-- **Guard 2, nothing PRs run is known red (ruling 2):** a `genquery` of `tests(//gates:known_red) intersect
-  tests(//gates:lanes)` is empty, held by `//tools/ci:heavy_groups_test` beside its check that each heavy test is in
-  exactly one group. An ordinary Bazel test, not a CI step.
+  `main` by the "guard pins shrink only" job (`tools/guards/shrink_only.py`). A PR is checked by the merge-base's copy
+  of the check, so no PR can weaken it, and the guard binds from the first PR after the one that adds it. That PR moves
+  main's list into the suites and adds nothing: of the list's 9 entries, 7 become suite members,
+  `//pct:pct_channel_b_bigquery` narrows to its one red test, and the arm64 ledger becomes a constraint. Run on its own
+  against `main`, the guard names all 8 as new, as it should (main has no suites). After it, only the user adds one, by
+  a direct push.
+- **Guard 2, nothing a gating job runs is known red (ruling 2):** `//tools/ci:shards_test` checks that no test of
+  either known-red suite is in the PR map's total or the night's, which it already reads (each suite's tests come to it
+  as a `genquery`). An ordinary Bazel test, not a CI step. (Built first as a `genquery` over `//gates:lanes` in
+  `heavy_groups_test`; that added a dependency path its own check on the generators' pieces rightly refused.)
 - **A platform-only failure** of a test PRs run cannot be known red by guard 2. It is a fix or a revert.
   - **The one case today**, the arm64 stdDev ledger of `//pct:pct_channel_b_lite_postgres_standard`, gets a dated "not
     on arm64" constraint (`target_compatible_with`) for the transition.
@@ -194,8 +213,10 @@ Two consequences:
 
 ### 6.3 Reporting: Bazel's event log
 - Every Bazel step writes `--build_event_json_file`.
-- **One small reader,** `tools/ci/bep.py`, turns it into the job's `results.json`: Bazel's exit code and failure
-  category, each test's status (passed, failed, flaky, timed out, not built, analysis failed), each test's duration.
+- **One small reader,** `tools/ci/bep.py`, turns it into the job's `results.json`: Bazel's exit code, whether the log
+  is complete, each test's status (passed, failed, flaky, timed out, not built, analysis failed, no result), attempts
+  and run time. It writes `results.json` whatever it finds: with no log at all (Bazel never started), the file says
+  so, incomplete with no exit code. (The event log has no failure category: `failureDetail` was empty in every probe.)
 - **The upload:** under a name that carries the run's attempt, so a rerun's upload never collides with the first's.
 - **Who reads it:**
   - the job's summary: its failed tests, and every FLAKY one (ruling 3);
@@ -329,9 +350,10 @@ Two consequences:
 | | `test:nightly --flaky_test_attempts=2` | 1 |
 | `tools/ci/bep.py` (new), with its test | the event log to `results.json` | 1 |
 | `tools/ci/night_report.py` | reads `results.json` of every attempt; flaky tests with their recent nights; a skipped test job is "no result" | 1 |
-| `tools/ci/rerun.py` | the rule from `results.json` and GitHub's job results; no regexes | 2 |
+| `tools/ci/rerun.py` | the deleted verdict's own message no longer read as infrastructure | 1 |
+| | the rule from `results.json` and GitHub's job results; no regexes | 2 |
 | `gates/BUILD.bazel` | the known-red suites; their tests out of their groups; `cloud_bigquery` names its four passing channel B tests | 1 |
-| `tools/ci/BUILD.bazel`, `tools/ci/heavy_groups_test.py` | the known-red suites as groups; guard 2 by `genquery` | 1 |
+| `tools/ci/BUILD.bazel`, `tools/ci/shards_test.py` | the known-red suites as groups; guard 2 in `shards_test` | 1 |
 | the night's map (`tools/ci/shards-linux-nightly.json`) | repacked without the known reds | 1 |
 | `tools/ci/shards.py`, `tools/ci/repack.sh`, the maps | each test only in its compatible platforms' maps | 3 |
 | | the heavy correctness groups into the PR map | 5 |
