@@ -5,6 +5,8 @@
 # leaves. Measured with the walk closed (-Dlegend.walk.allowed=none): a body the walk would have run is an ERROR
 # row, so none hides. A run's own identifiers (a Trino query's id, an execution's trace id) never enter a row.
 # Tab-separated; a line starting with # is a comment.
+# A row's lane may name the one processor it holds on, <lane>@x86_64 (2026-12-10, C1; ChannelBLedger.CPUS, a closed
+# list): such a row holds on that processor alone.
 # 2026-11-19, A3 of the compatibility program, piece 2 (the user's word, 2026-11-19: "approved: push both A3 branches
 # and make piece 2's moves"): indexOf is Pure's in the core, 0-based, -1 on a miss (S134); indexOf::testSimple,
 # testFromIndex and indexof::testIndexOfOneElement pass and left every lane (30 rows; the 6 on bigquery, snowflake and
