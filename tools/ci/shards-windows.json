@@ -403,7 +403,7 @@
   },
   {
    "key": "shard-03",
-   "title": "shard-03: core 14, pct_channel_b 4, pct_postgres 3, parser_equivalence 1, pct_duckdb 1, pct_h2 1, sdlc 1",
+   "title": "shard-03: core 16, pct_channel_b 4, pct_postgres 3, sdlc 2, parser_equivalence 1, pct_duckdb 1, pct_h2 1",
    "stage": "early",
    "noc": true,
    "est_s": 463,
@@ -412,10 +412,10 @@
     "core": 16,
     "pct_channel_b": 4,
     "pct_postgres": 3,
+    "sdlc": 2,
     "parser_equivalence": 1,
     "pct_duckdb": 1,
-    "pct_h2": 1,
-    "sdlc": 1
+    "pct_h2": 1
    },
    "targets": [
     "//compatibility/test-runner:tests_integration_sqlite",
@@ -441,6 +441,7 @@
     "//pct:pct_route_print_test",
     "//scripts/corpus:tools_build_test",
     "//sdlc-server:git_repository_test",
+    "//sdlc-server:released_versions_test",
     "//test-runner:equality_positions_pin_test",
     "//test-runner:runner_tests_catalogpreload",
     "//test-runner:runner_tests_integration",
@@ -890,7 +891,7 @@
   },
   {
    "key": "shard-15",
-   "title": "shard-15: datacube 34, ui 6, checks 3",
+   "title": "shard-15: datacube 36, ui 9, checks 3",
    "stage": "late",
    "noc": false,
    "est_s": 335,
@@ -900,7 +901,7 @@
    ],
    "lanes": {
     "datacube": 36,
-    "ui": 8,
+    "ui": 9,
     "checks": 3
    },
    "targets": [
@@ -937,6 +938,7 @@
     "//datacube:wasm_differential_test",
     "//datacube:window_columns_test",
     "//docs:update_generated_1_test",
+    "//engine-client:deephaven_rows_test",
     "//engine-client:deephaven_session_test",
     "//engine-client:duckdb_live_test",
     "//engine-client:snap_test",
@@ -1669,7 +1671,8 @@
    "//sdlc-client:server_test",
    "//sdlc-client:wasm_test",
    "//sdlc-server:core_grammar_test",
-   "//sdlc-server:git_repository_test"
+   "//sdlc-server:git_repository_test",
+   "//sdlc-server:released_versions_test"
   ],
   "stress": [
    "//compatibility/test-runner:stress_suites",
@@ -1677,6 +1680,7 @@
   ],
   "ui": [
    "//engine-client:arrow_ipc_test",
+   "//engine-client:deephaven_rows_test",
    "//engine-client:engine_module_test",
    "//engine-client:lite_api_server_test",
    "//engine-client:model_data_test",
@@ -1750,8 +1754,10 @@
   "//datacube:runtime_connections_test",
   "//datacube:verify_live_desk_test",
   "//engine-client:deephaven_held_test",
+  "//engine-client:deephaven_rows_test",
   "//engine-client:deephaven_session_test",
   "//engine-client:duckdb_live_test",
+  "//sdlc-server:released_versions_test",
   "//tools/guards:classpath_test"
  ]
 }

@@ -737,6 +737,8 @@ test_suite(
     tests = [
         ":arrow_ipc_test",
         ":deephaven_held_test",
+        # found in no lane by CI's lane guard on PR #204 (2026-12-10, main 8348b1f9 merged into the Deephaven branch)
+        ":deephaven_rows_test",
         ":deephaven_session_test",
         ":duckdb_live_test",
         # the engine module, opt-in (K2), and lite API v1's server binding: found in no lane by CI's lane guard on PR #118
