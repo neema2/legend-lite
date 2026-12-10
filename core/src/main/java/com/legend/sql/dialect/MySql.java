@@ -324,9 +324,9 @@ public class MySql extends MariaDb {
      *  DECIMAL, as MariaDB delivers it. */
     @Override
     protected String hugeIntLiteral(java.math.BigDecimal v) {
-        // 39 digits: a Pure Integer runs to 2^127 (170141183460469231731687303715884105727), which DECIMAL(38,0) clipped
-        // to 10^38 - 1 (measured on MySQL 8.4, 2026-12-10: the heavy-failures follow-up to C3)
-        return "CAST(" + v.toPlainString() + " AS DECIMAL(39,0))";
+        // HUGEINT's own type, 39 digits: a Pure Integer runs to 2^127 - 1 (170141183460469231731687303715884105727),
+        // which the DECIMAL(38,0) written here clipped to 10^38 - 1 (measured on MySQL 8.4, 2026-12-10, PR #197)
+        return "CAST(" + v.toPlainString() + " AS " + scalarTypeName(com.legend.sql.SqlType.Scalar.HUGEINT) + ")";
     }
 
     /** YEAR() answers in MySQL's own YEAR type here, which the driver reads as a date (measured 2026-10-11: testYear's

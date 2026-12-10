@@ -1410,6 +1410,8 @@ junit_test(
         "@embedded_mongodb//:mongodb/MONGODB_ROOT",
         "@embedded_mysql//:mysql",
         "@embedded_mysql//:mysql/MYSQL_ROOT",
+        "@embedded_postgres//:pg/PG_ROOT",
+        "@embedded_postgres//:postgres",
         "@embedded_trino//:trino",
         "@embedded_trino//:trino/TRINO_ROOT",
     ],
@@ -1418,6 +1420,8 @@ junit_test(
         "-Dembedded.mariadb.root=$(rlocationpath @embedded_mariadb//:mariadb/MARIADB_ROOT)",
         "-Dembedded.mongodb.root=$(rlocationpath @embedded_mongodb//:mongodb/MONGODB_ROOT)",
         "-Dembedded.mysql.root=$(rlocationpath @embedded_mysql//:mysql/MYSQL_ROOT)",
+        # the 39-digit Integer's Postgres leg (2026-12-10, PR #197's audit: RootNumericTypes casts a root HUGEINT)
+        "-Dembedded.postgres.root=$(rlocationpath @embedded_postgres//:pg/PG_ROOT)",
         "-Dembedded.trino.root=$(rlocationpath @embedded_trino//:trino/TRINO_ROOT)",
     ],
     select = ["--select-class=com.legend.exec.DataSourceServersTest"],

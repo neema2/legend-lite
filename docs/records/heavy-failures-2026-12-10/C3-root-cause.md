@@ -117,8 +117,9 @@ order). It touches the core's lowering (`SideOrdinal`), so it takes `run-heavy` 
     that text; MySQL already answers SQL NULL and compares `'null'` with the JSON string "null", so it is read as is.
     A Decimal list, and a HUGEINT one, is written as the literal's rows instead, because the `DECIMAL(38,18)` and
     `DECIMAL(38,0)` columns would clip a wider value (measured on both servers, the landing audits). On MySQL a
-    HUGEINT literal is itself written `CAST(v AS DECIMAL(38,0))`, which clips an integer in [10^38, 2^127) on main
-    too: a separate defect, put to the user;
+    HUGEINT literal was itself written `CAST(v AS DECIMAL(38,0))`, which clipped an integer in [10^38, 2^127) on main
+    too: a separate defect, put to the user and fixed by PR #197 (HUGEINT is `DECIMAL(39,0)` on MariaDB and MySQL,
+    `NUMERIC(39)` on H2 and Postgres). That PR found a wider MySQL defect, recorded below under "Open";
   - `UNNEST ... WITH ORDINALITY` with rows wrapped, its marker form: Trino;
   - `json_each`'s key + 1: SQLite;
   - `ARRAY JOIN __l AS value, arrayEnumerate(__l) AS __ord`, with the list written once: ClickHouse;
@@ -184,3 +185,13 @@ Python host move with it (`PlanVersionsAgreeTest`).
 
 Where the plan defines no order, arrival is the honest answer. Where Pure does define one, each case needs its own
 look.
+
+## 7. Open: MySQL's ordered array rounds a wide number to a double (found by PR #197, 2026-12-10)
+
+MySQL builds an ordered or distinct array (`MySql.arrayAgg`) as `GROUP_CONCAT` text of `JSON_ARRAY(v)`, then reads it back with `CAST(... AS JSON)`. MySQL's JSON text parser makes a double of any integer past uint64 and of every decimal literal. Measured on 8.4.11:
+- `CAST('[170141183460469231731687303715884105727, 0.12345678901234567890123]' AS JSON)` answers `[1.7014118346046935e38, 0.12345678901234568]`;
+- `JSON_ARRAY(CAST(v AS DECIMAL(39,0)))` keeps the value exact.
+
+So on MySQL, `map`, `sort`, `reverse` and a let-bound `map` over a list that holds an Integer past 2^64, or a Decimal of more than 17 significant digits, answer a rounded double. For example, `[1, 2^127 - 1]->sort()` answers `[1, 170141183460469350000000000000000000000]`. This is a silent wrong value. It predates PR #197; MariaDB is unaffected, because its JSON is text.
+
+The fix is not one line. `arrayAgg` is an aggregate piece with no element type. An exact form needs either an ordered `JSON_ARRAYAGG` (MySQL takes no ORDER BY inside it; the window form is ordered, measured, but changes the aggregate's shape) or the element type threaded through so the value is written as a string and cast back. It was put to the user through the orchestrator on 2026-12-10 and is not started until a ruling. `DataSourceServersTest#aThirtyNineDigitIntegerIsExactOnMariaDbMySqlH2AndPostgres` leaves MySQL's computed list unasserted for this reason.

@@ -17,7 +17,7 @@ import java.util.Set;
  * own until something narrows it. Opaque to the translator, which carries it in {@code Tx.detail()}.
  *
  * <p>IQ island, 2026-10-14 (review 5's B1): {@code loose}, a value the database may compute wider than 64 bits -- a host
- * variable's (its value written as a literal, which lite's lowering widens near 2^63, a HUGEINT on DuckDB, a NUMERIC(38)
+ * variable's (its value written as a literal, which lite's lowering widens near 2^63, a HUGEINT on DuckDB, a NUMERIC(39)
  * on Postgres), and anything computed from one; a constant there is too ({@link #wider}) -- so that a BIGINT result
  * over it is checked by the island, not left to the database's own 64-bit overflow, which never comes.
  */
