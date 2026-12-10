@@ -1,7 +1,8 @@
 # CI where Bazel judges: the plan (2026-12-10)
 
 **Status: approved by the user, 2026-12-10 ("Yes go"); being built in section 10's order. PR 1 is #188, PR 1b (Bazel
-9.3.3) #199, PR 2 #206 (section 6.4's "As built"), PR 3 #208 (section 6.6's "As built", and what was not built).**
+9.3.3) #199, PR 2 #206 (section 6.4's "As built"), PR 3 #208 (section 6.6's "As built", and what was not built), PR 4
+#210 (section 6.7's "As built").**
 
 The user, 2026-12-10:
 - "How do you know the verdict is only broken one way ... and can't be wrong the other way";
@@ -369,6 +370,40 @@ failed runs since 2026-11, and so what `tools/ci/rerun.py` reads:
   because they measured faster without it (2026-12-07).
 - **The diagnostics** (network bytes, the CPU line, `du -sh`) are deleted. BuildBuddy's page for each invocation shows
   timings and bytes.
+
+**As built (PR 4, 2026-12-10):**
+- **The download cache: measured, then deleted.** The product job, Linux x86, from the same warm remote cache both ways
+  (its 1,514 actions all remote cache hits or internal), its step times from GitHub's job results and Bazel's own from
+  its log. With the cache: the 18 such product jobs of the last 22 green `gate.yml` runs on `main` (48444555363 to
+  48665032576; the other 4 built 8 to 12 actions on the runner). Without: #210's own run.
+
+  | | with the cache: 18 runs, median (range) | without: run 48669538664, job 149591737844 |
+  |---|---|---|
+  | the restore (1,192 MB each time) | 9 s (8 to 14) | none |
+  | the product build step | 67.5 s (51 to 93) | 63 s |
+  | its Bazel analysis, where the downloads are fetched | 38.5 s (22.1 to 59.5) | 39.9 s |
+  | Bazel's elapsed time | 66.3 s (50.1 to 91.7) | 62.9 s |
+  | the job | 90.5 s (76 to 116) | 73 s |
+
+  BuildBuddy's remote downloader alone fetched the downloads in the analysis's usual time, and the restore's 9 s went
+  with the cache, so the cache was deleted: the restore, the save and the pins' hash in `gates-run.yml`, and the
+  restores that read it in `pages.yml` and `engine-verdict.yml`.
+- **`pages.yml`'s build** (with the cache, 22 green runs, 48457828291 to 48666334296: the restore 11 s, 7 to 20; the
+  build step 58 s, 44 to 98; its analysis 37.9 s) is not measured without it: it runs only after a push to `main` or by
+  a dispatch, which deploys. What it fetches is a part of the product job's (`//:sites` is `//site:dist`, with the same
+  flags), and the product job fetched all of it as fast without the cache. It had the cache but not BuildBuddy's remote
+  downloader, so it now writes the downloader's two lines as `gates-run.yml` does. Its first run after the merge is the
+  measurement.
+- **`engine-verdict.yml`** (by hand, no BuildBuddy) restored the same cache, which nobody saves any more: the restore is
+  deleted and its jobs fetch the downloads themselves. Being changed, its checkouts keep no credential, and
+  `.github/zizmor.yml`'s exception for them ("until it is next changed") is gone.
+- **macOS, Windows and Linux arm64** lose the product job's cache too (the nightly's build stage; with it, the night
+  48574020044's restores took 8 to 17 s); their first night without it is their measurement.
+- **The guard:** `//tools/guards:ci_policy_test`'s rule 3, the downloads cache keyed by every pin, became: no workflow
+  caches Bazel's downloads (a path under `bazel-repo`) with `actions/cache`; a cache brought back is a decision, made
+  with its measurement. Every job's cache of the Bazel binary (bazelisk's, keyed by `.bazelversion`) stays.
+- **The diagnostics:** `tools/ci/net-bytes.sh` and its three steps, the runner's CPU line and the product job's `du -sh`
+  of the downloads folder are gone. (`pages.yml`'s `du -sh` of the site it publishes is not one of them, and stays.)
 
 ### 6.8 Heavy correctness on every PR (after the heavy failures are fixed)
 - **Measured 2026-12-10, from the night 48448374297 and #178's labelled run:**
