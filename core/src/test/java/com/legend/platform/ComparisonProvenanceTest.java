@@ -92,4 +92,39 @@ class ComparisonProvenanceTest {
         assertNull(c.writtenIn(), q);
         assertTrue(c.theQuerysOwn(), q);
     }
+
+    /** A mapped class, for a query the store resolver (phase H) rewrites. */
+    private static final String STORED = """
+            Class m::Person { name: String[1]; age: Integer[1]; }
+            function m::isThirty(a: Integer[1]): Boolean[1] { $a == 30 }
+            ###Relational
+            Database s::DB ( Table T (NAME VARCHAR(50), AGE INTEGER) )
+            ###Mapping
+            Mapping m::M ( *m::Person: Relational { ~mainTable [s::DB] T
+              name: T.NAME, age: T.AGE } )
+            ###Runtime
+            Runtime m::RT { mappings: [m::M]; }
+            """;
+
+    @Test
+    @DisplayName("a body's comparison still names its function once the store resolver has rewritten the query (phase H)")
+    void provenanceSurvivesTheStoreResolver() {
+        // every rebuild of the call after it is marked (the inliner's substitutions, the store resolver's rewrite onto
+        // the table's columns) goes through TypedNativeCall's with/withChildren/calling/asWritten/withInfo, which carry
+        // writtenIn; a rebuild by a narrower constructor would drop it, and only this sees that past the inliner
+        var ctx = Compiler.compileModel(STORED);
+        var specs = new SpecCompiler(ctx);
+        List<TypedSpec> body = specs.typeQueryBodyMarked(com.legend.compiler.NameResolver.resolveQuery(
+                com.legend.testing.Own.spec("m::Person.all()->filter(p|m::isThirty($p.age))->project(~[name: p|$p.name])"
+                        + "->from(m::RT)")));
+        body = new UserCallInliner(specs).inlineBody(body);
+        body = new com.legend.resolver.StoreResolver(ctx, specs).resolve(body, null);
+        List<TypedNativeCall> found = new ArrayList<>();
+        body.forEach(s -> collect(s, found));
+        assertEquals(1, found.size(), String.valueOf(found));
+        TypedNativeCall c = found.get(0);
+        assertNotNull(c.pos(), "a body's comparison keeps its position past phase H");
+        assertEquals("m::isThirty", c.writtenIn());
+        assertFalse(c.theQuerysOwn());
+    }
 }
