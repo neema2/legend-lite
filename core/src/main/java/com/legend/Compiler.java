@@ -252,8 +252,8 @@ public final class Compiler {
     }
 
     /** {@link #buildModel}, an element's error decorated with where the element starts ({@code ParsedModel.position}:
-     *  read on the model as given, where every element the failure can name is -- the driver is where the source
-     *  meets the failure). */
+     *  read on the model as given, where the elements written in it are -- the driver is where the source meets the
+     *  failure). */
     private static ModelContext buildPositioned(ParsedModel parsed) {
         try {
             return buildModel(parsed);
@@ -389,7 +389,9 @@ public final class Compiler {
         }
         return new ParsedModule(
                 new ParsedModel(elements, com.legend.model.ImportScope.empty(),
-                        null, offsets, elementImports, elementSources, unclaimed, java.util.Map.of()),
+                        null, offsets, elementImports, elementSources, unclaimed,
+                        // no spans: a model parsed from text has offsets into its text, never both
+                        java.util.Map.of()),
                 duplicates, sourceTexts);
     }
 

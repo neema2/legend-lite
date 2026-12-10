@@ -126,18 +126,40 @@ So a whole-core canonical rule would refuse legitimate fresh construction, and t
 - An `extends` across a substituted include (`MappingClosures:224-226`, `MappingPrePass.flattenExtends`) merges a
   parent's embedded block into a child set that may be rooted on its own view.
 
-On those paths a dropped key never reached the view's frame, so an embedded key that a view does not carry could
-compile where the same mapping written plainly is refused "is read under view". The fix refuses it the same way on
-every path. That is a consistency fix, refusing where it accepted. The step-1 table's first form and its first
-correction both claimed too much: neither "cannot happen" (lite enforces no "the new store includes the old" rule;
-`ModelIntegrity:386-391` checks only that both sides name a store) nor a measured move.
+On those paths a dropped key never reached the view's frame. So an embedded key that a view does not carry compiled,
+and answered, where the same mapping written plainly is refused "is read under view". **The fix refuses it on every
+path: a verdict moves, from an answer to a refusal.** It is consistent with the plain path, but it is a move: lite
+enforces no "the new store includes the old" rule (`ModelIntegrity:386-391` checks only that both sides name a
+store), so the step-1 table's first correction ("cannot happen") was wrong.
 
-Measured:
-- Through a substituted include (`include M[DB1->DB2]`) and through a shadowed store name under an import, the old
-  code ALREADY refused both probes identically to the plain path. The included mapping's own normalization, or the
-  set as declared, refused first.
-- No input in the repository has a view-rooted embedded `~primaryKey`.
-- So no verdict moved in any input tried. The labelled heavy run checks the corpus.
+**Proven on the `extends` path** (the probe, kept in the record's scratch and not committed until the user rules):
+- The parent set `*v::P[parent]` is over table `[db1]T`, with `firm ( ~primaryKey([db1]T.fid) name: [db1]T.fname )`.
+- It reaches `v::m2` through `include v::m1[v::db1->v::db2]`.
+- The child `*v::Q[child] extends [parent]` is rooted on `[db2]V`, a view of `T` that carries `id` and `fname` and not
+  `fid`.
+- `|v::Q.all()->project(~[id: p|$p.id, name: p|$p.firm.name])`: **on main, answered `[[1, Acme]]`; with this PR,
+  refused** "'v::m2' failed to normalize this class: column 'T.fid' is read under view 'V', which declares no column
+  carrying it".
+
+Not moving on the two other probes:
+- a substituted include of a view-rooted set: the included mapping's own normalization refuses first;
+- a shadowed store name under an import: it was refused before and after.
+
+The import-shadowing rewrite (`qualifyStoreRefs`) can still flip a mapping where nothing else refuses first. The
+association-injection path has the same shape.
+
+**No input in the repository or the pinned upstream sources reaches it.**
+- Every embedded block's key in the repo is over a table: corpus `02-embedded-nested`, `12-embedded` and
+  `03-embedded-otherwise`, `repro/otherwise`, stress 56 and 82.
+- The pinned legend-engine and legend-pure embedded keys have no view on those sets and no include.
+
+Whether legend-engine refuses or answers this shape is not known: there is no register row for the "is read under
+view" refusal, a gap that predates this PR, which widens where the refusal applies. **This goes to the user before
+landing.**
+
+A side effect, no output change: `collectDatabases` (`StoreSubstitutionRewrite:212`) runs the same rewrite with a
+recording map, so it now also records the stores an embedded key names. `qualifyStoreRefs` may therefore fire where the
+only shadowed short name is in an embedded key; nothing reads a key's database after that.
 
 The test `aStoreSubstitutionKeepsAnEmbeddedKeySubstituted` pins the rebuild itself (the key survives, its store
 substituted). The association-injection rebuild is held by the guard alone: reaching it needs a multi-hop association
@@ -160,9 +182,14 @@ checks that every listed method exists and rebuilds a record, so the list cannot
 by behavioural tests.
 
 More rebuilders with the same shape, found by the audit and **not listed or fixed here** (follow-ups):
-- `AlphaRename.apply` (`:41-50`): `AppliedProperty`, `PureCollection`, `ColSpecArray`, `ColSpec` and `LambdaFunction`
-  by convenience constructors. It runs before `SourceSubst` on every inlined body (`Overloads:406-411`), so inlined
-  bodies still lose those spans there.
+- `AlphaRename.apply` (`:29-50`) uses convenience constructors:
+  - `ColSpec`'s 5-argument one, which drops `qualified` (recomputed), `colType`, `colTypeMult` and the annotations;
+  - `AppliedProperty`, which drops `pos` and `ownerClass`;
+  - `PureCollection`, `ColSpecArray`, `LambdaFunction` and `Variable`, which drop their spans.
+
+  It runs before `SourceSubst` on every inlined body (`Overloads:406-411`), so inlined bodies still lose those there.
+- An `Otherwise` embedded block's key: `MappingFromProtocol:700-708` drops it, and the model record has no component
+  for it, so the fix covers `Embedded` only.
 - `StaticFold.fold` (`:150-155`) and `ColumnHygiene.rename` (`:229-232`), the same shape.
 
 Nothing reads those components after typing today.
@@ -178,10 +205,12 @@ components and constructs the same record type by a convenience constructor (the
 
 ### What moves
 
-- The ledgers: calls from outside a hook's place 0 -> 0, flags 0 -> 0, hook types unchanged; `OneEqualityLedgerTest`
-  unchanged.
-- **No verdict moved in any input tried.** On paths through the store rewrite (above), a view-rooted embedded key
-  that the view does not carry is now refused as the plain path refuses it. No repository input has one.
+- The ledgers: calls from outside a hook's place 0 -> 0, flags 0 -> 0, hook types unchanged (the diff adds or removes
+  no hook type, call site, door, presenter or seam: it touches rebuild code in compiler, normalizer and protocol.spec,
+  and tests). `OneEqualityLedgerTest` unchanged (lines 13,857, clean ceiling 1,500, doors 314).
+- **One verdict moves, on a constructed input:** an embedded key that a view does not carry, reached through `extends`
+  across a substituted include, answered before and is refused now (above). No repository or pinned upstream input
+  reaches it. It goes to the user before landing.
 - Four `@KnownDefect` tests (W1.2) become ordinary passing tests. Their gate log (2026-09-29) said `ColSpec`'s
   non-position fields "need an owner ruling". They are kept here by `withChildren`'s own contract ("every field that is
   not a child survives", `WithChildrenFieldPreservationTest`), and that is brought to the user.
@@ -194,7 +223,9 @@ components and constructs the same record type by a convenience constructor (the
 ### Tests
 
 The behavioural tests:
-- `RebuildersKeepEveryComponentTest` (5 tests);
+- `RebuildersKeepEveryComponentTest` (4 tests) and `SectionGrammarRegistryTest.aModuleOfSeveralFilesReportsAFilesUnclaimedSection`
+  (moved there, a platform parser test, after the first CI run: the parser-equivalence census refuses an
+  unknown-section snippet outside the platform parser tests);
 - the four W1.2 tests;
 - `SourceSubstTest.inliningLetsKeepsTheLambdasSpan`.
 

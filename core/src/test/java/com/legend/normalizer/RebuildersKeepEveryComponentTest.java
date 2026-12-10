@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 /**
  * The rebuilders outside the name resolver keep every component (the NameResolver drops, 2, 2026-12-10).
  * RebuildGuardTest holds their constructor calls; these hold what no bytecode check sees (a literal {@code null} span
- * in a canonical call) and each rebuild's behaviour (a substituted embedded key, a module's unclaimed sections).
+ * in a canonical call) and each rebuild's behaviour (a substituted embedded key).
  */
 class RebuildersKeepEveryComponentTest {
 
@@ -63,25 +63,14 @@ class RebuildersKeepEveryComponentTest {
         assertEquals(AT, ((ColSpecArray) subst(new ColSpecArray(List.of(cs), AT))).pos());
     }
 
-    // ---- Compiler.parseSources: a module of several files ----
-
-    /** A section no grammar claims, in one file of several, is reported by the module (the merge dropped them). */
-    @Test
-    void aModuleReportsAFilesUnclaimedSection() {
-        var module = com.legend.Compiler.parseSources(List.of(
-                new com.legend.Compiler.ModelSource("a.pure", "###Pure\nClass my::A {}\n"),
-                new com.legend.Compiler.ModelSource("b.pure", "###Pure\nClass my::B {}\n###NoSuchSection\nwhatever\n")),
-                null, com.legend.testing.Platform.SUITE);
-        assertEquals(List.of("NoSuchSection"),
-                module.model().unclaimedSections().stream().map(u -> u.name()).toList());
-    }
+    // (Compiler.parseSources' module unclaimed sections: SectionGrammarRegistryTest, a platform parser test)
 
     // ---- StoreSubstitutionRewrite: an included mapping with its stores substituted ----
 
-    /** An embedded block's {@code ~primaryKey} survives a store-substituting include, its store substituted with the
-     *  rest: the two-argument rebuild dropped it. (No answer moved: the key is read after this only by a view's
-     *  frame, and a substitution's new store includes the old, so a key the included mapping's own normalization
-     *  accepts is accepted here too.) */
+    /** An embedded block's {@code ~primaryKey} survives the store rewrite, its store substituted with the rest: the
+     *  two-argument rebuild dropped it. Its one reader after this is a view's frame (ViewRelation.pmThroughFrame), so
+     *  on a path through this rewrite a key a view does not carry is now refused as the plain path refuses it (the
+     *  record, nameresolver-drops.md section 6). */
     @Test
     void aStoreSubstitutionKeepsAnEmbeddedKeySubstituted() {
         var emb = new com.legend.model.PropertyMapping.Embedded("firm",

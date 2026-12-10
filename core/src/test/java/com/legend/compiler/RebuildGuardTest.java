@@ -19,8 +19,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * THE REBUILDERS KEEP EVERY COMPONENT (the NameResolver drops, 2026-12-10, after heavy failures A3): a class or method
  * listed in {@link #REBUILDERS} rebuilds a record only to change some of its components (a resolved name, substituted
  * children), so every record it makes is made by that record's CANONICAL constructor, each component passed. A
- * convenience constructor defaults the components it does not take -- the shape of every drop found (a primitive's and
- * a class's type variables, a constraint's externalId, owner and span, an embedded mapping's primary key, the parsed
+ * convenience constructor defaults the components it does not take -- the shape of every drop found (a primitive's type
+ * variables, a constraint's externalId, owner and span, an embedded mapping's primary key, the parsed
  * model's unclaimed sections and spans, a node's span) -- so it is refused here, for every record type a listed
  * rebuilder constructs DIRECTLY ({@code new X(...)}, in the class, its nested classes and its lambdas), a new record
  * type included: the calls are read from the bytecode, never kept by hand.
