@@ -71,9 +71,10 @@ final class SeamBenchmark {
             new ExecutionPlan.Column("bucket", "Integer", new ExecutionPlan.Multiplicity(0, 1), "INTEGER", null, null));
 
     /** Every path over {@code c}'s view {@code bench} of {@code rows} rows, written in {@code dialect} ({@code upper}:
-     *  whether its unquoted names fold up), {@code csvLine} and {@code agg} its CSV line and its text aggregate. */
-    static void run(String db, Connection c, com.legend.sql.dialect.SqlDialect dialect, boolean upper, long rows,
-            boolean mustDrain, String csvLine, String agg) throws Exception {
+     *  whether its unquoted names fold up), {@code csvLine} and {@code agg} its CSV line and its text aggregate;
+     *  the whole text (path 5) over {@code wholeTextOn}'s own {@code bench}, which may be {@code c} itself. */
+    static void run(String db, Connection c, Connection wholeTextOn, com.legend.sql.dialect.SqlDialect dialect,
+            boolean upper, long rows, boolean mustDrain, String csvLine, String agg) throws Exception {
         System.out.println("[seam] " + db + " rows=" + rows + " heap=" + (SMALL_HEAP ? "small" : "default")
                 + " maxHeapMB=" + Runtime.getRuntime().maxMemory() / (1024 * 1024));
         // (the JSON rows wire the product wrote, its paths 2 and 3, went with the result boundary program's phase 3,
@@ -86,8 +87,11 @@ final class SeamBenchmark {
             measure(db, "1 typed columns (driver values by slot)", rows, mustDrain, () -> typedColumns(c, plain));
         }
         measure(db, "4 csv line per row by the database", rows, mustDrain, () -> textRows(c, csvRows, false));
-        // the whole text is the path the design retires: whether it drains is the measurement, never the test
-        measure(db, "5 csv whole text in one value", rows, false, () -> wholeText(c, csvWhole, rows));
+        // the whole text is the path the design retires: whether it drains is the measurement, never the test. Where
+        // it runs out of memory H2 shuts its database down (org.h2.command.Command: OUT_OF_MEMORY ->
+        // shutdownImmediately), so on H2 it runs on a database of its own and every later path keeps its own (heavy
+        // failures D2, 2026-12-10, docs/records/heavy-failures-2026-12-10/D2-root-cause.md)
+        measure(db, "5 csv whole text in one value", rows, false, () -> wholeText(wholeTextOn, csvWhole, rows));
     }
 
     /**

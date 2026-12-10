@@ -54,10 +54,19 @@ final class SeamBenchmarkH2Test {
 
     private static void h2(Connection c, String db, boolean mustDrain) throws Exception {
         bench(c, H2_ROWS);
-        SeamBenchmark.run(db, c, Databases.dialect(DatabaseType.H2), true, H2_ROWS, mustDrain,
-                "CONCAT(CAST(id AS VARCHAR), ',', name, ',', CAST(amount AS VARCHAR), ',',"
-                        + " FORMATDATETIME(ts, 'yyyy-MM-dd''T''HH:mm:ss'), ',', COALESCE(CAST(bucket AS VARCHAR), ''))",
-                "LISTAGG(line, CHAR(13) || CHAR(10))");
+        // the whole text on a database of its own, opened as c is (lazy where c is): where it runs out of memory H2
+        // shuts that database down, not c's (heavy failures D2, 2026-12-10)
+        try (Connection whole = DriverManager.getConnection("jdbc:h2:mem:seamwhole" + (mustDrain ? "lazy" : "")
+                + com.legend.testbackend.TestBackends.h2UrlSettings())) {
+            if (mustDrain) {
+                SeamBenchmark.exec(whole, "SET LAZY_QUERY_EXECUTION 1");
+            }
+            bench(whole, H2_ROWS);
+            SeamBenchmark.run(db, c, whole, Databases.dialect(DatabaseType.H2), true, H2_ROWS, mustDrain,
+                    "CONCAT(CAST(id AS VARCHAR), ',', name, ',', CAST(amount AS VARCHAR), ',',"
+                            + " FORMATDATETIME(ts, 'yyyy-MM-dd''T''HH:mm:ss'), ',', COALESCE(CAST(bucket AS VARCHAR), ''))",
+                    "LISTAGG(line, CHAR(13) || CHAR(10))");
+        }
         SeamBenchmark.product(db, c, DatabaseType.H2, H2_ROWS, mustDrain,
                 "CAST(JSON_OBJECT('id': id, 'name': name, 'amount': amount,"
                         + " 'ts': FORMATDATETIME(ts, 'yyyy-MM-dd''T''HH:mm:ss'), 'bucket': bucket NULL ON NULL)"
