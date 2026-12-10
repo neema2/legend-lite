@@ -405,25 +405,7 @@ public class H2 extends AnsiSqlRenderer {
      *  places. */
     @Override
     protected SqlWriter listElementsSource(SqlWriter writer, com.legend.sql.SqlSource.ListElements le) {
-        if (!(le.list() instanceof com.legend.sql.SqlExpr.ArrayLit a)) {
-            throw new DialectCapability("a list's places over a list that is no literal reached H2, which writes a"
-                    + " literal's places alone (a compacted one is compacted by the reader's filter)");
-        }
-        if (a.elements().isEmpty()) {
-            throw new DialectCapability("a list's places over the empty literal reached H2: no rows, no places");
-        }
-        java.util.List<com.legend.sql.OutputCol> outs = le.outputs();
-        java.util.List<com.legend.sql.SqlQuery> rows = new java.util.ArrayList<>();
-        for (int r = 0; r < a.elements().size(); r++) {
-            rows.add(new com.legend.sql.SqlSelect(java.util.List.of(
-                    new com.legend.sql.SqlSelect.Projection(a.elements().get(r), le.element().name(), le.element()),
-                    new com.legend.sql.SqlSelect.Projection(new com.legend.sql.SqlExpr.IntLit(r + 1),
-                            le.ordinal().name(), le.ordinal())),
-                    false, new com.legend.sql.SqlSource.Dual(), null, java.util.List.of(), null, null,
-                    java.util.List.of(), null, null, outs));
-        }
-        com.legend.sql.SqlQuery union = rows.size() == 1 ? rows.get(0) : new com.legend.sql.SqlUnion(rows, true, outs);
-        return subselectSource(writer, new com.legend.sql.SqlSource.Subselect(union, le.alias(), null), 1);
+        return literalRowsSource(writer, le);
     }
 
     /** Aliases and every DERIVED label quote UNCONDITIONALLY — the

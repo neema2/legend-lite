@@ -111,7 +111,12 @@ order). It touches the core's lowering (`SideOrdinal`), so it takes `run-heavy` 
   - H2: the `UNION ALL` of one-row selects its own explosion pass wrote, each element under the element's column,
     plus the place. H2 holds a list as JSON, so its UNNEST answered `"a"` with its quotes and read `1.0` and `1.000`
     apart: the landing audit's blocker, and #179's round on `b9afc1e1`;
-  - `JSON_TABLE(xs, '$[*]' COLUMNS (value <type> PATH '$', __ord FOR ORDINALITY))`: MariaDB and MySQL;
+  - MariaDB and MySQL: `(SELECT __e AS value, __o AS __ord FROM JSON_TABLE(xs, '$[*]' COLUMNS (__e <type> PATH '$',
+    __o FOR ORDINALITY)) AS __lt) AS __lv`, exactly the two columns. MySQL's table function carries its list as a
+    column of its own. A nested element is read through `NULLIF(__e, 'null')` on MariaDB, which answers a JSON null as
+    that text; MySQL already answers SQL NULL and compares `'null'` with the JSON string "null", so it is read as is.
+    A Decimal list is written as the literal's rows instead, because the `DECIMAL(38,18)` column would clip a wider
+    value (measured on both servers, the landing audit);
   - `UNNEST ... WITH ORDINALITY` with rows wrapped, its marker form: Trino;
   - `json_each`'s key + 1: SQLite;
   - `ARRAY JOIN __l AS value, arrayEnumerate(__l) AS __ord`, with the list written once: ClickHouse;
@@ -143,8 +148,9 @@ order). It touches the core's lowering (`SideOrdinal`), so it takes `run-heavy` 
   - `r12_classLetManyReaders` 2300 → 2337.
   Each is +37: the list read `FROM UNNEST([...]) WITH ORDINALITY`, uncompacted, and its reader ordered by the place.
 
-**The plan format version** stays 61. A v61 reader refuses the unknown `listElements` tag by name, and every v61 plan
-reads as before (the landing audit asked; a bump is the user's or the orchestrator's call).
+**The plan format version** is 62, on the orchestrator's word after the landing audit: the typed SQL tree's
+`listElements` source. A v61 plan is refused by its version, as every older one is. The TypeScript runner and the
+Python host move with it (`PlanVersionsAgreeTest`).
 
 **Proof (local, the final code):**
 - `//pct:pct_channel_b_mariadb`, `--runs_per_test=10`: 50 of 50 on the final code (before: essential failed 2 of 4).

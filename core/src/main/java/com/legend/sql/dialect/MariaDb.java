@@ -146,18 +146,30 @@ public class MariaDb extends AnsiSqlRenderer {
      *  place 1-based (2026-12-10, C3: numbered by its arrival, MariaDB's window filesort rotated an unnest). Exactly the
      *  two columns: MySQL's table function carries its list as a column of its own (the landing audit). A nested
      *  element read as JSON answers a JSON null as the text {@code null}, which no {@code IS NOT NULL} sees: read through
-     *  {@code NULLIF}, as {@link #jsonMember} reads a member (the landing audit, measured on MariaDB 11.4). */
+     *  {@link #nestedElement} (the landing audit, measured on MariaDB 11.4). */
     @Override
     protected SqlWriter listElementsSource(SqlWriter writer, SqlSource.ListElements le) {
+        if (le.element().type() instanceof SqlType.Decimal) {
+            // a Decimal through the DECIMAL(38,18) column would be clipped (1.0000000000000000001 read as
+            // 1.000000000000000000, a wider one cut to the column's largest; measured on MariaDB 11.4 and MySQL 8.4: the
+            // landing audit of C3): the literal's rows, each value as written
+            return literalRowsSource(writer, le);
+        }
         String e = param("__e");
         String o = param("__o");
         String spec = "'$[*]' COLUMNS (" + e + " " + columnType(le.element().type()) + " PATH '$', " + o
                 + " FOR ORDINALITY)";
-        return writer.append("(SELECT ").append(nested(le.element().type()) ? "NULLIF(" + e + ", 'null')" : e)
+        return writer.append("(SELECT ").append(nested(le.element().type()) ? nestedElement(e) : e)
                 .append(" AS ").append(aliasIdent(le.element().name())).append(", " + o + " AS ")
                 .append(aliasIdent(le.ordinal().name())).append(" FROM ")
                 .piece(jsonTable(w -> w.expr(le.list(), 0), spec, aliasIdent("__lt"))).append(") AS ")
                 .append(aliasIdent(le.alias()));
+    }
+
+    /** A nested element read from a JSON_TABLE's JSON column, a JSON null as SQL NULL: MariaDB answers it as the text
+     *  {@code null}, which {@code NULLIF} catches (a JSON string comes back quoted, so no string is that text). */
+    protected String nestedElement(String column) {
+        return "NULLIF(" + column + ", 'null')";
     }
 
     /** {@code JSON_TABLE(json, spec) AS alias}: a table function over a JSON value, its argument any expression (it

@@ -372,7 +372,7 @@ final class MongoDbPipeline {
             case SqlSource.Table t -> scan(w, t, st, shape);
             case SqlSource.Values v -> values(w, v, st, shape);
             case SqlSource.ListElements le -> throw new DialectCapability("a list's elements with their places reached"
-                    + " MongoDb: no shape yet (a test judge's side, which no MongoDB lane plans)");
+                    + " MongoDb: no shape yet (a side a judge or a root comparison reads, which on MongoDB is a WITH, refused first)");
             case SqlSource.Dual d -> st.begin(w).append("{\"$documents\": [{}]}");
             case SqlSource.Subselect sub -> {
                 boolean scoped = dialect.enterSubselect();

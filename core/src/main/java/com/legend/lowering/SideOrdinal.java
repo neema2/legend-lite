@@ -257,14 +257,15 @@ public final class SideOrdinal {
     private static final String LISTED = "__lv";
 
     /**
-     * A list's elements in their places (2026-12-10, the heavy-failures program's C3): a select of one row whose one
-     * value is {@code UNNEST(<list>)} -- PCT's zip tests' {@code [^Pair(...), ...]} -- read from the list's elements
+     * A list literal's elements in their places (2026-12-10, the heavy-failures program's C3): a select of one row
+     * whose one value is {@code UNNEST(<list literal>)} -- PCT's zip tests' {@code [^Pair(...), ...]} -- read from the list's elements
      * with their places ({@link SqlSource.ListElements}), its ordinal the element's place. Numbered by its arrival
      * ({@code ROW_NUMBER() OVER ()}) the order was the database's: MariaDB writes the unnest as a UNION ALL of one-row
      * selects and its window's filesort rotated them, so the zip tests failed on about half the runs (measured: 2 of 4).
      * A compacted list's places are counted in the list as written and its NULL elements filtered after, so its places
      * may have gaps: a reader orders by them (a reader that took a place for an index would see the gap). Null for any
-     * other select: one that filters, groups, reads a source or holds more than the unnest.
+     * other select: a list that is no typed, non-empty literal (a computed list keeps its unnest), or a select that
+     * filters, groups, reads a source or holds more than the unnest.
      */
     private static @com.legend.base.Nullable SqlQuery unnestedList(SqlSelect s) {
         if (!(s.from() instanceof SqlSource.Dual) || s.where() != null || s.qualify() != null
@@ -274,13 +275,13 @@ public final class SideOrdinal {
             return null;
         }
         SqlExpr list = c.args().get(0) instanceof SqlExpr.CompactList cl ? cl.list() : c.args().get(0);
-        if (!(list instanceof SqlExpr.ArrayLit) || !(list.type() instanceof com.legend.sql.TypeFact.Typed t)
-                || !(t.type() instanceof SqlType.Array)) {
+        if (!(list instanceof SqlExpr.ArrayLit al) || al.elements().isEmpty()
+                || !(list.type() instanceof com.legend.sql.TypeFact.Typed t) || !(t.type() instanceof SqlType.Array)) {
             // a list literal only (#179's round on b9afc1e1): a computed list -- sorted, mapped, filtered -- is a list
             // function some dialects write only through the passes that place a lone unnest (H2's carrier strategies:
             // "LIST_SORT reached a dialect without a list encoding"), so it keeps its unnest, numbered by arrival (a
-            // shape the record lists); a NULL or untyped list (the empty one) has no rows to order, and DuckDB's table
-            // UNNEST refuses NULL ("UNNEST requires a single list as input", measured)
+            // shape the record lists); a NULL, untyped or empty list has no rows to order, and DuckDB's table UNNEST
+            // refuses NULL ("UNNEST requires a single list as input", measured)
             return null;
         }
         OutputCol out = s.outputs().get(0);
