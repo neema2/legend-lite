@@ -209,6 +209,12 @@ final class MappingPrePass {
         // and the pk priority ladder (:190-214). Hardcoding the child's
         // silently DROPPED a parent ~filter for filter-less children —
         // wrong ROWS, not an error (audit 17 bucket analysis).
+        // A child that names its own ~mainTable keeps it here, reading no
+        // edition: its body is written under the edition's marker
+        // (MappingNormalizer.synthRelational; #198, 2026-12-10, the user's
+        // words, "Let's do the table fix"), which lite's and legend-pure's
+        // editions refuse in legend-pure's words and legend-engine's reads
+        // as the child's own table (compiler.spec.edition.ExtendedMainTables).
         return new ClassMapping.Relational(
                 child.className(), child.setId(), child.extendsSetId(), child.root(),
                 child.mainTable() != null ? child.mainTable() : flatParent.mainTable(),

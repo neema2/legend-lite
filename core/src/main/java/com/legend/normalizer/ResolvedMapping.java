@@ -86,6 +86,19 @@ final class ResolvedMapping {
     }
 
     LegacyMappingDefinition surface() { return surface; }
+
+    /** Whether {@code cm}'s set, as this mapping writes it (before the pre-pass merges an {@code extends} chain),
+     *  extends another set AND names its own {@code ~mainTable}: legend-pure refuses such a set
+     *  (RelationalInstanceSetImplementationProcessor.java:140), legend-engine reads its own table (#198, 2026-12-10). */
+    boolean namesItsOwnMainTableUnderExtends(ClassMapping cm) {
+        String id = idOf(cm);
+        for (ClassMapping written : surface.classMappings()) {
+            if (written instanceof ClassMapping.Relational r && idOf(r).equals(id)) {
+                return r.extendsSetId() != null && r.mainTable() != null;
+            }
+        }
+        return false;
+    }
     Map<String, MappingDefinition.ClassBinding.DeclaredKeys> declaredKeys() { return declaredKeys; }
 
     /** The validation's recorded reason for {@code cm}'s set, else null. */

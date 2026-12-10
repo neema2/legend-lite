@@ -78,9 +78,24 @@ legend-engine does.
   - Every refusal above is raised while the model is built (phase MODEL), before any edition is read, so every
     edition and every door reaches it, in the same catalog sentence. On main, the view-rooted refusals came at
     query time (a `MappingResolutionException`); now the model's compile fails.
-  - **Still open, the user's to rule:** the `extends` shape (an extending set naming its own `~mainTable`, rows 14-16
-    of the table sent 2026-12-10). It stays as #198 has it: every edition answers, as legend-engine does; legend-pure
-    refuses it (`RelationalInstanceSetImplementationProcessor.java:140`).
+  - **The `extends` shape, per edition** (the user's words, 2026-12-10, on the design put to them: "Let's do the table
+    fix"; register `extending-set-own-main-table`): a set that extends another and names its own `~mainTable` is
+    written under a neutral marker by the normalizer, which reads no edition (`MappingNormalizer.synthRelational`,
+    `Pure.Lite.OWN_MAIN_TABLE_OF_EXTENDING_SET`), and the type-checker gives it each edition's meaning
+    (`compiler.spec.edition.ExtendedMainTables`, an admit row beside `PureOnlyTexts` and `PlanHandles`, called from
+    `Typer.doorsOwn`):
+    - lite's and legend-pure's editions refuse it, "Cannot specify main table explicitly for extended mapping [child]"
+      (legend-pure `RelationalInstanceSetImplementationProcessor.java:140`), on the compile check and on a query;
+    - legend-engine's edition reads the child's own table and answers `[{"id":1,"name":"Acme"}]`, as legend-engine does
+      on all three spellings (`HelperRelationalBuilder.java:2049-2052`).
+    - Hooks 22 -> 22, call sites 93 -> 93, flags 6 -> 6: the row is core code no edge class implements.
+    - The lite sets that named their parent's own table drop the line (the same table, so the same rows):
+      `MappingNormalizerTest`'s three `extends_*` tests, and `scripts/corpus/verified/property-mappings/09-set-ids-extends.pure`
+      with its `.md` (documentation: no runner reads it). No lite set named a table other than its parent's, outside
+      `EmbeddedKeyUnderViewTest`, whose shape this is.
+    - Found on the way, not changed: a set with no `~mainTable` whose columns are written without `[db]` is skipped
+      silently (`MappingFromProtocol.relational`, "database inference ... unbuilt -- skip"), where both upstreams infer
+      the database; `MappingNormalizerTest`'s children write `[db::DB]` for that reason.
 - **Brought to the user, not changed:**
   - An `Otherwise` block's key is dropped when the model is read (`MappingFromProtocol.java:695-708`), and an
     embedded block nested inside an `Otherwise` block is not visited, so neither is checked; both upstreams check them.

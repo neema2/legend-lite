@@ -1340,10 +1340,16 @@ public final class MappingNormalizer {
         requireEmbeddedKeyColumns(rcm.propertyMappings(), model, md);
         DatabaseDefinition.ViewDefinition view = model.findView(
                 vMain.database(), vMain.table()).orElseGet(MissProbe::miss);
-        if (view != null) {
-            return synthViewBackedMapping(md, rcm, view, model, ledger);
-        }
-        return synthTableBackedMapping(md, rcm, model, ledger, null);
+        ValueSpecification body = view != null ? synthViewBackedMapping(md, rcm, view, model, ledger)
+                : synthTableBackedMapping(md, rcm, model, ledger, null);
+        // a set that extends another and names its own ~mainTable: its body under the edition's marker, written
+        // reading no edition (#198, 2026-12-10, the user's words, "Let's do the table fix"); the type-checker refuses
+        // it in lite's and legend-pure's editions, in legend-pure's words, and reads the set's own table in
+        // legend-engine's (compiler.spec.edition.ExtendedMainTables)
+        return md.namesItsOwnMainTableUnderExtends(rcm)
+                ? Calls.exact(Pure.Lite.OWN_MAIN_TABLE_OF_EXTENDING_SET,
+                        List.of(body, new CString(com.legend.model.SetId.of(rcm))))
+                : body;
     }
 
     /**

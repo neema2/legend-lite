@@ -77,6 +77,10 @@ class CompatSpellingGuardTest {
             // key and a missing join in legend-pure's words; raised as CompileKind.NO_DATABASE_FOR_ALIAS and
             // MISSING_STORE_JOIN)
             "can't figure out which database to use", "has not been found in the database",
+            // legend-pure's refusal of an extending set that names its own ~mainTable (2026-12-10, #198: the user's
+            // words, "Let's do the table fix"; raised as CompileKind.EXTENDED_SET_MAIN_TABLE in lite's and legend-pure's
+            // editions, RelationalInstanceSetImplementationProcessor.java:140)
+            "Cannot specify main table explicitly",
             // legend-pure's match failure (W7 of docs/records/d-plan-2026-11-16.md, 2026-11-16: raised as a kind,
             // MATCH_FAILURE, its sentence the edge's); its collection offset sentence is listed with K1 above (the P2
             // checkpoint audit's S6, 2026-11-16: it was listed twice)
@@ -181,6 +185,9 @@ class CompatSpellingGuardTest {
             // database-less key and a missing join in legend-pure's words)
             "error/CompileKind.java | can't figure out which database to use | 1 | RULED",
             "error/CompileKind.java | has not been found in the database | 1 | RULED",
+            // (added 2026-12-10, #198: legend-pure's refusal of an extending set that names its own ~mainTable, the
+            // user's words, "Let's do the table fix")
+            "error/CompileKind.java | Cannot specify main table explicitly | 1 | RULED",
             "error/CompileKind.java | trying to get an element at offset | 1 | RULED",
             "error/CompileKind.java | variables count ( | 1 | RULED",
             // the run-time kinds' sentences, the same ruling: upstream's in error/ErrorKind.java, a raise's sentence

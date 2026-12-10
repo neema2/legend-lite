@@ -5231,8 +5231,14 @@ class MappingNormalizerTest {
     //
     // A child Relational binding absorbs the parent set's property mappings
     // (resolved by setId), child overriding on property-name conflict;
-    // multi-level extends resolves recursively. The parent's ~mainTable is
-    // NOT auto-copied (the child declares its own).
+    // multi-level extends resolves recursively. The child inherits the
+    // parent's ~mainTable and names none of its own: one that does is
+    // refused in lite's and legend-pure's editions (#198, 2026-12-10, the
+    // user's words, "Let's do the table fix";
+    // RelationalInstanceSetImplementationProcessor.java:140), so these
+    // children, which named their parent's own table, name none, and write
+    // their columns' database (lite infers no set's database from its
+    // columns: MappingFromProtocol.relational skips such a set).
     // ====================================================================
 
     /** Ctor NewInstance of a synth fn whose FQN ends with {@code suffix}. */
@@ -5258,7 +5264,7 @@ class MappingNormalizerTest {
                         + "    ~mainTable [db::DB] T  name: T.NAME "
                         + "  } "
                         + "  *model::Employee[emp] extends [person]: Relational { "
-                        + "    ~mainTable [db::DB] T  salary: T.SAL "
+                        + "    salary: [db::DB]T.SAL "
                         + "  } "
                         + ")");
         NewInstance ni = synthCtor(normalizeViaPipeline(parsed), "::Employee");
@@ -5282,7 +5288,7 @@ class MappingNormalizerTest {
                         + "    ~mainTable [db::DB] T  name: T.NAME "
                         + "  } "
                         + "  *model::Employee[emp] extends [person]: Relational { "
-                        + "    ~mainTable [db::DB] T  name: T.FULL_NAME "
+                        + "    name: [db::DB]T.FULL_NAME "
                         + "  } "
                         + ")");
         NewInstance ni = synthCtor(normalizeViaPipeline(parsed), "::Employee");
@@ -5303,8 +5309,8 @@ class MappingNormalizerTest {
                         + "\n###Relational\nDatabase db::DB ( Table T (PA VARCHAR(9), PB VARCHAR(9), PC VARCHAR(9)) ) "
                         + "\n###Mapping\nMapping my::M ( "
                         + "  model::A[a]: Relational { ~mainTable [db::DB] T  pa: T.PA } "
-                        + "  model::B[b] extends [a]: Relational { ~mainTable [db::DB] T  pb: T.PB } "
-                        + "  *model::C[c] extends [b]: Relational { ~mainTable [db::DB] T  pc: T.PC } "
+                        + "  model::B[b] extends [a]: Relational { pb: [db::DB]T.PB } "
+                        + "  *model::C[c] extends [b]: Relational { pc: [db::DB]T.PC } "
                         + ")");
         NewInstance ni = synthCtor(normalizeViaPipeline(parsed), "::C");
         assertEquals(List.of("pa", "pb", "pc"), List.copyOf(ni.properties().stream().map(com.legend.protocol.spec.NewInstance.KeyBinding::key).toList()),

@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * relation they name). Lite refused the whole set "is read under view": the frame rewrote the key, which no query
  * reads. The models are docs/records/heavy-failures-2026-12-10/nameresolver-drops-engine/'s, with a DuckDB connection.
  */
-class EmbeddedKeyUnderViewTest {
+public class EmbeddedKeyUnderViewTest {
 
     private static final String DIRECT = """
             ###Pure
@@ -80,7 +80,7 @@ class EmbeddedKeyUnderViewTest {
             Runtime v::r { mappings: [ v::m ]; connections: [ v::db: [ env: v::c ] ]; }
             """;
 
-    private static final String PLAIN = """
+    public static final String PLAIN = """
             ###Pure
             Class v::Firm { name: String[1]; }
             Class v::P { id: Integer[1]; firm: v::Firm[1]; }
@@ -117,7 +117,7 @@ class EmbeddedKeyUnderViewTest {
             Runtime v::r { mappings: [ v::m ]; connections: [ v::db: [ env: v::c ] ]; }
             """;
 
-    private static final String SUBST = """
+    public static final String SUBST = """
             ###Pure
             Class v::Firm { name: String[1]; }
             Class v::P { id: Integer[1]; firm: v::Firm[1]; }
@@ -159,7 +159,7 @@ class EmbeddedKeyUnderViewTest {
             Runtime v::r2 { mappings: [ v::m2 ]; connections: [ v::db2: [ env: v::c2 ] ]; }
             """;
 
-    private static final String SUBST_INCL = """
+    public static final String SUBST_INCL = """
             ###Pure
             Class v::Firm { name: String[1]; }
             Class v::P { id: Integer[1]; firm: v::Firm[1]; }
@@ -202,13 +202,18 @@ class EmbeddedKeyUnderViewTest {
             """;
 
     private static List<String> answer(String model, String cls, String runtime) throws Exception {
+        return answer(model, cls, runtime, com.legend.testing.Lean.Door.LITE);
+    }
+
+    public static List<String> answer(String model, String cls, String runtime, com.legend.testing.Lean.Door door)
+            throws Exception {
         try (java.sql.Connection c = com.legend.testbackend.TestBackends.platform().open()) {
             try (java.sql.Statement st = c.createStatement()) {
                 st.execute("CREATE TABLE T (ID INTEGER, FNAME VARCHAR, FID INTEGER)");
                 st.execute("INSERT INTO T VALUES (1, 'Acme', 10)");
             }
-            var r = com.legend.testing.Lean.run(model,
-                    "|" + cls + ".all()->project(~[id: p|$p.id, name: p|$p.firm.name])", runtime, c);
+            var r = com.legend.testing.Lean.runAt(model,
+                    "|" + cls + ".all()->project(~[id: p|$p.id, name: p|$p.firm.name])", runtime, c, door);
             return r.rows().stream().map(row -> row.get(0) + "|" + row.get(1)).toList();
         }
     }
@@ -225,19 +230,20 @@ class EmbeddedKeyUnderViewTest {
         assertEquals(List.of("1|Acme"), answer(CARRIED, "v::P", "v::r"));
     }
 
-    /** #195's extends spellings (a child extending the parent, rooted on the view), each as legend-engine answers it.
-     *  The plain spelling was refused on main ("is read under view"); the two substituted ones answered on main already
-     *  (the store rewrite dropped the key before the frame saw it) and guard #195's interaction (it keeps the key).
-     *  legend-pure refuses all three, for another reason: a set that extends may not name its own ~mainTable
-     *  (RelationalInstanceSetImplementationProcessor.java:140). That difference is the user's to rule (2026-12-10);
-     *  a ruling Pure's way turns all three into that refusal. */
+    /** #195's extends spellings (a child extending the parent and naming its own ~mainTable, rooted on the view), in
+     *  lite's edition (#198, 2026-12-10, the user's words, "Let's do the table fix"): refused, as legend-pure refuses
+     *  them, "Cannot specify main table explicitly for extended mapping [child]"
+     *  (RelationalInstanceSetImplementationProcessor.java:140). Before, all three answered (the plain spelling refused
+     *  on main for another reason, "is read under view"). legend-pure's and legend-engine's editions are the edge's
+     *  test's, {@code edge.ExtendedMainTableEditionTest}: legend-engine's answers all three, as it does. */
     @Test
-    void anExtendingChildRootedOnTheViewAnswersOnEverySpelling() {
+    void anExtendingChildNamingItsOwnMainTableIsRefusedInLitesEdition() {
+        String refused = "Cannot specify main table explicitly for extended mapping [child]";
         org.junit.jupiter.api.Assertions.assertAll(
-                () -> assertEquals(List.of("1|Acme"), answer(PLAIN, "v::Q", "v::r"), "plain: refused on main"),
-                () -> assertEquals(List.of("1|Acme"), answer(SUBST, "v::Q", "v::r2"), "through a substituted include"),
-                () -> assertEquals(List.of("1|Acme"), answer(SUBST_INCL, "v::Q", "v::r2"),
-                        "the substitute including the original"));
+                () -> org.junit.jupiter.api.Assertions.assertTrue(refusal(PLAIN, "v::Q", "v::r").contains(refused)),
+                () -> org.junit.jupiter.api.Assertions.assertTrue(refusal(SUBST, "v::Q", "v::r2").contains(refused)),
+                () -> org.junit.jupiter.api.Assertions.assertTrue(
+                        refusal(SUBST_INCL, "v::Q", "v::r2").contains(refused)));
     }
 
     private static String refusal(String model, String cls, String runtime) {
