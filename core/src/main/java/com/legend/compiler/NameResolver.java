@@ -1397,8 +1397,12 @@ public final class NameResolver {
             case PropertyMapping.Embedded e -> {
                 List<PropertyMapping> subs = resolvePropertyMappingList(
                         e.propertyMappings(), scope);
-                yield subs == e.propertyMappings() ? e
-                        : new PropertyMapping.Embedded(e.propertyName(), subs, e.primaryKey());
+                // its ~primaryKey's stores resolve as the sub-mappings' do: a key spelled [db]T.C under an import or in
+                // the mapping's own package named an unresolved store, which the key's column check (the embedded key
+                // under a view, 2026-12-10) then refused where legend-pure and legend-engine resolve it
+                List<RelationalOperation> key = resolveRelOpList(e.primaryKey(), scope);
+                yield subs == e.propertyMappings() && key == e.primaryKey() ? e
+                        : new PropertyMapping.Embedded(e.propertyName(), subs, key);
             }
             case PropertyMapping.InlineEmbedded ie -> ie; // setId is local; no FQN inside
             case PropertyMapping.OtherwiseEmbedded oe -> {

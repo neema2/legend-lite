@@ -260,4 +260,17 @@ class EmbeddedKeyUnderViewTest {
         org.junit.jupiter.api.Assertions.assertTrue(onTable.contains(missing), onTable);
     }
 
+
+    /** The key's database spelled by an import ([db] under import v::*), as legend-pure and legend-engine resolve it:
+     *  answers, and a missing column spelled so is refused in legend-pure's words, not as an unknown store. */
+    @Test
+    void anEmbeddedKeySpelledByImportResolvesItsStore() throws Exception {
+        String imported = DIRECT.replace("###Mapping\n", "###Mapping\nimport v::*;\n").replace("[v::db]", "[db]");
+        org.junit.jupiter.api.Assertions.assertNotEquals(DIRECT, imported);
+        assertEquals(List.of("1|Acme"), answer(imported, "v::P", "v::r"));
+        String missing = refusal(imported.replace("[db]T.FID", "[db]T.NOPE"), "v::P", "v::r");
+        org.junit.jupiter.api.Assertions.assertTrue(
+                missing.contains("The column 'NOPE' can't be found in the table 'T'"), missing);
+    }
+
 }

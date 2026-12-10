@@ -50,3 +50,14 @@ legend-engine does.
   - **On a table-rooted set, main answered; it is now refused (a move, toward both upstreams).**
   - A column that `T` has and the view does not still answers (`direct`).
   - No input reaches the refusal.
+- **The key's stores are name-resolved** (the landing audit's B1, 2026-12-10): `NameResolver` resolves an embedded
+  block's `~primaryKey` as it resolves the block's sub-mappings. Before, a key spelled `[db]T.C` under an import or in
+  the mapping's own package named an unresolved store, which the new check refused ("Can't find database 'db'") where
+  both upstreams resolve it. A join navigation's terminal is checked under the join's own database.
+- **Brought to the user, not changed:**
+  - A key column written WITHOUT a database (`~primaryKey (T.FID)`) is read in the set's main table's database,
+    as lite reads a bare property-mapping column. Both upstreams refuse it ("The system can't figure out which
+    database to use", legend-pure `DatabaseProcessor.java:491-497`). This predates #198 and has no register row.
+  - An `Otherwise` block's key is dropped when the model is read (`MappingFromProtocol.java:695-708`), so it is not
+    checked; both upstreams check it.
+  - A key naming a join that does not exist is not refused; legend-pure refuses it.
