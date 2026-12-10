@@ -374,6 +374,17 @@ Then come the Java runtime (D9), materialized views, data products served, produ
 Slices 1, 2, 3, 6 and 8 can start the day the plan is ruled. Each brings its moving answers and register rows to the
 user at its end, as the dev loop asks.
 
+### Follow-ups, after the slices (the user's list; nothing here is built before its turn)
+
+- **EMA on more databases** (the user, 2026-12-10: "Let's put it on the list later as follow up"). `ema` runs on
+  DuckDB (a `list_reduce` fold of the window's values) and Deephaven (its tick-decayed EMA); every other dialect refuses
+  it by name (`unspelled`). The cheap ones first: Databricks and Snowflake, whose array folds (`aggregate`/`reduce`,
+  `REDUCE`) can spell DuckDB's fold; ClickHouse's `arrayFold` likewise (its `exponentialMovingAverage` is time-based
+  with a half-life, another definition, so not it). Postgres, H2, SQLite, MySQL, MariaDB and BigQuery have no list fold:
+  a recursive query or a closed form in powers of `(1 - alpha)` (precision lost over long histories), each
+  disproportionate for one function, so they stay refused unless the user rules otherwise. Each database's spelling is
+  checked against its pinned version before it is written.
+
 ## 5. Where the work stops and comes back to the user
 
 - A slice cannot build without another's code.
