@@ -43,4 +43,7 @@ the owner merges it by bypass.
 What has changed in the mechanics this ruling describes, as AGENTS.md ("Landing a change") states them now: a change
 lands through a pull request merged on the user's word, or by the direct push above for one small change the user
 asked to land; PRs run Linux, and macOS, Windows and Linux arm64 only with the label `run-platforms` (PRs have not read
-the night since 2026-12-09); the build rebuild program has ended, and its landing without PRs is history.
+the night since 2026-12-09). The 2026-10-26 rule's "so CI runs on every OS before it lands" is amended by the user,
+2026-12-10: "No PR CI stays fast on Linux, the 2 nightly CI check other platforms": a landing of more than one change
+goes through a PR whose CI is Linux, and the nightly checks the other platforms. The build rebuild program has ended,
+and its landing without PRs is history.

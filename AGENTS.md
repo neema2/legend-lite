@@ -482,8 +482,10 @@ push to scratch branches or make any number of branches you need without my perm
 **The labels** widen a PR's CI. `run-heavy` and `run-cloud` judge as the nightly does (a target on
 `tools/ci/nightly_known_red.txt` is main's red and leaves the job green); the jobs `run-platforms` adds are judged
 strictly. Their tests run cached, the cloud's too (since #173, 2026-12-09: a cloud test re-runs only
-when its inputs change, and the night runs it afresh). A label stays on until it is removed, so every later push re-runs
-its jobs; adding or removing a label starts a new run, cancelling one in progress, as a push does.
+when its inputs change, and the night runs it afresh). **A label is one-shot** (the user, 2026-12-10: "Label one shot
+yes"): it goes on for one run, on the final commit, put on or taken off only when no run is in progress, and it comes off
+when that run ends. A label left on re-runs its jobs on every later push, and adding or removing one starts a new run,
+cancelling one in progress, as a push does.
 
 | Label | Adds | When |
 |---|---|---|
@@ -556,7 +558,9 @@ The rules of the former "Pushing to main", in one order; its text as written is
 
 - **A change lands through a pull request, merged on the user's word** (the draft PR above), or by the direct push
   below. A landing of more than one change (a long-lived branch, a merge of `main` carried back) always goes through a
-  PR, so CI runs before it lands (on macOS, Windows and Linux arm64 only with `run-platforms`); so does a
+  PR, so CI runs before it lands. That CI is Linux, as every PR's, with no `run-platforms` needed: the other platforms
+  are checked by the nightly, twice a day (the user, 2026-12-10: "No PR CI stays fast on Linux, the 2 nightly CI check
+  other platforms"). So does a
   change large enough to need an independent review (`.github/pull_request_template.md`). A documentation-only PR gets
   no gate run (`gate.yml`'s `paths-ignore`), so `gates green` never reports on it: the owner merges it by bypass.
 - **No session pushes to `main` without the user's explicit word, in that session** (the user, 2026-10-26, after a
