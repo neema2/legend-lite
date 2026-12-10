@@ -1264,6 +1264,12 @@ public class DuckDb extends AnsiSqlRenderer {
 
     /** DuckDB explodes select-list unnest into rows — placement idiom. */
     @Override
+    protected SqlWriter listElementsSource(SqlWriter writer, com.legend.sql.SqlSource.ListElements le) {
+        // the standard's UNNEST(xs) WITH ORDINALITY, 1-based (DuckDB 1.5.6, measured; 2026-12-10, C3)
+        return unnestWithOrdinality(writer, le, w -> w.expr(le.list(), 0));
+    }
+
+    @Override
     protected SqlWriter unnestProjection(SqlWriter writer, List<SqlExpr> args) {
         return writer.function("UNNEST", args);
     }

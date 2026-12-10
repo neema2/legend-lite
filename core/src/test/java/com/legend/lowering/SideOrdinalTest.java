@@ -166,6 +166,20 @@ class SideOrdinalTest {
     }
 
     @Test
+    void aUnionOfUnnestedListsKeepsItsBranchesOrder() {
+        // the landing audit of C3: a branch read from a list's places is a star frame, which the union's branch
+        // numbering spells out beside the branch's index, never numbering the union by arrival
+        SqlSelect a = unnestedPairs(false);
+        com.legend.sql.SqlUnion u = new com.legend.sql.SqlUnion(List.of(a, unnestedPairs(true)), true, a.outputs());
+        SqlQuery q = SideOrdinal.defined(u);
+        assertEquals(true, q != null, "a union of unnested lists defines its order");
+        com.legend.sql.SqlUnion numbered = firstUnion(q);
+        for (SqlQuery b : numbered.branches()) {
+            assertEquals(List.of("value", SideOrdinal.ORD, "__ob"), b.outputs().stream().map(OutputCol::name).toList());
+        }
+    }
+
+    @Test
     void aFilteredUnnestKeepsItsArrivalOrder() {
         SqlSelect pairs = unnestedPairs(true);
         assertEquals(null, SideOrdinal.defined(new SqlSelect(pairs.projections(), false, new SqlSource.Dual(),

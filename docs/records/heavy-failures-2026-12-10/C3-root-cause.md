@@ -92,14 +92,25 @@ order). It touches the core's lowering (`SideOrdinal`), so it takes `run-heavy` 
 **The fix:**
 - **`SqlSource.ListElements(list, alias, element, ordinal)`** carries the list's elements with their 1-based places as
   a column. Every switch site handles it, and the plan's JSON form (`MirJson`) encodes and decodes it.
-- **`SideOrdinal.defined`** reads a one-row `SELECT UNNEST(<list>)` as `SELECT * FROM <ListElements>`. Readers order by
-  the place, never by arrival.
+- **`SideOrdinal.defined`** reads a one-row `SELECT UNNEST(<list literal>)` as `SELECT * FROM <ListElements>`. Readers
+  order by the place, never by arrival.
+- **List literals only.** That is the flake's own shape. The first round on `b9afc1e1` also read computed lists
+  (`sort`, `map`, `filter`) through the node. H2 writes those list functions only through the passes that place a
+  lone unnest, so it failed: "LIST_SORT reached a dialect without a list encoding". A computed list keeps its unnest.
+- **A compacted literal with computed elements** is compacted by a row filter, `WHERE value IS NOT NULL`. Its places
+  stay the list's.
+- **A union of such sides** keeps its branches' order: `branchOrder` spells a star frame's columns beside the branch
+  index (the landing audit's finding 2).
 - **What keeps its unnest:** a NULL or untyped (empty) list. DuckDB's table `UNNEST` refuses NULL, so such a list stays
-  as it was; with no rows, it has no order to define.
+  as it was; with no rows, it has no order to define. A computed list keeps its unnest too.
 - **The compaction fold:** a list literal of written values holds no NULL, so its compaction is the list itself (a fact
   the literal fixes). It is written uncompacted.
-- **Every dialect writes the node natively:**
-  - the ANSI `UNNEST(xs) WITH ORDINALITY AS a(value, __ord)`: DuckDB, Postgres and H2;
+- **Every dialect writes the node natively. The base writer refuses by name, so no dialect inherits a form:**
+  - the standard `UNNEST(xs) WITH ORDINALITY AS a(value, __ord)`: DuckDB, and Postgres with its `unnest((SELECT xs))`
+    planning shield;
+  - H2: the `UNION ALL` of one-row selects its own explosion pass wrote, each element under the element's column,
+    plus the place. H2 holds a list as JSON, so its UNNEST answered `"a"` with its quotes and read `1.0` and `1.000`
+    apart: the landing audit's blocker, and #179's round on `b9afc1e1`;
   - `JSON_TABLE(xs, '$[*]' COLUMNS (value <type> PATH '$', __ord FOR ORDINALITY))`: MariaDB and MySQL;
   - `UNNEST ... WITH ORDINALITY` with rows wrapped, its marker form: Trino;
   - `json_each`'s key + 1: SQLite;
@@ -118,13 +129,13 @@ order). It touches the core's lowering (`SideOrdinal`), so it takes `run-heavy` 
 
 | Suite | `judge.chars` before → after | Change | `judge.plan` before → after | Change |
 |---|---|---|---|---|
-| Essential | 667997 → 669608 | +1611 | 13234573 → 13193698 | −40875 |
-| Grammar | 364142 → 365778 | +1636 | 7413842 → 7394520 | −19322 |
+| Essential | 667997 → 666668 | −1329 | 13234573 → 13178821 | −55752 |
+| Grammar | 364142 → 362908 | −1234 | 7413842 → 7380073 | −33769 |
 | Relation | 1162880 → 1162954 | +74 | 21320443 → 21320823 | +380 |
-| Standard | 728307 → 728558 | +251 | 12152587 → 12153895 | +1308 |
-| Unclassified | 75260 → 75684 | +424 | 1502130 → 1504351 | +2221 |
+| Standard | 728307 → 728418 | +111 | 12152587 → 12153155 | +568 |
+| Unclassified | 75260 → 75334 | +74 | 1502130 → 1502506 | +376 |
 
-- `judge.plan`, net across the five suites: −56,288.
+- These are the final, literal-only numbers, all within what was ruled. Two suites ended below their old pins.
 - Statements: unchanged.
 - Ladders (characters):
   - `r06_columnVsList` 971 → 1008;
@@ -132,8 +143,13 @@ order). It touches the core's lowering (`SideOrdinal`), so it takes `run-heavy` 
   - `r12_classLetManyReaders` 2300 → 2337.
   Each is +37: the list read `FROM UNNEST([...]) WITH ORDINALITY`, uncompacted, and its reader ordered by the place.
 
+**The plan format version** stays 61. A v61 reader refuses the unknown `listElements` tag by name, and every v61 plan
+reads as before (the landing audit asked; a bump is the user's or the orchestrator's call).
+
 **Proof (local, the final code):**
-- `//pct:pct_channel_b_mariadb`, `--runs_per_test=10`: 50 of 50 (before: essential failed 2 of 4).
+- `//pct:pct_channel_b_mariadb`, `--runs_per_test=10`: 50 of 50 on the final code (before: essential failed 2 of 4).
+- All of `//test-runner:all` (H2 and SQLite in-process judges included), compatibility's `tests`,
+  `tests_as_legend_engine` and `guardrails`, and `equality_positions_pin_test`: pass.
 - Passed:
   - DuckDB: the reference and lite channel B suites; `//pct:pct_channel_b_lite_h2` and `twice_h2_relation`;
   - SQLite, MySQL, ClickHouse and Trino channel B (5 suites each);
@@ -149,7 +165,9 @@ order). It touches the core's lowering (`SideOrdinal`), so it takes `run-heavy` 
   - a grouped, aggregating, DISTINCT or limited select with no `ORDER BY`;
   - an unsorted select over a stored table, a join, or a derived table whose own order is undefined;
   - a `UNION ALL` with a branch that is DISTINCT, grouped or limited and defines no ordinal;
-  - an unnest of a NULL or empty list (no rows, so harmless).
+  - an unnest of a NULL or empty list (no rows, so harmless);
+  - an unnest of a COMPUTED list (sorted, mapped, filtered; and a Variant list). H2 places these only through its
+    passes. A typed node for them would need every dialect's list functions in a FROM.
 - In the product lowering:
   - `ValueCollections`: a multi-column relation's rows, in the scan's order;
   - `CollectionRelations`: zip at row position;

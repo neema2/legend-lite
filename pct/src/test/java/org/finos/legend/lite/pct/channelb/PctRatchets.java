@@ -41,11 +41,12 @@ import java.util.LinkedHashMap;
  * MariaDB's window filesort rotated (PCT channel B's zip tests, 2 runs in 4); it is now read from
  * {@code SqlSource.ListElements}, the list's elements with their places (DuckDB: {@code UNNEST(xs) WITH ORDINALITY}),
  * and its reader orders by the place. A list literal of written values is written uncompacted (it holds no NULL).
- * {@code judge.chars}: essential 667997 -> 669608 (+1611), grammar 364142 -> 365778 (+1636), relation 1162880 ->
- * 1162954 (+74), standard 728307 -> 728558 (+251), unclassified 75260 -> 75684 (+424). {@code judge.plan} (the node's
- * JSON): essential 13234573 -> 13193698 (-40875), grammar 7413842 -> 7394520 (-19322), relation 21320443 -> 21320823
- * (+380), standard 12152587 -> 12153895 (+1308), unclassified 1502130 -> 1504351 (+2221); net -56288. Statements
- * unchanged.</li>
+ * Only a list LITERAL is read so (a computed list keeps its unnest: H2 writes list functions only through the passes
+ * that place a lone unnest; #179's round on b9afc1e1), which brought two suites below their old pins. {@code judge.chars}:
+ * essential 667997 -> 666668 (-1329), grammar 364142 -> 362908 (-1234), relation 1162880 -> 1162954 (+74), standard
+ * 728307 -> 728418 (+111), unclassified 75260 -> 75334 (+74). {@code judge.plan} (the node's JSON): essential 13234573
+ * -> 13178821 (-55752), grammar 7413842 -> 7380073 (-33769), relation 21320443 -> 21320823 (+380), standard 12152587 ->
+ * 12153155 (+568), unclassified 1502130 -> 1502506 (+376). Statements unchanged.</li>
  * </ul>
  *
  * <pre>

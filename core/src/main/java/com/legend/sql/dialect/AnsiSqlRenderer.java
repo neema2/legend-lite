@@ -742,11 +742,17 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
         return nl(writer, depth).append(") AS ").append(aliasIdent(sub.alias()));
     }
 
-    /** A list's elements with their places ({@link SqlSource.ListElements}): the standard's
-     *  {@code UNNEST(list) WITH ORDINALITY AS alias(element, ordinal)}, its ordinal 1-based (SQL:2003; DuckDB, Postgres,
-     *  H2 and Trino take it as written); a dialect without it writes its own form or refuses by name. */
+    /** A list's elements with their places ({@link SqlSource.ListElements}): each dialect writes its own form, none
+     *  inherited (the landing audit of C3: an inherited form is a default); one that has none refuses by name. */
     protected SqlWriter listElementsSource(SqlWriter writer, SqlSource.ListElements le) {
-        return writer.append("UNNEST(").expr(le.list(), 0).append(") WITH ORDINALITY AS ").append(aliasIdent(le.alias()))
+        throw new DialectCapability("a list's elements with their places reached " + getClass().getSimpleName()
+                + ", which writes no form of them");
+    }
+
+    /** The standard's {@code UNNEST(list) WITH ORDINALITY AS alias(element, ordinal)}, its ordinal 1-based (SQL:2003),
+     *  over {@code list} as the dialect writes it: the form a dialect that has it names ({@link #listElementsSource}). */
+    protected final SqlWriter unnestWithOrdinality(SqlWriter writer, SqlSource.ListElements le, SqlWriter.Piece list) {
+        return writer.append("UNNEST(").piece(list).append(") WITH ORDINALITY AS ").append(aliasIdent(le.alias()))
                 .append("(").append(aliasIdent(le.element().name())).append(", ")
                 .append(aliasIdent(le.ordinal().name())).append(")");
     }

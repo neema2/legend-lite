@@ -402,6 +402,33 @@ public class H2 extends AnsiSqlRenderer {
      * case-sensitive session a bare invented name would uppercase in
      * result-set LABELS and break label-reading consumers (the PCT
      * minted-name decode saw 'ID' for 'id' — the batch-C blocker). */
+    /** A list's elements with their places ({@link com.legend.sql.SqlSource.ListElements}): a list literal as a UNION
+     *  ALL of one-row selects, each the element under the element's column and its place -- the explosion it replaces,
+     *  with the place (H2 holds a list as JSON, whose UNNEST answers JSON values, and an array would keep each
+     *  literal's own type: 'a' a CHARACTER, 1.0 and 1.000 two scales, which the judges then read apart: #179's round
+     *  on b9afc1e1; 2026-12-10, C3). A list that is no literal is refused by name: the lowering reads only a literal's
+     *  places. */
+    @Override
+    protected SqlWriter listElementsSource(SqlWriter writer, com.legend.sql.SqlSource.ListElements le) {
+        com.legend.sql.SqlExpr list = le.list() instanceof com.legend.sql.SqlExpr.CompactList cl ? cl.list() : le.list();
+        if (!(list instanceof com.legend.sql.SqlExpr.ArrayLit a) || a.elements().isEmpty()) {
+            throw new DialectCapability("a list's places over a list that is no literal reached H2, which writes a"
+                    + " literal's places alone");
+        }
+        java.util.List<com.legend.sql.OutputCol> outs = le.outputs();
+        java.util.List<com.legend.sql.SqlQuery> rows = new java.util.ArrayList<>();
+        for (int r = 0; r < a.elements().size(); r++) {
+            rows.add(new com.legend.sql.SqlSelect(java.util.List.of(
+                    new com.legend.sql.SqlSelect.Projection(a.elements().get(r), le.element().name(), le.element()),
+                    new com.legend.sql.SqlSelect.Projection(new com.legend.sql.SqlExpr.IntLit(r + 1),
+                            le.ordinal().name(), le.ordinal())),
+                    false, new com.legend.sql.SqlSource.Dual(), null, java.util.List.of(), null, null,
+                    java.util.List.of(), null, null, outs));
+        }
+        com.legend.sql.SqlQuery union = rows.size() == 1 ? rows.get(0) : new com.legend.sql.SqlUnion(rows, true, outs);
+        return subselectSource(writer, new com.legend.sql.SqlSource.Subselect(union, le.alias(), null), 1);
+    }
+
     /** {@inheritDoc} A column the source declares PHYSICAL (a {@code data:} payload's rows, {@link #inlineRows}: its
      *  queries read the element bare, as a table's column) is spelled as a reference to it is ({@link #columnName}),
      *  so the case-sensitive session names one column (the JSON pass, 2026-11-11). */

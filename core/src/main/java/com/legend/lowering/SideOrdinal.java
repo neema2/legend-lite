@@ -217,6 +217,16 @@ public final class SideOrdinal {
                     && bs.groupBy().isEmpty() && bs.having() == null && bs.limit() == null && bs.offset() == null) {
                 own = numberedInside(bs);
             }
+            if (own instanceof SqlSelect star && star.projections().isEmpty() && star.from().alias() != null
+                    && !(star.from() instanceof SqlSource.Join)) {
+                // a star frame (a list's elements with their places, unnestedList): its own columns, spelled, so the
+                // branch's index can stand beside them (the landing audit of C3: a union of unnests kept its order)
+                List<SqlSelect.Projection> spelled = new ArrayList<>();
+                for (OutputCol o : star.outputs()) {
+                    spelled.add(new SqlSelect.Projection(SqlExpr.Column.of(star.from().alias(), o), o.name(), o));
+                }
+                own = star.withProjections(spelled);
+            }
             if (!(own instanceof SqlSelect os) || os.projections().isEmpty()) {
                 return null;
             }
@@ -263,20 +273,28 @@ public final class SideOrdinal {
             return null;
         }
         SqlExpr list = c.args().get(0) instanceof SqlExpr.CompactList cl ? cl.list() : c.args().get(0);
-        if (list instanceof SqlExpr.NullLit || !(list.type() instanceof com.legend.sql.TypeFact.Typed t)
+        if (!(list instanceof SqlExpr.ArrayLit) || !(list.type() instanceof com.legend.sql.TypeFact.Typed t)
                 || !(t.type() instanceof SqlType.Array)) {
-            // a NULL or untyped list (the empty one): no rows, so no order to define; a list's elements as a table
-            // read a list, which DuckDB's UNNEST requires ("UNNEST requires a single list as input", measured)
+            // a list literal only (#179's round on b9afc1e1): a computed list -- sorted, mapped, filtered -- is a list
+            // function some dialects write only through the passes that place a lone unnest (H2's carrier strategies:
+            // "LIST_SORT reached a dialect without a list encoding"), so it keeps its unnest, numbered by arrival (a
+            // shape the record lists); a NULL or untyped list (the empty one) has no rows to order, and DuckDB's table
+            // UNNEST refuses NULL ("UNNEST requires a single list as input", measured)
             return null;
         }
-        // a list literal of written values holds no NULL, so its compaction is the list itself (a fact fixed by the
-        // literal, the fold rule): the list as written
-        SqlExpr read = list instanceof SqlExpr.ArrayLit a && a.elements().stream().allMatch(SideOrdinal::literal)
-                ? list : c.args().get(0);
         OutputCol out = s.outputs().get(0);
-        SqlSource.ListElements elements = new SqlSource.ListElements(read, LISTED, out, ORD_OUT);
+        SqlSource.ListElements elements = new SqlSource.ListElements(list, LISTED, out, ORD_OUT);
+        // a compacted list is its elements less its NULL ones, each keeping its place among the list's (the order is
+        // the list's; a reader numbers by the place): a filter of rows, which every dialect writes, where a list
+        // compacted in an expression is not every dialect's (H2 writes no list filter, measured). A list literal of
+        // written values holds no NULL, so its compaction drops none (a fact fixed by the literal, the fold rule): no
+        // filter.
+        boolean compacted = c.args().get(0) instanceof SqlExpr.CompactList
+                && !(list instanceof SqlExpr.ArrayLit a && a.elements().stream().allMatch(SideOrdinal::literal));
+        SqlExpr present = compacted ? new SqlExpr.Call(com.legend.sql.SqlFn.IS_NOT_NULL,
+                List.of(SqlExpr.Column.of(LISTED, out))) : null;
         // a star frame: the source's own columns, the element and then its place, in that order
-        return new SqlSelect(List.of(), false, elements, null, List.of(), null, null, List.of(), null, null,
+        return new SqlSelect(List.of(), false, elements, present, List.of(), null, null, List.of(), null, null,
                 List.of(out, ORD_OUT));
     }
 
