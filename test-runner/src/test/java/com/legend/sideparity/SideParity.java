@@ -11,6 +11,8 @@ import com.legend.compiler.spec.AssertMessages;
 import com.legend.compiler.spec.typed.Calls;
 import com.legend.compiler.spec.typed.FreeVars;
 import com.legend.compiler.spec.typed.Lets;
+import com.legend.compiler.spec.typed.TypedCBoolean;
+import com.legend.compiler.spec.typed.TypedCString;
 import com.legend.compiler.spec.typed.TypedJudgedAtEdge;
 import com.legend.compiler.spec.typed.TypedLet;
 import com.legend.compiler.spec.typed.TypedNativeCall;
@@ -61,9 +63,10 @@ import java.util.regex.Pattern;
  *
  * <p>Its limits. An assert inside a branch or a function is not read, nor is one that is neither judged at the edge
  * nor of a {@link NativeFn.Verdict} family (an {@code assertError}). A side the host judge splits further before it
- * reads it (the two operands of a condition's {@code ==}) is measured whole. A side the product answers without a
- * statement is not compared with what the test plan holds for it. A statement is matched by its text alone, so two
- * plans that send the same text to different targets count as the same statement.
+ * reads it (the two operands of a condition's {@code ==}) is measured whole. A statement is matched by its text
+ * alone, so two plans that send the same text to different targets count as the same statement. A side the product
+ * answers with a value its plan wrote is compared with the values the test plan wrote, by type and cells, and never
+ * with a statement the test plan may send for it.
  */
 public final class SideParity {
 
@@ -83,8 +86,15 @@ public final class SideParity {
         CONTAINED,
         /** The product plans a statement that the test plan holds nowhere. */
         DIFFERENT,
-        /** The product answers the side without sending a statement: a value the program wrote. */
-        NO_STATEMENT,
+        /**
+         * The product sends no statement for the side: its plan wrote the value (a String or a Boolean the program
+         * wrote, or one the compiler folded an expression to), and the test plan holds the same value, written.
+         */
+        CONSTANT_IDENTICAL,
+        /** The product's plan wrote the side's value and the test plan holds no such written value. */
+        CONSTANT_DIFFERENT,
+        /** The product's plan for the side answers nothing. Not compared. */
+        NO_ANSWER,
         /** The product's planner refuses the side. */
         PRODUCT_REFUSES,
         /** The test door refuses the body, so there is no test plan to search. */
@@ -123,6 +133,16 @@ public final class SideParity {
     /** What follows the name of an assert that a compatibility door judges at the edge, in {@link Side#family}. */
     public static final String AT_THE_EDGE = " at the edge";
 
+    /** The note of a constant side that the program wrote as a literal. */
+    public static final String WRITTEN = "a literal the program wrote";
+
+    /** What starts the note of a constant side the compiler folded an expression to; the expression's root follows. */
+    public static final String FOLDED = "the compiler folded ";
+
+    /** A value a plan wrote, with nothing sent: its type and its cells as the plan's written form holds them. */
+    private record Constant(Json.Node type, Json.Node cells) {
+    }
+
     /**
      * Every side of {@code body}'s root asserts, measured on {@code runtime} under {@code options}' judge. Never empty:
      * a body the test door refuses, or one with no side, is one row.
@@ -134,10 +154,13 @@ public final class SideParity {
         } catch (RuntimeException e) {
             return List.of(refused(test, e));
         }
-        Set<String> sent = statements(plan);
+        Json.Node written = Json.parse(TestPlanJson.write(plan), DEEP);
+        Set<String> sent = new LinkedHashSet<>();
+        Set<Constant> constants = new HashSet<>();
+        held(written, sent, constants);
         List<Side> out = new ArrayList<>();
         for (Asked asked : asked(body, runtime)) {
-            out.add(measured(test, asked, body, runtime, options, sent));
+            out.add(measured(test, asked, body, runtime, options, sent, constants));
         }
         return out.isEmpty() ? List.of(new Side(test, -1, "", -1, "", "", false, Verdict.NO_SIDE, rootsOf(body)))
                 : out;
@@ -147,16 +170,19 @@ public final class SideParity {
     private static String rootsOf(TypedQuery body) {
         Set<String> roots = new LinkedHashSet<>();
         for (TypedSpec statement : AssertLift.lift(body.body())) {
-            TypedSpec root = Lets.bare(statement);
-            FunctionId callee = Calls.calleeIdOf(root);
-            if (callee == null) {
-                roots.add(root.getClass().getSimpleName());
-            } else {
-                String name = callee.qualified().substring(callee.qualified().lastIndexOf(':') + 1);
-                roots.add(name.contains("_") ? name.substring(0, name.indexOf('_')) : name);
-            }
+            roots.add(named(Lets.bare(statement)));
         }
         return "at its root: " + String.join(", ", roots);
+    }
+
+    /** {@code root} by name: a call's function by its bare name, or the node's kind. */
+    private static String named(TypedSpec root) {
+        FunctionId callee = Calls.calleeIdOf(root);
+        if (callee == null) {
+            return root.getClass().getSimpleName();
+        }
+        String name = callee.qualified().substring(callee.qualified().lastIndexOf(':') + 1);
+        return name.contains("_") ? name.substring(0, name.indexOf('_')) : name;
     }
 
     /** One side the product is asked to plan alone, with the lets it reads; {@code runs} names those of the lets that
@@ -251,13 +277,19 @@ public final class SideParity {
     }
 
     private static Side measured(String test, Asked asked, TypedQuery body, @Nullable String runtime,
-            ExecuteOptions options, Set<String> sent) {
+            ExecuteOptions options, Set<String> sent, Set<Constant> constants) {
         Verdict verdict;
         String note = "";
         try {
             ExecutionPlan product = productPlan(asked, body, runtime, options);
-            if (!product.answers() || !product.sendsTheAnswer()) {
-                verdict = Verdict.NO_STATEMENT;
+            if (!product.answers()) {
+                verdict = Verdict.NO_ANSWER;
+            } else if (!product.sendsTheAnswer()) {
+                Set<Constant> wrote = new HashSet<>();
+                held(Json.parse(PlanJson.write(product), DEEP), new HashSet<>(), wrote);
+                verdict = constants.containsAll(wrote) ? Verdict.CONSTANT_IDENTICAL : Verdict.CONSTANT_DIFFERENT;
+                note = asked.spec() instanceof TypedCString || asked.spec() instanceof TypedCBoolean ? WRITTEN
+                        : FOLDED + named(asked.spec());
             } else {
                 String statement = product.answerSql().statement();
                 verdict = found(statement, sent);
@@ -354,24 +386,24 @@ public final class SideParity {
 
     private static final Json.Config DEEP = new Json.Config(4096);
 
-    /** Every statement {@code plan} holds, wherever it holds it: each {@code statement} field of its written form. */
-    private static Set<String> statements(TestPlan plan) {
-        Set<String> out = new LinkedHashSet<>();
-        statements(Json.parse(TestPlanJson.write(plan), DEEP), out);
-        return out;
-    }
-
-    private static void statements(Json.Node node, Set<String> out) {
+    /** Everything a plan's written form holds, wherever it holds it: each {@code statement} field into
+     *  {@code statements}, and each constant node (its first column's type, its cells) into {@code constants}. */
+    private static void held(Json.Node node, Set<String> statements, Set<Constant> constants) {
         if (node instanceof Json.Obj object) {
+            if (object.fields().get("_type") instanceof Json.Str kind && kind.value().equals("constant")
+                    && object.fields().get("columns") instanceof Json.Arr columns && !columns.items().isEmpty()
+                    && columns.items().get(0) instanceof Json.Obj column) {
+                constants.add(new Constant(column.fields().get("type"), object.fields().get("cells")));
+            }
             object.fields().forEach((name, value) -> {
                 if (name.equals("statement") && value instanceof Json.Str text) {
-                    out.add(text.value());
+                    statements.add(text.value());
                 } else {
-                    statements(value, out);
+                    held(value, statements, constants);
                 }
             });
         } else if (node instanceof Json.Arr array) {
-            array.items().forEach(each -> statements(each, out));
+            array.items().forEach(each -> held(each, statements, constants));
         }
     }
 
@@ -413,7 +445,8 @@ public final class SideParity {
     }
 
     /** The bodies measured and those with a {@link Verdict#DIFFERENT} row; the counts of {@code sides} by verdict,
-     *  apart for the sides that read a run; then by family and verdict; then the refusals by reason. */
+     *  apart for the sides that read a run; then by family and verdict; the constant sides, by what the compiler
+     *  folded; then the refusals by reason. */
     public static String summary(List<Side> sides) {
         Map<Verdict, Integer> plain = new EnumMap<>(Verdict.class);
         Map<Verdict, Integer> readingARun = new EnumMap<>(Verdict.class);
@@ -421,12 +454,26 @@ public final class SideParity {
         Map<String, Integer> refusals = new TreeMap<>();
         Set<String> tests = new HashSet<>();
         Set<String> differing = new HashSet<>();
+        Map<String, Integer> folded = new TreeMap<>();
+        Map<String, int[]> sent = new HashMap<>();
         int refused = 0;
         int sideless = 0;
+        int literals = 0;
         for (Side side : sides) {
             tests.add(side.test());
             refused += side.verdict() == Verdict.TEST_REFUSES ? 1 : 0;
             sideless += side.verdict() == Verdict.NO_SIDE ? 1 : 0;
+            boolean constant = side.verdict() == Verdict.CONSTANT_IDENTICAL
+                    || side.verdict() == Verdict.CONSTANT_DIFFERENT;
+            if (side.statement() >= 0) {
+                int[] counts = sent.computeIfAbsent(side.test(), k -> new int[2]);
+                counts[constant ? 0 : 1]++;
+            }
+            if (constant && side.note().startsWith(FOLDED)) {
+                folded.merge(side.note().substring(FOLDED.length()), 1, Integer::sum);
+            } else if (constant) {
+                literals++;
+            }
             (side.readsARun() ? readingARun : plain).merge(side.verdict(), 1, Integer::sum);
             byFamily.merge(side.family() + "\t" + side.verdict(), 1, Integer::sum);
             if (side.verdict() == Verdict.DIFFERENT) {
@@ -447,6 +494,13 @@ public final class SideParity {
         readingARun.forEach((k, n) -> out.append(k).append('\t').append(n).append('\n'));
         out.append("-- by family\n");
         byFamily.forEach((k, n) -> out.append(k).append('\t').append(n).append('\n'));
+        out.append("-- constant sides: ").append(literals).append(" literals the program wrote, ")
+                .append(folded.values().stream().mapToInt(Integer::intValue).sum())
+                .append(" the compiler folded; bodies whose every side is a constant=")
+                .append(sent.values().stream().filter(c -> c[1] == 0).count())
+                .append("; folded, by the expression's root\n");
+        folded.entrySet().stream().sorted((a, b) -> b.getValue() - a.getValue())
+                .forEach(e -> out.append(e.getValue()).append('\t').append(e.getKey()).append('\n'));
         out.append("-- refusals by reason\n");
         refusals.entrySet().stream().sorted((a, b) -> b.getValue() - a.getValue())
                 .forEach(e -> out.append(e.getValue()).append('\t').append(e.getKey()).append('\n'));

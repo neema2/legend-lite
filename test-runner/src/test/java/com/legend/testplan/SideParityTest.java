@@ -77,6 +77,21 @@ class SideParityTest {
     }
 
     @Test
+    void aLiteralSideIsAConstantTheTestPlanHoldsToo() {
+        SideParity.Side literal = measure("|meta::pure::functions::asserts::assertEquals('b', ['a', 'b']->at(1))")
+                .get(0);
+        assertEquals(Verdict.CONSTANT_IDENTICAL, literal.verdict(), literal.line());
+        assertEquals(SideParity.WRITTEN, literal.note());
+    }
+
+    @Test
+    void aSideTheCompilerFoldsIsAConstantThatNamesWhatWasFolded() {
+        SideParity.Side folded = measure("|meta::pure::functions::asserts::assert(3 < 4)").get(0);
+        assertEquals(Verdict.CONSTANT_IDENTICAL, folded.verdict(), folded.line());
+        assertEquals(SideParity.FOLDED + "lessThan", folded.note());
+    }
+
+    @Test
     void aSideThatReadsALetIsPlannedWithIt() {
         for (SideParity.Side side : measure(
                 "{|let two = 1 + 1; meta::pure::functions::asserts::assertEquals(4, $two * 2);}")) {
