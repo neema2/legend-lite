@@ -242,7 +242,7 @@ the remote JDK 25 = 117 files (one of them `jrt-fs.jar`, counted in the jar tota
    `//core:parser`). Over-declared: BOTH upstream trees and the oracle pins (no code path reads `Corpus.load`, `OraclePins` or a
    root: grep of the reached classes), core/pct/spec `src/main` + non-java files, PE `src/**` except the fixtures directory.
    Under-declared: none.
-6. **Outputs.** `parser-equivalence/generated/ratchets.tsv`: a comment line, then `mutation.deck` and `own_corpus.matched`.
+6. **Outputs.** `parser-equivalence/generated/ratchets.tsv`: comment lines, then `mutation.deck` and, since 2026-12-09, each test file's `own_corpus.matched:<file>` and `own_corpus.rejected:<file>` (`own_corpus.matched`, one total, until then).
 7. **Committed?** Yes: `parser-equivalence/src/test/resources/com/legend/equivalence/ratchets.tsv`; writer
    `//parser-equivalence:update_ratchets` (`PEB:382-388`, in `//:update_generated`); diff test `:update_ratchets_test`, suite
    `:update_ratchets_tests` in `//:generated` (`BUILD.bazel:91`).

@@ -636,9 +636,9 @@ write_source_files(
     visibility = ["//visibility:public"],
 )
 
-# PARSER-EQUIVALENCE'S MEASURED RATCHET VALUES (PeRatchets; Bazel workplan P2-16, D9): the own-corpus elements that
-# match the oracle and the mutant deck's size, measured into ratchets.tsv; the tests compare their live values with the
-# committed copy.
+# PARSER-EQUIVALENCE'S MEASURED RATCHET VALUES (PeRatchets; Bazel workplan P2-16, D9): the mutant deck's size, and each
+# test file's own-corpus elements that match the oracle and that it rejects (one line a file since 2026-12-09),
+# measured into ratchets.tsv; the tests compare their live values with the committed copy.
 java_run(
     name = "ratchets",
     testonly = True,

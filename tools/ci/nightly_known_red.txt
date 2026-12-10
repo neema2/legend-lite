@@ -8,14 +8,16 @@
 #
 # (2026-12-09: //spec:reference_lane left this list: it passed on four nights in a row, runs 48151257590, 48177988665,
 # 48186162394 and 48196181897 -- the three-nights rule, tools/ci/night_report.py)
+# (2026-12-10: //tools/python:requirements.test, //pct:pct_channel_b_mariadb, //core:seam_benchmark and
+# //core:ts_scale_measure left this list: each passed on the three nights 48411288270, 48439320609 and 48448374297,
+# and the night's report named them ready to come off (issue #177); the user, 2026-12-10: "we can remove the 4
+# passing tests")
 # 2026-12-07, red at the last heavy attribution (2026-11-26), no later fix found (PLAN.md 13.3):
 //spec:update_reference_lane_test
 //spec:corpus_warehouse_verdict
 //spec:manifest_world_census
-//tools/python:requirements.test
 # 2026-12-07, known broken (PLAN.md 13.3): channel B's batch orders rows by ROW_NUMBER() OVER () on MariaDB; BigQuery's
-# 19 unledgered UNION ALL type errors
-//pct:pct_channel_b_mariadb
+# 19 unledgered UNION ALL type errors (MariaDB's entry left on 2026-12-10, above)
 //pct:pct_channel_b_bigquery
 # (2026-12-09: //core:ts_island_snowflake_test left this list: split into six shards by the nightly redesign, it passed
 # in the cloud run 48187298691, its slowest shard 1,227 s; it had run past its one-hour timeout since 2026-11-09)
@@ -23,9 +25,7 @@
 # §9.2; the user, "Known-red list, dated"): the heavy measures and the Postgres replay, red at the heavy attribution of
 # 2026-11-26 or since; and channel B's lite door on Postgres, red on Linux ARM in its first run there. Each leaves this
 # list when a night passes it.
-//core:seam_benchmark
 //core:seam_benchmark_small_heap
-//core:ts_scale_measure
 //core:ts_replay_postgres_test
 //datacube:timeseries_sql_measure
 //datacube:ts_examples_measure
