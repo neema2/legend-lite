@@ -19,6 +19,7 @@ exports_files(
     ["BUILD.bazel"],
     visibility = [
         "//core:__pkg__",
+        "//tools/ci:__pkg__",
         "//tools/guards:__pkg__",
     ],
 )
@@ -754,7 +755,9 @@ test_suite(
 # only until we fix all the heavy jobs"), shrinking as the heavy failures' fixes land
 # (docs/records/heavy-failures-2026-12-10/ORCHESTRATE.md): a fixed test moves back to its group. A PR never adds one
 # ("PR can never tag something as known failure": tools/guards/shrink_only.py), and no test a gating job runs is ever
-# one (//tools/ci:shards_test). Each entry's dated note is its line's from the list this replaces
+# one (//tools/ci:shards_test, which also holds each suite to exactly the tests written in it; for the cloud,
+# //tools/ci:heavy_groups_test: no heavy test in two groups). A job running one of these suites alone is report-only
+# (.github/workflows/gates-run.yml); every other job is judged by Bazel's exit code. Each entry's dated note is its line's from the list this replaces
 # (tools/ci/nightly_known_red.txt, deleted 2026-12-10).
 test_suite(
     name = "known_red",

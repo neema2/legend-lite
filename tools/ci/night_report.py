@@ -122,6 +122,15 @@ def is_known_red_job(key):
     return key in KNOWN_RED_KEYS
 
 
+# gates-run.yml's step that uploads a job's results.json: run on every test job, skipped on a build job
+RESULTS_STEP = "upload the job's results"
+
+
+def owes_results(job):
+    """A test job, read from its own steps (a whole build lane runs in a test stage too: `product_checks`)."""
+    return any(s.get("name") == RESULTS_STEP and s.get("conclusion") != "skipped" for s in job.get("steps") or [])
+
+
 def tonight(jobs, results, starts):
     """The night's own findings, before any comparison. `starts`: {attempt: its run_started_at}."""
     failures = {f: set() for f in FAMILIES}
@@ -164,14 +173,21 @@ def tonight(jobs, results, starts):
             # a test job that never ran is no result, never a pass (a caller skipped whole is a bare name, above)
             red_jobs.append({"name": j["name"], "family": family, "why": "no result (skipped)"})
             continue
+        whole = r is not None and r.get("complete")
         if j.get("conclusion") not in RED:
+            # a green test job that left no whole results.json may hide a flaky test: no result, fail closed (the second
+            # audit of PR #188, 2026-12-10, S1: its results step, its upload and the download never colour a job)
+            if owes_results(j) and not whole:
+                red_jobs.append({"name": j["name"], "family": family, "why": "no result"})
             continue
         named = red_tests(r) if r else []
         if family in failures and named:
             failures[family].update(named)
-        elif r is None:
+        if not whole:
+            # Bazel never ran (a failed setup, a stage it waited on) or its log was cut: bep.py still writes a
+            # results.json, which says so (the same audit, S2)
             red_jobs.append({"name": j["name"], "family": family, "why": "no result"})
-        else:
+        elif not (family in failures and named):
             ex = r.get("exit") or {}
             red_jobs.append({"name": j["name"], "family": family,
                              "why": "no test named (Bazel exited %s %s)" % (ex.get("code", "?"), ex.get("name", ""))})

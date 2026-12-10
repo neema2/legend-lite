@@ -168,26 +168,20 @@ REMOVED_RULE = "removed from a grow-only pin without a dated note naming it"
 # the user: "PR can never tag something as known failure"). The tests of gates/BUILD.bazel's known-red suites, by name,
 # at the merge-base and at the head: on a pull request (or its merge queue), a name the head holds and the merge-base
 # does not fails, and no note passes it -- stricter than a pin. A push to main is the user's own word (no session pushes
-# to main without it: AGENTS.md, "Landing a change"), so the user adds one by a direct push, and neither that push's
-# check nor //gates:local refuses it. A name removed (a test fixed and moved back to its group) always passes; one
-# swapped for another fails, since the new one is new. The file is read as Starlark (Python's ast, the audit of PR #188,
-# 2026-12-10: a regex read past a comment holding "]", a list joined to another, a name in single quotes): every
-# test_suite there has a plain string for its name, a known-red suite's tests are one plain list of labels, a suite
-# named for known reds that this list does not name is refused, and one that held tests is never simply deleted.
+# to main without it: AGENTS.md, "Landing a change"), so nothing here binds it, nor //gates:local: the user adds a known
+# red, a known-red suite, or deletes one, by a direct push (the second audit of PR #188, 2026-12-10, S4). A name removed
+# (a test fixed and moved back to its group) always passes; one swapped for another fails, since the new one is new.
+# The file is read as Starlark (Python's ast, the audit of PR #188, 2026-12-10: a regex read past a comment holding
+# "]", a list joined to another, a name in single quotes): every test_suite there has a plain string for its name and
+# `test_suite` is never bound to anything else (a load or an assignment: the second audit, M2), a known-red suite's
+# tests are one plain list of labels, a suite named for known reds that this list does not name is refused, and one
+# that held tests is never simply deleted. That Bazel runs exactly the labels written -- no member a suite in disguise --
+# is //tools/ci:shards_test's (the same audit).
 KNOWN_RED_FILE = "gates/BUILD.bazel"
 KNOWN_RED_SUITES = ("known_red", "cloud_bigquery_known_red")
 KNOWN_RED_RULE = 'a PR never adds a known red (the user, 2026-12-10: "PR can never tag something as known failure")'
 KNOWN_RED_EVENTS = ("pull_request", "merge_group")
 KNOWN_RED_LABEL = re.compile(r"//[A-Za-z0-9_./+-]*:[A-Za-z0-9_./+=,@~-]+")
-
-# NO GATING JOB REPORTS ONLY (the same audit, its finding 9): a job that reports and never gates is the second way to tag
-# a test as a known failure, so `report-only:` is set only by nightly.yml, only to true, and only on a job of mode
-# `suites` whose suites are all known-red suites. Narrow on purpose (the user, 2026-12-10, "pick the simpler more robust
-# option"): other ways to stop a test gating (deleting it, `if: false`, `|| true`) stay review's, as the plan's risk 1
-# says; refusing every new `continue-on-error:` would refuse harmless ones too.
-CI_WORKFLOWS = (".github/workflows/gate.yml", ".github/workflows/nightly.yml")
-REPORT_ONLY_WORKFLOW = ".github/workflows/nightly.yml"
-REPORT_ONLY_RULE = "no gating job reports only (a report-only job runs the known-red suites alone, in nightly.yml)"
 
 DATE = re.compile(r"\b(20\d\d-\d\d-\d\d)\b")
 
@@ -949,7 +943,6 @@ def check(read_base, read_head, since, watched=None, grow_only=None, self_check=
         failures += own_files_moved(read_base, read_head, since, fresh)
     failures += ratchet_moves(read_base, read_head, since, fresh)
     failures += known_red_added(read_base, read_head, event)
-    failures += report_only_misused(read_head)
     grow_only = GROW_ONLY if grow_only is None else grow_only
     for listed, names in (WATCHED if watched is None else watched).items():
         head_source = read_head(listed)
@@ -1010,6 +1003,14 @@ def known_reds(source):
         raise Unread(f"not read as Starlark (line {e.lineno})")
     out = {}
     for node in ast.walk(tree):
+        # `test_suite` bound to a macro (a load's keyword, an assignment, a def) would add members no list shows
+        bound = ((isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "load"
+                  and any(k.arg == "test_suite" for k in node.keywords))
+                 or (isinstance(node, ast.Name) and node.id == "test_suite" and not isinstance(node.ctx, ast.Load))
+                 or (isinstance(node, (ast.FunctionDef, ast.arg)) and getattr(node, "name", getattr(node, "arg", None))
+                     == "test_suite"))
+        if bound:
+            raise Unread(f"line {node.lineno}: `test_suite` is bound to something else")
         if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "test_suite"):
             continue
         kw = {k.arg: k.value for k in node.keywords}
@@ -1038,8 +1039,10 @@ def known_reds(source):
 
 def known_red_added(read_base, read_head, event=None):
     """Each known red a pull request's head holds that the merge-base does not, and each known-red suite gone while it
-    held tests, as messages. `event` is GitHub's event name (GITHUB_EVENT_NAME); the additions bind a pull request and
-    its merge queue only."""
+    held tests, as messages. `event` is GitHub's event name (GITHUB_EVENT_NAME): it binds a pull request and its merge
+    queue only."""
+    if event not in KNOWN_RED_EVENTS:
+        return []
     head = read_head(KNOWN_RED_FILE)
     if head is None:
         # a repository without the file (the check's own tests; never this one, whose build it is)
@@ -1052,49 +1055,10 @@ def known_red_added(read_base, read_head, event=None):
         return [f"{KNOWN_RED_FILE}: the known-red suites hold text the check does not read: {e}"]
     failures = [f"{KNOWN_RED_FILE}: {name} is gone while it held tests: move each back to its group first"
                 for name, members in sorted(base_suites.items()) if members and name not in head_suites]
-    if event in KNOWN_RED_EVENTS:
-        head_names = {label for labels in head_suites.values() for label in labels}
-        base_names = {label for labels in base_suites.values() for label in labels}
-        failures += [f"{KNOWN_RED_FILE}: {label} is a new known red -- {KNOWN_RED_RULE}"
-                     for label in sorted(head_names - base_names)]
-    return failures
-
-
-def _block(lines, i):
-    """The lines of the YAML mapping holding line i: its siblings, up to the first line indented less."""
-    indent = len(lines[i]) - len(lines[i].lstrip())
-
-    def inside(line):
-        return not line.strip() or len(line) - len(line.lstrip()) >= indent
-    start, end = i, i
-    while start > 0 and inside(lines[start - 1]):
-        start -= 1
-    while end + 1 < len(lines) and inside(lines[end + 1]):
-        end += 1
-    return [line for line in lines[start:end + 1] if len(line) - len(line.lstrip()) == indent]
-
-
-def _value(line):
-    return line.split(":", 1)[1].split(" #", 1)[0].strip()
-
-
-def report_only_misused(read_head):
-    """Each `report-only:` set where it would stop a gating job judging, as messages."""
-    failures = []
-    for path in CI_WORKFLOWS:
-        head = read_head(path)
-        if head is None:
-            continue
-        lines = head.splitlines()
-        for i, line in enumerate(lines):
-            if not line.strip().startswith("report-only:"):
-                continue
-            block = {b.strip().split(":", 1)[0]: _value(b) for b in _block(lines, i) if ":" in b}
-            suites = [x.strip() for x in block.get("suites", "").split(",") if x.strip()]
-            if (path != REPORT_ONLY_WORKFLOW or block.get("report-only") != "true" or block.get("mode") != "suites"
-                    or not suites or set(suites) - set(KNOWN_RED_SUITES)):
-                failures.append(f"{path}: line {i + 1}, report-only on a job that is not the known-red suites' alone "
-                                f"-- {REPORT_ONLY_RULE}")
+    head_names = {label for labels in head_suites.values() for label in labels}
+    base_names = {label for labels in base_suites.values() for label in labels}
+    failures += [f"{KNOWN_RED_FILE}: {label} is a new known red -- {KNOWN_RED_RULE}"
+                 for label in sorted(head_names - base_names)]
     return failures
 
 

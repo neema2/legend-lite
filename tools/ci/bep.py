@@ -14,7 +14,8 @@ results.json:
   complete   whether Bazel's last event ("build finished") was read
   exit       {"code": int, "name": str} from that event, or null
   tests      {label: {"status": str, "attempts": int, "seconds": float}} for every test with a summary (seconds: the
-             run time Bazel's summary gives, its last attempt's; the packer's test times, later)
+             run time Bazel's summary gives: its last attempt's, a sharded test's summed over its shards; the packer's
+             test times, later)
   failed     the tests that ran and failed: FAILED or TIMEOUT
   flaky      the tests that failed, then passed on a retry: FLAKY
   passed     PASSED

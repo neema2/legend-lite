@@ -216,9 +216,11 @@ class Bep(unittest.TestCase):
 STARTS = {1: "2026-12-10T00:41:00Z", 2: "2026-12-10T02:00:00Z"}
 
 
-def job(name, conclusion="success", attempt=1):
-    """A job of the run, started in this attempt (a job a re-run did not run keeps its first start)."""
-    return {"name": name, "conclusion": conclusion, "started_at": STARTS[attempt].replace(":00Z", ":30Z")}
+def job(name, conclusion="success", attempt=1, test=True):
+    """A job of the run, started in this attempt (a job a re-run did not run keeps its first start); a test job's
+    results step runs, a build job's is skipped (gates-run.yml)."""
+    return {"name": name, "conclusion": conclusion, "started_at": STARTS[attempt].replace(":00Z", ":30Z"),
+            "steps": [{"name": night_report.RESULTS_STEP, "conclusion": "success" if test else "skipped"}]}
 
 
 def bep_results(failed=(), flaky=(), tests=None, complete=True, exit_code=(3, "TESTS_FAILED")):
@@ -267,6 +269,26 @@ class Report(unittest.TestCase):
         self.assertFalse(r["complete"])
         self.assertEqual([], r["ready"])
         self.assertTrue(r["to_do"])
+
+    def test_a_green_test_job_with_no_whole_results_is_no_result(self):
+        # the second audit of PR #188, S1: its results step, upload and the download never colour a job, so a green job
+        # with no results.json may hide a flaky test; a build job owes none
+        r = judged([job("linux / shard-01: a (linux)"), job("linux-early / shard-02: b (linux)"),
+                    job("linux-build / product (linux)", test=False)],
+                   {("linux", "shard-02"): res(exit_code=(0, "SUCCESS"), complete=False)})
+        self.assertEqual(["linux / shard-01: a (linux)", "linux-early / shard-02: b (linux)"],
+                         [j["name"] for j in r["jobs"]])
+        self.assertEqual({"no result"}, {j["why"] for j in r["jobs"]})
+        self.assertFalse(r["complete"])
+
+    def test_a_red_job_whose_bazel_never_ran_is_no_result(self):
+        # the same audit, S2: bep.py writes a results.json with no log at all (incomplete, no exit)
+        nothing = bep.read(os.path.join(HERE, "testdata", "bep", "no-such-file.json"))
+        r = judged([job("linux / shard-01: a (linux)", "failure"), job("linux-known-red / known_red (linux)")],
+                   {("linux", "shard-01"): {1: nothing},
+                    ("linux", "known_red"): res(tests={"//a:x": {"status": "PASSED"}})})
+        self.assertEqual(["no result"], [j["why"] for j in r["jobs"]])
+        self.assertEqual((False, []), (r["complete"], r["ready"]))
 
     def test_a_skipped_test_job_is_no_result_never_a_pass(self):
         r = tonight([job("windows / shard-02: z (windows)", "skipped")], {})

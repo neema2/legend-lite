@@ -78,8 +78,8 @@ The count, from the workflows themselves: 6 workflows, 65 steps; 36 steps run sh
   - in a nightly-only test: a fix, a revert, or the user moves it into the known-red suite;
   - in a test PRs also run (a platform-only failure, say): a fix or a revert, never the known-red suite.
 
-**A flake.** It never turns anything red. It is reported every time, in the PR's job summary and the night's issue, and
-the issue stays open while any test has flaked recently.
+**A flake.** It never turns anything red. It is reported every time, in the PR's job summary and the night's issue, with
+how many of the recent nights it flaked; a night with a flaky test keeps the issue open.
 
 **Infrastructure.**
 - **Prevented by Bazel's own flags** where it can be (section 5a): BuildBuddy unreachable at the start, an evicted blob,
@@ -186,29 +186,33 @@ Two consequences:
   tests that pass. The suite names only `//pct:pct_channel_b_bigquery_unclassified`; the other four go back to gating.
 - **Nothing to filter.** A gating job runs its suite or its shard map, and neither holds a known red, so no
   `--test_tag_filters` and no tag appear anywhere.
-- **Report-only jobs a night:** one for `//gates:known_red`, one for the cloud suite. Their Bazel step is marked
-  `continue-on-error`, GitHub's own way of saying a step's failure does not fail the job, and the nightly's `green`
-  does not wait on them. Their `results.json` says
-  which known reds PASSED (not FLAKY): "ready to come off".
+- **Report-only jobs a night:** one for `//gates:known_red`, one for the cloud suite. Report-only is not something a job
+  is told: `gates-run.yml` marks the Bazel step `continue-on-error` (GitHub's own way of saying a step's failure does
+  not fail the job) exactly when the job runs one known-red suite alone, so no caller can make another job report-only
+  (the second audit of PR #188, 2026-12-10: an input every job could set was a second way to tag a known failure). Their
+  tests failing never turns the night red; the job failing otherwise (its setup, its runner) does, as any job's. Their
+  `results.json` says which known reds PASSED (not FLAKY): "ready to come off".
 - **Guard 1, no PR adds a known red (ruling 1):** the known-red suites' members only shrink in a PR, checked against
-  `main` by the "guard pins shrink only" job (`tools/guards/shrink_only.py`). A PR is checked by the merge-base's copy
-  of the check, so no PR can weaken it, and the guard binds from the first PR after the one that adds it. That PR moves
-  main's list into the suites and adds nothing: of the list's 9 entries, 7 become suite members,
-  `//pct:pct_channel_b_bigquery` narrows to its one red test, and the arm64 ledger becomes a constraint. Run on its own
-  against `main`, the guard names all 8 as new, as it should (main has no suites). **It binds a pull request (and its
-  merge queue) only:** a push to `main` is the user's own word, so the user adds a known red by a direct push, which
-  neither the push's check nor `//gates:local` refuses (the audit of PR #188, 2026-12-10: binding every event left the
-  user no way at all). It reads `gates/BUILD.bazel` as Starlark (Python's `ast`; the same audit bypassed the first,
-  regex reader five ways): every `test_suite` has a plain string for its name, a known-red suite's tests are one plain
-  list of labels, a suite named for known reds that the check does not list is refused, and a suite that held tests is
-  never simply deleted. **The second way to tag a known failure, a report-only job, is held by the same check:**
-  `report-only:` only in `nightly.yml`, only `true`, only on a job of mode `suites` running known-red suites alone.
-  Narrow on purpose (the user, 2026-12-10: "If not much pick the simpler more robust option"): refusing every new
-  `continue-on-error:` would refuse harmless ones too, and the other ways to stop a test gating stay review's (risk 1).
-- **Guard 2, nothing a gating job runs is known red (ruling 2):** `//tools/ci:shards_test` checks that no test of
-  either known-red suite is in the PR map's total or the night's, which it already reads (each suite's tests come to it
-  as a `genquery`). An ordinary Bazel test, not a CI step. (Built first as a `genquery` over `//gates:lanes` in
-  `heavy_groups_test`; that added a dependency path its own check on the generators' pieces rightly refused.)
+  `main` by the "guard pins shrink only" job (`tools/guards/shrink_only.py`). A PR is checked by its merge-base's copy
+  of the check, so no PR can weaken it, and the guard binds every PR whose merge-base holds it (a PR opened before it
+  lands is checked by the old copy until it merges `main`). The PR that adds it moves main's list into the suites and
+  adds nothing: of the list's 9 entries, 7 become suite members, `//pct:pct_channel_b_bigquery` narrows to its one red
+  test, and the arm64 ledger becomes a constraint. Run on its own against `main`, the guard names all 8 as new, as it
+  should (main has no suites). **It binds a pull request (and its merge queue) only:** a push to `main` is the user's
+  own word, so the user adds a known red, adds a known-red suite or deletes one by a direct push, which neither the
+  push's check nor `//gates:local` refuses (both audits of PR #188, 2026-12-10). It reads `gates/BUILD.bazel` as
+  Starlark (Python's `ast`; the first audit bypassed a regex reader five ways): every `test_suite` has a plain string
+  for its name and `test_suite` is never bound to anything else (a load, an assignment), a known-red suite's tests are
+  one plain list of labels, a suite named for known reds that the check does not list is refused, and a suite that held
+  tests is never simply deleted. That Bazel runs exactly the labels written, no member a suite in disguise, is
+  `//tools/ci:shards_test`'s (below). The other ways to stop a test gating (deleting it, `if: false`, `|| true`) stay
+  review's (risk 1).
+- **Guard 2, nothing a gating job runs is known red (ruling 2):** `//tools/ci:shards_test` checks that no test of either
+  known-red suite is in the PR map's total or the night's, which it already reads (each suite's tests come to it as a
+  `genquery`), and that each suite's tests, as Bazel expands them, are exactly its written list. The cloud suites are in
+  no shard map: there `//tools/ci:heavy_groups_test` holds it, since no heavy test is in two groups. Ordinary Bazel
+  tests, not CI steps. (Built first as a `genquery` over `//gates:lanes` in `heavy_groups_test`; that added a dependency
+  path its own check on the generators' pieces rightly refused.)
 - **A platform-only failure** of a test PRs run cannot be known red by guard 2. It is a fix or a revert.
   - **The one case today**, the arm64 stdDev ledger of `//pct:pct_channel_b_lite_postgres_standard`, gets a dated "not
     on arm64" constraint (`target_compatible_with`) for the transition.
@@ -431,9 +435,11 @@ in.
    directly, never by a green night.
 3. **The migration lands while the heavy failures' session is fixing tests.** Each fix that lands first simply means one
    fewer known red. A fix after it moves its test out of the suite, which guard 1 allows.
-6. **Between PR 1 and PR 2, the retry wrapper's overwrite gap remains, as it is today:** it reruns Bazel on an
-   infrastructure exit and rewrites the event log. Nothing is worse than today; PR 2 removes the wrapper.
-4. **Rewinding (`--rewind_lost_inputs`) is off by default at 9.2.0,** and the default from 9.3.0: PR 1b's upgrade makes
+4. **Between PR 1 and PR 2, the retry wrapper's overwrite gap remains:** it reruns Bazel when its output reads as an
+   infrastructure failure and rewrites the event log, the second run's exit replacing the first's. With `--keep_going`
+   on every PR job, a build failure beside failing tests now exits 1, which the wrapper may rerun where it read a
+   test's printed log as infrastructure: slightly wider than before, for one PR. PR 2 removes the wrapper.
+5. **Rewinding (`--rewind_lost_inputs`) is off by default at 9.2.0,** and the default from 9.3.0: PR 1b's upgrade makes
    PR 2 rely on Bazel's tested default rather than an opt-in.
-5. **The event log after a killed runner** is inferred, not observed (5a). It is the one case rerun without that
+6. **The event log after a killed runner** is inferred, not observed (5a). It is the one case rerun without that
    evidence.

@@ -6,9 +6,11 @@ the design; built the same day. It replaces PR #174 (left a draft, to be closed 
 in the same commit.
 
 **Since 2026-12-10, Bazel judges** (`docs/records/ci-bazel-judges-2026-12-10/PLAN.md`, approved by the user: "Yes go"):
-every job's result is Bazel's exit code, with nothing read in between; Bazel's event log, read by `tools/ci/bep.py`
-into each job's `results.json`, only describes. `tools/ci/nightly_verdict.py` and the known-red list
-(`tools/ci/nightly_known_red.txt`) are gone: the known reds are test suites (`//gates:known_red`,
+every job's result is Bazel's exit code; Bazel's event log, read by `tools/ci/bep.py` into each job's `results.json`,
+only describes. Two things still read Bazel's console in the test step, until the plan's PRs remove them:
+`tools/ci/bazel-retry.sh`, which runs Bazel once more on an infrastructure failure and keeps that run's exit (PR 2), and
+the exit-4 check that greens a macOS or Windows job holding only Linux-only tests (PR 3). `tools/ci/nightly_verdict.py`
+and the known-red list (`tools/ci/nightly_known_red.txt`) are gone: the known reds are test suites (`//gates:known_red`,
 `//gates:cloud_bigquery_known_red`) in no gating job, run in two report-only jobs; a PR never adds one. Points 3, 4 and
 5 below, and "The known-red list", say what is true now.
 
@@ -69,14 +71,16 @@ instead, so that what matters blocks before a merge.
 7. **Does not publish the site.** The playground publishes after every green push to `main` (`pages.yml`).
 
 **The known reds** (since 2026-12-10: test suites in `gates/BUILD.bazel`, replacing `tools/ci/nightly_known_red.txt`)
-are in no gating job, so Bazel's exit code judges every job whole; two report-only jobs run them, and they never turn
-the night red (`green` does not wait on them). A known red that passes (not flaky) is named ready to come off, and a
-person moves it back to its group. A PR never adds one (the user, 2026-12-10: "PR can never tag something as known
-failure"), held by `tools/guards/shrink_only.py`, which a PR's CI runs from the merge-base: it refuses a new member of
-either suite, a new suite, a suite gone while it held tests, and a report-only job that runs anything but the known-red
-suites. The user adds one by a direct push to `main`. No test a gating job runs is ever one: `//tools/ci:shards_test`
-checks the PR's and the night's shard maps, and `//tools/ci:heavy_groups_test` that no heavy test, the cloud's included,
-is in two groups. A transition: it ends when the heavy failures are fixed
+are in no gating job, so Bazel's exit code judges every job whole; two report-only jobs run them. A job is report-only
+by what it runs, never by what it is told: `gates-run.yml` lets the Bazel step fail without failing the job exactly when
+the job runs one known-red suite alone. Their tests failing never turns the night red; the job failing otherwise (its
+setup, its runner) does, as any job's. A known red that passes (not flaky) is named ready to come off, and a person
+moves it back to its group. A PR never adds one (the user, 2026-12-10: "PR can never tag something as known failure"),
+held by `tools/guards/shrink_only.py`, which a PR's CI runs from the merge-base: it refuses a new member of either
+suite, a new suite named for known reds, a suite gone while it held tests, and `test_suite` bound to a macro. The user
+adds one by a direct push to `main`. No test a gating job runs is ever one: `//tools/ci:shards_test` checks the PR's and
+the night's shard maps, and that each suite runs exactly the tests written in it; `//tools/ci:heavy_groups_test` that no
+heavy test, the cloud's included, is in two groups. A transition: it ends when the heavy failures are fixed
 (`docs/records/heavy-failures-2026-12-10/ORCHESTRATE.md`).
 
 ## Trust rules (the security review)
@@ -119,7 +123,7 @@ settings refuse anonymous writes to the cache.
 
 ## How the code is built
 
-- **Every decision is a Python function with tests** in `tools/ci`, `//tools/ci:night_test` (51 cases): the GitHub
+- **Every decision is a Python function with tests** in `tools/ci`, `//tools/ci:night_test` (57 cases): the GitHub
   client (`gh.py`: three tries for a read, one for a write, an error never parsed as an answer, jobs read 50 a page, a
   log's redirect followed without the token), which runs are nights (`nights.py`), each job's results read from Bazel's
   event log (`bep.py`, since 2026-12-10), the report (`night_report.py`), telling people (`night_tell.py`), the re-run

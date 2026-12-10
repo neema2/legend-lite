@@ -830,8 +830,23 @@ class KnownRedTest(unittest.TestCase):
     def test_a_suite_gone_while_it_held_tests_fails_and_an_empty_one_may_go(self):
         base = suites("//a:x", cloud=("//c:z",))
         gone = base[:base.index("test_suite(\n    name = \"cloud_bigquery_known_red\"")]
-        self.assertIn("gone while it held tests", known(base, gone, None)[0])
+        self.assertIn("gone while it held tests", known(base, gone)[0])
         self.assertEqual([], known(suites("//a:x"), gone))
+
+    def test_nothing_binds_the_users_push_or_the_local_gate(self):
+        # the second audit of PR #188, S4: a new known-red suite, a suite deleted, a shape it does not read
+        base = suites("//a:x", cloud=("//c:z",))
+        for head in (base + '\ntest_suite(name = "known_red_more", tests = ["//a:new"])\n',
+                     base[:base.index("test_suite(\n    name = \"cloud_bigquery_known_red\"")],
+                     base + '\n[test_suite(name = n, tests = []) for n in ["a"]]\n'):
+            self.assertEqual([], known(base, head, "push"))
+            self.assertEqual([], known(base, head, None))
+
+    def test_test_suite_bound_to_anything_else_is_refused(self):
+        # the second audit, M2: a macro loaded as test_suite adds members the list never shows
+        for binding in ('load("//x:defs.bzl", test_suite = "padded_suite")\n', "test_suite = my_suite\n",
+                        "def test_suite(**kwargs):\n    pass\n"):
+            self.assertIn("bound to something else", known(suites("//a:x"), binding + suites("//a:x"))[0])
 
     def test_no_suites_on_either_side_pass(self):
         self.assertEqual([], known("test_suite(name = \"x\")\n", "test_suite(name = \"x\")\n"))
@@ -845,45 +860,6 @@ class KnownRedTest(unittest.TestCase):
             got = shrink_only.known_reds(f.read())
         self.assertEqual(set(shrink_only.KNOWN_RED_SUITES), set(got))
         self.assertTrue(all(got.values()))
-
-
-NIGHTLY = """jobs:
-  linux-known-red:
-    uses: ./.github/workflows/gates-run.yml
-    with:
-      platform: linux
-      mode: suites
-      suites: known_red
-      report-only: true
-  linux-extra:
-    uses: ./.github/workflows/gates-run.yml
-    with:
-      mode: shards
-      nightly: true
-"""
-
-def report_only(nightly=NIGHTLY, gate="jobs: {}\n"):
-    head = {".github/workflows/nightly.yml": nightly, ".github/workflows/gate.yml": gate}
-    return shrink_only.report_only_misused(head.get)
-
-
-class ReportOnlyTest(unittest.TestCase):
-    """The audit of PR #188 (2026-12-10), its finding 9: a report-only gating job is a second way to tag a known
-    failure."""
-
-    def test_the_known_red_job_passes(self):
-        self.assertEqual([], report_only())
-
-    def test_a_gating_job_set_report_only_fails(self):
-        nightly = NIGHTLY.replace("      nightly: true\n", "      nightly: true\n      report-only: true\n")
-        self.assertIn("not the known-red suites' alone", report_only(nightly)[0])
-        self.assertIn("not the known-red suites' alone",
-                      report_only(gate="jobs:\n  heavy:\n    with:\n      mode: suites\n      suites: known_red\n"
-                                       "      report-only: true\n")[0])
-
-    def test_a_known_red_job_that_runs_another_suite_fails(self):
-        self.assertTrue(report_only(NIGHTLY.replace("suites: known_red", "suites: known_red,nightly_pct")))
-        self.assertTrue(report_only(NIGHTLY.replace("report-only: true", "report-only: ${{ inputs.x }}")))
 
 
 if __name__ == "__main__":

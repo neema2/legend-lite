@@ -363,6 +363,8 @@ guards_package()
 py_library(
     name = "shrink_only_lib",
     srcs = ["shrink_only.py"],
+    # //tools/ci:shards_test reads the known-red suites as guard 1 does (CI where Bazel judges, 2026-12-10)
+    visibility = ["//tools/ci:__pkg__"],
 )
 
 py_test(

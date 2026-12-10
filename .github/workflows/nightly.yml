@@ -350,7 +350,8 @@ jobs:
 
   # THE KNOWN REDS, REPORTED NEVER JUDGED (CI where Bazel judges, 2026-12-10): gates/BUILD.bazel's known-red suites, the
   # tests known to fail until the heavy failures' fixes land (docs/records/heavy-failures-2026-12-10/ORCHESTRATE.md).
-  # Their Bazel step may fail and the job stays green (report-only: continue-on-error); their results.json tells the
+  # Their Bazel step may fail and the job stays green (gates-run.yml makes a job of these suites alone report-only); a job
+  # that fails otherwise (its setup, its runner) turns the night red, as any job does. Their results.json tells the
   # report which passed. After the Linux build stage, as the extra lanes are: the corpora's tests read its pieces.
   linux-known-red:
     needs: [when, linux-build]
@@ -363,7 +364,6 @@ jobs:
       mode: suites
       suites: known_red
       nightly: true
-      report-only: true
       max-parallel: 1
       step-timeout: 100
       job-timeout: 120
@@ -380,7 +380,6 @@ jobs:
       mode: suites
       suites: cloud_bigquery_known_red
       nightly: true
-      report-only: true
       max-parallel: 1
       test-jobs: 12
       step-timeout: 100
@@ -404,8 +403,8 @@ jobs:
           sparse-checkout: tools/ci
           sparse-checkout-cone-mode: true
           persist-credentials: false
-      # every test job uploads its results.json, failed or not; a job with none reads as a job with no result (fail
-      # closed), and so does every job when the download itself fails
+      # every test job uploads its results.json, failed or not; a test job with none, green or red, reads as a job with
+      # no result (fail closed), and so does every test job when the download itself fails
       - uses: actions/download-artifact@v4
         continue-on-error: true
         with:
@@ -475,11 +474,8 @@ jobs:
             echo "the intended skip: another night started in the last 6 hours"
             exit 0
           fi
-          # the known-red jobs report and never judge: even one cut by its timeout leaves the night green (the audit of
-          # PR #188, 2026-12-10); the report reads them
           bad=$(echo "$NEEDS" | jq -r '[to_entries[] | select(.value.result != "success")
             | select((.key == "tell" and .value.result == "skipped" and $n.when.outputs.night != "true") | not)
-            | select((.key == "linux-known-red" or .key == "cloud-known-red") | not)
             | .key] | join(" ")' --argjson n "$NEEDS")
           if [ -n "$bad" ]; then
             echo "::error ::the nightly did not all succeed (fail closed): $bad"
