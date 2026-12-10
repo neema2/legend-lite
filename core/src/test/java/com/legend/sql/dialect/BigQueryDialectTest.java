@@ -185,4 +185,48 @@ class BigQueryDialectTest {
         assertFalse(sql.contains("TO_JSON(NULL"), sql);
         assertTrue(sql.contains("COALESCE(NULL, NULL)"), sql);
     }
+
+    private static SqlSelect oneValue(SqlExpr e, OutputCol out) {
+        return new SqlSelect(List.of(new SqlSelect.Projection(e, out.name(), out)), false, new SqlSource.Dual(), null,
+                List.of(), null, null, List.of(), null, null, List.of(out));
+    }
+
+    private static SqlExpr nullShaped() {
+        return SqlExpr.Call.of(SqlFn.COALESCE, new SqlExpr.NullLit(), new SqlExpr.NullLit());
+    }
+
+    /** The batch's shape with the NULL-shaped side FIRST (the landing audit of C2): an earlier side is a CTE's body,
+     *  read by its branch, so the CTE's own projection is typed by its declared output. */
+    @Test
+    void aCteBodysNullShapedValueIsItsColumnsNull() {
+        OutputCol h = new OutputCol("h", SqlType.Scalar.VARCHAR, true);
+        SqlSelect first = oneValue(nullShaped(), h);
+        com.legend.sql.SqlWith with = new com.legend.sql.SqlWith(List.of(new com.legend.sql.SqlWith.Cte("__bs0", first,
+                true)), new SqlSelect(List.of(new SqlSelect.Projection(SqlExpr.Column.of("__bs0", h), "h", h)), false,
+                new SqlSource.Cte("__bs0", "__bs0", List.of(h)), null, List.of(), null, null, List.of(), null, null,
+                List.of(h)));
+        String sql = new BigQuery().render(with);
+        assertFalse(sql.contains("COALESCE(NULL, NULL)"), sql);
+        assertTrue(sql.contains("CAST(NULL AS STRING)"), sql);
+    }
+
+    /** A numeric column's NULL-shaped value is left as written below the root: an INT64 NULL coerces to every number,
+     *  and a cast to FLOAT64 would turn a BIGNUMERIC column binary (the landing audit of C2). */
+    @Test
+    void aNumericColumnsNullShapedValueIsLeftAsWritten() {
+        OutputCol f = new OutputCol("f", SqlType.Scalar.DOUBLE, true);
+        SqlSelect outer = new SqlSelect(List.of(new SqlSelect.Projection(SqlExpr.Column.of("u", f), "f", f)), false,
+                new SqlSource.Subselect(oneValue(nullShaped(), f), "u", null), null, List.of(), null, null, List.of(),
+                null, null, List.of(f));
+        String sql = new BigQuery().render(outer);
+        assertTrue(sql.contains("COALESCE(NULL, NULL)"), sql);
+    }
+
+    /** At the root the rule is as it was: the root's label types the NULL. */
+    @Test
+    void theRootsNullShapedValueIsItsLabelsNull() {
+        String sql = new BigQuery().render(oneValue(nullShaped(), new OutputCol("h", SqlType.Scalar.VARCHAR, true)));
+        assertFalse(sql.contains("COALESCE(NULL, NULL)"), sql);
+        assertTrue(sql.contains("CAST(NULL AS STRING)"), sql);
+    }
 }
