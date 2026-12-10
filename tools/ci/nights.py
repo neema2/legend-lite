@@ -45,12 +45,19 @@ def listing(gh, query):
     return sorted(runs, key=lambda r: r.get("created_at", ""), reverse=True)
 
 
-def night_ran_today(gh, repo_id, today, this_run):
-    """Whether another night started jobs today (UTC): the backup schedule's skip. A read that fails raises."""
-    for run in listing(gh, "&created=>=%s" % today):
-        if run["id"] != this_run and is_night(run, repo_id) and run.get("conclusion") != "cancelled":
-            if ran(gh.jobs(run["id"])):
-                return run["id"]
+# a night skips itself when another started jobs this recently: the two schedules are 12 hours apart, and a late one
+# must not run on top of the one that came on time (the user, 2026-12-10: twice a day)
+WINDOW_HOURS = 6
+
+
+def night_ran_since(gh, repo_id, since, this_run):
+    """Another night created since `since` (a datetime, UTC) that started jobs: its id, or None. A read that fails
+    raises."""
+    cutoff = since.strftime("%Y-%m-%dT%H:%M:%SZ")
+    for run in listing(gh, "&created=>=%s" % since.strftime("%Y-%m-%d")):
+        if (run["id"] != this_run and is_night(run, repo_id) and run.get("conclusion") != "cancelled"
+                and run.get("created_at", "") >= cutoff and ran(gh.jobs(run["id"]))):
+            return run["id"]
     return None
 
 
@@ -66,8 +73,8 @@ def previous_night(gh, repo_id, this_run, before):
 
 def main():
     """nightly.yml's `when` job: writes `run=true|false` to $GITHUB_OUTPUT. A trial always runs; a night skips itself
-    when another night already ran jobs today. A read that fails runs the night: a second night costs runners, a missing
-    one costs a night. Environment: GH_TOKEN, GITHUB_REPOSITORY, GITHUB_REPOSITORY_ID, GITHUB_RUN_ID, NIGHT, GITHUB_OUTPUT.
+    when another night started jobs in the last WINDOW_HOURS. A read that fails runs the night: a second night costs
+    runners, a missing one costs a night. Environment: GH_TOKEN, GITHUB_REPOSITORY, GITHUB_REPOSITORY_ID, GITHUB_RUN_ID, NIGHT, GITHUB_OUTPUT.
     """
     import datetime
     import os
@@ -77,14 +84,14 @@ def main():
     run = True
     if os.environ.get("NIGHT") == "true":
         gh = github.GitHub.from_env()
-        today = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
+        since = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=WINDOW_HOURS)
         try:
-            other = night_ran_today(gh, int(os.environ["GITHUB_REPOSITORY_ID"]), today, int(os.environ["GITHUB_RUN_ID"]))
+            other = night_ran_since(gh, int(os.environ["GITHUB_REPOSITORY_ID"]), since, int(os.environ["GITHUB_RUN_ID"]))
         except Exception as e:  # anything at all: a night that cannot tell runs (the review of PR #176)
             print("the day's nights could not be read (%s): this night runs" % type(e).__name__)
             other = None
         if other is not None:
-            print("night run %d already ran today: this one skips" % other)
+            print("night run %d started in the last %d hours: this one skips" % (other, WINDOW_HOURS))
             run = False
     with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
         f.write("run=%s\n" % ("true" if run else "false"))

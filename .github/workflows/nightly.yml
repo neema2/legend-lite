@@ -1,8 +1,8 @@
 # THE NIGHTLY (the CI clean sheet, 2026-12-07; rebuilt simple, 2026-12-09: docs/records/ci-clean-sheet-2026-12-07/
-# NIGHTLY-SIMPLE.md, the design of record). Once a day on main, every test on every platform runs afresh -- each test
-# step builds from the cache first, then runs its tests with no cached result and uploads them (.bazelrc's
-# test:nightly), so the next day's PRs find them in the cache -- with Linux x86's extra lanes (the tests PRs do not run)
-# and the cloud databases. PRS NEVER READ THE NIGHT: the cache is the one link between them.
+# NIGHTLY-SIMPLE.md, the design of record). Twice a day on main, 12 hours apart, every test on every platform runs
+# afresh -- each test step builds from the cache first, then runs its tests with no cached result and uploads them
+# (.bazelrc's test:nightly), so the PRs that follow find them in the cache -- with Linux x86's extra lanes (the tests PRs
+# do not run) and the cloud databases. PRS NEVER READ THE NIGHT: the cache is the one link between them.
 #
 # A test on tools/ci/nightly_known_red.txt that fails is reported and does not make the night red; one that passes is
 # named ready to come off. People add and remove entries (the user, 2026-12-09: "go on and come off are both human").
@@ -20,13 +20,16 @@ name: nightly
 # nightly.yml on main): the schedule's runs, and a dispatch with `night` on and every platform, are nights
 run-name: "${{ (github.event_name == 'schedule' || (inputs.night && (inputs.platforms || 'all') == 'all')) && 'nightly: night' || format('nightly: trial ({0})', inputs.platforms || 'all') }}"
 on:
-  # Off the top of the hour and the half hour, when GitHub's scheduler is busiest and drops or delays runs (the CI clean
-  # sheet, 2026-12-07, step 0). The clock (a daily dispatch with `night` on) starts the night; these are its backups (on
-  # 2026-12-09 GitHub missed both, then ran the first 15 hours late): a night skips itself when another night already
-  # ran jobs that day (the `when` job below).
+  # TWICE A DAY, 12 HOURS APART (the user, 2026-12-10: "2 is good and let's run cloud for both", and of the daily clock
+  # that would have dispatched it, "Yes can drop clock for now"): 00:41 UTC, done for Asia's morning and well before
+  # Europe's; 12:41 UTC, done for the Americas' morning. GitHub drops and delays scheduled runs (on 2026-12-09 it missed
+  # both of the day's times, then ran each about 15 hours late), so each time is the other's backup: a night skips
+  # itself when another night started jobs in the last 6 hours (the `when` job below; tools/ci/nights.py), so a late run
+  # and an on-time one never both run. Off the top of the hour and the half hour, when GitHub's scheduler is busiest (the
+  # CI clean sheet, 2026-12-07, step 0).
   schedule:
-    - cron: "41 6 * * *"
-    - cron: "47 9 * * *"
+    - cron: "41 0 * * *"
+    - cron: "41 12 * * *"
   workflow_dispatch:
     inputs:
       # LARGER RUNNERS (phase 7, the user, 2026-12-07: "test using our 300$ credit on larger machines for nightly builds
@@ -58,8 +61,9 @@ on:
         type: choice
         options: [all, all-but-cloud, linux, linux-arm, macos, windows, cloud]
       night:
-        # the clock's dispatch: a night (its issue, its comments on PRs, the next night's comparison), not a trial
-        description: "A night, not a trial (the clock sets it; by hand, leave it off)"
+        # by hand, a night (its issue, its comments on PRs, the next night's comparison), not a trial; it skips itself
+        # when another night started jobs in the last 6 hours
+        description: "A night, not a trial (it tells people; it skips if another night started in the last 6 hours)"
         default: false
         type: boolean
 
@@ -73,7 +77,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # WHETHER TO RUN: a trial always; a night unless another night already ran jobs today (tools/ci/nights.py, which
+  # WHETHER TO RUN: a trial always; a night unless another night started jobs in the last 6 hours (tools/ci/nights.py, which
   # trusts only this repository's own nightly.yml on main: the security review of 2026-12-09). A skip here is the one
   # INTENDED skip, and `nightly green` passes on it alone.
   when:
@@ -412,8 +416,8 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: python3 tools/ci/night_tell.py "$RUNNER_TEMP/report/night-report.json" "$RUNNER_TEMP/report/summary.md"
 
-  # FAIL CLOSED: every job must have succeeded; the intended skips are the backup's (`when` said not to run) and a trial's
-  # `tell` (a trial tells nobody). Held by //tools/guards:ci_policy_test.
+  # FAIL CLOSED: every job must have succeeded; the intended skips are a night's that skipped itself (`when` said not to
+  # run) and a trial's `tell` (a trial tells nobody). Held by //tools/guards:ci_policy_test.
   green:
     name: nightly green
     if: ${{ always() }}
@@ -427,7 +431,7 @@ jobs:
           set -euo pipefail
           echo "$NEEDS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
           if [ "$(echo "$NEEDS" | jq -r '.when.result + "/" + (.when.outputs.run // "")')" = "success/false" ]; then
-            echo "the backup's intended skip: a night already ran today"
+            echo "the intended skip: another night started in the last 6 hours"
             exit 0
           fi
           bad=$(echo "$NEEDS" | jq -r '[to_entries[] | select(.value.result != "success")
