@@ -1,8 +1,9 @@
 # Pushing to main (the section as it stood)
 
 *Moved word for word from `AGENTS.md` on 2026-12-09 (its section "Pushing to main" at `ca100650`), when AGENTS.md
-became a short briefing (the user, 2026-12-09: "What's the right expert industry practice", then "Yes"). AGENTS.md's
-"Landing a change" states the same rules in one order; this file is the text as it was written.*
+became a short briefing (the user, 2026-12-09: "What's the right expert industry practice", then "Yes"). The same rules
+in one order are "Landing a change" (in full, `dev-loop-and-landing-2026-12-09.md`; in brief, AGENTS.md); this file is
+the text as it was written.*
 
 ## Pushing to main
 
@@ -40,7 +41,7 @@ the owner merges it by bypass.
 
 ## Since (2026-12-10)
 
-What has changed in the mechanics this ruling describes, as AGENTS.md ("Landing a change") states them now: a change
+What has changed in the mechanics this ruling describes, as "Landing a change" (`dev-loop-and-landing-2026-12-09.md`) states them now: a change
 lands through a pull request merged on the user's word, or by the direct push above for one small change the user
 asked to land; PRs run Linux, and macOS, Windows and Linux arm64 only with the label `run-platforms` (PRs have not read
 the night since 2026-12-09). The 2026-10-26 rule's "so CI runs on every OS before it lands" is amended by the user,

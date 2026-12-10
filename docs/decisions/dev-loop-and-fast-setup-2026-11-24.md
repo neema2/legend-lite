@@ -2,8 +2,9 @@
 
 *Moved word for word from `AGENTS.md` on 2026-12-10 (its lines 968-1115 at `ca100650`), found missing by the final
 audit of the AGENTS.md briefing: when AGENTS.md became a briefing (2026-12-09), these two sections were left to git
-history while their rulings are still cited. Superseded by the dev loop of 2026-12-09 (AGENTS.md, "The dev loop"),
-except what AGENTS.md carries; the rulings quoted here stand where AGENTS.md does not say otherwise.*
+history while their rulings are still cited. Superseded by the dev loop of 2026-12-09
+(`dev-loop-and-landing-2026-12-09.md`; in brief, AGENTS.md's "The dev loop"), except what it carries; the rulings
+quoted here stand where it does not say otherwise.*
 
 ## The fast dev loop (the user, 2026-11-24: "write this down so we stick to this loop")
 
