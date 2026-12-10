@@ -114,9 +114,9 @@ public final class Catalogs implements AutoCloseable {
         // (macOS's APFS, Windows) may store otherwise than it was typed: such a folder is the folder itself (the
         // re-audit's 2)
         Path parent = given.getParent();
-        Path name = java.util.Objects.requireNonNull(given.getFileName(), "a folder that is not the root has a name");
         if (parent != null && !(java.util.Objects.equals(real.getParent(), resolved(who, parent))
-                && sameName(real.getFileName(), name))) {
+                && sameName(real.getFileName(), java.util.Objects.requireNonNull(given.getFileName(),
+                        "a path with a parent has a name")))) {
             throw new IllegalArgumentException(linked);
         }
         if (real.getParent() == null) {
