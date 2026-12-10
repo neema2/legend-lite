@@ -557,6 +557,8 @@ own_corpus.matched:src/test/java/com/legend/testplan/ElementConsumptionTest.java
 
 own_corpus.matched:src/test/java/com/legend/testplan/RenderedTextTest.java	5
 
+own_corpus.matched:src/test/java/com/legend/testplan/SideParityTest.java	1
+
 own_corpus.matched:src/test/java/com/legend/testplan/TestDoorTest.java	2
 
 own_corpus.matched:src/test/java/org/finos/legend/lite/pct/extension/PctPlanRoutePrintTest.java	1

@@ -5,8 +5,6 @@ package com.legend.testplan;
 
 import com.legend.Compiler;
 import com.legend.database.Databases;
-import com.legend.exec.Connectors;
-import com.legend.planner.ConnectionPlans;
 import com.legend.sideparity.SideParity;
 import com.legend.sideparity.SideParity.Verdict;
 import com.legend.testbackend.StorelessRuntime;
@@ -31,29 +29,18 @@ class SideParityTest {
                 ExecuteOptions.NONE.withJudgeMode(PlanningOptions.JudgeMode.HOST));
     }
 
-    private static final String MAPPED = """
-            Class m::Person { name: String[1]; age: Integer[1]; }
-            ###Relational
-            Database s::DB ( Table T (NAME VARCHAR(50), AGE INTEGER) )
+    private static final String WITH_A_MAPPING = StorelessRuntime.with("""
             ###Mapping
-            Mapping m::M (
-              *m::Person: Relational { ~mainTable [s::DB] T
-                name: T.NAME, age: T.AGE }
-            )
-            ###Connection
-            RelationalDatabaseConnection s::C { store: s::DB; type: %s; %s; }
-            ###Runtime
-            Runtime m::RT { mappings: [m::M]; connections: [ s::DB: [ c0: s::C ] ]; }
-            """.formatted(Databases.PLATFORM,
-                    Connectors.of(ConnectionPlans.type(Databases.PLATFORM)).storelessDeclaration());
+            Mapping m::M ( )
+            """, Databases.PLATFORM);
 
     private static final String RUN_THEN_ASSERT = "{|let r = meta::pure::router::execute("
-            + "|m::Person.all()->project([p|$p.name], ['name']), m::M, m::RT.runtimeValue, []);"
-            + " meta::pure::functions::asserts::assertEquals(3, $r.values->at(0).rows->size());}";
+            + "|[1, 2, 3]->map(x|$x + 1), m::M, " + StorelessRuntime.RUNTIME + ".runtimeValue, []);"
+            + " meta::pure::functions::asserts::assertEquals(3, $r.values->size());}";
 
-    private static List<SideParity.Side> measureMapped(String body) {
-        return SideParity.measure("written here", Compiler.query(Compiler.compileModel(MAPPED), body), "m::RT",
-                ExecuteOptions.NONE.withJudgeMode(PlanningOptions.JudgeMode.HOST));
+    private static List<SideParity.Side> measureWithARun(String body) {
+        return SideParity.measure("written here", Compiler.query(Compiler.compileModel(WITH_A_MAPPING), body),
+                StorelessRuntime.RUNTIME, ExecuteOptions.NONE.withJudgeMode(PlanningOptions.JudgeMode.HOST));
     }
 
     private static List<String> places(List<SideParity.Side> sides) {
@@ -90,14 +77,14 @@ class SideParityTest {
 
     @Test
     void aSideThatReadsARunAtALetIsMarked() {
-        List<SideParity.Side> sides = measureMapped(RUN_THEN_ASSERT);
+        List<SideParity.Side> sides = measureWithARun(RUN_THEN_ASSERT);
         assertEquals(List.of("1 assertEquals 0", "1 assertEquals 1"), places(sides));
         assertEquals(List.of(false, true), sides.stream().map(SideParity.Side::readsARun).toList());
     }
 
     @Test
     void aSideThatReadsARunIsAskedOfTheProductWithTheRunInline() {
-        for (SideParity.Side side : measureMapped(RUN_THEN_ASSERT)) {
+        for (SideParity.Side side : measureWithARun(RUN_THEN_ASSERT)) {
             assertEquals(Verdict.IDENTICAL, side.verdict(), side.line());
         }
     }
