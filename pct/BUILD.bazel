@@ -8,7 +8,6 @@ load("//tools/java:defs.bzl", "legend_java_binary", "legend_java_library")
 load("//tools/mariadb:defs.bzl", "EMBEDDED_MARIADB_COMPATIBLE")
 load("//tools/mysql:defs.bzl", "EMBEDDED_MYSQL_COMPATIBLE")
 load("//tools/clickhouse:defs.bzl", "EMBEDDED_CLICKHOUSE_COMPATIBLE")
-load("//tools/platforms:defs.bzl", "compatible_with")
 load("//tools/postgres:defs.bzl", "EMBEDDED_POSTGRES_COMPATIBLE")
 load("//tools/mongodb:defs.bzl", "EMBEDDED_MONGODB_COMPATIBLE")
 load("@bazel_lib//lib:write_source_files.bzl", "write_source_files")
@@ -686,14 +685,6 @@ _LITE_CHANNEL_B_LANES = {
     "postgres": _SUITES,
 }
 
-# A TRANSITION, NOT ON LINUX ARM64 (CI where Bazel judges, 2026-12-10: docs/records/ci-bazel-judges-2026-12-10/PLAN.md
-# section 6.2). //pct:pct_channel_b_lite_postgres_standard is red there alone, on every night since its first run on
-# Linux ARM (2026-12-08; nights 48411288270, 48439320609, 48448374297: testFloatStdDev passes there, ledgered as
-# failing, and fails on x86): Postgres's float stdDev differs by CPU. A test PRs run is never a known red (the user,
-# 2026-12-10), and a tag cannot name one platform, so it is kept off that platform until the heavy failures' session
-# fixes it (docs/records/heavy-failures-2026-12-10/ORCHESTRATE.md, item C1), which takes this out.
-_LITE_POSTGRES_STANDARD_NOT_ON_ARM64 = compatible_with(["linux_x86_64", "macos_arm64", "macos_x86_64", "windows_x86_64"])
-
 [junit_test(
     name = "pct_channel_b_lite_%s_%s" % (lane, s.lower()),
     memory_mb = 2048,
@@ -709,7 +700,7 @@ _LITE_POSTGRES_STANDARD_NOT_ON_ARM64 = compatible_with(["linux_x86_64", "macos_a
     # Postgres's was manual, in //gates:heavy, from 2026-12-06 until lite's Postgres SQL stopped making the two judges
     # disagree on six bodies (follow-ups 5c3 and 5c4, fixed 2026-12-07: docs/records/build-postgres-b-2026-12-07/BUILD.md)
     tags = ["ci-linux-only"],
-    target_compatible_with = _LITE_POSTGRES_STANDARD_NOT_ON_ARM64 if (lane, s) == ("postgres", "Standard") else compat,
+    target_compatible_with = compat,
     upstream = True,
     runtime_deps = [":pct_tests_lib"] + deps,
 ) for lane, (cls, _, db, data, flags, deps, _, inherit, compat) in _CHANNEL_B_LANES.items()

@@ -206,9 +206,10 @@ for, "a PR skips no test", is the end state: with PR 5 the lane guard tightens f
   built and dropped on the way (a check in `tools/guards/shrink_only.py` and one in `//tools/ci:shards_test`): each
   audit found shapes they missed, and every fix grew code for the next audit.
 - **A platform-only failure** of a test PRs run cannot be known red: the test runs in a gating job. It is a fix or a revert.
-  - **The one case today**, the arm64 stdDev ledger of `//pct:pct_channel_b_lite_postgres_standard`, gets a dated "not
-    on arm64" constraint (`target_compatible_with`) for the transition.
-  - The heavy failures' session (its item C1) removes the constraint with its fix.
+  - **The one case on 2026-12-10**, the arm64 stdDev ledger of `//pct:pct_channel_b_lite_postgres_standard`, got a
+    dated "not on arm64" constraint (`target_compatible_with`) for the transition.
+  - The heavy failures' session fixed it first (#186, item C1: a channel B ledger row may hold on one CPU, and
+    `testFloatStdDev`'s holds on x86-64 alone), so the constraint came out the same day.
 - **Moved in, from today's list:**
   - `//gates:known_red`: `//spec:update_reference_lane_test`, `//spec:corpus_warehouse_verdict`,
     `//spec:manifest_world_census`, `//core:seam_benchmark_small_heap`, `//core:ts_replay_postgres_test`,
@@ -363,7 +364,7 @@ for, "a PR skips no test", is the end state: with PR 5 the lane guard tightens f
 | `tools/ci/shards.py`, `tools/ci/repack.sh`, the maps | each test only in its compatible platforms' maps | 3 |
 | | the heavy correctness groups into the PR map | 5 |
 | `tools/ci/lane-flags.sh` | the platform branch gone | 3 |
-| `pct/BUILD.bazel` | the arm64 constraint on the stdDev test (transition) | 1 |
+| `pct/BUILD.bazel` | the arm64 constraint on the stdDev test (transition; out the same day, #186 having fixed it) | 1 |
 | | channel B's `ci-linux-only` tag removed | 3 |
 | the browser tests' BUILD files | `target_compatible_with` Linux x86 in place of `ci-linux-only` | 3 |
 | `warehouse/BUILD.bazel` | the launch check as a test | 3 |
