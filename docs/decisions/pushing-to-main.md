@@ -54,7 +54,8 @@ build rebuild program has ended, and its landing without PRs is history.
 `merge-flow-2026-12-10.md`. The "Since" section's "a change lands through a pull request merged on the user's word"
 becomes: merged by an agent once the merge flow's four conditions hold (its section 2). "The owner merges it by
 bypass", for a documentation-only PR, becomes the merge flow's interim rule, then its `gate.yml` change (section 4).
-The direct push to `main` stays the user's, under this ruling's conditions; once the user removes the admin bypass
-(section 4), it means turning the bypass on for that push and off after. "A revert, a reset or a force push of `main`
-is likewise the user's call" stands, but for one case: the agent whose merge turned `main` red reverts it by a revert
-PR (section 5).
+The direct push to `main` stays on the user's word, under this ruling's conditions; once the user removes the admin
+bypass (section 4), it means the user turning the bypass on for that push and off after. Condition 3's "revert your
+own commit at once" becomes the merge flow's section 5: roll forward if the fix is simple, else a revert PR, the exact
+`git revert` of that commit. "A revert, a reset or a force push of `main` is likewise the user's call" stands for every
+other revert.

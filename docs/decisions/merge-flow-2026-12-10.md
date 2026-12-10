@@ -1,7 +1,7 @@
 # The merge flow: agents land audited green PRs; the user signs designs off and rules on escalations (2026-12-10)
 
-**Signed off:** not yet signed off. A ruling is its own design (section 1): the user's dated words approving this
-text go here before it lands, on the user's word.
+**Signed off:** the user, 2026-12-10, on this ruling's proposal after its second audit: "Only idea I would change is
+that bug refactor def needs a design" (read as a big refactor, made so in section 1); then the user's word to land it.
 
 The user, 2026-12-10:
 - "I think we should change agents.md and our rules to mostly take me out of the merge flow - and make the rule that
@@ -22,15 +22,20 @@ a merge queue address each.
 ## 1. The user's two places
 
 - **Before the work: a design signed off, where one is needed.** Needed for: a new mechanism or contract, a change to
-  what the product means, a new difference from upstream (a register row), CI or landing policy, a change to a ruling.
-  Not needed for: a bug fix, a test, a refactor within a signed-off design, a revert to known-good, a version bump with
-  proof, a doc that records what is true. A design is one page in `docs/designs/` (`docs/designs/README.md` says what
-  it holds) and is signed off when the user's words approving it are in it, dated, and it is on `main`. **A ruling is
-  its own design:** a PR that adds or amends a file in `docs/decisions/` holds the user's dated words approving its
-  text (its "Signed off" line) and lands only on the user's word.
+  what the product means, a new difference from upstream (a register row), CI or landing policy, a change to a ruling,
+  a big refactor (one that moves code across packages, modules or layers, or reshapes many files), even within a
+  signed-off design. Not needed for: a bug fix, a test, a small refactor, a revert to known-good, a version bump with
+  proof, a doc that records what is true.
+- **What a design is.** One page in `docs/designs/` (`docs/designs/README.md` says what it holds). A ruling, in
+  `docs/decisions/`, is its own design. Either is signed off by its sign-off line, `**Signed off:** the user, <date>:
+  "<the user's words approving it>"`; any other text there (such as "Not yet signed off.") is not one. A PR that adds
+  a design, adds a ruling or amends one (an "Amended" section; a "Since" section only corrects mechanics and is not a
+  change to a ruling) lands on the user's word; its sign-off line, added before its last audit, covers every design,
+  ruling and amendment in it.
 - **During the work: escalations.** An agent never merges, and tells the user, when:
-  - a test's answer moves: what a test expects changes (the values, rows or error it expects; not its SQL text), or a
-    test is deleted or skipped. A red test turning green under an unchanged expectation is not a move;
+  - a test's answer moves: what a program or query is expected to answer (the values, rows or error a test expects;
+    not its SQL text) changes, or a test is deleted or skipped. Not a move: a red test turning green under an
+    unchanged expectation, a guard's pin moving down, a SQL size pin going down, a revert PR;
   - a new difference from upstream appears (the upstream-fidelity tenet; the dev loop, step 6);
   - a pin of `OneEqualityLedgerTest` or `OneSeamLedgerTest` would rise, or a test would join a known-red suite;
   - the work drifts from its signed-off design;
@@ -43,36 +48,41 @@ a merge queue address each.
 1. **CI green through the merge queue:** `gates green` on the PR's head and on the queue's commit, so green means green
    with everything landing beside it.
 2. **An independent audit at the PR's tier**, with a pass verdict, for the exact head commit (section 3).
-3. **Its design**: a signed-off design on `main` named in the PR, or the auditor's confirmation that it needs none.
+3. **Its design**: a signed-off design named in the PR (on `main`, or the design or ruling the PR itself adds), or the
+   auditor's confirmation that it needs none.
 4. **No escalation open** (section 1).
 
-Marking a PR ready and merging it, when 1 to 4 hold, are the agent's. The direct push to `main` stays the user's alone
-(`pushing-to-main.md`), as does every revert but a revert PR (section 5).
+Marking a PR ready and merging it, when 1 to 4 hold, are the agent's, but for a PR that adds a design or a ruling, which
+lands on the user's word. A direct push to `main` stays on the user's word alone (`pushing-to-main.md`), as does every
+revert but a revert PR (section 5).
 
 **Until the user's switches (section 4) are made,** every merge is a ruleset bypass, and the agent checks 1 to 4 by
-hand, with condition 1 read as `gates green` on the PR's head, or none for a PR the gate skips (Markdown only, which no
-test reads: `//tools/guards:markdown_inputs_test`).
+hand, with condition 1 read as `gates green` on the PR's head, or none for a PR the gate skips (documents alone, which
+no test's verdict reads: `//tools/guards:markdown_inputs_test`). With no queue yet, two PRs each green alone can merge
+side by side and turn `main` red; section 5 handles it.
 
 ## 3. Tiers: the audit's effort follows the risk
 
 A PR's tier is the highest of its paths'. This table is the source until `tools/ci/tiers.py` (the second PR, section 4)
-holds it, tested:
+holds it, tested; its classes are classes, so a new file in one is in its tier without an edit here:
 
 | Tier | Paths | Audit effort | Also |
 |---|---|---|---|
-| 2 | `core/`; the build (`MODULE.bazel*`, `*.MODULE.bazel`, `maven_*_install.json`, `.bazelrc`, `.bazelversion`, `REPO.bazel`, the root `BUILD.bazel`, `gates/`); CI (`.github/`, `tools/ci/`); the guards (`tools/guards/`, `tools/deps/`, `PctDisciplineTest`, compatibility's ledgers and system guards: `compatibility/test-runner/src/test/java/com/legend/` `*LedgerTest.java` and `System*Test.java`); the rules (`AGENTS.md`, `docs/decisions/`, `docs/register/`, `docs/designs/`, and the documents `AGENTS.md` defers to: `docs/GOALS_OF_RECORD_2026_11_07.md`, `docs/TENETS.md`, `docs/TENET_CHARTER.md`, `docs/JAVA_EVICTION_PLAN.md`, `docs/SEMANTICS_REGISTER.md`, `docs/WORLD_MAP.md`, `docs/GATES.md`) | xhigh | `run-heavy` once, on the final commit, for `core/` and the build |
+| 2 | `core/`; the build and CI: every file at the repository's root but Markdown, and `.github/`, `gates/`, `tools/`, `third_party/`; the guards: every test whose name says it is one (`*Guard*Test`, `*Ledger*Test`, `*Census*Test`, `*Ratchet*Test`, `*Architecture*Test`, `*Discipline*Test`, `System*Test`), wherever it lives; the rules: `AGENTS.md`, `docs/decisions/`, `docs/register/`, `docs/designs/`, and every document `AGENTS.md` links or names | xhigh | `run-heavy` once, on the final commit, for `core/` and the build |
 | 1 | every other path that is not a document | high | |
 | 0 | every other document (`*.md`, `docs/`, `progress*.txt`) | medium | |
 
 The author does not choose the tier; the auditor may raise it, never lower it.
 
-**One audit round, then fixes.** Every commit after an audit is re-audited, its diff alone, at the PR's tier, by an
-auditor who wrote none of it; that record names the new head. A third round is an escalation.
+**One audit round, then fixes.** Every commit after an audit is re-audited by an auditor who wrote none of it: its diff
+alone, with the earlier audits' reports, passing only when every earlier must-fix is fixed or escalated; that record
+names the new head. An audited PR is updated from `main` only to resolve a conflict, by a merge, never a rebase; the
+re-audit then reads the merge's resolution (`git show --remerge-diff <merge>`). A third round is an escalation.
 
 **The audit brief is fixed** (`tools/ci/AUDIT_BRIEF.md`): the PR, the rules, its design, the threat model (honest
 authors; every merge is gated), proof by runs over argument, must-fix against nit, and the record line it ends with.
-The author fills in the PR's number, head, tier, design claim and the effort it runs the auditor at, and never adds a
-conclusion of its own.
+The author fills in its fields (the PR, its head, the base, the earlier reports, the tier, the design claim, the effort)
+and never adds a conclusion of its own.
 
 ## 4. How it is enforced: mechanisms, not trust
 
@@ -92,16 +102,16 @@ Making a check required changes nothing while that holds.
      where:
      - `sha` is the PR's head: a new push needs a new record;
      - `tier` is at least the paths' tier, and `effort` at least that tier's;
-     - `design` names a file holding a sign-off line (a design on `main`; a ruling, in the PR itself), or `none:` with
-       one of `fix`, `test`, `refactor`, `revert`, `bump`, `docs`, which the auditor confirms by writing it.
+     - `design` names a file holding a sign-off line (on `main`, or added by the PR itself), or `none:` with one of
+       `fix`, `test`, `refactor`, `revert`, `bump`, `docs`, which the auditor confirms by writing it.
 
-     A revert PR, the exact `git revert` of a merge on `main`, passes without a record: the gate checks that its diff
-     is that merge's, inverted. On the merge queue's commit the status is success when each PR in the group had it on
-     its head.
-   - `gate.yml`: `gates green` reports on every PR, a Markdown-only change running no test job, so a documentation PR
-     can meet condition 1; and `main`'s own run on a commit the queue already tested green runs no test job (`gates
-     green` in a minute or two, and the playground still publishes), so the queue's run replaces it rather than adding
-     one. A direct push to `main` still gets the full run.
+     A revert PR, the exact `git revert` of one commit on `main` (a merge or a direct push), passes without a record:
+     the gate checks that its diff is that commit's, inverted. On the merge queue's commit the status is success when
+     each PR in the group had it on its head.
+   - `gate.yml`: `gates green` reports on every PR, a change of documents alone running no test job, so a
+     documentation PR can meet condition 1; and `main`'s own run on a commit the queue already tested green runs no
+     test job (`gates green` in a minute or two, and the playground still publishes), so the queue's run replaces it
+     rather than adding one. A direct push to `main` still gets the full run.
 3. **The user's switches**, in one sitting right after the second PR lands, in this order:
    1. the ruleset's required approvals to 0: the audit takes the approval's place;
    2. `independent audit` added to the required checks, beside `gates green`;
@@ -112,9 +122,9 @@ Making a check required changes nothing while that holds.
 
 **Why the bypass goes.** While it stands, an agent's merge call succeeds whatever the checks say, and nobody catches a
 missed audit. With it gone, GitHub refuses any merge whose head lacks `gates green` or a passing audit record, and any
-merge outside the queue: skipping an audit or a design becomes impossible by omission. The cost: the user's own direct
-push (rare: a known red, the user's own fix), and any revert, reset or force push of `main`, means turning the bypass
-on for it and off after.
+merge outside the queue: skipping an audit or a design becomes impossible by omission. The cost: a direct push to
+`main` (on the user's word: a known red, the user's own fix), and any reset or force push of `main`, means the user
+turning the bypass on for it and off after. A revert PR needs no bypass: it goes through the queue.
 
 **What this does not stop.** On GitHub, agents act as the user and cannot be told apart from them. An agent writing a
 record no auditor gave or a sign-off the user did not give, or editing the ruleset, is a deliberate forgery, outside
@@ -127,10 +137,10 @@ simple enough to roll forward (section 5).
 
 ## 5. Red on `main`: roll forward if simple, else revert
 
-The agent whose merge turned `main` red owns it:
+The agent whose merge or direct push turned `main` red owns it:
 - **Roll forward** when the cause is understood and the fix is small and within the design: a fix PR through the same
   gates, landed within the hour.
-- **Otherwise revert** at once, by a revert PR: the exact `git revert` of its merge, through the queue, with no audit
+- **Otherwise revert** at once, by a revert PR: the exact `git revert` of that commit, through the queue, with no audit
   (section 4). Then fix in a PR.
 - Either way, tell the user.
 
@@ -144,5 +154,5 @@ rare: what lands was green with everything ahead of it.
 - `dev-loop-and-landing-2026-12-09.md` and `pushing-to-main.md`, each by a dated "Amended" section: "a change lands
   through a pull request, merged on the user's word" and "Marking it ready for review, and merging, stay the user's
   word" become this file's section 2; "the owner merges it by bypass" (a documentation-only PR) becomes section 2's
-  interim rule, then section 4's `gate.yml` change; revert on red becomes section 5; "high effort; xhigh before a
-  landing" becomes section 3's tiers.
+  interim rule, then section 4's `gate.yml` change; revert on red, the direct push's condition 3 included, becomes
+  section 5; "high effort; xhigh before a landing" becomes section 3's tiers.

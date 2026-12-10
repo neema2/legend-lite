@@ -18,8 +18,9 @@ through a PR. -->
 
 <!-- The merge flow (docs/decisions/merge-flow-2026-12-10.md). Tier: the highest of the PR's paths (its section 3):
 2 for core/, the build, CI, the guards and the rules; 1 for other code; 0 for documents.
-Design: docs/designs/<file>.md, signed off by the user; docs/decisions/<file>.md for a ruling (its own design, landed
-on the user's word); or none:<kind>, the kind one of fix, test, refactor, revert, bump, docs. -->
+Design: docs/designs/<file>.md, signed off by the user; docs/decisions/<file>.md for a ruling (its own design); or
+none:<kind>, the kind one of fix, test, refactor, revert, bump, docs. A PR adding a design or a ruling, or amending one,
+carries the user's sign-off line and lands on the user's word. -->
 
 Tier:
 Design:
@@ -29,4 +30,4 @@ Design:
 <!-- An audit from tools/ci/AUDIT_BRIEF.md at the tier's effort, by an agent or a person who wrote none of it. Its
 report is posted on the PR as a comment starting with its record line:
 independent-audit sha=<head> tier=<n> effort=<e> verdict=pass design=<docs/designs/....md|docs/decisions/....md|none:<kind>>
-A new push needs a new record for its sha: the fix's diff alone, re-audited. -->
+A new push needs a new record for its sha: the fix's diff alone, re-audited with the earlier reports. -->

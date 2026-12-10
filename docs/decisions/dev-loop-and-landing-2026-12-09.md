@@ -171,4 +171,5 @@ commit, its design is signed off or confirmed unneeded, and no escalation is ope
 by bypass", for a documentation-only PR, becomes section 2's interim rule (until the user's switches, the agent checks
 the conditions by hand, and a PR the gate skips needs no `gates green`), then section 4's `gate.yml` change (`gates
 green` reports on every PR). Revert on red becomes: roll forward if the fix is simple, else a revert PR (section 5).
-The audit's effort follows the PR's tier, in place of "high effort; xhigh before a landing" (section 3).
+The audit's effort follows the PR's tier, in place of "high effort; xhigh before a landing" (section 3). Step 6's
+"every test whose answer moves" is defined, and goes to the user unmerged (section 1).

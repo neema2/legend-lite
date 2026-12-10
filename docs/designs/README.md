@@ -5,7 +5,9 @@ changes what the product means, adds a difference from upstream, changes CI or l
 starts from a design the user has signed off. This folder holds them, one file each, named `<date>-<slug>.md`.
 
 A design is one page. It is not a plan of record and not a progress log: those live in `docs/records/`. A ruling
-(`docs/decisions/`) is its own design: it carries the same "Signed off" line and lands on the user's word.
+(`docs/decisions/`) is its own design and carries the same sign-off line. A PR adding a design or a ruling, or amending
+one, lands on the user's word; its sign-off line, `**Signed off:** the user, <date>: "<their words>"`, goes in before
+its last audit, and nothing else in that place ("Not yet signed off.") counts as one.
 
 ```markdown
 # <What it does, in one line> (<date>)
