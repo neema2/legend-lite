@@ -9,16 +9,13 @@ import sys
 import unittest
 
 import shards
-from tools.guards import shrink_only
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ARGS = sys.argv[1:]
 sys.argv[1:] = []
 # the known-red suites' tests (CI where Bazel judges, 2026-12-10), passed `known-red-<suite>=<genquery>`
 KNOWN_RED_ARGS = [a.split("=", 1) for a in ARGS if a.startswith("known-red-")]
-# gates/BUILD.bazel's own text, the suites as written
-GATES_BUILD = [a.split("=", 1)[1] for a in ARGS if a.startswith("gates-build=")]
-ARGS = [a for a in ARGS if not a.startswith(("known-red-", "gates-build="))]
+ARGS = [a for a in ARGS if not a.startswith("known-red-")]
 
 
 def lines(path):
@@ -194,16 +191,6 @@ class KnownRed(unittest.TestCase):
         self.assertEqual([], sorted(known & gating), "a known red in a gating lane: a test PRs or the night judge is "
                                                      "fixed or reverted, never known red")
 
-    def test_bazel_runs_exactly_the_known_reds_written(self):
-        # the second audit of PR #188 (2026-12-10), M2: guard 1 reads the labels written (tools/guards/shrink_only.py);
-        # a member that is a suite in disguise -- a test renamed and its old name made a suite of it and another --
-        # would add a known red no list shows. Bazel's own expansion of each suite is its written list, exactly.
-        self.assertTrue(GATES_BUILD, "tools/ci/BUILD.bazel passes gates/BUILD.bazel")
-        with open(GATES_BUILD[0], encoding="utf-8") as f:
-            written = shrink_only.known_reds(f.read())
-        for arg, path in KNOWN_RED_ARGS:
-            suite = arg[len("known-red-"):]
-            self.assertEqual(sorted(written.get(suite, [])), sorted(lines(path)), suite)
 
 
 if __name__ == "__main__":

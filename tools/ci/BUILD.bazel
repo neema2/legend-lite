@@ -109,8 +109,7 @@ py_test(
            ["nightly-reads:%s=$(rootpath :nightly_reads_%s)" % (job, job) for job in STAGE_PIECES] +
            ["nightly-piece:%s=%s" % (job, ",".join(pieces)) for job, pieces in STAGE_PIECES.items()] +
            # the known reds, never in a gating map (CI where Bazel judges, 2026-12-10)
-           ["known-red-%s=$(rootpath :group_%s)" % (g, g) for g in _KNOWN_RED_GROUPS] +
-           ["gates-build=$(rootpath //gates:BUILD.bazel)"],
+           ["known-red-%s=$(rootpath :group_%s)" % (g, g) for g in _KNOWN_RED_GROUPS],
     data = [
         "builds.json",
         "shards.json",
@@ -118,13 +117,9 @@ py_test(
     ] + glob(["shards-*.json"]) + [
     ] + [":lane_%s" % lane for lane in _LANES] + [":reads_%s" % job for job in STAGE_PIECES] +
            [":nightly_total"] + [":nightly_lane_%s" % lane for lane in _NIGHTLY_LANES] +
-           [":nightly_reads_%s" % job for job in STAGE_PIECES] + [":group_%s" % g for g in _KNOWN_RED_GROUPS] +
-           ["//gates:BUILD.bazel"],
+           [":nightly_reads_%s" % job for job in STAGE_PIECES] + [":group_%s" % g for g in _KNOWN_RED_GROUPS],
     main = "shards_test.py",
-    deps = [
-        ":shards_lib",
-        "//tools/guards:shrink_only_lib",
-    ],
+    deps = [":shards_lib"],
 )
 
 # THE LATE SHARDS' WAIT (the landing audit's SHOULD-FIX 4, 2026-12-08): whether a late shard may go, read by

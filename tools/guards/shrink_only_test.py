@@ -777,8 +777,7 @@ def known(base, head, event="pull_request"):
 
 class KnownRedTest(unittest.TestCase):
     """Guard 1 of CI where Bazel judges (2026-12-10): a PR never adds a known red, note or none; the user adds one by a
-    direct push. Read as Starlark (the audit of PR #188, 2026-12-10, its finding 1: each shape below read past the
-    regex this replaces)."""
+    direct push."""
 
     def test_unchanged_and_removed_pass(self):
         base = suites("//a:x", "//a:y", cloud=("//c:z",))
@@ -800,53 +799,10 @@ class KnownRedTest(unittest.TestCase):
     def test_a_swap_fails_and_the_cloud_suite_counts(self):
         self.assertEqual(["//c:q"], [f.split(": ")[1].split(" ")[0] for f in known(suites("//a:x"), suites(cloud=("//c:q",)))])
 
-    def test_a_member_it_cannot_read_is_refused(self):
-        failures = known(suites("//a:x"), suites("//a:x").replace('"//a:x",', '":relative",'))
-        self.assertIn("does not read", failures[0])
-
-    def test_a_comment_holding_a_bracket_hides_nothing(self):
-        head = suites("//a:x", "//a:new").replace("# a dated note", "# a dated note, see [PLAN.md] 6.2")
-        self.assertIn("//a:new is a new known red", known(suites("//a:x"), head)[0])
-
-    def test_a_list_joined_to_another_is_refused(self):
-        head = suites("//a:x").replace('"//a:x",\n    ],', '"//a:x",\n    ] + ["//a:new"],', 1)
-        self.assertIn("not one plain list", known(suites("//a:x"), head)[0])
-
-    def test_name_after_tags_and_single_quotes_are_read(self):
-        head = suites("//a:x", "//a:new").replace('    name = "known_red",\n    tags = ["manual"],',
-                                                    "    tags = ['manual'],\n    name = 'known_red',", 1)
-        self.assertIn("//a:new is a new known red", known(suites("//a:x"), head)[0])
-
-    def test_a_suite_named_for_known_reds_it_does_not_list_is_refused(self):
-        head = suites("//a:x") + '\ntest_suite(name = "known_red_more", tests = ["//a:new"])\n'
-        self.assertIn("does not name", known(suites("//a:x"), head)[0])
-        renamed = suites("//a:x").replace('name = "known_red"', 'name = "known_reds"')
-        self.assertIn("does not name", known(suites("//a:x"), renamed)[0])
-
-    def test_a_suite_with_no_plain_name_is_refused(self):
-        head = suites("//a:x") + '\n[test_suite(name = n, tests = []) for n in ["a"]]\n'
-        self.assertIn("not a plain string", known(suites("//a:x"), head)[0])
-
-    def test_a_suite_gone_while_it_held_tests_fails_and_an_empty_one_may_go(self):
-        base = suites("//a:x", cloud=("//c:z",))
-        gone = base[:base.index("test_suite(\n    name = \"cloud_bigquery_known_red\"")]
-        self.assertIn("gone while it held tests", known(base, gone)[0])
-        self.assertEqual([], known(suites("//a:x"), gone))
-
-    def test_nothing_binds_the_users_push_or_the_local_gate(self):
-        # the second audit of PR #188, S4: a new known-red suite, a suite deleted, a shape it does not read
-        base = suites("//a:x", cloud=("//c:z",))
-        for head in (base + '\ntest_suite(name = "known_red_more", tests = ["//a:new"])\n',
-                     base[:base.index("test_suite(\n    name = \"cloud_bigquery_known_red\"")],
-                     base + '\n[test_suite(name = n, tests = []) for n in ["a"]]\n'):
-            self.assertEqual([], known(base, head, "push"))
-            self.assertEqual([], known(base, head, None))
-
-    def test_test_suite_bound_to_anything_else_is_refused(self):
-        # the second audit, M2: a macro loaded as test_suite adds members the list never shows
-        for binding in ('load("//x:defs.bzl", test_suite = "padded_suite")\n', "test_suite = my_suite\n",
-                        "def test_suite(**kwargs):\n    pass\n"):
-            self.assertIn("bound to something else", known(suites("//a:x"), binding + suites("//a:x"))[0])
+    def test_a_list_it_cannot_read_is_refused(self):
+        self.assertIn("does not read", known(suites("//a:x"), suites("//a:x").replace('"//a:x",', '":relative",'))[0])
+        joined = suites("//a:x").replace('"//a:x",\n    ],', '"//a:x",\n    ] + ["//a:new"],', 1)
+        self.assertIn("does not read", known(suites("//a:x"), joined)[0])
 
     def test_no_suites_on_either_side_pass(self):
         self.assertEqual([], known("test_suite(name = \"x\")\n", "test_suite(name = \"x\")\n"))

@@ -193,26 +193,20 @@ Two consequences:
   tests failing never turns the night red; the job failing otherwise (its setup, its runner) does, as any job's. Their
   `results.json` says which known reds PASSED (not FLAKY): "ready to come off".
 - **Guard 1, no PR adds a known red (ruling 1):** the known-red suites' members only shrink in a PR, checked against
-  `main` by the "guard pins shrink only" job (`tools/guards/shrink_only.py`). A PR is checked by its merge-base's copy
-  of the check, so no PR can weaken it, and the guard binds every PR whose merge-base holds it (a PR opened before it
-  lands is checked by the old copy until it merges `main`). The PR that adds it moves main's list into the suites and
-  adds nothing: of the list's 9 entries, 7 become suite members, `//pct:pct_channel_b_bigquery` narrows to its one red
-  test, and the arm64 ledger becomes a constraint. Run on its own against `main`, the guard names all 8 as new, as it
-  should (main has no suites). **It binds a pull request (and its merge queue) only:** a push to `main` is the user's
-  own word, so the user adds a known red, adds a known-red suite or deletes one by a direct push, which neither the
-  push's check nor `//gates:local` refuses (both audits of PR #188, 2026-12-10). It reads `gates/BUILD.bazel` as
-  Starlark (Python's `ast`; the first audit bypassed a regex reader five ways): every `test_suite` has a plain string
-  for its name and `test_suite` is never bound to anything else (a load, an assignment), a known-red suite's tests are
-  one plain list of labels, a suite named for known reds that the check does not list is refused, and a suite that held
-  tests is never simply deleted. That Bazel runs exactly the labels written, no member a suite in disguise, is
-  `//tools/ci:shards_test`'s (below). The other ways to stop a test gating (deleting it, `if: false`, `|| true`) stay
-  review's (risk 1).
+  `main` by the "guard pins shrink only" job (`tools/guards/shrink_only.py`), which reads the two suites' lists as
+  Starlark (Python's `ast`). A PR is checked by its merge-base's copy of the check, so no PR can weaken it, and the
+  guard binds every PR whose merge-base holds it. The PR that adds it moves main's list into the suites and adds
+  nothing: of the list's 9 entries, 7 become suite members, `//pct:pct_channel_b_bigquery` narrows to its one red test,
+  and the arm64 ledger becomes a constraint. **It binds a pull request (and its merge queue) only:** a push to `main` is
+  the user's own word, so the user adds a known red by a direct push. **Minimal on purpose** (the user, 2026-12-10: "Do
+  we need to make the PR guard stuff so complex?"): it catches the honest shortcut, a failing test moved onto the list
+  to go green, which is a plain line added. Deliberate evasion (a macro named `test_suite`, a member that is a suite in
+  disguise, a reworded workflow) is left to the review every merge gets; two audits found such shapes, and guarding each
+  added code for the next audit to attack.
 - **Guard 2, nothing a gating job runs is known red (ruling 2):** `//tools/ci:shards_test` checks that no test of either
   known-red suite is in the PR map's total or the night's, which it already reads (each suite's tests come to it as a
-  `genquery`), and that each suite's tests, as Bazel expands them, are exactly its written list. The cloud suites are in
-  no shard map: there `//tools/ci:heavy_groups_test` holds it, since no heavy test is in two groups. Ordinary Bazel
-  tests, not CI steps. (Built first as a `genquery` over `//gates:lanes` in `heavy_groups_test`; that added a dependency
-  path its own check on the generators' pieces rightly refused.)
+  `genquery`: Bazel's own answer, not our reading). The cloud suites are in no shard map: there
+  `//tools/ci:heavy_groups_test` holds it, since no heavy test is in two groups. Ordinary Bazel tests, not CI steps.
 - **A platform-only failure** of a test PRs run cannot be known red by guard 2. It is a fix or a revert.
   - **The one case today**, the arm64 stdDev ledger of `//pct:pct_channel_b_lite_postgres_standard`, gets a dated "not
     on arm64" constraint (`target_compatible_with`) for the transition.
