@@ -2,7 +2,7 @@
 
 **Status: approved by the user, 2026-12-10 ("Yes go"); being built in section 10's order. PR 1 is #188, PR 1b (Bazel
 9.3.3) #199, PR 2 #206 (section 6.4's "As built"), PR 3 #208 (section 6.6's "As built", and what was not built), PR 5
-#PRNUM (section 6.8's "As built"; the user, 2026-12-10: "For 5, I think all heavy tests pass now?").**
+#211 (section 6.8's "As built"; the user, 2026-12-10: "For 5, I think all heavy tests pass now?").**
 
 The user, 2026-12-10:
 - "How do you know the verdict is only broken one way ... and can't be wrong the other way";
@@ -416,7 +416,16 @@ group, the known-red suites were emptied (#201), and the trial 48655630268 ran t
   longer than its own repack without them. Their times there are estimates until a night measures them: Linux x86's,
   scaled by the platform's measured median on PCT targets (macOS 0.49, Windows 1.29, Linux arm64 0.71), and 1 s for
   the 40 tests Bazel skips there.
-- **Measured on the PR's own run:** MEASURED.
+- **Measured on the PR's own run** (gates run 48672679616, on d010d3d13a): 47 jobs for 41 (six more shards), 8.7
+  minutes from the first job's start to the last one's end, against recent PR runs of 41 jobs: 3.9, 4.2 and 8.9
+  minutes for changes to CI (48662043092, 48669538664, 48665964628), 11.0 and 11.3 for a change to code (48658879949,
+  48665226075). Its longest job was shard-02 (8.5 minutes), which ran `//spec:door_parity_corpus_h2` afresh (224 s);
+  the 13 early shards holding the server and PCT tests answered from the cache, in 1.6 to 2.5 minutes each.
+- **Not measured:** a PR on which those tests run afresh (a change to core). By the night's times each such shard's
+  tests take at most 343 s counted by memory, about main's longest early shard (366 s the same way), so the
+  warehouse's job (about 11 minutes on a change to code) should still set the wall. And the heavy tests on macOS,
+  Windows and Linux arm64, which no run has made yet: the first night, or a nightly trial dispatched from the branch,
+  measures them and says whether they pass there.
 
 ### 6.9 Runners (ruling 5)
 - **The repository is public,** so GitHub's standard runners cost nothing per minute. With 500 concurrent, the nightly's

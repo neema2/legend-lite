@@ -186,5 +186,6 @@ settings refuse anonymous writes to the cache.
 1. The first real night, started by hand with `night` on (run 48448374297, 2026-12-10), watched; then a PR labelled
    `run-heavy` and `run-cloud` for the cache fill (the change to twice a day, which touches no test's inputs).
 2. Step 2, done (2026-12-10, the plan "CI where Bazel judges", PR 5): the heavy correctness tests (the servers', PCT's
-   other databases', the corpora's) run on every PR, in more shards, at about the same wall time
-   (`docs/records/ci-bazel-judges-2026-12-10/PLAN.md` section 6.8, "As built").
+   other databases', the corpora's) run on every PR, in six more shards, at about the same wall time on the PR's own
+   run (a run where they all run afresh is estimated, not measured: `docs/records/ci-bazel-judges-2026-12-10/PLAN.md`
+   section 6.8, "As built").
