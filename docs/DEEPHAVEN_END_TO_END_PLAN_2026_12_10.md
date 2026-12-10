@@ -108,6 +108,8 @@ already ruled, where only the mechanics are asked.
 
 ### D1. How the work lands: small PRs cut from the merged branch
 
+**RULED 2026-12-10** (the user: "D1 okay"): (a), about twelve small PRs in §4's order.
+
 The branch now holds about 20,000 lines of hand-written work over `main`, across eight areas, plus about 33,000
 generated.
 
@@ -288,6 +290,15 @@ Today, the two DataCube server tests (`deephaven_test`, `deephaven_cube_test`) s
   - *Cons:* breakage is found late.
 
 ### D12. Answers that moved at this merge (to confirm)
+
+**RULED 2026-12-10** (the user, item by item): 1 yes; 2 the token, "the token in the log is fine I wouldn't add even
+more code to then write the translation to another log people can look it up in the java code if they need" (so (a)
+without its second log: the server's log holds `LG#<n>`, nothing writes the site's words beside it, and the two
+`deephaven_test` log checks look for the token); 3 yes; 4 yes; the bundle budgets yes. The `embedded.deephaven.*`
+settings: five become the fixture's arguments (`--app`, `--cycle-ms`, `--heap`, `--identity`, `--server-flags`) and
+leave `SystemOneEditionFinishLineTest`; `embedded.deephaven.root` stays a `-D`, pinned as every embedded server's root
+is ("Yes 5 args"). And `desk_model_test` green before the slicing starts ("I think to green now so we start green"): a
+shared subtree may hold a raise's site again (`SharedSubtrees`), so the Black-Scholes formulas are short.
 
 1. **A Float's text on Deephaven** follows `main`'s six-decimal rule (S311), which `main` applied to every database.
    This is only for a Float made text inside a query: `toString()`, `format`'s `%f`, and a relation's text. A value in

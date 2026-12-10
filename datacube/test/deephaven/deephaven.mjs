@@ -83,14 +83,15 @@ try {
     failed = true;
   }
   // WHAT AN OPERATOR FINDS (docs/DEEPHAVEN_TRADER_DEMOS_2026_10_24.md K5): the server hands a client only a reference
-  // to a failure it logged; under that reference its log must hold Pure's own message, inside the platform's raise
-  // envelope (U+001F either side, RaisedErrors), so the reference a person reports leads to the cause
+  // to a failure it logged; under that reference its log must hold the raise's site token, inside the platform's raise
+  // envelope (U+001F either side, RaisedErrors), so the reference a person reports leads to the site that raised (D12
+  // item 2, the user's ruling of 2026-12-10: the token, its words read in the code, no second log)
   const log = readFileSync(config.log, 'latin1');
   const records = log.split(/\n(?=\d{4}-\d\d-\d\dT)/);
   for (const { reference, message } of verdict.logged) {
     const record = records.find((r) => r.includes(`Internal Error '${reference}'`));
     const ok = record !== undefined && record.includes(`\u001f${message}\u001f`);
-    console.log(`${ok ? 'ok  ' : 'FAIL'} the server's log holds Pure's "${message}" under the reference ${reference}`
+    console.log(`${ok ? 'ok  ' : 'FAIL'} the server's log holds the raise ${JSON.stringify(message)} under the reference ${reference}`
       + (ok ? '' : `\n${record === undefined ? 'no record of it' : record.slice(0, 2000)}`));
     if (!ok) failed = true;
   }

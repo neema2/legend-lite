@@ -568,7 +568,8 @@ try {
       + ` f:x|$x.pid / $x.pid])->select(~[pid, r, q, f])->filter(x|$x.pid <= 2)->sort(~pid->ascending())`)).map((r) => r.map(plain));
     return JSON.stringify(got) === JSON.stringify([[1, 0, 10, 1], [2, 0, 10, 1]]) ? null : `answered ${JSON.stringify(got)}`;
   });
-  // the server keeps Pure's message in its log ("For input string: "Cannot divide 3 by zero""), and hands the client
+  // the server keeps the raise's site token in its log, main's \u001cLG#<n> (D12 item 2, the user's ruling of
+  // 2026-12-10: the token, as on every database; its words are the plan's site, read in the code), and hands the client
   // only its reference to it
   await check('a row that divides by zero fails the query, the server\'s reference to its log said', async () => {
     try {
@@ -577,8 +578,8 @@ try {
     } catch (e) {
       const reference = /failed the table .*Details Logged w\/ID '([0-9a-f-]+)'/.exec(String(e))?.[1];
       if (reference === undefined) return `failed otherwise: ${String(e)}`;
-      // for the driver, which reads the server's log: Pure's message under this reference
-      verdict.logged.push({ reference, message: 'Cannot divide 3 by zero' });
+      // for the driver, which reads the server's log: the statement's one site's token under this reference
+      verdict.logged.push({ reference, message: '\u001cLG#1' });
       return null;
     }
   });
@@ -589,8 +590,8 @@ try {
     } catch (e) {
       const reference = /failed the table .*Details Logged w\/ID '([0-9a-f-]+)'/.exec(String(e))?.[1];
       if (reference === undefined) return `failed otherwise: ${String(e)}`;
-      // Pure's message, its float printed as Pure prints it
-      verdict.logged.push({ reference, message: 'Unable to compute sqrt of -100.0' });
+      // the statement's one site's token, as above
+      verdict.logged.push({ reference, message: '\u001cLG#1' });
       return null;
     }
   });
