@@ -84,4 +84,53 @@ class ChannelBLedgerTest {
                 "mongodb", "databricks", "snowflake", "bigquery"), org.finos.legend.lite.pct.NotPinnedYet.LANES,
                 "the not-pinned-yet list moved: a lane leaves it with its pins, and this list with it; none joins");
     }
+
+    /** A row held to one processor (2026-12-10, C1; the user's "C1 okay", S421): {@code <lane>@x86_64} holds on x86-64
+     *  and on no other processor; an unqualified row holds on every one; a qualifier not on the closed list is refused
+     *  by name. */
+    @Test
+    void aRowHeldToOneProcessorHoldsOnItAlone() {
+        String text = "# a note\n"
+                + "postgres-lite@x86_64\tStandard\tt::stdDev\tAssertFailed: expected: 3.14\n"
+                + "postgres-lite\tStandard\tt::other\tDataError: x\n";
+        org.junit.jupiter.api.Assertions.assertEquals(List.of(
+                new ChannelBLedger.Expected("t::stdDev", "AssertFailed: expected: 3.14"),
+                new ChannelBLedger.Expected("t::other", "DataError: x")),
+                ChannelBLedger.of(text, "postgres-lite", "Standard", "x86_64"));
+        org.junit.jupiter.api.Assertions.assertEquals(List.of(new ChannelBLedger.Expected("t::other", "DataError: x")),
+                ChannelBLedger.of(text, "postgres-lite", "Standard", "aarch64"));
+        // the qualifier is the row's processor, never a lane of its own: a lane named so reads nothing from it
+        org.junit.jupiter.api.Assertions.assertEquals(List.of(),
+                ChannelBLedger.of(text, "postgres-lite@x86_64", "Standard", "x86_64"));
+        IllegalStateException e = assertThrows(IllegalStateException.class, () -> ChannelBLedger.of(
+                "postgres-lite@arm\tStandard\tt::stdDev\tx\n", "postgres-lite", "Standard", "x86_64"));
+        assertTrue(e.getMessage().contains("not 'arm'"), e.getMessage());
+    }
+
+    /** The JVM's names for x86-64 are the qualifier's one name; any other processor keeps the JVM's name, which no
+     *  qualifier names. */
+    @Test
+    void theProcessorIsNamedAsTheQualifierNamesIt() {
+        org.junit.jupiter.api.Assertions.assertEquals("x86_64", ChannelBLedger.cpuOf("amd64"));
+        org.junit.jupiter.api.Assertions.assertEquals("x86_64", ChannelBLedger.cpuOf("x86_64"));
+        org.junit.jupiter.api.Assertions.assertEquals("aarch64", ChannelBLedger.cpuOf("aarch64"));
+    }
+
+    /** The real ledger's two processor-held rows are Postgres's testFloatStdDev, on both doors (S421). */
+    @Test
+    void theLedgersProcessorRowsAreTheStdDevPair() {
+        List<String> held = new java.util.ArrayList<>();
+        try (java.io.InputStream in = ChannelBLedger.class.getResourceAsStream("ledger.tsv")) {
+            for (String line : new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).split("\n")) {
+                if (!line.startsWith("#") && line.split("\t")[0].contains("@")) {
+                    held.add(line.split("\t")[0] + " " + line.split("\t")[2]);
+                }
+            }
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+        org.junit.jupiter.api.Assertions.assertEquals(List.of(
+                "postgres@x86_64 meta::pure::functions::math::tests::stdDev::testFloatStdDev",
+                "postgres-lite@x86_64 meta::pure::functions::math::tests::stdDev::testFloatStdDev"), held);
+    }
 }

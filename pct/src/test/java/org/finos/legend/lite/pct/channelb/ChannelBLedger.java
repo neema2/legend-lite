@@ -31,8 +31,8 @@ final class ChannelBLedger {
     }
 
     /** {@code suite}'s expected failures on {@code lane}: the rows of {@code ledger.tsv} (beside this class on the
-     *  classpath) naming both, each a test and the text its failure contains. A row that is not four tab-separated
-     *  fields is refused by name. */
+     *  classpath) naming both, each a test and the text its failure contains, on this machine's processor
+     *  ({@link #CPU}). A row that is not four tab-separated fields is refused by name. */
     static List<Expected> of(String lane, String suite) {
         String text;
         try (java.io.InputStream in = ChannelBLedger.class.getResourceAsStream("ledger.tsv")) {
@@ -43,6 +43,18 @@ final class ChannelBLedger {
         } catch (java.io.IOException e) {
             throw new java.io.UncheckedIOException(e);
         }
+        return of(text, lane, suite, CPU);
+    }
+
+    /**
+     * A ROW FOR ONE PROCESSOR (2026-12-10, the heavy-failures program's C1; the user's ruling that day, "C1 okay", on
+     * register S421): a row's lane may name the processor it holds on, {@code <lane>@x86_64}, and holds on no other.
+     * Postgres's own {@code stddev_samp} over doubles answers one unit in the last place below Pure's when Postgres is
+     * built for x86-64 and Pure's own when it is built for arm64 (its accumulation's multiply-subtract fused there), so
+     * the expected failure is the x86-64 build's alone -- as channel A's ledger holds it since 2026-11-26. The
+     * qualifiers are a closed list, {@link #CPUS}; any other is refused by name.
+     */
+    static List<Expected> of(String text, String lane, String suite, String cpu) {
         List<Expected> out = new ArrayList<>();
         for (String line : text.split("\n", -1)) {
             if (line.isBlank() || line.startsWith("#")) {
@@ -53,11 +65,36 @@ final class ChannelBLedger {
                 throw new IllegalStateException("channel B's ledger: a row is a lane, a suite, a test and the text its"
                         + " failure contains: " + line);
             }
-            if (f[0].equals(lane) && f[1].equals(suite)) {
+            String rowLane = f[0];
+            int at = rowLane.indexOf('@');
+            if (at >= 0) {
+                String only = rowLane.substring(at + 1);
+                if (!CPUS.contains(only)) {
+                    throw new IllegalStateException("channel B's ledger: a row's lane names the processor it holds on,"
+                            + " one of " + CPUS + ", not '" + only + "': " + line);
+                }
+                if (!only.equals(cpu)) {
+                    continue;
+                }
+                rowLane = rowLane.substring(0, at);
+            }
+            if (rowLane.equals(lane) && f[1].equals(suite)) {
                 out.add(new Expected(f[2], f[3]));
             }
         }
         return List.copyOf(out);
+    }
+
+    /** The processors a row may be held to (the closed list of {@link #of(String, String, String, String)}'s
+     *  qualifiers). */
+    static final List<String> CPUS = List.of("x86_64");
+
+    /** This machine's processor, as a row's qualifier names it: {@code x86_64} for the JVM's {@code amd64} or
+     *  {@code x86_64}, else the JVM's own name (which no qualifier names, so a qualified row holds nowhere else). */
+    static final String CPU = cpuOf(System.getProperty("os.arch"));
+
+    static String cpuOf(String osArch) {
+        return "amd64".equals(osArch) || "x86_64".equals(osArch) ? "x86_64" : osArch;
     }
 
     /** The head of a run's outcome where its two judges disagreed: the runner writes the exception's simple name

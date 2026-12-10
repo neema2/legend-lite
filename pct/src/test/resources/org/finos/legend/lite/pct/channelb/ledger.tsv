@@ -262,7 +262,10 @@ postgres	Standard	meta::pure::functions::date::tests::timeBucket::dateTime::test
 # one unit in the last place below the double Pure expects (measured in psql, PostgreSQL 16.15:
 # docs/records/edition-homework/lanes/round1-postgres-trino.md); the list is sent as doubles since the edition
 # program's step 1 (register S20). The database's native answer, recorded
-postgres	Standard	meta::pure::functions::math::tests::stdDev::testFloatStdDev	expected: 3.14, actual: 3.1399999999999997
+# 2026-12-10 (the heavy-failures program's C1; the user's ruling that day, "C1 okay", on register S421): this row and
+# postgres-lite's are the x86-64 build's alone (@x86_64): Postgres built for arm64 answers 3.14, Pure's own (Linux
+# arm64's night 48448374297 read "PASSES, ledgered as failing"), as channel A's ledger has held since 2026-11-26
+postgres@x86_64	Standard	meta::pure::functions::math::tests::stdDev::testFloatStdDev	expected: 3.14, actual: 3.1399999999999997
 mysql	Essential	meta::pure::functions::date::tests::testDatePart	fraction digits; MySql keeps 6: refused, never cut (S181)
 mysql	Grammar	meta::pure::functions::lang::tests::compare::testDateCompare	fraction digits; MySql keeps 6: refused, never cut (S181)
 mysql	Standard	meta::pure::functions::date::tests::timeBucket::dateTime::testTimeBucketSeconds	fraction digits; MySql keeps 6: refused, never cut (S181)
@@ -550,6 +553,7 @@ postgres-lite	Standard	meta::pure::functions::date::tests::timeBucket::dateTime:
 postgres-lite	Standard	meta::pure::functions::date::tests::timeBucket::dateTime::testTimeBucketYears	DialectCapability: the date-time 2024-01-31T00:32:34.999123456 has 9 fraction digits; Postgres keeps 6: refused, never cut (S181)
 postgres-lite	Standard	meta::pure::functions::math::tests::max::testMax_Numbers	ModelException: max compares Float with Integer: two values are equal only when they have the same type and the same value, so this comparison is a mistake -- write both sides in one type (1.0 for 1, toFloat(), toString(), an enumeration's own value)
 postgres-lite	Standard	meta::pure::functions::math::tests::min::testMin_Numbers	ModelException: min compares Float with Integer: two values are equal only when they have the same type and the same value, so this comparison is a mistake -- write both sides in one type (1.0 for 1, toFloat(), toString(), an enumeration's own value)
-postgres-lite	Standard	meta::pure::functions::math::tests::stdDev::testFloatStdDev	AssertFailed: expected: 3.14, actual: 3.1399999999999997
+# 2026-12-10 (C1, the user's "C1 okay", S421): x86-64 only (@x86_64), as the postgres row above
+postgres-lite@x86_64	Standard	meta::pure::functions::math::tests::stdDev::testFloatStdDev	AssertFailed: expected: 3.14, actual: 3.1399999999999997
 postgres-lite	Standard	meta::pure::functions::math::hashCode::tests::testHashCodeAggregate	ModelException: assertEquals compares in order, and its actual side's order is not defined (a store or frame read with no sort, or past a grouping, a join or a union): the database's arrival order would decide the verdict -- sort it, or say assertSameElements when the order does not matter
 postgres-lite	Unclassified	meta::pure::functions::string::tests::char::testEmptyChar	DialectCapability: a string holding NUL reached Postgres, whose text type cannot hold it
