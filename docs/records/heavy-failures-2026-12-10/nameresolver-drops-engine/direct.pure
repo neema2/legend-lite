@@ -1,0 +1,78 @@
+###Pure
+Class v::Firm { name: String[1]; }
+Class v::P { id: Integer[1]; firm: v::Firm[1]; }
+Class v::Q extends v::P { }
+
+###Relational
+Database v::db ( Table T (ID INTEGER PRIMARY KEY, FNAME VARCHAR(20), FID INTEGER)
+                 View V ( ID: T.ID PRIMARY KEY, FNAME: T.FNAME ) )
+
+###Mapping
+Mapping v::m
+(
+   *v::P[direct]: Relational
+   {
+      ~mainTable [v::db]V
+      id: [v::db]V.ID,
+      firm
+      (
+         ~primaryKey ( [v::db]T.FID )
+         name: [v::db]V.FNAME
+      )
+   }
+)
+
+###Connection
+RelationalDatabaseConnection v::c { store: v::db; type: H2; specification: LocalH2 { }; auth: DefaultH2; }
+
+###Runtime
+Runtime v::r { mappings: [ v::m ]; connections: [ v::db: [ env: v::c ] ]; }
+
+###Data
+Data v::DirectSeed
+{
+  Relational
+  #{
+    default.T:
+      'ID,FNAME,FID\n' +
+      '1,Acme,10\n';
+  }#
+}
+
+###Service
+Service v::Direct
+{
+   pattern: '/v/Direct';
+   documentation: 'heavy failures B, NameResolver drops 2: an embedded key a view does not carry, through extends.';
+   execution: Single
+   {
+      query: |v::P.all()->project(~[id: p|$p.id, name: p|$p.firm.name]);
+      mapping: v::m;
+      runtime: v::r;
+   }
+   testSuites:
+   [
+      Direct_suite:
+      {
+         data: [ connections: [ env: Reference #{ v::DirectSeed }# ] ]
+         tests:
+         [
+            answers:
+            {
+               serializationFormat: PURE_TDSOBJECT;
+               asserts:
+               [
+                  a: EqualToJson
+                     #{
+                        expected: ExternalFormat
+                          #{
+                            contentType: 'application/json';
+                            data: '[ { "id" : 1, "name" : "Acme" } ]';
+                          }#;
+                     }#
+               ]
+            }
+         ]
+      }
+   ]
+}

@@ -234,3 +234,18 @@ The 9 written first fail with the product sources reverted and pass with the fix
 `_platform`, `_protocol`, `_resolver`, `_root` and `_parser`.
 
 **Not in this PR (its own PR, later):** `TypeClassifier.requireTypeVariables`' leniency (§4).
+
+### The user's rulings on the verdict move, and what the upstreams answer (2026-12-10)
+
+- "let's run engine first and see what it does then decide": legend-engine, run, answers all three spellings, `[{"id":1,"name":"Acme"}]`.
+- "Check engine and pure both to make sure both consistent then yes fix lite with a PR first then 195":
+  - **On the `extends` shape, legend-pure and legend-engine DISAGREE.** legend-pure refuses all three spellings at
+    compile ("Cannot specify main table explicitly for extended mapping [child]") for a reason unrelated to the key:
+    in Pure a set that `extends` cannot be rooted on a relation of its own. legend-engine answers.
+  - **On the direct shape (no `extends`), they AGREE that it is legal.** legend-pure compiles it and legend-engine
+    answers. Lite refuses it ("is read under view") on main as on #195: a divergence from both upstreams that
+    predates #195 and has no register row.
+  - The table, the inputs and the citations: `nameresolver-drops-engine/README.md`.
+  - Per the ruling's condition, work stopped at the disagreement and it was brought to the user.
+- Lite also differs from legend-pure upstream of the key question: lite accepts an `extends` set with its own
+  `~mainTable`, which Pure refuses. That is recorded here, not fixed.
