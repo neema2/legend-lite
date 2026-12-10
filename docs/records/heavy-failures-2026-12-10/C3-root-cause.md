@@ -79,69 +79,82 @@ order is truly the database's. I will list which other shapes still reach it, so
 None on semantics: this is the equality rule's own requirement (a list's order must be defined to be compared in
 order). It touches the core's lowering (`SideOrdinal`), so it takes `run-heavy` once on its final commit.
 
-## 6. The fix (on the orchestrator's go, 2026-12-10) and what still numbers by arrival
+## 6. The fix: a typed node, "a list's elements with their places" (the orchestrator's option (c), 2026-12-10)
 
-**The fix** (`SideOrdinal.unnestedLiteral`, called from `SideOrdinal.defined`) applies to a one-row select over no
-source whose only projection is `UNNEST(<list literal>)`, under a `CompactList` or not. It applies only when the list
-has at least two elements, each a written value: a struct counts when each of its fields is a written value
-(recursively) or a NULL of its declared type. Such a side is written as `SELECT __lv.value, __lv.__ord FROM (SELECT e1
-AS value, 1 AS __ord UNION ALL SELECT e2, 2 ...) __lv`. Each element sits with its index, as `indexed` already numbers a
-literal's rows, and every reader orders by `__ord` with no window. A written value is never NULL, so its unnest is its
-one row and a compaction drops none.
+**How it got here:**
+1. The first form wrote such a side as a `VALUES`, then as a `UNION ALL` of one-row selects. Each fixed MariaDB, but
+   #179's run on `fe243b76` showed what it cost. The judge SQL pins rose. The product's lean-SQL ladder grew, because
+   the product's root comparison reads such a side too. The carrier ratchet counted a new `SqlFn.UNNEST` site. A test
+   named databases. ClickHouse's `values()` also refused a nested Pair's Variant.
+2. The orchestrator chose (c) over (a), which was to re-pin the union form, and (b), which was to fix only the host
+   batch.
 
-How the form was reached:
-- **A `VALUES` first:** MariaDB went 50 of 50, but ClickHouse's channel B essential failed. Its `values()` table function
-  casts a nested Pair's `Tuple` into the column's `Variant` field and refuses (`Code: 70 ... Cannot convert type
-  Tuple(Int8, String) to Variant(...)`, on `testZipBothListsAreOfPairs`, `testZipFirstListsIsOfPairs` and
-  `testZipSecondListsIsOfPairs`). Spark (Databricks) also folds no call into a `VALUES` row: the first audit's finding.
-- **One unnest per branch, numbered by branch:** H2's and other dialects' passes recognise only a lone `SELECT
-  UNNEST(...)`, so a branch with more projections beside the unnest did not render.
-- **One-row selects:** this is how MariaDB already writes the list, and how Snowflake writes a `VALUES` it cannot fold.
-  It renders on every dialect.
-- **The first audit's conditions kept:** a struct's fields must be literal, so Trino never meets an untyped NULL field
-  away from the list's other elements.
+**The fix:**
+- **`SqlSource.ListElements(list, alias, element, ordinal)`** carries the list's elements with their 1-based places as
+  a column. Every switch site handles it, and the plan's JSON form (`MirJson`) encodes and decodes it.
+- **`SideOrdinal.defined`** reads a one-row `SELECT UNNEST(<list>)` as `SELECT * FROM <ListElements>`. Readers order by
+  the place, never by arrival.
+- **What keeps its unnest:** a NULL or untyped (empty) list. DuckDB's table `UNNEST` refuses NULL, so such a list stays
+  as it was; with no rows, it has no order to define.
+- **The compaction fold:** a list literal of written values holds no NULL, so its compaction is the list itself (a fact
+  the literal fixes). It is written uncompacted.
+- **Every dialect writes the node natively:**
+  - the ANSI `UNNEST(xs) WITH ORDINALITY AS a(value, __ord)`: DuckDB, Postgres and H2;
+  - `JSON_TABLE(xs, '$[*]' COLUMNS (value <type> PATH '$', __ord FOR ORDINALITY))`: MariaDB and MySQL;
+  - `UNNEST ... WITH ORDINALITY` with rows wrapped, its marker form: Trino;
+  - `json_each`'s key + 1: SQLite;
+  - `ARRAY JOIN __l AS value, arrayEnumerate(__l) AS __ord`, with the list written once: ClickHouse;
+  - `WITH OFFSET` + 1: BigQuery;
+  - `FLATTEN`'s `INDEX` + 1: Snowflake;
+  - `posexplode` + 1: Databricks.
+  - MongoDB refuses by name: no MongoDB lane plans a test judge's side.
+- **Guards:**
+  - The carrier ratchet holds: the shape is recognised with `SqlExpr.expandsRows`, so no new `SqlFn.UNNEST` site.
+  - The plan-types guard classifies `ListElements.alias` as a fact.
+  - The test names no database.
 
-**Proof (local, the final code at the branch's head):**
-- `//pct:pct_channel_b_mariadb`, `--runs_per_test=10`: 5 of 5 suites, 50 of 50 runs (before the fix: essential failed 2
-  of 4).
-- Passed, `--nocache_test_results`:
-  - `//core:core_tests_lowering` (the new `SideOrdinalTest` cases);
-  - the DuckDB reference suites `//pct:pct_channel_b_{essential,grammar,relation,standard,unclassified}`, which hold the
-    judge SQL pins, so no pin grew;
-  - `//pct:pct_channel_b_lite_h2` and `//pct:pct_channel_b_twice_h2_relation`;
-  - `//pct:pct_channel_b_ledger_test`;
-  - channel B on SQLite, MySQL, ClickHouse and Trino (5 suites each);
-  - Postgres, both doors (`//pct:pct_channel_b_postgres` and `//pct:pct_channel_b_lite_postgres`, unprivileged);
-  - the product SQL size pins `//core:lean_sql_baseline_test`, `//spec:lean_sql_corpus_duckdb` and
-    `//spec:lean_sql_corpus_h2`.
-- No pin moved. BigQuery, Snowflake and Databricks were not run (cloud). BigQuery's dialect writes a FROM-less union of
-  `STRUCT(...)` selects, and its PCT channel B will be checked with C2's cloud run.
+**Pins moved up**, the user's word "C3 yes raise", 2026-12-10, the price of a defined order. The dated note is in
+`PctRatchets`:
 
-**The second audit (of the final diff):** no blocking defect.
-- Its main risk, elements of different struct types, which a BigQuery union does not unify: elements must now share
-  one SQL type, or the list keeps its unnest (`elementsOfDifferentTypesKeepTheirUnnest`).
-- Points recorded but not changed here:
-  - Postgres and BigQuery wrote the list as one typed array, and the union types each branch. The batch's typed slots
-    widen the union's columns.
-  - Snowflake's column was a FLATTEN's VARIANT and is now the union's OBJECT. The `run-cloud` run checks it.
-  - `SideEqualities.valueRows`' non-plain branch (`SideEqualities.java:960-974`) numbers by arrival without
-    consulting `SideOrdinal`. The zip tests' sides go through the host batch, as probed, so this fix covers them.
-    The non-plain branch is listed below.
+| Suite | `judge.chars` before → after | Change | `judge.plan` before → after | Change |
+|---|---|---|---|---|
+| Essential | 667997 → 669608 | +1611 | 13234573 → 13193698 | −40875 |
+| Grammar | 364142 → 365778 | +1636 | 7413842 → 7394520 | −19322 |
+| Relation | 1162880 → 1162954 | +74 | 21320443 → 21320823 | +380 |
+| Standard | 728307 → 728558 | +251 | 12152587 → 12153895 | +1308 |
+| Unclassified | 75260 → 75684 | +424 | 1502130 → 1504351 | +2221 |
 
-**Still numbered by arrival (`ROW_NUMBER() OVER ()`), listed for the user, not changed here** (the orchestrator's
-condition 2):
+- `judge.plan`, net across the five suites: −56,288.
+- Statements: unchanged.
+- Ladders (characters):
+  - `r06_columnVsList` 971 → 1008;
+  - `r11_floatLeniency` 987 → 1024;
+  - `r12_classLetManyReaders` 2300 → 2337.
+  Each is +37: the list read `FROM UNNEST([...]) WITH ORDINALITY`, uncompacted, and its reader ordered by the place.
+
+**Proof (local, the final code):**
+- `//pct:pct_channel_b_mariadb`, `--runs_per_test=10`: 50 of 50 (before: essential failed 2 of 4).
+- Passed:
+  - DuckDB: the reference and lite channel B suites; `//pct:pct_channel_b_lite_h2` and `twice_h2_relation`;
+  - SQLite, MySQL, ClickHouse and Trino channel B (5 suites each);
+  - Postgres, both doors;
+  - the ladders and the lean-SQL baseline and corpora;
+  - `//core:core_tests_lowering`, `core_tests_sql`, `core_tests_architecture`, `census` and `guardrails`;
+  - compatibility's `guardrails`.
+- On the accounts: Snowflake 5 of 5 and Databricks 5 of 5. BigQuery passed 4 of 5; its fifth is exactly the three
+  `coalesce*_AllEmpty`, which C2 (#187) fixes.
+
+**Still numbered by arrival (`ROW_NUMBER() OVER ()`), listed for the user and not changed here:**
 - In `SideOrdinal.withOrdinal`, and so in `HostSideBatch`'s sides with no ordinal:
   - a grouped, aggregating, DISTINCT or limited select with no `ORDER BY`;
   - an unsorted select over a stored table, a join, or a derived table whose own order is undefined;
-  - an unnest of a computed list, or of an empty list, or of a literal whose struct fields compute or are untyped
-    NULLs (the cases this fix excludes);
-  - a `UNION ALL` with a branch that is DISTINCT, grouped or limited and defines no ordinal (`branchOrder` returns
-    null).
+  - a `UNION ALL` with a branch that is DISTINCT, grouped or limited and defines no ordinal;
+  - an unnest of a NULL or empty list (no rows, so harmless).
 - In the product lowering:
-  - `ValueCollections` (a multi-column relation as a row-major value collection numbers its rows by the scan's order);
-  - `CollectionRelations` (zip at row position numbers an arm's rows by arrival);
-  - `SideEqualities.rowNumber` for a source that carries no `__ord`, including `valueRows`' non-plain wrap
+  - `ValueCollections`: a multi-column relation's rows, in the scan's order;
+  - `CollectionRelations`: zip at row position;
+  - `SideEqualities.rowNumber` for a source with no `__ord`, including `valueRows`' non-plain wrap
     (`SideEqualities.java:960-974`).
 
-  Where the plan defines no order, arrival is the honest answer. Where Pure does define one (a list built from rows that
-  came out of a sort, for example), each of these would need its own look.
+Where the plan defines no order, arrival is the honest answer. Where Pure does define one, each case needs its own
+look.
