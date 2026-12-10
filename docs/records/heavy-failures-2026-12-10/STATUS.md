@@ -15,7 +15,7 @@ may share a cause; A2's first reading is warehouse-only, and corpus runs are the
 | A, the front end's corpus measures | A1, A3 | `claude/heavy-a-corpus` | `session_0195rQEoVLieZXNVhGY6PekR` | |
 | A2, the warehouse verdict | A2 | `claude/heavy-a2-warehouse` | `session_0195rQEkwEd9WXeKtTVdp71p` | |
 | B, DataCube | B1, B2 | `claude/heavy-b-datacube` | `session_0195rQEjdahkJq6roXxZnv7N` | |
-| C, PCT channel B | C3, C1, C2 | `claude/heavy-c-pct` | `session_0195rQEoH3nUGcQuURaGqpE7` | |
+| C, PCT channel B | C3, C1, C2 | `claude/heavy-c-pct` | `session_0195rQEoH3nUGcQuURaGqpE7` | #179 |
 | D, timing and memory | D1, D2 | `claude/heavy-d-limits` | `session_0195rQEoHsuQHbyJbg4DXekN` | |
 
 ## Items
@@ -27,7 +27,7 @@ may share a cause; A2's first reading is warehouse-only, and corpus runs are the
 | A3 | `//spec:manifest_world_census` | A | | | | |
 | B1 | `//datacube:timeseries_sql_measure` | B | | | | |
 | B2 | `//datacube:ts_examples_measure` | B | | | | |
-| C1 | `//pct:pct_channel_b_lite_postgres_standard` (arm) | C | | | | |
+| C1 | `//pct:pct_channel_b_lite_postgres_standard` (arm) | C | Proven: Postgres's `float8_accum` is contracted to a fused multiply-add by GCC on arm64, not on x86-64, so `stddev_samp` answers 3.14 on arm and 3.1399999999999997 on x86 (register S421, ruled 2026-11-26); channel B's `ledger.tsv` rows (265, 553) have no CPU condition, channel A's do. No breaking commit: red since its first arm run. Checked by the orchestrator (the formula rerun with and without FMA; arm log line 699) | 2026-12-10, ruling asked | | |
 | C2 | `//pct:pct_channel_b_bigquery` | C | | | | |
 | C3 | `//pct:pct_channel_b_mariadb` | C | | | | |
 | D1 | `//core:ts_replay_postgres_test` | D | | | | |
@@ -35,7 +35,7 @@ may share a cause; A2's first reading is warehouse-only, and corpus runs are the
 
 ## Rulings asked of the user
 
-(none yet)
+- C1 (2026-12-10): how channel B's ledger holds an answer that differs by CPU: (a) a closed CPU qualifier on a lane, as channel A's `os.arch` row; (b) the two-pass formula on Postgres (declined 2026-11-26); (c) a tolerance (against the equality and text rules).
 
 ## CI problems found in passing (for the user; not fixed here)
 
@@ -49,3 +49,4 @@ may share a cause; A2's first reading is warehouse-only, and corpus runs are the
 ## Log
 
 - 2026-12-10: plan approved; five worker briefs written (`workers/`); sessions started 06:56 UTC.
+- 07:00: C1's report (worker C, #179); checked; brought to the user.
