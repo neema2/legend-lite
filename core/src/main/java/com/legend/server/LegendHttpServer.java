@@ -745,8 +745,8 @@ public class LegendHttpServer {
                                   query and its runtime's name, as written (a secret written into a model's text is
                                   in the file: a file the server makes is its owner's alone); none by default
               --write-stall SECONDS  cut a streamed answer whose client has accepted no bytes for SECONDS, so its run
-                                  lets its database go (20 by default; keep it under the 30 s a request waits for a
-                                  kept database, or the requests queued behind a stalled client are refused first)
+                                  lets its database go (20 by default; more than 0 and less than 30, the time a request
+                                  waits for a kept database, so the requests queued behind a stalled client take it)
             Environment: LEGEND_LITE_BIND (the listen address, loopback by default), LEGEND_LITE_ALLOWED_ORIGINS (the
             pages beside loopback that may call it), LEGEND_LITE_SOURCE_DIRS (as
             --sources).""";
@@ -925,8 +925,8 @@ public class LegendHttpServer {
                     Origins.fromEnv(System.getenv("LEGEND_LITE_ALLOWED_ORIGINS")), queryStore, sources, mount,
                     WriteStall.of(writeStall));
         } catch (IllegalArgumentException refused) {
-            // a startup setting that names no folder, or a --write-stall that is no positive whole number of seconds:
-            // refused by name, the server not started
+            // a startup setting that names no folder, or a --write-stall that is no whole number of seconds from 1 to
+            // 29: refused by name, the server not started
             System.err.println("ERROR: " + refused.getMessage());
             System.exit(2);
             return;

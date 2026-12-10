@@ -165,18 +165,47 @@ final class WriteStallTest {
     }
 
     @Test
-    @DisplayName("--write-stall: 20 s unless named; a value that is no positive whole number of seconds refused by name")
+    @DisplayName("--write-stall: 20 s unless named; a value that is no whole number of seconds from 1 to 29 refused by name")
     void theLimitIsASetting() {
         assertEquals(Duration.ofSeconds(20), WriteStall.of(null));
         assertEquals(Duration.ofSeconds(7), WriteStall.of("7"));
+        assertEquals(Duration.ofSeconds(29), WriteStall.of(" 29 "));
+        new WriteStall(WriteStall.of("29")).stop();
         var notANumber = org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
                 () -> WriteStall.of("soon"));
-        assertTrue(notANumber.getMessage().contains("--write-stall takes a whole number of seconds"),
+        assertTrue(notANumber.getMessage().contains("--write-stall takes a whole number of seconds, not soon"),
                 notANumber.getMessage());
-        var zero = org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
-                () -> new WriteStall(WriteStall.of("0")));
-        assertTrue(zero.getMessage().contains("--write-stall must be a positive number of seconds"), zero.getMessage());
+        // the owner's review of P0's pull request, 2026-12-09, item 3: "refuse values of 30 s or more", and a huge value
+        // by name, which overflowed Duration.toNanos() with an ArithmeticException until then
+        for (String refused : List.of("0", "-5", "30", "31", "86400", String.valueOf(Long.MAX_VALUE),
+                "99999999999999999999", "-99999999999999999999")) {
+            var e = org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                    () -> new WriteStall(WriteStall.of(refused)), refused);
+            assertTrue(e.getMessage().startsWith("--write-stall must be more than 0 and less than 30 seconds"),
+                    e.getMessage());
+            assertTrue(e.getMessage().endsWith("not " + refused), e.getMessage());
+        }
+        // and a limit given as a duration (the server's constructor), however large
+        for (Duration refused : List.of(Duration.ZERO, Duration.ofSeconds(30), Duration.ofSeconds(Long.MAX_VALUE),
+                Duration.ofSeconds(-1))) {
+            var e = org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                    () -> new WriteStall(refused), refused.toString());
+            assertTrue(e.getMessage().startsWith("--write-stall must be more than 0 and less than 30 seconds"),
+                    e.getMessage());
+        }
         assertTrue(LegendHttpServer.USAGE.contains("--write-stall SECONDS"), LegendHttpServer.USAGE);
+        assertTrue(LegendHttpServer.USAGE.contains("less than " + WriteStall.CEILING.getSeconds()),
+                "the usage names the ceiling: " + LegendHttpServer.USAGE);
+    }
+
+    @Test
+    @DisplayName("--write-stall's ceiling is the time a request waits for a kept database")
+    void theCeilingIsTheKeptDatabasesWait() {
+        // the server reaches no runtime library (tools/deps/core-layers.txt), so WriteStall writes the number again:
+        // this holds the two equal, so a change to the wait moves the ceiling's test, never past it unseen
+        assertEquals(Duration.ofSeconds(com.legend.exec.Sessions.LOCK_WAIT_SECONDS), WriteStall.CEILING,
+                "WriteStall.CEILING is exec.Sessions.LOCK_WAIT_SECONDS");
+        assertTrue(WriteStall.DEFAULT.compareTo(WriteStall.CEILING) < 0, "the default limit is under the ceiling");
     }
 
     @Test

@@ -324,9 +324,11 @@ public final class Sessions {
      * owner's ruling). Since P0 a request's answer streams while it holds its kept database, so a client that stops
      * reading holds that database; without a bound every request queued behind it held a server thread, and a full pool
      * stopped the whole server. A refused request frees its thread. The system catalog's turn waits the same
-     * ({@code SystemDatabase}).
+     * ({@code SystemDatabase}). Public for one reader: {@code server.WriteStallTest}, which holds the server's
+     * {@code --write-stall} ceiling ({@code server.WriteStall.CEILING}) equal to it (the owner's review of P0's pull
+     * request, 2026-12-09, item 3: the server reaches no runtime library, so it cannot read this).
      */
-    static final long LOCK_WAIT_SECONDS = 30;
+    public static final long LOCK_WAIT_SECONDS = 30;
 
     /** {@link #locked(Session)}, waiting at most {@code waitSeconds} (a test's shorter wait). */
     static Session locked(Session owner, long waitSeconds) {

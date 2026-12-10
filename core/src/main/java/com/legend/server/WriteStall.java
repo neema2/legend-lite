@@ -48,6 +48,17 @@ final class WriteStall {
      */
     static final Duration DEFAULT = Duration.ofSeconds(20);
 
+    /**
+     * Every limit is shorter than this: the time a request waits for a kept database or the system catalog's turn
+     * before it is refused ({@code exec.Sessions.LOCK_WAIT_SECONDS}, decision 9), so the requests queued behind a stalled
+     * client take its database once it is cut, rather than being refused first. A limit of this or more is refused by
+     * name, as is one too large to count in nanoseconds (the owner's review of P0's pull request, 2026-12-09, item 3:
+     * "refuse values of 30 s or more"; until then nothing held it, and a huge value overflowed). The server reaches no
+     * runtime library ({@code tools/deps/core-layers.txt}, 2026-11-09), so it cannot read exec's constant: the number is
+     * written again here, and {@code WriteStallTest.theCeilingIsTheKeptDatabasesWait} holds the two equal.
+     */
+    static final Duration CEILING = Duration.ofSeconds(30);
+
     /** A write is timed in pieces of at most this many bytes, so a large write to a client that reads slowly is
      *  progress, not a stall. */
     private static final int SLICE = 64 * 1024;
@@ -60,25 +71,41 @@ final class WriteStall {
             Thread.ofPlatform().name("legend-http-write-stall").daemon(true).factory());
 
     /** The limit {@code --write-stall SECONDS} names, or {@link #DEFAULT} when it names none: a whole number of seconds,
-     *  above zero, else refused by name (where the server is made: the server does not start). Kept under the 30 s a
-     *  request waits for a kept database, or the requests queued behind a stalled client are refused before it is cut. */
+     *  above zero and under {@link #CEILING}, else refused by name (where the server is made: the server does not
+     *  start). A number too long for a {@code long} is a whole number out of range, refused as such. */
     static Duration of(@com.legend.base.Nullable String seconds) {
         if (seconds == null) {
             return DEFAULT;
         }
-        try {
-            return Duration.ofSeconds(Long.parseLong(seconds.strip()));
-        } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("--write-stall takes a whole number of seconds, not " + seconds, e);
+        String text = seconds.strip();
+        if (!text.matches("[+-]?[0-9]+")) {
+            throw new IllegalArgumentException("--write-stall takes a whole number of seconds, not " + seconds);
         }
+        long n;
+        try {
+            n = Long.parseLong(text);
+        } catch (NumberFormatException tooLong) {
+            throw outOfRange(seconds);
+        }
+        if (n <= 0 || n >= CEILING.getSeconds()) {
+            throw outOfRange(seconds);
+        }
+        return Duration.ofSeconds(n);
     }
 
     WriteStall(Duration limit) {
-        if (limit.isNegative() || limit.isZero()) {
-            throw new IllegalArgumentException("--write-stall must be a positive number of seconds, not " + limit);
+        // compared as durations, before any count in nanoseconds: a huge limit is refused here, not overflowed below
+        if (limit.isNegative() || limit.isZero() || limit.compareTo(CEILING) >= 0) {
+            throw outOfRange(limit.toString());
         }
         this.limit = limit;
         this.limitNanos = limit.toNanos();
+    }
+
+    private static IllegalArgumentException outOfRange(String given) {
+        return new IllegalArgumentException("--write-stall must be more than 0 and less than " + CEILING.getSeconds()
+                + " seconds (the time a request waits for a kept database: the requests queued behind a stalled client"
+                + " take it once the client is cut), not " + given);
     }
 
     /** The tick started: every tenth of the limit (10 ms at least), each write in progress checked. */
