@@ -1,16 +1,21 @@
 """The simple nightly's decisions, each on the case that matters (docs/records/ci-clean-sheet-2026-12-07/
 NIGHTLY-SIMPLE.md): the GitHub client, which runs are nights, each job's verdict, the night's report, telling people,
-the re-run rule, Bazel's retry, and the night's share of the runners. The runs and jobs in testdata/ are real ones,
+the re-run rule, and the night's share of the runners. The runs and jobs in testdata/ are real ones,
 trimmed to the fields read (and a fork's name and title replaced)."""
 
+import contextlib
 import datetime
 import io
 import json
 import os
+import re
 import subprocess
 import tempfile
 import unittest
 import zipfile
+from unittest import mock
+
+import yaml
 
 import bep
 import gh as github
@@ -538,46 +543,281 @@ class Tell(unittest.TestCase):
 
 
 class Rerun(unittest.TestCase):
+    """The re-run rule from facts alone (CI where Bazel judges, PR 2): real jobs of real runs, as GitHub's API gave them
+    (testdata/rerun_jobs.json, trimmed to the fields read; `run` and `id` say whose), with Bazel's own event logs
+    (testdata/bep/) or a job's own results.json. A case that never happened is the nearest real record changed in the
+    fields the test names."""
+
     RUN = dict(RUNS["schedule_main"], run_attempt=1, conclusion="failure")
+    DATA = data("rerun_jobs.json")
+    # the PR shard whose Bazel step failed a test (run 48619222675), and its own results.json
+    SHARD16 = DATA["results"]["results=linux=shard-16=1"]
+
+    def job(self, case, **change):
+        return dict(self.DATA["jobs"][case], **change)
+
+    def log(self, name):
+        return bep.read(os.path.join(HERE, "testdata", "bep", name))
+
+    def verdict(self, case, results=None, **change):
+        return rerun.judge(self.job(case, **change), results)[0]
+
+    def cut(self, name):
+        """bep.py's results of Bazel's event log `name`, cut before its last event, as a killed Bazel leaves it."""
+        with open(os.path.join(HERE, "testdata", "bep", name), encoding="utf-8") as f:
+            text = f.read()
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "log.json")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(text[: text.index('{"id":{"buildFinished"')])
+            return bep.read(path)
+
+    def hung(self, case, **change):
+        """The job with its first failed step's start moved back 70 minutes: no test step was ever cut by its timeout."""
+        job = self.job(case, **change)
+        step = [s for s in job["steps"] if s["conclusion"] == "failure"][0]
+        start = datetime.datetime.strptime(step["completed_at"], "%Y-%m-%dT%H:%M:%SZ") - datetime.timedelta(minutes=70)
+        job["steps"] = [dict(s, started_at=start.strftime("%Y-%m-%dT%H:%M:%SZ")) if s is step else s for s in job["steps"]]
+        return job
+
+    def test_a_failed_test_is_never_rerun(self):
+        self.assertEqual(("other", "a test failed: //datacube:desk_model_test"),
+                         rerun.judge(self.job("test_failed"), self.SHARD16))
+        for name in ("pass_fail_flaky.json", "timeout.json"):  # FAILED; TIMEOUT
+            self.assertEqual("other", self.verdict("test_failed", self.log(name)), name)
+        # whatever else the job shows: a lost runner (the trial night's macOS image build), a step cut by its timeout
+        self.assertEqual("other", self.verdict("runner_lost", self.SHARD16))
+        self.assertEqual("other", rerun.judge(self.hung("test_failed"), self.cut("pass_fail_flaky.json"))[0])
+
+    def test_bazels_own_infrastructure_exit_is_rerun_and_no_other(self):
+        # the shard's step results, with each event log Bazel wrote: an unreachable cache at the start, exit 34
+        self.assertEqual(("infrastructure", "Bazel exited 34 REMOTE_ERROR"),
+                         rerun.judge(self.job("test_failed"), self.log("dead_cache.json")))
+        # no test to run (4); every test passed and the step failed after it (the warehouse's launch check: 0)
+        for name in ("no_tests.json", "all_pass.json"):
+            self.assertEqual("other", self.verdict("test_failed", self.log(name)), name)
+
+    def test_a_test_step_without_bazels_verdict_is_never_rerun_but_cut_by_its_timeout(self):
+        # no results.json at all (the reader or its upload failed); an event log with no end, 46 s in
+        self.assertEqual(("other", "'bazel test shard-16' failed and left no results.json"),
+                         rerun.judge(self.job("test_failed"), None))
+        self.assertEqual("other", self.verdict("test_failed", self.cut("all_pass.json")))
+        # the same log, the step having run its whole 70 minutes: a hung step, but a cloud job's
+        self.assertEqual("infrastructure", rerun.judge(self.hung("test_failed"), self.cut("all_pass.json"))[0])
+        cloud = self.hung("test_failed", name="cloud / cloud_snowflake (linux)")
+        self.assertEqual(("other", "a cloud job cut by its timeout ('bazel test shard-16')"),
+                         rerun.judge(cloud, self.cut("all_pass.json")))
+        # Bazel's own verdict, reached in time, stands
+        self.assertEqual("other", rerun.judge(self.hung("test_failed"), self.log("no_tests.json"))[0])
+
+    def test_a_job_cut_by_its_timeout_is_never_a_cloud_jobs_rerun(self):
+        # GitHub's own `timed_out`, read before a step left unfinished: the trial night's lost macOS runner, its
+        # conclusion changed (no job ever timed out), and the same as a cloud job (its name changed too)
+        self.assertEqual(("infrastructure", "cut by its timeout"),
+                         rerun.judge(self.job("runner_lost", conclusion="timed_out"), None))
+        self.assertEqual(("other", "a cloud job cut by its timeout"),
+                         rerun.judge(self.job("runner_lost", conclusion="timed_out", name="cloud / cloud_bigquery (linux)"),
+                                     None))
+
+    def test_no_runner_or_a_lost_one_is_infrastructure(self):
+        # a macOS job no runner took (run 46980652726: cancelled, no step); the trial night's macOS image build, its
+        # runner lost 45 minutes in (run 48151257590: a step left in progress)
+        self.assertEqual(("infrastructure", "no runner took it"), rerun.judge(self.job("no_runner"), None))
+        self.assertEqual(("infrastructure", "the runner was lost during 'bazel build image_engine'"),
+                         rerun.judge(self.job("runner_lost"), None))
+        # a runner lost before GitHub recorded any step (run 44934091022: a runner, no step, `failure`)
+        self.assertEqual(("infrastructure", "the runner was lost before its first step"),
+                         rerun.judge(self.job("runner_lost_first"), None))
+        # no runner, no step, and not cancelled: a workflow that could not start (its conclusion changed)
+        self.assertEqual("other", self.verdict("no_runner", conclusion="failure"))
+
+    def test_a_bazel_step_cut_by_its_timeout_is_infrastructure(self):
+        # the macOS warehouse's image build, its step `failure` after its whole 70 minutes (run 48541363056): GitHub's
+        # step results say nothing more; its test step never ran, so its results.json says only that
+        self.assertEqual(("infrastructure",
+                          "'the warehouse lane's three native images, built before its tests' was cut by its timeout"),
+                         rerun.judge(self.job("step_timeout"), self.log("no-such-file.json")))
+
+    def test_a_build_step_is_judged_by_its_recorded_exit(self):
+        # a night's build of the PCT generators (run 48341949481), which its log says exited 34 (BuildBuddy unreachable
+        # at the start, which .bazelrc's fallback now prevents): with that exit recorded, as lane-flags.sh's bazel_exit
+        # now does, it is infrastructure; any other exit is the code's; with none, nothing says why
+        self.assertEqual(("infrastructure", "Bazel exited 34 in 'bazel build generators_pct_edge_more'"),
+                         rerun.judge(self.job("build_failed"), None, 34))
+        self.assertEqual("other", rerun.judge(self.job("build_failed"), None, 1)[0])
+        self.assertEqual(("other", "'bazel build generators_pct_edge_more' failed and recorded no Bazel exit"),
+                         rerun.judge(self.job("build_failed"), None))
+        # the warehouse's image build cut at 70 minutes records none; one that recorded Bazel's own exit was not cut
+        self.assertEqual("other", rerun.judge(self.job("step_timeout"), self.log("no-such-file.json"), 1)[0])
+        # nor one that recorded INTERRUPTED (8), Bazel stopped from outside, as the test step's rule reads it: cut, and
+        # judged before its exit
+        self.assertEqual(("infrastructure",
+                          "'the warehouse lane's three native images, built before its tests' was cut by its timeout"),
+                         rerun.judge(self.job("step_timeout"), self.log("no-such-file.json"), 8))
+
+    def test_the_late_shards_analysis_records_its_exit_as_a_build_does(self):
+        # the PR shard of run 48619222675, its analysis failed (its conclusion changed: none ever did), with the exit
+        # its step now records (`bazel_exit "$code"`)
+        job = self.job("test_failed")
+        job["steps"] = [dict(s, conclusion="failure") if s["name"] == rerun.ANALYSIS_STEP else s for s in job["steps"]]
+        self.assertEqual(("infrastructure", "Bazel exited 34 in '%s'" % rerun.ANALYSIS_STEP), rerun.judge(job, None, 34))
+        self.assertEqual("other", rerun.judge(job, None, 1)[0])
+        self.assertEqual("other", rerun.judge(job, None)[0])
+
+    def test_the_wait_for_the_build_stage_is_infrastructure_only_beside_a_failed_stage_job(self):
+        # the PR shard of run 48619222675, its wait for the build stage failed (its conclusion changed: none ever did)
+        job = self.job("test_failed")
+        job["steps"] = [dict(s, conclusion="failure") if s["name"] == rerun.WAIT_STEP else s for s in job["steps"]]
+        # no job of its stage failed: the shard's own trouble (stage_wait.py's stale map, the stage unread)
+        self.assertEqual(("other", "'wait for the build stage' failed, and no job of its stage did"),
+                         rerun.judge(job, None, None, [job, self.job("aggregator")]))
+        # every job of its stage succeeded (the night's generators build, its conclusion changed): the shard's own, too
+        self.assertEqual("other", rerun.judge(job, None, None, [job, self.job("build_failed", conclusion="success")])[0])
+        # a job of its stage (`linux-build / ...`, the night's generators build) failed too: that job's verdict decides
+        self.assertEqual("infrastructure", rerun.judge(job, None, None, [job, self.job("build_failed")])[0])
+        # the wait ran out its own 60 minutes (its start moved back 60m10s: none ever did) beside a stage job that
+        # succeeded: a stage that built for longer, cut
+        wait = [s for s in job["steps"] if s["name"] == rerun.WAIT_STEP][0]
+        end = datetime.datetime.strptime(wait["completed_at"], "%Y-%m-%dT%H:%M:%SZ")
+        start = (end - datetime.timedelta(minutes=60, seconds=10)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        job["steps"] = [dict(s, started_at=start) if s is wait else s for s in job["steps"]]
+        self.assertEqual(("infrastructure", "'wait for the build stage' was cut by its timeout"),
+                         rerun.judge(job, None, None, [job, self.job("build_failed", conclusion="success")]))
+        judged = rerun.judge_run([job, self.job("build_failed")], {}, 1)
+        self.assertEqual(["infrastructure", "other"], sorted(v for v, _ in judged.values()))
+
+    def test_a_step_outside_bazel_is_infrastructure_and_another_jobs_own_step_is_not(self):
+        # a cloud group's credentials (run 48180468834); the test logs' upload after a green Bazel step, the artifact
+        # service timing out (run 43685513764); the shrink-only check's own step (run 48613691879)
+        self.assertEqual("infrastructure", self.verdict("setup_failed"))
+        self.assertEqual("infrastructure", self.verdict("upload_failed"))
+        self.assertEqual(("other", "'Run set -euo pipefail' failed"), rerun.judge(self.job("own_step_failed"), None))
 
     def test_every_failure_infrastructure_reruns_once(self):
-        self.assertTrue(rerun.decide(self.RUN, REPO_ID, {"a": "infrastructure", "b": "consequence"})[0])
-        self.assertFalse(rerun.decide(self.RUN, REPO_ID, {"a": "infrastructure", "b": "other"})[0])
-        self.assertFalse(rerun.decide(dict(self.RUN, run_attempt=2), REPO_ID, {"a": "infrastructure"})[0])
+        jobs = [self.job(c) for c in ("upload_failed", "runner_lost", "no_runner", "aggregator")]
+        judged = rerun.judge_run(jobs, {}, 1)
+        # the aggregator is not judged
+        self.assertEqual(["macos / sdlc (macos)", "macos / warehouse (macos)", "macos-build / image_engine (macos)"],
+                         sorted(judged))
+        verdicts = {n: v for n, (v, _) in judged.items()}
+        self.assertEqual((True, "every failure is infrastructure (3 job(s))"), rerun.decide(self.RUN, REPO_ID, verdicts))
+        self.assertFalse(rerun.decide(dict(self.RUN, run_attempt=2), REPO_ID, verdicts)[0])
+        judged = rerun.judge_run(jobs + [self.job("test_failed")], {("linux", "shard-16"): {1: self.SHARD16}}, 1)
+        self.assertEqual((False, "1 failure(s) are not infrastructure"),
+                         rerun.decide(self.RUN, REPO_ID, {n: v for n, (v, _) in judged.items()}))
 
     def test_a_forks_run_is_never_rerun(self):
         fork = dict(RUNS["fork_as_night"], run_attempt=1, conclusion="failure")
         self.assertFalse(rerun.decide(fork, REPO_ID, {"a": "infrastructure"})[0])
 
-    def test_the_logs_signatures(self):
-        self.assertEqual("infrastructure", rerun.judge("linux / x", "##[error]The runner has received a shutdown signal."))
-        self.assertEqual("infrastructure", rerun.judge("linux / x", "Process completed with exit code 34."))
-        self.assertEqual("other", rerun.judge("linux / x", "//core:a_test  FAILED in 3s"))
-        self.assertEqual("other", rerun.judge("cloud / x", "The action 'bazel' has timed out after 100 minutes."))
-        self.assertEqual("other", rerun.judge("linux / x", None))
+    def test_the_run_is_read_with_its_results_and_rerun(self):
+        def run(results, jobs=("test_failed", "aggregator"), exit_text=None):
+            with tempfile.TemporaryDirectory() as d:
+                os.makedirs(os.path.join(d, "results=linux=shard-16=1"))
+                with open(os.path.join(d, "results=linux=shard-16=1", "results.json"), "w", encoding="utf-8") as f:
+                    json.dump(results, f)
+                if exit_text is not None:
+                    # the night's generators build's own `exit=` artifact, as auto-rerun.yml downloads it
+                    os.makedirs(os.path.join(d, "exit=linux=generators_pct_edge_more=1"))
+                    with open(os.path.join(d, "exit=linux=generators_pct_edge_more=1", rerun.EXIT_FILE), "w") as f:
+                        f.write(exit_text)
+                gh = FakeGitHub({"repos/o/r/actions/runs/7": dict(self.RUN, id=7),
+                                 "repos/o/r/actions/runs/7/attempts/1/jobs?per_page=50&page=1":
+                                     {"jobs": [self.job(c) for c in jobs]},
+                                 ("POST", "repos/o/r/actions/runs/7/rerun-failed-jobs"): {}})
+                with mock.patch.object(github.GitHub, "from_env", return_value=gh), \
+                        mock.patch.dict(os.environ, {"GITHUB_REPOSITORY_ID": str(REPO_ID)}), \
+                        contextlib.redirect_stdout(io.StringIO()) as out:
+                    rerun.main(7, d, False)
+            return [c[1] for c in gh.calls if c[0] == "POST"], out.getvalue()
+        self.assertEqual(["repos/o/r/actions/runs/7/rerun-failed-jobs"], run(self.log("dead_cache.json"))[0])
+        posts, said = run(self.SHARD16)
+        self.assertEqual([], posts)
+        self.assertIn("other: 'linux / shard-16: datacube 12, ui 6, checks 3 (linux)' (a test failed", said)
+        # a build job, read with its recorded exit: 34 reruns the run; with none, a person
+        builds = ("build_failed", "aggregator")
+        self.assertEqual(["repos/o/r/actions/runs/7/rerun-failed-jobs"], run(self.SHARD16, builds, "34\n")[0])
+        posts, said = run(self.SHARD16, builds)
+        self.assertEqual([], posts)
+        self.assertIn("recorded no Bazel exit", said)
+
+    def test_a_build_steps_exit_is_read_from_its_artifact(self):
+        with tempfile.TemporaryDirectory() as d:
+            for name, text in (("exit=linux=generators_pct_edge_more=1", "34\n"), ("exit=linux=image_engine=1", "x"),
+                               ("exit=linux=image_engine=2", "39"), ("results=linux=shard-16=1", "1")):
+                os.makedirs(os.path.join(d, name))
+                with open(os.path.join(d, name, rerun.EXIT_FILE), "w", encoding="utf-8") as f:
+                    f.write(text)
+            exits = rerun.read_exits(d)
+        # a file that is not a whole number is no recorded exit; a results= folder is not an exit
+        self.assertEqual({("linux", "generators_pct_edge_more"): {1: 34}, ("linux", "image_engine"): {2: 39}}, exits)
+        self.assertEqual({"linux-build / generators_pct_edge_more (linux)":
+                          ("infrastructure", "Bazel exited 34 in 'bazel build generators_pct_edge_more'")},
+                         rerun.judge_run([self.job("build_failed")], {}, 1, exits))
+
+    def test_the_steps_it_names_are_gates_runs(self):
+        # GitHub's step results carry a step's name, never what it runs or its timeout: every step of gates-run.yml that
+        # runs Bazel is one the rule knows, with its timeout-minutes (the caller's step-timeout: its default, the least)
+        with open(os.path.join(HERE, "..", "..", ".github", "workflows", "gates-run.yml"), encoding="utf-8") as f:
+            wf = yaml.safe_load(f)
+        steps = wf["jobs"]["lanes"]["steps"]
+        default = wf[True]["workflow_call"]["inputs"]["step-timeout"]["default"]
+        named = {rerun.ANALYSIS_STEP, rerun.IMAGES_STEP, rerun.WAIT_STEP, night_report.RESULTS_STEP}
+        self.assertTrue(named <= {s.get("name") for s in steps})
+        bazel = [s for s in steps if re.search(r"(^|[\s(])bazel (build|test|run|query) ", s.get("run", ""), re.M)]
+        self.assertEqual(4, len(bazel))
+        for s in bazel:
+            self.assertTrue(rerun.is_bazel_step(s["name"]), s["name"])
+            minutes = s["timeout-minutes"]
+            self.assertEqual(default if isinstance(minutes, str) else minutes, rerun.minutes(s["name"]), s["name"])
+        # every `bazel build` records its exit when it fails (lane-flags.sh's bazel_exit), but the night's build before
+        # its tests, whose exit is shown, not judged (after `set +e`)
+        builds = 0
+        for s in bazel:
+            lines = [l.strip() for l in s["run"].splitlines() if l.strip() and not l.strip().startswith("#")]
+            for i, line in enumerate(lines):
+                if line.startswith("bazel build"):
+                    command = line
+                    for more in lines[i + 1:]:
+                        if not command.endswith("\\"):
+                            break
+                        command += " " + more
+                    if lines[i - 1] != "set +e":
+                        builds += 1
+                        self.assertTrue(command.endswith("|| bazel_exit $?"), command)
+        self.assertEqual(8, builds)
+        # and the late shards' analysis, which reads its exit first, records it before it ends, its exit unchanged
+        analysis = [s for s in steps if s.get("name") == rerun.ANALYSIS_STEP][0]
+        ends = [l.strip() for l in analysis["run"].splitlines() if "exit" in l and "$code" in l and "echo" not in l]
+        self.assertEqual(['bazel_exit "$code"'], ends)
+        # the wait for the build stage's own timeout, which the rule reads too
+        wait = [s for s in steps if s.get("name") == rerun.WAIT_STEP][0]
+        self.assertEqual(wait["timeout-minutes"], rerun.minutes(rerun.WAIT_STEP))
 
 
 @unittest.skipIf(os.name == "nt", "a bash script, tested where bash is")
-class BazelRetry(unittest.TestCase):
-    def run_with(self, codes):
+class BazelExit(unittest.TestCase):
+    """lane-flags.sh's bazel_exit, as a step calls it under `set -euo pipefail`."""
+
+    def step(self, temp, script):
+        env = dict(os.environ, RUNNER_TEMP=temp, LOW_MEMORY="false", PLATFORM="linux", LINUX_ONLY_TESTS="ci-policy")
+        return subprocess.run(["bash", "-c", "set -euo pipefail; . \"$1\"; " + script, "step",
+                               os.path.join(HERE, "lane-flags.sh")], env=env, stdout=subprocess.DEVNULL,
+                              stderr=subprocess.DEVNULL).returncode
+
+    def test_the_exit_is_recorded_and_returned_unchanged(self):
         with tempfile.TemporaryDirectory() as d:
-            fake = os.path.join(d, "bazel")
-            with open(fake, "w") as f:
-                f.write("#!/bin/sh\nn=$(cat %s/n 2>/dev/null || echo 0); echo $((n+1)) > %s/n\n" % (d, d))
-                f.write("case $n in 0) exit %d ;; *) exit %d ;; esac\n" % codes)
-            os.chmod(fake, 0o755)
-            env = dict(os.environ, PATH=d + os.pathsep + os.environ["PATH"], BAZEL_OUT=os.path.join(d, "out"))
-            rc = subprocess.run(["bash", os.path.join(HERE, "bazel-retry.sh"), "test", "//x"], env=env,
-                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode
-            with open(os.path.join(d, "n")) as f:
-                return rc, int(f.read())
+            self.assertEqual(34, self.step(d, "false || bazel_exit 34; echo went on"))
+            with open(os.path.join(d, "bazel-exit", "exit")) as f:
+                self.assertEqual("34", f.read().strip())
+            self.assertEqual(37, self.step(d, 'code=37; bazel_exit "$code"; echo went on'))
 
-    def test_an_infrastructure_exit_is_tried_once_more(self):
-        self.assertEqual((0, 2), self.run_with((34, 0)))
-        self.assertEqual((39, 2), self.run_with((39, 39)))
-
-    def test_a_tests_failure_is_never_tried_again(self):
-        self.assertEqual((3, 1), self.run_with((3, 0)))
+    def test_a_file_that_cannot_be_written_never_changes_the_exit(self):
+        with tempfile.TemporaryDirectory() as d:
+            # the file's path is a folder: the write fails, the step still ends with Bazel's code
+            os.makedirs(os.path.join(d, "bazel-exit", "exit"))
+            self.assertEqual(36, self.step(d, "bazel_exit 36"))
+            self.assertEqual(36, self.step(d, "false || bazel_exit 36"))
 
 
 class PrPlan(unittest.TestCase):

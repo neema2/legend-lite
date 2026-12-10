@@ -1,0 +1,410 @@
+{
+ "jobs": {
+  "aggregator": {
+   "run": 48619222675,
+   "id": 149415254969,
+   "name": "gates green",
+   "status": "completed",
+   "conclusion": "failure",
+   "runner_id": 1000012531,
+   "steps": [
+    {"completed_at": "2026-12-10T18:45:33Z", "conclusion": "success", "name": "Set up job", "number": 1, "started_at": "2026-12-10T18:45:32Z", "status": "completed"},
+    {"completed_at": "2026-12-10T18:45:33Z", "conclusion": "failure", "name": "Run set -euo pipefail", "number": 2, "started_at": "2026-12-10T18:45:33Z", "status": "completed"},
+    {"completed_at": "2026-12-10T18:45:33Z", "conclusion": "success", "name": "Complete job", "number": 3, "started_at": "2026-12-10T18:45:33Z", "status": "completed"}
+   ]
+  },
+  "build_failed": {
+   "run": 48341949481,
+   "id": 148438843216,
+   "name": "linux-build / generators_pct_edge_more (linux)",
+   "status": "completed",
+   "conclusion": "failure",
+   "runner_id": 1000004305,
+   "steps": [
+    {"completed_at": "2026-12-09T15:54:17Z", "conclusion": "success", "name": "Set up job", "number": 1, "started_at": "2026-12-09T15:54:16Z", "status": "completed"},
+    {"completed_at": "2026-12-09T15:54:17Z", "conclusion": "success", "name": "line endings and long paths (a Windows checkout would corrupt the corpus)", "number": 2, "started_at": "2026-12-09T15:54:17Z", "status": "completed"},
+    {"completed_at": "2026-12-09T15:54:20Z", "conclusion": "success", "name": "Run actions/checkout@v4", "number": 3, "started_at": "2026-12-09T15:54:17Z", "status": "completed"},
+    {"completed_at": "2026-12-09T15:54:20Z", "conclusion": "success", "name": "network, at the start", "number": 4, "started_at": "2026-12-09T15:54:20Z", "status": "completed"},
+    {"completed_at": "2026-12-09T15:54:20Z", "conclusion": "success", "name": "the runner's CPU", "number": 5, "started_at": "2026-12-09T15:54:20Z", "status": "completed"},
+    {"completed_at": "2026-12-09T15:54:20Z", "conclusion": "success", "name": "the pins' hash", "number": 6, "started_at": "2026-12-09T15:54:20Z", "status": "completed"},
+    {"completed_at": "2026-12-09T15:54:20Z", "conclusion": "success", "name": "the Bazel binary's folder", "number": 7, "started_at": "2026-12-09T15:54:20Z", "status": "completed"},
+    {"completed_at": "2026-12-09T15:54:21Z", "conclusion": "success", "name": "the Bazel binary, cached by its version", "number": 8, "started_at": "2026-12-09T15:54:20Z", "status": "completed"},
+    {"completed_at": "2026-12-09T15:54:21Z", "conclusion": "skipped", "name": "Bazel downloads, keyed by the pins", "number": 9, "started_at": "2026-12-09T15:54:21Z", "status": "completed"},
+    {"completed_at": "2026-12-09T15:54:21Z", "conclusion": "skipped", "name": "a zone that is not UTC (the Windows warehouse, datacube and ui lanes)", "number": 10, "started_at": "2026-12-09T15:54:21Z", "status": "completed"},
+    {"completed_at": "2026-12-09T15:54:21Z", "conclusion": "success", "name": "bazelisk where the image has none", "number": 11, "started_at": "2026-12-09T15:54:21Z", "status": "completed"},
+    {"completed_at": "2026-12-09T15:54:21Z", "conclusion": "success", "name": "the remote cache (BuildBuddy)", "number": 12, "started_at": "2026-12-09T15:54:21Z", "status": "completed"},
+    {"completed_at": "2026-12-09T15:54:21Z", "conclusion": "success", "name": "network, before Bazel", "number": 13, "started_at": "2026-12-09T15:54:21Z", "status": "completed"},
+    {"completed_at": "2026-12-09T15:54:21Z", "conclusion": "skipped", "name": "bazel build product", "number": 14, "started_at": "2026-12-09T15:54:21Z", "status": "completed"},
+    {"completed_at": "2026-12-09T15:54:21Z", "conclusion": "skipped", "name": "Bazel downloads, saved by the product job", "number": 15, "started_at": "2026-12-09T15:54:21Z", "status": "completed"},
+    {"completed_at": "2026-12-09T15:54:21Z", "conclusion": "skipped", "name": "the shard's analysis, while the build stage builds", "number": 16, "started_at": "2026-12-09T15:54:21Z", "status": "completed"},
+    {"completed_at": "2026-12-09T15:54:21Z", "conclusion": "skipped", "name": "wait for the build stage", "number": 17, "started_at": "2026-12-09T15:54:21Z", "status": "completed"},
+    {"completed_at": "2026-12-09T15:54:21Z", "conclusion": "skipped", "name": "the warehouse lane's three native images, built before its tests", "number": 18, "started_at": "2026-12-09T15:54:21Z", "status": "completed"},
+    {"completed_at": "2026-12-09T15:54:21Z", "conclusion": "skipped", "name": "the cloud database's credentials", "number": 19, "started_at": "2026-12-09T15:54:21Z", "status": "completed"},
+    {"completed_at": "2026-12-09T15:55:25Z", "conclusion": "failure", "name": "bazel build generators_pct_edge_more", "number": 20, "started_at": "2026-12-09T15:54:21Z", "status": "completed"},
+    {"completed_at": "2026-12-09T15:55:25Z", "conclusion": "success", "name": "network used", "number": 21, "started_at": "2026-12-09T15:55:25Z", "status": "completed"},
+    {"completed_at": "2026-12-09T15:55:25Z", "conclusion": "success", "name": "the job's red targets, for the night's verdict", "number": 22, "started_at": "2026-12-09T15:55:25Z", "status": "completed"},
+    {"completed_at": "2026-12-09T15:55:26Z", "conclusion": "success", "name": "the job's known-red results, for the night's report", "number": 23, "started_at": "2026-12-09T15:55:25Z", "status": "completed"},
+    {"completed_at": "2026-12-09T15:55:26Z", "conclusion": "success", "name": "test logs", "number": 24, "started_at": "2026-12-09T15:55:26Z", "status": "completed"},
+    {"completed_at": "2026-12-09T15:55:26Z", "conclusion": "skipped", "name": "the legend-lite wheel", "number": 25, "started_at": "2026-12-09T15:55:26Z", "status": "completed"},
+    {"completed_at": "2026-12-09T15:55:26Z", "conclusion": "skipped", "name": "Post the Bazel binary, cached by its version", "number": 49, "started_at": "2026-12-09T15:55:26Z", "status": "completed"},
+    {"completed_at": "2026-12-09T15:55:26Z", "conclusion": "success", "name": "Post Run actions/checkout@v4", "number": 50, "started_at": "2026-12-09T15:55:26Z", "status": "completed"},
+    {"completed_at": "2026-12-09T15:55:26Z", "conclusion": "success", "name": "Complete job", "number": 51, "started_at": "2026-12-09T15:55:26Z", "status": "completed"}
+   ]
+  },
+  "no_runner": {
+   "run": 46980652726,
+   "id": 143820803792,
+   "name": "macos / warehouse (macos)",
+   "status": "completed",
+   "conclusion": "cancelled",
+   "runner_id": 0,
+   "steps": []
+  },
+  "own_step_failed": {
+   "run": 48613691879,
+   "id": 149392718344,
+   "name": "guard pins shrink only",
+   "status": "completed",
+   "conclusion": "failure",
+   "runner_id": 1000012404,
+   "steps": [
+    {"completed_at": "2026-12-10T18:13:59Z", "conclusion": "success", "name": "Set up job", "number": 1, "started_at": "2026-12-10T18:13:59Z", "status": "completed"},
+    {"completed_at": "2026-12-10T18:14:22Z", "conclusion": "success", "name": "Run actions/checkout@v4", "number": 2, "started_at": "2026-12-10T18:13:59Z", "status": "completed"},
+    {"completed_at": "2026-12-10T18:14:26Z", "conclusion": "failure", "name": "Run set -euo pipefail", "number": 3, "started_at": "2026-12-10T18:14:22Z", "status": "completed"},
+    {"completed_at": "2026-12-10T18:14:26Z", "conclusion": "success", "name": "Post Run actions/checkout@v4", "number": 6, "started_at": "2026-12-10T18:14:26Z", "status": "completed"},
+    {"completed_at": "2026-12-10T18:14:26Z", "conclusion": "success", "name": "Complete job", "number": 7, "started_at": "2026-12-10T18:14:26Z", "status": "completed"}
+   ]
+  },
+  "runner_lost": {
+   "run": 48151257590,
+   "id": 147779140475,
+   "name": "macos-build / image_engine (macos)",
+   "status": "completed",
+   "conclusion": "failure",
+   "runner_id": 1000002349,
+   "steps": [
+    {"completed_at": "2026-12-08T20:14:14Z", "conclusion": "success", "name": "Set up job", "number": 1, "started_at": "2026-12-08T20:14:14Z", "status": "completed"},
+    {"completed_at": "2026-12-08T20:14:15Z", "conclusion": "success", "name": "line endings and long paths (a Windows checkout would corrupt the corpus)", "number": 2, "started_at": "2026-12-08T20:14:14Z", "status": "completed"},
+    {"completed_at": "2026-12-08T20:14:22Z", "conclusion": "success", "name": "Run actions/checkout@v4", "number": 3, "started_at": "2026-12-08T20:14:15Z", "status": "completed"},
+    {"completed_at": "2026-12-08T20:14:22Z", "conclusion": "skipped", "name": "network, at the start", "number": 4, "started_at": "2026-12-08T20:14:22Z", "status": "completed"},
+    {"completed_at": "2026-12-08T20:14:22Z", "conclusion": "skipped", "name": "the runner's CPU", "number": 5, "started_at": "2026-12-08T20:14:22Z", "status": "completed"},
+    {"completed_at": "2026-12-08T20:14:23Z", "conclusion": "success", "name": "the pins' hash", "number": 6, "started_at": "2026-12-08T20:14:22Z", "status": "completed"},
+    {"completed_at": "2026-12-08T20:14:23Z", "conclusion": "success", "name": "the Bazel binary's folder", "number": 7, "started_at": "2026-12-08T20:14:23Z", "status": "completed"},
+    {"completed_at": "2026-12-08T20:14:23Z", "conclusion": "success", "name": "the Bazel binary, cached by its version", "number": 8, "started_at": "2026-12-08T20:14:23Z", "status": "completed"},
+    {"completed_at": "2026-12-08T20:14:23Z", "conclusion": "skipped", "name": "Bazel downloads, keyed by the pins", "number": 9, "started_at": "2026-12-08T20:14:23Z", "status": "completed"},
+    {"completed_at": "2026-12-08T20:14:23Z", "conclusion": "skipped", "name": "a zone that is not UTC (the Windows warehouse, datacube and ui lanes)", "number": 10, "started_at": "2026-12-08T20:14:23Z", "status": "completed"},
+    {"completed_at": "2026-12-08T20:14:23Z", "conclusion": "skipped", "name": "bazelisk where the image has none", "number": 11, "started_at": "2026-12-08T20:14:23Z", "status": "completed"},
+    {"completed_at": "2026-12-08T20:14:23Z", "conclusion": "success", "name": "the remote cache (BuildBuddy)", "number": 12, "started_at": "2026-12-08T20:14:23Z", "status": "completed"},
+    {"completed_at": "2026-12-08T20:14:23Z", "conclusion": "skipped", "name": "network, before Bazel", "number": 13, "started_at": "2026-12-08T20:14:23Z", "status": "completed"},
+    {"completed_at": "2026-12-08T20:14:23Z", "conclusion": "skipped", "name": "bazel build product", "number": 14, "started_at": "2026-12-08T20:14:23Z", "status": "completed"},
+    {"completed_at": "2026-12-08T20:14:23Z", "conclusion": "skipped", "name": "Bazel downloads, saved by the product job", "number": 15, "started_at": "2026-12-08T20:14:23Z", "status": "completed"},
+    {"completed_at": "2026-12-08T20:14:23Z", "conclusion": "skipped", "name": "the shard's analysis, while the build stage builds", "number": 16, "started_at": "2026-12-08T20:14:23Z", "status": "completed"},
+    {"completed_at": "2026-12-08T20:14:23Z", "conclusion": "skipped", "name": "wait for the build stage", "number": 17, "started_at": "2026-12-08T20:14:23Z", "status": "completed"},
+    {"completed_at": "2026-12-08T20:14:23Z", "conclusion": "skipped", "name": "the warehouse lane's three native images, built before its tests", "number": 18, "started_at": "2026-12-08T20:14:23Z", "status": "completed"},
+    {"completed_at": "2026-12-08T20:14:23Z", "conclusion": "skipped", "name": "the cloud database's credentials", "number": 19, "started_at": "2026-12-08T20:14:23Z", "status": "completed"},
+    {"completed_at": null, "conclusion": null, "name": "bazel build image_engine", "number": 20, "started_at": "2026-12-08T20:14:23Z", "status": "in_progress"},
+    {"completed_at": null, "conclusion": null, "name": "network used", "number": 21, "started_at": null, "status": "pending"},
+    {"completed_at": null, "conclusion": null, "name": "the job's red targets, for the night's verdict", "number": 22, "started_at": null, "status": "pending"},
+    {"completed_at": null, "conclusion": null, "name": "test logs", "number": 23, "started_at": null, "status": "pending"},
+    {"completed_at": null, "conclusion": null, "name": "the legend-lite wheel", "number": 24, "started_at": null, "status": "pending"},
+    {"completed_at": null, "conclusion": null, "name": "Post the Bazel binary, cached by its version", "number": 47, "started_at": null, "status": "pending"},
+    {"completed_at": null, "conclusion": null, "name": "Post Run actions/checkout@v4", "number": 48, "started_at": null, "status": "pending"}
+   ]
+  },
+  "runner_lost_first": {
+   "run": 44934091022,
+   "id": 136936864657,
+   "name": "linux / datacube (linux)",
+   "status": "completed",
+   "conclusion": "failure",
+   "runner_id": 1000059833,
+   "steps": []
+  },
+  "setup_failed": {
+   "run": 48180468834,
+   "id": 147894928839,
+   "name": "heavy-cloud / heavy_cloud_snowflake_island (linux)",
+   "status": "completed",
+   "conclusion": "failure",
+   "runner_id": 1000002742,
+   "steps": [
+    {"completed_at": "2026-12-08T23:11:45Z", "conclusion": "success", "name": "Set up job", "number": 1, "started_at": "2026-12-08T23:11:44Z", "status": "completed"},
+    {"completed_at": "2026-12-08T23:11:45Z", "conclusion": "success", "name": "line endings and long paths (a Windows checkout would corrupt the corpus)", "number": 2, "started_at": "2026-12-08T23:11:45Z", "status": "completed"},
+    {"completed_at": "2026-12-08T23:11:54Z", "conclusion": "success", "name": "Run actions/checkout@v4", "number": 3, "started_at": "2026-12-08T23:11:45Z", "status": "completed"},
+    {"completed_at": "2026-12-08T23:11:54Z", "conclusion": "success", "name": "network, at the start", "number": 4, "started_at": "2026-12-08T23:11:54Z", "status": "completed"},
+    {"completed_at": "2026-12-08T23:11:54Z", "conclusion": "success", "name": "the runner's CPU", "number": 5, "started_at": "2026-12-08T23:11:54Z", "status": "completed"},
+    {"completed_at": "2026-12-08T23:11:55Z", "conclusion": "success", "name": "the pins' hash", "number": 6, "started_at": "2026-12-08T23:11:54Z", "status": "completed"},
+    {"completed_at": "2026-12-08T23:11:55Z", "conclusion": "success", "name": "the Bazel binary's folder", "number": 7, "started_at": "2026-12-08T23:11:55Z", "status": "completed"},
+    {"completed_at": "2026-12-08T23:11:56Z", "conclusion": "success", "name": "the Bazel binary, cached by its version", "number": 8, "started_at": "2026-12-08T23:11:55Z", "status": "completed"},
+    {"completed_at": "2026-12-08T23:11:56Z", "conclusion": "skipped", "name": "Bazel downloads, keyed by the pins", "number": 9, "started_at": "2026-12-08T23:11:56Z", "status": "completed"},
+    {"completed_at": "2026-12-08T23:11:56Z", "conclusion": "skipped", "name": "a zone that is not UTC (the Windows warehouse, datacube and ui lanes)", "number": 10, "started_at": "2026-12-08T23:11:56Z", "status": "completed"},
+    {"completed_at": "2026-12-08T23:11:56Z", "conclusion": "success", "name": "bazelisk where the image has none", "number": 11, "started_at": "2026-12-08T23:11:56Z", "status": "completed"},
+    {"completed_at": "2026-12-08T23:11:56Z", "conclusion": "success", "name": "the remote cache (BuildBuddy)", "number": 12, "started_at": "2026-12-08T23:11:56Z", "status": "completed"},
+    {"completed_at": "2026-12-08T23:11:56Z", "conclusion": "success", "name": "network, before Bazel", "number": 13, "started_at": "2026-12-08T23:11:56Z", "status": "completed"},
+    {"completed_at": "2026-12-08T23:11:56Z", "conclusion": "skipped", "name": "bazel build product", "number": 14, "started_at": "2026-12-08T23:11:56Z", "status": "completed"},
+    {"completed_at": "2026-12-08T23:11:56Z", "conclusion": "skipped", "name": "Bazel downloads, saved by the product job", "number": 15, "started_at": "2026-12-08T23:11:56Z", "status": "completed"},
+    {"completed_at": "2026-12-08T23:11:56Z", "conclusion": "skipped", "name": "the shard's analysis, while the build stage builds", "number": 16, "started_at": "2026-12-08T23:11:56Z", "status": "completed"},
+    {"completed_at": "2026-12-08T23:11:56Z", "conclusion": "skipped", "name": "wait for the build stage", "number": 17, "started_at": "2026-12-08T23:11:56Z", "status": "completed"},
+    {"completed_at": "2026-12-08T23:11:56Z", "conclusion": "skipped", "name": "the warehouse lane's three native images, built before its tests", "number": 18, "started_at": "2026-12-08T23:11:56Z", "status": "completed"},
+    {"completed_at": "2026-12-08T23:11:56Z", "conclusion": "failure", "name": "the cloud database's credentials", "number": 19, "started_at": "2026-12-08T23:11:56Z", "status": "completed"},
+    {"completed_at": "2026-12-08T23:11:56Z", "conclusion": "skipped", "name": "bazel test heavy_cloud_snowflake_island", "number": 20, "started_at": "2026-12-08T23:11:56Z", "status": "completed"},
+    {"completed_at": "2026-12-08T23:11:56Z", "conclusion": "success", "name": "network used", "number": 21, "started_at": "2026-12-08T23:11:56Z", "status": "completed"},
+    {"completed_at": "2026-12-08T23:11:56Z", "conclusion": "success", "name": "the job's red targets, for the night's verdict", "number": 22, "started_at": "2026-12-08T23:11:56Z", "status": "completed"},
+    {"completed_at": "2026-12-08T23:11:56Z", "conclusion": "success", "name": "test logs", "number": 23, "started_at": "2026-12-08T23:11:56Z", "status": "completed"},
+    {"completed_at": "2026-12-08T23:11:56Z", "conclusion": "skipped", "name": "the legend-lite wheel", "number": 24, "started_at": "2026-12-08T23:11:56Z", "status": "completed"},
+    {"completed_at": "2026-12-08T23:11:56Z", "conclusion": "skipped", "name": "Post the Bazel binary, cached by its version", "number": 47, "started_at": "2026-12-08T23:11:56Z", "status": "completed"},
+    {"completed_at": "2026-12-08T23:11:57Z", "conclusion": "success", "name": "Post Run actions/checkout@v4", "number": 48, "started_at": "2026-12-08T23:11:56Z", "status": "completed"},
+    {"completed_at": "2026-12-08T23:11:57Z", "conclusion": "success", "name": "Complete job", "number": 49, "started_at": "2026-12-08T23:11:57Z", "status": "completed"}
+   ]
+  },
+  "step_timeout": {
+   "run": 48541363056,
+   "id": 149134202432,
+   "name": "macos / warehouse (macos)",
+   "status": "completed",
+   "conclusion": "failure",
+   "runner_id": 1000010244,
+   "steps": [
+    {"completed_at": "2026-12-10T12:02:24Z", "conclusion": "success", "name": "Set up job", "number": 1, "started_at": "2026-12-10T12:02:23Z", "status": "completed"},
+    {"completed_at": "2026-12-10T12:02:24Z", "conclusion": "success", "name": "line endings and long paths (a Windows checkout would corrupt the corpus)", "number": 2, "started_at": "2026-12-10T12:02:24Z", "status": "completed"},
+    {"completed_at": "2026-12-10T12:02:30Z", "conclusion": "success", "name": "Run actions/checkout@v4", "number": 3, "started_at": "2026-12-10T12:02:24Z", "status": "completed"},
+    {"completed_at": "2026-12-10T12:02:30Z", "conclusion": "skipped", "name": "network, at the start", "number": 4, "started_at": "2026-12-10T12:02:30Z", "status": "completed"},
+    {"completed_at": "2026-12-10T12:02:30Z", "conclusion": "skipped", "name": "the runner's CPU", "number": 5, "started_at": "2026-12-10T12:02:30Z", "status": "completed"},
+    {"completed_at": "2026-12-10T12:02:31Z", "conclusion": "success", "name": "the pins' hash", "number": 6, "started_at": "2026-12-10T12:02:30Z", "status": "completed"},
+    {"completed_at": "2026-12-10T12:02:31Z", "conclusion": "success", "name": "the Bazel binary's folder", "number": 7, "started_at": "2026-12-10T12:02:31Z", "status": "completed"},
+    {"completed_at": "2026-12-10T12:02:32Z", "conclusion": "success", "name": "the Bazel binary, cached by its version", "number": 8, "started_at": "2026-12-10T12:02:31Z", "status": "completed"},
+    {"completed_at": "2026-12-10T12:02:32Z", "conclusion": "skipped", "name": "Bazel downloads, keyed by the pins", "number": 9, "started_at": "2026-12-10T12:02:32Z", "status": "completed"},
+    {"completed_at": "2026-12-10T12:02:32Z", "conclusion": "skipped", "name": "a zone that is not UTC (the Windows warehouse, datacube and ui lanes)", "number": 10, "started_at": "2026-12-10T12:02:32Z", "status": "completed"},
+    {"completed_at": "2026-12-10T12:02:32Z", "conclusion": "skipped", "name": "bazelisk where the image has none", "number": 11, "started_at": "2026-12-10T12:02:32Z", "status": "completed"},
+    {"completed_at": "2026-12-10T12:02:32Z", "conclusion": "success", "name": "the remote cache (BuildBuddy)", "number": 12, "started_at": "2026-12-10T12:02:32Z", "status": "completed"},
+    {"completed_at": "2026-12-10T12:02:32Z", "conclusion": "skipped", "name": "network, before Bazel", "number": 13, "started_at": "2026-12-10T12:02:32Z", "status": "completed"},
+    {"completed_at": "2026-12-10T12:02:32Z", "conclusion": "skipped", "name": "bazel build product", "number": 14, "started_at": "2026-12-10T12:02:32Z", "status": "completed"},
+    {"completed_at": "2026-12-10T12:02:32Z", "conclusion": "skipped", "name": "Bazel downloads, saved by the product job", "number": 15, "started_at": "2026-12-10T12:02:32Z", "status": "completed"},
+    {"completed_at": "2026-12-10T12:02:32Z", "conclusion": "skipped", "name": "the shard's analysis, while the build stage builds", "number": 16, "started_at": "2026-12-10T12:02:32Z", "status": "completed"},
+    {"completed_at": "2026-12-10T12:02:32Z", "conclusion": "skipped", "name": "wait for the build stage", "number": 17, "started_at": "2026-12-10T12:02:32Z", "status": "completed"},
+    {"completed_at": "2026-12-10T13:12:46Z", "conclusion": "failure", "name": "the warehouse lane's three native images, built before its tests", "number": 18, "started_at": "2026-12-10T12:02:32Z", "status": "completed"},
+    {"completed_at": "2026-12-10T13:12:46Z", "conclusion": "skipped", "name": "the cloud database's credentials", "number": 19, "started_at": "2026-12-10T13:12:46Z", "status": "completed"},
+    {"completed_at": "2026-12-10T13:12:46Z", "conclusion": "skipped", "name": "bazel test warehouse", "number": 20, "started_at": "2026-12-10T13:12:46Z", "status": "completed"},
+    {"completed_at": "2026-12-10T13:12:46Z", "conclusion": "skipped", "name": "network used", "number": 21, "started_at": "2026-12-10T13:12:46Z", "status": "completed"},
+    {"completed_at": "2026-12-10T13:12:46Z", "conclusion": "skipped", "name": "the job's red targets, for the night's verdict", "number": 22, "started_at": "2026-12-10T13:12:46Z", "status": "completed"},
+    {"completed_at": "2026-12-10T13:12:46Z", "conclusion": "skipped", "name": "the job's known-red results, for the night's report", "number": 23, "started_at": "2026-12-10T13:12:46Z", "status": "completed"},
+    {"completed_at": "2026-12-10T13:12:51Z", "conclusion": "success", "name": "test logs", "number": 24, "started_at": "2026-12-10T13:12:46Z", "status": "completed"},
+    {"completed_at": "2026-12-10T13:12:51Z", "conclusion": "skipped", "name": "the legend-lite wheel", "number": 25, "started_at": "2026-12-10T13:12:51Z", "status": "completed"},
+    {"completed_at": "2026-12-10T13:12:51Z", "conclusion": "skipped", "name": "Post the Bazel binary, cached by its version", "number": 49, "started_at": "2026-12-10T13:12:51Z", "status": "completed"},
+    {"completed_at": "2026-12-10T13:12:54Z", "conclusion": "success", "name": "Post Run actions/checkout@v4", "number": 50, "started_at": "2026-12-10T13:12:51Z", "status": "completed"},
+    {"completed_at": "2026-12-10T13:13:14Z", "conclusion": "success", "name": "Complete job", "number": 51, "started_at": "2026-12-10T13:12:54Z", "status": "completed"}
+   ]
+  },
+  "test_failed": {
+   "run": 48619222675,
+   "id": 149412746481,
+   "name": "linux / shard-16: datacube 12, ui 6, checks 3 (linux)",
+   "status": "completed",
+   "conclusion": "failure",
+   "runner_id": 1000012498,
+   "steps": [
+    {"completed_at": "2026-12-10T18:42:02Z", "conclusion": "success", "name": "Set up job", "number": 1, "started_at": "2026-12-10T18:42:01Z", "status": "completed"},
+    {"completed_at": "2026-12-10T18:42:02Z", "conclusion": "success", "name": "line endings and long paths (a Windows checkout would corrupt the corpus)", "number": 2, "started_at": "2026-12-10T18:42:02Z", "status": "completed"},
+    {"completed_at": "2026-12-10T18:42:11Z", "conclusion": "success", "name": "Run actions/checkout@v4", "number": 3, "started_at": "2026-12-10T18:42:02Z", "status": "completed"},
+    {"completed_at": "2026-12-10T18:42:11Z", "conclusion": "success", "name": "network, at the start", "number": 4, "started_at": "2026-12-10T18:42:11Z", "status": "completed"},
+    {"completed_at": "2026-12-10T18:42:11Z", "conclusion": "success", "name": "the runner's CPU", "number": 5, "started_at": "2026-12-10T18:42:11Z", "status": "completed"},
+    {"completed_at": "2026-12-10T18:42:12Z", "conclusion": "success", "name": "the pins' hash", "number": 6, "started_at": "2026-12-10T18:42:11Z", "status": "completed"},
+    {"completed_at": "2026-12-10T18:42:12Z", "conclusion": "success", "name": "the Bazel binary's folder", "number": 7, "started_at": "2026-12-10T18:42:12Z", "status": "completed"},
+    {"completed_at": "2026-12-10T18:42:14Z", "conclusion": "success", "name": "the Bazel binary, cached by its version", "number": 8, "started_at": "2026-12-10T18:42:12Z", "status": "completed"},
+    {"completed_at": "2026-12-10T18:42:14Z", "conclusion": "skipped", "name": "Bazel downloads, keyed by the pins", "number": 9, "started_at": "2026-12-10T18:42:14Z", "status": "completed"},
+    {"completed_at": "2026-12-10T18:42:14Z", "conclusion": "skipped", "name": "a zone that is not UTC (the Windows warehouse, datacube and ui lanes)", "number": 10, "started_at": "2026-12-10T18:42:14Z", "status": "completed"},
+    {"completed_at": "2026-12-10T18:42:14Z", "conclusion": "success", "name": "bazelisk where the image has none", "number": 11, "started_at": "2026-12-10T18:42:14Z", "status": "completed"},
+    {"completed_at": "2026-12-10T18:42:14Z", "conclusion": "success", "name": "the remote cache (BuildBuddy)", "number": 12, "started_at": "2026-12-10T18:42:14Z", "status": "completed"},
+    {"completed_at": "2026-12-10T18:42:14Z", "conclusion": "success", "name": "network, before Bazel", "number": 13, "started_at": "2026-12-10T18:42:14Z", "status": "completed"},
+    {"completed_at": "2026-12-10T18:42:14Z", "conclusion": "skipped", "name": "bazel build product", "number": 14, "started_at": "2026-12-10T18:42:14Z", "status": "completed"},
+    {"completed_at": "2026-12-10T18:42:14Z", "conclusion": "skipped", "name": "Bazel downloads, saved by the product job", "number": 15, "started_at": "2026-12-10T18:42:14Z", "status": "completed"},
+    {"completed_at": "2026-12-10T18:43:02Z", "conclusion": "success", "name": "the shard's analysis, while the build stage builds", "number": 16, "started_at": "2026-12-10T18:42:14Z", "status": "completed"},
+    {"completed_at": "2026-12-10T18:44:08Z", "conclusion": "success", "name": "wait for the build stage", "number": 17, "started_at": "2026-12-10T18:43:02Z", "status": "completed"},
+    {"completed_at": "2026-12-10T18:44:08Z", "conclusion": "skipped", "name": "the warehouse lane's three native images, built before its tests", "number": 18, "started_at": "2026-12-10T18:44:08Z", "status": "completed"},
+    {"completed_at": "2026-12-10T18:44:08Z", "conclusion": "skipped", "name": "the cloud database's credentials", "number": 19, "started_at": "2026-12-10T18:44:08Z", "status": "completed"},
+    {"completed_at": "2026-12-10T18:44:54Z", "conclusion": "failure", "name": "bazel test shard-16", "number": 20, "started_at": "2026-12-10T18:44:08Z", "status": "completed"},
+    {"completed_at": "2026-12-10T18:44:54Z", "conclusion": "success", "name": "network used", "number": 21, "started_at": "2026-12-10T18:44:54Z", "status": "completed"},
+    {"completed_at": "2026-12-10T18:44:54Z", "conclusion": "success", "name": "the job's results, read from Bazel's event log", "number": 22, "started_at": "2026-12-10T18:44:54Z", "status": "completed"},
+    {"completed_at": "2026-12-10T18:44:55Z", "conclusion": "success", "name": "upload the job's results", "number": 23, "started_at": "2026-12-10T18:44:54Z", "status": "completed"},
+    {"completed_at": "2026-12-10T18:44:56Z", "conclusion": "success", "name": "test logs", "number": 24, "started_at": "2026-12-10T18:44:55Z", "status": "completed"},
+    {"completed_at": "2026-12-10T18:44:56Z", "conclusion": "skipped", "name": "the legend-lite wheel", "number": 25, "started_at": "2026-12-10T18:44:56Z", "status": "completed"},
+    {"completed_at": "2026-12-10T18:44:56Z", "conclusion": "skipped", "name": "Post the Bazel binary, cached by its version", "number": 49, "started_at": "2026-12-10T18:44:56Z", "status": "completed"},
+    {"completed_at": "2026-12-10T18:44:57Z", "conclusion": "success", "name": "Post Run actions/checkout@v4", "number": 50, "started_at": "2026-12-10T18:44:56Z", "status": "completed"},
+    {"completed_at": "2026-12-10T18:44:57Z", "conclusion": "success", "name": "Complete job", "number": 51, "started_at": "2026-12-10T18:44:57Z", "status": "completed"}
+   ]
+  },
+  "upload_failed": {
+   "run": 43685513764,
+   "id": 132725085165,
+   "name": "macos / sdlc (macos)",
+   "status": "completed",
+   "conclusion": "failure",
+   "runner_id": 1000054813,
+   "steps": [
+    {"completed_at": "2026-11-15T06:27:35Z", "conclusion": "success", "name": "Set up job", "number": 1, "started_at": "2026-11-15T06:27:34Z", "status": "completed"},
+    {"completed_at": "2026-11-15T06:27:35Z", "conclusion": "success", "name": "line endings and long paths (a Windows checkout would corrupt the corpus)", "number": 2, "started_at": "2026-11-15T06:27:35Z", "status": "completed"},
+    {"completed_at": "2026-11-15T06:27:44Z", "conclusion": "success", "name": "Run actions/checkout@v4", "number": 3, "started_at": "2026-11-15T06:27:35Z", "status": "completed"},
+    {"completed_at": "2026-11-15T06:27:59Z", "conclusion": "success", "name": "Bazel downloads, keyed by the pins", "number": 4, "started_at": "2026-11-15T06:27:44Z", "status": "completed"},
+    {"completed_at": "2026-11-15T06:27:59Z", "conclusion": "skipped", "name": "a zone that is not UTC (the Windows warehouse, datacube and ui lanes)", "number": 5, "started_at": "2026-11-15T06:27:59Z", "status": "completed"},
+    {"completed_at": "2026-11-15T06:27:59Z", "conclusion": "skipped", "name": "Linux host prerequisites of the hermetic toolchain (D7) and bazelisk where the image has none", "number": 6, "started_at": "2026-11-15T06:27:59Z", "status": "completed"},
+    {"completed_at": "2026-11-15T06:27:59Z", "conclusion": "success", "name": "the remote cache (BuildBuddy)", "number": 7, "started_at": "2026-11-15T06:27:59Z", "status": "completed"},
+    {"completed_at": "2026-11-15T06:27:59Z", "conclusion": "skipped", "name": "bazel build product", "number": 8, "started_at": "2026-11-15T06:27:59Z", "status": "completed"},
+    {"completed_at": "2026-11-15T06:27:59Z", "conclusion": "skipped", "name": "Bazel downloads, saved by the product job", "number": 9, "started_at": "2026-11-15T06:27:59Z", "status": "completed"},
+    {"completed_at": "2026-11-15T06:27:59Z", "conclusion": "skipped", "name": "the warehouse lane's two native images, built before its tests", "number": 10, "started_at": "2026-11-15T06:27:59Z", "status": "completed"},
+    {"completed_at": "2026-11-15T06:31:51Z", "conclusion": "success", "name": "bazel test sdlc", "number": 11, "started_at": "2026-11-15T06:27:59Z", "status": "completed"},
+    {"completed_at": "2026-11-15T06:33:21Z", "conclusion": "failure", "name": "test logs", "number": 12, "started_at": "2026-11-15T06:31:51Z", "status": "completed"},
+    {"completed_at": "2026-11-15T06:33:21Z", "conclusion": "skipped", "name": "the legend-lite wheel", "number": 13, "started_at": "2026-11-15T06:33:21Z", "status": "completed"},
+    {"completed_at": "2026-11-15T06:33:21Z", "conclusion": "skipped", "name": "Bazel downloads, saved by the linux-arm lane", "number": 14, "started_at": "2026-11-15T06:33:21Z", "status": "completed"},
+    {"completed_at": "2026-11-15T06:33:22Z", "conclusion": "success", "name": "Post Run actions/checkout@v4", "number": 28, "started_at": "2026-11-15T06:33:21Z", "status": "completed"},
+    {"completed_at": "2026-11-15T06:33:23Z", "conclusion": "success", "name": "Complete job", "number": 29, "started_at": "2026-11-15T06:33:22Z", "status": "completed"}
+   ]
+  }
+ },
+ "results": {
+  "results=linux=shard-16=1": {
+   "analysis_failed": [],
+   "complete": true,
+   "exit": {
+    "code": 3,
+    "name": "TESTS_FAILED"
+   },
+   "failed": [
+    "//datacube:desk_model_test"
+   ],
+   "flaky": [],
+   "no_result": [],
+   "not_built": [],
+   "passed": [
+    "//datacube:cube_page_shell_test",
+    "//datacube:query_test",
+    "//datacube:run_stress_test",
+    "//datacube:saved_pages_page_test",
+    "//datacube:saved_queries_test",
+    "//datacube:table_output_test",
+    "//datacube:timeseries_view_dom_test",
+    "//datacube:verify_page_test",
+    "//datacube:warehouse_session_http_test",
+    "//datacube:window_columns_test",
+    "//docs:update_dialect_capability_test",
+    "//engine-client:deephaven_session_test",
+    "//engine-client:duckdb_live_test",
+    "//engine-client:engine_module_test",
+    "//engine-client:plan_runner_test",
+    "//query:tools_build_test",
+    "//query:verify_test",
+    "//tools/deps:wasm_planner_closure_test",
+    "//tools/guards:compile_only_test",
+    "//wasm:zone_test"
+   ],
+   "skipped": [],
+   "tests": {
+    "//datacube:cube_page_shell_test": {
+     "attempts": 1,
+     "seconds": 53.096,
+     "status": "PASSED"
+    },
+    "//datacube:desk_model_test": {
+     "attempts": 2,
+     "seconds": 8.739,
+     "status": "FAILED"
+    },
+    "//datacube:query_test": {
+     "attempts": 1,
+     "seconds": 1.393,
+     "status": "PASSED"
+    },
+    "//datacube:run_stress_test": {
+     "attempts": 1,
+     "seconds": 52.392,
+     "status": "PASSED"
+    },
+    "//datacube:saved_pages_page_test": {
+     "attempts": 1,
+     "seconds": 0.741,
+     "status": "PASSED"
+    },
+    "//datacube:saved_queries_test": {
+     "attempts": 1,
+     "seconds": 23.868,
+     "status": "PASSED"
+    },
+    "//datacube:table_output_test": {
+     "attempts": 1,
+     "seconds": 4.702,
+     "status": "PASSED"
+    },
+    "//datacube:timeseries_view_dom_test": {
+     "attempts": 1,
+     "seconds": 46.867,
+     "status": "PASSED"
+    },
+    "//datacube:verify_page_test": {
+     "attempts": 1,
+     "seconds": 44.152,
+     "status": "PASSED"
+    },
+    "//datacube:warehouse_session_http_test": {
+     "attempts": 1,
+     "seconds": 1.881,
+     "status": "PASSED"
+    },
+    "//datacube:window_columns_test": {
+     "attempts": 1,
+     "seconds": 3.362,
+     "status": "PASSED"
+    },
+    "//docs:update_dialect_capability_test": {
+     "attempts": 1,
+     "seconds": 0.056,
+     "status": "PASSED"
+    },
+    "//engine-client:deephaven_session_test": {
+     "attempts": 1,
+     "seconds": 1.894,
+     "status": "PASSED"
+    },
+    "//engine-client:duckdb_live_test": {
+     "attempts": 1,
+     "seconds": 4.136,
+     "status": "PASSED"
+    },
+    "//engine-client:engine_module_test": {
+     "attempts": 1,
+     "seconds": 1.411,
+     "status": "PASSED"
+    },
+    "//engine-client:plan_runner_test": {
+     "attempts": 1,
+     "seconds": 34.926,
+     "status": "PASSED"
+    },
+    "//query:tools_build_test": {
+     "attempts": 1,
+     "seconds": 0.104,
+     "status": "PASSED"
+    },
+    "//query:verify_test": {
+     "attempts": 1,
+     "seconds": 137.748,
+     "status": "PASSED"
+    },
+    "//tools/deps:wasm_planner_closure_test": {
+     "attempts": 1,
+     "seconds": 0.781,
+     "status": "PASSED"
+    },
+    "//tools/guards:compile_only_test": {
+     "attempts": 1,
+     "seconds": 1.774,
+     "status": "PASSED"
+    },
+    "//wasm:zone_test": {
+     "attempts": 1,
+     "seconds": 1.045,
+     "status": "PASSED"
+    }
+   },
+   "version": 2
+  }
+ }
+}
