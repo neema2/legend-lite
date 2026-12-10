@@ -55,8 +55,9 @@ final class WriteStall {
      * that long, each stalled client ahead of them in turn. A limit of this or more is refused by name, as is one too
      * large to count in nanoseconds (the owner's review of P0's pull request, 2026-12-09, item 3: "refuse values of
      * 30 s or more"; until then nothing held it, and a huge value overflowed). That ruling's reason, the 30 s a request
-     * waited for a kept database before it was refused (decision 9), is gone (the owner, 2026-12-10, revisiting
-     * decision 9); the number stays item 3's (the contributor's choice, 2026-12-10, awaiting the owner's ruling).
+     * waited for a kept database before it was refused (decision 9), is gone (dropped 2026-12-10, proposed by the
+     * contributor and agreed by the owner); the number stays item 3's (the contributor's choice, 2026-12-10, awaiting
+     * the owner's ruling).
      */
     static final Duration CEILING = Duration.ofSeconds(30);
 

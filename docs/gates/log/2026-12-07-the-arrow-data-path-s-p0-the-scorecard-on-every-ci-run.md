@@ -1,12 +1,13 @@
 # 2026-12-07 — The Arrow data path's P0: the scorecard on every CI run, the answer streamed, the server's thread pool
 
 Branch `claude/byte-stream-arrow-plan-643271`; the plan `docs/ARROW_DATA_PATH_PLAN_2026_12_06.md` (sections 3 and 4);
-commits a029bd9b6c (the scorecard) and 72263a1552 (the streamed answer and the pool). Proposed by the
-contributor 2026-12-07, and accepted by the owner 2026-12-09 in the review of the pull request (the plan's section 5
-gives each ruling in the owner's words): decision 2 (the JDK server now, Jetty after spike S4), 4 (a failure after
-the answer's first bytes cuts it short, no terminal chunk), 7 (legend-engine's ARROW_IPC zstd frame states no content
-size), 8, 9 (accepted "as a stopgap") and 10. The scorecard's timing rows moved to the nightly on 2026-12-10, by the
-same review, and the owner revisited decision 9 the same day, dropping its 30 s wait (the last item below).
+commits a029bd9b6c (the scorecard) and 72263a1552 (the streamed answer and the pool). Proposed by the contributor
+2026-12-07, and accepted by the owner 2026-12-09 in the review of the pull request (the plan's section 5 gives each
+ruling in the owner's words): decision 2 (the JDK server now, Jetty after spike S4), 4 (a failure after the answer's
+first bytes cuts it short, no terminal chunk), 7 (legend-engine's ARROW_IPC zstd frame states no content size), 8, 9
+(accepted "as a stopgap") and 10. The scorecard's timing rows moved to the nightly on 2026-12-10, by the same review,
+and decision 9's 30 s wait was dropped the same day, proposed by the contributor and agreed by the owner, as the
+contributor reports, not yet in the pull request's thread (the last item below).
 - **The scorecard, a new lane (`//gates:perf`: `//core:arrow_scorecard_test`, `//core:arrow_scorecard_heap_test`),**
   lite's `query/run` in Arrow over a generated DuckDB relation of 1,000,000 rows (the seam benchmark's five columns),
   measured on macOS arm64, every number below repeated in five to eight runs:
@@ -115,14 +116,15 @@ same review, and the owner revisited decision 9 the same day, dropping its 30 s 
      stalled client holds its database (the limit, a tick, the unwind).
   4. The plan's top note, section 5 and P0 as built, this entry and the code comments that said "proposed" record the
      rulings above, each in the owner's words.
-- **Decision 9 revisited (the owner, 2026-12-10): the 30 s wait dropped.** `exec.Sessions` and `exec.SystemDatabase`
-  are main's again: a request that finds a kept database or the system catalog's turn held waits for it, as before
-  P0; `KeptSessionWaitTest` is deleted, and `Sessions.LOCK_WAIT_SECONDS` with it. The write deadline (decision 10)
-  frees a stalled client's database about 22 s after it stopped at the default (the option the owner chose: "The
-  20 s --write-stall cut alone frees a stalled client's database"); the wait also refused requests queued behind work
-  that was slow but moving ("a legitimately slow query or data load on a held database", the owner's review,
-  2026-12-07, item 2). What it bounded returns, left to #171: a client that reads slowly holds a kept database for its
-  whole download, the requests queued behind it hold pool threads as long, and once they fill the pool every route
-  waits, `/health` included (the same review, item 1); one connection per read lifts it. `--write-stall` keeps its
-  bound, more than 0 and less than 30: its reason in item 3, the 30 s wait, is gone, and the number stays 30 (the
-  contributor's choice, 2026-12-10, awaiting the owner's ruling).
+- **Decision 9 revisited, 2026-12-10: the 30 s wait dropped,** proposed by the contributor and agreed by the owner, as
+  the contributor reports (not yet in the pull request's thread). `exec.Sessions` and `exec.SystemDatabase` are main's
+  again: a request that finds a kept database or the system catalog's turn held waits for it, as before P0;
+  `KeptSessionWaitTest` is deleted, and `Sessions.LOCK_WAIT_SECONDS` with it. The write deadline (decision 10) frees a
+  stalled client's database about 22 s after it stopped at the default (the proposal: "The 20 s --write-stall cut alone
+  frees a stalled client's database"); the wait also refused requests queued behind work that was slow but moving ("a
+  legitimately slow query or data load on a held database", the owner's review, 2026-12-07, item 2). What it bounded
+  returns, left to #171: a client that reads slowly holds a kept database for its whole download, the requests queued
+  behind it hold pool threads as long, and once they fill the pool every route waits, `/health` included (the same
+  review, item 1); one connection per read lifts it. `--write-stall` keeps its bound, more than 0 and less than 30: its
+  reason in item 3, the 30 s wait, is gone, and the number stays 30 (the contributor's choice, 2026-12-10, awaiting the
+  owner's ruling).
