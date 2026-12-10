@@ -753,18 +753,13 @@ test_suite(
 # flaky) as ready to come off. A transition (the user, 2026-12-10: "The red tag right now is transition tag on nightly
 # only until we fix all the heavy jobs"), shrinking as the heavy failures' fixes land
 # (docs/records/heavy-failures-2026-12-10/ORCHESTRATE.md): a fixed test moves back to its group. A PR never adds one
-# ("PR can never tag something as known failure": tools/guards/shrink_only.py), and no test PRs run is ever one
-# (//tools/ci:heavy_groups_test). Each entry's dated note is its line's from the list this replaces
+# ("PR can never tag something as known failure": tools/guards/shrink_only.py), and no test a gating job runs is ever
+# one (//tools/ci:shards_test). Each entry's dated note is its line's from the list this replaces
 # (tools/ci/nightly_known_red.txt, deleted 2026-12-10).
 test_suite(
     name = "known_red",
     tags = ["manual"],
     tests = [
-        # 2026-12-07, red at the last heavy attribution (2026-11-26), no later fix found (PLAN.md 13.3); out of
-        # nightly_corpora
-        "//spec:corpus_warehouse_verdict",
-        "//spec:manifest_world_census",
-        "//spec:update_reference_lane_test",
         # 2026-12-08, red on main and found by the trial night of the nightly redesign (run 48151257590;
         # NIGHTLY-DESIGN.md section 9.2; the user, "Known-red list, dated"): the heavy measures and the Postgres replay,
         # red at the heavy attribution of 2026-11-26 or since; out of nightly_reports and nightly_pct
@@ -772,6 +767,11 @@ test_suite(
         "//core:ts_replay_postgres_test",
         "//datacube:timeseries_sql_measure",
         "//datacube:ts_examples_measure",
+        # 2026-12-07, red at the last heavy attribution (2026-11-26), no later fix found (PLAN.md 13.3); out of
+        # nightly_corpora
+        "//spec:corpus_warehouse_verdict",
+        "//spec:manifest_world_census",
+        "//spec:update_reference_lane_test",
     ],
 )
 
