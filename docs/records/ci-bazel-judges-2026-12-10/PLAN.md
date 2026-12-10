@@ -1,6 +1,6 @@
 # CI where Bazel judges: the plan (2026-12-10)
 
-**Status: for the user's approval. Nothing is built.**
+**Status: for the user's end-to-end review before any of it is built.**
 
 The user, 2026-12-10:
 - "How do you know the verdict is only broken one way ... and can't be wrong the other way";
@@ -8,7 +8,8 @@ The user, 2026-12-10:
 - "How many things in our CI are NOT a pure bazel command? ... see if that's compensating for something or legitimate
   across every single CI job";
 - "We can be strict, but ... I really do not want to babysit those";
-- "Let's focus now in fixing whole CI now".
+- "Let's focus now in fixing whole CI now";
+- "Update the plan then let's look at the whole plan together end to end holistically before we execute".
 
 ## 1. Why
 
@@ -27,23 +28,81 @@ both can turn a real failure green:
 And one the other way: a test's stale NO STATUS line beats its later PASSED (the Windows night of 2026-12-09).
 
 The count, from the workflows themselves: 6 workflows, 65 steps; 36 steps run shell (331 lines) and call 20 scripts
-(about 2,300 lines). Section 6 places every one of them.
+(about 2,300 lines). Section 7 says what stays and why; section 8 what changes.
 
-## 2. The principle
+## 2. The rulings (the user, 2026-12-10)
+
+1. **A PR can never tag a test as a known failure** ("PR can never tag something as known failure").
+2. **The `known-red` tag is a transition:** "The red tag right now is transition tag on nightly only until we fix all the
+   heavy jobs - once we fix all the current heavy and move heavy to PR everything should always be green ... if we keep
+   some things on nightly those can have red tag only".
+3. **Retry flaky tests, and always report them:** "Can do retry but Just always report on flaky tests".
+4. **Drop the "everywhere" mode;** the browser tests run on Linux x86 only; the Postgres PCT was the odd one out ("Okay
+   drop it but maybe fix all of them only to run Linux x86? Postgres pct seems like odd one out?").
+5. **No new spending on runners beyond $300 a month:** "if we can find a way to use our 500 concurrent github runners or
+   fit into larger runners at our 300$/month limit I'm all for it".
+6. **Earlier rulings this keeps:**
+   - PR CI stays fast on Linux; the two nightlies check the other platforms (2026-12-10);
+   - labels are one-shot (2026-12-10);
+   - "go on and come off are both human" (2026-12-09), now narrowed by ruling 1: a PR may take a tag off, never put one
+     on.
+
+## 3. The end state, end to end
+
+**A PR.**
+- Every test it runs is judged by Bazel's exit code.
+- Once the heavy failures are fixed, that includes the heavy correctness tests (the server databases' PCT, the rest of
+  PCT, the corpora), at about the same wall time, from the cache (section 6.8).
+- It is green, or a test it runs failed. No test it runs is ever tagged. A failure is fixed in the PR, or the change is
+  not merged.
+- Its job summary lists any test that went FLAKY.
+- An infrastructure failure (no runner, BuildBuddy down, a hung step) is rerun once automatically. A job in which a test
+  FAILED is never rerun.
+
+**A night** (twice a day, as today).
+- **What runs:** everything, fresh, on every platform:
+  - the measurements, the scale tests and the cloud databases, which stay nightly-only;
+  - the macOS, Windows and Linux arm64 runs of what PRs run on Linux x86.
+- **Judging:** each job by Bazel's exit code. Flaky tests get a second attempt, and every FLAKY is reported.
+- **The known reds:** one report-only job runs every `known-red` test and says which passed.
+- **The issue:** the report reads every job's `results.json`, of every attempt, into the night's issue. It names:
+  - the failures;
+  - the flaky tests, with how many recent nights each flaked;
+  - the known reds ready to come off;
+  - any job with no result.
+- **A new failure:**
+  - in a nightly-only test: a fix, a revert, or the user tags it;
+  - in a test PRs also run (a platform-only failure, say): a fix or a revert, never a tag.
+
+**A flake.** It never turns anything red. It is reported every time, in the PR's job summary and the night's issue, and
+the issue stays open while any test has flaked recently.
+
+**Infrastructure.**
+- **Prevented by Bazel's own flags** where it can be (section 5a): BuildBuddy unreachable at the start, an evicted blob,
+  a download host down, the event upload failing.
+- **Otherwise the job fails and is rerun once, automatically,** when its event log shows no failed test.
+- **Nobody babysits it.** What reaches a person is a real failure, or infrastructure that failed twice.
+
+**A known red** (the transition). Today's still-red heavy tests carry the tag until the heavy failures' session fixes
+them (`docs/records/heavy-failures-2026-12-10/ORCHESTRATE.md`, branch `claude/heavy-failures-brief`). A fix takes the
+tag off, and the test moves into PR lanes. When none is left, only nightly-only tests can ever carry one.
+
+## 4. The principle
 
 1. **Bazel decides.** A test step's result is Bazel's exit code: 0 green, anything else red. Nothing between Bazel and
    the job's colour.
-2. **Our code only describes.** Reports, PR comments, the night's issue and "ready to come off" are read from Bazel's
+2. **Our code only describes.** Reports, PR summaries, the night's issue and "ready to come off" are read from Bazel's
    event log (`--build_event_json_file`), its documented machine interface, never from console text. A bug there can
    word a report wrongly; it cannot change a colour.
-3. **A rerun never crosses a failed test.** Infrastructure is healed automatically, with no one watching. But a job
-   whose event log shows a test that FAILED is never rerun, so a rerun can never turn a real failure green.
+3. **A rerun never crosses a failed test.** Infrastructure is healed automatically. A job whose event log shows a test
+   that FAILED is never rerun, so a rerun can never turn a real failure green.
 4. **A test lives in Bazel.** No test is written in YAML or shell around Bazel.
+5. **Where a test runs is Bazel's to know.** Platform limits are Bazel constraints on the test, not CI filters.
 
-## 3. The facts it rests on
+## 5. The facts it rests on
 
 Probed with throwaway Bazel packages in this repository (2026-12-10, Bazel 9.2.0; the packages deleted after), or read
-from Bazel's sources:
+from Bazel's own source at tag `9.2.0`:
 
 | Fact | Evidence |
 |---|---|
@@ -52,12 +111,12 @@ from Bazel's sources:
 | A test that fails to build is `FAILED TO BUILD` in the summary; in the event log, a target not completed | probes |
 | Adding a custom tag to a test does not invalidate its cached result | probe: `(cached) PASSED` after tagging |
 | `--test_tag_filters` that leaves no test makes Bazel exit 4 | probe |
+| `--test_tag_filters` given twice: the last one wins | source: `LoadingOptions`, no `allowMultiple` |
 | `bazel build --nobuild` with the test flags exits 0 when analysis succeeds; the test command after it loads no package again (it re-configured 3 of 4 targets) | probe |
-| The remote cache, unreachable or losing a blob, under `--remote_download_minimal` | section 3a, from Bazel 9.2.0's source |
-| A test that failed, then passed on its retry, is `FLAKY`, and Bazel exits 0; the event log has one result per attempt | Bazel 9.2.0's source |
-| `--test_tag_filters` given twice: the last one wins, the values never add up | Bazel 9.2.0's source (`LoadingOptions`: no `allowMultiple`) |
+| A test that failed, then passed on its retry, is `FLAKY`, and Bazel exits 0; the event log has one result per attempt | source |
+| The remote cache, unreachable or losing a blob, under `--remote_download_minimal` | section 5a |
 
-### 3a. When BuildBuddy fails
+### 5a. When BuildBuddy fails
 
 Read from Bazel's own source at tag `9.2.0` (research of 2026-12-10). Each claim was quoted from
 `src/main/java/com/google/devtools/build/lib/remote/`, `.../exec/`, `.../skyframe/rewinding/` and
@@ -67,75 +126,83 @@ Read from Bazel's own source at tag `9.2.0` (research of 2026-12-10). Each claim
 |---|---|---|---|
 | Unreachable at the start | its first cache call asks the server's capabilities; that failing is a hard error | 34 `REMOTE_ERROR` (most likely the night of 2026-12-09) | `--remote_local_fallback` with `--incompatible_remote_local_fallback_for_remote_cache`: the lookups fall back to building locally |
 | A lookup or an upload fails mid-build | a warning; the action runs locally | none | already so |
-| A cache hit's output, held only in the cache under `--remote_download_minimal`, cannot be fetched | the build fails ("also includes other remote cache errors, not just evictions") | 39 `REMOTE_CACHE_EVICTED` | no flag makes it a warning: it ends the job, and the job's rerun heals it (4.4) |
+| A cache hit's output, held only in the cache under `--remote_download_minimal`, cannot be fetched | the build fails ("also includes other remote cache errors, not just evictions") | 39 `REMOTE_CACHE_EVICTED` | no flag makes it a warning: it ends the job, and the job's rerun heals it (6.4) |
 | A needed blob was evicted | "Lost inputs no longer available remotely", then Bazel reruns the whole command ("Found transient remote cache error, retrying the build...", up to 5 times: `--experimental_remote_cache_eviction_retries`) | 39 after the retries | `--rewind_lost_inputs` (off at 9.2.0, Bazel's default from 9.3.0): rebuilds just the lost input, in place |
 | The event upload to BuildBuddy fails | `--bes_upload_mode=fully_async`: never fails the build (measured 2026-10-07, in `.bazelrc`) | none | already so |
 | A download host is down | BuildBuddy's remote downloader, with its local fallback | none | already so |
 
-Two consequences for the design:
+Two consequences:
 1. **Bazel's own retry of the whole command overwrites the event-log file,** as our wrapper overwrites its output: each
    attempt is a new invocation, and the file is opened afresh. A test that failed in an attempt ending in exit 39 would
    vanish if the retry passed. So:
    - evictions are healed by rewinding;
    - `--experimental_remote_cache_eviction_retries=0`, so any cache failure left ends the job with exit 39 and a
      complete event log;
-   - the job's rerun decides by the "no failed test" rule (4.4).
+   - the job's rerun decides by the "no failed test" rule (6.4).
 
-   The cost: a cache outage mid-build reruns the whole job, not just the command. Open decision 5.
+   The cost is a whole job rerun for a cache outage mid-build, which is rare.
 2. **A connection that hangs rather than refusing waits `--remote_timeout`** (600 s here) per attempt, for up to 6
    attempts: an hour. Bazel has a circuit breaker (`--experimental_circuit_breaker_strategy=failure`); it is measured
    before anyone adopts it, outside this plan.
 
-**Not confirmed, and settled by the probes of section 7:**
+**Not confirmed, and settled by the probes of section 9:**
 - whether the two fallback flags avoid exit 34 on every path (only the lookup path is confirmed);
 - what the event log holds after a runner is killed (inferred: whatever was flushed, with no "build finished" event).
 
-## 4. The design
+## 6. The design
 
-### 4.1 Gating: Bazel's exit code
+### 6.1 Gating: Bazel's exit code
 - Every test step runs `bazel test ...` and exits with Bazel's code. On every job: PR lanes, labelled heavy and cloud,
   the nightly.
 - **Deleted:** `tools/ci/nightly_verdict.py`, the `nothing_here` exit-4 check, and the `known-red` input of
   `gates-run.yml` with its fetch of main's list.
 
-### 4.2 Known reds: a tag at the test, never in a gating job
-- A test that is known red carries `tags = ["known-red"]` in its BUILD file, with a dated comment naming the incident:
-  the guard-files rule, as for the list today. People put it on and take it off (the user, 2026-12-09: "go on and come
-  off are both human").
-- **The packer leaves tagged tests out of every gating map** (`tools/ci/shards.py`, which reads the tags from
-  `bazel query`). `//tools/ci:shards_test` holds that no tagged test is in a gating job, so tagging without repacking
-  fails loudly.
+### 6.2 Known reds: a transition tag, nightly-only
+- **The mark:** `tags = ["known-red"]` in the test's BUILD file, with a dated comment naming the incident, as each list
+  entry has today.
+- **Never in a gating job:** the packer (`tools/ci/shards.py`, reading the tags from `bazel query`) leaves tagged tests
+  out of every gating map. `//tools/ci:shards_test` holds that no tagged test is in a gating map, so tagging without
+  repacking fails loudly.
 - **One report-only job a night** runs every tagged test: `bazel test --test_tag_filters=known-red` over the night's
-  suites. It never gates. Its event log says which passed: "ready to come off".
-- **Deleted:** `tools/ci/nightly_known_red.txt`. It moves to tags in the same PR, each entry's dated note going with it.
-- **Most of today's known reds should never be tagged.** The reference lane, the warehouse roster, the census and the
-  PCT ledgers have their own baseline of expected failures. They are being fixed, or re-recorded with their cause, by
-  the heavy failures' session (`docs/records/heavy-failures-2026-12-10/ORCHESTRATE.md` on
-  `claude/heavy-failures-brief`).
-  The tag is for what is left.
+  suites. It never gates. A tagged test that PASSED (not FLAKY) is "ready to come off".
+- **Guard 1, no PR adds a tag (ruling 1):** the count of `known-red` tags in the repository's BUILD and `.bzl` files may
+  only go down in a PR. It is checked against `main` by the "guard pins shrink only" job (`tools/guards/shrink_only.py`).
+  The migration PR moves the list's remaining entries to tags one for one, so the count does not grow. After it, only
+  the user adds a tag, by a direct push.
+- **Guard 2, nothing PRs run is tagged (ruling 2):** `bazel query 'attr(tags, known-red, tests(//gates:lanes))'` must be
+  empty. The product job's lane guard runs it beside its `tests(//...)` check. Moving a heavy test into PR lanes
+  therefore needs its fix first.
+- **A platform-only failure** of a test PRs run cannot be tagged by guard 2, since a tag applies on every platform. It is
+  a fix or a revert.
+  - **The one case today**, the arm64 stdDev ledger of `//pct:pct_channel_b_lite_postgres_standard`, gets a dated "not
+    on arm64" constraint (`target_compatible_with`) for the transition.
+  - The heavy failures' session (its item C1) removes the constraint with its fix.
+- **Deleted:** `tools/ci/nightly_known_red.txt`.
 
-### 4.3 Reporting: Bazel's event log
+### 6.3 Reporting: Bazel's event log
 - Every Bazel step writes `--build_event_json_file`.
-- **One small reader,** `tools/ci/bep.py`, turns it into the job's `results.json`: Bazel's exit code and failure
-  category, each test's status (passed, failed, flaky, timed out, not built, analysis failed), each test's duration.
-  The job uploads it under a name that carries the run's attempt, so a rerun's upload never collides with the first's.
+- **One small reader,** `tools/ci/bep.py`, turns it into the job's `results.json`: Bazel's exit code and failure category,
+  each test's status (passed, failed, flaky, timed out, not built, analysis failed), each test's duration.
+- **The upload:** under a name that carries the run's attempt, so a rerun's upload never collides with the first's.
 - **Who reads it:**
-  - the job's summary (its failed and flaky tests);
-  - `tools/ci/night_report.py` (every attempt of every job, so a failure on attempt 1 stays recorded);
-  - the rerun rule (4.4);
+  - the job's summary: its failed tests, and every FLAKY one (ruling 3);
+  - `tools/ci/night_report.py`, over every attempt of every job, so a failure on attempt 1 stays recorded; a skipped
+    test job counts as "no result", never as fine;
+  - the rerun rule (6.4);
   - later, the packer's test times.
 - **Deleted:** `tools/ci/failures_by_lane.py`, `tools/ci/flaky-report.sh`, and the failed and known artifacts.
 
-### 4.4 Infrastructure: prevent first, then rerun automatically
-- **Prevent with Bazel's own flags** (section 3a):
+### 6.4 Infrastructure: prevent first, then rerun automatically
+- **Prevent with Bazel's own flags** (5a):
   - `--remote_local_fallback` with `--incompatible_remote_local_fallback_for_remote_cache`;
   - `--rewind_lost_inputs`;
   - `--experimental_remote_cache_eviction_retries=0`.
 - **Rerun automatically:** `auto-rerun.yml` reruns a run's failed jobs once, when every failed job is infrastructure by
   structured facts:
-  - its `results.json` shows no FAILED test, and Bazel's exit code or failure category is an infrastructure one; or
-  - it failed outside its Bazel step, by GitHub's own job and step results: no runner, the runner lost, a setup step,
-    a step timeout.
+  - its `results.json` shows no FAILED test, and Bazel's exit code is an infrastructure one (32, 33, 34, 36, 37, 38, 39:
+    Bazel's own `createInfrastructureFailure` list); or
+  - it failed outside its Bazel step, by GitHub's own job and step results: no runner, the runner lost, a setup step, a
+    step timeout.
 - **Never rerun:** a job whose event log shows a test that FAILED, and a cloud job cut by its timeout (a second billed
   hour for the same answer, as today).
 - `tools/ci/rerun.py` reads the jobs' `results.json` and GitHub's job and step results, never log text.
@@ -143,37 +210,68 @@ Two consequences for the design:
 - **The one blind spot:** a runner that dies mid-test may upload no event log. Its job is rerun, as infrastructure.
   BuildBuddy receives the event stream live, so its results could be recovered from there if this ever matters.
 
-### 4.5 Flaky tests
-- PRs keep `--flaky_test_attempts=2` (the user's "retry once", 2026-12-07). A FLAKY test now goes into `results.json`,
-  the job's summary and the night's report, counted, so a test that keeps going FLAKY is seen without anyone watching.
-- **The nightly:** today 1 attempt, so a flake turns the night red. **Proposed:** 2, with FLAKY reported, so a flake no
-  longer needs a person to clear the night. Open decision 1.
+### 6.5 Flaky tests (ruling 3)
+- `--flaky_test_attempts=2` everywhere: PRs, as today, and the nightly, from 1 today.
+- **Every FLAKY is reported, every time:**
+  - in the job's summary;
+  - in the night's issue, with how many of the recent nights each test flaked;
+  - the issue stays open while any test has flaked recently.
+- A known red that passes only on its retry is FLAKY, so it is not ready to come off.
 
-### 4.6 Scheduling without interpreting
-- **Linux-only tests are packed only into Linux maps,** so no macOS or Windows shard is ever empty, and Bazel never
-  exits 4 there.
-  - **Deleted:** `nothing_here`, and the platform branch of `tools/ci/lane-flags.sh`.
-  - The `linux-only-tests: everywhere` mode (a throwaway that ran browser tests on macOS and Windows) goes. Open
-    decision 3.
-- **The late shards' head start** becomes `bazel build --nobuild` with the test flags: exit 0 on success, with no grep
-  for "Couldn't start the build". Its reuse by the test step is measured in the first trial (section 7).
+### 6.6 Where tests run: Bazel's constraints, not CI's filters (ruling 4)
+- **The browser tests** (about 20: DataCube, Query, Studio, the site, one guard) become Linux x86 only by
+  `target_compatible_with`. Bazel skips them itself elsewhere.
+  - **Deleted:** the `ci-linux-only` tag, its `--test_tag_filters` in `tools/ci/lane-flags.sh`, the `linux-only-tests`
+    input and the `everywhere` mode.
+- **PCT channel B at the lite door, on Postgres and H2,** loses its `ci-linux-only` tag and runs on every platform in the
+  nightly.
+  - A database's answer can depend on the machine: the arm64 stdDev failure is Postgres computing a float differently.
+  - Bazel already fetches Postgres for all five platforms (`tools/postgres/postgres.bzl`).
+  - No reason was recorded for the tag (the clean sheet's commit of 2026-12-07). The nightly trial measures the cost on
+    macOS and Windows.
+- **The packer puts a test only in the maps of the platforms it is compatible with,** so no shard is ever empty and Bazel
+  never exits 4.
+- **The late shards' head start** becomes `bazel build --nobuild` with the test flags: exit 0 on success, with no grep for
+  "Couldn't start the build". The first trial measures how much of it the test step reuses.
 - **The warehouse launch check** (`bazel run //warehouse:serve -- --port 'x&y z'` and a grep, in YAML) becomes a Bazel
   test beside the warehouse's others.
 
-### 4.7 Deleted once measured
+### 6.7 Deleted once measured
 - **The download cache's actions/cache** (the product job's restore and save, and the pins' hash) is measured with and
   without on one PR run, and deleted if BuildBuddy's remote downloader alone is as fast. Test jobs already skip it,
   because they measured faster without it (2026-12-07).
 - **The diagnostics** (network bytes, the CPU line, `du -sh`) are deleted. BuildBuddy's page for each invocation shows
   timings and bytes.
 
-### 4.8 Not in this plan: remote execution
-Splitting work across runners is the largest compensation left: shard maps, early and late stages, waiting for the
-build stage. It exists because one `bazel test` cannot spread across machines. BuildBuddy's remote execution would let
-it. That deserves its own measurement and ruling, after this plan. Tests that start database servers, and macOS and
-Windows, make it a real question, not a switch.
+### 6.8 Heavy correctness on every PR (after the heavy failures are fixed)
+- **Measured 2026-12-10, from the night 48448374297 and #178's labelled run:**
+  - fresh, the server databases' PCT (50 targets, 55 test-minutes), the rest of PCT (28 targets, 27) and the corpora
+    (17 targets, 10) ran in shards that finished in 6 to 9 minutes: about a PR's own worst case;
+  - from the cache, the passing ones answered in about 2 minutes a job;
+  - no single target took over 4 minutes.
+- **So they move into PR lanes,** with a repack of the PR map: about 7 or 8 more jobs a PR, at about the same wall
+  time. Each test moves only once it is fixed (guard 2).
+- **What stays nightly-only:**
+  - the measurements (`nightly_reports`) and the scale tests (`nightly_scale`), up to 20 minutes each;
+  - the cloud databases (billed);
+  - the other platforms (the user's ruling).
 
-## 5. What stays, and why
+### 6.9 Runners (ruling 5)
+- **The repository is public,** so GitHub's standard runners cost nothing per minute. With 500 concurrent, the nightly's
+  peak of about 98 jobs is far from the limit.
+- **So the shards stay on standard runners:** the GitHub-native way to use many machines, costing complexity, not money.
+  This plan removes the interpreting around them, not the shards themselves.
+- **Two measurements after this plan, each one run, no commitment:**
+  1. **Larger runners within $300 a month.** Larger Linux runners bill per minute even for public repositories (roughly
+     6 cents a minute for 16 cores; check GitHub's current list), so the budget covers a few critical-path jobs, not
+     CI. Find which jobs set the wall time (likely the build stage's native images, and the night's 20-minute scale
+     measure), and measure those alone.
+  2. **Remote execution on our own runners.** BuildBuddy's executor programs connect outward, so a matrix of GitHub jobs
+     could each run one while one job drives `bazel test` across them. That would be real remote execution on free
+     runners, with no shard maps or stages. It is unusual and possibly fragile, and whether BuildBuddy's plan allows
+     our own executors is not checked. One spike, then the user decides.
+
+## 7. What stays, and why
 
 | Piece | Why it stays |
 |---|---|
@@ -182,66 +280,93 @@ Windows, make it a real question, not a switch.
 | `tools/ci/pr_plan.py`; `gate.yml`'s and `nightly.yml`'s `green` jobs | which jobs run, and one required check: GitHub policy |
 | `tools/ci/nights.py`, `tools/ci/night_caps.py` | GitHub's late cron and the runner cap: GitHub policy |
 | `tools/ci/night_report.py`, `tools/ci/night_tell.py` | the issue and the PR comments; their input becomes `results.json` |
-| the shard machinery (`shards.py`, the maps, `builds.json`, `stage_wait.py`) | until remote execution is decided (4.8) |
+| the shard machinery (`shards.py`, the maps, `builds.json`, `stage_wait.py`) | until the runner measurements (6.9) say otherwise |
 | the product job's checks (Bazel 10 flags, A25, the lane guard), `shrink_only.py`, zizmor | they need `bazel query` or git history, which a test's sandbox cannot run |
+| `tools/ci/lane-flags.sh`, smaller | it composes the job's `--config`s; its platform branch goes |
 | `pages.yml`, `engine-verdict.yml` | deploying the site; a by-hand measurement |
 
-## 6. File by file
+## 8. File by file
 
-| File | Change |
-|---|---|
-| `.github/workflows/gates-run.yml` | the test step: `bazel test`, its exit code, `--build_event_json_file`, `bep.py`, upload `results.json`; the head start by `bazel build --nobuild`; the warehouse check, the diagnostics, the download cache (once measured), `known-red` and `nothing_here` removed |
-| `.github/workflows/nightly.yml` | the report-only known-red job; the report reads `results.json` |
-| `.github/workflows/gate.yml` | labelled heavy and cloud jobs judged as every job: Bazel's exit code |
-| `.github/workflows/auto-rerun.yml` | reads the `results.json` artifacts (its token's `actions: write` already reads them) |
-| `.bazelrc` | `common:remote`: the fallback flags, rewinding, no whole-command retries (3a); the nightly's flaky attempts (open decision 1) |
-| `tools/ci/bep.py` (new), with its test | the event log to `results.json` |
-| `tools/ci/rerun.py` | the rule from `results.json` and GitHub's job results; no regexes |
-| `tools/ci/night_report.py` | reads `results.json` of every attempt; a skipped test job is "no result", never fine |
-| `tools/ci/shards.py`, `tools/ci/repack.sh`, the maps | known-red tests left out; Linux-only tests in Linux maps only; repacked |
-| `tools/ci/lane-flags.sh` | the platform branch gone |
-| `warehouse/BUILD.bazel` | the launch check as a test |
-| the BUILD files of whatever is still known red | `tags = ["known-red"]` with the list's dated notes |
-| deleted | `nightly_verdict.py`, `bazel-retry.sh`, `failures_by_lane.py`, `flaky-report.sh`, `nightly_known_red.txt`, `net-bytes.sh` |
-| `tools/ci/night_test.py`, `tools/ci/testdata/` | tests for `bep.py`, the rerun rule and the report, over real event logs (section 7) |
-| `docs/records/ci-clean-sheet-2026-12-07/NIGHTLY-SIMPLE.md`, `AGENTS.md`, `docs/decisions/dev-loop-and-landing-2026-12-09.md` | the design of record and the briefing say what is true |
+| File | Change | PR |
+|---|---|---|
+| `.github/workflows/gates-run.yml` | the test step: `bazel test`, its exit code, `--build_event_json_file`, `bep.py`, upload `results.json`; the `known-red` input and `nothing_here` removed | 1 |
+| | the head start by `bazel build --nobuild`; the warehouse check and the `linux-only-tests` input removed | 3 |
+| | the diagnostics, and the download cache once measured, removed | 4 |
+| `.github/workflows/nightly.yml` | the report-only known-red job; the report reads `results.json` | 1 |
+| `.github/workflows/gate.yml` | labelled heavy and cloud jobs judged as every job; the `linux_only_tests` input removed | 1, 3 |
+| `.github/workflows/auto-rerun.yml` | reads the `results.json` artifacts (its token's `actions: write` already reads them) | 2 |
+| `.bazelrc` | `common:remote`: the fallback flags, rewinding, no whole-command retries | 2 |
+| | `test:nightly --flaky_test_attempts=2` | 1 |
+| `tools/ci/bep.py` (new), with its test | the event log to `results.json` | 1 |
+| `tools/ci/night_report.py` | reads `results.json` of every attempt; flaky tests with their recent nights; a skipped test job is "no result" | 1 |
+| `tools/ci/rerun.py` | the rule from `results.json` and GitHub's job results; no regexes | 2 |
+| `tools/ci/shards.py`, `tools/ci/repack.sh`, the maps | known-red tests left out | 1 |
+| | each test only in its compatible platforms' maps | 3 |
+| | the heavy correctness groups into the PR map | 5 |
+| `tools/guards/shrink_only.py` | guard 1: the `known-red` count only goes down | 1 |
+| the product job's lane guard (`gates-run.yml`) | guard 2: no tagged test in `//gates:lanes` | 1 |
+| `tools/ci/lane-flags.sh` | the platform branch gone | 3 |
+| the BUILD files of the still-red heavy tests | `tags = ["known-red"]`, with the list's dated notes | 1 |
+| `pct/BUILD.bazel` | the arm64 constraint on the stdDev test (transition) | 1 |
+| | channel B's `ci-linux-only` tag removed | 3 |
+| the browser tests' BUILD files | `target_compatible_with` Linux x86 in place of `ci-linux-only` | 3 |
+| `warehouse/BUILD.bazel` | the launch check as a test | 3 |
+| deleted | `nightly_verdict.py`, `failures_by_lane.py`, `flaky-report.sh`, `nightly_known_red.txt` | 1 |
+| | `bazel-retry.sh` | 2 |
+| | `net-bytes.sh` | 4 |
+| `tools/ci/night_test.py`, `tools/ci/testdata/` | tests for `bep.py`, the rerun rule and the report, over real event logs (section 9) | 1, 2 |
+| `docs/records/ci-clean-sheet-2026-12-07/NIGHTLY-SIMPLE.md`, `AGENTS.md`, `docs/decisions/dev-loop-and-landing-2026-12-09.md` | the design of record and the briefing say what is true, in each PR | 1 to 5 |
 
-## 7. How it is proven
+## 9. How it is proven
 
 - **Real event logs as test data, not invented ones.** Each is a probe's own `--build_event_json_file`:
   - a pass, a fail, a flaky test;
   - a test that fails to build, and one that fails analysis;
   - a timeout;
-  - **an unreachable cache**: Bazel pointed at a dead address, so the infrastructure case is Bazel's real output too.
-- **Tests,** kept to what earns its keep: `bep.py` over each file; the rerun rule (never rerun across a FAILED test;
-  infrastructure by structured facts only); the report reading two attempts.
+  - **an unreachable cache**: Bazel pointed at a dead address, with and without the fallback flags, so the
+    infrastructure case is Bazel's real output too.
+- **Tests,** kept to what earns its keep:
+  - `bep.py` over each file;
+  - the rerun rule: never rerun across a FAILED test, infrastructure by structured facts only;
+  - the report reading two attempts;
+  - the two guards.
 - **Trials before landing:**
   - a draft PR's own CI;
   - `run-heavy` once on the final commit;
-  - one nightly trial by hand (`night` off, so it tells nobody), checking the report and the known-red job;
+  - one nightly trial by hand (`night` off, so it tells nobody), checking the report, the known-red job and channel B
+    on every platform;
   - the download-cache measurement;
   - the head start's reuse, read from the event log's analysis timing.
 - **An independent audit** per PR (xhigh before landing), given the diff and this plan, never my conclusions.
 
-## 8. The order: four PRs, each merged on the user's word
+## 10. The order
 
-1. **Bazel judges:** the exit code gates; `bep.py` and `results.json`; known reds as tags, the packer and the
-   report-only job; the report reads `results.json`. Deletes the verdict, the list and the console parsers.
-2. **Infrastructure:** the flags of 3a, `rerun.py` from facts, `bazel-retry.sh` deleted, the nightly's flaky attempts.
-3. **Scheduling:** Linux-only tests in Linux maps only, the head start without a grep, the warehouse check as a test.
-4. **Measured deletions:** the download cache and the diagnostics.
+| PR | What | Needs first |
+|---|---|---|
+| 1. Bazel judges | the exit code gates; `bep.py` and `results.json`; the report from it, with every FLAKY; known reds as tags, the packer, the report-only job, the two guards, the arm64 transition constraint; the nightly's flaky retry | nothing |
+| 2. Infrastructure | the flags of 5a; `rerun.py` from facts; `bazel-retry.sh` deleted | PR 1 (`results.json`) |
+| 3. Where tests run | constraints in place of `ci-linux-only`; channel B on every platform; maps per platform; the head start without a grep; the warehouse check as a test | PR 1 |
+| 4. Measured deletions | the download cache, the diagnostics | the measurement |
+| 5. Heavy on every PR | the heavy correctness groups into the PR map, one test at a time as each is fixed | the heavy failures' fixes, and guard 2 |
+| Then | the runner measurements (6.9), each with the user's decision | PRs 1 to 4 |
 
-Then remote execution, as its own question (4.8).
+**Each PR:** built, audited, its CI green, merged on the user's word. PRs 2 and 3 can be built side by side once PR 1 is
+in.
 
-## 9. Open decisions for the user
+## 11. Risks, and what is not covered
 
-1. **The nightly's flaky attempts:** 1 (a flake turns the night red) or 2 (a flake is reported, never red).
-2. **A PR that tags its own failing test** would pass. The list had the same hole until 2026-12-09, when PRs were judged
-   by main's copy. Choose: a guard that a new `known-red` tag needs a dated note (as a ledger's ceiling does), or
-   review alone.
-3. **The `everywhere` mode** for Linux-only tests on macOS and Windows: drop it (proposed), or keep it, which keeps
-   one exit-4 check.
-4. **Remote execution:** measure it after this plan, or not at all.
-5. **A cache outage mid-build:** end the job and rerun it whole (proposed: a complete event log, the "no failed test"
-   rule kept), or let Bazel retry the command in place (faster, but its retry can lose a failure, as the wrapper's
-   did).
+1. **A tag is not the only way to stop a failing test from running.** A PR could also:
+   - delete the test;
+   - mark it incompatible (`target_compatible_with`);
+   - move it out of the lanes into a nightly-only group.
+
+   The lane guard catches a test in no suite at all. Everything else on that list is review's job, as today. A guard on
+   new incompatibility constraints is possible, if the user wants one.
+2. **Until PR 1 lands, the nightly's verdict keeps its holes.** The heavy failures' session judges by Bazel's exit code
+   directly, never by a green night.
+3. **The migration lands while the heavy failures' session is fixing tests.** Each fix that lands first simply means one
+   fewer tag. A fix after it removes its tag, which guard 1 allows.
+4. **Rewinding (`--rewind_lost_inputs`) is off by default at 9.2.0,** and becomes the default in 9.3.0. If the trials
+   show trouble, upgrading Bazel to 9.3 is the alternative.
+5. **The event log after a killed runner** is inferred, not observed (5a). It is the one case rerun without that
+   evidence.
