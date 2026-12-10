@@ -717,8 +717,8 @@ public final class WarehouseServer implements AutoCloseable {
      * signed with the key in FILE (made, owner-only, when absent), so a restart does not sign everyone out.
      * {@code --data DIR} is where the data lives; without it, a fresh temporary directory, removed when the server
      * stops, and said when it starts. {@code --import DIR} is the one directory the catalogs may read files from (an
-     * owner's load), in place of {@code <data>/import}: an existing directory that is not the root and neither is nor
-     * holds the data directory; without it, {@code <data>/import}. {@code --duckdb-library FILE} is DuckDB's library: beside a native executable by
+     * owner's load), in place of {@code <data>/import}: an existing directory, not a symbolic link, not the root, that
+     * neither is nor holds the data directory or the token key file; without it, {@code <data>/import}. {@code --duckdb-library FILE} is DuckDB's library: beside a native executable by
      * default; on the JVM it must be given.
      *
      * <p>An attached catalog is named by its kind's option, or by its URL alone ({@link Attachment}): {@code --postgres
@@ -966,6 +966,12 @@ public final class WarehouseServer implements AutoCloseable {
         if (table != null && (site == null || !singleUser || !TABLE.matcher(table).matches())) {
             throw new IllegalArgumentException("--table takes schema.name, with --app (or --site and --single-user)");
         }
+        if (importDir != null && tokenKeyFile != null) {
+            // the key that signs every token is never inside the folder a catalog reads (A2b's follow-up, 2): checked
+            // before the key is made, so a refused start writes no key there (the high audit's 1); a missing or
+            // malformed --import is refused by name here too
+            Catalogs.notHolding(importDir, tokenKeyFile, "the token key file");
+        }
         // no --data: a fresh directory, removed when the server stops (start registers that)
         Path temporaryData = null;
         if (data == null) {
@@ -973,10 +979,6 @@ public final class WarehouseServer implements AutoCloseable {
             data = temporaryData;
         }
         byte @Nullable [] key = tokenKeyFile == null ? null : tokenKey(tokenKeyFile);
-        if (importDir != null && tokenKeyFile != null) {
-            // the key that signs every token is never inside the folder a catalog reads (A2b's follow-up, 2)
-            Catalogs.notHolding(importDir, tokenKeyFile, "the token key file");
-        }
         Config config = new Config(port, data, cats, users,
                 key, Duration.ofMinutes(tokenMinutes),
                 new Statements.Limits(concurrency, queue, maxRows, Duration.ofMinutes(retainMinutes), resultMemoryMb << 20),

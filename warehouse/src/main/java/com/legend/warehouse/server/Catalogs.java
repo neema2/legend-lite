@@ -86,6 +86,14 @@ public final class Catalogs implements AutoCloseable {
      * The default, {@code <data>/import}, is inside the data directory, never around it.
      */
     static Path fenced(Path importDir, Path dataDir) throws IOException {
+        Path given = folder(importDir);
+        notHolding(importDir, dataDir, "the data directory");
+        return given;
+    }
+
+    /** {@code importDir} as the fence holds it, refused by name unless an existing directory that is no link and not
+     *  the root ({@link #fenced}'s first three rules). */
+    private static Path folder(Path importDir) throws IOException {
         Path given = importDir.toAbsolutePath().normalize();
         if (Files.isSymbolicLink(given)) {
             throw new IllegalArgumentException("--import " + importDir + " is a symbolic link: name the folder itself,"
@@ -100,17 +108,38 @@ public final class Catalogs implements AutoCloseable {
         if (given.toRealPath().getParent() == null) {
             throw new IllegalArgumentException("--import " + importDir + ": the file system's root fences nothing");
         }
-        notHolding(importDir, dataDir, "the data directory");
         return given;
     }
 
-    /** Refused by name where {@code importDir} is or holds {@code held} (the data directory, the token key file: its
-     *  files would be readable through the fence), compared on real paths. */
+    /**
+     * Refused by name where {@code importDir} is or holds {@code held} (the data directory, the token key file: its
+     * files would be readable through the fence), and where the folder itself breaks {@link #fenced}'s rules. Compared
+     * both as written -- the path DuckDB fences, which a link inside the folder would otherwise slip past (the high
+     * audit's 2, 2026-12-10) -- and on real paths; a {@code held} not made yet (a token key file made at start) by
+     * its parent's real path.
+     */
     static void notHolding(Path importDir, Path held, String what) throws IOException {
-        if (held.toRealPath().startsWith(importDir.toAbsolutePath().normalize().toRealPath())) {
+        Path given = folder(importDir);
+        Path real = given.toRealPath();
+        Path heldGiven = held.toAbsolutePath().normalize();
+        boolean inside = heldGiven.startsWith(given) || heldGiven.startsWith(real);
+        if (!inside) {
+            Path heldReal = Files.exists(heldGiven) ? heldGiven.toRealPath() : realOfAbsent(heldGiven);
+            inside = heldReal != null && heldReal.startsWith(real);
+        }
+        if (inside) {
             throw new IllegalArgumentException("--import " + importDir + " is or holds " + what + " " + held
                     + ": it would be readable through the fence");
         }
+    }
+
+    /** An absent path's real path: its nearest existing ancestor's, with the rest as written; null where none exists. */
+    private static @Nullable Path realOfAbsent(Path absent) throws IOException {
+        Path ancestor = absent.getParent();
+        while (ancestor != null && !Files.exists(ancestor)) {
+            ancestor = ancestor.getParent();
+        }
+        return ancestor == null ? null : ancestor.toRealPath().resolve(ancestor.relativize(absent));
     }
 
     public static boolean validName(String name) {

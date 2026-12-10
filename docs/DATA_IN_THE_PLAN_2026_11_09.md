@@ -117,7 +117,8 @@ orchestrator):**
   database's own settings name one (a warehouse server started with `--import`).
 - **With one:** exec stages the copy as a fresh owner-only file inside that folder, and binds its absolute path.
 - **Without one** (the default): the copy is a private temporary file, as before.
-- **A server on another machine** reads no file of the runner's: refused, a follow-up the user holds.
+- **A server on another machine** cannot read the runner's file: unsupported, its read fails. Refusing it by name is a
+  follow-up the user holds.
 
 ### 2.6 Where loads live in a plan
 

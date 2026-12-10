@@ -119,7 +119,8 @@ public final class Sessions {
      * by default: its startup settings name the folders"). Where a session has one, the runner stages a load's copy as
      * a fresh private file inside it, and the database reads that absolute path; where it has none, the copy is a
      * private temporary file. The copy is owner-only (rw-------), so the database must run as the runner's own OS user
-     * on the same machine (a server elsewhere reads no file of the runner's: refused, a follow-up of A2b's). Absolute
+     * on the same machine (a server elsewhere cannot read the runner's file: unsupported, its read fails; refusing it by
+     * name is a follow-up of A2b's). Absolute
      * and normalized, or refused by name.
      */
     public record FileFolder(java.nio.file.Path path) {

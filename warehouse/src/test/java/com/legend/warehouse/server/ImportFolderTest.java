@@ -70,6 +70,26 @@ class ImportFolderTest {
         IllegalArgumentException key = assertThrows(IllegalArgumentException.class, () -> WarehouseServer.parse(
                 new String[] {"--import", keyed.toString(), "--token-key-file", keyed.resolve("token.key").toString()}));
         assertTrue(key.getMessage().contains("token key file"), key.getMessage());
+        // checked before the key is made: a refused start writes no key into the folder (the high audit's 1)
+        assertTrue(Files.notExists(keyed.resolve("token.key")));
+        // a missing --import beside a key file is refused by name, never a stack trace
+        IllegalArgumentException missing = assertThrows(IllegalArgumentException.class, () -> WarehouseServer.parse(
+                new String[] {"--import", root.resolve("dorp").toString(), "--token-key-file",
+                        root.resolve("elsewhere.key").toString()}));
+        assertTrue(missing.getMessage().contains("no such directory"), missing.getMessage());
+        if (root.getFileSystem().supportedFileAttributeViews().contains("posix")) {
+            // a link inside the folder to a key elsewhere: the fence reads the path as written, so it is refused
+            // (the high audit's 2)
+            Path keyElsewhere = Files.writeString(root.resolve("real.key"), "k".repeat(32));
+            Path linkedKey = Files.createSymbolicLink(keyed.resolve("token.key"), keyElsewhere);
+            assertThrows(IllegalArgumentException.class, () -> Catalogs.notHolding(keyed, linkedKey, "the token key file"));
+            Files.delete(linkedKey);
+            // a link ABOVE the folder (macOS's /var) is taken: only a link named as the folder itself is refused
+            Path sub = Files.createDirectories(real.resolve("sub"));
+            Path above = Files.createSymbolicLink(root.resolve("above-link"), real);
+            assertEquals(above.resolve("sub").toAbsolutePath().normalize(), Catalogs.fenced(above.resolve("sub"), data));
+            assertTrue(Files.isDirectory(sub));
+        }
         // a folder inside the data directory is the default's own shape: allowed
         Path inside = Files.createDirectories(data.resolve("import"));
         assertEquals(inside.toAbsolutePath().normalize(), Catalogs.fenced(inside, data));

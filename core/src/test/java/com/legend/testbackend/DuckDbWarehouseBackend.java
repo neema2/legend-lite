@@ -123,25 +123,40 @@ final class DuckDbWarehouseBackend implements TestBackend {
         return url;
     }
 
-    /** {@code dir} and everything under it, removed; what cannot be removed is left (the JVM is exiting). */
+    /** {@code dir} and everything under it, removed; each file or folder that cannot be removed is left, and the walk
+     *  goes on (the JVM is exiting). */
     private static void removeTree(java.nio.file.Path dir) {
         try {
             // each directory removed after its contents (the walk's post-visit), no ordering of our own
             java.nio.file.Files.walkFileTree(dir, new java.nio.file.SimpleFileVisitor<>() {
                 @Override
                 public java.nio.file.FileVisitResult visitFile(java.nio.file.Path file,
-                        java.nio.file.attribute.BasicFileAttributes attrs) throws java.io.IOException {
-                    java.nio.file.Files.deleteIfExists(file);
+                        java.nio.file.attribute.BasicFileAttributes attrs) {
+                    leave(file);
+                    return java.nio.file.FileVisitResult.CONTINUE;
+                }
+
+                @Override
+                public java.nio.file.FileVisitResult visitFileFailed(java.nio.file.Path file, java.io.IOException failed) {
                     return java.nio.file.FileVisitResult.CONTINUE;
                 }
 
                 @Override
                 public java.nio.file.FileVisitResult postVisitDirectory(java.nio.file.Path d,
-                        java.io.@com.legend.base.Nullable IOException failed) throws java.io.IOException {
-                    java.nio.file.Files.deleteIfExists(d);
+                        java.io.@com.legend.base.Nullable IOException failed) {
+                    leave(d);
                     return java.nio.file.FileVisitResult.CONTINUE;
                 }
             });
+        } catch (java.io.IOException e) {
+            // left to the temporary directory's own cleaning
+        }
+    }
+
+    /** {@code path} removed, or left where it cannot be (a folder not empty, a file held): the walk goes on. */
+    private static void leave(java.nio.file.Path path) {
+        try {
+            java.nio.file.Files.deleteIfExists(path);
         } catch (java.io.IOException e) {
             // left to the temporary directory's own cleaning
         }
@@ -173,7 +188,10 @@ final class DuckDbWarehouseBackend implements TestBackend {
             Runtime.getRuntime().addShutdownHook(new Thread(() -> {
                 p.destroy();
                 try {
-                    p.waitFor(10, java.util.concurrent.TimeUnit.SECONDS);
+                    if (!p.waitFor(10, java.util.concurrent.TimeUnit.SECONDS)) {
+                        // a server that ignores the stop is killed, never left running over a removed folder
+                        p.destroyForcibly().waitFor(10, java.util.concurrent.TimeUnit.SECONDS);
+                    }
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                 }

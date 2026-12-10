@@ -105,7 +105,7 @@ GET  /sql/v1/catalogs/{c}/objects      → [{"schema", "name", "kind": "table"|"
   returns; Snowflake's query API has the same flag).
   **Amended 2026-12-10** (the heavy-failures program's A2: the JDBC driver's
   `getParameterMetaData`). A described result also carries:
-  - `parameterCount`, the `?`s the statement binds, DuckDB's own count
+  - `parameterCount`, the `?`s the (last) statement binds, DuckDB's own count
     (`duckdb_nparams`);
   - `columnsAwaitParameters: true`, where DuckDB types the result only once
     its parameters are bound (a table function given a `?`, as `read_csv(?)`).
