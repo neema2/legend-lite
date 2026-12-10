@@ -14,7 +14,7 @@ never resolved at all. Readers were traced by grep over `core/src/main`, `test-r
 | Drop | Read after D by | Effect | Proof |
 |---|---|---|---|
 | `ClassMapping.RelationFunction` loses `primaryKey` (the `~func` branch, when a name resolves) | none: `MappingFromProtocol` only writes it; `MappingEmitter` reads the protocol record, before resolution | none today | code |
-| `PropertyMapping.Embedded` loses `primaryKey` (when a sub-mapping changes) | none: `ViewRelation:445` only copies it | none | code |
+| `PropertyMapping.Embedded` loses `primaryKey` (when a sub-mapping changes) | `ViewRelation.pmThroughFrame` (normalizer, `:440-449`) rewrites each key through `frameRewrite`, which refuses a column the view does not carry (`:359`) | none in the repo's inputs (every embedded `~primaryKey` is over a table); in principle a view-rooted set's key was dropped and its mapping compiled where the qualified spelling is refused (section 5) | code |
 | `ColSpec` loses `pos`, `colType`, `colTypeMult`, `stereotypes`, `taggedValues` (most lambda column specs) | none: `colType` is read only by `ProtocolEmitter` and `PureComposer`, which run on parser output or client JSON; the typer never reads a column spec's `colType` | none; `colType` counts in `equals` | code |
 | `ParsedModel` loses `unclaimedSections` and `elementSpans` (when an element changed) | `elementSpans` by `ParsedModel.position()`, but every caller (`Compiler:145/202/262`) reads the model as given, before resolution, by design | none | code |
 | `ConstraintDefinition` loses `externalId`, `owner`, `pos` (nearly always) | none: `externalId`/`owner` are read only by `ProtocolEmitter`/`DomainComposer`, before resolution | none today | code |
@@ -46,8 +46,10 @@ guard:
   - `StoreSubstitutionRewrite.java:137` and `AssociationSynthesis.java:308` drop an embedded mapping's `primaryKey`;
   - `Compiler.java:525/598/653` and `KnowledgeLayer.java:482` rebuild a `ParsedModel` with the 7-argument
     constructor, dropping `elementSpans`.
-- **`ValueSpecification.java:170-210`'s rebuild helper** has the same convenience-constructor drops (a lambda's and a
-  column-spec array's `pos`).
+- **`ValueSpecification.withChildren`** (`:170-210`) has the same convenience-constructor drops: a lambda's and a
+  column-spec array's `pos`, a `ColSpec`'s stereotypes and tagged values (`:205-208`), and `AppliedProperty.pos`
+  (`:178`, noted in the code as W1.2).
+- **`SourceSubst`** drops `NewInstance.typeMultiplicityArguments` (`:538`) and `AppliedProperty.pos` (`:473`).
 
 For its own PR, with measurement:
 - **`TypeClassifier.requireTypeVariables` returns early for a non-primitive.** So `X(5)` and `X('a')` are both
@@ -69,15 +71,26 @@ component today.
 
 ## 5. What moves
 
-- **No test answer moves in the packages run here:** `//core:core_tests_compiler`, `_platform`, `_normalizer` and
-  `_protocol` are green, the 18 new tests aside.
-- **Expected to move only where the platform grammar declares a class type variable** whose type is written bare or
-  imported and read by a body (item 7): legend-pure's sources, the PCT and the manifest census. There, bodies typed go
-  up and walls go down, toward legend-pure's own verdict. A3's fix moved `//spec:manifest_world_census`,
-  `SpecBodyCensusTest` and `//spec:update_reference_lane_test` the same way. The labelled heavy run on the final commit
-  measures it, and the PR reports the numbers.
-- **One consistency change to watch:** an embedded mapping's `~primaryKey` now survives a sub-mapping whose names
-  resolve. It reaches `ViewRelation.throughFrame` (`:440-445`) as a fully-qualified spelling already did, where a key
-  that a view does not carry is refused by name (`ViewRelation.java:353`).
+The ledgers: calls from outside a hook's place 0 -> 0, flags 0 -> 0, hook types unchanged (the diff touches no hook,
+flag, seam or door); `OneEqualityLedgerTest` unchanged (no comparison code added).
+
+- **No verdict is expected to move**, by the landing audit's search (xhigh, 2026-12-10). Item 7 is reached only by the
+  platform grammar, and the only class type variables in the pinned legend-pure and legend-engine sources and this
+  repository are `new.pure:123` and `:158`, both `x:Integer[1]`. `Integer` already worked through `namedType`'s fallback
+  and is a reserved name, never ambiguous. So the census, PCT and corpus are expected not to move; the labelled heavy
+  run on the final commit checks it, and the PR reports the numbers.
+- **A new refusal, Pure's own:** a class type variable's type that is ambiguous across wildcard imports now fails
+  resolution (a strict build refuses the model, placed at the class; a module build walls the class), as an ambiguous
+  property type does today. No input hits it.
+- **Error wording, not verdicts:** `NewChecker.java:162` prints a key's value with a record's default `toString`, so a
+  resolved value now prints its span (`pos=SourceInfo[...]`) where it printed `pos=null`, and the message's 400-character
+  cut shifts. No golden outside `docs/` pins that text. Printing a record's `toString` in a user's message is a
+  follow-up of its own.
+- **Embedded `~primaryKey`:** it now survives a sub-mapping whose names resolve, and reaches
+  `ViewRelation.pmThroughFrame` as a fully-qualified spelling already did, where a key the view does not carry is
+  refused (`:359`). The repository's four inputs with an embedded `~primaryKey` (stress 56 and 82, corpus
+  02-embedded-nested and 12-embedded) are over tables.
 - **Equality:** `ConstraintDefinition.equals` now sees `externalId` and `owner`, and `ColSpec.equals` sees `colType`,
   on resolved trees; no reader after D compares them.
+- **Tests:** `//core:core_tests_compiler`, `_platform`, `_normalizer` and `_protocol` green, the 19 new tests (18 in
+  `NameResolverTest` and the guard) among them.

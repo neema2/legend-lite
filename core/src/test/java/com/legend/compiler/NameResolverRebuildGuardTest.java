@@ -24,7 +24,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * new one included: the list is read from NameResolver's own bytecode, never kept by hand. What it cannot see: a
  * record another class's with...() method rebuilds, a canonical call passed a literal default in place of the old
  * component, and a constructor reference ({@code X::new}); and a component passed through unresolved, as a class's own
- * type variables were. NameResolverTest holds those cases one by one.
+ * type variables were. NameResolverTest holds each rebuild's and item 7's behaviour; the with...() methods NameResolver
+ * calls were checked by hand (2026-12-10) and keep every component.
  */
 class NameResolverRebuildGuardTest {
 
