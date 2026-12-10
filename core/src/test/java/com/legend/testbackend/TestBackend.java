@@ -72,6 +72,14 @@ public interface TestBackend {
         return java.util.List.of();
     }
 
+    /** The statements a test runs after loading a table ({@code storedTable}, as its dialect stores the name) and
+     *  before querying it: none where the database plans as well from a table just loaded; Postgres's gathers its
+     *  planner statistics, which its auto-analyze otherwise gathers on its own clock (heavy failures D1, 2026-12-10,
+     *  docs/records/heavy-failures-2026-12-10/D1-root-cause.md: the decision is the backend's, never a test's). */
+    default java.util.List<String> afterLoad(String storedTable) {
+        return java.util.List.of();
+    }
+
     /** A statement answering the year of this backend's own clock, as text (a test of {@code now()} reads it either
      *  side of its query); ANSI's {@code EXTRACT}, which SQLite has not (T-d2, 2026-10-29). */
     default String yearOfNowSql() {
