@@ -127,7 +127,7 @@ legend-engine writes no check for these, so the database answers. Lite raises Pu
   `3.14` in legend-engine. Postgres's own `stddev_samp` over doubles is one unit in the last place low; over
   legend-engine's NUMERIC literals it is exact (register S421, ruled 2026-11-26: recorded, not rewritten). That is
   Postgres built for x86-64; built for arm64 it answers `3.14` in lite too (measured on macOS, and on arm64 Linux
-  on 2026-12-10 for lite's standard suite; legend-engine's door on arm64 Linux is inferred from it, not measured).
+  since 2026-12-08, at lite's door and at legend-pure's; legend-engine's door does not run on Postgres on any platform).
 - **To get legend-engine's DuckDB answer:** write Decimal literals, `1.1D + 0.6D`, or use `toDecimal()`.
 - **When:** since 2026-11-25 (the user's ruling, "yes delete the float decimal thing"; the compatibility doors no longer
   write legend-engine's bare DECIMAL literal).
