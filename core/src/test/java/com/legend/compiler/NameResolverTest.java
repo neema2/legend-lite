@@ -124,6 +124,41 @@ class NameResolverTest {
     }
 
     // =================================================================
+    // Primitive extensions
+    // =================================================================
+
+    /** A primitive extension whose base resolves keeps its declared type variables, their types resolved too: the
+     *  rebuild used the two-argument constructor and dropped them, so legend-pure's {@code P(x:Integer[1]) extends
+     *  Integer} (cast.pure) was refused as "Wrong type variables count (1) for type: P" once the type-variable check
+     *  landed (3e7e1d1d2); the manifest census's 28th load wall (heavy failures A3, 2026-12-10). */
+    @Test
+    void primitiveExtensionKeepsAndResolvesItsTypeVariables() {
+        var pe = new com.legend.model.PrimitiveExtensionDefinition("model::P", "Address",
+                List.of(new com.legend.protocol.ParameterDefinition("x", nameRef("Person"), ONE)));
+        var r = (com.legend.model.PrimitiveExtensionDefinition) resolveOne(pe);
+        assertEquals("model::Address", r.baseTypeName());
+        assertEquals(List.of(new com.legend.protocol.ParameterDefinition("x", nameRef("model::Person"), ONE)),
+                r.typeVariables());
+    }
+
+    /** The same end to end, in the platform grammar that admits a primitive's type variables (legend-pure's
+     *  cast.pure, its {@code Container2}): one value for one variable compiles, and a value of another type is
+     *  still refused by the variable's type, now that the variable is kept. */
+    @Test
+    void aPlatformPrimitiveWithATypeVariableCompiles() {
+        java.util.function.Function<String, ParsedModel> parse = text -> com.legend.Compiler.parseSources(
+                List.of(new com.legend.Compiler.ModelSource("cast.pure", text)), (n, err) -> {
+                    throw new AssertionError(n + ": " + err);
+                }, com.legend.parser.GrammarLevel.LEGEND_PLATFORM).model();
+        String primitive = "Primitive x::P(x:Integer[1]) extends Integer\n[\n  $this < $x\n]\n";
+        com.legend.Compiler.buildModel(parse.apply(primitive + "Class x::C\n{\n  v : x::P(8)[1];\n}\n"));
+        var refused = org.junit.jupiter.api.Assertions.assertThrows(com.legend.error.ModelException.class,
+                () -> com.legend.Compiler.buildModel(parse.apply(primitive + "Class x::C\n{\n  v : x::P('a')[1];\n}\n")));
+        org.junit.jupiter.api.Assertions.assertTrue(refused.getMessage().contains("'a' is not an instance of Integer"),
+                refused.getMessage());
+    }
+
+    // =================================================================
     // Core resolution rule
     // =================================================================
 
