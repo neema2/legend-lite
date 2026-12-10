@@ -16,16 +16,17 @@ import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * A STREAMED ANSWER WHOSE CLIENT STOPS READING IS CUT (the Arrow data path's P0, decision 10 of
- * docs/ARROW_DATA_PATH_PLAN_2026_12_06.md, proposed by the contributor 2026-12-07, awaiting the owner's ruling; found
- * by the owner's review of the pull request, 2026-12-07). A streamed answer is written while its run holds its database
- * (a kept database's lock, the system catalog's turn: {@code exec.Sessions}), so a client that stops reading held that
- * database for as long as it waited, and every request queued behind it waited too. Each write of a streamed body to
- * the socket is timed, in pieces of at most {@link #SLICE} bytes; one that makes no progress for the limit is cut: the
- * writing thread is interrupted inside that write, which closes the connection (a blocking {@code SocketChannel} is
- * interruptible), so the write fails, the run unwinds and lets its database go, and the client sees no terminal chunk
- * (decision 4: a cut answer never reads as whole). A client that reads at least a piece in each limit (64 KiB in 20 s,
- * about 3 KB/s) makes progress and is not cut; one that reads nothing for the limit is, its database let go once the
- * tick sees it (a tenth of the limit) and its run has unwound: about 22 s at the default.
+ * docs/ARROW_DATA_PATH_PLAN_2026_12_06.md, accepted by the owner 2026-12-09: "Every design needs a write deadline; only
+ * its mechanism may change."; found by the owner's review of the pull request, 2026-12-07). A streamed answer is
+ * written while its run holds its database (a kept database's lock, the system catalog's turn: {@code exec.Sessions}),
+ * so a client that stops reading held that database for as long as it waited, and every request queued behind it waited
+ * too. Each write of a streamed body to the socket is timed, in pieces of at most {@link #SLICE} bytes; one that makes
+ * no progress for the limit is cut: the writing thread is interrupted inside that write, which closes the connection (a
+ * blocking {@code SocketChannel} is interruptible), so the write fails, the run unwinds and lets its database go, and
+ * the client sees no terminal chunk (decision 4: a cut answer never reads as whole). A client that reads at least a
+ * piece in each limit (64 KiB in 20 s, about 3 KB/s) makes progress and is not cut; one that reads nothing for the
+ * limit is, its database let go once the tick sees it (a tenth of the limit) and its run has unwound: about 22 s at the
+ * default.
  *
  * <p>The interrupt is confined to the write it cuts: it is issued, and the write ended, under the stream's one monitor,
  * and the writer clears its own flag before the failure goes up, so nothing after the write (a lock's wait, a native
@@ -44,7 +45,7 @@ final class WriteStall {
      * The limit unless the server's settings name one ({@code --write-stall SECONDS}): shorter than the 30 s a request
      * waits for a kept database ({@code exec.Sessions.LOCK_WAIT_SECONDS}), so the requests queued behind a stalled
      * client take the database once it is cut, with 10 s for the cut run to unwind (the contributor's choice,
-     * 2026-12-07: "20 sec, but make it parameterized").
+     * 2026-12-07: "20 sec, but make it parameterized"; decision 10, accepted by the owner 2026-12-09).
      */
     static final Duration DEFAULT = Duration.ofSeconds(20);
 

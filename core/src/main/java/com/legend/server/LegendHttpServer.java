@@ -70,8 +70,8 @@ public class LegendHttpServer {
      *  interrupt (the owner's review of the pull request, 2026-12-07: it kept its database after stop returned). */
     private static final long STOP_WAIT_SECONDS = 10;
 
-    /** A streamed answer whose client stops reading is cut ({@link WriteStall}: decision 10, proposed by the
-     *  contributor 2026-12-07, awaiting the owner's ruling). */
+    /** A streamed answer whose client stops reading is cut ({@link WriteStall}: decision 10, accepted by the owner
+     *  2026-12-09: "Every design needs a write deadline; only its mechanism may change."). */
     private final WriteStall stall;
 
     /**
@@ -412,7 +412,8 @@ public class LegendHttpServer {
      * none of its body has gone, and cut short once some has: the handler throws with its write unfinished, which the
      * JDK's server answers by closing the connection with no terminal chunk
      * (sun.net.httpserver.ServerImpl.Exchange#run), so no HTTP/1.1 client takes the part for the whole (the plan's
-     * decision 4, proposed by the contributor 2026-12-07, awaiting the owner's ruling). A route that answered
+     * decision 4, accepted by the owner 2026-12-09: "An explicit end-of-answer status on lite's own API comes later
+     * (#171). legend-engine's door keeps the cut, to match its format."). A route that answered
      * {@link LiteV1Api.Answer#written} with no body opened, or opened one and answered a body of its own, is refused by
      * name.
      */
@@ -886,8 +887,8 @@ public class LegendHttpServer {
                 i++;   // read by sources(args, ...) below
             } else if ("--write-stall".equals(args[i]) && i + 1 < args.length) {
                 // how long a streamed answer's client may accept no bytes before it is cut (WriteStall; decision 10,
-                // proposed by the contributor 2026-12-07, awaiting the owner's ruling); read where the server is made,
-                // a value that is not a positive whole number refusing the start by name
+                // accepted by the owner 2026-12-09); read where the server is made, a value that is no whole number
+                // of seconds from 1 to 29 refusing the start by name
                 writeStall = args[++i];
             } else if ("--query-log".equals(args[i]) && i + 1 < args.length) {
                 // the query log (step 9's S11, 2026-11-30): the planner's typed observer heard by the server, which

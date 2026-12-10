@@ -24,7 +24,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * writes a body of a size it is asked, and fails where it is asked. A body that ends within the bytes the server holds
  * goes with its length; a longer one goes chunked as it is written; a failure while the body is held is answered as the
  * route's refusal; a failure after the body has started to go cuts it short, with no terminal chunk (the plan's
- * decision 4, proposed by the contributor 2026-12-07, awaiting the owner's ruling). An HTTP/1.0 client's answer is held
+ * decision 4, accepted by the owner 2026-12-09; legend-engine's door keeps the cut, to match its format; an explicit
+ * end-of-answer status on lite's own API comes later, #171). An HTTP/1.0 client's answer is held
  * whole (no chunked body there to cut). And the server answers requests at once, on its pool: two requests meet inside
  * a route.
  */

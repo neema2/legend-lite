@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * A STREAMED ANSWER WHOSE CLIENT STOPS READING IS CUT ({@link WriteStall}; decision 10 of
- * docs/ARROW_DATA_PATH_PLAN_2026_12_06.md, proposed by the contributor 2026-12-07, awaiting the owner's ruling; the
+ * docs/ARROW_DATA_PATH_PLAN_2026_12_06.md, accepted by the owner 2026-12-09; the
  * owner's review of the pull request, 2026-12-07: "a client that stops reading holds that project's database
  * indefinitely"), over a real socket, the limit a second here. A module mounted on the server stands for a run on
  * a kept database: it holds a lock while it writes its answer, as a run holds its kept database ({@code exec.Sessions}),

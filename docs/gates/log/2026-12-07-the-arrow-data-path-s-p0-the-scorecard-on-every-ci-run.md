@@ -2,9 +2,11 @@
 
 Branch `claude/byte-stream-arrow-plan-643271`; the plan `docs/ARROW_DATA_PATH_PLAN_2026_12_06.md` (sections 3 and 4);
 commits a029bd9b6c (the scorecard) and 72263a1552 (the streamed answer and the pool). Proposed by the
-contributor 2026-12-07, each awaiting the owner's ruling (the owner's review of the pull request, 2026-12-07): decision
-2 (the JDK server now, Jetty after spike S4), 4 (a failure after the answer's first bytes cuts it short, no terminal
-chunk), 7 (legend-engine's ARROW_IPC zstd frame states no content size), 8 and 9 (the plan's section 5).
+contributor 2026-12-07, and accepted by the owner 2026-12-09 in the review of the pull request (the plan's section 5
+gives each ruling in the owner's words): decision 2 (the JDK server now, Jetty after spike S4), 4 (a failure after
+the answer's first bytes cuts it short, no terminal chunk), 7 (legend-engine's ARROW_IPC zstd frame states no content
+size), 8, 9 (accepted "as a stopgap") and 10. The scorecard's timing rows moved to the nightly on 2026-12-09 by the
+same review (the last item below).
 - **The scorecard, a new lane (`//gates:perf`: `//core:arrow_scorecard_test`, `//core:arrow_scorecard_heap_test`),**
   lite's `query/run` in Arrow over a generated DuckDB relation of 1,000,000 rows (the seam benchmark's five columns),
   measured on macOS arm64, every number below repeated in five to eight runs:
@@ -53,11 +55,12 @@ chunk), 7 (legend-engine's ARROW_IPC zstd frame states no content size), 8 and 9
 - **Not measured:** the full round, the database lanes, most lanes on macOS.
 - **Known (the plan's open items):** a request on a kept (in-memory) database holds its session's lock while its answer
   streams, so a slow client holds that database for every other request; since decision 9 (proposed by the
-  contributor, 2026-12-07, "Lock-wait timeout") the requests queued behind it are refused by name after 30 s
-  (`KeptSessionWaitTest`), but each holds a pool thread for those 30 s and the pool's queue is unbounded, so about
-  eight such requests within 30 s still fill the pool (the owner's review, 2026-12-07). Since decision 10 (proposed by
-  the contributor, 2026-12-07, "20 sec, but make it parameterized") a streamed answer's write that makes no progress
-  for `--write-stall SECONDS` (20 by default) is cut, so a stalled client lets its database go about 22 s after it
+  contributor, 2026-12-07, "Lock-wait timeout"; accepted by the owner 2026-12-09 as a stopgap) the requests queued
+  behind it are refused by name after 30 s (`KeptSessionWaitTest`), but each holds a pool thread for those 30 s and
+  the pool's queue is unbounded, so about eight such requests within 30 s still fill the pool (the owner's review,
+  2026-12-07). Since decision 10 (proposed by the contributor, 2026-12-07, "20 sec, but make it parameterized";
+  accepted by the owner 2026-12-09) a streamed answer's write that makes no progress for `--write-stall SECONDS` (20
+  by default) is cut, so a stalled client lets its database go about 22 s after it
   stopped (the limit, a tick, the run's unwind), and the requests queued behind it take it (`server.WriteStall`;
   `WriteStallTest`, at one second: a client that stops reading is cut, its lock taken by the next request, no terminal
   chunk; one that reads slowly is not cut; `LiteV1PlanningTest.aFailedStreamLetsItsKeptDatabaseGo`: a real kept
@@ -78,3 +81,32 @@ chunk), 7 (legend-engine's ARROW_IPC zstd frame states no content size), 8 and 9
   //tools/guards:shrink_only_test, :workflows_test and :ci_scripts_test, //core:census,
   //parser-equivalence:parser_parity, the two scorecard targets; main's `shrink_only.py` against main. **Not
   measured:** the timed rows in a shard (they gate on Linux x86_64, and a dispatch on the fork runs lanes, not shards).
+- **The owner's review of 2026-12-09, and what it moved (2026-12-10).** The owner accepted decisions 2, 4, 7, 8, 9 and
+  10, the server's thread pool ("A bounded queue that answers 'busy, retry later', per-database limits and a separate
+  pool for control routes are wanted, together, in the follow-up (#171), not in this PR"), the guard changes ("the six
+  `CodeShapeGuardrailTest` entries, the `EdgeOnlyMembersTest` entry, the `JavaEvalLedgerTest` register entry for
+  `WriteStall.java`, and the perf tests placed by hand in the shard map"), the scorecard lane ("accepted, with the
+  change in item 2") and the plan as a draft (only P0 as built is of record; P1 to P6 are to be reconciled with #171).
+  Its four items:
+  1. Main merged (6462a4c4a7). Since #168 the shard guard reads every platform's map: the perf lane's two tests
+     placed by hand in `shards-macos.json`, `shards-windows.json` and `shards-linux-arm.json` beside
+     `//core:arrow_writer_test`. `//core:arrow_scorecard_test` is no longer `exclusive` (no timed row is left on it).
+  2. The scorecard split: "Gate PRs on the measures that repeat; move the timing measures to the nightly" ("first byte
+     measured up to 11% against its 12% gate on Linux, so as a PR gate it would turn unrelated PRs red"). Every PR's
+     card (`//core:arrow_scorecard_test`, lane perf): the two allocation rows and `arrow.same_answer`, with the planted
+     copies that bite; `//core:arrow_scorecard_heap_test`, the 256 MB heap. The nightly's
+     (`//core:arrow_scorecard_timing_test`, `ArrowScorecardTimingTest`; `//gates:nightly_reports` and `//gates:heavy`,
+     placed by hand in `shards-linux-nightly.json`, `exclusive`): first byte, run-ahead, speed and concurrency, gated on
+     Linux x86_64, printed elsewhere. One `PINS` for both; no pin, tolerance or slack moved (`TIMED` grew by two rows,
+     each with its dated line). `arrow.same_answer` and the bite stay on the PR's card, as they are exact (proposed by
+     the contributor, awaiting the owner's ruling). Measured on macOS arm64: the PR's card 1,398 and 2,573 against
+     pins 1,398 and 2,573, the same answer; the timing card printed first byte 2, speed 126, concurrent 26, run-ahead 4.
+     Not measured: the timing card on the nightly's Linux runner, which may be a larger runner than the standard one
+     its pins were taken on.
+  3. `--write-stall` refused by name at 30 s or more, at 0 or less, and for a number too large to be a long (which
+     overflowed `Duration.toNanos()` before): "The limit must stay under the 30 s a request waits for an in-memory
+     database". The ceiling is `WriteStall.CEILING`; `WriteStallTest` holds it equal to `Sessions.LOCK_WAIT_SECONDS`
+     (now public), as `server_lib` reaches no runtime library (`tools/deps/core-layers.txt`), so the server cannot read
+     the constant itself (the test's tie proposed by the contributor, awaiting the owner's ruling).
+  4. The plan's top note, section 5 and P0 as built, this entry and the code comments that said "proposed" record the
+     rulings above, each in the owner's words.

@@ -320,13 +320,14 @@ public final class Sessions {
 
     /**
      * How long a request waits for a kept session another request holds, in seconds, before it is refused by name (the
-     * Arrow data path's P0, decision 9, "Lock-wait timeout", proposed by the contributor 2026-12-07, awaiting the
-     * owner's ruling). Since P0 a request's answer streams while it holds its kept database, so a client that stops
-     * reading holds that database; without a bound every request queued behind it held a server thread, and a full pool
-     * stopped the whole server. A refused request frees its thread. The system catalog's turn waits the same
-     * ({@code SystemDatabase}). Public for one reader: {@code server.WriteStallTest}, which holds the server's
-     * {@code --write-stall} ceiling ({@code server.WriteStall.CEILING}) equal to it (the owner's review of P0's pull
-     * request, 2026-12-09, item 3: the server reaches no runtime library, so it cannot read this).
+     * Arrow data path's P0, decision 9, "Lock-wait timeout", accepted by the owner 2026-12-09 "as a stopgap. It goes
+     * once each read has its own connection and lite's API has a 'busy, retry later' status (#171)."). Since P0 a
+     * request's answer streams while it holds its kept database, so a client that stops reading holds that database;
+     * without a bound every request queued behind it held a server thread, and a full pool stopped the whole server. A
+     * refused request frees its thread. The system catalog's turn waits the same ({@code SystemDatabase}). Public for
+     * one reader: {@code server.WriteStallTest}, which holds the server's {@code --write-stall} ceiling ({@code
+     * server.WriteStall.CEILING}) equal to it (the owner's review of P0's pull request, 2026-12-09, item 3: the server
+     * reaches no runtime library, so it cannot read this).
      */
     public static final long LOCK_WAIT_SECONDS = 30;
 

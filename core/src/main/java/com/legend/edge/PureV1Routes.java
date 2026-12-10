@@ -409,8 +409,8 @@ public final class PureV1Routes {
      * (upstream's answer unprobed; D57 (7)); a value's answer is unprobed. The columns' Arrow types are the plan's
      * slots', not upstream's JDBC-driven ones (register S125, pending the user's ruling). The frame is written to
      * {@code response} as the run makes it, its header stating no size, as upstream's states none (the Arrow data
-     * path's P0, the plan's decision 7, proposed by the contributor 2026-12-07, awaiting the owner's ruling; until then
-     * held whole and framed once).
+     * path's P0, the plan's decision 7, accepted by the owner 2026-12-09: "A streamed frame can't know its size up
+     * front, and legend-engine's own frames carry none"; until then held whole and framed once).
      */
     public static Answer executeArrow(String body, Runner runner, Models models, LiteV1Api.Response response) {
         Answer run = answer(500, "COMPILATION", () -> {

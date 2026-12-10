@@ -15,11 +15,11 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * A KEPT SESSION'S WAIT IS BOUNDED (the Arrow data path's P0, decision 9, "Lock-wait timeout", proposed by the
- * contributor 2026-12-07, awaiting the owner's ruling): a request that cannot take a kept session another request holds
- * is refused by name once its wait runs out ({@link Sessions#LOCK_WAIT_SECONDS}; one second here), so the requests
- * queued behind a stalled client free their threads; the same request's nested views wait on nothing; and a released
- * session is taken at once.
+ * A KEPT SESSION'S WAIT IS BOUNDED (the Arrow data path's P0, decision 9, "Lock-wait timeout", accepted by the owner
+ * 2026-12-09 as a stopgap, until each read has its own connection and lite's API a "busy, retry later" status, #171): a
+ * request that cannot take a kept session another request holds is refused by name once its wait runs out ({@link
+ * Sessions#LOCK_WAIT_SECONDS}; one second here), so the requests queued behind a stalled client free their threads; the
+ * same request's nested views wait on nothing; and a released session is taken at once.
  */
 final class KeptSessionWaitTest {
 

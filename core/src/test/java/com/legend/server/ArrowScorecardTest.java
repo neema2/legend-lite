@@ -87,10 +87,11 @@ final class ArrowScorecardTest {
             "arrow.alloc_x100_per_answer_byte", 2573,
             "arrow.first_byte_x100", 10,
             "arrow.run_ahead_x100", 25,
-            // The timed rows, pinned 2026-12-07 at the worst of four Linux x86_64 runs ("Worst of four", proposed by
-            // the contributor; the timed rows were unpinned, so nothing loosens; the owner may tighten them). Four runs
-            // of the perf lane on the fork's CI (runs 47917731930, 47937202072, 47937206364, 47937212028): speed 191,
-            // 169, 189, 172; concurrent 48, 50, 44, 50. Gated on Linux x86_64 alone (TIMED).
+            // The timed rows, pinned 2026-12-07 at the worst of four Linux x86_64 runs ("Worst of four", the
+            // contributor's choice; the timed rows were unpinned, so nothing loosens; the owner may tighten them; the
+            // scorecard lane accepted by the owner 2026-12-09). Four runs of the perf lane on the fork's CI (runs
+            // 47917731930, 47937202072, 47937206364, 47937212028): speed 191, 169, 189, 172; concurrent 48, 50, 44,
+            // 50. Gated on Linux x86_64 alone, by the nightly (TIMED; ArrowScorecardTimingTest).
             "arrow.speed_x100", 191,
             "arrow.concurrent_x100", 50);
 
