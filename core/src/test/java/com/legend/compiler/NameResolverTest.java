@@ -124,6 +124,60 @@ class NameResolverTest {
     }
 
     // =================================================================
+    // Primitive extensions
+    // =================================================================
+
+    /** A primitive extension whose base resolves keeps its declared type variables, their types resolved too: the
+     *  rebuild used the two-argument constructor and dropped them, so legend-pure's {@code P(x:Integer[1]) extends
+     *  Integer} (cast.pure) was refused as "Wrong type variables count (1) for type: P" once the type-variable check
+     *  landed (3e7e1d1d2); the manifest census's 28th load wall (heavy failures A3, 2026-12-10). */
+    @Test
+    void primitiveExtensionKeepsAndResolvesItsTypeVariables() {
+        var pe = new com.legend.model.PrimitiveExtensionDefinition("model::P", "Address",
+                List.of(new com.legend.protocol.ParameterDefinition("x", nameRef("Person"), ONE)));
+        var r = (com.legend.model.PrimitiveExtensionDefinition) resolveOne(pe);
+        assertEquals("model::Address", r.baseTypeName());
+        assertEquals(List.of(new com.legend.protocol.ParameterDefinition("x", nameRef("model::Person"), ONE)),
+                r.typeVariables());
+    }
+
+    /** A base already written in full is no reason to skip the variables: their types still resolve. */
+    @Test
+    void primitiveExtensionWithAFullBaseStillResolvesItsTypeVariables() {
+        var pe = new com.legend.model.PrimitiveExtensionDefinition("model::P", "model::Address",
+                List.of(new com.legend.protocol.ParameterDefinition("x", nameRef("Person"), ONE)));
+        var r = (com.legend.model.PrimitiveExtensionDefinition) resolveOne(pe);
+        assertEquals(List.of(new com.legend.protocol.ParameterDefinition("x", nameRef("model::Person"), ONE)),
+                r.typeVariables());
+    }
+
+    /** Nothing to resolve: the same element back. */
+    @Test
+    void primitiveExtensionWithNothingToResolveIsReturnedAsIs() {
+        var pe = new com.legend.model.PrimitiveExtensionDefinition("model::P", "model::Address",
+                List.of(new com.legend.protocol.ParameterDefinition("x", nameRef("model::Person"), ONE)));
+        assertSame(pe, resolveOne(pe));
+    }
+
+    /** End to end, as legend-pure's cast.pure declares it ({@code Primitive P(x:Integer[1]) extends Integer},
+     *  {@code Container2 { val : P(8)[1]; }}), built as the platform grammar parses it (lite's own grammar admits
+     *  no type variables; the compiler's tests name no grammar level, ParserBoundaryArchTest): one value for one
+     *  variable compiles, and a value of another type is still refused by the variable's type, now kept. */
+    @Test
+    void aPrimitiveWithATypeVariableCompiles() {
+        var primitive = new com.legend.model.PrimitiveExtensionDefinition("x::P", "Integer",
+                List.of(new com.legend.protocol.ParameterDefinition("x", nameRef("Integer"), ONE)));
+        java.util.function.Function<com.legend.protocol.spec.ValueSpecification, ParsedModel> model = v ->
+                new ParsedModel(List.of(primitive, simpleClass("x::C", List.of(), List.of(prop("val",
+                        new TypeExpression.Generic("x::P", List.of(), List.of(), List.of(v), null))))), EMPTY);
+        com.legend.Compiler.buildModel(model.apply(new CInteger(8)));
+        var refused = assertThrows(com.legend.error.ModelException.class,
+                () -> com.legend.Compiler.buildModel(model.apply(new CString("a"))));
+        assertTrue(refused.getMessage().contains("'a' is not an instance of Integer"),
+                refused.getMessage());
+    }
+
+    // =================================================================
     // Core resolution rule
     // =================================================================
 
