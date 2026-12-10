@@ -271,7 +271,7 @@ public class BigQuery extends AnsiSqlRenderer {
             if (b instanceof SqlSelect branch) {
                 // a branch's NULL-shaped value takes the union's column type: the branches share it, and a bare NULL
                 // is an INT64 here (labeledNulls)
-                b = labeledNulls(branch, u.outputs());
+                b = labeledNulls(branch, u.outputs(), false);
             }
             boolean wrap = !(b instanceof SqlSelect s) || !s.orderBy().isEmpty() || s.limit() != null
                     || s.offset() != null;
@@ -476,7 +476,7 @@ public class BigQuery extends AnsiSqlRenderer {
     /** At the root, a value NULL by its shape ({@link #nullValued}) is its label's NULL (a bare NULL is an INT64 here,
      *  and {@code UNNEST(NULL)} is refused, measured). */
     private SqlSelect rootNulls(SqlSelect s, int depth) {
-        return depth != 0 ? s : labeledNulls(s, roots.peek());
+        return depth != 0 ? s : labeledNulls(s, roots.peek(), true);
     }
 
     /** {@code s} with each value NULL by its shape ({@link #nullValued}) its label's NULL: the root's labels, or a UNION
@@ -484,7 +484,8 @@ public class BigQuery extends AnsiSqlRenderer {
      *  {@code coalesce*_AllEmpty} on BigQuery, the host side batch's {@code COALESCE(NULL, NULL)} in a union branch
      *  under a derived table, an INT64 column beside the other branch's STRING slot: "Column 4 in UNION ALL has
      *  incompatible types: STRING, INT64", measured). */
-    private SqlSelect labeledNulls(SqlSelect s, @com.legend.base.Nullable List<com.legend.sql.OutputCol> labels) {
+    private SqlSelect labeledNulls(SqlSelect s, @com.legend.base.Nullable List<com.legend.sql.OutputCol> labels,
+            boolean json) {
         if (labels == null || labels.size() != s.projections().size()
                 || s.projections().stream().noneMatch(p -> nullValued(p.expr()))) {
             return s;
@@ -492,7 +493,10 @@ public class BigQuery extends AnsiSqlRenderer {
         List<SqlSelect.Projection> ps = new ArrayList<>();
         for (int i = 0; i < s.projections().size(); i++) {
             SqlSelect.Projection p = s.projections().get(i);
-            ps.add(nullValued(p.expr())
+            // a branch's JSON column keeps its NULL as written (the audit of C2: the JSON label's cast is TO_JSON,
+            // whose NULL is JSON null, another value); the root's keeps the rule it had
+            boolean asLabel = json || labels.get(i).type() != SqlType.Scalar.JSON;
+            ps.add(asLabel && nullValued(p.expr())
                     ? new SqlSelect.Projection(new SqlExpr.Cast(new SqlExpr.NullLit(), labels.get(i).type(), SqlExpr.Reason.DIALECT), p.alias(),
                             p.out())
                     : p);

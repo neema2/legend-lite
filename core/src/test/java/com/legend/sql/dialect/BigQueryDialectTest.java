@@ -168,4 +168,21 @@ class BigQueryDialectTest {
         assertFalse(sql.contains("COALESCE(NULL, NULL)"), sql);
         assertTrue(sql.split("CAST\\(NULL AS STRING\\)", -1).length - 1 == 2, sql);
     }
+
+    /** A branch's JSON column keeps its NULL as written: the JSON label's cast is TO_JSON, whose NULL is JSON null, not
+     *  SQL NULL (the audit of C2's fix). */
+    @Test
+    void aUnionBranchsJsonColumnKeepsItsNull() {
+        OutputCol j = new OutputCol("j", SqlType.Scalar.JSON, true);
+        SqlSelect empty = new SqlSelect(List.of(new SqlSelect.Projection(SqlExpr.Call.of(SqlFn.COALESCE,
+                new SqlExpr.NullLit(), new SqlExpr.NullLit()), "j", j)), false, new SqlSource.Dual(), null, List.of(),
+                null, null, List.of(), null, null, List.of(j));
+        com.legend.sql.SqlUnion union = new com.legend.sql.SqlUnion(List.of(empty, empty), true, List.of(j));
+        SqlSelect outer = new SqlSelect(List.of(new SqlSelect.Projection(SqlExpr.Column.of("u", j), "j", j)), false,
+                new SqlSource.Subselect(union, "u", null), null, List.of(), null, null, List.of(), null, null,
+                List.of(j));
+        String sql = new BigQuery().render(outer);
+        assertFalse(sql.contains("TO_JSON(NULL"), sql);
+        assertTrue(sql.contains("COALESCE(NULL, NULL)"), sql);
+    }
 }
