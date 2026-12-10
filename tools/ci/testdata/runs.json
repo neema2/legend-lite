@@ -1,0 +1,90 @@
+{
+ "dispatch_other_branch": {
+  "conclusion": "failure",
+  "created_at": "2026-12-09T00:27:30Z",
+  "display_title": "nightly: night",
+  "event": "workflow_dispatch",
+  "head_branch": "claude/nightly-design",
+  "head_repository": {
+   "full_name": "neems2/legend-lite",
+   "id": 1136484595
+  },
+  "head_sha": "d2943c6d3491817e9e04558e86c1444c3e214deb",
+  "id": 48196181897,
+  "name": "nightly",
+  "path": ".github/workflows/nightly.yml",
+  "repository": {
+   "full_name": "neems2/legend-lite",
+   "id": 1136484595
+  },
+  "run_attempt": 1,
+  "run_started_at": "2026-12-09T00:27:30Z",
+  "status": "completed"
+ },
+ "fork_as_night": {
+  "conclusion": "action_required",
+  "created_at": "2026-12-08T01:47:12Z",
+  "display_title": "nightly: night",
+  "event": "pull_request",
+  "head_branch": "main",
+  "head_repository": {
+   "full_name": "a-fork/legend-lite",
+   "id": 1443535284
+  },
+  "head_sha": "841c5bf3e402dfdb8a49a659c5d6889b247f0d5f",
+  "id": 47965471563,
+  "name": "nightly",
+  "path": ".github/workflows/nightly.yml",
+  "repository": {
+   "full_name": "neems2/legend-lite",
+   "id": 1136484595
+  },
+  "run_attempt": 1,
+  "run_started_at": "2026-12-08T01:47:12Z",
+  "status": "completed"
+ },
+ "fork_pr": {
+  "conclusion": "action_required",
+  "created_at": "2026-12-08T01:47:12Z",
+  "display_title": "a fork's pull request",
+  "event": "pull_request",
+  "head_branch": "claude/byte-stream-arrow-plan-643271",
+  "head_repository": {
+   "full_name": "a-fork/legend-lite",
+   "id": 1443535284
+  },
+  "head_sha": "841c5bf3e402dfdb8a49a659c5d6889b247f0d5f",
+  "id": 47965471563,
+  "name": "diagnostics",
+  "path": ".github/workflows/diagnostics.yml",
+  "repository": {
+   "full_name": "neems2/legend-lite",
+   "id": 1136484595
+  },
+  "run_attempt": 1,
+  "run_started_at": "2026-12-08T01:47:12Z",
+  "status": "completed"
+ },
+ "schedule_main": {
+  "conclusion": "failure",
+  "created_at": "2026-12-09T21:37:49Z",
+  "display_title": "nightly: night",
+  "event": "schedule",
+  "head_branch": "main",
+  "head_repository": {
+   "full_name": "neems2/legend-lite",
+   "id": 1136484595
+  },
+  "head_sha": "e1bd6659a6209bb42caa428f12d86788cb2b5a3b",
+  "id": 48411288270,
+  "name": "nightly",
+  "path": ".github/workflows/nightly.yml",
+  "repository": {
+   "full_name": "neems2/legend-lite",
+   "id": 1136484595
+  },
+  "run_attempt": 1,
+  "run_started_at": "2026-12-09T21:37:49Z",
+  "status": "completed"
+ }
+}

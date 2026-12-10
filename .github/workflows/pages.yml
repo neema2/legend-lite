@@ -2,13 +2,13 @@
 # DataCube and Studio running entirely in the visitor's browser (the planner, DuckDB and the model store are
 # WebAssembly; no server, nothing behind the pages). It is //site:dist as built (site/BUILD.bazel), published as is.
 #
-# WHAT IS PUBLISHED: main as of its last green gate run. The deploy follows the gates (gate.yml) and the nightly
-# (nightly.yml, since the CI clean sheet of 2026-12-07 moved the schedule there), not a push: a push to main runs the
-# gates, and every night runs the nightly, which is what publishes a PR merged with [skip ci] in its message (its gates
-# already ran on the branch) -- or a run by hand, sooner. A gate run re-run to green publishes too (its
-# completion is a run's like any other). A run by hand (workflow_dispatch) is run on main and publishes main as it is
-# then: the github-pages environment deploys the default branch alone. Pages' source is GitHub Actions (Settings >
-# Pages; set by the repository's owner, 2026-10-15).
+# WHAT IS PUBLISHED: main as of its last green gate run on a push. The deploy follows the gates (gate.yml), not a push:
+# a push to main runs the gates, and their green run publishes; a gate run re-run to green publishes too (its completion
+# is a run's like any other). A commit that ran no gates (a [skip ci] merge, a change to Markdown alone) is published by
+# the next push's run, or by a run by hand (workflow_dispatch), which is run on main and publishes main as it is then:
+# the github-pages environment deploys the default branch alone. Pages' source is GitHub Actions (Settings > Pages; set
+# by the repository's owner, 2026-10-15). The nightly publishes nothing (the simple nightly, 2026-12-09: a night's
+# title was forgeable by a fork's PR, the landing audit of PR #174).
 #
 # The build is the product job's (gates-run.yml): the same flags (tools/ci/lane-flags.sh), downloads cache and remote
 # cache, so //site:dist is mostly fetched from what that job already built rather than built again. Pages serves the
@@ -16,7 +16,7 @@
 name: pages
 on:
   workflow_run:
-    workflows: [gates, nightly]
+    workflows: [gates]
     types: [completed]
     branches: [main]
   workflow_dispatch:
@@ -30,49 +30,15 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # WHETHER THE RUN RAN (the landing audit, 2026-12-08): the nightly's backup schedule starts a run every day that skips
-  # itself when the first one ran -- green, and every job but `when` and the aggregator skipped. It tested nothing, so it
-  # publishes nothing; any other green run publishes. A run's jobs that cannot be read publish nothing (the next green run
-  # publishes).
-  ran:
-    if: github.event_name == 'workflow_run'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    permissions:
-      actions: read
-    outputs:
-      ran: ${{ steps.read.outputs.ran }}
-      linux-green: ${{ steps.read.outputs.linux-green }}
-    steps:
-      - id: read
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          RUN: ${{ github.event.workflow_run.id }}
-        run: |
-          set -euo pipefail
-          jobs=$(for page in 1 2 3; do
-            gh api "repos/$REPO/actions/runs/$RUN/jobs?per_page=100&page=$page" --jq '.jobs[] | [.name, (.conclusion // "")] | @tsv'
-          done)
-          ran=$(printf '%s\n' "$jobs" | awk -F'\t' '$1 != "" && $1 != "when" && $1 != "nightly green" && $2 != "skipped"' | wc -l)
-          echo "run $RUN: $ran job(s) ran"
-          echo "ran=$([ "$ran" -gt 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
-          # A NIGHT'S LINUX x86 (the nightly redesign, 2026-12-08): the site is built and tested on Linux x86 alone, so a
-          # night red on another platform still publishes; every job of its Linux stage and shards succeeded, and some ran
-          linux=$(printf '%s\n' "$jobs" | awk -F'\t' '$1 ~ /^linux(-build|-early)? \// {n++; if ($2 != "success") bad++} END {print (n > 0 && bad == 0) ? "true" : "false"}')
-          echo "the night's Linux x86 jobs all green: $linux"
-          echo "linux-green=$linux" >> "$GITHUB_OUTPUT"
-
   build:
-    needs: [ran]
-    # a green, whole run of main that ran: the gates' on a push, or the nightly's on its schedule with its Linux x86 jobs
-    # green (never a PR's -- a fork's branch may be named main too -- nor a dispatch of some lanes only); or a run by hand
+    # a green gates run of a push to main, this repository's own gate.yml (a fork's PR from a branch named main matches
+    # the trigger's branch, but never its event: a fork cannot push here; the head repository and the file are checked
+    # all the same, the simple nightly's security review of 2026-12-09); or a run by hand
     if: >-
-      always() && (
       github.event_name == 'workflow_dispatch' ||
-      (needs.ran.outputs.ran == 'true' &&
-       ((github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success') ||
-        (github.event.workflow_run.event == 'schedule' && needs.ran.outputs.linux-green == 'true'))))
+      (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_repository.id == github.event.repository.id &&
+       github.event.workflow_run.path == '.github/workflows/gate.yml')
     # pinned (2026-11-05; its libxml2 reason went with the slim LLVM, 2026-12-07): the build step installed libxml2 (soname 2) for LLVM's ld.lld, which ubuntu-latest's image no
     # longer carries; gate.yml's Linux lanes pin the same image
     runs-on: ubuntu-24.04
@@ -80,8 +46,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          # the commit the gates passed, not main's head when this starts
+          # the commit the gates passed, not main's head when this starts: a push to this repository's main (above)
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
       # the pins' hash, the same list as gates-run.yml's (//tools/guards:ci_policy_test holds every workflow's)
       - name: the pins' hash
         id: pins

@@ -1,5 +1,9 @@
 # The nightly, end to end: a design (2026-12-08)
 
+> **Superseded in part, 2026-12-09:** `NIGHTLY-SIMPLE.md` is the design of record. PRs no longer read the night (no
+> verdict for PRs, no red-test or whole-platform jobs on PRs, no three-nights history), the night fills the cache, and
+> its decisions are Python with tests. The shape below (build stages, shards, capacity, extra lanes, cloud) still holds.
+
 A design for the user to rule on. Nothing here is built yet. It builds on the CI clean sheet (`PLAN.md`, §13, §14 and
 §17) and on the nightly that landed with PR #166 (`nightly.yml`, merged as f671c5f2). The user's request:
 "design the full end to end nightly build ... at least the Mac/windows and heavy lanes how we all want them to work ...
