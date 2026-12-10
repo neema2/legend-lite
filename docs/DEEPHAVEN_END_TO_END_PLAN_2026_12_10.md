@@ -378,12 +378,23 @@ user at its end, as the dev loop asks.
 
 - **EMA on more databases** (the user, 2026-12-10: "Let's put it on the list later as follow up"). `ema` runs on
   DuckDB (a `list_reduce` fold of the window's values) and Deephaven (its tick-decayed EMA); every other dialect refuses
-  it by name (`unspelled`). The cheap ones first: Databricks and Snowflake, whose array folds (`aggregate`/`reduce`,
-  `REDUCE`) can spell DuckDB's fold; ClickHouse's `arrayFold` likewise (its `exponentialMovingAverage` is time-based
-  with a half-life, another definition, so not it). Postgres, H2, SQLite, MySQL, MariaDB and BigQuery have no list fold:
-  a recursive query or a closed form in powers of `(1 - alpha)` (precision lost over long histories), each
-  disproportionate for one function, so they stay refused unless the user rules otherwise. Each database's spelling is
-  checked against its pinned version before it is written.
+  it by name (`unspelled`). Two routes, each database's spelling checked against its pinned version before it is
+  written:
+  - **The fold, where a database has one** (first): Databricks and Snowflake, whose array folds (`aggregate`/`reduce`,
+    `REDUCE`) spell DuckDB's fold as it is; ClickHouse's `arrayFold` likewise (its `exponentialMovingAverage` is
+    time-based with a half-life, another definition, so not it). The definition written down, `EmaTest`'s cases carried.
+  - **Windows, where none has one** (Postgres, H2, SQLite, MySQL, MariaDB, BigQuery), in the CHUNKED form, never the
+    naive one. The naive closed form, `(1-α)^n × SUM(x_k × (1-α)^-k) OVER (ROWS UNBOUNDED PRECEDING)`, overflows a
+    double once `(1-α)^-k` passes about 1.8e308: about 6,700 rows at α 0.1, 1,000 at 0.5, 300 at 0.9, so a live
+    desk's partition (100,000 prints) would answer Infinity. The chunked form restarts the exponent every `m` rows
+    (DuckDB's horizon, `ceil(64 ln 2 / -ln(1-α))`, 421 at α 0.1), so no factor passes about 2^64, and adds the previous
+    chunk's last value by `LAG`, decayed; what it drops weighs under 2^-64, DuckDB's own tolerance today. Linear time;
+    three nested selects; the row index counts non-null values only; the first value is the start, not an `α` term;
+    its own numerical tests against the fold before it is trusted. Written once, shared by those dialects.
+  - **Then DuckDB's choice:** its fold reads back up to `m` rows a row (0.3 s for 100,000 prints at α 0.1) and the whole
+    history where a value may be null; the chunked windows are linear. Measured both ways before it switches.
+
+  (The user's question of 2026-12-10, a fold or rows in a window: both, by what the database has.)
 
 ## 5. Where the work stops and comes back to the user
 
