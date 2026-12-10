@@ -135,6 +135,13 @@ public interface TestBackend {
         return null;
     }
 
+    /** The session statements that fence this backend's database to reading files from {@code folder} alone, as a
+     *  server that names its import folder fences it (the warehouse's lockdown; A2b's DataLoadsTest); null where this
+     *  database has no such fence. */
+    default java.util.@com.legend.base.Nullable List<String> fenceTo(java.nio.file.Path folder) {
+        return null;
+    }
+
     /** A second reader of {@code session}'s data, a connection of its own (the referee reads our side's rows while
      *  {@code session} may hold an open result). Refused, as an {@link SQLException} the referee declines by, where
      *  this backend has none. */

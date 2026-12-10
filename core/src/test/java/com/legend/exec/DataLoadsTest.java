@@ -130,13 +130,15 @@ class DataLoadsTest {
      */
     @Test
     void aSessionsFileFolderIsWhereTheCopyIsStagedForAFencedDatabase(@TempDir Path dir) throws Exception {
-        TestBackend duck = TestBackends.of(com.legend.model.ConnectionDefinition.DatabaseType.DuckDB);
         byte[] bytes = CSV.getBytes(StandardCharsets.UTF_8);
         Files.write(dir.resolve("people.csv"), bytes);
         Path folder = Files.createDirectory(dir.resolve("import"));
+        // the in-process database whose backend can fence it to a folder (its own statements: TestBackend.fenceTo)
+        List<TestBackend> fencing = loading().stream().filter(b -> b.fenceTo(folder) != null).toList();
+        assertEquals(1, fencing.size(), "one in-process database fences its file reads to a folder");
+        TestBackend duck = fencing.get(0);
         ExecutionPlan.Load load = load(duck, file(duck.dialect(), "people.csv", bytes));
-        String[] fence = {"SET allowed_directories = ['" + folder.toAbsolutePath() + "']",
-                "SET enable_external_access = false"};
+        String[] fence = java.util.Objects.requireNonNull(duck.fenceTo(folder)).toArray(new String[0]);
         // no folder: the private copy lies outside the fence, and the database refuses to read it
         assertThrows(DataError.class, () -> loaded(duck, DataStores.resources(dir), load, fence));
         // the session's folder: the copy is staged inside it, read, and removed
@@ -152,7 +154,7 @@ class DataLoadsTest {
     void aFileFolderIsAbsoluteAndEveryViewGivesItsOwners(@TempDir Path dir) throws Exception {
         assertThrows(IllegalArgumentException.class, () -> new Sessions.FileFolder(Path.of("relative", "folder")));
         assertEquals(dir.toAbsolutePath(), new Sessions.FileFolder(dir.toAbsolutePath().resolve("x").resolve("..")).path());
-        try (Connection c = TestBackends.of(com.legend.model.ConnectionDefinition.DatabaseType.DuckDB).open()) {
+        try (Connection c = TestBackends.platform().open()) {
             Sessions.FileFolder folder = new Sessions.FileFolder(dir.toAbsolutePath());
             Sessions.Session owner = Sessions.owned(c, folder);
             assertEquals(folder, owner.fileFolder());
