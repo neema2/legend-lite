@@ -56,6 +56,16 @@ public final class TestSessions {
         return s;
     }
 
+    /** {@link #owning(Connection)}, its database reading a load's file from {@code folder} (its backend's
+     *  {@code TestBackend.fileFolder}; Sessions.FileFolder). */
+    public static Sessions.Session owning(Connection connection, Sessions.FileFolder folder) {
+        purge();
+        Sessions.Session s = Sessions.owned(connection, folder);
+        OVER.put(connection, s);
+        OF.put(Sessions.identity(s), connection);
+        return s;
+    }
+
     /** The entries whose connection is closed, dropped: {@code isClosed} on a closed connection is the driver's own
      *  flag, no round trip. */
     private static void purge() {

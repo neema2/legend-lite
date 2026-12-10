@@ -501,7 +501,7 @@ public final class PlanRunner {
             // one transaction, its own or the caller's (a program's, a catalog turn's), joined -- a refusal leaves none
             // of its rows
             seeding.inTransaction(() -> {
-                deliver(seeds, seeding, stores, answered);
+                deliver(seeds, seeding, stores, answered, session.fileFolder());
                 return null;
             });
         } finally {
@@ -517,7 +517,8 @@ public final class PlanRunner {
     /** {@code seeds}' steps sent in order on {@code seeding}, each step's answer recorded in {@code answered} as it
      *  runs: a statement's, a statements blob's each as written, a file's statements reading its verified copy. */
     private static void deliver(ExecutionPlan.Load seeds, Statements seeding,
-            com.legend.executionplan.DataStores stores, List<Boolean> answered) {
+            com.legend.executionplan.DataStores stores, List<Boolean> answered,
+            Sessions.@com.legend.base.Nullable FileFolder folder) {
         for (ExecutionPlan.LoadStep each : seeds.steps()) {
             switch (each) {
                 case ExecutionPlan.LoadStep.Statement s -> {
@@ -556,7 +557,8 @@ public final class PlanRunner {
                         case ExecutionPlan.LoadStep.Delivery.Reads reads -> {
                             // a copy of the runner's own, which the database reads with its own reader, each
                             // statement's ? the copy's path
-                            try (DataLoads.Staged staged = DataLoads.stage(f.ref(), bytes, f.sizeLimitMegabytes())) {
+                            try (DataLoads.Staged staged = DataLoads.stage(f.ref(), bytes, f.sizeLimitMegabytes(),
+                                    folder)) {
                                 try {
                                     for (PlannedSql statement : reads.plannedStatements()) {
                                         StatementOrigin.sent(seeding.mark(), statement.text());

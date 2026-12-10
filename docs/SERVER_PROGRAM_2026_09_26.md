@@ -226,8 +226,9 @@ query them if they have grants*. What exists:
   **Amended 2026-12-10** (the heavy-failures program's A2b, the user's "A2b okay"): `--import DIR`
   names the import directory in place of `<data>/import`. It must already exist, must not be the
   root, and must neither be nor hold the data directory (`Catalogs.fenced`). The warehouse corpus
-  lane names the runner's staging directory (`<java.io.tmpdir>/legend-staging`) so that a CSV the
-  runner stages can be read.
+  lane starts the server with a fresh private folder as `--import`, and gives that same folder to
+  its sessions (`Sessions.FileFolder`), so the runner stages a CSV's copy there for the server to
+  read.
 - **Owners and readers.** `--owner NAME` (repeatable) names the users who may do anything:
   DDL, DML, grants, loading from the import directory. Everyone else is a **reader**. The server
   runs its own internal statements as the reserved principal `warehouse`, which is an owner.
