@@ -5,9 +5,13 @@
 rules:
   # A workflow_run job runs with this repository's token for a run anyone's PR may have started. Both hold it: each
   # acts only on this repository's own run, checked by the run's head repository and file in the job's condition, before
-  # any token is made (//tools/guards:ci_policy_test holds both conditions).
+  # any token is made (//tools/guards:ci_policy_test holds both conditions). audit.yml (the merge flow, 2026-12-10) runs
+  # on a comment, as this repository with a token that may write a commit status: it checks out main's tools/ci alone
+  # (never the PR's code), passes no comment's text to a shell, and reads the PR through the API in a tested script
+  # (tools/ci/audit_gate.py, //tools/ci:audit_test); the status it writes is all it can do.
   dangerous-triggers:
     ignore:
+      - audit.yml
       - auto-rerun.yml
       - pages.yml
   # A call of this repository's own gates-run.yml, which uses the remote cache's key and, for the cloud jobs alone, the

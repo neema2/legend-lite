@@ -153,12 +153,15 @@ write_source_files(
     ],
 )
 
-# the CI workflows, for their linter (//tools/guards:workflows_test): the root package owns .github (no BUILD file
-# below it)
+# the CI workflows, for their linter (//tools/guards:workflows_test) and the re-run rule's test (//tools/ci:night_test:
+# the step names it reads are gates-run.yml's): the root package owns .github (no BUILD file below it)
 filegroup(
     name = "workflows",
     srcs = glob([".github/workflows/*.yml"]),
-    visibility = ["//tools/guards:__pkg__"],
+    visibility = [
+        "//tools/ci:__pkg__",
+        "//tools/guards:__pkg__",
+    ],
 )
 
 guards_package()

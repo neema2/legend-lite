@@ -48,3 +48,14 @@ small change the user asked to land; PRs run Linux, and macOS, Windows and Linux
 lands" is amended by the user, 2026-12-10: "No PR CI stays fast on Linux, the 2 nightly CI check other platforms": a
 landing of more than one change goes through a PR whose CI is Linux, and the nightly checks the other platforms. The
 build rebuild program has ended, and its landing without PRs is history.
+
+## Amended (2026-12-10): the merge flow
+
+`merge-flow-2026-12-10.md`. The "Since" section's "a change lands through a pull request merged on the user's word"
+becomes: an agent merges its own PR once the merge flow's four conditions hold (its section 3), and someone else's
+lands on the user's approving review. "The owner merges it by bypass", for a documentation-only PR, becomes the merge
+flow's interim rule (section 6). The direct push to `main` stays on the user's word, under this ruling's conditions;
+once the checks ruleset is on (section 6), it means switching that ruleset off for the push and on after. Condition
+3's "revert your own commit at once" becomes the merge flow's section 5: roll forward if the fix is simple, else a
+revert PR, the exact `git revert` of that commit. "A revert, a reset or a force push of `main` is likewise the user's
+call" stands for every other revert, and for every reset and force push.

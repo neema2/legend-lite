@@ -4,6 +4,7 @@ load("//tools/java:defs.bzl", "legend_java_binary", "legend_java_library")
 load("@rules_graalvm//graalvm:defs.bzl", "native_image")
 
 load("@rules_python//python:py_binary.bzl", "py_binary")
+load("@rules_python//python:py_test.bzl", "py_test")
 load("//tools/runfiles:defs.bzl", "executable_of")
 load("//tools/java_run:defs.bzl", "java_run")
 load("//tools/junit:defs.bzl", "junit_test")
@@ -362,6 +363,30 @@ warehouse_folder(
     extension = ":postgres_extension",
     library = ":duckdb_library",
     server = ":server_native",
+)
+
+# THE LAUNCH CHECK, ITS TEST HALF (the build rebuild's L1c, 2026-10-07, PHASE_8.md U-6; a test since 2026-12-10, CI
+# where Bazel judges, PR 3): :serve's executable is the server itself, with no script between, and started with no shell
+# it receives an argument holding '&' and a space intact, on every platform the warehouse lane runs on. `bazel run`'s
+# own passing of arguments, which a test cannot run, stays checked by gates-run.yml's warehouse job (a `bazel run` of
+# :serve and a grep; the user, 2026-12-10: "Keep the bazel run check"). `medium`: a cold start on Windows.
+executable_of(
+    name = "serve_executable",
+    testonly = True,
+    binary = ":serve",
+)
+
+py_test(
+    name = "launch_test",
+    size = "medium",
+    srcs = ["src/test/python/launch_test.py"],
+    data = [
+        ":serve",
+        ":serve_executable",
+    ],
+    env = {"WAREHOUSE_SERVE": "$(rlocationpath :serve_executable)"},
+    main = "src/test/python/launch_test.py",
+    deps = ["@rules_python//python/runfiles"],
 )
 
 # DuckDB's postgres extension, gunzipped by a Java action (Bazel workplan P1-17): no shell, no host gzip. Bazel's own
