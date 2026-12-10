@@ -7,11 +7,13 @@ docs/decisions/merge-flow-2026-12-10.md, section 4, whose table this is).
   - `core/`;
   - the build and CI: every file at the repository's root but Markdown and `progress*.txt`, every `*.bzl`, and
     `.github/`, `gates/`, `tools/`, `third_party/`;
-  - the guards and their lists: every file `tools/guards/shrink_only.py` watches (its WATCHED pins); every test that
+  - the guards and their lists: every file `tools/guards/shrink_only.py` watches (its WATCHED and GROW_ONLY pins);
+    the Markdown a test reads as its register (READ_BY_TESTS); every test that
     imports ArchUnit (read from the file); every test whose name says it is a guard (`*Guard*`, `*Ledger*`,
     `*Census*`, `*Ratchet*`, `*Architecture*`, `*Discipline*`); compatibility's system guards and their lists
-    (`System*.java`); every file whose name says it is a ratchet, ledger, census or allowlist (`ratchets.tsv`,
-    `PctRatchets.java`, `docs/refusal-allowlist.tsv`, ...); the committed ledgers tests compare against, `docs/*.tsv`
+    (`System*.java`); every file whose name says it is a ratchet, ledger, census, allowlist or baseline
+    (`ratchets.tsv`, `PctRatchets.java`, `docs/refusal-allowlist.tsv`, the SQL size pins'
+    `lean-sql-baseline.tsv`, ...); the committed ledgers tests compare against, `docs/*.tsv`
     (`docs/BUILD.bazel`: "docs/ is prose, except for the committed LEDGERS some tests compare against");
   - the rules: `AGENTS.md`, `docs/decisions/`, `docs/register/`, `docs/designs/`, and every file `AGENTS.md` links or
     names by its own path;
@@ -36,7 +38,11 @@ EFFORT = {0: "medium", 1: "high", 2: "xhigh"}
 _TIER2_DIRS = ("core/", ".github/", "gates/", "tools/", "third_party/",
                "docs/decisions/", "docs/register/", "docs/designs/")
 _GUARD = re.compile(r"^(?:.*(?:Guard|Ledger|Census|Ratchet|Architecture|Discipline).*Test\.(?:java|kt|py)|System\w*\.java)$")
-_LIST = re.compile(r"ratchet|ledger|census|allowlist", re.I)
+_LIST = re.compile(r"ratchet|ledger|census|allowlist|baseline", re.I)
+# Markdown whose text a test reads (//datacube:one_api_ledger_test reads this plan's register through copy_to_bin,
+# which //tools/guards:markdown_inputs_test does not see: the merge flow's third audit, 2026-12-10). A hand list, shared
+# with tools/ci/pr_plan.py: such a file is a guard's list (tier 2) and its edit is always tested.
+READ_BY_TESTS = ("docs/DATACUBE_ONE_API_PLAN_2026_10_21.md",)
 _DOCS_LEDGER = re.compile(r"^docs/[^/]+\.tsv$")
 # a document named in AGENTS.md: a link's target or a code span, under docs/, ending .md
 _NAMED = re.compile(r"(?:\]\(|`)(docs/[^)`\s#]+?\.md)(?:[)`#])")
@@ -71,7 +77,8 @@ def tier(path, named, watch=frozenset(), archunit=frozenset()):
     """One path's tier. `named`: agents_docs() of the AGENTS.md the PR would land; `watch`: watched() of its
     shrink_only.py; `archunit`: the PR's paths whose text imports ArchUnit."""
     base = path.rsplit("/", 1)[-1]
-    if path == "AGENTS.md" or path in named or path in watch or path in archunit or path.startswith(_TIER2_DIRS):
+    if path == "AGENTS.md" or path in named or path in watch or path in archunit or path in READ_BY_TESTS or \
+            path.startswith(_TIER2_DIRS):
         return 2
     if _GUARD.match(base) or (_LIST.search(base) and not is_document(path)) or _DOCS_LEDGER.match(path):
         return 2

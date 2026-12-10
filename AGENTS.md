@@ -319,13 +319,13 @@ text: [pushing to main](docs/decisions/pushing-to-main.md).
 - **An agent merges its own PR when:** `gates green` holds through the merge queue; an independent audit at the PR's
   tier passed for the exact head commit (its record line on the PR); its design is signed off, or the auditor
   confirmed it needs none; and no escalation is open. Someone else's PR needs the same and the user's approving review
-  of its head; agents never approve a PR. A landing of more than one change always goes through a PR; its CI is Linux, and the nightly
-  checks the other platforms.
+  of its head; agents never approve a PR. A landing of more than one change always goes through a PR; its CI is
+  Linux, and the nightly checks the other platforms.
 - **Until the user's switches** (the merge flow's section 6: a checks ruleset nobody bypasses, today's ruleset kept
   for the approval), every merge bypasses the ruleset: the merging agent checks the conditions by hand, reading the
   first as `gates green` on the PR's head (it reports on every PR: in about a minute for one that only adds or edits
-  Markdown no test reads), and the second by the `independent audit` status. With no queue yet, PRs each green alone can still turn
-  `main` red together.
+  Markdown no test reads), and the second by the `independent audit` status. With no queue yet, PRs each green alone
+  can still turn `main` red together.
 - **Escalate to the user, unmerged:** a test's answer moving (step 6); a new difference from upstream; a pin of
   `OneEqualityLedgerTest` or `OneSeamLedgerTest` rising; a test joining a known-red suite; drift from the design; a
   must-fix the author disputes; a third audit round; anything irreversible or costly.

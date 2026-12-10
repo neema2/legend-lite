@@ -141,6 +141,7 @@ py_test(
         "nights.py",
         "pr_plan.py",
         "rerun.py",
+        "tiers.py",
     ],
     data = [
         "bazel-retry.sh",

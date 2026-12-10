@@ -116,7 +116,8 @@ def exact_revert(git, head, base, commit):
     parent = git("rev-parse", commit + "^1").strip()
     try:
         tree = git("merge-tree", "--write-tree", "--merge-base=" + commit, base, parent).split("\n", 1)[0].strip()
-    except subprocess.CalledProcessError:  # a conflict (exit 1): not git's own revert
+    except subprocess.CalledProcessError as e:  # a conflict (exit 1), or git failed: not shown to be git's own revert
+        print("git merge-tree exited %d: %s" % (e.returncode, (e.stderr or "").strip()[:300]))
         return False
     return tree == git("rev-parse", head + "^{tree}").strip()
 

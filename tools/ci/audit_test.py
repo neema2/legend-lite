@@ -3,6 +3,7 @@
 repositories made by each test."""
 
 import os
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -11,7 +12,6 @@ import audit_gate as gate
 import gh
 import tiers
 
-HERE = os.path.dirname(os.path.abspath(__file__))
 HEAD = "a" * 40
 OTHER = "b" * 40
 AGENTS = ("See [the ruling](docs/decisions/x.md) and `docs/TENETS.md`; programs live under `docs/` and "
@@ -74,7 +74,9 @@ class Tiers(unittest.TestCase):
         # the audit of #205, M1
         for p in ("spec/src/test/resources/ratchets.tsv", "pct/src/test/resources/channelb/ledger.tsv",
                   "pct/src/test/java/PctRatchets.java", "docs/refusal-allowlist.tsv",
-                  "docs/parser-surface-exclusions.tsv", "docs/c12-walls.tsv"):  # docs/*.tsv: the committed ledgers
+                  "docs/parser-surface-exclusions.tsv", "docs/c12-walls.tsv",  # docs/*.tsv: the committed ledgers
+                  "spec/src/test/resources/rcorpus/lean-sql-baseline.tsv",  # the SQL size pins (round 3)
+                  "docs/DATACUBE_ONE_API_PLAN_2026_10_21.md"):  # a register a test reads (round 3)
             self.assertEqual(2, self.tier(p), p)
 
     def test_what_shrink_only_watches_and_what_imports_archunit(self):
@@ -153,7 +155,7 @@ class RevertsByContent(unittest.TestCase):
 
     def git(self, cwd, *args):
         return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "init.defaultBranch=main",
-                               *args], cwd=cwd, check=True, capture_output=True, text=True).stdout.strip()
+                               *args], cwd=cwd, check=True, capture_output=True, text=True, env=self.env).stdout.strip()
 
     def write(self, rel, text, mode=None):
         path = os.path.join(self.origin, rel)
@@ -165,6 +167,12 @@ class RevertsByContent(unittest.TestCase):
 
     def setUp(self):
         self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+        # the machine's own git config never reaches the test (as tools/guards/shrink_only_test.py), on every platform
+        self.env = dict(os.environ, GIT_CONFIG_NOSYSTEM="1", HOME=self.tmp, GIT_CONFIG_GLOBAL=os.devnull)
+        self._saved = {k: os.environ.get(k) for k in ("GIT_CONFIG_NOSYSTEM", "HOME", "GIT_CONFIG_GLOBAL")}
+        os.environ.update(GIT_CONFIG_NOSYSTEM="1", HOME=self.tmp, GIT_CONFIG_GLOBAL=os.devnull)  # for gate.Git too
+        self.addCleanup(self._restore)
         self.origin = os.path.join(self.tmp, "origin")
         os.makedirs(self.origin)
         g = lambda *a: self.git(self.origin, *a)
@@ -187,6 +195,13 @@ class RevertsByContent(unittest.TestCase):
         g("commit", "-qm", "change")
         self.c = g("rev-parse", "HEAD")
         self.main = self.c
+
+    def _restore(self):
+        for k, v in self._saved.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
 
     def pr(self, *extra):
         """The PR's ref: a branch off main with `git revert` of the commit, then `extra` edits; returns its head."""
@@ -220,6 +235,22 @@ class RevertsByContent(unittest.TestCase):
 
     def test_a_revert_that_keeps_part_of_the_commit_is_not(self):
         self.assertFalse(self.judge(self.pr(("q.sql", "select 1;\n-- the first query\n-- the second query\n"))))
+
+    def test_a_merge_reverted_against_its_first_parent_is_exact(self):
+        # how a PR's merge on main is reverted: `git revert -m 1` (the round-3 audit's nit 5)
+        g = lambda *a: self.git(self.origin, *a)
+        g("checkout", "-q", "-b", "side", self.c)
+        self.write("side.txt", "from a PR\n")
+        g("add", "-A")
+        g("commit", "-qm", "side")
+        g("checkout", "-q", "main")
+        g("merge", "-q", "--no-ff", "-m", "Merge pull request #1", "side")
+        self.c = self.main = g("rev-parse", "HEAD")
+        g("checkout", "-q", "-b", "pr", self.main)
+        g("revert", "--no-edit", "-m", "1", self.c)
+        g("update-ref", "refs/pull/5/head", g("rev-parse", "HEAD"))
+        g("checkout", "-q", "main")
+        self.assertTrue(self.judge(g("rev-parse", "pr")))
 
     def test_the_commit_itself_is_not_its_revert(self):
         self.git(self.origin, "update-ref", "refs/pull/5/head", self.c)
