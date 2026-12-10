@@ -712,7 +712,7 @@ public final class WarehouseServer implements AutoCloseable {
     /**
      * {@code --port N --data DIR --catalog NAME... --user NAME:PASSWORD...
      * --concurrency N --queue N --max-rows N --retain-minutes N --result-memory-mb N --duckdb-library FILE
-     * --owner NAME... --allow-origin ORIGIN... --token-key-file FILE --token-minutes N --session-hours N}. An owner may
+     * --owner NAME... --allow-origin ORIGIN... --token-key-file FILE --token-minutes N --session-hours N --import DIR}. An owner may
      * do anything; every other user is a reader (§3 of the server program). With {@code --token-key-file} tokens are
      * signed with the key in FILE (made, owner-only, when absent), so a restart does not sign everyone out.
      * {@code --data DIR} is where the data lives; without it, a fresh temporary directory, removed when the server
@@ -972,8 +972,13 @@ public final class WarehouseServer implements AutoCloseable {
             temporaryData = java.nio.file.Files.createTempDirectory("warehouse-");
             data = temporaryData;
         }
+        byte @Nullable [] key = tokenKeyFile == null ? null : tokenKey(tokenKeyFile);
+        if (importDir != null && tokenKeyFile != null) {
+            // the key that signs every token is never inside the folder a catalog reads (A2b's follow-up, 2)
+            Catalogs.notHolding(importDir, tokenKeyFile, "the token key file");
+        }
         Config config = new Config(port, data, cats, users,
-                tokenKeyFile == null ? null : tokenKey(tokenKeyFile), Duration.ofMinutes(tokenMinutes),
+                key, Duration.ofMinutes(tokenMinutes),
                 new Statements.Limits(concurrency, queue, maxRows, Duration.ofMinutes(retainMinutes), resultMemoryMb << 20),
                 library, owners, origins, Duration.ofHours(sessionHours), Map.copyOf(attached), extensions, site, user,
                 importDir);

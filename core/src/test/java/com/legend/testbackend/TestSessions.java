@@ -40,7 +40,8 @@ public final class TestSessions {
     public static Sessions.Session over(Connection connection) {
         purge();
         return OVER.computeIfAbsent(connection, c -> {
-            Sessions.Session s = Sessions.borrowed(c);
+            Sessions.FileFolder folder = FOLDERS.get(c);
+            Sessions.Session s = folder == null ? Sessions.borrowed(c) : Sessions.borrowed(c, folder);
             OF.put(Sessions.identity(s), c);
             return s;
         });
@@ -50,21 +51,24 @@ public final class TestSessions {
      *  as the one session over it. */
     public static Sessions.Session owning(Connection connection) {
         purge();
-        Sessions.Session s = Sessions.owned(connection);
+        Sessions.FileFolder folder = FOLDERS.get(connection);
+        Sessions.Session s = folder == null ? Sessions.owned(connection) : Sessions.owned(connection, folder);
         OVER.put(connection, s);
         OF.put(Sessions.identity(s), connection);
         return s;
     }
 
-    /** {@link #owning(Connection)}, its database reading a load's file from {@code folder} (its backend's
-     *  {@code TestBackend.fileFolder}; Sessions.FileFolder). */
-    public static Sessions.Session owning(Connection connection, Sessions.FileFolder folder) {
-        purge();
-        Sessions.Session s = Sessions.owned(connection, folder);
-        OVER.put(connection, s);
-        OF.put(Sessions.identity(s), connection);
-        return s;
+    /** {@code connection}'s database reads a load's file from {@code folder} (Sessions.FileFolder): every session this
+     *  class makes over it carries it (A2b's follow-up, 2026-12-10: the backend that opens the connection says so, the
+     *  warehouse's {@code DuckDbWarehouseBackend}, so every harness on it -- the corpus, the stress tool, the #TS
+     *  tests -- stages a load's copy where its server reads files). */
+    public static void readsFilesFrom(Connection connection, Sessions.FileFolder folder) {
+        FOLDERS.put(connection, folder);
     }
+
+    /** Each connection's file folder, where its backend named one ({@link #readsFilesFrom}). */
+    private static final Map<Connection, Sessions.FileFolder> FOLDERS =
+            java.util.Collections.synchronizedMap(new WeakHashMap<>());
 
     /** The entries whose connection is closed, dropped: {@code isClosed} on a closed connection is the driver's own
      *  flag, no round trip. */

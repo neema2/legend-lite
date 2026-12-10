@@ -73,25 +73,44 @@ public final class Catalogs implements AutoCloseable {
     }
 
     /**
-     * A named import folder ({@code --import DIR}), as the fence holds it (absolute, normalized), or refused by name: one
-     * that is missing or not a directory (never made here: a typo is not a folder), the file system's root, or one
-     * that is or holds the data directory (the catalogs' and the system database's files would be inside the fence --
-     * the A2b audit's 1, 2026-12-10). The default, {@code <data>/import}, is inside the data directory, never around it.
+     * A named import folder ({@code --import DIR}), as the fence holds it (absolute, normalized), or refused by name:
+     * <ul>
+     *   <li>one that is itself a symbolic link (A2b's follow-up, 1, 2026-12-10): DuckDB fences the path as written, so
+     *   the fence would follow wherever the link is pointed later -- name the folder itself. A link in a folder ABOVE
+     *   it (macOS's {@code /var}, a link to {@code /private/var}) is taken: the path is the one the runner binds;</li>
+     *   <li>a regular file, or nothing there (never made here: a typo is not a folder);</li>
+     *   <li>the file system's root;</li>
+     *   <li>one that is or holds the data directory (the catalogs' and the system database's files would be inside
+     *   the fence -- the A2b audit's 1).</li>
+     * </ul>
+     * The default, {@code <data>/import}, is inside the data directory, never around it.
      */
     static Path fenced(Path importDir, Path dataDir) throws IOException {
         Path given = importDir.toAbsolutePath().normalize();
-        if (!Files.isDirectory(given)) {
+        if (Files.isSymbolicLink(given)) {
+            throw new IllegalArgumentException("--import " + importDir + " is a symbolic link: name the folder itself,"
+                    + " never a link the fence would follow wherever it is pointed");
+        }
+        if (Files.isRegularFile(given, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+            throw new IllegalArgumentException("--import " + importDir + " is a file, not a directory");
+        }
+        if (!Files.isDirectory(given, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
             throw new IllegalArgumentException("--import " + importDir + ": no such directory");
         }
-        Path real = given.toRealPath();
-        if (real.getParent() == null) {
+        if (given.toRealPath().getParent() == null) {
             throw new IllegalArgumentException("--import " + importDir + ": the file system's root fences nothing");
         }
-        if (dataDir.toRealPath().startsWith(real)) {
-            throw new IllegalArgumentException("--import " + importDir + " is or holds the data directory " + dataDir
-                    + ": the catalogs' own files would be readable through it");
-        }
+        notHolding(importDir, dataDir, "the data directory");
         return given;
+    }
+
+    /** Refused by name where {@code importDir} is or holds {@code held} (the data directory, the token key file: its
+     *  files would be readable through the fence), compared on real paths. */
+    static void notHolding(Path importDir, Path held, String what) throws IOException {
+        if (held.toRealPath().startsWith(importDir.toAbsolutePath().normalize().toRealPath())) {
+            throw new IllegalArgumentException("--import " + importDir + " is or holds " + what + " " + held
+                    + ": it would be readable through the fence");
+        }
     }
 
     public static boolean validName(String name) {

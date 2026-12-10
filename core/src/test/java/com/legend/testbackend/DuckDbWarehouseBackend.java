@@ -58,7 +58,16 @@ final class DuckDbWarehouseBackend implements TestBackend {
 
     @Override
     public Connection open() throws SQLException {
-        return DriverManager.getConnection(url());
+        return readsFiles(DriverManager.getConnection(url()));
+    }
+
+    /** {@code c}, registered as reading a load's file from the warehouse's import folder: every session the harness
+     *  makes over it carries the folder (TestSessions.readsFilesFrom; A2b's follow-up). */
+    private Connection readsFiles(Connection c) throws SQLException {
+        url();
+        TestSessions.readsFilesFrom(c, java.util.Objects.requireNonNull(fileFolder,
+                "the warehouse's import folder, made when it started"));
+        return c;
     }
 
     @Override
@@ -79,14 +88,7 @@ final class DuckDbWarehouseBackend implements TestBackend {
 
     @Override
     public Connection openWorkspace() throws SQLException {
-        return workspaces.open();
-    }
-
-    /** The warehouse's import folder: what a session on it stages a load's file in (starting it on first use). */
-    @Override
-    public synchronized com.legend.exec.Sessions.FileFolder fileFolder() throws SQLException {
-        url();
-        return java.util.Objects.requireNonNull(fileFolder, "the warehouse's import folder, made when it started");
+        return readsFiles(workspaces.open());
     }
 
     @Override
@@ -105,9 +107,10 @@ final class DuckDbWarehouseBackend implements TestBackend {
             // the one folder the server reads files from, named at its start (the user's ruling of 2026-11-10: "the
             // server fences by default: its startup settings name the folders"), and given to every session on it as
             // the folder its database reads a load's file from (Sessions.FileFolder): a FRESH private folder (a random
-            // name, owner-only), never holding the data directory (the server refuses one that does). The heavy-failures program's A2b, the user's "A2b okay"
-            // and the orchestrator's redesign, 2026-12-10: until then the server fenced its own <data>/import, and
-            // testLoadCsv's read of the runner's private copy was refused
+            // name, owner-only), never holding the data directory (the server refuses one that does). The
+            // heavy-failures program's A2b, the user's "A2b okay" and the orchestrator's redesign, 2026-12-10: until
+            // then the server fenced its own <data>/import, and testLoadCsv's read of the runner's private copy was
+            // refused
             java.nio.file.Path importFolder;
             try {
                 importFolder = java.nio.file.Files.createTempDirectory("rcorpus-warehouse-import").toAbsolutePath();
@@ -118,6 +121,17 @@ final class DuckDbWarehouseBackend implements TestBackend {
             fileFolder = new com.legend.exec.Sessions.FileFolder(importFolder);
         }
         return url;
+    }
+
+    /** {@code dir} and everything under it, removed; what cannot be removed is left (the JVM is exiting). */
+    private static void removeTree(java.nio.file.Path dir) {
+        try (java.util.stream.Stream<java.nio.file.Path> all = java.nio.file.Files.walk(dir)) {
+            for (java.nio.file.Path each : all.sorted(java.util.Comparator.reverseOrder()).toList()) {
+                java.nio.file.Files.deleteIfExists(each);
+            }
+        } catch (java.io.IOException | java.io.UncheckedIOException e) {
+            // left to the temporary directory's own cleaning
+        }
     }
 
     /** Starts the warehouse as a child process on a free port, with an empty data directory and one user; stopped when
@@ -139,7 +153,21 @@ final class DuckDbWarehouseBackend implements TestBackend {
             Process p = new ProcessBuilder(command)
                     .redirectOutput(ProcessBuilder.Redirect.INHERIT)
                     .start();
-            Runtime.getRuntime().addShutdownHook(new Thread(p::destroy));
+            // stopped when this JVM exits, its temporary folders removed after it (A2b's follow-up, 8): the import folder,
+            // and the data directory unless -Dlegend.warehouse.data keeps it
+            java.util.List<java.nio.file.Path> scratch = keep != null ? java.util.List.of(importFolder)
+                    : java.util.List.of(importFolder, data);
+            Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                p.destroy();
+                try {
+                    p.waitFor(10, java.util.concurrent.TimeUnit.SECONDS);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+                for (java.nio.file.Path dir : scratch) {
+                    removeTree(dir);
+                }
+            }));
             java.io.BufferedReader err = new java.io.BufferedReader(
                     new java.io.InputStreamReader(p.getErrorStream(), java.nio.charset.StandardCharsets.UTF_8));
             java.util.regex.Pattern ready =

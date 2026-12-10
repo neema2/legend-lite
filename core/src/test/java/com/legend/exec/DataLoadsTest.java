@@ -139,8 +139,15 @@ class DataLoadsTest {
         TestBackend duck = fencing.get(0);
         ExecutionPlan.Load load = load(duck, file(duck.dialect(), "people.csv", bytes));
         String[] fence = java.util.Objects.requireNonNull(duck.fenceTo(folder)).toArray(new String[0]);
-        // no folder: the private copy lies outside the fence, and the database refuses to read it
-        assertThrows(DataError.class, () -> loaded(duck, DataStores.resources(dir), load, fence));
+        // no folder: the private copy lies outside the fence, and the database refuses to read it -- the fence's own
+        // refusal (its permission error, naming the copy), and the copy is deleted after it (A2b's follow-up, 4)
+        DataError refused = assertThrows(DataError.class, () -> loaded(duck, DataStores.resources(dir), load, fence));
+        String why = String.valueOf(refused.getMessage());
+        assertTrue(why.contains("Permission Error"), why);
+        java.util.regex.Matcher copy = java.util.regex.Pattern.compile("\"([^\"]*legend-load-[^\"]*\\.csv)\"")
+                .matcher(why);
+        assertTrue(copy.find(), "the refusal names the private copy: " + why);
+        assertFalse(Files.exists(Path.of(copy.group(1))), "the refused load's private copy is deleted: " + copy.group(1));
         // the session's folder: the copy is staged inside it, read, and removed
         assertEquals(List.of(List.of("Joe", "Bloggs", 21), List.of("Jill", "Smith", 31)),
                 loaded(duck, DataStores.resources(dir), load, new Sessions.FileFolder(folder.toAbsolutePath()), fence));
@@ -149,7 +156,8 @@ class DataLoadsTest {
         }
     }
 
-    /** A file folder is named absolutely, and every view of a session gives its owner's. */
+    /** A file folder is named absolutely, and every view of a session -- a view, a locked one, a lazy one -- gives its
+     *  owner's. */
     @Test
     void aFileFolderIsAbsoluteAndEveryViewGivesItsOwners(@TempDir Path dir) throws Exception {
         assertThrows(IllegalArgumentException.class, () -> new Sessions.FileFolder(Path.of("relative", "folder")));
@@ -159,6 +167,11 @@ class DataLoadsTest {
             Sessions.Session owner = Sessions.owned(c, folder);
             assertEquals(folder, owner.fileFolder());
             assertEquals(folder, Sessions.view(owner).fileFolder());
+            try (Sessions.Session locked = Sessions.locked(owner)) {
+                assertEquals(folder, locked.fileFolder());
+            }
+            assertEquals(folder, Sessions.lazy(() -> owner).fileFolder());
+            assertEquals(folder, Sessions.borrowed(c, folder).fileFolder());
             assertEquals(null, Sessions.borrowed(c).fileFolder());
             assertEquals(null, Sessions.owned(c).fileFolder());
         }
