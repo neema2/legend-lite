@@ -16,7 +16,7 @@ through a PR. -->
 
 ## Tier and design
 
-<!-- The merge flow (docs/decisions/merge-flow-2026-12-10.md). Tier: the highest of the PR's paths (its section 3):
+<!-- The merge flow (docs/decisions/merge-flow-2026-12-10.md). Tier: the highest of the PR's paths (its section 4):
 2 for core/, the build, CI, the guards and the rules; 1 for other code; 0 for documents.
 Design: docs/designs/<file>.md, signed off by the user; docs/decisions/<file>.md for a ruling (its own design); or
 none:<kind>, the kind one of fix, test, refactor, revert, bump, docs. A PR adding a design or a ruling, or amending one,

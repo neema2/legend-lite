@@ -293,7 +293,7 @@ with the user's words: [the ruling](docs/decisions/dev-loop-and-landing-2026-12-
    read every regenerated golden diff against what the step predicted.
 4. **Never block on a run:** long runs go in the background; while Bazel builds, do what needs no Bazel.
 5. **An independent audit per PR,** from the fixed brief `tools/ci/AUDIT_BRIEF.md` (the author fills in its fields,
-   never a conclusion), at the PR's tier (the merge flow's section 3): medium for documents, high for other code, xhigh
+   never a conclusion), at the PR's tier (the merge flow's section 4): medium for documents, high for other code, xhigh
    for `core/`, the build, CI, the guards and the rules. One round, then fixes; every commit after it is re-audited, its
    diff alone, with the earlier reports, passing only when each earlier must-fix is fixed or escalated; an audited PR
    takes `main` only to resolve a conflict, by a merge; a third round goes to the user. Its record line is posted on
@@ -314,25 +314,24 @@ text: [pushing to main](docs/decisions/pushing-to-main.md).
 
 - **Design first, where one is needed:** a new mechanism or contract, a change to what the product means, a new
   difference from upstream, CI or landing policy, a change to a ruling, a big refactor. One page in `docs/designs/`,
-  signed off by the user before the work starts; a ruling is its own design. A PR adding a design or a ruling, or
-  amending one, carries the user's sign-off line (`**Signed off:** the user, <date>: "<their words>"`) and lands on
-  their word.
-- **An agent merges its PR when:** CI is green through the merge queue; an independent audit at the PR's tier passed
-  for the exact head commit (its record line on the PR); its design is named, or the auditor confirmed it needs none;
-  and no escalation is open. A landing of more than one change always goes through a PR; its CI is Linux, and the
-  nightly checks the other platforms.
-- **Until the user's switches** (the merge flow's section 4: approvals to 0, `independent audit` required, the queue
-  on, the admin bypass removed), every merge is a bypass that GitHub does not check: the merging agent checks the
-  conditions by hand, reading "green through the merge queue" as `gates green` on the PR's head, or none for a PR the
-  gate skips (only `**/*.md` and the root's `progress*.txt`, by `gate.yml`'s `paths-ignore`; a PR changing a Markdown
-  file a test reads, `docs/DATACUBE_ONE_API_PLAN_2026_10_21.md`, runs the gate by hand). With no queue yet, PRs each
-  green alone can still turn `main` red together.
+  signed off by the user (`**Signed off:** the user, <date>: "<their words>"`) before the work starts; a ruling is its
+  own design. A PR adding or amending a design or a ruling lands on the user's word.
+- **An agent merges its own PR when:** `gates green` holds through the merge queue; an independent audit at the PR's
+  tier passed for the exact head commit (its record line on the PR); its design is signed off, or the auditor
+  confirmed it needs none; and no escalation is open. Someone else's PR lands on the user's approving review; agents
+  never approve a PR. A landing of more than one change always goes through a PR; its CI is Linux, and the nightly
+  checks the other platforms.
+- **Until the enforcing PR and the user's switches** (the merge flow's section 6: a checks ruleset nobody bypasses,
+  today's ruleset kept for the approval), every merge bypasses the ruleset: the merging agent checks the conditions by
+  hand, reading the first as `gates green` on the PR's head, or none for a PR the gate skips (only `**/*.md` and the
+  root's `progress*.txt`; a PR changing a Markdown file a test reads, `docs/DATACUBE_ONE_API_PLAN_2026_10_21.md`, runs
+  the gate by hand). With no queue yet, PRs each green alone can still turn `main` red together.
 - **Escalate to the user, unmerged:** a test's answer moving (step 6); a new difference from upstream; a pin of
   `OneEqualityLedgerTest` or `OneSeamLedgerTest` rising; a test joining a known-red suite; drift from the design; a
   must-fix the author disputes; a third audit round; anything irreversible or costly.
-- **Red on `main`:** whoever's merge or direct push turned it red rolls forward when the cause is understood and the
-  fix is small and within the design (a fix PR through the same gates, landed within the hour); otherwise reverts at
-  once, by a revert PR (the exact `git revert` of that commit, needing no audit). Tell the user either way.
+- **Red on `main`:** whoever's merge or direct push turned it red rolls forward when the fix is simple (a fix PR
+  through the same gates, within the hour); otherwise reverts at once, by a revert PR (the exact `git revert` of that
+  commit, needing no audit). Tell the user either way.
 - **No session pushes to `main` without the user's explicit word, in that session.** A ratified plan that names a
   landing is not the go. Any other revert, a reset or a force push of `main` is likewise the user's call.
 - **A direct push to `main`**, for one small change the user asked to land, needs all of:

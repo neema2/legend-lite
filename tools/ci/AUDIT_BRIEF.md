@@ -30,7 +30,7 @@ you run. Say which you used. Mark what you could not show as "unproven".
 contract, a change to what the product means, a new difference from upstream, CI or landing policy, a change to a
 ruling, or a big refactor needs a signed-off design, and its absence is must-fix.
 
-**The tier.** It is the highest tier of the PR's paths (the merge flow's section 3; `tools/ci/tiers.py` once the
+**The tier.** It is the highest tier of the PR's paths (the merge flow's section 4; `tools/ci/tiers.py` once the
 second PR lands). Raise it if the change is riskier than its paths say; never lower it.
 
 **Do not** edit, push, label, comment on or merge anything.
