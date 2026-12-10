@@ -229,4 +229,19 @@ class BigQueryDialectTest {
         assertFalse(sql.contains("COALESCE(NULL, NULL)"), sql);
         assertTrue(sql.contains("CAST(NULL AS STRING)"), sql);
     }
+
+    /** Below the root a union's branch is its union's column, not its own label (the landing re-audit of C2): a
+     *  branch's NULL-shaped value under a VARCHAR label beside an INT64 branch, in a BIGINT union, stays a number. */
+    @Test
+    void aUnionBranchIsItsUnionsColumnBelowTheRoot() {
+        OutputCol text = new OutputCol("v", SqlType.Scalar.VARCHAR, true);
+        OutputCol number = new OutputCol("v", SqlType.Scalar.BIGINT, true);
+        com.legend.sql.SqlUnion union = new com.legend.sql.SqlUnion(List.of(oneValue(nullShaped(), text),
+                oneValue(new SqlExpr.IntLit(1), number)), true, List.of(number));
+        SqlSelect outer = new SqlSelect(List.of(new SqlSelect.Projection(SqlExpr.Column.of("u", number), "v", number)),
+                false, new SqlSource.Subselect(union, "u", null), null, List.of(), null, null, List.of(), null, null,
+                List.of(number));
+        String sql = new BigQuery().render(outer);
+        assertFalse(sql.contains("CAST(NULL AS STRING)"), sql);
+    }
 }
