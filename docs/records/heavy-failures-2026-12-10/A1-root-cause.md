@@ -97,3 +97,33 @@ class (since `e13a9c6d6`, 2026-11-23). The position strip joined it on 2026-11-2
    the planning-time refusal to tell the query's comparisons from a body's. Or whether the lane should adapt instead.
 3. A process note: the 2026-12-03 re-bless recorded about 5,000 moved agreements as "(measurement)" without a cause.
    The guard-files rule asks for a cause. This report supplies it after the fact.
+
+## 6. Option (c) prototyped (2026-12-10, local, not landed)
+
+The patch is beside this file: `A1-option-c-prototype.patch.txt`.
+- `TypedNativeCall` gets a component, `inABody`. `EqualityClasses.notTheQuerys` sets it (`markedInABody()`) instead
+  of deleting the position.
+- The two readers of "no position = not the query's own", `HeldKinds.refuseAcrossKinds` and `Equalities.kindsApart`,
+  also read the new component.
+- The rebuilds (`with`, `withChildren`, `calling`, `asWritten`, `withInfo`) carry it.
+
+Measured with A3's fix in place:
+- `//core:core_tests` (23 shards), `//compatibility/test-runner:tests` and `//compatibility/test-runner:guardrails`
+  PASSED.
+- `OneEqualityLedgerTest`'s exact pin of 13,857 lines holds. The three ledger files change within existing lines;
+  `TypedNativeCall` grows by about 10 lines and is not a ledger file.
+- The reference lane, with S463's two walls and A3's fix:
+
+  | | prototype | committed golden |
+  |---|---|---|
+  | AGREE | 79,621 | 74,637 |
+  | OVERLOAD | 70 | 40 |
+  | ABSENT | 80,220 | 85,244 |
+  | EXTRA | 18,350 | 18,064 |
+  | our bodies FAILED | 962 | 960 |
+
+Open points if it is ruled:
+- The 30 OVERLOAD rows that return each need a reason in `reasons.tsv` (`//spec:reference_lane`).
+- The real change would rename the javadoc of `notTheQuerys` and its readers.
+- A boolean component is a mark of where code was written, not of who is asking. Whether it counts as a "flag" under
+  the one-seam goal's definition is the user's word.
