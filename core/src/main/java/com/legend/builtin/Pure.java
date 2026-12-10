@@ -3233,7 +3233,6 @@ public final class Pure {
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_INDEX_OF_AS_THE_DATABASE = com.legend.model.FunctionId.ofAll(INDEX_OF_AS_THE_DATABASE__STRING_1__STRING_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_INDEX_OF_AS_WRITTEN = com.legend.model.FunctionId.ofAll(INDEX_OF_AS_WRITTEN__T_MANY__T_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_INLINE_VIEW = com.legend.model.FunctionId.ofAll(INLINE_VIEW__RELATION_1);
-    public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_OWN_MAIN_TABLE_OF_EXTENDING_SET = com.legend.model.FunctionId.ofAll(OWN_MAIN_TABLE_OF_EXTENDING_SET__T_MANY__STRING_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_INSTANT_IN = com.legend.model.FunctionId.ofAll(INSTANT_IN__DATE_1__STRING_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_INTEGER_CAST_OF_THE_DATABASE = com.legend.model.FunctionId.ofAll(INTEGER_CAST_OF_THE_DATABASE__STRING_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_IS_DISTINCT_FROM = com.legend.model.FunctionId.ofAll(IS_DISTINCT_FROM__ANY_1__ANY_1);
@@ -3265,6 +3264,7 @@ public final class Pure {
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_NAVIGATE = com.legend.model.FunctionId.ofAll(NAVIGATE__RELATION_1__FUNC_COL_SPEC_1__FUNCTION_1, NAVIGATE__C_MANY__FUNC_COL_SPEC_1__FUNCTION_1, NAVIGATE__T_MANY__FUNCTION_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_NOT_EQUAL_ANSI = com.legend.model.FunctionId.ofAll(NOT_EQUAL_ANSI__ANY_1__ANY_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_OTHERWISE = com.legend.model.FunctionId.ofAll(OTHERWISE__T_1__T_0_1);
+    public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_OWN_MAIN_TABLE_OF_EXTENDING_SET = com.legend.model.FunctionId.ofAll(OWN_MAIN_TABLE_OF_EXTENDING_SET__T_MANY__STRING_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_PARSE_DATE_FORMAT = com.legend.model.FunctionId.ofAll(PARSE_DATE_FORMAT__STRING_0_1__STRING_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_PARSE_FLOAT_AS_THE_DATABASE = com.legend.model.FunctionId.ofAll(PARSE_FLOAT_AS_THE_DATABASE__STRING_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_PARSE_INTEGER_AS_THE_DATABASE = com.legend.model.FunctionId.ofAll(PARSE_INTEGER_AS_THE_DATABASE__STRING_1);

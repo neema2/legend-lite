@@ -8,12 +8,12 @@ The shape: a set whose embedded block has `~primaryKey(T.FID)`, reached on a rel
 does not carry `FID`. The query is `|v::Q.all()->project(~[id: p|$p.id, name: p|$p.firm.name])` (`v::P` for `direct`)
 over the one row `(1, 'Acme', 10)`.
 
-| File | Spelling | legend-engine (run: `//tools/engine-runner:testable`) | legend-pure (compile verdict, read from the pinned source; it has no relational execution) | lite on main (`914ec45bc`) | lite with #195 alone | lite with #198 (and #195 on it) |
+| File | Spelling | legend-engine (run: `//tools/engine-runner:testable`) | legend-pure (compile verdict, read from the pinned source; it has no relational execution) | lite on main (`914ec45bc`) | lite with #195 alone | lite with #198: lite's and legend-pure's editions / legend-engine's |
 |---|---|---|---|---|---|---|
-| `plain.pure` | a child `extends` the parent over `T` and is rooted on `V` (`~mainTable`), one mapping | **answers** `[{"id":1,"name":"Acme"}]` | **refused**: "Cannot specify main table explicitly for extended mapping [child]" | refused: "column 'T.FID' is read under view 'V', which declares no column carrying it" | refused (the same) | **answers** (moves: refused on main) |
-| `subst.pure` | as plain, the parent through `include v::m1[v::db1->v::db2]`, `db2` standalone | **answers** | **refused**, the same (its validator would also say "v::db2 does not include v::db1", but processing fails first) | answers `[[1, Acme]]` | refused ("is read under view") | answers (as on main) |
-| `subst_incl.pure` | as subst, `db2` includes `db1` | **answers** | **refused**, the same | answers `[[1, Acme]]` | refused ("is read under view") | answers (as on main) |
-| `direct.pure` | no `extends`: the set itself is rooted on `V`, its embedded key names `[db]T.FID` | **answers** | **compiles**: an embedded key's columns are checked only to exist on the relation they name | refused ("is read under view") | refused (the same) | **answers** (moves: refused on main) |
+| `plain.pure` | a child `extends` the parent over `T` and is rooted on `V` (`~mainTable`), one mapping | **answers** `[{"id":1,"name":"Acme"}]` | **refused**: "Cannot specify main table explicitly for extended mapping [child]" | refused: "column 'T.FID' is read under view 'V', which declares no column carrying it" | refused (the same) | **refused**, legend-pure's words (the reason moves) / **answers** (moves) |
+| `subst.pure` | as plain, the parent through `include v::m1[v::db1->v::db2]`, `db2` standalone | **answers** | **refused**, the same (its validator would also say "v::db2 does not include v::db1", but processing fails first) | answers `[[1, Acme]]` | refused ("is read under view") | **refused**, legend-pure's words (moves: answered on main) / answers (as on main) |
+| `subst_incl.pure` | as subst, `db2` includes `db1` | **answers** | **refused**, the same | answers `[[1, Acme]]` | refused ("is read under view") | **refused**, legend-pure's words (moves: answered on main) / answers (as on main) |
+| `direct.pure` | no `extends`: the set itself is rooted on `V`, its embedded key names `[db]T.FID` | **answers** | **compiles**: an embedded key's columns are checked only to exist on the relation they name | refused ("is read under view") | refused (the same) | **answers** in every edition (moves: refused on main) |
 
 legend-pure's citations, under the pinned checkout's
 `legend-pure-store/legend-pure-store-relational/legend-pure-m2-store-relational-grammar/src/main/java/org/finos/legend/pure/m2/relational/serialization/grammar/v1/`:
@@ -32,13 +32,10 @@ legend-pure's citations, under the pinned checkout's
 - **legend-pure has no mapping-to-SQL execution**, only raw-SQL natives (`platform_store_relational/functions.pure:26-48`).
   Its answer is the compile verdict.
 
-**After #198** (the embedded key kept as declared, `ViewRelation.pmThroughFrame`): lite answers all four, as
-legend-engine does.
-- On `direct`, legend-pure agrees that the model is legal.
-- On the three `extends` spellings, legend-pure refuses for a different reason (an extending set may not name its own
-  `~mainTable`). Lite accepting that shape (`MappingPrePass.java:212`) predates these PRs, has no register row, and is
-  the user's to rule (asked 2026-12-10). Moving `plain` from refused to answers is a move away from legend-pure's
-  verdict, toward legend-engine's.
+**After #198** (the embedded key kept as declared, `ViewRelation.pmThroughFrame`): `direct` answers in every edition,
+as both upstreams have it. The three `extends` spellings follow each edition's upstream (the user's words, 2026-12-10,
+"Let's do the table fix"; register `extending-set-own-main-table`; below): refused in lite's and legend-pure's editions
+in legend-pure's words, answered in legend-engine's.
 - **The embedded key's one check, added by #198** (the orchestrator, 2026-12-10, under the user's ruling: both upstreams
   refuse it): an embedded `~primaryKey` naming a column that its relation does not have is refused, in legend-pure's
   words, "The column 'C' can't be found in the table 'T'" (legend-pure `DatabaseProcessor.java:530-536`; legend-engine
@@ -70,6 +67,10 @@ legend-engine does.
       join 'NOJOIN' in database 'db'", `HelperRelationalBuilder.java:190`), run through //tools/engine-runner.
       - On a view-rooted set, main refused both keys "is read under view": refused now, for the right reason.
       - **On a table-rooted set, main ANSWERED a database-less key: refused now (a move, toward both upstreams).**
+      - **On a table-rooted set, main ANSWERED a key through a missing join: refused now (a move, toward both
+        upstreams).** A key through a join its database has still answers, its terminal read in the join's database; a
+        key broken in both its terminal and its join is refused for its column, as legend-pure checks the terminal
+        first (`RelationalOperationElementProcessor.java:65-84`; the landing audit's N2).
       - The two sentences are new upstream text in the catalog: `CompatSpellingGuardTest` lists them and pins each
         at 1 (RULED), and `TerminalRowsFrozenTest` freezes both rows, on the user's word.
     - **A key naming a database the model lacks** is refused as the store legend-engine names, "The store 'X' can't
@@ -89,6 +90,10 @@ legend-engine does.
     - legend-engine's edition reads the child's own table and answers `[{"id":1,"name":"Acme"}]`, as legend-engine does
       on all three spellings (`HelperRelationalBuilder.java:2049-2052`).
     - Hooks 22 -> 22, call sites 93 -> 93, flags 6 -> 6: the row is core code no edge class implements.
+    - A set that names no table of its own but extends, through its chain, one that does reads that table: it is
+      refused in lite's and legend-pure's editions naming the set that names the table (legend-pure refuses the model
+      for that set), and answers in legend-engine's. The sets as written are the mapping's own and its includes' (the
+      landing audit's M1).
     - The lite sets that named their parent's own table drop the line (the same table, so the same rows):
       `MappingNormalizerTest`'s three `extends_*` tests, and `scripts/corpus/verified/property-mappings/09-set-ids-extends.pure`
       with its `.md` (documentation: no runner reads it). No lite set named a table other than its parent's, outside

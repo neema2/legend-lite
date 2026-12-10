@@ -117,6 +117,22 @@ public class EmbeddedKeyUnderViewTest {
             Runtime v::r { mappings: [ v::m ]; connections: [ v::db: [ env: v::c ] ]; }
             """;
 
+    /** {@link #PLAIN} with a grandchild that names no table of its own and so reads the child's: legend-pure refuses
+     *  the model for the child, legend-engine reads the child's table (#198's landing audit, M1, 2026-12-10). */
+    public static final String CHAIN = PLAIN
+            .replace("Class v::Q extends v::P { }", "Class v::Q extends v::P { }\n            Class v::R extends v::Q { }")
+            .replace("""
+                  id: [v::db]V.ID
+               }
+            )""", """
+                  id: [v::db]V.ID
+               }
+               *v::R[grand] extends [child]: Relational
+               {
+                  id: [v::db]V.ID
+               }
+            )""");
+
     public static final String SUBST = """
             ###Pure
             Class v::Firm { name: String[1]; }
@@ -305,6 +321,41 @@ public class EmbeddedKeyUnderViewTest {
     void anEmbeddedKeyNamingAMissingDatabaseIsRefusedAsAMissingStore() {
         String e = refusal(DIRECT.replace("[v::db]T.FID", "[v::nodb]T.FID"), "v::P", "v::r");
         org.junit.jupiter.api.Assertions.assertTrue(e.contains("The store 'v::nodb' can't be found."), e);
+    }
+
+    /** A set that names no table of its own and extends, through its chain, one that does reads that table: refused in
+     *  lite's edition naming the set that names it, as legend-pure refuses the model
+     *  (RelationalInstanceSetImplementationProcessor.java:140; #198's landing audit, M1, 2026-12-10). */
+    @Test
+    void aSetInheritingTheTableOfAnExtendingSetThatNamesItsOwnIsRefusedNamingThatSet() {
+        org.junit.jupiter.api.Assertions.assertNotEquals(PLAIN, CHAIN);
+        String e = refusal(CHAIN, "v::R", "v::r");
+        org.junit.jupiter.api.Assertions.assertTrue(
+                e.contains("Cannot specify main table explicitly for extended mapping [child]"), e);
+    }
+
+    /** {@link #DIRECT} rooted on its table, with a join to a second table (#198's landing audit, M2 and N7). */
+    private static final String JOINED = DIRECT
+            .replace("View V ( ID: T.ID PRIMARY KEY, FNAME: T.FNAME ) )",
+                    "View V ( ID: T.ID PRIMARY KEY, FNAME: T.FNAME )\n"
+                            + "                             Table T2 (ID INTEGER PRIMARY KEY, C INTEGER)\n"
+                            + "                             Join J (T.ID = T2.ID) )")
+            .replace("~mainTable [v::db]V", "~mainTable [v::db]T").replace("[v::db]V.", "[v::db]T.");
+
+    /** On a set rooted on its table, a key through a join its database has answers (its terminal read in the join's
+     *  database); one through a join the database lacks, which main answered, is refused in legend-pure's words
+     *  (RelationalOperationElementProcessor.java:263); and a key broken in both its terminal and its join is refused
+     *  for its column, as legend-pure checks the terminal first (:65-84). */
+    @Test
+    void onATableRootedSetAKeysJoinIsCheckedAsLegendPureChecksIt() throws Exception {
+        org.junit.jupiter.api.Assertions.assertNotEquals(DIRECT, JOINED);
+        assertEquals(List.of("1|Acme"), answer(JOINED.replace("[v::db]T.FID", "[v::db]@J | T2.C"), "v::P", "v::r"));
+        String missing = refusal(JOINED.replace("[v::db]T.FID", "[v::db]@NOJOIN | T2.C"), "v::P", "v::r");
+        org.junit.jupiter.api.Assertions.assertTrue(
+                missing.contains("The join 'NOJOIN' has not been found in the database 'db'"), missing);
+        String both = refusal(JOINED.replace("[v::db]T.FID", "[v::db]@NOJOIN | T2.NOPE"), "v::P", "v::r");
+        org.junit.jupiter.api.Assertions.assertTrue(both.contains("The column 'NOPE' can't be found in the table 'T2'"),
+                both);
     }
 
 }

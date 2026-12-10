@@ -49,6 +49,8 @@ final class ResolvedMapping {
     private final Map<String, List<ClassMapping>> ownByClass;
     private final Map<String, ClassMapping> ownById;
     private final Map<String, ClassMapping> roots;
+    /** {@link #extendingSetNamingItsOwnMainTable} of every set as written, by set id (built with the record). */
+    private final Map<String, String> ownMainTableUnderExtends;
 
     ResolvedMapping(LegacyMappingDefinition md, LegacyMappingDefinition surface,
             Map<String, MappingDefinition.ClassBinding.DeclaredKeys> declaredKeys,
@@ -70,6 +72,7 @@ final class ResolvedMapping {
         Map<String, ClassMapping> rootsByClass = new LinkedHashMap<>(closure.roots());
         MappingClosures.Closure.ownRoots(md, rootsByClass);
         this.roots = java.util.Collections.unmodifiableMap(rootsByClass);
+        this.ownMainTableUnderExtends = ownMainTableUnderExtendsOfTheSetsAsWritten();
     }
 
     LiftedViews views() { return views; }
@@ -87,17 +90,37 @@ final class ResolvedMapping {
 
     LegacyMappingDefinition surface() { return surface; }
 
-    /** Whether {@code cm}'s set, as this mapping writes it (before the pre-pass merges an {@code extends} chain),
-     *  extends another set AND names its own {@code ~mainTable}: legend-pure refuses such a set
-     *  (RelationalInstanceSetImplementationProcessor.java:140), legend-engine reads its own table (#198, 2026-12-10). */
-    boolean namesItsOwnMainTableUnderExtends(ClassMapping cm) {
-        String id = idOf(cm);
-        for (ClassMapping written : surface.classMappings()) {
-            if (written instanceof ClassMapping.Relational r && idOf(r).equals(id)) {
-                return r.extendsSetId() != null && r.mainTable() != null;
+    /** The id of the set, as written (before the pre-pass merges an {@code extends} chain), that names its own
+     *  {@code ~mainTable} although it extends another, where {@code cm}'s set is that set or extends it through its
+     *  chain and so reads its table; null for any other set. legend-pure refuses such a model, naming that set
+     *  (RelationalInstanceSetImplementationProcessor.java:140); legend-engine reads the table so named (#198,
+     *  2026-12-10). The sets as written are this mapping's own and its includes' (an included set re-synthesized
+     *  here, a one-member inheritance, is read as its mapping wrote it). */
+    @com.legend.base.Nullable String extendingSetNamingItsOwnMainTable(ClassMapping cm) {
+        return ownMainTableUnderExtends.get(idOf(cm));
+    }
+
+    /** {@link #extendingSetNamingItsOwnMainTable} of every set as written, by set id. */
+    private Map<String, String> ownMainTableUnderExtendsOfTheSetsAsWritten() {
+        Map<String, ClassMapping> written = new HashMap<>(closure.sets());
+        for (ClassMapping c : surface.classMappings()) {
+            written.put(idOf(c), c);
+        }
+        Map<String, String> out = new HashMap<>();
+        for (ClassMapping set : written.values()) {
+            java.util.Set<String> seen = new java.util.HashSet<>();
+            ClassMapping at = set;
+            // the chain as written, to the first set that extends nothing (a cycle or a missing parent is the
+            // pre-pass's refusal, MappingPrePass.flattenExtends)
+            while (at instanceof ClassMapping.Relational r && r.extendsSetId() != null && seen.add(idOf(r))) {
+                if (r.mainTable() != null) {
+                    out.put(idOf(set), idOf(r));
+                    break;
+                }
+                at = written.get(r.extendsSetId());
             }
         }
-        return false;
+        return out;
     }
     Map<String, MappingDefinition.ClassBinding.DeclaredKeys> declaredKeys() { return declaredKeys; }
 

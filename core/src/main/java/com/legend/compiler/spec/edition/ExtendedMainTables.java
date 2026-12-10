@@ -39,8 +39,17 @@ public final class ExtendedMainTables {
         List<TypedSpec> args = call.args();
         return switch (edition) {
             case LITE, PURE -> throw new ModelException(LegendCompileException.Phase.TYPE,
-                    CompileKind.EXTENDED_SET_MAIN_TABLE, List.of(((TypedCString) args.get(1)).value()));
+                    CompileKind.EXTENDED_SET_MAIN_TABLE, List.of(setId(args.get(1))));
             case ENGINE -> args.get(0);
         };
+    }
+
+    /** The set's id, which the normalizer writes as a literal; any other argument (a call written by hand) refused. */
+    private static String setId(TypedSpec id) {
+        if (id instanceof TypedCString s) {
+            return s.value();
+        }
+        throw new com.legend.error.TypeInferenceException(
+                "ownMainTableOfExtendingSet takes the set's id as a String literal");
     }
 }

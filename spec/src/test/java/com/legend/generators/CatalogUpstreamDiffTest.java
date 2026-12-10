@@ -335,7 +335,12 @@ class CatalogUpstreamDiffTest {
     // of RULINGS.md (docs/records/honest-verdicts-2026-12-05/, on claude/c07-wip-z7trsb at 6179dcb7)): the three
     // overloads of meta::legend::lite::executeInDbAsTheDatabaseHolds, legend-engine's executeInDb as its edition rows
     // name it (ruling 7, 2026-12-05) -- compiler-own, upstream declares no such function
-    private static final int NOT_UPSTREAM_MAX = 186;
+    // 186 -> 187 (2026-12-10, #198, the extends shape per edition; the user's words on the design, "Let's do the table
+    // fix", relayed by the orchestrator, whose go named this move: "Native census counts that move up by one each get a
+    // dated note naming this task and the user's words"): meta::legend::lite::ownMainTableOfExtendingSet, the
+    // normalizer's marker on an extending set that names its own ~mainTable -- refused in lite's and legend-pure's
+    // editions, erased in legend-engine's (compiler.spec.edition.ExtendedMainTables); upstream declares no such function
+    private static final int NOT_UPSTREAM_MAX = 187;
     private static final int MISSING_MAX = 191;
     private static final int UNREADABLE_MAX = 16;
 

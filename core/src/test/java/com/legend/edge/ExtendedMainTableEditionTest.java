@@ -37,6 +37,20 @@ class ExtendedMainTableEditionTest {
             {EmbeddedKeyUnderViewTest.SUBST, "v::r2"},
             {EmbeddedKeyUnderViewTest.SUBST_INCL, "v::r2"}};
 
+    /** A grandchild that names no table and reads its parent's own (#198's landing audit, M1): refused in lite's and
+     *  legend-pure's editions naming the set that names the table, answered in legend-engine's. */
+    @Test
+    void aSetInheritingTheOwnTableOfAnExtendingSetFollowsEachEdition() throws Exception {
+        String refused = "Cannot specify main table explicitly for extended mapping [child]";
+        for (Lean.Door door : List.of(Lean.Door.LITE, EdgeDoors.PURE)) {
+            var e = assertThrows(RuntimeException.class,
+                    () -> EmbeddedKeyUnderViewTest.answer(EmbeddedKeyUnderViewTest.CHAIN, "v::R", "v::r", door));
+            assertTrue(String.valueOf(e.getMessage()).contains(refused), String.valueOf(e.getMessage()));
+        }
+        assertEquals(List.of("1|Acme"),
+                EmbeddedKeyUnderViewTest.answer(EmbeddedKeyUnderViewTest.CHAIN, "v::R", "v::r", EdgeDoors.ENGINE));
+    }
+
     @Test
     void theCompileCheckRefusesItInLitesAndPuresEditionsAndAdmitsItInEngines() {
         List<Executable> checks = new ArrayList<>();

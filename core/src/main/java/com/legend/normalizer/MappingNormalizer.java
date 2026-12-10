@@ -1346,9 +1346,10 @@ public final class MappingNormalizer {
         // reading no edition (#198, 2026-12-10, the user's words, "Let's do the table fix"); the type-checker refuses
         // it in lite's and legend-pure's editions, in legend-pure's words, and reads the set's own table in
         // legend-engine's (compiler.spec.edition.ExtendedMainTables)
-        return md.namesItsOwnMainTableUnderExtends(rcm)
-                ? Calls.exact(Pure.Lite.OWN_MAIN_TABLE_OF_EXTENDING_SET,
-                        List.of(body, new CString(com.legend.model.SetId.of(rcm))))
+        // (the set named is the one that names the table: this set, or the one of its chain it inherits the table from)
+        String naming = md.extendingSetNamingItsOwnMainTable(rcm);
+        return naming != null
+                ? Calls.exact(Pure.Lite.OWN_MAIN_TABLE_OF_EXTENDING_SET, List.of(body, new CString(naming)))
                 : body;
     }
 
@@ -1652,23 +1653,28 @@ public final class MappingNormalizer {
             com.legend.compiler.element.StoreColumns.require(def, model, cr, site);
             return;
         }
-        String under = db;
-        if (op instanceof RelationalOperation.JoinNavigation jn) {
-            under = jn.databaseName() != null ? jn.databaseName() : db;
-            for (com.legend.model.JoinChainElement hop : jn.chain()) {
-                String hopDb = hop.databaseName() != null ? hop.databaseName() : under;
-                DatabaseDefinition hopDef = keyDatabase(hopDb, model);
-                if (model.findJoin(hopDef.qualifiedName(), hop.joinName()).isEmpty()) {
-                    String name = hopDef.qualifiedName();
-                    int cut = name.lastIndexOf("::");
-                    throw new com.legend.error.ModelException(com.legend.error.LegendCompileException.Phase.MODEL,
-                            com.legend.error.CompileKind.MISSING_STORE_JOIN,
-                            List.of(hop.joinName(), cut < 0 ? name : name.substring(cut + 2)));
-                }
+        if (!(op instanceof RelationalOperation.JoinNavigation jn)) {
+            for (RelationalOperation child : op.children()) {
+                requireColumns(child, db, model, site);
             }
+            return;
         }
+        // the terminal first, then the chain, in legend-pure's order (RelationalOperationElementProcessor
+        // .processColumnExpr, :65-84): a key broken in both is refused for its column
+        String under = jn.databaseName() != null ? jn.databaseName() : db;
         for (RelationalOperation child : op.children()) {
             requireColumns(child, under, model, site);
+        }
+        for (com.legend.model.JoinChainElement hop : jn.chain()) {
+            String hopDb = hop.databaseName() != null ? hop.databaseName() : under;
+            DatabaseDefinition hopDef = keyDatabase(hopDb, model);
+            if (model.findJoin(hopDef.qualifiedName(), hop.joinName()).isEmpty()) {
+                String name = hopDef.qualifiedName();
+                int cut = name.lastIndexOf("::");
+                throw new com.legend.error.ModelException(com.legend.error.LegendCompileException.Phase.MODEL,
+                        com.legend.error.CompileKind.MISSING_STORE_JOIN,
+                        List.of(hop.joinName(), cut < 0 ? name : name.substring(cut + 2)));
+            }
         }
     }
 
