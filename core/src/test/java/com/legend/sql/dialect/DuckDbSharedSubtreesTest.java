@@ -108,4 +108,33 @@ class DuckDbSharedSubtreesTest {
         String sql = sql("#>{local::DB.t}#->extend(~[a:x|" + small + " * 2.0, b:x|" + small + " / 4.0])->select(~[seq, a, b])");
         assertFalse(sql.contains("__e"), sql);
     }
+
+    /** A guarded square root of D: main's guard raises its site's token where D is negative (2026-12-10, PR #204). */
+    private static final String R = "(" + D + "->sqrt())";
+
+    @Test
+    void aGuardedSubtreeTwoColumnsComputeIsOneHelperWithOneSite() throws Exception {
+        // a raise's site is a pure part of a subtree (SharedSubtrees.pure, RaiseText): the guarded square root computed
+        // once, its token written once (desk_model_test's Black-Scholes on Deephaven, the same rule at 5 nodes)
+        String query = "#>{local::DB.t}#->filter(x|$x.seq < 3)->extend(~[a:x|" + R + " * 2.0, b:x|" + R + " / 4.0])"
+                + "->select(~[seq, a, b])->sort([~seq->ascending()])";
+        String sql = sql(query);
+        assertTrue(sql.contains("__e"), sql);
+        assertEquals(1, sql.split("LG#", -1).length - 1, "the guard's site written once: " + sql);
+        assertEquals(List.of("1|" + Math.sqrt(d(3.0)) * 2.0 + "|" + Math.sqrt(d(3.0)) / 4.0,
+                "2|" + Math.sqrt(d(4.0)) * 2.0 + "|" + Math.sqrt(d(4.0)) / 4.0), run(query));
+    }
+
+    @Test
+    void aGuardedSubtreeOnlyABranchReadsStaysInItsBranch() throws Exception {
+        // a row not taking the branch never computes it, so never raises: the negative row's D (-166) answers 0.0
+        String query = "#>{local::DB.t}#->filter(x|$x.seq < 4)->extend(~[a:x|if($x.px->toOne() > 0.0, |" + R
+                + " * 2.0, |0.0), b:x|if($x.px->toOne() > 0.0, |" + R + " / 4.0, |0.0)])->select(~[seq, a, b])"
+                + "->sort([~seq->ascending()])";
+        String sql = sql(query);
+        assertFalse(sql.contains("__e"), sql);
+        assertEquals(2, sql.split("LG#", -1).length - 1, "the guard in each branch: " + sql);
+        assertEquals(List.of("1|" + Math.sqrt(d(3.0)) * 2.0 + "|" + Math.sqrt(d(3.0)) / 4.0,
+                "2|" + Math.sqrt(d(4.0)) * 2.0 + "|" + Math.sqrt(d(4.0)) / 4.0, "3|0.0|0.0"), run(query));
+    }
 }

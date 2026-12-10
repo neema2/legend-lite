@@ -33,12 +33,12 @@ cd experiments/kafka-door-spike
 SECONDS=75 RATE=2000 node kafka-door.mjs &
 sleep 85 | PROBE_OUT=/tmp/probe.out TEST_TMPDIR=/tmp/dh \
   ../../bazel-bin/datacube/deephaven_market_fixture \
-  --jvm_flag=-Dembedded.deephaven.application=$PWD/probe.app
+  --app=$PWD/probe.app
 cat /tmp/probe.out
 ```
 
 `PORT` (the door's, default 19092; the probe reads `SHIM_PORT`), `RATE`, `SECONDS` and `KEEP` (records held, default
-2,000,000) are environment variables. `--jvm_flag=-Dembedded.deephaven.cycleMs=10` sets Deephaven's update cycle (the
+2,000,000) are environment variables. `--cycle-ms=10` sets Deephaven's update cycle (the
 fixture's default is 100 ms).
 
 ## Measured (2026-10-29, a cloud session's container)
