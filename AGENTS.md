@@ -261,10 +261,11 @@ with the user's words: [the ruling](docs/decisions/dev-loop-and-landing-2026-12-
 |---|---|---|
 | 1. Focused | compile, then only what exercises the change: one test class (`--test_filter`), one corpus test (`bazel run //spec:corpus_one -- <duckdb\|h2> <test fqn>`), one PCT suite | the session, minutes |
 | 2. The draft PR | every per-push lane on Linux, cached; widened by labels | CI, about 10 minutes |
-| 3. Landing | the PR's last green run; the merge on the user's word | CI |
+| 3. Landing | green through the merge queue, the PR's audit passed; merged by the agent ([the merge flow](docs/decisions/merge-flow-2026-12-10.md)) | CI |
 
 - **Open a DRAFT pull request** at the first commit worth checking, without asking, and push to it for each round.
-  Marking it ready and merging are the user's word. Scratch branches (`claude/...`) are free.
+  Marking it ready and merging are the agent's once the merge flow's conditions hold (below). Scratch branches
+  (`claude/...`) are free.
 - **Never push to a PR while its CI is running**, unless the push fixes a failure of that run: a push cancels the run.
   New work waits on a local commit until the run ends, then goes up in one push.
 - **Labels are one-shot:** on for one run, on the final commit, put on or taken off only when no run is in progress,
@@ -291,8 +292,10 @@ with the user's words: [the ruling](docs/decisions/dev-loop-and-landing-2026-12-
 3. **Read the whole round before fixing anything:** group every failure of a CI run, fix them together, push once;
    read every regenerated golden diff against what the step predicted.
 4. **Never block on a run:** long runs go in the background; while Bazel builds, do what needs no Bazel.
-5. **An independent audit per step,** by a subagent given the diff and the rules, never the author's conclusion (high
-   effort; xhigh before a landing), its fixes in the next commit.
+5. **An independent audit per PR,** from the fixed brief `tools/ci/AUDIT_BRIEF.md` (the author fills in the PR and
+   its tier, never a conclusion), at the PR's tier (`tools/ci/tiers.py`): medium for documents, high for other code,
+   xhigh for `core/`, the build, CI and the rules. One round, then fixes; a fix that changes logic is re-audited alone;
+   a third round goes to the user. Its record line is posted on the PR.
 6. **Bring to the user,** at the end of a step, every test whose answer moves and every new difference from
    legend-engine, with its register row.
 
@@ -302,20 +305,31 @@ only from `tools/cloud-lane-credentials.sh` (`docs/CLOUD_SESSIONS.md`); nobody p
 
 ## Landing a change
 
-In full: [the ruling](docs/decisions/dev-loop-and-landing-2026-12-09.md); the original text:
-[pushing to main](docs/decisions/pushing-to-main.md).
+In full: [the merge flow](docs/decisions/merge-flow-2026-12-10.md) (the user, 2026-12-10: "mostly take me out of the
+merge flow"), which amends [the dev loop's ruling](docs/decisions/dev-loop-and-landing-2026-12-09.md); the original
+text: [pushing to main](docs/decisions/pushing-to-main.md).
 
-- **A change lands through a pull request merged on the user's word**, or by the direct push below. A landing of more
-  than one change, or one large enough to need an independent review, always goes through a PR. Its CI is Linux; the
-  nightly checks the other platforms.
+- **Design first, where one is needed:** a new mechanism or contract, a change to what the product means, a new
+  difference from upstream, CI or landing policy, a change to a ruling. One page in `docs/designs/`, signed off by the
+  user before the work starts.
+- **An agent merges its PR when:** CI is green through the merge queue; an independent audit at the PR's tier passed
+  for the exact commit (its record line on the PR; the required check `independent audit` holds it once the merge
+  flow's second PR lands, and until then the merging agent checks it by hand); its design is named, or
+  the auditor confirmed it needs none; and no escalation is open. A landing of more than one change always goes
+  through a PR; its CI is Linux, and the nightly checks the other platforms.
+- **Escalate to the user, unmerged:** a test's answer moving; a new difference from upstream; a pin of
+  `OneEqualityLedgerTest` or `OneSeamLedgerTest` rising; a test joining a known-red suite; drift from the design; a
+  must-fix the author disputes; a third audit round; anything irreversible or costly.
+- **Red on `main`:** roll forward when the cause is understood and the fix is small and within the design (a fix PR
+  through the same gates, landed within the hour); otherwise revert at once. Tell the user either way.
 - **No session pushes to `main` without the user's explicit word, in that session.** A ratified plan that names a
   landing is not the go. A revert, a reset or a force push of `main` is likewise the user's call.
 - **A direct push to `main`**, for one small change the user asked to land, needs all of:
   1. **The local gate is green.** Rebase onto the latest `origin/main`, then
      `bazel test --lockfile_mode=error //gates:local`; say so in the commit message ("local gate: //gates:local green").
   2. *(Retired 2026-12-07, kept so the numbering holds.)*
-  3. **Revert on red.** Watch `main`'s CI; if it goes red, revert your own commit at once, fix it in a PR, and tell
-     the user either way.
+  3. **Red on `main`.** Watch `main`'s CI; if it goes red, roll forward if simple, else revert at once (above), and
+     tell the user either way.
 
   The conditions are necessary, never sufficient: a session that has met them says so and asks.
 
