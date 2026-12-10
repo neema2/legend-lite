@@ -331,9 +331,12 @@ public final class Deephaven extends AnsiSqlRenderer {
         if (!(fact instanceof TypeFact.Typed t) || !(t.type() instanceof SqlType.Scalar s)) {
             throw new DialectCapability(what + " of no known type reached Deephaven, whose groups are typed");
         }
-        return switch (scalarTypeName(s)) {
-            case "int", "long", "double" -> fn;
-            default -> fn + "Obj";
+        // each scalar by name, no default (main's merge, 2026-12-10, as typedNull)
+        return switch (s) {
+            case INTEGER, BIGINT, DOUBLE -> fn;
+            case BOOLEAN, VARCHAR, DATE, TIMESTAMP, TIME -> fn + "Obj";
+            case HUGEINT, TIMESTAMPTZ, JSON, TEMPORAL_TEXT, DECIMAL_TEXT -> throw new DialectCapability(
+                    what + " of type " + s + " reached Deephaven: no column holds it yet");
         };
     }
 
@@ -862,6 +865,10 @@ public final class Deephaven extends AnsiSqlRenderer {
             case TAN -> function(writer, "tan", a);
             case ASIN -> function(writer, "asin", a);
             case ACOS -> function(writer, "acos", a);
+            // main's merge (2026-12-10): the lowering guards acos's and asin's domain with a raise, then writes these
+            // (DuckDb's arms, the same library functions this dialect wrote before)
+            case ACOS_IN_DOMAIN -> function(writer, "acos", a);
+            case ASIN_IN_DOMAIN -> function(writer, "asin", a);
             case ATAN -> function(writer, "atan", a);
             // in doubles when it is a double's, or when its values are a BigDecimal and a double (bigDecimal says why)
             case COALESCE -> a.stream().anyMatch(Deephaven::bigDecimal)
@@ -886,6 +893,9 @@ public final class Deephaven extends AnsiSqlRenderer {
             case UPPER -> stringMethod(writer, c, "toUpperCase");
             case LOWER -> stringMethod(writer, c, "toLowerCase");
             case LENGTH -> stringMethod(writer, c, "length");
+            // main's one numeric rule (census J20; main's merge, 2026-12-10): the string's full match of
+            // SqlFn.NUMERIC_TEXT, by String's own matches (DH33); until the merge, legend-engine's loose lower = upper
+            case IS_NUMERIC -> isNumeric(writer, c);
             // dates and times (docs/DEEPHAVEN_TRADER_DEMOS_2026_10_24.md DH29): each read in UTC
             case TIME_BUCKET -> timeBucket(writer, a);
             case EXTRACT -> extract(writer, a);
@@ -918,7 +928,7 @@ public final class Deephaven extends AnsiSqlRenderer {
                  STRFTIME, STRPTIME, PARSE_DATE, LIST_REVERSE, TYPEOF, ROUND_HALF_UP, TO_VARIANT,
                  BOOL_TO_TEXT, VARIANT_ELEMENTS, VARIANT_GET,
                  // main's merge (2026-12-10): main's new functions, none shaped for Deephaven yet
-                 CAST_INT, CAST_FLOAT, CONCAT_WS, ACOS_IN_DOMAIN, ASIN_IN_DOMAIN, IS_NUMERIC, SUBSTRING_AS_GIVEN,
+                 CAST_INT, CAST_FLOAT, CONCAT_WS, SUBSTRING_AS_GIVEN,
                  SAME_IN_ORDER, SAME_IN_ANY_ORDER, ROUND_RAW, DECIMAL_RAW, FLOAT_FULL_TEXT,
                  JSON_TYPE, JSON_ARRAY_LENGTH, JSON_PRETTY, LIST_AT ->
                     throw new DialectCapability("function " + c.fn() + " reached Deephaven: no shape yet");
@@ -1067,8 +1077,10 @@ public final class Deephaven extends AnsiSqlRenderer {
     private SqlWriter substring(SqlWriter writer, SqlExpr.Call c) {
         List<SqlExpr> a = c.args();
         SqlExpr s = a.get(0);
-        if (!(a.get(1) instanceof SqlExpr.IntLit from)
-                || a.size() > 2 && !(a.get(2) instanceof SqlExpr.IntLit length && length.value() >= 0)) {
+        // a negative literal length (main's lowering writes one where Pure's end is before its start, behind a guard
+        // that raises first: main's merge, 2026-12-10) fails when it runs, Java's substring refusing an end before its
+        // start as SQL's substring error does, never when it is planned
+        if (!(a.get(1) instanceof SqlExpr.IntLit from) || a.size() > 2 && !(a.get(2) instanceof SqlExpr.IntLit)) {
             throw new DialectCapability("a substring at a computed place reached Deephaven: no shape yet");
         }
         long begin = Math.max(from.value(), 1) - 1;
@@ -1108,6 +1120,19 @@ public final class Deephaven extends AnsiSqlRenderer {
             return writer.expr(s, 0).append("." + method + "())");
         }
         return writer.expr(s, 0).append("." + method + "()");
+    }
+
+    /** {@link SqlFn#IS_NUMERIC}: the string's full match of {@link SqlFn#NUMERIC_TEXT} (a Java regular expression as
+     *  written), a null string's answer the Boolean null (the function's answer is a Boolean by its contract; main's
+     *  lowering writes the call with no type of its own). */
+    private SqlWriter isNumeric(SqlWriter writer, SqlExpr.Call c) {
+        SqlExpr s = c.args().get(0);
+        String match = ".matches(" + stringLiteral(SqlFn.NUMERIC_TEXT) + ")";
+        if (nullable(s)) {
+            writer.append("(isNull(").expr(s, 0).append(") ? NULL_BOOLEAN : ");
+            return writer.expr(s, 0).append(match + ")");
+        }
+        return writer.expr(s, 0).append(match);
     }
 
     // ==================================================================
@@ -1510,7 +1535,7 @@ public final class Deephaven extends AnsiSqlRenderer {
     private SqlWriter raiseText(SqlWriter writer, SqlExpr message, int parentPrec) {
         if (message instanceof SqlExpr.StringLit s && !s.value().isEmpty()
                 && s.value().charAt(0) == com.legend.sql.RaiseKind.MARK) {
-            return writer.append("((char) " + (int) com.legend.sql.RaiseKind.MARK + " + "
+            return writer.append("(" + stringLiteral("") + " + (char) " + (int) com.legend.sql.RaiseKind.MARK + " + "
                     + stringLiteral(s.value().substring(1)) + ")");
         }
         return writer.expr(message, parentPrec);

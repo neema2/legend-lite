@@ -53,7 +53,7 @@ jobs:
       - name: the pins' hash
         id: pins
         run: |
-          echo "key=bazel-repo-linux=${{ hashFiles('MODULE.bazel', 'MODULE.bazel.lock', 'maven_*_install.json', '.bazelversion', '**/pnpm-lock.yaml', 'tools/python/requirements_lock.txt', 'tools/deps/jars*.bzl', 'tools/browser/extensions.bzl', 'tools/clickhouse/*.bzl', 'tools/mariadb/*.bzl', 'tools/mongodb/*.bzl', 'tools/mysql/*.bzl', 'tools/postgres/*.bzl', 'tools/trino/*.bzl') }}" >> "$GITHUB_OUTPUT"
+          echo "key=bazel-repo-linux=${{ hashFiles('MODULE.bazel', 'MODULE.bazel.lock', 'maven_*_install.json', '.bazelversion', '**/pnpm-lock.yaml', 'tools/python/requirements_lock.txt', 'tools/deps/jars*.bzl', 'tools/browser/extensions.bzl', 'tools/clickhouse/*.bzl', 'tools/deephaven/*.bzl', 'tools/mariadb/*.bzl', 'tools/mongodb/*.bzl', 'tools/mysql/*.bzl', 'tools/postgres/*.bzl', 'tools/trino/*.bzl') }}" >> "$GITHUB_OUTPUT"
       # the downloads the product job saved (gates-run.yml says what is in it and why); restored, never saved here
       - name: Bazel downloads, keyed by the pins
         uses: actions/cache/restore@v4

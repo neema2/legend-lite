@@ -407,7 +407,7 @@ class DeephavenDialectTest {
         // Pure's substring: a zero-based start and an end, as main's lowering writes it for every database (main's
         // merge, 2026-12-10: until then this dialect read the start as one-based, so 'USD'->substring(1, 3) was 'USD',
         // not Pure's 'SD'); an end past the string raises its site's token, each index held to the string's length
-        String raise = "parseLong((`` + (char) 31 + (((char) 28 + `LG#1`)) + (char) 31))";
+        String raise = "parseLong((`` + (char) 31 + ((`` + (char) 28 + `LG#1`)) + (char) 31))";
         formulaOver(instrument, "iid", "$x.ccy->substring(1, 3)", "((3L > t0__ccy.length()) ? (`` + " + raise + ") :"
                 + " t0__ccy.substring((t0__ccy.length() < 1 ? t0__ccy.length() : 1), (t0__ccy.length() < 3 ?"
                 + " t0__ccy.length() : 3)))");
@@ -422,6 +422,27 @@ class DeephavenDialectTest {
                         + " 1))))");
         // contains is a place past 0
         formulaOver(instrument, "iid", "$x.ccy->contains('U')", "((t0__ccy.indexOf(`U`) + 1) > 0L)");
+    }
+
+    @Test
+    void mainsDomainGuardsAndNumericTestAreWrittenNotRefused() {
+        // main's merge (2026-12-10): the lowering writes acos and asin in their domain behind a raise, and isNumeric as
+        // its one rule; each refused here until the audit found it (they answered before the merge)
+        String instrument = "#>{risk::Ref.instrument}#";
+        String token = "(`` + (char) 31 + ((`` + (char) 28 + `LG#1`)) + (char) 31)";
+        formulaOver(P, "pid", "$x.sz->acos()", "((abs(t0__sz) > 1L) ? ((double) parseLong(" + token + ")) :"
+                + " acos(t0__sz))");
+        formulaOver(P, "pid", "$x.sz->asin()", "((abs(t0__sz) > 1L) ? ((double) parseLong(" + token + ")) :"
+                + " asin(t0__sz))");
+        String numeric = ".matches(`[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?`)";
+        formulaOver(instrument, "iid", "meta::legend::lite::isNumeric($x.ccy)", "t0__ccy" + numeric);
+        formulaOver(instrument, "iid", "meta::legend::lite::isNumeric($x.sector->toOne())",
+                "(isNull(t0__sector) ? NULL_BOOLEAN : t0__sector" + numeric + ")");
+        // an end before the start: the guard raises when it runs; the substring behind it (an end before its start,
+        // which Java's substring refuses when it runs) is planned, never refused
+        formulaOver(instrument, "iid", "$x.ccy->substring(3, 1)", "(((1L > t0__ccy.length()) || (1L < 3L)) ? (`` +"
+                + " parseLong(" + token + ")) : t0__ccy.substring((t0__ccy.length() < 3 ? t0__ccy.length() : 3),"
+                + " (t0__ccy.length() < 1 ? t0__ccy.length() : 1)))");
     }
 
     @Test
@@ -528,7 +549,7 @@ class DeephavenDialectTest {
         // could not read -- of the CASE's type: a whole number here, a float for a division. The text is main's site
         // token (main's merge, 2026-12-10: U+001C, which a formula's string cannot hold, as a char, then LG#<n>); the
         // plan's site says what it means, the value it was raised for no longer in it
-        String token = "(`` + (char) 31 + (((char) 28 + `LG#1`)) + (char) 31)";
+        String token = "(`` + (char) 31 + ((`` + (char) 28 + `LG#1`)) + (char) 31)";
         formulaOver(P, "pid", "$x.pid->rem($x.pid)", "((pid == 0L) ? parseLong(" + token + ") : (pid % pid))");
         formulaOver(P, "pid", "$x.pid / ($x.pid - 3)", "(((pid - 3L) == 0L) ? ((double) parseLong(" + token + "))"
                 + " : (pid / (pid - 3L)))");
@@ -541,7 +562,7 @@ class DeephavenDialectTest {
     void aWholeNumberQuotientIsTheLibrarysFlooredDivisionOfAnExactMultiple() {
         // cut toward zero: the dividend less its remainder is a multiple of the divisor, whose floor is the quotient
         formulaOver(P, "pid", "meta::legend::lite::quotient($x.pid, 7)",
-                "((7L == 0L) ? parseLong((`` + (char) 31 + (((char) 28 + `LG#1`)) + (char) 31)) : (floorDiv(pid - (pid % 7L),"
+                "((7L == 0L) ? parseLong((`` + (char) 31 + ((`` + (char) 28 + `LG#1`)) + (char) 31)) : (floorDiv(pid - (pid % 7L),"
                         + " 7L)))");
     }
 

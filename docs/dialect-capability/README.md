@@ -49,7 +49,7 @@ input).
 | MariaDb ([functions](functions.md#mariadb), [aggregates](aggregates.md#mariadb)) | MariaDB | 55 | 156 | 9 | 18 | 47 |
 | MySql ([functions](functions.md#mysql), [aggregates](aggregates.md#mysql)) | MySQL | 55 | 156 | 9 | 18 | 47 |
 | MongoDb ([functions](functions.md#mongodb), [aggregates](aggregates.md#mongodb)) | MongoDB | 0 | 205 | 15 | 18 | 205 |
-| Deephaven ([functions](functions.md#deephaven), [aggregates](aggregates.md#deephaven)) | Deephaven | 1 | 66 | 145 | 26 | 67 |
+| Deephaven ([functions](functions.md#deephaven), [aggregates](aggregates.md#deephaven)) | Deephaven | 1 | 69 | 142 | 26 | 70 |
 
 ## Functions
 
@@ -116,8 +116,8 @@ input).
 | `SINH` | S | S | S | S | S | S | S | S | S | E | E | E· | R |
 | `COSH` | S | S | S | S | S | S | S | S | S | E | E | E· | R |
 | `TANH` | S | S | S | S | S | S | S | E | S | E | E | E· | R |
-| `ACOS_IN_DOMAIN` | E· | E· | S· | S· | S· | S· | S· | S· | S· | S· | S· | E· | R |
-| `ASIN_IN_DOMAIN` | E· | E· | S· | S· | S· | S· | S· | S· | S· | S· | S· | E· | R |
+| `ACOS_IN_DOMAIN` | E· | E· | S· | S· | S· | S· | S· | S· | S· | S· | S· | E· | E· |
+| `ASIN_IN_DOMAIN` | E· | E· | S· | S· | S· | S· | S· | S· | S· | S· | S· | E· | E· |
 | `CEILING` | E | E | E | E | E | E | E | E | E | E | E | E· | E· |
 | `FLOOR` | E | E | E | E | E | E | E | E | E | E | E | E· | E· |
 | `ROUND` | E | E | E | E | E | E | E | E | E | E | E | E· | E· |
@@ -133,7 +133,7 @@ input).
 | `REGEXP_EXTRACT_ALL` | S | E | E | E | E | E | S | E | E | E | E | E· | R |
 | `REGEXP_REPLACE` | E | E | E | E | E | E | S | E | E | E | E | E· | R |
 | `REGEXP_FULL_MATCH` | E | E | E | E | E | E | S | E | E | E | E | E· | R |
-| `IS_NUMERIC` | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | R |
+| `IS_NUMERIC` | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· |
 | `MAP_FROM_LISTS` | S | E | E | S | E | S | S | S | E | E | E | E· | R |
 | `MAP_FROM_ENTRIES` | S | E | E | S | E | S | S | E | E | E | E | E· | R |
 | `MAP_EMPTY` | R | E | S | S | E | S | E | S | S | S | S | E· | R |

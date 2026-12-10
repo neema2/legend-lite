@@ -2534,8 +2534,8 @@ Database types planned with it: Deephaven.
 | `SINH` | refused | `function reached Deephaven: no shape yet` |  | 0 |
 | `COSH` | refused | `function reached Deephaven: no shape yet` |  | 0 |
 | `TANH` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `ACOS_IN_DOMAIN` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `ASIN_IN_DOMAIN` | refused | `function reached Deephaven: no shape yet` |  | 0 |
+| `ACOS_IN_DOMAIN` | emulated | `function: acos` |  | 0 |
+| `ASIN_IN_DOMAIN` | emulated | `function: asin` |  | 0 |
 | `CEILING` | emulated | `function: ceil` |  | 0 |
 | `FLOOR` | emulated | `function: floor` |  | 0 |
 | `ROUND` | emulated | `round` |  | 0 |
@@ -2551,7 +2551,7 @@ Database types planned with it: Deephaven.
 | `REGEXP_EXTRACT_ALL` | refused | `function reached Deephaven: no shape yet` |  | 0 |
 | `REGEXP_REPLACE` | refused | `function reached Deephaven: no shape yet` |  | 0 |
 | `REGEXP_FULL_MATCH` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `IS_NUMERIC` | refused | `function reached Deephaven: no shape yet` |  | 0 |
+| `IS_NUMERIC` | emulated | `isNumeric` |  | 0 |
 | `MAP_FROM_LISTS` | refused | `function reached Deephaven: no shape yet` |  | 0 |
 | `MAP_FROM_ENTRIES` | refused | `function reached Deephaven: no shape yet` |  | 0 |
 | `MAP_EMPTY` | refused | `function reached Deephaven: no shape yet` |  | 0 |

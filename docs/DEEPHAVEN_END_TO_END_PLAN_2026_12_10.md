@@ -317,6 +317,17 @@ Today, the two DataCube server tests (`deephaven_test`, `deephaven_cube_test`) s
    Before the merge, the Deephaven formula read the start as one-based, so `'USD'->substring(1, 3)` was `'USD'`
    where Pure says `'SD'`. `main`'s lowering fixed this for every database. The `deephaven_test` lane's substring case
    holds hard-coded rows, now Pure's (checked by running the same `String` methods in Java; no server run yet).
+4. **`isNumeric` on Deephaven** follows `main`'s one rule (your ruling of 2026-11-17, register S370): a full match of
+   a number's text, written with Java's `String.matches`. Before the merge it was legend-engine's loose test (the
+   lower case equals the upper case, so `"!!"` was numeric). `acos` and `asin` answer as before, and now raise outside
+   -1 to 1, as on every database. The merge first refused all three on Deephaven; the independent audit found it.
+
+To confirm, beside the answers above:
+- **Bundle budgets** rose by about 11 KB each (the line's own code above `main`'s page). Your sign-off of 2026-10-25
+  covered that day's screens, not this total.
+- **A guard's list grew without your word:** `SystemOneEditionFinishLineTest` now pins the six `embedded.deephaven.*`
+  settings of the Deephaven test server. That guard's list grows only on your word. They are a test fixture's
+  settings, like the ClickHouse and Postgres servers' beside them, not a switch on who is asking.
 
 ### D13. Materialized views, data products served, the lake: kept in the ruled order
 

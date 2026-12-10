@@ -570,7 +570,7 @@ function startup(bundle = join(DEMO, 'bundle.js'), outputs: ReadonlyMap<string, 
  *  440,400 -> 440,700 (2026-11-23, item 3 of the compatibility program, the user's word that day: "Raise budget"; PR #132's
  *  CI at 581a93cb red on all three OSes: the generated raise table's three in-body assert kinds, ASSERT_TRUE, ASSERT_FALSE
  *  and ASSERT_NOT_EMPTY, worded by the one catalog, S6). Measured 440,594 on Linux; the same Windows headroom as before.
- *  440,700 -> 452,100 (2026-12-10, main 8348b1f9 merged into the Deephaven line, within the user's sign-off, D9: main's
+ *  440,700 -> 452,100 (2026-12-10, main 8348b1f9 merged into the Deephaven line (the user's sign-off of 2026-10-25, docs/DEEPHAVEN_TRADER_DEMOS_2026_10_24.md's D9, covered that day's screens only; this total awaits the user's word, docs/DEEPHAVEN_END_TO_END_PLAN_2026_12_10.md D12): main's
  *  page, 440,594 at its last measure, and the line's own above it -- the desk's screens, the live engine, the Deephaven
  *  runtime and the ingest plans' client, +11,312 as at the last merge). Measured 451,906 on Linux. */
 const BUDGET = 452_100;
@@ -816,7 +816,7 @@ const BUDGET = 452_100;
  *  425,650 -> 425,800 (2026-11-17, the user's word typed in D's session, 2026-11-17: "raise the three datacube bundle budgets to 438,250 / 425,800 / 454,150"; re-measured on d-stage b27bfa1a7, as the grid's note).
  *  Measured 425,750 on Linux.
  *  425,800 -> 426,250 (2026-11-17 ~22:58, the user's word relayed by the orchestrator: "Datacube is also okay to raise"; the host train -- lite API v1's protocol, error shape and routes client, the plain-type plan v57 and its run-time parameters). Measured 426,192 on Linux.
- *  426,250 -> 435,300 (2026-12-10, main 8348b1f9 merged into the Deephaven line, within the user's sign-off, D9: main's
+ *  426,250 -> 435,300 (2026-12-10, main 8348b1f9 merged into the Deephaven line (the user's sign-off of 2026-10-25, docs/DEEPHAVEN_TRADER_DEMOS_2026_10_24.md's D9, covered that day's screens only; this total awaits the user's word, docs/DEEPHAVEN_END_TO_END_PLAN_2026_12_10.md D12): main's
  *  page and the line's own above it -- the desk's screens, the live engine, the Deephaven runtime and the ingest
  *  plans' client, about +8,900 as at the last merge). Measured 435,105 on Linux. */
 const ENGINE_BUDGET = 435_300;
@@ -1374,7 +1374,7 @@ const EXAMPLE_BUDGET = 4_000;
  *  454,100 -> 454,150 (2026-11-17, the user's word typed in D's session, 2026-11-17: "raise the three datacube bundle budgets to 438,250 / 425,800 / 454,150"; re-measured on d-stage b27bfa1a7, as the grid's note).
  *  Measured 454,117 on Linux.
  *  454,150 -> 454,600 (2026-11-17 ~22:58, the user's word relayed by the orchestrator: "Datacube is also okay to raise"; the host train -- lite API v1's protocol, error shape and routes client, the plain-type plan v57 and its run-time parameters). Measured 454,563 on Linux.
- *  454,600 -> 464,400 (2026-12-10, main 8348b1f9 merged into the Deephaven line, within the user's sign-off, D9: main's
+ *  454,600 -> 464,400 (2026-12-10, main 8348b1f9 merged into the Deephaven line (the user's sign-off of 2026-10-25, docs/DEEPHAVEN_TRADER_DEMOS_2026_10_24.md's D9, covered that day's screens only; this total awaits the user's word, docs/DEEPHAVEN_END_TO_END_PLAN_2026_12_10.md D12): main's
  *  page and the line's own above it -- the desk's screens, the live engine, the Deephaven runtime and the ingest
  *  plans' client, about +9,600 as at the last merge). Measured 464,160 on Linux. */
 const WIDGET_BUDGET = 464_400;

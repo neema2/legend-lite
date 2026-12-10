@@ -2919,8 +2919,8 @@ Deephaven	Deephaven	call	ATAN2	refused	function reached Deephaven: no shape yet	
 Deephaven	Deephaven	call	SINH	refused	function reached Deephaven: no shape yet		0
 Deephaven	Deephaven	call	COSH	refused	function reached Deephaven: no shape yet		0
 Deephaven	Deephaven	call	TANH	refused	function reached Deephaven: no shape yet		0
-Deephaven	Deephaven	call	ACOS_IN_DOMAIN	refused	function reached Deephaven: no shape yet		0
-Deephaven	Deephaven	call	ASIN_IN_DOMAIN	refused	function reached Deephaven: no shape yet		0
+Deephaven	Deephaven	call	ACOS_IN_DOMAIN	emulated	function: acos		0
+Deephaven	Deephaven	call	ASIN_IN_DOMAIN	emulated	function: asin		0
 Deephaven	Deephaven	call	CEILING	emulated	function: ceil		0
 Deephaven	Deephaven	call	FLOOR	emulated	function: floor		0
 Deephaven	Deephaven	call	ROUND	emulated	round		0
@@ -2936,7 +2936,7 @@ Deephaven	Deephaven	call	REGEXP_EXTRACT	refused	function reached Deephaven: no s
 Deephaven	Deephaven	call	REGEXP_EXTRACT_ALL	refused	function reached Deephaven: no shape yet		0
 Deephaven	Deephaven	call	REGEXP_REPLACE	refused	function reached Deephaven: no shape yet		0
 Deephaven	Deephaven	call	REGEXP_FULL_MATCH	refused	function reached Deephaven: no shape yet		0
-Deephaven	Deephaven	call	IS_NUMERIC	refused	function reached Deephaven: no shape yet		0
+Deephaven	Deephaven	call	IS_NUMERIC	emulated	isNumeric		0
 Deephaven	Deephaven	call	MAP_FROM_LISTS	refused	function reached Deephaven: no shape yet		0
 Deephaven	Deephaven	call	MAP_FROM_ENTRIES	refused	function reached Deephaven: no shape yet		0
 Deephaven	Deephaven	call	MAP_EMPTY	refused	function reached Deephaven: no shape yet		0
