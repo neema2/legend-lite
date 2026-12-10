@@ -3,6 +3,7 @@
 repositories made by each test."""
 
 import os
+import pathlib
 import shutil
 import subprocess
 import tempfile
@@ -149,6 +150,19 @@ class Judge(unittest.TestCase):
         self.assertFalse(gate.signed_off('**Signed off:** the user, 2026-12-10\n\n"words in another paragraph"'))
 
 
+def _merge_tree_can_revert():
+    """git 2.40 or later: `merge-tree --write-tree --merge-base`, which exact_revert runs. audit.yml runs on Linux, whose
+    git has it; a test's PATH under Bazel's strict action env can find an older one (macOS's /usr/bin/git, Xcode 16's
+    2.39.5: the round-4 audit of #205), where these tests cannot say anything about the gate."""
+    try:
+        out = subprocess.run(["git", "version"], capture_output=True, text=True, check=True).stdout
+        major, minor = (int(x) for x in out.split()[2].split(".")[:2])
+        return (major, minor) >= (2, 40)
+    except (OSError, subprocess.CalledProcessError, ValueError, IndexError):
+        return False
+
+
+@unittest.skipUnless(_merge_tree_can_revert(), "git older than 2.40: no merge-tree --merge-base, which the gate needs")
 class RevertsByContent(unittest.TestCase):
     """exact_revert and the gate's revert path over real git repositories: an "origin" holding main and the PR's ref
     (refs/pull/5/head), and a shallow clone of it, as audit.yml's checkout is."""
@@ -218,7 +232,7 @@ class RevertsByContent(unittest.TestCase):
 
     def clone(self):
         work = os.path.join(self.tmp, "work")
-        self.git(self.tmp, "clone", "-q", "--depth", "1", "--no-local", "file://" + self.origin, work)
+        self.git(self.tmp, "clone", "-q", "--depth", "1", "--no-local", pathlib.Path(self.origin).as_uri(), work)
         return gate.Git(work)
 
     def judge(self, head):

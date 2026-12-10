@@ -32,8 +32,8 @@ WHOLE = ("macos", "windows", "linux-arm")
 GATE = ".github/workflows/gate.yml"
 
 
-# Markdown whose text a test reads: an edit to one is tested. The list is tools/ci/tiers.py's (a hand list: a second such
-# file is tested only once it is named there; markdown_inputs_test's blind spot is its own follow-up)
+# Markdown whose text a test reads: an edit to one is tested. The list is tools/ci/tiers.py's (a hand list: a second
+# such file is tested only once it is named there; markdown_inputs_test's blind spot is its own follow-up)
 READ_BY_TESTS = tiers.READ_BY_TESTS
 # a file the change adds or edits; a deleted or renamed one may be named by a BUILD rule (the audit of #205, S3)
 EDITS = ("added", "modified", "changed")

@@ -7,7 +7,7 @@
 # It runs on a push to a PR (this repository's: a fork's push gets a read-only token, so a fork's status is set by the
 # comment that carries its record, a comment's run being this repository's), on a comment made, edited or deleted, and
 # on a merge-queue entry. It reads the PR through the API; for a PR whose commits name a reverted commit, it also
-# fetches the history (no file contents) with anonymous git, which works because this repository is public: were it
+# fetches the history (git's merge then reads only the few files it needs) with anonymous git, which works because this repository is public: were it
 # private, the fetch would fail and the PR's record would decide. The script that judges is the checked-out ref's: on a
 # comment, main's; on a push or a review of a PR of this repository, the PR's own (its change is audited with it).
 name: audit

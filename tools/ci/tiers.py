@@ -20,7 +20,9 @@ docs/decisions/merge-flow-2026-12-10.md, section 4, whose table this is).
 - tier 1 (high): every other path that is not a document (data under `docs/` included: tests read some of it);
 - tier 0 (medium): every other document. A document is Markdown, or the root's `progress*.txt`.
 
-The classes are classes: a new file in one is in its tier with no edit here. What `AGENTS.md` names and what
+The classes are a FLOOR (the merge flow's "Amended (2026-12-10): the tier table is a floor"): what can be read
+mechanically. A guard known only by reading it is the auditor's to raise. A new file in a class is in its tier with no
+edit here, but READ_BY_TESTS, a hand list. What `AGENTS.md` names and what
 `shrink_only.py` watches are read from the files the PR would land (a file, never a folder: `AGENTS.md` names `docs/`
 and `docs/records/` as places, not as rules). The audit of #205 (2026-12-10, M1) found the name pattern alone left
 twelve ArchUnit tests and the ratchet lists at tier 1, and `docs/refusal-allowlist.tsv` at tier 0.
