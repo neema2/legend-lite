@@ -1,0 +1,52 @@
+# Worker B, DataCube's measures: items B1 and B2
+
+**Your branch:** `claude/heavy-b-datacube`. **Your items** (the brief's section 4, "B. DataCube"; read them there in full):
+
+- **B1, `//datacube:timeseries_sql_measure`** (a `js_test`, `datacube/BUILD.bazel:1098`) and **B2, `//datacube:ts_examples_measure`** (`datacube/BUILD.bazel:1119`). Both are measurements by their own comments: the SQL a timeseries tile plans to and DuckDB's time to run it; real #TS examples over the markets project, on DuckDB-WASM.
+- **What fails** (jobs 148831336496 and 148831336529): every case of both (12 in the first) with `Error: DuckDB's connection was sent a statement outside a run: a statement is sent by a run (inRun, G4)`.
+- **First reading (verify):** goal G4's run-time proof (`RunScope`: exec runs only the plan's statements) refuses a statement this harness sends directly, outside a planned run: a setup, a load, or a timing statement.
+- **To find:** which statement, from which file; the commit that put the guard on this path (and whether these measures ever ran green after it); the mechanism.
+- **The fix is almost certainly the harness going through a run. Never weaken the guard: G4 is a goal of record** (`docs/GOALS_OF_RECORD_2026_11_07.md`). Data enters a database through a load and only a load (`docs/DATA_IN_THE_PLAN_2026_11_09.md`): if the stray statement is a load, it goes through the plan's load; if it is a timing or setup statement, find how the product's own callers do it.
+
+These are JavaScript tests (DuckDB-WASM in Node): read `docs/CLOUD_SESSIONS.md`'s notes on DuckDB in a Node test. Both items likely have one cause: one report may cover both.
+
+## Who you are
+
+You are a worker of the heavy-failures program, started by the orchestrator session `session_0195rQEnXwDHNqJoHBJgXKmP` ("Heavy failures orchestration"). The user approved five workers on 2026-12-10 and wants every failure fixed within the next few hours: speed matters, but the root cause still comes first. The user, 2026-12-10: "don't worry about cloud or token cost for now".
+
+## Read first
+
+1. `AGENTS.md`, and the rulings it links for your area (at least `docs/decisions/dev-loop-and-landing-2026-12-09.md`).
+2. The brief, whole: `git fetch origin claude/heavy-failures-brief && git show origin/claude/heavy-failures-brief:docs/records/heavy-failures-2026-12-10/ORCHESTRATE.md`. Sections 1, 2, 3 (the report format), 6 and 7 bind you; your items are in section 4. Every reading in it is a hypothesis, never a conclusion.
+3. `docs/CLOUD_SESSIONS.md`. Set up Bazel at once: `tools/cloud-distdir.sh <your targets>`, then `tools/cloud-maven-distdir.sh <your targets>`. There is no remote-cache key in a session, so the first build is cold: start it in the background as soon as you can and read while it builds.
+
+## How you work
+
+- **Root cause first, proven.** Reproduce with the narrowest runner (the target alone, `--test_filter`, `bazel run //spec:corpus_one -- <duckdb|h2> <test fqn>`). Find the breaking commit where one exists (`git bisect run` with the narrow command; old CI runs' logs can narrow the range before you build anything). Explain the mechanism.
+- **Report each item to the orchestrator as soon as its cause is proven**, with `send_message` to `session_0195rQEnXwDHNqJoHBJgXKmP`, in the brief's format: 1. root cause in one paragraph; 2. evidence (the commands run, their output, the breaking commit); 3. the proposed fix; 4. what moves (tests whose answers change, baselines, register rows); 5. what needs the user's ruling. Then go on to your next item.
+- **Do not start an item's fix until the orchestrator sends you "go" for it** (each report goes to the user first). If you run out of items to investigate while waiting, say so in a message and wait.
+- **Never move a baseline** (a golden, a roster, a ledger, a census pin, the reference lane's file) without its cause; a re-record carries a dated note naming the cause and the commit.
+- **Do not edit** `tools/ci/**`, `.github/workflows/**`, `.bazelrc`, `tools/ci/nightly_known_red.txt`, or the lane suites in `gates/BUILD.bazel`, and add no tags to tests. A CI problem found in passing goes in your report; do not fix it. When a fix lands, say in the PR and the report which known-red entries can come off: you never take them off.
+- **One Bazel server in your container.** Subagents may read and research, never run a second Bazel. Long runs in the background. A heavy test `Killed`: rerun it alone with `--jobs=3 --local_test_jobs=2`. Postgres-backed tests: through a copy of `tools/postgres/as_unprivileged.sh` placed outside the workspace, given to `--run_under` (`docs/CLOUD_SESSIONS.md`).
+- **Judge by Bazel's own exit code**, running the target directly; never by a night's green.
+- **Your branch** is named below; push only there. Open a DRAFT pull request (`gh api` REST, mirror `.github/pull_request_template.md`) at the first commit worth checking: committing your first root-cause report as `docs/records/heavy-failures-2026-12-10/<item>-root-cause.md` is a fine first commit. Keep the PR description current with your reports. Ready-for-review, merging and anything on `main` are the user's word only. Never push to the PR while its CI runs, unless the push fixes that run's failure.
+- **An independent audit per fix step** (a subagent given the diff and the rules, never your conclusion), its fixes in the next commit.
+- **Every test whose answer moves, and every new difference from legend-engine**, goes in your report with its register row.
+
+## Throwaway CI (the user, 2026-12-10)
+
+"You should be able to run throw away CI specifically for platform or job that you want to run only - from a branch we have like 500 slots so feel free to iterate quickly on just the jobs you need to run". Dispatch from your own branch (the session's token may dispatch; checked):
+
+```
+gh api -X POST repos/neems2/legend-lite/actions/workflows/gate.yml/dispatches -f ref=<your branch> \
+  -f 'inputs[gates]=<lanes>' -f 'inputs[platforms]=<platform>'
+```
+
+- `gate.yml`: `gates` is a comma-separated list of lanes of `gates/BUILD.bazel` (product, core, checks, corpus_duckdb, corpus_h2, pct_duckdb, pct_h2, pct_postgres, pct_channel_b, edge_net, parser_equivalence, stress, warehouse, datacube, ui, sdlc); `platforms` is linux, linux-arm, macos, windows or all.
+- `nightly.yml` as a TRIAL, never with `night` on: `-f 'inputs[platforms]=linux'` runs Linux's lanes and the heavy extra lanes (`nightly_corpora`, `nightly_reports`, `nightly_pct`, `nightly_servers`, ...); also linux-arm, cloud, and the rest. A trial tells nobody and is red by design on what it skipped: read your own target's result in its job's log.
+- Find your run: `gh api 'repos/neems2/legend-lite/actions/runs?branch=<your branch>&per_page=10'`. Read a job's log with `gh api repos/neems2/legend-lite/actions/jobs/<id>/logs` (strip the timestamp column); a test's output starts at `==================== Test output for //<target>:`.
+- PR labels stay one-shot (the dev-loop ruling): iterate with dispatches, not labels.
+
+## Talking to the orchestrator
+
+Messages from the orchestrator arrive as turns from `session_0195rQEnXwDHNqJoHBJgXKmP`. Send it: each report; a short note when you are blocked or waiting; the draft PR's number when you open it; and "fix ready" with the PR's state when a fix is pushed and its CI is green.
