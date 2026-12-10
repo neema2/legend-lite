@@ -161,7 +161,8 @@ for (const q of QUERIES) {
     const extra = (c: string): number => ((counts.get(c) ?? 1) - 1) * c.length;
     for (const c of counts.keys()) if (extra(c) > extra(top)) top = c;
     const copies = counts.get(top) ?? 0;
-    // the test's own sends, framed once outside the timed runs (a Proxy made per run would be timed with it)
+    // the test's own sends, each in a run of its own (asTest): the Proxy is made once, here, so none is made inside a
+    // timed run; each own.execute still opens its run (inRun) inside t0..t1, as the grid's query does (runner.ts)
     const own = asTest(engine);
     await own.execute(plan, 0);
     const times: number[] = [];

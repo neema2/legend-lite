@@ -1,8 +1,9 @@
 # B1 and B2, DataCube's timeseries measures: the root cause (worker B, 2026-12-10)
 
-Items B1 `//datacube:timeseries_sql_measure` and B2 `//datacube:ts_examples_measure` of the heavy-failures program
-(`docs/records/heavy-failures-2026-12-10/ORCHESTRATE.md` on `claude/heavy-failures-brief`, section 4 B). One cause
-for both.
+Items B1 `//datacube:timeseries_sql_measure` and B2 `//datacube:ts_examples_measure` of the heavy-failures program of
+2026-12-10 (its brief was kept on a scratch branch; what it asked of these two is restated here: every case of both
+failed with `Error: DuckDB's connection was sent a statement outside a run: a statement is sent by a run (inRun, G4)`,
+in CI jobs 148831336496 and 148831336529). One cause for both.
 
 ## 1. Root cause
 
@@ -14,10 +15,10 @@ run-time witness). The same commit framed every test's own sends with `asTest(en
 full Node suite (255 tests)". The two measures are `manual` (in `//gates:heavy`, never in a per-push lane), so that
 suite did not include them and they were not converted. Each still sends the test's own statements on the bare engine:
 
-- `datacube/test/timeseries-sql.measure.ts:163` (and `:167`): `engine.execute(plan, 0)`, the timed run of each
-  query's plan. All 12 cases fail there.
+- `datacube/test/timeseries-sql.measure.ts:163` (and `:167`; lines as before the fix): `engine.execute(plan, 0)`,
+  the untimed warm-up and then the timed runs of each query's plan. All 12 cases fail there.
 - `datacube/test/ts-examples.measure.ts:112`: `engine.run(sql, 0)` for the project database's `open` and `use`
-  statements, in `before`, so its one case fails; `:150`'s `engine.execute` would be next.
+  statements, in `before`, so its one case fails; `:143`'s `engine.execute` would be next (lines as before the fix).
 
 Neither file has changed since `2b15ec3af` (2026-11-13), before the guard. Nothing about the product is wrong: the
 product's own path (`runner.ts`, `doors.ts`, `upload.ts`, `runLoad`) is framed, and the measures' `ingestFile` and
@@ -62,3 +63,17 @@ guard (`run-frame.ts`, `duckdb.ts`) is untouched. The planner's calls stay outsi
 Nothing beyond the merge. One CI observation for the user (not fixed here): a `manual` test is in no per-push lane, so
 a change that tightens a shared rule ("the full Node suite green") can leave a manual one red until a heavy run; these
 two went red on 2026-11-15 and were first listed on 2026-12-08.
+
+## 6. After the landing (2026-12-10, #180 merged as `54289803`)
+
+- The fix landed with one more commit, `c13a8e7d0`: the audit's nit, taken on the orchestrator's review. One
+  `own = asTest(engine)` is made before the warm-up, so no Proxy is made inside a timed run; each `own.execute` still
+  opens its run (`inRun`) inside the timed interval, as the grid's own query does (`runner.ts:260`, `inRun('a grid
+  query', ...)`).
+- The labelled heavy run 48493820562 on `c13a8e7d0`: job 148971851793, `//datacube:timeseries_sql_measure PASSED in
+  10.8s`; job 148971851878, `//datacube:ts_examples_measure PASSED in 13.5s`.
+- "No other manual test has the same defect" (the first audit's sentence, in #180's description) holds for tests
+  only. Recorded as follow-ups, not fixed (each sits in a
+  product folder, so its fix needs a decision): `datacube/demo/torture.mjs:105-117` and
+  `datacube/demo/verify-engine-differential.mjs:116-123,295,297` send on the bare engine outside a run, as the
+  measures did. Also recorded: `ts-examples.measure.ts:115` (main's numbering) skips the load when a project has none.
