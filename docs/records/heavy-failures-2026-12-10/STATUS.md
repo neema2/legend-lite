@@ -60,6 +60,7 @@ may share a cause; A2's first reading is warehouse-only, and corpus runs are the
 - 07:01: B1/B2's report (worker B, #180); checked; brought to the user; go sent (no ruling needed).
 - 07:08: B's fix on #180 (f8cc04fae), gates green, audit clean; orchestrator's review asks the audit's hoist (the timed region) and one run-heavy, the two targets' own lines read (the known-red list leaves the job green either way).
 - 07:04: C3's report (worker C, #179); checked; brought to the user; go sent (no ruling needed). C2 corrected: Jaro-Winkler already ledgered.
+- 07:35: worker D: both recommended fixes ready as LOCAL commits, nothing pushed (D1 `548c239f0`: ANALYZE in the seed, the test PASSED in 33.8 s; D2 `d2ccdb27e`: path 5 on its own H2 database, small heap PASSED, 2 GB PASSED); audit running; waiting on the user's rulings.
 - 07:28: B's fix ready on #180 (`c13a8e7d0`, the hoist in); both measures PASSED in the labelled heavy run (jobs 148971851793, 148971851878; read by the orchestrator); label off. Brought to the user for the merge. Worker A: A3's fix in hand; A1's two new failures traced to S463's deliberate refusal (`624aec3fd`), being proven.
 - 07:25: A2b research: no database but DuckDB and H2 loads a CSV (`AnsiSqlRenderer.csvLoad` refuses by name); the 2026-11-10 ruling governs. Checked.
 - 07:24: A2 interim: 40 of 41 fixed on #182 (`f1fe27d2d`, the audit's `5b364a6c2`); the 41st, testLoadCsv, has a second cause (A2b), brought to the user. #182 goes toward landing with the lane red on 1 (its known-red entry stays).
