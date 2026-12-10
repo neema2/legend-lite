@@ -137,3 +137,27 @@ The rules of the former "Pushing to main", in one order; its text as written is
   stays in the original text in `docs/decisions/pushing-to-main.md`: the build rebuild program's landing without PRs,
   2026-10-06, and its question OD-9, which the original called open. The 2026-10-26 rule applies "whatever the rules
   above say", so a branch landing goes through a PR.)
+
+## Since (2026-12-10)
+
+What has changed in the mechanics this ruling describes (the plan "CI where Bazel judges",
+`docs/records/ci-bazel-judges-2026-12-10/PLAN.md`, approved by the user, 2026-12-10: "Yes go"):
+
+- **Bazel judges.** Every job's result, a PR's and the night's, is Bazel's exit code; `tools/ci/nightly_verdict.py` is
+  deleted. Bazel's event log is read only to describe (`tools/ci/bep.py`: the job's summary, and the `results.json` the
+  night's report reads). Two things still read Bazel's console in the test step, until the plan's PRs remove them:
+  `tools/ci/bazel-retry.sh`, which runs Bazel once more on an infrastructure failure and keeps that run's exit (PR 2),
+  and the exit-4 check that greens a macOS or Windows job holding only Linux-only tests (PR 3).
+- **The known reds are two test suites**, `//gates:known_red` and `//gates:cloud_bigquery_known_red`, replacing
+  `tools/ci/nightly_known_red.txt`. No gating job runs them, so `run-heavy` and `run-cloud` are judged strictly, as
+  `run-platforms` was; the nightly runs them in report-only jobs, a job being report-only exactly when it runs one of
+  these suites alone (`gates-run.yml`). The user, 2026-12-10: "PR can never tag something as known failure", and "The
+  red tag right now is transition tag on nightly only until we fix all the heavy jobs": a PR never adds one, the user
+  does by a direct push to `main`. No special guard holds it (the user, 2026-12-10: "Don't we just want some very
+  generic rule that PR doesn't have skipped tests?"): the lane guard and `//tools/ci:heavy_groups_test` (every heavy
+  test in one group) make any such edit plain, and when the heavy failures are fixed, a PR skips no test. The suites
+  stay, normally empty, as the nightly's quarantine (the user, 2026-12-10: "I don't think it's a bad idea to have a
+  mechanism to quarantine failed jobs in nightly regardless").
+- **The nightly retries a failing test once**, as PRs do (`--flaky_test_attempts=2`), and the night's report lists
+  every flaky test with how many of the last 10 nights it flaked. The user, 2026-12-10: "Can do retry but Just always
+  report on flaky tests".

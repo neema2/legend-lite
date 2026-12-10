@@ -70,11 +70,11 @@ test:ci --test_output=errors --test_summary=short
 # 48150849246: every build job failed on it, as the landed nightly's product job would have). Metadata only: no action key.
 common:nightly --build_metadata=NIGHTLY=true
 test:nightly --noremote_accept_cached
-# A FLAKY TEST GETS ONE SECOND TRY on PRs and main (the user, 2026-12-07: "Yes retry once"); a pass on the second try is
-# reported FLAKY (tools/ci/flaky-report.sh: the job's summary and its ledger). The nightly gives none, so a flake is red
-# there and is seen.
+# A FLAKY TEST GETS ONE SECOND TRY, on PRs, main and the nightly (the user, 2026-12-07: "Yes retry once"; and of the
+# nightly, 2026-12-10: "Can do retry but Just always report on flaky tests"). A pass on the second try is FLAKY in
+# Bazel's event log, which tools/ci/bep.py reports in the job's summary, and the night's report names every flaky test
+# with how many of the last nights it flaked: never red, always told (CI where Bazel judges, 2026-12-10).
 test:ci --flaky_test_attempts=2
-test:nightly --flaky_test_attempts=1
 # CI never updates a lock file: MODULE.bazel.lock must already match MODULE.bazel (and each jar
 # pool's maven_*_install.json must match its artifacts: fail_if_repin_required in MODULE.bazel).
 # A dependency edit without its lock fails here instead of resolving silently.

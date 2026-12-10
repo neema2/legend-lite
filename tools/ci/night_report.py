@@ -4,21 +4,28 @@
 
 Run by nightly.yml's report job, in the night's own run. Reads:
 - the run's jobs (this attempt's, from GitHub's API: their names and results);
-- each test job's results, gates-run.yml's artifacts `failed=<platform>=<key>` (the failed tests not on the known-red
-  list, written by nightly_verdict.py) and `known=<platform>=<key>` (how each listed entry did), downloaded into
-  <results dir>;
-- the previous night's report (nights.py says which run is a night), for "new tonight" and "still red".
+- each test job's `results.json`, written by tools/ci/bep.py from Bazel's own event log, in gates-run.yml's artifacts
+  `results=<platform>=<key>=<attempt>`, downloaded into <results dir> (CI where Bazel judges, 2026-12-10:
+  docs/records/ci-bazel-judges-2026-12-10/PLAN.md); every attempt's, so a failure on an earlier attempt stays told;
+- the previous night's report (nights.py says which run is a night), for "new tonight", "still red" and how often each
+  flaky test has flaked.
 
 Writes <out dir>/night-report.json (the next night reads it) and <out dir>/summary.md (the run's summary, and the text
 the night's issue gets). Nothing here decides what a PR runs: PRs never read the night.
 
-What it says, per family (linux, linux-arm, macos, windows, and the cloud apart):
-- the failed tests not on the known-red list, each new tonight or still red (not told apart when the previous night's
-  report cannot be read);
-- the red jobs that named no failed test: "no result" (the job died, or its matrix never ran its jobs) or "no test
-  named" (a build error, a check after its tests);
-- the known-red entries: failing still, or passed tonight and so ready to come off the list (a person takes the line
-  off); only on a night where every job gave its result (fail closed: an entry whose job died has not passed).
+Bazel decides each job's colour (its exit code); this only says what happened. Per family (linux, linux-arm, macos,
+windows, and the cloud apart):
+- the tests that failed, did not build or did not analyse, each new tonight or still red (not told apart when the
+  previous night's report cannot be read);
+- the tests that failed on an earlier attempt of a job but not on its last (a rerun never hides one);
+- every flaky test (failed, then passed on Bazel's retry), with how many of the last nights it flaked (the user,
+  2026-12-10: "always report on flaky tests");
+- the red jobs that named no test: "no result" (the job died, was skipped, or wrote no results) or "no test named" (a
+  build error, a check after its tests);
+- the known reds (the report-only jobs' suites, //gates:known_red and //gates:cloud_bigquery_known_red): failing
+  still; flaky (told with the flaky tests, a known red that passed only on a retry or a rerun among them); or passed
+  tonight on every attempt and so ready to come off (a person moves the test back); only on a night where every job
+  gave its result (fail closed: a known red whose job died, or that Bazel did not judge, has not passed).
 `to_do` is whether a person has anything to do: the night's issue stays open while it is true.
 
 Environment: GH_TOKEN, GITHUB_REPOSITORY, GITHUB_REPOSITORY_ID, RUN (this run's id), ATTEMPT, NIGHT (true for a night,
@@ -35,13 +42,15 @@ import zipfile
 import gh as github
 import nights
 
-VERSION = 3
+VERSION = 4
 FAMILIES = ("linux", "linux-arm", "macos", "windows", "cloud")
 RED = ("failure", "timed_out", "cancelled", "startup_failure", "action_required")
 # a Bazel label as the shard maps and Bazel's summary write them: nothing else reaches the issue or a comment
 LABEL = re.compile(r"^//[A-Za-z0-9_./+-]*:[A-Za-z0-9_./+=,@~-]+$")
 REPORT = "night-report.json"
 MAX_LISTED = 100
+# the nights a flaky test's count looks back over
+FLAKY_NIGHTS = 10
 
 
 def parse_job(name):
@@ -59,7 +68,7 @@ def parse_job(name):
 
 
 def family_of(caller, platform):
-    if caller == "cloud":
+    if caller in ("cloud", "cloud-known-red"):
         return "cloud"
     if platform in FAMILIES:
         return platform
@@ -67,38 +76,67 @@ def family_of(caller, platform):
     for suffix in ("-build", "-early"):
         if caller.endswith(suffix):
             caller = caller[: -len(suffix)]
-    return "linux" if caller == "linux-extra" else caller
+    return "linux" if caller in ("linux-extra", "linux-known-red") else caller
 
 
 def read_results(folder):
-    """{(platform, key): {"failed": [line, ...] or None, "known": {entry: result}}} from the downloaded artifacts, each
-    in a folder named for its artifact."""
+    """{(platform, key): {attempt: results or None}} from the downloaded artifacts, one folder each, named
+    `results=<platform>=<key>=<attempt>` and holding bep.py's results.json."""
     out = {}
     if not os.path.isdir(folder):
-        return out
+        return {}
     for name in sorted(os.listdir(folder)):
         parts = name.split("=")
-        if len(parts) != 3 or parts[0] not in ("failed", "known"):
+        if len(parts) != 4 or parts[0] != "results" or not parts[3].isdigit():
             continue
-        r = out.setdefault((parts[1], parts[2]), {"failed": None, "known": {}})
-        path = os.path.join(folder, name, parts[0] + ".txt")
-        if not os.path.isfile(path):
-            continue
-        with open(path, encoding="utf-8", errors="replace") as f:
-            lines = [l.strip() for l in f if l.strip()]
-        if parts[0] == "failed":
-            r["failed"] = lines
-        else:
-            for l in lines:
-                entry, _, result = l.partition("\t")
-                if LABEL.match(entry) and result in ("passed", "failed"):
-                    r["known"][entry] = result
+        path = os.path.join(folder, name, "results.json")
+        try:
+            with open(path, encoding="utf-8") as f:
+                r = json.load(f)
+        except (OSError, ValueError):
+            r = None
+        out.setdefault((parts[1], parts[2]), {})[int(parts[3])] = r
     return out
 
 
-def tonight(jobs, results):
-    """The night's own findings, before any comparison."""
+def own_attempt(job, starts):
+    """The attempt that ran a job: the latest attempt that had started when the job did. A re-run lists every job of the
+    run again under its own attempt number, a job it did not re-run with its first start (run 48341949481's attempts),
+    so the number alone would name the wrong artifact (the audit of PR #188, 2026-12-10, its finding 8: a re-run that
+    lost its runner was described by the attempt before it). None: the job never started."""
+    began = job.get("started_at")
+    ran = [n for n, t in starts.items() if t and began and t <= began]
+    return max(ran) if ran else None
+
+
+def red_tests(r):
+    """The tests a job's results name as red: failed, not built, or not analysed. Only labels pass."""
+    return [t for key in ("failed", "not_built", "analysis_failed") for t in r.get(key) or [] if LABEL.match(t)]
+
+
+# the report-only jobs' keys: in `suites` mode a job's key is its suite's name, and only these suites run report-only
+# (gates-run.yml marks only these report-only)
+KNOWN_RED_KEYS = ("known_red", "cloud_bigquery_known_red")
+
+
+def is_known_red_job(key):
+    return key in KNOWN_RED_KEYS
+
+
+# gates-run.yml's step that uploads a job's results.json: run on every test job, skipped on a build job
+RESULTS_STEP = "upload the job's results"
+
+
+def owes_results(job):
+    """A test job, read from its own steps (a whole build lane runs in a test stage too: `product_checks`)."""
+    return any(s.get("name") == RESULTS_STEP and s.get("conclusion") != "skipped" for s in job.get("steps") or [])
+
+
+def tonight(jobs, results, starts):
+    """The night's own findings, before any comparison. `starts`: {attempt: its run_started_at}."""
     failures = {f: set() for f in FAMILIES}
+    flaky = {f: set() for f in FAMILIES}
+    earlier = {f: set() for f in FAMILIES}
     red_jobs, known = [], {}
     for j in jobs:
         parsed = parse_job(j.get("name", ""))
@@ -110,29 +148,86 @@ def tonight(jobs, results):
             continue
         caller, key, platform = parsed
         family = family_of(caller, platform)
-        r = results.get((platform, key))
-        if r:
-            for entry, result in r["known"].items():
-                known[entry] = "failed" if result == "failed" or known.get(entry) == "failed" else "passed"
-        if j.get("conclusion") not in RED:
+        by_attempt = results.get((platform, key)) or {}
+        own = own_attempt(j, starts)
+        r = by_attempt.get(own) if own else None
+        before = [x for n, x in sorted(by_attempt.items()) if own and n < own and x]
+        if is_known_red_job(key):
+            # a report-only job: its failures are expected. A known red that PASSED, on this attempt and every one
+            # before, is ready to come off; one that passed only on a retry or a rerun is flaky, told as every flaky
+            # test is; one Bazel did not judge (aborted, no status), or a job whose Bazel stopped short of judging
+            # (an infrastructure exit: its step's failure never colours this job), is no result (the final audit of
+            # PR #188, 2026-12-10)
+            failed_before = {t for x in before for t in red_tests(x)}
+            for t, info in ((r or {}).get("tests") or {}).items():
+                if not LABEL.match(t):
+                    continue
+                status = info.get("status")
+                if status == "PASSED" and t not in failed_before:
+                    known[t] = "passed"
+                elif status in ("PASSED", "FLAKY"):
+                    known[t] = "flaky"
+                    if family in flaky:
+                        flaky[family].add(t)
+                elif status in ("FAILED", "TIMEOUT"):
+                    known[t] = "failed"
+                else:
+                    known[t] = "no result"
+            for t in red_tests(r or {}):
+                # a known red that did not build or analyse has no summary
+                known.setdefault(t, "failed")
+            code = ((r or {}).get("exit") or {}).get("code")
+            # an empty quarantine, its normal state (the user, 2026-12-10: "a mechanism to quarantine failed jobs in
+            # nightly regardless"): Bazel finds no test in the suite and exits 4, NO_TESTS_FOUND
+            # (testdata/bep/no_tests.json)
+            empty = r is not None and r.get("complete") and code == 4 and not r.get("tests") and not red_tests(r)
+            if not empty and (r is None or not r.get("complete") or r.get("no_result") or code not in (0, 1, 3)):
+                red_jobs.append({"name": j["name"], "family": family, "why": "no result"})
             continue
-        named = [t for t in (r or {}).get("failed") or [] if LABEL.match(t)]
+        # an earlier attempt's failures, and every attempt's flaky tests (a test flaky on an attempt the job re-ran is
+        # flaky still: the audit of PR #188, its findings 6 and 7, the known reds' expected failures left out above)
+        if family in earlier:
+            for x in before:
+                earlier[family].update(red_tests(x))
+        if family in flaky:
+            for x in before + ([r] if r else []):
+                flaky[family].update(t for t in x.get("flaky") or [] if LABEL.match(t))
+        if j.get("conclusion") == "skipped":
+            # a test job that never ran is no result, never a pass (a caller skipped whole is a bare name, above)
+            red_jobs.append({"name": j["name"], "family": family, "why": "no result (skipped)"})
+            continue
+        whole = r is not None and r.get("complete")
+        if j.get("conclusion") not in RED:
+            # a green test job that left no whole results.json may hide a flaky test: no result, fail closed (the second
+            # audit of PR #188, 2026-12-10, S1: its results step, its upload and the download never colour a job)
+            if owes_results(j) and not whole:
+                red_jobs.append({"name": j["name"], "family": family, "why": "no result"})
+            continue
+        named = red_tests(r) if r else []
         if family in failures and named:
             failures[family].update(named)
-        elif r is None or r["failed"] is None:
+        if not whole:
+            # Bazel never ran (a failed setup, a stage it waited on) or its log was cut: bep.py still writes a
+            # results.json, which says so (the same audit, S2)
             red_jobs.append({"name": j["name"], "family": family, "why": "no result"})
-        else:
-            red_jobs.append({"name": j["name"], "family": family, "why": "no test named"})
+        elif not (family in failures and named):
+            ex = r.get("exit") or {}
+            red_jobs.append({"name": j["name"], "family": family,
+                             "why": "no test named (Bazel exited %s %s)" % (ex.get("code", "?"), ex.get("name", ""))})
     return {
         "failures": {f: sorted(t) for f, t in failures.items() if t},
+        # a test red on the last attempt is among the failures: an earlier attempt's list names the rest
+        "earlier_failed": {f: sorted(t - failures[f]) for f, t in earlier.items() if t - failures[f]},
+        "flaky": {f: sorted(t) for f, t in flaky.items() if t},
         "jobs": red_jobs,
         "known": dict(sorted(known.items())),
-        "complete": not any(rj["why"] == "no result" for rj in red_jobs),
+        "complete": not any(rj["why"].startswith("no result") for rj in red_jobs),
     }
 
 
 def compare(report, previous):
-    """Adds new/still (None when the previous night's report is unknown), the entries ready to come off, and to_do."""
+    """Adds new/still (None when the previous night's report is unknown), each flaky test's recent nights, the known
+    reds ready to come off, and to_do."""
     if previous is None:
         report["new"] = report["still"] = None
     else:
@@ -141,8 +236,17 @@ def compare(report, previous):
         report["still"] = {f: [t for t in ts if t in before.get(f, ())] for f, ts in report["failures"].items()}
         report["new"] = {f: ts for f, ts in report["new"].items() if ts}
         report["still"] = {f: ts for f, ts in report["still"].items() if ts}
+    # how often each flaky test flaked: the run ids of the last FLAKY_NIGHTS nights, and each test's flaky nights among
+    # them (carried from night to night; an unreadable previous report starts the count again)
+    runs = ((previous or {}).get("night_runs") or [])[-(FLAKY_NIGHTS - 1):] + [report["run"]]
+    seen = {t: [r for r in rs if r in runs] for t, rs in ((previous or {}).get("flaky_seen") or {}).items()}
+    for t in {t for ts in report["flaky"].values() for t in ts}:
+        seen[t] = seen.get(t, []) + [report["run"]]
+    report["night_runs"] = runs
+    report["flaky_seen"] = {t: rs for t, rs in sorted(seen.items()) if rs}
     report["ready"] = sorted(e for e, r in report["known"].items() if r == "passed") if report["complete"] else []
-    report["to_do"] = bool(report["failures"] or report["jobs"] or report["ready"])
+    report["to_do"] = bool(report["failures"] or report["earlier_failed"] or report["flaky"] or report["jobs"]
+                           or report["ready"])
     return report
 
 
@@ -169,17 +273,27 @@ def summary(report, run_url):
         if by_family:
             out.append("\n**%s**" % title)
             out += ["- %s: %s" % (f, listed(ts)) for f, ts in by_family.items()]
+    if report["earlier_failed"]:
+        out.append("\n**Failed on an earlier attempt, not on the last** (a rerun is never meant to hide one)")
+        out += ["- %s: %s" % (f, listed(ts)) for f, ts in report["earlier_failed"].items()]
+    if report["flaky"]:
+        nights_kept = len(report.get("night_runs") or [])
+        out.append("\n**Flaky: failed, then passed on Bazel's retry** (flaky nights among the last %d)" % nights_kept)
+        for f, ts in report["flaky"].items():
+            out.append("- %s: %s" % (f, ", ".join("`%s` (%d)" % (t, len(report["flaky_seen"].get(t) or []))
+                                                for t in ts[:MAX_LISTED])))
     if report["jobs"]:
         out.append("\n**Jobs that named no failed test**")
         out += ["- %s (%s): %s" % (safe(rj["name"]), rj["family"], rj["why"]) for rj in report["jobs"][:MAX_LISTED]]
     if report["ready"]:
-        out.append("\n**Known red, passed tonight: ready to come off `tools/ci/nightly_known_red.txt`**")
+        out.append("\n**Known red, passed tonight: ready to come off its known-red suite** (a person moves it back to its "
+                   "group in `gates/BUILD.bazel`)")
         out.append("- " + listed(report["ready"]))
     still_known = sorted(e for e, r in report["known"].items() if r == "failed")
     if still_known:
         out.append("\n**Known red, still failing** (not counted): " + listed(still_known))
     if not report["complete"]:
-        out.append("\nA job ended with no result, so no known-red entry is named ready to come off tonight.")
+        out.append("\nA job ended with no result, so no known red is named ready to come off tonight.")
     out.append("\n%s" % run_url)
     return "\n".join(out) + "\n"
 
@@ -207,7 +321,9 @@ def main(results_dir, out_dir):
     gh = github.GitHub.from_env()
     repo_id, run, attempt = int(env["GITHUB_REPOSITORY_ID"]), int(env["RUN"]), int(env["ATTEMPT"])
     this = gh.get("repos/%s/actions/runs/%d" % (gh.repo, run))
-    report = tonight(gh.jobs(run, attempt), read_results(results_dir))
+    starts = {n: gh.get("repos/%s/actions/runs/%d/attempts/%d" % (gh.repo, run, n))["run_started_at"]
+              for n in range(1, attempt + 1)}
+    report = tonight(gh.jobs(run, attempt), read_results(results_dir), starts)
     prev_run, previous, why = read_previous(gh, repo_id, run, this["created_at"])
     report.update({"version": VERSION, "run": run, "attempt": attempt, "sha": this["head_sha"],
                    "night": env.get("NIGHT") == "true", "scope": env.get("SCOPE") or "all",

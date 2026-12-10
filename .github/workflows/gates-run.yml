@@ -78,12 +78,6 @@ on:
           account's ~60 runners, split by platform, so a PR opened during the night still finds runners).
         default: 256
         type: number
-      known-red:
-        description: >-
-          Judge failures against tools/ci/nightly_known_red.txt as the nightly does (a listed target's failure leaves the
-          job green), with cached results: a PR's opt-in heavy and cloud jobs (the labels run-heavy and run-cloud).
-        default: false
-        type: boolean
       low-memory:
         description: >-
           The 7 GB macOS runner: one test JVM at a time (--config=ci-small). The
@@ -220,8 +214,7 @@ jobs:
           git config --global core.autocrlf false
           git config --global core.eol lf
           git config --global core.longpaths true
-      # no credential kept (zizmor's artipacked): the one later git call, the known-red list's fetch of main, needs none
-      # in a public repository
+      # no credential kept (zizmor's artipacked): no later step calls git
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -397,8 +390,9 @@ jobs:
           key: ${{ steps.pins.outputs.key }}
       # THE LATE SHARDS' HEAD START (the CI clean sheet, 2026-12-08; the user: "I do really like the late shard idea"): a
       # late shard starts with the build stage, not after it. Bazel's analysis of its targets -- 1-3 minutes, a third of
-      # a late shard's job in run 47997140713 -- runs here, with the very flags of the test step below, so that step finds
-      # it done in the same Bazel server; then the job waits for the stage. It fails, closed, when a job of the stage did
+      # a late shard's job in run 47997140713 -- runs here, with the test step's flags (the event log's and --keep_going
+      # change no configuration: the analysis is reused, run 48522461623), so that step finds it done in the same Bazel
+      # server; then the job waits for the stage. It fails, closed, when a job of the stage did
       # not succeed (gate.yml's needs: linux-build did that before).
       - name: the shard's analysis, while the build stage builds
         if: inputs.wait-for != '' && matrix.lane.cmd == 'test'
@@ -532,6 +526,11 @@ jobs:
         # well under the job's 90 minutes: Bazel hung after its last test 4 times in 21 days (PLAN.md 1.3); a timed-out
         # step is an infrastructure failure the auto-rerun workflow retries (the cloud groups: their own, longer)
         timeout-minutes: ${{ inputs.step-timeout }}
+        # REPORT-ONLY, BY WHAT IT RUNS (CI where Bazel judges, 2026-12-10): a job of gates/BUILD.bazel's known-red suites
+        # alone -- tests known to fail -- has its step's result recorded (results.json) and stays green; every other job is
+        # judged by Bazel's exit code. Derived from the suite, never set by a caller (the second audit of PR #188: an input
+        # any job could set was a second way to tag a known failure).
+        continue-on-error: ${{ inputs.mode == 'suites' && (inputs.suites == 'known_red' || inputs.suites == 'cloud_bigquery_known_red') }}
         env:
           LOW_MEMORY: ${{ inputs.low-memory }}
           PLATFORM: ${{ inputs.platform }}
@@ -539,10 +538,7 @@ jobs:
           NO_C: ${{ matrix.lane.noc && 'true' || 'false' }}
           MODE: ${{ inputs.mode }}
           NIGHTLY: ${{ inputs.nightly }}
-          KNOWN_RED: ${{ inputs.known-red }}
           TEST_JOBS: ${{ inputs.test-jobs }}
-          FAILED_OUT: ${{ runner.temp }}/failed.txt
-          KNOWN_OUT: ${{ runner.temp }}/known.txt
           LANE_TARGETS: ${{ matrix.lane.targets }}
           LANE_KEY: ${{ matrix.lane.key }}
           LANE_CMD: ${{ matrix.lane.cmd }}
@@ -601,80 +597,44 @@ jobs:
             # a lane's suite, or a shard's targets (word-split on purpose: Bazel labels hold no spaces). A suite skips a
             # member incompatible with the platform; named one by one, Bazel refuses it unless told to skip it as the suite
             # would (the first phase-1 trial, 2026-12-07: //tools/guards:classpath_test, shard-04)
-            # the nightly's way of judging (below) runs for the nightly and for a PR's opt-in heavy and cloud jobs
-            # (KNOWN_RED, 2026-12-09: the user's "sometimes all heavy with cloud and sometimes without"), whose known reds
-            # are main's and must not turn the PR red
-            if [ "$NIGHTLY" != true ] && [ "$KNOWN_RED" != true ]; then
-              # once more only on an infrastructure failure (tools/ci/bazel-retry.sh); a flaky test's second try is
-              # Bazel's own (--flaky_test_attempts=2), named in the summary and the ledger (tools/ci/flaky-report.sh)
-              set +e
-              # --remote_download_minimal (the CI clean sheet, 2026-12-07): a PR's test job keeps no output, so it
-              # downloads only what an action it runs needs -- with the default (top-level outputs) a DataCube shard
-              # whose every test was answered from the cache still pulled 4-8 GB of test binaries and runfiles
-              # shellcheck disable=SC2086
-              tools/ci/bazel-retry.sh test "${tflags[@]}" --remote_download_minimal --skip_incompatible_explicit_targets $targets
-              code=$?
-              set -e
-              if nothing_here "$code"; then echo "::notice ::every test of this job is Linux-only in CI: nothing runs on $PLATFORM"; code=0; fi
-              tools/ci/flaky-report.sh "$RUNNER_TEMP/bazel.out" "$PLATFORM/$LANE_KEY"
-              python3 -I tools/ci/failures_by_lane.py "$RUNNER_TEMP/bazel.out" tools/ci/shards.json
-              # a red test ends the step here; a green one goes on to the warehouse's launch check below, which a PR
-              # skipped until 2026-12-08 (this step exited here whatever its code: only the nightly reached it)
-              if [ "$code" -ne 0 ]; then exit "$code"; fi
-            else
-              # THE NIGHTLY'S KNOWN-RED LIST (tools/ci/nightly_known_red.txt; PLAN.md 13.3): a listed target's failure is
-              # reported and does not turn the night red; any other failure does; a listed target that passed is named,
-              # so the list only shrinks (an entry moves only with a dated note, as every guard file's)
-              # A PR's opt-in jobs (KNOWN_RED, 2026-12-09) judge by MAIN's list, never the PR's own copy: a PR that lists its
-              # own new red would otherwise pass (the review of the friction batch, SHOULD-FIX 5); and keep no output, as
-              # every PR job (--remote_download_minimal, below)
-              list=tools/ci/nightly_known_red.txt
-              extra=()
-              if [ "$NIGHTLY" != true ]; then
-                git fetch -q --depth=1 origin main
-                git show FETCH_HEAD:tools/ci/nightly_known_red.txt > "$RUNNER_TEMP/main_known_red.txt"
-                list="$RUNNER_TEMP/main_known_red.txt"
-                extra=(--remote_download_minimal)
-              fi
-              # THE NIGHT'S BUILD FIRST, FROM THE CACHE (the simple nightly, 2026-12-09: the night fills the cache): the night's
-              # tests read no cached result (.bazelrc's test:nightly, --noremote_accept_cached), a flag of the whole command,
-              # so a `bazel test` alone would build every action again on this runner. Built here first, with the same flags
-              # and in the same Bazel server, the test command finds the build done and runs only the tests, afresh,
-              # uploading their results (the spike of 2026-12-09). A target that does not build fails its tests below, where
-              # it is judged: this build's exit is shown, not judged, and its output kept apart from the test's.
-              if [ "$NIGHTLY" = true ]; then
-                set +e
-                # shellcheck disable=SC2086
-                BAZEL_OUT="$RUNNER_TEMP/build.out" tools/ci/bazel-retry.sh build "${tflags[@]}" --skip_incompatible_explicit_targets --keep_going $targets
-                echo "the night's build (from the cache) exited $?; its tests are judged below"
-                set -e
-              fi
+            # BAZEL JUDGES (CI where Bazel judges, 2026-12-10: docs/records/ci-bazel-judges-2026-12-10/PLAN.md): the step's
+            # result is Bazel's own exit code, on every job -- a PR's, its labelled heavy and cloud jobs', the nightly's --
+            # with two console reads left until the plan's PRs 2 and 3 (tools/ci/bazel-retry.sh, nothing_here). A known
+            # red is never in a gating job: gates/BUILD.bazel's known-red suites run
+            # in report-only jobs (the step's continue-on-error, above). Bazel's event log, read by tools/ci/bep.py into the
+            # job's results.json and summary, only describes. Its paths stay local (--nobuild_event_json_file_path_conversion):
+            # converting them uploads the files it names to the remote cache, and a cache that cannot be reached then fails
+            # the command (exit 38) with every test passed (the probes of 2026-12-10: tools/ci/testdata/bep/README.md).
+            # --keep_going everywhere: one test that does not build no longer hides the rest of the round.
+            extra=(--keep_going --build_event_json_file="$RUNNER_TEMP/bep.json" --nobuild_event_json_file_path_conversion)
+            # --remote_download_minimal (the CI clean sheet, 2026-12-07): a PR's test job keeps no output, so it downloads
+            # only what an action it runs needs -- with the default (top-level outputs) a DataCube shard whose every test
+            # was answered from the cache still pulled 4-8 GB of test binaries and runfiles
+            if [ "$NIGHTLY" != true ]; then extra+=(--remote_download_minimal); fi
+            # THE NIGHT'S BUILD FIRST, FROM THE CACHE (the simple nightly, 2026-12-09: the night fills the cache): the night's
+            # tests read no cached result (.bazelrc's test:nightly, --noremote_accept_cached), a flag of the whole command,
+            # so a `bazel test` alone would build every action again on this runner. Built here first, with the same flags
+            # and in the same Bazel server, the test command finds the build done and runs only the tests, afresh,
+            # uploading their results (the spike of 2026-12-09). A target that does not build fails its tests below, where
+            # it is judged: this build's exit is shown, not judged, and its output kept apart from the test's.
+            if [ "$NIGHTLY" = true ]; then
               set +e
               # shellcheck disable=SC2086
-              tools/ci/bazel-retry.sh test "${tflags[@]}" ${extra[@]+"${extra[@]}"} --skip_incompatible_explicit_targets --keep_going $targets
-              code=$?
+              BAZEL_OUT="$RUNNER_TEMP/build.out" tools/ci/bazel-retry.sh build "${tflags[@]}" --skip_incompatible_explicit_targets --keep_going $targets
+              echo "the night's build (from the cache) exited $?; its tests are judged below"
               set -e
-              if nothing_here "$code"; then echo "::notice ::every test of this job is Linux-only in CI: nothing runs on $PLATFORM"; code=0; fi
-              python3 -I tools/ci/failures_by_lane.py "$RUNNER_TEMP/bazel.out" tools/ci/shards.json
-              # what made the job red, for the night's verdict ($FAILED_OUT; the artifact below)
-              # the list as Bazel names its failures: a listed suite (//pct:pct_channel_b_mariadb) is its member tests
-              # (the trial night of 2026-12-08: no listed suite ever matched, and its known reds turned the night red)
-              cp "$list" "$RUNNER_TEMP/known_red.txt"
-              # (an empty list, the list's goal, expands to nothing: the second audit, 2026-12-09)
-              listed=$( { grep -o '^//[^ #]*' "$list" || true; } | tr '\n' ' ')
-              # each entry by its member tests, written `<test><TAB><entry>`, so a night's results are judged per entry
-              # (2026-12-09: the three-nights rule)
-              for entry in $listed; do
-                qrc=0
-                bazel query "${qflags[@]}" --keep_going "tests($entry)" > "$RUNNER_TEMP/members.txt" 2> "$RUNNER_TEMP/known_red.err" || qrc=$?
-                if [ "$qrc" -ne 0 ] && [ "$qrc" -ne 3 ]; then
-                  cat "$RUNNER_TEMP/known_red.err"; echo "::error ::the known-red entry $entry could not be expanded (exit $qrc)"; exit 1
-                fi
-                # awk, not sed: macOS's sed writes a `\t` as a `t` (the review of 2026-12-09)
-                awk -v e="$entry" '{print $0 "\t" e}' "$RUNNER_TEMP/members.txt" >> "$RUNNER_TEMP/known_red.txt"
-              done
-              python3 -I tools/ci/nightly_verdict.py "$code" "$RUNNER_TEMP/bazel.out" "$RUNNER_TEMP/known_red.txt"
             fi
+            # once more only on an infrastructure failure (tools/ci/bazel-retry.sh, until the plan's PR 2 replaces it); a
+            # flaky test's second try is Bazel's own (--flaky_test_attempts=2), named FLAKY in the job's summary
+            set +e
+            # shellcheck disable=SC2086
+            tools/ci/bazel-retry.sh test "${tflags[@]}" "${extra[@]}" --skip_incompatible_explicit_targets $targets
+            code=$?
+            set -e
+            echo "bazel test exited $code"
+            if nothing_here "$code"; then echo "::notice ::every test of this job is Linux-only in CI: nothing runs on $PLATFORM"; code=0; fi
+            # a red test ends the step here; a green one goes on to the warehouse's launch check below
+            if [ "$code" -ne 0 ]; then exit "$code"; fi
             if [ "$LANE_KEY" = warehouse ]; then
               # L1c (2026-10-07): the native server started by `bazel run` itself, with no script between, keeps an
               # argument holding '&' and a space intact, on every platform (PHASE_8.md U-6; what the launcher test
@@ -696,25 +656,27 @@ jobs:
           line="network received: $(( (now - NET_START) / 1048576 )) MB in the job, $(( (now - ${NET_BAZEL:-$now}) / 1048576 )) MB in its Bazel steps"
           echo "$line"
           echo "$line" >> "$GITHUB_STEP_SUMMARY"
-      # THE NIGHT'S RED TARGETS (the nightly redesign, 2026-12-08): what made a nightly test job red, by platform and key,
-      # for the nightly's report (tools/ci/night_report.py), which turns them into the targets the PRs run
-      - name: the job's red targets, for the night's verdict
-        # (no hashFiles here: it reads only files under the workspace, and runner.temp is not -- the audit of
-        # 2026-12-08, MUST-FIX 1; a job with no list uploads nothing)
-        if: always() && inputs.nightly
+      # THE JOB'S RESULTS (CI where Bazel judges, 2026-12-10): tools/ci/bep.py's description of Bazel's event log, every
+      # test job's, PR or night, for the job's summary, the night's report (tools/ci/night_report.py) and later the rerun
+      # rule. A step of its own, after the Bazel step whatever it did, even cut by its timeout (the audit of PR #188,
+      # 2026-12-10): it reads as far as Bazel wrote, and with no log at all writes a results.json that says so. Neither
+      # it nor the upload ever colours the job (continue-on-error): that is Bazel's exit code alone.
+      - name: the job's results, read from Bazel's event log
+        if: always() && matrix.lane.cmd == 'test'
+        continue-on-error: true
+        run: |
+          mkdir -p "$RUNNER_TEMP/results"
+          python3 -I tools/ci/bep.py "$RUNNER_TEMP/bep.json" "$RUNNER_TEMP/results/results.json" "$GITHUB_STEP_SUMMARY"
+      # named by the run's attempt, so a rerun's upload never replaces the first's, and the report reads each job's own
+      - name: upload the job's results
+        if: always() && matrix.lane.cmd == 'test'
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
-          name: failed=${{ inputs.platform }}=${{ matrix.lane.key }}
-          path: ${{ runner.temp }}/failed.txt
+          name: results=${{ inputs.platform }}=${{ matrix.lane.key }}=${{ github.run_attempt }}
+          path: ${{ runner.temp }}/results/results.json
           if-no-files-found: ignore
-      # HOW EACH KNOWN-RED TARGET DID (2026-12-09): for the report's three-nights rule and its FLAKY label
-      - name: the job's known-red results, for the night's report
-        if: always() && inputs.nightly
-        uses: actions/upload-artifact@v4
-        with:
-          name: known=${{ inputs.platform }}=${{ matrix.lane.key }}
-          path: ${{ runner.temp }}/known.txt
-          if-no-files-found: ignore
+          retention-days: 30
       # not the cloud lanes': anyone can download a public repository's artifacts, and a cloud test's log may hold what its
       # credentials let it see (the simple nightly's security review, 2026-12-09)
       - name: test logs
@@ -732,7 +694,6 @@ jobs:
             bazel-bin/pct/edge_norm/*.tsv
             bazel-bin/spec/judge_host_*/*.tsv
             bazel-bin/core/edge/*/*.tsv
-            ${{ runner.temp }}/flaky.tsv
           if-no-files-found: ignore
       # the wheel this platform built (//python:wheel: the warehouse lane builds it for //python:wheel_test), kept for
       # anyone to install without building it -- only once the lane is green, so a kept wheel is a tested one: macOS,

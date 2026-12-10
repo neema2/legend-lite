@@ -92,7 +92,7 @@ def merged_prs(gh, repo_id, base_sha, head_sha):
 
 
 def comment_text(report, run_url, marker):
-    lines = [marker, "The nightly after this pull request merged found new failures (not on the known-red list):"]
+    lines = [marker, "The nightly after this pull request merged found new failures (none of them a known red):"]
     for family in FAMILIES:
         tests = (report.get("new") or {}).get(family) or []
         if tests:

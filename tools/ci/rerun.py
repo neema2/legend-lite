@@ -38,7 +38,7 @@ INFRA = re.compile(
     r"|ERROR: .*(Error downloading|Failed to fetch|An error occurred during the fetch of repository)"
     # Bazel's own infrastructure exits (tools/ci/bazel-retry.sh retries them once first): 32 and 34 the remote cache
     # unreachable, 36 local environment, 37 Bazel's internal error, 38 publishing results, 39 a lost cache blob
-    r"|exit code 3[246-9]\b|exited with code 3[246-9]\b|##\[error\]bazel exited 3[246-9], an infrastructure failure"
+    r"|exit code 3[246-9]\b|exited with code 3[246-9]\b"
     r"|The action .* has timed out after|has exceeded the maximum execution time"
     r"|##\[error\]the build stage could not be read")
 CONSEQUENCE = re.compile(r"##\[error\]the build stage (did not succeed|.s matrix did not succeed)")
