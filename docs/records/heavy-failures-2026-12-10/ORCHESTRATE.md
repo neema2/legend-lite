@@ -11,6 +11,14 @@ make sure we have the real root cause instead of guessing".
 `docs/records/heavy-failures-2026-12-10/ORCHESTRATE.md` on the branch `claude/heavy-failures-brief` and follow it.
 Start by reading what it says to read, then bring me your plan before starting any worker."*
 
+**Since 2026-12-10, afternoon (PR #188, "Bazel judges", merged as 699b3993e2):** the known-red list
+`tools/ci/nightly_known_red.txt` is gone. The known reds are two test suites in `gates/BUILD.bazel`,
+`//gates:known_red` and `//gates:cloud_bigquery_known_red`, run only by the nightly, report-only. Every other job is
+judged by Bazel's exit code alone. **A fix moves its test out of the suite and back to its group** (the
+`nightly_*` or `cloud_*` group its dated note names), in the same PR; a PR never adds one. The night's report names a
+known red that passed on every attempt as ready to come off. Where this brief says `nightly_known_red.txt`, read the
+suites. The plan: `docs/records/ci-bazel-judges-2026-12-10/PLAN.md` on `main`.
+
 ## 0. Read first
 
 1. `AGENTS.md` (the briefing), then the rulings it links for the areas you touch:
