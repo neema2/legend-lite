@@ -141,6 +141,16 @@ public class MariaDb extends AnsiSqlRenderer {
         return "MariaDB";
     }
 
+    /** A list's elements with their places ({@link SqlSource.ListElements}): {@code JSON_TABLE(xs, '$[*]' COLUMNS
+     *  (element <type> PATH '$', ordinal FOR ORDINALITY)) AS alias}, the element first, as the source's outputs are,
+     *  its place 1-based (2026-12-10, C3: numbered by its arrival, MariaDB's window filesort rotated an unnest). */
+    @Override
+    protected SqlWriter listElementsSource(SqlWriter writer, SqlSource.ListElements le) {
+        String spec = "'$[*]' COLUMNS (" + param(le.element().name()) + " " + columnType(le.element().type())
+                + " PATH '$', " + param(le.ordinal().name()) + " FOR ORDINALITY)";
+        return writer.piece(jsonTable(w -> w.expr(le.list(), 0), spec, aliasIdent(le.alias())));
+    }
+
     /** {@code JSON_TABLE(json, spec) AS alias}: a table function over a JSON value, its argument any expression (it
      *  correlates, measured). */
     protected SqlWriter.Piece jsonTable(SqlWriter.Piece json, String spec, String alias) {

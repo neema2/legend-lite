@@ -97,6 +97,7 @@ final class MongoDbPipeline {
             case SqlSource.Subselect sub -> baseCollection(sub.inner());
             case SqlSource.Join j -> baseOf(j.left());
             case SqlSource.Values v -> null;
+            case SqlSource.ListElements le -> null;
             case SqlSource.Dual d -> null;
             case SqlSource.Cte c -> throw new DialectCapability("a CTE reference reached MongoDb: no shape yet");
             case SqlSource.RawSql r -> throw new DialectCapability("a raw statement as a relation reached MongoDb:"
@@ -370,6 +371,8 @@ final class MongoDbPipeline {
         switch (src) {
             case SqlSource.Table t -> scan(w, t, st, shape);
             case SqlSource.Values v -> values(w, v, st, shape);
+            case SqlSource.ListElements le -> throw new DialectCapability("a list's elements with their places reached"
+                    + " MongoDb: no shape yet (a test judge's side, which no MongoDB lane plans)");
             case SqlSource.Dual d -> st.begin(w).append("{\"$documents\": [{}]}");
             case SqlSource.Subselect sub -> {
                 boolean scoped = dialect.enterSubselect();

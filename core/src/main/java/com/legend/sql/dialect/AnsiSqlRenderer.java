@@ -683,6 +683,7 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
             // execution): written by the compatibility edge's engine-text dialect until A2 (2026-11-19, CP-4), refused
             // by name by the product's (J6 of the edge audit, 2026-11-17: the base renderer wrote the FreeMarker)
             case SqlSource.Values v -> valuesSource(writer, v);
+            case SqlSource.ListElements le -> listElementsSource(writer, le);
             // authored raw SQL as a relation source (the typed executeInDb grid) — carried text, parenthesized, in
             // this session's language (raw: the engine's H2 text translated, any other as written)
             // a raw read as written, on every database (Phase 6's B4 (ii); its column labels each database's own, S447)
@@ -739,6 +740,15 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
         nl(writer, depth + 1);
         query(writer, sub.inner(), depth + 1);
         return nl(writer, depth).append(") AS ").append(aliasIdent(sub.alias()));
+    }
+
+    /** A list's elements with their places ({@link SqlSource.ListElements}): the standard's
+     *  {@code UNNEST(list) WITH ORDINALITY AS alias(element, ordinal)}, its ordinal 1-based (SQL:2003; DuckDB, Postgres,
+     *  H2 and Trino take it as written); a dialect without it writes its own form or refuses by name. */
+    protected SqlWriter listElementsSource(SqlWriter writer, SqlSource.ListElements le) {
+        return writer.append("UNNEST(").expr(le.list(), 0).append(") WITH ORDINALITY AS ").append(aliasIdent(le.alias()))
+                .append("(").append(aliasIdent(le.element().name())).append(", ")
+                .append(aliasIdent(le.ordinal().name())).append(")");
     }
 
     protected SqlWriter valuesSource(SqlWriter writer, SqlSource.Values v) {

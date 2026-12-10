@@ -24,8 +24,8 @@ import java.util.List;
  *
  * <ul>
  *   <li>A literal's rows (a VALUES source): its row index, a literal column of each row.</li>
- *   <li>A list literal's elements (a select of one {@code UNNEST(<list literal>)}, its elements written values): a
- *       UNION ALL of one select per element, each with its index ({@link #unnestedLiteral}).</li>
+ *   <li>A list's elements (a select of one {@code UNNEST(<list>)}): the list's elements with their places
+ *       ({@link SqlSource.ListElements}, {@link #unnestedList}).</li>
  *   <li>A sorted select: {@code ROW_NUMBER() OVER (ORDER BY <its own sort expressions>)} among its own projections;
  *       a sorted DISTINCT select (the ordinal would count among its distinct columns) over its outputs, outside it,
  *       where its keys are outputs.</li>
@@ -99,7 +99,7 @@ public final class SideOrdinal {
             // H2's corpus: the union's ordinal written beside a SUM, "must be in the GROUP BY list")
             return null;
         }
-        SqlQuery listed = unnestedLiteral(s);
+        SqlQuery listed = unnestedList(s);
         if (listed != null) {
             return listed;
         }
@@ -243,69 +243,37 @@ public final class SideOrdinal {
                 List.of(), null, null, outs);
     }
 
-    /** The alias of an unnested list literal's rows, as {@link #unnestedLiteral} writes them. */
+    /** The alias of an unnested list's elements, as {@link #unnestedList} writes them. */
     private static final String LISTED = "__lv";
 
     /**
-     * A list literal's elements in their places (2026-12-10, the heavy-failures program's C3): a select of one row whose
-     * one value is {@code UNNEST(<list literal>)} -- a literal list of instances, PCT's zip tests' {@code [^Pair(...),
-     * ...]} -- written as a UNION ALL of one FROM-less select per element, the element and its index ({@code __ord}),
-     * as {@link #indexed} numbers a literal's rows. Numbered by its arrival ({@code ROW_NUMBER() OVER ()}) the order was
-     * the database's: MariaDB writes the unnest as a UNION ALL of one-row selects and its window's filesort rotated
-     * them, so the zip tests failed on about half the runs (measured: 2 of 4). An element that is a written value is
-     * never NULL, so its unnest is its one row and a compaction drops none. Selects, never a VALUES: ClickHouse's
-     * values() casts a nested instance's Tuple to its Variant field and refuses (measured), and Spark folds no call in
-     * a VALUES row. Null for any other select: a list of fewer than two elements (one row has one order), an element
-     * that is no written value ({@link #literal}), elements of different SQL types, or a select that filters, groups or
-     * reads a source.
+     * A list's elements in their places (2026-12-10, the heavy-failures program's C3): a select of one row whose one
+     * value is {@code UNNEST(<list>)} -- PCT's zip tests' {@code [^Pair(...), ...]} -- read from the list's elements
+     * with their places ({@link SqlSource.ListElements}), its ordinal the element's place. Numbered by its arrival
+     * ({@code ROW_NUMBER() OVER ()}) the order was the database's: MariaDB writes the unnest as a UNION ALL of one-row
+     * selects and its window's filesort rotated them, so the zip tests failed on about half the runs (measured: 2 of 4).
+     * A compacted list's places are counted after its compaction, as its unnest's rows are. Null for any other select:
+     * one that filters, groups, reads a source or holds more than the unnest.
      */
-    private static @com.legend.base.Nullable SqlQuery unnestedLiteral(SqlSelect s) {
+    private static @com.legend.base.Nullable SqlQuery unnestedList(SqlSelect s) {
         if (!(s.from() instanceof SqlSource.Dual) || s.where() != null || s.qualify() != null
                 || s.projections().size() != 1 || s.outputs().size() != 1
-                || !(s.projections().get(0).expr() instanceof SqlExpr.Call c) || c.fn() != com.legend.sql.SqlFn.UNNEST
-                || c.args().size() != 1) {
+                || !SqlExpr.expandsRows(s.projections().get(0).expr())
+                || !(s.projections().get(0).expr() instanceof SqlExpr.Call c) || c.args().size() != 1) {
             return null;
         }
         SqlExpr list = c.args().get(0) instanceof SqlExpr.CompactList cl ? cl.list() : c.args().get(0);
-        if (!(list instanceof SqlExpr.ArrayLit a) || a.elements().size() < 2
-                || !a.elements().stream().allMatch(SideOrdinal::literal)
-                || a.elements().stream().map(SqlExpr::type).distinct().count() != 1
-                || !(a.elements().get(0).type() instanceof com.legend.sql.TypeFact.Typed)) {
-            // (the second audit of C3's fix: one SQL type for every element, as the list's own typed array holds them;
-            // a union's branches of different struct types have no common type on BigQuery)
+        if (list instanceof SqlExpr.NullLit || !(list.type() instanceof com.legend.sql.TypeFact.Typed t)
+                || !(t.type() instanceof SqlType.Array)) {
+            // a NULL or untyped list (the empty one): no rows, so no order to define; a list's elements as a table
+            // read a list, which DuckDB's UNNEST requires ("UNNEST requires a single list as input", measured)
             return null;
         }
         OutputCol out = s.outputs().get(0);
-        List<OutputCol> outs = List.of(out, ORD_OUT);
-        List<SqlQuery> branches = new ArrayList<>(a.elements().size());
-        for (int r = 0; r < a.elements().size(); r++) {
-            branches.add(new SqlSelect(List.of(new SqlSelect.Projection(a.elements().get(r), out.name(), out),
-                    new SqlSelect.Projection(new SqlExpr.IntLit(r + 1), ORD, ORD_OUT)), false, new SqlSource.Dual(),
-                    null, List.of(), null, null, List.of(), null, null, outs));
-        }
-        SqlSource rows = new SqlSource.Subselect(new com.legend.sql.SqlUnion(branches, true, outs), LISTED, null);
-        return new SqlSelect(List.of(new SqlSelect.Projection(SqlExpr.Column.of(LISTED, out), out.name(), out),
-                new SqlSelect.Projection(SqlExpr.Column.of(LISTED, ORD_OUT), ORD, ORD_OUT)), false, rows, null,
-                List.of(), null, null, List.of(), null, null, outs);
-    }
-
-    /** Whether {@code e} is a literal that is never NULL: a written value, or a struct whose every field is one, or a
-     *  NULL of its declared type (the audit of C3's fix: a field that computes, or a NULL of no type -- one Trino
-     *  types from the list's other elements, which a select of one element does not hold -- stays one unnest). */
-    private static boolean literal(SqlExpr e) {
-        return switch (e) {
-            case SqlExpr.StructLit st -> st.fields().stream().allMatch(f -> literal(f.value())
-                    || f.value() instanceof SqlExpr.NullLit && f.declared() != null);
-            case SqlExpr.StringLit x -> true;
-            case SqlExpr.IntLit x -> true;
-            case SqlExpr.FloatLit x -> true;
-            case SqlExpr.DecimalLit x -> true;
-            case SqlExpr.BoolLit x -> true;
-            case SqlExpr.DateLit x -> true;
-            case SqlExpr.TimestampLit x -> true;
-            case SqlExpr.TimeLit x -> true;
-            default -> false;
-        };
+        SqlSource.ListElements elements = new SqlSource.ListElements(c.args().get(0), LISTED, out, ORD_OUT);
+        // a star frame: the source's own columns, the element and then its place, in that order
+        return new SqlSelect(List.of(), false, elements, null, List.of(), null, null, List.of(), null, null,
+                List.of(out, ORD_OUT));
     }
 
     /** A literal's rows, each with its index. */
