@@ -152,8 +152,10 @@ public class MariaDb extends AnsiSqlRenderer {
         if (le.element().type() instanceof SqlType.Decimal || le.element().type() == SqlType.Scalar.HUGEINT) {
             // a Decimal through the DECIMAL(38,18) column would be clipped (1.0000000000000000001 read as
             // 1.000000000000000000, a wider one cut to the column's largest; measured on MariaDB 11.4 and MySQL 8.4: the
-            // landing audit of C3), and a 39-digit HUGEINT through DECIMAL(38,0) (the delta audit, measured; the
-            // column is DECIMAL(39,0) since PR #197, the literal's rows kept): the literal's rows, each value as written
+            // landing audit of C3); a HUGEINT took them too while its column was DECIMAL(38,0) (the delta audit,
+            // measured). Since PR #197 the column is DECIMAL(39,0) and would hold it; the HUGEINT list keeps the
+            // literal's rows only so that PR changes no SQL text of C3's: moving it is a change of its own. The
+            // literal's rows, each value as written
             return literalRowsSource(writer, le);
         }
         String e = param("__e");
