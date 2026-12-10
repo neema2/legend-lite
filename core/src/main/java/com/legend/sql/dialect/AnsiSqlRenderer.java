@@ -683,6 +683,7 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
             // execution): written by the compatibility edge's engine-text dialect until A2 (2026-11-19, CP-4), refused
             // by name by the product's (J6 of the edge audit, 2026-11-17: the base renderer wrote the FreeMarker)
             case SqlSource.Values v -> valuesSource(writer, v);
+            case SqlSource.ListElements le -> listElementsSource(writer, le);
             // authored raw SQL as a relation source (the typed executeInDb grid) — carried text, parenthesized, in
             // this session's language (raw: the engine's H2 text translated, any other as written)
             // a raw read as written, on every database (Phase 6's B4 (ii); its column labels each database's own, S447)
@@ -739,6 +740,47 @@ public abstract class AnsiSqlRenderer implements SqlDialect {
         nl(writer, depth + 1);
         query(writer, sub.inner(), depth + 1);
         return nl(writer, depth).append(") AS ").append(aliasIdent(sub.alias()));
+    }
+
+    /** A list's elements with their places ({@link SqlSource.ListElements}): each dialect writes its own form, none
+     *  inherited (the landing audit of C3: an inherited form is a default); one that has none refuses by name. */
+    protected SqlWriter listElementsSource(SqlWriter writer, SqlSource.ListElements le) {
+        throw new DialectCapability("a list's elements with their places reached " + getClass().getSimpleName()
+                + ", which writes no form of them");
+    }
+
+    /** A list LITERAL's elements with their places as a UNION ALL of one-row selects, each the element under the
+     *  element's column and its place -- the explosion a literal's unnest was, with the place: each element written as
+     *  the dialect writes a value, exactly (a dialect that reads a list's elements through a typed column of its own
+     *  would clip a value the column cannot hold: MariaDB's DECIMAL(38,18), the landing audit of C3). A list that is no
+     *  literal, or the empty one, is refused by name. */
+    protected final SqlWriter literalRowsSource(SqlWriter writer, SqlSource.ListElements le) {
+        if (!(le.list() instanceof SqlExpr.ArrayLit a)) {
+            throw new DialectCapability("a list's places over a list that is no literal reached "
+                    + getClass().getSimpleName() + ", which writes a literal's places alone here");
+        }
+        if (a.elements().isEmpty()) {
+            throw new DialectCapability("a list's places over the empty literal reached " + getClass().getSimpleName()
+                    + ": no rows, no places");
+        }
+        List<com.legend.sql.OutputCol> outs = le.outputs();
+        List<SqlQuery> rows = new java.util.ArrayList<>();
+        for (int r = 0; r < a.elements().size(); r++) {
+            rows.add(new SqlSelect(List.of(new SqlSelect.Projection(a.elements().get(r), le.element().name(),
+                    le.element()), new SqlSelect.Projection(new SqlExpr.IntLit(r + 1), le.ordinal().name(),
+                    le.ordinal())), false, new SqlSource.Dual(), null, List.of(), null, null, List.of(), null, null,
+                    outs));
+        }
+        SqlQuery union = rows.size() == 1 ? rows.get(0) : new SqlUnion(rows, true, outs);
+        return subselectSource(writer, new SqlSource.Subselect(union, le.alias(), null), 1);
+    }
+
+    /** The standard's {@code UNNEST(list) WITH ORDINALITY AS alias(element, ordinal)}, its ordinal 1-based (SQL:2003),
+     *  over {@code list} as the dialect writes it: the form a dialect that has it names ({@link #listElementsSource}). */
+    protected final SqlWriter unnestWithOrdinality(SqlWriter writer, SqlSource.ListElements le, SqlWriter.Piece list) {
+        return writer.append("UNNEST(").piece(list).append(") WITH ORDINALITY AS ").append(aliasIdent(le.alias()))
+                .append("(").append(aliasIdent(le.element().name())).append(", ")
+                .append(aliasIdent(le.ordinal().name())).append(")");
     }
 
     protected SqlWriter valuesSource(SqlWriter writer, SqlSource.Values v) {

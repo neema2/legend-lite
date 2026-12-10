@@ -128,3 +128,49 @@ Open points if it is ruled:
 - The real change would rename the javadoc of `notTheQuerys` and its readers.
 - A boolean component is a mark of where code was written, not of who is asking. Whether it counts as a "flag" under
   the one-seam goal's definition is the user's word.
+
+## 7. Ruled and done (2026-12-10)
+
+The designs put to the user (through the orchestrator, 2026-12-10), each measured locally:
+- (c1): a boolean component on the call meaning "written in a function's body";
+- (c2): provenance as data, the name of the function whose body the comparison was written in, asked one question;
+- (d): no distinction at all.
+
+The user's rulings:
+- S463 stays ("Okay on is()"). `is` of a primitive is refused, and the enumeration-against-a-primitive case too.
+- The comparison design is (c2) ("Yes on c2"), provenance as a function's name, so section 6's open question
+  (whether a boolean mark is a flag) did not need answering. A comparison keeps its position and records its
+  provenance, `TypedNativeCall.bodyOf`. The lowering asks one question of it, `theQuerysOwn()`. There is no fallback.
+
+Option (d) was measured and recommended against by this worker and the orchestrator, and the user chose (c2): it
+changes the answers of five working cases
+(LiteralRuleAnswersTest ×2, RunTimeComparisonTest ×2, UpstreamTiesTest), because `Equalities.kindsApart` reads
+provenance.
+
+The golden is re-blessed once. The PR is #192; its dated note is
+`docs/gates/log/2026-12-10-the-reference-lane-re-blessed-s463-a3-s-cast-pure-and-c2.md`, with every moved number and
+its cause:
+
+| | committed (d94a88ed6) | re-blessed |
+|---|---|---|
+| AGREE | 74,637 | 79,621 |
+| OVERLOAD | 40 | 70 |
+| ABSENT | 85,244 | 80,220 |
+| EXTRA | 18,064 | 18,350 |
+| our bodies FAILED | 960 | 962 (S463's two) |
+
+Against the 2026-10-22 blessing: AGREE is above it (79,436), OVERLOAD equal (70); ABSENT (80,145) and EXTRA (18,225)
+are not back to it, as the bodies typed since differ.
+
+The 30 OVERLOAD rows each have their own reason in `reasons.tsv` (S40, `[0..1]` against `[1]`).
+
+No register row: no answer moves, and nothing new differs from upstream.
+
+A correction to a claim made to the orchestrator while measuring (c2) without its fallback, not in sections 1 to 6:
+the query's own comparisons kept for their call never lost a position on main. Their answer at the call is never a
+plain call, which is all `notTheQuerys` strips. The one real defect was the one in
+section 1: a body's comparison lost its position.
+
+Follow-up (#196, 2026-12-10): the two rebuilds before the mark carry `bodyOf`; every rebuild of `TypedNativeCall`, a
+generic body and a body's lambda in a generic function are tested; `ArchitectureTest.aComparisonsProvenanceIsAskedOneQuestion`
+keeps `bodyOf` read through `theQuerysOwn()` alone, over every module.

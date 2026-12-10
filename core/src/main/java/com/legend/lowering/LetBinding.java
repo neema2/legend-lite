@@ -554,6 +554,8 @@ final class LetBinding {
             case SqlSource.Values v -> new SqlSource.Values(v.rows().stream()
                     .map(row -> row.stream().map(e -> mapExpr(e, f)).toList()).toList(), v.columns(), v.alias(),
                     v.outputs(), v.payload());
+            case SqlSource.ListElements le -> new SqlSource.ListElements(mapExpr(le.list(), f), le.alias(), le.element(),
+                    le.ordinal());
             case SqlSource.Pivot p -> new SqlSource.Pivot(mapSource(p.source(), f),
                     p.on().stream().map(e -> mapExpr(e, f)).toList(), p.in().stream().map(e -> mapExpr(e, f)).toList(),
                     p.named().stream().map(e -> mapExpr(e, f)).toList(),

@@ -30,7 +30,8 @@ import java.util.List;
  *                     runs -- so the sides are the caller's own columns or a type variable's values, known where the
  *                     function is used. Two different types there are a mistake of that call, refused when the query
  *                     is compiled (the user's ruling of 2026-11-27: "the split with compile error when we know")
- * @param function     the function the comparison is written in, for a message; null where the typer names none
+ * @param function     the function the comparison is written in: for a message, and its provenance at the call
+ *                     ({@code UserCallInliner.atTheCall} marks the answer as that function's body's); null for the query's own
  * @param neverEqual   whether the comparison is answered: its sides hold two types, so it is false, its sides still
  *                     evaluated ({@link #answeredNeverEqual})
  */

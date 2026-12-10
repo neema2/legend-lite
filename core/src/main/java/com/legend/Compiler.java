@@ -252,8 +252,8 @@ public final class Compiler {
     }
 
     /** {@link #buildModel}, an element's error decorated with where the element starts ({@code ParsedModel.position}:
-     *  the positions live on the model as given -- resolution rebuilds it without them -- so the driver is where the
-     *  source meets the failure). */
+     *  the positions live on the model as given -- the rebuilds after resolution (normalizeLayer's, KnowledgeLayer's)
+     *  drop them -- so the driver is where the source meets the failure). */
     private static ModelContext buildPositioned(ParsedModel parsed) {
         try {
             return buildModel(parsed);

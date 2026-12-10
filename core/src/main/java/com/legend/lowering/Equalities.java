@@ -411,8 +411,8 @@ final class Equalities {
     }
 
     /** Whether {@code l} and {@code r} are of two kinds that are never the same value, where the QUERY's author wrote
-     *  their comparison ({@code n.pos()}: one lite writes itself -- a mapping's translation, a milestoning filter, a
-     *  function's body -- is not read so). A side is typed only when the query runs, or both are written (two
+     *  their comparison ({@code n.theQuerysOwn()}: one lite writes itself -- a mapping's translation, a milestoning
+     *  filter -- or a function's body is not read so). A side is typed only when the query runs, or both are written (two
      *  written values that reach here in two types are two the type-checker met as values typed at run time: a
      *  let's cast is gone once the let is read where it is used, probed 2026-11-28); the query's text names both
      *  kinds ({@code lk}, {@code rk}: a column's kind is its column's, {@link HeldKinds}' to refuse; a conditional's
@@ -423,7 +423,7 @@ final class Equalities {
     private static boolean kindsApart(TypedNativeCall n, TypedSpec l, @com.legend.base.Nullable String lk, TypedSpec r,
             @com.legend.base.Nullable String rk) {
         boolean bothWritten = literal(l) && literal(r);
-        if (n.pos() == null || lk == null || rk == null || KindFamilies.EXACT_TOGETHER.canEqual(lk, rk) || !bothWritten
+        if (!n.theQuerysOwn() || lk == null || rk == null || KindFamilies.EXACT_TOGETHER.canEqual(lk, rk) || !bothWritten
                 && !EqualityFacts.declaredOpen(l.info().type()) && !EqualityFacts.declaredOpen(r.info().type())) {
             return false;
         }

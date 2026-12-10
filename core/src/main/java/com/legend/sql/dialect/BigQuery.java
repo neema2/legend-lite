@@ -268,6 +268,12 @@ public class BigQuery extends AnsiSqlRenderer {
                 nl(writer, depth);
             }
             SqlQuery b = u.branches().get(i);
+            if (depth != 0 && b instanceof SqlSelect branch && branch.projections().size() == u.outputs().size()) {
+                // below the root a branch's NULL-shaped value is declared as its union's column (the branches share
+                // it; a branch's own label may differ from the union's: the landing re-audit of C2), which ownNulls
+                // then types -- or leaves, a number's or JSON's
+                b = unionDeclared(branch, u.outputs());
+            }
             boolean wrap = !(b instanceof SqlSelect s) || !s.orderBy().isEmpty() || s.limit() != null
                     || s.offset() != null;
             if (wrap) {
@@ -340,7 +346,7 @@ public class BigQuery extends AnsiSqlRenderer {
         s = modesCounted(s, counts);
         Map<String, Map<String, SqlExpr>> scope = new LinkedHashMap<>();
         lateralsOf(s.from(), scope);
-        SqlSelect spelled = rootNulls(scope.isEmpty() ? s : starsSpelled(s), depth);
+        SqlSelect spelled = labeledNulls(scope.isEmpty() ? s : starsSpelled(s), depth);
         laterals.push(scope);
         modeCounts.push(counts);
         try {
@@ -468,21 +474,73 @@ public class BigQuery extends AnsiSqlRenderer {
                 .expr(v, 0).append(" LIMIT 1)[SAFE_OFFSET(0)]");
     }
 
-    /** At the root, a value NULL by its shape ({@link #nullValued}) is its label's NULL (a bare NULL is an INT64 here,
-     *  and {@code UNNEST(NULL)} is refused, measured). */
-    private SqlSelect rootNulls(SqlSelect s, int depth) {
+    /** A value NULL by its shape ({@link #nullValued}) as a NULL of its column's type (a bare NULL is an INT64 here, and
+     *  {@code UNNEST(NULL)} is refused, measured): at depth 0 the statement's labels; below it its own projection's
+     *  declared type ({@link #ownNulls}; a union's branch below the root is its union's column, typed in
+     *  {@link #query}). */
+    private SqlSelect labeledNulls(SqlSelect s, int depth) {
+        if (depth != 0) {
+            return ownNulls(s);
+        }
         List<com.legend.sql.OutputCol> labels = roots.peek();
-        if (depth != 0 || labels == null || labels.size() != s.projections().size()
-                || s.projections().stream().noneMatch(p -> nullValued(p.expr()))) {
+        if (labels == null || labels.size() != s.projections().size()) {
+            return s;
+        }
+        return nullsAs(s, i -> labels.get(i).type());
+    }
+
+    /**
+     * Below the root, a value NULL by its shape is the NULL of its own projection's declared type (2026-12-10, the
+     * heavy-failures program's C2: PCT's {@code coalesce*_AllEmpty} on BigQuery, the host side batch's
+     * {@code COALESCE(NULL, NULL)} under a VARCHAR label, an INT64 column beside the other side's STRING slot in the
+     * batch's UNION ALL: "Column 4 in UNION ALL has incompatible types: STRING, INT64", measured). A CTE's body and a
+     * derived table alike: its column then has the type the plan declares, which every reader of it shares. Left as
+     * written: a projection with no declared type, a numeric one and a JSON one ({@link #nullAs}).
+     */
+    private SqlSelect ownNulls(SqlSelect s) {
+        return nullsAs(s, i -> {
+            com.legend.sql.OutputCol out = s.projections().get(i).out();
+            return out == null ? null : nullAs(out.type());
+        });
+    }
+
+    /** The type a NULL-shaped value below the root is cast to, or null to leave it as written: a numeric type is left
+     *  (an INT64 NULL already coerces to every number, and a cast to FLOAT64 would turn a BIGNUMERIC column binary: the
+     *  landing audit of C2), and a JSON one (its cast is TO_JSON, whose NULL is JSON null, another value). */
+    private static @com.legend.base.Nullable SqlType nullAs(SqlType t) {
+        return t == SqlType.Scalar.JSON || numeric(t) ? null : t;
+    }
+
+    /** {@code branch} with each NULL-shaped projection declared as its union's column {@code outs}. */
+    private static SqlSelect unionDeclared(SqlSelect branch, List<com.legend.sql.OutputCol> outs) {
+        if (branch.projections().stream().noneMatch(p -> nullValued(p.expr()))) {
+            return branch;
+        }
+        List<SqlSelect.Projection> ps = new ArrayList<>();
+        for (int k = 0; k < branch.projections().size(); k++) {
+            SqlSelect.Projection p = branch.projections().get(k);
+            ps.add(nullValued(p.expr()) ? new SqlSelect.Projection(p.expr(), p.alias(), outs.get(k)) : p);
+        }
+        return branch.withProjections(ps);
+    }
+
+    private static boolean numeric(SqlType t) {
+        return t instanceof SqlType.Decimal || t == SqlType.Scalar.INTEGER || t == SqlType.Scalar.BIGINT
+                || t == SqlType.Scalar.HUGEINT || t == SqlType.Scalar.DOUBLE;
+    }
+
+    /** {@code s} with each projection NULL by its shape written as {@code CAST(NULL AS <type i>)}, where a type is
+     *  given for its place (null: as written). */
+    private SqlSelect nullsAs(SqlSelect s, java.util.function.IntFunction<@com.legend.base.Nullable SqlType> typeAt) {
+        if (s.projections().stream().noneMatch(p -> nullValued(p.expr()))) {
             return s;
         }
         List<SqlSelect.Projection> ps = new ArrayList<>();
         for (int i = 0; i < s.projections().size(); i++) {
             SqlSelect.Projection p = s.projections().get(i);
-            ps.add(nullValued(p.expr())
-                    ? new SqlSelect.Projection(new SqlExpr.Cast(new SqlExpr.NullLit(), labels.get(i).type(), SqlExpr.Reason.DIALECT), p.alias(),
-                            p.out())
-                    : p);
+            SqlType t = nullValued(p.expr()) ? typeAt.apply(i) : null;
+            ps.add(t == null ? p : new SqlSelect.Projection(new SqlExpr.Cast(new SqlExpr.NullLit(), t,
+                    SqlExpr.Reason.DIALECT), p.alias(), p.out()));
         }
         return new SqlSelect(ps, s.distinct(), s.from(), s.where(), s.groupBy(), s.having(), s.qualify(), s.orderBy(),
                 s.limit(), s.offset(), s.outputs());
@@ -1031,6 +1089,17 @@ public class BigQuery extends AnsiSqlRenderer {
     /** A lambda parameter (or an unnest's element or offset) as its references spell it. */
     private String param(String name) {
         return columnRef(SqlExpr.Column.derived(null, name));
+    }
+
+    /** A list's elements with their places ({@link SqlSource.ListElements}): {@code (SELECT element, __o + 1 AS
+     *  ordinal FROM UNNEST(xs) AS element WITH OFFSET AS __o) AS alias}, its place 1-based (BigQuery's offset is
+     *  0-based; 2026-12-10, C3). */
+    @Override
+    protected SqlWriter listElementsSource(SqlWriter writer, SqlSource.ListElements le) {
+        String e = le.element().name();
+        return writer.append("(SELECT ").append(param(e)).append(", ").append(param("__o")).append(" + 1 AS ")
+                .append(aliasIdent(le.ordinal().name())).append(" FROM ").piece(elements(le.list(), e, "__o"))
+                .append(") AS ").append(aliasIdent(le.alias()));
     }
 
     /** {@code UNNEST(xs) AS e WITH OFFSET AS o}: each element bound to {@code e}, its 0-based offset to {@code o}
