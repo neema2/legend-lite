@@ -19,7 +19,10 @@ can (a test command never retries, which would rewrite its event log; a build ke
 blob, the user, 2026-12-10: "Yes, builds keep Bazel's retry"), and a job that still fails on it is rerun whole by the one
 rule, from facts alone (point 6). `tools/ci/nightly_verdict.py` and the known-red list (`tools/ci/nightly_known_red.txt`)
 are gone: the known reds are test suites (`//gates:known_red`, `//gates:cloud_bigquery_known_red`) in no gating job, run
-in two report-only jobs; a PR never adds one. Points 3, 4, 5 and 6 below, and "The known reds", say what is true now.
+in two report-only jobs; a PR never adds one. Since the plan's PR 5 (2026-12-10) the heavy correctness tests (the
+server databases, PCT's other lanes, the corpora and oracles) are PR lanes (`servers`, `pct_more`, `corpora`), so every
+PR runs them and every platform's night runs them in its shards; the night's extra lanes hold the measurements and the
+scale tests alone. Points 2, 3, 4, 5 and 6 below, "How it works" and "The known reds" say what is true now.
 
 Why it was rebuilt: #174 put the nightly's decisions in untested bash inside the workflow files, and four review rounds
 each found real problems there, the last a security hole (a fork's PR could have had its code built with this
@@ -34,13 +37,15 @@ stranger can create (a fork's run, its title, its branch name, its files) can st
 
 ## How it works
 
-**PRs** run Linux x86 from the cache, plus what a label asks for: `run-platforms` (the whole of macOS, Windows and
-Linux ARM), `run-heavy` (the nightly's extra lanes), `run-cloud` (the cloud databases; never a fork's PR).
+**PRs** run Linux x86 from the cache, the heavy correctness tests among them (since 2026-12-10), plus what a label asks
+for: `run-platforms` (the whole of macOS, Windows and Linux ARM), `run-heavy` (the nightly's extra lanes: the
+measurements and the scale tests), `run-cloud` (the cloud databases; never a fork's PR). A PR skips no test but those,
+the by-hand ones and the known reds (the lane guard and `//tools/ci:heavy_groups_test`).
 **PRs never read the night**: the cache is the only link between the two (`tools/ci/pr_plan.py`).
 
 Until this change a red night made every PR run that platform, from the user's ruling of 2026-12-07 ("Mac and Windows
-FAILS and blocks"). The approved design ends that; the next step (below) tries the heavy correctness tests on every PR
-instead, so that what matters blocks before a merge.
+FAILS and blocks"). The approved design ends that; the heavy correctness tests run on every PR instead (since
+2026-12-10, the plan's PR 5), so that what matters blocks before a merge.
 
 **A night** (`.github/workflows/nightly.yml`):
 
@@ -52,7 +57,9 @@ instead, so that what matters blocks before a merge.
    (`tools/ci/nights.py`), and a late run and an on-time one never both run. A dispatch with `night` on is a night too.
    A run is named `nightly: night` or `nightly: trial (<platforms>)`; a trial (a dispatch without `night`, or of fewer
    platforms) tells nobody.
-2. **Runs everything:** every platform's build stage and test shards, Linux's extra lanes, the cloud. Each test step
+2. **Runs everything:** every platform's build stage and test shards (the heavy correctness tests among them since
+   2026-12-10, each where its `target_compatible_with` allows: the embedded MariaDB, MySQL, ClickHouse and MongoDB on
+   Linux x86 alone), Linux's extra lanes (the measurements and the scale tests), the cloud. Each test step
    builds its targets from the cache, then runs its tests fresh and uploads their results (`.bazelrc`'s
    `test:nightly --noremote_accept_cached`; before this, `--nocache_test_results` blocked the upload too, so the night
    filled nothing). Proven by a spike with real Bazel 9.2.0 against a cache server.
@@ -178,5 +185,6 @@ settings refuse anonymous writes to the cache.
 
 1. The first real night, started by hand with `night` on (run 48448374297, 2026-12-10), watched; then a PR labelled
    `run-heavy` and `run-cloud` for the cache fill (the change to twice a day, which touches no test's inputs).
-2. Step 2: measure whether the heavy correctness tests (the servers', PCT's other databases', the corpora's) can run on
-   every PR without lengthening it; if not, come back to this page.
+2. Step 2, done (2026-12-10, the plan "CI where Bazel judges", PR 5): the heavy correctness tests (the servers', PCT's
+   other databases', the corpora's) run on every PR, in more shards, at about the same wall time
+   (`docs/records/ci-bazel-judges-2026-12-10/PLAN.md` section 6.8, "As built").

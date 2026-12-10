@@ -27,7 +27,9 @@ parallel=()
 [ -z "${SHARDS_PARALLEL:-}" ] || parallel+=(--parallel "$SHARDS_PARALLEL")
 [ -z "${SHARDS_PARALLEL_C:-}" ] || parallel+=(--parallel-c "$SHARDS_PARALLEL_C")
 # THE NIGHT'S EXTRA MAP (§9.5): SHARDS_ROOT=//gates:nightly_extra SHARDS_OUT=tools/ci/shards-linux-nightly.json
-# SHARDS_C_LANES=nightly_corpora,nightly_reports SHARDS_KEY_PREFIX=extra tools/ci/repack.sh <times> 4 4
+# SHARDS_C_LANES=nightly_reports SHARDS_KEY_PREFIX=extra SHARDS_PARALLEL=2 SHARDS_PARALLEL_C=2 tools/ci/repack.sh <times> 2 1
+# (the measurements and the scale tests alone since 2026-12-10: CI where Bazel judges, PR 5, moved the heavy correctness
+# groups into the PR lanes)
 root=${SHARDS_ROOT:-//gates:lanes}
 [ -z "${SHARDS_C_LANES+x}" ] || parallel+=(--c-lanes "$SHARDS_C_LANES")
 [ -z "${SHARDS_KEY_PREFIX:-}" ] || parallel+=(--key-prefix "$SHARDS_KEY_PREFIX")

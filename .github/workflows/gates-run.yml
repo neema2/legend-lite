@@ -129,7 +129,10 @@ jobs:
             {"key":"warehouse",          "cmd":"test",  "name":"the warehouse (on the JVM, as a native image, its launcher, live Postgres) and the legend-lite compiler as a native library"},
             {"key":"datacube",           "cmd":"test",  "name":"DataCube, and the planner in WebAssembly"},
             {"key":"ui",                 "cmd":"test",  "name":"Studio, Query, the saved-query store"},
-            {"key":"sdlc",               "cmd":"test", "noc":true,  "name":"the model home: SDLC and Depot, server and page"}
+            {"key":"sdlc",               "cmd":"test", "noc":true,  "name":"the model home: SDLC and Depot, server and page"},
+            {"key":"servers",            "cmd":"test", "noc":true,  "name":"the embedded server databases: PCT channels A and B on MariaDB, MySQL, ClickHouse, MongoDB and Trino, and their own tests"},
+            {"key":"pct_more",           "cmd":"test", "noc":true,  "name":"PCT on SQLite, channel B at the legend-engine door on H2, Postgres and SQLite and twice, the LITE-PCT lane, the #TS replay on Postgres"},
+            {"key":"corpora",            "cmd":"test",  "name":"the corpora and the oracles: door parity, the reference lane, the censuses, the warehouse corpus, legend-engine re-asked"}
           ]')
           # each entry's targets: a lane's suite
           all=$(printf '%s' "$all" | jq -c '[.[] | .targets = "//gates:" + .key]')
@@ -174,7 +177,7 @@ jobs:
             lanes=$all
           fi
           [ "$(printf '%s' "$lanes" | jq 'length')" -gt 0 ] || {
-            echo "::error ::no lane matches gates='${WANT:-}' — valid keys: product,core,checks,corpus_duckdb,corpus_h2,pct_duckdb,pct_h2,pct_postgres,pct_channel_b,edge_net,parser_equivalence,stress,warehouse,datacube,ui,sdlc"
+            echo "::error ::no lane matches gates='${WANT:-}' — valid keys: product,core,checks,corpus_duckdb,corpus_h2,pct_duckdb,pct_h2,pct_postgres,pct_channel_b,edge_net,parser_equivalence,stress,warehouse,datacube,ui,sdlc,servers,pct_more,corpora"
             exit 1
           }
           echo "lanes=$lanes" >> "$GITHUB_OUTPUT"
@@ -550,7 +553,10 @@ jobs:
             while IFS= read -r t; do unlisted+=("$t"); done <<< "$list"
             bazel build --nobuild --skip_incompatible_explicit_targets --platforms=//tools/platforms:unlisted_test "${flags[@]}" "${unlisted[@]}" || bazel_exit $?
             # THE LANE GUARD (gates/BUILD.bazel): every test of the repository is in some lane, or in `heavy` (a
-            # query's //... includes manual targets, unlike a build's): a new test goes into a suite, never nowhere
+            # query's //... includes manual targets, unlike a build's): a new test goes into a suite, never nowhere. With
+            # //tools/ci:heavy_groups_test (`heavy` is exactly its groups: the by-hand tests, the night's measurements and
+            # scale tests, the cloud databases, the known reds) it is the rule A PR SKIPS NO TEST (CI where Bazel judges,
+            # PR 5, 2026-12-10): every other test is in a lane, the heavy correctness tests too
             unlaned=$(bazel query "${qflags[@]}" 'tests(//...) except tests(//gates:lanes) except tests(//gates:heavy)')
             [ -z "$unlaned" ] || { echo "::error ::tests in no lane of gates/BUILD.bazel:"; echo "$unlaned"; exit 1; }
           elif [ "$LANE_KEY" = product ]; then

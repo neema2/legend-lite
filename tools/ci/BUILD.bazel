@@ -38,6 +38,10 @@ _LANES = [
     "datacube",
     "ui",
     "sdlc",
+    # the heavy correctness lanes (CI where Bazel judges, PR 5, 2026-12-10): the night's extra lanes until then
+    "servers",
+    "pct_more",
+    "corpora",
 ]
 
 [genquery(
@@ -60,13 +64,12 @@ genquery(
 ) for job, pieces in STAGE_PIECES.items()]
 
 # THE NIGHT'S EXTRA LANES (the nightly redesign, 2026-12-08, NIGHTLY-DESIGN.md §9.5): //gates:nightly_extra's suites,
-# against tools/ci/shards-linux-nightly.json, as the PR lanes are against shards.json
+# against tools/ci/shards-linux-nightly.json, as the PR lanes are against shards.json. The measurements and the scale
+# tests alone since 2026-12-10 (CI where Bazel judges, PR 5: nightly_servers, nightly_pct and nightly_corpora became the
+# PR lanes servers, pct_more and corpora)
 _NIGHTLY_LANES = [
-    "nightly_corpora",
-    "nightly_pct",
     "nightly_reports",
     "nightly_scale",
-    "nightly_servers",
 ]
 
 [genquery(
@@ -177,10 +180,15 @@ py_library(
 )
 
 # THE HEAVY GROUPS' GUARD (phase 1b): the nightly's groups of //gates:heavy are exactly its members, each in one group.
+# With the product job's lane guard (every test in a lane or in //gates:heavy) it is the rule A PR SKIPS NO TEST: a
+# test outside the lanes is in one of these groups, and they hold only what a PR does not run by default -- the by-hand
+# tests, the night's measurements and scale tests (the label run-heavy), the cloud databases (run-cloud), and the
+# known reds (CI where Bazel judges, PR 5,
+# 2026-12-10, docs/records/ci-bazel-judges-2026-12-10/PLAN.md section 6.2; the user, 2026-12-10: "Don't we just want
+# some very generic rule that PR doesn't have skipped tests?"). The heavy correctness groups left this list that day
+# (nightly_servers, nightly_pct, nightly_corpora: the PR lanes servers, pct_more and corpora), so a test can no longer
+# leave the PRs into one of them.
 _HEAVY_GROUPS = [
-    "nightly_servers",
-    "nightly_pct",
-    "nightly_corpora",
     "nightly_reports",
     "nightly_scale",
     "cloud_databricks",

@@ -1,7 +1,8 @@
 # CI where Bazel judges: the plan (2026-12-10)
 
 **Status: approved by the user, 2026-12-10 ("Yes go"); being built in section 10's order. PR 1 is #188, PR 1b (Bazel
-9.3.3) #199, PR 2 #206 (section 6.4's "As built"), PR 3 #208 (section 6.6's "As built", and what was not built).**
+9.3.3) #199, PR 2 #206 (section 6.4's "As built"), PR 3 #208 (section 6.6's "As built", and what was not built), PR 5
+#PRNUM (section 6.8's "As built"; the user, 2026-12-10: "For 5, I think all heavy tests pass now?").**
 
 The user, 2026-12-10:
 - "How do you know the verdict is only broken one way ... and can't be wrong the other way";
@@ -207,7 +208,12 @@ Two consequences:
   `//tools/ci:heavy_groups_test` (every heavy test in exactly one group, the known-red suites among them, so a known red
   is in no gating group). A PR never adds a known red: the user does, by a direct push. The generic rule the user asked
 for, "a PR skips no test", is the end state: with PR 5 the lane guard tightens from "a lane or `heavy`" to "a lane" (but
-  the by-hand tests); the known-red suites stay, normally empty, for nightly-only tests. Two mechanical guards were
+  the by-hand tests); the known-red suites stay, normally empty, for nightly-only tests. As built (PR 5): the query
+  stays `tests(//...) except tests(//gates:lanes) except tests(//gates:heavy)`, and `//gates:heavy` is exactly its
+  groups (`heavy_groups_test`), which are now only what a PR does not run by default: the by-hand tests
+  (`heavy_dispatch`), the night's measurements and scale tests (`nightly_reports`, `nightly_scale`: the label
+  `run-heavy`), the cloud databases (`cloud_*`: `run-cloud`) and the known reds. The three correctness groups left
+  that list, so no test can leave the PRs into one of them. Two mechanical guards were
   built and dropped on the way (a check in `tools/guards/shrink_only.py` and one in `//tools/ci:shards_test`): each
   audit found shapes they missed, and every fix grew code for the next audit.
 - **A platform-only failure** of a test PRs run cannot be known red: the test runs in a gating job. It is a fix or a revert.
@@ -383,6 +389,35 @@ failed runs since 2026-11, and so what `tools/ci/rerun.py` reads:
   - the cloud databases (billed);
   - the other platforms (the user's ruling).
 
+**As built (PR 5, 2026-12-10).** The heavy failures were fixed: the night 48574020044 on 699b3993e2 passed every heavy
+group, the known-red suites were emptied (#201), and the trial 48655630268 ran the extra lanes green. The user,
+2026-12-10: "For 5, I think all heavy tests pass now?" So all three groups moved at once.
+- **The lanes.** `nightly_servers`, `nightly_pct` and `nightly_corpora` became the lanes `servers` (50 targets),
+  `pct_more` (28) and `corpora` (17) of `//gates:lanes`. Each member is a correctness test, a pass or a fail of its
+  own: PCT and channel B against their ledgers, #TS against DuckDB, the door-parity pins, the census floors and
+  ceilings (`//parser-equivalence:diagnostics`, `//spec:manifest_world_census`), the reference lane's reasons, the
+  oracles' drift, the Python lock re-resolved. The three suites and `lanes` are tagged manual: a suite that //...
+  matches runs every test it lists, manual or not (probed on 9.3.3), so `bazel test //...` and the nightly's Bazel 10
+  analysis of //... reach the heavy tests no more than before. CI names them; `tests(//gates:lanes)` expands them.
+- **The PR map** (`tools/ci/shards.json`), repacked from the Linux x86 times of the night 48574020044 and the trial
+  48655630268 (the longer of the two, `tools/ci/run_times.py`): 18 early shards and 8 late, 27 shards for main's 21,
+  so six more jobs a PR. The early count was raised until the longest early shard, counted by memory as Bazel
+  schedules it (`--local_resources=memory=HOST_RAM*.6`: a 4,096 MB PCT target holds 1.7 of a runner's four test
+  slots), was no longer than main's map counted the same way over the same times: 343 s against 366 s. The packer
+  itself counts cores (`cpu:N`), not memory; the corpora are a C lane (`shards.C_LANES`: the warehouse corpus reads the
+  GraalVM server).
+- **The night's extra map** (`tools/ci/shards-linux-nightly.json`) holds the measurements and the scale tests alone:
+  three jobs for twelve. `run-heavy` runs those on a PR now.
+- **Every platform's map takes the heavy tests too**: every map holds every lane test (6.6), and a test runs where its
+  `target_compatible_with` allows (the embedded MariaDB, MySQL, ClickHouse and MongoDB on Linux x86-64 alone). So the
+  night's macOS, Windows and Linux arm64 jobs run the 55 heavy tests compatible there (Trino, SQLite, Postgres, H2,
+  DuckDB at the lite door, the corpora and the oracles), which never ran there before. macOS 16 early and 12 late (29
+  shards, from 24), Windows 10 and 8 (19, from 16), Linux arm64 8 and 8 (17, from 15), each map's longest estimate no
+  longer than its own repack without them. Their times there are estimates until a night measures them: Linux x86's,
+  scaled by the platform's measured median on PCT targets (macOS 0.49, Windows 1.29, Linux arm64 0.71), and 1 s for
+  the 40 tests Bazel skips there.
+- **Measured on the PR's own run:** MEASURED.
+
 ### 6.9 Runners (ruling 5)
 - **The repository is public,** so GitHub's standard runners cost nothing per minute. With 500 concurrent, the nightly's
   peak of about 98 jobs is far from the limit.
@@ -447,7 +482,7 @@ failed runs since 2026-11, and so what `tools/ci/rerun.py` reads:
 | `tools/ci/BUILD.bazel` | the known-red suites as heavy groups (`heavy_groups_test`: each in one group) | 1 |
 | the night's map (`tools/ci/shards-linux-nightly.json`) | repacked without the known reds | 1 |
 | `tools/ci/shards.py`, `tools/ci/repack.sh`, the maps | each test only in its compatible platforms' maps (not built: found unneeded, 6.6) | 3 |
-| | the heavy correctness groups into the PR map | 5 |
+| | the heavy correctness groups into the PR map, and so into each platform's (every map holds every lane test); the night's extra map the measurements and scale tests alone | 5 |
 | `tools/ci/lane-flags.sh` | `bazel_exit`: a failed Bazel command's exit, written for the rerun rule | 2 |
 | | the platform branch gone | 3 |
 | `pct/BUILD.bazel` | the arm64 constraint on the stdDev test (transition; out the same day, #186 having fixed it) | 1 |
@@ -492,7 +527,7 @@ failed runs since 2026-11, and so what `tools/ci/rerun.py` reads:
 | 2. Infrastructure | the flags of 5a; `rerun.py` from facts; `bazel-retry.sh` deleted | PR 1 (`results.json`), 1b |
 | 3. Where tests run | constraints in place of `ci-linux-only`; channel B on every platform; maps per platform (found unneeded, 6.6); the head start without a grep; the warehouse check as a test, its `bazel run` kept (6.6) | PR 1 |
 | 4. Measured deletions | the download cache, the diagnostics | the measurement |
-| 5. Heavy on every PR | the heavy correctness groups into the PR map, one test at a time as each is fixed; then the lane guard's generic rule, a PR skips no test (every test in a lane, but the by-hand ones) | the heavy failures' fixes |
+| 5. Heavy on every PR | the heavy correctness groups into the PR map, one test at a time as each is fixed; then the lane guard's generic rule, a PR skips no test (every test in a lane, but the by-hand ones). As built: all at once, every heavy test green (6.8, "As built") | the heavy failures' fixes |
 | Then | the runner measurements (6.9), each with the user's decision | PRs 1 to 4 |
 
 **Each PR:** built, audited, its CI green, merged on the user's word. PRs 2 and 3 can be built side by side once PR 1 is

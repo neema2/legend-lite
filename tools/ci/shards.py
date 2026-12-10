@@ -43,7 +43,10 @@ UNMEASURED_S = 30.0
 # the least a test costs a job (2026-12-08): by wall time the 247 tests whose test.xml carries no time took 0.7 s each
 # (run 47978610275; 5 s until their wall times were measured)
 FLOOR_S = 1.0
-C_LANES = {"checks", "datacube", "ui"}
+# the lanes that reach a native image, whose rule asks for the C toolchain at analysis: their tests go to the C pool. The
+# corpora since 2026-12-10 (CI where Bazel judges, PR 5: //spec:corpus_warehouse_verdict reads the GraalVM server; the
+# night's map packed them so, as nightly_corpora)
+C_LANES = {"checks", "corpora", "datacube", "ui"}
 # lane -> noc: a lane kept as one job (the warehouse: its native images built first, its wheel kept beside its tests;
 # its launch check, here until 2026-12-10, is //warehouse:launch_test now). Its tests packed into the late shards
 # instead measured 9.5 min against 9.7, within a run's noise, for two more jobs at the peak: the user, 2026-12-08,

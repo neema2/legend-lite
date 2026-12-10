@@ -169,6 +169,14 @@ What has changed in the mechanics this ruling describes (the plan "CI where Baze
 - **The nightly retries a failing test once**, as PRs do (`--flaky_test_attempts=2`), and the night's report lists
   every flaky test with how many of the last 10 nights it flaked. The user, 2026-12-10: "Can do retry but Just always
   report on flaky tests".
+- **The heavy correctness tests run on every PR** (the plan's PR 5; the user, 2026-12-10: "For 5, I think all heavy
+  tests pass now?"): the server databases' PCT and #TS tests, PCT's other lanes and channels, and the corpora and
+  oracles are the lanes `servers`, `pct_more` and `corpora` of `//gates:lanes`, packed into every PR's shards (and so
+  into every platform's night). `run-heavy` now adds only the night's measurements and scale tests
+  (`//gates:nightly_extra`: the seam benchmarks, DataCube's measures and tour, the #TS scale measures). A PR skips no
+  test: every test is in a lane, but the by-hand ones (`//gates:heavy_dispatch`), the night's measurements and scale
+  tests, the cloud databases and the known reds, each in its group of `//gates:heavy` (the lane guard and
+  `//tools/ci:heavy_groups_test`).
 
 ## Amended (2026-12-10): the merge flow
 
