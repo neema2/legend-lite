@@ -203,8 +203,12 @@ Two consequences:
     Bazel's own `createInfrastructureFailure` list); or
   - it failed outside its Bazel step, by GitHub's own job and step results: no runner, the runner lost, a setup step, a
     step timeout.
-- **Never rerun:** a job whose event log shows a test that FAILED, and a cloud job cut by its timeout (a second billed
-  hour for the same answer, as today).
+- **Never rerun:**
+  - a job whose event log shows a test that FAILED;
+  - a job whose Bazel step finished but left no `results.json` (our reader failed): with no event log, nothing proves
+    that no test failed, so it is red for a person, and its summary says why;
+  - a cloud job cut by its timeout (a second billed hour for the same answer, as today).
+- The event log and `results.json` are written and uploaded even when the step fails (`if: always()`).
 - `tools/ci/rerun.py` reads the jobs' `results.json` and GitHub's job and step results, never log text.
 - **Deleted:** `tools/ci/bazel-retry.sh`.
 - **The one blind spot:** a runner that dies mid-test may upload no event log. Its job is rerun, as infrastructure.
