@@ -43,8 +43,8 @@ Database types planned with it: H2.
 | `CORR` | emulated | `h2Aggregate: CORR` |  | 4 |
 | `COVAR_SAMP` | emulated | `h2Aggregate: COVAR_SAMP` |  | 5 |
 | `COVAR_POP` | emulated | `h2Aggregate: COVAR_POP` |  | 4 |
-| `ARG_MAX` | emulated | `h2Aggregate: ARG_MAX` |  | 1 |
-| `ARG_MIN` | emulated | `h2Aggregate: ARG_MIN` |  | 1 |
+| `ARG_MAX` | emulated | `argExtreme:  DESC` |  | 1 |
+| `ARG_MIN` | emulated | `argExtreme:  ASC` |  | 1 |
 | `WAVG` | not_here | `lowering marker reached the renderer` |  | 0 |
 | `HASH_LIST` | not_here | `lowering marker reached the renderer` |  | 0 |
 | `BOOL_AND` | emulated | `h2Aggregate: BOOL_AND` |  | 0 |
