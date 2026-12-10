@@ -186,6 +186,12 @@ record SharedSubtrees(int minNodes, Set<SqlExpr> read) {
             };
             case SqlExpr.Case c -> children(c).stream().allMatch(SharedSubtrees::pure);
             case SqlExpr.Cast c -> pure(c.value());
+            // a guard's raise as main writes it since its site tokens (stage B): its kind and operands, the statement's
+            // site the same for an identical raise (AnsiSqlRenderer), so a helper computing it raises what each copy
+            // raised; until main's merge into the Deephaven branch (2026-12-10, PR #204, D12 item 2 ruled: the token) a
+            // guard's message was a call, and this default refused the RaiseText it became (desk_model_test's
+            // Black-Scholes, 96 copies of a guarded sqrt)
+            case SqlExpr.RaiseText r -> r.operands().stream().allMatch(SharedSubtrees::pure);
             default -> false;
         };
     }
