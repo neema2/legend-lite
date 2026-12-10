@@ -268,6 +268,11 @@ public class BigQuery extends AnsiSqlRenderer {
                 nl(writer, depth);
             }
             SqlQuery b = u.branches().get(i);
+            if (b instanceof SqlSelect branch) {
+                // a branch's NULL-shaped value takes the union's column type: the branches share it, and a bare NULL
+                // is an INT64 here (labeledNulls)
+                b = labeledNulls(branch, u.outputs());
+            }
             boolean wrap = !(b instanceof SqlSelect s) || !s.orderBy().isEmpty() || s.limit() != null
                     || s.offset() != null;
             if (wrap) {
@@ -471,8 +476,16 @@ public class BigQuery extends AnsiSqlRenderer {
     /** At the root, a value NULL by its shape ({@link #nullValued}) is its label's NULL (a bare NULL is an INT64 here,
      *  and {@code UNNEST(NULL)} is refused, measured). */
     private SqlSelect rootNulls(SqlSelect s, int depth) {
-        List<com.legend.sql.OutputCol> labels = roots.peek();
-        if (depth != 0 || labels == null || labels.size() != s.projections().size()
+        return depth != 0 ? s : labeledNulls(s, roots.peek());
+    }
+
+    /** {@code s} with each value NULL by its shape ({@link #nullValued}) its label's NULL: the root's labels, or a UNION
+     *  ALL's columns for each of its branches, at any depth (2026-12-10, the heavy-failures program's C2: PCT's
+     *  {@code coalesce*_AllEmpty} on BigQuery, the host side batch's {@code COALESCE(NULL, NULL)} in a union branch
+     *  under a derived table, an INT64 column beside the other branch's STRING slot: "Column 4 in UNION ALL has
+     *  incompatible types: STRING, INT64", measured). */
+    private SqlSelect labeledNulls(SqlSelect s, @com.legend.base.Nullable List<com.legend.sql.OutputCol> labels) {
+        if (labels == null || labels.size() != s.projections().size()
                 || s.projections().stream().noneMatch(p -> nullValued(p.expr()))) {
             return s;
         }

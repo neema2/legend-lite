@@ -145,4 +145,27 @@ class BigQueryDialectTest {
         assertTrue(render(new SqlExpr.DateLit("9999-12-31"), null).contains("DATE '9999-12-31'"));
         assertTrue(render(new SqlExpr.TimestampLit("2024-01-02T10:30:00"), null).contains("DATETIME '2024-01-02 10:30:00'"));
     }
+
+    /** A NULL-shaped value in a UNION ALL's branch is its column's NULL at any depth (2026-12-10, the heavy-failures
+     *  program's C2): PCT's {@code coalesce*_AllEmpty} batched its two sides into a union under a derived table, one
+     *  branch a {@code STRING} slot and the other {@code COALESCE(NULL, NULL)}, which BigQuery types INT64 ("Column 4 in
+     *  UNION ALL has incompatible types: STRING, INT64", measured on the lane). */
+    @Test
+    void aUnionBranchsNullShapedValueIsItsColumnsNull() {
+        OutputCol h = new OutputCol("h", SqlType.Scalar.VARCHAR, true);
+        SqlSelect slot = new SqlSelect(List.of(new SqlSelect.Projection(new SqlExpr.Cast(new SqlExpr.NullLit(),
+                SqlType.Scalar.VARCHAR, SqlExpr.Reason.SLOT), "h", h)), false, new SqlSource.Dual(), null, List.of(),
+                null, null, List.of(), null, null, List.of(h));
+        SqlSelect empty = new SqlSelect(List.of(new SqlSelect.Projection(SqlExpr.Call.of(SqlFn.COALESCE,
+                new SqlExpr.NullLit(), new SqlExpr.NullLit()), "h", h)), false, new SqlSource.Dual(), null, List.of(),
+                null, null, List.of(), null, null, List.of(h));
+        com.legend.sql.SqlUnion union = new com.legend.sql.SqlUnion(List.of(slot, empty), true, List.of(h));
+        // under a derived table, as the batch reads it: below the root, where the root's labels do not reach
+        SqlSelect outer = new SqlSelect(List.of(new SqlSelect.Projection(SqlExpr.Column.of("u", h), "h", h)), false,
+                new SqlSource.Subselect(union, "u", null), null, List.of(), null, null, List.of(), null, null,
+                List.of(h));
+        String sql = new BigQuery().render(outer);
+        assertFalse(sql.contains("COALESCE(NULL, NULL)"), sql);
+        assertTrue(sql.split("CAST\\(NULL AS STRING\\)", -1).length - 1 == 2, sql);
+    }
 }
