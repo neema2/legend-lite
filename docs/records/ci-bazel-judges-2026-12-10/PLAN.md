@@ -1,7 +1,7 @@
 # CI where Bazel judges: the plan (2026-12-10)
 
 **Status: approved by the user, 2026-12-10 ("Yes go"); being built in section 10's order. PR 1 is #188, PR 1b (Bazel
-9.3.3) #199, PR 2 #206 (section 6.4's "As built"); PR 3 is built beside PR 2.**
+9.3.3) #199, PR 2 #206 (section 6.4's "As built"), PR 3 #208 (section 6.6's "As built", and what was not built).**
 
 The user, 2026-12-10:
 - "How do you know the verdict is only broken one way ... and can't be wrong the other way";
@@ -104,7 +104,8 @@ its group, and later into PR lanes. Only nightly-only tests can ever be known re
    word a report wrongly; it cannot change a colour.
 3. **A rerun never crosses a failed test.** Infrastructure is healed automatically. A job whose event log shows a test
    that FAILED is never rerun, so a rerun can never turn a real failure green.
-4. **A test lives in Bazel.** No test is written in YAML or shell around Bazel.
+4. **A test lives in Bazel.** No test is written in YAML or shell around Bazel. One stated exception: the warehouse's
+   `bazel run` launch check, which no Bazel test can run (6.6; the user, 2026-12-10: "Keep the bazel run check").
 5. **Where a test runs is Bazel's to know.** Platform limits are Bazel constraints on the test, not CI filters.
 
 ## 5. The facts it rests on
@@ -181,7 +182,8 @@ Two consequences:
 - **Deleted:** `tools/ci/nightly_verdict.py`, and the `known-red` input of `gates-run.yml` with its fetch of main's
   list.
 - **Kept until PR 3:** the `nothing_here` exit-4 check. Its cause (macOS and Windows shards holding only browser
-  tests, which their filter removes) is only fixed in PR 3; deleted earlier, those nights would go red.
+  tests, which their filter removes) is only fixed in PR 3; deleted earlier, those nights would go red. PR 3 deletes it
+  with its cause, the tag filter (6.6).
 
 ### 6.2 Known reds: a nightly quarantine, never scheduled where it would gate
 - **The mark is where Bazel is asked:** a known-red test leaves its group and goes into `//gates:known_red`, or
@@ -316,10 +318,50 @@ failed runs since 2026-11, and so what `tools/ci/rerun.py` reads:
     macOS and Windows.
 - **The packer puts a test only in the maps of the platforms it is compatible with,** so no shard is ever empty and
   Bazel never exits 4.
+  - **Not built: found unneeded (2026-12-10).** Bazel 9.3.3 exits 0, not 4, when every test it is asked for is skipped
+    as incompatible, named one by one with `--skip_incompatible_explicit_targets` or in a suite (the audit of PR 3,
+    #208, by probe); the exit 4 came from the tag filter alone, which leaves Bazel no test target at all. PR 3's first
+    commit built per-platform lists of incompatible tests anyway, on the wrong premise; the audit failed it. The user,
+    2026-12-10, asked whether to drop the lists: "Drop them, keep constraints". Every map holds every lane test, and
+    Bazel skips one where it does not run.
 - **The late shards' head start** becomes `bazel build --nobuild` with the test flags: exit 0 on success, with no grep
   for "Couldn't start the build". The first trial measures how much of it the test step reuses.
 - **The warehouse launch check** (`bazel run //warehouse:serve -- --port 'x&y z'` and a grep, in YAML) becomes a Bazel
   test beside the warehouse's others.
+  - **And stays, a stated exception to principle 4 (2026-12-10).** The test cannot run `bazel run`, and the user's
+    decision OD-2(2) of 2026-10-07 (`docs/build-inventory/program/PHASE_8.md`) is that "the warehouse lane proves U-6
+    on every platform, every run", U-6 asking whether `bazel run` of a plain Windows executable keeps `&` and spaces
+    intact (PR 3's re-audit, M1). The user, 2026-12-10: "Keep the bazel run check". So the warehouse job keeps its
+    `bazel run` and grep, after its tests, beside `//warehouse:launch_test`: the one console read left.
+
+**As built (PR 3, 2026-12-10):**
+- **The constraint:** `LINUX_X86_64_ONLY` (`tools/platforms/defs.bzl`) on the 17 tests the tag held but channel B's:
+  DataCube's 12 browser harnesses, `//query:verify_test` and `//query:tools_build_test`, `//site:verify_test`,
+  `//studio:verify_test`, and `//tools/guards:workflows_test`. `browser_test` takes a narrower `target_compatible_with`.
+  The user, 2026-12-10, on the 17: "Yes, as the plan says". So they no longer run on Linux arm64 (the nightly ran them
+  there) or on a desk that is not Linux x86-64. The browser tests the tag never held (`//datacube:verify_smoke_test`,
+  `:browser_guard_test`, `:verify_app_test`, the notebooks') keep running wherever Chromium does.
+- **The maps: main's, unchanged.** No per-platform list (the packer's bullet above, not built). macOS's, Windows' and
+  Linux arm64's maps still hold the 17, which Bazel skips there, and channel B at the lite door, which now runs on macOS
+  and Windows too (Linux arm64 never filtered the tag, and ran it already). The arm64 map's shard-07 and shard-09 each
+  hold one of the 17 alone, so those two jobs now skip their one test; they are left to the maps' next refresh.
+- **Channel B's cost on macOS and Windows**, measured by the nightly trial 48655630268 from PR 3's branch: the six newly
+  enabled tests (H2's and Postgres's at the lite door) took about 287 s of test time on Windows (the slowest,
+  `//pct:pct_channel_b_lite_postgres_relation`, 105 s) and about 79 s on macOS; shard wall times moved by 3 minutes or
+  less against the night 48574020044.
+- **The head start:** `bazel build --nobuild` with `tflags`, its exit recorded when it fails as every build's is
+  (`lane-flags.sh`'s `bazel_exit`, PR 2). Its reuse, measured on the PR's own run (gates run 48638852621, job
+  149482741490): the head start analysed 39 targets, 48,846 configured, in 67.6 s; the test step after it loaded no
+  package and configured 477, in about 1 s.
+- **The launch check, both halves.** `//warehouse:launch_test`, in the warehouse lane, starts `:serve`'s executable
+  with `--port 'x&y z'` as a list, with no shell between, and expects the server's refusal quoting the argument whole,
+  and exit 2: the folder's executable is the server itself and receives the argument intact. The warehouse job's
+  `bazel run //warehouse:serve -- --port 'x&y z'` and its grep stay after the tests (the stated exception above), so
+  `bazel run`'s own passing of arguments (U-6) is still checked on every platform, every run.
+- **Found on the way, not changed here:** the night 48574020044's `results.json` shows `//tools/guards:classpath_test`
+  skipped as incompatible on all four platforms, Linux x86 included (a `cquery` on Linux x86-64 agrees: incompatible
+  through a dependency), so that guard runs nowhere; and `//tools/guards:markdown_inputs_test` is skipped on macOS,
+  Windows and Linux arm64.
 
 ### 6.7 Deleted once measured
 - **The download cache's actions/cache** (the product job's restore and save, and the pins' hash) is measured with and
@@ -381,6 +423,7 @@ failed runs since 2026-11, and so what `tools/ci/rerun.py` reads:
 | the shard machinery (`shards.py`, the maps, `builds.json`, `stage_wait.py`) | until the runner measurements (6.9) say otherwise |
 | the product job's checks (Bazel 10 flags, A25, the lane guard), `shrink_only.py`, zizmor | they need `bazel query` or git history, which a test's sandbox cannot run |
 | `tools/ci/lane-flags.sh`, smaller | it composes the job's `--config`s; its platform branch goes |
+| the warehouse job's `bazel run //warehouse:serve -- --port 'x&y z'` and grep | `bazel run`'s own passing of arguments (OD-2(2), U-6), which no Bazel test can run: a stated exception to principle 4 (6.6; the user, 2026-12-10: "Keep the bazel run check") |
 | `pages.yml`, `engine-verdict.yml` | deploying the site; a by-hand measurement |
 
 ## 8. File by file
@@ -389,7 +432,7 @@ failed runs since 2026-11, and so what `tools/ci/rerun.py` reads:
 |---|---|---|
 | `.github/workflows/gates-run.yml` | the test step: `bazel test`, its exit code, `--build_event_json_file`, `bep.py`, upload `results.json`; `continue-on-error` exactly when the job runs one known-red suite alone; the `known-red` input removed | 1 |
 | | `bazel-retry.sh` gone from every step; each failed build's exit recorded (`bazel_exit`) and uploaded as `exit=` | 2 |
-| | the head start by `bazel build --nobuild`; the warehouse check, the `linux-only-tests` input and `nothing_here` removed | 3 |
+| | the head start by `bazel build --nobuild`; the `linux-only-tests` input and `nothing_here` removed; the warehouse's `bazel run` check kept, a stated exception (6.6) | 3 |
 | | the diagnostics, and the download cache once measured, removed | 4 |
 | `.github/workflows/nightly.yml` | the two report-only known-red jobs; the report reads `results.json` | 1 |
 | `.github/workflows/gate.yml` | labelled heavy and cloud jobs judged as every job; the `linux_only_tests` input removed | 1, 3 |
@@ -403,7 +446,7 @@ failed runs since 2026-11, and so what `tools/ci/rerun.py` reads:
 | `gates/BUILD.bazel` | the known-red suites; their tests out of their groups; `cloud_bigquery` names its four passing channel B tests | 1 |
 | `tools/ci/BUILD.bazel` | the known-red suites as heavy groups (`heavy_groups_test`: each in one group) | 1 |
 | the night's map (`tools/ci/shards-linux-nightly.json`) | repacked without the known reds | 1 |
-| `tools/ci/shards.py`, `tools/ci/repack.sh`, the maps | each test only in its compatible platforms' maps | 3 |
+| `tools/ci/shards.py`, `tools/ci/repack.sh`, the maps | each test only in its compatible platforms' maps (not built: found unneeded, 6.6) | 3 |
 | | the heavy correctness groups into the PR map | 5 |
 | `tools/ci/lane-flags.sh` | `bazel_exit`: a failed Bazel command's exit, written for the rerun rule | 2 |
 | | the platform branch gone | 3 |
@@ -447,7 +490,7 @@ failed runs since 2026-11, and so what `tools/ci/rerun.py` reads:
 | 1. Bazel judges | the exit code gates; `bep.py` and `results.json`; the report from it, with every FLAKY; the known-red suites and their report-only jobs, the arm64 transition constraint; the nightly's flaky retry | nothing |
 | 1b. Bazel 9.3.3 | `.bazelversion` and its lock; `run-heavy` and `run-platforms` once (section 6.10) | PR 1 |
 | 2. Infrastructure | the flags of 5a; `rerun.py` from facts; `bazel-retry.sh` deleted | PR 1 (`results.json`), 1b |
-| 3. Where tests run | constraints in place of `ci-linux-only`; channel B on every platform; maps per platform; the head start without a grep; the warehouse check as a test | PR 1 |
+| 3. Where tests run | constraints in place of `ci-linux-only`; channel B on every platform; maps per platform (found unneeded, 6.6); the head start without a grep; the warehouse check as a test, its `bazel run` kept (6.6) | PR 1 |
 | 4. Measured deletions | the download cache, the diagnostics | the measurement |
 | 5. Heavy on every PR | the heavy correctness groups into the PR map, one test at a time as each is fixed; then the lane guard's generic rule, a PR skips no test (every test in a lane, but the by-hand ones) | the heavy failures' fixes |
 | Then | the runner measurements (6.9), each with the user's decision | PRs 1 to 4 |

@@ -10,6 +10,7 @@ load("//tools/browser:defs.bzl", "browser_test")
 load("@bazel_lib//lib:copy_to_directory.bzl", "copy_to_directory")
 load("//tools/guards:defs.bzl", "guards_package")
 load("//tools/java:defs.bzl", "legend_java_library")
+load("//tools/platforms:defs.bzl", "LINUX_X86_64_ONLY")
 
 # THE MEDIA TYPES OF THE SITES (docs/ONE_PLATFORM_PROGRAM_2026_10_12.md C4): one table, which every host that serves a
 # site answers with -- the warehouse's server, and Python's engine through the native library. No dependencies.
@@ -77,8 +78,8 @@ js_binary(
 )
 
 # THE ONE-ORIGIN PROMISE, AS A TEST (the build rebuild's L1b, 2026-10-07): saved in Query, opened in DataCube, one
-# origin and no server, in the pinned Chromium. CI runs it on Linux only (the tag; gates-run.yml filters it on macOS
-# and Windows); a desk runs it anywhere.
+# origin and no server, in the pinned Chromium. On Linux x86-64 alone (LINUX_X86_64_ONLY, //tools/platforms:defs.bzl;
+# until 2026-12-10 CI's tag `ci-linux-only`).
 browser_test(
     name = "verify_test",
     size = "large",
@@ -87,7 +88,7 @@ browser_test(
         "//datacube:node_modules/playwright",
     ],
     entry_point = "verify.mjs",
-    tags = ["ci-linux-only"],
+    target_compatible_with = LINUX_X86_64_ONLY,
 )
 
 # `bazel run //site:verify`: the same by hand (manual, 2026-10-07)

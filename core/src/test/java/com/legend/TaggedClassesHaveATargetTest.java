@@ -721,8 +721,9 @@ class TaggedClassesHaveATargetTest {
             if (r.find()) {
                 throw new IllegalStateException(name + " has a " + r.group(1) + " the check does not read");
             }
-            // a tag the lanes filter by platform (tools/ci/lane-flags.sh drops ci-linux-only off Linux): the review of
-            // 5911e970e1's NOTE, 2026-11-17
+            // a tag the lanes filtered by platform (tools/ci/lane-flags.sh dropped ci-linux-only off Linux until
+            // 2026-12-10, when CI where Bazel judges' PR 3 deleted the filter and the tag; a target that skips a
+            // platform says so by target_compatible_with, refused above): the review of 5911e970e1's NOTE, 2026-11-17
             if (tags(name, text).contains("ci-linux-only")) {
                 throw new IllegalStateException(name + " has a ci-linux-only tag the check does not read");
             }

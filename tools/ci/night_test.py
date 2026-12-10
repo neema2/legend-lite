@@ -657,7 +657,7 @@ class Rerun(unittest.TestCase):
 
     def test_the_late_shards_analysis_records_its_exit_as_a_build_does(self):
         # the PR shard of run 48619222675, its analysis failed (its conclusion changed: none ever did), with the exit
-        # its step now records (`bazel_exit "$code"`)
+        # its step now records (`|| bazel_exit $?`)
         job = self.job("test_failed")
         job["steps"] = [dict(s, conclusion="failure") if s["name"] == rerun.ANALYSIS_STEP else s for s in job["steps"]]
         self.assertEqual(("infrastructure", "Bazel exited 34 in '%s'" % rerun.ANALYSIS_STEP), rerun.judge(job, None, 34))
@@ -785,11 +785,14 @@ class Rerun(unittest.TestCase):
                     if lines[i - 1] != "set +e":
                         builds += 1
                         self.assertTrue(command.endswith("|| bazel_exit $?"), command)
-        self.assertEqual(8, builds)
-        # and the late shards' analysis, which reads its exit first, records it before it ends, its exit unchanged
+        # 9 since the late shards' analysis became a `bazel build --nobuild` (CI where Bazel judges, PR 3, 2026-12-10)
+        self.assertEqual(9, builds)
+        # and the late shards' analysis among them: one `bazel build --nobuild`, its exit recorded as every build's
         analysis = [s for s in steps if s.get("name") == rerun.ANALYSIS_STEP][0]
-        ends = [l.strip() for l in analysis["run"].splitlines() if "exit" in l and "$code" in l and "echo" not in l]
-        self.assertEqual(['bazel_exit "$code"'], ends)
+        commands = [l.strip() for l in analysis["run"].splitlines() if l.strip().startswith("bazel ")]
+        self.assertEqual(1, len(commands), commands)
+        self.assertTrue(commands[0].startswith("bazel build ") and " --nobuild " in commands[0], commands[0])
+        self.assertTrue(commands[0].endswith("|| bazel_exit $?"), commands[0])
         # the wait for the build stage's own timeout, which the rule reads too
         wait = [s for s in steps if s.get("name") == rerun.WAIT_STEP][0]
         self.assertEqual(wait["timeout-minutes"], rerun.minutes(rerun.WAIT_STEP))
@@ -800,7 +803,7 @@ class BazelExit(unittest.TestCase):
     """lane-flags.sh's bazel_exit, as a step calls it under `set -euo pipefail`."""
 
     def step(self, temp, script):
-        env = dict(os.environ, RUNNER_TEMP=temp, LOW_MEMORY="false", PLATFORM="linux", LINUX_ONLY_TESTS="ci-policy")
+        env = dict(os.environ, RUNNER_TEMP=temp, LOW_MEMORY="false")
         return subprocess.run(["bash", "-c", "set -euo pipefail; . \"$1\"; " + script, "step",
                                os.path.join(HERE, "lane-flags.sh")], env=env, stdout=subprocess.DEVNULL,
                               stderr=subprocess.DEVNULL).returncode

@@ -145,14 +145,17 @@ What has changed in the mechanics this ruling describes (the plan "CI where Baze
 
 - **Bazel judges.** Every job's result, a PR's and the night's, is Bazel's exit code; `tools/ci/nightly_verdict.py` is
   deleted. Bazel's event log is read only to describe (`tools/ci/bep.py`: the job's summary, and the `results.json` the
-  night's report reads). Three things still read Bazel's console, until the plan's PR 3 removes them: the test step's
-  exit-4 check that greens a macOS or Windows job holding only Linux-only tests, the late shards' analysis, which greps
-  for its expected "Couldn't start the build", and the warehouse's launch check, which greps the server's refusal.
-  `tools/ci/bazel-retry.sh` is gone (PR 2): Bazel's own flags prevent what infrastructure trouble they can (a test
-  command never retries, which would rewrite its event log; a build keeps Bazel's own retry of a lost cache blob, the
-  user, 2026-12-10: "Yes, builds keep Bazel's retry"), and a job that still fails on it is rerun whole, once, by
-  `tools/ci/rerun.py`, from facts alone: a test job's `results.json`, a failed build's recorded Bazel exit (a build
-  writes no event log), and GitHub's own job and step results, never a log's text.
+  night's report reads). One thing still reads Bazel's console, a stated exception: the warehouse's launch check, a
+  `bazel run` of the server that greps its refusal (the plan's 6.6; the user, 2026-12-10: "Keep the bazel run check").
+  The plan's PR 3 removed the other two: the exit-4 check that greened a macOS or Windows job holding only Linux-only
+  tests went with the tag filter that caused it (a test's platforms are its own `target_compatible_with`, and Bazel
+  skips a test incompatible with the platform, exiting 0 even when it skips every test of a job), and the late shards'
+  analysis is a `bazel build --nobuild`, judged by its exit. `tools/ci/bazel-retry.sh` is gone (PR 2): Bazel's own
+  flags prevent what infrastructure trouble they can (a test command never retries, which would rewrite its event log; a
+  build keeps Bazel's own retry of a lost cache blob, the user, 2026-12-10: "Yes, builds keep Bazel's retry"), and a job
+  that still fails on it is rerun whole, once, by `tools/ci/rerun.py`, from facts alone: a test job's `results.json`, a
+  failed build's recorded Bazel exit (a build writes no event log), and GitHub's own job and step results, never a log's
+  text.
 - **The known reds are two test suites**, `//gates:known_red` and `//gates:cloud_bigquery_known_red`, replacing
   `tools/ci/nightly_known_red.txt`. No gating job runs them, so `run-heavy` and `run-cloud` are judged strictly, as
   `run-platforms` was; the nightly runs them in report-only jobs, a job being report-only exactly when it runs one of

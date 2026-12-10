@@ -16,8 +16,11 @@ lanes' tests (every one in exactly one job).
          slowest shard's (Bazel's summary gives that), and its N shards all run in its job.
 
 What it decides:
-- Lanes whose job does more than `bazel test` stay whole jobs of their own (WHOLE_LANES: the warehouse builds two
-  native images first and runs its server once); the product build is the workflow's own job.
+- Every lane test is in every map, whatever platforms it runs on: one incompatible with a map's platform
+  (target_compatible_with) is skipped there by Bazel, which exits 0 even when it skips every test of a job (probed
+  with Bazel 9.3.3, 2026-12-10, by the audit of CI where Bazel judges' PR 3).
+- Lanes whose job does more than `bazel test` stay whole jobs of their own (WHOLE_LANES: the warehouse builds its
+  native images first and keeps the wheel it built); the product build is the workflow's own job.
 - A target in a lane that reaches a native image (C_LANES) needs the C toolchain at analysis; such targets are packed
   into their own shards, which run without --config=no-c. Every other shard runs with it (217 s -> 13 s of analysis).
 - The shard count is split between the two pools by their time, at least one shard each; inside a pool, longest first
@@ -41,9 +44,10 @@ UNMEASURED_S = 30.0
 # (run 47978610275; 5 s until their wall times were measured)
 FLOOR_S = 1.0
 C_LANES = {"checks", "datacube", "ui"}
-# lane -> noc: a lane kept as one job (the warehouse: its wheel and its launch check beside its tests). Its tests packed
-# into the late shards instead measured 9.5 min against 9.7, within a run's noise, for two more jobs at the peak: the
-# user, 2026-12-08, "revert the warehouse split"
+# lane -> noc: a lane kept as one job (the warehouse: its native images built first, its wheel kept beside its tests;
+# its launch check, here until 2026-12-10, is //warehouse:launch_test now). Its tests packed into the late shards
+# instead measured 9.5 min against 9.7, within a run's noise, for two more jobs at the peak: the user, 2026-12-08,
+# "revert the warehouse split"
 WHOLE_LANES = {"warehouse": False}
 
 

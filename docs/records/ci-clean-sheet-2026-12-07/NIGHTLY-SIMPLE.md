@@ -7,15 +7,19 @@ in the same commit.
 
 **Since 2026-12-10, Bazel judges** (`docs/records/ci-bazel-judges-2026-12-10/PLAN.md`, approved by the user: "Yes go"):
 every job's result is Bazel's exit code; Bazel's event log, read by `tools/ci/bep.py` into each job's `results.json`,
-only describes. Three things still read Bazel's console, until the plan's PR 3 removes them: the test step's exit-4
-check that greens a macOS or Windows job holding only Linux-only tests, the late shards' analysis, which greps for its
-expected "Couldn't start the build", and the warehouse's launch check, which greps the server's refusal.
-`tools/ci/bazel-retry.sh` is gone (the plan's PR 2): Bazel's own flags prevent what infrastructure trouble they can (a
-test command never retries, which would rewrite its event log; a build keeps Bazel's own retry of a lost cache blob, the
-user, 2026-12-10: "Yes, builds keep Bazel's retry"), and a job that still fails on it is rerun whole by the one rule,
-from facts alone (point 6). `tools/ci/nightly_verdict.py` and the known-red list (`tools/ci/nightly_known_red.txt`) are
-gone: the known reds are test suites (`//gates:known_red`, `//gates:cloud_bigquery_known_red`) in no gating job, run in
-two report-only jobs; a PR never adds one. Points 3, 4, 5 and 6 below, and "The known reds", say what is true now.
+only describes. One thing still reads Bazel's console, a stated exception: the warehouse's launch check, a `bazel run`
+of the server that greps its refusal (the plan's 6.6; the user, 2026-12-10: "Keep the bazel run check"). The plan's PR 3
+removed the other two: the exit-4 check that greened a macOS or Windows job holding only Linux-only tests went with its
+cause, the tag filter that left such a job no test at all (where a test runs is its own constraint,
+`target_compatible_with`: the browser harnesses and the workflows' guard on Linux x86-64 alone, PCT channel B at the lite
+door on every platform; Bazel skips a test incompatible with the platform, exiting 0 even when it skips every test of a
+job, probed with Bazel 9.3.3 on 2026-12-10), and the late shards' analysis is a `bazel build --nobuild`, judged by its
+exit. `tools/ci/bazel-retry.sh` is gone (the plan's PR 2): Bazel's own flags prevent what infrastructure trouble they
+can (a test command never retries, which would rewrite its event log; a build keeps Bazel's own retry of a lost cache
+blob, the user, 2026-12-10: "Yes, builds keep Bazel's retry"), and a job that still fails on it is rerun whole by the one
+rule, from facts alone (point 6). `tools/ci/nightly_verdict.py` and the known-red list (`tools/ci/nightly_known_red.txt`)
+are gone: the known reds are test suites (`//gates:known_red`, `//gates:cloud_bigquery_known_red`) in no gating job, run
+in two report-only jobs; a PR never adds one. Points 3, 4, 5 and 6 below, and "The known reds", say what is true now.
 
 Why it was rebuilt: #174 put the nightly's decisions in untested bash inside the workflow files, and four review rounds
 each found real problems there, the last a security hole (a fork's PR could have had its code built with this
