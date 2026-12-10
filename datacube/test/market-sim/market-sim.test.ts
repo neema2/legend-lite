@@ -73,8 +73,11 @@ describe('the market world in the tab', () => {
     const kinds: Record<string, ColumnKind> = { VARCHAR: 'text', DOUBLE: 'double', INTEGER: 'integer', TIMESTAMP: 'instant', BIT: 'truth', DATE: 'day' };
     const precise: Record<string, ColumnKind> = { Varchar: 'text', Double: 'double', Int: 'integer', Timestamp: 'instant', Boolean: 'truth', StrictDate: 'day' };
     const split = (columns: string): string[] => columns.split(/,\s*(?![^(]*\))/).map((c) => c.trim());
+    // a name as a pattern's literal text: every character a pattern reads specially escaped, the backslash included
+    // (CodeQL's incomplete-escaping alert, PR #204, 2026-12-10: only the dot was)
+    const literal = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const table = (name: string): string | undefined =>
-      new RegExp(`^\\s*Table ${name.replace(/[.]/g, '\\.')} \\((.*)\\)\\s*$`, 'm').exec(model)?.[1];
+      new RegExp(`^\\s*Table ${literal(name)} \\((.*)\\)\\s*$`, 'm').exec(model)?.[1];
     // a table the store declares itself, or an ingest's dataset (docs/DESK_DATA_ROADMAP_2026_10_29.md A2): one that
     // reads a source's table takes its columns, one written out its own
     const declared = (name: string): Record<string, ColumnKind> | undefined => {
@@ -85,7 +88,7 @@ describe('the market world in the tab', () => {
           return [column, kinds[type.replace(/\(.*$/, '')]!];
         }));
       }
-      const dataset = new RegExp(`^\\s*${name}\\( (.*) \\) pk=`, 'm').exec(model)?.[1];
+      const dataset = new RegExp(`^\\s*${literal(name)}\\( (.*) \\) pk=`, 'm').exec(model)?.[1];
       if (dataset === undefined) return undefined;
       const read = /^\|#>\{[\w:]+\.(\w+|"[^"]+")\}#$/.exec(dataset);
       if (read) {
