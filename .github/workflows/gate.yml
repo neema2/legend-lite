@@ -23,11 +23,12 @@ on:
   pull_request:
     # unlabeled too (2026-12-09): removing run-heavy or run-cloud runs again without them
     types: [opened, synchronize, reopened, labeled, unlabeled]
-    paths-ignore:
-      - "**/*.md"
-      - progress*.txt
-  # THE MERGE QUEUE (2026-12-09, the contribution-friction fixes): the queue tests the exact commit main will become, so
-  # main's own run after it repeats a green; nothing happens until the queue is turned on in the repository's rules
+    # NO paths-ignore (the merge flow, 2026-12-10, docs/decisions/merge-flow-2026-12-10.md section 6): a PR the gate
+    # skipped never got `gates green`, so a documentation PR could only land by the ruleset's bypass. The plan runs
+    # instead, sees a change no test reads (tools/ci/pr_plan.py's `tests`), and `gates green` reports in a minute.
+  # THE MERGE QUEUE (2026-12-09, the contribution-friction fixes): the queue tests the exact commit main will become, and
+  # main's own run on that commit then tests nothing (the plan's `tests`, the merge flow, 2026-12-10): the queue's run
+  # takes its place. Nothing happens until the queue is turned on in the repository's rules.
   merge_group:
   workflow_dispatch:
     inputs:
@@ -53,8 +54,9 @@ permissions:
 
 concurrency:
   group: gates-${{ github.workflow }}-${{ github.ref }}
-  # Only a PR's superseded run is cancelled: every commit on main gets a verdict, so `gates green` is never
-  # red merely because a newer push cancelled it (revert-on-red would revert a good commit).
+  # Only a PR's superseded run is cancelled, so `gates green` on main is never red merely because a newer push cancelled
+  # it (revert-on-red would revert a good commit). GitHub keeps one pending run a group, so a push queued behind a
+  # running one can be replaced by a newer push's: that commit gets no verdict of its own, the newer one covers it.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -66,13 +68,18 @@ jobs:
   # asked -- the whole of macOS, Windows and Linux ARM by the label `run-platforms` or a dispatch, the nightly's extra
   # lanes by `run-heavy`, the cloud databases by `run-cloud` (never a fork's PR: it gets no secrets). PRs never read the
   # night (the simple nightly, 2026-12-09: docs/records/ci-clean-sheet-2026-12-07/NIGHTLY-SIMPLE.md): the cache is the
-  # one link between them.
+  # one link between them. And whether the run tests anything (the merge flow, 2026-12-10): not a change no test reads,
+  # nor a push to main of a commit the merge queue already tested green (it reads the change's files and the queue's
+  # runs, so it reads the pull request and the runs).
   plan:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
+      actions: read
       contents: read
+      pull-requests: read
     outputs:
+      tests: ${{ steps.decide.outputs.tests }}
       macos: ${{ steps.decide.outputs.macos }}
       windows: ${{ steps.decide.outputs.windows }}
       linux-arm: ${{ steps.decide.outputs.linux-arm }}
@@ -90,6 +97,12 @@ jobs:
           LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
           PLATFORMS: ${{ inputs.platforms }}
           FORK: ${{ github.event.pull_request.head.repo.full_name != '' && github.event.pull_request.head.repo.full_name != github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          MG_BASE: ${{ github.event.merge_group.base_sha }}
+          MG_HEAD: ${{ github.event.merge_group.head_sha }}
+          SHA: ${{ github.sha }}
+          REPO_ID: ${{ github.repository_id }}
         run: python3 tools/ci/pr_plan.py
 
   # THE BUILD STAGE (the CI clean sheet, 2026-12-08): the product job and the heavy pieces many shards read -- the
@@ -98,7 +111,7 @@ jobs:
   # the lanes it names, the product among them, with no stage.
   linux-build:
     needs: [plan]
-    if: ${{ github.event_name != 'workflow_dispatch' }}
+    if: ${{ github.event_name != 'workflow_dispatch' && needs.plan.outputs.tests == 'true' }}
     uses: ./.github/workflows/gates-run.yml
     secrets: inherit
     with:
@@ -111,7 +124,7 @@ jobs:
   # start with the stage, not after it; a dispatch runs its lanes in the job below
   linux-early:
     needs: [plan]
-    if: ${{ github.event_name != 'workflow_dispatch' }}
+    if: ${{ github.event_name != 'workflow_dispatch' && needs.plan.outputs.tests == 'true' }}
     uses: ./.github/workflows/gates-run.yml
     secrets: inherit
     with:
@@ -126,7 +139,7 @@ jobs:
   # the analysis, 1-3 minutes of a late shard, no longer follows the stage). A failed stage fails them, as needing it did.
   linux:
     needs: [plan]
-    if: ${{ github.event_name != 'workflow_dispatch' || inputs.platforms == 'all' || inputs.platforms == 'linux' }}
+    if: ${{ needs.plan.outputs.tests == 'true' && (github.event_name != 'workflow_dispatch' || inputs.platforms == 'all' || inputs.platforms == 'linux') }}
     # the wait reads this run's jobs
     permissions:
       actions: read
@@ -246,7 +259,7 @@ jobs:
   shrink-only:
     name: guard pins shrink only
     needs: [plan]
-    if: ${{ github.event_name != 'workflow_dispatch' }}
+    if: ${{ github.event_name != 'workflow_dispatch' && needs.plan.outputs.tests == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -286,7 +299,7 @@ jobs:
   workflow-security:
     name: workflow security
     needs: [plan]
-    if: ${{ github.event_name != 'workflow_dispatch' }}
+    if: ${{ github.event_name != 'workflow_dispatch' && needs.plan.outputs.tests == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -324,10 +337,12 @@ jobs:
           set -euo pipefail
           echo "$NEEDS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
           # the intended skips: a platform the plan did not ask for (its output of the job's own name is "false"); the
-          # heavy and cloud jobs when their label is absent (2026-12-09)
+          # heavy and cloud jobs when their label is absent (2026-12-09); every job but the plan when the plan said the
+          # run tests nothing (the merge flow, 2026-12-10)
           bad=$(echo "$NEEDS" | jq -r '
             .plan.outputs as $p
             | [to_entries[] | select(.value.result != "success")
+               | select((.value.result == "skipped" and .key != "plan" and $p.tests == "false") | not)
                | select((.value.result == "skipped" and (.key == "macos" or .key == "windows" or .key == "linux-arm")
                    and $p[.key] == "false") | not)
                | select((.value.result == "skipped" and (.key == "linux-heavy-early" or .key == "linux-heavy")

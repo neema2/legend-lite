@@ -141,6 +141,7 @@ py_test(
         "nights.py",
         "pr_plan.py",
         "rerun.py",
+        "tiers.py",
     ],
     data = [
         "bazel-retry.sh",
@@ -149,6 +150,22 @@ py_test(
     ] + glob(["shards-*.json", "testdata/*.json", "testdata/bep/*.json"]),
     imports = ["."],
     main = "night_test.py",
+)
+
+# THE MERGE FLOW'S MECHANISMS (2026-12-10; docs/decisions/merge-flow-2026-12-10.md, sections 4 and 6): a PR's tier
+# (tiers.py) and the commit status `independent audit` (audit_gate.py, run by .github/workflows/audit.yml), against a
+# fake GitHub and real git repositories made in the test (the exact-revert check reads git)
+py_test(
+    name = "audit_test",
+    size = "small",
+    srcs = [
+        "audit_gate.py",
+        "audit_test.py",
+        "gh.py",
+        "tiers.py",
+    ],
+    imports = ["."],
+    main = "audit_test.py",
 )
 
 py_library(
