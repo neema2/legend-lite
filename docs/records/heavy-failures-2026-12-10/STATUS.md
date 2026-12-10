@@ -16,7 +16,7 @@ may share a cause; A2's first reading is warehouse-only, and corpus runs are the
 | A2, the warehouse verdict | A2 | `claude/heavy-a2-warehouse` | `session_0195rQEkwEd9WXeKtTVdp71p` | |
 | B, DataCube | B1, B2 | `claude/heavy-b-datacube` | `session_0195rQEjdahkJq6roXxZnv7N` | #180 |
 | C, PCT channel B | C3, C1, C2 | `claude/heavy-c-pct` | `session_0195rQEoH3nUGcQuURaGqpE7` | #179 |
-| D, timing and memory | D1, D2 | `claude/heavy-d-limits` | `session_0195rQEoHsuQHbyJbg4DXekN` | |
+| D, timing and memory | D1, D2 | `claude/heavy-d-limits` | `session_0195rQEoHsuQHbyJbg4DXekN` | #181 |
 
 ## Items
 
@@ -30,12 +30,13 @@ may share a cause; A2's first reading is warehouse-only, and corpus runs are the
 | C1 | `//pct:pct_channel_b_lite_postgres_standard` (arm) | C | Proven: Postgres's `float8_accum` is contracted to a fused multiply-add by GCC on arm64, not on x86-64, so `stddev_samp` answers 3.14 on arm and 3.1399999999999997 on x86 (register S421, ruled 2026-11-26); channel B's `ledger.tsv` rows (265, 553) have no CPU condition, channel A's do. No breaking commit: red since its first arm run. Checked by the orchestrator (the formula rerun with and without FMA; arm log line 699) | 2026-12-10, ruling asked | | |
 | C2 | `//pct:pct_channel_b_bigquery` | C | In progress. Correction to the brief: Jaro-Winkler is already ledgered (`ledger.tsv` 225-226, checked); the gate's mismatch is the three `coalesce*_AllEmpty` alone; the other 14 of 19 were #152's 16 date tests moved to PASS | | | |
 | C3 | `//pct:pct_channel_b_mariadb` | C | Proven: a LATENT FLAKE, passing by luck. The host side batch numbers a side with no defined ordinal by `ROW_NUMBER() OVER ()`; a list literal of instances (`SELECT UNNEST(<array literal>)`, MariaDB: a UNION ALL of one-row selects) has none in `SideOrdinal.defined`, and MariaDB 11.4's window filesort rotates it. Green since #152 (2026-12-06) moved every other side onto the product's planner ("10 to 50 order-only failures a run to 3"); what is left is the zip tests' Pair lists. Repro on main: `--runs_per_test=4`, essential FAILED 2 of 4. Checked by the orchestrator (#152's text, `SideOrdinal`'s cases) | 2026-12-10, no ruling needed (the equality rule); go sent | #179 | |
-| D1 | `//core:ts_replay_postgres_test` | D | | | | |
+| D1 | `//core:ts_replay_postgres_test` | D | Proven: a race with Postgres's auto-analyze. The replay loads and queries at once; before statistics exist Postgres estimates `gallery_prices WHERE symbol='SPX'` at 5 rows (about 1,300) and plans the Sharpe statement's last join as a Nested Loop under the CASE/power() join filter (38-120 s); after auto-analyze, a Hash Join (about 0.1 s). Since `23a007a3f` (2026-11-08). Probe: `ANALYZE` before sharpe A: 236 ms, the test 37 s instead of 117 s. Checked by the orchestrator (the night's 120,119 / 389 / 361 ms, the commit, `TsScaleMeasureTest`'s ANALYZE) | 2026-12-10, ruling asked | | |
 | D2 | `//core:seam_benchmark_small_heap` | D | | | | |
 
 ## Rulings asked of the user
 
 - C1 (2026-12-10): how channel B's ledger holds an answer that differs by CPU: (a) a closed CPU qualifier on a lane, as channel A's `os.arch` row; (b) the two-pass formula on Postgres (declined 2026-11-26); (c) a tolerance (against the equality and text rules).
+- D1 (2026-12-10): `ANALYZE` after the load in the test's seed (as `TsScaleMeasureTest`), or in lite's own load step on Postgres (a product change: the plan's load would carry the statement); and the Sharpe SQL's shape (a join of window results under an error-raising CASE) as a G3 backlog item.
 
 ## CI problems found in passing (for the user; not fixed here)
 
@@ -54,3 +55,4 @@ may share a cause; A2's first reading is warehouse-only, and corpus runs are the
 - 07:00: C1's report (worker C, #179); checked; brought to the user.
 - 07:01: B1/B2's report (worker B, #180); checked; brought to the user; go sent (no ruling needed).
 - 07:04: C3's report (worker C, #179); checked; brought to the user; go sent (no ruling needed). C2 corrected: Jaro-Winkler already ledgered.
+- 07:05: D1's report (worker D, #181); checked; brought to the user; ruling asked.
