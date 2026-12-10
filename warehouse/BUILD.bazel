@@ -365,11 +365,11 @@ warehouse_folder(
     server = ":server_native",
 )
 
-# THE LAUNCH CHECK (the build rebuild's L1c, 2026-10-07, PHASE_8.md U-6; a test since 2026-12-10, CI where Bazel
-# judges, PR 3: until then a `bazel run` of :serve and a grep in gates-run.yml): :serve's executable is the server
-# itself, with no script between, and started with no shell it receives an argument holding '&' and a space intact, on
-# every platform the warehouse lane runs on. It does not run `bazel run`, whose own passing of arguments is no longer
-# checked (src/test/python/launch_test.py says what it shows and what not). `medium`: a cold start on Windows.
+# THE LAUNCH CHECK, ITS TEST HALF (the build rebuild's L1c, 2026-10-07, PHASE_8.md U-6; a test since 2026-12-10, CI
+# where Bazel judges, PR 3): :serve's executable is the server itself, with no script between, and started with no shell
+# it receives an argument holding '&' and a space intact, on every platform the warehouse lane runs on. `bazel run`'s
+# own passing of arguments, which a test cannot run, stays checked by gates-run.yml's warehouse job (a `bazel run` of
+# :serve and a grep; the user, 2026-12-10: "Keep the bazel run check"). `medium`: a cold start on Windows.
 executable_of(
     name = "serve_executable",
     testonly = True,

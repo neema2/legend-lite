@@ -274,10 +274,11 @@ with the user's words: [the ruling](docs/decisions/dev-loop-and-landing-2026-12-
   rarely. A major change takes `run-heavy` once, on its final commit, without asking. The by-hand tests no label runs
   (`//gates:heavy_dispatch`) are run by hand when the change can touch them.
 - **Bazel judges:** every job's result is Bazel's exit code; Bazel's event log only describes (the job's summary, the
-  night's report). One console read remains until the plan's PR 2 (the retry wrapper). Main's
-  known reds (`//gates:known_red`, `//gates:cloud_bigquery_known_red`: the nightly's quarantine, normally empty once the
-  heavy failures are fixed) are in no gating job. **A PR never adds a known red** (the user, 2026-12-10), and nothing
-  PRs run is ever one: it is fixed or reverted.
+  night's report). One console read remains, a stated exception: the warehouse's launch check, a `bazel run` that greps
+  the server's refusal (the user, 2026-12-10: "Keep the bazel run check"). Main's known reds (`//gates:known_red`,
+  `//gates:cloud_bigquery_known_red`: the nightly's quarantine, normally empty once the heavy failures are fixed) are in
+  no gating job. **A PR never adds a known red** (the user, 2026-12-10), and nothing PRs run is ever one: it is fixed or
+  reverted.
 - **The nightly** runs twice a day, everything afresh on every platform, and fills the cache; PRs never read it. A flaky
   test gets one retry everywhere, and every flaky test is reported.
 - **What judges a change** is the tests' answers and the product's SQL size pins, which only go down. SQL text staying
@@ -293,7 +294,7 @@ with the user's words: [the ruling](docs/decisions/dev-loop-and-landing-2026-12-
    read every regenerated golden diff against what the step predicted.
 4. **Never block on a run:** long runs go in the background; while Bazel builds, do what needs no Bazel.
 5. **An independent audit per PR,** from the fixed brief `tools/ci/AUDIT_BRIEF.md` (the author fills in its fields,
-   never a conclusion), at the PR's tier (the merge flow's section 4): medium for documents, high for other code, xhigh
+   never a conclusion), at the PR's tier (the merge flow's section 4): medium for Markdown, high for other code, xhigh
    for `core/`, the build, CI, the guards and the rules. One round, then fixes; every commit after it is re-audited, its
    diff alone, with the earlier reports, passing only when each earlier must-fix is fixed or escalated; an audited PR
    takes `main` only to resolve a conflict, by a merge; a third round goes to the user. Its record line is posted on
@@ -319,13 +320,13 @@ text: [pushing to main](docs/decisions/pushing-to-main.md).
 - **An agent merges its own PR when:** `gates green` holds through the merge queue; an independent audit at the PR's
   tier passed for the exact head commit (its record line on the PR); its design is signed off, or the auditor
   confirmed it needs none; and no escalation is open. Someone else's PR needs the same and the user's approving review
-  of its head; agents never approve a PR. A landing of more than one change always goes through a PR; its CI is Linux, and the nightly
-  checks the other platforms.
-- **Until the enforcing PR and the user's switches** (the merge flow's section 6: a checks ruleset nobody bypasses,
-  today's ruleset kept for the approval), every merge bypasses the ruleset: the merging agent checks the conditions by
-  hand, reading the first as `gates green` on the PR's head, or none for a PR the gate skips (only `**/*.md` and the
-  root's `progress*.txt`; a PR changing a Markdown file a test reads, `docs/DATACUBE_ONE_API_PLAN_2026_10_21.md`, runs
-  the gate by hand). With no queue yet, PRs each green alone can still turn `main` red together.
+  of its head; agents never approve a PR. A landing of more than one change always goes through a PR; its CI is
+  Linux, and the nightly checks the other platforms.
+- **Until the user's switches** (the merge flow's section 6: a checks ruleset nobody bypasses, today's ruleset kept
+  for the approval), every merge bypasses the ruleset: the merging agent checks the conditions by hand, reading the
+  first as `gates green` on the PR's head (it reports on every PR: in about a minute for one that only adds or edits
+  Markdown no test reads), and the second by the `independent audit` status. With no queue yet, PRs each green alone
+  can still turn `main` red together.
 - **Escalate to the user, unmerged:** a test's answer moving (step 6); a new difference from upstream; a pin of
   `OneEqualityLedgerTest` or `OneSeamLedgerTest` rising; a test joining a known-red suite; drift from the design; a
   must-fix the author disputes; a third audit round; anything irreversible or costly.

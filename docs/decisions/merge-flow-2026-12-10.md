@@ -75,3 +75,11 @@ still turn `main` red together (section 5). Then, in order:
 **Limits.** Agents act as the user on GitHub, so this stops a skipped audit or design, never a forged one. The next
 steps, each with its own design: the audit run by CI rather than by the author, and an identity of their own for
 agents.
+
+## Amended (2026-12-10): the tier table is a floor
+
+`tools/ci/tiers.py` finds section 4's classes by what can be read mechanically: paths, names, an ArchUnit import, the
+lists `tools/guards/shrink_only.py` pins, and ledger, ratchet, census, allowlist and baseline files. That is a floor:
+a guard it misses (one known only by reading it) is the auditor's to raise, as section 4 already lets it. Four audit
+rounds of the enforcing PR each found more guards a pattern misses; the user, asked how to end it, 2026-12-10: "Pick
+something that can choose medium high Xhigh as needed".

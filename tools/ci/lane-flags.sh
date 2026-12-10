@@ -12,6 +12,17 @@
 #           on Linux x86-64 alone; until then a tag this file filtered on macOS and Windows).
 # shellcheck disable=SC2034  # the arrays are the sourcing step's, not this file's
 flags=(--config=ci --repository_cache="$HOME/.cache/bazel-repo")
+# A BUILD'S EXIT, KEPT (CI where Bazel judges, 2026-12-10, its PR 2; the user: "Isn't the build the thing most likely to
+# hit infra issue?"): a `bazel build` writes no event log, so `bazel build ... || bazel_exit $?` writes the code of the
+# Bazel command that failed to $RUNNER_TEMP/bazel-exit/exit, which gates-run.yml uploads as the job's `exit=` artifact
+# and tools/ci/rerun.py reads (one of Bazel's infrastructure exits: the job is rerun), and returns it, so the step ends
+# with Bazel's own code (the late shards' analysis too, a `bazel build --nobuild` since the plan's PR 3). It changes no
+# exit and decides nothing.
+bazel_exit() {
+  # a file that cannot be written never changes the exit
+  { mkdir -p "$RUNNER_TEMP/bazel-exit" && echo "$1" > "$RUNNER_TEMP/bazel-exit/exit"; } || true
+  return "$1"
+}
 # NO_C (the CI clean sheet, 2026-12-07, step 3): a lane that builds no C turns the hermetic C toolchain off
 # (--config=no-c, tools/cc/BUILD.bazel), so it never fetches LLVM and its sysroot: 217 s of a cold Linux analysis
 # to 13 s. Queries too, so a query and a build see one configuration.

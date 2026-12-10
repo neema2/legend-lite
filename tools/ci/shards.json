@@ -435,13 +435,13 @@
   },
   {
    "key": "shard-11",
-   "title": "shard-11: checks 62, datacube 48, ui 4, pct_duckdb 1",
+   "title": "shard-11: checks 63, datacube 48, ui 4, pct_duckdb 1",
    "stage": "early",
    "noc": false,
    "est_s": 289,
    "waits_for": [],
    "lanes": {
-    "checks": 62,
+    "checks": 63,
     "datacube": 48,
     "ui": 4,
     "pct_duckdb": 1
@@ -546,6 +546,7 @@
     "//spec:lean_sql_corpus_duckdb",
     "//spec:update_ratchets_test",
     "//tools/census:tools_build_test",
+    "//tools/ci:audit_test",
     "//tools/ci:night_test",
     "//tools/ci:stage_wait_test",
     "//tools/deps:datacube_doors_alone_test",

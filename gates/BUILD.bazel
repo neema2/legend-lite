@@ -201,6 +201,8 @@ test_suite(
         "//tools/browser:revision_test",
         "//tools/bump:bump_test",
         "//tools/census:tools_build_test",
+        # the merge flow's tier and audit status (2026-12-10, docs/decisions/merge-flow-2026-12-10.md)
+        "//tools/ci:audit_test",
         "//tools/ci:heavy_groups_test",
         # the night's verdict and the PR's plan from it (the nightly redesign, 2026-12-08)
         "//tools/ci:night_test",
@@ -416,8 +418,8 @@ test_suite(
         # the wheel as a developer installs it: a fresh environment, offline, nothing from the repository
         "//python:wheel_test",
         # :serve's executable is the server itself and, started with no shell, receives an argument holding '&' and a
-        # space intact (U-6; a test since 2026-12-10, the warehouse job's `bazel run` and grep until then: `bazel run`'s
-        # own passing of arguments is no longer checked)
+        # space intact (U-6; a test since 2026-12-10, beside the warehouse job's `bazel run` and grep, which still check
+        # `bazel run`'s own passing of arguments)
         "//warehouse:launch_test",
         "//warehouse:postgres_live",
         "//warehouse:postgres_live_native",

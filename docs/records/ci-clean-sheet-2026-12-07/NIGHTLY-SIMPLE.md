@@ -7,16 +7,19 @@ in the same commit.
 
 **Since 2026-12-10, Bazel judges** (`docs/records/ci-bazel-judges-2026-12-10/PLAN.md`, approved by the user: "Yes go"):
 every job's result is Bazel's exit code; Bazel's event log, read by `tools/ci/bep.py` into each job's `results.json`,
-only describes. One thing still reads Bazel's console in the test step, until the plan's PR 2 removes it:
-`tools/ci/bazel-retry.sh`, which runs Bazel once more on an infrastructure failure and keeps that run's exit. The exit-4
-check that greened a macOS or Windows job holding only Linux-only tests went with the plan's PR 3, with its cause, the
-tag filter that left such a job no test at all: where a test runs is its own constraint (`target_compatible_with`; the
-browser harnesses and the workflows' guard on Linux x86-64 alone, PCT channel B at the lite door on every platform), and
-Bazel skips a test incompatible with the platform, exiting 0 even when it skips every test of a job (probed with Bazel
-9.3.3, 2026-12-10). `tools/ci/nightly_verdict.py`
-and the known-red list (`tools/ci/nightly_known_red.txt`) are gone: the known reds are test suites (`//gates:known_red`,
-`//gates:cloud_bigquery_known_red`) in no gating job, run in two report-only jobs; a PR never adds one. Points 3, 4 and
-5 below, and "The known reds", say what is true now.
+only describes. One thing still reads Bazel's console, a stated exception: the warehouse's launch check, a `bazel run`
+of the server that greps its refusal (the plan's 6.6; the user, 2026-12-10: "Keep the bazel run check"). The plan's PR 3
+removed the other two: the exit-4 check that greened a macOS or Windows job holding only Linux-only tests went with its
+cause, the tag filter that left such a job no test at all (where a test runs is its own constraint,
+`target_compatible_with`: the browser harnesses and the workflows' guard on Linux x86-64 alone, PCT channel B at the lite
+door on every platform; Bazel skips a test incompatible with the platform, exiting 0 even when it skips every test of a
+job, probed with Bazel 9.3.3 on 2026-12-10), and the late shards' analysis is a `bazel build --nobuild`, judged by its
+exit. `tools/ci/bazel-retry.sh` is gone (the plan's PR 2): Bazel's own flags prevent what infrastructure trouble they
+can (a test command never retries, which would rewrite its event log; a build keeps Bazel's own retry of a lost cache
+blob, the user, 2026-12-10: "Yes, builds keep Bazel's retry"), and a job that still fails on it is rerun whole by the one
+rule, from facts alone (point 6). `tools/ci/nightly_verdict.py` and the known-red list (`tools/ci/nightly_known_red.txt`)
+are gone: the known reds are test suites (`//gates:known_red`, `//gates:cloud_bigquery_known_red`) in no gating job, run
+in two report-only jobs; a PR never adds one. Points 3, 4, 5 and 6 below, and "The known reds", say what is true now.
 
 Why it was rebuilt: #174 put the nightly's decisions in untested bash inside the workflow files, and four review rounds
 each found real problems there, the last a security hole (a fork's PR could have had its code built with this
@@ -53,10 +56,14 @@ instead, so that what matters blocks before a merge.
    builds its targets from the cache, then runs its tests fresh and uploads their results (`.bazelrc`'s
    `test:nightly --noremote_accept_cached`; before this, `--nocache_test_results` blocked the upload too, so the night
    filled nothing). Proven by a spike with real Bazel 9.2.0 against a cache server.
-3. **Survives infrastructure:** Bazel's infrastructure exits (32 and 34, the remote cache unreachable; 36 to 39) are
-   tried once more (`tools/ci/bazel-retry.sh`: 32 and 34 were missing, which this change's own test found); the late
-   shards run however the build stage ended, and build what it did not (`!cancelled()`); a job whose Bazel ended on an
-   infrastructure exit is red, as Bazel's exit code says (since 2026-12-10: no verdict reads it in between).
+3. **Survives infrastructure:** Bazel's own flags first (`.bazelrc`'s `remote` config, since the plan's PR 2: a cache
+   unreachable at the start falls back to building on the runner, where on the night of 2026-12-09 it ended a build job
+   with exit 34; a lost input is rebuilt in place; a test command never retries the whole command, which would write its
+   event log afresh, while a build keeps Bazel's own retry of a lost cache blob, exit 39: the user, 2026-12-10, "Yes,
+   builds keep Bazel's retry"); the late shards run however the build stage ended, and build what it did not
+   (`!cancelled()`); a job whose Bazel ended on an infrastructure exit is red, as Bazel's exit code says (since
+   2026-12-10: no verdict reads it in between), and is rerun once (point 6; a failed build records its exit, as it
+   writes no event log).
 4. **Writes its report** (`tools/ci/night_report.py`, from each job's `results.json`, every attempt's): the failed tests
    by platform (the cloud apart), each **new tonight** or **still red** against the previous night's report; the tests
    that failed on an earlier attempt of a job but not on its last; **every flaky test**, with how many of the last 10
@@ -69,9 +76,14 @@ instead, so that what matters blocks before a merge.
    the first night with nothing to do closes it. **New failures also go to the PRs merged since the previous night**,
    one comment each.
 6. **Re-runs infrastructure failures** by the one rule every run has (`tools/ci/rerun.py`, `auto-rerun.yml`): when a
-   run's first attempt failed and every failed job's log shows infrastructure trouble, its failed jobs run once more. A
-   cloud job cut by its timeout is left alone (a second billed hour for the same answer). Until this change the rule
-   never ran: `gh` refused to print a log holding terminal colour codes, and every failure read "log not read".
+   run's first attempt failed and every failed job is infrastructure, its failed jobs run once more. Since the plan's
+   PR 2 the rule reads facts alone, never a log's text: each test job's `results.json` and each failed build's recorded
+   exit (Bazel's infrastructure exits: 32, 33, 34, 36 to 39), and GitHub's own job and step results (no runner, a lost
+   runner, a step outside Bazel, a Bazel step or a wait for the build stage that ran its whole timeout). A job whose
+   event log shows a failed test is never rerun, nor one whose Bazel step failed before its timeout with no
+   `results.json` or recorded exit, nor a late shard whose wait failed sooner while no job of its stage did. A cloud
+   job cut by its timeout is left alone (a second billed hour for the same answer). Until 2026-12-09 the rule never
+   ran: `gh` refused to print a log holding terminal colour codes, and every failure read "log not read".
 7. **Does not publish the site.** The playground publishes after every green push to `main` (`pages.yml`).
 
 **The known reds** (since 2026-12-10: test suites in `gates/BUILD.bazel`, replacing `tools/ci/nightly_known_red.txt`)
@@ -127,13 +139,13 @@ settings refuse anonymous writes to the cache.
 
 ## How the code is built
 
-- **Every decision is a Python function with tests** in `tools/ci`, `//tools/ci:night_test` (60 cases): the GitHub
+- **Every decision is a Python function with tests** in `tools/ci`, `//tools/ci:night_test` (73 cases): the GitHub
   client (`gh.py`: three tries for a read, one for a write, an error never parsed as an answer, jobs read 50 a page, a
   log's redirect followed without the token), which runs are nights (`nights.py`), each job's results read from Bazel's
   event log (`bep.py`, since 2026-12-10), the report (`night_report.py`), telling people (`night_tell.py`), the re-run
-  rule (`rerun.py`), what a PR runs (`pr_plan.py`), Bazel's retry (`bazel-retry.sh`, with a fake `bazel`), the night's
-  share of the runners (`night_caps.py`). The runs and jobs in `tools/ci/testdata/` are real ones, trimmed to the fields
-  read.
+  rule (`rerun.py`, over real jobs and Bazel's own event logs, the step names it reads held to `gates-run.yml`), what a
+  PR runs (`pr_plan.py`), the night's share of the runners (`night_caps.py`). The runs and jobs in `tools/ci/testdata/`
+  are real ones, trimmed to the fields read.
 - **The workflow files only call scripts and Bazel:** no inline script of `nightly.yml` or `auto-rerun.yml` runs past
   15 lines (`//tools/guards:ci_policy_test`). `gates-run.yml`'s shared test step keeps its bash; the night's part of it
   is one `bazel build` before the tests.
