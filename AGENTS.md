@@ -138,8 +138,10 @@ a type or member promises a caller or an implementer in another package), a reas
 a database's behaviour, an invariant held elsewhere), or the name of the rule, ruling or register row that makes the
 code what it is. **Never in a comment:** a date; a person or a quote; a program, step, pull request, branch or commit;
 what the code was, where it moved, or a note where deleted code stood; a measurement; a restatement of the next line.
-History goes in the commit message and the records. The one exception is the dated note the guard-files rule requires
-on a pin. A change rewrites the comments of the members it edits, no wider; a wider clean-up is its own comments-only
+History goes in the commit message and the records. **Left alone:** the notes the guard-files rule and its check
+require (a moved pin, ceiling or allowlist entry; the user's word beside a pin of the two stricter ledgers; a change to
+the check's own files), a licence header, and a comment a tool reads. A change rewrites the comments of the members it
+edits, no wider (a pull request opened before this rule is not held to it); a wider clean-up is its own comments-only
 commit. *Test:* would it still be true, and still be needed, by a reader who knows nothing of how the code got here?
 
 ## The map

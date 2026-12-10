@@ -27,8 +27,9 @@ a sweep or the fact-check reported.
 2. **The tests thread has real, important work left.** The ruling "asserts are a product feature" is not yet the code:
    the test runner assembles an assert's meaning and writes its SQL, in a planner nearly twice the size of the
    product's. Nothing measures where the two planners agree.
-3. **The edition and door design is right and nearly finished.** It needs a named extension package, two typed nodes
-   replaced, and a few deletions. Most of it should be left alone.
+3. **The edition and door design is right; the one-seam numbers say how far it is from finished** (the old measure:
+   hooks 22 -> target 4; call sites 93 -> target 4). The review's view is that it needs a named extension package, two
+   typed nodes replaced, and a few deletions, and that most of it should be left alone.
 4. **What a contributor meets needs the cheapest work and gives the most back:** the core's README names files that do
    not exist, comments carry the history of the code in place of its contract, and invariants 3 and 4 are not held by
    the code they govern.
@@ -92,11 +93,17 @@ whatever the answer.
 
 ## Thread 2: the doors and the editions
 
+**The one-seam numbers, which every report on the doors leads with** (`AGENTS.md`, the one-seam goal; the old measure,
+until the guard measures calls from outside a hook's place): **hooks 22 -> target 4; call sites 93 -> target 4**
+(`OneSeamLedgerTest.HOOK_CALL_SITES`). The 22 hook types are in 11 packages, listed in the table under "What is
+left". The new measure (calls from outside a hook's place -> 0; flags -> 0) was not measured by this review.
+
 ### What is right
 
 - **The edition stops at the type-checker's side of the pipeline.** No code line in `lowering`, `sql`, `exec`,
-  `executionplan` or `result` reads `Edition`, `OutsideAStoreQuery`, `OfTheDatabase` or `Feature` (a grep, nothing
-  found). The edge supplies the edition's rows through `ServiceLoader` (`EditionRows`); the edition package is 9 files
+  `executionplan` or `result` reads `Edition`, `OutsideAStoreQuery`, `OfTheDatabase` or `Feature` (a grep: its one
+  hit in code is an error message's text that names `OfTheDatabase`, `lowering/Scalars.java:2141`, which reads
+  nothing). The edge supplies the edition's rows through `ServiceLoader` (`EditionRows`); the edition package is 9 files
   and 873 lines.
 - **The layers hold.** A sweep found no import against the pipeline's order among compiler, lowering, sql, dialect,
   resolver and exec, and nothing outside `edge` importing `edge`. Smaller edges exist and are worth knowing, not
@@ -125,9 +132,12 @@ whatever the answer.
 
 1. **One named extension package, and one rule.** Move the hook types into `com.legend.spi` and replace the count of
    call sites with a wall: *a type outside the core implements or extends a core type only if that type is in `spi`.*
-   A contributor then reads one folder to learn what can be plugged into the core, and the one-seam ruling's "a hook
-   type is added only on the user's word" becomes "a file is added to `spi` only on the user's word". This serves the
-   test runner's reach-in (thread 1, step 5) as much as compatibility's.
+   A contributor then reads one folder to learn what can be plugged into the core, and the one-seam ruling's "the hook
+   types of each place are listed, and the list grows only on the user's word" (`docs/decisions/one-seam-goal.md`)
+   becomes "a file is added to `spi` only on the user's word". This serves the test runner's reach-in (thread 1,
+   step 5) as much as compatibility's. **It needs the user's ruling:** the ruled finish line is zero calls into a
+   hook from outside its place, and a wall on who may implement a core type is a different line. This item proposes
+   replacing the one with the other; it is not a way of meeting the ruled one.
 2. **Replace `TypedJudgedAtEdge` and `TypedPrinted` with one neutral extension:** a matcher that the test runner
    applies to a typed side at an assert. The core's typed tree then holds no node whose name or only builder is the
    edge, and the lowering stops reading them. This belongs with thread 1's step 2, since both change what an assert's
@@ -230,15 +240,17 @@ saying when and by which step it was deleted. Under the rule both go; the commit
 
 ### How the existing comments would be cleaned
 
-- **Not in one sweep now.** 26 pull requests are open, and PR #163 alone touches 130 files; a rewrite of every
-  file's comments would conflict with all of them.
+- **Not in one sweep now.** 26 pull requests were open when this was read (28 at the audit), and PR #163 alone
+  touches 130 files; a rewrite of every file's comments would conflict with all of them.
 - **A package at a time, in comments-only commits,** when no open pull request touches the package. The extension
-  points and the most-read files first. `spi` can go now; `planner` and `compiler/spec/edition` wait for PR #163, which
-  touches 6 files of the one and 3 of the other.
-- **Proof that a commit changed comments only:** each file's code, with comments stripped and whitespace normalised,
-  is the same before and after. The guards' own stripper (`core/src/test/java/com/legend/JavaText.java`, `code`)
-  replaces a comment with spaces of its length, so its output is compared after normalising whitespace. Compiled
-  classes are not byte-identical, because line numbers move.
+  points and the most-read files first. `spi` can go now: no open pull request touches it. `planner` and
+  `compiler/spec/edition` wait for the open pull requests that touch them (read at the audit, from each one's file
+  list): #163 (6 files of the one and 3 of the other), #147 (a draft; 7 and 6), #113 (1 planner file) and #204 (a
+  draft; at least 6 planner files).
+- **Proof that a commit changed comments only:** each file's code, with comments stripped and whitespace normalised
+  outside string literals and text blocks, is the same before and after. The guards' own stripper
+  (`core/src/test/java/com/legend/JavaText.java`, `code`) replaces a comment with spaces of its length, so its output
+  is compared after normalising whitespace. Compiled classes are not byte-identical, because line numbers move.
 - **What a comments-only commit can fail in the guards.** Many source guards strip comments before they read code, but
   not all. Found by the fact-check, each confirmed in the guard's source:
   - **Exact line counts with comments in.** `OneEqualityLedgerTest` pins the lines of the code that compares
@@ -255,8 +267,20 @@ saying when and by which step it was deleted. Under the rule both go; the commit
   - **Generated files.** `builtin/DynaFn.java` and `compiler/CoreImports.java` are written whole by generators,
     comments included, and held by diff tests; `builtin/Pure.java` carries one marker comment its generator looks for
     by its exact text. Their comments change in the generators (`spec/src/gen/java/com/legend/generators`).
+  - **A comment the shrink-only check demands.** `tools/guards/shrink_only.py` fails any change to its own text
+    that adds no comment holding a date (`OWN_FILES`, `own_files_moved`): the two scripts, the targets that name it in
+    `tools/guards/BUILD.bazel`, the `shrink-only` and `green` jobs of `.github/workflows/gate.yml`, and the lines
+    that name it in `gates/BUILD.bazel` with their comment blocks. A comment reworded there needs that dated note
+    (found by the independent audit, by calling `own_files_moved` on the real files).
+  - **A person's words a ledger demands.** A pin of `OneEqualityLedgerTest` or `OneSeamLedgerTest` goes up only with
+    the user's word quoted beside it (`OneEqualityLedgerTest.java:29-30`).
+  - **Comments that are not prose.** A licence header (715 of the core's 1,071 main files open with a copyright
+    line and an SPDX line) and a comment a tool reads (`# noqa`, a shebang, `shellcheck disable`, `# type: ignore`,
+    `@ts-expect-error`, `eslint-disable`). The stripped-code proof does not see their loss, so a clean-up's diff is
+    read for them (the audit's counts).
   - **Safe:** `CodeShapeGuardrailTest` counts lines with comments in, against upper limits only.
-  - Not examined: the TypeScript and Python guards under `tools/guards`, and spec's census tests.
+  - Not examined: the TypeScript guards under `tools/guards`, the Python guards other than `shrink_only.py`, and
+    spec's census tests.
 
 ## The order of work
 
