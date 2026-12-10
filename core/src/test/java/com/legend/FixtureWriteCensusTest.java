@@ -94,8 +94,11 @@ class FixtureWriteCensusTest {
      *  E's side's one (CatalogModelTest) and main's twenty-five, joined. 925, 947 -> 950 (2026-11-14, merged main
      *  3a217086a (#81) into the separation stream, measured by the census's run on the merged tree): both sides' moves
      *  together. 948/950 -> 951 (2026-11-15, merged main cf865632c (#101) into claude/total-wall-e, measured by the
-     *  census's run on the merged tree): E's 948 and C4's three (950 - 947), joined. */
-    private static final int CEILING = 951;
+     *  census's run on the merged tree): E's 948 and C4's three (950 - 947), joined.
+     *  951 -> 953 (2026-12-10, H2 writes time buckets and maxBy/minBy in its own form, PR #212; the user, 2026-12-10:
+     *  "if they fix bugs or make things better we should just do them"): H2ArgExtremeAndTimeBucketTest's two, a bare H2
+     *  session's own table of prices (CREATE, INSERT), the H2 dialect's SQL run on H2 itself. */
+    private static final int CEILING = 953;
 
     /** Each file's literal write sends (2026-11-11, B2c: the baseline as measured). */
     private static final Map<String, Integer> PINNED = Map.ofEntries(
@@ -208,6 +211,8 @@ class FixtureWriteCensusTest {
             // through the product door needs a user's own table holding a zoned value, as a catalog source finds it:
             // one CREATE TABLE AS; aReadOnlySourcesZonedColumnAnswersItsUtcInstant; the ceiling's note)
             Map.entry("core/src/test/java/com/legend/sql/dialect/CatalogModelTest.java", 3),
+            // 2026-12-10, PR #212: H2's maxBy/minBy and time buckets run on a bare H2 session (the ceiling's note)
+            Map.entry("core/src/test/java/com/legend/sql/dialect/H2ArgExtremeAndTimeBucketTest.java", 2),
             Map.entry("core/src/test/java/com/legend/sql/dialect/H2FirstInGroupTest.java", 2),
             // 2026-11-12, the third re-audit's MUST-FIX 2(c): H2's keywords as columns on a bare session (the ceiling's
             // note)
