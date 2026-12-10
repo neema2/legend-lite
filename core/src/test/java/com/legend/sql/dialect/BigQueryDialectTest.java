@@ -145,4 +145,103 @@ class BigQueryDialectTest {
         assertTrue(render(new SqlExpr.DateLit("9999-12-31"), null).contains("DATE '9999-12-31'"));
         assertTrue(render(new SqlExpr.TimestampLit("2024-01-02T10:30:00"), null).contains("DATETIME '2024-01-02 10:30:00'"));
     }
+
+    /** A NULL-shaped value in a UNION ALL's branch is its column's NULL at any depth (2026-12-10, the heavy-failures
+     *  program's C2): PCT's {@code coalesce*_AllEmpty} batched its two sides into a union under a derived table, one
+     *  branch a {@code STRING} slot and the other {@code COALESCE(NULL, NULL)}, which BigQuery types INT64 ("Column 4 in
+     *  UNION ALL has incompatible types: STRING, INT64", measured on the lane). */
+    @Test
+    void aUnionBranchsNullShapedValueIsItsColumnsNull() {
+        OutputCol h = new OutputCol("h", SqlType.Scalar.VARCHAR, true);
+        SqlSelect slot = new SqlSelect(List.of(new SqlSelect.Projection(new SqlExpr.Cast(new SqlExpr.NullLit(),
+                SqlType.Scalar.VARCHAR, SqlExpr.Reason.SLOT), "h", h)), false, new SqlSource.Dual(), null, List.of(),
+                null, null, List.of(), null, null, List.of(h));
+        SqlSelect empty = new SqlSelect(List.of(new SqlSelect.Projection(SqlExpr.Call.of(SqlFn.COALESCE,
+                new SqlExpr.NullLit(), new SqlExpr.NullLit()), "h", h)), false, new SqlSource.Dual(), null, List.of(),
+                null, null, List.of(), null, null, List.of(h));
+        com.legend.sql.SqlUnion union = new com.legend.sql.SqlUnion(List.of(slot, empty), true, List.of(h));
+        // under a derived table, as the batch reads it: below the root, where the root's labels do not reach
+        SqlSelect outer = new SqlSelect(List.of(new SqlSelect.Projection(SqlExpr.Column.of("u", h), "h", h)), false,
+                new SqlSource.Subselect(union, "u", null), null, List.of(), null, null, List.of(), null, null,
+                List.of(h));
+        String sql = new BigQuery().render(outer);
+        assertFalse(sql.contains("COALESCE(NULL, NULL)"), sql);
+        assertTrue(sql.split("CAST\\(NULL AS STRING\\)", -1).length - 1 == 2, sql);
+    }
+
+    /** A branch's JSON column keeps its NULL as written: the JSON label's cast is TO_JSON, whose NULL is JSON null, not
+     *  SQL NULL (the audit of C2's fix). */
+    @Test
+    void aUnionBranchsJsonColumnKeepsItsNull() {
+        OutputCol j = new OutputCol("j", SqlType.Scalar.JSON, true);
+        SqlSelect empty = new SqlSelect(List.of(new SqlSelect.Projection(SqlExpr.Call.of(SqlFn.COALESCE,
+                new SqlExpr.NullLit(), new SqlExpr.NullLit()), "j", j)), false, new SqlSource.Dual(), null, List.of(),
+                null, null, List.of(), null, null, List.of(j));
+        com.legend.sql.SqlUnion union = new com.legend.sql.SqlUnion(List.of(empty, empty), true, List.of(j));
+        SqlSelect outer = new SqlSelect(List.of(new SqlSelect.Projection(SqlExpr.Column.of("u", j), "j", j)), false,
+                new SqlSource.Subselect(union, "u", null), null, List.of(), null, null, List.of(), null, null,
+                List.of(j));
+        String sql = new BigQuery().render(outer);
+        assertFalse(sql.contains("TO_JSON(NULL"), sql);
+        assertTrue(sql.contains("COALESCE(NULL, NULL)"), sql);
+    }
+
+    private static SqlSelect oneValue(SqlExpr e, OutputCol out) {
+        return new SqlSelect(List.of(new SqlSelect.Projection(e, out.name(), out)), false, new SqlSource.Dual(), null,
+                List.of(), null, null, List.of(), null, null, List.of(out));
+    }
+
+    private static SqlExpr nullShaped() {
+        return SqlExpr.Call.of(SqlFn.COALESCE, new SqlExpr.NullLit(), new SqlExpr.NullLit());
+    }
+
+    /** The batch's shape with the NULL-shaped side FIRST (the landing audit of C2): an earlier side is a CTE's body,
+     *  read by its branch, so the CTE's own projection is typed by its declared output. */
+    @Test
+    void aCteBodysNullShapedValueIsItsColumnsNull() {
+        OutputCol h = new OutputCol("h", SqlType.Scalar.VARCHAR, true);
+        SqlSelect first = oneValue(nullShaped(), h);
+        com.legend.sql.SqlWith with = new com.legend.sql.SqlWith(List.of(new com.legend.sql.SqlWith.Cte("__bs0", first,
+                true)), new SqlSelect(List.of(new SqlSelect.Projection(SqlExpr.Column.of("__bs0", h), "h", h)), false,
+                new SqlSource.Cte("__bs0", "__bs0", List.of(h)), null, List.of(), null, null, List.of(), null, null,
+                List.of(h)));
+        String sql = new BigQuery().render(with);
+        assertFalse(sql.contains("COALESCE(NULL, NULL)"), sql);
+        assertTrue(sql.contains("CAST(NULL AS STRING)"), sql);
+    }
+
+    /** A numeric column's NULL-shaped value is left as written below the root: an INT64 NULL coerces to every number,
+     *  and a cast to FLOAT64 would turn a BIGNUMERIC column binary (the landing audit of C2). */
+    @Test
+    void aNumericColumnsNullShapedValueIsLeftAsWritten() {
+        OutputCol f = new OutputCol("f", SqlType.Scalar.DOUBLE, true);
+        SqlSelect outer = new SqlSelect(List.of(new SqlSelect.Projection(SqlExpr.Column.of("u", f), "f", f)), false,
+                new SqlSource.Subselect(oneValue(nullShaped(), f), "u", null), null, List.of(), null, null, List.of(),
+                null, null, List.of(f));
+        String sql = new BigQuery().render(outer);
+        assertTrue(sql.contains("COALESCE(NULL, NULL)"), sql);
+    }
+
+    /** At the root the rule is as it was: the root's label types the NULL. */
+    @Test
+    void theRootsNullShapedValueIsItsLabelsNull() {
+        String sql = new BigQuery().render(oneValue(nullShaped(), new OutputCol("h", SqlType.Scalar.VARCHAR, true)));
+        assertFalse(sql.contains("COALESCE(NULL, NULL)"), sql);
+        assertTrue(sql.contains("CAST(NULL AS STRING)"), sql);
+    }
+
+    /** Below the root a union's branch is its union's column, not its own label (the landing re-audit of C2): a
+     *  branch's NULL-shaped value under a VARCHAR label beside an INT64 branch, in a BIGINT union, stays a number. */
+    @Test
+    void aUnionBranchIsItsUnionsColumnBelowTheRoot() {
+        OutputCol text = new OutputCol("v", SqlType.Scalar.VARCHAR, true);
+        OutputCol number = new OutputCol("v", SqlType.Scalar.BIGINT, true);
+        com.legend.sql.SqlUnion union = new com.legend.sql.SqlUnion(List.of(oneValue(nullShaped(), text),
+                oneValue(new SqlExpr.IntLit(1), number)), true, List.of(number));
+        SqlSelect outer = new SqlSelect(List.of(new SqlSelect.Projection(SqlExpr.Column.of("u", number), "v", number)),
+                false, new SqlSource.Subselect(union, "u", null), null, List.of(), null, null, List.of(), null, null,
+                List.of(number));
+        String sql = new BigQuery().render(outer);
+        assertFalse(sql.contains("CAST(NULL AS STRING)"), sql);
+    }
 }

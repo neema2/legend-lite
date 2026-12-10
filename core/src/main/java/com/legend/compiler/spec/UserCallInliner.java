@@ -504,9 +504,22 @@ public final class UserCallInliner {
      *  comparison's sides have here are the types they have. */
     private TypedSpec atTheCall(TypedSpec n) {
         TypedSpec kids = n.mapChildren(this::atTheCall);
-        // (answered as a plain comparison, it is still the function's own, not the query's)
-        return kids instanceof com.legend.compiler.spec.typed.TypedRunTimeComparison c
-                ? EqualityClasses.notTheQuerys(specs.atTheCall(c)) : kids;
+        // answered, it is still its author's: a function's, by the function it was written in, or the query's own where
+        // it names none (an upcast side, a lambda the query handed to a generic function)
+        if (!(kids instanceof com.legend.compiler.spec.typed.TypedRunTimeComparison c)) {
+            return kids;
+        }
+        TypedSpec answer = specs.atTheCall(c);
+        if (c.function() != null) {
+            return EqualityClasses.notTheQuerys(answer, c.function());
+        }
+        if (answer instanceof com.legend.compiler.spec.typed.TypedNativeCall) {
+            // no default (invariant 4): a kept comparison naming no function is the query's own only as the record or a
+            // constant (its never-equal answer); answered as a plain call, its provenance would be guessed
+            throw new IllegalStateException("a comparison kept for its call names no function and is answered as a call: "
+                    + c);
+        }
+        return answer;
     }
 
     /**

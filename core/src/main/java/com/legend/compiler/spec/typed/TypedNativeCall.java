@@ -36,10 +36,14 @@ import java.util.List;
  *               six); the reference lane reads it, to compare the overload the code chose with legend-pure's. Kept
  *               by every rewrite of the call ({@link #withChildren}, {@link #withInfo}, {@link #with}). Excluded
  *               from equality, as {@code pos} is.
+ * @param bodyOf where a comparison's code came from: the function whose body it was written in, where it is not the
+ *               query's own ({@code compiler.spec.EqualityClasses.notTheQuerys}); null for the query's own code and
+ *               for any other call. Provenance, as a compiler's spans carry where code was expanded from: the lowering
+ *               asks it one question, {@link #theQuerysOwn}. Kept by every rewrite; excluded from equality.
  */
 public record TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprType info,
-        @com.legend.base.Nullable com.legend.protocol.SourceInfo pos, @com.legend.base.Nullable Written written)
-        implements TypedSpec {
+        @com.legend.base.Nullable com.legend.protocol.SourceInfo pos, @com.legend.base.Nullable Written written,
+        @com.legend.base.Nullable String bodyOf) implements TypedSpec {
 
     /**
      * The call as its code wrote it, where an edition chose another function for it (2026-12-03): the overload the
@@ -75,6 +79,25 @@ public record TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprTy
         }
     }
 
+    /** A call whose code is the query's own, or no comparison ({@link #bodyOf} null). */
+    public TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprType info,
+            @com.legend.base.Nullable com.legend.protocol.SourceInfo pos, @com.legend.base.Nullable Written written) {
+        this(callee, args, info, pos, written, null);
+    }
+
+    /** This call as written in the body of {@code function}, its position kept. */
+    public TypedNativeCall inTheBodyOf(String function) {
+        return new TypedNativeCall(callee, args, info, pos, written, java.util.Objects.requireNonNull(function));
+    }
+
+    /** THE ONE question of provenance the lowering asks: the query's author wrote this call. It has a position (a call
+     *  lite generates has none: a mapping's translation, a milestoning filter, an island's) and was written in no
+     *  function's body ({@link #bodyOf}) -- as far as the edition's comparison rule marks bodies: lite's does, and the
+     *  lowering reads only lite's own comparisons by it ({@code lowering.HeldKinds}). */
+    public boolean theQuerysOwn() {
+        return pos != null && bodyOf == null;
+    }
+
     /** A call no edition swapped. */
     public TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprType info,
             @com.legend.base.Nullable com.legend.protocol.SourceInfo pos) {
@@ -103,7 +126,8 @@ public record TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprTy
      *  the measurement alone, never from a call's text. */
     @Override
     public String toString() {
-        return "TypedNativeCall[callee=" + callee + ", args=" + args + ", info=" + info + ", pos=" + pos + "]";
+        return "TypedNativeCall[callee=" + callee + ", args=" + args + ", info=" + info + ", pos=" + pos
+                + (bodyOf == null ? "" : ", bodyOf=" + bodyOf) + "]";
     }
 
     /** The native's simple name (e.g. {@code length}) &mdash; display convenience, not a dispatch key. */
@@ -118,21 +142,21 @@ public record TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprTy
 
     @Override
     public TypedSpec withChildren(java.util.List<TypedSpec> kids) {
-        return new TypedNativeCall(callee, kids, info, pos, written);
+        return new TypedNativeCall(callee, kids, info, pos, written, bodyOf);
     }
     /** This call rebuilt over {@code args}, typed {@code info}, at {@code pos}: the same function, and what its code
      *  wrote kept (a rewrite that keeps the call keeps it; one that changes how many arguments a call an edition swapped
      *  holds is refused, above). */
     public TypedNativeCall with(List<TypedSpec> args, ExprType info,
             @com.legend.base.Nullable com.legend.protocol.SourceInfo pos) {
-        return new TypedNativeCall(callee, args, info, pos, written);
+        return new TypedNativeCall(callee, args, info, pos, written, bodyOf);
     }
 
     /** This call with {@code other} in its callee's place: its arguments, type and position, and what its code wrote,
      *  kept (an edition's function that answers by another, a database's or Pure's own: census C11, 2026-12-03). What
      *  the code wrote is carried here, never read out of the call (ArchitectureTest.nothingDecidesByWhatAnEditionSwapped). */
     public TypedNativeCall calling(TypedFunction other) {
-        return new TypedNativeCall(other, args, info, pos, written);
+        return new TypedNativeCall(other, args, info, pos, written, bodyOf);
     }
 
     /** The id of the function this call's code wrote: the overload the written call resolved to, where its edition
@@ -157,11 +181,11 @@ public record TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprTy
      *  resolver.FunctionBodyRows.scopeId}; the door-parity lanes' move of 2026-12-07): read through the call, as
      *  {@link #writtenId} is, never out of it. */
     public TypedNativeCall asWritten() {
-        return written == null ? this : new TypedNativeCall(written.callee(), writtenArgs(), info, pos, null);
+        return written == null ? this : new TypedNativeCall(written.callee(), writtenArgs(), info, pos, null, bodyOf);
     }
 
     @Override
     public TypedSpec withInfo(ExprType info) {
-        return new TypedNativeCall(callee, args, info, pos, written);
+        return new TypedNativeCall(callee, args, info, pos, written, bodyOf);
     }
 }

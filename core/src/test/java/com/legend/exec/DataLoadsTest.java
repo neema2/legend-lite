@@ -90,13 +90,19 @@ class DataLoadsTest {
      *  connection first. */
     private static List<List<Object>> loaded(TestBackend b, DataStores stores, ExecutionPlan.Load load, String... setup)
             throws Exception {
+        return loaded(b, stores, load, null, setup);
+    }
+
+    /** {@link #loaded}, on a session whose database reads a load's file from {@code folder} (null: none). */
+    private static List<List<Object>> loaded(TestBackend b, DataStores stores, ExecutionPlan.Load load,
+            Sessions.@com.legend.base.Nullable FileFolder folder, String... setup) throws Exception {
         try (Connection c = b.open(); Statement st = c.createStatement()) {
             for (String s : setup) {
                 st.execute(s);
             }
             st.execute("CREATE TABLE data_loads_people (FIRSTNAME VARCHAR(200), LASTNAME VARCHAR(200), AGE INT)");
             try {
-                Sessions.Session session = TestSessions.over(c);
+                Sessions.Session session = folder == null ? TestSessions.over(c) : TestSessions.owning(c, folder);
                 List<List<Boolean>> ran = new ArrayList<>();
                 try (var run = com.legend.base.RunScope.enter()) {
                     PlanRunner.seed(load, session, PlanRunner.opened(session, load.target()), stores, ran::add);
@@ -113,6 +119,48 @@ class DataLoadsTest {
             } finally {
                 st.execute("DROP TABLE data_loads_people");
             }
+        }
+    }
+
+    /**
+     * THE SESSION'S FILE FOLDER IS HONOURED (A2b, 2026-12-10; the landing audit's S3): a database that reads files only
+     * from a folder its settings name -- DuckDB fenced as the warehouse fences it, {@code allowed_directories} then
+     * external access off -- refuses the runner's private temporary copy, and reads the copy staged in the folder its
+     * session carries ({@link Sessions.FileFolder}); the copy is gone after the load.
+     */
+    @Test
+    void aSessionsFileFolderIsWhereTheCopyIsStagedForAFencedDatabase(@TempDir Path dir) throws Exception {
+        byte[] bytes = CSV.getBytes(StandardCharsets.UTF_8);
+        Files.write(dir.resolve("people.csv"), bytes);
+        Path folder = Files.createDirectory(dir.resolve("import"));
+        // the in-process database whose backend can fence it to a folder (its own statements: TestBackend.fenceTo)
+        List<TestBackend> fencing = loading().stream().filter(b -> b.fenceTo(folder) != null).toList();
+        assertEquals(1, fencing.size(), "one in-process database fences its file reads to a folder");
+        TestBackend duck = fencing.get(0);
+        ExecutionPlan.Load load = load(duck, file(duck.dialect(), "people.csv", bytes));
+        String[] fence = java.util.Objects.requireNonNull(duck.fenceTo(folder)).toArray(new String[0]);
+        // no folder: the private copy lies outside the fence, and the database refuses to read it
+        assertThrows(DataError.class, () -> loaded(duck, DataStores.resources(dir), load, fence));
+        // the session's folder: the copy is staged inside it, read, and removed
+        assertEquals(List.of(List.of("Joe", "Bloggs", 21), List.of("Jill", "Smith", 31)),
+                loaded(duck, DataStores.resources(dir), load, new Sessions.FileFolder(folder.toAbsolutePath()), fence));
+        try (var left = Files.list(folder)) {
+            assertEquals(0, left.count(), "the staged copy is deleted after the load");
+        }
+    }
+
+    /** A file folder is named absolutely, and every view of a session gives its owner's. */
+    @Test
+    void aFileFolderIsAbsoluteAndEveryViewGivesItsOwners(@TempDir Path dir) throws Exception {
+        assertThrows(IllegalArgumentException.class, () -> new Sessions.FileFolder(Path.of("relative", "folder")));
+        assertEquals(dir.toAbsolutePath(), new Sessions.FileFolder(dir.toAbsolutePath().resolve("x").resolve("..")).path());
+        try (Connection c = TestBackends.platform().open()) {
+            Sessions.FileFolder folder = new Sessions.FileFolder(dir.toAbsolutePath());
+            Sessions.Session owner = Sessions.owned(c, folder);
+            assertEquals(folder, owner.fileFolder());
+            assertEquals(folder, Sessions.view(owner).fileFolder());
+            assertEquals(null, Sessions.borrowed(c).fileFolder());
+            assertEquals(null, Sessions.owned(c).fileFolder());
         }
     }
 

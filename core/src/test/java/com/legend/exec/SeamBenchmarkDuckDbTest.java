@@ -22,7 +22,8 @@ final class SeamBenchmarkDuckDbTest {
     void duckdb() throws Exception {
         try (Connection c = DriverManager.getConnection("jdbc:duckdb:")) {
             bench(c, DUCKDB_ROWS);
-            SeamBenchmark.run("duckdb", c, SeamBenchmark.TextDatabase.same(c), Databases.dialect(DatabaseType.DuckDB), false, DUCKDB_ROWS, true,
+            SeamBenchmark.run("duckdb", c, SeamBenchmark.TextDatabase.same(c), Databases.dialect(DatabaseType.DuckDB),
+                    false, DUCKDB_ROWS, true,
                     "concat(CAST(id AS VARCHAR), ',', name, ',', CAST(amount AS VARCHAR), ',',"
                             + " strftime(ts, '%Y-%m-%dT%H:%M:%S'), ',', coalesce(CAST(bucket AS VARCHAR), ''))",
                     "string_agg(line, chr(13) || chr(10))");

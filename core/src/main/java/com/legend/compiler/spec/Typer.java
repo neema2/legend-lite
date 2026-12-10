@@ -367,17 +367,24 @@ final class Typer {
         call = doorsOwn(call, EqualityClasses.litesOwn(chosen) ? com.legend.compiler.spec.edition.Edition.LITE
                 : edition);
         if (compared == Compared.UNREAD && rule.readsBodies()) {
-            // code the setting is never asked about (an island's translation, a planner's own frame) is not the
-            // query's own either: its comparison without the position the planning-time refusal reads
-            // (EqualityClasses.notTheQuerys; the third review of 2026-11-27, L7)
-            return EqualityClasses.notTheQuerys(call);
+            // code the setting is never asked about (an island's translation, a planner's own frame) is lite's own, not
+            // the query's: its comparison without a position, as generated code has none (EqualityClasses.notTheQuerys;
+            // the third review of 2026-11-27, L7)
+            return EqualityClasses.notTheQuerys(call, null);
         }
         if (compared == Compared.UNREAD || compared != Compared.QUERY && !rule.readsBodies()) {
             return call;
         }
         TypedSpec answer = comparedWhereItStands(call, chosen, args, pos, rule);
-        // (a comparison in a function's body is the function's, not the query's: EqualityClasses.notTheQuerys)
-        return compared == Compared.QUERY ? answer : EqualityClasses.notTheQuerys(answer);
+        // (a comparison in a function's body is the function's, not the query's, and says which: notTheQuerys)
+        if (compared == Compared.QUERY) {
+            return answer;
+        }
+        if (comparedIn == null) {
+            // no fallback (invariant 4): a body is always typed as some function's (comparing(whose, function, ...))
+            throw new IllegalStateException("code typed as a function's body with no function named: " + call);
+        }
+        return EqualityClasses.notTheQuerys(answer, comparedIn);
     }
 
     /** The edition of the code this type-checker types. */

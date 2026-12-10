@@ -40,8 +40,8 @@ import java.util.Map;
  * write ({@code $x.at == %2020-01-01} almost always means "on that day"; the fix is the instant, or the day of the
  * date-time).
  *
- * <p>Only a comparison the query's author wrote (one with a source position): a comparison lite writes itself (a
- * mapping's translation, a milestoning filter) is no mistake of theirs, and one written in a function's body is the
+ * <p>Only a comparison the query's author wrote ({@code TypedNativeCall.theQuerysOwn}): a comparison lite writes itself
+ * (a mapping's translation, a milestoning filter) is no mistake of theirs, and one written in a function's body is the
  * function's ({@code compiler.spec.EqualityClasses.notTheQuerys}: its author declared the side open, the word that
  * the values are compared when the query runs, and a library may refuse such a pair itself). And the product's own rule alone: a
  * compatibility door's comparison is a function of its own with its own rule ({@code lowering.AsWritten}), under
@@ -86,7 +86,7 @@ final class HeldKinds {
     /** Refuses {@code call} where it compares, through a side typed only when the query runs, values of two kinds
      *  never equal that the SQL its sides lowered to ({@code args}) names; any other call passes. */
     static void refuseAcrossKinds(TypedNativeCall call, List<SqlExpr> args) {
-        Read read = call.callee().definition() == null || call.pos() == null || call.args().size() != 2
+        Read read = call.callee().definition() == null || !call.theQuerysOwn() || call.args().size() != 2
                 || args.size() != 2 ? null : READ.get(call.callee().id());
         if (read == null) {
             return;

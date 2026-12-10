@@ -307,7 +307,11 @@ public class SpecBodyCensusTest {
         // state — a call to either name WAS ambiguous under the old key, hidden
         // by `<T>` in one spelling. Step A4 (members bound to properties) removes
         // the lift and the four walls with it; task #43 tracks the pin.
-        org.junit.jupiter.api.Assertions.assertTrue(loadWalls.size() <= 5,
+        // 5 -> 1 (2026-12-10, heavy failures A3 follow-up, measured): 2 walls at e2b6ba719 (typedOK 2268), the four
+        // qualified-property walls above already gone; 1 at 9926619ea (typedOK 2279), #183 (NameResolver keeps a
+        // primitive extension's type variables) having loaded legend-pure's cast.pure and typed its 11 bodies. Lowered
+        // so the next wall is a finding, never a spare place.
+        org.junit.jupiter.api.Assertions.assertTrue(loadWalls.size() <= 1,
                 () -> "spec body census load walls GREW: " + loadWalls);
     }
 

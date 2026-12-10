@@ -32,8 +32,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * runner's session seam, on each database its test names (SeamBenchmarkDuckDbTest, SeamBenchmarkH2Test; split by
  * database at main's merge, 2026-10-22, when a test naming a database must be named for it). Measured per path: wall time, the heap's peak, the characters that
  * crossed. A manual target, never a gate: {@code bazel test //core:seam_benchmark --test_output=all}; the
- * small-heap variant ({@code //core:seam_benchmark_small_heap}, 256 MB) runs the streaming paths and the whole text
- * at the same row count to show which of them drains.
+ * small-heap variant ({@code //core:seam_benchmark_small_heap}, 256 MB) runs the streaming paths, the product's paths
+ * ({@link #product}) and the whole text at the same row count to show which of them drains: the streaming and the
+ * product's paths must drain (asserted where the database streams), the whole text is measured, expected not to
+ * (the user, 2026-12-10, heavy failures D2).
  *
  * <p>The paths: (1) typed columns read from the driver by the plan's slot (the typed method of the design's §3,
  * prototyped here); (2) the JSON rows wire (the database writes one object per row, Java decodes it by the plan's
@@ -91,7 +93,11 @@ final class SeamBenchmark {
         // it runs out of memory H2 shuts its database down (org.h2.command.Command: OUT_OF_MEMORY ->
         // shutdownImmediately), so on H2 it runs on a database of its own and every later path keeps its own (heavy
         // failures D2, 2026-12-10, docs/records/heavy-failures-2026-12-10/D2-root-cause.md)
-        measure(db, "5 csv whole text in one value", rows, false, () -> wholeTextOn.drain(csvWhole, rows));
+        // (its connection opened and set up before the path's clock starts: only the query is measured)
+        try (TextDatabase.Opened whole = wholeTextOn.open()) {
+            measure(db, "5 csv whole text in one value", rows, false,
+                    () -> wholeText(whole.connection(), csvWhole, rows));
+        }
     }
 
     /**
@@ -432,19 +438,46 @@ final class SeamBenchmark {
     }
 
     /** Where the whole text (path 5) runs: the measured connection itself, or a database of its own opened for that
-     *  path alone and closed after it (heavy failures D2, 2026-12-10: H2 shuts its database down when the path runs
-     *  out of memory, as it is designed to under the small heap). */
+     *  path alone, before its clock starts, and closed after it (heavy failures D2, 2026-12-10: H2 shuts its database
+     *  down when the path runs out of memory, as it is designed to under the small heap). A setting up or a closing
+     *  that fails fails the test: it is the harness's, never path 5's outcome. */
     interface TextDatabase {
-        Drained drain(String sql, long rows) throws Exception;
+        /** The connection path 5 runs on, opened and set up before the path's clock starts. */
+        Opened open() throws Exception;
 
-        static TextDatabase same(Connection c) {
-            return (sql, rows) -> wholeText(c, sql, rows);
+        /** A connection path 5 runs on, and whether closing it closes the connection (one of its own). */
+        record Opened(Connection connection, boolean owned) implements AutoCloseable {
+            @Override
+            public void close() throws SQLException {
+                if (owned) {
+                    connection.close();
+                }
+            }
         }
 
-        static TextDatabase apart(java.util.concurrent.Callable<Connection> open) {
-            return (sql, rows) -> {
-                try (Connection own = open.call()) {
-                    return wholeText(own, sql, rows);
+        /** A connection's setting up before path 5 runs on it. */
+        interface SetUp {
+            void on(Connection c) throws Exception;
+        }
+
+        static TextDatabase same(Connection c) {
+            return () -> new Opened(c, false);
+        }
+
+        /** A connection of its own from {@code connect}, set up by {@code setUp}; closed if the setting up throws. */
+        static TextDatabase apart(java.util.concurrent.Callable<Connection> connect, SetUp setUp) {
+            return () -> {
+                Connection own = connect.call();
+                try {
+                    setUp.on(own);
+                    return new Opened(own, true);
+                } catch (Exception | Error e) {
+                    try {
+                        own.close();
+                    } catch (SQLException closing) {
+                        e.addSuppressed(closing);
+                    }
+                    throw e;
                 }
             };
         }

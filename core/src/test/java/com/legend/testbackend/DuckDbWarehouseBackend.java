@@ -28,6 +28,9 @@ final class DuckDbWarehouseBackend implements TestBackend {
 
     private @com.legend.base.Nullable String url;
 
+    /** The folder the warehouse reads a load's file from, made when it starts ({@link #url}). */
+    private com.legend.exec.Sessions.@com.legend.base.Nullable FileFolder fileFolder;
+
     private final DuckDbWorkspaces workspaces = new DuckDbWorkspaces(new DuckDbWorkspaces.Instance() {
         @Override
         public Connection root() throws SQLException {
@@ -79,6 +82,13 @@ final class DuckDbWarehouseBackend implements TestBackend {
         return workspaces.open();
     }
 
+    /** The warehouse's import folder: what a session on it stages a load's file in (starting it on first use). */
+    @Override
+    public synchronized com.legend.exec.Sessions.FileFolder fileFolder() throws SQLException {
+        url();
+        return java.util.Objects.requireNonNull(fileFolder, "the warehouse's import folder, made when it started");
+    }
+
     @Override
     public String toString() {
         return name();
@@ -92,7 +102,20 @@ final class DuckDbWarehouseBackend implements TestBackend {
                 throw new IllegalStateException("the warehouse lane needs -Dlegend.warehouse.server: the warehouse's"
                         + " native binary (//warehouse:server_native)");
             }
-            url = start(binary);
+            // the one folder the server reads files from, named at its start (the user's ruling of 2026-11-10: "the
+            // server fences by default: its startup settings name the folders"), and given to every session on it as
+            // the folder its database reads a load's file from (Sessions.FileFolder): a FRESH private folder (a random
+            // name, owner-only), never holding the data directory (the server refuses one that does). The heavy-failures program's A2b, the user's "A2b okay"
+            // and the orchestrator's redesign, 2026-12-10: until then the server fenced its own <data>/import, and
+            // testLoadCsv's read of the runner's private copy was refused
+            java.nio.file.Path importFolder;
+            try {
+                importFolder = java.nio.file.Files.createTempDirectory("rcorpus-warehouse-import").toAbsolutePath();
+            } catch (java.io.IOException e) {
+                throw new SQLException("cannot make the warehouse's import folder", e);
+            }
+            url = start(binary, importFolder);
+            fileFolder = new com.legend.exec.Sessions.FileFolder(importFolder);
         }
         return url;
     }
@@ -101,14 +124,14 @@ final class DuckDbWarehouseBackend implements TestBackend {
      *  this JVM exits. Its DuckDB library is named by {@code -Dlegend.warehouse.library} where it has no runfiles to
      *  find it in (the host pass, a build action: spec/corpus.bzl; Bazel workplan P1-16); its data is kept where
      *  {@code -Dlegend.warehouse.data} names (its query history, to read after). */
-    private static String start(String binary) throws SQLException {
+    private static String start(String binary, java.nio.file.Path importFolder) throws SQLException {
         try {
             String keep = System.getProperty("legend.warehouse.data");
             java.nio.file.Path data = keep != null ? java.nio.file.Files.createDirectories(java.nio.file.Path.of(keep))
                     : java.nio.file.Files.createTempDirectory("rcorpus-warehouse");
             java.util.List<String> command = new java.util.ArrayList<>(java.util.List.of(binary,
                     "--port", "0", "--data", data.toString(), "--user", "rcorpus:rcorpus", "--owner", "rcorpus",
-                    "--concurrency", "4"));
+                    "--concurrency", "4", "--import", importFolder.toString()));
             String library = System.getProperty("legend.warehouse.library");
             if (library != null) {
                 command.addAll(java.util.List.of("--duckdb-library", library));
