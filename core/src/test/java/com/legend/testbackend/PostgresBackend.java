@@ -101,4 +101,11 @@ final class PostgresBackend extends ServerBackend {
             System.err.println("[corpus2] workspace " + ws + " not dropped: " + e.getMessage());
         }
     }
+
+    /** A table just loaded has no planner statistics until auto-analyze runs on its own clock; without them a join of
+     *  window results plans a nested loop over thousands of rows (heavy failures D1, 2026-12-10). */
+    @Override
+    public java.util.List<String> afterLoad(String storedTable) {
+        return java.util.List.of("ANALYZE " + storedTable);
+    }
 }
