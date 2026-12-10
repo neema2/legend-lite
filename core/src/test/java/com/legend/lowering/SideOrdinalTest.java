@@ -154,7 +154,9 @@ class SideOrdinalTest {
             assertEquals(true, q != null, "an unnested list defines its order");
             assertEquals(List.of("value", SideOrdinal.ORD), q.outputs().stream().map(OutputCol::name).toList());
             SqlSource.ListElements le = (SqlSource.ListElements) ((SqlSelect) q).from();
-            assertEquals(((SqlExpr.Call) side.projections().get(0).expr()).args().get(0), le.list());
+            // the literal's compaction is the list itself (no element of a written value is NULL): written as it is
+            SqlExpr arg = ((SqlExpr.Call) side.projections().get(0).expr()).args().get(0);
+            assertEquals(arg instanceof SqlExpr.CompactList cl ? cl.list() : arg, le.list());
             assertEquals(List.of("value", SideOrdinal.ORD), le.outputs().stream().map(OutputCol::name).toList());
             // read by its ordinal, never numbered: no window over it
             String sql = PLATFORM.render(SideOrdinal.withOrdinal(unnestedPairs(compacted)));
