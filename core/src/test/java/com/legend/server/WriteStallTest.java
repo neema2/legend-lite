@@ -198,15 +198,6 @@ final class WriteStallTest {
         assertTrue(LegendHttpServer.USAGE.contains("--write-stall SECONDS"), LegendHttpServer.USAGE);
         assertTrue(LegendHttpServer.USAGE.contains("less than " + WriteStall.CEILING.getSeconds()),
                 "the usage names the ceiling: " + LegendHttpServer.USAGE);
-    }
-
-    @Test
-    @DisplayName("--write-stall's ceiling is the time a request waits for a kept database")
-    void theCeilingIsTheKeptDatabasesWait() {
-        // the server reaches no runtime library (tools/deps/core-layers.txt), so WriteStall writes the number again:
-        // this holds the two equal, so a change to the wait moves the ceiling's test, never past it unseen
-        assertEquals(Duration.ofSeconds(com.legend.exec.Sessions.LOCK_WAIT_SECONDS), WriteStall.CEILING,
-                "WriteStall.CEILING is exec.Sessions.LOCK_WAIT_SECONDS");
         assertTrue(WriteStall.DEFAULT.compareTo(WriteStall.CEILING) < 0, "the default limit is under the ceiling");
     }
 

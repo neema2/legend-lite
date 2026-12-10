@@ -6,7 +6,7 @@ contributor 2026-12-07, and accepted by the owner 2026-12-09 in the review of th
 gives each ruling in the owner's words): decision 2 (the JDK server now, Jetty after spike S4), 4 (a failure after
 the answer's first bytes cuts it short, no terminal chunk), 7 (legend-engine's ARROW_IPC zstd frame states no content
 size), 8, 9 (accepted "as a stopgap") and 10. The scorecard's timing rows moved to the nightly on 2026-12-10, by the
-same review (the last item below).
+same review, and the owner revisited decision 9 the same day, dropping its 30 s wait (the last item below).
 - **The scorecard, a new lane (`//gates:perf`: `//core:arrow_scorecard_test`, `//core:arrow_scorecard_heap_test`),**
   lite's `query/run` in Arrow over a generated DuckDB relation of 1,000,000 rows (the seam benchmark's five columns),
   measured on macOS arm64, every number below repeated in five to eight runs:
@@ -54,22 +54,21 @@ same review (the last item below).
   most lanes in two runs (corpus_duckdb, pct_channel_b, datacube and warehouse passed there).
 - **Not measured:** the full round, the database lanes, most lanes on macOS.
 - **Known (the plan's open items):** a request on a kept (in-memory) database holds its session's lock while its answer
-  streams, so a slow client holds that database for every other request; since decision 9 (proposed by the
-  contributor, 2026-12-07, "Lock-wait timeout"; accepted by the owner 2026-12-09 as a stopgap) the requests queued
-  behind it are refused by name after 30 s (`KeptSessionWaitTest`), but each holds a pool thread for those 30 s and
-  the pool's queue is unbounded, so about eight such requests within 30 s still fill the pool (the owner's review,
-  2026-12-07). Since decision 10 (proposed by the contributor, 2026-12-07, "20 sec, but make it parameterized";
-  accepted by the owner 2026-12-09) a streamed answer's write that makes no progress for `--write-stall SECONDS` (20
-  by default) is cut, so a stalled client lets its database go about 22 s after it
-  stopped (the limit, a tick, the run's unwind), and the requests queued behind it take it (`server.WriteStall`;
-  `WriteStallTest`, at one second: a client that stops reading is cut, its lock taken by the next request, no terminal
-  chunk; one that reads slowly is not cut; `LiteV1PlanningTest.aFailedStreamLetsItsKeptDatabaseGo`: a real kept
-  database let go when its answer's write fails). A spike on
-  JDK 25's server first: the blocked write ended 8 ms after the interrupt that cut it, and the pool thread served the
-  next request. Not covered: a slow client that reads holds a kept database for its whole download;
-  whole answers sent in one piece (a thread held, no database), request bodies read, and
-  enough clients stalled at once to hold the pool's threads, each for up to the limit. `stop()` waits for its
-  handlers, 10 s at most. Held JSON answers now run concurrently (peak memory up to the pool's size of them).
+  streams, so a slow client holds that database for every other request; decision 9 (proposed by the contributor,
+  2026-12-07, "Lock-wait timeout"; accepted by the owner 2026-12-09 as a stopgap) refused the requests queued behind it
+  by name after 30 s, each holding a pool thread for those 30 s with the pool's queue unbounded, so about eight such
+  requests within 30 s still filled the pool (the owner's review, 2026-12-07); its wait was dropped on 2026-12-10 (the
+  last item below). Since decision 10 (proposed by the contributor, 2026-12-07, "20 sec, but make it parameterized";
+  accepted by the owner 2026-12-09) a streamed answer's write that makes no progress for `--write-stall SECONDS` (20 by
+  default) is cut, so a stalled client lets its database go about 22 s after it stopped (the limit, a tick, the run's
+  unwind), and the requests queued behind it take it (`server.WriteStall`; `WriteStallTest`, at one second: a client
+  that stops reading is cut, its lock taken by the next request, no terminal chunk; one that reads slowly is not cut;
+  `LiteV1PlanningTest.aFailedStreamLetsItsKeptDatabaseGo`: a real kept database let go when its answer's write fails). A
+  spike on JDK 25's server first: the blocked write ended 8 ms after the interrupt that cut it, and the pool thread
+  served the next request. Not covered: a slow client that reads holds a kept database for its whole download; whole
+  answers sent in one piece (a thread held, no database), request bodies read, and enough clients stalled at once to
+  hold the pool's threads, each for up to the limit. `stop()` waits for its handlers, 10 s at most. Held JSON answers
+  now run concurrently (peak memory up to the pool's size of them).
 - **Merged with main's CI clean sheet (f671c5f211, #166, and b9bc974688, #167; 2026-12-08):** a PR runs the lanes'
   tests in shards (`tools/ci/shards.json`), Linux only, reusing a cached result while its inputs are unchanged; macOS
   and Windows run nightly. `perf` joins the shard guard's lanes (`tools/ci/BUILD.bazel`), its two tests placed in the
@@ -110,8 +109,15 @@ same review (the last item below).
      runner, which may be a larger runner than the standard one its pins were taken on.
   3. `--write-stall` refused by name at 30 s or more, at 0 or less, and for a number too large to be a long (which
      overflowed `Duration.toNanos()` before): "The limit must stay under the 30 s a request waits for an in-memory
-     database". The ceiling is `WriteStall.CEILING`; `WriteStallTest` holds it equal to `Sessions.LOCK_WAIT_SECONDS`
-     (now public), as `server_lib` reaches no runtime library (`tools/deps/core-layers.txt`), so the server cannot read
-     the constant itself (the test's tie proposed by the contributor, awaiting the owner's ruling).
+     database". The ceiling is `WriteStall.CEILING`; since the 30 s wait is gone (below), it bounds how long the
+     requests queued behind a stalled client wait.
   4. The plan's top note, section 5 and P0 as built, this entry and the code comments that said "proposed" record the
      rulings above, each in the owner's words.
+- **Decision 9 revisited (the owner, 2026-12-10): the 30 s wait dropped.** `exec.Sessions` and `exec.SystemDatabase`
+  are main's again: a request that finds a kept database or the system catalog's turn held waits for it, as before
+  P0; `KeptSessionWaitTest` is deleted, and `Sessions.LOCK_WAIT_SECONDS` with it. The write deadline (decision 10)
+  frees a stalled client's database about 22 s after it stopped, within the 30 s, so the wait refused only requests
+  queued behind work that was slow but moving (a long download that reads, the catalog's first build, a load on a
+  held database: the owner's review, 2026-12-07). Left to #171: a client that reads slowly holds a kept database for
+  its whole download, and the requests queued behind it wait as long, each on a pool thread; one connection per read
+  (DuckDB's `duplicate()`, H2's named database) lifts it.

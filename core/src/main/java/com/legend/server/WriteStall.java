@@ -34,30 +34,28 @@ import java.util.concurrent.atomic.AtomicLong;
  * ended 8 ms after the interrupt, the client read to its end with no terminal chunk, and the interrupted pool thread
  * served the next request.
  *
- * <p>What it does not cover: a client that reads slowly, but reads, holds a kept database for its whole download; a
- * whole answer sent in one piece ({@code LegendHttpServer.sendWhole}: written after its
- * run let its database go, so it holds a thread but no database), and a request's body read from its client. Enough
- * clients stalled at once still hold the pool's threads, each for up to the limit.
+ * <p>What it does not cover: a client that reads slowly, but reads, holds a kept database for its whole download, and
+ * the requests queued behind it wait as long, each holding a pool thread (issue #171 gives each read its own
+ * connection); a whole answer sent in one piece ({@code LegendHttpServer.sendWhole}: written after its run let its
+ * database go, so it holds a thread but no database), and a request's body read from its client. Enough clients
+ * stalled at once still hold the pool's threads, each for up to the limit.
  */
 final class WriteStall {
 
     /**
-     * The limit unless the server's settings name one ({@code --write-stall SECONDS}): shorter than the 30 s a request
-     * waits for a kept database ({@code exec.Sessions.LOCK_WAIT_SECONDS}), so the requests queued behind a stalled
-     * client take the database once it is cut, with 10 s for the cut run to unwind (the contributor's choice,
-     * 2026-12-07: "20 sec, but make it parameterized"; decision 10, accepted by the owner 2026-12-09).
+     * The limit unless the server's settings name one ({@code --write-stall SECONDS}): a stalled client's kept database
+     * is let go about 22 s after it stopped reading, and the requests queued behind it take it then (the contributor's
+     * choice, 2026-12-07: "20 sec, but make it parameterized"; decision 10, accepted by the owner 2026-12-09).
      */
     static final Duration DEFAULT = Duration.ofSeconds(20);
 
     /**
-     * Every limit is shorter than this: the time a request waits for a kept database or the system catalog's turn
-     * before it is refused ({@code exec.Sessions.LOCK_WAIT_SECONDS}, decision 9), so the requests queued behind a
-     * stalled client take its database once it is cut, rather than being refused first. A limit of this or more is
-     * refused by name, as is one too large to count in nanoseconds (the owner's review of P0's pull request,
-     * 2026-12-09, item 3: "refuse values of 30 s or more"; until then nothing held it, and a huge value overflowed).
-     * The server reaches no runtime library ({@code tools/deps/core-layers.txt}, 2026-11-09), so it cannot read exec's
-     * constant: the number is written again here, and {@code WriteStallTest.theCeilingIsTheKeptDatabasesWait} holds
-     * the two equal (the tie by a test proposed by the contributor 2026-12-10, awaiting the owner's ruling).
+     * Every limit is shorter than this: the requests queued behind a stalled client wait for its kept database until
+     * it is cut, so the limit bounds their wait. A limit of this or more is refused by name, as is one too large to
+     * count in nanoseconds (the owner's review of P0's pull request, 2026-12-09, item 3: "refuse values of 30 s or
+     * more"; until then nothing held it, and a huge value overflowed). The 30 s a request once waited for a kept
+     * database before it was refused (decision 9) is gone (the owner, 2026-12-10, revisiting decision 9): a queued
+     * request waits, as before P0, and this limit is what frees the database it waits for.
      */
     static final Duration CEILING = Duration.ofSeconds(30);
 
@@ -106,8 +104,8 @@ final class WriteStall {
 
     private static IllegalArgumentException outOfRange(String given) {
         return new IllegalArgumentException("--write-stall must be more than 0 and less than " + CEILING.getSeconds()
-                + " seconds (the time a request waits for a kept database: the requests queued behind a stalled client"
-                + " take it once the client is cut), not " + given);
+                + " seconds (the requests queued behind a stalled client wait for its database until it is cut), not "
+                + given);
     }
 
     /** The tick started: every tenth of the limit (10 ms at least), each write in progress checked. */

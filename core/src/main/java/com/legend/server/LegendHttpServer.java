@@ -746,8 +746,8 @@ public class LegendHttpServer {
                                   query and its runtime's name, as written (a secret written into a model's text is
                                   in the file: a file the server makes is its owner's alone); none by default
               --write-stall SECONDS  cut a streamed answer whose client has accepted no bytes for SECONDS, so its run
-                                  lets its database go (20 by default; more than 0 and less than 30, the time a request
-                                  waits for a kept database, so the requests queued behind a stalled client take it)
+                                  lets its database go (20 by default; more than 0 and less than 30: the requests
+                                  queued behind a stalled client wait for its database until it is cut)
             Environment: LEGEND_LITE_BIND (the listen address, loopback by default), LEGEND_LITE_ALLOWED_ORIGINS (the
             pages beside loopback that may call it), LEGEND_LITE_SOURCE_DIRS (as
             --sources).""";

@@ -315,43 +315,11 @@ public final class Sessions {
      *  over each other: the correctness audit's S8). Reentrant: a request's nested views of its own session wait on
      *  nothing. */
     static Session locked(Session owner) {
-        return locked(owner, LOCK_WAIT_SECONDS);
-    }
-
-    /**
-     * How long a request waits for a kept session another request holds, in seconds, before it is refused by name (the
-     * Arrow data path's P0, decision 9, "Lock-wait timeout", accepted by the owner 2026-12-09 "as a stopgap. It goes
-     * once each read has its own connection and lite's API has a 'busy, retry later' status (#171)."). Since P0 a
-     * request's answer streams while it holds its kept database, so a client that stops reading holds that database;
-     * without a bound every request queued behind it held a server thread, and a full pool stopped the whole server. A
-     * refused request frees its thread. The system catalog's turn waits the same ({@code SystemDatabase}). Public for
-     * one reader: {@code server.WriteStallTest}, which holds the server's {@code --write-stall} ceiling ({@code
-     * server.WriteStall.CEILING}) equal to it (the owner's review of P0's pull request, 2026-12-09, item 3: the server
-     * reaches no runtime library, so it cannot read this; the tie by a test proposed by the contributor 2026-12-10,
-     * awaiting the owner's ruling).
-     */
-    public static final long LOCK_WAIT_SECONDS = 30;
-
-    /** {@link #locked(Session)}, waiting at most {@code waitSeconds} (a test's shorter wait). */
-    static Session locked(Session owner, long waitSeconds) {
         Session root = owner;
         while (root instanceof View v) {
             root = v.owner;
         }
-        return new Locked(owner, root.requests, waitSeconds);
-    }
-
-    /** {@code lock} taken, waiting at most {@code waitSeconds}, else refused by name: {@code what} is busy. */
-    static void take(java.util.concurrent.locks.ReentrantLock lock, long waitSeconds, String what) {
-        try {
-            if (!lock.tryLock(waitSeconds, java.util.concurrent.TimeUnit.SECONDS)) {
-                throw new IllegalStateException(what + " is busy: another request has held it for " + waitSeconds
-                        + " s (it serves one request at a time, and a request's answer streams while it holds it)");
-            }
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new IllegalStateException("interrupted while waiting for " + what, e);
-        }
+        return new Locked(owner, root.requests);
     }
 
     /** {@link #locked}'s view: the lock held from its making to its first close. */
@@ -360,8 +328,8 @@ public final class Sessions {
         private final java.util.concurrent.locks.ReentrantLock lock;
         private final java.util.concurrent.atomic.AtomicBoolean held = new java.util.concurrent.atomic.AtomicBoolean(true);
 
-        Locked(Session owner, java.util.concurrent.locks.ReentrantLock lock, long waitSeconds) {
-            take(lock, waitSeconds, "a kept database");
+        Locked(Session owner, java.util.concurrent.locks.ReentrantLock lock) {
+            lock.lock();
             this.owner = owner;
             this.lock = lock;
         }
