@@ -6,13 +6,14 @@
 On a PR's head it is success only when one of these holds, and, on a PR not authored by the user's account (USER),
 the user's last deciding review also approves that head (the merge flow, section 3: someone else's PR needs the same
 and the user's approving review):
-- a comment by an owner or member of the repository (a collaborator cannot audit their own PR) starts with the record line
-  `independent-audit sha=<head> tier=<n> effort=<e> verdict=pass design=<docs/designs/....md|docs/decisions/....md|none:<kind>>`
-  (the last record for the head decides), where the tier is at least the paths' (tools/ci/tiers.py, with the AGENTS.md
-  and shrink_only.py the PR would land, and the text of each Java test it changes), the effort at least that tier's, and the design either `none:` with a known kind, or a file at the
-  PR's head holding a sign-off line (`**Signed off:** the user, <date>` and the user's quoted words);
-- the PR is a revert PR: its diff is exactly one commit on `main`, inverted, which its commits name ("This reverts
-  commit <sha>.", as `git revert` writes).
+- a comment by an owner or member of the repository (a collaborator cannot audit their own PR) starts with the
+  record line `independent-audit sha=<head> tier=<n> effort=<e> verdict=pass design=<design>` (the last record for
+  the head decides), where the tier is at least the paths' (tools/ci/tiers.py, with the AGENTS.md and shrink_only.py
+  the PR would land, and the text of each Java test it changes, at its head and its base), the effort at least that
+  tier's, and the design either `none:` with a known kind, or a file in docs/designs/ or docs/decisions/ at the PR's
+  head holding a sign-off line (`**Signed off:** the user, <date>` and the user's quoted words);
+- the PR is a revert PR: its commits name one commit on its base branch ("This reverts commit <sha>.", as `git revert`
+  writes), and it undoes exactly that commit, by content (exact_revert, over history fetched without file contents).
 Otherwise it is pending (no record for the head yet) or failure (a record that does not hold, said in the status).
 
 On a merge-queue entry it is success when the PR the entry names has it on its head. A fork's PR gets a read-only token
@@ -22,6 +23,7 @@ on a push, so its status is set by the comment that carries its record (a commen
 import json
 import os
 import re
+import subprocess
 import sys
 
 import gh
@@ -86,57 +88,37 @@ def judge(head, comments, paths_tier, read_file):
     return "success", "audited at tier %d, %s" % (recs[-1]["tier"], recs[-1]["effort"])
 
 
-_SWAP = {"new file mode": "deleted file mode", "deleted file mode": "new file mode", "old mode": "new mode",
-         "new mode": "old mode", "rename from": "rename to", "rename to": "rename from"}
+class Git:
+    """The git the revert check reads, in the checked-out repository (cwd), never a working tree's files."""
+
+    def __init__(self, cwd=None):
+        self.cwd = cwd
+
+    def __call__(self, *args):
+        return subprocess.run(["git", "--literal-pathspecs", *args], cwd=self.cwd, check=True, capture_output=True,
+                              text=True).stdout
+
+    def fetch(self, n, base):
+        """The base branch's and the PR's history without file contents; git's merge fetches the few it needs."""
+        shallow = self("rev-parse", "--is-shallow-repository").strip() == "true"
+        self("fetch", "-q", "--filter=blob:none", *(["--unshallow"] if shallow else []), "origin",
+             "+refs/heads/%s:refs/remotes/origin/%s" % (base, base), "+refs/pull/%d/head:refs/remotes/pr/%d" % (n, n))
+        return "refs/remotes/pr/%d" % n, "refs/remotes/origin/%s" % base
 
 
-def _signature(diff, invert=False):
-    """A diff's changes, file by file, without line numbers or context, as `git patch-id` compares them: a file's
-    header facts (created, deleted, its mode, a rename) and each block of changed lines, (the lines removed, the lines
-    added); inverting a diff swaps each pair. `---` and `+++` are headers only before a file's first hunk: inside one,
-    a line is classified by its first character alone (the audit of #205, M3: a removed `-- comment` is `--- comment`).
-    """
-    files, cur, minus, plus = {}, None, [], []
-
-    def close():
-        if cur is not None and (minus or plus):
-            cur["blocks"].append((tuple(plus), tuple(minus)) if invert else (tuple(minus), tuple(plus)))
-        minus.clear()
-        plus.clear()
-
-    for line in diff.split("\n"):
-        if line.startswith("diff --git a/"):
-            close()
-            a_path, _, b_path = line[len("diff --git a/"):].partition(" b/")
-            cur = files.setdefault(a_path if invert else b_path, {"facts": [], "blocks": [], "in_hunk": False})
-            continue
-        if cur is None:
-            continue
-        if line.startswith("@@"):
-            close()
-            cur["in_hunk"] = True
-        elif not cur["in_hunk"]:  # the file's header
-            for fact, other in _SWAP.items():
-                if line.startswith(fact + " "):
-                    cur["facts"].append(((other if invert else fact), line[len(fact) + 1:]))
-            if line.startswith("Binary files"):
-                cur["facts"].append(("binary", ""))
-        elif line.startswith("-"):
-            if plus:
-                close()
-            minus.append(line[1:])
-        elif line.startswith("+"):
-            plus.append(line[1:])
-        elif not line.startswith("\\"):  # a context line ends a block; "\ No newline" is neither
-            close()
-    close()
-    return {f: (tuple(sorted(c["facts"])), tuple(c["blocks"])) for f, c in files.items()}
-
-
-def exact_revert(pr_diff, commit_diff):
-    sig = _signature(pr_diff)
-    return bool(sig) and sig == _signature(commit_diff, invert=True) and not any(
-        f == "binary" for facts, _ in sig.values() for f, _v in facts)  # a binary change is never matched
+def exact_revert(git, head, base, commit):
+    """Whether the PR's head is exactly what `git revert <commit>` onto its merge-base `base` makes: the tree of git's
+    own three-way merge for a revert (merge-base `commit`, ours `base`, theirs `commit`'s first parent), compared with
+    the head's tree. So a revert of an older commit that later changes left intact is exact, as git makes it; one with
+    a conflict, or with any other change, is not, and is audited. (The audit of #205: comparing diff text failed about
+    7% of real reverts, git grouping a reverse diff's lines differently; comparing blobs failed every revert of a file
+    changed since.) Modes, renames, binary and empty files are what git's merge makes of them."""
+    parent = git("rev-parse", commit + "^1").strip()
+    try:
+        tree = git("merge-tree", "--write-tree", "--merge-base=" + commit, base, parent).split("\n", 1)[0].strip()
+    except subprocess.CalledProcessError:  # a conflict (exit 1): not git's own revert
+        return False
+    return tree == git("rev-parse", head + "^{tree}").strip()
 
 
 class Repo:
@@ -179,19 +161,6 @@ class Repo:
                 return None
             raise
 
-    def pr_diff(self, pr):
-        """The PR's change from its merge-base, by compare: a PR's own diff stops at 300 files (HTTP 406)."""
-        return self.api.raw("repos/%s/compare/%s...%s" % (self.repo, pr["base"]["sha"], pr["head"]["sha"]),
-                            accept="application/vnd.github.diff")
-
-    def commit_diff(self, sha):
-        parent = self.api.get("repos/%s/commits/%s" % (self.repo, sha))["parents"][0]["sha"]
-        return self.api.raw("repos/%s/compare/%s...%s" % (self.repo, parent, sha), accept="application/vnd.github.diff")
-
-    def on_branch(self, sha, branch):
-        status = self.api.get("repos/%s/compare/%s...%s" % (self.repo, sha, branch))["status"]
-        return status in ("ahead", "identical")
-
     def reviews(self, n):
         return self._pages("repos/%s/pulls/%d/reviews" % (self.repo, n), cap=3)
 
@@ -206,19 +175,23 @@ class Repo:
                        {"state": state, "context": CONTEXT, "description": description[:140], "target_url": url})
 
 
-def revert_of(repo, n, pr):
-    """The commit on the base branch this PR exactly reverts, or None. A read that fails is None, never an error: the
-    record then decides (the audit of #205, M2: a diff over GitHub's limits, or a reverted sha it no longer has,
-    stopped the gate before it wrote any status)."""
+def revert_of(repo, n, pr, git):
+    """The commit on the base branch this PR exactly reverts, or None. Only a PR whose commits name one reverted commit
+    ("This reverts commit <sha>.") is fetched and compared. A read that fails is None, never an error: the record then
+    decides (the audit of #205, M2)."""
     try:
         named = {m for c in repo.commits(n) for m in REVERTS.findall((c.get("commit") or {}).get("message") or "")}
         if len(named) != 1:
             return None
-        sha = named.pop()
-        if not repo.on_branch(sha, pr["base"]["ref"]):
-            return None
-        return sha if exact_revert(repo.pr_diff(pr), repo.commit_diff(sha)) else None
-    except gh.ApiError as e:
+        sha, base = named.pop(), pr["base"]["ref"]
+        head_ref, base_ref = git.fetch(n, base)
+        head = pr["head"]["sha"]
+        if git("rev-parse", head_ref).strip() != head:
+            return None  # the PR moved since this event: the next event judges the new head
+        git("merge-base", "--is-ancestor", sha, base_ref)  # on the base branch, or CalledProcessError
+        base_at = git("merge-base", head, base_ref).strip()
+        return sha if exact_revert(git, head, base_at, sha) else None
+    except (gh.ApiError, subprocess.CalledProcessError, OSError, ValueError) as e:
         print("not read as a revert PR: %s" % e)
         return None
 
@@ -234,29 +207,35 @@ def approved(reviews, head):
 ARCHUNIT_READS = 100
 
 
-def classes(paths, read):
-    """tiers.pr_tier's classes from the files at the PR's head: what AGENTS.md names, what shrink_only.py watches, and
-    which of the PR's Java tests import ArchUnit (a deleted file reads as None: its old text is not read)."""
+def classes(paths, read, read_base):
+    """tiers.pr_tier's classes from the files the PR would land: what AGENTS.md names, what shrink_only.py watches,
+    and which of the PR's Java tests import ArchUnit at its head or at its base (a guard deleted, or rewritten without
+    ArchUnit, is still a guard's change: the audit of #205's second round). The texts are read only when they could
+    raise the PR's tier: not when its other paths already make it tier 2."""
     named = tiers.agents_docs(read("AGENTS.md") or "")
     watch = tiers.watched(read("tools/guards/shrink_only.py") or "")
-    maybe = [p for p in paths if tiers.may_be_archunit(p) and tiers.tier(p, named, watch) < 2]
+    if tiers.pr_tier(paths, named, watch) == 2:
+        return named, watch, frozenset()
+    maybe = [p for p in paths if tiers.may_be_archunit(p)]
     if len(maybe) > ARCHUNIT_READS:
         return named, watch, frozenset(maybe)
-    return named, watch, frozenset(p for p in maybe if tiers.ARCHUNIT in (read(p) or ""))
+    return named, watch, frozenset(p for p in maybe
+                                   if tiers.ARCHUNIT in (read(p) or "") or tiers.ARCHUNIT in (read_base(p) or ""))
 
 
-def gate_pr(repo, n):
+def gate_pr(repo, n, git):
     """(head, state, description) for PR n."""
     pr = repo.pr(n)
     head = pr["head"]["sha"]
     if (pr.get("user") or {}).get("login") != USER and not approved(repo.reviews(n), head):
         return head, "pending", "someone else's PR: waiting for the user's approving review of %s" % head[:10]
-    sha = revert_of(repo, n, pr)
+    sha = revert_of(repo, n, pr, git)
     if sha:
         return head, "success", "a revert PR: the exact git revert of %s" % sha[:10]
     read = lambda path: repo.file_at(path, head)
+    read_base = lambda path: repo.file_at(path, pr["base"]["sha"])
     paths = repo.files(n)
-    paths_tier = tiers.pr_tier(paths, *classes(paths, read))
+    paths_tier = tiers.pr_tier(paths, *classes(paths, read, read_base))
     state, why = judge(head, repo.comments(n), paths_tier, read)
     return head, state, why
 
@@ -266,7 +245,7 @@ def queue_pr(head_ref):
     return int(m.group(1)) if m else None
 
 
-def run(event, payload, repo, url):
+def run(event, payload, repo, url, git=None):
     if event == "merge_group":
         mg = payload["merge_group"]
         n = queue_pr(mg.get("head_ref"))
@@ -286,7 +265,7 @@ def run(event, payload, repo, url):
         n = payload["issue"]["number"]
     else:
         raise SystemExit("audit_gate: no event %r" % event)
-    head, state, why = gate_pr(repo, n)
+    head, state, why = gate_pr(repo, n, git)
     print("PR #%d at %s: %s (%s)" % (n, head[:10], state, why))
     repo.set_status(head, state, why, url)
     return 0
@@ -296,7 +275,7 @@ def main():
     env = os.environ
     with open(env["GITHUB_EVENT_PATH"], encoding="utf-8") as f:
         payload = json.load(f)
-    return run(env["EVENT"], payload, Repo(gh.GitHub.from_env()), env.get("RUN_URL", ""))
+    return run(env["EVENT"], payload, Repo(gh.GitHub.from_env()), env.get("RUN_URL", ""), Git())
 
 
 if __name__ == "__main__":

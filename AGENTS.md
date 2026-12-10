@@ -293,7 +293,7 @@ with the user's words: [the ruling](docs/decisions/dev-loop-and-landing-2026-12-
    read every regenerated golden diff against what the step predicted.
 4. **Never block on a run:** long runs go in the background; while Bazel builds, do what needs no Bazel.
 5. **An independent audit per PR,** from the fixed brief `tools/ci/AUDIT_BRIEF.md` (the author fills in its fields,
-   never a conclusion), at the PR's tier (the merge flow's section 4): medium for documents, high for other code, xhigh
+   never a conclusion), at the PR's tier (the merge flow's section 4): medium for Markdown, high for other code, xhigh
    for `core/`, the build, CI, the guards and the rules. One round, then fixes; every commit after it is re-audited, its
    diff alone, with the earlier reports, passing only when each earlier must-fix is fixed or escalated; an audited PR
    takes `main` only to resolve a conflict, by a merge; a third round goes to the user. Its record line is posted on
@@ -323,8 +323,8 @@ text: [pushing to main](docs/decisions/pushing-to-main.md).
   checks the other platforms.
 - **Until the user's switches** (the merge flow's section 6: a checks ruleset nobody bypasses, today's ruleset kept
   for the approval), every merge bypasses the ruleset: the merging agent checks the conditions by hand, reading the
-  first as `gates green` on the PR's head (it reports on every PR, in about a minute for one that only edits
-  Markdown), and the second by the `independent audit` status. With no queue yet, PRs each green alone can still turn
+  first as `gates green` on the PR's head (it reports on every PR: in about a minute for one that only adds or edits
+  Markdown no test reads), and the second by the `independent audit` status. With no queue yet, PRs each green alone can still turn
   `main` red together.
 - **Escalate to the user, unmerged:** a test's answer moving (step 6); a new difference from upstream; a pin of
   `OneEqualityLedgerTest` or `OneSeamLedgerTest` rising; a test joining a known-red suite; drift from the design; a

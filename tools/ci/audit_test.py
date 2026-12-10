@@ -1,8 +1,10 @@
 """THE MERGE FLOW'S MECHANISMS, TESTED (docs/decisions/merge-flow-2026-12-10.md, sections 4 and 6): a PR's tier
-(tiers.py) and the commit status `independent audit` (audit_gate.py), against a fake GitHub and real git diffs
-(testdata/audit/)."""
+(tiers.py) and the commit status `independent audit` (audit_gate.py), against a fake GitHub and real git
+repositories made by each test."""
 
 import os
+import subprocess
+import tempfile
 import unittest
 
 import audit_gate as gate
@@ -19,9 +21,8 @@ SIGNED_WRAPPED = ('# R\n\n**Signed off:** the user, 2026-12-10, on the proposal:
                   'that big refactor def needs a design"; then the word to land it.\n\nText.\n')
 
 
-def diff(name):
-    with open(os.path.join(HERE, "testdata", "audit", name), encoding="utf-8") as f:
-        return f.read()
+# a gate with no git: only a PR whose commits name a reverted commit ever calls it
+NOGIT = None
 
 
 def comment(body, assoc="OWNER", at="2026-12-10T10:00:00Z"):
@@ -72,13 +73,15 @@ class Tiers(unittest.TestCase):
     def test_the_guards_lists_by_name(self):
         # the audit of #205, M1
         for p in ("spec/src/test/resources/ratchets.tsv", "pct/src/test/resources/channelb/ledger.tsv",
-                  "pct/src/test/java/PctRatchets.java", "docs/refusal-allowlist.tsv"):
+                  "pct/src/test/java/PctRatchets.java", "docs/refusal-allowlist.tsv",
+                  "docs/parser-surface-exclusions.tsv", "docs/c12-walls.tsv"):  # docs/*.tsv: the committed ledgers
             self.assertEqual(2, self.tier(p), p)
 
     def test_what_shrink_only_watches_and_what_imports_archunit(self):
-        src = 'X = 1\nWATCHED = {\n    # a pin\n    "a/src/test/java/PinTest.java": ["P"],\n}\n'
+        src = ('X = 1\nWATCHED = {\n    # a pin\n    "a/src/test/java/PinTest.java": ["P"],\n}\n'
+               'GROW_ONLY = {"b/src/test/java/Grow.java": ["G"]}\n')
         watch = tiers.watched(src)
-        self.assertEqual({"a/src/test/java/PinTest.java"}, set(watch))
+        self.assertEqual({"a/src/test/java/PinTest.java", "b/src/test/java/Grow.java"}, set(watch))
         self.assertEqual(2, tiers.tier("a/src/test/java/PinTest.java", self.named, watch))
         p = "c/src/test/java/com/legend/EdgeOnlyDataTest.java"
         self.assertEqual(1, tiers.tier(p, self.named, watch))
@@ -144,48 +147,116 @@ class Judge(unittest.TestCase):
         self.assertFalse(gate.signed_off('**Signed off:** the user, 2026-12-10\n\n"words in another paragraph"'))
 
 
-class Reverts(unittest.TestCase):
-    def test_gits_revert_is_exact(self):
-        self.assertTrue(gate.exact_revert(diff("revert.diff"), diff("commit.diff")))
+class RevertsByContent(unittest.TestCase):
+    """exact_revert and the gate's revert path over real git repositories: an "origin" holding main and the PR's ref
+    (refs/pull/5/head), and a shallow clone of it, as audit.yml's checkout is."""
 
-    def test_sql_comments_renames_modes_and_empty_files(self):
-        # the audit of #205, M3: a removed `-- comment` is `--- comment`, never a file header inside a hunk
-        self.assertTrue(gate.exact_revert(diff("sql-revert.diff"), diff("sql-commit.diff")))
-        self.assertFalse(gate.exact_revert(diff("sql-not-exact.diff"), diff("sql-commit.diff")))
-        self.assertFalse(gate.exact_revert(diff("sql-commit.diff"), diff("sql-commit.diff")))
+    def git(self, cwd, *args):
+        return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "init.defaultBranch=main",
+                               *args], cwd=cwd, check=True, capture_output=True, text=True).stdout.strip()
 
-    def test_a_change_with_no_hunk_counts(self):
-        rename = "diff --git a/x b/y\nsimilarity index 100%\nrename from x\nrename to y\n"
-        back = "diff --git a/y b/x\nsimilarity index 100%\nrename from y\nrename to x\n"
-        self.assertTrue(gate.exact_revert(back, rename))
-        self.assertFalse(gate.exact_revert(diff("revert.diff") + back, diff("commit.diff")))
+    def write(self, rel, text, mode=None):
+        path = os.path.join(self.origin, rel)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "wb") as f:
+            f.write(text.encode() if isinstance(text, str) else text)
+        if mode:
+            os.chmod(path, mode)
 
-    def test_trailing_whitespace_is_a_difference(self):
-        c = "diff --git a/f b/f\n--- a/f\n+++ b/f\n@@ -1 +1 @@\n-a\n+b\n"
-        self.assertTrue(gate.exact_revert("diff --git a/f b/f\n--- a/f\n+++ b/f\n@@ -1 +1 @@\n-b\n+a\n", c))
-        self.assertFalse(gate.exact_revert("diff --git a/f b/f\n--- a/f\n+++ b/f\n@@ -1 +1 @@\n-b\n+a \n", c))
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.origin = os.path.join(self.tmp, "origin")
+        os.makedirs(self.origin)
+        g = lambda *a: self.git(self.origin, *a)
+        g("init", "-q")
+        g("config", "uploadpack.allowFilter", "true")
+        self.write("q.sql", "select 1;\n-- the first query\n")
+        self.write("other.sql", "note\n-- keep this note\n")
+        self.write("old.txt", "x\n")
+        self.write("tool.sh", "run\n")
+        self.write("img.bin", bytes(range(256)))
+        g("add", "-A")
+        g("commit", "-qm", "base")
+        # the commit to revert: a SQL comment line, a rename, a mode, an empty file, a binary change
+        self.write("q.sql", "select 1;\n-- the first query\n-- the second query\nselect 2;\n")
+        g("mv", "old.txt", "new.txt")
+        os.chmod(os.path.join(self.origin, "tool.sh"), 0o755)
+        self.write("empty.txt", "")
+        self.write("img.bin", bytes(reversed(range(256))))
+        g("add", "-A")
+        g("commit", "-qm", "change")
+        self.c = g("rev-parse", "HEAD")
+        self.main = self.c
 
-    def test_a_revert_changed_by_hand_is_not(self):
-        self.assertFalse(gate.exact_revert(diff("not-exact.diff"), diff("commit.diff")))
+    def pr(self, *extra):
+        """The PR's ref: a branch off main with `git revert` of the commit, then `extra` edits; returns its head."""
+        g = lambda *a: self.git(self.origin, *a)
+        g("checkout", "-q", "-b", "pr", self.main)
+        g("revert", "--no-edit", self.c)
+        for rel, text in extra:
+            self.write(rel, text)
+            g("commit", "-qam", "more")
+        head = g("rev-parse", "HEAD")
+        g("update-ref", "refs/pull/5/head", head)
+        g("checkout", "-q", "main")
+        return head
+
+    def clone(self):
+        work = os.path.join(self.tmp, "work")
+        self.git(self.tmp, "clone", "-q", "--depth", "1", "--no-local", "file://" + self.origin, work)
+        return gate.Git(work)
+
+    def judge(self, head):
+        git = self.clone()
+        head_ref, base_ref = git.fetch(5, "main")
+        self.assertEqual(head, git("rev-parse", head_ref).strip())
+        return gate.exact_revert(git, head, git("merge-base", head, base_ref).strip(), self.c)
+
+    def test_gits_own_revert_is_exact(self):
+        self.assertTrue(self.judge(self.pr()))
+
+    def test_a_revert_that_also_changes_another_file_is_not(self):
+        self.assertFalse(self.judge(self.pr(("other.sql", "note\n"))))
+
+    def test_a_revert_that_keeps_part_of_the_commit_is_not(self):
+        self.assertFalse(self.judge(self.pr(("q.sql", "select 1;\n-- the first query\n-- the second query\n"))))
 
     def test_the_commit_itself_is_not_its_revert(self):
-        self.assertFalse(gate.exact_revert(diff("commit.diff"), diff("commit.diff")))
-        self.assertFalse(gate.exact_revert("", ""))
+        self.git(self.origin, "update-ref", "refs/pull/5/head", self.c)
+        git = self.clone()
+        git.fetch(5, "main")
+        parent = git("rev-parse", self.c + "^1").strip()
+        self.assertFalse(gate.exact_revert(git, self.c, parent, self.c))
+
+    def test_the_gate_passes_an_exact_revert_with_no_record(self):
+        head = self.pr()
+        msg = {"commit": {"message": "Revert \"change\"\n\nThis reverts commit %s.\n" % self.c}}
+        repo = FakeRepo(commits=[msg], head=head)
+        self.assertEqual((head, "success", "a revert PR: the exact git revert of %s" % self.c[:10]),
+                         gate.gate_pr(repo, 5, self.clone()))
+
+    def test_a_revert_the_gate_cannot_read_falls_back_to_its_record(self):
+        # the audit of #205, M2: no fetchable PR ref (a read that fails) still writes a status, from the record
+        msg = {"commit": {"message": "This reverts commit %s." % self.c}}
+        repo = FakeRepo(commits=[msg], comments=[comment(record())])
+        gate.run("pull_request", {"pull_request": {"number": 5}}, repo, "u", self.clone())
+        self.assertEqual([(HEAD, "success", "audited at tier 2, xhigh")], repo.set)
 
 
 class FakeRepo:
     """audit_gate.Repo's reads, from tables."""
 
-    def __init__(self, files=("core/X.java",), comments=(), commits=(), contents=None, pr_diff="", commit_diffs=None,
-                 on_main=(), statuses=None, author=gate.USER, reviews=()):
+    def __init__(self, files=("core/X.java",), comments=(), commits=(), contents=None, statuses=None,
+                 author=gate.USER, reviews=(), head=HEAD, base_contents=None):
         self._files, self._comments, self._commits = list(files), list(comments), list(commits)
-        self._contents, self._pr_diff = contents or {}, pr_diff
-        self._commit_diffs, self._on_main, self._statuses = commit_diffs or {}, set(on_main), statuses or {}
-        self._author, self._reviews = author, list(reviews)
+        self._contents, self._statuses = contents or {}, statuses or {}
+        self._base_contents = base_contents or {}
+        self._author, self._reviews, self._head = author, list(reviews), head
         self.set = []
 
     def pr(self, n):
-        return {"number": n, "head": {"sha": HEAD}, "base": {"ref": "main"}, "user": {"login": self._author}}
+        return {"number": n, "head": {"sha": self._head}, "base": {"ref": "main", "sha": OTHER},
+                "user": {"login": self._author}}
 
     def reviews(self, n):
         return self._reviews
@@ -200,16 +271,7 @@ class FakeRepo:
         return self._commits
 
     def file_at(self, path, ref):
-        return self._contents.get(path)
-
-    def pr_diff(self, pr):
-        return self._pr_diff
-
-    def commit_diff(self, sha):
-        return self._commit_diffs[sha]
-
-    def on_branch(self, sha, branch):
-        return sha in self._on_main
+        return (self._base_contents if ref == OTHER else self._contents).get(path)
 
     def status_of(self, sha):
         return self._statuses.get(sha)
@@ -222,26 +284,15 @@ class Gate(unittest.TestCase):
     def test_the_paths_tier_comes_from_the_prs_own_agents_md(self):
         repo = FakeRepo(files=["docs/NEW_RULE.md"], comments=[comment(record(tier=0, effort="medium", design="none:docs"))],
                         contents={"AGENTS.md": "the new rule: `docs/NEW_RULE.md`"})
-        self.assertEqual(("failure", "tier 0 is below the paths' tier 2"), gate.gate_pr(repo, 5)[1:])
+        self.assertEqual(("failure", "tier 0 is below the paths' tier 2"), gate.gate_pr(repo, 5, NOGIT)[1:])
 
     def test_an_audited_head_succeeds(self):
         repo = FakeRepo(comments=[comment(record())])
-        self.assertEqual((HEAD, "success", "audited at tier 2, xhigh"), gate.gate_pr(repo, 5))
-
-    def test_an_exact_revert_of_a_commit_on_main_needs_no_record(self):
-        x = "c" * 40
-        msg = {"commit": {"message": "Revert \"change\"\n\nThis reverts commit %s.\n" % x}}
-        repo = FakeRepo(commits=[msg], pr_diff=diff("revert.diff"), commit_diffs={x: diff("commit.diff")}, on_main=[x])
-        self.assertEqual("success", gate.gate_pr(repo, 5)[1])
-        # not on main, or not exact: an ordinary PR, which needs its record
-        self.assertEqual("pending", gate.gate_pr(FakeRepo(commits=[msg], pr_diff=diff("revert.diff"),
-                                                          commit_diffs={x: diff("commit.diff")}), 5)[1])
-        self.assertEqual("pending", gate.gate_pr(FakeRepo(commits=[msg], pr_diff=diff("not-exact.diff"),
-                                                          commit_diffs={x: diff("commit.diff")}, on_main=[x]), 5)[1])
+        self.assertEqual((HEAD, "success", "audited at tier 2, xhigh"), gate.gate_pr(repo, 5, NOGIT))
 
     def test_someone_elses_pr_waits_for_the_users_approval_of_its_head(self):
         ok = [comment(record())]
-        self.assertEqual("pending", gate.gate_pr(FakeRepo(comments=ok, author="contributor"), 5)[1])
+        self.assertEqual("pending", gate.gate_pr(FakeRepo(comments=ok, author="contributor"), 5, NOGIT)[1])
 
         def review(state, sha=HEAD, who=gate.USER):
             return {"user": {"login": who}, "state": state, "commit_id": sha}
@@ -250,30 +301,38 @@ class Gate(unittest.TestCase):
                               ([review("APPROVED"), review("CHANGES_REQUESTED")], "pending"),
                               ([review("APPROVED"), review("COMMENTED")], "success"),
                               ([review("APPROVED", who="contributor")], "pending")):
-            got = gate.gate_pr(FakeRepo(comments=ok, author="contributor", reviews=reviews), 5)[1]
+            got = gate.gate_pr(FakeRepo(comments=ok, author="contributor", reviews=reviews), 5, NOGIT)[1]
             self.assertEqual(want, got, reviews)
         # approved, it still needs its audit
-        self.assertEqual("pending", gate.gate_pr(FakeRepo(author="contributor", reviews=[review("APPROVED")]), 5)[1])
+        self.assertEqual("pending", gate.gate_pr(FakeRepo(author="contributor", reviews=[review("APPROVED")]), 5, NOGIT)[1])
 
-    def test_a_revert_whose_reads_fail_falls_back_to_its_record(self):
-        # the audit of #205, M2: GitHub refuses a diff over its limits (406); the gate must still write a status
-        x = "c" * 40
-        msg = {"commit": {"message": "This reverts commit %s." % x}}
+    def test_a_guard_deleted_or_rewritten_without_archunit_is_still_tier_2(self):
+        # the audit of #205's second round: ArchUnit is read at the base too
+        p = "spec/src/test/java/com/legend/spec/SpecBoundaryTest.java"
+        old = {p: "import com.tngtech.archunit.lang.ArchRule;"}
+        for head in ({}, {p: "class SpecBoundaryTest {}"}):  # deleted; rewritten
+            repo = FakeRepo(files=[p], comments=[comment(record(tier=1, effort="high"))], contents=head,
+                            base_contents=old)
+            self.assertEqual(("failure", "tier 1 is below the paths' tier 2"), gate.gate_pr(repo, 5, NOGIT)[1:])
 
-        class Big(FakeRepo):
-            def pr_diff(self, pr):
-                raise gh.ApiError("GET compare", 406)
-        repo = Big(commits=[msg], on_main=[x], comments=[comment(record())])
-        gate.run("pull_request", {"pull_request": {"number": 5}}, repo, "u")
-        self.assertEqual([(HEAD, "success", "audited at tier 2, xhigh")], repo.set)
+    def test_no_test_text_is_read_when_other_paths_make_it_tier_2(self):
+        reads = []
+
+        class Counting(FakeRepo):
+            def file_at(self, path, ref):
+                reads.append(path)
+                return None
+        repo = Counting(files=["core/X.java", "x/src/test/java/FooTest.java"], comments=[comment(record())])
+        self.assertEqual("success", gate.gate_pr(repo, 5, NOGIT)[1])
+        self.assertNotIn("x/src/test/java/FooTest.java", reads)
 
     def test_a_java_test_importing_archunit_raises_the_tier(self):
         p = "x/src/test/java/com/legend/PlainNameTest.java"
         repo = FakeRepo(files=[p], comments=[comment(record(tier=1, effort="high"))],
                         contents={p: "import com.tngtech.archunit.core.domain.JavaClasses;"})
-        self.assertEqual(("failure", "tier 1 is below the paths' tier 2"), gate.gate_pr(repo, 5)[1:])
+        self.assertEqual(("failure", "tier 1 is below the paths' tier 2"), gate.gate_pr(repo, 5, NOGIT)[1:])
         repo = FakeRepo(files=[p], comments=[comment(record(tier=1, effort="high"))], contents={p: "class T {}"})
-        self.assertEqual("success", gate.gate_pr(repo, 5)[1])
+        self.assertEqual("success", gate.gate_pr(repo, 5, NOGIT)[1])
 
     def test_a_comment_on_an_issue_does_nothing(self):
         repo = FakeRepo()
@@ -282,7 +341,7 @@ class Gate(unittest.TestCase):
 
     def test_a_comment_sets_the_prs_head(self):
         repo = FakeRepo(comments=[comment(record())])
-        gate.run("issue_comment", {"issue": {"number": 3, "pull_request": {}}}, repo, "u")
+        gate.run("issue_comment", {"issue": {"number": 3, "pull_request": {}}}, repo, "u", NOGIT)
         self.assertEqual([(HEAD, "success", "audited at tier 2, xhigh")], repo.set)
 
     def test_a_queue_entry_follows_its_prs_head(self):
@@ -326,11 +385,10 @@ class RealRepo(unittest.TestCase):
         repo = self.repo({"repos/o/r/pulls/5/files?per_page=100&page=1": [{"filename": "a.md", "previous_filename": "core/A.java"}]})
         self.assertEqual(["a.md", "core/A.java"], repo.files(5))
 
-    def test_a_diff_is_asked_for_as_a_diff_by_compare(self):
-        repo = self.repo({"repos/o/r/compare/%s...%s" % (OTHER, HEAD): b"diff --git a/x b/x\n"})
-        self.assertEqual("diff --git a/x b/x\n", repo.pr_diff({"base": {"sha": OTHER}, "head": {"sha": HEAD}}))
-        self.assertEqual("application/vnd.github.diff", self.calls[-1][2])
-
+    def test_a_file_is_asked_for_raw(self):
+        repo = self.repo({"repos/o/r/contents/AGENTS.md?ref=" + HEAD: b"text"})
+        self.assertEqual("text", repo.file_at("AGENTS.md", HEAD))
+        self.assertEqual("application/vnd.github.raw", self.calls[-1][2])
 
 if __name__ == "__main__":
     unittest.main()

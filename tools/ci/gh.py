@@ -115,7 +115,7 @@ class GitHub:
         return self._follow(path)
 
     def raw(self, path, accept="application/vnd.github.raw"):
-        """A file's text (the contents API, raw) or a diff (a pull request or a compare, as a diff)."""
+        """A file's text (the contents API with the raw media type)."""
         status, _, payload = self._call("GET", self._url(path), accept=accept)
         if status != 200:
             raise ApiError("GET %s" % path, status)

@@ -153,7 +153,7 @@ py_test(
 
 # THE MERGE FLOW'S MECHANISMS (2026-12-10; docs/decisions/merge-flow-2026-12-10.md, sections 4 and 6): a PR's tier
 # (tiers.py) and the commit status `independent audit` (audit_gate.py, run by .github/workflows/audit.yml), against a
-# fake GitHub and real git diffs (testdata/audit/)
+# fake GitHub and real git repositories made in the test (the exact-revert check reads git)
 py_test(
     name = "audit_test",
     size = "small",
@@ -163,7 +163,6 @@ py_test(
         "gh.py",
         "tiers.py",
     ],
-    data = glob(["testdata/audit/*.diff"]),
     imports = ["."],
     main = "audit_test.py",
 )

@@ -11,11 +11,12 @@ docs/decisions/merge-flow-2026-12-10.md, section 4, whose table this is).
     imports ArchUnit (read from the file); every test whose name says it is a guard (`*Guard*`, `*Ledger*`,
     `*Census*`, `*Ratchet*`, `*Architecture*`, `*Discipline*`); compatibility's system guards and their lists
     (`System*.java`); every file whose name says it is a ratchet, ledger, census or allowlist (`ratchets.tsv`,
-    `PctRatchets.java`, `docs/refusal-allowlist.tsv`, ...);
+    `PctRatchets.java`, `docs/refusal-allowlist.tsv`, ...); the committed ledgers tests compare against, `docs/*.tsv`
+    (`docs/BUILD.bazel`: "docs/ is prose, except for the committed LEDGERS some tests compare against");
   - the rules: `AGENTS.md`, `docs/decisions/`, `docs/register/`, `docs/designs/`, and every file `AGENTS.md` links or
     names by its own path;
 - tier 1 (high): every other path that is not a document (data under `docs/` included: tests read some of it);
-- tier 0 (medium): every other document: Markdown, and the root's `progress*.txt`.
+- tier 0 (medium): every other document. A document is Markdown, or the root's `progress*.txt`.
 
 The classes are classes: a new file in one is in its tier with no edit here. What `AGENTS.md` names and what
 `shrink_only.py` watches are read from the files the PR would land (a file, never a folder: `AGENTS.md` names `docs/`
@@ -36,6 +37,7 @@ _TIER2_DIRS = ("core/", ".github/", "gates/", "tools/", "third_party/",
                "docs/decisions/", "docs/register/", "docs/designs/")
 _GUARD = re.compile(r"^(?:.*(?:Guard|Ledger|Census|Ratchet|Architecture|Discipline).*Test\.(?:java|kt|py)|System\w*\.java)$")
 _LIST = re.compile(r"ratchet|ledger|census|allowlist", re.I)
+_DOCS_LEDGER = re.compile(r"^docs/[^/]+\.tsv$")
 # a document named in AGENTS.md: a link's target or a code span, under docs/, ending .md
 _NAMED = re.compile(r"(?:\]\(|`)(docs/[^)`\s#]+?\.md)(?:[)`#])")
 ARCHUNIT = "com.tngtech.archunit"
@@ -47,11 +49,12 @@ def agents_docs(agents_text):
 
 
 def watched(shrink_only_text):
-    """The files tools/guards/shrink_only.py watches: its WATCHED dict's keys, read as a literal (it is one)."""
+    """The files tools/guards/shrink_only.py watches: its WATCHED and GROW_ONLY dicts' keys, read as literals."""
+    got = set()
     for node in ast.parse(shrink_only_text or "").body:
-        if isinstance(node, ast.Assign) and any(getattr(t, "id", "") == "WATCHED" for t in node.targets):
-            return frozenset(ast.literal_eval(node.value))
-    return frozenset()
+        if isinstance(node, ast.Assign) and any(getattr(t, "id", "") in ("WATCHED", "GROW_ONLY") for t in node.targets):
+            got |= set(ast.literal_eval(node.value))
+    return frozenset(got)
 
 
 def may_be_archunit(path):
@@ -70,7 +73,7 @@ def tier(path, named, watch=frozenset(), archunit=frozenset()):
     base = path.rsplit("/", 1)[-1]
     if path == "AGENTS.md" or path in named or path in watch or path in archunit or path.startswith(_TIER2_DIRS):
         return 2
-    if _GUARD.match(base) or (_LIST.search(base) and not is_document(path)):
+    if _GUARD.match(base) or (_LIST.search(base) and not is_document(path)) or _DOCS_LEDGER.match(path):
         return 2
     if base.endswith(".bzl") or ("/" not in path and not is_document(path)):
         return 2
