@@ -104,9 +104,9 @@ same review (the last item below).
      awaiting the owner's ruling: `arrow.same_answer` and the bite stay on the PR's card, as they are exact; and the
      PR's card is no longer `exclusive`, as no timed row is left on it (its rows count its own thread's allocation; it
      measured its pins with other tests running beside it). Measured on macOS arm64: the PR's card 1,398 and 2,573
-     against pins 1,398 and 2,573, the same answer; the timing card printed first byte 2, speed 126, concurrent 26,
-     run-ahead 4. Not measured: the timing card on the nightly's Linux runner, which may be a larger runner than the
-     standard one its pins were taken on.
+     against pins 1,398 and 2,573, the same answer; the timing card printed first byte 2, speed 126 (130 after the
+     warm-up of the review's fix), concurrent 26, run-ahead 4. Not measured: the timing card on the nightly's Linux
+     runner, which may be a larger runner than the standard one its pins were taken on.
   3. `--write-stall` refused by name at 30 s or more, at 0 or less, and for a number too large to be a long (which
      overflowed `Duration.toNanos()` before): "The limit must stay under the 30 s a request waits for an in-memory
      database". The ceiling is `WriteStall.CEILING`; `WriteStallTest` holds it equal to `Sessions.LOCK_WAIT_SECONDS`
