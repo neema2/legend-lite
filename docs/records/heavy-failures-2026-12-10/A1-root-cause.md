@@ -170,3 +170,7 @@ A correction to a claim made to the orchestrator while measuring (c2) without it
 the query's own comparisons kept for their call never lost a position on main. Their answer at the call is never a
 plain call, which is all `notTheQuerys` strips. The one real defect was the one in
 section 1: a body's comparison lost its position.
+
+Follow-up (#196, 2026-12-10): the two rebuilds before the mark carry `bodyOf`; every rebuild of `TypedNativeCall`, a
+generic body and a body's lambda in a generic function are tested; `ArchitectureTest.aComparisonsProvenanceIsAskedOneQuestion`
+keeps `bodyOf` read through `theQuerysOwn()` alone, over every module.

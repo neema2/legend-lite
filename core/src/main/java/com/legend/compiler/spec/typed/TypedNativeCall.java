@@ -39,7 +39,8 @@ import java.util.List;
  * @param bodyOf where a comparison's code came from: the function whose body it was written in, where it is not the
  *               query's own ({@code compiler.spec.EqualityClasses.notTheQuerys}); null for the query's own code and
  *               for any other call. Provenance, as a compiler's spans carry where code was expanded from: the lowering
- *               asks it one question, {@link #theQuerysOwn}. Kept by every rewrite; excluded from equality.
+ *               asks it one question, {@link #theQuerysOwn} ({@code ArchitectureTest.aComparisonsProvenanceIsAskedOneQuestion}). Kept by
+ *               every rewrite; excluded from equality.
  */
 public record TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprType info,
         @com.legend.base.Nullable com.legend.protocol.SourceInfo pos, @com.legend.base.Nullable Written written,

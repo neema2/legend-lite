@@ -33,8 +33,9 @@ class ComparisonProvenanceTest {
             function x::same(a: Number[1], b: Number[1]): Boolean[1] { $a == $b }
             """;
 
-    /** Functions generic over a relation: lite's own grammar (legend-engine's refuses a function's type parameters, so
-     *  the parser-equivalence oracle rejects this block, kept apart from {@link #MODEL} so the rest still matches). */
+    /** Functions over relations, two generic: lite's own grammar (legend-engine's grammar refuses a function's type
+     *  parameters, so the parser-equivalence oracle rejects this block, kept apart from {@link #MODEL} so the rest still
+     *  matches). */
     private static final String GENERIC = """
             function x::twos<T>(r: Relation<T>[1]): Relation<T>[1] { $r->filter(x | $x.n == 2) }
             function x::keep<T>(r: Relation<T>[1], f: Function<{T[1]->Boolean[1]}>[1]): Relation<T>[1] { $r->filter($f) }
@@ -164,7 +165,7 @@ class ComparisonProvenanceTest {
     }
 
     @Test
-    @DisplayName("every rebuild that keeps the call keeps its provenance: with, withChildren, calling, asWritten, withInfo")
+    @DisplayName("each of TypedNativeCall's rebuilds keeps its provenance: with, withChildren, calling, asWritten, withInfo")
     void everyRebuildCarriesTheProvenance() {
         // TypedSpecChildrenTest's equals ignores bodyOf (as it ignores pos), so each rebuild is read here
         TypedNativeCall c = comparisons("{n: Integer[1]|x::isOne($n)}").get(0);
