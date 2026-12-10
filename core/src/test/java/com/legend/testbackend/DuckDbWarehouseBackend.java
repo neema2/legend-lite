@@ -106,9 +106,19 @@ final class DuckDbWarehouseBackend implements TestBackend {
             String keep = System.getProperty("legend.warehouse.data");
             java.nio.file.Path data = keep != null ? java.nio.file.Files.createDirectories(java.nio.file.Path.of(keep))
                     : java.nio.file.Files.createTempDirectory("rcorpus-warehouse");
+            // the one folder the server reads files from (its startup setting, the user's ruling of 2026-11-10: "the
+            // server fences by default: its startup settings name the folders"): the runner's staging directory, where
+            // a load's file is put for its database to read (DataLoads.stage: the JVM's temporary directory). The
+            // heavy-failures program's A2b, the user's "A2b okay", 2026-12-10: until then the server fenced its own
+            // <data>/import, and testLoadCsv's read of the runner's copy was refused
+            String staging = System.getProperty("java.io.tmpdir");
+            if (staging == null) {
+                throw new IllegalStateException("the warehouse lane names the runner's staging directory as the server's"
+                        + " import folder: java.io.tmpdir is not set");
+            }
             java.util.List<String> command = new java.util.ArrayList<>(java.util.List.of(binary,
                     "--port", "0", "--data", data.toString(), "--user", "rcorpus:rcorpus", "--owner", "rcorpus",
-                    "--concurrency", "4"));
+                    "--concurrency", "4", "--import", java.nio.file.Path.of(staging).toAbsolutePath().toString()));
             String library = System.getProperty("legend.warehouse.library");
             if (library != null) {
                 command.addAll(java.util.List.of("--duckdb-library", library));

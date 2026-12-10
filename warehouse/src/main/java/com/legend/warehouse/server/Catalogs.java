@@ -30,11 +30,13 @@ public final class Catalogs implements AutoCloseable {
     private static final Pattern NAME = Pattern.compile("[a-z][a-z0-9_]{0,62}");
 
     private final Path dataDir;
+    /** The one directory the catalogs read files from: {@code --import DIR}, or {@code <data>/import}. */
+    private final Path importDir;
     private final Map<String, Database> databases = new TreeMap<>();
     private final Map<String, Attachment> attached = new HashMap<>();
 
     public Catalogs(Path dataDir, List<String> names) throws IOException, DuckException {
-        this(dataDir, names, Map.of(), null);
+        this(dataDir, names, Map.of(), null, null);
     }
 
     /** An attached catalog's kind and the connection string it attaches with. */
@@ -45,11 +47,12 @@ public final class Catalogs implements AutoCloseable {
      * {@code attach}: the attached catalogs by name; {@code extensions}: the directory holding the DuckDB
      * extension each kind loads, required when there are any.
      */
-    Catalogs(Path dataDir, List<String> names, Map<String, Attach> attach, @Nullable Path extensions)
-            throws IOException, DuckException {
+    Catalogs(Path dataDir, List<String> names, Map<String, Attach> attach, @Nullable Path extensions,
+            @Nullable Path importDir) throws IOException, DuckException {
         this.dataDir = dataDir;
+        this.importDir = importDir != null ? importDir : dataDir.resolve("import");
         Files.createDirectories(dataDir);
-        Files.createDirectories(dataDir.resolve("import"));
+        Files.createDirectories(this.importDir);
         try {
             for (String n : names) open(n);
             for (Map.Entry<String, Attach> e : attach.entrySet()) {
@@ -136,7 +139,7 @@ public final class Catalogs implements AutoCloseable {
 
     /** Where an owner puts files to load: the one directory a catalog may read files from. */
     public Path importDir() {
-        return dataDir.resolve("import");
+        return importDir;
     }
 
     public synchronized List<String> names() {
