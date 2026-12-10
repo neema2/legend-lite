@@ -372,22 +372,26 @@ failed runs since 2026-11, and so what `tools/ci/rerun.py` reads:
   timings and bytes.
 
 **As built (PR 4, 2026-12-10):**
-- **The download cache: measured, then deleted.** The product job, Linux x86, from the same warm remote cache both ways
+- **The download cache: measured, then deleted.** The product job, Linux x86, from the same warm remote cache every time
   (its 1,514 actions all remote cache hits or internal), its step times from GitHub's job results and Bazel's own from
   its log. With the cache: the 18 such product jobs of the last 22 green `gate.yml` runs on `main` (48444555363 to
-  48665032576; the other 4 built 8 to 12 actions on the runner). Without: #210's own run.
+  48665032576; the other 4 built 8 to 12 actions on the runner). Without: #210's first two runs.
 
-  | | with the cache: 18 runs, median (range) | without: run 48669538664, job 149591737844 |
-  |---|---|---|
-  | the restore (1,192 MB each time) | 9 s (8 to 14) | none |
-  | the product build step | 67.5 s (51 to 93) | 63 s |
-  | its Bazel analysis, where the downloads are fetched | 38.5 s (22.1 to 59.5) | 39.9 s |
-  | Bazel's elapsed time | 66.3 s (50.1 to 91.7) | 62.9 s |
-  | the job | 90.5 s (76 to 116) | 73 s |
+  | | with the cache: 18 runs, median (range) | without: run 48669538664 | without: run 48670354106 |
+  |---|---|---|---|
+  | the restore (1,192 MB each time) | 9 s (8 to 14) | none | none |
+  | the product build step | 67.5 s (51 to 93) | 63 s | 134 s |
+  | Bazel's analysis, where the downloads are fetched | 38.5 s (22.1 to 59.5) | 39.9 s | 49.5 s |
+  | Bazel's execution, every action a cache hit | 29.4 s (10.0 to 43.1) | 23.0 s | 84.1 s |
+  | its critical path | 4.2 s (2.6 to 14.3) | 7.9 s | 35.4 s |
+  | the job | 90.5 s (76 to 116) | 73 s | 147 s |
 
-  BuildBuddy's remote downloader alone fetched the downloads in the analysis's usual time, and the restore's 9 s went
-  with the cache, so the cache was deleted: the restore, the save and the pins' hash in `gates-run.yml`, and the
-  restores that read it in `pages.yml` and `engine-verdict.yml`.
+  The downloads cache holds the files Bazel fetches for its external repositories, which it does while it loads and
+  analyses, and without it both analyses fell within the cached runs' range. The second run's extra minute is in the execution, where Bazel reads the action cache's outputs from
+  BuildBuddy, which the downloads cache never held: its critical path was 35 s, against at most 14 s in the 19 others,
+  and the ten other build jobs of the same run, which never had the downloads cache, took their usual time. So the
+  remote downloader alone is as fast, the restore's 9 s go with the cache, and the cache was deleted: the restore, the
+  save and the pins' hash in `gates-run.yml`, and the restores that read it in `pages.yml` and `engine-verdict.yml`.
 - **`pages.yml`'s build** (with the cache, 22 green runs, 48457828291 to 48666334296: the restore 11 s, 7 to 20; the
   build step 58 s, 44 to 98; its analysis 37.9 s) is not measured without it: it runs only after a push to `main` or by
   a dispatch, which deploys. What it fetches is a part of the product job's (`//:sites` is `//site:dist`, with the same
