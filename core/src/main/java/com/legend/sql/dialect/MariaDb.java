@@ -152,7 +152,9 @@ public class MariaDb extends AnsiSqlRenderer {
         if (le.element().type() instanceof SqlType.Decimal || le.element().type() == SqlType.Scalar.HUGEINT) {
             // a Decimal through the DECIMAL(38,18) column would be clipped (1.0000000000000000001 read as
             // 1.000000000000000000, a wider one cut to the column's largest; measured on MariaDB 11.4 and MySQL 8.4: the
-            // landing audit of C3), and a 39-digit HUGEINT through DECIMAL(38,0) (the delta audit, measured): the
+            // landing audit of C3); a HUGEINT took them too while its column was DECIMAL(38,0) (the delta audit,
+            // measured). Since PR #197 the column is DECIMAL(39,0) and would hold it; the HUGEINT list keeps the
+            // literal's rows only so that PR changes no SQL text of C3's: moving it is a change of its own. The
             // literal's rows, each value as written
             return literalRowsSource(writer, le);
         }
@@ -280,7 +282,7 @@ public class MariaDb extends AnsiSqlRenderer {
     protected String scalarTypeName(com.legend.sql.SqlType.Scalar s) {
         return switch (s) {
             case BOOLEAN, INTEGER, BIGINT -> "SIGNED";
-            case HUGEINT -> "DECIMAL(38,0)";
+            case HUGEINT -> "DECIMAL(39,0)";
             case DOUBLE -> "DOUBLE";
             case VARCHAR, JSON, TEMPORAL_TEXT -> "CHAR";
             case DATE -> "DATE";
@@ -1186,7 +1188,7 @@ public class MariaDb extends AnsiSqlRenderer {
         return switch (s) {
             case BOOLEAN -> booleanColumn();
             case INTEGER, BIGINT -> "BIGINT";
-            case HUGEINT -> "DECIMAL(38,0)";
+            case HUGEINT -> "DECIMAL(39,0)";
             case DOUBLE -> "DOUBLE";
             case DATE -> "DATE";
             case TIMESTAMP, TIMESTAMPTZ -> "DATETIME(6)";
@@ -1221,7 +1223,7 @@ public class MariaDb extends AnsiSqlRenderer {
                 && s != SqlType.Scalar.DECIMAL_TEXT) {
             String type = t instanceof SqlType.Decimal d ? columnType(d) : switch ((SqlType.Scalar) t) {
                 case INTEGER, BIGINT -> "SIGNED";
-                case HUGEINT -> "DECIMAL(38,0)";
+                case HUGEINT -> "DECIMAL(39,0)";
                 case DOUBLE -> "DOUBLE";
                 case DATE -> "DATE";
                 case TIMESTAMP, TIMESTAMPTZ -> "DATETIME(6)";
@@ -1830,7 +1832,7 @@ public class MariaDb extends AnsiSqlRenderer {
                     ? w -> w.append("CAST(sign(").piece(value).append(") * floor(abs(").piece(value)
                             .append(") + 0.5) AS SIGNED)")
                     : w -> w.append("CAST(").piece(value).append(" AS SIGNED)");
-            case HUGEINT -> w -> w.append("CAST(").piece(value).append(" AS DECIMAL(38,0))");
+            case HUGEINT -> w -> w.append("CAST(").piece(value).append(" AS DECIMAL(39,0))");
             case DOUBLE -> w -> w.append("CAST(").piece(value).append(" AS DOUBLE)");
             case DATE -> w -> w.append("CAST(").piece(value).append(" AS DATE)");
             case TIMESTAMP -> from == SqlType.Scalar.VARCHAR
@@ -2252,7 +2254,7 @@ public class MariaDb extends AnsiSqlRenderer {
         }
         return switch (s) {
             case BOOLEAN, INTEGER, BIGINT -> "SIGNED";
-            case HUGEINT -> "DECIMAL(38,0)";
+            case HUGEINT -> "DECIMAL(39,0)";
             case DOUBLE -> "DOUBLE";
             case DATE -> "DATE";
             case TIMESTAMP, TIMESTAMPTZ -> "DATETIME(6)";

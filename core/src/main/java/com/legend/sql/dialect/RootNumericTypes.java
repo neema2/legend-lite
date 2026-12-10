@@ -23,8 +23,8 @@ import java.util.Map;
  * gone: {@code 1.5 * 2} reports numeric with precision 0, probed on 16.15, 2026-10-02) and has no
  * 128-bit integer ({@code sum(bigint)} is a bare numeric), so a root column the platform types
  * DECIMAL(p,s) or HUGEINT arrives as an unsized numeric. Each such root column is cast to its type
- * -- NUMERIC(p,s), and HUGEINT's NUMERIC(38) -- which a subquery, a CTE and a UNION ALL of the same
- * types carry through (probed). The values are unchanged: Postgres's numeric arithmetic keeps
+ * -- NUMERIC(p,s), and HUGEINT's NUMERIC(39), 2^127 - 1's 39 digits (PR #197, 2026-12-10) -- which a
+ * subquery, a CTE and a UNION ALL of the same types carry through (probed). The values are unchanged: Postgres's numeric arithmetic keeps
  * DuckDB's scales; the cast states them.
  *
  * <p>Root-only: a typmod inside the statement is never read. A star at the root carries its
