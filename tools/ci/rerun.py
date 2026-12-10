@@ -26,14 +26,15 @@ A failed job is judged, in this order:
    - the Bazel test step: INFRASTRUCTURE when its results.json is whole and Bazel exited with one of its own
      infrastructure codes; OTHER with any other exit, or with no results.json (the reader or its upload failed: nothing
      proves no test failed);
-   - any other Bazel step (the product's or a piece's build, the warehouse's images, the late shards' analysis):
+   - any other Bazel step (the product's or a piece's build, the warehouse's images, the late shards' analysis, each
+     recording its exit when it fails):
      INFRASTRUCTURE when its recorded exit is one of Bazel's infrastructure codes; OTHER with any other recorded exit, or
      with none (a step that failed outside its Bazel command, or one that records no exit);
-   - either, cut by its timeout: it ran its whole timeout-minutes (GitHub's step results never say "timed out": the macOS
-     warehouse's image build, run 48541363056, a step `failure` after 70 minutes), and Bazel gave no verdict of its own
-     (the test step's event log with no end or INTERRUPTED, Bazel stopped from outside; a build step with no recorded
-     exit). INFRASTRUCTURE, but a cloud job's: OTHER, a second billed hour for the same answer (the nightly redesign,
-     2026-12-08);
+   - either, cut by its timeout (judged before its exit): it ran its whole timeout-minutes (GitHub's step results never
+     say "timed out": the macOS warehouse's image build, run 48541363056, a step `failure` after 70 minutes), and Bazel
+     gave no verdict of its own (no end to the test step's event log, no recorded exit, or INTERRUPTED: Bazel stopped
+     from outside). INFRASTRUCTURE, but a cloud job's: OTHER, a second billed hour for the same answer (the nightly
+     redesign, 2026-12-08);
    - the wait for the build stage: INFRASTRUCTURE when a job of that stage failed in the same run, which is judged too
      and decides; OTHER when none did (the shard's own trouble: a stale map, the stage unread);
    - any other step of a gates-run.yml job (its setup, the uploads after Bazel), or a step of GitHub's own or an
@@ -158,11 +159,11 @@ def judge(job, results, exit_code=None, jobs=()):
             return cut(cloud, what)
         return "other", "Bazel exited %s %s" % (ex.get("code", "?"), ex.get("name", "(its event log has no end)"))
     if lane and is_bazel_step(what):
+        if ran_its_timeout(step) and exit_code in (None, INTERRUPTED):
+            return cut(cloud, what)
         if exit_code is not None:
             verdict = "infrastructure" if exit_code in INFRA_EXITS else "other"
             return verdict, "Bazel exited %d in '%s'" % (exit_code, what)
-        if ran_its_timeout(step):
-            return cut(cloud, what)
         return "other", "'%s' failed and recorded no Bazel exit" % what
     if lane and what == WAIT_STEP:
         if stage_failed(job, jobs):

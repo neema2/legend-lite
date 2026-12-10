@@ -7,13 +7,15 @@ in the same commit.
 
 **Since 2026-12-10, Bazel judges** (`docs/records/ci-bazel-judges-2026-12-10/PLAN.md`, approved by the user: "Yes go"):
 every job's result is Bazel's exit code; Bazel's event log, read by `tools/ci/bep.py` into each job's `results.json`,
-only describes. Two things still read Bazel's console, until the plan's PR 3 removes them: the test step's exit-4
-check that greens a macOS or Windows job holding only Linux-only tests, and the late shards' analysis, which greps for
-its expected "Couldn't start the build". `tools/ci/bazel-retry.sh` is gone (the plan's PR 2): Bazel runs once, its own flags prevent what infrastructure trouble they can, and a job that still fails on it is
-rerun whole by the one rule, from facts alone (point 6). `tools/ci/nightly_verdict.py` and the known-red list
-(`tools/ci/nightly_known_red.txt`) are gone: the known reds are test suites (`//gates:known_red`,
-`//gates:cloud_bigquery_known_red`) in no gating job, run in two report-only jobs; a PR never adds one. Points 3, 4, 5
-and 6 below, and "The known reds", say what is true now.
+only describes. Three things still read Bazel's console, until the plan's PR 3 removes them: the test step's exit-4
+check that greens a macOS or Windows job holding only Linux-only tests, the late shards' analysis, which greps for its
+expected "Couldn't start the build", and the warehouse's launch check, which greps the server's refusal.
+`tools/ci/bazel-retry.sh` is gone (the plan's PR 2): Bazel's own flags prevent what infrastructure trouble they can (a
+test command never retries, which would rewrite its event log; a build keeps Bazel's own retry of a lost cache blob, the
+user, 2026-12-10: "Yes, builds keep Bazel's retry"), and a job that still fails on it is rerun whole by the one rule,
+from facts alone (point 6). `tools/ci/nightly_verdict.py` and the known-red list (`tools/ci/nightly_known_red.txt`) are
+gone: the known reds are test suites (`//gates:known_red`, `//gates:cloud_bigquery_known_red`) in no gating job, run in
+two report-only jobs; a PR never adds one. Points 3, 4, 5 and 6 below, and "The known reds", say what is true now.
 
 Why it was rebuilt: #174 put the nightly's decisions in untested bash inside the workflow files, and four review rounds
 each found real problems there, the last a security hole (a fork's PR could have had its code built with this
@@ -52,10 +54,12 @@ instead, so that what matters blocks before a merge.
    filled nothing). Proven by a spike with real Bazel 9.2.0 against a cache server.
 3. **Survives infrastructure:** Bazel's own flags first (`.bazelrc`'s `remote` config, since the plan's PR 2: a cache
    unreachable at the start falls back to building on the runner, where on the night of 2026-12-09 it ended a build job
-   with exit 34; a lost input is rebuilt in place; no retry of the whole command, which would write the event log
-   afresh); the late shards run however the build stage ended, and build what it did not (`!cancelled()`); a job whose
-   Bazel ended on an infrastructure exit is red, as Bazel's exit code says (since 2026-12-10: no verdict reads it in
-   between), and is rerun once (point 6; a failed build records its exit, as it writes no event log).
+   with exit 34; a lost input is rebuilt in place; a test command never retries the whole command, which would write its
+   event log afresh, while a build keeps Bazel's own retry of a lost cache blob, exit 39: the user, 2026-12-10, "Yes,
+   builds keep Bazel's retry"); the late shards run however the build stage ended, and build what it did not
+   (`!cancelled()`); a job whose Bazel ended on an infrastructure exit is red, as Bazel's exit code says (since
+   2026-12-10: no verdict reads it in between), and is rerun once (point 6; a failed build records its exit, as it
+   writes no event log).
 4. **Writes its report** (`tools/ci/night_report.py`, from each job's `results.json`, every attempt's): the failed tests
    by platform (the cloud apart), each **new tonight** or **still red** against the previous night's report; the tests
    that failed on an earlier attempt of a job but not on its last; **every flaky test**, with how many of the last 10
@@ -131,7 +135,7 @@ settings refuse anonymous writes to the cache.
 
 ## How the code is built
 
-- **Every decision is a Python function with tests** in `tools/ci`, `//tools/ci:night_test` (70 cases): the GitHub
+- **Every decision is a Python function with tests** in `tools/ci`, `//tools/ci:night_test` (71 cases): the GitHub
   client (`gh.py`: three tries for a read, one for a write, an error never parsed as an answer, jobs read 50 a page, a
   log's redirect followed without the token), which runs are nights (`nights.py`), each job's results read from Bazel's
   event log (`bep.py`, since 2026-12-10), the report (`night_report.py`), telling people (`night_tell.py`), the re-run

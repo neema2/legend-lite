@@ -648,6 +648,20 @@ class Rerun(unittest.TestCase):
                          rerun.judge(self.job("build_failed"), None))
         # the warehouse's image build cut at 70 minutes records none; one that recorded Bazel's own exit was not cut
         self.assertEqual("other", rerun.judge(self.job("step_timeout"), self.log("no-such-file.json"), 1)[0])
+        # nor one that recorded INTERRUPTED (8), Bazel stopped from outside, as the test step's rule reads it: cut, and
+        # judged before its exit
+        self.assertEqual(("infrastructure",
+                          "'the warehouse lane's three native images, built before its tests' was cut by its timeout"),
+                         rerun.judge(self.job("step_timeout"), self.log("no-such-file.json"), 8))
+
+    def test_the_late_shards_analysis_records_its_exit_as_a_build_does(self):
+        # the PR shard of run 48619222675, its analysis failed (its conclusion changed: none ever did), with the exit
+        # its step now records (`bazel_exit "$code"`)
+        job = self.job("test_failed")
+        job["steps"] = [dict(s, conclusion="failure") if s["name"] == rerun.ANALYSIS_STEP else s for s in job["steps"]]
+        self.assertEqual(("infrastructure", "Bazel exited 34 in '%s'" % rerun.ANALYSIS_STEP), rerun.judge(job, None, 34))
+        self.assertEqual("other", rerun.judge(job, None, 1)[0])
+        self.assertEqual("other", rerun.judge(job, None)[0])
 
     def test_the_wait_for_the_build_stage_is_infrastructure_only_beside_a_failed_stage_job(self):
         # the PR shard of run 48619222675, its wait for the build stage failed (its conclusion changed: none ever did)
@@ -656,6 +670,8 @@ class Rerun(unittest.TestCase):
         # no job of its stage failed: the shard's own trouble (stage_wait.py's stale map, the stage unread)
         self.assertEqual(("other", "'wait for the build stage' failed, and no job of its stage did"),
                          rerun.judge(job, None, None, [job, self.job("aggregator")]))
+        # every job of its stage succeeded (the night's generators build, its conclusion changed): the shard's own, too
+        self.assertEqual("other", rerun.judge(job, None, None, [job, self.job("build_failed", conclusion="success")])[0])
         # a job of its stage (`linux-build / ...`, the night's generators build) failed too: that job's verdict decides
         self.assertEqual("infrastructure", rerun.judge(job, None, None, [job, self.job("build_failed")])[0])
         judged = rerun.judge_run([job, self.job("build_failed")], {}, 1)
@@ -686,14 +702,19 @@ class Rerun(unittest.TestCase):
         self.assertFalse(rerun.decide(fork, REPO_ID, {"a": "infrastructure"})[0])
 
     def test_the_run_is_read_with_its_results_and_rerun(self):
-        def run(results):
+        def run(results, jobs=("test_failed", "aggregator"), exit_text=None):
             with tempfile.TemporaryDirectory() as d:
                 os.makedirs(os.path.join(d, "results=linux=shard-16=1"))
                 with open(os.path.join(d, "results=linux=shard-16=1", "results.json"), "w", encoding="utf-8") as f:
                     json.dump(results, f)
+                if exit_text is not None:
+                    # the night's generators build's own `exit=` artifact, as auto-rerun.yml downloads it
+                    os.makedirs(os.path.join(d, "exit=linux=generators_pct_edge_more=1"))
+                    with open(os.path.join(d, "exit=linux=generators_pct_edge_more=1", rerun.EXIT_FILE), "w") as f:
+                        f.write(exit_text)
                 gh = FakeGitHub({"repos/o/r/actions/runs/7": dict(self.RUN, id=7),
                                  "repos/o/r/actions/runs/7/attempts/1/jobs?per_page=50&page=1":
-                                     {"jobs": [self.job("test_failed"), self.job("aggregator")]},
+                                     {"jobs": [self.job(c) for c in jobs]},
                                  ("POST", "repos/o/r/actions/runs/7/rerun-failed-jobs"): {}})
                 with mock.patch.object(github.GitHub, "from_env", return_value=gh), \
                         mock.patch.dict(os.environ, {"GITHUB_REPOSITORY_ID": str(REPO_ID)}), \
@@ -704,6 +725,12 @@ class Rerun(unittest.TestCase):
         posts, said = run(self.SHARD16)
         self.assertEqual([], posts)
         self.assertIn("other: 'linux / shard-16: datacube 12, ui 6, checks 3 (linux)' (a test failed", said)
+        # a build job, read with its recorded exit: 34 reruns the run; with none, a person
+        builds = ("build_failed", "aggregator")
+        self.assertEqual(["repos/o/r/actions/runs/7/rerun-failed-jobs"], run(self.SHARD16, builds, "34\n")[0])
+        posts, said = run(self.SHARD16, builds)
+        self.assertEqual([], posts)
+        self.assertIn("recorded no Bazel exit", said)
 
     def test_a_build_steps_exit_is_read_from_its_artifact(self):
         with tempfile.TemporaryDirectory() as d:
@@ -750,6 +777,10 @@ class Rerun(unittest.TestCase):
                         builds += 1
                         self.assertTrue(command.endswith("|| bazel_exit $?"), command)
         self.assertEqual(8, builds)
+        # and the late shards' analysis, which reads its exit first, records it before it ends
+        analysis = [s for s in steps if s.get("name") == rerun.ANALYSIS_STEP][0]
+        self.assertIn('bazel_exit "$code"', analysis["run"])
+        self.assertNotIn('exit "$code"', analysis["run"].replace('bazel_exit "$code"', ""))
 
 
 class PrPlan(unittest.TestCase):

@@ -118,9 +118,10 @@ common:remote --incompatible_remote_local_fallback_for_remote_cache
 #   the whole command again, up to 5 times by default, and each attempt writes the event log afresh: a test that failed
 #   before the retry would vanish from it. So a TEST command does not retry: it ends once, with exit 39 and a whole
 #   event log, and the job is rerun whole, once, by auto-rerun.yml (tools/ci/rerun.py), only when that log shows no
-#   failed test. A build writes no event log to lose, and keeps Bazel's own retry; if that too ends on an
-#   infrastructure exit, its recorded exit reruns the job the same way (tools/ci/lane-flags.sh's bazel_exit). Scoped to
-#   `test`, the flag costs a build-then-test no analysis (probed on 9.3.3: no "discarding analysis cache").
+#   failed test. A build writes no event log to lose, and keeps Bazel's own retry (the user, 2026-12-10: "Yes, builds
+#   keep Bazel's retry"); if that too ends on an infrastructure exit, its recorded exit reruns the job the same way
+#   (tools/ci/lane-flags.sh's bazel_exit). Scoped to `test`, the flag costs a build-then-test no analysis (probed on
+#   9.3.3: no "discarding analysis cache").
 test:remote --experimental_remote_cache_eviction_retries=0
 # REPINNING READS NO HOST MAVEN REPOSITORY (Bazel workplan P1-25b). `bazel run @<pool>//:pin` on a
 # `resolver = "maven"` pool (maven_test, maven_upstream, maven_runner) otherwise resolves through

@@ -144,8 +144,10 @@ Two consequences:
    attempt is a new invocation, and the file is opened afresh. A test that failed in an attempt ending in exit 39 would
    vanish if the retry passed. So:
    - evictions are healed by rewinding;
-   - `--experimental_remote_cache_eviction_retries=0`, so any cache failure left ends the job with exit 39 and a
-     complete event log;
+   - `--experimental_remote_cache_eviction_retries=0` on test commands (`test:remote`), so any cache failure left ends a
+     test job with exit 39 and a complete event log; a build, which writes no event log to lose, keeps Bazel's own retry
+     (the user, 2026-12-10: "Yes, builds keep Bazel's retry"), and one that still ends on 39 has its exit recorded (6.4,
+     "As built");
    - the job's rerun decides by the "no failed test" rule (6.4).
 
    The cost is a whole job rerun for a cache outage mid-build, which is rare.
@@ -240,7 +242,8 @@ for, "a PR skips no test", is the end state: with PR 5 the lane guard tightens f
 - **Prevent with Bazel's own flags** (5a):
   - `--remote_local_fallback` with `--incompatible_remote_local_fallback_for_remote_cache`;
   - `--rewind_lost_inputs`;
-  - `--experimental_remote_cache_eviction_retries=0`.
+  - `--experimental_remote_cache_eviction_retries=0` on test commands: a test never retries the whole command; a build
+    keeps Bazel's own retry (the user, 2026-12-10: "Yes, builds keep Bazel's retry").
 - **Rerun automatically:** `auto-rerun.yml` reruns a run's failed jobs once, when every failed job is infrastructure by
   structured facts:
   - its `results.json` shows no FAILED test, and Bazel's exit code is an infrastructure one (32, 33, 34, 36, 37, 38, 39:
@@ -272,14 +275,16 @@ failed runs since 2026-11, and so what `tools/ci/rerun.py` reads:
 - **A build step records its exit** (the user, 2026-12-10, of a build-only job's infrastructure failure going to a
   person: "Isn't the build the thing most likely to hit infra issue? How expensive/complex is the log"). A build writes
   no event log (6.3), so each `bazel build` that fails writes Bazel's exit code to a file (`tools/ci/lane-flags.sh`'s
-  `bazel_exit`), uploaded as the job's `exit=<platform>=<key>=<attempt>` artifact; one of Bazel's infrastructure exits
-  reruns the job, any other is the code's. A Bazel step that failed with no recorded exit (the late shards' analysis,
-  or a step that failed outside its Bazel command) is left for a person unless cut by its timeout.
+  `bazel_exit`; the late shards' analysis records its own the same way), uploaded as the job's
+  `exit=<platform>=<key>=<attempt>` artifact; one of Bazel's infrastructure exits reruns the job, any other is the
+  code's. A Bazel step that ran its whole timeout with no exit or INTERRUPTED is cut by it, judged first; one that
+  failed with no recorded exit (outside its Bazel command) is left for a person.
 - **The no-retry flag is the test command's** (`test:remote --experimental_remote_cache_eviction_retries=0`): a test
   writes the event log a whole-command retry would lose; a build writes none, and keeps Bazel's own retry of exit 39,
-  then its recorded exit. Probed on 9.3.3: a `bazel build` then a `bazel test` in one server, the flag on the test
-  alone, discards no analysis cache: the test configured 2 targets where the build had configured 2,937, and no
-  "discarding analysis cache"; the control, a `--define` on one side, discarded it (2,873 configured again).
+  then its recorded exit (the user, 2026-12-10: "Yes, builds keep Bazel's retry"). Probed on 9.3.3: a `bazel build` then
+  a `bazel test` in one server, the flag on the test alone, discards no analysis cache: the test configured 2 targets
+  where the build had configured 2,937, and no "discarding analysis cache"; the control, a `--define` on one side,
+  discarded it (2,873 configured again).
 - **The wait for the build stage** is infrastructure only when a job of that stage failed in the same run (that job's
   own verdict decides); failing alone (`stage_wait.py`'s stale map, the stage unread) it is left for a person.
 - The rule reads gates-run.yml's step names; `//tools/ci:night_test` holds them, their timeouts and every `bazel build`'s
@@ -382,12 +387,13 @@ failed runs since 2026-11, and so what `tools/ci/rerun.py` reads:
 | File | Change | PR |
 |---|---|---|
 | `.github/workflows/gates-run.yml` | the test step: `bazel test`, its exit code, `--build_event_json_file`, `bep.py`, upload `results.json`; `continue-on-error` exactly when the job runs one known-red suite alone; the `known-red` input removed | 1 |
+| | `bazel-retry.sh` gone from every step; each failed build's exit recorded (`bazel_exit`) and uploaded as `exit=` | 2 |
 | | the head start by `bazel build --nobuild`; the warehouse check, the `linux-only-tests` input and `nothing_here` removed | 3 |
 | | the diagnostics, and the download cache once measured, removed | 4 |
 | `.github/workflows/nightly.yml` | the two report-only known-red jobs; the report reads `results.json` | 1 |
 | `.github/workflows/gate.yml` | labelled heavy and cloud jobs judged as every job; the `linux_only_tests` input removed | 1, 3 |
-| `.github/workflows/auto-rerun.yml` | reads the `results.json` artifacts (its token's `actions: write` already reads them) | 2 |
-| `.bazelrc` | `common:remote`: the fallback flags, rewinding, no whole-command retries | 2 |
+| `.github/workflows/auto-rerun.yml` | reads the `results.json` and `exit=` artifacts (its token's `actions: write` already reads them) | 2 |
+| `.bazelrc` | `common:remote`: the fallback flags; rewinding (9.3.3's default); `test:remote`: no whole-command retries, a build keeping Bazel's own (the user, 2026-12-10) | 2 |
 | | `test:nightly --flaky_test_attempts=2` | 1 |
 | `tools/ci/bep.py` (new), with its test | the event log to `results.json` | 1 |
 | `tools/ci/night_report.py` | reads `results.json` of every attempt; flaky tests with their recent nights; a skipped test job is "no result" | 1 |
@@ -398,7 +404,8 @@ failed runs since 2026-11, and so what `tools/ci/rerun.py` reads:
 | the night's map (`tools/ci/shards-linux-nightly.json`) | repacked without the known reds | 1 |
 | `tools/ci/shards.py`, `tools/ci/repack.sh`, the maps | each test only in its compatible platforms' maps | 3 |
 | | the heavy correctness groups into the PR map | 5 |
-| `tools/ci/lane-flags.sh` | the platform branch gone | 3 |
+| `tools/ci/lane-flags.sh` | `bazel_exit`: a failed Bazel command's exit, written for the rerun rule | 2 |
+| | the platform branch gone | 3 |
 | `pct/BUILD.bazel` | the arm64 constraint on the stdDev test (transition; out the same day, #186 having fixed it) | 1 |
 | | channel B's `ci-linux-only` tag removed | 3 |
 | the browser tests' BUILD files | `target_compatible_with` Linux x86 in place of `ci-linux-only` | 3 |
@@ -469,8 +476,13 @@ in.
    PR 2 rely on Bazel's tested default rather than an opt-in (9.3.3's default, read by PR 2).
 6. **The event log after a killed runner** is inferred, not observed (5a). It is the one case rerun without that
    evidence.
-7. **A build step's infrastructure failure** (a lost blob, 39; Bazel's crash, 37): closed in PR 2 on the user's word
-   (2026-12-10: "Isn't the build the thing most likely to hit infra issue?"). A build keeps Bazel's own whole-command
-   retry of 39 (the no-retry flag is the test command's), and a build that still ends on an infrastructure exit has
-   that exit recorded, so its job is rerun once (6.4, "As built"). Left for a person: a Bazel step that records no exit
-   (the late shards' analysis, today a `bazel test --nobuild`) and fails before its timeout.
+7. **A build step's infrastructure failure** (a lost blob, 39; Bazel's crash, 37): closed in PR 2 by two rulings of
+   the user, 2026-12-10:
+   - a failed build's exit is recorded, and one of Bazel's infrastructure exits reruns its job, as a test's does
+     ("Isn't the build the thing most likely to hit infra issue? How expensive/complex is the log");
+   - a build keeps Bazel's own whole-command retry of exit 39, while a test command never retries ("Yes, builds keep
+     Bazel's retry").
+
+   Every judged `bazel build`, and the late shards' analysis, records its exit when it fails; the test step has its
+   event log (6.4, "As built"). Left for a person: a Bazel step that failed before its timeout with nothing recorded
+   (a `bazel query` or a check of its own, as in the product's checks).

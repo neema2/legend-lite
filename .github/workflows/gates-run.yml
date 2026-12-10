@@ -418,7 +418,7 @@ jobs:
             if ! grep -q "INFO: Build completed successfully" "$RUNNER_TEMP/analysis.out" \
                 || ! grep -q "Couldn't start the build. Unable to run tests" "$RUNNER_TEMP/analysis.out"; then
               echo "::error ::the analysis failed (exit $code)"
-              exit "$code"
+              bazel_exit "$code"
             fi
           fi
       - name: wait for the build stage
@@ -599,7 +599,8 @@ jobs:
             # would (the first phase-1 trial, 2026-12-07: //tools/guards:classpath_test, shard-04)
             # BAZEL JUDGES (CI where Bazel judges, 2026-12-10: docs/records/ci-bazel-judges-2026-12-10/PLAN.md): the step's
             # result is Bazel's own exit code, on every job -- a PR's, its labelled heavy and cloud jobs', the nightly's --
-            # with one console read left in this step until the plan's PR 3 (nothing_here). A known
+            # with two console reads left in this step until the plan's PR 3 (nothing_here, and the warehouse's launch
+            # check below, which greps the server's refusal). A known
             # red is never in a gating job: gates/BUILD.bazel's known-red suites run
             # in report-only jobs (the step's continue-on-error, above). Bazel's event log, read by tools/ci/bep.py into the
             # job's results.json and summary, only describes. Its paths stay local (--nobuild_event_json_file_path_conversion):

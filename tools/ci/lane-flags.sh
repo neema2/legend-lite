@@ -18,9 +18,11 @@ flags=(--config=ci --repository_cache="$HOME/.cache/bazel-repo")
 # hit infra issue?"): a `bazel build` writes no event log, so `bazel build ... || bazel_exit $?` writes the code of the
 # Bazel command that failed to $RUNNER_TEMP/bazel-exit/exit, which gates-run.yml uploads as the job's `exit=` artifact
 # and tools/ci/rerun.py reads (one of Bazel's infrastructure exits: the job is rerun), and returns it, so the step ends
-# with Bazel's own code. It changes no exit and decides nothing.
+# with Bazel's own code; a step that reads the code first (the late shards' analysis) ends with `bazel_exit "$code"`.
+# It changes no exit and decides nothing.
 bazel_exit() {
-  mkdir -p "$RUNNER_TEMP/bazel-exit" && echo "$1" > "$RUNNER_TEMP/bazel-exit/exit"
+  # a file that cannot be written never changes the exit
+  { mkdir -p "$RUNNER_TEMP/bazel-exit" && echo "$1" > "$RUNNER_TEMP/bazel-exit/exit"; } || true
   return "$1"
 }
 # NO_C (the CI clean sheet, 2026-12-07, step 3): a lane that builds no C turns the hermetic C toolchain off
