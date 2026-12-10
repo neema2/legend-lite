@@ -371,10 +371,10 @@ jobs:
           # warehouse lane, which tests them, builds them on every platform; two WebAssembly modules no tier names are
           # (their tests read them: built once here, not in every shard)
           if [ "$MODE" = builds ]; then
-            tools/ci/bazel-retry.sh build "${flags[@]}" --skip_incompatible_explicit_targets //:java //:web //:wasm //:sites \
+            bazel build "${flags[@]}" --skip_incompatible_explicit_targets //:java //:web //:wasm //:sites \
               //datacube:app //datacube:app_package //warehouse:sqlapi_wasm //wasm:conformance_module
           else
-            tools/ci/bazel-retry.sh build "${flags[@]}" --skip_incompatible_explicit_targets //:java //:web //:wasm //:native //:sites \
+            bazel build "${flags[@]}" --skip_incompatible_explicit_targets //:java //:web //:wasm //:native //:sites \
               //datacube:app //datacube:app_package //native:compiler
           fi
           # the folder, what is saved (content_addressable/, the downloads: 3.1 GB on Linux, about 1 GB on macOS and Windows in
@@ -491,13 +491,13 @@ jobs:
           set -euo pipefail
           . tools/ci/lane-flags.sh
           if [ "$LOW_MEMORY" = true ]; then
-            tools/ci/bazel-retry.sh build "${tflags[@]}" --skip_incompatible_explicit_targets //native:compiler
-            tools/ci/bazel-retry.sh build "${tflags[@]}" --build_tests_only //gates:warehouse
+            bazel build "${tflags[@]}" --skip_incompatible_explicit_targets //native:compiler
+            bazel build "${tflags[@]}" --build_tests_only //gates:warehouse
           else
             # one build on a 16 GB runner (the CI clean sheet's profile C, 2026-12-07: three images -- //native:compiler,
             # //warehouse:server_native and //native:engine -- peak about 3.1 GB each, and built one after another they
             # cost about 100 s more on a PR that changes them); the 7 GB macOS runner keeps them one at a time (above)
-            tools/ci/bazel-retry.sh build "${tflags[@]}" --skip_incompatible_explicit_targets //native:compiler //gates:warehouse
+            bazel build "${tflags[@]}" --skip_incompatible_explicit_targets //native:compiler //gates:warehouse
           fi
       # THE CLOUD DATABASES' CREDENTIALS (the CI clean sheet, 2026-12-07: "Nightly run should do cloud dbs"): a cloud
       # group reads its database's secret from AWS Secrets Manager with the repository's AWS key, as the session lanes do
@@ -584,7 +584,7 @@ jobs:
             jobs=()
             if [ "$LOW_MEMORY" = true ]; then jobs=(--jobs=2); fi
             # shellcheck disable=SC2086
-            tools/ci/bazel-retry.sh build "${flags[@]}" ${jobs[@]+"${jobs[@]}"} --remote_download_minimal --skip_incompatible_explicit_targets $LANE_TARGETS
+            bazel build "${flags[@]}" ${jobs[@]+"${jobs[@]}"} --remote_download_minimal --skip_incompatible_explicit_targets $LANE_TARGETS
           else
             targets="$LANE_TARGETS"
             # A SHARD WITH NOTHING TO RUN HERE (the nightly redesign, 2026-12-08): on macOS and Windows a shard whose every
@@ -599,7 +599,7 @@ jobs:
             # would (the first phase-1 trial, 2026-12-07: //tools/guards:classpath_test, shard-04)
             # BAZEL JUDGES (CI where Bazel judges, 2026-12-10: docs/records/ci-bazel-judges-2026-12-10/PLAN.md): the step's
             # result is Bazel's own exit code, on every job -- a PR's, its labelled heavy and cloud jobs', the nightly's --
-            # with two console reads left until the plan's PRs 2 and 3 (tools/ci/bazel-retry.sh, nothing_here). A known
+            # with one console read left until the plan's PR 3 (nothing_here). A known
             # red is never in a gating job: gates/BUILD.bazel's known-red suites run
             # in report-only jobs (the step's continue-on-error, above). Bazel's event log, read by tools/ci/bep.py into the
             # job's results.json and summary, only describes. Its paths stay local (--nobuild_event_json_file_path_conversion):
@@ -616,20 +616,24 @@ jobs:
             # so a `bazel test` alone would build every action again on this runner. Built here first, with the same flags
             # and in the same Bazel server, the test command finds the build done and runs only the tests, afresh,
             # uploading their results (the spike of 2026-12-09). A target that does not build fails its tests below, where
-            # it is judged: this build's exit is shown, not judged, and its output kept apart from the test's.
+            # it is judged: this build's exit is shown, not judged.
             if [ "$NIGHTLY" = true ]; then
               set +e
               # shellcheck disable=SC2086
-              BAZEL_OUT="$RUNNER_TEMP/build.out" tools/ci/bazel-retry.sh build "${tflags[@]}" --skip_incompatible_explicit_targets --keep_going $targets
+              bazel build "${tflags[@]}" --skip_incompatible_explicit_targets --keep_going $targets
               echo "the night's build (from the cache) exited $?; its tests are judged below"
               set -e
             fi
-            # once more only on an infrastructure failure (tools/ci/bazel-retry.sh, until the plan's PR 2 replaces it); a
-            # flaky test's second try is Bazel's own (--flaky_test_attempts=2), named FLAKY in the job's summary
+            # ONCE, AND ITS EXIT IS THE STEP'S (CI where Bazel judges, PR 2: tools/ci/bazel-retry.sh is gone, whose
+            # second run replaced the first's exit and log). Infrastructure is prevented where Bazel can (.bazelrc's
+            # `remote` config: an unreachable cache falls back to building here, a lost input is rebuilt in place); a job
+            # that still fails on it is rerun whole, once, by auto-rerun.yml, judged from its results.json and GitHub's
+            # own job and step results (tools/ci/rerun.py). A flaky test's second try is Bazel's own
+            # (--flaky_test_attempts=2), named FLAKY in the job's summary. The console is kept for nothing_here alone.
             set +e
             # shellcheck disable=SC2086
-            tools/ci/bazel-retry.sh test "${tflags[@]}" "${extra[@]}" --skip_incompatible_explicit_targets $targets
-            code=$?
+            bazel test "${tflags[@]}" "${extra[@]}" --skip_incompatible_explicit_targets $targets 2>&1 | tee "$RUNNER_TEMP/bazel.out"
+            code=${PIPESTATUS[0]}
             set -e
             echo "bazel test exited $code"
             if nothing_here "$code"; then echo "::notice ::every test of this job is Linux-only in CI: nothing runs on $PLATFORM"; code=0; fi

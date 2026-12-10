@@ -1,6 +1,8 @@
 # CI where Bazel judges: the plan (2026-12-10)
 
-**Status: approved by the user, 2026-12-10 ("Yes go"); being built, PR 1 first (built; in its trials).**
+**Status: approved by the user, 2026-12-10 ("Yes go"); being built. PR 1 (#188) and PR 1b (#199, Bazel 9.3.3) are
+merged; PR 2 is built (branch `claude/ci-pr2-infrastructure`, a draft: section 6.4's "As built"); PR 3 is being built
+beside it.**
 
 The user, 2026-12-10:
 - "How do you know the verdict is only broken one way ... and can't be wrong the other way";
@@ -89,10 +91,10 @@ how many of the recent nights it flaked; a night with a flaky test keeps the iss
 - **Otherwise the job fails and is rerun once, automatically,** when its event log shows no failed test.
 - **Nobody babysits it.** What reaches a person is a real failure, or infrastructure that failed twice.
 
-**A known red** (a standing nightly quarantine, normally empty). Today's still-red heavy tests sit in the known-red
-suite until the heavy failures' session fixes them (`docs/records/heavy-failures-2026-12-10/ORCHESTRATE.md`, branch
-`claude/heavy-failures-brief`). A fix moves the test back to its group, and later into PR lanes. When none is left, only
-nightly-only tests can ever be known red.
+**A known red** (a standing nightly quarantine, normally empty). The 8 still-red heavy tests of 2026-12-10 went into the
+known-red suites, and came out the same day: the first night under Bazel's judging passed them all, the heavy failures'
+fixes having landed, and each went back to its group (6.2). The suites stay, empty; a test that passes there goes back to
+its group, and later into PR lanes. Only nightly-only tests can ever be known red.
 
 ## 4. The principle
 
@@ -257,6 +259,27 @@ for, "a PR skips no test", is the end state: with PR 5 the lane guard tightens f
 - **The one blind spot:** a runner that dies mid-test may upload no event log. Its job is rerun, as infrastructure.
   BuildBuddy receives the event stream live, so its results could be recovered from there if this ever matters.
 
+**As built (PR 2, 2026-12-10).** What GitHub's job and step results turned out to hold, read from the repository's
+failed runs since 2026-11, and so what `tools/ci/rerun.py` reads:
+- **A step timeout is not marked.** A step cut by its `timeout-minutes` is a plain step `failure` (the macOS
+  warehouse's image build, run 48541363056, after its 70 minutes); the job is `failure` too. So a Bazel step was cut by
+  its timeout when it ran its whole `timeout-minutes` by GitHub's start and end (gates-run.yml's: 70 minutes, the late
+  shards' analysis 30; a caller's longer step-timeout is only a test step's), and, for the test step, Bazel's event log
+  holds no verdict of its own (no end, or INTERRUPTED).
+- **No runner** is a job GitHub cancelled with no runner and no step ("not acquired"); **a lost runner** is a step left
+  in progress, or a runner with no step recorded.
+- **A step outside Bazel** that fails in a gates-run.yml job (its setup, the wait for the build stage, the uploads after
+  Bazel) is infrastructure; another job's own step (the plan, the shrink-only check) is not.
+- **A Bazel step with no event log** (a build step, the late shards' analysis) that fails is left for a person unless
+  cut by its timeout: nothing structured says why. Until PR 2, `bazel-retry.sh` retried such a build on an
+  infrastructure exit; now the flags above prevent what they can (the night of 2026-12-09's exit 34 was such a build,
+  which the fallback now prevents).
+- The rule reads gates-run.yml's step names; `//tools/ci:night_test` holds them, and their timeouts, to the workflow, and
+  tests the rule over real jobs (`tools/ci/testdata/rerun_jobs.json`) and Bazel's own event logs.
+- The flags were probed again on 9.3.3, through `.bazelrc`'s own `remote` config: a dead cache at the start, exit 0 with
+  the fallback and 34 without; `--rewind_lost_inputs` is 9.3.3's default (`bazel help build`); its
+  `createInfrastructureFailure` codes are 32, 33, 34, 36, 37, 38, 39 (its `ExitCode`).
+
 ### 6.5 Flaky tests (ruling 3)
 - `--flaky_test_attempts=2` everywhere: PRs, as today, and the nightly, from 1 today.
 - **Every FLAKY is reported, every time:**
@@ -321,7 +344,7 @@ for, "a PR skips no test", is the end state: with PR 5 the lane guard tightens f
 ### 6.10 Bazel 9.3.3
 
 - **Read from Bazel's tags on 2026-12-10** (`git ls-remote`): the latest stable release is **9.3.3**; 9.4.0 is a release
-  candidate; 10.0.0 has only pre-releases. We run 9.2.0.
+  candidate; 10.0.0 has only pre-releases. We ran 9.2.0; PR 1b (#199) moved us to 9.3.3 the same day.
 - **Why now:** 9.3.0 made `--rewind_lost_inputs` the default (section 5a), which PR 2 depends on, and a patch release
   within Bazel 9 is the smallest kind of upgrade.
 - **How:** its own PR after PR 1: `.bazelversion`, the lock file Bazel rewrites (CI runs `--lockfile_mode=error`), and
@@ -434,6 +457,10 @@ in.
    on every PR job, a build failure beside failing tests now exits 1, which the wrapper may rerun where it read a
    test's printed log as infrastructure: slightly wider than before, for one PR. PR 2 removes the wrapper.
 5. **Rewinding (`--rewind_lost_inputs`) is off by default at 9.2.0,** and the default from 9.3.0: PR 1b's upgrade makes
-   PR 2 rely on Bazel's tested default rather than an opt-in.
+   PR 2 rely on Bazel's tested default rather than an opt-in (9.3.3's default, read by PR 2).
 6. **The event log after a killed runner** is inferred, not observed (5a). It is the one case rerun without that
    evidence.
+7. **A build job that ends on an infrastructure exit is not rerun** (PR 2): a build step writes no event log (6.3), so
+   nothing structured gives its exit. The flags prevent the cache's failure at the start, the one seen; a lost cache
+   blob under `--remote_download_minimal` (39), or Bazel's own crash (37), would now reach a person once. Giving the
+   build steps the test step's event log and `results.json` would close it: a decision for the user, not in this plan.

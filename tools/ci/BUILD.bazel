@@ -8,7 +8,6 @@ load("//tools/guards:defs.bzl", "guards_package")
 filegroup(
     name = "scripts",
     srcs = [
-        "bazel-retry.sh",
         "lane-flags.sh",
         "net-bytes.sh",
         "repack.sh",
@@ -126,8 +125,9 @@ py_test(
 
 # THE NIGHTLY'S DECISIONS (the simple nightly, 2026-12-09; docs/records/ci-clean-sheet-2026-12-07/NIGHTLY-SIMPLE.md):
 # the GitHub client, which runs are nights, each job's results read from Bazel's event log (bep.py, over the event logs
-# in testdata/bep/), the night's report, telling people, the re-run rule, Bazel's retry, the night's share of the
-# runners, and what a PR runs beyond Linux x86 (its labels alone)
+# in testdata/bep/), the night's report, telling people, the re-run rule (over real jobs, testdata/rerun_jobs.json, and
+# the step names it reads, held to gates-run.yml), the night's share of the runners, and what a PR runs beyond Linux x86
+# (its labels alone)
 py_test(
     name = "night_test",
     size = "small",
@@ -143,12 +143,13 @@ py_test(
         "rerun.py",
     ],
     data = [
-        "bazel-retry.sh",
         "builds.json",
         "shards.json",
+        "//:workflows",
     ] + glob(["shards-*.json", "testdata/*.json", "testdata/bep/*.json"]),
     imports = ["."],
     main = "night_test.py",
+    deps = ["@pypi//pyyaml"],
 )
 
 py_library(
