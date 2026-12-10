@@ -223,10 +223,20 @@ public class EmbeddedKeyUnderViewTest {
 
     public static List<String> answer(String model, String cls, String runtime, com.legend.testing.Lean.Door door)
             throws Exception {
+        return answer(model, cls, runtime, door, List.of());
+    }
+
+    /** {@link #answer(String, String, String, com.legend.testing.Lean.Door)} with {@code more} run after the one row is
+     *  loaded (a second row, to tell two tables apart: #198's landing audit, N1). */
+    public static List<String> answer(String model, String cls, String runtime, com.legend.testing.Lean.Door door,
+            List<String> more) throws Exception {
         try (java.sql.Connection c = com.legend.testbackend.TestBackends.platform().open()) {
             try (java.sql.Statement st = c.createStatement()) {
                 st.execute("CREATE TABLE T (ID INTEGER, FNAME VARCHAR, FID INTEGER)");
                 st.execute("INSERT INTO T VALUES (1, 'Acme', 10)");
+                for (String sql : more) {
+                    st.execute(sql);
+                }
             }
             var r = com.legend.testing.Lean.runAt(model,
                     "|" + cls + ".all()->project(~[id: p|$p.id, name: p|$p.firm.name])", runtime, c, door);

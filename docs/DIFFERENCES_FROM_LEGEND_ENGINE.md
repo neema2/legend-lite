@@ -672,6 +672,19 @@ legend-engine writes no check for these, so the database answers. Lite raises Pu
 - **What to do:** where a client of yours reads the number, declare the property as the column's type (`Integer`), or
   read the text it now holds.
 
+### 41. A set that extends another and names its own main table is refused on lite's own route (#198, 2026-12-10; register extending-set-own-main-table; ruled by the user: "Let's do the table fix")
+- **You write** a relational class mapping that extends another set and names its own `~mainTable`:
+  `*my::Employee[emp] extends [person]: Relational { ~mainTable [my::DB]EMPLOYEE ... }`. Or you write a set that names
+  no table but extends such a set, and so reads that set's table.
+- **legend-engine** reads the set's own table. A set inherits its parent's table only where it names none (read:
+  `HelperRelationalBuilder.processRootRelationalClassMapping`; measured by the engine runner on three such mappings).
+  At legend-engine's door lite answers the same.
+- **lite's own route and legend-pure's door** refuse the mapping as legend-pure does: "Cannot specify main table
+  explicitly for extended mapping [emp]" (legend-pure's `RelationalInstanceSetImplementationProcessor`). The refusal
+  comes from the compile check and from any query that reaches the set.
+- **What to do:** leave the `~mainTable` out of the extending set, so it reads its parent's table. Where it needs
+  another table, map it as a set of its own, without `extends`.
+
 ## Gaps lite has today (not differences by design)
 
 - **H2 functions lite does not write yet** are refused by name, never answered wrongly: `greatest`, `least`, `mode`,

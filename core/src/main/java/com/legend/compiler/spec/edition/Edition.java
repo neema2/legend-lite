@@ -18,8 +18,10 @@ package com.legend.compiler.spec.edition;
  * 2026-12-04 -- the style is connection data, and a door's admit types its code in its edition
  * ({@code edge.DoorEditionsTest} pins each door's).
  *
- * <p>What an edition means is a row of {@link EditionRules}, an exhaustive switch over these three with a register row;
- * there is no other place a difference between lite, legend-pure and legend-engine is to be written. How an answer is
+ * <p>What an edition means is a row of {@link EditionRules}, or of one of the admit rows beside it that refuse or admit a
+ * construct by name ({@link PureOnlyTexts}, {@link PlanHandles}, {@link ExtendedMainTables}; #198's landing audit, N2,
+ * 2026-12-10), each an exhaustive switch over these three with a register row; there is no other place a difference
+ * between lite, legend-pure and legend-engine is to be written. How an answer is
  * WRITTEN for an audience is the door's presenter, never the edition: meaning follows the code, format follows the
  * door.
  */

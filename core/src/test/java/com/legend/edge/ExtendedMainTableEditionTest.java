@@ -83,4 +83,31 @@ class ExtendedMainTableEditionTest {
         }
         assertAll(checks.stream());
     }
+    /** A second row of T the view filters out (#198's landing audit, N1): the parent, over T, reads both rows; the
+     *  child, over V, reads one. So legend-engine's edition answering the child with one row shows it reads the
+     *  child's own table, where the unfiltered view could not tell (both tables held the one row). */
+    private static final String SECOND_ROW = "INSERT INTO T VALUES (2, 'Other', 20)";
+
+    private static String filtered(String model) {
+        String out = model.replace("View V ( ID: T.ID PRIMARY KEY, FNAME: T.FNAME )",
+                "Filter ONE (T.ID = 1)\n                             View V ( ~filter ONE ID: T.ID PRIMARY KEY, FNAME: T.FNAME )");
+        assertTrue(!out.equals(model), "the view's filter was not written in");
+        return out;
+    }
+
+    @Test
+    void legendEnginesEditionReadsTheChildsOwnTableNotItsParents() throws Exception {
+        String plain = filtered(EmbeddedKeyUnderViewTest.PLAIN);
+        String chain = filtered(EmbeddedKeyUnderViewTest.CHAIN);
+        assertAll(
+                // the parent, over T: both rows
+                () -> assertEquals(List.of("1|Acme", "2|Other"), EmbeddedKeyUnderViewTest.answer(plain, "v::P", "v::r",
+                        EdgeDoors.ENGINE, List.of(SECOND_ROW)).stream().sorted().toList()),
+                // the child, over its own V: one row
+                () -> assertEquals(List.of("1|Acme"), EmbeddedKeyUnderViewTest.answer(plain, "v::Q", "v::r",
+                        EdgeDoors.ENGINE, List.of(SECOND_ROW))),
+                // the grandchild reads the child's V
+                () -> assertEquals(List.of("1|Acme"), EmbeddedKeyUnderViewTest.answer(chain, "v::R", "v::r",
+                        EdgeDoors.ENGINE, List.of(SECOND_ROW))));
+    }
 }

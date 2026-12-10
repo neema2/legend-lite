@@ -106,3 +106,20 @@ in legend-pure's words, answered in legend-engine's.
     embedded block nested inside an `Otherwise` block is not visited, so neither is checked; both upstreams check them.
   - A substituted include's key and an association-injected embedded block's key are dropped before the check
     (`StoreSubstitutionRewrite.java:137`, `AssociationSynthesis.java:308`); #195 keeps them.
+
+## Follow-ups from #198's landing audits (2026-12-10), not done here
+
+- **N3:** the extends refusal carries no element or `[line:col]`. In `compileFailures`, a chain (or a one-member
+  inheritance) reports it once per set function that reaches the marker; legend-pure reports it once.
+- **N4:** sound by reading, untested: the marker under a one-member inheritance (`UnionSynthesis.java:544`) and inside a
+  several-member stack (`StackBuilder`); a key in a nested embedded block; a refused extending set that lives in an
+  included mapping.
+- **N5:** a hand-written fully qualified call of `meta::legend::lite::ownMainTableOfExtendingSet` is erased in
+  legend-engine's edition and refused with its own `[id]` in the others. This pattern is shared by every internal desugar
+  native, which only bare names block. Listing them in `Pure.COMPILER_OWN` would refuse every hand-written call by name.
+- **N6 (speculative):** an aggregation view's lifted sets are not among the sets as written, so they are never wrapped.
+- **N7:** `ResolvedMapping` rebuilds its as-written map on each of its constructions (about five per mapping).
+- **From the second review:** for a key whose join chain changes database (`[db1]@J1 > [db2]@J2 | T3.C`), lite's parser
+  reads the terminal in the last hop's database. legend-pure reads it in the first; legend-engine in the last.
+- **Pre-existing:** a set with no `~mainTable` whose columns are written without `[db]` is skipped
+  (`MappingFromProtocol.relational`, "database inference ... unbuilt -- skip"), where both upstreams infer the database.
