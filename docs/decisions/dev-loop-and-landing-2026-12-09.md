@@ -147,8 +147,9 @@ What has changed in the mechanics this ruling describes (the plan "CI where Baze
   deleted. Bazel's event log is read only to describe (`tools/ci/bep.py`: the job's summary, and the `results.json` the
   night's report reads). One thing still reads Bazel's console in the test step, until the plan's PR 2 removes it:
   `tools/ci/bazel-retry.sh`, which runs Bazel once more on an infrastructure failure and keeps that run's exit. The
-  exit-4 check that greened a macOS or Windows job holding only Linux-only tests went with PR 3: a test's platforms are
-  its own `target_compatible_with`, and each platform's shard map holds only the tests Bazel runs there.
+  exit-4 check that greened a macOS or Windows job holding only Linux-only tests went with PR 3, with the tag filter
+  that caused it: a test's platforms are its own `target_compatible_with`, and Bazel skips a test incompatible with the
+  platform, exiting 0 even when it skips every test of a job.
 - **The known reds are two test suites**, `//gates:known_red` and `//gates:cloud_bigquery_known_red`, replacing
   `tools/ci/nightly_known_red.txt`. No gating job runs them, so `run-heavy` and `run-cloud` are judged strictly, as
   `run-platforms` was; the nightly runs them in report-only jobs, a job being report-only exactly when it runs one of

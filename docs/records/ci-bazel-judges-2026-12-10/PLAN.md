@@ -1,7 +1,7 @@
 # CI where Bazel judges: the plan (2026-12-10)
 
-**Status: approved by the user, 2026-12-10 ("Yes go"); being built. PR 1 and 1b merged (#188, #199); PR 3 built, in
-its trials (section 6.6 says what was built).**
+**Status: approved by the user, 2026-12-10 ("Yes go"); being built. PR 1 and 1b merged (#188, #199); PR 3 (#208)
+built, its first audit's findings fixed, in its trials (section 6.6 says what was built, and what was not).**
 
 The user, 2026-12-10:
 - "How do you know the verdict is only broken one way ... and can't be wrong the other way";
@@ -180,7 +180,7 @@ Two consequences:
   list.
 - **Kept until PR 3:** the `nothing_here` exit-4 check. Its cause (macOS and Windows shards holding only browser
   tests, which their filter removes) is only fixed in PR 3; deleted earlier, those nights would go red. PR 3 deletes it
-  with its cause (6.6).
+  with its cause, the tag filter (6.6).
 
 ### 6.2 Known reds: a nightly quarantine, never scheduled where it would gate
 - **The mark is where Bazel is asked:** a known-red test leaves its group and goes into `//gates:known_red`, or
@@ -280,6 +280,12 @@ for, "a PR skips no test", is the end state: with PR 5 the lane guard tightens f
     macOS and Windows.
 - **The packer puts a test only in the maps of the platforms it is compatible with,** so no shard is ever empty and
   Bazel never exits 4.
+  - **Not built: found unneeded (2026-12-10).** Bazel 9.3.3 exits 0, not 4, when every test it is asked for is skipped
+    as incompatible, named one by one with `--skip_incompatible_explicit_targets` or in a suite (the audit of PR 3,
+    #208, by probe); the exit 4 came from the tag filter alone, which leaves Bazel no test target at all. PR 3's first
+    commit built per-platform lists of incompatible tests anyway, on the wrong premise; the audit failed it. The user,
+    2026-12-10, asked whether to drop the lists: "Drop them, keep constraints". Every map holds every lane test, and
+    Bazel skips one where it does not run.
 - **The late shards' head start** becomes `bazel build --nobuild` with the test flags: exit 0 on success, with no grep
   for "Couldn't start the build". The first trial measures how much of it the test step reuses.
 - **The warehouse launch check** (`bazel run //warehouse:serve -- --port 'x&y z'` and a grep, in YAML) becomes a Bazel
@@ -289,30 +295,23 @@ for, "a PR skips no test", is the end state: with PR 5 the lane guard tightens f
 - **The constraint:** `LINUX_X86_64_ONLY` (`tools/platforms/defs.bzl`) on the 17 tests the tag held but channel B's:
   DataCube's 12 browser harnesses, `//query:verify_test` and `//query:tools_build_test`, `//site:verify_test`,
   `//studio:verify_test`, and `//tools/guards:workflows_test`. `browser_test` takes a narrower `target_compatible_with`.
-  The browser tests the tag never held (`//datacube:verify_smoke_test`, `:browser_guard_test`, `:verify_app_test`, the
-  notebooks') keep running wherever Chromium does.
-- **Bazel's answer:** `tools/platforms` names each runner's platform (`ci_linux`, `ci_linux_arm`, `ci_macos`,
-  `ci_windows`). `tools/ci/repack.sh` asks `bazel cquery --platforms=//tools/platforms:ci_<platform> --keep_going` about
-  the tests that can be incompatible anywhere (a `target_compatible_with` in the test or in what it depends on: 87 of
-  the 698 lane tests), and `shards.py` leaves those Bazel names incompatible out of every job, listing them in the map
-  (`"incompatible"`). Bazel reads a test's own constraint before its dependencies, so those answers come from any
-  machine. Deeper analysis for another platform can fail on the packing machine (rules_python's pip hub holds that
-  machine's wheels alone; no C toolchain here targets macOS or Windows): cquery exits 1, and such a test stays in the
-  map, where Bazel skips it if a dependency rules it out (today `//datacube:jupyterlab_test` and `:marimo_test` on
-  Windows, in the warehouse lane's whole job, whose suite skips them).
-- **The guard:** `//tools/ci:shards_test` holds every lane test in exactly one job of a map or in its list, never both;
-  each listed test still able to be incompatible (the same query, as a genquery); and no job left with nothing to run.
-  A map packed before (the PR map, the night's extra lanes) lists none until its next repack.
-- **The maps:** macOS's, Windows' and Linux arm64's repacked from the night 48574020044's times; each leaves out the
-  17. Channel B at the lite door has no macOS or Windows time yet (its tag kept it off there), so it is packed at the
-  packer's 30 s until a night measures it.
-- **The head start:** `bazel build --nobuild` with `tflags`, judged by its exit code; the trial measures its reuse.
-- **The launch check:** `//warehouse:launch_test`, in the warehouse lane: `:serve`'s executable started with
-  `--port 'x&y z'`, as a list, no shell; it expects the refusal quoting the argument and exit 2.
+  The user, 2026-12-10, on the 17: "Yes, as the plan says". So they no longer run on Linux arm64 (the nightly ran them
+  there) or on a desk that is not Linux x86-64. The browser tests the tag never held (`//datacube:verify_smoke_test`,
+  `:browser_guard_test`, `:verify_app_test`, the notebooks') keep running wherever Chromium does.
+- **The maps: main's, unchanged.** No per-platform list (the packer's bullet above, not built). macOS's, Windows' and
+  Linux arm64's maps still hold the 17, which Bazel skips there, and channel B at the lite door, which runs there now.
+- **The head start:** `bazel build --nobuild` with `tflags`, judged by its exit code. Its reuse, measured on the PR's
+  own run (gates run 48638852621, job 149482741490): the head start analysed 39 targets, 48,846 configured, in 67.6 s;
+  the test step after it loaded no package and configured 477, in about 1 s.
+- **The launch check:** `//warehouse:launch_test`, in the warehouse lane. It starts `:serve`'s executable with
+  `--port 'x&y z'` as a list, with no shell between, and expects the server's refusal quoting the argument whole, and
+  exit 2: the folder's executable is the server itself and receives the argument intact. It does not run `bazel run`:
+  `bazel run`'s own passing of arguments (the question of PHASE_8.md's U-6 and OD-2, answered yes on every platform on
+  2026-10-07) is no longer checked.
 - **Found on the way, not changed here:** the night 48574020044's `results.json` shows `//tools/guards:classpath_test`
-  skipped as incompatible on all four platforms, Linux x86 included (a `cquery` here agrees: incompatible with
-  `ci_linux` through a dependency), so that guard runs nowhere; and `//tools/guards:markdown_inputs_test` is skipped on
-  macOS, Windows and Linux arm64.
+  skipped as incompatible on all four platforms, Linux x86 included (a `cquery` on Linux x86-64 agrees: incompatible
+  through a dependency), so that guard runs nowhere; and `//tools/guards:markdown_inputs_test` is skipped on macOS,
+  Windows and Linux arm64.
 
 ### 6.7 Deleted once measured
 - **The download cache's actions/cache** (the product job's restore and save, and the pins' hash) is measured with and
@@ -395,7 +394,7 @@ for, "a PR skips no test", is the end state: with PR 5 the lane guard tightens f
 | `gates/BUILD.bazel` | the known-red suites; their tests out of their groups; `cloud_bigquery` names its four passing channel B tests | 1 |
 | `tools/ci/BUILD.bazel` | the known-red suites as heavy groups (`heavy_groups_test`: each in one group) | 1 |
 | the night's map (`tools/ci/shards-linux-nightly.json`) | repacked without the known reds | 1 |
-| `tools/ci/shards.py`, `tools/ci/repack.sh`, the maps | each test only in its compatible platforms' maps | 3 |
+| `tools/ci/shards.py`, `tools/ci/repack.sh`, the maps | each test only in its compatible platforms' maps (not built: found unneeded, 6.6) | 3 |
 | | the heavy correctness groups into the PR map | 5 |
 | `tools/ci/lane-flags.sh` | the platform branch gone | 3 |
 | `pct/BUILD.bazel` | the arm64 constraint on the stdDev test (transition; out the same day, #186 having fixed it) | 1 |
@@ -438,7 +437,7 @@ for, "a PR skips no test", is the end state: with PR 5 the lane guard tightens f
 | 1. Bazel judges | the exit code gates; `bep.py` and `results.json`; the report from it, with every FLAKY; the known-red suites and their report-only jobs, the arm64 transition constraint; the nightly's flaky retry | nothing |
 | 1b. Bazel 9.3.3 | `.bazelversion` and its lock; `run-heavy` and `run-platforms` once (section 6.10) | PR 1 |
 | 2. Infrastructure | the flags of 5a; `rerun.py` from facts; `bazel-retry.sh` deleted | PR 1 (`results.json`), 1b |
-| 3. Where tests run | constraints in place of `ci-linux-only`; channel B on every platform; maps per platform; the head start without a grep; the warehouse check as a test | PR 1 |
+| 3. Where tests run | constraints in place of `ci-linux-only`; channel B on every platform; maps per platform (found unneeded, 6.6); the head start without a grep; the warehouse check as a test | PR 1 |
 | 4. Measured deletions | the download cache, the diagnostics | the measurement |
 | 5. Heavy on every PR | the heavy correctness groups into the PR map, one test at a time as each is fixed; then the lane guard's generic rule, a PR skips no test (every test in a lane, but the by-hand ones) | the heavy failures' fixes |
 | Then | the runner measurements (6.9), each with the user's decision | PRs 1 to 4 |

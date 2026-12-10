@@ -568,10 +568,11 @@ jobs:
             targets="$LANE_TARGETS"
             # a lane's suite, or a shard's targets (word-split on purpose: Bazel labels hold no spaces). A suite skips a
             # member incompatible with the platform; named one by one, Bazel refuses it unless told to skip it as the suite
-            # would (the first phase-1 trial, 2026-12-07: //tools/guards:classpath_test, shard-04). A shard holds only tests
-            # Bazel runs on its platform (tools/ci/repack.sh asks it; //tools/ci:shards_test), so it never skips them all
-            # and exits 4 (CI where Bazel judges, PR 3, 2026-12-10: until then a check of the console greened that exit on
-            # macOS and Windows)
+            # would (the first phase-1 trial, 2026-12-07: //tools/guards:classpath_test, shard-04). Skipped so, a test
+            # incompatible with the platform costs nothing, and Bazel exits 0 even when it skips every test of the job
+            # (probed with Bazel 9.3.3, 2026-12-10). Until then a tag filter on macOS and Windows could leave a browser
+            # shard no test at all, Bazel exited 4, and a check of its console greened that (CI where Bazel judges, PR 3:
+            # the filter and the check are gone; a test's platforms are its own target_compatible_with)
             # BAZEL JUDGES (CI where Bazel judges, 2026-12-10: docs/records/ci-bazel-judges-2026-12-10/PLAN.md): the step's
             # result is Bazel's own exit code, on every job -- a PR's, its labelled heavy and cloud jobs', the nightly's --
             # with one console read left until the plan's PR 2 (tools/ci/bazel-retry.sh). A known

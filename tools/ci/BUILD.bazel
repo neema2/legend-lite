@@ -22,8 +22,7 @@ exports_files(["downloader.cfg"])
 # THE PR SHARD MAP'S GUARD (the CI clean sheet, 2026-12-07, phase 1): each lane of //gates:lanes, its tests as Bazel
 # sees them now, against tools/ci/shards.json (written by shards.py through repack.sh): every test in exactly one job
 # (a shard, or a whole lane's own job), and no job runs a test no lane holds. A lane added to //gates:lanes and not here
-# fails too (the total query). Each platform's map the same, but a test Bazel skips on that platform is in no job, only
-# in the map's list of those (CI where Bazel judges, PR 3, 2026-12-10). Repack: tools/ci/repack.sh.
+# fails too (the total query). Repack: tools/ci/repack.sh.
 _LANES = [
     "core",
     "checks",
@@ -51,16 +50,6 @@ _LANES = [
 genquery(
     name = "lanes_total",
     expression = "tests(//gates:lanes)",
-    scope = ["//gates:lanes"],
-)
-
-# THE LANE TESTS THAT CAN BE INCOMPATIBLE WITH A PLATFORM (CI where Bazel judges, PR 3, 2026-12-10): a
-# target_compatible_with in the test or in anything it depends on (repack.sh asks Bazel about these, by the same query).
-# A map leaves out the ones Bazel finds incompatible with its platform, and each it leaves out must still be one of
-# these: a constraint taken off since the repack fails the test, never a test silently left out of a platform.
-genquery(
-    name = "constrained",
-    expression = "tests(//gates:lanes) intersect rdeps(tests(//gates:lanes), attr(target_compatible_with, '//', deps(tests(//gates:lanes))))",
     scope = ["//gates:lanes"],
 )
 
@@ -93,12 +82,6 @@ genquery(
     scope = ["//gates:nightly_extra"],
 )
 
-genquery(
-    name = "nightly_constrained",
-    expression = "tests(//gates:nightly_extra) intersect rdeps(tests(//gates:nightly_extra), attr(target_compatible_with, '//', deps(tests(//gates:nightly_extra))))",
-    scope = ["//gates:nightly_extra"],
-)
-
 [genquery(
     name = "nightly_reads_%s" % job,
     expression = "tests(//gates:nightly_extra) intersect rdeps(tests(//gates:nightly_extra), set(%s))" % " ".join(pieces),
@@ -112,20 +95,17 @@ py_test(
     args = ["$(rootpath :lanes_total)"] + ["%s=$(rootpath :lane_%s)" % (lane, lane) for lane in _LANES] +
            ["reads:%s=$(rootpath :reads_%s)" % (job, job) for job in STAGE_PIECES] +
            ["piece:%s=%s" % (job, ",".join(pieces)) for job, pieces in STAGE_PIECES.items()] +
-           ["constrained:tests=$(rootpath :constrained)"] +
            ["nightly-$(rootpath :nightly_total)"] +
            ["nightly-%s=$(rootpath :nightly_lane_%s)" % (lane, lane) for lane in _NIGHTLY_LANES] +
            ["nightly-reads:%s=$(rootpath :nightly_reads_%s)" % (job, job) for job in STAGE_PIECES] +
-           ["nightly-piece:%s=%s" % (job, ",".join(pieces)) for job, pieces in STAGE_PIECES.items()] +
-           ["nightly-constrained:tests=$(rootpath :nightly_constrained)"],
+           ["nightly-piece:%s=%s" % (job, ",".join(pieces)) for job, pieces in STAGE_PIECES.items()],
     data = [
         "builds.json",
         "shards.json",
-        ":constrained",
         ":lanes_total",
     ] + glob(["shards-*.json"]) + [
     ] + [":lane_%s" % lane for lane in _LANES] + [":reads_%s" % job for job in STAGE_PIECES] +
-           [":nightly_constrained", ":nightly_total"] + [":nightly_lane_%s" % lane for lane in _NIGHTLY_LANES] +
+           [":nightly_total"] + [":nightly_lane_%s" % lane for lane in _NIGHTLY_LANES] +
            [":nightly_reads_%s" % job for job in STAGE_PIECES],
     main = "shards_test.py",
     deps = [":shards_lib"],

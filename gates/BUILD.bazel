@@ -4,10 +4,10 @@
 # (`bazel test //gates:local`). A lane's members are listed here and nowhere else. `lanes` is every lane; CI's product
 # job holds that every test in the repository is in some lane or in `heavy` (`bazel query 'tests(//...) except
 # tests(//gates:lanes) except tests(//gates:heavy)'` is empty: a query's //... includes manual targets). A test that
-# cannot run on a platform, or runs on one alone, says so itself (target_compatible_with) and its suite skips it
-# elsewhere: the browser harnesses and the workflows' guard run on Linux x86-64 alone (//tools/platforms:defs.bzl's
-# LINUX_X86_64_ONLY; CI where Bazel judges, PR 3, 2026-12-10, replacing CI's tag `ci-linux-only`), and each platform's
-# shard map holds only the tests Bazel runs there (tools/ci/repack.sh). The heavy, manual tests are `heavy`, for a
+# cannot run on a platform, or runs on one alone, says so itself (target_compatible_with), and Bazel skips it
+# elsewhere, in a suite or named in a shard: the browser harnesses and the workflows' guard run on Linux x86-64 alone
+# (//tools/platforms:defs.bzl's LINUX_X86_64_ONLY; CI where Bazel judges, PR 3, 2026-12-10, replacing CI's tag
+# `ci-linux-only`). The heavy, manual tests are `heavy`, for a
 # scheduled run, never per push. No PRs: a landing is an audit,
 # the local gate, one full CI run on its branch, and a push of that commit to main
 # (docs/build-inventory/program/START_HERE.md §4).
@@ -415,8 +415,9 @@ test_suite(
         "//python:ts_builder_test",
         # the wheel as a developer installs it: a fresh environment, offline, nothing from the repository
         "//python:wheel_test",
-        # the server as `bazel run` starts it takes an argument holding '&' and a space intact (U-6; a test since
-        # 2026-12-10, the warehouse job's `bazel run` and grep until then)
+        # :serve's executable is the server itself and, started with no shell, receives an argument holding '&' and a
+        # space intact (U-6; a test since 2026-12-10, the warehouse job's `bazel run` and grep until then: `bazel run`'s
+        # own passing of arguments is no longer checked)
         "//warehouse:launch_test",
         "//warehouse:postgres_live",
         "//warehouse:postgres_live_native",
