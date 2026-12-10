@@ -273,4 +273,32 @@ class EmbeddedKeyUnderViewTest {
                 missing.contains("The column 'NOPE' can't be found in the table 'T'"), missing);
     }
 
+    /** An embedded key inherits no database, as legend-pure reads it (parsed with none, RelationalGraphBuilder.java:364;
+     *  read with no default, DatabaseProcessor.java:471-474): a key written without [db] is refused in legend-pure's
+     *  words, on a set rooted on the view (main refused it "is read under view") and on one rooted on the table (main
+     *  answered it), and a join its database lacks is refused in legend-pure's words (main: "is read under view").
+     *  legend-engine refuses all three too, in its own words ("Can't resolve from 'null' path", "Can't find join").
+     *  The user's rulings of 2026-12-10 on #198: "yes". */
+    @Test
+    void anEmbeddedKeyWithNoDatabaseOrAMissingJoinIsRefusedInLegendPuresWords() {
+        String noDb = "The system can't figure out which database to use.";
+        String onView = refusal(DIRECT.replace("[v::db]T.FID", "T.FID"), "v::P", "v::r");
+        String onTable = refusal(DIRECT.replace("[v::db]T.FID", "T.FID")
+                .replace("~mainTable [v::db]V", "~mainTable [v::db]T").replace("[v::db]V.", "[v::db]T."), "v::P", "v::r");
+        String join = refusal(DIRECT.replace("[v::db]T.FID", "[v::db]@NOJOIN | T.FID"), "v::P", "v::r");
+        org.junit.jupiter.api.Assertions.assertAll(
+                () -> org.junit.jupiter.api.Assertions.assertTrue(onView.contains(noDb), onView),
+                () -> org.junit.jupiter.api.Assertions.assertTrue(onTable.contains(noDb), onTable),
+                () -> org.junit.jupiter.api.Assertions.assertTrue(
+                        join.contains("The join 'NOJOIN' has not been found in the database 'db'"), join));
+    }
+
+    /** A key naming a database the model lacks is refused as the store legend-engine names (PureModel.java:1241,
+     *  lite's MISSING_STORE; the user's ruling of 2026-12-10 on #198, "yes"): main answered it. */
+    @Test
+    void anEmbeddedKeyNamingAMissingDatabaseIsRefusedAsAMissingStore() {
+        String e = refusal(DIRECT.replace("[v::db]T.FID", "[v::nodb]T.FID"), "v::P", "v::r");
+        org.junit.jupiter.api.Assertions.assertTrue(e.contains("The store 'v::nodb' can't be found."), e);
+    }
+
 }

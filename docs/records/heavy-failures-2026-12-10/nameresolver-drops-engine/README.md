@@ -60,17 +60,27 @@ legend-engine does.
     is exact); and, on a view-rooted set, the view's own undeclared column, a missing column of a table the view
     does not read, or a carried column matched only by case (main's frame matched those ignoring case or passed
     them through).
-  - **Away from both upstreams: refused on main, answers now.** On a view-rooted set, an embedded key with NO
-    database (`~primaryKey(T.FID)`), or one through a join that does not exist (`[db]@NOJOIN | T.FID`), naming a
-    column of a table the view reads but does not carry. Main refused it "is read under view". Now the key is kept
-    as declared, its column check reads a database-less key in the main table's database, and it does not look the
-    join up.
-    - legend-pure refuses both: "The system can't figure out which database to use." (`DatabaseProcessor.java:494`;
-      `RelationalOperationElementProcessor.java:192`) and "The join 'J' has not been found in the database 'D'"
-      (`:263`). legend-engine refuses both too.
-    - No input reaches it. **Brought to the user.** Refusing both in legend-pure's words removes the move. It also
-      moves a TABLE-rooted database-less key from answered to refused, toward both upstreams. And it adds upstream
-      text that `CompatSpellingGuardTest` freezes, which needs a ruled row.
+  - **The user's rulings of 2026-12-10 on #198** ("yes" to both, relayed by the orchestrator):
+    - **An embedded key inherits no database, as legend-pure reads it** (parsed with none, `RelationalGraphBuilder
+      .java:364`; read with no default, `DatabaseProcessor.java:471-474`). A key written without `[db]` is refused in
+      legend-pure's words, "The system can't figure out which database to use." (`DatabaseProcessor.java:495`;
+      `CompileKind.NO_DATABASE_FOR_ALIAS`). A join its database lacks is refused, "The join 'J' has not been found in
+      the database 'D'" (`RelationalOperationElementProcessor.java:263`; `CompileKind.MISSING_STORE_JOIN`).
+      legend-engine refuses both in its own words ("Can't resolve from 'null' path", `PureModel.java:367`; "Can't find
+      join 'NOJOIN' in database 'db'", `HelperRelationalBuilder.java:190`), run through //tools/engine-runner.
+      - On a view-rooted set, main refused both keys "is read under view": refused now, for the right reason.
+      - **On a table-rooted set, main ANSWERED a database-less key: refused now (a move, toward both upstreams).**
+      - The two sentences are new upstream text in the catalog: `CompatSpellingGuardTest` lists them and pins each
+        at 1 (RULED), and `TerminalRowsFrozenTest` freezes both rows, on the user's word.
+    - **A key naming a database the model lacks** is refused as the store legend-engine names, "The store 'X' can't
+      be found." (`PureModel.java:1241`, lite's existing `MISSING_STORE`; no new literal). legend-pure says "X has not
+      been defined!".
+  - Every refusal above is raised while the model is built (phase MODEL), before any edition is read, so every
+    edition and every door reaches it, in the same catalog sentence. On main, the view-rooted refusals came at
+    query time (a `MappingResolutionException`); now the model's compile fails.
+  - **Still open, the user's to rule:** the `extends` shape (an extending set naming its own `~mainTable`, rows 14-16
+    of the table sent 2026-12-10). It stays as #198 has it: every edition answers, as legend-engine does; legend-pure
+    refuses it (`RelationalInstanceSetImplementationProcessor.java:140`).
 - **Brought to the user, not changed:**
   - An `Otherwise` block's key is dropped when the model is read (`MappingFromProtocol.java:695-708`), and an
     embedded block nested inside an `Otherwise` block is not visited, so neither is checked; both upstreams check them.

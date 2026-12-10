@@ -99,6 +99,13 @@ public enum CompileKind implements ErrorCode {
      *  (legend-pure's DatabaseProcessor.findTableForAlias, checked before the table; the BE audit 3's S1, 2026-11-21:
      *  until then the table's sentence). */
     MISSING_STORE_SCHEMA("The schema '%1$s' can't be found in the database '%2$s'", Raised.COMPILING),
+    /** A column an embedded {@code ~primaryKey} names with no database written beside it: an embedded key inherits none
+     *  (legend-pure's DatabaseProcessor.java:495; the user's ruling of 2026-12-10 on #198, "yes": refused in
+     *  legend-pure's words). */
+    NO_DATABASE_FOR_ALIAS("The system can't figure out which database to use.", Raised.COMPILING),
+    /** A join an embedded {@code ~primaryKey} navigates that its database does not have: the join, the database's name
+     *  (legend-pure's RelationalOperationElementProcessor.java:263; the user's ruling of 2026-12-10 on #198, "yes"). */
+    MISSING_STORE_JOIN("The join '%1$s' has not been found in the database '%2$s'", Raised.COMPILING),
     /** A Data element's table of no rows, not even a header: the element, the table (lite's own words: a project's
      *  data, no upstream sentence; stage B's BE, 2026-11-21: until then the plan carried the sentence). */
     DATA_TABLE_EMPTY("the Data element %1$s fills %2$s with no rows, not even a header", Raised.COMPILING),

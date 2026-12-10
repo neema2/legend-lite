@@ -73,6 +73,10 @@ class CompatSpellingGuardTest {
             // kinds (CompileKind.DUPLICATE_ELEMENT ... MISSING_STORE_TABLE) and worded at the edge; listed with no row
             "Duplicated class mappings", "Duplicated mapping include", "Duplicated element", "Found duplicated ",
             "can't be found", "Default values are supported only",
+            // legend-pure's embedded-key sentences (2026-12-10, #198: the user's ruling, "yes": refuse a database-less
+            // key and a missing join in legend-pure's words; raised as CompileKind.NO_DATABASE_FOR_ALIAS and
+            // MISSING_STORE_JOIN)
+            "can't figure out which database to use", "has not been found in the database",
             // legend-pure's match failure (W7 of docs/records/d-plan-2026-11-16.md, 2026-11-16: raised as a kind,
             // MATCH_FAILURE, its sentence the edge's); its collection offset sentence is listed with K1 above (the P2
             // checkpoint audit's S6, 2026-11-16: it was listed twice)
@@ -173,6 +177,10 @@ class CompatSpellingGuardTest {
             // (3 -> 4, 2026-11-21, the BE audit 3's S1: legend-pure's missing schema, checked before the table; for the
             // user's word)
             "error/CompileKind.java | can't be found | 4 | RULED",
+            // (added 2026-12-10, #198: legend-pure's embedded-key sentences, the user's ruling "yes": refuse a
+            // database-less key and a missing join in legend-pure's words)
+            "error/CompileKind.java | can't figure out which database to use | 1 | RULED",
+            "error/CompileKind.java | has not been found in the database | 1 | RULED",
             "error/CompileKind.java | trying to get an element at offset | 1 | RULED",
             "error/CompileKind.java | variables count ( | 1 | RULED",
             // the run-time kinds' sentences, the same ruling: upstream's in error/ErrorKind.java, a raise's sentence

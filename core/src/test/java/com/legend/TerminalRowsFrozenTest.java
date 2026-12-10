@@ -62,6 +62,10 @@ class TerminalRowsFrozenTest {
             Map.entry("error/CompileKind.java | arguments count ( | 1 | RULED", ONE_CATALOG),
             // (3 -> 4, 2026-11-21, the BE audit 3's S1: MISSING_STORE_SCHEMA; for the user's word)
             Map.entry("error/CompileKind.java | can't be found | 4 | RULED", ONE_CATALOG),
+            // (added 2026-12-10, #198: the user's ruling "yes", refuse a database-less embedded key and a missing join
+            // in legend-pure's words, DatabaseProcessor.java:495 and RelationalOperationElementProcessor.java:263)
+            Map.entry("error/CompileKind.java | can't figure out which database to use | 1 | RULED", ONE_CATALOG),
+            Map.entry("error/CompileKind.java | has not been found in the database | 1 | RULED", ONE_CATALOG),
             Map.entry("error/CompileKind.java | trying to get an element at offset | 1 | RULED", ONE_CATALOG),
             Map.entry("error/CompileKind.java | variables count ( | 1 | RULED", ONE_CATALOG),
             Map.entry("error/ErrorKind.java | Cannot cast a collection of size | 2 | RULED", ONE_CATALOG),
