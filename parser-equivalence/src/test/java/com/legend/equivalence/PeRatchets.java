@@ -40,7 +40,11 @@ public final class PeRatchets {
             "own_corpus.matched split by test file (2026-12-09, the contribution-friction fixes; the user, of a loose"
                     + " floor in its place: \"I really don't like the loosening of the guard\"): own_corpus.matched:<file>"
                     + " and own_corpus.rejected:<file>, each exact, one line a file with a blank line between, so two"
-                    + " changes to different test files rarely meet; a bad move needs a dated line here naming the file");
+                    + " changes to different test files rarely meet; a bad move needs a dated line here naming the file",
+            "own_corpus.rejected:src/test/java/com/legend/platform/ComparisonProvenanceTest.java 0 -> 1 (2026-12-10,"
+                    + " heavy failures A1's follow-up): its model of functions generic over relations, lite's own grammar"
+                    + " (legend-engine refuses a function's type parameters; S112), declared an extension host"
+                    + " (OwnDialectCensusTest); the file's other 7 elements still match");
 
     public static void main(String[] args) throws Exception {
         if (args.length != 1) {

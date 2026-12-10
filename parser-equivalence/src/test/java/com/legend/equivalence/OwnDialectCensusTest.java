@@ -95,7 +95,11 @@ class OwnDialectCensusTest {
                     // the one-edition proof, 2026-12-02 (proof only, not for landing; the user's standing word of
                     // 2026-11-24, "parser bumps are always okay"): a library's code of another edition called from a
                     // query, each model a function generic over relations, the S112 extension above
-                    "EditionMixingTest.java");
+                    "EditionMixingTest.java",
+                    // a comparison's provenance in a body typed into its call, 2026-12-10 (heavy failures A1's follow-up,
+                    // the S112 extension above; the user's standing word of 2026-11-24, "parser bumps are always okay"):
+                    // one model of functions generic over relations, kept apart from the file's other models
+                    "ComparisonProvenanceTest.java");
 
     /** F3.7 per-host accounting, both directions EXACT: membership alone
      *  gave a 3,483-line file unbounded excuse capacity (audit §7.5). A
@@ -119,6 +123,9 @@ class OwnDialectCensusTest {
                     // 0 -> 3 (2026-12-02, the one-edition proof, proof only, with the host's declaration above): its
                     // three models of a library generic over relations (OwnCorpusConformanceTest's generics 14 -> 17)
                     java.util.Map.entry("EditionMixingTest.java", 3),
+                    // 0 -> 1 (2026-12-10, heavy failures A1's follow-up, with the host's declaration above): its model of
+                    // functions generic over relations (OwnCorpusConformanceTest's generics 17 -> 18)
+                    java.util.Map.entry("ComparisonProvenanceTest.java", 1),
                     // 0 -> 1 each (2026-11-26, REVIEWED, with the hosts' declaration above): one model apiece
                     java.util.Map.entry("CrossTypeComparisonsTest.java", 1),
                     java.util.Map.entry("CrossTypeRuleTest.java", 1),

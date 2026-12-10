@@ -2996,6 +2996,39 @@ final class ArchitectureTest {
                     + " TypedNativeCall.written");
 
     /**
+     * A comparison's provenance ({@code TypedNativeCall.bodyOf}, heavy failures A1's option c2, 2026-12-10) is asked one
+     * question, {@code TypedNativeCall.theQuerysOwn()}: no main class reads the field itself, but the call (its rebuilds
+     * carry it) and the two rebuilds that carry it before the mark ({@code LiteCrossTypeRule.byValueThenType},
+     * {@code Typer.doorsOwn}). Run again over the system's jars (GENERIC_ARCHITECTURE_RULES).
+     */
+    @Test
+    void aComparisonsProvenanceIsAskedOneQuestion() {
+        PROVENANCE_ASKED_ONE_QUESTION.check(CORE_AND_EDGE_CLASSES);
+    }
+
+    /** {@link #aComparisonsProvenanceIsAskedOneQuestion} fails on a class that reads {@code bodyOf} itself
+     *  ({@code PlantedProvenanceReader}, planted for this alone). */
+    @Test
+    void theProvenanceRuleBitesAPlantedReader() {
+        bites(PROVENANCE_ASKED_ONE_QUESTION, PlantedProvenanceReader.class);
+    }
+
+    /** The rule of {@link #aComparisonsProvenanceIsAskedOneQuestion}. */
+    static final com.tngtech.archunit.lang.ArchRule PROVENANCE_ASKED_ONE_QUESTION = noClasses()
+            .that().resideInAPackage("com.legend..")
+            .and().doNotHaveFullyQualifiedName("com.legend.compiler.spec.typed.TypedNativeCall")
+            .should().accessTargetWhere(reachesCodeUnitWhere("a comparison's provenance (TypedNativeCall.bodyOf)",
+                    a -> a.getTargetOwner().getFullName().equals("com.legend.compiler.spec.typed.TypedNativeCall")
+                            && a.getName().equals("bodyOf")
+                            && !(a.getOrigin().getOwner().getFullName().equals("com.legend.compiler.spec.LiteCrossTypeRule")
+                                    && a.getOrigin().getName().equals("byValueThenType"))
+                            && !(a.getOrigin().getOwner().getFullName().equals("com.legend.compiler.spec.Typer")
+                                    && a.getOrigin().getName().equals("doorsOwn")
+                                    && a.getOrigin().getRawParameterTypes().size() == 2)))
+            .as("A comparison's provenance is asked one question, TypedNativeCall.theQuerysOwn(): no main class but the"
+                    + " call and the two pre-mark rebuilds that carry it reads TypedNativeCall.bodyOf");
+
+    /**
      * <strong>P2, one constructor (docs/DATA_IN_THE_PLAN_2026_11_09.md 6; turned on 2026-11-09 after the M1 tenets
      * audit's finding 3).</strong> A plan's {@code ExecutionPlan.Load} is made by {@code planner.LoadPlanner} alone, with
      * its one identity scheme; the plan's JSON reader rebuilds what a writer wrote. (Until L4a, 2026-11-09,

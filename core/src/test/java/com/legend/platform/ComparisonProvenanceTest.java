@@ -33,9 +33,18 @@ class ComparisonProvenanceTest {
             function x::same(a: Number[1], b: Number[1]): Boolean[1] { $a == $b }
             """;
 
+    /** Functions over relations, two generic: lite's own grammar (legend-engine's grammar refuses a function's type
+     *  parameters, so the parser-equivalence oracle rejects this block, kept apart from {@link #MODEL} so the rest still
+     *  matches). */
+    private static final String GENERIC = """
+            function x::twos<T>(r: Relation<T>[1]): Relation<T>[1] { $r->filter(x | $x.n == 2) }
+            function x::keep<T>(r: Relation<T>[1], f: Function<{T[1]->Boolean[1]}>[1]): Relation<T>[1] { $r->filter($f) }
+            function x::outer(r: meta::pure::metamodel::relation::Relation<(n:Integer)>[1]): meta::pure::metamodel::relation::Relation<(n:Integer)>[1] { $r->x::keep(x | $x.n == 2) }
+            """;
+
     /** The comparison calls ({@code ==}) in {@code query}'s body (a parameter's sides: no fold reads them) once every function it calls stands in it. */
     private static List<TypedNativeCall> comparisons(String query) {
-        var ctx = Compiler.buildModel(com.legend.testing.Platform.model(MODEL));
+        var ctx = Compiler.buildModel(com.legend.testing.Platform.model(MODEL + GENERIC));
         var specs = new SpecCompiler(ctx);
         List<TypedSpec> body = specs.typeQueryBodyMarked(
                 com.legend.compiler.NameResolver.resolveQuery(com.legend.testing.Platform.spec(query)));
@@ -128,5 +137,45 @@ class ComparisonProvenanceTest {
         assertNotNull(c.pos(), "a body's comparison keeps its position past phase H");
         assertEquals("m::isThirty", c.bodyOf());
         assertFalse(c.theQuerysOwn());
+    }
+
+    @Test
+    @DisplayName("a comparison in a body typed into its call over the caller's columns (a generic body) names that function")
+    void aGenericBodysComparisonNamesItsFunction() {
+        // x::twos is generic over the relation: its body is typed into the call, over the caller's own columns
+        // (Typer.Compared.GENERIC_BODY, Overloads), as x::twos's code
+        String q = "|#TDS\nn\n1\n2\n#->x::twos()";
+        List<TypedNativeCall> found = comparisons(q);
+        assertEquals(1, found.size(), q + ": " + found);
+        assertNotNull(found.get(0).pos(), q);
+        assertEquals("x::twos", found.get(0).bodyOf(), q);
+    }
+
+    @Test
+    @DisplayName("a lambda a function's body hands a generic function is that body's code: its comparison names the body's"
+            + " function, not the generic one")
+    void aBodysLambdaInAGenericFunctionNamesTheBody() {
+        // x::outer's lambda is met again where x::keep's body is typed into its call (Typer.callerLambdas): its author
+        // is x::outer, so its comparison is x::outer's
+        String q = "|#TDS\nn\n1\n2\n#->x::outer()";
+        List<TypedNativeCall> found = comparisons(q);
+        assertEquals(1, found.size(), q + ": " + found);
+        assertNotNull(found.get(0).pos(), q);
+        assertEquals("x::outer", found.get(0).bodyOf(), q);
+    }
+
+    @Test
+    @DisplayName("each of TypedNativeCall's rebuilds keeps its provenance: with, withChildren, calling, asWritten, withInfo")
+    void everyRebuildCarriesTheProvenance() {
+        // TypedSpecChildrenTest's equals ignores bodyOf (as it ignores pos), so each rebuild is read here
+        TypedNativeCall c = comparisons("{n: Integer[1]|x::isOne($n)}").get(0);
+        assertEquals("x::isOne", c.bodyOf());
+        assertEquals("x::isOne", c.with(c.args(), c.info(), c.pos()).bodyOf(), "with");
+        assertEquals("x::isOne", ((TypedNativeCall) c.withChildren(c.args())).bodyOf(), "withChildren");
+        assertEquals("x::isOne", c.calling(c.callee()).bodyOf(), "calling");
+        assertEquals("x::isOne", ((TypedNativeCall) c.withInfo(c.info())).bodyOf(), "withInfo");
+        TypedNativeCall swapped = new TypedNativeCall(c.callee(), c.args(), c.info(), c.pos(),
+                new TypedNativeCall.Written(c.callee(), c.args().size()), c.bodyOf());
+        assertEquals("x::isOne", swapped.asWritten().bodyOf(), "asWritten");
     }
 }
