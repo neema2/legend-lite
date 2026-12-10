@@ -32,8 +32,8 @@ costly.
 
 An agent marks its own PR ready and merges it when: (1) `gates green` holds through the merge queue; (2) an independent
 audit at the PR's tier passed for the exact head commit, its record line on the PR; (3) its design is signed off, or
-the auditor confirmed it needs none; (4) no escalation is open. Someone else's PR lands on the user's approving review.
-Agents never approve a PR. A direct push to `main` is on the user's word alone (`pushing-to-main.md`).
+the auditor confirmed it needs none; (4) no escalation is open. Someone else's PR needs the same four and the user's
+approving review of its head. Agents never approve a PR. A direct push to `main` is on the user's word alone (`pushing-to-main.md`).
 
 ## 4. Audits sized by risk
 

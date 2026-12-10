@@ -318,8 +318,8 @@ text: [pushing to main](docs/decisions/pushing-to-main.md).
   own design. A PR adding or amending a design or a ruling lands on the user's word.
 - **An agent merges its own PR when:** `gates green` holds through the merge queue; an independent audit at the PR's
   tier passed for the exact head commit (its record line on the PR); its design is signed off, or the auditor
-  confirmed it needs none; and no escalation is open. Someone else's PR lands on the user's approving review; agents
-  never approve a PR. A landing of more than one change always goes through a PR; its CI is Linux, and the nightly
+  confirmed it needs none; and no escalation is open. Someone else's PR needs the same and the user's approving review
+  of its head; agents never approve a PR. A landing of more than one change always goes through a PR; its CI is Linux, and the nightly
   checks the other platforms.
 - **Until the enforcing PR and the user's switches** (the merge flow's section 6: a checks ruleset nobody bypasses,
   today's ruleset kept for the approval), every merge bypasses the ruleset: the merging agent checks the conditions by
