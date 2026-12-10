@@ -339,6 +339,8 @@ own_corpus.matched:src/test/java/com/legend/normalizer/AssociationSetIdTest.java
 
 own_corpus.matched:src/test/java/com/legend/normalizer/AssociationViewJoinTest.java	7
 
+own_corpus.matched:src/test/java/com/legend/normalizer/EmbeddedKeyUnderViewTest.java	39
+
 own_corpus.matched:src/test/java/com/legend/normalizer/IncludeRulesTest.java	29
 
 own_corpus.matched:src/test/java/com/legend/normalizer/LegacyCleanSheetConvergenceTest.java	14

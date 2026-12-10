@@ -442,11 +442,14 @@ final class ViewRelation {
                 for (PropertyMapping s : em.propertyMappings()) {
                     subs.add(pmThroughFrame(s, view, viewName, md));
                 }
-                List<RelationalOperation> epk = new ArrayList<>(em.primaryKey().size());
-                for (RelationalOperation k : em.primaryKey()) {
-                    epk.add(frameRewrite(k, view, viewName, md));
-                }
-                yield new PropertyMapping.Embedded(em.propertyName(), subs, epk);
+                // its ~primaryKey kept AS DECLARED, not rewritten through the frame: the frame rewrites what a
+                // query reads under it, and no query reads an embedded block's key (its sub-mappings are the
+                // object; nothing in the normalizer, resolver or lowering evaluates the key). Rewriting it applied
+                // the frame's "read under view" refusal to a column nobody reads, so a view not carrying the key's
+                // column refused the whole set, where legend-engine answers and legend-pure compiles (legend-pure
+                // checks an embedded key's columns only to exist on the relation they name:
+                // DatabaseProcessor.java:488-537; no ViewProcessing rule; the embedded key under view, 2026-12-10).
+                yield new PropertyMapping.Embedded(em.propertyName(), subs, em.primaryKey());
             }
             // joins depart from the view by name (their conditions are
             // translated against the frame row at emission); the other

@@ -1,0 +1,237 @@
+package com.legend.normalizer;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+/**
+ * AN EMBEDDED KEY UNDER A VIEW (2026-12-10, the user's ruling: "Check engine and pure both to make sure both consistent
+ * then yes fix lite with a PR first then 195"). A set rooted on a view whose embedded block's {@code ~primaryKey} names a
+ * column of the view's table that the view does not carry ANSWERS, as legend-engine answers it (run through
+ * //tools/engine-runner) and as legend-pure compiles it (an embedded key's columns are checked only to exist on the
+ * relation they name). Lite refused the whole set "is read under view": the frame rewrote the key, which no query
+ * reads. The models are docs/records/heavy-failures-2026-12-10/nameresolver-drops-engine/'s, with a DuckDB connection.
+ */
+class EmbeddedKeyUnderViewTest {
+
+    private static final String DIRECT = """
+            ###Pure
+            Class v::Firm { name: String[1]; }
+            Class v::P { id: Integer[1]; firm: v::Firm[1]; }
+            Class v::Q extends v::P { }
+
+            ###Relational
+            Database v::db ( Table T (ID INTEGER PRIMARY KEY, FNAME VARCHAR(20), FID INTEGER)
+                             View V ( ID: T.ID PRIMARY KEY, FNAME: T.FNAME ) )
+
+            ###Mapping
+            Mapping v::m
+            (
+               *v::P[direct]: Relational
+               {
+                  ~mainTable [v::db]V
+                  id: [v::db]V.ID,
+                  firm
+                  (
+                     ~primaryKey ( [v::db]T.FID )
+                     name: [v::db]V.FNAME
+                  )
+               }
+            )
+
+            ###Connection
+            RelationalDatabaseConnection v::c { store: v::db; type: DuckDB; specification: DuckDB { }; auth: Test; }
+
+            ###Runtime
+            Runtime v::r { mappings: [ v::m ]; connections: [ v::db: [ env: v::c ] ]; }
+            """;
+
+    private static final String CARRIED = """
+            ###Pure
+            Class v::Firm { name: String[1]; }
+            Class v::P { id: Integer[1]; firm: v::Firm[1]; }
+            Class v::Q extends v::P { }
+
+            ###Relational
+            Database v::db ( Table T (ID INTEGER PRIMARY KEY, FNAME VARCHAR(20), FID INTEGER)
+                             View V ( ID: T.ID PRIMARY KEY, FNAME: T.FNAME, FID: T.FID ) )
+
+            ###Mapping
+            Mapping v::m
+            (
+               *v::P[direct]: Relational
+               {
+                  ~mainTable [v::db]V
+                  id: [v::db]V.ID,
+                  firm
+                  (
+                     ~primaryKey ( [v::db]T.FID )
+                     name: [v::db]V.FNAME
+                  )
+               }
+            )
+
+            ###Connection
+            RelationalDatabaseConnection v::c { store: v::db; type: DuckDB; specification: DuckDB { }; auth: Test; }
+
+            ###Runtime
+            Runtime v::r { mappings: [ v::m ]; connections: [ v::db: [ env: v::c ] ]; }
+            """;
+
+    private static final String PLAIN = """
+            ###Pure
+            Class v::Firm { name: String[1]; }
+            Class v::P { id: Integer[1]; firm: v::Firm[1]; }
+            Class v::Q extends v::P { }
+
+            ###Relational
+            Database v::db ( Table T (ID INTEGER PRIMARY KEY, FNAME VARCHAR(20), FID INTEGER)
+                             View V ( ID: T.ID PRIMARY KEY, FNAME: T.FNAME ) )
+
+            ###Mapping
+            Mapping v::m
+            (
+               *v::P[parent]: Relational
+               {
+                  ~mainTable [v::db]T
+                  id: [v::db]T.ID,
+                  firm
+                  (
+                     ~primaryKey ( [v::db]T.FID )
+                     name: [v::db]T.FNAME
+                  )
+               }
+               *v::Q[child] extends [parent]: Relational
+               {
+                  ~mainTable [v::db]V
+                  id: [v::db]V.ID
+               }
+            )
+
+            ###Connection
+            RelationalDatabaseConnection v::c { store: v::db; type: DuckDB; specification: DuckDB { }; auth: Test; }
+
+            ###Runtime
+            Runtime v::r { mappings: [ v::m ]; connections: [ v::db: [ env: v::c ] ]; }
+            """;
+
+    private static final String SUBST = """
+            ###Pure
+            Class v::Firm { name: String[1]; }
+            Class v::P { id: Integer[1]; firm: v::Firm[1]; }
+            Class v::Q extends v::P { }
+
+            ###Relational
+            Database v::db1 ( Table T (ID INTEGER PRIMARY KEY, FNAME VARCHAR(20), FID INTEGER) )
+            Database v::db2 ( Table T (ID INTEGER PRIMARY KEY, FNAME VARCHAR(20), FID INTEGER)
+                              View V ( ID: T.ID PRIMARY KEY, FNAME: T.FNAME ) )
+
+            ###Mapping
+            Mapping v::m1
+            (
+               *v::P[parent]: Relational
+               {
+                  ~mainTable [v::db1]T
+                  id: [v::db1]T.ID,
+                  firm
+                  (
+                     ~primaryKey ( [v::db1]T.FID )
+                     name: [v::db1]T.FNAME
+                  )
+               }
+            )
+            Mapping v::m2
+            (
+               include v::m1[v::db1->v::db2]
+               *v::Q[child] extends [parent]: Relational
+               {
+                  ~mainTable [v::db2]V
+                  id: [v::db2]V.ID
+               }
+            )
+
+            ###Connection
+            RelationalDatabaseConnection v::c2 { store: v::db2; type: DuckDB; specification: DuckDB { }; auth: Test; }
+
+            ###Runtime
+            Runtime v::r2 { mappings: [ v::m2 ]; connections: [ v::db2: [ env: v::c2 ] ]; }
+            """;
+
+    private static final String SUBST_INCL = """
+            ###Pure
+            Class v::Firm { name: String[1]; }
+            Class v::P { id: Integer[1]; firm: v::Firm[1]; }
+            Class v::Q extends v::P { }
+
+            ###Relational
+            Database v::db1 ( Table T (ID INTEGER PRIMARY KEY, FNAME VARCHAR(20), FID INTEGER) )
+            Database v::db2 ( include v::db1
+                              View V ( ID: T.ID PRIMARY KEY, FNAME: T.FNAME ) )
+
+            ###Mapping
+            Mapping v::m1
+            (
+               *v::P[parent]: Relational
+               {
+                  ~mainTable [v::db1]T
+                  id: [v::db1]T.ID,
+                  firm
+                  (
+                     ~primaryKey ( [v::db1]T.FID )
+                     name: [v::db1]T.FNAME
+                  )
+               }
+            )
+            Mapping v::m2
+            (
+               include v::m1[v::db1->v::db2]
+               *v::Q[child] extends [parent]: Relational
+               {
+                  ~mainTable [v::db2]V
+                  id: [v::db2]V.ID
+               }
+            )
+
+            ###Connection
+            RelationalDatabaseConnection v::c2 { store: v::db2; type: DuckDB; specification: DuckDB { }; auth: Test; }
+
+            ###Runtime
+            Runtime v::r2 { mappings: [ v::m2 ]; connections: [ v::db2: [ env: v::c2 ] ]; }
+            """;
+
+    private static List<String> answer(String model, String cls, String runtime) throws Exception {
+        try (java.sql.Connection c = com.legend.testbackend.TestBackends.platform().open()) {
+            try (java.sql.Statement st = c.createStatement()) {
+                st.execute("CREATE TABLE T (ID INTEGER, FNAME VARCHAR, FID INTEGER)");
+                st.execute("INSERT INTO T VALUES (1, 'Acme', 10)");
+            }
+            var r = com.legend.testing.Lean.run(model,
+                    "|" + cls + ".all()->project(~[id: p|$p.id, name: p|$p.firm.name])", runtime, c);
+            return r.rows().stream().map(row -> row.get(0) + "|" + row.get(1)).toList();
+        }
+    }
+
+    /** The set rooted on the view, its embedded key naming T.FID, which the view does not carry: refused before. */
+    @Test
+    void aViewsSetWhoseEmbeddedKeyTheViewDoesNotCarryAnswers() throws Exception {
+        assertEquals(List.of("1|Acme"), answer(DIRECT, "v::P", "v::r"));
+    }
+
+    /** A key the view does carry answers, as before. */
+    @Test
+    void aViewsSetWhoseEmbeddedKeyTheViewCarriesAnswers() throws Exception {
+        assertEquals(List.of("1|Acme"), answer(CARRIED, "v::P", "v::r"));
+    }
+
+    /** #195's three spellings (a child extending the parent, rooted on the view): each answers, as legend-engine's.
+     *  (legend-pure refuses a set that extends and names its own ~mainTable; that difference is the user's to rule,
+     *  2026-12-10, and is not changed here.) */
+    @Test
+    void anExtendingChildRootedOnTheViewAnswersOnEverySpelling() throws Exception {
+        assertEquals(List.of("1|Acme"), answer(PLAIN, "v::Q", "v::r"), "plain: refused before");
+        assertEquals(List.of("1|Acme"), answer(SUBST, "v::Q", "v::r2"), "through a substituted include");
+        assertEquals(List.of("1|Acme"), answer(SUBST_INCL, "v::Q", "v::r2"), "the substitute including the original");
+    }
+}
