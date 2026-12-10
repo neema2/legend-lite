@@ -766,9 +766,12 @@ _CLS_FILTER = re.compile(r"^\s*~filter\s*\[[\w:]+\]\s*(\w+)\s*$")
 # One hop of a ~filter chain with its join type, wherever the type is written: before the [db] pointer of a later hop,
 # or between the pointer and `@` of the leading one.
 _TYPED_HOP = re.compile(r"(?:\(\s*(\w+)\s*\)\s*)?(?:\[[\w:]+\]\s*)?(?:\(\s*(\w+)\s*\)\s*)?@(\w+)")
+# A later hop's join kind sits before its [db] pointer, or after it: never twice with no pointer between, where either
+# place could read the same `(KIND)` -- the ambiguity CodeQL found (2026-12-10, PR #204: a failing line of 28 hops took
+# 162 s); every ~filter line of the repository's .pure files reads the same either way (33 chains, none differing).
 _CLS_FILTER_CHAIN = re.compile(
     r"^\s*~filter\s*(?:\[[\w:]+\]\s*)?(?:\(\s*\w+\s*\)\s*)?"
-    r"((?:@\w+\s*(?:>\s*(?:\(\s*\w+\s*\)\s*)?(?:\[[\w:]+\]\s*)?(?:\(\s*\w+\s*\)\s*)?)?)+)"
+    r"((?:@\w+\s*(?:>\s*(?:\(\s*\w+\s*\)\s*)?(?:\[[\w:]+\]\s*(?:\(\s*\w+\s*\)\s*)?)?)?)+)"
     r"\|\s*(?:\[[\w:]+\]\s*)?(\w+)\s*$")
 # Stereotypes carry the temporal marker: `Class <<temporal.businesstemporal>> pkg::Name`
 # The trailing `\s*$` used to be unconditional, which meant `Class X extends Y` did not
