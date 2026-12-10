@@ -132,6 +132,16 @@ Java SQL lowering rule each), platform semantics (Java designed from the engine'
 the compiler, never ported to Java). The unroll never computes a value. The platform ships declarations and views over
 its own system tables, no other Pure bodies; residue is named, never ported.
 
+**The comment rule: a comment says what the code is now, never how it got there** `[CONVENTION]`
+([ruling](docs/decisions/comment-rule.md)). Code is written without comments by default. A comment is a contract (what
+a type or member promises a caller or an implementer in another package), a reason the code cannot show (a constraint,
+a database's behaviour, an invariant held elsewhere), or the name of the rule, ruling or register row that makes the
+code what it is. **Never in a comment:** a date; a person or a quote; a program, step, pull request, branch or commit;
+what the code was, where it moved, or a note where deleted code stood; a measurement; a restatement of the next line.
+History goes in the commit message and the records. The one exception is the dated note the guard-files rule requires
+on a pin. A change rewrites the comments of the members it edits, no wider; a wider clean-up is its own comments-only
+commit. *Test:* would it still be true, and still be needed, by a reader who knows nothing of how the code got here?
+
 ## The map
 
 **The authoritative spec** is `core/README.md`: folder layout, per-package contracts, open decisions. The layers'
