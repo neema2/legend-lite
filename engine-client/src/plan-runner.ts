@@ -303,7 +303,9 @@ interface Sql {
 // 60 since 2026-11-21 (stage B's BE, the one error model): a site carries no `where` (its facts are its operands), and
 // the raise kinds whose operand was prose are replaced by kinds whose operands are facts
 // 61 since 2026-11-25 (B2b S7a): no raise record carries words as data; CONSTRAINT_UNEVALUABLE went
-const PLAN_VERSION = 61;
+// 62 since 2026-12-10 (the heavy-failures program's C3): the typed SQL tree's listElements source (a list literal's
+// elements with their places); this runner reads a plan's statements, not its tree
+const PLAN_VERSION = 62;
 // the version a test's stand-in plan is written at (the doors' witnesses, engine-client/test/run-frame.test.ts); the
 // declaration above stays one line, as PlanVersionsAgreeTest reads it
 export { PLAN_VERSION };
