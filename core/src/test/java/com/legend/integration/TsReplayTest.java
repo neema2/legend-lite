@@ -176,6 +176,17 @@ class TsReplayTest {
                 }
                 ps.executeBatch();
             }
+            // PLANNER STATISTICS (heavy failures D1, 2026-12-10, docs/records/heavy-failures-2026-12-10/
+            // D1-root-cause.md): a table loaded and queried at once has none on Postgres until autovacuum's
+            // auto-analyze runs on its own clock, and the Sharpe-over-cash statements then plan a nested loop over
+            // ~1,300 x ~1,300 rows (38 to 120 s, past the lane's statement_timeout) where with statistics they plan
+            // a hash join (0.1 s). The loaded database answers with its statistics: the backend's statements after a
+            // load (TestBackend.afterLoad; the decision is the backend's, never a test's).
+            for (String after : backend.afterLoad(backend.dialect().storedName(t.name(), t.quoted()))) {
+                try (java.sql.Statement s = c.createStatement()) {
+                    s.execute(after);
+                }
+            }
         }
     }
 
