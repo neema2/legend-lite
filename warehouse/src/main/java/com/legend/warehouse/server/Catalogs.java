@@ -30,11 +30,13 @@ public final class Catalogs implements AutoCloseable {
     private static final Pattern NAME = Pattern.compile("[a-z][a-z0-9_]{0,62}");
 
     private final Path dataDir;
+    /** The one directory the catalogs read files from: {@code --import DIR}, or {@code <data>/import}. */
+    private final Path importDir;
     private final Map<String, Database> databases = new TreeMap<>();
     private final Map<String, Attachment> attached = new HashMap<>();
 
     public Catalogs(Path dataDir, List<String> names) throws IOException, DuckException {
-        this(dataDir, names, Map.of(), null);
+        this(dataDir, names, Map.of(), null, null);
     }
 
     /** An attached catalog's kind and the connection string it attaches with. */
@@ -45,11 +47,16 @@ public final class Catalogs implements AutoCloseable {
      * {@code attach}: the attached catalogs by name; {@code extensions}: the directory holding the DuckDB
      * extension each kind loads, required when there are any.
      */
-    Catalogs(Path dataDir, List<String> names, Map<String, Attach> attach, @Nullable Path extensions)
-            throws IOException, DuckException {
+    Catalogs(Path dataDir, List<String> names, Map<String, Attach> attach, @Nullable Path extensions,
+            @Nullable Path importDir) throws IOException, DuckException {
         this.dataDir = dataDir;
         Files.createDirectories(dataDir);
-        Files.createDirectories(dataDir.resolve("import"));
+        if (importDir == null) {
+            this.importDir = dataDir.resolve("import");
+            Files.createDirectories(this.importDir);
+        } else {
+            this.importDir = fenced(importDir, dataDir);
+        }
         try {
             for (String n : names) open(n);
             for (Map.Entry<String, Attach> e : attach.entrySet()) {
@@ -63,6 +70,28 @@ public final class Catalogs implements AutoCloseable {
             close();
             throw e;
         }
+    }
+
+    /**
+     * A named import folder ({@code --import DIR}), as the fence holds it (absolute, normalized), or refused by name: one
+     * that is missing or not a directory (never made here: a typo is not a folder), the file system's root, or one
+     * that is or holds the data directory (the catalogs' and the system database's files would be inside the fence --
+     * the A2b audit's 1, 2026-12-10). The default, {@code <data>/import}, is inside the data directory, never around it.
+     */
+    static Path fenced(Path importDir, Path dataDir) throws IOException {
+        Path given = importDir.toAbsolutePath().normalize();
+        if (!Files.isDirectory(given)) {
+            throw new IllegalArgumentException("--import " + importDir + ": no such directory");
+        }
+        Path real = given.toRealPath();
+        if (real.getParent() == null) {
+            throw new IllegalArgumentException("--import " + importDir + ": the file system's root fences nothing");
+        }
+        if (dataDir.toRealPath().startsWith(real)) {
+            throw new IllegalArgumentException("--import " + importDir + " is or holds the data directory " + dataDir
+                    + ": the catalogs' own files would be readable through it");
+        }
+        return given;
     }
 
     public static boolean validName(String name) {
@@ -136,7 +165,7 @@ public final class Catalogs implements AutoCloseable {
 
     /** Where an owner puts files to load: the one directory a catalog may read files from. */
     public Path importDir() {
-        return dataDir.resolve("import");
+        return importDir;
     }
 
     public synchronized List<String> names() {

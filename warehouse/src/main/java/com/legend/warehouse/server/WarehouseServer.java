@@ -66,7 +66,8 @@ public final class WarehouseServer implements AutoCloseable {
             Map<String, Catalogs.Attach> attached,
             @Nullable Path duckdbExtensions,
             @Nullable Path site,
-            @Nullable String singleUser) {
+            @Nullable String singleUser,
+            @Nullable Path importDir) {
 
         public Config {
             if (singleUser != null && (!users.isEmpty() || !owners.isEmpty())) {
@@ -79,24 +80,24 @@ public final class WarehouseServer implements AutoCloseable {
         public Config(int port, Path dataDir, List<String> catalogs, List<String[]> users,
                 byte @Nullable [] tokenKey, Duration tokenLife, Statements.Limits limits) {
             this(port, dataDir, catalogs, users, tokenKey, tokenLife, limits, null, List.of(), List.of(),
-                    Identity.DEFAULT_SESSION_LIMIT, Map.of(), null, null, null);
+                    Identity.DEFAULT_SESSION_LIMIT, Map.of(), null, null, null, null);
         }
 
         public Config withOwners(List<String> owners) {
             return new Config(port, dataDir, catalogs, users, tokenKey, tokenLife, limits, duckdbLibrary, owners,
-                    allowedOrigins, sessionLimit, attached, duckdbExtensions, site, singleUser);
+                    allowedOrigins, sessionLimit, attached, duckdbExtensions, site, singleUser, importDir);
         }
 
         /** The web pages (exact origins, e.g. {@code https://cube.example.com}) whose browsers may call this server. */
         public Config withAllowedOrigins(List<String> allowedOrigins) {
             return new Config(port, dataDir, catalogs, users, tokenKey, tokenLife, limits, duckdbLibrary, owners,
-                    allowedOrigins, sessionLimit, attached, duckdbExtensions, site, singleUser);
+                    allowedOrigins, sessionLimit, attached, duckdbExtensions, site, singleUser, importDir);
         }
 
         /** How long one sign-in may be kept alive by refreshing its token (`Identity.refresh`). */
         public Config withSessionLimit(Duration sessionLimit) {
             return new Config(port, dataDir, catalogs, users, tokenKey, tokenLife, limits, duckdbLibrary, owners,
-                    allowedOrigins, sessionLimit, attached, duckdbExtensions, site, singleUser);
+                    allowedOrigins, sessionLimit, attached, duckdbExtensions, site, singleUser, importDir);
         }
 
         /**
@@ -105,25 +106,37 @@ public final class WarehouseServer implements AutoCloseable {
          */
         public Config withAttached(Map<String, Catalogs.Attach> attached, @Nullable Path duckdbExtensions) {
             return new Config(port, dataDir, catalogs, users, tokenKey, tokenLife, limits, duckdbLibrary, owners,
-                    allowedOrigins, sessionLimit, Map.copyOf(attached), duckdbExtensions, site, singleUser);
+                    allowedOrigins, sessionLimit, Map.copyOf(attached), duckdbExtensions, site, singleUser, importDir);
         }
 
         /** DuckDB's native library ({@code --duckdb-library}): what a server started in a JVM loads. */
         public Config withDuckdbLibrary(@Nullable Path duckdbLibrary) {
             return new Config(port, dataDir, catalogs, users, tokenKey, tokenLife, limits, duckdbLibrary, owners,
-                    allowedOrigins, sessionLimit, attached, duckdbExtensions, site, singleUser);
+                    allowedOrigins, sessionLimit, attached, duckdbExtensions, site, singleUser, importDir);
         }
 
         /** A DataCube page served from DIR for every GET outside the API, with {@code /config.json} naming this server. */
         public Config withSite(@Nullable Path site) {
             return new Config(port, dataDir, catalogs, users, tokenKey, tokenLife, limits, duckdbLibrary, owners,
-                    allowedOrigins, sessionLimit, attached, duckdbExtensions, site, singleUser);
+                    allowedOrigins, sessionLimit, attached, duckdbExtensions, site, singleUser, importDir);
+        }
+
+        /**
+         * The one directory the catalogs may read files from ({@code --import DIR}, in place of {@code <data>/import},
+         * not beside it; null: {@code <data>/import}), an owner's load's files put there by whoever stages them (the
+         * heavy-failures program's A2b, the user's ruling of 2026-12-10: "the server fences by default: its startup
+         * settings name the folders", 2026-11-10). It must exist, and must not be or hold the data directory
+         * ({@link Catalogs#fenced}).
+         */
+        public Config withImportDir(@Nullable Path importDir) {
+            return new Config(port, dataDir, catalogs, users, tokenKey, tokenLife, limits, duckdbLibrary, owners,
+                    allowedOrigins, sessionLimit, attached, duckdbExtensions, site, singleUser, importDir);
         }
 
         /** One user, an owner, signed in by the launch key ({@link WarehouseServer#launchKey}) and no password. */
         public Config withSingleUser(@Nullable String singleUser) {
             return new Config(port, dataDir, catalogs, users, tokenKey, tokenLife, limits, duckdbLibrary, owners,
-                    allowedOrigins, sessionLimit, attached, duckdbExtensions, site, singleUser);
+                    allowedOrigins, sessionLimit, attached, duckdbExtensions, site, singleUser, importDir);
         }
     }
 
@@ -167,7 +180,8 @@ public final class WarehouseServer implements AutoCloseable {
         launchKey = config.singleUser() == null ? null : identity.launchKey(config.singleUser());
         List<String> owners = config.singleUser() == null ? config.owners() : List.of(config.singleUser());
         site = config.site();
-        catalogs = new Catalogs(config.dataDir(), config.catalogs(), config.attached(), config.duckdbExtensions());
+        catalogs = new Catalogs(config.dataDir(), config.catalogs(), config.attached(), config.duckdbExtensions(),
+                config.importDir());
         system = Database.open(config.dataDir().resolve("system.duckdb"));
         system.lockDown(null);
         history = new History(system);
@@ -702,7 +716,9 @@ public final class WarehouseServer implements AutoCloseable {
      * do anything; every other user is a reader (§3 of the server program). With {@code --token-key-file} tokens are
      * signed with the key in FILE (made, owner-only, when absent), so a restart does not sign everyone out.
      * {@code --data DIR} is where the data lives; without it, a fresh temporary directory, removed when the server
-     * stops, and said when it starts. {@code --duckdb-library FILE} is DuckDB's library: beside a native executable by
+     * stops, and said when it starts. {@code --import DIR} is the one directory the catalogs may read files from (an
+     * owner's load), in place of {@code <data>/import}: an existing directory that is not the root and neither is nor
+     * holds the data directory; without it, {@code <data>/import}. {@code --duckdb-library FILE} is DuckDB's library: beside a native executable by
      * default; on the JVM it must be given.
      *
      * <p>An attached catalog is named by its kind's option, or by its URL alone ({@link Attachment}): {@code --postgres
@@ -830,6 +846,7 @@ public final class WarehouseServer implements AutoCloseable {
     public static CommandLine commandLine(String[] args) throws IOException {
         int port = 8765;
         Path data = null;
+        Path importDir = null;
         List<String> cats = new ArrayList<>();
         List<String[]> users = new ArrayList<>();
         int concurrency = 2;
@@ -890,6 +907,7 @@ public final class WarehouseServer implements AutoCloseable {
                 case "--duckdb-extensions" -> extensions = directoryOf(Path.of(args[++i]));
                 case "--port" -> port = intArgument("--port", args[++i]);
                 case "--data" -> data = Path.of(args[++i]);
+                case "--import" -> importDir = Path.of(args[++i]);
                 case "--catalog" -> cats.add(args[++i]);
                 case "--user" -> users.add(args[++i].split(":", 2));
                 case "--concurrency" -> concurrency = intArgument("--concurrency", args[++i]);
@@ -957,7 +975,8 @@ public final class WarehouseServer implements AutoCloseable {
         Config config = new Config(port, data, cats, users,
                 tokenKeyFile == null ? null : tokenKey(tokenKeyFile), Duration.ofMinutes(tokenMinutes),
                 new Statements.Limits(concurrency, queue, maxRows, Duration.ofMinutes(retainMinutes), resultMemoryMb << 20),
-                library, owners, origins, Duration.ofHours(sessionHours), Map.copyOf(attached), extensions, site, user);
+                library, owners, origins, Duration.ofHours(sessionHours), Map.copyOf(attached), extensions, site, user,
+                importDir);
         return new CommandLine(config, open, table, temporaryData);
     }
 

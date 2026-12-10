@@ -171,10 +171,25 @@ public final class SqlApi {
     public record Column(String name, String type, boolean nullable) {
     }
 
-    /** A finished statement's result, without its rows. */
-    public record ResultMeta(List<Column> columns, long rowCount, int chunkCount) {
+    /**
+     * A finished statement's result, without its rows. For a described statement ({@code describeOnly}; the
+     * heavy-failures program's A2, 2026-12-10, a JDBC client's {@code getParameterMetaData}): {@code parameterCount},
+     * the count of the {@code ?}s it binds, DuckDB's own (null for a statement that was run); and {@code
+     * columnsAwaitParameters}, true where its columns are known only once its parameters are bound (a table function
+     * given a {@code ?}, as {@code read_csv(?)}), its {@code columns} then empty and never guessed.
+     */
+    public record ResultMeta(List<Column> columns, long rowCount, int chunkCount, @Nullable Long parameterCount,
+            boolean columnsAwaitParameters) {
         public ResultMeta {
             columns = List.copyOf(columns);
+            if (columnsAwaitParameters && !columns.isEmpty()) {
+                throw new IllegalArgumentException("columns that await the parameters are not listed");
+            }
+        }
+
+        /** A run statement's result: no parameter count. */
+        public ResultMeta(List<Column> columns, long rowCount, int chunkCount) {
+            this(columns, rowCount, chunkCount, null, false);
         }
     }
 
