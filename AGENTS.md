@@ -2,11 +2,12 @@
 
 > **This file is read by AI coding assistants. Follow these rules strictly.** It is the briefing: the goals, the rules,
 > the map, how to work. Each rule under "The rules" and "Invariants" is stated here in brief and links to its ruling in
-> `docs/decisions/`, which holds it as the user made it, with their words and dates; where the two seem to differ, the
-> ruling governs and this file is fixed. The goals, the guard-files rule, the layer table, the dev loop and the common
-> mistakes are in full here. Programs' plans and progress live in their own documents, never here. (Restructured
-> 2026-12-09, the user: "What's the right expert industry practice", then "Yes": the rulings moved word for word to
-> `docs/decisions/`, one file each.)
+> `docs/decisions/`, which holds it as the user made it, with their words and dates. On what was ruled, the ruling
+> governs, and where the two seem to differ this file is fixed; on what the code and CI are now (a ruling's file may
+> describe mechanics since changed), this file does. The goals, the guard-files rule, the layer table, the dev loop and
+> the common mistakes are in full here. Programs' plans and progress live in their own documents, never here.
+> (Restructured 2026-12-09, the user: "What's the right expert industry practice", then "Yes": the rulings moved word
+> for word to `docs/decisions/`, one file each.)
 
 ## The goals of record
 
@@ -131,7 +132,8 @@ code; format follows the door.
 
 ### The one-seam goal — the meaning of "consolidated"
 
-`[CONVENTION until its guard, OneSeamLedgerTest; the zero-calls number until the guard measures it]` →
+`[ENFORCED in part: OneSeamLedgerTest pins hooks and call sites, shrink-only (the old measure); the zero-calls number
+is CONVENTION until the guard measures it]` →
 [`docs/decisions/one-seam-goal.md`](docs/decisions/one-seam-goal.md)
 - Behaviour may differ by who is asking only at four seams: **the edition** (the edition rows, read by the
   type-checker's reader, `compiler.spec.edition`); **the door's input** (admit: program to program, or a refusal, before
@@ -285,7 +287,7 @@ its own unit tests exercise; there is no orchestrator-only code path.
 ```
 text                                                             [FRONTEND]
   A  lexer/            Lexer.tokenize                 text → TokenStream
-  B  parser/           ElementParser.parse            tokens → ParsedModel
+  B  parser/, door/    PmcdParser, door.ModelFromText tokens → ParsedModel (core/README.md, step B)
   C  parser/           SpecParser.parse               tokens → ValueSpecification
   D  compiler/         NameResolver.resolve           simple name → FQN
   E  normalizer/       ModelNormalizer.normalize      ParsedModel → NormalizedModel
@@ -307,8 +309,8 @@ pipeline.
 
 **A second, user-facing phase vocabulary exists** and does not use letters:
 `error/LegendCompileException.Phase` = `PARSE, RESOLVE, NORMALIZE, MODEL,
-TYPE, MAPPING, LOWER, EXECUTE`. Note there is **no `RENDER`**. Every
-user-visible error carries one of these eight.
+TYPE, MAPPING, LOWER, RENDER, EXECUTE`: nine. `RENDER` is a plan-construction phase that no error carries today, so
+every user-visible error carries one of the other eight.
 
 ### Entry points
 
@@ -331,7 +333,7 @@ The full table, what each entry does and how it fails:
 | Layer | Owns | Forbidden |
 |---|---|---|
 | **Lexer** | text → tokens | anything else; it is JDK-only and stays that way |
-| **ElementParser / SpecParser** | tokens → `model.PackageableElement`, `protocol.spec.ValueSpecification` | type info, semantic decisions |
+| **PmcdParser (ElementParser) / SpecParser** | tokens → `Protocol` records (the door makes them `model.PackageableElement`s), `protocol.spec.ValueSpecification` | type info, semantic decisions |
 | **NameResolver** | simple name → FQN over the parsed model | consulting the compiled model; type checking |
 | **ModelNormalizer** | legacy mapping DSL → synthesized `FunctionDefinition`s | mutating the model; running after the typer |
 | **PureModelContext** (phase F) | definitions → `TypedElement` in a `ModelContext` | type-checking bodies (that is G, on demand) |
@@ -457,7 +459,8 @@ Rewritten 2026-12-09, when CI became about 10 minutes on 150 runners with a shar
 words: "should we rethink our local dev loop strategy holistically?", then, of the tiers, "Yes widen, rarely rarely all
 platforms, sometimes all heavy with cloud and sometimes without", and a standing yes to draft PRs for CI's feedback.
 The sections it replaces (the fast dev loop of 2026-11-24, the fast setup of 2026-11-25: full local rounds, a session
-for the heavy tests, a session per database lane) are in git history.
+for the heavy tests, a session per database lane) are, word for word,
+[`docs/decisions/dev-loop-and-fast-setup-2026-11-24.md`](docs/decisions/dev-loop-and-fast-setup-2026-11-24.md).
 
 **The tiers:**
 
@@ -473,10 +476,12 @@ unless the push fixes a failure of that same run: a push cancels the run in prog
 a run cancelled with one job left is a round thrown away (2026-12-09, PR #170: 96 jobs done, cancelled by a push of
 unrelated work; the user: "This is the opposite of developer friendly fast loops"). New work waits on a local commit
 or a scratch branch until the run ends, then goes up in one push. Marking it ready for review, and merging, stay the
-user's word. Scratch branches (`claude/...`) stay free as before, for anything not meant for CI.
+user's word. Scratch branches (`claude/...`) stay free, for anything not meant for CI (the user, 2026-11-26: "Def can
+push to scratch branches or make any number of branches you need without my permission").
 
-**The labels** widen a PR's CI and judge as the nightly does (a target on `tools/ci/nightly_known_red.txt` is main's red
-and leaves the job green). Their tests run cached, the cloud's too (since #173, 2026-12-09: a cloud test re-runs only
+**The labels** widen a PR's CI. `run-heavy` and `run-cloud` judge as the nightly does (a target on
+`tools/ci/nightly_known_red.txt` is main's red and leaves the job green); the jobs `run-platforms` adds are judged
+strictly. Their tests run cached, the cloud's too (since #173, 2026-12-09: a cloud test re-runs only
 when its inputs change, and the night runs it afresh). A label stays on until it is removed, so every later push re-runs
 its jobs; adding or removing a label starts a new run, cancelling one in progress, as a push does.
 
@@ -498,17 +503,18 @@ own round and the audit's fixes in), not on every draft push. The by-hand tests 
 the #IQ corpus, the Postgres regression, the probes needing a corpus or an account kept out of the repository) are
 run by hand when the change can touch them.
 
-**The nightly** (`nightly.yml`; its design of record is `docs/records/ci-clean-sheet-2026-12-07/NIGHTLY-SIMPLE.md`)
-runs twice a day, at 00:41 and 12:41 UTC, each the other's backup: GitHub's cron has started this repository's
-schedules hours late or not at all (`docs/gates/log/2026-12-09-github-cron-lateness.md`), so a night skips itself when
-another started jobs in the last 6 hours (the user, 2026-12-10: "2 is good and let's run cloud for both"). It runs
-everything AFRESH on every platform, the heavy groups and the cloud, and uploads every result, so the PRs that follow
-find them in the cache; it is never a step of a landing, and PRs never read it. It tells people: one issue, open while
-there is something to do, and a comment on each PR merged since the night before when a test fails that did not.
-People put entries on the known-red list and take them off (the user, 2026-12-09: "go on and come off are both
-human"); the night names an entry that passed as ready to come off. A run whose every failure is the infrastructure's
-is re-run once, PR and night alike (`auto-rerun.yml`, `tools/ci/rerun.py`). By hand: a trial (`night` off) tells
-nobody; a night (`night` on) is a night.
+**The nightly** (`nightly.yml`; its design of record is `docs/records/ci-clean-sheet-2026-12-07/NIGHTLY-SIMPLE.md`) runs
+twice a day, at 00:41 and 12:41 UTC, each the other's backup: GitHub's cron has started this repository's schedules
+hours late or not at all (`docs/gates/log/2026-12-09-github-cron-lateness.md`), so a night skips itself when another
+started jobs in the last 6 hours (the user, 2026-12-10: "2 is good and let's run cloud for both"). It runs everything
+AFRESH on every platform, the heavy groups and the cloud, and uploads every result, so the PRs that follow find them in
+the cache; it is never a step of a landing, and PRs never read it. It tells people: one issue, open while there is
+something to do, and, when tests newly fail, a comment on each PR merged since the previous night naming them. People
+put entries on the known-red list and take them off (the user, 2026-12-09: "go on and come off are both human"); the
+night names an entry that passed as ready to come off. A run whose every failure is the infrastructure's is re-run once,
+PR and night alike (`auto-rerun.yml`, `tools/ci/rerun.py`). By hand: a dispatch is a night only with `night` on and
+`platforms` set to `all` (and it skips itself if another night started in the last 6 hours); any other dispatch is a
+trial, which tells nobody.
 
 **What judges a change** is the tests' answers (core, PCT, the relational corpus, the stress corpus) and the product's
 SQL size pins, which may only go down. SQL text staying the same is not a goal.
@@ -568,8 +574,8 @@ The rules of the former "Pushing to main", in one order; its text as written is
   3. **Revert on red.** After the push, watch `main`'s CI; if it goes red, revert your own commit at once, fix it in a
      PR, and tell the user either way.
 
-  The conditions are necessary, never sufficient: a session that has met them says so and asks. (Left out here, and
-  in the original text in `docs/decisions/pushing-to-main.md`: the build rebuild program's landing without PRs,
+  The conditions are necessary, never sufficient: a session that has met them says so and asks. (Not carried here; it
+  stays in the original text in `docs/decisions/pushing-to-main.md`: the build rebuild program's landing without PRs,
   2026-10-06, and its question OD-9, which the original called open. The 2026-10-26 rule applies "whatever the rules
   above say", so a branch landing goes through a PR.)
 

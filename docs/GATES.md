@@ -19,7 +19,8 @@ log in date order (to the day: one date's entries sort by their titles); there i
 
 Every gate is a test target, and every CI lane is a suite of them in `gates/BUILD.bazel` (since 2026-10-07, the
 build rebuild's first landing; the lane set and why: `docs/build-inventory/program/PHASE_8.md` §8). CI runs
-`bazel test //gates:<lane>` per lane, in parallel, on Linux, macOS and Windows, and builds the product in its own
+`bazel test //gates:<lane>` per lane, in parallel, on Linux (macOS, Windows and Linux arm64 by the label
+`run-platforms`, and every night), and builds the product in its own
 job (`.github/workflows/gate.yml`, `gates-run.yml`). The gate numbers are unchanged, so the log below still reads —
 but **everything under this section is the Maven-era log**: its commands (`mvn`, `tools/allgates.sh`,
 `-Dx.generate=1`) no longer exist.
@@ -27,7 +28,7 @@ but **everything under this section is the Maven-era log**: its commands (`mvn`,
 **Before pushing to `main`: `bazel test --lockfile_mode=error //gates:local`** (`gates/BUILD.bazel`): a suite of the
 light lanes (`core`, `checks`, the warehouse's JVM tests, `datacube`, `ui`, `sdlc`). The heavy lanes (the corpus,
 PCT, the stress corpus, parser equivalence, Channel B, the native image's tests) run in CI only; the manual tests are
-`//gates:heavy`. The push rule is `AGENTS.md`'s "Pushing to main".
+`//gates:heavy`. The landing rule is `AGENTS.md`'s "Landing a change".
 
 | Lane (`//gates:<lane>`) | Gates | Members | What it holds |
 |---|---|---|---|

@@ -1,6 +1,6 @@
 # The pipeline and its entry points
 
-*Moved word for word from `AGENTS.md` on 2026-12-09 (its lines 618-695 at `a3152dc6`), when AGENTS.md became a
+*Moved word for word from `AGENTS.md` on 2026-12-09 (its lines 618-695 at `ca100650`), when AGENTS.md became a
 short briefing and the rulings their own files (the user, 2026-12-09: "What's the right expert industry practice",
 then "Yes"). `AGENTS.md` states the rule in brief and links here; this file is the ruling as made. A later ruling is
 added below as a dated "Amended" section, or as a new file that names this one.*
@@ -17,7 +17,7 @@ its own unit tests exercise; there is no orchestrator-only code path.
 ```
 text                                                             [FRONTEND]
   A  lexer/            Lexer.tokenize                 text → TokenStream
-  B  parser/           ElementParser.parse            tokens → ParsedModel
+  B  parser/           ElementParser.parse            tokens → ParsedModel   [corrected 2026-12-10: PmcdParser, then door.ModelFromText; core/README.md, step B]
   C  parser/           SpecParser.parse               tokens → ValueSpecification
   D  compiler/         NameResolver.resolve           simple name → FQN
   E  normalizer/       ModelNormalizer.normalize      ParsedModel → NormalizedModel
@@ -39,7 +39,8 @@ pipeline.
 
 **A second, user-facing phase vocabulary exists** and does not use letters:
 `error/LegendCompileException.Phase` = `PARSE, RESOLVE, NORMALIZE, MODEL,
-TYPE, MAPPING, LOWER, EXECUTE`. Note there is **no `RENDER`**. Every
+TYPE, MAPPING, LOWER, EXECUTE`. Note there is **no `RENDER`** [corrected 2026-12-10: `RENDER` is there, a
+plan-construction phase no error carries today; nine in all]. Every
 user-visible error carries one of these eight.
 
 ### Entry points

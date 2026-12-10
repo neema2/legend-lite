@@ -1,6 +1,6 @@
 # The upstream-fidelity tenet, and the core follows Pure
 
-*Moved word for word from `AGENTS.md` on 2026-12-09 (its lines 98-131 at `a3152dc6`), when AGENTS.md became a
+*Moved word for word from `AGENTS.md` on 2026-12-09 (its lines 98-131 at `ca100650`), when AGENTS.md became a
 short briefing and the rulings their own files (the user, 2026-12-09: "What's the right expert industry practice",
 then "Yes"). `AGENTS.md` states the rule in brief and links here; this file is the ruling as made. A later ruling is
 added below as a dated "Amended" section, or as a new file that names this one.*

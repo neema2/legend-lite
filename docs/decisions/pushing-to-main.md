@@ -1,6 +1,6 @@
 # Pushing to main (the section as it stood)
 
-*Moved word for word from `AGENTS.md` on 2026-12-09 (its section "Pushing to main" at `a3152dc6`), when AGENTS.md
+*Moved word for word from `AGENTS.md` on 2026-12-09 (its section "Pushing to main" at `ca100650`), when AGENTS.md
 became a short briefing (the user, 2026-12-09: "What's the right expert industry practice", then "Yes"). AGENTS.md's
 "Landing a change" states the same rules in one order; this file is the text as it was written.*
 
@@ -17,7 +17,7 @@ by GitHub:
    green"). It is lighter than CI: the heavy lanes and `bazel build //...` run there only.
 2. **(Retired 2026-12-07, kept so the numbering holds.)** Windows-sensitive changes went through a PR by
    `.github/CODEOWNERS`, suspended since 2026-10-04; the user deleted CODEOWNERS ("we can completely remove that is not a
-   real thing", the CI clean sheet, 2026-12-07). The Windows guard is the nightly and its block on PRs (above). A change
+   real thing", the CI clean sheet, 2026-12-07). The Windows guard is the nightly (above), and `run-platforms` on a PR. A change
    large enough to need an independent review still goes through a PR (`.github/pull_request_template.md`).
 3. **Revert on red.** After a push, watch `main`'s CI. If it goes red, revert your own commit at once, then fix
    it in a PR. Tell the user either way.
@@ -37,3 +37,10 @@ force push of `main` is likewise the user's call, never a session's own.
 
 A documentation-only PR gets no gate run (`gate.yml`'s `paths-ignore`), so `gates green` never reports on it:
 the owner merges it by bypass.
+
+## Since (2026-12-10)
+
+What has changed in the mechanics this ruling describes, as AGENTS.md ("Landing a change") states them now: a change
+lands through a pull request merged on the user's word, or by the direct push above for one small change the user
+asked to land; PRs run Linux, and macOS, Windows and Linux arm64 only with the label `run-platforms` (PRs have not read
+the night since 2026-12-09); the build rebuild program has ended, and its landing without PRs is history.

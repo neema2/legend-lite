@@ -241,6 +241,9 @@ applied to the plan afterwards. Where a brief and the plan disagree, the plan wi
   (`gates/BUILD.bazel`'s header): check other sessions first (`ps` for Bazel servers and test
   JVMs); do not stack worktrees or agents that run Bazel.
 
+> **Superseded (2026-12-10):** a change lands through a pull request merged on the user's word (AGENTS.md, "Landing a
+> change"); `diagnostics.yml` and `gate.yml`'s schedule no longer exist. The text below is the program's history.
+
 **Landing (no PRs, since 2026-10-06)**
 1. An audit by an independent agent (`auditor`; `auditor-max` when the user asks for maximum effort).
 2. Fix what it finds; rerun the checks the fixes touch.
