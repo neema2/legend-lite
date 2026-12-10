@@ -112,8 +112,18 @@ final class DuckDbWarehouseBackend implements TestBackend {
             // a folder of its own, beside -- never around -- this data directory). The heavy-failures program's A2b,
             // the user's "A2b okay", 2026-12-10: until then the server fenced its own <data>/import, and testLoadCsv's
             // read of the runner's copy was refused
-            java.nio.file.Path staging = java.nio.file.Files.createDirectories(java.nio.file.Path.of(
-                    System.getProperty("java.io.tmpdir")).toAbsolutePath().normalize().resolve("legend-staging"));
+            // made as the runner makes it (DataLoads.ownStaging: owner-only, rwx------ where POSIX), so the runner's
+            // own check of it, and of a directory someone else made first, holds here too
+            java.nio.file.Path staging = java.nio.file.Path.of(System.getProperty("java.io.tmpdir")).toAbsolutePath()
+                    .normalize().resolve("legend-staging");
+            if (java.nio.file.Files.notExists(staging, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+                if (staging.getFileSystem().supportedFileAttributeViews().contains("posix")) {
+                    java.nio.file.Files.createDirectory(staging, java.nio.file.attribute.PosixFilePermissions
+                            .asFileAttribute(java.nio.file.attribute.PosixFilePermissions.fromString("rwx------")));
+                } else {
+                    java.nio.file.Files.createDirectory(staging);
+                }
+            }
             java.util.List<String> command = new java.util.ArrayList<>(java.util.List.of(binary,
                     "--port", "0", "--data", data.toString(), "--user", "rcorpus:rcorpus", "--owner", "rcorpus",
                     "--concurrency", "4", "--import", staging.toString()));
