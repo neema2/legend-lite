@@ -544,14 +544,6 @@ test_suite(
         # the MongoDB v0 end to end on the embedded MongoDB 8.0 (docs/MONGODB_PLAN_2026_10_16.md §11, 2026-10-17):
         # manual until a per-push lane for it is the user's call
         "//core:mongodb_plan_test",
-        # Deephaven from the browser on the pinned Deephaven 42.7 (docs/DEEPHAVEN_PLAN_2026_10_22.md L3b, 2026-10-23):
-        # the tab's planner, sender and live reader against the server, no server of lite's between; manual until a
-        # per-push lane for it is the user's call (its server is a 270 MB download)
-        "//datacube:deephaven_test",
-        # DataCube's own app on Deephaven (DH23, DH24, 2026-10-23; the plain D0 page it replaced went with its test): a
-        # regroup, a pivot and a filter send only their own operations, the source's kept alive; a tick re-runs it from
-        # the live rows with nothing sent; it survives a Deephaven restart
-        "//datacube:deephaven_cube_test",
         # the #SQL{...}# island over the PostgreSQL regression suite (the corpus program, 2026-10-17;
         # core/BUILD.bazel's pg_regress_corpus_test): manual, it names a suite kept out of the repository
         # (-Dsql.corpus.regress) and fails without it
@@ -581,6 +573,14 @@ test_suite(
         # #TS at scale (docs/TS_DECISIONS_2026_11_07.md item 7, 2026-11-07): manual, its numbers printed
         "//core:ts_scale_measure",
         "//core:ts_scale_measure_postgres",
+        # DataCube's own app on Deephaven (DH23, DH24, 2026-10-23; the plain D0 page it replaced went with its test): a
+        # regroup, a pivot and a filter send only their own operations, the source's kept alive; a tick re-runs it from
+        # the live rows with nothing sent; it survives a Deephaven restart
+        "//datacube:deephaven_cube_test",
+        # Deephaven from the browser on the pinned Deephaven 42.7 (docs/DEEPHAVEN_PLAN_2026_10_22.md L3b, 2026-10-23):
+        # the tab's planner, sender and live reader against the server, no server of lite's between; manual until a
+        # per-push lane for it is the user's call (its server is a 270 MB download)
+        "//datacube:deephaven_test",
         # the DataCube model design's measurement (docs/DATACUBE_MODEL_DESIGN_2026_10_10.md §11, 2026-10-10): manual
         "//datacube:model_scale_measure",
         # the timeseries SQL's measurement (docs/DATACUBE_TIMESERIES_DESIGN_2026_10_25.md, the SQL's size, 2026-10-30):

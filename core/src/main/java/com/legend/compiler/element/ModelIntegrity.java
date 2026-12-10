@@ -207,7 +207,7 @@ final class ModelIntegrity {
         }
         com.legend.model.DataProductDefinition product = model.findDataProduct(p.element()).orElseThrow(() ->
                 new com.legend.error.ModelException(com.legend.error.LegendCompileException.Phase.MODEL,
-                        "Can't find data product '" + p.element() + "' (a mapping provider)"));
+                        com.legend.error.CompileKind.MISSING, List.of("data product", p.element())));
         if (p.keys().size() != 1) {
             throw new com.legend.error.ModelException(com.legend.error.LegendCompileException.Phase.MODEL,
                     "the mapping provider " + p.element() + " names " + p.keys().size() + " groups: lite reads one"

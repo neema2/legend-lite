@@ -299,7 +299,24 @@ Today, the two DataCube server tests (`deephaven_test`, `deephaven_cube_test`) s
      cross-checked against DuckDB's own six-decimal answer.
    - Not yet checked on a server: that lane will measure Deephaven against them.
 2. **A raise on Deephaven** writes `main`'s site token (`LG#<n>`), or a `fail`'s own message, inside its own error
-   marker, as every database now does.
+   marker, as every database now does. `main` words a site after the run, from the plan's record of it (its kind and
+   operands; a value the database computed prints as `<computed>`). This costs Deephaven something no other database
+   loses:
+   - Deephaven hands a client only a reference to the failure it logged, never the failure's text. So the client cannot
+     read the token and word it, as DuckDB's and H2's readers do.
+   - An operator who looks the reference up in the server's log now finds `LG#1`, not "Cannot divide 3 by zero". The
+     value (the 3) is gone, as it is on every database since `main`'s ruling.
+   - The `deephaven_test` lane's two log checks (the divide by zero and the square root) expect the message, so they
+     fail on their next by-hand run until this is ruled. No gating lane runs them.
+   - *Options:* (a) take `main`'s token on Deephaven too: the two checks look for the token, and the desk writes the
+     plan's site words beside the server's reference in its own log, a presenter's job; (b) Deephaven alone writes the
+     site's words into the formula: a departure from `main`'s rule that a statement carries no words, so a register row
+     and your word; (c) the client guesses the site when the failed table's statement declares one: a guess, refused.
+   - *Recommendation:* (a).
+3. **`substring` on Deephaven** now gives Pure's answer: a zero-based start, and an end past the string raises.
+   Before the merge, the Deephaven formula read the start as one-based, so `'USD'->substring(1, 3)` was `'USD'`
+   where Pure says `'SD'`. `main`'s lowering fixed this for every database. The `deephaven_test` lane's substring case
+   holds hard-coded rows, now Pure's (checked by running the same `String` methods in Java; no server run yet).
 
 ### D13. Materialized views, data products served, the lake: kept in the ruled order
 

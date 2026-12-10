@@ -205,7 +205,7 @@ public final class Deephaven extends AnsiSqlRenderer {
                     + " yet");
             // a raise's message (main's merge, 2026-12-10): its site's token, or a fail's own message, as every
             // dialect writes it (raiseMessage); the raise around it is this dialect's own (raise)
-            case SqlExpr.RaiseText r -> writer.expr(raiseMessage(r), parentPrec);
+            case SqlExpr.RaiseText r -> raiseText(writer, raiseMessage(r), parentPrec);
             case SqlExpr.Tagged t -> throw new DialectCapability("a mixed selection's winner (a tag and its typed slots:"
                     + " a mixed max, min, greatest, least or mode) reached Deephaven: no shape yet");
             case SqlExpr.TaggedList t -> throw new DialectCapability("a mixed list (a tagged list) reached Deephaven:"
@@ -311,13 +311,16 @@ public final class Deephaven extends AnsiSqlRenderer {
         if (!(fact instanceof TypeFact.Typed t) || !(t.type() instanceof SqlType.Scalar s)) {
             throw new DialectCapability(what + " of no known type reached Deephaven, whose nulls are typed");
         }
-        String type = scalarTypeName(s);
-        return switch (type) {
-            case "int" -> "NULL_INT";
-            case "long" -> "NULL_LONG";
-            case "double" -> "NULL_DOUBLE";
-            case "Boolean" -> "NULL_BOOLEAN";
-            default -> "(" + type + ") null";
+        // each scalar by name, no default (main's merge, 2026-12-10: SystemErrorShapeGuardrailTest's default-literal
+        // count): a primitive column's sentinel, an object column's typed null, and the rest refused
+        return switch (s) {
+            case INTEGER -> "NULL_INT";
+            case BIGINT -> "NULL_LONG";
+            case DOUBLE -> "NULL_DOUBLE";
+            case BOOLEAN -> "NULL_BOOLEAN";
+            case VARCHAR, DATE, TIMESTAMP, TIME -> "(" + scalarTypeName(s) + ") null";
+            case HUGEINT, TIMESTAMPTZ, JSON, TEMPORAL_TEXT, DECIMAL_TEXT -> throw new DialectCapability(
+                    what + " of type " + s + " reached Deephaven: no column holds it yet");
         };
     }
 
@@ -1498,6 +1501,19 @@ public final class Deephaven extends AnsiSqlRenderer {
             writer.expr(a.get(1), 0).append(" + (char) 30 + ");
         }
         return writer.append("(").expr(a.get(0), 0).append(") + (char) 31)").append(around[1]);
+    }
+
+    /** A raise's message as {@code raiseMessage} gives it: a site's token opens with a control character
+     *  ({@code RaiseKind.MARK}), which a formula's string cannot carry as written ({@link #stringLiteral}), so the mark is
+     *  written as the char it is, as the raise's envelope writes its own ({@code (char) 31}); a fail's own message, or
+     *  any other text, as a value (main's merge, 2026-12-10). */
+    private SqlWriter raiseText(SqlWriter writer, SqlExpr message, int parentPrec) {
+        if (message instanceof SqlExpr.StringLit s && !s.value().isEmpty()
+                && s.value().charAt(0) == com.legend.sql.RaiseKind.MARK) {
+            return writer.append("((char) " + (int) com.legend.sql.RaiseKind.MARK + " + "
+                    + stringLiteral(s.value().substring(1)) + ")");
+        }
+        return writer.expr(message, parentPrec);
     }
 
     /** A numeric widening cast, a null kept null (a primitive cast of a null sentinel would answer a number); a

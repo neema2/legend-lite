@@ -314,13 +314,14 @@ const SCALARS: readonly { readonly query: string; readonly rows: readonly (reado
     rows: [[1, 25, 33.33, 1, '1', 3, '-1'], [2, 50, 66.67, 2, '2', 2, '-2'], [3, 12, 16.67, 0, '0', 1, '-3'],
       [4, 75, 100, 1, '1', 0, '0'], [5, 25, 33.33, 2, '2', 3, '-1'], [6, 19, 25, 0, '0', 2, '-2'],
       [7, 2, 3.33, 1, '1', 1, '-3'], [8, 12, 16.67, 2, '2', 0, '0'], [9, 6, 8.33, 0, '0', 3, '-1']] },
-  // the platform's SUBSTRING, one-based, a start below 1 held at 1 and an index past the end held there; contains;
-  // a null string kept null
+  // Pure's substring, a zero-based start and an end (main's merge, 2026-12-10: until then this dialect read the start
+  // as one-based, so h was 'USD', z 'US', e 'SD', s 'Te'); an end past the string raises, which no row here takes;
+  // contains; a null string kept null
   { query: `${I}->extend(~[h:x|$x.ccy->substring(1, 3), z:x|$x.ccy->substring(0, 2), e:x|$x.ccy->substring(2), `
       + `c:x|$x.ccy->contains('U'), s:x|$x.sector->toOne()->substring(1, 2)])->select(~[iid, h, z, e, c, `
       + `s])->sort(~iid->ascending())`,
-    rows: [['I1', 'USD', 'US', 'SD', true, 'Te'], ['I2', 'EUR', 'EU', 'UR', true, null],
-      ['I3', 'JPY', 'JP', 'PY', false, 'Ba']] },
+    rows: [['I1', 'SD', 'US', 'D', true, 'e'], ['I2', 'UR', 'EU', 'R', true, null],
+      ['I3', 'PY', 'JP', 'Y', false, 'a']] },
   // a whole number as its digits, a null kept null
   { query: `${T}->extend(~[t:x|$x.id->toString(), q:x|$x.qty->toOne()->toString()])->select(~[id, t, `
       + `q])->sort(~id->ascending())`,

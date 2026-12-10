@@ -305,6 +305,15 @@ class SystemOneEditionFinishLineTest extends OneEditionFinishLineTest {
             Map.entry("cypher.showcase.update", 1),
             Map.entry("doorparity.only", 2),
             Map.entry("embedded.clickhouse.root", 1),
+            // the pinned Deephaven server's fixture (testing's EmbeddedDeephaven: where Bazel unpacked it, the app it
+            // runs, its update cycle, heap, TLS identity and extra flags), a lane's setting like the other servers'
+            // roots, no switch on who is asking (pinned at main's merge into the Deephaven line, 2026-12-10)
+            Map.entry("embedded.deephaven.application", 1),
+            Map.entry("embedded.deephaven.cycleMs", 1),
+            Map.entry("embedded.deephaven.heap", 1),
+            Map.entry("embedded.deephaven.identity", 1),
+            Map.entry("embedded.deephaven.root", 1),
+            Map.entry("embedded.deephaven.serverFlags", 1),
             Map.entry("embedded.mariadb.root", 1),
             Map.entry("embedded.mongodb.root", 1),
             Map.entry("embedded.mysql.root", 1),

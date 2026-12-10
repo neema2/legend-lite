@@ -37,262 +37,264 @@ input).
 
 | dialect | database types | spelled | emulated | refused | not here | written, not reached by PCT |
 |---|---|---:|---:|---:|---:|---:|
-| H2 ([functions](functions.md#h2), [aggregates](aggregates.md#h2)) | H2 | 80 | 89 | 50 | 18 | 38 |
-| Postgres ([functions](functions.md#postgres), [aggregates](aggregates.md#postgres)) | Postgres | 75 | 136 | 8 | 18 | 45 |
-| Snowflake ([functions](functions.md#snowflake), [aggregates](aggregates.md#snowflake)) | Snowflake | 96 | 117 | 6 | 18 | 48 |
-| Trino ([functions](functions.md#trino), [aggregates](aggregates.md#trino)) | Trino | 85 | 129 | 5 | 18 | 48 |
-| BigQuery ([functions](functions.md#bigquery), [aggregates](aggregates.md#bigquery)) | BigQuery | 72 | 135 | 12 | 18 | 45 |
-| Databricks ([functions](functions.md#databricks), [aggregates](aggregates.md#databricks)) | Databricks | 99 | 113 | 7 | 18 | 46 |
-| DuckDb ([functions](functions.md#duckdb), [aggregates](aggregates.md#duckdb)) | DuckDB | 148 | 71 | 0 | 18 | 54 |
-| ClickHouse ([functions](functions.md#clickhouse), [aggregates](aggregates.md#clickhouse)) | ClickHouse | 67 | 145 | 7 | 18 | 46 |
-| SQLite ([functions](functions.md#sqlite), [aggregates](aggregates.md#sqlite)) | SQLite | 59 | 153 | 7 | 18 | 48 |
-| MariaDb ([functions](functions.md#mariadb), [aggregates](aggregates.md#mariadb)) | MariaDB | 55 | 156 | 8 | 18 | 47 |
-| MySql ([functions](functions.md#mysql), [aggregates](aggregates.md#mysql)) | MySQL | 55 | 156 | 8 | 18 | 47 |
-| MongoDb ([functions](functions.md#mongodb), [aggregates](aggregates.md#mongodb)) | MongoDB | 0 | 205 | 14 | 18 | 205 |
+| H2 ([functions](functions.md#h2), [aggregates](aggregates.md#h2)) | H2 | 80 | 90 | 50 | 18 | 38 |
+| Postgres ([functions](functions.md#postgres), [aggregates](aggregates.md#postgres)) | Postgres | 75 | 136 | 9 | 18 | 45 |
+| Snowflake ([functions](functions.md#snowflake), [aggregates](aggregates.md#snowflake)) | Snowflake | 96 | 117 | 7 | 18 | 48 |
+| Trino ([functions](functions.md#trino), [aggregates](aggregates.md#trino)) | Trino | 85 | 129 | 6 | 18 | 48 |
+| BigQuery ([functions](functions.md#bigquery), [aggregates](aggregates.md#bigquery)) | BigQuery | 72 | 135 | 13 | 18 | 45 |
+| Databricks ([functions](functions.md#databricks), [aggregates](aggregates.md#databricks)) | Databricks | 99 | 113 | 8 | 18 | 46 |
+| DuckDb ([functions](functions.md#duckdb), [aggregates](aggregates.md#duckdb)) | DuckDB | 148 | 71 | 0 | 19 | 54 |
+| ClickHouse ([functions](functions.md#clickhouse), [aggregates](aggregates.md#clickhouse)) | ClickHouse | 67 | 145 | 8 | 18 | 46 |
+| SQLite ([functions](functions.md#sqlite), [aggregates](aggregates.md#sqlite)) | SQLite | 59 | 153 | 8 | 18 | 48 |
+| MariaDb ([functions](functions.md#mariadb), [aggregates](aggregates.md#mariadb)) | MariaDB | 55 | 156 | 9 | 18 | 47 |
+| MySql ([functions](functions.md#mysql), [aggregates](aggregates.md#mysql)) | MySQL | 55 | 156 | 9 | 18 | 47 |
+| MongoDb ([functions](functions.md#mongodb), [aggregates](aggregates.md#mongodb)) | MongoDB | 0 | 205 | 15 | 18 | 205 |
+| Deephaven ([functions](functions.md#deephaven), [aggregates](aggregates.md#deephaven)) | Deephaven | 1 | 66 | 145 | 26 | 67 |
 
 ## Functions
 
-| function | H2 | Postgres | Snowflake | Trino | BigQuery | Databricks | DuckDb | ClickHouse | SQLite | MariaDb | MySql | MongoDb |
-|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| `AND` | S | S | S | S | S | S | S | S | S | S | S | E· |
-| `OR` | S | S | S | S | S | S | S | S | S | S | S | E· |
-| `NOT` | S | S | S | S | S | S | S | E | S | S | S | E· |
-| `EQUAL` | E | S | S | E | E | S | S | E | E | E | E | E· |
-| `NOT_EQUAL` | S | S | S | E | E | S | S | E | E | E | E | E· |
-| `LESS` | S | S | S | S | S | S | S | S | S | S | S | E· |
-| `LESS_EQUAL` | S | S | S | S | S | S | S | S | S | S | S | E· |
-| `GREATER` | S | S | S | S | S | S | S | S | S | S | S | E· |
-| `GREATER_EQUAL` | S | S | S | S | S | S | S | S | S | S | S | E· |
-| `PLUS` | S | S | S | S | S | S | S | S | S | S | S | E· |
-| `MINUS` | S | S | S | S | S | S | S | S | S | S | S | E· |
-| `TIMES` | S | S | S | S | S | S | S | S | S | S | S | E· |
-| `DIVIDE` | E | E | E | E | E | E | E | E | E | E | E | E· |
-| `MOD` | E | E | E | E | E | E | E | E | E | E | E | E· |
-| `REM` | E | E | E | E | E | E | E | E | E | E | E | E· |
-| `NEGATE` | S· | S· | S· | S· | E· | S· | S | S· | E· | E· | E· | E· |
-| `ABS` | S | S | S | S | S | S | S | E | S | S | S | E· |
-| `IS_NULL` | S | S | S | S | S | S | S | S | S | S | S | E· |
-| `IS_NOT_NULL` | S | S | S | S | S | S | S | S | S | S | S | E· |
-| `IN` | E | E | E | E | E | E | E | E | E | E | E | E· |
-| `COALESCE` | S | E | E | E | E | S | S | S | E | E | E | E· |
-| `PARSE_INT` | E | E | E | E | E | E | E | E | E | E | E | E· |
-| `CAST_INT` | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· |
-| `CAST_FLOAT` | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· |
-| `CONCAT` | E | E | E | E | E | E | E | E | E | E | E | E· |
-| `LENGTH` | S | E | S | S | E | S | E | E | E | E | E | E· |
-| `UPPER` | S | S | S | S | S | S | S | S | S | S | S | E· |
-| `LOWER` | S | S | S | S | S | S | S | S | S | S | S | E· |
-| `GREATEST` | S | S | S | S | E | S | S | E | E | E | E | E· |
-| `LEAST` | S | S | S | S | E | S | S | E | E | E | E | E· |
-| `CONCAT_JOIN` | S· | S· | E· | E· | E· | E· | S· | S· | E· | E· | E· | E· |
-| `CONCAT_WS` | S· | S· | E· | S· | E· | S· | S· | E· | S· | S· | S· | E· |
-| `LIST_FILTER` | R | E | E | E | E | E | S | E | E | E | E | E· |
-| `LIST_TRANSFORM` | R | E | E | E | E | E | S | E | E | E | E | E· |
-| `LIST_CONCAT` | R | E | E | E | E | E | S | E | E | E | E | E· |
-| `LIST_GET` | R | E | E | E | E | E | S | E | E | E | E | E· |
-| `LIST_POSITION` | R | S | E | E | E | E | S | E | E | E | E | E· |
-| `LIST_AT` | R | E· | E· | E· | E· | E· | S· | E· | E· | E· | E· | E· |
-| `LIST_EXISTS` | R | E | E | E | E | E | E | E | E | E | E | E· |
-| `LIST_FOR_ALL` | R | E | E | E | E | E | E | E | E | E | E | E· |
-| `STRUCT_INSERT` | R | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· |
-| `UNNEST` | R | E | R | E | R | E | E | E | R | R | R | R |
-| `LIST_FLATTEN` | S· | R | E· | S· | R | S· | S· | S· | E· | E· | E· | E· |
-| `JSON_MERGE_PATCH` | R | R | E· | R | R | R | E· | R | S· | S· | S· | E· |
-| `SQRT` | S | E | S | S | E | S | S | S | S | S | S | E· |
-| `CBRT` | S | S | S | S | S | S | S | S | E | E | E | E· |
-| `EXP` | S | E | S | S | E | S | S | E | S | S | S | E· |
-| `LN` | S | E | S | S | E | S | S | E | S | S | S | E· |
-| `LOG10` | S | E | E | S | E | S | S | S | S | S | S | E· |
-| `POW` | S | E | S | S | E | S | S | S | S | S | S | E· |
-| `PI` | S | S | S | S | E | S | S | S | S | E | E | E· |
-| `SIN` | S | S | S | S | S | S | S | S | S | S | S | E· |
-| `COS` | S | S | S | S | S | S | S | S | S | S | S | E· |
-| `TAN` | S | S | S | S | S | S | S | S | S | S | S | E· |
-| `ASIN` | E | E | E | S | S | S | E | S | E | E | E | E· |
-| `ACOS` | E | E | E | S | S | S | E | S | E | E | E | E· |
-| `ATAN` | S | S | S | S | S | S | S | S | S | S | S | E· |
-| `ATAN2` | S | S | S | S | S | S | S | S | S | S | S | E· |
-| `SINH` | S | S | S | S | S | S | S | S | S | E | E | E· |
-| `COSH` | S | S | S | S | S | S | S | S | S | E | E | E· |
-| `TANH` | S | S | S | S | S | S | S | E | S | E | E | E· |
-| `ACOS_IN_DOMAIN` | E· | E· | S· | S· | S· | S· | S· | S· | S· | S· | S· | E· |
-| `ASIN_IN_DOMAIN` | E· | E· | S· | S· | S· | S· | S· | S· | S· | S· | S· | E· |
-| `CEILING` | E | E | E | E | E | E | E | E | E | E | E | E· |
-| `FLOOR` | E | E | E | E | E | E | E | E | E | E | E | E· |
-| `ROUND` | E | E | E | E | E | E | E | E | E | E | E | E· |
-| `SIGN` | E | E | E | E | E | E | E | E | E | E | E | E· |
-| `XOR` | E | E | E | E | E | E | E | E | E | E | E | E· |
-| `BIT_AND` | R | E | S | S | S | E | S | S | S | E | E | E· |
-| `BIT_OR` | R | E | S | S | S | E | S | S | S | E | E | E· |
-| `BIT_XOR` | R | E | S | S | S | E | S | S | E | E | E | E· |
-| `BIT_SHIFT_LEFT` | R | E | S | S | S | E | S | S | S | E | E | E· |
-| `BIT_SHIFT_RIGHT` | R | E | S | S | E | E | S | S | S | E | E | E· |
-| `BIT_NOT` | R | E | S | E | E | E | E | E | E | E | E | E· |
-| `REGEXP_EXTRACT` | E | E | E | E | E | E | S | E | E | E | E | E· |
-| `REGEXP_EXTRACT_ALL` | S | E | E | E | E | E | S | E | E | E | E | E· |
-| `REGEXP_REPLACE` | E | E | E | E | E | E | S | E | E | E | E | E· |
-| `REGEXP_FULL_MATCH` | E | E | E | E | E | E | S | E | E | E | E | E· |
-| `IS_NUMERIC` | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· |
-| `MAP_FROM_LISTS` | S | E | E | S | E | S | S | S | E | E | E | E· |
-| `MAP_FROM_ENTRIES` | S | E | E | S | E | S | S | E | E | E | E | E· |
-| `MAP_EMPTY` | R | E | S | S | E | S | E | S | S | S | S | E· |
-| `MAP_EXTRACT` | S | E | E | E | E | E | S | E | E | E | E | E· |
-| `MAP_KEYS` | S | E | S | S | E | S | S | S | E | E | E | E· |
-| `MAP_VALUES` | S | E | E | S | E | S | S | S | E | E | E | E· |
-| `MAP_CONCAT` | S | E | E | S | E | E | S | S | E | S | S | E· |
-| `SUBSTRING` | S | S | S | S | S | S | S | S | S | S | S | E· |
-| `SUBSTRING_AS_GIVEN` | S· | S· | S· | S· | S· | S· | S· | S· | S· | S· | S· | R |
-| `STRPOS` | S | S | S | S | S | S | S | E | S | S | S | E· |
-| `STARTS_WITH` | E | S | S | S | S | S | S | S | E | E | E | E· |
-| `ENDS_WITH` | E | E | S | E | S | S | S | S | E | E | E | E· |
-| `MATCHES` | S | E | E | S | S | S | S | S | E | E | E | E· |
-| `LEFT` | S | S | S | E | E | S | S | S | E | E | E | E· |
-| `RIGHT` | S | S | S | E | E | S | S | S | E | E | E | E· |
-| `LPAD` | E | E | E | E | E | E | E | E | E | E | E | E· |
-| `RPAD` | E | E | E | E | E | E | E | E | E | E | E | E· |
-| `TRIM` | S | S | S | E | S | E | S | E | S | E | E | E· |
-| `LTRIM` | S | S | S | E | S | E | S | E | S | E | E | E· |
-| `RTRIM` | S | S | S | E | S | E | S | E | S | E | E | E· |
-| `REPLACE` | S | S | S | S | S | S | S | S | S | S | S | E· |
-| `SPLIT` | S | E | E | S | S | E | S | E | E | E | E | E· |
-| `SPLIT_PART` | E | S | S | E | E | S | S | E | E | E | E | E· |
-| `TRANSLATE` | E· | S· | S· | S· | S· | S· | S· | S· | R | R | R | R |
-| `PURE_SPLIT_PART` | E | E | E | E | E | E | E | E | E | E | E | E· |
-| `REVERSE_STRING` | S | S | S | S | S | S | S | S | S | S | S | E· |
-| `ASCII_CODE` | S | S | S | E | S | S | S | E | E | E | E | E· |
-| `CHR` | S | E | S | S | S | S | E | S | S | E | E | E· |
-| `UC_FIRST` | E | E | E | E | E | E | E | E | E | E | E | E· |
-| `LC_FIRST` | E | E | E | E | E | E | E | E | E | E | E | E· |
-| `BINARY_COLLATE` | E· | E· | R | R | R | R | E· | R | E· | R | R | R |
-| `ENCODE_BASE64` | R | E | S | E | E | E | E | S | E | E | E | E· |
-| `LEVENSHTEIN` | S | E | S | S | S | S | S | E | E | E | E | E· |
-| `GUID` | E | E | S | E | S | S | E | E | E | E | E | E· |
-| `FORMAT` | E | E | E | S | E | E | S | E | E | E | E | E· |
-| `HASH` | R | E | E | E | E | E | E | E | E | E | E | E· |
-| `MD5` | E | S | S | E | E | S | S | E | E | S | S | R |
-| `SHA1` | E | E | S | E | E | S | S | E | E | S | S | R |
-| `SHA256` | E | E | E | E | E | E | S | E | E | E | E | R |
-| `RANDOM` | S· | S· | E· | S· | S· | S· | S· | S· | E· | S· | S· | E· |
-| `EXTRACT` | E | E | E | E | E | E | E | E | E | E | E | E· |
-| `TODAY` | S· | S· | S· | S· | S· | S· | S· | R | E· | S· | S· | E· |
-| `NOW` | S· | E· | E· | E· | E· | S· | E· | E· | E· | E· | E· | E· |
-| `DATE_TRUNC_DAY` | E | E | E | E | E | E | E | S | S | S | S | E· |
-| `MAKE_DATE` | S | E | S | E | E | S | S | S | E | E | E | E· |
-| `MAKE_TIMESTAMP` | R | E | E | E | E | E | E | E | E | E | E | E· |
-| `DATE_TRUNC` | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· |
-| `ADD_INTERVAL` | E | E | E | E | E | E | E | E | E | E | E | E· |
-| `DATE_DIFF` | E | E | E | E | E | E | E | E | E | E | E | E· |
-| `TIME_BUCKET` | R | E | E | E | E | E | E | E | E | E | E | E· |
-| `TIMEZONE` | E | S | E | E | E | E | S | E | E | E | E | E· |
-| `DATE_AT_TIME` | S· | S· | S· | E· | S· | R | S· | R | E· | S· | S· | R |
-| `EPOCH_NS` | R | R | R | R | R | R | S· | R | R | R | R | R |
-| `FROM_EPOCH_NS` | R | R | R | R | R | R | S· | R | R | R | R | R |
-| `ADD_INTERVAL_TEMPORAL` | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· |
-| `EPOCH_SECONDS` | E· | E· | E· | E· | E· | E· | S· | E· | E· | E· | E· | E· |
-| `EPOCH_MS` | E | E | E | E | E | E | S | E | E | E | E | E· |
-| `FROM_EPOCH_SECONDS` | S· | E· | E· | E· | E· | S· | S· | E· | E· | E· | E· | E· |
-| `FROM_EPOCH_MS` | R | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· |
-| `DAYNAME` | S· | E· | E· | E· | E· | E· | S· | E· | E· | S· | S· | E· |
-| `MONTHNAME` | S· | E· | E· | E· | E· | E· | S· | E· | E· | S· | S· | E· |
-| `COT` | S | S | S | E | S | S | S | E | S | S | S | E· |
-| `RADIANS` | S | S | S | S | E | S | S | S | S | S | S | E· |
-| `DEGREES` | S | S | S | S | E | S | S | S | S | S | S | E· |
-| `INT_DIVIDE` | E | E | E | E | E | S | E | E | E | E | E | E· |
-| `REPEAT_STR` | S | S | S | E | S | S | S | E | E | E | E | E· |
-| `JARO_WINKLER` | S | E | E | E | R | E | S | S | E | E | E | E· |
-| `DECODE_BASE64` | R | E | S | E | E | E | E | S | E | E | E | E· |
-| `CURRENT_USER_FN` | S | S | S | S | S | S | S | S | R | E | E | R |
-| `LIST_LENGTH` | E | E | S | E | S | E | S | E | S | S | S | E· |
-| `LIST_ZIP` | R | R | R | E· | R | R | S· | E· | E· | E· | E· | E· |
-| `LIST_DISTINCT` | R | E· | E· | E· | E· | E· | S· | E· | E· | E· | E· | E· |
-| `LIST_APPEND` | R | E | S | E | E | E | S | E | E | E | E | E· |
-| `LIST_SUM` | R | E· | E | E | E· | E | S | E | E· | E· | E· | E· |
-| `LIST_MIN` | R | E | E | E | E | E | S | E | E | E | E | E· |
-| `LIST_MAX` | R | E | E | E | E | E | S | E | E | E | E | E· |
-| `LIST_AVG` | R | E | E | E | E | E | S | E | E | E | E | E· |
-| `LIST_MEDIAN` | R | E | E | E | E | E | S | E | E | E | E | E· |
-| `LIST_MODE` | R | E | E | E | E | E | E | E | E | E | E | E· |
-| `LIST_SORT` | R | E | E | E | E | E | S | E | E | E | E | E· |
-| `LIST_SORT_DESC` | R | E | E | E | E | E | S | E | E | E | E | E· |
-| `LIST_TAIL` | R | E | E | E | E | E | E | E | E | E | E | E· |
-| `LIST_INIT` | R | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· |
-| `RANGE_FN` | R | E | E | E | E | E | S | E | E | E | E | E· |
-| `LIST_PRODUCT` | R | R | E· | E· | R | E· | E· | E· | E· | R | R | E· |
-| `LIST_REDUCE` | R | E | E | E | R | E | S | E | E | E | E | E· |
-| `LIST_SLICE` | R | E | E | E | E | E | S | E | E | E | E | E· |
-| `REPEAT_VALUE` | R | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· |
-| `LIST_BOOL_AND` | R | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· |
-| `LIST_BOOL_OR` | R | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· |
-| `IS_DISTINCT_FROM` | E· | E | E· | E· | E· | E· | E· | E· | E | E· | E· | E· |
-| `ALL_DISTINCT` | R | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· |
-| `NULL_SAFE_EQUAL` | E | E | E | E | E | E | E | E | E | S | S | E· |
-| `NULL_SAFE_NOT_EQUAL` | E | E | E | E | E | E | E | E | E | E | E | E· |
-| `SAME_IN_ORDER` | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· |
-| `SAME_IN_ANY_ORDER` | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· |
-| `STRFTIME` | S | E | E | E | E | E | E | E | E | E | E | E· |
-| `STRPTIME` | S· | R | E· | E· | E· | E· | S· | E· | R | R | R | E· |
-| `PARSE_DATE` | E | E | E | E | E | E | E | E | E | E | E | E· |
-| `LIST_REVERSE` | R | E | S | S | S | S | S | S | E | E | E | E· |
-| `TYPEOF` | R | R | E· | S· | R | S· | S· | E· | R | R | R | E· |
-| `ROUND_HALF_UP` | S | E | E | E | E | S | S | E | E | E | E | E· |
-| `ROUND_RAW` | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | R |
-| `DECIMAL_RAW` | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | R |
-| `ERROR` | E | E | E | E | E | E | E | E | E | E | E | E· |
-| `TO_VARIANT` | E | E | E | E | E | E | E | E | E | E | E | E· |
-| `BOOL_TO_TEXT` | E | E | E | E | E | E | E | S | E | E | E | E· |
-| `DECIMAL_TO_TEXT` | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· |
-| `FLOAT_TO_TEXT` | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· |
-| `FLOAT_FULL_TEXT` | E· | E· | E· | E· | E· | E· | E· | S· | E· | E· | E· | E· |
-| `DATETIME_TO_TEXT` | – | – | – | – | – | – | – | – | – | – | – | – |
-| `DATETIME_CANON_TEXT` | – | – | – | – | – | – | – | – | – | – | – | – |
-| `CELL_TEXT` | – | – | – | – | – | – | – | – | – | – | – | – |
-| `VARIANT_ELEMENTS` | R | E | E | E | E | E | E | E | E | E | E | E· |
-| `VARIANT_GET` | E | E | E | E | E | E | E | E | E | E | E | E· |
-| `JSON_TYPE` | E | E | E | E | E | E | S | E | E | E | E | E· |
-| `JSON_ARRAY_LENGTH` | S· | S· | S· | S· | E· | E· | S· | S· | S· | S· | S· | E· |
-| `JSON_PRETTY` | S· | S· | R | R | R | R | S· | R | S· | S· | S· | R |
+| function | H2 | Postgres | Snowflake | Trino | BigQuery | Databricks | DuckDb | ClickHouse | SQLite | MariaDb | MySql | MongoDb | Deephaven |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| `AND` | S | S | S | S | S | S | S | S | S | S | S | E· | E· |
+| `OR` | S | S | S | S | S | S | S | S | S | S | S | E· | E· |
+| `NOT` | S | S | S | S | S | S | S | E | S | S | S | E· | E· |
+| `EQUAL` | E | S | S | E | E | S | S | E | E | E | E | E· | E· |
+| `NOT_EQUAL` | S | S | S | E | E | S | S | E | E | E | E | E· | E· |
+| `LESS` | S | S | S | S | S | S | S | S | S | S | S | E· | E· |
+| `LESS_EQUAL` | S | S | S | S | S | S | S | S | S | S | S | E· | E· |
+| `GREATER` | S | S | S | S | S | S | S | S | S | S | S | E· | E· |
+| `GREATER_EQUAL` | S | S | S | S | S | S | S | S | S | S | S | E· | E· |
+| `PLUS` | S | S | S | S | S | S | S | S | S | S | S | E· | E· |
+| `MINUS` | S | S | S | S | S | S | S | S | S | S | S | E· | E· |
+| `TIMES` | S | S | S | S | S | S | S | S | S | S | S | E· | E· |
+| `DIVIDE` | E | E | E | E | E | E | E | E | E | E | E | E· | E· |
+| `MOD` | E | E | E | E | E | E | E | E | E | E | E | E· | E· |
+| `REM` | E | E | E | E | E | E | E | E | E | E | E | E· | S· |
+| `NEGATE` | S· | S· | S· | S· | E· | S· | S | S· | E· | E· | E· | E· | E· |
+| `ABS` | S | S | S | S | S | S | S | E | S | S | S | E· | E· |
+| `IS_NULL` | S | S | S | S | S | S | S | S | S | S | S | E· | E· |
+| `IS_NOT_NULL` | S | S | S | S | S | S | S | S | S | S | S | E· | E· |
+| `IN` | E | E | E | E | E | E | E | E | E | E | E | E· | E· |
+| `COALESCE` | S | E | E | E | E | S | S | S | E | E | E | E· | E· |
+| `PARSE_INT` | E | E | E | E | E | E | E | E | E | E | E | E· | R |
+| `CAST_INT` | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | R |
+| `CAST_FLOAT` | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | R |
+| `CONCAT` | E | E | E | E | E | E | E | E | E | E | E | E· | E· |
+| `LENGTH` | S | E | S | S | E | S | E | E | E | E | E | E· | E· |
+| `UPPER` | S | S | S | S | S | S | S | S | S | S | S | E· | E· |
+| `LOWER` | S | S | S | S | S | S | S | S | S | S | S | E· | E· |
+| `GREATEST` | S | S | S | S | E | S | S | E | E | E | E | E· | R |
+| `LEAST` | S | S | S | S | E | S | S | E | E | E | E | E· | R |
+| `CONCAT_JOIN` | S· | S· | E· | E· | E· | E· | S· | S· | E· | E· | E· | E· | R |
+| `CONCAT_WS` | S· | S· | E· | S· | E· | S· | S· | E· | S· | S· | S· | E· | R |
+| `LIST_FILTER` | R | E | E | E | E | E | S | E | E | E | E | E· | R |
+| `LIST_TRANSFORM` | R | E | E | E | E | E | S | E | E | E | E | E· | R |
+| `LIST_CONCAT` | R | E | E | E | E | E | S | E | E | E | E | E· | R |
+| `LIST_GET` | R | E | E | E | E | E | S | E | E | E | E | E· | R |
+| `LIST_POSITION` | R | S | E | E | E | E | S | E | E | E | E | E· | R |
+| `LIST_AT` | R | E· | E· | E· | E· | E· | S· | E· | E· | E· | E· | E· | R |
+| `LIST_EXISTS` | R | E | E | E | E | E | E | E | E | E | E | E· | R |
+| `LIST_FOR_ALL` | R | E | E | E | E | E | E | E | E | E | E | E· | R |
+| `STRUCT_INSERT` | R | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | R |
+| `UNNEST` | R | E | R | E | R | E | E | E | R | R | R | R | R |
+| `LIST_FLATTEN` | S· | R | E· | S· | R | S· | S· | S· | E· | E· | E· | E· | R |
+| `JSON_MERGE_PATCH` | R | R | E· | R | R | R | E· | R | S· | S· | S· | E· | R |
+| `SQRT` | S | E | S | S | E | S | S | S | S | S | S | E· | E· |
+| `CBRT` | S | S | S | S | S | S | S | S | E | E | E | E· | R |
+| `EXP` | S | E | S | S | E | S | S | E | S | S | S | E· | E· |
+| `LN` | S | E | S | S | E | S | S | E | S | S | S | E· | E· |
+| `LOG10` | S | E | E | S | E | S | S | S | S | S | S | E· | E· |
+| `POW` | S | E | S | S | E | S | S | S | S | S | S | E· | E· |
+| `PI` | S | S | S | S | E | S | S | S | S | E | E | E· | R |
+| `SIN` | S | S | S | S | S | S | S | S | S | S | S | E· | E· |
+| `COS` | S | S | S | S | S | S | S | S | S | S | S | E· | E· |
+| `TAN` | S | S | S | S | S | S | S | S | S | S | S | E· | E· |
+| `ASIN` | E | E | E | S | S | S | E | S | E | E | E | E· | E· |
+| `ACOS` | E | E | E | S | S | S | E | S | E | E | E | E· | E· |
+| `ATAN` | S | S | S | S | S | S | S | S | S | S | S | E· | E· |
+| `ATAN2` | S | S | S | S | S | S | S | S | S | S | S | E· | R |
+| `SINH` | S | S | S | S | S | S | S | S | S | E | E | E· | R |
+| `COSH` | S | S | S | S | S | S | S | S | S | E | E | E· | R |
+| `TANH` | S | S | S | S | S | S | S | E | S | E | E | E· | R |
+| `ACOS_IN_DOMAIN` | E· | E· | S· | S· | S· | S· | S· | S· | S· | S· | S· | E· | R |
+| `ASIN_IN_DOMAIN` | E· | E· | S· | S· | S· | S· | S· | S· | S· | S· | S· | E· | R |
+| `CEILING` | E | E | E | E | E | E | E | E | E | E | E | E· | E· |
+| `FLOOR` | E | E | E | E | E | E | E | E | E | E | E | E· | E· |
+| `ROUND` | E | E | E | E | E | E | E | E | E | E | E | E· | E· |
+| `SIGN` | E | E | E | E | E | E | E | E | E | E | E | E· | E· |
+| `XOR` | E | E | E | E | E | E | E | E | E | E | E | E· | R |
+| `BIT_AND` | R | E | S | S | S | E | S | S | S | E | E | E· | R |
+| `BIT_OR` | R | E | S | S | S | E | S | S | S | E | E | E· | R |
+| `BIT_XOR` | R | E | S | S | S | E | S | S | E | E | E | E· | R |
+| `BIT_SHIFT_LEFT` | R | E | S | S | S | E | S | S | S | E | E | E· | R |
+| `BIT_SHIFT_RIGHT` | R | E | S | S | E | E | S | S | S | E | E | E· | R |
+| `BIT_NOT` | R | E | S | E | E | E | E | E | E | E | E | E· | R |
+| `REGEXP_EXTRACT` | E | E | E | E | E | E | S | E | E | E | E | E· | R |
+| `REGEXP_EXTRACT_ALL` | S | E | E | E | E | E | S | E | E | E | E | E· | R |
+| `REGEXP_REPLACE` | E | E | E | E | E | E | S | E | E | E | E | E· | R |
+| `REGEXP_FULL_MATCH` | E | E | E | E | E | E | S | E | E | E | E | E· | R |
+| `IS_NUMERIC` | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | R |
+| `MAP_FROM_LISTS` | S | E | E | S | E | S | S | S | E | E | E | E· | R |
+| `MAP_FROM_ENTRIES` | S | E | E | S | E | S | S | E | E | E | E | E· | R |
+| `MAP_EMPTY` | R | E | S | S | E | S | E | S | S | S | S | E· | R |
+| `MAP_EXTRACT` | S | E | E | E | E | E | S | E | E | E | E | E· | R |
+| `MAP_KEYS` | S | E | S | S | E | S | S | S | E | E | E | E· | R |
+| `MAP_VALUES` | S | E | E | S | E | S | S | S | E | E | E | E· | R |
+| `MAP_CONCAT` | S | E | E | S | E | E | S | S | E | S | S | E· | R |
+| `SUBSTRING` | S | S | S | S | S | S | S | S | S | S | S | E· | E· |
+| `SUBSTRING_AS_GIVEN` | S· | S· | S· | S· | S· | S· | S· | S· | S· | S· | S· | R | R |
+| `STRPOS` | S | S | S | S | S | S | S | E | S | S | S | E· | E· |
+| `STARTS_WITH` | E | S | S | S | S | S | S | S | E | E | E | E· | E· |
+| `ENDS_WITH` | E | E | S | E | S | S | S | S | E | E | E | E· | E· |
+| `MATCHES` | S | E | E | S | S | S | S | S | E | E | E | E· | R |
+| `LEFT` | S | S | S | E | E | S | S | S | E | E | E | E· | R |
+| `RIGHT` | S | S | S | E | E | S | S | S | E | E | E | E· | R |
+| `LPAD` | E | E | E | E | E | E | E | E | E | E | E | E· | R |
+| `RPAD` | E | E | E | E | E | E | E | E | E | E | E | E· | R |
+| `TRIM` | S | S | S | E | S | E | S | E | S | E | E | E· | R |
+| `LTRIM` | S | S | S | E | S | E | S | E | S | E | E | E· | R |
+| `RTRIM` | S | S | S | E | S | E | S | E | S | E | E | E· | R |
+| `REPLACE` | S | S | S | S | S | S | S | S | S | S | S | E· | R |
+| `SPLIT` | S | E | E | S | S | E | S | E | E | E | E | E· | R |
+| `SPLIT_PART` | E | S | S | E | E | S | S | E | E | E | E | E· | R |
+| `TRANSLATE` | E· | S· | S· | S· | S· | S· | S· | S· | R | R | R | R | R |
+| `PURE_SPLIT_PART` | E | E | E | E | E | E | E | E | E | E | E | E· | R |
+| `REVERSE_STRING` | S | S | S | S | S | S | S | S | S | S | S | E· | R |
+| `ASCII_CODE` | S | S | S | E | S | S | S | E | E | E | E | E· | R |
+| `CHR` | S | E | S | S | S | S | E | S | S | E | E | E· | R |
+| `UC_FIRST` | E | E | E | E | E | E | E | E | E | E | E | E· | R |
+| `LC_FIRST` | E | E | E | E | E | E | E | E | E | E | E | E· | R |
+| `BINARY_COLLATE` | E· | E· | R | R | R | R | E· | R | E· | R | R | R | R |
+| `ENCODE_BASE64` | R | E | S | E | E | E | E | S | E | E | E | E· | R |
+| `LEVENSHTEIN` | S | E | S | S | S | S | S | E | E | E | E | E· | R |
+| `GUID` | E | E | S | E | S | S | E | E | E | E | E | E· | R |
+| `FORMAT` | E | E | E | S | E | E | S | E | E | E | E | E· | R |
+| `HASH` | R | E | E | E | E | E | E | E | E | E | E | E· | R |
+| `MD5` | E | S | S | E | E | S | S | E | E | S | S | R | R |
+| `SHA1` | E | E | S | E | E | S | S | E | E | S | S | R | R |
+| `SHA256` | E | E | E | E | E | E | S | E | E | E | E | R | R |
+| `RANDOM` | S· | S· | E· | S· | S· | S· | S· | S· | E· | S· | S· | E· | R |
+| `EXTRACT` | E | E | E | E | E | E | E | E | E | E | E | E· | E· |
+| `TODAY` | S· | S· | S· | S· | S· | S· | S· | R | E· | S· | S· | E· | R |
+| `NOW` | S· | E· | E· | E· | E· | S· | E· | E· | E· | E· | E· | E· | R |
+| `DATE_TRUNC_DAY` | E | E | E | E | E | E | E | S | S | S | S | E· | E· |
+| `MAKE_DATE` | S | E | S | E | E | S | S | S | E | E | E | E· | R |
+| `MAKE_TIMESTAMP` | R | E | E | E | E | E | E | E | E | E | E | E· | R |
+| `DATE_TRUNC` | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· |
+| `ADD_INTERVAL` | E | E | E | E | E | E | E | E | E | E | E | E· | E· |
+| `DATE_DIFF` | E | E | E | E | E | E | E | E | E | E | E | E· | E· |
+| `TIME_BUCKET` | E | E | E | E | E | E | E | E | E | E | E | E· | E· |
+| `TIMEZONE` | E | S | E | E | E | E | S | E | E | E | E | E· | R |
+| `DATE_AT_TIME` | S· | S· | S· | E· | S· | R | S· | R | E· | S· | S· | R | R |
+| `EPOCH_NS` | R | R | R | R | R | R | S· | R | R | R | R | R | R |
+| `FROM_EPOCH_NS` | R | R | R | R | R | R | S· | R | R | R | R | R | R |
+| `ADD_INTERVAL_TEMPORAL` | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | R |
+| `EPOCH_SECONDS` | E· | E· | E· | E· | E· | E· | S· | E· | E· | E· | E· | E· | R |
+| `EPOCH_MS` | E | E | E | E | E | E | S | E | E | E | E | E· | E· |
+| `FROM_EPOCH_SECONDS` | S· | E· | E· | E· | E· | S· | S· | E· | E· | E· | E· | E· | R |
+| `FROM_EPOCH_MS` | R | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | R |
+| `DAYNAME` | S· | E· | E· | E· | E· | E· | S· | E· | E· | S· | S· | E· | R |
+| `MONTHNAME` | S· | E· | E· | E· | E· | E· | S· | E· | E· | S· | S· | E· | R |
+| `COT` | S | S | S | E | S | S | S | E | S | S | S | E· | R |
+| `RADIANS` | S | S | S | S | E | S | S | S | S | S | S | E· | R |
+| `DEGREES` | S | S | S | S | E | S | S | S | S | S | S | E· | R |
+| `INT_DIVIDE` | E | E | E | E | E | S | E | E | E | E | E | E· | E· |
+| `REPEAT_STR` | S | S | S | E | S | S | S | E | E | E | E | E· | R |
+| `JARO_WINKLER` | S | E | E | E | R | E | S | S | E | E | E | E· | R |
+| `DECODE_BASE64` | R | E | S | E | E | E | E | S | E | E | E | E· | R |
+| `CURRENT_USER_FN` | S | S | S | S | S | S | S | S | R | E | E | R | R |
+| `LIST_LENGTH` | E | E | S | E | S | E | S | E | S | S | S | E· | R |
+| `LIST_ZIP` | R | R | R | E· | R | R | S· | E· | E· | E· | E· | E· | R |
+| `LIST_DISTINCT` | R | E· | E· | E· | E· | E· | S· | E· | E· | E· | E· | E· | R |
+| `LIST_APPEND` | R | E | S | E | E | E | S | E | E | E | E | E· | R |
+| `LIST_SUM` | R | E· | E | E | E· | E | S | E | E· | E· | E· | E· | R |
+| `LIST_MIN` | R | E | E | E | E | E | S | E | E | E | E | E· | R |
+| `LIST_MAX` | R | E | E | E | E | E | S | E | E | E | E | E· | R |
+| `LIST_AVG` | R | E | E | E | E | E | S | E | E | E | E | E· | R |
+| `LIST_MEDIAN` | R | E | E | E | E | E | S | E | E | E | E | E· | R |
+| `LIST_MODE` | R | E | E | E | E | E | E | E | E | E | E | E· | R |
+| `LIST_SORT` | R | E | E | E | E | E | S | E | E | E | E | E· | R |
+| `LIST_SORT_DESC` | R | E | E | E | E | E | S | E | E | E | E | E· | R |
+| `LIST_TAIL` | R | E | E | E | E | E | E | E | E | E | E | E· | R |
+| `LIST_INIT` | R | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | R |
+| `RANGE_FN` | R | E | E | E | E | E | S | E | E | E | E | E· | R |
+| `LIST_PRODUCT` | R | R | E· | E· | R | E· | E· | E· | E· | R | R | E· | R |
+| `LIST_REDUCE` | R | E | E | E | R | E | S | E | E | E | E | E· | R |
+| `LIST_SLICE` | R | E | E | E | E | E | S | E | E | E | E | E· | R |
+| `REPEAT_VALUE` | R | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | R |
+| `LIST_BOOL_AND` | R | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | R |
+| `LIST_BOOL_OR` | R | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | R |
+| `IS_DISTINCT_FROM` | E· | E | E· | E· | E· | E· | E· | E· | E | E· | E· | E· | R |
+| `ALL_DISTINCT` | R | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | R |
+| `NULL_SAFE_EQUAL` | E | E | E | E | E | E | E | E | E | S | S | E· | R |
+| `NULL_SAFE_NOT_EQUAL` | E | E | E | E | E | E | E | E | E | E | E | E· | R |
+| `SAME_IN_ORDER` | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | R |
+| `SAME_IN_ANY_ORDER` | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | R |
+| `STRFTIME` | S | E | E | E | E | E | E | E | E | E | E | E· | R |
+| `STRPTIME` | S· | R | E· | E· | E· | E· | S· | E· | R | R | R | E· | R |
+| `PARSE_DATE` | E | E | E | E | E | E | E | E | E | E | E | E· | R |
+| `LIST_REVERSE` | R | E | S | S | S | S | S | S | E | E | E | E· | R |
+| `TYPEOF` | R | R | E· | S· | R | S· | S· | E· | R | R | R | E· | R |
+| `ROUND_HALF_UP` | S | E | E | E | E | S | S | E | E | E | E | E· | R |
+| `ROUND_RAW` | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | R | R |
+| `DECIMAL_RAW` | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | R | R |
+| `ERROR` | E | E | E | E | E | E | E | E | E | E | E | E· | E· |
+| `TO_VARIANT` | E | E | E | E | E | E | E | E | E | E | E | E· | R |
+| `BOOL_TO_TEXT` | E | E | E | E | E | E | E | S | E | E | E | E· | R |
+| `DECIMAL_TO_TEXT` | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | R |
+| `FLOAT_TO_TEXT` | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· |
+| `FLOAT_FULL_TEXT` | E· | E· | E· | E· | E· | E· | E· | S· | E· | E· | E· | E· | R |
+| `DATETIME_TO_TEXT` | – | – | – | – | – | – | – | – | – | – | – | – | – |
+| `DATETIME_CANON_TEXT` | – | – | – | – | – | – | – | – | – | – | – | – | – |
+| `CELL_TEXT` | – | – | – | – | – | – | – | – | – | – | – | – | – |
+| `VARIANT_ELEMENTS` | R | E | E | E | E | E | E | E | E | E | E | E· | R |
+| `VARIANT_GET` | E | E | E | E | E | E | E | E | E | E | E | E· | R |
+| `JSON_TYPE` | E | E | E | E | E | E | S | E | E | E | E | E· | R |
+| `JSON_ARRAY_LENGTH` | S· | S· | S· | S· | E· | E· | S· | S· | S· | S· | S· | E· | R |
+| `JSON_PRETTY` | S· | S· | R | R | R | R | S· | R | S· | S· | S· | R | R |
 
 ## Aggregates
 
-| aggregate | H2 | Postgres | Snowflake | Trino | BigQuery | Databricks | DuckDb | ClickHouse | SQLite | MariaDb | MySql | MongoDb |
-|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| `SUM` | E | S | S | S | S | S | S | E | S | S | S | E· |
-| `COUNT` | E | S | S | S | S | S | S | E | S | S | S | E· |
-| `AVG` | E | S | E | S | S | S | S | E | S | E | E | E· |
-| `MIN` | E | E | S | S | S | S | S | E | S | S | S | E· |
-| `MAX` | E | E | S | S | S | S | S | E | S | S | S | E· |
-| `ANY_VALUE` | E· | S· | S· | S· | S· | S· | S· | E· | E· | E· | E· | E· |
-| `STDDEV_SAMP` | E | S | S | S | S | S | S | E | E | E | E | E· |
-| `STDDEV_POP` | E | S | S | S | S | S | S | E | E | E | E | E· |
-| `VAR_SAMP` | E | S | S | S | S | S | S | E | E | E | E | E· |
-| `VAR_POP` | E | S | S | S | S | S | S | E | E | E | E | E· |
-| `MEDIAN` | E | E | E | E | E | S | S | E | E | E | E | E· |
-| `MODE` | E | E | S | E | E | S | S | E | E | E | E | E· |
-| `STRING_AGG` | E | S | E | E | E | E | S | E | E | E | E | E· |
-| `LIST` | E | E | E | E | E | E | S | E | E | E | E | E· |
-| `QUANTILE_CONT` | E | E | E | E | E | E | S· | E | E | E | E | E· |
-| `QUANTILE_DISC` | E | E | E | E | E | E | S· | E | E | E | E | E· |
-| `CORR` | E | S | S | E | S | S | S | E | E | E | E | E· |
-| `COVAR_SAMP` | E | S | S | E | S | S | S | E | E | E | E | E· |
-| `COVAR_POP` | E | S | S | E | S | S | S | E | E | E | E | E· |
-| `ARG_MAX` | E | E | E | E | E | E | S | E | E | E | E | E· |
-| `ARG_MIN` | E | E | E | E | E | E | S | E | E | E | E | E· |
-| `WAVG` | – | – | – | – | – | – | – | – | – | – | – | – |
-| `HASH_LIST` | – | – | – | – | – | – | – | – | – | – | – | – |
-| `BOOL_AND` | E· | S· | S· | S· | E· | S· | S· | E· | E· | E· | E· | E· |
-| `BOOL_OR` | E· | S· | S· | S· | E· | S· | S· | E· | E· | E· | E· | E· |
-| `IS_DISTINCT_MARK` | – | – | – | – | – | – | – | – | – | – | – | – |
-| `UNIQUE_VALUE_ONLY` | – | – | – | – | – | – | – | – | – | – | – | – |
-| `VARIANCE` | E· | S· | S· | S· | S· | S· | S· | E· | E· | E· | E· | E· |
-| `STDDEV` | E· | S· | S· | S· | S· | S· | S· | E· | E· | E· | E· | E· |
-| `ROW_NUMBER` | – | – | – | – | – | – | – | – | – | – | – | – |
-| `RANK` | – | – | – | – | – | – | – | – | – | – | – | – |
-| `DENSE_RANK` | – | – | – | – | – | – | – | – | – | – | – | – |
-| `PERCENT_RANK` | – | – | – | – | – | – | – | – | – | – | – | – |
-| `CUME_DIST` | – | – | – | – | – | – | – | – | – | – | – | – |
-| `NTILE` | – | – | – | – | – | – | – | – | – | – | – | – |
-| `LAG` | – | – | – | – | – | – | – | – | – | – | – | – |
-| `LEAD` | – | – | – | – | – | – | – | – | – | – | – | – |
-| `FIRST_VALUE` | – | – | – | – | – | – | – | – | – | – | – | – |
-| `LAST_VALUE` | – | – | – | – | – | – | – | – | – | – | – | – |
-| `NTH_VALUE` | – | – | – | – | – | – | – | – | – | – | – | – |
+| aggregate | H2 | Postgres | Snowflake | Trino | BigQuery | Databricks | DuckDb | ClickHouse | SQLite | MariaDb | MySql | MongoDb | Deephaven |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| `SUM` | E | S | S | S | S | S | S | E | S | S | S | E· | E· |
+| `COUNT` | E | S | S | S | S | S | S | E | S | S | S | E· | E· |
+| `AVG` | E | S | E | S | S | S | S | E | S | E | E | E· | E· |
+| `MIN` | E | E | S | S | S | S | S | E | S | S | S | E· | E· |
+| `MAX` | E | E | S | S | S | S | S | E | S | S | S | E· | E· |
+| `ANY_VALUE` | E· | S· | S· | S· | S· | S· | S· | E· | E· | E· | E· | E· | E· |
+| `STDDEV_SAMP` | E | S | S | S | S | S | S | E | E | E | E | E· | E· |
+| `STDDEV_POP` | E | S | S | S | S | S | S | E | E | E | E | E· | – |
+| `VAR_SAMP` | E | S | S | S | S | S | S | E | E | E | E | E· | E· |
+| `VAR_POP` | E | S | S | S | S | S | S | E | E | E | E | E· | – |
+| `MEDIAN` | E | E | E | E | E | S | S | E | E | E | E | E· | E· |
+| `MODE` | E | E | S | E | E | S | S | E | E | E | E | E· | – |
+| `STRING_AGG` | E | S | E | E | E | E | S | E | E | E | E | E· | R |
+| `LIST` | E | E | E | E | E | E | S | E | E | E | E | E· | R |
+| `QUANTILE_CONT` | E | E | E | E | E | E | S· | E | E | E | E | E· | – |
+| `QUANTILE_DISC` | E | E | E | E | E | E | S· | E | E | E | E | E· | R |
+| `CORR` | E | S | S | E | S | S | S | E | E | E | E | E· | – |
+| `COVAR_SAMP` | E | S | S | E | S | S | S | E | E | E | E | E· | – |
+| `COVAR_POP` | E | S | S | E | S | S | S | E | E | E | E | E· | – |
+| `ARG_MAX` | E | E | E | E | E | E | S | E | E | E | E | E· | E· |
+| `ARG_MIN` | E | E | E | E | E | E | S | E | E | E | E | E· | E· |
+| `WAVG` | – | – | – | – | – | – | – | – | – | – | – | – | – |
+| `HASH_LIST` | – | – | – | – | – | – | – | – | – | – | – | – | – |
+| `BOOL_AND` | E· | S· | S· | S· | E· | S· | S· | E· | E· | E· | E· | E· | R |
+| `BOOL_OR` | E· | S· | S· | S· | E· | S· | S· | E· | E· | E· | E· | E· | R |
+| `IS_DISTINCT_MARK` | – | – | – | – | – | – | – | – | – | – | – | – | – |
+| `UNIQUE_VALUE_ONLY` | – | – | – | – | – | – | – | – | – | – | – | – | – |
+| `VARIANCE` | E· | S· | S· | S· | S· | S· | S· | E· | E· | E· | E· | E· | E· |
+| `STDDEV` | E· | S· | S· | S· | S· | S· | S· | E· | E· | E· | E· | E· | E· |
+| `EMA` | R | R | R | R | R | R | – | R | R | R | R | R | – |
+| `ROW_NUMBER` | – | – | – | – | – | – | – | – | – | – | – | – | – |
+| `RANK` | – | – | – | – | – | – | – | – | – | – | – | – | – |
+| `DENSE_RANK` | – | – | – | – | – | – | – | – | – | – | – | – | – |
+| `PERCENT_RANK` | – | – | – | – | – | – | – | – | – | – | – | – | – |
+| `CUME_DIST` | – | – | – | – | – | – | – | – | – | – | – | – | – |
+| `NTILE` | – | – | – | – | – | – | – | – | – | – | – | – | – |
+| `LAG` | – | – | – | – | – | – | – | – | – | – | – | – | – |
+| `LEAD` | – | – | – | – | – | – | – | – | – | – | – | – | – |
+| `FIRST_VALUE` | – | – | – | – | – | – | – | – | – | – | – | – | – |
+| `LAST_VALUE` | – | – | – | – | – | – | – | – | – | – | – | – | – |
+| `NTH_VALUE` | – | – | – | – | – | – | – | – | – | – | – | – | – |

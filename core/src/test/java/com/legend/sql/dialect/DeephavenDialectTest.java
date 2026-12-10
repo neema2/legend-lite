@@ -404,16 +404,22 @@ class DeephavenDialectTest {
     @Test
     void aSubstringAndAPlaceAreSqlsReadThroughStringsOwnMethods() {
         String instrument = "#>{risk::Ref.instrument}#";
-        // the platform's SUBSTRING (one-based start, a length), each index held to the string's length
-        formulaOver(instrument, "iid", "$x.ccy->substring(1, 3)", "t0__ccy.substring((t0__ccy.length() < 0 ?"
-                + " t0__ccy.length() : 0), (t0__ccy.length() < 3 ? t0__ccy.length() : 3))");
-        // a start below 1 held at 1, as H2 holds it and DuckDB's SubstringClamp does
-        formulaOver(instrument, "iid", "$x.ccy->substring(0, 2)", "t0__ccy.substring((t0__ccy.length() < 0 ?"
-                + " t0__ccy.length() : 0), (t0__ccy.length() < 2 ? t0__ccy.length() : 2))");
-        // a string that may be null stays null
+        // Pure's substring: a zero-based start and an end, as main's lowering writes it for every database (main's
+        // merge, 2026-12-10: until then this dialect read the start as one-based, so 'USD'->substring(1, 3) was 'USD',
+        // not Pure's 'SD'); an end past the string raises its site's token, each index held to the string's length
+        String raise = "parseLong((`` + (char) 31 + (((char) 28 + `LG#1`)) + (char) 31))";
+        formulaOver(instrument, "iid", "$x.ccy->substring(1, 3)", "((3L > t0__ccy.length()) ? (`` + " + raise + ") :"
+                + " t0__ccy.substring((t0__ccy.length() < 1 ? t0__ccy.length() : 1), (t0__ccy.length() < 3 ?"
+                + " t0__ccy.length() : 3)))");
+        formulaOver(instrument, "iid", "$x.ccy->substring(0, 2)", "((2L > t0__ccy.length()) ? (`` + " + raise + ") :"
+                + " t0__ccy.substring((t0__ccy.length() < 0 ? t0__ccy.length() : 0), (t0__ccy.length() < 2 ?"
+                + " t0__ccy.length() : 2)))");
+        // a string that may be null stays null, and raises nothing
         formulaOver(instrument, "iid", "$x.sector->toOne()->substring(1)",
-                "(isNull(t0__sector) ? (String) null : t0__sector.substring((t0__sector.length() < 0 ?"
-                        + " t0__sector.length() : 0)))");
+                "((!isNull((isNull(t0__sector) ? NULL_LONG : t0__sector.length())) && 1L > (isNull(t0__sector) ?"
+                        + " NULL_LONG : t0__sector.length())) ? (`` + " + raise + ") : (isNull(t0__sector) ?"
+                        + " (String) null : t0__sector.substring((t0__sector.length() < 1 ? t0__sector.length() :"
+                        + " 1))))");
         // contains is a place past 0
         formulaOver(instrument, "iid", "$x.ccy->contains('U')", "((t0__ccy.indexOf(`U`) + 1) > 0L)");
     }
@@ -517,25 +523,26 @@ class DeephavenDialectTest {
 
     @Test
     void aRuntimeErrorIsTheLibrarysParseOfItsMessageWhichFailsNamingIt() {
-        // rem by a column that may be zero: the lowering's guard raises Pure's message; a formula has no throw, so the
-        // error is a whole number parsed from the message in the raise envelope (U+001F either side), which fails
-        // naming the text it could not read -- of the CASE's type: a whole number here, a float for a division
-        formulaOver(P, "pid", "$x.pid->rem($x.pid)", "((pid == 0L) ? parseLong((`` + (char) 31 + (((((`Cannot divide ` + (`` + pid))) + ` by zero`))) + (char) 31)) : (pid % pid))");
-        formulaOver(P, "pid", "$x.pid / ($x.pid - 3)", "(((pid - 3L) == 0L) ? ((double) parseLong((`` + (char) 31"
-                + " + (`Division by zero`) + (char) 31))) : (pid / (pid - 3L)))");
-        // sqrt of a negative: Pure's message prints the float as Pure does (sz a double: its cast to a double is itself,
-        // 2026-10-26)
+        // rem by a column that may be zero: the lowering's guard raises its site; a formula has no throw, so the
+        // error is a whole number parsed from the raise envelope (U+001F either side), which fails naming the text it
+        // could not read -- of the CASE's type: a whole number here, a float for a division. The text is main's site
+        // token (main's merge, 2026-12-10: U+001C, which a formula's string cannot hold, as a char, then LG#<n>); the
+        // plan's site says what it means, the value it was raised for no longer in it
+        String token = "(`` + (char) 31 + (((char) 28 + `LG#1`)) + (char) 31)";
+        formulaOver(P, "pid", "$x.pid->rem($x.pid)", "((pid == 0L) ? parseLong(" + token + ") : (pid % pid))");
+        formulaOver(P, "pid", "$x.pid / ($x.pid - 3)", "(((pid - 3L) == 0L) ? ((double) parseLong(" + token + "))"
+                + " : (pid / (pid - 3L)))");
+        // sqrt of a negative: its site's token too
         String b = batch(P + "->extend(~r:x|$x.sz->sqrt())->select(~[pid, r])");
-        assertTrue(b.contains("? ((double) parseLong((`` + (char) 31 + (((`Unable to compute sqrt of ` + ((`` +"
-                + " (t0__sz)).indexOf(`E`) < 0 ?"), b);
-        assertTrue(b.contains(": sqrt(t0__sz))"), b);
+        assertTrue(b.contains("? ((double) parseLong(" + token + ")) : sqrt(t0__sz))"), b);
     }
 
     @Test
     void aWholeNumberQuotientIsTheLibrarysFlooredDivisionOfAnExactMultiple() {
         // cut toward zero: the dividend less its remainder is a multiple of the divisor, whose floor is the quotient
         formulaOver(P, "pid", "meta::legend::lite::quotient($x.pid, 7)",
-                "((7L == 0L) ? parseLong((`` + (char) 31 + (((((`Cannot divide ` + (`` + pid))) + ` by zero`))) + (char) 31)) : (floorDiv(pid - (pid % 7L), 7L)))");
+                "((7L == 0L) ? parseLong((`` + (char) 31 + (((char) 28 + `LG#1`)) + (char) 31)) : (floorDiv(pid - (pid % 7L),"
+                        + " 7L)))");
     }
 
     @Test

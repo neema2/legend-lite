@@ -41,7 +41,7 @@
    "est_s": 357,
    "waits_for": [],
    "lanes": {
-    "core": 38,
+    "core": 40,
     "pct_channel_b": 5,
     "sdlc": 4,
     "edge_net": 2,
@@ -52,6 +52,7 @@
     "//core:core_tests_architecture",
     "//core:core_tests_builtin",
     "//core:core_tests_cache",
+    "//core:core_tests_deephaven",
     "//core:core_tests_ide",
     "//core:core_tests_lineage",
     "//core:core_tests_model",
@@ -62,6 +63,7 @@
     "//core:core_tests_testdatagen",
     "//core:core_tests_testing",
     "//core:cypher_parity_test",
+    "//core:deephaven_messages_test",
     "//core:instance_extreme_postgres_test",
     "//core:iq_syntax_cases_test",
     "//core:is_numeric_probe_test",
@@ -291,9 +293,9 @@
    "est_s": 289,
    "waits_for": [],
    "lanes": {
-    "checks": 75,
-    "datacube": 55,
-    "ui": 5
+    "checks": 76,
+    "datacube": 59,
+    "ui": 6
    },
    "targets": [
     "//core:query_capture_test",
@@ -308,6 +310,7 @@
     "//core:update_stress_corpus_14_test",
     "//core:update_stress_corpus_18_test",
     "//core:update_stress_corpus_20_test",
+    "//core:update_stress_corpus_23_test",
     "//core:update_stress_corpus_2_test",
     "//core:update_stress_corpus_5_test",
     "//core:update_stress_corpus_7_test",
@@ -321,6 +324,7 @@
     "//datacube:brand_casts_test",
     "//datacube:cancel_http_test",
     "//datacube:cancel_test",
+    "//datacube:chart_feed_test",
     "//datacube:chart_kinds_test",
     "//datacube:class_tree_test",
     "//datacube:columns_panel_test",
@@ -344,6 +348,7 @@
     "//datacube:live_channel_test",
     "//datacube:live_follow_test",
     "//datacube:macros_test",
+    "//datacube:market_sim_test",
     "//datacube:menu_test",
     "//datacube:menu_view_test",
     "//datacube:one_api_ledger_test",
@@ -355,6 +360,8 @@
     "//datacube:pivot_panel_dom_test",
     "//datacube:pivot_values_test",
     "//datacube:relation_type_test",
+    "//datacube:run_on_test",
+    "//datacube:runtime_connections_test",
     "//datacube:sample_test",
     "//datacube:saved_documents_test",
     "//datacube:scale_test",
@@ -368,6 +375,7 @@
     "//datacube:value_groups_test",
     "//datacube:wasm_flag_test",
     "//datacube:window_dom_test",
+    "//engine-client:deephaven_held_test",
     "//engine-client:lite_api_server_test",
     "//engine-client:planned_sql_test",
     "//engine-client:update_generated_0_test",
@@ -794,7 +802,7 @@
     "product"
    ],
    "lanes": {
-    "datacube": 7,
+    "datacube": 8,
     "ui": 5,
     "checks": 4
    },
@@ -804,6 +812,7 @@
     "//datacube:verify_app_test",
     "//datacube:verify_charts_test",
     "//datacube:verify_cubes_test",
+    "//datacube:verify_live_desk_test",
     "//datacube:verify_upload_test",
     "//docs:update_dialect_capability_test",
     "//engine-client:engine_module_test",
@@ -865,8 +874,8 @@
     "product"
    ],
    "lanes": {
-    "datacube": 31,
-    "ui": 6,
+    "datacube": 33,
+    "ui": 8,
     "checks": 2
    },
    "targets": [
@@ -877,11 +886,13 @@
     "//datacube:config_test",
     "//datacube:cube_open_test",
     "//datacube:cypher_spike_test",
+    "//datacube:desk_model_test",
     "//datacube:escaping_test",
     "//datacube:fuzz_test",
     "//datacube:group_derived_test",
     "//datacube:infer_test",
     "//datacube:json_read_test",
+    "//datacube:kafka_door_test",
     "//datacube:one_api_gestures_test",
     "//datacube:pivot_rows_test",
     "//datacube:plane_test",
@@ -901,6 +912,8 @@
     "//datacube:typed_values_tokyo_test",
     "//datacube:wasm_differential_test",
     "//docs:update_generated_1_test",
+    "//engine-client:deephaven_session_test",
+    "//engine-client:duckdb_live_test",
     "//engine-client:model_data_test",
     "//engine-client:snap_test",
     "//engine-client:warehouse_corpus_test",
@@ -1801,6 +1814,19 @@
   ]
  },
  "unmeasured": [
+  "//core:core_tests_deephaven",
+  "//core:deephaven_messages_test",
+  "//core:update_stress_corpus_23_test",
+  "//datacube:chart_feed_test",
+  "//datacube:desk_model_test",
+  "//datacube:kafka_door_test",
+  "//datacube:market_sim_test",
+  "//datacube:run_on_test",
+  "//datacube:runtime_connections_test",
+  "//datacube:verify_live_desk_test",
+  "//engine-client:deephaven_held_test",
+  "//engine-client:deephaven_session_test",
+  "//engine-client:duckdb_live_test",
   "//tools/ci:night_test",
   "//tools/ci:stage_wait_test",
   "//tools/guards:classpath_test"

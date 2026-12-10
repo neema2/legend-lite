@@ -61,10 +61,11 @@ class H2ArgExtremeAndTimeBucketTest {
     @Test
     void fiveMinuteBucketsFloorFromTheEpoch() throws Exception {
         // 09:04:59 and 09:00:01 share 09:00, 09:05:00 opens its own, and an instant before 1970 floors DOWN
-        // (each instant's text at the column's nanoseconds, as main's H2 writes a TIMESTAMP's: 2026-11-14)
-        assertEquals(List.of("1969-12-31T23:55:00.000000000+0000", "2024-06-03T09:00:00.000000000+0000",
-                        "2024-06-03T09:00:00.000000000+0000", "2024-06-03T09:05:00.000000000+0000",
-                        "2024-06-04T00:00:00.000000000+0000", "2024-06-04T00:00:00.000000000+0000"),
+        // (each instant's text at the column's nanoseconds, as main's H2 writes a TIMESTAMP's: 2026-11-14; without
+        // legend-engine's +0000 since main's merge of 2026-12-10, that suffix being the edge's, Presenter.engineJson)
+        assertEquals(List.of("1969-12-31T23:55:00.000000000", "2024-06-03T09:00:00.000000000",
+                        "2024-06-03T09:00:00.000000000", "2024-06-03T09:05:00.000000000",
+                        "2024-06-04T00:00:00.000000000", "2024-06-04T00:00:00.000000000"),
                 run("|#>{local::DB.t}#->extend(~b: x|$x.tm->timeBucket(5, DurationUnit.MINUTES))->select(~[b])"
                         + "->sort([~b->ascending()])"));
     }

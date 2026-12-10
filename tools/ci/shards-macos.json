@@ -41,9 +41,9 @@
    "est_s": 488,
    "waits_for": [],
    "lanes": {
-    "checks": 98,
-    "datacube": 75,
-    "ui": 7
+    "checks": 99,
+    "datacube": 79,
+    "ui": 8
    },
    "targets": [
     "//compatibility/test-runner:door_parity_canary_test",
@@ -65,6 +65,7 @@
     "//core:update_stress_corpus_19_test",
     "//core:update_stress_corpus_20_test",
     "//core:update_stress_corpus_22_test",
+    "//core:update_stress_corpus_23_test",
     "//core:update_stress_corpus_3_test",
     "//core:update_stress_corpus_5_test",
     "//core:update_stress_corpus_7_test",
@@ -77,6 +78,7 @@
     "//datacube:browser_guard_test",
     "//datacube:calc_test",
     "//datacube:cancel_test",
+    "//datacube:chart_feed_test",
     "//datacube:chart_kinds_test",
     "//datacube:chart_rules_more_test",
     "//datacube:class_tree_test",
@@ -112,6 +114,7 @@
     "//datacube:live_channel_test",
     "//datacube:live_follow_test",
     "//datacube:long_press_test",
+    "//datacube:market_sim_test",
     "//datacube:menu_ids_test",
     "//datacube:menu_test",
     "//datacube:model_measures_test",
@@ -126,7 +129,9 @@
     "//datacube:pivot_values_test",
     "//datacube:planner_test",
     "//datacube:python_runner_test",
+    "//datacube:run_on_test",
     "//datacube:runner_test",
+    "//datacube:runtime_connections_test",
     "//datacube:saved_documents_test",
     "//datacube:screen_colours_test",
     "//datacube:share_link_node_test",
@@ -149,6 +154,7 @@
     "//datacube:warehouse_session_test",
     "//datacube:window_dom_test",
     "//docs:update_generated_0_test",
+    "//engine-client:deephaven_held_test",
     "//engine-client:lite_api_server_test",
     "//engine-client:update_generated_0_test",
     "//fixtures/saved-queries:update_generated_0_test",
@@ -431,7 +437,7 @@
    "est_s": 411,
    "waits_for": [],
    "lanes": {
-    "core": 11,
+    "core": 13,
     "pct_postgres": 2,
     "sdlc": 2,
     "pct_h2": 1
@@ -439,9 +445,11 @@
    "targets": [
     "//compatibility/test-runner:tests_integration_sqlite",
     "//core:core_tests_builtin",
+    "//core:core_tests_deephaven",
     "//core:core_tests_lowering",
     "//core:core_tests_setup",
     "//core:core_tests_testing",
+    "//core:deephaven_messages_test",
     "//core:iq_parity_postgres_test",
     "//core:sql_parity_postgres_test",
     "//core:ts_island_postgres_test",
@@ -877,7 +885,7 @@
     "product"
    ],
    "lanes": {
-    "datacube": 7,
+    "datacube": 8,
     "ui": 5,
     "checks": 2
    },
@@ -888,6 +896,7 @@
     "//datacube:verify_cubes_test",
     "//datacube:verify_flow_test",
     "//datacube:verify_layout_test",
+    "//datacube:verify_live_desk_test",
     "//datacube:verify_remote_test",
     "//engine-client:engine_module_test",
     "//query:tools_build_test",
@@ -1056,12 +1065,14 @@
     "product"
    ],
    "lanes": {
-    "datacube": 8,
+    "datacube": 10,
     "checks": 1
    },
    "targets": [
     "//datacube:config_test",
+    "//datacube:desk_model_test",
     "//datacube:infer_test",
+    "//datacube:kafka_door_test",
     "//datacube:plane_test",
     "//datacube:remote_test",
     "//datacube:table_output_test",
@@ -1082,7 +1093,7 @@
    ],
    "lanes": {
     "datacube": 13,
-    "ui": 1
+    "ui": 3
    },
    "targets": [
     "//datacube:app_dom_test",
@@ -1098,6 +1109,8 @@
     "//datacube:pivot_total_test",
     "//datacube:warehouse_session_http_test",
     "//datacube:wasm_differential_test",
+    "//engine-client:deephaven_session_test",
+    "//engine-client:duckdb_live_test",
     "//query:saved_queries_test"
    ]
   }
@@ -1851,6 +1864,19 @@
   ]
  },
  "unmeasured": [
+  "//core:core_tests_deephaven",
+  "//core:deephaven_messages_test",
+  "//core:update_stress_corpus_23_test",
+  "//datacube:chart_feed_test",
+  "//datacube:desk_model_test",
+  "//datacube:kafka_door_test",
+  "//datacube:market_sim_test",
+  "//datacube:run_on_test",
+  "//datacube:runtime_connections_test",
+  "//datacube:verify_live_desk_test",
+  "//engine-client:deephaven_held_test",
+  "//engine-client:deephaven_session_test",
+  "//engine-client:duckdb_live_test",
   "//tools/guards:classpath_test"
  ]
 }
