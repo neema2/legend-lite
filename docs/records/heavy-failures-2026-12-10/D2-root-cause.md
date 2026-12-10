@@ -8,11 +8,13 @@ whole text in one value") is meant to run out of memory under the 256 MB heap: i
 whole CSV text ... H2 itself out of memory"; "the whole text and the plain-H2 paths are recorded, never asserted"), and
 `SeamBenchmark.run` measures it with `mustDrain = false` ("whether it drains is the measurement, never the test").
 But on an out-of-memory error **H2 shuts its own database down**: `org.h2.command.Command` (2.5.252, the build's H2)
-catches `ErrorCode.OUT_OF_MEMORY` and calls `database.shutdownImmediately()`. That closes the database's store
-(`Database.shutdownImmediately`: `closeFiles()`, then `powerOffCount = 0`), so a later statement that touches no
-stored table still runs (the paths' `bench` is a view over `SYSTEM_RANGE`: path 1' drained after path 5's error),
-and one that touches the store is refused, "The database has been closed" (path 6 on; what in path 6 touches the
-store was not traced). Corrected 2026-12-10 after the orchestrator's landing audit of #185; this paragraph first
+catches `ErrorCode.OUT_OF_MEMORY` and calls `database.shutdownImmediately()`. (`Command` also catches an `OutOfMemoryError` itself
+and makes it that error code, lines 211-217 and 314-316.) `Database.shutdownImmediately` sets `closing`, removes the
+database's name from the engine (a new connection to that name opens a fresh database), closes the store
+(`closeFiles()`) and puts `powerOffCount` back to 0, so the connection already open still answers a statement that
+touches no stored table (the paths' `bench` is a view over `SYSTEM_RANGE`: path 1' drained after path 5's error),
+and one that touches the store is refused, "The database has been closed" (`mvstore/db/Store.java` 161-163; path 6
+on; what in path 6 touches the store was not traced). Corrected 2026-12-10 after the orchestrator's landing audit of #185; this paragraph first
 said only that H2 shuts down. On 2026-10-18 nothing ran after path
 5, so the run was green. Commit `feb7c13bb` (2026-11-01, "The product path's payoff measured ...") added
 `SeamBenchmark.product`, the product's paths (1', 6, 7, 8, 9, 10), run after `run` on the **same connection** and
@@ -78,7 +80,7 @@ streaming and product paths drain within 256 MB; the whole text is measured, exp
 taken: path 5 runs on an in-memory H2 database of its own, opened for that path alone and closed after it
 (`SeamBenchmark.TextDatabase.apart`; DuckDB's path 5 stays on its connection, `TextDatabase.same`).
 
-On plain (not lazy) H2 nothing printed moves. **Corrected 2026-12-10** (the orchestrator's landing audit of #185,
+On plain (not lazy) H2 no path's outcome moves (its wall times and peaks do, run to run). **Corrected 2026-12-10** (the orchestrator's landing audit of #185,
 checked against the night's job 148830621353): this section first said path 5 there had printed "The database has
 been closed" before the fix. It had not: it printed its own `Out of memory` before and after. What stays, before
 and after the fix, is that plain H2's product paths (6 to 10) meet a database path 4's out-of-memory error has
@@ -86,5 +88,7 @@ already shut down. They are unasserted, so the 2026-11-01 finding ("the product 
 as its own error on plain H2 under the small heap.
 
 Follow-up (2026-12-10, `claude/heavy-d2-followup`): path 5's own database is now opened and set up before the
-path's clock starts and its peak heap is taken (only the query is measured), and it is closed if its setting up
-throws (`SeamBenchmark.TextDatabase.apart(connect, setUp)`).
+path's clock starts (only the query is timed; the peak heap leaves out the garbage of opening it, but still counts
+both databases' live objects), and it is closed if its setting up throws (`SeamBenchmark.TextDatabase.apart(connect,
+setUp)`). A setting up or closing that fails now fails the test, as the harness's error, where before it was
+printed as path 5's outcome; neither happens on H2 2.5.252.

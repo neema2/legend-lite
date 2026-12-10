@@ -94,13 +94,9 @@ final class SeamBenchmark {
         // shutdownImmediately), so on H2 it runs on a database of its own and every later path keeps its own (heavy
         // failures D2, 2026-12-10, docs/records/heavy-failures-2026-12-10/D2-root-cause.md)
         // (its connection opened and set up before the path's clock starts: only the query is measured)
-        Connection whole = wholeTextOn.open();
-        try {
-            measure(db, "5 csv whole text in one value", rows, false, () -> wholeText(whole, csvWhole, rows));
-        } finally {
-            if (wholeTextOn.owned()) {
-                whole.close();
-            }
+        try (TextDatabase.Opened whole = wholeTextOn.open()) {
+            measure(db, "5 csv whole text in one value", rows, false,
+                    () -> wholeText(whole.connection(), csvWhole, rows));
         }
     }
 
@@ -443,13 +439,21 @@ final class SeamBenchmark {
 
     /** Where the whole text (path 5) runs: the measured connection itself, or a database of its own opened for that
      *  path alone, before its clock starts, and closed after it (heavy failures D2, 2026-12-10: H2 shuts its database
-     *  down when the path runs out of memory, as it is designed to under the small heap). */
+     *  down when the path runs out of memory, as it is designed to under the small heap). A setting up or a closing
+     *  that fails fails the test: it is the harness's, never path 5's outcome. */
     interface TextDatabase {
-        /** The connection path 5 runs on, opened and set up before the path's clock and peak heap are taken. */
-        Connection open() throws Exception;
+        /** The connection path 5 runs on, opened and set up before the path's clock starts. */
+        Opened open() throws Exception;
 
-        /** Whether {@link #open} opened a connection of its own, closed once the path is measured. */
-        boolean owned();
+        /** A connection path 5 runs on, and whether closing it closes the connection (one of its own). */
+        record Opened(Connection connection, boolean owned) implements AutoCloseable {
+            @Override
+            public void close() throws SQLException {
+                if (owned) {
+                    connection.close();
+                }
+            }
+        }
 
         /** A connection's setting up before path 5 runs on it. */
         interface SetUp {
@@ -457,41 +461,23 @@ final class SeamBenchmark {
         }
 
         static TextDatabase same(Connection c) {
-            return new TextDatabase() {
-                @Override
-                public Connection open() {
-                    return c;
-                }
-
-                @Override
-                public boolean owned() {
-                    return false;
-                }
-            };
+            return () -> new Opened(c, false);
         }
 
         /** A connection of its own from {@code connect}, set up by {@code setUp}; closed if the setting up throws. */
         static TextDatabase apart(java.util.concurrent.Callable<Connection> connect, SetUp setUp) {
-            return new TextDatabase() {
-                @Override
-                public Connection open() throws Exception {
-                    Connection own = connect.call();
+            return () -> {
+                Connection own = connect.call();
+                try {
+                    setUp.on(own);
+                    return new Opened(own, true);
+                } catch (Exception | Error e) {
                     try {
-                        setUp.on(own);
-                        return own;
-                    } catch (Exception | Error e) {
-                        try {
-                            own.close();
-                        } catch (SQLException closing) {
-                            e.addSuppressed(closing);
-                        }
-                        throw e;
+                        own.close();
+                    } catch (SQLException closing) {
+                        e.addSuppressed(closing);
                     }
-                }
-
-                @Override
-                public boolean owned() {
-                    return true;
+                    throw e;
                 }
             };
         }
