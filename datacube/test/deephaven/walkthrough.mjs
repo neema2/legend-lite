@@ -16,7 +16,7 @@ const outputs = process.env.TEST_UNDECLARED_OUTPUTS_DIR ?? process.env.TEST_TMPD
 /** Deephaven's JS library logs a stream it closed itself as an error: counted, not a fault of the page's. */
 const LIBRARY_NOISE = /Stream canceled on the server|IdeConnection on .* Failed to connect|net::ERR_CONNECTION_REFUSED/;
 
-const server = startDeephaven({ quiet: true });
+const server = startDeephaven({ quiet: true, app: 'DEEPHAVEN_APP' });
 const config = await server.next('on starting');
 const site = await serveDemo(config);
 const browser = await chromium.launch();

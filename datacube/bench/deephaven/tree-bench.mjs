@@ -74,8 +74,9 @@ try {
       const server = startDeephaven({
         quiet: true,
         fixture: 'TICK_FIXTURE',
-        args: ['--jvm_flag=-Dembedded.deephaven.cycleMs=100',
-          '--jvm_flag=-Dembedded.deephaven.serverFlags=-DServerStateTracker.reportIntervalMillis=1000'],
+        app: 'TICK_APP',
+        args: ['--cycle-ms=100',
+          '--server-flags=-DServerStateTracker.reportIntervalMillis=1000'],
         env: {
           BENCH_POSITIONS: String(world.positions),
           BENCH_INSTRUMENTS: String(world.instruments),

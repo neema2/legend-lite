@@ -50,7 +50,7 @@ let failed = false;
 const browser = await chromium.launch();
 try {
   for (const rtt of RTTS) {
-    const server = startDeephaven({ quiet: true });
+    const server = startDeephaven({ quiet: true, app: 'DEEPHAVEN_APP' });
     const config = await server.next('on starting');
     const proxy = rtt > 0 ? await delayProxy(Number(new URL(config.url).port), rtt / 2) : null;
     const url = proxy ? `https://127.0.0.1:${proxy.port}` : config.url;

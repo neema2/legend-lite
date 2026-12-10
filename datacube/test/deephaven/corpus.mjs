@@ -41,7 +41,7 @@ const pass = async (name, cases, tables, out) => {
   mkdirSync(out, { recursive: true });
   const results = join(out, 'results.jsonl');
   writeFileSync(results, '');
-  const deephaven = startDeephaven({ quiet: true, fixture: 'CORPUS_FIXTURE', env: { CORPUS_TABLES: tables } });
+  const deephaven = startDeephaven({ quiet: true, fixture: 'CORPUS_FIXTURE', app: 'CORPUS_APP', env: { CORPUS_TABLES: tables } });
   let site;
   let browser;
   try {

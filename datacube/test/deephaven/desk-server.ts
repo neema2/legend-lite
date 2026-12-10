@@ -49,7 +49,7 @@ export async function startDeskServer(startDeephaven: StartDeephaven, settings: 
   const desk = await startDeskOnDeephaven({ model, planner: plannerOver(model), dir, loader: runfileFromEnv('DESK_LOADER'),
     settings, ...(o.after ? { after: o.after } : {}) });
   const server = startDeephaven({ quiet: true, fixture: 'MARKET_FIXTURE', env: desk.installed.env,
-    args: [`--jvm_flag=-Dembedded.deephaven.application=${desk.installed.app}`, ...(o.args ?? [])] });
+    args: [`--app=${desk.installed.app}`, ...(o.args ?? [])] });
   return {
     desk,
     next: (what) => server.next(what),

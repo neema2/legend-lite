@@ -50,7 +50,7 @@ function usage(pid) {
 
 const median = (xs) => (xs.length === 0 ? NaN : [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)]);
 const f1 = (x) => (Number.isFinite(x) ? x.toFixed(1) : '-');
-const server = startDeephaven({ quiet: true, env: { DEMO_POSITIONS: '100000', DEMO_INSTRUMENTS: '2000', DEMO_STORM: '1' } });
+const server = startDeephaven({ quiet: true, app: 'DEEPHAVEN_APP', env: { DEMO_POSITIONS: '100000', DEMO_INSTRUMENTS: '2000', DEMO_STORM: '1' } });
 const config = await server.next('on starting');
 const site = await serveDemo(config);
 // the page's heap read exactly, after a collection (Chromium's own flags)

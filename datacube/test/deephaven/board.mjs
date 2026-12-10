@@ -21,6 +21,7 @@ const TICK_BUDGET_MS = 25;
 
 const server = startDeephaven({
   quiet: true,
+  app: 'DEEPHAVEN_APP',
   env: { DEMO_POSITIONS: String(POSITIONS), DEMO_INSTRUMENTS: '2000', DEMO_STORM: '1' },
 });
 const config = await server.next('on starting');

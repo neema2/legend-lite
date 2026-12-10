@@ -56,10 +56,10 @@ const desk = await startDeskOnDeephaven({ model, planner, dir: join(tmpdir(), 'l
 console.log(`The market world publishes behind the door on 127.0.0.1:${desk.feed.port}: ${desk.plan.tables.length} tables`
   + ' in the deployment\'s plan.');
 const deephaven = startDeephaven({ quiet: true, fixture: 'MARKET_FIXTURE', env: desk.installed.env, args: [
-  `--jvm_flag=-Dembedded.deephaven.application=${desk.installed.app}`, ...identity.args,
-  `--jvm_flag=-Dembedded.deephaven.cycleMs=${process.env.DESK_CYCLE_MS ?? 250}`,
-  `--jvm_flag=-Dembedded.deephaven.heap=${heap}`,
-  ...(process.env.DH_SERVER_FLAGS ? [`--jvm_flag=-Dembedded.deephaven.serverFlags=${process.env.DH_SERVER_FLAGS}`] : [])] });
+  `--app=${desk.installed.app}`, ...identity.args,
+  `--cycle-ms=${process.env.DESK_CYCLE_MS ?? 250}`,
+  `--heap=${heap}`,
+  ...(process.env.DH_SERVER_FLAGS ? [`--server-flags=${process.env.DH_SERVER_FLAGS}`] : [])] });
 const config = await deephaven.next('on starting');
 const port = Number(process.argv.find((a) => a.startsWith('--port='))?.slice(7) ?? 0);
 const site = await serveDesk(config, port);

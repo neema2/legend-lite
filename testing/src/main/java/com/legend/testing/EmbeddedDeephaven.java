@@ -28,18 +28,21 @@ import java.util.concurrent.TimeUnit;
  * <p>The server runs on THIS JVM's Java as its child, from its main class (its start script passes a flag Java 25
  * removed), with the JVM options its build ships for Java 25. Its certificate is made here by the JDK's own
  * {@code keytool} (a self-signed key pair for {@code localhost} and {@code 127.0.0.1}) and written as the PEM files the
- * server reads; a browser told to accept it is the test's. With {@code -Dembedded.deephaven.identity=<a directory>}
+ * server reads; a browser told to accept it is the test's. With {@code --identity=<a directory>}
  * it serves that directory's {@code cert.pem} and {@code key.pem} instead: a hand tool's, made by mkcert and signed by
  * its local CA, so a browser on a machine that trusts that CA asks nothing (datacube/demo/deephaven/mkcert.mjs; the
  * user, 2026-10-26). Its Groovy console is on, so a test seeds its tables the way a person would, and only here: a
  * deployment turns it off (DH21).
  *
- * <p>With {@code -Dembedded.deephaven.application=$(rlocationpath <an .app file>)}, the server runs the Deephaven
- * application that file defines (its start-up script, beside it) every time it starts: a demo's data, seeded again by
- * every restart. {@code -Dembedded.deephaven.cycleMs} sets its update cycle (100 ms unless given),
- * {@code -Dembedded.deephaven.heap} its heap (1g unless given: a test's world; the trading desk's hand tool gives its
- * market of 500 names 4g, every tab's tables made: 2026-10-26), and {@code -Dembedded.deephaven.serverFlags} adds the
- * server's own flags, space-separated (a tree benchmark's: its performance logs' interval): a benchmark's knobs.
+ * <p>What a run asks of its server are the program's arguments ({@link Options}; the user, 2026-12-10: the fixture's
+ * settings its arguments, so none of them is a setting the guards count, its server's location alone a {@code -D} as
+ * every embedded server's is). With {@code --app=<an .app file>}, its runfiles path or a file's own, the server runs
+ * the Deephaven application that file defines (its start-up script, beside it) every time it starts: a demo's data,
+ * seeded again by every restart. {@code --cycle-ms=<n>} sets its update cycle (100 ms unless given),
+ * {@code --heap=<size>} its heap (1g unless given: a test's world; the trading desk's hand tool gives its market of 500
+ * names 4g, every tab's tables made: 2026-10-26), and {@code --server-flags=<flags>} adds the server's own flags,
+ * space-separated (a tree benchmark's: its performance logs' interval): a benchmark's knobs. An argument it does not
+ * know is refused by name.
  *
  * <p>As a program ({@link #main}), for a browser test's driver: it prints one JSON line, the server's URL, key and
  * certificate, then runs until its input closes; a {@code restart} line restarts the server (on the same port, with the
@@ -55,6 +58,7 @@ public final class EmbeddedDeephaven implements AutoCloseable {
     private final String psk;
     private final int port;
     private final Path application;
+    private final Options options;
     private Process server;
 
     /** How many times the server has started: each start's log is kept under its own name (a restart's log would
@@ -62,14 +66,72 @@ public final class EmbeddedDeephaven implements AutoCloseable {
      *  Deephaven v0 desk lane). */
     private int starts;
 
-    private EmbeddedDeephaven(Path root, Path data, String psk, int port, Path application)
+    private EmbeddedDeephaven(Path root, Path data, String psk, int port, Path application, Options options)
             throws IOException {
         this.root = root;
         this.data = data;
         this.psk = psk;
         this.port = port;
         this.application = application;
+        this.options = options;
         this.server = launch();
+    }
+
+    /**
+     * What a run asks of its server, every default here: the application it runs ({@code --app}), its update cycle
+     * ({@code --cycle-ms}), its heap ({@code --heap}), a TLS identity to serve ({@code --identity}) and the server's
+     * own extra flags ({@code --server-flags}); {@code app} and {@code identity} are null when not given.
+     */
+    public record Options(String app, int cycleMs, String heap,
+            String identity, String serverFlags) {
+
+        /** A test's server: no application, a 100 ms cycle (the server's default is a second), a 1g heap. */
+        public static final Options DEFAULT = new Options(null, 100, "1g", null, "");
+
+        public Options {
+            java.util.Objects.requireNonNull(heap, "a heap");
+            java.util.Objects.requireNonNull(serverFlags, "the server's flags");
+            if (cycleMs <= 0) {
+                throw new IllegalArgumentException("--cycle-ms must be positive, not " + cycleMs);
+            }
+        }
+
+        /** The program's arguments, each {@code --name=value}; an argument not one of the five is refused by name. */
+        public static Options parse(String... args) {
+            String app = DEFAULT.app();
+            int cycleMs = DEFAULT.cycleMs();
+            String heap = DEFAULT.heap();
+            String identity = DEFAULT.identity();
+            String serverFlags = DEFAULT.serverFlags();
+            java.util.Set<String> seen = new java.util.HashSet<>();
+            for (String arg : args) {
+                int eq = arg.indexOf('=');
+                if (!arg.startsWith("--") || eq < 0) {
+                    throw new IllegalArgumentException("an argument is --name=value: " + arg);
+                }
+                String name = arg.substring(2, eq);
+                String value = arg.substring(eq + 1);
+                if (!seen.add(name)) {
+                    throw new IllegalArgumentException("--" + name + " given twice");
+                }
+                switch (name) {
+                    case "app" -> app = value;
+                    case "cycle-ms" -> {
+                        try {
+                            cycleMs = Integer.parseInt(value);
+                        } catch (NumberFormatException e) {
+                            throw new IllegalArgumentException("--cycle-ms is a whole number of milliseconds: " + value, e);
+                        }
+                    }
+                    case "heap" -> heap = value;
+                    case "identity" -> identity = value;
+                    case "server-flags" -> serverFlags = value.trim();
+                    default -> throw new IllegalArgumentException("an argument the Deephaven fixture does not know: --"
+                            + name + " (it takes --app, --cycle-ms, --heap, --identity and --server-flags)");
+                }
+            }
+            return new Options(app, cycleMs, heap, identity, serverFlags);
+        }
     }
 
     /** The server's HTTPS origin. */
@@ -87,8 +149,9 @@ public final class EmbeddedDeephaven implements AutoCloseable {
         return data.resolve("cert.pem");
     }
 
-    /** Starts the server in a fresh directory under {@code TEST_TMPDIR}, returning once it says it has started. */
-    public static EmbeddedDeephaven start() {
+    /** Starts the server, as {@code options} ask, in a fresh directory under {@code TEST_TMPDIR}, returning once it says
+     *  it has started. */
+    public static EmbeddedDeephaven start(Options options) {
         String marker = System.getProperty("embedded.deephaven.root");
         if (marker == null) {
             throw new IllegalStateException("no -Dembedded.deephaven.root: give the test"
@@ -107,7 +170,7 @@ public final class EmbeddedDeephaven implements AutoCloseable {
             for (String d : List.of("cache", "data", "config")) {
                 Files.createDirectories(data.resolve(d));
             }
-            String identity = System.getProperty("embedded.deephaven.identity");
+            String identity = options.identity();
             if (identity == null) {
                 certificate(data);
             } else {
@@ -120,9 +183,9 @@ public final class EmbeddedDeephaven implements AutoCloseable {
             try (ServerSocket s = new ServerSocket(0, 1, java.net.InetAddress.getLoopbackAddress())) {
                 port = s.getLocalPort();
             }
-            String app = System.getProperty("embedded.deephaven.application");
+            String app = options.app();
             Path application = app == null ? null : Runfile.of(app).toRealPath().getParent();
-            return new EmbeddedDeephaven(root, data, psk, port, application);
+            return new EmbeddedDeephaven(root, data, psk, port, application, options);
         } catch (IOException e) {
             throw new IllegalStateException("the embedded Deephaven did not start: " + e.getMessage(), e);
         }
@@ -142,7 +205,7 @@ public final class EmbeddedDeephaven implements AutoCloseable {
         String java = Path.of(System.getProperty("java.home"), "bin", "java").toString();
         Path etc = root.resolve("etc");
         List<String> command = new ArrayList<>(List.of(java, "-server",
-                "-Xmx" + System.getProperty("embedded.deephaven.heap", "1g"),
+                "-Xmx" + options.heap(),
                 "--add-exports", "java.management/sun.management=ALL-UNNAMED",
                 "--add-exports", "java.base/jdk.internal.misc=ALL-UNNAMED",
                 "--add-opens", "java.base/java.nio=ALL-UNNAMED",
@@ -160,11 +223,11 @@ public final class EmbeddedDeephaven implements AutoCloseable {
                 "-Dssl.identity.certChainPath=" + data.resolve("cert.pem"),
                 "-Dssl.identity.privateKeyPath=" + data.resolve("key.pem"),
                 "-DPeriodicUpdateGraph.targetCycleDurationMillis="
-                        + Integer.getInteger("embedded.deephaven.cycleMs", 100)));
+                        + options.cycleMs()));
         if (application != null) {
             command.add("-Ddeephaven.application.dir=" + application);
         }
-        String serverFlags = System.getProperty("embedded.deephaven.serverFlags", "").trim();
+        String serverFlags = options.serverFlags();
         if (!serverFlags.isEmpty()) {
             command.addAll(List.of(serverFlags.split("\\s+")));
         }
@@ -235,13 +298,13 @@ public final class EmbeddedDeephaven implements AutoCloseable {
         }
     }
 
-    /** A certificate and key given ({@code -Dembedded.deephaven.identity}), copied beside the server's data: the server
+    /** A certificate and key given ({@code --identity}), copied beside the server's data: the server
      *  serves them on every start, restarts included, whatever becomes of the directory they came from. */
     private static void given(Path identity, Path data) throws IOException {
         for (String file : List.of("cert.pem", "key.pem")) {
             Path from = identity.resolve(file);
             if (!Files.isRegularFile(from)) {
-                throw new IOException("-Dembedded.deephaven.identity names " + identity + ", which holds no " + file);
+                throw new IOException("--identity names " + identity + ", which holds no " + file);
             }
             Files.copy(from, data.resolve(file));
         }
@@ -301,9 +364,9 @@ public final class EmbeddedDeephaven implements AutoCloseable {
 
     /** For a browser test's driver: starts the server, prints {@code {"url", "psk", "certificate", "log"}} on one line
      *  (the log the server writes as it runs, which a driver reads to find what the server logged under a reference it
-     *  handed a client), and runs until standard input closes. */
+     *  handed a client), and runs until standard input closes; {@code args} are its {@link Options}. */
     public static void main(String[] args) throws IOException {
-        try (EmbeddedDeephaven dh = start()) {
+        try (EmbeddedDeephaven dh = start(Options.parse(args))) {
             System.out.println("{\"url\": \"" + dh.url() + "\", \"psk\": \"" + dh.psk() + "\", \"certificate\": \""
                     + dh.certificate().toString().replace("\\", "\\\\") + "\", \"log\": \""
                     + dh.data.resolve("server.log").toString().replace("\\", "\\\\") + "\"}");

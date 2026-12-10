@@ -39,7 +39,7 @@ let failed = false;
 const browser = await chromium.launch();
 try {
   for (const cycleMs of CYCLES) {
-    const server = startDeephaven({ quiet: true, args: [`--jvm_flag=-Dembedded.deephaven.cycleMs=${cycleMs}`] });
+    const server = startDeephaven({ quiet: true, app: 'DEEPHAVEN_APP', args: [`--cycle-ms=${cycleMs}`] });
     const config = await server.next('on starting');
     const served = { ...files, '/config.json': ['application/json', JSON.stringify({ url: config.url, psk: config.psk })] };
     const site = createServer((req, res) => {

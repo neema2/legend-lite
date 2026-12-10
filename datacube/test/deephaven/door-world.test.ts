@@ -31,7 +31,7 @@ const shared = (name: string): string => join(process.env['TEST_TMPDIR'] ?? tmpd
 /** The pinned Deephaven with `app` as its application (DOOR_FIXTURE), `env` beside the test's own: up once the fixture
  *  says its address (its first JSON line); `stop` ends it. */
 async function startServer(app: string, env: Record<string, string>): Promise<{ stop(): Promise<void> }> {
-  const server = spawn(runfileFromEnv('DOOR_FIXTURE'), [`--jvm_flag=-Dembedded.deephaven.application=${app}`],
+  const server = spawn(runfileFromEnv('DOOR_FIXTURE'), [`--app=${app}`],
     { stdio: ['pipe', 'pipe', 'pipe'], env: { ...process.env, ...env } });
   server.stderr.on('data', (b: Buffer) => {
     for (const line of String(b).split('\n')) if (line && !/ INFO | DEBUG /.test(line)) process.stderr.write(`[deephaven] ${line}\n`);

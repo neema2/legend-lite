@@ -3048,7 +3048,7 @@ browser_test(
 
 # THE DESK'S DEEPHAVEN (docs/DEPLOYMENT_DESIGN_2026_11_14.md step 6): the pinned server, its application the desk's
 # deployment installed beside lite's loader (demo/deephaven/market/on-deephaven.ts writes it; the caller names it with
-# --jvm_flag=-Dembedded.deephaven.application=...). No world runs in it: the market world publishes behind lite's Kafka
+# the fixture's --app argument). No world runs in it: the market world publishes behind lite's Kafka
 # door (demo/market-sim/door/) and the loader makes every table from the plan. Until 2026-11-15 its application was a
 # bespoke start-up script (market.groovy), deleted.
 legend_java_binary(
@@ -3325,7 +3325,6 @@ legend_java_binary(
     ],
     jvm_flags = [
         "-Dembedded.deephaven.root=$(rlocationpath @embedded_deephaven//:deephaven/DEEPHAVEN_ROOT)",
-        "-Dembedded.deephaven.application=$(rlocationpath test/deephaven/corpus/corpus.app)",
     ],
     main_class = "com.legend.testing.EmbeddedDeephaven",
     runtime_deps = ["//testing"],
@@ -3365,6 +3364,7 @@ browser_test(
     data = [
         "demo/deephaven/site.mjs",
         "test/deephaven/corpus.mjs",
+        "test/deephaven/corpus/corpus.app",
         ":deephaven_corpus_fixture",
         ":deephaven_corpus_fixture_executable",
         ":deephaven_corpus_page",
@@ -3376,6 +3376,7 @@ browser_test(
     entry_point = "test/deephaven/corpus.mjs",
     env = {
         "CORPUS_FIXTURE": "$(rlocationpath :deephaven_corpus_fixture_executable)",
+        "CORPUS_APP": "$(rlocationpath test/deephaven/corpus/corpus.app)",
         "CORPUS_PAGE": "$(rlocationpath :deephaven_corpus_page)",
         # cases.json and tables.json
         "CASES": "$(rlocationpaths :deephaven_corpus_cases)",
@@ -3513,8 +3514,10 @@ browser_test(
 # board (their hand tool went 2026-10-26: the trading desk, :deephaven_desk, is the one demo; these pages are the
 # engine's test benches).
 #
-# the demo's Deephaven (//testing EmbeddedDeephaven) running the demo's application: prints its URL and key once it has
-# started, restarts on a `restart` line, and runs until its stdin closes
+# the demo's Deephaven (//testing EmbeddedDeephaven) with the demo's application in its runfiles: its starter names the
+# application with the fixture's --app argument (demo/deephaven/site.mjs, from DEEPHAVEN_APP; the user, 2026-12-10: the
+# fixture's settings its arguments); prints its URL and key once it has started, restarts on a `restart` line, and runs
+# until its stdin closes
 legend_java_binary(
     name = "deephaven_demo_fixture",
     testonly = True,
@@ -3526,7 +3529,6 @@ legend_java_binary(
     ],
     jvm_flags = [
         "-Dembedded.deephaven.root=$(rlocationpath @embedded_deephaven//:deephaven/DEEPHAVEN_ROOT)",
-        "-Dembedded.deephaven.application=$(rlocationpath demo/deephaven/risk.app)",
     ],
     main_class = "com.legend.testing.EmbeddedDeephaven",
     runtime_deps = ["//testing"],
@@ -3597,11 +3599,14 @@ _DEEPHAVEN_DEMO_DATA = [
     ":deephaven_cube_styles",
     ":deephaven_demo_fixture",
     ":deephaven_demo_fixture_executable",
+    # the application its starter names (DEEPHAVEN_APP)
+    "demo/deephaven/risk.app",
     "//wasm:planner",
 ]
 
 _DEEPHAVEN_DEMO_ENV = {
     "DEEPHAVEN_FIXTURE": "$(rlocationpath :deephaven_demo_fixture_executable)",
+    "DEEPHAVEN_APP": "$(rlocationpath demo/deephaven/risk.app)",
     "BOARD_BUNDLE": "$(rlocationpath :deephaven_board_bundle)",
     "BOARD_PAGE": "$(rlocationpath demo/deephaven/board.html)",
     "CUBE_BUNDLE": "$(rlocationpath :deephaven_cube_bundle)",
@@ -3625,7 +3630,6 @@ legend_java_binary(
     ],
     jvm_flags = [
         "-Dembedded.deephaven.root=$(rlocationpath @embedded_deephaven//:deephaven/DEEPHAVEN_ROOT)",
-        "-Dembedded.deephaven.application=$(rlocationpath bench/deephaven/tick.app)",
     ],
     main_class = "com.legend.testing.EmbeddedDeephaven",
     runtime_deps = ["//testing"],
@@ -3644,6 +3648,7 @@ browser_test(
     data = [
         "bench/deephaven/tick-bench.mjs",
         "bench/deephaven/tick-page.mjs",
+        "bench/deephaven/tick.app",
         "demo/deephaven/site.mjs",
         ":deephaven_tick_fixture",
         ":deephaven_tick_fixture_executable",
@@ -3652,6 +3657,7 @@ browser_test(
     entry_point = "bench/deephaven/tick-bench.mjs",
     env = {
         "TICK_FIXTURE": "$(rlocationpath :deephaven_tick_fixture_executable)",
+        "TICK_APP": "$(rlocationpath bench/deephaven/tick.app)",
         "TICK_PAGE": "$(rlocationpath bench/deephaven/tick-page.mjs)",
     },
 )
@@ -3665,6 +3671,7 @@ browser_test(
     size = "large",
     tags = ["manual"],
     data = [
+        "bench/deephaven/tick.app",
         "bench/deephaven/tree-bench.mjs",
         "bench/deephaven/tree-page.mjs",
         "demo/deephaven/site.mjs",
@@ -3675,6 +3682,7 @@ browser_test(
     entry_point = "bench/deephaven/tree-bench.mjs",
     env = {
         "TICK_FIXTURE": "$(rlocationpath :deephaven_tick_fixture_executable)",
+        "TICK_APP": "$(rlocationpath bench/deephaven/tick.app)",
         "TREE_PAGE": "$(rlocationpath bench/deephaven/tree-page.mjs)",
     },
 )
@@ -3708,6 +3716,7 @@ browser_test(
     tags = ["manual"],
     data = [
         "bench/deephaven/first-bench.mjs",
+        "demo/deephaven/risk.app",
         "demo/deephaven/site.mjs",
         ":deephaven_demo_fixture",
         ":deephaven_demo_fixture_executable",
@@ -3718,6 +3727,7 @@ browser_test(
     entry_point = "bench/deephaven/first-bench.mjs",
     env = {
         "DEEPHAVEN_FIXTURE": "$(rlocationpath :deephaven_demo_fixture_executable)",
+        "DEEPHAVEN_APP": "$(rlocationpath demo/deephaven/risk.app)",
         "FIRST_PAGE": "$(rlocationpath :deephaven_first_page)",
         "PLANNER": "$(rlocationpaths //wasm:planner)",
     },

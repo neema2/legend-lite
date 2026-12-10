@@ -10,7 +10,7 @@ import { chromium } from 'playwright';
 import { serveDemo, startDeephaven } from '../../demo/deephaven/site.mjs';
 
 const outputs = process.env.TEST_UNDECLARED_OUTPUTS_DIR ?? '.';
-const server = startDeephaven({ quiet: true });
+const server = startDeephaven({ quiet: true, app: 'DEEPHAVEN_APP' });
 const config = await server.next('on starting');
 const site = await serveDemo(config);
 const browser = await chromium.launch();

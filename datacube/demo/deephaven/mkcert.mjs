@@ -31,7 +31,7 @@ export function mkcertIdentity() {
   // mkcert says which of this machine's trust stores lack its CA; the Java one is no browser's
   const notes = made.stderr.split('\n').filter((l) => l.startsWith('Note:') && !l.includes('Java'));
   return {
-    args: [`--jvm_flag=-Dembedded.deephaven.identity=${dir}`],
+    args: [`--identity=${dir}`],
     said: notes.length === 0
       ? '(its certificate is mkcert\'s, and this machine trusts mkcert\'s CA: the browser asks nothing)'
       : `(its certificate is mkcert's, but mkcert says:\n  ${notes.join('\n  ')}\n`

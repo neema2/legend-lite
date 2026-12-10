@@ -35,7 +35,7 @@ const positions = (key, only = () => true) => {
 /** The source's operations every query over it shares: its five tables' views and its four joins. */
 const SOURCE_OPS = 9;
 
-const server = startDeephaven({ quiet: true });
+const server = startDeephaven({ quiet: true, app: 'DEEPHAVEN_APP' });
 const config = await server.next('on starting');
 const site = await serveDemo(config);
 
