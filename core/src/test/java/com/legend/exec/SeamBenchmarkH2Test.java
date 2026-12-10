@@ -56,15 +56,15 @@ final class SeamBenchmarkH2Test {
         bench(c, H2_ROWS);
         // the whole text on a database of its own, opened as c is (lazy where c is) for that path alone: where it runs
         // out of memory H2 shuts that database down, not c's (heavy failures D2, 2026-12-10)
-        SeamBenchmark.TextDatabase apart = SeamBenchmark.TextDatabase.apart(() -> {
-            Connection own = DriverManager.getConnection("jdbc:h2:mem:seamwhole" + (lazy ? "lazy" : "")
-                    + com.legend.testbackend.TestBackends.h2UrlSettings());
-            if (lazy) {
-                SeamBenchmark.exec(own, "SET LAZY_QUERY_EXECUTION 1");
-            }
-            bench(own, H2_ROWS);
-            return own;
-        });
+        SeamBenchmark.TextDatabase apart = SeamBenchmark.TextDatabase.apart(
+                () -> DriverManager.getConnection("jdbc:h2:mem:seamwhole" + (lazy ? "lazy" : "")
+                        + com.legend.testbackend.TestBackends.h2UrlSettings()),
+                own -> {
+                    if (lazy) {
+                        SeamBenchmark.exec(own, "SET LAZY_QUERY_EXECUTION 1");
+                    }
+                    bench(own, H2_ROWS);
+                });
         SeamBenchmark.run(db, c, apart, Databases.dialect(DatabaseType.H2), true, H2_ROWS, lazy,
                 "CONCAT(CAST(id AS VARCHAR), ',', name, ',', CAST(amount AS VARCHAR), ',',"
                         + " FORMATDATETIME(ts, 'yyyy-MM-dd''T''HH:mm:ss'), ',', COALESCE(CAST(bucket AS VARCHAR), ''))",
