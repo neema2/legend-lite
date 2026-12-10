@@ -104,3 +104,29 @@ change.
 - **A CI gap, seen in passing:** this lane, manual and heavy, was the only thing that exercises the warehouse driver
   against what core's plans bind. It was red from some point after 2026-10-17 to 2026-11-26 without anyone seeing it.
   The CI session's.
+
+## 6. Outcome (2026-12-10)
+
+- **The driver fix** (go from the orchestrator): `f1fe27d2d`, with the audit's fixes in `5b364a6c2`. A whole double
+  stays a double. The parameter count is DuckDB's, from the server's describe. Where a result's columns await their
+  parameters, the describe says so (`columnsAwaitParameters`), and `getMetaData` refuses rather than guess. The
+  native image metadata does not move, since `duckdb_nparams`'s call shape is already registered.
+- **Fixed by it:** 40 of the 41.
+- **The census:** `e5fbb3db0`. `FixtureWriteCensusTest` pins `WarehouseJdbcTest` 12 -> 15, with a dated note.
+- **A second cause, A2b:** the 41st, `testLoadCsv`, was then refused by the warehouse's file fence. Core staged the
+  CSV in the client's temporary directory, and the server read only its own `<data>/import`. The user ruled "A2b
+  okay" (2026-12-10) for reading (ii) of the 2026-11-10 ruling: "the server fences by default: its startup settings
+  name the folders".
+  - **The server:** `--import DIR` (`87b500ab2`). With the audit's fixes (`2f341676f`), the folder must exist, must
+    not be the root, and must neither be nor hold the data directory.
+  - **Core:** it stages into `<java.io.tmpdir>/legend-staging`, an absolute path.
+  - **The lane's backend:** it names that folder.
+  - **Follow-ups for the user,** recorded, not done: (i) refuse by name for a database that cannot read the runner's
+    files; (iii) a native upload loader for the warehouse.
+- **Proof:**
+  - Local on `2f341676f`: `//spec:corpus_warehouse_verdict`, `//warehouse:tests`, `//warehouse:tests_native` and
+    `//core:census` all PASSED.
+  - Gates run 48499608100: green.
+  - The `run-heavy` run 48501100848, job 148998150085: `//spec:corpus_warehouse_verdict PASSED in 1.3s`.
+- **The known-red entry `//spec:corpus_warehouse_verdict` can come off** once this lands. The CI session or the user
+  takes it off.
