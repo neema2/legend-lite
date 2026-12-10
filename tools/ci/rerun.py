@@ -35,8 +35,9 @@ A failed job is judged, in this order:
      gave no verdict of its own (no end to the test step's event log, no recorded exit, or INTERRUPTED: Bazel stopped
      from outside). INFRASTRUCTURE, but a cloud job's: OTHER, a second billed hour for the same answer (the nightly
      redesign, 2026-12-08);
-   - the wait for the build stage: INFRASTRUCTURE when a job of that stage failed in the same run, which is judged too
-     and decides; OTHER when none did (the shard's own trouble: a stale map, the stage unread);
+   - the wait for the build stage: INFRASTRUCTURE when it ran its whole 60 minutes (a stage that built for longer), or
+     when a job of that stage failed in the same run, which is judged too and decides; OTHER when none did and it ended
+     sooner (the shard's own trouble: a stale map, the stage unread);
    - any other step of a gates-run.yml job (its setup, the uploads after Bazel), or a step of GitHub's own or an
      action's in any job: INFRASTRUCTURE;
    - another job's own step (the plan, the shrink-only check, the security linter): OTHER;
@@ -72,9 +73,9 @@ ANALYSIS_STEP = "the shard's analysis, while the build stage builds"
 IMAGES_STEP = "the warehouse lane's three native images, built before its tests"
 WAIT_STEP = "wait for the build stage"
 # each Bazel step's timeout-minutes: the step's own, or its caller's step-timeout (70 unless the caller gives longer: the
-# cloud, heavy and known-red jobs' test steps, judged by their results.json first)
+# cloud, heavy and known-red jobs' test steps, judged by their results.json first); and the wait for the build stage's
 BAZEL_MINUTES = 70
-STEP_MINUTES = {ANALYSIS_STEP: 30}
+STEP_MINUTES = {ANALYSIS_STEP: 30, WAIT_STEP: 60}
 # a step of GitHub's own, or an action's (`uses:`), in any job
 GITHUB_STEPS = ("Set up job", "Complete job")
 ACTION_STEPS = ("Run actions/", "Post ")
@@ -166,6 +167,8 @@ def judge(job, results, exit_code=None, jobs=()):
             return verdict, "Bazel exited %d in '%s'" % (exit_code, what)
         return "other", "'%s' failed and recorded no Bazel exit" % what
     if lane and what == WAIT_STEP:
+        if ran_its_timeout(step):
+            return cut(cloud, what)
         if stage_failed(job, jobs):
             return "infrastructure", "'%s' failed with its stage, whose own failure decides" % what
         return "other", "'%s' failed, and no job of its stage did" % what

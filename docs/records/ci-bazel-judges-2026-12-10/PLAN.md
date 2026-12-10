@@ -134,7 +134,7 @@ Read from Bazel's own source at tag `9.2.0` (research of 2026-12-10). Each claim
 |---|---|---|---|
 | Unreachable at the start | its first cache call asks the server's capabilities; that failing is a hard error | 34 `REMOTE_ERROR` (most likely the night of 2026-12-09) | `--remote_local_fallback` with `--incompatible_remote_local_fallback_for_remote_cache`: the lookups fall back to building locally |
 | A lookup or an upload fails mid-build | a warning; the action runs locally | none | already so |
-| A cache hit's output, held only in the cache under `--remote_download_minimal`, cannot be fetched | the build fails ("also includes other remote cache errors, not just evictions") | 39 `REMOTE_CACHE_EVICTED` | no flag makes it a warning: it ends the job, and the job's rerun heals it (6.4) |
+| A cache hit's output, held only in the cache under `--remote_download_minimal`, cannot be fetched | the build fails ("also includes other remote cache errors, not just evictions") | 39 `REMOTE_CACHE_EVICTED` | no flag makes it a warning. A build command first meets Bazel's own whole-command retry (kept for builds, the user, 2026-12-10); a test command does not retry. What still ends on 39 ends the job, and the job's rerun heals it (6.4) |
 | A needed blob was evicted | "Lost inputs no longer available remotely", then Bazel reruns the whole command ("Found transient remote cache error, retrying the build...", up to 5 times: `--experimental_remote_cache_eviction_retries`) | 39 after the retries | `--rewind_lost_inputs` (off at 9.2.0, Bazel's default from 9.3.0): rebuilds just the lost input, in place |
 | The event upload to BuildBuddy fails | `--bes_upload_mode=fully_async`: never fails the build (measured 2026-10-07, in `.bazelrc`) | none | already so |
 | A download host is down | BuildBuddy's remote downloader, with its local fallback | none | already so |
@@ -285,8 +285,9 @@ failed runs since 2026-11, and so what `tools/ci/rerun.py` reads:
   a `bazel test` in one server, the flag on the test alone, discards no analysis cache: the test configured 2 targets
   where the build had configured 2,937, and no "discarding analysis cache"; the control, a `--define` on one side,
   discarded it (2,873 configured again).
-- **The wait for the build stage** is infrastructure only when a job of that stage failed in the same run (that job's
-  own verdict decides); failing alone (`stage_wait.py`'s stale map, the stage unread) it is left for a person.
+- **The wait for the build stage** is infrastructure when it ran out its own 60 minutes (a stage that built for
+  longer), or when a job of that stage failed in the same run (that job's own verdict decides); failing alone and
+  sooner (`stage_wait.py`'s stale map, the stage unread) it is left for a person.
 - The rule reads gates-run.yml's step names; `//tools/ci:night_test` holds them, their timeouts and every `bazel build`'s
   recorded exit to the workflow, and tests the rule over real jobs (`tools/ci/testdata/rerun_jobs.json`) and Bazel's
   own event logs.
@@ -393,7 +394,7 @@ failed runs since 2026-11, and so what `tools/ci/rerun.py` reads:
 | `.github/workflows/nightly.yml` | the two report-only known-red jobs; the report reads `results.json` | 1 |
 | `.github/workflows/gate.yml` | labelled heavy and cloud jobs judged as every job; the `linux_only_tests` input removed | 1, 3 |
 | `.github/workflows/auto-rerun.yml` | reads the `results.json` and `exit=` artifacts (its token's `actions: write` already reads them) | 2 |
-| `.bazelrc` | `common:remote`: the fallback flags; rewinding (9.3.3's default); `test:remote`: no whole-command retries, a build keeping Bazel's own (the user, 2026-12-10) | 2 |
+| `.bazelrc` | `common:remote`: the fallback flags (rewinding is 9.3.3's default, set nowhere); `test:remote`: no whole-command retries, a build keeping Bazel's own (the user, 2026-12-10) | 2 |
 | | `test:nightly --flaky_test_attempts=2` | 1 |
 | `tools/ci/bep.py` (new), with its test | the event log to `results.json` | 1 |
 | `tools/ci/night_report.py` | reads `results.json` of every attempt; flaky tests with their recent nights; a skipped test job is "no result" | 1 |

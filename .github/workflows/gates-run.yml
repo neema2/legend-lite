@@ -435,7 +435,9 @@ jobs:
           WAITS: ${{ matrix.lane.waits }}
         # The decision is tools/ci/stage_wait.py's (//tools/ci:stage_wait_test; the landing audit's SHOULD-FIX 4,
         # 2026-12-08): go, wait or fail, closed. One read a poll (a second page past 100 jobs), every 30 s; an API error
-        # is retried, and 10 in a row fail the shard as "could not be read", which auto-rerun.yml retries.
+        # is retried, and 10 in a row fail the shard as "could not be read". auto-rerun.yml (tools/ci/rerun.py) reruns
+        # a shard whose wait ran out its 60 minutes, or failed beside a failed stage job (that job's verdict decides);
+        # one that failed alone and sooner (the stage unread, a stale map) is left for a person.
         run: |
           set -euo pipefail
           echo "waiting for: ${WAITS:-every job of the stage}"

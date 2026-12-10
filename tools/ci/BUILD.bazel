@@ -144,6 +144,7 @@ py_test(
     ],
     data = [
         "builds.json",
+        "lane-flags.sh",
         "shards.json",
         "//:workflows",
     ] + glob(["shards-*.json", "testdata/*.json", "testdata/bep/*.json"]),

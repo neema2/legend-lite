@@ -75,11 +75,11 @@ instead, so that what matters blocks before a merge.
    run's first attempt failed and every failed job is infrastructure, its failed jobs run once more. Since the plan's
    PR 2 the rule reads facts alone, never a log's text: each test job's `results.json` and each failed build's recorded
    exit (Bazel's infrastructure exits: 32, 33, 34, 36 to 39), and GitHub's own job and step results (no runner, a lost
-   runner, a step outside Bazel, a Bazel step that ran its whole timeout). A job whose event log shows a failed test is
-   never rerun, nor one whose Bazel step failed with no `results.json` or recorded exit, nor a late shard that failed
-   waiting for a build stage none of whose jobs failed. A cloud job cut by its timeout is left alone (a second billed
-   hour for the same answer). Until 2026-12-09 the rule never ran: `gh` refused
-   to print a log holding terminal colour codes, and every failure read "log not read".
+   runner, a step outside Bazel, a Bazel step or a wait for the build stage that ran its whole timeout). A job whose
+   event log shows a failed test is never rerun, nor one whose Bazel step failed before its timeout with no
+   `results.json` or recorded exit, nor a late shard whose wait failed sooner while no job of its stage did. A cloud
+   job cut by its timeout is left alone (a second billed hour for the same answer). Until 2026-12-09 the rule never
+   ran: `gh` refused to print a log holding terminal colour codes, and every failure read "log not read".
 7. **Does not publish the site.** The playground publishes after every green push to `main` (`pages.yml`).
 
 **The known reds** (since 2026-12-10: test suites in `gates/BUILD.bazel`, replacing `tools/ci/nightly_known_red.txt`)
@@ -135,7 +135,7 @@ settings refuse anonymous writes to the cache.
 
 ## How the code is built
 
-- **Every decision is a Python function with tests** in `tools/ci`, `//tools/ci:night_test` (71 cases): the GitHub
+- **Every decision is a Python function with tests** in `tools/ci`, `//tools/ci:night_test` (73 cases): the GitHub
   client (`gh.py`: three tries for a read, one for a write, an error never parsed as an answer, jobs read 50 a page, a
   log's redirect followed without the token), which runs are nights (`nights.py`), each job's results read from Bazel's
   event log (`bep.py`, since 2026-12-10), the report (`night_report.py`), telling people (`night_tell.py`), the re-run

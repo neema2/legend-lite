@@ -9,6 +9,7 @@ import io
 import json
 import os
 import re
+import subprocess
 import tempfile
 import unittest
 import zipfile
@@ -674,6 +675,14 @@ class Rerun(unittest.TestCase):
         self.assertEqual("other", rerun.judge(job, None, None, [job, self.job("build_failed", conclusion="success")])[0])
         # a job of its stage (`linux-build / ...`, the night's generators build) failed too: that job's verdict decides
         self.assertEqual("infrastructure", rerun.judge(job, None, None, [job, self.job("build_failed")])[0])
+        # the wait ran out its own 60 minutes (its start moved back 60m10s: none ever did) beside a stage job that
+        # succeeded: a stage that built for longer, cut
+        wait = [s for s in job["steps"] if s["name"] == rerun.WAIT_STEP][0]
+        end = datetime.datetime.strptime(wait["completed_at"], "%Y-%m-%dT%H:%M:%SZ")
+        start = (end - datetime.timedelta(minutes=60, seconds=10)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        job["steps"] = [dict(s, started_at=start) if s is wait else s for s in job["steps"]]
+        self.assertEqual(("infrastructure", "'wait for the build stage' was cut by its timeout"),
+                         rerun.judge(job, None, None, [job, self.job("build_failed", conclusion="success")]))
         judged = rerun.judge_run([job, self.job("build_failed")], {}, 1)
         self.assertEqual(["infrastructure", "other"], sorted(v for v, _ in judged.values()))
 
@@ -777,10 +786,38 @@ class Rerun(unittest.TestCase):
                         builds += 1
                         self.assertTrue(command.endswith("|| bazel_exit $?"), command)
         self.assertEqual(8, builds)
-        # and the late shards' analysis, which reads its exit first, records it before it ends
+        # and the late shards' analysis, which reads its exit first, records it before it ends, its exit unchanged
         analysis = [s for s in steps if s.get("name") == rerun.ANALYSIS_STEP][0]
-        self.assertIn('bazel_exit "$code"', analysis["run"])
-        self.assertNotIn('exit "$code"', analysis["run"].replace('bazel_exit "$code"', ""))
+        ends = [l.strip() for l in analysis["run"].splitlines() if "exit" in l and "$code" in l and "echo" not in l]
+        self.assertEqual(['bazel_exit "$code"'], ends)
+        # the wait for the build stage's own timeout, which the rule reads too
+        wait = [s for s in steps if s.get("name") == rerun.WAIT_STEP][0]
+        self.assertEqual(wait["timeout-minutes"], rerun.minutes(rerun.WAIT_STEP))
+
+
+@unittest.skipIf(os.name == "nt", "a bash script, tested where bash is")
+class BazelExit(unittest.TestCase):
+    """lane-flags.sh's bazel_exit, as a step calls it under `set -euo pipefail`."""
+
+    def step(self, temp, script):
+        env = dict(os.environ, RUNNER_TEMP=temp, LOW_MEMORY="false", PLATFORM="linux", LINUX_ONLY_TESTS="ci-policy")
+        return subprocess.run(["bash", "-c", "set -euo pipefail; . \"$1\"; " + script, "step",
+                               os.path.join(HERE, "lane-flags.sh")], env=env, stdout=subprocess.DEVNULL,
+                              stderr=subprocess.DEVNULL).returncode
+
+    def test_the_exit_is_recorded_and_returned_unchanged(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(34, self.step(d, "false || bazel_exit 34; echo went on"))
+            with open(os.path.join(d, "bazel-exit", "exit")) as f:
+                self.assertEqual("34", f.read().strip())
+            self.assertEqual(37, self.step(d, 'code=37; bazel_exit "$code"; echo went on'))
+
+    def test_a_file_that_cannot_be_written_never_changes_the_exit(self):
+        with tempfile.TemporaryDirectory() as d:
+            # the file's path is a folder: the write fails, the step still ends with Bazel's code
+            os.makedirs(os.path.join(d, "bazel-exit", "exit"))
+            self.assertEqual(36, self.step(d, "bazel_exit 36"))
+            self.assertEqual(36, self.step(d, "false || bazel_exit 36"))
 
 
 class PrPlan(unittest.TestCase):
