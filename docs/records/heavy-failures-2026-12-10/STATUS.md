@@ -67,7 +67,7 @@ may share a cause; A2's first reading is warehouse-only, and corpus runs are the
 
 ## Log
 
-- 08:25: #185 (D2) marked ready and MERGED (`dba9a26f`), by the user's standing word; `//core:seam_benchmark_small_heap`'s known-red entry can come off (the CI session's or the user's).
+- 08:17: #185 (D2) marked ready and MERGED (`dba9a26f`), by the user's standing word; `//core:seam_benchmark_small_heap`'s known-red entry can come off (the CI session's or the user's).
 - 08:14: worker D: D2 fix ready on #185 (both benchmark lines read by the orchestrator in the heavy job); the label's removal started a plain run (48502451523), merged when it ends. D1 reworked for `//core:census`, heavy running.
 - 2026-12-10: plan approved; five worker briefs written (`workers/`); sessions started 06:56 UTC.
 - 07:00: C1's report (worker C, #179); checked; brought to the user.
