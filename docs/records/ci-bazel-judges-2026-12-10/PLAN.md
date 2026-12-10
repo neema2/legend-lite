@@ -33,9 +33,9 @@ The count, from the workflows themselves: 6 workflows, 65 steps; 36 steps run sh
 ## 2. The rulings (the user, 2026-12-10)
 
 1. **A PR can never tag a test as a known failure** ("PR can never tag something as known failure").
-2. **The `known-red` tag is a transition:** "The red tag right now is transition tag on nightly only until we fix all the
-   heavy jobs - once we fix all the current heavy and move heavy to PR everything should always be green ... if we keep
-   some things on nightly those can have red tag only".
+2. **The `known-red` tag is a transition:** "The red tag right now is transition tag on nightly only until we fix all
+   the heavy jobs - once we fix all the current heavy and move heavy to PR everything should always be green ... if we
+   keep some things on nightly those can have red tag only".
 3. **Retry flaky tests, and always report them:** "Can do retry but Just always report on flaky tests".
 4. **Drop the "everywhere" mode;** the browser tests run on Linux x86 only; the Postgres PCT was the odd one out ("Okay
    drop it but maybe fix all of them only to run Linux x86? Postgres pct seems like odd one out?").
@@ -166,14 +166,14 @@ Two consequences:
 - **One report-only job a night** runs every tagged test: `bazel test --test_tag_filters=known-red` over the night's
   suites. It never gates. A tagged test that PASSED (not FLAKY) is "ready to come off".
 - **Guard 1, no PR adds a tag (ruling 1):** the count of `known-red` tags in the repository's BUILD and `.bzl` files may
-  only go down in a PR. It is checked against `main` by the "guard pins shrink only" job (`tools/guards/shrink_only.py`).
-  The migration PR moves the list's remaining entries to tags one for one, so the count does not grow. After it, only
-  the user adds a tag, by a direct push.
+  only go down in a PR. It is checked against `main` by the "guard pins shrink only" job
+  (`tools/guards/shrink_only.py`). The migration PR moves the list's remaining entries to tags one for one, so the count
+  does not grow. After it, only the user adds a tag, by a direct push.
 - **Guard 2, nothing PRs run is tagged (ruling 2):** `bazel query 'attr(tags, known-red, tests(//gates:lanes))'` must be
   empty. The product job's lane guard runs it beside its `tests(//...)` check. Moving a heavy test into PR lanes
   therefore needs its fix first.
-- **A platform-only failure** of a test PRs run cannot be tagged by guard 2, since a tag applies on every platform. It is
-  a fix or a revert.
+- **A platform-only failure** of a test PRs run cannot be tagged by guard 2, since a tag applies on every platform. It
+  is a fix or a revert.
   - **The one case today**, the arm64 stdDev ledger of `//pct:pct_channel_b_lite_postgres_standard`, gets a dated "not
     on arm64" constraint (`target_compatible_with`) for the transition.
   - The heavy failures' session (its item C1) removes the constraint with its fix.
@@ -181,8 +181,8 @@ Two consequences:
 
 ### 6.3 Reporting: Bazel's event log
 - Every Bazel step writes `--build_event_json_file`.
-- **One small reader,** `tools/ci/bep.py`, turns it into the job's `results.json`: Bazel's exit code and failure category,
-  each test's status (passed, failed, flaky, timed out, not built, analysis failed), each test's duration.
+- **One small reader,** `tools/ci/bep.py`, turns it into the job's `results.json`: Bazel's exit code and failure
+  category, each test's status (passed, failed, flaky, timed out, not built, analysis failed), each test's duration.
 - **The upload:** under a name that carries the run's attempt, so a rerun's upload never collides with the first's.
 - **Who reads it:**
   - the job's summary: its failed tests, and every FLAKY one (ruling 3);
@@ -223,16 +223,16 @@ Two consequences:
   `target_compatible_with`. Bazel skips them itself elsewhere.
   - **Deleted:** the `ci-linux-only` tag, its `--test_tag_filters` in `tools/ci/lane-flags.sh`, the `linux-only-tests`
     input and the `everywhere` mode.
-- **PCT channel B at the lite door, on Postgres and H2,** loses its `ci-linux-only` tag and runs on every platform in the
-  nightly.
+- **PCT channel B at the lite door, on Postgres and H2,** loses its `ci-linux-only` tag and runs on every platform in
+  the nightly.
   - A database's answer can depend on the machine: the arm64 stdDev failure is Postgres computing a float differently.
   - Bazel already fetches Postgres for all five platforms (`tools/postgres/postgres.bzl`).
   - No reason was recorded for the tag (the clean sheet's commit of 2026-12-07). The nightly trial measures the cost on
     macOS and Windows.
-- **The packer puts a test only in the maps of the platforms it is compatible with,** so no shard is ever empty and Bazel
-  never exits 4.
-- **The late shards' head start** becomes `bazel build --nobuild` with the test flags: exit 0 on success, with no grep for
-  "Couldn't start the build". The first trial measures how much of it the test step reuses.
+- **The packer puts a test only in the maps of the platforms it is compatible with,** so no shard is ever empty and
+  Bazel never exits 4.
+- **The late shards' head start** becomes `bazel build --nobuild` with the test flags: exit 0 on success, with no grep
+  for "Couldn't start the build". The first trial measures how much of it the test step reuses.
 - **The warehouse launch check** (`bazel run //warehouse:serve -- --port 'x&y z'` and a grep, in YAML) becomes a Bazel
   test beside the warehouse's others.
 
