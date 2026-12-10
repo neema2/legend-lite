@@ -162,10 +162,13 @@ whatever the answer.
   108 and 1 (a sweep's counts). There is no `module-info.java`, so every wall is a test, never the compiler.
 - **The documents are many:** 422 files at the top of `docs/`, 3,176 under it.
 
-## Comments: the proposal
+## Comments: the proposal, and the user's ruling
 
 The user's question, 2026-12-10: "Are you suggesting taking all the comments out from code? Honestly I would love that
 and put agents.md to stop doing that - or different suggestion".
+
+**Ruled the same day.** Offered this suggestion or no comments at all, the user chose: "Yours - history out, three
+kinds kept". The rule is `docs/decisions/comment-rule.md`, in brief in `AGENTS.md`.
 
 **The suggestion: no comment by default, and never history.** Not every comment out. Three kinds of comment earn their
 place, because the code cannot say them:
@@ -207,8 +210,8 @@ saying when and by which step it was deleted. Under the rule both go; the commit
 
 ### How it would be held
 
-- **The rule, in `AGENTS.md`,** so no session adds more. Proposed wording is in `docs/decisions/comment-rule.md`.
-- **A check on a change's added lines,** built once the wording is ruled: an added comment line in main code that
+- **The rule, in `AGENTS.md`,** so no session adds more. Its ruling is `docs/decisions/comment-rule.md`.
+- **A check on a change's added lines,** not built, and its own step on the user's word: an added comment line in main code that
   holds a date, "the user", a pull request number or a commit hash fails. It judges only what a change adds, by the
   merge-base, as `tools/guards/shrink_only.py` does, so it needs no ledger and no pin, and old lines do not fail it.
 

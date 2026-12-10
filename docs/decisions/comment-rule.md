@@ -2,11 +2,13 @@
 
 *The user, 2026-12-10, on a review's finding that the code's comments carry its history: "Are you suggesting taking all
 the comments out from code? Honestly I would love that and put agents.md to stop doing that - or different suggestion".
-The wording below is the "different suggestion": the session's, put to the user the same day with the review
-(`docs/records/clean-sheet-review-2026-12-10/REVIEW.md`, "Comments: the proposal"). **It is a proposal until the user
-rules its wording**; the pull request that carries it is merged only on their word, and their words are added here
-when they are given. `AGENTS.md` states the rule in brief and links here. A later ruling is added below as a dated
-"Amended" section, or as a new file that names this one.*
+The session's different suggestion was put to them the same day: no comment by default, history out, and three kinds
+of comment kept (a contract, a reason the code cannot show, the name of a rule), with "no comments at all" offered as
+the other choice. They ruled: "Yours - history out, three kinds kept". Items 1 and 2 and the default are what was
+ruled. Item 3 keeps this rule in step with the guard-files rule; item 4 and the check at the end are the session's way
+of working to the rule, not put to the user in those words. The review is
+`docs/records/clean-sheet-review-2026-12-10/REVIEW.md` ("Comments"). `AGENTS.md` states the rule in brief and links
+here. A later ruling is added below as a dated "Amended" section, or as a new file that names this one.*
 
 **The comment rule `[CONVENTION: no guard checks it]`.** Code is written without comments by default. A comment earns
 its place only where the code cannot say the thing itself.
