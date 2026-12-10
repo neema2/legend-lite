@@ -336,6 +336,62 @@ class ShrinkOnlyTest(unittest.TestCase):
         self.assertEqual(["z/New.java"], entries_named(run(head)))
 
 
+class RatchetMovesTest(unittest.TestCase):
+    """The parser's measured counts (2026-12-09): a good move passes bare; a bad one needs a dated note naming the file."""
+    BASE = "mutation.deck\t950\n\nown_corpus.matched:src/A.java\t5\n\nown_corpus.rejected:src/B.java\t2\n"
+
+    def moves(self, head):
+        files = {"base": self.BASE, "head": head}
+        return shrink_only.ratchet_moves(lambda p: files["base"], lambda p: files["head"], "2026-12-09", None)
+
+    def test_good_moves_pass_bare(self):
+        self.assertEqual([], self.moves(self.BASE.replace("A.java\t5", "A.java\t7").replace("B.java\t2", "B.java\t1")
+                                        + "\nown_corpus.matched:src/C.java\t3\n"))
+
+    def test_fewer_matches_bite(self):
+        self.assertEqual(1, len(self.moves(self.BASE.replace("A.java\t5", "A.java\t4"))))
+
+    def test_a_file_gone_bites(self):
+        self.assertEqual(1, len(self.moves(self.BASE.replace("own_corpus.matched:src/A.java\t5\n", ""))))
+
+    def test_more_rejections_and_a_new_rejecting_file_bite(self):
+        head = self.BASE.replace("B.java\t2", "B.java\t3") + "\nown_corpus.rejected:src/D.java\t1\n"
+        self.assertEqual(2, len(self.moves(head)))
+
+    def test_a_dated_note_naming_the_file_passes_it(self):
+        head = "# A.java's model deleted with its test (2026-12-09)\n" + self.BASE.replace("A.java\t5", "A.java\t4")
+        self.assertEqual([], self.moves(head))
+
+    def moves_with(self, base, head, fresh=None):
+        files = {"base": base, "head": head}
+        return shrink_only.ratchet_moves(lambda p: files["base"], lambda p: files["head"], "2026-12-09", fresh)
+
+    def test_a_reworded_old_note_does_not_excuse(self):
+        # blame calls the reworded line new, but its date is older than the change
+        head = "# an old note, now naming A.java (2026-11-24)\n" + self.BASE.replace("A.java\t5", "A.java\t4")
+        self.assertEqual(1, len(self.moves_with(self.BASE, head, fresh=lambda p: {1})))
+
+    def test_the_file_gone_at_the_head_fails(self):
+        files = {"base": self.BASE}
+        self.assertEqual(1, len(shrink_only.ratchet_moves(lambda p: files["base"], lambda p: None, "2026-12-09", None)))
+
+    def test_a_shared_simple_name_needs_the_whole_path(self):
+        base = "own_corpus.matched:src/x/A.java\t5\n\nown_corpus.matched:src/y/A.java\t5\n"
+        head = base.replace("src/y/A.java\t5", "src/y/A.java\t4")
+        self.assertEqual(1, len(self.moves_with(base, "# A.java deleted (2026-12-09)\n" + head)))
+        self.assertEqual(1, len(self.moves_with(base, "# src/x/A.java deleted (2026-12-09)\n" + head)))
+        self.assertEqual([], self.moves_with(base, "# src/y/A.java's model deleted (2026-12-09)\n" + head))
+
+    def test_the_per_file_counts_first_landing_passes(self):
+        files = {"base": "mutation.deck\t950\nown_corpus.matched\t3462\n", "head": self.BASE}
+        self.assertEqual([], shrink_only.ratchet_moves(lambda p: files["base"], lambda p: files["head"], "2026-12-09", None))
+
+    def test_a_note_naming_another_file_or_undated_does_not(self):
+        bad = self.BASE.replace("A.java\t5", "A.java\t4")
+        self.assertEqual(1, len(self.moves("# B.java moved (2026-12-09)\n" + bad)))
+        self.assertEqual(1, len(self.moves("# A.java's model deleted\n" + bad)))
+
+
 def git(repo, *args, date=None):
     env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@example.com", GIT_COMMITTER_NAME="t",
                GIT_COMMITTER_EMAIL="t@example.com", GIT_CONFIG_NOSYSTEM="1", HOME=repo)

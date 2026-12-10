@@ -424,6 +424,7 @@
     "//tools/gs-quant-oracle:update_generated_0_test",
     "//tools/guards:ci_policy_test",
     "//tools/guards:host_sql_test",
+    "//tools/guards:lanes_sorted_test",
     "//tools/guards:shrink_only_test",
     "//tools/guards:workflows_test",
     "//tools/js:lock_matches_package_json_test",
