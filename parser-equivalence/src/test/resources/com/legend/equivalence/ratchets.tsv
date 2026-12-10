@@ -398,6 +398,8 @@ own_corpus.matched:src/test/java/com/legend/planner/TypeToStringTest.java	1
 
 own_corpus.matched:src/test/java/com/legend/planner/WholeResultTest.java	5
 
+own_corpus.matched:src/test/java/com/legend/platform/ComparisonProvenanceTest.java	7
+
 own_corpus.matched:src/test/java/com/legend/platform/DeclarationTableTest.java	5
 
 own_corpus.matched:src/test/java/com/legend/platform/ImplementationTableTest.java	2
