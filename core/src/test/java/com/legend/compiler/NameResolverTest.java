@@ -156,7 +156,7 @@ class NameResolverTest {
     void primitiveExtensionWithNothingToResolveIsReturnedAsIs() {
         var pe = new com.legend.model.PrimitiveExtensionDefinition("model::P", "model::Address",
                 List.of(new com.legend.protocol.ParameterDefinition("x", nameRef("model::Person"), ONE)));
-        org.junit.jupiter.api.Assertions.assertSame(pe, resolveOne(pe));
+        assertSame(pe, resolveOne(pe));
     }
 
     /** End to end, as legend-pure's cast.pure declares it ({@code Primitive P(x:Integer[1]) extends Integer},
@@ -170,10 +170,10 @@ class NameResolverTest {
         java.util.function.Function<com.legend.protocol.spec.ValueSpecification, ParsedModel> model = v ->
                 new ParsedModel(List.of(primitive, simpleClass("x::C", List.of(), List.of(prop("val",
                         new TypeExpression.Generic("x::P", List.of(), List.of(), List.of(v), null))))), EMPTY);
-        com.legend.Compiler.buildModel(model.apply(new com.legend.protocol.spec.CInteger(8)));
-        var refused = org.junit.jupiter.api.Assertions.assertThrows(com.legend.error.ModelException.class,
-                () -> com.legend.Compiler.buildModel(model.apply(new com.legend.protocol.spec.CString("a"))));
-        org.junit.jupiter.api.Assertions.assertTrue(refused.getMessage().contains("'a' is not an instance of Integer"),
+        com.legend.Compiler.buildModel(model.apply(new CInteger(8)));
+        var refused = assertThrows(com.legend.error.ModelException.class,
+                () -> com.legend.Compiler.buildModel(model.apply(new CString("a"))));
+        assertTrue(refused.getMessage().contains("'a' is not an instance of Integer"),
                 refused.getMessage());
     }
 

@@ -88,7 +88,8 @@ class (since `e13a9c6d6`, 2026-11-23). The position strip joined it on 2026-11-2
 - No test answer changes for (a) and (b). For (c), what the planning-time refusal reads must stay the same. Its tests
   (step 6's) say whether it does.
 - No new register row (S463 exists).
-- Known-red: the 2026-12-07 entry (A1, A2, A3) comes off only when all three are fixed. Not mine to edit.
+- Known-red: `//spec:update_reference_lane_test`'s line stays on until the re-bless (one line per target; not mine to
+  edit).
 
 ## 5. Needs the user's ruling
 

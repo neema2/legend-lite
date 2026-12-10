@@ -10,9 +10,11 @@ legend-pure declares `Primitive meta::pure::functions::lang::tests::cast::P(x:In
 `P(8)` (`Class Container2 { val : P(8)[1]; }`): one value for one variable, which is right. Lite refuses it because
 `NameResolver` (`core/src/main/java/com/legend/compiler/NameResolver.java:408-415`) rebuilds a
 `PrimitiveExtensionDefinition` with its two-argument constructor whenever the base type's name resolves to another
-spelling, which drops the declared type variables. In the platform world `Integer` resolves to
-`meta::pure::metamodel::type::Integer`, so `P`, `NP` and `OP` lose their variable (and so do lite's own `Numeric` and
-`Varchar` in that world). Under that, `NameResolver` never resolves the variables' own types either (`x:Integer` stays
+spelling, which drops the declared type variables. Under every prelude-on resolution (every production entry) a bare
+`Integer` resolves to `meta::pure::metamodel::type::Integer`, so `P`, `NP` and `OP` lose their variable, and so do
+legend-pure's `precisePrimitives.pure` declarations of `Numeric` and `Varchar`. Only the platform grammar is affected,
+because only it parses a primitive's type variables. The two-argument rebuild dates from before the variables existed:
+`5ead5333a` (batch 174, 2026-09-09) added `typeVariables` and left it. Under that, `NameResolver` never resolves the variables' own types either (`x:Integer` stays
 bare, and `Type.Primitive.findByFqn` knows full paths only). The latent drop became a wall at `3e7e1d1d2`
 (2026-11-05, landed in #83, `1aa9a34b9`): "type-variable values checked" (`TypeClassifier.requireTypeVariables`).
 That commit made the type checker compare the values written against the variables declared, and after the drop it
@@ -40,17 +42,45 @@ In `NameResolver`'s `PrimitiveExtensionDefinition` arm:
 - resolve the type variables (`resolveParameterList(pe.typeVariables(), scope)`);
 - rebuild with the three-argument constructor whenever the base or the variables change.
 
-Add a unit test of a user model that declares `Primitive x::P(x:Integer[1]) extends Integer` and uses `P(8)`, under a
-base name that resolves to another spelling, at lite's door. No pin moves: the wall count returns to 27, under the pin.
+What landed: four `NameResolverTest` cases.
+- `primitiveExtensionKeepsAndResolvesItsTypeVariables` (a base that resolves);
+- `primitiveExtensionWithAFullBaseStillResolvesItsTypeVariables` (a base already in full, a variable's type bare);
+- `primitiveExtensionWithNothingToResolveIsReturnedAsIs` (identity; it passes without the fix too);
+- `aPrimitiveWithATypeVariableCompiles`, end to end through `Compiler.buildModel`, with the model built as the platform
+  grammar parses it. Lite's own grammar admits no type variables, and `ParserBoundaryArchTest` forbids the compiler's
+  tests naming a grammar level.
+
+Three of the four fail without the fix, the end-to-end one with the census's message. No pin moves: the wall count
+returns to 27, under the pin.
 
 ## 4. What moves
 
 - `//spec:manifest_world_census`: walls 28 -> 27 (green). Bodies typed 16347 -> 16358 (cast.pure's 11). Failing 928, unchanged.
 - `//spec:update_reference_lane_test` (A1's file): `/platform/pure/essential/lang/cast/cast.pure` leaves "dropped
-  sources". Our functions 16191 -> 16202, functions in both +11, `ABSENT cast` +2, `ABSENT new` +9. A1's re-bless carries
-  this, with this cause.
+  sources" (23 -> 22). Our functions 16191 -> 16202, our bodies typed +11, functions in both +11, reference only -11,
+  `ABSENT cast` +2, `ABSENT new` +9, and some AGREE rows. A1's re-bless carries this, with this cause.
+- Answers that move without failing (their ceilings could later be lowered, each with a dated note):
+  - `SpecBodyCensusTest` (`//spec:spec_tests`, per push): cast.pure leaves its load walls and its 11 bodies type, with
+    zero unwalled failures;
+  - each PCT channel B suite loses one model wall, so `docs/records/pct-duckdb-2026-12-05/BASELINE.md:126` ("2 dropped
+    files") is stale.
 - No register row. This is a defect fixed toward legend-pure's meaning, not a new difference.
-- Known-red: the 2026-12-07 entry covers A1, A2 and A3 together, so it comes off only when all three are fixed.
+- Known-red: `tools/ci/nightly_known_red.txt` has one line per target. The `//spec:manifest_world_census` line is ready
+  to come off once a night passes it; a person takes it off, not this PR. `//spec:update_reference_lane_test` stays on
+  until A1's re-bless.
+- Ledgers: the one-seam ledger (calls from outside a hook's place, flags, hook types) and the equality ledger are both
+  unchanged.
+
+## 6. Follow-ups out of scope (from the two audits; on the user's follow-up list)
+
+`NameResolver` rebuilds that drop or skip fields the same way:
+- `ClassMapping.RelationFunction` drops `primaryKey` (:1255);
+- `PropertyMapping.Embedded` drops `primaryKey` (:1396);
+- `ColSpec` drops `colType`, `colTypeMult`, `pos` and annotations (:2079);
+- `ParsedModel` drops `unclaimedSections` and `elementSpans` (:260);
+- `ConstraintDefinition` drops `externalId`, `owner` and `pos` (:937);
+- `resolveParameter` drops a parameter's `pos` (:918);
+- `resolveClass` passes a class's own type variables through unresolved (:873).
 
 ## 5. Needs the user's ruling
 

@@ -406,14 +406,14 @@ public final class NameResolver {
             // time — nothing in it resolves against the model's names
             case com.legend.model.DataDefinition dd -> dd;
             case com.legend.model.PrimitiveExtensionDefinition pe -> {
-                // base primitives (String, Integer...) pass through resolveName
-                // unchanged; an extension-of-extension base resolves via imports
+                // a base primitive resolves to its m3 path under the prelude (it stays bare without it); an
+                // extension-of-extension base resolves via imports
                 String base = resolveName(pe.baseTypeName(), scope);
                 // its type variables kept, their types resolved: the rebuild dropped them, so legend-pure's
                 // P(x:Integer[1]) extends Integer read as declaring none and P(8) was refused once the values were
                 // checked (3e7e1d1d2); the manifest census's 28th load wall (heavy failures A3, 2026-12-10)
                 List<ParameterDefinition> typeVariables = resolveParameterList(pe.typeVariables(), scope);
-                yield base.equals(pe.baseTypeName()) && typeVariables.equals(pe.typeVariables()) ? pe
+                yield base.equals(pe.baseTypeName()) && typeVariables == pe.typeVariables() ? pe
                         : new com.legend.model.PrimitiveExtensionDefinition(
                                 pe.qualifiedName(), base, typeVariables);
             }
