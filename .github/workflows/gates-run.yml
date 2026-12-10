@@ -212,19 +212,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      # WHAT A JOB DOWNLOADS (the CI clean sheet, 2026-12-07): the runner's received bytes at the start, before the Bazel
-      # step, and at the end (tools/ci/net-bytes.sh; the summary step below)
-      - name: network, at the start
-        if: startsWith(inputs.platform, 'linux')
-        run: echo "NET_START=$(tools/ci/net-bytes.sh)" >> "$GITHUB_ENV"
-      # the runner's CPU, in the job's summary (the CI clean sheet, 2026-12-08: a test's time swung 2-3 times between
-      # runs of one commit; this shows whether the machine did)
-      - name: the runner's CPU
-        if: startsWith(inputs.platform, 'linux')
-        run: |
-          cpu="$(nproc) cores, $(lscpu | sed -n 's/^Model name: *//p' | head -1)"
-          echo "$cpu"
-          echo "runner CPU: $cpu" >> "$GITHUB_STEP_SUMMARY"
+      # (the diagnostics -- the runner's received bytes, its CPU, the downloads folder's `du` -- went with CI where Bazel
+      # judges, PR 4, 2026-12-10: BuildBuddy's page for each invocation shows its timings and bytes)
       # THE PRODUCT'S DOWNLOADS ONLY (docs/build-inventory/program/evidence/phase8/CI_LANES_2026_10_07.md §4 and §8):
       # Bazel's repository cache as the product build leaves it (the JDK, the product's jars, GraalVM, esbuild, Node
       # and the bundles' npm packages), one entry per platform shared by every lane, keyed by every pin (the lock
@@ -333,9 +322,6 @@ jobs:
           else
             echo "::warning ::no BUILDBUDDY_API_KEY secret: building without the remote cache"
           fi
-      - name: network, before Bazel
-        if: startsWith(inputs.platform, 'linux')
-        run: echo "NET_BAZEL=$(tools/ci/net-bytes.sh)" >> "$GITHUB_ENV"
       # THE PRODUCT (docs/BUILD_REBUILD_DESIGN_2026_10_05.md §4.1): the compile targets and the app's packaging, nothing
       # else; //tools/guards:compile_only_test holds them to compiles and file plumbing. A step of its own, so the
       # downloads cache is saved right after it (below), before the analysis of everything fetches every pool.
@@ -369,9 +355,6 @@ jobs:
             bazel build "${flags[@]}" --skip_incompatible_explicit_targets //:java //:web //:wasm //:native //:sites \
               //datacube:app //datacube:app_package //native:compiler || bazel_exit $?
           fi
-          # the folder, what is saved (content_addressable/, the downloads: 3.1 GB on Linux, about 1 GB on macOS and Windows in
-          # the cold run of L1e, under the 10 GB cap) and what is not (contents/, the unpacked repositories)
-          du -sh "$HOME/.cache/bazel-repo" "$HOME/.cache/bazel-repo/content_addressable" "$HOME/.cache/bazel-repo/contents" 2>/dev/null || true
       # the downloads saved once per platform and pin hash, by the product job once the product is built (above);
       # the lanes never save (actions/cache never adds to an existing key: the first saver would fix the content)
       - name: Bazel downloads, saved by the product job
@@ -637,13 +620,6 @@ jobs:
                 || { echo "::error ::the argument did not reach the server intact"; exit 1; }
             fi
           fi
-      - name: network used
-        if: always() && startsWith(inputs.platform, 'linux') && env.NET_START != ''
-        run: |
-          now=$(tools/ci/net-bytes.sh)
-          line="network received: $(( (now - NET_START) / 1048576 )) MB in the job, $(( (now - ${NET_BAZEL:-$now}) / 1048576 )) MB in its Bazel steps"
-          echo "$line"
-          echo "$line" >> "$GITHUB_STEP_SUMMARY"
       # THE JOB'S RESULTS (CI where Bazel judges, 2026-12-10): tools/ci/bep.py's description of Bazel's event log, every
       # test job's, PR or night, for the job's summary, the night's report (tools/ci/night_report.py) and later the rerun
       # rule. A step of its own, after the Bazel step whatever it did, even cut by its timeout (the audit of PR #188,
