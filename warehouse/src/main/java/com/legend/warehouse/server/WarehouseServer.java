@@ -122,9 +122,11 @@ public final class WarehouseServer implements AutoCloseable {
         }
 
         /**
-         * The one directory the catalogs may read files from ({@code --import DIR}; null: {@code <data>/import}), an
-         * owner's load's files put there by whoever stages them (the heavy-failures program's A2b, the user's ruling
-         * of 2026-12-10: "the server fences by default: its startup settings name the folders", 2026-11-10).
+         * The one directory the catalogs may read files from ({@code --import DIR}, in place of {@code <data>/import},
+         * not beside it; null: {@code <data>/import}), an owner's load's files put there by whoever stages them (the
+         * heavy-failures program's A2b, the user's ruling of 2026-12-10: "the server fences by default: its startup
+         * settings name the folders", 2026-11-10). It must exist, and must not be or hold the data directory
+         * ({@link Catalogs#fenced}).
          */
         public Config withImportDir(@Nullable Path importDir) {
             return new Config(port, dataDir, catalogs, users, tokenKey, tokenLife, limits, duckdbLibrary, owners,
@@ -715,7 +717,8 @@ public final class WarehouseServer implements AutoCloseable {
      * signed with the key in FILE (made, owner-only, when absent), so a restart does not sign everyone out.
      * {@code --data DIR} is where the data lives; without it, a fresh temporary directory, removed when the server
      * stops, and said when it starts. {@code --import DIR} is the one directory the catalogs may read files from (an
-     * owner's load); without it, {@code <data>/import}. {@code --duckdb-library FILE} is DuckDB's library: beside a native executable by
+     * owner's load), in place of {@code <data>/import}: an existing directory that is not the root and neither is nor
+     * holds the data directory; without it, {@code <data>/import}. {@code --duckdb-library FILE} is DuckDB's library: beside a native executable by
      * default; on the JVM it must be given.
      *
      * <p>An attached catalog is named by its kind's option, or by its URL alone ({@link Attachment}): {@code --postgres

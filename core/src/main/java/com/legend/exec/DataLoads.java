@@ -48,9 +48,8 @@ final class DataLoads {
     }
 
     /** {@code ref}'s verified {@code bytes}, within the load's size limit ({@code sizeLimitMegabytes}: the plan's, again
-     *  on the bytes the run read, D-b), in a new file of the runner's own, in the runner's staging directory: the JVM's
-     *  temporary directory ({@code java.io.tmpdir}), named as such so a database that reads files from a folder its
-     *  own settings name (a server's import folder) can be given it (A2b, 2026-12-10). */
+     *  on the bytes the run read, D-b), in a new file of the runner's own, in the runner's staging directory
+     *  ({@link #stagingDirectory}), its path absolute: the reader may not share the runner's working directory. */
     static Staged stage(DataRef ref, byte[] bytes, int sizeLimitMegabytes) {
         try {
             com.legend.base.DataSize.requireSize(ref.namespace() == DataRef.Namespace.RESOURCE ? "/" + ref.name()
@@ -61,7 +60,8 @@ final class DataLoads {
             throw DataError.fileTooLarge(e.path(), e.bytes(), e.characters(), e.limitMegabytes(), e);
         }
         try {
-            java.nio.file.Path staged = java.nio.file.Files.createTempFile(stagingDirectory(), "legend-load-", ".csv");
+            java.nio.file.Path staging = java.nio.file.Files.createDirectories(stagingDirectory());
+            java.nio.file.Path staged = java.nio.file.Files.createTempFile(staging, "legend-load-", ".csv");
             java.nio.file.Files.write(staged, bytes);
             return new Staged(staged);
         } catch (java.io.IOException e) {
@@ -69,14 +69,13 @@ final class DataLoads {
         }
     }
 
-    /** The runner's staging directory: the JVM's temporary directory, as {@code java.io.tmpdir} names it. */
+    /** The runner's staging directory, {@code <java.io.tmpdir>/legend-staging}, absolute: a folder of its own, named so
+     *  a database that reads files only from a folder its own settings name (a server's import folder) can be given
+     *  exactly it, and nothing else of the temporary directory (A2b, 2026-12-10; the warehouse lane's backend,
+     *  testbackend.DuckDbWarehouseBackend, names it so). */
     static java.nio.file.Path stagingDirectory() {
-        String dir = System.getProperty("java.io.tmpdir");
-        if (dir == null) {
-            throw new IllegalStateException("the runner stages a load's file in the JVM's temporary directory:"
-                    + " java.io.tmpdir is not set");
-        }
-        return java.nio.file.Path.of(dir);
+        return java.nio.file.Path.of(System.getProperty("java.io.tmpdir")).toAbsolutePath().normalize()
+                .resolve("legend-staging");
     }
 
     /** {@code ref}'s bytes, read through {@code stores} and refused by name unless their size and SHA-256 are the
