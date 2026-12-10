@@ -1,8 +1,7 @@
 # CI where Bazel judges: the plan (2026-12-10)
 
-**Status: approved by the user, 2026-12-10 ("Yes go"); being built. PR 1 (#188) and PR 1b (#199, Bazel 9.3.3) are
-merged; PR 2 is built (branch `claude/ci-pr2-infrastructure`, a draft: section 6.4's "As built"); PR 3 is being built
-beside it.**
+**Status: approved by the user, 2026-12-10 ("Yes go"); being built in section 10's order. PR 1 is #188, PR 1b (Bazel
+9.3.3) #199, PR 2 #206 (section 6.4's "As built"); PR 3 is built beside PR 2.**
 
 The user, 2026-12-10:
 - "How do you know the verdict is only broken one way ... and can't be wrong the other way";
@@ -251,7 +250,7 @@ for, "a PR skips no test", is the end state: with PR 5 the lane guard tightens f
 - **Never rerun:**
   - a job whose event log shows a test that FAILED;
   - a job whose Bazel step finished but left no `results.json` (our reader failed): with no event log, nothing proves
-    that no test failed, so it is red for a person, and its summary says why;
+    that no test failed, so it is red for a person, and the rerun's log says why;
   - a cloud job cut by its timeout (a second billed hour for the same answer, as today).
 - The event log and `results.json` are written and uploaded even when the step fails (`if: always()`).
 - `tools/ci/rerun.py` reads the jobs' `results.json` and GitHub's job and step results, never log text.
@@ -268,14 +267,24 @@ failed runs since 2026-11, and so what `tools/ci/rerun.py` reads:
   holds no verdict of its own (no end, or INTERRUPTED).
 - **No runner** is a job GitHub cancelled with no runner and no step ("not acquired"); **a lost runner** is a step left
   in progress, or a runner with no step recorded.
-- **A step outside Bazel** that fails in a gates-run.yml job (its setup, the wait for the build stage, the uploads after
-  Bazel) is infrastructure; another job's own step (the plan, the shrink-only check) is not.
-- **A Bazel step with no event log** (a build step, the late shards' analysis) that fails is left for a person unless
-  cut by its timeout: nothing structured says why. Until PR 2, `bazel-retry.sh` retried such a build on an
-  infrastructure exit; now the flags above prevent what they can (the night of 2026-12-09's exit 34 was such a build,
-  which the fallback now prevents).
-- The rule reads gates-run.yml's step names; `//tools/ci:night_test` holds them, and their timeouts, to the workflow, and
-  tests the rule over real jobs (`tools/ci/testdata/rerun_jobs.json`) and Bazel's own event logs.
+- **A step outside Bazel** that fails in a gates-run.yml job (its setup, the uploads after Bazel) is infrastructure;
+  another job's own step (the plan, the shrink-only check) is not.
+- **A build step records its exit** (the user, 2026-12-10, of a build-only job's infrastructure failure going to a
+  person: "Isn't the build the thing most likely to hit infra issue? How expensive/complex is the log"). A build writes
+  no event log (6.3), so each `bazel build` that fails writes Bazel's exit code to a file (`tools/ci/lane-flags.sh`'s
+  `bazel_exit`), uploaded as the job's `exit=<platform>=<key>=<attempt>` artifact; one of Bazel's infrastructure exits
+  reruns the job, any other is the code's. A Bazel step that failed with no recorded exit (the late shards' analysis,
+  or a step that failed outside its Bazel command) is left for a person unless cut by its timeout.
+- **The no-retry flag is the test command's** (`test:remote --experimental_remote_cache_eviction_retries=0`): a test
+  writes the event log a whole-command retry would lose; a build writes none, and keeps Bazel's own retry of exit 39,
+  then its recorded exit. Probed on 9.3.3: a `bazel build` then a `bazel test` in one server, the flag on the test
+  alone, discards no analysis cache: the test configured 2 targets where the build had configured 2,937, and no
+  "discarding analysis cache"; the control, a `--define` on one side, discarded it (2,873 configured again).
+- **The wait for the build stage** is infrastructure only when a job of that stage failed in the same run (that job's
+  own verdict decides); failing alone (`stage_wait.py`'s stale map, the stage unread) it is left for a person.
+- The rule reads gates-run.yml's step names; `//tools/ci:night_test` holds them, their timeouts and every `bazel build`'s
+  recorded exit to the workflow, and tests the rule over real jobs (`tools/ci/testdata/rerun_jobs.json`) and Bazel's
+  own event logs.
 - The flags were probed again on 9.3.3, through `.bazelrc`'s own `remote` config: a dead cache at the start, exit 0 with
   the fallback and 34 without; `--rewind_lost_inputs` is 9.3.3's default (`bazel help build`); its
   `createInfrastructureFailure` codes are 32, 33, 34, 36, 37, 38, 39 (its `ExitCode`).
@@ -460,7 +469,8 @@ in.
    PR 2 rely on Bazel's tested default rather than an opt-in (9.3.3's default, read by PR 2).
 6. **The event log after a killed runner** is inferred, not observed (5a). It is the one case rerun without that
    evidence.
-7. **A build job that ends on an infrastructure exit is not rerun** (PR 2): a build step writes no event log (6.3), so
-   nothing structured gives its exit. The flags prevent the cache's failure at the start, the one seen; a lost cache
-   blob under `--remote_download_minimal` (39), or Bazel's own crash (37), would now reach a person once. Giving the
-   build steps the test step's event log and `results.json` would close it: a decision for the user, not in this plan.
+7. **A build step's infrastructure failure** (a lost blob, 39; Bazel's crash, 37): closed in PR 2 on the user's word
+   (2026-12-10: "Isn't the build the thing most likely to hit infra issue?"). A build keeps Bazel's own whole-command
+   retry of 39 (the no-retry flag is the test command's), and a build that still ends on an infrastructure exit has
+   that exit recorded, so its job is rerun once (6.4, "As built"). Left for a person: a Bazel step that records no exit
+   (the late shards' analysis, today a `bazel test --nobuild`) and fails before its timeout.

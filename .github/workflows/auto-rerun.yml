@@ -4,9 +4,10 @@
 # once more. Anything else is left red for a person. The rule is tools/ci/rerun.py's (tested by //tools/ci:night_test).
 #
 # FROM FACTS ALONE (CI where Bazel judges, 2026-12-10, its PR 2: docs/records/ci-bazel-judges-2026-12-10/PLAN.md section
-# 6.4): each test job's results.json, Bazel's event log as tools/ci/bep.py reads it (the run's `results=` artifacts,
-# downloaded below), and GitHub's own results of each job and step; never a log's text. A job whose results.json names a
-# failed test is never re-run, so a re-run never turns a real failure green.
+# 6.4): each test job's results.json, Bazel's event log as tools/ci/bep.py reads it (the run's `results=` artifacts),
+# each failed build's Bazel exit (its `exit=` artifact; both downloaded below), and GitHub's own results of each job and
+# step; never a log's text. A job whose results.json names a failed test is never re-run, so a re-run never turns a real
+# failure green.
 #
 # THIS REPOSITORY'S OWN RUNS ONLY, CHECKED BEFORE ANY TOKEN IS MADE (the simple nightly's security review, 2026-12-09):
 # `workflows:` matches a workflow by its name, and a fork's PR can add a workflow named `nightly`, whose run would start
@@ -55,13 +56,21 @@ jobs:
           sparse-checkout: tools/ci
           sparse-checkout-cone-mode: true
           persist-credentials: false
-      # the run's results.json, every test job's (gates-run.yml's `results=<platform>=<key>=<attempt>`): data, read as
-      # JSON and nothing else. A failed download leaves a job whose Bazel step failed with no results.json, and such a
-      # job is never re-run (fail closed)
+      # the run's results.json, every test job's (gates-run.yml's `results=<platform>=<key>=<attempt>`), and each failed
+      # build's Bazel exit (`exit=<platform>=<key>=<attempt>`): data, read as JSON or a number and nothing else. A failed
+      # download leaves a job whose Bazel step failed with nothing to say why, and such a job is never re-run (fail
+      # closed)
       - uses: actions/download-artifact@v4
         continue-on-error: true
         with:
           pattern: "results=*"
+          path: ${{ runner.temp }}/results
+          run-id: ${{ github.event.workflow_run.id || inputs.run_id }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: "exit=*"
           path: ${{ runner.temp }}/results
           run-id: ${{ github.event.workflow_run.id || inputs.run_id }}
           github-token: ${{ github.token }}

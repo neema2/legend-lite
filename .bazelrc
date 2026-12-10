@@ -92,10 +92,11 @@ common:ci --experimental_repository_downloader_retries=3
 # ~/.bazelrc: CI writes them from the repository secret BUILDBUDDY_API_KEY (gates-run.yml); a desk puts its own key
 # there, never in this file. Only CI writes to the cache: this config uploads nothing (noremote_upload_local_results),
 # CI's own rc turns uploads on; so what the cache holds was built by CI, whatever key a desk has. The event upload
-# gives every build a page with per-action timings (bes_results_url). Measured 2026-10-07: an unreachable cache is a
-# warning (Bazel builds locally, exit 0) -- mid-build; unreachable at the start it was not (below) -- but an unreachable
-# event service fails the build (exit 38) under the default upload mode, so the upload is fully asynchronous here: it
-# can never turn a build red. zstd compression on the wire.
+# gives every build a page with per-action timings (bes_results_url). Measured 2026-10-07 against a dead endpoint: a
+# cache unreachable from the start was a warning (Bazel built locally, exit 0; probed again on 2026-12-10, with
+# --remote_download_minimal as the test jobs run, it ended the command with exit 34: below); an unreachable event
+# service fails the build (exit 38) under the default upload mode, so the upload is fully asynchronous here: it can
+# never turn a build red. zstd compression on the wire.
 # The timeout: 600 s, BuildBuddy's own quickstart value and ten times Bazel's default, for the largest blobs (DuckDB's
 # library at 108 MB, the image at 22 MB) on a slow runner link; a stalled call cannot hold an action for an hour.
 common:remote --remote_cache=grpcs://remote.buildbuddy.io
@@ -113,11 +114,14 @@ common:remote --noremote_upload_local_results
 common:remote --remote_local_fallback
 common:remote --incompatible_remote_local_fallback_for_remote_cache
 # - an input lost from the cache mid-build is rebuilt in place: --rewind_lost_inputs, Bazel's default since 9.3.0 (we
-#   run .bazelversion's 9.3.3), so not repeated here. Whatever cache failure is left ends the command, once, with exit 39
-#   and a whole event log: Bazel's own retry of the whole command (up to 5 by default) writes the event log afresh, and
-#   would lose a test that failed before it. The job is then rerun whole, once, by auto-rerun.yml (tools/ci/rerun.py),
-#   only when its event log shows no failed test.
-common:remote --experimental_remote_cache_eviction_retries=0
+#   run .bazelversion's 9.3.3), so not repeated here. Whatever cache failure is left (exit 39) Bazel retries by running
+#   the whole command again, up to 5 times by default, and each attempt writes the event log afresh: a test that failed
+#   before the retry would vanish from it. So a TEST command does not retry: it ends once, with exit 39 and a whole
+#   event log, and the job is rerun whole, once, by auto-rerun.yml (tools/ci/rerun.py), only when that log shows no
+#   failed test. A build writes no event log to lose, and keeps Bazel's own retry; if that too ends on an
+#   infrastructure exit, its recorded exit reruns the job the same way (tools/ci/lane-flags.sh's bazel_exit). Scoped to
+#   `test`, the flag costs a build-then-test no analysis (probed on 9.3.3: no "discarding analysis cache").
+test:remote --experimental_remote_cache_eviction_retries=0
 # REPINNING READS NO HOST MAVEN REPOSITORY (Bazel workplan P1-25b). `bazel run @<pool>//:pin` on a
 # `resolver = "maven"` pool (maven_test, maven_upstream, maven_runner) otherwise resolves through
 # ~/.m2/repository, as its first repository and its cache (rules_jvm_external 7.1's ResolverConfig sets the
