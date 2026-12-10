@@ -1,6 +1,6 @@
 # The merge flow: agents land audited green PRs; the user signs designs off and rules on escalations (2026-12-10)
 
-**Signed off:** Not yet signed off.
+**Signed off:** the user, 2026-12-10: "Let's wrap at least the first 3 on merge flow now?"
 
 The user, 2026-12-10: "mostly take me out of the merge flow - and make the rule that green PRs can only be merged if
 have an independent audit and change maybe from Xhigh to whatever the effort appropriate is for the PR is"; "each piece
