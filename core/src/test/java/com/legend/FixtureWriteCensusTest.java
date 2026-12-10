@@ -228,7 +228,10 @@ class FixtureWriteCensusTest {
             // one-edition program's piece 3(b) -- the test-data generator's chained replay, goldenWithTemps, deleted on
             // the user's ruling: no caller)
             Map.entry("testing/src/main/java/com/legend/testing/EmbeddedPostgres.java", 1),
-            Map.entry("warehouse/src/test/java/com/legend/warehouse/WarehouseJdbcTest.java", 12),
+            // 12 -> 15, 2026-12-10, the heavy-failures program's A2 (the warehouse's JDBC driver binds a prepared
+            // statement's parameters): the driver's write path is what its new tests check -- a table, a bound INSERT
+            // into it (counted without running, then run twice rebound), and a GRANT's describe counting no parameters
+            Map.entry("warehouse/src/test/java/com/legend/warehouse/WarehouseJdbcTest.java", 15),
             // 2026-11-13, main's #95 merged into the timeseries branch: the branch's own fixtures (the ceiling's note)
             Map.entry("core/src/test/java/com/legend/integration/TimeseriesLibraryTest.java", 2),
             Map.entry("core/src/test/java/com/legend/integration/TsAdversarialTest.java", 1),

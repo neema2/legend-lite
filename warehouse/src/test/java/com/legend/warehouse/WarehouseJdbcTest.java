@@ -479,10 +479,16 @@ class WarehouseJdbcTest {
     }
 
     @Test
-    void aBoundWriteChangesItsRowsAndAReboundStatementRunsAgain() throws SQLException {
+    void aBoundWriteIsCountedWithoutRunningThenChangesItsRowsAndRunsAgainRebound() throws SQLException {
         try (Connection c = connect(); Statement s = c.createStatement()) {
             s.execute("CREATE TABLE bound (k VARCHAR, v BIGINT)");
             try (java.sql.PreparedStatement p = c.prepareStatement("INSERT INTO bound VALUES (?, ?)")) {
+                // counting its parameters runs nothing (a describe): the table is still empty below
+                assertEquals(2, p.getParameterMetaData().getParameterCount());
+                try (ResultSet rs = s.executeQuery("SELECT count(*) FROM bound")) {
+                    assertTrue(rs.next());
+                    assertEquals(0L, rs.getLong(1));
+                }
                 p.setString(1, "a");
                 p.setLong(2, 1);
                 assertEquals(1, p.executeUpdate());
@@ -536,16 +542,10 @@ class WarehouseJdbcTest {
 
     @Test
     void theParameterCountIsDuckDBsAsItsOwnDriverGivesIt() throws SQLException {
-        for (Connection c : List.of(remote, local)) {
-            try (Statement s = c.createStatement()) {
-                s.execute("CREATE TABLE IF NOT EXISTS csv_target (c0 VARCHAR)");
-            }
-        }
         for (String sql : List.of("SELECT 1", "SELECT ?", "SELECT * FROM range(?)", "SELECT ?::VARCHAR AS t", "SELECT ?::BIGINT + ?::BIGINT AS s, ?::VARCHAR AS t",
                 "SELECT '?' AS q, ?::INTEGER AS p -- ?",
-                // legend-lite's CSV load, its file's path the one ? (DuckDb.csvStatements; the corpus's testLoadCsv)
-                "INSERT INTO csv_target SELECT * FROM read_csv(?, header = true, auto_detect = false,"
-                        + " columns = {'c0': 'VARCHAR'})")) {
+                // legend-lite's CSV read, its file's path the one ? (DuckDb.csvStatements; the corpus's testLoadCsv)
+                "SELECT * FROM read_csv(?, header = true, auto_detect = false, columns = {'c0': 'VARCHAR'})")) {
             try (var r = remote.prepareStatement(sql); var l = local.prepareStatement(sql)) {
                 int want = l.getParameterMetaData().getParameterCount();
                 int got;
@@ -555,11 +555,6 @@ class WarehouseJdbcTest {
                     throw new AssertionError(sql + ": " + e.getMessage(), e);
                 }
                 assertEquals(want, got, sql);
-            }
-        }
-        for (Connection c : List.of(remote, local)) {
-            try (Statement s = c.createStatement()) {
-                s.execute("DROP TABLE csv_target");
             }
         }
     }
@@ -580,20 +575,6 @@ class WarehouseJdbcTest {
                 assertEquals(1, r.getParameterMetaData().getParameterCount(), sql);
                 SQLException e = assertThrows(SQLException.class, r::getMetaData);
                 assertTrue(e.getMessage().contains("only once its parameters are bound"), e.getMessage());
-            }
-        }
-    }
-
-    @Test
-    void countingTheParametersDoesNotRunTheStatement() throws SQLException {
-        try (Connection c = connect(); Statement s = c.createStatement()) {
-            s.execute("CREATE TABLE counted (x INTEGER)");
-            try (var p = c.prepareStatement("INSERT INTO counted VALUES (?)")) {
-                assertEquals(1, p.getParameterMetaData().getParameterCount());
-            }
-            try (ResultSet rs = s.executeQuery("SELECT count(*) FROM counted")) {
-                assertTrue(rs.next());
-                assertEquals(0L, rs.getLong(1));
             }
         }
     }
