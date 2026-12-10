@@ -62,3 +62,15 @@ for `//core:ts_replay_postgres_test` can come off (the CI session or the user ta
 - **Lean SQL (G3)**: not the cause here, but the Sharpe statement's shape (a join of two window-derived results with
   an error-raising `CASE` as its join filter) is what turns a bad row estimate into a quadratic run. Worth a note in
   the lowering's backlog; no change proposed now.
+
+## 6. The ruling and the follow-ups (2026-12-10)
+
+The user, 2026-12-10, through the orchestrator: "D1 okay", the fix in the test's seed. Recorded as follow-ups for
+the user, **not done here**:
+
+- **(b) Statistics after lite's own load on Postgres.** Whether lite's load step (a load is how data enters a
+  database, `docs/DATA_IN_THE_PLAN_2026_11_09.md`) should run `ANALYZE` on what it loaded on Postgres, so that
+  anything that loads and queries at once does not meet the same race with auto-analyze.
+- **(c) The Sharpe SQL's shape (goal G3).** The statement joins two window-derived results with an error-raising
+  `CASE` as the join filter; that shape is what turns a bad row estimate into a quadratic run. A candidate for the
+  lowering's backlog.
