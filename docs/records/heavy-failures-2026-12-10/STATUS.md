@@ -54,5 +54,6 @@ may share a cause; A2's first reading is warehouse-only, and corpus runs are the
 - 2026-12-10: plan approved; five worker briefs written (`workers/`); sessions started 06:56 UTC.
 - 07:00: C1's report (worker C, #179); checked; brought to the user.
 - 07:01: B1/B2's report (worker B, #180); checked; brought to the user; go sent (no ruling needed).
+- 07:08: B's fix on #180 (f8cc04fae), gates green, audit clean; orchestrator's review asks the audit's hoist (the timed region) and one run-heavy, the two targets' own lines read (the known-red list leaves the job green either way).
 - 07:04: C3's report (worker C, #179); checked; brought to the user; go sent (no ruling needed). C2 corrected: Jaro-Winkler already ledgered.
 - 07:05: D1's report (worker D, #181); checked; brought to the user; ruling asked.
