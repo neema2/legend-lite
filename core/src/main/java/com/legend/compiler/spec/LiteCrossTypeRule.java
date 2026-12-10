@@ -252,7 +252,7 @@ public final class LiteCrossTypeRule implements CrossTypeRule {
         // the same comparison's other operator, over the same declared parameters
         for (com.legend.compiler.element.TypedFunction f : ctx.findFunction(wanted)) {
             if (sameParameters(f, call.callee())) {
-                return new com.legend.compiler.spec.typed.TypedNativeCall(f, call.args(), call.info(), call.pos());
+                return new com.legend.compiler.spec.typed.TypedNativeCall(f, call.args(), call.info(), call.pos(), null, call.bodyOf());
             }
         }
         throw new IllegalStateException("the platform declares no " + wanted + " over " + call.callee().id()

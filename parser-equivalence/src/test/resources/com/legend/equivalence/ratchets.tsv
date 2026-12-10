@@ -782,6 +782,8 @@ own_corpus.rejected:src/test/java/com/legend/planner/ResultLabelsTest.java	1
 
 own_corpus.rejected:src/test/java/com/legend/planner/SeedsOnceTest.java	1
 
+own_corpus.rejected:src/test/java/com/legend/platform/ComparisonProvenanceTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/platform/PlatformInliningTest.java	1
 
 own_corpus.rejected:src/test/java/com/legend/protocol/sql/PostgresToPureTest.java	3
