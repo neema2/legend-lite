@@ -59,6 +59,7 @@ may share a cause; A2's first reading is warehouse-only, and corpus runs are the
 - 07:01: B1/B2's report (worker B, #180); checked; brought to the user; go sent (no ruling needed).
 - 07:08: B's fix on #180 (f8cc04fae), gates green, audit clean; orchestrator's review asks the audit's hoist (the timed region) and one run-heavy, the two targets' own lines read (the known-red list leaves the job green either way).
 - 07:04: C3's report (worker C, #179); checked; brought to the user; go sent (no ruling needed). C2 corrected: Jaro-Winkler already ledgered.
+- The user, 2026-12-10: "Workers can push to whatever branches they need to do their work effectively" (relayed to all five), and, of C1, D1 and D2: "I need more information very clearly in plain English including any downsides".
 - 07:19: C2's report (worker C, #179); checked; brought to the user; go sent. Worker C may push only to `claude/heavy-c-pct` without the user's word: C3's fix there; separate branches for C1/C2 asked of the user.
 - 07:18: D2's report (worker D, #181); checked; brought to the user; ruling asked.
 - 07:08: A2's report (worker A2, #182); checked; brought to the user; go sent.
