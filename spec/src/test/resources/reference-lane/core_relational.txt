@@ -3,23 +3,23 @@
 
 == coverage
 reference functions	12380
-our functions	16191
-our bodies typed	17309
-our bodies FAILED	960
-our sources DROPPED	23
-functions in both	11884
-reference only	496
+our functions	16202
+our bodies typed	17320
+our bodies FAILED	962
+our sources DROPPED	22
+functions in both	11895
+reference only	485
 ours only	4307
-reference typed, we FAILED	797
+reference typed, we FAILED	799
 
 == buckets
-AGREE	74637
-OVERLOAD	40
+AGREE	79621
+OVERLOAD	70
 PACKAGE	18
 DRIFT	0
-ABSENT	85244
+ABSENT	80220
 PROPERTY_AS_CALL	0
-EXTRA	18064
+EXTRA	18350
 
 == dropped sources
 /core/pure/corefunctions/unit.pure
@@ -44,7 +44,6 @@ EXTRA	18064
 /core_relational/relational/graphFetch/tests/testCrossStoreGraphFetch.pure
 /core_relational/relational/tests/mapping/modelJoin/modelJoinAdvancedSetup.pure
 /core_relational/relational/tests/mft/modelChain/modelChainTest.pure
-/platform/pure/essential/lang/cast/cast.pure
 
 == failed bodies
 meta::alloy::metadataServer::alloyToJSON_Any_1__String_1_
@@ -450,6 +449,8 @@ meta::pure::executionPlan::tests::testSupportStreamFlagWithGraphFetchAndFrom__Bo
 meta::pure::executionPlan::tests::testSupportStreamFlagWithSupportedAndUnSupportedUsages__Boolean_1_
 meta::pure::executionPlan::tests::testTemporalDateVariableAtRoot__Boolean_1_
 meta::pure::extension::Extension$prop$fetchSerializerExtension_Extension_1__String_1__SerializerExtension_$0_1$_
+meta::pure::functions::boolean::tests::is::testIsEnum__Boolean_1_
+meta::pure::functions::boolean::tests::is::testIsPrimitive__Boolean_1_
 meta::pure::functions::collection::getPropertyValues_Any_1__String_1__Any_MANY_
 meta::pure::functions::collection::lookup_T_MANY__String_1__String_1__T_MANY_
 meta::pure::functions::collection::tests::get::testGetWithVariable__Boolean_1_
@@ -1041,7 +1042,7 @@ ABSENT	buildClass			1
 ABSENT	buildUniqueName			2
 ABSENT	builderGeneration			1
 ABSENT	byPassRouterInfo			1
-ABSENT	cast			5185
+ABSENT	cast			5187
 ABSENT	class			1
 ABSENT	classMappingById			1
 ABSENT	col			661
@@ -1050,10 +1051,10 @@ ABSENT	colSpecArray			196
 ABSENT	columnValueDifference			8
 ABSENT	columnValues			14
 ABSENT	columns			6
-ABSENT	compare			59
+ABSENT	compare			2
 ABSENT	concatenate			2170
 ABSENT	connectionByElement			27
-ABSENT	contains			199
+ABSENT	contains			8
 ABSENT	copy			1708
 ABSENT	count			1
 ABSENT	createDbConfig			6
@@ -1082,8 +1083,8 @@ ABSENT	elementToPath			18
 ABSENT	emptyFirst			5
 ABSENT	emptyLast			5
 ABSENT	enrichSourceTreeNode			2
-ABSENT	eq			96
-ABSENT	equal			3725
+ABSENT	eq			8
+ABSENT	equal			168
 ABSENT	eval			3521
 ABSENT	evalWrapper			1
 ABSENT	evaluate			29
@@ -1101,7 +1102,7 @@ ABSENT	extendColumns			1
 ABSENT	extendWithDigestOnColumns			2
 ABSENT	extendWithIsAdult			1
 ABSENT	extractDBs			1
-ABSENT	extractEnumValue			2100
+ABSENT	extractEnumValue			2083
 ABSENT	extractTableAliasColumns			1
 ABSENT	fail			10
 ABSENT	fetchDbColumnsMetaData			6
@@ -1147,8 +1148,8 @@ ABSENT	getUpperBound			2
 ABSENT	getXStoreRuntime			3
 ABSENT	graphFetch			249
 ABSENT	graphFetchChecked			68
-ABSENT	greaterThan			334
-ABSENT	greaterThanEqual			82
+ABSENT	greaterThan			3
+ABSENT	greaterThanEqual			5
 ABSENT	groupBy			395
 ABSENT	groupByWithWindowSubset			5
 ABSENT	hasToOneUpperBound			1
@@ -1156,9 +1157,9 @@ ABSENT	hasUpperBound			2
 ABSENT	head			6
 ABSENT	id			2
 ABSENT	if			4032
-ABSENT	in			361
+ABSENT	in			4
 ABSENT	indent			6
-ABSENT	indexOf			95
+ABSENT	indexOf			3
 ABSENT	inferDynaFunctionReturnType			1
 ABSENT	inferRelationalType			7
 ABSENT	insertIntoTempTableStatement			3
@@ -1175,9 +1176,9 @@ ABSENT	lastIndexOf			1
 ABSENT	left			2
 ABSENT	length			4
 ABSENT	lenientPathToElement			1
-ABSENT	lessThan			167
-ABSENT	lessThanEqual			100
-ABSENT	letFunction			20283
+ABSENT	lessThan			4
+ABSENT	lessThanEqual			4
+ABSENT	letFunction			20280
 ABSENT	limit			37
 ABSENT	list			264
 ABSENT	literal			1
@@ -1189,7 +1190,6 @@ ABSENT	mainTable			2
 ABSENT	makeString			20
 ABSENT	map			10330
 ABSENT	match			1631
-ABSENT	max			2
 ABSENT	maxBy			2
 ABSENT	meta::alloy::service::execution::schemaAndTableSetup			2
 ABSENT	meta::alloy::service::execution::setUpDataSQLs			2
@@ -1201,7 +1201,6 @@ ABSENT	meta::legend::compileLegendGrammar			3
 ABSENT	meta::legend::compileLegendValueSpecification			14
 ABSENT	meta::legend::test::mayExecuteLegendTest			2
 ABSENT	meta::pure::executionPlan::toString::planToString			17
-ABSENT	meta::pure::functions::boolean::equal			2
 ABSENT	meta::pure::functions::lang::tests::newInferenceAtRuntime::put			1
 ABSENT	meta::pure::functions::math::olap::rank			1
 ABSENT	meta::pure::functions::math::wavg			1
@@ -1249,14 +1248,13 @@ ABSENT	meta::relational::tests::platform::operations::runtime::testRuntimeUS			4
 ABSENT	meta::relational::tests::projection::simple::getCols			1
 ABSENT	meta::relational::tests::query::routing::getAggValues			1
 ABSENT	meta::relational::tests::tds::tdsJoin::twoDBRunTime			2
-ABSENT	min			2
 ABSENT	minBy			2
 ABSENT	minus			69
 ABSENT	mod			2
 ABSENT	month			1
 ABSENT	monthNumber			3
 ABSENT	mutateAdd			5
-ABSENT	new			7762
+ABSENT	new			7771
 ABSENT	newLambdaFunction			1
 ABSENT	newMap			2
 ABSENT	newTDSRelationAccessor			1
@@ -2714,15 +2712,18 @@ EXTRA	meta::pure::extension::storeContractFromStore			3
 EXTRA	meta::pure::functions::asserts::assert			4
 EXTRA	meta::pure::functions::asserts::fail			142
 EXTRA	meta::pure::functions::boolean::and			192
-EXTRA	meta::pure::functions::boolean::equal			34
+EXTRA	meta::pure::functions::boolean::eq			2
+EXTRA	meta::pure::functions::boolean::equal			495
+EXTRA	meta::pure::functions::boolean::greaterThan			6
+EXTRA	meta::pure::functions::boolean::greaterThanEqual			8
 EXTRA	meta::pure::functions::boolean::is			2
 EXTRA	meta::pure::functions::boolean::isTrue			15
-EXTRA	meta::pure::functions::boolean::not			399
+EXTRA	meta::pure::functions::boolean::not			124
 EXTRA	meta::pure::functions::boolean::or			106
 EXTRA	meta::pure::functions::collection::add			32
 EXTRA	meta::pure::functions::collection::and			5
 EXTRA	meta::pure::functions::collection::at			435
-EXTRA	meta::pure::functions::collection::contains			2
+EXTRA	meta::pure::functions::collection::contains			17
 EXTRA	meta::pure::functions::collection::count			2
 EXTRA	meta::pure::functions::collection::defaultIfEmpty			3
 EXTRA	meta::pure::functions::collection::exists			5
@@ -2730,6 +2731,8 @@ EXTRA	meta::pure::functions::collection::first			46
 EXTRA	meta::pure::functions::collection::forAll			16
 EXTRA	meta::pure::functions::collection::get			78
 EXTRA	meta::pure::functions::collection::head			21
+EXTRA	meta::pure::functions::collection::in			15
+EXTRA	meta::pure::functions::collection::indexOf			54
 EXTRA	meta::pure::functions::collection::init			3
 EXTRA	meta::pure::functions::collection::intersection			1
 EXTRA	meta::pure::functions::collection::isEmpty			830
@@ -3253,7 +3256,12 @@ EXTRA	meta::relational::validation::functions::resolveVars			4
 OVERLOAD	average	meta::pure::functions::math::average_Number_MANY__Float_1_	meta::pure::functions::math::average_Integer_MANY__Float_1_	3
 OVERLOAD	contains	meta::pure::functions::string::contains_String_$0_1$__String_1__Boolean_1_	meta::pure::functions::string::contains_String_1__String_1__Boolean_1_	2
 OVERLOAD	elementToPath	meta::pure::functions::meta::elementToPath_PackageableElement_1__String_1_	meta::pure::functions::meta::elementToPath_Function_1__String_1_	1
+OVERLOAD	greaterThan	meta::pure::functions::boolean::greaterThan_Number_$0_1$__Number_1__Boolean_1_	meta::pure::functions::boolean::greaterThan_Number_1__Number_1__Boolean_1_	24
+OVERLOAD	greaterThanEqual	meta::pure::functions::boolean::greaterThanEqual_Number_$0_1$__Number_1__Boolean_1_	meta::pure::functions::boolean::greaterThanEqual_Number_1__Number_1__Boolean_1_	1
+OVERLOAD	in	meta::pure::functions::collection::in_Any_$0_1$__Any_MANY__Boolean_1_	meta::pure::functions::collection::in_Any_1__Any_MANY__Boolean_1_	2
 OVERLOAD	isNotEmpty	meta::pure::functions::collection::isNotEmpty_Any_MANY__Boolean_1_	meta::pure::functions::collection::isNotEmpty_Any_$0_1$__Boolean_1_	17
+OVERLOAD	lessThan	meta::pure::functions::boolean::lessThan_Number_$0_1$__Number_1__Boolean_1_	meta::pure::functions::boolean::lessThan_Number_1__Number_1__Boolean_1_	1
+OVERLOAD	lessThanEqual	meta::pure::functions::boolean::lessThanEqual_Number_$0_1$__Number_1__Boolean_1_	meta::pure::functions::boolean::lessThanEqual_Number_1__Number_1__Boolean_1_	2
 OVERLOAD	max	meta::pure::functions::math::max_Number_MANY__Number_$0_1$_	meta::pure::functions::math::max_Integer_MANY__Integer_$0_1$_	3
 OVERLOAD	plus	meta::pure::functions::math::plus_Number_MANY__Number_1_	meta::pure::functions::math::plus_Float_MANY__Float_1_	2
 OVERLOAD	range	meta::pure::functions::collection::range_Integer_1__Integer_MANY_	meta::pure::functions::collection::range_Integer_1__Integer_1__Integer_MANY_	1

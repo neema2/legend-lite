@@ -192,6 +192,8 @@ own_corpus.matched:src/test/java/com/legend/exec/StructValueTest.java	5
 
 own_corpus.matched:src/test/java/com/legend/exec/TaggedListProgramTest.java	5
 
+own_corpus.matched:src/test/java/com/legend/generators/ReferenceLaneProvenanceTest.java	3
+
 own_corpus.matched:src/test/java/com/legend/ide/ModelIndexerTest.java	56
 
 own_corpus.matched:src/test/java/com/legend/ide/ModelOrchestratorTest.java	4
@@ -397,6 +399,8 @@ own_corpus.matched:src/test/java/com/legend/planner/SnapCopyTransactionTest.java
 own_corpus.matched:src/test/java/com/legend/planner/TypeToStringTest.java	1
 
 own_corpus.matched:src/test/java/com/legend/planner/WholeResultTest.java	5
+
+own_corpus.matched:src/test/java/com/legend/platform/ComparisonProvenanceTest.java	7
 
 own_corpus.matched:src/test/java/com/legend/platform/DeclarationTableTest.java	5
 
