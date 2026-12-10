@@ -72,8 +72,8 @@ final class SeamBenchmark {
 
     /** Every path over {@code c}'s view {@code bench} of {@code rows} rows, written in {@code dialect} ({@code upper}:
      *  whether its unquoted names fold up), {@code csvLine} and {@code agg} its CSV line and its text aggregate;
-     *  the whole text (path 5) over {@code wholeTextOn}'s own {@code bench}, which may be {@code c} itself. */
-    static void run(String db, Connection c, Connection wholeTextOn, com.legend.sql.dialect.SqlDialect dialect,
+     *  the whole text (path 5) on {@code wholeTextOn}. */
+    static void run(String db, Connection c, TextDatabase wholeTextOn, com.legend.sql.dialect.SqlDialect dialect,
             boolean upper, long rows, boolean mustDrain, String csvLine, String agg) throws Exception {
         System.out.println("[seam] " + db + " rows=" + rows + " heap=" + (SMALL_HEAP ? "small" : "default")
                 + " maxHeapMB=" + Runtime.getRuntime().maxMemory() / (1024 * 1024));
@@ -91,7 +91,7 @@ final class SeamBenchmark {
         // it runs out of memory H2 shuts its database down (org.h2.command.Command: OUT_OF_MEMORY ->
         // shutdownImmediately), so on H2 it runs on a database of its own and every later path keeps its own (heavy
         // failures D2, 2026-12-10, docs/records/heavy-failures-2026-12-10/D2-root-cause.md)
-        measure(db, "5 csv whole text in one value", rows, false, () -> wholeText(wholeTextOn, csvWhole, rows));
+        measure(db, "5 csv whole text in one value", rows, false, () -> wholeTextOn.drain(csvWhole, rows));
     }
 
     /**
@@ -428,6 +428,25 @@ final class SeamBenchmark {
     static void exec(Connection c, String sql) throws SQLException {
         try (Statement st = c.createStatement()) {
             st.execute(sql);
+        }
+    }
+
+    /** Where the whole text (path 5) runs: the measured connection itself, or a database of its own opened for that
+     *  path alone and closed after it (heavy failures D2, 2026-12-10: H2 shuts its database down when the path runs
+     *  out of memory, as it is designed to under the small heap). */
+    interface TextDatabase {
+        Drained drain(String sql, long rows) throws Exception;
+
+        static TextDatabase same(Connection c) {
+            return (sql, rows) -> wholeText(c, sql, rows);
+        }
+
+        static TextDatabase apart(java.util.concurrent.Callable<Connection> open) {
+            return (sql, rows) -> {
+                try (Connection own = open.call()) {
+                    return wholeText(own, sql, rows);
+                }
+            };
         }
     }
 

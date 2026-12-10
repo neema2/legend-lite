@@ -52,22 +52,24 @@ final class SeamBenchmarkH2Test {
                 + " FROM SYSTEM_RANGE(0, " + (rows - 1) + ")");
     }
 
-    private static void h2(Connection c, String db, boolean mustDrain) throws Exception {
+    private static void h2(Connection c, String db, boolean lazy) throws Exception {
         bench(c, H2_ROWS);
-        // the whole text on a database of its own, opened as c is (lazy where c is): where it runs out of memory H2
-        // shuts that database down, not c's (heavy failures D2, 2026-12-10)
-        try (Connection whole = DriverManager.getConnection("jdbc:h2:mem:seamwhole" + (mustDrain ? "lazy" : "")
-                + com.legend.testbackend.TestBackends.h2UrlSettings())) {
-            if (mustDrain) {
-                SeamBenchmark.exec(whole, "SET LAZY_QUERY_EXECUTION 1");
+        // the whole text on a database of its own, opened as c is (lazy where c is) for that path alone: where it runs
+        // out of memory H2 shuts that database down, not c's (heavy failures D2, 2026-12-10)
+        SeamBenchmark.TextDatabase apart = SeamBenchmark.TextDatabase.apart(() -> {
+            Connection own = DriverManager.getConnection("jdbc:h2:mem:seamwhole" + (lazy ? "lazy" : "")
+                    + com.legend.testbackend.TestBackends.h2UrlSettings());
+            if (lazy) {
+                SeamBenchmark.exec(own, "SET LAZY_QUERY_EXECUTION 1");
             }
-            bench(whole, H2_ROWS);
-            SeamBenchmark.run(db, c, whole, Databases.dialect(DatabaseType.H2), true, H2_ROWS, mustDrain,
-                    "CONCAT(CAST(id AS VARCHAR), ',', name, ',', CAST(amount AS VARCHAR), ',',"
-                            + " FORMATDATETIME(ts, 'yyyy-MM-dd''T''HH:mm:ss'), ',', COALESCE(CAST(bucket AS VARCHAR), ''))",
-                    "LISTAGG(line, CHAR(13) || CHAR(10))");
-        }
-        SeamBenchmark.product(db, c, DatabaseType.H2, H2_ROWS, mustDrain,
+            bench(own, H2_ROWS);
+            return own;
+        });
+        SeamBenchmark.run(db, c, apart, Databases.dialect(DatabaseType.H2), true, H2_ROWS, lazy,
+                "CONCAT(CAST(id AS VARCHAR), ',', name, ',', CAST(amount AS VARCHAR), ',',"
+                        + " FORMATDATETIME(ts, 'yyyy-MM-dd''T''HH:mm:ss'), ',', COALESCE(CAST(bucket AS VARCHAR), ''))",
+                "LISTAGG(line, CHAR(13) || CHAR(10))");
+        SeamBenchmark.product(db, c, DatabaseType.H2, H2_ROWS, lazy,
                 "CAST(JSON_OBJECT('id': id, 'name': name, 'amount': amount,"
                         + " 'ts': FORMATDATETIME(ts, 'yyyy-MM-dd''T''HH:mm:ss'), 'bucket': bucket NULL ON NULL)"
                         + " AS VARCHAR)", java.util.List.of());
