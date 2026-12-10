@@ -28,10 +28,14 @@ instead, so that what matters blocks before a merge.
 
 **A night** (`.github/workflows/nightly.yml`):
 
-1. **Starts once a day.** The clock (a daily dispatch with `night` on, once the user sets it up) starts it; GitHub's
-   two schedules are backups (on 2026-12-09 GitHub missed both, then ran the first 15 hours late). A night skips
-   itself when another night already ran jobs that day (`tools/ci/nights.py`). A run is named `nightly: night` or
-   `nightly: trial (<platforms>)`; a trial (a dispatch without `night`, or of fewer platforms) tells nobody.
+1. **Starts twice a day, 12 hours apart:** GitHub's schedules at 00:41 UTC (done for Asia's morning and well before
+   Europe's) and 12:41 UTC (done for the Americas' morning), the cloud included in both (the user, 2026-12-10: "2 is
+   good and let's run cloud for both"; the daily clock once planned was dropped, "Yes can drop clock for now"). GitHub
+   drops and delays scheduled runs (on 2026-12-09 it missed both of the day's times, then ran them about 15 hours late),
+   so each time is the other's backup: a night skips itself when another night started jobs in the last 6 hours
+   (`tools/ci/nights.py`), and a late run and an on-time one never both run. A dispatch with `night` on is a night too.
+   A run is named `nightly: night` or `nightly: trial (<platforms>)`; a trial (a dispatch without `night`, or of fewer
+   platforms) tells nobody.
 2. **Runs everything:** every platform's build stage and test shards, Linux's extra lanes, the cloud. Each test step
    builds its targets from the cache, then runs its tests fresh and uploads their results (`.bazelrc`'s
    `test:nightly --noremote_accept_cached`; before this, `--nocache_test_results` blocked the upload too, so the night
@@ -136,7 +140,7 @@ settings refuse anonymous writes to the cache.
 
 ## Next
 
-1. The first real night, started by hand with `night` on, watched; then the labelled empty PR for the cache fill.
-2. The clock, on the user's word.
-3. Step 2: measure whether the heavy correctness tests (the servers', PCT's other databases', the corpora's) can run on
+1. The first real night, started by hand with `night` on (run 48448374297, 2026-12-10), watched; then a PR labelled
+   `run-heavy` and `run-cloud` for the cache fill (the change to twice a day, which touches no test's inputs).
+2. Step 2: measure whether the heavy correctness tests (the servers', PCT's other databases', the corpora's) can run on
    every PR without lengthening it; if not, come back to this page.

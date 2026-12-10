@@ -115,24 +115,30 @@ class Nights(unittest.TestCase):
         self.assertFalse(nights.ran(own + [{"name": "macos / x (macos)", "started_at": None, "conclusion": "skipped"}]))
         self.assertTrue(nights.ran(own + [{"name": "macos / x (macos)", "started_at": "t", "conclusion": "failure"}]))
 
-    def test_the_backup_skips_for_a_night_and_never_for_a_forks_run(self):
+    SINCE = datetime.datetime(2026, 12, 10, 6, 41, tzinfo=datetime.timezone.utc)  # 12:41's window: six hours back
+
+    def recent(self, runs, ran_ids):
         listing = "repos/o/r/actions/workflows/nightly.yml/runs?branch=main&event=%s&created=>=2026-12-10&per_page=30"
         ran = {"jobs": [{"name": "linux / shard-01 (linux)", "started_at": "t", "conclusion": "success"}]}
-        night = dict(RUNS["schedule_main"], id=1)
-        fork = dict(RUNS["fork_as_night"], id=2, event="schedule")  # even were a listing to hold it
-        jobs = "repos/o/r/actions/runs/%d/jobs?per_page=50&page=1"
-        none = {"workflow_runs": []}
-        gh = FakeGitHub({listing % "schedule": {"workflow_runs": [fork]}, listing % "workflow_dispatch": none, jobs % 2: ran})
-        self.assertIsNone(nights.night_ran_today(gh, REPO_ID, "2026-12-10", 9))
-        gh = FakeGitHub({listing % "schedule": {"workflow_runs": [fork, night]}, listing % "workflow_dispatch": none,
-                         jobs % 1: ran, jobs % 2: ran})
-        self.assertEqual(1, nights.night_ran_today(gh, REPO_ID, "2026-12-10", 9))
+        answers = {listing % "schedule": {"workflow_runs": runs}, listing % "workflow_dispatch": {"workflow_runs": []}}
+        answers.update({"repos/o/r/actions/runs/%d/jobs?per_page=50&page=1" % i: ran for i in ran_ids})
+        return nights.night_ran_since(FakeGitHub(answers), REPO_ID, self.SINCE, 9)
+
+    def test_a_night_skips_for_another_in_the_last_six_hours_and_never_for_a_forks_run(self):
+        late = dict(RUNS["schedule_main"], id=1, created_at="2026-12-10T12:20:00Z")  # the 00:41 night, 12 hours late
+        fork = dict(RUNS["fork_as_night"], id=2, event="schedule", created_at="2026-12-10T12:30:00Z")
+        self.assertIsNone(self.recent([fork], [2]))
+        self.assertEqual(1, self.recent([fork, late], [1, 2]))
+
+    def test_the_night_twelve_hours_before_is_no_reason_to_skip(self):
+        on_time = dict(RUNS["schedule_main"], id=1, created_at="2026-12-10T00:41:00Z")
+        self.assertIsNone(self.recent([on_time], [1]))
 
     def test_the_listings_ask_only_for_the_schedules_and_dispatches_runs(self):
         # a stranger's PR runs are `pull_request`: thirty of them can never crowd the night out (the review of #176)
         gh = FakeGitHub({})
         with self.assertRaises(github.ApiError):
-            nights.night_ran_today(gh, REPO_ID, "2026-12-10", 9)
+            nights.night_ran_since(gh, REPO_ID, self.SINCE, 9)
         self.assertIn("event=schedule", gh.calls[0][1])
 
 
