@@ -39,7 +39,12 @@ may share a cause; A2's first reading is warehouse-only, and corpus runs are the
 
 ## CI problems found in passing (for the user; not fixed here)
 
-(none yet)
+- 2026-12-10, no dispatch runs one heavy target (the user: "I hope don't have to run whole platform for one job"):
+  `gate.yml`'s dispatch runs only the named lanes, one job each from the cache, and only the 16 per-push lanes can be
+  named (`gates-run.yml`'s lanes mode); the heavy groups and the cloud suites are reached only by a `nightly.yml` trial,
+  which runs a whole platform afresh (`nightly: true`), or all four cloud suites. `gates-run.yml` already has a
+  `suites` mode; a `gate.yml` dispatch input reaching it (or a targets input) would give one job per heavy group. CI's
+  files are the CI session's (ORCHESTRATE.md section 7): brought to the user, not made.
 
 ## Log
 
