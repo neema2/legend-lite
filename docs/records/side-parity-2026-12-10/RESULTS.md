@@ -2,12 +2,14 @@
 
 *The user, 2026-12-10: "Go", to the first step the clean-sheet review of that day proposed for the "tests test the
 real product" thread: measure where the test planner and the product's planner agree, before deciding anything
-larger. The rule behind the thread (the user, 2026-11-29, quoted in `docs/decisions/equality-rule.md`): "the tests
+larger. (The review is `docs/records/clean-sheet-review-2026-12-10/REVIEW.md`, on pull request #203 and not on
+`main` as this is written.) The rule behind the thread (the user, 2026-11-29, quoted in `docs/decisions/equality-rule.md`): "the tests
 actually reflect and TEST what the product/platform actually does not its own implementation of what the product
 does".*
 
 **Measure only.** Nothing was fixed, and no pin was added. Measured on `origin/main` at `7e72120f` with this
-change's code. Planning only: no database session was opened.
+change's code. The measure plans and sends no statement of a body. The PCT program opens no database session; the
+corpus programs open the process's catalog database once, when the corpus is built, before any body is measured.
 
 ## The question
 
@@ -34,6 +36,7 @@ statement's root of a test body, without its failure message.
 | NO_STATEMENT | The product answers the side without sending a statement (a literal, or a condition the compiler folds). Not compared. |
 | PRODUCT_REFUSES | The product's planner refuses the side. |
 | TEST_REFUSES | The test door refuses the whole body: one row for the body. |
+| NO_SIDE | No statement at the body's root is an assert the measure reads: one row for the body. Not compared. |
 
 **A side that reads a run at a let.** Most corpus tests are `let result = execute(...)` and then asserts on
 `$result`. The product's query door plans no let-bound `execute(...)`: by its own words, "a query reads an
@@ -42,12 +45,16 @@ takes it, with the run's `execute(...)` written where the side reads the let. Th
 
 ## The numbers
 
-| Lane | Judge | Bodies | Bodies the test door refuses | Sides | IDENTICAL | RENUMBERED | CONTAINED | DIFFERENT (bodies) | NO_STATEMENT | PRODUCT_REFUSES |
-|---|---|---|---|---|---|---|---|---|---|---|
-| PCT channel B, lite's own setting, DuckDB | host | 1,227 | 17 | 4,881 | 4,255 | 42 | 6 | 106 (54) | 470 | 2 |
-| PCT channel B, lite's own setting, DuckDB | database | 1,227 | 17 | 4,881 | 0 | 0 | 3,882 | 527 (210) | 470 | 2 |
-| Relational corpus, DuckDB | host | 2,590 | 167 | 8,892 | 6,004 | 0 | 0 | 591 (500) | 2,086 | 211 |
-| Relational corpus, H2 | host | 2,608 | 306 | 8,447 | 5,713 | 0 | 0 | 497 (418) | 2,032 | 205 |
+| Lane | Judge | Bodies | Bodies the test door refuses | Bodies with no side | Sides | IDENTICAL | RENUMBERED | CONTAINED | DIFFERENT (bodies) | NO_STATEMENT | PRODUCT_REFUSES |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| PCT channel B, lite's own setting, DuckDB | host | 1,249 | 17 | 22 | 4,881 | 4,255 | 42 | 6 | 106 (54) | 470 | 2 |
+| PCT channel B, lite's own setting, DuckDB | database | 1,249 | 17 | 22 | 4,881 | 0 | 0 | 3,882 | 527 (210) | 470 | 2 |
+| Relational corpus, DuckDB | host | 2,613 | 167 | 23 | 8,892 | 6,004 | 0 | 0 | 591 (500) | 2,086 | 211 |
+| Relational corpus, H2 | host | 2,613 | 306 | 5 | 8,447 | 5,713 | 0 | 0 | 497 (418) | 2,032 | 205 |
+
+"Bodies" is every body the program visited. A refused body and a body with no side are one row each and have no
+side, so the sides are those of the other bodies: 1,210 on PCT, 2,423 on the corpus on DuckDB, 2,302 on H2. The
+percentages below are of sides compared, not of the lane's tests.
 
 The corpus's door allows one judge, the host (tenet 5 of the six), so the corpus has one row a lane.
 
@@ -128,13 +135,15 @@ SQL (8), and 16 others.
 ## What it does not measure
 
 - An assert inside a branch or a function.
+- An assert that is neither judged at the edge nor one of the verdict functions (`NativeFn.Verdict`): an
+  `assertError` gives no side. A body with no other assert at its root is one NO_SIDE row.
 - A side the product answers without a statement (NO_STATEMENT): what the test plan holds for it is not compared.
 - The statement the test sends at a let that runs an `execute(...)`: the product has no statement of its own to
   compare it with. The sides that read the run are compared.
 - A side the host judge splits further before it reads it: it is measured whole.
 - Anything but the statement's text: two plans that send the same text to different targets count as the same, and
   what Java does with the rows afterwards (the host judge's comparison) is not looked at.
-- A body the test door refuses.
+- A body the test door refuses (TEST_REFUSES), which is more of the corpus on H2 (306) than on DuckDB (167).
 
 ## How to run it
 
@@ -153,7 +162,8 @@ bazel run //spec:side_parity_corpus_<lane> -- explain <a part of a test's name>
 
 `testplan.SideParityTest`, in `//test-runner:runner_tests_testplan`, runs on every push: which sides are read, the
 classification, and that a plain assert under the host judge sends the product's statement for each side, a side that
-reads a run included.
+reads a run included. Those are tests of the measure on small bodies written in the test; the lanes' counts above
+are held by nothing.
 
 ## What it suggests
 
@@ -161,8 +171,9 @@ Views of the session that measured, for the user to decide. Nothing here is rule
 
 1. **By outcome, the two planners already agree on most sides.** Where the product sends a statement, a test under
    the host judge sends that same statement for 97.5% of sides on PCT and 91% to 92% on the corpus. So moving the
-   planning of an assert into the core would mostly remove a second planner; the sides whose statements would
-   change are the ones counted here.
+   planning of an assert into the core would, for the sides compared here, mostly remove a second planner. What was
+   not compared (NO_STATEMENT sides, the sides and bodies a planner refuses, the statement at a let that runs, the
+   asserts not read) could change too, and is not counted.
 2. **The differences have few causes.** On PCT, three kinds of value the host judge reads through its own batch
    statement. On the corpus, one shape, a collection of instances read as one aggregated cell, is two thirds of the
    differing sides.

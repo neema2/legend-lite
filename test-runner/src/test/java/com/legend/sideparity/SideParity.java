@@ -21,6 +21,7 @@ import com.legend.compiler.spec.typed.TypedUserCall;
 import com.legend.executionplan.ExecutionPlan;
 import com.legend.executionplan.PlanJson;
 import com.legend.json.Json;
+import com.legend.model.FunctionId;
 import com.legend.planner.QueryDoor;
 import com.legend.testdoor.ExecuteOptions;
 import com.legend.testdoor.TestExecution;
@@ -55,10 +56,11 @@ import java.util.regex.Pattern;
  * let ({@link TypedSubst}). The statement the test sends at the let itself is not measured: the product has no
  * statement of its own to compare it with.
  *
- * <p>Planning only: no session is opened and nothing is sent. It judges nothing: a side that is not
+ * <p>Planning only: it opens no session and sends nothing. It judges nothing: a side that is not
  * {@link Verdict#IDENTICAL} is a measurement, never a failure.
  *
- * <p>Its limits. An assert inside a branch or a function is not read. A side the host judge splits further before it
+ * <p>Its limits. An assert inside a branch or a function is not read, nor is one that is neither judged at the edge
+ * nor of a {@link NativeFn.Verdict} family (an {@code assertError}). A side the host judge splits further before it
  * reads it (the two operands of a condition's {@code ==}) is measured whole. A side the product answers without a
  * statement is not compared with what the test plan holds for it. A statement is matched by its text alone, so two
  * plans that send the same text to different targets count as the same statement.
@@ -86,21 +88,25 @@ public final class SideParity {
         /** The product's planner refuses the side. */
         PRODUCT_REFUSES,
         /** The test door refuses the body, so there is no test plan to search. */
-        TEST_REFUSES
+        TEST_REFUSES,
+        /** No statement at the body's root is an assert this measure reads: one row for the body. Not compared. */
+        NO_SIDE
     }
 
     /**
      * One side's measurement.
      *
      * @param test      the test's name
-     * @param statement the assert's place in the body, from 0; -1 for a body the test door refuses
+     * @param statement the assert's place in the body, from 0; -1 for a body's one row ({@link Verdict#TEST_REFUSES},
+     *                  {@link Verdict#NO_SIDE})
      * @param family    the assert's function, by its bare name; with {@link #AT_THE_EDGE} after it for an assert a
      *                  compatibility door judges at the edge
      * @param side      the side's place among the assert's arguments, from 0
      * @param type      the side's type, as the type-checker names its kind
      * @param shape     the side's root node in the typed tree
      * @param readsARun whether the side reads a run at a let, so the product was asked it with the run inline
-     * @param note      a refusal's first line, or where the nearest statement of the test plan parts from the product's
+     * @param note      a refusal's first line, where the nearest statement of the test plan parts from the product's,
+     *                  or the root statements of a body with no side
      */
     public record Side(String test, int statement, String family, int side, String type, String shape,
             boolean readsARun, Verdict verdict, String note) {
@@ -117,7 +123,10 @@ public final class SideParity {
     /** What follows the name of an assert that a compatibility door judges at the edge, in {@link Side#family}. */
     public static final String AT_THE_EDGE = " at the edge";
 
-    /** Every side of {@code body}'s root asserts, measured on {@code runtime} under {@code options}' judge. */
+    /**
+     * Every side of {@code body}'s root asserts, measured on {@code runtime} under {@code options}' judge. Never empty:
+     * a body the test door refuses, or one with no side, is one row.
+     */
     public static List<Side> measure(String test, TypedQuery body, @Nullable String runtime, ExecuteOptions options) {
         TestPlan plan;
         try {
@@ -130,7 +139,24 @@ public final class SideParity {
         for (Asked asked : asked(body, runtime)) {
             out.add(measured(test, asked, body, runtime, options, sent));
         }
-        return out;
+        return out.isEmpty() ? List.of(new Side(test, -1, "", -1, "", "", false, Verdict.NO_SIDE, rootsOf(body)))
+                : out;
+    }
+
+    /** What stands at each root statement of {@code body}: a call's function by its bare name, or the node's kind. */
+    private static String rootsOf(TypedQuery body) {
+        Set<String> roots = new LinkedHashSet<>();
+        for (TypedSpec statement : AssertLift.lift(body.body())) {
+            TypedSpec root = Lets.bare(statement);
+            FunctionId callee = Calls.calleeIdOf(root);
+            if (callee == null) {
+                roots.add(root.getClass().getSimpleName());
+            } else {
+                String name = callee.qualified().substring(callee.qualified().lastIndexOf(':') + 1);
+                roots.add(name.contains("_") ? name.substring(0, name.indexOf('_')) : name);
+            }
+        }
+        return "at its root: " + String.join(", ", roots);
     }
 
     /** One side the product is asked to plan alone, with the lets it reads; {@code runs} names those of the lets that
@@ -386,8 +412,8 @@ public final class SideParity {
         return e.getClass().getSimpleName() + ": " + (end < 0 ? message : message.substring(0, end));
     }
 
-    /** The counts of {@code sides} by verdict, apart for the sides that read a run; then by family and verdict; then
-     *  the refusals by reason. */
+    /** The bodies measured and those with a {@link Verdict#DIFFERENT} row; the counts of {@code sides} by verdict,
+     *  apart for the sides that read a run; then by family and verdict; then the refusals by reason. */
     public static String summary(List<Side> sides) {
         Map<Verdict, Integer> plain = new EnumMap<>(Verdict.class);
         Map<Verdict, Integer> readingARun = new EnumMap<>(Verdict.class);
@@ -395,8 +421,12 @@ public final class SideParity {
         Map<String, Integer> refusals = new TreeMap<>();
         Set<String> tests = new HashSet<>();
         Set<String> differing = new HashSet<>();
+        int refused = 0;
+        int sideless = 0;
         for (Side side : sides) {
             tests.add(side.test());
+            refused += side.verdict() == Verdict.TEST_REFUSES ? 1 : 0;
+            sideless += side.verdict() == Verdict.NO_SIDE ? 1 : 0;
             (side.readsARun() ? readingARun : plain).merge(side.verdict(), 1, Integer::sum);
             byFamily.merge(side.family() + "\t" + side.verdict(), 1, Integer::sum);
             if (side.verdict() == Verdict.DIFFERENT) {
@@ -408,8 +438,10 @@ public final class SideParity {
             }
         }
         StringBuilder out = new StringBuilder();
-        out.append("bodies=").append(tests.size()).append(" rows=").append(sides.size())
-                .append(" bodies with a DIFFERENT row=").append(differing.size()).append('\n');
+        out.append("bodies=").append(tests.size()).append(" refused whole=").append(refused)
+                .append(" with no side=").append(sideless).append(" sides=")
+                .append(sides.size() - refused - sideless).append(" bodies with a DIFFERENT side=")
+                .append(differing.size()).append('\n');
         plain.forEach((k, n) -> out.append(k).append('\t').append(n).append('\n'));
         out.append("-- of the sides that read a run\n");
         readingARun.forEach((k, n) -> out.append(k).append('\t').append(n).append('\n'));

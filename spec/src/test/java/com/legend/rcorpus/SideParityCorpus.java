@@ -23,9 +23,11 @@ import java.util.Set;
 /**
  * Runs {@link SideParity} over every body of the relational corpus, on the lane's database.
  *
- * <p>Each body is the one the corpus's door admits, planned with that door's planning options, under the one judge
- * the door allows. The product's query for a side is planned from the same admitted body with the same options, so
- * the two plans differ only by which planner made them. Planning only. Run it by hand:
+ * <p>Each body is the one the corpus's door admits, planned with that door's planning options and no edge
+ * ({@link NoEdge#NONE}), under the one judge the door allows. The product's query for a side is planned from the same
+ * admitted body with the same options, so the two plans differ only by which planner made them. No statement of a
+ * body is sent; the corpus itself opens the process's catalog database once, as it is built ({@link MinimalCorpus}).
+ * Run it by hand:
  * {@code bazel run //spec:side_parity_corpus_<lane> -- <an existing folder>}; it writes its rows there
  * ({@code side-parity-corpus-<lane>.tsv}) and prints their counts. With
  * {@code -- explain <a part of a test's name>} it prints the two plans of the bodies named instead.

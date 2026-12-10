@@ -61,6 +61,15 @@ class SideParityTest {
     }
 
     @Test
+    void aBodyWithNoSideIsOneRowThatNamesWhatStandsAtItsRoot() {
+        List<SideParity.Side> rows = measure("{|let two = 1 + 1; $two * 2;}");
+        assertEquals(1, rows.size());
+        assertEquals(Verdict.NO_SIDE, rows.get(0).verdict(), rows.get(0).line());
+        assertEquals(-1, rows.get(0).statement());
+        assertEquals("at its root: plus, times", rows.get(0).note());
+    }
+
+    @Test
     void aPlainAssertUnderTheHostJudgeSendsTheProductsStatementForEachSide() {
         for (SideParity.Side side : measure("|meta::pure::functions::asserts::assertEquals(3, 1 + 2)")) {
             assertEquals(Verdict.IDENTICAL, side.verdict(), side.line());
