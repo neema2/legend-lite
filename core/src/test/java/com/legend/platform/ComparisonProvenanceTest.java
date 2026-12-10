@@ -1,0 +1,95 @@
+// Copyright 2026 Legend Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package com.legend.platform;
+
+import com.legend.Compiler;
+import com.legend.compiler.spec.SpecCompiler;
+import com.legend.compiler.spec.UserCallInliner;
+import com.legend.compiler.spec.typed.TypedNativeCall;
+import com.legend.compiler.spec.typed.TypedSpec;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * Where a comparison's code came from, after the query's functions stand in it (heavy failures A1, option c2,
+ * 2026-12-10): a comparison written in a function's body keeps its position and names the function
+ * ({@link TypedNativeCall#writtenIn}); the query's own names none and is {@link TypedNativeCall#theQuerysOwn}. Until
+ * 2026-12-10 a body's comparison lost its position instead.
+ */
+class ComparisonProvenanceTest {
+
+    private static final String MODEL = """
+            function x::isOne(a: Integer[1]): Boolean[1] { $a == 1 }
+            function x::same(a: Number[1], b: Number[1]): Boolean[1] { $a == $b }
+            """;
+
+    /** The comparison calls ({@code ==}) in {@code query}'s body (a parameter's sides: no fold reads them) once every function it calls stands in it. */
+    private static List<TypedNativeCall> comparisons(String query) {
+        var ctx = Compiler.buildModel(com.legend.testing.Platform.model(MODEL));
+        var specs = new SpecCompiler(ctx);
+        List<TypedSpec> body = specs.typeQueryBodyMarked(
+                com.legend.compiler.NameResolver.resolveQuery(com.legend.testing.Platform.spec(query)));
+        body = new UserCallInliner(specs).inlineBody(body);
+        List<TypedNativeCall> out = new ArrayList<>();
+        body.forEach(s -> collect(s, out));
+        return out;
+    }
+
+    private static void collect(TypedSpec n, List<TypedNativeCall> out) {
+        if (n instanceof TypedNativeCall c && c.writtenName().endsWith("::equal")) {
+            out.add(c);
+        }
+        n.children().forEach(k -> collect(k, out));
+    }
+
+    @Test
+    @DisplayName("a comparison written in a function's body keeps its position and names the function")
+    void aBodysComparisonNamesItsFunction() {
+        for (String q : List.of("{n: Integer[1]|x::isOne($n)}", "{n: Number[1]|x::same($n, 1.5)}")) {
+            List<TypedNativeCall> found = comparisons(q);
+            assertEquals(1, found.size(), q + ": " + found);
+            TypedNativeCall c = found.get(0);
+            assertNotNull(c.pos(), q + ": a body's comparison keeps its position");
+            assertTrue(c.writtenIn() != null && c.writtenIn().startsWith("x::"), q + ": " + c.writtenIn());
+            assertFalse(c.theQuerysOwn(), q);
+        }
+    }
+
+    @Test
+    @DisplayName("the query's own comparison names no function and keeps its position")
+    void theQuerysOwnNamesNone() {
+        // over a known type and over an open one (Number)
+        for (String q : List.of("{n: Integer[1]|$n == 1}", "{n: Number[1]|$n == 1.5}")) {
+            List<TypedNativeCall> found = comparisons(q);
+            assertEquals(1, found.size(), q + ": " + found);
+            TypedNativeCall c = found.get(0);
+            assertNotNull(c.pos(), q + ": the query's own comparison keeps its position");
+            assertNull(c.writtenIn(), q);
+            assertTrue(c.theQuerysOwn(), q);
+        }
+    }
+
+    @Test
+    @DisplayName("the query's own comparison kept for its call (an upcast side) names no function and keeps its position")
+    void theQuerysOwnKeptForItsCallNamesNone() {
+        // kept for its call (a side upcast to Number), it reaches UserCallInliner.atTheCall naming no function: the
+        // query's own, not a body's (a side that can raise: its answer still evaluates the comparison)
+        String q = "|[1, 2]->at(5)->cast(@Number) == 1.5";
+        List<TypedNativeCall> found = comparisons(q);
+        assertEquals(1, found.size(), q + ": " + found);
+        TypedNativeCall c = found.get(0);
+        assertNotNull(c.pos(), q + ": the query's own comparison keeps its position");
+        assertNull(c.writtenIn(), q);
+        assertTrue(c.theQuerysOwn(), q);
+    }
+}
