@@ -39,7 +39,14 @@ legend-engine does.
   `~mainTable`). Lite accepting that shape (`MappingPrePass.java:212`) predates these PRs, has no register row, and is
   the user's to rule (asked 2026-12-10). Moving `plain` from refused to answers is a move away from legend-pure's
   verdict, toward legend-engine's.
-- Not changed, brought to the user: lite checks an embedded key's columns not at all. Both upstreams refuse a key
-  column that does not exist (legend-pure `DatabaseProcessor.java:536`, legend-engine `HelperRelationalBuilder.java:163`).
-  On main a view-rooted set with such a key was refused, for the wrong reason ("is read under view"); it now answers.
-  A table-rooted set already answered. No input reaches either case.
+- **The embedded key's one check, added by #198** (the orchestrator, 2026-12-10, under the user's ruling: both upstreams
+  refuse it): an embedded `~primaryKey` naming a column that its relation does not have is refused, in legend-pure's
+  words, "The column 'C' can't be found in the table 'T'" (legend-pure `DatabaseProcessor.java:530-536`; legend-engine
+  `HelperRelationalBuilder.java:163`). It is applied when the set is normalized (`MappingNormalizer
+  .requireEmbeddedKeyColumns`, through `compiler.element.StoreColumns`, the same check `ModelIntegrity` applies to a
+  database's joins and filters).
+  - On a view-rooted set, main refused such a key for the wrong reason ("is read under view"); it is now refused
+    for the right one.
+  - **On a table-rooted set, main answered; it is now refused (a move, toward both upstreams).**
+  - A column that `T` has and the view does not still answers (`direct`).
+  - No input reaches the refusal.

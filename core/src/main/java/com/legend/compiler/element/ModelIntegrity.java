@@ -579,6 +579,17 @@ final class ModelIntegrity {
         }
     }
 
+    /**
+     * A store column a mapping names, required to exist on the relation it names (a table, reached through the
+     * database's includes, or a view by its declared columns): legend-pure's DatabaseProcessor.processTableAliasColumn,
+     * "The column 'C' can't be found in the table 'T'" (DatabaseProcessor.java:530-536). The normalizer's entry for an
+     * embedded block's ~primaryKey (the embedded key under a view, 2026-12-10), through {@link StoreColumns}.
+     */
+    static void requireStoreColumn(com.legend.model.DatabaseDefinition db, ModelBuilder model,
+            com.legend.model.RelationalOperation.ColumnRef cr, String site) {
+        checkColumnRef(db, model, cr, site);
+    }
+
     private static void checkColumnRef(com.legend.model.DatabaseDefinition db,
             ModelBuilder model,
             com.legend.model.RelationalOperation.ColumnRef cr, String site) {

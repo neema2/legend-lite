@@ -239,4 +239,25 @@ class EmbeddedKeyUnderViewTest {
                 () -> assertEquals(List.of("1|Acme"), answer(SUBST_INCL, "v::Q", "v::r2"),
                         "the substitute including the original"));
     }
+
+    private static String refusal(String model, String cls, String runtime) {
+        var e = org.junit.jupiter.api.Assertions.assertThrows(RuntimeException.class, () -> answer(model, cls, runtime));
+        return String.valueOf(e.getMessage());
+    }
+
+    /** An embedded key naming a column its relation does not have is refused, in legend-pure's words
+     *  (DatabaseProcessor.java:530-536; legend-engine refuses it too, HelperRelationalBuilder.java:163): on a set rooted
+     *  on the view, where main refused it for another reason ("is read under view"), and on a set rooted on the table,
+     *  which main answered (a move toward both upstreams). A column T has and V does not is the direct test's: it
+     *  answers. */
+    @Test
+    void anEmbeddedKeyNamingAColumnItsRelationLacksIsRefused() {
+        String missing = "The column 'NOPE' can't be found in the table 'T'";
+        String onView = refusal(DIRECT.replace("[v::db]T.FID", "[v::db]T.NOPE"), "v::P", "v::r");
+        org.junit.jupiter.api.Assertions.assertTrue(onView.contains(missing), onView);
+        String onTable = refusal(DIRECT.replace("[v::db]T.FID", "[v::db]T.NOPE")
+                .replace("~mainTable [v::db]V", "~mainTable [v::db]T").replace("[v::db]V.", "[v::db]T."), "v::P", "v::r");
+        org.junit.jupiter.api.Assertions.assertTrue(onTable.contains(missing), onTable);
+    }
+
 }

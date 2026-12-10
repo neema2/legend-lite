@@ -1334,6 +1334,10 @@ public final class MappingNormalizer {
         }
         var vMain = java.util.Objects.requireNonNull(rcm.mainTable(),
                 "table-backed set without ~mainTable");
+        // an embedded block's ~primaryKey: each column it names exists on the relation it names, as legend-pure
+        // checks it (and legend-engine: HelperRelationalBuilder.getColumn) -- the key's one check, since no query
+        // reads it and the view's frame keeps it as declared (ViewRelation.pmThroughFrame)
+        requireEmbeddedKeyColumns(rcm.propertyMappings(), vMain.database(), model, md);
         DatabaseDefinition.ViewDefinition view = model.findView(
                 vMain.database(), vMain.table()).orElseGet(MissProbe::miss);
         if (view != null) {
@@ -1638,6 +1642,36 @@ public final class MappingNormalizer {
      *       sequences first).</li>
      * </ol>
      */
+    /** Every column an embedded block's {@code ~primaryKey} names, nested blocks included, exists on the relation it
+     *  names (its database as written, else the set's main table's): legend-pure's check of an embedded key
+     *  (RelationalInstanceSetImplementationProcessor.processUserDefinedPrimaryKey -> DatabaseProcessor
+     *  .processTableAliasColumn, DatabaseProcessor.java:530-536), refused in its words. */
+    private static void requireEmbeddedKeyColumns(List<PropertyMapping> pms, String mainDb, ModelBuilder model,
+            ResolvedMapping md) {
+        for (PropertyMapping pm : pms) {
+            if (pm instanceof PropertyMapping.Embedded em) {
+                for (RelationalOperation k : em.primaryKey()) {
+                    requireColumns(k, mainDb, model, "mapping '" + md.qualifiedName() + "' embedded property '"
+                            + em.propertyName() + "' ~primaryKey");
+                }
+                requireEmbeddedKeyColumns(em.propertyMappings(), mainDb, model, md);
+            }
+        }
+    }
+
+    private static void requireColumns(RelationalOperation op, String mainDb, ModelBuilder model, String site) {
+        if (op instanceof RelationalOperation.ColumnRef cr) {
+            String dbFqn = cr.databaseName() != null ? cr.databaseName() : mainDb;
+            DatabaseDefinition db = model.findDatabase(dbFqn).orElseThrow(() -> new com.legend.error.ModelException(
+                    com.legend.error.LegendCompileException.Phase.MODEL,
+                    site + " names database '" + dbFqn + "', which the model does not define"));
+            com.legend.compiler.element.StoreColumns.require(db, model, cr, site);
+        }
+        for (RelationalOperation child : op.children()) {
+            requireColumns(child, mainDb, model, site);
+        }
+    }
+
     private static ValueSpecification synthViewBackedMapping(ResolvedMapping md,
                                                             ClassMapping.Relational rcm,
                                                             DatabaseDefinition.ViewDefinition view,
