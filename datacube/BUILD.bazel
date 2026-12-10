@@ -3364,7 +3364,10 @@ browser_test(
     data = [
         "demo/deephaven/site.mjs",
         "test/deephaven/corpus.mjs",
+        # its script beside it: the server reads it from the app's own folder, and a browser test's copy of the app
+        # (rules_js copies its data into bazel-bin) is the one the starter gives (--app; PR #204, 2026-12-10)
         "test/deephaven/corpus/corpus.app",
+        "test/deephaven/corpus/corpus.groovy",
         ":deephaven_corpus_fixture",
         ":deephaven_corpus_fixture_executable",
         ":deephaven_corpus_page",
@@ -3600,7 +3603,10 @@ _DEEPHAVEN_DEMO_DATA = [
     ":deephaven_demo_fixture",
     ":deephaven_demo_fixture_executable",
     # the application its starter names (DEEPHAVEN_APP)
+    # its script beside it: the server reads it from the app's own folder, and a browser test's copy of the app
+    # (rules_js copies its data into bazel-bin) is the one the starter gives (--app; PR #204, 2026-12-10)
     "demo/deephaven/risk.app",
+    "demo/deephaven/risk.groovy",
     "//wasm:planner",
 ]
 
@@ -3648,7 +3654,10 @@ browser_test(
     data = [
         "bench/deephaven/tick-bench.mjs",
         "bench/deephaven/tick-page.mjs",
+        # its script beside it: the server reads it from the app's own folder, and a browser test's copy of the app
+        # (rules_js copies its data into bazel-bin) is the one the starter gives (--app; PR #204, 2026-12-10)
         "bench/deephaven/tick.app",
+        "bench/deephaven/tick.groovy",
         "demo/deephaven/site.mjs",
         ":deephaven_tick_fixture",
         ":deephaven_tick_fixture_executable",
@@ -3671,7 +3680,10 @@ browser_test(
     size = "large",
     tags = ["manual"],
     data = [
+        # its script beside it: the server reads it from the app's own folder, and a browser test's copy of the app
+        # (rules_js copies its data into bazel-bin) is the one the starter gives (--app; PR #204, 2026-12-10)
         "bench/deephaven/tick.app",
+        "bench/deephaven/tick.groovy",
         "bench/deephaven/tree-bench.mjs",
         "bench/deephaven/tree-page.mjs",
         "demo/deephaven/site.mjs",
@@ -3716,7 +3728,10 @@ browser_test(
     tags = ["manual"],
     data = [
         "bench/deephaven/first-bench.mjs",
+        # its script beside it: the server reads it from the app's own folder, and a browser test's copy of the app
+        # (rules_js copies its data into bazel-bin) is the one the starter gives (--app; PR #204, 2026-12-10)
         "demo/deephaven/risk.app",
+        "demo/deephaven/risk.groovy",
         "demo/deephaven/site.mjs",
         ":deephaven_demo_fixture",
         ":deephaven_demo_fixture_executable",
