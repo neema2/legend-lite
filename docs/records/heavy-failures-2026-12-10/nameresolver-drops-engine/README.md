@@ -8,12 +8,12 @@ The shape: a set whose embedded block has `~primaryKey(T.FID)`, reached on a rel
 does not carry `FID`. The query is `|v::Q.all()->project(~[id: p|$p.id, name: p|$p.firm.name])` (`v::P` for `direct`)
 over the one row `(1, 'Acme', 10)`.
 
-| File | Spelling | legend-engine (run: `//tools/engine-runner:testable`) | legend-pure (compile verdict, read from the pinned source; it has no relational execution) | lite on main (`914ec45bc`) | lite with #195 |
-|---|---|---|---|---|---|
-| `plain.pure` | a child `extends` the parent over `T` and is rooted on `V` (`~mainTable`), one mapping | **answers** `[{"id":1,"name":"Acme"}]` | **refused**: "Cannot specify main table explicitly for extended mapping [child]" | refused: "column 'T.FID' is read under view 'V', which declares no column carrying it" | refused (the same) |
-| `subst.pure` | as plain, the parent through `include v::m1[v::db1->v::db2]`, `db2` standalone | **answers** | **refused**, the same (its validator would also say "v::db2 does not include v::db1", but processing fails first) | answers `[[1, Acme]]` | refused ("is read under view") |
-| `subst_incl.pure` | as subst, `db2` includes `db1` | **answers** | **refused**, the same | answers `[[1, Acme]]` | refused ("is read under view") |
-| `direct.pure` | no `extends`: the set itself is rooted on `V`, its embedded key names `[db]T.FID` | **answers** | **compiles**: an embedded key's columns are checked only to exist on the relation they name | refused ("is read under view") | refused (the same) |
+| File | Spelling | legend-engine (run: `//tools/engine-runner:testable`) | legend-pure (compile verdict, read from the pinned source; it has no relational execution) | lite on main (`914ec45bc`) | lite with #195 alone | lite with #198 (and #195 on it) |
+|---|---|---|---|---|---|---|
+| `plain.pure` | a child `extends` the parent over `T` and is rooted on `V` (`~mainTable`), one mapping | **answers** `[{"id":1,"name":"Acme"}]` | **refused**: "Cannot specify main table explicitly for extended mapping [child]" | refused: "column 'T.FID' is read under view 'V', which declares no column carrying it" | refused (the same) | **answers** (moves: refused on main) |
+| `subst.pure` | as plain, the parent through `include v::m1[v::db1->v::db2]`, `db2` standalone | **answers** | **refused**, the same (its validator would also say "v::db2 does not include v::db1", but processing fails first) | answers `[[1, Acme]]` | refused ("is read under view") | answers (as on main) |
+| `subst_incl.pure` | as subst, `db2` includes `db1` | **answers** | **refused**, the same | answers `[[1, Acme]]` | refused ("is read under view") | answers (as on main) |
+| `direct.pure` | no `extends`: the set itself is rooted on `V`, its embedded key names `[db]T.FID` | **answers** | **compiles**: an embedded key's columns are checked only to exist on the relation they name | refused ("is read under view") | refused (the same) | **answers** (moves: refused on main) |
 
 legend-pure's citations, under the pinned checkout's
 `legend-pure-store/legend-pure-store-relational/legend-pure-m2-store-relational-grammar/src/main/java/org/finos/legend/pure/m2/relational/serialization/grammar/v1/`:
@@ -31,3 +31,15 @@ legend-pure's citations, under the pinned checkout's
   `validator/MappingValidator.java:357-363`; validation runs after processing.
 - **legend-pure has no mapping-to-SQL execution**, only raw-SQL natives (`platform_store_relational/functions.pure:26-48`).
   Its answer is the compile verdict.
+
+**After #198** (the embedded key kept as declared, `ViewRelation.pmThroughFrame`): lite answers all four, as
+legend-engine does.
+- On `direct`, legend-pure agrees that the model is legal.
+- On the three `extends` spellings, legend-pure refuses for a different reason (an extending set may not name its own
+  `~mainTable`). Lite accepting that shape (`MappingPrePass.java:212`) predates these PRs, has no register row, and is
+  the user's to rule (asked 2026-12-10). Moving `plain` from refused to answers is a move away from legend-pure's
+  verdict, toward legend-engine's.
+- Not changed, brought to the user: lite checks an embedded key's columns not at all. Both upstreams refuse a key
+  column that does not exist (legend-pure `DatabaseProcessor.java:536`, legend-engine `HelperRelationalBuilder.java:163`).
+  On main a view-rooted set with such a key was refused, for the wrong reason ("is read under view"); it now answers.
+  A table-rooted set already answered. No input reaches either case.

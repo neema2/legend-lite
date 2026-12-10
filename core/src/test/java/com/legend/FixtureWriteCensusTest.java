@@ -163,6 +163,10 @@ class FixtureWriteCensusTest {
             Map.entry("core/src/test/java/com/legend/normalizer/AssocSimpleNameProbeTest.java", 5),
             Map.entry("core/src/test/java/com/legend/normalizer/AssociationSetIdTest.java", 6),
             Map.entry("core/src/test/java/com/legend/normalizer/AssociationViewJoinTest.java", 8),
+            // 2026-12-10, the embedded key under a view (#198): a new file, its view-rooted sets' one table and row
+            // seeded on the platform session as AssociationViewJoinTest's are (a LocalH2 connection's declared test
+            // data would name a database outside its owners, DatabaseOwners)
+            Map.entry("core/src/test/java/com/legend/normalizer/EmbeddedKeyUnderViewTest.java", 2),
             Map.entry("core/src/test/java/com/legend/resolver/ChainTypeDispatchTest.java", 6),
             Map.entry("core/src/test/java/com/legend/resolver/NavPrefixCollisionTemporalTest.java", 4),
             Map.entry("core/src/test/java/com/legend/resolver/NavigationDepthTest.java", 10),

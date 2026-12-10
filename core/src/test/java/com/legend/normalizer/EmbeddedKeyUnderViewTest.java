@@ -225,13 +225,18 @@ class EmbeddedKeyUnderViewTest {
         assertEquals(List.of("1|Acme"), answer(CARRIED, "v::P", "v::r"));
     }
 
-    /** #195's three spellings (a child extending the parent, rooted on the view): each answers, as legend-engine's.
-     *  (legend-pure refuses a set that extends and names its own ~mainTable; that difference is the user's to rule,
-     *  2026-12-10, and is not changed here.) */
+    /** #195's extends spellings (a child extending the parent, rooted on the view), each as legend-engine answers it.
+     *  The plain spelling was refused on main ("is read under view"); the two substituted ones answered on main already
+     *  (the store rewrite dropped the key before the frame saw it) and guard #195's interaction (it keeps the key).
+     *  legend-pure refuses all three, for another reason: a set that extends may not name its own ~mainTable
+     *  (RelationalInstanceSetImplementationProcessor.java:140). That difference is the user's to rule (2026-12-10);
+     *  a ruling Pure's way turns all three into that refusal. */
     @Test
-    void anExtendingChildRootedOnTheViewAnswersOnEverySpelling() throws Exception {
-        assertEquals(List.of("1|Acme"), answer(PLAIN, "v::Q", "v::r"), "plain: refused before");
-        assertEquals(List.of("1|Acme"), answer(SUBST, "v::Q", "v::r2"), "through a substituted include");
-        assertEquals(List.of("1|Acme"), answer(SUBST_INCL, "v::Q", "v::r2"), "the substitute including the original");
+    void anExtendingChildRootedOnTheViewAnswersOnEverySpelling() {
+        org.junit.jupiter.api.Assertions.assertAll(
+                () -> assertEquals(List.of("1|Acme"), answer(PLAIN, "v::Q", "v::r"), "plain: refused on main"),
+                () -> assertEquals(List.of("1|Acme"), answer(SUBST, "v::Q", "v::r2"), "through a substituted include"),
+                () -> assertEquals(List.of("1|Acme"), answer(SUBST_INCL, "v::Q", "v::r2"),
+                        "the substitute including the original"));
     }
 }

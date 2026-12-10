@@ -396,7 +396,8 @@ final class ViewRelation {
     }
 
     /** The set rewritten through its view's frame: property mappings,
-     * ~groupBy keys and ~primaryKey name the view's declared columns. */
+     * ~groupBy keys and the set's own ~primaryKey name the view's declared columns (an embedded block's
+     * ~primaryKey is kept as declared: no query reads it, pmThroughFrame). */
     static ClassMapping.Relational throughFrame(ClassMapping.Relational rcm,
             DatabaseDefinition.ViewDefinition view, String viewName, ResolvedMapping md) {
         List<PropertyMapping> pms = new ArrayList<>(rcm.propertyMappings().size());
@@ -448,7 +449,8 @@ final class ViewRelation {
                 // the frame's "read under view" refusal to a column nobody reads, so a view not carrying the key's
                 // column refused the whole set, where legend-engine answers and legend-pure compiles (legend-pure
                 // checks an embedded key's columns only to exist on the relation they name:
-                // DatabaseProcessor.java:488-537; no ViewProcessing rule; the embedded key under view, 2026-12-10).
+                // DatabaseProcessor.java:488-537; no ViewProcessing rule; legend-engine resolves an embedded set's key to its
+                // owner's, helperFunctions.pure:439-445; the embedded key under view, 2026-12-10).
                 yield new PropertyMapping.Embedded(em.propertyName(), subs, em.primaryKey());
             }
             // joins depart from the view by name (their conditions are
