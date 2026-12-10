@@ -103,6 +103,16 @@ class OwnCorpusConformanceTest {
             // dataProduct (data-product-shape), which the pinned engine has none for
             return "LITE-DESIGN-lakehouse";
         }
+        if (msg.contains("Unknown database type 'Kafka'")) {
+            // lite's own Kafka connection, outside a ###Lakehouse text,
+            // 2026-12-10 (main 8348b1f9 merged into the Deephaven branch,
+            // found by PR #204's parser_parity run: the merge moved
+            // PureV1ApiTest's Kafka connection there from
+            // KafkaConnectionTest) -- declared with the ingests that read
+            // topics (OWN_CORPUS_DECISIONS §16), a connection type the
+            // engine's DatabaseType enum lacks
+            return "LITE-DESIGN-lakehouse";
+        }
         if (msg.contains("Unknown database type 'Deephaven'")) {
             // a Deephaven server as a database of lite's, 2026-10-22
             // (OWN_CORPUS_DECISIONS §15) -- a connection type the engine's
@@ -331,7 +341,11 @@ class OwnCorpusConformanceTest {
                 // DuckDbIngestPlansTest's stores (since B1 and C0: this lane
                 // had not run since); the data product's model is a
                 // ###DataProduct, classed here since the same day
-                Map.entry("LITE-DESIGN-lakehouse", 8),
+                // 8 -> 9 (2026-12-10, main 8348b1f9 merged into the
+                // Deephaven branch, found by PR #204's parser_parity run):
+                // PureV1ApiTest's Kafka connection, moved there by the merge
+                // from KafkaConnectionTest (OWN_CORPUS_DECISIONS §16)
+                Map.entry("LITE-DESIGN-lakehouse", 9),
                 // 0 -> 1 (2026-10-29, REVIEWED, found by the branch's first
                 // census run): PureV1ApiTest's Deephaven connection, lite's
                 // own JSON read where the engine's routes refuse it

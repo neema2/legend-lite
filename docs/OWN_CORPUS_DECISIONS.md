@@ -387,6 +387,7 @@ includes the database the ingest makes, a table for each dataset.
 |---|---|---|
 | (per the census) | parser/LakehouseIngestTest | `###Lakehouse` `Ingest` elements, and `include Ingest` in `###Relational` |
 | (per the census, 2026-11-15) | planner/DeploymentPlannerTest (4), planner/IngestTopicsTest, planner/DuckDbIngestPlansTest | ingests landing from topics and files, a `Deployment` (docs/DEPLOYMENT_DESIGN_2026_11_14.md), lite's own `Kafka`, `Files` and `Simulated` connections (deployment-element, drop-location-connection, simulated-source-connection), and `###DataProduct` (data-product-shape) |
+| (per the census, 2026-12-10) | server/PureV1ApiTest | lite's own `Kafka` connection read as lite's own JSON, moved there from parser/KafkaConnectionTest by main 8348b1f9's merge into the Deephaven branch (PR #204); the engine refuses it in its own words ("Unknown database type 'Kafka'") |
 
 - **Surfaces:** LEGEND_LITE and LEGEND_PLATFORM read the section (the registry's `LakehouseSectionGrammar`);
   LEGEND_ENGINE refuses it as an unknown section, in the engine's own words ("'Lakehouse' is not a known section

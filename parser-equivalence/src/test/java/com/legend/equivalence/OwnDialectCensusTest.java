@@ -208,8 +208,10 @@ class OwnDialectCensusTest {
                     // the reference checks, 2026-10-21 (REVIEWED): one generic class, the arity cases' subject; 1 -> 2
                     // the same day (the independent audit): a class extending its own type parameter, a crash's guard
                     java.util.Map.entry("ReferenceIntegrityTest.java", 2),
-                    // the one connection, 2026-10-29 (REVIEWED): its Deephaven connection model
-                    java.util.Map.entry("PureV1ApiTest.java", 1),
+                    // the one connection, 2026-10-29 (REVIEWED): its Deephaven connection model; 1 -> 2 (2026-12-10, main
+                    // 8348b1f9 merged into the Deephaven branch, found by PR #204's parser_parity run): its Kafka connection,
+                    // moved there by the merge from KafkaConnectionTest, lite's own (OWN_CORPUS_DECISIONS §16)
+                    java.util.Map.entry("PureV1ApiTest.java", 2),
                     // the desk's data products, 2026-10-29 (REVIEWED): its two models, Legend's ###Lakehouse form and
                     // the desk's shapes
                     java.util.Map.entry("LakehouseIngestTest.java", 2),
