@@ -215,7 +215,7 @@ Two consequences:
 - **Deleted:** `tools/ci/nightly_known_red.txt`.
 
 ### 6.3 Reporting: Bazel's event log
-- Every Bazel step writes `--build_event_json_file`.
+- Every test step writes `--build_event_json_file` (the build steps only build, and judge by their exit code alone).
 - **One small reader,** `tools/ci/bep.py`, turns it into the job's `results.json`: Bazel's exit code, whether the log
   is complete, each test's status (passed, failed, flaky, timed out, not built, analysis failed, no result), attempts
   and run time. It writes `results.json` whatever it finds: with no log at all (Bazel never started), the file says
@@ -343,7 +343,7 @@ Two consequences:
 
 | File | Change | PR |
 |---|---|---|
-| `.github/workflows/gates-run.yml` | the test step: `bazel test`, its exit code, `--build_event_json_file`, `bep.py`, upload `results.json`; a `report-only` input (`continue-on-error`); the `known-red` input removed | 1 |
+| `.github/workflows/gates-run.yml` | the test step: `bazel test`, its exit code, `--build_event_json_file`, `bep.py`, upload `results.json`; `continue-on-error` exactly when the job runs one known-red suite alone; the `known-red` input removed | 1 |
 | | the head start by `bazel build --nobuild`; the warehouse check, the `linux-only-tests` input and `nothing_here` removed | 3 |
 | | the diagnostics, and the download cache once measured, removed | 4 |
 | `.github/workflows/nightly.yml` | the two report-only known-red jobs; the report reads `results.json` | 1 |

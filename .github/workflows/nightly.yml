@@ -7,7 +7,8 @@
 # BAZEL JUDGES (CI where Bazel judges, 2026-12-10: docs/records/ci-bazel-judges-2026-12-10/PLAN.md): every test job is
 # Bazel's exit code. The known reds are not in any of them: gates/BUILD.bazel's known-red suites run in the two
 # report-only jobs below, whose results say which passed and so can come off (a person moves the test back). A PR never
-# adds a known red (the user, 2026-12-10: "PR can never tag something as known failure"; the shrink-only guard).
+# adds a known red (the user, 2026-12-10: "PR can never tag something as known failure"): the user does, by a direct
+# push.
 #
 # THE SHAPE (the nightly redesign, 2026-12-08). Every platform runs as the Linux PR path does: a build stage
 # (`<p>-build`), the shards that read none of it (`<p>-early`), and the shards that do (`<p>`), which here wait for the

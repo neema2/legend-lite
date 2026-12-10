@@ -5,7 +5,7 @@ docs/records/ci-bazel-judges-2026-12-10/PLAN.md).
 
 Bazel decides: a job's colour is Bazel's exit code, never this file's. This only describes what Bazel's event log
 (`--build_event_json_file`, written with `--nobuild_event_json_file_path_conversion`) says, for the job's summary, the
-night's report and the rerun rule: each test's status, and Bazel's exit code. It never raises on what it does not know:
+night's report and, from the plan's PR 2, the rerun rule: each test's status, and Bazel's exit code. It never raises on what it does not know:
 an unknown event is skipped, and a log cut short (a runner killed mid-write) is read as far as it goes and marked
 incomplete.
 

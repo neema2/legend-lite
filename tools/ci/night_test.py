@@ -8,7 +8,6 @@ import io
 import json
 import os
 import subprocess
-import sys
 import tempfile
 import unittest
 import zipfile
@@ -327,8 +326,9 @@ class Report(unittest.TestCase):
                    ("linux", "cloud_bigquery_known_red"): res(tests={"//b:q": {"status": "PASSED"}})}
         r = judged(jobs, results)
         self.assertEqual(["//a:x", "//b:q"], r["ready"])
-        self.assertEqual({"//a:x": "passed", "//a:y": "failed", "//a:z": "failed", "//b:q": "passed"}, r["known"])
-        self.assertEqual(({}, []), (r["failures"], r["jobs"]))
+        self.assertEqual({"//a:x": "passed", "//a:y": "flaky", "//a:z": "failed", "//b:q": "passed"}, r["known"])
+        # a flaky known red is told as every flaky test is (the final audit of PR #188: it read "still failing")
+        self.assertEqual(({}, [], {"linux": ["//a:y"]}), (r["failures"], r["jobs"], r["flaky"]))
 
     def test_a_failure_on_an_earlier_attempt_is_told_though_the_job_passed(self):
         r = judged([job("linux / shard-01: a (linux)", attempt=2)],
@@ -341,12 +341,36 @@ class Report(unittest.TestCase):
                    {("linux", "shard-01"): res(exit_code=(0, "SUCCESS"), earlier=bep_results(flaky=["//a:f"]))})
         self.assertEqual({"linux": ["//a:f"]}, r["flaky"])
 
-    def test_a_known_reds_failure_on_an_earlier_attempt_is_expected(self):
-        # its finding 7: a known red failing, as it is known to, on the attempt before
+    def test_a_known_red_that_passed_only_on_a_rerun_is_flaky_never_ready(self):
+        # its finding 7: a known red failing on the attempt before is no earlier failure (it is known to fail); the
+        # final audit: passing on the rerun alone makes it flaky, not ready to come off
         r = judged([job("linux-known-red / known_red (linux)", attempt=2)],
                    {("linux", "known_red"): res(tests={"//a:x": {"status": "PASSED"}},
                                                 earlier=bep_results(["//a:x"], tests={"//a:x": {"status": "FAILED"}}))})
-        self.assertEqual(({}, ["//a:x"]), (r["earlier_failed"], r["ready"]))
+        self.assertEqual(({}, [], {"linux": ["//a:x"]}, "flaky"),
+                         (r["earlier_failed"], r["ready"], r["flaky"], r["known"]["//a:x"]))
+
+    def test_a_known_red_job_bazel_did_not_finish_judging_is_no_result(self):
+        # the final audit: a dead cache (exit 34) cuts the known reds with no status; the job stays green
+        # (continue-on-error), so only its results can say it judged nothing
+        dead = bep.read(os.path.join(HERE, "testdata", "bep", "dead_cache.json"))
+        r = judged([job("linux-known-red / known_red (linux)")], {("linux", "known_red"): {1: dead}})
+        self.assertEqual((["no result"], False, [], True),
+                         ([j["why"] for j in r["jobs"]], r["complete"], r["ready"], r["to_do"]))
+        self.assertEqual({"no result"}, set(r["known"].values()))
+
+    def test_a_failure_on_every_attempt_is_tonights_never_a_hidden_one(self):
+        # the final audit: a job re-run that failed again named its test as failing "on an earlier attempt of a job
+        # that later passed"; an earlier attempt names only what the last did not
+        r = judged([job("linux / shard-01: a (linux)", "failure", attempt=2)],
+                   {("linux", "shard-01"): res(["//a:t"], earlier=bep_results(["//a:t", "//a:other"]))})
+        self.assertEqual(({"linux": ["//a:t"]}, {"linux": ["//a:other"]}), (r["failures"], r["earlier_failed"]))
+        r.update(attempt=2, previous=None)
+        self.assertNotIn("later passed", night_report.summary(r, "u"))
+
+    def test_the_known_red_callers_are_linux_and_the_cloud(self):
+        self.assertEqual(("linux", "cloud"), (night_report.family_of("linux-known-red", None),
+                                              night_report.family_of("cloud-known-red", None)))
 
     def test_a_job_a_rerun_ran_is_read_from_that_attempt_alone(self):
         # its finding 8: attempt 2 re-ran the job and lost its runner; attempt 1's results describe nothing of it

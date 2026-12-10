@@ -17,14 +17,15 @@ Bazel decides each job's colour (its exit code); this only says what happened. P
 windows, and the cloud apart):
 - the tests that failed, did not build or did not analyse, each new tonight or still red (not told apart when the
   previous night's report cannot be read);
-- the tests that failed on an earlier attempt of a job that later passed;
+- the tests that failed on an earlier attempt of a job but not on its last (a rerun never hides one);
 - every flaky test (failed, then passed on Bazel's retry), with how many of the last nights it flaked (the user,
   2026-12-10: "always report on flaky tests");
 - the red jobs that named no test: "no result" (the job died, was skipped, or wrote no results) or "no test named" (a
   build error, a check after its tests);
 - the known reds (the report-only jobs' suites, //gates:known_red and //gates:cloud_bigquery_known_red): failing
-  still, or passed tonight (not flaky) and so ready to come off (a person moves the test back); only on a night where
-  every job gave its result (fail closed: a known red whose job died has not passed).
+  still; flaky (told with the flaky tests, a known red that passed only on a retry or a rerun among them); or passed
+  tonight on every attempt and so ready to come off (a person moves the test back); only on a night where every job
+  gave its result (fail closed: a known red whose job died, or that Bazel did not judge, has not passed).
 `to_do` is whether a person has anything to do: the night's issue stays open while it is true.
 
 Environment: GH_TOKEN, GITHUB_REPOSITORY, GITHUB_REPOSITORY_ID, RUN (this run's id), ATTEMPT, NIGHT (true for a night,
@@ -75,7 +76,7 @@ def family_of(caller, platform):
     for suffix in ("-build", "-early"):
         if caller.endswith(suffix):
             caller = caller[: -len(suffix)]
-    return "linux" if caller == "linux-extra" else caller
+    return "linux" if caller in ("linux-extra", "linux-known-red") else caller
 
 
 def read_results(folder):
@@ -152,13 +153,31 @@ def tonight(jobs, results, starts):
         r = by_attempt.get(own) if own else None
         before = [x for n, x in sorted(by_attempt.items()) if own and n < own and x]
         if is_known_red_job(key):
-            # a report-only job: its failures are expected; a test that PASSED (not FLAKY) is ready to come off
+            # a report-only job: its failures are expected. A known red that PASSED, on this attempt and every one
+            # before, is ready to come off; one that passed only on a retry or a rerun is flaky, told as every flaky
+            # test is; one Bazel did not judge (aborted, no status), or a job whose Bazel stopped short of judging
+            # (an infrastructure exit: its step's failure never colours this job), is no result (the final audit of
+            # PR #188, 2026-12-10)
+            failed_before = {t for x in before for t in red_tests(x)}
             for t, info in ((r or {}).get("tests") or {}).items():
-                if LABEL.match(t):
-                    known[t] = "passed" if info.get("status") == "PASSED" else "failed"
+                if not LABEL.match(t):
+                    continue
+                status = info.get("status")
+                if status == "PASSED" and t not in failed_before:
+                    known[t] = "passed"
+                elif status in ("PASSED", "FLAKY"):
+                    known[t] = "flaky"
+                    if family in flaky:
+                        flaky[family].add(t)
+                elif status in ("FAILED", "TIMEOUT"):
+                    known[t] = "failed"
+                else:
+                    known[t] = "no result"
             for t in red_tests(r or {}):
-                known[t] = "failed"
-            if r is None or not r.get("complete"):
+                # a known red that did not build or analyse has no summary
+                known.setdefault(t, "failed")
+            code = ((r or {}).get("exit") or {}).get("code")
+            if r is None or not r.get("complete") or r.get("no_result") or code not in (0, 1, 3):
                 red_jobs.append({"name": j["name"], "family": family, "why": "no result"})
             continue
         # an earlier attempt's failures, and every attempt's flaky tests (a test flaky on an attempt the job re-ran is
@@ -193,7 +212,8 @@ def tonight(jobs, results, starts):
                              "why": "no test named (Bazel exited %s %s)" % (ex.get("code", "?"), ex.get("name", ""))})
     return {
         "failures": {f: sorted(t) for f, t in failures.items() if t},
-        "earlier_failed": {f: sorted(t) for f, t in earlier.items() if t},
+        # a test red on the last attempt is among the failures: an earlier attempt's list names the rest
+        "earlier_failed": {f: sorted(t - failures[f]) for f, t in earlier.items() if t - failures[f]},
         "flaky": {f: sorted(t) for f, t in flaky.items() if t},
         "jobs": red_jobs,
         "known": dict(sorted(known.items())),
@@ -250,7 +270,7 @@ def summary(report, run_url):
             out.append("\n**%s**" % title)
             out += ["- %s: %s" % (f, listed(ts)) for f, ts in by_family.items()]
     if report["earlier_failed"]:
-        out.append("\n**Failed on an earlier attempt of a job that later passed** (a rerun is never meant to hide one)")
+        out.append("\n**Failed on an earlier attempt, not on the last** (a rerun is never meant to hide one)")
         out += ["- %s: %s" % (f, listed(ts)) for f, ts in report["earlier_failed"].items()]
     if report["flaky"]:
         nights_kept = len(report.get("night_runs") or [])

@@ -390,8 +390,9 @@ jobs:
           key: ${{ steps.pins.outputs.key }}
       # THE LATE SHARDS' HEAD START (the CI clean sheet, 2026-12-08; the user: "I do really like the late shard idea"): a
       # late shard starts with the build stage, not after it. Bazel's analysis of its targets -- 1-3 minutes, a third of
-      # a late shard's job in run 47997140713 -- runs here, with the very flags of the test step below, so that step finds
-      # it done in the same Bazel server; then the job waits for the stage. It fails, closed, when a job of the stage did
+      # a late shard's job in run 47997140713 -- runs here, with the test step's flags (the event log's and --keep_going
+      # change no configuration: the analysis is reused, run 48522461623), so that step finds it done in the same Bazel
+      # server; then the job waits for the stage. It fails, closed, when a job of the stage did
       # not succeed (gate.yml's needs: linux-build did that before).
       - name: the shard's analysis, while the build stage builds
         if: inputs.wait-for != '' && matrix.lane.cmd == 'test'
@@ -598,7 +599,8 @@ jobs:
             # would (the first phase-1 trial, 2026-12-07: //tools/guards:classpath_test, shard-04)
             # BAZEL JUDGES (CI where Bazel judges, 2026-12-10: docs/records/ci-bazel-judges-2026-12-10/PLAN.md): the step's
             # result is Bazel's own exit code, on every job -- a PR's, its labelled heavy and cloud jobs', the nightly's --
-            # with nothing read in between. A known red is never in a gating job: gates/BUILD.bazel's known-red suites run
+            # with two console reads left until the plan's PRs 2 and 3 (tools/ci/bazel-retry.sh, nothing_here). A known
+            # red is never in a gating job: gates/BUILD.bazel's known-red suites run
             # in report-only jobs (the step's continue-on-error, above). Bazel's event log, read by tools/ci/bep.py into the
             # job's results.json and summary, only describes. Its paths stay local (--nobuild_event_json_file_path_conversion):
             # converting them uploads the files it names to the remote cache, and a cache that cannot be reached then fails

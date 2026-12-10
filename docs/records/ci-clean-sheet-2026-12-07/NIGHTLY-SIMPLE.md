@@ -12,7 +12,7 @@ only describes. Two things still read Bazel's console in the test step, until th
 the exit-4 check that greens a macOS or Windows job holding only Linux-only tests (PR 3). `tools/ci/nightly_verdict.py`
 and the known-red list (`tools/ci/nightly_known_red.txt`) are gone: the known reds are test suites (`//gates:known_red`,
 `//gates:cloud_bigquery_known_red`) in no gating job, run in two report-only jobs; a PR never adds one. Points 3, 4 and
-5 below, and "The known-red list", say what is true now.
+5 below, and "The known reds", say what is true now.
 
 Why it was rebuilt: #174 put the nightly's decisions in untested bash inside the workflow files, and four review rounds
 each found real problems there, the last a security hole (a fork's PR could have had its code built with this
@@ -55,10 +55,10 @@ instead, so that what matters blocks before a merge.
    infrastructure exit is red, as Bazel's exit code says (since 2026-12-10: no verdict reads it in between).
 4. **Writes its report** (`tools/ci/night_report.py`, from each job's `results.json`, every attempt's): the failed tests
    by platform (the cloud apart), each **new tonight** or **still red** against the previous night's report; the tests
-   that failed on an earlier attempt of a job that later passed; **every flaky test**, with how many of the last 10
+   that failed on an earlier attempt of a job but not on its last; **every flaky test**, with how many of the last 10
    nights it flaked; each red job that named no failed test ("no result", or "no test named", with Bazel's exit); each
-   known red, still failing, or passed (not flaky) and so **ready to come off**.
-   The report is an artifact, `night-report`, which the next night reads.
+   known red: still failing, flaky (with the flaky tests), or passed on every attempt and so **ready to come off**. The
+   report is an artifact, `night-report`, which the next night reads.
 5. **Tells people, only when there is something to do** (`tools/ci/night_tell.py`). One issue, opened by the bot and
    labelled `nightly`, is open exactly while a person has something to do: a failure, a failure on an earlier attempt, a
    flaky test, a job with no result, or a known red ready to come off. Each night with something to do comments there;
@@ -121,7 +121,7 @@ settings refuse anonymous writes to the cache.
 
 ## How the code is built
 
-- **Every decision is a Python function with tests** in `tools/ci`, `//tools/ci:night_test` (57 cases): the GitHub
+- **Every decision is a Python function with tests** in `tools/ci`, `//tools/ci:night_test` (60 cases): the GitHub
   client (`gh.py`: three tries for a read, one for a write, an error never parsed as an answer, jobs read 50 a page, a
   log's redirect followed without the token), which runs are nights (`nights.py`), each job's results read from Bazel's
   event log (`bep.py`, since 2026-12-10), the report (`night_report.py`), telling people (`night_tell.py`), the re-run
