@@ -607,6 +607,20 @@ public class Snowflake extends AnsiSqlRenderer {
         return writer.append(columnRef(c));
     }
 
+    /** A list's elements with their places ({@link SqlSource.ListElements}): {@code (SELECT CAST(__f.VALUE AS t) AS
+     *  element, __f."INDEX" + 1 AS ordinal FROM TABLE(FLATTEN(INPUT => xs)) AS __f) AS alias}, each element read as
+     *  its type, its place 1-based (a FLATTEN's index is 0-based; 2026-12-10, C3). Not correlated: the list is the
+     *  source's own. */
+    @Override
+    protected SqlWriter listElementsSource(SqlWriter writer, SqlSource.ListElements le) {
+        String f = aliasIdent("__f");
+        SqlType t = le.element().type();
+        return writer.append("(SELECT ").piece(typed(w -> w.append(f + ".VALUE"), t)).append(" AS ")
+                .append(aliasIdent(le.element().name())).append(", " + f + ".\"INDEX\" + 1 AS ")
+                .append(aliasIdent(le.ordinal().name())).append(" FROM TABLE(FLATTEN(INPUT => ").expr(le.list(), 0)
+                .append(")) AS " + f + ") AS ").append(aliasIdent(le.alias()));
+    }
+
     /** {@code c}, an exploded column of the FLATTEN {@code table}: its list's element at the FLATTEN's position. */
     private SqlWriter explodedColumn(SqlWriter writer, String table, SqlExpr.Column c, Map<String, SqlExpr> cols) {
         SqlExpr list = java.util.Objects.requireNonNull(cols.get(c.name()), "exploded column");

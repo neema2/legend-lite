@@ -269,11 +269,33 @@ public final class SideOrdinal {
             // read a list, which DuckDB's UNNEST requires ("UNNEST requires a single list as input", measured)
             return null;
         }
+        // a list literal of written values holds no NULL, so its compaction is the list itself (a fact fixed by the
+        // literal, the fold rule): the list as written
+        SqlExpr read = list instanceof SqlExpr.ArrayLit a && a.elements().stream().allMatch(SideOrdinal::literal)
+                ? list : c.args().get(0);
         OutputCol out = s.outputs().get(0);
-        SqlSource.ListElements elements = new SqlSource.ListElements(c.args().get(0), LISTED, out, ORD_OUT);
+        SqlSource.ListElements elements = new SqlSource.ListElements(read, LISTED, out, ORD_OUT);
         // a star frame: the source's own columns, the element and then its place, in that order
         return new SqlSelect(List.of(), false, elements, null, List.of(), null, null, List.of(), null, null,
                 List.of(out, ORD_OUT));
+    }
+
+    /** Whether {@code e} is a literal that is never NULL: a written value, or a struct whose every field is one or a
+     *  NULL of its declared type (a struct is never NULL itself). */
+    private static boolean literal(SqlExpr e) {
+        return switch (e) {
+            case SqlExpr.StructLit st -> st.fields().stream().allMatch(f -> literal(f.value())
+                    || f.value() instanceof SqlExpr.NullLit && f.declared() != null);
+            case SqlExpr.StringLit x -> true;
+            case SqlExpr.IntLit x -> true;
+            case SqlExpr.FloatLit x -> true;
+            case SqlExpr.DecimalLit x -> true;
+            case SqlExpr.BoolLit x -> true;
+            case SqlExpr.DateLit x -> true;
+            case SqlExpr.TimestampLit x -> true;
+            case SqlExpr.TimeLit x -> true;
+            default -> false;
+        };
     }
 
     /** A literal's rows, each with its index. */

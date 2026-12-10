@@ -979,6 +979,16 @@ public class SQLite extends AnsiSqlRenderer {
         return columnRef(SqlExpr.Column.derived(null, name));
     }
 
+    /** A list's elements with their places ({@link com.legend.sql.SqlSource.ListElements}): {@code (SELECT <element>
+     *  AS element, key + 1 AS ordinal FROM json_each(xs)) AS alias}, its place 1-based (SQLite has no WITH
+     *  ORDINALITY; 2026-12-10, C3). */
+    @Override
+    protected SqlWriter listElementsSource(SqlWriter writer, com.legend.sql.SqlSource.ListElements le) {
+        return writer.append("(SELECT " + elementRead(listElement(le.list())) + " AS ")
+                .append(aliasIdent(le.element().name())).append(", key + 1 AS ").append(aliasIdent(le.ordinal().name()))
+                .append(" FROM json_each(").expr(le.list(), 0).append(")) AS ").append(aliasIdent(le.alias()));
+    }
+
     /** {@code (SELECT <element> AS e, key AS o [, key + 1 AS i] FROM json_each(xs)) AS e__t}: each element bound to
      *  {@code e} as its type reads, its 0-based position to {@code o}, its 1-based one to {@code i} (DuckDB's index
      *  parameter) when named. A correlated derived table inside a scalar subquery, measured; json_each of NULL is

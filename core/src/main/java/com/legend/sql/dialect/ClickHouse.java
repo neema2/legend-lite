@@ -1255,6 +1255,19 @@ public class ClickHouse extends AnsiSqlRenderer {
         return w -> w.expr(xs, 0);
     }
 
+    /** A list's elements with their places ({@link com.legend.sql.SqlSource.ListElements}): {@code (SELECT element,
+     *  ordinal FROM (SELECT xs AS __l) ARRAY JOIN __l AS element, arrayEnumerate(__l) AS ordinal) AS alias} -- the list
+     *  written once, its place 1-based (ClickHouse has no WITH ORDINALITY; 2026-12-10, C3). */
+    @Override
+    protected SqlWriter listElementsSource(SqlWriter writer, com.legend.sql.SqlSource.ListElements le) {
+        String e = aliasIdent(le.element().name());
+        String o = aliasIdent(le.ordinal().name());
+        String l = aliasIdent("__l");
+        return writer.append("(SELECT " + e + ", " + o + " FROM (SELECT ").piece(list(le.list())).append(" AS " + l
+                + ") ARRAY JOIN " + l + " AS " + e + ", arrayEnumerate(" + l + ") AS " + o + ") AS ")
+                .append(aliasIdent(le.alias()));
+    }
+
     /** {@code xs} less its NULL elements. */
     private SqlWriter.Piece present(SqlExpr xs) {
         return w -> w.append("arrayFilter(\"__x\" -> isNotNull(\"__x\"), ").piece(list(xs)).append(")");

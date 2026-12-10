@@ -464,6 +464,17 @@ public class Databricks extends AnsiSqlRenderer {
         return p.out() != null ? aliasIdent(p.out().name()) : super.implicitLabel(p);
     }
 
+    /** A list's elements with their places ({@link com.legend.sql.SqlSource.ListElements}): {@code (SELECT __e AS
+     *  element, __p + 1 AS ordinal FROM (SELECT posexplode(xs) AS (__p, __e))) AS alias}, its place 1-based
+     *  (posexplode's position is 0-based; 2026-12-10, C3). */
+    @Override
+    protected SqlWriter listElementsSource(SqlWriter writer, com.legend.sql.SqlSource.ListElements le) {
+        return writer.append("(SELECT ").append(aliasIdent("__e")).append(" AS ").append(aliasIdent(le.element().name()))
+                .append(", ").append(aliasIdent("__p")).append(" + 1 AS ").append(aliasIdent(le.ordinal().name()))
+                .append(" FROM (SELECT posexplode(").piece(list(le.list())).append(") AS (").append(aliasIdent("__p"))
+                .append(", ").append(aliasIdent("__e")).append("))) AS ").append(aliasIdent(le.alias()));
+    }
+
     /** A value that can only be NULL (bottom-typed: a NULL literal, {@code coalesce(NULL, NULL)}) is spelled in its
      *  declared slot's type: Spark types it VOID, which no reader of the column can use (an {@code explode} refuses
      *  it, measured). */
