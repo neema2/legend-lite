@@ -67,6 +67,7 @@ may share a cause; A2's first reading is warehouse-only, and corpus runs are the
 
 ## Log
 
+- 08:33: worker A2: A2 + A2b fix ready on #182 (`2f341676f`; heavy job 148998150085: `//spec:corpus_warehouse_verdict PASSED in 1.3s`, read by the orchestrator; FixtureWriteCensus 12 -> 15 with a dated note). The orchestrator's review holds the merge for one hardening: core now stages every load in a FIXED shared `<tmpdir>/legend-staging` (was a random owner-only temp file), which another local user could pre-create (loads refused, or a staged CSV replaced before the read); asked: create it owner-only, refuse by name one that is a link, another's, or open to others.
 - 08:30: worker C: C3 STOPPED, its pins would rise (#179's run red; checked). The orchestrator chose (c), the typed node, over (a) re-pinning up and (b) the host batch alone (the product's comparison, the DB judge, would still number by arrival on MariaDB); no pin may rise; the product's own exposure on MariaDB proven by a probe or written "not proven". C1's audit commit pushed (#186); C2 is #187.
 - 08:22: the user asked how CI's concurrency holds: since 06:00, 71 runs and 1,145 jobs, a peak of 158 jobs at once, every gates run started at once, a job's median wait for a runner 2 s (4 over 10 s, the longest 262 s): no throttling. main's gates after #185: green.
 - 08:17: #185 (D2) marked ready and MERGED (`dba9a26f`), by the user's standing word; `//core:seam_benchmark_small_heap`'s known-red entry can come off (the CI session's or the user's).
