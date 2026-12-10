@@ -20,10 +20,6 @@ rules:
     ignore:
       - gate.yml
       - nightly.yml
-  # engine-verdict.yml is not this change's; its checkouts keep their credential until it is next changed.
-  artipacked:
-    ignore:
-      - engine-verdict.yml
   # GitHub's own actions (actions/*) are pinned by their version tag; anything else must be pinned by its commit.
   unpinned-uses:
     config:

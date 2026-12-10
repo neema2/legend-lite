@@ -17,7 +17,10 @@ job, probed with Bazel 9.3.3 on 2026-12-10), and the late shards' analysis is a 
 exit. `tools/ci/bazel-retry.sh` is gone (the plan's PR 2): Bazel's own flags prevent what infrastructure trouble they
 can (a test command never retries, which would rewrite its event log; a build keeps Bazel's own retry of a lost cache
 blob, the user, 2026-12-10: "Yes, builds keep Bazel's retry"), and a job that still fails on it is rerun whole by the one
-rule, from facts alone (point 6). `tools/ci/nightly_verdict.py` and the known-red list (`tools/ci/nightly_known_red.txt`)
+rule, from facts alone (point 6). The plan's PR 4 deleted the jobs' diagnostics (the runner's received bytes, its CPU,
+the downloads folder's `du`: BuildBuddy's page for each invocation shows timings and bytes) and, measured no faster (the
+plan's 6.7), the product job's Actions cache of Bazel's downloads: every job, a night's or a PR's, fetches them through
+BuildBuddy's remote downloader. `tools/ci/nightly_verdict.py` and the known-red list (`tools/ci/nightly_known_red.txt`)
 are gone: the known reds are test suites (`//gates:known_red`, `//gates:cloud_bigquery_known_red`) in no gating job, run
 in two report-only jobs; a PR never adds one. Points 3, 4, 5 and 6 below, and "The known reds", say what is true now.
 
@@ -129,8 +132,9 @@ test.
 8. **The security linter** (zizmor, pinned by hash in `tools/ci/zizmor-requirements.txt`) runs over every workflow in
    `gate.yml`'s `workflow security` job; a finding fails it. Its exceptions, each with its reason, are
    `.github/zizmor.yml`: the two `workflow_run` workflows (held by rule 2), `secrets: inherit` on calls of this
-   repository's own `gates-run.yml` (passing each secret by name is a follow-up), an untouched workflow's checkouts, and
-   GitHub's own actions pinned by version tag.
+   repository's own `gates-run.yml` (passing each secret by name is a follow-up), and GitHub's own actions pinned by
+   version tag. (The exception for an untouched workflow's checkouts went when the plan's PR 4 changed that workflow,
+   `engine-verdict.yml`: its checkouts keep no credential.)
 
 Not taken, and why: the dispatch inputs that name runners stay free text (only people with write access dispatch, and
 there are no self-hosted runners); same-repository PRs keep the cache's write key (their authors already have write
