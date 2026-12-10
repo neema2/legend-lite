@@ -160,8 +160,8 @@ class SideOrdinalTest {
                 assertEquals(i == 0 ? pair(1, "a") : pair(2, "b"), b.projections().get(0).expr());
                 assertEquals(new SqlExpr.IntLit(i + 1), b.projections().get(1).expr());
             }
-            // every dialect that writes the list's unnest as built here (H2's is placed by an earlier pass) writes the
-            // elements with their index: no window, no unnest
+            // every dialect that writes the list's unnest as built here (a hand-built tree skips the passes that place it
+            // on some) writes the elements with their index: no window, no unnest
             for (com.legend.model.ConnectionDefinition.DatabaseType db : DIALECTS) {
                 com.legend.sql.dialect.SqlDialect dialect = com.legend.database.Databases.dialect(db);
                 try {
@@ -198,6 +198,18 @@ class SideOrdinalTest {
                     null, List.of(), null, null, List.of(), null, null, List.of(value));
             assertEquals(null, SideOrdinal.defined(s));
         }
+    }
+
+    @Test
+    void elementsOfDifferentTypesKeepTheirUnnest() {
+        // a union's branches of different struct types have no common type on BigQuery: one type, or not this rule's
+        OutputCol value = new OutputCol("value", SqlType.Scalar.VARCHAR, false);
+        SqlExpr floaty = new SqlExpr.StructLit(List.of(new SqlExpr.StructLit.Field("first", new SqlExpr.FloatLit(1.5)),
+                new SqlExpr.StructLit.Field("second", new SqlExpr.StringLit("a"))));
+        SqlSelect s = new SqlSelect(List.of(new SqlSelect.Projection(SqlExpr.Call.of(com.legend.sql.SqlFn.UNNEST,
+                new SqlExpr.ArrayLit(List.of(floaty, pair(2, "b")))), "value", value)), false, new SqlSource.Dual(),
+                null, List.of(), null, null, List.of(), null, null, List.of(value));
+        assertEquals(null, SideOrdinal.defined(s));
     }
 
     @Test

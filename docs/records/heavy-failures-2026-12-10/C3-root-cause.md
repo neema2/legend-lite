@@ -117,6 +117,17 @@ How the form was reached:
 - No pin moved. BigQuery, Snowflake and Databricks were not run (cloud). BigQuery's dialect writes a FROM-less union of
   `STRUCT(...)` selects, and its PCT channel B will be checked with C2's cloud run.
 
+**The second audit (of the final diff):** no blocking defect.
+- Its main risk, elements of different struct types, which a BigQuery union does not unify: elements must now share
+  one SQL type, or the list keeps its unnest (`elementsOfDifferentTypesKeepTheirUnnest`).
+- Points recorded but not changed here:
+  - Postgres and BigQuery wrote the list as one typed array, and the union types each branch. The batch's typed slots
+    widen the union's columns.
+  - Snowflake's column was a FLATTEN's VARIANT and is now the union's OBJECT. The `run-cloud` run checks it.
+  - `SideEqualities.valueRows`' non-plain branch (`SideEqualities.java:960-974`) numbers by arrival without
+    consulting `SideOrdinal`. The zip tests' sides go through the host batch, as probed, so this fix covers them.
+    The non-plain branch is listed below.
+
 **Still numbered by arrival (`ROW_NUMBER() OVER ()`), listed for the user, not changed here** (the orchestrator's
 condition 2):
 - In `SideOrdinal.withOrdinal`, and so in `HostSideBatch`'s sides with no ordinal:
@@ -129,7 +140,8 @@ condition 2):
 - In the product lowering:
   - `ValueCollections` (a multi-column relation as a row-major value collection numbers its rows by the scan's order);
   - `CollectionRelations` (zip at row position numbers an arm's rows by arrival);
-  - `SideEqualities.rowNumber` for a source that carries no `__ord`.
+  - `SideEqualities.rowNumber` for a source that carries no `__ord`, including `valueRows`' non-plain wrap
+    (`SideEqualities.java:960-974`).
 
   Where the plan defines no order, arrival is the honest answer. Where Pure does define one (a list built from rows that
   came out of a sort, for example), each of these would need its own look.

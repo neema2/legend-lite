@@ -256,7 +256,8 @@ public final class SideOrdinal {
      * never NULL, so its unnest is its one row and a compaction drops none. Selects, never a VALUES: ClickHouse's
      * values() casts a nested instance's Tuple to its Variant field and refuses (measured), and Spark folds no call in
      * a VALUES row. Null for any other select: a list of fewer than two elements (one row has one order), an element
-     * that is no written value ({@link #literal}), or a select that filters, groups or reads a source.
+     * that is no written value ({@link #literal}), elements of different SQL types, or a select that filters, groups or
+     * reads a source.
      */
     private static @com.legend.base.Nullable SqlQuery unnestedLiteral(SqlSelect s) {
         if (!(s.from() instanceof SqlSource.Dual) || s.where() != null || s.qualify() != null
@@ -267,7 +268,11 @@ public final class SideOrdinal {
         }
         SqlExpr list = c.args().get(0) instanceof SqlExpr.CompactList cl ? cl.list() : c.args().get(0);
         if (!(list instanceof SqlExpr.ArrayLit a) || a.elements().size() < 2
-                || !a.elements().stream().allMatch(SideOrdinal::literal)) {
+                || !a.elements().stream().allMatch(SideOrdinal::literal)
+                || a.elements().stream().map(SqlExpr::type).distinct().count() != 1
+                || !(a.elements().get(0).type() instanceof com.legend.sql.TypeFact.Typed)) {
+            // (the second audit of C3's fix: one SQL type for every element, as the list's own typed array holds them;
+            // a union's branches of different struct types have no common type on BigQuery)
             return null;
         }
         OutputCol out = s.outputs().get(0);
