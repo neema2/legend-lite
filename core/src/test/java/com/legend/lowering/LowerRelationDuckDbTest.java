@@ -32,7 +32,9 @@ class LowerRelationDuckDbTest {
     private static final TestBackend DUCKDB = TestBackends.of(DatabaseType.DuckDB);
     /** DuckDB's toMany(@Variant) of a stored Variant column (DuckDb.variantElements, 2026-10-12): JSON's null elements
      *  kept, a value that is not an array toMany's error; the wildcard's list cast to JSON[] (2026-10-17: a constant
-     *  NULL input binds the wildcard as JSON, not a list). */
+     *  NULL input binds the wildcard as JSON, not a list). A column is read in each of the check's places (the
+     *  independent audit of lean SQL on DuckDB, S1, 2026-12-05: a computed value is written once, read by a lambda's
+     *  name, and a column's read costs nothing to repeat). */
     private static final java.util.function.Function<String, String> ELEMENTS = col -> "(CASE WHEN json_type(CAST(t0."
             + col + " AS JSON)) = 'ARRAY' THEN CAST(json_extract(CAST(t0." + col + " AS JSON), '$[*]') AS JSON[]) WHEN"
             + " CAST(t0." + col + " AS JSON) IS NULL OR json_type(CAST(t0." + col + " AS JSON)) = 'NULL' THEN NULL ELSE"
@@ -159,6 +161,25 @@ class LowerRelationDuckDbTest {
     }
 
     @Test
+    @DisplayName("sort by a column whose name another's differs from only by case: the rows in the sorted column's order")
+    void aSortByANameAnotherDiffersFromOnlyByCaseOrdersByItsOwnColumn() throws SQLException {
+        // the independent audit of lean SQL on DuckDB, M2 (2026-12-05): DuckDB matches an ORDER BY name to a select's
+        // aliases without regard to case and takes the last of two silently, so ORDER BY name ordered by Name (B, C,
+        // a); the key keeps its expression where its name is not the select's one label of that name
+        String sql = sqlOf("#TDS{Name\nB\na\nC\n}#->project(~[name: x|$x.Name->toLower(), Name: x|$x.Name])"
+                + "->sort(~name->ascending())");
+        assertEquals(List.of("a|a", "b|B", "c|C"), exec(sql), sql);
+        String desc = sqlOf("#TDS{Name\nB\na\nC\n}#->project(~[name: x|$x.Name->toLower(), Name: x|$x.Name])"
+                + "->sort(~name->descending())");
+        assertEquals(List.of("c|C", "b|B", "a|a"), exec(desc), desc);
+        // no other label of that name: by the name, the value written once
+        String alone = sqlOf("#TDS{Name\nB\na\nC\n}#->project(~[low: x|$x.Name->toLower(), Name: x|$x.Name])"
+                + "->sort(~low->ascending())");
+        assertEquals(List.of("a|a", "b|B", "c|C"), exec(alone), alone);
+        assertEquals(1, count(alone, "lower("), alone);
+    }
+
+    @Test
     @DisplayName("THE tenet: filter→select→sort→limit folds into ONE flat SELECT")
     void wholeChainOneSelect() throws SQLException {
         String sql = sqlOf("#>{test::DB.T_PERSON}#"
@@ -231,7 +252,7 @@ class LowerRelationDuckDbTest {
         String flat = sqlOf("#>{test::DB.T_PERSON}#->select(~FIRM)->distinct()"
                 + "->sort(~FIRM->ascending())");
         assertEquals(1, count(flat, "SELECT"), "distinct before sort is flat: " + flat);
-        // PURE-lane sort (colspec API, pureNullOrder stamp — §7 two-spec
+        // PURE-lane sort (colspec API, the null-largest stamp — §7 two-spec
         // split, 2026-09-01): null-largest, ASC NULLS LAST spelled
         // explicitly; the ENGINE lane's bare keys render nulls-low at
         // the execution dialect instead
@@ -251,6 +272,22 @@ class LowerRelationDuckDbTest {
                 exec(nested).stream().sorted(java.util.Comparator.nullsLast(
                         java.util.Comparator.naturalOrder())).toList(),
                 "exactly the three distinct firms");
+    }
+
+    @Test
+    @DisplayName("a deduplicating union keeps every column: a column read by no one still distinguishes its rows (L10)")
+    void dedupUnionKeepsUnreadColumns() throws SQLException {
+        // the four persons, concatenated with themselves and deduplicated over the whole row: four rows; FIRM alone is
+        // read after, so pruning the union's unread columns would deduplicate over FIRM and answer three (L10,
+        // 2026-11-18: until then only legend-engine's union frame name kept this union whole; the rule is the product's)
+        SqlQuery lowered = new Lowerer(com.legend.lowering.PlatformRegistrations.catalogTable())
+                .lower(Compiler.query(Compiler.compileModel(MODEL),
+                        "#>{test::DB.T_PERSON}#->select(~[NAME, FIRM])"
+                                + "->concatenate(#>{test::DB.T_PERSON}#->select(~[NAME, FIRM]))->distinct()->select(~FIRM)")
+                        .expression());
+        // the product's pruning, as its planner applies it (ProductLoweringForms.computedPruning)
+        String sql = DUCKDB.dialect().render(SubselectPrune.prune(lowered, true));
+        assertEquals(4, exec(sql).size(), "four persons, each its row: " + sql);
     }
 
     @Test

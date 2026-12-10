@@ -11,7 +11,6 @@ import org.finos.legend.pure.m3.pct.reports.config.PCTReportConfiguration;
 import org.finos.legend.pure.m3.pct.reports.config.exclusion.ExclusionSpecification;
 import org.finos.legend.pure.m3.pct.reports.model.Adapter;
 import org.finos.legend.pure.m3.pct.shared.model.ReportScope;
-import org.finos.legend.pure.runtime.java.interpreted.testHelper.PureTestBuilderInterpreted;
 
 import static org.finos.legend.engine.test.shared.framework.PureTestHelperFramework.wrapSuite;
 
@@ -83,26 +82,13 @@ public class Test_LegendLite_EssentialFunctions_PCT extends PCTReportConfigurati
             // own toString() qualifier is still not in the model the adapter hands over (ModelPacker rebuilds classes
             // property by property)
             one("meta::pure::functions::string::tests::toString::testComplexClassToString_Function_1__Boolean_1_", "actual:   '@_o1'"),
-            // C1.5c extends the SAME divergence to indexOf: the engine's
-            // relational runtime translates indexOf to 1-BASED locate()
-            // verbatim (testSqlFunctionsInMapping golden + rows [12,12]);
-            // platform pure is 0-based. The reference DuckDB adapter
-            // ledgers the IDENTICAL diffs (testSimple "expected: 4
-            // actual: 5"; testIndexOfOneElement "expected: 0 actual: 1")
-            // and excludes testFromIndex outright (no translation — ours
-            // runs 1-based). One pipeline cannot be both bases; corpus
-            // (engine-relational parity) is the acceptance surface.
-            // (substring + sort-by-key: NOT here since the feature-flag leg,
-            // 2026-09-12 — the adapter sets CORRECT_SQL_SUBSTRING_INDEXING, a
-            // written deviation from the reference adapters, and substring's
-            // corrected lowering is selected by that flag. substr: NOT here on
-            // its own merits — the engine's relational lowering ALWAYS corrects
-            // substr, "needs no flag" (PR #5045), and so does the platform
-            // (SubstrIndexingTest). indexOf has no such flag upstream: still the
-            // 1-based emission.)
-            one("meta::pure::functions::string::tests::indexOf::testSimple_Function_1__Boolean_1_", "\"\nexpected: 4\nactual:   5\""),
-            one("meta::pure::functions::string::tests::indexOf::testFromIndex_Function_1__Boolean_1_", "\"\nexpected: 1\nactual:   2\""),
-            one("meta::pure::functions::collection::tests::indexof::testIndexOfOneElement_Function_1__Boolean_1_", "\"\nexpected: 0\nactual:   1\""),
+            // 2026-11-19, A3 of the compatibility program, piece 2 (the user's word, 2026-11-19: "approved: push both A3
+            // branches and make piece 2's moves"): indexOf is Pure's in the core, 0-based, -1 on a miss (S134), so
+            // indexOf::testSimple, testFromIndex and indexof::testIndexOfOneElement pass and leave (measured on this lane).
+            // They were here since C1.5c, which gave indexOf legend-engine's 1-based locate(); that meaning is the
+            // compatibility edge's now. substring and sort-by-key: Pure's in the core too (S130), so the adapter sets no
+            // CORRECT_SQL_SUBSTRING_INDEXING (the 2026-09-12 deviation from the reference adapters, reversed); substr was
+            // always corrected (SubstrIndexingTest).
 
             // INSTANCE IDENTITY through the wire (assertIs against the original
             // instance — addresses are nondeterministic, so the STABLE fragment
@@ -148,7 +134,7 @@ public class Test_LegendLite_EssentialFunctions_PCT extends PCTReportConfigurati
             // eagerly, so the un-lowerable reflection carrier walls
             // loudly at the Lowerer (correct: deactivate is compile-time
             // and must never reach MIR)
-            one("meta::pure::functions::lang::tests::match::testMatchWithMixedReturnType_Function_1__Boolean_1_", "scalar lowering not yet implemented for TypedDeactivate"),
+            one("meta::pure::functions::lang::tests::match::testMatchWithMixedReturnType_Function_1__Boolean_1_", "scalar lowering not yet implemented for TypedDeactivate"));
             // RELATIONAL DOMAIN SEMANTICS (batch 61, 2026-09-04): the Pure
             // interpreter raises "Unable to compute acos of 2.0"; the
             // engine's relational spec cell is the bare acos(%s), whose
@@ -162,15 +148,25 @@ public class Test_LegendLite_EssentialFunctions_PCT extends PCTReportConfigurati
             // BigDecimal said "Infinite or NaN").
             // 2026-10-27, phase 4 (typed rows): the database's NaN reaches the bridge as a double, refused by name
             // (Pure's Float is a decimal), no longer parsed from its text
-            one("meta::pure::functions::math::tests::trigonometry::testArcCosineError_Function_1__Boolean_1_", "\"Execution error message mismatch.\nThe actual message was \"the database answered NaN for a Float, which has no NaN in Pure\"\nwhere the expected message was:\"Unable to compute acos of 2.0\"\""),
-            one("meta::pure::functions::math::tests::trigonometry::testArcSineError_Function_1__Boolean_1_", "\"Execution error message mismatch.\nThe actual message was \"the database answered NaN for a Float, which has no NaN in Pure\"\nwhere the expected message was:\"Unable to compute asin of 2.0\"\""));
+            // (testArcCosineError and testArcSineError left this list 2026-11-26: acos and asin outside [-1, 1] raise
+            // as legend-pure does, "Unable to compute acos of 2.0" -- the user's ruling of 2026-11-25, register S119)
+
+    /** The identity tests' pins checked by value (the honest-verdicts build's part 3, 2026-12-05): the instances lite
+     *  returns, by class and properties, as each test's own source writes the instance it expects
+     *  ({@link IdentityPins}). */
+    static final java.util.Map<String, java.util.List<String>> BY_VALUE = java.util.Map.of(
+            "testFindInstance", java.util.List.of("CO_Person(lastName='Smith', firstName='Fabrice')"),
+            "testFindUsingVarForFunction", java.util.List.of("CO_Person(lastName='Smith', firstName='Fabrice')"),
+            "testHeadComplex", java.util.List.of("CO_Firm(legalName='Firm1', employees=[CO_Person(lastName='Smith', firstName='Fabrice')])",
+                    "CO_Person(lastName='Doe', firstName='Pierre')"));
 
     public static Test suite() {
         // M4 §3.4: the census gate (its SqlTypeCensus pins deleted 2026-11-09: the census had no feeder)
         // invariants at suite teardown (PctCensusGate)
         return PctCensusGate.wrap("Essential", wrapSuite(
                 () -> true,
-                () -> PureTestBuilderInterpreted.buildPCTTestSuite(reportScope, expectedFailures, adapter),
+                () -> IdentityPins.byValue(WholeFailures.buildPCTTestSuite(reportScope, expectedFailures,
+                        adapter), BY_VALUE),
                 () -> false,
                 Lists.mutable.empty()));
     }

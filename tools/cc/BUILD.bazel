@@ -1,4 +1,26 @@
-# //tools/cc: the host C toolchain check (host_cc.bzl).
+# //tools/cc: the host C toolchain check (host_cc.bzl), and Linux's hermetic C toolchain behind a switch.
 load("//tools/guards:defs.bzl", "guards_package")
+
+# THE HERMETIC C TOOLCHAIN, ONLY WHERE C IS BUILT (the CI clean sheet, 2026-12-07, step 3). Every java_test asks rules_java
+# for a C toolchain it does not need to run, and on Linux the answer was the hermetic LLVM (MODULE.bazel), so every Java
+# lane fetched and unpacked LLVM and its 15,676-file sysroot: measured on a cold output base for //pct:pct_duckdb, 217 s
+# and 13 GB of external repositories with it, 10 s and 1.4 GB without (23,695 targets configured against 7,518). Its
+# toolchains are registered here (.bazelrc, common:linux) behind a switch (//tools/platforms:hermetic_c): on by default, so a desk and the native
+# builds see what they always saw; a CI lane that builds no C turns it off (`--config=no-c`), and a target there that
+# needs C then fails analysis ("no matching toolchain"), never falling back to the host's compiler.
+# toolchains_llvm generates @llvm_toolchain for the HOST's cpu (its own toolchain() rules name only that exec cpu), so
+# each target cpu is declared for both exec cpus: the one matching the machine is the one chosen.
+[
+    toolchain(
+        name = "llvm_%s_on_%s" % (target, exec_cpu),
+        exec_compatible_with = ["@platforms//cpu:" + exec_cpu, "@platforms//os:linux"],
+        target_compatible_with = ["@platforms//cpu:" + target, "@platforms//os:linux"],
+        target_settings = ["//tools/platforms:hermetic_c_on"],
+        toolchain = "@llvm_toolchain//:cc-clang-%s-linux" % target,
+        toolchain_type = "@bazel_tools//tools/cpp:toolchain_type",
+    )
+    for target in ["x86_64", "aarch64"]
+    for exec_cpu in ["x86_64", "aarch64"]
+]
 
 guards_package()

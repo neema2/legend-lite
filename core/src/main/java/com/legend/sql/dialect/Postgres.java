@@ -32,7 +32,14 @@ import java.util.Set;
  * folds and variant navigation are walls until the jsonb carrier lands (leg P4;
  * POSTGRES_BACKEND.md §5: never Postgres' native ARRAY).
  */
-public final class Postgres extends AnsiSqlRenderer {
+// not final: the compatibility edge's dialect of the same database (com.legend.edge.PureText) subclasses it, overriding
+// @SpellingArm methods alone (EdgeSpellingHookTest; phase D's D1.0, 2026-11-12; noted 2026-11-15, the D part 1 audit)
+public class Postgres extends AnsiSqlRenderer {
+
+    @Override
+    protected String product() {
+        return "Postgres";
+    }
 
     /** PostgreSQL 16+ (2026-10-01 W5.5/P1 Postgres dialect). The {@code Postgres} dialect
      * QUOTES EVERY identifier (Postgres folds an unquoted name to lowercase, so a bare
@@ -81,6 +88,12 @@ public final class Postgres extends AnsiSqlRenderer {
         return 6;
     }
 
+    /** {@inheritDoc} 6: its TIMESTAMP keeps microseconds (ruling 7, 2026-12-05). */
+    @Override
+    public int finestTimestampDigits() {
+        return 6;
+    }
+
     /** {@inheritDoc} 6: its {@code TIMESTAMP} keeps microseconds and rounds a finer digit (S181, A7, 2026-11-10). */
     @Override
     public int timestampColumnDigits() {
@@ -105,7 +118,7 @@ public final class Postgres extends AnsiSqlRenderer {
             case BOOLEAN -> "BOOLEAN";
             case INTEGER -> "INTEGER";
             case BIGINT -> "BIGINT";
-            case HUGEINT -> "NUMERIC(38)";
+            case HUGEINT -> "NUMERIC(39)";
             case DOUBLE -> "DOUBLE PRECISION";
             case VARCHAR, TEMPORAL_TEXT -> "VARCHAR";
             case DATE -> "DATE";
@@ -215,7 +228,7 @@ public final class Postgres extends AnsiSqlRenderer {
      * failing statement applies nothing (DuckDB's form). */
     @Override
     public String script(List<String> statements) {
-        return "BEGIN TRANSACTION;\n" + String.join(";\n", statements) + ";\nCOMMIT;";
+        return "BEGIN TRANSACTION;\n" + terminatedEach(statements) + "\nCOMMIT;";
     }
 
     @Override
@@ -256,31 +269,14 @@ public final class Postgres extends AnsiSqlRenderer {
         return bindPayload(writer, u).append(" AS JSONB)) WITH ORDINALITY AS legend_payload(value, ordinality)");
     }
 
-    /** The engine's H2 text in the flavor DuckDB shares, its column types Postgres's (2026-10-12,
-     *  docs/CLOUD_BACKENDS_PCT_2026_10_11.md §20: the 8-byte double is DOUBLE PRECISION, and SMALLINT is the smallest
-     *  integer, there is no TINYINT) and a bare column name in lower case, as Postgres folds a bare name and spells a
-     *  store's ({@link #physicalName}, decision D8). */
-    @Override
-    public String fromEngineText(String statement) {
-        return RawSqlBoundary.translated(statement,
-                types -> ENGINE_TINYINT.matcher(ENGINE_DOUBLE.matcher(types).replaceAll("DOUBLE PRECISION"))
-                        .replaceAll("SMALLINT"),
-                bare -> bare.toLowerCase(java.util.Locale.ROOT));
-    }
-
-    private static final java.util.regex.Pattern ENGINE_DOUBLE =
-            java.util.regex.Pattern.compile("(?i)\\bDOUBLE\\b(?!\\s+PRECISION)");
-
-    private static final java.util.regex.Pattern ENGINE_TINYINT = java.util.regex.Pattern.compile("(?i)\\bTINYINT\\b");
-
     /** No native PIVOT: static pivots are emulated by the carrier pass; a dynamic
      * pivot needs a key-discovery round trip the browser planner cannot make. */
     // the probe plan's facts (2026-10-20): Postgres: "target lists can have at most 1664 entries" (MaxTupleAttributeNumber); REPEATABLE READ is its snapshot
     /** Postgres aborts a transaction on a failing statement (every later statement is refused until a rollback), and
      *  has savepoints: a fused verdict statement inside a transaction is guarded by one (F11). */
     @Override
-    public VerdictSavepoint verdictSavepoint() {
-        return new VerdictSavepoint("SAVEPOINT legend_verdicts", "ROLLBACK TO SAVEPOINT legend_verdicts",
+    public Savepoint failureSavepoint() {
+        return new Savepoint("SAVEPOINT legend_verdicts", "ROLLBACK TO SAVEPOINT legend_verdicts",
                 "RELEASE SAVEPOINT legend_verdicts");
     }
 
@@ -303,12 +299,31 @@ public final class Postgres extends AnsiSqlRenderer {
     // Passes and structure
     // ==================================================================
 
+    /** The operations Postgres writes as a query of their own, their operands inside it (2026-11-19, the H11 record's
+     *  P1): a list operation over {@code unnest}, a map over {@code jsonb_each}, a regular expression's matches over
+     *  {@code generate_series}, Levenshtein and Jaro-Winkler as walks, a format's arguments. A window's or an
+     *  aggregate's value is never merged under one ({@link SelectMerge}): written there it is computed over that
+     *  query's rows ("window functions are not allowed in functions in FROM", or one row's value). Measured on every
+     *  operation by {@code SelectMergeQueriedOperandsTest}, which fails when one writes a query and is not here, or is
+     *  here and writes none (the lambdas', a map's and a format's operations, which it cannot build, named in its
+     *  list). */
+    static final java.util.Set<SqlFn> OPERANDS_IN_A_QUERY = java.util.Collections.unmodifiableSet(java.util.EnumSet.of(
+            SqlFn.UNNEST, SqlFn.REGEXP_EXTRACT_ALL, SqlFn.MAP_FROM_LISTS, SqlFn.MAP_CONCAT, SqlFn.LEVENSHTEIN,
+            SqlFn.JARO_WINKLER, SqlFn.LIST_DISTINCT, SqlFn.LIST_SUM, SqlFn.LIST_MIN, SqlFn.LIST_MAX, SqlFn.LIST_AVG,
+            SqlFn.LIST_MEDIAN, SqlFn.LIST_MODE, SqlFn.LIST_SORT, SqlFn.LIST_SORT_DESC, SqlFn.RANGE_FN,
+            SqlFn.LIST_BOOL_AND, SqlFn.LIST_BOOL_OR, SqlFn.ALL_DISTINCT, SqlFn.LIST_REVERSE, SqlFn.VARIANT_ELEMENTS,
+            // a lambda's operations, a map's and a format's, over unnest, jsonb_each and the format's arguments (the
+            // census builds no lambda, no entry list, no map, no format)
+            SqlFn.LIST_FILTER, SqlFn.LIST_TRANSFORM, SqlFn.LIST_EXISTS, SqlFn.LIST_FOR_ALL, SqlFn.LIST_REDUCE,
+            SqlFn.MAP_FROM_ENTRIES, SqlFn.MAP_EXTRACT, SqlFn.MAP_KEYS, SqlFn.MAP_VALUES, SqlFn.FORMAT));
+
     /** The portable carrier strategies (static pivot, as-of emulation; FULL OUTER
      * stays native), the substring start clamp (Postgres counts empties before 1,
      * like DuckDB), string functions' 64-bit counts as its 32-bit integer, averages delivered as DOUBLE ({@code avg(int)} is numeric here),
      * QUALIFY as a wrapping subselect (Postgres has no QUALIFY), and a constant GROUP BY or
      * ORDER BY key as a typed expression (Postgres reads a bare one as a position, or refuses
-     * it). */
+     * it); a select over one subselect merged into it where the merge keeps the answer, a window's or an aggregate's
+     * value never under an operation in {@link #OPERANDS_IN_A_QUERY}, and a chain of windowed levels laid out again. */
     @Override
     protected List<com.legend.sql.SqlRewriter> passes() {
         return List.of(new CarrierStrategies(CAPS),
@@ -318,7 +333,8 @@ public final class Postgres extends AnsiSqlRenderer {
                 new QualifyToSubselect(true),
                 // a select over one subselect merged into it where the answer is kept (SelectMerge, 2026-11-04), and a
                 // chain of windowed levels laid out again, each value once (SelectLayers, 2026-11-04, #169)
-                new SelectMerge(n -> n.toLowerCase(java.util.Locale.ROOT)), new SelectLayers(n -> n.toLowerCase(java.util.Locale.ROOT)),
+                new SelectMerge(n -> n.toLowerCase(java.util.Locale.ROOT), SelectMerge.queriedBy(OPERANDS_IN_A_QUERY)),
+                new SelectLayers(n -> n.toLowerCase(java.util.Locale.ROOT)),
                 new ConstantKeysAsExpressions(), new RootNumericTypes());
     }
 
@@ -407,8 +423,7 @@ public final class Postgres extends AnsiSqlRenderer {
                         .piece(unnest(p -> p.expr(ks, 0))).append(" WITH ORDINALITY AS __mu(__mk, __mo) ORDER BY __mo)");
                 yield writer.append("(CASE WHEN ").expr(ks, 4).append(" IS NULL OR ").expr(vs, 4)
                         .append(" IS NULL THEN NULL WHEN cardinality(").expr(ks, 0).append(") <> cardinality(")
-                        .expr(vs, 0).append(") THEN ").piece(mapRaise("The map key list does not align with the map"
-                                + " value list.")).append(" ELSE ").piece(keysChecked(entries)).append(" END)");
+                        .expr(vs, 0).append(") THEN ").piece(mapRaise(com.legend.sql.RaiseKind.MAP_KEYS_MISALIGNED)).append(" ELSE ").piece(keysChecked(entries)).append(" END)");
             }
             // the entries of every map, each key at its first place (map, then position) with the last map's value
             case MAP_CONCAT -> {
@@ -456,15 +471,16 @@ public final class Postgres extends AnsiSqlRenderer {
     private SqlWriter.Piece keysChecked(SqlWriter.Piece entries) {
         return w -> w.append("(CASE WHEN (SELECT count(*) FROM ").piece(unnest(entries))
                 .append(" AS __mk(e) WHERE jsonb_typeof(e -> 'key') = 'null') > 0 THEN ")
-                .piece(mapRaise("Map keys can not be NULL.")).append(" WHEN (SELECT count(DISTINCT e -> 'key') FROM ")
+                .piece(mapRaise(com.legend.sql.RaiseKind.MAP_KEY_NULL)).append(" WHEN (SELECT count(DISTINCT e -> 'key') FROM ")
                         .piece(unnest(entries)).append(" AS __mk(e)) < cardinality(").piece(entries)
-                .append(") THEN ").piece(mapRaise("Map keys must be unique.")).append(" ELSE ").piece(entries)
+                .append(") THEN ").piece(mapRaise(com.legend.sql.RaiseKind.MAP_KEYS_NOT_UNIQUE)).append(" ELSE ").piece(entries)
                 .append(" END)");
     }
 
-    /** DuckDB's map error, raised as a map (the CASE's type). */
-    private SqlWriter.Piece mapRaise(String message) {
-        SqlWriter.Piece text = raise(List.of(new SqlExpr.StringLit(message)), null, true);
+    /** A map's raise of {@code kind} (DuckDB's words the edge's, D1.1), raised as a map (the CASE's type). */
+    private SqlWriter.Piece mapRaise(com.legend.sql.RaiseKind kind) {
+        // a map construction's raise, its kind alone (the D part 1 audit's S4, 2026-11-15; its where went with BE's item 2)
+        SqlWriter.Piece text = raise(raiseArgs(new SqlExpr.RaiseText(kind, List.of())), null, true);
         return w -> w.append("CAST(").piece(text).append(" AS JSONB[])");
     }
 
@@ -564,6 +580,14 @@ public final class Postgres extends AnsiSqlRenderer {
      *  is a jsonb[] of its entries (a list of maps had been an array of arrays: PR #34's review, 2026-10-13). */
     private static boolean rebuilt(@com.legend.base.Nullable SqlType t) {
         return t instanceof SqlType.Array || t instanceof SqlType.Map;
+    }
+
+    /** A list's elements with their places ({@link com.legend.sql.SqlSource.ListElements}): the standard's
+     *  {@code unnest(...) WITH ORDINALITY}, 1-based, its list behind a scalar subquery as every unnest here
+     *  ({@link #unnest}: the planner's estimate never evaluates it; 2026-12-10, C3, the landing audit). */
+    @Override
+    protected SqlWriter listElementsSource(SqlWriter writer, com.legend.sql.SqlSource.ListElements le) {
+        return unnestWithOrdinality(writer, le, w -> w.append("(SELECT ").expr(le.list(), 0).append(")"));
     }
 
     /** {@code unnest(list)}, the list held behind a scalar subquery, at every unnest the dialect writes: Postgres
@@ -756,17 +780,33 @@ public final class Postgres extends AnsiSqlRenderer {
         };
     }
 
+    // the empty collection as a list: a reduction, an element or a rearrangement of it is the empty collection
+    // itself, NULL, as DuckDB answers over NULL (Postgres types every array: a reduction over an untyped NULL is
+    // refused, "could not determine polymorphic type", measured); a concatenation is its other lists (listConcat)
+    /** {@code PARSE_INT} (64-bit, PCT Long.MIN/MAX round-trips): the text's grammar guarded, then a BIGINT cast. Out of
+     *  {@link #call} 2026-11-17 for its line limit (CodeShapeGuardrailTest), the SQL unchanged. */
+    private SqlWriter parseInt(SqlWriter writer, SqlExpr x) {
+        return guardedParseInt(writer, x, w -> w.expr(typedText(x), 6).append(" ~ '^[+-]?[0-9]+$'"),
+                w -> castAs(w, typedText(x), "BIGINT"));
+    }
+
+    /** {@code ADD_INTERVAL} (unitFn, amount, date): amount times a one-unit interval -- exact for every unit and any
+     *  BIGINT amount (make_interval takes INTEGER). Out of {@link #call} 2026-11-17 for its line limit, the SQL
+     *  unchanged. */
+    private SqlWriter addInterval(SqlWriter writer, List<SqlExpr> a, int parentPrec) {
+        return op(writer, parentPrec, () -> writer.expr(a.get(2), 5).append(" + ").expr(a.get(1), 6)
+                .append(" * INTERVAL '1 ").append(intervalUnit(part(a.get(0)))).append("'"));
+    }
+
     @Override
     protected SqlWriter call(SqlWriter writer, SqlExpr.Call c, int parentPrec) {
-        // the empty collection as a list: a reduction, an element or a rearrangement of it is the empty collection
-        // itself, NULL, as DuckDB answers over a NULL list (Postgres types every array: a reduction over an untyped
-        // NULL is refused, "could not determine polymorphic type", measured); a concatenation is its other lists
-        // (listConcat)
         if (emptyCollection(c)) {
             return writer.append("NULL");
         }
         List<SqlExpr> a = c.args();
         return switch (c.fn()) {
+            // census J20 (2026-11-18): the one numeric rule, this dialect's full match (AnsiSqlRenderer.isNumeric)
+            case IS_NUMERIC -> isNumeric(writer, c.args().get(0), parentPrec);
             // ---- each function as this dialect spells it, by name (the dialect program's Phase 1, D1, 2026-10-13:
             // an exhaustive switch; a spelling several databases share is a named helper of the base)
             // the ANSI operators
@@ -778,15 +818,16 @@ public final class Postgres extends AnsiSqlRenderer {
             case IS_NULL -> isNullTest(writer, c.args());
             case IS_NOT_NULL -> isNotNullTest(writer, c.args());
             case IN -> inList(writer, c.args(), parentPrec);
-            case IS_DISTINCT_FROM, NULL_SAFE_NOT_EQUAL -> distinctFrom(writer, c.args());
-            case NULL_SAFE_EQUAL -> notDistinctFrom(writer, c.args());
+            case IS_DISTINCT_FROM, NULL_SAFE_NOT_EQUAL, NULL_SAFE_EQUAL, SAME_IN_ORDER, SAME_IN_ANY_ORDER -> nullSafe(writer, c);
             case XOR -> xorAsAndOr(writer, c.args(), parentPrec);
             // NULL-skipping flat concat (the database's concat skips NULL arguments)
             case CONCAT -> concatFlat(writer, c.args());
             // joinStrings' interleaved concat, never flattened
             case CONCAT_JOIN -> writer.function("concat", c.args());
+            // the product's join of a row's cells: CONCAT_WS skips a NULL part with its separator (measured, Phase 3)
+            case CONCAT_WS -> writer.function("concat_ws", c.args());
             // 64-bit parse (PCT Long.MIN/MAX round-trips)
-            case PARSE_INT -> castAs(writer, typedText(c.args().get(0)), "BIGINT");
+            case PARSE_INT, CAST_INT, CAST_FLOAT -> parses(writer, c, parentPrec);
             // parseDate(text): the ISO text as a timestamp
             case PARSE_DATE -> castAs(writer, typedText(c.args().get(0)), "TIMESTAMP");
             case PI -> writer.append("pi()");
@@ -802,8 +843,10 @@ public final class Postgres extends AnsiSqlRenderer {
             case DATE_TRUNC_DAY -> castAs(writer, c.args().get(0), "DATE");
             case DECIMAL_TO_TEXT -> writer.expr(varcharCast(c.args().get(0)), parentPrec);
             case BOOL_TO_TEXT -> castAs(writer, c.args().get(0), "VARCHAR");
-            case FLOAT_CANON -> floatCanonByText(writer, c.args(), parentPrec);
-            case FLOAT_PRINT -> floatPrintByText(writer, c, parentPrec);
+            case FLOAT_TO_TEXT -> floatToText(writer, c.args().get(0));
+            case FLOAT_FULL_TEXT -> castAs(writer, c.args().get(0), "VARCHAR");   // its own cast: SqlFn's javadoc
+            case DATETIME_TO_TEXT, DATETIME_CANON_TEXT, CELL_TEXT ->
+                    throw expandedFirst(c);
             case CURRENT_USER_FN -> writer.append("current_user");
             // the hooks: this dialect's own (or the base's refusal)
             case BIT_AND, BIT_OR, BIT_XOR, BIT_SHIFT_LEFT, BIT_SHIFT_RIGHT -> bitOp(writer, c.fn(), c.args());
@@ -822,7 +865,6 @@ public final class Postgres extends AnsiSqlRenderer {
             case COSH -> writer.function("cosh", c.args());
             case COT -> writer.function("cot", c.args());
             case DEGREES -> writer.function("degrees", c.args());
-            case FLOOR_RAW -> writer.function("floor", c.args());
             case GREATEST -> writer.function("greatest", c.args());
             case LEAST -> writer.function("least", c.args());
             case LEFT -> writer.function("left", c.args());
@@ -841,7 +883,7 @@ public final class Postgres extends AnsiSqlRenderer {
             case SPLIT_PART -> writer.function("split_part", c.args());
             case STARTS_WITH -> writer.function("starts_with", c.args());
             case STRPOS -> writer.function("strpos", c.args());
-            case SUBSTRING -> writer.function("substr", c.args());
+            case SUBSTRING, SUBSTRING_AS_GIVEN -> writer.function("substr", c.args());
             case TAN -> writer.function("tan", c.args());
             case TANH -> writer.function("tanh", c.args());
             case TIMEZONE -> writer.function("timezone", c.args());
@@ -877,9 +919,9 @@ public final class Postgres extends AnsiSqlRenderer {
             // Pure's divide-with-scale is HALF_UP; Postgres rounds double precision
             // half-EVEN and numeric half away from zero (POSTGRES_BACKEND.md §4.3),
             // and has no round(double, int) at all
-            case ROUND_HALF_UP -> roundHalfUp(writer, c);
+            case ROUND_HALF_UP, ROUND_RAW, DECIMAL_RAW -> rounds(writer, c);
             // the engine's out-of-domain answer is NaN; Postgres raises
-            case ACOS, ASIN -> acos(writer, c);
+            case ACOS, ASIN, ACOS_IN_DOMAIN, ASIN_IN_DOMAIN -> acos(writer, c);
 
             // ---- strings
             // the engine coerces a non-text argument (DuckDb's arm)
@@ -923,9 +965,7 @@ public final class Postgres extends AnsiSqlRenderer {
             case MAKE_TIMESTAMP -> makeTimestamp(writer, c);
             // (unitFn, amount, date): amount × a one-unit interval — exact for every
             // unit and any BIGINT amount (make_interval takes INTEGER)
-            case ADD_INTERVAL, ADD_INTERVAL_TEMPORAL -> op(writer, parentPrec, () -> writer.expr(a.get(2), 5)
-                    .append(" + ").expr(a.get(1), 6).append(" * INTERVAL '1 ")
-                    .append(intervalUnit(part(a.get(0)))).append("'"));
+            case ADD_INTERVAL, ADD_INTERVAL_TEMPORAL -> addInterval(writer, a, parentPrec);
             case DATE_DIFF -> writer.piece(dateDiff(a));
             // the origins are the base's (weeks align to the Monday 1969-12-29, everything else to
             // 1970); date_bin bins fixed-length intervals, so months and years count whole calendar
@@ -1096,6 +1136,18 @@ public final class Postgres extends AnsiSqlRenderer {
         return writer.append("make_timestamp(")
                 .join(a.subList(0, 5), ", ", (w, x) -> w.append("CAST(").expr(x, 0).append(" AS INTEGER)"))
                 .append(", CAST(").expr(a.get(5), 0).append(" AS DOUBLE PRECISION))");
+    }
+
+    /** The {@code PARSE_INT}, {@code CAST_INT} and {@code CAST_FLOAT} arm of {@link #call}: the checked parse, or the
+     *  database's own cast of a text as given. */
+    private SqlWriter parses(SqlWriter writer, SqlExpr.Call c, int parentPrec) {
+        return c.fn() == SqlFn.PARSE_INT ? parseInt(writer, c.args().get(0)) : rawCast(writer, c, parentPrec);
+    }
+
+    /** The {@code ROUND_HALF_UP}, {@code ROUND_RAW} and {@code DECIMAL_RAW} arm of {@link #call}: Pure's HALF_UP
+     *  rounding, or the database's own function as given (legend-engine's functions of the database; the base's {@code asGiven}). */
+    private SqlWriter rounds(SqlWriter writer, SqlExpr.Call c) {
+        return c.fn() == SqlFn.ROUND_HALF_UP ? roundHalfUp(writer, c) : asGiven(writer, c, "round", null);
     }
 
     /** Pure's HALF_UP rounding: round over NUMERIC (half away from zero), a double cast back. */
@@ -1312,7 +1364,7 @@ public final class Postgres extends AnsiSqlRenderer {
                 case JSON -> JsonbRead.CAST;
                 case ARRAY, OBJECT -> JsonbRead.CONVERT;
                 case BIGINT, SMALLINT, TINYINT, INTEGER, FLOAT, DOUBLE, REAL, BIT, TIMESTAMP, DATE, TIME,
-                        TIMESTAMP_NS, VARCHAR, OTHER, DISTINCT -> JsonbRead.NONE;
+                        TIMESTAMP_NS, TIMESTAMP_FINEST, VARCHAR, OTHER, DISTINCT -> JsonbRead.NONE;
             };
             case com.legend.sql.SqlDdl.ColumnType.Sized ignored -> JsonbRead.NONE;
             case com.legend.sql.SqlDdl.ColumnType.Scaled ignored -> JsonbRead.NONE;
@@ -1340,18 +1392,21 @@ public final class Postgres extends AnsiSqlRenderer {
         // slot's readers (to_char of a Date slot: "function to_char(character varying, unknown) does not exist",
         // the planner refusing before the raise could; step 9, 2026-10-19)
         if (p.out() != null && p.expr() instanceof SqlExpr.Call c && c.fn() == SqlFn.ERROR) {
-            writer.piece(raise(c.args(), p.out().type()));
+            writer.piece(raise(raised(c).args(), p.out().type()));
             String label = p.alias() != null ? aliasIdent(p.alias()) : implicitLabel(p);
             return label == null ? writer : writer.append(" AS ").append(label);
         }
         // the empty collection in a scalar slot is written as an untyped NULL, which Postgres types as text: the
         // slot's own type, so the column is what the plan declares; a struct slot's is its carrier, jsonb (a field
         // read off a text NULL was "operator does not exist: text -> unknown", zip of empty lists; step 9, 2026-10-19)
+        // a list slot is typed the same way, its elements' carrier (a verdict batch's slot a CASE of NULLs, for an
+        // assert that held, met another member's typed list: "UNION types text and character varying[]")
         if (p.out() != null && p.expr().type() instanceof com.legend.sql.TypeFact.Bottom
                 && (p.out().type() instanceof SqlType.Scalar || p.out().type() instanceof SqlType.Decimal
-                    || p.out().type() instanceof SqlType.Struct)) {
+                    || p.out().type() instanceof SqlType.Struct || p.out().type() instanceof SqlType.Array)) {
             writer.append("CAST(").expr(p.expr(), 0).append(" AS " + (p.out().type() instanceof SqlType.Struct
-                    ? carrier(p.out().type()) : castTypeName(p.out().type())) + ")");
+                    ? carrier(p.out().type()) : p.out().type() instanceof SqlType.Array a
+                    ? carrier(a.element()) + "[]" : castTypeName(p.out().type())) + ")");
             String label = p.alias() != null ? aliasIdent(p.alias()) : implicitLabel(p);
             return label == null ? writer : writer.append(" AS ").append(label);
         }
@@ -1470,6 +1525,13 @@ public final class Postgres extends AnsiSqlRenderer {
     /** Composite casts other than DECIMAL are the collection carrier's (leg P4). */
     @Override
     protected SqlWriter variantAwareCast(SqlWriter writer, SqlExpr.Cast c) {
+        // parseFloat: '0x10' read 16 and '1f' raised Postgres's own error (the probe, measured): legend-pure's grammar,
+        // the f stripped before Postgres's cast, which reads NaN, Infinity and whitespace itself (Phase 8)
+        if (isParseFloat(c)) {
+            SqlExpr x = c.value();
+            return guardedParseFloat(writer, x, w -> w.expr(x, 6).append(" ~ '" + FLOAT_GRAMMAR + "'"),
+                    w -> w.append("CAST(regexp_replace(").expr(x, 0).append(", '[fF][[:space:]]*$', '') AS DOUBLE PRECISION)"));
+        }
         if (c.target() instanceof SqlType.Array arr) {
             return listCast(writer, c, arr);
         }
@@ -1543,7 +1605,7 @@ public final class Postgres extends AnsiSqlRenderer {
         }
         if (c.value() instanceof SqlExpr.StringLit && c.target() != SqlType.Scalar.VARCHAR
                 && c.target() != SqlType.Scalar.TEMPORAL_TEXT && c.target() != SqlType.Scalar.DECIMAL_TEXT) {
-            return super.variantAwareCast(writer, new SqlExpr.Cast(typedText(c.value()), c.target()));
+            return super.variantAwareCast(writer, new SqlExpr.Cast(typedText(c.value()), c.target(), c.reason()));
         }
         return super.variantAwareCast(writer, c);
     }
@@ -1557,7 +1619,7 @@ public final class Postgres extends AnsiSqlRenderer {
      * Any other value is itself.
      */
     private static SqlExpr typedText(SqlExpr x) {
-        return x instanceof SqlExpr.StringLit ? new SqlExpr.Cast(x, SqlType.Scalar.VARCHAR) : x;
+        return x instanceof SqlExpr.StringLit ? new SqlExpr.Cast(x, SqlType.Scalar.VARCHAR, SqlExpr.Reason.DIALECT) : x;
     }
 
     /** A value to a list of scalars: a Variant array's elements read as the element type, in order (a
@@ -1683,10 +1745,45 @@ public final class Postgres extends AnsiSqlRenderer {
             throw new DialectCapability("REM over a Float of random() or a uuid reached Postgres: its exact remainder"
                     + " writes each operand where it reads it, which would draw it again");
         }
+        if (readsNoRow(a.get(0)) && readsNoRow(a.get(1))) {
+            return boundRemainder(writer, a);
+        }
         SqlWriter.Piece x = w -> w.append("CAST(").expr(a.get(0), 0).append(" AS DOUBLE PRECISION)");
         SqlWriter.Piece y = w -> w.append("CAST(").expr(a.get(1), 0).append(" AS DOUBLE PRECISION)");
-        SqlWriter.Piece kx = exponent(x);
-        SqlWriter.Piece ky = exponent(y);
+        return remainderOf(writer, x, y, exponent(x), exponent(y));
+    }
+
+    /**
+     * {@link #exactRemainder} of two operands that read no row (a literal, a plan parameter, a cast or call of them),
+     * each written ONCE (5b's leftover, the orchestrator's MUST of 2026-11-17: the Float literal a double since S20,
+     * a rem of literals took the operand-repeating form, 14,203 repeated characters in the lean baseline): bound in a
+     * scalar subquery that reads no outer row -- so legal in a grouped select too, where an outer reference is not
+     * ({@link #exactRemainder}) -- the operands, then their powers, each a column of the one row it reads.
+     */
+    private SqlWriter boundRemainder(SqlWriter writer, List<SqlExpr> a) {
+        writer.append("(SELECT ");
+        remainderOf(writer, w -> w.append("rx"), w -> w.append("ry"), w -> w.append("kx"), w -> w.append("ky"));
+        return writer.append(" FROM (SELECT rx, ry, ").piece(exponent(w -> w.append("rx"))).append(" AS kx, ")
+                .piece(exponent(w -> w.append("ry"))).append(" AS ky FROM (SELECT CAST(").expr(a.get(0), 0)
+                .append(" AS DOUBLE PRECISION) AS rx, CAST(").expr(a.get(1), 0)
+                .append(" AS DOUBLE PRECISION) AS ry) AS remo) AS remk)");
+    }
+
+    /** Whether {@code e} reads no row: a literal or a plan parameter, or a cast or call of such. */
+    private static boolean readsNoRow(SqlExpr e) {
+        if (e instanceof SqlExpr.Cast c) {
+            return readsNoRow(c.value());
+        }
+        if (e instanceof SqlExpr.Call c) {
+            return c.args().stream().allMatch(Postgres::readsNoRow);
+        }
+        return e instanceof SqlExpr.IntLit || e instanceof SqlExpr.FloatLit || e instanceof SqlExpr.DecimalLit
+                || e instanceof SqlExpr.NullLit || e instanceof SqlExpr.PlanParam;
+    }
+
+    /** The remainder's text over the operands {@code x}, {@code y} and their powers {@code kx}, {@code ky}. */
+    private static SqlWriter remainderOf(SqlWriter writer, SqlWriter.Piece x, SqlWriter.Piece y, SqlWriter.Piece kx,
+            SqlWriter.Piece ky) {
         // (the common power never below zero: a larger one scales the integers up, exact in NUMERIC, and the result
         // is then one division, written once)
         SqlWriter.Piece k = w -> w.append("greatest(").piece(kx).append(", ").piece(ky).append(", 0)");
@@ -1736,12 +1833,17 @@ public final class Postgres extends AnsiSqlRenderer {
         return false;
     }
 
-    /** The {@code ACOS}, {@code ASIN} arm of {@link #call}. */
+    /** The {@code ACOS}, {@code ASIN} arm of {@link #call}, and their {@code _IN_DOMAIN} forms': the function alone
+     *  where the statement's own guard holds the value within the domain. */
     private SqlWriter acos(SqlWriter writer, SqlExpr.Call c) {
         List<SqlExpr> a = c.args();
-        String f = c.fn() == SqlFn.ACOS ? "acos" : "asin";
+        String f = c.fn() == SqlFn.ACOS || c.fn() == SqlFn.ACOS_IN_DOMAIN ? "acos" : "asin";
+        if (c.fn() == SqlFn.ACOS_IN_DOMAIN || c.fn() == SqlFn.ASIN_IN_DOMAIN) {
+            return writer.function(f, a);
+        }
         return writer.append("(CASE WHEN (").expr(a.get(0), 0).append(") BETWEEN -1 AND 1 THEN ").append(f)
-                .append("(").expr(a.get(0), 0).append(") ELSE CAST('NaN' AS DOUBLE PRECISION) END)");
+                .append("(").expr(a.get(0), 0).append(") WHEN (").expr(a.get(0), 0)
+                .append(") IS NOT NULL THEN CAST('NaN' AS DOUBLE PRECISION) END)");
     }
 
     /** The {@code REGEXP_EXTRACT} arm of {@link #call}. */
@@ -1834,13 +1936,23 @@ public final class Postgres extends AnsiSqlRenderer {
     }
 
     private SqlWriter.Piece raise(List<SqlExpr> a, @com.legend.base.Nullable SqlType slot, boolean unnestable) {
+        return raise(a, slot, unnestable, null);
+    }
+
+    /** {@link #raise} whose message also joins {@code rowTerm} cut to nothing, so it depends on the row
+     *  ({@link #raiseAs}). */
+    private SqlWriter.Piece raise(List<SqlExpr> a, @com.legend.base.Nullable SqlType slot, boolean unnestable,
+            @com.legend.base.Nullable SqlExpr rowTerm) {
         SqlWriter.Piece text = w -> {
             w.append("CAST(CAST(chr(31) || ");
             if (a.size() > 1) {
                 w.expr(a.get(1), 0).append(" || chr(30) || ");
             }
-            w.append("(").expr(a.get(0), 0).append(") || chr(31)")
-                    .append(unnestable || w.inPlanned() ? " || left(CAST(random() AS VARCHAR), 0)" : "")
+            w.append("(").expr(a.get(0), 0).append(") || chr(31)");
+            if (rowTerm != null) {
+                w.append(" || left(CAST(").expr(rowTerm, 0).append(" AS VARCHAR), 0)");
+            }
+            w.append(unnestable || w.inPlanned() ? " || left(CAST(random() AS VARCHAR), 0)" : "")
                     .append(" AS TIMESTAMPTZ) AS VARCHAR)");
         };
         // typed as its slot (never evaluated: the TIMESTAMPTZ cast raises first) -- a list of scalars too
@@ -1849,6 +1961,24 @@ public final class Postgres extends AnsiSqlRenderer {
                         || arr.element() instanceof SqlType.Decimal);
         return typed && slot != null
                 ? w -> w.append("CAST(").piece(text).append(" AS ").append(castTypeName(slot)).append(")") : text;
+    }
+
+    /** A guarded parse's raise, typed as the slot (the raise is text here, {@link #raise}): "CASE types character
+     *  varying and double precision cannot be matched" otherwise (the local probe, 2026-11-16). */
+    @Override
+    protected SqlWriter raiseAs(SqlWriter writer, SqlExpr raise, SqlType slot) {
+        if (!(raise instanceof SqlExpr.Call call && call.fn() == SqlFn.ERROR)) {
+            return super.raiseAs(writer, raise, slot);
+        }
+        // the raise depends on its row: a site's message is a constant token (D's Phase 2), and a STABLE cast of a
+        // constant is pre-evaluated wherever the planner estimates (a write's join and filter conditions: the Cypher
+        // island's storeId parse fired at planning, 124 cypher_parity_postgres regressions, 2026-11-17) -- the parsed
+        // text, cut to nothing, joins it: immutable, never NULL in this arm (the guard's IS NULL arm is first), no
+        // planner cost (unlike the volatile term a list's raise carries)
+        SqlExpr rowTerm = call.args().get(0) instanceof SqlExpr.RaiseText r && !r.operands().isEmpty()
+                ? r.operands().get(0) : null;
+        return writer.piece(raise(raised(call).args(), slot,
+                slot instanceof SqlType.Array || slot instanceof SqlType.Map, rowTerm));
     }
 
     /** A condition, or an operand of AND or OR, that IS error() (a filter of fail(...): the timeseries library's
@@ -1878,7 +2008,7 @@ public final class Postgres extends AnsiSqlRenderer {
 
     private SqlWriter.Piece branch(SqlExpr value, @com.legend.base.Nullable SqlType slot) {
         return value instanceof SqlExpr.Call call && call.fn() == SqlFn.ERROR
-                ? raise(call.args(), slot) : w -> w.expr(value, 0);
+                ? raise(raised(call).args(), slot) : w -> w.expr(value, 0);
     }
 
     private static DialectCapability wall(SqlFn fn, String why) {
@@ -1931,7 +2061,7 @@ public final class Postgres extends AnsiSqlRenderer {
             boolean zero = !m.group(2).isEmpty();
             int width = m.group(3).isEmpty() ? 0 : Integer.parseInt(m.group(3));
             char conversion = m.group(5).charAt(0);
-            SqlExpr asText = new SqlExpr.Cast(x, SqlType.Scalar.VARCHAR);
+            SqlExpr asText = new SqlExpr.Cast(x, SqlType.Scalar.VARCHAR, SqlExpr.Reason.DIALECT);
             SqlWriter.Piece value = switch (conversion) {
                 case 's', 'd' -> isText(x) ? w -> w.expr(x, 0) : w -> w.expr(asText, 0);
                 case 'f' -> {
@@ -2175,7 +2305,7 @@ public final class Postgres extends AnsiSqlRenderer {
     protected SqlWriter hashSigned(SqlWriter writer, List<SqlExpr> a) {
         writer.append("CAST(CAST('x' || left(md5(CAST(json_build_array(");
         writer.join(a, ", ", (w, x) -> w.expr(isText(x) || x instanceof SqlExpr.NullLit ? x
-                : new SqlExpr.Cast(x, SqlType.Scalar.VARCHAR), 0));
+                : new SqlExpr.Cast(x, SqlType.Scalar.VARCHAR, SqlExpr.Reason.DIALECT), 0));
         return writer.append(") AS TEXT)), 16) AS BIT(64)) AS BIGINT)");
     }
 
@@ -2322,7 +2452,24 @@ public final class Postgres extends AnsiSqlRenderer {
             return writer.append("(array_agg(").expr(r.args().get(0), 0).append(" ORDER BY ").expr(r.args().get(0), 0)
                     .append(direction).append(" NULLS LAST))[1]");
         }
+        // an instance (a struct) is held as jsonb too, which has no MIN or MAX ("function min(jsonb) does not exist":
+        // a one-valued side read as its least value comparing two instances). It is ordered by its fields in their
+        // declared order (sortKey), as DuckDB compares a struct, never by jsonb's own order (an object's keys in their
+        // storage order, shorter keys first, gave another least row); a NULL instance last, as NULLS LAST. This aligns
+        // Postgres's answer with DuckDB's; which order an instance has is the user's open question
+        // (docs/records/build-postgres-b-2026-12-07/BUILD.md)
+        if (r.args().size() == 1 && r.orderBy().isEmpty() && structOf(r.args().get(0)) instanceof SqlType.Struct st) {
+            SqlExpr x = r.args().get(0);
+            SqlWriter.Piece held = w -> w.expr(x, 0);
+            return writer.append("(array_agg(").expr(x, 0).append(" ORDER BY ").expr(x, 0).append(" IS NULL, ")
+                    .piece(sortKey(held, st, direction)).append("))[1]");
+        }
         return aggregate(writer, name, r);
+    }
+
+    /** The struct an expression's value is, or null: an instance, which Postgres holds as jsonb. */
+    private static SqlType.@com.legend.base.Nullable Struct structOf(SqlExpr e) {
+        return e.type() instanceof com.legend.sql.TypeFact.Typed t && t.type() instanceof SqlType.Struct st ? st : null;
     }
 
     /** The {@code MEDIAN} arm of {@link #reducer}. */
@@ -2406,6 +2553,14 @@ public final class Postgres extends AnsiSqlRenderer {
                 SqlAgg.Fn.MODE, SqlAgg.Fn.QUANTILE_CONT, SqlAgg.Fn.QUANTILE_DISC).contains(r.fn())) {
             throw new DialectCapability(r.fn() + " over a window reached Postgres, where"
                     + " ordered-set aggregates take no OVER clause");
+        }
+        // the least or greatest of a value held as jsonb (a Variant, an instance) is an ordered array_agg's first
+        // element (extreme), and an element of an array takes no OVER clause: refused by name, never a syntax error
+        if (w.fn() instanceof SqlAgg.Reducer r && (r.fn() == SqlAgg.Fn.MIN || r.fn() == SqlAgg.Fn.MAX)
+                && r.args().size() == 1 && r.orderBy().isEmpty()
+                && (isJson(r.args().get(0)) || structOf(r.args().get(0)) != null)) {
+            throw new DialectCapability(r.fn() + " over a window of a value held as jsonb reached Postgres, where its"
+                    + " least or greatest is an ordered array_agg's first element, which takes no OVER clause");
         }
         // a windowed avg or moment is numeric here too, and the pass sees only grouped ones
         return w.fn() instanceof SqlAgg.Reducer r && DOUBLE_AGGREGATES.contains(r.fn())
@@ -2536,7 +2691,8 @@ public final class Postgres extends AnsiSqlRenderer {
                 case FLOAT, DOUBLE -> "DOUBLE PRECISION";
                 case REAL -> "REAL";
                 case BIT -> "BOOLEAN";
-                case TIMESTAMP -> "TIMESTAMP";
+                // the finest (ruling 7): its timestamp, microseconds; a finer value is rounded by the database
+                case TIMESTAMP, TIMESTAMP_FINEST -> "TIMESTAMP";
                 case DATE -> "DATE";
                 case TIME -> "TIME";
                 // a nanosecond timestamp column: Postgres's timestamps keep microseconds (the nanosecond leg's wall)
@@ -2608,5 +2764,25 @@ public final class Postgres extends AnsiSqlRenderer {
     @Override
     protected SqlWriter tempTableAs(com.legend.sql.SqlDml.CreateTempTableAs ct) {
         return createTemporaryTableAs(ct, true);
+    }
+
+    /** {@inheritDoc} The value's NUMERIC rounded to six places, trimmed: a NUMERIC holds every double, NaN and the infinities by Pure's names (measured on the embedded Postgres, 2026-11-15). */
+    @Override
+    @SpellingArm
+    protected SqlWriter floatToText(SqlWriter writer, SqlExpr x) {
+        return trimmedSix(writer, "rtrim", w -> w.append("CAST(ROUND(CAST(").expr(x, 0)
+                .append(" AS NUMERIC), 6) AS VARCHAR)"));
+    }
+
+    /** A Float literal: the base's, but a negative zero, cast from its text -- an exponent literal is a NUMERIC here,
+     *  which has no -0 (the orchestrator's round 56, 2026-11-15: -0.0 was written 0.0). */
+    @Override
+    protected String floatLiteral(double v) {
+        if (v == 0.0 && Double.doubleToRawLongBits(v) != 0L) {
+            return "CAST('-0' AS DOUBLE PRECISION)";
+        }
+        // a Float literal is the double (S20, Phase 5b, 2026-11-17): an exponent literal is a NUMERIC here, so the
+        // double's digits cast (unmeasured locally: the Postgres lane measures it)
+        return Double.isFinite(v) ? Double.toString(v) + "::float8" : super.floatLiteral(v);
     }
 }

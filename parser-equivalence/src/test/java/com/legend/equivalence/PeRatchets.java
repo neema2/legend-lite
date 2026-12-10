@@ -14,8 +14,9 @@ import java.util.TreeMap;
 
 /**
  * PARSER-EQUIVALENCE'S MEASURED RATCHET VALUES (Bazel workplan P2-16, decision D9 (b)): counts tests pinned by
- * hand-copied constants -- the own-corpus elements matching the referee, the mutant deck's size -- measured by this
- * program into {@code ratchets.tsv} ({@code key<TAB>value}, sorted). {@code //parser-equivalence:ratchets} runs it,
+ * hand-copied constants -- the mutant deck's size, the own-corpus elements matching the referee and rejected by it,
+ * each by test file since 2026-12-09 -- measured by this
+ * program into {@code ratchets.tsv} ({@code key<TAB>value}, sorted, a blank line between values since 2026-12-09). {@code //parser-equivalence:ratchets} runs it,
  * {@code bazel run //parser-equivalence:update_ratchets} writes the committed copy and {@code //:generated} fails when
  * it is stale; a test compares its live value with the committed one ({@link #measured}). Allowances (the per-host
  * and per-file pins) stay hand-owned in Java.
@@ -28,73 +29,22 @@ public final class PeRatchets {
 
     private PeRatchets() {}
 
-    /** Each move of a value, dated and with its reason (AGENTS.md: a pin moves only with one; the A delta audit's note
-     *  16, 2026-11-11), written into the file as comments above the values. A move appends a line here in the change
-     *  that regenerates the file. */
+    /** The notes, dated, written into the file as comments above the values (AGENTS.md: a pin moves only with one).
+     *  Since 2026-12-09 (the user: "We only want justification for bad changes") only a BAD move needs one: a test file's
+     *  own-corpus matches down or gone, or its rejections up or new. Its note names the file's simple name and holds the
+     *  date, and tools/guards/shrink_only.py (ratchet_moves; CI's shrink-only job) fails a bad move without one. A good
+     *  move -- more matches, fewer rejections, the deck -- needs none: THE USER'S STANDING WORD, 2026-11-24 (relayed by
+     *  the orchestrator, verbatim: "Int as float agree, parser bumps are always okay"). The single total's moves, 3090
+     *  to 3462, each with its dated line until 2026-12-09, are in git (git log -p on ratchets.tsv). */
     static final java.util.List<String> HISTORY = java.util.List.of(
-            "own_corpus.matched 3090 -> 3091 (2026-11-09, 8ff49fc0): the follow-up audit's tests' models",
-            "own_corpus.matched 3091 -> 3093 (2026-11-10, 59758819): the A2-A5 tests' models",
-            "own_corpus.matched 3093 -> 3096 (2026-11-10, b8337475): A6's time-zone and number-text tests' models",
-            "own_corpus.matched 3096 -> 3100 (2026-11-10, 1e2c23b3): A7's date-time fraction tests' models",
-            "own_corpus.matched 3100 -> 3106 (2026-11-10, c755071b): the A checkpoint's tests' models (QueryRuntimeTest,"
-                    + " RowLoadCellsTest, TextPlanSourceTest and the rest)",
-            "own_corpus.matched 3106 -> 3116 (2026-11-11, B2e): EmbeddedDataKindsTest's ten elements (a Database and three"
-                    + " Data elements; a service's model of six)",
-            "own_corpus.matched 3116 -> 3117 (2026-11-11, B2a): JsonSourceFrameArrayTextTest's class, the frame's model",
-            "own_corpus.matched 3117 -> 3136 (2026-11-11, B2d.2 and its audit round): the test-data generator's tests'"
-                    + " models (GeneratedTestDataProgramTest's store, mapping, helpers and runtimes, TestDataPlannerTest's"
-                    + " and ReservedNamesGenerationTest's)",
-            "own_corpus.matched 3136 (2026-11-11, the JSON pass, 101b557, merged onto B2d.2): it measured 3117 -> 3126 on its"
-                    + " own branch; the merged tree measures 3136, the two branches' moves not additive (as measured, not"
-                    + " attributed)",
-            "own_corpus.matched 3136 -> 3137 (2026-11-11, B3 merged onto the total wall, f1a6eea2c): B3's tests' models (its"
-                    + " remote mount's and host file's tests)",
-            "own_corpus.matched 3137 -> 3140 (2026-11-11, the B checkpoint's audit fixes on claude/total-wall: M1, C1/C9,"
-                    + " C3, LOW 8): their tests' models (a Databricks runtime with a declared parameter, the catalog's"
-                    + " staged reads, the text plan's catalog read)",
-            "own_corpus.matched 3140 -> 3159 (2026-11-12, B2d.3a-e on claude/total-wall-b2d3): the generator's slices'"
-                    + " tests' models (TestDataPlannerTest's view, seed, schema and reload models, TestDataRoutesTest's"
-                    + " store, mapping and runtime)",
-            "own_corpus.matched 3159 -> 3163 (2026-11-12, the B checkpoint's G4 and the routes' parameters on"
-                    + " claude/total-wall-b2d3): their tests' models (TestDataPlannerTest's keyless table and lower-case"
-                    + " view, GeneratedTestDataProgramTest's lower-case table, TestDataRoutesTest's parameterised query)",
-            "own_corpus.matched 3163 -> 3164 (2026-11-12, G7 built as ruled, S302, on claude/total-wall-b2d3):"
-                    + " TestDataTextAsWrittenTest's store",
-            "own_corpus.matched 3164 -> 3166 (2026-11-12, the simple synthesize slice merged, a24f3a5b4):"
-                    + " DuckDbSynthesizeTest's models (its TRADES table and the refusals' tables)",
-            "own_corpus.matched 3166 -> 3179 (2026-11-12, the B2d.3 audit's findings M1-M5, L1-L9): their tests'"
-                    + " models (TestDataPlannerTest's route text, seed shapes, default-schema and view-with-note models,"
-                    + " TestDataTextAsWrittenTest's two-database connection, TestDataRoutesTest's view and unmapped"
-                    + " runtime, PostgresArmTest's seed model)",
-            "own_corpus.matched 3179 -> 3192 (2026-11-12, L9's printing merged, 7d1bfcf8e; it measured 3164 -> 3177 on its"
-                    + " branch): its tests' models (TestDataPlannerTest's timestamp store, GeneratedTestDataPrintingTest's,"
-                    + " TestDataRoutesTest's timestamp route)",
-            "own_corpus.matched 3192 -> 3211 (2026-11-13, the final full audit's fixes, d7c037ebf, found red by the gate on"
-                    + " that head): their tests' models (TestDataRoutesTest's temporal keys, TdsTemporalCellTest,"
-                    + " EngineSeedRowTest's refusals, DuckDbOutputPlanTest's every-type and decimal-sum tables, the"
-                    + " snapshot-copy and output-plan tests)",
-            "own_corpus.matched 3211 -> 3246 (2026-11-13, main's #95 merged into the timeseries branch, 599d3c4c8, PR"
-                    + " #81; the branch read 3126 alone at 27a35760b): the timeseries branch's tests' models (the #TS"
-                    + " island's, the library's, the documents', the adversarial fixture's and the frame and as-of"
-                    + " tests')",
-            "own_corpus.matched 3211 -> 3226 (2026-11-14, C4's must-haves M1-M5, found red by the gate on b915e29405):"
-                    + " the stream's new tests' models (PreQuotedNamesTest's H2 model for the auditor's FILE_READ case among"
-                    + " them)",
-            "own_corpus.matched 3226, 3246 -> 3261 (2026-11-14, merged main 3a217086a (#81) into the separation stream,"
-                    + " measured by //parser-equivalence:update_ratchets on the merged tree): both sides' models together",
-            "own_corpus.matched 3246 -> 3272 (main merged into claude/deephaven-3-browser, 729e3e6d; recorded"
-                    + " 2026-11-15, the move landed without its line): the Deephaven branch's and main's tests' models",
-            "own_corpus.matched 3272 -> 3274 (2026-11-15, the deployment program's steps 3 and 5 on"
-                    + " claude/deephaven-3-browser): DeploymentPlannerTest's runtimes and its in-tab deployment's"
-                    + " model",
-            "own_corpus.matched 3274, 3261 -> 3289 (2026-11-15, main cf865632 merged into claude/deephaven-3-browser,"
-                    + " measured by //parser-equivalence:update_ratchets on the merged tree): both sides' models together,"
-                    + " 3274 + 3261 - 3246, their shared base",
-            "own_corpus.matched 3261 -> 3262 (2026-11-15, C5-J, found by the gate on its branch): its new tests' models,"
-                    + " measured by //parser-equivalence:update_ratchets",
-            "own_corpus.matched 3289, 3262 -> 3290 (2026-11-16, main 4dfbb5b7 merged into claude/deephaven-3-browser,"
-                    + " measured by //parser-equivalence:update_ratchets on the merged tree): both sides' models together,"
-                    + " 3289 + 3262 - 3261, their shared base");
+            "own_corpus.matched split by test file (2026-12-09, the contribution-friction fixes; the user, of a loose"
+                    + " floor in its place: \"I really don't like the loosening of the guard\"): own_corpus.matched:<file>"
+                    + " and own_corpus.rejected:<file>, each exact, one line a file with a blank line between, so two"
+                    + " changes to different test files rarely meet; a bad move needs a dated line here naming the file",
+            "own_corpus.rejected:src/test/java/com/legend/platform/ComparisonProvenanceTest.java 0 -> 1 (2026-12-10,"
+                    + " heavy failures A1's follow-up): its model of functions generic over relations, lite's own grammar"
+                    + " (legend-engine refuses a function's type parameters; S112), declared an extension host"
+                    + " (OwnDialectCensusTest); the file's other 7 elements still match");
 
     public static void main(String[] args) throws Exception {
         if (args.length != 1) {
@@ -102,14 +52,17 @@ public final class PeRatchets {
         }
         Map<String, Integer> out = new TreeMap<>();
         out.put("mutation.deck", MutationFuzzTest.deckSize());
-        OwnCorpusLedgerDraft.Diffs own = OwnCorpusLedgerDraft.diffs();
-        out.put("own_corpus.matched", own.matched());
-        // the count's verdicts by kind on one line: two measurements that differ diff to one line
-        System.out.println("[pe-ratchets] own_corpus " + own.kinds());
+        out.putAll(OwnCorpusLedgerDraft.diffs().byFile());
         StringBuilder text = new StringBuilder("# parser-equivalence's measured ratchet values (PeRatchets) --"
                 + " regenerate: bazel run //parser-equivalence:update_ratchets\n");
         HISTORY.forEach(h -> text.append("# ").append(h).append('\n'));
-        out.forEach((k, v) -> text.append(k).append('\t').append(v).append('\n'));
+        // a blank line between values (2026-12-09): git merges two changes to neighbouring lines only when an unchanged
+        // line stands between them, and two changes to neighbouring test files' counts are the common pair
+        String sep = "";
+        for (Map.Entry<String, Integer> e : out.entrySet()) {
+            text.append(sep).append(e.getKey()).append('\t').append(e.getValue()).append('\n');
+            sep = "\n";
+        }
         Files.writeString(Path.of(args[0]), text.toString(), StandardCharsets.UTF_8);
     }
 
@@ -142,6 +95,17 @@ public final class PeRatchets {
             }
             return m;
         }
+    }
+
+    /** The committed values whose keys start with {@code prefix}, sorted. */
+    static Map<String, Integer> measuredUnder(String prefix) {
+        Map<String, Integer> out = new TreeMap<>();
+        Committed.VALUES.forEach((k, v) -> {
+            if (k.startsWith(prefix)) {
+                out.put(k, v);
+            }
+        });
+        return out;
     }
 
     /** The committed measured value for {@code key}. */

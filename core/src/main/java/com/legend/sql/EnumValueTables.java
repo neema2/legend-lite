@@ -15,7 +15,7 @@ import java.util.Optional;
  * docs/execution-plan-boundary-2026-10-05/probes/enum-index-results.txt). The decoded comparison the lowering writes
  * ({@code CASE WHEN col = 'A' ... END = ?}) answers the same rows and reads every one. {@code !=}'s comparison becomes
  * the table's NOT IN, the null arms beside it as they are; a list of names ({@code in}, {@code contains}) filters the
- * table by {@code name = ANY(?)}. The legacy plan has its own form ({@code PlanEnumForm}).
+ * table by {@code name = ANY(?)}.
  */
 public final class EnumValueTables extends SqlRewriter {
 
@@ -52,7 +52,7 @@ public final class EnumValueTables extends SqlRewriter {
     }
 
     private static boolean enumParam(SqlExpr e) {
-        return e instanceof SqlExpr.PlanParam p && p.kind() == SqlExpr.PlanParam.Kind.ENUM;
+        return e instanceof SqlExpr.PlanParam p && p.valueType() == SqlExpr.PlanParam.ValueType.ENUM;
     }
 
     /** {@code decoded}'s source column IN the value table of its decode, its names filtered by {@code param} (one

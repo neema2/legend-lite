@@ -127,13 +127,28 @@ final class Overloads {
         // yet, so the call keeps its signature typing (the engine types
         // a closure body by signatures too; it pastes nothing)
         if (requiresNormalization(a.chosen()) && storedLambdas.isEmpty()) {
-            return inlineNormalized(af, a, env);
+            // a function's body typed into the call: a body the query reaches, for the comparison setting (the edition
+            // program's step 2b, 2026-11-26; until then never read, B3 step 5)
+            // (a lambda the caller wrote into the call stays the caller's code inside the body: Typer.callerLambdas)
+            af.parameters().forEach(t::writtenHere);
+            // (in the function's own edition: P4, 2026-12-02; whether it is another than the caller's, asked before
+            // the body's edition is taken up)
+            boolean anotherEdition = t.ofAnotherEdition(a.chosen());
+            return t.inEditionOf(a.chosen(), () -> t.comparing(t.whoseBody(a.chosen()) == Typer.Compared.UNREAD
+                    ? Typer.Compared.UNREAD : Typer.Compared.GENERIC_BODY, a.chosen().qualifiedName(),
+                    () -> inlineNormalized(af, a, env, anotherEdition)));
         }
         TypedSpec shadow = derivedShadow(af, a, env);
         if (shadow != null) {
             return shadow;
         }
-        return rawGridOrSelf(CallNodes.mint(ctx.implementations(), a.chosen(), a.args(), a.out(), af.pos()), env);
+        TypedSpec call = rawGridOrSelf(CallNodes.mint(ctx.implementations(), a.chosen(), a.args(), a.out(), af.pos()),
+                env);
+        // the one equality (B3 step 5, the user's ruling of 2026-11-24): a comparison across types is what the door's
+        // comparison setting says it is (CrossTypeRule; the edition program's step 2b, 2026-11-26) -- lite's the marker
+        // its planner refuses, a compatibility door's the database's comparison or Pure's answer; in code the setting
+        // does not read (an island's translation, a planning-time frame, a mapping's operation) it is the call
+        return t.compared(call, a.chosen(), a.args(), af.pos());
     }
 
     /** Leg 6a — the receiver's OWN qualified property SHADOWS an
@@ -204,7 +219,9 @@ final class Overloads {
         }
         String fqn = nc.callee().qualifiedName();
         String sql = null;
-        if ((com.legend.compiler.element.type.PlatformTypes.EXECUTE_IN_DB.equals(fqn)
+        // executeInDb or legend-engine's own (ruling 7): one effect, by its overloads' ids
+        if ((com.legend.builtin.NativeFn.Effect.of(nc.callee().id()).orElse(null)
+                        == com.legend.builtin.NativeFn.Effect.EXECUTE_IN_DB
                     || com.legend.compiler.element.type.PlatformTypes.EXECUTE_IN_DB_TO_TDS.equals(fqn))
                 && !nc.args().isEmpty()
                 && nc.args().get(0) instanceof
@@ -336,7 +353,7 @@ final class Overloads {
     private static final int MAX_NESTED_EXPANSIONS = 16;
 
 
-    private TypedSpec inlineNormalized(AppliedFunction af, Application a, Env env) {
+    private TypedSpec inlineNormalized(AppliedFunction af, Application a, Env env, boolean anotherEdition) {
         TypedFunction chosen = a.chosen();
         com.legend.model.FunctionId key = chosen.id();
         if (java.util.Collections.frequency(normalizing, key) >= MAX_NESTED_EXPANSIONS) {
@@ -369,6 +386,15 @@ final class Overloads {
             subst.put(chosen.parameters().get(i).name(), arg);
             if (!(arg instanceof LambdaFunction) && Type.schemaView(typedArg.info().type()) != null) {
                 typedArgs.put(arg, typedArg);
+            } else if (!(arg instanceof LambdaFunction) && anotherEdition) {
+                // P4 (the audit of the proof's B2, 2026-12-02): an argument the caller wrote is the caller's code, of
+                // the caller's edition: kept as the caller typed it, never typed again in the body's edition
+                typedArgs.put(arg, typedArg);
+            } else if (t.holdsAQueryAnswer(typedArg)) {
+                // an argument written in the body a door receives keeps the setting's answers for the query: the body
+                // is typed as a body, its argument as the caller typed it (B3 step 5a's review, M1, 2026-11-25; by the
+                // answers' identity since the edition program's step 2b, when a door's answer stopped being a marker)
+                typedArgs.put(arg, typedArg);
             }
         }
         // α-hygiene (the UserCallInliner rule at source level): the body's
@@ -395,10 +421,27 @@ final class Overloads {
             if (hygienic.written().isEmpty() || said == null) {
                 throw e;
             }
-            throw new TypeInferenceException(hygienic.restore(said), e);
+            throw restored(e, hygienic);
         } finally {
             normalizing.pop();
         }
+    }
+
+    /** {@code e} in the names the user wrote (stage B's B1, 2026-11-20; the one error model, BE, 2026-11-21): an error
+     *  with a record keeps it, its values and its frames' values restored -- so the record an audience words keeps what
+     *  the user wrote; any other error (no record: lite's words alone) its message restored, wrapping it (one with no
+     *  message as it is). */
+    private static TypeInferenceException restored(TypeInferenceException e, ColumnHygiene.Renamed hygienic) {
+        com.legend.error.ErrorRecord r = e.record();
+        if (r != null) {
+            return new TypeInferenceException(new com.legend.error.ErrorRecord(r.code(),
+                    r.values().stream().map(hygienic::restore).toList(), r.position(), r.frames().stream()
+                            .map(f -> new com.legend.error.ErrorRecord.Frame(f.kind(),
+                                    f.values().stream().map(hygienic::restore).toList())).toList()));
+        }
+        String said = e.getMessage();
+        // no message: nothing written to restore
+        return said == null ? e : new TypeInferenceException(hygienic.restore(said), e);
     }
 
     /** Every column name a call's tables have and its arguments name: what an expansion's fresh names avoid. */
@@ -450,7 +493,11 @@ final class Overloads {
         try {
             kernel.unify(want, got, new Bindings());
         } catch (TypeInferenceException e) {
-            throw new TypeInferenceException(said + ": " + e.getMessage(), e);
+            // the unifier's error inside the body's frame (stage B's BE, 2026-11-21, the one error model)
+            throw new TypeInferenceException(new com.legend.error.ErrorRecord.Frame(
+                    com.legend.error.FrameKind.BODY_ANSWERS, java.util.List.of(chosen.qualifiedName(),
+                            String.valueOf(columnNames(got)), declared.type().typeName(),
+                            String.valueOf(columnNames(want)))), e);
         }
         List<String> extra = got.columns().stream().map(Type.Column::name)
                 .filter(n -> want.columns().stream().noneMatch(c -> InferenceKernel.sameColumn(c.name(), n)))
@@ -614,7 +661,9 @@ final class Overloads {
                     + " or a misspelling)");
         }
         InferenceKernel.Resolution r = kernel.resolveOverload(candidates, argTypes, expected);
-        List<TypedSpec> typedArgs = Typer.withOperatorRun(r.chosen(), args);
+        // (a Float literal written into a Decimal's sum, difference or product is the Decimal its digits write)
+        List<TypedSpec> typedArgs = NumberLiterals.inExactArithmetic(r.chosen(), Typer.withOperatorRun(r.chosen(),
+                args));
         return new Application(r.chosen(), typedArgs, NumberKinds.refine(r.chosen(), typedArgs,
                 refineParseDate(r.chosen(), typedArgs, refineDecimalCarrier(r.chosen(), r.output()))));
     }
@@ -821,7 +870,8 @@ final class Overloads {
 
         ExprType out = kernel.resolveOutput(chosen.returnType(), chosen.returnMultiplicity(), b,
                 java.util.Arrays.stream(typed).map(TypedSpec::info).toList());
-        List<TypedSpec> typedArgs = Typer.withOperatorRun(chosen, List.of(typed));
+        List<TypedSpec> typedArgs = NumberLiterals.inExactArithmetic(chosen, Typer.withOperatorRun(chosen,
+                List.of(typed)));
         return new Application(chosen, typedArgs, NumberKinds.refine(chosen, typedArgs,
                 refineImportDataFlow(chosen, raw, typed, env, refineDecimalCarrier(chosen, out))));
     }
@@ -1029,6 +1079,11 @@ final class Overloads {
 
     /** Type a lambda argument against its function-type parameter, with type vars partly solved in {@code b}. */
     TypedSpec typeLambda(LambdaFunction lam, Type functionParamType, Bindings b, Env env) {
+        // (a lambda its caller wrote into a body typed into its call is typed as its author's code)
+        return t.asItsAuthors(lam, () -> typeLambdaHere(lam, functionParamType, b, env));
+    }
+
+    private TypedSpec typeLambdaHere(LambdaFunction lam, Type functionParamType, Bindings b, Env env) {
         Type.FunctionType ftype = extractFunctionType(functionParamType);
         boolean multiStatement = false;
         // the objects a let splice evaluates apart (docs/OBJECT_IDENTITY_2026_10_20.md §4.4)

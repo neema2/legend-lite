@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class LakehouseDeploymentTest {
 
     private static List<Protocol.Element> parse(String text) {
-        return PmcdParser.parse(text, Dialect.LEGEND_LITE).model().elements().stream()
+        return PmcdParser.parse(text, GrammarLevel.LEGEND_LITE).model().elements().stream()
                 .filter(e -> e instanceof Protocol.PDeployment).toList();
     }
 
@@ -67,7 +67,7 @@ class LakehouseDeploymentTest {
 
     private static void grammarRefused(String body, String message) {
         ParseException e = assertThrows(ParseException.class, () -> PmcdParser.parse(
-                "###Lakehouse\nDeployment t::D\n{\n" + body + "\n}\n", Dialect.LEGEND_LITE));
+                "###Lakehouse\nDeployment t::D\n{\n" + body + "\n}\n", GrammarLevel.LEGEND_LITE));
         assertTrue(String.valueOf(e.getMessage()).contains(message), body + " -> " + e.getMessage());
     }
 

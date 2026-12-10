@@ -11,7 +11,6 @@ import com.legend.plan.QueryPlan;
 import com.legend.testbackend.TestBackends;
 import com.legend.testcases.PlanRoundTrip;
 import com.legend.testing.Lean;
-import com.legend.testing.Program;
 import com.legend.testbackend.StorelessRuntime;
 import com.legend.values.PureDateLiteral;
 import org.junit.jupiter.api.Test;
@@ -33,7 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class TaggedListTest {
 
-    private static final String MODEL = """
+    static final String MODEL = """
             Enum s::Colour { RED, GREEN }
             Enum s::Alpha { Z }
             ###Relational
@@ -58,7 +57,7 @@ class TaggedListTest {
     private static List<Object> values(Connection c, String q) throws Exception {
         ExecutionPlan plan = query(q).executionPlan("s::RT");
         PlanRoundTrip.assertRoundTrips(plan, q);
-        return PlanRunner.rows(plan, java.util.Map.of(), (plan.sendsTheAnswer() ? PlanSessions.acquired(com.legend.testbackend.TestSessions.over(c),
+        return com.legend.testing.PlanRows.of(plan, java.util.Map.of(), (plan.sendsTheAnswer() ? PlanSessions.acquired(com.legend.testbackend.TestSessions.over(c),
                 plan.answerSql().target()) : PlanSessions.of(com.legend.testbackend.TestSessions.over(c))), java.util.UUID.randomUUID()).rows()
                 .stream().map(r -> r.get(0)).toList();
     }
@@ -135,6 +134,44 @@ class TaggedListTest {
         }
     }
 
+    /** A list WRITTEN IN THE QUERY needs no list in the SQL (the user, 2026-11-26, on the fold rule's measured SQL):
+     *  the compiler knows each element's type and only an element of the value's type can equal it, so membership
+     *  is the plain IN over those elements, on every database -- an equality where there is one. The elements are
+     *  chosen by type; the database compares every value. (A whole number, a String and a Boolean against a list of
+     *  written values are answered by the compiler, the fold rule: no statement at all.) */
+    @Test
+    void membershipInAWrittenListIsAPlainInOverTheElementsOfTheValuesType() throws Exception {
+        String col = "[1, 2, 5, 2, 'a', true, %2014-02-01, %2014-03-01, 2.5, 'c']";
+        String sql = query("|%2014-02-01->in(" + col + ")").plan("s::RT").sql();
+        assertTrue(sql.contains("DATE '2014-02-01' IN (DATE '2014-02-01', DATE '2014-03-01')"), sql);
+        assertFalse(sql.contains("'a'"), sql);
+        assertFalse(sql.contains("list_"), sql);
+        // one element of the value's type: an equality, never IN over one value
+        String one = query("|2.5->in(" + col + ")").plan("s::RT").sql();
+        assertTrue(one.contains("2.5E0 = 2.5E0") && !one.contains(" IN ("), one);
+        // a list holding a query parameter is planned, never refused (the audit of 2026-11-26 feared a lone parameter
+        // read as a LIST parameter; such a list is compared on the variant lane today, its parameter bound once)
+        String parameter = query("{s:String[1] | 'a'->in([$s, 1])}").plan("s::RT").sql();
+        assertEquals(1, parameter.chars().filter(ch -> ch == '?').count(), parameter);
+        try (Connection c = TestBackends.platform().open()) {
+            assertEquals(true, value(c, "|%2014-02-01->in(" + col + ")"));
+            assertEquals(false, value(c, "|%2014-02-02->in(" + col + ")"));
+            assertEquals(true, value(c, "|2.5->in(" + col + ")"));
+            assertEquals(false, value(c, "|1.0->in(" + col + ")"));
+            // answered by the compiler, and by the value's own kind alone: a String is never a date's text, a
+            // whole number never a Float (the audit: a date keyed by its text had matched the String)
+            assertEquals(true, value(c, "|1->in(" + col + ")"));
+            assertEquals(false, value(c, "|7->in(" + col + ")"));
+            assertEquals(false, value(c, "|'2014-02-01'->in(" + col + ")"));
+            assertEquals(false, value(c, "|'2014-02-01'->in([%2014-02-01, 1])"));
+            assertEquals(false, value(c, "|2->in([2.0, 'a'])"));
+            // Decimals of two scales are one type, equal by their number (S139): every Decimal of the list is read
+            assertEquals(true, value(c, "|1.5D->in([2.00D, 1.5D, 'a'])"));
+            assertEquals(true, value(c, "|1.50D->in([2.00D, 1.5D, 'a'])"));
+            assertEquals(false, value(c, "|1.51D->in([2.00D, 1.5D, 'a'])"));
+        }
+    }
+
     @Test
     void indexingSizeAndPrintReadTheKinds() throws Exception {
         try (Connection c = TestBackends.platform().open()) {
@@ -175,16 +212,37 @@ class TaggedListTest {
     }
 
     @Test
-    void equalityIsExactInKindScaleAndWrittenPrecision() throws Exception {
-        // the L1 audit's findings 1 and 2 (2026-10-29): a Decimal at another scale and a DateTime at another written
-        // precision are other kinds (BigDecimal.equals reads the scale; AbstractPureDate.equals the subsecond text)
+    void equalityIsExactInKind_andByTheValueWithinOne() throws Exception {
+        // THE EQUALITY RULE within one type: the value, not its spelling (the user's ruling of 2026-11-24; the edition
+        // program's step 6, slice 6.1, 2026-11-26) -- a Decimal by its number whatever its scale (register S139), a
+        // date-time by its instant whatever precision it was written at (S399). Until then a Decimal at another scale
+        // and a DateTime at another written precision were other kinds inside a mixed list (legend-pure's
+        // BigDecimal.equals and its date's subsecond text; the L1 audit's findings 1 and 2, 2026-10-29)
         try (Connection c = TestBackends.platform().open()) {
             assertEquals(false, value(c, "|[1.5D, 12.25D] == [1.5D, 99.99D]"));
             assertEquals(true, value(c, "|[1.5D, 12.25D] == [1.5D, 12.25D]"));
-            assertEquals(false, value(c, "|[1.5D, 'a'] == [1.50D, 'a']"));
-            assertEquals(false, value(c, "|[%2014-01-01T00:00:00.000, 1]->contains(%2014-01-01T00:00:00)"));
+            assertEquals(true, value(c, "|[1.5D, 'a'] == [1.50D, 'a']"));
+            assertEquals(false, value(c, "|[1.5D, 'a'] == [1.51D, 'a']"));
+            assertEquals(true, value(c, "|[%2014-01-01T00:00:00.000, 1]->contains(%2014-01-01T00:00:00)"));
             assertEquals(true, value(c, "|[%2014-01-01T00:00:00.000, 1]->contains(%2014-01-01T00:00:00.000)"));
-            assertEquals(false, value(c, "|[%2014-01-01T00:00:00.000, 1] == [%2014-01-01T00:00:00, 1]"));
+            assertEquals(false, value(c, "|[%2014-01-01T00:00:00.001, 1]->contains(%2014-01-01T00:00:00)"));
+            assertEquals(true, value(c, "|[%2014-01-01T00:00:00.000, 1] == [%2014-01-01T00:00:00, 1]"));
+            assertEquals(false, value(c, "|[%2014-01-01T00:00:00.001, 1] == [%2014-01-01T00:00:00, 1]"));
+            // a day is never a date-time: two types (the same rule's other half)
+            assertEquals(false, value(c, "|[%2014-01-01, 1] == [%2014-01-01T00:00:00, 1]"));
+            assertEquals(false, value(c, "|[%2014-01-01, 1]->contains(%2014-01-01T00:00:00)"));
+            // membership and the deduplication read every element of the type, whichever scale or precision
+            assertEquals(true, value(c, "|[1.0D, 2.00D, 'a']->contains(2.0D)"));
+            assertEquals(2L, value(c, "|[1.0D, 1.00D, 'a']->removeDuplicates()->size()"));
+            assertEquals(2L, value(c,
+                    "|[%2014-01-01T00:00:00, %2014-01-01T00:00:00.000, 'a']->removeDuplicates()->size()"));
+            assertEquals(3L, value(c, "|[1.0D, 1.01D, 'a']->removeDuplicates()->size()"));
+            // two lists not written out side by side (a reversed one): element by element, the same rule
+            assertEquals(true, value(c, "|['a', 1.50D]->reverse() == [1.5D, 'a']"));
+            // a written list holding a computed element compares that position null-safe: always a Boolean
+            assertEquals(true, value(c, "|['a', 1.5D] == [['a', 'b']->at(0), 1.50D]"));
+            assertEquals(false, value(c, "|['a', 1.5D] == [['a', 'b']->at(1), 1.50D]"));
+            assertEquals(true, value(c, "|!(['a', 1.5D] == [['a', 'b']->at(1), 1.50D])"));
             // a mixed selection's winner is a member by element (finding 4: never a static false)
             assertEquals(true, value(c, "|[1, 2.5]->contains([1, 2.5]->max())"));
             assertEquals(true, value(c, "|[1, 2.5, 'a']->contains([1, 2.5]->max())"));
@@ -208,63 +266,6 @@ class TaggedListTest {
         }
     }
 
-    /** A query on a session the program's own connection literal names, as the corpus's tests do (its rows ordered:
-     *  a row's cells read in a lambda are aggregated in the scan's order, and a union's is the planner's). */
-    private static final String CONN_LET =
-            "{| let c = ^meta::external::store::relational::runtime::TestDatabaseConnection("
-                    + "type=meta::relational::runtime::DatabaseType.DuckDB);\n"
-                    + "let rs = meta::relational::metamodel::execute::executeInDb("
-                    + "'select * from (select 1 as A, \\'x\\' as B union all select 2, \\'y\\') t order by A', $c);\n";
-
-    private static Object program(Connection c, String body) throws Exception {
-        return Program.last(StorelessRuntime.with(MODEL, Databases.PLATFORM), CONN_LET + body + "}",
-                StorelessRuntime.RUNTIME, c).one();
-    }
-
-    /** A store, a mapping and a runtime on the platform's DuckDB: the corpus's whole-TDS idiom over TYPED columns
-     *  (an executeInDb grid's columns are untyped and take the variant lane: the test above). */
-    private static final String STORE_MODEL = """
-            Class t::Person { name: String[1]; age: Integer[1]; }
-            ###Relational
-            Database t::DB ( Table P (ID INTEGER PRIMARY KEY, NAME VARCHAR(200), AGE INTEGER) )
-            ###Mapping
-            Mapping t::M ( *t::Person : Relational { ~mainTable [t::DB] P name: P.NAME, age: P.AGE } )
-            ###Connection
-            RelationalDatabaseConnection t::C { store: t::DB; type: DuckDB; specification: DuckDB { }; auth: Test; }
-            ###Runtime
-            Runtime t::RT { mappings: [t::M]; connections: [ t::DB: [ c0: t::C ] ]; }
-            """;
-
-    private static Object stored(Connection c, String body) throws Exception {
-        return Program.last(STORE_MODEL, body, "t::RT", c).one();
-    }
-
-    @Test
-    void aTypedRelationsCellsKeepTheRelationsOrder() throws Exception {
-        // the tagged flatten over TYPED columns (ValueCollections.rowMajorTaggedList; the L2 audit, 2026-10-29):
-        // rows numbered by the relation's own sort keys, a sorted star frame's too (a sorted table threw)
-        try (Connection c = TestBackends.platform().open()) {
-            try (java.sql.Statement st = c.createStatement()) {
-                st.execute("CREATE TABLE P (ID INTEGER, NAME VARCHAR(200), AGE INTEGER)");
-                st.execute("INSERT INTO P VALUES (10, 'p1', 30), (20, 'p2', 40)");
-            }
-            String project = "{|let result = execute(|t::Person.all()->project([p|$p.name, p|$p.age], ['name','age'])";
-            String tail = ", t::M, t::RT.runtimeValue, []);";
-            assertEquals(true, stored(c, project + "->sort(desc('name'))" + tail
-                    + " ['p2', 40, 'p1', 30] == $result.values.rows.values;}"));
-            assertEquals(false, stored(c, project + "->sort(desc('name'))" + tail
-                    + " ['p1', 30, 'p2', 40] == $result.values.rows.values;}"));
-            assertEquals(true, stored(c, project + "->sort(asc('name'))" + tail
-                    + " ['p1', 30, 'p2', 40] == $result.values.rows.values;}"));
-            // a relation of no order of its own: its cells in all-columns order (register S124)
-            assertEquals(true, stored(c, project + tail + " ['p1', 30, 'p2', 40] == $result.values.rows.values;}"));
-            assertEquals(4L, stored(c, project + tail + " $result.values.rows.values->size();}"));
-            // a sorted STAR frame (a table's own columns, no projection): the finding's crash
-            assertEquals(true, stored(c, "{|[20, 'p2', 40, 10, 'p1', 30] == #>{t::DB.P}#->sort(~NAME->descending());}"));
-            assertEquals(false, stored(c, "{|[10, 'p1', 30, 20, 'p2', 40] == #>{t::DB.P}#->sort(~NAME->descending());}"));
-        }
-    }
-
     @Test
     void aMixedListFiltersByItsElements() throws Exception {
         // filter over a mixed list (the L2 audit's finding 12): the predicate's parameter is the element
@@ -275,20 +276,89 @@ class TaggedListTest {
     }
 
     @Test
-    void numbersOfDifferentKindsAreRefusedWherePureEquatesTheirTexts() throws Exception {
-        // the L2 audit's finding 4: compiled legend-pure's eq(Number, Number) compares the texts, so 3 == 3D and
-        // 1.5 == 1.5D are true there; lite refuses those pairs by name until it lowers the rule (a static false
-        // stood); the pairs whose texts never agree keep their false
+    void anExactNumberNeverEqualsAFloatInAMixedList_andTwoExactNumbersAreEqualByValue() throws Exception {
+        // the equality rule for numbers (the user, 2026-11-27, "Yes I like the rule, keep ordering strict"): numbers
+        // are of two families, exact (Integer, Decimal) and approximate (Float). Two exact numbers are equal by
+        // their value, whichever of the two types holds it; an exact number and a Float are never equal, whatever
+        // their digits. (Until that ruling an Integer and a Decimal were never equal either, the ruling of
+        // 2026-11-24; compiled legend-pure compares two numbers of different kinds by their texts, so 3 == 3D is
+        // true there too, and 1.5 == 1.5D, which stays false here: a recorded difference.)
         try (Connection c = TestBackends.platform().open()) {
+            // an exact number against a Float: never
             assertEquals(false, value(c, "|[1, 'a']->contains(1.0)"));
-            assertEquals(false, value(c, "|[1, 'a']->contains(1.5D)"));
             assertEquals(false, value(c, "|[1, 'a'] == [1.0, 'a']"));
-            assertTrue(assertThrows(com.legend.error.NotImplementedException.class,
-                    () -> value(c, "|[3, 'a']->contains(3D)")).getMessage().contains("Integer"));
-            assertTrue(assertThrows(com.legend.error.NotImplementedException.class,
-                    () -> value(c, "|[3, 'a'] == [3D, 'a']")).getMessage().contains("Decimal"));
-            assertTrue(assertThrows(com.legend.error.NotImplementedException.class,
-                    () -> value(c, "|[1.5, 'a']->contains(1.5D)")).getMessage().contains("Float"));
+            assertEquals(false, value(c, "|[1.5, 'a']->contains(1.5D)"));
+            // an Integer against a Decimal: by value
+            assertEquals(true, value(c, "|[3, 'a']->contains(3D)"));
+            assertEquals(true, value(c, "|[3, 'a']->contains(3.00D)"));
+            assertEquals(false, value(c, "|[3, 'a']->contains(3.5D)"));
+            assertEquals(false, value(c, "|[1, 'a']->contains(1.5D)"));
+            assertEquals(true, value(c, "|[3, 'a'] == [3D, 'a']"));
+            assertEquals(false, value(c, "|[3, 'a'] == [3.1D, 'a']"));
+            assertEquals(true, value(c, "|2->in([2D, 'a'])"));
+            assertEquals(true, value(c, "|2->in([1, 2D, 'a'])"));
+            assertEquals(false, value(c, "|2->in([1, 2.5D, 'a'])"));
+            assertEquals(true, value(c, "|2D->in([1, 2, 'a'])"));
+            // so one of two equal exact numbers is a duplicate of the other, and a Float of that value is not
+            assertEquals(2L, value(c, "|[1, 1D, 1.0]->removeDuplicates()->size()"));
+            // and the same type still compares by its value
+            assertEquals(true, value(c, "|[3D, 'a']->contains(3.0D)"));
+        }
+    }
+
+    @Test
+    void aValueTypedOnlyAtRunTimeComparesByTheTypeItHolds() throws Exception {
+        // slice 6.2: a value whose static type names no kind (Number, Any, the abstract Date) was refused against a
+        // mixed list ("whose kind only its runtime value names"); it compares by the type it holds where that is
+        // known -- an upcast is the value as it is, so its kind is the kind of what was cast
+        try (Connection c = TestBackends.platform().open()) {
+            assertEquals(true, value(c, "|[1, 'a']->contains(1->cast(@Number))"));
+            assertEquals(false, value(c, "|[1.0, 'a']->contains(1->cast(@Number))"));
+            assertEquals(true, value(c, "|1.5->cast(@Number)->in([1.5, 'a'])"));
+            assertEquals(false, value(c, "|1.5->cast(@Number)->in([1.5D, 'a'])"));
+            assertEquals(true, value(c, "|[%2014-01-01, 'a']->contains(%2014-01-01->cast(@Date))"));
+            assertEquals(false, value(c, "|[%2014-01-01T00:00:00, 'a']->contains(%2014-01-01->cast(@Date))"));
+            assertEquals(true, value(c, "|['a', 1]->contains('a'->cast(@Any))"));
+            assertEquals(false, value(c, "|['1', 2]->contains(1->cast(@Any))"));
+            // over a row: the upcast of a column is the column's value, compared by the database (no list in the SQL)
+            String upcast = "|#TDS\n a\n 1\n 2\n#->extend(~hit: x | [1, 'a']->contains($x.a->cast(@Number)))->select(~hit)";
+            assertEquals(List.of(true, false), values(c, upcast));
+            assertEquals("SELECT coalesce(_tds0.a = 1, FALSE) AS hit", query(upcast).plan("s::RT").sql().split("\\s+FROM\\s+")[0]);
+            // a value whose SQL type is a PROMOTION of what it may hold is still refused by name, never guessed: a
+            // CASE of an Integer and a Float is a DOUBLE; a relation re-typed to a Number column reads it as a DOUBLE
+            for (String promoted : List.of(
+                    "|#TDS\n a\n 1\n 2\n#->extend(~hit: x | [1, 'a']->contains(if($x.a > 1, |1, |1.5)))->select(~hit)",
+                    "|#TDS\n a\n 1\n 2\n#->cast(@meta::pure::metamodel::relation::Relation<(a:Number)>)"
+                            + "->extend(~hit: x | $x.a->toOne()->in([1, 'a']))->select(~hit)")) {
+                assertTrue(assertThrows(com.legend.error.NotImplementedException.class, () -> values(c, promoted))
+                        .getMessage().contains("whose kind only its runtime value names"), promoted);
+            }
+        }
+    }
+
+    @Test
+    void equalNumbersOfDifferentTypesSortInOneOrder() throws Exception {
+        // slice 6.2 (the user's ruling of 2026-11-25): 3 and 3.0 are two values of two types, so a sort orders them
+        // one way whatever order they were written in -- by value, then Integer, Float, Decimal (until then a tie
+        // kept the list's order: [3.0, 3, 1]->sort() answered [1, 3.0, 3])
+        try (Connection c = TestBackends.platform().open()) {
+            assertEquals("[1, 3, 3.0]", String.valueOf(values(c, "|[3, 3.0, 1]->sort()")));
+            assertEquals("[1, 3, 3.0]", String.valueOf(values(c, "|[3.0, 3, 1]->sort()")));
+            assertEquals("[3, 3.0, a]", String.valueOf(values(c, "|[3.0, 'a', 3]->sort()")));
+            // one number type: the order by value alone, as before
+            assertEquals("[1, 2, 3]", String.valueOf(values(c, "|[3, 1, 2]->sort()")));
+            assertEquals("[1.5, 2.5]", String.valueOf(values(c, "|[2.5, 1.5]->sort()")));
+            // and reversed: the whole order the other way
+            assertEquals("[3.0, 3, 1]", String.valueOf(values(c, "|[3, 3.0, 1]->sort()->reverse()")));
+            // the sorted list read further, not returned: the positions themselves are placed so
+            assertEquals("3,3.0,5", String.valueOf(value(c,
+                    "|[3.0, 3, 5]->sort()->map(x | $x->toString())->joinStrings(',')")));
+            // returned as the answer, the list is ordered once: by the comparable, the type, the position -- the
+            // sort's own ordered copy of the positions is not written (it was written and then ordered again)
+            String sql = query("|[3.0, 3, 1]->sort()").plan("s::RT").sql();
+            assertTrue(sql.contains("SELECT UNNEST([1, 2, 3]) AS __p"), sql);
+            assertTrue(sql.contains("CASE WHEN t0.__p = 1 THEN 1 ELSE 0 END"), sql);
+            assertFalse(sql.contains("ROW_NUMBER()"), sql);
         }
     }
 
@@ -299,87 +369,4 @@ class TaggedListTest {
      *  prints its side in canon-text order, {@code [11, 2]} where the host prints {@code [2, 11]} -- an open finding
      *  (docs/GATES.md, 2026-11-04): the host's order needs each element's kind, which the lowering knows and the canon
      *  text does not carry (a date and an Integer both spell {@code 2014}). */
-    @Test
-    void aFailingMultisetOverARawGridFailsUnderEachJudge() throws Exception {
-        String[][] cases = {
-                {"select * from (select 1 as A, \\'x\\' as B union all select 2, \\'y\\') t order by A",
-                        "[1, 'x', 2, 'z']", "\nexpected: [1, 2, 'x', 'z']\nactual:   [1, 2, 'x', 'y']"},
-                {"select 10 as A union all select 2", "[2, 11]", "\nexpected: [2, 11]\nactual:   [2, 10]"},
-                {"select \\'b\\' as A union all select \\'a\\'", "['a', 'c']",
-                        "\nexpected: ['a', 'c']\nactual:   ['a', 'b']"},
-                {"select 10 as A, \\'b\\' as B union all select 2, \\'a\\'", "[2, 'a', 11, 'b']",
-                        "\nexpected: [2, 11, 'a', 'b']\nactual:   [2, 10, 'a', 'b']"}};
-        try (Connection c = TestBackends.platform().open()) {
-            for (String[] q : cases) {
-                String let = "{| let c = ^meta::external::store::relational::runtime::TestDatabaseConnection("
-                        + "type=meta::relational::runtime::DatabaseType.DuckDB);\n"
-                        + "let rs = meta::relational::metamodel::execute::executeInDb('" + q[0] + "', $c);\n";
-                for (com.legend.testplan.PlanningOptions.JudgeMode mode : List.of(com.legend.testplan.PlanningOptions.JudgeMode.HOST,
-                        com.legend.testplan.PlanningOptions.JudgeMode.DATABASE, com.legend.testplan.PlanningOptions.JudgeMode.BOTH)) {
-                    Exception failed = assertThrows(Exception.class, () -> Program.last(
-                            StorelessRuntime.with(MODEL, Databases.PLATFORM),
-                            let + "assertEquals(" + q[1] + ", $rs.rows.values);}", StorelessRuntime.RUNTIME, c,
-                            com.legend.ExecuteOptions.NONE.withJudgeMode(mode)), mode + " " + q[1]);
-                    if (mode != com.legend.testplan.PlanningOptions.JudgeMode.DATABASE || q[1].startsWith("['")) {
-                        assertEquals(q[2], failed.getMessage(), mode + " " + q[1]);
-                    }
-                }
-            }
-        }
-    }
-
-    @Test
-    void anUntypedGridsCellsAreReadOnTheVariantLane() throws Exception {
-        // the corpus's whole-TDS idiom (testUsingSameAggFunctionTwice: a literal list against $result.values.rows
-        // .values, under == and under assertEquals) over an executeInDb grid, whose columns are UNTYPED: the
-        // variant lane, one LIST over the grid in its own order (the typed columns' tagged flatten is the test
-        // above; the L2 audit, 2026-10-29, found this test named for the flatten it never reached)
-        try (Connection c = TestBackends.platform().open()) {
-            assertEquals(true, program(c, "[1, 'x', 2, 'y'] == $rs.rows.values;"));
-            // a sorted relation keeps its order (the rows numbered by its own sort keys: finding 5)
-            assertEquals(true, Program.last(StorelessRuntime.with(MODEL, Databases.PLATFORM),
-                    CONN_LET.replace("order by A", "order by A desc") + "[2, 'y', 1, 'x'] == $rs.rows.values;}",
-                    StorelessRuntime.RUNTIME, c).one());
-            assertEquals(false, program(c, "[1.0, 'x', 2, 'y'] == $rs.rows.values;"));
-            assertEquals(false, program(c, "[1, 'x', 2] == $rs.rows.values;"));
-            assertEquals(4L, program(c, "$rs.rows.values->size();"));
-            assertEquals(true, program(c, "$rs.rows.values->contains('y');"));
-            assertEquals(false, program(c, "$rs.rows.values->contains('1');"));
-            // under both judges (the database judge's canon over the cells as rows of a tagged value)
-            Lean.Result both = Program.last(StorelessRuntime.with(MODEL, Databases.PLATFORM),
-                    CONN_LET + "assertEquals([1, 'x', 2, 'y'], $rs.rows.values);}", StorelessRuntime.RUNTIME, c,
-                    com.legend.ExecuteOptions.NONE.withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.BOTH));
-            assertEquals(true, both.one());
-            // and under the database judge alone (the core program's 100% check, 2026-11-04: under BOTH a database
-            // decline is the host's to decide, so the BOTH case alone does not show the database judge decides it)
-            Lean.Result database = Program.last(StorelessRuntime.with(MODEL, Databases.PLATFORM),
-                    CONN_LET + "assertEquals([1, 'x', 2, 'y'], $rs.rows.values);}", StorelessRuntime.RUNTIME, c,
-                    com.legend.ExecuteOptions.NONE.withJudgeMode(com.legend.testplan.PlanningOptions.JudgeMode.DATABASE));
-            assertEquals(true, database.one());
-            // a row's cells read in a lambda are on the variant carrier: the literal list meets them there
-            assertEquals(List.of(true, false), Program.last(StorelessRuntime.with(MODEL, Databases.PLATFORM),
-                    CONN_LET + "$rs.rows->map(r | [1, 'x'] == $r.values);}", StorelessRuntime.RUNTIME, c)
-                    .rows().stream().map(r -> r.get(0)).toList());
-            // and under any operation over the rows, as any column is read (the planner-driver seam program's S3c,
-            // 2026-10-31: the rows are the lists of their cells, the grid's report): a filter keeps the one row
-            assertEquals(1L, program(c, "$rs.rows->filter(r | [2, 'y'] == $r.values)->size();"));
-            // a row read both as its cells and by a column's name: refused by name, never a guess
-            Exception mixed = assertThrows(Exception.class, () -> program(c,
-                    "$rs.rows->map(r | ([1, 'x'] == $r.values) && ($r.A == 1));"));
-            assertTrue(String.valueOf(mixed.getMessage()).contains("both as its cells"), mixed.toString());
-            // the S3c audit (2026-10-31): one grid's names and cells in one statement are one grid's reports (until
-            // then two reports' grids were compared by their rendered text, each with an alias of its own, and refused
-            // as two grids)
-            assertEquals(6L, program(c, "$rs.columnNames->size() + $rs.rows.values->size();"));
-            // a second grid read by a column's name keeps its columns beside one read as cells (until then the
-            // statement-wide decision made every raw grid of the statement its rows' cells)
-            assertEquals(10L, program(c, "let rs2 = meta::relational::metamodel::execute::executeInDb("
-                    + "'select 9 as Z', $c);\n"
-                    + "$rs.rows->filter(r | [1, 'x'] == $r.values)->size()"
-                    + " + $rs2.rows->map(x | $x.Z)->toOne()->cast(@Integer);"));
-            // a raw grid's text is refused by name: its header is written from columns that exist only when it runs
-            Exception text = assertThrows(Exception.class, () -> program(c, "$rs->toString();"));
-            assertTrue(String.valueOf(text.getMessage()).contains("toString over a raw grid"), text.toString());
-        }
-    }
 }

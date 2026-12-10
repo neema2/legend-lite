@@ -17,18 +17,50 @@ import java.util.List;
 
 /**
  * The ADVISORY SECOND TARGET (#67), the replay referee's verification: golden engine SQL executes on the referee's
- * database ({@code testbackend.TestBackends.referee()}, the engine's own) over the SAME raw seed statements the test ran
- * (recorded verbatim at the RawSqlBoundary, in the referee's spelling BY DEFINITION), and its rows verify against the
+ * database ({@code testbackend.com.legend.testbackend.RefereeBackend.instance()}, the engine's own) over the SAME raw seed statements the test ran
+ * (recorded verbatim at the raw-SQL ledger, in the referee's spelling BY DEFINITION), and its rows verify against the
  * rows our pipeline produced on the corpus lane's database. Row-set equality is the contract; a divergence is an honest
  * FAIL naming both sides. The referee's driver is a TEST-SCOPED dependency of the corpus harness only: without it
  * {@link #ready()} is false, leaving golden-SQL asserts advisory exactly as before. (Named H2Verify until 2026-10-17, the
  * dialect program's Phase 6: the referee's database and its sessions are its test backend's, this class the comparison,
  * which names none.)
+ *
+ * <p>THE REFEREE'S NAMED LENIENCIES (the user's rulings of 2026-12-06 on the referee's leaks, each measured by the spikes
+ * of {@code docs/records/referee-leaks-2026-12-06/}): each is the referee's alone (G6: Java at the edge), and none
+ * changes the product.
+ * <ul>
+ *   <li>L2, a Float cell within 2 ULP ({@link #residuePaired}): legend-engine's H2 golden and lite compute a weighted
+ *       average in doubles by different steps (decides 3 tests on DuckDB, 4 on H2).</li>
+ *   <li>L4, the golden's number read in our declared type ({@link #golden}): H2 2.1 types legend-engine's aggregate and
+ *       arithmetic SQL DECIMAL where Pure, and our column, say Float. Its non-numeric half, L4n: a String column over
+ *       an integer is legend-engine's meaning (S484), and a Boolean column's golden text 'true'/'false' is the Boolean
+ *       legend-engine answers too (S485).</li>
+ *   <li>L5, L6, L7: the golden's bookkeeping columns ({@link #bookkeepingAlias}), the milestoning coordinates echoed on
+ *       our instances, and the golden-only stitch keys are left out of a graph compare: legend-engine's assembly, never
+ *       a value of the answer; without them the two sides cannot be lined up (strict, each refuses the compare).</li>
+ *   <li>L8, the golden's fan-out collapsed (in {@code goldenGraphCompare}): legend-engine's one object a joined row,
+ *       where Pure answers each instance once (decides 1 test; not checked against Pure's answer for it).</li>
+ *   <li>L9, the page verdict ({@link #pageVerdict}): print rule 3 (S131), strict on what Pure defines of a page's rows,
+ *       free among a tie it cuts.</li>
+ *   <li>L12, a golden temp table's date-time moved into the connection's zone ({@code ReplayReferee.inZone}):
+ *       legend-engine's session writes its in-list temp table in its own zone (decides 1 test; not checked against
+ *       Pure's answer for it).</li>
+ * </ul>
+ * L3, the microsecond floor, is deleted (2026-12-06: both sides carry nine sub-second digits on both lanes; it decided
+ * nothing).
  */
 public final class RefereeVerify {
 
     private RefereeVerify() {
     }
+
+    /** The referee's statement labels (exec's census, opened by step 9's S8, 2026-11-30: exec's enum named them until
+     *  then): replaying the engine's golden SQL and its seeds; its H2 mirror replaying the seed ledger. (REFEREE_OURS,
+     *  the referee running our plan or text for rows: deleted 2026-12-04 by the one-seam program's build 1 and its second
+     *  audit -- our rows are read on the body's session as any side's, and nothing labelled one since.) */
+    public static final com.legend.exec.StatementOrigin REFEREE_GOLDEN =
+            com.legend.exec.StatementOrigin.named("REFEREE_GOLDEN");
+    public static final com.legend.exec.StatementOrigin MIRROR_SEED = com.legend.exec.StatementOrigin.named("MIRROR_SEED");
 
     /** Verification could not run (driver absent, seed replay failed,
      * golden text not executable) — the caller stays advisory. */
@@ -64,7 +96,7 @@ public final class RefereeVerify {
         }
     }
 
-    private static final boolean READY = com.legend.testbackend.TestBackends.referee().available();
+    private static final boolean READY = com.legend.testbackend.RefereeBackend.instance().available();
 
     public static boolean ready() {
         return READY;
@@ -145,7 +177,9 @@ public final class RefereeVerify {
      * {@code unordered-chain} — the chain has no sort, so the rows are
      * compared as a multiset (SQL arrival order is not a contract);
      * {@code ordered-keys-unmappable} — the chain IS sorted but the compared
-     * output cannot carry its keys (the counted residue).
+     * output cannot carry its keys, and the two sides differ in sequence
+     * (the counted residue; one whose sides are equal in sequence is
+     * {@link #ORDERED_IN_SEQUENCE}, verified, since 2026-11-20).
      * Until 2026-09-10 the first tag was {@code unordered-leniency}: fired
      * only when the two sides' rows ALSO arrived in different orders — a
      * run- and platform-dependent event (DuckDB's parallel scan order), so
@@ -177,9 +211,10 @@ public final class RefereeVerify {
     }
 
     /** Per-test LENIENCY census (Phase 0.6, audit §10 item 6): every
-     * comparison that held only through a declared relaxation — the float
-     * 10-significant-digit rounding, the microsecond floor — keyed
-     * {@code tag + ' ' + test}; the harness prints it and pins ceilings.
+     * comparison that held only through a declared relaxation -- the 2-ULP
+     * pairing (L2), the golden's number read in our declared type (L4) and
+     * L4n's counted spellings -- keyed {@code tag + ' ' + test}; the harness
+     * prints it and pins ceilings.
      * (The graph compare's fan-out collapse and stitch-key drop already
      * count on {@link #VERDICT_ROSTER}.) */
     public static final java.util.concurrent.ConcurrentHashMap<String,
@@ -338,7 +373,7 @@ public final class RefereeVerify {
             String goldenSql, TypedSide ours,
             java.util.Map<Integer, java.util.Map<String, String>> enumDecode,
             java.util.function.Function<String, java.util.Map<String, String>> graphEnumProp,
-            com.legend.testexec.SqlReplayReferee.ReplayFacts facts)
+            com.legend.compat.SqlReplayReferee.ReplayFacts facts)
             throws SQLException {
         if (facts.population() != null) {
             // a PAGED chain (batch 0.5b): the page's contents over ties or
@@ -394,6 +429,154 @@ public final class RefereeVerify {
                 : goldenRowsCompare(st, goldenSql, ours, enumDecode, facts);
     }
 
+    /**
+     * OUR CELL AS THE COMPARE SPELLS IT, HOLDING OUR DECLARED KIND (the honest-verdicts build's part 1, T1, 2026-12-05).
+     * {@link #norm} spells a cell by its value alone -- {@code 1}, {@code 1.0D} and a Float {@code 1.0} are one spelling
+     * -- because the golden's cells are H2's JDBC classes, not Pure's types (H2 2.1's DECFLOAT arithmetic, legend-engine's
+     * text Booleans). Our cell is spelled so only where it holds the kind its column's declared type (the plan's, {@code
+     * declared}) names; else it is spelled as the mismatch it is, which no golden cell spells, so the compare itself
+     * diverges -- no second comparison. An Integer is told from a Decimal and a Float; an open type (Number, the
+     * abstract Date, Any) takes the kind its column holds ({@code held}, one kind a column: the equality rule's "a type
+     * only a column gives"). One case is legend-engine's own meaning, the SQL-text door being legend-engine's alone: a
+     * String column's cell is what the database delivers (an integer where a String property is mapped to an INT
+     * column: {@code Account.number}), so a String column takes the kind the golden's own column delivers
+     * ({@code goldenJdbc}). A type this spelling does not know fails by name (invariant 4).
+     */
+    static String ours(@com.legend.base.Nullable Object v, String declared, int goldenJdbc, String[] held, int column) {
+        if (v == null) {
+            return norm(null);
+        }
+        String integral = v instanceof Long || v instanceof Integer || v instanceof Short || v instanceof Byte
+                || v instanceof java.math.BigInteger ? "Integer" : null;
+        String number = integral != null ? integral : v instanceof Double || v instanceof Float ? "Float"
+                : v instanceof BigDecimal ? "Decimal" : null;
+        String date = v instanceof com.legend.values.PureDateLiteral d
+                ? d instanceof com.legend.values.PureDateLiteral.StrictDate ? "StrictDate"
+                        : d.precision().atLeast(com.legend.values.PureDateLiteral.Precision.HOUR) ? "DateTime"
+                                : d.getClass().getSimpleName()
+                : null;
+        String kind = switch (declared) {
+            case "Integer" -> integral;
+            case "Float", "Decimal" -> declared.equals(number) ? number : null;
+            case "Number" -> number;
+            case "String" -> v instanceof String ? "String" : number != null && number.equals(delivered(goldenJdbc))
+                    ? number : null;
+            case "Boolean" -> v instanceof Boolean ? "Boolean" : null;
+            case "StrictDate", "DateTime" -> declared.equals(date) ? date : null;
+            case "Date" -> date;
+            case "StrictTime" -> v instanceof com.legend.values.PureTimeLiteral ? "StrictTime" : null;
+            case "Any" -> number != null ? number : date != null ? date : v.getClass().getSimpleName();
+            default -> declared.startsWith("Decimal(") ? "Decimal".equals(number) ? number : null
+                    // an enumeration's value: the name the referee decodes to (a column typed by a qualified name the
+                    // door's enumerations do not hold is refused by name at the door, enumsHeld)
+                    : declared.contains("::") ? v instanceof String ? declared : null
+                    : unknownType(declared);
+        };
+        if (kind != null && List.of("Number", "Date", "Any").contains(declared)) {
+            if (held[column] == null) {
+                held[column] = kind;
+            } else if (!held[column].equals(kind)) {
+                kind = null;
+            }
+        }
+        return kind != null ? norm(v)
+                : "<ours: " + v.getClass().getSimpleName() + " '" + v + "' is not the " + declared + " our plan declares"
+                        + (held[column] == null ? "" : ", its column holding " + held[column]) + ">";
+    }
+
+    /** The golden's rows, each cell as {@link #golden} spells it under our column's declared type (and the kind it
+     *  holds, {@code held}, read off our rows first), the raw source code decoded to its enumeration's name as our frame
+     *  decoded it. */
+    private static List<Cells> goldenCells(List<Object[]> rows, TypedSide tab, int[] goldenJdbc, String[] held,
+            java.util.Map<Integer, java.util.Map<String, String>> enumDecode) {
+        List<Cells> out = new ArrayList<>(rows.size());
+        for (Object[] raw : rows) {
+            String[] cells = new String[raw.length];
+            for (int i = 0; i < raw.length; i++) {
+                String cell = golden(raw[i], tab.columns().get(i).pureType(), held[i], goldenJdbc[i]);
+                var dec = enumDecode.get(i);
+                cells[i] = dec == null ? cell : dec.getOrDefault(cell, cell);
+            }
+            out.add(new Cells(cells));
+        }
+        return out;
+    }
+
+    /**
+     * L4, THE GOLDEN'S NUMBER IN OUR DECLARED TYPE (the user's ruling of 2026-12-06 on the referee's question 1: a
+     * fix-up "contained to the referee instead of messing with product"). H2 2.1 types legend-engine's aggregate and
+     * arithmetic SQL DECIMAL (its DECFLOAT) where Pure, and our column, say Float: the values agree, only the golden
+     * column's type differs. So the golden's number is read in the number type our plan declares for its column -- a
+     * Float as a double, an Integer only where it is whole, a Decimal as its exact value -- and spelled as {@link #norm}
+     * spells ours. A column declared Number or Any is read in the kind it holds ({@code held}, one kind a column, as
+     * {@link #ours} holds our cells: the equality rule's "a type only a column gives"). Counted as {@code
+     * golden-number-in-our-type} on a test where the golden's column delivers another kind of number. A cell that is no
+     * number, or a column whose type is no number, is spelled by its value ({@link #norm}): a String column over an
+     * integer is legend-engine's own meaning (register S484), the referee's door being legend-engine's alone. And a
+     * Boolean column's golden text {@code 'true'}/{@code 'false'} is read as its Boolean (register S485), counted as
+     * {@code golden-boolean-text}: legend-engine's SQL writes the text, and legend-engine answers the Boolean.
+     */
+    static String golden(@com.legend.base.Nullable Object v, String declared, @com.legend.base.Nullable String held,
+            int goldenJdbc) {
+        if ("Boolean".equals(declared) && ("true".equals(v) || "false".equals(v))) {
+            // L4n's Boolean half (register S485): legend-engine's SQL writes a Boolean property mapped by a case() as
+            // the text 'true'/'false', and legend-engine itself answers the Boolean, as lite does (asked of its runner,
+            // 2026-12-06): the golden's text read as the Boolean our column declares
+            leniency("golden-boolean-text");
+            return norm(Boolean.valueOf((String) v));
+        }
+        if ("String".equals(declared) && v instanceof Boolean) {
+            // a golden Boolean under our String column: by value, counted (the audit's N8)
+            leniency("golden-boolean-under-string");
+        }
+        if (!(v instanceof Number) || v instanceof Double x && !Double.isFinite(x)
+                || v instanceof Float f && !Float.isFinite(f)) {
+            if (v instanceof String && List.of("Integer", "Float", "Decimal", "Number").contains(declared)) {
+                // a golden text under our number column: by value, counted (the audit's N8)
+                leniency("golden-text-under-number");
+            }
+            return norm(v);
+        }
+        String kind = switch (declared) {
+            case "Integer", "Float", "Decimal" -> declared;
+            case "Number", "Any" -> held;
+            default -> declared.startsWith("Decimal(") ? "Decimal" : null;
+        };
+        if (kind == null || !List.of("Integer", "Float", "Decimal").contains(kind)) {
+            return norm(v);
+        }
+        String from = delivered(goldenJdbc);
+        if (from != null && !from.equals(kind)) {
+            leniency("golden-number-in-our-type");
+        }
+        BigDecimal d = new BigDecimal(v.toString());
+        return switch (kind) {
+            // a whole number a double cannot hold exactly (above 2^53) keeps its exact text, as on main: the Float
+            // rounding would make two different whole numbers one (the audit's N4)
+            case "Float" -> d.stripTrailingZeros().scale() <= 0
+                    && new BigDecimal(d.doubleValue()).compareTo(d) != 0 ? norm(d) : norm(d.doubleValue());
+            case "Integer" -> d.stripTrailingZeros().scale() <= 0 ? norm(d)
+                    : "<golden: '" + v + "' is no whole number, where our plan declares Integer>";
+            default -> norm(d);
+        };
+    }
+
+    /** The kind of number the golden's column delivers, by its JDBC type, or none. */
+    private static @com.legend.base.Nullable String delivered(int jdbc) {
+        return switch (jdbc) {
+            case java.sql.Types.INTEGER, java.sql.Types.BIGINT, java.sql.Types.SMALLINT, java.sql.Types.TINYINT ->
+                    "Integer";
+            case java.sql.Types.DOUBLE, java.sql.Types.FLOAT, java.sql.Types.REAL -> "Float";
+            case java.sql.Types.DECIMAL, java.sql.Types.NUMERIC -> "Decimal";
+            default -> null;
+        };
+    }
+
+    private static String unknownType(String declared) {
+        throw new IllegalStateException("the referee's spelling of our cell: our column is declared '" + declared
+                + "', a type it does not know (a new type of the plan's: add its arm)");
+    }
+
     /** offset/fetch/limit spellings in a golden. */
     private static final java.util.regex.Pattern PAGINATED =
             java.util.regex.Pattern.compile(
@@ -441,7 +624,7 @@ public final class RefereeVerify {
             String goldenSql, TypedSide.Graph g,
             java.util.function.Function<String,
                     java.util.Map<String, String>> enumProp,
-            com.legend.testexec.SqlReplayReferee.ReplayFacts facts) {
+            com.legend.compat.SqlReplayReferee.ReplayFacts facts) {
         java.util.TreeSet<String> keys = new java.util.TreeSet<>();
         List<java.util.Map<String, Object>> objs = flatObjects(g, keys);
         // the PAGE-MEMBERSHIP population (batch 0.5b): our unpaged frame,
@@ -482,7 +665,8 @@ public final class RefereeVerify {
         boolean hasPk = false;
         List<String> dataLabels = new ArrayList<>();
         java.util.Set<String> temporal = new java.util.HashSet<>();
-        com.legend.exec.StatementOrigin.count(com.legend.exec.StatementOrigin.REFEREE_GOLDEN);
+        java.util.Set<String> textual = new java.util.HashSet<>();
+        com.legend.exec.StatementOrigin.count(REFEREE_GOLDEN);
         try (ResultSet rs = st.executeQuery(goldenSql)) {
             var md = rs.getMetaData();
             int n = md.getColumnCount();
@@ -501,6 +685,9 @@ public final class RefereeVerify {
                         || jt == java.sql.Types.TIMESTAMP
                         || jt == java.sql.Types.TIMESTAMP_WITH_TIMEZONE) {
                     temporal.add(label);
+                }
+                if (jt == java.sql.Types.VARCHAR || jt == java.sql.Types.CHAR) {
+                    textual.add(label);
                 }
             }
             java.util.TreeSet<String> labelSet = new java.util.TreeSet<>(dataLabels);
@@ -590,6 +777,13 @@ public final class RefereeVerify {
                 }
                 fullRows.add(new Cells(full));
             }
+            for (String k : sorted) {
+                // S485's graph case: a golden text column our instances hold as Booleans, compared by value, counted
+                // (the audit's N8)
+                if (textual.contains(k) && objs.stream().anyMatch(o -> o.get(k) instanceof Boolean)) {
+                    leniency("golden-boolean-text-graph");
+                }
+            }
             List<Cells> mine = new ArrayList<>();
             for (java.util.Map<String, Object> obj : objs) {
                 String[] cells = graphCells(obj, sorted, temporal);
@@ -628,16 +822,15 @@ public final class RefereeVerify {
                 }
             }
             if (populationObjs != null) {
-                // the PAGE-MEMBERSHIP verdict on an instance frame: the
-                // golden page (fan-out collapsed when the extent-subset fact
-                // allows) vs our page's size, every golden row a member of
-                // our unpaged population
+                // the PAGE verdict on an instance frame (pageVerdict): the
+                // golden page fan-out collapsed when the extent-subset fact
+                // allows
                 List<Cells> population = new ArrayList<>();
                 for (java.util.Map<String, Object> obj : populationObjs) {
                     population.add(new Cells(graphCells(obj, sorted, temporal)));
                 }
-                return pageMembership(collapsed != null ? collapsed : theirs, mine,
-                        population);
+                return pageVerdict(collapsed != null ? collapsed : theirs, mine, population,
+                        pageKeyIndexes(sorted, facts.pageKeys()), facts.pageKeys() != null, keyIdx);
             }
             // §7 RATIFIED (flip landed 2026-09-01): ordered instance
             // queries compare IN ORDER, ties grouped (orderedVerdict).
@@ -657,7 +850,21 @@ public final class RefereeVerify {
                 return divergence(theirs, mine);
             }
             if (facts.ordered()) {
+                // the keys unmappable: the two sides IN SEQUENCE (the user, 2026-11-20 ~13:10, "Yes need to do result
+                // order next") -- equal rows in equal order prove the orders agree, a tie's included; a difference
+                // FAILS BY NAME (the honest-verdicts build's part 5, 2026-12-05): no key here tells a tie's order from a
+                // wrong one, and a sorted chain is never compared as a multiset (S131 leaves a sort's ties free, not its
+                // order) -- until then it rode the multiset compare, counted (used 0 times, the spike's measure)
+                boolean collapsedInSequence = collapsed != null && collapsed.equals(mine);
+                if (theirs.equals(mine) || collapsedInSequence) {
+                    ord(ORDERED_IN_SEQUENCE);
+                    if (!theirs.equals(mine)) {
+                        verdict("golden-fanout-collapsed");
+                    }
+                    return null;
+                }
                 ordFallback();
+                return unmappableOrder(theirs, mine);
             } else {
                 ord("unordered-chain");
             }
@@ -686,9 +893,9 @@ public final class RefereeVerify {
     private static @com.legend.base.Nullable String goldenRowsCompare(Statement st,
             String goldenSql, TypedSide tab,
             java.util.Map<Integer, java.util.Map<String, String>> enumDecode,
-            com.legend.testexec.SqlReplayReferee.ReplayFacts facts)
+            com.legend.compat.SqlReplayReferee.ReplayFacts facts)
             throws SQLException {
-                List<Cells> theirs = new ArrayList<>();
+                List<Object[]> goldenRows = new ArrayList<>();
                 int[] theirsCols = {0};
                 // VALUE frames (Collection/Scalar) compare at the
                 // OBSERVABLE boundary: a [*]-valued query flattens
@@ -713,32 +920,26 @@ public final class RefereeVerify {
                         ? sortKeyIndexes(tab.columns().stream()
                                 .map(c -> c.name()).toList(), facts.sortKeys())
                         : null;
-                List<Cells> theirKeys = new ArrayList<>();
-                com.legend.exec.StatementOrigin.count(com.legend.exec.StatementOrigin.REFEREE_GOLDEN);
+                com.legend.exec.StatementOrigin.count(REFEREE_GOLDEN);
+                int[] goldenJdbc;
                 try (ResultSet rs = st.executeQuery(goldenSql)) {
                     int n = rs.getMetaData().getColumnCount();
                     theirsCols[0] = n;
+                    goldenJdbc = new int[n];
+                    for (int i = 1; i <= n; i++) {
+                        goldenJdbc[i - 1] = rs.getMetaData().getColumnType(i);
+                    }
                     while (rs.next()) {
                         boolean allNull = true;
-                        String[] cells = new String[n];
+                        Object[] raw = new Object[n];
                         for (int i = 1; i <= n; i++) {
-                            Object raw = rs.getObject(i);
-                            allNull &= raw == null;
-                            String cell = norm(raw);
-                            // raw source code -> decoded name, the same
-                            // transform the compared frame ran (0-based
-                            // frame column = 1-based JDBC index - 1)
-                            var dec = enumDecode.get(i - 1);
-                            cells[i - 1] = dec == null ? cell
-                                    : dec.getOrDefault(cell, cell);
+                            raw[i - 1] = rs.getObject(i);
+                            allNull &= raw[i - 1] == null;
                         }
                         if (valueFrame && n == 1 && allNull) {
                             continue;
                         }
-                        theirs.add(new Cells(cells));
-                        if (keyIdx != null) {
-                            theirKeys.add(keyTuple(cells, keyIdx));
-                        }
+                        goldenRows.add(raw);
                     }
                 } catch (SQLException e) {
                     throw Unverifiable.goldenExecution(e);
@@ -764,10 +965,12 @@ public final class RefereeVerify {
                 }
                 List<Cells> mine = new ArrayList<>();
                 List<Cells> mineKeys = new ArrayList<>();
+                // our cells hold OUR declared kinds (ours, part 1 of the honest-verdicts build)
+                String[] held = new String[tab.columns().size()];
                 for (Row r : tab.rows()) {
                     String[] cells = new String[r.values().size()];
                     for (int i = 0; i < r.values().size(); i++) {
-                        cells[i] = norm(r.values().get(i));
+                        cells[i] = ours(r.values().get(i), tab.columns().get(i).pureType(), goldenJdbc[i], held, i);
                     }
                     mine.add(new Cells(cells));
                     if (keyIdx != null) {
@@ -785,22 +988,46 @@ public final class RefereeVerify {
                 // compare (the 103 measured unordered leniency passes
                 // are incidental backend order, legitimate forever).
                 if (facts.population() != null) {
+                    // the population our page is drawn from, spelled as our page is: each cell in OUR declared kind
+                    // (ours, one kind a column across the page and its population; the audit's S2, 2026-12-05)
+                    TypedSide pop = facts.population();
+                    if (pop.columns().size() != tab.columns().size()) {
+                        throw new Unverifiable("population arity differs: page " + tab.columns().size()
+                                + " vs population " + pop.columns().size(), null);
+                    }
                     List<Cells> population = new ArrayList<>();
-                    for (Row r : facts.population().rows()) {
+                    for (Row r : pop.rows()) {
                         String[] cells = new String[r.values().size()];
                         for (int i = 0; i < r.values().size(); i++) {
-                            cells[i] = norm(r.values().get(i));
+                            cells[i] = ours(r.values().get(i), pop.columns().get(i).pureType(), goldenJdbc[i], held, i);
                         }
                         population.add(new Cells(cells));
                     }
-                    return pageMembership(theirs, mine, population);
+                    List<String> names = tab.columns().stream().map(c -> c.name()).toList();
+                    return pageVerdict(goldenCells(goldenRows, tab, goldenJdbc, held, enumDecode), mine, population,
+                            pageKeyIndexes(names, facts.pageKeys()), facts.pageKeys() != null, keyIdx);
+                }
+                // the golden's cells, each number in the type our plan declares for its column (golden, L4)
+                List<Cells> theirs = goldenCells(goldenRows, tab, goldenJdbc, held, enumDecode);
+                List<Cells> theirKeys = new ArrayList<>();
+                if (keyIdx != null) {
+                    for (Cells c : theirs) {
+                        theirKeys.add(keyTuple(c.cells().toArray(String[]::new), keyIdx));
+                    }
                 }
                 if (facts.ordered() && keyIdx != null) {
                     return orderedVerdict(theirs, mine, theirKeys,
                             mineKeys);
                 }
                 if (facts.ordered()) {
+                    // the keys unmappable: the two sides IN SEQUENCE (the user, 2026-11-20 ~13:10) -- equal rows in
+                    // equal order prove the orders agree, a tie's included; a difference FAILS BY NAME (part 5, above)
+                    if (theirs.equals(mine)) {
+                        ord(ORDERED_IN_SEQUENCE);
+                        return null;
+                    }
                     ordFallback();
+                    return unmappableOrder(theirs, mine);
                 } else {
                     // F2.4 / §7: an UNORDERED query's rows compare as a
                     // multiset — tagged by the CHAIN, pinned as an exact
@@ -933,7 +1160,7 @@ public final class RefereeVerify {
         }
         try {
             // the ONE home of the rule (Equality, §5a)
-            return com.legend.testexec.Equality.withinTwoUlp(Double.parseDouble(a), Double.parseDouble(b));
+            return com.legend.compat.CompiledPureHostForms.withinUlps(Double.parseDouble(a), Double.parseDouble(b));
         } catch (NumberFormatException e) {
             return false;
         }
@@ -945,10 +1172,9 @@ public final class RefereeVerify {
      * §7 strict path has no tie boundaries here — underivable keys
      * (computed sort expressions) or keys the compared output does not
      * carry (sort-then-rename, non-projected keys). The compare then
-     * KEEPS the multiset verdict for this row set — verification is
-     * preserved, the residual order-leniency stays COUNTED under
-     * LL_ORD_COUNT with its own tag (a named burn candidate), never a
-     * decline that loses a working row verdict. */
+     * holds the two sides IN SEQUENCE, a difference failing by name
+     * (part 5 of the honest-verdicts build, 2026-12-05: until then the
+     * multiset verdict, counted under LL_ORD_COUNT). */
     private static int @com.legend.base.Nullable [] sortKeyIndexes(
             List<String> columnNames, @com.legend.base.Nullable List<String> keys) {
         if (keys == null) {
@@ -973,10 +1199,27 @@ public final class RefereeVerify {
         return idx;
     }
 
+    /** An ORDERED query whose sort keys the compared output does not carry, verified IN SEQUENCE: both sides' rows
+     *  equal in order (2026-11-20, the user's "Yes need to do result order next": until then every such query rode the
+     *  multiset verdict, counted as {@code ordered-keys-unmappable}). Printed by the harness, not pinned: the pinned
+     *  residue is the queries whose sequences differ. */
+    static final String ORDERED_IN_SEQUENCE = "ordered-in-sequence";
+
     /** The counted §7 residue: an ORDERED query whose strict compare
-     * had no usable tie boundaries rode the multiset verdict. */
+     * had no usable tie boundaries, and whose two sides differ in
+     * sequence (a tie's order or a wrong one, which no key here tells
+     * apart): it fails by name since part 5 of the honest-verdicts build
+     * ({@link #unmappableOrder}), counted still. */
     private static void ordFallback() {
         ord("ordered-keys-unmappable");
+    }
+
+    /** An ORDERED chain whose sort keys the compared output does not carry, the two sides different in sequence: a
+     *  divergence by name (the honest-verdicts build's part 5, 2026-12-05), never the multiset compare it rode until
+     *  then -- no key here tells a tie's order from a wrong one, and the referee does not guess which. */
+    private static String unmappableOrder(List<Cells> theirs, List<Cells> mine) {
+        return "ordered chain whose sort keys our rows do not carry, and the two sides differ in sequence (no key tells"
+                + " a tie's order from a wrong one): " + divergence(theirs, mine);
     }
 
     private static Cells keyTuple(String[] cells, int[] keyIdx) {
@@ -1071,28 +1314,124 @@ public final class RefereeVerify {
         return cells;
     }
 
-    /** The PAGE-MEMBERSHIP verdict (batch 0.5b): the golden page and our
-     * page have the same size, and every golden row is a member of OUR
-     * unpaged population (as a multiset — a duplicated row needs a
-     * duplicate). All three sides render through the same {@link #norm}
-     * spelling. Counted on the verdict roster as its own kind. */
-    private static @com.legend.base.Nullable String pageMembership(List<Cells> theirs,
-            List<Cells> mine, List<Cells> population) {
+    /**
+     * L9, THE PAGE VERDICT (the user's ruling of 2026-12-06: "yes should be same rule as sort/order by" -- print rule 3,
+     * S131: strict on what Pure defines, free among ties; batch 0.5b's page-membership until then, which never looked
+     * at our page's rows). The golden page and ours have one size, and our page is rows of our own unpaged
+     * {@code population}. Then, by what Pure defines of the page's rows:
+     * <ul>
+     *   <li>a page that holds our whole population: the golden page is our page (a multiset);</li>
+     *   <li>a page of a SORTED input whose keys our rows carry ({@code pageKeyIdx}): both pages hold the same keys; a
+     *       tie the page holds whole is the same rows on both sides; a tie the page cuts gives golden rows of that tie
+     *       in our population (which of a tie's rows a page keeps is the database's);</li>
+     *   <li>a page of an unsorted input, or of a sort whose keys our rows do not carry ({@code overSort}, counted as
+     *       {@code page-keys-unmappable}): every golden row is a row of our population, which rows the page keeps
+     *       being the database's arrival order.</li>
+     * </ul>
+     * Where the chain's output is sorted and its keys map ({@code keyIdx}), the two pages' keys are in one sequence too.
+     * The golden page is spelled by {@link #golden} or {@link #norm}, our page and population by {@link #ours}. Counted
+     * on the verdict roster by which rule judged it.
+     */
+    static @com.legend.base.Nullable String pageVerdict(List<Cells> theirs, List<Cells> mine,
+            List<Cells> population, int @com.legend.base.Nullable [] pageKeyIdx, boolean overSort,
+            int @com.legend.base.Nullable [] keyIdx) {
         if (theirs.size() != mine.size()) {
             return "page-membership divergence: golden page has " + theirs.size()
                     + " row(s), ours " + mine.size();
         }
-        // every golden page row a member of our unpaged population (a
-        // multiset — a duplicated row needs a duplicate), the 2-ULP pairing
-        // over the leftovers
+        java.util.Map<Cells, Integer> pool = new java.util.HashMap<>();
+        population.forEach(r -> pool.merge(r, 1, Integer::sum));
+        List<Cells> foreign = new ArrayList<>();
+        for (Cells r : mine) {
+            if (pool.merge(r, -1, Integer::sum) < 0) {
+                foreign.add(r);
+            }
+        }
+        if (!foreign.isEmpty()) {
+            return "page divergence: our page row(s) not in our unpaged population (" + population.size() + " rows): "
+                    + head(foreign);
+        }
+        // every golden page row a member of our unpaged population (a multiset -- a duplicated row needs a duplicate),
+        // the 2-ULP pairing over the leftovers
         List<Cells> missing = unpaired(theirs, population);
         if (!missing.isEmpty()) {
             return "page-membership divergence: golden page row(s) not in our"
                     + " unpaged population (" + population.size() + " rows): "
                     + head(missing);
         }
-        verdict("page-membership");
+        if (keyIdx != null && !keys(theirs, keyIdx).equals(keys(mine, keyIdx))) {
+            return "page divergence: the sorted page's keys are not in one sequence: " + divergence(theirs, mine);
+        }
+        if (mine.size() == population.size()) {
+            if (!sameRows(theirs, mine)) {
+                return "page divergence: the page holds our whole population, and the golden page is not it: "
+                        + divergence(theirs, mine);
+            }
+            verdict("page-whole");
+            return null;
+        }
+        if (pageKeyIdx == null) {
+            verdict(overSort ? "page-keys-unmappable" : "page-membership");
+            return null;
+        }
+        java.util.Map<Cells, List<Cells>> g = byKey(theirs, pageKeyIdx);
+        java.util.Map<Cells, List<Cells>> m = byKey(mine, pageKeyIdx);
+        java.util.Map<Cells, List<Cells>> p = byKey(population, pageKeyIdx);
+        java.util.Set<Cells> all = new java.util.TreeSet<>(g.keySet());
+        all.addAll(m.keySet());
+        for (Cells k : all) {
+            List<Cells> gk = g.getOrDefault(k, List.of());
+            List<Cells> mk = m.getOrDefault(k, List.of());
+            if (gk.size() != mk.size()) {
+                return "page divergence: the sorted page holds " + gk.size() + " golden row(s) and " + mk.size()
+                        + " of ours of the sort key [" + k + "]: " + divergence(theirs, mine);
+            }
+            if (mk.size() == p.getOrDefault(k, List.of()).size() && !sameRows(gk, mk)) {
+                return "page divergence: a tie the sorted page holds whole, of the sort key [" + k + "], differs: "
+                        + divergence(theirs, mine);
+            }
+        }
+        verdict("page-sorted");
         return null;
+    }
+
+    /** The page's sort keys as indexes into {@code columnNames} ({@link #sortKeyIndexes}); a page of a sorted input
+     *  whose keys cannot be derived (an empty {@code pageKeys}, a computed key or a native sort) is refused by name --
+     *  never judged by membership as if its input were unsorted (the audit's N1, 2026-12-06). */
+    private static int @com.legend.base.Nullable [] pageKeyIndexes(List<String> columnNames,
+            @com.legend.base.Nullable List<String> pageKeys) {
+        if (pageKeys != null && pageKeys.isEmpty()) {
+            throw new Unverifiable("a page of a sorted input whose sort keys cannot be derived: which rows the page"
+                    + " holds is defined, and the referee cannot tell which", null);
+        }
+        return sortKeyIndexes(columnNames, pageKeys);
+    }
+
+    /** Each row's key tuple, in order. */
+    private static List<Cells> keys(List<Cells> rows, int[] keyIdx) {
+        List<Cells> out = new ArrayList<>(rows.size());
+        for (Cells r : rows) {
+            out.add(keyTuple(r.cells().toArray(String[]::new), keyIdx));
+        }
+        return out;
+    }
+
+    /** The rows grouped by their key tuple. */
+    private static java.util.Map<Cells, List<Cells>> byKey(List<Cells> rows, int[] keyIdx) {
+        java.util.Map<Cells, List<Cells>> out = new java.util.HashMap<>();
+        for (Cells r : rows) {
+            out.computeIfAbsent(keyTuple(r.cells().toArray(String[]::new), keyIdx), k -> new ArrayList<>()).add(r);
+        }
+        return out;
+    }
+
+    /** Two row lists as multisets: equal, or paired within the float rule ({@link #residuePaired}). */
+    private static boolean sameRows(List<Cells> a, List<Cells> b) {
+        List<Cells> x = new ArrayList<>(a);
+        List<Cells> y = new ArrayList<>(b);
+        Collections.sort(x);
+        Collections.sort(y);
+        return x.equals(y) || residuePaired(x, y);
     }
 
     /** The one divergence tail (both compare paths). The old
@@ -1113,8 +1452,28 @@ public final class RefereeVerify {
                 + mine.size() + " row(s); " + diffRows(theirs, mine);
     }
 
-    private static String head(List<Cells> rows) {
-        return rows.subList(0, Math.min(rows.size(), 5)).toString();
+    /** The first 5 rows, readable; where there are more, their count and a digest of EVERY row beside them, so a pin
+     *  of the message holds the whole list, in any order (the audit's S4, 2026-12-05: a pin of the head alone held 5 of
+     *  7 rows). The digest is the sum of the rows' own SHA-256s, modulo 2^256: the same rows in any order give the same
+     *  sum, a row twice is counted twice, and nothing is reordered. */
+    static String head(List<Cells> rows) {
+        String shown = rows.subList(0, Math.min(rows.size(), 5)).toString();
+        if (rows.size() <= 5) {
+            return shown;
+        }
+        java.math.BigInteger sum = java.math.BigInteger.ZERO;
+        try {
+            for (Cells r : rows) {
+                byte[] d = java.security.MessageDigest.getInstance("SHA-256")
+                        .digest(r.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                sum = sum.add(new java.math.BigInteger(1, d));
+            }
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 is a JDK algorithm", e);
+        }
+        String hex = sum.mod(java.math.BigInteger.ONE.shiftLeft(256)).toString(16);
+        return shown + " (and " + (rows.size() - 5) + " more; all " + rows.size() + " rows' sha256 sum "
+                + hex.substring(0, Math.min(16, hex.length())) + ")";
     }
 
     /** The DIFFERING rows (multiset difference, both directions, 5 max
@@ -1140,7 +1499,7 @@ public final class RefereeVerify {
     static java.util.@com.legend.base.Nullable Map<String, String> decodeOf(
             com.legend.compiler.element.ModelContext ctx, String mappingFqn,
             String enumFqn) {
-        var em = com.legend.plan.PlanText.enumMappingOf(ctx, mappingFqn,
+        var em = com.legend.plan.EnumMappings.of(ctx, mappingFqn,
                 enumFqn);
         if (em == null) {
             // NO enumeration mapping anywhere in the mapping (nor its
@@ -1181,119 +1540,9 @@ public final class RefereeVerify {
 
     /** One normalization for BOTH sides: JDBC drivers disagree on exact
      * numeric/temporal classes; the database-level VALUE is the
-     * contract. */
-
-    /** The shared TDG row referee tail: header (projection) equality,
-     * then ORDER-INSENSITIVE row equality under the cell canon. */
-    static @com.legend.base.Nullable String multisetCompare(
-            List<Cells> golden, List<Cells> ourRows) {
-        Cells gCols = golden.get(0);
-        Cells oCols = ourRows.get(0);
-        if (!gCols.equals(oCols)) {
-            // DIFFERENT projections for the same step — a DEMAND
-            // divergence, not a row divergence: named residue
-            throw new Unverifiable("projection differs: golden "
-                    + gCols + " vs ours " + oCols, null);
-        }
-        List<Cells> g = new java.util.ArrayList<>(golden);
-        List<Cells> o = new java.util.ArrayList<>(ourRows);
-        java.util.Collections.sort(g);
-        java.util.Collections.sort(o);
-        return g.equals(o) || residuePaired(g, o) ? null
-                : "tdg-replay: golden rows " + (golden.size() - 1)
-                        + " vs ours " + (ourRows.size() - 1)
-                        + " — first diff at " + firstDiff(g, o);
-    }
-
-    /** A chained fetch's LIVE-SESSION transcript rows (the generator's
-     * per-fetch capture) rendered in the {@link #rawRows} shape — same
-     * header row, same name-sorted columns, same cell canon — so both
-     * referee sides speak one spelling. */
-    public static List<Cells> transcriptRows(List<String> cols,
-            List<List<Object>> rows) {
-        int n = cols.size();
-        String[] names = new String[n];
-        for (int i = 0; i < n; i++) {
-            names[i] = cols.get(i).toLowerCase(java.util.Locale.ROOT);
-        }
-        Integer[] order = nameOrder(names);
-        List<Cells> out = new java.util.ArrayList<>(rows.size() + 1);
-        out.add(header(names, order));
-        for (List<Object> row : rows) {
-            String[] cells = new String[n];
-            for (int k = 0; k < n; k++) {
-                int i = order[k];
-                cells[k] = names[i] + '=' + norm(row.get(i));
-            }
-            out.add(new Cells(cells));
-        }
-        return out;
-    }
-
-    /** The {@code <cols>} header row: the name-sorted column names. */
-    private static Cells header(String[] names, Integer[] order) {
-        String[] hdr = new String[names.length + 1];
-        hdr[0] = "<cols>";
-        for (int k = 0; k < names.length; k++) {
-            hdr[k + 1] = names[order[k]];
-        }
-        return new Cells(hdr);
-    }
-
-
-    /** The ONE column-ordering policy for the TDG row referee (rawRows
-     * and transcriptRows both render through it — two-sided by
-     * construction): indices sorted by lowercased column NAME. */
-    private static Integer[] nameOrder(String[] names) {
-        Integer[] order = new Integer[names.length];
-        for (int i = 0; i < names.length; i++) {
-            order[i] = i;
-        }
-        java.util.Arrays.sort(order,
-                java.util.Comparator.comparing(i -> names[i]));
-        return order;
-    }
-
-    /** Rows as NAME-SORTED {@code col=val|...} strings plus one
-     * {@code <cols>} header row — column ORDER is not a fetch contract,
-     * column IDENTITY is (a projection mismatch compares as unequal
-     * header rows, never a garbled cell compare). */
-    static List<Cells> rawRows(Statement st, String sql, com.legend.exec.StatementOrigin origin)
-            throws SQLException {
-        List<Cells> out = new java.util.ArrayList<>();
-        com.legend.exec.StatementOrigin.count(origin);
-        try (ResultSet rs = st.executeQuery(sql)) {
-            var md = rs.getMetaData();
-            int n = md.getColumnCount();
-            String[] names = new String[n];
-            for (int i = 0; i < n; i++) {
-                names[i] = md.getColumnLabel(i + 1).toLowerCase(java.util.Locale.ROOT);
-            }
-            Integer[] order = nameOrder(names);
-            out.add(header(names, order));
-            while (rs.next()) {
-                String[] cells = new String[n];
-                for (int k = 0; k < n; k++) {
-                    int i = order[k];
-                    cells[k] = names[i] + '=' + norm(rs.getObject(i + 1));
-                }
-                out.add(new Cells(cells));
-            }
-        }
-        return out;
-    }
-
-    private static String firstDiff(List<Cells> g, List<Cells> o) {
-        int n = Math.min(g.size(), o.size());
-        for (int i = 0; i < n; i++) {
-            if (!g.get(i).equals(o.get(i))) {
-                return "[" + g.get(i) + "] vs [" + o.get(i) + "]";
-            }
-        }
-        return g.size() > n ? "golden extra [" + g.get(n) + "]"
-                : o.size() > n ? "ours extra [" + o.get(n) + "]" : "?";
-    }
-
+     * contract. (The test-data generator's chained replay and its row
+     * spellings -- multisetCompare, transcriptRows, rawRows -- deleted
+     * 2026-12-06 on the user's ruling: no caller.) */
     static String norm(Object v) {
         if (v == null) {
             return "<null>";
@@ -1334,7 +1583,7 @@ public final class RefereeVerify {
                     com.legend.values.PureDateLiteral.Precision.HOUR)) {
                 v = pd.toInstantFloor();
             } else {
-                return pd.toEngineString();
+                return pd.canonicalText();
             }
         }
         if (v instanceof java.sql.Timestamp ts) {
@@ -1345,21 +1594,9 @@ public final class RefereeVerify {
                     + String.format(java.util.Locale.ROOT, "%02d:%02d:%02d",
                             ldt.getHour(), ldt.getMinute(),
                             ldt.getSecond());
-            // MICROSECOND floor, same class as the float 10-digit rule
-            // above: DuckDB TIMESTAMP is microsecond BY STORAGE while H2
-            // holds nanos — digits 7-9 of an H2 golden cell cannot exist
-            // on our side of the referee (witness: testLessThan seed
-            // '15:22:23.123456789' vs our read '…123456'). Divergence at
-            // micro or coarser still fails. A rule of the referee's
-            // comparison, not one lane's database (2026-10-17, the dialect
-            // program's Phase 6): it fires on the H2 lane too, where both
-            // sides are H2 (7 tests on each lane, MinimalCorpusTest's
-            // leniency ceilings), so a per-database precision would
-            // change H2's verdicts.
-            int nano = ldt.getNano() / 1000 * 1000;
-            if (nano != ldt.getNano()) {
-                leniency("micro-floor");
-            }
+            // all nine sub-second digits (L3, the microsecond floor, deleted 2026-12-06 on the user's ruling: both sides
+            // carry the nine digits on both lanes, so it decided no verdict -- the referee-leaks spike 4)
+            int nano = ldt.getNano();
             if (nano != 0) {
                 s += ("." + String.valueOf(1_000_000_000L + nano)
                         .substring(1)).replaceAll("0+$", "");

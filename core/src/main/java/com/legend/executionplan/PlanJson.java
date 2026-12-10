@@ -147,8 +147,43 @@ public final class PlanJson {
      *  with on its database (DuckDB's), written only where the database has them -- a host's runner reads them from the
      *  plan, never asking the planner at run. 51 since 2026-11-12 (the user's ruling: "that is a real off platform
      *  problem"): a stream step's {@code sql} is the planner's own plan of the snapshot's pull (its model, runtime and
-     *  lambda, planned in the call that answers the plan) -- no request carries the statement a plane runs. */
-    public static final int VERSION = 51;
+     *  lambda, planned in the call that answers the plan) -- no request carries the statement a plane runs. 52 since
+     *  2026-11-13 (phase D's D1.1, merged onto 51): a statement's tree may hold a {@code raiseText}, a raise's message as
+     *  its {@code kind} and its {@code operands}. 53 since 2026-11-13 (E-4, the cast-and-case rule, its number after
+     *  D's): every {@code cast} and {@code caseExpr} of a statement's tree names its {@code reason}
+     *  ({@code SqlExpr.Reason}'s code), the cast's {@code conform} flag folded into it. 54 since 2026-11-15 (phase D's option
+     *  (D), the orchestrator's go; its number after E's, renumbered at landing): a plan carries {@code raises}, each
+     *  product raise its statements can send, its kind's name to the kind's sentence ({@link #raises}) -- a host words a
+     *  raise from the plan it runs, never from a table of its own. 55 since 2026-11-16 (the P2 checkpoint audit's S1:
+     *  80f69d4cf added it unbumped): each statement carries {@code raises}, the kinds its renderer wrote, and the plan's
+     *  {@code raises} is their union -- a v54 plan, whose statements carry none, is refused by its version. 56 since
+     *  2026-11-16 (phase D's Phase 2, raises as SITES: docs/records/d-phase2-raise-marker-2026-11-16.md): a statement
+     *  raises a bare token {@code LG#<n>} and carries {@code sites} instead of {@code raises}, each {@code n}, its
+     *  {@code kind}, its {@code where}, its {@code message} (the product's sentence) and, in a plan the compatibility edge
+     *  wrote, its {@code upstream} (legend-pure's sentence), worded at planning; a CSV file's reading carries its
+     *  {@code sites} too; the plan's {@code raises} is derived from them -- a v55 plan, whose statements raise a kind's
+     *  name, is refused by its version. 57 since 2026-11-17 (the host train, the orchestrator's ruling; Python's
+     *  finding): a column's {@code type} is its plain path ({@code Decimal}, never {@code Decimal(10,2)}), a precise
+     *  decimal's digits data, its {@code decimal: {precision, scale}} (absent for any other type: omitted when null, read back as null -- a codec form, not a format change, 2026-11-18, the orchestrator's ruling (A) after the host train's gate pass found {@code "decimal":null} on every column against lean SQL's shrink-only G3) -- a v56 plan, whose types may carry arguments, is
+     *  refused by its version. 58 since 2026-11-18 (K10 of the edge audit, riding the host train after 57): a site carries no
+     *  {@code upstream} -- legend-pure's words of a site are the compatibility edge's records, never the product plan's
+     *  -- a v57 plan, whose edge sites carry them, is refused by its version. 59 since 2026-11-20 (stage B's B1, errors as
+     *  records: the user's rulings of ~16:40 and ~17:00, the plan carries the error's facts and no words): a site carries
+     *  its {@code operands} ({@link Operand}: one key each, a literal by its Pure kind or {@code computed}) and no
+     *  {@code message}, and the plan's {@code raises} is the sorted list of the kinds its statements can send, no
+     *  sentence -- each audience words a raise in its own code after the run (the product's sentence:
+     *  {@code ExecutionPlan.Site#sentence}); a v58 plan, which carries the product's words, is refused by its version.
+     *  60 since 2026-11-21 (stage B's BE, the one error model): a site carries no {@code where} (its facts are its
+     *  operands), and the raise kinds whose operand was prose are replaced by kinds whose operands are facts
+     *  (VALUE_NOT_HELD, FRACTION_NOT_KEPT and the old CSV_TOO_WIDE went); a v59 plan is refused by its version.
+     *  61 since 2026-11-25 (stage B's B2b S7a, the user's ruling "go with A"; the slice's review): a raise record carries
+     *  no {@code asData} (a checked graph's unevaluable-constraint defect is a string literal) and the raise kind
+     *  CONSTRAINT_UNEVALUABLE went; a v60 plan, which may carry either, is refused by its version.
+     *  62 since 2026-12-10 (the heavy-failures program's C3, the orchestrator's word on the landing audit): the typed SQL
+     *  tree's {@code listElements} source (a list literal's elements with their 1-based places, {@code
+     *  SqlSource.ListElements}), which a v61 reader cannot read; a v61 plan is refused by its version, as every older
+     *  one is (the reader reads its own version alone). */
+    public static final int VERSION = 62;
 
     private PlanJson() {
     }
@@ -218,7 +253,67 @@ public final class PlanJson {
         out.put("root", node(plan.root()));
         out.put("writes", plan.writes());
         out.put("loads", hoistLoads(out));
+        out.put("raises", raises(plan));
         return out;
+    }
+
+    /**
+     * THE PLAN'S RAISES (phase D's option (D), the orchestrator's go of 2026-11-15: "the plan-level raises map ... One
+     * source: ErrorKind through the planner"): each product raise a statement of {@code plan} can send -- a text opening
+     * with {@link com.legend.sql.RaiseKind#MARK} and a kind's name, as the renderer writes it
+     * ({@code AnsiSqlRenderer.raiseMessage}), in a statement, a script, a load's step or its bundle, or a MongoDB
+     * pipeline's JSON (the mark escaped there) -- by the kind's name, sorted: derived from the statements' sites since v56.
+     * No sentence since v59 (stage B's B1, 2026-11-20): the kind's words are each audience's, written after the run.
+     * The hosts read it from the plan's JSON
+     * ({@code raises}); exec, which holds the plan, asks here when a statement fails (a raise the plan does not declare
+     * is refused by name).
+     */
+    public static java.util.SortedSet<String> raises(ExecutionPlan plan) {   // a fresh set each call
+        java.util.Set<com.legend.sql.RaiseKind> kinds = java.util.EnumSet.noneOf(com.legend.sql.RaiseKind.class);
+        raisesOf(plan.root(), kinds);
+        java.util.SortedSet<String> out = new java.util.TreeSet<>();
+        for (com.legend.sql.RaiseKind kind : kinds) {
+            out.add(kind.name());
+        }
+        return out;
+    }
+
+    /** The raises {@code node}'s statements can send: each statement's sites' kinds, as its renderer recorded them
+     *  ({@link Sql#sites}), and a CSV file's read's, whose record check raises {@code CSV_TOO_WIDE}
+     *  ({@code AnsiSqlRenderer.csvRecordCheck}). Typed, never read from a statement's text (audit B's item 1,
+     *  2026-11-16: the text scan missed a raise whose text a dialect spells in its own escape). */
+    private static void raisesOf(ExecutionPlan.Node node, java.util.Set<com.legend.sql.RaiseKind> kinds) {
+        switch (node) {
+            case ExecutionPlan.Sequence s -> s.steps().forEach(step -> raisesOf(step, kinds));
+            case ExecutionPlan.TdsResult t -> raisesOf(t.sql(), kinds);
+            case ExecutionPlan.Keyed k -> {
+                raisesOf(k.keys(), kinds);
+                raisesOf(k.body(), kinds);
+            }
+            case ExecutionPlan.Update u -> raisesOf(u.sql(), kinds);
+            case ExecutionPlan.Check c -> raisesOf(c.sql(), kinds);
+            case ExecutionPlan.Effect e -> raisesOf(e.sql(), kinds);
+            case ExecutionPlan.Load l -> {
+                for (LoadStep step : l.steps()) {
+                    if (step instanceof LoadStep.File f && f.delivery() instanceof LoadStep.Delivery.Reads r) {
+                        r.sites().forEach(site -> kinds.add(site.kind()));
+                    }
+                }
+                raisesOf(l.target(), kinds);
+            }
+            case ExecutionPlan.Constant c -> {
+                // rows, no statement
+            }
+        }
+    }
+
+    private static void raisesOf(Sql sql, java.util.Set<com.legend.sql.RaiseKind> kinds) {
+        sql.sites().forEach(site -> kinds.add(site.kind()));
+        raisesOf(sql.target(), kinds);
+    }
+
+    private static void raisesOf(Target target, java.util.Set<com.legend.sql.RaiseKind> kinds) {
+        target.loads().forEach(load -> raisesOf(load, kinds));
     }
 
     /** The field of a load holding its bundle inline (L6c). */
@@ -599,12 +694,14 @@ public final class PlanJson {
     }
 
     /** {@code columns} with their three type facts, as a JSON array's text: a result's columns handed to a host that
-     *  runs its statement, and read back with its rows ({@link #readColumns}). */
+     *  runs its statement, and read back with its rows ({@link #readColumns}). A PRODUCT API, stated (J40 of the edge
+     *  audit, 2026-11-18): the lite plan format's own spelling of a plan's columns, which a host's answer carries; the
+     *  edge's host answers reuse it rather than spell the format a second time. */
     public static String writeColumns(List<ExecutionPlan.Column> columns) {
         return Json.toCompact(columns(columns));
     }
 
-    /** {@link #writeColumns}'s text read back. */
+    /** {@link #writeColumns}'s text read back (a product API, as {@link #writeColumns}: J40, 2026-11-18). */
     public static List<ExecutionPlan.Column> readColumns(String json) {
         if (!(Json.parse(json) instanceof Json.Arr columns)) {
             throw new IllegalArgumentException("a plan's columns are a JSON array: " + json);
@@ -628,6 +725,15 @@ public final class PlanJson {
             co.put("slot", c.slot());
             co.put("store", store(c.store()));   // null: computed, no declared type
             co.put("precision", c.precision() == null ? null : c.precision().name());   // null: no temporal of its own
+            // null: no precise decimal (v57: a Decimal(p,s)'s digits as data, its type the plain path)
+            Map<String, Object> digits = null;
+            if (c.decimal() != null) {
+                digits = new LinkedHashMap<>();
+                digits.put("precision", c.decimal().precision());
+                digits.put("scale", c.decimal().scale());
+            }
+            // omitted when null (2026-11-18, ruling (A): lean SQL's G3; the reader reads it absent as null)
+            if (digits != null) co.put("decimal", digits);
             cols.add(co);
         }
         return cols;
@@ -661,6 +767,10 @@ public final class PlanJson {
             o.put("regions", regions);
         }
         o.put("target", target(s.target()));
+        if (!s.sites().isEmpty()) {
+            // the raise sites its text can send, as the renderer numbered them (typed at render, never read from the text)
+            o.put("sites", sitesJson(s.sites()));
+        }
         if (s.stamp() != null) {
             o.put("stamp", s.stamp());
         }
@@ -702,7 +812,7 @@ public final class PlanJson {
             case ExecutionPlan.Binding.Payload payload -> {
                 o.put("_type", BindingTag.payload.name());
                 o.put("digest", payload.digest());
-                o.put("label", payload.label());
+                o.put("characters", payload.characters());
             }
         }
         return o;
@@ -831,8 +941,9 @@ public final class PlanJson {
         return ref;
     }
 
-    /** A load step's JSON, as a plan's load writes it: the compatibility edge's record of the referee's copy of a load
-     *  writes its steps so (B2b, 2026-11-11). */
+    /** A load step's JSON, as a plan's load writes it: the compatibility edge's record of the SQL-text replay's copy of a load
+     *  writes its steps so (B2b, 2026-11-11). A PRODUCT API, stated (J40 of the edge audit, 2026-11-18): the lite plan
+     *  format's own spelling of a load step; the edge's records reuse it rather than spell the format a second time. */
     public static Map<String, Object> loadStepJson(LoadStep step) {
         return setupStep(step);
     }
@@ -868,7 +979,7 @@ public final class PlanJson {
             case LoadStep.Statements st -> {
                 o.put("_type", SetupTag.statements.name());
                 o.put("ref", ref(st.ref()));
-                o.put("of", st.of());
+                o.put("table", st.table());
             }
             case LoadStep.File f -> {
                 o.put("_type", SetupTag.file.name());
@@ -880,6 +991,9 @@ public final class PlanJson {
                         delivery.put("_type", "reads");
                         delivery.put("statements", r.statements());
                         delivery.put("after", r.after());
+                        if (!r.sites().isEmpty()) {
+                            delivery.put("sites", sitesJson(r.sites()));
+                        }
                     }
                 }
                 o.put("delivery", delivery);
@@ -952,7 +1066,19 @@ public final class PlanJson {
         for (Json.Node n : o.getArr("parameters").items()) {
             parameters.add(readParameter((Json.Obj) n));
         }
-        return new ExecutionPlan(parameters, readNode(o.getObj("root")), o.getBool("writes"));
+        ExecutionPlan plan = new ExecutionPlan(parameters, readNode(o.getObj("root")), o.getBool("writes"));
+        // the raises the plan carries are its statements' (v53, phase D's option (D)): a map that says otherwise is
+        // refused by name, never trusted over the statements
+        java.util.SortedSet<String> carried = new java.util.TreeSet<>();
+        for (Json.Node e : o.getArr("raises").items()) {
+            carried.add(((Json.Str) e).value());
+        }
+        java.util.SortedSet<String> stated = raises(plan);
+        if (!stated.equals(carried)) {
+            throw new IllegalArgumentException("a plan's raises are its statements' raises " + stated
+                    + ", and this one carries " + carried);
+        }
+        return plan;
     }
 
     /** Each holder of a bundle in {@code tree} given back the blobs it names that it does not hold inline (L6c): a
@@ -1191,9 +1317,14 @@ public final class PlanJson {
             cols.add(new ExecutionPlan.Column(c.getString("name"), c.getString("type"),
                     readMultiplicity(c.getObj("multiplicity")), c.getStringOr("slot", null),
                     readStore(c.getObjOr("store", null)),
-                    precision == null ? null : ExecutionPlan.Precision.valueOf(precision)));
+                    precision == null ? null : ExecutionPlan.Precision.valueOf(precision),
+                    readDecimal(c.getObjOr("decimal", null))));
         }
         return cols;
+    }
+
+    private static ExecutionPlan.@com.legend.base.Nullable DecimalDigits readDecimal(@com.legend.base.Nullable Json.Obj o) {
+        return o == null ? null : new ExecutionPlan.DecimalDigits(o.getInt("precision"), o.getInt("scale"));
     }
 
     private static ExecutionPlan.Binding readBinding(Json.Obj o) {
@@ -1208,7 +1339,7 @@ public final class PlanJson {
                     o.has("fraction") ? o.getInt("fraction") : null);
             case key -> new ExecutionPlan.Binding.Key(o.getInt("cell"));
             case source -> new ExecutionPlan.Binding.Source(o.getString("location"));
-            case payload -> new ExecutionPlan.Binding.Payload(o.getString("digest"), o.getString("label"));
+            case payload -> new ExecutionPlan.Binding.Payload(o.getString("digest"), o.getInt("characters"));
         };
     }
 
@@ -1233,9 +1364,146 @@ public final class PlanJson {
                         r.getInt("slotCount"), counters));
             }
         }
+        if (o.getOr("raises", null) != null) {
+            throw new IllegalArgumentException("a statement's raises are its sites (v56), and this one carries"
+                    + " kinds");
+        }
+        List<ExecutionPlan.Site> raised = readSites(o);
         return new Sql(o.getString("statement"), slots, readTarget(o.getObj("target")),
                 tree == null ? null : MirJson.readQuery((Json.Obj) tree), regions, o.getStringOr("stamp", null),
-                contentOf(o.getObjOr(CONTENT, null), "the statement"));
+                contentOf(o.getObjOr(CONTENT, null), "the statement")).raising(raised);
+    }
+
+    /** THE SITES OF {@code statement}, one of {@code plan}'s statements, as JSON (v56): what a host that runs that text
+     *  alone (a text plan's {@code sql}) reads a token it raises through. None where the statement declares none; a text
+     *  that raises a token and is none of the plan's statements refused by name; two statements of the text declaring different sites refused by name. */
+    public static List<Map<String, Object>> sitesOf(ExecutionPlan plan, String statement) {
+        List<List<ExecutionPlan.Site>> found = new ArrayList<>();
+        statementsOf(plan.root(), statement, found);
+        java.util.Set<List<ExecutionPlan.Site>> distinct = new java.util.LinkedHashSet<>(found);
+        if (distinct.size() > 1) {
+            throw new IllegalStateException("two statements of one text declare different raise sites: " + distinct);
+        }
+        if (distinct.isEmpty() && statement.contains(com.legend.sql.RaiseKind.TOKEN)) {
+            throw new IllegalStateException("a text that raises a site's token is none of its plan's statements, so no"
+                    + " site table declares its tokens: " + statement);
+        }
+        return distinct.isEmpty() ? List.of() : sitesJson(distinct.iterator().next());
+    }
+
+    private static void statementsOf(ExecutionPlan.Node node, String statement, List<List<ExecutionPlan.Site>> into) {
+        java.util.function.Consumer<Sql> each = sql -> {
+            if (sql.statement().equals(statement)) {
+                into.add(sql.sites());
+            }
+        };
+        switch (node) {
+            case ExecutionPlan.Sequence s -> s.steps().forEach(step -> statementsOf(step, statement, into));
+            case ExecutionPlan.TdsResult t -> each.accept(t.sql());
+            case ExecutionPlan.Keyed k -> {
+                each.accept(k.keys());
+                each.accept(k.body());
+            }
+            case ExecutionPlan.Update u -> each.accept(u.sql());
+            case ExecutionPlan.Check c -> each.accept(c.sql());
+            case ExecutionPlan.Effect e -> each.accept(e.sql());
+            case ExecutionPlan.Load l -> {
+                // a load's statements raise no site of a text plan's statement
+            }
+            case ExecutionPlan.Constant c -> {
+                // rows, no statement
+            }
+        }
+    }
+
+    /** A statement's raise sites as JSON (v60): each {@code n}, {@code kind}, and its
+     *  {@code operands} where it has any, each one key ({@link Operand#key}) and its value (a Float, a Decimal, a date
+     *  and a date-time as text, so no digit is lost to a JSON number; a computed operand {@code true}). */
+    private static List<Map<String, Object>> sitesJson(List<ExecutionPlan.Site> sites) {
+        List<Map<String, Object>> out = new ArrayList<>(sites.size());
+        for (ExecutionPlan.Site site : sites) {
+            Map<String, Object> so = new LinkedHashMap<>();
+            so.put("n", site.n());
+            so.put("kind", site.kind().name());
+            if (!site.operands().isEmpty()) {
+                so.put("operands", site.operands().stream().map(PlanJson::operandJson).toList());
+            }
+            out.add(so);
+        }
+        return out;
+    }
+
+    private static Map<String, Object> operandJson(Operand o) {
+        Object value = switch (o) {
+            case Operand.Text t -> t.value();
+            case Operand.Int i -> i.value();
+            case Operand.Flt f -> Double.toString(f.value());
+            case Operand.Dec d -> d.value().toString();
+            case Operand.Bool b -> b.value();
+            case Operand.Day d -> d.iso();
+            case Operand.Instant t -> t.iso();
+            case Operand.Computed c -> true;
+        };
+        return Map.of(o.key(), value);
+    }
+
+    /** Each operand's reader by its one JSON key ({@link Operand#key}): a table, keyed by the operand's own key, so the
+     *  wire names are the record's, written once. */
+    private static final Map<String, java.util.function.Function<Json.Node, Operand>> OPERAND_READERS = operandReaders();
+
+    private static Map<String, java.util.function.Function<Json.Node, Operand>> operandReaders() {
+        Map<String, java.util.function.Function<Json.Node, Operand>> m = new LinkedHashMap<>();
+        m.put(new Operand.Text("").key(), v -> new Operand.Text(((Json.Str) v).value()));
+        m.put(new Operand.Int(0).key(), v -> new Operand.Int(((Json.Num) v).longValue()));
+        m.put(new Operand.Flt(0).key(), v -> new Operand.Flt(Double.parseDouble(((Json.Str) v).value())));
+        m.put(new Operand.Dec(java.math.BigDecimal.ZERO).key(),
+                v -> new Operand.Dec(new java.math.BigDecimal(((Json.Str) v).value())));
+        m.put(new Operand.Bool(false).key(), v -> new Operand.Bool(((Json.Bool) v).value()));
+        m.put(new Operand.Day("").key(), v -> new Operand.Day(((Json.Str) v).value()));
+        m.put(new Operand.Instant("").key(), v -> new Operand.Instant(((Json.Str) v).value()));
+        m.put(Operand.Computed.IT.key(), v -> {
+            if (!(v instanceof Json.Bool b) || !b.value()) {
+                throw new IllegalArgumentException("a computed operand's value is true: " + v);
+            }
+            return Operand.Computed.IT;
+        });
+        return java.util.Collections.unmodifiableMap(m);
+    }
+
+    private static Operand readOperand(Json.Node n) {
+        if (!(n instanceof Json.Obj o) || o.fields().size() != 1) {
+            throw new IllegalArgumentException("a raise site's operand is one key and its value: " + n);
+        }
+        Map.Entry<String, Json.Node> e = o.fields().entrySet().iterator().next();
+        java.util.function.Function<Json.Node, Operand> reader = OPERAND_READERS.get(e.getKey());
+        if (reader == null) {
+            throw new IllegalArgumentException("unknown raise site operand '" + e.getKey() + "'");
+        }
+        return reader.apply(e.getValue());
+    }
+
+    /** The raise sites {@code o} carries ({@link #sitesJson}), none where it has none; a key a site does not have (a
+     *  v58 site's {@code message}) refused by name: a site carries no words. */
+    private static List<ExecutionPlan.Site> readSites(Json.Obj o) {
+        Json.Node ss = o.getOr("sites", null);
+        if (ss == null) {
+            return List.of();
+        }
+        List<ExecutionPlan.Site> out = new ArrayList<>();
+        for (Json.Node n : ((Json.Arr) ss).items()) {
+            Json.Obj so = (Json.Obj) n;
+            only(so, "a raise site", "n", "kind", "where", "operands");
+            List<Operand> operands = new ArrayList<>();
+            Json.Node os = so.getOr("operands", null);
+            if (os != null) {
+                for (Json.Node on : ((Json.Arr) os).items()) {
+                    operands.add(readOperand(on));
+                }
+            }
+            out.add(new ExecutionPlan.Site(so.getInt("n"), named(com.legend.sql.RaiseKind.class,
+                    so.getString("kind"), "raise kind"), operands));
+        }
+        return out;
     }
 
     private static Target readTarget(Json.Obj t) {
@@ -1296,7 +1564,15 @@ public final class PlanJson {
         }
         Map<String, Object> o = new LinkedHashMap<>();
         o.put("key", project.key());
-        o.put("refused", project.refused());
+        // its refusal a code and its values (v60, stage B's BE: until then its sentence), in a fixed order
+        com.legend.error.ErrorRecord r = project.refused();
+        Map<String, Object> refused = null;
+        if (r != null) {
+            refused = new LinkedHashMap<>();
+            refused.put("code", r.code().qualified());
+            refused.put("values", r.values());
+        }
+        o.put("refused", refused);
         return o;
     }
 
@@ -1307,8 +1583,44 @@ public final class PlanJson {
         if (!(database.get("project") instanceof Json.Obj o)) {
             return null;
         }
-        return new ExecutionPlan.Project(o.getString("key"), o.getStringOr("refused", null));
+        return new ExecutionPlan.Project(o.getString("key"), projectRefusal(o.getOr("refused", null)));
     }
+
+    /** A project's refusal as the plan writes it, {@code {code, values}} or null; anything else refused by name. */
+    private static com.legend.error.@com.legend.base.Nullable ErrorRecord projectRefusal(
+            Json.@com.legend.base.Nullable Node node) {
+        if (node == null || node instanceof Json.Null) {
+            return null;
+        }
+        if (!(node instanceof Json.Obj r) || !(r.getOr("code", null) instanceof Json.Str code)
+                || !(r.getOr("values", null) instanceof Json.Arr values) || r.fields().size() != 2) {
+            throw new IllegalArgumentException("a project's refusal is {code, values}: " + node);
+        }
+        // its code qualified, as the test plan spells a record's (HostJson.wRecord), and one of the three a project's
+        // data is refused by; its values exactly its sentence's (the BE audit 5's L6, 2026-11-21)
+        if (!(com.legend.error.ErrorCode.named(code.value()) instanceof com.legend.error.CompileKind kind)
+                || !PROJECT_REFUSALS.contains(kind)) {
+            throw new IllegalArgumentException("a project's refusal's code is a project data refusal's: " + node);
+        }
+        List<String> texts = new ArrayList<>();
+        for (Json.Node v : values.items()) {
+            if (!(v instanceof Json.Str s)) {
+                throw new IllegalArgumentException("a project's refusal's values are texts: " + node);
+            }
+            texts.add(s.value());
+        }
+        if (texts.size() < kind.arity()) {
+            // at least its sentence's values, as a record's reader reads them (HostJson.rRecord; the BE audit 6's L-2)
+            throw new IllegalArgumentException("a project's refusal " + kind.name() + " has at least " + kind.arity()
+                    + " values: " + node);
+        }
+        return com.legend.error.ErrorRecord.of(kind, texts);
+    }
+
+    /** The codes a project's data is refused by ({@code setup.ProjectData.refusal}). */
+    private static final java.util.Set<com.legend.error.CompileKind> PROJECT_REFUSALS = java.util.Set.of(
+            com.legend.error.CompileKind.DATA_TABLE_EMPTY, com.legend.error.CompileKind.DATA_TABLE_UNDECLARED,
+            com.legend.error.CompileKind.DATA_TABLE_DECLARED_TWICE);
 
     private static LoadStep readLoadStep(Json.Obj o) {
         return switch (tag(SetupTag.class, o, "setup step")) {
@@ -1317,7 +1629,7 @@ public final class PlanJson {
                 Json.Obj ref = o.getObj("ref");
                 yield new LoadStep.Statements(new DataRef(DataRef.Namespace.valueOf(ref.getString("namespace")),
                         ref.getString("name"), ref.getString("digest"), ref.getLong("size"),
-                        format(ref.getObj("format"))), o.getString("of"));
+                        format(ref.getObj("format"))), o.getString("table"));
             }
             case file -> {
                 // the reference refuses a path-shaped name as it is read (DataRef: never a machine's path in a plan)
@@ -1327,7 +1639,7 @@ public final class PlanJson {
                 Json.Obj d = o.getObj("delivery");
                 LoadStep.Delivery delivery = switch (d.getString("_type")) {
                     case "reads" -> new LoadStep.Delivery.Reads(d.getStringArray("statements"),
-                            d.getStringArray("after"));
+                            d.getStringArray("after"), readSites(d));
                     default -> throw new IllegalArgumentException("a file load's delivery is the database's reading of"
                             + " it: " + d.getString("_type"));
                 };

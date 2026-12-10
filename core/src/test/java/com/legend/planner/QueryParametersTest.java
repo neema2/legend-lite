@@ -7,7 +7,6 @@ import com.legend.Compiler;
 
 
 import com.legend.compiler.element.ModelContext;
-import com.legend.compiler.spec.typed.TypedLambda;
 import com.legend.executionplan.ExecutionPlan;
 import com.legend.sql.SqlExpr;
 import org.junit.jupiter.api.Test;
@@ -18,7 +17,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** The one parameter list: what a query's declared parameters are, as the lite plan and the legacy plan read them. */
+/** The one parameter list: what a query's declared parameters are, as the lite plan reads them. (The legacy plan's own
+ *  reading, QueryParameters.of(TypedLambda), and the test that both readings agree went 2026-12-04 with legend-engine's
+ *  plan text for tests, build 3 of the one-edition program.) */
 class QueryParametersTest {
 
     private static final String MODEL = """
@@ -32,23 +33,12 @@ class QueryParametersTest {
         return Compiler.query(CTX, query).parameters();
     }
 
-    /** The legacy printer's reading: a typed lambda (the query here returns the lambda as its value). */
-    private static List<QueryParameters.Declared> ofTypedLambda(String lambda) {
-        return QueryParameters.of((TypedLambda) Compiler.query(CTX, "|" + lambda).expression());
-    }
-
-    @Test
-    void bothReadingsAgree() {
-        String lambda = "{s:test::Status[1], n:Integer[0..1], names:String[*]|$s}";
-        assertEquals(declared(lambda), ofTypedLambda(lambda));
-    }
-
     @Test
     void theLambdasParametersInOrder_withTheirTypesAndMultiplicities() {
         List<QueryParameters.Declared> ps = declared("{s:test::Status[1], n:Integer[0..1], names:String[*]|$s}");
         assertEquals(List.of("s", "n", "names"), ps.stream().map(QueryParameters.Declared::name).toList());
-        assertEquals(List.of("test::Status[1]", "Integer[0..1]", "String[*]"),
-                ps.stream().map(QueryParameters.Declared::signature).toList());
+        assertEquals(List.of("test::Status", "Integer", "String"),
+                ps.stream().map(QueryParameters.Declared::pureType).toList());
         assertFalse(ps.get(0).optional());
         assertTrue(ps.get(1).optional());
         assertFalse(ps.get(2).optional());
@@ -63,14 +53,6 @@ class QueryParametersTest {
                 ps.get(1).declaration(CTX));
         assertEquals(new ExecutionPlan.Parameter("names", "String", new ExecutionPlan.Multiplicity(0, null), List.of()),
                 ps.get(2).declaration(CTX));
-    }
-
-    @Test
-    void theLegacyPlansTemplateParameter() {
-        List<QueryParameters.Declared> ps = declared("{s:test::Status[1], n:Integer[0..1]|$s}");
-        assertEquals(new SqlExpr.PlanParam("s", SqlExpr.PlanParam.Kind.ENUM, false, "enumMap_m_x"),
-                ps.get(0).planParam("enumMap_m_x"));
-        assertEquals(new SqlExpr.PlanParam("n", SqlExpr.PlanParam.Kind.OTHER, true, null), ps.get(1).planParam(null));
     }
 
     @Test

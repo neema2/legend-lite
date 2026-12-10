@@ -1,0 +1,13 @@
+//core:core_runner_tests_compiler                                        PASSED in 3.3s
+//core:core_runner_tests_executionplan                                   PASSED in 1.5s
+//core:core_runner_tests_integration                                     PASSED in 18.4s
+//core:core_runner_tests_ladder                                          PASSED in 4.4s
+//core:core_runner_tests_lowering                                        PASSED in 1.3s
+//core:core_runner_tests_planner                                         PASSED in 7.7s
+//core:core_runner_tests_resolver                                        PASSED in 3.6s
+//core:core_runner_tests_root                                            PASSED in 25.7s
+//core:core_runner_tests_test                                            PASSED in 3.7s
+//core:core_runner_tests_testexec                                        PASSED in 4.9s
+//core:core_runner_tests_testplan                                        PASSED in 86.2s
+//core:core_runner_tests_exec                                            FAILED in 11.4s
+Executed 12 out of 12 tests: 11 tests pass and 1 fails locally.

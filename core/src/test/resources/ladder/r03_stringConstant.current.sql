@@ -1,14 +1,17 @@
-WITH __se_0 AS (SELECT coalesce(CAST(value AS VARCHAR), '[]') AS __text, CASE WHEN value IS NOT NULL AND CAST(value AS VARCHAR) IS NULL THEN 1 ELSE 0 END AS __nulls, CASE WHEN strpos(CAST(value AS VARCHAR), 'tree') > 0 THEN 1 ELSE 0 END AS __trees, CASE WHEN value IS NOT NULL THEN 1 ELSE 0 END AS __n, concat('''', replace(replace(replace(CAST(value AS VARCHAR), '\', '\\'), '''', '\'''), '
-', '\n'), '''') AS __onew, CASE WHEN value IS NULL THEN '[]' ELSE concat('[', '''', replace(replace(replace(CAST(value AS VARCHAR), '\', '\\'), '''', '\'''), '
-', '\n'), '''', ']') END AS __listw
+WITH __e_0 AS (SELECT value AS __o, ROW_NUMBER() OVER () AS __rn
   FROM (
-    SELECT 1 AS __one
-  ) AS __one
-  LEFT OUTER JOIN (
     SELECT 'a' AS value
-  ) AS side ON TRUE)
-SELECT 0 AS __ix, (e.__text IS NOT DISTINCT FROM a.__text) AS __verdict, concat('''', replace(replace(CAST(e.__text AS VARCHAR), '\', '\\'), '''', '\'''), '''') AS __expected, concat('''', replace(replace(CAST(a.__text AS VARCHAR), '\', '\\'), '''', '\'''), '''') AS __actual, CASE WHEN e.__nulls > 0 OR a.__nulls > 0 THEN 'null-canon-cell' WHEN e.__trees > 0 OR a.__trees > 0 THEN 'unclaimable tree cell' END AS __unjudged, FALSE AS __lenient, (e.__text IS NOT DISTINCT FROM a.__text) AS __holds, concat('
-expected: ', CASE WHEN e.__n = 1 AND a.__n = 1 THEN e.__onew ELSE e.__listw END, '
-actual:   ', CASE WHEN e.__n = 1 AND a.__n = 1 THEN a.__onew ELSE a.__listw END) AS __message
-FROM __se_0 AS e
-CROSS JOIN __se_0 AS a
+  ) AS side
+  WHERE value IS NOT NULL)
+SELECT 0 AS __m, w.__h AS __s0, CASE WHEN w.__h THEN NULL ELSE w.__x0 END AS __s1, CASE WHEN w.__h THEN NULL ELSE w.__x1 END AS __s2
+FROM (
+  SELECT (a.__v IS NOT DISTINCT FROM e.__v) AS __h, e.__v AS __x0, a.__v AS __x1
+  FROM (
+    SELECT MIN(__a.__o) AS __v
+    FROM __e_0 AS __a
+  ) AS a
+  CROSS JOIN (
+    SELECT MIN(__e.__o) AS __v
+    FROM __e_0 AS __e
+  ) AS e
+) AS w

@@ -97,8 +97,10 @@ public final class KnowledgeLayer {
     }
 
     /** The declared superclass FQNs of {@code cd}: bare and generic
-     * heads alike ({@code extends Foo<T>} IS a superclass). */
-    public List<String> superClassFqns(ClassDefinition cd) {
+     * heads alike ({@code extends Foo<T>} IS a superclass). Static: a fact
+     * of the declaration alone, which the catalog's seeds read too
+     * ({@code planner.OpSeeds}, census F10a, 2026-12-07). */
+    public static List<String> superClassFqns(ClassDefinition cd) {
         List<String> out = new ArrayList<>(cd.superClasses().size());
         for (TypeExpression sup : cd.superClasses()) {
             String fqn = TypeExpression.rawClassName(sup);

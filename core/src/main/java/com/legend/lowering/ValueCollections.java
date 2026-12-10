@@ -27,7 +27,7 @@ import java.util.List;
  * {@code $result.values.rows.values}). Pure SQL-IR construction; the
  * Lowerer supplies the lowered relation and the enclosing-scope channel.
  */
-final class ValueCollections {
+public final class ValueCollections {
 
     private ValueCollections() {
     }
@@ -100,7 +100,7 @@ final class ValueCollections {
      * equality compares channel arrays: lambda-free, every database. Null where a column's kind has no channel (a
      * class; the caller keeps the variant lane).
      */
-    static SqlExpr.@com.legend.base.Nullable TaggedList rowMajorTaggedList(SqlSelect rel, Type.RelationType rt,
+    public static SqlExpr.@com.legend.base.Nullable TaggedList rowMajorTaggedList(SqlSelect rel, Type.RelationType rt,
             java.util.function.Supplier<String> alias) {
         int w = rt.columns().size();
         List<SqlType.Tagged.Slot> channels = new ArrayList<>();
@@ -178,14 +178,44 @@ final class ValueCollections {
         SqlExpr rn = nCell.apply("__rn");
         SqlExpr pos = SqlExpr.Call.of(SqlFn.PLUS, SqlExpr.Call.of(SqlFn.TIMES,
                 SqlExpr.Call.of(SqlFn.MINUS, rn, new SqlExpr.IntLit(1)), new SqlExpr.IntLit(w)), i);
+        List<SqlExpr> whens = new ArrayList<>(w);
+        List<Type> kinds = new ArrayList<>(w);
+        List<SqlExpr> values = new ArrayList<>(w);
+        for (int k = 0; k < w; k++) {
+            whens.add(SqlExpr.Call.of(SqlFn.EQUAL, i, new SqlExpr.IntLit(k + 1)));
+            kinds.add(rt.columns().get(k).type());
+            values.add(nCell.apply(rt.columns().get(k).name()));
+        }
+        SqlSelect cellsRel = cells(from, pos, whens, kinds, values, channelOf, channels);
+        return cellsRel == null ? null : overCells(cellsRel, channels, alias.get());
+    }
+
+    /**
+     * THE CELLS RELATION of a list whose elements are read from {@code from}, one row per element: its position
+     * {@code pos}; and, by which of {@code whens} holds for the row (arm {@code k}: the element is of {@code kinds[k]},
+     * its value {@code values[k]}, held in channel {@code channelOf[k]}), its tag, its comparable
+     * ({@link MixedEncoding#rankedComparableOf}) and every channel's value. Shared by the row-major flatten (an arm
+     * per column) and a side bound to its typed rows (an arm per kind: {@code EqOverRows.listOverRows}). Null where
+     * a kind has no rank.
+     */
+    static @com.legend.base.Nullable SqlSelect cells(SqlSource from, SqlExpr pos, List<SqlExpr> whens, List<Type> kinds,
+            List<SqlExpr> values, List<Integer> channelOf, List<SqlType.Tagged.Slot> channels) {
+        return cells(from, pos, whens, kinds, values, channelOf, channels,
+                (kind, value) -> MixedEncoding.rankedComparableOf(kind, null, value));
+    }
+
+    /** {@link #cells}, each element's rank by {@code rankOf} (a side bound to its rows ranks a date held as its
+     *  text by its instant where it is one: {@code EqOverRows.listOverRows}). */
+    static @com.legend.base.Nullable SqlSelect cells(SqlSource from, SqlExpr pos, List<SqlExpr> whens, List<Type> kinds,
+            List<SqlExpr> values, List<Integer> channelOf, List<SqlType.Tagged.Slot> channels,
+            java.util.function.BiFunction<Type, SqlExpr, SqlExpr> rankOf) {
+        int w = whens.size();
         List<SqlExpr.Case.When> tagArms = new ArrayList<>(w);
         List<SqlExpr> ranks = new ArrayList<>(w);
         java.util.Set<Integer> groups = new java.util.HashSet<>();
         for (int k = 0; k < w; k++) {
-            Type.Column c = rt.columns().get(k);
-            tagArms.add(new SqlExpr.Case.When(SqlExpr.Call.of(SqlFn.EQUAL, i, new SqlExpr.IntLit(k + 1)),
-                    new SqlExpr.IntLit(channelOf.get(k) + 1)));
-            SqlExpr rank = MixedEncoding.rankedComparableOf(c.type(), null, nCell.apply(c.name()));
+            tagArms.add(new SqlExpr.Case.When(whens.get(k), new SqlExpr.IntLit(channelOf.get(k) + 1)));
+            SqlExpr rank = rankOf.apply(kinds.get(k), values.get(k));
             if (rank == null) {
                 return null;
             }
@@ -193,9 +223,10 @@ final class ValueCollections {
             groups.add((int) ((SqlExpr.IntLit) ((SqlExpr.StructLit) rank).fields().get(0).value()).value());
         }
         // one comparison group of numbers or dates: the group's own channel (MixedEncoding.taggedList's rule)
+        MixedEncoding.dropUndecidingPrecision(ranks);
         if (groups.size() == 1) {
             int g = groups.iterator().next();
-            if (g == 0 || g == 1) {
+            if (MixedEncoding.oneChannelOrders(ranks, g)) {
                 for (int k = 0; k < w; k++) {
                     ranks.set(k, ((SqlExpr.StructLit) ranks.get(k)).fields().get(g == 0 ? 1 : 2).value());
                 }
@@ -209,26 +240,28 @@ final class ValueCollections {
         OutputCol posOut = new OutputCol(SqlExpr.TaggedList.ROW_POSITION, SqlType.Scalar.BIGINT, false);
         OutputCol tagOut = new OutputCol(SqlExpr.TaggedList.ROW_TAG, SqlType.Scalar.INTEGER, false);
         cells.add(new SqlSelect.Projection(pos, posOut.name(), posOut));
-        cells.add(new SqlSelect.Projection(new SqlExpr.Case(tagArms, null), tagOut.name(), tagOut));
+        cells.add(new SqlSelect.Projection(new SqlExpr.Case(tagArms, null, SqlExpr.Reason.CARRIER), tagOut.name(), tagOut));
         cellOuts.add(posOut);
         cellOuts.add(tagOut);
-        List<String> rankFields = struct ? List.of("g", "n", "d", "s") : List.of(SqlExpr.TaggedList.ROW_COMPARABLE);
+        // the rank's fields as built: g, n, d and s, and p where the dates' precisions differ (O2's D1)
+        List<String> rankFields = struct ? ((SqlExpr.StructLit) ranks.get(0)).fields().stream()
+                .map(SqlExpr.StructLit.Field::name).toList() : List.of(SqlExpr.TaggedList.ROW_COMPARABLE);
         // the one-group comparable's type is the group's (numbers a DOUBLE, dates a TIMESTAMP), never read off a
         // column's rank, which a partial date leaves NULL (the L1 audit, 2026-10-29)
         List<SqlType> rankTypes = struct
-                ? List.of(SqlType.Scalar.INTEGER, SqlType.Scalar.DOUBLE, SqlType.Scalar.TIMESTAMP,
-                        SqlType.Scalar.VARCHAR)
-                : List.of(groups.iterator().next() == 0 ? SqlType.Scalar.DOUBLE : SqlType.Scalar.TIMESTAMP);
+                ? List.<SqlType>of(SqlType.Scalar.INTEGER, SqlType.Scalar.DOUBLE, SqlType.Scalar.TIMESTAMP,
+                        SqlType.Scalar.VARCHAR, SqlType.Scalar.BIGINT).subList(0, rankFields.size())
+                : List.<SqlType>of(groups.iterator().next() == 0 ? SqlType.Scalar.DOUBLE : SqlType.Scalar.TIMESTAMP);
         for (int f = 0; f < rankFields.size(); f++) {
             List<SqlExpr.Case.When> arms = new ArrayList<>(w);
             for (int k = 0; k < w; k++) {
                 SqlExpr field = struct ? ((SqlExpr.StructLit) ranks.get(k)).fields().get(f).value() : ranks.get(k);
-                arms.add(new SqlExpr.Case.When(SqlExpr.Call.of(SqlFn.EQUAL, i, new SqlExpr.IntLit(k + 1)), field));
+                arms.add(new SqlExpr.Case.When(whens.get(k), field));
             }
             String name = struct ? SqlExpr.TaggedList.ROW_COMPARABLE + "_" + rankFields.get(f)
                     : SqlExpr.TaggedList.ROW_COMPARABLE;
             OutputCol out = new OutputCol(name, rankTypes.get(f), true);
-            cells.add(new SqlSelect.Projection(new SqlExpr.Cast(new SqlExpr.Case(arms, null), rankTypes.get(f)),
+            cells.add(new SqlSelect.Projection(new SqlExpr.Cast(new SqlExpr.Case(arms, null, SqlExpr.Reason.CARRIER), rankTypes.get(f), SqlExpr.Reason.CARRIER),
                     name, out));
             cellOuts.add(out);
         }
@@ -237,18 +270,21 @@ final class ValueCollections {
             List<SqlExpr.Case.When> arms = new ArrayList<>();
             for (int k = 0; k < w; k++) {
                 if (channelOf.get(k) == j) {
-                    arms.add(new SqlExpr.Case.When(SqlExpr.Call.of(SqlFn.EQUAL, i, new SqlExpr.IntLit(k + 1)),
-                            MixedEncoding.columnCell(ch, nCell.apply(rt.columns().get(k).name()))));
+                    arms.add(new SqlExpr.Case.When(whens.get(k), MixedEncoding.columnCell(ch, values.get(k))));
                 }
             }
             OutputCol chOut = new OutputCol(SqlExpr.TaggedList.ROW_CHANNEL(j), ch.type(), true);
-            cells.add(new SqlSelect.Projection(new SqlExpr.Cast(new SqlExpr.Case(arms, null), ch.type()),
-                    chOut.name(), chOut));
+            // (a channel of date-times written past the microsecond is not narrowed to its slot's SQL type, which
+            // holds six digits where a database's plain date-time does: its values keep the type their own statement
+            // gave them. Bound for an assert, .123456789 was cut to .123456 and equalled it -- core's
+            // AssertBarTest.aDateTimeIsComparedAtEveryDigitItCarries, 2026-11-29)
+            Integer digits = MixedEncoding.writtenDigits(ch.kind());
+            SqlExpr cell = new SqlExpr.Case(arms, null, SqlExpr.Reason.CARRIER);
+            cells.add(new SqlSelect.Projection(digits != null && digits > 6 ? cell
+                    : new SqlExpr.Cast(cell, ch.type(), SqlExpr.Reason.CARRIER), chOut.name(), chOut));
             cellOuts.add(chOut);
         }
-        SqlSelect cellsRel = new SqlSelect(cells, false, from, null, List.of(), null, null, List.of(), null, null,
-                cellOuts);
-        return overCells(cellsRel, channels, alias.get());
+        return new SqlSelect(cells, false, from, null, List.of(), null, null, List.of(), null, null, cellOuts);
     }
 
     /**
@@ -281,7 +317,7 @@ final class ValueCollections {
         }
         // the rank across kinds: its fields the cells' __cmp_<field> columns, in their order
         String rankPrefix = SqlExpr.TaggedList.ROW_COMPARABLE + "_";
-        List<SqlExpr.StructLit.Field> fields = new ArrayList<>(4);
+        List<SqlExpr.StructLit.Field> fields = new ArrayList<>(5);
         for (OutputCol o : cellsRel.outputs()) {
             if (o.name().startsWith(rankPrefix)) {
                 fields.add(new SqlExpr.StructLit.Field(o.name().substring(rankPrefix.length()), vCell.apply(o.name()),
@@ -387,31 +423,56 @@ final class ValueCollections {
     // distinction the declaration carries, minus the accidental-match
     // hole.
 
-    /** The rowCells makeString/joinStrings join as a STATIC CONCAT
-     * interleave: (start?) c1 (sep c2 …) (end?) — args beyond the
-     * collection arrive lowered in order ([sep] or [start, sep, end]). */
+    /** The rowCells makeString/joinStrings join: the cells' texts joined
+     * by the database ({@code STRING_AGG} over the cells as a list, which
+     * skips an empty cell: phase D's D1.3, 2026-11-15), then (start?) and
+     * (end?) -- args beyond the collection arrive lowered in order ([sep]
+     * or [start, sep, end]). */
     static com.legend.sql.SqlExpr rowCellsJoin(
             java.util.List<com.legend.sql.SqlExpr> cells,
             java.util.List<com.legend.sql.SqlExpr> rest) {
         com.legend.sql.SqlExpr sep = rest.size() == 1 ? rest.get(0)
-                : rest.size() == 3 ? rest.get(1) : null;
-        java.util.List<com.legend.sql.SqlExpr> parts = new ArrayList<>();
+                : rest.size() == 3 ? rest.get(1) : new com.legend.sql.SqlExpr.StringLit("");
+        com.legend.sql.SqlExpr joined = com.legend.sql.SqlExpr.Call.of(com.legend.sql.SqlFn.COALESCE,
+                new com.legend.sql.SqlExpr.ReduceCollection(com.legend.sql.SqlAgg.Fn.STRING_AGG,
+                        new com.legend.sql.SqlExpr.ArrayLit(cells), java.util.List.of(sep)),
+                new com.legend.sql.SqlExpr.StringLit(""));
         if (rest.size() == 3) {
-            parts.add(rest.get(0));
+            return com.legend.sql.SqlExpr.Call.of(com.legend.sql.SqlFn.CONCAT, rest.get(0),
+                    com.legend.sql.SqlExpr.Call.of(com.legend.sql.SqlFn.CONCAT, joined, rest.get(2)));
         }
-        for (int i = 0; i < cells.size(); i++) {
-            if (i > 0 && sep != null) {
+        return joined;
+    }
+
+    /** A row's cells joined where NO cell is skipped (the editions' {@code makeStringWritingEmpty},
+     *  whose every cell has a text): the cells' {@code texts} and the separator one after another, a static
+     *  concatenation -- an empty separator, the one-argument {@code makeString}'s, is no part, and one cell alone is
+     *  itself -- then (start?) and (end?) as {@link #rowCellsJoin} writes them. No cell at all is that join's own
+     *  empty text. (The form the compatibility edge's pass rewrote {@link #rowCellsJoin}'s to until 2026-11-28,
+     *  {@code edge.PurePrintForms}, moved here unchanged.) */
+    static com.legend.sql.SqlExpr rowCellsInterleaved(
+            java.util.List<com.legend.sql.SqlExpr> texts,
+            java.util.List<com.legend.sql.SqlExpr> rest) {
+        if (texts.isEmpty()) {
+            return rowCellsJoin(texts, rest);
+        }
+        com.legend.sql.SqlExpr given = rest.size() == 1 ? rest.get(0) : rest.size() == 3 ? rest.get(1) : null;
+        com.legend.sql.SqlExpr sep = given instanceof com.legend.sql.SqlExpr.StringLit s && s.value().isEmpty()
+                ? null : given;
+        java.util.List<com.legend.sql.SqlExpr> parts = new java.util.ArrayList<>();
+        for (com.legend.sql.SqlExpr text : texts) {
+            if (!parts.isEmpty() && sep != null) {
                 parts.add(sep);
             }
-            parts.add(cells.get(i));
+            parts.add(text);
         }
+        com.legend.sql.SqlExpr joined = parts.size() == 1 ? parts.get(0)
+                : new com.legend.sql.SqlExpr.Call(com.legend.sql.SqlFn.CONCAT, parts);
         if (rest.size() == 3) {
-            parts.add(rest.get(2));
+            return com.legend.sql.SqlExpr.Call.of(com.legend.sql.SqlFn.CONCAT, rest.get(0),
+                    com.legend.sql.SqlExpr.Call.of(com.legend.sql.SqlFn.CONCAT, joined, rest.get(2)));
         }
-        return parts.size() == 1 ? parts.get(0)
-                : parts.isEmpty() ? new com.legend.sql.SqlExpr.StringLit("")
-                : new com.legend.sql.SqlExpr.Call(
-                        com.legend.sql.SqlFn.CONCAT, parts);
+        return joined;
     }
 
     static boolean isCollectionMapper(TypedLambda ml) {

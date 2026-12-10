@@ -1,0 +1,49 @@
+###Pure
+Class probe::Interaction
+{
+    id: Integer[1];
+    active: Boolean[1];
+}
+
+###Relational
+Database probe::DB
+(
+    Table interactionTable (ID INTEGER PRIMARY KEY, active VARCHAR(1))
+)
+
+###Mapping
+Mapping probe::M
+(
+    probe::Interaction: Relational
+    {
+        ~mainTable [probe::DB]interactionTable
+        id: [probe::DB]interactionTable.ID,
+        active: case(equal([probe::DB]interactionTable.active, 'Y'), 'true', 'false')
+    }
+)
+
+###Connection
+RelationalDatabaseConnection probe::Conn
+{
+    store: probe::DB;
+    type: H2;
+    specification: LocalH2
+    {
+        testDataSetupSqls: [
+            'DROP TABLE IF EXISTS interactionTable;',
+            'CREATE TABLE interactionTable (ID INTEGER PRIMARY KEY, active VARCHAR(1));',
+            'INSERT INTO interactionTable VALUES (4, \'N\'), (5, \'Y\');'
+        ];
+    };
+    auth: DefaultH2;
+}
+
+###Runtime
+Runtime probe::RT
+{
+    mappings: [probe::M];
+    connections:
+    [
+        probe::DB: [c1: probe::Conn]
+    ];
+}

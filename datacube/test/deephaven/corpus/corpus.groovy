@@ -1,7 +1,7 @@
 // THE STRESS CORPUS'S TEST DATA ON A DEEPHAVEN SERVER (docs/DEEPHAVEN_TRADER_DEMOS_2026_10_24.md, task 15), test only:
 // lite writes no rows into Deephaven yet (its input tables' writes, docs/DEEPHAVEN_PLAN_2026_10_22.md §6), so the
-// corpus lane's server starts with the corpus's tables made here, from the file //core:stress_deephaven_cases writes
-// (CORPUS_TABLES): each table its declared columns' Deephaven kinds -- the column types the Deephaven dialect's DDL
+// corpus lane's server starts with the corpus's tables made here, from the file //datacube:deephaven_corpus_cases
+// writes (CORPUS_TABLES): each table its declared columns' Deephaven kinds -- the column types the Deephaven dialect's DDL
 // gives them -- and its rows' text, read as the stress suites read the corpus's CSV. A value the kind cannot read, or a
 // table that cannot be made, is said in `corpus_load`, never left out unsaid.
 

@@ -43,20 +43,6 @@ class ErrorShapeGuardrailTest {
      * anywhere, including in these files, fails until reviewed.
      */
     private static final Map<String, Integer> BROAD_CATCH_COUNTS = Map.ofEntries(
-            // batch 7a (2026-09-11): the product's test runner — resolve,
-            // type, setup and body failures each become the test's FAIL
-            // result with the platform's whole message; the set of what
-            // the platform may raise for a test body is the platform's
-            // business, not the runner's (a narrowed list would silently
-            // abort the run on the next kind); the harness carried these
-            // same four before the extraction
-            Map.entry("PureTestRunner.java", 4),
-            // the service test-suite runner (2026-09-16): the same four
-            // designed boundaries — a test's harness failure, its resolve
-            // and execute failures, each becoming a FAIL result carrying the
-            // platform's whole message (a failing test never aborts the
-            // run), and a session that fails to close
-            Map.entry("ServiceTestRunner.java", 4),
             // F3.1b (2026-08-16): isValidJson delegates the VARIANT gate
             // to the platform reader; ANY parse failure means not-JSON —
             // a designed total catch (the reader throws ISE/SIOOBE/NFE
@@ -71,28 +57,6 @@ class ErrorShapeGuardrailTest {
             Map.entry("ClassSources.java", 1),
             Map.entry("Compiler.java", 2),
             Map.entry("FunctionCompiler.java", 1),
-            // SQLTEXT slice 3a (reviewed): the OUR-ROWS leg's designed
-            // total catch — ANY failure executing the producer's query
-            // (resolution, lowering, execution) becomes a COUNTED
-            // text-verdict decline (charter §3.7: counted, visible,
-            // never silent) and TEXT stays the contract; the verdict
-            // is never swallowed, it degrades to the §4 policy
-            // 1 -> 2 (2026-09-17): lookThrough — the platform's inliner fails a
-            // helper it cannot splice (a call cycle, an un-typeable callee) with
-            // its own walls; for the plan arm that is "no producer", the answer
-            // it gave before the look-through existed, never a verdict
-            // 2 -> 3 (2026-11-05, zero exemptions on the runtime wall): sideAhead -- an appeal's side planned with its
-            // assert keeps ANY planning failure and raises it where the appeal reads the side, as the side's evaluation
-            // there raised it (the rows leg's decline, or a fault); nothing judged at the catch
-            // 3 -> 2 + 1 (2026-11-09, slice 5: the rows leg's read of our rows, decided after the run, is the test's
-            // run's -- SqlTextRuns -- the planning's two catches stay here)
-            Map.entry("SqlTextVerdicts.java", 2),
-            Map.entry("SqlTextRuns.java", 1),
-            // 2026-10-18 (the plan path program's step 6): the agreement gate turns ANY failure of the database
-            // judge's arm -- a statement the database rejects, a dialect's refusal, a planner wall -- into the one
-            // outcome Errored, raised as a failure naming both judges' verdicts (AgreementArm.agree); the class
-            // cannot be narrowed without letting some failure of that arm escape the gate's comparison
-            Map.entry("AgreementArm.java", 1),
             // D5 (reviewed): the generic checked-exception carrier —
             // getOrOpen tunnels the caller's E through compute's
             // unchecked boundary; catch(RuntimeException) rethrows
@@ -124,13 +88,17 @@ class ErrorShapeGuardrailTest {
             // "internal": letting it escape dropped the TCP connection and the
             // client saw a socket error with no message
             // 6 -> 5 (2026-09-27, upstream pure/v1 API): /engine/plan deleted with its
-            // handler; its bug-vs-honest split moved to PureV1Api (below)
+            // handler; its bug-vs-honest split moved to LiteV1Api (below)
             // 5 -> 4 (2026-09-29, plan W0.1): /engine/sql deleted with its handler
             Map.entry("LegendHttpServer.java", 4),
             // 1 = the pure/v1 call boundary (2026-09-27): one catch for every upstream
             // call; a non-honest failure is a BUG, logged whole and answered 500 in the
             // engine's error shape, the split /engine/plan's handler made before it
-            Map.entry("PureV1Api.java", 1),
+            Map.entry("LiteV1Api.java", 1),
+            // 1 = the pure/v1 call boundary's engine half (2026-11-17, lite's API v1 J18): legend-engine's envelope
+            // and its catch moved byte for byte from LiteV1Api to the edge; LiteV1Api's one catch above is now lite's
+            // own boundary, answering {kind, message, where?, raise?} (a bug logged whole, kind internal, 500)
+            Map.entry("EngineEnvelope.java", 1),
             // 2 = the LSP protocol boundary (reviewed): dispatch converts
             // failures to JSON-RPC error responses; rebuild converts a
             // compile crash into published diagnostics
@@ -139,58 +107,6 @@ class ErrorShapeGuardrailTest {
             // the seedability trial-lowering probe — broad by design,
             // reviewed 2026-08-21 (see the catch-site comment)
             Map.entry("SeedableLets.java", 1),
-            // V2/V6 (OPEN_REGISTER, adjudicated 2026-08-22): the byte
-            // verdict's DECLINE TUNNELS — prepCanon (lowering refusal)
-            // and runCanon (render/execution refusal) each fall back to
-            // the host lattice with the decline COUNTED (the decline
-            // counter went with the byte channel, 2026-11-07), so neither
-            // broad catch can become a silent rescue.
-            // 2 -> 3 (2026-08-23 F10 v1): the canon-exec tunnel's
-            // MIDDLE RUNG (drop the literal candidate, keep the bare
-            // byte channel) catches the same designed-sentinel class as
-            // its two siblings — a caught failure becomes a counted
-            // decline, never a rescue (witness testRepeatStringNoString:
-            // the BLOB wire under a STRING stamp).
-            Map.entry("BodyDriver.java", 3),   // StatementExecutor.java until 2026-10-29 (track D)
-            // (2026-11-01, the test-is-the-product plan's M6; its audit's S1, S2 and N2; R14's planned raise): an
-            // assert program's asserts are planned BEFORE the program runs, so a failure the walk would raise at the
-            // assert's turn -- the classification's, a side's planning, a let's handle registration, the frame
-            // environment's, of whatever type -- is captured into a raise the sink throws at that turn, nothing
-            // swallowed (HostAsserts: 4 sites; AssertVerdicts.planHost: 1); and the runner hands a host side's read
-            // failure of any type to the program sink, which counts it as the walk counts it and returns the error
-            // the runner then throws (PlanRunner.verdicts: 1)
-            // 4 -> 6 (2026-11-03, the walker-deletion program): assertError planned as a verdict step -- its frame
-            // environment's failure raised before the arm at its turn (the walk's), and its side's planning failure:
-            // the error the arm takes is the judgment's answer, any other a wall raised at its turn, loud
-            Map.entry("HostAsserts.java", 6),
-            // 0 -> 1 (2026-11-07, the P1 milestone audit's 2): a body whose run FAILED with its compatibility appeals
-            // held -- the catch always rethrows: the run's own failure, the first held appeal's failure (which
-            // precedes it, the run's suppressed in it), or a named refusal where the failed run wrote (its rollback
-            // undid what the appeals read). An Error (the wall's refusal) is not caught. Nothing swallowed
-            // (the router's until slice 5, 2026-11-09: the run's entry, TestRunner, holds it since)
-            Map.entry("TestRunner.java", 1),
-            // M7 (2026-11-01): the database judge's planner -- AssertVerdicts.planDatabase records an arm's WALL as a
-            // step raised at the root's turn (the walk discards the root and surfaces the wall after its flush;
-            // nothing may run at planning, so the raise is planned, its exit counted there: 1 more); DatabaseAsserts
-            // (4): its static pass leaves a body whose let or frame environment raises to the walk (2: the walk raises
-            // at that turn, before anything is flushed -- the audit's F3, F4), leaves a gate that raises to the arm
-            // (1: the arm raises the same at its turn), and its planning pass records the gate's raise as the root's
-            // wall (1). Nothing swallowed
-            // 2 -> 3 (2026-11-04, the assert bar): a caller's message the database judge cannot plan is no refusal of
-            // the assert -- upstream evaluates the message only where the assert fails -- so its planning failure
-            // becomes the verdict's failure text (AssertMessages.unevaluated), raised where the row does not hold.
-            // Nothing swallowed: the failure is the assert's message
-            Map.entry("AssertVerdicts.java", 3),
-            // 0 -> 1 (2026-11-04, the assert bar): HostSides.planChecked -- a check whose sides fail to plan is
-            // planned again without its caller's message where the message is what raised (planning its own sides
-            // again raises theirs), the message's failure the judgment's raise where the assert fails
-            // (HostJudgment.Messaged#unplanned). Nothing swallowed
-            Map.entry("HostSides.java", 1),
-            // 4 -> 6 (2026-11-02, the walker-deletion program: the agreement judge's database half, planEach): a let
-            // the database half cannot build declines the asserts after it (the host half raises it at its place: a
-            // planned raise), and an assert's frame environment, gate or arm that raises is planned as the arm's wall
-            // at the root's place, as the planning pass records it. Nothing swallowed
-            Map.entry("DatabaseAsserts.java", 6),
             // 2026-11-08, the plan-as-data design's step 3 (docs/PLAN_AS_DATA_2026_11_07.md 2.8): the host side read that fails is handed to the judges as the failure of that verdict's sides,
             // moved with the verdict steps from the runner (PlanRunner, 1 -> 0) to the test run (TestRun, 0 -> 1);
             // 2026-11-08, the slice 1 audit (docs/PLAN_AS_DATA_2026_11_07.md section 10): the open program's guarded work -- its failure, a runtime one or an I/O
@@ -253,7 +169,12 @@ class ErrorShapeGuardrailTest {
     // result carrying the platform's whole message — the designed sentinel
     // of a test runner (a failing test must never abort the run); the
     // harness had the same two catches before it moved into the product.
-    private static final int CATCH_RETURNS_VALUE = 33;   // 30 -> 33 (2026-11-09, main's merge (#92) into the timeseries branch: the branch's protocol/ts/TsShow three, joined with main's 30 -- each catch answers Show #TS's designed refusal, Shown(null, why): a grid that does not print, a #TS that does not read, a statement the printer refuses, the series refused by name, never a value made up). 29 -> 30 (2026-11-08, the slice 1 audit (docs/PLAN_AS_DATA_2026_11_07.md section 10)): OpenProgram.guarded's two catches return the caller's handling of the guarded work's failure (Failed), the designed sentinel that keeps a savepoint statement's failure the program's; nothing is swallowed. 28 -> 29 (2026-11-05, the deep audit's runtime wall): VerdictBatch.planAhead's catch returns the dialect's refusal of a statement planned ahead as the designed sentinel Ahead.refused, raised (and counted UNJUDGED) where the root loop reaches it -- as executeOne raised it before, now planned before the run; nothing is swallowed. 27 -> 28 (2026-11-04, the assert bar): VerdictBatch.messaged's catch returns the error reading a failing root's caller's message as that root's failure -- upstream evaluates the message only where the assert fails, and its evaluation's error is the test's; nothing is swallowed. 26 -> 27 (2026-11-04, the assert bar): HostSides.planChecked's catch returns the check planned without its caller's message, the message's planning failure carried as the designed sentinel HostJudgment.Messaged#unplanned and raised where the assert fails (upstream evaluates the message only there); nothing is swallowed. 24 -> 26 (2026-10-18, the plan path program's step 6, docs/PLAN_PATH_PROGRAM_2026_10_17.md §6): AgreementArm.databaseOutcome's two arms ARE the designed sentinel of the agreement gate -- the database judge's outcome as data (Failed with its assert failure, Errored with its statement's failure), compared with the host's verdict of record and re-raised naming both when they differ; nothing is swallowed. 22 -> 24 (2026-10-13, docs/ONE_PLATFORM_PROGRAM_2026_10_12.md B6's review): SavedQueries.answer's and SavedCubes.answer's 500 arm -- the store's designed sentinel, as PureV1Api.answer's arms are: the engine's error JSON for a failure, naming it. Both stores answered so before; the arm's return was then longer than this matcher's 80 characters, and one helper (SavedQueries.failed, the fields in the engine's order) made it short enough to be counted. 23 -> 22 (2026-10-12, the independent review of neema2/legend-lite#30): Executor.fetch's catch that kept a Timestamp for every driver is gone -- a dialect states its driver delivers no java.time (DatabaseConnector.decoding().javaTime), any other refusal fails. 22 -> 23 (2026-10-12, the rebase of the cloud-backends branch onto main, which took 22 with Protocol.java's own site: Executor.fetch's BC-faithful re-fetch as java.time is an upgrade of a cell the driver already delivered; Snowflake's driver refuses that re-fetch with a plain SQLException, and the cell keeps the Timestamp already read -- the read itself never fails into a value); 17 -> 19 (2026-09-16: ServiceTestRunner's resolve/execute FAIL sentinels, the PureTestRunner pair's twins); 19 -> 21 (2026-09-27: PureV1Api.answer's two arms ARE the designed sentinel of an HTTP API -- the engine's error JSON, 400 for an honest failure, 500 for a logged bug); 21 -> 22 (2026-09-27, E8: its third arm, a malformed request or the database refusing -- the engine's measured 500 with no errorType)
+    // 31 -> 34 (2026-11-14, merged main 3a217086a (#81): re-measured on the merged tree -- D's 31 (D1.0b's
+    // TestDataRoutes at the edge) with #81's three (protocol/ts/TsShow), each a caught failure answered as a value)
+    // 34 -> 35 (2026-11-16, W8 of docs/records/d-plan-2026-11-16.md): SavedQueries.answer's refusal arm, the store's designed
+    // sentinel as before, now worded by the route (words.apply(r)) -- its return shorter than the matcher's 80 characters,
+    // so counted; no new catch
+    private static final int CATCH_RETURNS_VALUE = 32;   // 33 -> 32 (2026-11-17, J9 of the edge audit: the two stores' catches became one, SavedQueries.served, which both answers route through).  35 -> 33 (2026-11-17, (b) of the orchestrator's order: the fused agreement path deleted: AgreementArm.databaseOutcome's two arms went with it). 30 -> 31 (2026-11-12, phase D's D1.0b, the orchestrator's ruling: pure/v1's upstream routes to the edge): upstream's error node for a test-data root no identifier names left the product's answer (PureV1Api.answer lost that branch) for the edge's own wrapper, edge.TestDataRoutes.answer, whose catch hands the Unseeded failure to the edge's answer of it -- the designed sentinel, re-answered as upstream answers it; nothing is swallowed. 29 -> 30 (2026-11-08, the slice 1 audit (docs/PLAN_AS_DATA_2026_11_07.md section 10)): OpenProgram.guarded's two catches return the caller's handling of the guarded work's failure (Failed), the designed sentinel that keeps a savepoint statement's failure the program's; nothing is swallowed. 28 -> 29 (2026-11-05, the deep audit's runtime wall): VerdictBatch.planAhead's catch returns the dialect's refusal of a statement planned ahead as the designed sentinel Ahead.refused, raised (and counted UNJUDGED) where the root loop reaches it -- as executeOne raised it before, now planned before the run; nothing is swallowed. 27 -> 28 (2026-11-04, the assert bar): VerdictBatch.messaged's catch returns the error reading a failing root's caller's message as that root's failure -- upstream evaluates the message only where the assert fails, and its evaluation's error is the test's; nothing is swallowed. 26 -> 27 (2026-11-04, the assert bar): HostSides.planChecked's catch returns the check planned without its caller's message, the message's planning failure carried as the designed sentinel HostJudgment.Messaged#unplanned and raised where the assert fails (upstream evaluates the message only there); nothing is swallowed. 24 -> 26 (2026-10-18, the plan path program's step 6, docs/PLAN_PATH_PROGRAM_2026_10_17.md §6): AgreementArm.databaseOutcome's two arms ARE the designed sentinel of the agreement gate -- the database judge's outcome as data (Failed with its assert failure, Errored with its statement's failure), compared with the host's verdict of record and re-raised naming both when they differ; nothing is swallowed. 22 -> 24 (2026-10-13, docs/ONE_PLATFORM_PROGRAM_2026_10_12.md B6's review): SavedQueries.answer's and SavedCubes.answer's 500 arm -- the store's designed sentinel, as PureV1Api.answer's arms are: the engine's error JSON for a failure, naming it. Both stores answered so before; the arm's return was then longer than this matcher's 80 characters, and one helper (SavedQueries.failed, the fields in the engine's order) made it short enough to be counted. 23 -> 22 (2026-10-12, the independent review of neema2/legend-lite#30): Executor.fetch's catch that kept a Timestamp for every driver is gone -- a dialect states its driver delivers no java.time (DatabaseConnector.decoding().javaTime), any other refusal fails. 22 -> 23 (2026-10-12, the rebase of the cloud-backends branch onto main, which took 22 with Protocol.java's own site: Executor.fetch's BC-faithful re-fetch as java.time is an upgrade of a cell the driver already delivered; Snowflake's driver refuses that re-fetch with a plain SQLException, and the cell keeps the Timestamp already read -- the read itself never fails into a value); 17 -> 19 (2026-09-16: ServiceTestRunner's resolve/execute FAIL sentinels, the PureTestRunner pair's twins); 19 -> 21 (2026-09-27: PureV1Api.answer's two arms ARE the designed sentinel of an HTTP API -- the engine's error JSON, 400 for an honest failure, 500 for a logged bug); 21 -> 22 (2026-09-27, E8: its third arm, a malformed request or the database refusing -- the engine's measured 500 with no errorType)
 
     /** {@code endsWith("::…")} identification sites — the suffix-match
      * idiom exact-FQN doctrine retires; may only shrink. */
@@ -284,6 +205,12 @@ class ErrorShapeGuardrailTest {
                 + " exceptions) — restructure: " + bad);
     }
 
+    /** {@code BROAD_CATCH_COUNTS}, as this run reads it: the core's (compatibility's guard target adds the test runner's and
+     *  compatibility's rows: step 9's S6, count 8, 2026-11-30). */
+    Map<String, Integer> broadCatchCounts() {
+        return BROAD_CATCH_COUNTS;
+    }
+
     @Test
     void broadCatchCountsPinnedPerFile() throws IOException {
         Map<String, Integer> found = new HashMap<>();
@@ -302,7 +229,7 @@ class ErrorShapeGuardrailTest {
         }
         List<String> bad = new ArrayList<>();
         found.forEach((f, n) -> {
-            int allowed = BROAD_CATCH_COUNTS.getOrDefault(f, 0);
+            int allowed = broadCatchCounts().getOrDefault(f, 0);
             if (n > allowed) {
                 bad.add(f + " has " + n + " broad catches (pinned at "
                         + allowed + ") at lines " + where.get(f));
@@ -482,7 +409,10 @@ class ErrorShapeGuardrailTest {
     private static List<Path> mainSources() throws IOException {
         // core's main sources: src/main/java and the DuckDB-only src/main/duckdb (Bazel workplan P3-27, CT-N10)
         String root = "core/src/main/java";
-        try (Stream<Path> s = SourceFiles.under(root, "core/src/main/duckdb").stream()) {
+        try (Stream<Path> s = SourceFiles.underWithMoved(root, "core/src/main/duckdb",
+                // the test machinery's main sources outside core/src/main are scanned too (2026-11-30, step 9's S0,
+                // the PR #141 audit's finding 9: a file that moves out of core/src/main stays under this guard)
+                "core/src/edge_harness/java").stream()) {
             List<Path> out = s.filter(p -> p.toString().endsWith(".java"))
                     .toList();
             GuardCoverage.assertFloor(/* 499->498: HostEval DELETED, Phase 1 batch 2 */ "ErrorShapeGuardrailTest",

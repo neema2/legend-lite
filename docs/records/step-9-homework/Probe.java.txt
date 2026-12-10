@@ -1,0 +1,521 @@
+import com.tngtech.archunit.core.domain.AccessTarget;
+import com.tngtech.archunit.core.domain.JavaAccess;
+import com.tngtech.archunit.core.domain.JavaClass;
+import com.tngtech.archunit.core.domain.JavaClasses;
+import com.tngtech.archunit.core.domain.JavaCodeUnit;
+import com.tngtech.archunit.core.domain.JavaConstructor;
+import com.tngtech.archunit.core.domain.JavaMethod;
+import com.tngtech.archunit.core.domain.JavaModifier;
+import com.tngtech.archunit.core.importer.ClassFileImporter;
+
+import java.io.PrintWriter;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.jar.JarFile;
+import java.util.stream.Collectors;
+
+/**
+ * A THROWAWAY PROBE (step 9's research; never landed). Over the built jars:
+ *   1. the contract: every member of the core that the test machinery's classes access, by full signature;
+ *   2. the reverse: every class outside the machinery that depends on a class of it;
+ *   3. the deletion test: which code units of the core no product root reaches once the machinery's classes are
+ *      taken out of the class universe (class-hierarchy analysis: a call reaches the declared target and every
+ *      override in a subtype; a class that is instantiated has its overrides of non-legend methods reached).
+ * Args: outDir, then "kind=jar" pairs: product=, edge=, authored=, harness=.
+ */
+public final class Probe {
+
+    static final Set<String> MACHINERY_PACKAGES = Set.of("com.legend.testplan", "com.legend.testexec",
+            "com.legend.testexecutionplan", "com.legend.test");
+    static final Set<String> MACHINERY_ROOT_CLASSES = Set.of("com.legend.TestExecution", "com.legend.ExecuteOptions");
+
+    static boolean machinery(JavaClass c) {
+        String top = top(c.getName());
+        return MACHINERY_PACKAGES.contains(c.getPackageName()) || MACHINERY_ROOT_CLASSES.contains(top);
+    }
+
+    static String top(String name) {
+        int i = name.indexOf('$');
+        return i < 0 ? name : name.substring(0, i);
+    }
+
+    static boolean legend(JavaClass c) {
+        return c.getName().startsWith("com.legend.") || c.getPackageName().equals("planner")
+                || c.getPackageName().startsWith("com.legend");
+    }
+
+    static String pkg(JavaClass c) {
+        String p = c.getPackageName();
+        if (p.equals("com.legend")) {
+            return "(root)";
+        }
+        return p.startsWith("com.legend.") ? p.substring("com.legend.".length()) : p;
+    }
+
+    static String key(JavaCodeUnit u) {
+        return u.getOwner().getName() + "#" + u.getName() + "(" + u.getRawParameterTypes().stream()
+                .map(JavaClass::getName).collect(Collectors.joining(",")) + ")";
+    }
+
+    public static void main(String[] args) throws Exception {
+        Path out = Path.of(args[0]);
+        Files.createDirectories(out);
+        Map<String, List<Path>> jars = new HashMap<>();
+        for (int i = 1; i < args.length; i++) {
+            String[] kv = args[i].split("=", 2);
+            jars.computeIfAbsent(kv[0], k -> new ArrayList<>()).add(Path.of(kv[1]));
+        }
+        List<JarFile> all = new ArrayList<>();
+        Map<String, String> kindOfJar = new HashMap<>();
+        for (Map.Entry<String, List<Path>> e : jars.entrySet()) {
+            for (Path p : e.getValue()) {
+                all.add(new JarFile(p.toFile()));
+                kindOfJar.put(p.getFileName().toString(), e.getKey());
+            }
+        }
+        JavaClasses classes = new ClassFileImporter().importJars(all);
+        Map<String, JavaClass> byName = new HashMap<>();
+        Map<String, String> kindOf = new HashMap<>();
+        for (JavaClass c : classes) {
+            byName.put(c.getName(), c);
+            String src = c.getSource().map(s -> s.getUri().toString()).orElse("");
+            String kind = "?";
+            for (Map.Entry<String, String> e : kindOfJar.entrySet()) {
+                if (src.contains("/" + e.getKey() + "!") || src.contains(e.getKey())) {
+                    kind = e.getValue();
+                }
+            }
+            kindOf.put(c.getName(), kind);
+        }
+        System.out.println("classes imported: " + byName.size());
+
+        contract(classes, out);
+        reverse(classes, kindOf, out);
+        Set<String> providers = providers(all);
+        System.out.println("service providers: " + providers);
+
+        // the deletion test, twice: U1 without the machinery; U2 also without the harness and the edge's test-facing
+        Set<String> edgeTestFacing = Set.of("SqlTextVerdicts", "SqlTextReferee", "Appeal", "EdgeEngineTestText",
+                "ReplayGates", "NotAConstant", "EngineTextJudgment", "StableScanOrder", "RawSqlBoundary",
+                "UpstreamTestBodies", "UpstreamPrints", "EngineSubstitutes").stream().map(n -> "com.legend.edge." + n)
+                .collect(Collectors.toSet());
+        Set<String> u1 = new HashSet<>();
+        Set<String> u2 = new HashSet<>();
+        Set<String> everything = new HashSet<>();
+        for (JavaClass c : classes) {
+            everything.add(c.getName());
+            if (machinery(c) || "harness".equals(kindOf.get(c.getName()))) {
+                continue;
+            }
+            u1.add(c.getName());
+            if (!edgeTestFacing.contains(top(c.getName()))) {
+                u2.add(c.getName());
+            }
+        }
+        Set<String> productRoots = new TreeSet<>();
+        Set<String> strictRoots = new TreeSet<>();
+        for (JavaClass c : classes) {
+            String k = kindOf.get(c.getName());
+            String t = top(c.getName());
+            boolean door = Set.of("com.legend.Compiler", "com.legend.TypedQuery", "com.legend.HeldModels",
+                    "com.legend.Execution").contains(t);
+            boolean server = c.getPackageName().startsWith("com.legend.server");
+            boolean authored = "authored".equals(k) && !c.getName().startsWith("com.legend.edge.");
+            boolean edgeRoot = Set.of("com.legend.edge.EdgeServer", "com.legend.edge.EngineMount",
+                    "com.legend.edge.StoreWords").contains(t);
+            boolean provider = providers.contains(c.getName());
+            if (door || server || authored || edgeRoot || provider) {
+                for (JavaCodeUnit u : c.getCodeUnits()) {
+                    if (u.getModifiers().contains(JavaModifier.PUBLIC) || provider || server || authored) {
+                        productRoots.add(key(u));
+                        if (!door) {
+                            strictRoots.add(key(u));
+                        }
+                    }
+                }
+            }
+        }
+        Set<String> machineryRoots = new TreeSet<>();
+        for (JavaClass c : classes) {
+            if (machinery(c) || "harness".equals(kindOf.get(c.getName()))) {
+                for (JavaCodeUnit u : c.getCodeUnits()) {
+                    machineryRoots.add(key(u));
+                }
+            }
+        }
+        Map<String, String> why1 = new HashMap<>();
+        Set<String> r1 = reach(classes, byName, u1, productRoots, why1);
+        Set<String> r2 = reach(classes, byName, u2, productRoots, new HashMap<>());
+        Map<String, String> whyS = new HashMap<>();
+        Set<String> rs = reach(classes, byName, u1, strictRoots, whyS);
+        Set<String> rm = reach(classes, byName, everything, machineryRoots, new HashMap<>());
+        System.out.println("strict roots: " + strictRoots.size() + "; reached: " + rs.size());
+        report(classes, kindOf, u1, rs, rm, out.resolve("unreached-strict.tsv"), out.resolve("summary-strict.txt"));
+        try (PrintWriter w = new PrintWriter(out.resolve("why.txt").toFile())) {
+            for (String suspect : List.of("lowering.VerdictSql", "compiler.spec.VerdictQueries", "lowering.HostSideBatch",
+                    "sql.ScanOrder", "sql.JsonKeyOrder", "planner.ProgramFacts", "planner.ProgramKinds",
+                    "planner.PlanningObserver", "result.Collector", "compiler.spec.SeededStores",
+                    "compiler.spec.typed.TypedNullCell", "probe.Shadow", "edge.EdgeEngineTestText",
+                    "edge.StableScanOrder", "edge.RawSqlBoundary", "edge.PureRelationText", "edge.PureValueText",
+                    "edge.PrintTail", "edge.PureRelationTextWriter", "testdatagen.TestDataPlanner",
+                    "testdatagen.TestDataGenerator", "planner.RootComparison", "exec.PlanRunner", "ide.ModelIndex")) {
+                String prefix = "com.legend." + suspect;
+                for (Map.Entry<String, Map<String, String>> run : List.of(Map.entry("api", why1), Map.entry("strict", whyS))) {
+                    List<String> hit = run.getValue().keySet().stream()
+                            .filter(k -> top(k.substring(0, k.indexOf('#'))).equals(prefix)).sorted().toList();
+                    w.println("== " + suspect + " [" + run.getKey() + "]: " + hit.size() + " units reached");
+                    int shown = 0;
+                    for (String h : hit) {
+                        if (shown++ >= 3) {
+                            break;
+                        }
+                        StringBuilder path = new StringBuilder(h);
+                        String cur = h;
+                        int guard = 0;
+                        while (run.getValue().get(cur) != null && !run.getValue().get(cur).equals("ROOT") && guard++ < 40) {
+                            cur = run.getValue().get(cur);
+                            path.append("\n      <- ").append(cur);
+                        }
+                        w.println("   " + path + (run.getValue().get(cur) != null ? "   [" + run.getValue().get(cur) + "]" : ""));
+                    }
+                }
+            }
+        }
+        System.out.println("product roots: " + productRoots.size() + "; reached U1: " + r1.size() + "; U2: "
+                + r2.size() + "; machinery-reached: " + rm.size());
+        report(classes, kindOf, u1, r1, rm, out.resolve("unreached-u1.tsv"), out.resolve("summary-u1.txt"));
+        report(classes, kindOf, u2, r2, rm, out.resolve("unreached-u2.tsv"), out.resolve("summary-u2.txt"));
+    }
+
+    /** 1. the contract. */
+    static void contract(JavaClasses classes, Path out) throws Exception {
+        Map<String, Set<String>> entries = new TreeMap<>();
+        Map<String, Set<String>> classRefs = new TreeMap<>();
+        for (JavaClass c : classes) {
+            if (!machinery(c)) {
+                continue;
+            }
+            for (JavaAccess<?> a : c.getAccessesFromSelf()) {
+                JavaClass owner = a.getTargetOwner();
+                if (!owner.getName().startsWith("com.legend.") || machinery(owner)) {
+                    continue;
+                }
+                String entry = owner.getName().substring("com.legend.".length()) + "#" + a.getName();
+                if (a.getTarget() instanceof AccessTarget.CodeUnitAccessTarget unit) {
+                    entry += unit.getRawParameterTypes().stream().map(JavaClass::getName)
+                            .collect(Collectors.joining(", ", "(", ")"));
+                }
+                entries.computeIfAbsent(entry, k -> new TreeSet<>()).add(top(c.getName()));
+            }
+            c.getDirectDependenciesFromSelf().forEach(d -> {
+                JavaClass t = d.getTargetClass();
+                if (t.getName().startsWith("com.legend.") && !machinery(t)) {
+                    classRefs.computeIfAbsent(top(t.getName()), k -> new TreeSet<>()).add(top(c.getName()));
+                }
+            });
+        }
+        try (PrintWriter w = new PrintWriter(out.resolve("contract-members.tsv").toFile())) {
+            entries.forEach((e, callers) -> w.println(e + "\t" + String.join(" ", callers)));
+        }
+        try (PrintWriter w = new PrintWriter(out.resolve("contract-classes.tsv").toFile())) {
+            classRefs.forEach((e, callers) -> w.println(e + "\t" + String.join(" ", callers)));
+        }
+        Map<String, int[]> byPkg = new TreeMap<>();
+        for (String e : entries.keySet()) {
+            String owner = e.substring(0, e.indexOf('#'));
+            String p = owner.contains(".") ? owner.substring(0, owner.lastIndexOf('.')) : "(root)";
+            byPkg.computeIfAbsent(p, k -> new int[2])[0]++;
+        }
+        for (String cn : classRefs.keySet()) {
+            String owner = cn.substring("com.legend.".length());
+            String p = owner.contains(".") ? owner.substring(0, owner.lastIndexOf('.')) : "(root)";
+            byPkg.computeIfAbsent(p, k -> new int[2])[1]++;
+        }
+        try (PrintWriter w = new PrintWriter(out.resolve("contract-summary.txt").toFile())) {
+            w.println("package\tmembers accessed\tclasses depended on");
+            int m = 0;
+            int k = 0;
+            for (Map.Entry<String, int[]> e : byPkg.entrySet()) {
+                w.println(e.getKey() + "\t" + e.getValue()[0] + "\t" + e.getValue()[1]);
+                m += e.getValue()[0];
+                k += e.getValue()[1];
+            }
+            w.println("TOTAL\t" + m + "\t" + k);
+        }
+        System.out.println("contract: " + entries.size() + " members, " + classRefs.size() + " classes");
+    }
+
+    /** 2. the reverse. */
+    static void reverse(JavaClasses classes, Map<String, String> kindOf, Path out) throws Exception {
+        Map<String, Set<String>> rev = new TreeMap<>();
+        for (JavaClass c : classes) {
+            if (machinery(c) || !c.getName().startsWith("com.legend")) {
+                continue;
+            }
+            c.getDirectDependenciesFromSelf().forEach(d -> {
+                JavaClass t = d.getTargetClass();
+                if (machinery(t)) {
+                    rev.computeIfAbsent(kindOf.get(c.getName()) + "\t" + top(c.getName()), k -> new TreeSet<>())
+                            .add(top(t.getName()).substring("com.legend.".length()));
+                }
+            });
+        }
+        try (PrintWriter w = new PrintWriter(out.resolve("reverse.tsv").toFile())) {
+            rev.forEach((e, t) -> w.println(e + "\t" + String.join(" ", t)));
+        }
+        System.out.println("reverse: " + rev.size() + " classes outside the machinery depend on it");
+    }
+
+    static Set<String> providers(List<JarFile> jars) throws Exception {
+        Set<String> out = new TreeSet<>();
+        for (JarFile j : jars) {
+            var en = j.entries();
+            while (en.hasMoreElements()) {
+                var e = en.nextElement();
+                if (e.getName().startsWith("META-INF/services/") && !e.isDirectory()) {
+                    for (String line : new String(j.getInputStream(e).readAllBytes()).split("\n")) {
+                        String l = line.trim();
+                        if (!l.isEmpty() && !l.startsWith("#")) {
+                            out.add(l);
+                        }
+                    }
+                }
+            }
+        }
+        return out;
+    }
+
+    /** 3. reachability inside {@code universe}: a call reaches its declared target; an override is reached only in a
+     *  class that is instantiated (a constructor of it reached, an enum's constants where the enum is used, a service
+     *  provider), which is rapid type analysis. */
+    static Set<String> reach(JavaClasses classes, Map<String, JavaClass> byName, Set<String> universe,
+            Set<String> roots, Map<String, String> why) {
+        Map<String, JavaCodeUnit> units = new HashMap<>();
+        for (JavaClass c : classes) {
+            if (universe.contains(c.getName())) {
+                for (JavaCodeUnit u : c.getCodeUnits()) {
+                    units.put(key(u), u);
+                }
+            }
+        }
+        Set<String> reached = new HashSet<>();
+        Set<String> liveClasses = new HashSet<>();
+        Set<String> instantiated = new HashSet<>();
+        Map<String, Set<String>> virtualCalls = new HashMap<>();          // "name(params)" -> owners called on
+        Map<String, Set<JavaClass>> instantiatedBySuper = new HashMap<>(); // a type -> its instantiated subtypes
+        Deque<JavaCodeUnit> work = new ArrayDeque<>();
+        String[] current = {"ROOT"};
+        java.util.function.Consumer<JavaCodeUnit> add = u -> {
+            if (universe.contains(u.getOwner().getName()) && reached.add(key(u))) {
+                why.put(key(u), current[0]);
+                work.add(u);
+            }
+        };
+        java.util.function.Consumer<JavaClass> instantiate = new java.util.function.Consumer<>() {
+            @Override
+            public void accept(JavaClass c) {
+                if (!universe.contains(c.getName()) || !instantiated.add(c.getName())) {
+                    return;
+                }
+                Set<String> supers = supersOf(c);
+                for (String sup : supers) {
+                    instantiatedBySuper.computeIfAbsent(sup, k -> new HashSet<>()).add(c);
+                }
+                // its overrides of non-legend methods (the JDK's interfaces, Object)
+                instantiateOverrides(c, add);
+                // every virtual call already seen on one of its supertypes lands on its implementation
+                for (JavaClass k : chain(c)) {
+                    if (!universe.contains(k.getName())) {
+                        continue;
+                    }
+                    for (JavaMethod m : k.getMethods()) {
+                        Set<String> owners = virtualCalls.get(sig(m.getName(), m.getRawParameterTypes()));
+                        if (owners != null && owners.stream().anyMatch(supers::contains)) {
+                            add.accept(m);
+                        }
+                    }
+                }
+            }
+        };
+        for (String r : roots) {
+            JavaCodeUnit u = units.get(r);
+            if (u != null) {
+                add.accept(u);
+                // a root class is the host's to construct
+                instantiate.accept(u.getOwner());
+            }
+        }
+        while (!work.isEmpty()) {
+            JavaCodeUnit u = work.poll();
+            current[0] = key(u);
+            JavaClass owner = u.getOwner();
+            live(owner, liveClasses, universe, add, instantiate);
+            if (u instanceof JavaConstructor) {
+                instantiate.accept(owner);
+            }
+            for (JavaAccess<?> a : u.getAccessesFromSelf()) {
+                JavaClass targetOwner = a.getTargetOwner();
+                if (!legend(targetOwner)) {
+                    continue;
+                }
+                if (universe.contains(targetOwner.getName())) {
+                    live(targetOwner, liveClasses, universe, add, instantiate);
+                }
+                if (a.getTarget() instanceof AccessTarget.CodeUnitAccessTarget t) {
+                    Optional<? extends JavaCodeUnit> resolved = t.resolveMember();
+                    resolved.ifPresent(add);
+                    boolean isStatic = resolved.isPresent()
+                            && resolved.get().getModifiers().contains(JavaModifier.STATIC);
+                    if (!"<init>".equals(t.getName()) && !isStatic) {
+                        String sig = sig(t.getName(), t.getRawParameterTypes());
+                        if (virtualCalls.computeIfAbsent(sig, k -> new HashSet<>()).add(targetOwner.getName())) {
+                            for (JavaClass sub : new ArrayList<>(instantiatedBySuper.getOrDefault(
+                                    targetOwner.getName(), Set.of()))) {
+                                for (JavaClass k : chain(sub)) {
+                                    if (!universe.contains(k.getName())) {
+                                        continue;
+                                    }
+                                    for (JavaMethod m : k.getMethods()) {
+                                        if (sig(m.getName(), m.getRawParameterTypes()).equals(sig)) {
+                                            add.accept(m);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return reached;
+    }
+
+    static String sig(String name, List<JavaClass> params) {
+        return name + "(" + params.stream().map(JavaClass::getName).collect(Collectors.joining(",")) + ")";
+    }
+
+    /** {@code c}, its superclasses and all its interfaces, by name. */
+    static Set<String> supersOf(JavaClass c) {
+        Set<String> out = new HashSet<>();
+        out.add(c.getName());
+        c.getAllRawSuperclasses().forEach(s -> out.add(s.getName()));
+        c.getAllRawInterfaces().forEach(s -> out.add(s.getName()));
+        return out;
+    }
+
+    /** Where a method called on an instance of {@code c} may be declared: {@code c}, its superclasses, its interfaces
+     *  (default methods). */
+    static List<JavaClass> chain(JavaClass c) {
+        List<JavaClass> out = new ArrayList<>();
+        out.add(c);
+        out.addAll(c.getAllRawSuperclasses());
+        out.addAll(c.getAllRawInterfaces());
+        return out;
+    }
+
+    /** A class one of whose members is reached: its static initializer runs; an enum's constants exist. */
+    static void live(JavaClass c, Set<String> liveClasses, Set<String> universe,
+            java.util.function.Consumer<JavaCodeUnit> add, java.util.function.Consumer<JavaClass> instantiate) {
+        if (!universe.contains(c.getName()) || !liveClasses.add(c.getName())) {
+            return;
+        }
+        c.getStaticInitializer().ifPresent(add);
+        if (c.isEnum()) {
+            instantiate.accept(c);
+        }
+    }
+
+    static void instantiateOverrides(JavaClass c, java.util.function.Consumer<JavaCodeUnit> add) {
+        Set<JavaClass> supers = new HashSet<>(c.getAllRawSuperclasses());
+        supers.addAll(c.getAllRawInterfaces());
+        for (JavaMethod m : c.getMethods()) {
+            if (m.getModifiers().contains(JavaModifier.STATIC)) {
+                continue;
+            }
+            String[] params = m.getRawParameterTypes().stream().map(JavaClass::getName).toArray(String[]::new);
+            for (JavaClass s : supers) {
+                if (!s.getName().startsWith("com.legend.") && s.tryGetMethod(m.getName(), params).isPresent()) {
+                    add.accept(m);
+                    break;
+                }
+            }
+        }
+    }
+
+    static void report(JavaClasses classes, Map<String, String> kindOf, Set<String> universe, Set<String> reached,
+            Set<String> machineryReached, Path tsv, Path summary) throws Exception {
+        Map<String, int[]> byPkg = new TreeMap<>();   // total units, unreached, unreached but machinery-reached
+        Map<String, int[]> byTop = new TreeMap<>();
+        try (PrintWriter w = new PrintWriter(tsv.toFile())) {
+            List<JavaClass> sorted = new ArrayList<>();
+            classes.forEach(sorted::add);
+            sorted.sort(java.util.Comparator.comparing(JavaClass::getName));
+            for (JavaClass c : sorted) {
+                if (!universe.contains(c.getName()) || !c.getName().startsWith("com.legend.")) {
+                    continue;
+                }
+                String kind = kindOf.get(c.getName());
+                if (!"product".equals(kind) && !"edge".equals(kind)) {
+                    continue;
+                }
+                for (JavaCodeUnit u : c.getCodeUnits()) {
+                    String k = key(u);
+                    int[] p = byPkg.computeIfAbsent(kind + "\t" + pkg(c), x -> new int[3]);
+                    int[] t = byTop.computeIfAbsent(kind + "\t" + top(c.getName()), x -> new int[3]);
+                    p[0]++;
+                    t[0]++;
+                    if (!reached.contains(k)) {
+                        boolean byTests = machineryReached.contains(k);
+                        p[1]++;
+                        t[1]++;
+                        if (byTests) {
+                            p[2]++;
+                            t[2]++;
+                        }
+                        w.println(kind + "\t" + top(c.getName()) + "\t" + k + "\t" + (byTests ? "TEST-REACHED" : "NEITHER")
+                                + "\t" + u.getSourceCodeLocation().getLineNumber());
+                    }
+                }
+            }
+        }
+        try (PrintWriter w = new PrintWriter(summary.toFile())) {
+            w.println("kind\tpackage\tcode units\tunreached by the product\tof those, reached by the machinery");
+            int[] tot = new int[3];
+            for (Map.Entry<String, int[]> e : byPkg.entrySet()) {
+                int[] v = e.getValue();
+                w.println(e.getKey() + "\t" + v[0] + "\t" + v[1] + "\t" + v[2]);
+                for (int i = 0; i < 3; i++) {
+                    tot[i] += v[i];
+                }
+            }
+            w.println("TOTAL\t\t" + tot[0] + "\t" + tot[1] + "\t" + tot[2]);
+            w.println();
+            w.println("classes with no code unit the product reaches (kind, class, units, of those machinery-reached):");
+            for (Map.Entry<String, int[]> e : byTop.entrySet()) {
+                int[] v = e.getValue();
+                if (v[0] > 0 && v[1] == v[0]) {
+                    w.println(e.getKey() + "\t" + v[0] + "\t" + v[2]);
+                }
+            }
+            w.println();
+            w.println("classes partly unreached (kind, class, units, unreached, of those machinery-reached):");
+            for (Map.Entry<String, int[]> e : byTop.entrySet()) {
+                int[] v = e.getValue();
+                if (v[1] > 0 && v[1] < v[0]) {
+                    w.println(e.getKey() + "\t" + v[0] + "\t" + v[1] + "\t" + v[2]);
+                }
+            }
+        }
+    }
+}

@@ -95,7 +95,6 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Function;
 import java.util.function.Predicate;
-import java.util.function.Supplier;
 /**
  * Phase I &mdash; relation-pipeline lowering (M2 scope: table/TDS sources +
  * filter/select/rename/sort/slicing/distinct; mappings and class sources are
@@ -106,21 +105,6 @@ public final class Lowerer {
 
     private int aliasCounter = 0;
 
-    /** The DEFERRED relation-toString registry (dynamic-pivot inners
-     * whose '#TDS' column list only exists at the execution boundary):
-     * id → the typed relation schema the boundary resolver needs for
-     * per-column print forms. The SQL IR node itself is TYPES-FREE
-     * (the sql package's standalone wall); this side channel is the
-     * lowering layer's own. */
-    private final java.util.Map<Integer,
-            com.legend.compiler.element.type.Type.RelationType>
-            deferredTds = new java.util.LinkedHashMap<>();
-
-    public java.util.Map<Integer,
-            com.legend.compiler.element.type.Type.RelationType>
-            deferredTds() {
-        return deferredTds;
-    }
     private int tdsCounter;
 
     /**
@@ -198,8 +182,34 @@ public final class Lowerer {
      * convertDateToSqlString: the dbTimeZone, default GMT) — batch 86. */
     private @com.legend.base.Nullable String dbTimeZone;
 
+    /** How the target's database computes with a Float literal (register S20, built 2026-11-17, Phase 5b): the
+     *  target dialect's, passed by the planner as data (the lowering imports no dialect); a user's Float literal is
+     *  built with it, asked only where one is lowered (naming the target can need the runtime's database); none (no
+     *  target named) refuses one by name. */
+    private java.util.function.Supplier<com.legend.sql.SqlExpr.FloatLit.@com.legend.base.Nullable Kind> floatLiteralKind =
+            () -> null;
+
+    public Lowerer withFloatLiteralKind(
+            java.util.function.Supplier<com.legend.sql.SqlExpr.FloatLit.@com.legend.base.Nullable Kind> kind) {
+        this.floatLiteralKind = kind;
+        return this;
+    }
+
     public Lowerer withDbTimeZone(@com.legend.base.Nullable String zone) {
         this.dbTimeZone = zone;
+        return this;
+    }
+
+    /** The connection an object reference names, its fifth segment: the door's connection data (census C12d, the
+     *  one-edition program's L7, 2026-12-03; {@code ConnectionData#objectReferenceName}, the connection's own since 2026-12-06), written as given -- the
+     *  product's the empty text (register S362), legend-engine's door its tests' declared connection. Null until a
+     *  planner hands it: a reference then is refused by name (no default, G7). */
+    private java.util.function.@com.legend.base.Nullable Supplier<String> objectReferenceConnection;
+
+    /** {@code connection} read where an object reference is lowered, and only there: the query's connection's name for
+     *  itself (a query with no reference never asks its runtime for it). */
+    public Lowerer withObjectReferenceConnection(java.util.function.Supplier<String> connection) {
+        this.objectReferenceConnection = java.util.Objects.requireNonNull(connection, "an object reference's connection");
         return this;
     }
 
@@ -209,15 +219,15 @@ public final class Lowerer {
     /** Pre-bind a free variable to an execution-plan TEMPLATE parameter
      * ({@code ${name}} — the plan printer's vocabulary): the variable
      * resolves through the ordinary let-binding channel. */
-    /** The two lowering MODES (batch 136): VERBATIM equality under the mapping's
-     * own definition (NullSemantics.verbatim); ENGINE-TEXT (CastPolicy). */
+    /** VERBATIM equality under the mapping's own definition (NullSemantics.verbatim). */
     private boolean verbatimEquality;
-    private boolean engineText;
-    /** The query's execution feature flags (FeatureRules): builder-style like
-     *  engineText; LEGACY_SQL_NULL_UNSAFE_EQUALS selects the verbatim equality
-     *  form (plain {@code =}) at the four scalar sites. */
-    private java.util.Set<com.legend.platform.Feature> features = java.util.Set.of();
-    private boolean legacyNullUnsafeEquals;
+    // (existsJoinable, whether a filter's correlated EXISTS over a to-many join could be written as a join to the
+    // distinct keys where the plan style's forms chose -- legend-engine's shape, the edge audit's J19: deleted 2026-12-02,
+    // the one-edition program's L2, census C12e, the user's word on register S367, "Exists - yes": every door writes the
+    // correlated EXISTS as lowered, and a dialect that cannot correlate one decomposes it at render, ClickHouse)
+    // (features, the query's execution feature flags, which selected a scalar rule and the verbatim equality: deleted
+    // 2026-12-03, L4 of the one-edition program, census C16c and C25: the planner settles a flag into the functions it
+    // makes of legend-engine's calls, compiler.spec.edition.OfTheDatabase, and no flag reaches the lowering)
 
     /** Lite's own planning options (PlanOption): DETERMINISTIC_AS_OF keeps one right row per as-of match. */
     private boolean deterministicAsOf;
@@ -227,23 +237,27 @@ public final class Lowerer {
         return this;
     }
 
-    public Lowerer withFeatures(java.util.Set<com.legend.platform.Feature> features) {
-        FeatureRules.requireConsumed(features);
-        this.features = features.isEmpty() ? java.util.Set.of() : java.util.EnumSet.copyOf(features);
-        this.legacyNullUnsafeEquals = features.contains(
-                com.legend.platform.Feature.LEGACY_SQL_NULL_UNSAFE_EQUALS);
-        return this;
-    }
+    // (relationTexts, the plan style's relation-text facet (the separation census's B17, 2026-11-17): gone 2026-11-25,
+    // stage B's B2b S5c -- a relation's toString and toCSV are lite's own texts (ProductRelationText, S5a and S5b), and
+    // a TDS's csv lite's CSV as toCSV(t) writes it since the user's ruling of 2026-11-25 (S405), legend-engine's text
+    // of a last step the doors' Java printer's)
 
-    public Lowerer withEngineText() {
-        this.engineText = true;
-        return this;
-    }
+    // (traceText, an execution's trace text in a TDS cell: gone 2026-12-03, C05 of the one-edition program -- the
+    // cell is the id, and legend-engine's edition writes its words around a read of the comment, TraceComments)
+
+    // (The plan style's text facets, Styled, handed here by withStyled, went with census C10 and C11 of the
+    // one-edition program, 2026-12-03: a list's text is Pure's [a, b] in every edition, and a written DateTime's text
+    // legend-pure's where a function legend-pure's and legend-engine's editions write says so, dateTimeTextAsPure and
+    // formatAsPure. The door's edition's table went with L4, 2026-12-02; the texts only legend-pure writes are refused
+    // in lite's edition by the type-checker, census C08.)
+
+    // (legend-engine's result envelope, the plan style's ResultEnvelopes facet: gone 2026-11-30, part B's B8a -- a
+    // compatibility door prints it at the edge where a test reads it, edge.UpstreamPrints and edge.JsonWalk)
 
     /** A RELATION READ MORE THAN ONCE IS WRITTEN ONCE (2026-11-04, {@link SharedRelations}): a let's value is one node
      *  of the statement's tree wherever its name is read, and it lowers once, a common table expression ({@code
-     *  __let<n>}) at the statement's head that each read names. Off in engine-text mode (legend-engine's own SQL, which
-     *  pastes it) and where the frame extracts the statement's subqueries as its own expressions (the engine's
+     *  __let<n>}) at the statement's head that each read names. Off where the shape asks
+     *  (the shape's form, {@link LoweringForms#relations}) and where the frame extracts the statement's subqueries as its own expressions (the engine's
      *  cteExtractionPostProcessor: {@link #sharingRelations}). */
     private boolean shareRelations = true;
     /** While a statement lowers ({@link #lower(List)}): its shared relations; null between statements. */
@@ -285,13 +299,360 @@ public final class Lowerer {
         return SqlSelect.starOf(new SqlSource.Cte(cte.name(), nextAlias(), cte.outputs()));
     }
 
-    /** Engine-parity join-distinct exists (ExistsJoinForm) — DRIVER
-     * opt-in; the standalone-SQL surface keeps lean correlated EXISTS. */
-    private boolean engineExistsJoinForm;
+    /** The equalities standing as POSITIVE CONDITIONS ({@link #asCondition}), by node, while their condition is
+     *  lowered. */
+    private final java.util.Set<TypedSpec> positiveConditions =
+            java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
 
-    public Lowerer withEngineExistsJoinForm() {
-        this.engineExistsJoinForm = true;
+    /**
+     * {@code condition} is lowered as a POSITIVE CONDITION -- a filter's, a join's, an {@code exists}'s, an
+     * {@code if}'s: there the database's "no value" for a comparison one side of which is empty and Pure's false are
+     * one answer (the row is not taken, the branch is not chosen), so the equalities it is made of are left as they
+     * are written. Those are the equalities reached from {@code condition} through {@code &&} and {@code ||} alone.
+     * Every other equality is answered for its empty side where it is written ({@link #written}): a kept value (a
+     * column, a query's answer, an aggregate's or a window's input, an operand, a list lambda's result), and
+     * anything under a {@code !} or a {@code forAll}, where "no value" is no longer false --
+     * {@code filter(r | !($r.nick == 'a' || $r.id == 7))} dropped the row whose nick is empty, where Pure keeps it
+     * (so before step 6, and until its closing batch, 2026-11-27).
+     *
+     * <p>The marks are this condition's alone, taken off once it is lowered: the node may stand elsewhere too (a
+     * let's value is one node wherever its name is read).
+     */
+    private <T> T asCondition(TypedSpec condition, java.util.function.Supplier<T> lowered) {
+        return asCondition(condition, condition, lowered);
+    }
+
+    /** {@link #asCondition(TypedSpec, java.util.function.Supplier)} where {@code lowered} lowers MORE than the
+     *  condition: {@code within} is everything it lowers (a list's {@code exists}: the list too), so a node that
+     *  stands in the condition and also outside it (one argument read in the list and in the lambda) has a place
+     *  that is no positive one, and is guarded (the final review of the closing batch, S4: counted over the
+     *  condition alone, {@code [$b]->exists(x | $x == false || $b)} over {@code $r.nick == 'a'} left the list's
+     *  element unguarded). */
+    private <T> T asCondition(TypedSpec condition, TypedSpec within, java.util.function.Supplier<T> lowered) {
+        java.util.IdentityHashMap<TypedSpec, int[]> positiveAt = new java.util.IdentityHashMap<>();
+        countPositive(condition, positiveAt);
+        if (positiveAt.isEmpty()) {
+            return lowered.get();
+        }
+        // ONE node may stand at more than one place: the inliner puts a let's value, or an argument, at each of
+        // its reads by reference. Only an equality ALL of whose places in this condition are positive is left as
+        // written; one that also stands as a value (f(b) = $b || ($b == false) over $r.nick == 'a') is answered
+        // for its empty side at every place, which costs the positive place one wrapper and no answer (the
+        // architecture audit of step 6: marked by identity alone, the value place went unguarded too)
+        java.util.IdentityHashMap<TypedSpec, int[]> places = new java.util.IdentityHashMap<>();
+        positiveAt.keySet().forEach(node -> places.put(node, new int[1]));
+        countPlaces(within, places);
+        List<TypedSpec> marked = new ArrayList<>();
+        positiveAt.forEach((node, positive) -> {
+            if (positive[0] == java.util.Objects.requireNonNull(places.get(node))[0] && positiveConditions.add(node)) {
+                marked.add(node);
+            }
+        });
+        try {
+            return lowered.get();
+        } finally {
+            marked.forEach(positiveConditions::remove);
+        }
+    }
+
+    /** The equalities reached from {@code condition} through {@code &&} and {@code ||} alone, each with how many
+     *  times it is so reached. */
+    private void countPositive(TypedSpec condition, java.util.IdentityHashMap<TypedSpec, int[]> out) {
+        if (condition instanceof TypedNativeCall n) {
+            if (isFamily(n, com.legend.builtin.Comparisons.EQUAL) && n.args().size() == 2) {
+                out.computeIfAbsent(n, k -> new int[1])[0]++;
+            } else if (isFamily(n, Pure.AT_BOOLEAN_AND) || isFamily(n, Pure.AT_BOOLEAN_OR)) {
+                n.args().forEach(a -> countPositive(a, out));
+            }
+        }
+    }
+
+    /** Every place each of {@code counted}'s nodes stands beneath {@code t}, by reference. */
+    private static void countPlaces(TypedSpec t, java.util.IdentityHashMap<TypedSpec, int[]> counted) {
+        int[] here = counted.get(t);
+        if (here != null) {
+            here[0]++;
+        }
+        for (TypedSpec k : t.children()) {
+            countPlaces(k, counted);
+        }
+    }
+
+    /** {@code condition} lowered by {@code columns}, as a positive condition where {@code positive}. */
+    private SqlExpr predicate(TypedSpec condition, boolean positive, ColumnResolver columns) {
+        return positive ? asCondition(condition, () -> scalar(condition, columns)) : scalar(condition, columns);
+    }
+
+    /**
+     * {@code call} WRITTEN by its rule over its lowered arguments: the one place the lowering picks a scalar native's
+     * rule ({@link Scalars#lower}). Then, for an equality: the mapping's own definition and legend-engine's
+     * null-unsafe mode keep the plain {@code =} ({@link NullSemantics#verbatim}); any other is answered for its empty
+     * sides as Pure answers ({@link Equalities#emptySidesAsPure}), but legend-engine's own equality
+     * ({@code Pure.Lite.EQUAL_AS_WRITTEN_IN_PLACE}) where its call runs inside a store query. That one is by where it
+     * runs (run 2026-11-27 on legend-engine 4.145.0,
+     * {@code docs/records/edition-homework/upstream-step6/answers-request-3-2026-11-27.md}): OUTSIDE any store query
+     * legend-engine's own Java answers as Pure does; INSIDE one it writes the database's comparison -- two plain
+     * nullable columns null-safe, a computed side a plain {@code =} -- which is what the rule writes with no guard
+     * ({@code Equalities.nullArms}, {@code NullSemantics.negate}).
+     * Here, because every position passes here: a window's column and a reducer's input never pass {@link #scalar}.
+     */
+    private SqlExpr written(TypedNativeCall call, List<SqlExpr> args) {
+        SqlExpr e = Scalars.lower(call, args, implementations);
+        if (verbatimEquality) {
+            return EqNot.verbatim(true, e);
+        }
+        if (isFamily(call, Pure.AT_BOOLEAN_EQUAL) && call.args().size() == 2) {
+            // the product's own == of two lists of one compared kind: the one "same values" instruction over the
+            // two side values (step 6B, slice 1); a door's rule keeps its own writing
+            WholeComparisons planner = wholeComparisons;
+            e = Equalities.asSameValues(call, e, side -> planner == null ? null : planner.sideRows(side),
+                    boundSides != null);
+        }
+        if (boundSides != null && wholeComparisons != null && Equalities.membershipList(call) instanceof TypedSpec list
+                && wholeComparisons.sideRows(list) instanceof SqlQuery rows) {
+            // the product's own contains or in over a list side BOUND ONCE (an assert as the membership it means):
+            // the bound rows ride the membership, for a database that has no list membership to read
+            e = Equalities.amongRows(e, rows);
+        }
+        // every equality answers for its empty sides as Pure does, but legend-engine's own inside a store query,
+        // where its statement leaves the database's answer: the FUNCTION says so (Pure.Lite
+        // .EQUAL_AS_WRITTEN_IN_PLACE). Until step 6B's slice 7 the door's table was asked (emptySideIsFalse)
+        // P6 (2026-12-02): an in-place equality that reaches here is inside a store query by construction: outside
+        // one the planner made it legend-pure's (OutsideAStoreQuery), so no mark is read
+        return isFamily(call, com.legend.builtin.Comparisons.EQUAL) && call.args().size() == 2
+                && !com.legend.builtin.Comparisons.emptySideByPlace(call.callee().id())
+                ? Equalities.emptySidesAsPure(call, e, positiveConditions.contains(call)) : e;
+    }
+
+    /** The list natives whose lambda is read as a positive condition: an element is kept, or found, where it is true. */
+    private static final java.util.Set<com.legend.model.FunctionId> POSITIVE_LIST_PREDICATES = java.util.Set.of(
+            com.legend.model.FunctionId.of(Pure.EXISTS__T_MANY__FUNCTION_1),
+            com.legend.model.FunctionId.of(Pure.FIND__T_MANY__FUNCTION_1));
+
+    /** {@code n}'s arguments lowered (a unary lambda by the binding convention, {@link LambdaBinding}); a list's
+     *  {@code exists} or {@code find} reads its lambda's answer as a positive condition ({@link #asCondition}). */
+    private List<SqlExpr> nativeArgs(TypedNativeCall n, ColumnResolver columns) {
+        if (n.args().size() == 2 && n.args().get(1) instanceof TypedLambda test && !test.body().isEmpty()
+                && POSITIVE_LIST_PREDICATES.contains(n.callee().id())) {
+            return asCondition(LambdaBinding.last(test), n,
+                    () -> LambdaBinding.lowerNativeArgs(n, columns, this::scalar));
+        }
+        return LambdaBinding.lowerNativeArgs(n, columns, this::scalar);
+    }
+
+    /** The planner's answers for comparisons of two whole sides ({@link #withWholeComparisons}); null where no
+     *  planner gave any (a lowerer made outside the planner's roads). */
+    private @com.legend.base.Nullable WholeComparisons wholeComparisons;
+
+    /** A comparison of two WHOLE sides (computed lists, maps, tables) is answered by {@code planner}'s statement for
+     *  it ({@link WholeComparisons}; the edition program's step 6, 2026-11-27): as the body's last statement that
+     *  statement is the statement ({@link #wholeAnswer}); inside an expression it is read as one value
+     *  ({@link #wholeSides}); so the comparison answers the same wherever it stands. The planner is asked only for
+     *  lite's own comparison (a compatibility door's is a function of its own, lowered by its own rule): it knows
+     *  nothing of doors. */
+    public Lowerer withWholeComparisons(WholeComparisons planner) {
+        this.wholeComparisons = planner;
         return this;
+    }
+
+    /** {@code hasSameElements} of two sides that are list VALUES of one compared kind, as the instruction over the
+     *  two values ({@link Equalities#asSameElements}); null for any other pair (a table has no value, and is never
+     *  lowered as one here: the types say first). */
+    private @com.legend.base.Nullable SqlExpr sameElementsOfTwoValues(TypedNativeCall n, ColumnResolver columns) {
+        if (n.args().size() != 2) {
+            return null;
+        }
+        refuseVariantsHoldingAnObject(n);
+        SqlExpr formed = sameElementsByForm(n, columns);
+        if (formed != null) {
+            return formed;   // (containers and objects: by their comparable forms, the planner's statement first)
+        }
+        TypedSpec left = n.args().get(0);
+        TypedSpec right = n.args().get(1);
+        // (a side the types say holds nothing, the written empty list: the two hold the same elements only where
+        // the other is empty too -- Equalities.asSameElements answers it over the two values, with no statement of
+        // its own)
+        boolean nil = PlatformTypes.isNil(left.info().type()) || PlatformTypes.isNil(right.info().type());
+        // (a table has no value. A store's rows read as values -- a relation of one column and many rows -- are the
+        // list of that column's values, Equalities.valueType: until the planner's whole-side statement for them was
+        // deleted, 2026-11-29, it answered hasSameElements over such a side)
+        Type lt = Equalities.valueType(left);
+        Type rt = Equalities.valueType(right);
+        if (Type.isRelation(lt) || Type.isRelation(rt)) {
+            return null;
+        }
+        if (!nil && !Stamps.isMany(left) && !Stamps.isMany(right)) {
+            // two sides that each hold at most ONE value: the rule's own answer for them (Scalars' rule: the one
+            // equality of two single values)
+            return written(n, List.of(scalar(left, columns), scalar(right, columns)));
+        }
+        if (!(nil || SideEqualities.comparedAsValues(lt, rt)
+                || SideEqualities.heldInOneKind(left, right)
+                || Equalities.datesReadByTheirForms(lt, rt))) {
+            // lists typed when the query runs (mixed lists), two of them or one beside a list of one kind: every
+            // element as many times in the one as in the other (EqTagged.sameMixedInAnyOrder; 2026-11-29: until
+            // now only a statement of its own answered this, the whole-side form TAGGED's reading of them)
+            SqlExpr l = scalar(left, columns);
+            SqlExpr r = scalar(right, columns);
+            return EqTagged.sameElementsTypedAtRunTime(left, l, right, r);
+        }
+        WholeComparisons planner = wholeComparisons;
+        return Equalities.asSameElements(n, List.of(scalar(left, columns), scalar(right, columns)),
+                side -> planner == null ? null : planner.sideRows(side));
+    }
+
+    /** {@code hasSameElements} of two sides compared by their forms (containers, objects): the planner's statement
+     *  first, wherever it has one (it runs on every database) -- never for a container holding an object, which its
+     *  rows carry as a record -- else their comparable forms in any order ({@link EqForm#form}). Null for any
+     *  other sides. */
+    private @com.legend.base.Nullable SqlExpr sameElementsByForm(TypedNativeCall n, ColumnResolver columns) {
+        if (instanceKeysOf == null || n.args().size() != 2 || !EqForm.comparedByForm(n.args().get(0))
+                || !EqForm.comparedByForm(n.args().get(1))) {
+            return null;
+        }
+        SqlExpr planned = EqForm.containerHoldingAnObject(n.args().get(0))
+                || EqForm.containerHoldingAnObject(n.args().get(1)) ? null : wholeSides(n);
+        return planned != null ? planned : EqSame.sameElementsByForm(n.args().get(0),
+                scalar(n.args().get(0), columns), n.args().get(1), scalar(n.args().get(1), columns), instanceKeysOf,
+                this::sqlTypeOf);
+    }
+
+    /** Whether {@code n} is {@code ==} of two lists of objects an author upcast to Any: compared as the objects they
+     *  hold, by their forms ({@link #comparedByForms}); the planner has no statement for them. */
+    private boolean objectsUnderAny(TypedNativeCall n) {
+        return isFamily(n, Pure.AT_BOOLEAN_EQUAL) && n.args().size() == 2
+                && EqSame.objectsUnderAny(n.args().get(0)) != null
+                && EqSame.objectsUnderAny(n.args().get(1)) != null;
+    }
+
+    /** {@code n} where containers are compared by their comparable forms: {@code ==} of two that hold a map or an
+     *  object (a map by its entries in one order, an object by its class and keys, never as the record it is
+     *  carried as), and the comparing functions over a list of them. Null for any other call. */
+    private @com.legend.base.Nullable SqlExpr comparedByForms(TypedNativeCall n, ColumnResolver columns) {
+        if (instanceKeysOf == null) {
+            return null;
+        }
+        refuseVariantsHoldingAnObject(n);
+        try {
+            return byForms(n, columns, instanceKeysOf);
+        } catch (EqForm.NoForm none) {
+            // (an object whose key has no canonical text: the call's own rule, as before the forms stood -- the
+            // landed behaviour, which six corpus tests of the SQL printer's own model pass by; phase 0 of the plan
+            // of 2026-11-29, a revert. Phase 4 gives such a key its rule)
+            return null;
+        }
+    }
+
+    /** A written list the SQL carries as variants (its elements meet at Any, or at a class with no one layout) that
+     *  holds an object or a container, under a comparing function: REFUSED BY NAME. Each element is carried as its
+     *  JSON, and JSON is not what an object is compared by (its class and keys; its identity). Measured 2026-11-29
+     *  without this: {@code [^Q(id=1), 'x'] == [^Q(id=1), 'x']} answered false, and so did contains, indexOf,
+     *  hasSameElements and removeDuplicates; the landed code refused the comparison when it ran. The rule that
+     *  answers it is phase 4's. A list of objects of ONE class an author upcast to Any is compared by their forms
+     *  ({@link EqSame#objectsUnderAny}). */
+    private void refuseVariantsHoldingAnObject(TypedNativeCall n) {
+        String callee = com.legend.builtin.Comparisons.name(n.callee().qualifiedName());
+        boolean compares = isFamily(n, Pure.AT_BOOLEAN_EQUAL)
+                || Pure.AT_LEGEND_LITE_HAS_SAME_ELEMENTS.contains(n.callee().id())
+                || EqSame.IN.equals(callee) || EqSame.CONTAINS.equals(callee) || EqSame.INDEX_OF.equals(callee)
+                || EqSame.IS_DISTINCT.equals(callee) || EqSame.REMOVE_DUPLICATES.equals(callee)
+                || EqSame.DISTINCT.equals(callee);
+        if (!compares) {
+            return;
+        }
+        for (TypedSpec side : n.args()) {
+            TypedSpec at = EqForm.held(side);
+            while (at instanceof TypedFilter kept) {
+                at = kept.source();
+            }
+            if (at instanceof TypedCollection c && c.info().type() instanceof Type.ClassType ct
+                    && !PlatformTypes.isVariant(ct) && !PlatformTypes.isNil(ct) && classLayout.apply(ct).isEmpty()
+                    && c.elements().stream().anyMatch(this::comparedByMoreThanItsJson)
+                    && EqSame.objectsUnderAny(side) == null) {
+                throw new NotImplementedException(callee + " over a list that holds an object or a container beside"
+                        + " values of other types: no rule compares it yet"
+                        + " (each element is carried as its JSON, which is not what an object is compared by) --"
+                        + " compare the objects and the other values apart");
+            }
+        }
+    }
+
+    /** Whether an element carried as its JSON is compared by something its JSON does not say: a container (its
+     *  elements each by their own rule), or an object of a KEYED class (its class and keys, where its JSON holds its
+     *  other fields and its identity too). An object of a class with no key is compared by its identity, which its
+     *  JSON carries: two such are the same exactly where their JSON is (core's StructValueTest: an object IS found
+     *  in a list of mixed kinds, another built alike is not it). */
+    private boolean comparedByMoreThanItsJson(TypedSpec element) {
+        return EqForm.aContainer(element) || EqForm.anObject(element) && instanceKeysOf != null
+                && instanceKeysOf.apply(element.info().type()) != null;
+    }
+
+    private @com.legend.base.Nullable SqlExpr byForms(TypedNativeCall n, ColumnResolver columns,
+            java.util.function.Function<Type, com.legend.compiler.element.@com.legend.base.Nullable EqualityKeys> keysOf) {
+        if (objectsUnderAny(n)) {
+            return EqSame.sameObjectLists(n.args().get(0), scalar(n.args().get(0), columns), n.args().get(1),
+                    scalar(n.args().get(1), columns), keysOf, this::sqlTypeOf);
+        }
+        // (two objects of which one may hold nothing -- an optional property's, a first(): each by the class it is
+        // and its keys, two that hold nothing the same; until 2026-11-29 only two sides declared to hold exactly
+        // one were compared so, and an optional one was compared as the record it is carried as, its other fields
+        // read too)
+        if (isFamily(n, Pure.AT_BOOLEAN_EQUAL) && n.args().size() == 2
+                && EqForm.anObject(n.args().get(0)) && EqForm.anObject(n.args().get(1))
+                && !Stamps.isMany(n.args().get(0)) && !Stamps.isMany(n.args().get(1))
+                && !(Stamps.exactlyOne(n.args().get(0)) && Stamps.exactlyOne(n.args().get(1)))
+                // (a class with no key is compared by its identity, which only the lanes that track it can read:
+                // as before, the rule below)
+                && keysOf.apply(n.args().get(0).info().type()) != null
+                && keysOf.apply(n.args().get(1).info().type()) != null) {
+            return EqSame.sameByForm(n.args().get(0), scalar(n.args().get(0), columns), n.args().get(1),
+                    scalar(n.args().get(1), columns), keysOf, this::sqlTypeOf);
+        }
+        // (every two containers of one shape, a plain one too: two sides that hold nothing are the same, which the
+        // forms' comparison answers and a plain = of two lists that are no list does not)
+        if (isFamily(n, Pure.AT_BOOLEAN_EQUAL) && n.args().size() == 2
+                && EqForm.aContainer(n.args().get(0)) && EqForm.aContainer(n.args().get(1))
+                && Stamps.isMany(n.args().get(0)) == Stamps.isMany(n.args().get(1))) {
+            return EqSame.sameByForm(n.args().get(0), scalar(n.args().get(0), columns), n.args().get(1),
+                    scalar(n.args().get(1), columns), keysOf, this::sqlTypeOf);
+        }
+        SqlExpr keyed = EqSame.overMapKeys(n, s -> scalar(s, columns), keysOf, this::sqlTypeOf);
+        return keyed != null ? keyed : EqSame.overForms(n, s -> scalar(s, columns), keysOf, this::sqlTypeOf);
+    }
+
+    /** {@code n}, met inside an expression, as the planner's statement for a comparison of two whole sides, one
+     *  value; null where the planner has no statement for it. */
+    private @com.legend.base.Nullable SqlExpr wholeSides(TypedNativeCall n) {
+        // (asked only for lite's own == and hasSameElements, each named where this is called: a compatibility
+        // door's comparison is another function, lowered by its own rule, and never reaches here)
+        if (wholeComparisons == null || objectsUnderAny(n)) {
+            return null;
+        }
+        @com.legend.base.Nullable SqlQuery planned = wholeComparisons.insideAnExpression(n);
+        return planned == null ? null : new SqlExpr.ScalarSubquery(planned);
+    }
+
+    /** {@code body}'s answer where its LAST statement is a comparison of two whole sides ({@code ==},
+     *  {@code hasSameElements}, or {@code !} of one) that the product's own rule lowers and the planner plans: the
+     *  planner's statement, which IS the statement (no wrapper, nothing pruned or rebound: it is whole as planned).
+     *  Null for every other body, which is lowered as it always was. Asked before the lets are lowered: the planner
+     *  plans each side with the lets it reads. */
+    private @com.legend.base.Nullable SqlQuery wholeAnswer(List<TypedSpec> body) {
+        if (wholeComparisons == null || body.isEmpty()) {
+            return null;
+        }
+        TypedSpec root = body.get(body.size() - 1);
+        boolean negated = false;
+        if (root instanceof TypedNativeCall not && not.args().size() == 1 && isFamily(not, Pure.AT_BOOLEAN_NOT)) {
+            negated = true;
+            root = not.args().get(0);
+        }
+        if (!(root instanceof TypedNativeCall comparison) || comparison.args().size() != 2
+                || !isFamily(comparison, Pure.AT_BOOLEAN_EQUAL)
+                        && !Pure.AT_LEGEND_LITE_HAS_SAME_ELEMENTS.contains(comparison.callee().id())) {
+            return null;
+        }
+        return wholeComparisons.asTheStatement(comparison, negated);
     }
 
     /** STREAMING graph root (driver opt-in) — see {@link
@@ -356,7 +717,7 @@ public final class Lowerer {
             return null;
         }
         if (objectIdentity && (!evaluation.complete() || !evaluation.tracked())) {
-            return new SqlExpr.Cast(new SqlExpr.NullLit(), SqlType.Scalar.VARCHAR);
+            return new SqlExpr.Cast(new SqlExpr.NullLit(), SqlType.Scalar.VARCHAR, SqlExpr.Reason.DECLARED);
         }
         String id = instanceIdOf.apply(evaluation.complete() ? evaluation.site() : node);
         if (evaluation.iterations().isEmpty()) {
@@ -380,7 +741,7 @@ public final class Lowerer {
             }
             String position = iterationPositions.get(k)[1];
             positionsRead.add(position);
-            parts.add(new SqlExpr.Cast(SqlExpr.Column.derived(null, position), SqlType.Scalar.VARCHAR));
+            parts.add(new SqlExpr.Cast(SqlExpr.Column.derived(null, position), SqlType.Scalar.VARCHAR, SqlExpr.Reason.OPERATOR));
             from = k + 1;
         }
         return new SqlExpr.Call(SqlFn.CONCAT, parts);
@@ -419,9 +780,15 @@ public final class Lowerer {
         return this;
     }
 
-    public Lowerer bindPlanParam(String name, boolean stringTyped) {
-        letBindings.put(name, new SqlExpr.PlanParam(name, stringTyped));
-        return this;
+    /** The plan parameter {@code name} this lowering binds ({@link #bindPlanParam}); refused by name where it binds
+     *  none (invariant 4). */
+    SqlExpr boundPlanParam(String name) {
+        SqlExpr bound = letBindings.get(name);
+        if (!(bound instanceof SqlExpr.PlanParam)) {
+            throw new IllegalStateException("the plan parameter '" + name + "' is not bound by this statement's"
+                    + " lowering (bindPlanParam)");
+        }
+        return bound;
     }
 
     public Lowerer bindPlanParam(SqlExpr.PlanParam proto) {
@@ -461,30 +828,45 @@ public final class Lowerer {
      */
     public SqlQuery lower(List<TypedSpec> body) {
         com.legend.base.RunScope.planning("lower a spec");
+        // a comparison of two whole sides as the body's answer: the planner's statement for it (wholeAnswer)
+        SqlQuery whole = wholeAnswer(body);
+        if (whole != null) {
+            return whole;
+        }
         if (cellGrids == null) {
             cellGrids = cellGrids(body);   // before the lets are lowered (withQueryLets)
         }
         TypedSpec root = withQueryLets(body);
         SqlQuery q;
-        if (sharing == null && shareRelations && !engineText) {
-            // a relation read more than once, written once (SharedRelations): the statement's own names are its
-            // query lets and plan parameters, which its head reads as every part of it does
-            SharedRelations.Frame frame =
-                    new SharedRelations.Frame(SharedRelations.of(root, new java.util.HashSet<>(letBindings.keySet())));
-            sharing = frame;
-            try {
-                SqlQuery reads = lower(root);   // first: the reads write the expressions
-                q = SqlWith.prepend(List.copyOf(frame.written), reads);
-            } finally {
-                sharing = null;
-            }
+        if (sharing == null && shareRelations) {
+            // a relation read more than once, written once (SharedRelations; J23)
+            q = sharedLower(root);
         } else {
             q = lower(root);
         }
         // J-tail: demand-driven subselect column pruning (engine parity —
         // isolated composites enumerate only consumed columns)
+        if (scalarRootShape(root)) {
+            // P1a (E3, ruled 2026-11-12): what the root's FROM-less select writes more than once, computed once
+            // under it (LetBinding); the query as it was where nothing repeats
+            q = LetBinding.bindRepeats(q);
+        }
         // a count of rows a declared key makes one is 1 (KeyedCounts: the time model's D2), then the unread pruned
-        return SubselectPrune.prune(engineText ? q : KeyedCounts.fold(q, tableKeys), !engineText);
+        return SubselectPrune.prune(KeyedCounts.fold(q, tableKeys), true);
+    }
+
+    /** {@code root} lowered with each relation it reads more than once written once (SharedRelations): the statement's
+     *  own names are its query lets and plan parameters, which its head reads as every part of it does. */
+    private SqlQuery sharedLower(TypedSpec root) {
+        SharedRelations.Frame frame =
+                new SharedRelations.Frame(SharedRelations.of(root, new java.util.HashSet<>(letBindings.keySet())));
+        sharing = frame;
+        try {
+            SqlQuery reads = lower(root);   // first: the reads write the expressions
+            return SqlWith.prepend(List.copyOf(frame.written), reads);
+        } finally {
+            sharing = null;
+        }
     }
 
     /**
@@ -539,7 +921,8 @@ public final class Lowerer {
     /** The rows a write or a merge writes: {@code source} lowered, each of its columns one of {@code t}'s (the checker
      *  types them so, by name: WriteChecker). */
     private SqlQuery writtenRows(TypedSpec source, TypedTableReference t, String op) {
-        SqlQuery rows = namedColumns(SubselectPrune.prune(lower(source), !engineText));
+        SqlQuery lowered = lower(source);
+        SqlQuery rows = namedColumns(SubselectPrune.prune(lowered, true));
         java.util.Set<String> declared = new java.util.LinkedHashSet<>();
         java.util.Objects.requireNonNull(Type.schemaView(t.info().type()), "a store table's type is a relation")
                 .columns().forEach(c -> declared.add(c.name()));
@@ -575,7 +958,7 @@ public final class Lowerer {
     /** A lambda over the table's row ({@code scan}, the table read under one alias) as one expression over that alias:
      *  a delete's or an update's predicate, an update's value. A read the row cannot resolve is the checker's miss. */
     private SqlExpr overRow(SqlSelect scan, TypedLambda lambda, String op, String what) {
-        return switch (tryPredicate(scan, lambda)) {
+        return switch (tryPredicate(scan, lambda, true)) {
             case Resolution.Resolved r -> r.expr();
             case Resolution.Unfoldable u -> throw new IllegalStateException(op + ": " + what + " reads '"
                     + u.column() + "', which the table's row does not hold");
@@ -705,6 +1088,17 @@ public final class Lowerer {
         return com.legend.compiler.spec.typed.TypedSubst.renameBinders(body.get(body.size() - 1), reserved, queryScope);
     }
 
+    /** Whether {@code spec} lowers through the scalar root ({@link #lower(TypedSpec)}'s last arm): not a graph, a
+     *  concatenation, a relation, or a map over a relation's rows. */
+    private static boolean scalarRootShape(TypedSpec spec) {
+        if (spec instanceof TypedFrom from) {
+            return scalarRootShape(from.source());
+        }
+        return !(spec instanceof TypedSerializeGraph) && !(spec instanceof TypedConcatenate)
+                && !(Type.schemaView(spec.info().type()) instanceof Type.RelationType)
+                && !(spec instanceof TypedMap m && CollectionRelations.rowSource(m.source()));
+    }
+
     /** The value of the plan parameter {@code name} (bound by {@link #bindPlanParam}), of {@code type}, as the query
      *  whose value it is: a query that reads the parameter alone (a write plan's count, which the plan binds after
      *  its write runs, docs/WRITES_DESIGN_2026_10_18.md §8, leg 7). */
@@ -736,18 +1130,16 @@ public final class Lowerer {
         // The resolved GRAPH envelope keeps its CLASS-typed info (the
         // result-shape contract) but lowers as a relation.
         if (spec instanceof TypedSerializeGraph g) {
-            // the value of an engine execute(...) (the splice's mark): the
-            // engine JsonBuilder's cardinality rule, exactly one object bare
-            // and zero or several as the array -- the scalar position's fold
-            // (SnapshotEnvelope). COMPATIBILITY ONLY (the user, 2026-11-03:
-            // "the right clean thing in lite, the backward-compatible thing
-            // in compatibility mode"): lite's own root stays the array, and
-            // the streaming root (one object per row) never folds
-            if (g.engineExecuteCardinality() && !streamingGraphRoot) {
-                return conformJsonEgress(SnapshotEnvelope.fold(
-                        serializeGraph(g.asArrayWrapped(), false)));
-            }
+            // lite's own root on every door, the array where the graph is many (the user, 2026-11-03: "the right clean
+            // thing in lite, the backward-compatible thing in compatibility mode"). An engine execute(...)'s values (the
+            // splice's mark) was the plan style's form until census C12c, 2026-12-03 (the audit's J3,
+            // 2026-11-17: legend-engine's JsonBuilder fold written in SQL at the edge): that fold is a format, printed in
+            // Java at the edge where a test's assert reads the values (the print rule; compat.PrintedSides)
             return conformJsonEgress(serializeGraph(g, streamingGraphRoot));
+        }
+        // Pure's whole Result of an execute(...) (piece 2(b), decision 2): one JSON object the database builds
+        if (spec instanceof com.legend.compiler.spec.typed.TypedResultValue rv) {
+            return JsonEmission.resultValue(this, rv);
         }
         // A terminal concatenate is a BARE set operation — no wrapping SELECT *.
         if (spec instanceof TypedConcatenate c) {
@@ -832,7 +1224,11 @@ public final class Lowerer {
         // the root's SQL type, computed ONCE: the stamp test and the label
         // below both read it (it unfolded a class root's whole nested
         // struct twice, once only to compare it with JSON)
-        SqlType rootType = sqlTypeOf(spec.info().type());
+        // (a container holding an object written in the query: its layout is its expression's, never a declared
+        // class's -- a class has none until an object of it is lowered)
+        SqlType rootType = EqForm.containerHoldingAnObject(spec)
+                && e.type() instanceof com.legend.sql.TypeFact.Typed stated ? stated.type()
+                : sqlTypeOf(spec.info().type());
         if (declaredEgress && e.type() instanceof com.legend.sql.TypeFact.Typed full
                 && !full.type().equals(MixedEncoding.declaredType(full.type()))) {
             e = MixedEncoding.declaredOnly(e);
@@ -843,7 +1239,8 @@ public final class Lowerer {
         // truthfully -- the TREE carries the carrier through element-preserving ops (the stored type IS the
         // authority, the judge is gone from this site)
         com.legend.sql.TypeFact rootJudge = e.type();
-        if (anyStamp && !Stamps.isMany(spec)
+        // (a tagged value -- a mixed selection's winner -- is projected as its tag and slots below, never boxed: O2's D2)
+        if (anyStamp && !Stamps.isMany(spec) && !(e instanceof SqlExpr.Tagged)
                 && rootJudge instanceof com.legend.sql.TypeFact.Typed t
                 && t.type() != SqlType.Scalar.JSON) {
             e = SqlExpr.Call.of(SqlFn.TO_VARIANT, e);
@@ -902,7 +1299,7 @@ public final class Lowerer {
                     && bt.type() != SqlType.Scalar.JSON) {
                 e = PureSql.asList(e, false);
             }
-            e = SqlExpr.Call.of(SqlFn.UNNEST, new SqlExpr.CompactList(e));
+            e = SqlExpr.Call.of(SqlFn.UNNEST, e instanceof SqlExpr.CompactList ? e : new SqlExpr.CompactList(e));
         }
         return new SqlSelect(
                 List.of(new SqlSelect.Projection(e, "value",
@@ -946,7 +1343,7 @@ public final class Lowerer {
         // the tag column is TYPED as the tagged carrier by a cast every dialect writes as the identity (the slot is
         // the wire, SqlTyping.reconcileSlot: a label rides on the expression's own type, as LITERAL's does)
         SqlType.Tagged carrier = new SqlType.Tagged(slots);
-        out.add(new SqlSelect.Projection(new SqlExpr.Cast(new SqlExpr.Case(index, null), carrier), "value",
+        out.add(new SqlSelect.Projection(new SqlExpr.Cast(new SqlExpr.Case(index, null, SqlExpr.Reason.CARRIER), carrier, SqlExpr.Reason.CARRIER), "value",
                 new OutputCol("value", carrier, PureSql.nullable(spec.info().multiplicity()))));
         for (int i = 0; i < slots.size(); i++) {
             List<SqlExpr.Case.When> whens = new ArrayList<>();
@@ -957,10 +1354,10 @@ public final class Lowerer {
                 SqlType own = owns.get(k);
                 SqlExpr read = SqlExpr.Column.of(inner, "__c" + k, own, true, OutputCol.Origin.DERIVED);
                 whens.add(new SqlExpr.Case.When(SqlExpr.Call.of(SqlFn.EQUAL, tag, new SqlExpr.IntLit(k + 1)),
-                        own.equals(slots.get(i).type()) ? read : new SqlExpr.Cast(read, slots.get(i).type())));
+                        own.equals(slots.get(i).type()) ? read : new SqlExpr.Cast(read, slots.get(i).type(), SqlExpr.Reason.CARRIER)));
             }
             String name = SqlType.Tagged.slotColumn("value", i);
-            out.add(new SqlSelect.Projection(new SqlExpr.Case(whens, null), name,
+            out.add(new SqlSelect.Projection(new SqlExpr.Case(whens, null, SqlExpr.Reason.CARRIER), name,
                     new OutputCol(name, slots.get(i).type(), true)));
         }
         return new SqlSelect(out, false, new SqlSource.Subselect(once, inner, null), null, List.of(), null, null,
@@ -1127,7 +1524,7 @@ public final class Lowerer {
                                 n.value().longValue(), one),
                         new TypedCInteger(
                                 n.value().longValue() + 1, one),
-                        pc.args().get(0).info()));
+                        pc.args().get(0).info(), TypedSlice.OF_A_RELATION));
             }
             if ((fqn.equals("meta::pure::functions::collection::first")
                     || fqn.equals("meta::pure::functions::collection::head"))
@@ -1148,13 +1545,9 @@ public final class Lowerer {
             case TypedTableReference t -> tableRead(t);
 
             case TypedTds tds -> tdsLiteral(tds);
-            // a VIEW at relation position: the engine plans it as an inline
-            // derived table aliased by the view (ViewSelectSQLQuery —
-            // personview_0, its root table "root" inside); the product
-            // render is lean — the body lowers flat, a name is not a nesting
-            case TypedViewRelation v -> engineText
-                    ? SqlSelect.starOf(new SqlSource.Subselect(relation(v.body()), nextAlias(), v.view()))
-                    : relation(v.body());
+            // a VIEW at relation position: its body lowered flat, a name is not a nesting (the audit's K5, 2026-11-17;
+            // the two-form LoweringForms#view, identical in both forms, deleted by the edition's E0c, 2026-11-25)
+            case TypedViewRelation v -> relation(v.body());
 
             case com.legend.compiler.spec.typed.TypedRawSqlRelation raw -> rawGrid(unswapped(raw, "a raw SQL relation"));
             case com.legend.compiler.spec.typed.TypedCatalogGrid g -> catalogGrid(unswapped(g, "a catalog grid"));
@@ -1250,7 +1643,7 @@ public final class Lowerer {
                             this::sqlTypeOf);
 
             case TypedProject p -> project(relation(p.source()),
-                    p.columns(), p.info(), p.wireForm());
+                    p.columns(), p.info());
 
             case TypedConcatenate c -> SqlSelect.starOf(
                     new SqlSource.Subselect(union(c), nextAlias(), null));
@@ -1384,17 +1777,11 @@ public final class Lowerer {
             // constant key is an expression only where it is typed (Postgres,
             // ConstantKeysAsExpressions), and the type is the plan's own
             keys.add(key instanceof SqlExpr.NullLit
-                    ? new SqlExpr.Cast(key, Fold.named(contract, k.column()).type())
+                    ? new SqlExpr.Cast(key, Fold.named(contract, k.column()).type(), SqlExpr.Reason.DECLARED)
                     : key);
-            // a self-aliased key drops the alias (view-frame goldens) —
-            // EXCEPT reads of a union frame's outputs, which keep it
-            // ("unionalias_0"."lastName" as "lastName")
-            boolean unionRead = base.from() instanceof SqlSource.Subselect sub
-                    && "unionAlias".equals(sub.frameName())
-                    && e instanceof SqlExpr.Column uc
-                    && sub.alias().equals(uc.table());
+            // a self-aliased key drops the alias (view-frame goldens)
             ps.add(new SqlSelect.Projection(e,
-                    !unionRead && e instanceof SqlExpr.Column c
+                    e instanceof SqlExpr.Column c
                             && c.name().equals(k.column()) ? null : k.column(),
                     Fold.named(contract, k.column())));
         }
@@ -1429,7 +1816,7 @@ public final class Lowerer {
      * at the STATEMENT egress where the contract says String. A
      * synth-conformance cast: execution SQL spells the database's own
      * JSON&rarr;text serialization (probed byte-identical on 1.5.0,
-     * empty case included), engine TEXT elides it (the conform()
+     * empty case included), engine TEXT elides it (the CONFORM reason
      * suppression). Identity on non-JSON results. */
     private static SqlSelect conformJsonEgress(SqlSelect s) {
         if (s.projections().size() != 1) {
@@ -1442,7 +1829,7 @@ public final class Lowerer {
         }
         return s.withProjections(
                 List.of(new SqlSelect.Projection(new SqlExpr.Cast(
-                        p.expr(), SqlType.Scalar.VARCHAR, true),
+                        p.expr(), SqlType.Scalar.VARCHAR, SqlExpr.Reason.CONFORM),
                         p.outputName(), p.out())));
     }
 
@@ -1532,7 +1919,7 @@ public final class Lowerer {
                 whens.add(new SqlExpr.Case.When(member,
                         new SqlExpr.JsonObject(pkv)));
             }
-            obj = new SqlExpr.Case(whens, obj);
+            obj = new SqlExpr.Case(whens, obj, SqlExpr.Reason.CARRIER);
         }
         // CHECKED envelope: {defects: [...], value: obj} — extracted rule
         if (g.checkedConstraints() != null) {
@@ -1540,7 +1927,12 @@ public final class Lowerer {
                     cc -> envelopeScalar(cc, fr[0], "checked constraint"), hoists);
         }
         if (g.objectRefPrefix() != null) {   // ASOR {objectReference, value}
-            obj = SnapshotEnvelope.asorWrap(g, obj,
+            String connection = objectReferenceConnection == null ? null : objectReferenceConnection.get();
+            if (connection == null) {
+                throw new IllegalStateException("an object reference names the connection its door hands the planner"
+                        + " (PlanEnv.configure, or withObjectReferenceConnection): this Lowerer was handed none");
+            }
+            obj = SnapshotEnvelope.asorWrap(g, connection, obj,
                     k -> envelopeScalar(k, fr[0], "objectReference pk"));
         }
         SqlSelect envelope = fr[0];
@@ -1928,9 +2320,9 @@ public final class Lowerer {
         }
         // ORDER: an un-ordered group concat has NO order in pure; the
         // product emits none (user ruling 2026-09-20: product SQL carries no
-        // ordering it did not ask for). The engine's H2 insertion order the
-        // corpus goldens captured is the TEST LANE's to reproduce
-        // (StableScanOrder, switched on by the corpus runner only).
+        // ordering it did not ask for). A corpus golden that captured H2's
+        // insertion order is no one's to reproduce (the test lane's imitation
+        // went 2026-11-30, step 8's part B's B9, carried by step 9: register row S446).
         // joinStrings(prefix, sep, suffix): STRING_AGG takes only the
         // separator — prefix/suffix concatenate AROUND the aggregate.
         if (fn == SqlAgg.Fn.STRING_AGG && extra.size() == 3) {
@@ -1963,7 +2355,7 @@ public final class Lowerer {
         // pure percentile RENDERS AS FLOAT (engine golden 12.0, not 12) —
         // the discrete quantile keeps the input's integer type, so cast
         return fn == SqlAgg.Fn.QUANTILE_DISC
-                ? new SqlExpr.Cast(red, SqlType.Scalar.DOUBLE) : red;
+                ? new SqlExpr.Cast(red, SqlType.Scalar.DOUBLE, SqlExpr.Reason.OPERATOR) : red;
     }
 
     /**
@@ -1975,7 +2367,7 @@ public final class Lowerer {
     private SqlSelect extend(SqlSelect src, List<TypedFuncCol> columns,
                              ExprType info) {
         SqlSelect base = Fold.extendFolds(src) ? src : extendOver(src);
-        return computedColumns(base, columns, info, true, false);
+        return computedColumns(base, columns, info, true);
     }
 
     /** The select an extend that does not fold computes its columns in: {@code src} isolated. Over a truncated
@@ -1994,26 +2386,23 @@ public final class Lowerer {
         return Sorts.keepsOrder(src) ? Sorts.isolateOrdered(this, src) : src;
     }
 
-    /** project(~cols): the computed columns REPLACE the projection list.
-     * {@code wireForm} — the flat class form's engine-wire provenance
-     * (TypedProject.wireForm): conformance casts are suppressed there. */
+    /** project(~cols): the computed columns REPLACE the projection list. */
     private SqlSelect project(SqlSelect src, List<TypedFuncCol> columns,
-                              ExprType info, boolean wireForm) {
+                              ExprType info) {
         SqlSelect base = Fold.projectionFolds(src) ? src : isolate(src);
-        return computedColumns(base, columns, info, false, wireForm);
+        return computedColumns(base, columns, info, false);
     }
 
     /** Lower computed columns over {@code base}: one attempt, isolate ONCE on
      * an unfoldable ref, then loud (isolation is idempotent for resolution). */
     private SqlSelect computedColumns(SqlSelect base, List<TypedFuncCol> columns,
                                       ExprType info,
-                                      boolean keepExisting,
-                                      boolean wireForm) {
+                                      boolean keepExisting) {
         String[] miss = new String[2];
         SqlSelect a1 = tryComputedColumns(base, columns, info, keepExisting,
-                wireForm, miss);
+                miss);
         SqlSelect a2 = a1 != null ? a1 : tryComputedColumns(isolate(base),
-                columns, info, keepExisting, wireForm, miss);
+                columns, info, keepExisting, miss);
         if (a2 != null) {
             return a2;
         }
@@ -2028,7 +2417,7 @@ public final class Lowerer {
     private @com.legend.base.Nullable SqlSelect tryComputedColumns(SqlSelect base, List<TypedFuncCol> columns,
                                          ExprType info,
                                          boolean keepExisting,
-                                         boolean wireForm, String[] miss) {
+                                         String[] miss) {
         // E2 (JAVA_EVICTION_PLAN): a TO-MANY scalar funcCol EXPLODES ROWS
         // IN SQL — the engine's scalar-stream rule (one row per element,
         // row-major; an EMPTY stream keeps one parent row with a NULL
@@ -2141,7 +2530,7 @@ public final class Lowerer {
         boolean prevVerbatim = verbatimEquality;
         verbatimEquality = verbatimEquality || f.stamp() == TypedFilter.Stamp.CORRELATION;
         try {
-        if (tryPredicate(src, f.predicate()) instanceof Resolution.Resolved r) {
+        if (tryPredicate(src, f.predicate(), true) instanceof Resolution.Resolved r) {
             predicate = r.expr();
         } else if (src.groupBy().isEmpty()) {
             // Window-aware path: refs to window-column aliases substitute the
@@ -2154,7 +2543,7 @@ public final class Lowerer {
         }
         if (predicate == null) {
             src = isolate(src);
-            predicate = predicateOrThrow(src, f.predicate(), "filter");
+            predicate = predicateOrThrow(src, f.predicate(), "filter", true);
         }
         } finally {
             verbatimEquality = prevVerbatim;
@@ -2162,17 +2551,14 @@ public final class Lowerer {
         Fold.FilterSlot slot = Fold.filterSlot(src, windowRef);
         if (slot == Fold.FilterSlot.ISOLATE) {
             src = isolate(src);
-            predicate = predicateOrThrow(src, f.predicate(), "filter");
+            predicate = predicateOrThrow(src, f.predicate(), "filter", true);
             slot = Fold.filterSlot(src, false);
         }
         return switch (slot) {
             case WHERE -> {
-                SqlSelect m = src.withWhere(
-                        mergeWhere(src.where(), predicate, f.stamp()));
-                yield engineExistsJoinForm
-                        ? ExistsJoinForm.rewrite(m, this::nextAlias,
-                                whereZones::get)
-                        : m;
+                // the EXISTS as lowered at every door (S367, amended 2026-12-02: legend-engine's join to the distinct
+                // keys is written nowhere, L2)
+                yield src.withWhere(mergeWhere(src.where(), predicate));
             }
             case HAVING -> src.withHaving(src.having() == null ? predicate
                     : Fold.mergeAnd(src.having(), predicate));
@@ -2241,13 +2627,13 @@ public final class Lowerer {
                     wrapped.add(arg instanceof TypedCollection run
                             ? listLiteral(run, x -> around(x, reducer, inner)) : around(arg, reducer, inner));
                 }
-                yield NullSemantics.verbatim(verbatimEquality || legacyNullUnsafeEquals,
-                        Scalars.lower(nc, wrapped, features, implementations));
+                yield written(nc, wrapped);
             }
             default -> throw new IllegalStateException("a reducer under " + e.getClass().getSimpleName()
                     + " in an aggregate's reduce has no lowering");
         };
     }
+
 
     /** A reduce body of SEVERAL REDUCERS under a condition: each reducer of the reduce's collection lowers as the
      *  aggregate it is (one reducer's agg column, {@link #aggValue}), the condition, its arms and the arithmetic around
@@ -2261,7 +2647,8 @@ public final class Lowerer {
             case TypedIf i -> {
                 TypedSpec thenB = PureSql.thunkBody(i.thenBranch());
                 TypedSpec elseB = i.elseBranch().map(PureSql::thunkBody).orElse(null);
-                yield MixedEncoding.lubCase(i.info().type(), thenB, elseB, overReducers(base, a, i.condition()),
+                yield MixedEncoding.lubCase(i.info().type(), thenB, elseB,
+                        asCondition(i.condition(), () -> overReducers(base, a, i.condition())),
                         overReducers(base, a, thenB), elseB == null ? new SqlExpr.NullLit() : overReducers(base, a, elseB));
             }
             case TypedNativeCall c -> {
@@ -2270,7 +2657,7 @@ public final class Lowerer {
                     args.add(arg instanceof TypedCollection run && !run.elements().isEmpty()
                             ? listLiteral(run, x -> overReducers(base, a, x)) : overReducers(base, a, arg));
                 }
-                yield NullSemantics.verbatim(verbatimEquality || legacyNullUnsafeEquals, Scalars.lower(c, args, features, implementations));
+                yield written(c, args);
             }
             default -> scalar(e, noScope());
         };
@@ -2283,23 +2670,18 @@ public final class Lowerer {
         return new SqlExpr.ArrayLit(c.elements().stream().map(element).toList());
     }
 
-    /** whereExpr identity -> its {@link WhereMerge.Zones} split — written
-     * whenever a resolver-stamped filter folds, consumed as later filters
-     * fold onto the same WHERE (see {@link WhereMerge}). */
-    private final java.util.IdentityHashMap<SqlExpr, WhereMerge.Zones>
-            whereZones = new java.util.IdentityHashMap<>();
-
-    private SqlExpr mergeWhere(@com.legend.base.Nullable SqlExpr existing,
-            SqlExpr predicate,
-            com.legend.compiler.spec.typed.TypedFilter.Stamp stamp) {
-        return WhereMerge.merge(whereZones, existing, predicate, stamp);
+    /** A statement's WHERE with {@code predicate} appended: conjunct order is no answer's. (The style's merge until
+     *  2026-12-02, L10's zones: legend-engine's form ordered the conjuncts by zone to write legend-engine's SQL shape --
+     *  deleted, the one-edition program's L2, census C12f.) */
+    private static SqlExpr mergeWhere(@com.legend.base.Nullable SqlExpr existing, SqlExpr predicate) {
+        return existing == null ? predicate : Fold.mergeAnd(existing, predicate);
     }
 
     /** The isolate-terminal boundary: the select was JUST isolated, so an
      * unfoldable ref can never become foldable — LOUD, never a dropped
      * predicate (the ONE retry contract, shared by filter and whereLambda). */
-    private SqlExpr predicateOrThrow(SqlSelect isolated, TypedLambda lambda, String op) {
-        return switch (tryPredicate(isolated, lambda)) {
+    private SqlExpr predicateOrThrow(SqlSelect isolated, TypedLambda lambda, String op, boolean positive) {
+        return switch (tryPredicate(isolated, lambda, positive)) {
             case Resolution.Resolved r -> r.expr();
             // IQ island, 2026-10-15 (the corpus lane): a miss of an ENCLOSING row's read (its column computed over its
             // row set, a window's, which no scope may write in place) is the enclosing boundary's to cure: it isolates
@@ -2313,7 +2695,7 @@ public final class Lowerer {
         };
     }
 
-    private Resolution tryPredicate(SqlSelect select, TypedLambda lambda) {
+    private Resolution tryPredicate(SqlSelect select, TypedLambda lambda, boolean positive) {
         String ownVar = lambda.parameters().get(0);
         // post-aggregation: ONLY the lambda's own row reads are the grouped
         // select's projections; a read of any OTHER variable (a correlated
@@ -2329,7 +2711,7 @@ public final class Lowerer {
                     }
                     return projectionExprOrThrow(select, name);
                 };
-        return attempt(() -> scalar(LambdaBinding.last(lambda), columns));
+        return attempt(() -> predicate(LambdaBinding.last(lambda), positive, columns));
     }
 
     private record WindowPredicate(SqlExpr expr, boolean sawWindow) {
@@ -2339,7 +2721,8 @@ public final class Lowerer {
     private @com.legend.base.Nullable WindowPredicate tryWindowPredicate(SqlSelect select, TypedLambda lambda) {
         var saw = new AtomicBoolean();
         String own = lambda.parameters().isEmpty() ? null : lambda.parameters().get(0);
-        return switch (attempt(() -> scalar(LambdaBinding.last(lambda), (v, name) -> {
+        TypedSpec test = LambdaBinding.last(lambda);
+        return switch (attempt(() -> asCondition(test, () -> scalar(test, (v, name) -> {
             if (v != null && own != null && !v.equals(own)) {
                 // IQ island, 2026-10-15 (the corpus lane's judged runs: sede-18206): only the lambda's own row reads
                 // this select's projections; an enclosing row's read here (a correlated subquery's filter, $r.rn
@@ -2353,7 +2736,7 @@ public final class Lowerer {
                 saw.set(true);
             }
             return resolved;
-        }))) {
+        })))) {
             case Resolution.Resolved r -> new WindowPredicate(r.expr(), saw.get());
             case Resolution.Unfoldable u -> null;
         };
@@ -2483,8 +2866,8 @@ public final class Lowerer {
      * {@link #attempt} (the ONE catch site).
      */
     /** AN ISOLATION WALL (C5-J item 4, 2026-11-15: named, until then an IllegalStateException, so that a caller that
-     *  means this condition catches it alone, G7 -- the test road's plan rows, {@code planner.PlanAllocations
-     *  .registerPlanRows}): a reference the lowering cannot resolve even after isolating its select -- a computed
+     *  means this condition catches it alone, G7 -- the test road's plan rows, whose catch went with them, build 3 of
+     *  the one-edition program, 2026-12-04): a reference the lowering cannot resolve even after isolating its select -- a computed
      *  column a filter, an extend or project, a group, a select, a rename, a sort ({@code Sorts}, the C5-J audit's
      *  nit) or a relation cast reads, or a join condition's variable that neither side nor an enclosing row holds. Its
      *  message is the wall's, unchanged. */
@@ -2543,10 +2926,10 @@ public final class Lowerer {
                                      ExprType info) {
         List<OutputCol> contract = outputsOf(info);
         List<SqlSelect.Projection> ps = Fold.tryProjectAll(base, columns,
-                contract);
+                contract, null);
         if (ps == null) {
             base = isolate(base);
-            ps = Fold.tryProjectAll(base, columns, contract);
+            ps = Fold.tryProjectAll(base, columns, contract, null);
             if (ps == null) {
                 throw new IsolationWall("select/distinct columns " + columns
                         + " cannot all be resolved even after isolation");
@@ -2564,7 +2947,7 @@ public final class Lowerer {
 
     private SqlSelect distinct(TypedDistinct d) {
         // TDS union (the Typer's distinct-over-concatenation desugar):
-        // the engine form — subselect(A union B) named by the unionAlias
+        // the engine form — subselect(A union B) named by the style's union frame
         // frame, plain outer re-projection of the output columns (SQL
         // UNION dedups; never a distinct wrapper)
         // whole-row iff columns cover the SOURCE schema (output row is narrowed)
@@ -2575,7 +2958,7 @@ public final class Lowerer {
             SqlUnion u = union(tc);
             SqlUnion dedup = new SqlUnion(u.branches(), false, u.outputs());
             SqlSource.Subselect sub = new SqlSource.Subselect(
-                    dedup, nextAlias(), "unionAlias");
+                    dedup, nextAlias(), null);
             List<SqlSelect.Projection> projs = new ArrayList<>();
             for (Type.Column c : (Type.requireRelationSchema(d.info().type()))
                     .columns()) {
@@ -2607,6 +2990,10 @@ public final class Lowerer {
         // reads the original TDS aliases); an already-framed source
         // absorbs chained renames; a BARE SCAN renames in place (the
         // relation-channel flat pin — nothing projected to frame)
+        // a rename of a PROJECTED source is framed (its computed projections read once through the frame, never
+        // inlined again: ScaleCostsDuckDbTest's doubling chain stays linear; L10, 2026-11-18, measured -- the product's
+        // rule, as legend-engine's SQL frames it too); an already-framed source absorbs chained renames; a bare scan
+        // renames in place
         SqlSelect base = Fold.projectionFolds(src)
                 && (src.from() instanceof SqlSource.Subselect
                         || src.projections().isEmpty())
@@ -2832,6 +3219,8 @@ public final class Lowerer {
                         throw new IllegalStateException("a TDS cell is the plan parameter '" + parameter + "', which"
                                 + " the statement's lowering does not bind (bindPlanParam)");
                     }
+                    // an execution's id (legend-engine's words around a read of it are its edition's, the type-checker's:
+                    // C05, 2026-12-03; the plan style's trace cell until then)
                     cells.add(bound);
                     continue;
                 }
@@ -2914,17 +3303,10 @@ public final class Lowerer {
                                 .map(SqlSelect.Projection::alias).toList());
             }
         } else {
-            // a UNION-FRAMED operand keeps its frame identity through
-            // join isolation (engine: joins against a union wrap it as
-            // another unionAlias frame)
-            left = unionFramed(leftSel)
-                    ? new SqlSource.Subselect(leftSel, nextAlias(),
-                            "unionAlias")
-                    : asLeftJoinSide(leftSel);
+            left = asLeftJoinSide(leftSel);
         }
         SqlSelect rightSel = relation(j.right());
-        SqlSource right = asRightSide(rightSel,
-                unionFramed(rightSel) ? "unionAlias" : j.frameName());
+        SqlSource right = asRightSide(rightSel, j.frameName());
         // a USER join lambda's ON keeps pure's null-safe equality (testJoinOnNullKey);
         // a RESOLVER-SYNTHESIZED join is the mapping's definition — plain '=' (slotDemandJoins)
         SqlExpr on;
@@ -2948,28 +3330,7 @@ public final class Lowerer {
         };
         SqlSelect out = joined(new SqlSource.Join(left, right, kind, on),
                 j.prefix(), j.right(), j.info(), leftCarry);
-        // a join CONTAINING a union frame isolates as one more union
-        // frame: select * from (lhs join rhs on ...) as "unionalias_N"
-        // — downstream ops read the wrapper's outputs (engine model)
-        if (unionSide(left) || unionSide(right)) {
-            // §E3 M-N2: the wrapper INHERITS the joined frame's outputs
-            // (pad-weakened) — starOf reads them straight off the
-            // Subselect; re-asserting outputsOf(info) here would
-            // re-echo the kind-blind contract (the SqlUnion ctor lesson)
-            return SqlSelect.starOf(new SqlSource.Subselect(out, nextAlias(),
-                    "unionAlias"));
-        }
         return out;
-    }
-
-    private static boolean unionFramed(SqlSelect s) {
-        return s.from() instanceof SqlSource.Subselect sub
-                && "unionAlias".equals(sub.frameName());
-    }
-
-    private static boolean unionSide(SqlSource s) {
-        return s instanceof SqlSource.Subselect sub
-                && "unionAlias".equals(sub.frameName());
     }
 
     /** asOfJoin: DuckDB ASOF LEFT JOIN; ON = optional keys AND the match inequality. */
@@ -3232,7 +3593,8 @@ public final class Lowerer {
         String leftVar = lambda.parameters().get(0);
         String rightVar = lambda.parameters().size() > 1 ? lambda.parameters().get(1) : null;
         var outers = List.copyOf(enclosing);
-        return scalar(LambdaBinding.last(lambda), (var, prop) -> {
+        TypedSpec on = LambdaBinding.last(lambda);
+        return asCondition(on, () -> scalar(on, (var, prop) -> {
             if (var != null && !var.equals(leftVar) && !var.equals(rightVar)) {
                 // neither side's row: an ENCLOSING row (a correlated
                 // subquery's join) — never a same-named column of a side
@@ -3272,7 +3634,7 @@ public final class Lowerer {
                         + " side [side=" + Fold.describeSource(side) + "]");
             }
             return c;
-        });
+        }));
     }
 
     // ==================================================================
@@ -3473,7 +3835,7 @@ public final class Lowerer {
             case TypedNativeCall call -> {
                 List<SqlExpr> args = call.args().stream()
                         .map(a -> windowScalar(a, base, over)).toList();
-                return NullSemantics.verbatim(verbatimEquality || legacyNullUnsafeEquals, Scalars.lower(call, args, features, implementations));
+                return written(call, args);
             }
             // The EMPTY collection is no run: none, the scalar rule's NULL (2026-10-26: an if's |[] arm in a window
             // column, the DataCube library's returns, had been an empty array, which a CASE beside a number refuses)
@@ -3502,10 +3864,10 @@ public final class Lowerer {
             case TypedIf i -> {
                 return new SqlExpr.Case(
                         List.of(new SqlExpr.Case.When(
-                                windowScalar(i.condition(), base, over),
+                                asCondition(i.condition(), () -> windowScalar(i.condition(), base, over)),
                                 windowScalar(PureSql.thunkBody(i.thenBranch()), base, over))),
                         i.elseBranch().map(e -> windowScalar(PureSql.thunkBody(e), base, over))
-                                .orElse(new SqlExpr.NullLit()));
+                                .orElse(new SqlExpr.NullLit()), SqlExpr.Reason.USER);
             }
             default -> {
                 return scalar(body, (v, name) -> resolveOrThrow(base, name));
@@ -3525,7 +3887,7 @@ public final class Lowerer {
             List<SqlExpr.Case.When> whens = new ArrayList<>(c.whens().size() + inner.whens().size());
             whens.addAll(c.whens());
             whens.addAll(inner.whens());
-            return new SqlExpr.Case(whens, inner.otherwise());
+            return new SqlExpr.Case(whens, inner.otherwise(), c.reason());
         }
         return e;
     }
@@ -3538,7 +3900,9 @@ public final class Lowerer {
     private static TypedSpec refusingFail(TypedSpec spec) {
         if (spec instanceof TypedNativeCall nc
                 && com.legend.builtin.Pure.AT_ASSERTS_FAIL.contains(nc.callee().id())) {
-            String message = !nc.args().isEmpty() && nc.args().get(0) instanceof TypedCString m ? m.value() : "fail";
+            // fail() with no message is its condition's failure (item 3's S6)
+            String message = nc.args().isEmpty() ? com.legend.error.ErrorKind.ASSERT_TRUE.sentence(List.of())
+                    : nc.args().get(0) instanceof TypedCString m ? m.value() : "fail";
             throw new com.legend.error.ModelException(com.legend.error.LegendCompileException.Phase.TYPE, message);
         }
         if (spec instanceof com.legend.compiler.spec.typed.TypedIf ti) {
@@ -3596,14 +3960,222 @@ public final class Lowerer {
         return MixedEncoding.slotCarrier(lowered, Stamps.isMany(value), valueType, sqlTypeOf(c.type()), () -> "_slot" + aliasCounter++);
     }
 
+    /**
+     * A CONDITION OVER NAMED VALUES, lowered as any expression is (the equality program's first slice, 2026-11-26):
+     * each name of {@code bound} stands for the SQL expression that holds its value -- a column of the statement the
+     * caller composes -- as a lambda's parameter stands for its row's column. An assert planned as the Pure condition
+     * it means reads its sides this way: each side's value is computed once and bound to a column, and the condition
+     * and the failure's record both read that column. A name outside {@code bound} is refused: the condition reads its
+     * sides alone.
+     */
+    public SqlExpr over(TypedSpec condition, java.util.Map<String, SqlExpr> bound) {
+        return scalar(condition, (var, property) -> {
+            SqlExpr value = property == null && var != null ? bound.get(var) : null;
+            if (value == null) {
+                throw new IllegalStateException("a condition over bound values reads $" + var
+                        + (property == null ? "" : "." + property) + ", which is none of "
+                        + new java.util.TreeSet<>(bound.keySet()));
+            }
+            return value;
+        });
+    }
+
+    /** Sides bound once ({@link #overSides}): a typed node met here is written as the value it is bound to, never
+     *  lowered again; null outside such a condition. */
+    private java.util.@com.legend.base.Nullable IdentityHashMap<TypedSpec, SqlExpr> boundSides;
+
+    /**
+     * A COMPARISON OVER SIDES BOUND ONCE (step 6B, slice 6): an assert as the comparison it means, lowered as any
+     * expression is, with each SIDE -- the typed node itself, by identity -- standing for the SQL expression that
+     * already holds its value (a column of the statement the caller composes) and for the rows a database that
+     * compares rows reads ({@code rows}; {@link WholeComparisons#sideRows}). The sides keep their typed trees, so
+     * every decision the equality reads off the query's text (the kind under an upcast, a written literal, a side
+     * that may hold no value) is read exactly as it is for {@code ==} written in a query; bound to named values
+     * ({@link #over}) those would be lost. Anything of the condition that is no bound side and reads a name is
+     * refused: the condition reads its sides alone.
+     */
+    public SqlExpr overSides(TypedSpec condition, java.util.IdentityHashMap<TypedSpec, SqlExpr> values,
+            java.util.IdentityHashMap<TypedSpec, com.legend.sql.SqlQuery> rows) {
+        if (boundSides != null) {
+            throw new IllegalStateException("a condition over bound sides inside another");
+        }
+        // (the planner's statements are for sides it plans itself: here each side is bound already, so the only
+        // thing asked of a planner is a bound side's rows)
+        WholeComparisons planners = wholeComparisons;
+        boundSides = values;
+        wholeComparisons = new WholeComparisons() {
+            @Override
+            public com.legend.sql.@com.legend.base.Nullable SqlQuery asTheStatement(TypedNativeCall comparison,
+                    boolean negated) {
+                return null;
+            }
+
+            @Override
+            public com.legend.sql.@com.legend.base.Nullable SqlQuery insideAnExpression(TypedNativeCall comparison) {
+                return null;
+            }
+
+            @Override
+            public com.legend.sql.@com.legend.base.Nullable SqlQuery everyValueRead(TypedSpec side) {
+                return null;
+            }
+
+            @Override
+            public com.legend.sql.@com.legend.base.Nullable SqlQuery sideRows(TypedSpec side) {
+                return rows.get(side);
+            }
+        };
+        try {
+            return scalar(condition, (var, property) -> {
+                throw new IllegalStateException("a condition over bound sides reads $" + var
+                        + (property == null ? "" : "." + property) + ", which is no side of it");
+            });
+        } finally {
+            boundSides = null;
+            wholeComparisons = planners;
+        }
+    }
+
     SqlExpr scalar(TypedSpec spec, ColumnResolver columns) {
+        if (spec instanceof com.legend.compiler.spec.typed.TypedPrinted printed) {
+            // (the edition program's step 8, "the print rule": the host judge's planner plans a print's operand in its
+            // place; here it stood where no judge's side stands)
+            throw new com.legend.error.NotImplementedException("a side a compatibility door took a print off is judged"
+                    + " by the host judge from its typed rows and is never lowered: it stands only as an assert's own"
+                    + " argument, under the compatibility rules (" + printed.info() + ")");
+        }
+        if (spec instanceof com.legend.compiler.spec.typed.TypedJudgedAtEdge judged) {
+            // (the one-seam program's build 1: the host judge's planner plans its sides; here it stood where no
+            // judge's assert stands)
+            throw new com.legend.error.NotImplementedException("an assert a compatibility door handed its edge ("
+                    + judged.name() + ") is judged at its verdict from its planned sides and is never lowered");
+        }
+        if (boundSides != null) {
+            SqlExpr bound = boundSides.get(spec);
+            if (bound != null) {
+                return bound;
+            }
+        }
         SqlExpr r = scalarInner(spec, columns);
         // stamp-vs-shape INVARIANT (throws; LL_STAMP_COUNT=1 = census mode)
         StampCensus.check(spec, r);
         return r;
     }
 
+    /** A comparison kept for the types its sides hold ({@code TypedRunTimeComparison}): one the rule answered "never
+     *  equal" is false (an index: -1) with its sides still evaluated -- a single value where it stands, a computed
+     *  list by the planner's statement that reads its every value ({@link #everyValueRead}); any other is its
+     *  comparison. */
+    private SqlExpr runTimeComparison(com.legend.compiler.spec.typed.TypedRunTimeComparison x,
+            ColumnResolver columns) {
+        if (x.neverEqual() && x.comparison() instanceof TypedNativeCall never && never.args().size() == 2) {
+            // answered by its sides' types, each side evaluated (a side that may raise still raises)
+            boolean equality = x.kind() == com.legend.compiler.spec.typed.TypedCrossTypeComparison.Kind.EQUALITY;
+            // (two sides that may BOTH be empty are the same where both are: only a side that is never empty makes
+            // an equality false outright)
+            boolean bothMayBeEmpty = equality && never.args().stream().noneMatch(side ->
+                    side.info().multiplicity() instanceof Multiplicity.Bounded b && b.lower() >= 1);
+            if (bothMayBeEmpty) {
+                return Equalities.sameOnlyWhereBothEmpty(none(never.args().get(0), columns),
+                        none(never.args().get(1), columns));
+            }
+            List<SqlExpr> read = new ArrayList<>();
+            for (TypedSpec side : never.args()) {
+                if (!side.info().multiplicity().isMany()) {
+                    read.add(scalarInner(side, columns));
+                } else if (computes(side)) {
+                    // (a list written or read where it stands computes nothing: nothing to evaluate)
+                    @com.legend.base.Nullable SqlExpr folded = everyValueRead(side);
+                    read.add(folded != null ? folded : readWhereItStands(side, scalarInner(side, columns)));
+                }
+            }
+            return equality && read.size() == 2 ? Equalities.neverEqualButEvaluated(read.get(0), read.get(1))
+                    : Equalities.neverAmongButEvaluated(read,
+                            x.kind() == com.legend.compiler.spec.typed.TypedCrossTypeComparison.Kind.INDEX);
+        }
+        if (x.fixedByTheCall()) {
+            throw new IllegalStateException("a comparison kept for its call (" + x.operator() + (x.function()
+                    == null ? "" : " in " + x.function()) + ") reached the lowering unanswered: the pass"
+                    + " that answers it at the call did not run over this body");
+        }
+        return scalarInner(x.comparison(), columns);
+    }
+
+    /** Whether {@code side} holds no value, as SQL: one value's NULL; a list's by the planner's statement that folds
+     *  its every value to one (NULL where it holds none), or -- where no statement of its own reads it (it reads the
+     *  row or the element the comparison stands in; a lowerer made with no planner) -- its emptiness where it
+     *  stands, which computes it there. */
+    private SqlExpr none(TypedSpec side, ColumnResolver columns) {
+        if (!side.info().multiplicity().isMany()) {
+            return Equalities.isNone(scalarInner(side, columns));
+        }
+        @com.legend.base.Nullable SqlExpr folded = everyValueRead(side);
+        if (folded != null) {
+            return Equalities.isNone(folded);
+        }
+        SqlExpr where = scalarInner(side, columns);
+        // by what the SQL carries, never by the declaration alone: a row's column read under a forAll over the rows
+        // is declared many and is ONE value a row (Equalities.oneValue). The final review of the closing batch, X1:
+        // asked for a list's length, a number was "empty" on SQLite (its JSON length is 0) and a database error on
+        // DuckDB and H2
+        return Equalities.oneValue(where) ? Equalities.isNone(where) : Scalars.emptiness(side, withoutEmptySlots(side, where));
+    }
+
+    /** {@code where}, the list value {@code side} lowers to, with its empty slots dropped where it may hold one: a
+     *  slot is no element, so a list of them alone holds nothing (step 6B, slice 5: counted as it stood, an empty
+     *  optional value through a filter was "some", and two sides that both held nothing were not the same). */
+    private static SqlExpr withoutEmptySlots(TypedSpec side, SqlExpr where) {
+        // (a mixed list keeps its own size: its positions are its elements, and a wrapper would hide it from the rule
+        // that counts them -- the audit of slice 5's last fixes, finding 2)
+        // (only where the query's text shows the list is built with such slots: this is a count, no comparison of
+        // two list values, and a filter written on suspicion grew two of core's statements -- the SQL size pin)
+        return Equalities.aList(where) && !(where instanceof SqlExpr.TaggedList || where instanceof SqlExpr.CompactList)
+                && CollectionLanes.buildsEmptySlots(side) ? new SqlExpr.CompactList(where) : where;
+    }
+
+    /** {@code side}, declared many and read by no statement of its own, evaluated where it stands: the one value
+     *  the SQL carries it as, or "none, or some" of the list it is. */
+    private static SqlExpr readWhereItStands(TypedSpec side, SqlExpr where) {
+        return Equalities.oneValue(where) ? where
+                : Equalities.noneOrSome(Scalars.emptiness(side, withoutEmptySlots(side, where)));
+    }
+
+    /** Every value of {@code side}, a computed list, READ by the planner's statement that folds them to one
+     *  ({@link WholeComparisons#everyValueRead}), as one value; null where no statement of its own reads it. */
+    private @com.legend.base.Nullable SqlExpr everyValueRead(TypedSpec side) {
+        @com.legend.base.Nullable SqlQuery read = wholeComparisons == null ? null : wholeComparisons.everyValueRead(side);
+        return read == null ? null : new SqlExpr.ScalarSubquery(read);
+    }
+
+    /** Whether {@code side} computes: anything but a written value, a variable, a property read, a list of those, or
+     *  an upcast of one (to {@code Any}, {@code Number}, the abstract {@code Date}; a cast down can fail). */
+    private static boolean computes(TypedSpec side) {
+        return switch (side) {
+            case TypedVariable v -> false;
+            case TypedPropertyAccess p -> p.children().stream().anyMatch(Lowerer::computes);
+            case TypedCollection list -> list.elements().stream().anyMatch(Lowerer::computes);
+            case com.legend.compiler.spec.typed.TypedCast cast -> !(cast.wire() || PlatformTypes.isAny(cast.target())
+                    || cast.target() == Type.Primitive.NUMBER || cast.target() == Type.Primitive.DATE)
+                    || computes(cast.source());
+            case com.legend.compiler.spec.typed.TypedCInteger i -> false;
+            case com.legend.compiler.spec.typed.TypedCFloat f -> false;
+            case com.legend.compiler.spec.typed.TypedCDecimal d -> false;
+            case com.legend.compiler.spec.typed.TypedCString t -> false;
+            case com.legend.compiler.spec.typed.TypedCBoolean b -> false;
+            case com.legend.compiler.spec.typed.TypedCDate d -> false;
+            case com.legend.compiler.spec.typed.TypedEnumValue e -> false;
+            default -> true;
+        };
+    }
+
     private SqlExpr scalarInner(TypedSpec spec, ColumnResolver columns) {
+        if (boundSides != null) {
+            // (a rule that lowers a side itself, past scalar: a comparison answered by its types reads each side)
+            SqlExpr bound = boundSides.get(spec);
+            if (bound != null) {
+                return bound;
+            }
+        }
         return switch (spec) {
             // a RAW GRID's column names or row-major cells (the planner-driver seam program's S3c, 2026-10-30): the
             // grid's report, written per column its result reports (the keyed plan reads them first, D76); nothing
@@ -3615,6 +4187,15 @@ public final class Lowerer {
                     && Type.relationValued(pa.source().info())
                     && Type.schemaView(pa.source().info().type()) instanceof Type.RelationType grt
                     && grt.isLateBound() -> gridReport(pa);
+            // a comparison across types reaches the lowering only when no planner entry refused it first (one in a user
+            // function the planner inlined, or in a mapping): refused here by the same words (B3 step 5)
+            case com.legend.compiler.spec.typed.TypedCrossTypeComparison x
+                    -> throw x.refusal();
+            // a comparison kept for its function's call that met none (a body lowered where it stands): its sides'
+            // types are known only when the query runs, and the database compares the values it holds. One whose
+            // types its CALL fixes is answered at that call or not at all: reaching here unanswered it would be two
+            // known types compared by the database, so it is refused (invariant 4; the outside audit of 2026-11-27)
+            case com.legend.compiler.spec.typed.TypedRunTimeComparison x -> runTimeComparison(x, columns);
             case TypedNativeCall g when RowGetters.isRowGetter(g) -> RowGetters.read(g, columns);
             // A literal BEYOND long (the parser kept it a BigInteger)
             // renders as a plain numeric literal — DuckDB reads HUGEINT.
@@ -3622,13 +4203,16 @@ public final class Lowerer {
                     ? new SqlExpr.DecimalLit(new java.math.BigDecimal(big))
                     : new SqlExpr.IntLit(c.value().longValue());
             case TypedCString c -> new SqlExpr.StringLit(c.value());
+            // an expected present null cell (C5 step C): lite's null-cell marker, which the judges' canon reads as null
             case TypedCBoolean c -> new SqlExpr.BoolLit(c.value());
             // a value a planned statement answers (B2d.2, 2026-11-11): its statement, read where the value stands
             case com.legend.compiler.spec.typed.TypedPlannedValue v -> new SqlExpr.ScalarSubquery(v.statement());
             // B8: exact digits emit as DecimalLit under the Float label (see CFloat)
             case TypedCFloat c -> c.exact() != null
                     ? new SqlExpr.DecimalLit(c.exact())
-                    : new SqlExpr.FloatLit(c.value());
+                    : SqlExpr.FloatLit.of(c.value(), java.util.Objects.requireNonNull(floatLiteralKind.get(),
+                            "a Float literal lowered with no target named: how its database computes it is the"
+                            + " target's (SqlDialect.floatLiteralKind)"));
             case TypedCDecimal c ->
                     new SqlExpr.DecimalLit(c.value());
             // Date literals: full dates/timestamps render typed; PARTIAL
@@ -3641,7 +4225,7 @@ public final class Lowerer {
             case com.legend.compiler.spec.typed.TypedCLatestDate ignored ->
                     new SqlExpr.Cast(new SqlExpr.StringLit(
                             "9999-12-31T00:00:00.0000"),
-                            com.legend.sql.SqlType.Scalar.TEMPORAL_TEXT);
+                            com.legend.sql.SqlType.Scalar.TEMPORAL_TEXT, SqlExpr.Reason.DECLARED);
             // The EMPTY collection [] (Nil[0]) in scalar position IS SQL
             // NULL — a [0] value has no cell representation other than null
             // (the mapping enum decode chain's tail: CASE ... ELSE NULL). An empty typed as the Variant
@@ -3650,7 +4234,7 @@ public final class Lowerer {
             // arm of a class lacking a property typed two ways, docs/CYPHER_STUDY_2026_10_15.md §12.62)
             case TypedCollection c when c.elements().isEmpty() ->
                     c.info().type() instanceof Type.ClassType ct && PlatformTypes.isVariant(ct)
-                            ? new SqlExpr.Cast(new SqlExpr.NullLit(), SqlType.Scalar.JSON) : new SqlExpr.NullLit();
+                            ? new SqlExpr.Cast(new SqlExpr.NullLit(), SqlType.Scalar.JSON, SqlExpr.Reason.DECLARED) : new SqlExpr.NullLit();
             // A HETEROGENEOUS literal — element LUB Any ([1, 'a']) or a class
             // LUB with NO canonical layout (mixed instance kinds meeting at
             // an abstract ancestor): each element wraps as variant JSON, the
@@ -3676,7 +4260,7 @@ public final class Lowerer {
                     // the tagged value itself
                     java.util.List<SqlExpr> lowered = new java.util.ArrayList<>(c.elements().size());
                     for (TypedSpec el : c.elements()) {
-                        lowered.add(scalar(el, columns));
+                        lowered.add(EqTagged.withItsKind(el, scalar(el, columns)));
                     }
                     SqlExpr.TaggedList tl = MixedEncoding.taggedList(c, lowered);
                     if (tl != null) {
@@ -3772,12 +4356,7 @@ public final class Lowerer {
                     && letBindings.containsKey(v.name()) -> {
                 SqlExpr bound = Objects.requireNonNull(
                         letBindings.get(v.name()));
-                // a field read through a plan parameter IS a dotted
-                // placeholder — its KIND follows the FIELD type
-                yield bound instanceof SqlExpr.PlanParam pp
-                        ? new SqlExpr.PlanParam(pp.name() + "." + p.property(),
-                                Fold.planKindOf(p.info().type()))
-                        : new SqlExpr.StructGet(bound, p.property());
+                yield new SqlExpr.StructGet(bound, p.property());
             }
             case TypedPropertyAccess p when p.source() instanceof TypedVariable v
                     -> Objects.requireNonNull(
@@ -3812,12 +4391,12 @@ public final class Lowerer {
                     // real relation runtime's verbatim rejection
                     throw new ModelException(
                             LegendCompileException.Phase.LOWER,
-                            "The type " + lc.fqn() + " is not supported yet!");
+                            com.legend.error.CompileKind.TYPE_NOT_SUPPORTED_YET, List.of(lc.fqn()));
                 }
                 yield p.info().multiplicity().isMany()
                         ? new SqlExpr.Cast(e,
-                                new SqlType.Array(PureSql.type(leaf)))
-                        : new SqlExpr.Cast(e, PureSql.type(leaf));
+                                new SqlType.Array(PureSql.type(leaf)), SqlExpr.Reason.DECLARED)
+                        : new SqlExpr.Cast(e, PureSql.type(leaf), SqlExpr.Reason.DECLARED);
             }
             case TypedPropertyAccess p when p.source()
                         instanceof TypedNewInstance ni -> {
@@ -3841,17 +4420,18 @@ public final class Lowerer {
                     && PlatformTypes
                             .isListCarrier(p.source().info().type()) ->
                     scalar(p.source(), columns);
+            // a TDS VALUE's csv property (a #TDS literal: the TDS class has a layout, so the field reads below would
+            // take it): lite's own CSV, as toCSV(t) writes it, as over a relation below (the user's ruling of
+            // 2026-11-25, ".csv in product, yes same as toCSV"; register S405; refused by name from S5c until then)
+            case TypedPropertyAccess p when PlatformTypes.isTdsCsvRead(p.property(), p.source().info().type(), p.info())
+                    && classLayout.apply(p.source().info().type()).isPresent() ->
+                ProductRelationText.tdsCsv(p.source(), this::relation, nextAlias());
             case TypedPropertyAccess p when classLayout.apply(p.source().info().type()).isPresent()
                     && Stamps.isMany(p.source()) ->
                     manyPropertyMap(p, columns);
             case TypedPropertyAccess p when classLayout.apply(p.source().info().type()).isPresent()
                     -> {
-                SqlExpr base = scalar(p.source(), columns);
-                // a read THROUGH a plan parameter = the dotted placeholder
-                String dotted = PlanParams.dottedPlanParam(base, p.property());
-                yield dotted != null && !(p.info().type() instanceof Type.ClassType)
-                        ? new SqlExpr.PlanParam(dotted, Fold.planKindOf(p.info().type()))
-                        : new SqlExpr.StructGet(base, p.property());
+                yield new SqlExpr.StructGet(scalar(p.source(), columns), p.property());
             }
             // ^Class(prop=value, …) as a VALUE: a struct with the MODEL's
             // canonical layout (declared stored properties, declaration
@@ -4041,7 +4621,7 @@ public final class Lowerer {
                 // Any-LUB branch alignment (variant carrier) lives in
                 // MixedEncoding.lubCase — the mixed-kind discipline.
                 yield flatCase(MixedEncoding.lubCase(i.info().type(), thenB, elseB,
-                        scalar(i.condition(), columns),
+                        asCondition(i.condition(), () -> scalar(i.condition(), columns)),
                         scalar(thenB, columns),
                         elseB == null ? new SqlExpr.NullLit()
                                 : scalar(elseB, columns)));
@@ -4094,27 +4674,31 @@ public final class Lowerer {
             // pure — unrecoverable here (serialization erases identity;
             // PCT inlines captured instances by value): instances keep
             // struct comparison, identity tests ledgered.
-            case TypedNativeCall n when (isFamily(n, Pure.AT_BOOLEAN_EQUAL) || isFamily(n, Pure.AT_BOOLEAN_EQ))
-                    && InstanceEquality.staticallyDisjoint(n.args()) -> new SqlExpr.BoolLit(false);
+            case TypedNativeCall n when (isFamily(n, com.legend.builtin.Comparisons.EQUAL)
+                    || isFamily(n, com.legend.builtin.Comparisons.EQ))
+                    && InstanceEquality.staticallyDisjoint(n.args()) -> InstanceEquality.disjointAnswer(n.args(),
+                            a -> scalar(a, columns));
 
             // COLLECTION-VALUED relation nodes in scalar position (the
             // list encodings; relation-typed sources take relation()).
             // C1: a scalar-stamped source conforms by EMISSION (asList).
             case TypedFilter f when !Type.relationValued(f.source().info()) -> {
                 SqlExpr src = scalar(f.source(), columns);
-                SqlExpr.TaggedList mixed = Scalars.asTaggedList(f.source(), src);
+                SqlExpr.TaggedList mixed = src instanceof SqlExpr.Tagged one ? EqTagged.listOfOne(one)
+                        : Scalars.asTaggedList(f.source(), src);
                 if (mixed != null && f.predicate().parameters().size() == 1) {
                     // a mixed list (track L; the L2 audit, 2026-10-29): the predicate over the element at each
                     // position, its parameter the element there (LambdaBinding.mapElemResolver)
                     String param = f.predicate().parameters().get(0);
-                    SqlExpr body = scalar(LambdaBinding.last(f.predicate()),
+                    TypedSpec test = LambdaBinding.last(f.predicate());
+                    SqlExpr body = asCondition(test, () -> scalar(test,
                             LambdaBinding.mapElemResolver(param, mixed, false,
-                                    LambdaBinding.lambdaResolver(f.predicate().parameters(), columns)));
+                                    LambdaBinding.lambdaResolver(f.predicate().parameters(), columns))));
                     yield TaggedLists.filter(mixed, new SqlExpr.Lambda(List.of(param), body));
                 }
                 yield SqlExpr.Call.of(SqlFn.LIST_FILTER,
                         PureSql.asList(src, Stamps.isMany(f.source())),
-                        scalar(f.predicate(), columns));
+                        asCondition(LambdaBinding.last(f.predicate()), () -> scalar(f.predicate(), columns)));
             }
             // slice(start, stop) — ListEncodings.slice owns the bounds
             // clamps and real pure's inverted-bounds error
@@ -4126,7 +4710,8 @@ public final class Lowerer {
                             PureSql.asList(scalar(s.source(), columns),
                                     !CollectionLanes.c1Literal(s.source())),
                             scalar(s.start(), columns),
-                            scalar(s.stop(), columns));
+                            scalar(s.stop(), columns),
+                            !com.legend.builtin.Pure.AT_LEGEND_LITE_SLICE_AS_THE_DATABASE.contains(s.function()));
             // drop(n): the suffix from n+1; negative n drops nothing (PCT).
             case TypedDrop d when !Type.relationValued(d.source().info()) -> {
                 SqlExpr src = PureSql.asList(scalar(d.source(), columns),
@@ -4154,8 +4739,28 @@ public final class Lowerer {
         };
     }
 
-    /** Scalar lowering, tail arm group (same chain — see
-     * {@link #scalarRelationalArms}; sequential order preserved). */
+    /** A ROW'S CELLS JOINED ({@code $r.values->joinStrings(...)}): statically enumerated cells
+     *  ({@link ValueCollections#rowCellsJoin}; at a door, the interleave {@code ValueCollections.rowCellsInterleaved})
+     *  -- no list machinery (burn-to-zero: the old
+     *  ArrayLit-and-delegate form had TWO owners for one encoding). Each cell is lowered by its own type, so the door's
+     *  rule for the call is asked here, as {@link Scalars#lower} asks it for any call: the product's own join skips an
+     *  empty cell (CELL_TEXT); a door's row names the rule that writes every cell (the edition program's step 8,
+     *  2026-11-28: until then the compatibility edge's SQL pass rewrote this join after it). */
+    private SqlExpr rowCellsJoined(TypedNativeCall n, TypedCollection tc, ColumnResolver columns) {
+        // a row's cells are lowered each by its own type, never as one list; the call then takes its rule where every
+        // call does (written, Scalars.lower): the product's join of the cells' texts, or a door's row of its table
+        // (an empty cell as TDSNull), the texts its first argument (Scalars.rowCellTexts). Until 2026-11-30 this path
+        // asked the door's table itself, the one rule picked outside that one place (the top-down audit of step 8's
+        // part A, finding 6; the user: "we have to fix this Properly")
+        List<SqlExpr> args = new ArrayList<>(n.args().size());
+        // the collection lowered as the list it is (its one construction site), each cell by its own type's text
+        args.add(listLiteral(tc, e -> Fold.cellText(e.info().type(), scalar(e, columns))));
+        for (int i = 1; i < n.args().size(); i++) {
+            args.add(scalar(n.args().get(i), columns));
+        }
+        return written(n, args);
+    }
+
     /** {@code relation->map(row|scalar)} consumed as a VALUE COLLECTION (makeString/joinStrings tails): the projected
      *  column aggregated to a LIST value by a scalar subquery ({@link #scalarValueTailArms}' arm, its own method since
      *  2026-10-22: the arm grew the method past the shape limit). */
@@ -4206,34 +4811,23 @@ public final class Lowerer {
                 : collected;
     }
 
+    /** Scalar lowering, tail arm group (same chain — see
+     * {@link #scalarRelationalArms}; sequential order preserved). */
     private SqlExpr scalarValueTailArms(TypedSpec spec, ColumnResolver columns) {
         return switch (spec) {
             // makeString/joinStrings over the $r.values TDSRow-cells
             // synthesis (construction-declared — tc.rowCells()): stringify each
-            // cell (TDSNull print convention, audit 9); hand-written
+            // cell, an empty one skipped (CELL_TEXT, D1.3 2026-11-15:
+            // legend-engine's TDSNull is the edge's); hand-written
             // cell lists never match the roster test.
             case TypedNativeCall n
-                    when (isFamily(n, Pure.AT_STRING_MAKE_STRING) || isFamily(n, Pure.AT_STRING_JOIN_STRINGS, Pure.AT_RELATION_JOIN_STRINGS))
+                    when (isFamily(n, Pure.AT_STRING_MAKE_STRING) || isFamily(n, Pure.AT_STRING_JOIN_STRINGS, Pure.AT_RELATION_JOIN_STRINGS)
+                            || isFamily(n, Pure.AT_LEGEND_LITE_MAKE_STRING_WRITING_EMPTY))
                     && !n.args().isEmpty()
                     && n.args().get(0)
                             instanceof TypedCollection tc
                     && tc.rowCells() -> {
-                // Statically-enumerated cells: a static CONCAT interleave
-                // (ValueCollections.rowCellsJoin) — no list machinery
-                // (burn-to-zero: the old ArrayLit-and-delegate form had
-                // TWO owners for one encoding).
-                List<SqlExpr> cells = new ArrayList<>(tc.elements().size());
-                for (TypedSpec e : tc.elements()) {
-                    cells.add(SqlExpr.Call.of(SqlFn.COALESCE,
-                            Fold.cellText(e.info().type(), scalar(e, columns)),
-                            new SqlExpr.StringLit(com.legend.compiler.element.type
-                                        .PlatformTypes.TDS_NULL_CELL)));
-                }
-                List<SqlExpr> rest = new ArrayList<>();
-                for (int i = 1; i < n.args().size(); i++) {
-                    rest.add(scalar(n.args().get(i), columns));
-                }
-                yield ValueCollections.rowCellsJoin(cells, rest);
+                yield rowCellsJoined(n, tc, columns);
             }
             // statically-decided instanceOf folds (Scalars owns the rule)
             case TypedNativeCall n
@@ -4246,35 +4840,68 @@ public final class Lowerer {
                     when ValueCollectionOps.relationSpaceRewrite(n) != null ->
                     scalar(Objects.requireNonNull(
                             ValueCollectionOps.relationSpaceRewrite(n)), columns);
-            // F4.2 (RENDER): toCSV is a plan PROJECTION the DB executes
+            // the relational helper's toCSV: lite's own CSV, computed by the database (stage B's B2b S5b, 2026-11-25: the
+            // user's ruling of 2026-11-19 ~20:05) -- every plan style alike, its cells the product's nodes (ProductRelationText;
+            // under the edge's style its value passes re-spell a Float and a DateTime cell until S6);
+            // legend-pure's text of a last step is the doors' Java printer's (edge.PrintedRelations)
             case TypedNativeCall tc when PlatformTypes.TO_CSV
                     .equals(tc.callee().qualifiedName()) ->
-                Render.lowerToCsv(tc, this::relation, nextAlias(), deferredTds);
-            // the TDS class's csv property (tds.pure:19 `csv: String[1]`)
-            // over a relation: the csv TEXT the engine prints for a TDS —
-            // header names joined ', ', ','-joined cells with TDSNull, no
-            // trailing newline (enumeration golden testEnumInRelation)
+                ProductRelationText.csv(tc, this::relation, nextAlias());
+            // the TDS class's csv property (tds.pure:19 `csv: String[1]`) over a relation: lite's own CSV, as toCSV(t)
+            // writes it, computed by the database on every plan style (the user's ruling of 2026-11-25, ".csv in
+            // product, yes same as toCSV"; register S405; refused by name from B2b S5c until the ruling, the edge's SQL
+            // composition deleted); a last step's csv at legend-pure's and legend-engine's doors is legend-engine's
+            // text, the doors' Java printer's (PrintedRelations)
             case TypedPropertyAccess csvRead
-                    when csvRead.property().equals(PlatformTypes.TDS_CSV_PROPERTY)
+                    when PlatformTypes.isTdsCsvRead(csvRead.property(), csvRead.source().info().type(), csvRead.info())
                     && Render.csvOverRelation(csvRead) ->
-                Render.lowerTdsCsvProperty(csvRead, this::relation, nextAlias());
-            // F4.2c (RENDER): relation toString — the '#TDS' text form
+                ProductRelationText.tdsCsv(csvRead.source(), this::relation, nextAlias());
+            // a relation's toString: lite's own text, computed by the database (stage B's B2b S5a, 2026-11-24: the user's
+            // rulings of 2026-11-19 ~18:05 and ~18:36) -- every plan style alike, its cells the product's nodes
+            // (ProductRelationText; under the edge's style its value passes re-spell a Float and a DateTime cell until
+            // S6); legend-pure's text of a last step is the doors' Java printer's (edge.PrintedRelations)
             case TypedNativeCall tc when
                     "meta::pure::functions::relation::toString"
                             .equals(tc.callee().qualifiedName()) ->
-                Render.lowerToString(tc, this::relation, nextAlias(),
-                        deferredTds);
+                ProductRelationText.of(tc, this::relation, nextAlias());
+            // hasSameElements (the edition program's step 6, 2026-11-27): two whole sides compared in any order, the
+            // planner's statement for them read as one value (planner.RootComparison.inside); over sides that read
+            // the row it stands in it is refused by name, before a side is lowered as a value (a table has none)
+            case TypedNativeCall n when Pure.AT_LEGEND_LITE_HAS_SAME_ELEMENTS.contains(n.callee().id()) -> {
+                // two list values of one compared kind: the "same values" instruction in any order over the two
+                // values, as == of two such lists is the instruction in order (step 6B, slice 5) -- wherever it
+                // stands, a list's function too, where no statement of its own can be read
+                SqlExpr values = sameElementsOfTwoValues(n, columns);
+                if (values != null) {
+                    yield values;
+                }
+                SqlExpr planned = wholeSides(n);
+                if (planned == null) {
+                    throw Scalars.hasSameElementsInsideAnExpression();
+                }
+                yield planned;
+            }
+            // == over two whole sides (computed lists, maps, tables) that read nothing of the row they stand in: the
+            // statement that answers the comparison as a query's last, read as one value -- one equality wherever
+            // the comparison stands (planner.RootComparison.inside)
+            // (asked once: the guard binds the planner's answer its arm yields)
+            case TypedNativeCall n when isFamily(n, Pure.AT_BOOLEAN_EQUAL) && wholeSides(n) instanceof SqlExpr planned ->
+                planned;
             // F13c — every operation built on equal() over objects (docs/OBJECT_IDENTITY_2026_10_20.md §3.3): ONE
             // owner of the relation — the same canon the verdict layer byte-judges with. eq = identity (__id
             // compare); equal = key-tree canon (keyed) or identity (keyless). A claimed shape it cannot lower is
             // refused by name, never compared as a struct (AGENTS.md invariant 4); the claim is type-only.
+            // containers compared by their comparable forms: == of two that hold a map or an object, and the
+            // comparing functions over a list of them (EqSame; the clean equality, 2026-11-28)
+            case TypedNativeCall n when comparedByForms(n, columns) instanceof SqlExpr same -> same;
             case TypedNativeCall n when instanceKeysOf != null
                     && InstanceEquality.claims(n) -> {
                 SqlExpr ie = InstanceEquality.lower(n, instanceKeysOf,
                         this::sqlTypeOf, s -> scalar(s, columns),
                         () -> "_iq" + aliasCounter++);
                 if (ie == null) {
-                    throw new com.legend.error.NotImplementedException(n.callee().qualifiedName() + " over objects of "
+                    throw new com.legend.error.NotImplementedException(
+                            com.legend.builtin.Comparisons.name(n.callee().qualifiedName()) + " over objects of "
                             + n.args().stream().map(a -> a.info().type().typeName()).toList()
                             + " that carry no identity here: they are compared by their keys or their identity,"
                             + " never as structs (docs/OBJECT_IDENTITY_2026_10_20.md §3.3)");
@@ -4284,16 +4911,14 @@ public final class Lowerer {
             case TypedNativeCall n when formatOverSlots(n) -> formatted(n, columns);
             // isEmpty/isNotEmpty over read(row, ~[a, b]) (2026-11-02): the rule takes the read's cells, each column
             // read as the row's column is, and tests them -- no list is made (Scalars.overCells)
-            case TypedNativeCall n when Scalars.overCells(n) -> NullSemantics.verbatim(
-                    verbatimEquality || legacyNullUnsafeEquals, Scalars.lower(n, n.args().get(0).children().stream()
-                            .map(c -> scalar(c, columns)).toList(), features, implementations));
+            case TypedNativeCall n when Scalars.overCells(n) -> written(n, n.args().get(0).children().stream()
+                    .map(c -> scalar(c, columns)).toList());
             // arg lowering rides the unary-lambda binding convention
             // (LambdaBinding — M4's replacement for the parked branch's
             // LambdaWire ThreadLocal): a unary lambda param carries the
             // preceding list's element wire, so dispatch inside bodies
             // sees the carrier at construction
-            case TypedNativeCall n -> NullSemantics.verbatim(verbatimEquality || legacyNullUnsafeEquals, Scalars.lower(n,
-                    LambdaBinding.lowerNativeArgs(n, columns, this::scalar), features, implementations));
+            case TypedNativeCall n -> written(n, nativeArgs(n, columns));
             // write(rel, accessor) returns the COUNT of rows written (the
             // PCT contract) — Render.writeCount; a REAL store destination
             // stays loud until the insert path exists.
@@ -4411,10 +5036,13 @@ public final class Lowerer {
                     enclosing.pop();
                 }
             }
-            // scalar-position graph value (H4 snapshot; SnapshotEnvelope)
-            case TypedSerializeGraph g -> new SqlExpr.ScalarSubquery(
-                    conformJsonEgress(SnapshotEnvelope.fold(
-                            serializeGraph(g.asArrayWrapped(), false))));
+            // scalar-position graph value (H4 snapshot): lite's array on every door (census C12c, 2026-12-03;
+            // the lens audit's L6, 2026-11-18, made it the style's form, legend-engine's one-object-bare fold at the edge,
+            // and before that the fold applied unconditionally). A value read in the middle of a computation is lite's
+            // own text, the print rule's item 5; one an assert reads at the end is printed at the edge (compat.PrintedSides)
+            case TypedSerializeGraph g -> {
+                yield new SqlExpr.ScalarSubquery(conformJsonEgress(serializeGraph(g.asArrayWrapped(), false)));
+            }
             // static-dispatch match fold (MatchFold doc)
             case com.legend.compiler.spec.typed.TypedMatchRuntime mr ->
                     scalar(MatchFold.fold(mr), columns);
@@ -4427,7 +5055,8 @@ public final class Lowerer {
     /** {@code format} over a literal argument list: printf's slots, each of its OWN static kind, never a collection
      *  value. */
     private static boolean formatOverSlots(TypedNativeCall n) {
-        return Pure.AT_STRING_FORMAT.contains(n.callee().id()) && n.args().get(1) instanceof TypedCollection slots
+        return (Pure.AT_STRING_FORMAT.contains(n.callee().id()) || Pure.AT_LEGEND_LITE_FORMAT_AS_PURE.contains(n.callee().id()))
+                && n.args().get(1) instanceof TypedCollection slots
                 && !slots.elements().isEmpty();
     }
 
@@ -4437,9 +5066,7 @@ public final class Lowerer {
      *  statement limit and MongoDB's 16 MB document (testFormatFloat, 2026-10-20). */
     private SqlExpr formatted(TypedNativeCall n, ColumnResolver columns) {
         TypedCollection slots = (TypedCollection) n.args().get(1);
-        return NullSemantics.verbatim(verbatimEquality || legacyNullUnsafeEquals, Scalars.lower(n,
-                List.of(scalar(n.args().get(0), columns), listLiteral(slots, e -> scalar(e, columns))),
-                features, implementations));
+        return written(n, List.of(scalar(n.args().get(0), columns), listLiteral(slots, e -> scalar(e, columns))));
     }
 
     /** A resolver for positions where no row scope exists (literal evaluation). */
@@ -4511,7 +5138,7 @@ public final class Lowerer {
 
     /** The cast policy over an ALREADY-LOWERED source (CastPolicy owns every arm). */
     private SqlExpr cast(TypedCast c, SqlExpr value) {
-        return CastPolicy.lower(c, value, Stamps.isMany(c), engineText);
+        return CastPolicy.lower(c, value, Stamps.isMany(c));
     }
 
     /**
@@ -4722,7 +5349,7 @@ public final class Lowerer {
                     SqlExpr v = from.equals(tc.type())
                             || !CastPolicy.isSqlPrimitive(tc.type()) || !CastPolicy.isSqlPrimitive(from)
                             ? r.expr()
-                            : new SqlExpr.Cast(r.expr(), PureSql.type(tc.type()));
+                            : new SqlExpr.Cast(r.expr(), PureSql.type(tc.type()), SqlExpr.Reason.USER);
                     ps.add(new SqlSelect.Projection(v, tc.name(),
                             Fold.slot(tc, sqlTypeOf(tc.type()))));
                 }
@@ -4808,20 +5435,20 @@ public final class Lowerer {
             sub = isolate(sub);
         }
         SqlExpr pred;
-        if (tryPredicate(sub, lambda) instanceof Resolution.Resolved r) {
+        if (tryPredicate(sub, lambda, !negate) instanceof Resolution.Resolved r) {
             pred = r.expr();
         } else {
             sub = isolate(sub);
-            pred = predicateOrThrow(sub, lambda, "exists/forAll");
+            pred = predicateOrThrow(sub, lambda, "exists/forAll", !negate);
         }
         if (negate) {
-            pred = SqlExpr.Call.of(SqlFn.NOT, pred);
+            // (an equality answered false for its empty side negates to ONE null-safe operator, "is distinct from":
+            // NullSemantics.negate; any other predicate is negated as it was)
+            SqlExpr twoValued = Equalities.guardedSides(pred) == null ? null : EqNot.negate(pred, false);
+            pred = twoValued != null ? twoValued : SqlExpr.Call.of(SqlFn.NOT, pred);
         }
-        // the exists PREDICATE is user-zone: it seeds the subselect's
-        // conjuncts (engine buildExistsPredicate), correlation and
-        // milestoning stamps order after it via the zone merge
-        return sub.withWhere(mergeWhere(sub.where(), pred,
-                com.legend.compiler.spec.typed.TypedFilter.Stamp.NONE));
+        // the exists predicate joins the subselect's conjuncts, appended
+        return sub.withWhere(mergeWhere(sub.where(), pred));
     }
 
     // ==================================================================

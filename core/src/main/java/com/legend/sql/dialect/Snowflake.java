@@ -63,18 +63,24 @@ import java.util.Set;
  * helper of the base named in its arm, or a {@link DialectCapability} wall. A wall is honest; a guessed spelling is a
  * silent wrong answer.
  */
-public final class Snowflake extends AnsiSqlRenderer {
+// not final: the compatibility edge's dialect of the same database (com.legend.edge.PureText) subclasses it, overriding
+// @SpellingArm methods alone (EdgeSpellingHookTest; phase D's D1.0, 2026-11-12; noted 2026-11-15, the D part 1 audit)
+public class Snowflake extends AnsiSqlRenderer {
 
-    /** The engine's H2 text is refused here: Snowflake has no translation of it (decision D2: raw text runs on the
-     *  database its connection declares; only the engine's H2 text is translated, for H2, DuckDB and Postgres). */
     @Override
-    public String fromEngineText(String statement) {
-        throw new DialectCapability("the engine's H2 text reached Snowflake, which has no translation of it");
+    protected String product() {
+        return "Snowflake";
     }
 
     /** {@inheritDoc} 9: its {@code TIMESTAMP_NTZ} keeps nanoseconds (S181, A7, 2026-11-10). */
     @Override
     protected int literalFractionDigits() {
+        return 9;
+    }
+
+    /** {@inheritDoc} 9: its TIMESTAMP_NTZ(9) keeps nanoseconds (ruling 7, 2026-12-05). */
+    @Override
+    public int finestTimestampDigits() {
         return 9;
     }
 
@@ -195,20 +201,6 @@ public final class Snowflake extends AnsiSqlRenderer {
                 + " MULTI_STATEMENT_COUNT = 0, JSON_INDENT = 0, STRICT_JSON_OUTPUT = TRUE");
     }
 
-    /** {@inheritDoc} Spelled here ({@link #floatCanon}): the portable spelling reads this dialect's long double text some
-     *  fifty times. */
-    @Override
-    protected boolean spellsFloatCanon() {
-        return true;
-    }
-
-    /** {@inheritDoc} Spelled here ({@link #floatPrint}): the portable spelling reads this dialect's long double text
-     *  some nine times (Pure's print form). */
-    @Override
-    protected boolean spellsFloatPrint() {
-        return true;
-    }
-
     /** A dynamic pivot is discovered first: the static form is emulated (PivotAsGroupBy). */
     // the probe plan's facts (2026-10-20): Snowflake: READ COMMITTED only, each statement its own snapshot; no result column limit documented
     @Override
@@ -240,11 +232,17 @@ public final class Snowflake extends AnsiSqlRenderer {
      */
     @Override
     protected List<com.legend.sql.SqlRewriter> passes() {
-        return List.of(new CarrierStrategies(CAPS), new PivotAsGroupBy(), new CheckedDefectsToLists(),
+        // the fold (D8's shape, 2026-12-05): a star's exclusion expanded into its columns, each spelled as the store
+        // declared it (as Postgres's, whose fold it mirrors), and a table read that names a CTE of its own statement read
+        // as that CTE, whose name keeps its case
+        return List.of(new CteReadsAsCtes(), new CarrierStrategies(CAPS), new StarExceptToColumns(), new PivotAsGroupBy(),
+                new CheckedDefectsToLists(),
                 new SubstringClamp(), new ExplosionMarkers.LateralUnnestAsMarker(),
                 new ExplosionMarkers.SelectListUnnestAsLateral(), new ExplosionMarkers.StarOverExplosionUnwrapped(),
-                new SelectMerge(java.util.function.UnaryOperator.identity()),   // every name quoted: labelled as written
-                new SelectLayers(java.util.function.UnaryOperator.identity()), new LongRowsFramesAsRanges("Snowflake", 1000, OVER_NUMBERS),
+                // a bare name labelled in upper case, as the fold spells a store's bare name (H2's, which folds the same way)
+                new SelectMerge(n -> n.toUpperCase(java.util.Locale.ROOT), SelectMerge.IN_PLACE),
+                new SelectLayers(n -> n.toUpperCase(java.util.Locale.ROOT)),
+                new LongRowsFramesAsRanges("Snowflake", 1000, OVER_NUMBERS),
                 new ConstantKeysAsExpressions(), new RootNumericTypes());
     }
 
@@ -290,6 +288,27 @@ public final class Snowflake extends AnsiSqlRenderer {
     // Lexical: identifiers, literals, types
     // ==================================================================
 
+    /**
+     * {@inheritDoc} Snowflake's CREATE SCHEMA also makes the new schema the session's current one, so a later
+     * unqualified table would land in it, which no plan means (probed 2026-12-05, docs/records/spike-setup-sql-2026-12-05:
+     * a schema qualified by its database and one made inside an anonymous block move the session too; IF NOT EXISTS of
+     * a schema already there does not; no session parameter turns it off). Written as one block that puts the session
+     * back in the schema it began in, the name doubled where it holds a quote; a name holding {@code $$} cannot stand in
+     * the block and is refused by name. NEEDS THE SNOWFLAKE LANES (//pct:pct_snowflake, //pct:pct_channel_b_snowflake)
+     * before it lands: the setup-SQL build, 2026-12-05, ran nothing against Snowflake.
+     */
+    @Override
+    protected String createSchema(com.legend.sql.SqlDdl.CreateSchema cs) {
+        String name = storedName(cs.schema(), cs.quoted());
+        if (name.contains("$$")) {
+            throw new DialectCapability("a schema named " + cs.schema() + " reached Snowflake: its creation is written"
+                    + " inside a $$ block, which such a name would end");
+        }
+        return "EXECUTE IMMEDIATE $$ DECLARE s VARCHAR DEFAULT CURRENT_SCHEMA(); BEGIN CREATE SCHEMA "
+                + (cs.ifNotExists() ? "IF NOT EXISTS " : "") + name + "; IF (s IS NOT NULL) THEN EXECUTE IMMEDIATE"
+                + " 'USE SCHEMA \"' || REPLACE(:s, '\"', '\"\"') || '\"'; END IF; END; $$";
+    }
+
     /** Every identifier quoted (an unquoted one folds to upper case); a quote-bearing declaration ({@code "date"}) is
      *  already its own spelling. */
     @Override
@@ -300,11 +319,58 @@ public final class Snowflake extends AnsiSqlRenderer {
         return delimited(name);
     }
 
+    /**
+     * A STORE's name as Snowflake folds it (the user, 2026-12-05: "Yes on fold"; decision D8's exact shape, ruled
+     * for Postgres 2026-10-13, here in upper case; the setup-SQL build. NEEDS THE SNOWFLAKE LANES, //pct:pct_snowflake
+     * and //pct:pct_channel_b_snowflake, before it lands: nothing was run against Snowflake). A name a store declares bare is case-insensitive -- the engine's convention, H2's --
+     * and Snowflake folds a bare name to upper case, so it is spelled in upper case, delimited as every name here is.
+     * It then names the table this dialect's own DDL made, a table a bare {@code CREATE TABLE} made (a test's setup
+     * text), and a catalog's upper-case name. A name the store declared quoted keeps its case; a name the query writes
+     * (an alias, a CTE's name, a derived label) stays quoted as written: {@link #ident} is not changed.
+     */
+    @Override
+    public String physicalName(String name) {
+        if (quotedIdentifier(name, '"')) {
+            return name;
+        }
+        return delimited(name.toUpperCase(java.util.Locale.ROOT));
+    }
+
+    /** A catalog name a bare declaration reaches: one that is its own fold. */
+    @Override
+    public boolean bareNameReaches(String catalogName) {
+        return catalogName.equals(catalogName.toUpperCase(java.util.Locale.ROOT));
+    }
+
+    /** A DDL column the store declared bare is a {@link #physicalName} (the queries' spelling of it). */
+    @Override
+    protected String ddlIdentifier(String name, boolean declaredQuoted) {
+        return declaredQuoted ? super.ddlIdentifier(name, true) : physicalName(name);
+    }
+
+    /** A stored table, each part a {@link #storedName}: folded where the store declared it bare. */
+    @Override
+    protected String tableName(String name, com.legend.sql.NameQuoting quoting) {
+        int dot = name.indexOf('.');
+        return dot <= 0 ? storedName(name, quoting.table())
+                : storedName(name.substring(0, dot), quoting.schema()) + "."
+                        + storedName(name.substring(dot + 1), quoting.table());
+    }
+
+    /** A stored column the store declared bare is a {@link #physicalName}; a derived one and one declared quoted keep
+     *  their spelling. */
+    @Override
+    protected String columnName(SqlExpr.Column c) {
+        return c.origin() == com.legend.sql.OutputCol.Origin.PHYSICAL ? physicalName(c.name()) : super.columnName(c);
+    }
+
     /** A CTE's name quoted as every identifier is: written bare it folds to upper case, and a reference written as a
      *  table is quoted -- the database judge's verdict read its CTEs so and was refused "Object '"__se"' does not
      *  exist" on every channel B test (measured on the lane, 2026-10-21). */
     @Override
     protected String cteName(String name) {
+        // a CTE's name keeps the case it is written in (the user's ruling 3, D8's exact shape): a table read that names
+        // a CTE of its own statement is read as that CTE (CteReadsAsCtes), never folded as a store's name
         return ident(name);
     }
 
@@ -344,7 +410,19 @@ public final class Snowflake extends AnsiSqlRenderer {
 
     /** A Float literal's plain spelling; NaN and the infinities as FLOAT text (a bare {@code NaN} is no literal). */
     @Override
-    protected String floatLiteral(double v) {
+    public com.legend.sql.SqlExpr.FloatLit.Kind floatLiteralKind() {
+        // S20's DOUBLE literal waits on this lane's measurement (an F-row of the edge program, 2026-11-17): the DECIMAL
+        // of its digits, written below
+        return com.legend.sql.SqlExpr.FloatLit.Kind.DECIMAL;
+    }
+
+    @Override
+    protected String decimalFloatLiteral(double v) {
+        // a negative zero keeps its sign, cast from its text (the orchestrator's round 56, 2026-11-15: the digits'
+        // BigDecimal has no -0, so -0.0 was written 0.0)
+        if (v == 0.0 && Double.doubleToRawLongBits(v) != 0L) {
+            return "CAST('-0.0' AS DOUBLE)";
+        }
         if (Double.isNaN(v)) {
             return "CAST('NaN' AS DOUBLE)";
         }
@@ -353,7 +431,9 @@ public final class Snowflake extends AnsiSqlRenderer {
         }
         // the literal is the DECIMAL of its digits (SqlTyping.decimalLitType, DuckDB's reading): Snowflake drops a
         // trailing zero's scale (17.0 is a NUMBER(2,0), its text '17', measured), so such a literal spells its type
-        String plain = super.floatLiteral(v);
+        // S20's DOUBLE literal is not built here yet (Phase 5b, 2026-11-17: the Snowflake lane measures its form
+        // first); the literal stays the DECIMAL of its digits
+        String plain = plainFloat(v);
         java.math.BigDecimal digits = com.legend.sql.SqlTyping.floatDecimal(v);
         if (digits != null && digits.scale() > 0 && digits.stripTrailingZeros().scale() < digits.scale()) {
             return "CAST(" + plain + " AS NUMBER(" + Math.max(digits.precision(), digits.scale()) + "," + digits.scale()
@@ -406,7 +486,7 @@ public final class Snowflake extends AnsiSqlRenderer {
                 case TIMESTAMP -> "TIMESTAMP_NTZ";
                 case DATE -> "DATE";
                 case TIME -> "TIME";
-                case TIMESTAMP_NS -> "TIMESTAMP_NTZ(9)";
+                case TIMESTAMP_NS, TIMESTAMP_FINEST -> "TIMESTAMP_NTZ(9)";
                 case JSON -> "VARIANT";
                 case VARCHAR -> "VARCHAR";
                 case OTHER, DISTINCT -> throw DdlSpelling.unspelled(p.kind());
@@ -525,6 +605,20 @@ public final class Snowflake extends AnsiSqlRenderer {
             }
         }
         return writer.append(columnRef(c));
+    }
+
+    /** A list's elements with their places ({@link SqlSource.ListElements}): {@code (SELECT CAST(__f.VALUE AS t) AS
+     *  element, __f."INDEX" + 1 AS ordinal FROM TABLE(FLATTEN(INPUT => xs)) AS __f) AS alias}, each element read as
+     *  its type, its place 1-based (a FLATTEN's index is 0-based; 2026-12-10, C3). Not correlated: the list is the
+     *  source's own. */
+    @Override
+    protected SqlWriter listElementsSource(SqlWriter writer, SqlSource.ListElements le) {
+        String f = aliasIdent("__f");
+        SqlType t = le.element().type();
+        return writer.append("(SELECT ").piece(typed(w -> w.append(f + ".VALUE"), t)).append(" AS ")
+                .append(aliasIdent(le.element().name())).append(", " + f + ".\"INDEX\" + 1 AS ")
+                .append(aliasIdent(le.ordinal().name())).append(" FROM TABLE(FLATTEN(INPUT => ").expr(le.list(), 0)
+                .append(")) AS " + f + ") AS ").append(aliasIdent(le.alias()));
     }
 
     /** {@code c}, an exploded column of the FLATTEN {@code table}: its list's element at the FLATTEN's position. */
@@ -1308,6 +1402,14 @@ public final class Snowflake extends AnsiSqlRenderer {
 
     @Override
     protected SqlWriter variantAwareCast(SqlWriter writer, SqlExpr.Cast c) {
+        // parseFloat: legend-pure's grammar, lite's TEXT_NOT_FLOAT by name, never the cast's own error (Phase 8)
+        if (isParseFloat(c)) {
+            SqlExpr x = c.value();
+            return guardedParseFloat(writer, x, w -> w.append("REGEXP_LIKE(").expr(x, 0).append(", ")
+                            .append(stringLit(FLOAT_GRAMMAR)).append(")"),
+                    w -> w.append("CAST(TRIM(REGEXP_REPLACE(").expr(x, 0).append(", ")
+                            .append(stringLit("[fF][[:space:]]*$")).append(", '')) AS DOUBLE)"));
+        }
         SqlType target = c.target();
         SqlExpr v = c.value();
         if (target == SqlType.Scalar.TEMPORAL_TEXT || target == SqlType.Scalar.DECIMAL_TEXT) {
@@ -1354,10 +1456,14 @@ public final class Snowflake extends AnsiSqlRenderer {
         if (target == SqlType.Scalar.VARCHAR && isDouble(v)) {
             return floatText(writer, v);
         }
-        // DuckDB's timestamp text: the seconds' fraction to its last nonzero digit, none when zero (measured form)
+        // DuckDB's timestamp text: the seconds' fraction to its last nonzero digit, none when zero (measured form).
+        // NINE digits asked for, then trimmed: a TIMESTAMP_NTZ holds nine and lite sends a literal's nine whole
+        // (S181), so six here dropped digits seven to nine of the text (.123456789 printed .123456; found and run on
+        // the Snowflake lane 2026-11-28, docs/records/edition-homework/step8/probe-engine-date-time-cast-on-a-lane.md:
+        // with FF9 the same value prints whole, and .25 and a whole second print as before)
         if (target == SqlType.Scalar.VARCHAR && isTimestamp(v)) {
             return writer.append("REGEXP_REPLACE(TO_CHAR(").expr(v, 0)
-                    .append(", 'YYYY-MM-DD HH24:MI:SS.FF6'), '\\\\.?0+$', '')");
+                    .append(", 'YYYY-MM-DD HH24:MI:SS.FF9'), '\\\\.?0+$', '')");
         }
         return super.variantAwareCast(writer, c);
     }
@@ -1370,6 +1476,8 @@ public final class Snowflake extends AnsiSqlRenderer {
     protected SqlWriter call(SqlWriter writer, SqlExpr.Call c, int parentPrec) {
         List<SqlExpr> a = c.args();
         return switch (c.fn()) {
+            // census J20 (2026-11-18): the one numeric rule, this dialect's full match (AnsiSqlRenderer.isNumeric)
+            case IS_NUMERIC -> isNumeric(writer, c.args().get(0), parentPrec);
             // ---- each function as this dialect spells it, by name (the dialect program's Phase 1, D1, 2026-10-13:
             // an exhaustive switch; a spelling several databases share is a named helper of the base)
             // the ANSI operators
@@ -1380,8 +1488,7 @@ public final class Snowflake extends AnsiSqlRenderer {
             case NEGATE -> negation(writer, c.args());
             case IS_NULL -> isNullTest(writer, c.args());
             case IS_NOT_NULL -> isNotNullTest(writer, c.args());
-            case IS_DISTINCT_FROM, NULL_SAFE_NOT_EQUAL -> distinctFrom(writer, c.args());
-            case NULL_SAFE_EQUAL -> notDistinctFrom(writer, c.args());
+            case IS_DISTINCT_FROM, NULL_SAFE_NOT_EQUAL, NULL_SAFE_EQUAL, SAME_IN_ORDER, SAME_IN_ANY_ORDER -> nullSafe(writer, c);
             case XOR -> xorAsAndOr(writer, c.args(), parentPrec);
             case PI -> writer.append("pi()");
             case CEILING -> bigintOf(writer, "ceil", c.args());
@@ -1402,10 +1509,11 @@ public final class Snowflake extends AnsiSqlRenderer {
             case DIVIDE -> divideAsDoubles(writer, c.args());
             case MOD -> modFloored(writer, c.args());
             case REM -> modTruncated(writer, c.args());
-            case FLOAT_CANON -> floatCanon(writer, a.get(0));
-            // a double from its digits; any other value (a literal, a decimal slot) through the database's own text of
-            // it, which is exact, as the portable spelling read it
-            case FLOAT_PRINT -> isDouble(a.get(0)) ? floatPrint(writer, a.get(0)) : floatPrintByText(writer, c, parentPrec);
+            case FLOAT_TO_TEXT -> floatToText(writer, a.get(0));
+            // a Float's full-precision text: Snowflake's own casts, never laid out (floatFullText)
+            case FLOAT_FULL_TEXT -> floatFullText(writer, a.get(0));
+            case DATETIME_TO_TEXT, DATETIME_CANON_TEXT, CELL_TEXT ->
+                    throw expandedFirst(c);
             // the hooks: this dialect's own (or the base's refusal)
             case ROUND -> roundHalfEven(writer, c.args());
             case HASH -> hashSigned(writer, c.args());
@@ -1446,7 +1554,6 @@ public final class Snowflake extends AnsiSqlRenderer {
             case COT -> writer.function("cot", c.args());
             case DEGREES -> writer.function("degrees", c.args());
             case EXP -> writer.function("exp", c.args());
-            case FLOOR_RAW -> writer.function("floor", c.args());
             case GREATEST -> writer.function("greatest_ignore_nulls", c.args());
             case LEAST -> writer.function("least_ignore_nulls", c.args());
             case LEFT -> writer.function("left", c.args());
@@ -1472,7 +1579,7 @@ public final class Snowflake extends AnsiSqlRenderer {
             case SQRT -> writer.function("sqrt", c.args());
             case STARTS_WITH -> writer.function("startswith", c.args());
             case ENDS_WITH -> writer.function("endswith", c.args());
-            case SUBSTRING -> writer.function("substr", c.args());
+            case SUBSTRING, SUBSTRING_AS_GIVEN -> writer.function("substr", c.args());
             case TAN -> writer.function("tan", c.args());
             case TANH -> writer.function("tanh", c.args());
             case TRIM -> writer.function("trim", c.args());
@@ -1488,19 +1595,31 @@ public final class Snowflake extends AnsiSqlRenderer {
             // NULL-ignoring, as DuckDB's concat (|| and CONCAT are NULL if any argument is, measured)
             case CONCAT -> writer.piece(concat(flattenConcat(a)));
             case CONCAT_JOIN -> writer.piece(concat(a));
+            // the product's join of a row's cells: Snowflake's CONCAT_WS is NULL for any NULL part, so the parts are an
+            // array compacted of its NULLs and joined (Phase 3)
+            case CONCAT_WS -> writer.append("ARRAY_TO_STRING(ARRAY_CONSTRUCT_COMPACT(").list(a.subList(1, a.size()))
+                    .append("), ").expr(a.get(0), 0).append(")");
             // the engine's out-of-domain answer is NaN; Snowflake raises (measured: acos(2))
             case ACOS, ASIN -> acosArm(writer, c);
+            // within the domain by the statement's own guard: the function alone
+            case ACOS_IN_DOMAIN -> writer.function("ACOS", c.args());
+            case ASIN_IN_DOMAIN -> writer.function("ASIN", c.args());
             case LOG10 -> writer.append("LOG(10, ").expr(a.get(0), 0).append(")");
             // Pure's divide-with-scale is HALF_UP: ROUND over a NUMBER (half away from zero, measured); over a FLOAT
             // in binary, as DuckDB's round (Snowflake's ROUND(FLOAT) rounds the decimal text: 2.675 is 2.68)
             case ROUND_HALF_UP -> roundHalfUp(writer, c);
+            // the database's own ROUND over the arguments as given (legend-engine's roundOfTheDatabase, L4)
+            case ROUND_RAW, DECIMAL_RAW -> asGiven(writer, c, "ROUND", null);
             // DuckDB's // truncates toward zero; x // 0 is NULL (DIV0NULL answers 0, measured)
             case INT_DIVIDE -> intDivide(writer, c);
             case BIT_NOT -> writer.append("BITNOT(").expr(a.get(0), 0).append(")");
             // a 64-bit integer text: CAST rounds a decimal text ('1.5' is 2, measured), so the text is checked first
-            case PARSE_INT -> writer.append("CAST(CASE WHEN REGEXP_LIKE(").expr(a.get(0), 0).append(", ")
-                    .append(stringLit("\\s*[-+]?[0-9]+\\s*")).append(") THEN ").expr(a.get(0), 0).append(" ELSE ")
-                    .expr(a.get(0), 0).append(" || ' is not an integer' END AS BIGINT)");
+            // legend-pure's parseInteger, lite's TEXT_NOT_INTEGER by name, never the cast's own error (Phase 8)
+            case PARSE_INT -> guardedParseInt(writer, a.get(0),
+                    w -> w.append("REGEXP_LIKE(").expr(a.get(0), 0).append(", ").append(stringLit("^[+-]?[0-9]+$"))
+                            .append(")"),
+                    w -> w.append("CAST(").expr(a.get(0), 0).append(" AS BIGINT)"));
+            case CAST_INT, CAST_FLOAT -> rawCast(writer, c, parentPrec);
             // an ISO text with an offset is its UTC instant (a TIMESTAMP_NTZ cast drops the offset, measured)
             case PARSE_DATE -> writer.append("CAST(CONVERT_TIMEZONE('UTC', TO_TIMESTAMP_TZ(").expr(a.get(0), 0)
                     .append(")) AS TIMESTAMP_NTZ)");
@@ -1615,7 +1734,8 @@ public final class Snowflake extends AnsiSqlRenderer {
         List<SqlExpr> a = c.args();
         String f = c.fn() == SqlFn.ACOS ? "ACOS" : "ASIN";
         return writer.append("(CASE WHEN (").expr(a.get(0), 0).append(") BETWEEN -1 AND 1 THEN " + f + "(")
-                .expr(a.get(0), 0).append(") ELSE CAST('NaN' AS DOUBLE) END)");
+                .expr(a.get(0), 0).append(") WHEN (").expr(a.get(0), 0)
+                .append(") IS NOT NULL THEN CAST('NaN' AS DOUBLE) END)");
     }
 
     /** The {@code ROUND_HALF_UP} arm of {@link #call}. */
@@ -1793,6 +1913,15 @@ public final class Snowflake extends AnsiSqlRenderer {
 
     // ---- error(): no raise function
 
+    /** A guarded parse's raise, typed as the slot (the bare raise is VARCHAR here, {@link #raise}): round 73 measured
+     *  CASE ... THEN CAST(x AS BIGINT) ELSE <VARCHAR raise> END unify to a scaled NUMBER, parseInteger('17') read
+     *  back as 17.00000 in the database judge's statement. */
+    @Override
+    protected SqlWriter raiseAs(SqlWriter writer, SqlExpr raise, SqlType slot) {
+        return raise instanceof SqlExpr.Call call && call.fn() == SqlFn.ERROR
+                ? writer.piece(raise(raised(call).args(), slot)) : super.raiseAs(writer, raise, slot);
+    }
+
     /**
      * error(msg[, 'line:col']): the sentinel-wrapped message cast to a type it cannot parse -- the driver's error
      * carries it whole ({@code Numeric value '␟msg␟' is not recognized}, measured with 300 characters), and
@@ -1852,50 +1981,10 @@ public final class Snowflake extends AnsiSqlRenderer {
                 + ") END"));
     }
 
-    /**
-     * Pure's literal spelling of a Float ({@link SqlFn#FLOAT_CANON}), spelled here: {@link #floatText}'s digits, every
-     * zero {@code 0.0}, placed by their exponent at every magnitude; NaN and the infinities the database's text with
-     * {@code .0}, as the portable spelling ({@link FloatCanonText}) writes them. The portable spelling reads the
-     * double's text some fifty times, and this dialect's text is an expression of its own: channel B's standard suite
-     * took 57 minutes on the lane at a76cffee (2026-10-21).
-     */
-    private SqlWriter floatCanon(SqlWriter writer, SqlExpr v) {
-        return writer.piece(shortestDigits(v, d -> "CASE WHEN " + nonFinite(d.value()) + " THEN CAST(" + d.value()
-                + " AS VARCHAR) || '.0' WHEN " + d.value() + " = 0 THEN '0.0' ELSE " + d.sign() + " || " + d.unfolded()
-                + " END"));
-    }
-
-    /**
-     * Pure's print form of a Float ({@link SqlFn#FLOAT_PRINT}), spelled here from {@link #floatText}'s digits, the value
-     * read once: what the portable spelling (dialect/FloatPrintText) makes of {@link #floatText}'s text, which it read
-     * nine times (Snowflake's PCT statement for {@code 1.5 + 2.25} was 48 KB, 46 KB of it the text nine times, measured
-     * 2026-10-22). The text where it is plain (an exponent from -4 to 15); past it, a whole value's exact digits under
-     * 10^38 with {@code .0}; a value from 10^-17 below 10^-4 at eighteen places with its trailing zeros trimmed; else
-     * the text with its exponent. NaN and the infinities are Pure's names, which are Java's.
-     */
-    private SqlWriter floatPrint(SqlWriter writer, SqlExpr v) {
-        return writer.piece(shortestDigits(v, d -> {
-            String x = d.value();
-            String fractionFree = x + " = FLOOR(" + x + ") AND ABS(" + x + ") < 1e38";
-            String inRange = "ABS(" + x + ") >= 1e-17 AND ABS(" + x + ") < 9.007199254740992e15";
-            String fixed = "RTRIM(CAST(CAST(IFF(" + inRange + ", " + x + ", NULL) AS NUMBER(38, 18)) AS VARCHAR), '0')";
-            return "CASE WHEN " + nonFinite(x) + " THEN " + javaNonFinite(x) + " WHEN " + x + " = 0 THEN '0.0' WHEN "
-                    + d.exponent() + " BETWEEN -4 AND 15 THEN " + d.sign() + " || " + d.unfolded() + " WHEN "
-                    + fractionFree + " THEN CAST(CAST(IFF(" + fractionFree + ", " + x + ", NULL) AS NUMBER(38, 0)) AS"
-                    + " VARCHAR) || '.0' WHEN " + inRange + " THEN IFF(ENDSWITH(" + fixed + ", '.'), " + fixed + " || '0', "
-                    + fixed + ") ELSE " + d.sign() + " || LEFT(" + d.digits() + ", 1) || IFF(LENGTH(" + d.digits()
-                    + ") > 1, '.' || SUBSTR(" + d.digits() + ", 2), '') || 'e' || TO_VARCHAR(" + d.exponent() + ") END";
-        }));
-    }
-
-    /** Java's name of the non-finite double {@code x}: Snowflake's NaN equals itself and exceeds every number. */
-    private static String javaNonFinite(String x) {
-        return "CASE WHEN " + x + " = 'NaN'::FLOAT THEN 'NaN' WHEN " + x + " > 0 THEN 'Infinity' ELSE '-Infinity' END";
-    }
-
     /** A Float's shortest digits as {@link #shortestDigits} reads them: the value (for NaN and the infinities), its
      *  sign ({@code '-'} or empty), its significant digits (no sign, no point, no trailing zero; empty for a zero) and
      *  the exponent of the first. */
+
     private record Digits(String value, String sign, String digits, String exponent) {
         /** The digits placed by their exponent, unsigned: {@code 123.456}, {@code 1500.0}, {@code 0.00025} (each count
          *  kept from going negative, since a CASE's branches may all be evaluated). */
@@ -1980,6 +2069,24 @@ public final class Snowflake extends AnsiSqlRenderer {
                 + ", '.', 2), '^0*')) END";
     }
 
+    /**
+     * A Float's full-precision text ({@link SqlFn#FLOAT_FULL_TEXT}, toCSV's Float cell), the database's own casts and no
+     * text composed: every format model over a FLOAT caps it at sixteen significant digits (measured on the lane
+     * 2026-10-24, docs/RESULTS_AND_RENDERERS_2026_10_22.md §5: 566 of 1,946 doubles did not read back), and its DECFLOAT
+     * cast writes seventeen, which read back (1,438 of 1,438 that parsed), always in exponent form ({@code 0.1} as
+     * {@code 1.0000000000000001E-01}), double-rounding the seventeenth digit of 80 of the 1,946 (pre-rounded to
+     * eighteen at run time) though each still reads back; that cast raises on NaN and the infinities, which take the
+     * plain cast. The DECFLOAT cast reads a non-finite value as NULL ({@code IFF}), since a CASE's branches may all be
+     * evaluated here (the review of the slice, 2026-11-25). NULL stays NULL.
+     * Unmeasured as this node until the Snowflake lane runs (B3's (B), agreed 2026-11-25).
+     */
+    private SqlWriter floatFullText(SqlWriter writer, SqlExpr x) {
+        SqlWriter.Piece nonFinite = w -> w.append("(").expr(x, 0).append(") IN ('NaN'::FLOAT, 'inf'::FLOAT, '-inf'::FLOAT)");
+        return writer.append("(CASE WHEN ").piece(nonFinite).append(" THEN CAST(").expr(x, 0)
+                .append(" AS VARCHAR) ELSE CAST(CAST(IFF(").piece(nonFinite).append(", NULL, ").expr(x, 0)
+                .append(") AS DECFLOAT) AS VARCHAR) END)");
+    }
+
     private static String nonFinite(String x) {
         return x + " IN ('NaN'::FLOAT, 'inf'::FLOAT, '-inf'::FLOAT)";
     }
@@ -1991,7 +2098,7 @@ public final class Snowflake extends AnsiSqlRenderer {
     @Override
     protected SqlWriter projectionValue(SqlWriter writer, SqlSelect.Projection p) {
         if (p.out() != null && p.expr() instanceof SqlExpr.Call call && call.fn() == SqlFn.ERROR) {
-            return writer.piece(raise(call.args(), p.out().type()));
+            return writer.piece(raise(raised(call).args(), p.out().type()));
         }
         return super.projectionValue(writer, p);
     }
@@ -2012,7 +2119,7 @@ public final class Snowflake extends AnsiSqlRenderer {
 
     private SqlWriter.Piece branch(SqlExpr value, @com.legend.base.Nullable SqlType slot) {
         return value instanceof SqlExpr.Call call && call.fn() == SqlFn.ERROR
-                ? raise(call.args(), slot) : w -> w.expr(value, 0);
+                ? raise(raised(call).args(), slot) : w -> w.expr(value, 0);
     }
 
     // ---- format
@@ -2567,7 +2674,7 @@ public final class Snowflake extends AnsiSqlRenderer {
     private SqlAgg.Reducer doubleArgs(SqlAgg.Reducer r) {
         List<SqlExpr> args = new ArrayList<>();
         for (SqlExpr x : r.args()) {
-            args.add(isDouble(x) ? x : new SqlExpr.Cast(x, SqlType.Scalar.DOUBLE));
+            args.add(isDouble(x) ? x : new SqlExpr.Cast(x, SqlType.Scalar.DOUBLE, SqlExpr.Reason.DIALECT));
         }
         return new SqlAgg.Reducer(r.fn(), args, r.distinct(), r.orderBy());
     }
@@ -3439,7 +3546,7 @@ public final class Snowflake extends AnsiSqlRenderer {
                         return s;   // COUNT(*)-style using: the writer refuses the pivot by name
                     }
                     args.set(0, new SqlExpr.Case(List.of(new SqlExpr.Case.When(
-                            SqlExpr.Call.of(SqlFn.EQUAL, p.on().get(0), v), args.get(0))), null));
+                            SqlExpr.Call.of(SqlFn.EQUAL, p.on().get(0), v), args.get(0))), null, SqlExpr.Reason.DIALECT));
                     String name = valueText(v) + "__|__" + u.alias();
                     ps.add(new SqlSelect.Projection(new SqlAgg.Reducer(agg.fn(), args, agg.distinct(), agg.orderBy()),
                             name, CarrierStrategies.generatedSlot(p, u, name)));
@@ -3510,5 +3617,27 @@ public final class Snowflake extends AnsiSqlRenderer {
         boolean integral = label == SqlType.Scalar.BIGINT || label == SqlType.Scalar.INTEGER;
         return integral && wire.startsWith("DECIMAL(") && wire.endsWith(",0)")
                 || (label instanceof SqlType.Struct || label instanceof SqlType.Map) && wire.equals("OBJECT");
+    }
+
+    /** {@inheritDoc} The value's NUMBER(38, 6) text, trimmed; NaN and the infinities by Pure's names, which are Java's
+     *  (Snowflake's NaN equals itself and exceeds every number; the brief's measurement, D_BRIEF §1). */
+    @Override
+    @SpellingArm
+    protected SqlWriter floatToText(SqlWriter writer, SqlExpr x) {
+        writer.append("CASE WHEN ").expr(x, 0).append(" IN ('NaN'::FLOAT, 'inf'::FLOAT, '-inf'::FLOAT) THEN CASE WHEN ")
+                .expr(x, 0).append(" = 'NaN'::FLOAT THEN 'NaN' WHEN ").expr(x, 0)
+                .append(" > 0 THEN 'Infinity' ELSE '-Infinity' END ");
+        // NUMBER(38, 6) holds a magnitude below 1e32 (the orchestrator's round 56, 2026-11-15: 1e32, +-1e300 and
+        // Double's max failed the whole statement, "Number out of representable range"): from 1e32 the value's leading
+        // 21 digits, NUMBER(38, 0) of it scaled down, and the rest written as zeros -- its magnitude kept (S311's noise
+        // above 4.5e9), as MySQL's form from 1e60
+        writer.append("WHEN ABS(").expr(x, 0).append(") >= 1E32 THEN CAST(CAST(").expr(x, 0)
+                .append(" / POWER(10, FLOOR(LOG(10, ABS(").expr(x, 0)
+                .append("))) - 20) AS NUMBER(38, 0)) AS VARCHAR) || REPEAT('0', FLOOR(LOG(10, ABS(").expr(x, 0)
+                // a whole value keeps one fraction digit (S311 amended, the user's rulings of 2026-11-19 ~18:05 and
+                // 2026-11-23): every value from 1e32 is whole
+                .append("))) - 20) || '.0' ELSE ");
+        trimmedSix(writer, "RTRIM", w -> w.append("CAST(CAST(").expr(x, 0).append(" AS NUMBER(38, 6)) AS VARCHAR)"));
+        return writer.append(" END");
     }
 }

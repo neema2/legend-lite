@@ -83,6 +83,34 @@ final class Callees {
         return fns.isEmpty() ? null : fns.get(0);
     }
 
+    /** THE MODEL'S EQUALITY, as the substitution holds it: lite's {@code equal} for the comparisons the store
+     *  builds of its own, and for a membership the program wrote the equality that membership is defined by. */
+    record Equal(TypedFunction lites, java.util.function.Function<com.legend.model.FunctionId, TypedFunction> of) {
+    }
+
+    /** {@link #equal} with {@link #equalityOf} beside it; null where the model registers no {@code equal}. */
+    @com.legend.base.Nullable Equal equalities() {
+        TypedFunction lites = equal();
+        return lites == null ? null : new Equal(lites, this::equalityOf);
+    }
+
+    /** The equality the membership {@code membership} is defined by ({@code builtin.Comparisons.equalityOf}), from
+     *  the model: lite's for lite's own {@code contains} and {@code in}, a compatibility door's for a door's. What a
+     *  membership written out as an EXISTS compares by (step 6B, slice 7): the resolver reads the membership's
+     *  function and is told no door. */
+    private TypedFunction equalityOf(com.legend.model.FunctionId membership) {
+        com.legend.model.FunctionId equality = com.legend.builtin.Comparisons.equalityOf(membership);
+        TypedFunction lites = equal();
+        if (lites != null && equality.equals(lites.id())) {
+            return lites;   // lite's own membership: the callee every comparison the store builds has
+        }
+        var fns = ctx.findFunctionById(equality.qualified());
+        if (fns.size() != 1) {
+            throw new IllegalStateException("resolver bug: no one registration of " + equality.qualified());
+        }
+        return fns.get(0);
+    }
+
     /** Any registered isNotEmpty overload — the lowerer dispatches by
      * family. Never null: a missing registration is a resolver bug and
      * throws. */

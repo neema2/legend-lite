@@ -30,19 +30,63 @@ public final class TypedQuery {
     /** Lite's own planning options this query is planned under (none unless asked for: {@link #withOptions}). */
     private final java.util.Set<com.legend.platform.PlanOption> options;
 
+    /** Whether the body is a rewrite's ({@link #withBody}), not the typing of {@code resolved}. */
+    private final boolean bodyRewritten;
+
     TypedQuery(ModelContext ctx, com.legend.protocol.spec.ValueSpecification resolved) {
         this.ctx = ctx;
         this.resolved = resolved;
         this.specs = new SpecCompiler(ctx);
         this.options = java.util.Set.of();
+        this.bodyRewritten = false;
     }
 
     /** This query with {@code body} as its typed statements (a body the test door rewrote statement for statement, the
      *  places kept: {@code LetPlanner.unreadAsStatements}); the model, the resolved query and the spec compiler shared.
      *  An internal of the execution door's, public for the driver's tests as {@link #specs} is. */
     public TypedQuery withBody(List<TypedSpec> body) {
-        TypedQuery q = new TypedQuery(ctx, resolved, specs, options);
+        TypedQuery q = new TypedQuery(ctx, resolved, specs, options, true);
         q.body = List.copyOf(body);
+        return q;
+    }
+
+    /** This query typed in {@code edition}: the one value a door hands the core for meaning (the one-edition
+     *  program's E-2, 2026-12-01; until then a comparison setting, {@code comparing(CrossTypeRule)}): what each
+     *  edition-dependent construct means, in the query and in every body it reaches
+     *  ({@code compiler.spec.edition.EditionRules}). A new query with its own spec compiler -- typed bodies are
+     *  remembered per query, so a model held for two audiences never hands one the other's typing -- and nothing typed
+     *  yet; a door asks for it where it types the query, before anything reads the body. Refused for a query whose body
+     *  was rewritten ({@link #withBody}): the rewrite would be lost. */
+    public TypedQuery inEdition(com.legend.compiler.spec.edition.Edition edition) {
+        return retyped(() -> new SpecCompiler(ctx, edition));
+    }
+
+    /** This query typed in the admitted edition, each function's body it reaches in its own package's (P4, the
+     *  one-edition program's proof, 2026-12-02: mixed editions). */
+    public TypedQuery inEditions(com.legend.compiler.spec.edition.Editions editions) {
+        return retyped(() -> new SpecCompiler(ctx, editions));
+    }
+
+    // (unchecked(), this query typed for a reading that is no compile check -- lite's functions with no cross-type
+    // check, an edition of no one's -- deleted by B1a of the one-edition program, 2026-12-06: its callers plan the query
+    // as its door typed it, or in lite's edition)
+
+    private TypedQuery retyped(java.util.function.Supplier<SpecCompiler> with) {
+        if (bodyRewritten) {
+            throw new IllegalStateException("a query whose body was rewritten is not typed again in another edition:"
+                    + " the door sets it where it types the query");
+        }
+        return new TypedQuery(ctx, resolved, with.get(), options, false);
+    }
+
+    /** This query on {@code data}, the connection data its door hands with its connections (2026-12-06, the user: "yes
+     *  put settings on the connection"; until then a style each planning entry took): every connection the query's
+     *  model resolves carries it -- the session settings its database is opened with, the name an object reference
+     *  gives it ({@link com.legend.model.ConnectionData}). Its typing is unchanged: the spec compiler and a body already
+     *  typed are shared. A door sets it where it makes the query; the planner reads the query's connection. */
+    public TypedQuery withConnectionData(com.legend.model.ConnectionData data) {
+        TypedQuery q = new TypedQuery(ctx.withConnectionData(data), resolved, specs, options, bodyRewritten);
+        q.body = body;
         return q;
     }
 
@@ -50,7 +94,8 @@ public final class TypedQuery {
      *  asked for -- the tests ask for {@code DETERMINISTIC_AS_OF}). */
     public TypedQuery withOptions(java.util.Set<com.legend.platform.PlanOption> o) {
         TypedQuery q = new TypedQuery(ctx, resolved, specs,
-                o.isEmpty() ? java.util.Set.of() : java.util.Collections.unmodifiableSet(java.util.EnumSet.copyOf(o)));
+                o.isEmpty() ? java.util.Set.of() : java.util.Collections.unmodifiableSet(java.util.EnumSet.copyOf(o)),
+                bodyRewritten);
         q.body = body;
         return q;
     }
@@ -61,11 +106,12 @@ public final class TypedQuery {
     }
 
     private TypedQuery(ModelContext ctx, com.legend.protocol.spec.ValueSpecification resolved, SpecCompiler specs,
-            java.util.Set<com.legend.platform.PlanOption> options) {
+            java.util.Set<com.legend.platform.PlanOption> options, boolean bodyRewritten) {
         this.ctx = ctx;
         this.resolved = resolved;
         this.specs = specs;
         this.options = options;
+        this.bodyRewritten = bodyRewritten;
     }
 
     /** The compiled model this query is typed against. */
@@ -92,7 +138,7 @@ public final class TypedQuery {
     public List<TypedSpec> body() {
         List<TypedSpec> b = body;
         if (b == null) {
-            b = List.copyOf(specs.typeQueryBody(resolved));
+            b = List.copyOf(specs.typeQueryBodyMarked(resolved));
             body = b;
         }
         return b;
@@ -125,23 +171,6 @@ public final class TypedQuery {
             out.add(new QueryParameters.Declared(p.name(), t.type(), t.multiplicity()));
         }
         return List.copyOf(out);
-    }
-
-    /**
-     * Whether the query answers a diagnostic's call ({@code print}, {@code println}): a value the program wrote that
-     * legend-engine refuses when the lambda is built (register S128), where a String or Boolean literal or a model's DDL
-     * text is a value it folds (generatePlan answers upstream's ConstantExecutionNode for those: M5, the user's ruling of
-     * 2026-11-11). Read off the last statement's typed root, as the planner's statement road reads it
-     * ({@code BodyPlanner}'s effect dispatch).
-     */
-    public boolean answersADiagnostic() {
-        List<TypedSpec> b = body();
-        TypedSpec root = b.get(b.size() - 1);
-        while (root instanceof com.legend.compiler.spec.typed.TypedFrom fr) {
-            root = fr.source();
-        }
-        return root instanceof com.legend.compiler.spec.typed.TypedNativeCall nc
-                && com.legend.builtin.NativeFn.Effect.isInertDiagnostic(nc.callee().id());
     }
 
     /** The query typed as ONE expression (Phase G): its typed HIR, the front half only. */
@@ -195,7 +224,7 @@ public final class TypedQuery {
      * value the program wrote) is refused by name: its text would not be what runs.
      */
     public com.legend.plan.QueryPlan plan(@com.legend.base.Nullable String runtime) {
-        com.legend.executionplan.ExecutionPlan plan = executionPlan(runtime);
+        com.legend.executionplan.ExecutionPlan plan = executionPlan(runtime, java.util.Set.of());
         if (!plan.answers() || !plan.sendsTheAnswer() || plan.root() instanceof com.legend.executionplan.ExecutionPlan.Sequence) {
             throw new com.legend.error.NotImplementedException("a text plan is the statement that answers, and this"
                     + " query's execution plan " + (!plan.answers() ? "answers nothing"
@@ -223,8 +252,9 @@ public final class TypedQuery {
         return executionPlan(runtime, java.util.Set.of());
     }
 
-    /** {@link #executionPlan(String)} under the engine's execution feature flags ({@code features}: a lowering
-     *  concern, {@code Lowerer.withFeatures}; a flag nothing consumes is refused by name). The one planning entry of a
+    /** {@link #executionPlan(String)} under the engine's execution feature flags ({@code features}: facts of the
+     *  program the planner settles into the functions they make of legend-engine's calls, OfTheDatabase; a flag nothing
+     *  consumes is refused by name, Feature.answered). The one planning entry of a
      *  product query (slice 5, 2026-11-09: the door's and pure/v1's own copies of these lines are gone): planned under
      *  the wall's planning scope (THE WALL's rule 2: no session opens and no run starts while it is planned), and, where
      *  the test lanes ask ({@code -Dlegend.plan.roundtrip=true}, every junit lane: tools/junit/defs.bzl), refused if
@@ -246,6 +276,10 @@ public final class TypedQuery {
             java.util.Set<com.legend.platform.Feature> features, boolean projectDatabase) {
         try (var planning = com.legend.base.RunScope.plans("a query")) {
             com.legend.executionplan.ExecutionPlan plan = PlanMaker.plan(this, runtime, features, projectDatabase);
+            com.legend.planner.PlanningObserver seen = com.legend.planner.PlanningObserver.installed();
+            if (seen != null) {
+                seen.planned(this, runtime);   // the planner's observer (E-1): the server's query log, when named
+            }
             if (Boolean.getBoolean("legend.plan.roundtrip")) {
                 com.legend.executionplan.PlanJson.requireRoundTrip(plan);
             }

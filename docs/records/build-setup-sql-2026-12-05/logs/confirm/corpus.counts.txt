@@ -1,0 +1,3 @@
+/tmp/claude-0/s/532843817493/scratchpad/build/confirm/corpus_duckdb.host.log:[corpus2] pass=2281 fail=277 skipped=5 of 2613 in 107s
+/tmp/claude-0/s/532843817493/scratchpad/build/confirm/corpus_h2.host.log:[corpus2] pass=2153 fail=411 skipped=5 of 2613 in 66s
+[corpus2] pass=621 fail=1985 skipped=5 of 2611 in 162s

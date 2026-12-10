@@ -1,0 +1,719 @@
+######## a5637056c L8.2: the harness's one setting naming the door (compat.HarnessDoor, -Dlegend.harness.door
+compat/HarnessDoor.java:39:     public static HarnessDoor named(@com.legend.base.Nullable String named, HarnessDoor byDefault,
+compat/HarnessDoor.java:42:         if (named == null) {
+compat/HarnessDoor.java:51:         if (!runs.contains(door)) {
+######## d367150e7 L8 two axes: the doors defined once (compat.HarnessDoor), the harnesses defined once (comp
+compat/Harness.java:31:     private final boolean wholeInTheStore;
+compat/Harness.java:32:     private final boolean setupSqlIsH2s;
+compat/Harness.java:33:     private final boolean marksPrints;
+compat/Harness.java:35:     Harness(HarnessDoor byDefault, Set<HarnessDoor> doors, boolean wholeInTheStore, boolean setupSqlIsH2s,
+compat/Harness.java:36:             boolean marksPrints) {
+compat/Harness.java:56:     public boolean wholeInTheStore() {
+compat/Harness.java:61:     public boolean setupSqlIsH2s() {
+compat/Harness.java:66:     public boolean marksPrints() {
+compat/Harness.java:71:     public boolean keepsTheReferencePins(HarnessDoor door) {
+compat/Harness.java:72:         return door == byDefault;
+compat/HarnessDoor.java:7: import com.legend.base.Nullable;
+compat/HarnessDoor.java:63:         com.legend.edge.PrintedRelations.@Nullable Lifted of(TypedQuery query);
+compat/HarnessDoor.java:72:     private final @Nullable PlanStyle harnessStyle;
+compat/HarnessDoor.java:73:     private final boolean compatibility;
+compat/HarnessDoor.java:79:             @Nullable PlanStyle harnessStyle, boolean compatibility, Set<JudgeMode> judges, JudgeMode judge) {
+compat/HarnessDoor.java:101:         if (current != door) {
+compat/HarnessDoor.java:109:     public static HarnessDoor named(@Nullable String named, Harness harness) {
+compat/HarnessDoor.java:120:         if (!harness.doors().contains(door)) {
+compat/HarnessDoor.java:134:         return this == harness.byDefault() ? "" : "-" + value();
+compat/HarnessDoor.java:141:         return compatibility && harness.marksPrints() ? UpstreamPrints.marked(admitted) : admitted;
+compat/HarnessDoor.java:155:     public com.legend.edge.PrintedRelations.@Nullable Lifted lifted(TypedQuery query) {
+compat/HarnessDoor.java:162:         if (harness.setupSqlIsH2s()) {
+compat/HarnessDoor.java:163:             if (harnessStyle == null) {
+compat/HarnessDoor.java:169:         return harness.wholeInTheStore() ? caseStyle : bodyStyle;
+compat/HarnessDoor.java:175:         if (harnessStyle == null) {
+compat/HarnessDoor.java:185:         return compatibility ? com.legend.testdoor.ExecuteOptions.recording(new CompatEdge(recorder, stores), stores)
+compat/HarnessDoor.java:191:     public com.legend.testexec.EdgeRun run(@Nullable SqlReplayReferee referee) {
+compat/HarnessDoor.java:192:         return compatibility ? AppealRun.with(referee) : com.legend.testexec.NoEdgeRun.NONE;
+compat/HarnessDoor.java:197:     public JudgeMode judge(@Nullable String asked) {
+compat/HarnessDoor.java:198:         JudgeMode mode = asked == null ? judge : JudgeMode.valueOf(asked);
+compat/HarnessDoor.java:199:         if (!judges.contains(mode)) {
+######## 7106ae6ba L8 two axes: the guards' rows for the door definition -- its reaches registered, its reads
+compat/Harness.java:32:     private final boolean setupSqlIsUpstreams;
+compat/Harness.java:35:     Harness(HarnessDoor byDefault, Set<HarnessDoor> doors, boolean wholeInTheStore, boolean setupSqlIsUpstreams,
+compat/Harness.java:61:     public boolean setupSqlIsUpstreams() {
+compat/HarnessDoor.java:162:         if (harness.setupSqlIsUpstreams()) {
+######## cc7f4d846 L8 (WIP): the SQL-text arm installed in a run's options by the door definition, never aske
+compat/Harness.java:35:     private final boolean assertsUpstreamsSqlText;
+compat/Harness.java:39:             boolean assertsUpstreamsSqlText, boolean marksPrints) {
+compat/Harness.java:72:     public boolean assertsUpstreamsSqlText() {
+compat/HarnessDoor.java:187:                 ? com.legend.testdoor.ExecuteOptions.recording(new CompatEdge(recorder, stores), stores)
+compat/HarnessDoor.java:199:                 .withSqlTextArm(compatibility && harness.assertsUpstreamsSqlText() ? EdgeEngineTestText.INSTANCE : null);
+compat/SqlTextVerdicts.java:1413:         if (textEqual) {
+testdoor/ExecuteOptions.java:82:     public ExecuteOptions withSqlTextArm(com.legend.testplan.@com.legend.base.Nullable EngineTestText arm) {
+testplan/PlanningOptions.java:32:         @com.legend.base.Nullable EngineTestText sqlTextArm) {
+testplan/PlanningOptions.java:89:     public PlanningOptions withSqlTextArm(@com.legend.base.Nullable EngineTestText arm) {
+######## f789cd64f L8 (WIP): rule 4 held where the judge is chosen -- the test planner's style-identity refus
+######## 19d226df0 L8 (WIP): defect F01 fixed -- a legend-engine project's tests run compat.ProjectRun, which
+compat/ProjectRun.java:6: import com.legend.base.Nullable;
+compat/ProjectRun.java:38:     public EdgeHearing open(TestPlan plan, @Nullable AssertListener callers, java.util.UUID execution) {
+compat/ProjectRun.java:39:         if (!plan.extensionsByVerdict().isEmpty()) {
+compat/ProjectRun.java:46:     private record Hearing(@Nullable AssertListener listener) implements EdgeHearing {
+compat/ProjectRun.java:49:         public TypedSide judged(HostJudgment.EdgeJudged j, List<TypedSide> sides, boolean messaged) {
+compat/ProjectRun.java:75:         public boolean printedBoolean(com.legend.testexecutionplan.Extension print,
+######## 6b7f4cd67 L8 (WIP): the test audience built where the doors are defined (census C30, option A on the
+compat/HarnessDoor.java:225:         private @Nullable SqlReplayReferee referee;
+compat/HarnessDoor.java:239:         public com.legend.testdoor.ExecuteOptions options(boolean shared) {
+######## b8cb60379 L8: the independent audit's fixes -- a run's options carry the judges their door allows, r
+compat/HarnessDoor.java:204:                 .withSqlTextArm(compatibility && harness.assertsUpstreamsSqlText() ? EdgeEngineTestText.INSTANCE : null)
+testplan/PlanningOptions.java:37:         @com.legend.base.Nullable EngineTestText sqlTextArm,
+testplan/PlanningOptions.java:48:         if (judges.isEmpty()) {
+testplan/PlanningOptions.java:52:         if (!judges.contains(judgeMode)) {
+######## 7b9ad11a5 L2 (WIP): the dead switches deleted -- the one-form JSON grammar (C42), the side shape's u
+######## 93cb0050e L2 (WIP): the host doors name their own style -- the pure/v1-only identity check deleted (
+######## f269ba219 L2 (WIP): every door writes the EXISTS as lowered and appends its conjuncts (C12e, C12f; S
+lowering/Lowerer.java:2649:     private static SqlExpr mergeWhere(@com.legend.base.Nullable SqlExpr existing, SqlExpr predicate) {
+lowering/Lowerer.java:2650:         return existing == null ? predicate : Fold.mergeAnd(existing, predicate);
+planner/ProductStatements.java:449:             boolean streaming, List<SqlExpr.PlanParam> slots,
+planner/ProductStatements.java:475:     static Lowerer configured(TypedQuery query, boolean streaming, List<SqlExpr.PlanParam> slots,
+######## 8a23f24c6 L2 (WIP): the last caller of the planner's configured() without the temporal flag
+######## 79909cf32 SPIKE 1 (not for landing): legend-engine's substring as a function the type-checker choose
+compiler/spec/Typer.java:336:                 || c.callee().definition() == null) {
+compiler/spec/Typer.java:342:                 ? com.legend.compiler.spec.edition.EditionRules.comparisonFunction(in, c.callee().id())
+compiler/spec/edition/EditionRules.java:55:     public static @Nullable FunctionId calledFunction(Edition edition, FunctionId called) {
+compiler/spec/edition/EditionRules.java:56:         return switch (edition) {
+lowering/FeatureRules.java:99:                     n.outsideStore() ? Scalars.pureSubstring(n, args, styled) : NamedRules.substrAsGiven(args));
+lowering/Scalars.java:1298:             RULES.put(f, (StyledRule) (n, args, styled) -> n.outsideStore() ? pureSubstring(n, args, styled)
+######## 9759f4afd SPIKE 2 and 3 (not for landing): divide's check and the impossible cast as the engine edit
+compiler/spec/CastChecker.java:72:         if (a.chosen().qualifiedName().equals("meta::pure::functions::lang::cast")
+compiler/spec/edition/EditionRules.java:68:     public static boolean castIsItsOwnFunction(Edition edition, com.legend.compiler.element.type.Type source,
+compiler/spec/edition/EditionRules.java:70:         return switch (edition) {
+compiler/spec/edition/EditionRules.java:76:     private static boolean neverSucceeds(com.legend.compiler.element.type.Type source,
+compiler/spec/edition/EditionRules.java:80:         if (sf == null || tf == null || sf == tf) {
+compiler/spec/edition/EditionRules.java:86:         return !(sf == text && (tf == numeric || tf == temporal) || tf == text && (sf == numeric || sf == temporal));
+compiler/spec/edition/EditionRules.java:89:     private static com.legend.compiler.element.type.Type.Primitive.@Nullable Family familyOf(
+compiler/spec/edition/EditionRules.java:91:         if (t instanceof com.legend.compiler.element.type.Type.PrecisionDecimal) {
+compiler/spec/edition/EditionRules.java:94:         return t instanceof com.legend.compiler.element.type.Type.Primitive p ? p.family() : null;
+lowering/Scalars.java:2745:         if (n != null && ENGINES_UNCHECKED_INSIDE.contains(n.callee().id())) {
+######## c4de9865d SPIKE 4 (not for landing): trim, whose legend-engine answer depends on the database, as th
+lowering/EngineAnswers.java:20:     boolean asTheDatabase(TypedNativeCall call);
+lowering/Scalars.java:570:                     ? SqlExpr.Call.of(SqlFn.TRIM, args.get(0), new SqlExpr.StringLit(PURE_WHITE_SPACE))
+lowering/Scalars.java:1320:                     ? pureSubstring(n, args, styled) : new SqlExpr.Call(SqlFn.SUBSTRING_AS_GIVEN, args));
+planner/EngineDatabases.java:6: import com.legend.base.Nullable;
+planner/EngineDatabases.java:51:     static com.legend.lowering.EngineAnswers on(@Nullable DatabaseType database) {
+planner/EngineDatabases.java:54:             if (w == null) {
+planner/EngineDatabases.java:57:             if (database != null && w.on().contains(database)) {
+planner/EngineDatabases.java:60:             if (w.elsewhere() == Elsewhere.PURES) {
+planner/EngineDatabases.java:64:                     + " on " + (database == null ? "a runtime with no single database" : database.name())
+planner/PlanEnv.java:188:     private com.legend.model.ConnectionDefinition.@com.legend.base.Nullable DatabaseType statementsDatabase() {
+planner/PlanEnv.java:189:         if (runtimeFqn == null) {
+planner/PlanEnv.java:193:                 ? d.type() : null;
+######## 2035e2ff8 P1 (proof, not for landing): where legend-engine runs code settled into plain functions, n
+compiler/spec/UserCallInliner.java:212:                 ? com.legend.compiler.spec.edition.OutsideAStoreQuery.call(c, specs.ctx()) : kids;
+compiler/spec/UserCallInliner.java:360:                 ? com.legend.compiler.spec.edition.OutsideAStoreQuery.call(c, specs.ctx()) : kids;
+compiler/spec/edition/EditionRules.java:110:     public static @Nullable FunctionId puresOwn(FunctionId asTheDatabase) {
+compiler/spec/edition/EditionRules.java:111:         if (com.legend.builtin.Pure.AT_LEGEND_LITE_CAST_AS_THE_DATABASE.contains(asTheDatabase)) {
+compiler/spec/edition/OutsideAStoreQuery.java:28:         if (pures == null) {
+compiler/spec/edition/OutsideAStoreQuery.java:31:         if (pures.equals(EditionRules.CAST)) {
+compiler/spec/edition/OutsideAStoreQuery.java:35:         if (fn.size() != 1) {
+compiler/spec/edition/OutsideAStoreQuery.java:44:         return kids instanceof TypedNativeCall c ? call(c, ctx) : kids;
+edge/EngineTable.java:308:         if (call == null ? kind == com.legend.sql.RaiseKind.CAST_IMPOSSIBLE
+lowering/EngineAnswers.java:21:     boolean asTheDatabase(TypedNativeCall call, boolean corrected);
+lowering/FeatureRules.java:99:                     !styled.engine().asTheDatabase(n, true) ? Scalars.pureSubstring(n, args, styled)
+planner/EngineDatabases.java:60:             String named = corrected ? w.named().replace("/", "(corrected)/") : w.named();
+planner/EngineDatabases.java:62:                     + (call.pos() == null ? "" : " at " + call.pos().startLine() + ":" + call.pos().startColumn())
+planner/EngineDatabases.java:63:                     + " is not yet checked on " + (database == null ? "a runtime with no single database"
+resolver/ClassSources.java:243:                 ? com.legend.compiler.spec.edition.OutsideAStoreQuery.call(c, specs.ctx()) : kids;
+######## f7b626888 P2 (proof, not for landing): which database, settled by the planner into plain functions
+compiler/spec/edition/OfTheDatabase.java:6: import com.legend.base.Nullable;
+compiler/spec/edition/OfTheDatabase.java:53:     public static TypedSpec settle(TypedSpec n, @Nullable DatabaseType database, boolean corrected, ModelContext ctx) {
+compiler/spec/edition/OfTheDatabase.java:55:         if (!(kids instanceof TypedNativeCall c)) {
+compiler/spec/edition/OfTheDatabase.java:59:         if (w == null) {
+compiler/spec/edition/OfTheDatabase.java:62:         if (database != null && w.on().contains(database)) {
+compiler/spec/edition/OfTheDatabase.java:65:         if (w.elsewhere() == Elsewhere.PURES) {
+compiler/spec/edition/OfTheDatabase.java:68:         String named = corrected ? w.named().replace("/", "(corrected)/") : w.named();
+compiler/spec/edition/OfTheDatabase.java:70:                 + (c.pos() == null ? "" : " at " + c.pos().startLine() + ":" + c.pos().startColumn())
+compiler/spec/edition/OfTheDatabase.java:71:                 + " is not yet checked on " + (database == null ? "a runtime with no single database"
+compiler/spec/edition/OfTheDatabase.java:77:         if (fn.size() != 1) {
+planner/PlanEnv.java:188:     public com.legend.model.ConnectionDefinition.@com.legend.base.Nullable DatabaseType database() {
+######## 886073ef1 P6 (proof, not for landing): legend-engine's comparisons settled by where they run, no mar
+builtin/Comparisons.java:190:         if (own == null || !id.equals(IN_PLACE.get(own))) {
+compiler/spec/edition/OutsideAStoreQuery.java:29:         FunctionId pures = comparison != null ? comparison : EditionRules.puresOwn(call.callee().id());
+######## 8f893d4ad P3 (one-edition proof): legend-pure's and legend-engine's editions as rows the edge contri
+compiler/spec/edition/EditionRows.java:6: import com.legend.base.Nullable;
+compiler/spec/edition/EditionRows.java:36:     boolean impossibleCastIsTheDatabases();
+compiler/spec/edition/EditionRows.java:43:     record DatabaseRow(Set<DatabaseType> on, FunctionId databases, @Nullable FunctionId pures, String named) {
+compiler/spec/edition/EditionRules.java:37:             if (rows.edition() == Edition.LITE) {
+compiler/spec/edition/EditionRules.java:40:             if (m.put(rows.edition(), rows) != null) {
+compiler/spec/edition/EditionRules.java:50:         if (rows == null) {
+compiler/spec/edition/EditionRules.java:96:     public static @Nullable FunctionId comparisonFunction(Edition edition, FunctionId lites) {
+compiler/spec/edition/EditionRules.java:97:         return switch (edition) {
+compiler/spec/edition/EditionRules.java:135:                 if (e.getValue().equals(asTheDatabase)) {
+compiler/spec/edition/OfTheDatabase.java:55:         if (w.pures() != null) {
+edge/EngineEditionRows.java:63:     public boolean impossibleCastIsTheDatabases() {
+edge/PureEditionRows.java:46:     public boolean impossibleCastIsTheDatabases() {
+######## 484969aec P4 and P5 (one-edition proof): mixed editions per function body; sort's ties as a lasting 
+compiler/spec/Overloads.java:135:             return t.inEditionOf(a.chosen(), () -> t.comparing(t.bodyOf(a.chosen()) == Typer.Compared.UNREAD
+compiler/spec/Typer.java:176:         if (e == edition) {
+compiler/spec/Typer.java:254:     private record Author(Compared whose, @com.legend.base.Nullable String function,
+compiler/spec/Typer.java:301:         return author == null ? body.get()
+compiler/spec/Typer.java:375:         if (door == null && c.args().size() == 1) {
+compiler/spec/edition/EditionRules.java:85:     public static @Nullable FunctionId tieFunction(Edition edition, FunctionId called,
+compiler/spec/edition/EditionRules.java:87:         return switch (edition) {
+compiler/spec/edition/EditionRules.java:89:             case PURE, ENGINE -> canHoldATie(list) ? rows(edition).tieFunctions().get(called) : null;
+compiler/spec/edition/EditionRules.java:95:     private static boolean canHoldATie(com.legend.compiler.element.type.Type t) {
+compiler/spec/edition/EditionRules.java:96:         return t == com.legend.compiler.element.type.Type.Primitive.NUMBER
+compiler/spec/edition/EditionRules.java:97:                 || t instanceof com.legend.compiler.element.type.Type.TypeVar
+compiler/spec/edition/EditionRules.java:98:                 || t == com.legend.compiler.element.type.Type.Primitive.DATE
+compiler/spec/edition/EditionRules.java:99:                 || t instanceof com.legend.compiler.element.type.Type.ClassType ct
+compiler/spec/edition/Editions.java:33:         if (byPackage.isEmpty()) {
+compiler/spec/edition/Editions.java:37:         String pkg = cut < 0 ? "" : fqn.substring(0, cut);
+compiler/spec/edition/Editions.java:40:             if (e != null) {
+compiler/spec/edition/Editions.java:44:             pkg = up < 0 ? "" : pkg.substring(0, up);
+######## f7ea44613 P7 (one-edition proof): the host judge's number rule is the body's own equality, stated in
+compiler/spec/SpecCompiler.java:372:     public boolean comparesByLitesEquality() {
+compiler/spec/SpecCompiler.java:374:                 com.legend.model.FunctionId.of(com.legend.builtin.Pure.EQUAL__ANY_MANY__ANY_MANY)) == null;
+testexec/BodyRun.java:30:     private final boolean litesEquality;
+testexec/BodyRun.java:32:     BodyRun(EdgeHearing hearing, java.util.function.Supplier<@Nullable SideReader> reader, boolean litesEquality) {
+testexec/Equality.java:302:                 .thenComparingInt(t -> !rules.exactNumbersByValue() ? 0 : java.util.Optional.ofNullable(
+testexec/HostRules.java:12: public record HostRules(HostForms forms, boolean exactNumbersByValue) {
+testexecutionplan/BodyFacts.java:21:         boolean litesEquality) {
+######## 326f0c051 P8 (one-edition proof): legend-engine's H2 settings are the door's connection data
+######## 9f9a9d2e2 proof: compile fixes (a test's quoting, a nullable return)
+builtin/Comparisons.java:188:     public static @com.legend.base.Nullable FunctionId outsideAStoreQuery(FunctionId id) {
+######## 50c201bd2 proof: the audit's fixes and the guards' pins
+compiler/spec/Overloads.java:385:             } else if (!(arg instanceof LambdaFunction) && t.ofAnotherEdition(chosen)) {
+compiler/spec/Typer.java:171:     boolean ofAnotherEdition(com.legend.compiler.element.TypedFunction fn) {
+compiler/spec/Typer.java:172:         return editions.of(fn.qualifiedName()) != edition;
+compiler/spec/Typer.java:239:         if (EqualityClasses.litesOwn(comparison instanceof com.legend.compiler.spec.typed.TypedRunTimeComparison k
+compiler/spec/Typer.java:243:         String fn = comparison instanceof com.legend.compiler.spec.typed.TypedRunTimeComparison k ? k.function() : null;
+compiler/spec/Typer.java:244:         com.legend.compiler.spec.edition.Edition e = fn == null ? editions.admitted() : editions.of(fn);
+compiler/spec/Typer.java:245:         return e == editions.admitted() ? admittedCrossTypes : com.legend.compiler.spec.edition.EditionRules.crossTypes(e);
+compiler/spec/edition/Editions.java:36:             if (fqn.startsWith(pkg + "::") && (nearest == null || pkg.length() > nearest.length())) {
+compiler/spec/edition/Editions.java:40:         return nearest == null ? admitted : byPackage.get(nearest);
+compiler/spec/edition/OfTheDatabase.java:45:     public static TypedSpec settle(TypedSpec n, java.util.function.Supplier<@Nullable DatabaseType> database,
+compiler/spec/edition/OfTheDatabase.java:46:             boolean corrected, ModelContext ctx) {
+compiler/spec/edition/OfTheDatabase.java:47:         if (WHERE.isEmpty()) {
+compiler/spec/edition/OfTheDatabase.java:61:     private static TypedSpec settled(TypedNativeCall c, EditionRows.DatabaseRow w, @Nullable DatabaseType database,
+compiler/spec/edition/OfTheDatabase.java:62:             boolean corrected, ModelContext ctx) {
+compiler/spec/edition/OutsideAStoreQuery.java:47:     private static @com.legend.base.Nullable FunctionId inPlaceAsWritten(FunctionId id) {
+compiler/spec/edition/OutsideAStoreQuery.java:49:         if (own.equals(id) || !com.legend.builtin.Comparisons.readByADoor(own)) {
+compiler/spec/edition/OutsideAStoreQuery.java:53:         return id.equals(com.legend.builtin.Comparisons.asWrittenInPlace(own)) && !id.equals(asWritten) ? asWritten
+edge/PrintTail.java:238:                     : id.equals(Declared.TRIM) || id.equals(Declared.ENGINES_TRIM) ? new Trim() : null;
+######## 814d35723 proof: compile fixes (the ledger's map end, a nullable lookup)
+compiler/spec/edition/Editions.java:37:             if (fqn.startsWith(e.getKey() + "::") && e.getKey().length() > longest) {
+######## 14708357e proof: a caller's argument is kept when the callee's edition differs (asked before the swa
+compiler/spec/Overloads.java:136:             boolean anotherEdition = t.ofAnotherEdition(a.chosen());
+compiler/spec/Overloads.java:354:     private TypedSpec inlineNormalized(AppliedFunction af, Application a, Env env, boolean anotherEdition) {
+compiler/spec/Overloads.java:387:             } else if (!(arg instanceof LambdaFunction) && anotherEdition) {
+######## 5f3423944 P10 (one-edition proof): where code runs, worked out for every program
+compiler/spec/ExecuteChainAssembly.java:522:             Map<String, TypedSpec> queryLetsSink, boolean stampTestLets, boolean marks) {
+compiler/spec/UserCallInliner.java:167:             boolean verdictSource, boolean testBody, boolean marks) {
+compiler/spec/UserCallInliner.java:181:             boolean stamped, boolean marks) {
+compiler/spec/UserCallInliner.java:188:     private final boolean marks;
+compiler/spec/UserCallInliner.java:218:                 ? com.legend.compiler.spec.edition.OutsideAStoreQuery.call(c, specs.ctx(), marks) : kids;
+compiler/spec/UserCallInliner.java:300:             if (isCodeAlone(reduced) || !marks) {
+compiler/spec/UserCallInliner.java:367:                 ? com.legend.compiler.spec.edition.OutsideAStoreQuery.call(c, specs.ctx(), marks) : kids;
+compiler/spec/edition/OutsideAStoreQuery.java:26:     public static TypedSpec call(TypedNativeCall call, ModelContext ctx, boolean marks) {
+compiler/spec/edition/OutsideAStoreQuery.java:32:             return marks ? call.stampedOutsideStore(true) : call;
+compiler/spec/edition/OutsideAStoreQuery.java:58:     public static TypedSpec all(TypedSpec n, ModelContext ctx, boolean marks) {
+compiler/spec/edition/OutsideAStoreQuery.java:60:         return kids instanceof TypedNativeCall c ? call(c, ctx, marks) : kids;
+edge/EngineTable.java:368:     public boolean programsRunInTheStore() {
+edge/EngineTable.java:374:     public boolean marksOutsideStore() {
+edge/PureTable.java:63:     public boolean programsRunInTheStore() {
+edge/PureTable.java:68:     public boolean marksOutsideStore() {
+planner/Edition.java:32:     boolean programsRunInTheStore();
+planner/Edition.java:36:     boolean marksOutsideStore();
+planner/LiteEdition.java:25:     public boolean programsRunInTheStore() {
+planner/LiteEdition.java:30:     public boolean marksOutsideStore() {
+planner/Placement.java:28:     public static boolean anyOutside(Edition edition) {
+planner/Placement.java:33:     static boolean transformsOutside(boolean fetchesAGraph, boolean chained) {
+planner/ProductStatements.java:147:         boolean outside = Placement.anyOutside(edition);
+planner/ProductStatements.java:149:                 outside, !frame && mark != null && outside, edition.marksOutsideStore());
+planner/ProductStatements.java:196:         if (!Placement.anyOutside(edition)) {
+planner/ProductStatements.java:253:             ProgramFrames.Recorder first, boolean frameAnswered, boolean stamp, boolean testBody, boolean marks) {
+resolver/ClassSources.java:243:                 ? com.legend.compiler.spec.edition.OutsideAStoreQuery.call(c, specs.ctx(), outside.marks()) : kids;
+resolver/StampedCode.java:16: public record StampedCode(boolean constraints, boolean transforms, boolean marks) {
+######## d3b264a6b P10: a name clash
+planner/ProductStatements.java:147:         boolean placed = Placement.anyOutside(edition);
+planner/ProductStatements.java:149:                 placed, !frame && mark != null && placed, edition.marksOutsideStore());
+######## 26dc65fe4 P10: the test doubles, the ledger and the javadoc follow the deleted switches
+######## 2897f2e0e parseDecimal spike: legend-engine's parseDecimal faithful per database, Pure's at legend-p
+compiler/spec/edition/EditionRows.java:50:     record DatabaseRow(Map<DatabaseType, FunctionId> on, @Nullable FunctionId pures, String named) {
+compiler/spec/edition/EditionRows.java:57:         public static DatabaseRow same(Set<DatabaseType> databases, FunctionId function, @Nullable FunctionId pures,
+compiler/spec/edition/OfTheDatabase.java:63:         FunctionId databases = database == null ? null : w.on().get(database);
+compiler/spec/edition/OfTheDatabase.java:64:         if (databases != null) {
+edge/EngineEditionRows.java:91:             on.put(d, d == com.legend.model.ConnectionDefinition.DatabaseType.H2
+edge/EngineEditionRows.java:92:                     ? Pure.AT_LEGEND_LITE_PARSE_DECIMAL_AS_DECIMAL_5_2.get(0)
+######## 574e6633e proof: the generator's spelling of the parseDecimal spike's constant (DECIMAL52)
+edge/EngineEditionRows.java:92:                     ? Pure.AT_LEGEND_LITE_PARSE_DECIMAL_AS_DECIMAL52.get(0)
+######## d5e8753a9 proof: legend-engine's unsettled 'as the database' functions refused by name if they reach
+######## c4ae4de1e proof: the generated files and the measured ratchets, from the repository's own generators
+######## c8d5afe11 parseDecimal: Pure's exact parse in every edition, legend-engine's door included (the user
+######## 3abf681f0 proof: DatabaseRow back to one function per row (option A leaves no per-database answer); 
+compiler/spec/edition/EditionRows.java:48:     record DatabaseRow(Set<DatabaseType> on, FunctionId databases, @Nullable FunctionId pures, String named) {
+compiler/spec/edition/OfTheDatabase.java:63:         if (database != null && w.on().contains(database)) {
+######## e639e4047 proof: native-claims.tsv regenerated after the three parseDecimal functions' deletion (baz
+######## 50d6c541b L3 (WIP): P7 reworked -- the body's plan names the equality function its code compares by 
+compiler/spec/SpecCompiler.java:376:         return editions == null ? lites : editions;
+compiler/spec/typed/VariantEquality.java:159:         return PlatformTypes.isAny(s.info().type()) && one != null && (PlatformTypes.isVariant(one)
+testexec/BodyRun.java:32:     BodyRun(EdgeHearing hearing, java.util.function.Supplier<@Nullable SideReader> reader, HostEquality equality) {
+######## b0e47a6fe L2: the independent audit's fixes (M1, M2, L1-L5)
+sql/ExistsJoins.java:122:                     local.isEmpty() ? null : mergeAnd(local.toArray(SqlExpr[]::new)),
+######## b64aa85f2 L4 (work in progress): legend-engine's database rows become functions the type-checker wri
+builtin/WrittenAs.java:59:     public static boolean is(FunctionId called, com.legend.model.NativeFunctionDefinition platform) {
+builtin/WrittenAs.java:66:         return w == null ? called : FunctionId.of(w.platform());
+builtin/WrittenAs.java:73:         return w == null ? qualifiedName : w.platform().qualifiedName();
+builtin/WrittenAs.java:79:         return w == null ? args : args.subList(0, args.size() - w.words());
+compiler/spec/LiteralUnroll.java:389:     private static boolean isToOne(TypedNativeCall c) {
+compiler/spec/LiteralUnroll.java:733:         if ((isToOne(c) || is(c, Pure.AT_MULTIPLICITY_TO_ONE_MANY)) && a.size() >= 1
+compiler/spec/LiteralUnroll.java:749:         if ((isToOne(c) || is(c, Pure.AT_MULTIPLICITY_TO_ONE_MANY) || is(c, Pure.AT_RELATION_FIRST, Pure.AT_COLLECTION_FIRST) || is(c, Pure.AT_RELATION_LAST, Pure.AT_COLLECTION_LAST))
+compiler/spec/SlicingChecker.java:44:         com.legend.model.FunctionId function = own instanceof com.legend.compiler.spec.typed.TypedNativeCall c
+compiler/spec/Typer.java:397:         if (door == null) {
+compiler/spec/Typer.java:403:             if (typed != null) {
+compiler/spec/Typer.java:405:                 if (typed.lastArgument() != null) {
+compiler/spec/edition/EditionRows.java:45:     record DatabaseRow(List<Of> ofs, @Nullable FunctionId pures, String named) {
+compiler/spec/edition/EditionRows.java:48:             if (ofs.isEmpty()) {
+compiler/spec/edition/EditionRows.java:54:         public DatabaseRow(Set<DatabaseType> on, FunctionId databases, @Nullable FunctionId pures, String named) {
+compiler/spec/edition/EditionRows.java:70:     record WhenTyped(Fact fact, FunctionId becomes, @Nullable String lastArgument) {
+compiler/spec/edition/EditionRules.java:86:     public static EditionRows.@Nullable WhenTyped typedFunction(Edition edition, FunctionId called,
+compiler/spec/edition/EditionRules.java:95:     private static EditionRows.@Nullable WhenTyped firstThatHolds(
+compiler/spec/edition/EditionRules.java:96:             java.util.@Nullable List<EditionRows.WhenTyped> rows,
+compiler/spec/edition/EditionRules.java:99:         if (rows == null) {
+compiler/spec/edition/EditionRules.java:103:             if (holds(row.fact(), args, result)) {
+compiler/spec/edition/EditionRules.java:111:     private static boolean holds(EditionRows.Fact fact, java.util.List<com.legend.compiler.spec.typed.TypedSpec> args,
+compiler/spec/edition/EditionRules.java:113:         com.legend.compiler.spec.typed.@Nullable TypedSpec first = args.isEmpty() ? null : args.get(0);
+compiler/spec/edition/EditionRules.java:114:         return switch (fact) {
+compiler/spec/edition/EditionRules.java:116:             case FIRST_OPERAND_A_FLOAT -> first != null
+compiler/spec/edition/EditionRules.java:117:                     && first.info().type() == com.legend.compiler.element.type.Type.Primitive.FLOAT;
+compiler/spec/edition/EditionRules.java:118:             case FIRST_OPERAND_A_DATE_TIME -> first != null
+compiler/spec/edition/EditionRules.java:119:                     && first.info().type() == com.legend.compiler.element.type.Type.Primitive.DATE_TIME;
+compiler/spec/edition/EditionRules.java:120:             case FIRST_OPERAND_ALWAYS_EMPTY -> first != null
+compiler/spec/edition/EditionRules.java:121:                     && first.info().multiplicity() instanceof com.legend.compiler.element.type.Multiplicity.Bounded b
+compiler/spec/edition/EditionRules.java:122:                     && b.upper() != null && b.upper() == 0;
+compiler/spec/edition/EditionRules.java:123:             case FIRST_OPERAND_ZERO_OR_ONE -> first != null
+compiler/spec/edition/EditionRules.java:124:                     && first.info().multiplicity() instanceof com.legend.compiler.element.type.Multiplicity.Bounded b
+compiler/spec/edition/EditionRules.java:125:                     && b.lower() == 0 && b.upper() != null && b.upper() == 1;
+compiler/spec/edition/EditionRules.java:126:             case FIRST_OPERAND_A_ROWS_CELLS -> first instanceof com.legend.compiler.spec.typed.TypedCollection cells
+compiler/spec/edition/EditionRules.java:195:             if (outside != null) {
+compiler/spec/edition/OfTheDatabase.java:66:             if (database != null && of.on().contains(database)) {
+compiler/spec/edition/OutsideAStoreQuery.java:62:         if (n instanceof TypedNativeCall c) {
+compiler/spec/edition/OutsideAStoreQuery.java:65:         if (n instanceof com.legend.compiler.spec.typed.TypedSlice s) {
+compiler/spec/edition/OutsideAStoreQuery.java:67:             return pures == null ? s : s.meaning(pures);
+compiler/spec/edition/OutsideAStoreQuery.java:79:     public static boolean placedAlike(TypedSpec n, ModelContext ctx) {
+compiler/spec/typed/TypedNativeCall.java:28:         @com.legend.base.Nullable com.legend.protocol.SourceInfo pos)
+edge/EmptyCellTexts.java:57:         if (from.size() != to.size()) {
+edge/EngineEdition.java:32:     private final boolean inTheStore;
+edge/EngineEdition.java:34:     private EngineEdition(boolean inTheStore) {
+edge/EngineEdition.java:40:     public boolean programsRunInTheStore() {
+edge/EngineEditionRows.java:87:         if (from.size() != to.size()) {
+edge/EngineEditionRows.java:182:             @com.legend.base.Nullable java.util.List<FunctionId> pures, String... names) {
+edge/EngineEditionRows.java:183:         if (asTheDatabase.size() != of.size() || asTheDatabase.size() != names.length
+edge/EngineEditionRows.java:184:                 || pures != null && pures.size() != of.size()) {
+edge/EngineEditionRows.java:188:             m.put(asTheDatabase.get(i), new DatabaseRow(on, of.get(i), pures == null ? null : pures.get(i), names[i]));
+edge/PrintedRelations.java:498:             if (name.equals(com.legend.builtin.Pure.Lite.CELL_TEXT) && own.size() == 1
+edge/PrintedRelations.java:499:                     && own.get(0) instanceof TypedNativeCall text && text.args().size() == 1
+edge/PrintedRelations.java:520:             boolean makeString = com.legend.builtin.Pure.AT_STRING_MAKE_STRING.contains(written);
+edge/PrintedRelations.java:521:             boolean joinStrings = com.legend.builtin.Pure.AT_STRING_JOIN_STRINGS.contains(written);
+edge/PrintedRelations.java:522:             if ((makeString || joinStrings) && !own.isEmpty()
+edge/PrintedRelations.java:523:                     && own.get(0) instanceof com.legend.compiler.spec.typed.TypedCollection cells
+edge/PrintedRelations.java:617:             boolean makeString = com.legend.builtin.Pure.AT_STRING_MAKE_STRING.contains(written);
+edge/PrintedRelations.java:618:             boolean joinStrings = com.legend.builtin.Pure.AT_STRING_JOIN_STRINGS.contains(written);
+edge/PrintedRelations.java:619:             if (makeString && own.size() == 1) {
+edge/PrintedRelations.java:622:             if ((makeString || joinStrings) && own.size() == 2 && own.get(1) instanceof TypedCString sep) {
+edge/PrintedRelations.java:871:             if (com.legend.builtin.WrittenAs.is(c.callee().id(), com.legend.builtin.Pure.TO_ONE__T_MANY)) {
+edge/PureEdition.java:27:     public boolean programsRunInTheStore() {
+lowering/Scalars.java:2815:     static boolean checked(com.legend.compiler.spec.typed.@com.legend.base.Nullable TypedNativeCall n) {
+lowering/Scalars.java:2816:         return n == null || !ENGINES_UNCHECKED_INSIDE.contains(n.callee().id());
+planner/ProductStatements.java:149:                 placed, !frame && mark != null && placed);
+planner/ProductStatements.java:252:             ProgramFrames.Recorder first, boolean frameAnswered, boolean stamp, boolean testBody) {
+resolver/StampedCode.java:18: public record StampedCode(boolean constraints, boolean transforms) {
+######## 0c36af683 L4 (WIP): legend-pure's texts admitted by the edition at the type-checker; list and date-t
+compiler/spec/edition/PureOnlyTexts.java:6: import com.legend.base.Nullable;
+compiler/spec/edition/PureOnlyTexts.java:37:         switch (edition) {
+compiler/spec/edition/PureOnlyTexts.java:40:                 if (refused != null) {
+compiler/spec/edition/PureOnlyTexts.java:51:     static @Nullable ModelException refusal(TypedNativeCall call) {
+compiler/spec/edition/PureOnlyTexts.java:54:         if (Pure.AT_STRING_TO_REPRESENTATION.contains(id)) {
+compiler/spec/edition/PureOnlyTexts.java:58:         if (Pure.AT_STRING_FORMAT.contains(id) && !args.isEmpty()) {
+compiler/spec/edition/PureOnlyTexts.java:59:             if (args.get(0) instanceof TypedCString fmt) {
+compiler/spec/edition/PureOnlyTexts.java:61:                 if (directive != null) {
+compiler/spec/edition/PureOnlyTexts.java:65:             if (args.size() > 1 && printsAnInstance(args.get(1))) {
+compiler/spec/edition/PureOnlyTexts.java:70:         boolean printsItsArgument = id.equals(FunctionId.of(Pure.TO_STRING__ANY_1))
+compiler/spec/edition/PureOnlyTexts.java:72:         return printsItsArgument && !args.isEmpty() && printsAnInstance(args.get(0)) ? instanceText() : null;
+compiler/spec/edition/PureOnlyTexts.java:77:     static @Nullable String pureOnlyDirective(String fmt) {
+compiler/spec/edition/PureOnlyTexts.java:80:             if (fmt.charAt(i) != '%' || i + 1 >= fmt.length()) {
+compiler/spec/edition/PureOnlyTexts.java:85:             if (d == 't' && i + 2 < fmt.length() && fmt.charAt(i + 2) == '{') {
+compiler/spec/edition/PureOnlyTexts.java:87:                 i = close < 0 ? fmt.length() : close + 1;
+compiler/spec/edition/PureOnlyTexts.java:90:             if (d == 'r') {
+compiler/spec/edition/PureOnlyTexts.java:93:             if (d == '0') {
+compiler/spec/edition/PureOnlyTexts.java:98:                 if (j > i + 2 && j < fmt.length() && fmt.charAt(j) == 'd') {
+compiler/spec/edition/PureOnlyTexts.java:110:     private static boolean printsAnInstance(TypedSpec arg) {
+compiler/spec/edition/PureOnlyTexts.java:111:         if (arg instanceof TypedCollection list) {
+compiler/spec/edition/PureOnlyTexts.java:119:     private static boolean anInstance(Type t) {
+compiler/spec/edition/PureOnlyTexts.java:120:         return t instanceof Type.ClassType c && Type.schemaView(t) == null
+lowering/PureTexts.java:52:         if (t == Type.Primitive.STRING) {
+lowering/PureTexts.java:61:         if (t == Type.Primitive.DATE_TIME && x.type() instanceof com.legend.sql.TypeFact.Typed ty
+lowering/PureTexts.java:62:                 && (ty.type() == com.legend.sql.SqlType.Scalar.TIMESTAMP
+lowering/PureTexts.java:63:                         || ty.type() == com.legend.sql.SqlType.Scalar.TIMESTAMPTZ)) {
+lowering/PureTexts.java:68:         if (t == Type.Primitive.DATE || t == Type.Primitive.STRICT_DATE || t == Type.Primitive.DATE_TIME) {
+lowering/PureTexts.java:71:         if (t == Type.Primitive.DECIMAL || t instanceof Type.PrecisionDecimal) {
+lowering/PureTexts.java:84:     static SqlExpr formatR(Styled styled, @com.legend.base.Nullable TypedSpec typed, SqlExpr e) {
+lowering/PureTexts.java:85:         if (typed != null) {
+lowering/PureTexts.java:87:             if (dp != null) {
+lowering/PureTexts.java:90:             if (typed.info().type() instanceof Type.Primitive p && p != Type.Primitive.STRING) {
+lowering/PureTexts.java:106:     private static @com.legend.base.Nullable SqlExpr dateReprOf(TypedSpec typed, SqlExpr e) {
+lowering/PureTexts.java:107:         if (typed.info().type() == Type.Primitive.DATE_TIME) {
+lowering/PureTexts.java:108:             return typed instanceof TypedCDate cd ? new SqlExpr.StringLit(cd.value().canonicalText() + "+0000")
+lowering/Scalars.java:3392:     static @com.legend.base.Nullable SqlExpr datePrintOf(TypedSpec typed, SqlExpr e) {
+sql/dialect/SQLite.java:1674:         if (DECIMAL_ARITHMETIC.contains(c.fn())
+######## 6df1b9bd8 L4 (WIP): compile fixes; the list and date-time two-form kinds restored (C10, C11 stay liv
+edge/EdgeDateTimeTexts.java:26:     public SqlExpr dateTimeText(SqlExpr x, @com.legend.base.Nullable String written) {
+edge/EdgeDateTimeTexts.java:27:         return written != null ? new SqlExpr.StringLit(written + "+0000")
+edge/PureText.java:136:             if (kind == com.legend.lowering.ListTexts.class) {
+edge/PureText.java:145:             if (kind == com.legend.lowering.DateTimeTexts.class) {
+lowering/DateTimeTexts.java:19:     SqlExpr dateTimeText(SqlExpr x, @com.legend.base.Nullable String written);
+lowering/PureTexts.java:104:     private static @com.legend.base.Nullable SqlExpr dateReprOf(Styled styled, TypedSpec typed, SqlExpr e) {
+lowering/PureTexts.java:106:             return styled.dateTimes().dateTimeText(e, typed instanceof TypedCDate cd ? cd.value().canonicalText() : null);
+lowering/Scalars.java:3385:     static @com.legend.base.Nullable SqlExpr datePrintOf(Styled styled, TypedSpec typed, SqlExpr e) {
+lowering/Scalars.java:3395:         return styled.dateTimes().dateTimeText(e, spec instanceof TypedCDate cd ? cd.value().canonicalText() : null);
+######## 75c1ea10f L4 (WIP): test-body placement keyed on the program's kind, not the door (the L3 audit's SF
+######## 7f7ad254e L4 (WIP): the guards L4 moved, re-pinned with their notes (item 22 (3) of the plan of reco
+compiler/element/type/Type.java:425:         if (sf == null || tf == null || sf == tf) {
+compiler/element/type/Type.java:435:     private static Primitive.@com.legend.base.Nullable Family castFamily(Type t) {
+compiler/element/type/Type.java:439:         return t instanceof Primitive p ? p.family() : null;
+######## 98a6a567c L4: the flags settled by the planner, service tests in legend-engine's edition, lineage's 
+compiler/spec/edition/OfTheDatabase.java:71:         if (substring >= 0 && written.contains(com.legend.platform.Feature.CORRECT_SQL_SUBSTRING_INDEXING)) {
+compiler/spec/edition/OfTheDatabase.java:74:         if (com.legend.builtin.Pure.AT_LEGEND_LITE_EQUAL_AS_WRITTEN_IN_PLACE.contains(id)
+edge/PrintedRelations.java:873:             if (writtenAs(c.callee().id(), com.legend.builtin.Pure.TO_ONE__T_MANY)) {
+edge/PrintedRelations.java:988:     private static boolean writtenAs(com.legend.model.FunctionId called,
+platform/Feature.java:65:             if (!ANSWERED.contains(f)) {
+######## 8909439f0 L4's check fixes and L6: H2's settings a list, its connection's data
+compiler/spec/edition/OutsideAStoreQuery.java:53:         if (com.legend.builtin.Comparisons.lites(id).equals(id)) {
+lowering/AsWritten.java:238:         boolean wholeFirst = left == Type.Primitive.INTEGER && right == Type.Primitive.FLOAT;
+lowering/AsWritten.java:239:         boolean wholeSecond = left == Type.Primitive.FLOAT && right == Type.Primitive.INTEGER;
+######## e99d4fc8c L5 (checks running): legend-engine's PCT door writes each case under ->from(runtime); prog
+compat/HarnessDoor.java:187:         return harness.wholeInTheStore() ? sends.of(query, runtime) : query;
+compat/HarnessDoor.java:204:             if (statement instanceof com.legend.compiler.spec.typed.TypedLet let) {
+compat/HarnessDoor.java:216:         if (value instanceof com.legend.compiler.spec.typed.TypedFrom || holdsCode(value.info().type())) {
+compat/HarnessDoor.java:222:     private static boolean holdsCode(com.legend.compiler.element.type.Type t) {
+compat/HarnessDoor.java:223:         return t instanceof com.legend.compiler.element.type.Type.FunctionType
+compat/HarnessDoor.java:224:                 || t instanceof com.legend.compiler.element.type.Type.GenericType g
+######## 7bc7451ec L5's check fixes: legend-engine's PCT door wraps the last statement alone; edition-rows an
+compat/HarnessDoor.java:206:         body.set(body.size() - 1, last instanceof com.legend.compiler.spec.typed.TypedLet let
+compat/HarnessDoor.java:207:                 ? new com.legend.compiler.spec.typed.TypedLet(let.name(), underTheRuntime(let.value(), context), let.info())
+######## 4752edbc3 WIP L7 slices 2-3: compile errors, store refusals, caught errors, needsAPlan and cell form
+edge/EdgeServer.java:99:     static LegendHttpServer.Routes engineStore(@com.legend.base.Nullable com.legend.queries.SavedQueries queryStore,
+edge/EdgeServer.java:100:             @com.legend.base.Nullable com.legend.queries.SavedCubes cubeStore) {
+edge/EdgeServer.java:114:                     @com.legend.base.Nullable String rawQuery, String body) {
+edge/Presenter.java:185:         private boolean respells;
+edge/Presenter.java:215:             if (!respells) {
+edge/Presenter.java:225:                     if (cell != null && com.legend.result.ArrowWriter.kind(c) == com.legend.result.ArrowWriter.Kind.UNION) {
+edge/Presenter.java:246:     private static boolean holdsText(ExecutionPlan.Column c) {
+edge/Presenter.java:247:         return switch (com.legend.result.ArrowWriter.kind(c)) {
+edge/Presenter.java:259:     private static @com.legend.base.Nullable Object legendPureCell(ExecutionPlan.Column c,
+edge/Presenter.java:260:             @com.legend.base.Nullable Object cell) {
+edge/Presenter.java:261:         if (cell == null) {
+edge/Presenter.java:264:         return switch (com.legend.result.ArrowWriter.kind(c)) {
+edge/Presenter.java:265:             case PURE_TEXT -> cell instanceof PureDateLiteral d ? legendPure(d, c.type(), c, false) : cell;
+edge/Presenter.java:266:             case JSON_TEXT -> cell instanceof PureDateLiteral d ? legendPure(d, c.type(), c, false) : nestedDates(cell, c);
+edge/Presenter.java:267:             case LIST -> cell instanceof List<?> l
+edge/Presenter.java:268:                     ? l.stream().map(x -> legendPureCell(com.legend.result.RowDecode.element(c), x)).toList() : cell;
+edge/Presenter.java:270:                 if (!(cell instanceof Map<?, ?> m)) {
+edge/Presenter.java:275:                     if (m.containsKey(f.name())) {
+edge/Presenter.java:282:                 if (!(cell instanceof Map<?, ?> m)) {
+edge/Presenter.java:298:         return switch (v) {
+edge/Presenter.java:302:                 m.forEach((k, x) -> out.put(k, x == null ? null : nestedDates(x, c)));
+edge/Presenter.java:305:             case List<?> l -> l.stream().map(x -> x == null ? null : nestedDates(x, c)).toList();
+edge/StoreWords.java:100:         if (r == null) {
+edge/StoreWords.java:104:         if (r.kind() != null && ENVELOPED.contains(r.kind())) {
+queries/SavedQueries.java:166:     public record Answer(int status, String json, @com.legend.base.Nullable Refusal refusal) {
+result/ArrowWriter.java:188:             case "DECIMAL", "NUMERIC" -> precisionAndScale(c.slot()) == null ? Kind.DIGITS : Kind.DECIMAL128;
+result/CellText.java:83:     private static String element(@com.legend.base.Nullable Object v, String type, ExecutionPlan.Column c) {
+result/CellText.java:136:     private static Json.Node structure(@com.legend.base.Nullable Object v, ExecutionPlan.Column c) {
+server/LegendHttpServer.java:292:                 if (refusal == null) {
+server/LegendHttpServer.java:299:                 String storeKind = refusal.kind() == null ? "" : refusal.kind().name().toLowerCase(java.util.Locale.ROOT);
+server/LegendHttpServer.java:320:     public static SavedQueries.Answer storeAnswer(String prefix, @com.legend.base.Nullable SavedQueries queryStore,
+server/LegendHttpServer.java:321:             @com.legend.base.Nullable SavedCubes cubeStore, String method, String path,
+server/LegendHttpServer.java:322:             @com.legend.base.Nullable String rawQuery, String body) {
+testexec/NoEdgeRun.java:48:     private record Hearing(@Nullable AssertListener listener) implements EdgeHearing {
+######## 37bc16946 L7 slice 3: compile fixes (a tagged cell's legend-pure text is non-null; the edge tests re
+######## 0e7d0007c L7 slices 2-3: the guards they moved, re-pinned with their notes; the legend-pure receiver
+######## 7ae7b26fc The L4-L7 audit's fixes: the outside-a-store comparison cited by item 14, not S460 alone; 
+######## aa1735e66 WIP (verifying): two defects PR #148's CI found in L4 -- the corpus's order-free join and 
+compat/UpstreamTestBodies.java:354:         if (cell instanceof com.legend.compiler.spec.typed.TypedNativeCall c && c.writtenArgs().size() == 1) {
+compat/UpstreamTestBodies.java:389:         if (!(e instanceof com.legend.compiler.spec.typed.TypedNativeCall j) || j.writtenArgs().size() != 2
+compat/UpstreamTestBodies.java:390:                 || !(j.writtenArgs().get(1) instanceof com.legend.compiler.spec.typed.TypedCString)) {
+######## 366f3d55a The edge net's ruled SQLite moves, the replay gate read as written, and plan item 30
+######## 87624afbf A call an edition swaps keeps what its code wrote; the reference lane types in legend-pure
+compiler/spec/typed/TypedNativeCall.java:34:         @com.legend.base.Nullable com.legend.protocol.SourceInfo pos, @com.legend.base.Nullable Written written)
+compiler/spec/typed/TypedNativeCall.java:61:             @com.legend.base.Nullable com.legend.protocol.SourceInfo pos) {
+######## 220afa822 C14 (L7): every door's activity reports the SQL lite ran (checks running)
+######## 4938c2956 C14's pins; the abs/cast inconsistency fixed by one arithmetic list
+compiler/spec/typed/HeldValues.java:44:     public static @com.legend.base.Nullable java.util.List<TypedSpec> arithmeticOperands(TypedSpec spec) {
+compiler/spec/typed/HeldValues.java:66:     public static @com.legend.base.Nullable String joinedKind(TypedSpec spec,
+compiler/spec/typed/HeldValues.java:69:         if (operands == null) {
+compiler/spec/typed/HeldValues.java:76:             if (k == null || !k.equals("Integer") && !k.equals("Float") && !k.equals("Decimal")) {
+######## 1ee83eddd abs/cast: the kind reader a typed interface (NullAway)
+compiler/spec/typed/HeldValues.java:59:         @com.legend.base.Nullable String of(TypedSpec spec);
+compiler/spec/typed/HeldValues.java:72:     public static @com.legend.base.Nullable String joinedKind(TypedSpec spec, KindOf kindOf) {
+######## 3d9f0559e C13(i): the generator's timestamp cut is a fact of its code's edition; abs/cast ordering b
+compiler/spec/EqualityClasses.java:160:         TypedSpec of = EqualityFacts.declaredOpen(t) ? HeldValues.valuesOf(side) : null;
+compiler/spec/EqualityClasses.java:161:         Type joined = of != null || t != Type.Primitive.NUMBER ? null : HeldValues.joinedType(side, EqualityClasses::held);
+compiler/spec/EqualityClasses.java:162:         return of != null ? held(of) : joined != null ? joined : t;
+compiler/spec/edition/EditionRows.java:42:     boolean generatedTimestampsToTheSecond();
+compiler/spec/edition/EditionRules.java:158:     public static boolean generatedTimestampsToTheSecond(Edition edition) {
+compiler/spec/edition/EditionRules.java:159:         return switch (edition) {
+compiler/spec/typed/HeldValues.java:66:         @com.legend.base.Nullable Type of(TypedSpec spec);
+compiler/spec/typed/HeldValues.java:82:             return k == null ? null : switch (k) {
+compiler/spec/typed/HeldValues.java:89:         return t == null ? null : t == Type.Primitive.INTEGER ? "Integer" : t == Type.Primitive.FLOAT ? "Float"
+compiler/spec/typed/HeldValues.java:95:     public static @com.legend.base.Nullable Type joinedType(TypedSpec spec, TypeOf typeOf) {
+edge/EngineEditionRows.java:114:     public boolean generatedTimestampsToTheSecond() {
+edge/PureEditionRows.java:55:     public boolean generatedTimestampsToTheSecond() {
+testdatagen/LitePrinting.java:44:     private final boolean toTheSecond;
+testdatagen/LitePrinting.java:46:     private LitePrinting(boolean toTheSecond) {
+testdatagen/LitePrinting.java:51:     public static LitePrinting of(boolean toTheSecond) {
+testdatagen/LitePrinting.java:52:         return toTheSecond ? TO_THE_SECOND : INSTANCE;
+testdatagen/LitePrinting.java:57:         if (toTheSecond) {
+testplan/GeneratedTestData.java:199:             @com.legend.base.Nullable String runtimeFqn, com.legend.database.PlanStyle style) {
+######## 82f1d9c64 L7: C05 an activity's comment an edition row; F02 legend-engine's door reads model text in
+compiler/spec/Typer.java:1925:                 ? com.legend.compiler.spec.edition.EditionRules.traceWords(edition()) : null;
+compiler/spec/Typer.java:1926:         if (words != null && !Multiplicity.Bounded.ONE.equals(source.info().multiplicity())) {
+compiler/spec/Typer.java:1933:         return words == null ? read : com.legend.compiler.spec.edition.TraceComments.around(read, words, ctx);
+compiler/spec/edition/EditionRows.java:48:     @Nullable TraceWords traceWords();
+compiler/spec/edition/EditionRules.java:166:     public static EditionRows.@Nullable TraceWords traceWords(Edition edition) {
+compiler/spec/edition/EditionRules.java:167:         return switch (edition) {
+compiler/spec/edition/TraceComments.java:39:     public static boolean isComment(Type receiver, String property) {
+compiler/spec/edition/TraceComments.java:40:         return receiver instanceof Type.ClassType ct && ct.fqn().equals(ACTIVITY) && property.equals("comment");
+compiler/spec/edition/TraceComments.java:47:         if (fn.size() != 1) {
+compiler/spec/edition/TraceComments.java:52:         if (!(m instanceof Multiplicity.Bounded b)) {
+compiler/spec/edition/TraceComments.java:56:                 new Multiplicity.Bounded(b.lower() + 2, b.upper() == null ? null : b.upper() + 2));
+######## 0e3e153d3 C05 and F02 reworked, from the parked branch without its plan-text slot
+Compiler.java:91:     public static ModelContext compileModel(@com.legend.base.Nullable String model,
+######## be69070b2 C05 and F02 verified: the focused round's pins moved by the two changes
+######## 538bc8676 One record of what a call's code wrote: the call's own; builtin.WrittenAs deleted
+compiler/spec/typed/TypedNativeCall.java:67:         if (written != null && written.args() > args.size()) {
+compiler/spec/typed/TypedNativeCall.java:122:             @com.legend.base.Nullable com.legend.protocol.SourceInfo pos) {
+compiler/spec/typed/TypedNativeCall.java:129:         return written == null ? callee.id() : written.callee().id();
+compiler/spec/typed/TypedNativeCall.java:134:         return written == null ? callee.qualifiedName() : written.callee().qualifiedName();
+compiler/spec/typed/TypedNativeCall.java:139:         return written == null ? args : args.subList(0, written.args());
+edge/PrintedRelations.java:868:             if (writtenAs(c, com.legend.builtin.Pure.TO_ONE__T_MANY)) {
+edge/PrintedRelations.java:983:     private static boolean writtenAs(TypedNativeCall call, com.legend.model.NativeFunctionDefinition platform) {
+######## 2260ee99d A call the type-checker writes in place of the code's call is refused without its record
+compiler/spec/typed/TypedNativeCall.java:67:         if (written == null && com.legend.builtin.Pure.WRITTEN_IN_PLACE_OF_A_CALL.contains(callee.qualifiedName())) {
+######## 65acd941a A query's own filter on a model-to-model class under an unchained graph fetch keeps legend
+planner/ProductStatements.java:194:         boolean fetchesAGraph = reads(body, n -> n instanceof com.legend.compiler.spec.typed.TypedGraphFetch);
+planner/ProductStatements.java:195:         boolean chained = reads(body, n -> n instanceof com.legend.compiler.spec.typed.TypedFrom f
+resolver/ClassSources.java:204:     boolean madeByModelToModel(String classFqn) {
+resolver/StampedCode.java:20: public record StampedCode(boolean constraints, boolean transforms, boolean filters) {
+resolver/StoreResolver.java:3093:                 ? (TypedLambda) com.legend.compiler.spec.edition.OutsideAStoreQuery.all(predicate, ctx)
+######## c0dc609c1 is compares by identity: objects, enumeration values and model elements; a primitive refus
+compiler/spec/Typer.java:353:         if (com.legend.builtin.Pure.AT_BOOLEAN_IS.contains(chosen.id())) {
+######## d7a7106f2 C35: the run's id a fact of every answer; no writer handed the plan
+edge/EngineAnswers.java:39:         return new Planned((answer, states) -> switch (answer.shape()) {
+edge/EngineAnswers.java:59:                 if (states.writes()) {
+edge/EngineAnswers.java:65:                 if (!states.sendsTheAnswer()) {
+edge/EngineAnswers.java:68:                 if (states.columns() == null) {
+edge/EngineAnswers.java:81:         return new Planned((answer, states) -> switch (answer.shape()) {
+edge/EngineAnswers.java:107:         if (sql == null) {
+edge/EngineAnswers.java:133:             if (stated == null) {
+edge/PrintedRelations.java:130:             if (answer.stated() != null) {
+edge/PureV1Writer.java:347:         if (execution != null && !execution.equals(answer.execution())) {
+result/Answer.java:6: import com.legend.base.Nullable;
+result/Answer.java:28: public record Answer(ExecutionPlan.TdsResult.Shape shape, UUID execution, @Nullable Stated stated) {
+result/Answer.java:43:     public record Stated(@Nullable String statement, @Nullable List<ExecutionPlan.Column> columns, boolean writes) {
+result/Answer.java:45:             columns = columns == null ? null : List.copyOf(columns);
+result/Answer.java:50:             return statement != null;
+result/Answer.java:57:                 plan.sendsTheAnswer() ? plan.answerSql().statement() : null, plan.answerColumns(), plan.writes()));
+server/LiteV1Planning.java:158:                 ShapedArrow shaped = asArrow[0] ? new ShapedArrow(arrow) : null;
+server/LiteV1Planning.java:160:                     runner.run(typed, runtime, values, new com.legend.result.Output.Rows(shaped != null ? shaped
+server/LiteV1Planning.java:165:                 ran[0] = java.util.Objects.requireNonNull(shaped != null ? shaped.execution : rows.execution,
+server/LiteV1Planning.java:170:         if (answered.status() != 200) {
+server/LiteV1Planning.java:174:         return asArrow[0] ? Answer.bytes(200, arrow.toByteArray(), ARROW, headers)
+server/LiteV1Planning.java:299:         private java.util.@com.legend.base.Nullable UUID execution;
+server/LiteV1Planning.java:345:         private java.util.@com.legend.base.Nullable UUID execution;
+testexec/TestRunner.java:105:             ResultSink early = answer != null && plan.answers() && plan.sendsTheAnswer()
+testexec/TestRunner.java:106:                     ? answer.writerFor(plan.answerShape(), execution) : null;
+testexec/TestRunner.java:449:                 ResultSink asked = early != null ? early : answer.writerFor(planned.answerShape(), execution);
+######## b7e0ec22a C12c: legend-engine's one object bare printed at its door; the lowering writes lite's arra
+compat/PrintedSides.java:82:                     || envelope == JsonWalk.Envelope.TDS && !JsonWalk.readsTheResult(walk)
+compat/PrintedSides.java:84:                     || envelope == JsonWalk.Envelope.VALUES && !walk.isEmpty())) {
+compat/PrintedSides.java:140:         if (!(com.legend.json.Json.parse(values) instanceof com.legend.json.Json.Arr array)
+compat/PrintedSides.java:141:                 || array.items().size() != 1) {
+compat/PrintedSides.java:236:             if (print.envelope() == JsonWalk.Envelope.VALUES) {
+compat/UpstreamPrints.java:585:             } else if (p.envelope() == com.legend.edge.JsonWalk.Envelope.VALUES) {
+edge/PrintedRelations.java:624:         if (values && executedValues(e, lets) instanceof Printed executed) {
+edge/PrintedRelations.java:830:     private static @com.legend.base.Nullable Printed executedValues(TypedSpec e, List<TypedSpec> lets) {
+edge/PrintedRelations.java:833:         while (cur instanceof com.legend.compiler.spec.typed.TypedVariable v) {
+edge/PrintedRelations.java:835:             if (at < 0) {
+edge/PrintedRelations.java:841:         if (!(cur instanceof TypedPropertyAccess read) || !read.property().equals("values")
+edge/PrintedRelations.java:842:                 || e.info().type() != com.legend.compiler.element.type.Type.Primitive.STRING
+edge/PrintedRelations.java:850:             if (frame instanceof com.legend.compiler.spec.typed.TypedFrom f) {
+edge/PrintedRelations.java:854:             int at = frame instanceof com.legend.compiler.spec.typed.TypedVariable v ? bindingOf(v.name(), frameScope)
+edge/PrintedRelations.java:856:             if (at < 0) {
+edge/PrintedRelations.java:862:         if (!(frame instanceof TypedNativeCall call) || call.args().isEmpty()
+edge/PrintedRelations.java:864:                         != com.legend.builtin.NativeFn.Handle.EXECUTE
+edge/PrintedRelations.java:866:                         instanceof com.legend.compiler.spec.typed.TypedLambda lambda)
+testplan/HostJudge.java:381:         TypedSpec actual = args.get(1) instanceof com.legend.compiler.spec.typed.TypedPrinted p ? p.operand() : args.get(1);
+testplan/HostJudge.java:383:                 com.legend.compiler.spec.OrderView.of(actual, letPrefix) == com.legend.compiler.spec.OrderView.INCIDENTAL));
+######## c92dd0001 C12d: an object reference's connection is the door's connection data; LoweringForms delete
+edge/Presenter.java:135:         if (at < 0) {
+edge/Presenter.java:143:             while (j < json.length() && json.charAt(j) != '"') {
+edge/Presenter.java:145:                 if (c == '\\' && j + 1 < json.length() && json.charAt(j + 1) == '/') {
+edge/Presenter.java:149:                     b.append(c == '+' ? '-' : c == '/' ? '_' : c);
+edge/PureText.java:353:         if (!timeZone.matches("[A-Za-z0-9_/+-]+")) {
+edge/PureV1Writer.java:383:                 if (!(batch.get(r, 0) instanceof String text)) {
+lowering/Lowerer.java:207:     private @com.legend.base.Nullable String objectReferenceConnection;
+lowering/Lowerer.java:1933:             if (connection == null) {
+######## e1c741cdf C13b: the test-data routes lay out the tables the generator's plan states; TestDataPlanner
+edge/TestDataRoutes.java:83:             text.append(lines.isEmpty() ? "\n" : lines).append("-----\n");
+edge/TestDataRoutes.java:97:             return cd.quoted() ? "\"" + cd.name() + "\"" : cd.name();
+edge/TestDataRoutes.java:108:         return name.contains(" ") ? "\"" + name + "\"" : name;
+edge/TestDataRoutes.java:122:         if (com.legend.lineage.ScanRelations.isView(ctx, rel.db(), rel.table())) {
+testdatagen/TestDataPlanner.java:76:             boolean hashStrings, LitePrinting printing) {
+testdatagen/TestDataPlanner.java:138:             boolean hashStrings, Views views, LitePrinting printing) {
+testdatagen/TestDataPlanner.java:151:             boolean hashStrings, Views views, @com.legend.base.Nullable Seed seed, LitePrinting printing) {
+testdatagen/TestDataPlanner.java:222:                 @com.legend.base.Nullable Seed seed) {
+testdatagen/TestDataPlanner.java:597:     private static SqlQuery csv(Walk walk, boolean hashStrings, LitePrinting printing) {
+testdatagen/TestDataPlanner.java:633:             boolean hashStrings, LitePrinting printing) {
+testdatagen/TestDataPlanner.java:1254:     private static SqlQuery generatedCells(Table g, boolean hashStrings, LitePrinting printing) {
+######## cff0d8a5a C15: the routing a product fact, legend-engine's door prints the routed query; RoutedQueri
+compat/EdgeCodec.java:174:         if (p.routed() == null) {
+compat/EdgeCodec.java:246:         com.legend.edge.AggAwareActivities.Routed routed = o.get("routed") instanceof Json.Obj ro
+compat/EdgeCodec.java:247:                 ? new com.legend.edge.AggAwareActivities.Routed(ro.getString("mainSet"), ro.getString("className"),
+compat/EdgeCodec.java:252:                 o.getStringOr("envelope", null) == null ? null : JsonWalk.Envelope.valueOf(o.getString("envelope")),
+compat/PrintedSides.java:63:             JsonWalk.@com.legend.base.Nullable Envelope envelope,
+compat/PrintedSides.java:64:             com.legend.edge.AggAwareActivities.@com.legend.base.Nullable Routed routed)
+compat/PrintedSides.java:71:             if ((form == PureRelationTextWriter.Form.ROUTED_QUERY) != (routed != null)
+compat/PrintedSides.java:72:                     || routed != null && (lines || sorted || !row.isEmpty() || rowsJoinedBy != null || ties != null)) {
+compat/PrintedSides.java:294:                 if (columns.size() != 1 || rows.size() != 1 || !(rows.get(0).get(0) instanceof String set)) {
+compat/UpstreamPrints.java:585:             } else if (p.form() == PureRelationTextWriter.Form.ROUTED_QUERY) {
+compat/UpstreamPrints.java:592:                 if (routed == null) {
+compat/UpstreamPrints.java:651:     private static TypedSpec printedAs(PrintedRelations.Side p, boolean lines, TypedSpec operand,
+edge/AggAwareActivities.java:64:             return " | [" + (routedTo.equals(mainSet) ? routedTo + "_Main" : routedTo) + " Class " + className
+edge/AggAwareActivities.java:70:     static boolean readsARoutedQuery(TypedSpec e) {
+edge/AggAwareActivities.java:71:         return e instanceof TypedPropertyAccess pa && pa.property().equals(REWRITTEN_QUERY)
+edge/AggAwareActivities.java:72:                 && pa.source().info().type() instanceof Type.ClassType ct && ct.fqn().equals(ACTIVITY);
+edge/AggAwareActivities.java:79:     public static @com.legend.base.Nullable Routed routed(TypedSpec e, List<TypedSpec> lets, ModelContext ctx) {
+edge/AggAwareActivities.java:80:         if (!readsARoutedQuery(e)) {
+edge/AggAwareActivities.java:84:         if (execute == null || execute.args().size() < 2) {
+edge/AggAwareActivities.java:89:         if (!(query instanceof TypedLambda l) || l.body().size() != 1) {
+edge/AggAwareActivities.java:92:         String mappingFqn = mapping instanceof com.legend.compiler.spec.typed.TypedPackageableRef ref
+edge/AggAwareActivities.java:93:                 ? ref.fullPath() : null;
+edge/AggAwareActivities.java:120:         if (mainSet == null) {
+edge/AggAwareActivities.java:125:             if (!step(op, steps)) {
+edge/AggAwareActivities.java:136:     private static @com.legend.base.Nullable TypedNativeCall executeRead(TypedSpec e, List<TypedSpec> lets) {
+edge/AggAwareActivities.java:138:         boolean activities = false;
+edge/AggAwareActivities.java:139:         while (cur != null) {
+edge/AggAwareActivities.java:140:             if (cur instanceof TypedVariable v) {
+edge/AggAwareActivities.java:142:                 if (value == v) {
+edge/AggAwareActivities.java:148:             if (cur instanceof TypedNativeCall c && com.legend.builtin.NativeFn.Handle.isExecute(c.callee().id())) {
+edge/AggAwareActivities.java:149:                 return activities ? c : null;
+edge/AggAwareActivities.java:151:             if (cur instanceof TypedPropertyAccess pa && pa.property().equals("activities")) {
+edge/AggAwareActivities.java:155:             cur = ch.isEmpty() ? null : ch.get(0);
+edge/PrintedRelations.java:259:                 || side.form() == PureRelationTextWriter.Form.ENGINE_RESULT
+edge/PrintedRelations.java:260:                 || side.form() == PureRelationTextWriter.Form.ROUTED_QUERY) {
+edge/PrintedRelations.java:623:         if (values && AggAwareActivities.readsARoutedQuery(e)) {
+planner/PlanAllocations.java:145:         return activity == null ? null : activity.sql();
+planner/PlanAllocations.java:152:     record Activity(String sql, @Nullable String routedTo) {
+planner/PlanAllocations.java:156:     static @Nullable Activity activity(TypedNativeCall ec, TypedSpec chain, List<TypedSpec> letPrefix,
+planner/PlanAllocations.java:182:     static <T> @Nullable T activityOrNone(java.util.function.Supplier<T> render) {
+planner/PlanAllocations.java:211:     private static Activity activityLite(List<TypedSpec> raw, @Nullable String mappingFqn, SpecCompiler specs,
+planner/PlanAllocations.java:221:                 routed.isEmpty() ? null : routed.get(0));
+planner/PlanAllocations.java:283:     private static LazyRows.@Nullable Computed activityRows(String scope, @Nullable Activity activity,
+planner/PlanAllocations.java:285:         if (activity == null) {
+planner/PlanAllocations.java:291:         List<String> routing = activity.routedTo() == null ? null
+planner/PlanAllocations.java:298:                 "RelationalActivity", sql, comment == null ? "" : comment, ""));
+resolver/AggregationAwareRouting.java:172:     public static @com.legend.base.Nullable String mainSet(ModelContext ctx, String mappingFqn, String classFqn) {
+resolver/AggregationAwareRouting.java:174:         if (md == null) {
+resolver/StoreResolver.java:3030:         if (mainSet != null) {
+resolver/StoreResolver.java:3032:             routedSets.add(aggSet != null ? aggSet : mainSet);
+######## 4b82c42a4 C06: a graph key is the call as Pure writes it; legend-engine's presenter re-spells it
+edge/Presenter.java:180:             if (json.charAt(i) != '"') {
+edge/Presenter.java:189:             if (after < json.length() && json.charAt(after) == ':') {
+edge/Presenter.java:194:                 if (!engine.equals(name)) {
+edge/Presenter.java:195:                     if (out == null) {
+edge/Presenter.java:204:         return out == null ? json : out.append(json, at, json.length()).toString();
+edge/Presenter.java:211:         if (open < 0 || !key.endsWith(")") || (key.indexOf('%', open) < 0 && key.indexOf('\'', open) < 0)) {
+edge/Presenter.java:219:             if (c == '\'') {
+edge/Presenter.java:223:                 while (i < last && key.charAt(i) != '\'') {
+edge/Presenter.java:224:                     if (key.charAt(i) == '\\' && i + 1 < last) {
+edge/Presenter.java:232:             } else if (c == '%') {
+edge/Presenter.java:235:                 while (i < last && key.charAt(i) != ',' && key.charAt(i) != ' ') {
+edge/Presenter.java:239:                 k.append(date).append(date.indexOf('T') >= 0 ? "+0000" : "");
+edge/Presenter.java:254:             if (c == '\\') {
+edge/Presenter.java:258:             if (c == '"') {
+######## 0784e1c79 C10/C11: a list prints [a, b] in every edition; a written DateTime's text is a function of
+compiler/spec/AssertMessages.java:129:         return f == null ? null : specs.asTheEditionMeans(new TypedNativeCall(f, List.of(formatString, formatArgs),
+compiler/spec/SpecCompiler.java:357:     public @com.legend.base.Nullable TypedSpec asTheEditionMeans(@com.legend.base.Nullable TypedSpec call) {
+lowering/PureTexts.java:83:     static SqlExpr formatR(@com.legend.base.Nullable TypedSpec typed, SqlExpr e) {
+lowering/PureTexts.java:104:     private static @com.legend.base.Nullable SqlExpr dateReprOf(TypedSpec typed, SqlExpr e) {
+lowering/Scalars.java:2556:                     ? LiteralSpelling.decimalPrintD(v) : pureToString(k, v));
+lowering/Scalars.java:3244:             if (elements == null) {
+lowering/Scalars.java:3420:     static @com.legend.base.Nullable SqlExpr datePrintOf(DateTimeText dateTimes, TypedSpec typed, SqlExpr e) {
+######## c53cf79fc C07a/C07b (WIP): plan texts answered after inlining by one neutral core step the harness i
+compat/HarnessDoor.java:261:                 .withUpstreamPlans(compatibility ? EnginePlanTexts.INSTANCE : null)
+edge/EnginePlans.java:87:             if (dbBound == null) {
+edge/EnginePlans.java:232:         if (statement instanceof com.legend.compiler.spec.typed.TypedNativeCall ep
+edge/EnginePlans.java:254:         return switch (routine) {
+edge/EnginePlans.java:269:         if (n instanceof com.legend.compiler.spec.typed.TypedNativeCall co
+edge/EnginePlans.java:274:         if (mapped instanceof com.legend.compiler.spec.typed.TypedNativeCall ds
+edge/EnginePlans.java:283:     private static @com.legend.base.Nullable String planTimeZone(com.legend.compiler.spec.typed.TypedNativeCall pep,
+edge/EnginePlans.java:286:                 ? com.legend.compiler.spec.typed.ExecutionContext.reader()
+edge/EnginePlans.java:293:     private static @com.legend.base.Nullable String planMapping(com.legend.compiler.spec.typed.TypedNativeCall pep) {
+edge/EnginePlans.java:294:         return pep.args().get(0) instanceof com.legend.compiler.spec.typed.TypedLambda && pep.args().size() > 1
+edge/EnginePlans.java:295:                 && pep.args().get(1) instanceof com.legend.compiler.spec.typed.TypedPackageableRef pmr
+edge/EnginePlans.java:296:                 ? pmr.fullPath() : null;
+edge/EnginePlans.java:302:         if (planMapping(pep) != null && pep.args().get(0) instanceof com.legend.compiler.spec.typed.TypedLambda plam) {
+edge/EnginePlans.java:304:                 if (prm.type() instanceof com.legend.compiler.element.type.Type.EnumType et) {
+planner/AfterInlining.java:51:         if (step == null) {
+planner/AfterInlining.java:56:         if (back != statement) {
+planner/AfterInlining.java:57:             if (!back.info().equals(statement.info())) {
+planner/AfterInlining.java:61:             if (holdsAUserCall(back) && !holdsAUserCall(statement)) {
+planner/AfterInlining.java:82:     static boolean noValueOfTheCores(TypedSpec call, boolean handles) {
+planner/AfterInlining.java:84:                 || call instanceof TypedNativeCall nc && (NativeFn.DdlStatement.of(nc.callee().id()).isPresent()
+planner/AfterInlining.java:88:     private static void refuseAny(TypedSpec n, boolean handles) {
+planner/AfterInlining.java:89:         if (noValueOfTheCores(n, handles)) {
+planner/AfterInlining.java:92:         if (n instanceof TypedNativeCall co && NativeFn.ContextOwner.of(co.callee().id()).isPresent()) {
+planner/AfterInlining.java:102:     private static boolean holdsAUserCall(TypedSpec n) {
+planner/AfterInlining.java:103:         if (n instanceof TypedUserCall) {
+planner/AfterInlining.java:107:             if (holdsAUserCall(c)) {
+planner/BodyPlanner.java:319:         if (root instanceof TypedNativeCall ds && AfterInlining.noValueOfTheCores(ds, false)) {
+planner/PlanAllocations.java:90:         if (env.afterInlining() == null) {
+planner/PlanAllocations.java:110:         if (rows != null) {
+planner/PlanEnv.java:45:         @Nullable AfterInlining afterInlining,
+planner/PlanEnv.java:70:     public PlanEnv withAfterInlining(@Nullable AfterInlining step) {
+planner/ProductStatements.java:89:             @Nullable String runtime, @Nullable Integer mark,
+planner/ProductStatements.java:90:             Set<Feature> features, @Nullable AfterInlining afterInlining, com.legend.database.PlanStyle style) {
+planner/ProductStatements.java:140:         PlanEnv made = (runtimeRenames.isEmpty() ? env(ctx, runtime, features, rows, style)
+planner/ProgramFrames.java:95:     private final @com.legend.base.Nullable AfterInlining afterInlining;
+planner/ProgramFrames.java:101:     ProgramFrames(boolean testBody, @com.legend.base.Nullable AfterInlining afterInlining) {
+planner/ProgramFrames.java:107:     public @com.legend.base.Nullable AfterInlining afterInlining() {
+planner/ProgramKinds.java:79:     default @com.legend.base.Nullable AfterInlining afterInlining() {
+planner/ProgramState.java:75:             @com.legend.base.Nullable AfterInlining afterInlining) {
+testdoor/ExecuteOptions.java:98:     public ExecuteOptions withUpstreamPlans(com.legend.testplan.@com.legend.base.Nullable UpstreamPlans plans) {
+testplan/BodyDriver.java:859:         if (options.upstreamPlans() != null) {
+testplan/PlanningOptions.java:44:         @com.legend.base.Nullable UpstreamPlans upstreamPlans) {
+testplan/PlanningOptions.java:123:     public PlanningOptions withUpstreamPlans(@com.legend.base.Nullable UpstreamPlans plans) {
+testplan/SeedSqlForms.java:50:                 dbDef != null ? upstream(env).engineSeedSql(csv, dbDef, f -> env.ctx().findDatabase(f))
+testplan/SeedSqlForms.java:58:         if (env.options().upstreamPlans() == null) {
+testplan/Seeds.java:151:             com.legend.planner.@Nullable AfterInlining afterInlining) {
+testplan/Seeds.java:157:                 if (!(com.legend.planner.AfterInlining.handed(call, lets, specs, env)
+testplan/TestDoor.java:148:             boolean systemRouted,
+testplan/TestDoor.java:153:             boolean catalogPreloaded,
+testplan/TestDoor.java:154:             com.legend.planner.@com.legend.base.Nullable AfterInlining afterInlining) {
+testplan/TestKinds.java:109:     private final com.legend.planner.@com.legend.base.Nullable AfterInlining afterInlining;
+testplan/TestKinds.java:112:             boolean catalogPreloaded, com.legend.planner.@com.legend.base.Nullable AfterInlining afterInlining) {
+testplan/TestKinds.java:125:     public com.legend.planner.@com.legend.base.Nullable AfterInlining afterInlining() {
+testplan/TestPlanner.java:274:     static com.legend.planner.@Nullable AfterInlining afterInlining(PlanningOptions options) {
+testplan/TestPlanner.java:275:         return options.upstreamPlans() == null ? null : options.upstreamPlans().afterInlining();
+######## a5f4140b7 WIP C07 (scratch, not for landing): state under audit
+planner/BodyPlanner.java:319:         if (root instanceof TypedNativeCall ds && StepAfterInlining.noValueOfTheCores(ds, false)) {
+planner/StepAfterInlining.java:33:         if (step == null) {
+planner/StepAfterInlining.java:38:         if (back != statement) {
+planner/StepAfterInlining.java:39:             if (!back.info().equals(statement.info())) {
+planner/StepAfterInlining.java:43:             if (holdsAUserCall(back) && !holdsAUserCall(statement)) {
+planner/StepAfterInlining.java:64:     public static boolean noValueOfTheCores(TypedSpec call, boolean handles) {
+planner/StepAfterInlining.java:66:                 || call instanceof TypedNativeCall nc && (NativeFn.DdlStatement.of(nc.callee().id()).isPresent()
+planner/StepAfterInlining.java:70:     private static void refuseAny(TypedSpec n, boolean handles) {
+planner/StepAfterInlining.java:71:         if (noValueOfTheCores(n, handles)) {
+planner/StepAfterInlining.java:74:         if (n instanceof TypedNativeCall co && NativeFn.ContextOwner.of(co.callee().id()).isPresent()) {
+planner/StepAfterInlining.java:84:     private static boolean holdsAUserCall(TypedSpec n) {
+planner/StepAfterInlining.java:85:         if (n instanceof TypedUserCall) {
+planner/StepAfterInlining.java:89:             if (holdsAUserCall(c)) {
+testplan/Seeds.java:157:                 if (!(com.legend.planner.StepAfterInlining.handed(call, lets, specs, env)

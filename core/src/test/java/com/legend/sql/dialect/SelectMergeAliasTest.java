@@ -57,7 +57,7 @@ class SelectMergeAliasTest {
     @Test
     void aDatabaseThatLabelsAColumnAsWrittenDropsBoth() {
         Map<String, String> none = Map.of("CODE", "(none)", "code", "(none)");
-        for (AnsiSqlRenderer d : List.of(new DuckDb(), new SQLite(), new ClickHouse(), new Snowflake())) {
+        for (AnsiSqlRenderer d : List.of(new DuckDb(), new SQLite(), new ClickHouse())) {
             assertEquals(none, aliases(d), d.getClass().getSimpleName());
         }
     }
@@ -65,6 +65,13 @@ class SelectMergeAliasTest {
     @Test
     void postgresKeepsTheAliasOfANameItFoldsToLowerCase() {
         assertEquals(Map.of("CODE", "CODE", "code", "(none)"), aliases(new Postgres()));
+    }
+
+    /** Snowflake folds a store's bare name to upper case (the fold, D8's shape, the user's ruling 3, 2026-12-05), as H2
+     *  does: the audit of the setup-SQL build, its M2 (it labelled as written until then). */
+    @Test
+    void snowflakeKeepsTheAliasOfANameItFoldsToUpperCase() {
+        assertEquals(Map.of("CODE", "(none)", "code", "code"), aliases(new Snowflake()));
     }
 
     @Test

@@ -101,7 +101,7 @@ class LakehouseIngestTest {
 
     private static List<Protocol.Element> parse(String text) {
         List<Protocol.Element> out = new java.util.ArrayList<>();
-        for (Protocol.Element e : PmcdParser.parse(text, Dialect.LEGEND_LITE).model().elements()) {
+        for (Protocol.Element e : PmcdParser.parse(text, GrammarLevel.LEGEND_LITE).model().elements()) {
             if (!(e instanceof Protocol.PSectionIndex)) {
                 out.add(e);
             }
@@ -170,7 +170,7 @@ class LakehouseIngestTest {
     @Test
     void theEnginesDialectRefusesTheSectionInItsOwnWords() {
         ParseException e = assertThrows(ParseException.class,
-                () -> PmcdParser.parse(LEGENDS, Dialect.LEGEND_ENGINE));
+                () -> PmcdParser.parse(LEGENDS, GrammarLevel.LEGEND_ENGINE));
         assertTrue(String.valueOf(e.getMessage()).contains("'Lakehouse' is not a known section parser"),
                 e.getMessage());
     }
@@ -263,7 +263,7 @@ class LakehouseIngestTest {
 
     private static void refused(String ingest, String message) {
         ParseException e = assertThrows(ParseException.class,
-                () -> PmcdParser.parse("###Lakehouse\n" + ingest + "\n", Dialect.LEGEND_LITE));
+                () -> PmcdParser.parse("###Lakehouse\n" + ingest + "\n", GrammarLevel.LEGEND_LITE));
         assertTrue(String.valueOf(e.getMessage()).contains(message), ingest + " -> " + e.getMessage());
     }
 

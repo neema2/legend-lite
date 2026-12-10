@@ -223,6 +223,14 @@ query them if they have grants*. What exists:
   directory, no URL, no `ATTACH` of a file, no `COPY … TO` a file, no `INSTALL`/`LOAD`.
   `lock_configuration` is not used: it also blocks `SET TimeZone`, which sessions need. (Measured:
   `ATTACH ':memory:'` still works, so `//spec:corpus_warehouse` is unchanged, pass 2,474 / fail 107.)
+  **Amended 2026-12-10** (the heavy-failures program's A2b, the user's "A2b okay"): `--import DIR`
+  names the import directory in place of `<data>/import`. It must already exist, and must not be
+  a symbolic link or junction, the root, or a folder that is or holds the data directory or the
+  token key file (`Catalogs.fenced`, `Catalogs.notHolding`). Without `--import`, the key file must
+  not be under `<data>/import` either. The warehouse corpus
+  lane starts the server with a fresh private folder as `--import`, and gives that same folder to
+  its sessions (`Sessions.FileFolder`), so the runner stages a CSV's copy there for the server to
+  read.
 - **Owners and readers.** `--owner NAME` (repeatable) names the users who may do anything:
   DDL, DML, grants, loading from the import directory. Everyone else is a **reader**. The server
   runs its own internal statements as the reserved principal `warehouse`, which is an owner.

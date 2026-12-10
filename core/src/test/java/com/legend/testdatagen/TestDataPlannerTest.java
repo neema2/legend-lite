@@ -35,6 +35,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class TestDataPlannerTest {
 
+    /** A generator's printing in legend-engine's edition: its timestamps to the second (C13 of the one-edition program,
+     *  2026-12-03: a fact of the generator's code; the plan style's two-form answer, the edge's, until then). */
+    private static final LitePrinting UPSTREAM = LitePrinting.TO_THE_SECOND;
+
+    /** The server routes' text of {@code planned}: the product's one statement run once, its text re-laid out at the
+     *  edge (the user, 2026-12-03: the product single statement; census C13 ran a statement a table until then). */
+    private static String routesText(Connection c, SqlDialect dialect, TestDataPlanner.Planned planned) throws Exception {
+        return com.legend.edge.TestDataRoutes.routesText(planned, text(c, dialect, planned.csv()));
+    }
+
+
     private static final String MODEL = """
             ###Relational
             Database t::DB
@@ -115,17 +126,22 @@ class TestDataPlannerTest {
         }
     }
 
-    /** Two identifier entries for one table: upstream's assert, by its words (the B2d.3 audit's L2, 2026-11-12:
-     *  getRowIdentifiersForTable, TDG:487 -- until then the last entry was kept, silently). */
+    /** Two identifier entries for one table: refused as a kind with its facts, lite's sentence (the B2d.3 audit's L2,
+     *  2026-11-12: until then the last entry was kept, silently; J7 of the edge audit, 2026-11-18: upstream's assert's
+     *  words, getRowIdentifiersForTable, TDG:487, are the edge's). */
     @org.junit.jupiter.api.Test
-    void twoEntriesForOneTableAreUpstreamsAssert() {
+    void twoEntriesForOneTableAreRefusedAsAKind() {
         ModelContext ctx = Compiler.compileModel(MODEL);
-        com.legend.error.AssertFailed e = org.junit.jupiter.api.Assertions.assertThrows(
-                com.legend.error.AssertFailed.class, () -> TestDataPlanner.plan(ctx,
+        TestDataPlanner.RowIdentifiersRepeated e = org.junit.jupiter.api.Assertions.assertThrows(
+                TestDataPlanner.RowIdentifiersRepeated.class, () -> TestDataPlanner.plan(ctx,
                         query("|t::Person.all()->project([p|$p.name], ['n'])"), "t::M",
                         List.of(ids("PERSON", "ID", 2L), ids("PERSON", "ID", 3L)), null, false, PlannerViews.of(ctx),
-                        TestDataPlanner.Printing.CLEAN));
-        assertEquals("Multiple table row identifiers passed for the table: PERSON", e.getMessage());
+                        LitePrinting.INSTANCE));
+        assertEquals("test data generation: the table PERSON is given row identifiers more than once", e.getMessage());
+        assertEquals("PERSON", e.table());
+        assertTrue(e instanceof com.legend.error.RecordedAsAFailedAssert);
+        assertEquals("Multiple table row identifiers passed for the table: PERSON",
+                com.legend.edge.PureMessages.compile(e));
     }
 
     /** The server routes' text as their writer writes it (the B2d.3 audit's M1 and M2, 2026-11-12): the header each
@@ -171,19 +187,25 @@ class TestDataPlannerTest {
             LambdaFunction mixed = query("|t::Mixed.all()->project([m|$m.firstName, m|$m.age, m|$m.lastName],"
                     + " ['f', 'a', 'l'])");
             List<TestDataGenerator.TableRowIds> one = List.of(ids("MIXED", "ID", 1L, 2L));
-            assertEquals("default\nMIXED\n\"last name\",AGE,ID,firstName\nkim,40,2,bob\nlee,30,1,ann\n-----\n",
-                    text(c, dialect, TestDataPlanner.route(ctx, mixed, "t::M", one, null, false).csv()), type.name());
+            // the routes' text: the product's rows in the product's order (by its cells in its columns' order: AGE
+            // first), each line's cells in the routes' column order (2026-12-03: by the cells in the routes' order, a
+            // statement a table, until then -- "kim,40,2,bob" first)
+            assertEquals("default\nMIXED\n\"last name\",AGE,ID,firstName\nlee,30,1,ann\nkim,40,2,bob\n-----\n",
+                    routesText(c, dialect, TestDataPlanner.plan(ctx, mixed, "t::M", one, null, false, PlannerViews.of(ctx),
+                            null, LitePrinting.INSTANCE)), type.name());
             // the function's text: its header as before (upper-cased plain names, sorted so)
             assertEquals("default\nMIXED\nAGE,FIRSTNAME,ID,last name\n30,ann,1,lee\n40,bob,2,kim\n-----\n",
                     text(c, dialect, TestDataPlanner.plan(ctx, mixed, "t::M", one, null, false, PlannerViews.of(ctx),
-                            TestDataPlanner.Printing.CLEAN)
+                            LitePrinting.INSTANCE)
                             .csv()), type.name());
             // the default seed over an empty table: no key, so every row -- none -- and the block's blank line
             LambdaFunction none = query("|t::None.all()->project([x|$x.n], ['n'])");
             TestDataPlanner.Seed seed = TestDataPlanner.seed(ctx, none, "t::M", true,
                     PlannerViews.queries(ctx, "t::M", "t::RT"));
-            assertEquals("default\nNONE\nID,N\n\n-----\n", text(c, dialect,
-                    TestDataPlanner.route(ctx, none, "t::M", List.of(), seed, false).csv()), type.name());
+            assertEquals("default\nNONE\nID,N\n\n-----\n", routesText(c, dialect,
+                    TestDataPlanner.plan(ctx, none, "t::M", List.of(), null, false, PlannerViews.of(ctx), seed,
+                            LitePrinting.INSTANCE)),
+                    type.name());
         }
     }
 
@@ -221,7 +243,7 @@ class TestDataPlannerTest {
                     + String.join(",\n", line.formatted("B"), line.formatted("Z"), line.formatted("a"),
                             line.formatted("b")) + "\n  ])\n", text(c, dialect, TestDataPlanner.seedString(ctx, seed)),
                     type.name());
-            assertTrue(text(c, dialect, TestDataPlanner.seedJson(ctx, seed)).endsWith("\"rowIdentifiers\":["
+            assertTrue(text(c, dialect, com.legend.edge.TestDataRoutes.seedJson(TestDataPlanner.seedFacts(ctx, seed), NO_TIMESTAMP_KEY)).endsWith("\"rowIdentifiers\":["
                     + "{\"columnValuePairs\":[{\"name\":\"CODE\",\"value\":\"B\"}]},"
                     + "{\"columnValuePairs\":[{\"name\":\"CODE\",\"value\":\"Z\"}]},"
                     + "{\"columnValuePairs\":[{\"name\":\"CODE\",\"value\":\"a\"}]},"
@@ -324,7 +346,7 @@ class TestDataPlannerTest {
                 Mapping t::M ( t::X: Relational { ~mainTable [t::DB]T id: [t::DB]T.ID } )
                 """);
         TestDataPlanner.Planned planned = TestDataPlanner.plan(ctx, query("|t::X.all()->project([x|$x.id], ['i'])"),
-                "t::M", List.of(ids("T", "ID", 1L)), null, false, PlannerViews.of(ctx), TestDataPlanner.Printing.CLEAN);
+                "t::M", List.of(ids("T", "ID", 1L)), null, false, PlannerViews.of(ctx), LitePrinting.INSTANCE);
         TestDataPlanner.Comparison c = TestDataPlanner.same(planned, List.of(new TestDataPlanner.Expected("default", "T",
                 List.of("ID"), List.of(List.of("1")))), ctx, "t::One", "");
         assertEquals("Table \"T\" not found in Schema \"default\" in Database(s) t::One", c.fails());
@@ -487,7 +509,7 @@ class TestDataPlannerTest {
         TestDataPlanner.Planned planned = TestDataPlanner.plan(ctx, query("|t::X.all()->project([x|$x.n], ['n'])"),
                 "t::M", List.of(new TestDataGenerator.TableRowIds("S1", "T", List.of(
                         new TestDataGenerator.RowId(List.of("ID"), List.of(1L))))), null, false, PlannerViews.of(ctx),
-                TestDataPlanner.Printing.CLEAN);
+                LitePrinting.INSTANCE);
         // two schemas' T and the default T: each its own table, none refused as declared twice
         assertEquals(java.util.Set.of("T", "S1.T", "S2.T"), TestDataPlanner.slice(planned, ctx, "t::DB").keySet());
         assertEquals(java.util.Set.of("t::DB|T", "t::DB|S1.T", "t::DB|S2.T"), TestDataPlanner.reads(ctx, "t::DB"));
@@ -524,7 +546,7 @@ class TestDataPlannerTest {
                     query("|t::K.all()->project([k|$k.name, k|$k.n], ['a', 'b'])"), "t::M",
                     List.of(new TestDataGenerator.TableRowIds("default", "K", List.of(
                             new TestDataGenerator.RowId(List.of("N"), List.of(1L))))), null, false, PlannerViews.of(ctx),
-                    TestDataPlanner.Printing.CLEAN);
+                    LitePrinting.INSTANCE);
             com.legend.sql.SqlQuery k = TestDataPlanner.slice(planned, ctx, "t::DB").get("K");
             int rows = 0;
             try (Statement s = c.createStatement(); ResultSet r = s.executeQuery(dialect.render(k))) {
@@ -607,15 +629,15 @@ class TestDataPlannerTest {
             assertEquals(table.formatted("KEYS") + "{\"columnValuePairs\":[{\"name\":\"ID\",\"value\":1}]},"
                     + "{\"columnValuePairs\":[{\"name\":\"ID\",\"value\":2}]},"
                     + "{\"columnValuePairs\":[{\"name\":\"ID\",\"value\":3}]}]}",
-                    text(c, dialect, TestDataPlanner.seedJson(ctx, three)));
+                    text(c, dialect, com.legend.edge.TestDataRoutes.seedJson(TestDataPlanner.seedFacts(ctx, three), NO_TIMESTAMP_KEY)));
             assertEquals(table.formatted("CODES") + "{\"columnValuePairs\":[{\"name\":\"CODE\",\"value\":\"a'b\"}]},"
                     + "{\"columnValuePairs\":[{\"name\":\"CODE\",\"value\":\"c\\\\d\"}]},"
                     + "{\"columnValuePairs\":[{\"name\":\"CODE\",\"value\":\"e\\nf\"}]}]}",
-                    text(c, dialect, TestDataPlanner.seedJson(ctx, codes)));
+                    text(c, dialect, com.legend.edge.TestDataRoutes.seedJson(TestDataPlanner.seedFacts(ctx, codes), NO_TIMESTAMP_KEY)));
             // no key: an empty list
-            assertEquals(table.formatted("KEYS") + "]}", text(c, dialect, TestDataPlanner.seedJson(ctx,
+            assertEquals(table.formatted("KEYS") + "]}", text(c, dialect, com.legend.edge.TestDataRoutes.seedJson(TestDataPlanner.seedFacts(ctx,
                     TestDataPlanner.seed(ctx, query("|t::K.all()->filter(k|$k.id > 99)->project([k|$k.name], ['n'])"),
-                            "t::M", false, queries))));
+                            "t::M", false, queries)), NO_TIMESTAMP_KEY)));
         }
     }
 
@@ -674,30 +696,37 @@ class TestDataPlannerTest {
             assertFalse(big.equals("100000000000000000000.0") || small.equals("0.00001"), big + " " + small);
             // lite's own: the timestamp in full, lite's writers' canonical text, on every database
             assertEquals("default\nEVENT\nAMOUNT,ID,ON_DAY,STAMP\n"
-                    + small + ",5,2020-01-02,2020-01-02T03:04:05.500000000+0000\n"
-                    + "3.14,1,2020-01-02,2020-01-02T03:04:05.123000000+0000\n"
-                    + "17.0,2,2021-02-03,2020-01-02T03:04:05.000000000+0000\n"
-                    + big + ",4,2020-01-02,2020-01-02T03:04:05.123456000+0000\n"
+                    + small + ",5,2020-01-02,2020-01-02T03:04:05.500000000Z\n"
+                    + "3.14,1,2020-01-02,2020-01-02T03:04:05.123000000Z\n"
+                    + "17.0,2,2021-02-03,2020-01-02T03:04:05.000000000Z\n"
+                    + big + ",4,2020-01-02,2020-01-02T03:04:05.123456000Z\n"
                     + "---null---,3,---null---,---null---\n-----\n",
                     text(c, dialect, TestDataPlanner.plan(ctx, q, "t::M", ids, null, false, PlannerViews.of(ctx),
-                            TestDataPlanner.Printing.CLEAN).csv()), type.name());
+                            LitePrinting.INSTANCE).csv()), type.name());
             // backwards compatibility: upstream's SimpleDateTimeFormat, the fraction cut
             assertEquals("default\nEVENT\nAMOUNT,ID,ON_DAY,STAMP\n" + small + ",5,2020-01-02,2020-01-02 03:04:05\n"
                     + "3.14,1,2020-01-02,2020-01-02 03:04:05\n"
                     + "17.0,2,2021-02-03,2020-01-02 03:04:05\n" + big + ",4,2020-01-02,2020-01-02 03:04:05\n"
                     + "---null---,3,---null---,---null---\n-----\n",
                     text(c, dialect, TestDataPlanner.plan(ctx, q, "t::M", ids, null, false, PlannerViews.of(ctx),
-                            TestDataPlanner.Printing.COMPAT).csv()), type.name());
-            // the seed's JSON: a timestamp key as upstream's ValueTransformer writes it, lite's canonical text
+                            UPSTREAM).csv()), type.name());
+            // the seed's JSON: a timestamp key as the caller writes it (here the product's DateTime text; the seed
+            // route's, upstream's ValueTransformer text, is the edge's: TestDataRoutesTest, B11, 2026-11-17)
             TestDataPlanner.Seed stamps = TestDataPlanner.seed(ctx, query("|t::S.all()->project([x|$x.n], ['n'])"),
                     "t::M", false, PlannerViews.queries(ctx, "t::M", "t::RT"));
             assertEquals("{\"table\":{\"_type\":\"table\",\"table\":\"STAMPS\",\"schema\":\"default\",\"database\":"
                     + "\"t::DB\"},\"rowIdentifiers\":[{\"columnValuePairs\":[{\"name\":\"STAMP\",\"value\":"
-                    + "\"2020-01-02T03:04:05.123000000+0000\"}]},{\"columnValuePairs\":[{\"name\":\"STAMP\",\"value\":"
-                    + "\"2020-01-03T00:00:00.000000000+0000\"}]}]}", text(c, dialect, TestDataPlanner.seedJson(ctx, stamps)),
+                    + "\"2020-01-02T03:04:05.123000000Z\"}]},{\"columnValuePairs\":[{\"name\":\"STAMP\",\"value\":"
+                    + "\"2020-01-03T00:00:00.000000000Z\"}]}]}", text(c, dialect, com.legend.edge.TestDataRoutes.seedJson(TestDataPlanner.seedFacts(ctx, stamps),
+                    x -> com.legend.sql.SqlExpr.Call.of(com.legend.sql.SqlFn.DATETIME_TO_TEXT, x))),
                     type.name());
         }
     }
+
+    /** A seed's timestamp key text where the seed holds none (the route's own is the edge's: B11, 2026-11-17). */
+    private static final java.util.function.UnaryOperator<com.legend.sql.SqlExpr> NO_TIMESTAMP_KEY = x -> {
+        throw new AssertionError("this seed holds no timestamp key");
+    };
 
     /** EVENT {@code id}'s AMOUNT as the database casts it to a text. */
     private static String cast(Connection c, int id) throws Exception {
@@ -727,28 +756,37 @@ class TestDataPlannerTest {
         }
     }
 
-    /** No identifiers for a starting table -- the root, a view's main table: upstream's error, its example's keys not
-     *  read (the user's ruling R3, 2026-11-11; register S300). */
+    /** No identifiers for a starting table -- the root, a view's main table: the generator's refusal, a kind with its
+     *  facts and lite's own words; upstream's sentence the edge's, worded from the facts, its example's keys not read
+     *  (the user's ruling R3, 2026-11-11; register S300; J7/K12 of the edge audit, 2026-11-17). */
     @ParameterizedTest
     @MethodSource("inMemory")
     void noStartingRowsIsUpstreamsError(DatabaseType type) {
         ModelContext ctx = Compiler.compileModel(viewModel(type));
-        com.legend.error.AssertFailed root = org.junit.jupiter.api.Assertions.assertThrows(
-                com.legend.error.AssertFailed.class, () -> TestDataPlanner.plan(ctx,
+        TestDataPlanner.NoRowIdentifiers root = org.junit.jupiter.api.Assertions.assertThrows(
+                TestDataPlanner.NoRowIdentifiers.class, () -> TestDataPlanner.plan(ctx,
                         query("|t::Order.all()->project([o|$o.id], ['i'])"), "t::M", List.of(), null, false,
-                        PlannerViews.of(ctx, "t::RT", Databases.dialect(type)), TestDataPlanner.Printing.CLEAN));
+                        PlannerViews.of(ctx, "t::RT", Databases.dialect(type)), LitePrinting.INSTANCE));
+        assertEquals("test data generation: no row identifiers for the root table t::DB.ORDERS", root.getMessage());
+        assertEquals(List.of("t::DB", "default", "ORDERS"), List.of(root.database(), root.schema(), root.table()));
+        assertEquals(null, root.view());
+        assertEquals(List.of("ID"), root.keys().stream().map(com.legend.model.DatabaseDefinition.ColumnDefinition::name)
+                .toList());
+        assertTrue(root instanceof com.legend.error.RecordedAsAFailedAssert);
         assertEquals("Row Identifers should be provided for the root table: t::DB.ORDERS [ID:INT]\nExample:\n"
                 + "  meta::relational::testDataGeneration::createTableRowIdentifiers(t::DB, 'default', 'ORDERS', [\n\n"
-                + "  ])\n", root.getMessage());
-        com.legend.error.AssertFailed view = org.junit.jupiter.api.Assertions.assertThrows(
-                com.legend.error.AssertFailed.class, () -> TestDataPlanner.plan(ctx,
+                + "  ])\n", com.legend.edge.PureMessages.compile(root));
+        TestDataPlanner.NoRowIdentifiers view = org.junit.jupiter.api.Assertions.assertThrows(
+                TestDataPlanner.NoRowIdentifiers.class, () -> TestDataPlanner.plan(ctx,
                         query("|t::Order.all()->project([o|$o.pnl.pnl], ['p'])"), "t::M",
                         List.of(ids("ORDERS", "ID", 1L)), null, false, PlannerViews.of(ctx, "t::RT", Databases.dialect(type)),
-                        TestDataPlanner.Printing.CLEAN));
+                        UPSTREAM));
+        assertEquals("test data generation: no row identifiers for the root table t::DB.PNL of the view PNLVIEW",
+                view.getMessage());
         assertEquals("Row Identifers should be provided for the root table of the view (PNLVIEW): t::DB.PNL"
                 + " [ORDER_ID:INT]\nExample:\n"
                 + "  meta::relational::testDataGeneration::createTableRowIdentifiers(t::DB, 'default', 'PNL', [\n\n"
-                + "  ])\n", view.getMessage());
+                + "  ])\n", com.legend.edge.PureMessages.compile(view));
     }
 
     /** A column resolved by its exact name, as upstream resolves one (the orchestrator's go, 2026-11-12: no case
@@ -760,7 +798,7 @@ class TestDataPlannerTest {
         com.legend.error.NotImplementedException e = org.junit.jupiter.api.Assertions.assertThrows(
                 com.legend.error.NotImplementedException.class, () -> TestDataPlanner.plan(ctx,
                         query("|t::Person.all()->project([p|$p.name], ['n'])"), "t::M",
-                        List.of(ids("PERSON", "id", 2L)), null, false, PlannerViews.of(ctx), TestDataPlanner.Printing.CLEAN));
+                        List.of(ids("PERSON", "id", 2L)), null, false, PlannerViews.of(ctx), LitePrinting.INSTANCE));
         assertEquals("testDataGen: column 'id' not on table 'PERSON'", e.getMessage());
     }
 
@@ -797,7 +835,7 @@ class TestDataPlannerTest {
             List<TestDataGenerator.TableRowIds> ids, boolean hash, int fetches, String expected,
             TestDataPlanner.Views views) throws Exception {
         TestDataPlanner.Planned planned = TestDataPlanner.plan(ctx, query(query), "t::M", ids, null, hash, views,
-                TestDataPlanner.Printing.CLEAN);
+                LitePrinting.INSTANCE);
         String sql = dialect.render(planned.csv());
         assertFalse(sql.toUpperCase(java.util.Locale.ROOT).contains("CREATE"), sql);
         String text;

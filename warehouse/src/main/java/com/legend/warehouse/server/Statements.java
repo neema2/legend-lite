@@ -319,13 +319,19 @@ public final class Statements implements AutoCloseable {
                 return;
             }
             AdminStatements.Admin admin = AdminStatements.parse(run.request.sql(), run.request.catalog());
+            if (admin != null && !run.request.parameters().isEmpty()) {
+                finish(run, State.FAILED, new ApiError(ErrorCode.BAD_REQUEST, "a grant statement binds no parameters"));
+                return;
+            }
             if (admin != null && !owner) {
                 finish(run, State.FAILED, new ApiError(ErrorCode.FORBIDDEN, "only an owner may manage grants"));
                 return;
             }
             if (admin != null && !(admin instanceof AdminStatements.ShowGrants)) {
                 if (!run.request.describeOnly()) administer(admin);   // describing a change makes none
-                run.result = new ResultMeta(List.of(), run.request.describeOnly() ? 0 : -1, 0);
+                // a grant statement binds no parameters (refused above): described, it counts none
+                run.result = run.request.describeOnly() ? new ResultMeta(List.of(), 0, 0, 0L, false)
+                        : new ResultMeta(List.of(), -1, 0);
                 finish(run, State.SUCCEEDED, null);
                 return;
             }
@@ -340,12 +346,15 @@ public final class Statements implements AutoCloseable {
             }
             String sql = admin != null ? showGrants() : run.request.sql();
             if (run.request.describeOnly()) {
-                // What the statement will return, from DuckDB's prepare; nothing runs.
-                run.result = new ResultMeta(ResultEncoder.api(c.describe(sql)), 0, 0);
+                // What the statement will return and the parameters it binds, from DuckDB's prepare; nothing runs.
+                run.result = described(c.describe(sql));
                 finish(run, State.SUCCEEDED, null);
                 return;
             }
-            try (Result r = c.execute(sql)) {
+            // the request's values bound to its ?s, in order (the API's parameters, the orchestrator's ruling (a),
+            // 2026-11-17): bound at run, never pasted into the text
+            Object[] bound = run.request.parameters().toArray();
+            try (Result r = bound.length == 0 ? c.execute(sql) : c.execute(sql, bound)) {
                 if (r.hasRows()) {
                     collect(run, r);
                 } else {
@@ -375,6 +384,13 @@ public final class Statements implements AutoCloseable {
         }
     }
 
+    /** A described statement's result: its columns (or that they await its parameters) and its parameters' count. */
+    private static ResultMeta described(Conn.Description d) throws ResultEncoder.Unsupported {
+        List<Result.Column> columns = d.columns();
+        return columns == null ? new ResultMeta(List.of(), 0, 0, d.parameters(), true)
+                : new ResultMeta(ResultEncoder.api(columns), 0, 0, d.parameters(), false);
+    }
+
     /**
      * A statement on an attached catalog ({@link Attachment}): that database's SQL, which no authorizer here
      * can read, so a reader needs USAGE of the whole catalog; then it runs there, tagged for a cancel.
@@ -385,6 +401,12 @@ public final class Statements implements AutoCloseable {
             finish(run, State.FAILED, new ApiError(ErrorCode.FORBIDDEN, "no USAGE granted on catalog " + catalog));
             return;
         }
+        if (!run.request.parameters().isEmpty()) {
+            // the attached database prepares its own text (postgres_query and kin), which binds no value of ours
+            finish(run, State.FAILED, new ApiError(ErrorCode.BAD_REQUEST, catalog + " is attached to "
+                    + attachment.databaseType + ": a statement there binds no parameters"));
+            return;
+        }
         if (AdminStatements.parse(run.request.sql(), catalog) != null) {
             finish(run, State.FAILED, new ApiError(ErrorCode.BAD_REQUEST, catalog + " is attached to "
                     + attachment.databaseType + ": roles and grants are managed from a DuckDB catalog"));
@@ -393,7 +415,7 @@ public final class Statements implements AutoCloseable {
         String sql = attachment.passthrough(run.request.sql(), run.id);
         if (run.request.describeOnly()) {
             // DuckDB binds the passthrough by asking the attached database to prepare it: its columns, nothing run
-            run.result = new ResultMeta(ResultEncoder.api(c.describe(sql)), 0, 0);
+            run.result = described(c.describe(sql));
             finish(run, State.SUCCEEDED, null);
             return;
         }

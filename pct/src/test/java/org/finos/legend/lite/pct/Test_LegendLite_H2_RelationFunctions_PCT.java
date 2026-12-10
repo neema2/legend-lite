@@ -11,7 +11,6 @@ import org.finos.legend.pure.m3.pct.reports.config.PCTReportConfiguration;
 import org.finos.legend.pure.m3.pct.reports.config.exclusion.ExclusionSpecification;
 import org.finos.legend.pure.m3.pct.reports.model.Adapter;
 import org.finos.legend.pure.m3.pct.shared.model.ReportScope;
-import org.finos.legend.pure.runtime.java.interpreted.testHelper.PureTestBuilderInterpreted;
 
 import static org.finos.legend.engine.test.shared.framework.PureTestHelperFramework.wrapSuite;
 
@@ -30,7 +29,9 @@ import static org.finos.legend.engine.test.shared.framework.PureTestHelperFramew
  *
  * <p>Measured 2026-09-23 against legend-engine's own H2 manifest at the pinned
  * release (pct-manifests/relational-h2/RelationFunctions_manifest.json): 21 of
- * these 27 fail there too — H2 has no list type, no UNNEST, no LATERAL — and 6
+ * these 27 fail there too — each needs a list operation lite's H2 dialect does not write yet, an UNNEST of a
+ * row's own array, or a LATERAL (corrected 2026-11-28: H2 HAS arrays; it lacks only the last two, run on 2.5.252,
+ * docs/records/database-recheck-2026-11-26/h2-arrays-run-2026-11-28.md) — and 6
  * fail only here (marked). The engine fails 37 relation tests on H2 that lite
  * passes (pivots, as-of joins, flatten).
  */
@@ -43,7 +44,8 @@ public class Test_LegendLite_H2_RelationFunctions_PCT extends PCTReportConfigura
     // Pinned by a STABLE part of the message: several carry a per-run
     // execution trace id, and the runner matches by containment.
     private static final MutableList<ExclusionSpecification> expectedFailures = Lists.mutable.with(
-            // H2 has no list type: the list functions have no encoding on this dialect
+            // lite's H2 dialect does not write these list functions yet (H2 has arrays: a gap of ours, not H2's;
+            // corrected 2026-11-28, database-recheck D7)
             one("meta::pure::functions::relation::variant::tests::flatten::testFlatten_LateralJoin_Nested_Extend_Function_1__Boolean_1_", "LIST_FILTER reached a dialect without a list encoding"),
             one("meta::pure::functions::relation::tests::extend::testVariantColumn_filter_Function_1__Boolean_1_", "LIST_FILTER reached a dialect without a list encoding"),
             one("meta::pure::functions::relation::tests::filter::testVariantColumn_filterOutputFromLambda_Function_1__Boolean_1_", "LIST_FILTER reached a dialect without a list encoding"),
@@ -63,15 +65,14 @@ public class Test_LegendLite_H2_RelationFunctions_PCT extends PCTReportConfigura
             one("meta::pure::functions::relation::variant::tests::flatten::testFlatten_LateralJoin_Function_1__Boolean_1_", "UNNEST reached a dialect without an unnest placement"),
             one("meta::pure::functions::relation::variant::tests::flatten::testFlatten_LateralJoin_Nested_Function_1__Boolean_1_", "UNNEST reached a dialect without an unnest placement"),
             one("meta::pure::functions::relation::tests::composition::testVariantMapColumn_keys_LateralFlatten_Function_1__Boolean_1_", "UNNEST reached a dialect without an unnest placement"),
-            one("meta::pure::functions::relation::tests::composition::testVariantMapColumn_values_LateralFlatten_Function_1__Boolean_1_", "UNNEST reached a dialect without an unnest placement"),
+            one("meta::pure::functions::relation::tests::composition::testVariantMapColumn_values_LateralFlatten_Function_1__Boolean_1_", "UNNEST reached a dialect without an unnest placement")
             // NOTE 2026-10-20 (the parity phase): testSimpleProject, testSimpleProjectList, testSimpleProjectWithEmpty
             // and testFilterPostProject unpinned -- a lateral over a constant list is that list's rows, each struct
             // field a column (ConstantLateralsAsRows)
-            // H2 has no LATERAL: the SQL lite renders is refused by the database
-            one("meta::pure::functions::relation::tests::lateral::testLateralJoin_Function_1__Boolean_1_", "Function \"LATERAL\" not found"),
-            one("meta::pure::functions::relation::tests::lateral::testLateralJoin_Chained_Function_1__Boolean_1_", "Function \"LATERAL\" not found"),
-            one("meta::pure::functions::relation::tests::lateral::testLateralJoinAreInnerJoins_Function_1__Boolean_1_", "Function \"LATERAL\" not found"),
-            one("meta::pure::functions::relation::tests::lateral::testLateralJoin_CorrelatedColumnNameAlsoOnInner_Function_1__Boolean_1_", "Function \"LATERAL\" not found")
+            // (the four lateral tests -- testLateralJoin, _Chained, AreInnerJoins, _CorrelatedColumnNameAlsoOnInner --
+            // left this list 2026-11-26: each lateral only filters its source by the row before it, which is a join
+            // on that filter; H2 has no LATERAL and never needed one for them -- CorrelatedFiltersAsJoins, the user's
+            // ruling of 2026-11-25 on the Pure-mode gaps)
             // the ten uncast dynamic pivots answer since the probe plan (2026-10-20, KeyedPivot: the keys read
             // first, the body written for them on every database); their pins of step 9 (2026-10-19) removed
             // with the run that passed them
@@ -81,7 +82,7 @@ public class Test_LegendLite_H2_RelationFunctions_PCT extends PCTReportConfigura
         // the census gate keys its H2 pins on the backend (PctCensusGate)
         return PctCensusGate.wrap("Relation", wrapSuite(
                 () -> true,
-                () -> PureTestBuilderInterpreted.buildPCTTestSuite(reportScope, expectedFailures, adapter),
+                () -> WholeFailures.buildPCTTestSuite(reportScope, expectedFailures, adapter),
                 () -> false,
                 Lists.mutable.empty()));
     }

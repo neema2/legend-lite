@@ -68,7 +68,11 @@ final class ProgramRunnerTest {
             ExecutionPlan.Target systemTarget = com.legend.planner.SystemCatalog.target(
                     com.legend.Compiler.compileModel(""), com.legend.planner.ConnectionPlans.type(Databases.PLATFORM));
             // the run's leases of the system databases (2026-11-09: the leases themselves, where a function was handed)
-            try (SystemDatabase.Leases leases = SystemDatabase.leases()) {
+            // inside a run, as exec takes a lease: the first lease of a process MAKES the catalog, which sends its
+            // loads, and a statement outside a run is refused (until 2026-11-29 this test passed only where an earlier
+            // test of its JVM had made the catalog)
+            try (SystemDatabase.Leases leases = SystemDatabase.leases();
+                    var run = com.legend.base.RunScope.enter()) {
                 PlanSessions.Source source = PlanSessions.of(body, leases);
                 assertEquals(Sessions.identity(leases.sessionFor(systemTarget)),
                         Sessions.identity(source.open(systemTarget)), "the System target opens the leased session");
@@ -90,16 +94,19 @@ final class ProgramRunnerTest {
         }
     }
 
-    /** A system database's target names the process's catalog by the load that makes it (B4, 2026-11-11, the audit's
-     *  finding 5): a target with none -- a graph's own system database, which no plan names since -- is refused by
-     *  name. */
+    /** A system database's target names a catalog the process made, or one its own ONCE loads make (B4, 2026-11-11, the
+     *  audit's finding 5; since 2026-12-01 the catalog is named by the plan's name for it, so a target with no load may
+     *  name one a preload made): a target with none, naming a catalog nothing made -- a graph's own system database,
+     *  which no plan names since -- is refused by name: as a second catalog where the process holds one already, else
+     *  as one no load makes. Either way it registers nothing (the catalog the process holds reads as before). */
     @Test
     void aSystemTargetThatMakesNoCatalogIsRefusedByName() {
         ExecutionPlan.Target bare = new ExecutionPlan.Target(new ExecutionPlan.Database.System(
                 com.legend.planner.ConnectionPlans.type(Databases.PLATFORM), "a-graph"), List.of(), List.of(), null, null, null);
         try (SystemDatabase.Leases leases = SystemDatabase.leases()) {
             var refused = assertThrows(IllegalStateException.class, () -> leases.sessionFor(bare));
-            assertTrue(refused.getMessage().contains("makes the catalog"), refused.getMessage());
+            assertTrue(refused.getMessage().contains("makes the catalog") || refused.getMessage().contains(
+                    "a second catalog"), refused.getMessage());
         }
     }
 
@@ -196,7 +203,7 @@ final class ProgramRunnerTest {
                 new ProgramRunner.Callback(2, List.of(), null))), Map.of(), sessions(), DataStores.none(), (id, o) -> {
                     open[id - 1] = o;
                     if (id == 1) {
-                        read.add(o.read(declared, null, Map.of()).rows().get(0).get(0));
+                        read.add(com.legend.testing.PlanRows.read(o, declared, null, Map.of()).rows().get(0).get(0));
                     }
                 }, sink, java.util.UUID.randomUUID());
         assertEquals(List.of(5L), read);
@@ -204,7 +211,7 @@ final class ProgramRunnerTest {
         assertEquals(List.of("columns", "batch", "end"), sink.events);
         assertEquals(List.of(List.of(7L)), sink.answerRows);
         IllegalStateException after = assertThrows(IllegalStateException.class,
-                () -> open[0].read(declared, null, Map.of()));
+                () -> com.legend.testing.PlanRows.read(open[0], declared, null, Map.of()));
         assertTrue(after.getMessage().contains("once the program has ended"), after.getMessage());
     }
 
@@ -216,7 +223,7 @@ final class ProgramRunnerTest {
                 List.of(col("value", "Integer", "INTEGER")));
         IllegalStateException e = assertThrows(IllegalStateException.class, () -> ProgramRunner.run(
                 new ProgramRunner.Program(List.of(), List.of(new ProgramRunner.Callback(1, List.of(declared), null))),
-                Map.of(), sessions(), DataStores.none(), (id, o) -> o.read(other, null, Map.of()), new Recording(), java.util.UUID.randomUUID()));
+                Map.of(), sessions(), DataStores.none(), (id, o) -> com.legend.testing.PlanRows.read(o, other, null, Map.of()), new Recording(), java.util.UUID.randomUUID()));
         assertTrue(e.getMessage().contains("no step of the program declared"), e.getMessage());
     }
 
@@ -239,10 +246,10 @@ final class ProgramRunnerTest {
                         target), null), null),
                 new ProgramRunner.Callback(1, List.of(good, bad), null))), Map.of(), sessions(), DataStores.none(), (id, o) -> {
                     assertTrue(o.insideATransaction(), "a program that writes runs in one transaction");
-                    o.guarded(sp, () -> o.read(good, null, Map.of()), e -> {
+                    o.guarded(sp, () -> com.legend.testing.PlanRows.read(o, good, null, Map.of()), e -> {
                         throw new AssertionError(e);
                     });
-                    o.guarded(sp, () -> o.read(bad, null, Map.of()), e -> {
+                    o.guarded(sp, () -> com.legend.testing.PlanRows.read(o, bad, null, Map.of()), e -> {
                         raised.add(e instanceof com.legend.error.DataError ? "raised" : "other: " + e);
                         return null;
                     });

@@ -148,6 +148,12 @@ public final class MongoDbConnector implements DatabaseConnector {
             return state;
         }
 
+        /** A MongoDB reads no file of the runner's (its dialect refuses a file's load by name). */
+        @Override
+        Sessions.@com.legend.base.Nullable FileFolder fileFolder() {
+            return null;
+        }
+
         @Override
         public void close() {
             client.close();

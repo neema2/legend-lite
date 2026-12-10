@@ -68,7 +68,59 @@ final class CastChecker {
                 && InferenceKernel.FUNCTION_CARRIER_FQNS.contains(g2.rawFqn())) {
             return lit;
         }
-        return new TypedCast(a.args().get(0), ref.target(), a.out(), false);
+        // P1 (2026-12-01): a cast that can never succeed, in an edition where it is a function of its own
+        if (a.chosen().qualifiedName().equals("meta::pure::functions::lang::cast")
+                && com.legend.compiler.spec.edition.EditionRules.castIsItsOwnFunction(t.edition(),
+                        a.args().get(0).info().type(), ref.target())) {
+            var own = t.model().findFunctionById(com.legend.model.FunctionId.of(
+                    com.legend.builtin.Pure.CAST_AS_THE_DATABASE__ANY_MANY).qualified());
+            return new com.legend.compiler.spec.typed.TypedNativeCall(own.get(0), java.util.List.of(a.args().get(0)), a.out(),
+                    af.pos());
+        }
+        return new TypedCast(a.args().get(0), ref.target(), a.out(), a.chosen().id());
+    }
+
+    /**
+     * A String property read from a column of another kind, {@code castAsDeclared(value)} (a column of the class's own)
+     * or {@code typeAsDeclared(value)} (a join's), as the function the code's edition chose for it ({@code own},
+     * {@code Typer.doorsOwn}; the honest-verdicts build's part 2, its audit and its confirming audit's S4, 2026-12-05).
+     * The user's ruling 1: "declared String, so it holds the text, by a cast in the SQL".
+     * <ul>
+     *   <li>The generic typeAsDeclared (legend-engine's row for a join's read) is the value alone, typed String: the
+     *       call itself, as main typed it, no conversion (legend-engine's own SQL reads the column bare there).</li>
+     *   <li>The generic castAsDeclared (legend-engine's row) is the WIRE cast: the database's own conversion where the
+     *       value is consumed, the raw cell at a projection's root, exempt from the cross-kind rule.</li>
+     *   <li>The String target's own function (lite's and legend-pure's) is a cast to the text: where the column's kind
+     *       converts to text by a cast (a number, a date, a text), that cast; where a cast of it to a String can never
+     *       succeed ({@code Type.castNeverSucceeds}), a Boolean's text by the product's own spelling of it
+     *       ({@code toString}), and any other kind (a binary column) refused by name. (Only legend-engine's edition makes
+     *       an impossible cast the database's own, {@code EditionRules.castIsItsOwnFunction}, and that edition never
+     *       reaches here: its rows make these calls the wire cast or the type alone; the confirming audit's S2,
+     *       2026-12-05.)</li>
+     * </ul>
+     */
+    static TypedSpec declaredText(Typer t, TypedSpec value, TypedSpec own, AppliedFunction af) {
+        if (!(own instanceof com.legend.compiler.spec.typed.TypedNativeCall call)) {
+            throw new IllegalStateException("type-checker bug: a declared String's own function is no call: " + own);
+        }
+        if (com.legend.builtin.Pure.TYPE_AS_DECLARED_ALONE.equals(call.callee().id())) {
+            return call;
+        }
+        com.legend.compiler.element.type.Type text = com.legend.compiler.element.type.Type.Primitive.STRING;
+        TypedCast cast = new TypedCast(value, text, call.info(), call.callee().id());
+        com.legend.compiler.element.type.Type source = value.info().type();
+        if (cast.wire() || !com.legend.compiler.element.type.Type.castNeverSucceeds(source, text)) {
+            return cast;
+        }
+        if (source == com.legend.compiler.element.type.Type.Primitive.BOOLEAN) {
+            var toString = t.model().findFunctionById(com.legend.model.FunctionId.of(
+                    com.legend.builtin.Pure.TO_STRING__ANY_1).qualified());
+            return new com.legend.compiler.spec.typed.TypedNativeCall(toString.get(0), java.util.List.of(value),
+                    call.info(), af.pos());
+        }
+        throw new TypeInferenceException("a String property mapped to a column of type "
+                + source.typeName() + " has no text by a cast: map it to a column that holds text, or declare the"
+                + " property as the column's type");
     }
 
     /** {@code {..}->deactivate()->cast(@InstanceValue).values->at(0)

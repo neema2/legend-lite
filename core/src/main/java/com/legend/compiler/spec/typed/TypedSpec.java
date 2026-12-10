@@ -69,13 +69,14 @@ public sealed interface TypedSpec permits
         TypedJoin,
         TypedJoinSlot,
         TypedViewRelation,
-        TypedAsOfJoin, TypedJsonAccess, TypedJsonResult,
+        TypedAsOfJoin, TypedJsonAccess, TypedJsonResult, TypedResultValue, TypedPrinted, TypedJudgedAtEdge,
         TypedConcatenate,
         TypedPackageableRef,
         TypedTableReference,
         TypedNewInstance,
         TypedCopyInstance,
-        TypedRelationOp
+        TypedRelationOp,
+        TypedCrossTypeComparison, TypedRunTimeComparison
         {
 
     /** This node's resolved type and multiplicity. */

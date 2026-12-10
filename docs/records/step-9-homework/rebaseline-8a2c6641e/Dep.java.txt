@@ -1,0 +1,43 @@
+import com.tngtech.archunit.core.domain.*;
+import com.tngtech.archunit.core.importer.ClassFileImporter;
+import java.nio.file.*;
+import java.util.*;
+
+/** Throwaway: for each named top class, the members of OTHER com.legend classes it reaches that are not public (or
+ *  whose owner is not public): what moving it out of its package would force open. */
+public final class Dep {
+    public static void main(String[] a) throws Exception {
+        List<java.util.jar.JarFile> jars = new ArrayList<>();
+        for (String line : Files.readAllLines(Path.of(a[0]))) {
+            if (line.isBlank()) continue;
+            jars.add(new java.util.jar.JarFile(line.substring(line.indexOf('=') + 1)));
+        }
+        JavaClasses all = new ClassFileImporter().importJars(jars);
+        System.out.println("classes imported: " + all.size());
+        for (int i = 1; i < a.length; i++) {
+            String top = a[i];
+            Map<String, Set<String>> byOwner = new TreeMap<>();
+            int publicUsed = 0;
+            Set<String> pub = new TreeSet<>();
+            for (JavaClass c : all) {
+                String n = c.getName();
+                if (!(n.equals(top) || n.startsWith(top + "$"))) continue;
+                for (JavaAccess<?> acc : c.getAccessesFromSelf()) {
+                    AccessTarget t = acc.getTarget();
+                    JavaClass owner = t.getOwner();
+                    String on = owner.getName();
+                    if (!on.startsWith("com.legend.") || on.equals(top) || on.startsWith(top + "$")) continue;
+                    Optional<? extends JavaMember> m = t.resolveMember();
+                    boolean memberPublic = m.map(x -> x.getModifiers().contains(JavaModifier.PUBLIC)).orElse(true);
+                    boolean ownerPublic = owner.getModifiers().contains(JavaModifier.PUBLIC);
+                    String key = t.getName() + (t instanceof AccessTarget.CodeUnitAccessTarget cu ? "(" + cu.getRawParameterTypes().size() + ")" : "");
+                    if (memberPublic && ownerPublic) { pub.add(on + "#" + key); continue; }
+                    byOwner.computeIfAbsent(on, k -> new TreeSet<>()).add(key + (ownerPublic ? "" : " [class not public]"));
+                }
+            }
+            int n = byOwner.values().stream().mapToInt(Set::size).sum();
+            System.out.println("=== " + top + ": non-public members of other classes reached: " + n + " (in " + byOwner.size() + " classes); public members reached: " + pub.size());
+            for (var e : byOwner.entrySet()) System.out.println("    " + e.getKey().replace("com.legend.", "") + ": " + e.getValue());
+        }
+    }
+}

@@ -48,7 +48,7 @@ generated file, never a signature we typed ourselves.
 | L7 "resolve once", step 2 | `main` since 2026-10-10 (f32037517, run 38081706046; GATES "L7 step 2"; the design `L7_RESOLVE_ONCE_DESIGN_2026_10_10.md`; the measurement in `DEBTS_RESOLVE_AND_TYPE_ONCE.md` "Step 2 landed") | yes |
 | L7 "resolve once", steps 3-4 (L7 complete) | `main` since 2026-10-10 (472f0f817, run 38094185136; GATES "L7 step 3"; the design's §11-§13) | yes |
 | The program's debts | `docs/PARKED_WORK_LEDGER.md` rows PARK-5 to PARK-14 (on `build/phase3`; they land with Phase 3), anchored by `core/src/test/java/com/legend/ParkedWorkLedgerTest.java` | with Phase 3 |
-| Who works on what | `docs/IN_FLIGHT.md` on `main` (the program's entry lists every core file each phase touches) | yes |
+| Who works on what | the open pull requests and `claude/...` branches (`docs/IN_FLIGHT.md` retired 2026-12-09) | yes |
 | Gate results and what moved, per change | `docs/GATES.md` (one entry per landing) | with each landing |
 | The pinned upstream sources | Bazel repositories `@legend_engine_src` and `@legend_pure_src` (`$(bazel info output_base)/external/+http_archive+legend_engine_src`, `...legend_pure_src`; use `find -L` inside them); release pins in `release.MODULE.bazel` (engine 4.145.0, pure 5.99.0) | — |
 | Evidence of past runs | `evidence/` in this folder: its README lists every audit report, script and recorded result the briefs cite, and what stayed in the code worktree's scratch (`runs/build-rebuild/runs/homework/`: raw logs, build outputs, big experiment outputs) with how to regenerate each | yes (since 2026-10-07) |
@@ -228,11 +228,8 @@ applied to the plan afterwards. Where a brief and the plan disagree, the plan wi
   is what our Pure.java declares.
 
 **While coding**
-- Core edits: the `docs/IN_FLIGHT.md` announcement lands on main first, listing every core file the change touches
-  (standing authorization to push IN_FLIGHT updates to main). No worktree sits on main: make one for the edit,
-  `git -C runs/build-rebuild worktree add --detach runs/inflight origin/main` (inside a worktree's ignored `runs/`),
-  edit and commit there with `[skip ci]`, `git -C runs/build-rebuild/runs/inflight push origin HEAD:refs/heads/main`,
-  then remove the worktree.
+- Core edits: a draft pull request, opened early, says who is working on which files (AGENTS.md, the dev loop; the
+  `docs/IN_FLIGHT.md` announcement pushed to main, and its standing authorization, retired 2026-12-09).
 - Never hand-edit a generated file; regenerate it with its narrow writer: `bazel run //core:update_generated` (DynaFn.java,
   Pure.java, CoreImports.java, engine-handlers.tsv, native-claims.tsv, prelude.pure), or the phase's own writer. The
   root `bazel run //:update_generated` also rewrites the ratchets, the ladder and other measurements (`BUILD.bazel`):
@@ -241,16 +238,19 @@ applied to the plan afterwards. Where a brief and the plan disagree, the plan wi
 - No local paths (home or temp directories) or binaries in anything committed. Temp files go in the worktree's
   `runs/`, never `/tmp`. Use `git -C <dir>` / `env -C <dir>`, never `cd <dir> &&`.
 - Run only the targets the change touches during the work. At most two heavy Bazel jobs on the machine at once
-  (`docs/IN_FLIGHT.md`, `gates/BUILD.bazel`'s header): check other sessions first (`ps` for Bazel servers and test
+  (`gates/BUILD.bazel`'s header): check other sessions first (`ps` for Bazel servers and test
   JVMs); do not stack worktrees or agents that run Bazel.
+
+> **Superseded (2026-12-10):** a change lands through a pull request merged on the user's word (AGENTS.md, "Landing a
+> change"); `diagnostics.yml` and `gate.yml`'s schedule no longer exist. The text below is the program's history.
 
 **Landing (no PRs, since 2026-10-06)**
 1. An audit by an independent agent (`auditor`; `auditor-max` when the user asks for maximum effort).
 2. Fix what it finds; rerun the checks the fixes touch.
-3. Write the change's `docs/GATES.md` entry (what moved and why, with the numbers).
+3. Write the change's gates entry, a new file `docs/gates/log/<date>-<slug>.md` (what moved and why, with the numbers).
 4. Anything the change cites must be on main (the program's documents are, since 2026-10-07). A docs-only commit to main
    carries `[skip ci]` when it holds any file that is not `.md` (CI skips only Markdown and `progress*.txt`).
-5. Push IN_FLIGHT's entry to main if it is not there yet (above).
+5. (Retired 2026-12-09: IN_FLIGHT's entry; kept so the numbering holds.)
 6. Rebase onto the latest `origin/main`, then the local gate once: `bazel test --lockfile_mode=error //gates:local`. The
    commit message says "local gate: //gates:local green" (AGENTS.md, "Pushing to main", rule 1).
 7. The tip commit message ends with `[skip ci]`: it stops main from running CI a second time when the commit lands
@@ -286,7 +286,7 @@ the corpus. A compiler change must rerun the six passes and compare them with a 
    aside, e.g. to `runs/homework/<phase>/judges_base/judge_<pass>/`.
 2. After the change, build them again (check the outputs' times: a cached result is not a rerun).
 3. Compare the RESULT files, not the logs: the rosters (`*-fail-roster.txt`, `*-skipped-roster.txt`), the registers
-   (`*-engine-order-register.txt`, `*-unordered-register.txt`, `*-database-engine-order-register.txt`), the ledgers
+   (`*-unordered-register.txt`; the engine-order registers were deleted 2026-11-30 with part B's B9), the ledgers
    (`judge-host.tsv`, `judge-database.tsv`) and `verdict.txt`, 22 files in all. Compare their sorted lines without
    comment lines (`evidence/phase3/compare_judges.py <baseline dir> bazel-bin/spec` does it). Logs (`host.log`, `database.log`) differ by timings; ignore them. (The SQL the executor sends,
    seen only with `-Dlegend.diagnostics=dump-sql`, may renumber the reflection rows' function ids when the world
@@ -339,4 +339,4 @@ the browser with `bazel run //wasm:startup`).
 ## 7. Reading order
 
 1. This file. 2. The plan: sections 0 (what the whole program is for) to 5. 3. `docs/PARKED_WORK_LEDGER.md` (PARK-5 to PARK-14). 4. The brief of the
-next phase in this folder, and the documents it lists. 5. `docs/IN_FLIGHT.md` on main, to see who else is working.
+next phase in this folder, and the documents it lists. 5. The open pull requests and `claude/...` branches, to see who else is working.

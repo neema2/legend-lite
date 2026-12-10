@@ -8,30 +8,21 @@ import com.legend.compiler.element.type.ExprType;
 import java.util.List;
 
 /**
- * The engine's RESULT JSON of a TDS- or class-rooted query — the string
- * entry's ({@code meta::legend::executeLegendQuery}) value for those
- * roots, BY EMISSION over the query chain: {@code {"builder":{"_type":
- * "tdsBuilder","columns":[{name,type}…]},"activities":[{"_type":
- * "relational","sql":…}],"result":{"columns":[…],"rows":[{"values":
- * [...]}…]}}} (engine TDSResult serialization), or the classBuilder /
- * {@code objects} form for a class root. {@code sql} is the activity's
- * SQL text (the engine-style render of the same chain), null when no
- * render exists — the activities array is then empty. Lowered as ONE
- * scalar subquery aggregating the chain's rows.
+ * legend-pure's toJSON documents of a relation, BY EMISSION over the query chain, lowered as ONE scalar subquery over the chain's rows. (A STYLED value,
+ * legend-engine's result envelope of a relation or of a class's objects that a plan style wrote over the root, and the
+ * text it {@code recorded}: gone 2026-11-30, part B's B8a -- a compatibility door prints it at the edge where a test
+ * reads it, and the planner refuses any other reading by name.)
  */
-public record TypedJsonResult(TypedSpec chain, Kind kind,
-        @com.legend.base.Nullable String sql, ExprType info) implements TypedSpec {
+public record TypedJsonResult(TypedSpec chain, Kind kind, ExprType info) implements TypedSpec {
 
-    /** TDS / CLASS: the executeLegendQuery result envelope; TDS_JSON: the
-     * bare {@code toJSON(tds)} document — {@code {"columns":[{name,type,
-     * metaType}],"rows":[{"values":[..]}]}} (toJSON.pure's TabularDataSet
-     * arm: type = the column type's path, metaType = PrimitiveType /
-     * Enumeration / InvalidType, empty when the type is unknown). */
-    /** TDS_JSON_KV: the bare {@code tdsToJSONKeyValueObjectString(tds)}
-     * document — {@code [{"col":value,...},...]} (toJSON.pure:231
-     * tdsRowToJSONKeyValueObject: one object per row keyed by column
-     * name; {@code []} when empty). */
-    public enum Kind { TDS, CLASS, TDS_JSON, TDS_JSON_KV }
+    /** TDS_JSON: the bare {@code toJSON(tds)} document — {@code {"columns":[{name,type, metaType}],"rows":[{"values":
+     *  [..]}]}} (toJSON.pure's TabularDataSet arm: type = the column type's path, metaType = PrimitiveType /
+     *  Enumeration / InvalidType, empty when the type is unknown). TDS_JSON_KV: the bare
+     *  {@code tdsToJSONKeyValueObjectString(tds)} document — {@code [{"col":value,...},...]} (toJSON.pure:231
+     *  tdsRowToJSONKeyValueObject: one object per row keyed by column name; {@code []} when empty). (STRING_ENTRY, the
+     *  text a plan style wrote around a serialized root, train 17 item 2, 2026-11-18: gone 2026-11-30, part B's B8b --
+     *  printed at the edge where a test reads it.) */
+    public enum Kind { TDS_JSON, TDS_JSON_KV }
 
     @Override
     public List<TypedSpec> children() {
@@ -41,10 +32,10 @@ public record TypedJsonResult(TypedSpec chain, Kind kind,
     @Override
     public TypedSpec withChildren(List<TypedSpec> kids) {
         TypedSpec.expectChildren(kids, 1, "TypedJsonResult");
-        return new TypedJsonResult(kids.get(0), kind, sql, info);
+        return new TypedJsonResult(kids.get(0), kind, info);
     }
     @Override
     public TypedSpec withInfo(ExprType info) {
-        return new TypedJsonResult(chain, kind, sql, info);
+        return new TypedJsonResult(chain, kind, info);
     }
 }

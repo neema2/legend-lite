@@ -6,7 +6,7 @@ load("//tools/generators:defs.bzl", "ENGINE_ROOT", "ENGINE_TREE", "UPSTREAM_ROOT
 load("//tools/java:defs.bzl", "legend_java_binary", "legend_java_library")
 load("//tools/java_run:defs.bzl", "java_run")
 load("//tools/junit:defs.bzl", "junit_test")
-load(":corpus.bzl", "corpus_lane")
+load(":corpus.bzl", "CORPUS_OVERLAYS", "corpus_lane", "corpus_overlay")
 load("//tools/guards:defs.bzl", "guards_package")
 load("//tools/jars:defs.bzl", "file_list")
 load("//tools/postgres:defs.bzl", "EMBEDDED_POSTGRES_COMPATIBLE")
@@ -17,15 +17,15 @@ load("//tools/postgres:defs.bzl", "EMBEDDED_POSTGRES_COMPATIBLE")
 _MEASURED_ROSTERS = ["src/test/resources/rcorpus/%s-%s.txt" % (lane, m) for lane in ("duckdb", "h2") for m in (
     "fail-roster",
     "skipped-roster",
+    "unwitnessed-roster",
     "unordered-register",
-    "engine-order-register",
-    "database-engine-order-register",
 )]
 
-# what the corpus passes read of spec's tree: everything but the rosters they measure
+# what the corpus passes read of spec's tree: everything but the rosters they measure and the platform overlays the
+# diff tests apply after them (spec/corpus.bzl's CORPUS_OVERLAYS: an overlay edit reruns no pass)
 filegroup(
     name = "corpus_srcs",
-    srcs = glob(["src/**"], exclude = _MEASURED_ROSTERS),
+    srcs = glob(["src/**"], exclude = _MEASURED_ROSTERS + CORPUS_OVERLAYS),
 )
 
 # the test sources as files: parser-equivalence's own corpus is the Pure snippets they embed (InlineSnippets reads
@@ -112,10 +112,11 @@ legend_java_library(
     nullaway = False,
     testonly = True,
     srcs = glob(["src/test/java/**/*.java"]),
-    resources = glob(["src/test/resources/**"], exclude = _MEASURED_ROSTERS),
+    resources = glob(["src/test/resources/**"], exclude = _MEASURED_ROSTERS + CORPUS_OVERLAYS),
     runtime_deps = [
         "//core:drivers",
-        "//core:shadow_binding",
+        "//core:query_capture",
+        "//test-runner:shadow_binding",
     ],
     deps = [
         ":claims",
@@ -123,10 +124,29 @@ legend_java_library(
         ":imports_generator",
         ":source_tree",
         "//core",
+        # the test runner (step 9's S1, 2026-11-30: off the core's umbrella, so a library that runs a test body names it;
+        # test-runner/ since S5)
+        "//test-runner:test_runner",
+        # the test planner's probe, which the corpus probe hands each body (step 9's S11, 2026-11-30)
+        "//test-runner:body_probe",
         # the compatibility edge the corpus's runs are handed (the plan-as-data design's step 8, 2026-11-08)
         "//core:edge",
+        # the edge's test harness (2026-11-26, the edition program's step 9, slice 1: out of //core:edge; compatibility/ since step 9's S5): the corpus's
+        # recorder, run hook and referee SPI (CompatEdge, AppealRun, SqlReplayReferee, RawLedger), and the plan's codec
+        # for the edge's records -- every lane that decodes a plan holding appeals needs it on its classpath
+        "//compatibility/test-harness:test_harness",
+        # the replay referee's database, legend-engine's H2 (step 9's S7, 2026-11-30: out of //core:test_backends)
+        "//compatibility/test-harness:referee_backend",
+        # legend-engine projects' own tests, the door its bodies come in by (step 9's S5, 2026-11-30: with the harness
+        # until then)
+        "//compatibility/test-runner:test_runner",
         # the corpus lanes' databases: each lane's workspaces, fixture asides and the replay referee's sessions
         "//core:test_backends",
+        # the corpus's product-SQL size baseline measures with the product set's rule (LeanSqlCorpusTest; E3,
+        # 2026-11-12)
+        "//core:lean_sql_baseline_lib",
+        # A10's proof, the corpus's run (2026-11-30)
+        "//compatibility/test-runner:door_parity_lib",
         "//testing",
         # CorpusOne runs a corpus pass through JUnitAction
         "//tools/junit",
@@ -154,7 +174,8 @@ _CORPUS_INPUTS = [
 file_list(
     name = "core_main_sources",
     testonly = True,
-    srcs = ["//core:main_srcs"],
+    # + the test runner's, where the core's test runner went (step 9's S5, 2026-11-30; SourceFiles.withMoved)
+    srcs = ["//core:main_srcs", "//test-runner:main_srcs"],
 )
 
 junit_test(
@@ -165,6 +186,7 @@ junit_test(
     data = [
         ":core_main_sources",
         "//core:main_srcs",
+        "//test-runner:main_srcs",
     ],
     jvm_flags = ["-Dlegend.sources=$(rlocationpath :core_main_sources)"],
     exclude_tags = ["heavy"],
@@ -173,20 +195,19 @@ junit_test(
     upstream = True,
 )
 
-# Maven gates 4 and 11: the relational corpus against DuckDB under the HOST judge (gate 4; the build action
-# :judge_host_duckdb, writing its per-assert ledger), then under the DATABASE judge (the action :judge_database_duckdb),
-# which joins the two per assert (MinimalCorpusTest.pinJudgeDifferential; gate 11). The lane, a suite, is red unless
-# both passed (CorpusVerdictTest, quoting the failing pass's log) and the committed rosters equal the measured ones
+# Maven gate 4: the relational corpus against DuckDB under the HOST judge (the build action :judge_host_duckdb, writing
+# its per-assert ledger). The database judge's pass (gate 11) left the corpus 2026-11-17 (the user's judge model: it
+# agreed with the host on 61% of the corpus's tests, about 95% of the rest compatibility-rule noise -- the corpus is
+# compatibility, judged by the HOST). The lane, a suite, is red unless the pass passed (CorpusVerdictTest, quoting its
+# log) and the committed rosters equal the measured ones
 # (bazel run //spec:update_rcorpus_duckdb re-blesses a reviewed change). spec/corpus.bzl.
 # memory_mb 1024: java_run's smallest size, above the old test's 768.
 corpus_lane(
     name = "corpus_duckdb",
     memory_mb = 1024,
     data = _CORPUS_INPUTS,
-    # guard 3, hard (docs/PLAN_AS_DATA_2026_11_07.md 2.10, the plan-as-data design's step 9, 2026-11-08): every body runs
-    # the test plan READ BACK from its JSON, never the planner's objects -- a run that reads anything but the plan's data
-    # shows here as a verdict that moves, against the committed rosters
-    jvm_flags = ["-Dlegend.diagnostics=decoded-plan"],
+    # (guard 3's switch, -Dlegend.diagnostics=decoded-plan, went with step 8's F1, done by step 9, 2026-11-30: every body
+    # on every lane runs the test plan read back from its JSON, testexecutionplan/TestPlanJson.readBack)
     rosters = "duckdb",
     runtime_deps = [":spec_tests_lib"],
 )
@@ -221,10 +242,9 @@ corpus_lane(
     tags = ["manual"],
 )
 
-# Maven gate 5, the same two passes on H2: :corpus_duckdb's shape.
+# Maven gate 5, the same pass on H2: :corpus_duckdb's shape.
 # memory_mb 4096, not the rule's 4864 (live peak 3235 MB, measured 2026-10-04): CI's 7 GB macOS runner runs this
-# lane, and ran it green at -Xmx4g from 2026-09-23 to 2026-10-04 (Bazel workplan P1-21). The two passes, actions,
-# never run at once (the database pass waits for the host's outputs).
+# lane, and ran it green at -Xmx4g from 2026-09-23 to 2026-10-04 (Bazel workplan P1-21).
 corpus_lane(
     name = "corpus_h2",
     memory_mb = 4096,
@@ -235,7 +255,81 @@ corpus_lane(
 )
 
 # One corpus pass on demand, scoped to a test when one is named (CorpusOne):
-#   bazel run //spec:corpus_one -- <lane: a test backend's name, duckdb or h2> <host|database> [<test fqn>]
+# THE CORPUS'S PRODUCT-SQL SIZE BASELINE (G3's guard, the corpus set; E3 of the total-wall program, ruled by the
+# orchestrator 2026-11-12): every corpus body planned whole on the lane's backend (planning only), its product
+# statements pinned per database and package (rcorpus/lean-sql-baseline.tsv, LeanSqlBaseline's rule); the judge's
+# statements are the judge's (their pins went with the corpus's database pass, step 1, 2026-11-17). In //gates:local; re-pin with
+# bazel run //spec:update_lean_sql_corpus_<lane>.
+[junit_test(
+    name = "lean_sql_corpus_" + lane,
+    memory_mb = 4096,
+    data = _CORPUS_INPUTS,
+    jvm_flags = ["-Drcorpus.backend=" + lane],
+    runtime_deps = [":spec_tests_lib"],
+    select = ["--select-class=com.legend.rcorpus.LeanSqlCorpusTest"],
+    upstream = True,
+    visibility = ["//gates:__pkg__"],
+) for lane in ["duckdb", "h2"]]
+
+[legend_java_binary(
+    name = "update_lean_sql_corpus_" + lane,
+    testonly = True,
+    data = _INPUTS + UPSTREAM_TREES,
+    jvm_flags = [
+        "-Drcorpus.backend=" + lane,
+        "-Dlegend.engine.root.rlocation=$(rlocationpath @legend_engine_src//:pom.xml)",
+        "-Dlegend.pure.root.rlocation=$(rlocationpath @legend_pure_src//:pom.xml)",
+        "-Duser.timezone=GMT",
+        "-Duser.language=en",
+        "-Duser.country=US",
+        "-Dfile.encoding=UTF-8",
+        "-Xmx4096m",
+    ],
+    main_class = "com.legend.rcorpus.LeanSqlCorpusTest",
+    tags = ["manual"],
+    runtime_deps = [":spec_tests_lib"],
+) for lane in ["duckdb", "h2"]]
+
+# A10 OF STEP 8 (part B, round 1, 2026-11-30): THE CORPUS'S DOOR-VERSUS-PRODUCT PLAN COMPARISON. Every corpus body planned,
+# with no database, in the corpus's door's style (legend-engine's tests' style, PureText.EDGE_CONNECTION) and in the
+# product's; every door-versus-product plan difference attributed to a named part of the door's style and pinned in
+# rcorpus/door-parity-<lane>.tsv (DoorParityCorpusTest), the unexplained ones findings (BURNDOWN's A10). 926 bodies on
+# DuckDB (1019 on H2) are refused, by the door or the product, and not compared; their counts are held. Re-pin with
+# bazel run //spec:update_door_parity_corpus_<lane> -- '<the date and the reason>'. Planning only.
+[junit_test(
+    name = "door_parity_corpus_" + lane,
+    memory_mb = 4096,
+    # enormous (3600 s): about 16 minutes on DuckDB and 10 on H2 (measured 2026-12-01: each differing body re-planned
+    # once per part of the door's style), past large's 900 s
+    size = "enormous",
+    data = _CORPUS_INPUTS,
+    jvm_flags = ["-Drcorpus.backend=" + lane],
+    runtime_deps = [":spec_tests_lib"],
+    select = ["--select-class=com.legend.rcorpus.DoorParityCorpusTest"],
+    upstream = True,
+    visibility = ["//gates:__pkg__"],
+) for lane in ["duckdb", "h2"]]
+
+[legend_java_binary(
+    name = "update_door_parity_corpus_" + lane,
+    testonly = True,
+    data = _INPUTS + UPSTREAM_TREES,
+    jvm_flags = [
+        "-Drcorpus.backend=" + lane,
+        "-Dlegend.engine.root.rlocation=$(rlocationpath @legend_engine_src//:pom.xml)",
+        "-Dlegend.pure.root.rlocation=$(rlocationpath @legend_pure_src//:pom.xml)",
+        "-Duser.timezone=GMT",
+        "-Duser.language=en",
+        "-Duser.country=US",
+        "-Dfile.encoding=UTF-8",
+        "-Xmx4096m",
+    ],
+    main_class = "com.legend.rcorpus.DoorParityCorpusTest",
+    tags = ["manual"],
+    runtime_deps = [":spec_tests_lib"],
+) for lane in ["duckdb", "h2"]]
+
+#   bazel run //spec:corpus_one -- <lane: a test backend's name, duckdb or h2> [<test fqn>]
 legend_java_binary(
     name = "corpus_one",
     testonly = True,
@@ -277,7 +371,7 @@ legend_java_binary(
         "-Dfile.encoding=UTF-8",
         "-Xmx4096m",
     ],
-    main_class = "com.legend.testplan.ConsumptionProbe",
+    main_class = "com.legend.rcorpus.ConsumptionProbe",
     tags = ["manual"],
     runtime_deps = [":spec_tests_lib"],
 )
@@ -659,21 +753,6 @@ junit_test(
     upstream = True,
 )
 
-# PHASE 3b's HOMEWORK PROBES (Phase3bProbesTest; docs/build-inventory/program/PHASE_3B_HOMEWORK_2026_10_09.md H1,
-# H2): the boot layer's versions of upstream functions against the closure's declarations, by function id and by the
-# parameter spellings the twin check compares. Manual, in no lane, over the census's inputs; its tables land in the
-# test's outputs.
-junit_test(
-    name = "phase3b_probes",
-    memory_mb = 4096,
-    data = _INPUTS,
-    jvm_flags = ["-Dmanifest.census=core_relational"],
-    runtime_deps = [":spec_tests_lib"],
-    select = ["--select-class=com.legend.generators.Phase3bProbesTest"],
-    tags = ["manual"],
-    upstream = True,
-)
-
 # Our side of the reference differential for one module, for ad-hoc joins (tools/reference/README.md):
 #   bazel run //spec:our_resolutions -- <module> [--out FILE]
 legend_java_binary(
@@ -691,3 +770,39 @@ legend_java_binary(
 )
 
 guards_package()
+
+# THE EDGE GOLDEN NET's corpora (the edge program's Phase 0, 2026-11-16; pct/BUILD.bazel's edge_contract_test): each
+# corpus lane's per-test outcomes (with each failure's message) and per-assert verdict ledger, for both judges, diffed
+# against goldens recorded at PR1's frozen head 26717de291. A ruled move re-records them (bazel run
+# //spec:update_edge_corpus, citing the ruling). One updater per lane (the compatibility program's slice 0.2,
+# 2026-11-19, the owner's call on the per-push cost): each lane's two diff tests run in that corpus lane, which builds
+# the same host pass (//gates:corpus_duckdb, //gates:corpus_h2), and not in //gates:edge_net, whose critical path the
+# DuckDB pass was (609 s of 690 s, measured); the umbrella below still re-records both.
+# the host ledger through the corpus's platform overlays (spec/corpus.bzl's corpus_overlay, 2026-11-26): on macOS a
+# row's test fails on its last-place maths, and its golden lines are put back only once the recording shows exactly that
+[corpus_overlay(
+    name = "corpus_overlay_%s/corpus_%s_host_judge-host.tsv" % (lane, lane),
+    lane = lane,
+    recorded = ":judge_host_%s/judge-host.tsv" % lane,
+    golden = "src/test/resources/edge/corpus_%s_host_judge-host.tsv" % lane,
+) for lane in ["duckdb", "h2"]]
+
+[write_source_files(
+    name = "update_edge_corpus_" + lane,
+    testonly = True,
+    diff_test_failure_message = "{{DEFAULT_MESSAGE}}\nA corpus answer moved at the edge (the edge golden net): in the diff, < is this tree (generated) and > the golden (the reference); a regression unless it is a ruled move -- then bazel run //spec:update_edge_corpus, citing the ruling",
+    files = {
+        "src/test/resources/edge/corpus_%s_%s_%s" % (lane, judge, f): (
+            ":corpus_overlay_%s/corpus_%s_%s_%s" % (lane, lane, judge, f) if f == "judge-host.tsv" else ":judge_%s_%s/%s" % (judge, lane, f)
+        )
+        for judge in ["host"]
+        for f in ["outcomes.tsv", "judge-%s.tsv" % judge]
+    },
+    visibility = ["//gates:__pkg__", "//pct:__pkg__"],
+) for lane in ["duckdb", "h2"]]
+
+write_source_files(
+    name = "update_edge_corpus",
+    testonly = True,
+    additional_update_targets = [":update_edge_corpus_duckdb", ":update_edge_corpus_h2"],
+)

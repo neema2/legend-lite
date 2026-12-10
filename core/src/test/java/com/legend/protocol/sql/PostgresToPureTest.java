@@ -442,6 +442,15 @@ class PostgresToPureTest {
     }
 
     @Test
+    void sqlsTrimIsTheSpacesByName() {
+        // Postgres's trim and btrim strip spaces alone: SQL's TRIM by name, never Pure's trim, which strips a tab and a
+        // line break too (B6 of the edition program's step 8, 2026-11-30); ltrim and rtrim keep Pure's, the spaces
+        assertEquals("#>{s::DB.T}#->extend(~[t:r|$r.dept->meta::legend::lite::sqlTrim(), u:r|$r.dept->meta::legend::lite"
+                + "::sqlTrim(), l:r|$r.dept->ltrim()])->select(~[t, u, l])",
+                pure("select trim(dept) as t, btrim(dept, ' ') as u, ltrim(dept) as l from tb('s::DB.T')"));
+    }
+
+    @Test
     void aStringComparedWithARealIsRefused() {
         List<Col> real = List.of(new Col("f", "Float", false, "REAL"), new Col("d", "Float", false, "DOUBLE"));
         // Postgres reads '1004.3' as a real there, which Pure's Float is not
@@ -544,11 +553,11 @@ class PostgresToPureTest {
         assertEquals("translate(...) whose characters replace one another in a cycle is not supported yet",
                 refusal("select translate(dept, 'ab', 'ba') as t from tb('s::DB.T')").getMessage());
         // concat_ws: each value present after a separator, the first separator taken off
-        assertEquals("#>{s::DB.T}#->extend(~[c:r|substring(if($r.firstName->isEmpty(), |'', |', ' + $r.firstName"
+        assertEquals("#>{s::DB.T}#->extend(~[c:r|meta::legend::lite::sqlSubstring(if($r.firstName->isEmpty(), |'', |', ' + $r.firstName"
                 + "->toOne()) + (', ' + $r.dept), length(', ') + 1)])->select(~[c])",
                 pure("select concat_ws(', ', firstName, dept) as c from tb('s::DB.T')"));
         // overlay: substring(s, 1, n - 1) || r || substring(s, n + m)
-        assertEquals("#>{s::DB.T}#->extend(~[o:r|$r.dept->substring(1, 1) + 'XX' + $r.dept->substring(5)])"
+        assertEquals("#>{s::DB.T}#->extend(~[o:r|$r.dept->meta::legend::lite::sqlSubstring(1, 1) + 'XX' + $r.dept->meta::legend::lite::sqlSubstring(5)])"
                 + "->select(~[o])", pure("select overlay(dept placing 'XX' from 2 for 3) as o from tb('s::DB.T')"));
         assertEquals("unrecognized format() type specifier \"d\"",
                 refusal("select format('%d', ID) as f from tb('s::DB.T')").getMessage());
@@ -619,7 +628,7 @@ class PostgresToPureTest {
                 refusal("select log(2, ID) as l from tb('s::DB.T')").kind());
         // split_part steps over a delimiter by its characters, not its UTF-16 units
         assertTrue(pure("select split_part(dept, '\uD83C\uDF89', 2) as p from tb('s::DB.T')").contains(
-                "->indexOf('\\uD83C\\uDF89') + 1)"));
+                "->meta::legend::lite::sqlPosition('\\uD83C\\uDF89') + 1)"));
         // only count takes *, FILTER or not; min and max of booleans are Postgres's errors
         assertEquals("sum(*) is not a function; only count(*) is", refusal("select ID, sum(*) filter (where age > 1)"
                 + " over () as s from tb('s::DB.T')").getMessage());

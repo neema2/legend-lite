@@ -176,6 +176,17 @@ class TsReplayTest {
                 }
                 ps.executeBatch();
             }
+            // PLANNER STATISTICS (heavy failures D1, 2026-12-10, docs/records/heavy-failures-2026-12-10/
+            // D1-root-cause.md): a table loaded and queried at once has none on Postgres until autovacuum's
+            // auto-analyze runs on its own clock, and the Sharpe-over-cash statements then plan a nested loop over
+            // ~1,300 x ~1,300 rows (38 to 120 s, past the lane's statement_timeout) where with statistics they plan
+            // a hash join (0.1 s). The loaded database answers with its statistics: the backend's statements after a
+            // load (TestBackend.afterLoad; the decision is the backend's, never a test's).
+            for (String after : backend.afterLoad(backend.dialect().storedName(t.name(), t.quoted()))) {
+                try (java.sql.Statement s = c.createStatement()) {
+                    s.execute(after);
+                }
+            }
         }
     }
 
@@ -211,10 +222,34 @@ class TsReplayTest {
         return out;
     }
 
+    /**
+     * ONE PART OF THE GALLERY (the nightly redesign, 2026-12-08): {@code -Dts.replay.part=i/n} replays every n-th
+     * statement from the i-th, so a database that compiles slowly replays the gallery as n targets at once (Snowflake's
+     * whole replay took 2,017 s, TS_DECISIONS 18b). Without the property, every statement.
+     */
+    private static List<Statement> part(List<Statement> all) {
+        String part = System.getProperty("ts.replay.part");
+        if (part == null || part.isEmpty()) {
+            return all;
+        }
+        String[] in = part.split("/");
+        int i = Integer.parseInt(in[0]);
+        int n = Integer.parseInt(in[1]);
+        if (n < 1 || i < 0 || i >= n) {
+            throw new IllegalArgumentException("ts.replay.part is i/n with 0 <= i < n: " + part);
+        }
+        List<Statement> out = new ArrayList<>();
+        for (int k = i; k < all.size(); k += n) {
+            out.add(all.get(k));
+        }
+        return out;
+    }
+
     @Test
     void everySeriesAnswersAsOnThePlatform() throws Exception {
-        List<Statement> statements = statements();
-        assertTrue(statements.size() > 200, "the gallery's statements: " + statements.size());
+        List<Statement> all = statements();
+        assertTrue(all.size() > 200, "the gallery's statements: " + all.size());
+        List<Statement> statements = part(all);
         Json.Obj samples = Json.parseObject(Files.readString(Runfile.property("ts.replay.samples"),
                 StandardCharsets.UTF_8));
         Map<String, Object> reference = replay(reference(), statements, samples);

@@ -1,0 +1,42 @@
+// Copyright 2026 Legend Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package com.legend.compat;
+
+/**
+ * THE EDGE'S FORM OF THE RUN HOOK'S HOST FORMS (census C1's step 2c, the orchestrator's ruling of 2026-11-17: moved from
+ * {@code testexec.Equality}): what is left of compatibility's own host rules while B3 lands its
+ * one rulebook, lite's (E1 withdrawn 2026-11-20 ~21:00). Its crossing, date and Decimal rules went 2026-11-24 (B3
+ * step 1a: they moved no test), and its Float tolerance for two values (S15) the same day (B3 step 1b: legend-engine
+ * compares exactly, and the two tests it carried were a lite bug, fixed); the 2-ULP bound stays for S132's printed
+ * texts until B3's lift (and for the referee's and EqualToJson's own comparisons). The caught error's words went
+ * 2026-12-03 (the one-edition program's L7, C29b: the run's hearing words a caught error, {@code Appeals#caught} and
+ * {@code ProjectRun}'s, and the hook type {@code testexec.HostForms} is deleted).
+ */
+public enum CompiledPureHostForms {
+    INSTANCE;
+
+    /** The units in the last place two Floats may differ by and be equal: compiled legend-pure's 2 -- S132's printed
+     *  texts alone since S15's deletion (2026-11-24), and the corpus referee's own comparison. */
+    public static final int FLOAT_ULPS = 2;
+
+    // (equalFloatsApart, two Floats within FLOAT_ULPS equal on the host judge's compatibility route, S15: deleted
+    // 2026-11-24, B3 step 1b)
+
+    /** Two finite doubles within {@code FLOAT_ULPS * ulp(max(|x|, |y|))} (moved from testexec.Equality, train 17,
+     *  2026-11-18). */
+    public static boolean withinUlps(double x, double y) {
+        if (!Double.isFinite(x) || !Double.isFinite(y)) {
+            return false;
+        }
+        double ulp = Math.ulp(Math.max(Math.abs(x), Math.abs(y)));
+        boolean ok = Math.abs(x - y) <= FLOAT_ULPS * ulp;
+        if (ok && x != y) {
+            com.legend.testexecutionplan.TestCensus.inc(com.legend.testexecutionplan.TestCensus.Key.ULP_FIRINGS);
+            if (System.getenv("LL_TOL_COUNT") != null) {
+                System.err.println("[tol] ulp " + x + " vs " + y);
+            }
+        }
+        return ok;
+    }
+}

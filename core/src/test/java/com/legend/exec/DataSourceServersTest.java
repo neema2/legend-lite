@@ -86,6 +86,30 @@ class DataSourceServersTest {
         }
     }
 
+    /** A Pure Integer up to 2^127 - 1 (39 digits) reads back exactly on MariaDB, MySQL, H2 and Postgres, alone and in a
+     *  list (2026-12-10, the heavy-failures program's follow-up to C3, PR #197): MySQL wrote a HUGEINT literal as
+     *  {@code CAST(v AS DECIMAL(38,0))}, MariaDB read a computed list's HUGEINT through a DECIMAL(38,0) column, and
+     *  Postgres cast a root HUGEINT column to NUMERIC(38) (RootNumericTypes), each clipping or refusing a 39-digit
+     *  value (measured). H2 passed before as after, kept as the in-process witness. MySQL's computed list is not
+     *  asserted: its ordered array is GROUP_CONCAT text read back as JSON, which makes a double of any integer past
+     *  2^64 and of any decimal (measured on 8.4.11), a separate defect recorded in
+     *  docs/records/heavy-failures-2026-12-10/C3-root-cause.md. */
+    @Test
+    void aThirtyNineDigitIntegerIsExactOnMariaDbMySqlH2AndPostgres() throws Exception {
+        String max = "170141183460469231731687303715884105727";
+        for (DatabaseType type : java.util.List.of(DatabaseType.MariaDB, DatabaseType.MySQL, DatabaseType.H2,
+                DatabaseType.Postgres)) {
+            assertEquals("[{\"value\":" + max + "}]", rows(type, "|" + max), type + ": the value alone");
+            assertEquals("[{\"value\":-" + max + "}]", rows(type, "|-" + max), type + ": its negative");
+            assertEquals("[{\"value\":1},{\"value\":" + max + "}]", rows(type, "|[1, " + max + "]"),
+                    type + ": in a list");
+        }
+        for (DatabaseType type : java.util.List.of(DatabaseType.MariaDB, DatabaseType.Postgres)) {
+            assertEquals("[{\"value\":1},{\"value\":" + max + "}]",
+                    rows(type, "|[1, " + max + "]->map(x | $x + 0)"), type + ": in a computed list");
+        }
+    }
+
     /** A payload past Trino's statement limit ({@code query.max-length}, the server's setting, 1,000,000 characters
      *  by default; the B checkpoint's correctness audit, C5, 2026-11-11: no longer refused at planning) is refused by
      *  Trino itself, told under the payload's planned label (LOW 4): its digest's head and its size. */

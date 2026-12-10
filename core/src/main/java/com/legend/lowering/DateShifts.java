@@ -59,7 +59,7 @@ final class DateShifts {
                 List.of(diff, new SqlExpr.IntLit(0)));
         SqlExpr shifted = new SqlExpr.Case(List.of(new SqlExpr.Case.When(cond,
                 new SqlExpr.Call(SqlFn.MINUS,
-                        List.of(diff, new SqlExpr.IntLit(7))))), diff);
+                        List.of(diff, new SqlExpr.IntLit(7))))), diff, SqlExpr.Reason.OPERATOR);
         return new SqlExpr.Call(SqlFn.ADD_INTERVAL_TEMPORAL, List.of(
                 new SqlExpr.DatePartLit(DatePart.DAY), shifted, anchor));
     }
@@ -81,23 +81,6 @@ final class DateShifts {
     }
 
 
-
-    /** {@code uniqueValueOnly} over a VALUE collection: the single
-     * distinct element, else the default/empty (engine
-     * collectionExtension.pure semantics; parked here beside the other
-     * composed-CASE emissions — Scalars sits at its size guardrail). */
-    static SqlExpr uniqueValueOnly(List<SqlExpr> args) {
-        return new SqlExpr.Case(
-                List.of(new SqlExpr.Case.When(
-                        SqlExpr.Call.of(SqlFn.EQUAL,
-                                SqlExpr.Call.of(SqlFn.LIST_LENGTH,
-                                        SqlExpr.Call.of(SqlFn.LIST_DISTINCT,
-                                                args.get(0))),
-                                new SqlExpr.IntLit(1)),
-                        SqlExpr.Call.of(SqlFn.LIST_GET, args.get(0),
-                                new SqlExpr.IntLit(1)))),
-                args.size() == 2 ? args.get(1) : new SqlExpr.NullLit());
-    }
 
 
     /** The adjust lowering family — the plain rule for every catalog
@@ -177,7 +160,7 @@ final class DateShifts {
                             : new SqlExpr.Cast(
                                     SqlExpr.Call.of(SqlFn.STRFTIME, added,
                                             new SqlExpr.FormatLit(fmt)),
-                                    SqlType.Scalar.TEMPORAL_TEXT);
+                                    SqlType.Scalar.TEMPORAL_TEXT, SqlExpr.Reason.OPERATOR);
                 }
                 // A source written with MORE subsecond digits than the
                 // TIMESTAMP carrier holds (6): the result keeps the WRITTEN
@@ -194,18 +177,24 @@ final class DateShifts {
                             SqlExpr.Call.of(SqlFn.STRFTIME, added,
                                     new SqlExpr.FormatLit(com.legend.sql.DateFmt.ISO_MICRO)),
                             new SqlExpr.StringLit(sub.subsecond().substring(6))),
-                            SqlType.Scalar.TEMPORAL_TEXT);
+                            SqlType.Scalar.TEMPORAL_TEXT, SqlExpr.Reason.OPERATOR);
                 }
                 // SQL date+interval widens to TIMESTAMP; a StrictDate input
                 // adjusted by a DAY-or-coarser unit stays a StrictDate.
+                // (a value typed only the abstract Date that the database holds as a day is a day too: its column
+                // fixes its kind, as lowering.MixedEncoding.kindOfValue reads it -- the time-series library's
+                // "latest - 2y" over a line of days was a date-time until 2026-11-27)
                 boolean strictIn = n.args().get(0).info().type()
-                        == Type.Primitive.STRICT_DATE;
+                        == Type.Primitive.STRICT_DATE
+                        || n.args().get(0).info().type() == Type.Primitive.DATE
+                                && args.get(0).type() instanceof com.legend.sql.TypeFact.Typed held
+                                && held.type() == SqlType.Scalar.DATE;
                 boolean coarse = switch (Scalars.enumName(n.args().get(2))) {
                     case "YEARS", "MONTHS", "WEEKS", "DAYS" -> true;
                     default -> false;
                 };
                 return strictIn && coarse
-                        ? new SqlExpr.Cast(added, SqlType.Scalar.DATE)
+                        ? new SqlExpr.Cast(added, SqlType.Scalar.DATE, SqlExpr.Reason.OPERATOR)
                         : added;
             });
         }
@@ -230,7 +219,7 @@ final class DateShifts {
                 com.legend.compiler.spec.typed.TypedNativeCall asAdjust =
                         new com.legend.compiler.spec.typed.TypedNativeCall(n.callee(),
                                 List.of(n.args().get(0), ni.properties().get("number"),
-                                        ni.properties().get("unit")), n.info());
+                                        ni.properties().get("unit")), n.info(), null);
                 return java.util.Objects.requireNonNull(rules.get(adjustKey)).apply(asAdjust,
                         List.of(args.get(0), SqlExpr.StructGet.of(args.get(1), "number"), args.get(1)));
             });

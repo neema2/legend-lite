@@ -111,6 +111,25 @@ final class ListEncodings {
             return new SqlExpr.NullLit();
         }
         SqlExpr mSrc = lw.scalar(m.source(), columns);
+        // A LIST OF MIXED KINDS IS READ AS ITS KINDS UNDER map, as filter reads it (Lowerer's TypedFilter arm): the
+        // function's parameter is then the element with its kind, and a comparison inside the function is the
+        // rule's. Until 2026-11-29 a written list of two number kinds was read on its JSON carrier here, and
+        // [1D, 2]->map(n | $n == 1) compared two JSON texts: false for the Decimal 1.
+        SqlExpr.TaggedList mixedSource = Scalars.asTaggedList(m.source(), mSrc);
+        if (mixedSource != null) {
+            mSrc = mixedSource;
+        }
+        // A FUNCTION IS NOT APPLIED TO AN EMPTY SLOT (step 6B, slice 5): a list built by a map whose function may
+        // answer nothing holds a NULL slot for each element it answered nothing for, which is no element of the Pure
+        // list -- so a map OVER such a list reads it with those slots dropped. Until then
+        // [1, 2]->map(x | if($x == 1, |1, |[]))->map(y | 7) answered [7, 7]. Only where the query's text shows the
+        // source builds such slots: any other list is read as it is, and no statement that has no such source
+        // grows (compacting every mapped list where it is built added a filter to statements that never read the
+        // slots: the SQL size pins, the slice's first round).
+        if (CollectionLanes.buildsEmptySlots(m.source()) && !(mSrc instanceof SqlExpr.CompactList)
+                && !(mSrc instanceof SqlExpr.TaggedList)) {
+            mSrc = new SqlExpr.CompactList(mSrc);
+        }
         // requireBounded: a VAR stamp surviving to lowering stays LOUD
         // (the Lowerer.isMany contract this call replaced)
         boolean mToOne = !mult.requireBounded("lowering").isMany();
@@ -141,7 +160,7 @@ final class ListEncodings {
             listSrc = srcOptional && !resultOne
                     ? new SqlExpr.Case(List.of(new SqlExpr.Case.When(
                             SqlExpr.Call.of(SqlFn.IS_NULL, src),
-                            new SqlExpr.ArrayLit(List.of()))), singleton)
+                            new SqlExpr.ArrayLit(List.of()))), singleton, SqlExpr.Reason.CARRIER)
                     : singleton;
         }
         // a mixed list (track L; the L1 audit, 2026-10-29): the transform ranges over its positions, the lambda's
@@ -155,7 +174,7 @@ final class ListEncodings {
             return srcOptional
                     ? new SqlExpr.Case(List.of(new SqlExpr.Case.When(
                             SqlExpr.Call.of(SqlFn.IS_NULL, src),
-                            new SqlExpr.NullLit())), applied)
+                            new SqlExpr.NullLit())), applied, SqlExpr.Reason.CARRIER)
                     : applied;
         }
         return collectionMapper
@@ -254,25 +273,24 @@ final class ListEncodings {
     /** {@code slice(start, stop)}: 0-based exclusive-stop → 1-based
      * inclusive array_slice; NEGATIVE bounds clamp to the list head
      * (PCT — DuckDB reads a negative bound FROM THE END), and inverted
-     * bounds RAISE real pure's message, in the database. */
-    static SqlExpr slice(SqlExpr src, SqlExpr start, SqlExpr stop) {
+     * bounds RAISE real pure's message, in the database, where the slice
+     * is {@code checked} (Pure's; legend-engine's {@code sliceAsTheDatabase}
+     * inside a store query is the database's own slice). */
+    static SqlExpr slice(SqlExpr src, SqlExpr start, SqlExpr stop, boolean checked) {
         SqlExpr lo = clamp0(start);
         SqlExpr hi = clamp0(stop);
         SqlExpr sliced = SqlExpr.Call.of(SqlFn.LIST_SLICE, src,
                 onePlus(lo), hi);
-        return new SqlExpr.Case(List.of(new SqlExpr.Case.When(
-                SqlExpr.Call.of(SqlFn.GREATER, lo, hi),
-                SqlExpr.Call.of(SqlFn.ERROR,
-                        SqlExpr.Call.of(SqlFn.CONCAT,
-                                SqlExpr.Call.of(SqlFn.CONCAT,
-                                        SqlExpr.Call.of(SqlFn.CONCAT,
-                                                new SqlExpr.StringLit("The low bound ("),
-                                                new SqlExpr.Cast(lo, SqlType.Scalar.VARCHAR)),
-                                        new SqlExpr.StringLit(") can't be higher than the high bound (")),
-                                SqlExpr.Call.of(SqlFn.CONCAT,
-                                        new SqlExpr.Cast(hi, SqlType.Scalar.VARCHAR),
-                                        new SqlExpr.StringLit(") in a slice operation")))))),
-                sliced);
+        // the product's guard, or the database's own slice of inverted bounds for the function that writes no check
+        // (the slice's function, the type-checker's choice; L4 of the one-edition program, 2026-12-02)
+        if (!checked) {
+            return sliced;
+        }
+        return new SqlExpr.Case(List.of(
+                new SqlExpr.Case.When(SqlExpr.Call.of(SqlFn.GREATER, lo, hi),
+                SqlExpr.Call.of(SqlFn.ERROR, new SqlExpr.RaiseText(
+                        com.legend.sql.RaiseKind.SLICE_BOUNDS_INVERTED, List.of(lo, hi))))),
+                sliced, SqlExpr.Reason.CARRIER);
     }
 
     /**
@@ -299,7 +317,7 @@ final class ListEncodings {
                     List.of(), null, null, List.of(), null, null, List.of());
             return new SqlExpr.ScalarSubquery(new com.legend.sql.SqlSelect(
                     List.of(new com.legend.sql.SqlSelect.Projection(
-                            dedupFilter(l), "v",
+                            EqForm.firstOfEach(l, null), "v",
                             new com.legend.sql.OutputCol("v", t.type(),
                                     t.nullable()))),
                     false, new com.legend.sql.SqlSource.Subselect(carry,
@@ -307,16 +325,7 @@ final class ListEncodings {
                     null, List.of(), null, null, List.of(), null, null,
                     List.of()));
         }
-        return dedupFilter(list);
-    }
-
-    private static SqlExpr dedupFilter(SqlExpr list) {
-        return new SqlExpr.Call(SqlFn.LIST_FILTER, List.of(list,
-                new SqlExpr.Lambda(List.of("_ddx", "_ddi"),
-                        new SqlExpr.Call(SqlFn.EQUAL, List.of(
-                                SqlExpr.Call.of(SqlFn.LIST_POSITION, list,
-                                        SqlExpr.Column.derived(null, "_ddx")),
-                                SqlExpr.Column.derived(null, "_ddi"))))));
+        return EqForm.firstOfEach(list, null);
     }
 
     private static boolean hasSubquery(SqlExpr e) {
@@ -348,7 +357,7 @@ final class ListEncodings {
                 List.of(new SqlExpr.Case.When(
                         SqlExpr.Call.of(SqlFn.IS_NULL, e),
                         new SqlExpr.ArrayLit(List.of(), one.type()))),
-                one);
+                one, SqlExpr.Reason.CARRIER);
     }
 
     /** Clamp a (possibly negative) index to zero — PCT's slice/drop/take edge semantics. */

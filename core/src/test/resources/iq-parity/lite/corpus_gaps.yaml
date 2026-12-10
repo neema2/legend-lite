@@ -87,6 +87,11 @@ tests:
   - id: the_clock_moved_back
     sql: "SELECT COUNT(*) AS n FROM t WHERE ts >= DATEADD(YEAR, -200, GETDATE())"
     profile: iq17-default
+  # 2026-12-02 (the corpus catalog preload's PR, #146; the user's word): its answer is DERIVED, not snapped. The live IQ
+  # answered 5 when it was snapped: the rows whose ts lay before NOW() + 30 days, every dated row but id 6
+  # ('2026-12-31 23:59:59.5'). Row 6 entered that window at 2026-12-01 23:59:59.5 UTC, so from then on the count is 6,
+  # and stays 6 (the window only moves forward; row 5's ts is NULL). The SQL and the data are unchanged, so the answer's
+  # sqlSha stands; iq-answers.jsonl's row was changed by hand from 5 to 6, the live IQ being no longer reachable
   - id: the_clock_moved_forward
     sql: "SELECT COUNT(*) AS n FROM t WHERE ts < DATEADD(DAY, 30, NOW())"
     profile: iq17-default

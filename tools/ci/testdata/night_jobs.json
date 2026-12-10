@@ -1,0 +1,832 @@
+[
+ {
+  "conclusion": "success",
+  "name": "when",
+  "started_at": "2026-12-10T10:11:58Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-arm-early / lane matrix",
+  "started_at": "2026-12-10T10:12:07Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-early / lane matrix",
+  "started_at": "2026-12-10T10:12:07Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "macos-build / lane matrix",
+  "started_at": "2026-12-10T10:12:07Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-arm-build / lane matrix",
+  "started_at": "2026-12-10T10:12:08Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "cloud / lane matrix",
+  "started_at": "2026-12-10T10:12:07Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-extra-early / lane matrix",
+  "started_at": "2026-12-10T10:12:07Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "windows-early / lane matrix",
+  "started_at": "2026-12-10T10:12:07Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "macos-early / lane matrix",
+  "started_at": "2026-12-10T10:12:07Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "cloud-known-red / lane matrix",
+  "started_at": "2026-12-10T10:12:07Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "windows-build / lane matrix",
+  "started_at": "2026-12-10T10:12:07Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-build / lane matrix",
+  "started_at": "2026-12-10T10:12:07Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-arm-early / shard-04: core 22, pct_duckdb 4, pct_channel_b 3, pct_h2 2, parser_equivalence 1, pct_postgres 1 (linux-arm)",
+  "started_at": "2026-12-10T10:12:15Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-arm-early / shard-02: core 30, pct_channel_b 2, pct_h2 1, pct_postgres 1, stress 1 (linux-arm)",
+  "started_at": "2026-12-10T10:12:15Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-arm-early / shard-03: core 19, pct_channel_b 5, pct_postgres 4, sdlc 3, pct_duckdb 2, pct_h2 2, stress 1 (linux-arm)",
+  "started_at": "2026-12-10T10:12:15Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-arm-early / product_checks (linux-arm)",
+  "started_at": "2026-12-10T10:12:15Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-arm-early / shard-01: core 15, pct_channel_b 4, pct_postgres 4, edge_net 2, sdlc 2, parser_equivalence 1, pct_duckdb 1, pct_h2 1 (linux-arm)",
+  "started_at": "2026-12-10T10:12:15Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-arm-early / shard-05: checks 101, datacube 73, ui 7, pct_duckdb 1 (linux-arm)",
+  "started_at": "2026-12-10T10:12:15Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-arm-early / shard-06: checks 93, datacube 80, ui 6 (linux-arm)",
+  "started_at": "2026-12-10T10:12:15Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "windows-early / product_checks (windows)",
+  "started_at": "2026-12-10T10:12:13Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "windows-early / shard-06: core 21, pct_h2 2, pct_postgres 2, edge_net 1, pct_channel_b 1 (windows)",
+  "started_at": "2026-12-10T10:12:14Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "windows-early / shard-05: core 15, pct_channel_b 3, pct_postgres 3, sdlc 3, edge_net 1, parser_equivalence 1, pct_duckdb 1 (windows)",
+  "started_at": "2026-12-10T10:12:13Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "windows-early / shard-02: checks 91, datacube 82, ui 6, pct_duckdb 1 (windows)",
+  "started_at": "2026-12-10T10:12:16Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "windows-early / shard-03: core 14, pct_channel_b 4, pct_postgres 3, parser_equivalence 1, pct_duckdb 1, pct_h2 1, sdlc 1 (windows)",
+  "started_at": "2026-12-10T10:12:13Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "windows-early / shard-01: checks 103, datacube 71, ui 7 (windows)",
+  "started_at": "2026-12-10T10:12:13Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "windows-early / shard-07: core 16, pct_duckdb 4, pct_channel_b 2, pct_h2 2, pct_postgres 1, sdlc 1, stress 1 (windows)",
+  "started_at": "2026-12-10T10:12:14Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "windows-early / shard-04: core 20, pct_channel_b 4, pct_duckdb 1, pct_h2 1, pct_postgres 1, stress 1 (windows)",
+  "started_at": "2026-12-10T10:12:13Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-early / shard-06: core 7, pct_postgres 3, pct_channel_b 1, pct_duckdb 1, pct_h2 1, stress 1 (linux)",
+  "started_at": "2026-12-10T10:12:14Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-early / shard-04: core 7, parser_equivalence 1, pct_h2 1, sdlc 1 (linux)",
+  "started_at": "2026-12-10T10:12:13Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-early / shard-01: parser_equivalence 1 (linux)",
+  "started_at": "2026-12-10T10:12:14Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-early / shard-02: core 1 (linux)",
+  "started_at": "2026-12-10T10:12:18Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-early / shard-05: core 8, pct_postgres 2, pct_channel_b 1, pct_h2 1, stress 1 (linux)",
+  "started_at": "2026-12-10T10:12:15Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-early / shard-12: checks 57, datacube 50, ui 4 (linux)",
+  "started_at": "2026-12-10T10:12:19Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-early / shard-03: core 38, pct_channel_b 5, sdlc 4, edge_net 2, pct_duckdb 2 (linux)",
+  "started_at": "2026-12-10T10:12:14Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-early / product_checks (linux)",
+  "started_at": "2026-12-10T10:12:15Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-early / shard-10: checks 75, datacube 55, ui 5 (linux)",
+  "started_at": "2026-12-10T10:12:14Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-early / shard-11: checks 62, datacube 48, ui 4, pct_duckdb 1 (linux)",
+  "started_at": "2026-12-10T10:12:14Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-early / shard-09: core 10, pct_channel_b 2, pct_duckdb 1, pct_h2 1, pct_postgres 1 (linux)",
+  "started_at": "2026-12-10T10:12:15Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-early / shard-07: core 7, pct_postgres 3, pct_duckdb 2, pct_h2 2, pct_channel_b 1 (linux)",
+  "started_at": "2026-12-10T10:12:15Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-early / shard-08: core 8, pct_channel_b 4, pct_duckdb 1, pct_postgres 1 (linux)",
+  "started_at": "2026-12-10T10:12:18Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "cloud-known-red / cloud_bigquery_known_red (linux)",
+  "started_at": "2026-12-10T10:12:35Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "windows-build / product (windows)",
+  "started_at": "2026-12-10T10:12:41Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "windows-build / image_server (windows)",
+  "started_at": "2026-12-10T10:12:37Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "windows-build / image_engine (windows)",
+  "started_at": "2026-12-10T10:12:59Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "windows-build / generators_pct_edge_more (windows)",
+  "started_at": "2026-12-10T10:13:00Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "windows-build / judge_warehouse (windows)",
+  "started_at": "2026-12-10T10:12:59Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "windows-build / image_compiler (windows)",
+  "started_at": "2026-12-10T10:12:39Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "windows-build / generators_corpus_h2 (windows)",
+  "started_at": "2026-12-10T10:13:03Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "windows-build / generators_pct_engine_duckdb (windows)",
+  "started_at": "2026-12-10T10:12:49Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "windows-build / generators_pct_engine_h2 (windows)",
+  "started_at": "2026-12-10T10:13:02Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "windows-build / generators_pct_edge (windows)",
+  "started_at": "2026-12-10T10:13:10Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "windows-build / generators_corpus_duckdb (windows)",
+  "started_at": "2026-12-10T10:13:13Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "cloud / cloud_bigquery (linux)",
+  "started_at": "2026-12-10T10:12:54Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "cloud / cloud_databricks (linux)",
+  "started_at": "2026-12-10T10:13:17Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "cloud / cloud_snowflake_ts (linux)",
+  "started_at": "2026-12-10T10:13:33Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "cloud / cloud_snowflake (linux)",
+  "started_at": "2026-12-10T10:13:27Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "macos-early / shard-01: parser_equivalence 1 (macos)",
+  "started_at": "2026-12-10T10:12:56Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "macos-early / shard-04: checks 96, datacube 78, ui 6, pct_duckdb 1 (macos)",
+  "started_at": "2026-12-10T10:13:15Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "macos-early / product_checks (macos)",
+  "started_at": "2026-12-10T10:13:13Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "macos-early / shard-05: core 11, pct_postgres 2, sdlc 2, pct_h2 1 (macos)",
+  "started_at": "2026-12-10T10:13:28Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "macos-early / shard-09: core 12, pct_h2 2, pct_postgres 2, pct_channel_b 1, pct_duckdb 1 (macos)",
+  "started_at": "2026-12-10T10:13:23Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "macos-early / shard-11: core 10, pct_channel_b 1, pct_duckdb 1, pct_h2 1, pct_postgres 1, sdlc 1, stress 1 (macos)",
+  "started_at": "2026-12-10T10:12:56Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "macos-early / shard-03: checks 98, datacube 75, ui 7 (macos)",
+  "started_at": "2026-12-10T10:13:49Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "macos-early / shard-08: core 10, pct_channel_b 3, pct_duckdb 1, pct_postgres 1, sdlc 1, stress 1 (macos)",
+  "started_at": "2026-12-10T10:13:24Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "macos-early / shard-07: core 11, pct_duckdb 2, pct_h2 1 (macos)",
+  "started_at": "2026-12-10T10:13:29Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "macos-early / shard-02: core 1 (macos)",
+  "started_at": "2026-12-10T10:13:47Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "macos-early / shard-12: core 10, pct_channel_b 5, pct_duckdb 2, edge_net 1, pct_postgres 1 (macos)",
+  "started_at": "2026-12-10T10:13:42Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "macos-early / shard-10: core 13, pct_postgres 2, edge_net 1, pct_channel_b 1, pct_h2 1 (macos)",
+  "started_at": "2026-12-10T10:13:35Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "macos-early / shard-06: core 8, pct_channel_b 3, parser_equivalence 1, pct_postgres 1, sdlc 1 (macos)",
+  "started_at": "2026-12-10T10:13:49Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-extra-early / extra-03: nightly_pct 6, nightly_servers 5 (linux)",
+  "started_at": "2026-12-10T10:13:33Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-extra-early / extra-06: nightly_servers 7, nightly_pct 4 (linux)",
+  "started_at": "2026-12-10T10:13:52Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-extra-early / extra-08: nightly_servers 10, nightly_pct 1 (linux)",
+  "started_at": "2026-12-10T10:14:06Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-extra-early / extra-04: nightly_servers 8, nightly_pct 2, nightly_scale 1 (linux)",
+  "started_at": "2026-12-10T10:14:21Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-extra-early / extra-07: nightly_servers 7, nightly_pct 4 (linux)",
+  "started_at": "2026-12-10T10:14:11Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-extra-early / extra-02: nightly_corpora 14, nightly_reports 1 (linux)",
+  "started_at": "2026-12-10T10:14:25Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-extra-early / extra-05: nightly_servers 7, nightly_pct 5 (linux)",
+  "started_at": "2026-12-10T10:14:25Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-extra-early / extra-09: nightly_servers 6, nightly_pct 5 (linux)",
+  "started_at": "2026-12-10T10:14:27Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-extra-early / extra-01: nightly_scale 1 (linux)",
+  "started_at": "2026-12-10T10:13:52Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "macos-build / image_engine (macos)",
+  "started_at": "2026-12-10T10:13:52Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "macos-build / image_compiler (macos)",
+  "started_at": "2026-12-10T10:14:24Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "macos-build / product (macos)",
+  "started_at": "2026-12-10T10:15:19Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "macos-build / generators_pct_edge_more (macos)",
+  "started_at": "2026-12-10T10:14:16Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-build / generators_pct_engine_h2 (linux)",
+  "started_at": "2026-12-10T10:14:34Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-build / product (linux)",
+  "started_at": "2026-12-10T10:15:06Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-build / image_engine (linux)",
+  "started_at": "2026-12-10T10:14:33Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-build / generators_corpus_duckdb (linux)",
+  "started_at": "2026-12-10T10:15:03Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "macos-build / judge_warehouse (macos)",
+  "started_at": "2026-12-10T10:14:58Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "macos-build / generators_pct_engine_h2 (macos)",
+  "started_at": "2026-12-10T10:15:14Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "macos-build / generators_pct_engine_duckdb (macos)",
+  "started_at": "2026-12-10T10:14:54Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "macos-build / generators_corpus_duckdb (macos)",
+  "started_at": "2026-12-10T10:15:28Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "macos-build / generators_pct_edge (macos)",
+  "started_at": "2026-12-10T10:14:42Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-build / generators_pct_edge (linux)",
+  "started_at": "2026-12-10T10:14:50Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-build / generators_corpus_h2 (linux)",
+  "started_at": "2026-12-10T10:15:06Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-build / judge_warehouse (linux)",
+  "started_at": "2026-12-10T10:15:16Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-build / image_server (linux)",
+  "started_at": "2026-12-10T10:14:51Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-build / generators_pct_engine_duckdb (linux)",
+  "started_at": "2026-12-10T10:14:57Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-build / image_compiler (linux)",
+  "started_at": "2026-12-10T10:15:12Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "macos-build / image_server (macos)",
+  "started_at": "2026-12-10T10:15:28Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-build / generators_pct_edge_more (linux)",
+  "started_at": "2026-12-10T10:15:20Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "macos-build / generators_corpus_h2 (macos)",
+  "started_at": "2026-12-10T10:15:26Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-arm-build / generators_pct_engine_duckdb (linux-arm)",
+  "started_at": "2026-12-10T10:12:29Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-arm-build / image_engine (linux-arm)",
+  "started_at": "2026-12-10T10:14:29Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-arm-build / image_server (linux-arm)",
+  "started_at": "2026-12-10T10:14:29Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-arm-build / generators_pct_edge_more (linux-arm)",
+  "started_at": "2026-12-10T10:12:52Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-arm-build / product (linux-arm)",
+  "started_at": "2026-12-10T10:14:10Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-arm-build / image_compiler (linux-arm)",
+  "started_at": "2026-12-10T10:14:39Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-arm-build / generators_pct_edge (linux-arm)",
+  "started_at": "2026-12-10T10:13:22Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-arm-build / generators_corpus_duckdb (linux-arm)",
+  "started_at": "2026-12-10T10:14:32Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-arm-build / generators_pct_engine_h2 (linux-arm)",
+  "started_at": "2026-12-10T10:14:39Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-arm-build / judge_warehouse (linux-arm)",
+  "started_at": "2026-12-10T10:14:33Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-arm-build / generators_corpus_h2 (linux-arm)",
+  "started_at": "2026-12-10T10:13:45Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-arm / lane matrix",
+  "started_at": "2026-12-10T10:16:45Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-extra / lane matrix",
+  "started_at": "2026-12-10T10:16:47Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-known-red / lane matrix",
+  "started_at": "2026-12-10T10:16:47Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux / lane matrix",
+  "started_at": "2026-12-10T10:16:47Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-arm / shard-09: datacube 1 (linux-arm)",
+  "started_at": "2026-12-10T10:16:55Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-arm / shard-11: datacube 3 (linux-arm)",
+  "started_at": "2026-12-10T10:16:57Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-arm / shard-13: datacube 32, ui 5, checks 1 (linux-arm)",
+  "started_at": "2026-12-10T10:16:55Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-arm / shard-14: datacube 27, checks 2, ui 2 (linux-arm)",
+  "started_at": "2026-12-10T10:16:54Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-arm / shard-12: datacube 8, checks 6, ui 5 (linux-arm)",
+  "started_at": "2026-12-10T10:16:57Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-arm / shard-08: ui 8, datacube 7, checks 4 (linux-arm)",
+  "started_at": "2026-12-10T10:16:54Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-arm / shard-07: datacube 1 (linux-arm)",
+  "started_at": "2026-12-10T10:16:55Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-arm / warehouse (linux-arm)",
+  "started_at": "2026-12-10T10:16:54Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-arm / shard-15: edge_net 36, corpus_duckdb 7, corpus_h2 7, pct_duckdb 7, pct_h2 5, sdlc 2, core 1, parser_equivalence 1 (linux-arm)",
+  "started_at": "2026-12-10T10:16:56Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-arm / shard-10: checks 1 (linux-arm)",
+  "started_at": "2026-12-10T10:16:55Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-known-red / known_red (linux)",
+  "started_at": "2026-12-10T10:16:53Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-extra / extra-10: nightly_reports 1 (linux)",
+  "started_at": "2026-12-10T10:16:54Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux-extra / extra-11: nightly_reports 1 (linux)",
+  "started_at": "2026-12-10T10:16:55Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux / shard-13: datacube 1 (linux)",
+  "started_at": "2026-12-10T10:16:55Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux / shard-17: datacube 7, ui 5, checks 4 (linux)",
+  "started_at": "2026-12-10T10:16:55Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux / shard-15: checks 1 (linux)",
+  "started_at": "2026-12-10T10:16:55Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux / shard-18: datacube 7, ui 5, checks 4 (linux)",
+  "started_at": "2026-12-10T10:16:55Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux / shard-16: datacube 1 (linux)",
+  "started_at": "2026-12-10T10:16:55Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux / shard-20: datacube 28, checks 1, ui 1 (linux)",
+  "started_at": "2026-12-10T10:16:55Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux / shard-21: edge_net 36, corpus_duckdb 7, corpus_h2 7, pct_duckdb 7, pct_h2 5, sdlc 2, core 1, parser_equivalence 1 (linux)",
+  "started_at": "2026-12-10T10:16:55Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux / shard-19: datacube 31, ui 6, checks 2 (linux)",
+  "started_at": "2026-12-10T10:16:55Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux / shard-14: datacube 4, ui 3, checks 2 (linux)",
+  "started_at": "2026-12-10T10:16:55Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "linux / warehouse (linux)",
+  "started_at": "2026-12-10T10:16:55Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "windows / lane matrix",
+  "started_at": "2026-12-10T10:16:58Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "windows / shard-09: ui 5, checks 3, datacube 2 (windows)",
+  "started_at": "2026-12-10T10:17:04Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "windows / warehouse (windows)",
+  "started_at": "2026-12-10T10:17:04Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "windows / shard-10: datacube 2 (windows)",
+  "started_at": "2026-12-10T10:17:04Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "windows / shard-12: datacube 20, ui 8, checks 7 (windows)",
+  "started_at": "2026-12-10T10:17:04Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "windows / shard-11: edge_net 36, corpus_duckdb 7, corpus_h2 7, pct_duckdb 7, pct_h2 5, sdlc 2, core 1, parser_equivalence 1 (windows)",
+  "started_at": "2026-12-10T10:17:04Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "windows / shard-14: datacube 1 (windows)",
+  "started_at": "2026-12-10T10:17:03Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "windows / shard-08: checks 1 (windows)",
+  "started_at": "2026-12-10T10:17:04Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "windows / shard-15: datacube 34, ui 6, checks 3 (windows)",
+  "started_at": "2026-12-10T10:17:04Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "windows / shard-13: datacube 1 (windows)",
+  "started_at": "2026-12-10T10:17:04Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "windows / shard-16: datacube 19, ui 1 (windows)",
+  "started_at": "2026-12-10T10:17:04Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "macos / lane matrix",
+  "started_at": "2026-12-10T10:19:07Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "macos / shard-16: datacube 1 (macos)",
+  "started_at": "2026-12-10T10:19:17Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "macos / shard-20: datacube 11, ui 1 (macos)",
+  "started_at": "2026-12-10T10:19:18Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "macos / warehouse (macos)",
+  "started_at": "2026-12-10T10:19:15Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "macos / shard-17: datacube 7, ui 5, checks 2 (macos)",
+  "started_at": "2026-12-10T10:19:18Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "macos / shard-21: datacube 13, ui 1 (macos)",
+  "started_at": "2026-12-10T10:19:14Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "macos / shard-19: datacube 4, checks 2 (macos)",
+  "started_at": "2026-12-10T10:19:17Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "macos / shard-24: datacube 13, ui 1 (macos)",
+  "started_at": "2026-12-10T10:19:19Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "macos / shard-13: checks 1 (macos)",
+  "started_at": "2026-12-10T10:19:14Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "macos / shard-14: edge_net 36, corpus_duckdb 7, corpus_h2 7, pct_duckdb 7, pct_h2 5, sdlc 2, core 1, parser_equivalence 1 (macos)",
+  "started_at": "2026-12-10T10:19:15Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "macos / shard-15: checks 5, datacube 5, ui 3 (macos)",
+  "started_at": "2026-12-10T10:19:15Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "macos / shard-22: datacube 10, ui 4 (macos)",
+  "started_at": "2026-12-10T10:19:18Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "macos / shard-23: datacube 8, checks 1 (macos)",
+  "started_at": "2026-12-10T10:19:15Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "macos / shard-18: datacube 7, ui 5, checks 3 (macos)",
+  "started_at": "2026-12-10T10:19:17Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "nightly report",
+  "started_at": "2026-12-10T10:43:44Z"
+ },
+ {
+  "conclusion": "success",
+  "name": "nightly green",
+  "started_at": "2026-12-10T10:44:23Z"
+ },
+ {
+  "conclusion": "skipped",
+  "name": "nightly tell",
+  "started_at": "2026-12-10T10:44:22Z"
+ }
+]

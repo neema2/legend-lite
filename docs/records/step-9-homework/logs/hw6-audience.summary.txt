@@ -1,0 +1,4 @@
+INFO: Build completed successfully, 90 total actions
+//core:core_edge_tests                                                   PASSED in 86.8s
+//core:core_edge_tests_as_legend_engine                                  PASSED in 86.9s
+Executed 2 out of 2 tests: 2 tests pass.

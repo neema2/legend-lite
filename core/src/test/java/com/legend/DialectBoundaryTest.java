@@ -92,12 +92,34 @@ class DialectBoundaryTest {
     // Sessions.java 0 -> 1 (2026-10-04, C3b): the execution side's one session owner names the in-process
     // databases it keeps a connection for (an in-memory DuckDB; SQLite, which this census does not count)
     private static final Map<String, Integer> DATABASE_TYPE_DECISIONS = Map.of(
-            "Databases.java", 2,            // PLATFORM (S27), REPLAY_REFEREE
+            // 2 -> 1 (2026-11-30, step 9's S7): REPLAY_REFEREE left for the test runner, RefereeCopy.DATABASE -- the
+            // decision moved, not added: the referee's database is the test runner's to name
+            "Databases.java", 1,            // PLATFORM (S27)
             // Sessions.java: 1 -> 3 (2026-10-13, the dialect program's Phase 0): not new lines -- the census counts
             // every declared type now, and Sessions also named the in-memory SQLite and, on one line, MariaDB and
             // MySQL (raisedMessage's product check); 3 -> 0, row deleted (2026-10-16, the program's Phase 5): each is
             // its connector's (an in-process instance, a held raise), and Sessions asks Connectors
-            "EngineText.java", 1);          // ENGINE_TEST_DATABASE
+            "EngineText.java", 1,           // ENGINE_TEST_DATABASE
+            // PureText.java 0 -> 1 (2026-11-16, W9's judge half, E-Java): the edge's own name for legend-engine's test
+            // database, which the judges' engine-test methods on the one hook (PlanStyle.engineTestText and the plan
+            // text and connection beside it) read; the edge may not reach the planner's EngineText (the planner-entries
+            // rule), and the knowledge is the edge's -- W9 moves EngineText's copy there too
+            // PureText.java 1 -> 2: A3 piece 3 (the detector), ruled by the user 2026-11-19 ~20:10 ('Yes', to the
+            // owner's question on these three moves): legend-engine's substring at a literal start of 0, measured equal
+            // to legend-pure's answer per database and arity (ZERO_START_AS_PURE), the edge's per-database fact held in
+            // the edge's registry so the detector names no database (DialectLeakRatchetTest's ban)
+            // PureText.java 2 -> 4 (2026-11-26, the edition program's step 5; the user's rulings that day, "agree for
+            // h2" on legend-engine's isNumeric per database and "Yes match split fully"): legend-engine writes some
+            // functions its own way on each database, so each row of its door's table carries the databases it answers
+            // on, and those sets are the edge's registry's -- ON_H2 and ON_DUCKDB, one line each, which the named sets
+            // (ENGINE_IS_NUMERIC_BY_PATTERN, ENGINE_BARE_DECIMAL_READ, ENGINE_IS_NUMERIC_BY_CASE,
+            // ENGINE_SPLIT_PART_READ) alias: data a row looks up, never a comparison, so the table itself
+            // (EngineTable) names no database. Reported to the user with the step
+            // 4 -> 6 (2026-11-26, the same step, the independent review's S2): ENGINE_DATABASES, the eight databases
+            // legend-engine has, on two lines -- where the plain parses' rows answer, so a database legend-engine does
+            // not have (SQLite, MariaDB, MySQL, MongoDB) keeps the checked parse instead of a cast that answers a
+            // value for a text that is no number
+            "PureText.java", 6);
 
     /** Lines with a switch arm on a declared database type ({@code case Snowflake ->}) outside the dialect package, by
      *  file (added 2026-10-13, the dialect program's Phase 0: the type census saw {@code DatabaseType.X} only, so a
@@ -125,14 +147,36 @@ class DialectBoundaryTest {
             // connector's; Connectors is the registry, one arm per type, as Databases is the dialects'
             // 12 -> 13 (2026-10-22, main's merge): MongoDB's arm, its connector found beside the drivers
             "Connectors.java", 13,
-            "EngineText.java", 9,           // legend-engine's text and IN-list facts per database, root layer only
+            // 9 -> 2 (2026-11-13, phase D's O3): the engine's text printers moved to the edge (PureText.engineText and
+            // enginePlanText, below); EngineText keeps legend-engine's IN-list facts per database
+            // EngineText.java 2 -> 0, row deleted (2026-12-04, build 3 of the one-edition program's audit, its fix F5, a
+            // shrink): the IN-list facts' one reader was legend-engine's plan text for tests, deleted by build 3 (the
+            // user's ruling "Okay we can delete the second PlanGen"), and the facts went with it
             // a connection specification's tag (same names as the types) when a plan's JSON is read: each
             // specification's own fields. PlanJson.java -> ConnectionWire.java (2026-10-16, the dialect program's
             // Phase 5): the codec is the model's, the vocabulary that carries every database's name (D9), and the
             // plan format names none; the arms are the specification tags, not the declared types
             // 4 -> 5 (2026-10-22, main's merge): the Trino specification's tag (the branch's step 9, 2026-10-19)
-            // 5 -> 6 (2026-10-22, docs/DEEPHAVEN_PLAN_2026_10_22.md L1): the Deephaven specification's tag, a
-            // specification of its own as Snowflake's is, its fields read back; no decision by the declared type
+            // ("ConnectionWire.java", 5: written last since build 4, 2026-12-04, the row below it gone)
+            // 0 -> 13 (2026-11-12, phase D's D1.0): the edge's dialect registry, one arm per type as Databases has
+            // 13 -> 20 (2026-11-13, phase D's O3): legend-engine's text printers, which EngineText chose per type until
+            // they moved to the edge (engineText's and enginePlanText's arms)
+            // 20 -> 13 (2026-11-19, A2 of the compatibility program, stage A ratified by the user 2026-11-19): those
+            // two switches left with the printers (legend-engine's SQL text deleted, CP-4); the registry's arms stay (a
+            // guard moving down only: approved by the user 2026-11-19 ~20:45 ("Approved to move guards down"))
+            // 13 -> 3 (2026-12-02, the one-edition program's L2, census C12e/C12f and the user's word, "why would we not
+            // use product dialect"): the door plans every database in the product's dialect; the registry keeps H2's and
+            // SQLite's arms (connection data, L6; an edition row, L4) and one arm handing the rest to Databases (a down
+            // move)
+            // 3 -> 2 (2026-12-03, L4 of the one-edition plan of record, item 2 of its section 2 and item 22 (3), a down
+            // move): SQLite's arm gone with its edge dialect, its Decimal arithmetic the product's on every door; H2's arm
+            // (legend-engine's settings, the connection's data) and the hand-off to Databases stay
+            // 2 -> 0, row deleted (build 4 of the one-edition program, 2026-12-04, a down move): the H2 arm and the hand-off went with the edge's own dialect
+            // switch -- legend-engine's settings are the connection data the product's owner hands its H2 dialect,
+            // Databases.dialect(type, settings), and PureText.dialect reads the style
+            // 5 -> 6 (2026-12-10, main 8348b1f9 merged into the Deephaven branch, measured per file at each side: main's
+            // 5 and the branch's one, the Deephaven specification's tag, a specification of its own as Snowflake's is,
+            // its fields read back, docs/DEEPHAVEN_PLAN_2026_10_22.md L1, there since 2026-10-22)
             "ConnectionWire.java", 6);
 
     /** Lines deciding by a database's NAME as a string ({@code "DB2".equals(t)}, {@code case "H2" ->}) outside the
@@ -187,10 +231,29 @@ class DialectBoundaryTest {
             // counted 7; it names all eleven now
             // 11 -> 12 (2026-10-17, docs/MONGODB_PLAN_2026_10_16.md D2 and D4): the MongoDb target, a dialect class
             // like the others, constructed by the owner for the MongoDB type
-            // 12 -> 13 (2026-10-23, docs/DEEPHAVEN_PLAN_2026_10_22.md DH1, DH21): the Deephaven target, constructed by
-            // the owner for the Deephaven type, and named by the census below
-            "Databases.java", 13,
-            "EngineText.java", 5);          // legend-engine's text printers, root layer only (invariant 4d)
+            // ("Databases.java", 12: written last since build 4, 2026-12-04, the row below it gone)
+            // EngineText.java 5 -> 0, row deleted (2026-11-13, phase D's O3): legend-engine's text printers are the
+            // edge's, constructed by PureText (below), never by the planner
+            // 0 -> 12 (2026-11-12, phase D's D1.0, the spelling hook approved by the orchestrator): the edge's dialect
+            // registry, one subclass of each product dialect, the dialect source PCT, the corpus and pure/v1 plan with
+            // 12 -> 17 (2026-11-13, phase D's O3): and legend-engine's text printers (EngineStyleH2, DB2, Composite),
+            // which the edge's plan style hands the planner
+            // 17 -> 12 (2026-11-19, A2 of the compatibility program, stage A ratified by the user 2026-11-19): the five
+            // printer constructions left with the printers (legend-engine's SQL text deleted, CP-4); the edge's dialect
+            // registry stays
+            // (a guard moving down only: approved by the user 2026-11-19 ~20:45 ("Approved to move guards down"))
+            // 12 -> 2 (2026-12-02, the one-edition program's L2, the user's word, "why would we not use product
+            // dialect"): the ten edge subclasses that overrode nothing deleted; H2's and SQLite's remain, each until its
+            // step (L6, L4) (a down move)
+            // 2 -> 1 (2026-12-03, L4 of the one-edition plan of record, item 2 of its section 2 and item 22 (3), a down
+            // move): SQLite's edge subclass deleted (it wrote a Decimal's arithmetic as REAL where the product refuses
+            // it); H2's, given legend-engine's settings as its connection's data, is the one left
+            // 1 -> 0, row deleted (build 4 of the one-edition program, 2026-12-04, a down move): the edge constructs no dialect -- H2's, given legend-engine's
+            // settings, is the product's owner's construction, Databases.dialect(type, settings)
+            // 12 -> 13 (2026-12-10, main 8348b1f9 merged into the Deephaven branch, measured per file at each side: main's
+            // 12 and the branch's one, the Deephaven target constructed by the owner for the Deephaven type,
+            // docs/DEEPHAVEN_PLAN_2026_10_22.md DH1, DH21, there since 2026-10-23)
+            "Databases.java", 13);
 
     /** Lines spelling a JDBC URL, by file: only a database's connector opens it (C3b; connectors since 2026-10-16). */
     // Sessions.java 9 -> 10 (2026-10-11, docs/CLOUD_BACKENDS_PCT_2026_10_11.md §13): a MariaDB connection's
@@ -207,7 +270,7 @@ class DialectBoundaryTest {
                         + "|SQLite|Databricks|Snowflake|BigQuery|MariaDb|MySql|Trino|ClickHouse|MongoDb|Deephaven"
                         + "|AnsiSqlRenderer|EngineStyleH2|EngineStyleDB2|EngineStyleComposite)\\s*\\(")),
                 "a dialect constructed outside its owner — ask com.legend.database.Databases (the SQL a"
-                        + " query runs) or com.legend.driver.EngineText (legend-engine's golden text)");
+                        + " query runs) or com.legend.edge.PureText (the edge's dialects and legend-engine's golden text)");
         assertEquals(new TreeMap<>(JDBC_URLS), census(Pattern.compile("\"jdbc:")),
                 "a JDBC URL outside a database's connector (exec/<Db>Connector.java) — it opens that database's"
                         + " sessions");
@@ -218,6 +281,12 @@ class DialectBoundaryTest {
                 "a driver class named in core — a driver's own types live beside it (exec.DriverCells, :duckdb_load)");
     }
 
+    /** {@code DATABASE_TYPE_DECISIONS}, as this run reads it: the core's (compatibility's guard target adds the test runner's and
+     *  compatibility's rows: step 9's S6, count 8, 2026-11-30). */
+    Map<String, Integer> databaseTypeDecisions() {
+        return DATABASE_TYPE_DECISIONS;
+    }
+
     @Test
     void targetsAreDecidedInsideTheDialect() throws IOException {
         assertEquals(new TreeMap<>(RAW_H2_CALLERS),
@@ -225,7 +294,7 @@ class DialectBoundaryTest {
                 "rawH2IsNative() callers outside com.legend.sql.dialect drifted —"
                         + " a target is decided inside its dialect (render it), never by"
                         + " a ternary at the call site");
-        assertEquals(new TreeMap<>(DATABASE_TYPE_DECISIONS),
+        assertEquals(new TreeMap<>(databaseTypeDecisions()),
                 census(Pattern.compile("\\bDatabaseType\\s*\\.\\s*(" + TYPES + ")\\b")),
                 "DatabaseType comparisons outside com.legend.sql.dialect drifted —"
                         + " only dialect resolution maps a declared type to a dialect");
@@ -254,13 +323,13 @@ class DialectBoundaryTest {
     private static TreeMap<String, Integer> census(Pattern p, boolean withConnectors) throws IOException {
         TreeMap<String, Integer> out = new TreeMap<>();
         List<Path> files = new ArrayList<>();
-        SourceFiles.under(DUCKDB_MAIN).stream().filter(f -> f.toString().endsWith(".java")).forEach(files::add);
-        try (Stream<Path> s = SourceFiles.under(MAIN).stream()) {
+        SourceFiles.underWithMoved(DUCKDB_MAIN).stream().filter(f -> f.toString().endsWith(".java")).forEach(files::add);
+        try (Stream<Path> s = SourceFiles.underWithMoved(MAIN).stream()) {
             // relative to MAIN and '/'-separated: the absolute path would let the
             // checkout's directory names reach the contains(), and on Windows
             // toString() has backslashes, so "/sql/dialect/" never matched there
             s.filter(f -> f.toString().endsWith(".java"))
-                    .filter(f -> !SourceFiles.rel(MAIN, f).contains("/sql/dialect/"))
+                    .filter(f -> !SourceFiles.relWithMoved(MAIN, f).contains("/sql/dialect/"))
                     // a database's connector is its owner on the execution side, as its dialect is on the plan side
                     // (2026-10-16, the dialect program's Phase 5; DatabaseOwners holds each to its own database, in
                     // its code and its strings); the driver census walks them too (withConnectors)

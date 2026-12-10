@@ -19,13 +19,18 @@ import java.util.List;
 public record TypedTestDataGen(
         List<com.legend.protocol.spec.ValueSpecification> params,
         String flavor,
+        List<com.legend.sql.DateFmt> timestampText,
         ExprType info) implements TypedSpec {
 
     /** {@code "generate"} (TestDataGenResult) | {@code "seedString"}
-     * (String[1]) — the orchestrator's fold dispatch. */
+     * (String[1]) — the orchestrator's fold dispatch. {@code timestampText}: the format the generator's text writes a
+     * timestamp in, as the code's edition means (C13, the one-edition program's L7, 2026-12-03: written by the
+     * type-checker from {@code EditionRules.generatedTimestampText}; the door's printing until then, then a boolean
+     * every reader branched on until the program's audit the same day). */
 
     public TypedTestDataGen {
         params = List.copyOf(params);
+        timestampText = List.copyOf(timestampText);
     }
 
     @Override
@@ -40,6 +45,6 @@ public record TypedTestDataGen(
     }
     @Override
     public TypedSpec withInfo(ExprType info) {
-        return new TypedTestDataGen(params, flavor, info);
+        return new TypedTestDataGen(params, flavor, timestampText, info);
     }
 }

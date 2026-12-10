@@ -3,7 +3,6 @@
 
 package com.legend.resolver;
 
-import com.legend.testing.Program;
 
 import com.legend.testbackend.TestBackends;
 import com.legend.parser.SpecParser;
@@ -28,9 +27,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * NULL (buildExistsAsJoinWithNullCheck), never a subquery inside a SQL
  * list lambda.
  */
+// step 9's S4 (2026-11-30): the frame read of a let-bound execute is ResolveDeepEmptinessProbeProgramTest's, on the test runner's list
 class ResolveDeepEmptinessProbeTest {
 
-    private static final String MODEL = """
+    /** The model and the seeded database, shared with the test runner's half (ResolveDeepEmptinessProbeProgramTest). */
+    static final String MODEL = """
             Class e::Firm { legalName: String[1]; }
             Class e::Person { name: String[1]; age: Integer[1]; }
             Class e::Location { place: String[1]; }
@@ -68,8 +69,14 @@ class ResolveDeepEmptinessProbeTest {
 
     @BeforeAll
     static void setUp() throws SQLException {
-        conn = TestBackends.platform().open();
-        try (Statement st = conn.createStatement()) {
+        conn = seeded();
+    }
+
+    /** A fresh platform database holding the three tables: firm 1's employee has a location, firm 2's has none, firm 3
+     *  has no employee. */
+    static Connection seeded() throws SQLException {
+        Connection c = TestBackends.platform().open();
+        try (Statement st = c.createStatement()) {
             st.execute("CREATE TABLE F (ID INTEGER, LEGALNAME VARCHAR(200))");
             st.execute("CREATE TABLE P (ID INTEGER, NAME VARCHAR(200), AGE INTEGER, FIRMID INTEGER)");
             st.execute("CREATE TABLE L (ID INTEGER, PLACE VARCHAR(200), PERSONID INTEGER)");
@@ -79,6 +86,7 @@ class ResolveDeepEmptinessProbeTest {
             st.execute("INSERT INTO P VALUES (10,'p1',30,1),(20,'p2',40,2)");
             st.execute("INSERT INTO L VALUES (100,'NY',10)");
         }
+        return c;
     }
 
     @AfterAll
@@ -98,26 +106,6 @@ class ResolveDeepEmptinessProbeTest {
             }
         }
         return rows;
-    }
-
-    @Test
-    @DisplayName("CLASS-rooted frame read over the deep-emptiness filter (corpus shape)")
-    void classRootedFrameRead() throws SQLException {
-        String query = "{|let result = execute("
-                + "|e::Firm.all()->filter(f|$f.employees.locations->isNotEmpty()),"
-                + " e::M, e::RT.runtimeValue, []);"
-                + " $result.values.legalName->removeDuplicates()->sort();}";
-        Object r;
-        try {
-            r = Program.last(MODEL, query, "e::RT", conn);
-        } catch (com.legend.error.DataError e) {
-            // the seam: database failures arrive as DataError now
-            System.out.println("[class-frame-read-FULL-ERR] " + e.getMessage());
-            throw e;
-        }
-        System.out.println("[class-frame-read] " + r);
-        org.junit.jupiter.api.Assertions.assertTrue(
-                String.valueOf(r).contains("A"), String.valueOf(r));
     }
 
     @Test

@@ -41,13 +41,13 @@ import java.util.Set;
  * helper of the base named in its arm, or a {@link DialectCapability} wall. A wall is honest; a
  * guessed spelling is a silent wrong answer.
  */
-public final class Databricks extends AnsiSqlRenderer {
+// not final: the compatibility edge's dialect of the same database (com.legend.edge.PureText) subclasses it, overriding
+// @SpellingArm methods alone (EdgeSpellingHookTest; phase D's D1.0, 2026-11-12; noted 2026-11-15, the D part 1 audit)
+public class Databricks extends AnsiSqlRenderer {
 
-    /** The engine's H2 text is refused here: Databricks has no translation of it (decision D2: raw text runs on the
-     *  database its connection declares; only the engine's H2 text is translated, for H2, DuckDB and Postgres). */
     @Override
-    public String fromEngineText(String statement) {
-        throw new DialectCapability("the engine's H2 text reached Databricks, which has no translation of it");
+    protected String product() {
+        return "Databricks";
     }
 
     /** A Date and a DateTime parameter as upstream's literal processor writes them (databricksExtension.pure): a Date
@@ -67,6 +67,12 @@ public final class Databricks extends AnsiSqlRenderer {
     /** {@inheritDoc} 6: its {@code TIMESTAMP} keeps microseconds (S181, A7, 2026-11-10). */
     @Override
     protected int literalFractionDigits() {
+        return 6;
+    }
+
+    /** {@inheritDoc} 6: its TIMESTAMP keeps microseconds (ruling 7, 2026-12-05). */
+    @Override
+    public int finestTimestampDigits() {
         return 6;
     }
 
@@ -456,6 +462,17 @@ public final class Databricks extends AnsiSqlRenderer {
     @Override
     protected @com.legend.base.Nullable String implicitLabel(SqlSelect.Projection p) {
         return p.out() != null ? aliasIdent(p.out().name()) : super.implicitLabel(p);
+    }
+
+    /** A list's elements with their places ({@link com.legend.sql.SqlSource.ListElements}): {@code (SELECT __e AS
+     *  element, __p + 1 AS ordinal FROM (SELECT posexplode(xs) AS (__p, __e))) AS alias}, its place 1-based
+     *  (posexplode's position is 0-based; 2026-12-10, C3). */
+    @Override
+    protected SqlWriter listElementsSource(SqlWriter writer, com.legend.sql.SqlSource.ListElements le) {
+        return writer.append("(SELECT ").append(aliasIdent("__e")).append(" AS ").append(aliasIdent(le.element().name()))
+                .append(", ").append(aliasIdent("__p")).append(" + 1 AS ").append(aliasIdent(le.ordinal().name()))
+                .append(" FROM (SELECT posexplode(").piece(list(le.list())).append(") AS (").append(aliasIdent("__p"))
+                .append(", ").append(aliasIdent("__e")).append("))) AS ").append(aliasIdent(le.alias()));
     }
 
     /** A value that can only be NULL (bottom-typed: a NULL literal, {@code coalesce(NULL, NULL)}) is spelled in its
@@ -888,7 +905,8 @@ public final class Databricks extends AnsiSqlRenderer {
                 case DOUBLE -> "DOUBLE";
                 case REAL -> "REAL";
                 case BIT -> "BOOLEAN";
-                case TIMESTAMP -> "TIMESTAMP";
+                // the finest (ruling 7): its timestamp, microseconds
+                case TIMESTAMP, TIMESTAMP_FINEST -> "TIMESTAMP";
                 case DATE -> "DATE";
                 case JSON -> "JSON";
                 case VARCHAR -> "STRING";
@@ -993,6 +1011,15 @@ public final class Databricks extends AnsiSqlRenderer {
 
     @Override
     protected SqlWriter variantAwareCast(SqlWriter writer, SqlExpr.Cast c) {
+        // parseFloat: legend-pure's grammar, lite's TEXT_NOT_FLOAT by name, never CAST_INVALID_INPUT (Phase 8); Spark's
+        // regex is Java's, without POSIX bracket classes: \p{Space}, its backslash escaped for the string literal
+        if (isParseFloat(c)) {
+            SqlExpr x = c.value();
+            String grammar = FLOAT_GRAMMAR.replace("[[:space:]]", "\\\\p{Space}");
+            return guardedParseFloat(writer, x, w -> w.expr(x, 6).append(" RLIKE '" + grammar + "'"),
+                    w -> w.append("CAST(trim(regexp_replace(").expr(x, 0)
+                            .append(", '[fF]\\\\p{Space}*$', '')) AS DOUBLE)"));
+        }
         if (c.target() == SqlType.Scalar.TEMPORAL_TEXT || c.target() == SqlType.Scalar.DECIMAL_TEXT) {
             return super.variantAwareCast(writer, c);
         }
@@ -1053,6 +1080,8 @@ public final class Databricks extends AnsiSqlRenderer {
             return writer.append("CAST(NULL AS ").append(castTypeName(t.type())).append(")");
         }
         return switch (c.fn()) {
+            // census J20 (2026-11-18): the one numeric rule, this dialect's full match (AnsiSqlRenderer.isNumeric)
+            case IS_NUMERIC -> isNumeric(writer, c.args().get(0), parentPrec);
             // ---- each function as this dialect spells it, by name (the dialect program's Phase 1, D1, 2026-10-13:
             // an exhaustive switch; a spelling several databases share is a named helper of the base)
             // the ANSI operators
@@ -1064,11 +1093,14 @@ public final class Databricks extends AnsiSqlRenderer {
             case IS_NULL -> isNullTest(writer, c.args());
             case IS_NOT_NULL -> isNotNullTest(writer, c.args());
             case IN -> inList(writer, c.args(), parentPrec);
-            case IS_DISTINCT_FROM, NULL_SAFE_NOT_EQUAL -> distinctFrom(writer, c.args());
-            case NULL_SAFE_EQUAL -> notDistinctFrom(writer, c.args());
+            case IS_DISTINCT_FROM, NULL_SAFE_NOT_EQUAL, NULL_SAFE_EQUAL, SAME_IN_ORDER, SAME_IN_ANY_ORDER -> nullSafe(writer, c);
             case XOR -> xorAsAndOr(writer, c.args(), parentPrec);
             // 64-bit parse (PCT Long.MIN/MAX round-trips)
-            case PARSE_INT -> castAs(writer, c.args().get(0), "BIGINT");
+            // legend-pure's parseInteger, lite's TEXT_NOT_INTEGER by name, never CAST_INVALID_INPUT (Phase 8)
+            case PARSE_INT -> guardedParseInt(writer, c.args().get(0),
+                    w -> w.expr(c.args().get(0), 6).append(" RLIKE '^[+-]?[0-9]+$'"),
+                    w -> castAs(w, c.args().get(0), "BIGINT"));
+            case CAST_INT, CAST_FLOAT -> rawCast(writer, c, parentPrec);
             // parseDate(text): the ISO text as a timestamp
             case PARSE_DATE -> castAs(writer, c.args().get(0), "TIMESTAMP");
             case PI -> writer.append("pi()");
@@ -1090,10 +1122,15 @@ public final class Databricks extends AnsiSqlRenderer {
             case REM -> modTruncated(writer, c.args());
             // Pure's divide-with-scale is HALF_UP: plain ROUND (half away from zero)
             case ROUND_HALF_UP -> writer.function("ROUND", c.args());
+            // the database's own ROUND over the arguments as given (legend-engine's roundOfTheDatabase, L4)
+            case ROUND_RAW, DECIMAL_RAW -> asGiven(writer, c, "ROUND", null);
             case ERROR -> raiseEnvelope(writer, c.args(), "raise_error");
             case DATE_TRUNC -> dateTruncDateGrained(writer, c.args(), stringLit(truncUnit(part(c.args().get(0)))));
-            case FLOAT_CANON -> floatCanonByText(writer, c.args(), parentPrec);
-            case FLOAT_PRINT -> floatPrintByText(writer, c, parentPrec);
+            case FLOAT_TO_TEXT -> floatToText(writer, c.args().get(0));
+            // a Float's full-precision text: Spark's own cast, never re-spelled (its exponent written E)
+            case FLOAT_FULL_TEXT -> castAs(writer, c.args().get(0), "STRING");
+            case DATETIME_TO_TEXT, DATETIME_CANON_TEXT, CELL_TEXT ->
+                    throw expandedFirst(c);
             // the hooks: this dialect's own (or the base's refusal)
             case ROUND -> roundHalfEven(writer, c.args());
             case HASH -> hashSigned(writer, c.args());
@@ -1113,9 +1150,9 @@ public final class Databricks extends AnsiSqlRenderer {
             case VARIANT_GET -> variantGet(writer, c.args());
             // this database's plain spellings: name(args)
             case ABS -> writer.function("abs", c.args());
-            case ACOS -> writer.function("acos", c.args());
+            case ACOS, ACOS_IN_DOMAIN -> writer.function("acos", c.args());
             case ASCII_CODE -> writer.function("ascii", c.args());
-            case ASIN -> writer.function("asin", c.args());
+            case ASIN, ASIN_IN_DOMAIN -> writer.function("asin", c.args());
             case ATAN -> writer.function("atan", c.args());
             case ATAN2 -> writer.function("atan2", c.args());
             case CBRT -> writer.function("cbrt", c.args());
@@ -1151,7 +1188,7 @@ public final class Databricks extends AnsiSqlRenderer {
             case SINH -> writer.function("sinh", c.args());
             case SPLIT_PART -> writer.function("split_part", c.args());
             case SQRT -> writer.function("sqrt", c.args());
-            case SUBSTRING -> writer.function("substr", c.args());
+            case SUBSTRING, SUBSTRING_AS_GIVEN -> writer.function("substr", c.args());
             case TAN -> writer.function("tan", c.args());
             case TANH -> writer.function("tanh", c.args());
             case UPPER -> writer.function("upper", c.args());
@@ -1164,14 +1201,13 @@ public final class Databricks extends AnsiSqlRenderer {
             // NULL-ignoring, as DuckDB's concat (Spark's concat is NULL if any argument is)
             case CONCAT -> writer.append("concat_ws('', ").join(flattenConcat(a), ", ", this::asText).append(")");
             case CONCAT_JOIN -> writer.append("concat_ws('', ").join(a, ", ", this::asText).append(")");
+            // the product's join of a row's cells: concat_ws skips a NULL part with its separator (as concat above)
+            case CONCAT_WS -> writer.append("concat_ws(").join(a, ", ", this::asText).append(")");
             case INT_DIVIDE -> writer.append("(").expr(a.get(0), 6).append(" div ").expr(a.get(1), 6).append(")");
             // the base spells VARCHAR, which needs a length here
             case DECIMAL_TO_TEXT -> writer.expr(varcharCast(c.args().get(0)), parentPrec);
             case BOOL_TO_TEXT -> writer.append("CAST(").expr(a.get(0), 0).append(" AS STRING)");
             case BIT_NOT -> writer.append("(~ CAST(").expr(a.get(0), 0).append(" AS BIGINT))");
-            // floor without the BIGINT conversion (Spark's floor of a double is a BIGINT: past 2^63 it overflows)
-            case FLOOR_RAW -> writer.append("(CASE WHEN abs(").expr(a.get(0), 0).append(") >= 4503599627370496 THEN ")
-                    .expr(a.get(0), 0).append(" ELSE CAST(floor(").expr(a.get(0), 0).append(") AS DOUBLE) END)");
 
             // ---- strings
             case MATCHES -> writer.append("regexp_like(").expr(a.get(0), 0).append(", ").expr(a.get(1), 0).append(")");
@@ -1898,31 +1934,26 @@ public final class Databricks extends AnsiSqlRenderer {
 
     @Override
     protected String formatText(SqlExpr.FormatLit fl) {
-        StringBuilder out = new StringBuilder();
-        for (com.legend.sql.DateFmt p : fl.parts()) {
-            out.append(switch (p) {
-                case com.legend.sql.DateFmt.Text t -> t.s().isEmpty() ? "" : "'" + t.s().replace("'", "''") + "'";
-                case com.legend.sql.DateFmt.Part part -> switch (part) {
-                    case YEAR4 -> "yyyy";
-                    case MONTH2 -> "MM";
-                    case DAY2 -> "dd";
-                    case HOUR2 -> "HH";
-                    case MIN2 -> "mm";
-                    case SEC2 -> "ss";
-                    case SUBSEC_MICRO -> "SSSSSS";
-                    case SUBSEC_NANO -> "SSSSSS'000'";
-                    // DuckDB's %g: milliseconds, three digits
-                    case SUBSEC_MIN -> "SSS";
-                    case MONTH_ABBREV -> "MMM";
-                    case MONTH_NAME -> "MMMM";
-                    case WEEKDAY_NAME -> "EEEE";
-                    case HOUR12 -> "hh";
-                    case HOUR12_NOPAD -> "h";
-                    case AMPM -> "a";
-                };
-            });
-        }
-        return out.toString();
+        // a Java-style pattern, its texts quoted once per run (AnsiSqlRenderer.javaPattern: the audit of 2026-11-22, a
+        // nanosecond's "000" quoted beside a 'Z' read as one escaped quote)
+        return javaPattern(fl.parts(), part -> switch (part) {
+            case YEAR4 -> "yyyy";
+            case MONTH2 -> "MM";
+            case DAY2 -> "dd";
+            case HOUR2 -> "HH";
+            case MIN2 -> "mm";
+            case SEC2 -> "ss";
+            case SUBSEC_MICRO -> "SSSSSS";
+            case SUBSEC_NANO -> "SSSSSS";
+            // DuckDB's %g: milliseconds, three digits
+            case SUBSEC_MIN -> "SSS";
+            case MONTH_ABBREV -> "MMM";
+            case MONTH_NAME -> "MMMM";
+            case WEEKDAY_NAME -> "EEEE";
+            case HOUR12 -> "hh";
+            case HOUR12_NOPAD -> "h";
+            case AMPM -> "a";
+        });
     }
 
     // ==================================================================
@@ -1952,4 +1983,12 @@ public final class Databricks extends AnsiSqlRenderer {
         }
         throw new DialectCapability("a TYPEOF compared with " + type + "'s name reached Databricks");
     }
+
+    /** {@inheritDoc} {@code format_string}'s six decimals (Java's, NaN and the infinities by name), trimmed by the standard's trailing trim (the brief's measurement, D_BRIEF §1). */
+    @Override
+    @SpellingArm
+    protected SqlWriter floatToText(SqlWriter writer, SqlExpr x) {
+        return trimmedSixStandard(writer, w -> w.append("format_string('%.6f', ").expr(asDouble(x), 0).append(")"));
+    }
+
 }

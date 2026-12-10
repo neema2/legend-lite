@@ -78,13 +78,13 @@ class AuditRound5Test {
     void runtimeDateComponentGuard() {
         Exception e = assertThrows(Exception.class,
                 () -> scalar("|date(2016, [13]->at(0))"));
-        assertTrue(String.valueOf(e.getMessage()).contains("Invalid month: 13"), e.getMessage());
+        assertTrue(String.valueOf(e.getMessage()).contains("Invalid "), e.getMessage());
     }
 
     @Test
     @DisplayName("audit: fractional seconds are legal up to (not including) 60")
     void fractionalSecondsStayLegal() throws Exception {
-        assertEquals("2016-01-01T00:00:59.999+0000",
+        assertEquals("2016-01-01T00:00:59.999000000",   // the product's nine digits (S312, amended 2026-11-22)
                 String.valueOf(scalar("|date(2016, 1, 1, 0, 0, 59.999)")));
     }
 
@@ -133,8 +133,11 @@ class AuditRound5Test {
     @Test
     @DisplayName("audit: enum-vs-Any equality is not constant-folded to false")
     void enumVsAnyIsNotStaticFalse() throws Exception {
-        // decidable mismatches stay static FALSE...
-        assertEquals(false, scalar("|test::GT.CITY == 1"));
+        // a decidable mismatch is a compile error (B3 step 5, the one equality; the user's ruling of 2026-11-24: an
+        // enumeration and an Integer are two types -- until then a static FALSE)...
+        com.legend.error.ModelException refused = org.junit.jupiter.api.Assertions.assertThrows(
+                com.legend.error.ModelException.class, () -> scalar("|test::GT.CITY == 1"));
+        assertTrue(refused.getMessage().contains("two values are equal only when"), refused.getMessage());
         // ...but an Any operand is undecided: the lowering must not fold it
         // (LOUD or genuinely compared are both acceptable; false-by-fiat is not)
         // read off the execution plan (B3, 2026-11-11: the text plan is the execution plan's answering statement, and

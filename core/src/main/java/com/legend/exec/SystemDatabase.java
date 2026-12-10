@@ -73,6 +73,18 @@ public final class SystemDatabase {
         return new Leases();
     }
 
+    /** {@code target} can make its catalog -- it holds the catalog's ONCE loads -- or is refused by name: a target that
+     *  names a catalog with no load (a body planned over the corpus's preload, 2026-12-01) reads one something else
+     *  made, and nothing in the process did. */
+    private static void refuseUnmakeable(com.legend.executionplan.ExecutionPlan.Target target) {
+        if (target.loads().stream().noneMatch(load -> load.cadence()
+                == com.legend.executionplan.ExecutionPlan.Load.Cadence.ONCE)) {
+            throw new IllegalStateException("a system database's target with no load that makes the catalog ("
+                    + target.database() + "), and nothing in the process made it: the process's catalog is made by its"
+                    + " target's ONCE loads (a preloaded catalog by its preload)");
+        }
+    }
+
     /** One run's leases: its turns on the catalogs its steps reach, held until {@link #close} and rolled back then. */
     public static final class Leases implements AutoCloseable {
         private final List<Held> turns = new ArrayList<>();
@@ -97,27 +109,21 @@ public final class SystemDatabase {
                 throw new IllegalStateException("a system database on " + engine + ": the process's catalog is made on"
                         + " a database the platform runs in process");
             }
-            // the catalog is named by what it is made with (its ONCE loads): a product query's model registration
+            // the catalog is named by the plan's NAME for it (its graph key: the platform's content, and for the
+            // corpus's preloaded catalog the model's rows' too -- SystemCatalog.preloaded, 2026-12-01); its ONCE loads
+            // make it the first time it is opened ({@link #take}), and a target that names it with none (a body
+            // planned over a preload) finds it made or is refused there. A product query's model registration
             // (PER_ACQUISITION, L4's product half) is the run's own, run in its turn, and names no other catalog
-            StringBuilder key = new StringBuilder(system.graphKey());
-            boolean made = false;
-            for (var load : target.loads()) {
-                if (load.cadence() == com.legend.executionplan.ExecutionPlan.Load.Cadence.ONCE) {
-                    key.append(' ').append(load.identity());
-                    made = true;
-                }
-            }
-            if (!made) {
-                throw new IllegalStateException("a system database's target with no load that makes the catalog ("
-                        + target.database() + "): the process's catalog is made by its target's ONCE load");
-            }
+            String key = system.graphKey();
             Held current;
             synchronized (SystemDatabase.class) {
                 current = CURRENT.get(engine);
                 if (current == null) {
-                    current = new Held(key.toString(), Sessions.lazy(() -> openPrivate(engine, target.settings())));
+                    // made only by a target that can make it: a catalog no load makes is never registered
+                    refuseUnmakeable(target);
+                    current = new Held(key, Sessions.lazy(() -> openPrivate(engine, target.settings())));
                     CURRENT.put(engine, current);
-                } else if (!current.key.equals(key.toString())) {
+                } else if (!current.key.equals(key)) {
                     throw new IllegalStateException("a second catalog on " + engine + ": the process's catalog is made"
                             + " once, by " + current.key + ", and a target names " + key);
                 }
@@ -144,6 +150,8 @@ public final class SystemDatabase {
                             + " again (some of their steps ran)");
                 }
                 if (!catalog.made) {
+                    // (another run's target registered it and has not made it yet: this one must make it)
+                    refuseUnmakeable(target);
                     catalog.broken = true;
                     for (var load : target.loads()) {
                         if (load.cadence() == com.legend.executionplan.ExecutionPlan.Load.Cadence.ONCE) {

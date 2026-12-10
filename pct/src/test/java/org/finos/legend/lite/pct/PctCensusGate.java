@@ -28,13 +28,13 @@ public final class PctCensusGate {
 
             @Override
             protected void setUp() {
-                movedStart = com.legend.diagnostics.Census.count(com.legend.diagnostics.Census.Key.BODIES_MOVED);
+                movedStart = com.legend.testexecutionplan.TestCensus.count(com.legend.testexecutionplan.TestCensus.Key.BODIES_MOVED);
             }
 
             @Override
             protected void tearDown() {
                 System.out.println("[pct-census] " + suite + " (its own traffic): bodies-moved="
-                        + (com.legend.diagnostics.Census.count(com.legend.diagnostics.Census.Key.BODIES_MOVED) - movedStart));
+                        + (com.legend.testexecutionplan.TestCensus.count(com.legend.testexecutionplan.TestCensus.Key.BODIES_MOVED) - movedStart));
             }
         };
     }

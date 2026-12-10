@@ -23,11 +23,13 @@ public final class SystemRoutes {
     /** A body's route to the system store: the engine of the catalog it reads ({@link SystemCatalog#engine}), the
      *  store, and whether that engine is the runtime's own (in process: the body's dialect is the catalog's). */
     public record Route(com.legend.executionplan.DatabaseType engine, com.legend.model.DatabaseDefinition store,
-            boolean ownEngine) {
+            boolean ownEngine, com.legend.database.Target on) {
 
-        /** The dialect a statement on this route is written in: its catalog's. */
+        /** The dialect a statement on this route is written in: its catalog's, on the session settings of the runtime's
+         *  connection ({@code on}'s; the D part 1 audit's S1, 2026-11-15: a catalog side under legend-engine's
+         *  settings; a planner's style until 2026-12-06). */
         public com.legend.sql.dialect.SqlDialect dialect() {
-            return com.legend.database.Databases.dialect(ConnectionPlans.model(engine));
+            return com.legend.database.Databases.dialect(ConnectionPlans.model(engine), on);
         }
     }
 
@@ -47,9 +49,9 @@ public final class SystemRoutes {
             @com.legend.base.Nullable String runtimeFqn) {
         var store = ctx.findDatabase(com.legend.builtin.SystemMetamodel.STORE_FQN).orElseThrow(() ->
                 new IllegalStateException("the system metamodel store is not in the model — injection regressed"));
-        var runtime = ConnectionPlans.type(com.legend.Compiler.executesOn(ctx, runtimeFqn).type());
-        var engine = SystemCatalog.engine(runtime);
-        return new Route(engine, store, engine == runtime);
+        var target = com.legend.Compiler.executesOn(ctx, runtimeFqn);
+        var engine = SystemCatalog.engine(ConnectionPlans.type(target.type()));
+        return new Route(engine, store, engine == ConnectionPlans.type(target.type()), target);
     }
 
     /** The stores {@code body}, resolved, reads, in name order. */

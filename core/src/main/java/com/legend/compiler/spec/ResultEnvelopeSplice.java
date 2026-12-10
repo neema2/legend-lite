@@ -325,7 +325,7 @@ public final class ResultEnvelopeSplice {
         // REAL selection over the spliced chain (class/scalar root)
         if (n instanceof TypedNativeCall w
                 && (AT_FQN.equals(w.callee().qualifiedName())
-                        || TO_ONE_FQN.equals(w.callee().qualifiedName())
+                        || TO_ONE_FQN.equals(w.writtenName())
                         || FIRST_FQN.equals(w.callee().qualifiedName()))
                 && !w.args().isEmpty()) {
             // a type-level TDS cast between the values read and the
@@ -349,7 +349,7 @@ public final class ResultEnvelopeSplice {
                 }
                 List<TypedSpec> args = new java.util.ArrayList<>(w.args());
                 args.set(0, spliced);
-                return new TypedNativeCall(w.callee(), args, w.info(), w.pos());
+                return w.with(args, w.info(), w.pos());
             }
         }
         // (rewrittenQuery is navigation over the activity ROWS: the router's
@@ -378,8 +378,8 @@ public final class ResultEnvelopeSplice {
         // read re-roots at the call, the resolver serves the rows. A
         // frame that lost its call (an alias) keeps the loud wall — no
         // activity is invented. (The sql()/sqlRemoveFormatting arms above
-        // stay: they are the SQL-TEXT REFEREE's classification — a
-        // text-divergent render still row-verifies through the referee.)
+        // stay: they are the SQL-TEXT REPLAY's classification — a
+        // text-divergent render still row-verifies through that replay.)
         TypedSpec rows = activitiesRowsRead(n, frames);
         if (rows != null) {
             return rows;
@@ -470,7 +470,7 @@ public final class ResultEnvelopeSplice {
         long k;
         TypedSpec coll;
         if (src instanceof TypedNativeCall w && !w.args().isEmpty()) {
-            String fq = w.callee().qualifiedName();
+            String fq = w.writtenName();
             if (AT_FQN.equals(fq) && w.args().size() == 2
                     && w.args().get(1) instanceof TypedCInteger ki) {
                 k = ki.value().longValue();
@@ -499,7 +499,7 @@ public final class ResultEnvelopeSplice {
         } else {
             // the corpus sql() body inlined over a USER-CALL frame
             // (let r = executeInternal(...)): the execute call stands
-            // inline — the referee's text still classifies
+            // inline — the SQL-text replay's text still classifies
             TypedSpec execSrc = ap.source();
             while (execSrc instanceof TypedFrom sf) {
                 execSrc = sf.source();
@@ -636,7 +636,7 @@ public final class ResultEnvelopeSplice {
                 && pa.property().equals("values")) {
             if (pa.source() instanceof TypedVariable v
                     && frames.frame(v.name()) instanceof View f) {
-                return engineExecuteCardinality(executedExtent(f));
+                return readThroughExecuteValues(executedExtent(f));
             }
             TypedSpec src = pa.source();
             while (src instanceof TypedFrom sf) {
@@ -646,30 +646,27 @@ public final class ResultEnvelopeSplice {
                     && com.legend.builtin.NativeFn.Handle.isExecute(ec.callee().id())) {
                 // inline read: the value is observed where it stands —
                 // no separate eager run (it would execute twice)
-                return engineExecuteCardinality(executedExtent(frames.inlineExecute(ec, false)));
+                return readThroughExecuteValues(executedExtent(frames.inlineExecute(ec, false)));
             }
         }
         return null;
     }
 
-    /** The values of an engine {@code execute(...)} whose query is a
-     * {@code serialize} (the chain's root under its from() envelopes): the
-     * serialize MARKED with the engine JsonBuilder's cardinality rule — a
-     * result of exactly one object serializes as the bare object, zero or
-     * several as the array ({@code TypedSerialize.engineExecuteCardinality},
-     * carried by the resolver to the graph the lowerer folds). This splice is
-     * the ONE place the mark is set: COMPATIBILITY ONLY, the engine's
-     * {@code execute()} contract; lite's own serialize results stay arrays
-     * (the user's ruling, 2026-11-03: "the right clean thing in lite, the
-     * backward-compatible thing in compatibility mode"). Any other chain
-     * stands as it is (the same instance). */
-    private static TypedSpec engineExecuteCardinality(TypedSpec chain) {
+    /** The values of an {@code execute(...)} whose query is a {@code serialize}
+     * (the chain's root under its from() envelopes): the serialize carries what
+     * the program wrote, {@code TypedSerialize.readThroughExecuteValues} (train
+     * 17 item 1, 2026-11-18: a fact, the product's; its presentation was the
+     * plan style's, LoweringForms#executeValues, until the executeValues spike,
+     * 2026-12-02: lite's array on every door, legend-engine's fold printed at
+     * the edge, compat.PrintedSides). This splice is the ONE place it is
+     * set. Any other chain stands as it is (the same instance). */
+    private static TypedSpec readThroughExecuteValues(TypedSpec chain) {
         if (chain instanceof TypedFrom fr) {
-            TypedSpec src = engineExecuteCardinality(fr.source());
+            TypedSpec src = readThroughExecuteValues(fr.source());
             return src == fr.source() ? chain : fr.withSource(src, fr.info());
         }
         return chain instanceof com.legend.compiler.spec.typed.TypedSerialize sz
-                ? sz.withEngineExecuteCardinality() : chain;
+                ? sz.readThroughExecute() : chain;
     }
 
     /** The frame's chain as an EXECUTED EXTENT (TypedFrom.executedExtent,
@@ -686,7 +683,7 @@ public final class ResultEnvelopeSplice {
             if (f.planned()) {
                 TypedSpec root = plainExtentRoot(fr.source());
                 if (root != null) {
-                    return new TypedFrom(root, fr.context(), true, f.cteName(), fr.info());
+                    return fr.withSource(root, fr.info()).withExtentFrame(java.util.Objects.requireNonNull(f.cteName()));
                 }
             }
             return fr.withExecutedExtent();
@@ -706,5 +703,14 @@ public final class ResultEnvelopeSplice {
         return n instanceof com.legend.compiler.spec.typed.TypedGetAll g
                 && g.milestoning().isEmpty() && !g.versionSweep() && !g.forEachDate()
                 ? g : null;
+    }
+
+    /** PURE'S WHOLE RESULT of an execute(...) a program answers (piece 2(b), the user's decision 2, 2026-12-06): the
+     *  frame {@code view}'s rows as its values, and its one activity, {@code activitySql} with the answering statement's
+     *  trace stamp {@code stamp} as its comment, typed as the execute call {@code ec} is ({@code Result<...>[1]}). The
+     *  compiler mints the node (Invariant 7); the planner decides where it stands ({@code planner.ProductStatements}). */
+    public static com.legend.compiler.spec.typed.TypedResultValue wholeResult(View view, TypedNativeCall ec,
+            String activitySql, String stamp) {
+        return new com.legend.compiler.spec.typed.TypedResultValue(view.chain(), activitySql, stamp, ec.info());
     }
 }

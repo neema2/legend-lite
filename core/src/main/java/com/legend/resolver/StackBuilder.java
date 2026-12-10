@@ -582,7 +582,7 @@ final class StackBuilder {
         if (declared == Type.Primitive.STRING && value.info().type() != Type.Primitive.STRING
                 && !(value instanceof TypedCollection tc && tc.elements().isEmpty())) {
             return new TypedCast(value, Type.Primitive.STRING,
-                    new ExprType(Type.Primitive.STRING, value.info().multiplicity()), false);
+                    new ExprType(Type.Primitive.STRING, value.info().multiplicity()), TypedCast.PURE_CAST);
         }
         return value;
     }
@@ -726,6 +726,8 @@ final class StackBuilder {
                             && in.source() instanceof TypedVariable rv2 && rv2.name().equals(rowVar);
             case TypedNativeCall f -> f.args().stream().allMatch(x -> projectable(x, rowVar));
             case TypedCast c -> projectable(c.source(), rowVar);
+            // (a comparison kept for its call: as the call it holds)
+            case com.legend.compiler.spec.typed.TypedRunTimeComparison kept -> projectable(kept.comparison(), rowVar);
             case TypedIf i -> projectable(i.condition(), rowVar) && projectable(i.thenBranch(), rowVar)
                     && i.elseBranch().map(e -> projectable(e, rowVar)).orElse(true);
             case TypedCollection c -> c.elements().stream().allMatch(x -> projectable(x, rowVar));
@@ -1718,7 +1720,7 @@ final class StackBuilder {
         }
         List<TypedSpec> erased = kids.stream().map(c -> erase(c, tVar, sVar)).toList();
         if (n instanceof TypedNativeCall nc) {
-            return new TypedNativeCall(nc.callee(), erased, nc.info(), null);
+            return nc.with(erased, nc.info(), null);
         }
         return n.withChildren(erased);
     }

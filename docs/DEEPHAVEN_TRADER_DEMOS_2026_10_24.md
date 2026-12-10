@@ -358,7 +358,7 @@ already plans on Deephaven and is checked on the server (K6). An exponential mov
 gains one, by the user's choice a name of its own rather than an overload of `average`, whose signature is upstream's
 verbatim and which is order-free where an EMA is not: `meta::legend::lite::ema(numbers:Number[*], alpha:Float[1]):
 Float[0..1]`, user-facing (`LITE_SURFACE`, its ceiling 4 -> 5, dated, 8 with main's writes since the merge of
-2026-10-27; census row; register S400 since 2026-11-14, S112 before, S105 before 2026-10-27). It folds an ordered window's
+2026-10-27; census row; register: ema-moving-average since 2026-11-14, S112 before, S105 before 2026-10-27). It folds an ordered window's
 values in its order: the first, then `alpha * value + (1 - alpha) * so far`, a null skipped, a NaN carried, null with
 none -- a 20-period EMA is `alpha = 2 / 21`. The MIR gains `SqlAgg.Fn.EMA`, every dialect an arm: DuckDB folds the
 window's values as a list (`list_reduce` over `list(CAST(x AS DOUBLE)) OVER (...)`: a fold's accumulator is its list's
@@ -402,11 +402,11 @@ follows it (a right key that may be null filtered out). Which is the platform's 
 SQL's equality and the oracle say no.
 
 **The whole corpus on Deephaven, against the oracle (task 15, 2026-10-25).** Every stress-corpus test is planned on a
-Deephaven runtime over the same store (`//core:stress_deephaven cases`: its plan, its result type, its enumerations and
+Deephaven runtime over the same store (`//compatibility/test-runner:stress_deephaven cases`: its plan, its result type, its enumerations and
 the oracle's expectation, and the corpus's seed as tables), the tables loaded into the pinned server
 (`test/deephaven/corpus/corpus.groovy`), each plan sent from the pinned Chromium as DataCube sends one and its rows read
 as DataCube reads them (`test/deephaven/corpus-page.ts`), and every answer judged by the stress suites' own judge
-(`//core:stress_deephaven judge`, `TestAssertions.equalToJson`). `//datacube:deephaven_corpus_test` (manual) holds the
+(`//compatibility/test-runner:stress_deephaven judge`, `EqualToJson.diff`). `//datacube:deephaven_corpus_test` (manual) holds the
 passes to a floor. Measured: 4,191 of the 4,195 tests that plan pass (the floor 4,191); every plan sent in about 90 s.
 The four that do not: `CF_Confluence`, `O1_CounterpartyOtherwise` and `F32` fail on DuckDB too (the stress suites'
 ledgers), and `TF_TapeEma`'s slow EMA differs from SQL's in its last digits -- the server's EMA decays by ticks

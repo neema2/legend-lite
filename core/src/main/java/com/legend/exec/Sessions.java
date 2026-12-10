@@ -65,6 +65,12 @@ public final class Sessions {
          *  (a connector's own, MongoDB's) refuses by name. */
         abstract Connection connection();
 
+        /** The folder this session's database reads a load's file from, where the database's own settings name one (a
+         *  server that reads files only from its import folder): a fact of the connection, given where the session is
+         *  made ({@link #owned(Connection, FileFolder)}); null for none -- the runner's copy is then a private
+         *  temporary file. Never the plan's: a deployment fact (G4). */
+        abstract @com.legend.base.Nullable FileFolder fileFolder();
+
         /** What a body driver established on this session ({@link SessionState}): the seeds it ran, the database's
          *  reported column types per statement, whether a write ran since, the session statements run -- facts that
          *  live exactly as long as the session, however many views of it are taken (B1b; D70: the owner's). */
@@ -107,15 +113,42 @@ public final class Sessions {
         public abstract void close();
     }
 
+    /**
+     * The one folder a database reads a load's file from, named by the database's own settings (the warehouse's
+     * {@code --import}; A2b, the user's "A2b okay" of 2026-12-10, under their ruling of 2026-11-10: "the server fences
+     * by default: its startup settings name the folders"). Where a session has one, the runner stages a load's copy as
+     * a fresh private file inside it, and the database reads that absolute path; where it has none, the copy is a
+     * private temporary file. The copy is owner-only (rw------- where the file system is POSIX; on Windows the
+     * folder's ACL decides), so the database must run as the runner's own OS user
+     * on the same machine (a server elsewhere cannot read the runner's file: unsupported, its read fails; refusing it by
+     * name is a follow-up of A2b's). Absolute
+     * and normalized, or refused by name.
+     */
+    public record FileFolder(java.nio.file.Path path) {
+        public FileFolder {
+            if (!path.isAbsolute()) {
+                throw new IllegalArgumentException("a database's file folder is named absolutely: " + path);
+            }
+            path = path.normalize();
+        }
+    }
+
     /** A session over a JDBC connection: the owning one, whose state is the connection's. */
     private static final class Jdbc extends Session {
         private final Connection c;
         private final boolean owning;
         private final SessionState state = new SessionState();
+        private final @com.legend.base.Nullable FileFolder folder;
 
-        Jdbc(Connection c, boolean owning) {
+        Jdbc(Connection c, boolean owning, @com.legend.base.Nullable FileFolder folder) {
             this.c = c;
             this.owning = owning;
+            this.folder = folder;
+        }
+
+        @Override
+        @com.legend.base.Nullable FileFolder fileFolder() {
+            return folder;
         }
 
         @Override
@@ -136,7 +169,7 @@ public final class Sessions {
             try {
                 c.close();
             } catch (SQLException e) {
-                throw RaisedErrors.dataError(e);
+                throw RaisedErrors.connectionError(e);
             }
         }
     }
@@ -157,6 +190,11 @@ public final class Sessions {
         @Override
         Object identity() {
             return owner.identity();
+        }
+
+        @Override
+        @com.legend.base.Nullable FileFolder fileFolder() {
+            return owner.fileFolder();
         }
 
         @Override
@@ -217,6 +255,12 @@ public final class Sessions {
         }
 
         @Override
+        @com.legend.base.Nullable FileFolder fileFolder() {
+            // asked inside a run, where a load's file is staged: the session beneath is open by then
+            return opened().fileFolder();
+        }
+
+        @Override
         Connection connection() {
             return opened().connection();
         }
@@ -239,13 +283,24 @@ public final class Sessions {
     /** A session that OWNS {@code connection}: closing it closes the connection (a close that fails is a
      *  {@link com.legend.error.DataError}). */
     public static Session owned(Connection connection) {
-        return new Jdbc(connection, true);
+        return new Jdbc(connection, true, null);
+    }
+
+    /** {@link #owned(Connection)}, its database reading a load's file from {@code folder} ({@link FileFolder}): the
+     *  folder its own settings name, given by whoever configured the connection to it. */
+    public static Session owned(Connection connection, FileFolder folder) {
+        return new Jdbc(connection, true, folder);
     }
 
     /** A session over a connection its caller keeps: closing it closes nothing. One session per connection is the
      *  caller's to keep (D70): a second session over the same connection has a state of its own. */
     public static Session borrowed(Connection connection) {
-        return new Jdbc(connection, false);
+        return new Jdbc(connection, false, null);
+    }
+
+    /** {@link #borrowed(Connection)}, its database reading a load's file from {@code folder} ({@link FileFolder}). */
+    public static Session borrowed(Connection connection, FileFolder folder) {
+        return new Jdbc(connection, false, folder);
     }
 
     /** A non-closing view of {@code session}: the same connection, state and version; closing it closes nothing
@@ -290,6 +345,11 @@ public final class Sessions {
         }
 
         @Override
+        @com.legend.base.Nullable FileFolder fileFolder() {
+            return owner.fileFolder();
+        }
+
+        @Override
         public SessionState state() {
             return owner.state();
         }
@@ -310,7 +370,7 @@ public final class Sessions {
 
     /** The identity of the session {@code session} is or views: an opaque token, the same for every view of one
      *  session and for the session itself, and nothing else -- not the session, whose close is its owner's. A test
-     *  harness keeps its own connection per session it opened by this ({@code TestSessions}: the corpus's referee
+     *  harness keeps its own connection per session it opened by this ({@code TestSessions}: the corpus's SQL-text replay
      *  and fixture asides send their own JDBC on the body's connection); the product asks nothing of it. */
     public static Object identity(Session session) {
         return session.identity();
@@ -359,7 +419,7 @@ public final class Sessions {
         try {
             return owned(opener.open());
         } catch (SQLException e) {
-            throw RaisedErrors.dataError(e);
+            throw RaisedErrors.connectionError(e);
         }
     }
 
@@ -428,7 +488,7 @@ public final class Sessions {
             unwind(session, state, failure);
             throw failure;
         } catch (SQLException e) {
-            com.legend.error.DataError failure = RaisedErrors.dataError(e, () -> JdbcStatements.held(session, state, e));
+            com.legend.error.DataError failure = RaisedErrors.dataError(e, java.util.List.of(), () -> JdbcStatements.held(session, state, e));
             unwind(session, state, failure);
             throw failure;
         } finally {
@@ -545,7 +605,7 @@ public final class Sessions {
         try {
             return opened(DriverManager.getConnection(url.url()), settings);
         } catch (SQLException e) {
-            throw RaisedErrors.dataError(e);
+            throw RaisedErrors.connectionError(e);
         }
     }
 
@@ -564,7 +624,7 @@ public final class Sessions {
         try {
             return opened(named.memory().openNamed(name, settings), settings);
         } catch (SQLException e) {
-            throw RaisedErrors.dataError(e);
+            throw RaisedErrors.connectionError(e);
         }
     }
 
@@ -575,7 +635,7 @@ public final class Sessions {
         try {
             return opened(named.memory().openKept(name, settings), settings);
         } catch (SQLException e) {
-            throw RaisedErrors.dataError(e);
+            throw RaisedErrors.connectionError(e);
         }
     }
 
@@ -586,7 +646,7 @@ public final class Sessions {
         try {
             return opened(named.memory().joinKept(name, settings), settings);
         } catch (SQLException e) {
-            throw RaisedErrors.dataError(e);
+            throw RaisedErrors.connectionError(e);
         }
     }
 
@@ -596,7 +656,7 @@ public final class Sessions {
         try {
             return opened(held.connector().openPrivate(settings), settings);
         } catch (SQLException e) {
-            throw RaisedErrors.dataError(e);
+            throw RaisedErrors.connectionError(e);
         }
     }
 
@@ -608,7 +668,7 @@ public final class Sessions {
         try {
             return opened(Connectors.of(type).openPrivate(settings), settings);
         } catch (SQLException e) {
-            throw RaisedErrors.dataError(e);
+            throw RaisedErrors.connectionError(e);
         }
     }
 }

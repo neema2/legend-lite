@@ -52,6 +52,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class ConnectionLeaseTest {
 
+    /** The shipped pure/v1 runner ({@code edge.EdgeServer.runner}: the product's door planned in legend-engine's
+     *  style), every file readable. Until step 6B's slice 7 these tests handed the route the server's OTHER runner
+     *  ({@code ConnectionResolver.RUNNER}, lite's own style): a query the route types under legend-engine's
+     *  comparison setting, planned in lite's style, which is refused now ({@code planner.PlanEnv.refuseAnothersEdition}). */
+    private static final LiteV1Api.Runner SHIPPED = com.legend.edge.EdgeServer.runner(null);
+
     /** DuckDB, file-backed: the caller-owned (unpooled) arm. */
     private static Path duckFile;
     private static String duckModel;
@@ -124,13 +130,13 @@ class ConnectionLeaseTest {
         assertEquals(com.legend.executionplan.ExecutionPlan.TdsResult.Shape.RELATION, leased.shape());
         assertEquals("name", leased.columns().get(0).name(), String.valueOf(leased));
 
-        // 2. pure/v1 execute (E8) — PureV1Api.execute leases the runtime's connection
-        String lambda = PureV1Api.grammarToJsonLambda(query, false).json();
-        PureV1Api.Answer executed = PureV1Api.execute("{\"clientVersion\":\"vX_X_X\",\"function\":"
+        // 2. pure/v1 execute (E8) — LiteV1Api.execute leases the runtime's connection
+        String lambda = com.legend.edge.PureV1Routes.grammarToJsonLambda(query, false).json();
+        LiteV1Api.Answer executed = com.legend.edge.PureV1Routes.execute("{\"clientVersion\":\"vX_X_X\",\"function\":"
                 + lambda + ",\"model\":" + com.legend.json.Json.toCompact(
                         java.util.Map.of("_type", "text", "code", duckModel))
                 + ",\"runtime\":{\"_type\":\"runtimePointer\",\"runtime\":\"test::TestRuntime\"}"
-                + ",\"context\":{\"_type\":\"BaseExecutionContext\"}}", ConnectionResolver.RUNNER);
+                + ",\"context\":{\"_type\":\"BaseExecutionContext\"}}", SHIPPED);
         assertEquals(200, executed.status(), executed.json());
 
         // 3. the CSV writer on the server's route (QueryService.execute(..., out, CSV) until D67, 2026-10-30: the

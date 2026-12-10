@@ -135,19 +135,8 @@ public sealed interface SqlSource {
 
     /** A reference to a CTE the statement defines (leg 3.4 step 2: a planned
      * execute() frame every assert side reads) — NOT a base table: it has no
-     * physical row order of its own (no rowid; the scan-order pass re-exports
-     * the ordinals its definition threads), and no store to replace. */
+     * physical row order of its own (no rowid), and no store to replace. */
     record Cte(String name, String alias, List<OutputCol> outputs) implements SqlSource {
-    }
-
-    /** The engine's cross-store VarSetPlaceHolder: a PLAN VARIABLE
-     * standing in for another execution node's result set — spelled
-     * {@code (${varName}) as "alias"} in plan SQL (freemarker splice at
-     * execution); the reAlias grouping keys by the lowercased varName
-     * (tdsvar_0/tdsvar_1 goldens). PLAN-TEXT ONLY today: reaching a
-     * DuckDB execution renderer is a caller bug. */
-    record VarSetPlaceholder(String varName, String alias,
-            List<OutputCol> outputs) implements SqlSource {
     }
 
     /** The FROM-less scalar select's source ({@code SELECT <expr>} — the
@@ -177,7 +166,7 @@ public sealed interface SqlSource {
             implements SqlSource {
 
         /** SYNTHETIC frame marker (not a model identity): the engine's
-         * join-distinct exists key subselect (ExistsJoinForm) — dialects
+         * join-distinct exists key subselect (ExistsJoins) — dialects
          * group-number its interior and spell its DISTINCT keys bare. */
         public static final String EXISTS_KEYS_FRAME = "existsKeys";
 
@@ -202,6 +191,21 @@ public sealed interface SqlSource {
         /** Literal rows of no payload. */
         public Values(List<List<SqlExpr>> rows, List<String> columns, String alias, List<OutputCol> outputs) {
             this(rows, columns, alias, outputs, null);
+        }
+    }
+
+    /**
+     * A LIST'S ELEMENTS AS ROWS, EACH WITH ITS PLACE (2026-12-10, the heavy-failures program's C3): {@code list}'s
+     * elements in order, the element as {@code element}, its 1-based place as {@code ordinal} -- the order the list
+     * defines, carried as a column, so a reader orders by it and never by the rows' arrival (MariaDB's window filesort
+     * rotated an unnest numbered {@code ROW_NUMBER() OVER ()}: PCT channel B's zip tests). Each dialect writes it
+     * natively (WITH ORDINALITY, FOR ORDINALITY, WITH OFFSET, a flatten's index ...); one that cannot throws by name.
+     */
+    record ListElements(SqlExpr list, String alias, OutputCol element, OutputCol ordinal) implements SqlSource {
+
+        @Override
+        public List<OutputCol> outputs() {
+            return List.of(element, ordinal);
         }
     }
 

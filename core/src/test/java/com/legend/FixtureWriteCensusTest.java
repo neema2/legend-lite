@@ -78,7 +78,10 @@ class FixtureWriteCensusTest {
      *  and filled as a page's file or a person's table is (DuckDbOutputPlanTest, 2: the Output reads a table its host
      *  holds, never one a model declares), a table of every DuckDB type a source column can hold, which no model can
      *  declare (1), and today's CREATE of the rows' statement LIMIT 0, the form the plan replaces, measured beside it
-     *  (1). 922 -> 925 (2026-11-13, the ClickHouse identifier breakout, the user's ruling: every dialect's identifier
+     *  (1). 922 -> 923 (2026-11-12, E1 item 3, the orchestrator's ask; merged onto 922 on 2026-11-13): a read-only
+     *  catalog source's zoned column is read through the product door from a user's own table holding a zoned value
+     *  (CatalogModelTest, 1: one CREATE TABLE AS, as a catalog source finds a table; no plan's load makes a user's
+     *  table). 922 -> 925 (2026-11-13, the ClickHouse identifier breakout, the user's ruling: every dialect's identifier
      *  escaped for its own lexer): DataSourceServersTest's own table on the pinned ClickHouse, its backslash-named
      *  columns in the server's own spelling -- made by the server's DDL, never by the dialect whose identifier writer it
      *  checks (3). 922 -> 947 (2026-11-13, main's #95 merged into the timeseries branch, measured by the census's run): the
@@ -86,25 +89,24 @@ class FixtureWriteCensusTest {
      *  set up as its user's -- the price, cash and adversarial tables the #TS tests read (TsIslandTest 4,
      *  TsScaleMeasureTest 5 at 10M rows, TimeseriesLibraryTest 2; the documents', the oracle's, the replay's and the
      *  spike's 1 each), the dialect tests' own tables (SelectLayersTest 2, SharedRelationsInPlaceTest 2) and the
-     *  ClickHouse and Snowflake backends' schemas (2, 3); 25. 947 -> 956 (2026-11-14, main's #77-#98 merged into the
-     *  Deephaven branch, measured by the census's run): the branch's three dialect tests written before this census --
-     *  a session's own table of prints the EMA and the shared subtrees read (EmaTest 4, DuckDbSharedSubtreesTest 2) and
-     *  H2's argMax and time buckets (H2ArgExtremeAndTimeBucketTest 2) -- and the ingest plans' test, whose one write is
-     *  the host's part: the batch it holds, made the relation the land plan attaches (DuckDbIngestPlansTest 1); 9. On main: 925, 947 -> 950 (2026-11-14, merged
-     *  main 3a217086a (#81) into the separation stream, measured by the census's run on the merged tree): both sides'
-     *  moves together. 956, 950 -> 959 (2026-11-15, main cf865632 merged into the Deephaven branch, measured by the
-     *  census's run on the merged tree): both sides' moves together, 956 + 950 - 947, their shared base; the merge
-     *  writes no fixture of its own. */
-    private static final int CEILING = 959;
+     *  ClickHouse and Snowflake backends' schemas (2, 3); 25.
+     *  923/947 -> 948 (2026-11-14, merged main 3a217086a (#81) into claude/total-wall-e, measured on the merged tree):
+     *  E's side's one (CatalogModelTest) and main's twenty-five, joined. 925, 947 -> 950 (2026-11-14, merged main
+     *  3a217086a (#81) into the separation stream, measured by the census's run on the merged tree): both sides' moves
+     *  together. 948/950 -> 951 (2026-11-15, merged main cf865632c (#101) into claude/total-wall-e, measured by the
+     *  census's run on the merged tree): E's 948 and C4's three (950 - 947), joined.
+     *  951 -> 960 (2026-12-10, main 8348b1f9 merged into the Deephaven branch, measured by the census's run on the
+     *  merged tree): main's 951 and the branch's nine, written before this census -- a session's own table of prints the
+     *  EMA and the shared subtrees read (EmaTest 4, DuckDbSharedSubtreesTest 2), H2's argMax and time buckets
+     *  (H2ArgExtremeAndTimeBucketTest 2) and the ingest plans' test, whose one write is the host's part: the batch it
+     *  holds, made the relation the land plan attaches (DuckDbIngestPlansTest 1). */
+    private static final int CEILING = 960;
 
     /** Each file's literal write sends (2026-11-11, B2c: the baseline as measured). */
     private static final Map<String, Integer> PINNED = Map.ofEntries(
-            Map.entry("core/src/test/java/com/legend/AssertVerdictSpliceTest.java", 2),
-            Map.entry("core/src/test/java/com/legend/DecimalKindsTest.java", 2),
             Map.entry("core/src/test/java/com/legend/KeyedPivotKeyRoundTripTest.java", 2),
             Map.entry("core/src/test/java/com/legend/StoreTypesDuckDbTest.java", 2),
             Map.entry("core/src/test/java/com/legend/TabularFunctionTest.java", 3),
-            Map.entry("core/src/test/java/com/legend/WireDecidedCellTest.java", 6),
             Map.entry("core/src/test/java/com/legend/compiler/spec/UserCallInlinerTest.java", 2),
             Map.entry("core/src/test/java/com/legend/exec/CatalogTurnFailureTest.java", 6),
             Map.entry("core/src/test/java/com/legend/exec/ContainsOverloadTest.java", 2),
@@ -118,10 +120,6 @@ class FixtureWriteCensusTest {
             Map.entry("core/src/test/java/com/legend/exec/DatabaseSettingsH2Test.java", 2),
             // 2026-11-12, the C checkpoint's MUST-FIX 1: the savepoint's three stand-in texts, typed by Unplanned.sql
             Map.entry("core/src/test/java/com/legend/exec/ProgramRunnerTest.java", 3),
-            // 2026-11-11, the B2a audit's S3: a user's table of a session table's name (the ceiling's note)
-            // 2026-11-11, the B2a audit's S4: a user's table of a session table's name on Postgres (the ceiling's note)
-            Map.entry("core/src/test/java/com/legend/exec/ExecuteFrameTest.java", 2),
-            Map.entry("core/src/test/java/com/legend/exec/ExecuteInDbDuckDbTest.java", 4),
             Map.entry("core/src/test/java/com/legend/exec/ExecutorTest.java", 4),
             // 2026-11-12, the final audit's item 2: the box's own table, every DuckDB type's, and today's CREATE beside
             // the Output's plan (the ceiling's note)
@@ -130,7 +128,6 @@ class FixtureWriteCensusTest {
             Map.entry("core/src/test/java/com/legend/exec/Phase1AuditTest.java", 1),
             Map.entry("core/src/test/java/com/legend/exec/PlanRunnerTest.java", 1),
             Map.entry("core/src/test/java/com/legend/exec/RowLoadH2Test.java", 1),
-            Map.entry("core/src/test/java/com/legend/exec/TaggedListTest.java", 2),
             Map.entry("core/src/test/java/com/legend/integration/AbstractDatabaseTest.java", 4),
             Map.entry("core/src/test/java/com/legend/integration/CypherIslandIntegrationTest.java", 9),
             Map.entry("core/src/test/java/com/legend/integration/DuckDBIntegrationTest.java", 247),
@@ -146,7 +143,6 @@ class FixtureWriteCensusTest {
             Map.entry("core/src/test/java/com/legend/integration/PivotJoinColumnTest.java", 2),
             Map.entry("core/src/test/java/com/legend/integration/PostgresRegressCorpusTest.java", 2),
             Map.entry("core/src/test/java/com/legend/integration/RelationApiIntegrationTest.java", 14),
-            Map.entry("core/src/test/java/com/legend/integration/RelationCellsSortTest.java", 4),
             Map.entry("core/src/test/java/com/legend/integration/RelationMappingWindowSeamTest.java", 2),
             Map.entry("core/src/test/java/com/legend/integration/RenderCsvIntegrationTest.java", 2),
             Map.entry("core/src/test/java/com/legend/integration/SQLiteIntegrationTest.java", 4),
@@ -159,8 +155,6 @@ class FixtureWriteCensusTest {
             Map.entry("core/src/test/java/com/legend/integration/WindowFunctionTest.java", 9),
             Map.entry("core/src/test/java/com/legend/integration/WriteCheckerTest.java", 2),
             Map.entry("core/src/test/java/com/legend/integration/WritePlansH2Test.java", 2),
-            Map.entry("core/src/test/java/com/legend/ladder/FrameQuotedColumnTest.java", 2),
-            Map.entry("core/src/test/java/com/legend/ladder/LadderRender.java", 2),
             Map.entry("core/src/test/java/com/legend/lowering/AnyLiteralByteDecidabilityTest.java", 1),
             Map.entry("core/src/test/java/com/legend/lowering/CorrelatedComputedColumnTest.java", 1),
             Map.entry("core/src/test/java/com/legend/lowering/GroupByAverageMappingTest.java", 2),
@@ -215,7 +209,10 @@ class FixtureWriteCensusTest {
             Map.entry("core/src/test/java/com/legend/sql/DuckDbValidityTest.java", 6),
             Map.entry("core/src/test/java/com/legend/sql/dialect/CarrierDifferentialTest.java", 14),
             Map.entry("core/src/test/java/com/legend/sql/dialect/CatalogGridTest.java", 3),
-            Map.entry("core/src/test/java/com/legend/sql/dialect/CatalogModelTest.java", 2),
+            // 2 -> 3 (2026-11-12, E1 item 3, the orchestrator's ask: a read-only catalog source's zoned column read
+            // through the product door needs a user's own table holding a zoned value, as a catalog source finds it:
+            // one CREATE TABLE AS; aReadOnlySourcesZonedColumnAnswersItsUtcInstant; the ceiling's note)
+            Map.entry("core/src/test/java/com/legend/sql/dialect/CatalogModelTest.java", 3),
             Map.entry("core/src/test/java/com/legend/sql/dialect/H2FirstInGroupTest.java", 2),
             // 2026-11-12, the third re-audit's MUST-FIX 2(c): H2's keywords as columns on a bare session (the ceiling's
             // note)
@@ -234,27 +231,33 @@ class FixtureWriteCensusTest {
             Map.entry("core/src/test/java/com/legend/testcases/IqParity.java", 1),
             Map.entry("core/src/test/java/com/legend/testcases/PostgresSeed.java", 4),
             Map.entry("core/src/test/java/com/legend/testcases/SqlParity.java", 1),
-            // 2026-11-11, B2d.2's audit (M4): the reload's empty-text-as-NULL case seeds a text cell holding the empty
-            // text, which no CSV can seed (the test-data reader loads an empty cell as NULL). TestDataPlannerTest's two
-            // (B2d, ruling 3) are its CSV now, the reader quote-aware (H2): their pin went
-            Map.entry("core/src/test/java/com/legend/testdatagen/GeneratedTestDataProgramTest.java", 1),
             // 2026-11-12, the B checkpoint's G4: the reload keeps a keyless table's ('', 1) and (NULL, 1) as two rows;
             // its empty text, which no CSV can seed, written as it is (the table and its NULL row are its CSV)
             Map.entry("core/src/test/java/com/legend/testdatagen/TestDataPlannerTest.java", 1),
-            Map.entry("core/src/test/java/com/legend/testplan/RenderedTextTest.java", 2),
-            Map.entry("spec/src/test/java/com/legend/harness/ReplayReferee.java", 7),
+            // (spec/src/test/java/com/legend/harness/ReplayReferee.java, 7: 0 since 2026-12-06, the referee build of the
+            // one-edition program's piece 3(b) -- the test-data generator's chained replay, goldenWithTemps, deleted on
+            // the user's ruling: no caller)
             Map.entry("testing/src/main/java/com/legend/testing/EmbeddedPostgres.java", 1),
-            Map.entry("warehouse/src/test/java/com/legend/warehouse/WarehouseJdbcTest.java", 12),
+            // 12 -> 15, 2026-12-10, the heavy-failures program's A2 (the warehouse's JDBC driver binds a prepared
+            // statement's parameters): the driver's write path is what its new tests check -- a table, a bound INSERT
+            // into it (counted without running, then run twice rebound), and a GRANT's describe counting no parameters
+            Map.entry("warehouse/src/test/java/com/legend/warehouse/WarehouseJdbcTest.java", 15),
             // 2026-11-13, main's #95 merged into the timeseries branch: the branch's own fixtures (the ceiling's note)
             Map.entry("core/src/test/java/com/legend/integration/TimeseriesLibraryTest.java", 2),
             Map.entry("core/src/test/java/com/legend/integration/TsAdversarialTest.java", 1),
             Map.entry("core/src/test/java/com/legend/integration/TsDocumentsTest.java", 1),
             Map.entry("core/src/test/java/com/legend/integration/TsGsquantParityTest.java", 1),
-            Map.entry("core/src/test/java/com/legend/integration/TsIslandTest.java", 4),
-            Map.entry("core/src/test/java/com/legend/integration/TsLineSpikeTest.java", 1),
+            // 4 -> 3 (2026-12-06, the setup-SQL build's part 10, the orchestrator's ruling on SQLite's ISO check): the
+            // ticks are written as the dialect writes a date-time literal, no literal INSERT of the test's own
+            Map.entry("core/src/test/java/com/legend/integration/TsIslandTest.java", 3),
+            // TsLineSpikeTest.java's entry (1) went with the file: the CI clean sheet, 2026-12-07, the user's "9 look
+            // okay to delete too"
             Map.entry("core/src/test/java/com/legend/integration/TsReplayTest.java", 1),
             Map.entry("core/src/test/java/com/legend/integration/TsScaleMeasureTest.java", 5),
             Map.entry("core/src/test/java/com/legend/sql/dialect/SelectLayersTest.java", 2),
+            // + 2026-12-06, the setup-SQL build's part 10 (the orchestrator's ruling on SQLite's ISO check): one row
+            // bound as exec binds a date-time on SQLite, the refusal it holds; the total unchanged (TsIslandTest 4 -> 3)
+            Map.entry("core/src/test/java/com/legend/sql/dialect/SqliteIsoCheckTest.java", 1),
             Map.entry("core/src/test/java/com/legend/sql/dialect/SharedRelationsInPlaceTest.java", 2),
             Map.entry("core/src/test/java/com/legend/testbackend/ClickHouseBackend.java", 2),
             Map.entry("core/src/test/java/com/legend/testbackend/SnowflakeBackend.java", 3));
@@ -270,11 +273,17 @@ class FixtureWriteCensusTest {
         return n;
     }
 
+    /** Each file's pinned literal write sends, as this run reads them: the core's (compatibility's guard target adds the
+     *  test runner's and compatibility's test files: SystemFixtureWriteCensusTest, step 9's S6, count 8, 2026-11-30). */
+    Map<String, Integer> pinned() {
+        return PINNED;
+    }
+
     @Test
     void theFixturesWritesAreBounded() throws IOException {
         Map<String, Integer> found = new TreeMap<>();
         for (String root : ROOTS) {
-            List<Path> files = SourceFiles.under(root);
+            List<Path> files = SourceFiles.underWithMoved(root);
             assertTrue(files.stream().anyMatch(f -> f.toString().endsWith(".java")), "the census read no Java under "
                     + root + ": declare it in the census target's files");
             for (Path f : files) {
@@ -287,7 +296,7 @@ class FixtureWriteCensusTest {
                 }
             }
         }
-        assertEquals(new TreeMap<>(PINNED), found, "a test file's JDBC writes moved: a new file, or a count that"
+        assertEquals(new TreeMap<>(pinned()), found, "a test file's JDBC writes moved: a new file, or a count that"
                 + " changed, moves its pin with a dated note naming why (fewer is the direction: the fixtures' data is"
                 + " the plan's loads where a test can say it as a model)");
         int total = found.values().stream().mapToInt(Integer::intValue).sum();

@@ -65,7 +65,8 @@ class NoEagerTypeReferencesTest {
         // workplan P3-27), never a listing of the directory beside TypedClass's jar. The floor below still counts,
         // because a walk over one jar of twenty-nine finds a fraction and a guard that checks a fraction passes.
         List<Path> roots = com.legend.testing.Runfile.listed("legend.product.jars");
-        String location = ":product_jars";
+        String location = System.getProperty("legend.guard.subject", "core").equals("core") ? "//core:core_jars"
+                : "//test-runner:jars";
 
         List<String> violations = new ArrayList<>();
         java.util.Set<String> seen = new java.util.TreeSet<>();
@@ -97,8 +98,12 @@ class NoEagerTypeReferencesTest {
         // core's main-source guards pin 498 files, so fewer than 498 classes
         // means this walked the wrong place. Moves down only with a written
         // justification.
-        assertTrue(scanned[0] >= 498, "NoEagerTypeReferencesTest coverage DROPPED: scanned "
-                + scanned[0] + " classes under " + location + ", floor 498 — the guard's"
+        // the floor of this run's subject (step 9's S6, 2026-11-30: the core's jars, or the test runner's -- 95, its main
+        // source files when S6 set it, which left the core's jars' list with S5; 103 since S9's and S10's moves added
+        // theirs, and a floor still holds -- read by -Dlegend.guard.subject, as com.legend.GuardSubject reads it)
+        int floor = "test-runner".equals(System.getProperty("legend.guard.subject", "core")) ? 95 : 498;
+        assertTrue(scanned[0] >= floor, "NoEagerTypeReferencesTest coverage DROPPED: scanned "
+                + scanned[0] + " classes under " + location + ", floor " + floor + " — the guard's"
                 + " scope rotted; re-point the walk before trusting this guard");
 
         if (!violations.isEmpty()) {

@@ -797,7 +797,7 @@ final class SyntheticHeads {
                     liftFilteredHeads(d.source(), enabled), d.count(), d.info());
             case TypedSlice sl -> new TypedSlice(
                     liftFilteredHeads(sl.source(), enabled),
-                    sl.start(), sl.stop(), sl.info());
+                    sl.start(), sl.stop(), sl.info(), sl.function());
             case TypedFrom fr -> fr.withSource(
                     liftFilteredHeads(fr.source(), enabled), fr.info());
             case TypedLambda l -> new TypedLambda(l.parameters(),
@@ -871,7 +871,7 @@ final class SyntheticHeads {
             case TypedCast c ->
                     new TypedCast(
                             liftFilteredHeads(c.source(), enabled, fc),
-                            c.target(), c.info(), c.wire());
+                            c.target(), c.info(), c.function());
             // A constructed instance is a VALUE node like a collection: the
             // lift reaches into every field (the map-over-row form's
             // ^Inst(... $r.columns->at(0).name ...) body).
@@ -1644,10 +1644,10 @@ final class SyntheticHeads {
             TypedSpec un = filterBehindToOne(paw.source());
             TypedSpec canon = canonNavChain(un);
             if (canon != un && canon instanceof TypedFilter) {
+                // the wrapping call rebuilt over the canonical chain, what its code wrote kept (an edition's toOne,
+                // legend-engine's toOneAsTheDatabase, carries it: spike theme E, 2026-12-06)
                 TypedSpec rewrapped = un == paw.source() ? canon
-                        : new TypedNativeCall(
-                                ((TypedNativeCall) paw.source()).callee(),
-                                List.of(canon), paw.source().info());
+                        : ((TypedNativeCall) paw.source()).with(List.of(canon), paw.source().info(), null);
                 return new TypedPropertyAccess(rewrapped,
                         paw.property(), paw.info());
             }
@@ -1824,14 +1824,13 @@ final class SyntheticHeads {
                     sb.keyAlias(), sb.info());
             case com.legend.compiler.spec.typed.TypedSort so ->
                     new com.legend.compiler.spec.typed.TypedSort(
-                            f.apply(so.source()), so.keys(),
-                            so.pureNullOrder(), so.info());
+                            f.apply(so.source()), so.keys(), so.info());
             case TypedLimit l -> new TypedLimit(f.apply(l.source()),
                     l.count(), l.info());
             case TypedDrop d -> new TypedDrop(f.apply(d.source()),
                     d.count(), d.info());
             case TypedSlice sl -> new TypedSlice(f.apply(sl.source()),
-                    sl.start(), sl.stop(), sl.info());
+                    sl.start(), sl.stop(), sl.info(), sl.function());
             case TypedFrom fr -> fr.withSource(f.apply(fr.source()), fr.info());
             case TypedLambda l -> new TypedLambda(l.parameters(),
                     l.body().stream().map(f).toList(), l.info());
@@ -1856,7 +1855,10 @@ final class SyntheticHeads {
             case TypedCast c ->
                     new TypedCast(
                             f.apply(c.source()), c.target(), c.info(),
-                            c.wire());
+                            c.function());
+            // (a comparison kept for its call, answered there: its sides are read as its call's are -- the
+            // substitution carries the record since step 6B's slice 3, so this walk must see inside it too)
+            case com.legend.compiler.spec.typed.TypedRunTimeComparison kept -> kept.mapChildren(f::apply);
             default -> n;
         };
     }

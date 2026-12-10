@@ -66,39 +66,48 @@ final class SlotOrder {
         }
         List<TypedSpec> original = new ArrayList<>(topDown);
         java.util.Collections.reverse(original);   // bottom-up: chain order
-        Set<String> aliases = new LinkedHashSet<>();
+        // each step read ONCE, before the placement (until 2026-11-29 every round of it re-read every pending step,
+        // one walk of its condition per sibling alias): its alias, the sibling steps it must follow (its own
+        // condition's, and mustFollow's) and its place in the first-read order
+        int n = original.size();
+        List<String> names = new ArrayList<>(n);
         for (TypedSpec s : original) {
-            aliases.add(alias(s));
+            names.add(alias(s));
         }
-        List<TypedSpec> placed = new ArrayList<>();
+        Set<String> aliases = new LinkedHashSet<>(names);
+        List<Set<String>> needs = new ArrayList<>(n);
+        int[] rank = new int[n];
+        for (int i = 0; i < n; i++) {
+            Set<String> deps = dependencies(original.get(i), aliases);
+            deps.addAll(mustFollow.getOrDefault(names.get(i), Set.of()));
+            deps.retainAll(aliases);
+            needs.add(deps);
+            int r = order.indexOf(names.get(i));
+            rank[i] = r < 0 ? Integer.MAX_VALUE - 1 : r;
+        }
+        // the placement: of the steps whose dependencies are all placed, the one the query reads first comes next
+        // (a step the order does not name after every one it names, in chain order)
+        List<TypedSpec> placed = new ArrayList<>(n);
         Set<String> placedAliases = new LinkedHashSet<>();
-        List<TypedSpec> pending = new ArrayList<>(original);
-        while (!pending.isEmpty()) {
-            TypedSpec pick = null;
-            int pickRank = Integer.MAX_VALUE;
-            for (TypedSpec s : pending) {
-                Set<String> deps = dependencies(s, aliases);
-                deps.addAll(mustFollow.getOrDefault(alias(s), Set.of()));
-                deps.retainAll(aliases);
-                if (!placedAliases.containsAll(deps)) {
-                    continue;
-                }
-                int r = order.indexOf(alias(s));
-                int rr = r < 0 ? Integer.MAX_VALUE - 1 : r;
-                if (pick == null || rr < pickRank) {
-                    pick = s;
-                    pickRank = rr;
+        boolean[] done = new boolean[n];
+        boolean moved = false;
+        while (placed.size() < n) {
+            int pick = -1;
+            for (int i = 0; i < n; i++) {
+                if (!done[i] && placedAliases.containsAll(needs.get(i)) && (pick < 0 || rank[i] < rank[pick])) {
+                    pick = i;
                 }
             }
-            if (pick == null) {
+            if (pick < 0) {
                 throw new IllegalStateException("resolver bug: step dependencies form a cycle among "
                         + aliases);
             }
-            pending.remove(pick);
-            placed.add(pick);
-            placedAliases.add(alias(pick));
+            moved |= pick != placed.size();
+            done[pick] = true;
+            placed.add(original.get(pick));
+            placedAliases.add(names.get(pick));
         }
-        if (placed.equals(original)) {
+        if (!moved) {
             return pipeline;
         }
         // rebuild the chain over the base; each step's row = the left row
@@ -139,7 +148,7 @@ final class SlotOrder {
         return step instanceof TypedNavigate nv ? nv.source() : ((TypedJoinSlot) step).source();
     }
 
-    /** The sibling steps {@code step}'s own condition reads on its left row. */
+    /** The sibling steps {@code step}'s own condition reads on its left row: one walk of the condition. */
     private static Set<String> dependencies(TypedSpec step, Set<String> aliases) {
         TypedLambda cond = step instanceof TypedNavigate nv ? nv.predicate()
                 : ((TypedJoinSlot) step).condition();
@@ -148,18 +157,10 @@ final class SlotOrder {
             return deps;
         }
         String leftParam = cond.parameters().get(0);
-        String own = alias(step);
-        for (String other : aliases) {
-            if (other.equals(own)) {
-                continue;
-            }
-            for (TypedSpec b : cond.body()) {
-                if (Pipelines.referencesAliasOn(b, leftParam, Set.of(other))) {
-                    deps.add(other);
-                    break;
-                }
-            }
+        for (TypedSpec b : cond.body()) {
+            Pipelines.aliasesReadOn(b, leftParam, aliases, deps);
         }
+        deps.remove(alias(step));
         return deps;
     }
 }

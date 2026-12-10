@@ -119,11 +119,18 @@ describe('what a Deephaven session sends is the plan\'s', () => {
   let plan: string;
   let step: Step;
   before(async () => {
-    const m = await loadPlannerModule() as unknown as { exports: { planOrError(model: string, query: string, runtime: string): string } };
-    const a = m.exports.planOrError(MODEL, "#>{risk::Ref.trades}#->filter(x|$x.desk == 'FX')->select(~[id, desk])",
-      'risk::RT');
+    // the query planned as lite's API v1 plans one (query/parse, then query/plan), its answer's one statement
+    const m = await loadPlannerModule() as unknown as {
+      exports: { queryParseOrError(request: string): string; queryPlanOrError(request: string): string } };
+    const parsed = m.exports.queryParseOrError(JSON.stringify({
+      text: "#>{risk::Ref.trades}#->filter(x|$x.desk == 'FX')->select(~[id, desk])" }));
+    assert.ok(parsed.startsWith('OK\n'), parsed);
+    const query = (JSON.parse(parsed.slice(3)) as { query: unknown }).query;
+    const a = m.exports.queryPlanOrError(JSON.stringify({ model: MODEL, query, runtime: 'risk::RT' }));
     assert.ok(a.startsWith('OK\n'), a);
-    plan = (JSON.parse(a.slice(3)) as { sql: string }).sql;
+    const root = (JSON.parse(a.slice(3)) as { plan: { root: { _type: string; sql: { statement: string } } } }).plan.root;
+    assert.equal(root._type, 'tdsResult');
+    plan = root.sql.statement;
     step = stepPlan(plan).steps[0]!;
   });
 

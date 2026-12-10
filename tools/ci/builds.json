@@ -1,0 +1,143 @@
+{
+ "_": "THE BUILD STAGE'S PIECES (the CI clean sheet, 2026-12-08): each group one job of gates-run.yml's mode builds, built once and uploaded to the remote cache. A test that reads one of them (or one of product_heavy, the WebAssembly modules the stage's product job builds) is a LATE test: its shard waits for the stage. Every other test is EARLY, its shard started with the stage (tools/ci/repack.sh decides which by `bazel query rdeps`). The lists are every NativeImage, TeaVM, CorpusHostPass, CorpusOverlay, EngineLane* and EdgeContract* action the lanes' tests reach (bazel aquery, 2026-12-08); a piece left out is built by its shards again, as before. Each group's ready_s is when its job ended in a measured run (48063178410, a core change): the packer starts a late shard when the slowest job it waits for is done, and places each test where the shard's end is least.",
+ "builds": [
+  {
+   "key": "image_compiler",
+   "noc": false,
+   "name": "the compiler as a native library",
+   "targets": [
+    "//native:compiler"
+   ],
+   "ready_s": 210
+  },
+  {
+   "key": "image_engine",
+   "noc": false,
+   "name": "the engine as a native library",
+   "targets": [
+    "//native:engine"
+   ],
+   "ready_s": 276
+  },
+  {
+   "key": "image_server",
+   "noc": false,
+   "name": "the warehouse server as a native image",
+   "targets": [
+    "//warehouse:server_native"
+   ],
+   "ready_s": 66
+  },
+  {
+   "key": "judge_warehouse",
+   "noc": false,
+   "name": "the warehouse's corpus judge (it reads the server's image: 4 minutes after it in run 47997140713)",
+   "targets": [
+    "//spec:judge_host_warehouse"
+   ],
+   "ready_s": 234
+  },
+  {
+   "key": "generators_pct_engine_duckdb",
+   "noc": true,
+   "name": "PCT: the engine lanes on DuckDB, their tables and summary",
+   "targets": [
+    "//pct:engine_lane_table_duckdb_essential",
+    "//pct:engine_lane_table_duckdb_grammar",
+    "//pct:engine_lane_table_duckdb_relation",
+    "//pct:engine_lane_table_duckdb_standard",
+    "//pct:engine_lane_table_duckdb_unclassified",
+    "//pct:engine_lane_summary_duckdb"
+   ],
+   "ready_s": 258
+  },
+  {
+   "key": "generators_pct_engine_h2",
+   "noc": true,
+   "name": "PCT: the engine lanes on H2, their tables and summary",
+   "targets": [
+    "//pct:engine_lane_table_h2_essential",
+    "//pct:engine_lane_table_h2_relation",
+    "//pct:engine_lane_table_h2_standard",
+    "//pct:engine_lane_summary_h2"
+   ],
+   "ready_s": 198
+  },
+  {
+   "key": "generators_pct_edge",
+   "noc": true,
+   "name": "PCT: the edge contracts on DuckDB and H2",
+   "targets": [
+    "//pct:edge_duckdb_essential",
+    "//pct:edge_duckdb_grammar",
+    "//pct:edge_duckdb_relation",
+    "//pct:edge_duckdb_standard",
+    "//pct:edge_duckdb_unclassified",
+    "//pct:edge_h2_relation"
+   ],
+   "ready_s": 342
+  },
+  {
+   "key": "generators_pct_edge_more",
+   "noc": true,
+   "name": "PCT: the edge contracts on SQLite and of channel B",
+   "targets": [
+    "//pct:edge_sqlite_essential",
+    "//pct:edge_channel_b_essential",
+    "//pct:edge_channel_b_sqlite_essential",
+    "//pct:edge_sqlite_grammar",
+    "//pct:edge_channel_b_grammar",
+    "//pct:edge_channel_b_sqlite_grammar",
+    "//pct:edge_sqlite_relation",
+    "//pct:edge_channel_b_relation",
+    "//pct:edge_channel_b_sqlite_relation",
+    "//pct:edge_sqlite_standard",
+    "//pct:edge_channel_b_standard",
+    "//pct:edge_channel_b_sqlite_standard",
+    "//pct:edge_sqlite_unclassified",
+    "//pct:edge_channel_b_unclassified",
+    "//pct:edge_channel_b_sqlite_unclassified",
+    "//pct:edge_channel_b_h2_relation"
+   ],
+   "ready_s": 282
+  },
+  {
+   "key": "generators_corpus_duckdb",
+   "noc": true,
+   "name": "the DuckDB corpus judge and overlays, the edge cases, pure/v1, the parser roster",
+   "targets": [
+    "//spec:judge_host_duckdb",
+    "//spec:corpus_overlay_duckdb_corpus_duckdb_host_judge-host",
+    "//spec:corpus_overlay_duckdb_duckdb-fail-roster",
+    "//spec:corpus_overlay_duckdb_duckdb-unordered-register",
+    "//compatibility/test-runner:edge_cases",
+    "//core:edge_pure_v1",
+    "//parser-equivalence:gen_roster"
+   ],
+   "ready_s": 192
+  },
+  {
+   "key": "generators_corpus_h2",
+   "noc": true,
+   "name": "the H2 corpus judge and overlays, the capability matrix, two WebAssembly pages",
+   "targets": [
+    "//spec:judge_host_h2",
+    "//spec:corpus_overlay_h2_corpus_h2_host_judge-host",
+    "//spec:corpus_overlay_h2_h2-fail-roster",
+    "//spec:corpus_overlay_h2_h2-unordered-register",
+    "//core:capability_matrix",
+    "//wasm:engine_planner",
+    "//sdlc-server:page"
+   ],
+   "ready_s": 276
+  }
+ ],
+ "product_heavy": [
+  "//query-store:page",
+  "//warehouse:sqlapi_page",
+  "//warehouse:sqlapi_wasm",
+  "//wasm:conformance_module",
+  "//wasm:planner"
+ ],
+ "product_ready_s": 234
+}

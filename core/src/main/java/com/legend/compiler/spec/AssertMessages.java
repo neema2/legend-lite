@@ -80,8 +80,8 @@ public final class AssertMessages {
         // a message that READS (a variable, a let, a query) splits as a spelled one does (2026-11-04, the assert bar: a
         // call planned whole dropped it, both judges failing with the family's default): upstream evaluates it only
         // where the assert fails, so a message the planner cannot plan is no refusal of the assert -- the host judge
-        // raises the planning failure where the assert fails (HostJudgment.Messaged#unplanned) and the database judge
-        // leaves the assert to the host (DatabaseJudge.failureMessage)
+        // raises the planning failure where the assert fails (HostJudgment.Messaged#unplanned), and so does the database
+        // judge, from its root (RootLoop.Root#unplanned; item 3, 2026-11-21)
         TypedFunction overload = overload(fn.fqn(), base, specs);
         if (overload == null) {
             return null;
@@ -89,13 +89,9 @@ public final class AssertMessages {
         return new Split(new TypedNativeCall(overload, args.subList(0, base), n.info(), n.pos()), message);
     }
 
-    /** The failure of an assert whose caller's message could not be evaluated -- its planning raised {@code failure}
-     *  (a message reading what the planner cannot plan): upstream evaluates the message only where the assert fails,
-     *  so the assert holds where it holds, and fails with this text where it fails -- both judges alike (2026-11-04,
-     *  the assert bar). */
-    public static String unevaluated(@com.legend.base.Nullable String failure) {
-        return "Assert failed; its message could not be evaluated: " + failure;
-    }
+    // (unevaluated, lite's sentence around the error of a caller's message that could not be evaluated: gone
+    // 2026-11-21, item 3's S3 -- the message's error is planned as data and raised in place of the assert's failure
+    // where the assert fails, on both judges: HostJudgment.Messaged#unplanned, RootLoop.Root#unplanned)
 
     /** {@code assert(true)}: an assert the compiler decided holds (a helper whose asserts fold over spelled values),
      *  planned by the judges as any assert. */
@@ -111,7 +107,7 @@ public final class AssertMessages {
         return switch (fn) {
             case ASSERT, ASSERT_FALSE, ASSERT_EMPTY, ASSERT_NOT_EMPTY -> 1;
             case ASSERT_EQUALS, ASSERT_NOT_EQUALS, ASSERT_SAME_ELEMENTS, ASSERT_SIZE, ASSERT_CONTAINS, ASSERT_EQ,
-                    ASSERT_INSTANCE_OF, ASSERT_IS -> 2;
+                    ASSERT_INSTANCE_OF, ASSERT_IS, ASSERT_NOT_EQ, ASSERT_IS_NOT, ASSERT_NOT_CONTAINS, ASSERT_NOT_SIZE -> 2;
             case ASSERT_EQ_WITHIN_TOLERANCE -> 3;
             // no message overloads: the JSON strings' (two Strings), the grid equivalence (its fourth argument a
             // second tolerance), toCSV (an operand form)
@@ -125,10 +121,12 @@ public final class AssertMessages {
     }
 
     /** {@code format(formatString, formatArgs)}: upstream's {@code assert(condition, formatString, formatArgs)} is
-     *  {@code assert(condition, | format(formatString, formatArgs))}. */
+     *  {@code assert(condition, | format(formatString, formatArgs))}, the function the code's edition means by it
+     *  ({@link SpecCompiler#asTheEditionMeans}: legend-pure's and legend-engine's {@code formatAsPure}, census C11 of
+     *  the one-edition program, 2026-12-03). */
     private static @Nullable TypedSpec format(TypedSpec formatString, TypedSpec formatArgs, SpecCompiler specs) {
         TypedFunction f = overload(PlatformTypes.FORMAT, 2, specs);
-        return f == null ? null : new TypedNativeCall(f, List.of(formatString, formatArgs),
-                new ExprType(Type.Primitive.STRING, Multiplicity.Bounded.ONE));
+        return f == null ? null : specs.asTheEditionMeans(new TypedNativeCall(f, List.of(formatString, formatArgs),
+                new ExprType(Type.Primitive.STRING, Multiplicity.Bounded.ONE)));
     }
 }

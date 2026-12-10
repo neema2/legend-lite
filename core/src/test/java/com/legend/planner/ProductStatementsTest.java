@@ -58,7 +58,7 @@ class ProductStatementsTest {
 
     private static List<List<Object>> rows(ExecutionPlan plan) throws Exception {
         try (Connection c = TestBackends.platform().open()) {
-            return PlanRunner.rows(plan, Map.of(), plan.sendsTheAnswer()
+            return com.legend.testing.PlanRows.of(plan, Map.of(), plan.sendsTheAnswer()
                     ? PlanSessions.acquired(TestSessions.over(c), plan.answerSql().target())
                     : PlanSessions.of(TestSessions.over(c)), java.util.UUID.randomUUID()).rows();
         }
@@ -111,21 +111,9 @@ class ProductStatementsTest {
             Mapping test::M ( )
             """;
 
-    @Test
-    void aStagedToSqlStringIsThePlansConstantAndTheTestRoadsText() throws Exception {
-        // D14: toSQLString's engine text is a plan-time value (staged), so the product's plan answers it as its own
-        // constant; the text is the test road's for the same statement
-        String query = "|meta::relational::functions::sqlstring::toSQLString(|#>{test::DB.T}#->select(~[id, name]),"
-                + " test::M, meta::relational::runtime::DatabaseType.H2, [])";
-        String model = StorelessRuntime.with(LEGACY, Databases.PLATFORM);
-        ExecutionPlan plan = Compiler.query(Compiler.compileModel(model), query).executionPlan(StorelessRuntime.RUNTIME);
-        ExecutionPlan.Constant c = assertInstanceOf(ExecutionPlan.Constant.class, plan.root());
-        try (Connection conn = TestBackends.platform().open()) {
-            assertEquals(String.valueOf(com.legend.testing.Program.last(model, query, StorelessRuntime.RUNTIME, conn)
-                    .one()), c.cells().get(0).get(0));
-        }
-        assertTrue(c.cells().get(0).get(0).startsWith("select "), c.cells().toString());
-    }
+    // (aStagedToSqlStringIsThePlansConstantAndTheTestRoadsText, which compares the plan's constant with the text a test
+    // body answers at the edge's door, went to compatibility/test-runner's ProductStatementsEdgeTest, step 9,
+    // 2026-11-30: it runs a test body)
 
     /** The test-data seed's one entry (the user's ruling of 2026-11-13, option (b): it replaces TypedQuery.lower for the
      *  generator's two callers) refuses a query reaching a statement's own SQL text by name, inside itself, as every
@@ -170,9 +158,9 @@ class ProductStatementsTest {
                 BodyPlanner.class, java.util.Set.of("lowerAndPrepare", "lowererFor", "prepare", "bare"),
                 PlanMaker.class, java.util.Set.of("copyInto"),
                 // the final audit of 9af16fbe58's J1 (2026-11-14): their callers the planner's own
-                SidePlanner.class, java.util.Set.of("prepare"),
-                PlanAllocations.class, java.util.Set.of("node"),
-                EnginePlans.class, java.util.Set.of("engineSql", "engineTestSql", "planModel"));
+                SidePlanner.class, java.util.Set.of("prepare"));
+        // PlanAllocations.node and EnginePlans' engineSql, engineTestSql and planModel: gone from the planner 2026-11-16
+        // (W9's planner half: upstream's plan text is the edge's, reached through the style's UpstreamPlans facet)
         narrowed.forEach((owner, names) -> {
             for (java.lang.reflect.Method m : owner.getDeclaredMethods()) {
                 if (names.contains(m.getName()) && java.lang.reflect.Modifier.isPublic(m.getModifiers())) {
@@ -190,7 +178,8 @@ class ProductStatementsTest {
         // the zoned helper too (the final audit of 9af16fbe58's J6: it handed out a bare Lowerer), and it hands out
         // no Lowerer at all
         assertTrue(QueryDoor.isRawSqlRefusal(assertThrows(com.legend.error.NotImplementedException.class,
-                () -> Lowered.lowerInZone(raw, "EST", List.of()))));
+                () -> Lowered.lowerInZone(raw, "EST", List.of(),
+                        com.legend.sql.SqlExpr.FloatLit.Kind.DOUBLE))));
         for (java.lang.reflect.Method m : Lowered.class.getDeclaredMethods()) {
             assertTrue(m.getReturnType() != com.legend.lowering.Lowerer.class, m.toString());
         }
@@ -208,11 +197,11 @@ class ProductStatementsTest {
         com.legend.protocol.spec.ValueSpecification resolved = Compiler.resolveQuery(
                 ((com.legend.protocol.spec.LambdaFunction) raw).body(), com.legend.model.ImportScope.empty(), ctx);
         com.legend.error.NotImplementedException refused = assertThrows(com.legend.error.NotImplementedException.class,
-                () -> Compiler.lowerResolved(resolved, ctx, "s::RT", false));
+                () -> Compiler.lowerResolved(resolved, new com.legend.compiler.spec.SpecCompiler(ctx), "s::RT", null));
         assertTrue(refused.getMessage().startsWith("an executeInDb's SQL in a query"), refused.getMessage());
         com.legend.protocol.spec.ValueSpecification plain = Compiler.resolveQuery(((com.legend.protocol.spec.LambdaFunction)
                 Compiler.parseQuery("|#>{s::DB.T}#->select(~[ID])")).body(), com.legend.model.ImportScope.empty(), ctx);
-        assertInstanceOf(com.legend.sql.SqlSelect.class, Compiler.lowerResolved(plain, ctx, "s::RT", false));
+        assertInstanceOf(com.legend.sql.SqlSelect.class, Compiler.lowerResolved(plain, new com.legend.compiler.spec.SpecCompiler(ctx), "s::RT", null));
     }
 
     /** The plan handles' scans answer "no rows" for a lowering's failure, but never for the raw-SQL refusal, which
@@ -225,7 +214,7 @@ class ProductStatementsTest {
                 + "::executeInDb('select 7 as A', $c).columnNames;\n#>{s::DB.T}#->select(~[ID]);}")).body(),
                 com.legend.model.ImportScope.empty(), ctx);
         com.legend.error.NotImplementedException refusal = assertThrows(com.legend.error.NotImplementedException.class,
-                () -> Compiler.lowerResolved(resolved, ctx, "s::RT", false));
+                () -> Compiler.lowerResolved(resolved, new com.legend.compiler.spec.SpecCompiler(ctx), "s::RT", null));
         assertTrue(QueryDoor.isRawSqlRefusal(refusal));
         assertInstanceOf(com.legend.error.RawSqlRefusal.class, refusal);
         assertEquals(false, PlanAllocations.noLineageRows(refusal));
@@ -239,26 +228,52 @@ class ProductStatementsTest {
     }
 
     @Test
-    void aDdlTextIsThePlansConstantAndHasNoSqlText() {
-        // D17: a DDL text generator's text is the model's, answered with nothing sent; the query's SQL text (the
-        // lowering, the planner's road: Lowered.lower in tests) has none, refused by name
+    void aDdlTextIsRefusedByNameAtTheQueryDoorInEveryStyle() {
+        // D17: a DDL text generator's text is not a value the core computes; the query door and the lowering refuse it
+        // by name
         String query = "|meta::relational::functions::toDDL::createTableStatement(test::DB, 'T')";
         com.legend.TypedQuery typed = Compiler.query(Compiler.compileModel(StorelessRuntime.with(LEGACY,
                 Databases.PLATFORM)), query);
-        ExecutionPlan.Constant c = assertInstanceOf(ExecutionPlan.Constant.class,
-                typed.executionPlan(StorelessRuntime.RUNTIME).root());
-        assertTrue(c.cells().get(0).get(0).toUpperCase(java.util.Locale.ROOT).startsWith("CREATE TABLE"),
-                c.cells().toString());
+        // legend-engine's DDL text is no door's (the one-edition program's C07, 2026-12-03, the user's "Yes to the first
+        // two"; register S427): the query door refuses it by name in every style -- only the doors that run
+        // legend-engine's and legend-pure's own tests answer those tests' calls, at their input since build 3 of the
+        // one-edition program's commit Z (2026-12-04: compat.UpstreamDdlTexts; after inlining, planner.AfterInlining,
+        // from C07 until then). Until C07 the edge's plan style answered it here as a plan constant (phase D's O3, S309,
+        // 2026-11-13)
+        for (com.legend.testing.Lean.Door door : java.util.List.of(com.legend.testing.Lean.Door.LITE,
+                com.legend.testing.EdgeDoors.PURE)) {
+            com.legend.error.NotImplementedException refused = assertThrows(
+                    com.legend.error.NotImplementedException.class,
+                    () -> door.typed(typed).executionPlan(StorelessRuntime.RUNTIME, java.util.Set.of()));
+            assertTrue(refused.getMessage().contains("are not a user's to call"), refused.getMessage());
+        }
+        // the product's lowering refuses it too, by the same name (S309; before 2026-11-13: "DDL text")
         com.legend.error.NotImplementedException none = assertThrows(com.legend.error.NotImplementedException.class,
                 () -> Lowered.lower(typed, StorelessRuntime.RUNTIME, false));
-        assertTrue(none.getMessage().contains("DDL text"), none.getMessage());
+        assertTrue(none.getMessage().contains("are not a user's to call"), none.getMessage());
+    }
+
+    @Test
+    void aTestDataGenerationsPlanIsRefusedByName() {
+        // planTestDataGeneration's plan, the generator's node of the "plan" kind, has no value of the core's: its plan's
+        // text and fetches went with legend-engine's plan text for tests (build 3 of the one-edition program, 2026-12-04,
+        // the user's ruling "Okay we can delete the second PlanGen"), so the planner's refusal names it (register S427)
+        var plan = new com.legend.compiler.spec.typed.TypedTestDataGen(List.of(), "plan", List.of(),
+                new com.legend.compiler.element.type.ExprType(new com.legend.compiler.element.type.Type.ClassType(
+                        "meta::pure::executionPlan::ExecutionPlan"),
+                        com.legend.compiler.element.type.Multiplicity.Bounded.ONE));
+        assertTrue(StepAfterInlining.noValueOfTheCores(plan));
+        // the generator's other kinds are the core's own (its data is generated, its seed's text written)
+        assertEquals(false, StepAfterInlining.noValueOfTheCores(new com.legend.compiler.spec.typed.TypedTestDataGen(
+                List.of(), "generate", List.of(), plan.info())));
+        assertTrue(StepAfterInlining.refusal().getMessage().contains("are not a user's to call"));
     }
 
     @Test
     void aProgramOfConstantsAloneRunsWithNoSession() throws Exception {
         // B2: a program that sends nothing answers its constant; no session is opened
         ExecutionPlan plan = plan("|'alone'");
-        com.legend.result.Collector collector = new com.legend.result.Collector();
+        com.legend.testing.Collector collector = new com.legend.testing.Collector();
         PlanSessions.Source none = PlanSessions.refusing("a program that sends nothing opened a session");
         // a product plan of one constant: a program of that one step (the plan-as-data design's step 3, 2026-11-08: exec's
         // program runner, its verdict steps the test plan's)

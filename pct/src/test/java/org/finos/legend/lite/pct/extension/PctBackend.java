@@ -47,15 +47,9 @@ public final class PctBackend {
         return backend() == TestBackends.platform();
     }
 
-    /** Whether channel A runs through the plan path (the expression planned to Pure's TDS text and run by the plan
-     *  runner on the session the plan's target opens) rather than the legacy executor on a JDBC session: every lane
-     *  (the plan path program's step 9, docs/PLAN_PATH_PROGRAM_2026_10_17.md §7). The MongoDB lane ran here first
-     *  (docs/MONGODB_PLAN_2026_10_16.md §6), the DuckDB lane since 2026-10-18 (the user: "flip and let's fix
-     *  everything"; exact at its first landing), the rest since 2026-10-19, each burned down in its own container
-     *  (docs/STEP9_LANE_BRIEF_2026_10_19.md). The legacy route is deleted with step 11. */
-    public static boolean throughThePlan() {
-        return true;
-    }
+    // (throughThePlan, whether channel A ran through the plan path rather than the legacy executor: every lane since
+    // 2026-10-19 (the plan path program's step 9), the legacy route deleted with its step 11, and no caller left. Deleted
+    // 2026-12-02, the one-edition program's L2, census H12.)
 
     /** This lane's storeless runtime declared alone: the session {@link #connect} opens. */
     public static String storelessRuntime() {
@@ -69,7 +63,15 @@ public final class PctBackend {
 
     /** A session on this lane's database. */
     public static Connection connect() throws SQLException {
-        return backend().open();
+        // PCT runs on the edge's database (the audit's J22, 2026-11-17: H2's settings are the plan style's)
+        return connect(com.legend.edge.PureText.ENGINE_CONNECTION_DATA);
+    }
+
+    /** A session on this lane's database on {@code data}'s session settings: channel B's, the settings its door's admit
+     *  plans with, so lite's own lane on H2 opens the product's settings its plans declare (2026-12-06: until then every
+     *  channel B session opened the edge's, and exec refused lite's plans on H2 by name). */
+    public static Connection connect(com.legend.model.ConnectionData data) throws SQLException {
+        return backend().open(data);
     }
 
     /** Whether the lane's database's sessions are its connector's own, not JDBC's (MongoDB's,
@@ -124,7 +126,8 @@ public final class PctBackend {
             return new com.legend.exec.SessionSource.Declared();
         }
         if (backend.inProcess()) {
-            return new com.legend.exec.SessionSource.Fresh(backend::open);
+            // PCT's plans are the edge's, so each fresh session is the edge's database (the audit's J22)
+            return new com.legend.exec.SessionSource.Fresh(() -> backend.open(com.legend.edge.PureText.ENGINE_CONNECTION_DATA));
         }
         // the lane's rule as exec's data (as planSessions's): the held session where the backend holds one, else a new
         // system session per query

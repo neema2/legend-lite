@@ -32,7 +32,12 @@ class NativeCatalogGovernanceTest {
                 .map(q -> q.substring(q.lastIndexOf("::") + 2))
                 .filter(bare -> !Pure.INTERNAL_DESUGAR.contains(bare)
                         && !Pure.ENGINE_VOCAB_SHIMS.contains(bare)
-                        && !Pure.LITE_SURFACE.contains(bare))
+                        && !Pure.LITE_SURFACE.contains(bare)
+                        && !Pure.DOORS_COMPARISONS.contains(Pure.Lite.PKG + bare)
+                        // the editions' functions (the one-edition proof, 2026-12-02): the compiler's own
+                        && !Pure.EDITIONS_FUNCTIONS.contains(Pure.Lite.PKG + bare))
+                        // (the doors' print markers: gone 2026-11-30, the edition program's step 8, part A -- a print
+                        // a door takes off a side is the typed tree's TypedPrinted, no function)
                 .sorted().distinct().toList();
         assertEquals(List.of(), unaccounted,
                 "lite-internal natives outside the verified sets — a new"
@@ -163,7 +168,44 @@ class NativeCatalogGovernanceTest {
         // Emitted by the Cypher translator only, by FQN (GraphQL's mutations will be their second emitter). 29 -> 34.
         // 34 -> 35 (2026-10-22, merging main into the Cypher writes branch): main's quotient (+1, above) beside this
         // branch's stage and the five class writes (+6).
-        assertTrue(Pure.INTERNAL_DESUGAR.size() <= 35,
+        // 35 -> 36 (2026-11-15, phase D's D1.3: the user's ruling of 2026-11-10, a TDS cell's toString answers the
+        // empty value where the cell is, relayed by the orchestrator 2026-11-15): cellText, the text of a TDS cell that
+        // TdsDesugars emits for $r.get('c')->toString() -- the product's empty, the compatibility edge's TDSNull, one
+        // node (SqlFn.CELL_TEXT) the two styles spell; it replaced the desugar's literal 'TDSNull' branch.
+        // 36 -> 37 (2026-11-16, W5 of docs/records/d-plan-2026-11-16.md, D1.1's last rows): typeRaise, a run-time type
+        // check's failure as the product's raise of its kind (CAST_IMPOSSIBLE, INSTANCE_NOT_OF) -- emitted by the
+        // resolver's chain dispatch and subtype reads, which raised legend-pure's sentence through fail until then;
+        // the sentence is the compatibility edge's (edge.PureMessages)
+        // 37 -> 38 (PR #118 fix round, 2026-11-18: N2, the in-body assert's default message chosen by the plan's style
+        // at lowering; the user's word "raise it"): assertFailedText, which LambdaBodies writes for fail's message where
+        // the assert gives none -- the product's lite sentence, the compatibility edge's legend-pure "Assert failed"
+        // 38 -> 40 (2026-11-19, A3 of the compatibility program, piece 1; the user's word in the translator session,
+        // "Yes to phases 1 guard move", and in the compat owner's session, "Okay approved", ~20:50): sqlSubstring and
+        // sqlPosition, SQL's SUBSTRING and POSITION by name, which the #Cypher, #SQL and #IQ islands and the
+        // ###Relational dynaFunctions write so that Pure's substring and indexOf can take Pure's meaning (register
+        // S130, S134); each the database's function verbatim, no SQL moved
+        // 40 -> 41 (2026-11-19, A3, the user's ruling ~21:10 "Yes to all three for substring", relayed by the compat
+        // owner; the reviewer's D-S1 as corrected, ca8ea4a5): substringAsGiven, the database's own SUBSTRING over the
+        // arguments as given -- lite-internal, its one producer the legend-engine door's engine rewrite, its one
+        // product claimer Scalars (spec's ClaimRegistryTest.substringAsGivensOneProductClaimerIsScalars)
+        // 41 -> 42 (2026-11-20, A3, the user's word ~07:45 "Okay 1", relayed by the compat owner): substrAsGiven, the
+        // database's own SUBSTRING over Pure's indexes corrected as legend-engine's processSubstr corrects them (start
+        // + 1 and end - start as SQL arithmetic, no range check) -- lite-internal, its one producer the legend-engine
+        // door's engine rewrite (for substr and the corrected substring), its one product claimer Scalars
+        // (ClaimRegistryTest.substrAsGivensOneProductClaimerIsScalars)
+        // 42 -> 42 (2026-11-23, item 3's S6; the user's Q-C = C1 and Q-S6): assertFailedText (37 -> 38 above) replaced
+        // one for one by assertRaise(kind), the in-body guard's raise of its assert kind where its caller gives no
+        // message -- a site the catalog words, so the plan carries no sentence
+        // 42 -> 40 (2026-11-26, the edition program's step 5): substringAsGiven and substrAsGiven are no natives any
+        // more -- the door's table names a rule of the lowering's (lowering.NamedRule) where it named a native, a relic
+        // of the door's rewrite of the typed query (deleted 2026-11-25); the table's later rows (round and the rest)
+        // add rules and no native
+        // 40 -> 41 (2026-11-30, B6 of the edition program's step 8; the user, 2026-11-29: "can we use our rewrite door
+        // mechanism to match pure and engine and lite all faithfully at the doors", ruled as one function per meaning
+        // through the doors): sqlTrim, SQL's TRIM by name (the spaces), which the #SQL and #IQ islands write so that
+        // Pure's trim takes Pure's meaning (every white-space character up to a space; register S443) -- as sqlSubstring
+        // and sqlPosition above
+        assertTrue(Pure.INTERNAL_DESUGAR.size() <= 41,
                 "INTERNAL_DESUGAR grew: " + Pure.INTERNAL_DESUGAR);
         // +4 2026-08-16: lessThan/lessThanEqual/greaterThan/
         // greaterThanEqual Any-shims — engine DynaFunc ordering
@@ -208,10 +250,62 @@ class NativeCatalogGovernanceTest {
         // +1 2026-10-27 (the user's "look at legend-pure first but yeah lets def build some primitive like that",
         // docs/SEMANTICS_REGISTER.md S114): read -- a row's column through a column spec, typed as $r.col; upstream's
         // ColSpec is a name alone and a column is read only as a reflected Column evaluated on a row (typed Any)
-        // 2026-11-14, the merge of main (PRs #77-#98) into the Deephaven branch: both landed apart (9 on main, 8 here),
-        // 10 now.
-        assertTrue(Pure.LITE_SURFACE.size() <= 10,
+        // +1 2026-11-27 (the edition program's step 6; the user's word that day, to "should we be strict with 2 table
+        // equals and have a separate operator or function for multiset compare?": "Yeah or ~= if want to be cute, or
+        // setCompare()"; docs/SEMANTICS_REGISTER.md S430): hasSameElements -- two lists' elements or two tables' rows the
+        // same in any order, the comparison assertSameElements is judged by, as a value a query answers; upstream has
+        // the assert alone, and lite's == on two tables is strict (a side with no defined order is refused)
+        // (the pin's move confirmed by the user the same day, "Two pins fine"; the name theirs: "Should it be
+        // hasSameElements?")
+        // 2026-12-10, main 8348b1f9 merged into the Deephaven branch: both landed apart (10 on main, the branch's ema
+        // above the one of its own, their shared base 9), 11 now.
+        assertTrue(Pure.LITE_SURFACE.size() <= 11,
                 "LITE_SURFACE grew: " + Pure.LITE_SURFACE);
+        // a fourth set, 11 names (2026-11-28, step 6B's slice 7; the user's words that day, in the slice's plan,
+        // docs/records/edition-homework/step-6b/slice-7-PLAN-2026-11-28.md 10.1: "Yes to carrier", "You pick the
+        // names", "As many functions as needed to make it correct and exact is fine", "Catalog pins are fine"): the
+        // compatibility doors' comparisons -- a comparison in legend-pure's or legend-engine's code is a function of
+        // its own, which the type-checker calls and the lowering has one rule for, where the lowering asked the door
+        // at each comparison. Fifteen overloads under eleven names; each the compiler's own (below)
+        // 11 -> 13 the same day (the plan's sections 11.2 and 12.1; the user's word in the research session, "Four
+        // more functions to be exact for sure"): legend-engine's own memberships, containsAsWrittenInPlace and
+        // inAsWrittenInPlace (two overloads each; nineteen in all) -- a membership the store resolver writes out as
+        // an EXISTS takes the equality of its own function, and legend-engine's equality is not legend-pure's
+        // (run: UpstreamTiesTest.aMembershipOverAMappedColumnKeepsItsDoorsEquality failed without them)
+        // 13 -> 15 the same day (the user's ruling in the research's closing note: "Yes to the door functions this
+        // needs: 19, plus tdsContains's"): tdsContainsAsWritten and tdsContainsAsWrittenInPlace, two overloads each
+        // (twenty-three in all) -- the same hole in a third place: the equality the resolver derives from a program's
+        // tdsContains was lite's at every door (run: UpstreamTiesTest
+        // .aTdsContainsOverAMappedColumnKeepsItsDoorsEquality failed without them)
+        // 15 -> 17 the same day (the second independent audit of the slice, H-B: the same hole in a FOURTH place):
+        // inRelationAsWritten and inRelationAsWrittenInPlace, one overload each (twenty-five in all) -- relation::in
+        // is rewritten by the same in-query EXISTS code, and its derived equality was lite's at every door. On the
+        // user's general words for this design's catalogue (above: "As many functions as needed to make it correct
+        // and exact is fine", "Catalog pins are fine"); the count is past the one their closing note names ("19, plus
+        // tdsContains's"), so this move is FLAGGED in the slice's report for their confirmation. Confirmed: the user's
+        // "okay" to F5, "slice 7's 314 / 17 / 102" (2026-11-30, step-6b/ONE-EQUALITY-BURNDOWN.md, the F table; recorded
+        // here 2026-12-03)
+        assertTrue(Pure.DOORS_COMPARISONS.size() <= 17,
+                "DOORS_COMPARISONS grew: " + Pure.DOORS_COMPARISONS);
+    }
+
+    @Test
+    void theDoorsComparisonsAreTheCompilersOwnAndTheRegistrysDoors() {
+        // every name of the set is one no query or model may write, and every overload of it is a door's function
+        // of the comparisons' registry (and nothing else in the catalogue is)
+        var registrys = new TreeSet<String>();
+        for (var doors : com.legend.builtin.Comparisons.doors()) {
+            registrys.add(doors.qualified());
+        }
+        var catalogues = new TreeSet<String>();
+        for (String name : Pure.DOORS_COMPARISONS) {
+            assertTrue(Pure.COMPILER_OWN.contains(name), name + " is not the compiler's own");
+            for (var def : Pure.nativeFunctionsAt(name)) {
+                catalogues.add(com.legend.model.SignatureMangle.mangle(def));
+            }
+        }
+        assertEquals(registrys, catalogues,
+                "the catalogue's doors' comparisons and the registry's (builtin.Comparisons.doors) differ");
     }
 
     @Test
@@ -275,4 +369,5 @@ class NativeCatalogGovernanceTest {
         u.addAll(b);
         return u;
     }
+
 }

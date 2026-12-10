@@ -48,7 +48,14 @@ import java.util.Set;
  * </ul>
  * No server-side JavaScript is written (D11), and nothing from MongoDB's own documentation or code is copied.
  */
-public final class MongoDb extends AnsiSqlRenderer {
+// not final: the compatibility edge's dialect of the same database (com.legend.edge.PureText) subclasses it, overriding
+// @SpellingArm methods alone (EdgeSpellingHookTest; phase D's D1.0, 2026-11-12; noted 2026-11-15, the D part 1 audit)
+public class MongoDb extends AnsiSqlRenderer {
+
+    @Override
+    protected String product() {
+        return "MongoDB";
+    }
 
     /** No quoting: a field or collection name is spelled as a JSON string, never delimited. */
     public static final Lexicon LEXICON = new Lexicon('"', Set.of());
@@ -247,12 +254,6 @@ public final class MongoDb extends AnsiSqlRenderer {
         return writer.append("{\"$toString\": ").expr(r.column(), 0).append("}");
     }
 
-    /** {@inheritDoc} The engine's H2 text has no translation into a pipeline. */
-    @Override
-    public String fromEngineText(String statement) {
-        throw new DialectCapability("the engine's H2 text reached MongoDb, which runs no SQL text");
-    }
-
     // ==================================================================
     // Expressions
     // ==================================================================
@@ -261,8 +262,6 @@ public final class MongoDb extends AnsiSqlRenderer {
     protected SqlWriter expr(SqlWriter writer, SqlExpr e, int parentPrec) {
         return switch (e) {
             case SqlExpr.Group g -> writer.expr(g.inner(), 0);
-            case SqlExpr.TempTableInSplice t -> throw new IllegalStateException("temp-table IN splice '"
-                    + t.tempTableName() + "' reached an executable dialect — plan-text vocabulary only");
             case SqlExpr.PlanParam p -> placeholder(writer, oneValue(p));
             // a dynamic pivot's probe plan: each copy of the per-key region binds its key's text
             case SqlExpr.KeyCell k -> writer.bindKey(KEY_MARKER, k.cell());
@@ -281,7 +280,7 @@ public final class MongoDb extends AnsiSqlRenderer {
             case SqlExpr.JsonKindLit k -> MongoJson.literal(writer, jsonKindName(k.kind()));
             case SqlExpr.TypeNameLit t -> MongoJson.literal(writer, typeofName(t.scalar()));
             case SqlExpr.IntLit i -> writer.append("{\"$numberLong\": \"").append(i.value()).append("\"}");
-            case SqlExpr.FloatLit f -> writer.append("{\"$numberDouble\": \"").append(floatLiteral(f.value()))
+            case SqlExpr.FloatLit f -> writer.append("{\"$numberDouble\": \"").append(plainFloat(f.value()))
                     .append("\"}");
             case SqlExpr.DecimalLit d -> writer.append("{\"$numberDecimal\": \"").append(d.value().toPlainString())
                     .append("\"}");
@@ -296,7 +295,7 @@ public final class MongoDb extends AnsiSqlRenderer {
             case SqlExpr.ArrayLit a -> arrayLit(writer, a.elements());
             case SqlExpr.StructLit s -> structLit(writer, s);
             case SqlExpr.StructGet g -> structGet(writer, g);
-            case SqlExpr.Call c -> call(writer, c, parentPrec);
+            case SqlExpr.Call c -> call(writer, raised(c), parentPrec);
             case SqlExpr.Case c -> caseExpr(writer, c);
             case SqlExpr.Exists ex -> throw new DialectCapability("an EXISTS subquery reached MongoDb: a correlated"
                     + " subquery has no shape yet");
@@ -313,19 +312,22 @@ public final class MongoDb extends AnsiSqlRenderer {
                     + " shape yet");
             case SqlExpr.CheckedOne co -> checkedOne(writer, co, parentPrec);
             case SqlExpr.CompactList cl -> compactList(writer, cl, parentPrec);
+            case SqlExpr.RaiseText r -> writer.expr(raiseMessage(r), parentPrec);
             case SqlExpr.Tagged t -> throw new IllegalStateException("a tagged value reached the renderer: a mixed"
                     + " max, min, greatest, least or mode is returned, compared or printed, and any other consumer"
                     + " of it is not lowered");
             case SqlExpr.TaggedList tl -> throw new IllegalStateException("a tagged list reached the renderer: a"
                     + " mixed list is returned, sorted, deduplicated, searched, indexed, mapped or printed, and any"
                     + " other consumer of it is not lowered");
-            case SqlExpr.DeferredTdsString d -> throw new IllegalStateException("deferred relation-toString reached"
-                    + " the renderer — the execution boundary must resolve the dynamic column list first"
-                    + " (DeferredTdsString id " + d.id() + ")");
             case SqlExpr.WindowCall w -> windowCall(writer, w);
             case SqlExpr.Lambda l -> lambda(writer, l);
             case SqlExpr.Cast c -> c.target() instanceof SqlType.Tagged
-                    ? writer.expr(c.value(), parentPrec) : variantAwareCast(writer, c);
+                    ? writer.expr(c.value(), parentPrec)
+                    // a value's text as the database writes it is legend-engine's door's, which MongoDB is not behind
+                    // (PureText.legendEngineHas): refused by name rather than written as lite's own text (the top-down
+                    // audit of step 8's part A, 2026-11-30)
+                    : c.reason() == SqlExpr.Reason.DATABASE_TEXT ? refuseDatabaseText(c)
+                    : variantAwareCast(writer, c);
             case SqlExpr.FoldCall f -> foldCall(writer, f);
             case SqlExpr.JsonObject j -> jsonObject(writer, j);
             case SqlExpr.JsonArray j -> jsonArray(writer, j);
@@ -644,6 +646,14 @@ public final class MongoDb extends AnsiSqlRenderer {
      *  expressions), a computed text refused by name (MongoDB parses no JSON in a pipeline). */
     @Override
     protected SqlWriter variantAwareCast(SqlWriter writer, SqlExpr.Cast c) {
+        if (isParseFloat(c)) {
+            // parseFloat: $convert refused ' 1 ' and '1f' and raised its own ConversionFailure (241) for every other
+            // refusal (round 72): legend-pure's grammar, then the text trimmed of its whitespace and its one trailing
+            // f before the conversion (the grammar admits no leading f), else lite's kind by name (Phase 8)
+            return guardedParse(writer, c.value(), FLOAT_GRAMMAR, "{\"$toDouble\": {\"$trim\": {\"input\": " + G0
+                    + ", \"chars\": " + MongoJson.string(" \t\n\u000b\f\rfF") + "}}}",
+                    com.legend.sql.RaiseKind.TEXT_NOT_FLOAT);
+        }
         SqlType target = c.target();
         if (target == SqlType.Scalar.JSON) {
             if (c.value() instanceof SqlExpr.StringLit json) {
@@ -707,7 +717,7 @@ public final class MongoDb extends AnsiSqlRenderer {
         if (text && temporal(c.value()) != null) {
             return writer.append("{\"$dateToString\": {\"date\": ").expr(c.value(), 0).append(", \"format\": ")
                     .append(MongoJson.string(temporal(c.value()) == SqlType.Scalar.DATE ? "%Y-%m-%d"
-                            : "%Y-%m-%dT%H:%M:%S.%L+0000")).append("}}");
+                            : dateTimeFormat())).append("}}");
         }
         if (text && mayBeNumber(c.value())) {
             return numberText(writer, c.value());
@@ -753,7 +763,7 @@ public final class MongoDb extends AnsiSqlRenderer {
      * {@code $toString} spells a double in scientific notation past 1e15 and below 1e-4 ({@code 1e+20}) and without a
      * fraction when integral ({@code 2}), and a Decimal128 in its own scientific form ({@code 1.00000000000000E+20},
      * {@code 1.5000000000E-8}); Pure never spells an exponent and a Float always carries a fraction digit. So the text
-     * is bound once and read as a column of a lookup scope, and the portable spelling ({@link FloatCanonText}) is
+     * is bound once and read as a column of a lookup scope, and the portable spelling (the Float canon's, deleted 2026-11-16 with SqlFn.FLOAT_CANON) is
      * written over it: a double gets Pure's whole Float spelling; a decimal (a HUGEINT cast, a {@code DECIMAL(38,18)}
      * cast, a Pure Decimal) only its exponent unfolded, and a HUGEINT, an integer, its digits alone.
      */
@@ -766,7 +776,7 @@ public final class MongoDb extends AnsiSqlRenderer {
      * {@link #numberText} over a value already bound to a variable, which {@code bound} writes, spelled ONCE in the
      * pipeline's own operators (the MariaDb precedent: a dialect whose double text is a long expression spells it its
      * own way): the text's sign, digits and exponent found by one {@code $regexFind} and bound, the point moved as text
-     * -- the portable spelling's three shapes ({@link FloatCanonText}: the point before the digits, inside them, or
+     * -- the portable spelling's three shapes (the deleted Float canon's: the point before the digits, inside them, or
      * past them) -- so a cast to text costs about a kilobyte wherever the lowering writes one (the MongoDB lane's first
      * run, 2026-10-17: the portable composition rendered to 17 KB per cast, and a print path that casts a value a
      * few hundred times ran the driver out of memory). A double (by its run-time type: a float literal is written as
@@ -816,9 +826,19 @@ public final class MongoDb extends AnsiSqlRenderer {
         w.append("}}");
     }
 
-    /** The format a date's text takes in a wire: a date alone, or Pure's date-time to the millisecond. */
-    private static String dateFormat(SqlExpr e) {
-        return temporal(e) == SqlType.Scalar.DATE ? "%Y-%m-%d" : "%Y-%m-%dT%H:%M:%S.%L+0000";
+    /** The format a date's text takes in a wire: a date alone, or a date-time's ({@link #dateTimeFormat}). */
+    private String dateFormat(SqlExpr e) {
+        return temporal(e) == SqlType.Scalar.DATE ? "%Y-%m-%d" : dateTimeFormat();
+    }
+
+    /** The {@code $dateToString} format of a date-time's text: lite's, ISO 8601 in UTC with six fraction digits and
+     *  {@code Z} (the user's ruling of 2026-11-10, register S312; MongoDB keeps milliseconds, so the last three of the
+     *  six are its zeros). (A spelling hook from phase D's D1.2, 2026-11-15, to 2026-11-26: the compatibility edge's
+     *  MongoDB overrode it with legend-pure's {@code +0000} text; that override went with the edition program's step
+     *  8 -- a date-time's text the program goes on computing with is lite's own on every database -- and with its
+     *  one overrider the hook.) */
+    private static String dateTimeFormat() {
+        return "%Y-%m-%dT%H:%M:%S.%L000Z";
     }
 
     /**
@@ -902,7 +922,7 @@ public final class MongoDb extends AnsiSqlRenderer {
                     + " {\"$cond\": [" + isObject + ", {\"$concat\": [\"\\\"\", " + escapedJsonString("\"$$this.k\"")
                     + ", \"\\\":\"]}, \"\"]}, {\"$let\": {\"vars\": {\"v\": {\"$cond\": [" + isObject
                     + ", \"$$this.v\", \"$$this\"]}}, \"in\": ");
-            jsonLevel(writer, "%Y-%m-%dT%H:%M:%S.%L+0000", depth - 1);
+            jsonLevel(writer, dateTimeFormat(), depth - 1);
             writer.append("}}]}}}, {\"$cond\": [" + isObject + ", \"}\", \"]\"]}]}");
         }
         writer.append("}, {\"case\": {\"$in\": [{\"$type\": \"$$v\"}, [\"double\", \"decimal\"]]}, \"then\": ");
@@ -984,6 +1004,17 @@ public final class MongoDb extends AnsiSqlRenderer {
         return arrayReduction(writer, rc.reducer(), nonNull, rc.extras());
     }
 
+    /** The "same values" instruction: its two-value form in order (step 6B, slice 1: two side values alone) is the
+     *  equality this pipeline wrote for two list values before the slice; its rows form, a verdict over two sides'
+     *  typed rows, is not a pipeline's to judge. */
+    private static SqlWriter sameInOrderElseRefused(SqlWriter writer, SqlExpr.Call c) {
+        if (c.fn() == SqlFn.SAME_IN_ORDER && c.args().size() == 2) {
+            return MongoJson.guardedOp(writer, "$eq", c.args());
+        }
+        throw new com.legend.sql.DialectCapability("a verdict over two sides' typed values (item 3's S4): MongoDB's"
+                + " pipeline judges no assert");
+    }
+
     /** {@code needle} in a collection value: null when the needle is null (SQL's answer); a list parameter is bound
      *  whole, as one array. */
     @Override
@@ -1013,6 +1044,8 @@ public final class MongoDb extends AnsiSqlRenderer {
         List<SqlExpr> a = c.args();
         // every function, each by name: MongoDB's operator, an emulation over its operators, or a refusal
         return switch (c.fn()) {
+            // census J20 (2026-11-18): the one numeric rule, this dialect's full match (AnsiSqlRenderer.isNumeric)
+            case IS_NUMERIC -> isNumeric(writer, c.args().get(0), parentPrec);
             // ---- logic: MongoDB's AND and OR read null as false, which is SQL's answer where a predicate decides;
             // NOT answers null for null (D7)
             case AND -> MongoJson.op(writer, "$and", a);
@@ -1026,6 +1059,7 @@ public final class MongoDb extends AnsiSqlRenderer {
             case GREATER -> MongoJson.guardedOp(writer, "$gt", a);
             case GREATER_EQUAL -> MongoJson.guardedOp(writer, "$gte", a);
             case IS_DISTINCT_FROM, NULL_SAFE_NOT_EQUAL -> MongoJson.op(writer, "$ne", a);
+            case SAME_IN_ORDER, SAME_IN_ANY_ORDER -> sameInOrderElseRefused(writer, c);
             case NULL_SAFE_EQUAL -> MongoJson.op(writer, "$eq", a);
             case XOR -> MongoJson.guardedOp(writer, "$ne", a);
             // ---- arithmetic: MongoDB's operators answer null for a null operand already
@@ -1048,7 +1082,9 @@ public final class MongoDb extends AnsiSqlRenderer {
             case IN -> inList(writer, a);
             case COALESCE -> coalesce(writer, a);
             // ---- numbers
-            case PARSE_INT -> MongoJson.op1(writer, "$toLong", a.get(0));
+            case PARSE_INT -> guardedParse(writer, a.get(0), "^[+-]?[0-9]+$", "{\"$toLong\": " + G0 + "}",
+                    com.legend.sql.RaiseKind.TEXT_NOT_INTEGER);
+            case CAST_INT, CAST_FLOAT -> rawCast(writer, c, parentPrec);
             case SQRT -> writer.append("{\"$sqrt\": ").piece(unfolded(a.get(0))).append("}");
             case CBRT -> cubeRoot(writer, a);
             case EXP -> MongoJson.op1(writer, "$exp", a.get(0));
@@ -1063,6 +1099,9 @@ public final class MongoDb extends AnsiSqlRenderer {
             case TAN -> MongoJson.op1(writer, "$tan", a.get(0));
             case ASIN -> domainGuarded(writer, "$asin", a);
             case ACOS -> domainGuarded(writer, "$acos", a);
+            // within the domain by the statement's own guard: the operator alone, over the unfolded operand (below)
+            case ASIN_IN_DOMAIN -> writer.append("{\"$asin\": ").piece(unfolded(a.get(0))).append("}");
+            case ACOS_IN_DOMAIN -> writer.append("{\"$acos\": ").piece(unfolded(a.get(0))).append("}");
             case ATAN -> MongoJson.op1(writer, "$atan", a.get(0));
             case ATAN2 -> MongoJson.op(writer, "$atan2", a);
             case SINH -> MongoJson.op1(writer, "$sinh", a.get(0));
@@ -1073,9 +1112,10 @@ public final class MongoDb extends AnsiSqlRenderer {
             case DEGREES -> MongoJson.op1(writer, "$radiansToDegrees", a.get(0));
             case CEILING -> longOf(writer, "$ceil", a);
             case FLOOR -> longOf(writer, "$floor", a);
-            case FLOOR_RAW -> MongoJson.op1(writer, "$floor", a.get(0));
             case ROUND -> roundHalfEven(writer, a);
             case ROUND_HALF_UP -> roundHalfUp(writer, a);
+            case ROUND_RAW, DECIMAL_RAW -> throw new DialectCapability("the database's own function as given ("
+                    + c.fn() + "): MongoDB has no SQL function of its own to answer as");
             case SIGN -> sign(writer, a);
             case GREATEST -> MongoJson.op(writer, "$max", a);
             case LEAST -> MongoJson.op(writer, "$min", a);
@@ -1085,10 +1125,18 @@ public final class MongoDb extends AnsiSqlRenderer {
             // ---- strings (a string operator over null errors or answers "", so each is null-guarded)
             case CONCAT -> concatSkippingNull(writer, a);
             case CONCAT_JOIN -> MongoJson.op(writer, "$concat", a);
+            // the product's join of a row's cells: no separator-join operator, so D1.3's form (Phase 3)
+            case CONCAT_WS -> writer.expr(CellTexts.eachAfterSeparator(a.get(0), a.subList(1, a.size())), parentPrec);
             case LENGTH -> length(writer, a);
             case UPPER -> MongoJson.guardedOp(writer, "$toUpper", a);
             case LOWER -> MongoJson.guardedOp(writer, "$toLower", a);
             case SUBSTRING -> substring(writer, a);
+            // the database's own SUBSTRING over the arguments as given (A3, the compat owner's ruling, 2026-11-19 ~21:12):
+            // MongoDB has none -- substring above is lite's $substrCP translation, whose start the pipeline clamps -- so
+            // writing it here would answer lite's reading under the "as given" name (AGENTS.md invariants 3 and 4)
+            case SUBSTRING_AS_GIVEN -> throw new DialectCapability("the database's own SUBSTRING over the arguments as"
+                    + " given reached MongoDb, which has no SUBSTRING of its own: its $substrCP form is lite's"
+                    + " translation, its start clamped");
             case STRPOS -> MongoJson.guarded(writer, a, MongoJson.text("{\"$add\": [{\"$indexOfCP\": [" + G0 + ", "
                     + G1 + "]}, 1]}"));
             case STARTS_WITH -> MongoJson.guarded(writer, a, MongoJson.text("{\"$eq\": [{\"$indexOfCP\": [" + G0
@@ -1230,8 +1278,12 @@ public final class MongoDb extends AnsiSqlRenderer {
                     + " no JSON text operator");
             case DECIMAL_TO_TEXT -> writer.expr(varcharCast(c.args().get(0)), parentPrec);
             case BOOL_TO_TEXT -> MongoJson.op1(writer, "$toString", a.get(0));
-            case FLOAT_CANON -> floatCanonByText(writer, a, parentPrec);
-            case FLOAT_PRINT -> floatPrintByText(writer, c, parentPrec);
+            case FLOAT_TO_TEXT -> floatToText(writer, a.get(0));
+            // a Float's full-precision text: the pipeline's own $toString (1e+20, 2: numberText's javadoc), never
+            // laid out
+            case FLOAT_FULL_TEXT -> MongoJson.op1(writer, "$toString", a.get(0));
+            case DATETIME_TO_TEXT, DATETIME_CANON_TEXT, CELL_TEXT ->
+                    throw expandedFirst(c);
             // ---- raising
             case ERROR -> raise(writer, a);
         };
@@ -1247,7 +1299,8 @@ public final class MongoDb extends AnsiSqlRenderer {
     }
 
     /** A literal operand of an operator that raises on its value (a modulus by zero, the root of a negative, a range
-     *  of step zero) read through the row ({@link #UNFOLDED}, its length 0 added): the server's optimizer folds a
+     *  of step zero, an arc cosine or sine outside its domain: 2026-11-26, the lanes on batch A, "cannot apply $acos
+     *  to 2") read through the row ({@link #UNFOLDED}, its length 0 added): the server's optimizer folds a
      *  constant operator and raises while it plans, before the CASE that guards it runs (measured 8.0: "Failed to
      *  optimize pipeline :: caused by :: can't $mod by zero", where the guard's own message was due; 2026-10-20, the
      *  parity phase). Any other operand as it is. */
@@ -1569,7 +1622,7 @@ public final class MongoDb extends AnsiSqlRenderer {
                 + " {\"branches\": [{\"case\": {\"$eq\": [\"$$g0\", null]}, \"then\": \"\"},"
                 + " {\"case\": {\"$eq\": [{\"$type\": \"$$g0\"}, \"string\"]}, \"then\": \"$$g0\"},"
                 + " {\"case\": {\"$eq\": [{\"$type\": \"$$g0\"}, \"date\"]}, \"then\": {\"$dateToString\":"
-                + " {\"date\": \"$$g0\", \"format\": \"%Y-%m-%dT%H:%M:%S.%L+0000\"}}},"
+                + " {\"date\": \"$$g0\", \"format\": \"" + dateTimeFormat() + "\"}}},"
                 + " {\"case\": {\"$in\": [{\"$type\": \"$$g0\"}, [\"double\", \"decimal\"]]}, \"then\": ");
         numberTextOf(writer, MongoJson.var("g0"), false);
         writer.append("}], \"default\": {\"$toString\": \"$$g0\"}}}}}");
@@ -2145,6 +2198,18 @@ public final class MongoDb extends AnsiSqlRenderer {
                 .append("]}, \"to\": \"int\"}}");
     }
 
+    /**
+     * A parse guarded by legend-pure's grammar (Phase 8, the user's error design of 2026-11-16: every refusal is
+     * lite's kind by name): the text bound once as {@code $$g0} (null for null), {@code conversion} over it when
+     * {@code grammar} matches, else the raise of {@code kind} carrying the text.
+     */
+    private SqlWriter guardedParse(SqlWriter writer, SqlExpr text, String grammar, String conversion,
+            com.legend.sql.RaiseKind kind) {
+        return MongoJson.guarded(writer, List.of(text), w -> w.append("{\"$cond\": [{\"$regexMatch\": {\"input\": "
+                + G0 + ", \"regex\": " + MongoJson.string(grammar) + "}}, " + conversion + ", ")
+                .expr(SqlExpr.Call.of(SqlFn.ERROR, new SqlExpr.RaiseText(kind, List.of(text))), 0).append("]}"));
+    }
+
     /** An empty text that depends on the row ({@code $$ROOT}'s type, cut to nothing): concatenated into a raise so
      *  the server's optimizer cannot fold the conversion of a constant message and raise before any row is read
      *  (measured 8.0: a constant conversion in a branch not taken fails the pipeline's optimization). */
@@ -2516,6 +2581,12 @@ public final class MongoDb extends AnsiSqlRenderer {
         return inlineRows(payload);
     }
 
+    /** {@inheritDoc} 3: a BSON date keeps milliseconds (ruling 7, 2026-12-05). */
+    @Override
+    public int finestTimestampDigits() {
+        return 3;
+    }
+
     /** {@inheritDoc} 3: a BSON date keeps milliseconds (S181, A7, 2026-11-10). */
     @Override
     public int timestampColumnDigits() {
@@ -2700,7 +2771,8 @@ public final class MongoDb extends AnsiSqlRenderer {
                 case BIGINT, INTEGER, SMALLINT, TINYINT -> "long";
                 case FLOAT, DOUBLE, REAL -> "double";
                 case BIT -> "bool";
-                case TIMESTAMP, DATE -> "date";
+                // the finest (ruling 7): its date, milliseconds
+                case TIMESTAMP, DATE, TIMESTAMP_FINEST -> "date";
                 // main's column kinds of 2026-10-17 (the Cypher line's temporal legs): a BSON date keeps milliseconds
                 // and no time of day apart from a day
                 case TIME -> throw new DialectCapability("a TIME column: MongoDB has no time-of-day type");
@@ -2851,5 +2923,45 @@ public final class MongoDb extends AnsiSqlRenderer {
     @Override
     public @com.legend.base.Nullable Integer resultColumnLimit() {
         return null;
+    }
+
+    /** {@inheritDoc} The value as a Decimal128 rounded to six places, whose text MongoDB writes plain with its six
+     *  decimals, then its trailing zeros trimmed ({@code $rtrim}), a whole value keeping one ({@code 2.0}): a double's
+     *  own {@code $toString} writes an exponent ({@code 1e+20}, measured on the embedded MongoDB 2026-11-15). */
+    @Override
+    @SpellingArm
+    protected SqlWriter floatToText(SqlWriter writer, SqlExpr x) {
+        // the value rounded to six decimals as a Decimal128, its text. Below 1e34, plain digits: a text with a point is
+        // trimmed of its trailing zeros and then the point, and a text that is then an integer ends '.0', a whole value
+        // keeping one fraction digit (S311 amended, the user's rulings of 2026-11-19 ~18:05 and 2026-11-23, "2.0");
+        // NaN and the infinities keep their names (the independent audit of 2026-11-24: an unconditional '.0' printed
+        // NaN.0). Decimal128 holds 34 digits, so from 1e28 the rounding keeps fewer than six fraction digits and at
+        // 1e33 none: a text without a point is never trimmed (measured 2026-11-24: the trim had eaten 1e33's zeros,
+        // printing 1). From 1e34 the text is d.dddE+n, so the digits are spelled out -- the mantissa's digits, then n
+        // less its fraction's length of zeros -- never trimmed, then '.0', every such value being whole (measured
+        // 2026-11-15, the probe: the trim ate the exponent's zeros, 1e300 printed 1.000...E+3; round 54's question)
+        writer.append("{\"$let\": {\"vars\": {\"s\": {\"$toString\": {\"$round\": [");
+        MongoJson.op1(writer, "$toDecimal", x);
+        return writer.append(", 6]}}}, \"in\": {\"$let\": {\"vars\": {\"e\": {\"$indexOfCP\": [\"$$s\", \"E\"]}},"
+                + " \"in\": {\"$cond\": [{\"$lt\": [\"$$e\", 0]},"
+                + " {\"$let\": {\"vars\": {\"t\": {\"$cond\": [{\"$lt\": [{\"$indexOfCP\": [\"$$s\", \".\"]}, 0]}, \"$$s\","
+                + " {\"$rtrim\": {\"input\": {\"$rtrim\": {\"input\": {\"$replaceAll\": {\"input\": \"$$s\","
+                + " \"find\": \"-0.000000\", \"replacement\": \"0.000000\"}}, \"chars\": \"0\"}}, \"chars\": \".\"}}]}},"
+                + " \"in\": {\"$concat\": [\"$$t\", {\"$cond\": [{\"$regexMatch\": {\"input\": \"$$t\","
+                + " \"regex\": \"^-?[0-9]+$\"}}, \".0\", \"\"]}]}}},"
+                + " {\"$let\": {\"vars\": {\"m\": {\"$substrCP\": [\"$$s\", 0, \"$$e\"]},"
+                + " \"n\": {\"$toInt\": {\"$substrCP\": [\"$$s\", {\"$add\": [\"$$e\", 2]}, 8]}}},"
+                + " \"in\": {\"$let\": {\"vars\": {\"p\": {\"$indexOfCP\": [\"$$m\", \".\"]}},"
+                + " \"in\": {\"$concat\": [{\"$replaceAll\": {\"input\": \"$$m\", \"find\": \".\", \"replacement\": \"\"}},"
+                + " {\"$reduce\": {\"input\": {\"$range\": [0, {\"$subtract\": [\"$$n\", {\"$cond\": [{\"$lt\": [\"$$p\", 0]},"
+                + " 0, {\"$subtract\": [{\"$subtract\": [{\"$strLenCP\": \"$$m\"}, \"$$p\"]}, 1]}]}]}]},"
+                + " \"initialValue\": \"\", \"in\": {\"$concat\": [\"$$value\", \"0\"]}}}, \".0\"]}}}}}]}}}}}");
+    }
+
+    /** A value's text as the database writes it ({@link SqlExpr.Reason#DATABASE_TEXT}): legend-engine's door's, which
+     *  has no MongoDB; refused by name. */
+    private static SqlWriter refuseDatabaseText(SqlExpr.Cast c) {
+        throw new UnsupportedOperationException("MongoDB writes no value's text as the database writes it (a cast of"
+                + " legend-engine's door, which has no MongoDB): " + c.target());
     }
 }

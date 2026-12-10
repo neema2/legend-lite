@@ -11,7 +11,6 @@ import org.finos.legend.pure.m3.pct.reports.config.PCTReportConfiguration;
 import org.finos.legend.pure.m3.pct.reports.config.exclusion.ExclusionSpecification;
 import org.finos.legend.pure.m3.pct.reports.model.Adapter;
 import org.finos.legend.pure.m3.pct.shared.model.ReportScope;
-import org.finos.legend.pure.runtime.java.interpreted.testHelper.PureTestBuilderInterpreted;
 import static org.finos.legend.engine.test.shared.framework.PureTestHelperFramework.wrapSuite;
 
 /**
@@ -44,7 +43,7 @@ public class Test_LegendLite_SQLite_RelationFunctions_PCT extends PCTReportConfi
     public static Test suite() {
         return PctCensusGate.wrap("Relation", wrapSuite(
                 () -> true,
-                () -> PureTestBuilderInterpreted.buildPCTTestSuite(reportScope, expectedFailures, adapter),
+                () -> WholeFailures.buildPCTTestSuite(reportScope, expectedFailures, adapter),
                 () -> false,
                 Lists.mutable.empty()));
     }

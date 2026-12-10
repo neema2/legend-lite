@@ -9,7 +9,7 @@ import com.legend.model.FunctionDefinition;
 import com.legend.model.NativeFunctionDefinition;
 import com.legend.model.PackageableElement;
 import com.legend.model.SignatureMangle;
-import com.legend.parser.Dialect;
+import com.legend.parser.GrammarLevel;
 import com.legend.door.ModelFromText;
 import org.junit.jupiter.api.Test;
 
@@ -82,7 +82,7 @@ class CatalogUpstreamDiffTest {
                 List<PackageableElement> elements;
                 try {
                     elements = ModelFromText.parse(Files.readString(f, StandardCharsets.UTF_8),
-                            Dialect.LEGEND_PLATFORM).elements();
+                            GrammarLevel.LEGEND_PLATFORM).elements();
                 } catch (RuntimeException e) {
                     unreadable.add(root.relativize(f) + "\t" + SpecBodyCensusTest.first(e.getMessage()));
                     continue;
@@ -226,11 +226,120 @@ class CatalogUpstreamDiffTest {
      *  overload, a row's values in several columns as one list without its empty cells, so the timeseries library's
      *  someValued is one function where it was twelve overloads (an answer's 12-column cap); upstream's ColSpecArray is
      *  names alone and no function of either pinned tree takes a row and one (checked per name 2026-11-02), and a list
-     *  literal of [0..1] elements, [$r.a, $r.b], is refused there. 71 on 2026-11-14 (main's #77-#98 merged into the
-     *  Deephaven branch, measured): the branch's meta::legend::lite::ema (register S400, 2026-10-25), an exponential
-     *  moving average over an ordered window -- upstream has none, a window's average over a frame its only moving
-     *  average. */
-    private static final int NOT_UPSTREAM_MAX = 71;
+     *  literal of [0..1] elements, [$r.a, $r.b], is refused there. 72 on 2026-11-16 (the first full CI on D's stage, the
+     *  user's word: "You can bump up the number for the 2 new functions now that we know they are needed"): two
+     *  lite-INTERNAL natives (Pure.INTERNAL_DESUGAR), meta::legend::lite::cellText (D1.3: a TDS cell's text, absent where
+     *  the cell is empty; permanent: the in-query join skips it, S316) and meta::legend::lite::typeRaise (W5: the
+     *  resolver's run-time type dispatch raising its kind; permanent: Pure has no typed raise). 73 on 2026-11-18 (PR
+     *  #118 fix round: N2, the in-body assert's default message chosen by the plan's style at lowering; the user's word
+     *  "Okay", the same function the user's "raise it" let into Pure.INTERNAL_DESUGAR): meta::legend::lite::
+     *  assertFailedText, lite-INTERNAL -- the product's sentence, the compatibility edge's legend-pure "Assert failed". */
+    // 73 -> 76 (2026-11-19, A3 of the compatibility program, piece 1; the user's word in the translator session, "Yes to
+    // phases 1 guard move", and in the compat owner's session, "Okay approved", ~20:50): meta::legend::lite::sqlSubstring
+    // (2 overloads) and sqlPosition (1), SQL's SUBSTRING and POSITION by name for the islands and the ###Relational
+    // dynaFunctions -- upstream declares neither
+    // 76 -> 78 (2026-11-19, A3, the user's word ~22:20 "Yes to all three" to the guard moves for the engine opt-in,
+    // relayed by the compat owner): meta::legend::lite::substringAsGiven's two overloads, lite-INTERNAL and the
+    // compiler's own -- the database's own SUBSTRING over the arguments as given, which the legend-engine door's engine
+    // rewrite alone writes; upstream declares no such function
+    // 78 -> 80 (2026-11-20, A3, the user's word ~07:45 "Okay 1", relayed by the compat owner): meta::legend::lite::
+    // substrAsGiven's two overloads, lite-INTERNAL and the compiler's own -- the database's own SUBSTRING over Pure's
+    // indexes corrected as legend-engine's processSubstr corrects them, which the legend-engine door's engine rewrite
+    // alone writes, for substr and the corrected substring; upstream declares no such function
+    // 80 -> 80 (2026-11-23, item 3's S6; the user's Q-C = C1 and Q-S6): meta::legend::lite::assertFailedText replaced one
+    // for one by meta::legend::lite::assertRaise(kind), lite-INTERNAL and the compiler's own -- an in-body guard's raise
+    // of its assert kind where its caller gives no message; upstream declares no such function
+    // 80 -> 76 (2026-11-26, the edition program's step 5): substringAsGiven's and substrAsGiven's four overloads are
+    // gone from the catalog -- rules the legend-engine door's table names (lowering.NamedRule), no natives
+    // 76 -> 77 (2026-11-27, the edition program's step 6; the user's word that day on the question "should we be strict
+    // with 2 table equals and have a separate operator or function for multiset compare?": "Yeah or ~= if want to be
+    // cute, or setCompare()"): meta::legend::lite::hasSameElements, user-facing (Pure.LITE_SURFACE) -- two lists' elements
+    // or two tables' rows the same in any order, the comparison assertSameElements is judged by, as a value; upstream has
+    // the assert alone (docs/SEMANTICS_REGISTER.md S430). The pin's move confirmed by the user the same day ("Two pins
+    // fine"); named hasSameElements on their word ("Should it be hasSameElements?")
+    // 77 -> 92 (2026-11-28, step 6B's slice 7; the user's words that day, in the slice's plan,
+    // docs/records/edition-homework/step-6b/slice-7-PLAN-2026-11-28.md 10.1: "Yes to carrier", "As many functions as
+    // needed to make it correct and exact is fine", "Catalog pins are fine"): the compatibility doors' comparisons,
+    // fifteen overloads under eleven names of meta::legend::lite (equalAsWritten, equalAsWrittenInPlace, eqAsWritten,
+    // containsAsWritten 2, inAsWritten 2, indexOfAsWritten, removeDuplicatesAsWritten 3, and the four orderings typed
+    // Any), lite-INTERNAL and the compiler's own -- a comparison in legend-pure's or legend-engine's code is a function
+    // of its own that the type-checker calls, where the lowering asked the door at each comparison; upstream has the
+    // meaning (it is upstream's own equal and ordering) and no such name
+    // 92 -> 96 the same day (the plan's sections 11.2 and 12.1; the user's word in the research session, "Four more
+    // functions to be exact for sure"): legend-engine's own memberships, containsAsWrittenInPlace and
+    // inAsWrittenInPlace, two overloads each -- defined by legend-engine's equality, which a membership written out
+    // as an EXISTS over a table must compare by
+    // 96 -> 100 the same day (the user's ruling in the research's closing note: "Yes to the door functions this
+    // needs: 19, plus tdsContains's"): tdsContainsAsWritten and tdsContainsAsWrittenInPlace, two overloads each --
+    // the equality the store resolver derives from a program's tdsContains is the function's own
+    // 100 -> 102 the same day (the second independent audit of the slice, H-B: the same hole in a fourth place):
+    // inRelationAsWritten and inRelationAsWrittenInPlace, one overload each -- relation::in is written out as an
+    // EXISTS by the same code. On the user's general words above ("As many functions as needed to make it correct and
+    // exact is fine", "Catalog pins are fine"); past the count their closing note names, so FLAGGED in the slice's
+    // report for their confirmation
+    // 102 -> 106 (2026-11-29, the edition program's step 8, "the print rule"; the user's word that day, on being
+    // told the four functions raise this count and asked "four markers or two": "Ah okay new functions make sense
+    // yes"): the compatibility doors' print markers, one overload each under four names of meta::legend::lite
+    // (printedText, printedLines, printedInteger, printedBoolean), lite-INTERNAL and the compiler's own
+    // (Pure.DOORS_PRINTS, NativeFn.DoorsPrint) -- where a door takes a print off an assert's side it leaves the
+    // print's operand under one of them, typed as what the side answers, so the test planner plans the operand as
+    // any side and the run's edge prints its typed rows; never lowered. Upstream has the prints (toString, toCSV)
+    // and no such name
+    // 106 -> 102 (2026-11-30, the edition program's step 8, part A, a shrink: the four markers are deleted -- a print a
+    // door takes off a side is a node of the typed tree, compiler.spec.typed.TypedPrinted, its record the edge's,
+    // which the user ruled the right fix for the text note the markers carried: "Have to fix this properly in A")
+    // 102 -> 103 (2026-11-30, the edition program's step 8, part B's B6; the user, 2026-11-29: "can we use our rewrite
+    // door mechanism to match pure and engine and lite all faithfully at the doors", ruled as one function per
+    // meaning through the doors): meta::legend::lite::sqlTrim, SQL's TRIM by name (the spaces), lite-INTERNAL, which
+    // the #SQL and #IQ islands write so that Pure's trim takes Pure's meaning -- as sqlSubstring and sqlPosition.
+    // Upstream has the meaning (the SQL language's trim) and no such name
+    // 103 -> 116 (2026-12-02, the one-edition proof; landed with L3, an approved kind under item 22 (3) of the plan of record): the
+    // editions' functions, lite-INTERNAL, which the type-checker writes for an edition's meaning and the planner
+    // settles (substring, divide, cast, trim and parseDecimal "as the database", the plain functions they settle into,
+    // and sortKeepingTies) -- Pure.EDITIONS_FUNCTIONS. Upstream has the meanings and no such names
+    // 116 -> 113 (2026-12-02, the user's ruling "Agree with fixing parseDecimal in engine mode using option A"): the
+    // three parseDecimal functions deleted (parseDecimalAsTheDatabase, parseDecimalOfTheDatabase,
+    // parseDecimalAsDecimal52); parseDecimal is Pure's exact parse in every edition, register S365
+    // 113 -> 179 (2026-12-03, L4 of the one-edition program, an approved kind under item 22 (3) of the plan of record):
+    // the editions' functions, lite-INTERNAL, for the rows of the doors' tables L4 deleted (EditionTable, NamedRule,
+    // EngineTable, PureTable) -- legend-engine's database meanings, "as the database" where the type-checker writes them
+    // and "of the database" where the planner settles them (dateDiff, round, substr, splitPart, the casts and texts of a
+    // Float, a date-time and a Decimal, the parses, acos/asin/sqrt, rem, quotient, range, slice, toOne, indexOf, the bit
+    // shifts, isNumeric); the extremes that keep a tie's own element (maxKeepingTies, minAsAFold, minAsASort,
+    // greatestKeepingTies, leastKeepingTies) and max and min of two as the database's CASE; legend-engine's equality
+    // under LEGACY_SQL_NULL_UNSAFE_EQUALS (equalOfTheDatabase, the planner's, with the flags); the texts that write an
+    // empty value (cellTextWritingEmpty, makeStringWritingEmpty); parseJsonLeniently; and the two facts of a written
+    // text (textHasNoCasedLetter, textIsPlainDecimal): 66 overloads, Pure.EDITIONS_FUNCTIONS. Upstream has the meanings
+    // and no such names
+    // 179 -> 181 (2026-12-03, C10 and C11 of the one-edition program, 0784e1c; the user's rulings "Okay let's do it",
+    // 2026-12-03, to the change, and "Okay", 2026-12-04, to this ceiling, piece 1's batch 2, B9): two texts legend-pure's
+    // edition, and legend-engine's outside a store query, write for a written DateTime --
+    // meta::legend::lite::dateTimeTextAsPure(DateTime[1]):String[1] in place of toString, and
+    // meta::legend::lite::formatAsPure(String[1], Any[*]):String[1] in place of format (a written DateTime in a %s or
+    // bare %t slot). Both lite-INTERNAL, Pure.EDITIONS_FUNCTIONS and Pure.WRITTEN_IN_PLACE_OF_A_CALL: written by the
+    // type-checker alone, in place of the call the code wrote, for an edition's meaning. Upstream has the meaning
+    // (legend-pure's printing of a DateTime) and no such names
+    // 181 -> 182 (2026-12-05, the honest-verdicts build's part 2, M1; the user's ruling of that day, "Yes on the new
+    // function", docs/records/honest-verdicts-2026-12-05/RULINGS.md on claude/c07-wip-z7trsb, 792e84a9):
+    // meta::legend::lite::castAsDeclared's String target, its own overload (lite-INTERNAL, the normalizer's), so an
+    // edition's row can name it -- a real cast to the declared String in lite's and legend-pure's editions, the wire
+    // cast in legend-engine's; upstream declares no such function. Its one-argument form (value) where the question was
+    // worded (value, type:String[1]): the user's ruling of 2026-12-05, "Yes on cast if it's the same idea we agreed
+    // earlier", RULINGS.md item 8 (9fc5e836), beside item 1
+    // 182 -> 183 (2026-12-05, the honest-verdicts build's confirming audit, S4; the user's ruling "Yes to both +1s",
+    // RULINGS.md item 17): meta::legend::lite::typeAsDeclared's String target, its own overload (lite-INTERNAL, the
+    // normalizer's), so an edition's row can name it -- a String property read through a JOIN from a column of another
+    // kind: the cast to the text in lite's and legend-pure's editions, the bare read in legend-engine's; upstream
+    // declares no such function
+    // 183 -> 186 (2026-12-06, the setup-SQL build (2B), the user's ruling "1 accept 2 accept 3 accept 4 accept", item 25
+    // of RULINGS.md (docs/records/honest-verdicts-2026-12-05/, on claude/c07-wip-z7trsb at 6179dcb7)): the three
+    // overloads of meta::legend::lite::executeInDbAsTheDatabaseHolds, legend-engine's executeInDb as its edition rows
+    // name it (ruling 7, 2026-12-05) -- compiler-own, upstream declares no such function
+    // 186 -> 187 (2026-12-10, main 8348b1f9 merged into the Deephaven branch, measured): the branch's
+    // meta::legend::lite::ema (register: ema-moving-average, 2026-10-25, the user's trader screens), an exponential moving average over
+    // an ordered window -- upstream has none, a window's average over a frame its only moving average; there since
+    // 2026-11-14 under the branch's 71
+    private static final int NOT_UPSTREAM_MAX = 187;
     private static final int MISSING_MAX = 191;
     private static final int UNREADABLE_MAX = 16;
 

@@ -1,5 +1,5 @@
 // THE STRESS CORPUS ON DEEPHAVEN, SENT (//datacube:deephaven_corpus_test; docs/DEEPHAVEN_TRADER_DEMOS_2026_10_24.md,
-// task 15): each corpus test's plan -- planned by //core:stress_deephaven on a Deephaven runtime -- sent to the pinned
+// task 15): each corpus test's plan -- planned by //compatibility/test-runner:stress_deephaven on a Deephaven runtime -- sent to the pinned
 // Deephaven holding the corpus's tables (test/deephaven/corpus/corpus.groovy), as DataCube's engine sends a plan (its
 // session, the planner's own requests), and its rows read back as the engine reads them (an Arrow stream, each column
 // by the plan's place and type). Each answer, or the server's refusal, is posted to the driver (corpus.mjs), which hands

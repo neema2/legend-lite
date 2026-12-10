@@ -1,0 +1,90 @@
+// Copyright 2026 Legend Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package com.legend.setup;
+
+import com.legend.Compiler;
+import com.legend.compiler.element.ModelContext;
+import com.legend.database.Databases;
+import com.legend.executionplan.DataRef;
+import com.legend.executionplan.ExecutionPlan;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * A seed's load steps (docs/DATA_DELIVERY_DESIGN_2026_11_10.md section 1.1, A2): a table's rows are ONE content blob of
+ * inserts, at most {@link RowLoad#ROWS_PER_INSERT} rows each. Each cell is its declared column's typed literal; a cell its
+ * type cannot take is refused at planning, naming the table, the column and the value. (The referee's copy of them,
+ * this test's other half until step 9's S7, 2026-11-30, is the test runner's: testplan.RefereeCopyTest.)
+ */
+class SeedRowsTest {
+
+    static final String MODEL = """
+            ###Relational
+            Database x::DB ( Table T (ID INTEGER PRIMARY KEY, NAME VARCHAR(20), ON_DAY DATE, OK BIT) Table U (ID INTEGER) )
+            ###Connection
+            RelationalDatabaseConnection x::Conn { store: x::DB; type: DuckDB; specification: LocalH2 { %s; }; auth: DefaultH2; }
+            ###Runtime
+            Runtime x::RT { mappings: [ ]; connections: [ x::DB: [ c: x::Conn ] ]; }
+            """;
+
+    static LoadSteps planned(String csv) {
+        ModelContext ctx = Compiler.compileModel(MODEL.formatted("testDataSetupCSV: '" + csv + "'"));
+        return CsvSeed.planned(CsvSeed.declaredSteps("x::RT", ctx, Databases.dialect(Databases.PLATFORM)),
+                Databases.dialect(Databases.PLATFORM));
+    }
+
+    @Test
+    void aTableOfManyRowsIsOneBlobStep_ofInsertsOfAtMostAThousandRows() {
+        StringBuilder csv = new StringBuilder("default\\nT\\nID,NAME,ON_DAY,OK\\n");
+        int rows = 2 * RowLoad.ROWS_PER_INSERT + 1;
+        for (int i = 1; i <= rows; i++) {
+            csv.append(i).append(",n").append(i).append(",2020-01-02,").append(i % 2 == 0).append("\\n");
+        }
+        csv.append("\\n-----\\ndefault\\nU\\nID\\n7\\n");
+        LoadSteps planned = planned(csv.toString());
+        List<ExecutionPlan.LoadStep> steps = planned.steps();
+        ExecutionPlan.LoadStep.Statements tBlob = (ExecutionPlan.LoadStep.Statements) steps.stream()
+                .filter(ExecutionPlan.LoadStep.Statements.class::isInstance).findFirst().orElseThrow();
+        List<String> inserts = DataRef.Statements.decode(planned.content().get(tBlob.ref().digest()));
+        assertEquals(3, inserts.size(), "2,001 rows, three inserts of at most 1,000");
+        assertTrue(inserts.get(0).contains("(1, 'n1', DATE '2020-01-02', FALSE)"), inserts.get(0));
+        // the step after the blob is U's DDL
+        assertInstanceOf(ExecutionPlan.LoadStep.Statement.class, steps.get(steps.indexOf(tBlob) + 1));
+    }
+
+    @Test
+    void aCellItsTypeCannotTakeIsRefusedNamingTheTableColumnAndValue() {
+        var refused = assertThrows(com.legend.error.DataError.class,
+                () -> planned("default\\nT\\nID,NAME,ON_DAY,OK\\nx1,a,2020-01-02,true\\n"));
+        assertEquals("the table T's column ID is INTEGER, and its data holds 'x1', which is not one",
+                refused.getMessage());
+    }
+
+    /** A date cell outside its ISO shape is text the DATABASE casts (the user's ruling, 2026-11-10): upstream quotes it
+     *  and its database parses it; Java parses nothing. */
+    @Test
+    void aDateOutsideItsIsoShapeIsTextTheDatabaseCasts() {
+        RowLoad load = new RowLoad(null, "U", com.legend.sql.NameQuoting.BARE, List.of("D"), java.util.Set.of(), 1,
+                List.of(List.of("2020-01-02"), List.of("2020-01-02 10:00:00")),
+                List.of(new com.legend.sql.SqlDdl.ColumnType.Plain(com.legend.sql.SqlDdl.ColumnType.Kind.DATE)));
+        String insert = load.statements(Databases.dialect(Databases.PLATFORM)).get(0);
+        assertTrue(insert.contains("DATE '2020-01-02'") && insert.contains("'2020-01-02 10:00:00'")
+                && insert.toUpperCase(java.util.Locale.ROOT).contains("CAST("), insert);
+    }
+
+    @Test
+    void aNumberThatIsNoIntegerInAnIntegerColumnIsItsDigits_whichTheDatabaseAssigns() {
+        RowLoad load = new RowLoad(null, "U", com.legend.sql.NameQuoting.BARE, List.of("ID"), java.util.Set.of(), 1,
+                List.of(List.of("1.0"), List.of("2.5")),
+                List.of(new com.legend.sql.SqlDdl.ColumnType.Plain(com.legend.sql.SqlDdl.ColumnType.Kind.INTEGER)));
+        assertEquals(List.of("INSERT INTO U (ID) VALUES (1), (2.5);"),
+                load.statements(Databases.dialect(Databases.PLATFORM)));
+    }
+}

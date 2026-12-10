@@ -219,27 +219,27 @@ s=sub1(s,'''            java.util.Map<String, String> tr = com.legend.lowering.S
                 env = env.withTableReplace(tr);''',p)
 s=sub1(s,'''            return underProducerPasses(producer, () -> rowsLegAndVerdict(
                     name, goldenF, ours, textEqual, oracle,
-                    com.legend.compiler.spec.VerdictQueries.fromWrapped(
+                    com.legend.compiler.spec.AssertConditions.fromWrapped(
                             let0.value(), mapping),
                     null, mapping.fullPath(), letCls, false,
                     lamPrefix, specs, envF, hook, lam));''','''            return underProducerPasses(producer, envF, env2 -> rowsLegAndVerdict(
                     name, goldenF, ours, textEqual, oracle,
-                    com.legend.compiler.spec.VerdictQueries.fromWrapped(
+                    com.legend.compiler.spec.AssertConditions.fromWrapped(
                             let0.value(), mapping),
                     null, mapping.fullPath(), letCls, false,
                     lamPrefix, specs, env2, hook, lam));''',p)
 s=sub1(s,'''        return underProducerPasses(producer, () -> rowsLegAndVerdict(
                 name, goldenF, ours, textEqual, oracle,
-                com.legend.compiler.spec.VerdictQueries.fromWrapped(
+                com.legend.compiler.spec.AssertConditions.fromWrapped(
                         query, mapping),
                 null, mapping.fullPath(), rootClassFqn(lam),
-                com.legend.compiler.spec.VerdictQueries.extentSubset(query), lamPrefix,
+                com.legend.compiler.spec.AssertConditions.extentSubset(query), lamPrefix,
                 specs, envF, hook, lam));''','''        return underProducerPasses(producer, envF, env2 -> rowsLegAndVerdict(
                 name, goldenF, ours, textEqual, oracle,
-                com.legend.compiler.spec.VerdictQueries.fromWrapped(
+                com.legend.compiler.spec.AssertConditions.fromWrapped(
                         query, mapping),
                 null, mapping.fullPath(), rootClassFqn(lam),
-                com.legend.compiler.spec.VerdictQueries.extentSubset(query), lamPrefix,
+                com.legend.compiler.spec.AssertConditions.extentSubset(query), lamPrefix,
                 specs, env2, hook, lam));''',p)
 s=sub1(s,'''     * must ours) — recorded on the boundary for the leg, restored after
      * (batch 81). */

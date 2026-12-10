@@ -1,11 +1,193 @@
 # The scripts CI's workflows source (.github/workflows): checked by shellcheck (//tools/guards:ci_scripts_test), as the
 # workflows' own embedded shell is by actionlint.
+load("@rules_python//python:py_library.bzl", "py_library")
+load("@rules_python//python:py_test.bzl", "py_test")
+load(":stage.bzl", "STAGE_PIECES")
 load("//tools/guards:defs.bzl", "guards_package")
 
 filegroup(
     name = "scripts",
-    srcs = ["lane-flags.sh"],
+    srcs = [
+        "bazel-retry.sh",
+        "lane-flags.sh",
+        "net-bytes.sh",
+        "repack.sh",
+    ],
     visibility = ["//tools/guards:__pkg__"],
+)
+
+# Bazel's downloader in CI: Maven Central, then Google's mirror of it (.bazelrc's `common:ci --downloader_config`)
+exports_files(["downloader.cfg"])
+
+# THE PR SHARD MAP'S GUARD (the CI clean sheet, 2026-12-07, phase 1): each lane of //gates:lanes, its tests as Bazel
+# sees them now, against tools/ci/shards.json (written by shards.py through repack.sh): every test in exactly one job
+# (a shard, or a whole lane's own job), and no job runs a test no lane holds. A lane added to //gates:lanes and not here
+# fails too (the total query). Repack: tools/ci/repack.sh.
+_LANES = [
+    "core",
+    "checks",
+    "corpus_duckdb",
+    "corpus_h2",
+    "pct_duckdb",
+    "pct_h2",
+    "pct_postgres",
+    "pct_channel_b",
+    "edge_net",
+    "parser_equivalence",
+    "stress",
+    "warehouse",
+    "datacube",
+    "ui",
+    "sdlc",
+]
+
+[genquery(
+    name = "lane_%s" % lane,
+    expression = "tests(//gates:%s)" % lane,
+    scope = ["//gates:%s" % lane],
+) for lane in _LANES]
+
+genquery(
+    name = "lanes_total",
+    expression = "tests(//gates:lanes)",
+    scope = ["//gates:lanes"],
+)
+
+# THE LATE TESTS, by the build job they wait for (tools/ci/stage.bzl): the lane tests that read one of the job's pieces
+[genquery(
+    name = "reads_%s" % job,
+    expression = "tests(//gates:lanes) intersect rdeps(tests(//gates:lanes), set(%s))" % " ".join(pieces),
+    scope = ["//gates:lanes"] + pieces,
+) for job, pieces in STAGE_PIECES.items()]
+
+# THE NIGHT'S EXTRA LANES (the nightly redesign, 2026-12-08, NIGHTLY-DESIGN.md §9.5): //gates:nightly_extra's suites,
+# against tools/ci/shards-linux-nightly.json, as the PR lanes are against shards.json
+_NIGHTLY_LANES = [
+    "nightly_corpora",
+    "nightly_pct",
+    "nightly_reports",
+    "nightly_scale",
+    "nightly_servers",
+]
+
+[genquery(
+    name = "nightly_lane_%s" % lane,
+    expression = "tests(//gates:%s)" % lane,
+    scope = ["//gates:%s" % lane],
+) for lane in _NIGHTLY_LANES]
+
+genquery(
+    name = "nightly_total",
+    expression = "tests(//gates:nightly_extra)",
+    scope = ["//gates:nightly_extra"],
+)
+
+[genquery(
+    name = "nightly_reads_%s" % job,
+    expression = "tests(//gates:nightly_extra) intersect rdeps(tests(//gates:nightly_extra), set(%s))" % " ".join(pieces),
+    scope = ["//gates:nightly_extra"] + pieces,
+) for job, pieces in STAGE_PIECES.items()]
+
+py_test(
+    name = "shards_test",
+    size = "small",
+    srcs = ["shards_test.py"],
+    args = ["$(rootpath :lanes_total)"] + ["%s=$(rootpath :lane_%s)" % (lane, lane) for lane in _LANES] +
+           ["reads:%s=$(rootpath :reads_%s)" % (job, job) for job in STAGE_PIECES] +
+           ["piece:%s=%s" % (job, ",".join(pieces)) for job, pieces in STAGE_PIECES.items()] +
+           ["nightly-$(rootpath :nightly_total)"] +
+           ["nightly-%s=$(rootpath :nightly_lane_%s)" % (lane, lane) for lane in _NIGHTLY_LANES] +
+           ["nightly-reads:%s=$(rootpath :nightly_reads_%s)" % (job, job) for job in STAGE_PIECES] +
+           ["nightly-piece:%s=%s" % (job, ",".join(pieces)) for job, pieces in STAGE_PIECES.items()],
+    data = [
+        "builds.json",
+        "shards.json",
+        ":lanes_total",
+    ] + glob(["shards-*.json"]) + [
+    ] + [":lane_%s" % lane for lane in _LANES] + [":reads_%s" % job for job in STAGE_PIECES] +
+           [":nightly_total"] + [":nightly_lane_%s" % lane for lane in _NIGHTLY_LANES] +
+           [":nightly_reads_%s" % job for job in STAGE_PIECES],
+    main = "shards_test.py",
+    deps = [":shards_lib"],
+)
+
+# THE LATE SHARDS' WAIT (the landing audit's SHOULD-FIX 4, 2026-12-08): whether a late shard may go, read by
+# gates-run.yml's "wait for the build stage" step each poll.
+py_test(
+    name = "stage_wait_test",
+    size = "small",
+    srcs = [
+        "stage_wait.py",
+        "stage_wait_test.py",
+    ],
+    imports = ["."],
+    main = "stage_wait_test.py",
+)
+
+# THE NIGHTLY'S DECISIONS (the simple nightly, 2026-12-09; docs/records/ci-clean-sheet-2026-12-07/NIGHTLY-SIMPLE.md):
+# the GitHub client, which runs are nights, each job's results read from Bazel's event log (bep.py, over the event logs
+# in testdata/bep/), the night's report, telling people, the re-run rule, Bazel's retry, the night's share of the
+# runners, and what a PR runs beyond Linux x86 (its labels alone)
+py_test(
+    name = "night_test",
+    size = "small",
+    srcs = [
+        "bep.py",
+        "gh.py",
+        "night_caps.py",
+        "night_report.py",
+        "night_tell.py",
+        "night_test.py",
+        "nights.py",
+        "pr_plan.py",
+        "rerun.py",
+    ],
+    data = [
+        "bazel-retry.sh",
+        "builds.json",
+        "shards.json",
+    ] + glob(["shards-*.json", "testdata/*.json", "testdata/bep/*.json"]),
+    imports = ["."],
+    main = "night_test.py",
+)
+
+py_library(
+    name = "shards_lib",
+    srcs = ["shards.py"],
+    imports = ["."],
+)
+
+# THE HEAVY GROUPS' GUARD (phase 1b): the nightly's groups of //gates:heavy are exactly its members, each in one group.
+_HEAVY_GROUPS = [
+    "nightly_servers",
+    "nightly_pct",
+    "nightly_corpora",
+    "nightly_reports",
+    "nightly_scale",
+    "cloud_databricks",
+    "cloud_bigquery",
+    "cloud_snowflake",
+    "cloud_snowflake_ts",
+    "heavy_dispatch",
+    # the known reds (CI where Bazel judges, 2026-12-10): gates/BUILD.bazel's suites of the tests known to fail, run
+    # report-only by the nightly; a group like the rest, so a known red is in no other group, and so in no gating job
+    "known_red",
+    "cloud_bigquery_known_red",
+]
+
+[genquery(
+    name = "group_%s" % g,
+    expression = "tests(//gates:%s)" % g,
+    scope = ["//gates:%s" % g],
+) for g in ["heavy"] + _HEAVY_GROUPS]
+
+py_test(
+    name = "heavy_groups_test",
+    size = "small",
+    srcs = ["heavy_groups_test.py"],
+    args = ["$(rootpath :group_heavy)"] + ["$(rootpath :group_%s)" % g for g in _HEAVY_GROUPS],
+    data = [":group_%s" % g for g in ["heavy"] + _HEAVY_GROUPS],
+    main = "heavy_groups_test.py",
 )
 
 guards_package()

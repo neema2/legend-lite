@@ -92,12 +92,27 @@ class OwnDialectCensusTest {
                     // the deployment program, 2026-11-15 (REVIEWED, found by the gate's parser_parity run): the planner
                     // tests' models over the declared extension LITE-DESIGN-lakehouse (OWN_CORPUS_DECISIONS §16) --
                     // ingests landing from topics and files, a Deployment and lite's own Kafka, Files and Simulated
-                    // connections (S407, S409, S410); IngestTopicsTest and DuckDbIngestPlansTest since B1 and C0, which
+                    // connections (deployment-element, drop-location-connection, simulated-source-connection); IngestTopicsTest and DuckDbIngestPlansTest since B1 and C0, which
                     // this lane had not run since
                     "DeploymentPlannerTest.java", "DuckDbIngestPlansTest.java", "IngestTopicsTest.java",
                     // overloads by a relation's column type, 2026-11-03 (REVIEWED, register S146, the user's 2a): a
                     // user function's id spelling its relation's columns, its fixture two such overloads
-                    "SignatureMangleTest.java");
+                    "SignatureMangleTest.java",
+                    // the equality rule over functions generic over relations, 2026-11-26 (REVIEWED, register S112, the
+                    // user's "Still A": only lite's dialect admits a user function's type parameters): each model
+                    // holds a function whose body is typed into its call, which is where a comparison across types
+                    // written in the query must keep the query's answer (B3 step 5a's review, M1: the first, on the
+                    // branch since 2026-11-25 and never declared, so both guards were red; the edition program's
+                    // step 2b and its audit: the other two)
+                    "CrossTypeComparisonsTest.java", "CrossTypeRuleTest.java", "PureComparisonsTest.java",
+                    // the one-edition proof, 2026-12-02 (proof only, not for landing; the user's standing word of
+                    // 2026-11-24, "parser bumps are always okay"): a library's code of another edition called from a
+                    // query, each model a function generic over relations, the S112 extension above
+                    "EditionMixingTest.java",
+                    // a comparison's provenance in a body typed into its call, 2026-12-10 (heavy failures A1's follow-up,
+                    // the S112 extension above; the user's standing word of 2026-11-24, "parser bumps are always okay"):
+                    // one model of functions generic over relations, kept apart from the file's other models
+                    "ComparisonProvenanceTest.java");
 
     /** F3.7 per-host accounting, both directions EXACT: membership alone
      *  gave a 3,483-line file unbounded excuse capacity (audit §7.5). A
@@ -118,6 +133,16 @@ class OwnDialectCensusTest {
                                        // hosts may carry extension rows too
                                        // — invariant 2 allows either set)
                     java.util.Map.entry("AdversarialParityTest.java", 1),
+                    // 0 -> 3 (2026-12-02, the one-edition proof, proof only, with the host's declaration above): its
+                    // three models of a library generic over relations (OwnCorpusConformanceTest's generics 14 -> 17)
+                    java.util.Map.entry("EditionMixingTest.java", 3),
+                    // 0 -> 1 (2026-12-10, heavy failures A1's follow-up, with the host's declaration above): its model of
+                    // functions generic over relations (OwnCorpusConformanceTest's generics 17 -> 18)
+                    java.util.Map.entry("ComparisonProvenanceTest.java", 1),
+                    // 0 -> 1 each (2026-11-26, REVIEWED, with the hosts' declaration above): one model apiece
+                    java.util.Map.entry("CrossTypeComparisonsTest.java", 1),
+                    java.util.Map.entry("CrossTypeRuleTest.java", 1),
+                    java.util.Map.entry("PureComparisonsTest.java", 1),
                     // 0 -> 1 (2026-09-08, REVIEWED, census batch 150): the
                     // unit-instance probe (cNeg: `-5 Mass~kilogram`) — the
                     // platform dialect now reads legend-pure's unit literal
@@ -169,7 +194,9 @@ class OwnDialectCensusTest {
                     // (2026-11-03, REVIEWED, docs/SEMANTICS_REGISTER.md S146, the user's 2a): aColumnsTypePicksTheOverload
                     // (test::pick<K> beside key:All, generics 10 -> 12 with SignatureMangleTest's) and
                     // aColumnSpecificationsColumnTypePicksTheOverload (ColSpec<(?:All)⊆T>, signatures 24 -> 25)
-                    java.util.Map.entry("UserFunctionIntegrationTest.java", 19),
+                    // 19 -> 20 (2026-11-27, the edition program's step 6): comparesTheCallersColumns
+                    // (test::sameCols<T,A,B>, signatures 26 -> 27)
+                    java.util.Map.entry("UserFunctionIntegrationTest.java", 20),
                     // D4 variance pins: the contravariance spec REQUIRES
                     // function-typed parameter signatures
                     // (Function<{Number[1]->String[1]}>) — pure-dialect

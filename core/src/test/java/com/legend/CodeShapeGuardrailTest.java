@@ -50,16 +50,24 @@ class CodeShapeGuardrailTest {
      * memo cache. Everything else must be final or become part of an
      * explicit frame object. */
     private static final Set<String> MUTABLE_FIELD_ALLOWLIST = Set.of(
+            // 2026-11-25 (B3 step 5, the one equality), renamed 2026-11-26 with the edition program's step 2b (until
+            // then the boolean Typer.marking): whose code the typer is typing, as the door's comparison setting reads
+            // it -- the query a door receives (SpecCompiler.typeQueryBodyMarked), a body the query reaches, or code the
+            // setting never reads (an island) -- set and restored around each by Typer.comparing, one instance per
+            // query's typing
+            "Typer.compared",
+            // 2026-11-27 (the edition program's step 6; the user's ruling "the split with compile error when we know"):
+            // the function whose body is being typed, set and restored with Typer.compared by the same Typer.comparing,
+            // so a comparison kept for its call can name the function in its refusal
+            "Typer.comparedIn",
+            // 2026-12-02 (P4 of the one-edition proof, mixed editions): the edition of the code being typed now and its
+            // comparison setting, set and restored around each function body by Typer.inEdition (a body is its own
+            // package's edition), one instance per query's typing, as Typer.compared
+            "Typer.edition", "Typer.crossTypes",
             // 2026-11-11 (B4, the audit's finding 2): one program's decision of its model's registration on the
             // process's catalog, a latch set once by the program's planning (ProgramState.registerOnTheCatalog), and the
             // load it decided, placed ahead of every step that reads the catalog -- one instance per program pass
             "ProgramState.catalogRegistered", "ProgramState.registration",
-            // (2026-11-11, the JSON pass: "DataSources.home", the one body's data: tables' home database, left with the
-            // tables themselves -- a payload is its statement's own, bound or inline, and the rewrite holds no state)
-            // 2026-11-09 (the user's question "why do we have any callbacks?"): the service test's answer is a receiver
-            // told the answer's shape before its columns (Output.Rows), where the run called a factory of the runner's
-            // until then; it holds the writer it made for that shape, set once, read by each row after
-            "ServiceTestRunner.writer",
             // 2026-11-01, the test-is-the-product plan's M5 audit: until then a field whose TYPE carried an annotation
             // (@Nullable, Outer.@Nullable Inner, Object @Nullable []) was outside this scan; the scan learned them and
             // found these, each listed with what it is. LAZY, set once from the instance's own inputs and read back
@@ -87,68 +95,21 @@ class CodeShapeGuardrailTest {
             // 2026-11-10, the A checkpoint's tenets audit (2): the session's checked target's connector, learned at
             // check as the driver's decoding is, whose facts (a transaction taken, an error aborting it) a run acts on
             "JdbcStatements.declared",
-            // 2026-11-10, the tenets audit (8): the referee's copy of a seed, written when an edge first asks, once
-            "CsvSeed.made",
-            "PureTestRunner.sessionConn", "PureTestRunner.sessionPkg",
-            // (same date) A FRAME'S cursor, one instance per pass and never shared: the verdict batch's open root, the
-            // canon rider's wrap and its decline, the lowerer's connection time zone and id minter (set at
-            // configuration), the temporal frame's sweep column, the database parser's schema spans, the Cypher
-            // translator's leading USE, a select item's taken name, a vector's lazily allocated nulls, the PURE v1
-            // writer's first object, the walk's segment state (deleted at M10), a statement's own stamp in its
-            // frames' recorder (frozen into its reads), the body router's opened answer sink (opened only to answer,
-            // as the walk opens it)
-            "VerdictBatch.current", "CanonRider.wrap", "CanonRider.declined", "Lowerer.dbTimeZone",
-            // 2026-11-01, the test-is-the-product plan's M7: the planned batch's one-shot latch -- the flush counted
-            // once, when its groups start to run (the walk's flush, or the program road's first row), never for a
-            // batch planned and left for the walk -- since 2026-11-08 (the plan-as-data design's step 5) the latch of
-            // one segment's run, RootLoops.Run, the planned batch being data
-            "RootLoops.counted",
-            // 2026-11-07, P1.2 (the goals of record: a compatibility appeal is decided after the body's run): one body's
-            // held appeals, one instance per body -- deciding, latched when the run is over, sends the appeals' own
-            // reports straight to the caller's listener
-            "Appeals.deciding",
-            // 2026-11-07, the P1 milestone audit's 2: whether a write of the body's ran (wrote) and ran after the first
-            // held appeal (wroteAfterHold) -- told by the runner's sink at each writing step, read when the appeals are
-            // decided: an appeal whose rows a write moved, or a failed run's rollback undid, is refused by name
-            "Appeals.wrote", "Appeals.wroteAfterHold",
-            // 2026-11-08, the plan-as-data design's step 0: a body's verdict ids -- one counter per body, the last id
-            // given; planning state, never read at run
-            "VerdictIds.last",
+            "Lowerer.dbTimeZone",
             // 2026-11-08, the plan-as-data design's step 3 (docs/PLAN_AS_DATA_2026_11_07.md 2.8): the open program's end, set once when the program ends (its reads refused after it), and the
             // test run's handing of the program's reader to the judges, once at the first callback
-            "ProgramRunner.closed", "TestRun.reading",
-            // 2026-11-08, the plan-as-data design's step 4: the body's engine-text appeals' last number given (planning
-            // state, one per body; since step 8b planning's registry alone, never published for the run)
-            "EngineTextAppeals.last",
+            "ProgramRunner.closed",
             // 2026-11-08, the plan-as-data design's step 6: one agreement-judged assert's run state -- the host half's
             // verdict held until the database half's rows are in, and an assertError's raising row -- once per run,
             // read from the plan's pairing (the planner's One held them until then, unscanned: no visibility)
-            "AgreementRuns.held", "AgreementRuns.heldHost", "AgreementRuns.raisingRow",
+            // (AgreementRuns.held, heldHost and raisingRow went: 2026-11-17, (b) of the orchestrator's order: the fused agreement path deleted)
             "Lowerer.instanceIdOf", "TemporalFrame.forEachDateColumn", "DatabaseProtocolParser.currentSchemaDeclSpan",
             "DatabaseProtocolParser.schemaStretchSpan", "CypherToPure.leading", "SqlToPure.name", "Batch.other",
             "PureV1Writer.firstObject",
-            "ProgramFrames.ownStamp", "TestRunner.opened",
-            // (2026-11-01, the test-is-the-product plan's M6) the body router's last judged verdict: one moved body's
-            // sink, one instance per run and never shared, set at each verdict step so a body ending on an assert
-            // answers it (the walk's Segments.last beside it until the walk was deleted, 2026-11-06)
-            "TestRunner.lastVerdict",
-            // (2026-11-04, the assert bar) the body router's reader: the running program's, handed by the runner before
-            // its first step and taken back when its session closes (PlanRunner.ProgramSink#reader) -- one moved body's
-            // sink, one instance per run and never shared; a verdict's caller's message is read through it only where
-            // the verdict fails
-            "TestRunner.reader",
-            // (2026-11-09, slice 5: the run sink is the test's run's, TestRunner's; its three fields above moved with it)
-            // the run record (hole 6): how many messaged asserts are being judged -- one body's run, never shared, the
-            // thread-local CallerMessage.DEPTH it replaced made explicit
-            "BodyRun.messaged",
+            "ProgramFrames.ownStamp",
             // the program's step mark for the reads a callback makes (slice 5: the thread-scoped statement origin made
             // explicit) -- one program's run, set before each callback and restored after it
             "ProgramRunner.stepMark",
-            // (ActivityComments.reserved left 2026-11-12, G10, the C checkpoint's follow-up: the reserved comment is
-            // derived from a fixed name, a constant, never minted at planning)
-            // the text collector's origin in force while an arm reads its texts (slice 5: the planning-time statement
-            // mark made explicit on the collector the planning environment carries)
-            "SqlTextVerdicts.originInForce",
             // (same date) regex artifact, NOT mutable: an interface's field, implicitly static final
             "DecisionProbe.INSTALLED",
             // a parser cursor (2026-10-27, the result boundary program's phase 5: the reader of a database's JSON
@@ -171,6 +132,7 @@ class CodeShapeGuardrailTest {
             // reads in flight on an enclosing row's behalf (2026-10-15): the depth the resolvers consult so a
             // correlated read spends no pass's fold budget; raised and lowered around the read
             "Lowerer.correlatedReads",
+            // (Lowerer.whereZones, the style's WHERE merges for this lowering, L10: deleted 2026-12-02, the one-edition program's L2, census C12e/C12f: every door writes the EXISTS as lowered and appends its conjuncts (S367 amended by the user's word); a down move)
             // a raw grid report's input in flight (2026-10-31, the planner-driver seam program's S3c): the depth
             // rawGrid consults so a report reads its grid as the grid itself, never as its rows' cells; raised and
             // lowered around the input's lowering, correlatedReads' lifecycle
@@ -193,10 +155,10 @@ class CodeShapeGuardrailTest {
             // lifecycle as the session's connection (SessionState lives in a weak map keyed by it). The body
             // driver's nested Established.dirty before, moved to the seam
             "SessionState.dirty",
-            "EngineStyleH2.frameDepth",
-            // anonymous-subselect nesting cursor (bare DISTINCT-key
-            // spelling scope) — same lifecycle as frameDepth
-            "EngineStyleH2.anonDistinctDepth",
+            // EngineStyleH2.frameDepth and EngineStyleH2.anonDistinctDepth (the printer's frame and anonymous-subselect
+            // nesting cursors) left 2026-11-19 with their class: A2 of the compatibility program (stage A ratified by
+            // the user 2026-11-19) deleted legend-engine's SQL text printers, CP-4 (a guard moving down only: approved
+            // by the user 2026-11-19 ~20:45 ("Approved to move guards down"))
             // mapping-section context for AggregationAware span-shift
             // emulation: set once at parse entry / per ~modelOperation
             // view — same lifecycle as a parser cursor
@@ -213,7 +175,9 @@ class CodeShapeGuardrailTest {
             // filled (its row count, built once), the batcher's open batch, the collector's end, and the runner's
             // columns-sent cursor -- each scoped to one result's stream, the Json.awaitingFieldValue shape
             "Batch.size", "Batch.built", "Batcher.builder", "Batcher.started", "Batcher.ended",
-            "Collector.columns", "Collector.ended", "PlanRunner.started", "PlanRunner.streamed",
+            // (Collector.columns, Collector.ended: the collector moved to the test runner, step 9's S11, 2026-11-30 --
+            // their rows are compatibility's system guard's, SystemCodeShapeGuardrailTest)
+            "PlanRunner.started", "PlanRunner.streamed",
             "PlanRunner.columns",
             // the writers at the edge (2026-10-27, the result boundary program's phase 2): each sink's columns as the
             // stream announced them, and the cursor of what it has written (the first row's comma, the row count, a
@@ -225,20 +189,33 @@ class CodeShapeGuardrailTest {
             "PureV1Writer.order", "PureV1Writer.rows",
             // 2026-11-12 (C1's second half, the C checkpoint's code audit SHOULD-FIX 4): the execution the run names
             // before its columns (ResultSink.execution) -- the sink protocol's state, scoped to one result's stream as
-            // the columns are; the service runner's receiver holds it until its shape makes the writer it hands it to.
-            // The same day (the exec-id item, C4): the engine's writers are MADE for their execution (the door's id,
-            // Output.writerFor), PureV1Writer's final and ArrowWriter's gone, so they left this list
-            "ServiceTestRunner.execution",
+            // the columns are. The same day (the exec-id item, C4): the engine's writers are MADE for their execution
+            // (the door's id, Output.writerFor), PureV1Writer's final and ArrowWriter's gone, so they left this list
+            // (ServiceTestRunner.execution, the service runner's receiver holding it until its shape makes its writer:
+            // gone with its file to the edge's test harness, 2026-11-26, the edition program's step 9, slice 1)
             // the collector's, the same day (C4: PCT's plan route writes a collected relation later, through a writer
             // whose activity names the execution the run named to the collector)
-            "Collector.execution",
-            // legend-engine's PURE_TDSOBJECT writer (the doors, door 1, 2026-10-29): the same cursor shape -- its
-            // columns as announced, whether the one value column is to-one, the row count for the comma and the
-            // to-one refusal
-            "TdsObjectsWriter.columns", "TdsObjectsWriter.toOne", "TdsObjectsWriter.rows",
-            // the streamed answer's cardinality sink (com.legend.testexec.SideShapes.Cardinality, the doors, door 1, 2026-10-29): the rows
-            // seen so far on their way to the writer, the same cursor shape, scoped to one answer's stream
-            "SideShapes.rows",
+            // (Collector.execution: with the collector to the test runner, step 9's S11, 2026-11-30 --
+            // SystemCodeShapeGuardrailTest)
+            // (TdsObjectsWriter.columns, .toOne, .rows -- legend-engine's PURE_TDSOBJECT writer's cursor, the doors'
+            // door 1, 2026-10-29: gone with its file to the edge's test harness, 2026-11-26, the edition program's step 9, slice 1)
+            // legend-pure's text of a relation, a run's receiver (stage B's B2, B2b S1, 2026-11-24): the columns as
+            // announced and whether the result has ended -- the same one-answer cursor shape, scoped to one run
+            "PureRelationTextWriter.columns", "PureRelationTextWriter.ended",
+            // 2026-12-03 (the one-edition program's L7, census C34): legend-pure's cell text, a receiver in front of the
+            // Arrow writer (edge.Presenter's LegendPureCells): the columns as announced and whether any holds text --
+            // the same sink protocol's state, scoped to one result's stream, as the writers' columns are
+            "Presenter.columns", "Presenter.respells",
+            // 2026-11-30 (the edition program's step 8, part B, items 8 and 9 / BURNDOWN B11; the user's direction of
+            // 2026-11-30, "make it do something sane and cheap in lite and record the difference"): pure/v1 execute's
+            // value answers, two run receivers of the same one-answer cursor shape, one instance per run -- a folded
+            // constant's bare writer (PureV1Writer.Bare: the one column as announced) and the lifted print's witness
+            // (PrintedRelations.Witnessed: the statement that answered and the execution that ran it, as the run tells
+            // them before any column, read once the print is written), as EngineAnswers.execution is
+            // (Bare's field named bareColumn, so its key allows no field of PureV1Writer itself: the audit of 2026-11-30)
+            "PureV1Writer.bareColumn", "PrintedRelations.statement", "PrintedRelations.execution",
+            // (SideShapes.rows, the streamed answer's cardinality sink: with the test runner to
+            // SystemCodeShapeGuardrailTest, step 9's S6, count 8, 2026-11-30)
             // parser cursors + scope state
             "Lexer.pos", "Lexer.islandDepth", "Lexer.types", "Lexer.starts",
             "Lexer.ends", "Lexer.count",
@@ -317,9 +294,8 @@ class CodeShapeGuardrailTest {
             // the shared minimal JSON reader's walk position — a parser
             // cursor, same family as Lexer.pos
             "Json.i",
-            // 2026-11-07, register S144: json-simple 1.1.1's grammar (JudgeJson, the compatibility rules' JSON) -- a
-            // parser cursor and the token it last read (its kind and value), one instance per text, never shared
-            "JudgeJson.at", "JudgeJson.kind", "JudgeJson.value",
+            // (JsonSimpleGrammar.at, .kind, .value, json-simple 1.1.1's parser cursor, register S144: deleted with the
+            // grammar 2026-11-24, B3 step 2 -- the judges read strict JSON on every route; a guard moving down)
             // ';'-ownership context for unbraced lambda code blocks: where the
             // enclosing sequence's statement that owes the next ';' began (or
             // -1) -- a cursor-adjacent mark, saved and restored around each
@@ -331,12 +307,18 @@ class CodeShapeGuardrailTest {
             // driver-scoped emission opt-in (builder-style, set once
             // before lower()): engine-parity join-distinct exists form —
             // the standalone-SQL surface constructs without it
-            "Lowerer.engineExistsJoinForm",
+            // (Lowerer.engineExistsJoinForm: gone 2026-11-17, Phase 6's B5 -- the shape's existsAsJoinDistinct)
             // Phase 2a (batch 136): the two lowering MODES that were
             // thread-locals — verbatim equality (save/set/restore around
             // the two mapping-definition sites) and the engine-text
             // option (builder-style, set once before lower())
-            "Lowerer.verbatimEquality", "Lowerer.engineText",
+            // (Lowerer.shape -> Lowerer.existsJoinable, 2026-11-18, J40, the orchestrator's ruling (7): the shape's forms
+            // are the plan style's alone, its one remaining field the planner's fact, set once by withExistsJoinable)
+            // (Lowerer.existsJoinable: deleted 2026-12-02, the one-edition program's L2, census C12e/C12f: every door writes the EXISTS as lowered and appends its conjuncts (S367 amended by the user's word); a down move)
+            "Lowerer.verbatimEquality",
+            // a DateTime's text in a message, the style's two-form answer (census B9, 2026-11-17): builder-style, set
+            // once by withStyled before lower(), beside the style's other text facets
+            "Lowerer.dateTimes",   // engineText until 2026-11-17 (Phase 6's B5: a LoweringShape, the edge's choice)
             // the query's execution feature flags (Feature): builder-style,
             // set once by the executor before lower(), same lifecycle as
             // engineText — a flag selects an emission during the lowering
@@ -344,6 +326,26 @@ class CodeShapeGuardrailTest {
             // lite's own planning options (PlanOption, 2026-11-07: the deterministic as-of join): builder-style, set
             // once before lower() beside the features, same lifecycle
             "Lowerer.deterministicAsOf",
+            // (Lowerer.styled, the plan style's text forms the static helpers read (the separation census's B8,
+            // 2026-11-17): deleted 2026-12-03 with census C10 and C11 of the one-edition program -- a list's text is
+            // Pure's in every edition, and a written DateTime's legend-pure's where an edition writes dateTimeTextAsPure;
+            // a guard moving down)
+            // + 2026-12-03 (the one-edition program's L7, census C12d, the user's "Connection - okay"): an object
+            // reference's connection, the door's connection data the planner hands the lowering (PlanStyle
+            // #objectReferenceConnection), builder-style, set once by PlanEnv.configure before lower(), the same lifecycle
+            // as the time zone's; a lowering form of the style's two-form kind until then (LoweringForms)
+            "Lowerer.objectReferenceConnection",
+            // the planner's answer for a comparison of two whole sides met inside an expression (2026-11-27, the
+            // edition program's step 6; the user: "why cant we do the work we promised to get to one equality?"):
+            // builder-style, set by the planner's lowerer factories (withWholeComparisons) before lower(); and, since
+            // 2026-11-28 (step 6B's slice 6), swapped for the one call that lowers an assert's comparison over its
+            // bound sides and put back in its finally (Lowerer.overSides)
+            "Lowerer.wholeComparisons",
+            // the sides an assert has bound once to a statement's columns (2026-11-28, step 6B's slice 6: an assert is
+            // the product's own comparison over them). Set for the one call that lowers that comparison
+            // (Lowerer.overSides) and put back in its finally; null at every other time. A frame object would have to
+            // be threaded through every scalar() call for the one reader that asks
+            "Lowerer.boundSides",
             // (ExecutionTrace.last, the execution-trace stamp's state since batch 137: DELETED with its class by C1,
             // 2026-11-12 -- no comment is written in front of a sent statement)
             // builder-flag, same lifecycle as engineExistsJoinForm: set
@@ -372,6 +374,13 @@ class CodeShapeGuardrailTest {
             // serialize arm, consumed at the envelope build — same
             // per-resolution frame lifecycle
             "StoreResolver.checkedEnvelope",
+            // (StoreResolver.graphKeyText and GraphEmission.keyText, a graph fetch's key arguments in the plan's style,
+            // D1.2: deleted 2026-12-03, C06 of the one-edition program -- a key with arguments is the call as Pure writes
+            // it, spelled where it is built)
+            // 2026-12-02 (P2 of the one-edition proof): the planner's settling of a function whose answer depends on the
+            // statement's database, set once by the planner that builds the resolver (BodyPlanner.resolver), as
+            // graphKeyText was until C06
+            "StoreResolver.settled",
             "SyntheticHeads.count", "Lowerer.tdsCounter", "Lowerer.aliasCounter",
             "UserCallInliner.fresh", "Bindings.contravariantDepth",
             // walk-scoped mode flag: inside a postprocessor-CONFIG
@@ -405,6 +414,20 @@ class CodeShapeGuardrailTest {
             "Snowflake.fresh", "ExplosionMarkers.next",
             // render mode toggle + import memo
             "AnsiSqlRenderer.inlineMode", "ModelOrchestrator.cachedImports",
+            // 2026-11-16 (audit B's item 1, the plan's raises typed at render): the kinds of the raises the statement
+            // under way writes, set by the outermost renderStatement and cleared when it returns (collectingRaises),
+            // inlineMode's lifecycle -- one render at a time per dialect, as the writer's cursor is; renamed
+            // 2026-11-16 (phase D's Phase 2, raises as SITES: the same field, now the statement's numbered raise
+            // sites rather than its kinds; no new entry)
+            "AnsiSqlRenderer.raiseSites",
+            // 2026-11-16 (W8 of docs/records/d-plan-2026-11-16.md): the edge's engine receiver's writer, made when it is
+            // told the answer before any column (ResultSink.answers) and read after; one answer each
+            // (EngineAnswers.execution: gone 2026-12-03, census C35 -- the execution is the answer's, result.Answer)
+            "EngineAnswers.writer",
+            // 2026-12-03 (the one-edition program's L7, census C35, the user's "Yes on run id"): lite's query/run
+            // receivers' run, told with the answer before any column and read once the run is over, to answer it as
+            // the route's header (LiteV1Planning.EXECUTION_HEADER); one answer each, as the columns are
+            "LiteV1Planning.execution",
             // 2026-10-17 (docs/MONGODB_PLAN_2026_10_16.md §5.1): the MongoDb pipeline writer's stage counter -- Stages
             // IS the frame object, one per pipeline level, scoped to one render() as the renderer's cursor is: it
             // puts the comma before every stage but the first
@@ -497,7 +520,10 @@ class CodeShapeGuardrailTest {
     private static List<Path> mainSources() throws IOException {
         // core's main sources: src/main/java and the DuckDB-only src/main/duckdb (Bazel workplan P3-27, CT-N10)
         String root = "core/src/main/java";
-        try (Stream<Path> s = SourceFiles.under(root, "core/src/main/duckdb").stream()) {
+        try (Stream<Path> s = SourceFiles.underWithMoved(root, "core/src/main/duckdb",
+                // the test machinery's main sources outside core/src/main are scanned too (2026-11-30, step 9's S0,
+                // the PR #141 audit's finding 9: a file that moves out of core/src/main stays under this guard)
+                "core/src/edge_harness/java").stream()) {
             List<Path> out = s.filter(p -> p.toString().endsWith(".java"))
                     .toList();
             GuardCoverage.assertFloor(/* 499->498: HostEval DELETED, Phase 1 batch 2 */ "CodeShapeGuardrailTest",
@@ -529,11 +555,14 @@ class CodeShapeGuardrailTest {
      * {@code protocol/SetIds.java} (audit 2026-09-15 P2-1: sixteen sites spelled
      * it, one spelled a different rule; it moved from {@code model/SetId.java},
      * which delegates to it, 2026-10-21 with the protocol program's leg 8 last
-     * step: the parser, which builds records only, needs the rule too). The two
-     * other files listed spell the same substitution for OTHER names (a plan's
-     * enum-map label, an expression alias) and are not set ids. */
+     * step: the parser, which builds records only, needs the rule too). The
+     * other file listed spells the same substitution for OTHER names (an
+     * expression alias) and is not a set id (a plan's enum-map label's spelling
+     * left the list 2026-12-04 with legend-engine's plan text for tests, build 3
+     * of the one-edition program, the user's ruling "Okay we can delete the
+     * second PlanGen"). */
     private static final Set<String> SET_ID_SPELLING_OWNERS = Set.of(
-            "SetIds.java", "PlanText.java", "CallShapes.java");
+            "SetIds.java", "CallShapes.java");
 
     @Test
     void setIdSpellingHasOneOwner() throws IOException {
@@ -548,6 +577,29 @@ class CodeShapeGuardrailTest {
         }
         assertTrue(strays.isEmpty(), () -> "the set-id default spelling is SetIds.of /"
                 + " SetIds.defaultFor — never spelled in place; strays: " + strays);
+    }
+
+    /** A SCALAR NATIVE'S RULE IS PICKED IN ONE PLACE ({@code lowering.Lowerer.written}; the edition program's step 6,
+     *  its closing batch, 2026-11-27). What an equality answers for a side that holds no value is decided where the
+     *  equality is written, so every path that writes one must pass there. Until then six sites of the Lowerer each
+     *  called {@code Scalars.lower}, and a rule applied at one of them (a column's value) missed the others (a
+     *  window's column, a reducer's input): measured, a comparison there answered "no value" where Pure says false. */
+    @Test
+    void aScalarNativesRuleIsPickedInOnePlace() throws IOException {
+        Pattern pick = Pattern.compile("\\bScalars\\s*\\.\\s*lower\\s*\\(");
+        List<String> sites = new ArrayList<>();
+        for (Path p : mainSources()) {
+            if (p.getFileName().toString().equals("Scalars.java")) {
+                continue;
+            }
+            Matcher m = pick.matcher(blankNonCode(Files.readString(p)));
+            while (m.find()) {
+                sites.add(p.getFileName().toString());
+            }
+        }
+        assertTrue(sites.equals(List.of("Lowerer.java")), () -> "Scalars.lower is called from Lowerer.written alone: a"
+                + " second caller writes a native without the rules applied there (an equality's empty side); found "
+                + sites);
     }
 
     @Test
@@ -824,6 +876,12 @@ class CodeShapeGuardrailTest {
                 + " use this door");
     }
 
+    /** The mutable fields allowed, as this run reads them: the core's (compatibility's guard target adds the test runner's
+     *  and compatibility's: SystemCodeShapeGuardrailTest, step 9's S6, count 8, 2026-11-30). */
+    Set<String> mutableFieldAllowlist() {
+        return MUTABLE_FIELD_ALLOWLIST;
+    }
+
     @Test
     void mutableInstanceStateIsExplicit() throws IOException {
         List<String> violations = new ArrayList<>();
@@ -843,7 +901,7 @@ class CodeShapeGuardrailTest {
                 if (beforeName.contains(",") && !beforeName.contains("<")) {
                     continue;
                 }
-                if (!MUTABLE_FIELD_ALLOWLIST.contains(cls + "." + m.group(1))) {
+                if (!mutableFieldAllowlist().contains(cls + "." + m.group(1))) {
                     violations.add(cls + "." + m.group(1)
                             + " is a mutable instance field — make it final,"
                             + " move it into an explicit frame object, or"

@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.legend.model.ConnectionDefinition.DatabaseType;
 import com.legend.json.Json;
-import com.legend.server.PureV1Api;
+import com.legend.server.LiteV1Api;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -98,7 +98,7 @@ class UpstreamProtocolFieldsTest {
     // ---- the requests
 
     private static String lambda(String text) {
-        return PureV1Api.grammarToJsonLambda(text, false).json();
+        return com.legend.edge.PureV1Routes.grammarToJsonLambda(text, false).json();
     }
 
     /** An ExecuteInput: a lambda with a String parameter, bound by name. */
@@ -241,20 +241,39 @@ class UpstreamProtocolFieldsTest {
     /** A route by its pure/v1 path: its answer's statements, and those of any statement it hands its runner (the
      *  test-data routes run theirs: each is planned here and not run). */
     private static Function<String, Outcome> route(String path) {
+        return route(path, null);
+    }
+
+    /** {@link #route(String)}, its runner answering each statement with {@code answer} (one row's one text) where the
+     *  route reads what its statement answers -- the test-data routes, which lay out the generator's one text (the
+     *  user, 2026-12-03: the product single statement; the planted runner answered nothing they read until then). */
+    private static Function<String, Outcome> route(String path, @com.legend.base.Nullable String answer) {
         return body -> {
             List<String> ran = new ArrayList<>();
-            PureV1Api.Answer a = PureV1Api.route("/api/pure/v1/" + path, null, body, (query, runtime, output) ->
+            LiteV1Api.Answer a = com.legend.edge.PureV1Routes.route("/api/pure/v1/" + path, null, body, (query, runtime, output) -> {
                     ran.addAll(InjectionFuzzTest.statements(com.legend.executionplan.PlanJson.write(
-                            query.executionPlan(runtime)))));
+                            // (in the route's own style, as the shipped runner plans it: edge.EdgeServer.runner)
+                            query.withConnectionData(com.legend.edge.PureText.ENGINE_CONNECTION_DATA).executionPlan(runtime, java.util.Set.of()))));
+                    if (answer != null && output instanceof com.legend.result.Output.Rows rows) {
+                        List<com.legend.executionplan.ExecutionPlan.Column> column = List.of(
+                                new com.legend.executionplan.ExecutionPlan.Column("dataCsvString", "String",
+                                        new com.legend.executionplan.ExecutionPlan.Multiplicity(1, 1), null, null, null));
+                        com.legend.result.Batch.Builder batch = com.legend.result.Batch.builder(column, 1);
+                        batch.add(List.of(answer));
+                        rows.sink().columns(column);
+                        rows.sink().batch(batch.build());
+                        rows.sink().end();
+                    }
+                });
             List<String> all = new ArrayList<>(statements(a.json()));
             all.addAll(ran);
             return new Outcome(a.status(), a.json(), all);
         };
     }
 
-    private static Function<String, Outcome> answer(Function<String, PureV1Api.Answer> door) {
+    private static Function<String, Outcome> answer(Function<String, LiteV1Api.Answer> door) {
         return body -> {
-            PureV1Api.Answer a = door.apply(body);
+            LiteV1Api.Answer a = door.apply(body);
             return new Outcome(a.status(), a.json(), statements(a.json()));
         };
     }
@@ -264,17 +283,19 @@ class UpstreamProtocolFieldsTest {
     private static Map<String, Function<String, Outcome>> executeRoutes() {
         Map<String, Function<String, Outcome>> out = new LinkedHashMap<>();
         out.put("generatePlan", route("execution/generatePlan"));
-        out.put("executeJsonPlan", answer(body -> PureV1Api.jsonPlan(body, List.of(MODEL))));
-        out.put("executePlan", answer(body -> PureV1Api.arrowPlan(body, List.of(MODEL))));
+        out.put("executeJsonPlan", answer(body -> com.legend.edge.HostAnswers.jsonPlan(body, List.of(MODEL))));
+        out.put("executePlan", answer(body -> com.legend.edge.HostAnswers.arrowPlan(body, List.of(MODEL))));
         return out;
     }
 
     /** The test-data generator's routes that plan a statement. */
     private static Map<String, Function<String, Outcome>> testDataRoutes() {
         Map<String, Function<String, Outcome>> out = new LinkedHashMap<>();
-        out.put("generateTestData_WithSeed", route("execution/testDataGeneration/generateTestData_WithSeed"));
+        // the generator's text of the request's one table with no row, as the product writes it
+        String noRow = "default\nPERSON\nID,NAME\n\n-----\n";
+        out.put("generateTestData_WithSeed", route("execution/testDataGeneration/generateTestData_WithSeed", noRow));
         out.put("generateTestData_WithDefaultSeed",
-                route("execution/testDataGeneration/generateTestData_WithDefaultSeed"));
+                route("execution/testDataGeneration/generateTestData_WithDefaultSeed", noRow));
         out.put("generateSeedData", route("execution/testDataGeneration/generateSeedData"));
         return out;
     }
@@ -341,7 +362,7 @@ class UpstreamProtocolFieldsTest {
 
     /** Whether a route's refusal is lite's NAMED one (the C4 audit's M3, 2026-11-13): its refusal of the text, with an
      *  errorType (PARSER or COMPILATION: a LegendCompileException, a NotImplementedException, a DialectCapability, as
-     *  {@code PureV1Api.answer} writes it); a malformed request said as one, an IllegalArgumentException's words (the
+     *  {@code LiteV1Api.answer} writes it); a malformed request said as one, an IllegalArgumentException's words (the
      *  server's answer for a request it cannot read, never logged as a bug); or upstream's own text for a test-data
      *  generation given no row identifiers (R3 of B2d.3, as the engine answers it). A 500 of any other class is a bug. */
     static boolean refusedByName(Outcome o) {

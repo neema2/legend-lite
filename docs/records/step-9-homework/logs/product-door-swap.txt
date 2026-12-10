@@ -1,0 +1,27 @@
+test exit 3
+compiler.PctFunctionSuppressionTest            pass=2   fail=0
+exec.AuditTier1PipelineTest                    pass=2   fail=2
+      2 x an executeInDb's SQL in a query: a statement's own SQL text is the test road's (PCT and the corpus); the product's one authored SQL is the playground,
+exec.ExecuteFrameTest                          pass=1   fail=8
+      6 x a let-bound execute(...) in a query: Pure runs it at the let, a test's eager run; a query reads an execute(...)'s result inline, and the product's que
+      1 x Unexpected exception type thrown, expected: <java.lang.IllegalStateException> but was: <com.legend.error.NotImplementedException>
+      1 x no scalar lowering registered for resolved overload 'meta::pure::router::execute': implemented by [Handle], not as a scalar
+exec.ExecuteInDbDuckDbTest                     pass=1   fail=9
+      5 x an effect in a query: effects run in a test's program, and the product's query door plans none
+      1 x Unexpected exception type thrown, expected: <java.lang.IllegalStateException> but was: <com.legend.error.NotImplementedException>
+      1 x an executeInDb's SQL in a query: a statement's own SQL text is the test road's (PCT and the corpus); the product's one authored SQL is the playground,
+exec.ExecuteInDbProbeCountTest                 pass=0   fail=5
+      5 x an executeInDb's SQL in a query: a statement's own SQL text is the test road's (PCT and the corpus); the product's one authored SQL is the playground,
+exec.Phase1AuditTest                           pass=1   fail=4
+      4 x an executeInDb's SQL in a query: a statement's own SQL text is the test road's (PCT and the corpus); the product's one authored SQL is the playground,
+integration.MetamodelMappingStoreTest          pass=10  fail=3
+      1 x an assert in a query: asserts are a test's, and the product's query door plans none
+      1 x Unexpected exception type thrown, expected: <com.legend.error.AssertFailed> but was: <com.legend.error.NotImplementedException>
+      1 x expected: <a query executes on its runtime's declared connection, and none was given: add ->from(mapping, runtime) or supply a runtime> but was: <clas
+integration.MetamodelStoreSubstitutionTest     pass=4   fail=0
+integration.MetamodelStoreTest                 pass=7   fail=1
+      1 x expected: <a query executes on its runtime's declared connection, and none was given: add ->from(mapping, runtime) or supply a runtime> but was: <clas
+integration.StagedRowsTest                     pass=2   fail=0
+resolver.ResolveDeepEmptinessProbeTest         pass=2   fail=1
+      1 x a let-bound execute(...) in a query: Pure runs it at the let, a test's eager run; a query reads an execute(...)'s result inline, and the product's que
+

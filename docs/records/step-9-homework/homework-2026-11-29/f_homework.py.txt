@@ -1,0 +1,77 @@
+# HOMEWORK (the user, 2026-11-29): the order-dependent test fixed; the product-door helper takes feature flags; the
+# files that needed it pointed at the product's door. Applies on the scratch branch and on a clean branch alike:
+# each step is skipped where its text is not found as expected, and says so.
+import re, sys
+base = 'core/src/test/java/com/legend/'
+done = []
+
+
+def edit(rel, pairs, must=True):
+    p = base + rel
+    s = open(p, encoding='utf-8').read()
+    for a, b in pairs:
+        if s.count(a) != 1:
+            if must:
+                raise SystemExit('%s: expected once, found %d: %s' % (rel, s.count(a), a[:80]))
+            print('SKIP', rel, a[:60])
+            continue
+        s = s.replace(a, b)
+    open(p, 'w', encoding='utf-8').write(s)
+    done.append(rel)
+
+
+# 1. the test that leaned on its JVM having made the process's catalog: it takes its lease inside a run, as exec does
+edit('exec/ProgramRunnerTest.java', [(
+    '''            try (SystemDatabase.Leases leases = SystemDatabase.leases()) {
+                PlanSessions.Source source = PlanSessions.of(body, leases);
+                assertEquals(Sessions.identity(leases.sessionFor(systemTarget)),''',
+    '''            // inside a run, as exec takes a lease: the first lease of a process MAKES the catalog, which sends its
+            // loads, and a statement outside a run is refused (until 2026-11-29 this test passed only where an earlier
+            // test of its JVM had made the catalog)
+            try (SystemDatabase.Leases leases = SystemDatabase.leases();
+                    var run = com.legend.base.RunScope.enter()) {
+                PlanSessions.Source source = PlanSessions.of(body, leases);
+                assertEquals(Sessions.identity(leases.sessionFor(systemTarget)),''')])
+
+# 2. the product-door helper takes the query's feature flags, as the product's door does (Execution.run)
+edit('testing/Lean.java', [(
+    '''    /** {@link #run(String, String, String, Connection)} whose live sources may read under {@code admitted}'s
+     *  directories (a {@code file:} source, L6: the user's ruling of 2026-11-10). */''',
+    '''    /** {@link #run(String, String, String, Connection)} under the query's FEATURE FLAGS, which the product's door
+     *  takes ({@code Execution.run}'s own parameter): a test of a flag needs no test body for it. */
+    public static Result run(String model, String query, @com.legend.base.Nullable String runtime, Connection c,
+            java.util.Set<com.legend.platform.Feature> features) {
+        StringWriter out = new StringWriter();
+        Capturing sink = new Capturing(out);
+        ExecutionPlan plan;
+        try {
+            plan = Execution.run(com.legend.Compiler.query(com.legend.Compiler.compileModel(LaneFloor.model(model, c)), query)
+                            .withOptions(TEST_OPTIONS), runtime,
+                    com.legend.exec.SessionSource.given(com.legend.testbackend.TestSessions.over(c)),
+                    PlanSessions.of(com.legend.testbackend.TestSessions.over(c)),
+                    com.legend.exec.ProductRun.Establish.DECLARED_SETUP, features,
+                    new com.legend.result.Output.Rows(sink), com.legend.result.Batcher.DEFAULT_CAPACITY);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        return Result.of(plan.answerShape(), sink.columns, out.toString());
+    }
+
+    /** {@link #run(String, String, String, Connection)} whose live sources may read under {@code admitted}'s
+     *  directories (a {@code file:} source, L6: the user's ruling of 2026-11-10). */''')])
+
+# 3. the two substring tests: the flag through the product's door
+for rel, name in (('SubstrIndexingTest.java', 'CORRECTED'), ('exec/SubstringRangeTest.java', 'FLAGGED')):
+    p = base + rel
+    s = open(p, encoding='utf-8').read()
+    a = re.search(r'    private static final ExecuteOptions %s =\n\s+ExecuteOptions\.NONE\.withFeatures\(Set\.of\(Feature\.CORRECT_SQL_SUBSTRING_INDEXING\)\);' % name, s)
+    assert a, rel
+    s = s.replace(a.group(0), '    private static final Set<Feature> %s = Set.of(Feature.CORRECT_SQL_SUBSTRING_INDEXING);' % name)
+    n = len(re.findall(r'\bProgram\.last\(', s))
+    s = re.sub(r'\bProgram\.last\(', 'Lean.run(', s)
+    s = s.replace('import com.legend.testing.Program;\n', '').replace('import com.legend.ExecuteOptions;\n', '')
+    left = re.findall(r'\bProgram\.|ExecuteOptions|com\.legend\.(?:testplan|testexec|testexecutionplan)\.', s)
+    open(p, 'w', encoding='utf-8').write(s)
+    print(rel, 'swapped', n, 'still names', sorted(set(left)))
+    done.append(rel)
+print('edited:', done)

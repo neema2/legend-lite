@@ -11,7 +11,6 @@ import org.finos.legend.pure.m3.pct.reports.config.PCTReportConfiguration;
 import org.finos.legend.pure.m3.pct.reports.config.exclusion.ExclusionSpecification;
 import org.finos.legend.pure.m3.pct.reports.model.Adapter;
 import org.finos.legend.pure.m3.pct.shared.model.ReportScope;
-import org.finos.legend.pure.runtime.java.interpreted.testHelper.PureTestBuilderInterpreted;
 import static org.finos.legend.engine.test.shared.framework.PureTestHelperFramework.wrapSuite;
 
 /**
@@ -38,11 +37,13 @@ public class Test_LegendLite_SQLite_EssentialFunctions_PCT extends PCTReportConf
             one("meta::pure::functions::collection::tests::find::testFindUsingVarForFunction_Function_1__Boolean_1_", "instanceOf meta::pure::functions::collection::tests::model::CO_Person"),
             one("meta::pure::functions::collection::tests::head::testHeadComplex_Function_1__Boolean_1_", "instanceOf meta::pure::functions::collection::tests::model::CO_Person"),
             // THE PLATFORM'S OWN (each pinned on the DuckDB lane too, by the same cause): name resolution, lowering
-            // and harness limits, the 0-based indexOf, error positions and messages
+            // and harness limits, error positions and messages
             one("meta::pure::functions::collection::tests::at::testAtError_Function_1__Boolean_1_", "\"Execution error column mismatch. Actual: 23 where expected: 37\""),
             // 2026-10-20, plan-route parity (b0d5e435, measured by the step-9 lane session): testFold, testFoldToMany
             // and testFoldFiltering pass -- the adapter prints a copy with its updated values (CopyWithUpdate)
-            one("meta::pure::functions::collection::tests::indexof::testIndexOfOneElement_Function_1__Boolean_1_", "\"\nexpected: 0\nactual:   1\""),
+            // 2026-11-19, A3 of the compatibility program, piece 2 (the user's word, 2026-11-19: "approved: push both A3
+            // branches and make piece 2's moves"): indexOf is Pure's in the core, 0-based, -1 on a miss (S134), so
+            // indexOf::testSimple, testFromIndex and indexof::testIndexOfOneElement pass and leave (measured on this lane)
             one("meta::pure::functions::date::tests::testAdjustByDaysBigNumber_Function_1__Boolean_1_", "\"a date past the years 0000-9999 has no SQLite value\""),
             one("meta::pure::functions::date::tests::testAdjustByHoursBigNumber_Function_1__Boolean_1_", "\"a date past the years 0000-9999 has no SQLite value\""),
             one("meta::pure::functions::date::tests::testAdjustByMonthsBigNumber_Function_1__Boolean_1_", "\"a date past the years 0000-9999 has no SQLite value\""),
@@ -61,13 +62,16 @@ public class Test_LegendLite_SQLite_EssentialFunctions_PCT extends PCTReportConf
             // 2026-10-27, phase 4 (typed rows): the double crosses as itself; Pure prints its shortest digits
             // a Float literal's twenty digits: the interpreter holds a BigDecimal, lite a double (register S120, outcome)
             one("meta::pure::functions::math::tests::abs::testBigFloatAbs_Function_1__Boolean_1_", "expected: 123456789123456789.99\nactual:   123456789123456780.0"),
-            one("meta::pure::functions::math::tests::trigonometry::testArcCosineError_Function_1__Boolean_1_", "\"Execution error message mismatch.\nThe actual message was \"acos of a value outside [-1, 1] is NaN, which this database cannot hold\"\nwhere the expected message was:\"Unable to compute acos of 2.0\"\""),
-            one("meta::pure::functions::math::tests::trigonometry::testArcSineError_Function_1__Boolean_1_", "\"Execution error message mismatch.\nThe actual message was \"asin of a value outside [-1, 1] is NaN, which this database cannot hold\"\nwhere the expected message was:\"Unable to compute asin of 2.0\"\""),
-            one("meta::pure::functions::string::tests::indexOf::testFromIndex_Function_1__Boolean_1_", "\"\nexpected: 1\nactual:   2\""),
-            one("meta::pure::functions::string::tests::indexOf::testSimple_Function_1__Boolean_1_", "\"\nexpected: 4\nactual:   5\""),
+            // (testArcCosineError and testArcSineError left this list 2026-11-26: acos and asin outside [-1, 1] raise
+            // as legend-pure does, "Unable to compute acos of 2.0" -- the user's ruling of 2026-11-25, register S119)
             // 2026-10-20 (object identity): every object carries its __id now, so the default arm prints it (@_o1); the
             // class's own toString() qualifier is still not in the model the adapter hands over, as on the DuckDB lane
             one("meta::pure::functions::string::tests::toString::testComplexClassToString_Function_1__Boolean_1_", "actual:   '@_o1'"),
+            // SQLITE HOLDS NO EXACT DECIMAL (2026-12-03, the one-edition program's L4, census C02 and defect F05; the
+            // user's ruling of 2026-12-02, item 2 of the plan of record: "for sqlite try to be consistent with other
+            // dbs" -- an exact decimal where SQLite can compute one, a refusal by name where it cannot, never the REAL
+            // approximation the compatibility doors gave until then): a Decimal's arithmetic is refused, as on lite's door
+            one("meta::pure::functions::math::tests::rem::testRemWithDecimals_Function_1__Boolean_1_", "\"a Decimal's arithmetic (REM) reached SQLite, which holds no exact decimal (a decimal is a REAL there): refused, never approximated\""),
             // SQLITE'S OWN LIMIT: its dates are texts of the years 0000-9999 (a date function answers NULL past them,
             // raised here; a five-digit year compares as text)
             one("meta::pure::functions::date::tests::testAdjustByMinutesBigNumber_Function_1__Boolean_1_", "\"a date past the years 0000-9999 has no SQLite value\""),
@@ -82,7 +86,9 @@ public class Test_LegendLite_SQLite_EssentialFunctions_PCT extends PCTReportConf
     public static Test suite() {
         return PctCensusGate.wrap("Essential", wrapSuite(
                 () -> true,
-                () -> PureTestBuilderInterpreted.buildPCTTestSuite(reportScope, expectedFailures, adapter),
+                // the DuckDB lane's identity pins, by value: SQLite fails the same eight tests on identity alone (the audit's 1g, 2026-12-05)
+                () -> IdentityPins.byValue(WholeFailures.buildPCTTestSuite(reportScope, expectedFailures,
+                        adapter), Test_LegendLite_EssentialFunctions_PCT.BY_VALUE),
                 () -> false,
                 Lists.mutable.empty()));
     }

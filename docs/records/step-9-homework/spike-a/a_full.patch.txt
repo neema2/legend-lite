@@ -1,0 +1,172 @@
+diff --git a/core/BUILD.bazel b/core/BUILD.bazel
+index a23cf3f35..af40ae9e9 100644
+--- a/core/BUILD.bazel
++++ b/core/BUILD.bazel
+@@ -20,6 +20,7 @@ load("//tools/platforms:defs.bzl", "compatible_with")
+ load(":layers.bzl", "core_layer_queries")
+ load(":stress.bzl", "LINKED_PROJECTS", "STRESS_GENERATED", "stress_index", "stress_layout")
+ load(":edge_tests.bzl", "EDGE_TEST_SRCS", "edge_test_classes", "product_tests_closure")
++load(":test_runner_tests.bzl", "TEST_RUNNER_TEST_SRCS")
+ 
+ # PRIVATE BY DEFAULT (Bazel workplan P1-20): a target is visible outside core only where it says to whom.
+ package(default_visibility = ["//visibility:private"])
+@@ -266,7 +267,7 @@ legend_java_library(
+     srcs = glob(["src/main/java/com/legend/testdatagen/*.java"]),
+     # planning alone since slice 5 (2026-11-09); since B2d.2 (2026-11-11) the generator is one planned read-only
+     # statement (TestDataPlanner) on the test road, and its interleaved run (the tests' TestDataGeneratorRun) is deleted
+-    deps = ["//base", ":builtin", ":compiler", ":compiler_element_type", ":error", ":lineage", ":model", ":plan", ":protocol", ":test_plan", ":sql", ":sql_dialect", ":values"],
++    deps = ["//base", ":builtin", ":compiler", ":compiler_element_type", ":error", ":lineage", ":model", ":plan", ":protocol", ":sql", ":sql_dialect", ":values"],
+ )
+ 
+ # THE PLANNER (C2a, docs/PLAN_EXECUTION_SPLIT_AND_DATABASE_OWNER_2026_10_03.md): the root package's plan side --
+@@ -387,7 +388,7 @@ legend_java_library(
+         "src/main/java/com/legend/server/TsTree.java",
+     ],
+     # door (C5-J item 1, 2026-11-15): its parses through the parse doors, which ask the run's wall
+-    deps = ["//arrow_ipc", "//base", "//json", ":compiler", ":compiler_element_type", ":database", ":door", ":error", ":execution_plan", ":model", ":parser", ":plan", ":planner", ":protocol", ":result", ":sql", ":sql_dialect", ":testdatagen"],
++    deps = ["//arrow_ipc", "//base", "//json", ":compiler", ":compiler_element_type", ":database", ":door", ":error", ":execution_plan", ":model", ":parser", ":plan", ":planner", ":protocol", ":result", ":sql", ":sql_dialect"],
+ )
+ legend_java_library(
+     name = "server_lib",
+@@ -411,12 +412,15 @@ legend_java_library(
+ _CORE_TARGETS = [
+     "//base", "//json", ":spi", ":cache", ":values", ":error", ":diagnostics", ":lexer", ":sql", ":protocol", ":model", ":parser", ":door",
+     ":builtin", ":platform", ":compiler_element_type", ":sql_dialect", ":database", ":compiler", ":normalizer",
+-    ":lineage", ":validation", ":lowering", ":plan", ":resolver", ":setup", ":exec", ":testexec", ":probe", ":testdatagen",
+-    ":execution_plan", ":result", ":planner", ":lite_v1", ":saved_queries", ":testplan", ":execution",
+-    ":test_execution", ":ide", ":test",
+-    ":server_lib", ":test_plan", ":exec_program",
++    ":lineage", ":validation", ":lowering", ":plan", ":resolver", ":setup", ":exec", ":testdatagen",
++    ":execution_plan", ":result", ":planner", ":lite_v1", ":saved_queries", ":execution",
++    ":ide",
++    ":server_lib",
+ ]
+ 
++# SPIKE A: the test machinery, off the umbrella
++_TEST_MACHINERY = [":testexec", ":probe", ":testplan", ":test_execution", ":test", ":test_plan", ":exec_program"]
++
+ # THE PLAN SIDE (C2a, docs/PLAN_EXECUTION_SPLIT_AND_DATABASE_OWNER_2026_10_03.md): the planner and every library it
+ # stands on, and none of execution (exec, testdatagen, driver, probe, ide, test, server_lib). A plan-only consumer
+ # depends on this, so the build proves it carries no database and no driver.
+@@ -745,7 +749,7 @@ legend_java_library(
+             "src/test/java/com/legend/parser/ToySectionGrammar.java",
+             # the edge's tests are core_edge_tests_lib's (Phase 7's build half, 2026-11-17)
+             "src/test/java/com/legend/testing/EdgeProgram.java",
+-        ] + EDGE_TEST_SRCS,
++        ] + EDGE_TEST_SRCS + TEST_RUNNER_TEST_SRCS,
+     ),
+     # the stress corpus is read ONE way, as classpath resources (Bazel workplan P3-05, A11): its files (under
+     # src/test/resources), their table of contents, and the linked projects' files (resource paths projects/<p>/...)
+@@ -801,6 +805,20 @@ legend_java_library(
+     ],
+ )
+ 
++# SPIKE A: the tests that need the test machinery, their own library
++legend_java_library(
++    name = "core_runner_tests_lib",
++    nullaway = False,
++    testonly = True,
++    srcs = TEST_RUNNER_TEST_SRCS,
++    deps = [
++        ":core_tests_lib", ":core", ":test_backends", ":test_cases", ":test_program", "//arrow_ipc", "//testing",
++        "@maven_test//:com_tngtech_archunit_archunit", "@h2//jar",
++        "@maven_test//:com_tngtech_archunit_archunit_junit5", "@maven_test//:org_junit_jupiter_junit_jupiter",
++        "@maven_test//:org_junit_jupiter_junit_jupiter_api", "@maven_test//:org_junit_jupiter_junit_jupiter_params",
++    ] + _TEST_MACHINERY,
++)
++
+ # THE EDGE'S TESTS (Phase 7's build half, 2026-11-17; the separation census's A5): the core test files that reach an edge
+ # class, by the explicit list EDGE_TEST_SRCS (core/edge_tests.bzl), and the edge's test harness (testing/EdgeProgram),
+ # compiled against the edge. core_tests_lib, the product's tests, compiles without it: a product test cannot reach the
+@@ -2626,6 +2644,13 @@ junit_test(
+ # island's cases (SqlIslandCases); and the LEAN twin's reader (testing/Lean, testing/Program: the result boundary
+ # program's track T, 2026-10-29), which the cases and every per-lane target read a lane's answers through (the
+ # store writes on Postgres failed to build at 9ca7482f with the reader in core_tests_lib alone: GATES, T-b's gate)
++legend_java_library(
++    name = "test_program",
++    nullaway = False,
++    testonly = True,
++    srcs = ["src/test/java/com/legend/testing/Program.java"],
++    deps = [":core", ":test_cases", ":test_backends", "//testing"] + _TEST_MACHINERY,
++)
+ legend_java_library(
+     name = "test_cases",
+     # not yet written to the null discipline (Bazel workplan P1-20), as core_tests_lib
+@@ -2633,7 +2658,6 @@ legend_java_library(
+     testonly = True,
+     srcs = glob(["src/test/java/com/legend/testcases/*.java"]) + [
+         "src/test/java/com/legend/testing/Lean.java",
+-        "src/test/java/com/legend/testing/Program.java",
+         "src/test/java/com/legend/testing/LaneFloor.java",   # the lanes (T-d2): every integration test is on one
+     ],
+     deps = [
+@@ -2829,7 +2853,7 @@ java_jars(
+     transitive = False,
+     # //arrow_ipc (2026-11-09, the follow-up audit): the result library's framer is the product's too, so the static
+     # state guard holds its constants
+-    deps = _CORE_TARGETS + ["//arrow_ipc", ":duckdb_cells", ":mongodb_connector", ":postgres_cells"],
++    deps = _CORE_TARGETS + _TEST_MACHINERY + ["//arrow_ipc", ":duckdb_cells", ":mongodb_connector", ":postgres_cells"],
+ )
+ 
+ # the compatibility edge (com.legend.edge, phase D's D1.0b): a caller outside the planners, whose reach of them
+diff --git a/core/src/main/java/com/legend/testdatagen/TestDataPlanner.java b/core/src/main/java/com/legend/testdatagen/TestDataPlanner.java
+index 417dfa367..61ed22ea8 100644
+--- a/core/src/main/java/com/legend/testdatagen/TestDataPlanner.java
++++ b/core/src/main/java/com/legend/testdatagen/TestDataPlanner.java
+@@ -462,7 +462,7 @@ public final class TestDataPlanner {
+      * plan records it, as upstream's is.
+      */
+     public static final class NoRowIdentifiers extends RuntimeException
+-            implements com.legend.testexecutionplan.Failure.Kinded {
++            implements com.legend.error.RecordedAsAFailedAssert {
+         private static final long serialVersionUID = 1L;
+         private final String database;
+         private final String schema;
+@@ -504,11 +504,6 @@ public final class TestDataPlanner {
+             return keys;
+         }
+ 
+-        /** Recorded in a test plan as a failed assert, as upstream's refusal is one. */
+-        @Override
+-        public com.legend.testexecutionplan.Failure.Kind failureKind() {
+-            return com.legend.testexecutionplan.Failure.Kind.ASSERT_FAILED;
+-        }
+     }
+ 
+     /**
+@@ -521,7 +516,7 @@ public final class TestDataPlanner {
+      * upstream's is.
+      */
+     public static final class RowIdentifiersRepeated extends RuntimeException
+-            implements com.legend.testexecutionplan.Failure.Kinded {
++            implements com.legend.error.RecordedAsAFailedAssert {
+         private static final long serialVersionUID = 1L;
+         private final String schema;
+         private final String table;
+@@ -541,11 +536,6 @@ public final class TestDataPlanner {
+             return table;
+         }
+ 
+-        /** Recorded in a test plan as a failed assert, as upstream's refusal is one. */
+-        @Override
+-        public com.legend.testexecutionplan.Failure.Kind failureKind() {
+-            return com.legend.testexecutionplan.Failure.Kind.ASSERT_FAILED;
+-        }
+     }
+ 
+     /** The facts of {@code table} (of {@code loc}, read from {@code db}) with no identifiers ({@link NoRowIdentifiers}). */
+diff --git a/core/src/main/java/com/legend/testexecutionplan/Failures.java b/core/src/main/java/com/legend/testexecutionplan/Failures.java
+index 976de940c..06d489a2d 100644
+--- a/core/src/main/java/com/legend/testexecutionplan/Failures.java
++++ b/core/src/main/java/com/legend/testexecutionplan/Failures.java
+@@ -57,7 +57,9 @@ public final class Failures {
+      *  planning here, by name -- never recorded as a stand-in class); its record where it is a lite error with one
+      *  (stage B's BE, 2026-11-21, the one error model: the record, and no message, rides the plan), else its message. */
+     public static Failure of(RuntimeException e, String where) {
+-        Failure.Kind kind = e instanceof Failure.Kinded k ? k.failureKind() : Failure.Kind.named(e.getClass().getName());
++        Failure.Kind kind = e instanceof Failure.Kinded k ? k.failureKind()
++                : e instanceof com.legend.error.RecordedAsAFailedAssert ? Failure.Kind.ASSERT_FAILED
++                : Failure.Kind.named(e.getClass().getName());
+         if (kind == null) {
+             throw new IllegalStateException("a planning failure of a class the test plan does not name ("
+                     + e.getClass().getName() + ", planned at " + where + "): " + e.getMessage(), e);

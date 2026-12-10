@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * F1.6 — the R0 rule as a shrink-only ledger (Charter C5.2).
- * {@code RawSqlBoundary}'s contract is "text-level translation of
+ * {@code RawSqlBoundary}'s (deleted by the setup-SQL build, 2026-12-05) contract was "text-level translation of
  * corpus-AUTHORED statements only … never against platform-GENERATED
  * SQL" — and at the F0.1 baseline the contract is not yet true: the
  * translation entry ({@code h2ToDuckDb}) has TWO callers, one clean and
@@ -36,7 +36,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  *       another dialect; adaptation is the boundary's charter).</li>
  *   <li>{@code rcorpus/Runner} seed replay — MIXED: corpus-authored
  *       setup statements AND Java-generated DDL
- *       ({@code Ddl.setUpDataSqlsText} output, which S4's loop spells
+ *       ({@code Ddl.setUpDataSqlsText} output -- {@code edge.EngineSeedText}'s since 2026-11-18, which S4's loop spells
  *       H2-style ON PURPOSE so the boundary can rewrite it). The
  *       Java-generated share is the F7.4 work item; when it lands this
  *       entry becomes corpus-only and the ledger does NOT shrink —
@@ -54,32 +54,36 @@ class RawSqlLedgerTest {
     // for its target directly (Ddl.createTable duck flavor); only
     // corpus-AUTHORED text crosses the translator, which is the stated
     // contract, true at last.
-    private static final Map<String, Integer> LEDGER = Map.of(
-            // CsvSeed.adaptRaw: the raw-statement boundary, moved from StatementExecutor (BodyDriver since 2026-10-29)
-            // (2026-09-27) with the setup loop it serves (CsvSeed.run); the executor's
-            // raw effects call it -- one site still
-            // 2026-10-08: CsvSeed/Ddl/RowLoad text half moved exec -> setup, execution plan boundary step 2's opening
-            // piece; docs/EXECUTION_PLAN_BOUNDARY_2026_10_05.md §9: adaptRaw is in setup/CsvSeed.java now
-            // (CsvSeed.planned calls it; exec.SetupRunner did until the doors, 2026-10-29); same file name, one site
-            // 2026-10-13 (the dialect program's Phase 1c, decision D2): CsvSeed.adaptRaw and the RawSqlAdapt pass are
-            // gone. Raw text is translated only when its connection declares the engine's H2, and only through the
-            // dialect that runs it (SqlDialect.raw -> fromEngineText): DuckDB's is the one h2ToDuckDb call (Postgres's
-            // flavor is RawSqlBoundary.h2ToPostgres, inside the boundary)
-            // 2026-10-15 (the dialect program's owner guard, docs/DIALECT_LEAK_CENSUS_AND_PLAN_2026_10_12.md D9-D11):
-            // the boundary named DuckDB and Postgres to branch on them (h2ToDuckDb, h2ToPostgres). It is one
-            // translation now, RawSqlBoundary.translated, and each dialect passes what is its own (its column types,
-            // its folding of a bare name): DuckDB's call and Postgres's, the same two translations as before
-            "DuckDb.java", 1,
-            "Postgres.java", 1);
+    // (the one caller, the tests' harness's DuckDB and Postgres raw arms, HarnessText 2: compatibility's, with its
+    // history, SystemRawSqlLedgerTest since step 9's S6, count 8, 2026-11-30 -- no core source called the translation
+    // until the one-edition program's raw-SQL build, 2026-12-04)
+    // The setup-SQL build, 2026-12-05 (the spike audit's verdict, design B; the user's "okay" to piece 3 of the one-edition
+    // close-out: "adapted by the target database's SQL writer, the planner only carrying"): NO text-level translation is
+    // left anywhere. The harness's (compat.RawSqlBoundary.translated, called by HarnessText's DuckDB and Postgres raw
+    // arms, 2, compatibility's row) is deleted with SqlDialect.raw; build 8's move of it into the product
+    // (sql.dialect.H2Text.adapted) never landed. A test's text written for H2, where its plan runs on another database,
+    // is READ into the product's DDL/DML tree (testplan.SetupTextReader) and written by that database's dialect
+    // (testplan.ForeignSql): a tree, not a rewrite. The ledger is empty, and the pattern keeps every old name of the
+    // translation, so none comes back unseen.
+    private static final Map<String, Integer> LEDGER = Map.of();
 
+    /** The translation's entries, every name it has had: {@code RawSqlBoundary.translated} (the harness's, until the
+     *  setup-SQL build, 2026-12-05), {@code H2Text.adapted} (build 8's, never landed). */
     private static final Pattern SITE =
-            Pattern.compile("RawSqlBoundary(\\.|::)translated");
+            Pattern.compile("(RawSqlBoundary|H2Text)(\\.|::)(translated|adapted)");
+
+    /** {@code LEDGER}, as this run reads it: the core's (compatibility's guard target adds the test runner's and
+     *  compatibility's rows: step 9's S6, count 8, 2026-11-30). */
+    Map<String, Integer> ledger() {
+        return LEDGER;
+    }
 
     @Test
     void rawSqlTranslationCallersAreLedgered() throws IOException {
         Map<String, Integer> found = new TreeMap<>();
-        for (String root : new String[] {"core/src/main/java", "core/src/main/duckdb", "core/src/test/java"}) {
-            try (Stream<Path> files = SourceFiles.under(root).stream()) {
+        for (String root : new String[] {"core/src/main/java", "core/src/main/duckdb", "core/src/edge_harness/java",
+                "core/src/test/java"}) {
+            try (Stream<Path> files = SourceFiles.underWithMoved(root).stream()) {
                 for (Path f : files
                         .filter(p -> p.toString().endsWith(".java"))
                         .filter(p -> !p.getFileName().toString()
@@ -98,8 +102,8 @@ class RawSqlLedgerTest {
                 }
             }
         }
-        assertEquals(new TreeMap<>(LEDGER), found,
-                "RawSqlBoundary.translated caller set moved — the R0"
+        assertEquals(new TreeMap<>(ledger()), found,
+                "the text-level translation of raw SQL came back — the R0"
                 + " contract admits corpus-AUTHORED text only; a new"
                 + " caller is a violation, a removed caller shrinks the"
                 + " ledger (F7.4 narrows Runner's feed, not this list)");
@@ -133,7 +137,7 @@ class RawSqlLedgerTest {
         Pattern ctor = Pattern.compile("new SqlSource\\.RawSql\\(");
         Map<String, Integer> found = new TreeMap<>();
         for (String root : new String[] {"core/src/main/java", "core/src/main/duckdb", "core/src/test/java"}) {
-            try (Stream<Path> files = SourceFiles.under(root).stream()) {
+            try (Stream<Path> files = SourceFiles.underWithMoved(root).stream()) {
                 for (Path f : files
                         .filter(p -> p.toString().endsWith(".java"))
                         .filter(p -> !p.getFileName().toString()

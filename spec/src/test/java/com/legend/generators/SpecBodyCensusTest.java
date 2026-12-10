@@ -110,7 +110,7 @@ public class SpecBodyCensusTest {
                     String text = Files.readString(f, StandardCharsets.UTF_8);
                     sources.add(new Compiler.ModelSource(repo + ":" + slash(root.relativize(f)), text));
                     for (PackageableElement el : com.legend.door.ModelFromText.parse(text,
-                            com.legend.parser.Dialect.LEGEND_PLATFORM).elements()) {
+                            com.legend.parser.GrammarLevel.LEGEND_PLATFORM).elements()) {
                         if (el instanceof com.legend.model.Function fn) {
                             engineHalfIds.add(com.legend.model.SignatureMangle.mangle(fn));
                         }
@@ -125,7 +125,7 @@ public class SpecBodyCensusTest {
             List<String> parseWalls = new ArrayList<>();
             Compiler.ParsedModule module = Compiler.parseSources(sources,
                     (name, err) -> parseWalls.add(name + ": PARSE " + first(err)),
-                    com.legend.parser.Dialect.LEGEND_PLATFORM);
+                    com.legend.parser.GrammarLevel.LEGEND_PLATFORM);
             // the spec's native declarations are the SPEC of natives the
             // registry defines — the registry is the definition; they drop
             List<PackageableElement> kept = module.model().elements().stream()
@@ -156,7 +156,15 @@ public class SpecBodyCensusTest {
         // 2. TYPE — every function the model holds (the spec's Pure-bodied
         // functions plus every derived property lifted to <owner>$prop$<name>),
         // each body typed once through the ordinary compile entry
-        SpecCompiler specs = new SpecCompiler(ctx);
+        // the census types UPSTREAM's code (legend-pure's and legend-engine's own Pure), so its comparisons across
+        // types are that code's meaning, never lite's mistakes: typed under a compatibility door's kind of setting,
+        // which answers the call, not lite's, which refuses it (the edition program's step 4, 2026-11-26: lite strict
+        // inside bodies refused ten of upstream's own test bodies, testEqEnum, testCompareMixedTypes and the like,
+        // which compare two types on purpose). In legend-pure's edition since L4 of the one-edition program
+        // (2026-12-03): that code means what legend-pure says, its texts included (format's %r, toRepresentation, an
+        // instance's toString), which lite's edition refuses in lite's own code alone (item 22 (7) of the plan of
+        // record); typed in lite's, eighteen of legend-pure's own test bodies were refused at boot
+        SpecCompiler specs = new SpecCompiler(ctx, com.legend.compiler.spec.edition.Edition.PURE);
         List<String> ok = new ArrayList<>();
         Map<String, String> failures = new TreeMap<>();
         Map<String, String> stdlibFailures = new TreeMap<>();
@@ -259,9 +267,13 @@ public class SpecBodyCensusTest {
         // MultiExecutionContext (ExecutionOptionContext's superclass); its
         // allContexts body is the engine's plan-time context flattening — walled
         // with its reason (the platform reads the option context's flags directly)
-        org.junit.jupiter.api.Assertions.assertTrue(walled.size() <= 26,
+        // 26 -> 28 (2026-12-04, the landing's preparation; RULED by the user 2026-12-04, "Okay", piece 1's batch 2, B10): legend-pure's
+        // own testIsPrimitive and testIsEnum (is.pure) ask is of a primitive, which the type-checker refuses at every
+        // door since c0dc609 (register S463, the user's ruling of 2026-12-03): walled with that reason in WalledBodies,
+        // where until now they were this census's two UNWALLED boot failures
+        org.junit.jupiter.api.Assertions.assertTrue(walled.size() <= 28,
                 () -> "spec body census WALLED rows GREW: " + walled.size()
-                        + " > 23 (shrink-only; a new wall needs its reason in WalledBodies):\n  "
+                        + " > 28 (shrink-only; a new wall needs its reason in WalledBodies):\n  "
                         + String.join("\n  ", walled.keySet()));
         // THE STANDARD-LIBRARY PIN (platform architecture study, 2026-09-24):
         // every body in the five core_functions_* repositories — library and PCT
@@ -295,7 +307,11 @@ public class SpecBodyCensusTest {
         // state — a call to either name WAS ambiguous under the old key, hidden
         // by `<T>` in one spelling. Step A4 (members bound to properties) removes
         // the lift and the four walls with it; task #43 tracks the pin.
-        org.junit.jupiter.api.Assertions.assertTrue(loadWalls.size() <= 5,
+        // 5 -> 1 (2026-12-10, heavy failures A3 follow-up, measured): 2 walls at e2b6ba719 (typedOK 2268), the four
+        // qualified-property walls above already gone; 1 at 9926619ea (typedOK 2279), #183 (NameResolver keeps a
+        // primitive extension's type variables) having loaded legend-pure's cast.pure and typed its 11 bodies. Lowered
+        // so the next wall is a finding, never a spare place.
+        org.junit.jupiter.api.Assertions.assertTrue(loadWalls.size() <= 1,
                 () -> "spec body census load walls GREW: " + loadWalls);
     }
 
@@ -334,6 +350,7 @@ public class SpecBodyCensusTest {
         }
         return "";
     }
+
 
     private static void bump(Map<String, Integer> m, String k) {
         m.merge(k, 1, Integer::sum);

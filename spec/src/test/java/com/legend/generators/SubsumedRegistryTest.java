@@ -48,7 +48,7 @@ class SubsumedRegistryTest {
             // like any declaration, 2026-10-06)
             // 2. dead value: no main-tree source names the FQN outside Subsumed.java
             // core's main sources, as spec_tests declares them (SourceFiles; Bazel workplan P3-27b)
-            try (Stream<Path> walk = com.legend.testing.SourceFiles.under("core/src/main/java").stream()) {
+            try (Stream<Path> walk = com.legend.testing.SourceFiles.underWithMoved("core/src/main/java").stream()) {
                 for (Path f : walk.filter(p -> p.toString().endsWith(".java")).sorted().toList()) {
                     if (f.endsWith("Subsumed.java")) {
                         continue;

@@ -257,6 +257,16 @@ public final class ExecuteChainAssembly {
         return binder.substring(0, cut);
     }
 
+    /** {@code q}, an execute's query argument, read through its lets and its STRUCTURAL selections ({@link
+     *  #peelSelections}: a literal-selected branch, a cast to a function type, {@code ->at(k)} over a literal collection
+     *  -- the folded {@code compileLegendGrammar(...)} carrier's {@code ->at(0)->cast(...)}), no call inlined: the query
+     *  as the program states it. For a reader that asks what a query's last statement is without planning it (census
+     *  C06 of the one-edition program, 2026-12-03: legend-engine's door reads an executed serialize's values whether the
+     *  query was written inline or compiled from its text, {@code edge.PrintedRelations}). */
+    public static TypedSpec selectedQuery(TypedSpec q, List<TypedSpec> letPrefix) {
+        return peelSelections(Lets.bound(q, letPrefix), letPrefix);
+    }
+
     /** STRUCTURAL query selection — pure data selection over literal
      * shapes, no value computed (foldPairProjection's rule): a query
      * lambda chosen by {@code if(<literal>, |{|q1}, |{|q2})} (the corpus's
@@ -368,25 +378,13 @@ public final class ExecuteChainAssembly {
      * TDS and class roots (the tdsBuilder / classBuilder envelopes) and
      * String scalars (JSON-quoted) are the next leg — each a NAMED wall. */
     public static TypedSpec legendQueryEnvelope(TypedSpec chain,
-            com.legend.compiler.element.ModelContext model,
-            @com.legend.base.Nullable String activitySql) {
-        TypedSpec root = chain;
-        while (root instanceof TypedFrom f) {
-            root = f.source();
-        }
+            com.legend.compiler.element.ModelContext model) {
         ExprType str = ExprType.one(Type.Primitive.STRING);
-        if (root instanceof com.legend.compiler.spec.typed.TypedSerialize) {
-            TypedSpec parts = new TypedCollection(List.of(
-                    new com.legend.compiler.spec.typed.TypedCString(
-                            "{\"builder\":{\"_type\":\"json\"},\"values\":", str),
-                    chain,
-                    new com.legend.compiler.spec.typed.TypedCString("}", str)),
-                    new ExprType(Type.Primitive.STRING,
-                            Multiplicity.Bounded.ZERO_MANY), false);
-            return call(model, "meta::pure::functions::string::joinStrings",
-                    List.of(parts,
-                            new com.legend.compiler.spec.typed.TypedCString("", str)),
-                    str);
+        if (serializedRoot(chain) || Type.isRelation(chain.info().type()) || classesRoot(chain)) {
+            // legend-engine's envelopes (json, tdsBuilder, classBuilder): printed at the edge where a test reads them,
+            // refused by the frame planner otherwise (part B's B8a and B8b, 2026-11-30), never minted here
+            throw new IllegalStateException("a serialized, relation or class root's envelope is legend-engine's text,"
+                    + " refused by the frame planner before it is asked here");
         }
         Type t = chain.info().type();
         if (t instanceof Type.Primitive p
@@ -397,20 +395,27 @@ public final class ExecuteChainAssembly {
             return call(model, "meta::pure::functions::string::toString",
                     List.of(chain), str);
         }
-        if (Type.isRelation(t)) {
-            return new com.legend.compiler.spec.typed.TypedJsonResult(chain,
-                    com.legend.compiler.spec.typed.TypedJsonResult.Kind.TDS,
-                    activitySql, str);
-        }
-        if (t instanceof Type.ClassType && chain.info().multiplicity().isMany()) {
-            return new com.legend.compiler.spec.typed.TypedJsonResult(chain,
-                    com.legend.compiler.spec.typed.TypedJsonResult.Kind.CLASS,
-                    activitySql, str);
-        }
         throw new com.legend.error.NotImplementedException(
                 "executeLegendQuery over a " + t.typeName()
                         + " result: the result JSON envelope is not emitted yet");
     }
+
+    /** Whether the string entry's chain is a class root's objects (a class collection): legend-engine's classBuilder. */
+    public static boolean classesRoot(TypedSpec chain) {
+        return chain.info().type() instanceof Type.ClassType && chain.info().multiplicity().isMany();
+    }
+
+    /** Whether the string entry's chain is a serialize under its from() envelopes: its value is one JSON text. */
+    public static boolean serializedRoot(TypedSpec chain) {
+        TypedSpec root = chain;
+        while (root instanceof TypedFrom f) {
+            root = f.source();
+        }
+        return root instanceof com.legend.compiler.spec.typed.TypedSerialize;
+    }
+
+    // (concatenated, the platform's string::plus over texts that the edge's string-entry envelope wrote around a
+    // serialized root: gone 2026-11-30 with it, part B's B8b)
 
     private static TypedSpec call(com.legend.compiler.element.ModelContext model,
             String fqn, List<TypedSpec> args, ExprType out) {
@@ -515,7 +520,13 @@ public final class ExecuteChainAssembly {
      * mappings / JSON sources — the XStore rule, same as FromChecker's
      * instance-runtime arm). Inliner-consumed query lets accumulate into
      * {@code queryLetsSink} (the resolver's let env resolves surviving
-     * reads — engine inScopeVars).
+     * reads — engine inScopeVars). The lets before the query and the query's
+     * own statements are placed by one rule, read from their shape, whoever
+     * wrote the program ({@code UserCallInliner.inlineFrameQuery}). The chain
+     * is marked as an execute's ({@link TypedFrom#executeRows}): the FRAME
+     * BOUNDARY the code that reads its rows is placed around (piece 2(b),
+     * 2026-12-06; until then a test body's lets were placed by a question of
+     * the program, {@code testBody}).
      */
     public static Chain chain(Prepared p, TypedNativeCall ec,
             List<TypedSpec> letPrefix, SpecCompiler specs,
@@ -523,8 +534,8 @@ public final class ExecuteChainAssembly {
             Map<String, TypedSpec> queryLetsSink) {
         List<TypedSpec> qb = new ArrayList<>(letPrefix);
         qb.addAll(p.lam().body());
-        var inliner = new UserCallInliner(specs);
-        TypedSpec chain = inliner.inlineBody(qb).get(0);
+        var inliner = new UserCallInliner(specs, null);
+        TypedSpec chain = inliner.inlineFrameQuery(qb, true).get(0);
         queryLetsSink.putAll(inliner.queryLets());
         if (!containsTypedFrom(chain)) {
             if (p.mref() == null) {
@@ -563,7 +574,10 @@ public final class ExecuteChainAssembly {
                 bound = bound.withImportDataFlowColumns(ImportDataFlow.columns(
                         p.mref().fullPath(), chain, specs.ctx()));
             }
-            chain = new TypedFrom(chain, bound, chain.info());
+            chain = new TypedFrom(chain, bound, chain.info()).asExecuteRows();
+        } else {
+            // the query's own ->from() envelopes on its pipeline: the execute's query (the frame boundary)
+            chain = executeRows(chain);
         }
         // a TDS-typed root (tableToTDS, a TabularDataSet-declared value)
         // is ONE relation like a schema-typed one: its values envelope
@@ -572,6 +586,18 @@ public final class ExecuteChainAssembly {
                 Type.isRelation(chain.info().type())
                         || com.legend.compiler.element.type.PlatformTypes
                                 .isTdsType(chain.info().type()));
+    }
+
+    /** {@code n}, an execute's query that carries its own {@code ->from()}, with each envelope on its pipeline (never
+     *  inside a lambda: {@link #containsTypedFrom}) marked as the execute's ({@link TypedFrom#executeRows}). */
+    private static TypedSpec executeRows(TypedSpec n) {
+        if (n instanceof TypedFrom f) {
+            return f.asExecuteRows();
+        }
+        if (n instanceof TypedLambda) {
+            return n;
+        }
+        return n.mapChildren(ExecuteChainAssembly::executeRows);
     }
 
     /** Whether the chain (transitively) carries a {@code ->from()}. */

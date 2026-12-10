@@ -6390,20 +6390,22 @@ class DuckDBIntegrationTest extends AbstractDatabaseTest {
 
     @Test
     void testMaxNumbers_preservesIntegerType() throws SQLException {
-        // PCT: |1.23->meta::pure::functions::math::max(2)
-        // DuckDB promotes to DECIMAL, but result 2 should be Integer
-        var result = Lean.run(getCompletePureModelWithRuntime(), "|1.23->meta::pure::functions::math::max(2)", "test::TestRuntime", connection);
-        assertTrue(result.rows().get(0).get(0) instanceof Integer || result.rows().get(0).get(0) instanceof Long,
-                "max(1.23, 2) should return Integer/Long 2, not promoted Decimal, got: " + result.rows().get(0).get(0).getClass());
-        assertEquals(2, ((Number) result.rows().get(0).get(0)).intValue());
+        // PCT: |1.23->meta::pure::functions::math::max(2) -- a Float and an Integer ordered against each other: refused
+        // by the one equality's rule (B3 step 5, the user's ruling of 2026-11-24: ordering is held to it); PCT's own
+        // run answers it at legend-pure's door. A list of both kinds is ordered when it runs (greatest, below).
+        com.legend.error.ModelException refused = org.junit.jupiter.api.Assertions.assertThrows(
+                com.legend.error.ModelException.class, () -> Lean.run(getCompletePureModelWithRuntime(),
+                        "|1.23->meta::pure::functions::math::max(2)", "test::TestRuntime", connection));
+        assertTrue(refused.getMessage().startsWith("max compares Float with Integer"), refused.getMessage());
     }
 
     @Test
     void testMinNumbers_preservesOriginalType() throws SQLException {
-        // PCT: |2->meta::pure::functions::math::min(1.23)
-        // Result 1.23 was originally a Float literal, should preserve its type
-        var result = Lean.run(getCompletePureModelWithRuntime(), "|2->meta::pure::functions::math::min(1.23)", "test::TestRuntime", connection);
-        assertEquals(1.23, ((Number) result.rows().get(0).get(0)).doubleValue(), 0.001);
+        // PCT: |2->meta::pure::functions::math::min(1.23) -- refused by the one equality's rule (B3 step 5), as max above
+        com.legend.error.ModelException refused = org.junit.jupiter.api.Assertions.assertThrows(
+                com.legend.error.ModelException.class, () -> Lean.run(getCompletePureModelWithRuntime(),
+                        "|2->meta::pure::functions::math::min(1.23)", "test::TestRuntime", connection));
+        assertTrue(refused.getMessage().startsWith("min compares Integer with Float"), refused.getMessage());
     }
 
     @Test
@@ -6502,7 +6504,7 @@ class DuckDBIntegrationTest extends AbstractDatabaseTest {
         // DateTime wins — VARIANT preserves original TIMESTAMP type
         var result = Lean.run(getCompletePureModelWithRuntime(), "|[%2025-02-10T20:10:20+0000, %2025-02-10]->meta::pure::functions::collection::greatest()", "test::TestRuntime", connection);
         Object val = result.rows().get(0).get(0);
-        assertEquals("2025-02-10T20:10:20+0000", val.toString(),
+        assertEquals("2025-02-10T20:10:20.000000000", val.toString(),
                 "greatest where DateTime wins keeps the DateTime print form");
     }
 
@@ -6835,8 +6837,9 @@ class DuckDBIntegrationTest extends AbstractDatabaseTest {
         var ex = assertThrows(
                 com.legend.error.LegendCompileException.class,
                 () -> executeRelation(pureQuery));
-        assertTrue(ex.getMessage().contains("Invalid window frame boundary"),
-                "Expected 'Invalid window frame boundary' message, got: " + ex.getMessage());
+        // its kind, in lite's sentence on the product road; legend-pure's is the edge's (the P2 checkpoint audit's M4)
+        assertTrue(ex.getMessage().contains("lower bound of window frame cannot be greater than the upper bound"),
+                "Expected the inverted frame's refusal, got: " + ex.getMessage());
     }
 
     @Test
@@ -6848,7 +6851,8 @@ class DuckDBIntegrationTest extends AbstractDatabaseTest {
         var ex = assertThrows(
                 com.legend.error.LegendCompileException.class,
                 () -> executeRelation(pureQuery));
-        assertTrue(ex.getMessage().contains("Invalid window frame boundary"),
-                "Expected 'Invalid window frame boundary' message, got: " + ex.getMessage());
+        // its kind, in lite's sentence on the product road; legend-pure's is the edge's (the P2 checkpoint audit's M4)
+        assertTrue(ex.getMessage().contains("lower bound of window frame cannot be greater than the upper bound"),
+                "Expected the inverted frame's refusal, got: " + ex.getMessage());
     }
 }

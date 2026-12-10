@@ -123,7 +123,7 @@ real Kafka) is later work.
 
 **A1. Ingests in lite's compiler.** *Built 2026-10-29:* `###Lakehouse` and `include Ingest`
 (`LakehouseSectionGrammar`, `Protocol.PIngest`, `IngestDefinition`, the JSON reader and writer, the printer),
-`parser/LakehouseIngestTest`; SEMANTICS_REGISTER S401-S405, OWN_CORPUS_DECISIONS §16.
+`parser/LakehouseIngestTest`; the register's rows lakehouse-ingest-grammar, ingest-read-modes, ingest-function-dataset, batch-milestoned-columns and ingest-column-types, OWN_CORPUS_DECISIONS §16.
 
 - **Build:**
   - The `###Lakehouse` `Ingest` element, parsed:

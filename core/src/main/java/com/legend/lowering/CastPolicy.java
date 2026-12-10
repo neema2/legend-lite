@@ -30,30 +30,30 @@ final class CastPolicy {
     private CastPolicy() {
     }
 
-    // T4 LEG 1 — THREE REFEREE VERDICTS (2026-08-24, recorded in
+    // T4 LEG 1 — THREE REFERENCE-ENGINE VERDICTS (2026-08-24, recorded in
     // TYPED_SQL_IR.md): the mapping-read conformance (concrete
     // Float/String contracts convert IN SQL — the user ruling stands)
     // was applied at the PROJECTION boundary by OUTPUT-NAME lookup and
     // rejected three ways: (1) the flat class form pins the engine's
-    // WIRE-typed plan metadata (TypedProject.wireForm now carries that
-    // lane fact); (2) deep-join schemas collide output names — an
+    // WIRE-typed plan metadata (a lane fact the product no longer
+    // carries: TypedProject.wireForm was deleted, train 17, 2026-11-18); (2) deep-join schemas collide output names — an
     // Integer column conformed to String off a same-named column;
     // (3) a conform cast on ONE union branch breaks branch-projection
     // identity and reorders the merge. The SOUND seam is the
     // PROPERTY-READ PAIRING (property meets its mapped column uniquely,
     // no name lookup) — the next attempt builds THERE. The Cast.conform
-    // provenance + engine-text elision + rebuild transports stay: they
+    // provenance + wire-cast elision + rebuild transports stay: they
     // are the correct plumbing for that seam.
 
     /** The cast policy over an ALREADY-LOWERED source (scalar or window channel). */
-    static SqlExpr lower(TypedCast c, SqlExpr value, boolean isMany, boolean engineText) {
-        if (c.wire() && engineText) {
-            // the mapping's WIRE coercion — the engine runtime converts on
-            // the wire and its SQL/plan text never spells it; execution
-            // (boundary inactive) keeps the SQL cast (DuckDB does not
-            // wire-convert — audit 19 F7)
-            return value;
-        }
+    static SqlExpr lower(TypedCast c, SqlExpr value, boolean isMany) {
+        // a mapping's WIRE coercion is written as any cast is (DuckDB does not wire-convert, audit 19 F7); the two-form
+        // LoweringForms#wireCast, identical in both forms, went with the edition program's dead choices, 2026-11-25
+        return written(c, value, isMany);
+    }
+
+    /** The cast as the product writes it. */
+    private static SqlExpr written(TypedCast c, SqlExpr value, boolean isMany) {
         boolean variantSource = c.source().info().type()
                 instanceof Type.ClassType ct && PlatformTypes.isVariant(ct);
         if (!variantSource) {
@@ -82,7 +82,7 @@ final class CastPolicy {
                 if (value instanceof SqlExpr.ArrayLit lit) {
                     return new SqlExpr.ArrayLit(lit.elements().stream()
                             .map(e -> (SqlExpr) new SqlExpr.Cast(
-                                    e, PureSql.type(c.target())))
+                                    e, PureSql.type(c.target()), SqlExpr.Reason.USER))
                             .toList());
                 }
                 return isMany
@@ -90,15 +90,15 @@ final class CastPolicy {
                                 new SqlExpr.Lambda(List.of("x"),
                                         new SqlExpr.Cast(
                                                 SqlExpr.Column.derived(null, "x"),
-                                                PureSql.type(c.target()))))
-                        : new SqlExpr.Cast(value, PureSql.type(c.target()));
+                                                PureSql.type(c.target()), SqlExpr.Reason.USER)))
+                        : new SqlExpr.Cast(value, PureSql.type(c.target()), SqlExpr.Reason.USER);
             }
             // the []-born Nil cast to a Variant is the TYPED null: the cast is what types the empty (as the
             // typer reads it, Variant[0..0]), and Postgres's jsonb operators refuse an untyped NULL (2026-10-17,
             // the Cypher island's arm of a class lacking a property typed two ways, the study's §12.62)
             if ((value instanceof SqlExpr.NullLit || src instanceof Type.ClassType sn && PlatformTypes.isNil(sn))
                     && c.target() instanceof Type.ClassType tv && PlatformTypes.isVariant(tv)) {
-                return new SqlExpr.Cast(value, SqlType.Scalar.JSON);
+                return new SqlExpr.Cast(value, SqlType.Scalar.JSON, SqlExpr.Reason.USER);
             }
             return value;
         }
@@ -123,7 +123,7 @@ final class CastPolicy {
                     // 'null' vs toVariant([]) = '[]'); the list CONSUMERS
                     // (contains/isEmpty/joinStrings) are null-safe instead.
                     : new SqlExpr.Cast(value,
-                            new SqlType.Array(PureSql.type(c.target())));
+                            new SqlType.Array(PureSql.type(c.target())), SqlExpr.Reason.USER);
         }
         if (c.target() instanceof Type.ClassType tc
                 && !PlatformTypes.isVariant(tc)
@@ -134,7 +134,7 @@ final class CastPolicy {
             // extraction arm in scalar() fields them).
             throw new ModelException(
                     LegendCompileException.Phase.LOWER,
-                    "The type " + tc.fqn() + " is not supported yet!");
+                    com.legend.error.CompileKind.TYPE_NOT_SUPPORTED_YET, java.util.List.of(tc.fqn()));
         }
         // A Variant to STRING is its TEXT: fromJson('"Hello"')->to(@String)
         // is 'Hello' (variant/convert/to.pure testToString), never the JSON
@@ -152,7 +152,7 @@ final class CastPolicy {
             return new SqlExpr.Cast(
                     SqlExpr.Call.of(SqlFn.VARIANT_GET, value,
                             new SqlExpr.StringLit("$")),
-                    PureSql.type(c.target()));
+                    PureSql.type(c.target()), SqlExpr.Reason.USER);
         }
         // The dialect may render this cast through its text-extraction idiom
         // (DuckDB ->>) — that is RENDERING knowledge; the IR keeps the access.
@@ -162,9 +162,9 @@ final class CastPolicy {
         if ((c.target() == Type.Primitive.DECIMAL)
                 && c.source().info().type() == Type.Primitive.INTEGER) {
             return new SqlExpr.Cast(value,
-                    new com.legend.sql.SqlType.Decimal(38, 0));
+                    new com.legend.sql.SqlType.Decimal(38, 0), SqlExpr.Reason.USER);
         }
-        return new SqlExpr.Cast(value, PureSql.type(c.target()));
+        return new SqlExpr.Cast(value, PureSql.type(c.target()), SqlExpr.Reason.USER);
     }
 
     static SqlExpr castByPolicy(SqlExpr e, Type src, Type target) {
@@ -176,13 +176,16 @@ final class CastPolicy {
      * cross-kind raise never applies to it. */
     static SqlExpr castByPolicy(SqlExpr e, Type src, Type target,
             boolean wire) {
+        // a cast that can never succeed raises (Pure's); legend-engine's, whose processCast of a scalar is the value
+        // itself, is its own function the type-checker chose, castAsTheDatabase (P1 of the one-edition program,
+        // 2026-12-02), and never reaches here
         if (!wire && crossKindRaise(src, target) instanceof SqlExpr raise) {
             return raise;
         }
         if (isSqlPrimitive(target) && isSqlPrimitive(src)
                 && !isWidening(src, target)
                 && !PureSql.type(src).equals(PureSql.type(target))) {
-            return new SqlExpr.Cast(e, PureSql.type(target));
+            return new SqlExpr.Cast(e, PureSql.type(target), SqlExpr.Reason.USER);
         }
         return e;
     }
@@ -197,37 +200,19 @@ final class CastPolicy {
      * (per-lane adjudication territory, not this burn); null = not a
      * concrete primitive (Any/class casts flow). */
     static @com.legend.base.Nullable SqlExpr crossKindRaise(Type src, Type target) {
-        Type.Primitive.Family sf = familyOf(src);
-        Type.Primitive.Family tf = familyOf(target);
-        if (sf == null || tf == null || sf == tf) {
+        // STRING interconverts with NUMERIC and TEMPORAL -- the standing PRODUCT conversion contract,
+        // reference-pinned (TypeConversionCheckerTest$StringToInteger IS the String->Integer pin; the view family pins
+        // Integer->String; temporal strings are the wire carrier). The remaining cross pairs (boolean<->anything,
+        // temporal<->numeric) can never succeed in any lane and raise pure's Cast exception: the one rule, the
+        // type-checker's too (Type.castNeverSucceeds; the L3 audit's SF5, 2026-12-03)
+        if (!Type.castNeverSucceeds(src, target)) {
             return null;
         }
-        // STRING interconverts with NUMERIC and TEMPORAL — the standing
-        // PRODUCT conversion contract, referee-pinned
-        // (TypeConversionCheckerTest$StringToInteger IS the
-        // String->Integer pin; the view family pins Integer->String;
-        // temporal strings are the wire carrier). The remaining cross
-        // pairs (boolean<->anything, temporal<->numeric) can never
-        // succeed in any lane and raise pure's Cast exception.
-        boolean contract = sf == Type.Primitive.Family.TEXT
-                        && (tf == Type.Primitive.Family.NUMERIC
-                                || tf == Type.Primitive.Family.TEMPORAL)
-                || tf == Type.Primitive.Family.TEXT
-                        && (sf == Type.Primitive.Family.NUMERIC
-                                || sf == Type.Primitive.Family.TEMPORAL);
-        if (contract) {
-            return null;
-        }
-        return SqlExpr.Call.of(com.legend.sql.SqlFn.ERROR,
-                new SqlExpr.StringLit("Cast exception: " + src.typeName()
-                        + " cannot be cast to " + target.typeName()));
-    }
-
-    private static Type.Primitive.@com.legend.base.Nullable Family familyOf(Type t) {
-        if (t instanceof Type.PrecisionDecimal) {
-            return Type.Primitive.Family.NUMERIC;
-        }
-        return t instanceof Type.Primitive p ? p.family() : null;
+        // the two types' names, the edge's sentence's operands (D1.1), and the product's where: planning text (the D
+        // part 1 audit's S4, 2026-11-15)
+        return SqlExpr.Call.of(com.legend.sql.SqlFn.ERROR, new SqlExpr.RaiseText(
+                com.legend.sql.RaiseKind.CAST_IMPOSSIBLE, java.util.List.of(new SqlExpr.StringLit(src.typeName()),
+                        new SqlExpr.StringLit(target.typeName()))));
     }
 
     /** Whether {@code tgt} is {@code src}'s primitive-lattice supertype (cast-as-assertion). */

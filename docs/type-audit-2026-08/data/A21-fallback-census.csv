@@ -945,7 +945,7 @@ op,default_arrow,com.legend.compiler.spec,com/legend/compiler/spec/UserCallInlin
 standin,Type.Primitive.*,com.legend.compiler.spec,com/legend/compiler/spec/UserCallInliner.java,634,bindStringParam,True,,,plain,,com.legend.compiler.element.type.Type.Primitive.STRING));
 throw,INTERNAL_JDK:IllegalStateException,com.legend.compiler.spec,com/legend/compiler/spec/UserCallInliner.java,647,bindStringParam,True,,,INTERNAL_JDK,,"throw new IllegalStateException(""effectful map body reads the"""
 throw,INTERNAL_JDK:IllegalStateException,com.legend.compiler.spec,com/legend/compiler/spec/UserCallInliner.java,670,callArgumentFrame,True,,,INTERNAL_JDK,,"throw new IllegalStateException(""effectful argument to '"""
-standin,Type.Primitive.*,com.legend.compiler.spec,com/legend/compiler/spec/VerdictQueries.java,39,predicateVector,True,,,plain,,"new ExprType(Type.Primitive.BOOLEAN,"
+standin,Type.Primitive.*,com.legend.compiler.spec,com/legend/compiler/spec/AssertConditions.java,39,predicateVector,True,,,plain,,"new ExprType(Type.Primitive.BOOLEAN,"
 comment,default,com.legend.compiler.spec.typed,com/legend/compiler/spec/typed/TypedAggCol.java,19,,True,,,line,,// NO short overload: a defaulted orderKey silently turned an ordered
 op,notnull_ternary,com.legend.compiler.spec.typed,com/legend/compiler/spec/typed/TypedAggregate.java,43,withChildren,True,,,,,TypedLambda ok = a.orderKey() != null ? (TypedLambda) kids.get(i++) : null;
 op,orElseGet,com.legend.compiler.spec.typed,com/legend/compiler/spec/typed/TypedAsOfJoin.java,32,children,True,,,,,".orElseGet(() -> List.of(left, right, match));"

@@ -80,6 +80,15 @@ class IqToPureTest {
     // ------------------------------------------------------------------ shapes and names
 
     @Test
+    void aStringReadAsARealTestsItsBlanksBySqlsTrim() {
+        // blanks alone read as 0.0: the spaces at either end, SQL's TRIM by name -- never Pure's trim, which strips a
+        // line break too (B6 of the edition program's step 8, 2026-11-30)
+        String real = pure("select cast(vc as real) as r from " + T);
+        assertTrue(real.contains("meta::legend::lite::sqlTrim("), real);
+        assertFalse(real.contains("->trim()"), real);
+    }
+
+    @Test
     void aPlainQueryIsFilterSortSelect_withNullTheLowestValue() {
         assertEquals("#>{s::DB.T}#->filter(r|$r.id > 2)"
                         + "->sort([~sm->descending(meta::pure::functions::relation::NullOrder.LAST),"
@@ -989,7 +998,8 @@ class IqToPureTest {
         // read only strings that are their own keys (IQ shows the first value of a key it meets)
         // IQ island, 2026-10-15: MAX of a column of strings shows a value of the greatest key, packed behind its key
         String max = pure("SELECT MAX(vc) AS m FROM " + T);
-        assertTrue(max.contains("->max()") && max.contains("indexOf") && max.contains("regexpReplace(' +$'"), max);
+        assertTrue(max.contains("->max()") && max.contains("meta::legend::lite::sqlPosition")
+                && max.contains("regexpReplace(' +$'"), max);
         assertTrue(pure("SELECT MAX(RTRIM(vc)) AS m FROM " + T).contains("->max()"));
         assertTrue(pure("SELECT COUNT(DISTINCT vc) AS m FROM " + T).contains("regexpReplace(' +$', '', false)"));
     }

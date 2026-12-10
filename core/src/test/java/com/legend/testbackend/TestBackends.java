@@ -27,8 +27,16 @@ public final class TestBackends {
      *  ({@code SqlDialect.databaseSettings}, which a plan's target carries and exec writes where it opens an in-memory
      *  H2; the C checkpoint's SHOULD-FIX 3, 2026-11-12: until then {@code H2Connector.SETTINGS}). */
     public static String h2UrlSettings() {
+        // the product's database, named (the audit's J22, 2026-11-17)
+        return h2UrlSettings(com.legend.model.ConnectionData.PRODUCT);
+    }
+
+    /** {@link #h2UrlSettings()} for {@code style}'s H2 database (the settings its H2 dialect was made with, its
+     *  connection's data: the audit's J22; a list since the one-edition program's L6, 2026-12-03). */
+    public static String h2UrlSettings(com.legend.model.ConnectionData style) {
         StringBuilder url = new StringBuilder(";NON_KEYWORDS=" + com.legend.sql.dialect.H2.NON_KEYWORDS);
-        for (com.legend.sql.dialect.SqlDialect.Setting s : new com.legend.sql.dialect.H2().databaseSettings().required()) {
+        for (com.legend.sql.dialect.SqlDialect.Setting s : com.legend.database.Databases.dialect(DatabaseType.H2, com.legend.database.Databases.settings(style.sessionSettings())).databaseSettings()
+                .required()) {
             url.append(';').append(s.name()).append('=').append(s.value());
         }
         return url.toString();
@@ -75,12 +83,8 @@ public final class TestBackends {
         return of(Databases.PLATFORM);
     }
 
-    /** The database the SQL-text replay referee runs on ({@code Databases.REPLAY_REFEREE}, H2): legend-engine's own
-     *  H2, 2.1.214, loaded apart from lite's (2.5.252) -- the referee stands in for the engine's database (the user,
-     *  2026-11-05; {@link EngineH2Referee}). */
-    public static RefereeBackend referee() {
-        return EngineH2Referee.INSTANCE;
-    }
+    // (referee(), the database the SQL-text replay referee runs on: compatibility's test harness's since step 9's S7,
+    // 2026-11-30 -- testbackend.RefereeBackend.instance(), in compatibility/test-harness/src/test)
 
     /** The backend {@code session} is on: the database whose connector names the product its driver reports
      *  ({@code exec.Sessions.jdbcProduct}). A session on no database the platform executes on is refused, as an

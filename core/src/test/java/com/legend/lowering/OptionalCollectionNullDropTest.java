@@ -68,6 +68,16 @@ class OptionalCollectionNullDropTest {
         return r.value();
     }
 
+    /** {@code query}'s size error at the edge, in its formatter's words after the run (stage B's B1, 2026-11-20): a
+     *  size only the database counted prints {@code <computed>} (D1, register S389; until B1 the edge's SQL wrote the
+     *  size the database counted, the D part 1 audit's S5, 2026-11-15). */
+    private static void edgeSize(String query) {
+        var ex = assertThrows(Exception.class, () -> Lean.runAt(MODEL, query, "m::RT", conn,com.legend.testing.EdgeDoors.PURE));
+        String words = com.legend.edge.PureMessages.compile(ex);
+        assertTrue(words.contains("Cannot cast a collection of size " + com.legend.result.RaiseWords.COMPUTED + " to"),
+                "expected pure's cast error at the edge, got: " + words);
+    }
+
     @Test
     @DisplayName("the collection itself: [Al, Cee] — no empties")
     void collectionHoldsNoEmpties() throws SQLException {
@@ -102,9 +112,9 @@ class OptionalCollectionNullDropTest {
     void toOneCountsPureCollection() {
         var ex = assertThrows(Exception.class,
                 () -> run("{| m::P.all().nick->toOne();}"));
-        assertTrue(ex.getMessage().contains("size 2")
-                        || ex.getMessage().contains("2 to multiplicity"),
+        assertTrue(ex.getMessage().contains("Cannot cast a collection of size"),
                 "expected pure's size-2 cast error, got: " + ex.getMessage());
+        edgeSize("{| m::P.all().nick->toOne();}");
     }
 
     @Test
@@ -121,9 +131,9 @@ class OptionalCollectionNullDropTest {
     void relationLaneToOneCountsPure() {
         var ex = assertThrows(Exception.class,
                 () -> run("{| #>{s::DB.P}#->map(r|$r.NICK)->toOne();}"));
-        assertTrue(ex.getMessage().contains("size 2")
-                        || ex.getMessage().contains("2 to multiplicity"),
+        assertTrue(ex.getMessage().contains("Cannot cast a collection of size"),
                 "expected pure's size-2 cast error, got: " + ex.getMessage());
+        edgeSize("{| #>{s::DB.P}#->map(r|$r.NICK)->toOne();}");
     }
 
     @Test

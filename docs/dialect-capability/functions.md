@@ -17,10 +17,6 @@ What each dialect does with each function of the SQL IR. The legend, the method 
 - [MariaDb](#mariadb)
 - [MySql](#mysql)
 - [MongoDb](#mongodb)
-- [Deephaven](#deephaven)
-- [EngineStyleH2](#enginestyleh2)
-- [EngineStyleDB2](#enginestyledb2)
-- [EngineStyleComposite](#enginestylecomposite)
 
 ## H2
 
@@ -49,7 +45,9 @@ Database types planned with it: H2.
 | `IS_NOT_NULL` | spelled | `an operator (isNotNullTest)` |  | 89 |
 | `IN` | emulated | `inList` |  | 6 |
 | `COALESCE` | spelled | `coalesce` |  | 552 |
-| `PARSE_INT` | emulated | `castAs: BIGINT` |  | 11 |
+| `PARSE_INT` | emulated | `parseInteger` |  | 11 |
+| `CAST_INT` | emulated | `rawCast` |  | 0 |
+| `CAST_FLOAT` | emulated | `rawCast` |  | 0 |
 | `CONCAT` | emulated | `concatFlat` |  | 756 |
 | `LENGTH` | spelled | `length` |  | 73 |
 | `UPPER` | spelled | `upper` |  | 2 |
@@ -57,6 +55,7 @@ Database types planned with it: H2.
 | `GREATEST` | spelled | `greatest` |  | 52 |
 | `LEAST` | spelled | `least` |  | 8 |
 | `CONCAT_JOIN` | spelled | `concat` |  | 0 |
+| `CONCAT_WS` | spelled | `concat_ws` |  | 0 |
 | `LIST_FILTER` | refused | `reached a dialect without a list encoding` | `via AnsiSqlRenderer.listCall` | 23 |
 | `LIST_TRANSFORM` | refused | `reached a dialect without a list encoding` | `via AnsiSqlRenderer.listCall` | 31 |
 | `LIST_CONCAT` | refused | `reached a dialect without a list encoding` | `via AnsiSqlRenderer.listCall` | 2 |
@@ -79,13 +78,15 @@ Database types planned with it: H2.
 | `SIN` | spelled | `sin` |  | 3 |
 | `COS` | spelled | `cos` |  | 3 |
 | `TAN` | spelled | `tan` |  | 2 |
-| `ASIN` | emulated | `domainGuarded: asin` |  | 4 |
-| `ACOS` | emulated | `domainGuarded: acos` |  | 4 |
+| `ASIN` | emulated | `inverseTrig` |  | 4 |
+| `ACOS` | emulated | `inverseTrig` |  | 4 |
 | `ATAN` | spelled | `atan` |  | 3 |
 | `ATAN2` | spelled | `atan2` |  | 3 |
 | `SINH` | spelled | `sinh` |  | 22 |
 | `COSH` | spelled | `cosh` |  | 24 |
 | `TANH` | spelled | `tanh` |  | 29 |
+| `ACOS_IN_DOMAIN` | emulated | `inverseTrig` |  | 0 |
+| `ASIN_IN_DOMAIN` | emulated | `inverseTrig` |  | 0 |
 | `CEILING` | emulated | `bigintOf: ceil` |  | 12 |
 | `FLOOR` | emulated | `bigintOf: floor` |  | 18 |
 | `ROUND` | emulated | `roundHalfEven` |  | 22 |
@@ -99,8 +100,9 @@ Database types planned with it: H2.
 | `BIT_NOT` | refused | `bitNot reached H2, which has no xor()` |  | 15 |
 | `REGEXP_EXTRACT` | emulated | `regexpExtractArm` |  | 45 |
 | `REGEXP_EXTRACT_ALL` | spelled | `regexp_extract_all` |  | 13 |
-| `REGEXP_REPLACE` | spelled | `regexp_replace` |  | 8 |
+| `REGEXP_REPLACE` | emulated | `regexpReplace` |  | 8 |
 | `REGEXP_FULL_MATCH` | emulated | `regexpFullMatch` |  | 49 |
+| `IS_NUMERIC` | emulated | `isNumeric` |  | 0 |
 | `MAP_FROM_LISTS` | spelled | `map` |  | 3 |
 | `MAP_FROM_ENTRIES` | spelled | `map_from_entries` |  | 13 |
 | `MAP_EMPTY` | refused | `an empty map reached H2, which has no map type` |  | 8 |
@@ -109,6 +111,7 @@ Database types planned with it: H2.
 | `MAP_VALUES` | spelled | `map_values` |  | 4 |
 | `MAP_CONCAT` | spelled | `map_concat` |  | 9 |
 | `SUBSTRING` | spelled | `substr` |  | 140 |
+| `SUBSTRING_AS_GIVEN` | spelled | `substr` |  | 0 |
 | `STRPOS` | spelled | `LOCATE` |  | 287 |
 | `STARTS_WITH` | emulated | `(LEFT(…, CHAR_LENGTH(…)) = …)` |  | 60 |
 | `ENDS_WITH` | emulated | `(RIGHT(…, CHAR_LENGTH(…)) = …)` |  | 60 |
@@ -146,10 +149,10 @@ Database types planned with it: H2.
 | `DATE_TRUNC_DAY` | emulated | `castAs: DATE` |  | 4 |
 | `MAKE_DATE` | spelled | `make_date` |  | 2 |
 | `MAKE_TIMESTAMP` | refused | `a date-time constructor reached H2, which has no make_timestamp()` |  | 10 |
-| `DATE_TRUNC` | emulated | `dateTruncDateGrained` |  | 0 |
+| `DATE_TRUNC` | emulated | `dateTruncDateGrained: iso_week` |  | 0 |
 | `ADD_INTERVAL` | emulated | `dateUnit, part: dateadd(…, …, …)` |  | 93 |
 | `DATE_DIFF` | emulated | `dateDiffArm` |  | 53 |
-| `TIME_BUCKET` | emulated | `timeBucket` |  | 109 |
+| `TIME_BUCKET` | refused | `a time bucket reached H2, which has no time_bucket()` |  | 109 |
 | `TIMEZONE` | emulated | `by its operands: CAST(FORMATDATETIME((…) AT TIME ZONE …, 'yyyy-MM-dd HH:mm:ss.SSSSSSSSS') AS T... / CAST(CONCAT(CAST(CAST(… AS TIMESTAMP(9)) AS VARCHAR), ' ', …) AS TIMESTAMP(9)...` |  | 6 |
 | `DATE_AT_TIME` | spelled | `an operator (+)` |  | 0 |
 | `EPOCH_NS` | refused | `a nanosecond epoch: H2 keeps microseconds (the Cypher island's nanosecond leg is DuckDB's)` |  | 0 |
@@ -190,23 +193,29 @@ Database types planned with it: H2.
 | `REPEAT_VALUE` | refused | `reached a dialect without a list encoding` | `via AnsiSqlRenderer.listCall` | 0 |
 | `LIST_BOOL_AND` | refused | `reached a dialect without a list encoding` | `via AnsiSqlRenderer.listCall` | 0 |
 | `LIST_BOOL_OR` | refused | `reached a dialect without a list encoding` | `via AnsiSqlRenderer.listCall` | 0 |
-| `IS_DISTINCT_FROM` | emulated | `distinctFrom` |  | 0 |
+| `IS_DISTINCT_FROM` | emulated | `nullSafe` |  | 0 |
 | `ALL_DISTINCT` | refused | `collection isDistinct reached a dialect without a list encoding` | `via AnsiSqlRenderer.allDistinct` | 0 |
-| `NULL_SAFE_EQUAL` | emulated | `notDistinctFrom` |  | 3 |
-| `NULL_SAFE_NOT_EQUAL` | emulated | `distinctFrom` |  | 10 |
+| `NULL_SAFE_EQUAL` | emulated | `nullSafe` |  | 3 |
+| `NULL_SAFE_NOT_EQUAL` | emulated | `nullSafe` |  | 10 |
+| `SAME_IN_ORDER` | emulated | `nullSafe` |  | 0 |
+| `SAME_IN_ANY_ORDER` | emulated | `nullSafe` |  | 0 |
 | `STRFTIME` | spelled | `formatdatetime` |  | 193 |
 | `STRPTIME` | spelled | `parsedatetime` |  | 0 |
 | `PARSE_DATE` | emulated | `castAs: TIMESTAMP` |  | 4 |
 | `LIST_REVERSE` | refused | `reached a dialect without a list encoding` | `via AnsiSqlRenderer.listCall` | 4 |
 | `TYPEOF` | refused | `reached a dialect without a list encoding` | `via AnsiSqlRenderer.listCall` | 0 |
 | `ROUND_HALF_UP` | spelled | `ROUND` |  | 1 |
+| `ROUND_RAW` | emulated | `asGiven: ROUND, DECIMAL` |  | 0 |
+| `DECIMAL_RAW` | emulated | `asGiven: ROUND, DECIMAL` |  | 0 |
 | `ERROR` | emulated | `errorArm` |  | 70 |
-| `FLOOR_RAW` | spelled | `floor` |  | 55 |
 | `TO_VARIANT` | emulated | `variantConstruct` |  | 8 |
 | `BOOL_TO_TEXT` | emulated | `CASE WHEN … THEN 'true' WHEN NOT … THEN 'false' END` |  | 2 |
 | `DECIMAL_TO_TEXT` | emulated | `REGEXP_REPLACE(TO_CHAR(…), '^(-?)\.', '$10.')` |  | 0 |
-| `FLOAT_CANON` | emulated | `floatCanonByText` |  | 0 |
-| `FLOAT_PRINT` | emulated | `floatPrintByText` |  | 0 |
+| `FLOAT_TO_TEXT` | emulated | `floatToText` |  | 0 |
+| `FLOAT_FULL_TEXT` | emulated | `castAs: VARCHAR` |  | 0 |
+| `DATETIME_TO_TEXT` | not_here | `renderer bug: is expanded before any dialect reads it` |  | 0 |
+| `DATETIME_CANON_TEXT` | not_here | `renderer bug: is expanded before any dialect reads it` |  | 0 |
+| `CELL_TEXT` | not_here | `renderer bug: is expanded before any dialect reads it` |  | 0 |
 | `VARIANT_ELEMENTS` | refused | `variant navigation reached a dialect without JSON support` | `via AnsiSqlRenderer.variantElements` | 2 |
 | `VARIANT_GET` | emulated | `variantGet` |  | 14 |
 | `JSON_TYPE` | emulated | `jsonType` |  | 1 |
@@ -240,7 +249,9 @@ Database types planned with it: Postgres.
 | `IS_NOT_NULL` | spelled | `an operator (isNotNullTest)` |  | 89 |
 | `IN` | emulated | `inList` |  | 6 |
 | `COALESCE` | emulated | `coalesceArm` |  | 552 |
-| `PARSE_INT` | emulated | `castAs: BIGINT` |  | 11 |
+| `PARSE_INT` | emulated | `parses` |  | 11 |
+| `CAST_INT` | emulated | `parses` |  | 0 |
+| `CAST_FLOAT` | emulated | `parses` |  | 0 |
 | `CONCAT` | emulated | `concatFlat` |  | 756 |
 | `LENGTH` | emulated | `by its operands: length(…) / length(CAST(… AS VARCHAR))` |  | 73 |
 | `UPPER` | spelled | `upper` |  | 2 |
@@ -248,6 +259,7 @@ Database types planned with it: Postgres.
 | `GREATEST` | spelled | `greatest` |  | 52 |
 | `LEAST` | spelled | `least` |  | 8 |
 | `CONCAT_JOIN` | spelled | `concat` |  | 0 |
+| `CONCAT_WS` | spelled | `concat_ws` |  | 0 |
 | `LIST_FILTER` | emulated | `composed in a block` | `via Postgres.listCall` | 23 |
 | `LIST_TRANSFORM` | emulated | `listTransform` |  | 31 |
 | `LIST_CONCAT` | emulated | `listConcat` |  | 2 |
@@ -277,6 +289,8 @@ Database types planned with it: Postgres.
 | `SINH` | spelled | `sinh` |  | 22 |
 | `COSH` | spelled | `cosh` |  | 24 |
 | `TANH` | spelled | `tanh` |  | 29 |
+| `ACOS_IN_DOMAIN` | emulated | `acos` |  | 0 |
+| `ASIN_IN_DOMAIN` | emulated | `acos` |  | 0 |
 | `CEILING` | emulated | `bigintOf: ceil` |  | 12 |
 | `FLOOR` | emulated | `bigintOf: floor` |  | 18 |
 | `ROUND` | emulated | `roundHalfEven` |  | 22 |
@@ -292,6 +306,7 @@ Database types planned with it: Postgres.
 | `REGEXP_EXTRACT_ALL` | emulated | `regexpExtractAll` |  | 13 |
 | `REGEXP_REPLACE` | emulated | `regexpReplace` |  | 8 |
 | `REGEXP_FULL_MATCH` | emulated | `pattern: (… ~ …^(?:)$)` |  | 49 |
+| `IS_NUMERIC` | emulated | `isNumeric` |  | 0 |
 | `MAP_FROM_LISTS` | emulated | `composed in a block` | `via Postgres.maps` | 3 |
 | `MAP_FROM_ENTRIES` | emulated | `composed in a block` | `via Postgres.maps` | 13 |
 | `MAP_EMPTY` | emulated | `CAST(ARRAY[] AS JSONB[])` | `via Postgres.maps` | 8 |
@@ -300,6 +315,7 @@ Database types planned with it: Postgres.
 | `MAP_VALUES` | emulated | `composed in a block` | `via Postgres.maps` | 4 |
 | `MAP_CONCAT` | emulated | `composed in a block` | `via Postgres.maps` | 9 |
 | `SUBSTRING` | spelled | `substr` |  | 140 |
+| `SUBSTRING_AS_GIVEN` | spelled | `substr` |  | 0 |
 | `STRPOS` | spelled | `strpos` |  | 287 |
 | `STARTS_WITH` | spelled | `starts_with` |  | 60 |
 | `ENDS_WITH` | emulated | `(right(…, length(…)) = …)` |  | 60 |
@@ -338,14 +354,14 @@ Database types planned with it: Postgres.
 | `MAKE_DATE` | emulated | `make_date(, CAST(… AS INTEGER))` |  | 2 |
 | `MAKE_TIMESTAMP` | emulated | `makeTimestamp` |  | 10 |
 | `DATE_TRUNC` | emulated | `dateTrunc` |  | 0 |
-| `ADD_INTERVAL` | emulated | `intervalUnit, part: … + … * INTERVAL '1 …'` |  | 93 |
+| `ADD_INTERVAL` | emulated | `addInterval` |  | 93 |
 | `DATE_DIFF` | emulated | `dateDiff` |  | 53 |
 | `TIME_BUCKET` | emulated | `timeBucket` |  | 109 |
 | `TIMEZONE` | spelled | `timezone` |  | 6 |
 | `DATE_AT_TIME` | spelled | `an operator (+)` |  | 0 |
 | `EPOCH_NS` | refused | `a nanosecond epoch: Postgres keeps microseconds (the Cypher island's nanosecond leg is DuckDB's)` |  | 0 |
 | `FROM_EPOCH_NS` | refused | `a nanosecond epoch: Postgres keeps microseconds (the Cypher island's nanosecond leg is DuckDB's)` |  | 0 |
-| `ADD_INTERVAL_TEMPORAL` | emulated | `intervalUnit, part: … + … * INTERVAL '1 …'` |  | 0 |
+| `ADD_INTERVAL_TEMPORAL` | emulated | `addInterval` |  | 0 |
 | `EPOCH_SECONDS` | emulated | `CAST(extract(epoch FROM …) AS DOUBLE PRECISION)` |  | 0 |
 | `EPOCH_MS` | emulated | `CAST(trunc(extract(epoch FROM …) * 1000) AS BIGINT)` |  | 24 |
 | `FROM_EPOCH_SECONDS` | emulated | `…TIMESTAMP '1970-01-01 00:00:00' + … * INTERVAL '1 second'` |  | 0 |
@@ -381,23 +397,29 @@ Database types planned with it: Postgres.
 | `REPEAT_VALUE` | emulated | `array_fill(…, ARRAY[CAST(… AS INTEGER)])` |  | 0 |
 | `LIST_BOOL_AND` | emulated | `overReduce: …bool_and()` | `via Postgres.listCall` | 0 |
 | `LIST_BOOL_OR` | emulated | `overReduce: …bool_or()` | `via Postgres.listCall` | 0 |
-| `IS_DISTINCT_FROM` | emulated | `distinctFrom` |  | 7 |
+| `IS_DISTINCT_FROM` | emulated | `nullSafe` |  | 7 |
 | `ALL_DISTINCT` | emulated | `allDistinct` |  | 0 |
-| `NULL_SAFE_EQUAL` | emulated | `notDistinctFrom` |  | 3 |
-| `NULL_SAFE_NOT_EQUAL` | emulated | `distinctFrom` |  | 10 |
+| `NULL_SAFE_EQUAL` | emulated | `nullSafe` |  | 3 |
+| `NULL_SAFE_NOT_EQUAL` | emulated | `nullSafe` |  | 10 |
+| `SAME_IN_ORDER` | emulated | `nullSafe` |  | 0 |
+| `SAME_IN_ANY_ORDER` | emulated | `nullSafe` |  | 0 |
 | `STRFTIME` | emulated | `strftime` |  | 193 |
 | `STRPTIME` | refused | `to_timestamp(text, fmt) is lenient and zone-bound; not yet probed against the reference reached Postgres:` |  | 0 |
 | `PARSE_DATE` | emulated | `castAs: TIMESTAMP` |  | 4 |
 | `LIST_REVERSE` | emulated | `overElements, held: …__o__o DESC` | `via Postgres.listCall` | 4 |
 | `TYPEOF` | refused | `collections over the jsonb carrier are leg P4 reached Postgres:` |  | 0 |
-| `ROUND_HALF_UP` | emulated | `roundHalfUp` |  | 1 |
+| `ROUND_HALF_UP` | emulated | `rounds` |  | 1 |
+| `ROUND_RAW` | emulated | `rounds` |  | 0 |
+| `DECIMAL_RAW` | emulated | `rounds` |  | 0 |
 | `ERROR` | emulated | `raise` |  | 70 |
-| `FLOOR_RAW` | spelled | `floor` |  | 55 |
 | `TO_VARIANT` | emulated | `variantConstruct` |  | 8 |
 | `BOOL_TO_TEXT` | emulated | `castAs: VARCHAR` |  | 2 |
 | `DECIMAL_TO_TEXT` | emulated | `varcharCast` |  | 0 |
-| `FLOAT_CANON` | emulated | `floatCanonByText` |  | 0 |
-| `FLOAT_PRINT` | emulated | `floatPrintByText` |  | 0 |
+| `FLOAT_TO_TEXT` | emulated | `floatToText` |  | 0 |
+| `FLOAT_FULL_TEXT` | emulated | `castAs: VARCHAR` |  | 0 |
+| `DATETIME_TO_TEXT` | not_here | `renderer bug: is expanded before any dialect reads it` |  | 0 |
+| `DATETIME_CANON_TEXT` | not_here | `renderer bug: is expanded before any dialect reads it` |  | 0 |
+| `CELL_TEXT` | not_here | `renderer bug: is expanded before any dialect reads it` |  | 0 |
 | `VARIANT_ELEMENTS` | emulated | `by its operands: composed / composed` |  | 2 |
 | `VARIANT_GET` | emulated | `variantGet` |  | 14 |
 | `JSON_TYPE` | emulated | `jsonType` |  | 1 |
@@ -431,7 +453,9 @@ Database types planned with it: Snowflake.
 | `IS_NOT_NULL` | spelled | `an operator (isNotNullTest)` |  | 89 |
 | `IN` | emulated | `inArm` |  | 6 |
 | `COALESCE` | emulated | `by its operands: coalesce(, PARSE_JSON(…)TO_VARIANT(…)…) / …coalesce` |  | 552 |
-| `PARSE_INT` | emulated | `stringLit: CAST(CASE WHEN REGEXP_LIKE(…, \s*[-+]?[0-9]+\s*) THEN … ELSE … \|\| ' is not an...` |  | 11 |
+| `PARSE_INT` | emulated | `guardedParseInt: REGEXP_LIKE(, , , ^[+-]?[0-9]+$, ), CAST(,  AS BIGINT)` |  | 11 |
+| `CAST_INT` | emulated | `rawCast` |  | 0 |
+| `CAST_FLOAT` | emulated | `rawCast` |  | 0 |
 | `CONCAT` | emulated | `concat, flattenConcat` |  | 755 |
 | `LENGTH` | spelled | `length` |  | 73 |
 | `UPPER` | spelled | `upper` |  | 2 |
@@ -439,6 +463,7 @@ Database types planned with it: Snowflake.
 | `GREATEST` | spelled | `greatest_ignore_nulls` |  | 52 |
 | `LEAST` | spelled | `least_ignore_nulls` |  | 8 |
 | `CONCAT_JOIN` | emulated | `concat` |  | 0 |
+| `CONCAT_WS` | emulated | `ARRAY_TO_STRING(ARRAY_CONSTRUCT_COMPACT(…), …)` |  | 0 |
 | `LIST_FILTER` | emulated | `composed in a block` | `via Snowflake.list` | 42 |
 | `LIST_TRANSFORM` | emulated | `composed in a block` | `via Snowflake.list` | 36 |
 | `LIST_CONCAT` | emulated | `composed in a block` | `via Snowflake.list` | 5 |
@@ -468,6 +493,8 @@ Database types planned with it: Snowflake.
 | `SINH` | spelled | `sinh` |  | 22 |
 | `COSH` | spelled | `cosh` |  | 24 |
 | `TANH` | spelled | `tanh` |  | 29 |
+| `ACOS_IN_DOMAIN` | spelled | `ACOS` |  | 0 |
+| `ASIN_IN_DOMAIN` | spelled | `ASIN` |  | 0 |
 | `CEILING` | emulated | `bigintOf: ceil` |  | 12 |
 | `FLOOR` | emulated | `bigintOf: floor` |  | 18 |
 | `ROUND` | emulated | `roundHalfEven` |  | 22 |
@@ -483,6 +510,7 @@ Database types planned with it: Snowflake.
 | `REGEXP_EXTRACT_ALL` | emulated | `regexpExtractAll` |  | 13 |
 | `REGEXP_REPLACE` | emulated | `regexpReplace` |  | 8 |
 | `REGEXP_FULL_MATCH` | emulated | `fullMatch` |  | 49 |
+| `IS_NUMERIC` | emulated | `isNumeric` |  | 0 |
 | `MAP_FROM_LISTS` | emulated | `mapFromLists` |  | 3 |
 | `MAP_FROM_ENTRIES` | emulated | `mapFromEntries` |  | 13 |
 | `MAP_EMPTY` | spelled | `OBJECT_CONSTRUCT` |  | 8 |
@@ -491,6 +519,7 @@ Database types planned with it: Snowflake.
 | `MAP_VALUES` | emulated | `mapValues` |  | 4 |
 | `MAP_CONCAT` | emulated | `mapConcat` |  | 9 |
 | `SUBSTRING` | spelled | `substr` |  | 140 |
+| `SUBSTRING_AS_GIVEN` | spelled | `substr` |  | 0 |
 | `STRPOS` | spelled | `CHARINDEX` |  | 287 |
 | `STARTS_WITH` | spelled | `startswith` |  | 60 |
 | `ENDS_WITH` | spelled | `endswith` |  | 60 |
@@ -572,23 +601,29 @@ Database types planned with it: Snowflake.
 | `REPEAT_VALUE` | emulated | `repeatValue` |  | 0 |
 | `LIST_BOOL_AND` | emulated | `nonEmpty: …NOT ARRAY_CONTAINS(TO_VARIANT(FALSE), …)` | `via Snowflake.list` | 0 |
 | `LIST_BOOL_OR` | emulated | `nonEmpty: …ARRAY_CONTAINS(TO_VARIANT(TRUE), …)` | `via Snowflake.list` | 0 |
-| `IS_DISTINCT_FROM` | emulated | `distinctFrom` |  | 0 |
+| `IS_DISTINCT_FROM` | emulated | `nullSafe` |  | 0 |
 | `ALL_DISTINCT` | emulated | `allDistinct` |  | 0 |
-| `NULL_SAFE_EQUAL` | emulated | `notDistinctFrom` |  | 3 |
-| `NULL_SAFE_NOT_EQUAL` | emulated | `distinctFrom` |  | 10 |
+| `NULL_SAFE_EQUAL` | emulated | `nullSafe` |  | 3 |
+| `NULL_SAFE_NOT_EQUAL` | emulated | `nullSafe` |  | 10 |
+| `SAME_IN_ORDER` | emulated | `nullSafe` |  | 0 |
+| `SAME_IN_ANY_ORDER` | emulated | `nullSafe` |  | 0 |
 | `STRFTIME` | emulated | `strftimeArm` |  | 193 |
 | `STRPTIME` | emulated | `strptime` |  | 0 |
 | `PARSE_DATE` | emulated | `CAST(CONVERT_TIMEZONE('UTC', TO_TIMESTAMP_TZ(…)) AS TIMESTAMP_NTZ)` |  | 4 |
 | `LIST_REVERSE` | spelled | `array_reverse` |  | 4 |
 | `TYPEOF` | emulated | `TYPEOF(TO_VARIANT(…))` | `via Snowflake.list` | 0 |
 | `ROUND_HALF_UP` | emulated | `roundHalfUp` |  | 1 |
+| `ROUND_RAW` | emulated | `asGiven: ROUND` |  | 0 |
+| `DECIMAL_RAW` | emulated | `asGiven: ROUND` |  | 0 |
 | `ERROR` | emulated | `raise` |  | 70 |
-| `FLOOR_RAW` | spelled | `floor` |  | 55 |
 | `TO_VARIANT` | emulated | `variantConstruct` |  | 8 |
 | `BOOL_TO_TEXT` | emulated | `castAs: VARCHAR` |  | 2 |
 | `DECIMAL_TO_TEXT` | emulated | `varcharCast` |  | 0 |
-| `FLOAT_CANON` | emulated | `floatCanon` |  | 0 |
-| `FLOAT_PRINT` | emulated | `by its operands: composed / composed` |  | 0 |
+| `FLOAT_TO_TEXT` | emulated | `floatToText` |  | 0 |
+| `FLOAT_FULL_TEXT` | emulated | `floatFullText` |  | 0 |
+| `DATETIME_TO_TEXT` | not_here | `renderer bug: is expanded before any dialect reads it` |  | 0 |
+| `DATETIME_CANON_TEXT` | not_here | `renderer bug: is expanded before any dialect reads it` |  | 0 |
+| `CELL_TEXT` | not_here | `renderer bug: is expanded before any dialect reads it` |  | 0 |
 | `VARIANT_ELEMENTS` | emulated | `variantElements` |  | 4 |
 | `VARIANT_GET` | emulated | `variantGet` |  | 15 |
 | `JSON_TYPE` | emulated | `(CASE WHEN … IS NULL THEN NULL ELSE DECODE(TYPEOF(TO_VARIANT(…)), 'NULL_VALUE...` |  | 1 |
@@ -622,7 +657,9 @@ Database types planned with it: Trino.
 | `IS_NOT_NULL` | spelled | `an operator (isNotNullTest)` |  | 89 |
 | `IN` | emulated | `inList` |  | 6 |
 | `COALESCE` | emulated | `by its operands: coalesce(, json_parse(…)…) / …coalesce` |  | 552 |
-| `PARSE_INT` | emulated | `castAs: BIGINT` |  | 11 |
+| `PARSE_INT` | emulated | `guardedParseInt: regexp_like(, , '^[+-]?[0-9]+$'), BIGINT` |  | 11 |
+| `CAST_INT` | emulated | `rawCast` |  | 0 |
+| `CAST_FLOAT` | emulated | `rawCast` |  | 0 |
 | `CONCAT` | emulated | `flattenConcat: concat_ws('', , )` |  | 755 |
 | `LENGTH` | spelled | `length` |  | 73 |
 | `UPPER` | spelled | `upper` |  | 2 |
@@ -630,6 +667,7 @@ Database types planned with it: Trino.
 | `GREATEST` | spelled | `greatest` |  | 52 |
 | `LEAST` | spelled | `least` |  | 8 |
 | `CONCAT_JOIN` | emulated | `concat_ws('', , )` |  | 0 |
+| `CONCAT_WS` | spelled | `concat_ws` |  | 0 |
 | `LIST_FILTER` | emulated | `by its operands: transform(filter(zip(…, zip_with(…, …, …)), "__z" -> "__z"[2]), "__z" -> "__z... / filter(…, …)` | `via Trino.listCall` | 42 |
 | `LIST_TRANSFORM` | emulated | `by its operands: zip_with(…, …, …) / transform(…, …)` | `via Trino.listCall` | 36 |
 | `LIST_CONCAT` | emulated | `composed in a block` | `via Trino.listCall` | 5 |
@@ -659,6 +697,8 @@ Database types planned with it: Trino.
 | `SINH` | spelled | `sinh` |  | 22 |
 | `COSH` | spelled | `cosh` |  | 24 |
 | `TANH` | spelled | `tanh` |  | 29 |
+| `ACOS_IN_DOMAIN` | spelled | `acos` |  | 0 |
+| `ASIN_IN_DOMAIN` | spelled | `asin` |  | 0 |
 | `CEILING` | emulated | `bigintOf: ceil` |  | 12 |
 | `FLOOR` | emulated | `bigintOf: floor` |  | 18 |
 | `ROUND` | emulated | `roundHalfEven` |  | 22 |
@@ -674,6 +714,7 @@ Database types planned with it: Trino.
 | `REGEXP_EXTRACT_ALL` | emulated | `group: regexp_extract_all(…, …, …)` |  | 13 |
 | `REGEXP_REPLACE` | emulated | `regexpReplace` |  | 8 |
 | `REGEXP_FULL_MATCH` | emulated | `anchored: regexp_like(…, …)` |  | 49 |
+| `IS_NUMERIC` | emulated | `isNumeric` |  | 0 |
 | `MAP_FROM_LISTS` | spelled | `map` |  | 3 |
 | `MAP_FROM_ENTRIES` | spelled | `map_from_entries` |  | 13 |
 | `MAP_EMPTY` | spelled | `MAP` |  | 8 |
@@ -682,6 +723,7 @@ Database types planned with it: Trino.
 | `MAP_VALUES` | spelled | `map_values` |  | 4 |
 | `MAP_CONCAT` | spelled | `map_concat` |  | 9 |
 | `SUBSTRING` | spelled | `substr` |  | 140 |
+| `SUBSTRING_AS_GIVEN` | spelled | `substr` |  | 0 |
 | `STRPOS` | spelled | `strpos` |  | 287 |
 | `STARTS_WITH` | spelled | `starts_with` |  | 60 |
 | `ENDS_WITH` | emulated | `(substr(…, greatest(length(…) - length(…) + 1, 1)) = … AND length(…) >= lengt...` |  | 60 |
@@ -763,23 +805,29 @@ Database types planned with it: Trino.
 | `REPEAT_VALUE` | emulated | `repeat(…, greatest(…, 0))` |  | 0 |
 | `LIST_BOOL_AND` | emulated | `overRows` | `via Trino.listCall` | 0 |
 | `LIST_BOOL_OR` | emulated | `overRows` | `via Trino.listCall` | 0 |
-| `IS_DISTINCT_FROM` | emulated | `distinctFrom` |  | 0 |
+| `IS_DISTINCT_FROM` | emulated | `nullSafe` |  | 0 |
 | `ALL_DISTINCT` | emulated | `allDistinct` |  | 0 |
-| `NULL_SAFE_EQUAL` | emulated | `notDistinctFrom` |  | 3 |
-| `NULL_SAFE_NOT_EQUAL` | emulated | `distinctFrom` |  | 10 |
+| `NULL_SAFE_EQUAL` | emulated | `nullSafe` |  | 3 |
+| `NULL_SAFE_NOT_EQUAL` | emulated | `nullSafe` |  | 10 |
+| `SAME_IN_ORDER` | emulated | `nullSafe` |  | 0 |
+| `SAME_IN_ANY_ORDER` | emulated | `nullSafe` |  | 0 |
 | `STRFTIME` | emulated | `strftime` |  | 193 |
 | `STRPTIME` | emulated | `strptime` |  | 0 |
 | `PARSE_DATE` | emulated | `CAST(… AS TIMESTAMP(9))` |  | 4 |
 | `LIST_REVERSE` | spelled | `reverse` |  | 4 |
 | `TYPEOF` | spelled | `typeof` | `via Trino.listCall` | 0 |
 | `ROUND_HALF_UP` | emulated | `roundHalfUp` |  | 1 |
+| `ROUND_RAW` | emulated | `asGiven: round` |  | 0 |
+| `DECIMAL_RAW` | emulated | `asGiven: round` |  | 0 |
 | `ERROR` | emulated | `error` |  | 70 |
-| `FLOOR_RAW` | spelled | `floor` |  | 55 |
 | `TO_VARIANT` | emulated | `variantConstruct` |  | 8 |
 | `BOOL_TO_TEXT` | emulated | `CAST(… AS VARCHAR)` |  | 2 |
 | `DECIMAL_TO_TEXT` | emulated | `varcharCast` |  | 0 |
-| `FLOAT_CANON` | emulated | `floatCanonByText` |  | 0 |
-| `FLOAT_PRINT` | emulated | `floatPrintByText` |  | 0 |
+| `FLOAT_TO_TEXT` | emulated | `floatToText` |  | 0 |
+| `FLOAT_FULL_TEXT` | emulated | `castAs: VARCHAR` |  | 0 |
+| `DATETIME_TO_TEXT` | not_here | `renderer bug: is expanded before any dialect reads it` |  | 0 |
+| `DATETIME_CANON_TEXT` | not_here | `renderer bug: is expanded before any dialect reads it` |  | 0 |
+| `CELL_TEXT` | not_here | `renderer bug: is expanded before any dialect reads it` |  | 0 |
 | `VARIANT_ELEMENTS` | emulated | `variantElements` |  | 4 |
 | `VARIANT_GET` | emulated | `variantGet` |  | 15 |
 | `JSON_TYPE` | emulated | `jsonType` |  | 1 |
@@ -813,7 +861,9 @@ Database types planned with it: BigQuery.
 | `IS_NOT_NULL` | spelled | `an operator (isNotNullTest)` |  | 89 |
 | `IN` | emulated | `in` |  | 6 |
 | `COALESCE` | emulated | `coalesceArm` |  | 552 |
-| `PARSE_INT` | emulated | `CAST(… AS INT64)` |  | 11 |
+| `PARSE_INT` | emulated | `parses` |  | 11 |
+| `CAST_INT` | emulated | `parses` |  | 0 |
+| `CAST_FLOAT` | emulated | `parses` |  | 0 |
 | `CONCAT` | emulated | `flattenConcat, asText: CONCAT(, IFNULL(…, ''))` |  | 756 |
 | `LENGTH` | emulated | `asText: LENGTH(…)` |  | 73 |
 | `UPPER` | spelled | `UPPER` |  | 2 |
@@ -821,6 +871,7 @@ Database types planned with it: BigQuery.
 | `GREATEST` | emulated | `nullSkipping: …GREATEST` |  | 52 |
 | `LEAST` | emulated | `nullSkipping: …LEAST` |  | 8 |
 | `CONCAT_JOIN` | emulated | `asText: CONCAT(, IFNULL(…, ''))` |  | 0 |
+| `CONCAT_WS` | emulated | `ARRAY_TO_STRING([…], …)` |  | 0 |
 | `LIST_FILTER` | emulated | `listFilter` |  | 23 |
 | `LIST_TRANSFORM` | emulated | `listTransform` |  | 31 |
 | `LIST_CONCAT` | emulated | `emptyList, listElement: ARRAY_CONCAT(, IFNULL(…, ))` |  | 2 |
@@ -850,6 +901,8 @@ Database types planned with it: BigQuery.
 | `SINH` | spelled | `SINH` |  | 22 |
 | `COSH` | spelled | `COSH` |  | 24 |
 | `TANH` | spelled | `TANH` |  | 29 |
+| `ACOS_IN_DOMAIN` | spelled | `ACOS` |  | 0 |
+| `ASIN_IN_DOMAIN` | spelled | `ASIN` |  | 0 |
 | `CEILING` | emulated | `CAST(CEIL(…) AS INT64)` |  | 12 |
 | `FLOOR` | emulated | `CAST(FLOOR(…) AS INT64)` |  | 18 |
 | `ROUND` | emulated | `roundHalfEven` |  | 22 |
@@ -865,6 +918,7 @@ Database types planned with it: BigQuery.
 | `REGEXP_EXTRACT_ALL` | emulated | `regexpExtractAll` |  | 13 |
 | `REGEXP_REPLACE` | emulated | `regexpReplace` |  | 8 |
 | `REGEXP_FULL_MATCH` | emulated | `anchored: REGEXP_CONTAINS(…, …)` |  | 49 |
+| `IS_NUMERIC` | emulated | `isNumeric` |  | 0 |
 | `MAP_FROM_LISTS` | emulated | `composed in a block` | `via BigQuery.maps` | 3 |
 | `MAP_FROM_ENTRIES` | emulated | `composed in a block` | `via BigQuery.maps` | 13 |
 | `MAP_EMPTY` | emulated | `composed in a block` | `via BigQuery.maps` | 8 |
@@ -873,6 +927,7 @@ Database types planned with it: BigQuery.
 | `MAP_VALUES` | emulated | `unlessNull: …ARRAY(SELECT . FROM UNNEST(…) AS WITH OFFSET AS ORDER BY )` | `via BigQuery.maps` | 4 |
 | `MAP_CONCAT` | emulated | `composed in a block` | `via BigQuery.maps` | 9 |
 | `SUBSTRING` | spelled | `SUBSTR` |  | 140 |
+| `SUBSTRING_AS_GIVEN` | spelled | `SUBSTR` |  | 0 |
 | `STRPOS` | spelled | `STRPOS` |  | 287 |
 | `STARTS_WITH` | spelled | `STARTS_WITH` |  | 60 |
 | `ENDS_WITH` | spelled | `ENDS_WITH` |  | 60 |
@@ -914,7 +969,7 @@ Database types planned with it: BigQuery.
 | `ADD_INTERVAL` | emulated | `intervalUnit, part: (… + INTERVAL CAST(… AS INT64) …)` |  | 93 |
 | `DATE_DIFF` | emulated | `dateDiff` |  | 53 |
 | `TIME_BUCKET` | emulated | `timeBucket` |  | 109 |
-| `TIMEZONE` | emulated | `by its operands: DATETIME(…, …) / TIMESTAMP(CAST(… AS DATETIME), …)` |  | 6 |
+| `TIMEZONE` | emulated | `timezone` |  | 6 |
 | `DATE_AT_TIME` | spelled | `DATETIME` |  | 0 |
 | `EPOCH_NS` | refused | `a nanosecond epoch: BigQuery keeps microseconds (the Cypher island's nanosecond leg is DuckDB's)` |  | 0 |
 | `FROM_EPOCH_NS` | refused | `a nanosecond epoch: BigQuery keeps microseconds (the Cypher island's nanosecond leg is DuckDB's)` |  | 0 |
@@ -958,19 +1013,25 @@ Database types planned with it: BigQuery.
 | `ALL_DISTINCT` | emulated | `allDistinct` |  | 0 |
 | `NULL_SAFE_EQUAL` | emulated | `nullSafeArm` |  | 3 |
 | `NULL_SAFE_NOT_EQUAL` | emulated | `nullSafeArm` |  | 10 |
+| `SAME_IN_ORDER` | emulated | `nullSafeArm` |  | 0 |
+| `SAME_IN_ANY_ORDER` | emulated | `nullSafeArm` |  | 0 |
 | `STRFTIME` | emulated | `strftimeArm` |  | 193 |
 | `STRPTIME` | emulated | `strptime` |  | 0 |
 | `PARSE_DATE` | emulated | `DATETIME(CAST(… AS TIMESTAMP))` |  | 4 |
 | `LIST_REVERSE` | spelled | `ARRAY_REVERSE` |  | 4 |
 | `TYPEOF` | refused | `its type names are BigQuery's reached BigQuery:` |  | 0 |
-| `ROUND_HALF_UP` | emulated | `roundHalfUp` |  | 1 |
+| `ROUND_HALF_UP` | emulated | `rounds` |  | 1 |
+| `ROUND_RAW` | emulated | `rounds` |  | 0 |
+| `DECIMAL_RAW` | emulated | `rounds` |  | 0 |
 | `ERROR` | emulated | `raiseEnvelope: ERROR` |  | 70 |
-| `FLOOR_RAW` | spelled | `FLOOR` |  | 55 |
 | `TO_VARIANT` | emulated | `variantConstruct` |  | 8 |
 | `BOOL_TO_TEXT` | emulated | `CAST(… AS STRING)` |  | 2 |
 | `DECIMAL_TO_TEXT` | emulated | `varcharCast` |  | 0 |
-| `FLOAT_CANON` | emulated | `floatCanonByText` |  | 0 |
-| `FLOAT_PRINT` | emulated | `floatPrintByText` |  | 0 |
+| `FLOAT_TO_TEXT` | emulated | `floatToText` |  | 0 |
+| `FLOAT_FULL_TEXT` | emulated | `castAs: STRING` |  | 0 |
+| `DATETIME_TO_TEXT` | not_here | `renderer bug: is expanded before any dialect reads it` |  | 0 |
+| `DATETIME_CANON_TEXT` | not_here | `renderer bug: is expanded before any dialect reads it` |  | 0 |
+| `CELL_TEXT` | not_here | `renderer bug: is expanded before any dialect reads it` |  | 0 |
 | `VARIANT_ELEMENTS` | emulated | `variantElements` |  | 2 |
 | `VARIANT_GET` | emulated | `variantGet` |  | 14 |
 | `JSON_TYPE` | emulated | `jsonType` |  | 1 |
@@ -1004,7 +1065,9 @@ Database types planned with it: Databricks.
 | `IS_NOT_NULL` | spelled | `an operator (isNotNullTest)` |  | 89 |
 | `IN` | emulated | `inList` |  | 6 |
 | `COALESCE` | spelled | `coalesce` |  | 552 |
-| `PARSE_INT` | emulated | `castAs: BIGINT` |  | 11 |
+| `PARSE_INT` | emulated | `guardedParseInt:  RLIKE '^[+-]?[0-9]+$', BIGINT` |  | 11 |
+| `CAST_INT` | emulated | `rawCast` |  | 0 |
+| `CAST_FLOAT` | emulated | `rawCast` |  | 0 |
 | `CONCAT` | emulated | `flattenConcat: concat_ws('', , )` |  | 755 |
 | `LENGTH` | spelled | `length` |  | 73 |
 | `UPPER` | spelled | `upper` |  | 2 |
@@ -1012,6 +1075,7 @@ Database types planned with it: Databricks.
 | `GREATEST` | spelled | `greatest` |  | 52 |
 | `LEAST` | spelled | `least` |  | 8 |
 | `CONCAT_JOIN` | emulated | `concat_ws('', , )` |  | 0 |
+| `CONCAT_WS` | spelled | `concat_ws` |  | 0 |
 | `LIST_FILTER` | emulated | `list, oneBasedIndex: filter(…, …)` | `via Databricks.listCall` | 42 |
 | `LIST_TRANSFORM` | emulated | `list, oneBasedIndex: transform(…, …)` | `via Databricks.listCall` | 36 |
 | `LIST_CONCAT` | emulated | `list: concat(, coalesce(…, array()))` | `via Databricks.listCall` | 5 |
@@ -1041,6 +1105,8 @@ Database types planned with it: Databricks.
 | `SINH` | spelled | `sinh` |  | 22 |
 | `COSH` | spelled | `cosh` |  | 24 |
 | `TANH` | spelled | `tanh` |  | 29 |
+| `ACOS_IN_DOMAIN` | spelled | `acos` |  | 0 |
+| `ASIN_IN_DOMAIN` | spelled | `asin` |  | 0 |
 | `CEILING` | emulated | `bigintOf: ceil` |  | 12 |
 | `FLOOR` | emulated | `bigintOf: floor` |  | 18 |
 | `ROUND` | emulated | `roundHalfEven` |  | 22 |
@@ -1056,6 +1122,7 @@ Database types planned with it: Databricks.
 | `REGEXP_EXTRACT_ALL` | emulated | `group: regexp_extract_all(…, …, …)` |  | 13 |
 | `REGEXP_REPLACE` | emulated | `regexpReplace` |  | 8 |
 | `REGEXP_FULL_MATCH` | emulated | `anchored: regexp_like(…, …)` |  | 49 |
+| `IS_NUMERIC` | emulated | `isNumeric` |  | 0 |
 | `MAP_FROM_LISTS` | spelled | `map_from_arrays` |  | 3 |
 | `MAP_FROM_ENTRIES` | spelled | `map_from_entries` |  | 13 |
 | `MAP_EMPTY` | spelled | `map` |  | 8 |
@@ -1064,6 +1131,7 @@ Database types planned with it: Databricks.
 | `MAP_VALUES` | spelled | `map_values` |  | 4 |
 | `MAP_CONCAT` | emulated | `mapConcat` |  | 9 |
 | `SUBSTRING` | spelled | `substr` |  | 140 |
+| `SUBSTRING_AS_GIVEN` | spelled | `substr` |  | 0 |
 | `STRPOS` | spelled | `instr` |  | 287 |
 | `STARTS_WITH` | spelled | `startswith` |  | 60 |
 | `ENDS_WITH` | spelled | `endswith` |  | 60 |
@@ -1145,23 +1213,29 @@ Database types planned with it: Databricks.
 | `REPEAT_VALUE` | emulated | `array_repeat(…, CAST(… AS INT))` |  | 0 |
 | `LIST_BOOL_AND` | emulated | `overRows` | `via Databricks.listCall` | 0 |
 | `LIST_BOOL_OR` | emulated | `overRows` | `via Databricks.listCall` | 0 |
-| `IS_DISTINCT_FROM` | emulated | `distinctFrom` |  | 0 |
+| `IS_DISTINCT_FROM` | emulated | `nullSafe` |  | 0 |
 | `ALL_DISTINCT` | emulated | `allDistinct` |  | 0 |
-| `NULL_SAFE_EQUAL` | emulated | `notDistinctFrom` |  | 3 |
-| `NULL_SAFE_NOT_EQUAL` | emulated | `distinctFrom` |  | 10 |
+| `NULL_SAFE_EQUAL` | emulated | `nullSafe` |  | 3 |
+| `NULL_SAFE_NOT_EQUAL` | emulated | `nullSafe` |  | 10 |
+| `SAME_IN_ORDER` | emulated | `nullSafe` |  | 0 |
+| `SAME_IN_ANY_ORDER` | emulated | `nullSafe` |  | 0 |
 | `STRFTIME` | emulated | `strftime` |  | 193 |
 | `STRPTIME` | emulated | `strptime` |  | 0 |
 | `PARSE_DATE` | emulated | `castAs: TIMESTAMP` |  | 4 |
 | `LIST_REVERSE` | spelled | `reverse` |  | 4 |
 | `TYPEOF` | spelled | `typeof` | `via Databricks.listCall` | 0 |
 | `ROUND_HALF_UP` | spelled | `ROUND` |  | 1 |
+| `ROUND_RAW` | emulated | `asGiven: ROUND` |  | 0 |
+| `DECIMAL_RAW` | emulated | `asGiven: ROUND` |  | 0 |
 | `ERROR` | emulated | `raiseEnvelope: raise_error` |  | 70 |
-| `FLOOR_RAW` | emulated | `(CASE WHEN abs(…) >= 4503599627370496 THEN … ELSE CAST(floor(…) AS DOUBLE) END)` |  | 55 |
 | `TO_VARIANT` | emulated | `variantConstruct` |  | 8 |
 | `BOOL_TO_TEXT` | emulated | `CAST(… AS STRING)` |  | 2 |
 | `DECIMAL_TO_TEXT` | emulated | `varcharCast` |  | 0 |
-| `FLOAT_CANON` | emulated | `floatCanonByText` |  | 0 |
-| `FLOAT_PRINT` | emulated | `floatPrintByText` |  | 0 |
+| `FLOAT_TO_TEXT` | emulated | `floatToText` |  | 0 |
+| `FLOAT_FULL_TEXT` | emulated | `castAs: STRING` |  | 0 |
+| `DATETIME_TO_TEXT` | not_here | `renderer bug: is expanded before any dialect reads it` |  | 0 |
+| `DATETIME_CANON_TEXT` | not_here | `renderer bug: is expanded before any dialect reads it` |  | 0 |
+| `CELL_TEXT` | not_here | `renderer bug: is expanded before any dialect reads it` |  | 0 |
 | `VARIANT_ELEMENTS` | emulated | `variantElements` |  | 4 |
 | `VARIANT_GET` | emulated | `variantGet` |  | 15 |
 | `JSON_TYPE` | emulated | `jsonType` |  | 1 |
@@ -1195,7 +1269,9 @@ Database types planned with it: DuckDB.
 | `IS_NOT_NULL` | spelled | `an operator (isNotNullTest)` |  | 89 |
 | `IN` | emulated | `inList` |  | 6 |
 | `COALESCE` | spelled | `coalesce` |  | 561 |
-| `PARSE_INT` | emulated | `castAs: BIGINT` |  | 11 |
+| `PARSE_INT` | emulated | `guardedParseInt: regexp_full_match(, , '[+-]?[0-9]+'), BIGINT` |  | 11 |
+| `CAST_INT` | emulated | `rawCast` |  | 0 |
+| `CAST_FLOAT` | emulated | `rawCast` |  | 0 |
 | `CONCAT` | emulated | `concatFlat` |  | 755 |
 | `LENGTH` | emulated | `lengthArm` |  | 73 |
 | `UPPER` | spelled | `upper` |  | 2 |
@@ -1203,6 +1279,7 @@ Database types planned with it: DuckDB.
 | `GREATEST` | spelled | `greatest` |  | 53 |
 | `LEAST` | spelled | `least` |  | 8 |
 | `CONCAT_JOIN` | spelled | `concat` |  | 0 |
+| `CONCAT_WS` | spelled | `concat_ws` |  | 0 |
 | `LIST_FILTER` | spelled | `list_filter` | `via DuckDb.listCall` | 42 |
 | `LIST_TRANSFORM` | spelled | `list_transform` | `via DuckDb.listCall` | 37 |
 | `LIST_CONCAT` | spelled | `list_concat` | `via DuckDb.listCall` | 5 |
@@ -1232,6 +1309,8 @@ Database types planned with it: DuckDB.
 | `SINH` | spelled | `sinh` |  | 22 |
 | `COSH` | spelled | `cosh` |  | 24 |
 | `TANH` | spelled | `tanh` |  | 29 |
+| `ACOS_IN_DOMAIN` | spelled | `acos` |  | 0 |
+| `ASIN_IN_DOMAIN` | spelled | `asin` |  | 0 |
 | `CEILING` | emulated | `bigintOf: ceil` |  | 14 |
 | `FLOOR` | emulated | `bigintOf: floor` |  | 19 |
 | `ROUND` | emulated | `roundHalfEven` |  | 22 |
@@ -1247,6 +1326,7 @@ Database types planned with it: DuckDB.
 | `REGEXP_EXTRACT_ALL` | spelled | `regexp_extract_all` |  | 13 |
 | `REGEXP_REPLACE` | spelled | `regexp_replace` |  | 8 |
 | `REGEXP_FULL_MATCH` | spelled | `regexp_full_match` |  | 49 |
+| `IS_NUMERIC` | emulated | `isNumeric` |  | 0 |
 | `MAP_FROM_LISTS` | spelled | `map` |  | 3 |
 | `MAP_FROM_ENTRIES` | spelled | `map_from_entries` |  | 13 |
 | `MAP_EMPTY` | emulated | `mapEmpty` |  | 8 |
@@ -1255,6 +1335,7 @@ Database types planned with it: DuckDB.
 | `MAP_VALUES` | spelled | `map_values` |  | 4 |
 | `MAP_CONCAT` | spelled | `map_concat` |  | 9 |
 | `SUBSTRING` | spelled | `substr` |  | 140 |
+| `SUBSTRING_AS_GIVEN` | spelled | `substr` |  | 0 |
 | `STRPOS` | spelled | `strpos` |  | 287 |
 | `STARTS_WITH` | spelled | `starts_with` |  | 60 |
 | `ENDS_WITH` | spelled | `ends_with` |  | 60 |
@@ -1336,23 +1417,29 @@ Database types planned with it: DuckDB.
 | `REPEAT_VALUE` | emulated | `list_transform(range(…), _i -> …)` | `via DuckDb.listCall` | 0 |
 | `LIST_BOOL_AND` | emulated | `list_aggregate(…, 'bool_and')` | `via DuckDb.listCall` | 0 |
 | `LIST_BOOL_OR` | emulated | `list_aggregate(…, 'bool_or')` | `via DuckDb.listCall` | 0 |
-| `IS_DISTINCT_FROM` | emulated | `distinctFrom` |  | 0 |
+| `IS_DISTINCT_FROM` | emulated | `nullSafe` |  | 0 |
 | `ALL_DISTINCT` | emulated | `allDistinct` |  | 0 |
-| `NULL_SAFE_EQUAL` | emulated | `notDistinctFrom` |  | 3 |
-| `NULL_SAFE_NOT_EQUAL` | emulated | `distinctFrom` |  | 10 |
+| `NULL_SAFE_EQUAL` | emulated | `nullSafe` |  | 3 |
+| `NULL_SAFE_NOT_EQUAL` | emulated | `nullSafe` |  | 10 |
+| `SAME_IN_ORDER` | emulated | `sameLists: list_sort` |  | 0 |
+| `SAME_IN_ANY_ORDER` | emulated | `sameLists: list_sort` |  | 0 |
 | `STRFTIME` | emulated | `strftime` |  | 193 |
 | `STRPTIME` | spelled | `strptime` |  | 0 |
 | `PARSE_DATE` | emulated | `castAs: TIMESTAMP` |  | 4 |
 | `LIST_REVERSE` | spelled | `list_reverse` | `via DuckDb.listCall` | 4 |
 | `TYPEOF` | spelled | `typeof` | `via DuckDb.listCall` | 0 |
 | `ROUND_HALF_UP` | spelled | `ROUND` |  | 1 |
+| `ROUND_RAW` | emulated | `asGiven: ROUND, DECIMAL` |  | 0 |
+| `DECIMAL_RAW` | emulated | `asGiven: ROUND, DECIMAL` |  | 0 |
 | `ERROR` | emulated | `raiseEnvelope: error` |  | 70 |
-| `FLOOR_RAW` | spelled | `floor` |  | 55 |
 | `TO_VARIANT` | emulated | `variantConstruct` |  | 8 |
 | `BOOL_TO_TEXT` | emulated | `castAs: VARCHAR` |  | 2 |
 | `DECIMAL_TO_TEXT` | emulated | `varcharCast` |  | 0 |
-| `FLOAT_CANON` | emulated | `floatCanonByText` |  | 0 |
-| `FLOAT_PRINT` | emulated | `floatPrintByText` |  | 0 |
+| `FLOAT_TO_TEXT` | emulated | `floatToText` |  | 0 |
+| `FLOAT_FULL_TEXT` | emulated | `castAs: VARCHAR` |  | 0 |
+| `DATETIME_TO_TEXT` | not_here | `renderer bug: is expanded before any dialect reads it` |  | 0 |
+| `DATETIME_CANON_TEXT` | not_here | `renderer bug: is expanded before any dialect reads it` |  | 0 |
+| `CELL_TEXT` | not_here | `renderer bug: is expanded before any dialect reads it` |  | 0 |
 | `VARIANT_ELEMENTS` | emulated | `variantElements` |  | 4 |
 | `VARIANT_GET` | emulated | `variantGet` |  | 15 |
 | `JSON_TYPE` | spelled | `json_type` |  | 1 |
@@ -1386,7 +1473,9 @@ Database types planned with it: ClickHouse.
 | `IS_NOT_NULL` | spelled | `an operator (isNotNullTest)` |  | 89 |
 | `IN` | emulated | `inList` |  | 6 |
 | `COALESCE` | spelled | `coalesce` |  | 552 |
-| `PARSE_INT` | emulated | `castAs: BIGINT` |  | 11 |
+| `PARSE_INT` | emulated | `parseInteger` |  | 11 |
+| `CAST_INT` | emulated | `rawCast` |  | 0 |
+| `CAST_FLOAT` | emulated | `rawCast` |  | 0 |
 | `CONCAT` | emulated | `flattenConcat: concat(, )` |  | 755 |
 | `LENGTH` | emulated | `toInt64(lengthUTF8(…))` |  | 73 |
 | `UPPER` | spelled | `upperUTF8` |  | 2 |
@@ -1394,6 +1483,7 @@ Database types planned with it: ClickHouse.
 | `GREATEST` | emulated | `unified: greatest(, )` |  | 52 |
 | `LEAST` | emulated | `unified: least(, )` |  | 8 |
 | `CONCAT_JOIN` | spelled | `concat` |  | 0 |
+| `CONCAT_WS` | emulated | `arrayStringConcat(arrayFilter("__x" -> "__x" IS NOT NULL, […]), …)` |  | 0 |
 | `LIST_FILTER` | emulated | `lambdaArrays: arrayFilter(…, …)` | `via ClickHouse.listCall` | 42 |
 | `LIST_TRANSFORM` | emulated | `lambdaArrays: arrayMap(…, …)` | `via ClickHouse.listCall` | 36 |
 | `LIST_CONCAT` | emulated | `list: arrayConcat(, …)` | `via ClickHouse.listCall` | 5 |
@@ -1423,6 +1513,8 @@ Database types planned with it: ClickHouse.
 | `SINH` | spelled | `sinh` |  | 22 |
 | `COSH` | spelled | `cosh` |  | 24 |
 | `TANH` | emulated | `(1 - 2 / (pow(e(), 2 * toFloat64(…)) + 1))` |  | 29 |
+| `ACOS_IN_DOMAIN` | spelled | `acos` |  | 0 |
+| `ASIN_IN_DOMAIN` | spelled | `asin` |  | 0 |
 | `CEILING` | emulated | `bigintOf: ceil` |  | 12 |
 | `FLOOR` | emulated | `bigintOf: floor` |  | 18 |
 | `ROUND` | emulated | `roundHalfEven` |  | 22 |
@@ -1438,6 +1530,7 @@ Database types planned with it: ClickHouse.
 | `REGEXP_EXTRACT_ALL` | emulated | `regexpExtractAll` |  | 13 |
 | `REGEXP_REPLACE` | emulated | `regexpReplace` |  | 8 |
 | `REGEXP_FULL_MATCH` | emulated | `anchored: match(…, …)` |  | 49 |
+| `IS_NUMERIC` | emulated | `isNumeric` |  | 0 |
 | `MAP_FROM_LISTS` | spelled | `mapFromArrays` |  | 3 |
 | `MAP_FROM_ENTRIES` | emulated | `mapFromArrays(arrayMap("__e" -> tupleElement("__e", 1), …), arrayMap("__e" ->...` |  | 13 |
 | `MAP_EMPTY` | spelled | `map` |  | 8 |
@@ -1446,6 +1539,7 @@ Database types planned with it: ClickHouse.
 | `MAP_VALUES` | spelled | `mapValues` |  | 4 |
 | `MAP_CONCAT` | spelled | `mapUpdate` |  | 9 |
 | `SUBSTRING` | spelled | `substringUTF8` |  | 140 |
+| `SUBSTRING_AS_GIVEN` | spelled | `substringUTF8` |  | 0 |
 | `STRPOS` | emulated | `toInt64(positionUTF8(…))` |  | 287 |
 | `STARTS_WITH` | spelled | `startsWith` |  | 60 |
 | `ENDS_WITH` | spelled | `endsWith` |  | 60 |
@@ -1531,19 +1625,25 @@ Database types planned with it: ClickHouse.
 | `ALL_DISTINCT` | emulated | `allDistinct` |  | 0 |
 | `NULL_SAFE_EQUAL` | emulated | `coalesce(… = …, isNull(…) AND isNull(…))` |  | 3 |
 | `NULL_SAFE_NOT_EQUAL` | emulated | `NOT coalesce(… = …, isNull(…) AND isNull(…))` |  | 10 |
+| `SAME_IN_ORDER` | emulated | `sameValues` |  | 0 |
+| `SAME_IN_ANY_ORDER` | emulated | `sameValues` |  | 0 |
 | `STRFTIME` | emulated | `composed in a block` | `via ClickHouse.temporal` | 193 |
 | `STRPTIME` | emulated | `composed in a block` | `via ClickHouse.temporal` | 0 |
 | `PARSE_DATE` | emulated | `parseDateTime64BestEffort(…, 6, 'UTC')` | `via ClickHouse.temporal` | 4 |
 | `LIST_REVERSE` | spelled | `arrayReverse` |  | 4 |
 | `TYPEOF` | emulated | `replaceRegexpOne(toTypeName(…), '^Nullable\((.*)\)$', '\1')` | `via ClickHouse.listCall` | 0 |
 | `ROUND_HALF_UP` | emulated | `roundHalfUp` |  | 1 |
+| `ROUND_RAW` | emulated | `asGiven: round` |  | 0 |
+| `DECIMAL_RAW` | emulated | `asGiven: round` |  | 0 |
 | `ERROR` | emulated | `error` |  | 70 |
-| `FLOOR_RAW` | spelled | `floor` |  | 55 |
 | `TO_VARIANT` | emulated | `variantConstruct` |  | 8 |
 | `BOOL_TO_TEXT` | spelled | `toString` |  | 2 |
 | `DECIMAL_TO_TEXT` | emulated | `varcharCast` |  | 0 |
-| `FLOAT_CANON` | emulated | `floatCanonByText` |  | 0 |
-| `FLOAT_PRINT` | emulated | `floatPrintByText` |  | 0 |
+| `FLOAT_TO_TEXT` | emulated | `floatToText` |  | 0 |
+| `FLOAT_FULL_TEXT` | spelled | `toString` |  | 0 |
+| `DATETIME_TO_TEXT` | not_here | `renderer bug: is expanded before any dialect reads it` |  | 0 |
+| `DATETIME_CANON_TEXT` | not_here | `renderer bug: is expanded before any dialect reads it` |  | 0 |
+| `CELL_TEXT` | not_here | `renderer bug: is expanded before any dialect reads it` |  | 0 |
 | `VARIANT_ELEMENTS` | emulated | `variantElements` |  | 4 |
 | `VARIANT_GET` | emulated | `variantGet` |  | 15 |
 | `JSON_TYPE` | emulated | `multiIf(isNull(…), NULL, JSONType(…) = 'Null', 'NULL', JSONType(…) = 'String'...` |  | 1 |
@@ -1578,13 +1678,16 @@ Database types planned with it: SQLite.
 | `IN` | emulated | `in` |  | 6 |
 | `COALESCE` | emulated | `by its operands: composed / …coalesce` |  | 552 |
 | `PARSE_INT` | emulated | `parseInt` |  | 11 |
-| `CONCAT` | emulated | `flattenConcat, asText: concat(, …)` |  | 756 |
+| `CAST_INT` | emulated | `rawCast` |  | 0 |
+| `CAST_FLOAT` | emulated | `rawCast` |  | 0 |
+| `CONCAT` | emulated | `concatParts, flattenConcat` |  | 756 |
 | `LENGTH` | emulated | `asText: length(…)` |  | 73 |
 | `UPPER` | spelled | `upper` |  | 2 |
 | `LOWER` | spelled | `lower` |  | 3 |
 | `GREATEST` | emulated | `nullSkipping: …max` |  | 52 |
 | `LEAST` | emulated | `nullSkipping: …min` |  | 8 |
-| `CONCAT_JOIN` | emulated | `asText: concat(, …)` |  | 0 |
+| `CONCAT_JOIN` | emulated | `concatParts` |  | 0 |
+| `CONCAT_WS` | spelled | `concat_ws` |  | 0 |
 | `LIST_FILTER` | emulated | `composed in a block` | `via SQLite.lists` | 23 |
 | `LIST_TRANSFORM` | emulated | `composed in a block` | `via SQLite.lists` | 31 |
 | `LIST_CONCAT` | emulated | `concatLists` | `via SQLite.lists` | 2 |
@@ -1614,6 +1717,8 @@ Database types planned with it: SQLite.
 | `SINH` | spelled | `sinh` |  | 22 |
 | `COSH` | spelled | `cosh` |  | 24 |
 | `TANH` | spelled | `tanh` |  | 29 |
+| `ACOS_IN_DOMAIN` | spelled | `acos` |  | 0 |
+| `ASIN_IN_DOMAIN` | spelled | `asin` |  | 0 |
 | `CEILING` | emulated | `bigintOf: ceil` |  | 12 |
 | `FLOOR` | emulated | `bigintOf: floor` |  | 18 |
 | `ROUND` | emulated | `roundHalfEven` |  | 22 |
@@ -1629,6 +1734,7 @@ Database types planned with it: SQLite.
 | `REGEXP_EXTRACT_ALL` | emulated | `regexpExtractAll` |  | 13 |
 | `REGEXP_REPLACE` | emulated | `regexpReplace` |  | 8 |
 | `REGEXP_FULL_MATCH` | emulated | `matchesArm` |  | 49 |
+| `IS_NUMERIC` | emulated | `isNumeric` |  | 0 |
 | `MAP_FROM_LISTS` | emulated | `composed in a block` | `via SQLite.maps` | 3 |
 | `MAP_FROM_ENTRIES` | emulated | `composed in a block` | `via SQLite.maps` | 13 |
 | `MAP_EMPTY` | spelled | `json_object` | `via SQLite.maps` | 8 |
@@ -1637,6 +1743,7 @@ Database types planned with it: SQLite.
 | `MAP_VALUES` | emulated | `unlessNull, jsonOf, elementRead: …(SELECT json_group_array(… ORDER BY id) FROM json_each(…))` | `via SQLite.maps` | 4 |
 | `MAP_CONCAT` | emulated | `jsonOf, elementRead, for: (SELECT json_group_object(__m.__k, …__m.__v ORDER BY __m.__s, __m.__i) FROM (...` | `via SQLite.maps` | 9 |
 | `SUBSTRING` | spelled | `substr` |  | 140 |
+| `SUBSTRING_AS_GIVEN` | spelled | `substr` |  | 0 |
 | `STRPOS` | spelled | `instr` |  | 287 |
 | `STARTS_WITH` | emulated | `(substr(…, 1, length(…)) = …)` |  | 60 |
 | `ENDS_WITH` | emulated | `(substr(…, length(…) - length(…) + 1) = …)` |  | 60 |
@@ -1675,14 +1782,14 @@ Database types planned with it: SQLite.
 | `MAKE_DATE` | emulated | `printf('%04d-%02d-%02d', …)` |  | 2 |
 | `MAKE_TIMESTAMP` | emulated | `makeTimestamp` |  | 10 |
 | `DATE_TRUNC` | emulated | `dateTrunc` |  | 0 |
-| `ADD_INTERVAL` | emulated | `addInterval, raise: (CASE WHEN … IS NULL OR … IS NULL THEN NULL ELSE coalesce(…, …a date past the...` |  | 93 |
+| `ADD_INTERVAL` | emulated | `addInterval, raise, raiseArgs: (CASE WHEN … IS NULL OR … IS NULL THEN NULL ELSE coalesce(…, …00009999SQLite)...` |  | 93 |
 | `DATE_DIFF` | emulated | `dateDiff` |  | 53 |
 | `TIME_BUCKET` | emulated | `timeBucket` |  | 109 |
 | `TIMEZONE` | emulated | `timezone` |  | 6 |
 | `DATE_AT_TIME` | emulated | `… \|\| ' ' \|\| …` |  | 0 |
 | `EPOCH_NS` | refused | `a nanosecond epoch: SQLite keeps microseconds (the Cypher island's nanosecond leg is DuckDB's)` |  | 0 |
 | `FROM_EPOCH_NS` | refused | `a nanosecond epoch: SQLite keeps microseconds (the Cypher island's nanosecond leg is DuckDB's)` |  | 0 |
-| `ADD_INTERVAL_TEMPORAL` | emulated | `addInterval, raise: (CASE WHEN … IS NULL OR … IS NULL THEN NULL ELSE coalesce(…, …a date past the...` |  | 0 |
+| `ADD_INTERVAL_TEMPORAL` | emulated | `addInterval, raise, raiseArgs: (CASE WHEN … IS NULL OR … IS NULL THEN NULL ELSE coalesce(…, …00009999SQLite)...` |  | 0 |
 | `EPOCH_SECONDS` | emulated | `micros: (… / 1000000.0)` |  | 0 |
 | `EPOCH_MS` | emulated | `micros: (… / 1000)` |  | 24 |
 | `FROM_EPOCH_SECONDS` | emulated | `datetime(…, 'unixepoch')` |  | 0 |
@@ -1718,23 +1825,29 @@ Database types planned with it: SQLite.
 | `REPEAT_VALUE` | emulated | `json: (WITH RECURSIVE __g(__n) AS (SELECT 1 UNION ALL SELECT __n + 1 FROM __g WHERE...` | `via SQLite.lists` | 0 |
 | `LIST_BOOL_AND` | emulated | `overRows` | `via SQLite.lists` | 0 |
 | `LIST_BOOL_OR` | emulated | `overRows` | `via SQLite.lists` | 0 |
-| `IS_DISTINCT_FROM` | emulated | `distinctFrom` |  | 7 |
+| `IS_DISTINCT_FROM` | emulated | `nullSafe` |  | 7 |
 | `ALL_DISTINCT` | emulated | `allDistinct` |  | 0 |
-| `NULL_SAFE_EQUAL` | emulated | `notDistinctFrom` |  | 3 |
-| `NULL_SAFE_NOT_EQUAL` | emulated | `distinctFrom` |  | 10 |
+| `NULL_SAFE_EQUAL` | emulated | `nullSafe` |  | 3 |
+| `NULL_SAFE_NOT_EQUAL` | emulated | `nullSafe` |  | 10 |
+| `SAME_IN_ORDER` | emulated | `nullSafe` |  | 0 |
+| `SAME_IN_ANY_ORDER` | emulated | `nullSafe` |  | 0 |
 | `STRFTIME` | emulated | `strftimeArm` |  | 193 |
 | `STRPTIME` | refused | `SQLite parses ISO text only reached SQLite:` |  | 0 |
 | `PARSE_DATE` | emulated | `parsedDate` |  | 4 |
 | `LIST_REVERSE` | emulated | `unlessNull, jsonOf, listElement, elements: …(SELECT json_group_array(… ORDER BY DESC) FROM …__e__o)` | `via SQLite.lists` | 4 |
 | `TYPEOF` | refused | `its type names are SQLite's storage classes reached SQLite:` | `via SQLite.lists` | 0 |
 | `ROUND_HALF_UP` | emulated | `roundHalfUp` |  | 1 |
+| `ROUND_RAW` | emulated | `asGiven: round` |  | 0 |
+| `DECIMAL_RAW` | emulated | `asGiven: round` |  | 0 |
 | `ERROR` | emulated | `raise` |  | 70 |
-| `FLOOR_RAW` | spelled | `floor` |  | 55 |
 | `TO_VARIANT` | emulated | `variantConstruct` |  | 8 |
 | `BOOL_TO_TEXT` | emulated | `textOf` |  | 2 |
 | `DECIMAL_TO_TEXT` | emulated | `varcharCast` |  | 0 |
-| `FLOAT_CANON` | emulated | `floatCanonByText` |  | 0 |
-| `FLOAT_PRINT` | emulated | `floatPrintByText` |  | 0 |
+| `FLOAT_TO_TEXT` | emulated | `floatToText` |  | 0 |
+| `FLOAT_FULL_TEXT` | emulated | `exactText` |  | 0 |
+| `DATETIME_TO_TEXT` | not_here | `renderer bug: is expanded before any dialect reads it` |  | 0 |
+| `DATETIME_CANON_TEXT` | not_here | `renderer bug: is expanded before any dialect reads it` |  | 0 |
+| `CELL_TEXT` | not_here | `renderer bug: is expanded before any dialect reads it` |  | 0 |
 | `VARIANT_ELEMENTS` | emulated | `variantElements` |  | 2 |
 | `VARIANT_GET` | emulated | `variantGet` |  | 14 |
 | `JSON_TYPE` | emulated | `(CASE json_type(…) WHEN 'null' THEN 'NULL' WHEN 'text' THEN 'VARCHAR' WHEN 't...` |  | 1 |
@@ -1769,6 +1882,8 @@ Database types planned with it: MariaDB.
 | `IN` | emulated | `in` |  | 6 |
 | `COALESCE` | emulated | `by its operands: composed / …coalesce` |  | 552 |
 | `PARSE_INT` | emulated | `parseInt` |  | 11 |
+| `CAST_INT` | emulated | `rawCast` |  | 0 |
+| `CAST_FLOAT` | emulated | `rawCast` |  | 0 |
 | `CONCAT` | emulated | `flattenConcat, asText: CONCAT_WS('', , …)` |  | 741 |
 | `LENGTH` | emulated | `asText: CHAR_LENGTH(…)` |  | 53 |
 | `UPPER` | spelled | `upper` |  | 2 |
@@ -1776,6 +1891,7 @@ Database types planned with it: MariaDB.
 | `GREATEST` | emulated | `nullSkipping: …GREATEST` |  | 12 |
 | `LEAST` | emulated | `nullSkipping: …LEAST` |  | 8 |
 | `CONCAT_JOIN` | emulated | `asText: CONCAT_WS('', , …)` |  | 0 |
+| `CONCAT_WS` | spelled | `CONCAT_WS` |  | 0 |
 | `LIST_FILTER` | emulated | `composed in a block` | `via MariaDb.lists` | 23 |
 | `LIST_TRANSFORM` | emulated | `composed in a block` | `via MariaDb.lists` | 31 |
 | `LIST_CONCAT` | emulated | `composed in a block` | `via MariaDb.lists` | 2 |
@@ -1805,6 +1921,8 @@ Database types planned with it: MariaDB.
 | `SINH` | emulated | `((EXP(…) - EXP(-(…))) / 2)` |  | 22 |
 | `COSH` | emulated | `((EXP(…) + EXP(-(…))) / 2)` |  | 24 |
 | `TANH` | emulated | `((EXP(2 * (…)) - 1) / (EXP(2 * (…)) + 1))` |  | 29 |
+| `ACOS_IN_DOMAIN` | spelled | `ACOS` |  | 0 |
+| `ASIN_IN_DOMAIN` | spelled | `ASIN` |  | 0 |
 | `CEILING` | emulated | `CAST(CEIL(…) AS SIGNED)` |  | 12 |
 | `FLOOR` | emulated | `CAST(FLOOR(…) AS SIGNED)` |  | 18 |
 | `ROUND` | emulated | `roundHalfEven` |  | 22 |
@@ -1820,6 +1938,7 @@ Database types planned with it: MariaDB.
 | `REGEXP_EXTRACT_ALL` | emulated | `regexpExtractAll` |  | 13 |
 | `REGEXP_REPLACE` | emulated | `regexpReplace` |  | 8 |
 | `REGEXP_FULL_MATCH` | emulated | `pattern: (… REGEXP …)` |  | 9 |
+| `IS_NUMERIC` | emulated | `isNumeric` |  | 0 |
 | `MAP_FROM_LISTS` | emulated | `composed in a block` | `via MariaDb.maps` | 3 |
 | `MAP_FROM_ENTRIES` | emulated | `composed in a block` | `via MariaDb.maps` | 13 |
 | `MAP_EMPTY` | spelled | `JSON_OBJECT` | `via MariaDb.maps` | 8 |
@@ -1828,6 +1947,7 @@ Database types planned with it: MariaDB.
 | `MAP_VALUES` | emulated | `unlessNull: …coalesce(JSON_EXTRACT(…, '$.*'), JSON_ARRAY())` | `via MariaDb.maps` | 4 |
 | `MAP_CONCAT` | spelled | `JSON_MERGE_PATCH` | `via MariaDb.maps` | 9 |
 | `SUBSTRING` | spelled | `SUBSTRING` |  | 120 |
+| `SUBSTRING_AS_GIVEN` | spelled | `SUBSTRING` |  | 0 |
 | `STRPOS` | spelled | `INSTR` |  | 249 |
 | `STARTS_WITH` | emulated | `(LEFT(…, CHAR_LENGTH(…)) = …)` |  | 40 |
 | `ENDS_WITH` | emulated | `(RIGHT(…, CHAR_LENGTH(…)) = …)` |  | 60 |
@@ -1866,14 +1986,14 @@ Database types planned with it: MariaDB.
 | `MAKE_DATE` | emulated | `STR_TO_DATE(CONCAT_WS('-', …), '%Y-%m-%d')` |  | 2 |
 | `MAKE_TIMESTAMP` | emulated | `makeTimestamp` |  | 10 |
 | `DATE_TRUNC` | emulated | `dateTrunc` |  | 0 |
-| `ADD_INTERVAL` | emulated | `addInterval, raise, product, typeOf: (CASE WHEN … IS NULL OR … IS NULL THEN NULL ELSE coalesce(…, …a date past the...` |  | 93 |
+| `ADD_INTERVAL` | emulated | `addInterval, raise, raiseArgs, product, typeOf: (CASE WHEN … IS NULL OR … IS NULL THEN NULL ELSE coalesce(…, …9999) END)` |  | 93 |
 | `DATE_DIFF` | emulated | `dateDiff` |  | 53 |
 | `TIME_BUCKET` | emulated | `timeBucket` |  | 109 |
 | `TIMEZONE` | emulated | `timezone` |  | 6 |
 | `DATE_AT_TIME` | spelled | `TIMESTAMP` |  | 0 |
 | `EPOCH_NS` | refused | `a nanosecond epoch: MariaDB keeps microseconds (the Cypher island's nanosecond leg is DuckDB's)` |  | 0 |
 | `FROM_EPOCH_NS` | refused | `a nanosecond epoch: MariaDB keeps microseconds (the Cypher island's nanosecond leg is DuckDB's)` |  | 0 |
-| `ADD_INTERVAL_TEMPORAL` | emulated | `addInterval, raise, product, typeOf: (CASE WHEN … IS NULL OR … IS NULL THEN NULL ELSE coalesce(…, …a date past the...` |  | 0 |
+| `ADD_INTERVAL_TEMPORAL` | emulated | `addInterval, raise, raiseArgs, product, typeOf: (CASE WHEN … IS NULL OR … IS NULL THEN NULL ELSE coalesce(…, …9999) END)` |  | 0 |
 | `EPOCH_SECONDS` | emulated | `micros: (… / 1000000)` |  | 0 |
 | `EPOCH_MS` | emulated | `micros: (… DIV 1000)` |  | 24 |
 | `FROM_EPOCH_SECONDS` | emulated | `(TIMESTAMP '1970-01-01 00:00:00' + INTERVAL (…) * 1000000 MICROSECOND)` |  | 0 |
@@ -1913,19 +2033,25 @@ Database types planned with it: MariaDB.
 | `ALL_DISTINCT` | emulated | `allDistinct` |  | 0 |
 | `NULL_SAFE_EQUAL` | spelled | `an operator (<=>)` |  | 3 |
 | `NULL_SAFE_NOT_EQUAL` | emulated | `(NOT (… <=> …))` |  | 10 |
+| `SAME_IN_ORDER` | emulated | `sameValues` |  | 0 |
+| `SAME_IN_ANY_ORDER` | emulated | `sameValues` |  | 0 |
 | `STRFTIME` | emulated | `strftimeArm` |  | 193 |
 | `STRPTIME` | refused | `a date parsed by a DuckDB format has no measured spelling reached :` |  | 0 |
 | `PARSE_DATE` | emulated | `parsedDate` |  | 4 |
 | `LIST_REVERSE` | emulated | `unlessNull, arrayAgg, jsonOf, listElement, elements: …coalesce((SELECT … DESC FROM …__e__o), JSON_ARRAY())` | `via MariaDb.lists` | 4 |
 | `TYPEOF` | refused | `its type names are DuckDB's reached :` | `via MariaDb.lists` | 0 |
 | `ROUND_HALF_UP` | emulated | `roundHalfUp` |  | 1 |
+| `ROUND_RAW` | emulated | `asGiven: ROUND` |  | 0 |
+| `DECIMAL_RAW` | emulated | `asGiven: ROUND` |  | 0 |
 | `ERROR` | emulated | `raise, typeOf` |  | 70 |
-| `FLOOR_RAW` | spelled | `floor` |  | 55 |
 | `TO_VARIANT` | emulated | `variantConstruct` |  | 8 |
 | `BOOL_TO_TEXT` | emulated | `textOf` |  | 2 |
 | `DECIMAL_TO_TEXT` | emulated | `varcharCast` |  | 0 |
-| `FLOAT_CANON` | emulated | `floatLayout` |  | 40 |
-| `FLOAT_PRINT` | emulated | `floatPrintByText` |  | 0 |
+| `FLOAT_TO_TEXT` | emulated | `floatToText` |  | 0 |
+| `FLOAT_FULL_TEXT` | emulated | `castAs: CHAR` |  | 0 |
+| `DATETIME_TO_TEXT` | not_here | `renderer bug: is expanded before any dialect reads it` |  | 0 |
+| `DATETIME_CANON_TEXT` | not_here | `renderer bug: is expanded before any dialect reads it` |  | 0 |
+| `CELL_TEXT` | not_here | `renderer bug: is expanded before any dialect reads it` |  | 0 |
 | `VARIANT_ELEMENTS` | emulated | `variantElements` |  | 2 |
 | `VARIANT_GET` | emulated | `variantGet` |  | 14 |
 | `JSON_TYPE` | emulated | `(CASE JSON_TYPE(…) WHEN 'NULL' THEN 'NULL' WHEN 'STRING' THEN 'VARCHAR' WHEN ...` |  | 1 |
@@ -1960,6 +2086,8 @@ Database types planned with it: MySQL.
 | `IN` | emulated | `in` | `as MariaDb` | 6 |
 | `COALESCE` | emulated | `by its operands: composed / …coalesce` | `as MariaDb` | 552 |
 | `PARSE_INT` | emulated | `parseInt` | `as MariaDb` | 11 |
+| `CAST_INT` | emulated | `rawCast` | `as MariaDb` | 0 |
+| `CAST_FLOAT` | emulated | `rawCast` | `as MariaDb` | 0 |
 | `CONCAT` | emulated | `flattenConcat, asText: CONCAT_WS('', , …)` | `as MariaDb` | 741 |
 | `LENGTH` | emulated | `asText: CHAR_LENGTH(…)` | `as MariaDb` | 53 |
 | `UPPER` | spelled | `upper` | `as MariaDb` | 2 |
@@ -1967,6 +2095,7 @@ Database types planned with it: MySQL.
 | `GREATEST` | emulated | `nullSkipping: …GREATEST` | `as MariaDb` | 12 |
 | `LEAST` | emulated | `nullSkipping: …LEAST` | `as MariaDb` | 8 |
 | `CONCAT_JOIN` | emulated | `asText: CONCAT_WS('', , …)` | `as MariaDb` | 0 |
+| `CONCAT_WS` | spelled | `CONCAT_WS` | `as MariaDb` | 0 |
 | `LIST_FILTER` | emulated | `composed in a block` | `as MariaDb, via MariaDb.lists` | 23 |
 | `LIST_TRANSFORM` | emulated | `composed in a block` | `as MariaDb, via MariaDb.lists` | 31 |
 | `LIST_CONCAT` | emulated | `composed in a block` | `as MariaDb, via MariaDb.lists` | 2 |
@@ -1996,6 +2125,8 @@ Database types planned with it: MySQL.
 | `SINH` | emulated | `((EXP(…) - EXP(-(…))) / 2)` | `as MariaDb` | 22 |
 | `COSH` | emulated | `((EXP(…) + EXP(-(…))) / 2)` | `as MariaDb` | 24 |
 | `TANH` | emulated | `((EXP(2 * (…)) - 1) / (EXP(2 * (…)) + 1))` | `as MariaDb` | 29 |
+| `ACOS_IN_DOMAIN` | spelled | `ACOS` | `as MariaDb` | 0 |
+| `ASIN_IN_DOMAIN` | spelled | `ASIN` | `as MariaDb` | 0 |
 | `CEILING` | emulated | `CAST(CEIL(…) AS SIGNED)` | `as MariaDb` | 12 |
 | `FLOOR` | emulated | `CAST(FLOOR(…) AS SIGNED)` | `as MariaDb` | 18 |
 | `ROUND` | emulated | `roundHalfEven` | `as MariaDb` | 22 |
@@ -2011,6 +2142,7 @@ Database types planned with it: MySQL.
 | `REGEXP_EXTRACT_ALL` | emulated | `regexpExtractAll` | `as MariaDb` | 13 |
 | `REGEXP_REPLACE` | emulated | `regexpReplace` | `as MariaDb` | 8 |
 | `REGEXP_FULL_MATCH` | emulated | `pattern: (… REGEXP …)` | `as MariaDb` | 9 |
+| `IS_NUMERIC` | emulated | `isNumeric` | `as MariaDb` | 0 |
 | `MAP_FROM_LISTS` | emulated | `composed in a block` | `as MariaDb, via MariaDb.maps` | 3 |
 | `MAP_FROM_ENTRIES` | emulated | `composed in a block` | `as MariaDb, via MariaDb.maps` | 13 |
 | `MAP_EMPTY` | spelled | `JSON_OBJECT` | `as MariaDb, via MariaDb.maps` | 8 |
@@ -2019,6 +2151,7 @@ Database types planned with it: MySQL.
 | `MAP_VALUES` | emulated | `unlessNull: …coalesce(JSON_EXTRACT(…, '$.*'), JSON_ARRAY())` | `as MariaDb, via MariaDb.maps` | 4 |
 | `MAP_CONCAT` | spelled | `JSON_MERGE_PATCH` | `as MariaDb, via MariaDb.maps` | 9 |
 | `SUBSTRING` | spelled | `SUBSTRING` | `as MariaDb` | 120 |
+| `SUBSTRING_AS_GIVEN` | spelled | `SUBSTRING` | `as MariaDb` | 0 |
 | `STRPOS` | spelled | `INSTR` | `as MariaDb` | 249 |
 | `STARTS_WITH` | emulated | `(LEFT(…, CHAR_LENGTH(…)) = …)` | `as MariaDb` | 40 |
 | `ENDS_WITH` | emulated | `(RIGHT(…, CHAR_LENGTH(…)) = …)` | `as MariaDb` | 60 |
@@ -2057,14 +2190,14 @@ Database types planned with it: MySQL.
 | `MAKE_DATE` | emulated | `STR_TO_DATE(CONCAT_WS('-', …), '%Y-%m-%d')` | `as MariaDb` | 2 |
 | `MAKE_TIMESTAMP` | emulated | `makeTimestamp` | `as MariaDb` | 10 |
 | `DATE_TRUNC` | emulated | `dateTrunc` | `as MariaDb` | 0 |
-| `ADD_INTERVAL` | emulated | `addInterval, raise, product, typeOf: (CASE WHEN … IS NULL OR … IS NULL THEN NULL ELSE coalesce(…, …a date past the...` | `as MariaDb` | 93 |
+| `ADD_INTERVAL` | emulated | `addInterval, raise, raiseArgs, product, typeOf: (CASE WHEN … IS NULL OR … IS NULL THEN NULL ELSE coalesce(…, …9999) END)` | `as MariaDb` | 93 |
 | `DATE_DIFF` | emulated | `dateDiff` | `as MariaDb` | 53 |
 | `TIME_BUCKET` | emulated | `timeBucket` | `as MariaDb` | 109 |
 | `TIMEZONE` | emulated | `timezone` | `as MariaDb` | 6 |
 | `DATE_AT_TIME` | spelled | `TIMESTAMP` | `as MariaDb` | 0 |
 | `EPOCH_NS` | refused | `a nanosecond epoch: MariaDB keeps microseconds (the Cypher island's nanosecond leg is DuckDB's)` | `as MariaDb` | 0 |
 | `FROM_EPOCH_NS` | refused | `a nanosecond epoch: MariaDB keeps microseconds (the Cypher island's nanosecond leg is DuckDB's)` | `as MariaDb` | 0 |
-| `ADD_INTERVAL_TEMPORAL` | emulated | `addInterval, raise, product, typeOf: (CASE WHEN … IS NULL OR … IS NULL THEN NULL ELSE coalesce(…, …a date past the...` | `as MariaDb` | 0 |
+| `ADD_INTERVAL_TEMPORAL` | emulated | `addInterval, raise, raiseArgs, product, typeOf: (CASE WHEN … IS NULL OR … IS NULL THEN NULL ELSE coalesce(…, …9999) END)` | `as MariaDb` | 0 |
 | `EPOCH_SECONDS` | emulated | `micros: (… / 1000000)` | `as MariaDb` | 0 |
 | `EPOCH_MS` | emulated | `micros: (… DIV 1000)` | `as MariaDb` | 24 |
 | `FROM_EPOCH_SECONDS` | emulated | `(TIMESTAMP '1970-01-01 00:00:00' + INTERVAL (…) * 1000000 MICROSECOND)` | `as MariaDb` | 0 |
@@ -2104,19 +2237,25 @@ Database types planned with it: MySQL.
 | `ALL_DISTINCT` | emulated | `allDistinct` | `as MariaDb` | 0 |
 | `NULL_SAFE_EQUAL` | spelled | `an operator (<=>)` | `as MariaDb` | 3 |
 | `NULL_SAFE_NOT_EQUAL` | emulated | `(NOT (… <=> …))` | `as MariaDb` | 10 |
+| `SAME_IN_ORDER` | emulated | `sameValues` | `as MariaDb` | 0 |
+| `SAME_IN_ANY_ORDER` | emulated | `sameValues` | `as MariaDb` | 0 |
 | `STRFTIME` | emulated | `strftimeArm` | `as MariaDb` | 193 |
 | `STRPTIME` | refused | `a date parsed by a DuckDB format has no measured spelling reached :` | `as MariaDb` | 0 |
 | `PARSE_DATE` | emulated | `parsedDate` | `as MariaDb` | 4 |
 | `LIST_REVERSE` | emulated | `unlessNull, arrayAgg, jsonOf, listElement, elements: …coalesce((SELECT … DESC FROM …__e__o), JSON_ARRAY())` | `as MariaDb, via MariaDb.lists` | 4 |
 | `TYPEOF` | refused | `its type names are DuckDB's reached :` | `as MariaDb, via MariaDb.lists` | 0 |
 | `ROUND_HALF_UP` | emulated | `roundHalfUp` | `as MariaDb` | 1 |
+| `ROUND_RAW` | emulated | `asGiven: ROUND` | `as MariaDb` | 0 |
+| `DECIMAL_RAW` | emulated | `asGiven: ROUND` | `as MariaDb` | 0 |
 | `ERROR` | emulated | `raise, typeOf` | `as MariaDb` | 70 |
-| `FLOOR_RAW` | spelled | `floor` | `as MariaDb` | 55 |
 | `TO_VARIANT` | emulated | `variantConstruct` | `as MariaDb` | 8 |
 | `BOOL_TO_TEXT` | emulated | `textOf` | `as MariaDb` | 2 |
 | `DECIMAL_TO_TEXT` | emulated | `varcharCast` | `as MariaDb` | 0 |
-| `FLOAT_CANON` | emulated | `floatLayout` | `as MariaDb` | 40 |
-| `FLOAT_PRINT` | emulated | `floatPrintByText` | `as MariaDb` | 0 |
+| `FLOAT_TO_TEXT` | emulated | `floatToText` | `as MariaDb` | 0 |
+| `FLOAT_FULL_TEXT` | emulated | `castAs: CHAR` | `as MariaDb` | 0 |
+| `DATETIME_TO_TEXT` | not_here | `renderer bug: is expanded before any dialect reads it` | `as MariaDb` | 0 |
+| `DATETIME_CANON_TEXT` | not_here | `renderer bug: is expanded before any dialect reads it` | `as MariaDb` | 0 |
+| `CELL_TEXT` | not_here | `renderer bug: is expanded before any dialect reads it` | `as MariaDb` | 0 |
 | `VARIANT_ELEMENTS` | emulated | `variantElements` | `as MariaDb` | 2 |
 | `VARIANT_GET` | emulated | `variantGet` | `as MariaDb` | 14 |
 | `JSON_TYPE` | emulated | `(CASE JSON_TYPE(…) WHEN 'NULL' THEN 'NULL' WHEN 'STRING' THEN 'VARCHAR' WHEN ...` | `as MariaDb` | 1 |
@@ -2150,7 +2289,9 @@ Database types planned with it: MongoDB.
 | `IS_NOT_NULL` | emulated | `nullTest` |  | 0 |
 | `IN` | emulated | `inList` |  | 0 |
 | `COALESCE` | emulated | `coalesce` |  | 0 |
-| `PARSE_INT` | emulated | `op1: $toLong` |  | 0 |
+| `PARSE_INT` | emulated | `guardedParse: ^[+-]?[0-9]+$, {"$toLong": , }` |  | 0 |
+| `CAST_INT` | emulated | `rawCast` |  | 0 |
+| `CAST_FLOAT` | emulated | `rawCast` |  | 0 |
 | `CONCAT` | emulated | `concatSkippingNull` |  | 0 |
 | `LENGTH` | emulated | `length` |  | 0 |
 | `UPPER` | emulated | `guardedOp: $toUpper` |  | 0 |
@@ -2158,6 +2299,7 @@ Database types planned with it: MongoDB.
 | `GREATEST` | emulated | `$max` |  | 0 |
 | `LEAST` | emulated | `$min` |  | 0 |
 | `CONCAT_JOIN` | emulated | `$concat` |  | 0 |
+| `CONCAT_WS` | emulated | `eachAfterSeparator` |  | 0 |
 | `LIST_FILTER` | emulated | `listFilter` |  | 0 |
 | `LIST_TRANSFORM` | emulated | `listMap` |  | 0 |
 | `LIST_CONCAT` | emulated | `listConcat` |  | 0 |
@@ -2187,6 +2329,8 @@ Database types planned with it: MongoDB.
 | `SINH` | emulated | `op1: $sinh` |  | 0 |
 | `COSH` | emulated | `op1: $cosh` |  | 0 |
 | `TANH` | emulated | `op1: $tanh` |  | 0 |
+| `ACOS_IN_DOMAIN` | emulated | `unfolded: {"$acos": …}` |  | 0 |
+| `ASIN_IN_DOMAIN` | emulated | `unfolded: {"$asin": …}` |  | 0 |
 | `CEILING` | emulated | `longOf: $ceil` |  | 0 |
 | `FLOOR` | emulated | `longOf: $floor` |  | 0 |
 | `ROUND` | emulated | `roundHalfEven` |  | 0 |
@@ -2202,6 +2346,7 @@ Database types planned with it: MongoDB.
 | `REGEXP_EXTRACT_ALL` | emulated | `regexExtractAll` |  | 0 |
 | `REGEXP_REPLACE` | emulated | `regexReplace` |  | 0 |
 | `REGEXP_FULL_MATCH` | emulated | `regexMatch` |  | 0 |
+| `IS_NUMERIC` | emulated | `isNumeric` |  | 0 |
 | `MAP_FROM_LISTS` | emulated | `{"$arrayToObject": {"$zip": {"inputs": […]}}}` |  | 0 |
 | `MAP_FROM_ENTRIES` | emulated | `{"$arrayToObject": {"$map": {"input": {"$ifNull": […, []]}, "in": {"k": "$$th...` |  | 0 |
 | `MAP_EMPTY` | emulated | `{"$literal": {}}` |  | 0 |
@@ -2210,6 +2355,7 @@ Database types planned with it: MongoDB.
 | `MAP_VALUES` | emulated | `mapSide: v` |  | 0 |
 | `MAP_CONCAT` | emulated | `$mergeObjects` |  | 0 |
 | `SUBSTRING` | emulated | `substring` |  | 0 |
+| `SUBSTRING_AS_GIVEN` | refused | `the database's own SUBSTRING over the arguments as given reached MongoDb, which has no SUBSTRING of its own: its $substrCP form is lite's...` |  | 0 |
 | `STRPOS` | emulated | `guarded: {"$add": [{"$indexOfCP": [, , , ]}, 1]}` |  | 0 |
 | `STARTS_WITH` | emulated | `guarded: {"$eq": [{"$indexOfCP": [, , , ]}, 0]}` |  | 0 |
 | `ENDS_WITH` | emulated | `endsWith` |  | 0 |
@@ -2295,785 +2441,27 @@ Database types planned with it: MongoDB.
 | `ALL_DISTINCT` | emulated | `allDistinct` |  | 0 |
 | `NULL_SAFE_EQUAL` | emulated | `$eq` |  | 0 |
 | `NULL_SAFE_NOT_EQUAL` | emulated | `$ne` |  | 0 |
+| `SAME_IN_ORDER` | emulated | `sameInOrderElseRefused` |  | 0 |
+| `SAME_IN_ANY_ORDER` | emulated | `sameInOrderElseRefused` |  | 0 |
 | `STRFTIME` | emulated | `strftime` |  | 0 |
 | `STRPTIME` | emulated | `{"$dateFromString": {"dateString": …, "format": …}}` |  | 0 |
 | `PARSE_DATE` | emulated | `{"$dateFromString": {"dateString": …}}` |  | 0 |
 | `LIST_REVERSE` | emulated | `op1: $reverseArray` | `via MongoDb.listCall` | 0 |
 | `TYPEOF` | emulated | `op1: $type` | `via MongoDb.listCall` | 0 |
 | `ROUND_HALF_UP` | emulated | `roundHalfUp` |  | 0 |
+| `ROUND_RAW` | refused | `the database's own function as given (): MongoDB has no SQL function of its own to answer as` |  | 0 |
+| `DECIMAL_RAW` | refused | `the database's own function as given (): MongoDB has no SQL function of its own to answer as` |  | 0 |
 | `ERROR` | emulated | `raise` |  | 0 |
-| `FLOOR_RAW` | emulated | `op1: $floor` |  | 0 |
 | `TO_VARIANT` | emulated | `variantConstruct` |  | 0 |
 | `BOOL_TO_TEXT` | emulated | `op1: $toString` |  | 0 |
 | `DECIMAL_TO_TEXT` | emulated | `varcharCast` |  | 0 |
-| `FLOAT_CANON` | emulated | `floatCanonByText` |  | 0 |
-| `FLOAT_PRINT` | emulated | `floatPrintByText` |  | 0 |
+| `FLOAT_TO_TEXT` | emulated | `floatToText` |  | 0 |
+| `FLOAT_FULL_TEXT` | emulated | `op1: $toString` |  | 0 |
+| `DATETIME_TO_TEXT` | not_here | `renderer bug: is expanded before any dialect reads it` |  | 0 |
+| `DATETIME_CANON_TEXT` | not_here | `renderer bug: is expanded before any dialect reads it` |  | 0 |
+| `CELL_TEXT` | not_here | `renderer bug: is expanded before any dialect reads it` |  | 0 |
 | `VARIANT_ELEMENTS` | emulated | `variantElements` |  | 0 |
 | `VARIANT_GET` | emulated | `variantGet` |  | 0 |
 | `JSON_TYPE` | emulated | `jsonType` |  | 0 |
 | `JSON_ARRAY_LENGTH` | emulated | `guardedOp: $size` |  | 0 |
 | `JSON_PRETTY` | refused | `a pretty-printed JSON text reached MongoDb, which has no JSON text operator` |  | 0 |
-
-## Deephaven
-
-Database types planned with it: Deephaven.
-
-| function | decision | writes, or why not | read through | PCT cases |
-|---|---|---|---|---:|
-| `AND` | emulated | `booleanValue` |  | 0 |
-| `OR` | emulated | `booleanValue` |  | 0 |
-| `NOT` | emulated | `booleanValue` |  | 0 |
-| `EQUAL` | emulated | `booleanValue` |  | 0 |
-| `NOT_EQUAL` | emulated | `booleanValue` |  | 0 |
-| `LESS` | emulated | `booleanValue` |  | 0 |
-| `LESS_EQUAL` | emulated | `booleanValue` |  | 0 |
-| `GREATER` | emulated | `booleanValue` |  | 0 |
-| `GREATER_EQUAL` | emulated | `booleanValue` |  | 0 |
-| `PLUS` | emulated | `infixArithmetic:  + ` |  | 0 |
-| `MINUS` | emulated | `infixArithmetic:  - ` |  | 0 |
-| `TIMES` | emulated | `infixArithmetic:  * ` |  | 0 |
-| `DIVIDE` | emulated | `infixArithmetic:  / ` |  | 0 |
-| `MOD` | emulated | `(((… % …) + …) % …)` |  | 0 |
-| `REM` | spelled | `an operator (%)` |  | 0 |
-| `NEGATE` | emulated | `(-…)` |  | 0 |
-| `ABS` | emulated | `function: abs` |  | 0 |
-| `IS_NULL` | emulated | `booleanValue` |  | 0 |
-| `IS_NOT_NULL` | emulated | `booleanValue` |  | 0 |
-| `IN` | emulated | `booleanValue` |  | 0 |
-| `COALESCE` | emulated | `by its operands: composed / composed` |  | 0 |
-| `PARSE_INT` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `CONCAT` | emulated | `concat` |  | 0 |
-| `LENGTH` | emulated | `stringMethod: length` |  | 0 |
-| `UPPER` | emulated | `stringMethod: toUpperCase` |  | 0 |
-| `LOWER` | emulated | `stringMethod: toLowerCase` |  | 0 |
-| `GREATEST` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `LEAST` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `CONCAT_JOIN` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `LIST_FILTER` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `LIST_TRANSFORM` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `LIST_CONCAT` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `LIST_GET` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `LIST_POSITION` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `LIST_AT` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `LIST_EXISTS` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `LIST_FOR_ALL` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `STRUCT_INSERT` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `UNNEST` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `LIST_FLATTEN` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `JSON_MERGE_PATCH` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `SQRT` | emulated | `function: sqrt` |  | 0 |
-| `CBRT` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `EXP` | emulated | `function: exp` |  | 0 |
-| `LN` | emulated | `function: log` |  | 0 |
-| `LOG10` | emulated | `function: log10` |  | 0 |
-| `POW` | emulated | `function: pow` |  | 0 |
-| `PI` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `SIN` | emulated | `function: sin` |  | 0 |
-| `COS` | emulated | `function: cos` |  | 0 |
-| `TAN` | emulated | `function: tan` |  | 0 |
-| `ASIN` | emulated | `function: asin` |  | 0 |
-| `ACOS` | emulated | `function: acos` |  | 0 |
-| `ATAN` | emulated | `function: atan` |  | 0 |
-| `ATAN2` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `SINH` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `COSH` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `TANH` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `CEILING` | emulated | `function: ceil` |  | 0 |
-| `FLOOR` | emulated | `function: floor` |  | 0 |
-| `ROUND` | emulated | `round` |  | 0 |
-| `SIGN` | emulated | `function: signum` |  | 0 |
-| `XOR` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `BIT_AND` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `BIT_OR` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `BIT_XOR` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `BIT_SHIFT_LEFT` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `BIT_SHIFT_RIGHT` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `BIT_NOT` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `REGEXP_EXTRACT` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `REGEXP_EXTRACT_ALL` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `REGEXP_REPLACE` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `REGEXP_FULL_MATCH` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `MAP_FROM_LISTS` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `MAP_FROM_ENTRIES` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `MAP_EMPTY` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `MAP_EXTRACT` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `MAP_KEYS` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `MAP_VALUES` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `MAP_CONCAT` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `SUBSTRING` | emulated | `substring` |  | 0 |
-| `STRPOS` | emulated | `strpos` |  | 0 |
-| `STARTS_WITH` | emulated | `booleanValue` |  | 0 |
-| `ENDS_WITH` | emulated | `booleanValue` |  | 0 |
-| `MATCHES` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `LEFT` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `RIGHT` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `LPAD` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `RPAD` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `TRIM` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `LTRIM` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `RTRIM` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `REPLACE` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `SPLIT` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `SPLIT_PART` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `TRANSLATE` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `PURE_SPLIT_PART` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `REVERSE_STRING` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `ASCII_CODE` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `CHR` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `UC_FIRST` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `LC_FIRST` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `BINARY_COLLATE` | refused | `a text's binary order (BINARY_COLLATE) reached Deephaven: its comparison orders UTF-16 code units, and no code-point order is measured there` |  | 0 |
-| `ENCODE_BASE64` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `LEVENSHTEIN` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `GUID` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `FORMAT` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `HASH` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `MD5` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `SHA1` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `SHA256` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `RANDOM` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `EXTRACT` | emulated | `extract` |  | 0 |
-| `TODAY` | refused | `the time now () reached Deephaven: a live view's rows are filtered when they change, not again as time passes, so a filter on the time no...` |  | 0 |
-| `NOW` | refused | `the time now () reached Deephaven: a live view's rows are filtered when they change, not again as time passes, so a filter on the time no...` |  | 0 |
-| `DATE_TRUNC_DAY` | emulated | `asDate: datePart` |  | 0 |
-| `MAKE_DATE` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `MAKE_TIMESTAMP` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `DATE_TRUNC` | emulated | `dateTrunc` |  | 0 |
-| `ADD_INTERVAL` | emulated | `addInterval` |  | 0 |
-| `DATE_DIFF` | emulated | `dateDiff` |  | 0 |
-| `TIME_BUCKET` | emulated | `timeBucket` |  | 0 |
-| `TIMEZONE` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `DATE_AT_TIME` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `EPOCH_NS` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `FROM_EPOCH_NS` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `ADD_INTERVAL_TEMPORAL` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `EPOCH_SECONDS` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `EPOCH_MS` | emulated | `epochMillis` |  | 0 |
-| `FROM_EPOCH_SECONDS` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `FROM_EPOCH_MS` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `DAYNAME` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `MONTHNAME` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `COT` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `RADIANS` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `DEGREES` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `INT_DIVIDE` | emulated | `intDivide` |  | 0 |
-| `REPEAT_STR` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `JARO_WINKLER` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `DECODE_BASE64` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `CURRENT_USER_FN` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `LIST_LENGTH` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `LIST_ZIP` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `LIST_DISTINCT` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `LIST_APPEND` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `LIST_SUM` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `LIST_MIN` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `LIST_MAX` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `LIST_AVG` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `LIST_MEDIAN` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `LIST_MODE` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `LIST_SORT` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `LIST_SORT_DESC` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `LIST_TAIL` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `LIST_INIT` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `RANGE_FN` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `LIST_PRODUCT` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `LIST_REDUCE` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `LIST_SLICE` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `REPEAT_VALUE` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `LIST_BOOL_AND` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `LIST_BOOL_OR` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `IS_DISTINCT_FROM` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `ALL_DISTINCT` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `NULL_SAFE_EQUAL` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `NULL_SAFE_NOT_EQUAL` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `STRFTIME` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `STRPTIME` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `PARSE_DATE` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `LIST_REVERSE` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `TYPEOF` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `ROUND_HALF_UP` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `ERROR` | emulated | `raise: a runtime error` |  | 0 |
-| `FLOOR_RAW` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `TO_VARIANT` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `BOOL_TO_TEXT` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `DECIMAL_TO_TEXT` | refused | `a Decimal's text (DECIMAL_TO_TEXT) reached Deephaven: no column there holds a Decimal` |  | 0 |
-| `FLOAT_CANON` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `FLOAT_PRINT` | emulated | `floatPrint` |  | 0 |
-| `VARIANT_ELEMENTS` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `VARIANT_GET` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `JSON_TYPE` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `JSON_ARRAY_LENGTH` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-| `JSON_PRETTY` | refused | `function reached Deephaven: no shape yet` |  | 0 |
-
-## EngineStyleH2
-
-Database types planned with it: no database type's own (it extends `AnsiSqlRenderer`). No PCT lane runs it, so its arms have no measured reach.
-
-| function | decision | writes, or why not | read through | PCT cases |
-|---|---|---|---|---:|
-| `AND` | spelled | `an operator (infix)` |  | — |
-| `OR` | spelled | `an operator (infix)` |  | — |
-| `NOT` | spelled | `an operator (notPrefix)` |  | — |
-| `EQUAL` | spelled | `an operator (infix)` |  | — |
-| `NOT_EQUAL` | spelled | `an operator (infix)` |  | — |
-| `LESS` | spelled | `an operator (infix)` |  | — |
-| `LESS_EQUAL` | spelled | `an operator (infix)` |  | — |
-| `GREATER` | emulated | `greater` |  | — |
-| `GREATER_EQUAL` | spelled | `an operator (infix)` |  | — |
-| `PLUS` | spelled | `an operator (infix)` |  | — |
-| `MINUS` | spelled | `an operator (infix)` |  | — |
-| `TIMES` | spelled | `an operator (infix)` |  | — |
-| `DIVIDE` | emulated | `divideAsDoubles` |  | — |
-| `MOD` | emulated | `modFloored` |  | — |
-| `REM` | emulated | `modTruncated` |  | — |
-| `NEGATE` | spelled | `an operator (negation)` |  | — |
-| `ABS` | spelled | `abs` |  | — |
-| `IS_NULL` | spelled | `an operator (isNullTest)` |  | — |
-| `IS_NOT_NULL` | spelled | `an operator (isNotNullTest)` |  | — |
-| `IN` | emulated | `inList` |  | — |
-| `COALESCE` | emulated | `coalesceArm` |  | — |
-| `PARSE_INT` | emulated | `cast(… as integer)` |  | — |
-| `CONCAT` | emulated | `concatArm` |  | — |
-| `LENGTH` | spelled | `char_length` |  | — |
-| `UPPER` | spelled | `upper` |  | — |
-| `LOWER` | spelled | `lower` |  | — |
-| `GREATEST` | spelled | `greatest` |  | — |
-| `LEAST` | spelled | `least` |  | — |
-| `CONCAT_JOIN` | spelled | `concat` |  | — |
-| `LIST_FILTER` | emulated | `listCall` |  | — |
-| `LIST_TRANSFORM` | emulated | `listCall` |  | — |
-| `LIST_CONCAT` | emulated | `listCall` |  | — |
-| `LIST_GET` | emulated | `listCall` |  | — |
-| `LIST_POSITION` | emulated | `listCall` |  | — |
-| `LIST_AT` | emulated | `listCall` |  | — |
-| `LIST_EXISTS` | refused | `collection exists reached a dialect without a list-predicate encoding` | `via AnsiSqlRenderer.listExists` | — |
-| `LIST_FOR_ALL` | refused | `collection forAll reached a dialect without a list-predicate encoding` | `via AnsiSqlRenderer.listForAll` | — |
-| `STRUCT_INSERT` | refused | `struct_insert reached a dialect without struct support` | `via AnsiSqlRenderer.structInsert` | — |
-| `UNNEST` | refused | `UNNEST reached a dialect without an unnest placement` | `via AnsiSqlRenderer.unnestProjection` | — |
-| `LIST_FLATTEN` | spelled | `flatten` |  | — |
-| `JSON_MERGE_PATCH` | emulated | `jsonMergePatch` |  | — |
-| `SQRT` | spelled | `sqrt` |  | — |
-| `CBRT` | emulated | `power(…, 1.0/3)` |  | — |
-| `EXP` | spelled | `exp` |  | — |
-| `LN` | spelled | `ln` |  | — |
-| `LOG10` | spelled | `log10` |  | — |
-| `POW` | spelled | `power` |  | — |
-| `PI` | spelled | `pi` |  | — |
-| `SIN` | spelled | `sin` |  | — |
-| `COS` | spelled | `cos` |  | — |
-| `TAN` | spelled | `tan` |  | — |
-| `ASIN` | spelled | `asin` |  | — |
-| `ACOS` | spelled | `acos` |  | — |
-| `ATAN` | spelled | `atan` |  | — |
-| `ATAN2` | spelled | `atan2` |  | — |
-| `SINH` | spelled | `sinh` |  | — |
-| `COSH` | spelled | `cosh` |  | — |
-| `TANH` | spelled | `tanh` |  | — |
-| `CEILING` | emulated | `bigintOf: ceil` |  | — |
-| `FLOOR` | emulated | `bigintOf: floor` |  | — |
-| `ROUND` | emulated | `roundHalfEven` |  | — |
-| `SIGN` | emulated | `bigintOf: sign` |  | — |
-| `XOR` | emulated | `xorAsAndOr` |  | — |
-| `BIT_AND` | refused | `reached a dialect without bit-op support` | `via AnsiSqlRenderer.bitOp` | — |
-| `BIT_OR` | refused | `reached a dialect without bit-op support` | `via AnsiSqlRenderer.bitOp` | — |
-| `BIT_XOR` | refused | `reached a dialect without bit-op support` | `via AnsiSqlRenderer.bitOp` | — |
-| `BIT_SHIFT_LEFT` | refused | `reached a dialect without bit-op support` | `via AnsiSqlRenderer.bitOp` | — |
-| `BIT_SHIFT_RIGHT` | refused | `reached a dialect without bit-op support` | `via AnsiSqlRenderer.bitOp` | — |
-| `BIT_NOT` | emulated | `bitNot` |  | — |
-| `REGEXP_EXTRACT` | spelled | `regexp_extract` |  | — |
-| `REGEXP_EXTRACT_ALL` | spelled | `regexp_extract_all` |  | — |
-| `REGEXP_REPLACE` | spelled | `regexp_replace` |  | — |
-| `REGEXP_FULL_MATCH` | spelled | `regexp_full_match` |  | — |
-| `MAP_FROM_LISTS` | spelled | `map` |  | — |
-| `MAP_FROM_ENTRIES` | spelled | `map_from_entries` |  | — |
-| `MAP_EMPTY` | emulated | `mapEmpty` |  | — |
-| `MAP_EXTRACT` | spelled | `map_extract` |  | — |
-| `MAP_KEYS` | spelled | `map_keys` |  | — |
-| `MAP_VALUES` | spelled | `map_values` |  | — |
-| `MAP_CONCAT` | spelled | `map_concat` |  | — |
-| `SUBSTRING` | spelled | `substring` |  | — |
-| `STRPOS` | spelled | `locate` |  | — |
-| `STARTS_WITH` | spelled | `starts_with` |  | — |
-| `ENDS_WITH` | spelled | `ends_with` |  | — |
-| `MATCHES` | spelled | `regexp_matches` |  | — |
-| `LEFT` | spelled | `left` |  | — |
-| `RIGHT` | spelled | `right` |  | — |
-| `LPAD` | emulated | `padCall: legend_h2_extension_lpad` |  | — |
-| `RPAD` | emulated | `padCall: legend_h2_extension_rpad` |  | — |
-| `TRIM` | emulated | `by its operands: trim(both from …) / …trim` |  | — |
-| `LTRIM` | emulated | `regexp_replace(…, '^[ ]+', '')` |  | — |
-| `RTRIM` | emulated | `regexp_replace(…, '[ ]+$', '')` |  | — |
-| `REPLACE` | spelled | `replace` |  | — |
-| `SPLIT` | spelled | `string_split` |  | — |
-| `SPLIT_PART` | spelled | `legend_h2_extension_split_part` |  | — |
-| `TRANSLATE` | refused | `translate reached the engine text: legend-engine has no translate dynaFunction to spell` |  | — |
-| `PURE_SPLIT_PART` | emulated | `splitPartCall` |  | — |
-| `REVERSE_STRING` | spelled | `legend_h2_extension_reverse_string` |  | — |
-| `ASCII_CODE` | spelled | `ascii` |  | — |
-| `CHR` | spelled | `char` |  | — |
-| `UC_FIRST` | emulated | `firstCharCased: upper` |  | — |
-| `LC_FIRST` | emulated | `firstCharCased: lower` |  | — |
-| `BINARY_COLLATE` | emulated | `composed` |  | — |
-| `ENCODE_BASE64` | emulated | `encodeBase64` |  | — |
-| `LEVENSHTEIN` | spelled | `levenshtein` |  | — |
-| `GUID` | emulated | `CAST(uuid() AS VARCHAR)` |  | — |
-| `FORMAT` | spelled | `printf` |  | — |
-| `HASH` | refused | `signed 64-bit hashCode reached a dialect without a spelling` | `via AnsiSqlRenderer.hashSigned` | — |
-| `MD5` | emulated | `digest: MD5` |  | — |
-| `SHA1` | emulated | `digest: SHA-1` |  | — |
-| `SHA256` | emulated | `digest: SHA-256` |  | — |
-| `RANDOM` | spelled | `rand` |  | — |
-| `EXTRACT` | emulated | `extractArm` |  | — |
-| `TODAY` | emulated | `cast(now() as date)` |  | — |
-| `NOW` | spelled | `now` |  | — |
-| `DATE_TRUNC_DAY` | emulated | `cast(truncate(…) as date)` |  | — |
-| `MAKE_DATE` | spelled | `make_date` |  | — |
-| `MAKE_TIMESTAMP` | emulated | `makeTimestamp` |  | — |
-| `DATE_TRUNC` | emulated | `dateTrunc` |  | — |
-| `ADD_INTERVAL` | emulated | `dbUnitOf, part: dateadd(…, …, …)` |  | — |
-| `DATE_DIFF` | emulated | `enginePart, part: datediff(…, …, …)` |  | — |
-| `TIME_BUCKET` | emulated | `timeBucket` |  | — |
-| `TIMEZONE` | spelled | `timezone` |  | — |
-| `DATE_AT_TIME` | refused | `a time of day: legend-engine's relational lowering refuses StrictTime, so its text has no spelling for one` |  | — |
-| `EPOCH_NS` | refused | `a nanosecond epoch: legend-engine's H2 text keeps microseconds (the Cypher island's nanosecond leg is DuckDB's)` |  | — |
-| `FROM_EPOCH_NS` | refused | `a nanosecond epoch: legend-engine's H2 text keeps microseconds (the Cypher island's nanosecond leg is DuckDB's)` |  | — |
-| `ADD_INTERVAL_TEMPORAL` | emulated | `dbUnitOf, part: dateadd(…, …, …)` |  | — |
-| `EPOCH_SECONDS` | spelled | `epoch` |  | — |
-| `EPOCH_MS` | spelled | `epoch_ms` |  | — |
-| `FROM_EPOCH_SECONDS` | spelled | `to_timestamp` |  | — |
-| `FROM_EPOCH_MS` | emulated | `fromEpochMs` |  | — |
-| `DAYNAME` | spelled | `dayname` |  | — |
-| `MONTHNAME` | spelled | `monthname` |  | — |
-| `COT` | spelled | `cot` |  | — |
-| `RADIANS` | spelled | `radians` |  | — |
-| `DEGREES` | spelled | `degrees` |  | — |
-| `INT_DIVIDE` | emulated | `intDivide` |  | — |
-| `REPEAT_STR` | spelled | `repeat` |  | — |
-| `JARO_WINKLER` | spelled | `jaro_winkler_similarity` |  | — |
-| `DECODE_BASE64` | emulated | `decodeBase64` |  | — |
-| `CURRENT_USER_FN` | spelled | `current_user` |  | — |
-| `LIST_LENGTH` | spelled | `len` |  | — |
-| `LIST_ZIP` | emulated | `listCall` |  | — |
-| `LIST_DISTINCT` | emulated | `listCall` |  | — |
-| `LIST_APPEND` | emulated | `listCall` |  | — |
-| `LIST_SUM` | emulated | `composed` | `via EngineStyleH2.listCall` | — |
-| `LIST_MIN` | emulated | `listCall` |  | — |
-| `LIST_MAX` | emulated | `listCall` |  | — |
-| `LIST_AVG` | emulated | `listCall` |  | — |
-| `LIST_MEDIAN` | emulated | `listCall` |  | — |
-| `LIST_MODE` | emulated | `listCall` |  | — |
-| `LIST_SORT` | emulated | `listCall` |  | — |
-| `LIST_SORT_DESC` | emulated | `listCall` |  | — |
-| `LIST_TAIL` | emulated | `listCall` |  | — |
-| `LIST_INIT` | emulated | `listCall` |  | — |
-| `RANGE_FN` | emulated | `listCall` |  | — |
-| `LIST_PRODUCT` | emulated | `composed` | `via EngineStyleH2.listCall` | — |
-| `LIST_REDUCE` | emulated | `listCall` |  | — |
-| `LIST_SLICE` | emulated | `listCall` |  | — |
-| `REPEAT_VALUE` | emulated | `listCall` |  | — |
-| `LIST_BOOL_AND` | emulated | `composed` | `via EngineStyleH2.listCall` | — |
-| `LIST_BOOL_OR` | emulated | `composed` | `via EngineStyleH2.listCall` | — |
-| `IS_DISTINCT_FROM` | emulated | `distinctFrom` |  | — |
-| `ALL_DISTINCT` | refused | `collection isDistinct reached a dialect without a list encoding` | `via AnsiSqlRenderer.allDistinct` | — |
-| `NULL_SAFE_EQUAL` | emulated | `notDistinctFrom` |  | — |
-| `NULL_SAFE_NOT_EQUAL` | emulated | `distinctFrom` |  | — |
-| `STRFTIME` | emulated | `strftimeArm` |  | — |
-| `STRPTIME` | emulated | `strptimeArm` |  | — |
-| `PARSE_DATE` | emulated | `cast(parsedatetime(…, 'yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][....` |  | — |
-| `LIST_REVERSE` | emulated | `listCall` |  | — |
-| `TYPEOF` | emulated | `listCall` |  | — |
-| `ROUND_HALF_UP` | spelled | `ROUND` |  | — |
-| `ERROR` | emulated | `raiseEnvelope: error` |  | — |
-| `FLOOR_RAW` | spelled | `floor` |  | — |
-| `TO_VARIANT` | refused | `toVariant reached a dialect without JSON support` | `via AnsiSqlRenderer.variantConstruct` | — |
-| `BOOL_TO_TEXT` | emulated | `cast(… as varchar)` |  | — |
-| `DECIMAL_TO_TEXT` | emulated | `varcharCast` |  | — |
-| `FLOAT_CANON` | emulated | `floatCanonByText` |  | — |
-| `FLOAT_PRINT` | emulated | `floatPrintByText` |  | — |
-| `VARIANT_ELEMENTS` | refused | `variant navigation reached a dialect without JSON support` | `via AnsiSqlRenderer.variantElements` | — |
-| `VARIANT_GET` | refused | `variant navigation reached a dialect without JSON support` | `via AnsiSqlRenderer.variantGet` | — |
-| `JSON_TYPE` | spelled | `json_type` |  | — |
-| `JSON_ARRAY_LENGTH` | spelled | `json_array_length` |  | — |
-| `JSON_PRETTY` | spelled | `json_pretty` |  | — |
-
-## EngineStyleDB2
-
-Database types planned with it: no database type's own (it extends `EngineStyleH2`). No PCT lane runs it, so its arms have no measured reach.
-
-| function | decision | writes, or why not | read through | PCT cases |
-|---|---|---|---|---:|
-| `AND` | spelled | `an operator (infix)` | `as EngineStyleH2` | — |
-| `OR` | spelled | `an operator (infix)` | `as EngineStyleH2` | — |
-| `NOT` | spelled | `an operator (notPrefix)` | `as EngineStyleH2` | — |
-| `EQUAL` | spelled | `an operator (infix)` | `as EngineStyleH2` | — |
-| `NOT_EQUAL` | spelled | `an operator (infix)` | `as EngineStyleH2` | — |
-| `LESS` | spelled | `an operator (infix)` | `as EngineStyleH2` | — |
-| `LESS_EQUAL` | spelled | `an operator (infix)` | `as EngineStyleH2` | — |
-| `GREATER` | emulated | `greater` | `as EngineStyleH2` | — |
-| `GREATER_EQUAL` | spelled | `an operator (infix)` | `as EngineStyleH2` | — |
-| `PLUS` | spelled | `an operator (infix)` | `as EngineStyleH2` | — |
-| `MINUS` | spelled | `an operator (infix)` | `as EngineStyleH2` | — |
-| `TIMES` | spelled | `an operator (infix)` | `as EngineStyleH2` | — |
-| `DIVIDE` | emulated | `divideAsDoubles` | `as EngineStyleH2` | — |
-| `MOD` | emulated | `modFloored` | `as EngineStyleH2` | — |
-| `REM` | emulated | `modTruncated` | `as EngineStyleH2` | — |
-| `NEGATE` | spelled | `an operator (negation)` | `as EngineStyleH2` | — |
-| `ABS` | spelled | `abs` | `as EngineStyleH2` | — |
-| `IS_NULL` | spelled | `an operator (isNullTest)` | `as EngineStyleH2` | — |
-| `IS_NOT_NULL` | spelled | `an operator (isNotNullTest)` | `as EngineStyleH2` | — |
-| `IN` | emulated | `inList` | `as EngineStyleH2` | — |
-| `COALESCE` | emulated | `coalesceArm` | `as EngineStyleH2` | — |
-| `PARSE_INT` | emulated | `cast(… as integer)` | `as EngineStyleH2` | — |
-| `CONCAT` | emulated | `flattenConcat: ( concat )` |  | — |
-| `LENGTH` | emulated | `CHARACTER_LENGTH(…,CODEUNITS32)` |  | — |
-| `UPPER` | spelled | `upper` | `as EngineStyleH2` | — |
-| `LOWER` | spelled | `lower` | `as EngineStyleH2` | — |
-| `GREATEST` | spelled | `greatest` | `as EngineStyleH2` | — |
-| `LEAST` | spelled | `least` | `as EngineStyleH2` | — |
-| `CONCAT_JOIN` | spelled | `concat` |  | — |
-| `LIST_FILTER` | emulated | `listCall` | `as EngineStyleH2` | — |
-| `LIST_TRANSFORM` | emulated | `listCall` | `as EngineStyleH2` | — |
-| `LIST_CONCAT` | emulated | `listCall` | `as EngineStyleH2` | — |
-| `LIST_GET` | emulated | `listCall` | `as EngineStyleH2` | — |
-| `LIST_POSITION` | emulated | `listCall` | `as EngineStyleH2` | — |
-| `LIST_AT` | emulated | `listCall` | `as EngineStyleH2` | — |
-| `LIST_EXISTS` | refused | `collection exists reached a dialect without a list-predicate encoding` | `as EngineStyleH2, via AnsiSqlRenderer.listExists` | — |
-| `LIST_FOR_ALL` | refused | `collection forAll reached a dialect without a list-predicate encoding` | `as EngineStyleH2, via AnsiSqlRenderer.listForAll` | — |
-| `STRUCT_INSERT` | refused | `struct_insert reached a dialect without struct support` | `as EngineStyleH2, via AnsiSqlRenderer.structInsert` | — |
-| `UNNEST` | refused | `UNNEST reached a dialect without an unnest placement` | `as EngineStyleH2, via AnsiSqlRenderer.unnestProjection` | — |
-| `LIST_FLATTEN` | spelled | `flatten` | `as EngineStyleH2` | — |
-| `JSON_MERGE_PATCH` | emulated | `jsonMergePatch` | `as EngineStyleH2` | — |
-| `SQRT` | spelled | `sqrt` | `as EngineStyleH2` | — |
-| `CBRT` | spelled | `cbrt` |  | — |
-| `EXP` | spelled | `exp` | `as EngineStyleH2` | — |
-| `LN` | spelled | `ln` | `as EngineStyleH2` | — |
-| `LOG10` | spelled | `log10` | `as EngineStyleH2` | — |
-| `POW` | spelled | `power` | `as EngineStyleH2` | — |
-| `PI` | spelled | `pi` | `as EngineStyleH2` | — |
-| `SIN` | spelled | `sin` | `as EngineStyleH2` | — |
-| `COS` | spelled | `cos` | `as EngineStyleH2` | — |
-| `TAN` | spelled | `tan` | `as EngineStyleH2` | — |
-| `ASIN` | spelled | `asin` | `as EngineStyleH2` | — |
-| `ACOS` | spelled | `acos` | `as EngineStyleH2` | — |
-| `ATAN` | spelled | `atan` | `as EngineStyleH2` | — |
-| `ATAN2` | spelled | `atan2` | `as EngineStyleH2` | — |
-| `SINH` | spelled | `sinh` | `as EngineStyleH2` | — |
-| `COSH` | spelled | `cosh` | `as EngineStyleH2` | — |
-| `TANH` | spelled | `tanh` | `as EngineStyleH2` | — |
-| `CEILING` | emulated | `bigintOf: ceil` | `as EngineStyleH2` | — |
-| `FLOOR` | emulated | `bigintOf: floor` | `as EngineStyleH2` | — |
-| `ROUND` | emulated | `roundHalfEven` | `as EngineStyleH2` | — |
-| `SIGN` | emulated | `bigintOf: sign` | `as EngineStyleH2` | — |
-| `XOR` | emulated | `xorAsAndOr` | `as EngineStyleH2` | — |
-| `BIT_AND` | refused | `reached a dialect without bit-op support` | `as EngineStyleH2, via AnsiSqlRenderer.bitOp` | — |
-| `BIT_OR` | refused | `reached a dialect without bit-op support` | `as EngineStyleH2, via AnsiSqlRenderer.bitOp` | — |
-| `BIT_XOR` | refused | `reached a dialect without bit-op support` | `as EngineStyleH2, via AnsiSqlRenderer.bitOp` | — |
-| `BIT_SHIFT_LEFT` | refused | `reached a dialect without bit-op support` | `as EngineStyleH2, via AnsiSqlRenderer.bitOp` | — |
-| `BIT_SHIFT_RIGHT` | refused | `reached a dialect without bit-op support` | `as EngineStyleH2, via AnsiSqlRenderer.bitOp` | — |
-| `BIT_NOT` | emulated | `bitNot` | `as EngineStyleH2` | — |
-| `REGEXP_EXTRACT` | spelled | `regexp_extract` | `as EngineStyleH2` | — |
-| `REGEXP_EXTRACT_ALL` | spelled | `regexp_extract_all` | `as EngineStyleH2` | — |
-| `REGEXP_REPLACE` | spelled | `regexp_replace` | `as EngineStyleH2` | — |
-| `REGEXP_FULL_MATCH` | spelled | `regexp_full_match` | `as EngineStyleH2` | — |
-| `MAP_FROM_LISTS` | spelled | `map` | `as EngineStyleH2` | — |
-| `MAP_FROM_ENTRIES` | spelled | `map_from_entries` | `as EngineStyleH2` | — |
-| `MAP_EMPTY` | emulated | `mapEmpty` | `as EngineStyleH2` | — |
-| `MAP_EXTRACT` | spelled | `map_extract` | `as EngineStyleH2` | — |
-| `MAP_KEYS` | spelled | `map_keys` | `as EngineStyleH2` | — |
-| `MAP_VALUES` | spelled | `map_values` | `as EngineStyleH2` | — |
-| `MAP_CONCAT` | spelled | `map_concat` | `as EngineStyleH2` | — |
-| `SUBSTRING` | spelled | `substr` |  | — |
-| `STRPOS` | spelled | `position` |  | — |
-| `STARTS_WITH` | spelled | `starts_with` | `as EngineStyleH2` | — |
-| `ENDS_WITH` | spelled | `ends_with` | `as EngineStyleH2` | — |
-| `MATCHES` | spelled | `regexp_matches` | `as EngineStyleH2` | — |
-| `LEFT` | emulated | `trim(left(…, …))` |  | — |
-| `RIGHT` | emulated | `trim(right(…, …))` |  | — |
-| `LPAD` | spelled | `lpad` |  | — |
-| `RPAD` | spelled | `rpad` |  | — |
-| `TRIM` | emulated | `by its operands: trim(both from …) / …trim` | `as EngineStyleH2` | — |
-| `LTRIM` | spelled | `ltrim` |  | — |
-| `RTRIM` | spelled | `rtrim` |  | — |
-| `REPLACE` | spelled | `replace` | `as EngineStyleH2` | — |
-| `SPLIT` | spelled | `string_split` | `as EngineStyleH2` | — |
-| `SPLIT_PART` | spelled | `legend_h2_extension_split_part` | `as EngineStyleH2` | — |
-| `TRANSLATE` | refused | `translate reached the engine text: legend-engine has no translate dynaFunction to spell` | `as EngineStyleH2` | — |
-| `PURE_SPLIT_PART` | emulated | `splitPartCall` | `as EngineStyleH2` | — |
-| `REVERSE_STRING` | spelled | `reverse` |  | — |
-| `ASCII_CODE` | spelled | `ascii` | `as EngineStyleH2` | — |
-| `CHR` | spelled | `char` | `as EngineStyleH2` | — |
-| `UC_FIRST` | emulated | `firstCharCased: upper` | `as EngineStyleH2` | — |
-| `LC_FIRST` | emulated | `firstCharCased: lower` | `as EngineStyleH2` | — |
-| `BINARY_COLLATE` | refused | `a binary collation (texts ordered by their code points) reached legend-engine's DB2 text, whose binary collation is not measured` |  | — |
-| `ENCODE_BASE64` | emulated | `encodeBase64` | `as EngineStyleH2` | — |
-| `LEVENSHTEIN` | spelled | `levenshtein` | `as EngineStyleH2` | — |
-| `GUID` | emulated | `CAST(uuid() AS VARCHAR)` | `as EngineStyleH2` | — |
-| `FORMAT` | spelled | `printf` | `as EngineStyleH2` | — |
-| `HASH` | refused | `signed 64-bit hashCode reached a dialect without a spelling` | `as EngineStyleH2, via AnsiSqlRenderer.hashSigned` | — |
-| `MD5` | emulated | `digest: MD5` | `as EngineStyleH2` | — |
-| `SHA1` | emulated | `digest: SHA-1` | `as EngineStyleH2` | — |
-| `SHA256` | emulated | `digest: SHA-256` | `as EngineStyleH2` | — |
-| `RANDOM` | spelled | `rand` | `as EngineStyleH2` | — |
-| `EXTRACT` | emulated | `extract` |  | — |
-| `TODAY` | emulated | `date(current date)` |  | — |
-| `NOW` | spelled | `now` | `as EngineStyleH2` | — |
-| `DATE_TRUNC_DAY` | emulated | `cast(truncate(…) as date)` | `as EngineStyleH2` | — |
-| `MAKE_DATE` | spelled | `make_date` | `as EngineStyleH2` | — |
-| `MAKE_TIMESTAMP` | emulated | `makeTimestamp` | `as EngineStyleH2` | — |
-| `DATE_TRUNC` | emulated | `dateTrunc` |  | — |
-| `ADD_INTERVAL` | emulated | `addInterval` |  | — |
-| `DATE_DIFF` | emulated | `enginePart, part: datediff(…, …, …)` | `as EngineStyleH2` | — |
-| `TIME_BUCKET` | emulated | `timeBucket` | `as EngineStyleH2` | — |
-| `TIMEZONE` | spelled | `timezone` | `as EngineStyleH2` | — |
-| `DATE_AT_TIME` | refused | `a time of day: legend-engine's relational lowering refuses StrictTime, so its text has no spelling for one` | `as EngineStyleH2` | — |
-| `EPOCH_NS` | refused | `a nanosecond epoch: legend-engine's H2 text keeps microseconds (the Cypher island's nanosecond leg is DuckDB's)` | `as EngineStyleH2` | — |
-| `FROM_EPOCH_NS` | refused | `a nanosecond epoch: legend-engine's H2 text keeps microseconds (the Cypher island's nanosecond leg is DuckDB's)` | `as EngineStyleH2` | — |
-| `ADD_INTERVAL_TEMPORAL` | emulated | `dbUnitOf, part: dateadd(…, …, …)` | `as EngineStyleH2` | — |
-| `EPOCH_SECONDS` | spelled | `epoch` | `as EngineStyleH2` | — |
-| `EPOCH_MS` | spelled | `epoch_ms` | `as EngineStyleH2` | — |
-| `FROM_EPOCH_SECONDS` | spelled | `to_timestamp` | `as EngineStyleH2` | — |
-| `FROM_EPOCH_MS` | emulated | `fromEpochMs` | `as EngineStyleH2` | — |
-| `DAYNAME` | spelled | `dayname` | `as EngineStyleH2` | — |
-| `MONTHNAME` | spelled | `monthname` | `as EngineStyleH2` | — |
-| `COT` | spelled | `cot` | `as EngineStyleH2` | — |
-| `RADIANS` | spelled | `radians` | `as EngineStyleH2` | — |
-| `DEGREES` | spelled | `degrees` | `as EngineStyleH2` | — |
-| `INT_DIVIDE` | emulated | `intDivide` | `as EngineStyleH2` | — |
-| `REPEAT_STR` | spelled | `repeat` | `as EngineStyleH2` | — |
-| `JARO_WINKLER` | spelled | `jaro_winkler_similarity` | `as EngineStyleH2` | — |
-| `DECODE_BASE64` | emulated | `decodeBase64` | `as EngineStyleH2` | — |
-| `CURRENT_USER_FN` | spelled | `current_user` | `as EngineStyleH2` | — |
-| `LIST_LENGTH` | spelled | `len` | `as EngineStyleH2` | — |
-| `LIST_ZIP` | emulated | `listCall` | `as EngineStyleH2` | — |
-| `LIST_DISTINCT` | emulated | `listCall` | `as EngineStyleH2` | — |
-| `LIST_APPEND` | emulated | `listCall` | `as EngineStyleH2` | — |
-| `LIST_SUM` | emulated | `composed` | `as EngineStyleH2, via EngineStyleH2.listCall` | — |
-| `LIST_MIN` | emulated | `listCall` | `as EngineStyleH2` | — |
-| `LIST_MAX` | emulated | `listCall` | `as EngineStyleH2` | — |
-| `LIST_AVG` | emulated | `listCall` | `as EngineStyleH2` | — |
-| `LIST_MEDIAN` | emulated | `listCall` | `as EngineStyleH2` | — |
-| `LIST_MODE` | emulated | `listCall` | `as EngineStyleH2` | — |
-| `LIST_SORT` | emulated | `listCall` | `as EngineStyleH2` | — |
-| `LIST_SORT_DESC` | emulated | `listCall` | `as EngineStyleH2` | — |
-| `LIST_TAIL` | emulated | `listCall` | `as EngineStyleH2` | — |
-| `LIST_INIT` | emulated | `listCall` | `as EngineStyleH2` | — |
-| `RANGE_FN` | emulated | `listCall` | `as EngineStyleH2` | — |
-| `LIST_PRODUCT` | emulated | `composed` | `as EngineStyleH2, via EngineStyleH2.listCall` | — |
-| `LIST_REDUCE` | emulated | `listCall` | `as EngineStyleH2` | — |
-| `LIST_SLICE` | emulated | `listCall` | `as EngineStyleH2` | — |
-| `REPEAT_VALUE` | emulated | `listCall` | `as EngineStyleH2` | — |
-| `LIST_BOOL_AND` | emulated | `composed` | `as EngineStyleH2, via EngineStyleH2.listCall` | — |
-| `LIST_BOOL_OR` | emulated | `composed` | `as EngineStyleH2, via EngineStyleH2.listCall` | — |
-| `IS_DISTINCT_FROM` | emulated | `distinctFrom` | `as EngineStyleH2` | — |
-| `ALL_DISTINCT` | refused | `collection isDistinct reached a dialect without a list encoding` | `as EngineStyleH2, via AnsiSqlRenderer.allDistinct` | — |
-| `NULL_SAFE_EQUAL` | emulated | `notDistinctFrom` | `as EngineStyleH2` | — |
-| `NULL_SAFE_NOT_EQUAL` | emulated | `distinctFrom` | `as EngineStyleH2` | — |
-| `STRFTIME` | emulated | `strftimeArm` | `as EngineStyleH2` | — |
-| `STRPTIME` | emulated | `strptime` |  | — |
-| `PARSE_DATE` | emulated | `cast(parsedatetime(…, 'yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][....` | `as EngineStyleH2` | — |
-| `LIST_REVERSE` | emulated | `listCall` | `as EngineStyleH2` | — |
-| `TYPEOF` | emulated | `listCall` | `as EngineStyleH2` | — |
-| `ROUND_HALF_UP` | spelled | `ROUND` | `as EngineStyleH2` | — |
-| `ERROR` | emulated | `raiseEnvelope: error` | `as EngineStyleH2` | — |
-| `FLOOR_RAW` | spelled | `floor` | `as EngineStyleH2` | — |
-| `TO_VARIANT` | refused | `toVariant reached a dialect without JSON support` | `as EngineStyleH2, via AnsiSqlRenderer.variantConstruct` | — |
-| `BOOL_TO_TEXT` | emulated | `cast(… as varchar)` | `as EngineStyleH2` | — |
-| `DECIMAL_TO_TEXT` | emulated | `varcharCast` | `as EngineStyleH2` | — |
-| `FLOAT_CANON` | emulated | `floatCanonByText` | `as EngineStyleH2` | — |
-| `FLOAT_PRINT` | emulated | `floatPrintByText` | `as EngineStyleH2` | — |
-| `VARIANT_ELEMENTS` | refused | `variant navigation reached a dialect without JSON support` | `as EngineStyleH2, via AnsiSqlRenderer.variantElements` | — |
-| `VARIANT_GET` | refused | `variant navigation reached a dialect without JSON support` | `as EngineStyleH2, via AnsiSqlRenderer.variantGet` | — |
-| `JSON_TYPE` | spelled | `json_type` | `as EngineStyleH2` | — |
-| `JSON_ARRAY_LENGTH` | spelled | `json_array_length` | `as EngineStyleH2` | — |
-| `JSON_PRETTY` | spelled | `json_pretty` | `as EngineStyleH2` | — |
-
-## EngineStyleComposite
-
-Database types planned with it: no database type's own (it extends `EngineStyleDB2`). No PCT lane runs it, so its arms have no measured reach.
-
-| function | decision | writes, or why not | read through | PCT cases |
-|---|---|---|---|---:|
-| `AND` | spelled | `an operator (infix)` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `OR` | spelled | `an operator (infix)` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `NOT` | spelled | `an operator (notPrefix)` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `EQUAL` | spelled | `an operator (infix)` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `NOT_EQUAL` | spelled | `an operator (infix)` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `LESS` | spelled | `an operator (infix)` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `LESS_EQUAL` | spelled | `an operator (infix)` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `GREATER` | emulated | `greater` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `GREATER_EQUAL` | spelled | `an operator (infix)` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `PLUS` | spelled | `an operator (infix)` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `MINUS` | spelled | `an operator (infix)` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `TIMES` | spelled | `an operator (infix)` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `DIVIDE` | emulated | `divideAsDoubles` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `MOD` | emulated | `modFloored` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `REM` | emulated | `modTruncated` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `NEGATE` | spelled | `an operator (negation)` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `ABS` | spelled | `abs` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `IS_NULL` | spelled | `an operator (isNullTest)` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `IS_NOT_NULL` | spelled | `an operator (isNotNullTest)` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `IN` | emulated | `inList` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `COALESCE` | emulated | `coalesceArm` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `PARSE_INT` | emulated | `cast(… as integer)` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `CONCAT` | emulated | `flattenConcat: ( concat )` | `as EngineStyleDB2` | — |
-| `LENGTH` | spelled | `char_length` |  | — |
-| `UPPER` | spelled | `upper` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `LOWER` | spelled | `lower` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `GREATEST` | spelled | `greatest` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `LEAST` | spelled | `least` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `CONCAT_JOIN` | spelled | `concat` | `as EngineStyleDB2` | — |
-| `LIST_FILTER` | emulated | `listCall` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `LIST_TRANSFORM` | emulated | `listCall` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `LIST_CONCAT` | emulated | `listCall` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `LIST_GET` | emulated | `listCall` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `LIST_POSITION` | emulated | `listCall` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `LIST_AT` | emulated | `listCall` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `LIST_EXISTS` | refused | `collection exists reached a dialect without a list-predicate encoding` | `as EngineStyleDB2, as EngineStyleH2, via AnsiSqlRenderer.listExists` | — |
-| `LIST_FOR_ALL` | refused | `collection forAll reached a dialect without a list-predicate encoding` | `as EngineStyleDB2, as EngineStyleH2, via AnsiSqlRenderer.listForAll` | — |
-| `STRUCT_INSERT` | refused | `struct_insert reached a dialect without struct support` | `as EngineStyleDB2, as EngineStyleH2, via AnsiSqlRenderer.structInsert` | — |
-| `UNNEST` | refused | `UNNEST reached a dialect without an unnest placement` | `as EngineStyleDB2, as EngineStyleH2, via AnsiSqlRenderer.unnestProjection` | — |
-| `LIST_FLATTEN` | spelled | `flatten` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `JSON_MERGE_PATCH` | emulated | `jsonMergePatch` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `SQRT` | spelled | `sqrt` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `CBRT` | spelled | `cbrt` | `as EngineStyleDB2` | — |
-| `EXP` | spelled | `exp` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `LN` | spelled | `ln` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `LOG10` | spelled | `log10` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `POW` | spelled | `power` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `PI` | spelled | `pi` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `SIN` | spelled | `sin` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `COS` | spelled | `cos` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `TAN` | spelled | `tan` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `ASIN` | spelled | `asin` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `ACOS` | spelled | `acos` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `ATAN` | spelled | `atan` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `ATAN2` | spelled | `atan2` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `SINH` | spelled | `sinh` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `COSH` | spelled | `cosh` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `TANH` | spelled | `tanh` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `CEILING` | emulated | `bigintOf: ceil` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `FLOOR` | emulated | `bigintOf: floor` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `ROUND` | emulated | `roundHalfEven` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `SIGN` | emulated | `bigintOf: sign` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `XOR` | emulated | `xorAsAndOr` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `BIT_AND` | refused | `reached a dialect without bit-op support` | `as EngineStyleDB2, as EngineStyleH2, via AnsiSqlRenderer.bitOp` | — |
-| `BIT_OR` | refused | `reached a dialect without bit-op support` | `as EngineStyleDB2, as EngineStyleH2, via AnsiSqlRenderer.bitOp` | — |
-| `BIT_XOR` | refused | `reached a dialect without bit-op support` | `as EngineStyleDB2, as EngineStyleH2, via AnsiSqlRenderer.bitOp` | — |
-| `BIT_SHIFT_LEFT` | refused | `reached a dialect without bit-op support` | `as EngineStyleDB2, as EngineStyleH2, via AnsiSqlRenderer.bitOp` | — |
-| `BIT_SHIFT_RIGHT` | refused | `reached a dialect without bit-op support` | `as EngineStyleDB2, as EngineStyleH2, via AnsiSqlRenderer.bitOp` | — |
-| `BIT_NOT` | emulated | `bitNot` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `REGEXP_EXTRACT` | spelled | `regexp_extract` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `REGEXP_EXTRACT_ALL` | spelled | `regexp_extract_all` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `REGEXP_REPLACE` | spelled | `regexp_replace` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `REGEXP_FULL_MATCH` | spelled | `regexp_full_match` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `MAP_FROM_LISTS` | spelled | `map` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `MAP_FROM_ENTRIES` | spelled | `map_from_entries` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `MAP_EMPTY` | emulated | `mapEmpty` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `MAP_EXTRACT` | spelled | `map_extract` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `MAP_KEYS` | spelled | `map_keys` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `MAP_VALUES` | spelled | `map_values` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `MAP_CONCAT` | spelled | `map_concat` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `SUBSTRING` | spelled | `substring` |  | — |
-| `STRPOS` | spelled | `position` | `as EngineStyleDB2` | — |
-| `STARTS_WITH` | spelled | `starts_with` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `ENDS_WITH` | spelled | `ends_with` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `MATCHES` | spelled | `regexp_matches` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `LEFT` | emulated | `trim(left(…, …))` | `as EngineStyleDB2` | — |
-| `RIGHT` | emulated | `trim(right(…, …))` | `as EngineStyleDB2` | — |
-| `LPAD` | spelled | `lpad` | `as EngineStyleDB2` | — |
-| `RPAD` | spelled | `rpad` | `as EngineStyleDB2` | — |
-| `TRIM` | emulated | `by its operands: trim(both from …) / …trim` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `LTRIM` | spelled | `ltrim` | `as EngineStyleDB2` | — |
-| `RTRIM` | spelled | `rtrim` | `as EngineStyleDB2` | — |
-| `REPLACE` | spelled | `replace` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `SPLIT` | spelled | `string_split` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `SPLIT_PART` | spelled | `legend_h2_extension_split_part` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `TRANSLATE` | refused | `translate reached the engine text: legend-engine has no translate dynaFunction to spell` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `PURE_SPLIT_PART` | emulated | `splitPartCall` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `REVERSE_STRING` | spelled | `reverse` | `as EngineStyleDB2` | — |
-| `ASCII_CODE` | spelled | `ascii` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `CHR` | spelled | `char` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `UC_FIRST` | emulated | `firstCharCased: upper` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `LC_FIRST` | emulated | `firstCharCased: lower` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `BINARY_COLLATE` | refused | `a binary collation (texts ordered by their code points) reached legend-engine's DB2 text, whose binary collation is not measured` | `as EngineStyleDB2` | — |
-| `ENCODE_BASE64` | emulated | `encodeBase64` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `LEVENSHTEIN` | spelled | `levenshtein` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `GUID` | emulated | `CAST(uuid() AS VARCHAR)` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `FORMAT` | spelled | `printf` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `HASH` | refused | `signed 64-bit hashCode reached a dialect without a spelling` | `as EngineStyleDB2, as EngineStyleH2, via AnsiSqlRenderer.hashSigned` | — |
-| `MD5` | emulated | `digest: MD5` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `SHA1` | emulated | `digest: SHA-1` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `SHA256` | emulated | `digest: SHA-256` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `RANDOM` | spelled | `rand` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `EXTRACT` | emulated | `extract` | `as EngineStyleDB2` | — |
-| `TODAY` | emulated | `date(current date)` | `as EngineStyleDB2` | — |
-| `NOW` | spelled | `now` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `DATE_TRUNC_DAY` | emulated | `cast(truncate(…) as date)` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `MAKE_DATE` | spelled | `make_date` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `MAKE_TIMESTAMP` | emulated | `makeTimestamp` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `DATE_TRUNC` | emulated | `dateTrunc` | `as EngineStyleDB2` | — |
-| `ADD_INTERVAL` | emulated | `addInterval` | `as EngineStyleDB2` | — |
-| `DATE_DIFF` | emulated | `enginePart, part: datediff(…, …, …)` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `TIME_BUCKET` | emulated | `timeBucket` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `TIMEZONE` | spelled | `timezone` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `DATE_AT_TIME` | refused | `a time of day: legend-engine's relational lowering refuses StrictTime, so its text has no spelling for one` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `EPOCH_NS` | refused | `a nanosecond epoch: legend-engine's H2 text keeps microseconds (the Cypher island's nanosecond leg is DuckDB's)` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `FROM_EPOCH_NS` | refused | `a nanosecond epoch: legend-engine's H2 text keeps microseconds (the Cypher island's nanosecond leg is DuckDB's)` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `ADD_INTERVAL_TEMPORAL` | emulated | `dbUnitOf, part: dateadd(…, …, …)` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `EPOCH_SECONDS` | spelled | `epoch` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `EPOCH_MS` | spelled | `epoch_ms` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `FROM_EPOCH_SECONDS` | spelled | `to_timestamp` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `FROM_EPOCH_MS` | emulated | `fromEpochMs` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `DAYNAME` | spelled | `dayname` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `MONTHNAME` | spelled | `monthname` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `COT` | spelled | `cot` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `RADIANS` | spelled | `radians` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `DEGREES` | spelled | `degrees` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `INT_DIVIDE` | emulated | `intDivide` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `REPEAT_STR` | spelled | `repeat` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `JARO_WINKLER` | spelled | `jaro_winkler_similarity` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `DECODE_BASE64` | emulated | `decodeBase64` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `CURRENT_USER_FN` | spelled | `current_user` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `LIST_LENGTH` | spelled | `len` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `LIST_ZIP` | emulated | `listCall` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `LIST_DISTINCT` | emulated | `listCall` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `LIST_APPEND` | emulated | `listCall` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `LIST_SUM` | emulated | `composed` | `as EngineStyleDB2, as EngineStyleH2, via EngineStyleH2.listCall` | — |
-| `LIST_MIN` | emulated | `listCall` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `LIST_MAX` | emulated | `listCall` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `LIST_AVG` | emulated | `listCall` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `LIST_MEDIAN` | emulated | `listCall` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `LIST_MODE` | emulated | `listCall` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `LIST_SORT` | emulated | `listCall` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `LIST_SORT_DESC` | emulated | `listCall` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `LIST_TAIL` | emulated | `listCall` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `LIST_INIT` | emulated | `listCall` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `RANGE_FN` | emulated | `listCall` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `LIST_PRODUCT` | emulated | `composed` | `as EngineStyleDB2, as EngineStyleH2, via EngineStyleH2.listCall` | — |
-| `LIST_REDUCE` | emulated | `listCall` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `LIST_SLICE` | emulated | `listCall` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `REPEAT_VALUE` | emulated | `listCall` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `LIST_BOOL_AND` | emulated | `composed` | `as EngineStyleDB2, as EngineStyleH2, via EngineStyleH2.listCall` | — |
-| `LIST_BOOL_OR` | emulated | `composed` | `as EngineStyleDB2, as EngineStyleH2, via EngineStyleH2.listCall` | — |
-| `IS_DISTINCT_FROM` | emulated | `distinctFrom` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `ALL_DISTINCT` | refused | `collection isDistinct reached a dialect without a list encoding` | `as EngineStyleDB2, as EngineStyleH2, via AnsiSqlRenderer.allDistinct` | — |
-| `NULL_SAFE_EQUAL` | emulated | `notDistinctFrom` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `NULL_SAFE_NOT_EQUAL` | emulated | `distinctFrom` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `STRFTIME` | emulated | `strftimeArm` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `STRPTIME` | emulated | `strptime` | `as EngineStyleDB2` | — |
-| `PARSE_DATE` | emulated | `cast(parsedatetime(…, 'yyyy-MM-dd HH:mm:ss[.SSSSSSSSS][.SSSSSSSS][.SSSSSSS][....` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `LIST_REVERSE` | emulated | `listCall` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `TYPEOF` | emulated | `listCall` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `ROUND_HALF_UP` | spelled | `ROUND` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `ERROR` | emulated | `raiseEnvelope: error` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `FLOOR_RAW` | spelled | `floor` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `TO_VARIANT` | refused | `toVariant reached a dialect without JSON support` | `as EngineStyleDB2, as EngineStyleH2, via AnsiSqlRenderer.variantConstruct` | — |
-| `BOOL_TO_TEXT` | emulated | `cast(… as varchar)` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `DECIMAL_TO_TEXT` | emulated | `varcharCast` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `FLOAT_CANON` | emulated | `floatCanonByText` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `FLOAT_PRINT` | emulated | `floatPrintByText` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `VARIANT_ELEMENTS` | refused | `variant navigation reached a dialect without JSON support` | `as EngineStyleDB2, as EngineStyleH2, via AnsiSqlRenderer.variantElements` | — |
-| `VARIANT_GET` | refused | `variant navigation reached a dialect without JSON support` | `as EngineStyleDB2, as EngineStyleH2, via AnsiSqlRenderer.variantGet` | — |
-| `JSON_TYPE` | spelled | `json_type` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `JSON_ARRAY_LENGTH` | spelled | `json_array_length` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `JSON_PRETTY` | spelled | `json_pretty` | `as EngineStyleDB2, as EngineStyleH2` | — |

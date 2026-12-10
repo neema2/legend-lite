@@ -7,7 +7,7 @@ import com.legend.executionplan.ExecutionPlan;
 
 /**
  * A class PLANTED in exec's package to make a load's step of its own, for one test alone (C's self-audit, check 6,
- * 2026-11-12): {@code ArchitectureTest.theLoadRuleBitesAPlantedLoad} shows {@code ArchitectureTest.execMakesNoLoad}
+ * 2026-11-12): {@code ArchitectureTest.theLoadRuleBitesAPlantedLoad} shows {@code SystemArchitectureTest.execMakesNoLoad}
  * fails on it. A test class: the rule's real check reads the product's classes, never this one.
  */
 public final class PlantedLoad {

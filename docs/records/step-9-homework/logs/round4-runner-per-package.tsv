@@ -1,0 +1,13 @@
+target	tests passed	tests failed
+core_runner_tests_compiler	2	0
+core_runner_tests_exec	72	1
+core_runner_tests_executionplan	18	0
+core_runner_tests_integration	37	0
+core_runner_tests_ladder	4	0
+core_runner_tests_lowering	1	0
+core_runner_tests_planner	6	0
+core_runner_tests_resolver	3	0
+core_runner_tests_root	20	0
+core_runner_tests_test	1	0
+core_runner_tests_testexec	80	0
+core_runner_tests_testplan	83	0

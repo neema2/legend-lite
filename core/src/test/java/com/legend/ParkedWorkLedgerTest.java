@@ -64,7 +64,7 @@ class ParkedWorkLedgerTest {
             // 2026-10-18, the plan path program's step 1b (docs/PLAN_PATH_PROGRAM_2026_10_17.md §3): MirJson.readQuery rebuilds a WITH from the plan's JSON (the typed tree read
             // back), no common-subexpression pass; PARK-2 stays parked
             Map.entry("PARK-2 union common-subexpression pass (construction)",
-                    new Anchor("new SqlWith\\(", List.of("MirJson.java", "SqlWith.java", "VerdictSql.java"))),
+                    new Anchor("new SqlWith\\(", List.of("MirJson.java", "SqlWith.java"))),
             // PARK-3: the relational toString renders as the DATABASE's cast
             // in the engine; ours passes through to pure's ISO form. The
             // obvious arm collapses multiplicity (it LOST a corpus row), so
@@ -121,26 +121,14 @@ class ParkedWorkLedgerTest {
             Map.entry("PARK-11 legacy TDS functions and agg by name, not rows",
                             new Anchor("referents\\(\\)\\.isEmpty\\(\\) \\? name\\.equals\\(bare\\(\\)\\)",
                                     List.of("TdsLegacy.java"))),
-            // PARK-15 (2026-10-08, execution plan boundary step 2): the legacy plan
-            // picks an enumeration mapping without the place it is used — the first
-            // over the enum for a parameter, the first declared for a result column
-            // whose mapping names none; legend-engine chooses per place, from the
-            // property mapping. The three choices with no place are the anchors.
-            Map.entry("PARK-15 the legacy plan's enum parameter map (PlanText)",
-                    new Anchor("var em = enumMappingOf\\(ctx, mappingFqn, enumFqn\\);", List.of("PlanText.java"))),
-            Map.entry("PARK-15 the legacy plan's enum parameter map (PlanAllocations)",
-                    new Anchor("PlanText\\.enumMappingOf\\(\\s*env\\.ctx\\(\\), pmr\\.fullPath\\(\\), et\\.fqn\\(\\)\\)",
-                            List.of("PlanAllocations.java"))),
-            Map.entry("PARK-15 the legacy plan's enum result-column fallback",
-                    new Anchor("candidates\\.isEmpty\\(\\) \\? null\\s*\\n\\s*: candidates\\.get\\(0\\)\\.mappingId\\(\\)",
-                            List.of("PlanText.java"))),
+            // PARK-15 closed 2026-12-04 (build 3 of the one-edition program, the user's ruling "Okay we can delete the
+            // second PlanGen"): the legacy plan whose enumeration-mapping choices it parked -- legend-engine's plan text
+            // and plan handles for tests -- was deleted; its three anchors went with it (a guard moving down only)
             // PARK-16 closed 2026-10-16 (the dialect program's Phase 3): the test-data generator's statements are IR
             // its session's dialect writes; ReservedNamesGenerationTest is its acceptance
-            // PARK-18 (2026-10-09, E-4b): the legacy printer writes no null placement, the
-            // IR not telling a query's explicit emptyFirst()/emptyLast() from pure's own null order
-            Map.entry("PARK-18 the legacy printer cannot write an explicit null placement",
-                    new Anchor("protected String aggOrderNullPlacement\\(com\\.legend\\.sql\\.SqlSelect"
-                            + "\\.SortKey k\\) \\{\\s*return \"\";", List.of("EngineStyleH2.java"))),
+            // PARK-18 closed 2026-11-19 (A2 of the compatibility program, stage A ratified by the user 2026-11-19): the
+            // legacy printer it parked was deleted with legend-engine's SQL text (CP-4: that text is never promised)
+            // (a guard moving down only: approved by the user 2026-11-19 ~20:45 ("Approved to move guards down"))
             // PARK-20 (2026-10-09, step 2's landing 2 slice (e)): DuckDB's driver makes a decimal array of
             // scale 3, and a Date's or Number's list has no one element type
             Map.entry("PARK-20 a list of decimals, Dates or Numbers is not bound as a parameter",
@@ -201,6 +189,12 @@ class ParkedWorkLedgerTest {
     private record Anchor(String pattern, List<String> files) {
     }
 
+    /** A row's anchor files, as this run reads them: the core's (compatibility's guard target adds the test planner's
+     *  verdict statements to PARK-2's: SystemParkedWorkLedgerTest, step 9's S6, count 8, 2026-11-30). */
+    List<String> anchorFiles(String row, List<String> files) {
+        return files;
+    }
+
     @Test
     @DisplayName("every parked row's anchor still holds (docs/PARKED_WORK_LEDGER.md)")
     void parkedRowsStillHold() throws IOException {
@@ -215,7 +209,7 @@ class ParkedWorkLedgerTest {
                 }
             }
             java.util.Collections.sort(found);
-            List<String> expected = anchor.files().stream().sorted().toList();
+            List<String> expected = anchorFiles(row.getKey(), anchor.files()).stream().sorted().toList();
             assertEquals(expected, found, () -> "PARKED WORK CHANGED — " + row.getKey()
                     + ": the anchor /" + anchor.pattern() + "/ no longer sits in exactly "
                     + expected + ". If you CLOSED this item, delete its row here and in"
@@ -226,7 +220,7 @@ class ParkedWorkLedgerTest {
     }
 
     private static List<Path> mainSources() throws IOException {
-        try (Stream<Path> s = SourceFiles.under("core/src/main/java").stream()) {
+        try (Stream<Path> s = SourceFiles.underWithMoved("core/src/main/java").stream()) {
             List<Path> out = s.filter(p -> p.toString().endsWith(".java")).toList();
             GuardCoverage.assertFloor("ParkedWorkLedgerTest", out.size(), 490);
             return out;

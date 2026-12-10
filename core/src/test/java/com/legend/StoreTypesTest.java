@@ -164,9 +164,9 @@ class StoreTypesTest {
     static String textType(com.legend.sql.dialect.SqlDialect dialect) {
         String sql = dialect.render(new com.legend.sql.SqlSelect(List.of(new com.legend.sql.SqlSelect.Projection(
                 new com.legend.sql.SqlExpr.Cast(com.legend.sql.SqlExpr.Column.physical("t", "c"),
-                        com.legend.sql.SqlType.Scalar.VARCHAR), "x", null)), false,
+                        com.legend.sql.SqlType.Scalar.VARCHAR, com.legend.sql.SqlExpr.Reason.USER), "x", null)), false,
                 new SqlSource.Dual(), null, List.of(), null, null, List.of(), null, null, List.of()));
-        var m = java.util.regex.Pattern.compile("CAST\\([^)]*\\bc[\"`]?\\s+AS ([^)]+)\\)").matcher(sql);
+        var m = java.util.regex.Pattern.compile("CAST\\([^)]*\\b[cC][\"`]?\\s+AS ([^)]+)\\)").matcher(sql);
         assertTrue(m.find(), sql);
         return m.group(1);
     }
@@ -253,7 +253,7 @@ class StoreTypesTest {
     private static Map<String, SqlDdl.ColumnType> scanOf(String model, String query, String table) {
         SqlQuery lowered = Compiler.lowerResolved(
                 com.legend.compiler.NameResolver.resolveQuery(com.legend.testing.Own.spec(query)),
-                Compiler.compileModel(model), "s::RT", false);
+                new com.legend.compiler.spec.SpecCompiler(Compiler.compileModel(model)), "s::RT", null);
         List<SqlSource.Table> scans = new ArrayList<>();
         new SqlRewriter() {
             @Override

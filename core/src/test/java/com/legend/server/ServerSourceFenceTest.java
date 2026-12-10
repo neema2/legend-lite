@@ -4,7 +4,7 @@
 package com.legend.server;
 
 import com.legend.Compiler;
-import com.legend.result.Collector;
+import com.legend.testing.Collector;
 import com.legend.result.Output;
 import com.legend.testbackend.TestBackends;
 import org.junit.jupiter.api.Test;

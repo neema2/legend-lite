@@ -1,0 +1,34 @@
+# THE WORKFLOWS' SECURITY LINTER'S RULES (zizmor; the simple nightly's security review, 2026-12-09:
+# docs/records/ci-clean-sheet-2026-12-07/NIGHTLY-SIMPLE.md). gate.yml's `workflow security` job runs it over every
+# workflow on every PR; a finding fails it. Each exception below says why it is safe, or names the work that would
+# remove it; an exception is added only with such a line.
+rules:
+  # A workflow_run job runs with this repository's token for a run anyone's PR may have started. Both hold it: each
+  # acts only on this repository's own run, checked by the run's head repository and file in the job's condition, before
+  # any token is made (//tools/guards:ci_policy_test holds both conditions).
+  dangerous-triggers:
+    ignore:
+      - auto-rerun.yml
+      - pages.yml
+  # A call of this repository's own gates-run.yml, which uses the remote cache's key and, for the cloud jobs alone, the
+  # AWS key. Passing each by name instead is the follow-up (the review's B3); the called workflow is this repository's.
+  secrets-inherit:
+    ignore:
+      - gate.yml
+      - nightly.yml
+  # engine-verdict.yml is not this change's; its checkouts keep their credential until it is next changed.
+  artipacked:
+    ignore:
+      - engine-verdict.yml
+  # GitHub's own actions (actions/*) are pinned by their version tag; anything else must be pinned by its commit.
+  unpinned-uses:
+    config:
+      policies:
+        "actions/*": ref-pin
+        "*": hash-pin
+  # `$/...` for a workflow of this repository is newer than this repository's actionlint pin, which reads `./...`, the
+  # form GitHub documents for a reusable workflow of the same repository.
+  self-repository:
+    ignore:
+      - gate.yml
+      - nightly.yml

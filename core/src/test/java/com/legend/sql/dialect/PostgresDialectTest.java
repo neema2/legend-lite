@@ -99,6 +99,100 @@ class PostgresDialectTest {
     }
 
     @Test
+    void aOneValuedSideOfInstancesIsReadByItsDeclaredFields() {
+        // an instance (a struct) is held as jsonb, which has no MIN: a side of at most one value read as its least
+        // value (SideEqualities.single, the judges' comparison of two instances) was "function min(jsonb) does not
+        // exist" -- first::testFirstComplex, find::testFindInstance, find::testFindUsingVarForFunction and
+        // head::testHeadComplex at lite's door (follow-up 5c3, docs/records/build-postgres-b-2026-12-07/BUILD.md)
+        com.legend.sql.SqlType person = new com.legend.sql.SqlType.Struct(java.util.List.of(
+                new com.legend.sql.SqlType.Struct.Field("name", com.legend.sql.SqlType.Scalar.VARCHAR)));
+        com.legend.sql.OutputCol o = new com.legend.sql.OutputCol(com.legend.lowering.SideEqualities.O, person, true);
+        com.legend.sql.SqlQuery rows = new com.legend.sql.SqlSelect(java.util.List.of(new com.legend.sql.SqlSelect
+                .Projection(new com.legend.sql.SqlExpr.NullLit(), o.name(), o)), false,
+                new com.legend.sql.SqlSource.Dual(), null, java.util.List.of(), null, null, java.util.List.of(), null,
+                null, java.util.List.of(o));
+        String sql = new Postgres().render(com.legend.lowering.SideEqualities.single("__a", rows));
+        // by its declared fields, as DuckDB orders a struct (never jsonb's own order: the audit of PR #160), NULL last
+        assertTrue(sql.contains("(array_agg(\"__a\".\"__o\" ORDER BY \"__a\".\"__o\" IS NULL, CAST(((\"__a\".\"__o\""
+                + " -> 'name') #>> '{}') AS VARCHAR) ASC))[1]"), sql);
+        assertFalse(sql.contains("MIN("), sql);
+    }
+
+    @Test
+    void aWindowedLeastOfAnInstanceIsRefusedByName() {
+        // the least of a value held as jsonb is an ordered array_agg's first element, which takes no OVER clause: a
+        // windowed one is refused by name, never written as a syntax error (the audit of PR #160)
+        com.legend.sql.SqlType person = new com.legend.sql.SqlType.Struct(java.util.List.of(
+                new com.legend.sql.SqlType.Struct.Field("name", com.legend.sql.SqlType.Scalar.VARCHAR)));
+        com.legend.sql.OutputCol p = new com.legend.sql.OutputCol("p", person, true);
+        com.legend.sql.SqlExpr windowed = new com.legend.sql.SqlExpr.WindowCall(new com.legend.sql.SqlAgg.Reducer(
+                com.legend.sql.SqlAgg.Fn.MIN, java.util.List.of(com.legend.sql.SqlExpr.Column.of("r", p)), false,
+                java.util.List.of()), java.util.List.of(), java.util.List.of(), null);
+        com.legend.sql.SqlQuery q = new com.legend.sql.SqlSelect(java.util.List.of(new com.legend.sql.SqlSelect
+                .Projection(windowed, "m", p)), false, new com.legend.sql.SqlSource.Table("r", "r",
+                java.util.List.of(p), false, java.util.Map.of(), com.legend.sql.NameQuoting.BARE), null, java.util.List.of(), null, null, java.util.List.of(), null, null,
+                java.util.List.of(p));
+        com.legend.sql.DialectCapability refused = org.junit.jupiter.api.Assertions.assertThrows(
+                com.legend.sql.DialectCapability.class,
+                () -> new Postgres().render(q));
+        assertTrue(refused.getMessage().contains("over a window of a value held as jsonb"), refused.getMessage());
+    }
+
+    @Test
+    void aWindowedGreatestOfAVariantIsRefusedByName() {
+        // the windowed refusal's other branch: a Variant (JSON), whose least or greatest is the same ordered
+        // array_agg's first element (the audit of 93d3c020)
+        com.legend.sql.OutputCol v = new com.legend.sql.OutputCol("v", com.legend.sql.SqlType.Scalar.JSON, true);
+        com.legend.sql.SqlExpr windowed = new com.legend.sql.SqlExpr.WindowCall(new com.legend.sql.SqlAgg.Reducer(
+                com.legend.sql.SqlAgg.Fn.MAX, java.util.List.of(com.legend.sql.SqlExpr.Column.of("r", v)), false,
+                java.util.List.of()), java.util.List.of(), java.util.List.of(), null);
+        com.legend.sql.SqlQuery q = new com.legend.sql.SqlSelect(java.util.List.of(new com.legend.sql.SqlSelect
+                .Projection(windowed, "m", v)), false, new com.legend.sql.SqlSource.Table("r", "r",
+                java.util.List.of(v), false, java.util.Map.of(), com.legend.sql.NameQuoting.BARE), null, java.util.List.of(), null, null, java.util.List.of(), null, null,
+                java.util.List.of(v));
+        com.legend.sql.DialectCapability refused = org.junit.jupiter.api.Assertions.assertThrows(
+                com.legend.sql.DialectCapability.class, () -> new Postgres().render(q));
+        assertTrue(refused.getMessage().contains("MAX over a window of a value held as jsonb"), refused.getMessage());
+    }
+
+    @Test
+    void aListSlotWithNoTypeOfItsOwnIsTheSlotsType() {
+        // a verdict batch's member that held writes its list slot as a CASE of NULLs, which Postgres types as text;
+        // in a UNION with another member's typed list that was "UNION types text and character varying[] cannot be
+        // matched" -- hashCode::testHashCode and parseDate::testParseDateTypes at lite's door (follow-up 5c4)
+        com.legend.sql.OutputCol list = new com.legend.sql.OutputCol("__s1",
+                new com.legend.sql.SqlType.Array(com.legend.sql.SqlType.Scalar.VARCHAR), true);
+        com.legend.sql.SqlExpr held = new com.legend.sql.SqlExpr.Case(java.util.List.of(
+                new com.legend.sql.SqlExpr.Case.When(new com.legend.sql.SqlExpr.BoolLit(true),
+                        new com.legend.sql.SqlExpr.NullLit())), new com.legend.sql.SqlExpr.NullLit(),
+                com.legend.sql.SqlExpr.Reason.OPERATOR);
+        com.legend.sql.SqlQuery q = new com.legend.sql.SqlSelect(java.util.List.of(new com.legend.sql.SqlSelect
+                .Projection(held, list.name(), list)), false, new com.legend.sql.SqlSource.Dual(), null,
+                java.util.List.of(), null, null, java.util.List.of(), null, null, java.util.List.of(list));
+        String sql = new Postgres().render(q);
+        assertTrue(sql.contains("CAST(CASE WHEN TRUE THEN NULL ELSE NULL END AS VARCHAR[]) AS \"__s1\""), sql);
+        // a list of instances is a JSONB[] (each element its carrier), a list of Decimals keeps its precision and scale
+        assertTrue(listSlot(new com.legend.sql.SqlType.Struct(java.util.List.of(new com.legend.sql.SqlType.Struct.Field(
+                "name", com.legend.sql.SqlType.Scalar.VARCHAR)))).contains("AS JSONB[]) AS \"__s1\""));
+        assertTrue(listSlot(new com.legend.sql.SqlType.Decimal(18, 6)).contains("AS DECIMAL(18, 6)[]) AS \"__s1\""));
+    }
+
+    /** A projection of a CASE of NULLs into a list slot of {@code element}s, rendered by Postgres. */
+    private static String listSlot(com.legend.sql.SqlType element) {
+        com.legend.sql.OutputCol list = new com.legend.sql.OutputCol("__s1", new com.legend.sql.SqlType.Array(element),
+                true);
+        com.legend.sql.SqlExpr held = new com.legend.sql.SqlExpr.Case(java.util.List.of(
+                new com.legend.sql.SqlExpr.Case.When(new com.legend.sql.SqlExpr.BoolLit(true),
+                        new com.legend.sql.SqlExpr.NullLit())), new com.legend.sql.SqlExpr.NullLit(),
+                com.legend.sql.SqlExpr.Reason.OPERATOR);
+        String sql = new Postgres().render(new com.legend.sql.SqlSelect(java.util.List.of(new com.legend.sql.SqlSelect
+                .Projection(held, list.name(), list)), false, new com.legend.sql.SqlSource.Dual(), null,
+                java.util.List.of(), null, null, java.util.List.of(), null, null, java.util.List.of(list)));
+        assertTrue(sql.contains("CAST(CASE WHEN TRUE THEN NULL ELSE NULL END AS "), sql);
+        return sql;
+    }
+
+    @Test
     void aConstantKeyIsATypedExpression() {
         // DataCube's root row groups by the constant '[ROOT]': Postgres refuses a bare
         // non-integer constant in GROUP BY and reads an integer as a position (found driving
@@ -131,14 +225,18 @@ class PostgresDialectTest {
         // before any CASE around it is weighed: CAST('x' AS BIGINT) under a guard is the parse's error, not NULL.
         // A typed text's cast is the planner's, which drops a CASE arm whose test is false before folding it
         // (measured 2026-10-16 on Postgres 16: the Cypher island's toInteger of a text)
-        assertEquals("""
-                SELECT CASE WHEN ('x' ~ '(?p)^(?:^[0-9]+$)$') THEN CAST(CAST('x' AS VARCHAR) AS BIGINT) ELSE NULL END AS "n"
-                FROM trades AS "t0"\
-                """, plan("->project(~[n: r|if('x'->matches('^[0-9]+$'), |parseInteger('x'), |[])])"));
-        assertEquals("""
-                SELECT CAST(CAST('1.5' AS VARCHAR) AS DOUBLE PRECISION) AS "f"
-                FROM trades AS "t0"\
-                """, plan("->project(~[f: r|parseFloat('1.5')])"));
+        assertEquals("SELECT CASE WHEN ('x' ~ '(?p)^(?:^[0-9]+$)$') THEN (CASE WHEN 'x' IS NULL THEN NULL WHEN"
+                + " CAST('x' AS VARCHAR) ~ '^[+-]?[0-9]+$' THEN CAST(CAST('x' AS VARCHAR) AS BIGINT) ELSE"
+                + " CAST(CAST(CAST(chr(31) || ('\u001cLG#1') || chr(31) || left(CAST('x' AS VARCHAR), 0) AS TIMESTAMPTZ)"
+                + " AS VARCHAR) AS BIGINT)"
+                + " END) ELSE NULL END AS \"n\"\nFROM trades AS \"t0\"",
+                plan("->project(~[n: r|if('x'->matches('^[0-9]+$'), |parseInteger('x'), |[])])"));
+        // parseFloat is guarded by legend-pure's grammar (Phase 8): the literal reaches the cast through the f strip, text
+        assertEquals("SELECT (CASE WHEN '1.5' IS NULL THEN NULL WHEN '1.5' ~ '^[[:space:]]*[+-]?(NaN|Infinity|([0-9]+[.]?"
+                + "[0-9]*|[.][0-9]+)([eE][+-]?[0-9]+)?[fF]?)[[:space:]]*$' THEN CAST(regexp_replace('1.5', '[fF][[:space:]]*$',"
+                + " '') AS DOUBLE PRECISION) ELSE CAST(CAST(CAST(chr(31) || ('\u001cLG#1') || chr(31) || left(CAST('1.5' AS VARCHAR), 0) AS TIMESTAMPTZ)"
+                + " AS VARCHAR) AS DOUBLE PRECISION) END) AS \"f\"\nFROM trades AS \"t0\"",
+                plan("->project(~[f: r|parseFloat('1.5')])"));
         // to a text it is the literal's own type: the one cast stays
         assertTrue(plan("->project(~[s: r|7->toString()])").contains("CAST(7 AS VARCHAR)"));
     }
@@ -205,7 +303,7 @@ class PostgresDialectTest {
         // year 10000; until A7 the dialect cut it to .999999)
         assertEquals("""
                 SELECT ("t0".sym ~ '(?p)^(?:S1.*)$') AS "m", (right("t0".sym, length('1')) = '1') AS "ew", \
-                CASE WHEN "t0".qty - 1 = 0 THEN CAST(CAST(CAST(chr(31) || ('Division by zero') || chr(31) AS TIMESTAMPTZ) \
+                CASE WHEN "t0".qty - 1 = 0 THEN CAST(CAST(CAST(chr(31) || ('\034LG#1') || chr(31) AS TIMESTAMPTZ) \
                 AS VARCHAR) AS DOUBLE PRECISION) ELSE (CAST("t0".qty AS DOUBLE PRECISION) / CAST("t0".qty - 1 AS DOUBLE PRECISION)) \
                 END AS "dv", (CAST(CAST("t0".id AS BIGINT) AS BIGINT) << CAST(40 AS INTEGER)) AS "sh"
                 FROM trades AS "t0"
@@ -256,10 +354,12 @@ class PostgresDialectTest {
                 "#>{pg::DB.trades}#->pivot(~[ok], ~[t: r|$r.qty : y|$y->sum()])").plan("pg::RT");
         assertTrue(pivot.plan().root() instanceof com.legend.executionplan.ExecutionPlan.Keyed, pivot.sql());
         assertFalse(pivot.textAlone(), pivot.sql());
-        // a DateTime's text (the one owner, 2026-10-18): the fraction read at nine digits -- to_char's US, six, and
-        // three written zeros -- and trimmed of its trailing zeros by the database
+        // a DateTime's text, the product's (D1.2, 2026-11-15; the user's ruling of 2026-11-10): to_char's six fraction
+        // digits and Z, one call (legend-pure's trimmed form, to_char's US and three written zeros, is the edge's and
+        // the judges')
         String toString = plan("->extend(~[s: r|$r.ts->toOne()->toString()])->select(~[id, s])");
-        assertTrue(toString.contains("rtrim(to_char(") && toString.contains("'US\"000\"'), '0')"), toString);
+        assertTrue(toString.contains("to_char(\"t0\".ts, 'YYYY\"-\"MM\"-\"DD\"T\"HH24\":\"MI\":\"SS\".\"US\"000\"\"Z\"')"),
+                toString);
     }
 
     @Test

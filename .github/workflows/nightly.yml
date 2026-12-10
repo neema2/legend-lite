@@ -1,0 +1,484 @@
+# THE NIGHTLY (the CI clean sheet, 2026-12-07; rebuilt simple, 2026-12-09: docs/records/ci-clean-sheet-2026-12-07/
+# NIGHTLY-SIMPLE.md, the design of record). Twice a day on main, 12 hours apart, every test on every platform runs
+# afresh -- each test step builds from the cache first, then runs its tests with no cached result and uploads them
+# (.bazelrc's test:nightly), so the PRs that follow find them in the cache -- with Linux x86's extra lanes (the tests PRs
+# do not run) and the cloud databases. PRS NEVER READ THE NIGHT: the cache is the one link between them.
+#
+# BAZEL JUDGES (CI where Bazel judges, 2026-12-10: docs/records/ci-bazel-judges-2026-12-10/PLAN.md): every test job is
+# Bazel's exit code. The known reds are not in any of them: gates/BUILD.bazel's known-red suites run in the two
+# report-only jobs below, whose results say which passed and so can come off (a person moves the test back). A PR never
+# adds a known red (the user, 2026-12-10: "PR can never tag something as known failure"): the user does, by a direct
+# push.
+#
+# THE SHAPE (the nightly redesign, 2026-12-08). Every platform runs as the Linux PR path does: a build stage
+# (`<p>-build`), the shards that read none of it (`<p>-early`), and the shards that do (`<p>`), which here wait for the
+# stage by `needs` -- a waiting job holds no runner -- and run however it ended (`!cancelled()`): a build job that
+# failed leaves its pieces for the shards to build, so a failure costs time, never a test. Linux x86 also runs its extra
+# lanes; the cloud starts at once. Each platform's matrix is capped (`max-parallel`): its share of NIGHT_SLOTS, one
+# repository variable. Then `report` writes the night's report (tools/ci/night_report.py) and `tell` tells people
+# (tools/ci/night_tell.py): one issue, open while there is something to do, and a comment on each PR merged since the
+# last night when tonight has new failures. A failure that is the infrastructure's is re-run once (auto-rerun.yml).
+name: nightly
+# A NIGHT OR A TRIAL, by name (tools/ci/nights.py reads it, and only after the run is proven this repository's own
+# nightly.yml on main): the schedule's runs, and a dispatch with `night` on and every platform, are nights
+run-name: "${{ (github.event_name == 'schedule' || (inputs.night && (inputs.platforms || 'all') == 'all')) && 'nightly: night' || format('nightly: trial ({0})', inputs.platforms || 'all') }}"
+on:
+  # TWICE A DAY, 12 HOURS APART (the user, 2026-12-10: "2 is good and let's run cloud for both", and of the daily clock
+  # that would have dispatched it, "Yes can drop clock for now"): 00:41 UTC, done for Asia's morning and well before
+  # Europe's; 12:41 UTC, done for the Americas' morning. GitHub drops and delays scheduled runs (on 2026-12-09 it missed
+  # both of the day's times, then ran each about 15 hours late), so each time is the other's backup: a night skips
+  # itself when another night started jobs in the last 6 hours (the `when` job below; tools/ci/nights.py), so a late run
+  # and an on-time one never both run. Off the top of the hour and the half hour, when GitHub's scheduler is busiest (the
+  # CI clean sheet, 2026-12-07, step 0).
+  schedule:
+    - cron: "41 0 * * *"
+    - cron: "41 12 * * *"
+  workflow_dispatch:
+    inputs:
+      # LARGER RUNNERS (phase 7, the user, 2026-12-07: "test using our 300$ credit on larger machines for nightly builds
+      # too - see how much costs and if can majorly speed up the whole nightly"; 2026-12-08: 8-core runners made for Linux
+      # x86 and arm64 and Windows, a 5-core macOS): a runner the organization made (Settings > Actions > Runners), by its
+      # name, per platform. A dispatch's input wins; then the repository variable (NIGHT_RUNNER_LINUX, _ARM, _WINDOWS,
+      # _MACOS: Settings > Secrets and variables > Actions > Variables), so the scheduled night moves with no commit;
+      # empty: the standard runner. Linux x86's extra lanes and the cloud run on the Linux x86 runner.
+      linux_runner:
+        description: "Linux x86 runner (lanes, extra lanes and the cloud; empty = NIGHT_RUNNER_LINUX or ubuntu-24.04)"
+        default: ""
+        type: string
+      arm_runner:
+        description: "Linux arm64 runner (empty = NIGHT_RUNNER_ARM or ubuntu-24.04-arm)"
+        default: ""
+        type: string
+      windows_runner:
+        description: "Windows runner (empty = NIGHT_RUNNER_WINDOWS or windows-2022)"
+        default: ""
+        type: string
+      macos_runner:
+        description: "macOS runner (empty = NIGHT_RUNNER_MACOS or macos-15; a larger one runs tests in parallel, not one at a time)"
+        default: ""
+        type: string
+      platforms:
+        # a trial of one part of the night (NIGHTLY-DESIGN.md §5): the rest is skipped, and `nightly green` reds on it
+        description: "What to run: all; all but the cloud databases; or one of linux (its extra lanes too), linux-arm, macos, windows, cloud (anything but all is a trial: the night is then red by design)"
+        default: all
+        type: choice
+        options: [all, all-but-cloud, linux, linux-arm, macos, windows, cloud]
+      night:
+        # by hand, a night (its issue, its comments on PRs, the next night's comparison), not a trial; it skips itself
+        # when another night started jobs in the last 6 hours
+        description: "A night, not a trial (it tells people; it skips if another night started in the last 6 hours)"
+        default: false
+        type: boolean
+
+# THE TOKEN'S LEAST (code scanning on #168, 2026-12-09): read the repository and nothing else; a job that needs more says
+# so itself (`when` and `report` read the runs, actions: read; `tell` comments, issues: write and pull-requests: write)
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # WHETHER TO RUN: a trial always; a night unless another night started jobs in the last 6 hours (tools/ci/nights.py, which
+  # trusts only this repository's own nightly.yml on main: the security review of 2026-12-09). A skip here is the one
+  # INTENDED skip, and `nightly green` passes on it alone.
+  when:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      run: ${{ steps.decide.outputs.run }}
+      night: ${{ steps.night.outputs.night }}
+      caps: ${{ steps.caps.outputs.caps }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/ci
+          sparse-checkout-cone-mode: true
+          persist-credentials: false
+      - id: night
+        env:
+          NIGHT: ${{ github.event_name == 'schedule' || (inputs.night && (inputs.platforms || 'all') == 'all') }}
+        run: echo "night=$NIGHT" >> "$GITHUB_OUTPUT"
+      - id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NIGHT: ${{ steps.night.outputs.night }}
+        run: python3 tools/ci/nights.py
+
+      # THE NIGHT'S SHARE OF THE RUNNERS, ONE NUMBER (the user, 2026-12-08: "design it for 150 and then we scale it down
+      # to 75 for now until we get to 150 ramp"): the repository variable NIGHT_SLOTS (Settings > Secrets and variables >
+      # Actions > Variables; 150 when unset: the user, 2026-12-08, "Yeah let's make it 150"), split over the night's callers in proportion to the jobs each holds, read
+      # from the maps (each platform's stage, tools/ci/builds.json and the product; its early and late shards,
+      # tools/ci/shards-<platform>.json; Linux x86's extra lanes, tools/ci/shards-linux-nightly.json; the cloud has a cap of
+      # its own). Measured 2026-12-08: the account ran 87 jobs at
+      # once (a 200-job probe, run 48169512281); at NIGHT_SLOTS >= the night's jobs (about 150) nothing queues.
+      - id: caps
+        env:
+          SLOTS: ${{ vars.NIGHT_SLOTS || '150' }}
+        run: |
+          set -euo pipefail
+          caps=$(python3 -I tools/ci/night_caps.py "$SLOTS" tools/ci)
+          echo "NIGHT_SLOTS=$SLOTS: $caps"
+          echo "caps=$caps" >> "$GITHUB_OUTPUT"
+  # EACH PLATFORM: the build stage, the early shards, the late shards after the stage (needs: a waiting job holds no
+  # runner). Each matrix's cap is its share of NIGHT_SLOTS (the `when` job's `caps`). Measured by the trial night
+  # (48151257590): with the early shards capped at 2, Windows' last early shard started 49 minutes in and set the night's
+  # length (61.9 min).
+  linux-build:
+    needs: [when]
+    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","all-but-cloud","linux"]'), inputs.platforms || 'all') }}
+    uses: ./.github/workflows/gates-run.yml
+    secrets: inherit
+    with:
+      runs-on: ${{ inputs.linux_runner || vars.NIGHT_RUNNER_LINUX || 'ubuntu-24.04' }}
+      platform: linux
+      mode: builds
+      nightly: true
+      max-parallel: ${{ fromJSON(needs.when.outputs.caps)['linux-build'] }}
+
+  linux-early:
+    needs: [when]
+    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","all-but-cloud","linux"]'), inputs.platforms || 'all') }}
+    uses: ./.github/workflows/gates-run.yml
+    secrets: inherit
+    with:
+      runs-on: ${{ inputs.linux_runner || vars.NIGHT_RUNNER_LINUX || 'ubuntu-24.04' }}
+      platform: linux
+      mode: shards
+      stage: early
+      nightly: true
+      max-parallel: ${{ fromJSON(needs.when.outputs.caps)['linux-early'] }}
+
+  linux:
+    needs: [when, linux-build]
+    # after the stage however it ended: a build job that failed leaves its pieces for the shards to build
+    if: ${{ !cancelled() && needs.when.outputs.run == 'true' && contains(fromJSON('["all","all-but-cloud","linux"]'), inputs.platforms || 'all') }}
+    uses: ./.github/workflows/gates-run.yml
+    secrets: inherit
+    with:
+      runs-on: ${{ inputs.linux_runner || vars.NIGHT_RUNNER_LINUX || 'ubuntu-24.04' }}
+      platform: linux
+      mode: shards
+      stage: late
+      nightly: true
+      max-parallel: ${{ fromJSON(needs.when.outputs.caps)['linux'] }}
+
+  linux-arm-build:
+    needs: [when]
+    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","all-but-cloud","linux-arm"]'), inputs.platforms || 'all') }}
+    uses: ./.github/workflows/gates-run.yml
+    secrets: inherit
+    with:
+      runs-on: ${{ inputs.arm_runner || vars.NIGHT_RUNNER_ARM || 'ubuntu-24.04-arm' }}
+      platform: linux-arm
+      mode: builds
+      nightly: true
+      max-parallel: ${{ fromJSON(needs.when.outputs.caps)['linux-arm-build'] }}
+
+  linux-arm-early:
+    needs: [when]
+    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","all-but-cloud","linux-arm"]'), inputs.platforms || 'all') }}
+    uses: ./.github/workflows/gates-run.yml
+    secrets: inherit
+    with:
+      runs-on: ${{ inputs.arm_runner || vars.NIGHT_RUNNER_ARM || 'ubuntu-24.04-arm' }}
+      platform: linux-arm
+      mode: shards
+      stage: early
+      nightly: true
+      max-parallel: ${{ fromJSON(needs.when.outputs.caps)['linux-arm-early'] }}
+
+  linux-arm:
+    needs: [when, linux-arm-build]
+    # after the stage however it ended: a build job that failed leaves its pieces for the shards to build
+    if: ${{ !cancelled() && needs.when.outputs.run == 'true' && contains(fromJSON('["all","all-but-cloud","linux-arm"]'), inputs.platforms || 'all') }}
+    uses: ./.github/workflows/gates-run.yml
+    secrets: inherit
+    with:
+      runs-on: ${{ inputs.arm_runner || vars.NIGHT_RUNNER_ARM || 'ubuntu-24.04-arm' }}
+      platform: linux-arm
+      mode: shards
+      stage: late
+      nightly: true
+      max-parallel: ${{ fromJSON(needs.when.outputs.caps)['linux-arm'] }}
+
+  macos-build:
+    needs: [when]
+    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","all-but-cloud","macos"]'), inputs.platforms || 'all') }}
+    uses: ./.github/workflows/gates-run.yml
+    secrets: inherit
+    with:
+      runs-on: ${{ inputs.macos_runner || vars.NIGHT_RUNNER_MACOS || 'macos-15' }}
+      platform: macos
+      mode: builds
+      # one test JVM at a time on the standard 7 GB runner only (by its label: the second audit, 2026-12-09)
+      low-memory: ${{ (inputs.macos_runner || vars.NIGHT_RUNNER_MACOS || 'macos-15') == 'macos-15' }}
+      nightly: true
+      max-parallel: ${{ fromJSON(needs.when.outputs.caps)['macos-build'] }}
+
+  macos-early:
+    needs: [when]
+    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","all-but-cloud","macos"]'), inputs.platforms || 'all') }}
+    uses: ./.github/workflows/gates-run.yml
+    secrets: inherit
+    with:
+      runs-on: ${{ inputs.macos_runner || vars.NIGHT_RUNNER_MACOS || 'macos-15' }}
+      platform: macos
+      mode: shards
+      stage: early
+      # one test JVM at a time on the standard 7 GB runner only (by its label: the second audit, 2026-12-09)
+      low-memory: ${{ (inputs.macos_runner || vars.NIGHT_RUNNER_MACOS || 'macos-15') == 'macos-15' }}
+      nightly: true
+      max-parallel: ${{ fromJSON(needs.when.outputs.caps)['macos-early'] }}
+
+  macos:
+    needs: [when, macos-build]
+    # after the stage however it ended: a build job that failed leaves its pieces for the shards to build
+    if: ${{ !cancelled() && needs.when.outputs.run == 'true' && contains(fromJSON('["all","all-but-cloud","macos"]'), inputs.platforms || 'all') }}
+    uses: ./.github/workflows/gates-run.yml
+    secrets: inherit
+    with:
+      runs-on: ${{ inputs.macos_runner || vars.NIGHT_RUNNER_MACOS || 'macos-15' }}
+      platform: macos
+      mode: shards
+      stage: late
+      # one test JVM at a time on the standard 7 GB runner only (by its label: the second audit, 2026-12-09)
+      low-memory: ${{ (inputs.macos_runner || vars.NIGHT_RUNNER_MACOS || 'macos-15') == 'macos-15' }}
+      nightly: true
+      max-parallel: ${{ fromJSON(needs.when.outputs.caps)['macos'] }}
+
+  windows-build:
+    needs: [when]
+    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","all-but-cloud","windows"]'), inputs.platforms || 'all') }}
+    uses: ./.github/workflows/gates-run.yml
+    secrets: inherit
+    with:
+      runs-on: ${{ inputs.windows_runner || vars.NIGHT_RUNNER_WINDOWS || 'windows-2022' }}
+      platform: windows
+      mode: builds
+      nightly: true
+      max-parallel: ${{ fromJSON(needs.when.outputs.caps)['windows-build'] }}
+
+  windows-early:
+    needs: [when]
+    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","all-but-cloud","windows"]'), inputs.platforms || 'all') }}
+    uses: ./.github/workflows/gates-run.yml
+    secrets: inherit
+    with:
+      runs-on: ${{ inputs.windows_runner || vars.NIGHT_RUNNER_WINDOWS || 'windows-2022' }}
+      platform: windows
+      mode: shards
+      stage: early
+      nightly: true
+      max-parallel: ${{ fromJSON(needs.when.outputs.caps)['windows-early'] }}
+
+  windows:
+    needs: [when, windows-build]
+    # after the stage however it ended: a build job that failed leaves its pieces for the shards to build
+    if: ${{ !cancelled() && needs.when.outputs.run == 'true' && contains(fromJSON('["all","all-but-cloud","windows"]'), inputs.platforms || 'all') }}
+    uses: ./.github/workflows/gates-run.yml
+    secrets: inherit
+    with:
+      runs-on: ${{ inputs.windows_runner || vars.NIGHT_RUNNER_WINDOWS || 'windows-2022' }}
+      platform: windows
+      mode: shards
+      stage: late
+      nightly: true
+      max-parallel: ${{ fromJSON(needs.when.outputs.caps)['windows'] }}
+
+  # LINUX x86'S EXTRA LANES (the nightly redesign, 2026-12-08, NIGHTLY-DESIGN.md §9.5; the user: "lets do it", to "a
+  # heavy test is just a test"): the tests the PRs do not run (//gates:nightly_extra), packed as the PR lanes are
+  # (tools/ci/shards-linux-nightly.json): early shards with the stage, late ones after it. A test joins the PRs by moving
+  # into a lane of //gates:lanes and a repack.
+  linux-extra-early:
+    needs: [when]
+    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","all-but-cloud","linux"]'), inputs.platforms || 'all') }}
+    uses: ./.github/workflows/gates-run.yml
+    secrets: inherit
+    with:
+      runs-on: ${{ inputs.linux_runner || vars.NIGHT_RUNNER_LINUX || 'ubuntu-24.04' }}
+      platform: linux
+      mode: shards
+      stage: early
+      map: tools/ci/shards-linux-nightly.json
+      nightly: true
+      max-parallel: ${{ fromJSON(needs.when.outputs.caps)['linux-extra-early'] }}
+      # the #TS scale measure on Postgres alone is 1,210 s, and an `enormous` test may take its hour
+      step-timeout: 100
+      job-timeout: 120
+
+  linux-extra:
+    needs: [when, linux-build]
+    # after the stage however it ended: a build job that failed leaves its pieces for the shards to build
+    if: ${{ !cancelled() && needs.when.outputs.run == 'true' && contains(fromJSON('["all","all-but-cloud","linux"]'), inputs.platforms || 'all') }}
+    uses: ./.github/workflows/gates-run.yml
+    secrets: inherit
+    with:
+      runs-on: ${{ inputs.linux_runner || vars.NIGHT_RUNNER_LINUX || 'ubuntu-24.04' }}
+      platform: linux
+      mode: shards
+      stage: late
+      map: tools/ci/shards-linux-nightly.json
+      nightly: true
+      max-parallel: ${{ fromJSON(needs.when.outputs.caps)['linux-extra'] }}
+      step-timeout: 100
+      job-timeout: 120
+
+  # THE CLOUD (the repository's credentials; a red to the night's issue alone, never to a PR): each database's PCT,
+  # channels A and B, a job each; Snowflake's #TS tests in one job, every shard and part at once (the warehouse is billed
+  # while it is up, and the tests wait on its compiler, so the runner runs twelve at once). Starts at once: it reads no
+  # piece of any build stage. Its own cap, outside NIGHT_SLOTS: its four jobs.
+  cloud:
+    needs: [when]
+    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","cloud"]'), inputs.platforms || 'all') }}
+    uses: ./.github/workflows/gates-run.yml
+    secrets: inherit
+    with:
+      runs-on: ${{ inputs.linux_runner || vars.NIGHT_RUNNER_LINUX || 'ubuntu-24.04' }}
+      platform: linux
+      mode: suites
+      suites: cloud_snowflake_ts,cloud_snowflake,cloud_databricks,cloud_bigquery
+      nightly: true
+      max-parallel: 4
+      test-jobs: 12
+      # a step cut by its timeout is never re-run here (auto-rerun.yml)
+      step-timeout: 100
+      job-timeout: 120
+
+  # THE KNOWN REDS, REPORTED NEVER JUDGED (CI where Bazel judges, 2026-12-10): gates/BUILD.bazel's known-red suites, the
+  # tests known to fail until the heavy failures' fixes land (docs/records/heavy-failures-2026-12-10/ORCHESTRATE.md).
+  # Their Bazel step may fail and the job stays green (gates-run.yml makes a job of these suites alone report-only); a job
+  # that fails otherwise (its setup, its runner) turns the night red, as any job does. Their results.json tells the
+  # report which passed. After the Linux build stage, as the extra lanes are: the corpora's tests read its pieces.
+  linux-known-red:
+    needs: [when, linux-build]
+    if: ${{ !cancelled() && needs.when.outputs.run == 'true' && contains(fromJSON('["all","all-but-cloud","linux"]'), inputs.platforms || 'all') }}
+    uses: ./.github/workflows/gates-run.yml
+    secrets: inherit
+    with:
+      runs-on: ${{ inputs.linux_runner || vars.NIGHT_RUNNER_LINUX || 'ubuntu-24.04' }}
+      platform: linux
+      mode: suites
+      suites: known_red
+      nightly: true
+      max-parallel: 1
+      step-timeout: 100
+      job-timeout: 120
+
+  # the cloud's known red, with its database's credentials (gates-run.yml reads them for a key that starts `cloud_`)
+  cloud-known-red:
+    needs: [when]
+    if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","cloud"]'), inputs.platforms || 'all') }}
+    uses: ./.github/workflows/gates-run.yml
+    secrets: inherit
+    with:
+      runs-on: ${{ inputs.linux_runner || vars.NIGHT_RUNNER_LINUX || 'ubuntu-24.04' }}
+      platform: linux
+      mode: suites
+      suites: cloud_bigquery_known_red
+      nightly: true
+      max-parallel: 1
+      test-jobs: 12
+      step-timeout: 100
+      job-timeout: 120
+
+  # THE NIGHT'S REPORT (tools/ci/night_report.py): each test job's results.json (gates-run.yml's `results=` artifacts,
+  # every attempt's), compared with the previous night's report; written as the artifact `night-report`, which the next
+  # night reads, and as the run's summary.
+  report:
+    name: nightly report
+    needs: [when, linux-build, linux-early, linux, linux-arm-build, linux-arm-early, linux-arm, macos-build, macos-early, macos, windows-build, windows-early, windows, linux-extra-early, linux-extra, cloud, linux-known-red, cloud-known-red]
+    if: ${{ always() && needs.when.outputs.run == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/ci
+          sparse-checkout-cone-mode: true
+          persist-credentials: false
+      # every test job uploads its results.json, failed or not; a test job with none, green or red, reads as a job with
+      # no result (fail closed), and so does every test job when the download itself fails
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: "results=*"
+          path: ${{ runner.temp }}/results
+      - name: the night's report
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.run_id }}
+          ATTEMPT: ${{ github.run_attempt }}
+          NIGHT: ${{ needs.when.outputs.night }}
+          SCOPE: ${{ inputs.platforms || 'all' }}
+        run: |
+          python3 tools/ci/night_report.py "$RUNNER_TEMP/results" "$RUNNER_TEMP/report"
+          cat "$RUNNER_TEMP/report/summary.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: night-report
+          path: |
+            ${{ runner.temp }}/report/night-report.json
+            ${{ runner.temp }}/report/summary.md
+          retention-days: 30
+
+  # TELLING PEOPLE (tools/ci/night_tell.py), a night's alone: the issue, found by its author and label, open while there is
+  # something to do; and, when tonight has new failures, one comment on each PR merged since the last night (bounded:
+  # NIGHTLY-SIMPLE.md, the security review's change 4). The one job that writes to issues and PRs.
+  tell:
+    name: nightly tell
+    needs: [when, report]
+    if: ${{ always() && needs.report.result == 'success' && needs.when.outputs.night == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/ci
+          sparse-checkout-cone-mode: true
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: night-report
+          path: ${{ runner.temp }}/report
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python3 tools/ci/night_tell.py "$RUNNER_TEMP/report/night-report.json" "$RUNNER_TEMP/report/summary.md"
+
+  # FAIL CLOSED: every job must have succeeded; the intended skips are a night's that skipped itself (`when` said not to
+  # run) and a trial's `tell` (a trial tells nobody). Held by //tools/guards:ci_policy_test.
+  green:
+    name: nightly green
+    if: ${{ always() }}
+    needs: [when, linux-build, linux-early, linux, linux-arm-build, linux-arm-early, linux-arm, macos-build, macos-early, macos, windows-build, windows-early, windows, linux-extra-early, linux-extra, cloud, linux-known-red, cloud-known-red, report, tell]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          set -euo pipefail
+          echo "$NEEDS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          if [ "$(echo "$NEEDS" | jq -r '.when.result + "/" + (.when.outputs.run // "")')" = "success/false" ]; then
+            echo "the intended skip: another night started in the last 6 hours"
+            exit 0
+          fi
+          bad=$(echo "$NEEDS" | jq -r '[to_entries[] | select(.value.result != "success")
+            | select((.key == "tell" and .value.result == "skipped" and $n.when.outputs.night != "true") | not)
+            | .key] | join(" ")' --argjson n "$NEEDS")
+          if [ -n "$bad" ]; then
+            echo "::error ::the nightly did not all succeed (fail closed): $bad"
+            exit 1
+          fi

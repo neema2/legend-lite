@@ -124,6 +124,9 @@ final class Duck {
         signatures.put("duckdb_prepared_statement_column_count", FunctionDescriptor.of(JAVA_LONG, ADDRESS));
         signatures.put("duckdb_prepared_statement_column_name", FunctionDescriptor.of(ADDRESS, ADDRESS, JAVA_LONG));
         signatures.put("duckdb_prepared_statement_column_logical_type", FunctionDescriptor.of(ADDRESS, ADDRESS, JAVA_LONG));
+        // how many ?s a prepared statement binds: a JDBC client's parameter count, from DuckDB, never from a parse
+        // of the text (the heavy-failures program's A2, 2026-12-10)
+        signatures.put("duckdb_nparams", FunctionDescriptor.of(JAVA_LONG, ADDRESS));
         signatures.put("duckdb_execute_prepared", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS));
         signatures.put("duckdb_extract_statements", FunctionDescriptor.of(JAVA_LONG, ADDRESS, ADDRESS, ADDRESS));
         signatures.put("duckdb_extract_statements_error", FunctionDescriptor.of(ADDRESS, ADDRESS));
@@ -132,6 +135,9 @@ final class Duck {
         signatures.put("duckdb_bind_varchar", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS));
         signatures.put("duckdb_bind_int64", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_LONG, JAVA_LONG));
         signatures.put("duckdb_bind_null", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_LONG));
+        // a statement's double and boolean parameters (the warehouse API's parameters, ruling (a), 2026-11-17)
+        signatures.put("duckdb_bind_double", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_LONG, JAVA_DOUBLE));
+        signatures.put("duckdb_bind_boolean", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_LONG, JAVA_BOOLEAN));
         signatures.put("duckdb_connection_get_client_context", FunctionDescriptor.ofVoid(ADDRESS, ADDRESS));
         signatures.put("duckdb_client_context_get_connection_id", FunctionDescriptor.of(JAVA_LONG, ADDRESS));
         signatures.put("duckdb_destroy_client_context", FunctionDescriptor.ofVoid(ADDRESS));
@@ -222,8 +228,8 @@ final class Duck {
             errorMessage, destroyError, release;
     // -- prepared statements and scripts ---------------------------------------------------
     final MethodHandle prepare, prepareError, destroyPrepare, psColumnCount, psColumnName, psColumnLogicalType,
-            executePrepared, extract, extractError, prepareExtracted, destroyExtracted, bindVarchar, bindInt64,
-            bindNull;
+            nparams, executePrepared, extract, extractError, prepareExtracted, destroyExtracted, bindVarchar, bindInt64,
+            bindNull, bindDouble, bindBoolean;
     // -- client context --------------------------------------------------------------------
     final MethodHandle connectionContext, contextConnectionId, destroyContext;
     // -- logical types ---------------------------------------------------------------------
@@ -280,6 +286,7 @@ final class Duck {
         psColumnCount = fn("duckdb_prepared_statement_column_count");
         psColumnName = fn("duckdb_prepared_statement_column_name");
         psColumnLogicalType = fn("duckdb_prepared_statement_column_logical_type");
+        nparams = fn("duckdb_nparams");
         executePrepared = fn("duckdb_execute_prepared");
         extract = fn("duckdb_extract_statements");
         extractError = fn("duckdb_extract_statements_error");
@@ -288,6 +295,8 @@ final class Duck {
         bindVarchar = fn("duckdb_bind_varchar");
         bindInt64 = fn("duckdb_bind_int64");
         bindNull = fn("duckdb_bind_null");
+        bindDouble = fn("duckdb_bind_double");
+        bindBoolean = fn("duckdb_bind_boolean");
 
         connectionContext = fn("duckdb_connection_get_client_context");
         contextConnectionId = fn("duckdb_client_context_get_connection_id");

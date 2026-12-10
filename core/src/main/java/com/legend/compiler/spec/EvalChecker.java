@@ -97,8 +97,9 @@ final class EvalChecker {
                 t.kernel().unify(fn.parameters().get(i).type(), arg.info().type(), b);   // types must fit
                 args.add(arg);
             }
-            return CallNodes.mint(t.ctx().implementations(), fn, args, new ExprType(
-                    t.kernel().resolve(fn.returnType(), b), fn.returnMultiplicity()));
+            // (a comparison minted here is its door's function too, as one typed by the call above is: Typer.compared)
+            return t.doorsOwn(CallNodes.mint(t.ctx().implementations(), fn, args, new ExprType(
+                    t.kernel().resolve(fn.returnType(), b), fn.returnMultiplicity())));
         }
     }
 

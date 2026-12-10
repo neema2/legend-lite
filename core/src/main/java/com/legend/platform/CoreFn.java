@@ -103,8 +103,10 @@ public enum CoreFn {
     TAKE("take"),
     /** {@code drop(n)} &mdash; SQL OFFSET; relation + collection overloads. */
     DROP("drop"),
-    /** {@code slice(start, stop)} &mdash; SQL LIMIT+OFFSET over {@code [start, stop)}. */
-    SLICE("slice"),
+    /** {@code slice(start, stop)} &mdash; SQL LIMIT+OFFSET over {@code [start, stop)}; legend-engine's
+     *  {@code sliceAsTheDatabase}, the type-checker's choice for a list's slice in its edition (L4 of the one-edition
+     *  program, 2026-12-02), is the same construct ({@code TypedSlice.function}). */
+    SLICE("slice", "sliceAsTheDatabase"),
     /** Relation {@code extend(~newCol:x|…)} &mdash; adds computed columns ({@code T+Z}). */
     EXTEND("extend"),
     /** {@code groupBy(~keys, ~agg:map:reduce)} &mdash; grouped aggregation ({@code Z+R}); relation + class source. */
@@ -331,6 +333,7 @@ public enum CoreFn {
                 "meta::pure::functions::collection::drop",
                 "meta::pure::functions::relation::drop"));
         m.put(SLICE, java.util.Set.of(
+                "meta::legend::lite::sliceAsTheDatabase",
                 "meta::pure::functions::collection::slice",
                 "meta::pure::functions::relation::slice"));
         m.put(EXTEND, java.util.Set.of(

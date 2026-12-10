@@ -1,0 +1,3 @@
+tds	|probe::Interaction.all()->project([i|$i.id, i|$i.active], ['id', 'active'])->from(probe::M, probe::RT)
+tdsFiltered	|probe::Interaction.all()->filter(i|$i.active->in(['false', 'something']) && $i.id == 4)->project([i|$i.id, i|$i.active], ['id', 'active'])->from(probe::M, probe::RT)
+objects	|probe::Interaction.all()->graphFetch(#{probe::Interaction{id, active}}#)->serialize(#{probe::Interaction{id, active}}#)->from(probe::M, probe::RT)

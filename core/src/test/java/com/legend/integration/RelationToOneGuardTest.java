@@ -32,8 +32,8 @@ class RelationToOneGuardTest {
     static void guarded(TestBackend backend) throws Exception {
         String model = backend.withStorelessRuntime("");
         try (Connection c = backend.open()) {
-            assertSizeError(model, c, "{|" + ROWS + "->toOne()}", 2);
-            assertSizeError(model, c, "{|" + ROWS + "->filter(r|$r.a > 5)->toOne()}", 0);
+            assertSizeError(backend, model, c, "{|" + ROWS + "->toOne()}", 2);
+            assertSizeError(backend, model, c, "{|" + ROWS + "->filter(r|$r.a > 5)->toOne()}", 0);
             Lean.Result one = Lean.run(model, "{|" + ROWS + "->filter(r|$r.a == 2)->toOne()}",
                     StorelessRuntime.RUNTIME, c);
             assertEquals(1, one.rowCount());
@@ -42,10 +42,16 @@ class RelationToOneGuardTest {
         }
     }
 
-    private static void assertSizeError(String model, Connection c, String query, int size) {
+    private static void assertSizeError(TestBackend backend, String model, Connection c, String query, int size)
+            throws Exception {
         Exception e = assertThrows(Exception.class, () -> Lean.run(model, query, StorelessRuntime.RUNTIME, c), query);
-        assertTrue(String.valueOf(e.getMessage()).contains("Cannot cast a collection of size " + size
-                + " to multiplicity [1]"), query + ": " + e.getMessage());
+        // the product's kind in legend-pure's sentence (the one catalog, stage B's BE, 2026-11-21), the size a row
+        // count only the database knows: <computed>, as the edge says it
+        assertTrue(String.valueOf(e.getMessage()).contains("Cannot cast a collection of size "
+                + com.legend.result.RaiseWords.COMPUTED + " to multiplicity [1]"), query + " (size " + size + "): "
+                + e.getMessage());
+        // (the same query's size in the edge's words, after the run: RelationToOneGuardEdgeTest, compatibility/test-runner,
+        // which runs it as a test body at the edge's door -- step 9, 2026-11-30)
     }
 
     @Test

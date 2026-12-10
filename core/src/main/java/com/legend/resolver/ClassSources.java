@@ -103,6 +103,14 @@ public final class ClassSources {
     private java.util.function.Function<String, List<com.legend.plan.LazyRows.Parameter>>
             constructedParameters = id -> List.of();
 
+    /** The model's and the mappings' code stamped as outside any store query as it is brought into a statement (its
+     *  resolver's: {@link StampedCode}). */
+    private final StampedCode outside;
+
+    /** The classes this resolution made through a model-to-model mapping (the stamp's: a qualified property a graph
+     *  fetch reads off such a class is the audience's own Java's, as its transforms are). */
+    private final java.util.Set<String> composedClasses = new java.util.HashSet<>();
+
     void setConstructedRows(
             java.util.function.Function<String, Map<String, List<List<String>>>> rows,
             java.util.function.Function<String, List<com.legend.plan.LazyRows.Parameter>> parameters) {
@@ -141,9 +149,10 @@ public final class ClassSources {
                     List<String> r = new ArrayList<>(row.size());
                     for (String c : row) {
                         // the literal node copies rows null-rejecting: an
-                        // absent fact is the TDS null cell (lowered to NULL)
-                        r.add(c == null ? com.legend.compiler.element.type.PlatformTypes
-                                .TDS_NULL_CELL : c);
+                        // absent fact is an empty cell, which a literal
+                        // cell reads as NULL (Scalars.tdsCell; it was
+                        // legend-engine's TDSNull text until 2026-11-15, D1.3)
+                        r.add(c == null ? "" : c);
                     }
                     cells.add(r);
                 }
@@ -176,9 +185,13 @@ public final class ClassSources {
      * binding's source from its arms. */
     private final StackBuilder stacks;
 
-    public ClassSources(ModelContext ctx, SpecCompiler specs) {
+    /** {@code outside}: the code stamped as outside any store query as it is brought into a statement (its resolver's,
+     *  the planner's decision from the statement's shape, {@code planner.Placement}: {@code StampedCode.NONE} where the
+     *  door's programs run whole in the store or the road plans no program's own code). */
+    public ClassSources(ModelContext ctx, SpecCompiler specs, StampedCode outside) {
         this.ctx = Objects.requireNonNull(ctx, "ctx");
         this.specs = Objects.requireNonNull(specs, "specs");
+        this.outside = Objects.requireNonNull(outside, "outside");
         this.stacks = new StackBuilder(ctx, this);
     }
 
@@ -187,9 +200,28 @@ public final class ClassSources {
         return stacks.leavesOf(cs);
     }
 
+    /** Whether this resolution made {@code classFqn} through a model-to-model mapping. */
+    boolean madeByModelToModel(String classFqn) {
+        return composedClasses.contains(classFqn);
+    }
+
     /** The compiled body of a SYNTHESIZED function (unique FQN — derived
-     * property bodies for graph-leaf inlining, task #78). */
+     * property bodies for graph-leaf inlining, task #78). Where this resolution stamps a model-to-model mapping's
+     * transforms and has made a class through one, the body is stamped too: a graph fetch over such a mapping reads
+     * its tree's qualified properties off the objects the mapping made, in the audience's own Java. */
     CompiledFunction compileSynthFn(String fqn) {
+        CompiledFunction cf = compiled(fqn);
+        return outside.transforms() && !composedClasses.isEmpty() ? stamped(cf) : cf;
+    }
+
+    /** The compiled body of a class constraint's function, for a checked graph fetch: stamped where this resolution
+     *  stamps constraints. */
+    CompiledFunction compileConstraintFn(String fqn) {
+        CompiledFunction cf = compiled(fqn);
+        return outside.constraints() ? stamped(cf) : cf;
+    }
+
+    private CompiledFunction compiled(String fqn) {
         List<TypedFunction> fns = ctx.findFunction(fqn);
         if (fns.size() != 1) {
             throw new IllegalStateException("resolver bug: synthesized"
@@ -197,6 +229,22 @@ public final class ClassSources {
                     + " overloads; synthesized FQNs are unique");
         }
         return specs.compile(fns.get(0));
+    }
+
+    private CompiledFunction stamped(CompiledFunction cf) {
+        return new CompiledFunction(cf.signature(), cf.body().stream().map(this::outsideStore).toList());
+    }
+
+    /** {@code n} with every native call in it stamped as outside any store query, the code of each function it calls
+     *  included: a call to a function is expanded here (the planner's own inliner), so that the calls of its body are
+     *  stamped with it and no later expansion brings them in unstamped. */
+    private TypedSpec outsideStore(TypedSpec n) {
+        if (n instanceof TypedUserCall uc && uc.callee().body().isPresent()) {
+            TypedSpec expanded = new com.legend.compiler.spec.UserCallInliner(specs)
+                    .inlineBody(new ArrayList<>(List.of(n))).get(0);
+            return com.legend.compiler.spec.edition.OutsideAStoreQuery.all(expanded, specs.ctx());
+        }
+        return com.legend.compiler.spec.edition.OutsideAStoreQuery.node(n.mapChildren(this::outsideStore), specs.ctx());
     }
 
 
@@ -767,6 +815,15 @@ public final class ClassSources {
             // substitute every $src.prop read with the upstream's binding —
             // the composed table sits over the upstream's own pipeline.
             if (Type.asClassType(pipeline.info().type()) instanceof Type.ClassType src) {
+                composedClasses.add(classFqn);
+                if (outside.transforms()) {
+                    // the stamp (the edition program's step 2): the transforms are the user's Pure -- the filters on
+                    // the source extent and each property's expression, with the code of the functions they call --
+                    // stamped here, where they are still the mapping's own code, before they are substituted into
+                    // the source's rows
+                    return composeModelToModel(mappingFqn, classFqn, binding, outsideStore(pipeline), mapper,
+                            (TypedNewInstance) outsideStore(ctor), src, upstreamMapping, contextKey);
+                }
                 return composeModelToModel(mappingFqn, classFqn, binding,
                         pipeline, mapper, ctor, src, upstreamMapping, contextKey);
             }
@@ -903,7 +960,7 @@ public final class ClassSources {
         // across instances — no corpus shape does; a cycle dies by stack,
         // loudly, not silently.
         if (anchoredInFlow(pipeline)) {
-            var nested = new StoreResolver(ctx, specs)
+            var nested = new StoreResolver(ctx, specs, outside)
                     .resolve(java.util.List.of(pipeline), null, mappingFqn);
             pipeline = nested.get(0);
         }

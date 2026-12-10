@@ -34,6 +34,18 @@ public final class Lowered {
         return lower(query, runtime, streaming, List.of(), Set.of());
     }
 
+    /** {@link #lower(TypedQuery, String, boolean)} planned under {@code style} (the audit's J3, 2026-11-17: a root's
+     *  form is the style's, {@code LoweringForms#executeValues}). */
+    public static Compiler.LoweredQuery lower(TypedQuery query, String runtime, boolean streaming,
+            com.legend.model.ConnectionData data) {
+        QueryDoor.refuseRawSql(query.withConnectionData(data));
+        ProductStatements.Statement s = ProductStatements.prepare(query.withConnectionData(data), query.body(), runtime,
+                null, Set.of());
+        Prepared.Planned p = ProductStatements.planned(s);
+        return new Compiler.LoweredQuery(ProductStatements.lower(query, p, streaming, List.of(),
+                new ObjectSites()), p.body().get(p.body().size() - 1), query.context());
+    }
+
     /** {@link #lower(TypedQuery, String, boolean)} with the query's declared parameters as {@code slots}. */
     public static Compiler.LoweredQuery lower(TypedQuery query, String runtime, boolean streaming,
             List<SqlExpr.PlanParam> slots, Set<Feature> features) {
@@ -41,7 +53,7 @@ public final class Lowered {
         QueryDoor.refuseRawSql(query);
         ProductStatements.Statement s = ProductStatements.prepare(query, query.body(), runtime, null, features);
         Prepared.Planned p = ProductStatements.planned(s);
-        return new Compiler.LoweredQuery(ProductStatements.lower(query, p, s.temporal(), streaming, slots,
+        return new Compiler.LoweredQuery(ProductStatements.lower(query, p, streaming, slots,
                 new ObjectSites()), p.body().get(p.body().size() - 1), query.context());
     }
 
@@ -50,9 +62,11 @@ public final class Lowered {
      *  {@code slots} -- the raw-SQL refusal first, as {@link #lower} refuses it (the final audit of 9af16fbe58's J6,
      *  2026-11-14: until then this helper handed the tests a bare Lowerer, which lowered any body). */
     public static com.legend.sql.SqlQuery lowerInZone(TypedQuery query, @com.legend.base.Nullable String zone,
-            List<SqlExpr.PlanParam> slots) {
+            List<SqlExpr.PlanParam> slots, SqlExpr.FloatLit.Kind floatLiteralKind) {
         QueryDoor.refuseRawSql(query);
-        return ProductStatements.configured(query, false, false, slots, Set.of(), new ObjectSites())
-                .withDbTimeZone(zone).lower(query.body());
+        // a Float literal as the caller's target database computes it (register S20, Phase 5b)
+        return ProductStatements.configured(query, false, slots, new ObjectSites())
+                .withDbTimeZone(zone).withFloatLiteralKind(() -> floatLiteralKind)
+                .lower(query.body());
     }
 }

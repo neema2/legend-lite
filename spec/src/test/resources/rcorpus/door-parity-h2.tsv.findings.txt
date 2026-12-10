@@ -1,0 +1,482 @@
+meta::pure::executionPlan::tests::testModelConnectionAgg	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 85 at 7: SELECT substr("t0".fullname, 0, LOCATE(' ', "t0".fullname)) AS "FirstName", COUNT(subst | SELECT CASE WHEN LOCATE(' ', "t0".fullname) - 1 > length("t0".fullname) OR LOCATE(' ', 
+meta::pure::executionPlan::tests::testModelConnectionDeepFunction	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 85 at 14: SELECT concat(substr("t0".fullname, 0, LOCATE(' ', "t0".fullname)), 'XX') AS "firstName", conc | SELECT concat(CASE WHEN LOCATE(' ', "t0".fullname) - 1 > length("t0".fullname) OR LOCATE(' ', 
+meta::pure::executionPlan::tests::testModelConnectionMultipleAgg	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 88 at 7: SELECT substr("t0".fullname, 0, LOCATE(' ', "t0".fullname)) AS "FirstName", COUNT(subst | SELECT CASE WHEN LOCATE(' ', "t0".fullname) - 1 > length("t0".fullname) OR LOCATE(' ', 
+meta::relational::graphFetch::tests::subType::RootSubTypeWithRootPropertyUnion	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 78 at 236: t7"."lmName") AS "result" FROM ( SELECT "t5".addId AS "addId", "t5".lmName AS "lmName", "t5".addId AS "addId_0", CAST(NU | t7"."lmName") AS "result" FROM ( SELECT CAST("t5".addId AS VARCHAR) AS "addId", "t5".lmName AS "lmName", "t5".addId AS "
+meta::relational::graphFetch::tests::subType::RootSubTypeWithSubtypeLevelAndRootLevelPropertyUnionMapping	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 78 at 236: t7"."lmName") AS "result" FROM ( SELECT "t5".addId AS "addId", "t5".lmName AS "lmName", "t5".addId AS "addId_0", CAST(NU | t7"."lmName") AS "result" FROM ( SELECT CAST("t5".addId AS VARCHAR) AS "addId", "t5".lmName AS "lmName", "t5".addId AS "
+meta::relational::graphFetch::tests::subType::subTypeWithQualifiedPropertyUnionMapping	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 68 at 228: "t7"."lmName" AS "lmName" FROM ( SELECT "t5".addId AS "addId", "t5".lmName AS "lmName", "t5".addId AS "addId_0", CAST(NU | "t7"."lmName" AS "lmName" FROM ( SELECT CAST("t5".addId AS VARCHAR) AS "addId", "t5".lmName AS "lmName", "t5".addId AS "
+meta::relational::tests::advanced::structure::testQualifierWithForkAndOrWithInline	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 94:  "name2", "t8"."LASTNAME" AS "name3", "t4"."LASTNAME" AS "name4", "t12"."LASTNAME" AS "name5" FROM firmTable AS "t0" LEF |  "name2", "t8"."LASTNAME" AS "name3", "t12"."LASTNAME" AS "name4", "t16"."LASTNAME" AS "name5" FROM firmTable AS "t0" LE
+meta::relational::tests::advanced::structure::testQualifierWithForkAndOrWithInlineWithOffset	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 35: SELECT "t0".LASTNAME AS "name1", "t6"."LEGALNAME" AS "name2", "t6"."employees_FIRSTNAME" AS "name3", "t6"."employee | SELECT "t0".LASTNAME AS "name1", "t10"."LEGALNAME" AS "name2", "t10"."employees_FIRSTNAME" AS "name3", "t10"."emplo
+meta::relational::tests::advanced::structure::testQualifierWithForkAndOrWithInlineWithOffsetExplosion	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 36: SELECT "t0".LASTNAME AS "name1", "t10"."LEGALNAME" AS "name2", "t10"."employees_FIRSTNAME" AS "name3", "t10"."employ | SELECT "t0".LASTNAME AS "name1", "t18"."LEGALNAME" AS "name2", "t18"."employees_FIRSTNAME" AS "name3", "t18"."employ
+meta::relational::tests::aggregationAware::testRewrite::objectGroupBy::testRewriteSwitchToSalesTableWithQualifiedProperty	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 39: SELECT concat("t1".prod_name, ': ', CAST("t0".revenue AS VARCHAR)) AS "Product Description", CAST(SUM("t0".revenue) AS  | SELECT concat("t1".prod_name, ': ', CASE WHEN ABS("t0".revenue) > 1.7976931348623157E308 THEN CAST("t0".revenue AS VARC
+meta::relational::tests::functions::pureToSqlQuery::tesIsToOneDataTypeFunctionExpressionSequenceWithQualifiers	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 37661 at 5543: ll_0" FROM ( SELECT * FROM (VALUES ('fn:e5fd2d02:3600', NULL)) AS "_tds0"("id", "name") WHERE "_tds0"."id" = 'fn:e5fd2d0 | ll_0" FROM ( SELECT * FROM (VALUES ('fn:d2ee0683:3600', NULL)) AS "_tds0"("id", "name") WHERE "_tds0"."id" = 'fn:d2ee068
+meta::relational::tests::mapping::dynajoin::testSelfJoinWithAggregateFunction	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 1524 at 0: BIGINT | VARCHAR
+meta::relational::tests::mapping::relation::testAutoInferPKEmptyForNonAccessorLeaf	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 178 at 244:        SELECT *       FROM (VALUES ('fn:41a97e2c:5881', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:4 |        SELECT *       FROM (VALUES ('fn:12cc71b9:5730', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:1
+meta::relational::tests::mapping::relation::testAutoInferPKFromInnerJoinWithExtend	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 201 at 250:        SELECT *       FROM (VALUES ('fn:4ff50451:17807', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn: |        SELECT *       FROM (VALUES ('fn:2adac67b:17737', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:
+meta::relational::tests::mapping::relation::testAutoInferPKFromJoin	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 201 at 250:        SELECT *       FROM (VALUES ('fn:451eb756:7596', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:4 |        SELECT *       FROM (VALUES ('fn:ad1ca49e:7530', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:a
+meta::relational::tests::mapping::relation::testAutoInferPKThroughComposedFilter	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 181 at 250:        SELECT *       FROM (VALUES ('fn:1fdcaf67:7090', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:1 |        SELECT *       FROM (VALUES ('fn:73f0754c:6941', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:7
+meta::relational::tests::mapping::relation::testAutoInferPKThroughComposedGroupBy	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 181 at 250:        SELECT *       FROM (VALUES ('fn:d8050faa:9013', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:d |        SELECT *       FROM (VALUES ('fn:9c39633f:8864', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:9
+meta::relational::tests::mapping::relation::testAutoInferPKThroughComposedJoin	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 201 at 250:        SELECT *       FROM (VALUES ('fn:29c98968:11528', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn: |        SELECT *       FROM (VALUES ('fn:9b567295:11311', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:
+meta::relational::tests::mapping::relation::testAutoInferPKThroughDistinctThenFilter	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 201 at 250:        SELECT *       FROM (VALUES ('fn:fc6ff9f1:4874', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:f |        SELECT *       FROM (VALUES ('fn:b130a39c:4725', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:b
+meta::relational::tests::mapping::relation::testAutoInferPKThroughFilter	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 181 at 251:       SELECT *       FROM (VALUES ('fn:6e22506e:5621', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:6e |       SELECT *       FROM (VALUES ('fn:6486c927:5474', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:64
+meta::relational::tests::mapping::relation::testAutoInferPKThroughFilterExtendDistinct	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 181 at 250:        SELECT *       FROM (VALUES ('fn:1cd28d4f:11475', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn: |        SELECT *       FROM (VALUES ('fn:f2279824:11326', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:
+meta::relational::tests::mapping::relation::testAutoInferPKThroughFilterSortLimit	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 181 at 250:        SELECT *       FROM (VALUES ('fn:a3472ec0:7268', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:a |        SELECT *       FROM (VALUES ('fn:98414f89:7119', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:9
+meta::relational::tests::mapping::relation::testAutoInferPKThroughFilterThenLimit	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 181 at 250:        SELECT *       FROM (VALUES ('fn:8673c2a1:6465', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:8 |        SELECT *       FROM (VALUES ('fn:7911d318:6314', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:7
+meta::relational::tests::mapping::relation::testAutoInferPKThroughFilterThenRename	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 181 at 250:        SELECT *       FROM (VALUES ('fn:b059c18e:6404', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:b |        SELECT *       FROM (VALUES ('fn:1525a67:6255', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:15
+meta::relational::tests::mapping::relation::testAutoInferPKThroughGroupByExtendFilterSelect	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 181 at 250:        SELECT *       FROM (VALUES ('fn:6895e7f9:12713', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn: |        SELECT *       FROM (VALUES ('fn:bb8306fa:12564', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:
+meta::relational::tests::mapping::relation::testAutoInferPKThroughGroupByThenFilter	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 181 at 251:       SELECT *       FROM (VALUES ('fn:7463f770:8190', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:74 |       SELECT *       FROM (VALUES ('fn:7725a8dd:8041', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:77
+meta::relational::tests::mapping::relation::testAutoInferPKThroughJoinExtendFilterSelect	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 201 at 250:        SELECT *       FROM (VALUES ('fn:9f3083e1:18585', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn: |        SELECT *       FROM (VALUES ('fn:855fc008:18368', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:
+meta::relational::tests::mapping::relation::testAutoInferPKThroughJoinThenFilterSort	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 201 at 250:        SELECT *       FROM (VALUES ('fn:edc6494c:13027', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn: |        SELECT *       FROM (VALUES ('fn:20045c03:12810', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:
+meta::relational::tests::mapping::relation::testAutoInferPKThroughJoinThenGroupBy	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 181 at 250:        SELECT *       FROM (VALUES ('fn:a8f651e8:11757', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn: |        SELECT *       FROM (VALUES ('fn:edc2534e:11689', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:
+meta::relational::tests::mapping::relation::testAutoInferPKThroughSelectThenRenameThenFilter	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 181 at 250:        SELECT *       FROM (VALUES ('fn:1b65f8a:5636', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:1b |        SELECT *       FROM (VALUES ('fn:f19e46a3:5487', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:f
+meta::relational::tests::mapping::relation::testAutoInferPKThroughSortLimitFilterRename	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 181 at 250:        SELECT *       FROM (VALUES ('fn:833a3f7:8063', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:83 |        SELECT *       FROM (VALUES ('fn:7b67c9e:7914', NULL)) AS "_tds0"("id", "name")       WHERE "_tds0"."id" = 'fn:7b
+meta::relational::tests::mapping::sqlFunction::acos::testFilter	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 7: SELECT (CASE WHEN ((CAST("t0".int1 AS DOUBLE) / CAST(2 AS DOUBLE))) BETWEEN -1 AND 1 TH | SELECT CASE WHEN abs((CAST("t0".int1 AS DOUBLE) / CAST(2 AS DOUBLE))) > 1 THEN SIGNAL('
+meta::relational::tests::mapping::sqlFunction::acos::testProject	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 7: SELECT (CASE WHEN ((CAST("t0".int1 AS DOUBLE) / CAST(2 AS DOUBLE))) BETWEEN -1 AND 1 TH | SELECT CASE WHEN abs((CAST("t0".int1 AS DOUBLE) / CAST(2 AS DOUBLE))) > 1 THEN SIGNAL('
+meta::relational::tests::mapping::sqlFunction::asin::testFilter	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 7: SELECT (CASE WHEN ((CAST("t0".int1 AS DOUBLE) / CAST(2 AS DOUBLE))) BETWEEN -1 AND 1 TH | SELECT CASE WHEN abs((CAST("t0".int1 AS DOUBLE) / CAST(2 AS DOUBLE))) > 1 THEN SIGNAL('
+meta::relational::tests::mapping::sqlFunction::asin::testProject	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 7: SELECT (CASE WHEN ((CAST("t0".int1 AS DOUBLE) / CAST(2 AS DOUBLE))) BETWEEN -1 AND 1 TH | SELECT CASE WHEN abs((CAST("t0".int1 AS DOUBLE) / CAST(2 AS DOUBLE))) > 1 THEN SIGNAL('
+meta::relational::tests::mapping::sqlFunction::castInteger::testFilter	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 7: SELECT CAST("t0".string3 AS BIGINT) AS "castInteger" FROM dataTable AS "t0" WHERE CAST( | SELECT (CASE WHEN "t0".string3 IS NULL THEN NULL WHEN REGEXP_LIKE("t0".string3, '^[+-]?
+meta::relational::tests::mapping::sqlFunction::castInteger::testProject	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 7: SELECT CAST("t0".string3 AS BIGINT) AS "castInteger" FROM dataTable AS "t0" | SELECT (CASE WHEN "t0".string3 IS NULL THEN NULL WHEN REGEXP_LIKE("t0".string3, '^[+-]?
+meta::relational::tests::mapping::sqlFunction::isNumeric::testFilter	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 43: ECT REGEXP_LIKE("t0".stringToInt, '^(?:[-]?[0-9]+([.][0-9]+)?)$') AS "isNumeric" FROM dataTable AS "t0" WHERE REGEXP_LIK | ECT REGEXP_LIKE("t0".stringToInt, '^(?:[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?)$') AS "isNumeric" FROM dat
+meta::relational::tests::mapping::sqlFunction::isNumeric::testProject	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 43: ECT REGEXP_LIKE("t0".stringToInt, '^(?:[-]?[0-9]+([.][0-9]+)?)$') AS "isNumeric" FROM dataTable AS "t0" | ECT REGEXP_LIKE("t0".stringToInt, '^(?:[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?)$') AS "isNumeric" FROM dat
+meta::relational::tests::mapping::sqlFunction::parseDecimal::testToSQLStringParseDecimalSQLCompilationinH2	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 42: LECT CAST(rtrim(trim("t0".string2Decimal), 'dD') AS DECIMAL(38, 18)) AS "parseDecimal" FROM dataTable AS "t0" | LECT CAST(rtrim(trim("t0".string2Decimal, '	  '), 'dD') AS DECIMAL(38, 18)) AS "parseDecimal" FROM dataTable AS "t0"
+meta::relational::tests::mapping::sqlFunction::parseInteger::testToSQLStringParseIntegerinH2	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 22 at 7: SELECT CAST("t0".string2Integer AS BIGINT) AS "parseInteger" FROM dataTable AS "t0" | SELECT (CASE WHEN "t0".string2Integer IS NULL THEN NULL WHEN REGEXP_LIKE("t0".string2In
+meta::relational::tests::mapping::sqlFunction::round::testFilter	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 12: SELECT CAST(ROUND("t0".float1) AS BIGINT) AS "round" FROM dataTable AS "t0" WHERE CAST(ROUND | SELECT CAST((CASE WHEN ("t0".float1 * 1) - FLOOR(("t0".float1 * 1)) = 0.5 THEN (CASE WHEN MO
+meta::relational::tests::mapping::sqlFunction::round::testProject	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 12: SELECT CAST(ROUND("t0".float1) AS BIGINT) AS "round" FROM dataTable AS "t0" | SELECT CAST((CASE WHEN ("t0".float1 * 1) - FLOOR(("t0".float1 * 1)) = 0.5 THEN (CASE WHEN MO
+meta::relational::tests::mapping::sqlFunction::sqrt::testFilter	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 7: SELECT sqrt("t0".int1) AS "sqrt" FROM dataTable AS "t0" WHERE sqrt("t0".int1) = 1 | SELECT CASE WHEN CAST("t0".int1 AS DOUBLE PRECISION) < 0 THEN SIGNAL('45000', CHAR(31) 
+meta::relational::tests::mapping::sqlFunction::sqrt::testProject	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 7: SELECT sqrt("t0".int1) AS "sqrt" FROM dataTable AS "t0" | SELECT CASE WHEN CAST("t0".int1 AS DOUBLE PRECISION) < 0 THEN SIGNAL('45000', CHAR(31) 
+meta::relational::tests::mapping::sqlFunction::stringToFloat::testFilter	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 7: SELECT CAST("t0".string2float AS DOUBLE PRECISION) AS "string2Float" FROM dataTable AS  | SELECT (CASE WHEN "t0".string2float IS NULL THEN NULL WHEN REGEXP_LIKE("t0".string2floa
+meta::relational::tests::mapping::sqlFunction::stringToFloat::testProject	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 7: SELECT CAST("t0".string2float AS DOUBLE PRECISION) AS "string2Float" FROM dataTable AS  | SELECT (CASE WHEN "t0".string2float IS NULL THEN NULL WHEN REGEXP_LIKE("t0".string2floa
+meta::relational::tests::mapping::sqlFunction::trim::testTriminNotSybaseASE	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 22 at 24: SELECT trim("t0".string2) AS "trim" FROM dataTable AS "t0" | SELECT trim("t0".string2, '	  ') AS "trim" FROM dataTable AS "t0"
+meta::relational::tests::mapping::tree::testJoinIsolationDeeperTwoIsolations_LeftOuterLeftOuterThenInner	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 7: SELECT "t0".id AS "number", "t12"."trader_firstName" AS "firstName", "t12"."trader_orgs | SELECT CAST("t0".id AS VARCHAR) AS "number", "t12"."trader_firstName" AS "firstName", "
+meta::relational::tests::mapping::tree::testJoinIsolationDeeper_LeftOuterLeftOuterThenInner	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 7: SELECT "t0".id AS "number", "t8"."trader_orgs_name" AS "team" FROM accountTable AS "t0" | SELECT CAST("t0".id AS VARCHAR) AS "number", "t8"."trader_orgs_name" AS "team" FROM acc
+meta::relational::tests::mapping::union::extend::testChainedUnionsWithAggregation	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 931: "__route_all_0"   WHERE trim("t8"."name") = 'New York'   GROUP BY "t5"."__route_all_0" ) AS "t9" ON "t9"."__route_all_0" | "__route_all_0"   WHERE trim("t8"."name", '	  ') = 'New York'   GROUP BY "t5"."__route_all_0" ) AS "t9" ON "t9"."__ro
+meta::relational::tests::mapping::union::extend::testChainedUnionsWithAggregationWithAdditionalColumn	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 1017: "__route_all_0"   WHERE trim("t8"."name") = 'New York'   GROUP BY "t5"."__route_all_0" ) AS "t9" ON "t9"."__route_all_0" | "__route_all_0"   WHERE trim("t8"."name", '	  ') = 'New York'   GROUP BY "t5"."__route_all_0" ) AS "t9" ON "t9"."__ro
+meta::relational::tests::mapping::union::extend::testChainedUnionsWithMapAggregation	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 925: "__route_all_0"   WHERE trim("t8"."name") = 'New York'   GROUP BY "t5"."__route_all_0" ) AS "t9" ON "t9"."__route_all_0" | "__route_all_0"   WHERE trim("t8"."name", '	  ') = 'New York'   GROUP BY "t5"."__route_all_0" ) AS "t9" ON "t9"."__ro
+meta::relational::tests::mapping::union::extend::testChainedUnionsWithMultipleAggregation	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 2236: __route_all_0"   WHERE trim("t14"."name") = 'New York'   GROUP BY "t11"."__route_all_0" ) AS "t15" ON "t15"."__route_all | __route_all_0"   WHERE trim("t14"."name", '	  ') = 'New York'   GROUP BY "t11"."__route_all_0" ) AS "t15" ON "t15"."_
+meta::relational::tests::mapping::union::extend::testChainedUnionsWithMultipleAggregationWithAdditionalColumn	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 2322: __route_all_0"   WHERE trim("t14"."name") = 'New York'   GROUP BY "t11"."__route_all_0" ) AS "t15" ON "t15"."__route_all | __route_all_0"   WHERE trim("t14"."name", '	  ') = 'New York'   GROUP BY "t11"."__route_all_0" ) AS "t15" ON "t15"."_
+meta::relational::tests::mapping::union::sqlQueryMerging::testSQLQueryMergingForInnerJoins2	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 122: ELECT "t0".pk AS "pk", "t2".c1 AS "p1", "t4".pk AS "p3"   FROM aTable1 AS "t0"   LEFT OUTER JOIN bTable1 AS "t1" ON "t0" | ELECT "t0".pk AS "pk", "t2".c1 AS "p1", CAST("t4".pk AS VARCHAR) AS "p3"   FROM aTable1 AS "t0"   LEFT OUTER JOIN bTable
+meta::relational::tests::mapping::union::testChainedUnionsWithAggregation	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 931: "__route_all_0"   WHERE trim("t8"."name") = 'New York'   GROUP BY "t5"."__route_all_0" ) AS "t9" ON "t9"."__route_all_0" | "__route_all_0"   WHERE trim("t8"."name", '	  ') = 'New York'   GROUP BY "t5"."__route_all_0" ) AS "t9" ON "t9"."__ro
+meta::relational::tests::mapping::union::testChainedUnionsWithAggregationWithAdditionalColumn	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 1017: "__route_all_0"   WHERE trim("t8"."name") = 'New York'   GROUP BY "t5"."__route_all_0" ) AS "t9" ON "t9"."__route_all_0" | "__route_all_0"   WHERE trim("t8"."name", '	  ') = 'New York'   GROUP BY "t5"."__route_all_0" ) AS "t9" ON "t9"."__ro
+meta::relational::tests::mapping::union::testChainedUnionsWithMapAggregation	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 925: "__route_all_0"   WHERE trim("t8"."name") = 'New York'   GROUP BY "t5"."__route_all_0" ) AS "t9" ON "t9"."__route_all_0" | "__route_all_0"   WHERE trim("t8"."name", '	  ') = 'New York'   GROUP BY "t5"."__route_all_0" ) AS "t9" ON "t9"."__ro
+meta::relational::tests::mapping::union::testChainedUnionsWithMultipleAggregation	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 2236: __route_all_0"   WHERE trim("t14"."name") = 'New York'   GROUP BY "t11"."__route_all_0" ) AS "t15" ON "t15"."__route_all | __route_all_0"   WHERE trim("t14"."name", '	  ') = 'New York'   GROUP BY "t11"."__route_all_0" ) AS "t15" ON "t15"."_
+meta::relational::tests::mapping::union::testChainedUnionsWithMultipleAggregationWithAdditionalColumn	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 2322: __route_all_0"   WHERE trim("t14"."name") = 'New York'   GROUP BY "t11"."__route_all_0" ) AS "t15" ON "t15"."__route_all | __route_all_0"   WHERE trim("t14"."name", '	  ') = 'New York'   GROUP BY "t11"."__route_all_0" ) AS "t15" ON "t15"."_
+meta::relational::tests::projection::filter::in::testInWithDynaFunction	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 7: SELECT "t0".ID AS "id", CAST(CASE WHEN "t0".active = 'Y' THEN 'true' ELSE 'false' END A | SELECT CAST("t0".ID AS VARCHAR) AS "id", CAST(CASE WHEN "t0".active = 'Y' THEN 'true' E
+meta::relational::tests::projection::view::testProjectionOfPropertyJoinedToViewWithGroupByAndFilter	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 7: SELECT "t0".ID AS "id", "t2"."maxTime" AS "longestInteractionBetweenSourceAndTarget" FR | SELECT CAST("t0".ID AS VARCHAR) AS "id", "t2"."maxTime" AS "longestInteractionBetweenSo
+meta::relational::tests::tds::distinct::testSimpleDistinct	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 76: E, ' ', "t1".LASTNAME) AS "sourceName", "t0".ID AS "id" FROM interactionTable AS "t0" LEFT OUTER JOIN personTable AS "t1 | E, ' ', "t1".LASTNAME) AS "sourceName", CAST("t0".ID AS VARCHAR) AS "id" FROM interactionTable AS "t0" LEFT OUTER JOIN p
+meta::relational::tests::tds::distinct::testSimpleDistinctGroupBy	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 226: E, ' ', "t1".LASTNAME) AS "sourceName", "t0".ID AS "id"     FROM interactionTable AS "t0"     LEFT OUTER JOIN personTabl | E, ' ', "t1".LASTNAME) AS "sourceName", CAST("t0".ID AS VARCHAR) AS "id"     FROM interactionTable AS "t0"     LEFT OUTE
+meta::relational::tests::tds::distinct::testSimpleDistinctWithFilter	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 76: E, ' ', "t1".LASTNAME) AS "sourceName", "t0".ID AS "id" FROM interactionTable AS "t0" LEFT OUTER JOIN personTable AS "t1 | E, ' ', "t1".LASTNAME) AS "sourceName", CAST("t0".ID AS VARCHAR) AS "id" FROM interactionTable AS "t0" LEFT OUTER JOIN p
+meta::relational::tests::tds::distinct::testSimpleDistinctWithTake	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 76: E, ' ', "t1".LASTNAME) AS "sourceName", "t0".ID AS "id" FROM interactionTable AS "t0" LEFT OUTER JOIN personTable AS "t1 | E, ' ', "t1".LASTNAME) AS "sourceName", CAST("t0".ID AS VARCHAR) AS "id" FROM interactionTable AS "t0" LEFT OUTER JOIN p
+meta::relational::tests::tds::groupBy::simpleGroupDistinctCount	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 157: STNAME) AS "sourceName", COUNT(DISTINCT "t0".ID) AS "count"   FROM interactionTable AS "t0"   LEFT OUTER JOIN personTabl | STNAME) AS "sourceName", COUNT(DISTINCT CAST("t0".ID AS VARCHAR)) AS "count"   FROM interactionTable AS "t0"   LEFT OUTE
+meta::relational::tests::tds::groupBy::simpleGroupDistinctCountWithExtendedPrimitives	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 157: STNAME) AS "sourceName", COUNT(DISTINCT "t0".ID) AS "count"   FROM interactionTable AS "t0"   LEFT OUTER JOIN personTabl | STNAME) AS "sourceName", COUNT(DISTINCT CAST("t0".ID AS VARCHAR)) AS "count"   FROM interactionTable AS "t0"   LEFT OUTE
+meta::relational::validation::complex::validateComplexValidation3	UNEXPLAINED	
+    beyond the style: the door's plan with every part of its style the product's is not the product's: statement 11 at 90: S "ENFORCEMENT_LEVEL", '' AS "MESSAGE", "t5"."ID" AS "addressId", "t8"."FIRSTNAME" AS "personId" FROM (   SELECT "t0".ID | S "ENFORCEMENT_LEVEL", '' AS "MESSAGE", CAST("t5"."ID" AS VARCHAR) AS "addressId", "t8"."FIRSTNAME" AS "personId" FROM (
+=== the refusals, by their first line (count, then the tests)
+54	DOOR_REFUSES	NotImplementedException: legend-engine's plan-text functions (toSQLString, toSQLStringPretty, toNonExecutableSQLString, planToString, planToStringWithoutFormatting, executionPlan and the DDL text gene
+    meta::pure::executionPlan::tests::testClassPropertyOpenVariable
+    meta::pure::executionPlan::tests::testExecutionPlanGenerationForLambdaFromWithEnumMapping
+    meta::pure::executionPlan::tests::testFilterEqualAndInWithEnumParameter
+    meta::pure::executionPlan::tests::testFilterEqualAndInWithMultipleEnumParameters
+    meta::pure::executionPlan::tests::testFilterEqualsWithOptionalParameterDate
+    meta::pure::executionPlan::tests::testFilterEqualsWithTwoOptionalParameterDateTimeWithTimeZone
+    meta::pure::executionPlan::tests::testFilterEqualsWithTwoOptionalParametersDate
+    meta::pure::executionPlan::tests::testFilterEqualsWithTwoOptionalParametersDateTimeWithNoTimeZone
+    meta::pure::executionPlan::tests::testFilterEqualsWithTwoOptionalParametersFloat
+    meta::pure::executionPlan::tests::testFilterNotEqualAndNotInWithEnumParameter
+    meta::pure::executionPlan::tests::testGroupByWithOpenVariableInAgg
+    meta::pure::executionPlan::tests::testGroupByWithTwoOpenVariablesInAggAndFilter
+    meta::pure::executionPlan::tests::testIfEnumParameterInProject
+    meta::pure::executionPlan::tests::testIfEnumParameterWithClassPropInProject
+    meta::pure::executionPlan::tests::testOptionalEnumParameterEqualsClassProp
+    meta::pure::executionPlan::tests::testPlanGenerationForInWithCollectionParameterHavingTimeZoneForH2
+    meta::pure::executionPlan::tests::testSubstringIndexingCorrectedByFeatureFlag
+    meta::pure::executionPlan::tests::twoDBRenameColumns
+    meta::relational::testDataGeneration::tests::alloy::testAlloyTestDatGenWithQuotedColumnsForViews
+    meta::relational::testDataGeneration::tests::alloy::testConstant_Alloy
+    meta::relational::testDataGeneration::tests::alloy::testDataGenerationWithBiTemporalMilestoning_WithMilestoningDates_Alloy
+    meta::relational::testDataGeneration::tests::alloy::testDataGenerationWithBusinessDateMilestoning_WithMilestoningDates_Alloy
+    meta::relational::testDataGeneration::tests::alloy::testDataGenerationWithSnapshotMilestoning_WithMilestoningDates_Alloy
+    meta::relational::testDataGeneration::tests::alloy::testErrorDueToNoSeedForRoot
+    meta::relational::tests::functions::sqlstring::testCbrt
+    meta::relational::tests::functions::sqlstring::testDayOfYear
+    meta::relational::tests::functions::sqlstring::testLeftRight
+    meta::relational::tests::functions::sqlstring::testPad
+    meta::relational::tests::functions::sqlstring::testToSQLStringWithAggregation
+    meta::relational::tests::functions::sqlstring::testToSqlGenerationFirstDayOfMonth
+    meta::relational::tests::functions::sqlstring::testToSqlGenerationFirstDayOfQuarter_DB2
+    meta::relational::tests::functions::sqlstring::testToSqlGenerationFirstDayOfQuarter_H2
+    meta::relational::tests::functions::sqlstring::testToSqlGenerationFirstDayOfThisYear
+    meta::relational::tests::functions::sqlstring::testToSqlGenerationFirstDayOfWeek
+    meta::relational::tests::functions::sqlstring::testToSqlGenerationFirstDayOfYear
+    meta::relational::tests::functions::sqlstring::testToSqlGenerationMonth
+    meta::relational::tests::functions::sqlstring::testTrim
+    meta::relational::tests::m2m2r::testPreeavalOnSort
+    meta::relational::tests::m2m2r::testProp1
+    meta::relational::tests::m2m2r::testProp3
+    meta::relational::tests::mapping::sqlFunction::testAdjustDateTranslationInMappingAndQuery
+    meta::relational::tests::mapping::union::testEnumFilterWithUnionMappingPlanGeneration
+    meta::relational::tests::milestoning::businessdate::testBusinessDatePropagationInColFunction_asQueryParam
+    meta::relational::tests::milestoning::businessdate::testDerivedDateArgFromPlanParamInProjectLambda
+    meta::relational::tests::milestoning::businessdate::testDerivedDateArgLiteralRootWithPlanParamOffset
+    meta::relational::tests::milestoning::businessdate::testDerivedDateArgMixedConcreteRootWithPlanParamOffset
+    meta::relational::tests::milestoning::businessdate::testExecutionPlanForQueryWithVariableRundateWithinLambda
+    meta::relational::tests::query::legacyNullUnsafeEquals::testDefaultOptionalParamIsNullSafe
+    meta::relational::tests::query::legacyNullUnsafeEquals::testDefaultProjectionIsNullSafe
+    meta::relational::tests::query::legacyNullUnsafeEquals::testLegacyFlagProjectionEmitsPlainEquals
+    meta::relational::tests::query::legacyNullUnsafeEquals::testLegacyFlagRestoresOptionalParamFreeMarkerSelector
+    meta::relational::tests::tds::sort::testSortQuotes
+    meta::relational::tests::tds::tdsExtend::testParseDate
+    meta::relational::tests::tds::tdsExtend::testStringConcatSQLGeneration
+46	DOOR_REFUSES	DialectCapability: LIST_MIN reached a dialect without a list encoding
+    meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testAnnualizedDateRange
+    meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testCmeDateRange
+    meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testCwDateRange
+    meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testCwDateRangeOnSaturday
+    meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testCwDateRangeOnSunday
+    meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testCw_FmDateRange
+    meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testCw_FmDateRangeOnSaturday
+    meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testCw_FmDateRangeOnSunday
+    meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testCyminus2DateRange
+    meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testCyminus3DateRange
+    meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testFilterBeforeCalendar
+    meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testMtdDateRange
+    meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testP12MtdDateRange
+    meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testP12WaDateRange
+    meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testP12WtdDateRange
+    meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testP4WaDateRange
+    meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testP4WtdDateRange
+    meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testP52WaDateRange
+    meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testP52WtdDateRange
+    meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testPmaDateRange
+    meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testPmaDateRangeOnStartYear
+    meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testPmtdDateRange
+    meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testPmtdDateRangeOnStartYear
+    meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testPqtdDateRange
+    meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testPqtdDateRangeOnStartYear
+    meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testPriordayDateRange
+    meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testPriordayDateRangeOnSunday
+    meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testPrioryearDateRange
+    meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testPwDateRange
+    meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testPwDateRangeOnSaturday
+    meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testPwDateRangeOnSunday
+    meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testPw_FmDateRange
+    meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testPw_FmDateRangeOnSaturday
+    meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testPw_FmDateRangeOnSunday
+    meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testPwaDateRange
+    meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testPwaDateRangeOnStartYear
+    meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testPwtdDateRange
+    meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testPymtdDateRange
+    meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testPyqtdDateRange
+    meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testPytdDateRange
+    meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testPywaDateRangeOnStartYear
+    meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testPywtdDateRange
+    meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testQtdDateRange
+    meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testReportenddayDateRange
+    meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testWtdDateRange
+    meta::relational::tests::functions::pureToSqlQuery::calendarAggregations::testYtdDateRange
+32	DOOR_REFUSES	DialectCapability: UNNEST reached a dialect without an unnest placement
+    meta::pure::tds::tests::extensions::iqrClassifyTest
+    meta::pure::tds::tests::extensions::testExtendDigest_InMemory
+    meta::pure::tds::tests::extensions::zScoreTest
+    meta::relational::graphFetch::tests::simple::testObjectReferenceInUsingResultReferences
+    meta::relational::tests::mapping::dates::datetime::testProject
+    meta::relational::tests::mapping::join::testMultipleJoinsInPropertyMappingWithDatesInClass
+    meta::relational::tests::mapping::sqlFunction::parseDate::testToSQLStringParseDateForH2
+    meta::relational::tests::mapping::sqlFunction::parseDate::testToSQLStringWithParseDateInQueryForH2
+    meta::relational::tests::milestoning::businessdate::testPopulationOfMilestonedBusinessDateWithTimeComponentInQuery
+    meta::relational::tests::milestoning::latestDate::testPopulationOfLatestMilestonedDateInQuery
+    meta::relational::tests::milestoning::projection::testMilestoningColumnProjectionForEmbedded
+    meta::relational::tests::milestoning::projection::testMilestoningColumnProjectionForInlineEmbedded
+    meta::relational::tests::milestoning::projection::testMilestoningColumnProjectionForRoot
+    meta::relational::tests::milestoning::rangeQuery::testBusinessTemporalRangeQueryOnProperty
+    meta::relational::tests::milestoning::rangeQuery::testBusinessTemporalRangeQueryOnPropertyDeep
+    meta::relational::tests::milestoning::rangeQuery::testBusinessTemporalRangeQueryOnRoot
+    meta::relational::tests::milestoning::rangeQuery::testBusinessTemporalRangeQueryOnRootAndProperty
+    meta::relational::tests::milestoning::rangeQuery::testBusinessTemporalRangeQueryOnRootAndPropertyDeep
+    meta::relational::tests::milestoning::rangeQuery::testProcessingTemporalRangeQueryOnProperty
+    meta::relational::tests::milestoning::rangeQuery::testProcessingTemporalRangeQueryOnRoot
+    meta::relational::tests::milestoning::rangeQuery::testProcessingTemporalRangeQueryOnRootAndProperty
+    meta::relational::tests::milestoning::temporalDate::testBusinessDateForAllVersions
+    meta::relational::tests::milestoning::temporalDate::testBusinessDateForAllVersionsInRange
+    meta::relational::tests::milestoning::temporalDate::testProcessingDateForAllVersions
+    meta::relational::tests::milestoning::temporalDate::testProcessingDateForAllVersionsInRange
+    meta::relational::tests::milestoning::temporalDate::testTemporalDateForAllVersionsWithInFromInclusive
+    meta::relational::tests::milestoning::temporalDate::testTemporalDateForAllVersionsWithInThruInclusive
+    meta::relational::tests::milestoning::temporalDate::testTemporalDateForAllVersionsWithOutFromInclusive
+    meta::relational::tests::milestoning::temporalDate::testTemporalDateForAllVersionsWithOutThruInclusive
+    meta::relational::tests::projection::filter::dates::testDateWithSeconds
+    meta::relational::tests::query::filter::exists::testIsNotEmpty
+    meta::relational::tests::query::sort::testSortByLambdaDeepOptional
+30	DOOR_REFUSES	DialectCapability: LIST_GET reached a dialect without a list encoding
+    meta::relational::functions::sqlQueryToString::debugPrint::testSomeAST_thenIsWrapped
+    meta::relational::functions::sqlQueryToString::debugPrint::testWhenCaseEqualBooleanLit_thenBothWrapped
+    meta::relational::functions::sqlQueryToString::debugPrint::testWhenCaseEqualTrue_thenNoOp
+    meta::relational::functions::sqlQueryToString::debugPrint::testWhenCaseEqualYesNoLit_thenNoOp
+    meta::relational::functions::sqlQueryToString::debugPrint::testWhenCaseNestedByAnd_thenIsWrapped
+    meta::relational::functions::sqlQueryToString::debugPrint::testWhenCaseNestedByGroup_thenIsWrapped
+    meta::relational::functions::sqlQueryToString::debugPrint::testWhenCaseNestedByNot_thenIsWrapped
+    meta::relational::functions::sqlQueryToString::debugPrint::testWhenCaseNestedByOr_thenIsWrapped
+    meta::relational::functions::sqlQueryToString::debugPrint::testWhenJustCase_thenIsWrapped
+    meta::relational::functions::toPostgresModel::tests::testConvertAlias
+    meta::relational::functions::toPostgresModel::tests::testConvertColumnName
+    meta::relational::functions::toPostgresModel::tests::testConvertCommonTableExpressionReference
+    meta::relational::functions::toPostgresModel::tests::testConvertDynaFnToFunctionCall
+    meta::relational::functions::toPostgresModel::tests::testConvertDynaFnToLogicalExpression
+    meta::relational::functions::toPostgresModel::tests::testConvertDynaFnToPredicate
+    meta::relational::functions::toPostgresModel::tests::testConvertJoinStrings
+    meta::relational::functions::toPostgresModel::tests::testConvertLiteral
+    meta::relational::functions::toPostgresModel::tests::testConvertLiteralList
+    meta::relational::functions::toPostgresModel::tests::testConvertSelectSQLQueryWithCTE
+    meta::relational::functions::toPostgresModel::tests::testConvertSubqueryPredicates
+    meta::relational::functions::toPostgresModel::tests::testConvertTable
+    meta::relational::functions::toPostgresModel::tests::testConvertTableAliasColumn
+    meta::relational::functions::toPostgresModel::tests::testConvertTableAliasColumnName
+    meta::relational::functions::toPostgresModel::tests::testConvertTabularFunction
+    meta::relational::functions::toPostgresModel::tests::testConvertUnion
+    meta::relational::functions::toPostgresModel::tests::testConvertVarCrossSetPlaceHolder
+    meta::relational::functions::toPostgresModel::tests::testConvertVarPlaceHolder
+    meta::relational::functions::toPostgresModel::tests::testConvertVarSetPlaceHolder
+    meta::relational::functions::toPostgresModel::tests::testConvertWindowColumn
+    meta::relational::tests::mapping::dataType::testSimpleTypeMappingProject
+29	DOOR_REFUSES	NotImplementedException: an execution plan is not a value lite computes: lite never reads, compares or navigates one; in legend-engine's and legend-pure's code it runs meta::pure::executionPlan::execu
+    meta::external::store::relational::modelJoins::test::testPersonToFirmUsingFromProject
+    meta::external::store::relational::modelJoins::test::testPersonToFirmUsingProject
+    meta::pure::executionPlan::tests::execution::testSQLCommentsInPlan
+    meta::pure::executionPlan::tests::testDatabaseConnectionSQLPopulation
+    meta::pure::executionPlan::tests::testDatabaseConnectionSQLPopulationLegacy
+    meta::pure::executionPlan::tests::testFilterEqualsWithOptionalParameterDateTimeWithNoTimeZone
+    meta::pure::executionPlan::tests::testFilterEqualsWithOptionalParameterFloat
+    meta::pure::executionPlan::tests::testFilterEqualsWithOptionalParameterInteger
+    meta::pure::executionPlan::tests::testFilterEqualsWithOptionalParameterString
+    meta::pure::executionPlan::tests::testFilterEqualsWithOptionalParameter_Composite
+    meta::pure::executionPlan::tests::testFilterEqualsWithOptionalParameter_DB2
+    meta::pure::executionPlan::tests::testFilterEqualsWithOptionalParameter_H2
+    meta::pure::executionPlan::tests::testFilterEqualsWithTwoOptionalParametersInteger
+    meta::pure::executionPlan::tests::testFilterEqualsWithTwoOptionalParametersString
+    meta::pure::executionPlan::tests::testGreaterThanLessThanEqualsWithOptionalParameter_H2
+    meta::pure::executionPlan::tests::testIfOpFilterEnumValueWithClassPropInProject
+    meta::pure::executionPlan::tests::testLessThanGreaterThanEqualsWithOptionalParameter_H2
+    meta::pure::executionPlan::tests::testSupportStreamFlagFromSimple
+    meta::pure::executionPlan::tests::testSupportStreamFlagGraphFetchSimple
+    meta::pure::executionPlan::tests::testSupportStreamFlagSimple
+    meta::pure::executionPlan::tests::testSupportStreamFlagWithSupportedAndUnSupportedUsages
+    meta::pure::executionPlan::tests::testSupportStreamFlagWithTdsJoinForOneDB
+    meta::pure::executionPlan::tests::testSupportStreamFlagithTdsJoinForTwoDB
+    meta::pure::executionPlan::tests::testTemporalDateVariableAtRoot
+    meta::pure::executionPlan::tests::testTemporalDateVariableInFunctionExpression
+    meta::pure::executionPlan::tests::testTemporalDateVariableInFunctionExpressionWithPropagation
+    meta::pure::executionPlan::tests::testTemporalDateVariableInPropertySequence
+    meta::pure::graphFetch::tests::XStore::inMemoryAndRelational::testCrossStoreWithCSVDataSource
+    meta::relational::tests::query::filter::isempty::testIsEmptyOnCollection
+22	DOOR_REFUSES	TypeInferenceException
+    meta::pure::executionPlan::tests::datetime::testPlanWithLocalH2ConnectionWithSQL
+    meta::pure::executionPlan::tests::testEnumPushDownWithExternalFormat
+    meta::pure::executionPlan::tests::testPlanForExecutionOption
+    meta::pure::executionPlan::tests::testPreprocessFunctionOnRuntime
+    meta::pure::executionPlan::tests::testRelationalProjectionWithExternalFormat
+    meta::pure::executionPlan::tests::testRoutingContextBuilderFunctions
+    meta::pure::executionPlan::tests::testSupportStreamFlagWithGraphFetchAndFrom
+    meta::pure::graphFetch::tests::XStore::milestoning::testCrossStoreGraphFetchWithRelationalDatePropagationForMilestonedPropertyConstraint
+    meta::pure::graphFetch::tests::XStore::milestoning::testCrossStoreGraphFetchWithRelationalDatePropagationForMilestonedPropertyZeroToOne
+    meta::pure::graphFetch::tests::m2m2r::milestoning::milestonedSourceToNonMilestonedTargetProperty::testFlatten_ViaNoArgMapping
+    meta::pure::graphFetch::tests::m2m2r::milestoning::milestonedSourceToNonMilestonedTargetProperty::testFlatten_ViaNoArgMapping_ViaAssociation
+    meta::pure::router::preeval::tests::testPrerouting42
+    meta::relational::tds::schema::tests::resolveSchemaTest
+    meta::relational::tests::functions::pureToSqlQuery::addDriverTablePkForProject
+    meta::relational::tests::functions::pureToSqlQuery::testFindAliasMappingBySchemaName
+    meta::relational::tests::functions::pureToSqlQuery::testImportDataFlow
+    meta::relational::tests::json::testResultToJsonStream
+    meta::relational::tests::query::routing::multipleexpressions::testPlatformExpressionDependencyOnAFromExpression
+    meta::relational::tests::query::routing::multipleexpressions::testPlatformExpressionDependencyOnAFromExpression2
+    meta::relational::tests::query::routing::testCompositionInMultiStatementPureExpressions
+    meta::relational::tests::query::routing::testRoutingOfSimpleQualifiedProperty
+    meta::relational::transform::autogen::tests::testClassesAssociationsAndMappingFromDatabase
+13	DOOR_REFUSES	DialectCapability: LIST_FILTER reached a dialect without a list encoding
+    meta::pure::graphFetch::tests::XStore::inMemoryAndRelational::testCrossMappingJsonToDB
+    meta::pure::graphFetch::tests::XStore::inMemoryAndRelational::testCrossMappingJsonToDBWithNoLocalProperties
+    meta::pure::graphFetch::tests::XStore::ordered::testSimpleOrderedCrossStoreGraphFetchMissingProperty
+    meta::pure::graphFetch::tests::XStore::ordered::testSimpleOrderedCrossStoreGraphFetchReverseOrder
+    meta::pure::graphFetch::tests::XStore::ordered::testSimpleOrderedCrossStoreGraphFetchRightOrder
+    meta::pure::graphFetch::tests::XStore::ordered::testSimpleOrderedCrossStoreGraphFetchStringKey
+    meta::pure::graphFetch::tests::XStoreUnion::inMemoryAndRelational::testNestedUnionCrossStore
+    meta::pure::graphFetch::tests::XStoreUnion::inMemoryAndRelational::testNestedUnionOnMultipleSetsCrossStore
+    meta::pure::graphFetch::tests::XStoreUnion::inMemoryAndRelational::testSimpleUnionCrossStore
+    meta::pure::graphFetch::tests::XStoreUnion::inMemoryAndRelational::testSimpleUnionOnMultipleSetsCrossStore
+    meta::relational::graphFetch::tests::simple::testSimpleGraphFetchCheckedWithPrimitivesOnly
+    meta::relational::tests::projection::filter::testChainedFiltersGet
+    meta::relational::tests::query::function::distinct::testCollectionDistinctFunction
+9	DOOR_REFUSES	WalledBodyException: walled body 'meta::relational::functions::sqlQueryToString::NullOrderingSupport$prop$processSortItem': the engine's SQL printer — the platform's compiler is the implementation (th
+    meta::relational::functions::sqlQueryToString::tests::testCaseNullOrderingSupportFlagOnSkipsCaseShim
+    meta::relational::functions::sqlQueryToString::tests::testCaseNullOrderingSupportUsesUnderlyingExpression
+    meta::relational::functions::sqlQueryToString::tests::testNativeOnlySupportIgnoresExplicitNullOrder
+    meta::relational::functions::sqlQueryToString::tests::testNullsHighOrderingSupport
+    meta::relational::functions::sqlQueryToString::tests::testNullsHighOrderingSupportFlagOn
+    meta::relational::functions::sqlQueryToString::tests::testNullsLowOrderingSupport
+    meta::relational::functions::sqlQueryToString::tests::testNullsLowOrderingSupportFlagOn
+    meta::relational::functions::sqlQueryToString::tests::testUniformNullsLastOrderingSupport
+    meta::relational::functions::sqlQueryToString::tests::testUniformNullsLastOrderingSupportFlagOn
+8	DOOR_REFUSES	DialectCapability: collection reduction 'STRING_AGG' reached a dialect without a list encoding
+    meta::relational::graphFetch::tests::chain::testRelationalChainExecutionNested
+    meta::relational::testDataGeneration::tests::testGenerateNecessaryTableColumnsForMilestoningTable
+    meta::relational::testDataGeneration::tests::testGenerateNecessaryTableColumnsForMultiTables
+    meta::relational::tests::map::testSubAggregationMultiLevelJoinString
+    meta::relational::tests::mapping::union::specialUnion::testGroupBy
+    meta::relational::tests::query::association::mixed::testAssociationMixed
+    meta::relational::tests::query::association::mixed::testAssociationMixedDeep
+    meta::relational::tests::query::filter::exists::testAssociationTwoLevelDeep
+7	DOOR_REFUSES	NotImplementedException: the program road does not plan this body: no class admits the body [effect] {query rule: statement 5 kinds [EFFECT]}
+    meta::relational::testDataGeneration::tests::alloy::testAlloyTestDatGenWithQuotedColumns
+    meta::relational::testDataGeneration::tests::alloy::testAlloyTestDatGenWithViewAsDriver
+    meta::relational::testDataGeneration::tests::alloy::testTableToTDSSimple
+    meta::relational::testDataGeneration::tests::alloy::testTableToTdsWithAppliedFunctions
+    meta::relational::testDataGeneration::tests::alloy::testViewRootWithDefaultSeed_Alloy
+    meta::relational::testDataGeneration::tests::alloy::testViewWithGroupByChild_Alloy
+    meta::relational::testDataGeneration::tests::alloy::testViewWithGroupByRoot_Alloy
+6	DOOR_REFUSES	NotImplementedException: the program road does not plan this body: an assert judged at the edge in a body routed to the system store is not judged -- the rows it reads are the user's tables
+    meta::pure::executionPlan::tests::datetime::testPlanForDateTimeConstantParameterESTTimeZone
+    meta::pure::executionPlan::tests::datetime::testPlanForDateTimeConstantParameterGMTTimeZone
+    meta::pure::executionPlan::tests::datetime::testPlanForDateTimeConstantParameterNoTimeZone
+    meta::pure::executionPlan::tests::datetime::testPlanForDateTimeVariableESTTimeZone
+    meta::pure::executionPlan::tests::datetime::testPlanForDateTimeVariableNoTimeZone
+    meta::relational::tests::functions::sqlstring::testToSQLStringWithAbs
+5	DOOR_REFUSES	DialectCapability: nested checked defects reached a dialect without list lambdas
+    meta::relational::graphFetch::tests::milestoning::testDatePropagationFromMilestonedRootToMilestonedProperty_Checked
+    meta::relational::graphFetch::tests::simple::testCheckedOneComplexProperty
+    meta::relational::graphFetch::tests::simple::testCheckedWithCircularConstraints
+    meta::relational::graphFetch::tests::simple::testGraphFetchCheckedWithSize
+    meta::relational::graphFetch::tests::subType::RootSubTypeWithSubtypeLevelPropertyUnionMappingChecked
+5	DOOR_REFUSES	NotImplementedException: scalar match: the arm collection has a non-literal prefix (extension-contributed arms) that did not fold to [] — the lowering has no runtime arm list
+    meta::relational::metamodel::execute::tests::testConnectionEqualityAllButOnePropertySame
+    meta::relational::metamodel::execute::tests::testConnectionEqualityAllSameStatic
+    meta::relational::metamodel::execute::tests::testConnectionEqualityTypeDiff
+    meta::relational::metamodel::execute::tests::testConnectionEqualityTypeSameSpecDiff
+    meta::relational::metamodel::execute::tests::testConnectionEqualityTypeSpecSameAuthDiff
+5	DOOR_REFUSES	TypeInferenceException: in function 'meta::relational::functions::sqlQueryToString::useDbNativeImplicitNullOrdering': unknown function 'meta::pure::executionPlan::featureFlag::contextHasFlag' — no fun
+    meta::relational::functions::sqlQueryToString::tests::testUseDbNativeImplicitNullOrderingResolutionConnectionDisabledIsInert
+    meta::relational::functions::sqlQueryToString::tests::testUseDbNativeImplicitNullOrderingResolutionConnectionEnabled
+    meta::relational::functions::sqlQueryToString::tests::testUseDbNativeImplicitNullOrderingResolutionExeCtxFlag
+    meta::relational::functions::sqlQueryToString::tests::testUseDbNativeImplicitNullOrderingResolutionOffByDefault
+    meta::relational::functions::sqlQueryToString::tests::testUseDbNativeImplicitNullOrderingResolutionOrPrecedence
+3	DOOR_REFUSES	DialectCapability: encodeBase64 reached H2, which has no to_base64()
+    meta::relational::graphFetch::tests::simple::testRelationalGraphFetchWithAlloySerializationConfig
+    meta::relational::tests::functions::objectReferenceIn::testObjectReferenceInWithObjReferenceOutput
+    meta::relational::tests::mapping::sqlFunction::base64::testBase64H2
+3	DOOR_REFUSES	ModelException: executeLegendQuery's result is legend-engine's JSON: a compatibility door prints it at the edge where a test reads it by a walk of legend-pure's JSON functions; the product writes a qu
+    meta::relational::tests::mapping::relation::testRelationStoreAccessorOnView
+    meta::relational::tests::query::paginate::testPaginated
+    meta::relational::tests::query::paginate::testPaginatedWithVariables
+3	DOOR_REFUSES	WalledBodyException: walled body 'meta::relational::functions::sqlQueryToString::DbConfig$prop$selectSQLQueryProcessor': the engine's SQL printer — the platform's compiler is the implementation (the p
+    meta::relational::functions::sqlQueryToString::default::testProcessIdentifierWithQuoteChar
+    meta::relational::tests::functions::pureToSqlQuery::simpleFunctionExpressionTranslationAdjust
+    meta::relational::tests::functions::pureToSqlQuery::simpleFunctionExpressionTranslationNow
+3	DOOR_REFUSES	WalledBodyException: walled body 'meta::relational::functions::sqlQueryToString::sqlQueryToString': the engine's SQL printer — the platform's compiler is the implementation (the post-processor design 
+    meta::relational::tests::postProcessor::filterPushDown::testPushFiltersDownToJoinsPostProcessorToSQL
+    meta::relational::tests::postProcessor::testDb2ColumnRename
+    meta::relational::tests::postProcessor::testPostProcessTransformJoinOp
+2	DOOR_REFUSES	DialectCapability: LIST_TRANSFORM reached a dialect without a list encoding
+    meta::relational::graphFetch::tests::subType::testInheritanceMappingWithoutSubType
+    meta::relational::graphFetch::tests::subType::testSubTypeAtRootLevelWithInheritanceMapping
+2	DOOR_REFUSES	NotImplementedException: a statement that reads or writes the database after the test-data generator's slice was reloaded, other than the query run over it (after that query): not planned (B2d's read-
+    meta::relational::testDataGeneration::tests::TestDatGenForNestedViews
+    meta::relational::testDataGeneration::tests::testDataGenerationWithBusinessDateMilestoning_WithMilestoningDates
+2	DOOR_REFUSES	NotImplementedException: class-result mapper ignores its parameter — the splice would collapse per-element semantics to one evaluation
+    meta::relational::tests::mapping::inheritance::relational::union::testGetAll
+    meta::relational::tests::mapping::inheritance::relational::testGetAll
+2	DOOR_REFUSES	NotImplementedException: scalar match: no arm statically accepts input type meta::relational::metamodel::datatype::DataType
+    meta::relational::tests::ddl::testCreateTempTableStatement
+    meta::relational::tests::typeInference::testTranslateDbType
+2	DOOR_REFUSES	NotImplementedException: the program road does not plan this body: no class admits the body [last-query] {query rule: the answer: a value through a user class's extent}
+    meta::pure::tds::toRelation::testJoinFunc
+    meta::pure::tds::toRelation::testJoinUsing
+2	DOOR_REFUSES	TypeInferenceException: in function 'meta::relational::functions::toPostgresModel::convertSemiStructuredArrayFlatten': expected meta::external::query::sql::metamodel::QuerySpecification, got meta::ext
+    meta::relational::functions::toPostgresModel::tests::testConvertJoinTreeNode
+    meta::relational::functions::toPostgresModel::tests::testConvertSelectSQLQuery
+1	DOOR_REFUSES	MappingResolutionException: association 'meta::relational::tests::mapping::modelJoin::domain::Person_Firm' is not mapped in mapping 'meta::relational::tests::mapping::modelJoin::advanced::NestedModelJ
+    meta::relational::tests::mapping::modelJoin::advanced::testNestedModelJoinCompoundInnerCondition
+1	DOOR_REFUSES	MappingResolutionException: class 'meta::pure::graphFetch::tests::XStore::inMemoryAndRelational::T_Trade' is not mapped in mapping 'meta::pure::graphFetch::tests::XStore::inMemoryAndRelational::crossM
+    meta::pure::graphFetch::tests::XStore::inMemoryAndRelational::testCrossMappingJsonToDBWithExplosion
+1	DOOR_REFUSES	NotImplementedException: class query under TypedMap is not resolvable yet (H2 vocabulary)
+    meta::pure::lineage::scanColumns::test::testNonDataTypeProperty
+1	DOOR_REFUSES	NotImplementedException: store resolution left user call 'meta::relational::functions::pureToSqlQuery::buildAndTransformJoinMetaData' uninlined — the call shape is not supported by the resolver yet [a
+    meta::relational::tests::functions::pureToSqlQuery::testReAliasMergedJoinOperations
+1	DOOR_REFUSES	NotImplementedException: the program road does not plan this body: host judge's planner refused an assert [assert]
+    meta::relational::functions::sqlQueryToString::tests::testTempTableSqlStatementsForH2
+1	DOOR_REFUSES	NotImplementedException: the program road does not plan this body: no class admits the body [assert,check,effect] {query rule: statement 2 kinds [ASSERT]}
+    meta::pure::executionPlan::tests::execution::testPureExecutionStrategyForRelationalInstantiationExecutionNode
+1	DOOR_REFUSES	NotImplementedException: the program road does not plan this body: no class admits the body [assert,check,effect] {query rule: statement 3 kinds [ASSERT]}
+    meta::pure::executionPlan::tests::execution::testPureExecutionStrategyForCreateAndPopulateTempTableExecutionNode
+1	DOOR_REFUSES	NotImplementedException: the program road does not plan this body: no class admits the body [assert,check,last-query] {query rule: statement 2 kinds [ASSERT]}
+    meta::relational::tests::milestoning::applyMilestoningFilters::testMilestoningFilterApplicationOnSemiStructuredRelationalOperationElements
+1	DOOR_REFUSES	ResolutionException: 'meta::pure::mutation::save_T_MANY__RootGraphFetchTree_1__Mapping_1__PackageableRuntime_1__T_MANY_' is not a known class, mapping, runtime, connection, or database
+    meta::relational::graphFetch::domain::tests::testGraphFetch
+1	DOOR_REFUSES	TypeInferenceException: in function 'meta::relational::functions::pureToSqlQuery::findFunctionSequenceMultiplicity': unknown function 'byPassRouterInfo' — no function of this name in the native or use
+    meta::relational::tests::functions::pureToSqlQuery::testFindFunctionSequenceMultiplicity
+1	DOOR_REFUSES	TypeInferenceException: in function 'meta::relational::functions::pureToSqlQuery::mergeOldAliasToNewAlias': cannot access 'name' on V [inlined via meta::relational::functions::pureToSqlQuery::mergeOld
+    meta::relational::tests::functions::pureToSqlQuery::testMergeOldAliasToNewAlias

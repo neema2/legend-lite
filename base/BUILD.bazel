@@ -13,7 +13,7 @@ legend_java_library(
     srcs = glob(["src/main/java/com/legend/base/*.java"]),
     # //arrow_ipc (2026-10-29, the result boundary program's track A): the Arrow IPC framer, on java.base and these
     # annotations alone
-    visibility = ["//arrow_ipc:__pkg__", "//core:__pkg__", "//depot-server:__pkg__", "//json:__pkg__", "//sdlc-server:__pkg__", "//spec:__pkg__", "//warehouse:__pkg__"],
+    visibility = ["//arrow_ipc:__pkg__", "//compatibility/test-harness:__pkg__", "//compatibility/test-runner:__pkg__", "//core:__pkg__", "//depot-server:__pkg__", "//json:__pkg__", "//sdlc-server:__pkg__", "//spec:__pkg__", "//test-runner:__pkg__", "//warehouse:__pkg__"],
 )
 
 guards_package()

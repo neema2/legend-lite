@@ -72,11 +72,18 @@ import java.util.Set;
  * helper of the base named in its arm, or a {@link DialectCapability} wall. A wall is honest; a guessed spelling
  * is a silent wrong answer.
  */
-public final class BigQuery extends AnsiSqlRenderer {
+// not final: the compatibility edge's dialect of the same database (com.legend.edge.PureText) subclasses it, overriding
+// @SpellingArm methods alone (EdgeSpellingHookTest; phase D's D1.0, 2026-11-12; noted 2026-11-15, the D part 1 audit)
+public class BigQuery extends AnsiSqlRenderer {
+
+    @Override
+    protected String product() {
+        return "BigQuery";
+    }
 
     /** {@inheritDoc} -- BigQuery: half its 1,024K-character query limit. */
     @Override
-    public int fusedStatementBudget() {
+    public int statementCharacterBudget() {
         return 500_000;
     }
 
@@ -105,16 +112,15 @@ public final class BigQuery extends AnsiSqlRenderer {
     // Session and structure
     // ==================================================================
 
-    /** The engine's H2 text is refused here: BigQuery has no translation of it (decision D2: raw text runs on the
-     *  database its connection declares; only the engine's H2 text is translated, for H2, DuckDB and Postgres). */
-    @Override
-    public String fromEngineText(String statement) {
-        throw new DialectCapability("the engine's H2 text reached BigQuery, which has no translation of it");
-    }
-
     /** {@inheritDoc} 6: its {@code DATETIME} keeps microseconds (a literal of nine digits is refused, measured) (S181, A7, 2026-11-10). */
     @Override
     protected int literalFractionDigits() {
+        return 6;
+    }
+
+    /** {@inheritDoc} 6: its DATETIME keeps microseconds (ruling 7, 2026-12-05). */
+    @Override
+    public int finestTimestampDigits() {
         return 6;
     }
 
@@ -203,29 +209,6 @@ public final class BigQuery extends AnsiSqlRenderer {
         return false;
     }
 
-    /** The portable carrier strategies, a fold that reads nothing of its row as a top-level recursive expression (WITH
-     *  RECURSIVE is top-level only, measured), the substring start clamp (BigQuery reads a start of 0 as 1), averages
-     *  delivered as DOUBLE (an average of a NUMERIC or BIGNUMERIC is one), and a constant GROUP BY or ORDER BY key as a
-     *  typed expression (BigQuery reads an integer one as a position), and a large repeated subexpression written once
-     *  (a statement is capped at 1,024K characters: a float's text canon read a dozen times, nested, wrote 2.9M, measured;
-     *  the binding's one-row derived table under a scalar subquery correlates here, measured). QUALIFY and
-     *  PERCENTILE_* OVER are native; no root numeric cast: a parameterized type cannot be cast to, and the driver
-     *  reports no NUMERIC scale. */
-    /** A Float's literal spelling over the double's text bound once (its text is an expression here: a five-element
-     *  mixed list's sort was 436 KB, measured 2026-10-11). */
-    @Override
-    protected boolean bindsFloatText() {
-        return true;
-    }
-
-    /** A Float's print forms over the value and its text bound once: the portable spellings read the text nine times
-     *  (Pure's) and over a thousand (legend-engine's), each read this dialect's text of a double, its own subquery (the
-     *  served statement for {@code 1.5 + 2.25} was 321 KB, measured 2026-10-22). */
-    @Override
-    protected boolean bindsFloatPrint() {
-        return true;
-    }
-
     @Override
     protected List<com.legend.sql.SqlRewriter> passes() {
         return List.of(new CarrierStrategies(CAPS), new FoldsAsRecursiveCtes(),
@@ -285,6 +268,12 @@ public final class BigQuery extends AnsiSqlRenderer {
                 nl(writer, depth);
             }
             SqlQuery b = u.branches().get(i);
+            if (depth != 0 && b instanceof SqlSelect branch && branch.projections().size() == u.outputs().size()) {
+                // below the root a branch's NULL-shaped value is declared as its union's column (the branches share
+                // it; a branch's own label may differ from the union's: the landing re-audit of C2), which ownNulls
+                // then types -- or leaves, a number's or JSON's
+                b = unionDeclared(branch, u.outputs());
+            }
             boolean wrap = !(b instanceof SqlSelect s) || !s.orderBy().isEmpty() || s.limit() != null
                     || s.offset() != null;
             if (wrap) {
@@ -357,7 +346,7 @@ public final class BigQuery extends AnsiSqlRenderer {
         s = modesCounted(s, counts);
         Map<String, Map<String, SqlExpr>> scope = new LinkedHashMap<>();
         lateralsOf(s.from(), scope);
-        SqlSelect spelled = rootNulls(scope.isEmpty() ? s : starsSpelled(s), depth);
+        SqlSelect spelled = labeledNulls(scope.isEmpty() ? s : starsSpelled(s), depth);
         laterals.push(scope);
         modeCounts.push(counts);
         try {
@@ -460,7 +449,7 @@ public final class BigQuery extends AnsiSqlRenderer {
      *  casts to JSON and to text this dialect writes {@code TO_JSON_STRING(TO_JSON(key))}. */
     private static SqlExpr partitionKey(SqlExpr key) {
         return typeOf(key) == SqlType.Scalar.DOUBLE
-                ? new SqlExpr.Cast(new SqlExpr.Cast(key, SqlType.Scalar.JSON), SqlType.Scalar.VARCHAR) : key;
+                ? new SqlExpr.Cast(new SqlExpr.Cast(key, SqlType.Scalar.JSON, SqlExpr.Reason.DIALECT), SqlType.Scalar.VARCHAR, SqlExpr.Reason.DIALECT) : key;
     }
 
     /** A mode where it is written: the value of its most counted row, the least value on a tie, NULLs ignored --
@@ -485,21 +474,73 @@ public final class BigQuery extends AnsiSqlRenderer {
                 .expr(v, 0).append(" LIMIT 1)[SAFE_OFFSET(0)]");
     }
 
-    /** At the root, a value NULL by its shape ({@link #nullValued}) is its label's NULL (a bare NULL is an INT64 here,
-     *  and {@code UNNEST(NULL)} is refused, measured). */
-    private SqlSelect rootNulls(SqlSelect s, int depth) {
+    /** A value NULL by its shape ({@link #nullValued}) as a NULL of its column's type (a bare NULL is an INT64 here, and
+     *  {@code UNNEST(NULL)} is refused, measured): at depth 0 the statement's labels; below it its own projection's
+     *  declared type ({@link #ownNulls}; a union's branch below the root is its union's column, typed in
+     *  {@link #query}). */
+    private SqlSelect labeledNulls(SqlSelect s, int depth) {
+        if (depth != 0) {
+            return ownNulls(s);
+        }
         List<com.legend.sql.OutputCol> labels = roots.peek();
-        if (depth != 0 || labels == null || labels.size() != s.projections().size()
-                || s.projections().stream().noneMatch(p -> nullValued(p.expr()))) {
+        if (labels == null || labels.size() != s.projections().size()) {
+            return s;
+        }
+        return nullsAs(s, i -> labels.get(i).type());
+    }
+
+    /**
+     * Below the root, a value NULL by its shape is the NULL of its own projection's declared type (2026-12-10, the
+     * heavy-failures program's C2: PCT's {@code coalesce*_AllEmpty} on BigQuery, the host side batch's
+     * {@code COALESCE(NULL, NULL)} under a VARCHAR label, an INT64 column beside the other side's STRING slot in the
+     * batch's UNION ALL: "Column 4 in UNION ALL has incompatible types: STRING, INT64", measured). A CTE's body and a
+     * derived table alike: its column then has the type the plan declares, which every reader of it shares. Left as
+     * written: a projection with no declared type, a numeric one and a JSON one ({@link #nullAs}).
+     */
+    private SqlSelect ownNulls(SqlSelect s) {
+        return nullsAs(s, i -> {
+            com.legend.sql.OutputCol out = s.projections().get(i).out();
+            return out == null ? null : nullAs(out.type());
+        });
+    }
+
+    /** The type a NULL-shaped value below the root is cast to, or null to leave it as written: a numeric type is left
+     *  (an INT64 NULL already coerces to every number, and a cast to FLOAT64 would turn a BIGNUMERIC column binary: the
+     *  landing audit of C2), and a JSON one (its cast is TO_JSON, whose NULL is JSON null, another value). */
+    private static @com.legend.base.Nullable SqlType nullAs(SqlType t) {
+        return t == SqlType.Scalar.JSON || numeric(t) ? null : t;
+    }
+
+    /** {@code branch} with each NULL-shaped projection declared as its union's column {@code outs}. */
+    private static SqlSelect unionDeclared(SqlSelect branch, List<com.legend.sql.OutputCol> outs) {
+        if (branch.projections().stream().noneMatch(p -> nullValued(p.expr()))) {
+            return branch;
+        }
+        List<SqlSelect.Projection> ps = new ArrayList<>();
+        for (int k = 0; k < branch.projections().size(); k++) {
+            SqlSelect.Projection p = branch.projections().get(k);
+            ps.add(nullValued(p.expr()) ? new SqlSelect.Projection(p.expr(), p.alias(), outs.get(k)) : p);
+        }
+        return branch.withProjections(ps);
+    }
+
+    private static boolean numeric(SqlType t) {
+        return t instanceof SqlType.Decimal || t == SqlType.Scalar.INTEGER || t == SqlType.Scalar.BIGINT
+                || t == SqlType.Scalar.HUGEINT || t == SqlType.Scalar.DOUBLE;
+    }
+
+    /** {@code s} with each projection NULL by its shape written as {@code CAST(NULL AS <type i>)}, where a type is
+     *  given for its place (null: as written). */
+    private SqlSelect nullsAs(SqlSelect s, java.util.function.IntFunction<@com.legend.base.Nullable SqlType> typeAt) {
+        if (s.projections().stream().noneMatch(p -> nullValued(p.expr()))) {
             return s;
         }
         List<SqlSelect.Projection> ps = new ArrayList<>();
         for (int i = 0; i < s.projections().size(); i++) {
             SqlSelect.Projection p = s.projections().get(i);
-            ps.add(nullValued(p.expr())
-                    ? new SqlSelect.Projection(new SqlExpr.Cast(new SqlExpr.NullLit(), labels.get(i).type()), p.alias(),
-                            p.out())
-                    : p);
+            SqlType t = nullValued(p.expr()) ? typeAt.apply(i) : null;
+            ps.add(t == null ? p : new SqlSelect.Projection(new SqlExpr.Cast(new SqlExpr.NullLit(), t,
+                    SqlExpr.Reason.DIALECT), p.alias(), p.out()));
         }
         return new SqlSelect(ps, s.distinct(), s.from(), s.where(), s.groupBy(), s.having(), s.qualify(), s.orderBy(),
                 s.limit(), s.offset(), s.outputs());
@@ -752,17 +793,53 @@ public final class BigQuery extends AnsiSqlRenderer {
     }
 
     /** A naive date-time is a DATETIME; it holds microseconds (a literal with nine digits is refused, measured), and
-     *  a literal of a finer digit is refused at planning ({@link #literalFractionDigits}; S181, A7). */
+     *  a literal of a finer digit is refused at planning ({@link #literalFractionDigits}; S181, A7). A year BigQuery
+     *  does not hold is refused at planning ({@link #heldYear}, S340). */
     @Override
     protected String timestampLit(String iso) {
+        heldYear(iso, "date-time");
         return "DATETIME '" + iso.replace('T', ' ') + "'";
+    }
+
+    /** A date literal, its year held by BigQuery or refused at planning ({@link #heldYear}, S340). */
+    @Override
+    protected String dateLit(String iso) {
+        heldYear(iso, "date");
+        return super.dateLit(iso);
+    }
+
+    /**
+     * BigQuery holds a DATE and a DATETIME from 0001-01-01 to 9999-12-31. A literal outside that range is refused at
+     * planning, by name (S340, ruled by the user 2026-11-15, DE6 (a); the BC probe on the BigQuery lane, 2026-11-13, measured the
+     * database refusing {@code date(-43, 3, 15)} with the driver's bare "BigQueryException during runQuery"). Only a
+     * LITERAL is known here: a date COMPUTED in SQL outside the range stays the database's own raise.
+     */
+    private static void heldYear(String iso, String what) {
+        int end = iso.indexOf('-', 1);
+        long year = Long.parseLong(iso.substring(0, end < 0 ? iso.length() : end));
+        if (year < 1 || year > 9999) {
+            throw new DialectCapability("the " + what + " " + iso + " is outside BigQuery's range: it holds dates from"
+                    + " 0001-01-01 to 9999-12-31 (S340)");
+        }
     }
 
     /** NUMERIC CHARTER Rule 1: a Float literal is typed exact-decimal by the database -- {@code 1.5} alone is a
      *  FLOAT64 here, so it is spelled {@code BIGNUMERIC '1.5'} ({@code 0.1 + 0.2} is 0.3, measured); a magnitude
      *  BIGNUMERIC cannot hold, and NaN and the infinities, are FLOAT64. */
     @Override
-    protected String floatLiteral(double v) {
+    public com.legend.sql.SqlExpr.FloatLit.Kind floatLiteralKind() {
+        // S20's DOUBLE literal waits on this lane's measurement (an F-row of the edge program, 2026-11-17): the DECIMAL
+        // of its digits, written below
+        return com.legend.sql.SqlExpr.FloatLit.Kind.DECIMAL;
+    }
+
+    @Override
+    protected String decimalFloatLiteral(double v) {
+        // a negative zero keeps its sign, cast from its text (the orchestrator's round 56, 2026-11-15: the digits'
+        // BigDecimal has no -0, so -0.0 was written 0.0)
+        if (v == 0.0 && Double.doubleToRawLongBits(v) != 0L) {
+            return "CAST('-0' AS FLOAT64)";
+        }
         if (Double.isNaN(v)) {
             return "CAST('nan' AS FLOAT64)";
         }
@@ -893,7 +970,7 @@ public final class BigQuery extends AnsiSqlRenderer {
             String type = bqType(p.out().type());
             boolean datetime = type.equals("DATETIME");
             writer.append(datetime ? "CAST(IF(TRUE, " : "IF(TRUE, ");
-            raiseEnvelope(writer, call.args(), "ERROR");
+            raiseEnvelope(writer, raised(call).args(), "ERROR");
             return writer.append(datetime ? ", CAST(NULL AS STRING)) AS DATETIME)" : ", CAST(NULL AS " + type + "))");
         }
         return super.projectionValue(writer, p);
@@ -920,7 +997,7 @@ public final class BigQuery extends AnsiSqlRenderer {
             case SqlExpr.ArrayLit a -> arrayLiteral(writer, a);
             // DuckDB's list(v ORDER BY k): ascending, NULLs last
             case SqlExpr.OrderedListAgg ola -> writer.append("ARRAY_AGG(").expr(ola.value(), 0).append(" ORDER BY ")
-                    .piece(orderKey(w -> w.expr(ola.orderBy(), 0), true, false)).append(")");
+                    .piece(listOrderKey(ola.orderBy())).append(")");
             case SqlExpr.Membership m when m.collection() instanceof SqlExpr.PlanParam p -> throw listParameter(p);
             case SqlExpr.Quantified q -> writer.piece(quantified(q));
             case SqlExpr.Column c when explodedColumn(c) != null ->
@@ -945,7 +1022,7 @@ public final class BigQuery extends AnsiSqlRenderer {
             return super.caseExpr(writer, c);
         }
         java.util.function.Function<SqlExpr, SqlExpr> asText = b -> textual(b) || b instanceof SqlExpr.NullLit ? b
-                : new SqlExpr.Cast(b, SqlType.Scalar.VARCHAR);
+                : new SqlExpr.Cast(b, SqlType.Scalar.VARCHAR, SqlExpr.Reason.DIALECT);
         writer.append("CASE");
         for (SqlExpr.Case.When w : c.whens()) {
             writer.append(" WHEN ").expr(w.condition(), 0).append(" THEN ").expr(asText.apply(w.then()), 0);
@@ -1012,6 +1089,17 @@ public final class BigQuery extends AnsiSqlRenderer {
     /** A lambda parameter (or an unnest's element or offset) as its references spell it. */
     private String param(String name) {
         return columnRef(SqlExpr.Column.derived(null, name));
+    }
+
+    /** A list's elements with their places ({@link SqlSource.ListElements}): {@code (SELECT element, __o + 1 AS
+     *  ordinal FROM UNNEST(xs) AS element WITH OFFSET AS __o) AS alias}, its place 1-based (BigQuery's offset is
+     *  0-based; 2026-12-10, C3). */
+    @Override
+    protected SqlWriter listElementsSource(SqlWriter writer, SqlSource.ListElements le) {
+        String e = le.element().name();
+        return writer.append("(SELECT ").append(param(e)).append(", ").append(param("__o")).append(" + 1 AS ")
+                .append(aliasIdent(le.ordinal().name())).append(" FROM ").piece(elements(le.list(), e, "__o"))
+                .append(") AS ").append(aliasIdent(le.alias()));
     }
 
     /** {@code UNNEST(xs) AS e WITH OFFSET AS o}: each element bound to {@code e}, its 0-based offset to {@code o}
@@ -1091,7 +1179,7 @@ public final class BigQuery extends AnsiSqlRenderer {
             if (typeOf(body) == null) {
                 throw new DialectCapability("a lambda of no known type over the empty list reached BigQuery");
             }
-            return new SqlExpr.Cast(new SqlExpr.NullLit(), java.util.Objects.requireNonNull(typeOf(body)));
+            return new SqlExpr.Cast(new SqlExpr.NullLit(), java.util.Objects.requireNonNull(typeOf(body)), SqlExpr.Reason.DIALECT);
         }
         if (listElement(xs) == SqlType.Scalar.JSON) {
             body = substitute(body, l.params().get(0), SqlExpr.Column.of(null, l.params().get(0),
@@ -1351,6 +1439,14 @@ public final class BigQuery extends AnsiSqlRenderer {
 
     @Override
     protected SqlWriter variantAwareCast(SqlWriter writer, SqlExpr.Cast c) {
+        // parseFloat: legend-pure's grammar, lite's TEXT_NOT_FLOAT by name, never the cast's own error (Phase 8)
+        if (isParseFloat(c)) {
+            SqlExpr x = c.value();
+            return guardedParseFloat(writer, x, w -> w.append("REGEXP_CONTAINS(").expr(x, 0)
+                            .append(", " + stringLit(FLOAT_GRAMMAR) + ")"),
+                    w -> w.append("CAST(TRIM(REGEXP_REPLACE(").expr(x, 0)
+                            .append(", " + stringLit("[fF][[:space:]]*$") + ", '')) AS FLOAT64)"));
+        }
         SqlType target = c.target();
         SqlExpr v = c.value();
         if (target == SqlType.Scalar.TEMPORAL_TEXT || target == SqlType.Scalar.DECIMAL_TEXT) {
@@ -1464,7 +1560,7 @@ public final class BigQuery extends AnsiSqlRenderer {
      * rounded to the even digit, as Java breaks one (-754686444319231.25 is -754686444319231.2; ROUND's own half away
      * from zero wrote .3 for six of 1,171 plain-range doubles, measured on the lane against 441f207a). Elsewhere
      * the text is the cast's, which reads back as the value. The value is bound once, in a one-row derived table under a
-     * scalar subquery (the form the Float canon's binding takes here, {@link #bindsFloatText}).
+     * scalar subquery (the form the Float canon's binding took here until SqlFn.FLOAT_CANON's deletion, 2026-11-16).
      */
     private SqlWriter.Piece floatText(SqlWriter.Piece x) {
         String v = param("__fv");
@@ -1515,10 +1611,29 @@ public final class BigQuery extends AnsiSqlRenderer {
     // Scalar functions -- every SqlFn decided here
     // ==================================================================
 
+    /** {@code PARSE_INT}: legend-pure's parseInteger, lite's TEXT_NOT_INTEGER by name, never the cast's own error
+     *  (Phase 8). Out of {@link #call} 2026-11-17 for its line limit (CodeShapeGuardrailTest), the SQL unchanged. */
+    private SqlWriter parseInt(SqlWriter writer, SqlExpr x) {
+        return guardedParseInt(writer, x,
+                w -> w.append("REGEXP_CONTAINS(").expr(x, 0).append(", " + stringLit("^[+-]?[0-9]+$") + ")"),
+                w -> w.append("CAST(").expr(x, 0).append(" AS INT64)"));
+    }
+
+    /** {@code TIMEZONE} (zone, t): an instant to the zone's time, a naive t read in the zone. Out of {@link #call}
+     *  2026-11-17 for its line limit, the SQL unchanged. */
+    private SqlWriter timezone(SqlWriter writer, List<SqlExpr> a) {
+        return isInstant(a.get(1))
+                ? writer.append("DATETIME(").expr(a.get(1), 0).append(", ").expr(a.get(0), 0).append(")")
+                : writer.append("TIMESTAMP(CAST(").expr(a.get(1), 0).append(" AS DATETIME), ").expr(a.get(0), 0)
+                        .append(")");
+    }
+
     @Override
     protected SqlWriter call(SqlWriter writer, SqlExpr.Call c, int parentPrec) {
         List<SqlExpr> a = c.args();
         return switch (c.fn()) {
+            // census J20 (2026-11-18): the one numeric rule, this dialect's full match (AnsiSqlRenderer.isNumeric)
+            case IS_NUMERIC -> isNumeric(writer, c.args().get(0), parentPrec);
             // ---- each function as this dialect spells it, by name (the dialect program's Phase 1, D1, 2026-10-13:
             // an exhaustive switch; a spelling several databases share is a named helper of the base)
             // the ANSI operators
@@ -1528,8 +1643,7 @@ public final class BigQuery extends AnsiSqlRenderer {
             case NOT -> notPrefix(writer, c.args(), parentPrec);
             case IS_NULL -> isNullTest(writer, c.args());
             case IS_NOT_NULL -> isNotNullTest(writer, c.args());
-            case IS_DISTINCT_FROM, NULL_SAFE_NOT_EQUAL -> nullSafeArm(writer, c, false);
-            case NULL_SAFE_EQUAL -> nullSafeArm(writer, c, true);
+            case IS_DISTINCT_FROM, NULL_SAFE_NOT_EQUAL, NULL_SAFE_EQUAL, SAME_IN_ORDER, SAME_IN_ANY_ORDER -> nullSafeArm(writer, c);
             case XOR -> xorAsAndOr(writer, c.args(), parentPrec);
             case LPAD -> padWithSpace(writer, "lpad", c.args());
             case RPAD -> padWithSpace(writer, "rpad", c.args());
@@ -1540,8 +1654,10 @@ public final class BigQuery extends AnsiSqlRenderer {
                     + " code points) reached BigQuery, whose binary collation is not measured");
             case DATE_TRUNC_DAY -> castAs(writer, c.args().get(0), "DATE");
             case ERROR -> raiseEnvelope(writer, c.args(), "ERROR");
-            case FLOAT_CANON -> floatCanonByText(writer, c.args(), parentPrec);
-            case FLOAT_PRINT -> floatPrintByText(writer, c, parentPrec);
+            case FLOAT_TO_TEXT -> floatToText(writer, c.args().get(0));
+            case FLOAT_FULL_TEXT -> castAs(writer, c.args().get(0), "STRING");   // its own cast: SqlFn's javadoc
+            case DATETIME_TO_TEXT, DATETIME_CANON_TEXT, CELL_TEXT ->
+                    throw expandedFirst(c);
             // the hooks: this dialect's own (or the base's refusal)
             case HASH -> hashSigned(writer, c.args());
             case ROUND -> roundHalfEven(writer, c.args());
@@ -1557,8 +1673,8 @@ public final class BigQuery extends AnsiSqlRenderer {
             case VARIANT_ELEMENTS -> variantElements(writer, c.args());
             // this database's plain spellings: name(args)
             case ABS -> writer.function("ABS", c.args());
-            case ACOS -> writer.function("ACOS", c.args());
-            case ASIN -> writer.function("ASIN", c.args());
+            case ACOS, ACOS_IN_DOMAIN -> writer.function("ACOS", c.args());
+            case ASIN, ASIN_IN_DOMAIN -> writer.function("ASIN", c.args());
             case ATAN -> writer.function("ATAN", c.args());
             case ATAN2 -> writer.function("ATAN2", c.args());
             case CBRT -> writer.function("CBRT", c.args());
@@ -1586,9 +1702,8 @@ public final class BigQuery extends AnsiSqlRenderer {
             case REVERSE_STRING -> writer.function("REVERSE", c.args());
             case REPEAT_STR -> writer.function("REPEAT", c.args());
             case LEVENSHTEIN -> writer.function("EDIT_DISTANCE", c.args());
-            case FLOOR_RAW -> writer.function("FLOOR", c.args());
             case MATCHES -> writer.function("REGEXP_CONTAINS", c.args());
-            case SUBSTRING -> writer.function("SUBSTR", c.args());
+            case SUBSTRING, SUBSTRING_AS_GIVEN -> writer.function("SUBSTR", c.args());
             case LIST_REVERSE -> writer.function("ARRAY_REVERSE", c.args());
             case LIST_LENGTH -> writer.function("ARRAY_LENGTH", c.args());
             case IN -> in(writer, c, parentPrec);
@@ -1609,7 +1724,7 @@ public final class BigQuery extends AnsiSqlRenderer {
             case SIGN -> writer.append("CAST(SIGN(").expr(a.get(0), 0).append(") AS INT64)");
             // Pure's divide-with-scale is HALF_UP: ROUND rounds half away from zero, a Float through BIGNUMERIC (its
             // shortest decimal, as DuckDB rounds 2.675 to 2.68, measured)
-            case ROUND_HALF_UP -> roundHalfUp(writer, a);
+            case ROUND_HALF_UP, ROUND_RAW, DECIMAL_RAW -> rounds(writer, c);
             // a Float, as DuckDB's answers: each has a NUMERIC overload here that a BIGNUMERIC literal would pick
             case SQRT -> writer.append("SQRT(CAST(").expr(a.get(0), 0).append(" AS FLOAT64))");
             case EXP -> writer.append("EXP(CAST(").expr(a.get(0), 0).append(" AS FLOAT64))");
@@ -1622,7 +1737,8 @@ public final class BigQuery extends AnsiSqlRenderer {
             case DEGREES -> writer.append("(CAST(").expr(a.get(0), 0).append(" AS FLOAT64) * (180 / ACOS(-1)))");
             case RADIANS -> writer.append("(CAST(").expr(a.get(0), 0).append(" AS FLOAT64) * (ACOS(-1) / 180))");
             case BIT_NOT -> writer.append("(~ CAST(").expr(a.get(0), 0).append(" AS INT64))");
-            case PARSE_INT -> writer.append("CAST(").expr(a.get(0), 0).append(" AS INT64)");
+            // legend-pure's parseInteger, lite's TEXT_NOT_INTEGER by name, never the cast's own error (Phase 8)
+            case PARSE_INT, CAST_INT, CAST_FLOAT -> parses(writer, c, parentPrec);
             case DECIMAL_TO_TEXT -> writer.expr(varcharCast(c.args().get(0)), parentPrec);
             case BOOL_TO_TEXT -> writer.append("CAST(").expr(a.get(0), 0).append(" AS STRING)");
             // NULL-skipping, as DuckDB's (BigQuery's are NULL for any NULL argument, measured): each argument stands
@@ -1636,6 +1752,9 @@ public final class BigQuery extends AnsiSqlRenderer {
                     (w, x) -> w.append("IFNULL(").piece(asText(x)).append(", '')")).append(")");
             case CONCAT_JOIN -> writer.append("CONCAT(").join(a, ", ",
                     (w, x) -> w.append("IFNULL(").piece(asText(x)).append(", '')")).append(")");
+            // a row's cells joined (Phase 3): no CONCAT_WS here; ARRAY_TO_STRING omits a NULL element
+            case CONCAT_WS -> writer.append("ARRAY_TO_STRING([").list(a.subList(1, a.size())).append("], ")
+                    .expr(a.get(0), 0).append(")");
             case LENGTH -> writer.append("LENGTH(").piece(asText(a.get(0))).append(")");
             // a negative count is all but that many (DuckDB's, measured); BigQuery's LEFT/RIGHT raise on it
             case LEFT, RIGHT -> writer.piece(leftRight(c.fn(), a));
@@ -1683,10 +1802,7 @@ public final class BigQuery extends AnsiSqlRenderer {
             // DuckDB's timezone(zone, t): a naive t read in the zone (its instant); an instant to the zone's time
             // (an operand is an instant by its type, or as a timezone() of a naive one: format's zone shift is
             // timezone(zone, timezone('UTC', t)), whose inner call is typed naive but renders a TIMESTAMP)
-            case TIMEZONE -> isInstant(a.get(1))
-                    ? writer.append("DATETIME(").expr(a.get(1), 0).append(", ").expr(a.get(0), 0).append(")")
-                    : writer.append("TIMESTAMP(CAST(").expr(a.get(1), 0).append(" AS DATETIME), ").expr(a.get(0), 0)
-                            .append(")");
+            case TIMEZONE -> timezone(writer, a);
             // DuckDB's epoch(ts) is DOUBLE seconds; epoch_ms truncates toward zero (measured), as DIV does
             case EPOCH_SECONDS -> writer.append("(CAST(UNIX_MICROS(").piece(instant(a.get(0)))
                     .append(") AS FLOAT64) / 1000000)");
@@ -1826,13 +1942,19 @@ public final class BigQuery extends AnsiSqlRenderer {
     }
 
     /** The null-safe arms of {@link #call}: a NULL composite's JSON text is 'null', no composite value's is. */
-    private SqlWriter nullSafeArm(SqlWriter writer, SqlExpr.Call c, boolean equal) {
+    private SqlWriter nullSafeArm(SqlWriter writer, SqlExpr.Call c) {
         List<SqlExpr> a = c.args();
+        if (c.fn() == SqlFn.SAME_IN_ORDER || c.fn() == SqlFn.SAME_IN_ANY_ORDER) {
+            // (its two-value form is this database's own = of the two values, written by the equality's arm; read
+            // here as a null-safe comparison it was written as "not equal": the review of step 6B's slice 1, B1)
+            return nullSafe(writer, c);
+        }
+        boolean equal = c.fn() == SqlFn.NULL_SAFE_EQUAL;
         if (a.size() == 2 && (composite(a.get(0)) || composite(a.get(1)))) {
             return writer.append("(TO_JSON_STRING(").expr(a.get(0), 0).append(equal ? ") = " : ") <> ")
                     .append("TO_JSON_STRING(").expr(a.get(1), 0).append("))");
         }
-        return equal ? notDistinctFrom(writer, a) : distinctFrom(writer, a);
+        return nullSafe(writer, c);
     }
 
     /** The {@code IN} arm of {@link #call}. */
@@ -1951,7 +2073,7 @@ public final class BigQuery extends AnsiSqlRenderer {
                 continue;
             }
             if (conversion == 's' && arg < args.size()) {
-                args.set(arg, new SqlExpr.Cast(args.get(arg), SqlType.Scalar.VARCHAR));
+                args.set(arg, new SqlExpr.Cast(args.get(arg), SqlType.Scalar.VARCHAR, SqlExpr.Reason.DIALECT));
             }
             arg++;
         }
@@ -1959,6 +2081,18 @@ public final class BigQuery extends AnsiSqlRenderer {
     }
 
     // ---- call arms too long to stay inline (CodeShapeGuardrailTest: call under 250 lines)
+
+    /** The {@code PARSE_INT}, {@code CAST_INT} and {@code CAST_FLOAT} arm of {@link #call}: the checked parse, or the
+     *  database's own cast of a text as given. */
+    private SqlWriter parses(SqlWriter writer, SqlExpr.Call c, int parentPrec) {
+        return c.fn() == SqlFn.PARSE_INT ? parseInt(writer, c.args().get(0)) : rawCast(writer, c, parentPrec);
+    }
+
+    /** The {@code ROUND_HALF_UP}, {@code ROUND_RAW} and {@code DECIMAL_RAW} arm of {@link #call}: Pure's HALF_UP
+     *  rounding, or the database's own function as given (legend-engine's functions of the database; the base's {@code asGiven}). */
+    private SqlWriter rounds(SqlWriter writer, SqlExpr.Call c) {
+        return c.fn() == SqlFn.ROUND_HALF_UP ? roundHalfUp(writer, c.args()) : asGiven(writer, c, "ROUND", null);
+    }
 
     /** DuckDB's round: a decimal half away from zero; a double by DuckDB's own algorithm, {@code round(x * 10^n) /
      *  10^n} in double (31.415's double is 31.41499..., which an exact ROUND takes to 31.41 and DuckDB to 31.42,
@@ -2295,8 +2429,8 @@ public final class BigQuery extends AnsiSqlRenderer {
                                 + " WITH OFFSET AS " + o + " ORDER BY " + o + ")");
                 yield writer.append("(CASE WHEN ").expr(ks, 4).append(" IS NULL OR ").expr(vs, 4)
                         .append(" IS NULL THEN NULL WHEN ARRAY_LENGTH(").expr(ks, 0).append(") <> ARRAY_LENGTH(")
-                        .expr(vs, 0).append(") THEN ERROR('The map key list does not align with the map value list.')"
-                                + " ELSE ").piece(keysChecked(ks, e, e, zipped)).append(" END)");
+                        .expr(vs, 0).append(") THEN ").piece(mapRaise(com.legend.sql.RaiseKind.MAP_KEYS_MISALIGNED))
+                        .append(" ELSE ").piece(keysChecked(ks, e, e, zipped)).append(" END)");
             }
             // the entries of every map, each key at its first place (map, then offset) with the last map's value
             // (wrapped in a struct: a NULL value is an entry, and an array holds no NULL)
@@ -2328,11 +2462,20 @@ public final class BigQuery extends AnsiSqlRenderer {
 
     /** {@code then} when the keys {@code k} (read off each element {@code e} of {@code xs}) are each non-NULL and
      *  distinct; DuckDB's error otherwise. */
-    private static SqlWriter.Piece keysChecked(SqlExpr xs, String e, String k, SqlWriter.Piece then) {
+    private SqlWriter.Piece keysChecked(SqlExpr xs, String e, String k, SqlWriter.Piece then) {
         return w -> w.append("(CASE WHEN (SELECT COUNTIF(" + k + " IS NULL) FROM UNNEST(").expr(xs, 0)
-                .append(") AS " + e + ") > 0 THEN ERROR('Map keys can not be NULL.') WHEN (SELECT COUNT(DISTINCT " + k
+                .append(") AS " + e + ") > 0 THEN ").piece(mapRaise(com.legend.sql.RaiseKind.MAP_KEY_NULL))
+                .append(" WHEN (SELECT COUNT(DISTINCT " + k
                         + ") FROM UNNEST(").expr(xs, 0).append(") AS " + e + ") < ARRAY_LENGTH(").expr(xs, 0)
-                .append(") THEN ERROR('Map keys must be unique.') ELSE ").piece(then).append(" END)");
+                .append(") THEN ").piece(mapRaise(com.legend.sql.RaiseKind.MAP_KEYS_NOT_UNIQUE)).append(" ELSE ")
+                .piece(then).append(" END)");
+    }
+
+    /** A map's raise of {@code kind}, inside the platform's envelope (phase D's D1.1; until then these three raised a
+     *  bare ERROR('...') outside it, which exec could not tell for a raise: the brief's defect). */
+    private SqlWriter.Piece mapRaise(com.legend.sql.RaiseKind kind) {
+        // a map construction's raise, its kind alone (the D part 1 audit's S4, 2026-11-15; its where went with BE's item 2)
+        return w -> raiseEnvelope(w, raiseArgs(new SqlExpr.RaiseText(kind, List.of())), "ERROR");
     }
 
     /** A map cast to another map's key and value types, entry by entry; the empty map {@code MAP_EMPTY} typed. */
@@ -2689,6 +2832,18 @@ public final class BigQuery extends AnsiSqlRenderer {
     private static SqlWriter.Piece orderKey(SqlWriter.Piece key, boolean ascending, boolean nullsFirst) {
         return w -> w.append("(").piece(key).append(") IS NULL").append(nullsFirst ? " DESC, " : " ASC, ").piece(key)
                 .append(ascending ? " ASC" : " DESC");
+    }
+
+    /** An ordered list's key, ascending, NULLs last. BigQuery orders no STRUCT ("ORDER BY does not support expressions
+     *  of type STRUCT", measured on the account, 2026-11-26: a mixed list's sort, whose key is the rank across kinds),
+     *  so a struct key is written as its fields in order, each with its NULLs last: the order a database that
+     *  compares structs gives, field by field (the edition program's step 6, slice 6.2). */
+    private SqlWriter.Piece listOrderKey(SqlExpr key) {
+        if (!(typeOf(key) instanceof SqlType.Struct struct)) {
+            return orderKey(w -> w.expr(key, 0), true, false);
+        }
+        return w -> w.join(struct.fields(), ", ", (x, f) -> x.piece(orderKey(
+                y -> y.append("(").expr(key, 0).append(").").append(ident(f.name())), true, false)));
     }
 
     /** An aggregate's own order key: its declared null placement, else DuckDB's default (NULLs last). */
@@ -3095,8 +3250,8 @@ public final class BigQuery extends AnsiSqlRenderer {
             }
             case com.legend.sql.SqlDdl.DropTable dt -> "DROP TABLE IF EXISTS " + qualified(dt.schema(), dt.table(), dt.quoting())
                     + ";";
-            case com.legend.sql.SqlDdl.CreateSchema cs -> "CREATE SCHEMA IF NOT EXISTS " + storedName(cs.schema(), cs.quoted())
-                    + ";";
+            case com.legend.sql.SqlDdl.CreateSchema cs -> "CREATE SCHEMA " + (cs.ifNotExists() ? "IF NOT EXISTS " : "")
+                    + storedName(cs.schema(), cs.quoted()) + ";";
             case com.legend.sql.SqlDdl.DropSchema ds -> "DROP SCHEMA IF EXISTS " + storedName(ds.schema(), ds.quoted())
                     + " CASCADE;";
         };
@@ -3125,7 +3280,8 @@ public final class BigQuery extends AnsiSqlRenderer {
                 case BIGINT, SMALLINT, TINYINT, INTEGER -> "INT64";
                 case FLOAT, DOUBLE, REAL -> "FLOAT64";
                 case BIT -> "BOOL";
-                case TIMESTAMP -> "DATETIME";
+                // the finest (ruling 7): its date-time, microseconds
+                case TIMESTAMP, TIMESTAMP_FINEST -> "DATETIME";
                 case DATE -> "DATE";
                 case TIME -> "TIME";
                 case JSON -> "JSON";
@@ -3189,5 +3345,14 @@ public final class BigQuery extends AnsiSqlRenderer {
         }
         return label == SqlType.Scalar.HUGEINT || label == SqlType.Scalar.DOUBLE
                 || label instanceof SqlType.Decimal d && d.scale() <= 38 && d.precision() - d.scale() <= 38;
+    }
+
+    /** {@inheritDoc} {@code FORMAT}'s six decimals, trimmed; its {@code nan} and {@code inf} by Pure's names (the brief's measurement, D_BRIEF §1). */
+    @Override
+    @SpellingArm
+    protected SqlWriter floatToText(SqlWriter writer, SqlExpr x) {
+        writer.append("REPLACE(REPLACE(");
+        trimmedSix(writer, "RTRIM", w -> w.append("FORMAT('%.6f', ").expr(asDouble(x), 0).append(")"));
+        return writer.append(", 'nan', 'NaN'), 'inf', 'Infinity')");
     }
 }

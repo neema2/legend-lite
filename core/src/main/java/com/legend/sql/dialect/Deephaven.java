@@ -58,6 +58,11 @@ public final class Deephaven extends AnsiSqlRenderer {
         super(LEXICON);
     }
 
+    @Override
+    protected String product() {
+        return "Deephaven";
+    }
+
     // ==================================================================
     // Scope: how an expression reads its columns
     // ==================================================================
@@ -131,12 +136,6 @@ public final class Deephaven extends AnsiSqlRenderer {
         return List.of(new CarrierStrategies(CAPS));
     }
 
-    /** {@inheritDoc} The engine's H2 text has no translation into table operations. */
-    @Override
-    public String fromEngineText(String statement) {
-        throw new DialectCapability("the engine's H2 text reached Deephaven, which runs no SQL text");
-    }
-
     // ==================================================================
     // Formulas: an expression's value
     // ==================================================================
@@ -156,7 +155,7 @@ public final class Deephaven extends AnsiSqlRenderer {
             case SqlExpr.Column c -> writer.append(column(c));
             case SqlExpr.StringLit s -> writer.append(stringLiteral(s.value()));
             case SqlExpr.IntLit i -> writer.append(intLiteral(i));
-            case SqlExpr.FloatLit f -> writer.append(doubleLiteral(f.value()));
+            case SqlExpr.FloatLit f -> writer.append(formulaDouble(f.value()));
             case SqlExpr.BoolLit b -> writer.append(b.value() ? "true" : "false");
             case SqlExpr.NullLit n -> writer.append(typedNull(n.type(), "a null"));
             case SqlExpr.DateLit d -> writer.append("parseLocalDate(").append(stringLiteral(d.iso())).append(")");
@@ -204,8 +203,9 @@ public final class Deephaven extends AnsiSqlRenderer {
                     + " shape yet");
             case SqlExpr.CompactList cl -> throw new DialectCapability("a compacted list reached Deephaven: no shape"
                     + " yet");
-            case SqlExpr.DeferredTdsString d -> throw new IllegalStateException("deferred relation-toString reached"
-                    + " the renderer: the execution boundary resolves it first (id " + d.id() + ")");
+            // a raise's message (main's merge, 2026-12-10): its site's token, or a fail's own message, as every
+            // dialect writes it (raiseMessage); the raise around it is this dialect's own (raise)
+            case SqlExpr.RaiseText r -> writer.expr(raiseMessage(r), parentPrec);
             case SqlExpr.Tagged t -> throw new DialectCapability("a mixed selection's winner (a tag and its typed slots:"
                     + " a mixed max, min, greatest, least or mode) reached Deephaven: no shape yet");
             case SqlExpr.TaggedList t -> throw new DialectCapability("a mixed list (a tagged list) reached Deephaven:"
@@ -227,8 +227,6 @@ public final class Deephaven extends AnsiSqlRenderer {
                     + " Deephaven: no shape yet");
             case SqlExpr.Membership m -> throw new DialectCapability("a list membership reached Deephaven: no shape"
                     + " yet");
-            case SqlExpr.TempTableInSplice t -> throw new IllegalStateException("temp-table IN splice '"
-                    + t.tempTableName() + "' reached an executable dialect: plan-text vocabulary only");
             case SqlExpr.StoredRead r -> throw new IllegalStateException("a stored read reached Deephaven, which"
                     + " reads none");
         };
@@ -299,7 +297,9 @@ public final class Deephaven extends AnsiSqlRenderer {
                 ? Long.toString(i.value()) : i.value() + "L";
     }
 
-    static String doubleLiteral(double v) {
+    /** A finite double as the formula language writes it (named apart from the base renderer's {@code doubleLiteral}
+     *  since main's merge, 2026-12-10). */
+    static String formulaDouble(double v) {
         if (Double.isNaN(v) || Double.isInfinite(v)) {
             throw new DialectCapability("a non-finite float literal reached Deephaven: no shape yet");
         }
@@ -876,7 +876,7 @@ public final class Deephaven extends AnsiSqlRenderer {
             case REM -> writer.append("(").expr(a.get(0), 0).append(" % ").expr(a.get(1), 0).append(")");
             // K5: a whole-number quotient cut toward zero, and the platform's runtime error
             case INT_DIVIDE -> intDivide(writer, c);
-            case FLOAT_PRINT -> floatPrint(writer, c);
+            case FLOAT_TO_TEXT -> floatToText(writer, a.get(0));
             case ERROR -> raise(writer, c, c.type(), "a runtime error");
             case SUBSTRING -> substring(writer, c);
             case STRPOS -> strpos(writer, c);
@@ -912,10 +912,15 @@ public final class Deephaven extends AnsiSqlRenderer {
                  LIST_APPEND, LIST_SUM, LIST_MIN, LIST_MAX, LIST_AVG, LIST_MEDIAN, LIST_MODE, LIST_SORT,
                  LIST_SORT_DESC, LIST_TAIL, LIST_INIT, RANGE_FN, LIST_PRODUCT, LIST_REDUCE, LIST_SLICE, REPEAT_VALUE,
                  LIST_BOOL_AND, LIST_BOOL_OR, IS_DISTINCT_FROM, ALL_DISTINCT, NULL_SAFE_EQUAL, NULL_SAFE_NOT_EQUAL,
-                 STRFTIME, STRPTIME, PARSE_DATE, LIST_REVERSE, TYPEOF, ROUND_HALF_UP, FLOOR_RAW, TO_VARIANT,
-                 BOOL_TO_TEXT, FLOAT_CANON, VARIANT_ELEMENTS, VARIANT_GET,
+                 STRFTIME, STRPTIME, PARSE_DATE, LIST_REVERSE, TYPEOF, ROUND_HALF_UP, TO_VARIANT,
+                 BOOL_TO_TEXT, VARIANT_ELEMENTS, VARIANT_GET,
+                 // main's merge (2026-12-10): main's new functions, none shaped for Deephaven yet
+                 CAST_INT, CAST_FLOAT, CONCAT_WS, ACOS_IN_DOMAIN, ASIN_IN_DOMAIN, IS_NUMERIC, SUBSTRING_AS_GIVEN,
+                 SAME_IN_ORDER, SAME_IN_ANY_ORDER, ROUND_RAW, DECIMAL_RAW, FLOAT_FULL_TEXT,
                  JSON_TYPE, JSON_ARRAY_LENGTH, JSON_PRETTY, LIST_AT ->
                     throw new DialectCapability("function " + c.fn() + " reached Deephaven: no shape yet");
+            // the base renderer's first passes expand these before any dialect reads them
+            case DATETIME_TO_TEXT, DATETIME_CANON_TEXT, CELL_TEXT -> throw expandedFirst(c);
             // main's merge (2026-11-14): a text's order by its code points -- Java's compareTo orders UTF-16 code units,
             // which differ past the basic plane, and no Deephaven collation is measured -- and a Decimal's text, of a
             // type no Deephaven column holds (DeephavenBatch's DDL refuses it): each refused by name, as SqlFn asks
@@ -1403,24 +1408,17 @@ public final class Deephaven extends AnsiSqlRenderer {
     // K5: whole-number division, the runtime error, a Float's text
     // ==================================================================
 
-    /** This dialect writes a Float's two texts itself ({@link #floatPrint}): the portable spelling's casts of a double
-     *  to text are none of the formula language's. */
+    /** A Float's text ({@code FLOAT_TO_TEXT}, S311's six decimals as the base renderer's {@code floatToText} states
+     *  it; ported at main's merge, 2026-12-10, from the shortest-digits text main's S311 replaced): the double's own
+     *  BigDecimal rounded to six decimals half to even -- the exact value's rounding, which DuckDB's {@code printf}
+     *  answers on a tie (0.0078125 is 0.007812, measured 2026-12-10) -- its trailing zeros stripped, a whole value
+     *  keeping one ({@code 2.0}), and -0 written {@code 0.0} (a BigDecimal has no negative zero). NaN and the infinities
+     *  are Java's words, which are S311's. A null stays null. BigDecimal's constructors and methods are the formula
+     *  validator's ({@code java.math.BigDecimal *(..)}, Deephaven's defaults; its constructors measured in DH33 on
+     *  42.7); {@code setScale(int, int)} is the overload that names no enum constant ({@code 6} is
+     *  {@code ROUND_HALF_EVEN}). Not yet run on a server since the port: the Deephaven server tests measure it. */
     @Override
-    protected boolean spellsFloatPrint() {
-        return true;
-    }
-
-    /** A Float's text. Pure's ({@code FLOAT_PRINT}, {@code FloatPrintText}'s contract): its shortest round-trip digits
-     *  written plainly -- Java's own text where it is plain (shortest digits since JDK 19; the server runs 25), and
-     *  where Java writes an exponent, re-written as the platform's portable spelling re-writes the database's: a whole
-     *  value below 1e38 as its exact digits (the double's own BigDecimal) and {@code .0}, a fraction in [1e-17, 2^53)
-     *  as its digits' BigDecimal, trailing zeros stripped; outside those bands the exponent kept (Java's
-     *  {@code 1.5E-18}, where DuckDB writes {@code 1.5e-18} and H2 Java's). legend-engine's ({@code
-     *  FLOAT_PRINT_ENGINE}) is Java's {@code Double.toString} layout over the shortest digits: Java's own text. NaN and
-     *  the infinities are Java's words, which are Pure's. A null stays null. BigDecimal's constructors and Double's
-     *  text are the validator's (DH33, measured on 42.7). */
-    private SqlWriter floatPrint(SqlWriter writer, SqlExpr.Call c) {
-        SqlExpr x = c.args().get(0);
+    protected SqlWriter floatToText(SqlWriter writer, SqlExpr x) {
         if (scalarOf(x) != SqlType.Scalar.DOUBLE) {
             throw new DialectCapability("a Float's text of a " + x.type() + " reached Deephaven: no shape yet");
         }
@@ -1429,13 +1427,16 @@ public final class Deephaven extends AnsiSqlRenderer {
         if (nullable(x)) {
             writer.append("isNull(").expr(x, 0).append(") ? (String) null : ");
         }
-        writer.append("(" + empty + " + ").expr(x, 0).append(").indexOf(`E`) < 0 ? (" + empty + " + ").expr(x, 0)
-                .append(") : (").expr(x, 0).append(" == floor(").expr(x, 0).append(") && abs(").expr(x, 0)
-                .append(") < 1.0E38) ? (new java.math.BigDecimal(").expr(x, 0).append(").toPlainString() + `.0`) : (abs(")
-                .expr(x, 0).append(") >= 1.0E-17 && abs(").expr(x, 0).append(") < 9.007199254740992E15) ?")
-                .append(" new java.math.BigDecimal(" + empty + " + ").expr(x, 0)
-                .append(").stripTrailingZeros().toPlainString() : (" + empty + " + ").expr(x, 0).append(")");
+        writer.append("!isFinite(").expr(x, 0).append(") ? (" + empty + " + ").expr(x, 0).append(") : (");
+        sixDecimals(writer, x).append(".scale() > 0 ? ");
+        sixDecimals(writer, x).append(".toPlainString() : ");
+        sixDecimals(writer, x).append(".toPlainString() + " + stringLiteral(".0") + ")");
         return writer.append(")");
+    }
+
+    /** {@code x}'s exact BigDecimal rounded to six decimals half to even, its trailing zeros stripped. */
+    private static SqlWriter sixDecimals(SqlWriter writer, SqlExpr x) {
+        return writer.append("new java.math.BigDecimal(").expr(x, 0).append(").setScale(6, 6).stripTrailingZeros()");
     }
 
     /** A whole-number quotient cut toward zero ({@code INT_DIVIDE}; the formula language's {@code /} answers a
@@ -1765,6 +1766,14 @@ public final class Deephaven extends AnsiSqlRenderer {
     /** {@inheritDoc} 9: an Instant column holds nanoseconds (DH16's kinds, measured on the pinned 42.7, 2026-10-27). */
     @Override
     public int timestampColumnDigits() {
+        return 9;
+    }
+
+    /** {@inheritDoc} 9: its finest date-time is the same Instant column, nanoseconds (DH16's kinds, measured on the
+     *  pinned 42.7, 2026-10-27; stated at main's merge, 2026-12-10). Its DDL refuses a {@code TIMESTAMP_FINEST}
+     *  column by name, as it does a {@code TIMESTAMP_NS} one (DeephavenBatch.javaTypeOf). */
+    @Override
+    public int finestTimestampDigits() {
         return 9;
     }
 

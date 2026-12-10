@@ -57,8 +57,8 @@ final class SelectLayers extends SqlRewriter {
     private static final int INLINE = 24;
 
     /** How the database labels a table's column the dialect writes from its declared name: the name as written
-     *  (DuckDB, SQLite, ClickHouse; Snowflake, which quotes every name), folded to lower case (Postgres) or to upper
-     *  case (H2). A projection of a table's own column keeps its alias only where that label differs from the name
+     *  (DuckDB, SQLite, ClickHouse), folded to lower case (Postgres) or to upper case (H2; Snowflake, which writes a
+     *  store's bare name bare: the setup-SQL build's part 9, 2026-12-05). A projection of a table's own column keeps its alias only where that label differs from the name
      *  (namedAs; PR #81, 2026-11-13). */
     private final java.util.function.UnaryOperator<String> bareLabel;
 
@@ -349,9 +349,6 @@ final class SelectLayers extends SqlRewriter {
                 return false;
             }
             case SqlExpr.Quantified q -> {
-                return false;
-            }
-            case SqlExpr.DeferredTdsString d -> {
                 return false;
             }
             case SqlExpr.Lambda l -> {

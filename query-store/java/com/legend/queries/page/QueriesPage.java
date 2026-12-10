@@ -10,8 +10,11 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * THE SAVED QUERIES IN THE PAGE (docs/ONE_PLATFORM_PROGRAM_2026_10_12.md B5): {@link SavedQueries}' rules compiled to
- * WebAssembly, the same rules legend-lite's server and Python's native library answer with. Each call is handed the
+ * THE SAVED QUERIES IN THE PAGE (docs/ONE_PLATFORM_PROGRAM_2026_10_12.md B5), THE PRODUCT'S ENTRY (lite's API v1, H6,
+ * the orchestrator's ruling of 2026-11-17: the page answers lite's own {@code /api/lite/v1/queries}, in lite's words,
+ * its refusals' own messages (until the one-edition program's L7, C39, 2026-12-03, handed it as {@code
+ * SavedQueries.LITES_WORDS}); until then the edge's, at legend-engine's path in its words, the separation census's
+ * A3): {@link SavedQueries}' rules compiled to WebAssembly, the same rules legend-lite's server and Python's native library answer with. Each call is handed the
  * records the page keeps (its IndexedDB's) and answers what the rules answered with every query it wrote, which the
  * page's adapter ({@code query-store/src/wasm-server.ts}) writes back: the module keeps nothing between calls, so two
  * tabs over the one IndexedDB see each other's queries at their next call. DataCube's saved pages' rules
@@ -21,7 +24,7 @@ public final class QueriesPage {
     private QueriesPage() {}
 
     /**
-     * One {@code /api/pure/v1/query...} call ({@code rest}: the path after {@code /api/pure/v1/query}) over
+     * One {@code /api/lite/v1/queries...} call ({@code rest}: the path after {@code /api/lite/v1/queries}) over
      * {@code records} ({@code {"id": [versions...]}}), as {@code user}: {@code {"status", "body", "changed"}}, JSON --
      * {@code changed} each query written, its versions as the JSON TEXT the page keeps (as the server's file holds it).
      */
@@ -40,7 +43,7 @@ public final class QueriesPage {
     }
 
     /**
-     * One {@code /api/pure/v1/query/dataCube...} call ({@code rest}: the path after it, {@code rawQuery} its query
+     * One {@code /api/lite/v1/queries/dataCube...} call ({@code rest}: the path after it, {@code rawQuery} its query
      * string, as {@link #answer}'s) over DataCube's saved pages,
      * {@code rows} the page's ({@code {"id": row}}: each record with its content as exact JSON text), as {@code user}:
      * {@code {"status", "body", "changed"}} (each page written, its row, or null for one removed), JSON (the program's

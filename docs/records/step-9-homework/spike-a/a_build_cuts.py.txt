@@ -1,0 +1,24 @@
+# SPIKE A (never landed): the umbrella without the test machinery; lite_v1 without testdatagen.
+import re,sys
+p='core/BUILD.bazel'
+s=open(p,encoding='utf-8').read()
+def rep(a,b,n=1):
+    global s
+    assert s.count(a)==n, '%d x %r'%(s.count(a),a[:60])
+    s=s.replace(a,b)
+# 1. the umbrella
+old=s[s.index('_CORE_TARGETS = ['):s.index(']',s.index('_CORE_TARGETS = ['))+1]
+new=old
+for t in [':testexec',':probe',':testplan',':test_execution',':test',':test_plan',':exec_program']:
+    assert '"%s",'%t in new, t
+    new=new.replace(' "%s",'%t,'').replace('"%s",'%t,'')
+new+='\n\n# SPIKE A: the test machinery, off the umbrella\n_TEST_MACHINERY = [":testexec", ":probe", ":testplan", ":test_execution", ":test", ":test_plan", ":exec_program"]'
+s=s.replace(old,new)
+# 2. lite_v1 without testdatagen
+rep('":planner", ":protocol", ":result", ":sql", ":sql_dialect", ":testdatagen"],\n)\nlegend_java_library(\n    name = "server_lib",',
+    '":planner", ":protocol", ":result", ":sql", ":sql_dialect"],\n)\nlegend_java_library(\n    name = "server_lib",')
+# 3. the guards' product jars keep both lists
+rep('deps = _CORE_TARGETS + ["//arrow_ipc", ":duckdb_cells", ":mongodb_connector", ":postgres_cells"],',
+    'deps = _CORE_TARGETS + _TEST_MACHINERY + ["//arrow_ipc", ":duckdb_cells", ":mongodb_connector", ":postgres_cells"],')
+open(p,'w',encoding='utf-8').write(s)
+print('ok')

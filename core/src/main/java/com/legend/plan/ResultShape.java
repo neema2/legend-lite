@@ -24,7 +24,9 @@ public enum ResultShape {
         if (root instanceof com.legend.compiler.spec.typed.TypedFrom f) {
             return of(f.source());
         }
-        if (root instanceof com.legend.compiler.spec.typed.TypedSerializeGraph) {
+        if (root instanceof com.legend.compiler.spec.typed.TypedSerializeGraph
+                || root instanceof com.legend.compiler.spec.typed.TypedResultValue) {
+            // a graph fetch's objects; Pure's whole Result of an execute(...) (piece 2(b), decision 2): one object
             return GRAPH;
         }
         if (root.info().type() instanceof Type.ClassType ct
@@ -44,7 +46,7 @@ public enum ResultShape {
             // hold no empties, and the COLLECTION shaping's existing
             // null-drop is the platform-owned convention (the harness
             // used to repair arity with a post-ResultSet strip; SQL-level
-            // exclusion corrupted correlated getters — referee-proven)
+            // exclusion corrupted correlated getters — reference-proven)
             if (rt.columns().size() == 1
                     && rt.columns().get(0).name().startsWith(
                             com.legend.sql.SqlSelect.SYNTH_MAP_COL)) {

@@ -2,7 +2,7 @@
 // 2026_10_24.md, task 15), run in the pinned Chromium. Node only drives: it starts the pinned Deephaven holding the
 // corpus's tables (test/deephaven/corpus/corpus.groovy, from :deephaven_corpus_cases' tables.json), serves the
 // page that sends every planned test's plan to it (corpus-page.ts), collects each answer, one JSON line a test, and
-// hands them to the stress suites' own judge (//core:stress_deephaven judge): each answer's rows against the test's
+// hands them to the stress suites' own judge (//compatibility/test-runner:stress_deephaven judge): each answer's rows against the test's
 // expectation, as the stress suites judge DuckDB's and H2's. The count of passes is held to its floor.
 //
 // THEN THE TRADING DESK'S SCREENS (2026-10-27): a server of their own holding the corpus's tables with the desk's rows

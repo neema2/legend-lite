@@ -17,10 +17,6 @@ What each dialect does with each aggregate of the SQL IR. The legend, the method
 - [MariaDb](#mariadb)
 - [MySql](#mysql)
 - [MongoDb](#mongodb)
-- [Deephaven](#deephaven)
-- [EngineStyleH2](#enginestyleh2)
-- [EngineStyleDB2](#enginestyledb2)
-- [EngineStyleComposite](#enginestylecomposite)
 
 ## H2
 
@@ -47,8 +43,8 @@ Database types planned with it: H2.
 | `CORR` | emulated | `h2Aggregate: CORR` |  | 4 |
 | `COVAR_SAMP` | emulated | `h2Aggregate: COVAR_SAMP` |  | 5 |
 | `COVAR_POP` | emulated | `h2Aggregate: COVAR_POP` |  | 4 |
-| `ARG_MAX` | emulated | `argExtreme:  DESC` |  | 1 |
-| `ARG_MIN` | emulated | `argExtreme:  ASC` |  | 1 |
+| `ARG_MAX` | emulated | `h2Aggregate: ARG_MAX` |  | 1 |
+| `ARG_MIN` | emulated | `h2Aggregate: ARG_MIN` |  | 1 |
 | `WAVG` | not_here | `lowering marker reached the renderer` |  | 0 |
 | `HASH_LIST` | not_here | `lowering marker reached the renderer` |  | 0 |
 | `BOOL_AND` | emulated | `h2Aggregate: BOOL_AND` |  | 0 |
@@ -57,7 +53,6 @@ Database types planned with it: H2.
 | `UNIQUE_VALUE_ONLY` | not_here | `lowering marker reached the renderer` |  | 0 |
 | `VARIANCE` | emulated | `h2Aggregate: VARIANCE` |  | 0 |
 | `STDDEV` | emulated | `h2Aggregate: STDDEV` |  | 0 |
-| `EMA` | refused | `aggregate reached : no spelling yet` |  | 0 |
 | `ROW_NUMBER` | not_here | `is a window function: windowCall writes it` |  | 0 |
 | `RANK` | not_here | `is a window function: windowCall writes it` |  | 0 |
 | `DENSE_RANK` | not_here | `is a window function: windowCall writes it` |  | 0 |
@@ -105,7 +100,6 @@ Database types planned with it: Postgres.
 | `UNIQUE_VALUE_ONLY` | not_here | `lowering marker reached the renderer` |  | 0 |
 | `VARIANCE` | spelled | `VARIANCE` |  | 0 |
 | `STDDEV` | spelled | `STDDEV` |  | 0 |
-| `EMA` | refused | `aggregate reached : no spelling yet` |  | 0 |
 | `ROW_NUMBER` | not_here | `is a window function: windowCall writes it` |  | 0 |
 | `RANK` | not_here | `is a window function: windowCall writes it` |  | 0 |
 | `DENSE_RANK` | not_here | `is a window function: windowCall writes it` |  | 0 |
@@ -153,7 +147,6 @@ Database types planned with it: Snowflake.
 | `UNIQUE_VALUE_ONLY` | not_here | `lowering marker reached the renderer` |  | 0 |
 | `VARIANCE` | spelled | `VARIANCE (unordered)` |  | 0 |
 | `STDDEV` | spelled | `STDDEV (unordered)` |  | 0 |
-| `EMA` | refused | `aggregate reached : no spelling yet` |  | 0 |
 | `ROW_NUMBER` | not_here | `is a window function: windowCall writes it` |  | 0 |
 | `RANK` | not_here | `is a window function: windowCall writes it` |  | 0 |
 | `DENSE_RANK` | not_here | `is a window function: windowCall writes it` |  | 0 |
@@ -201,7 +194,6 @@ Database types planned with it: Trino.
 | `UNIQUE_VALUE_ONLY` | not_here | `lowering marker reached the renderer` |  | 0 |
 | `VARIANCE` | spelled | `VARIANCE (unordered)` |  | 0 |
 | `STDDEV` | spelled | `STDDEV (unordered)` |  | 0 |
-| `EMA` | refused | `aggregate reached : no spelling yet` |  | 0 |
 | `ROW_NUMBER` | not_here | `is a window function: windowCall writes it` |  | 0 |
 | `RANK` | not_here | `is a window function: windowCall writes it` |  | 0 |
 | `DENSE_RANK` | not_here | `is a window function: windowCall writes it` |  | 0 |
@@ -249,7 +241,6 @@ Database types planned with it: BigQuery.
 | `UNIQUE_VALUE_ONLY` | not_here | `lowering marker reached the renderer` |  | 0 |
 | `VARIANCE` | spelled | `VARIANCE (unordered)` |  | 0 |
 | `STDDEV` | spelled | `STDDEV (unordered)` |  | 0 |
-| `EMA` | refused | `aggregate reached : no spelling yet` |  | 0 |
 | `ROW_NUMBER` | not_here | `is a window function: windowCall writes it` |  | 0 |
 | `RANK` | not_here | `is a window function: windowCall writes it` |  | 0 |
 | `DENSE_RANK` | not_here | `is a window function: windowCall writes it` |  | 0 |
@@ -297,7 +288,6 @@ Database types planned with it: Databricks.
 | `UNIQUE_VALUE_ONLY` | not_here | `lowering marker reached the renderer` |  | 0 |
 | `VARIANCE` | spelled | `VARIANCE (unordered)` |  | 0 |
 | `STDDEV` | spelled | `STDDEV (unordered)` |  | 0 |
-| `EMA` | refused | `aggregate reached : no spelling yet` |  | 0 |
 | `ROW_NUMBER` | not_here | `is a window function: windowCall writes it` |  | 0 |
 | `RANK` | not_here | `is a window function: windowCall writes it` |  | 0 |
 | `DENSE_RANK` | not_here | `is a window function: windowCall writes it` |  | 0 |
@@ -345,7 +335,6 @@ Database types planned with it: DuckDB.
 | `UNIQUE_VALUE_ONLY` | not_here | `lowering marker reached the renderer` |  | 0 |
 | `VARIANCE` | spelled | `VARIANCE` |  | 0 |
 | `STDDEV` | spelled | `STDDEV` |  | 0 |
-| `EMA` | not_here | `is a window function: windowCall writes it` |  | 0 |
 | `ROW_NUMBER` | not_here | `is a window function: windowCall writes it` |  | 0 |
 | `RANK` | not_here | `is a window function: windowCall writes it` |  | 0 |
 | `DENSE_RANK` | not_here | `is a window function: windowCall writes it` |  | 0 |
@@ -393,7 +382,6 @@ Database types planned with it: ClickHouse.
 | `UNIQUE_VALUE_ONLY` | not_here | `lowering marker reached the renderer` |  | 0 |
 | `VARIANCE` | emulated | `sampled: varSampStableOrNull` |  | 0 |
 | `STDDEV` | emulated | `sampled: stddevSampStableOrNull` |  | 0 |
-| `EMA` | refused | `aggregate reached : no spelling yet` |  | 0 |
 | `ROW_NUMBER` | not_here | `is a window function: windowCall writes it` |  | 0 |
 | `RANK` | not_here | `is a window function: windowCall writes it` |  | 0 |
 | `DENSE_RANK` | not_here | `is a window function: windowCall writes it` |  | 0 |
@@ -441,7 +429,6 @@ Database types planned with it: SQLite.
 | `UNIQUE_VALUE_ONLY` | not_here | `lowering marker reached the renderer` |  | 0 |
 | `VARIANCE` | emulated | `aggregateArgs: (CASE WHEN count(…) > 1 THEN variance(…) END)` |  | 0 |
 | `STDDEV` | emulated | `aggregateArgs: (CASE WHEN count(…) > 1 THEN stdev(…) END)` |  | 0 |
-| `EMA` | refused | `aggregate reached : no spelling yet` |  | 0 |
 | `ROW_NUMBER` | not_here | `is a window function: windowCall writes it` |  | 0 |
 | `RANK` | not_here | `is a window function: windowCall writes it` |  | 0 |
 | `DENSE_RANK` | not_here | `is a window function: windowCall writes it` |  | 0 |
@@ -489,7 +476,6 @@ Database types planned with it: MariaDB.
 | `UNIQUE_VALUE_ONLY` | not_here | `lowering marker reached the renderer` |  | 0 |
 | `VARIANCE` | emulated | `aggregateArgs: VAR_SAMP(…)` |  | 0 |
 | `STDDEV` | emulated | `aggregateArgs: STDDEV_SAMP(…)` |  | 0 |
-| `EMA` | refused | `aggregate reached : no spelling yet` |  | 0 |
 | `ROW_NUMBER` | not_here | `is a window function: windowCall writes it` |  | 0 |
 | `RANK` | not_here | `is a window function: windowCall writes it` |  | 0 |
 | `DENSE_RANK` | not_here | `is a window function: windowCall writes it` |  | 0 |
@@ -537,7 +523,6 @@ Database types planned with it: MySQL.
 | `UNIQUE_VALUE_ONLY` | not_here | `lowering marker reached the renderer` | `as MariaDb` | 0 |
 | `VARIANCE` | emulated | `aggregateArgs: VAR_SAMP(…)` | `as MariaDb` | 0 |
 | `STDDEV` | emulated | `aggregateArgs: STDDEV_SAMP(…)` | `as MariaDb` | 0 |
-| `EMA` | refused | `aggregate reached : no spelling yet` | `as MariaDb` | 0 |
 | `ROW_NUMBER` | not_here | `is a window function: windowCall writes it` | `as MariaDb` | 0 |
 | `RANK` | not_here | `is a window function: windowCall writes it` | `as MariaDb` | 0 |
 | `DENSE_RANK` | not_here | `is a window function: windowCall writes it` | `as MariaDb` | 0 |
@@ -585,7 +570,6 @@ Database types planned with it: MongoDB.
 | `UNIQUE_VALUE_ONLY` | not_here | `lowering marker reached the renderer` |  | 0 |
 | `VARIANCE` | emulated | `pushed` |  | 0 |
 | `STDDEV` | emulated | `accumulate: $stdDevSamp` |  | 0 |
-| `EMA` | refused | `aggregate reached : no spelling yet` |  | 0 |
 | `ROW_NUMBER` | not_here | `is a window function: windowCall writes it` |  | 0 |
 | `RANK` | not_here | `is a window function: windowCall writes it` |  | 0 |
 | `DENSE_RANK` | not_here | `is a window function: windowCall writes it` |  | 0 |
@@ -597,195 +581,3 @@ Database types planned with it: MongoDB.
 | `FIRST_VALUE` | not_here | `is a window function: windowCall writes it` |  | 0 |
 | `LAST_VALUE` | not_here | `is a window function: windowCall writes it` |  | 0 |
 | `NTH_VALUE` | not_here | `is a window function: windowCall writes it` |  | 0 |
-
-## Deephaven
-
-Database types planned with it: Deephaven.
-
-| aggregate | decision | writes, or why not | read through | PCT cases |
-|---|---|---|---|---:|
-| `SUM` | emulated | `columns: {"sum": {}}` |  | 0 |
-| `COUNT` | emulated | `count` |  | 0 |
-| `AVG` | emulated | `columns: {"avg": {}}` |  | 0 |
-| `MIN` | emulated | `columns: {"min": {}}` |  | 0 |
-| `MAX` | emulated | `columns: {"max": {}}` |  | 0 |
-| `ANY_VALUE` | emulated | `columns: {"first": {}}` |  | 0 |
-| `STDDEV_SAMP` | emulated | `columns: {"std": {}}` |  | 0 |
-| `STDDEV_POP` | not_here | `aggregate reached Deephaven's aggregation, which DeephavenBatch computes after it` |  | 0 |
-| `VAR_SAMP` | emulated | `columns: {"var": {}}` |  | 0 |
-| `VAR_POP` | not_here | `aggregate reached Deephaven's aggregation, which DeephavenBatch computes after it` |  | 0 |
-| `MEDIAN` | emulated | `columns: {"median": {"averageEvenlyDivided": true}}` |  | 0 |
-| `MODE` | not_here | `aggregate reached Deephaven's aggregation, which DeephavenBatch computes after it` |  | 0 |
-| `STRING_AGG` | refused | `aggregate reached Deephaven: no shape yet` |  | 0 |
-| `LIST` | refused | `aggregate reached Deephaven: no shape yet` |  | 0 |
-| `QUANTILE_CONT` | not_here | `aggregate reached Deephaven's aggregation, which DeephavenBatch computes after it` |  | 0 |
-| `QUANTILE_DISC` | refused | `aggregate reached Deephaven: no shape yet` |  | 0 |
-| `CORR` | not_here | `aggregate reached Deephaven's aggregation, which DeephavenBatch computes after it` |  | 0 |
-| `COVAR_SAMP` | not_here | `aggregate reached Deephaven's aggregation, which DeephavenBatch computes after it` |  | 0 |
-| `COVAR_POP` | not_here | `aggregate reached Deephaven's aggregation, which DeephavenBatch computes after it` |  | 0 |
-| `ARG_MAX` | emulated | `sorted: sortedLast` |  | 0 |
-| `ARG_MIN` | emulated | `sorted: sortedFirst` |  | 0 |
-| `WAVG` | not_here | `lowering marker reached the renderer` |  | 0 |
-| `HASH_LIST` | not_here | `lowering marker reached the renderer` |  | 0 |
-| `BOOL_AND` | refused | `aggregate reached Deephaven: no shape yet` |  | 0 |
-| `BOOL_OR` | refused | `aggregate reached Deephaven: no shape yet` |  | 0 |
-| `IS_DISTINCT_MARK` | not_here | `lowering marker reached the renderer` |  | 0 |
-| `UNIQUE_VALUE_ONLY` | not_here | `lowering marker reached the renderer` |  | 0 |
-| `VARIANCE` | emulated | `columns: {"var": {}}` |  | 0 |
-| `STDDEV` | emulated | `columns: {"std": {}}` |  | 0 |
-| `EMA` | not_here | `is a window function: windowCall writes it` |  | 0 |
-| `ROW_NUMBER` | not_here | `is a window function: windowCall writes it` |  | 0 |
-| `RANK` | not_here | `is a window function: windowCall writes it` |  | 0 |
-| `DENSE_RANK` | not_here | `is a window function: windowCall writes it` |  | 0 |
-| `PERCENT_RANK` | not_here | `is a window function: windowCall writes it` |  | 0 |
-| `CUME_DIST` | not_here | `is a window function: windowCall writes it` |  | 0 |
-| `NTILE` | not_here | `is a window function: windowCall writes it` |  | 0 |
-| `LAG` | not_here | `is a window function: windowCall writes it` |  | 0 |
-| `LEAD` | not_here | `is a window function: windowCall writes it` |  | 0 |
-| `FIRST_VALUE` | not_here | `is a window function: windowCall writes it` |  | 0 |
-| `LAST_VALUE` | not_here | `is a window function: windowCall writes it` |  | 0 |
-| `NTH_VALUE` | not_here | `is a window function: windowCall writes it` |  | 0 |
-
-## EngineStyleH2
-
-Database types planned with it: no database type's own (it extends `AnsiSqlRenderer`). No PCT lane runs it, so its arms have no measured reach.
-
-| aggregate | decision | writes, or why not | read through | PCT cases |
-|---|---|---|---|---:|
-| `SUM` | spelled | `sum` |  | — |
-| `COUNT` | spelled | `count` |  | — |
-| `AVG` | spelled | `avg` |  | — |
-| `MIN` | spelled | `min` |  | — |
-| `MAX` | spelled | `max` |  | — |
-| `ANY_VALUE` | emulated | `by its operands: composed / …any_value` |  | — |
-| `STDDEV_SAMP` | spelled | `stddev_samp` |  | — |
-| `STDDEV_POP` | spelled | `stddev_pop` |  | — |
-| `VAR_SAMP` | spelled | `var_samp` |  | — |
-| `VAR_POP` | spelled | `var_pop` |  | — |
-| `MEDIAN` | spelled | `median` |  | — |
-| `MODE` | spelled | `mode` |  | — |
-| `STRING_AGG` | emulated | `by its operands: …listagg / composed` |  | — |
-| `LIST` | spelled | `list` |  | — |
-| `QUANTILE_CONT` | emulated | `by its operands: …percentile_cont / …quantile_cont` |  | — |
-| `QUANTILE_DISC` | emulated | `by its operands: …percentile_disc / …quantile_disc` |  | — |
-| `CORR` | spelled | `corr` |  | — |
-| `COVAR_SAMP` | spelled | `covar_samp` |  | — |
-| `COVAR_POP` | spelled | `covar_pop` |  | — |
-| `ARG_MAX` | spelled | `arg_max` |  | — |
-| `ARG_MIN` | spelled | `arg_min` |  | — |
-| `WAVG` | not_here | `lowering marker reached the renderer` |  | — |
-| `HASH_LIST` | not_here | `lowering marker reached the renderer` |  | — |
-| `BOOL_AND` | spelled | `bool_and` |  | — |
-| `BOOL_OR` | spelled | `bool_or` |  | — |
-| `IS_DISTINCT_MARK` | not_here | `lowering marker reached the renderer` |  | — |
-| `UNIQUE_VALUE_ONLY` | not_here | `lowering marker reached the renderer` |  | — |
-| `VARIANCE` | spelled | `variance` |  | — |
-| `STDDEV` | spelled | `stddev` |  | — |
-| `EMA` | refused | `aggregate reached : no spelling yet` |  | — |
-| `ROW_NUMBER` | not_here | `is a window function: windowCall writes it` |  | — |
-| `RANK` | not_here | `is a window function: windowCall writes it` |  | — |
-| `DENSE_RANK` | not_here | `is a window function: windowCall writes it` |  | — |
-| `PERCENT_RANK` | not_here | `is a window function: windowCall writes it` |  | — |
-| `CUME_DIST` | not_here | `is a window function: windowCall writes it` |  | — |
-| `NTILE` | not_here | `is a window function: windowCall writes it` |  | — |
-| `LAG` | not_here | `is a window function: windowCall writes it` |  | — |
-| `LEAD` | not_here | `is a window function: windowCall writes it` |  | — |
-| `FIRST_VALUE` | not_here | `is a window function: windowCall writes it` |  | — |
-| `LAST_VALUE` | not_here | `is a window function: windowCall writes it` |  | — |
-| `NTH_VALUE` | not_here | `is a window function: windowCall writes it` |  | — |
-
-## EngineStyleDB2
-
-Database types planned with it: no database type's own (it extends `EngineStyleH2`). No PCT lane runs it, so its arms have no measured reach.
-
-| aggregate | decision | writes, or why not | read through | PCT cases |
-|---|---|---|---|---:|
-| `SUM` | spelled | `sum` | `as EngineStyleH2` | — |
-| `COUNT` | spelled | `count` | `as EngineStyleH2` | — |
-| `AVG` | spelled | `avg` | `as EngineStyleH2` | — |
-| `MIN` | spelled | `min` | `as EngineStyleH2` | — |
-| `MAX` | spelled | `max` | `as EngineStyleH2` | — |
-| `ANY_VALUE` | emulated | `by its operands: composed / …any_value` | `as EngineStyleH2` | — |
-| `STDDEV_SAMP` | spelled | `stddev_samp` | `as EngineStyleH2` | — |
-| `STDDEV_POP` | spelled | `stddev_pop` | `as EngineStyleH2` | — |
-| `VAR_SAMP` | spelled | `var_samp` | `as EngineStyleH2` | — |
-| `VAR_POP` | spelled | `var_pop` | `as EngineStyleH2` | — |
-| `MEDIAN` | spelled | `median` | `as EngineStyleH2` | — |
-| `MODE` | spelled | `mode` | `as EngineStyleH2` | — |
-| `STRING_AGG` | emulated | `by its operands: …listagg / composed` | `as EngineStyleH2` | — |
-| `LIST` | spelled | `list` | `as EngineStyleH2` | — |
-| `QUANTILE_CONT` | emulated | `by its operands: …percentile_cont / …quantile_cont` | `as EngineStyleH2` | — |
-| `QUANTILE_DISC` | emulated | `by its operands: …percentile_disc / …quantile_disc` | `as EngineStyleH2` | — |
-| `CORR` | spelled | `corr` | `as EngineStyleH2` | — |
-| `COVAR_SAMP` | spelled | `covar_samp` | `as EngineStyleH2` | — |
-| `COVAR_POP` | spelled | `covar_pop` | `as EngineStyleH2` | — |
-| `ARG_MAX` | spelled | `arg_max` | `as EngineStyleH2` | — |
-| `ARG_MIN` | spelled | `arg_min` | `as EngineStyleH2` | — |
-| `WAVG` | not_here | `lowering marker reached the renderer` | `as EngineStyleH2` | — |
-| `HASH_LIST` | not_here | `lowering marker reached the renderer` | `as EngineStyleH2` | — |
-| `BOOL_AND` | spelled | `bool_and` | `as EngineStyleH2` | — |
-| `BOOL_OR` | spelled | `bool_or` | `as EngineStyleH2` | — |
-| `IS_DISTINCT_MARK` | not_here | `lowering marker reached the renderer` | `as EngineStyleH2` | — |
-| `UNIQUE_VALUE_ONLY` | not_here | `lowering marker reached the renderer` | `as EngineStyleH2` | — |
-| `VARIANCE` | spelled | `variance` | `as EngineStyleH2` | — |
-| `STDDEV` | spelled | `stddev` | `as EngineStyleH2` | — |
-| `EMA` | refused | `aggregate reached : no spelling yet` | `as EngineStyleH2` | — |
-| `ROW_NUMBER` | not_here | `is a window function: windowCall writes it` | `as EngineStyleH2` | — |
-| `RANK` | not_here | `is a window function: windowCall writes it` | `as EngineStyleH2` | — |
-| `DENSE_RANK` | not_here | `is a window function: windowCall writes it` | `as EngineStyleH2` | — |
-| `PERCENT_RANK` | not_here | `is a window function: windowCall writes it` | `as EngineStyleH2` | — |
-| `CUME_DIST` | not_here | `is a window function: windowCall writes it` | `as EngineStyleH2` | — |
-| `NTILE` | not_here | `is a window function: windowCall writes it` | `as EngineStyleH2` | — |
-| `LAG` | not_here | `is a window function: windowCall writes it` | `as EngineStyleH2` | — |
-| `LEAD` | not_here | `is a window function: windowCall writes it` | `as EngineStyleH2` | — |
-| `FIRST_VALUE` | not_here | `is a window function: windowCall writes it` | `as EngineStyleH2` | — |
-| `LAST_VALUE` | not_here | `is a window function: windowCall writes it` | `as EngineStyleH2` | — |
-| `NTH_VALUE` | not_here | `is a window function: windowCall writes it` | `as EngineStyleH2` | — |
-
-## EngineStyleComposite
-
-Database types planned with it: no database type's own (it extends `EngineStyleDB2`). No PCT lane runs it, so its arms have no measured reach.
-
-| aggregate | decision | writes, or why not | read through | PCT cases |
-|---|---|---|---|---:|
-| `SUM` | spelled | `sum` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `COUNT` | spelled | `count` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `AVG` | spelled | `avg` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `MIN` | spelled | `min` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `MAX` | spelled | `max` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `ANY_VALUE` | emulated | `by its operands: composed / …any_value` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `STDDEV_SAMP` | spelled | `stddev_samp` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `STDDEV_POP` | spelled | `stddev_pop` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `VAR_SAMP` | spelled | `var_samp` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `VAR_POP` | spelled | `var_pop` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `MEDIAN` | spelled | `median` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `MODE` | spelled | `mode` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `STRING_AGG` | emulated | `by its operands: …listagg / composed` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `LIST` | spelled | `list` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `QUANTILE_CONT` | emulated | `by its operands: …percentile_cont / …quantile_cont` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `QUANTILE_DISC` | emulated | `by its operands: …percentile_disc / …quantile_disc` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `CORR` | spelled | `corr` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `COVAR_SAMP` | spelled | `covar_samp` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `COVAR_POP` | spelled | `covar_pop` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `ARG_MAX` | spelled | `arg_max` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `ARG_MIN` | spelled | `arg_min` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `WAVG` | not_here | `lowering marker reached the renderer` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `HASH_LIST` | not_here | `lowering marker reached the renderer` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `BOOL_AND` | spelled | `bool_and` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `BOOL_OR` | spelled | `bool_or` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `IS_DISTINCT_MARK` | not_here | `lowering marker reached the renderer` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `UNIQUE_VALUE_ONLY` | not_here | `lowering marker reached the renderer` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `VARIANCE` | spelled | `variance` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `STDDEV` | spelled | `stddev` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `EMA` | refused | `aggregate reached : no spelling yet` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `ROW_NUMBER` | not_here | `is a window function: windowCall writes it` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `RANK` | not_here | `is a window function: windowCall writes it` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `DENSE_RANK` | not_here | `is a window function: windowCall writes it` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `PERCENT_RANK` | not_here | `is a window function: windowCall writes it` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `CUME_DIST` | not_here | `is a window function: windowCall writes it` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `NTILE` | not_here | `is a window function: windowCall writes it` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `LAG` | not_here | `is a window function: windowCall writes it` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `LEAD` | not_here | `is a window function: windowCall writes it` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `FIRST_VALUE` | not_here | `is a window function: windowCall writes it` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `LAST_VALUE` | not_here | `is a window function: windowCall writes it` | `as EngineStyleDB2, as EngineStyleH2` | — |
-| `NTH_VALUE` | not_here | `is a window function: windowCall writes it` | `as EngineStyleDB2, as EngineStyleH2` | — |

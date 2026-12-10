@@ -114,22 +114,29 @@ class DialectLeakRatchetTest {
         }
     }
 
+    /** The owner {@code rel} is, as this run reads the owners: the core's table (compatibility's guard target reads its
+     *  own first, the test runner's and compatibility's owners: SystemDialectLeakRatchetTest, step 9's S6, count 8,
+     *  2026-11-30). */
+    DatabaseOwners.Owner owner(String rel, String src) {
+        return DatabaseOwners.of(rel, src);
+    }
+
     @Test
     void noDatabaseIsNamedOutsideItsOwners() throws IOException {
         // the ban is only as wide as what it reads (the review of D11, 2026-10-18): every root must yield Java sources,
         // so a root the census target stops declaring (core/BUILD.bazel's _CENSUS_READS) fails here, not silently
         for (String root : ROOTS) {
-            assertTrue(SourceFiles.under(root).stream().anyMatch(f -> f.toString().endsWith(".java")),
+            assertTrue(SourceFiles.underWithMoved(root).stream().anyMatch(f -> f.toString().endsWith(".java")),
                     "the ban read no Java source under " + root + ": declare it in the census target's files");
         }
         TreeMap<String, Integer> counts = new TreeMap<>();
-        for (Path f : SourceFiles.under(ROOTS.get(0), ROOTS.subList(1, ROOTS.size()).toArray(String[]::new))) {
+        for (Path f : SourceFiles.underWithMoved(ROOTS.get(0), ROOTS.subList(1, ROOTS.size()).toArray(String[]::new))) {
             String rel = SourceFiles.path(f);
             if (!rel.endsWith(".java")) {
                 continue;
             }
             String src = Files.readString(f);
-            if (DatabaseOwners.of(rel, src) != null) {
+            if (owner(rel, src) != null) {
                 continue;
             }
             Lines lines = lex(src);

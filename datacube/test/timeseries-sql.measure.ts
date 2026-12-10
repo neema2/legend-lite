@@ -16,6 +16,7 @@ import { after, before, it } from 'node:test';
 import { openDatabase } from '#test-host';
 
 import { DuckDbEngine } from '../../engine-client/src/duckdb.ts';
+import { asTest } from '../../engine-client/test/unplanned.ts';
 import type { CubeSnapshot } from '../src/snapshot.ts';
 import { ingestFile } from '../src/upload.ts';
 import { plannerFor, readText } from './catalog-builder.ts';
@@ -160,11 +161,14 @@ for (const q of QUERIES) {
     const extra = (c: string): number => ((counts.get(c) ?? 1) - 1) * c.length;
     for (const c of counts.keys()) if (extra(c) > extra(top)) top = c;
     const copies = counts.get(top) ?? 0;
-    await engine.execute(plan, 0);
+    // the test's own sends, each in a run of its own (asTest): the Proxy is made once, here, so none is made inside a
+    // timed run; each own.execute still opens its run (inRun) inside t0..t1, as the grid's query does (runner.ts)
+    const own = asTest(engine);
+    await own.execute(plan, 0);
     const times: number[] = [];
     for (let i = 0; i < RUNS; i++) {
       const t0 = performance.now();
-      const t = await engine.execute(plan, 0);
+      const t = await own.execute(plan, 0);
       times.push(performance.now() - t0);
       assert.ok(t.columns.length > 0, `${q.name} answers`);
     }

@@ -47,13 +47,33 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @Tag("census")
 class DanglingStateGuardTest {
 
-    /** Source roots, by repository path: every module of the reactor (core, spec, pct, parser-equivalence), main
+    /** Source roots, by repository path: every module of the reactor (core, spec, pct, parser-equivalence, and since
+     * step 9's S5, 2026-11-30, the test runner and the compatibility trees core/src's test machinery went to), main
      * and test trees where the test target declares files in them — a slot's readers may live in another module
      * (batch 123's lesson: pct reads core's censuses). */
-    private static final List<String> ROOTS = Stream.of("core", "spec", "pct", "parser-equivalence")
-            .flatMap(m -> Stream.of(m + "/src/main/java", m + "/src/test/java"))
-            .filter(root -> !SourceFiles.under(root).isEmpty())
-            .toList();
+    private static final List<String> MODULES = List.of("core", "spec", "pct", "parser-equivalence");
+    // (the test runner and the compatibility trees, read here from step 9's S5 until S6, count 8, 2026-11-30:
+    // SystemDanglingStateGuardTest's modules -- the core's run reads the core and the modules beside it)
+
+    /** The modules' main and test trees this run reads (compatibility's guard target adds the test runner's and
+     *  compatibility's: SystemDanglingStateGuardTest, step 9's S6, count 8, 2026-11-30). */
+    List<String> modules() {
+        return MODULES;
+    }
+
+    /** The fewest static slots this run must find, so a rotted declaration regex is seen: the core's 16 (19 over the
+     *  whole system until step 9's S6, count 8, 2026-11-30, when the core's run began to read the core alone;
+     *  SystemDanglingStateGuardTest keeps 19). */
+    int slotFloor() {
+        return 16;
+    }
+
+    private List<String> roots() {
+        return modules().stream()
+                .flatMap(m -> Stream.of(m + "/src/main/java", m + "/src/test/java"))
+                .filter(root -> !SourceFiles.under(root).isEmpty())
+                .toList();
+    }
 
     private static final Pattern WORD = Pattern.compile("[A-Za-z_]\\w*");
 
@@ -92,7 +112,7 @@ class DanglingStateGuardTest {
     @Test
     void everyStaticSlotHasReadersIffWriters() throws IOException {
         Map<Path, String> sources = new LinkedHashMap<>();
-        for (String root : ROOTS) {
+        for (String root : roots()) {
             try (Stream<Path> files = SourceFiles.under(root).stream()) {
                 for (Path f : files.filter(p -> p.toString().endsWith(".java")).toList()) {
                     sources.put(f, stripCommentsAndStrings(Files.readString(f)));
@@ -104,7 +124,7 @@ class DanglingStateGuardTest {
         // clean-sheet compiler), taking its main and test roots. The five left:
         // core main + test, and the test trees of spec, pct and
         // parser-equivalence, none of which has a src/main/java.
-        assertTrue(ROOTS.size() >= 5, "module roots collapsed: " + ROOTS);
+        assertTrue(roots().size() >= 5, "module roots collapsed: " + roots());
         GuardCoverage.assertFloor("DanglingStateGuardTest", sources.size(), 900);
         List<Slot> slots = new ArrayList<>();
         for (Map.Entry<Path, String> e : sources.entrySet()) {
@@ -119,9 +139,9 @@ class DanglingStateGuardTest {
         // the floor 36 -> 19 (2026-11-09, the user's "fix all of it", mutable static state): the measured count after
         // the static state left -- the five per-census test labels (one, base.Attribution), the two dead censuses
         // (SqlTypeCensus, PrimitiveCensus), the mute and suspend switches, the product's statement observer, the
-        // startup registries sealed (a constant is no slot); ArchitectureTest.staticStateIsConstantOrRegistered
+        // startup registries sealed (a constant is no slot); SystemArchitectureTest.staticStateIsConstantOrRegistered
         // registers what remains
-        assertTrue(slots.size() >= 19, "slot census collapsed: " + slots.size()
+        assertTrue(slots.size() >= slotFloor(), "slot census collapsed: " + slots.size()
                 + " static slots found — the declaration regex rotted");
         // every file a word occurs in, from ONE pass over the sources: a
         // slot's uses are searched only where its name occurs at all

@@ -2,6 +2,7 @@
 # (@repo_inventory); defs.bzl's guards_package gives each package an `all_files` the content guards read.
 load("@bazel_skylib//rules:native_binary.bzl", "native_binary", "native_test")
 load("@repo_inventory//:packages.bzl", "PACKAGES")
+load("@rules_python//python:py_library.bzl", "py_library")
 load(":compile_only.bzl", "action_kinds_report", "compile_only_validated_fixture")
 load(":defs.bzl", "guards_package")
 load(":workflows.bzl", "git_marker")
@@ -10,12 +11,30 @@ load("//tools/java:defs.bzl", "legend_java_library")
 load("//tools/java_run:defs.bzl", "java_run")
 load("//tools/junit:defs.bzl", "junit_test")
 load("//tools/platforms:defs.bzl", "COMPILER_LIBRARY_PLATFORMS", "platform_select")
+load("@rules_python//python:py_test.bzl", "py_test")
 
 # Every package's files (guards_package), from the inventory's package list: a package without guards_package()
 # fails analysis here (G0, Bazel workplan P6-00).
 filegroup(
     name = "repository_files",
     srcs = ["//%s:all_files" % p for p in PACKAGES],
+)
+
+# THE EDGE GOLDEN NET's PROOF, its normalizer's half (S0 of the presentation program, 2026-11-18; out of the PCT
+# module by the review of PR #123, 2026-11-19: that module depends on no tool that sorts, PctDisciplineTest): planted
+# changes through tools/edgenet's EdgeNormalize, each built so a full sort would answer otherwise. Here because this
+# package may use JUnit (tools/deps/pools.bzl names no tools/edgenet user). In the net's suite, //pct:edge_contract_test.
+junit_test(
+    name = "edge_normalize_test",
+    memory_mb = 512,
+    size = "small",
+    srcs = ["EdgeNormalizeTest.java"],
+    select = ["--select-class=com.legend.tools.guards.EdgeNormalizeTest"],
+    visibility = ["//pct:__pkg__"],
+    deps = [
+        "//tools/edgenet",
+        "@maven_test//:org_junit_jupiter_junit_jupiter_api",
+    ],
 )
 
 # G0: the inventory is complete, and every file in it is in some package's all_files (Bazel workplan P6-00)
@@ -122,7 +141,8 @@ action_kinds_report(
     # zlib. Wherever it builds (COMPILER_LIBRARY_PLATFORMS: Windows on x86-64 too, since 2026-10-09), and not elsewhere:
     # an incompatible tier would make this report, and so the guard, incompatible there too
     tiers = select({
-        "//tools/platforms:" + platform: _TIERS | {"//native:compiler": "native"}
+        # and its opt-in engine library (//native:engine, K2: the user's "product root, edge opt-in", 2026-11-18)
+        "//tools/platforms:" + platform: _TIERS | {"//native:compiler": "native", "//native:engine": "native"}
         for platform in COMPILER_LIBRARY_PLATFORMS
     } | {"//conditions:default": _TIERS}),
 )
@@ -223,9 +243,13 @@ git_marker(
     testonly = True,
 )
 
+# CI RUNS IT ON LINUX ALONE (the nightly redesign, 2026-12-08, NIGHTLY-DESIGN.md §6): the workflows' text is the same on
+# every platform, and on Windows shellcheck over main's 32 scripts (472 lines since the CI clean sheet) ran past the
+# 60 s of `small` 4 times of 4 (run 48097695554); 0.4 s on Linux. `ci-linux-only` is gates/BUILD.bazel's tag for a
+# test CI runs on Linux only as a matter of cost; `medium` gives a Windows desk room.
 native_test(
     name = "workflows_test",
-    size = "small",
+    size = "medium",
     src = _ACTIONLINT,
     args = [
         "-shellcheck=$(rootpath :shellcheck)",
@@ -237,6 +261,7 @@ native_test(
         ":workflows_git_marker",
         "//:workflows",
     ],
+    tags = ["ci-linux-only"],
     target_compatible_with = _SHELLCHECK_PLATFORMS,
 )
 
@@ -336,3 +361,82 @@ exports_files(
 )
 
 guards_package()
+
+# SHRINK-ONLY, BY THE MERGE-BASE (the edge audit's C.11, second half; the GUARD stream's C.13-CI, the orchestrator's GO of
+# 2026-11-17): a watched pin of a guard file grows (an entry added, a number raised) only with a dated note. The reader and
+# the rule on planted pins, hermetic, in the checks lane:
+py_library(
+    name = "shrink_only_lib",
+    srcs = ["shrink_only.py"],
+)
+
+py_test(
+    name = "shrink_only_test",
+    # medium (300 s): its 44 cases spawn git 482 times (the throwaway repositories' history and the check's own reads),
+    # 1.5 s of its 1.9 s here, and CI's Windows runner, where a process spawn costs far more, timed it out at small's
+    # 60 s (61.8 s, windows / checks at the PR head; PR #118 fix round, 2026-11-18)
+    size = "medium",
+    srcs = ["shrink_only_test.py"],
+    # the check's own target is read for its tags (the review of C.13-CI, M2, 2026-11-18), and its entry run as data
+    # (it runs the merge-base's copy: the review of 351e80daa2, M1, 2026-11-18); the real workflow's shrink-only job and
+    # the gate's suites, read as the check's own files (the review of the guard line, G, MUST-FIX 3 and SHOULD 4,
+    # 2026-11-18)
+    data = [
+        "BUILD.bazel",
+        "shrink_only_check.py",
+        "//:workflows",
+        "//gates:BUILD.bazel",
+    ],
+    main = "shrink_only_test.py",
+    deps = [":shrink_only_lib"],
+    visibility = ["//gates:__pkg__"],
+)
+
+# the lanes' lists in label order (2026-12-09, the contribution-friction fixes: two changes that each add a test merge
+# without a conflict)
+py_test(
+    name = "lanes_sorted_test",
+    size = "small",
+    srcs = ["lanes_sorted_test.py"],
+    args = ["$(rootpath //gates:BUILD.bazel)"],
+    data = ["//gates:BUILD.bazel"],
+    main = "lanes_sorted_test.py",
+)
+
+# ... and the check itself, HEAD against its merge-base with origin/main: it reads the repository's history, so it runs
+# outside the sandbox (local), is never answered from the cache (external: its inputs are the history and the guard
+# files, none of them declared -- the review of C.13-CI, M2, 2026-11-18: cached, //gates:local answered "PASSED"
+# whatever the pins became), and runs by name (manual: //gates:local lists it, and so does //gates:heavy for the lane
+# guard); CI runs the same script in gate.yml's shrink-only job, on a full clone
+py_test(
+    name = "shrink_only_check",
+    size = "small",
+    # its entry calls the one library that holds the check: one target compiles shrink_only.py (2026-11-18: listed in
+    # two targets' srcs, its .pyc was written by two actions, a conflict that kept //gates:local from building)
+    srcs = ["shrink_only_check.py"],
+    args = [
+        "--base",
+        "origin/main",
+    ],
+    main = "shrink_only_check.py",
+    tags = [
+        "external",
+        "local",
+        "manual",
+    ],
+    visibility = ["//gates:__pkg__"],
+    deps = [":shrink_only_lib"],
+)
+
+# THE CI POLICY, READ FROM THE WORKFLOWS (the CI clean sheet, 2026-12-07, step 0): the required check fails closed (it
+# needs every job and reds on any result but success), no schedule on the busy half hour and each has a backup time,
+# and the downloads cache is keyed by every pinned tools/**/*.bzl. Each rule is bitten on a planted copy. It reads the
+# workflows and every tools/ package's files (a new pin anywhere under tools/ is seen).
+py_test(
+    name = "ci_policy_test",
+    size = "small",
+    srcs = ["ci_policy_test.py"],
+    data = ["//:workflows"] + ["//%s:all_files" % p for p in PACKAGES if p.startswith("tools/")],
+    main = "ci_policy_test.py",
+    deps = ["@pypi//pyyaml"],
+)

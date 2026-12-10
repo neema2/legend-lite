@@ -37,20 +37,41 @@ public final class CrossStoreGuard {
         }
         var rt = ctx.findRuntime(runtimeFqn).orElseThrow(() -> new IllegalStateException(
                 "runtime '" + runtimeFqn + "' is not defined: Compiler.executesOn refuses that before execution"));
-        var bindings = withIncludes(rt.connectionBindings(), ctx);
-        // store -> bound connection, touched tables only. A touched store the runtime does not bind is
-        // REFUSED by name (it rode the session connection before C3b — legend-engine's
-        // connectionByElement at(0); SEMANTICS_REGISTER S27); the platform's own metamodel store is the
-        // one exemption: no runtime binds it, the executor routes it to the system database
+        // WHAT THE STATEMENT READS FIRST, then only what that needs (2026-11-29: until then every call walked the
+        // includes of every store the runtime binds before it looked at the statement -- 5% of a relational corpus
+        // run, for setups of hundreds of statements that read no table at all, under a runtime that binds dozens of
+        // stores; docs/records/corpus-speed-2026-11-29.md). The platform's own metamodel store is the one exemption:
+        // no runtime binds it, the executor routes it to the system database
+        var touched = new TreeSet<String>();
+        for (TypedSpec n : body) {
+            stores(n, touched);
+        }
+        touched.remove(com.legend.builtin.SystemMetamodel.STORE_FQN);
+        if (touched.isEmpty()) {
+            return;
+        }
+        // a store the runtime binds by name is read from its own binding; only a store it does not name can be one
+        // a bound database INCLUDES, and only then are the bindings' includes walked
+        var direct = rt.connectionBindings();
+        var bindings = direct.keySet().containsAll(touched) ? direct : withIncludes(direct, ctx);
+        // store -> bound connection, touched stores only. A touched store the runtime does not bind is REFUSED by
+        // name (it rode the session connection before C3b -- legend-engine's connectionByElement at(0);
+        // SEMANTICS_REGISTER S27)
         var conns = new TreeMap<String, String>();
-        for (TypedSpec n : body) {
-            collect(n, bindings, conns);
+        // (in the touched stores' order, which is sorted: the refusal names them in one order)
+        var unbound = new java.util.ArrayList<String>();
+        for (String store : touched) {
+            java.util.List<String> bound = bindings.get(store);
+            if (bound == null) {
+                unbound.add(store);
+                continue;
+            }
+            // a store bound to SEVERAL connections is itself the multi-connection shape the distinct-check below
+            // refuses, so record each under a keyed name
+            for (int i = 0; i < bound.size(); i++) {
+                conns.put(i == 0 ? store : store + "#" + i, bound.get(i));
+            }
         }
-        var unbound = new TreeSet<String>();
-        for (TypedSpec n : body) {
-            collectUnbound(n, bindings, unbound);
-        }
-        unbound.remove(com.legend.builtin.SystemMetamodel.STORE_FQN);
         if (!unbound.isEmpty()) {
             throw new com.legend.error.NotImplementedException("the query reads " + unbound + ", which runtime '"
                     + runtimeFqn + "' does not bind to a connection");
@@ -101,33 +122,13 @@ public final class CrossStoreGuard {
         return out;
     }
 
-    private static void collectUnbound(TypedSpec n,
-            java.util.Map<String, java.util.List<String>> bindings, TreeSet<String> unbound) {
-        if (n instanceof TypedTableReference t && !bindings.containsKey(t.store())) {
-            unbound.add(t.store());
-        }
-        for (TypedSpec c : n.children()) {
-            collectUnbound(c, bindings, unbound);
-        }
-    }
-
-    private static void collect(TypedSpec n,
-            java.util.Map<String, java.util.List<String>> bindings,
-            TreeMap<String, String> conns) {
+    /** The stores {@code n} reads, by its table references, into {@code into}. */
+    private static void stores(TypedSpec n, TreeSet<String> into) {
         if (n instanceof TypedTableReference t) {
-            java.util.List<String> bound = bindings.get(t.store());
-            if (bound != null) {
-                // a store bound to SEVERAL connections is itself the
-                // multi-connection shape the distinct-check below refuses,
-                // so record each under a keyed name
-                for (int i = 0; i < bound.size(); i++) {
-                    conns.put(i == 0 ? t.store() : t.store() + "#" + i,
-                            bound.get(i));
-                }
-            }
+            into.add(t.store());
         }
         for (TypedSpec c : n.children()) {
-            collect(c, bindings, conns);
+            stores(c, into);
         }
     }
 }

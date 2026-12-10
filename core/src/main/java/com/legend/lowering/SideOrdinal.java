@@ -24,6 +24,8 @@ import java.util.List;
  *
  * <ul>
  *   <li>A literal's rows (a VALUES source): its row index, a literal column of each row.</li>
+ *   <li>A list literal's elements (a select of one {@code UNNEST(<list literal>)}): the list's elements with their
+ *       places ({@link SqlSource.ListElements}, {@link #unnestedList}).</li>
  *   <li>A sorted select: {@code ROW_NUMBER() OVER (ORDER BY <its own sort expressions>)} among its own projections;
  *       a sorted DISTINCT select (the ordinal would count among its distinct columns) over its outputs, outside it,
  *       where its keys are outputs.</li>
@@ -37,11 +39,14 @@ import java.util.List;
  * re-parses a derived table's text for each plan it weighs, and a wrapper per grid side took the corpus's
  * columnValueDifferenceTest from 2,164 MB to 3,593 MB of heap in H2's database pass, the pass from under its 4 GB to
  * out of it (an OutOfMemoryError in H2's tokenizer, measured 2026-10-21).
+ *
+ * <p>Public since step 9's S10 (2026-11-30): its ordinal column and {@link #defined} are read by the test runner's host
+ * side batch ({@code testplan.HostSideBatch}, the lowering's until then); the rest stays the lowering's.
  */
-final class SideOrdinal {
+public final class SideOrdinal {
 
     /** The ordinal's column. */
-    static final String ORD = "__ord";
+    public static final String ORD = "__ord";
 
     private static final OutputCol ORD_OUT = new OutputCol(ORD, SqlType.Scalar.BIGINT, false);
 
@@ -49,7 +54,7 @@ final class SideOrdinal {
     }
 
     /** {@code q} with its rows' ordinal as its last output. */
-    static SqlQuery withOrdinal(SqlQuery q) {
+    public static SqlQuery withOrdinal(SqlQuery q) {
         SqlQuery defined = defined(q);
         if (defined != null) {
             return defined;
@@ -61,7 +66,12 @@ final class SideOrdinal {
     }
 
     /** {@code q} with the ordinal its plan defines, or null where it defines none. */
-    static @com.legend.base.Nullable SqlQuery defined(SqlQuery q) {
+    public static @com.legend.base.Nullable SqlQuery defined(SqlQuery q) {
+        if (q.outputs().stream().anyMatch(o -> o.name().equals(ORD))) {
+            // numbered already (a side's plan its reader numbered): its ordinal kept, never a second one beside it (the
+            // audit of 3f2fe452's fixes: H2 refuses the duplicate column)
+            return q;
+        }
         if (q instanceof com.legend.sql.SqlUnion u && u.all()) {
             return branchOrder(u);
         }
@@ -71,7 +81,12 @@ final class SideOrdinal {
         if (!s.orderBy().isEmpty()) {
             // a key that is a window's answer takes no place in another window's order: numbered outside, as a DISTINCT
             // select is (it would count the ordinal among its distinct columns), by its keys where they are outputs
-            if (!s.distinct() && s.orderBy().stream().noneMatch(k -> windowed(windowKey(s, k)))) {
+            // (a grouped or AGGREGATING select's window would read a column its aggregate consumed: numbered outside
+            // too -- the audit of 3f2fe452, a metamodel's documents gathered into one JSON array, "must be in the GROUP
+            // BY list" on H2 and DuckDB)
+            boolean grouped = !s.groupBy().isEmpty() || s.having() != null
+                    || s.projections().stream().anyMatch(p -> aggregates(p.expr()));
+            if (!s.distinct() && !grouped && s.orderBy().stream().noneMatch(k -> windowed(windowKey(s, k)))) {
                 return numberedInside(s);
             }
             List<SqlSelect.SortKey> keys = outputKeys(s);
@@ -83,6 +98,10 @@ final class SideOrdinal {
             // source's) does not keep its source's rows: no ordinal of its source's passes through it (2026-11-06,
             // H2's corpus: the union's ordinal written beside a SUM, "must be in the GROUP BY list")
             return null;
+        }
+        SqlQuery listed = unnestedList(s);
+        if (listed != null) {
+            return listed;
         }
         String alias;
         SqlSource from;
@@ -136,7 +155,7 @@ final class SideOrdinal {
      * union's order is not defined (a branch that carries no ordinal: the database judge's order is the database's
      * there too).
      */
-    static SqlQuery inBranchOrder(SqlQuery q) {
+    public static SqlQuery inBranchOrder(SqlQuery q) {
         if (!unionUnderPassThrough(q)
                 || q.outputs().stream().anyMatch(o -> ORD.equals(o.name()) || BRANCH.equals(o.name()))) {
             // no union, or a side that already carries an ordinal (numbered where its plan defined one)
@@ -161,7 +180,7 @@ final class SideOrdinal {
             return false;
         }
         return e instanceof com.legend.sql.SqlAgg.Reducer || e instanceof SqlExpr.OrderedListAgg
-                || e.children().stream().anyMatch(SideOrdinal::aggregates);
+                || e instanceof SqlExpr.JsonArrayAgg || e.children().stream().anyMatch(SideOrdinal::aggregates);
     }
 
     /** Whether {@code q} is a UNION ALL, or a select that keeps its one derived source's rows in order over one. */
@@ -198,6 +217,16 @@ final class SideOrdinal {
                     && bs.groupBy().isEmpty() && bs.having() == null && bs.limit() == null && bs.offset() == null) {
                 own = numberedInside(bs);
             }
+            if (own instanceof SqlSelect star && star.projections().isEmpty() && star.from().alias() != null
+                    && !(star.from() instanceof SqlSource.Join)) {
+                // a star frame (a list's elements with their places, unnestedList): its own columns, spelled, so the
+                // branch's index can stand beside them (the landing audit of C3: a union of unnests kept its order)
+                List<SqlSelect.Projection> spelled = new ArrayList<>();
+                for (OutputCol o : star.outputs()) {
+                    spelled.add(new SqlSelect.Projection(SqlExpr.Column.of(star.from().alias(), o), o.name(), o));
+                }
+                own = star.withProjections(spelled);
+            }
             if (!(own instanceof SqlSelect os) || os.projections().isEmpty()) {
                 return null;
             }
@@ -222,6 +251,71 @@ final class SideOrdinal {
         outs.add(ORD_OUT);
         return new SqlSelect(ps, false, new SqlSource.Subselect(numbered, "__o", null), null, List.of(), null, null,
                 List.of(), null, null, outs);
+    }
+
+    /** The alias of an unnested list's elements, as {@link #unnestedList} writes them. */
+    private static final String LISTED = "__lv";
+
+    /**
+     * A list literal's elements in their places (2026-12-10, the heavy-failures program's C3): a select of one row
+     * whose one value is {@code UNNEST(<list literal>)} -- PCT's zip tests' {@code [^Pair(...), ...]} -- read from the list's elements
+     * with their places ({@link SqlSource.ListElements}), its ordinal the element's place. Numbered by its arrival
+     * ({@code ROW_NUMBER() OVER ()}) the order was the database's: MariaDB writes the unnest as a UNION ALL of one-row
+     * selects and its window's filesort rotated them, so the zip tests failed on about half the runs (measured: 2 of 4).
+     * A compacted list's places are counted in the list as written and its NULL elements filtered after, so its places
+     * may have gaps: a reader orders by them (a reader that took a place for an index would see the gap). Null for any
+     * other select: a list that is no typed, non-empty literal (a computed list keeps its unnest), or a select that
+     * filters, groups, reads a source or holds more than the unnest.
+     */
+    private static @com.legend.base.Nullable SqlQuery unnestedList(SqlSelect s) {
+        if (!(s.from() instanceof SqlSource.Dual) || s.where() != null || s.qualify() != null
+                || s.projections().size() != 1 || s.outputs().size() != 1
+                || !SqlExpr.expandsRows(s.projections().get(0).expr())
+                || !(s.projections().get(0).expr() instanceof SqlExpr.Call c) || c.args().size() != 1) {
+            return null;
+        }
+        SqlExpr list = c.args().get(0) instanceof SqlExpr.CompactList cl ? cl.list() : c.args().get(0);
+        if (!(list instanceof SqlExpr.ArrayLit al) || al.elements().isEmpty()
+                || !(list.type() instanceof com.legend.sql.TypeFact.Typed t) || !(t.type() instanceof SqlType.Array)) {
+            // a list literal only (#179's round on b9afc1e1): a computed list -- sorted, mapped, filtered -- is a list
+            // function some dialects write only through the passes that place a lone unnest (H2's carrier strategies:
+            // "LIST_SORT reached a dialect without a list encoding"), so it keeps its unnest, numbered by arrival (a
+            // shape the record lists); a NULL, untyped or empty list has no rows to order, and DuckDB's table UNNEST
+            // refuses NULL ("UNNEST requires a single list as input", measured)
+            return null;
+        }
+        OutputCol out = s.outputs().get(0);
+        SqlSource.ListElements elements = new SqlSource.ListElements(list, LISTED, out, ORD_OUT);
+        // a compacted list is its elements less its NULL ones, each keeping its place among the list's (the order is
+        // the list's; a reader numbers by the place): a filter of rows, which every dialect writes, where a list
+        // compacted in an expression is not every dialect's (H2 writes no list filter, measured). A list literal of
+        // written values holds no NULL, so its compaction drops none (a fact fixed by the literal, the fold rule): no
+        // filter.
+        boolean compacted = c.args().get(0) instanceof SqlExpr.CompactList
+                && !(list instanceof SqlExpr.ArrayLit a && a.elements().stream().allMatch(SideOrdinal::literal));
+        SqlExpr present = compacted ? new SqlExpr.Call(com.legend.sql.SqlFn.IS_NOT_NULL,
+                List.of(SqlExpr.Column.of(LISTED, out))) : null;
+        // a star frame: the source's own columns, the element and then its place, in that order
+        return new SqlSelect(List.of(), false, elements, present, List.of(), null, null, List.of(), null, null,
+                List.of(out, ORD_OUT));
+    }
+
+    /** Whether {@code e} is a literal that is never NULL: a written value, or a struct whose every field is one or a
+     *  NULL of its declared type (a struct is never NULL itself). */
+    private static boolean literal(SqlExpr e) {
+        return switch (e) {
+            case SqlExpr.StructLit st -> st.fields().stream().allMatch(f -> literal(f.value())
+                    || f.value() instanceof SqlExpr.NullLit && f.declared() != null);
+            case SqlExpr.StringLit x -> true;
+            case SqlExpr.IntLit x -> true;
+            case SqlExpr.FloatLit x -> true;
+            case SqlExpr.DecimalLit x -> true;
+            case SqlExpr.BoolLit x -> true;
+            case SqlExpr.DateLit x -> true;
+            case SqlExpr.TimestampLit x -> true;
+            case SqlExpr.TimeLit x -> true;
+            default -> false;
+        };
     }
 
     /** A literal's rows, each with its index. */

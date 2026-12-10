@@ -1,7 +1,6 @@
 package com.legend;
 
 import com.legend.planner.CrossStoreGuard;
-import com.legend.planner.ProgramFacts;
 
 import com.legend.compiler.KnowledgeLayer;
 import com.legend.compiler.ModelBuilder;
@@ -36,14 +35,23 @@ public final class Compiler {
      *  router: which level users get is decided HERE. */
     public static ParsedModel parseModel(String source) {
         return ModelFromText.parse(source,
-                com.legend.parser.Dialect.LEGEND_LITE);
+                com.legend.parser.GrammarLevel.LEGEND_LITE);
     }
 
     /** Parse one query/expression at the PRODUCT level. */
     public static com.legend.protocol.spec.ValueSpecification
             parseQuery(String query) {
         // through the parse door, which asks the run's wall (C5-J item 1, 2026-11-15)
-        return com.legend.door.Parse.query(query, com.legend.parser.Dialect.LEGEND_LITE);
+        return com.legend.door.Parse.query(query, com.legend.parser.GrammarLevel.LEGEND_LITE);
+    }
+
+    /** A query's text as its lambda's protocol JSON at the PRODUCT level, without source information: text with no
+     *  leading {@code |} reads as a lambda of no parameters. Lite's API v1 {@code query/parse} (2026-11-17: lite's own
+     *  grammar, its islands included -- {@code #Cypher{...}#}, {@code #SQL}, {@code #TS}; legend-engine's grammarToJson,
+     *  the edge's, reads legend-engine's). Through the parse door's product entry, which reads legend-lite's one grammar
+     *  (J21 of the edge audit, 2026-11-17). */
+    public static String parseQueryJson(String query) {
+        return com.legend.door.Parse.lambdaJson(query, false);
     }
 
 
@@ -73,9 +81,22 @@ public final class Compiler {
      * @return the populated, queryable {@link ModelContext}.
      */
     public static ModelContext compileModel(@com.legend.base.Nullable String model) {
+        return compileModel(model, com.legend.parser.GrammarLevel.LEGEND_LITE);
+    }
+
+    /** {@link #compileModel(String)} with {@code model} read in {@code grammar}: a door whose code is written in a
+     *  grammar of its own names it (F02 of the one-edition census, 2026-12-03, the user's "8 okay": legend-engine's
+     *  routes read a model's text in legend-engine's grammar, lite's less its declared extensions, so a text that grammar
+     *  accepts is the model lite's reads, and an extension is refused in legend-engine's words). */
+    public static ModelContext compileModel(@com.legend.base.Nullable String model,
+            com.legend.parser.GrammarLevel grammar) {
         Objects.requireNonNull(model, "model");
-        return buildPositioned(ModelFromText.parse(model,
-                com.legend.parser.Dialect.LEGEND_LITE));
+        ModelContext ctx = buildPositioned(ModelFromText.parse(model, Objects.requireNonNull(grammar, "grammar")));
+        com.legend.planner.PlanningObserver seen = com.legend.planner.PlanningObserver.installed();
+        if (seen != null) {
+            seen.modelCompiled(ctx, model);   // the planner's observer (E-1): the server's query log, when named
+        }
+        return ctx;
     }
 
     /**
@@ -94,7 +115,7 @@ public final class Compiler {
     public static ModelContext compileModel(String model, String library) {
         Objects.requireNonNull(model, "model");
         Library lib = library(Objects.requireNonNull(library, "library"));
-        ParsedModel parsed = ModelFromText.parse(model, com.legend.parser.Dialect.LEGEND_LITE);
+        ParsedModel parsed = ModelFromText.parse(model, com.legend.parser.GrammarLevel.LEGEND_LITE);
         try {
             java.util.Set<String> known = new java.util.HashSet<>(bootFqns());
             known.addAll(lib.names());
@@ -110,15 +131,22 @@ public final class Compiler {
                                     + " library it is compiled over", id.qualified());
                 }
             }
-            return PureModelContext.from(layer.model(), layer.index(), null, lib.checked().without(layer.adopted()),
-                    com.legend.lowering.PlatformRegistrations.current());
+            ModelContext ctx = PureModelContext.from(layer.model(), layer.index(), null,
+                    lib.checked().without(layer.adopted()), com.legend.lowering.PlatformRegistrations.current());
+            com.legend.planner.PlanningObserver seen = com.legend.planner.PlanningObserver.installed();
+            if (seen != null) {
+                // the one text this model is (above), so a logged query replays over the same model (the audit of step
+                // 9's S11, 2026-11-30, S3(d): a model held over a library was never told)
+                seen.modelCompiled(ctx, model + "\n" + library);
+            }
+            return ctx;
         } catch (com.legend.error.ModelException e) {
             java.util.Optional<String> where = e.element() == null ? java.util.Optional.empty()
                     : parsed.position(e.element());
             if (where.isEmpty()) {
                 throw e;
             }
-            throw new com.legend.error.ModelException(e.phase(), where.get() + " " + e.getMessage(), e.element());
+            throw com.legend.error.ModelException.placed(e, where.get());
         }
     }
 
@@ -159,7 +187,7 @@ public final class Compiler {
 
     private static Library library(String text) {
         return LIBRARIES.getOrCompute(com.legend.cache.Hash.ofUtf8(text), () -> {
-            ParsedModel parsed = ModelFromText.parse(text, com.legend.parser.Dialect.LEGEND_LITE);
+            ParsedModel parsed = ModelFromText.parse(text, com.legend.parser.GrammarLevel.LEGEND_LITE);
             // the library alone over the boot layer, checked strictly (a library that does not compile is refused
             // whole, as compileModel refuses a model): the layer's own elements, then the boot layer's
             Layer layer;
@@ -175,7 +203,7 @@ public final class Compiler {
                 if (where.isEmpty()) {
                     throw e;
                 }
-                throw new com.legend.error.ModelException(e.phase(), where.get() + " " + e.getMessage(), e.element());
+                throw com.legend.error.ModelException.placed(e, where.get());
             }
             NormalizedModel own = new NormalizedModel(List.copyOf(layer.model().elements().subList(0, layer.own())),
                     layer.model().imports(), layer.model().legacySurfaces());
@@ -224,8 +252,8 @@ public final class Compiler {
     }
 
     /** {@link #buildModel}, an element's error decorated with where the element starts ({@code ParsedModel.position}:
-     *  the positions live on the model as given -- resolution rebuilds it without them -- so the driver is where the
-     *  source meets the failure). */
+     *  the positions live on the model as given -- the rebuilds after resolution (normalizeLayer's, KnowledgeLayer's)
+     *  drop them -- so the driver is where the source meets the failure). */
     private static ModelContext buildPositioned(ParsedModel parsed) {
         try {
             return buildModel(parsed);
@@ -235,7 +263,7 @@ public final class Compiler {
             if (where.isEmpty()) {
                 throw e;
             }
-            throw new com.legend.error.ModelException(e.phase(), where.get() + " " + e.getMessage(), e.element());
+            throw com.legend.error.ModelException.placed(e, where.get());
         }
     }
 
@@ -285,7 +313,7 @@ public final class Compiler {
     public static ParsedModule parseSources(List<ModelSource> sources,
             java.util.function.@com.legend.base.Nullable BiConsumer<String, String> parseWallSink) {
         return parseSources(sources, parseWallSink,
-                com.legend.parser.Dialect.LEGEND_LITE);
+                com.legend.parser.GrammarLevel.LEGEND_LITE);
     }
 
     /** As above, DIALECT-EXPLICIT: the caller declares its sources'
@@ -293,7 +321,7 @@ public final class Compiler {
      *  LEGEND_PLATFORM; user batches are LEGEND_LITE). */
     public static ParsedModule parseSources(List<ModelSource> sources,
             java.util.function.@com.legend.base.Nullable BiConsumer<String, String> parseWallSink,
-            com.legend.parser.Dialect dialect) {
+            com.legend.parser.GrammarLevel dialect) {
         Objects.requireNonNull(sources, "sources");
         List<com.legend.model.PackageableElement> elements = new java.util.ArrayList<>();
         java.util.Map<String, Integer> offsets = new java.util.HashMap<>();
@@ -706,10 +734,8 @@ public final class Compiler {
             if (srcName == null || off == null) {
                 throw e;
             }
-            throw new com.legend.error.ModelException(e.phase(),
-                    srcName + " " + ParsedModel.positionIn(java.util.Objects.requireNonNull(
-                                    module.sourceTexts().get(srcName)), off)
-                            + " " + e.getMessage(), e.element());
+            throw com.legend.error.ModelException.placed(e, srcName + " " + ParsedModel.positionIn(
+                    java.util.Objects.requireNonNull(module.sourceTexts().get(srcName)), off));
         }
     }
 
@@ -736,7 +762,12 @@ public final class Compiler {
      * model is compiled once ({@link #compileModel}) and never again per question.
      */
     public static TypedQuery query(ModelContext ctx, String query) {
-        return query(ctx, parseQuery(query));
+        TypedQuery typed = query(ctx, parseQuery(query));
+        com.legend.planner.PlanningObserver seen = com.legend.planner.PlanningObserver.installed();
+        if (seen != null) {
+            seen.queryTyped(typed, query);   // the planner's observer (E-1): the server's query log, when named
+        }
+        return typed;
     }
 
     /** {@link #query(ModelContext, String)} for a query that arrives ALREADY PARSED — an upstream {@code pure/v1}
@@ -887,25 +918,9 @@ public final class Compiler {
 
 
 
-    /**
-     * COMPILED-STATE effect query over a resolved statement body: does
-     * executing it WRITE (DDL/executeInDb, transitively through compiled
-     * user-function bodies — owner: the compiler's
-     * {@link com.legend.compiler.spec.StatementEffects} scan over the
-     * native catalog)? TDG
-     * generators count as effectful here: their carrier materializes
-     * temp tables. The flip probe's re-run safety fact — derived from
-     * the program, never from harness heuristics.
-     */
-    public static boolean hasStatementEffects(
-            com.legend.protocol.spec.ValueSpecification resolved,
-            ModelContext ctx) {
-        // the platform's facts about the program ({@link ProgramFacts}), in one typing pass; programFacts, the public
-        // door that answered them all, went 2026-11-15 (C5-J's last round, A3): the PCT runner reads them off its test
-        // plan, and no caller was left
-        SpecCompiler specs = new SpecCompiler(ctx);
-        return ProgramFacts.of(specs.typeQueryBody(resolved), specs).effects();
-    }
+    // (hasStatementEffects, whether a program's statements carry effects: the test planner's since step 9's S9
+    // (2026-11-30), TestExecution.statementEffects, over testplan.ProgramFacts.statementEffects -- its callers were the test runner's, the service test
+    // runner's and the corpus's; a core tool asks the compiler's effect scan, StatementEffects, itself)
 
 
 
@@ -915,54 +930,42 @@ public final class Compiler {
      * Phases G&frac12;&rarr;I for an already NAME-RESOLVED query AST — the
      * SQL PLAN without execution (the {@code toSQLString} surface: the
      * caller renders with a dialect of its choosing and compares text).
-     */
-    /**
-     * {@code relationalRootForm}: a BARE class root renders as the engine's
-     * flat relational SELECT — primary-key columns ({@code pk_0}..) plus
-     * the property leaves — instead of the platform's JSON envelope. The
-     * engine assembles objects HOST-side from that flat select, so its
-     * {@code toSQLString} goldens pin this form; execution paths never use
-     * it (Java orchestrates, the database executes — the envelope stays).
+     * {@code specs}: the spec compiler of the code the query belongs to -- a nested query's, its enclosing query's -- so
+     * it is typed in that code's edition (B1a of the one-edition program, 2026-12-06: until then the model, typed with
+     * {@code SpecCompiler.unchecked}, lite's functions with no cross-type check whatever the code's edition; the
+     * three-argument form, lite's code in lite's edition, deleted with it: the product called it nowhere, and typing in
+     * an edition here reached the edition rows from outside the type-checker). {@code explicitMappingFqn}: class
+     * fetches resolve against THIS mapping — the caller's API surface named one (scanColumns(tree, m): lineage lowering
+     * must dispatch under the call's own mapping, never the ambient runtime candidates). (Its
+     * {@code relationalRootForm} flag, legend-engine's flat relational SELECT of a bare class root, which every caller
+     * passed false, went with legend-engine's SQL text: A2 of the compatibility program, 2026-11-19, CP-4.)
      */
     public static com.legend.sql.SqlQuery lowerResolved(
-            com.legend.protocol.spec.ValueSpecification resolved, ModelContext ctx,
-            String runtimeFqn, boolean relationalRootForm) {
-        return lowerResolved(resolved, ctx, runtimeFqn, relationalRootForm,
-                null);
-    }
-
-    /** {@code explicitMappingFqn}: class fetches resolve against THIS
-     * mapping — the caller's API surface named one (scanColumns(tree, m):
-     * lineage lowering must dispatch under the call's own mapping, never
-     * the ambient runtime candidates). */
-    public static com.legend.sql.SqlQuery lowerResolved(
-            com.legend.protocol.spec.ValueSpecification resolved, ModelContext ctx,
-            String runtimeFqn, boolean relationalRootForm,
+            com.legend.protocol.spec.ValueSpecification resolved, SpecCompiler specs,
+            String runtimeFqn,
             @com.legend.base.Nullable String explicitMappingFqn) {
-        SpecCompiler specs = new SpecCompiler(ctx);
+        ModelContext ctx = specs.ctx();
         java.util.List<TypedSpec> body = specs.typeQueryBody(resolved);
         // a statement's own SQL text (an executeInDb's read) refused by name first, as every product door and the
         // seed's one entry refuse it: this lowers on its own (the follow-up audit's G1, 2026-11-14)
         com.legend.planner.QueryDoor.refuseRawSql(body, specs);
         body = new com.legend.compiler.spec.UserCallInliner(specs).inlineBody(body);
-        boolean temporalRoot = com.legend.compiler.element.Temporal
-                .anyTemporalGetAll(body, ctx);
         body = new com.legend.resolver.StoreResolver(ctx, specs)
                 .resolve(body, runtimeFqn, explicitMappingFqn);
         CrossStoreGuard.check(body, ctx, runtimeFqn);
-        if (relationalRootForm) {
-            body = com.legend.resolver.RelationalRootForm.apply(body, ctx);
-        }
         // D91: equal() over keyed instances is the key relation on every lane
         // every object carries its identity and its class (docs/OBJECT_IDENTITY_2026_10_20.md §3.1)
         com.legend.lowering.Lowerer lw = new com.legend.lowering.Lowerer(
                 t -> com.legend.compiler.element.ClassLayouts.objectLayoutOf(ctx, t),
                 f -> ctx.findClass(f).isPresent(), ctx.implementations())
                 .withInstanceKeys(t -> com.legend.compiler.element.EqualityKeys.resolve(ctx, t))
-                .withObjectIdentity(new com.legend.lowering.ObjectSites()::idOf);
-        if (!temporalRoot) {
-            lw = lw.withEngineExistsJoinForm();
-        }
+                .withObjectIdentity(new com.legend.lowering.ObjectSites()::idOf)
+                // the query's connection's data: the name its object references give it (register S362; census C12d;
+                // the connection's own since 2026-12-06)
+                .withObjectReferenceConnection(() -> executesOn(ctx, runtimeFqn).objectReferenceName())
+                // a Float literal as the runtime's database computes it (register S20, Phase 5b)
+                .withFloatLiteralKind(() -> runtimeFqn == null ? null
+                        : com.legend.database.Databases.dialect(executesOn(ctx, runtimeFqn)).floatLiteralKind());
         return lw.lower(body);
     }
 
@@ -978,8 +981,21 @@ public final class Compiler {
      * signature-broken walls under the plain FQN.
      */
     public static java.util.Map<String, String> compileAllBodies(ModelContext ctx) {
-        SpecCompiler specs = new SpecCompiler(ctx);
         java.util.Map<String, String> walls = new java.util.LinkedHashMap<>();
+        bodyFailures(ctx, com.legend.compiler.spec.edition.Edition.LITE)
+                .forEach((where, e) -> walls.put(where, String.valueOf(e.getMessage())));
+        return walls;
+    }
+
+    /** {@link #compileAllBodies(ModelContext)}'s errors themselves, typed in {@code edition}: a door words them
+     *  (lite's error record is its typed output; the edge words upstream's sentence from it, tenet 3 of the six --
+     *  the one-edition program's L7, C38, 2026-12-03: until then a door handed the core its words). */
+    private static java.util.Map<String, RuntimeException> bodyFailures(ModelContext ctx,
+            com.legend.compiler.spec.edition.Edition edition) {
+        // a compile check is the door's: each body typed in the edition the door admits it in (lite's refuses a
+        // comparison across types in a body; a compatibility edition accepts it)
+        SpecCompiler specs = new SpecCompiler(ctx, edition);
+        java.util.Map<String, RuntimeException> walls = new java.util.LinkedHashMap<>();
         // the MODULE's own bodies: the boot layer's (the system metamodel's
         // functions, the prelude's lifted derived properties and constraints)
         // are compiled once per process and typed by the spec census
@@ -994,7 +1010,7 @@ public final class Compiler {
             try {
                 overloads = ctx.findFunction(fqn);
             } catch (RuntimeException e) {
-                walls.put(fqn, String.valueOf(e.getMessage()));
+                walls.put(fqn, e);
                 continue;
             }
             for (com.legend.compiler.element.TypedFunction tf : overloads) {
@@ -1007,7 +1023,7 @@ public final class Compiler {
                 try {
                     specs.compile(tf);
                 } catch (RuntimeException e) {
-                    walls.put(tf.id().qualified(), String.valueOf(e.getMessage()));
+                    walls.put(tf.id().qualified(), e);
                 }
             }
         }
@@ -1024,24 +1040,55 @@ public final class Compiler {
      * listed as one of its errors.
      */
     public static java.util.List<String> compileErrors(String model) {
-        return compileErrorsOf(() -> compileModel(model));
+        return messages(compileFailures(model, com.legend.compiler.spec.edition.Edition.LITE));
     }
 
     /** {@link #compileErrors(String)} for a model given as protocol records ({@link
      *  #compileModel(com.legend.protocol.Protocol.PureModelContextData)}, leg 8 step 3: a client's
      *  {@code PureModelContextData}). */
     public static java.util.List<String> compileErrors(com.legend.protocol.Protocol.PureModelContextData model) {
-        return compileErrorsOf(() -> compileModel(model));
+        return messages(compileFailures(model, com.legend.compiler.spec.edition.Edition.LITE));
     }
 
-    private static java.util.List<String> compileErrorsOf(java.util.function.Supplier<ModelContext> model) {
+    /** {@link #compileErrors(String)}'s errors themselves, in the edition a door admits the model in: each door words
+     *  them (lite's route as its refusal record, the compatibility edge's as legend-engine does, {@code
+     *  edge.PureMessages.compile}), and a compatibility door's check types a model as its audience does, so a
+     *  comparison across types in a function's body is no error there (the edition program's step 4, 2026-11-26).
+     *  The core takes no words (the one-edition program's L7, C38, 2026-12-03: until then each door handed it a
+     *  {@code Function<Throwable, String>}). */
+    public static java.util.List<RuntimeException> compileFailures(String model,
+            com.legend.compiler.spec.edition.Edition edition) {
+        return compileFailures(model, com.legend.parser.GrammarLevel.LEGEND_LITE, edition);
+    }
+
+    /** {@link #compileFailures(String, com.legend.compiler.spec.edition.Edition)} with {@code model} read in
+     *  {@code grammar} ({@link #compileModel(String, com.legend.parser.GrammarLevel)}): a text the grammar refuses is
+     *  the model's one failure, as any first element error is (F02, 2026-12-03). */
+    public static java.util.List<RuntimeException> compileFailures(String model,
+            com.legend.parser.GrammarLevel grammar, com.legend.compiler.spec.edition.Edition edition) {
+        return failuresOf(() -> compileModel(model, grammar), edition);
+    }
+
+    /** {@link #compileFailures(String, com.legend.compiler.spec.edition.Edition)} for a model given as protocol
+     *  records. */
+    public static java.util.List<RuntimeException> compileFailures(com.legend.protocol.Protocol.PureModelContextData model,
+            com.legend.compiler.spec.edition.Edition edition) {
+        return failuresOf(() -> compileModel(model), edition);
+    }
+
+    private static java.util.List<RuntimeException> failuresOf(java.util.function.Supplier<ModelContext> model,
+            com.legend.compiler.spec.edition.Edition edition) {
         ModelContext ctx;
         try {
             ctx = model.get();
         } catch (com.legend.error.LegendCompileException | com.legend.error.NotImplementedException e) {
-            return java.util.List.of(String.valueOf(e.getMessage()));
+            return java.util.List.of(e);
         }
-        return java.util.List.copyOf(compileAllBodies(ctx).values());
+        return java.util.List.copyOf(bodyFailures(ctx, edition).values());
+    }
+
+    private static java.util.List<String> messages(java.util.List<RuntimeException> failures) {
+        return failures.stream().map(e -> String.valueOf(e.getMessage())).toList();
     }
 
 }

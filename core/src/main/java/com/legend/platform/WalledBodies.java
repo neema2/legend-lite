@@ -96,6 +96,16 @@ public final class WalledBodies {
         REASONS.put("meta::pure::functions::lang::tests::new::testNewGenericFunc",
                 new Wall(Kind.CANNOT_IMPLEMENT,
                         "REFLECTION: instantiation from a Class value (new(class, id)) — not modeled"));
+        // legend-pure's own tests of is (is.pure): testIsPrimitive asks is of two Integers and of two Strings, testIsEnum
+        // of an enumeration's value against an Integer and a String against one. is is identity, and a primitive has
+        // none: the type-checker refuses is with a primitive side at every door, naming == and eq (register S463, the
+        // user's ruling of 2026-12-03, "Okay agree with all"; c0dc609), so neither body types. Walled with that reason
+        // (2026-12-04, the landing's preparation: since c0dc609 they were the spec body census's two UNWALLED boot
+        // failures)
+        Wall isOfAPrimitive = new Wall(Kind.CANNOT_IMPLEMENT, "is of a primitive, refused by decision (register"
+                + " S463): a primitive has no identity -- == compares its value, eq its type and its value");
+        REASONS.put("meta::pure::functions::boolean::tests::is::testIsPrimitive", isOfAPrimitive);
+        REASONS.put("meta::pure::functions::boolean::tests::is::testIsEnum", isOfAPrimitive);
         return java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(REASONS));   // immutable (ArchitectureTest invariant 3)
     }
 

@@ -99,12 +99,11 @@ public record RowLoad(@Nullable String schema, String table, com.legend.sql.Name
         return written(dialect);
     }
 
-    /** {@link #inserts} as THE REFEREE'S COPY writes them ({@code CsvSeed.planned}): the compatibility edge's replay of
-     *  the plan's rows on its own H2, which keeps what its columns keep -- the refusal of a cell finer than its column
-     *  is the plan's target's ({@link #statements}), never the edge's (G5: the edge depends on the product, never the
-     *  reverse; a SQLite target keeps nine digits its referee's H2 does not). */
-    public List<String> refereeStatements(com.legend.sql.dialect.SqlDialect referee) {
-        return written(referee);
+    /** {@link #inserts} as {@code dialect} writes them, with no refusal of a cell finer than its column: for a reader of
+     *  the rows that keeps what its own columns keep (the refusal is the plan's target's, {@link #statements}). Step 9's
+     *  S7 (2026-11-30): until then named for its one caller, the SQL-text replay's copy, which is the test runner's now. */
+    public List<String> writtenIn(com.legend.sql.dialect.SqlDialect dialect) {
+        return written(dialect);
     }
 
     private List<String> written(com.legend.sql.dialect.SqlDialect dialect) {
@@ -173,7 +172,7 @@ public record RowLoad(@Nullable String schema, String table, com.legend.sql.Name
                     // a Decimal(2,0) ClickHouse overflowed, 1e-50 a 51-digit DECIMAL on Trino); a plain one its digits,
                     // an exact decimal the database assigns to the column
                     yield t.indexOf('e') >= 0 || t.indexOf('E') >= 0
-                            ? new SqlExpr.Cast(new SqlExpr.StringLit(t), com.legend.sql.SqlType.Scalar.DOUBLE)
+                            ? new SqlExpr.Cast(new SqlExpr.StringLit(t), com.legend.sql.SqlType.Scalar.DOUBLE, SqlExpr.Reason.DECLARED)
                             : new SqlExpr.DecimalLit(new BigDecimal(t));
                 }
                 // upstream's H2 rule (h2Extension2_1_214.pure's bitValueFromString, read from the pinned sources):
@@ -193,12 +192,14 @@ public record RowLoad(@Nullable String schema, String table, com.legend.sql.Name
                 // cell is parsed by its database (the user's ruling, 2026-11-10, "Yes to both"): Java parses nothing,
                 // and a text the database rejects fails under the load's name
                 case DATE -> DATE.matcher(t).matches() ? new SqlExpr.DateLit(t)
-                        : new SqlExpr.Cast(new SqlExpr.StringLit(text), com.legend.sql.SqlType.Scalar.DATE);
-                case TIMESTAMP, TIMESTAMP_NS -> DATE_TIME.matcher(t).matches() ? new SqlExpr.TimestampLit(t)
-                        : new SqlExpr.Cast(new SqlExpr.StringLit(text), com.legend.sql.SqlType.Scalar.TIMESTAMP);
+                        : new SqlExpr.Cast(new SqlExpr.StringLit(text), com.legend.sql.SqlType.Scalar.DATE, SqlExpr.Reason.DECLARED);
+                // the finest (ruling 7; no store declares it): a cell as a TIMESTAMP's, refused past the database's
+                // finest digits (refuseFinerThanKept)
+                case TIMESTAMP, TIMESTAMP_NS, TIMESTAMP_FINEST -> DATE_TIME.matcher(t).matches() ? new SqlExpr.TimestampLit(t)
+                        : new SqlExpr.Cast(new SqlExpr.StringLit(text), com.legend.sql.SqlType.Scalar.TIMESTAMP, SqlExpr.Reason.DECLARED);
                 case TIME -> TIME.matcher(t).matches() ? new SqlExpr.TimeLit(t)
-                        : new SqlExpr.Cast(new SqlExpr.StringLit(text), com.legend.sql.SqlType.Scalar.TIME);
-                case JSON -> new SqlExpr.Cast(new SqlExpr.StringLit(text), com.legend.sql.SqlType.Scalar.JSON);
+                        : new SqlExpr.Cast(new SqlExpr.StringLit(text), com.legend.sql.SqlType.Scalar.TIME, SqlExpr.Reason.DECLARED);
+                case JSON -> new SqlExpr.Cast(new SqlExpr.StringLit(text), com.legend.sql.SqlType.Scalar.JSON, SqlExpr.Reason.DECLARED);
                 case VARCHAR -> new SqlExpr.StringLit(text);
                 case OTHER, DISTINCT, ARRAY, OBJECT -> throw unsupported(c, p.kind().name());
             };
@@ -216,10 +217,15 @@ public record RowLoad(@Nullable String schema, String table, com.legend.sql.Name
     private void refuseFinerThanKept(com.legend.sql.dialect.SqlDialect dialect) {
         for (int c = 0; c < types.size(); c++) {
             if (!(types.get(c) instanceof SqlDdl.ColumnType.Plain p) || (p.kind() != SqlDdl.ColumnType.Kind.TIMESTAMP
-                    && p.kind() != SqlDdl.ColumnType.Kind.TIMESTAMP_NS)) {
+                    && p.kind() != SqlDdl.ColumnType.Kind.TIMESTAMP_NS
+                    && p.kind() != SqlDdl.ColumnType.Kind.TIMESTAMP_FINEST)) {
                 continue;
             }
-            int kept = p.kind() == SqlDdl.ColumnType.Kind.TIMESTAMP_NS ? 9 : dialect.timestampColumnDigits();
+            // the finest kind keeps the database's finest digits (the confirming audit of the setup-SQL build: no
+            // cell of it skips the refusal)
+            int kept = p.kind() == SqlDdl.ColumnType.Kind.TIMESTAMP_NS ? 9
+                    : p.kind() == SqlDdl.ColumnType.Kind.TIMESTAMP_FINEST ? dialect.finestTimestampDigits()
+                    : dialect.timestampColumnDigits();
             for (List<String> row : rows) {
                 String text = row.get(c);
                 if (text == null || !DATE_TIME.matcher(text.strip()).matches()) {

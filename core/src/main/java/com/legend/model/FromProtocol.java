@@ -351,7 +351,7 @@ public final class FromProtocol {
             // a BARE VARCHAR is unbounded, not zero-width — the model's
             // own convention (RelationalDataType.fromName). Engine requires
             // the size (walker:296), so this only covers legend-lite's
-            // documented superset; PlanText renders the size verbatim.
+            // documented superset.
             case "Varchar" -> new RelationalDataType.Varchar(
                     t.size() == null ? java.lang.Integer.MAX_VALUE : size);
             case "Char" -> new RelationalDataType.Char_(size);
@@ -512,7 +512,9 @@ public final class FromProtocol {
                                     cd.databaseType(), cd.specification(),
                                     cd.authentication());
                         }
-                        inline.add(cd);
+                        // named in an object reference where the runtime writes it (2026-12-06, register S362)
+                        inline.add(cd.withData(ConnectionData.declared(
+                                ConnectionDefinition.inRuntime(qn, store, ic.id()))));
                         bindings.computeIfAbsent(store, k -> new ArrayList<>())
                                 .add(synth);
                     }
@@ -536,7 +538,8 @@ public final class FromProtocol {
                     }
                     case Protocol.PMongoDbConnection mcv -> {
                         String synth = qn + "$" + store + "$" + ic.id();
-                        inline.add(MongoDeclarations.toConnection(synth, mcv));
+                        inline.add(MongoDeclarations.toConnection(synth, mcv).withData(ConnectionData.declared(
+                                ConnectionDefinition.inRuntime(qn, store, ic.id()))));
                         bindings.computeIfAbsent(store, k -> new ArrayList<>())
                                 .add(synth);
                     }

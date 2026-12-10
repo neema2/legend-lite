@@ -39,7 +39,7 @@ class TypeHoleDeletedTest {
         // copy) included (the re-audit's B-6, 2026-11-09)
         for (String tree : List.of("core/src/main/java", "core/src/main/mongodb", "core/src/main/duckdb",
                 "core/src/main/postgres", "wasm")) {
-            files.addAll(SourceFiles.under(tree));
+            files.addAll(SourceFiles.underWithMoved(tree));
         }
         assertTrue(files.size() > 500, "too few sources read to prove anything: " + files.size());
         List<String> found = new ArrayList<>();

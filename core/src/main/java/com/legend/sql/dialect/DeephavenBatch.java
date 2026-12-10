@@ -1385,7 +1385,7 @@ final class DeephavenBatch {
                 String hi = "nth(" + o + " + (long) ceil(" + k + "), " + sorted + ")";
                 yield List.of(new Spec(c + " = count(" + v + ")", null),
                         new Spec(o + " = len(" + v + ") - " + c, null),
-                        new Spec(k + " = " + Deephaven.doubleLiteral(p.value()) + " * (" + c + " - 1)", null),
+                        new Spec(k + " = " + Deephaven.formulaDouble(p.value()) + " * (" + c + " - 1)", null),
                         new Spec(sorted + " = sort(" + v + ")", null),
                         new Spec(r + " = (" + c + " == 0 ? NULL_DOUBLE : " + lo + " + (" + hi + " - " + lo + ") * ("
                                 + k + " - floor(" + k + ")))", null));
@@ -1577,7 +1577,7 @@ final class DeephavenBatch {
     private static SqlExpr inDoubles(SqlAgg.Reducer r, SqlExpr arg) {
         boolean doubles = r.type() instanceof com.legend.sql.TypeFact.Typed t && t.type() == com.legend.sql.SqlType.Scalar.DOUBLE;
         return doubles && r.fn() != SqlAgg.Fn.ARG_MIN && r.fn() != SqlAgg.Fn.ARG_MAX && Deephaven.bigDecimal(arg)
-                ? new SqlExpr.Cast(arg, com.legend.sql.SqlType.Scalar.DOUBLE) : arg;
+                ? new SqlExpr.Cast(arg, com.legend.sql.SqlType.Scalar.DOUBLE, SqlExpr.Reason.DIALECT) : arg;
     }
 
     private static SqlExpr averaged(SqlAgg.Fn fn, SqlExpr arg) {
@@ -1626,11 +1626,11 @@ final class DeephavenBatch {
             case SqlSource.Subselect sub -> subselect(sub, scope);
             case SqlSource.Join j -> join(j, scope);
             case SqlSource.Dual d -> simple("emptyTable", "\"size\": \"1\"");
+            case SqlSource.ListElements le -> throw new DialectCapability("a list's elements with their places reached"
+                    + " Deephaven, which holds no list: no shape yet");
             case SqlSource.Values v -> throw new DialectCapability("a literal relation reached Deephaven: no shape"
                     + " yet");
             case SqlSource.Cte c -> cte(c, scope);
-            case SqlSource.VarSetPlaceholder v -> throw new IllegalStateException("a plan variable (" + v.varName()
-                    + ") reached an executable dialect: plan-text vocabulary only");
             case SqlSource.RawSql r -> throw new DialectCapability("a raw statement as a relation reached Deephaven,"
                     + " which runs no SQL text");
             case SqlSource.Catalog c -> throw new DialectCapability("a catalog grid reached Deephaven: its catalog is"
@@ -2064,7 +2064,7 @@ final class DeephavenBatch {
                 case TIME -> "java.time.LocalTime";
                 case TIMESTAMP -> "java.time.Instant";
                 case VARCHAR -> "java.lang.String";
-                case TIMESTAMP_NS, JSON, OTHER, DISTINCT, ARRAY, OBJECT -> throw new DialectCapability("column " + column
+                case TIMESTAMP_NS, TIMESTAMP_FINEST, JSON, OTHER, DISTINCT, ARRAY, OBJECT -> throw new DialectCapability("column " + column
                         + " is " + p.kind() + ", which no Deephaven column holds yet");
             };
             case SqlDdl.ColumnType.Sized s -> switch (s.kind()) {

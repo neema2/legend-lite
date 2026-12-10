@@ -9,7 +9,6 @@ import com.legend.protocol.TypeExpression;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import java.io.IOException;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.nio.charset.StandardCharsets;
@@ -23,7 +22,6 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.stream.Stream;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -115,4 +113,14 @@ public class ClaimRegistryTest {
                     + " (pin " + UNCLAIMED_MAX + ") — tighten UNCLAIMED_MAX");
         }
     }
+
+    // substringAsGiven's and substrAsGiven's claim pins ("one product claimer, Scalars; its namer the door's
+    // EngineTable": the user's rulings of 2026-11-19 ~21:10 and 2026-11-20 ~07:45) left with the two natives,
+    // 2026-11-26 (the edition program's step 5): they are rules a door's table names (lowering.NamedRule), no
+    // functions of the language, so this ledger has no row for them. The fact the pins held -- no product class
+    // chooses one -- is SystemArchitectureTest.anEditionsTableAloneNamesARule's, over the compiled classes. The two pins
+    // were the user's; their replacement by that rule is put to the user (the plan record's section 6b), under the
+    // standing word of 2026-11-25 on small ruled changes. That rule went 2026-12-02 with its subject (the one-edition
+    // program's L4, census C17/C18: the tables and lowering.NamedRule deleted); legend-engine's substring is a function
+    // of the core the type-checker writes for its edition's code, settled per database by OfTheDatabase.
 }

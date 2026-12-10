@@ -10,7 +10,7 @@ import com.legend.exec.ProductRun;
 import com.legend.exec.SessionSource;
 import com.legend.json.Json;
 import com.legend.model.ConnectionDefinition.DatabaseType;
-import com.legend.result.Collector;
+import com.legend.testing.Collector;
 import com.legend.result.Output;
 import com.legend.sql.OutputCol;
 import com.legend.sql.SqlSelect;

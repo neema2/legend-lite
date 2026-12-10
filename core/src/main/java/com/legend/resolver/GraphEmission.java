@@ -57,6 +57,10 @@ final class GraphEmission {
      * through a checked emitter, and its children through the same. */
     private final boolean checked;
 
+    // (keyText, a key's arguments in the plan style's text, D1.2: deleted 2026-12-03, census C06 of the one-edition
+    // program -- a key with arguments is the property call as Pure writes it, callKey, on every door; legend-engine's
+    // door re-spells it, edge.Presenter#engineKeys)
+
     GraphEmission(ModelContext ctx, ClassSources sources,
             AssociationJoins assocMaterial, TemporalFrame temporal,
             BiFunction<StoreResolver.Context, String,
@@ -568,15 +572,16 @@ final class GraphEmission {
                 checkedConstraints(cs, slotPrefixes, stripped, rowVar,
                         rowType, context, toRow),
                 node.removeNullKeys(), node.removeEmptySets(),
-                node.objectRefPrefix(), node.engineExecuteCardinality());
+                node.objectRefPrefix(), node.readThroughExecuteValues());
     }
 
     /** The CHECKED envelope's constraint set — the class hierarchy's
      * constraints (own first, then supertypes'; the engine's
      * allConstraintsInHierarchy walk), each predicate/message inlined
      * through the row bindings like any leaf. The DEFINER class rides as
-     * {@code ruleDefinerPath}; a constraint without {@code ~message}
-     * takes the engine's default spelling (flatdata checked goldens). */
+     * {@code ruleDefinerPath}; a constraint without {@code ~message} has no
+     * message here: its defect's words are the one catalog's, written by the
+     * lowering (CheckedEnvelope; stage B's B2b S3, 2026-11-24). */
     private java.util.List<TypedSerializeGraph.CheckedConstraint>
             checkedConstraints(ClassSource cs,
             Map<String, String> slotPrefixes, Set<String> stripped,
@@ -606,8 +611,7 @@ final class GraphEmission {
                                         + con.name(), con.messageFqn().get(),
                                         cs, slotPrefixes, stripped, rowVar,
                                         rowType, context, toRow)
-                                : constMsgCol(con.name(), fqn, rowVar,
-                                        rowType),
+                                : null,
                         con.level() == com.legend.compiler.element
                                 .TypedConstraint.EnforcementLevel.WARN
                                 ? "Warn" : "Error",
@@ -624,7 +628,7 @@ final class GraphEmission {
             ClassSource cs, Map<String, String> slotPrefixes,
             Set<String> stripped, String rowVar, Type.RelationType rowType,
             StoreResolver.Context context, java.util.function.Function<@com.legend.base.Nullable TypedSpec, TypedSpec> toRow) {
-        var cf = sources.compileSynthFn(bodyFqn);
+        var cf = sources.compileConstraintFn(bodyFqn);
         String thisVar = cf.signature().parameters().get(0).name();
         TypedSpec body = inlineThis(cf.body().get(cf.body().size() - 1),
                 thisVar, java.util.Map.of(), cs.bindings(), cs.classFqn(),
@@ -632,17 +636,6 @@ final class GraphEmission {
         body = Pipelines.rewriteRowReads(body, cs.rowVar(), slotPrefixes,
                 stripped, toRow::apply);
         return rowFnCol(name, body, rowVar, rowType);
-    }
-
-    /** The engine's DEFAULT constraint message (no {@code ~message}). */
-    private static TypedFuncCol constMsgCol(String id, String definerFqn,
-            String rowVar, Type.RelationType rowType) {
-        String simple = definerFqn.substring(
-                definerFqn.lastIndexOf(':') + 1);
-        TypedSpec msg = new com.legend.compiler.spec.typed.TypedCString(
-                "Constraint :[" + id + "] violated in the Class " + simple,
-                ExprType.one(Type.Primitive.STRING));
-        return rowFnCol("constraintMsg$" + id, msg, rowVar, rowType);
     }
 
     private static TypedFuncCol rowFnCol(String name, TypedSpec body,
@@ -1832,10 +1825,8 @@ final class GraphEmission {
                     : temporal.rootContextDate(
                             strat != MilestoningStrategy.PROCESSING);
             if (d instanceof com.legend.compiler.spec.typed.TypedCDate cd) {
-                String iso = cd.value().toEngineString();
-                // the zone with any time of day (register S121, pending: legend-pure writes +0000 from the minute)
-                return node.property() + "(" + iso
-                        + (iso.indexOf('T') >= 0 ? "+0000" : "") + ")";
+                // the context date as Pure writes it, as callKey writes a written one (census C06, 2026-12-03)
+                return node.property() + "(%" + cd.value().canonicalText() + ")";
             }
         }
         return keyOf(node);
@@ -2783,7 +2774,7 @@ final class GraphEmission {
             HeadRel hr = navHeadRelation(env, ec.args().get(0), thisVar);
             if (hr != null) {
                 return new TypedNativeCall(ec.callee(),
-                        List.of(hr.rel()), n.info());
+                        List.of(hr.rel()), n.info(), null);
             }
         }
         // a REDUCER over a to-many navigation ($this.employees.name
@@ -2900,11 +2891,14 @@ final class GraphEmission {
         }
     }
 
-    /** The engine's key for a non-aliased qualifier leaf: the SOURCE
-     * call spelling — {@code fullName(false)}, {@code name()}. Literal
-     * args render in pure form; non-literal args require an alias
-     * (loud). */
-    private static String callKey(TypedGraphTree node) {
+    /** The key of a non-aliased qualifier leaf: the property call as Pure writes it -- {@code fullName(false)},
+     *  {@code name()}, {@code synonyms(%2023-10-15T00:00:00)}, {@code byName('Smith')}, {@code classification($bd)}
+     *  -- on every door (census C06 of the one-edition program, the user's ruling of 2026-12-03, "Okay let's do it":
+     *  until then a date in lite's text of its type and a String bare, legend-engine's spelling asked of the plan's
+     *  style). A literal argument at the precision it was written, as Pure keeps it; legend-engine's door re-spells the
+     *  key in its own text (edge.Presenter#engineKeys). A Float, a Decimal or any other non-literal argument needs an alias
+     *  (loud). */
+    private String callKey(TypedGraphTree node) {
         StringBuilder k = new StringBuilder(node.property()).append('(');
         for (int i = 0; i < node.args().size(); i++) {
             if (i > 0) {
@@ -2918,13 +2912,11 @@ final class GraphEmission {
                 k.append(ci.value());
             } else if (a instanceof
                     com.legend.compiler.spec.typed.TypedCString cstr) {
-                k.append('\'').append(cstr.value()).append('\'');
+                k.append(stringText(cstr.value()));
             } else if (a instanceof
                     com.legend.compiler.spec.typed.TypedCDate cd) {
-                // engine prints the date VALUE with an explicit +0000
-                // zone when it carries a time component
-                String d = cd.value().toEngineString();
-                k.append(d).append(d.indexOf('T') >= 0 ? "+0000" : "");
+                // the date as Pure writes it: its written precision, in UTC (the literal is read into UTC)
+                k.append('%').append(cd.value().canonicalText());
             } else if (a instanceof
                     com.legend.compiler.spec.typed.TypedVariable v) {
                 // a VARIABLE arg keeps its source spelling — the engine
@@ -2938,6 +2930,11 @@ final class GraphEmission {
             }
         }
         return k.append(')').toString();
+    }
+
+    /** A String argument of a key as Pure writes it: quoted, a backslash and a quote escaped (census C06). */
+    static String stringText(String value) {
+        return "'" + value.replace("\\", "\\\\").replace("'", "\\'") + "'";
     }
 
     /**
@@ -3182,7 +3179,7 @@ final class GraphEmission {
                         .toList(),
                 g.orderKeys(), c.typeKey(), c.fq(),
                 g.checkedConstraints(), c.removeNull(), c.removeEmpty(),
-                objectRefPrefix, g.engineExecuteCardinality());
+                objectRefPrefix, g.readThroughExecuteValues());
     }
 
     /** The ASOR objectReference STATIC prefix (engine store-object-
@@ -3195,7 +3192,7 @@ final class GraphEmission {
         // model-derived inputs (defining mapping, set id)
         String defining = definingMapping(mc, cs.mappingFqn(), cs.classFqn());
         String setId = com.legend.model.SetId.defaultFor(cs.classFqn());
-        return AsorRef.prefix(defining, setId, setId);
+        return AsorRef.head(defining, setId, setId);
     }
 
     /** The include-closure mapping that DEFINES the class binding (the
@@ -3326,7 +3323,7 @@ final class GraphEmission {
 
     /** The serialized key: the tree alias when given, else the
      * property name. */
-    private static String keyOf(TypedGraphTree node) {
+    private String keyOf(TypedGraphTree node) {
         if (node.alias() != null) {
             return node.alias();
         }

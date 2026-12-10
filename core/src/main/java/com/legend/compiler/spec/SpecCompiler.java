@@ -49,10 +49,38 @@ public final class SpecCompiler {
 
     private final ModelContext ctx;
 
+    /** A compiler of lite's own edition. */
     public SpecCompiler(ModelContext ctx) {
-        this.ctx = ctx;
-        this.typer = new Typer(ctx, new InferenceKernel(ctx));
+        this(ctx, com.legend.compiler.spec.edition.Edition.LITE);
     }
+
+    /** A compiler of {@code edition}'s code: the one value a door hands the type-checker for meaning
+     *  ({@code TypedQuery.inEdition}; the one-edition program's E-2, 2026-12-01). */
+    public SpecCompiler(ModelContext ctx, com.legend.compiler.spec.edition.Edition edition) {
+        this(ctx, com.legend.compiler.spec.edition.Editions.all(edition));
+    }
+
+    /** A compiler of code in more than one edition (P4, 2026-12-02): the query in the admitted edition, each function's
+     *  body in its package's ({@link com.legend.compiler.spec.edition.Editions}). */
+    public SpecCompiler(ModelContext ctx, com.legend.compiler.spec.edition.Editions editions) {
+        this(ctx, editions, com.legend.compiler.spec.edition.EditionRules.crossTypes(editions.admitted()));
+    }
+
+    /** A compiler whose comparisons across types are {@code crossTypes}'s, in lite's edition otherwise: the type-checker's
+     *  own tests drive its setting through here ({@code CrossTypeRuleTest}). A door hands an edition, never a setting. */
+    SpecCompiler(ModelContext ctx, CrossTypeRule crossTypes) {
+        this(ctx, com.legend.compiler.spec.edition.Editions.all(com.legend.compiler.spec.edition.Edition.LITE),
+                crossTypes);
+    }
+
+    private SpecCompiler(ModelContext ctx, com.legend.compiler.spec.edition.Editions editions, CrossTypeRule crossTypes) {
+        this.ctx = ctx;
+        this.typer = new Typer(ctx, new InferenceKernel(ctx), editions, java.util.Objects.requireNonNull(crossTypes));
+    }
+
+    // (unchecked(ModelContext), a compiler for a reading that is no compile check -- lite's functions with
+    // CrossTypeRule.AS_WRITTEN, an edition of no one's: deleted by B1a of the one-edition program, 2026-12-06; its last
+    // users, a nested query's lineage and the test planner's effect scan, read the code in its own edition)
 
     private TypedSpec viewBody(TypedFunction fn) {
         List<TypedSpec> body = compile(fn).body();
@@ -69,7 +97,7 @@ public final class SpecCompiler {
     }
 
     /** The model this compiler compiles against (the literal unroll's
-     * class-hierarchy referee). */
+     * class-hierarchy arbiter). */
     public ModelContext ctx() {
         return ctx;
     }
@@ -106,8 +134,13 @@ public final class SpecCompiler {
                 System.err.println("[spec] compile of " + fn.qualifiedName() + " failed: " + e.getMessage());
                 e.printStackTrace(System.err);
             }
-            throw new TypeInferenceException("in " + where(fn) + ": " + e.getMessage(), e);
+            // the body's error inside the function's frame (stage B's BE, 2026-11-21, the one error model)
+            throw new TypeInferenceException(frameOf(fn), e);
         }
+        // a comparison across types the door's setting left as its marker in this body (lite's: the one equality
+        // inside a function's and a mapping's code, the edition program's step 4, 2026-11-26): the function's compile
+        // error, raised here, once its body is typed whole -- never where the comparison is typed
+        CrossTypeComparisons.refuse(cf.body());
         memo.put(fn, cf);
         return cf;
     }
@@ -115,17 +148,30 @@ public final class SpecCompiler {
     /** Where a body's error is: its function -- or, for a property's default and a function's condition, what was
      *  written (2026-10-21, the independent audit: their synthesized names leaked into the message). A derived
      *  property's and a mapping's synthesized functions keep their names, which the corpora's expectations quote. */
-    private static String where(TypedFunction fn) {
+    /** The frame a body's error passes through: a property's default value, a pre- or post-condition, or else the
+     *  function (stage B's BE, 2026-11-21: until then its text, "in " and the synthesized function's description). */
+    private static com.legend.error.ErrorRecord.Frame frameOf(TypedFunction fn) {
         if (fn.definition() instanceof com.legend.model.FunctionDefinition fd && fd.synthesizedFrom() != null) {
-            switch (fd.synthesizedFrom().hat()) {
-                case DEFAULT, PRE, POST -> {
-                    return fd.synthesizedFrom().describe();
+            com.legend.model.FunctionDefinition.Synthesized s = fd.synthesizedFrom();
+            switch (s.hat()) {
+                case DEFAULT -> {
+                    return new com.legend.error.ErrorRecord.Frame(com.legend.error.FrameKind.IN_DEFAULT_VALUE,
+                            List.of(s.memberName(), s.ownerFqn()));
+                }
+                case PRE -> {
+                    return new com.legend.error.ErrorRecord.Frame(com.legend.error.FrameKind.IN_PRE_CONDITION,
+                            List.of(s.memberName(), s.ownerFqn()));
+                }
+                case POST -> {
+                    return new com.legend.error.ErrorRecord.Frame(com.legend.error.FrameKind.IN_POST_CONDITION,
+                            List.of(s.memberName(), s.ownerFqn()));
                 }
                 default -> {
                 }
             }
         }
-        return "function '" + fn.qualifiedName() + "'";
+        return new com.legend.error.ErrorRecord.Frame(com.legend.error.FrameKind.IN_FUNCTION,
+                List.of(fn.qualifiedName()));
     }
 
     /**
@@ -299,10 +345,64 @@ public final class SpecCompiler {
         return typer.typeBody(expr, env, Expected.infer());
     }
 
+    /** {@code call}, a call a planner builds for this query after it was typed (an assert's condition written as the
+     *  comparison it means, {@code AssertConditions.assertAsPredicate}; an assert's message written as the
+     *  {@code format} it means, {@code AssertMessages}), as a call of the function this query's code means by it: the
+     *  type-checker's choice in the code's edition, asked of it. Itself where the edition writes no other function for
+     *  it, and for no call at all. (Named {@code asThisQueryCompares} until census C11 of the one-edition program,
+     *  2026-12-03, when the assert's message became its second use.) */
+    public @com.legend.base.Nullable TypedSpec asTheEditionMeans(@com.legend.base.Nullable TypedSpec call) {
+        return call == null ? null : typer.doorsOwn(call);
+    }
+
+    /** {@code call}, a comparison a planner built over typed sides (an assert as the condition it means, over its
+     *  sides as named values; the equality program's first slice, 2026-11-26), answered by the door's comparison
+     *  setting as a comparison written in a query is ({@link CrossTypeRule#inQuery}): itself where its sides are of
+     *  one type, else the setting's answer -- lite's the marker its planner refuses. The one way a call built after
+     *  the typer meets the setting; {@link #typeQueryBodyMarked} is the body's. */
+    public TypedSpec comparedAsInAQuery(com.legend.compiler.spec.typed.TypedNativeCall call) {
+        com.legend.base.RunScope.planning("type a spec");
+        return typer.comparing(Typer.Compared.QUERY, () -> typer.compared(call, call.callee(), call.args(), call.pos()));
+    }
+
+    /** The equality function this code compares by (P7 of the one-edition program, reworked in its L3, 2026-12-02):
+     *  the function the type-checker chooses for an {@code ==} written in it -- lite's {@code equal}, or the one its
+     *  edition compares by. A test body's plan names it, and the host judge implements it; never an audience. */
+    public com.legend.model.FunctionId equalityFunction() {
+        com.legend.model.FunctionId lites = com.legend.model.FunctionId.of(com.legend.builtin.Pure.EQUAL__ANY_MANY__ANY_MANY);
+        com.legend.model.FunctionId editions =
+                com.legend.compiler.spec.edition.EditionRules.comparisonFunction(typer.edition(), lites);
+        return editions == null ? lites : editions;
+    }
+
+    /** The edition of the code this compiler types. */
+    public com.legend.compiler.spec.edition.Edition edition() {
+        return typer.edition();
+    }
+
+    /** {@code comparison}, one written in a function between values whose types the caller gives, answered by the
+     *  door's comparison setting now that the function stands in the query ({@link CrossTypeRule#atTheCall}). */
+    TypedSpec atTheCall(com.legend.compiler.spec.typed.TypedRunTimeComparison comparison) {
+        return typer.atTheCall(comparison);
+    }
+
+    /** Whether {@code comparison}, one kept for its call, keeps its two sides until the door's setting answers it
+     *  there ({@link CrossTypeRule#answersAKeptComparisonByItsTypes}). */
+    boolean keptForItsTypes(TypedSpec comparison) {
+        return typer.keptForItsTypes(comparison);
+    }
+
     /** A lambda parameter's declared type and multiplicity, as {@link #typeQueryBody} puts it in scope. */
     public com.legend.compiler.element.type.ExprType declaredParameterType(com.legend.protocol.spec.Variable parameter) {
         com.legend.base.RunScope.planning("type a spec");
         return typer.declaredType(parameter);
+    }
+
+    /** {@link #typeQueryBody} for the body a door receives ({@code TypedQuery.body}): each comparison across types in it
+     *  is the comparison setting's answer for the query ({@link CrossTypeRule#inQuery}; B3 step 5, the one equality) --
+     *  lite's the marker its planner refuses. */
+    public List<TypedSpec> typeQueryBodyMarked(ValueSpecification query) {
+        return typer.comparing(Typer.Compared.QUERY, () -> typeQueryBody(query));
     }
 
     /**
@@ -314,7 +414,11 @@ public final class SpecCompiler {
      */
     public List<TypedSpec> typeQueryBody(ValueSpecification query) {
         com.legend.base.RunScope.planning("type a spec");
-        query = withIslandPrograms(query);
+        // the statements an island program wrote (SQL's, Cypher's): typed by their own language's comparison rule (B3
+        // step 5, 2026-11-25: 100 against a Float column is a valid SQL comparison), so never marked
+        java.util.Set<ValueSpecification> islandStatements = java.util.Collections.newSetFromMap(
+                new java.util.IdentityHashMap<>());
+        query = withIslandPrograms(query, islandStatements);
         // A query's PARAMETERS ({minQty: Integer[1]|...}) are in scope at their declared types:
         // the query's value is its BODY's, as legend-engine types it (lambdaReturnType,
         // lambdaRelationType) -- not the lambda's own function type. Undeclared parameters stay loud.
@@ -360,7 +464,11 @@ public final class SpecCompiler {
                                     .parameters().get(1));
                     continue;
                 }
-                TypedSpec typed = typer.typeBody(stmt, scope, Expected.infer());
+                ValueSpecification typing = stmt;
+                Env typingScope = scope;
+                TypedSpec typed = islandStatements.contains(stmt)
+                        ? typer.comparing(Typer.Compared.UNREAD, () -> typer.typeBody(typing, typingScope, Expected.infer()))
+                        : typer.typeBody(stmt, scope, Expected.infer());
                 body.add(typed);
                 if (typed instanceof TypedLet let) {
                     // same syntax-carrying bind as the function-body fold
@@ -386,7 +494,7 @@ public final class SpecCompiler {
      *  {@link CypherIslands#statements}), and likewise each {@code #SQL{...}#} statement that writes a table in more
      *  than one statement ({@link SqlIslands#isProgram}, {@link SqlIslands#statements}), as a lambda of the query's
      *  parameters; a query of none as it is. */
-    private ValueSpecification withIslandPrograms(ValueSpecification query) {
+    private ValueSpecification withIslandPrograms(ValueSpecification query, java.util.Set<ValueSpecification> island) {
         List<ValueSpecification> body = query instanceof com.legend.protocol.spec.LambdaFunction lf ? lf.body()
                 : List.of(query);
         if (body.stream().noneMatch(s -> s instanceof com.legend.protocol.spec.SqlIsland si
@@ -396,11 +504,16 @@ public final class SpecCompiler {
         List<ValueSpecification> out = new ArrayList<>();
         for (ValueSpecification stmt : body) {
             if (stmt instanceof com.legend.protocol.spec.SqlIsland si && CypherIslands.updates(si)) {
-                out.addAll(CypherIslands.statements(si, ctx));
+                List<ValueSpecification> written = CypherIslands.statements(si, ctx);
+                island.addAll(written);
+                out.addAll(written);
             } else if (stmt instanceof com.legend.protocol.spec.SqlIsland si && SqlIslands.isProgram(si)) {
                 // a #SQL{...}# statement written in several statements (RETURNING, the writes design's leg 4; an ON
                 // CONFLICT DO UPDATE's check of its keys, PR #67's second review)
-                out.addAll(SqlIslands.statements(si, source -> typer.synth(source, Env.empty()), ctx));
+                List<ValueSpecification> written = SqlIslands.statements(si,
+                        source -> typer.comparing(Typer.Compared.UNREAD, () -> typer.synth(source, Env.empty())), ctx);
+                island.addAll(written);
+                out.addAll(written);
             } else {
                 out.add(stmt);
             }

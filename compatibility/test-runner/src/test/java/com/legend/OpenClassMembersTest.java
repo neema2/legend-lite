@@ -1,0 +1,361 @@
+// Copyright 2026 Legend Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package com.legend;
+
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Executable;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * AN OPEN CLASS CANNOT GROW UNSEEN (the GUARD stream, step 2's C.4; the edge audit of 2026-11-17, section C.4: "open
+ * classes pinned by member set or access sites"). The census ({@link EdgeSeparationTest#COMPAT_CLASSES}) counts a
+ * compatibility class standing in a product package ONCE, and each product class depending on it once: a member added
+ * to it -- more legend-pure behaviour, or a product helper parked beside it -- moves no count. Here each open class's
+ * declared members (its nested classes' too; synthetic and bridge members aside) are an exact set, by full signature:
+ * a member added fails until it is listed with its dated reason, a member gone is deleted here, and a class leaving
+ * {@code COMPAT_CLASSES} (moved or ruled) leaves this map with it.
+ */
+@Tag("guardrail")
+class OpenClassMembersTest {
+
+    /** Each open class's declared members, exact, as {@link #collect} reads them (modifiers and generic types; nested,
+     *  anonymous and local classes; a static initializer; the number of lambda bodies). Measured 2026-11-17. */
+    static final Map<String, Set<String>> MEMBERS = Map.ofEntries(
+            // (B8, com.legend.lowering.PureOnlyTexts, a ruled hook: gone 2026-12-02 with the facet, L4 of the one-edition
+            // program, census C08 -- legend-pure's texts are the core's lowering.PureTexts, package-private, reached in
+            // legend-pure's and legend-engine's editions; a shrink)
+            // (B17, com.legend.lowering.RelationTexts, the listed facade of the relation text: gone 2026-11-25 with the
+            // facet, stage B's B2b S5c -- a relation's toString and toCSV are lite's own texts, ProductRelationText, and a
+            // TDS's csv was refused by name (lite's CSV since the ruling of 2026-11-25, S405); a shrink)
+            // (com.legend.lowering.Repr: gone 2026-11-17, C5 step A -- legend-pure's representation moved to the
+            // edge, edge.EdgePureOnlyTexts; its product parts the listed facade lowering.ReprParts)
+            // (B5, com.legend.lowering.ResultEnvelopes, a ruled hook: gone 2026-11-30 with the facet, part B's B8a --
+            // legend-engine's result JSON is printed at the edge where a test reads it, edge.JsonWalk; a shrink)
+            // B2
+            // (com.legend.planner.UpstreamPlans, B2's planRows, ddlText, generatedTestDataPlan and routineText: gone
+            // 2026-12-03 with the style's facet, the one-edition program's L7, census C07a and C07b, the user's "Yes to
+            // the first two" -- the plan texts are answered on the body after inlining through one neutral core step,
+            // planner.AfterInlining, which the harness installs, its answers the edge's EnginePlans.AFTER_INLINING; a
+            // shrink. What is left is the test runner's own hook, below)
+            // B2, moved to the test runner 2026-12-03 (C07): the harness's plan texts, which its door hands the test
+            // planner -- the seeds' setup SQL in legend-engine's text (and the step after inlining, afterInlining(),
+            // until build 3 of the one-edition program deleted the step whole, its commit Z, 2026-12-04; a shrink)
+            Map.entry("com.legend.testplan.UpstreamPlans", Set.of(
+                    "public abstract java.util.List<java.lang.String> engineSeedSql(java.lang.String, com.legend.model.DatabaseDefinition, java.util.function.Function<java.lang.String, java.util.Optional<com.legend.model.DatabaseDefinition>>)",
+                    "public abstract java.util.List<java.lang.String> engineSeedSqlFromRecords(java.util.List<java.util.List<java.lang.String>>, com.legend.model.DatabaseDefinition, java.util.function.Function<java.lang.String, java.util.Optional<com.legend.model.DatabaseDefinition>>)"
+                    // (testDataTimestampText: gone 2026-12-03, C13 -- LitePrinting.TO_THE_SECOND, the core's)
+                    // the body checked before either judge plans it, the product's object refusing a plan handle there
+                    // (the one-seam audit, 2026-12-03, the user's "we can do A" -- INTERIM under the one-seam goal (AGENTS.md): still a hook, its call sites counted by OneSeamLedgerTest; BodyDriver.refusePlanHandlesOffTheEdge's absent-hook check until then)
+                    // (check(TypedQuery): deleted 2026-12-04, the audit of build 3 of the one-edition program, its fix F1; a shrink)
+                    ))
+            // (B12, sql.dialect.DateTimePrintText: deleted 2026-11-17 with train 7's B12 close, a8b7e2e32e -- the edge's
+            // PureDateTimePrint composed legend-pure's DateTime print until 2026-11-26, deleted with step 8)
+            // (C4, the ruled hook testplan.EngineTestText -- isRoot, notAConstant, reachesUpstreamText, plan, why: deleted
+            // 2026-12-04 with the old SQL-text arm, the one-seam program's build 1; NARROWS THE RULED HOOKS, a shrink)
+                    // (K10b's members: recording and siteWords, a fresh recorder of one body's planning call and the
+                    // test door's one read of its raise-site words; sizeWords, a required side's no-rows refusal in
+                    // legend-pure's words -- deleted, stage B's B1, 2026-11-20, errors as records: the run raises the refusal as its record; a down move, the user's standing approval and D2 of 2026-11-20 ~17:00)
+            // C4 (the listed facade of the engine-text arm: ArchitectureTest.PLANNER_ENTRIES)
+            // (EngineTextPlanning's active, defer, planSide, scalarRow, both textEquals, verdictBatch and why: the
+            // edge's engine-text rows under the database judge, deleted with its appeal path -- A4 of the compatibility
+            // program, stage A ratified by the user 2026-11-19; moved down by the user's ruling of 2026-11-19 ~20:45
+            // ("Approved to move guards down"))
+            // (EngineTextPlanning, the facade of the door's four reads -- unpagedRead, enumsOf, inZone, isoTimestamp, and its
+            // private constructor: deleted 2026-12-04, the one-seam program's build 1 and its audit (fix 3), its reads
+            // moved to compatibility; a shrink)
+            // (C4, the closed list of kinds, com.legend.edge.PlanStyleFacets: no open class since step 9's S3, 2026-11-30 --
+            // it moved to the edge's own package, where an open line closes; a shrink)
+            );
+
+    /** The declared members of {@code c} as {@link #MEMBERS} spells them. */
+    static Set<String> membersOf(Class<?> c) {
+        Set<String> out = new TreeSet<>();
+        collect(c, "", out);
+        return out;
+    }
+
+    /**
+     * What a class declares, each with its modifiers and generic types (a widened visibility, a changed field or return
+     * type, changed type arguments each change its entry): its fields, its methods and constructors, its member classes
+     * (recursively, behind their simple names and {@code #}), its anonymous and local classes (named by its own constant
+     * pool's InnerClasses entries, which reflection does not list: {@code $1}, {@code $1Local}, recursively), its static
+     * initializer ({@code static {}}, when its pool names {@code <clinit>}) and the number of its lambda bodies. What is
+     * not read: the code inside an existing member or initializer -- the census's dependency and spelling scans read that.
+     */
+    private static void collect(Class<?> c, String prefix, Set<String> out) {
+        for (Field f : c.getDeclaredFields()) {
+            if (!f.isSynthetic()) {
+                out.add(prefix + modifiers(f.getModifiers() & Modifier.fieldModifiers()) + f.getGenericType().getTypeName()
+                        + " " + f.getName());
+            }
+        }
+        int lambdas = 0;
+        for (Method m : c.getDeclaredMethods()) {
+            if (m.isSynthetic() && m.getName().startsWith("lambda$")) {
+                lambdas++;
+            } else if (!m.isSynthetic() && !m.isBridge()) {
+                out.add(prefix + modifiers(m.getModifiers() & Modifier.methodModifiers())
+                        + m.getGenericReturnType().getTypeName() + " " + signature(m.getName(), m));
+            }
+        }
+        if (lambdas > 0) {
+            out.add(prefix + "(lambda bodies) " + lambdas);
+        }
+        for (Constructor<?> k : c.getDeclaredConstructors()) {
+            if (!k.isSynthetic()) {
+                out.add(prefix + modifiers(k.getModifiers() & Modifier.constructorModifiers()) + signature("<init>", k));
+            }
+        }
+        Set<String> pool = ConstantPools.utf8(ConstantPools.bytesOf(c));
+        if (pool.contains("<clinit>")) {
+            out.add(prefix + "static {}");
+        }
+        for (Class<?> n : c.getDeclaredClasses()) {
+            if (!n.isSynthetic()) {
+                out.add(prefix + modifiers(n.getModifiers() & Modifier.classModifiers()) + n.getSimpleName() + " (class)");
+                collect(n, prefix + n.getSimpleName() + "#", out);
+            }
+        }
+        String own = c.getName().replace('.', '/') + "$";
+        for (String entry : pool) {
+            if (entry.startsWith(own) && entry.substring(own.length()).matches("\\d+[A-Za-z0-9_]*")) {
+                String local = entry.substring(own.length());
+                out.add(prefix + "$" + local + " (anonymous or local class)");
+                try {
+                    collect(Class.forName(entry.replace('/', '.'), false, c.getClassLoader()), prefix + "$" + local + "#",
+                            out);
+                } catch (ClassNotFoundException e) {
+                    throw new AssertionError(entry + ": named by " + c.getName() + "'s pool, not loadable", e);
+                }
+            }
+        }
+    }
+
+    private static String modifiers(int m) {
+        String s = Modifier.toString(m);
+        return s.isEmpty() ? "" : s + " ";
+    }
+
+    private static String signature(String name, Executable e) {
+        return name + Arrays.stream(e.getGenericParameterTypes()).map(java.lang.reflect.Type::getTypeName)
+                .collect(Collectors.joining(", ", "(", ")"));
+    }
+
+    /** What differs between {@code pinned} and the members {@code actual} holds, per class: "+ member" added, "- member"
+     *  gone, and a class on one side only. */
+    static List<String> differences(Map<String, Set<String>> pinned, Map<String, Set<String>> actual) {
+        List<String> out = new ArrayList<>();
+        Set<String> classes = new TreeSet<>(pinned.keySet());
+        classes.addAll(actual.keySet());
+        for (String c : classes) {
+            if (!pinned.containsKey(c)) {
+                out.add(c + ": an open class with no pinned member set " + actual.get(c));
+                continue;
+            }
+            if (!actual.containsKey(c)) {
+                out.add(c + ": pinned, but no longer an open class (delete its set)");
+                continue;
+            }
+            for (String m : actual.get(c)) {
+                if (!pinned.get(c).contains(m)) {
+                    out.add(c + ": + " + m);
+                }
+            }
+            for (String m : pinned.get(c)) {
+                if (!actual.get(c).contains(m)) {
+                    out.add(c + ": - " + m);
+                }
+            }
+        }
+        return out;
+    }
+
+    private static Map<String, Set<String>> openClassesMembers() {
+        Map<String, Set<String>> out = new TreeMap<>();
+        for (String name : EdgeSeparationTest.COMPAT_CLASSES.keySet()) {
+            try {
+                out.put(name, membersOf(Class.forName(name, false, OpenClassMembersTest.class.getClassLoader())));
+            } catch (ClassNotFoundException e) {
+                throw new AssertionError(name + ": an open class of the census that does not exist", e);
+            }
+        }
+        return out;
+    }
+
+    @Test
+    void eachOpenClassHoldsItsPinnedMembersExactly() {
+        assertEquals(List.of(), differences(MEMBERS, openClassesMembers()), "an open compatibility class's members"
+                + " differ from the pinned set: a member added is listed here with its dated reason (or it does not"
+                + " belong in an open class); a member gone is deleted here");
+    }
+
+    /** THE FACADES LIST THEIR MEMBERS (C.4's second half, 2026-11-17: the orchestrator's step-A ruling, "one named
+     *  facade, members listed, no #*"; widened 2026-11-17 to every owner): every row of
+     *  {@code ArchitectureTest.PLANNER_ENTRIES} names one member by its full signature or field name (no whole-class key,
+     *  however spelt), and every read any class of the edge's jar makes of the planners -- nested classes included --
+     *  keys, through {@code ArchitectureTest.entryKey}, exactly as this test spells the member itself, and is listed for
+     *  its caller. Red if a whole-class keying comes back. */
+    @Test
+    void theFacadesAreListedByMember() {
+        // every row names one member: a method or constructor by its signature, a field by its name (2026-11-17, after
+        // the merge of C5 step A: lowering.ReprParts is listed by member too, so the rule is every owner's, not two)
+        List<String> wide = new ArrayList<>();
+        for (String key : SystemArchitectureTest.ALL_PLANNER_ENTRIES.keySet()) {
+            if (!key.matches("[\\w.$]+#(?:[\\w<>$]+\\(.*\\)|[A-Za-z_$][\\w$]*)") || key.endsWith("#*")) {
+                wide.add(key);
+            }
+        }
+        assertEquals(List.of(), wide, "a planner entry that names no one member by its signature or field name");
+        List<String> unlisted = new ArrayList<>();
+        int reads = 0;
+        for (com.tngtech.archunit.core.domain.JavaClass c : importJars("legend.edge.jars")) {
+            for (com.tngtech.archunit.core.domain.JavaAccess<?> a : c.getAccessesFromSelf()) {
+                if (!ArchitectureTest.plannersPackage(a.getTargetOwner().getPackageName())) {
+                    continue;
+                }
+                reads++;
+                String own = a.getTargetOwner().getName().substring("com.legend.".length()) + "#" + a.getName();
+                if (a.getTarget() instanceof com.tngtech.archunit.core.domain.AccessTarget.CodeUnitAccessTarget unit) {
+                    own += unit.getRawParameterTypes().stream().map(com.tngtech.archunit.core.domain.JavaClass::getName)
+                            .collect(Collectors.joining(", ", "(", ")"));
+                }
+                String key = ArchitectureTest.entryKey(a);
+                if (!key.equals(own) || !SystemArchitectureTest.ALL_PLANNER_ENTRIES.getOrDefault(own, Set.of())
+                        .contains(ArchitectureTest.callerOf(a))) {
+                    unlisted.add(c.getName() + " -> " + own + " (keyed " + key + ")");
+                }
+            }
+        }
+        // a floor that shows the scan reads the edge's accesses at all (an empty import passes nothing): 100 until
+        // 2026-12-04, when the one-seam program's build 1 deleted the old SQL-text arm and its reads of the planners
+        // (measured 93 after it, 85 after its audit's fixes deleted the test planner's facade) -- 100 -> 80, a looser
+        // floor, RULED by the user 2026-12-04, "Hmm okay" (piece 1's batch 2, B1, B6, B7, said after "Sounds like we didn't build the referee correctly?"; the referee is one item of the list of record) (the one-seam program's build 1); 80 -> 15 on 2026-12-04, the one-edition
+        // program's build 3, the user's ruling "Okay we can delete the second PlanGen": legend-engine's plan text, the
+        // edge's main reader of the planners, deleted (measured 21 after it); 15 -> 10 the same day, build 1's audit
+        // fixes merged into build 3 (measured 13 on the merged tree: the two deletions together, a floor that follows
+        // the files deleted); the rows themselves are exact, below
+        assertTrue(reads > 10, "the edge's reads of the planners are read, its nested classes' too: " + reads);
+        assertEquals(List.of(), unlisted, "an edge read of the planners keyed other than by its member, or unlisted");
+    }
+
+    private static com.tngtech.archunit.core.domain.JavaClasses importJars(String property) {
+        List<java.util.jar.JarFile> jars = new ArrayList<>();
+        try {
+            for (java.nio.file.Path jar : com.legend.testing.Runfile.listed(property)) {
+                jars.add(new java.util.jar.JarFile(jar.toFile()));
+            }
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+        return new com.tngtech.archunit.core.importer.ClassFileImporter().importJars(jars);
+    }
+
+    /** A member added to a pinned class, a member gone, an open class with no set, and a set with no open class are each
+     *  found; and the walk sees what a member set alone missed (the review of 6afb9a2d2d, 2026-11-17): a widened
+     *  visibility, a static initializer, a field's generic type, a lambda body, an anonymous class and its method. */
+    @Test
+    void theGuardBites() {
+        Set<String> real = membersOf(Planted.class);
+        assertTrue(real.containsAll(Set.of("private final int held", "java.lang.String text(java.lang.String, int)",
+                "static final Inner (class)", "Inner#final int value", "Inner#int value()", "Inner#<init>(int)")),
+                "the members are read, nested ones included: " + real);
+        Set<String> grown = membersOf(PlantedGrown.class);
+        Set<String> added = new TreeSet<>(grown);
+        added.removeAll(real);
+        assertTrue(added.containsAll(Set.of("public java.lang.String text(java.lang.String, int)", "static {}",
+                "static final java.util.List<java.lang.String> NAMES", "(lambda bodies) 1", "java.lang.Runnable later()",
+                "$1 (anonymous or local class)", "$1#public java.lang.String toString()")), "what grew is read: " + added);
+        Set<String> gone = new TreeSet<>(real);
+        gone.removeAll(grown);
+        assertEquals(Set.of("java.lang.String text(java.lang.String, int)"), gone, "the narrower text() is gone");
+        Set<String> less = new TreeSet<>(real);
+        less.remove("java.lang.String text(java.lang.String, int)");
+        less.add("gone()");
+        List<String> found = differences(Map.of("Planted", less, "Pinned.Only", Set.of()),
+                Map.of("Planted", real, "Open.Only", Set.of()));
+        assertEquals(List.of("Open.Only: an open class with no pinned member set []",
+                "Pinned.Only: pinned, but no longer an open class (delete its set)",
+                "Planted: + java.lang.String text(java.lang.String, int)", "Planted: - gone()"), found, "the pin bites");
+    }
+
+    /** {@link Planted} grown: text() widened to public, a static field and its initializer, a lambda, an anonymous
+     *  class with a method of its own. */
+    @SuppressWarnings("unused")
+    private static final class PlantedGrown {
+        static final java.util.List<String> NAMES = new java.util.ArrayList<>();
+
+        static {
+            NAMES.add("planted");
+        }
+
+        private final int held = 1;
+
+        public String text(String s, int n) {
+            return s.repeat(n);
+        }
+
+        Runnable later() {
+            return () -> NAMES.clear();
+        }
+
+        Object anonymous() {
+            return new Object() {
+                @Override
+                public String toString() {
+                    return "planted";
+                }
+            };
+        }
+
+        static final class Inner {
+            final int value;
+
+            Inner(int value) {
+                this.value = value;
+            }
+
+            int value() {
+                return value;
+            }
+        }
+    }
+
+    /** A planted open class: a field, a method, its constructor and a nested class (synthetic members aside). */
+    @SuppressWarnings("unused")
+    private static final class Planted {
+        private final int held = 1;
+
+        String text(String s, int n) {
+            return s.repeat(n);
+        }
+
+        static final class Inner {
+            final int value;
+
+            Inner(int value) {
+                this.value = value;
+            }
+
+            int value() {
+                return value;
+            }
+        }
+    }
+}

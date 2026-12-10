@@ -75,7 +75,7 @@ class DataLoadsTest {
     private static ExecutionPlan.LoadStep.File file(SqlDialect dialect, String name, byte[] bytes, int limitMegabytes) {
         SqlDialect.CsvLoad reads = dialect.csvLoad(LOAD);
         ExecutionPlan.LoadStep.Delivery delivery = new ExecutionPlan.LoadStep.Delivery.Reads(reads.statements(),
-                reads.after());
+                reads.after(), planned(reads.sites()));
         return new ExecutionPlan.LoadStep.File(new DataRef(DataRef.Namespace.RESOURCE, name,
                 DataStores.sha256(bytes), bytes.length, DataRef.Csv.DEFAULT), delivery, limitMegabytes);
     }
@@ -90,12 +90,23 @@ class DataLoadsTest {
      *  connection first. */
     private static List<List<Object>> loaded(TestBackend b, DataStores stores, ExecutionPlan.Load load, String... setup)
             throws Exception {
+        return loaded(b, stores, load, null, setup);
+    }
+
+    /** {@link #loaded}, on a session whose database reads a load's file from {@code folder} (null: none). */
+    private static List<List<Object>> loaded(TestBackend b, DataStores stores, ExecutionPlan.Load load,
+            Sessions.@com.legend.base.Nullable FileFolder folder, String... setup) throws Exception {
         try (Connection c = b.open(); Statement st = c.createStatement()) {
             for (String s : setup) {
                 st.execute(s);
             }
             st.execute("CREATE TABLE data_loads_people (FIRSTNAME VARCHAR(200), LASTNAME VARCHAR(200), AGE INT)");
             try {
+                // the folder registered with the connection, as a backend registers it (TestSessions.readsFilesFrom):
+                // the session the harness makes over it carries it
+                if (folder != null) {
+                    TestSessions.readsFilesFrom(c, folder);
+                }
                 Sessions.Session session = TestSessions.over(c);
                 List<List<Boolean>> ran = new ArrayList<>();
                 try (var run = com.legend.base.RunScope.enter()) {
@@ -113,6 +124,61 @@ class DataLoadsTest {
             } finally {
                 st.execute("DROP TABLE data_loads_people");
             }
+        }
+    }
+
+    /**
+     * THE SESSION'S FILE FOLDER IS HONOURED (A2b, 2026-12-10; the landing audit's S3): a database that reads files only
+     * from a folder its settings name -- DuckDB fenced as the warehouse fences it, {@code allowed_directories} then
+     * external access off -- refuses the runner's private temporary copy, and reads the copy staged in the folder its
+     * session carries ({@link Sessions.FileFolder}); the copy is gone after the load.
+     */
+    @Test
+    void aSessionsFileFolderIsWhereTheCopyIsStagedForAFencedDatabase(@TempDir Path dir) throws Exception {
+        byte[] bytes = CSV.getBytes(StandardCharsets.UTF_8);
+        Files.write(dir.resolve("people.csv"), bytes);
+        Path folder = Files.createDirectory(dir.resolve("import"));
+        // the in-process database whose backend can fence it to a folder (its own statements: TestBackend.fenceTo)
+        List<TestBackend> fencing = loading().stream().filter(b -> b.fenceTo(folder) != null).toList();
+        assertEquals(1, fencing.size(), "one in-process database fences its file reads to a folder");
+        TestBackend duck = fencing.get(0);
+        ExecutionPlan.Load load = load(duck, file(duck.dialect(), "people.csv", bytes));
+        String[] fence = java.util.Objects.requireNonNull(duck.fenceTo(folder)).toArray(new String[0]);
+        // no folder: the private copy lies outside the fence, and the database refuses to read it -- the fence's own
+        // refusal (its permission error, naming the copy), and the copy is deleted after it (A2b's follow-up, 4)
+        DataError refused = assertThrows(DataError.class, () -> loaded(duck, DataStores.resources(dir), load, fence));
+        String why = String.valueOf(refused.getMessage());
+        assertTrue(why.contains("Permission Error"), why);
+        java.util.regex.Matcher copy = java.util.regex.Pattern.compile("\"([^\"]*legend-load-[^\"]*\\.csv)\"")
+                .matcher(why);
+        assertTrue(copy.find(), "the refusal names the private copy: " + why);
+        assertFalse(Files.exists(Path.of(copy.group(1))), "the refused load's private copy is deleted: " + copy.group(1));
+        // the session's folder: the copy is staged inside it, read, and removed
+        assertEquals(List.of(List.of("Joe", "Bloggs", 21), List.of("Jill", "Smith", 31)),
+                loaded(duck, DataStores.resources(dir), load, new Sessions.FileFolder(folder.toAbsolutePath()), fence));
+        try (var left = Files.list(folder)) {
+            assertEquals(0, left.count(), "the staged copy is deleted after the load");
+        }
+    }
+
+    /** A file folder is named absolutely, and every view of a session -- a view, a locked one, a lazy one -- gives its
+     *  owner's. */
+    @Test
+    void aFileFolderIsAbsoluteAndEveryViewGivesItsOwners(@TempDir Path dir) throws Exception {
+        assertThrows(IllegalArgumentException.class, () -> new Sessions.FileFolder(Path.of("relative", "folder")));
+        assertEquals(dir.toAbsolutePath(), new Sessions.FileFolder(dir.toAbsolutePath().resolve("x").resolve("..")).path());
+        try (Connection c = TestBackends.platform().open()) {
+            Sessions.FileFolder folder = new Sessions.FileFolder(dir.toAbsolutePath());
+            Sessions.Session owner = Sessions.owned(c, folder);
+            assertEquals(folder, owner.fileFolder());
+            assertEquals(folder, Sessions.view(owner).fileFolder());
+            try (Sessions.Session locked = Sessions.locked(owner)) {
+                assertEquals(folder, locked.fileFolder());
+            }
+            assertEquals(folder, Sessions.lazy(() -> owner).fileFolder());
+            assertEquals(folder, Sessions.borrowed(c, folder).fileFolder());
+            assertEquals(null, Sessions.borrowed(c).fileFolder());
+            assertEquals(null, Sessions.owned(c).fileFolder());
         }
     }
 
@@ -170,7 +236,8 @@ class DataLoadsTest {
             java.util.function.Function<byte[], ExecutionPlan.LoadStep.File> file = bytes -> new ExecutionPlan.LoadStep
                     .File(new DataRef(DataRef.Namespace.RESOURCE, bytes == good ? "good.csv" : "wide.csv",
                             DataStores.sha256(bytes), bytes.length, new DataRef.Csv(';', '"')),
-                            new ExecutionPlan.LoadStep.Delivery.Reads(reads.statements(), reads.after()), 500);
+                            new ExecutionPlan.LoadStep.Delivery.Reads(reads.statements(), reads.after(),
+                                    planned(reads.sites())), 500);
             assertEquals(List.of(List.of("Joe", "Bloggs", 21)), loaded(b, stores, load(b, file.apply(good))), b.name());
             if (reads.after().isEmpty()) {
                 continue;   // a reader that sets nothing on the session has nothing to undo (H2's sets its path)
@@ -302,7 +369,7 @@ class DataLoadsTest {
         assertEquals(List.of(), moved, "a reader's pin moved");
     }
 
-    /** A file larger than its load admits is refused at the run, in upstream's words, as at planning (D-b: the user's
+    /** A file larger than its load admits is refused at the run, by its kind, as at planning (D-b: the user's
      *  ruling, 2026-11-09; upstream admits 500 MB, here a limit of one megabyte keeps the test small). */
     @Test
     void aFileLargerThanTheLoadAdmitsIsRefused(@TempDir Path dir) throws Exception {
@@ -315,8 +382,12 @@ class DataLoadsTest {
         for (TestBackend b : loading()) {
             DataError e = assertThrows(DataError.class, () -> loaded(b, DataStores.resources(dir),
                     load(b, file(b.dialect(), "big.csv", bytes, 1))), b.name());
-            assertEquals("Unable to read the CSV file '/big.csv' Execution error at ??, \"File is too large, file was"
-                    + " 1.00 Mb, limit is 1 Mb\"", e.getMessage());
+            // the product's kind and where (J25 of the edge audit, 2026-11-17), in legend-pure's sentence (the one
+            // catalog, stage B's BE, 2026-11-21: until then lite's own, legend-pure's the edge's)
+            assertEquals(com.legend.error.ErrorKind.FILE_TOO_LARGE, e.kind(), b.name());
+            assertTrue(e.getMessage().startsWith("Unable to read the CSV file '/big.csv' Execution error at ??,"
+                    + " \"File is too large, file was ") && e.getMessage().endsWith(" Mb, limit is 1 Mb\""),
+                    e.getMessage());
         }
     }
 
@@ -393,5 +464,11 @@ class DataLoadsTest {
                     () -> loaded(b, DataStores.resources(dir), named), b.name());
             assertTrue(e.getMessage().contains("is not its content's"), e.getMessage());
         }
+    }
+
+    /** A CSV load's sites as its plan carries them (the planner's {@code PlanMaker.sites}, here without the planner). */
+    private static List<ExecutionPlan.Site> planned(List<com.legend.sql.dialect.RaiseSite> written) {
+        return written.stream().map(w -> new ExecutionPlan.Site(w.n(), w.kind(),
+                w.operands().stream().map(com.legend.executionplan.Operand::of).toList())).toList();
     }
 }

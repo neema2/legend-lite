@@ -136,9 +136,43 @@ public class MariaDb extends AnsiSqlRenderer {
         return "\\" + n;
     }
 
-    /** The database's name, as an error names it. */
+    @Override
     protected String product() {
         return "MariaDB";
+    }
+
+    /** A list's elements with their places ({@link SqlSource.ListElements}): {@code (SELECT __e AS element, __o AS
+     *  ordinal FROM JSON_TABLE(xs, '$[*]' COLUMNS (__e <type> PATH '$', __o FOR ORDINALITY)) AS __lt) AS alias}, its
+     *  place 1-based (2026-12-10, C3: numbered by its arrival, MariaDB's window filesort rotated an unnest). Exactly the
+     *  two columns: MySQL's table function carries its list as a column of its own (the landing audit). A nested
+     *  element read as JSON answers a JSON null as the text {@code null}, which no {@code IS NOT NULL} sees: read through
+     *  {@link #nestedElement} (the landing audit, measured on MariaDB 11.4). */
+    @Override
+    protected SqlWriter listElementsSource(SqlWriter writer, SqlSource.ListElements le) {
+        if (le.element().type() instanceof SqlType.Decimal || le.element().type() == SqlType.Scalar.HUGEINT) {
+            // a Decimal through the DECIMAL(38,18) column would be clipped (1.0000000000000000001 read as
+            // 1.000000000000000000, a wider one cut to the column's largest; measured on MariaDB 11.4 and MySQL 8.4: the
+            // landing audit of C3); a HUGEINT took them too while its column was DECIMAL(38,0) (the delta audit,
+            // measured). Since PR #197 the column is DECIMAL(39,0) and would hold it; the HUGEINT list keeps the
+            // literal's rows only so that PR changes no SQL text of C3's: moving it is a change of its own. The
+            // literal's rows, each value as written
+            return literalRowsSource(writer, le);
+        }
+        String e = param("__e");
+        String o = param("__o");
+        String spec = "'$[*]' COLUMNS (" + e + " " + columnType(le.element().type()) + " PATH '$', " + o
+                + " FOR ORDINALITY)";
+        return writer.append("(SELECT ").append(nested(le.element().type()) ? nestedElement(e) : e)
+                .append(" AS ").append(aliasIdent(le.element().name())).append(", " + o + " AS ")
+                .append(aliasIdent(le.ordinal().name())).append(" FROM ")
+                .piece(jsonTable(w -> w.expr(le.list(), 0), spec, aliasIdent("__lt"))).append(") AS ")
+                .append(aliasIdent(le.alias()));
+    }
+
+    /** A nested element read from a JSON_TABLE's JSON column, a JSON null as SQL NULL: MariaDB answers it as the text
+     *  {@code null}, which {@code NULLIF} catches (a JSON string comes back quoted, so no string is that text). */
+    protected String nestedElement(String column) {
+        return "NULLIF(" + column + ", 'null')";
     }
 
     /** {@code JSON_TABLE(json, spec) AS alias}: a table function over a JSON value, its argument any expression (it
@@ -185,13 +219,6 @@ public class MariaDb extends AnsiSqlRenderer {
     // Session and structure
     // ==================================================================
 
-    /** The engine's H2 text is refused here: MariaDB has no translation of it (decision D2: raw text runs on the
-     *  database its connection declares; only the engine's H2 text is translated, for H2, DuckDB and Postgres). */
-    @Override
-    public String fromEngineText(String statement) {
-        throw new DialectCapability("the engine's H2 text reached MariaDB, which has no translation of it");
-    }
-
     /** {@inheritDoc} 6: its {@code DATETIME(6)}, its finest (S181, A7, 2026-11-10). */
     @Override
     protected int literalFractionDigits() {
@@ -225,6 +252,12 @@ public class MariaDb extends AnsiSqlRenderer {
                 + " legend_element JSON PATH '$')) AS legend_payload");
     }
 
+    /** {@inheritDoc} 6: its DATETIME(6) keeps microseconds (ruling 7, 2026-12-05). */
+    @Override
+    public int finestTimestampDigits() {
+        return 6;
+    }
+
     /** {@inheritDoc} 6: its date-time column is a {@code DATETIME(6)} (S181, A7, 2026-11-10). */
     @Override
     public int timestampColumnDigits() {
@@ -249,7 +282,7 @@ public class MariaDb extends AnsiSqlRenderer {
     protected String scalarTypeName(com.legend.sql.SqlType.Scalar s) {
         return switch (s) {
             case BOOLEAN, INTEGER, BIGINT -> "SIGNED";
-            case HUGEINT -> "DECIMAL(38,0)";
+            case HUGEINT -> "DECIMAL(39,0)";
             case DOUBLE -> "DOUBLE";
             case VARCHAR, JSON, TEMPORAL_TEXT -> "CHAR";
             case DATE -> "DATE";
@@ -284,13 +317,6 @@ public class MariaDb extends AnsiSqlRenderer {
                 + "NO_ENGINE_SUBSTITUTION'", "SET SESSION time_zone = '+00:00'", "SET NAMES utf8mb4 COLLATE utf8mb4_bin",
                 "SET SESSION group_concat_max_len = 1073741824", "SET SESSION max_recursive_iterations = 100000000",
                 "SET SESSION div_precision_increment = 30");
-    }
-
-    /** A Float's literal spelling is this dialect's own, the value read once ({@link #floatLayout}): the portable one
-     *  reads the value's text some fifty times, each read a long expression here (2026-10-11). */
-    @Override
-    protected boolean spellsFloatCanon() {
-        return true;
     }
 
     /** No native pivot: a static pivot is emulated by the carrier strategies, so a dynamic one is discovered first. */
@@ -687,7 +713,7 @@ public class MariaDb extends AnsiSqlRenderer {
             return e;
         }
         if (label == SqlType.Scalar.DOUBLE && typeOf(e) != SqlType.Scalar.DOUBLE) {
-            return new SqlExpr.Cast(e, SqlType.Scalar.DOUBLE);
+            return new SqlExpr.Cast(e, SqlType.Scalar.DOUBLE, SqlExpr.Reason.DIALECT);
         }
         // a value that claims no type (an empty list's element: a JSON_TABLE text column, or JSON_VALUE of a NULL,
         // which is binary) is its label's type
@@ -695,7 +721,7 @@ public class MariaDb extends AnsiSqlRenderer {
                 || label == SqlType.Scalar.INTEGER || label == SqlType.Scalar.HUGEINT
                 || label == SqlType.Scalar.BOOLEAN || label == SqlType.Scalar.DATE
                 || label == SqlType.Scalar.TIMESTAMP || label == SqlType.Scalar.VARCHAR)) {
-            return new SqlExpr.Cast(e, label);
+            return new SqlExpr.Cast(e, label, SqlExpr.Reason.DIALECT);
         }
         return e;
     }
@@ -1162,7 +1188,7 @@ public class MariaDb extends AnsiSqlRenderer {
         return switch (s) {
             case BOOLEAN -> booleanColumn();
             case INTEGER, BIGINT -> "BIGINT";
-            case HUGEINT -> "DECIMAL(38,0)";
+            case HUGEINT -> "DECIMAL(39,0)";
             case DOUBLE -> "DOUBLE";
             case DATE -> "DATE";
             case TIMESTAMP, TIMESTAMPTZ -> "DATETIME(6)";
@@ -1197,7 +1223,7 @@ public class MariaDb extends AnsiSqlRenderer {
                 && s != SqlType.Scalar.DECIMAL_TEXT) {
             String type = t instanceof SqlType.Decimal d ? columnType(d) : switch ((SqlType.Scalar) t) {
                 case INTEGER, BIGINT -> "SIGNED";
-                case HUGEINT -> "DECIMAL(38,0)";
+                case HUGEINT -> "DECIMAL(39,0)";
                 case DOUBLE -> "DOUBLE";
                 case DATE -> "DATE";
                 case TIMESTAMP, TIMESTAMPTZ -> "DATETIME(6)";
@@ -1730,7 +1756,25 @@ public class MariaDb extends AnsiSqlRenderer {
         if (target == SqlType.Scalar.VARCHAR) {
             return writer.piece(asText(v));
         }
-        return writer.piece(castTo(w -> w.expr(v, 0), typeOf(v), target));
+        // a Float parsed from text (parseFloat), legend-pure's grammar with one rule on every database (the
+        // orchestrator, 2026-11-16): surrounding whitespace and one trailing f accepted (legend-pure's compiled mode;
+        // this CAST reads ' 1 ' and '1f' as 1, measured), any other text raising TEXT_NOT_FLOAT where this CAST read it as
+        // 0 with only a warning (round 70: 'NaN' answered 0); NaN and the infinities, which a DOUBLE here cannot hold,
+        // raise VALUE_NOT_HELD by name (S138) (Phase 8)
+        if (target == SqlType.Scalar.DOUBLE && c.reason() == SqlExpr.Reason.USER && typeOf(v) == SqlType.Scalar.VARCHAR) {
+            return writer.append("(CASE WHEN ").expr(v, 4).append(" REGEXP '^[[:space:]]*[+-]?([0-9]+[.]?[0-9]*|[.][0-9]+)"
+                            + "([eE][+-]?[0-9]+)?[fF]?[[:space:]]*$' THEN CAST(").expr(v, 0).append(" AS DOUBLE) WHEN ")
+                    .expr(v, 4).append(" REGEXP '^[[:space:]]*[+-]?(NaN|Infinity)[[:space:]]*$' THEN ")
+                    .piece(raise(raiseArgs(new SqlExpr.RaiseText(com.legend.sql.RaiseKind.NOT_FINITE_NOT_HELD,
+                            java.util.List.of(new SqlExpr.StringLit(product())))), SqlType.Scalar.DOUBLE))
+                    .append(" WHEN ").expr(v, 4).append(" IS NOT NULL THEN ")
+                    .piece(raise(raiseArgs(new SqlExpr.RaiseText(com.legend.sql.RaiseKind.TEXT_NOT_FLOAT, List.of(v))),
+                            SqlType.Scalar.DOUBLE))
+                    .append(" END)");
+        }
+        // a whole number already (a rounding to no places, a floor, a ceiling): cast as it is, never rounded again
+        boolean whole = alreadyWhole(v) && (target == SqlType.Scalar.INTEGER || target == SqlType.Scalar.BIGINT);
+        return writer.piece(castTo(w -> w.expr(v, 0), whole ? null : typeOf(v), target));
     }
 
     /** A Variant's value as {@code to}: a scalar by its SQL value ({@code JSON_VALUE}: a string unquoted), as text a
@@ -1788,7 +1832,7 @@ public class MariaDb extends AnsiSqlRenderer {
                     ? w -> w.append("CAST(sign(").piece(value).append(") * floor(abs(").piece(value)
                             .append(") + 0.5) AS SIGNED)")
                     : w -> w.append("CAST(").piece(value).append(" AS SIGNED)");
-            case HUGEINT -> w -> w.append("CAST(").piece(value).append(" AS DECIMAL(38,0))");
+            case HUGEINT -> w -> w.append("CAST(").piece(value).append(" AS DECIMAL(39,0))");
             case DOUBLE -> w -> w.append("CAST(").piece(value).append(" AS DOUBLE)");
             case DATE -> w -> w.append("CAST(").piece(value).append(" AS DATE)");
             case TIMESTAMP -> from == SqlType.Scalar.VARCHAR
@@ -1839,12 +1883,11 @@ public class MariaDb extends AnsiSqlRenderer {
      * laid out again, the value bound once through a one-row JSON_TABLE (a derived table could not correlate).
      */
     private SqlWriter.Piece floatText(SqlWriter.Piece value) {
-        return floatLayout(value, false);
+        return floatLayout(value);
     }
 
-    /** {@link #floatText}, or with {@code canon} Pure's literal spelling ({@code SqlFn.FLOAT_CANON}): fixed point at
-     *  every exponent (Pure never writes one) and every zero {@code 0.0}. */
-    private SqlWriter.Piece floatLayout(SqlWriter.Piece value, boolean canon) {
+    /** {@link #floatText}'s layout (its canon form went with {@code SqlFn.FLOAT_CANON}, 2026-11-16, W10 (b)). */
+    private SqlWriter.Piece floatLayout(SqlWriter.Piece value) {
         // __f.t: |v| as MariaDB's text; __f.n: v < 0
         String t = "__f.\"t\"";
         String mant = "SUBSTRING_INDEX(" + t + ", 'e', 1)";
@@ -1863,8 +1906,8 @@ public class MariaDb extends AnsiSqlRenderer {
                 + " ELSE '0' END) ELSE CONCAT('0.', REPEAT('0', -" + x + " - 1), " + d + ") END";
         String sci = "CONCAT(LEFT(" + d + ", 1), CASE WHEN CHAR_LENGTH(" + d + ") > 1 THEN CONCAT('.', SUBSTRING(" + d
                 + ", 2)) ELSE '' END, 'e', CASE WHEN " + x + " < 0 THEN '-' ELSE '+' END, LPAD(ABS(" + x + "), 2, '0'))";
-        String zero = canon ? "'0.0'" : "CASE WHEN __f.\"n\" THEN '-0.0' ELSE '0.0' END";
-        String layout = canon ? fixed : "CASE WHEN " + x + " BETWEEN -4 AND 15 THEN " + fixed + " ELSE " + sci + " END";
+        String zero = "CASE WHEN __f.\"n\" THEN '-0.0' ELSE '0.0' END";
+        String layout = "CASE WHEN " + x + " BETWEEN -4 AND 15 THEN " + fixed + " ELSE " + sci + " END";
         return w -> w.append("(SELECT CASE WHEN __f.\"t\" IS NULL THEN NULL WHEN __f.\"t\" = '0' THEN " + zero)
                 .append(" ELSE CONCAT(CASE WHEN __f.\"n\" THEN '-' ELSE '' END, (SELECT " + layout + " FROM ")
                 .piece(jsonTable(v -> v.append("JSON_ARRAY(" + digits + ", " + exp + ")"),
@@ -1883,6 +1926,8 @@ public class MariaDb extends AnsiSqlRenderer {
     protected SqlWriter call(SqlWriter writer, SqlExpr.Call c, int parentPrec) {
         List<SqlExpr> a = c.args();
         return switch (c.fn()) {
+            // census J20 (2026-11-18): the one numeric rule, this dialect's full match (AnsiSqlRenderer.isNumeric)
+            case IS_NUMERIC -> isNumeric(writer, c.args().get(0), parentPrec);
             // ---- each function as this dialect spells it, by name (the dialect program's Phase 1, D1, 2026-10-13:
             // an exhaustive switch; a spelling several databases share is a named helper of the base)
             // the ANSI operators
@@ -1931,7 +1976,6 @@ public class MariaDb extends AnsiSqlRenderer {
             case REPLACE -> writer.function("replace", c.args());
             case TRANSLATE -> throw wall(c.fn(), product() + " has no translate function");
             case REVERSE_STRING -> writer.function("reverse", c.args());
-            case FLOOR_RAW -> writer.function("floor", c.args());
             case STRPOS -> writer.function("INSTR", c.args());
             case LIST_LENGTH, JSON_ARRAY_LENGTH -> writer.function("JSON_LENGTH", c.args());
             case IN -> in(writer, c, parentPrec);
@@ -1942,6 +1986,7 @@ public class MariaDb extends AnsiSqlRenderer {
             // PI() is shown at six digits (measured: 3.141593): its DOUBLE in full
             case PI -> writer.append("(PI() + 0.0E0)");
             // the NULL-safe comparison is <=> here (no IS [NOT] DISTINCT FROM)
+            case SAME_IN_ORDER, SAME_IN_ANY_ORDER -> sameValues(writer, c);
             case NULL_SAFE_EQUAL -> writer.append("(").expr(a.get(0), 4).append(" <=> ").expr(a.get(1), 4).append(")");
             case IS_DISTINCT_FROM, NULL_SAFE_NOT_EQUAL -> writer.append("(NOT (").expr(a.get(0), 4).append(" <=> ")
                     .expr(a.get(1), 4).append("))");
@@ -1960,6 +2005,9 @@ public class MariaDb extends AnsiSqlRenderer {
             // outside [-1, 1] MariaDB answers NULL (measured), DuckDB raises
             case ACOS -> domainGuarded(writer, c, "ACOS");
             case ASIN -> domainGuarded(writer, c, "ASIN");
+            // within the domain by the statement's own guard: the function alone
+            case ACOS_IN_DOMAIN -> writer.function("ACOS", a);
+            case ASIN_IN_DOMAIN -> writer.function("ASIN", a);
             case COALESCE -> a.size() == 1 ? writer.expr(a.get(0), parentPrec) : writer.function("coalesce", a);
             // never "--x": that is a comment
             case NEGATE -> writer.append("-(").expr(a.get(0), 0).append(")");
@@ -1973,17 +2021,23 @@ public class MariaDb extends AnsiSqlRenderer {
             // DuckDB's // truncates toward zero, NULL for a zero divisor: DIV
             case INT_DIVIDE -> intDivide(writer, c);
             case ROUND_HALF_UP -> roundHalfUp(writer, a);
+            // the database's own ROUND over the arguments as given (legend-engine's roundOfTheDatabase, L4)
+            case ROUND_RAW, DECIMAL_RAW -> asGiven(writer, c, "ROUND", null);
             case CBRT -> writer.append("(CASE WHEN ").expr(a.get(0), 4).append(" < 0 THEN -POW(-(").expr(a.get(0), 0)
                     .append("), 1.0E0 / 3) ELSE POW(").expr(a.get(0), 0).append(", 1.0E0 / 3) END)");
             case BIT_NOT -> writer.append("CAST(~ ").expr(a.get(0), 7).append(" AS SIGNED)");
             case PARSE_INT -> writer.piece(parseInt(a.get(0)));
+            case CAST_INT, CAST_FLOAT -> rawCast(writer, c, parentPrec);
             case DECIMAL_TO_TEXT -> writer.expr(varcharCast(c.args().get(0)), parentPrec);
             case BOOL_TO_TEXT -> writer.piece(textOf(w -> w.expr(a.get(0), 0), SqlType.Scalar.BOOLEAN));
             // a Float's literal spelling, the value read once ({@link #floatLayout}): the portable decomposition reads
             // the text some fifty times, each read this dialect's long text of a double (545 KB for a five-element
             // mixed list, measured 2026-10-11)
-            case FLOAT_CANON -> writer.piece(floatLayout(w -> w.expr(a.get(0), 0), true));
-            case FLOAT_PRINT -> floatPrintByText(writer, c, parentPrec);
+            case FLOAT_TO_TEXT -> floatToText(writer, c.args().get(0));
+            // a Float's full-precision text: the database's own CAST AS CHAR (its shortest digits), never laid out
+            case FLOAT_FULL_TEXT -> castAs(writer, c.args().get(0), "CHAR");
+            case DATETIME_TO_TEXT, DATETIME_CANON_TEXT, CELL_TEXT ->
+                    throw expandedFirst(c);
             // NULL-skipping, as DuckDB's (MariaDB's GREATEST/LEAST are NULL for any NULL argument)
             case GREATEST -> writer.piece(nullSkipping("GREATEST", a));
             case LEAST -> writer.piece(nullSkipping("LEAST", a));
@@ -1993,6 +2047,9 @@ public class MariaDb extends AnsiSqlRenderer {
             case CONCAT -> writer.append("CONCAT_WS('', ").join(flattenConcat(a), ", ", (w, x) -> w.piece(asText(x)))
                     .append(")");
             case CONCAT_JOIN -> writer.append("CONCAT_WS('', ").join(a, ", ", (w, x) -> w.piece(asText(x))).append(")");
+            // the product's join of a row's cells: CONCAT_WS skips a NULL part with its separator (as CONCAT above)
+            // each part is already a text: written as it is (asText would cast it again, round 75's lean note)
+            case CONCAT_WS -> writer.append("CONCAT_WS(").list(a).append(")");
             case LENGTH -> writer.append("CHAR_LENGTH(").piece(asText(a.get(0))).append(")");
             case LEFT, RIGHT -> writer.piece(leftRight(c.fn(), a));
             case LPAD -> pad(writer, "LPAD", a);
@@ -2008,7 +2065,7 @@ public class MariaDb extends AnsiSqlRenderer {
                     .append(")) = ").expr(a.get(1), 5).append(")");
             // DuckDB's trim family: spaces, or any of the given characters
             case TRIM, LTRIM, RTRIM -> writer.piece(trim(c.fn(), a));
-            case SUBSTRING -> writer.append("SUBSTRING(").list(a).append(")");
+            case SUBSTRING, SUBSTRING_AS_GIVEN -> writer.append("SUBSTRING(").list(a).append(")");
             case SPLIT -> writer.piece(split(a.get(0), a.get(1)));
             // DuckDB's split_part: 1-based, negative from the end, out of range ''
             case SPLIT_PART -> writer.append("(CASE WHEN ").expr(a.get(0), 4).append(" IS NULL OR ").expr(a.get(1), 4)
@@ -2053,8 +2110,9 @@ public class MariaDb extends AnsiSqlRenderer {
             // past the years 1000-9999 a date function answers NULL (measured): raised, never a NULL value
             case ADD_INTERVAL, ADD_INTERVAL_TEMPORAL -> writer.append("(CASE WHEN ").expr(a.get(1), 4)
                     .append(" IS NULL OR ").expr(a.get(2), 4).append(" IS NULL THEN NULL ELSE coalesce(")
-                    .piece(addInterval(a, c)).append(", ").piece(raise(List.of(new SqlExpr.StringLit(
-                            "a date past the year 9999 has no " + product() + " value")), typeOf(c))).append(") END)");
+                    .piece(addInterval(a, c)).append(", ").piece(raise(raiseArgs(new SqlExpr.RaiseText(
+                            com.legend.sql.RaiseKind.DATE_PAST_YEARS,
+                            java.util.List.of(new SqlExpr.StringLit("9999"), new SqlExpr.StringLit(product())))), typeOf(c))).append(") END)");
             case DATE_DIFF -> writer.piece(dateDiff(a));
             case TIME_BUCKET -> writer.piece(timeBucket(a));
             // a zoned date-time is held as its naive UTC date-time: UTC's wall time is the instant's, either way
@@ -2102,8 +2160,8 @@ public class MariaDb extends AnsiSqlRenderer {
                 .append("(").expr(a.get(0), 0).append("), ")
                 // register S138 (the user's ruling, 2026-11-05): the guard exists because the database cannot hold NaN (the
                 // engine's answer), and says so -- not DuckDB's words
-                .piece(raise(List.of(new SqlExpr.StringLit(c.fn().name().toLowerCase(java.util.Locale.ROOT)
-                        + " of a value outside [-1, 1] is NaN, which this database cannot hold")),
+                .piece(raise(raiseArgs(new SqlExpr.RaiseText(com.legend.sql.RaiseKind.INVERSE_TRIG_NAN,
+                        java.util.List.of(new SqlExpr.StringLit(c.fn().name().toLowerCase(java.util.Locale.ROOT))))),
                         SqlType.Scalar.DOUBLE))
                 .append(") END)");
     }
@@ -2118,6 +2176,7 @@ public class MariaDb extends AnsiSqlRenderer {
     private SqlWriter equalArm(SqlWriter writer, SqlExpr.Call c, int parentPrec) {
         List<SqlExpr> a = c.args();
         if (a.size() == 2 && (composite(a.get(0)) || composite(a.get(1)))) {
+            SameValuesForm.refuseExactNumbersOfTwoScales(a);
             return writer.append("(").piece(compact(w -> w.expr(a.get(0), 0)))
                     .append(c.fn() == SqlFn.EQUAL ? " = " : " <> ").piece(compact(w -> w.expr(a.get(1), 0)))
                     .append(")");
@@ -2195,7 +2254,7 @@ public class MariaDb extends AnsiSqlRenderer {
         }
         return switch (s) {
             case BOOLEAN, INTEGER, BIGINT -> "SIGNED";
-            case HUGEINT -> "DECIMAL(38,0)";
+            case HUGEINT -> "DECIMAL(39,0)";
             case DOUBLE -> "DOUBLE";
             case DATE -> "DATE";
             case TIMESTAMP, TIMESTAMPTZ -> "DATETIME(6)";
@@ -2220,7 +2279,7 @@ public class MariaDb extends AnsiSqlRenderer {
 
     private SqlWriter.Piece branch(SqlExpr e, @com.legend.base.Nullable SqlType slot) {
         if (e instanceof SqlExpr.Call c && c.fn() == SqlFn.ERROR) {
-            return raise(c.args(), slot != null ? slot : typeOf(c));
+            return raise(raised(c).args(), slot != null ? slot : typeOf(c));
         }
         return w -> w.expr(e, 0);
     }
@@ -2267,10 +2326,11 @@ public class MariaDb extends AnsiSqlRenderer {
 
     /** DuckDB's 64-bit parse: an optional sign and digits, else an error (a CAST reads 'abc' as 0 here). */
     private SqlWriter.Piece parseInt(SqlExpr s) {
-        return w -> w.append("(CASE WHEN ").expr(s, 4).append(" IS NULL THEN NULL WHEN TRIM(").expr(s, 0)
-                .append(") REGEXP '^[+-]?[0-9]+$' THEN CAST(TRIM(").expr(s, 0).append(") AS SIGNED) ELSE ")
-                .piece(raise(List.of(SqlExpr.Call.of(SqlFn.CONCAT, new SqlExpr.StringLit("Could not convert string '"),
-                        s, new SqlExpr.StringLit("' to INT64"))), SqlType.Scalar.BIGINT)).append(" END)");
+        // no TRIM: legend-pure's parseInteger raises on surrounding whitespace in both modes (Phase 8, 2026-11-16)
+        return w -> w.append("(CASE WHEN ").expr(s, 4).append(" IS NULL THEN NULL WHEN ").expr(s, 4)
+                .append(" REGEXP '^[+-]?[0-9]+$' THEN CAST(").expr(s, 0).append(" AS SIGNED) ELSE ")
+                .piece(raise(raiseArgs(new SqlExpr.RaiseText(com.legend.sql.RaiseKind.TEXT_NOT_INTEGER, List.of(s))),
+                        SqlType.Scalar.BIGINT)).append(" END)");
     }
 
     /** GREATEST/LEAST over the arguments, each replaced by the next non-NULL one when it is NULL: NULL only when every
@@ -2320,7 +2380,17 @@ public class MariaDb extends AnsiSqlRenderer {
         }
         cls.append("]");
         String p = fn == SqlFn.TRIM ? "^" + cls + "+|" + cls + "+$" : fn == SqlFn.LTRIM ? "^" + cls + "+" : cls + "+$";
-        return w -> w.append("REGEXP_REPLACE(").expr(a.get(0), 0).append(", " + stringLit(p) + ", '')");
+        // (a trim's text is the user's, which may end in a line or paragraph separator; the one-sided forms here trim a
+        // value's own digits)
+        return w -> w.append("REGEXP_REPLACE(").expr(a.get(0), 0).append(", " + stringLit(p) + ", ''"
+                + (fn == SqlFn.TRIM ? endAnchoredReplace() : "") + ")");
+    }
+
+    /** What follows a trim's REGEXP_REPLACE's replacement so that {@code $} is the text's end alone: nothing for
+     *  MariaDB, whose PCRE {@code $} also matches before a final line feed, which every set to trim with it holds or
+     *  which the class reads first. */
+    protected String endAnchoredReplace() {
+        return "";
     }
 
     /** printf, through MariaDB's SFORMAT (its fmt codes): each conversion of a literal format translated (a literal
@@ -2409,7 +2479,7 @@ public class MariaDb extends AnsiSqlRenderer {
 
     /**
      * DuckDB's regexp_extract_all: each non-overlapping match's group, left to right; NULL for NULL. The k-th match is
-     * the one after k - 1 matches, each a lazy prefix and a match: {@code ^(?:[\s\S]*?(?:p)){k-1}[\s\S]*?(p)}, a
+     * the one after k - 1 matches, each a lazy prefix and a match, taken once: {@code ^(?>[\s\S]*?(?:p)){k-1}[\s\S]*?(p)}, a
      * pattern built per row (a dynamic pattern is compiled per row here); k runs over a correlated row generator, as
      * far as the text has matches. The k-th's groups follow the repeated ones (the last repeat's): group g is
      * {@code \(m + 1 + g)} for a pattern of m groups.
@@ -2422,7 +2492,12 @@ public class MariaDb extends AnsiSqlRenderer {
             throw new DialectCapability("regexp_extract_all of group " + g + " of a pattern of " + captureGroups(p)
                     + " groups reached " + product() + " (a replacement names groups 1-9)");
         }
-        String repeat = stringLit("^(?:[\\s\\S]*?(?:" + p + ")){");
+        // each earlier match is an ATOMIC group ((?>...), PCRE's and ICU's alike): once the scan has taken a match it
+        // is not split again to make room for another. With a plain group the filter below asked whether SOME split of
+        // the text into k matches exists, which overcounts where a match can be cut into shorter ones:
+        // 'abc'->chunk(5), pattern .{1,5}, answered ['abc', 'c', 'c'] (the independent audit of 2026-11-26; chunk
+        // reached here since its written size became a literal pattern that day, refused until then)
+        String repeat = stringLit("^(?>[\\s\\S]*?(?:" + p + ")){");
         SqlWriter.Piece k = w -> w.append("__k.\"__n\"");
         SqlWriter.Piece kth = w -> w.append("REGEXP_REPLACE(").expr(a.get(0), 0).append(", CONCAT(" + repeat + ", ")
                 .piece(k).append(" - 1, " + stringLit("}[\\s\\S]*?(" + p + ")[\\s\\S]*\\z") + "), "
@@ -2779,9 +2854,8 @@ public class MariaDb extends AnsiSqlRenderer {
     /** Pure's parseDate of a text: its date-time ({@link #utcOf}); a text that is no date raises. */
     private SqlWriter.Piece parsedDate(SqlExpr x) {
         return w -> w.append("(CASE WHEN ").expr(x, 4).append(" IS NULL THEN NULL ELSE coalesce(")
-                .piece(utcOf(v -> v.expr(x, 0))).append(", ").piece(raise(List.of(SqlExpr.Call.of(SqlFn.CONCAT,
-                        new SqlExpr.StringLit("Could not parse '"), x, new SqlExpr.StringLit("' as a date"))),
-                        SqlType.Scalar.TIMESTAMP))
+                .piece(utcOf(v -> v.expr(x, 0))).append(", ").piece(raise(raiseArgs(new SqlExpr.RaiseText(
+                        com.legend.sql.RaiseKind.TEXT_NOT_DATE, List.of(x))), SqlType.Scalar.TIMESTAMP))
                 .append(") END)");
     }
 
@@ -3531,6 +3605,14 @@ public class MariaDb extends AnsiSqlRenderer {
     // DDL (test fixtures)
     // ==================================================================
 
+    /** A schema is a database here, and its drop takes every table it holds: CASCADE's meaning, without the word, which
+     *  MariaDB's and MySQL's grammars refuse (the setup-SQL build, 2026-12-05: every such drop failed as a syntax error
+     *  and the schema's tables outlived it). */
+    @Override
+    protected String dropSchema(com.legend.sql.SqlDdl.DropSchema ds) {
+        return "Drop schema if exists " + storedName(ds.schema(), ds.quoted()) + ";";
+    }
+
     @Override
     protected String ddlType(com.legend.sql.SqlDdl.ColumnType t) {
         return switch (t) {
@@ -3541,7 +3623,8 @@ public class MariaDb extends AnsiSqlRenderer {
                 case INTEGER -> "INT";
                 case BIT -> "BOOLEAN";
                 case FLOAT, DOUBLE, REAL -> "DOUBLE";
-                case TIMESTAMP -> "DATETIME(6)";
+                // the finest (ruling 7): its date-time, microseconds; a finer value is cut by the database
+                case TIMESTAMP, TIMESTAMP_FINEST -> "DATETIME(6)";
                 case DATE -> "DATE";
                 case TIME -> "TIME(6)";
                 // a nanosecond timestamp column: MariaDB's DATETIME keeps microseconds
@@ -3602,5 +3685,17 @@ public class MariaDb extends AnsiSqlRenderer {
                 || label instanceof SqlType.Decimal d && wire.startsWith("DECIMAL(")
                         && wire.endsWith("," + d.scale() + ")")
                 || composite && (wire.equals("JSON") || wire.equals("VARCHAR"));
+    }
+
+    /** {@inheritDoc} {@code FORMAT}'s six decimals in the {@code en_US} locale, its grouping commas taken out, trimmed
+     *  by the standard's trailing trim: the same text as the other databases at every magnitude (measured 2026-11-15 on
+     *  the embedded MariaDB and MySQL, from 1e-7 to 1.7976931348623157e308: a DECIMAL(65, 6) cast saturates past
+     *  10^59, and MySQL's text of ROUND writes an exponent from 10^15; the orchestrator's rule, the same text on every
+     *  database). No NaN or infinity is stored. MySQL inherits it. */
+    @Override
+    @SpellingArm
+    protected SqlWriter floatToText(SqlWriter writer, SqlExpr x) {
+        return trimmedSixStandard(writer, w -> w.append("REPLACE(FORMAT(").expr(asDouble(x), 0)
+                .append(", 6, 'en_US'), ',', '')"));
     }
 }

@@ -1,0 +1,4 @@
+INFO: Build completed successfully, 11 total actions
+//core:core_edge_tests                                                   PASSED in 4.8s
+//core:core_tests_compiler                                               PASSED in 4.3s
+Executed 2 out of 2 tests: 2 tests pass.

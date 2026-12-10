@@ -26,7 +26,7 @@ public final class PlantedPrepare {
         private ByReference() {
         }
 
-        /** {@code prepare}'s five-argument form as a function. */
+        /** {@code prepare}'s five-argument form as a function (its plan style the sixth until 2026-12-06). */
         public interface Preparing {
             ProductStatements.Statement prepare(TypedQuery query, java.util.List<com.legend.compiler.spec.typed.TypedSpec> body,
                     String runtime, Integer mark, java.util.Set<com.legend.platform.Feature> features);

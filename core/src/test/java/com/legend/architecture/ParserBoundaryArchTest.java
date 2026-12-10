@@ -55,6 +55,10 @@ class ParserBoundaryArchTest {
             // parser's and the IDE's alone); and the test that pins each door's refusal, which names one to call them
             "com/legend/door/Parse.java",
             "com/legend/ide/DocumentParse.java",
+            // legend-engine's door's model input (2026-12-03, the one-edition program's F02): legend-engine's routes read
+            // a model in legend-engine's grammar, a lite extension refused in its words, so the door names that grammar
+            // to the compiler's entry, as the text's door passes its caller's
+            "com/legend/edge/ModelInput.java",
             "com/legend/PhaseEntriesRefusedInsideARunTest.java",
             "com/legend/builtin/Pure.java",
             // metamodel-store leg (2026-08-28): the system store/mapping
@@ -110,13 +114,19 @@ class ParserBoundaryArchTest {
             "com/legend/equivalence/PctParseCensusTest.java",
             // Phase 4: channel B parses the PCT M3 sources — the same
             // front-door dialect decision the census names
-            "org/finos/legend/lite/pct/channelb/ChannelB.java");
+            "org/finos/legend/lite/pct/channelb/ChannelB.java",
+            // the one-edition program's L1 (2026-12-02): the door's inputs' registry names the grammar level as its
+            // second registered input (the user's ruling that day: a door input, not the edition), the finish line names
+            // it as the census's row C23, and the registry's bite plants a planning class reading it
+            "com/legend/DoorInputsRegistryTest.java",
+            "com/legend/OneEditionFinishLineTest.java",
+            "com/legend/planner/PlantedDoorInputReader.java");
 
     @Test
     void theCompilerLayerNeverTouchesTheParser() throws IOException {
         List<String> violations = new ArrayList<>();
         for (String root : roots()) {
-            try (var walk = SourceFiles.under(root).stream()) {
+            try (var walk = SourceFiles.underWithMoved(root).stream()) {
                 for (Path f : walk.filter(p -> p.toString().endsWith(".java"))
                         .toList()) {
                     String rel = rel(root, f);
@@ -147,7 +157,7 @@ class ParserBoundaryArchTest {
         }
         List<String> violations = new ArrayList<>();
         for (String root : roots()) {
-            try (var walk = SourceFiles.under(root).stream()) {
+            try (var walk = SourceFiles.underWithMoved(root).stream()) {
                 for (Path f : walk.filter(p -> p.toString().endsWith(".java"))
                         .toList()) {
                     String rel = rel(root, f);
@@ -155,9 +165,11 @@ class ParserBoundaryArchTest {
                             || DIALECT_CLASSES.contains(rel)) {
                         continue;
                     }
-                    int line = firstHit(f, "Dialect.LEGEND" + "_");
+                    // the grammar level's names (renamed from Dialect by C5-J, 2026-11-15: the old names matched nothing
+                    // after it, the rule toothless; fixed in #104's merge of main, 2026-11-15)
+                    int line = firstHit(f, "GrammarLevel.LEGEND" + "_");
                     if (line < 0) {
-                        line = firstHit(f, "com.legend.parser." + "Dialect");
+                        line = firstHit(f, "com.legend.parser." + "GrammarLevel");
                     }
                     if (line > 0) {
                         violations.add(rel + ":" + line);
@@ -180,7 +192,7 @@ class ParserBoundaryArchTest {
         // every root this guard claims to cover must be there: a missing one fails, naming it, instead of
         // shrinking the scan silently (Bazel workplan P3-14; the long-gone "server/src" sat here as a no-op)
         for (String sibling : new String[] {"pct/src", "parser-equivalence/src"}) {
-            if (SourceFiles.under(sibling).isEmpty()) {
+            if (SourceFiles.underWithMoved(sibling).isEmpty()) {
                 throw new IllegalStateException("ParserBoundaryArchTest's root " + sibling
                         + " is not among its inputs: declare it, or drop it from the guard with a reason");
             }
@@ -190,7 +202,7 @@ class ParserBoundaryArchTest {
     }
 
     private static String rel(String root, Path f) {
-        String s = SourceFiles.rel(root, f).substring(1);
+        String s = SourceFiles.relWithMoved(root, f).substring(1);
         int i = s.indexOf("java/");
         return i >= 0 ? s.substring(i + 5) : s;
     }

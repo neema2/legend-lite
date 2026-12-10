@@ -4,8 +4,8 @@ def wr(p,s): open(p,'w').write(s)
 def sub1(s,old,new,p):
     assert s.count(old)==1, (p, old[:70], s.count(old)); return s.replace(old,new)
 EC='com.legend.compiler.spec.typed.ExecutionContext'
-# 1. VerdictQueries.fromWrapped with a base context
-p='core/src/main/java/com/legend/compiler/spec/VerdictQueries.java'; s=rd(p)
+# 1. AssertConditions.fromWrapped with a base context
+p='core/src/main/java/com/legend/compiler/spec/AssertConditions.java'; s=rd(p)
 s=sub1(s,'''    public static TypedSpec fromWrapped(TypedSpec query,
             com.legend.compiler.spec.typed.TypedPackageableRef mapping) {
         return new com.legend.compiler.spec.typed.TypedFrom(query,
@@ -55,27 +55,27 @@ s=sub1(s,'''        final StatementExecutor.ExecEnv envF = env;
         if (!stmtLets.isEmpty() && !isPopulationGolden(golden)) {''',p)
 s=sub1(s,'''            return underProducerPasses(producer, envF, env2 -> rowsLegAndVerdict(
                     name, goldenF, ours, textEqual, oracle,
-                    com.legend.compiler.spec.VerdictQueries.fromWrapped(
+                    com.legend.compiler.spec.AssertConditions.fromWrapped(
                             let0.value(), mapping),
                     null, mapping.fullPath(), letCls, false,
                     lamPrefix, specs, env2, hook, lam));''','''            return rowsLegAndVerdict(
                     name, goldenF, ours, textEqual, oracle,
-                    com.legend.compiler.spec.VerdictQueries.fromWrapped(
+                    com.legend.compiler.spec.AssertConditions.fromWrapped(
                             let0.value(), mapping, legCtx),
                     null, mapping.fullPath(), letCls, false,
                     lamPrefix, specs, envF, hook, lam);''',p)
 s=sub1(s,'''        return underProducerPasses(producer, envF, env2 -> rowsLegAndVerdict(
                 name, goldenF, ours, textEqual, oracle,
-                com.legend.compiler.spec.VerdictQueries.fromWrapped(
+                com.legend.compiler.spec.AssertConditions.fromWrapped(
                         query, mapping),
                 null, mapping.fullPath(), rootClassFqn(lam),
-                com.legend.compiler.spec.VerdictQueries.extentSubset(query), lamPrefix,
+                com.legend.compiler.spec.AssertConditions.extentSubset(query), lamPrefix,
                 specs, env2, hook, lam));''','''        return rowsLegAndVerdict(
                 name, goldenF, ours, textEqual, oracle,
-                com.legend.compiler.spec.VerdictQueries.fromWrapped(
+                com.legend.compiler.spec.AssertConditions.fromWrapped(
                         query, mapping, legCtx),
                 null, mapping.fullPath(), rootClassFqn(lam),
-                com.legend.compiler.spec.VerdictQueries.extentSubset(query), lamPrefix,
+                com.legend.compiler.spec.AssertConditions.extentSubset(query), lamPrefix,
                 specs, envF, hook, lam);''',p)
 s=sub1(s,'''    /** The rows leg under the PRODUCER's own post-processing: a
      * toNonExecutableSQLString producer's query runs with the nonExecutable
@@ -144,8 +144,8 @@ s=sub1(s,'''        List<TypedSpec> bound = new java.util.ArrayList<>(letPrefix)
         com.legend.compiler.spec.typed.ExecutionContext planCtx = producer.args().size() >= 3
                 ? StatementExecutor.boundContext(producer.args().get(2), letPrefix, specs)
                 : com.legend.compiler.spec.typed.ExecutionContext.NONE;''',p)
-s=sub1(s,'''                com.legend.compiler.spec.VerdictQueries.fromWrapped(
-                        lam.body().get(lam.body().size() - 1), mapping),''','''                com.legend.compiler.spec.VerdictQueries.fromWrapped(
+s=sub1(s,'''                com.legend.compiler.spec.AssertConditions.fromWrapped(
+                        lam.body().get(lam.body().size() - 1), mapping),''','''                com.legend.compiler.spec.AssertConditions.fromWrapped(
                         lam.body().get(lam.body().size() - 1), mapping, planCtx),''',p)
 wr(p,s)
 

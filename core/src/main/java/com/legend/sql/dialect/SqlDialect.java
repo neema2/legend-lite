@@ -13,6 +13,12 @@ import com.legend.sql.SqlQuery;
  */
 public interface SqlDialect {
 
+    /** How this dialect's database computes with a Float literal (register S20, built 2026-11-17, Phase 5b): the
+     *  planner passes it to the lowering as data, which builds the literal's fact by it, and the dialect writes the
+     *  literal by that fact -- one source for both. The compatibility edge writes the product's (its own DECIMAL
+     *  override, the edge program's §6 row 21, was deleted 2026-11-25 by the user's ruling; register S20). */
+    com.legend.sql.SqlExpr.FloatLit.Kind floatLiteralKind();
+
     /** A query as SQL text: a statement with no bound parameters (one reaching the text is refused). */
     String render(SqlQuery query);
 
@@ -36,11 +42,28 @@ public interface SqlDialect {
         return java.util.List.of();
     }
 
+    /** The statements that make this database's answers on a session REPEATABLE, run after {@link #sessionSetup}:
+     *  where the database would otherwise answer by how it schedules its threads (G10; the compatibility owner's ruling
+     *  of 2026-11-19, option (a)). A fact, as {@link #sessionSetup}: a plan that must answer the same on every run (a
+     *  test body's, whose target {@code planner.Targets#repeatable} writes) sends them as its target's session
+     *  statements; a product plan's session does not. Named for what it is since step 9's S9 (2026-11-30; until then
+     *  {@code testSessionSetup}). Default: none. */
+    default java.util.List<String> repeatableSessionSetup() {
+        return java.util.List.of();
+    }
+
     /** The digits of a second a {@code TIMESTAMP} column keeps, as this dialect's DDL declares one: a known value of
      *  more is refused at planning, never cut (S181, the user's ruling of 2026-11-10; a load's cell,
      *  {@code setup.RowLoad}). A {@code TIMESTAMP_NS} column keeps nine wherever a dialect declares one. Each dialect
      *  states its own, measured. */
     int timestampColumnDigits();
+
+    /** The digits of a second the database's finest date-time keeps ({@code SqlDdl.ColumnType.Kind.TIMESTAMP_FINEST}):
+     *  nine where the database has a nanosecond type; a database whose finest keeps fewer states its own (ruling 7, the
+     *  setup-SQL build, 2026-12-05: a value finer than this is refused in lite's and legend-pure's code, and held as the
+     *  database holds it in legend-engine's). Abstract, as {@link #timestampColumnDigits} is (invariant 4: no default;
+     *  the confirming audit of the setup-SQL build). */
+    int finestTimestampDigits();
 
     /**
      * How a raise this dialect keeps in the SESSION is read back after a statement fails (C2, 2026-11-12, D4: the charter's
@@ -171,7 +194,7 @@ public interface SqlDialect {
         if (payload.elements().isEmpty()) {
             java.util.List<com.legend.sql.SqlExpr> none = new java.util.ArrayList<>(java.util.List.of(
                     new com.legend.sql.SqlExpr.Cast(new com.legend.sql.SqlExpr.NullLit(),
-                            com.legend.sql.SqlType.Scalar.JSON)));
+                            com.legend.sql.SqlType.Scalar.JSON, com.legend.sql.SqlExpr.Reason.DIALECT)));
             if (u.placed()) {
                 none.add(new com.legend.sql.SqlExpr.IntLit(0));
             }
@@ -183,7 +206,7 @@ public interface SqlDialect {
                 payload.elements().size());
         for (int i = 0; i < payload.elements().size(); i++) {
             com.legend.sql.SqlExpr element = new com.legend.sql.SqlExpr.Cast(
-                    new com.legend.sql.SqlExpr.StringLit(payload.elements().get(i)), com.legend.sql.SqlType.Scalar.JSON);
+                    new com.legend.sql.SqlExpr.StringLit(payload.elements().get(i)), com.legend.sql.SqlType.Scalar.JSON, com.legend.sql.SqlExpr.Reason.DIALECT);
             rows.add(u.placed() ? java.util.List.of(element, new com.legend.sql.SqlExpr.IntLit(i))
                     : java.util.List.of(element));
         }
@@ -215,13 +238,25 @@ public interface SqlDialect {
      *  the runner's copy's path; {@code after}, the statements that undo what they set on the session (H2's path
      *  variable), run on every exit, a failed load's too (the A checkpoint's tenets audit, 14, 2026-11-10: until then
      *  the last of {@code statements}, which a failed insert never reached). */
-    record CsvLoad(java.util.List<String> statements, java.util.List<String> after) {
+    record CsvLoad(java.util.List<String> statements, java.util.List<String> after,
+            java.util.List<com.legend.sql.dialect.RaiseSite> sites) {
         public CsvLoad {
             statements = java.util.List.copyOf(statements);
             after = java.util.List.copyOf(after);
+            sites = java.util.List.copyOf(sites);
             if (statements.isEmpty()) {
                 throw new IllegalArgumentException("a CSV load of no statement");
             }
+        }
+
+        /** A load whose render wrote no raise yet: its sites added by the render that returns it. */
+        public CsvLoad(java.util.List<String> statements, java.util.List<String> after) {
+            this(statements, after, java.util.List.of());
+        }
+
+        /** This load with the raise sites its render wrote (phase D's Phase 2: its statements' one site table). */
+        public CsvLoad withSites(java.util.List<com.legend.sql.dialect.RaiseSite> written) {
+            return new CsvLoad(statements, after, written);
         }
     }
 
@@ -344,17 +379,11 @@ public interface SqlDialect {
         return false;
     }
 
-    /**
-     * A raw statement as this session runs it (decision D2, the dialect program's Phase 1c): raw text is in the language
-     * of the database its connection DECLARES ({@code writtenFor}, that type's name), and is translated only when it
-     * runs on another. The engine's H2 text (legend-engine's test database's: its corpus's setup, an H2 connection's
-     * {@code executeInDb}) is this dialect's {@link #fromEngineText}; text written for any other database, or by this
-     * session's own dialect ({@code writtenFor} null), runs as written, as legend-engine sends it.
-     */
-    String raw(String statement, @com.legend.base.Nullable String writtenFor);
-
-    /** One statement of the engine's H2 text as this database runs it: H2's own, translated, or refused by name. */
-    String fromEngineText(String statement);
+    // (raw(statement, writtenFor), a raw statement as this session runs it -- as written on every database, Phase 6's B4
+    // (ii), 2026-11-17, a spelling arm the tests' harness's DuckDB and Postgres overrode to translate legend-engine's H2
+    // text: deleted by the setup-SQL build, 2026-12-05. A raw statement is sent as written where it stands: a raw read
+    // (SqlSource.RawSql) and a connection's setup SQL by the product, a test's setup text by the test planner, which
+    // reads text written for H2 into the tree where the plan runs elsewhere, testplan.ForeignSql)
 
     /** The path a written model's specification names for this database's in-memory session, where legend-engine must
      *  be given one (it opens the path a specification names, and refuses one that names none); null when this
@@ -377,7 +406,7 @@ public interface SqlDialect {
      *  the segment so a failure applies nothing (transactional DDL); H2 cannot roll
      *  DDL back and sends the statements bare. */
     default String script(java.util.List<String> statements) {
-        return String.join(";\n", statements) + ";";
+        return AnsiSqlRenderer.terminatedEach(statements);
     }
 
     /** The statement that ABORTS a failed script's bracket, or null when the dialect
@@ -387,29 +416,39 @@ public interface SqlDialect {
         return null;
     }
 
-    /** The texts that guard a fused verdict statement sent inside a transaction (F11, the test-is-the-product plan's
-     *  B12): where this database ABORTS a transaction on a failing statement, a savepoint set before the statement and
-     *  rolled back to when the database rejects it, so the verdicts' own wrappers can still run; released otherwise.
+    /** The texts that guard a statement sent inside a transaction where this database ABORTS the transaction on a failing
+     *  statement (F11, the test-is-the-product plan's B12): a savepoint set before the statement and rolled back to when
+     *  the database rejects it, so what the transaction does next can still run; released otherwise. The test runner's
+     *  fused verdict statement is guarded so (named for what it is since step 9's S9, 2026-11-30; until then
+     *  {@code verdictSavepoint}).
      *  Null where none is written: measured for DuckDB (it aborts and has no savepoint, M3a, which says so itself) and
      *  H2 (it survives a failing statement, M3a); for every other database NOT measured -- today's behaviour kept, no
      *  savepoint sent, its F11 rung unproven until a lane measures it (the M3 audit: a null here is not a fact about
      *  those databases). */
-    default @com.legend.base.Nullable VerdictSavepoint verdictSavepoint() {
+    default @com.legend.base.Nullable Savepoint failureSavepoint() {
         return null;
     }
 
-    /** The most characters a FUSED verdict statement may have on this database (the verdict batch's statement over
-     *  several asserts, {@code VerdictBatch}): a group whose fused text is longer is planned as several fused
-     *  statements, halved until each fits -- the same verdicts, more statements. Unbounded where the database has no
-     *  limit a body meets; a database with a hard limit on a statement's text or its parse says so (PCT rounds 21-22,
-     *  2026-11-05: ClickHouse refused a 1.3M-character statement at its AST limit, and with the limit raised its
+    /** The most characters a statement may have on this database: unbounded where the database has no limit a statement
+     *  meets; a database with a hard limit on a statement's text or its parse says so. The test runner's fused verdict
+     *  statement over several asserts ({@code VerdictBatch}) is halved until it fits -- the same verdicts, more
+     *  statements (named for what it is since step 9's S9, 2026-11-30; until then {@code fusedStatementBudget}; PCT
+     *  rounds 21-22, 2026-11-05: ClickHouse refused a 1.3M-character statement at its AST limit, and with the limit raised its
      *  analyzer took 10-12 GB; SQLite and BigQuery cap a statement near 1M characters). */
-    default int fusedStatementBudget() {
+    default int statementCharacterBudget() {
         return Integer.MAX_VALUE;
     }
 
-    /** {@link #verdictSavepoint}'s three texts. */
-    record VerdictSavepoint(String set, String rollbackTo, String release) {
+    /** The most branches a {@code UNION ALL} may hold on this database: a database with a cap on a compound statement's
+     *  terms says so; unbounded elsewhere (item 3's S4, 2026-11-22). The test runner's fused verdict statement, one
+     *  branch a member, is halved to fit as an over-budget one is (named for what it is since step 9's S9, 2026-11-30;
+     *  until then {@code fusedMembers}). */
+    default int unionMemberBudget() {
+        return Integer.MAX_VALUE;
+    }
+
+    /** {@link #failureSavepoint}'s three texts. */
+    record Savepoint(String set, String rollbackTo, String release) {
     }
 
     /** DDL rendered like a query (2026-09-16): the dialect spells the

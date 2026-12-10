@@ -8,15 +8,51 @@ load("//tools/junit:defs.bzl", "junit_test")
 
 _SELECT = ["--select-class=com.legend.rcorpus.MinimalCorpusTest"]
 
-# the engine's scan order, which the corpus goldens were written under: every pass of every lane, set by the build
-# and read once by DuckDb's pass list (TestLaneOrderGuardrailTest)
-_SCAN_ORDER = "-Dlegend.exec.engineScanOrder=true"
+# (no scan order is imitated beyond the assert boundary's (register S14): the corpus lanes compare the database's own
+# order, and a test that depends on an order
+# its query does not define fails, a row of the lane's fail roster; the imitation of H2's scan order, its build flag
+# and its engine-order register were deleted 2026-11-30, part B's B9 -- the user: "okay lets fail that test - seems
+# like a bad test to depend on without ordering")
 
 # what each pass MEASURES (MinimalCorpusTest.MEASURED): generated into its outputs, held to the committed
 # spec/src/test/resources/rcorpus/ copies by the lane's diff tests; never edited by hand
-_HOST_MEASURED = ["fail-roster", "skipped-roster", "unordered-register", "engine-order-register"]
+_HOST_MEASURED = ["fail-roster", "skipped-roster", "unordered-register", "unwitnessed-roster"]
 
-_DATABASE_MEASURED = ["database-engine-order-register"]
+# THE CORPUS's PLATFORM OVERLAYS (2026-11-26; the user approved an overlay for the macOS corpus lanes that day, "yes
+# Macos"): the goldens are Linux's; on macOS DuckDB's acos, asin, atan2 and tan differ from Linux in the last place, so
+# a test comparing with its Linux literal FAILS there. Each overlay row names one such test (the test, the lanes, the
+# function, the Linux value, that OS's value). Before the diff tests, tools/edgenet's CorpusOverlay puts the golden's
+# lines for a row's test back on the row's own OS, only once the recording shows exactly that flip (one failing assert
+# naming both values; the test in the fail roster; no unordered-chain line), and on every other OS checks the test
+# still passes in the recording -- so a stale row, or any other difference, still fails. New pinned files, for the
+# user's word. Kept out of the passes' inputs (spec/BUILD.bazel's _PLATFORM_OVERLAYS): an overlay edit reruns no pass.
+CORPUS_OVERLAYS = ["src/test/resources/rcorpus/overlay_macos.tsv"]
+
+# the measured files an overlay row's flip moves (CorpusOverlay.Kind); the other two rosters are diffed as measured
+_OVERLAID = ["fail-roster", "unordered-register"]
+
+def corpus_overlay(name, lane, recorded, golden, tags = []):
+    """`name`: `recorded` with the corpus's platform overlays applied (CorpusOverlay), for the diff against `golden`.
+
+    Args:
+      name: the normalized file, `<dir>/<golden's file name>`: the target's one output.
+      lane: the corpus lane (its database), which picks the overlay rows.
+      recorded: the measured file, a label.
+      golden: the committed golden, a source path (the kind is read from its file name).
+      tags: the target's tags.
+    """
+    java_run(
+        name = name.replace("/", "_").removesuffix(".txt").removesuffix(".tsv"),
+        testonly = True,
+        srcs = [recorded, golden] + CORPUS_OVERLAYS,
+        outs = [name],
+        arguments = [lane, "$(execpath %s)" % recorded, "$(execpath %s)" % golden, "{OUT}"] +
+                    ["$(execpath %s)" % o for o in CORPUS_OVERLAYS],
+        main_class = "com.legend.tools.edgenet.CorpusOverlay",
+        mnemonic = "CorpusOverlay",
+        deps = ["//tools/edgenet"],
+        tags = tags,
+    )
 
 def _pass_flags(golden):
     return program_jvm_flags("spec") + [
@@ -25,7 +61,6 @@ def _pass_flags(golden):
         "-Dlegend.referee.h2=$(execpath @h2_engine//jar:file)",
         # DuckDB's JDBC driver loads its library: allowed, so the JDK prints no warning on the build's console
         "--enable-native-access=ALL-UNNAMED",
-        _SCAN_ORDER,
     ] + (["-Drcorpus.measured.out={OUT_DIR}"] if golden else [])
 
 def corpus_lane(
@@ -39,7 +74,8 @@ def corpus_lane(
         host_srcs = [],
         golden = True,
         tags = []):
-    """`judge_host_<lane>` and `judge_database_<lane>`, the two passes, and `name`, the lane.
+    """`judge_host_<lane>`, the lane's one pass (HOST only: the database judge left the corpus 2026-11-17 -- it agreed
+    with the host on 61% of the corpus's tests, about 95% of the rest compatibility-rule noise), and `name`, the lane.
 
     The host pass depends on the lane's backend and flags (its registers are per lane and per judge mode), so each
     lane has its own. Each pass's verdict and log are outputs, and a pass succeeds as an action whatever its tests
@@ -61,15 +97,11 @@ def corpus_lane(
     """
     lane = name.removeprefix("corpus_")
     host = "judge_host_" + lane
-    database = "judge_database_" + lane
     host_measured = ["%s/%s-%s.txt" % (host, rosters, m) for m in _HOST_MEASURED] if golden else []
     committed = [] if golden else [
         "src/test/resources/rcorpus/%s-%s.txt" % (rosters, m)
-        for m in _HOST_MEASURED + _DATABASE_MEASURED
+        for m in _HOST_MEASURED
     ]
-    database_roots = dict(UPSTREAM_ROOTS)
-    database_roots[":%s/verdict.txt" % host] = "{HOST_DIR}"
-    database_measured = ["%s/%s-%s.txt" % (database, rosters, m) for m in _DATABASE_MEASURED] if golden else []
     # a lane without its own rosters reads the committed ones, named by one of them (MinimalCorpusTest.readRoster)
     committed_flag = [] if golden else ["-Drcorpus.committed=$(execpath %s)" % committed[0]]
     java_run(
@@ -77,13 +109,14 @@ def corpus_lane(
         testonly = True,
         srcs = data + UPSTREAM_TREES + host_srcs + committed + ["@h2_engine//jar:file"],
         roots = UPSTREAM_ROOTS,
-        outs = [host + "/judge-host.tsv", host + "/verdict.txt", host + "/host.log"] + host_measured,
-        arguments = ["{OUT_DIR}/verdict.txt", "{OUT_DIR}/host.log", "{OUT_DIR}/judge-host.tsv"] +
+        outs = [host + "/judge-host.tsv", host + "/verdict.txt", host + "/host.log", host + "/outcomes.tsv"] + host_measured,
+        arguments = ["{OUT_DIR}/verdict.txt", "{OUT_DIR}/host.log", "{OUT_DIR}/judge-host.tsv", "{OUT_DIR}/outcomes.tsv"] +
                     ["{OUT_DIR}/" + f.split("/")[-1] for f in host_measured] + ["--"] +
                     _SELECT + ["--fail-if-no-tests"],
         jvm_flags = _pass_flags(golden) + [
-            "-Dlegend.judge.mode=host",
             "-Dlegend.judge.ledger={OUT_DIR}/judge-host.tsv",
+            # the edge golden net's per-test outcomes (2026-11-16)
+            "-Dlegend.junit.outcomes={OUT_DIR}/outcomes.tsv",
         ] + committed_flag + jvm_flags + host_jvm_flags,
         main_class = "com.legend.tools.junit.JUnitAction",
         memory_mb = memory_mb,
@@ -91,36 +124,9 @@ def corpus_lane(
         deps = runtime_deps + ["//tools/junit"],
         tags = tags,
     )
-    java_run(
-        name = database,
-        testonly = True,
-        srcs = data + UPSTREAM_TREES + host_srcs + committed + ["@h2_engine//jar:file", ":" + host],
-        roots = database_roots,
-        outs = [database + "/judge-database.tsv", database + "/verdict.txt", database + "/database.log"] +
-               database_measured,
-        arguments = ["{OUT_DIR}/verdict.txt", "{OUT_DIR}/database.log", "{OUT_DIR}/judge-database.tsv"] +
-                    ["{OUT_DIR}/" + f.split("/")[-1] for f in database_measured] + ["--"] +
-                    _SELECT + ["--fail-if-no-tests"],
-        jvm_flags = _pass_flags(golden) + [
-            "-Dlegend.judge.mode=database",
-            "-Dlegend.judge.ledger={OUT_DIR}/judge-database.tsv",
-            # the host pass's outputs: its verdict (the database pass means nothing without it), its ledger (the
-            # per-assert join) and its measured rosters (the database pass's LOST/GAINED are against them)
-            "-Dlegend.judge.host.verdict={HOST_DIR}/verdict.txt",
-            "-Dlegend.judge.host.log={HOST_DIR}/host.log",
-            "-Dlegend.judge.ledger.host={HOST_DIR}/judge-host.tsv",
-        ] + (["-Drcorpus.host.measured={HOST_DIR}"] if golden else []) + committed_flag + jvm_flags + host_jvm_flags,
-        main_class = "com.legend.tools.junit.JUnitAction",
-        memory_mb = memory_mb,
-        mnemonic = "CorpusDatabasePass",
-        deps = runtime_deps + ["//tools/junit"],
-        tags = tags,
-    )
     verdicts = [
         ":%s/verdict.txt" % host,
         ":%s/host.log" % host,
-        ":%s/verdict.txt" % database,
-        ":%s/database.log" % database,
     ]
     junit_test(
         name = name + "_verdict",
@@ -130,8 +136,6 @@ def corpus_lane(
         jvm_flags = [
             "-Dlegend.judge.host.verdict=$(rlocationpath :%s/verdict.txt)" % host,
             "-Dlegend.judge.host.log=$(rlocationpath :%s/host.log)" % host,
-            "-Dlegend.judge.database.verdict=$(rlocationpath :%s/verdict.txt)" % database,
-            "-Dlegend.judge.database.log=$(rlocationpath :%s/database.log)" % database,
         ],
         runtime_deps = runtime_deps,
         select = ["--select-class=com.legend.rcorpus.CorpusVerdictTest"],
@@ -139,13 +143,23 @@ def corpus_lane(
     )
     suite = [":" + name + "_verdict"]
     if golden:
+        for m in _OVERLAID:
+            corpus_overlay(
+                name = "corpus_overlay_%s/%s-%s.txt" % (lane, rosters, m),
+                lane = lane,
+                recorded = ":%s/%s-%s.txt" % (host, rosters, m),
+                golden = "src/test/resources/rcorpus/%s-%s.txt" % (rosters, m),
+                tags = tags,
+            )
         write_source_files(
             name = "update_rcorpus_" + lane,
             testonly = True,
             diff_test_failure_message = "{{DEFAULT_MESSAGE}}\nA measured corpus roster moved -- bazel run //spec:update_rcorpus_" + lane + ", and give the reason in the commit (a test that newly fails is a regression to fix or a policy row to add, never a roster line to accept silently)",
             files = {
-                "src/test/resources/rcorpus/" + f.split("/")[-1]: ":" + f
-                for f in host_measured + database_measured
+                "src/test/resources/rcorpus/" + f.split("/")[-1]: (
+                    ":corpus_overlay_%s/%s" % (lane, f.split("/")[-1]) if [m for m in _OVERLAID if f.endswith("-%s.txt" % m)] else ":" + f
+                )
+                for f in host_measured
             },
             tags = tags,
             # //:update_generated runs it with every other generated file

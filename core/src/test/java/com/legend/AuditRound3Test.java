@@ -34,6 +34,13 @@ class AuditRound3Test {
         }
     }
 
+    /** {@link #scalar} at the compatibility edge ({@code edge.PureText.ENGINE_CONNECTION_DATA}): legend-pure's print forms. */
+    private static Object scalarAtTheEdge(String query) throws Exception {
+        try (Connection c = TestBackends.platform().open()) {
+            return Lean.runAt(StorelessRuntime.with(MODEL, Databases.PLATFORM), query, StorelessRuntime.RUNTIME, c,com.legend.testing.EdgeDoors.PURE).rows().get(0).get(0);
+        }
+    }
+
     private static Exception rejects(String query) {
         return assertThrows(Exception.class, () -> Compiler.query(Compiler.compileModel(MODEL), query).expression());
     }
@@ -181,19 +188,29 @@ class AuditRound3Test {
     }
 
     @Test
-    @DisplayName("audit: floatRepr — fraction-free magnitudes render exact plain digits via HUGEINT")
+    @DisplayName("audit: a Float's text in an edge query is lite's own (until 2026-11-26: floatRepr, plain digits via HUGEINT)")
     void floatReprLargeBand() throws Exception {
+        // a query planned in the compatibility edge's style writes lite's own text of a Float since the edition
+        // program's step 8 (2026-11-26); until then legend-engine's in-query cast, by the edge's SQL pass, deleted
+        // (legend-pure's print of a last step is the doors' Java printer's, edge.PrintedRelations)
         assertEquals("1000000000000000000.0",
-                scalar("|1000000000000000000.0->toString()").toString());
+                scalarAtTheEdge("|1000000000000000000.0->toString()").toString());
+        assertEquals("1.5", scalarAtTheEdge("|1.5->toString()").toString());
+        assertEquals("0.0", scalarAtTheEdge("|0.000000013421->toString()").toString());
+        // the product's text (register S311, the user's ruling of 2026-11-10): six decimals, trimmed, a whole value
+        // keeping one fraction digit (S311 amended, the user's ruling of 2026-11-23, "I think we do it as 2.0"; B2a,
+        // 2026-11-24)
+        assertEquals("1000000000000000000.0", scalar("|1000000000000000000.0->toString()").toString());
         assertEquals("1.5", scalar("|1.5->toString()").toString());
-        assertEquals("0.000000013421",
-                scalar("|0.000000013421->toString()").toString());
+        assertEquals("0.0", scalar("|0.000000013421->toString()").toString());
+        assertEquals("0.333333", scalar("|(1.0 / 3.0)->toString()").toString());
+        assertEquals("2.0", scalar("|2.0->toString()").toString());
     }
 
     @Test
     @DisplayName("audit: date() float-seconds carrier keeps MICROsecond precision")
     void dateCarrierMicros() throws Exception {
-        assertEquals("2015-04-16T14:51:59.999999+0000",
+        assertEquals("2015-04-16T14:51:59.999999000",
                 scalar("|date(2015,4,16,14,51,59.999999)").toString());
     }
 
@@ -258,7 +275,7 @@ class AuditRound3Test {
     void addOutOfBoundsIsLoud() throws Exception {
         var ex = assertThrows(Exception.class,
                 () -> scalar("|[1,2]->meta::pure::functions::collection::add(9, 99)"));
-        assertTrue(String.valueOf(ex.getMessage()).contains("index out of bounds"), ex.getMessage());
+        assertTrue(String.valueOf(ex.getMessage()).contains("add(set, index, value): index out of bounds"), ex.getMessage());
         assertEquals("a", scalar(
                 "|['a','b']->meta::pure::functions::collection::add(1, 'c')").toString());
     }

@@ -1,0 +1,17 @@
+import java.sql.*;
+public class Sq {
+    public static void main(String[] a) throws Exception {
+        try (Connection c = DriverManager.getConnection("jdbc:sqlite::memory:"); Statement s = c.createStatement()) {
+            s.execute("create table t (k TEXT, v TIMESTAMP)");
+            try (PreparedStatement p = c.prepareStatement("insert into t values (?, ?)")) {
+                p.setString(1, "LocalDateTime"); p.setObject(2, java.time.LocalDateTime.of(2024, 1, 2, 10, 0)); p.execute();
+                p.setString(1, "LocalDateTime+s"); p.setObject(2, java.time.LocalDateTime.of(2024, 1, 2, 10, 0, 5, 123000000)); p.execute();
+                p.setString(1, "Timestamp"); p.setTimestamp(2, Timestamp.valueOf("2024-01-02 10:00:00")); p.execute();
+                p.setString(1, "LocalDate"); p.setObject(2, java.time.LocalDate.of(2024, 1, 2)); p.execute();
+            }
+            try (ResultSet r = s.executeQuery("select k, v, typeof(v) from t")) {
+                while (r.next()) System.out.println(r.getString(1) + " -> " + r.getString(2) + " (" + r.getString(3) + ")");
+            }
+        }
+    }
+}

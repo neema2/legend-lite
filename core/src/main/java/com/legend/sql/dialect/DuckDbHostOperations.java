@@ -254,7 +254,7 @@ final class DuckDbHostOperations implements HostOperations {
     /** The source's last row of each key (its row order: a table's, as its rows went in) as the key's version,
      *  replacing the target's, its milestoning columns computed here -- the digest DuckDB's SHA-256 of the row's own
      *  values as text, the batch the table's largest plus one, the open batch id -- and, with a delete indicator, a
-     *  last row it marks removing its key instead (lite's digest: register S406). */
+     *  last row it marks removing its key instead (lite's digest: register: batch-milestoned-digest). */
     private static List<String> upsert(HostOperation.Upsert u) {
         String table = name(u.target());
         String latest = "(SELECT *, row_number() OVER (PARTITION BY " + String.join(", ", u.key().stream()

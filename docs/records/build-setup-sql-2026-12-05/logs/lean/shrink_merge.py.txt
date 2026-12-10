@@ -1,0 +1,38 @@
+# The lean baselines re-pinned for shrinks alone: per row, each metric the smaller of the pin and the measure; a family
+# new in the measure is growth (left out, the user's word); a family gone is a shrink (dropped). Usage: <pinned> <regenerated>
+import sys
+pinned, regen = sys.argv[1], sys.argv[2]
+def read(p):
+    head=[]; rows={}
+    for l in open(p, encoding='utf-8'):
+        l=l.rstrip('\n')
+        if l.startswith('#') or l.startswith('set\t') or not l:
+            head.append(l); continue
+        f=l.split('\t'); rows[tuple(f[:3])]=f[3:]
+    return head, rows
+head, old = read(pinned); _, new = read(regen)
+out=[]; grew=[]; shrank=0; newkeys=[]; gone=[]
+for k, ov in old.items():
+    if k not in new:
+        gone.append(k); continue
+    nv=new[k]; mv=[]
+    for i,(a,b) in enumerate(zip(ov,nv)):
+        a=int(a); b=int(b)
+        if a < 0: mv.append(str(a)); continue
+        if b > a: grew.append((k,i,a,b)); mv.append(str(a))
+        else:
+            if b < a: shrank+=1
+            mv.append(str(b))
+    out.append((k,mv))
+for k in new:
+    if k not in old: newkeys.append(k)
+lines=[l for l in head if l]
+# keep the file's order: the regenerated file's order for the kept rows
+order=[tuple(l.rstrip('\n').split('\t')[:3]) for l in open(regen,encoding='utf-8') if not (l.startswith('#') or l.startswith('set\t') or not l.strip())]
+m=dict(out)
+body=['\t'.join(list(k)+m[k]) for k in order if k in m]
+open(pinned,'w',encoding='utf-8').write('\n'.join(lines+body)+'\n')
+print(pinned, 'metrics shrunk', shrank, 'grown (kept at the pin)', len(grew), 'new families (left out)', len(newkeys), 'gone (dropped)', len(gone))
+for g in grew: print('  GREW kept:', g)
+for k in newkeys: print('  NEW left out:', k)
+for k in gone: print('  GONE dropped:', k)

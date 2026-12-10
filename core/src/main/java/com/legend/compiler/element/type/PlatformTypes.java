@@ -38,20 +38,26 @@ public final class PlatformTypes {
     }
 
 
-    /**
-     * The TDS null-cell SENTINEL spelling — real pure's {@code ^TDSNull()}
-     * instance prints as this string (tds.pure). ONE constant for every
-     * producer (Typer toString-get desugar, makeString/joinStrings NULL
-     * coalesce) and parser (TDS-literal cells, harness wire compares) —
-     * audit 23 C-d. Divergence note: pure DROPS empty elements from
-     * ordinary collections; we print the sentinel only where TDS-row
-     * semantics apply (ledgered in AUDIT_23_SPECIAL_CASING.md).
-     */
-    public static final String TDS_NULL_CELL = com.legend.sql.SqlExpr.TDS_NULL_CELL;
+    // (TDS_NULL_CELL, legend-pure's "TDSNull" sentinel: gone 2026-11-17, census C5's step C, C-2 -- an expected
+    // present null cell is a String literal of lite's marker, SqlExpr.NULL_CELL_WIRE: its own node until step 9, 2026-11-30)
 
     /** The TDS null-cell CLASS (engine tds.pure:127) — {@code ^TDSNull()}
      * types as an instance of it, stamped [1] (a VALUE, never an empty). */
     public static final String TDS_NULL_FQN = "meta::pure::tds::TDSNull";
+
+    /** Whether {@code t} is the TDSNull sentinel's class (a read here, so a caller's bytecode holds no spelling of it). */
+    public static boolean isTdsNull(Type t) {
+        return t instanceof Type.ClassType c && c.fqn().equals(TDS_NULL_FQN);
+    }
+
+    /** The relational SQL null's CLASS: what a bare {@code TDSNull} reference types as, through the {@code sqlNull()}
+     *  funnel (a presence test, never a value). */
+    public static final String SQL_NULL_FQN = "meta::relational::metamodel::SQLNull";
+
+    /** Whether {@code t} is the SQL null's class. */
+    public static boolean isSqlNull(Type t) {
+        return t instanceof Type.ClassType c && c.fqn().equals(SQL_NULL_FQN);
+    }
 
     private PlatformTypes() {
     }
@@ -193,6 +199,15 @@ public final class PlatformTypes {
      * TDS-shaped value is the csv TEXT the engine prints for the relation. */
     public static final String TDS_CSV_PROPERTY = "csv";
 
+    /** Whether a read of {@code property}, typed {@code read}, over a {@code source}-typed value is the TDS class's csv
+     *  property ({@code csv : String[1]}, tds.pure:19), never a relation's column named csv, which the typer reads as
+     *  the column's cells ({@code [*]}): the one test the lowering, the resolver and the doors read (the review of
+     *  d6e94cdfe, 2026-11-25: a column named csv was read as the relation's text). */
+    public static boolean isTdsCsvRead(String property, Type source, ExprType read) {
+        return TDS_CSV_PROPERTY.equals(property) && isTdsShaped(source)
+                && read.multiplicity() instanceof Multiplicity.Bounded b && b.isToOne();
+    }
+
     /** Whether {@code t} is TDS-SHAPED: a schema-bearing {@code Relation<..>},
      * the {@code TDS<T>} relation class, or TabularDataSet — the types a
      * cast between which is a type-level no-op (exact FQNs, never a
@@ -263,14 +278,10 @@ public final class PlatformTypes {
      * evaluate in the EXECUTOR (the engine walks its Database metamodel;
      * we render from the compiled store model — model access the lowerer
      * does not have). Engine golden spellings: testDDL.pure:42-45. */
-    public static final String DROP_SCHEMA_STATEMENT =
-            "meta::relational::functions::toDDL::dropSchemaStatement";
-    public static final String CREATE_SCHEMA_STATEMENT =
-            "meta::relational::functions::toDDL::createSchemaStatement";
+    // (DROP_SCHEMA_STATEMENT, CREATE_SCHEMA_STATEMENT, DROP_TABLE_STATEMENT: moved to the edge's EnginePlans, 2026-11-18,
+    // the edge audit's J40 -- legend-engine's deprecated toDDL generators, the edge's plans' alone)
     public static final String CREATE_TABLE_STATEMENT =
             "meta::relational::functions::toDDL::createTableStatement";
-    public static final String DROP_TABLE_STATEMENT =
-            "meta::relational::functions::toDDL::dropTableStatement";
 
     /** The store metamodel's DATA TYPE classes (relational/metamodel.pure) — the
      * exact FQNs a {@code ^Column(type=^<T>(…))} literal names; the temp-table
@@ -312,34 +323,14 @@ public final class PlatformTypes {
     }
 
 
-    /** The engine's SQL-text surface — K-dispatched: the query lambda
-     * lowers through the platform's own G½->H->I against the given mapping
-     * and renders with the engine-style dialect (audit 19d B3: this was a
-     * name-intercepting harness arm; the corpus's own toSQLString body is
-     * engine plan-generation internals, suppressed like toDDL). */
-    public static final String TO_SQL_STRING =
-            "meta::relational::functions::sqlstring::toSQLString";
+    // (TO_SQL_STRING, TO_SQL_STRING_PRETTY: moved to the edge's EdgeEngineTestText, 2026-11-18, the edge audit's J40 --
+    // legend-engine's SQL-text producers, read by the edge alone)
 
-    /** toSQLString with the engine's pretty Format — same K-dispatch
-     * (sqlRemoveFormatting normalizes the whitespace difference away in
-     * every golden compare; engine toSQLString.pure:35). */
-    public static final String TO_SQL_STRING_PRETTY =
-            "meta::relational::functions::sqlstring::toSQLStringPretty";
+    // (TO_SQL: gone 2026-11-18, J40.PlatformTypes -- legend-engine's toSQL handle is read by the edge's SqlTextInputs
+    // alone, which names it by the native registry's own member, NativeFn.Handle.TO_SQL)
 
-    /** toSQL(f, mapping, runtime, ext) — the SQLResult HANDLE of the
-     * same doctrine (engine toSQLString.pure:46): the query lambda and
-     * mapping ride on it and {@code SQLResult.toSQLString(dbType, tz,
-     * quote, format)} (:151, the 5-argument toSQLString overload)
-     * forces it through the one renderer. Batch 75. */
-    public static final String TO_SQL =
-            "meta::relational::functions::sqlstring::toSQL";
-
-    /** toNonExecutableSQLString(f, mapping, dbType, ext) — toSQLString with
-     * the engine's nonExecutable post-processor installed (toSQLString.pure:83-86):
-     * the same K-routine, the nonExecutable IR pass applied before the
-     * render. Batch 81. */
-    public static final String TO_NON_EXECUTABLE_SQL_STRING =
-            "meta::relational::functions::sqlstring::toNonExecutableSQLString";
+    // (TO_NON_EXECUTABLE_SQL_STRING: moved to the edge's EdgeEngineTestText 2026-11-18, J40 -- legend-engine's
+    // toNonExecutableSQLString is read by the compatibility edge alone)
 
     /** The engine's CSV-seed SQL generator — K-dispatched (CsvSeed). */
     public static final String SET_UP_DATA_SQLS_V2 =
@@ -424,8 +415,8 @@ public final class PlatformTypes {
      * NORMALIZES it to the ordinary execute frame by peeling the plan
      * argument to its executionPlan(...) build (same positional arg
      * shape: query, mapping, runtime, extensions) — one execution
-     * semantics, the one router; plan TEXT is engine-text
-     * (EngineStyleH2) and never executes on the session connection. */
+     * semantics, the one router; plan TEXT is printed text
+     * (lite's own SQL since A2, 2026-11-19) and never executes on the session connection. */
     public static final String EXECUTION_PLAN_EXECUTE =
             "meta::pure::executionPlan::execute";
 
@@ -492,10 +483,6 @@ public final class PlatformTypes {
      * literals. */
     public static final String GENERATE_TEST_DATA =
             "meta::relational::testDataGeneration::generateTestData";
-    /** The TDG plan (testDataGeneration.pure:818/823): a plan HANDLE whose
-     * planToString is the engine's MultiResultSequence text. */
-    public static final String PLAN_TEST_DATA_GENERATION =
-            "meta::relational::testDataGeneration::executionPlan::planTestDataGeneration";
     public static final String GENERATE_SEED_DATA_STRING =
             "meta::relational::testDataGeneration::generateSeedDataString";
 
@@ -707,6 +694,11 @@ public final class PlatformTypes {
         return t instanceof Type.ClassType c && c.fqn().equals(ANY);
     }
 
+    /** The class every enumeration extends ({@code Enum}): an enumeration's value is one of it. */
+    public static boolean isEnumClass(Type t) {
+        return t instanceof Type.ClassType c && c.fqn().equals(ENUM);
+    }
+
     /** Whether {@code g} is the metaclass {@code Class<...>} (a class referenced as a value). */
     public static boolean isClassMetaclass(Type.GenericType g) {
         return g.rawFqn().equals(CLASS_METACLASS);
@@ -739,6 +731,13 @@ public final class PlatformTypes {
         return t instanceof Type.ClassType c
                 && (c.fqn().equals(VARIANT) || JSON_FAMILY.contains(c.fqn()));
     }
+
+    /** REGISTER S401 (ruled by the user 2026-11-23, "Okay"): legend-pure compares Variants by identity (two separately
+     *  built Variants are never equal, checked against its compiled runtime), which a database cannot compute; the
+     *  refusal of an equality only identity decides ({@code VariantEquality.between}) names what to compare instead. */
+    public static final String VARIANT_EQUALITY_REFUSED = "an equality between two whole Variants is not computed:"
+            + " legend-pure compares Variants by identity, which a database cannot compute (register S401); compare a"
+            + " path (get), a typed value (to(@T)) or the JSON text (toString())";
 
     public static final String JSON_ELEMENT = "meta::json::JSONElement";
     public static final String JSON_OBJECT = "meta::json::JSONObject";

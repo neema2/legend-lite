@@ -78,7 +78,7 @@ class ChannelBStandardTest {
         // ANOTHER LANE (2026-10-11, the user's ask): channel B on a database other than DuckDB is judged against that
         // lane's own channel A ledger and engine manifest, by its own measured numbers (ChannelBLane); the pins below
         // are the reference lane's
-        if (!ChannelBLane.isReference()) {
+        if (ChannelB.judgedByItsLane()) {
             ChannelBLane.judge("Standard", "chB-std", out);
             return;
         }
@@ -147,15 +147,15 @@ class ChannelBStandardTest {
         // this pin guards is the asserts the DATABASE judge names UNJUDGED, printed here and pinned by the lane
         // (ChannelBLane) once measured
         System.out.println("[chB standard] database judge: judged="
-                + com.legend.diagnostics.VerdictCensus.sqlJudgedInDatabaseCount() + " unjudged="
-                + com.legend.diagnostics.VerdictCensus.sqlUnjudgedCount() + " "
-                + com.legend.diagnostics.VerdictCensus.sqlCensus().entrySet().stream()
+                + com.legend.testexecutionplan.VerdictCensus.sqlJudgedInDatabaseCount() + " unjudged="
+                + com.legend.testexecutionplan.VerdictCensus.sqlUnjudgedCount() + " "
+                + com.legend.testexecutionplan.VerdictCensus.sqlCensus().entrySet().stream()
                         .filter(e -> e.getKey().startsWith("unjudged ")).toList() + " | "
                 + com.legend.testexec.CanonicalDivergence.summary());
         // the UNJUDGED ceiling, shrink-only (measured 2026-10-18 under the agreement gate: 0)
-        assertTrue(com.legend.diagnostics.VerdictCensus.sqlUnjudgedCount() <= 0,
+        assertTrue(com.legend.testexecutionplan.VerdictCensus.sqlUnjudgedCount() <= 0,
                 "the database judge's UNJUDGED asserts grew past the measured residue (0): "
-                        + com.legend.diagnostics.VerdictCensus.sqlCensus());
+                        + com.legend.testexecutionplan.VerdictCensus.sqlCensus());
         // CONTRACT PROGRAM wire ratchets (adjudicated 2026-08-23,
         // shrink-only): DIVERGE = the true residue (hash UBIGINT,
         // percentile input-type, Number-erasure decimal delivery —
@@ -178,7 +178,8 @@ class ChannelBStandardTest {
 
         // the EXACT gate (2026-11-03): no failure on the reference lane -- every test passes; a failure joins a
         // ledger only with a dated reason (ChannelBLedger)
-        ChannelBLedger.judge("Standard", out, ChannelBLedger.of(
-                org.finos.legend.lite.pct.extension.PctBackend.name(), "Standard"));
+        // the reference lane's rows, judged as its lane is (whole unless it is on NotPinnedYet)
+        String lane = org.finos.legend.lite.pct.extension.PctBackend.name();
+        ChannelBLedger.judge("Standard", out, ChannelBLedger.of(lane, "Standard"), lane);
     }
 }

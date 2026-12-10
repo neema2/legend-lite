@@ -45,7 +45,10 @@ final class Coercions {
         // scalar, [1..1] = already exactly one (identity). The
         // SYNTHESIZED conformance population spells trustOne (below)
         // and stays unguarded BY NAME — the C2 provenance split.
-        for (com.legend.model.FunctionId f : Pure.AT_MULTIPLICITY_TO_ONE) {
+        // (legend-engine's toOneAsTheDatabase too, of an operand that holds no value or one: its [0..1] value lane writes
+        // no check inside a store query, Scalars.checked; L4 of the one-edition program, 2026-12-02)
+        for (com.legend.model.FunctionId f : com.legend.model.FunctionId.all(Pure.AT_MULTIPLICITY_TO_ONE,
+                Pure.AT_LEGEND_LITE_TO_ONE_AS_THE_DATABASE)) {
             rules.put(f, (n, args) -> {
                 // AGG-STRIP (stamp C2): a LIST-collecting subquery
                 // operand becomes the NATIVE scalar subquery — SQL's
@@ -62,9 +65,14 @@ final class Coercions {
                         .multiplicity().requireBounded("toOne operand");
                 // STATICALLY empty ([] literal): pure raises — size 0
                 if (m.upper() != null && m.upper() == 0) {
-                    return SqlExpr.Call.of(SqlFn.ERROR, new SqlExpr.StringLit(
-                            "Cannot cast a collection of size 0 to"
-                            + " multiplicity [1]"));
+                    return SqlExpr.Call.of(SqlFn.ERROR, SqlExpr.RaiseText.placed(
+                            com.legend.sql.RaiseKind.SIZE_NOT_MULTIPLICITY, "[1]"));
+                }
+                if (args.get(0) instanceof SqlExpr.TaggedList mixed) {
+                    // the one element of a list whose elements carry their kinds: the element at its one position,
+                    // the positions counted as any list is (the clean equality, step 1)
+                    return mixed.element(new SqlExpr.CheckedOne(mixed.positions(), false, false,
+                            Scalars.exactSize(n.args().get(0))));
                 }
                 // VALUE-LANE collections raise pure's size error in the
                 // database. Lane from the TYPED OPERAND (CollectionLanes
@@ -74,7 +82,8 @@ final class Coercions {
                         && !CollectionLanes.scalarCarriedIf(
                                 n.args().get(0))) {
                     return new SqlExpr.CheckedOne(
-                            new SqlExpr.CompactList(args.get(0)));
+                            new SqlExpr.CompactList(args.get(0)), false, false,
+                            Scalars.exactSize(n.args().get(0)));
                 }
                 // a LIST-producing call over the relation lane (a raw grid's
                 // rows.values — getH2Versions): the SQL value IS a list, so
@@ -82,13 +91,14 @@ final class Coercions {
                 if (m.isMany() && args.get(0) instanceof SqlExpr.Call lc
                         && lc.fn().producesList()) {
                     return new SqlExpr.CheckedOne(
-                            new SqlExpr.CompactList(args.get(0)));
+                            new SqlExpr.CompactList(args.get(0)), false, false,
+                            Scalars.exactSize(n.args().get(0)));
                 }
                 // VALUE-LANE [0..1] (user ruling 2026-08-26, "if not
                 // relational, follow the type system literally"): a
                 // store-free maybe-empty — []->first(), a value
                 // expression's optional — NULL-checks with pure's own
-                // size-0 raise (the interpreted lane is the referee for
+                // size-0 raise (the interpreted lane is the arbiter for
                 // store-free expressions; the flow arm below is the
                 // RELATIONAL lane's, where the engine's own goldens
                 // bless flowing NULLs). Same lane discriminator as the
@@ -98,12 +108,10 @@ final class Coercions {
                         && CollectionLanes.valueLane(n.args().get(0))
                         && !CollectionLanes.scalarCarriedIf(
                                 n.args().get(0))) {
-                    return Scalars.guarded(
+                    return Scalars.guarded(n,
                             new SqlExpr.Call(SqlFn.IS_NULL,
                                     List.of(args.get(0))),
-                            new SqlExpr.StringLit("Cannot cast a"
-                                    + " collection of size 0 to"
-                                    + " multiplicity [1]"),
+                            SqlExpr.RaiseText.placed(com.legend.sql.RaiseKind.SIZE_NOT_MULTIPLICITY, "[1]"),
                             args.get(0));
                 }
                 // Everything else — ROW-LANE [0..1] scalar reads AND
@@ -124,6 +132,49 @@ final class Coercions {
         for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_TRUST_ONE) {
             rules.put(f, (n, args) -> args.get(0));
         }
+        // cellText -- a TDS cell's text (Lite.CELL_TEXT): the product's empty where the cell is; a compatibility
+        // edition writes its own function, cellTextWritingEmpty, with legend-engine's word there (L4;
+        // phase D's D1.3, 2026-11-15, and the edition program's step 8, 2026-11-28)
+        // typeRaise -- a run-time type check's failure (Lite.TYPE_RAISE, W5 of docs/records/d-plan-2026-11-16.md): the
+        // product's raise of the kind its first argument names, the two types its operands; typed as the position it
+        // stands in, as fail's is
+        for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_TYPE_RAISE) {
+            rules.put(f, (n, args) -> {
+                if (!(args.get(0) instanceof com.legend.sql.SqlExpr.StringLit kind)
+                        || !(args.get(1) instanceof com.legend.sql.SqlExpr.StringLit from)
+                        || !(args.get(2) instanceof com.legend.sql.SqlExpr.StringLit to)) {
+                    throw new IllegalStateException("typeRaise's arguments are the resolver's literals: " + args);
+                }
+                com.legend.sql.RaiseKind k = com.legend.sql.RaiseKind.valueOf(kind.value());
+                // its operands: the two types, or a match's value's type alone
+                com.legend.sql.SqlExpr raised = PureSql.raise(new com.legend.sql.SqlExpr.RaiseText(k,
+                        List.of(from, to)), n.pos());
+                return n.info().type() instanceof com.legend.compiler.element.type.Type.Primitive p && p != com.legend.compiler.element.type.Type.Primitive.BOOLEAN
+                        ? new com.legend.sql.SqlExpr.Cast(raised, PureSql.type(p), com.legend.sql.SqlExpr.Reason.RAISE)
+                        : raised;
+            });
+        }
+        // assertRaise -- an in-body assert's failure with no message of its caller's (Lite.ASSERT_RAISE, item 3's S6,
+        // 2026-11-23): the raise of the kind its argument names, no operand (the catalog words it); typed as the position
+        // it stands in, as fail's is
+        for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_ASSERT_RAISE) {
+            rules.put(f, (n, args) -> {
+                com.legend.sql.RaiseKind k = args.get(0) instanceof com.legend.sql.SqlExpr.StringLit kind
+                        ? com.legend.sql.RaiseKind.valueOf(kind.value()) : null;
+                if (k != com.legend.sql.RaiseKind.ASSERT_TRUE && k != com.legend.sql.RaiseKind.ASSERT_FALSE
+                        && k != com.legend.sql.RaiseKind.ASSERT_NOT_EMPTY) {
+                    throw new IllegalStateException("assertRaise's argument is the guard's assert kind: " + args);
+                }
+                com.legend.sql.SqlExpr raised = PureSql.raise(new com.legend.sql.SqlExpr.RaiseText(k, List.of()),
+                        n.pos());
+                return n.info().type() instanceof com.legend.compiler.element.type.Type.Primitive p && p != com.legend.compiler.element.type.Type.Primitive.BOOLEAN
+                        ? new com.legend.sql.SqlExpr.Cast(raised, PureSql.type(p), com.legend.sql.SqlExpr.Reason.RAISE)
+                        : raised;
+            });
+        }
+        for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_CELL_TEXT) {
+            rules.put(f, (n, args) -> com.legend.sql.SqlExpr.Call.of(com.legend.sql.SqlFn.CELL_TEXT, args.get(0)));
+        }
         // toOneMany narrows [*] to [1..*]: at-least-one is CHECKED
         // (audit slice 3 — it was an unconditional no-op). A to-one
         // operand additionally re-carriers to the LIST the [1..*]
@@ -133,9 +184,8 @@ final class Coercions {
                 Multiplicity.Bounded m = n.args().get(0).info()
                         .multiplicity().requireBounded("toOneMany operand");
                 if (m.upper() != null && m.upper() == 0) {
-                    return SqlExpr.Call.of(SqlFn.ERROR, new SqlExpr.StringLit(
-                            "Cannot cast a collection of size 0 to"
-                            + " multiplicity [1..*]"));
+                    return SqlExpr.Call.of(SqlFn.ERROR, SqlExpr.RaiseText.placed(
+                            com.legend.sql.RaiseKind.SIZE_NOT_MULTIPLICITY, "[1..*]"));
                 }
                 // TYPED-operand lane — exactly as toOne above
                 if (m.isMany() && CollectionLanes.valueLane(n.args().get(0))
@@ -143,7 +193,7 @@ final class Coercions {
                                 n.args().get(0))) {
                     return new SqlExpr.CheckedOne(
                             new SqlExpr.CompactList(args.get(0)), false,
-                            true /* at least one */);
+                            true /* at least one */, Scalars.exactSize(n.args().get(0)));
                 }
                 if (m.isMany()) {
                     return args.get(0);   // row-lane collection: flow

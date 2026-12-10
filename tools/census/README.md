@@ -21,8 +21,8 @@ This covers the dialects the lanes EXECUTE: DuckDB and H2.
 ## 2. The render census: every PCT case on every dialect
 
 ```
-git switch --detach <base>; tools/census/render.sh base runs/census/head/pct_pct_duckdb.cases.tsv runs/census/head/pct_pct_h2.cases.tsv
-git switch <branch>;        tools/census/render.sh head runs/census/head/pct_pct_duckdb.cases.tsv runs/census/head/pct_pct_h2.cases.tsv
+git switch --detach <base>; tools/census/render.sh base runs/census/head/pct_pct_duckdb.cases.tsv runs/census/head/pct_pct_h2_*.cases.tsv
+git switch <branch>;        tools/census/render.sh head runs/census/head/pct_pct_duckdb.cases.tsv runs/census/head/pct_pct_h2_*.cases.tsv
 diff runs/census/render/base.tsv runs/census/render/head.tsv
 ```
 
@@ -33,7 +33,8 @@ deploy jar, so it also measures commits older than the target.
 The cases are the (model, expression) pairs the PCT lanes ran, recorded by the DEBUG-ONLY
 `PctCaseRecorder` under `-Dlegend.diagnostics=pct-cases` (`lanes.sh` sets both). `RenderCensus.java` lowers each
 case once, as `Compiler.execute` does, and renders it with every database's dialect (`Databases.implemented()`, each
-named by its declared type since 2026-10-16) and legend-engine's text (EngineStyleH2): one line per case and dialect,
+named by its declared type since 2026-10-16; legend-engine's text, EngineStyleH2, until A2 deleted it, 2026-11-19): one
+line per case and dialect,
 the SQL or the failure. It compiles against the measured commit's own
 `//core:core_tests_root_deploy.jar` (`core_tests_deploy.jar` at a commit before P3-05), so it runs at commits older than itself. This covers the dialects a
 lane does not execute on that host.
@@ -49,7 +50,7 @@ before then; reviving the map means a feeder at the plan runner's send, beside t
 kept as the record of how it was measured.
 
 ```
-bazel run //spec:corpus_one -- --jvm_flag=-Dlegend.diagnostics=primitives=per-test duckdb host > corpus.log
+bazel run //spec:corpus_one -- --jvm_flag=-Dlegend.diagnostics=primitives=per-test duckdb > corpus.log
 bazel test --local_test_jobs=1 --jvmopt=-Dlegend.diagnostics=primitives //pct:pct_<lane>   # each lane; keep test.log
 bazel run //tools/census:primitive_map -- $PWD/corpus.log duckdb=<the lane's test.logs, comma-separated> ...
 bazel run //tools/census:primitive_cover -- $PWD/corpus.log [2]

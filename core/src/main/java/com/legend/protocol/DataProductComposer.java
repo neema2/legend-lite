@@ -10,7 +10,7 @@ import static com.legend.protocol.Composing.TAB;
 
 /**
  * {@code ###DataProduct}'s DataProduct printed as lite's grammar reads it ({@code DataProductSectionGrammar}, register
- * S408) -- over the record, {@link Protocol.PDataProduct}: the forms legend-studio shows written, kept exactly, and
+ * data-product-shape) -- over the record, {@link Protocol.PDataProduct}: the forms legend-studio shows written, kept exactly, and
  * lite's own for a model group and an access point with no target. The engine's default group (its access points
  * written outside a group) prints as they were written.
  */

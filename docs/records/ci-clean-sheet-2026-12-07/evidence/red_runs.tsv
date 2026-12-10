@@ -1,0 +1,73 @@
+run	attempt	event	branch	sha	real_regression	gates_green_check	green_after_manual_rerun	platforms_failing	job_classes
+43889452208	1	pull_request	claude/total-wall-d-stage	c34b3d5f5c	True	failure	False	linux,macos,windows	REAL:test x12; INFRA:macos-no-runner x3
+43904188108	1	schedule	main	4dfbb5b76c	False	success	False	macos	INFRA:macos-no-runner x5
+43916699734	1	pull_request	worktree-make_packageable_claude	edceff2ebc	False	failure	False	linux,macos,windows	NET:maven-central(429/err) x4; INFRA:macos-no-runner x5; SINGLE://datacube:npm_types_bundler_test(windows)|SINGLE://datacube:npm_types_nodenext_test(windows) x1
+43917329537	1	pull_request	make_packageable_codex	01255b0832	True	failure	False	linux,macos,windows	INFRA:macos-no-runner x3; REAL:build-config x3; FLAKY:live_channel_test x1; NET:maven-central(429/err) x1; FLAKY?:cube_page_shell_test (win only) x1
+43934945222	1	pull_request	worktree-make_packageable_claude	0947d75a16	False	success	False	macos	INFRA:macos-no-runner x3
+44119722768	1	pull_request	abs/mapping-gaps-match-upstream	c1677ad9fe	True	failure	False	linux,macos,windows	REAL:test x3; INFRA:macos-no-runner x1
+44123918118	1	schedule	main	4dfbb5b76c	False	failure	True	linux,macos	NET:bazelisk-download x1; INFRA:macos-no-runner x5
+44328106324	1	pull_request	claude/total-wall-d-stage	68f20eb4d4	True	failure	False	linux,macos,windows	REAL:build-config x3; INFRA:macos-no-runner x2; REAL:test x2
+44340261512	1	schedule	main	4dfbb5b76c	False	success	False	macos	INFRA:macos-no-runner x2
+44437840195	1	push	main	b75d6c73a7	False	failure	True	linux,windows	NET:maven-central(429/err) x4; FLAKY:bazel-test-TIMEOUT(windows) x1
+44452268316	1	pull_request	claude/followup-q8-q9	f059e5ec5d	False	failure	False	linux,windows	FLAKY:bazel-test-TIMEOUT(windows) x1; FLAKY?:cube_page_shell_test (win only) x1; NET:maven-central(429/err) x2
+44472898436	1	pull_request	claude/followup-q8-q9	8102ddd3ee	False	failure	False	windows	FLAKY:bazel-test-TIMEOUT(windows) x1
+44514722832	1	pull_request	claude/followup-q8-q9	6baad4af1a	False	failure	False	linux,macos	INFRA:macos-no-runner x1; NET:maven-central(429/err) x2
+44531926654	1	pull_request	claude/compat-engine-lane	fa8294cca1	True	failure	False	linux,macos,windows	NET:maven-central(429/err) x3; REAL:test x2
+44545061580	1	pull_request	claude/compat-s0	7b7ee6ea35	False	failure	False	linux,macos	NET:maven-central(429/err) x1; INFRA:macos-no-runner x5
+44557117163	1	pull_request	claude/compat-engine-lane	a7a2a5aa92	False	success	False	macos	INFRA:macos-no-runner x2
+44560129630	1	schedule	main	b75d6c73a7	False	failure	False	linux,macos	NET:archive.mariadb.org(timeout/503) x1; NET:maven-central(429/err) x1; INFRA:macos-no-runner x4
+44573295984	1	pull_request	claude/compat-ci-maven-mirror	ca523848d2	False	failure	False	macos,windows	FLAKY:bazel-test-TIMEOUT(windows) x1; INFRA:macos-no-runner x4
+44579104576	1	pull_request	claude/compat-markets-test-time	684f923b46	False	failure	False	linux,macos	INFRA:macos-no-runner x1; NET:maven-central(429/err) x2
+44580527071	1	pull_request	claude/compat-engine-lane	f832a66719	False	success	True	macos	INFRA:macos-no-runner x2
+44587411059	1	pull_request	claude/compat-judges-parity	6f21bed298	False	failure	False	macos	FLAKY:bazel-test-TIMEOUT(macos) x1
+44704746658	1	pull_request	claude/compat-a4-host-only	67fa4df518	True	failure	False	linux,macos,windows	REAL:test x3
+44773972136	1	push	main	dd08482db5	False	failure	True	linux,windows	INFRA:bazel-hung-after-tests(BES/remote) x4
+44856586109	1	pull_request	claude/compat-stage-b	cbac636c57	False	failure	True	macos	NET:archive.mariadb.org(timeout/503) x1
+44934091022	1	push	main	2942e9838d	False	failure	False	linux	INFRA:runner-lost(linux datacube) x1
+45109822051	1	pull_request	claude/compat-assert-records-nufdlk	8477c70358	True	failure	False	linux,macos,windows	REAL:test x18
+45148315471	1	pull_request	claude/compat-assert-records-nufdlk	581a93cb32	True	failure	False	linux,macos,windows	REAL:test x12
+45212420285	1	pull_request	claude/compat-assert-records-nufdlk	386db8fe83	False	success	False	macos	INFRA:macos-no-runner x4
+45239218398	1	schedule	main	2942e9838d	False	success	False	macos	INFRA:macos-no-runner x3
+45241098536	1	pull_request	claude/compat-assert-records-nufdlk	c758fe95af	False	failure	False	macos,windows	INFRA:macos-no-runner x5; NET:archive.mariadb.org(timeout/503) x1
+45280598573	1	pull_request	claude/compat-assert-records-nufdlk	f9e74256f2	False	failure	False	windows	FLAKY:bazel-test-TIMEOUT(windows) x1
+45392179567	1	push	main	c04c30ec56	False	success	False	macos	INFRA:macos-no-runner x1
+45454389374	1	schedule	main	c04c30ec56	False	failure	False	macos,windows	INFRA:macos-no-runner x1; FLAKY:bazel-test-TIMEOUT(windows) x1
+45664838527	1	schedule	main	c04c30ec56	False	success	False	macos	INFRA:macos-no-runner x6
+45739076472	1	pull_request	claude/modest-galileo-h6swr4	593aca5700	True	failure	False	linux,macos,windows	PLATFORM:macos-arm64-roster-divergence x1; SINGLE://pct:pct_postgres_standard(macos) x1; REAL:test x9; FLAKY:live_channel_test x1
+45760266875	1	pull_request	claude/modest-galileo-h6swr4	83e345be73	True	failure	False	linux,macos,windows	REAL:test x3; PLATFORM:macos-arm64-roster-divergence x1
+45775442050	1	pull_request	claude/modest-galileo-h6swr4	46f943fe5c	True	failure	False	linux,macos,windows	REAL:test x6; PLATFORM:macos-arm64-roster-divergence x1
+45788970603	1	pull_request	claude/modest-galileo-h6swr4	55f5e3d9c5	False	success	False	macos	INFRA:macos-no-runner x2; PLATFORM:macos-arm64-roster-divergence x1
+45818285694	1	pull_request	claude/modest-galileo-h6swr4	4883437b57	True	failure	False	linux,macos,windows	REAL:test x28; INFRA:macos-no-runner x2
+45864213387	1	pull_request	claude/modest-galileo-h6swr4	ae27502446	False	success	False	macos	INFRA:macos-no-runner x1
+45881651855	1	pull_request	claude/modest-galileo-h6swr4	4d44bf54fd	False	failure	False	macos	FLAKY:live_channel_test x1
+45921303592	1	pull_request	claude/modest-galileo-h6swr4	836de4901a	False	failure	True	linux	FLAKY:live_channel_test x1
+46037063830	1	schedule	main	c04c30ec56	False	failure	False	linux,windows	NET:archive.mariadb.org(timeout/503) x2
+46060956867	1	pull_request	claude/modest-galileo-h6swr4	2e684d8215	False	failure	False	linux	FLAKY:verify_charts_test (playwright timeouts) x1
+46100396174	1	pull_request	claude/modest-galileo-h6swr4	c529b4599c	False	failure	False	linux,windows	NET:archive.mariadb.org(timeout/503) x2
+46181981675	1	pull_request	claude/modest-galileo-h6swr4	ec4e388b32	False	failure	True	windows	FLAKY:bazel-test-TIMEOUT(windows) x1
+46305052028	1	pull_request	claude/modest-galileo-h6swr4	c852a8cab1	False	failure	False	macos	RESOURCE:macos-native-image-mem/watchdog x1
+46413093649	1	pull_request	claude/step8-carrier	3aa2ee25a8	False	failure	True	macos	TIMEOUT90:macos-warehouse-too-slow x1
+46448171021	1	push	main	c263180e52	False	success	False	macos	INFRA:macos-no-runner x7
+46473878981	1	pull_request	claude/step8-part-b	572f08b64f	True	failure	False	linux,macos,windows	REAL:test x3; INFRA:macos-no-runner x3
+46496347726	1	schedule	main	c263180e52	False	failure	False	linux,macos	INFRA:macos-no-runner x8; FLAKY:bazel-test-TIMEOUT(linux) x1
+46508698867	1	pull_request	claude/step8-part-b	956d1ecc5d	False	success	False	macos	INFRA:macos-no-runner x1
+46527452913	1	pull_request	claude/step8-part-b	280ca6b970	False	failure	False	windows	FLAKY:bazel-test-TIMEOUT(windows) x1
+46548159894	1	pull_request	claude/step9-s10-xm1q5	df318bbf59	True	failure	False		REAL:shrink-only-guard x1
+46557195176	1	push	main	e0381aa5e9	True	failure	False		REAL:shrink-only-guard x1
+46762929697	1	pull_request	claude/stoic-mayer-mib9wi	1d6b31799d	False	success	False	macos	INFRA:macos-no-runner x3; RESOURCE:macos-native-image-mem/watchdog x1
+46798218558	1	push	main	f9d7c7c530	False	failure	False	windows	FLAKY:live_channel_test x1
+46904294108	1	pull_request	claude/edition-proof-z7trsb	e58d4ab923	False	success	False	macos	INFRA:macos-no-runner x3; FLAKY:live_channel_test x1
+46966254872	1	pull_request	claude/one-edition-l8-z7trsb	1351b116b0	False	success	False	macos	INFRA:macos-no-runner x1
+46980652726	1	pull_request	claude/jolly-dirac-z7trsb	a927873254	False	success	False	macos	INFRA:macos-no-runner x2
+47061758689	1	schedule	main	f9d7c7c530	False	failure	False	macos	INFRA:corrupt-file(macos lockfile json) x1
+47361232390	1	schedule	main	f9d7c7c530	False	failure	False	macos,windows	INFRA:macos-no-runner x3; FLAKY:bazel-test-TIMEOUT(windows) x1
+47594619805	1	pull_request	claude/honest-verdicts-build-f4703r	7133156204	True	failure	False	linux,macos,windows	REAL:test x12
+47650190084	1	push	main	e515db55f5	False	failure	True	linux	INFRA:runner-lost(linux datacube) x1
+47669293174	1	schedule	main	e515db55f5	False	failure	False	windows	FLAKY:bazel-test-TIMEOUT(windows) x1
+47674144958	1	pull_request	claude/product-fixes-f4703r	09d5ae1c71	True	failure	False	linux,macos,windows	REAL:test x12
+47694147689	1	push	main	0d595e7961	False	failure	False	windows	FLAKY:bazel-test-TIMEOUT(windows) x1
+47694287541	1	pull_request	claude/build-piece2b-f4703r	2d945a7a37	False	failure	True	linux	INFRA:runner-lost(linux datacube) x1
+47700871933	1	pull_request	claude/build-both-judges-f4703r	5b5e0af465	True	failure	False	linux,macos,windows	REAL:test x6; SINGLE://core:arrow_writer_test(windows) x1
+47747433423	1	pull_request	claude/build-postgres-b-f4703r	8288d1d0b9	False	failure	True	macos	RESOURCE:macos-native-image-mem/watchdog x1
+47785089171	1	pull_request	claude/build-g1-fallbacks-f4703r	397bccff5d	False	failure	True	linux-arm,macos	TIMEOUT90:macos-warehouse-too-slow x1; FLAKY:warehouse tests_native (HTTP no bytes) x1
+44338040553	1	pull_request	docs/legend-studio-integration-proposal	ad5cf97be8	UNDETERMINED		False		workflow produced 0 jobs (startup failure)

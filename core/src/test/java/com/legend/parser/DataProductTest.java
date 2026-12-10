@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * {@code ###DataProduct}, the part lite carries (docs/DEPLOYMENT_DESIGN_2026_11_14.md §7, step 2; register S408): the
+ * {@code ###DataProduct}, the part lite carries (docs/DEPLOYMENT_DESIGN_2026_11_14.md §7, step 2; register: data-product-shape): the
  * forms legend-studio shows written read as Studio's fixtures hold them in JSON; Legend's JSON read and written back as
  * Legend wrote it; text to the record and back; what lite does not carry refused by name; and a data space's
  * {@code mappingProvider} checked against the product it names.
@@ -48,7 +48,7 @@ class DataProductTest {
             """;
 
     private static List<Protocol.PDataProduct> parse(String text) {
-        return PmcdParser.parse(text, Dialect.LEGEND_LITE).model().elements().stream()
+        return PmcdParser.parse(text, GrammarLevel.LEGEND_LITE).model().elements().stream()
                 .filter(e -> e instanceof Protocol.PDataProduct).map(e -> (Protocol.PDataProduct) e).toList();
     }
 
@@ -150,7 +150,7 @@ class DataProductTest {
 
     private static void refused(String body, String message) {
         ParseException e = assertThrows(ParseException.class, () -> PmcdParser.parse(
-                "###DataProduct\nDataProduct x::A\n{\n" + body + "\n}\n", Dialect.LEGEND_LITE));
+                "###DataProduct\nDataProduct x::A\n{\n" + body + "\n}\n", GrammarLevel.LEGEND_LITE));
         assertTrue(String.valueOf(e.getMessage()).contains(message), body + " -> " + e.getMessage());
     }
 
@@ -168,7 +168,7 @@ class DataProductTest {
         for (String extra : List.of("\"icon\":{}", "\"owner\":{}", "\"nativeModelAccess\":{}")) {
             assertThrows(IllegalArgumentException.class, () -> ModelReader.readElement(base + "," + extra + "}"), extra);
         }
-        assertThrows(ParseException.class, () -> PmcdParser.parse(GROUPS, Dialect.LEGEND_ENGINE),
+        assertThrows(ParseException.class, () -> PmcdParser.parse(GROUPS, GrammarLevel.LEGEND_ENGINE),
                 "the engine's dialect knows no ###DataProduct");
     }
 

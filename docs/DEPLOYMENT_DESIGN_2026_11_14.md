@@ -4,7 +4,7 @@
 Written with the user on 2026-11-14 and 15, branch `claude/deephaven-3-browser`. §13 says what the user ruled, in
 the user's words. Nothing here is built yet. When ratified it
 supersedes, in docs/DESK_DATA_ROADMAP_2026_10_29.md, B2's generated Groovy program, B3's pulls and decision P's
-runner, and the ingest words `Stream`, `Pull`, `LatestByKey` and `retention` (docs/SEMANTICS_REGISTER.md S402).
+runner, and the ingest words `Stream`, `Pull`, `LatestByKey` and `retention` (register: ingest-read-modes).
 `include Ingest`, the topic stores and C0's ingest plans stay.
 
 **Read in this order:** §0 the design in brief, §1 how we got here, §2 the principles, §3 who writes what, then the
@@ -111,7 +111,7 @@ its columns and key the table's. Upstream has two kinds of source (serialized, f
 
 A join or a group over a raw topic is refused by name: declare a derived dataset over landed datasets.
 
-**Keys** come from the source's primary key, as its columns already do (S403); `pk=` is written for a delivered
+**Keys** come from the source's primary key, as its columns already do (ingest-function-dataset); `pk=` is written for a delivered
 dataset, or where the landing's key differs (the latest trade of each instrument, over an event topic).
 
 **The door to watch.** A topic store is a relational table: flat records only, and no place for a topic's own facts
@@ -178,7 +178,7 @@ active rows and simply insert all new records with new batch and 99999999"); del
 business temporal refused ("7, 8 okay"). What step 0 built is the live column; the history column is the history
 tier's, after the filter fix.
 
-**What stays lite's** (S402 shrinks to these): a function source may read stores, not only datasets; a pull's
+**What stays lite's** (ingest-read-modes shrinks to these): a function source may read stores, not only datasets; a pull's
 schedule; a delivered ingest's records on a topic, not only as files; the deployment (§8).
 
 **A materialized view needs no word of its own.** Upstream puts a dataset made by a function over landed datasets
@@ -303,7 +303,7 @@ serving functions, later.
   lands from it with the same plans (a milestoned table's columns filled, closed versions dropped where it keeps
   `current`), and the world's direct writes into the tables are deleted.
 - **In the lake:** a writer lands the topics as Iceberg or Parquet tables, keyed datasets with every version
-  (upstream's milestoning columns, which lite refuses today: S404).
+  (upstream's milestoning columns, which lite refuses today: batch-milestoned-columns).
 - **The checks:** after installing, every table and view exists with its declared types, or the install fails naming
   it. On connect, the engine a runtime names must hold every table and view its mapping reads, with the declared
   types, or the desk is refused, naming what is missing. The second check is needed anyway: no runtime knows what is
@@ -353,7 +353,7 @@ falling behind) need a long-running test.
 2. The history tier: DuckDB writing Iceberg, Deephaven reading it, and the cut between history and live (their
    overlap, by key or by offset).
 3. `batch_milestoned`'s columns (`LAKE_IN_ID`, `LAKE_OUT_ID`; business temporal `LAKE_FROM`, `LAKE_THRU`), refused by
-   lite today (S404).
+   lite today (batch-milestoned-columns).
 4. A restart reads each topic from its beginning; it should read only as far back as each table keeps (Deephaven's
    consumer started at an offset: to measure on 42.7). A topic's own retention must cover the ingest's: the
    producer's setting, documented.
@@ -418,7 +418,7 @@ the rows no later batch replaced"), with each row's own values first, then `LAKE
   [store::DB] Instrument_Latest` in the class mapping). A live target keeping `current` holds only open versions (the
   filter always true there); the history tier keeps every version under the same model and filter, and an "as of"
   query reads `LAKE_IN_ID` and `LAKE_OUT_ID`. One model on every tier: nothing migrates at the history step.
-  Screens do not change (they read classes). `LatestByKey` retires; S404 is lifted for `batch_milestoned`
+  Screens do not change (they read classes). `LatestByKey` retires; batch-milestoned-columns is lifted for `batch_milestoned`
   (business temporal stays refused). To settle in step 0, each a register row: what a batch is for a stream (each
   landed delivery; on Deephaven, a record's Kafka offset in a one-partition topic) and how `LAKE_DIGEST` is computed
   (a hash of the row's own columns by the database; upstream's algorithm is not visible).
@@ -464,8 +464,8 @@ filters on (§15.6a); the full local gate green on `claude/deephaven-3-browser` 
 Postgres lanes and `verify_app_test` green under `tools/postgres/as_unprivileged.sh`, this container's root). Item 7
 is not built: a real broker is a binary this cloud session may not download and run; it waits on a machine or an
 environment that has one. **Ruled 2026-11-15:** the positions' format CSV ("Csv is fine"), `Simulated` kept ("Keep
-simulated", S410), the Deephaven lanes manual for the v0 PR and one PR ("Manual is fine and 1 PR is fine"). The check
-on connect (§15.4a) is kept as lite's addition ("Why not B? Seems like a great addition", S411): upstream checks nothing
+simulated", simulated-source-connection), the Deephaven lanes manual for the v0 PR and one PR ("Manual is fine and 1 PR is fine"). The check
+on connect (§15.4a) is kept as lite's addition ("Why not B? Seems like a great addition", check-on-connect): upstream checks nothing
 on connect.
 
 ### 15.1 Step 0 in detail (planned 2026-11-15)
@@ -479,7 +479,7 @@ no corpus test reads them raw but `BOOK` (4 reads). In order, each committed wit
   '...', deleteValues=['...'])`) and `Snapshot<FORMAT>`, and an ingest with none (views only); the formats
   upstream's (`CSV`, `Avro`, `JSON`, `Parquet`). Write modes `AppendOnly` and `BatchMilestoned`; `LatestByKey` refused
   by name, naming its replacement; business temporal still refused. A `BatchMilestoned` dataset's table gains
-  `LAKE_DIGEST` (VARCHAR), `LAKE_IN_ID` and `LAKE_OUT_ID` (BIGINT NOT NULL) after its own columns (S404 lifted for
+  `LAKE_DIGEST` (VARCHAR), `LAKE_IN_ID` and `LAKE_OUT_ID` (BIGINT NOT NULL) after its own columns (batch-milestoned-columns lifted for
   it). A pull is `Snapshot` with a function over a store and `schedule=Daily(...)` or `Every(...)`; `Stream` and
   `Pull<...>` retire. `retention=` stays until step 1 moves it to the deployment. Tests: the parser's, the JSON round
   trips, the model's.
@@ -502,7 +502,7 @@ no corpus test reads them raw but `BOOK` (4 reads). In order, each committed wit
   Kafka connection's `format` removed), the milestoning columns filled, the delete indicator's rows dropped. Tests:
   `DeephavenStartupTest`, `deephaven_door_test`.
 - **0e. The TypeScript side:** the live DuckDB engine's keyed tables, the door's topics, the world's feed, their tests.
-- **0f.** S402 rewritten (and S404); the full local gate.
+- **0f.** ingest-read-modes rewritten (and batch-milestoned-columns); the full local gate.
 
 Then, each its own decision: materialized views on both live targets; the history tier (Iceberg or Parquet, read by
 Deephaven and DuckDB; the cut between history and live); data products served wherever deployed; production
@@ -514,7 +514,7 @@ configuration (Avro with Legend's schemas published to a registry, reading less 
   record `Protocol.PDeployment`, its JSON `_type:"lakehouseDeployment"` with keep rules `LastRows`, `Last`, `All`,
   `Current`, `Versions`; printed by `LakehouseComposer`; the model's `DeploymentDefinition`, found by
   `ModelContext.findDeployment`, its names resolved to full paths). Fields: `deploys` and a target required, each field
-  once, a `keep` scope once. Register row S407.
+  once, a `keep` scope once. Register row: deployment-element.
 - **`validate`** (`planner/DeploymentPlanner.validate`): every reason, by name -- a deployed name that is no ingest; a
   source that is no connection, or feeds what is no store; a topic whose store the sources bind to no Kafka
   connection, or to several; a dataset with no rule on the live target (none assumed), or one its write mode does not
@@ -543,7 +543,7 @@ configuration (Avro with Legend's schemas published to a registry, reading less 
 
 ### 15.3 Step 2, built (2026-11-15)
 
-- **`###DataProduct`, the small form** (register S408): the title, description, decorations and access point groups --
+- **`###DataProduct`, the small form** (register: data-product-shape): the title, description, decorations and access point groups --
   default groups and model groups with their mapping, holding lakehouse access points -- in the written forms Studio
   shows (its round-trip fixtures' comments), lite's own for a model group (`id ('...') Model { mapping: m::M; } [ ... ]`;
   Studio shows none, and a model group carries no runtimes at legend-studio `9775e72`, so Appendix A's
@@ -583,7 +583,7 @@ configuration (Avro with Legend's schemas published to a registry, reading less 
   `ExternalFormatConnection` or `UrlStreamExternalSource` remains in the tree; the nearest is the model-to-model
   `JsonModelConnection` / `XmlModelConnection` (a class's instances at a URL), which lands no dataset. So a lite `Files`
   type, as ruled ("A lite `Files` type only if nothing upstream fits"): `type: Files; specification: Files { location:
-  'file:///...'; };`, no store, no query (as Kafka; register S409). A delivered ingest (a `Snapshot` in a file format,
+  'file:///...'; };`, no store, no query (as Kafka; register: drop-location-connection). A delivered ingest (a `Snapshot` in a file format,
   no schedule, its columns written out) is bound to one drop location in the deployment's `sources`
   (`market::PositionsDrop: [ positions::StartOfDay ]`); each dataset is a file there, `<location><DATASET>.<format>`.
   The Deephaven plan's table names its source, a topic or a file; the loader reads a file whole at start
@@ -646,7 +646,7 @@ configuration (Avro with Legend's schemas published to a registry, reading less 
   generates an application from a query and checks no table. Read, not exhaustive: the checkout is blobless, and a
   whole-tree search fetches every file. So the check on connect is lite's addition -- earlier and whole-list where
   upstream fails at the first query -- as DH16's type comparison is (ruled "always strict", 2026-10-29). **Ruled
-  2026-11-15: kept** (the user: "Why not B? Seems like a great addition"; register S411).
+  2026-11-15: kept** (the user: "Why not B? Seems like a great addition"; register: check-on-connect).
 - **Proven on the pinned server** (`//datacube:deephaven_market_test`): the tables listed are exactly the deployment's,
   the server holds each as declared, and a deployment of a table the server's install never landed is refused, naming
   it. `//datacube:deephaven_desk_test` opens the desk through the check.
@@ -660,7 +660,7 @@ configuration (Avro with Legend's schemas published to a registry, reading less 
   (`29-desk-sources.pure`). An ingest says what a dataset is; what a target keeps of it is its deployment's.
 - **Its source: `Simulated`.** The tab's world runs in the tab, so nothing is published to a log it reads: the
   deployment's `sources` bind every ingest to `market::SimulatedWorld`, a connection of lite's own type `Simulated
-  { world: 'market'; }` (JSON `_type:"simulated"`; no store, no query, as `Kafka` and `Files`; register S410). A tab
+  { world: 'market'; }` (JSON `_type:"simulated"`; no store, no query, as `Kafka` and `Files`; register: simulated-source-connection). A tab
   target must bind each landing to exactly one `Simulated` source; a Deephaven target refuses one.
 - **The same plans.** The tab asks the planner for each dataset's plans with the deployment's name
   (`ingestPlans`'s `deployment`, `Boundary.ingestPlans`; `IngestPlanner.plans(..., deployment)`), and the keep plan is
@@ -740,7 +740,7 @@ history/lake last as a separate phase ... focus this phase on getting Deephaven 
 
 **How the history tier plugs in, and what it asks of v0.** The lake is a third target of the same deployment: a writer
 lands each topic as Parquet or Iceberg tables, keyed datasets keeping every version (upstream's milestoning columns,
-which lite refuses today: S404). The Deephaven loader reads the lake's files as tables of the server, so a query that
+which lite refuses today: batch-milestoned-columns). The Deephaven loader reads the lake's files as tables of the server, so a query that
 reads history and live reads two tables of one server: queries stay on one target, and the query side's design is
 unchanged. Its own questions are the lake's: the milestoning columns, "as of" queries over history, and where history
 ends and live begins (by key or by offset). What it asks of v0, checked in v0's review: a server table is not always a

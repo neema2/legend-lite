@@ -47,7 +47,10 @@ statements and loaded each batch outside any plan. The user's answer that day wa
 runs them through the hosts' `runLoad`, each batch attached by name, and spells no SQL. With it: the desk's retentions
 are the model's (`LastRows`: prints 25,000, news 5,000, executions and order routes 50,000), the world's status table
 an ingest of its own (`market::WorldStatus`), `loadArrow` and the live engine's staged writes deleted. The branch's
-SEMANTICS_REGISTER rows moved to S400-S405 (main holds S300-S399 for the total wall). Main's newer guards caught the
+SEMANTICS_REGISTER rows moved to S400-S405 (main holds S300-S399 for the total wall). (Since 2026-12-10, main's merge into the branch, each row is a slug file of `docs/register/` -- main had given S400 to
+S405 to rows of its own: `ema-moving-average`, `lakehouse-ingest-grammar`, `ingest-read-modes`, `ingest-function-dataset`,
+`batch-milestoned-columns`, `ingest-column-types`, `batch-milestoned-digest`, `deployment-element`, `data-product-shape`,
+`drop-location-connection`, `simulated-source-connection` and `check-on-connect` were S400 to S411.) Main's newer guards caught the
 line's own code: its `as unknown as` casts, an `as never`, a type predicate and two variables named `any` were
 removed, and two static arrays made constants; its connect, fetch and send sites (the model home's release index, a
 Deephaven page's config, the Deephaven session's gRPC-web transport, the crypto feed's WebSocket, stage A's

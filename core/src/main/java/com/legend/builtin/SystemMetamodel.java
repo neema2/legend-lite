@@ -187,7 +187,9 @@ public final class SystemMetamodel {
 
     /** The execution-activity kinds (real Activity subclasses: the
      * relational activity carries the SQL the platform ran — its own
-     * render; the aggregation-aware activity the routed query's print):
+     * render; the aggregation-aware activity the set its query was routed
+     * to, a product fact (census C15, 2026-12-03: legend-engine's door
+     * prints the routed query from it where a test reads it)):
      * {class FQN, kind spelling, set id, own property lines}. An
      * execute()'s activities are ROWS under the call's scope
      * (PlanAllocations.registerActivityRows). */
@@ -1506,7 +1508,7 @@ public final class SystemMetamodel {
      * (the {@code Pure} native-catalog discipline). */
     private static final List<PackageableElement> ELEMENTS =
             com.legend.door.ModelFromText.parse(SOURCE,
-                    com.legend.parser.Dialect.LEGEND_LITE).elements();
+                    com.legend.parser.GrammarLevel.LEGEND_LITE).elements();
 
     /** The system elements as parsed — THE BOOT LAYER's input (user
      * ruling 2026-09-02: compiled once per process, content-addressed by

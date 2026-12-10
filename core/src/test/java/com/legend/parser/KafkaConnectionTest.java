@@ -37,14 +37,14 @@ class KafkaConnectionTest {
     private static final String SPEC = "Kafka { bootstrapServers: '127.0.0.1:19092'; }";
     private static final String TEXT = connection("Kafka", SPEC);
 
-    private static void refusedNaming(String text, Dialect dialect, String message) {
+    private static void refusedNaming(String text, GrammarLevel dialect, String message) {
         ParseException e = assertThrows(ParseException.class, () -> ModelFromText.parse(text, dialect));
         assertTrue(String.valueOf(e.getMessage()).contains(message), e.getMessage());
     }
 
     @Test
     void litesDialectReadsTheConnection() {
-        ConnectionDefinition c = (ConnectionDefinition) ModelFromText.parse(TEXT, Dialect.LEGEND_LITE).elements()
+        ConnectionDefinition c = (ConnectionDefinition) ModelFromText.parse(TEXT, GrammarLevel.LEGEND_LITE).elements()
                 .get(0);
         assertEquals(new ConnectionDefinition("demo::TickerPlant", "tickerplant::Topics",
                 ConnectionDefinition.DatabaseType.Kafka,
@@ -52,35 +52,35 @@ class KafkaConnectionTest {
                 new AuthenticationSpec.TestAuth()), c);
         ConnectionDefinition avro = (ConnectionDefinition) ModelFromText.parse(connection("Kafka",
                 "Kafka { bootstrapServers: 'k1:9093,k2:9093'; schemaRegistry: 'https://schemas'; }"),
-                Dialect.LEGEND_LITE).elements().get(0);
+                GrammarLevel.LEGEND_LITE).elements().get(0);
         assertEquals(new ConnectionSpecification.Kafka("k1:9093,k2:9093", "https://schemas"),
                 avro.specification());
     }
 
     @Test
     void theEnginesDialectRefusesEachWord() {
-        refusedNaming(TEXT, Dialect.LEGEND_ENGINE, "Unknown database type 'Kafka'");
-        refusedNaming(connection("Postgres", SPEC), Dialect.LEGEND_ENGINE, "unsupported datasource specification: Kafka");
+        refusedNaming(TEXT, GrammarLevel.LEGEND_ENGINE, "Unknown database type 'Kafka'");
+        refusedNaming(connection("Postgres", SPEC), GrammarLevel.LEGEND_ENGINE, "unsupported datasource specification: Kafka");
     }
 
     @Test
     void theBrokersAreRequired_aFormatIsTheReadModesAndAnyOtherKeyRefusedByName() {
-        refusedNaming(connection("Kafka", "Kafka { }"), Dialect.LEGEND_LITE, "Kafka needs bootstrapServers");
-        refusedNaming(connection("Kafka", "Kafka { bootstrapServers: 'k:9092'; format: Json; }"), Dialect.LEGEND_LITE,
+        refusedNaming(connection("Kafka", "Kafka { }"), GrammarLevel.LEGEND_LITE, "Kafka needs bootstrapServers");
+        refusedNaming(connection("Kafka", "Kafka { bootstrapServers: 'k:9092'; format: Json; }"), GrammarLevel.LEGEND_LITE,
                 "a topic's format is its ingest's read mode's");
         refusedNaming(connection("Kafka", "Kafka { bootstrapServers: 'k:9092'; topic: 'x'; }"),
-                Dialect.LEGEND_LITE, "unknown Kafka key: topic");
+                GrammarLevel.LEGEND_LITE, "unknown Kafka key: topic");
     }
 
     @Test
     void itsJsonIsLitesOwn_readBackTheSame() {
-        String bare = PmcdParser.parseLiteDocument(TEXT, false);
+        String bare = PmcdParser.parseDocument(TEXT, false, GrammarLevel.LEGEND_LITE);
         assertTrue(bare.contains("{\"_type\":\"kafka\",\"bootstrapServers\":\"127.0.0.1:19092\"}"),
                 bare);
-        String json = PmcdParser.parseLiteDocument(TEXT, true);
-        assertEquals(json, ProtocolEmitter.emit(ModelReader.read(json)));
-        var printed = com.legend.server.PureV1Api.jsonToGrammarModel(json, null);
-        assertTrue(printed.json().contains("no composer rule for the Kafka datasource"), printed.json());
+        String json = PmcdParser.parseDocument(TEXT, true, GrammarLevel.LEGEND_LITE);
+        assertEquals(json, ProtocolEmitter.emit(ModelReader.read(
+                com.legend.json.Json.parse(json, new com.legend.json.Json.Config(4096)))));
+        // legend-engine's jsonToGrammar refusing it by name is the edge's (main's K2, 2026-11-18): PureV1ApiTest
     }
 
     @Test

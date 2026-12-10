@@ -6,7 +6,7 @@ package com.legend.planner;
 /**
  * Classes PLANTED to plan a person's statement past the boundary, for one test alone (the third re-audit's SHOULD-FIX 5,
  * 2026-11-12): {@code ArchitectureTest.theAuthoredDoorRuleBitesAPlantedCaller} shows
- * {@code ArchitectureTest.theAuthoredDoorIsReachedFromTheBoundaryAlone} fails on each. Test classes: the rule's real
+ * {@code SystemArchitectureTest.theAuthoredDoorIsReachedFromTheBoundaryAlone} fails on each. Test classes: the rule's real
  * check reads the product's classes, never these.
  */
 public final class PlantedAuthoredCaller {

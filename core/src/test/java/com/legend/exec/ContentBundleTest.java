@@ -5,7 +5,7 @@ package com.legend.exec;
 
 import com.legend.executionplan.ExecutionPlan;
 import com.legend.executionplan.PlanJson;
-import com.legend.result.Collector;
+import com.legend.testing.Collector;
 import com.legend.testbackend.TestBackends;
 import com.legend.testbackend.TestSessions;
 import org.junit.jupiter.api.Test;

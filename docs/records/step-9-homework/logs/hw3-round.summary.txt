@@ -1,0 +1,10 @@
+INFO: Build completed successfully, 85 total actions
+//core:census                                                            PASSED in 27.8s
+//core:census_edge                                                       PASSED in 5.6s
+//core:core_tests_compiler                                               PASSED in 11.9s
+//core:core_tests_exec                                                   PASSED in 37.1s
+//core:core_tests_integration                                            PASSED in 79.1s
+//core:core_tests_root                                                   PASSED in 34.4s
+//core:guardrails                                                        PASSED in 34.0s
+//core:guardrails_edge                                                   PASSED in 199.2s
+Executed 8 out of 8 tests: 8 tests pass.

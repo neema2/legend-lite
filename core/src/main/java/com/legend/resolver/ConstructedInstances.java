@@ -149,8 +149,9 @@ final class ConstructedInstances {
 
     /** Whether a HANDLE call's rows are registered — registering them ON
      * DEMAND through the executor's registrar when the resolver first
-     * meets an INLINE handle (an executionPlan(...) inside an inlined
-     * helper: no let to register at). */
+     * meets an INLINE handle (a lineage scan inside an inlined helper: no
+     * let to register at; an executionPlan(...) handle's rows went with the
+     * plan handles' rows, build 3 of the one-edition program, 2026-12-04). */
     boolean handleRows(com.legend.compiler.spec.typed.TypedNativeCall pn) {
         String scope = com.legend.plan.PlanRows.scopeId(pn);
         if (!has(scope) && handleRegistrar != null) {

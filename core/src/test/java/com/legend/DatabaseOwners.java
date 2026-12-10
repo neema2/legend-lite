@@ -108,11 +108,6 @@ final class DatabaseOwners {
 
     private static final String TEST = "core/src/test/java/com/legend/";
 
-    /** The dialect package's shared files that own a database their name does not say: the engine text's reader owns
-     *  the language it reads, legend-engine's H2 (D2). */
-    private static final Map<String, Set<String>> NAMED_BY_ROLE = Map.of(
-            MAIN + "sql/dialect/RawSqlBoundary.java", Set.of("H2"));
-
     /** The input languages (D11): each file and the database whose SQL it reads. 2026-10-18, the dialect program's
      *  D11: Postgres's rules that were the translator's (SqlToPure's) are its own files' (operators, casts, functions,
      *  dates, jsonb, aggregates). */
@@ -154,10 +149,20 @@ final class DatabaseOwners {
             // 2026-10-16, the dialect program's Phase 3: the engine-text registry, Databases' counterpart for
             // legend-engine's golden text (which engine-style dialect a declared type gets, and the engine's test
             // database), the census's SEAM; it stays in the root layer, where the engine-style dialects are
-            // quarantined (ArchitectureTest.engineStyleRendererIsQuarantinedToTheRootLayer) -- the layer's execution
+            // quarantined (ArchitectureTest's quarantine rule, which went with them, A2, 2026-11-19) -- the layer's execution
             // side, com.legend.driver, since step C (D73, 2026-10-30); the planner since the seam program's S2g
             // (2026-10-31: the engine's plan text is planning work; the quarantine names it alone of the planner)
-            MAIN + "planner/EngineText.java",
+            // 2026-11-16 (W9's planner half, docs/records/d-plan-2026-11-16.md): moved to the edge with the engine's plan text
+            MAIN + "edge/EngineText.java",
+            // 2026-11-12 (phase D's D1.0, the spelling hook): the edge's dialect registry, Databases' counterpart for
+            // upstream's spellings (a declared type to the edge's subclass of its product dialect), its test, and the
+            // test class planted for the rule that a dialect is the product's or the edge's
+            MAIN + "edge/PureText.java",
+            TEST + "planner/PlantedDialect.java",
+            // 2026-11-12 (phase D's guards): the test classes planted for the dialect-blind rule and the edge's
+            // spelling-only rule, each naming a dialect class by design
+            TEST + "lowering/PlantedDialectBranch.java",
+            TEST + "edge/PlantedEdgeDecision.java",
             // 2026-10-16, the dialect program's Phase 5: the connector registry, Databases' counterpart on the
             // execution side (a declared type to the connector that opens its sessions)
             MAIN + "exec/Connectors.java",
@@ -177,10 +182,12 @@ final class DatabaseOwners {
             // the seam's read on H2's own session variables -- RaiseReadBackTest since C2 (2026-11-12): every
             // DIALECT's declared read-back, a MariaDB and a MySQL plan's target carrying it, the seam's sends on H2
             "core/src/test/java/com/legend/exec/RaiseReadBackTest.java",
-            // 2026-11-10, docs/DATA_DELIVERY_DESIGN_2026_11_10.md A1: the data delivery matrix, which runs every door and
-            // data kind on each in-process database (and its Postgres leg) by design, its expectations each database's
-            // reading of a file or a payload, as ConnectorsTest compares their connectors
-            "core/src/test/java/com/legend/integration/DataDeliveryMatrixTest.java",
+            // (the data delivery matrix, DataDeliveryMatrixTest: compatibility's test runner's tests since step 9, its
+            // row SystemDatabaseOwners' since S6, count 8, 2026-11-30)
+            // 2026-11-30 (step 9's S6): the matrix's model, data and product reads, out of DataDeliveryMatrixTest when it
+            // moved to compatibility/test-runner; the core's data tests read them, each database's reading by design, as
+            // the matrix's own was; no count moved (its three names were the matrix's)
+            "core/src/test/java/com/legend/integration/DeliveryFixtures.java",
             // 2026-11-10, the A checkpoint's tenets audit (6): the text plan's refusal of a live source (S188), on the
             // database whose dialect reads a data: and a file: source
             "core/src/test/java/com/legend/integration/TextPlanSourceTest.java",
@@ -198,6 +205,9 @@ final class DatabaseOwners {
             // 2026-11-10, docs/DATA_DELIVERY_DESIGN_2026_11_10.md A7 (S181, ruled): each database's kept digits of a second,
             // a literal's, a column's and a parameter's slot's, by design
             "core/src/test/java/com/legend/planner/DateTimeFractionTest.java",
+            // 2026-11-18, census J20 (the user's ruling of 2026-11-17 23:05): isNumeric's one rule answered alike on DuckDB,
+            // H2, SQLite and Postgres, each named, by design
+            "core/src/test/java/com/legend/planner/IsNumericProbeTest.java",
             // 2026-11-11 (the user: JSON on every database): a data: source on each embedded server, by the delivery
             // each dialect declares, by design
             "core/src/test/java/com/legend/exec/DataSourceServersTest.java",
@@ -238,11 +248,15 @@ final class DatabaseOwners {
         // the DuckDB-only sources are, owns its database as its dialect does; so does Postgres's (PostgresCells, its
         // jsonb cells behind the DriverCells seam, the plan path program's step 9, 2026-10-19; registered at main's
         // merge, 2026-10-22, when the absolute ban first read it)
+        // 2026-11-13 (phase D's O3): legend-engine's text printers (EngineStyleH2, DB2, Composite), dialects still, moved
+        // from sql/dialect to the edge, each owning its database as it did there (they went 2026-11-19 with that text:
+        // A2 of the compatibility program, CP-4)
         if (rel.startsWith(MAIN + "sql/dialect/") || rel.startsWith("core/src/main/duckdb/")
-                || rel.startsWith("core/src/main/mongodb/") || rel.startsWith("core/src/main/postgres/")) {
-            Set<String> own = ownAndParent(rel, source);
-            own.addAll(NAMED_BY_ROLE.getOrDefault(rel, Set.of()));
-            return new Owner(Kind.DIALECT, own);
+                || rel.startsWith("core/src/main/mongodb/") || rel.startsWith("core/src/main/postgres/")
+                // (legend-engine's H2 text translation and the harness's two dialects' file, owners here until step 9's
+                // S6, count 8, 2026-11-30: compatibility's test harness's, SystemDatabaseOwners)
+                || rel.matches(MAIN + "edge/EngineStyle\\w+\\.java")) {
+            return new Owner(Kind.DIALECT, ownAndParent(rel, source));
         }
         if (rel.startsWith(WAREHOUSE)) {
             Set<String> own = new LinkedHashSet<>(Set.of(WAREHOUSE_HOST));
@@ -288,7 +302,7 @@ final class DatabaseOwners {
     }
 
     /** The databases {@code rel}'s class is named for, and its parent class's. */
-    private static Set<String> ownAndParent(String rel, String source) {
+    static Set<String> ownAndParent(String rel, String source) {
         Set<String> own = new LinkedHashSet<>(named(className(rel)));
         // the file's own class's parent, read in code (2026-10-15, the audit of the guard: a comment or a nested
         // class that extends another dialect named that dialect's database for the whole file)

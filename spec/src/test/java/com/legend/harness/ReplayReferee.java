@@ -22,11 +22,11 @@ import java.util.List;
  * only (the §6 normalization inventory, the census instruments).
  *
  * <p>Also the harness's implementation of the platform SPI
- * {@link com.legend.testexec.SqlReplayReferee} ({@code INSTANCE}),
+ * {@link com.legend.compat.SqlReplayReferee} ({@code INSTANCE}),
  * registered per run beside the AssertListener; the platform's
  * verdict arms (charter §8 slice 3) read it off ExecEnv.
  */
-public final class ReplayReferee implements com.legend.testexec.SqlReplayReferee {
+public final class ReplayReferee implements com.legend.compat.SqlReplayReferee {
     /** Row-verdict outcomes by SPI entry — DISPLAY only (the harness prints it). */
     public static final java.util.concurrent.ConcurrentHashMap<String,
             java.util.concurrent.atomic.LongAdder> OUTCOMES = new java.util.concurrent.ConcurrentHashMap<>();
@@ -35,9 +35,9 @@ public final class ReplayReferee implements com.legend.testexec.SqlReplayReferee
      * the harness creates it per test, hands it to the executor through
      * {@code ExecuteOptions}, and to this referee — the seeds the goldens
      * replay over. One referee per test; the mirror stays run-wide. */
-    private final com.legend.sql.dialect.RawSqlBoundary.Recorder recorder;
+    private final com.legend.compat.RawLedger.Recorder recorder;
 
-    public ReplayReferee(com.legend.sql.dialect.RawSqlBoundary.Recorder recorder) {
+    public ReplayReferee(com.legend.compat.RawLedger.Recorder recorder) {
         this.recorder = recorder;
     }
 
@@ -67,7 +67,7 @@ public final class ReplayReferee implements com.legend.testexec.SqlReplayReferee
     private static @com.legend.base.Nullable MirrorState MIRROR;
 
     /** Install the family session's live mirror (runner-owned): a referee session
-     * ({@code TestBackends.referee().openReferee}), so it carries the engine's
+     * ({@code com.legend.testbackend.RefereeBackend.instance().openReferee}), so it carries the engine's
      * extension functions, as every replay does (F6.7: the incremental mirror is the
      * DEFAULT path for corpus sweeps, and golden SQL calling the engine's
      * extension functions once declined verification on it). */
@@ -101,7 +101,7 @@ public final class ReplayReferee implements com.legend.testexec.SqlReplayReferee
     // =================================================================
 
     /** Open the attempt: transaction on, world position marked. */
-    public com.legend.sql.dialect.RawSqlBoundary.Recorder.Mark
+    public com.legend.compat.RawLedger.Recorder.Mark
             beginAttempt(Connection conn) throws SQLException {
         conn.setAutoCommit(false);
         ATTEMPT_GOLDENS.clear();
@@ -137,7 +137,7 @@ public final class ReplayReferee implements com.legend.testexec.SqlReplayReferee
      * session rollback itself fails — world state unknown, the caller
      * must stay LOUD. */
     public boolean rollbackAttempt(Connection conn,
-            com.legend.sql.dialect.RawSqlBoundary.Recorder.Mark mark)
+            com.legend.compat.RawLedger.Recorder.Mark mark)
             throws SQLException {
         conn.rollback();
         conn.setAutoCommit(true);
@@ -170,18 +170,15 @@ public final class ReplayReferee implements com.legend.testexec.SqlReplayReferee
             "advisory", "seed replay: ", "h2 connection: ",
             "h2 connection: ");
 
-    static final Session TDG_SESSION = new Session(
-            "tdgreplay", null, "golden replay: ", "golden fresh replay: ");
-
     /**
      * THE ONE oracle-session acquisition (previously duplicated across
-     * verify/freshVerify/tdgSqlReplay/tdgChainedReplay): a live family
+     * verify/freshVerify and the deleted test-data generator's replays): a live family
      * mirror (not suspended) gets the INCREMENTAL ledger replay and
      * poison discipline; otherwise a fresh in-memory H2 replays the
      * full recorded history (extensions + seeds). {@code work} runs on
      * the seeded statement either way.
      */
-    static <T> T onReferee(java.util.@com.legend.base.Nullable List<com.legend.sql.dialect.RawSqlBoundary.Raw> seeds,
+    static <T> T onReferee(java.util.@com.legend.base.Nullable List<com.legend.compat.RawLedger.Raw> seeds,
             Session session, Work<T> work) {
         MirrorState mirror = MIRROR;
         if (mirror != null && !mirror.suspended) {
@@ -197,10 +194,10 @@ public final class ReplayReferee implements com.legend.testexec.SqlReplayReferee
             }
         }
         int id = COUNTER.getAndIncrement();
-        try (Connection referee = com.legend.testbackend.TestBackends.referee()
+        try (Connection referee = com.legend.testbackend.RefereeBackend.instance()
                         .openReferee(session.freshDbName() + id);
                 Statement st = referee.createStatement()) {
-            for (com.legend.sql.dialect.RawSqlBoundary.Raw seed : seeds == null ? List.<com.legend.sql.dialect.RawSqlBoundary.Raw>of() : seeds) {
+            for (com.legend.compat.RawLedger.Raw seed : seeds == null ? List.<com.legend.compat.RawLedger.Raw>of() : seeds) {
                 if (session.seedFailPrefix() == null) {
                     replay(st, seed);
                 } else {
@@ -223,8 +220,8 @@ public final class ReplayReferee implements com.legend.testexec.SqlReplayReferee
     /** The mirror's incremental seed replay (verify + the TDG replay
      * share it — never a twin). */
     private static void applyPendingSeeds(MirrorState mirror, Statement st,
-            java.util.@com.legend.base.Nullable List<com.legend.sql.dialect.RawSqlBoundary.Raw> seeds) {
-        List<com.legend.sql.dialect.RawSqlBoundary.Raw> ledger = seeds == null ? List.of() : seeds;
+            java.util.@com.legend.base.Nullable List<com.legend.compat.RawLedger.Raw> seeds) {
+        List<com.legend.compat.RawLedger.Raw> ledger = seeds == null ? List.of() : seeds;
         while (mirror.applied < ledger.size()) {
             try {
                 replay(st, ledger.get(mirror.applied));
@@ -245,14 +242,14 @@ public final class ReplayReferee implements com.legend.testexec.SqlReplayReferee
      * database read its copy), the undo run on every exit, the copy
      * deleted. No Java reads the file's cells.
      */
-    private static void replay(Statement st, com.legend.sql.dialect.RawSqlBoundary.Raw seed) throws SQLException {
-        com.legend.sql.dialect.RawSqlBoundary.FileRead read = seed.read();
+    private static void replay(Statement st, com.legend.compat.RawLedger.Raw seed) throws SQLException {
+        com.legend.compat.RawLedger.FileRead read = seed.read();
         if (read == null) {
             for (String one : seed.sql().split(";\\s*\n|;\\s*$")) {
                 if (one.isBlank()) {
                     continue;
                 }
-                com.legend.exec.StatementOrigin.count(com.legend.exec.StatementOrigin.MIRROR_SEED);
+                com.legend.exec.StatementOrigin.count(RefereeVerify.MIRROR_SEED);
                 st.execute(one);
             }
             return;
@@ -267,7 +264,7 @@ public final class ReplayReferee implements com.legend.testexec.SqlReplayReferee
         try {
             try {
                 for (String one : read.statements()) {
-                    com.legend.exec.StatementOrigin.count(com.legend.exec.StatementOrigin.MIRROR_SEED);
+                    com.legend.exec.StatementOrigin.count(RefereeVerify.MIRROR_SEED);
                     try (java.sql.PreparedStatement ps = st.getConnection().prepareStatement(one)) {
                         if (ps.getParameterMetaData().getParameterCount() == 1) {
                             ps.setString(1, copy.toString());
@@ -277,7 +274,7 @@ public final class ReplayReferee implements com.legend.testexec.SqlReplayReferee
                 }
             } finally {
                 for (String undo : read.after()) {
-                    com.legend.exec.StatementOrigin.count(com.legend.exec.StatementOrigin.MIRROR_SEED);
+                    com.legend.exec.StatementOrigin.count(RefereeVerify.MIRROR_SEED);
                     st.execute(undo);
                 }
             }
@@ -296,14 +293,14 @@ public final class ReplayReferee implements com.legend.testexec.SqlReplayReferee
     // =================================================================
 
     public static @com.legend.base.Nullable String verify(
-            java.util.@com.legend.base.Nullable List<com.legend.sql.dialect.RawSqlBoundary.Raw> seeds,
+            java.util.@com.legend.base.Nullable List<com.legend.compat.RawLedger.Raw> seeds,
             java.util.@com.legend.base.Nullable List<String> extraSeeds,
             String goldenSql,
             TypedSide ours,
             java.util.Map<Integer, java.util.Map<String, String>> enumDecode,
             java.util.Set<Integer> enumColumns,
             java.util.function.Function<String, java.util.Map<String, String>> graphEnumProp,
-            com.legend.testexec.SqlReplayReferee.ReplayFacts facts) {
+            com.legend.compat.SqlReplayReferee.ReplayFacts facts) {
         if (!RefereeVerify.ready()) {
             throw new RefereeVerify.Unverifiable("h2 driver not on classpath",
                     null);
@@ -317,7 +314,7 @@ public final class ReplayReferee implements com.legend.testexec.SqlReplayReferee
                 for (String x : extraSeeds == null ? List.<String>of()
                         : extraSeeds) {
                     try {
-                        com.legend.exec.StatementOrigin.count(com.legend.exec.StatementOrigin.MIRROR_SEED);
+                        com.legend.exec.StatementOrigin.count(RefereeVerify.MIRROR_SEED);
                         st.execute(x);
                     } catch (SQLException e) {
                         throw new RefereeVerify.Unverifiable("seed replay: "
@@ -329,200 +326,65 @@ public final class ReplayReferee implements com.legend.testexec.SqlReplayReferee
             });
         }
         // FRESH path: per-verify extras append to the replayed history
-        java.util.List<com.legend.sql.dialect.RawSqlBoundary.Raw> all = seeds;
+        java.util.List<com.legend.compat.RawLedger.Raw> all = seeds;
         if (extraSeeds != null && !extraSeeds.isEmpty()) {
             all = new java.util.ArrayList<>(seeds == null
                     ? List.of() : seeds);
             for (String x : extraSeeds) {
-                all.add(new com.legend.sql.dialect.RawSqlBoundary.Raw(x, false));
+                all.add(new com.legend.compat.RawLedger.Raw(x, false));
             }
         }
-        java.util.List<com.legend.sql.dialect.RawSqlBoundary.Raw> allSeeds = all;
+        java.util.List<com.legend.compat.RawLedger.Raw> allSeeds = all;
         return onReferee(allSeeds, VERIFY_SESSION,
                 st -> RefereeVerify.compareFrame(st, goldenSql, ours, enumDecode,
                         graphEnumProp, facts));
     }
 
-    /** Route by the session backend: an H2 session verifies DIRECTLY
-     * (the database already holds every table the test built —
-     * model-driven DDL included, which the seed-replay referee can miss
-     * as "Table not found"); anything else replays the recorded seeds
-     * into the referee. {@code extraSeeds} (§9a cursor fix, 2026-08-30):
+    /** Every golden replays the recorded seeds into the referee's copy
+     * (the one-seam program's build 1, 2026-12-04, from spike D5: the session route, never reached, deleted). {@code extraSeeds} (§9a cursor fix, 2026-08-30):
      * PER-VERIFY synthesized statements (tempTableForIn derivations)
      * that must NEVER advance the family mirror's incremental cursor. */
-    public static @com.legend.base.Nullable String verifyAuto(Connection session,
-            java.util.@com.legend.base.Nullable List<com.legend.sql.dialect.RawSqlBoundary.Raw> seeds,
+    public static @com.legend.base.Nullable String verifyAuto(
+            java.util.@com.legend.base.Nullable List<com.legend.compat.RawLedger.Raw> seeds,
             java.util.@com.legend.base.Nullable List<String> extraSeeds,
             String goldenSql, TypedSide ours,
             java.util.Map<Integer, java.util.Map<String, String>> enumDecode,
             java.util.Set<Integer> enumColumns,
             java.util.function.Function<String, java.util.Map<String, String>> graphEnumProp,
-            com.legend.testexec.SqlReplayReferee.ReplayFacts facts)
+            com.legend.compat.SqlReplayReferee.ReplayFacts facts)
             throws SQLException {
-        return com.legend.testbackend.TestBackends.of(session) == com.legend.testbackend.TestBackends.referee()
-                ? verifyOnSession(session, goldenSql, ours, enumDecode, enumColumns,
-                        graphEnumProp, facts)
-                : verify(seeds, extraSeeds, goldenSql, ours, enumDecode, enumColumns,
-                        graphEnumProp, facts);
+        // the golden never runs on the run's own session: the H2 lane replays it on the referee's copy (the mirror,
+        // the ledger replayed), as the DuckDB lane does (build 1, from spike D3)
+        return verify(seeds, extraSeeds, goldenSql, ours, enumDecode, enumColumns,
+                graphEnumProp, facts);
     }
 
-    /**
-     * The SESSION-direct golden verify (parity workstream 1): the
-     * golden SELECT runs read-only on the session connection and
-     * compares against our rows exactly like the replay path.
-     */
-    public static @com.legend.base.Nullable String verifyOnSession(
-            Connection session, String goldenSql, TypedSide ours,
-            java.util.Map<Integer, java.util.Map<String, String>> enumDecode,
-            java.util.Set<Integer> enumColumns,
-            java.util.function.Function<String, java.util.Map<String, String>> graphEnumProp,
-            com.legend.testexec.SqlReplayReferee.ReplayFacts facts) {
-        RefereeVerify.enumPrecheck(enumColumns, enumDecode);
-        try (Statement st = session.createStatement()) {
-            return RefereeVerify.compareFrame(st, goldenSql, ours, enumDecode,
-                    graphEnumProp, facts);
-        } catch (SQLException e) {
-            throw new RefereeVerify.Unverifiable("session golden execution: "
-                    + e.getMessage(), e);
-        }
-    }
+    // (verifyOnSession, the SESSION-direct golden verify: deleted by the one-seam program's build 1, 2026-12-04 (spike D5) -- never reached since the referee became
+    // legend-engine's own H2, and the run's session is for the plan's statements alone; every golden replays on the
+    // referee's copy, verifyAuto)
 
-    /** TDG 49er replay (docs/TDG_LANE_CHARTER.md residue): BOTH sides
-     * are FETCH texts — the GOLDEN rides the ordinary family-mirror H2
-     * route (pending seeds applied), OURS runs on the ambient session;
-     * rows compare ORDER-INSENSITIVELY under the shared cell canon
-     * (two-sided comparison policy: neither side's incidental row order
-     * is contract — the fetches carry no ORDER BY). null = VERIFIED
-     * match; text = REAL divergence; Unverifiable = the caller's
-     * counted decline. */
-    public static @com.legend.base.Nullable String tdgSqlReplay(
-            java.util.@com.legend.base.Nullable List<com.legend.sql.dialect.RawSqlBoundary.Raw> seeds,
-            String goldenSql, Connection session, String ourSql) {
-        if (!RefereeVerify.ready()) {
-            throw new RefereeVerify.Unverifiable("h2 driver not on classpath",
-                    null);
-        }
-        // ORDER-INSENSITIVE compare is GATED on a compile-time fact
-        // (harness discipline C2.3): generator fetches carry no ORDER BY
-        // on either side — an ordered text names its own decline
-        if (goldenSql.toLowerCase(java.util.Locale.ROOT).contains("order by")
-                || ourSql.toLowerCase(java.util.Locale.ROOT).contains("order by")) {
-            throw new RefereeVerify.Unverifiable("ordered fetch — multiset"
-                    + " compare not applicable", null);
-        }
-        // CHAINED fetches join the generator's tdg_N_* temp tables —
-        // dropped in its finally, unreplayable standalone (sequence
-        // replay = unmodeled residue, named)
-        if (ourSql.contains("tdg_") || goldenSql.contains("tdg_")) {
-            throw new RefereeVerify.Unverifiable("chained fetch — generator"
-                    + " temp tables not replayable", null);
-        }
-        List<RefereeVerify.Cells> ourRows;
-        // a SECOND READER of the session (its backend's readerOn): the
-        // ambient connection may hold an open streaming result mid-walk.
-        // TXN-AWARE (transactional flip attempt): a second reader is a
-        // SEPARATE snapshot-isolated transaction context — the attempt's
-        // uncommitted writes are invisible there. When the session
-        // carries an open transaction (autoCommit off = a flip attempt;
-        // the walk never does this) the read runs on the session
-        // connection itself, inside its own transaction.
-        try {
-            if (!session.getAutoCommit()) {
-                try (Statement st = session.createStatement()) {
-                    ourRows = RefereeVerify.rawRows(st, ourSql, com.legend.exec.StatementOrigin.REFEREE_OURS);
-                }
-            } else {
-                try (Connection reader = com.legend.testbackend.TestBackends.of(session).readerOn(session);
-                        Statement st = reader.createStatement()) {
-                    ourRows = RefereeVerify.rawRows(st, ourSql, com.legend.exec.StatementOrigin.REFEREE_OURS);
-                }
-            }
-        } catch (SQLException e) {
-            throw new RefereeVerify.Unverifiable("our-side replay: "
-                    + e.getMessage(), e);
-        }
-        List<RefereeVerify.Cells> golden = onReferee(seeds, TDG_SESSION,
-                st -> RefereeVerify.rawRows(st, goldenSql, com.legend.exec.StatementOrigin.REFEREE_GOLDEN));
-        return RefereeVerify.multisetCompare(golden, ourRows);
-    }
-
-    /** The CHAINED-fetch golden replay (live-session refereeing, census
-     * §10o leg 1): a chained golden references its parent's
-     * {@code testDataGen_Temp_*} table — an ENGINE-session artifact the
-     * mirror does not hold. The engine's own mechanics (testDataGeneration
-     * .pure chained arm) fill that temp with the PARENT fetch's rows,
-     * i.e. the parent GOLDEN's result — so the synthesis materializes
-     * each ancestor temp on the mirror FROM ITS OWN GOLDEN, root-first,
-     * then executes this hop's golden and referees against our
-     * live-session transcript rows. Golden-side only — fully
-     * independent of our side. {@code ancestors} = {tempName, goldenSql}
-     * pairs root-first. */
-    public static @com.legend.base.Nullable String tdgChainedReplay(
-            java.util.@com.legend.base.Nullable List<com.legend.sql.dialect.RawSqlBoundary.Raw> seeds,
-            List<String[]> ancestors, String goldenSql,
-            List<RefereeVerify.Cells> oursRows) {
-        if (!RefereeVerify.ready()) {
-            throw new RefereeVerify.Unverifiable("h2 driver not on classpath",
-                    null);
-        }
-        List<RefereeVerify.Cells> golden = onReferee(seeds, TDG_SESSION,
-                st -> goldenWithTemps(st, ancestors, goldenSql));
-        return RefereeVerify.multisetCompare(golden, oursRows);
-    }
-
-    /** Materialize the ancestor temps (root-first; a self-join chain
-     * reuses the engine's per-root temp NAME, so a repeat materializes
-     * through a stage swap — the stage reads the OLD temp before it
-     * drops, exactly the engine's sequential create/insert/drop
-     * discipline), execute the hop's golden, and ALWAYS drop what was
-     * created — the family mirror is shared state. */
-    private static List<RefereeVerify.Cells> goldenWithTemps(Statement st,
-            List<String[]> ancestors, String goldenSql)
-            throws SQLException {
-        java.util.LinkedHashSet<String> created =
-                new java.util.LinkedHashSet<>();
-        try {
-            for (String[] a : ancestors) {
-                String name = a[0];
-                String sql = a[1];
-                if (created.contains(name)) {
-                    com.legend.exec.StatementOrigin.count(com.legend.exec.StatementOrigin.REFEREE_GOLDEN);
-                    st.execute("create table TDG_TEMP_STAGE as " + sql);
-                    com.legend.exec.StatementOrigin.count(com.legend.exec.StatementOrigin.REFEREE_GOLDEN);
-                    st.execute("drop table " + name);
-                    com.legend.exec.StatementOrigin.count(com.legend.exec.StatementOrigin.REFEREE_GOLDEN);
-                    st.execute("alter table TDG_TEMP_STAGE rename to "
-                            + name);
-                } else {
-                    com.legend.exec.StatementOrigin.count(com.legend.exec.StatementOrigin.REFEREE_GOLDEN);
-                    st.execute("drop table if exists " + name);
-                    com.legend.exec.StatementOrigin.count(com.legend.exec.StatementOrigin.REFEREE_GOLDEN);
-                    st.execute("create table " + name + " as " + sql);
-                    created.add(name);
-                }
-            }
-            return RefereeVerify.rawRows(st, goldenSql, com.legend.exec.StatementOrigin.REFEREE_GOLDEN);
-        } finally {
-            for (String name : created) {
-                try {
-                    com.legend.exec.StatementOrigin.count(com.legend.exec.StatementOrigin.REFEREE_GOLDEN);
-                    st.execute("drop table if exists " + name);
-                } catch (SQLException ignored) {
-                    // cleanup best-effort; the next use drops-if-exists
-                }
-            }
-            try {
-                com.legend.exec.StatementOrigin.count(com.legend.exec.StatementOrigin.REFEREE_GOLDEN);
-                st.execute("drop table if exists TDG_TEMP_STAGE");
-            } catch (SQLException ignored) {
-                // same
-            }
-        }
-    }
+    // (tdgSqlReplay, the test-data generator's two-sided fetch replay on the run's session: deleted by the one-seam
+    // program's build 1 and its audit, 2026-12-04 -- no caller since B2d.2 (2026-11-11), and it took a Connection)
+    // (tdgChainedReplay and goldenWithTemps, the test-data generator's chained-fetch golden replay: deleted 2026-12-06
+    // on the user's ruling on the referee's leaks -- no caller since the generator's capture went; its TDG session with
+    // them)
 
     // =================================================================
     // THE PLATFORM SPI (SQLTEXT charter §2)
     // =================================================================
+
+    /** The rows legs that MATCHED EMPTY AGAINST EMPTY (the one-seam program's build 1 and its audit, 2026-12-04): our
+     *  rows none and the golden's replay agreeing -- a weak witness, counted here by the harness's own referee where it
+     *  compares, never as a label the test runner reads; the corpus reads it around each test. */
+    public static final java.util.concurrent.atomic.LongAdder EMPTY_MATCHES = new java.util.concurrent.atomic.LongAdder();
+
+    private static void countEmptyMatch(com.legend.compat.SqlReplayReferee.RowVerdict v, TypedSide ours) {
+        boolean none = ours instanceof TypedSide.Graph g ? g.json() == null || g.json().strip().equals("[]")
+                : ours.rowCount() == 0;
+        if (v.outcome() == com.legend.compat.SqlReplayReferee.RowVerdict.Outcome.MATCH && none) {
+            EMPTY_MATCHES.increment();
+        }
+    }
 
     /** The row verdict (charter §3.5d-6): golden replay + the §6/§7
      * comparison policy, outcomes as DATA. The enum decode derives
@@ -530,30 +392,30 @@ public final class ReplayReferee implements com.legend.testexec.SqlReplayReferee
      * children — never AST re-discovery here). Declines COUNT through
      * the one funnel ({@link RefereeVerify#decline}). */
     @Override
-    public com.legend.testexec.SqlReplayReferee.RowVerdict verify(
-            com.legend.exec.Sessions.Session session, String goldenSql,
+    public com.legend.compat.SqlReplayReferee.RowVerdict verify(
+            com.legend.executionplan.ExecutionPlan.Target on, String goldenSql,
             TypedSide ours,
             @com.legend.base.Nullable String mappingFqn,
             @com.legend.base.Nullable String rootClassFqn,
-            com.legend.testexec.SqlReplayReferee.ReplayFacts facts,
-            com.legend.testexecutionplan.Appeal.Enums enums) {
-        com.legend.testexec.SqlReplayReferee.RowVerdict v = verify0(session, goldenSql, ours, mappingFqn, rootClassFqn, facts, enums);
+            com.legend.compat.SqlReplayReferee.ReplayFacts facts,
+            com.legend.compat.Appeal.Enums enums) {
+        com.legend.compat.SqlReplayReferee.RowVerdict v = verify0(on, goldenSql, ours, mappingFqn, rootClassFqn, facts, enums);
         OUTCOMES.computeIfAbsent("verify " + v.outcome(), k -> new java.util.concurrent.atomic.LongAdder()).increment();
         return v;
     }
 
-    public com.legend.testexec.SqlReplayReferee.RowVerdict verify0(
-            com.legend.exec.Sessions.Session session, String goldenSql,
+    public com.legend.compat.SqlReplayReferee.RowVerdict verify0(
+            com.legend.executionplan.ExecutionPlan.Target on, String goldenSql,
             TypedSide ours,
             @com.legend.base.Nullable String mappingFqn,
             @com.legend.base.Nullable String rootClassFqn,
-            com.legend.testexec.SqlReplayReferee.ReplayFacts facts,
-            com.legend.testexecutionplan.Appeal.Enums enums) {
+            com.legend.compat.SqlReplayReferee.ReplayFacts facts,
+            com.legend.compat.Appeal.Enums enums) {
         // the STATIC extent-subset fact of the verified chain (computed on
         // the platform's typed chain — a class extent through subset-
         // preserving ops) arms the graph compare's pk-collapse exactly as
         // the old runner's walk lane armed it (deleted in batch 115)
-        return verify(session, goldenSql, ours, mappingFqn, rootClassFqn,
+        return verify(on, goldenSql, ours, mappingFqn, rootClassFqn,
                 facts, enums, List.of());
     }
 
@@ -562,27 +424,28 @@ public final class ReplayReferee implements com.legend.testexec.SqlReplayReferee
      * behind the SPI): PER-VERIFY statements, never the mirror's cursor
      * (verifyAuto's extraSeeds). */
     @Override
-    public com.legend.testexec.SqlReplayReferee.RowVerdict verify(
-            com.legend.exec.Sessions.Session session, String goldenSql,
+    public com.legend.compat.SqlReplayReferee.RowVerdict verify(
+            com.legend.executionplan.ExecutionPlan.Target on, String goldenSql,
             TypedSide ours,
             @com.legend.base.Nullable String mappingFqn,
             @com.legend.base.Nullable String rootClassFqn,
-            com.legend.testexec.SqlReplayReferee.ReplayFacts facts,
-            com.legend.testexecutionplan.Appeal.Enums enums,
-            List<com.legend.testexec.SqlReplayReferee.TempTable> temps) {
-        com.legend.testexec.SqlReplayReferee.RowVerdict v = verify1(session, goldenSql, ours, mappingFqn, rootClassFqn, facts, enums, temps);
+            com.legend.compat.SqlReplayReferee.ReplayFacts facts,
+            com.legend.compat.Appeal.Enums enums,
+            List<com.legend.compat.SqlReplayReferee.TempTable> temps) {
+        com.legend.compat.SqlReplayReferee.RowVerdict v = verify1(on, goldenSql, ours, mappingFqn, rootClassFqn, facts, enums, temps);
         OUTCOMES.computeIfAbsent("verify8 " + v.outcome(), k -> new java.util.concurrent.atomic.LongAdder()).increment();
+        countEmptyMatch(v, ours);
         return v;
     }
 
-    public com.legend.testexec.SqlReplayReferee.RowVerdict verify1(
-            com.legend.exec.Sessions.Session session, String goldenSql,
+    public com.legend.compat.SqlReplayReferee.RowVerdict verify1(
+            com.legend.executionplan.ExecutionPlan.Target on, String goldenSql,
             TypedSide ours,
             @com.legend.base.Nullable String mappingFqn,
             @com.legend.base.Nullable String rootClassFqn,
-            com.legend.testexec.SqlReplayReferee.ReplayFacts facts,
-            com.legend.testexecutionplan.Appeal.Enums enums,
-            List<com.legend.testexec.SqlReplayReferee.TempTable> temps) {
+            com.legend.compat.SqlReplayReferee.ReplayFacts facts,
+            com.legend.compat.Appeal.Enums enums,
+            List<com.legend.compat.SqlReplayReferee.TempTable> temps) {
         try {
             List<String> seeds = tempSeeds(temps);
             // a POPULATION temp (batch 67): the engine's two-statement
@@ -614,7 +477,8 @@ public final class ReplayReferee implements com.legend.testexec.SqlReplayReferee
                 }
             }
             ATTEMPT_SQL_GOLDENS.add(goldenSql);
-            return verifyArmed(connectionOf(session), goldenSql, ours, mappingFqn,
+            refusedOnTheSystemDatabase(on);
+            return verifyArmed(goldenSql, ours, mappingFqn,
                     rootClassFqn, enums, seeds, facts);
         } catch (RefereeVerify.Unverifiable u) {
             return outcome("verdict-arm: ", u);
@@ -627,15 +491,15 @@ public final class ReplayReferee implements com.legend.testexec.SqlReplayReferee
      * FAULT of the referee's own machinery is counted apart and never
      * lets the text stand in. No broad catch remains in the referee — a
      * bug in the compare propagates and fails the test. */
-    private static com.legend.testexec.SqlReplayReferee.RowVerdict outcome(String arm,
+    private static com.legend.compat.SqlReplayReferee.RowVerdict outcome(String arm,
             RefereeVerify.Unverifiable u) {
         String m = arm + u.getMessage();
         if (u.fault()) {
             RefereeVerify.fault(m);
-            return com.legend.testexec.SqlReplayReferee.RowVerdict.fault(String.valueOf(u.getMessage()));
+            return com.legend.compat.SqlReplayReferee.RowVerdict.fault(String.valueOf(u.getMessage()));
         }
         RefereeVerify.decline(m);
-        return com.legend.testexec.SqlReplayReferee.RowVerdict.declined(String.valueOf(u.getMessage()));
+        return com.legend.compat.SqlReplayReferee.RowVerdict.declined(String.valueOf(u.getMessage()));
     }
 
     /** Every golden verified in the attempt, in order — a later
@@ -649,27 +513,28 @@ public final class ReplayReferee implements com.legend.testexec.SqlReplayReferee
      * here, template operations evaluated by the engine's published
      * bodies) and the final node's filled SQL replays for rows. */
     @Override
-    public com.legend.testexec.SqlReplayReferee.RowVerdict verifyPlan(
-            com.legend.exec.Sessions.Session session, String goldenPlan,
+    public com.legend.compat.SqlReplayReferee.RowVerdict verifyPlan(
+            com.legend.executionplan.ExecutionPlan.Target on, String goldenPlan,
             java.util.Map<String, List<String>> bindings,
             TypedSide ours,
             @com.legend.base.Nullable String mappingFqn,
             @com.legend.base.Nullable String rootClassFqn,
-            com.legend.testexec.SqlReplayReferee.ReplayFacts facts,
-            com.legend.testexecutionplan.Appeal.Enums enums) {
-        com.legend.testexec.SqlReplayReferee.RowVerdict v = verifyPlan0(session, goldenPlan, bindings, ours, mappingFqn, rootClassFqn, facts, enums);
+            com.legend.compat.SqlReplayReferee.ReplayFacts facts,
+            com.legend.compat.Appeal.Enums enums) {
+        com.legend.compat.SqlReplayReferee.RowVerdict v = verifyPlan0(on, goldenPlan, bindings, ours, mappingFqn, rootClassFqn, facts, enums);
         OUTCOMES.computeIfAbsent("verifyPlan " + v.outcome(), k -> new java.util.concurrent.atomic.LongAdder()).increment();
+        countEmptyMatch(v, ours);
         return v;
     }
 
-    public com.legend.testexec.SqlReplayReferee.RowVerdict verifyPlan0(
-            com.legend.exec.Sessions.Session session, String goldenPlan,
+    public com.legend.compat.SqlReplayReferee.RowVerdict verifyPlan0(
+            com.legend.executionplan.ExecutionPlan.Target on, String goldenPlan,
             java.util.Map<String, List<String>> bindings,
             TypedSide ours,
             @com.legend.base.Nullable String mappingFqn,
             @com.legend.base.Nullable String rootClassFqn,
-            com.legend.testexec.SqlReplayReferee.ReplayFacts facts,
-            com.legend.testexecutionplan.Appeal.Enums enums) {
+            com.legend.compat.SqlReplayReferee.ReplayFacts facts,
+            com.legend.compat.Appeal.Enums enums) {
         // allocation tables materialized on the referee for THIS replay —
         // dropped after the verdict (the family mirror is shared state)
         List<String> allocTables = new java.util.ArrayList<>();
@@ -700,7 +565,8 @@ public final class ReplayReferee implements com.legend.testexec.SqlReplayReferee
                 allocTables.add(name);
                 return "select * from " + name;
             });
-            return verifyArmed(connectionOf(session), sql, ours, mappingFqn, rootClassFqn,
+            refusedOnTheSystemDatabase(on);
+            return verifyArmed(sql, ours, mappingFqn, rootClassFqn,
                     enums, null, facts);
         } catch (RefereeVerify.Unverifiable u) {
             return outcome("verdict-arm-plan: ", u);
@@ -719,7 +585,7 @@ public final class ReplayReferee implements com.legend.testexec.SqlReplayReferee
      * literal values: drop-first (re-runnable on the live mirror), the
      * engine's own column name, the literal kind's H2 type. */
     static @com.legend.base.Nullable List<String> tempSeeds(
-            List<com.legend.testexec.SqlReplayReferee.TempTable> temps) {
+            List<com.legend.compat.SqlReplayReferee.TempTable> temps) {
         if (temps.isEmpty()) {
             return null;
         }
@@ -734,7 +600,15 @@ public final class ReplayReferee implements com.legend.testexec.SqlReplayReferee
             out.add("DROP TABLE IF EXISTS " + t.name());
             out.add("CREATE LOCAL TEMPORARY TABLE " + t.name()
                     + " (ColumnForStoringInCollection " + colType + ")");
-            for (String v : t.values()) {
+            for (String written : t.values()) {
+                // a date-time seeded in the connection's zone (batch 86): the door carries the UTC text and the zone,
+                // the referee shifts it here (the one-seam program's build 1 and its audit, 2026-12-04: the harness's
+                // main code holds no zone arithmetic). Only a value written as an ISO timestamp is an instant to
+                // shift; a Year or a year and month of a date-time list stays as written, as the door wrote it before
+                // the move (the build's second audit: shifted, '2014' raised a DateTimeParseException)
+                String zone = t.zone();
+                String v = "datetime".equals(t.kind()) && zone != null && ISO_TIMESTAMP.matcher(written).matches()
+                        ? inZone(written, zone) : written;
                 String lit = switch (t.kind()) {
                     case "date" -> "DATE '" + v + "'";
                     // pure date literals are UTC; H2's TIMESTAMP parser
@@ -751,14 +625,30 @@ public final class ReplayReferee implements com.legend.testexec.SqlReplayReferee
         return out;
     }
 
-    private com.legend.testexec.SqlReplayReferee.RowVerdict verifyArmed(
-            java.sql.Connection session, String goldenSql,
+    /** A UTC ISO timestamp as the door writes one ({@code SqlTextVerdicts.isoTimestamp}): a date, an hour, minutes,
+     *  seconds, and its sub-second digits where written. */
+    static final java.util.regex.Pattern ISO_TIMESTAMP =
+            java.util.regex.Pattern.compile("\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?");
+
+    /** A UTC ISO timestamp text re-spelled at the same INSTANT in {@code zone} (the engine's dbTimeZone literal rule --
+     *  the shape, with its sub-second digits, kept; batch 86; the lowering's {@code LiteralSpelling.inZone}). The
+     *  engine's connection zones include the legacy SHORT ids ('EST'). */
+    static String inZone(String utcIso, String zone) {
+        java.time.LocalDateTime ldt = java.time.LocalDateTime.parse(utcIso);
+        java.time.LocalDateTime shifted = ldt.atZone(java.time.ZoneOffset.UTC)
+                .withZoneSameInstant(java.time.ZoneId.of(zone, java.time.ZoneId.SHORT_IDS)).toLocalDateTime();
+        String out = shifted.toString();
+        return out.length() < utcIso.length() ? out + utcIso.substring(out.length()) : out;   // keep :00 / .SSS shape
+    }
+
+    private com.legend.compat.SqlReplayReferee.RowVerdict verifyArmed(
+            String goldenSql,
             TypedSide ours,
             @com.legend.base.Nullable String mappingFqn,
             @com.legend.base.Nullable String rootClassFqn,
-            com.legend.testexecutionplan.Appeal.Enums enums,
+            com.legend.compat.Appeal.Enums enums,
             @com.legend.base.Nullable List<String> extraSeeds,
-            com.legend.testexec.SqlReplayReferee.ReplayFacts facts) {
+            com.legend.compat.SqlReplayReferee.ReplayFacts facts) {
         java.util.Map<Integer, java.util.Map<String, String>> enumDecode =
                 new java.util.LinkedHashMap<>();
         // a column is an enumeration's where its type -- the plan's spelling, an FQN -- names one in the model (the
@@ -793,12 +683,12 @@ public final class ReplayReferee implements com.legend.testexec.SqlReplayReferee
             return enums.decodes().getOrDefault(enumFqn, java.util.Map.of());
         };
         try {
-            String r = verifyAuto(session,
+            String r = verifyAuto(
                     recorder.seeds(),
                     extraSeeds, goldenSql, ours, enumDecode, enumColumns, enumProp, facts);
             return r == null
-                    ? com.legend.testexec.SqlReplayReferee.RowVerdict.match()
-                    : com.legend.testexec.SqlReplayReferee.RowVerdict
+                    ? com.legend.compat.SqlReplayReferee.RowVerdict.match()
+                    : com.legend.compat.SqlReplayReferee.RowVerdict
                             .diverged(r);
         } catch (RefereeVerify.Unverifiable u) {
             return outcome("verdict-arm: ", u);
@@ -806,7 +696,7 @@ public final class ReplayReferee implements com.legend.testexec.SqlReplayReferee
             // the session itself failed us (metadata, statement): a FAULT
             String m = "verdict-arm: " + String.valueOf(e.getMessage()).replace('\n', ' ');
             RefereeVerify.fault(m);
-            return com.legend.testexec.SqlReplayReferee.RowVerdict.fault(m);
+            return com.legend.compat.SqlReplayReferee.RowVerdict.fault(m);
         }
     }
 
@@ -820,27 +710,25 @@ public final class ReplayReferee implements com.legend.testexec.SqlReplayReferee
     private void execute(String sql) throws SQLException {
         onReferee(recorder.seeds(),
                 VERIFY_SESSION, st -> {
-                    com.legend.exec.StatementOrigin.count(com.legend.exec.StatementOrigin.REFEREE_GOLDEN);
+                    com.legend.exec.StatementOrigin.count(RefereeVerify.REFEREE_GOLDEN);
                     st.execute(sql);
                     return Boolean.TRUE;
                 });
     }
 
-    /** The driver's connection beneath the body's session, for the referee's own JDBC on it ({@code TestSessions}:
-     *  the test side's, D70). A session the test side did not make -- the system database's, a product-owned session
-     *  a body reading the metamodel store is routed to -- is DECLINED, never refereed: the referee has no connection
-     *  to send on (the D70 audit's finding; until D70 the session answered for its connection). */
-    private static Connection connectionOf(com.legend.exec.Sessions.Session session) {
-        try {
-            return com.legend.testbackend.TestSessions.connectionOf(session);
-        } catch (IllegalStateException e) {
+    /** The referee is handed the target our rows were read on, never a session (the one-seam program's build 1,
+     *  2026-12-04, from spike D5: until then the driver's connection beneath the body's session). A side read on the
+     *  graph's system database is DECLINED, never refereed, in the words the session's route used (the D70 audit's
+     *  finding: the system database's session is the product's own). */
+    private static void refusedOnTheSystemDatabase(com.legend.executionplan.ExecutionPlan.Target on) {
+        if (on.database() instanceof com.legend.executionplan.ExecutionPlan.Database.System) {
             throw new RefereeVerify.Unverifiable("referee: the side's session is the product's own (the system"
-                    + " database's route): no connection to send on", e);
+                    + " database's route): no connection to send on", null);
         }
     }
 
     @Override
-    public com.legend.testexec.SqlReplayReferee.RefereeRows rows(String sql) {
+    public com.legend.compat.SqlReplayReferee.RefereeRows rows(String sql) {
         return onReferee(recorder.seeds(),
                 VERIFY_SESSION, st -> {
                     try (java.sql.ResultSet rs = st.executeQuery(sql)) {
@@ -864,7 +752,7 @@ public final class ReplayReferee implements com.legend.testexec.SqlReplayReferee
                             }
                             rows.add(row);
                         }
-                        return new com.legend.testexec.SqlReplayReferee
+                        return new com.legend.compat.SqlReplayReferee
                                 .RefereeRows(labels, types, rows);
                     }
                 });

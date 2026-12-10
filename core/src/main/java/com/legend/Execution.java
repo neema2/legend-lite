@@ -19,13 +19,13 @@ import java.util.Set;
  * planner never touches a database) and the plan run by exec's product run ({@link ProductRun}: the plan alone says
  * where it runs). Each method is one statement: its run call, its planning calls the run's argument (a query's
  * text compiled, then planned), or a call of another of them -- no logic, no state
- * ({@code ArchitectureTest.theDoorsOnlyCompose}, {@code JavaEvalLedgerTest.theDoorsHoldNoLogic}). Its own library ({@code //core:execution}); a test body's door
+ * ({@code SystemArchitectureTest.theDoorsOnlyCompose}, {@code JavaEvalLedgerTest.theDoorsHoldNoLogic}). Its own library ({@code //core:execution}); a test body's door
  * is {@link TestExecution}, its own.
  *
  * <p>EACH CALL IS ONE EXECUTION (a query run; the user's ruling of 2026-11-12, "Do the exec id as part
  * of C"): the door mints its id ({@code java.util.UUID.randomUUID}) and hands it to exec, which binds it to the
  * statements' stamps and tells it to the listener, and makes no value of its own
- * ({@code ArchitectureTest.execMakesNoValueOfItsOwn}). No caller supplies an id.
+ * ({@code SystemArchitectureTest.execMakesNoValueOfItsOwn}). No caller supplies an id.
  */
 public final class Execution {
 
@@ -66,6 +66,17 @@ public final class Execution {
             throws IOException {
         return ProductRun.run(typed.executionPlan(runtimeFqn, features), sessions, planSessions, establish, output,
                 batchRows, java.util.UUID.randomUUID());
+    }
+
+    /** {@link #runOnProjectDatabases(TypedQuery, String, String, Output)} with the run's parameter {@code values},
+     *  bound at run to the plan's declared parameters, each its Pure type's Java value ({@code exec.PlanParameters}):
+     *  lite's own execute route, {@code /api/lite/v1/execution/execute} (the edge program's H7; the orchestrator's Q2
+     *  ruling of 2026-11-17, "bind at RUN"). */
+    public static ExecutionPlan runOnProjectDatabases(TypedQuery typed,
+            @com.legend.base.Nullable String runtimeFqn, @com.legend.base.Nullable String admittedSources,
+            java.util.Map<String, ?> values, Output output) throws IOException {
+        return ProductRun.onProjectDatabases(typed.projectPlan(runtimeFqn), admittedSources, values, output,
+                java.util.UUID.randomUUID());
     }
 
     /** A query run as legend-lite's server runs it (legend-engine's {@code pure/v1/execution/execute}): planned, then

@@ -16,6 +16,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from ._planned import Database, PlannedSql, PlanText, all_from_plan, from_plan, read_plan, send
+from ._raised import declare_sites
 from ._plans import statement_params
 from ._runframe import in_run, runs
 
@@ -23,7 +24,10 @@ from ._runframe import in_run, runs
 # the plan format this host runs: the planner's (PlanJson.VERSION), as the tab's runner's is (plan-runner.ts PLAN_VERSION,
 # held equal by PlanVersionsAgreeTest); a stale one here refuses every fresh plan, which the shared conformance fixture
 # runs (test_engine) -- so the two cannot drift apart unseen
-PLAN_VERSION = 51
+# 59 since 2026-11-20 (stage B's B1): a site's facts, no words; the plan's raises its kinds
+# 61 since 2026-11-25 (B2b S7a): no raise record carries words as data; CONSTRAINT_UNEVALUABLE went
+# 62 since 2026-12-10 (the heavy-failures program's C3): the typed SQL tree's listElements source; the statements as before
+PLAN_VERSION = 62
 
 
 class LoadRefused(ValueError):
@@ -41,6 +45,8 @@ def _load_of(given: PlanText) -> dict[str, Any]:
         said = {'format': plan.get('format'), 'version': plan.get('version')} if isinstance(plan, dict) else {}
         raise LoadRefused(f'not a legend-lite execution plan of version {PLAN_VERSION}: '
                           f"{json.dumps(said, separators=(',', ':'))}")
+    # the raises its statements can send, worded by the plan (_raised.declare_sites; phase D's option (D))
+    declare_sites(plan, 'a plan')
     root = plan.get('root')
     if not isinstance(root, dict) or root.get('_type') != 'load':
         raise LoadRefused('a load\'s plan is a legend-lite plan with a load at its root')
@@ -64,7 +70,9 @@ def run_load(plan: PlanText, execute: Callable[[PlannedSql], Any]) -> None:
         if kind == 'statement':
             execute(from_plan(step['sql']))
         elif kind == 'statements':
-            ref, of = step['ref'], step['of']
+            # the data named by its table, in the words Java's runner says (ErrorKind.LOAD_REFUSED; v60: the plan
+            # carries the table's name, no prose)
+            ref, of = step['ref'], f"the data of the table {step['table']}"
             text = content.get(ref['digest'])
             if text is None:
                 raise LoadRefused(f"the load {root['identity']} reads the content {ref['digest']}, which its plan does not carry")
@@ -127,6 +135,7 @@ def run_write(plan: PlanText, connection: Any) -> None:
         said = {'format': p.get('format'), 'version': p.get('version')} if isinstance(p, dict) else {}
         raise LoadRefused(f'not a legend-lite execution plan of version {PLAN_VERSION}: '
                           f"{json.dumps(said, separators=(',', ':'))}")
+    declare_sites(p, 'a plan')
     if p.get('parameters'):
         raise LoadRefused('a plan that takes parameters is not run here: its program binds none')
     root = p.get('root') or {}

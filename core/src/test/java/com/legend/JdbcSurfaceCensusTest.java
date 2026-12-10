@@ -326,10 +326,10 @@ class JdbcSurfaceCensusTest {
     private static Map<String, Path> walk() {
         Map<String, Path> files = new TreeMap<>();
         for (String root : ROOTS) {
-            if (SourceFiles.under(root).isEmpty()) {
+            if (SourceFiles.underWithMoved(root).isEmpty()) {
                 throw new IllegalStateException("JdbcSurfaceCensusTest root " + root + " is not among its inputs: declare it (Bazel workplan P3-14: a guard's declared source list)");
             }
-            try (Stream<Path> s = SourceFiles.under(root).stream()) {
+            try (Stream<Path> s = SourceFiles.underWithMoved(root).stream()) {
                 s.filter(p -> p.toString().endsWith(".java"))
                         .forEach(p -> files.put(SourceFiles.path(p), p));
             }

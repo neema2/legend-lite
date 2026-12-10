@@ -32,8 +32,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * runner's session seam, on each database its test names (SeamBenchmarkDuckDbTest, SeamBenchmarkH2Test; split by
  * database at main's merge, 2026-10-22, when a test naming a database must be named for it). Measured per path: wall time, the heap's peak, the characters that
  * crossed. A manual target, never a gate: {@code bazel test //core:seam_benchmark --test_output=all}; the
- * small-heap variant ({@code //core:seam_benchmark_small_heap}, 256 MB) runs the streaming paths and the whole text
- * at the same row count to show which of them drains.
+ * small-heap variant ({@code //core:seam_benchmark_small_heap}, 256 MB) runs the streaming paths, the product's paths
+ * ({@link #product}) and the whole text at the same row count to show which of them drains: the streaming and the
+ * product's paths must drain (asserted where the database streams), the whole text is measured, expected not to
+ * (the user, 2026-12-10, heavy failures D2).
  *
  * <p>The paths: (1) typed columns read from the driver by the plan's slot (the typed method of the design's §3,
  * prototyped here); (2) the JSON rows wire (the database writes one object per row, Java decodes it by the plan's
@@ -71,9 +73,10 @@ final class SeamBenchmark {
             new ExecutionPlan.Column("bucket", "Integer", new ExecutionPlan.Multiplicity(0, 1), "INTEGER", null, null));
 
     /** Every path over {@code c}'s view {@code bench} of {@code rows} rows, written in {@code dialect} ({@code upper}:
-     *  whether its unquoted names fold up), {@code csvLine} and {@code agg} its CSV line and its text aggregate. */
-    static void run(String db, Connection c, com.legend.sql.dialect.SqlDialect dialect, boolean upper, long rows,
-            boolean mustDrain, String csvLine, String agg) throws Exception {
+     *  whether its unquoted names fold up), {@code csvLine} and {@code agg} its CSV line and its text aggregate;
+     *  the whole text (path 5) on {@code wholeTextOn}. */
+    static void run(String db, Connection c, TextDatabase wholeTextOn, com.legend.sql.dialect.SqlDialect dialect,
+            boolean upper, long rows, boolean mustDrain, String csvLine, String agg) throws Exception {
         System.out.println("[seam] " + db + " rows=" + rows + " heap=" + (SMALL_HEAP ? "small" : "default")
                 + " maxHeapMB=" + Runtime.getRuntime().maxMemory() / (1024 * 1024));
         // (the JSON rows wire the product wrote, its paths 2 and 3, went with the result boundary program's phase 3,
@@ -86,8 +89,15 @@ final class SeamBenchmark {
             measure(db, "1 typed columns (driver values by slot)", rows, mustDrain, () -> typedColumns(c, plain));
         }
         measure(db, "4 csv line per row by the database", rows, mustDrain, () -> textRows(c, csvRows, false));
-        // the whole text is the path the design retires: whether it drains is the measurement, never the test
-        measure(db, "5 csv whole text in one value", rows, false, () -> wholeText(c, csvWhole, rows));
+        // the whole text is the path the design retires: whether it drains is the measurement, never the test. Where
+        // it runs out of memory H2 shuts its database down (org.h2.command.Command: OUT_OF_MEMORY ->
+        // shutdownImmediately), so on H2 it runs on a database of its own and every later path keeps its own (heavy
+        // failures D2, 2026-12-10, docs/records/heavy-failures-2026-12-10/D2-root-cause.md)
+        // (its connection opened and set up before the path's clock starts: only the query is measured)
+        try (TextDatabase.Opened whole = wholeTextOn.open()) {
+            measure(db, "5 csv whole text in one value", rows, false,
+                    () -> wholeText(whole.connection(), csvWhole, rows));
+        }
     }
 
     /**
@@ -133,8 +143,8 @@ final class SeamBenchmark {
         });
         measure(db, "10 product runner + PureV1Writer (the server's engine-format answer)", rows, mustDrain, () -> {
             CountingWriter w = new CountingWriter();
-            return productDrain(c, plan, com.legend.result.PureV1Writer.relation(w, columns ->
-                    new com.legend.result.PureV1Writer.Envelope("{\"_type\":\"tdsBuilder\"}", "SELECT",
+            return productDrain(c, plan, com.legend.edge.PureV1Writer.relation(w, columns ->
+                    new com.legend.edge.PureV1Writer.Envelope("{\"_type\":\"tdsBuilder\"}", "SELECT",
                             columns.stream().map(ExecutionPlan.Column::name).toList()), java.util.UUID.randomUUID()), w::count);
         });
         measure(db, "9 product runner + ArrowWriter (bytes)", rows, mustDrain, () -> {
@@ -219,8 +229,8 @@ final class SeamBenchmark {
             });
             paths.put("10 + PureV1Writer", crc -> () -> {
                 CountingWriter w = new CountingWriter();
-                return productDrain(c, plan, com.legend.result.PureV1Writer.relation(w, columns ->
-                        new com.legend.result.PureV1Writer.Envelope("{\"_type\":\"tdsBuilder\"}", "SELECT",
+                return productDrain(c, plan, com.legend.edge.PureV1Writer.relation(w, columns ->
+                        new com.legend.edge.PureV1Writer.Envelope("{\"_type\":\"tdsBuilder\"}", "SELECT",
                                 columns.stream().map(ExecutionPlan.Column::name).toList()), java.util.UUID.randomUUID()), crc ? w::count : null);
             });
             paths.put("9 + ArrowWriter", crc -> () -> {
@@ -424,6 +434,52 @@ final class SeamBenchmark {
     static void exec(Connection c, String sql) throws SQLException {
         try (Statement st = c.createStatement()) {
             st.execute(sql);
+        }
+    }
+
+    /** Where the whole text (path 5) runs: the measured connection itself, or a database of its own opened for that
+     *  path alone, before its clock starts, and closed after it (heavy failures D2, 2026-12-10: H2 shuts its database
+     *  down when the path runs out of memory, as it is designed to under the small heap). A setting up or a closing
+     *  that fails fails the test: it is the harness's, never path 5's outcome. */
+    interface TextDatabase {
+        /** The connection path 5 runs on, opened and set up before the path's clock starts. */
+        Opened open() throws Exception;
+
+        /** A connection path 5 runs on, and whether closing it closes the connection (one of its own). */
+        record Opened(Connection connection, boolean owned) implements AutoCloseable {
+            @Override
+            public void close() throws SQLException {
+                if (owned) {
+                    connection.close();
+                }
+            }
+        }
+
+        /** A connection's setting up before path 5 runs on it. */
+        interface SetUp {
+            void on(Connection c) throws Exception;
+        }
+
+        static TextDatabase same(Connection c) {
+            return () -> new Opened(c, false);
+        }
+
+        /** A connection of its own from {@code connect}, set up by {@code setUp}; closed if the setting up throws. */
+        static TextDatabase apart(java.util.concurrent.Callable<Connection> connect, SetUp setUp) {
+            return () -> {
+                Connection own = connect.call();
+                try {
+                    setUp.on(own);
+                    return new Opened(own, true);
+                } catch (Exception | Error e) {
+                    try {
+                        own.close();
+                    } catch (SQLException closing) {
+                        e.addSuppressed(closing);
+                    }
+                    throw e;
+                }
+            };
         }
     }
 

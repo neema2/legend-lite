@@ -148,7 +148,7 @@ public interface Statements {
 
     /** {@code st} counted under {@code mark}: the same statements, the same session. */
     static Statements marked(Statements st, StatementOrigin mark) {
-        if (st.mark() == mark) {
+        if (st.mark().equals(mark)) {
             return st;
         }
         return new Marked(st instanceof Marked m ? m.inner() : st, mark);

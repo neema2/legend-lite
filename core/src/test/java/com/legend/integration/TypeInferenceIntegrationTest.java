@@ -22,6 +22,19 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 public class TypeInferenceIntegrationTest extends AbstractDatabaseTest {
 
+        /** A Decimal's arithmetic, or null where the lane's database holds no exact decimal and refuses it BY NAME (D2a,
+         *  the orchestrator's ruling (c) of 2026-11-17: on such a database the refusal IS the expected outcome, never an
+         *  approximate value) -- the refusal asserted here. */
+        private Lean.Result decimalOrRefused(String query) {
+                try {
+                        return Lean.run(getCompletePureModelWithRuntime(), query, "test::TestRuntime", connection);
+                } catch (com.legend.sql.DialectCapability refused) {
+                        assertTrue(String.valueOf(refused.getMessage()).contains("holds no exact decimal"),
+                                        refused.getMessage());
+                        return null;
+                }
+        }
+
         @BeforeEach
         void setUp() throws SQLException {
                 connection = backend().open();
@@ -154,10 +167,18 @@ public class TypeInferenceIntegrationTest extends AbstractDatabaseTest {
 
         @Test
         void testFloatToStringWithNegativeExponent() throws SQLException {
-                // PCT: 0.000000013421->toString() → '0.000000013421' (fixed-point, not
-                // scientific notation)
-                var result = Lean.run(getCompletePureModelWithRuntime(), "|0.000000013421->toString()", "test::TestRuntime", connection);
-                assertEquals("0.000000013421", result.rows().get(0).get(0).toString());
+                // PCT: 0.000000013421->toString() → '0.000000013421' (fixed-point, not scientific notation) is
+                // legend-pure's print, written in Java at the doors where the print is a last step (the edition
+                // program's step 8, 2026-11-26: edge.PrintedRelations; PctPlanRoutePrintTest runs it). A query planned
+                // in the edge's style writes lite's own text, as the product does (until then legend-engine's
+                // in-query cast, by the edge's SQL pass: '0.000000013421', and '1.3421E-8' on H2)
+                var result = Lean.runAt(getCompletePureModelWithRuntime(), "|0.000000013421->toString()",
+                        "test::TestRuntime", backend(), com.legend.testing.EdgeDoors.PURE);
+                assertEquals("0.0", result.rows().get(0).get(0).toString());
+                // the product's text (register S311): six decimals, trimmed -- below 0.0000005, 0.0 (S311 amended, the
+                // user's ruling of 2026-11-23, "I think we do it as 2.0"; B2a, 2026-11-24)
+                assertEquals("0.0", Lean.run(getCompletePureModelWithRuntime(), "|0.000000013421->toString()",
+                        "test::TestRuntime", connection).rows().get(0).get(0).toString());
         }
 
         @Test
@@ -350,18 +371,18 @@ public class TypeInferenceIntegrationTest extends AbstractDatabaseTest {
 
         @Test
         void testDateFromHourPrecision() throws SQLException {
-                // PCT: date(1973, 11, 13, 23) → %1973-11-13T23 (hour precision, not full
-                // timestamp); legend-pure prints an hour-only date without a zone (DateFormat.append:
-                // +0000 from a minute on; S1.5, 2026-10-29)
+                // PCT: date(1973, 11, 13, 23) → %1973-11-13T23 (hour precision); the product's JSON
+                // writes a time-bearing value as register S312's six digits and Z (W4, 2026-11-16), so it
+                // reads back at microseconds (legend-pure's own form is the edge's)
                 var result = Lean.run(getCompletePureModelWithRuntime(), "|1973->date(11, 13, 23)", "test::TestRuntime", connection);
-                assertEquals("1973-11-13T23", result.rows().get(0).get(0).toString());
+                assertEquals("1973-11-13T23:00:00.000000000", result.rows().get(0).get(0).toString());
         }
 
         @Test
         void testDateFromMinutePrecision() throws SQLException {
                 // PCT: date(1973, 11, 13, 23, 9) → %1973-11-13T23:09 (minute precision)
                 var result = Lean.run(getCompletePureModelWithRuntime(), "|1973->date(11, 13, 23, 9)", "test::TestRuntime", connection);
-                assertEquals("1973-11-13T23:09+0000", result.rows().get(0).get(0).toString());
+                assertEquals("1973-11-13T23:09:00.000000000", result.rows().get(0).get(0).toString());
         }
 
         @Test
@@ -369,7 +390,7 @@ public class TypeInferenceIntegrationTest extends AbstractDatabaseTest {
                 // PCT: date(1973, 11, 13, 23, 9, 11.0) → %1973-11-13T23:09:11.0 (subsecond
                 // precision)
                 var result = Lean.run(getCompletePureModelWithRuntime(), "|1973->date(11, 13, 23, 9, 11.0)", "test::TestRuntime", connection);
-                assertEquals("1973-11-13T23:09:11.0+0000", result.rows().get(0).get(0).toString());
+                assertEquals("1973-11-13T23:09:11.000000000", result.rows().get(0).get(0).toString());
         }
 
         @Test
@@ -735,7 +756,7 @@ public class TypeInferenceIntegrationTest extends AbstractDatabaseTest {
                 // PCT G6 receipt, disagree-9 burn: the nine-digit
                 // decode is a STORE-READ fact, never a computed one)
                 assertEquals(com.legend.values.PureDateLiteral.parse(
-                                "2024-01-31T00:00:00"), value);
+                                "2024-01-31T00:00:00.000000000"), value);
                 // Verify nanosecond precision is preserved (TIMESTAMP_NS)
                 assertInstanceOf(com.legend.values.PureDateLiteral.class, value);
                 assertEquals(0, ((com.legend.values.PureDateLiteral) value).toInstantFloor().getNano(),
@@ -755,7 +776,7 @@ public class TypeInferenceIntegrationTest extends AbstractDatabaseTest {
                 // timeBucket(2, WEEKS) on DateTime should return Monday of that week
                 var result = Lean.run(getCompletePureModelWithRuntime(), "|%2024-01-31T00:32:34+0000->timeBucket(2, meta::pure::functions::date::DurationUnit.WEEKS)", "test::TestRuntime", connection);
                 assertEquals(com.legend.values.PureDateLiteral.parse(
-                                "2024-01-29T00:00:00"),
+                                "2024-01-29T00:00:00.000000000"),
                                 result.rows().get(0).get(0));
         }
 
@@ -842,14 +863,18 @@ public class TypeInferenceIntegrationTest extends AbstractDatabaseTest {
         void testIntToDecimal() throws SQLException {
                 // PCT: |8->meta::pure::functions::math::toDecimal()
                 var result = Lean.run(getCompletePureModelWithRuntime(), "|8->toDecimal()", "test::TestRuntime", connection);
-                assertEquals("Decimal(38,18)", result.columns().get(0).type(), "toDecimal should produce Decimal(38,18) Pure type");
+                assertEquals("Decimal", result.columns().get(0).type(), "toDecimal should produce a Decimal");
+                // the plan's type is the plain path (2026-11-17): a computed decimal's precision is the compiler's, not the plan's
                 assertEquals(8.0, ((Number) result.rows().get(0).get(0)).doubleValue(), 0.001);
         }
 
         @Test
         void testDecimalLiteralTracking() throws SQLException {
                 // Pure Decimal literal 3.0D should be tracked as DECIMAL through IR
-                var result = Lean.run(getCompletePureModelWithRuntime(), "|1.0D + 2.0D + 3.0D", "test::TestRuntime", connection);
+                var result = decimalOrRefused("|1.0D + 2.0D + 3.0D");
+                if (result == null) {
+                        return;
+                }
                 assertTrue(result.columns().get(0).type().startsWith("Decimal"), "Decimal literals should produce Decimal Pure type");
                 assertEquals(6.0, ((Number) result.rows().get(0).get(0)).doubleValue(), 1e-10);
         }
@@ -902,7 +927,8 @@ public class TypeInferenceIntegrationTest extends AbstractDatabaseTest {
         void testParseDecimalWithSuffix() throws SQLException {
                 // PCT: |'3.14159d'->parseDecimal() - d suffix stripped, value parsed
                 var result = Lean.run(getCompletePureModelWithRuntime(), "|'3.14159d'->parseDecimal()", "test::TestRuntime", connection);
-                assertEquals("Decimal(38,18)", result.columns().get(0).type(), "parseDecimal should produce Decimal(38,18) Pure type");
+                assertEquals("Decimal", result.columns().get(0).type(), "parseDecimal should produce a Decimal");
+                // the plan's type is the plain path (2026-11-17): a computed decimal's precision is the compiler's, not the plan's
                 // DuckDB DECIMAL(18,3) truncates to 3.142 - known limitation
             assertInstanceOf(BigDecimal.class, result.rows().get(0).get(0));
         }
@@ -911,7 +937,8 @@ public class TypeInferenceIntegrationTest extends AbstractDatabaseTest {
         void testParseDecimalSimple() throws SQLException {
                 // PCT: |'3.14'->parseDecimal() - no suffix
                 var result = Lean.run(getCompletePureModelWithRuntime(), "|'3.14'->parseDecimal()", "test::TestRuntime", connection);
-                assertEquals("Decimal(38,18)", result.columns().get(0).type(), "parseDecimal should produce Decimal(38,18) Pure type");
+                assertEquals("Decimal", result.columns().get(0).type(), "parseDecimal should produce a Decimal");
+                // the plan's type is the plain path (2026-11-17): a computed decimal's precision is the compiler's, not the plan's
                 assertEquals(3.14, ((Number) result.rows().get(0).get(0)).doubleValue(), 0.01);
         }
 
@@ -946,15 +973,41 @@ public class TypeInferenceIntegrationTest extends AbstractDatabaseTest {
 
         @Test
         void testMinNumbers() throws SQLException {
-                // PCT: |2->meta::pure::functions::math::min(1.23D)
-                var result = Lean.run(getCompletePureModelWithRuntime(), "|2->min(1.23D)", "test::TestRuntime", connection);
-                assertEquals(1.23, ((Number) result.rows().get(0).get(0)).doubleValue(), 1e-10);
+                // PCT: |2->meta::pure::functions::math::min(1.23D) => 1.23D -- an Integer ordered against a Decimal: two
+                // exact numbers, ordered by their value (the user's ruling of 2026-11-27; refused from B3 step 5,
+                // 2026-11-24, until then)
+                try {
+                        var result = Lean.run(getCompletePureModelWithRuntime(), "|2->min(1.23D)", "test::TestRuntime",
+                                        connection);
+                        assertEquals(0, new java.math.BigDecimal("1.23").compareTo(
+                                        new java.math.BigDecimal(result.rows().get(0).get(0).toString())),
+                                        result.rows().toString());
+                } catch (com.legend.sql.DialectCapability refused) {
+                        // the smaller of an Integer and a Decimal is one of two types, picked by a list position: a
+                        // database lite writes no list on (H2) or that holds no exact decimal (SQLite) refuses by
+                        // name, never answers approximately (found by the stack's full run, 2026-11-27; the list
+                        // forms are the database follow-up's)
+                        // only there: a database that should answer must answer (the outside audit of 2026-11-27)
+                        String lane = com.legend.testing.LaneFloor.backend().name();
+                        assertTrue(lane.equals("h2") && String.valueOf(refused.getMessage()).contains(
+                                        "without a list encoding") || lane.equals("sqlite") && String.valueOf(
+                                        refused.getMessage()).contains("holds no exact decimal"),
+                                        lane + ": " + refused.getMessage());
+                }
+                // an exact number against a Float is still refused
+                com.legend.error.ModelException refused = org.junit.jupiter.api.Assertions.assertThrows(
+                        com.legend.error.ModelException.class, () -> Lean.run(getCompletePureModelWithRuntime(),
+                                "|2->min(1.23)", "test::TestRuntime", connection));
+                assertTrue(refused.getMessage().startsWith("min compares Integer with Float"), refused.getMessage());
         }
 
         @Test
         void testDecimalTimes() throws SQLException {
                 // PCT: |19.905D * 17774D => 353791.470D
-                var result = Lean.run(getCompletePureModelWithRuntime(), "|19.905D * 17774D", "test::TestRuntime", connection);
+                var result = decimalOrRefused("|19.905D * 17774D");
+                if (result == null) {
+                        return;
+                }
                 assertTrue(result.columns().get(0).type().startsWith("Decimal"), "Decimal multiplication should produce Decimal Pure type");
                 assertEquals(353791.47, ((Number) result.rows().get(0).get(0)).doubleValue(), 0.01);
         }
@@ -1084,16 +1137,13 @@ public class TypeInferenceIntegrationTest extends AbstractDatabaseTest {
         void testIndexOfOneElement() throws SQLException {
                 // CORRECTED (stamp C1): ['a'] is String[1] — resolution
                 // picks string::indexOf over collection::indexOf<T[*]>
-                // (concrete beats generic; real pure resolves the same),
-                // and the platform's string indexOf follows the ENGINE's
-                // 1-based locate() convention (the ledgered relational
-                // divergence from pure's 0-based interpreted answer —
-                // "expected: 4 actual: 5" in the reference DuckDB PCT
-                // adapter). The old 0 expectation rode the ArrayLit shape
-                // sniff: the SAME resolved function answered 0 for ['a']
-                // and 1 for 'a'. One callee, one convention: 1.
+                // (concrete beats generic; real pure resolves the same).
+                // One callee, one convention. Re-pinned by A3 of the compatibility program, piece 2, 2026-11-19 (the user's word: "approved: push both A3 branches and make piece 2's moves"):
+                // string indexOf is Pure's, 0-based (S134), so 0, as PCT's
+                // indexof::testIndexOfOneElement expects; legend-engine's
+                // 1-based locate() is the compatibility edge's.
                 var result = Lean.run(getCompletePureModelWithRuntime(), "|['a']->indexOf('a')", "test::TestRuntime", connection);
-                assertEquals(1, ((Number) result.rows().get(0).get(0)).intValue());
+                assertEquals(0, ((Number) result.rows().get(0).get(0)).intValue());
         }
 
         // --- PCT: DateTime toString format ---
@@ -1101,8 +1151,14 @@ public class TypeInferenceIntegrationTest extends AbstractDatabaseTest {
         void testDateTimeToString() throws SQLException {
                 // PCT: |%2014-01-01T00:00:00.000+0000->toString() =>
                 // '2014-01-01T00:00:00.000+0000'
-                var result = Lean.run(getCompletePureModelWithRuntime(), "|%2014-01-01T00:00:00.000+0000->toString()", "test::TestRuntime", connection);
+                // legend-pure's text, at the written precision: the compatibility edge's since D1.2 (2026-11-15)
+                var result = Lean.runAt(getCompletePureModelWithRuntime(), "|%2014-01-01T00:00:00.000+0000->toString()",
+                        "test::TestRuntime", backend(), com.legend.testing.EdgeDoors.PURE);
                 assertEquals("2014-01-01T00:00:00.000+0000", result.rows().get(0).get(0));
+                // the product's text (the user's ruling of 2026-11-10): ISO 8601 in UTC, six fraction digits and Z
+                assertEquals("2014-01-01T00:00:00.000000000Z", Lean.run(getCompletePureModelWithRuntime(),
+                        "|%2014-01-01T00:00:00.000+0000->toString()", "test::TestRuntime", connection)
+                        .rows().get(0).get(0));
         }
 
         @Test
@@ -1530,33 +1586,30 @@ public class TypeInferenceIntegrationTest extends AbstractDatabaseTest {
         // ==================== String indexOf / substring / joinStrings / sort tests
         // ====================
 
-        // Relational indexOf is ONE-based: every engine dialect emits its
-        // position function verbatim (h2Extension2_1_214.pure LOCATE,
-        // duckdbExtension.pure instr — no -1), and the engine's own DuckDB
-        // PCT ledgers pure's 0-based indexOf::testSimple as an EXPECTED
-        // failure ("expected: 4 actual: 5"). These pins hold the engine
-        // semantics, not pure's (C1.5c).
+        // indexOf and substring are PURE's: 0-based, -1 on a miss, end-exclusive
+        // (S130, S134). Re-pinned by A3 of the compatibility program, piece 2, 2026-11-19 (the user's word: "approved: push both A3 branches and make piece 2's moves"); they
+        // held legend-engine's 1-based relational emission since C1.5c, which is
+        // the compatibility edge's meaning now.
 
         @Test
         void testStringIndexOf() throws SQLException {
-                // engine relational: |'c'->indexOf('c') = 1 (1-based LOCATE)
+                // Pure: |'c'->indexOf('c') = 0
                 var result = Lean.run(getCompletePureModelWithRuntime(), "|'c'->meta::pure::functions::string::indexOf('c')", "test::TestRuntime", connection);
-                assertScalarInteger(result, 1);
+                assertScalarInteger(result, 0);
         }
 
         @Test
         void testStringIndexOfSimple() throws SQLException {
-                // engine relational: indexOf('quick') = 5 (1-based; pure's
-                // 0-based 4 is the ledgered PCT divergence)
+                // Pure: indexOf('quick') = 4 (PCT's indexOf::testSimple)
                 var result = Lean.run(getCompletePureModelWithRuntime(), "|'the quick brown fox jumps over the lazy dog'->meta::pure::functions::string::indexOf('quick')", "test::TestRuntime", connection);
-                assertScalarInteger(result, 5);
+                assertScalarInteger(result, 4);
         }
 
         @Test
         void testStringIndexOfFromIndex() throws SQLException {
-                // engine relational: |'the the'->indexOf('h', 0) = 2 (1-based)
+                // Pure: |'the the'->indexOf('h', 0) = 1 (Java's String.indexOf)
                 var result = Lean.run(getCompletePureModelWithRuntime(), "|'the the'->meta::pure::functions::string::indexOf('h', 0)", "test::TestRuntime", connection);
-                assertScalarInteger(result, 2);
+                assertScalarInteger(result, 1);
         }
 
         @Test
@@ -1568,13 +1621,13 @@ public class TypeInferenceIntegrationTest extends AbstractDatabaseTest {
 
         @Test
         void testSubstringStart() throws SQLException {
-                // RELATIONAL substring is a VERBATIM SQL passthrough
-                // (1-based start; engine corpus goldens, e.g.
-                // testFilterUsingParseIntegerFunction) — diverging from
-                // platform pure's 0-based PCT semantics BY THE ENGINE'S
-                // OWN DESIGN. substr(s, 1) is the identity.
+                // Pure's substring: 0-based start (S130), so substring(s, 1)
+                // drops the first character. Re-pinned by A3 piece 2,
+                // 2026-11-19 (see the note above testStringIndexOf); it held
+                // legend-engine's verbatim 1-based SQL substring, where
+                // substring(s, 1) is the identity (the compatibility edge's).
                 var result = Lean.run(getCompletePureModelWithRuntime(), "|'the quick brown fox jumps over the lazy dog'->meta::pure::functions::string::substring(1)", "test::TestRuntime", connection);
-                assertEquals("the quick brown fox jumps over the lazy dog", result.rows().get(0).get(0));
+                assertEquals("he quick brown fox jumps over the lazy dog", result.rows().get(0).get(0));
         }
 
         @Test
@@ -1652,10 +1705,11 @@ public class TypeInferenceIntegrationTest extends AbstractDatabaseTest {
 
         @Test
         void testContainsStructVsPrimitiveReturnsFalse() throws SQLException {
-                // [^Firm(legalName='f1'), ^Firm(legalName='f2')]->contains(3) = false (type
-                // mismatch)
-                var result = Lean.run(getCompletePureModelWithRuntime(), "|[^meta::pure::functions::collection::tests::model::CO_Firm(legalName='f1'), ^meta::pure::functions::collection::tests::model::CO_Firm(legalName='f2')]->meta::pure::functions::collection::contains(3)", "test::TestRuntime", connection);
-                assertEquals(false, result.rows().get(0).get(0));
+                // [^Firm(legalName='f1'), ^Firm(legalName='f2')]->contains(3): a Firm list against an Integer -- refused by the
+                // one equality's rule (B3 step 5; legend-pure's answer, false, is its door's: edge.PureComparisons)
+                com.legend.error.ModelException refused = org.junit.jupiter.api.Assertions.assertThrows(
+                        com.legend.error.ModelException.class, () -> Lean.run(getCompletePureModelWithRuntime(), "|[^meta::pure::functions::collection::tests::model::CO_Firm(legalName='f1'), ^meta::pure::functions::collection::tests::model::CO_Firm(legalName='f2')]->meta::pure::functions::collection::contains(3)", "test::TestRuntime", connection));
+                assertTrue(refused.getMessage().startsWith("contains compares"), refused.getMessage());
         }
 
         @Test
@@ -2008,11 +2062,12 @@ public class TypeInferenceIntegrationTest extends AbstractDatabaseTest {
 
         @Test
         void testSortWithKeyFunction() throws SQLException {
-                // RELATIONAL substring passthrough (see testSubstringStart):
-                // substr(s, 1, 2) keys — Doe->'Do', Smith->'Sm',
-                // Branche->'Br' → Br<Do<Sm → [Branche, Doe, Smith]
+                // Pure's substring (see testSubstringStart; re-pinned by A3
+                // piece 2, 2026-11-19): substring(s, 1, 2) keys — Doe->'o',
+                // Smith->'m', Branche->'r' → m<o<r → [Smith, Doe, Branche],
+                // PCT's sort::testSimpleSortWithKey answer (sort.pure:108)
                 var result = Lean.run(getCompletePureModelWithRuntime(), "|['Doe', 'Smith', 'Branche']->meta::pure::functions::collection::sort({s: String[1]|$s->meta::pure::functions::string::substring(1, 2)}, {x: String[1], y: String[1]|$x->meta::pure::functions::lang::compare($y)})", "test::TestRuntime", connection);
-                assertEquals(List.of("Branche", "Doe", "Smith"), result.values());
+                assertEquals(List.of("Smith", "Doe", "Branche"), result.values());
         }
 
         @Test
@@ -2212,7 +2267,10 @@ public class TypeInferenceIntegrationTest extends AbstractDatabaseTest {
                 // PCT test: testDecimalTimes - 19.905D * 17774D should produce 353791.470D
                 // (scale 3)
                 // not 353791.4700D (scale 4) from spurious .0 on integer-valued decimals
-                var result = Lean.run(getCompletePureModelWithRuntime(), "|19.905D * 17774D", "test::TestRuntime", connection);
+                var result = decimalOrRefused("|19.905D * 17774D");
+                if (result == null) {
+                        return;
+                }
                 Object value = result.rows().get(0).get(0);
                 assertNotNull(value);
                 // Should be 353791.470 with scale 3, not 353791.4700 with scale 4
@@ -2234,7 +2292,10 @@ public class TypeInferenceIntegrationTest extends AbstractDatabaseTest {
         void testDivideWithScale() throws SQLException {
                 // PCT test: testDecimalDivide - divide(3.1415D, 0.1D, 2) should give 31.42
                 // Pure's divide(a, b, scale) divides and rounds to scale decimal places
-                var result = Lean.run(getCompletePureModelWithRuntime(), "|meta::pure::functions::math::divide(3.1415D, 0.1D, 2)", "test::TestRuntime", connection);
+                var result = decimalOrRefused("|meta::pure::functions::math::divide(3.1415D, 0.1D, 2)");
+                if (result == null) {
+                        return;
+                }
                 Object value = result.rows().get(0).get(0);
                 assertNotNull(value);
                 assertEquals(0, new java.math.BigDecimal("31.42")
@@ -2681,7 +2742,10 @@ public class TypeInferenceIntegrationTest extends AbstractDatabaseTest {
         void testDecimalLiteralWithExplicitScale() throws SQLException {
                 // Regression guard: 1.0D must preserve scale 1 and return DECIMAL, not INTEGER
                 // (stripTrailingZeros approach would strip to "1" → DuckDB returns INTEGER)
-                var result = Lean.run(getCompletePureModelWithRuntime(), "|1.0D + 0.0D", "test::TestRuntime", connection);
+                var result = decimalOrRefused("|1.0D + 0.0D");
+                if (result == null) {
+                        return;
+                }
                 Object value = result.rows().get(0).get(0);
                 assertNotNull(value);
                 assertInstanceOf(java.math.BigDecimal.class, value, "1.0D should return BigDecimal, not Integer");
@@ -2690,7 +2754,10 @@ public class TypeInferenceIntegrationTest extends AbstractDatabaseTest {
         @Test
         void testIntegerValuedDecimalPreservesType() throws SQLException {
                 // Regression guard: 17774D (no decimal point in source) must stay DECIMAL type
-                var result = Lean.run(getCompletePureModelWithRuntime(), "|17774D + 0.0D", "test::TestRuntime", connection);
+                var result = decimalOrRefused("|17774D + 0.0D");
+                if (result == null) {
+                        return;
+                }
                 Object value = result.rows().get(0).get(0);
                 assertNotNull(value);
                 assertInstanceOf(java.math.BigDecimal.class, value, "17774D should return BigDecimal, not Integer");
@@ -2701,7 +2768,10 @@ public class TypeInferenceIntegrationTest extends AbstractDatabaseTest {
         void testMixedDecimalIntegerArithmetic() throws SQLException {
                 // Regression guard: mixing decimals with integers should produce correct scale
                 // |19.905D * 17774 should give scale 3 (from 19.905)
-                var result = Lean.run(getCompletePureModelWithRuntime(), "|19.905D * 17774", "test::TestRuntime", connection);
+                var result = decimalOrRefused("|19.905D * 17774");
+                if (result == null) {
+                        return;
+                }
                 Object value = result.rows().get(0).get(0);
                 assertNotNull(value);
                 assertEquals(new java.math.BigDecimal("353791.470"), value);

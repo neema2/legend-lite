@@ -164,22 +164,21 @@ class TsIslandTest {
             }
             ps.executeBatch();
         }
-        // AAA's ticks: two moments each day, 10:00 and 15:00, at its close less 1 and its close
-        String ticks = backend.dialect().storedName(tables.get(2).name(), tables.get(2).quoted());
-        try (java.sql.PreparedStatement ps = c.prepareStatement("INSERT INTO " + ticks + " VALUES (?, ?, ?)")) {
-            for (int i = 0; i < AAA.length; i++) {
-                for (int hour : new int[] {10, 15}) {
-                    ps.setString(1, "AAA");
-                    if (!javaTime) {
-                        ps.setTimestamp(2, java.sql.Timestamp.valueOf(FIRST.plusDays(i).atTime(hour, 0)));
-                    } else {
-                        ps.setObject(2, FIRST.plusDays(i).atTime(hour, 0));
-                    }
-                    ps.setDouble(3, hour == 10 ? AAA[i] - 1 : AAA[i]);
-                    ps.addBatch();
-                }
+        // AAA's ticks: two moments each day, 10:00 and 15:00, at its close less 1 and its close. Written as the
+        // dialect writes a date-time literal, never bound: a driver's own text for a bound date-time is not every
+        // database's (one stores '2024-01-02T10:00', which its column's ISO check refuses -- the setup-SQL build's
+        // part 4, kept by the orchestrator's ruling of 2026-12-06)
+        List<List<com.legend.sql.SqlExpr>> ticks = new java.util.ArrayList<>();
+        for (int i = 0; i < AAA.length; i++) {
+            for (int hour : new int[] {10, 15}) {
+                ticks.add(List.of(new com.legend.sql.SqlExpr.StringLit("AAA"), new com.legend.sql.SqlExpr.TimestampLit(
+                        FIRST.plusDays(i).atTime(hour, 0).format(java.time.format.DateTimeFormatter.ISO_LOCAL_DATE_TIME)),
+                        new com.legend.sql.SqlExpr.FloatLit(hour == 10 ? AAA[i] - 1 : AAA[i])));
             }
-            ps.executeBatch();
+        }
+        try (java.sql.Statement s = c.createStatement()) {
+            s.execute(backend.dialect().render(new com.legend.sql.SqlDml.InsertValues(null, tables.get(2).name(),
+                    new com.legend.sql.NameQuoting(false, tables.get(2).quoted()), List.of(), java.util.Set.of(), ticks)));
         }
         // a cross-section (SECTION_ROWS): four instruments, a date of one, a close missing
         String section = backend.dialect().storedName(tables.get(3).name(), tables.get(3).quoted());
@@ -2667,8 +2666,8 @@ class TsIslandTest {
                 + " x|$x.instrument.ticker, day: x|$x.day, px: x|$x.close])->extend(~[line: x|$x.sym->toOne() + '-x',"
                 + " scaled: x|$x.px->toOne() * (3 / 2), sign: x|if($x.px > 100.5, |1.0, |-1.0)])->extend(~[twice: x|"
                 + "$x.scaled->toOne() * 2, gap: x|if($x.px < 99.0, |[], |$x.px->toOne() - 99.0)])->filter(x|$x.scaled"
-                + " > 150); #TS{SELECT avg(twice, 3) AS m, sign AS s, gap AS g FROM $q ON day BY line}#;");
-        com.legend.protocol.ts.TsShow.Types types = com.legend.server.PureV1Api.tsTypes(model);
+                + " > 150.0); #TS{SELECT avg(twice, 3) AS m, sign AS s, gap AS g FROM $q ON day BY line}#;");
+        com.legend.protocol.ts.TsShow.Types types = com.legend.server.LiteV1Api.tsTypes(model);
         Map<String, String> statements = new LinkedHashMap<>();
         for (Map.Entry<String, String> q : queries.entrySet()) {
             com.legend.protocol.ts.TsShow.Shown shown = com.legend.protocol.ts.TsShow.of(lambdaOf(q.getValue()), types,
@@ -2692,7 +2691,7 @@ class TsIslandTest {
                 + " close * (CAST(3 AS DOUBLE PRECISION) / 2) AS scaled, CASE WHEN close > 100.5 THEN CAST(1.0 AS"
                 + " DOUBLE PRECISION) ELSE -CAST(1.0 AS DOUBLE PRECISION) END AS sign, close * (CAST(3 AS DOUBLE"
                 + " PRECISION) / 2) * 2 AS twice, CASE WHEN close < 99.0 THEN NULL ELSE close - CAST(99.0 AS DOUBLE"
-                + " PRECISION) END AS gap FROM ts::Quote WHERE close * (CAST(3 AS DOUBLE PRECISION) / 2) > 150) SELECT"
+                + " PRECISION) END AS gap FROM ts::Quote WHERE close * (CAST(3 AS DOUBLE PRECISION) / 2) > 150.0) SELECT"
                 + " avg(twice, 3) AS m, sign AS s, gap AS g FROM q ON day BY line",
                 statements.get("a class's calculated columns, filtered by one"), "each over the paths it reads");
         // what the flat form does not say yet is refused by name, never approximated: a window's column, a function

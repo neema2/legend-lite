@@ -83,6 +83,10 @@ public final class ProgramFrames {
      *  spelling): a statement that reads one free -- a frame's eager run, its CTE, a reader -- binds it (the M3 audit's
      *  B6; the walk's environment shared them across the body). */
     private final Map<String, TypedSpec> consumed = new LinkedHashMap<>();
+    // (testBody, whether the program was a test body, its code around its frames placed outside any store query:
+    // deleted by piece 2(b), 2026-12-06 -- every program's statements are placed by one rule read from their shape,
+    // the frames' boundary marked in the typed tree, TypedFrom.executeRows)
+
     ProgramFrames() {
     }
 

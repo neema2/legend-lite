@@ -22,7 +22,8 @@ final class NoRule {
     }
 
     static RuntimeException explain(TypedNativeCall call, ImplementationTable implementations) {
-        String fqn = call.callee().qualifiedName();
+        // (a compatibility door's function is named as the function it stands for: no query can write its own name)
+        String fqn = com.legend.builtin.Comparisons.name(call.callee().qualifiedName());
         Implementation row = call.callee().definition() == null ? null
                 : implementations.rowOf(call.callee().definition());
         return switch (row) {

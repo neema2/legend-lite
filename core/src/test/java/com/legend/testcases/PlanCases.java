@@ -21,7 +21,7 @@ public final class PlanCases {
     }
 
     /** A query with parameters, and the same query with each parameter a {@code let} of its value -- how the server
-     *  binds a request's values today ({@code PureV1Api.boundParameters}) -- with the values as the runner takes them:
+     *  binds a request's values today ({@code edge.ExecuteInputs.boundParameters}) -- with the values as the runner takes them:
      *  each its Pure type's Java value ({@code exec.PlanParameters}), a list a List. */
     public record Parameterised(String parameters, String lets, String body, java.util.Map<String, Object> values) {
 
@@ -149,7 +149,8 @@ public final class PlanCases {
                 new OptionalCase("x: Integer[0..1]", t + "->filter(r|$r.ID != $x)->select(~[ID])"
                         + "->sort(~ID->ascending())", "let x = 1;", 1L),
                 // a value-typed one: its absence a null of its absent kind (on H2, a cast to that kind's type)
-                new OptionalCase("x: Float[0..1]", t + "->filter(r|$r.ID != $x)->select(~[ID])"
+                // (the Integer column read as a Float: a Float compared with a Float, B3 step 5's one equality)
+                new OptionalCase("x: Float[0..1]", t + "->filter(r|$r.ID->toFloat() != $x)->select(~[ID])"
                         + "->sort(~ID->ascending())", "let x = 2.0;", 2.0d));
     }
 
@@ -231,7 +232,10 @@ public final class PlanCases {
 
         /** This form's writer of an answer of {@code shape} onto {@code out} (a plan streamed by the runner directly). */
         public com.legend.result.ResultSink writer(java.io.Writer out, ExecutionPlan.TdsResult.Shape shape) {
-            return output(out).writerFor(shape);
+            return switch (this) {
+                case CSV -> new com.legend.result.CsvWriter(out, shape);
+                case JSON -> new com.legend.result.JsonRowsWriter(out, shape);
+            };
         }
 
         /** This form onto {@code out}, as data: the result library makes its writer from the plan. */
@@ -247,7 +251,7 @@ public final class PlanCases {
      *  its cells comma-joined in Pure's print forms ({@code result.CellText.pure}: the writers' one rule), a null
      *  {@code null}: the value text a judge of a value compares. */
     public static String pureText(ExecutionPlan plan, Connection c) throws java.io.IOException {
-        com.legend.exec.PlanRunner.Rows rows = com.legend.exec.PlanRunner.rows(plan, java.util.Map.of(),
+        com.legend.testing.PlanRows rows = com.legend.testing.PlanRows.of(plan, java.util.Map.of(),
                 com.legend.exec.PlanSessions.acquired(com.legend.testbackend.TestSessions.over(c), plan.answerSql().target()), java.util.UUID.randomUUID());
         StringBuilder out = new StringBuilder();
         for (List<Object> row : rows.rows()) {

@@ -44,15 +44,13 @@ public final class CsvSeed {
     /** One step of a seed, in order: a statement its author wrote ({@link Sql}), a statement the platform writes
      *  ({@link Schema}: a table's or schema's DDL; {@link Clear}: an undeclared table emptied), or a table's rows
      *  ({@link Rows}: inserts of the dialect's typed literals, a content blob in a plan). */
-    public sealed interface Step permits Step.Sql, Step.Schema, Step.Clear, Step.Rows {
+    public sealed interface Step permits Step.Sql, Step.Schema, Step.Clear, Step.Rows, Step.Values {
         /** A statement: written for the database {@code writtenFor} (its connection's declared type, by name;
-         *  decision D2), or by the session's own dialect ({@code writtenFor} null). */
+         *  decision D2), or by the session's own dialect ({@code writtenFor} null). Sent as written (Phase 6's B4 (ii));
+         *  a test's setup text written for another database than its plan runs on is read into the tree by the test
+         *  planner before it is planned ({@link Schema}, {@link Clear}, {@link Values}; the setup-SQL build,
+         *  2026-12-05). */
         record Sql(String text, @com.legend.base.Nullable String writtenFor) implements Step {
-
-            /** The statement as the session runs it: the engine's H2 text translated, any other as written. */
-            public String runOn(com.legend.sql.dialect.SqlDialect dialect) {
-                return dialect.raw(text, writtenFor);
-            }
         }
 
         /** DDL the platform writes from the store's declaration: spelled by each database's own dialect. */
@@ -66,54 +64,25 @@ public final class CsvSeed {
         record Rows(RowLoad load) implements Step {
         }
 
+        /** An INSERT of literal rows an author wrote for another database, read into the tree by the test planner
+         *  (the setup-SQL build, 2026-12-05): spelled by each database's own dialect. */
+        record Values(com.legend.sql.SqlDml.InsertValues insert) implements Step {
+        }
+
         /** The step as SQL statements, written by {@code dialect}: an author's statement as written. */
         default List<String> texts(com.legend.sql.dialect.SqlDialect dialect) {
             return switch (this) {
                 case Sql q -> List.of(q.text());
                 case Schema d -> List.of(dialect.render(d.ddl()));
                 case Clear c -> List.of(dialect.render(c.clear()));
+                case Values v -> List.of(dialect.render(v.insert()));
                 case Rows r -> r.load().statements(dialect);
             };
         }
     }
 
-    /** A seed as the plan runs it ({@code steps}), beside THE REFEREE'S COPY ({@code referee}): the same load written
-     *  in the replay referee's own dialect, one step for each of the plan's (docs/DATA_DELIVERY_DESIGN_2026_11_10.md
-     *  §1.1, A2: "the planner renders the same rows a second time in H2's dialect and carries that copy as the edge's
-     *  data"; B2b, 2026-11-11: a load, its rows a content blob by digest, as the plan's are -- until then a list of
-     *  texts) -- the platform's DDL and the rows' inserts the referee's, an author's statement as its author wrote it. */
-    public record Planned(LoadSteps steps, java.util.function.Supplier<LoadSteps> referee) {
-        public Planned {
-            java.util.Objects.requireNonNull(referee, "referee");
-        }
-
-        /** The referee's copy, written when an edge first asks for it, once (the A checkpoint's tenets audit, 8,
-         *  2026-11-10: demand-driven, as {@code EffectPlanner}'s copy of a file's load is; until then every test plan
-         *  wrote every seed's copy in H2's dialect whether or not a judgment could reach the referee). */
-        public LoadSteps refereeLoad() {
-            return referee.get();
-        }
-    }
-
-    /** {@code make}'s value, made on its first {@link #get} and kept. */
-    private static final class Once implements java.util.function.Supplier<LoadSteps> {
-        private final java.util.function.Supplier<LoadSteps> make;
-        private volatile @com.legend.base.Nullable LoadSteps made;
-
-        Once(java.util.function.Supplier<LoadSteps> make) {
-            this.make = make;
-        }
-
-        @Override
-        public synchronized LoadSteps get() {
-            LoadSteps m = made;
-            if (m == null) {
-                m = make.get();
-                made = m;
-            }
-            return m;
-        }
-    }
+    // (THE SQL-TEXT REPLAY'S COPY of a seed, Planned and its once-made supplier: the test runner's since step 9's S7, 2026-11-30 --
+    // testplan.RefereeCopy, made from the steps and their plan this class hands it)
 
     /**
      * {@code steps} as a plan's load steps, final for {@code dialect}'s database: each statement of a SQL step
@@ -127,47 +96,20 @@ public final class CsvSeed {
         for (Step step : steps) {
             switch (step) {
                 case Step.Sql blob -> {
+                    // as written (Phase 6's B4 (ii)): the test planner reads a foreign text into the tree first
                     for (String statement : com.legend.sql.RawSql.splitStatements(blob.text())) {
-                        out.statement(new Step.Sql(statement, blob.writtenFor()).runOn(dialect));
+                        out.statement(statement);
                     }
                 }
                 case Step.Schema d -> out.statement(dialect.render(d.ddl()));
                 case Step.Clear c -> out.statement(dialect.render(c.clear()));
+                case Step.Values v -> out.statement(dialect.render(v.insert()));
                 case Step.Rows rows -> out.add(LoadSteps.rows(rows.load(), dialect));
             }
         }
         return out.build();
     }
 
-    /** {@link #planned}, with the referee's copy of every step written by {@code referee} (the replay referee's
-     *  dialect, its caller's to name: this library reaches no database's registry): ONE step of the copy per load step,
-     *  in the steps' order, as the edge records the copy's steps by the places of the plan's that ran
-     *  ({@code CompatEdge.seeded}) -- a table's rows one blob of the referee's inserts, however many it holds. */
-    public static Planned planned(List<Step> steps, com.legend.sql.dialect.SqlDialect dialect,
-            com.legend.sql.dialect.SqlDialect referee) {
-        LoadSteps planned = planned(steps, dialect);
-        List<Step> kept = List.copyOf(steps);
-        return new Planned(planned, new Once(() -> {
-            LoadSteps.Builder copy = new LoadSteps.Builder();
-            for (Step step : kept) {
-                switch (step) {
-                    // an author's statements as written: the referee runs the engine's H2 text
-                    case Step.Sql blob -> com.legend.sql.RawSql.splitStatements(blob.text()).forEach(copy::statement);
-                    case Step.Rows rows -> copy.add(LoadSteps.blob(rows.load().refereeStatements(referee),
-                            "the data of the table " + rows.load().where()));
-                    case Step.Schema d -> step.texts(referee).forEach(copy::statement);
-                    case Step.Clear c -> step.texts(referee).forEach(copy::statement);
-                }
-            }
-            LoadSteps built = copy.build();
-            if (planned.steps().size() != built.steps().size()) {
-                throw new IllegalStateException("a seed's " + planned.steps().size() + " step(s) and its referee's "
-                        + built.steps().size() + " step(s): the edge records the copy's steps by the places of the"
-                        + " plan's that ran");
-            }
-            return built;
-        }));
-    }
 
     /** The seed as {@link Step}s &mdash; {@link #sqls}' statements, the rows
      *  still rows. */
@@ -286,12 +228,12 @@ public final class CsvSeed {
         String dbNames = String.join(", ", dbFqns);
         if (!defaultSchema && dbFqns.stream().noneMatch(db -> schemaDeclared(ctx, db, schema,
                 new java.util.HashSet<>()))) {
-            throw new com.legend.error.AssertFailed("There should be exactly 1 schema with name " + schema
-                    + " found in the provided runtime database(s) [" + dbNames + "] at the given connection.");
+            throw new com.legend.error.AssertFailed(com.legend.error.AssertKind.CSV_SCHEMA_NOT_FOUND.record(
+                    java.util.Map.of("schema", schema, "databases", dbNames)));
         }
         if (!tableDeclared) {
-            throw new com.legend.error.AssertFailed("Table \"" + table + "\" not found in Schema \"" + schema
-                    + "\" in Database(s) " + dbNames);
+            throw new com.legend.error.AssertFailed(com.legend.error.AssertKind.CSV_TABLE_NOT_FOUND.record(
+                    java.util.Map.of("table", table, "schema", schema, "databases", dbNames)));
         }
     }
 
@@ -562,8 +504,8 @@ public final class CsvSeed {
                 }
             }
             if (found == null) {
-                throw new com.legend.error.AssertFailed("Column \"" + c + "\" not found in Table \"" + table
-                        + "\" in Database(s) " + dbFqn);
+                throw new com.legend.error.AssertFailed(com.legend.error.AssertKind.CSV_COLUMN_NOT_FOUND.record(
+                        java.util.Map.of("column", c, "table", table, "database", dbFqn)));
             }
             out.add(found);
         }

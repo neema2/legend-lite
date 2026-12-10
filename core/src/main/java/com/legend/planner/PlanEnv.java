@@ -7,7 +7,6 @@ import com.legend.base.Nullable;
 import com.legend.compiler.element.ModelContext;
 import com.legend.compiler.spec.typed.ExecutionContext;
 import com.legend.compiler.spec.typed.TypedSpec;
-import com.legend.compiler.spec.typed.TypedTestDataGen;
 import com.legend.lowering.ObjectSites;
 import com.legend.platform.Feature;
 import com.legend.protocol.spec.ValueSpecification;
@@ -18,7 +17,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import java.util.function.Function;
 
 /**
  * The PLANNING half of a body's environment (the planner-driver seam program's S2g, 2026-10-31,
@@ -43,7 +41,6 @@ public record PlanEnv(ModelContext ctx, @Nullable String runtimeFqn,
         com.legend.compiler.spec.typed.@Nullable ExecutionContext frame,
         Set<Feature> features,
         Set<com.legend.platform.PlanOption> options,
-        Function<TypedTestDataGen, String> generatorPlanText,
         List<String> stamps) {
 
     /** A body's planning environment at its start: empty accumulators, no renames, no frame, no protocol body.
@@ -51,34 +48,53 @@ public record PlanEnv(ModelContext ctx, @Nullable String runtimeFqn,
      *  parameters a frame's pre-planned activity rows carry as cells ({@code LazyRows.Parameter}), which every
      *  statement lowered on this environment binds as a String plan parameter ({@code BodyPlanner.lowererFor}) -- the
      *  comment of a frame run by the program's check step at its let, read by a side planned before the program ran.
-     *  {@code generatorPlanText}: a test-data generator's plan text ({@code planToString} over the generator's
-     *  carrier), which is the generator library's -- a library the planner does not reach, since it also runs the
-     *  generator's statements -- handed in by the driver until the generator's planning moves (the seam program's
-     *  S2j: the generator's plan a plan of its own). */
+     *  (The step after inlining a program installed, census C07b, 2026-12-03, rode here until build 3 of the
+     *  one-edition program's commit Z, 2026-12-04, which deleted it.) */
     public static PlanEnv of(ModelContext ctx, @Nullable String runtimeFqn,
             com.legend.sql.dialect.@Nullable SqlDialect dialect,
-            Set<Feature> features,
-            Function<TypedTestDataGen, String> generatorPlanText) {
+            Set<Feature> features) {
         return new PlanEnv(ctx, runtimeFqn, dialect, new LinkedHashMap<>(), Map.of(),
                 // the body is one program: one minter for its objects (B9); the test road's ids keep their own
                 // spelling until its layouts converge on the product's (the plan's M5)
                 new ObjectSites("i"), new LinkedHashMap<>(), List.of(), null,
-                features, Set.of(),
-                generatorPlanText, new java.util.ArrayList<>());
+                features, Set.of(), new java.util.ArrayList<>());
     }
 
     /** This environment reading and registering the plan rows {@code rows} (a program's, shared by its statements:
      *  the test-is-the-product plan's M3f). */
     public PlanEnv withPlanRows(Map<String, Map<String, List<List<String>>>> rows) {
         return new PlanEnv(ctx, runtimeFqn, dialect, queryLets, tableReplace, instanceIds, rows, protocolBody, frame,
-                features, options, generatorPlanText, stamps);
+                features, options, stamps);
     }
 
     /** This environment writing its statements in {@code d}: a test's program on the product's road, its runtime
      *  decided (the test door's effects, the test-is-the-product plan's M3d). */
+    /** How the target's database computes with a Float literal (register S20, built 2026-11-17, Phase 5b): the
+     *  planning's dialect where it chose one, else the runtime's connection's; null where neither is
+     *  named. Data for the lowering, which imports no dialect. */
+    public com.legend.sql.SqlExpr.FloatLit.@Nullable Kind floatLiteralKind() {
+        SqlDialect d = dialect != null ? dialect : runtimeFqn == null ? null
+                : com.legend.database.Databases.dialect(com.legend.Compiler.executesOn(ctx, runtimeFqn));
+        return d == null ? null : d.floatLiteralKind();
+    }
+
+    /** This environment recording its consumed lets in {@code lets}, its own: a planning that must leave none in the
+     *  body's accumulator -- the SQL-text replay's made-up plan-parameter values, which an appeal's rows are planned under
+     *  (G10, 2026-11-16: the body's map took them, and a later read of the body's plan text resolved its parameter by
+     *  them, on whichever arm ran after). */
+    /** This environment with a copy of its query lets of its own (a planning that adds lets leaves this one's alone). */
+    public PlanEnv withOwnQueryLets() {
+        return withQueryLets(new LinkedHashMap<>(queryLets));
+    }
+
+    public PlanEnv withQueryLets(Map<String, TypedSpec> lets) {
+        return new PlanEnv(ctx, runtimeFqn, dialect, lets, tableReplace, instanceIds, planRows, protocolBody,
+                frame, features, options, stamps);
+    }
+
     public PlanEnv withDialect(SqlDialect d) {
         return new PlanEnv(ctx, runtimeFqn, d, queryLets, tableReplace, instanceIds, planRows, protocolBody, frame,
-                features, options, generatorPlanText, stamps);
+                features, options, stamps);
     }
 
     /** The run's feature flags (the caller's execute options'). */
@@ -94,12 +110,12 @@ public record PlanEnv(ModelContext ctx, @Nullable String runtimeFqn,
     public PlanEnv withOptions(Set<com.legend.platform.PlanOption> o) {
         return new PlanEnv(ctx, runtimeFqn, dialect, queryLets, tableReplace, instanceIds, planRows, protocolBody,
                 frame, features, o.isEmpty() ? Set.of() : java.util.Collections.unmodifiableSet(java.util.EnumSet.copyOf(o)),
-                generatorPlanText, stamps);
+                stamps);
     }
 
     public PlanEnv withFeatures(Set<Feature> f) {
         return new PlanEnv(ctx, runtimeFqn, dialect, queryLets, tableReplace, instanceIds, planRows, protocolBody,
-                frame, f, options, generatorPlanText, stamps);
+                frame, f, options, stamps);
     }
 
     /** The dialect this environment's statements are written in: a test body's environment always names one; the
@@ -114,19 +130,19 @@ public record PlanEnv(ModelContext ctx, @Nullable String runtimeFqn,
      *  entered. */
     public PlanEnv withFrame(ExecutionContext f) {
         return new PlanEnv(ctx, runtimeFqn, dialect, queryLets, tableReplace, instanceIds, planRows, protocolBody, f,
-                features, options, generatorPlanText, stamps);
+                features, options, stamps);
     }
 
     public PlanEnv withTableReplace(Map<String, String> tr) {
         return new PlanEnv(ctx, runtimeFqn, dialect, queryLets, tr, instanceIds, planRows, protocolBody, frame,
-                features, options, generatorPlanText, stamps);
+                features, options, stamps);
     }
 
     /** The query's PROTOCOL statements (the source-shaped lets a handle's rows are built from -- the lineage scan
      *  walks the raw query lambda). */
     public PlanEnv withProtocolBody(List<ValueSpecification> body) {
         return new PlanEnv(ctx, runtimeFqn, dialect, queryLets, tableReplace, instanceIds, planRows, body, frame,
-                features, options, generatorPlanText, stamps);
+                features, options, stamps);
     }
 
     public ExecutionContext.PostProcessors postProcessors() {
@@ -137,5 +153,47 @@ public record PlanEnv(ModelContext ctx, @Nullable String runtimeFqn,
     /** The frame connection's time zone (every DateTime literal spells in it). */
     public @Nullable String timeZone() {
         return frame == null ? null : frame.timeZone();
+    }
+
+
+    // (styled(), the style's text forms as the lowering's static helpers read them (B8, 2026-11-17): gone with census
+    // C10 and C11 of the one-edition program, 2026-12-03 -- a list's text is Pure's [a, b] in every edition, and a
+    // written DateTime's text legend-pure's where legend-pure's and legend-engine's editions write dateTimeTextAsPure
+    // or formatAsPure. Its facet of the texts only legend-pure writes went with L4, 2026-12-02, census C08.)
+
+    /** P2: the database this environment's statements run on, as the runtime's connections declare it; null for none
+     *  (no runtime, or one that binds model data alone). */
+    public com.legend.model.ConnectionDefinition.@com.legend.base.Nullable DatabaseType database() {
+        if (runtimeFqn == null) {
+            return null;
+        }
+        return com.legend.Compiler.executesOn(ctx, runtimeFqn) instanceof com.legend.database.Target.Declared d
+                ? d.type() : null;
+    }
+
+    // (edition() and refuseAnothersEdition, the door's edition asked of its style and the check that a query was typed in
+    // it, C16a: deleted by build 4 of the one-edition program, 2026-12-04 -- the edition is the type-checker's alone,
+    // handed to it by the door that admits the code, TypedQuery.inEdition; the style is connection data)
+
+    /** A Lowerer configured by this environment: its frame's time zone and its door's connection data. (Its style's
+     *  text facets went with census C10 and C11, 2026-12-03.) (The trace text, an activity's comment cell: gone 2026-12-03, C05 of the
+     *  one-edition program, the type-checker's words in legend-engine's edition, compiler.spec.edition.TraceComments.) (A relation's text facet, B17, went 2026-11-25 with stage
+     *  B's B2b S5c: a relation's toString, its toCSV and a TDS's csv are lite's own texts, ProductRelationText; this
+     *  javadoc stood orphaned above the trace text until the review of d6e94cdfe.) */
+    public com.legend.lowering.Lowerer configure(com.legend.lowering.Lowerer lowerer) {
+        return lowerer.withDbTimeZone(timeZone())
+                .withObjectReferenceConnection(this::objectReferenceConnection);
+    }
+
+    /** The connection an object reference names: the query's connection's name for itself in a reference
+     *  ({@link com.legend.model.ConnectionData#objectReferenceName}, census C12d; on the connection since 2026-12-06,
+     *  a planner parameter until then): a connection lite declares names none, legend-engine's doors' connection its
+     *  tests' declared connection. None where the environment names no runtime (no connection, nothing named). */
+    private String objectReferenceConnection() {
+        if (runtimeFqn == null) {
+            throw new com.legend.error.NotImplementedException("an object reference names the connection it was read"
+                    + " from, and this planning names no runtime");
+        }
+        return com.legend.Compiler.executesOn(ctx, runtimeFqn).objectReferenceName();
     }
 }

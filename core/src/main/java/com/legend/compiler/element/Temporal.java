@@ -75,38 +75,9 @@ public final class Temporal {
                         && strat != MilestoningStrategy.BUSINESS;
     }
 
-    /**
-     * Whether ANY extent fetched by the (PRE-resolution) query body is
-     * temporally stamped &mdash; the engine's exists-form gate
-     * ({@code shouldBuildExistsPredicate}, pureToSQLQuery:6149): a
-     * milestoned extent is select-wrapped at exists-build time, so the
-     * engine keeps the correlated EXISTS predicate; the join-distinct
-     * rewrite (ExistsJoinForm) applies only over plain-table extents.
-     */
-    public static boolean anyTemporalGetAll(
-            java.util.List<? extends com.legend.compiler.spec.typed.TypedSpec> body,
-            ModelContext ctx) {
-        for (var b : body) {
-            if (anyTemporalGetAll(b, ctx)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private static boolean anyTemporalGetAll(
-            com.legend.compiler.spec.typed.TypedSpec n, ModelContext ctx) {
-        if (n instanceof com.legend.compiler.spec.typed.TypedGetAll g
-                && strategyOf(ctx, g.classFqn()) != null) {
-            return true;
-        }
-        for (var c : n.children()) {
-            if (anyTemporalGetAll(c, ctx)) {
-                return true;
-            }
-        }
-        return false;
-    }
+    // (anyTemporalGetAll, whether any extent a query body fetched was temporally stamped -- legend-engine's gate on its
+    // EXISTS-as-a-join shape, shouldBuildExistsPredicate: deleted 2026-12-02, the one-edition program's L2, census C12e,
+    // with the shape; every door writes the EXISTS as lowered)
 
     /**
      * The class's milestoning strategy ({@code <<temporal.businesstemporal>>}

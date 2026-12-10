@@ -14,7 +14,7 @@ import java.util.Set;
 
 /**
  * THE {@code ###DataProduct} grammar, the part lite carries (docs/DEPLOYMENT_DESIGN_2026_11_14.md §7, step 2; register
- * S408). Legend's own grammar is closed -- legend-engine's public history never held it -- so the forms legend-studio
+ * data-product-shape). Legend's own grammar is closed -- legend-engine's public history never held it -- so the forms legend-studio
  * shows written (its round-trip fixtures' comments, {@code TEST_DATA__DataProductRoundtrip.ts}) are kept exactly:
  *
  * <pre>

@@ -152,8 +152,8 @@ class GeneratorSpliceTest {
     /** {@link #spliced(String)}; {@code before}: the statements stand before the generator's let instead, the reads
      *  after it. */
     private static List<TypedSpec> spliced(String statements, boolean before) {
-        ModelContext ctx = Compiler.compileModel(GeneratedTestDataProgramTest.model(TestBackends.inProcess().get(0)));
-        String lets = GeneratedTestDataProgramTest.LETS;
+        ModelContext ctx = Compiler.compileModel(GeneratorFixtures.model(TestBackends.inProcess().get(0)));
+        String lets = GeneratorFixtures.LETS;
         String body;
         if (before) {
             int read = statements.lastIndexOf("assertEquals(");
@@ -163,7 +163,7 @@ class GeneratorSpliceTest {
         } else {
             body = lets + statements;
         }
-        TypedQuery typed = GeneratedTestDataProgramTest.typed(ctx, "{|" + body + "}");
+        TypedQuery typed = GeneratorFixtures.typed(ctx, "{|" + body + "}");
         return GeneratorSplice.spliced(typed.body(), ctx, typed.specs(), STUB);
     }
 

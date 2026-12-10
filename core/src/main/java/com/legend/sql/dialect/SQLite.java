@@ -34,8 +34,8 @@ import java.util.Set;
  * The SQLite EXECUTION dialect (2026-10-11, docs/CLOUD_BACKENDS_PCT_2026_10_11.md §12): a sibling of {@link BigQuery}
  * and {@link Postgres} over {@link AnsiSqlRenderer}, replacing the lexicon row SQLite was (remediation T3.2: it
  * differed then only lexically; the PCT lane measured otherwise). Every spelling here was measured on the product's own
- * driver (xerial sqlite-jdbc 3.47.1.0, its build of SQLite 3.47.1 with the math functions and the driver's statistics
- * extension) before it was trusted; the platform's semantics are DuckDB's.
+ * driver (xerial sqlite-jdbc 3.53.1.0 since 2026-11-16, its build of SQLite 3.53.1 with the math functions and the
+ * driver's statistics extension) before it was trusted; the platform's semantics are DuckDB's.
  *
  * <p>What differs from DuckDB, measured:
  * <ul>
@@ -67,12 +67,25 @@ import java.util.Set;
  * <p>Every {@link SqlFn} and {@link SqlAgg.Fn} is decided HERE by an exhaustive switch: its spelling, a shared
  * helper of the base named in its arm, or a {@link DialectCapability} wall.
  */
-public final class SQLite extends AnsiSqlRenderer {
+// not final: the compatibility edge's dialect of the same database (com.legend.edge.PureText) subclasses it, overriding
+// @SpellingArm methods alone (EdgeSpellingHookTest; phase D's D1.0, 2026-11-12; noted 2026-11-15, the D part 1 audit)
+public class SQLite extends AnsiSqlRenderer {
+
+    @Override
+    protected String product() {
+        return "SQLite";
+    }
 
     /** {@inheritDoc} -- SQLite: half its SQLITE_MAX_SQL_LENGTH (1,000,000 bytes), a margin for multi-byte text. */
     @Override
-    public int fusedStatementBudget() {
+    public int statementCharacterBudget() {
         return 500_000;
+    }
+
+    /** {@inheritDoc} -- SQLite: SQLITE_MAX_COMPOUND_SELECT, 500 terms of a compound SELECT by default. */
+    @Override
+    public int unionMemberBudget() {
+        return 500;
     }
 
     /**
@@ -124,13 +137,6 @@ public final class SQLite extends AnsiSqlRenderer {
         return true;
     }
 
-    /** The engine's H2 text is refused here: SQLite has no translation of it (decision D2: raw text runs on the
-     *  database its connection declares; only the engine's H2 text is translated, for H2, DuckDB and Postgres). */
-    @Override
-    public String fromEngineText(String statement) {
-        throw new DialectCapability("the engine's H2 text reached SQLite, which has no translation of it");
-    }
-
     /** {@inheritDoc} The payload bound as one parameter, split by the database (the JSON pass, 2026-11-11: until then
      *  a session table in its {@code temp} schema its load made and its release dropped). */
     @Override
@@ -165,6 +171,12 @@ public final class SQLite extends AnsiSqlRenderer {
     /** {@inheritDoc} 9: a date-time is its text, every digit kept (S181, A7, 2026-11-10). */
     @Override
     protected int literalFractionDigits() {
+        return 9;
+    }
+
+    /** {@inheritDoc} 9: its date-time is ISO text, nine digits checked (ruling 7, 2026-12-05). */
+    @Override
+    public int finestTimestampDigits() {
         return 9;
     }
 
@@ -234,17 +246,27 @@ public final class SQLite extends AnsiSqlRenderer {
         return true;
     }
 
-    /** The portable carrier strategies, star exclusions spelled out (no EXCLUDE), the substring start clamp, whole-
-     *  partition ordered sets as correlated subqueries, explosions placed as markers in FROM (a json_each), QUALIFY as
-     *  a wrapping subselect, a constant GROUP BY or ORDER BY key as an expression (an integer one is a position), and a
-     *  large repeated subexpression written once (a statement is capped at 1,000,000 bytes, measured). */
-    /** A Float's literal spelling over the double's text bound ONCE (the portable spelling reads the text some fifty
-     *  times, each read this dialect's shortest-digits expression, which no common-subexpression binding counts as
-     *  large: a five-element mixed list's sort was 1.6 MB, past the 1 MB statement cap -- measured 2026-10-11). */
-    @Override
-    protected boolean bindsFloatText() {
-        return true;
-    }
+    /** The operations SQLite writes as a query of their own, their operands inside it (2026-11-19, the H11 record's P1):
+     *  a list operation, a correlated subquery over {@code json_each}; a split, a regular expression, base64,
+     *  Levenshtein and Jaro-Winkler, recursive walks; a digest, a map, a Float's or a decimal's text, a date's parse,
+     *  each a subquery. A window's or an aggregate's value is never merged under one ({@link SelectMerge}): written
+     *  there it is computed over that query's one row. Measured on every operation by
+     *  {@code SelectMergeQueriedOperandsTest}, which fails when one writes a query and is not here, or is here and
+     *  writes none (the lambdas' and a map of entries' operations, which it cannot build, named in its list). */
+    static final java.util.Set<SqlFn> OPERANDS_IN_A_QUERY = java.util.Collections.unmodifiableSet(java.util.EnumSet.of(
+            SqlFn.CONCAT, SqlFn.LENGTH, SqlFn.CONCAT_JOIN, SqlFn.LIST_CONCAT, SqlFn.LIST_POSITION, SqlFn.UNNEST,
+            SqlFn.LIST_FLATTEN, SqlFn.REGEXP_EXTRACT, SqlFn.REGEXP_EXTRACT_ALL, SqlFn.REGEXP_REPLACE,
+            SqlFn.REGEXP_FULL_MATCH, SqlFn.IS_NUMERIC, SqlFn.MAP_FROM_LISTS, SqlFn.MAP_EXTRACT, SqlFn.MAP_KEYS,
+            SqlFn.MAP_VALUES, SqlFn.MAP_CONCAT, SqlFn.MATCHES, SqlFn.SPLIT, SqlFn.SPLIT_PART, SqlFn.PURE_SPLIT_PART,
+            SqlFn.ENCODE_BASE64, SqlFn.LEVENSHTEIN, SqlFn.HASH, SqlFn.MD5, SqlFn.SHA1, SqlFn.SHA256,
+            SqlFn.JARO_WINKLER, SqlFn.DECODE_BASE64, SqlFn.LIST_ZIP, SqlFn.LIST_DISTINCT, SqlFn.LIST_SUM,
+            SqlFn.LIST_MIN, SqlFn.LIST_MAX, SqlFn.LIST_AVG, SqlFn.LIST_MEDIAN, SqlFn.LIST_MODE, SqlFn.LIST_SORT,
+            SqlFn.LIST_SORT_DESC, SqlFn.LIST_TAIL, SqlFn.LIST_INIT, SqlFn.RANGE_FN, SqlFn.LIST_PRODUCT,
+            SqlFn.LIST_SLICE, SqlFn.REPEAT_VALUE, SqlFn.LIST_BOOL_AND, SqlFn.LIST_BOOL_OR, SqlFn.ALL_DISTINCT,
+            SqlFn.PARSE_DATE, SqlFn.LIST_REVERSE, SqlFn.DECIMAL_TO_TEXT,
+            // a lambda's operations and a map of entries, over json_each (the census builds no lambda, no entry list)
+            SqlFn.LIST_FILTER, SqlFn.LIST_TRANSFORM, SqlFn.LIST_EXISTS, SqlFn.LIST_FOR_ALL, SqlFn.LIST_REDUCE,
+            SqlFn.MAP_FROM_ENTRIES));
 
     @Override
     protected List<com.legend.sql.SqlRewriter> passes() {
@@ -253,7 +275,7 @@ public final class SQLite extends AnsiSqlRenderer {
                 new ExplosionMarkers.SelectListUnnestAsLateral(), new ExplosionMarkers.StarOverExplosionUnwrapped(),
                 // a select over one subselect merged into it where the answer is kept (SelectMerge, 2026-11-04), and a
                 // chain of windowed levels laid out again, each value once (SelectLayers, 2026-11-04, #169)
-                new QualifyToSubselect(true), new SelectMerge(java.util.function.UnaryOperator.identity()), new SelectLayers(java.util.function.UnaryOperator.identity()), new ConstantKeysAsExpressions(),
+                new QualifyToSubselect(true), new SelectMerge(java.util.function.UnaryOperator.identity(), SelectMerge.queriedBy(OPERANDS_IN_A_QUERY)), new SelectLayers(java.util.function.UnaryOperator.identity()), new ConstantKeysAsExpressions(),
                 new CommonSubexpressions());
     }
 
@@ -453,13 +475,18 @@ public final class SQLite extends AnsiSqlRenderer {
         }
         if (label instanceof SqlType.Decimal d) {
             // printf reads a NULL as 0 and writes '0.00' (measured 2026-10-11 for the Float text, and 2026-10-27 here:
-            // a NULL decimal cell read back as 0.00 on the typed plan): a NULL stays NULL
+            // a NULL decimal cell read back as 0.00 on the typed plan): a NULL stays NULL. A label of scale 0 promises
+            // nothing of the value's digits (a #TDS Decimal column is typed DECIMAL(38, 0), and 0.1 in it is a REAL
+            // here): its text is the value's own -- an integer's digits, a REAL's shortest (the scale-0 text, textOf)
+            // -- never printf('%.0f'), which read 0.1 back as 0 (F49, E-P5's FloatAndDecimalTest, 2026-11-17)
+            SqlExpr text = d.scale() == 0 ? new SqlExpr.Cast(e, SqlType.Scalar.VARCHAR, SqlExpr.Reason.DIALECT)
+                    : SqlExpr.Call.of(SqlFn.FORMAT, new SqlExpr.StringLit("%." + d.scale() + "f"), e);
             return new SqlExpr.Case(List.of(new SqlExpr.Case.When(SqlExpr.Call.of(SqlFn.IS_NULL, e),
-                    new SqlExpr.Cast(new SqlExpr.NullLit(), SqlType.Scalar.DOUBLE))),
-                    SqlExpr.Call.of(SqlFn.FORMAT, new SqlExpr.StringLit("%." + d.scale() + "f"), e));
+                    new SqlExpr.Cast(new SqlExpr.NullLit(), SqlType.Scalar.DOUBLE, SqlExpr.Reason.DIALECT))),
+                    text, SqlExpr.Reason.DIALECT);
         }
         if (label == SqlType.Scalar.DOUBLE) {
-            return new SqlExpr.Cast(e, SqlType.Scalar.DOUBLE);
+            return new SqlExpr.Cast(e, SqlType.Scalar.DOUBLE, SqlExpr.Reason.DIALECT);
         }
         // an integer past 64 bits has no SQLite value: its arithmetic overflows to a REAL silently (measured:
         // 9223372036854775807 + 3 is 9.22337203685478e+18), so a big integer's column raises instead
@@ -467,9 +494,9 @@ public final class SQLite extends AnsiSqlRenderer {
             return new SqlExpr.Case(List.of(new SqlExpr.Case.When(SqlExpr.Call.of(SqlFn.OR,
                     SqlExpr.Call.of(SqlFn.GREATER, e, new SqlExpr.IntLit(Long.MAX_VALUE)),
                     SqlExpr.Call.of(SqlFn.LESS, e, new SqlExpr.IntLit(Long.MIN_VALUE))),
-                    SqlExpr.Call.of(SqlFn.ERROR,
-                            new SqlExpr.StringLit("an integer past 64 bits has no SQLite value")))),
-                    e);
+                    SqlExpr.Call.of(SqlFn.ERROR, new SqlExpr.RaiseText(com.legend.sql.RaiseKind.INTEGER_PAST_64_BITS,
+                            java.util.List.of(new SqlExpr.StringLit("SQLite")))))),
+                    e, SqlExpr.Reason.RAISE);
         }
         return e;
     }
@@ -868,6 +895,17 @@ public final class SQLite extends AnsiSqlRenderer {
         if (t == null && x instanceof SqlExpr.BoolLit) {
             t = SqlType.Scalar.BOOLEAN;
         }
+        // a Float literal is written as its own shortest digits, which read back (a computed one: jsonOf's Float)
+        if (t == SqlType.Scalar.DOUBLE && x instanceof SqlExpr.FloatLit) {
+            return w -> w.expr(x, 0);
+        }
+        // a Decimal as a JSON number of the text its cell is written with (deliveredValue: its scale's digits, the
+        // database's printf), never the REAL's fifteen-digit JSON, which wrote 1D as 1.0 and lost digits past fifteen
+        // (item 3's S4, batch 2's audit, HIGH 2: until then a list's decimals read back otherwise than its cells)
+        if (t instanceof SqlType.Decimal d) {
+            SqlExpr text = deliveredValue(x, d);
+            return w -> w.append("json(").expr(text, 0).append(")");
+        }
         return jsonOf(w -> w.expr(x, 0), t);
     }
 
@@ -882,7 +920,28 @@ public final class SQLite extends AnsiSqlRenderer {
         if (nested(t)) {
             return w -> w.append("json(").piece(v).append(")");
         }
+        // a Float as a JSON number of seventeen significant digits (E-v3, 2026-11-16): SQLite's JSON writes a REAL
+        // with fifteen, so sqrt(2.0) read back 1.4142135623731 (134 of 2,011 doubles read back, measured on 3.53.1),
+        // and the product's 3.47.1 casts a REAL to TEXT with fifteen too (FloatCarrierExactTest, measured); seventeen
+        // read back every one. printf writes a NULL as 0.0, so the NULL is kept by a guard. 2.9x the raw form's time
+        // to build a list of a million (286 vs 99 ms), the price of the right answer
+        if (t == SqlType.Scalar.DOUBLE) {
+            return w -> w.append("json(").piece(exactText(v)).append(")");
+        }
         return v;
+    }
+
+    /** A double's text that reads back as the same double: seventeen significant digits (SQLite's JSON and its
+     *  3.47 CAST write fifteen, measured), the NULL kept (printf writes NULL as 0.0). The Float carrier
+     *  ({@link #exactFloatText}) and the JSON carrier's number ({@link #jsonOf}). */
+    private static SqlWriter.Piece exactText(SqlWriter.Piece v) {
+        return w -> w.append("CASE WHEN ").piece(v).append(" IS NULL THEN NULL ELSE printf('%!.17g', ").piece(v)
+                .append(") END");
+    }
+
+    @Override
+    protected SqlWriter exactFloatText(SqlWriter writer, SqlExpr.Cast c) {
+        return writer.piece(exactText(w -> w.expr(c.value(), 0)));
     }
 
     /** The element read by {@code json_each}'s columns as a value of type {@code t}: a Variant element is its JSON text
@@ -918,6 +977,16 @@ public final class SQLite extends AnsiSqlRenderer {
     /** A lambda parameter (or an element's or index's name) as its references spell it. */
     private String param(String name) {
         return columnRef(SqlExpr.Column.derived(null, name));
+    }
+
+    /** A list's elements with their places ({@link com.legend.sql.SqlSource.ListElements}): {@code (SELECT <element>
+     *  AS element, key + 1 AS ordinal FROM json_each(xs)) AS alias}, its place 1-based (SQLite has no WITH
+     *  ORDINALITY; 2026-12-10, C3). */
+    @Override
+    protected SqlWriter listElementsSource(SqlWriter writer, com.legend.sql.SqlSource.ListElements le) {
+        return writer.append("(SELECT " + elementRead(listElement(le.list())) + " AS ")
+                .append(aliasIdent(le.element().name())).append(", key + 1 AS ").append(aliasIdent(le.ordinal().name()))
+                .append(" FROM json_each(").expr(le.list(), 0).append(")) AS ").append(aliasIdent(le.alias()));
     }
 
     /** {@code (SELECT <element> AS e, key AS o [, key + 1 AS i] FROM json_each(xs)) AS e__t}: each element bound to
@@ -1269,10 +1338,50 @@ public final class SQLite extends AnsiSqlRenderer {
                 .expr(args.get(0), 0).append(" END)");
     }
 
+    /** A judged date-time text's second where SQLite's date functions read none -- a year outside 0000 to 9999, which
+     *  they answer NULL (the precision audit's H2, 2026-11-22: two such NULLs compared equal) -- its own day and time
+     *  as written, to the second ({@code __it.t}: the text, its 'T' a space and its day's fields padded). */
+    private static final String WIDE_YEAR_SECOND = "CASE WHEN instr(__it.t, ' ') = 0 THEN __it.t || ' 00:00:00' ELSE"
+            + " substr(__it.t, 1, instr(__it.t, ' ') + 5) || CASE WHEN substr(__it.t, instr(__it.t, ' ') + 6, 1) = ':'"
+            + " THEN substr(__it.t, instr(__it.t, ' ') + 6, 3) ELSE ':00' END END";
+
+    /** {@inheritDoc} Never here: a date-time is held as its text, which the judge's own arm reads in one form
+     *  ({@link #variantAwareCast}). */
+    @Override
+    protected boolean judgesAsHeld(SqlExpr.Cast c) {
+        return false;
+    }
+
     @Override
     protected SqlWriter variantAwareCast(SqlWriter writer, SqlExpr.Cast c) {
         SqlType target = c.target();
         SqlExpr v = c.value();
+        if (target == SqlType.Scalar.TIMESTAMP && judged(c)) {
+            // a judge's instant (register S399): a date-time is held here as its text, so it is read in one form,
+            // 'YYYY-MM-DD HH:MM:SS.fffffffff', and two texts of one instant compare equal (the dates audit's HIGH 3,
+            // 2026-11-22: until then '10:00:00.5' was not '10:00:00.50'); every digit a date-time here carries is
+            // compared -- nine, the digits a literal and a load keep here (literalFractionDigits,
+            // timestampColumnDigits; S181 refuses more) -- never cut (the user's rule of 2026-11-22)
+            SqlType from = typeOf(v);
+            SqlWriter.Piece t = from == SqlType.Scalar.DATE ? w -> w.append("(").expr(v, 0).append(" || ' 00:00:00')")
+                    : from == SqlType.Scalar.TIMESTAMP ? w -> w.expr(v, 0) : padded(dateTimeText(w -> w.expr(v, 0)));
+            // its fraction the run of digits after the point (a zone after it is no digit of it); one with a nonzero
+            // digit past its ninth refused, never cut
+            String f = "substr(__i0.t, instr(__i0.t, '.') + 1)";
+            return writer.append("(SELECT CASE WHEN __it.t IS NULL THEN NULL WHEN length(__it.d) > 9 AND ltrim(substr("
+                    + "__it.d, 10), '0') <> '' THEN ").piece(judgedRaise(9)).append(" ELSE coalesce(strftime("
+                    + "'%Y-%m-%d %H:%M:%S', __it.t), " + WIDE_YEAR_SECOND + ") || '.' || substr(__it.d || '000000000', 1,"
+                    + " 9) END FROM (SELECT __i0.t AS t, CASE WHEN"
+                    + " instr(__i0.t, '.') > 0 THEN substr(" + f + ", 1, length(" + f + ") - length(ltrim(" + f
+                    + ", '0123456789'))) ELSE '' END AS d FROM (SELECT ").piece(t).append(" AS t) AS __i0) AS __it)");
+        }
+        if (target == SqlType.Scalar.DATE && judged(c)) {
+            // a judged day: SQLite's date() of its text, or, for a year outside 0000 to 9999 where date() answers NULL,
+            // the text's own day (the precision audit's H2, 2026-11-22)
+            SqlWriter.Piece t = typeOf(v) == SqlType.Scalar.DATE ? w -> w.expr(v, 0) : padded(dateTimeText(w -> w.expr(v, 0)));
+            return writer.append("(SELECT coalesce(date(__dd.t), CASE WHEN instr(__dd.t, ' ') > 0 THEN substr(__dd.t, 1,"
+                    + " instr(__dd.t, ' ') - 1) ELSE __dd.t END) FROM (SELECT ").piece(t).append(" AS t) AS __dd)");
+        }
         if (target == SqlType.Scalar.TEMPORAL_TEXT || target == SqlType.Scalar.DECIMAL_TEXT) {
             return writer.expr(v, 0);
         }
@@ -1306,7 +1415,40 @@ public final class SQLite extends AnsiSqlRenderer {
             return writer.piece(asText(typeOf(v) == SqlType.Scalar.HUGEINT ? deliveredValue(v, SqlType.Scalar.HUGEINT)
                     : v));
         }
-        return writer.piece(castTo(w -> w.expr(v, 0), typeOf(v), target));
+        // a Float parsed from text (parseFloat), legend-pure's grammar (the user, 2026-11-16: "Parsefloat - sure"): an
+        // optional sign, digits with an optional point, an optional exponent; surrounding whitespace and one trailing f
+        // accepted, one rule on every database (the orchestrator, 2026-11-16) -- where SQLite's CAST read 'abc' as 0,
+        // '1.2.3' as 1.2 and 'NaN' as 0 (measured).
+        // The text is read once (t); the sign stripped (u), its leading zeros (z), a bare point or exponent given a
+        // digit (p), and the result (n) is JSON's number grammar, the one test SQLite has; the text is trimmed and one
+        // trailing f stripped first, as legend-pure strips it. NaN raises VALUE_NOT_HELD
+        // (S138) and an infinity is SQLite's own, as DuckDB and H2 read them. Prototyped against the grammar: the
+        // table and 30,000 fuzzed strings, no mismatch (Phase 8).
+        if (target == SqlType.Scalar.DOUBLE && c.reason() == SqlExpr.Reason.USER && typeOf(v) == SqlType.Scalar.VARCHAR) {
+            SqlExpr t = SqlExpr.Column.derived(null, "__pf_t");
+            return writer.append("(SELECT CASE WHEN __pf_t IS NULL THEN NULL WHEN __pf_t IN ('NaN', '+NaN', '-NaN') THEN ")
+                    .piece(raise(raiseArgs(new SqlExpr.RaiseText(com.legend.sql.RaiseKind.PARSED_NAN_NOT_HELD,
+                            java.util.List.of()))))
+                    .append(" WHEN __pf_t IN ('Infinity', '+Infinity') THEN 9e999 WHEN __pf_t = '-Infinity' THEN -9e999"
+                            + " WHEN __pf_t NOT GLOB '*[^0-9.eE+-]*' AND (__pf_u GLOB '[0-9]*' OR __pf_u GLOB '.[0-9]*')"
+                            + " AND replace(replace(lower(__pf_u), 'e+', 'e'), 'e-', 'e') NOT GLOB '*[+-]*'"
+                            + " AND CASE WHEN json_valid(__pf_n) THEN json_type(__pf_n) IN ('integer', 'real') ELSE 0 END"
+                            + " THEN CAST(__pf_n AS REAL) ELSE ")
+                    .piece(raise(raiseArgs(new SqlExpr.RaiseText(com.legend.sql.RaiseKind.TEXT_NOT_FLOAT, List.of(t)))))
+                    .append(" END FROM (SELECT __pf_t, __pf_u, CASE WHEN substr(__pf_t, 1, 1) = '-' THEN '-' ELSE '' END"
+                            + " || replace(replace(CASE WHEN __pf_p GLOB '*.' THEN __pf_p || '0' ELSE __pf_p END, '.e',"
+                            + " '.0e'), '.E', '.0E') AS __pf_n FROM (SELECT __pf_t, __pf_u, CASE WHEN __pf_z = '' OR"
+                            + " substr(__pf_z, 1, 1) IN ('.', 'e', 'E') THEN '0' || __pf_z ELSE __pf_z END AS __pf_p FROM"
+                            + " (SELECT __pf_t, __pf_u, ltrim(__pf_u, '0') AS __pf_z FROM (SELECT __pf_t, CASE WHEN"
+                            + " substr(__pf_t, 1, 1) IN ('+', '-') THEN substr(__pf_t, 2) ELSE __pf_t END AS __pf_u FROM"
+                            + " (SELECT CASE WHEN __pf_s GLOB '*[fF]' THEN substr(__pf_s, 1, length(__pf_s) - 1)"
+                            + " ELSE __pf_s END AS __pf_t FROM (SELECT trim(")
+                    .expr(v, 0).append(", char(9, 10, 11, 12, 13, 32)) AS __pf_s)))))))");
+        }
+        // a whole number already (a rounding to no places, a floor, a ceiling): cast as it is, never rounded again
+        boolean whole = alreadyWhole(v) && (target == SqlType.Scalar.INTEGER || target == SqlType.Scalar.BIGINT
+                || target == SqlType.Scalar.HUGEINT);
+        return writer.piece(castTo(w -> w.expr(v, 0), whole ? null : typeOf(v), target));
     }
 
     /** A Variant's value as {@code to}: a scalar by its SQL value ({@code ->> '$'}: a string unquoted, a boolean 1 or
@@ -1516,8 +1658,40 @@ public final class SQLite extends AnsiSqlRenderer {
         return false;
     }
 
+    /** The arithmetic a Decimal operand is refused in here (D2a, the orchestrator's decision of 2026-11-17, found by
+     *  FloatAndDecimalTest): SQLite holds no exact decimal -- a decimal is a REAL, and the driver shipped (sqlite-jdbc
+     *  3.47.1.0) carries no decimal extension ({@code decimal_add}: "no such function", measured) -- so a Decimal's sum,
+     *  difference, product, quotient or remainder would be the double's, silently approximate ({@code 0.1D + 0.2D},
+     *  {@code rem(0.3D, 0.1D)}). Refused by name, never approximated (G7), at every door and in every edition (the
+     *  one-edition program's L4, 2026-12-02, census C02 and defect F05; the user's ruling of that day, "for sqlite try to
+     *  be consistent with other dbs": until then the compatibility doors' subclass wrote it as REAL arithmetic, "as
+     *  legend-engine would here", though legend-engine has no SQLite). */
+    private static final Set<SqlFn> DECIMAL_ARITHMETIC = Set.of(SqlFn.PLUS, SqlFn.MINUS, SqlFn.TIMES, SqlFn.DIVIDE,
+            SqlFn.MOD, SqlFn.REM);
+
+    /** Whether {@code e} is a Decimal value: of a Decimal fact, and holding a Decimal of the user's -- a Decimal
+     *  literal, a cast to a Decimal, or a column read as one -- not the lowering's own Float literal (an average's
+     *  {@code 1.0 *}, a DECIMAL fact by its digits, a REAL here like every Float). */
+    private static boolean holdsADecimal(SqlExpr e) {
+        if (!(e.type() instanceof com.legend.sql.TypeFact.Typed t && t.type() instanceof SqlType.Decimal)) {
+            return false;
+        }
+        return switch (e) {
+            case SqlExpr.DecimalLit d -> true;
+            case SqlExpr.Column col -> true;
+            case SqlExpr.Cast cast -> cast.target() instanceof SqlType.Decimal || holdsADecimal(cast.value());
+            case SqlExpr.FloatLit f -> false;
+            default -> e.children().stream().anyMatch(SQLite::holdsADecimal);
+        };
+    }
+
     @Override
     protected SqlWriter call(SqlWriter writer, SqlExpr.Call c, int parentPrec) {
+        if (DECIMAL_ARITHMETIC.contains(c.fn())
+                && c.args().stream().anyMatch(SQLite::holdsADecimal)) {
+            throw new DialectCapability("a Decimal's arithmetic (" + c.fn() + ") reached SQLite, which holds no exact"
+                    + " decimal (a decimal is a REAL there): refused, never approximated");
+        }
         if (REPEATING.contains(c.fn()) && c.args().stream().anyMatch(SQLite::bindable)) {
             return writer.piece(over(c.args(), refs -> w -> calls(w, (SqlExpr.Call) c.withChildren(refs), 0)));
         }
@@ -1527,6 +1701,8 @@ public final class SQLite extends AnsiSqlRenderer {
     private SqlWriter calls(SqlWriter writer, SqlExpr.Call c, int parentPrec) {
         List<SqlExpr> a = c.args();
         return switch (c.fn()) {
+            // census J20 (2026-11-18): the one numeric rule, this dialect's full match (AnsiSqlRenderer.isNumeric)
+            case IS_NUMERIC -> isNumeric(writer, c.args().get(0), parentPrec);
             // ---- each function as this dialect spells it, by name (the dialect program's Phase 1, D1, 2026-10-13:
             // an exhaustive switch; a spelling several databases share is a named helper of the base)
             // the ANSI operators
@@ -1536,8 +1712,7 @@ public final class SQLite extends AnsiSqlRenderer {
             case NOT -> notPrefix(writer, c.args(), parentPrec);
             case IS_NULL -> isNullTest(writer, c.args());
             case IS_NOT_NULL -> isNotNullTest(writer, c.args());
-            case IS_DISTINCT_FROM, NULL_SAFE_NOT_EQUAL -> distinctFrom(writer, c.args());
-            case NULL_SAFE_EQUAL -> notDistinctFrom(writer, c.args());
+            case IS_DISTINCT_FROM, NULL_SAFE_NOT_EQUAL, NULL_SAFE_EQUAL, SAME_IN_ORDER, SAME_IN_ANY_ORDER -> nullSafe(writer, c);
             case XOR -> xorAsAndOr(writer, c.args(), parentPrec);
             case UC_FIRST -> firstCharCased(writer, "upper", c.args(), parentPrec);
             case LC_FIRST -> firstCharCased(writer, "lower", c.args(), parentPrec);
@@ -1547,8 +1722,12 @@ public final class SQLite extends AnsiSqlRenderer {
             case FLOOR -> bigintOf(writer, "floor", c.args());
             case SIGN -> bigintOf(writer, "sign", c.args());
             case PI -> writer.append("pi()");
-            case FLOAT_CANON -> floatCanonByText(writer, c.args(), parentPrec);
-            case FLOAT_PRINT -> floatPrintByText(writer, c, parentPrec);
+            case FLOAT_TO_TEXT -> floatToText(writer, c.args().get(0));
+            // a Float's full-precision text: SQLite's own printf at seventeen significant digits (its cast writes
+            // fifteen), the NULL kept
+            case FLOAT_FULL_TEXT -> writer.piece(exactText(w -> w.expr(c.args().get(0), 0)));
+            case DATETIME_TO_TEXT, DATETIME_CANON_TEXT, CELL_TEXT ->
+                    throw expandedFirst(c);
             // the hooks: this dialect's own (or the base's refusal)
             case HASH -> hashSigned(writer, c.args());
             case ROUND -> roundHalfEven(writer, c.args());
@@ -1589,8 +1768,7 @@ public final class SQLite extends AnsiSqlRenderer {
             case TRANSLATE -> throw wall(c.fn(), "SQLite has no translate function");
             case REVERSE_STRING -> writer.function("reverse", c.args());
             case CHR -> writer.function("char", c.args());
-            case FLOOR_RAW -> writer.function("floor", c.args());
-            case SUBSTRING -> writer.function("substr", c.args());
+            case SUBSTRING, SUBSTRING_AS_GIVEN -> writer.function("substr", c.args());
             case STRPOS -> writer.function("instr", c.args());
             case LIST_LENGTH, JSON_ARRAY_LENGTH -> writer.function("json_array_length", c.args());
             case IN -> in(writer, c, parentPrec);
@@ -1601,6 +1779,9 @@ public final class SQLite extends AnsiSqlRenderer {
             // outside [-1, 1] SQLite answers NULL (measured), DuckDB raises
             case ACOS -> domainGuarded(writer, c, "acos");
             case ASIN -> domainGuarded(writer, c, "asin");
+            // within the domain by the statement's own guard: the function alone
+            case ACOS_IN_DOMAIN -> writer.function("acos", a);
+            case ASIN_IN_DOMAIN -> writer.function("asin", a);
             case COALESCE -> a.size() == 1 ? writer.expr(a.get(0), parentPrec) : writer.function("coalesce", a);
             // never "--x": that is a comment
             case NEGATE -> writer.append("-(").expr(a.get(0), 0).append(")");
@@ -1614,10 +1795,13 @@ public final class SQLite extends AnsiSqlRenderer {
             // DuckDB's // truncates toward zero, NULL for a zero divisor: SQLite's integer division
             case INT_DIVIDE -> intDivide(writer, c);
             case ROUND_HALF_UP -> roundHalfUp(writer, a, c);
+            // the database's own ROUND over the arguments as given (legend-engine's roundOfTheDatabase, L4)
+            case ROUND_RAW, DECIMAL_RAW -> asGiven(writer, c, "round", null);
             case CBRT -> writer.append("(CASE WHEN ").expr(a.get(0), 4).append(" < 0 THEN -pow(-(").expr(a.get(0), 0)
                     .append("), 1.0 / 3) ELSE pow(").expr(a.get(0), 0).append(", 1.0 / 3) END)");
             case BIT_NOT -> writer.append("(~ ").expr(a.get(0), 7).append(")");
             case PARSE_INT -> writer.piece(parseInt(a.get(0)));
+            case CAST_INT, CAST_FLOAT -> rawCast(writer, c, parentPrec);
             case DECIMAL_TO_TEXT -> writer.expr(varcharCast(c.args().get(0)), parentPrec);
             case BOOL_TO_TEXT -> writer.piece(textOf(w -> w.expr(a.get(0), 0), SqlType.Scalar.BOOLEAN));
             // NULL-skipping, as DuckDB's (SQLite's max/min of several are NULL for any NULL argument)
@@ -1626,9 +1810,12 @@ public final class SQLite extends AnsiSqlRenderer {
 
             // ---- strings
             // NULL-skipping, as DuckDB's concat (SQLite's concat, 3.44)
-            case CONCAT -> writer.append("concat(").join(flattenConcat(a), ", ", (w, x) -> w.piece(asText(x)))
-                    .append(")");
-            case CONCAT_JOIN -> writer.append("concat(").join(a, ", ", (w, x) -> w.piece(asText(x))).append(")");
+            case CONCAT -> writer.piece(concatParts(flattenConcat(a)));
+            case CONCAT_JOIN -> writer.piece(concatParts(a));
+            // the product's join of a row's cells: concat_ws skips a NULL part with its separator (SQLite 3.44 on;
+            // measured on 3.47, Phase 3)
+            // each part is already a text: written as it is (asText would cast it again, round 75's lean note)
+            case CONCAT_WS -> writer.append("concat_ws(").list(a).append(")");
             case LENGTH -> writer.append("length(").piece(asText(a.get(0))).append(")");
             case LEFT, RIGHT -> writer.piece(leftRight(c.fn(), a));
             case LPAD, RPAD -> writer.piece(pad(c.fn(), a));
@@ -1681,8 +1868,9 @@ public final class SQLite extends AnsiSqlRenderer {
             // past SQLite's years 0000-9999 a date function answers NULL (measured): raised, never a NULL value
             case ADD_INTERVAL, ADD_INTERVAL_TEMPORAL -> writer.append("(CASE WHEN ").expr(a.get(1), 4)
                     .append(" IS NULL OR ").expr(a.get(2), 4).append(" IS NULL THEN NULL ELSE coalesce(")
-                    .piece(addInterval(a, c)).append(", ").piece(raise(List.of(new SqlExpr.StringLit(
-                            "a date past the years 0000-9999 has no SQLite value")))).append(") END)");
+                    .piece(addInterval(a, c)).append(", ").piece(raise(raiseArgs(new SqlExpr.RaiseText(
+                            com.legend.sql.RaiseKind.DATE_PAST_YEARS, java.util.List.of(new SqlExpr.StringLit("0000"),
+                                    new SqlExpr.StringLit("9999"), new SqlExpr.StringLit("SQLite")))))).append(") END)");
             case DATE_DIFF -> writer.piece(dateDiff(a));
             case TIME_BUCKET -> writer.piece(timeBucket(a));
             // a zoned date-time is held as its naive UTC text: UTC's wall time is the instant's, either way
@@ -1730,8 +1918,8 @@ public final class SQLite extends AnsiSqlRenderer {
                 .append("(").expr(a.get(0), 0).append("), ")
                 // register S138 (the user's ruling, 2026-11-05): the guard exists because the database cannot hold NaN (the
                 // engine's answer), and says so -- not DuckDB's words
-                .piece(raise(List.of(new SqlExpr.StringLit(c.fn().name().toLowerCase(java.util.Locale.ROOT)
-                        + " of a value outside [-1, 1] is NaN, which this database cannot hold"))))
+                .piece(raise(raiseArgs(new SqlExpr.RaiseText(com.legend.sql.RaiseKind.INVERSE_TRIG_NAN,
+                        java.util.List.of(new SqlExpr.StringLit(c.fn().name().toLowerCase(java.util.Locale.ROOT)))))))
                 .append(") END)");
     }
 
@@ -1739,6 +1927,7 @@ public final class SQLite extends AnsiSqlRenderer {
     private SqlWriter equalArm(SqlWriter writer, SqlExpr.Call c, int parentPrec) {
         List<SqlExpr> a = c.args();
         if (a.size() == 2 && (composite(a.get(0)) || composite(a.get(1)))) {
+            SameValuesForm.refuseExactNumbersOfTwoScales(a);
             return writer.append("(json(").expr(a.get(0), 0).append(c.fn() == SqlFn.EQUAL ? ") = json(" : ") <> json(")
                     .expr(a.get(1), 0).append("))");
         }
@@ -1846,13 +2035,14 @@ public final class SQLite extends AnsiSqlRenderer {
 
     /** DuckDB's 64-bit parse: an optional sign and digits, else an error (SQLite's CAST reads 'abc' as 0, measured). */
     private SqlWriter.Piece parseInt(SqlExpr s) {
-        SqlWriter.Piece digits = w -> w.append("ltrim(trim(").expr(s, 0).append("), '+-')");
+        // no trim: legend-pure's parseInteger raises on surrounding whitespace in both modes (Long.valueOf,
+        // Long.parseLong; the orchestrator's decision, Phase 8, 2026-11-16)
+        SqlWriter.Piece digits = w -> w.append("ltrim(").expr(s, 0).append(", '+-')");
         return w -> w.append("(CASE WHEN ").expr(s, 4).append(" IS NULL THEN NULL WHEN ").piece(digits)
-                .append(" <> '' AND ").piece(digits).append(" NOT GLOB '*[^0-9]*' AND length(trim(").expr(s, 0)
-                .append(")) - length(").piece(digits).append(") <= 1 THEN CAST(trim(").expr(s, 0)
-                .append(") AS INTEGER) ELSE ").piece(raise(List.of(SqlExpr.Call.of(SqlFn.CONCAT,
-                        new SqlExpr.StringLit("Could not convert string '"), s,
-                        new SqlExpr.StringLit("' to INT64"))))).append(" END)");
+                .append(" <> '' AND ").piece(digits).append(" NOT GLOB '*[^0-9]*' AND length(").expr(s, 0)
+                .append(") - length(").piece(digits).append(") <= 1 THEN CAST(").expr(s, 0)
+                .append(" AS INTEGER) ELSE ").piece(raise(raiseArgs(new SqlExpr.RaiseText(
+                        com.legend.sql.RaiseKind.TEXT_NOT_INTEGER, List.of(s))))).append(" END)");
     }
 
     /** GREATEST/LEAST over the arguments, each replaced by the next non-NULL one when it is NULL: NULL only when every
@@ -2172,6 +2362,21 @@ public final class SQLite extends AnsiSqlRenderer {
         };
     }
 
+    /** SQLite's {@code concat} over {@code parts}, NULL-skipping as DuckDB's: at most 100 arguments to one call (SQLite's
+     *  limit on a function's arguments; the audit of 8477c703: a join of 101 literals refused), more nested in calls of
+     *  100 -- a concat of concats is the same text. */
+    private SqlWriter.Piece concatParts(List<SqlExpr> parts) {
+        int limit = 100;
+        if (parts.size() <= limit) {
+            return w -> w.append("concat(").join(parts, ", ", (x, p) -> x.piece(asText(p))).append(")");
+        }
+        List<SqlWriter.Piece> chunks = new java.util.ArrayList<>();
+        for (int at = 0; at < parts.size(); at += limit) {
+            chunks.add(concatParts(parts.subList(at, Math.min(parts.size(), at + limit))));
+        }
+        return w -> w.append("concat(").join(chunks, ", ", SqlWriter::piece).append(")");
+    }
+
     /** The lists concatenated, NULL ones as empty, each element re-held as its type. */
     private SqlWriter.Piece concatLists(List<SqlExpr> a, SqlExpr.Call c) {
         SqlType el = listElement(c);
@@ -2350,9 +2555,8 @@ public final class SQLite extends AnsiSqlRenderer {
      *  that is no date raises. */
     private SqlWriter.Piece parsedDate(SqlExpr x) {
         return w -> w.append("(SELECT CASE WHEN date(substr(__pp.t, 1, 10)) = substr(__pp.t, 1, 10) AND (length(__pp.t)"
-                + " = 10 OR substr(__pp.t, 11, 1) = ' ') THEN __pp.t ELSE ").piece(raise(List.of(SqlExpr.Call.of(
-                        SqlFn.CONCAT, new SqlExpr.StringLit("Could not parse '"), x,
-                        new SqlExpr.StringLit("' as a date"))))).append(" END FROM (SELECT ")
+                + " = 10 OR substr(__pp.t, 11, 1) = ' ') THEN __pp.t ELSE ").piece(raise(raiseArgs(new SqlExpr.RaiseText(
+                        com.legend.sql.RaiseKind.TEXT_NOT_DATE, List.of(x))))).append(" END FROM (SELECT ")
                 .piece(padded(dateTimeText(w2 -> w2.expr(x, 0)))).append(" AS t) AS __pp)");
     }
 
@@ -3178,22 +3382,27 @@ public final class SQLite extends AnsiSqlRenderer {
                 : delimited(schema + "." + table);
     }
 
-    /** A schema names no object of its own ({@link #tableName}): its creation and its drop are no statement. */
+    /** A schema names no object of its own ({@link #tableName}): its creation is no statement, and its drop is refused
+     *  by name -- a dropped schema's tables are every table whose name it prefixes, which no one statement of SQLite's
+     *  drops (the setup-SQL build, 2026-12-05: until then no statement either, and the tables outlived the drop). */
     @Override
     public String render(com.legend.sql.SqlDdl ddl) {
         com.legend.base.RunScope.planning("render a statement");
         return switch (ddl) {
             case com.legend.sql.SqlDdl.CreateSchema cs -> "SELECT 1;";
-            case com.legend.sql.SqlDdl.DropSchema ds -> "SELECT 1;";
+            case com.legend.sql.SqlDdl.DropSchema ds -> throw new DialectCapability("DROP SCHEMA " + ds.schema()
+                    + " ... CASCADE reached SQLite, whose schema is a prefix of its tables' names: the tables it would"
+                    + " drop are no one statement's, and none is left behind silently");
             case com.legend.sql.SqlDdl.CreateTable ct -> {
                 StringBuilder sb = new StringBuilder(ct.temporary() ? "Create Temporary Table " : "Create Table ")
                         .append(qualified(ct.schema(), ct.table(), ct.quoting())).append("(");
                 List<String> keys = new ArrayList<>();
                 for (int i = 0; i < ct.columns().size(); i++) {
                     com.legend.sql.SqlDdl.Column col = ct.columns().get(i);
-                    sb.append(i > 0 ? ", " : "").append(ddlIdentifier(col.name(), col.declaredQuoted())).append(' ')
-                            .append(ddlType(col.type()))
-                            .append(col.primaryKey() || col.notNull() ? " NOT NULL" : " NULL");
+                    String name = ddlIdentifier(col.name(), col.declaredQuoted());
+                    sb.append(i > 0 ? ", " : "").append(name).append(' ').append(ddlType(col.type()))
+                            .append(col.primaryKey() || col.notNull() ? " NOT NULL" : " NULL")
+                            .append(isoCheck(name, col.type()));
                     if (col.primaryKey()) {
                         keys.add(ddlKeyIdentifier(col.name(), col.declaredQuoted()));
                     }
@@ -3205,6 +3414,24 @@ public final class SQLite extends AnsiSqlRenderer {
             }
             case com.legend.sql.SqlDdl.DropTable dt ->
                     "Drop table if exists " + qualified(dt.schema(), dt.table(), dt.quoting()) + ";";
+        };
+    }
+
+    /** A date's or a date-time's column holds its ISO text (dateLit, timestampLit), the form whose texts compare as
+     *  the values compare: any other text is refused where it is stored, by a check the database names, never kept to
+     *  be compared wrongly later (the setup-SQL build, 2026-12-05: legend-engine's setup text writes '2015-8-15' where
+     *  H2 reads a date; SQLite kept the text). Empty for every other column. */
+    private static String isoCheck(String name, com.legend.sql.SqlDdl.ColumnType type) {
+        if (!(type instanceof com.legend.sql.SqlDdl.ColumnType.Plain p)) {
+            return "";
+        }
+        String day = "[0-9][0-9][0-9][0-9]-[0-1][0-9]-[0-3][0-9]";
+        return switch (p.kind()) {
+            case DATE -> " CHECK (" + name + " IS NULL OR " + name + " GLOB '" + day + "')";
+            case TIMESTAMP, TIMESTAMP_NS, TIMESTAMP_FINEST -> " CHECK (" + name + " IS NULL OR " + name + " GLOB '" + day
+                    + " [0-2][0-9]:[0-5][0-9]:[0-5][0-9]*')";
+            case BIGINT, SMALLINT, TINYINT, INTEGER, FLOAT, DOUBLE, REAL, BIT, TIME, JSON, VARCHAR, OTHER, DISTINCT,
+                 ARRAY, OBJECT -> "";
         };
     }
 
@@ -3267,7 +3494,7 @@ public final class SQLite extends AnsiSqlRenderer {
             case com.legend.sql.SqlDdl.ColumnType.Plain p -> switch (p.kind()) {
                 case BIGINT, SMALLINT, TINYINT, INTEGER, BIT -> "INTEGER";
                 case FLOAT, DOUBLE, REAL -> "REAL";
-                case TIMESTAMP, DATE, TIME, TIMESTAMP_NS, JSON, VARCHAR, OTHER, DISTINCT, ARRAY, OBJECT -> "TEXT";
+                case TIMESTAMP, DATE, TIME, TIMESTAMP_NS, TIMESTAMP_FINEST, JSON, VARCHAR, OTHER, DISTINCT, ARRAY, OBJECT -> "TEXT";
             };
             case com.legend.sql.SqlDdl.ColumnType.Sized z -> z.kind().toUpperCase(Locale.ROOT).contains("BINARY")
                     ? "BLOB" : "TEXT";
@@ -3322,4 +3549,14 @@ public final class SQLite extends AnsiSqlRenderer {
             default -> false;
         };
     }
+
+    /** {@inheritDoc} {@code printf}'s six decimals, trimmed; its {@code Inf} by Pure's name (no NaN is stored: a NaN reads as NULL; measured 2026-11-15). */
+    @Override
+    @SpellingArm
+    protected SqlWriter floatToText(SqlWriter writer, SqlExpr x) {
+        writer.append("replace(");
+        trimmedSix(writer, "rtrim", w -> w.append("printf('%.6f', ").expr(asDouble(x), 0).append(")"));
+        return writer.append(", 'Inf', 'Infinity')");
+    }
+
 }

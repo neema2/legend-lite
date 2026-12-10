@@ -380,13 +380,13 @@ docs/DESK_DATA_ROADMAP_2026_10_29.md A1): where datasets land, how their rows ar
 is closed: legend-engine's public history never held a parser for it, so lite's is its own, Studio's one written form
 kept exactly and every other field spelled by that form's conventions; the JSON is Legend's, held to legend-studio's
 round-trip fixtures (`core/src/test/resources/lakehouse/`). Lite adds the `Stream` and `Pull` read modes, the
-`LatestByKey` write mode and a dataset's `retention` (SEMANTICS_REGISTER S401-S405). A store's `include Ingest x::Y`
+`LatestByKey` write mode and a dataset's `retention` (the register's rows lakehouse-ingest-grammar, ingest-read-modes, ingest-function-dataset, batch-milestoned-columns and ingest-column-types). A store's `include Ingest x::Y`
 includes the database the ingest makes, a table for each dataset.
 
 | # | row | construct |
 |---|---|---|
 | (per the census) | parser/LakehouseIngestTest | `###Lakehouse` `Ingest` elements, and `include Ingest` in `###Relational` |
-| (per the census, 2026-11-15) | planner/DeploymentPlannerTest (4), planner/IngestTopicsTest, planner/DuckDbIngestPlansTest | ingests landing from topics and files, a `Deployment` (docs/DEPLOYMENT_DESIGN_2026_11_14.md), lite's own `Kafka`, `Files` and `Simulated` connections (S407, S409, S410), and `###DataProduct` (S408) |
+| (per the census, 2026-11-15) | planner/DeploymentPlannerTest (4), planner/IngestTopicsTest, planner/DuckDbIngestPlansTest | ingests landing from topics and files, a `Deployment` (docs/DEPLOYMENT_DESIGN_2026_11_14.md), lite's own `Kafka`, `Files` and `Simulated` connections (deployment-element, drop-location-connection, simulated-source-connection), and `###DataProduct` (data-product-shape) |
 
 - **Surfaces:** LEGEND_LITE and LEGEND_PLATFORM read the section (the registry's `LakehouseSectionGrammar`);
   LEGEND_ENGINE refuses it as an unknown section, in the engine's own words ("'Lakehouse' is not a known section

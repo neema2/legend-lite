@@ -38,7 +38,7 @@ class SessionStatementsOnceH2Test {
     }
 
     private static long sessionStatements() {
-        return StatementOrigin.snapshot()[StatementOrigin.SESSION.ordinal()];
+        return StatementOrigin.counted(StatementOrigin.SESSION);
     }
 
     @Test

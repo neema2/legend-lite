@@ -33,6 +33,37 @@ public interface ProgramKinds {
         return null;
     }
 
+    /** Whether the program's target is its OWN, a test body's (R17 C6): no setup and no product data on it -- the
+     *  program's own steps seed it, and any statement may read the process's catalog -- and its session answers the
+     *  same on every run (the dialect's repeatable session statements, G10: {@link Targets#repeatable}). False, the
+     *  query door's: the runtime's target with its declared setup, or the catalog's, the model's registration its
+     *  acquisition load. Asked where the planner read the program's door until step 9's S9 (2026-11-30). */
+    default boolean ownsItsTarget() {
+        return false;
+    }
+
+    /** CONNECTION DATA, not a question about who is asking (piece 2A, the orchestrator's choice of 2026-12-05, form
+     *  (ii)): whether the session's database already holds the system catalog -- the model's rows committed by a
+     *  preload made once, up front, by the runner that holds the model (the corpus's, the user's rule of 2026-12-01: "do
+     *  it ONCE upfront with nothing in the plans"). The test door's input; no product door sets it.
+     *
+     *  <p>Whether the program reads the corpus's PRELOADED catalog (2026-12-01,
+     *  docs/records/corpus-catalog-preload-2026-12-01.md): every catalog target it names is the one named for its
+     *  model ({@code SystemCatalog.preloaded}: no load), and it places no registration of the model's rows -- its steps
+     *  read them where the preload committed them. Where no preload made that catalog, or the process's catalog is
+     *  another, exec refuses the run by the catalog's name; nothing here is trusted. True for a test body whose runner
+     *  preloaded its model; false, the query door's and every other test body's: the model's rows are registered in the
+     *  run's turn and rolled back with it. */
+    default boolean catalogPreloaded() {
+        return false;
+    }
+
+    // (answersAsATest, whether the program's last statement answered as a test body's -- no value as no row, a handle
+    // as no value, a last execute(...) as its frame's rows, its code around its frames outside any store query, an
+    // unplanned effect in the test door's words: deleted by piece 2(b), 2026-12-06. One rule plans every program,
+    // whoever wrote it: a last execute(...) answers Pure's whole Result and a handle whose answer is read is refused,
+    // the user's decisions 2 and 4 of that day)
+
     /** The statements of the steps planned before the program, which the library places among its statements (a
      *  test's asserts, each planned by its judge first): the planner reads them ahead of the loop for what the program
      *  must hold before its first step -- the graph's system store's seed where one of them reads it (2026-11-05,
@@ -40,4 +71,8 @@ public interface ProgramKinds {
     default java.util.List<com.legend.executionplan.ExecutionPlan.Node> plannedAhead() {
         return java.util.List.of();
     }
+
+    // (afterInlining, the step a program's statements were handed to after inlining, census C07b of the one-edition
+    // program, 2026-12-03: deleted with the step, build 3 of the one-edition program's commit Z, 2026-12-04; a door writes legend-engine's
+    // deprecated toDDL texts at its input, and the planner refuses every other plan or SQL text by name)
 }

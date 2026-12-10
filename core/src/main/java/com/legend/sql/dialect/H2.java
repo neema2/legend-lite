@@ -13,9 +13,9 @@ import java.util.Set;
 
 /**
  * The H2 EXECUTION dialect (H2_BACKEND.md §12 step 8) — a sibling of
- * {@link DuckDb} extending {@link AnsiSqlRenderer}, NEVER
- * {@link EngineStyleH2} (whose output is byte-pinned to the engine's
- * golden TEXT and stays quarantined). This dialect's contract is
+ * {@link DuckDb} extending {@link AnsiSqlRenderer} (legend-engine's
+ * golden-text printer, which extended it, went with that text: A2 of the
+ * compatibility program, 2026-11-19, CP-4). This dialect's contract is
  * EXECUTABLE SQL for lite's ONE H2, 2.5.252 (the user, 2026-11-05: "I want latest version of H2"; until then core
  * and the corpus ran 2.1.214, legend-engine's own and patched, and PCT's lane 2.4.240 through a second dialect,
  * {@code H2Modern}, chosen by the connected server's version; register S141): every spelling here was probed against
@@ -31,6 +31,11 @@ import java.util.Set;
  */
 public class H2 extends AnsiSqlRenderer {
 
+    @Override
+    protected String product() {
+        return "H2";
+    }
+
     /** The words H2 2.x reserves that legend-engine's own H2 session frees ({@code NON_KEYWORDS}: H2Manager's list,
      *  4.145.0), so a golden replayed here reads as it did in the engine's run. A session's setting, which commits no
      *  transaction: H2's session statement ({@link #sessionSetup}). */
@@ -40,17 +45,17 @@ public class H2 extends AnsiSqlRenderer {
 
     /** H2's session statement: the engine's non-keywords, set on every connection (a session's setting; measured on
      *  2.5.252: it commits no open transaction). */
-    static final List<String> SESSION_SETUP = List.of("SET NON_KEYWORDS " + NON_KEYWORDS);
+    public static final List<String> SESSION_SETUP = List.of("SET NON_KEYWORDS " + NON_KEYWORDS);
 
-    /** The settings an H2 database must have, the engine's own (H2Manager / H2Defaults, 4.145.0): {@code MODE=LEGACY},
-     *  and {@code DEFAULT_NULL_ORDERING=HIGH}, the engine's null placement (null is largest -- ascending nulls last,
-     *  descending first), which its printer leaves bare because the database already orders that way. Both are the
-     *  database's, and their {@code SET} commits an open transaction (measured on 2.5.252), so they are the target's
-     *  data, written on the URL of an in-memory database exec opens and read back from a session it did not
-     *  ({@code INFORMATION_SCHEMA.SETTINGS} reports each as written: {@code LEGACY}, {@code HIGH}; the read-back's rows
-     *  are the settings it has otherwise, the database comparing, {@link #differing}). */
-    static final DatabaseSettings DATABASE_SETTINGS = differing(List.of(new Setting("MODE", "LEGACY"),
-            new Setting("DEFAULT_NULL_ORDERING", "HIGH")));
+    /** THE PRODUCT'S H2 SETTINGS (the audit's J22, RULED by the user 2026-11-17): H2's own defaults, declared
+     *  ({@code MODE=REGULAR}, {@code DEFAULT_NULL_ORDERING=LOW}: what a bare 2.5.252 database answers, measured); the
+     *  null placement is written on every sort key ({@code AnsiSqlRenderer.sortKey}), as on every other database. A
+     *  database's settings are its connection's data (the one-edition program's L6, 2026-12-03, census C03: until then
+     *  a two-form kind, {@code DatabaseSettingsForm}, whose two forms were {@code ProductDatabaseSettings} and the
+     *  edge's {@code EngineDatabaseSettings}; legend-engine's are the data its door's H2 is made with,
+     *  {@code edge.PureText.dialect}). */
+    public static final List<Setting> PRODUCT_SETTINGS = List.of(new Setting("MODE", "REGULAR"),
+            new Setting("DEFAULT_NULL_ORDERING", "LOW"));
 
     /** {@code required} with the statement answering each of them the database does NOT have, as one text
      *  ({@code NAME=VALUE}, by name; {@code NAME=(not reported)} for one it does not report at all): none where it has
@@ -58,7 +63,7 @@ public class H2 extends AnsiSqlRenderer {
      *  final audit's J4, 2026-11-12: until then a setting the database did not report answered no row, so it passed).
      *  Measured on 2.5.252: a bare database answers {@code DEFAULT_NULL_ORDERING=LOW} and {@code MODE=REGULAR}, a name
      *  it does not have {@code (not reported)}. */
-    static DatabaseSettings differing(List<Setting> required) {
+    public static DatabaseSettings settings(List<Setting> required) {
         StringBuilder sql = new StringBuilder("SELECT R.SETTING || '=' || COALESCE(S.SETTING_VALUE, '(not reported)')"
                 + " FROM (VALUES ");
         for (int i = 0; i < required.size(); i++) {
@@ -85,6 +90,12 @@ public class H2 extends AnsiSqlRenderer {
         return 9;
     }
 
+    /** {@inheritDoc} 9: its TIMESTAMP(9) keeps nanoseconds (ruling 7, 2026-12-05). */
+    @Override
+    public int finestTimestampDigits() {
+        return 9;
+    }
+
     /** {@inheritDoc} 6: its {@code TIMESTAMP}'s default precision (measured on 2.5.252: a finer digit is rounded) (S181, A7, 2026-11-10). */
     @Override
     public int timestampColumnDigits() {
@@ -102,10 +113,10 @@ public class H2 extends AnsiSqlRenderer {
         return SESSION_SETUP;
     }
 
-    /** {@inheritDoc} {@code MODE=LEGACY}, {@code DEFAULT_NULL_ORDERING=HIGH} ({@link #DATABASE_SETTINGS}). */
+    /** {@inheritDoc} The settings this H2 was made with, its connection's data. */
     @Override
-    public @com.legend.base.Nullable DatabaseSettings databaseSettings() {
-        return DATABASE_SETTINGS;
+    public DatabaseSettings databaseSettings() {
+        return settings;
     }
 
     /** This database's name for each scalar type, a refusal where it has none (the dialect program's Phase 1,
@@ -116,7 +127,7 @@ public class H2 extends AnsiSqlRenderer {
             case BOOLEAN -> "BOOLEAN";
             case INTEGER -> "INTEGER";
             case BIGINT -> "BIGINT";
-            case HUGEINT -> "NUMERIC(38)";
+            case HUGEINT -> "NUMERIC(39)";
             case DOUBLE -> "DOUBLE PRECISION";
             case VARCHAR, TEMPORAL_TEXT -> "VARCHAR";
             case DATE -> "DATE";
@@ -151,12 +162,14 @@ public class H2 extends AnsiSqlRenderer {
         // a lateral over a constant list first: its rows need no correlation (ConstantLateralsAsRows)
         ps.add(new ConstantLateralsAsRows());
         ps.add(new LateralExplodeToUnion());
+        // a lateral that only filters its source by the row before it: a join (CorrelatedFiltersAsJoins)
+        ps.add(new CorrelatedFiltersAsJoins());
         ps.add(new AggregatesDeliverDouble(java.util.Set.of(com.legend.sql.SqlAgg.Fn.AVG)));
         // a select that only names its subselect's columns folded into it: H2 plans each nested derived table again at
         // every level above it (ProjectionWrapsFold)
         ps.add(new ProjectionWrapsFold(n -> n.toUpperCase(java.util.Locale.ROOT)));   // a bare name labelled in upper case
         // and a select over one subselect merged into it where the answer is kept (SelectMerge, 2026-11-04)
-        ps.add(new SelectMerge(n -> n.toUpperCase(java.util.Locale.ROOT)));
+        ps.add(new SelectMerge(n -> n.toUpperCase(java.util.Locale.ROOT), SelectMerge.IN_PLACE));
         // and a chain of windowed levels laid out again, each value once (SelectLayers, 2026-11-04, #169)
         ps.add(new SelectLayers(n -> n.toUpperCase(java.util.Locale.ROOT)));
         // (SharedRelationsInPlace.bindingAValue went 2026-11-06, with main's H2 2.5.252: a shared relation that binds a
@@ -193,7 +206,7 @@ public class H2 extends AnsiSqlRenderer {
      * words the STOCK parser rejects in alias position (witnessed:
      * {@code AS right} &rarr; syntax error) that the engine's laxer
      * FORK omits. Execution-dialect-only — golden text channels use
-     * {@link #ENGINE_LEXICON} or {@link EngineStyleH2#LEXICON}. */
+     * {@link #ENGINE_LEXICON}. */
     public static final Lexicon LEXICON = new Lexicon('"',
             java.util.stream.Stream.concat(
                     ENGINE_LEXICON.reservedWords().stream(),
@@ -230,8 +243,19 @@ public class H2 extends AnsiSqlRenderer {
      * backend without it), JSON constructors only. */
     public static final CarrierStrategies.Caps CAPS = new CarrierStrategies.Caps(false, false, false, false);
 
+    private final DatabaseSettings settings;
+
+    /** The product's H2 ({@link #PRODUCT_SETTINGS}). */
     public H2() {
+        this(PRODUCT_SETTINGS);
+    }
+
+    /** H2 on a database with {@code settings}: the connection's data, which the door that admits the query states (P8
+     *  of the one-edition proof, 2026-12-02: legend-engine's door's H2 is legend-engine's database; until then the plan
+     *  style's two-form {@code DatabaseSettingsForm}, which an edge subclass read; a list since L6, 2026-12-03). */
+    public H2(List<Setting> settings) {
         super(LEXICON);
+        this.settings = settings(settings);
     }
 
     @Override
@@ -295,6 +319,11 @@ public class H2 extends AnsiSqlRenderer {
      *  not expressible in CSVREAD's options, refused by name. */
     @Override
     public CsvLoad csvLoad(com.legend.sql.SqlDml.LoadCsv load) {
+        // its record check's raise a site of the load's one table (phase D's Phase 2, 2026-11-16)
+        return collectingSites(() -> csvStatements(load), CsvLoad::withSites);
+    }
+
+    private CsvLoad csvStatements(com.legend.sql.SqlDml.LoadCsv load) {
         for (char c : new char[] {load.delimiter(), load.quote()}) {
             if (Character.isWhitespace(c)) {
                 throw new DialectCapability("a CSV file whose delimiter or quote is white space: H2's CSVREAD takes"
@@ -366,6 +395,17 @@ public class H2 extends AnsiSqlRenderer {
         m.put("BINARY VARYING", InformationSchemaCatalog.TypeCode.VARBINARY);
         m.put("BINARY", InformationSchemaCatalog.TypeCode.BINARY);
         return m;
+    }
+
+    /** A list's elements with their places ({@link com.legend.sql.SqlSource.ListElements}): a list literal as a UNION
+     *  ALL of one-row selects, each the element under the element's column and its place -- the explosion it replaces,
+     *  with the place (H2 holds a list as JSON, whose UNNEST answers JSON values, and an array would keep each
+     *  literal's own type: 'a' a CHARACTER, 1.0 and 1.000 two scales, which the judges then read apart: #179's round
+     *  on b9afc1e1; 2026-12-10, C3). A list that is no literal is refused by name: the lowering reads only a literal's
+     *  places. */
+    @Override
+    protected SqlWriter listElementsSource(SqlWriter writer, com.legend.sql.SqlSource.ListElements le) {
+        return literalRowsSource(writer, le);
     }
 
     /** Aliases and every DERIVED label quote UNCONDITIONALLY — the
@@ -476,7 +516,7 @@ public class H2 extends AnsiSqlRenderer {
                 case TIMESTAMP -> "TIMESTAMP";
                 case DATE -> "DATE";
                 case TIME -> "TIME(9)"; // (a fraction of a second kept, as the cast's)
-                case TIMESTAMP_NS -> "TIMESTAMP(9)";
+                case TIMESTAMP_NS, TIMESTAMP_FINEST -> "TIMESTAMP(9)";
                 case JSON -> "JSON";
                 case VARCHAR -> "VARCHAR";
                 case OTHER, DISTINCT, ARRAY, OBJECT -> throw DdlSpelling.unspelled(p.kind());
@@ -484,12 +524,6 @@ public class H2 extends AnsiSqlRenderer {
             case com.legend.sql.SqlDdl.ColumnType.Sized z -> DdlSpelling.sized(z);
             case com.legend.sql.SqlDdl.ColumnType.Scaled s -> DdlSpelling.scaled(s);
         };
-    }
-
-    /** The engine's H2 text is H2's own. */
-    @Override
-    public String fromEngineText(String statement) {
-        return statement;
     }
 
     /** H2 types a parameter when it prepares the statement — by its neighbour (a decimal beside an integer column is
@@ -574,6 +608,8 @@ public class H2 extends AnsiSqlRenderer {
         // every function, each by name: the switch is this dialect's whole table (the dialect program's Phase 1,
         // 2026-10-13: an exhaustive switch, so a new function asks this dialect too)
         return switch (c.fn()) {
+            // census J20 (2026-11-18): the one numeric rule, this dialect's full match (AnsiSqlRenderer.isNumeric)
+            case IS_NUMERIC -> isNumeric(writer, c.args().get(0), parentPrec);
             case FORMAT -> formatArm(writer, c);
             case EQUAL -> equalArm(writer, c, parentPrec);
             case DATE_DIFF -> dateDiffArm(writer, c);
@@ -652,11 +688,14 @@ public class H2 extends AnsiSqlRenderer {
             case IS_NOT_NULL -> isNotNullTest(writer, c.args());
             case IN -> inList(writer, c.args(), parentPrec);
             // 64-bit parse (PCT Long.MIN/MAX round-trips)
-            case PARSE_INT -> castAs(writer, c.args().get(0), "BIGINT");
+            case PARSE_INT -> parseInteger(writer, c.args().get(0));
+            case CAST_INT, CAST_FLOAT -> rawCast(writer, c, parentPrec);
             // NULL-skipping flat concat (the database's concat skips NULL arguments)
             case CONCAT -> concatFlat(writer, c.args());
             // joinStrings' interleaved concat, never flattened
             case CONCAT_JOIN -> writer.function("concat", c.args());
+            // the product's join of a row's cells: CONCAT_WS skips a NULL part with its separator (measured, Phase 3)
+            case CONCAT_WS -> writer.function("concat_ws", c.args());
             case PI -> writer.append("pi()");
             case CEILING -> bigintOf(writer, "ceil", c.args());
             case FLOOR -> bigintOf(writer, "floor", c.args());
@@ -675,17 +714,25 @@ public class H2 extends AnsiSqlRenderer {
             case TODAY -> writer.append("current_date");
             case NOW -> writer.append("now()");
             case DATE_TRUNC_DAY -> castAs(writer, c.args().get(0), "DATE");
-            case DATE_TRUNC -> dateTruncDateGrained(writer, c.args(),
-                    stringLit(datePart(part(a.get(0))).toLowerCase(java.util.Locale.ROOT)));
+            // a week starts on Monday, Pure's (firstDayOfWeek is mostRecentDayOfWeek(Monday), legend-engine's
+            // dateExtension.pure): H2's 'week' starts on the session locale's first day, Sunday under en_US (measured,
+            // track A5, 2026-11-19: firstDayOfWeek(%2014-12-04) answered 2014-11-30 where every other database answers
+            // 2014-12-01); its 'iso_week' starts on Monday
+            case DATE_TRUNC -> dateTruncDateGrained(writer, c.args(), stringLit(part(a.get(0)) == com.legend.sql.DatePart.WEEK
+                    ? "iso_week" : datePart(part(a.get(0))).toLowerCase(java.util.Locale.ROOT)));
             case CURRENT_USER_FN -> writer.append("current_user");
-            case IS_DISTINCT_FROM, NULL_SAFE_NOT_EQUAL -> distinctFrom(writer, c.args());
-            case NULL_SAFE_EQUAL -> notDistinctFrom(writer, c.args());
+            case IS_DISTINCT_FROM, NULL_SAFE_NOT_EQUAL, NULL_SAFE_EQUAL, SAME_IN_ORDER, SAME_IN_ANY_ORDER -> nullSafe(writer, c);
             // parseDate(text): the ISO text as a timestamp
             case PARSE_DATE -> castAs(writer, c.args().get(0), "TIMESTAMP");
             // Pure's divide-with-scale is HALF_UP: plain ROUND (half away from zero)
             case ROUND_HALF_UP -> writer.function("ROUND", c.args());
-            case FLOAT_CANON -> floatCanonByText(writer, c.args(), parentPrec);
-            case FLOAT_PRINT -> floatPrintByText(writer, c, parentPrec);
+            // the database's own ROUND over the arguments as given (legend-engine's roundOfTheDatabase, L4)
+            case ROUND_RAW, DECIMAL_RAW -> asGiven(writer, c, "ROUND", "DECIMAL");
+            case FLOAT_TO_TEXT -> floatToText(writer, c.args().get(0));
+            // a Float's full-precision text: H2's own cast (Java's shortest digits, which read back)
+            case FLOAT_FULL_TEXT -> castAs(writer, c.args().get(0), "VARCHAR");
+            case DATETIME_TO_TEXT, DATETIME_CANON_TEXT, CELL_TEXT ->
+                    throw expandedFirst(c);
             // the hooks: this dialect's own (or the base's refusal)
             case LIST_FILTER, LIST_TRANSFORM, LIST_CONCAT, LIST_GET, LIST_AT, LIST_POSITION, LIST_ZIP, LIST_DISTINCT,
                  LIST_APPEND, LIST_SUM, LIST_MIN, LIST_MAX, LIST_AVG, LIST_MEDIAN, LIST_MODE, LIST_SORT,
@@ -723,22 +770,21 @@ public class H2 extends AnsiSqlRenderer {
             case TAN -> writer.function("tan", c.args());
             // outside [-1, 1] the engine's H2 (2.1.214) answers NaN and H2 2.5 raises, as DuckDB does: the domain
             // guarded, the engine's answer (the DuckDB dialect's own guard)
-            case ASIN -> domainGuarded(writer, "asin", c.args());
-            case ACOS -> domainGuarded(writer, "acos", c.args());
+            case ASIN, ACOS, ASIN_IN_DOMAIN, ACOS_IN_DOMAIN -> inverseTrig(writer, c);
             case ATAN -> writer.function("atan", c.args());
             case ATAN2 -> writer.function("atan2", c.args());
             case SINH -> writer.function("sinh", c.args());
             case COSH -> writer.function("cosh", c.args());
             case TANH -> writer.function("tanh", c.args());
             case REGEXP_EXTRACT_ALL -> writer.function("regexp_extract_all", c.args());
-            case REGEXP_REPLACE -> writer.function("regexp_replace", c.args());
+            case REGEXP_REPLACE -> regexpReplace(writer, c);
             case MAP_FROM_LISTS -> writer.function("map", c.args());
             case MAP_FROM_ENTRIES -> writer.function("map_from_entries", c.args());
             case MAP_EXTRACT -> writer.function("map_extract", c.args());
             case MAP_KEYS -> writer.function("map_keys", c.args());
             case MAP_VALUES -> writer.function("map_values", c.args());
             case MAP_CONCAT -> writer.function("map_concat", c.args());
-            case SUBSTRING -> writer.function("substr", c.args());
+            case SUBSTRING, SUBSTRING_AS_GIVEN -> writer.function("substr", c.args());
             case MATCHES -> writer.function("regexp_like", c.args());
             case LEFT -> writer.function("left", c.args());
             case RIGHT -> writer.function("right", c.args());
@@ -787,7 +833,6 @@ public class H2 extends AnsiSqlRenderer {
             case LIST_LENGTH -> listLength(writer, c);
             case STRFTIME -> writer.function("formatdatetime", c.args());
             case STRPTIME -> writer.function("parsedatetime", c.args());
-            case FLOOR_RAW -> writer.function("floor", c.args());
             case JSON_TYPE -> jsonType(writer, c.args().get(0));
             case JSON_ARRAY_LENGTH -> writer.function("json_array_length", c.args());
             case JSON_PRETTY -> writer.function("json_pretty", c.args());
@@ -993,8 +1038,8 @@ public class H2 extends AnsiSqlRenderer {
     }
 
     /** A DurationUnit's part -> H2 dateadd unit keyword (the
-     * engine's extensionDefaults mapToDBUnitType; duplicated from the
-     * QUARANTINED EngineStyleH2 deliberately — semantic unit data, not
+     * engine's extensionDefaults mapToDBUnitType; once duplicated in
+     * legend-engine's SQL-text printer, deleted with A2, 2026-11-19 — semantic unit data, not
      * golden formatting). */
     private static String dateUnit(com.legend.sql.DatePart unit) {
         return switch (unit) {
@@ -1283,17 +1328,25 @@ public class H2 extends AnsiSqlRenderer {
                 .append(desc ? " DESC" : "").append(")");
     }
 
-    /** A list of the group's values: {@code JSON_ARRAYAGG(x[ ORDER BY keys] NULL ON NULL)}. */
+    /** A list of the group's values: {@code JSON_ARRAYAGG(x[ ORDER BY keys] NULL ON NULL)}. H2 2.5.252 rewrites an
+     *  ORDERED {@code JSON_ARRAYAGG} nested anywhere in a derived table with its null clause BEFORE its {@code ORDER BY}
+     *  and then refuses its own text ("expected )"; probed 2026-11-22, item 3's S4, on a derived table, a scalar
+     *  subquery inside one, and a grouped one: every form fails, a top-level one passes). So an ordered list of a value
+     *  the typing proves never NULL is written with no null clause (ABSENT and NULL ON NULL agree where no NULL
+     *  arrives: the database judge's typed lists, which drop their NULLs); every other list keeps NULL ON NULL, its
+     *  [null] element DuckDB's (the S4 audit's MEDIUM 3: the omission scoped to the ordered form H2 cannot spell). */
     private SqlWriter listOfValues(SqlWriter writer, com.legend.sql.SqlAgg.Reducer r) {
-        writer.append("JSON_ARRAYAGG(").expr(r.args().get(0), 0);
+        SqlExpr value = r.args().get(0);
+        boolean neverNull = !r.orderBy().isEmpty() && value.type() instanceof com.legend.sql.TypeFact.Typed t
+                && !t.nullable();
+        writer.append("JSON_ARRAYAGG(").expr(value, 0);
         if (!r.orderBy().isEmpty()) {
-            writer.append(" ORDER BY ").join(r.orderBy(), ", ", (w, k) -> w.expr(k.expr(), 0)
-                    .append(k.ascending() ? " ASC" : " DESC")
-                    .append(k.nullOrder() == null ? ""
-                            : k.nullOrder() == com.legend.sql.SqlSelect.SortKey.NullOrder.NULLS_FIRST
-                                    ? " NULLS FIRST" : " NULLS LAST"));
+            // a key with no null order written explicitly, as every sort key is (AnsiSqlRenderer.sortKey: NULL the
+            // largest), never left to the session's default ordering, which differs by connection (the second
+            // independent audit of 2026-12-03, F9: legend-engine's door's H2 sessions order NULL high, lite's low)
+            writer.append(" ORDER BY ").join(r.orderBy(), ", ", (w, k) -> sortKey(w, k));
         }
-        return writer.append(" NULL ON NULL)");
+        return writer.append(neverNull ? ")" : " NULL ON NULL)");
     }
 
     /** Banker's ROUND (probed on 2.1.214 against DuckDB ROUND_EVEN over
@@ -1370,8 +1423,71 @@ public class H2 extends AnsiSqlRenderer {
      * reference text via CASE — detection is by node shape (EXISTS,
      * literals, comparisons, logic, null tests, membership), never by
      * guessing a column's type. */
+    /** parseInteger, guarded ({@link #guardedParseInt}); the cast reads the text the grammar admitted alone. */
+    private SqlWriter parseInteger(SqlWriter writer, SqlExpr x) {
+        SqlWriter.Piece matches = w -> w.append("REGEXP_LIKE(").expr(x, 0).append(", '^[+-]?[0-9]+$')");
+        return guardedParseInt(writer, x, matches,
+                w -> w.append("CAST(").piece(admitted(x, matches)).append(" AS BIGINT)"));
+    }
+
+    /** The text a parse's grammar admitted, else NULL: H2 folds a cast of a constant when it PREPARES the statement,
+     *  in a CASE arm never taken too (the golden net, 2026-11-17: parseInteger('abc') raised H2's "Data conversion
+     *  error" before the guard chose), so the conversion is written over this, which folds to NULL where the grammar
+     *  refuses and leaves the guard's named raise to answer. */
+    private static SqlWriter.Piece admitted(SqlExpr x, SqlWriter.Piece matches) {
+        return w -> w.append("CASE WHEN ").piece(matches).append(" THEN ").expr(x, 0).append(" END");
+    }
+
+    /** Whether {@code v} navigates a value H2 carries as JSON (a variant's path, a struct's field): its result is JSON,
+     *  read as a typed value only through a cast ({@link #variantAwareCast}). */
+    private static boolean navigation(SqlExpr v) {
+        return v instanceof SqlExpr.Call call && (call.fn() == SqlFn.VARIANT_GET || call.fn() == SqlFn.VARIANT_ELEMENTS)
+                || v instanceof SqlExpr.StructGet;
+    }
+
+    /** {@inheritDoc} Not a navigation's: H2 holds it as JSON ({@link #navigation}). */
+    @Override
+    protected boolean judgesAsHeld(SqlExpr.Cast c) {
+        return super.judgesAsHeld(c) && !navigation(c.value());
+    }
+
     @Override
     protected SqlWriter variantAwareCast(SqlWriter writer, SqlExpr.Cast c) {
+        if (c.target() instanceof com.legend.sql.SqlType.Array && c.value() instanceof SqlExpr.ArrayLit empty
+                && empty.elements().isEmpty()) {
+            // the EMPTY list given its element type: H2 carries a list as JSON, which has
+            // no element type to cast to -- the list as it is written (as listLength reads an Array-typed cast).
+            // Step 6B, slice 6: CAST(JSON_ARRAY() AS BIGINT[]) was a syntax error
+            return writer.expr(c.value(), 0);
+        }
+        if (c.target() == com.legend.sql.SqlType.Scalar.TIMESTAMP && judged(c)) {
+            // a judge's instant written as its text (register S399; S181, the user's rule of 2026-11-22): read as a
+            // TIMESTAMP(9), every digit a literal here keeps -- H2's cast to TIMESTAMP rounds a seventh -- and a text
+            // with a nonzero digit past the ninth refused, never rounded (a value H2 types as a date-time is compared
+            // as it holds it: judgesAsHeld); a field of a struct H2 carries as JSON read as its text first
+            SqlExpr v = navigation(c.value())
+                    ? new SqlExpr.Cast(c.value(), com.legend.sql.SqlType.Scalar.VARCHAR, SqlExpr.Reason.JUDGE)
+                    : c.value();
+            return judgedText(writer, v, 9, w -> w.append("REGEXP_LIKE(").expr(v, 0).append(", '" + digitPast(9) + "')"),
+                    w -> w.append("CAST(").expr(v, 0).append(" AS TIMESTAMP(9))"));
+        }
+        // a double's Float literal is H2's double already (floatLiteral: CAST(x AS DOUBLE PRECISION)): its cast to a
+        // double is the identity, never written again (S20's waste look, 2026-11-17)
+        if (c.target() == com.legend.sql.SqlType.Scalar.DOUBLE && c.value() instanceof SqlExpr.FloatLit f && f.isDouble()
+                && Double.isFinite(f.value())) {
+            return writer.expr(f, 0);
+        }
+        // parseFloat: a refusal raised H2's own conversion error, never lite's kind (the user's error design,
+        // 2026-11-16): legend-pure's grammar, Java regex (\p{Space} for the POSIX class REGEXP_LIKE does not read),
+        // the trailing f stripped before H2's cast, which holds NaN and Infinity itself (Phase 8)
+        if (isParseFloat(c)) {
+            SqlExpr x = c.value();
+            SqlWriter.Piece matches = w -> w.append("REGEXP_LIKE(").expr(x, 0)
+                    .append(", '" + FLOAT_GRAMMAR.replace("[[:space:]]", "\\p{Space}") + "')");
+            return guardedParseFloat(writer, x, matches,
+                    w -> w.append("CAST(TRIM(REGEXP_REPLACE(").piece(admitted(x, matches))
+                            .append(", '[fF]\\p{Space}*$', '')) AS DOUBLE PRECISION)"));
+        }
         if (c.target() == com.legend.sql.SqlType.Scalar.JSON) {
             return jsonParseCast(writer, c);
         }
@@ -1386,10 +1502,11 @@ public class H2 extends AnsiSqlRenderer {
         // with them). H2 has no JSON_VALUE. A number or a boolean is its text; a JSON null is SQL's NULL (its text the
         // word null, where a JSON string "null" is quoted); a decimal target takes the text as a scalar one does (the
         // lane round 33's stress finding, 2026-11-10)
-        boolean navigation = c.value() instanceof SqlExpr.Call call
-                && (call.fn() == SqlFn.VARIANT_GET || call.fn() == SqlFn.VARIANT_ELEMENTS)
-                || c.value() instanceof SqlExpr.StructGet;
-        if (navigation && (c.target() instanceof com.legend.sql.SqlType.Scalar
+        // (a value typed JSON -- a variant, an Any's carrier -- read as a number, a decimal or a Boolean the same way:
+        // H2 refuses the direct cast, the audit of 2026-11-22; its VARCHAR cast stays the JSON text, the variant's)
+        boolean jsonValue = c.value().type() instanceof com.legend.sql.TypeFact.Typed jt
+                && jt.type() == com.legend.sql.SqlType.Scalar.JSON && c.target() != com.legend.sql.SqlType.Scalar.VARCHAR;
+        if ((navigation(c.value()) || jsonValue) && (c.target() instanceof com.legend.sql.SqlType.Scalar
                 || c.target() instanceof com.legend.sql.SqlType.Decimal)) {
             writer.append("CAST(CASE WHEN CAST(").expr(c.value(), 0).append(" AS VARCHAR) LIKE '\"%' THEN STRINGDECODE(")
                     .append("SUBSTRING(CAST(").expr(c.value(), 0).append(" AS VARCHAR), 2, LENGTH(CAST(")
@@ -1438,6 +1555,17 @@ public class H2 extends AnsiSqlRenderer {
      *  argument alone and a NULL falls through the CASE to NULL (2026-11-06: an ELSE NaN answered {@code true} for
      *  {@code $x.rateOpt->map(v|$v->sin()->acos()->greaterThan(1.3))} over an absent value, the stress corpus's
      *  VN_Acos and VN_Asin on the H2 lane; SQLite's and MariaDB's guards test for NULL first, for the same reason). */
+    private SqlWriter inverseTrig(SqlWriter writer, SqlExpr.Call c) {
+        String fn = c.fn() == SqlFn.ASIN || c.fn() == SqlFn.ASIN_IN_DOMAIN ? "asin" : "acos";
+        if (c.fn() == SqlFn.ASIN || c.fn() == SqlFn.ACOS) {
+            return domainGuarded(writer, fn, c.args());
+        }
+        // within the domain by the statement's own guard: the function over its argument clamped all the same,
+        // because H2 folds a constant inside a CASE's untaken branch too and raises on acos(2.0) there
+        return writer.append(fn).append("(LEAST(GREATEST(").expr(c.args().get(0), 0).append(", -1), 1))");
+    }
+
+    /** The guarded form of {@link #inverseTrig}: {@code ASIN} and {@code ACOS} themselves. */
     private SqlWriter domainGuarded(SqlWriter writer, String fn, List<SqlExpr> a) {
         return writer.append("(CASE WHEN (").expr(a.get(0), 0).append(") BETWEEN -1 AND 1 THEN ").append(fn)
                 .append("(LEAST(GREATEST(").expr(a.get(0), 0).append(", -1), 1)) WHEN (").expr(a.get(0), 0)
@@ -1461,6 +1589,11 @@ public class H2 extends AnsiSqlRenderer {
      *  the base renderer's wall. */
     @Override
     protected SqlWriter variantGet(SqlWriter writer, List<SqlExpr> args) {
+        if (args.get(1) instanceof SqlExpr.StringLit root && root.value().equals("$")) {
+            // the root is the value itself (a Variant read as its text: CastPolicy; item 3's S4: until 2026-11-22 the
+            // field "$", which H2 reads as no member)
+            return writer.append("(").expr(args.get(0), 0).append(")");
+        }
         if (args.get(1) instanceof SqlExpr.StringLit key) {
             return writer.append("(").expr(args.get(0), 7).append(").\"")
                     .append(key.value().replace("\"", "\"\"")).append("\"");
@@ -1524,7 +1657,7 @@ public class H2 extends AnsiSqlRenderer {
      *  {@code \x{h…}}, so no character is special inside the class. It used to call
      *  {@code legend_h2_extension_split_part}, a function only the engine's H2 (and our test
      *  harness) installs, so product SQL failed on a plain H2 (execution plan W0.2(a)); that
-     *  spelling stays where it belongs, in {@link EngineStyleH2}'s golden text. A separator that
+     *  spelling was legend-engine's golden text's alone (gone with it, A2, 2026-11-19). A separator that
      *  is not a literal has no spelling here and is refused. */
     @Override
     protected SqlWriter splitPartCall(SqlWriter writer, java.util.List<SqlExpr> a) {
@@ -1603,5 +1736,109 @@ public class H2 extends AnsiSqlRenderer {
     @Override
     protected boolean writesGridReports() {
         return true;
+    }
+
+    /** {@inheritDoc} The value's six-decimal DECIMAL text, trimmed; H2's NaN and infinities, which no DECIMAL holds, as its own text of them, Java's (NaN exceeds every number, so one test finds the three; measured on 2.5.252, 2026-11-15). */
+    @Override
+    @SpellingArm
+    protected SqlWriter floatToText(SqlWriter writer, SqlExpr x) {
+        writer.append("CASE WHEN ABS(").expr(x, 0).append(") > 1.7976931348623157E308 THEN CAST(").expr(x, 0)
+                .append(" AS VARCHAR) ELSE ");
+        trimmedSix(writer, "rtrim", w -> w.append("CAST(CAST(").expr(x, 0).append(" AS DECIMAL(1000, 6)) AS VARCHAR)"));
+        return writer.append(" END");
+    }
+
+    /** A Float literal is the double (S20, Phase 5b, 2026-11-17): H2 reads an exponent literal as a DECFLOAT and a
+     *  plain one as a NUMERIC (measured, 2.5.252), so the double's digits cast; a negative zero cast from its text (the
+     *  orchestrator's round 56, 2026-11-15: -0.0 was written 0.0). */
+    @Override
+    protected String floatLiteral(double v) {
+        if (v == 0.0 && Double.doubleToRawLongBits(v) != 0L) {
+            return "CAST('-0.0' AS DOUBLE PRECISION)";
+        }
+        return Double.isFinite(v) ? "CAST(" + Double.toString(v) + " AS DOUBLE PRECISION)" : super.floatLiteral(v);
+    }
+
+    /** The {@code REGEXP_REPLACE} arm of the call switch: the call's options are DuckDB's, as every dialect reads them
+     *  (MariaDb's, SQLite's and Postgres's arms) -- {@code 'g'} every match, {@code 'i'} and {@code 'c'} the case.
+     *  H2's {@code REGEXP_REPLACE} is Java's {@code String.replaceAll} (its replacement Java's, {@code $n} a group, as
+     *  Pure's own {@code regexpReplace} reads it) and takes the case as its own flags ({@code 'i'}, {@code 'c'}). The
+     *  first match alone is written as MariaDb's arm writes it: the pattern anchored after the shortest prefix,
+     *  {@code ^([\s\S]*?)(pattern)}, replaced by the prefix ({@code $1}) and the replacement with its group references
+     *  moved by two, a digit that begins the replacement escaped so it joins no group number (Java's {@code \0} is the
+     *  digit; the final audit of B8) -- a literal pattern and replacement; a group past 7, a named group in the
+     *  replacement and a back-reference inside the pattern (its number would move too) refused by name. Until 2026-11-30 the options
+     *  reached H2 as its flags, which refuse {@code 'g'} (the edge's {@code parseJSON} failed on every H2 lane, part B's
+     *  B8), and a first match replaced every match (PCT's {@code testregexpReplace}: {@code aXX} for {@code aXc}). */
+    private SqlWriter regexpReplace(SqlWriter writer, SqlExpr.Call c) {
+        List<SqlExpr> a = c.args();
+        String options = "";
+        if (a.size() > 3) {
+            if (!(a.get(3) instanceof SqlExpr.StringLit o)) {
+                throw new DialectCapability("regexp_replace options that are no literal reached H2");
+            }
+            options = o.value();
+        }
+        boolean global = false;
+        String flags = "";
+        for (char o : options.toCharArray()) {
+            switch (o) {
+                case 'g' -> global = true;
+                case 'i' -> flags = "i";
+                case 'c' -> flags = "c";
+                default -> throw new DialectCapability("regexp_replace option '" + o + "' reached H2");
+            }
+        }
+        if (!global) {
+            if (!(a.get(1) instanceof SqlExpr.StringLit pattern) || !(a.get(2) instanceof SqlExpr.StringLit replacement)) {
+                throw new DialectCapability("a regexp_replace of the first match alone, its pattern or replacement no"
+                        + " literal, reached H2, whose REGEXP_REPLACE replaces every match");
+            }
+            String patternText = pattern.value();
+            for (int i = 0; i + 1 < patternText.length(); i++) {
+                if (patternText.charAt(i) == '\\') {
+                    if (Character.isDigit(patternText.charAt(i + 1))) {
+                        throw new DialectCapability("a regexp_replace of the first match alone whose pattern holds a"
+                                + " back-reference reached H2");
+                    }
+                    i++;
+                }
+            }
+            StringBuilder moved = new StringBuilder("$1");
+            if (!replacement.value().isEmpty() && Character.isDigit(replacement.value().charAt(0))) {
+                // a digit right after $1 would read as part of its group number
+                moved.append('\\');
+            }
+            String r = replacement.value();
+            for (int i = 0; i < r.length(); i++) {
+                char ch = r.charAt(i);
+                if (ch == '\\' && i + 1 < r.length()) {
+                    moved.append(ch).append(r.charAt(++i));
+                } else if (ch == '$' && i + 1 < r.length() && Character.isDigit(r.charAt(i + 1))) {
+                    int k = r.charAt(++i) - '0';
+                    if (k + 2 > 9 || i + 1 < r.length() && Character.isDigit(r.charAt(i + 1))) {
+                        throw new DialectCapability("regexp_replace of group " + k + " (first match only) reached H2");
+                    }
+                    moved.append('$').append(k + 2);
+                } else if (ch == '$') {
+                    throw new DialectCapability("regexp_replace's named group (first match only) reached H2");
+                } else {
+                    moved.append(ch);
+                }
+            }
+            writer.append("REGEXP_REPLACE(").expr(a.get(0), 0).append(", ")
+                    .expr(new SqlExpr.StringLit("^([\\s\\S]*?)(" + patternText + ")"), 0).append(", ")
+                    .expr(new SqlExpr.StringLit(moved.toString()), 0);
+            if (!flags.isEmpty()) {
+                writer.append(", '" + flags + "'");
+            }
+            return writer.append(")");
+        }
+        writer.append("REGEXP_REPLACE(").expr(a.get(0), 0).append(", ").expr(a.get(1), 0).append(", ")
+                .expr(a.get(2), 0);
+        if (!flags.isEmpty()) {
+            writer.append(", '" + flags + "'");
+        }
+        return writer.append(")");
     }
 }

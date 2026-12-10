@@ -1,0 +1,5 @@
+# batch-milestoned-columns
+
+| id | kind | legend-pure / legend-engine | lite | why, decided by | evidence | owner |
+|---|---|---|---|---|---|---|
+| batch-milestoned-columns | scope | a `batch_milestoned` dataset lands with the columns its write mode adds (`LAKE_DIGEST`, `LAKE_IN_ID`, `LAKE_OUT_ID`; business temporal also `LAKE_FROM`/`LAKE_THRU`), its current rows `LAKE_OUT_ID = 999999999` (legend-studio's lakehouse Cube round trip; legend-engine's persistence component's infinite batch id) | lite makes the three columns after the dataset's own, as upstream's stand-in types them (`VARCHAR(64)`, two `BIGINT`, none null); business temporal milestoning is refused by name when its database is made: lite does not make `LAKE_FROM`/`LAKE_THRU` yet | invariant 4 (no guessed columns), 2026-10-29; the three made 2026-11-15 (option A, the user: "Yes can be a filter or pure database view too whatever is simplier") | `model/IngestDefinition.java`; legend-studio `V1_CubeIngestDefinition.ts` `milestoningColumns` | business temporal: when a case needs it |

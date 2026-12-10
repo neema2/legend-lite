@@ -11,6 +11,7 @@ import { join } from 'node:path';
 import { after, before, it } from 'node:test';
 import { openDatabase } from '#test-host';
 import { DuckDbEngine } from '../../engine-client/src/duckdb.ts';
+import { asTest } from '../../engine-client/test/unplanned.ts';
 import { runLoad } from '../../engine-client/src/plan-runner.ts';
 import { runfileFromEnv } from '../../tools/js/runfiles.mts';
 import { MARKETS_PROJECT, SAVED_GRIDS, savedQueryTree } from '../src/examples/markets-classes.ts';
@@ -110,7 +111,7 @@ before(async () => {
   planner = plannerFor(PROJECT, 'stress::RT');
   engine = new DuckDbEngine((await openDatabase()).connection);
   const project = await planner.projectData(PROJECT, engine.databaseType);
-  for (const sql of [...project.open, ...project.use]) await engine.run(sql, 0);
+  for (const sql of [...project.open, ...project.use]) await asTest(engine).run(sql, 0);
   // its rows: the plan's ONCE load, run by the hosts' runner (main's #95, B3)
   if (project.load !== undefined) await runLoad(project.load, (sql) => engine.run(sql, 0));
   // each source the page's grid: its saved query, the class projected to a relation through stress::AllMapping
@@ -141,7 +142,7 @@ it('the examples, each planned and answered over the markets project', async () 
     await readSeriesTexts(spec.series, readText);
     for (const [i, s] of ex.series.entries()) {
       const q = seriesQuery(inputs, spec, spec.series[i]!);
-      const t = await engine.execute(await planner.plan(q.query), 0);
+      const t = await asTest(engine).execute(await planner.plan(q.query), 0);
       const col = (n: string): unknown[] => (t.columns.find((c) => c.name === n)?.values ?? []) as unknown[];
       const dates = col(TS_DATE);
       const values = col(TS_VALUE);

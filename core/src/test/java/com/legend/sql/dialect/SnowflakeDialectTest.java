@@ -37,17 +37,48 @@ class SnowflakeDialectTest {
      * digits, a tie to the even digit, each read back; the value is written once, carried by one-element TRANSFORMs
      * (Snowflake refuses a correlated subquery). Measured against Java's text on the lane.
      */
+    /** A guarded parse's raise takes the conversion's type (round 73: a VARCHAR raise beside CAST(x AS BIGINT) unified
+     *  to a scaled NUMBER, parseInteger('17') read back as 17.00000 in the database judge's statement). */
+    @Test
+    void aParseGuardsRaiseIsTypedAsItsConversion() {
+        SqlExpr s = SqlExpr.Column.of("t", "s", SqlType.Scalar.VARCHAR, true, OutputCol.Origin.PHYSICAL);
+        SqlSource t = new SqlSource.Table("t", "t", List.of(new OutputCol("s", SqlType.Scalar.VARCHAR, true)), false,
+                Map.of(), com.legend.sql.NameQuoting.BARE);
+        String i = rendered(t, SqlExpr.Call.of(SqlFn.PARSE_INT, s), List.of());
+        assertTrue(i.contains("ELSE CAST(CHR(31) || "), i);
+        assertTrue(i.contains("|| CHR(31) AS BIGINT) END"), i);
+        assertFalse(i.contains("AS INTEGER) AS VARCHAR)"), i);
+        String f = rendered(t, new SqlExpr.Cast(s, SqlType.Scalar.DOUBLE, SqlExpr.Reason.USER), List.of());
+        assertTrue(f.contains("|| CHR(31) AS DOUBLE) END"), f);
+        assertFalse(f.contains("AS INTEGER) AS VARCHAR)"), f);
+    }
+
+    @Test
+    void aDateTimesTextKeepsItsNineDigits() {
+        // the edition program's step 8, B3 (2026-11-28): a TIMESTAMP's text asks TO_CHAR for nine fraction digits and
+        // trims the trailing zeros, where six dropped digits seven to nine; no PCT test reaches the line, so it is
+        // pinned here (the top-down audit of part A, 2026-11-30, finding 5)
+        SqlExpr ts = SqlExpr.Column.of("t", "ts", SqlType.Scalar.TIMESTAMP, true, OutputCol.Origin.PHYSICAL);
+        String sql = new Snowflake().render(new SqlSelect(List.of(new SqlSelect.Projection(
+                new SqlExpr.Cast(ts, SqlType.Scalar.VARCHAR, SqlExpr.Reason.USER), "s", null)), false,
+                new SqlSource.Table("t", "t", List.of(new OutputCol("ts", SqlType.Scalar.TIMESTAMP, true)), false,
+                        Map.of(), com.legend.sql.NameQuoting.BARE),
+                null, List.of(), null, null, List.of(), null, null, List.of()));
+        assertTrue(sql.contains("REGEXP_REPLACE(TO_CHAR(\"t\".\"TS\", 'YYYY-MM-DD HH24:MI:SS.FF9'), '\\\\.?0+$', '')"), sql);
+        assertFalse(sql.contains("FF6"), sql);
+    }
+
     @Test
     void aFloatsTextIsItsShortestDigitsThatReadBack() {
         SqlExpr x = SqlExpr.Column.of("t", "x", SqlType.Scalar.DOUBLE, true, OutputCol.Origin.PHYSICAL);
         String sql = new Snowflake().render(new SqlSelect(List.of(new SqlSelect.Projection(
-                new SqlExpr.Cast(x, SqlType.Scalar.VARCHAR), "s", null)), false, new SqlSource.Table("t", "t",
+                new SqlExpr.Cast(x, SqlType.Scalar.VARCHAR, SqlExpr.Reason.USER), "s", null)), false, new SqlSource.Table("t", "t",
                 List.of(new OutputCol("x", SqlType.Scalar.DOUBLE, true)), false, Map.of(), com.legend.sql.NameQuoting.BARE),
                 null, List.of(), null, null, List.of(), null, null, List.of()));
         // the value written once; its exact decimal by a power of two's scaling and an exact NUMBER, never its own cast
         // to a DECFLOAT, which rounds to 18 digits at run time
-        assertTrue(sql.contains("CAST(GET(TRANSFORM(ARRAY_CONSTRUCT(OBJECT_CONSTRUCT_KEEP_NULL('v', \"t\".\"x\")), "), sql);
-        assertTrue(sql.split("\"t\"\\.\"x\"", -1).length - 1 == 1, sql);
+        assertTrue(sql.contains("CAST(GET(TRANSFORM(ARRAY_CONSTRUCT(OBJECT_CONSTRUCT_KEEP_NULL('v', \"t\".\"X\")), "), sql);
+        assertTrue(sql.split("\"t\"\\.\"X\"", -1).length - 1 == 1, sql);
         assertTrue(sql.contains(" AS NUMBER(38, 28)) AS DECFLOAT) * POWER(CAST(2 AS DECFLOAT), -"), sql);
         assertTrue(sql.contains("AS DECFLOAT) AS NUMBER(38, 37)))"), sql);
         for (int places = 14; places <= 16; places++) {
@@ -58,56 +89,43 @@ class SnowflakeDialectTest {
         assertFalse(sql.contains("(SELECT"), sql);
     }
 
-    /**
-     * Pure's literal spelling of a Float is spelled here, its shortest text read once per branch (2026-10-21): the
-     * portable spelling reads the double's text some fifty times, and channel B's standard suite took 57 minutes on the
-     * lane. A coalesce of a JSON value and a text parses the text and reads the JSON as a VARIANT (the zips).
-     */
+    /** A coalesce of a JSON value and a text parses the text and reads the JSON as a VARIANT (the zips). (Its Float
+     *  canon half went with SqlFn.FLOAT_CANON, 2026-11-16, W10 (b).) */
     @Test
-    void aFloatsCanonIsSpelledHere_andACoalesceOfJsonAndTextIsOneType() {
-        SqlExpr x = SqlExpr.Column.of("t", "x", SqlType.Scalar.DOUBLE, true, OutputCol.Origin.PHYSICAL);
+    void aCoalesceOfJsonAndTextIsOneType() {
         SqlExpr j = SqlExpr.Column.of("t", "j", SqlType.Scalar.JSON, true, OutputCol.Origin.PHYSICAL);
         String sql = new Snowflake().render(new SqlSelect(List.of(
-                new SqlSelect.Projection(SqlExpr.Call.of(SqlFn.FLOAT_CANON, x), "c", null),
                 new SqlSelect.Projection(SqlExpr.Call.of(SqlFn.COALESCE, j, new SqlExpr.StringLit("[]")), "z", null)),
-                false, new SqlSource.Table("t", "t", List.of(new OutputCol("x", SqlType.Scalar.DOUBLE, true),
-                        new OutputCol("j", SqlType.Scalar.JSON, true)), false, Map.of(), com.legend.sql.NameQuoting.BARE),
+                false, new SqlSource.Table("t", "t", List.of(new OutputCol("j", SqlType.Scalar.JSON, true)), false,
+                        Map.of(), com.legend.sql.NameQuoting.BARE),
                 null, List.of(), null, null, List.of(), null, null, List.of()));
-        assertTrue(sql.contains(" AS DOUBLE) = 0 THEN '0.0'"), sql);
-        assertTrue(sql.split("\"t\"\\.\"x\"", -1).length - 1 == 1, sql);
-        assertTrue(sql.contains("RPAD("), sql);
-        assertTrue(sql.length() < 12_000, sql.length() + " characters: " + sql);
-        assertTrue(sql.contains("coalesce(TO_VARIANT(\"t\".\"j\"), PARSE_JSON('[]'))"), sql);
+        assertTrue(sql.contains("coalesce(TO_VARIANT(\"t\".\"J\"), PARSE_JSON('[]'))"), sql);
     }
 
     /**
-     * A Float's print forms are spelled here, from its digits read once (2026-10-22): Pure's {@code toString} plain where
-     * the exponent is from -4 to 15, legend-engine's text plain from -3 to 6 and with an {@code E} past it. The portable
-     * spellings read the double's text nine times and over a thousand, each read this dialect's long text of it:
-     * the PCT statement for {@code 1.5 + 2.25} was 48 KB and the served one 6 MB. A literal is no double here and
-     * prints through the database's own text of it, as before.
+     * The product's text of a Float is six decimals trimmed, with no shortest-digits machinery. (Until 2026-11-26 this
+     * test also held Snowflake's own spelling of FLOAT_SHORTEST_TEXT, legend-pure's print of a Float from its digits
+     * read once: the node and that spelling are deleted, the edition program's step 8 -- legend-pure's print of a
+     * Float is Java's at a last step, at the compatibility edge; no SQL composes it.)
      */
     @Test
-    void aFloatsPrintFormsAreSpelledHere_theValueReadOnce() {
+    void aFloatsTextIsSixDecimalsTrimmed_noShortestDigits() {
         SqlExpr x = SqlExpr.Column.of("t", "x", SqlType.Scalar.DOUBLE, true, OutputCol.Origin.PHYSICAL);
-        for (SqlFn fn : List.of(SqlFn.FLOAT_PRINT)) {
-            String sql = new Snowflake().render(new SqlSelect(List.of(new SqlSelect.Projection(
-                    SqlExpr.Call.of(fn, x), "p", null)), false, new SqlSource.Table("t", "t",
-                    List.of(new OutputCol("x", SqlType.Scalar.DOUBLE, true)), false, Map.of(),
-                    com.legend.sql.NameQuoting.BARE), null, List.of(), null, null, List.of(), null, null, List.of()));
-            assertTrue(sql.split("\"t\"\\.\"x\"", -1).length - 1 == 1, fn + ": " + sql);
-            assertTrue(sql.split("AS NUMBER\\(38, 28\\)", -1).length - 1 == 1, fn + ": " + sql);
-            assertTrue(sql.length() < 8_000, fn + ": " + sql.length() + " characters: " + sql);
-            assertFalse(sql.contains("(SELECT"), fn + ": " + sql);
-            assertTrue(sql.contains(" BETWEEN -4 AND 15 THEN "), sql);
-            assertTrue(sql.contains("AS NUMBER(38, 0)) AS VARCHAR) || '.0'"), sql);
-            assertTrue(sql.contains("AS NUMBER(38, 18)) AS VARCHAR), '0')"), sql);
-            assertTrue(sql.contains("THEN 'NaN' WHEN "), sql);
-        }
-        String literal = new Snowflake().render(new SqlSelect(List.of(new SqlSelect.Projection(
-                SqlExpr.Call.of(SqlFn.FLOAT_PRINT, new SqlExpr.FloatLit(1.5)), "p", null)), false,
-                new SqlSource.Dual(), null, List.of(), null, null, List.of(), null, null, List.of()));
-        assertFalse(literal.contains("NUMBER(38, 28)"), literal);
+        // the product's text (D1.2, 2026-11-15; the user's ruling of 2026-11-10): six decimals trimmed, NaN and the
+        // infinities by name, no shortest-digits machinery
+        String product = new Snowflake().render(new SqlSelect(List.of(new SqlSelect.Projection(
+                SqlExpr.Call.of(SqlFn.FLOAT_TO_TEXT, x), "p", null)), false, new SqlSource.Table("t", "t",
+                List.of(new OutputCol("x", SqlType.Scalar.DOUBLE, true)), false, Map.of(),
+                com.legend.sql.NameQuoting.BARE), null, List.of(), null, null, List.of(), null, null, List.of()));
+        // below 1e32 NUMBER(38, 6), the -0.000000 of a value rounding to zero written 0.000000; from 1e32 the leading
+        // digits and zeros (round 56, 2026-11-15), then .0; below, a whole value's .000000 marked .# before the trim
+        // and written 0 after (S311 amended, the user's ruling of 2026-11-23, "I think we do it as 2.0"; B2a,
+        // 2026-11-24)
+        assertTrue(product.contains("REPLACE(RTRIM(REPLACE(REPLACE(CAST(CAST(\"t\".\"X\" AS NUMBER(38, 6)) AS VARCHAR),"
+                + " '-0.000000', '0.000000'), '.000000', '.#'), '0'), '#', '0')")
+                && product.contains("WHEN ABS(\"t\".\"X\") >= 1E32 THEN")
+                && product.contains("- 20) || '.0' ELSE "), product);
+        assertFalse(product.contains("NUMBER(38, 28)"), product);
     }
 
     /**
@@ -128,7 +146,7 @@ class SnowflakeDialectTest {
                 List.of(new OutputCol("d", SqlType.Scalar.DATE, true)), false, Map.of(), com.legend.sql.NameQuoting.BARE),
                 null, List.of(), null, null, List.of(), null, null, List.of()));
         assertTrue(sql.contains("ROW_NUMBER() OVER (ORDER BY NULL)"), sql);
-        assertTrue(sql.contains("TYPEOF(TO_VARIANT(\"t\".\"d\")) = 'DATE'"), sql);
+        assertTrue(sql.contains("TYPEOF(TO_VARIANT(\"t\".\"D\")) = 'DATE'"), sql);
     }
 
     /**
@@ -157,10 +175,27 @@ class SnowflakeDialectTest {
         SqlSource asCte = new SqlSource.Cte("__se", "a", outs);
         String sql = new Snowflake().render(new SqlWith(List.of(new SqlWith.Cte("__se", selectOne(new SqlSource.Dual()))),
                 selectOne(new SqlSource.Join(asTable, asCte, SqlSource.Join.Kind.CROSS, null))));
+        // the fold (2026-12-05, D8's exact shape): a CTE's name keeps its case, and a table read that names it is read
+        // as the CTE (CteReadsAsCtes), never folded as a store's name
         assertTrue(sql.startsWith("WITH \"__se\" AS ("), sql);
         assertTrue(sql.contains("\"__se\" AS \"e\""), sql);
         assertTrue(sql.contains("\"__se\" AS \"a\""), sql);
-        assertFalse(sql.matches("(?s).*[^\"]__se[^\"].*"), sql);
+        assertFalse(sql.matches("(?s).*[^\"]__se[^\"].*") || sql.contains("__SE"), sql);
+    }
+
+    /** A CTE's own query reads only the CTEs before it as CTEs, as SQL scopes them; a recursive WITH reads all of them
+     *  (the confirming audit of the setup-SQL build, 2026-12-05): a later CTE's name there is a store's table. */
+    @Test
+    void aCtesQueryReadsOnlyTheCtesBeforeIt_unlessTheWithIsRecursive() {
+        List<OutputCol> outs = List.of(new OutputCol("n", SqlType.Scalar.BIGINT, false));
+        SqlSource later = new SqlSource.Table("b", "t", outs, false, Map.of(), com.legend.sql.NameQuoting.BARE);
+        List<SqlWith.Cte> ctes = List.of(new SqlWith.Cte("a", selectOne(later), false),
+                new SqlWith.Cte("b", selectOne(new SqlSource.Dual()), false));
+        com.legend.sql.SqlQuery body = selectOne(new SqlSource.Cte("a", "x", outs));
+        String plain = new Snowflake().render(new SqlWith(ctes, body, false));
+        assertTrue(plain.contains("\"B\" AS \"t\""), plain);
+        String recursive = new Snowflake().render(new SqlWith(ctes, body, true));
+        assertTrue(recursive.contains("\"b\" AS \"t\"") && !recursive.contains("\"B\""), recursive);
     }
 
     /**
@@ -179,7 +214,7 @@ class SnowflakeDialectTest {
                 new SqlSource.Table("t", "t", List.of(new OutputCol("v", SqlType.Scalar.DOUBLE, true),
                         new OutputCol("k", SqlType.Scalar.BIGINT, true)), false, Map.of(), com.legend.sql.NameQuoting.BARE),
                 null, List.of(), null, null, List.of(), null, null, List.of()));
-        assertTrue(sql.contains("ARRAY_SORT(ARRAY_COMPACT(ARRAY_AGG(\"t\".\"v\") OVER (PARTITION BY \"t\".\"k\")), FALSE)"),
+        assertTrue(sql.contains("ARRAY_SORT(ARRAY_COMPACT(ARRAY_AGG(\"t\".\"V\") OVER (PARTITION BY \"t\".\"K\")), FALSE)"),
                 sql);
         assertTrue(sql.contains(" - FLOOR("), sql);
         assertFalse(sql.contains("PERCENTILE_CONT"), sql);
@@ -215,8 +250,8 @@ class SnowflakeDialectTest {
         SqlExpr on = SqlExpr.Call.of(SqlFn.AND, SqlExpr.Call.of(SqlFn.EQUAL, col("l", "k"), col("r", "k")), match);
         String sql = rendered(new SqlSource.Join(table("l", "k", "t"), table("r", "k", "u"),
                 SqlSource.Join.Kind.ASOF_LEFT, on), new SqlExpr.IntLit(1), List.of());
-        assertTrue(sql.contains("MATCH_CONDITION (\"l\".\"t\" >= \"r\".\"u\") ON (\"l\".\"k\" = \"r\".\"k\")"), sql);
-        assertTrue(sql.contains("WHERE \"r\".\"u\" IS NOT NULL"), sql);
+        assertTrue(sql.contains("MATCH_CONDITION (\"l\".\"T\" >= \"r\".\"U\") ON (\"l\".\"K\" = \"r\".\"K\")"), sql);
+        assertTrue(sql.contains("WHERE \"r\".\"U\" IS NOT NULL"), sql);
     }
 
     /**
@@ -243,7 +278,7 @@ class SnowflakeDialectTest {
         assertTrue(covar.contains(" < 2 THEN NULL ELSE ("), covar);
         String whole = rendered(table("t", "a", "b", "k", "o"), new SqlExpr.WindowCall(new com.legend.sql.SqlAgg.Reducer(
                 com.legend.sql.SqlAgg.Fn.CORR, List.of(a, b), false, List.of()), List.of(k), List.of(), null), List.of());
-        assertTrue(whole.contains("CORR(\"t\".\"a\", \"t\".\"b\") OVER (PARTITION BY \"t\".\"k\")"), whole);
+        assertTrue(whole.contains("CORR(\"t\".\"A\", \"t\".\"B\") OVER (PARTITION BY \"t\".\"K\")"), whole);
     }
 
     /**
@@ -259,7 +294,7 @@ class SnowflakeDialectTest {
         String sql = rendered(table("t", "v", "k"), new com.legend.sql.SqlAgg.Reducer(
                 com.legend.sql.SqlAgg.Fn.QUANTILE_CONT, List.of(v, level), false, List.of()), List.of(col("t", "k")));
         assertFalse(sql.contains("PERCENTILE_CONT"), sql);
-        assertTrue(sql.contains("ARRAY_SORT(ARRAY_COMPACT(ARRAY_AGG(\"t\".\"v\")), TRUE)"), sql);
+        assertTrue(sql.contains("ARRAY_SORT(ARRAY_COMPACT(ARRAY_AGG(\"t\".\"V\")), TRUE)"), sql);
         String literal = rendered(table("t", "v", "k"), new com.legend.sql.SqlAgg.Reducer(
                 com.legend.sql.SqlAgg.Fn.QUANTILE_CONT, List.of(v, new SqlExpr.FloatLit(0.5)), false, List.of()),
                 List.of(col("t", "k")));
@@ -285,8 +320,12 @@ class SnowflakeDialectTest {
                 List.of(k), order, back.apply(249_999)), "p", null)), false, table("t", "v", "k", "o"),
                 SqlExpr.Call.of(SqlFn.IS_NOT_NULL, v), List.of(), null, null, List.of(), null, null, List.of());
         String sql = new Snowflake().render(filtered);
-        assertTrue(sql.contains("ROW_NUMBER() OVER (PARTITION BY \"t\".\"k\" ORDER BY \"t\".\"o\""), sql);
+        assertTrue(sql.contains("ROW_NUMBER() OVER (PARTITION BY \"t\".\"K\" ORDER BY \"t\".\"O\""), sql);
         assertTrue(sql.contains("RANGE BETWEEN 249999 PRECEDING AND CURRENT ROW"), sql);
+        // the fold (2026-12-05): above the rows' subselect a column is the subselect's own label (this fixture's
+        // table declares no origin, so below it is the label's spelling too), never the folded store name
+        assertTrue(sql.contains("\"t\".\"v\" AS \"v\"") && sql.contains("AVG(\"t\".\"v\") OVER (PARTITION BY \"t\".\"k\""),
+                sql);
         assertFalse(sql.contains("ROWS BETWEEN 249999"), sql);
         // the WHERE below the numbers: a row it drops is never numbered
         assertTrue(sql.indexOf("IS NOT NULL") > sql.indexOf("ROW_NUMBER()"), sql);

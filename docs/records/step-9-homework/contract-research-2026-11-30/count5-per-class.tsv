@@ -1,0 +1,105 @@
+base.RunScope	1	E 1
+builtin.NativeFn	2	E 2
+builtin.SystemMetamodel	1	G 1
+compiler.ModelBuilder	1	A3 1
+compiler.element.EqualityKeys	3	A4 3
+compiler.element.ModelContext	1	A3 1
+compiler.element.PureModelContext	3	A3 3
+compiler.spec.AssertConditions	58	A1 58
+compiler.spec.AssertLift	2	A1 2
+compiler.spec.AssertMessages	11	A1 11
+compiler.spec.CrossTypeComparisons	2	D 2
+compiler.spec.ExecuteChainAssembly	2	A1 2
+compiler.spec.GeneratorSplice	59	B 59
+compiler.spec.OrderedAsserts	4	A1 4
+compiler.spec.SpecCompiler	4	A1 2, B 2
+compiler.spec.StatementEffects	2	B 1, E 1
+compiler.spec.UserCallInliner	3	A1 2, E 1
+compiler.spec.typed.ExecutionContext	4	E 4
+compiler.spec.typed.Lets	3	G 3
+compiler.spec.typed.Literals	6	E 6
+compiler.spec.typed.TypedCsvCensus	2	B 2
+compiler.spec.typed.TypedPrinted	9	D 9
+compiler.spec.typed.TypedTestDataGen	2	B 2
+compiler.spec.typed.TypedUserCall	1	D 1
+compiler.spec.typed.VariantEquality	2	A4 2
+database.PlanStyle	2	C2 2
+diagnostics.Census	1	E 1
+diagnostics.Diagnostics	2	E 2
+edge.EnginePlans	3	B 1, D 2
+edge.EngineSeedText	2	D 2
+edge.PrintTail	68	D 68
+edge.PrintedRelations	42	D 42
+edge.PureComparisons	2	D 2
+edge.PureRelationText	25	D 25
+edge.PureRelationTextWriter	5	D 5
+edge.PureText	4	C2 4
+edge.PureValueText	9	D 9
+edge.RuntimeContexts	1	C2 1
+edge.TestDataFetches	40	B 40
+edge.TestDataPlanText	6	B 6
+error.AssertFailed	4	A1 4
+error.AssertKind	2	A1 2
+error.CompileKind	1	G 1
+error.DataError	1	G 1
+error.IslandSyntaxException	1	G 1
+error.LegendCompileException	1	G 1
+error.MappingResolutionException	1	G 1
+error.ResolutionException	1	G 1
+error.SchemaInvariantException	1	G 1
+exec.PlanRunner	8	E 8
+exec.PlanSessions	10	G 10
+exec.ProgramRunner	21	A2 21
+exec.SessionSource	5	G 5
+executionplan.ExecutionPlan	2	F 1, G 1
+executionplan.PlanJson	10	E 2, G 8
+lowering.CanonicalRenderSql	7	A4 7
+lowering.EqForm	2	A4 2
+lowering.EqOverRows	9	A4 9
+lowering.LiteralSpelling	1	A4 1
+lowering.Lowerer	7	A1 7
+lowering.SideEqualities	37	A4 37
+lowering.SideOrdinal	2	A4 2
+lowering.TypedRows	2	A4 2
+model.ConnectionSpecification	1	A3 1
+plan.ResultShape	1	F 1
+planner.BodyPlanner	12	B 1, E 11
+planner.FramePlanner	4	C1 4
+planner.LetPlanner	4	C1 4
+planner.LoadPlanner	1	E 1
+planner.PlanAllocations	1	C1 1
+planner.PlanEnv	6	A1 1, C2 2, E 3
+planner.PlanMaker	11	G 11
+planner.PlannedStep	5	G 5
+planner.Prepared	3	E 3
+planner.ProductStatements	4	B 1, E 2, G 1
+planner.ProgramFrames	8	C1 8
+planner.ProgramState	3	C1 1, G 2
+planner.QueryDoor	2	F 1, G 1
+planner.SidePlanner	28	A1 28
+planner.SystemRoutes	10	A1 10
+planner.UpstreamPlans	3	B 1, D 2
+platform.DeclarationTable	1	E 1
+platform.Implementation	2	E 2
+protocol.EmbeddedDataKinds	1	A3 1
+resolver.ChainNormalizer	1	A4 1
+resolver.ClassSources	1	C1 1
+resolver.StoreResolver	1	C1 1
+result.Collector	12	E 12
+result.Output	1	G 1
+result.ResultSink	1	G 1
+setup.CsvSeed	12	B 9, E 3
+setup.LoadSteps	1	E 1
+setup.RowLoad	1	E 1
+sql.Json	3	A1 3
+sql.SqlDml	4	G 4
+sql.SqlExpr	1	A4 1
+sql.dialect.BigQuery	1	G 1
+sql.dialect.ClickHouse	1	G 1
+sql.dialect.DuckDb	3	G 3
+sql.dialect.Postgres	3	G 3
+sql.dialect.SQLite	2	G 2
+sql.dialect.SqlDialect	14	G 14
+testdatagen.TestDataGenerationNatives	9	B 9
+testdatagen.TestDataGenerator	4	B 4
+testdatagen.TestDataPlanner	46	B 46

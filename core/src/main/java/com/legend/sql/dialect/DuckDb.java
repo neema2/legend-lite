@@ -18,7 +18,14 @@ import java.util.Set;
  * operators (text extraction under scalar casts). Everything here is
  * SPELLING or SHAPE for this backend; meaning lives in the IR.
  */
-public final class DuckDb extends AnsiSqlRenderer {
+// not final: the compatibility edge's dialect of the same database (com.legend.edge.PureText) subclasses it, overriding
+// @SpellingArm methods alone (EdgeSpellingHookTest; phase D's D1.0, 2026-11-12; noted 2026-11-15, the D part 1 audit)
+public class DuckDb extends AnsiSqlRenderer {
+
+    @Override
+    protected String product() {
+        return "DuckDB";
+    }
 
     /**
      * An outer join's ON without the IS NOT NULL tests a comparison beside them already makes (2026-10-17, the IQ
@@ -72,6 +79,12 @@ public final class DuckDb extends AnsiSqlRenderer {
     /** {@inheritDoc} 9: a literal with a nonzero digit past the microsecond is a {@code TIMESTAMP_NS} ({@link #timestampLit}) (S181, A7, 2026-11-10). */
     @Override
     protected int literalFractionDigits() {
+        return 9;
+    }
+
+    /** {@inheritDoc} 9: its TIMESTAMP_NS keeps nanoseconds (ruling 7, 2026-12-05). */
+    @Override
+    public int finestTimestampDigits() {
         return 9;
     }
 
@@ -176,13 +189,6 @@ public final class DuckDb extends AnsiSqlRenderer {
         return IN_MEMORY;
     }
 
-    /** The engine's H2 text translated for DuckDB (the raw-SQL boundary's own rewrite: keyword column names quoted,
-     *  H2's type kinds mapped, {@code CURRENT_TIMESTAMP()} without parens). */
-    @Override
-    public String fromEngineText(String statement) {
-        return RawSqlBoundary.translated(statement, types -> types, bare -> bare);
-    }
-
     /** DuckDB's aggregates, each by its name in the shared {@code name(args)} form (the dialect program's Phase 1,
      *  2026-10-13: an exhaustive switch, so a new aggregate asks this dialect too). */
     @Override
@@ -234,12 +240,23 @@ public final class DuckDb extends AnsiSqlRenderer {
         return java.util.List.of("SET TimeZone='UTC'");
     }
 
+    /** A test plan's session runs single-threaded (G10, the compatibility owner's ruling of 2026-11-19): with its
+     *  threads DuckDB raises whichever of two failing expressions one reaches first, and a join's build side is not an
+     *  order it keeps (measured: testAdjustByDaysBigNumber's fused verdict statement, 30 runs, three different errors;
+     *  single-threaded, the expected side's range error 30 times in 30). {@code threads} is the database's own
+     *  setting: a test plan's target, whose session statements are not a product plan's, never shares an in-memory
+     *  database with one. */
+    @Override
+    public java.util.List<String> repeatableSessionSetup() {
+        return java.util.List.of("SET threads TO 1");
+    }
+
     /** An effect segment runs as one transaction: DuckDB's DDL is transactional, so a
-     *  failing statement applies nothing and the referee's ledger records nothing
+     *  failing statement applies nothing and the SQL-text replay's ledger records nothing
      *  (homework §19). */
     @Override
     public String script(java.util.List<String> statements) {
-        return "BEGIN TRANSACTION;\n" + String.join(";\n", statements) + ";\nCOMMIT;";
+        return "BEGIN TRANSACTION;\n" + terminatedEach(statements) + "\nCOMMIT;";
     }
 
     @Override
@@ -483,7 +500,7 @@ public final class DuckDb extends AnsiSqlRenderer {
                 case TIMESTAMP -> "TIMESTAMP";
                 case DATE -> "DATE";
                 case TIME -> "TIME";
-                case TIMESTAMP_NS -> "TIMESTAMP_NS";
+                case TIMESTAMP_NS, TIMESTAMP_FINEST -> "TIMESTAMP_NS";
                 case JSON -> "JSON";
                 case VARCHAR -> "VARCHAR";
                 case OTHER, DISTINCT, ARRAY, OBJECT -> throw DdlSpelling.unspelled(p.kind());
@@ -493,12 +510,36 @@ public final class DuckDb extends AnsiSqlRenderer {
         };
     }
 
+    /** A product of two Decimals whose digits together pass 18 (D1, the orchestrator's decision of 2026-11-17, found by
+     *  FloatAndDecimalTest): DuckDB keeps such a product a DECIMAL(18) when both operands fit 18 digits, and raises
+     *  "Overflow in multiplication of DECIMAL(18)" for a value Pure computes exactly ({@code 123456789.123456789D *
+     *  3.0D}). A DECIMAL(38) one before them, {@code CAST(1 AS DECIMAL(38,0)) * x * y}, makes the product a DECIMAL(38)
+     *  at the operands' own scales, exact -- no scale written, since an operand's fact may not be the database's (a
+     *  relation literal's column claims DECIMAL(38,0) where DuckDB holds the literal's DECIMAL(18,9): measured). Any
+     *  other product as written. */
+    private static SqlExpr.Call decimalProductWidened(SqlExpr.Call c) {
+        if (c.args().size() == 2 && decimalOf(c.args().get(0)) instanceof com.legend.sql.SqlType.Decimal x
+                && decimalOf(c.args().get(1)) instanceof com.legend.sql.SqlType.Decimal y
+                && x.precision() + y.precision() > 18) {
+            SqlExpr wide = new SqlExpr.Cast(new SqlExpr.IntLit(1), new com.legend.sql.SqlType.Decimal(38, 0),
+                    SqlExpr.Reason.OPERATOR);
+            return new SqlExpr.Call(c.fn(), List.of(wide, c.args().get(0), c.args().get(1)));
+        }
+        return c;
+    }
+
+    private static com.legend.sql.SqlType.@com.legend.base.Nullable Decimal decimalOf(SqlExpr e) {
+        return e.type() instanceof com.legend.sql.TypeFact.Typed t && t.type() instanceof com.legend.sql.SqlType.Decimal d ? d : null;
+    }
+
     @Override
     protected SqlWriter call(SqlWriter writer, SqlExpr.Call c, int parentPrec) {
         List<SqlExpr> a = c.args();
         // every function, each by name (the dialect program's Phase 1, 2026-10-13: an exhaustive switch, so a new
         // function asks this dialect too)
         return switch (c.fn()) {
+            // census J20 (2026-11-18): the one numeric rule, this dialect's full match (AnsiSqlRenderer.isNumeric)
+            case IS_NUMERIC -> isNumeric(writer, c.args().get(0), parentPrec);
             // ---- DuckDB's own spellings (the base renderer's until the dialect program's Phase 1, D1, 2026-10-13)
             // ENGINE DOMAIN SEMANTICS (goal #18 dialect gaps, E2E §4.1):
             // the engine's H2 returns NaN for out-of-domain acos/asin;
@@ -507,6 +548,9 @@ public final class DuckDb extends AnsiSqlRenderer {
             // the engine's answer — not propagating DuckDB's exception.
             case ACOS -> domainGuarded(writer, "acos", a);
             case ASIN -> domainGuarded(writer, "asin", a);
+            // within the domain by the statement's own guard: the function alone
+            case ACOS_IN_DOMAIN -> writer.function("acos", a);
+            case ASIN_IN_DOMAIN -> writer.function("asin", a);
             // now(): DuckDB returns TIMESTAMPTZ; the engine's H2 returns a
             // plain (session-local naive) TIMESTAMP, and DuckDB 1.5 refuses
             // implicit TIMESTAMP_NS<->TZ comparison — cast to the engine's
@@ -531,8 +575,9 @@ public final class DuckDb extends AnsiSqlRenderer {
             // ---- each function as this dialect spells it, by name (the dialect program's Phase 1, D1, 2026-10-13:
             // an exhaustive switch; a spelling several databases share is a named helper of the base)
             // the ANSI operators
-            case AND, OR, EQUAL, NOT_EQUAL, LESS, LESS_EQUAL, GREATER, GREATER_EQUAL, PLUS, MINUS, TIMES ->
+            case AND, OR, EQUAL, NOT_EQUAL, LESS, LESS_EQUAL, GREATER, GREATER_EQUAL, PLUS, MINUS ->
                     infix(writer, c, parentPrec);
+            case TIMES -> infix(writer, decimalProductWidened(c), parentPrec);
             // the shared spellings this dialect's lanes prove
             case NOT -> notPrefix(writer, c.args(), parentPrec);
             // Pure's divide is a Float division: both operands DOUBLE
@@ -544,11 +589,16 @@ public final class DuckDb extends AnsiSqlRenderer {
             case IS_NOT_NULL -> isNotNullTest(writer, c.args());
             case IN -> inList(writer, c.args(), parentPrec);
             // 64-bit parse (PCT Long.MIN/MAX round-trips)
-            case PARSE_INT -> castAs(writer, c.args().get(0), "BIGINT");
+            case PARSE_INT -> guardedParseInt(writer, c.args().get(0),
+                    w -> w.append("regexp_full_match(").expr(c.args().get(0), 0).append(", '[+-]?[0-9]+')"),
+                    w -> castAs(w, c.args().get(0), "BIGINT"));
+            case CAST_INT, CAST_FLOAT -> rawCast(writer, c, parentPrec);
             // NULL-skipping flat concat (the database's concat skips NULL arguments)
             case CONCAT -> concatFlat(writer, c.args());
             // joinStrings' interleaved concat, never flattened
             case CONCAT_JOIN -> writer.function("concat", c.args());
+            // the product's join of a row's cells: CONCAT_WS skips a NULL part with its separator (measured, Phase 3)
+            case CONCAT_WS -> writer.function("concat_ws", c.args());
             case PI -> writer.append("pi()");
             case CEILING -> bigintOf(writer, "ceil", c.args());
             case FLOOR -> bigintOf(writer, "floor", c.args());
@@ -569,17 +619,23 @@ public final class DuckDb extends AnsiSqlRenderer {
             case DATE_TRUNC_DAY -> castAs(writer, c.args().get(0), "DATE");
             case DATE_TRUNC -> dateTruncArm(writer, c);
             case CURRENT_USER_FN -> writer.append("current_user");
-            case IS_DISTINCT_FROM, NULL_SAFE_NOT_EQUAL -> distinctFrom(writer, c.args());
-            case NULL_SAFE_EQUAL -> notDistinctFrom(writer, c.args());
+            case IS_DISTINCT_FROM, NULL_SAFE_NOT_EQUAL, NULL_SAFE_EQUAL -> nullSafe(writer, c);
+            // its own list equality (item 3's S4: probed on 1.5.6 to agree with the portable form)
+            case SAME_IN_ORDER, SAME_IN_ANY_ORDER -> sameLists(writer, c, "list_sort");
             // parseDate(text): the ISO text as a timestamp
             case PARSE_DATE -> castAs(writer, c.args().get(0), "TIMESTAMP");
             // Pure's divide-with-scale is HALF_UP: plain ROUND (half away from zero)
             case ROUND_HALF_UP -> writer.function("ROUND", c.args());
+            // the database's own ROUND over the arguments as given (legend-engine's roundOfTheDatabase, L4)
+            case ROUND_RAW, DECIMAL_RAW -> asGiven(writer, c, "ROUND", "DECIMAL");
             case ERROR -> raiseEnvelope(writer, c.args(), "error");
             case DECIMAL_TO_TEXT -> writer.expr(varcharCast(c.args().get(0)), parentPrec);
             case BOOL_TO_TEXT -> castAs(writer, c.args().get(0), "VARCHAR");
-            case FLOAT_CANON -> floatCanonByText(writer, c.args(), parentPrec);
-            case FLOAT_PRINT -> floatPrintByText(writer, c, parentPrec);
+            case FLOAT_TO_TEXT -> floatToText(writer, c.args().get(0));
+            // a Float's full-precision text: DuckDB's own cast (its shortest digits, which read back)
+            case FLOAT_FULL_TEXT -> castAs(writer, c.args().get(0), "VARCHAR");
+            case DATETIME_TO_TEXT, DATETIME_CANON_TEXT, CELL_TEXT ->
+                    throw expandedFirst(c);
             // the hooks: this dialect's own (or the base's refusal)
             case LIST_FILTER, LIST_TRANSFORM, LIST_CONCAT, LIST_GET, LIST_AT, LIST_POSITION, LIST_ZIP, LIST_DISTINCT,
                  LIST_APPEND, LIST_SUM, LIST_MIN, LIST_MAX, LIST_AVG, LIST_MEDIAN, LIST_MODE, LIST_SORT,
@@ -630,7 +686,7 @@ public final class DuckDb extends AnsiSqlRenderer {
             case MAP_KEYS -> writer.function("map_keys", c.args());
             case MAP_VALUES -> writer.function("map_values", c.args());
             case MAP_CONCAT -> writer.function("map_concat", c.args());
-            case SUBSTRING -> writer.function("substr", c.args());
+            case SUBSTRING, SUBSTRING_AS_GIVEN -> writer.function("substr", c.args());
             case STRPOS -> writer.function("strpos", c.args());
             case STARTS_WITH -> writer.function("starts_with", c.args());
             case ENDS_WITH -> writer.function("ends_with", c.args());
@@ -678,7 +734,6 @@ public final class DuckDb extends AnsiSqlRenderer {
             case LIST_LENGTH -> writer.function("len", c.args());
             case STRFTIME -> strftime(writer, c.args());
             case STRPTIME -> writer.function("strptime", c.args());
-            case FLOOR_RAW -> writer.function("floor", c.args());
             case JSON_TYPE -> writer.function("json_type", c.args());
             case JSON_ARRAY_LENGTH -> writer.function("json_array_length", c.args());
             case JSON_PRETTY -> writer.function("json_pretty", c.args());
@@ -688,7 +743,7 @@ public final class DuckDb extends AnsiSqlRenderer {
     /** The {@code ACOS} and {@code ASIN} arms of {@link #call}: NaN outside the domain, as the engine's H2. */
     private SqlWriter domainGuarded(SqlWriter writer, String fn, List<SqlExpr> a) {
         return writer.append("(CASE WHEN (").expr(a.get(0), 0).append(") BETWEEN -1 AND 1 THEN ").append(fn).append("(")
-                .expr(a.get(0), 0).append(") ELSE 'NaN'::DOUBLE END)");
+                .expr(a.get(0), 0).append(") WHEN (").expr(a.get(0), 0).append(") IS NOT NULL THEN 'NaN'::DOUBLE END)");
     }
 
     /** len(DOUBLE): the corpus spells length() over numeric-typed expressions (engine H2 coerces); DuckDB has no
@@ -716,12 +771,9 @@ public final class DuckDb extends AnsiSqlRenderer {
     protected java.util.List<com.legend.sql.SqlRewriter> passes() {
         // carrier strategies FIRST (base contract), then this dialect's
         // structural rewrites
-        // StableScanOrder is ENGINE-CORPUS-COMPAT ONLY (user ruling,
-        // 2026-08-29): the engine's own tests assert positionally while
-        // relying on H2's implicit scan order — replaying them on DuckDB
-        // needs the order made explicit. The PLATFORM default stays
-        // order-honest (no sort demanded = no order guaranteed); the
-        // corpus runner opts in, the ENGINE_CASED precedent.
+        // (a statement carries no order it did not ask for, on every road: the corpus replay compares DuckDB's own
+        // order since the imitation of H2's scan order the tests' harness once added here was deleted, 2026-11-30, step
+        // 8's part B's B9, carried by step 9)
         java.util.List<com.legend.sql.SqlRewriter> ps =
                 new java.util.ArrayList<>(java.util.List.of(
                         new CarrierStrategies(CAPS),
@@ -733,13 +785,11 @@ public final class DuckDb extends AnsiSqlRenderer {
                         // which DuckDB cannot plan, filters that side before the join
                         new OuterJoinSubqueryFilters()));
         // a select over one subselect merged into it where the answer is kept: DuckDB plans every level (SelectMerge)
-        ps.add(new SelectMerge(java.util.function.UnaryOperator.identity()));   // a bare name labelled as written
+        // a bare name labelled as written; every list operation a function, written in place
+        ps.add(new SelectMerge(java.util.function.UnaryOperator.identity(), SelectMerge.IN_PLACE));
         // a chain of levels laid out again, each value once at its lowest level: two words' identical windows one
         // (SelectLayers, 2026-11-04, #169)
         ps.add(new SelectLayers(java.util.function.UnaryOperator.identity()));
-        if (Boolean.getBoolean("legend.exec.engineScanOrder")) {
-            ps.add(new StableScanOrder());
-        }
         // last of this dialect's passes (StoredReads follows), on the statement root only: a stored Variant
         // column leaving through a star is read as JSON (docs/VARIANT_STORAGE_CENSUS_2026_09_27.md, the 2026-10-12
         // addendum)
@@ -780,6 +830,103 @@ public final class DuckDb extends AnsiSqlRenderer {
     }
 
     // ---- structural capabilities ----
+
+    /**
+     * {@inheritDoc} A key that IS one of its select's projections (the same expression; not a column or a literal,
+     * short already, and an integer literal is a position) is written by that projection's name: the value written
+     * once, in the select list (lean SQL on DuckDB, 2026-12-05: a sort over an extended column wrote the column's whole
+     * expression again). DuckDB reads an ORDER BY name as one of the select's aliases before any input column (probed
+     * on 1.5.6: {@code SELECT -t.a AS a ... ORDER BY a} orders by {@code -a}; a DISTINCT select's and an aggregate's
+     * name too), but it matches the name WITHOUT REGARD TO CASE, a quoted name too, and of two that match it takes the
+     * last without a word ({@code SELECT -t.a AS "C", t.c AS c ... ORDER BY "C"} orders by {@code c}: the independent
+     * audit of lean SQL on DuckDB, M2, 2026-12-05). So a key is written by name only where that name matches exactly
+     * one label the select writes, compared without regard to case ({@link #labelsWritten}); otherwise, or where a
+     * label is not known here, by its expression, as on every other database.
+     */
+    @Override
+    protected SqlWriter orderByKeys(SqlWriter writer, SqlSelect s) {
+        Labels labels = labelsWritten(s);
+        return writer.join(s.orderBy(), ", ", (w, k) -> sortKey(w, byOutputName(s, k, labels)));
+    }
+
+    /** The labels a select writes, as DuckDB reads them (a delimited one by its body): its aliases, a column's own
+     *  label, a star's columns; and how many per-key names it writes ({@code _pk<n>_<stem>}, the key's place the
+     *  runner's, so any name with the per-key prefix may be one of them). */
+    private record Labels(List<String> names, int perKey) {
+        /** How many of these labels {@code name} matches, as DuckDB matches an ORDER BY name: without regard to case
+         *  (Java's folding is at least as wide as DuckDB's, so it errs toward more matches, and the expression). */
+        long matching(String name) {
+            long same = names.stream().filter(name::equalsIgnoreCase).count();
+            return name.regionMatches(true, 0, PER_KEY_PREFIX, 0, PER_KEY_PREFIX.length()) ? same + perKey : same;
+        }
+    }
+
+    /** {@code s}'s labels ({@link Labels}); null where one is not known here: a star over a source that declares no
+     *  columns, a value with no label of lite's (the database's own label is its text). */
+    private @com.legend.base.Nullable Labels labelsWritten(SqlSelect s) {
+        List<String> names = new java.util.ArrayList<>();
+        int perKey = 0;
+        for (SqlSelect.Projection p : s.projections()) {
+            String implicit = p.alias() == null ? implicitLabel(p) : null;
+            if ((p.out() != null && p.out().origin() == com.legend.sql.OutputCol.Origin.PER_KEY)
+                    || (p.expr() instanceof SqlExpr.Column c && c.origin() == com.legend.sql.OutputCol.Origin.PER_KEY)) {
+                perKey++;
+            } else if (p.alias() != null) {
+                names.add(labelRead(aliasIdent(p.alias())));
+            } else if (implicit != null) {
+                names.add(labelRead(implicit));
+            } else if (p.expr() instanceof SqlExpr.Column c) {
+                names.add(labelRead(columnName(c)));
+            } else if (p.expr() instanceof SqlExpr.Star || p.expr() instanceof SqlExpr.StarExcept) {
+                List<SqlSelect.Projection> spelled = new java.util.ArrayList<>();
+                boolean known = p.expr() instanceof SqlExpr.Star st
+                        ? starred(s.from(), st.table(), List.of(), false, spelled)
+                        : starred(s.from(), ((SqlExpr.StarExcept) p.expr()).table(),
+                                ((SqlExpr.StarExcept) p.expr()).except(), false, spelled);
+                if (!known) {
+                    return null;
+                }
+                spelled.forEach(sp -> names.add(labelRead(aliasIdent(java.util.Objects.requireNonNull(sp.alias())))));
+            } else {
+                return null;
+            }
+        }
+        return new Labels(names, perKey);
+    }
+
+    /** A written identifier as DuckDB reads it: a delimited one's body, its doubled quotes single. */
+    private String labelRead(String written) {
+        String q = String.valueOf(quoteChar());
+        return quotedIdentifier(written, quoteChar())
+                ? written.substring(1, written.length() - 1).replace(q + q, q) : written;
+    }
+
+    /** {@code k} written by the name of the one projection that IS it ({@link #orderByKeys}), else as it is. */
+    private SqlSelect.SortKey byOutputName(SqlSelect s, SqlSelect.SortKey k, @com.legend.base.Nullable Labels labels) {
+        if (labels == null || k.expr() instanceof SqlExpr.Column || k.expr() instanceof SqlExpr.IntLit
+                || k.expr() instanceof SqlExpr.StringLit) {
+            return k;
+        }
+        SqlSelect.Projection only = null;
+        for (SqlSelect.Projection p : s.projections()) {
+            if (p.expr().equals(k.expr())) {
+                if (only != null) {
+                    return k;
+                }
+                only = p;
+            }
+        }
+        if (only == null || only.alias() == null
+                || (only.out() != null && only.out().origin() == com.legend.sql.OutputCol.Origin.PER_KEY)) {
+            return k;
+        }
+        SqlExpr.Column byName = SqlExpr.Column.derived(null, only.alias());
+        String written = columnRef(byName);
+        if (!written.equals(aliasIdent(only.alias())) || labels.matching(labelRead(written)) != 1) {
+            return k;
+        }
+        return new SqlSelect.SortKey(byName, k.ascending(), k.nullOrder(), k.outputName());
+    }
 
     @Override
     protected boolean supportsQualify() {
@@ -940,7 +1087,8 @@ public final class DuckDb extends AnsiSqlRenderer {
         }
         SqlExpr alpha = r.args().get(1);
         com.legend.sql.SqlAgg.Reducer list = new com.legend.sql.SqlAgg.Reducer(com.legend.sql.SqlAgg.Fn.LIST,
-                List.of(new SqlExpr.Cast(r.args().get(0), com.legend.sql.SqlType.Scalar.DOUBLE)), false, List.of());
+                List.of(new SqlExpr.Cast(r.args().get(0), com.legend.sql.SqlType.Scalar.DOUBLE, SqlExpr.Reason.OPERATOR)),
+                false, List.of());
         SqlExpr values = new SqlExpr.WindowCall(list, w.partitionBy(), w.orderBy(), w.frame());
         SqlExpr acc = SqlExpr.Column.param("acc", values);
         SqlExpr v = SqlExpr.Column.param("v", values);
@@ -948,7 +1096,8 @@ public final class DuckDb extends AnsiSqlRenderer {
                 new SqlExpr.Case.When(SqlExpr.Call.of(SqlFn.IS_NULL, v), acc),
                 new SqlExpr.Case.When(SqlExpr.Call.of(SqlFn.IS_NULL, acc), v)),
                 SqlExpr.Call.of(SqlFn.PLUS, SqlExpr.Call.of(SqlFn.TIMES, alpha, v),
-                        SqlExpr.Call.of(SqlFn.TIMES, SqlExpr.Call.of(SqlFn.MINUS, new SqlExpr.FloatLit(1.0), alpha), acc)));
+                        SqlExpr.Call.of(SqlFn.TIMES, SqlExpr.Call.of(SqlFn.MINUS, new SqlExpr.FloatLit(1.0), alpha), acc)),
+                SqlExpr.Reason.OPERATOR);
         SqlExpr.Lambda fold = new SqlExpr.Lambda(List.of("acc", "v"), step);
         SqlExpr rows = emaRows(r, w.frame());
         if (rows == null) {
@@ -980,15 +1129,56 @@ public final class DuckDb extends AnsiSqlRenderer {
         SqlExpr perRow = SqlExpr.Call.of(SqlFn.NEGATE,
                 SqlExpr.Call.of(SqlFn.LN, SqlExpr.Call.of(SqlFn.MINUS, new SqlExpr.FloatLit(1.0), r.args().get(1))));
         return new SqlExpr.Cast(SqlExpr.Call.of(SqlFn.CEILING, SqlExpr.Call.of(SqlFn.DIVIDE, bits, perRow)),
-                com.legend.sql.SqlType.Scalar.BIGINT);
+                com.legend.sql.SqlType.Scalar.BIGINT, SqlExpr.Reason.DIALECT);
     }
 
+    /** {@inheritDoc} A sub-query inside a list's function is refused by name here: DuckDB runs none there ("Binder
+     *  Error: subqueries in lambda expressions are not supported", 1.5.6; measured by the equality measure,
+     *  2026-11-27: a comparison of two tables or two maps written inside a list's function failed so when the query
+     *  ran). What needs a statement of its own -- two tables compared, two maps -- cannot stand inside one. */
     @Override
     protected SqlWriter lambda(SqlWriter writer, SqlExpr.Lambda l) {
+        if (holdsASubquery(l.body())) {
+            throw new DialectCapability("a value that needs a statement of its own (a comparison of two tables or of"
+                    + " two maps, a read of another query) stands inside a list's function, where DuckDB runs no"
+                    + " sub-query: write it outside the function");
+        }
         return writer.append(l.params().size() == 1 ? l.params().get(0) : "(" + String.join(", ", l.params()) + ")")
                 .append(" -> ").expr(l.body(), 0);
     }
 
+    private static boolean holdsASubquery(SqlExpr body) {
+        // what DuckDB WRITES of the body: of the "same values" instruction its two list values alone (sameLists);
+        // the two sides' rows that ride with it, for the dialects that compare rows, are never written here
+        SqlExpr written = new com.legend.sql.SqlRewriter() {
+            @Override
+            protected SqlExpr expr(SqlExpr x) {
+                return x instanceof SqlExpr.Call c && c.args().size() == 4
+                        && (c.fn() == SqlFn.SAME_IN_ORDER || c.fn() == SqlFn.SAME_IN_ANY_ORDER)
+                        ? new SqlExpr.Call(c.fn(), c.args().subList(0, 2)) : x;
+            }
+
+            SqlExpr of(SqlExpr x) {
+                return rewriteExpr(x);
+            }
+        }.of(body);
+        boolean[] hit = {false};
+        new com.legend.sql.SqlRewriter() {
+            @Override
+            protected SqlExpr expr(SqlExpr x) {
+                if (x instanceof SqlExpr.ScalarSubquery || x instanceof SqlExpr.Exists
+                        || x instanceof SqlExpr.InSubquery || x instanceof SqlExpr.Quantified) {
+                    hit[0] = true;
+                }
+                return x;
+            }
+
+            void scan(SqlExpr x) {
+                rewriteExpr(x);
+            }
+        }.scan(written);
+        return hit[0];
+    }
 
 
     /** {@inheritDoc} DuckDB keeps the SQL standard's {@code information_schema} (and a {@code pg_catalog}, which no
@@ -1018,6 +1208,11 @@ public final class DuckDb extends AnsiSqlRenderer {
      *  record whose quote never closes, in silence (measured 2026-11-10) -- so it is the user's to rule (S184). */
     @Override
     public CsvLoad csvLoad(com.legend.sql.SqlDml.LoadCsv load) {
+        // its record check's raise a site of the load's one table (phase D's Phase 2, 2026-11-16)
+        return collectingSites(() -> csvStatements(load), CsvLoad::withSites);
+    }
+
+    private CsvLoad csvStatements(com.legend.sql.SqlDml.LoadCsv load) {
         StringBuilder columns = new StringBuilder();
         for (int i = 0; i < load.columns().size(); i++) {
             columns.append(i == 0 ? "" : ", ").append(stringLit("c" + i)).append(": 'VARCHAR'");
@@ -1229,6 +1424,13 @@ public final class DuckDb extends AnsiSqlRenderer {
         return writer.function("to_json", a);
     }
 
+    /** A list's elements with their places: the standard's {@code UNNEST(xs) WITH ORDINALITY}, 1-based (DuckDB 1.5.4
+     *  and later, every runtime's; measured on 1.5.6; 2026-12-10, C3). */
+    @Override
+    protected SqlWriter listElementsSource(SqlWriter writer, com.legend.sql.SqlSource.ListElements le) {
+        return unnestWithOrdinality(writer, le, w -> w.expr(le.list(), 0));
+    }
+
     /** DuckDB explodes select-list unnest into rows — placement idiom. */
     @Override
     protected SqlWriter unnestProjection(SqlWriter writer, List<SqlExpr> args) {
@@ -1333,22 +1535,68 @@ public final class DuckDb extends AnsiSqlRenderer {
      * and {@code list_transform} over the CASE then fails to bind; the cast of a list to its own type is the
      * identity, and the Cypher island's typed null Variant ({@code CAST(NULL AS JSON)}, a class lacking a property
      * typed two ways) is such a constant.
+     *
+     * <p>A value that holds a check of its own ({@link #holdsACheck}) is written ONCE (lean SQL on DuckDB, 2026-12-05,
+     * docs/records/pct-duckdb-2026-12-05/LEAN-SQL-DUCKDB.md): the check reads its value five times, so writing a
+     * nested {@code toMany(@Variant)} in each place made the TEXT five times larger per level (two levels: 2,210
+     * characters). It is bound as the one element of a list and read by the lambda's name
+     * ({@code list_extract(list_transform([v], __vj -> ...), 1)}): a lambda reads no row, so the bound value may be a
+     * lateral's or a nested check's, and the answer, its type ({@code JSON[]}) and the raised text are the five-fold
+     * form's (probed on DuckDB 1.5.6 against it: arrays, nested arrays, JSON null, SQL NULL, an empty array, an object
+     * and a number raising, over a lateral's column). A nested check stands in the list, outside the lambda's body, so
+     * the one name never shadows itself. Every other value -- a column, a navigation, a cast, a stored read -- is
+     * written in each place, as before: DuckDB evaluates the repeated value once, so the five-fold form runs as fast
+     * as over a bare column, and the list and the lambda cost each row about 30-57% more (the independent audit of
+     * lean SQL on DuckDB, S1, and its re-audit, SF1, 2026-12-05: 2M rows on 1.5.6).
      */
     @Override
     protected SqlWriter variantElements(SqlWriter writer, List<SqlExpr> args) {
+        SqlExpr v = args.get(0);
+        if (v instanceof SqlExpr.Call inner && inner.fn() == SqlFn.VARIANT_ELEMENTS) {
+            // the elements of a Variant's elements ($v->toMany(@Variant)->flatten(~c), whose flatten takes the
+            // elements of its input): the inner is a JSON[] or NULL, which as JSON is an array or NULL, whose elements
+            // are the same list -- the check written once (lean SQL on DuckDB, 2026-12-05)
+            return writer.expr(inner, 0);
+        }
         SqlWriter.Piece json = w -> {
-            w.append("CAST(");
-            if (storedVariant(args.get(0))) {
-                navigated(w, args.get(0));
+            if (v instanceof SqlExpr.Cast c && c.target() == com.legend.sql.SqlType.Scalar.JSON) {
+                // a value cast to JSON already: CAST AS JSON passes JSON through untouched, so a second is the same
+                w.expr(v, 0);
             } else {
-                w.expr(args.get(0), 0);
+                w.append("CAST(");
+                if (storedVariant(v)) {
+                    navigated(w, v);
+                } else {
+                    w.expr(v, 0);
+                }
+                w.append(" AS JSON)");
             }
-            w.append(" AS JSON)");
         };
-        return writer.append("(CASE WHEN json_type(").piece(json).append(") = 'ARRAY' THEN CAST(json_extract(")
-                .piece(json).append(", '$[*]') AS JSON[]) WHEN ").piece(json).append(" IS NULL OR json_type(")
-                .piece(json).append(") = 'NULL' THEN NULL ELSE error('Expect variant that contains an ''ARRAY'',")
-                .append(" but got ''' || json_type(").piece(json).append(") || '''') END)");
+        if (!holdsACheck(v)) {
+            return writer.append("(CASE WHEN json_type(").piece(json).append(") = 'ARRAY' THEN CAST(json_extract(")
+                    .piece(json).append(", '$[*]') AS JSON[]) WHEN ").piece(json).append(" IS NULL OR json_type(")
+                    .piece(json).append(") = 'NULL' THEN NULL ELSE error('Expect variant that contains an ''ARRAY'',")
+                    .append(" but got ''' || json_type(").piece(json).append(") || '''') END)");
+        }
+        return writer.append("list_extract(list_transform([").piece(json)
+                .append("], __vj -> CASE WHEN json_type(__vj) = 'ARRAY' THEN CAST(json_extract(__vj,")
+                .append(" '$[*]') AS JSON[]) WHEN __vj IS NULL OR json_type(__vj) = 'NULL' THEN NULL ELSE")
+                .append(" error('Expect variant that contains an ''ARRAY'', but got ''' || json_type(__vj) || '''')")
+                .append(" END), 1)");
+    }
+
+    /** Whether {@code e} holds a {@code toMany(@Variant)} check anywhere in its tree, through the one structural
+     *  contract every walker shares ({@link SqlExpr#children}): the one value {@link #variantElements} binds once. */
+    private static boolean holdsACheck(SqlExpr e) {
+        if (e instanceof SqlExpr.Call c && c.fn() == SqlFn.VARIANT_ELEMENTS) {
+            return true;
+        }
+        for (SqlExpr k : e.children()) {
+            if (holdsACheck(k)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override
@@ -1358,13 +1606,83 @@ public final class DuckDb extends AnsiSqlRenderer {
                 .append("\" := ").expr(args.get(2), 0).append(")");
     }
 
+    /** {@inheritDoc} A literal only: a TIMESTAMP literal is microseconds, a nanosecond one makes its assert a
+     *  nanosecond one (VerdictSql.nanos); any other value DuckDB types as a date-time may be a {@code TIMESTAMP_NS} its
+     *  type does not say (a column of one, a nanosecond adjust), read by {@link #variantAwareCast}. */
+    @Override
+    protected boolean judgesAsHeld(SqlExpr.Cast c) {
+        return c.reason() == SqlExpr.Reason.JUDGE && c.value() instanceof SqlExpr.TimestampLit && super.judgesAsHeld(c);
+    }
+
+    /** The days DuckDB's {@code TIMESTAMP_NS} holds, whole (measured on 1.5.6, 2026-11-22: 1677-09-22 00:00 and
+     *  2262-04-10 23:59:59.999999 convert; 1677-09-21 00:12:44 and 2262-04-11 23:47:16.854776 do not). */
+    private static final String FIRST_NANOS_DAY = "1677-09-22";
+    private static final String DAY_PAST_NANOS = "2262-04-11";
+
     /**
      * A scalar cast whose value is a variant ACCESS extracts TEXT first
      * ({@code ->>} strips JSON quoting) — the swap lives HERE, in rendering,
      * not in the IR.
      */
+    /** A Float literal as DuckDB's double: the double itself, its exponent form, which DuckDB reads correctly rounded
+     *  (its DECIMAL-to-DOUBLE cast is not: B3 step 1b, 2026-11-24); a negative one bare, as every negative literal is
+     *  written, a negation before it parenthesizing it ({@link #writesLeadingMinus}). */
+    @Override
+    protected SqlWriter.Piece floatLiteralAsDouble(SqlExpr.FloatLit f) {
+        String d = doubleLiteral(f.value());
+        return w -> w.append(d);
+    }
+
+    /** A Float literal cast to DOUBLE is written bare here ({@link #floatLiteralAsDouble}): a negative one starts with
+     *  a minus. */
+    @Override
+    protected boolean writesLeadingMinus(SqlExpr x) {
+        if (x instanceof SqlExpr.Cast c && c.target() == com.legend.sql.SqlType.Scalar.DOUBLE
+                && c.value() instanceof SqlExpr.FloatLit f && Double.isFinite(f.value())) {
+            return Math.copySign(1.0, f.value()) < 0;
+        }
+        return super.writesLeadingMinus(x);
+    }
+
     @Override
     protected SqlWriter variantAwareCast(SqlWriter writer, SqlExpr.Cast c) {
+        if (c.target() == com.legend.sql.SqlType.Scalar.TIMESTAMP && c.reason() == SqlExpr.Reason.JUDGE) {
+            // the judge's instant, to the microsecond (register S399; S181, the user's rule of 2026-11-22): a value
+            // DuckDB types as a date-time is compared as it holds it (judgesAsHeld); one written as its text is read
+            // as DuckDB's TIMESTAMP, which holds microseconds and every year, a text with a nonzero digit past the
+            // sixth refused, never cut (an assert whose values carry nanoseconds is read to the nanosecond, below)
+            SqlExpr v = c.value();
+            if (v.type() instanceof com.legend.sql.TypeFact.Typed t && t.type() == com.legend.sql.SqlType.Scalar.TIMESTAMP) {
+                // a value DuckDB types as a date-time: read as its TIMESTAMP, every year, a nanosecond one with a digit
+                // past the sixth refused by name (the precision audit's H3, 2026-11-22: compared as held, DuckDB
+                // promoted the other value to TIMESTAMP_NS and refused a year past 2262 with its own conversion error)
+                return writer.append("(CASE WHEN ").expr(v, 4).append(" IS NULL THEN NULL WHEN CAST(").expr(v, 0)
+                        .append(" AS TIMESTAMP) <> ").expr(v, 4).append(" THEN ").piece(judgedRaise(6))
+                        .append(" ELSE CAST(").expr(v, 0).append(" AS TIMESTAMP) END)");
+            }
+            return judgedText(writer, v, 6, w -> w.append("regexp_matches(").expr(v, 0).append(", '" + digitPast(6)
+                    + "')"), w -> w.append("CAST(").expr(v, 0).append(" AS TIMESTAMP)"));
+        }
+        if (c.target() == com.legend.sql.SqlType.Scalar.TIMESTAMP && c.reason() == SqlExpr.Reason.JUDGE_NANOS) {
+            // the judge's instant, to the nanosecond, where an assert's values carry nanoseconds (register S399; S181,
+            // the user's rule of 2026-11-22: "do nanoseconds typed for whatever range allows, refuse if out of
+            // range"): DuckDB's TIMESTAMP_NS, typed, every digit; a value outside the days it holds refused by name
+            // (its range checked as a TIMESTAMP, which holds every year: a cast outside it is a conversion error), a
+            // text with a nonzero digit past the ninth too (the cast would cut it)
+            SqlExpr v = c.value();
+            boolean typed = v.type() instanceof com.legend.sql.TypeFact.Typed t
+                    && t.type() == com.legend.sql.SqlType.Scalar.TIMESTAMP;
+            SqlWriter.Piece micros = typed ? w -> w.expr(v, 0) : w -> w.append("CAST(").expr(v, 0).append(" AS TIMESTAMP)");
+            writer.append("(CASE WHEN ").expr(v, 4).append(" IS NULL THEN NULL WHEN ");
+            if (!typed) {
+                writer.append("regexp_matches(").expr(v, 0).append(", '" + digitPast(9) + "') THEN ")
+                        .piece(judgedRaise(9)).append(" WHEN ");
+            }
+            return writer.piece(micros).append(" < TIMESTAMP '" + FIRST_NANOS_DAY + "' OR ").piece(micros)
+                    .append(" >= TIMESTAMP '" + DAY_PAST_NANOS + "' THEN ")
+                    .piece(judgedRangeRaise(FIRST_NANOS_DAY, "2262-04-10")).append(" ELSE CAST(").expr(v, 0)
+                    .append(" AS TIMESTAMP_NS) END)");
+        }
         if (c.target() == com.legend.sql.SqlType.Scalar.TIMESTAMP) {
             microsecondsOnly(c.value(), "a cast to its TIMESTAMP");
         }
@@ -1382,6 +1700,32 @@ public final class DuckDb extends AnsiSqlRenderer {
                 && c.target() != com.legend.sql.SqlType.Scalar.DECIMAL_TEXT) {
             writer.append("CAST(");
             return navigated(writer, c.value()).append(" AS ").append(castTypeName(c.target())).append(")");
+        }
+        // a Float parsed from text (parseFloat): DuckDB's CAST accepts forms legend-pure raises on ('+-1' read -1,
+        // '1_000' 1000, 'nan' and 'inf' in any case; measured, 87 shapes); the text is held to legend-pure's grammar
+        // as its compiled mode reads it (Double.valueOf: trimmed, NaN and Infinity as spelled, one trailing f accepted
+        // and stripped, one rule on every database), any other raising
+        // TEXT_NOT_FLOAT (the orchestrator's ruling, 2026-11-16: the guard applies wherever a database accepts an
+        // invalid form; Phase 8)
+        if (c.target() == com.legend.sql.SqlType.Scalar.DOUBLE && c.reason() == SqlExpr.Reason.USER
+                && c.value().type() instanceof com.legend.sql.TypeFact.Typed t
+                && t.type() == com.legend.sql.SqlType.Scalar.VARCHAR) {
+            SqlExpr v = c.value();
+            return writer.append("(CASE WHEN ").expr(v, 4).append(" IS NULL THEN NULL WHEN regexp_full_match(")
+                    .expr(v, 0).append(", '\\s*[+-]?(NaN|Infinity|(\\d+\\.?\\d*|\\.\\d+)([eE][+-]?\\d+)?[fF]?)\\s*')")
+                    .append(" THEN CAST(regexp_replace(").expr(v, 0).append(", '[fF]\\s*$', '') AS DOUBLE) ELSE ")
+                    .expr(SqlExpr.Call.of(SqlFn.ERROR, new SqlExpr.RaiseText(com.legend.sql.RaiseKind.TEXT_NOT_FLOAT,
+                            List.of(v))), 0)
+                    .append(" END)");
+        }
+        if (c.target() == com.legend.sql.SqlType.Scalar.DOUBLE && c.value() instanceof SqlExpr.FloatLit f
+                && Double.isFinite(f.value())) {
+            // a Float literal cast to DOUBLE is written as the double itself, its exponent form, which DuckDB reads as
+            // a DOUBLE, correctly rounded: DuckDB's DECIMAL-to-DOUBLE cast is not (CAST(0.09531017980432493 AS DOUBLE)
+            // is 0.09531017980432492, one unit in the last place below the literal's double; measured on DuckDB 1.5.6,
+            // B3 step 1b, 2026-11-24 -- an assert's expected Float on the compatibility route, whose literal is written
+            // as a decimal, compared one ULP off the database's own ln). The value the literal names, nothing computed.
+            return writer.piece(floatLiteralAsDouble(f));
         }
         return super.variantAwareCast(writer, c);
     }
@@ -1429,7 +1773,7 @@ public final class DuckDb extends AnsiSqlRenderer {
      *  verdict statement it rejects inside a transaction cannot fall back to the verdicts' own wrappers -- a named
      *  limit (M3a counted 0 such rejections in the corpora). */
     @Override
-    public @com.legend.base.Nullable VerdictSavepoint verdictSavepoint() {
+    public @com.legend.base.Nullable Savepoint failureSavepoint() {
         return null;
     }
 
@@ -1482,4 +1826,17 @@ public final class DuckDb extends AnsiSqlRenderer {
     protected boolean writesGridReports() {
         return true;
     }
+
+    /** {@inheritDoc} {@code printf}'s six decimals, trimmed; its {@code nan} and {@code inf} by Pure's names (measured on 1.5, 2026-11-15).
+     *  A NaN has no sign in Pure, but {@code printf} writes the one its bits carry, and 0/0 sets it on x86 and not on
+     *  ARM: {@code -nan} and {@code nan} are both {@code NaN}, so the text is the same on every machine (the edge cases'
+     *  net on macOS, 2026-11-30, G10; the user's word for the nine characters a site, "Approve both"). */
+    @Override
+    @SpellingArm
+    protected SqlWriter floatToText(SqlWriter writer, SqlExpr x) {
+        writer.append("replace(regexp_replace(");
+        trimmedSix(writer, "rtrim", w -> w.append("printf('%.6f', ").expr(asDouble(x), 0).append(")"));
+        return writer.append(", '-?nan', 'NaN'), 'inf', 'Infinity')");
+    }
+
 }

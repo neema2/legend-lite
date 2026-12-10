@@ -106,7 +106,9 @@ class HarnessDisciplineTest {
             // a two-sided comparison policy gated on the judges' own rule
             // (Equality.withinTwoUlp); the ten-digit normalization it
             // replaces was not a site (it rounded one side at a time).
-            Map.entry("RefereeVerify.java", 11),
+            // 11 -> 10 (2026-12-06, the referee build, piece 3(b), the user's rulings on the referee's leaks: the dead
+            // multisetCompare and nameOrder deleted (3 sites), the page verdict's sameRows added (2), two-sided)
+            Map.entry("RefereeVerify.java", 10),
             // 15 -> 17 (SQLTEXT slice-3 step 0, 2026-09-01): the shape
             // census dump's two sorts — count-descending histogram +
             // name-sorted roster for a DIFFABLE census file (the
@@ -141,56 +143,6 @@ class HarnessDisciplineTest {
             // dialect program's Phase 6: rcorpus/DuckWorkspaces.java ->
             // testbackend/DuckDbWorkspaces.java), the same one site.
             Map.entry("DuckDbWorkspaces.java", 1),
-            // ---- src/main/com/legend/exec (audit-of-audits #9): the
-            // comparison policy MOVED here from the harness and walked
-            // out of this guard's scope — the walk now covers it. ----
-            // TdsCompare: the FOUR pool-matching loops (row multiset,
-            // row-TUPLE multiset [ap.remove — the regex blind spot the
-            // audit-of-Blocker-3 closed], CSVJOIN cell multiset, text
-            // line multiset) — two-sided comparison policy gated on the
-            // chain's sortedness, each with a distinct [ord] tag (#10)
-            // PureAsserts: the typeRank sort inside sameElements — the
-            // pure total-order comparator applied to BOTH sides
-            Map.entry("PureAsserts.java", 1),
-            // JUDGING_TWO_MODES step 2 (2026-09-17): the host judge — the
-            // same-elements sort (sort, then ordered: the engine's own rule)
-            // and the row-multiset match moved here from PureAsserts /
-            // TdsCompare; two-sided comparison policy, never a result order
-            Map.entry("Equality.java", 4),
-            // 2026-11-09 (slice 5: the test's planner scanned in the driver's place): the body's kinds named in the
-            // program road's refusal message, sorted so the message reads the same each run -- a diagnostic's text,
-            // never a result's order
-            Map.entry("BodyKinds.java", 1),
-            // TYPED-IR Slice 1: census-class DISPLAY ordering
-            // (largest-first report lines) — reporting, never a result
-            // reordering; two-sided by construction (both sides of no
-            // comparison flow through it). 1 -> 2 (§E3 M-N1): the
-            // nullability differential's report sorts its OWN class
-            // map largest-first. 2 -> 3 (§E3 slack census): the slack
-            // report, same display-only shape. 3 -> 2 (2026-10-29, the doors' audit D64): the slack report
-            // deleted with the wire census's arm, callerless since the plan runner.
-            // (SqlTypeCensus.java 2 -> deleted 2026-11-09, the full audit: the census had no feeder; with its static
-            // state, the class went)
-            // CanonicalDivergence: the assertSameElements byte-channel
-            // stand-in sorts RENDERED STRINGS on BOTH sides (two-sided
-            // comparison policy — the census-side mirror of R2's
-            // canonical ORDER BY; CANONICAL_FORM_SPEC §0), and the R1b
-            // grid-text CLASSIFIER sorts both sides' lines to name
-            // row-order-only divergences. Measurement only — no probe
-            // can affect a verdict. 2→4 (2026-08-22, R1b). 4→6
-            // (2026-08-28, V7 batch 1): the dual-channel census REPORT
-            // sorts its own form/decline tables for stable console
-            // diffs — DISPLAY ordering only, the SqlTypeCensus report
-            // precedent; no comparison flows through it.
-            // 6→7 (2026-08-30, step-0 residue census): the per-row
-            // decline-witness list sorts for stable console diffs —
-            // the SAME display-ordering class; no comparison flows
-            // through it (FULL_RESIDUE_CENSUS_2026_08_30.md §0).
-            // 7 -> 5 (2026-11-03, the user's ruling, judges never more lenient than upstream): the rendered-text
-            // and order-leniency probes deleted with the policies they measured; 5 -> 7 (2026-11-03, the user's
-            // ruling "no sort can be multiset compare" restored: an unsorted side may compare as a multiset, so the
-            // rendered-text probe's two-sided line sort is back with the policy it measures)
-            Map.entry("CanonicalDivergence.java", 7),
             // (MetamodelWalk.java: its 3 record-accessor `.distinct()`
             // sites left with the resolvePrimaryKey arm — metamodel-as-
             // relations batch 5, 2026-09-02)
@@ -212,7 +164,8 @@ class HarnessDisciplineTest {
             // order, the rendered text exactly -- the multiset and token-pool paths deleted); 0 -> 2 (2026-11-03, the
             // user's ruling "no sort can be multiset compare" restored: an unsorted render's lines and tokens compare
             // as a multiset again, a sorted one in order)
-            Map.entry("TdsCompare.java", 2),
+            // 2 -> gone (2026-11-17, census C1: the rendered text's line and token multisets moved with the compatibility
+            // rules' comparison to the edge's UpstreamRenderedTexts)
             // ---- src/main/com/legend/driver (step C, D73, 2026-10-30; the D73 audit): the judges' arms sat at
             // the root, which this guard never walked; the root dissolved into a package the walk now covers. ----
             // HostJudge: the host arm's compare sorts both sides' element lists (two sites, twice) before an
@@ -229,13 +182,10 @@ class HarnessDisciplineTest {
             // helpers left for the planner, and the discipline follows the code; the planner's own sites, walked for
             // the first time, register with them. None reorders a result: each is a set of names or a record's
             // accessor. ----
-            // PlanAllocations: sel.distinct() is the SqlSelect record's DISTINCT accessor, read to rebuild the
-            // select -- the regex's one false positive here, registered rather than special-cased (the driver's
-            // file until S2g)
-            Map.entry("PlanAllocations.java", 1),
-            // EnginePlans: a distinct() over the plan call's chain mappings (names, to find the one that binds the
-            // root class; the body driver's until S2g)
-            Map.entry("EnginePlans.java", 1),
+            // PlanAllocations (sel.distinct(), the SqlSelect record's DISTINCT accessor) and EnginePlans (a distinct()
+            // over a plan call's chain mappings' names): GONE 2026-11-16 (W9's planner half) -- both sites left the
+            // scanned packages with legend-engine's plan text for the edge (the plan's allocation writer, edge.EnginePlans);
+            // neither is comparison policy, and the edge is no harness
             // CrossStoreGuard: the stores and connections a query names, collected in sorted sets and maps so the
             // refusal's message names them in one order (names, not a result)
             Map.entry("CrossStoreGuard.java", 5),
@@ -247,10 +197,7 @@ class HarnessDisciplineTest {
             // DataSources (2026-11-11, the payload's order, the Databricks lane's finding): a select's distinct()
             // accessor, read to decide whether an unsorted select of a payload is ordered by its place (no reordering
             // of a result: the database orders it)
-            Map.entry("DataSources.java", 1),
-            // SidePlanner (2026-10-31, the seam program's S4a): the canon's JSON key order (JsonKeyOrder.sort, the
-            // plan's spelling, not a value's order), the body driver's until then
-            Map.entry("SidePlanner.java", 1));
+            Map.entry("DataSources.java", 1));
             // (JsonCompare.java's graph-root message sort left this list in
             // step 2: the JSON rules moved to Equality, counted there)
 
@@ -272,12 +219,10 @@ class HarnessDisciplineTest {
             // — caught by the audit-of-Blocker-3 pass).
             + "|\\.remove\\(hit\\)");
 
-    @Test
-    void resultReorderingIsEnumeratedComparisonPolicyOnly()
-            throws IOException {
-        Map<String, Integer> found = new TreeMap<>();
-        int scanned = 0;
-        for (String root : new String[] {
+    /** The trees the discipline reads, as this run reads them: the core's and the spec module's (compatibility's guard
+     *  target adds the test runner's judges and the referee's sessions: step 9's S6, count 8, 2026-11-30). */
+    java.util.List<String> roots() {
+        return java.util.List.of(
                 // batch 7b (2026-09-11): the harness and the referee live in
                 // the spec module; the discipline is theirs wherever they sit
                 "spec/src/test/java/com/legend/harness",
@@ -290,15 +235,23 @@ class HarnessDisciplineTest {
                 // PRODUCTION exec now (TdsCompare/PureAsserts moved
                 // from the harness) — the discipline follows the code
                 "core/src/main/java/com/legend/exec",
-                // D71 (2026-10-30): the comparison policy moved on, out of exec into
-                // the judge layer, and with slice 5 (2026-11-09) into the test's run -- the discipline follows it
-                "core/src/main/java/com/legend/testexec",
-                // step C (D73, 2026-10-30): the judges' arms, the body driver and the plan allocations in the driver
-                // package, the test's planner's since slice 5 -- the discipline follows the code
-                "core/src/main/java/com/legend/testplan",
                 // the seam program's S2g (2026-10-31): the driver's planning helpers in the planner package
-                "core/src/main/java/com/legend/planner"}) {
-            try (Stream<Path> files = SourceFiles.under(root).stream()) {
+                "core/src/main/java/com/legend/planner");
+    }
+
+    /** {@code ALLOWED}, as this run reads it: the core's (compatibility's guard target adds the test runner's and
+     *  compatibility's rows: step 9's S6, count 8, 2026-11-30). */
+    Map<String, Integer> allowed() {
+        return ALLOWED;
+    }
+
+    @Test
+    void resultReorderingIsEnumeratedComparisonPolicyOnly()
+            throws IOException {
+        Map<String, Integer> found = new TreeMap<>();
+        int scanned = 0;
+        for (String root : roots()) {
+            try (Stream<Path> files = SourceFiles.underWithMoved(root).stream()) {
                 for (Path f : files
                         .filter(p -> p.toString().endsWith(".java"))
                         .toList()) {
@@ -315,7 +268,7 @@ class HarnessDisciplineTest {
             }
         }
         GuardCoverage.assertFloor("HarnessDisciplineTest", scanned, 22);
-        assertEquals(new TreeMap<>(ALLOWED), found,
+        assertEquals(new TreeMap<>(allowed()), found,
                 "harness sort/distinct sites moved — a NEW site must be"
                 + " two-sided comparison policy, gated on a compile-time"
                 + " fact, and listed here with its reason (Charter C2.3);"

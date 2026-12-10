@@ -1,0 +1,4 @@
+ERROR: /home/user/legend-lite/core/BUILD.bazel:827:20: Building core/libcore_edge_tests_lib.jar (176 source files) failed: (Exit 1): java failed: error executing Javac command (from java_library rule target //core:core_edge_tests_lib) exter
+ERROR: /home/user/legend-lite/pct/BUILD.bazel:75:20: Building pct/libpct_tests_lib-class.jar (95 source files) failed: (Exit 1): java failed: error executing Javac command (from java_library rule target //pct:pct_tests_lib) external/rules_j
+ERROR: /home/user/legend-lite/spec/BUILD.bazel:109:20: Building spec/libspec_tests_lib-class.jar (41 source files) failed: (Exit 1): java failed: error executing Javac command (from java_library rule target //spec:spec_tests_lib) external/r
+ERROR: Build did NOT complete successfully

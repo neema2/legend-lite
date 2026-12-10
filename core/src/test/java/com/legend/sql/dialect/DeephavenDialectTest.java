@@ -426,12 +426,11 @@ class DeephavenDialectTest {
         formulaOver(books, "bid", "$x.used->toFloat()", "(t0__used.doubleValue())");
         formulaOver(books, "bid", "$x.lim->toOne()->toFloat()",
                 "(isNull(t0__lim) ? NULL_DOUBLE : t0__lim.doubleValue())");
-        // a Float's text is Pure's: Java's where it is plain, its exponent form re-written plainly (1.0E7 is
-        // 10000000.0) -- a whole value by its exact digits, a fraction by its shortest digits; outside the bands, Java's
-        formulaOver(P, "pid", "$x.sz->toString()", "((`` + t0__sz).indexOf(`E`) < 0 ? (`` + t0__sz) : (t0__sz =="
-                + " floor(t0__sz) && abs(t0__sz) < 1.0E38) ? (new java.math.BigDecimal(t0__sz).toPlainString() + `.0`) :"
-                + " (abs(t0__sz) >= 1.0E-17 && abs(t0__sz) < 9.007199254740992E15) ? new java.math.BigDecimal(`` +"
-                + " t0__sz).stripTrailingZeros().toPlainString() : (`` + t0__sz))");
+        // a Float's text is S311's (main's merge, 2026-12-10, from the shortest digits): six decimals half to even,
+        // the trailing zeros trimmed, a whole value keeping one; NaN and the infinities Java's words
+        String six = "new java.math.BigDecimal(t0__sz).setScale(6, 6).stripTrailingZeros()";
+        formulaOver(P, "pid", "$x.sz->toString()", "(!isFinite(t0__sz) ? (`` + t0__sz) : (" + six + ".scale() > 0 ? "
+                + six + ".toPlainString() : " + six + ".toPlainString() + `.0`))");
     }
 
     // ==================================================================

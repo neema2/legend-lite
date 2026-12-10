@@ -55,20 +55,29 @@ public sealed interface DateFmt {
             new Text("-"), Part.DAY2, new Text("T"), Part.HOUR2,
             new Text(":"), Part.MIN2, new Text(":"), Part.SEC2);
 
-    /** Time-of-day only ({@code HH:mm:ss}) — the RENDER phase's
-     *  abstract-Date hasHour test rides it. */
-    static final List<DateFmt> TIME_ONLY = List.of(Part.HOUR2,
-            new Text(":"), Part.MIN2, new Text(":"), Part.SEC2);
-
     /** ISO_LOCAL + trailing dot (a subsecond tail is concatenated on). */
     static final List<DateFmt> ISO_DOT = concat(ISO_LOCAL, new Text("."));
 
     static final List<DateFmt> ISO_MICRO = concat(ISO_LOCAL, new Text("."), Part.SUBSEC_MICRO);
 
+
+
     /** The VALUE-READ wire spelling (disagree-9 burn): a wire temporal
      * cell read into the pure value domain carries NINE subsecond
      * digits — the engine's own decode ({@code %09d}). */
     static final List<DateFmt> ISO_NANO = concat(ISO_LOCAL, new Text("."), Part.SUBSEC_NANO);
+
+    /** The product's text of a DateTime (register S312, the user's ruling of 2026-11-10, amended 2026-11-22: "Yes always
+     *  pretty print to iso nanos"): ISO 8601 in UTC, NINE fraction digits and {@code Z}
+     *  ({@code 2024-01-02T10:30:00.123456789Z}); a database whose date-time holds microseconds writes its last three
+     *  zeros. Until 2026-11-22 six digits, which cut a value's nanoseconds. */
+    static final List<DateFmt> ISO_NANO_Z = concat(ISO_NANO, new Text("Z"));
+
+    /** {@code yyyy-MM-dd HH:mm:ss}: a date-time's text to the second, as legend-engine's test-data CSV writes it
+     *  ({@code toCSVString}'s {@code SimpleDateTimeFormat}, helperFunctions.pure:214-243; register S306), the format its
+     *  edition's test-data generator writes (C13 of the one-edition program, 2026-12-03). */
+    static final List<DateFmt> SECONDS = List.of(Part.YEAR4, new Text("-"), Part.MONTH2, new Text("-"), Part.DAY2,
+            new Text(" "), Part.HOUR2, new Text(":"), Part.MIN2, new Text(":"), Part.SEC2);
 
     private static List<DateFmt> concat(List<DateFmt> head, DateFmt... tail) {
         java.util.List<DateFmt> out = new java.util.ArrayList<>(head);

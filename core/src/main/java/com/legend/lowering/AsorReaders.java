@@ -38,20 +38,20 @@ final class AsorReaders {
                     throw new IllegalStateException("asorPkValue index must be literal");
                 }
                 SqlExpr pkJson = new SqlExpr.Cast(asorSegment(args.get(0), 6),
-                        SqlType.Scalar.JSON);
+                        SqlType.Scalar.JSON, SqlExpr.Reason.DECLARED);
                 SqlExpr text = SqlExpr.Call.of(SqlFn.REGEXP_REPLACE,
                         new SqlExpr.Cast(SqlExpr.Call.of(SqlFn.VARIANT_GET, pkJson,
                                 new SqlExpr.StringLit("pk$_" + idx.value())),
-                                SqlType.Scalar.VARCHAR),
+                                SqlType.Scalar.VARCHAR, SqlExpr.Reason.DECLARED),
                         new SqlExpr.StringLit("^\"|\"$"), new SqlExpr.StringLit(""),
                         new SqlExpr.StringLit("g"));
-                return new SqlExpr.Cast(text, PureSql.type(n.info().type()));
+                return new SqlExpr.Cast(text, PureSql.type(n.info().type()), SqlExpr.Reason.DECLARED);
             });
         }
         for (com.legend.model.FunctionId f : Pure.AT_LEGEND_LITE_ASOR_DECODE_PK_MAP) {
             RULES.put(f, (n, args) -> {
                 if (!(args.get(1) instanceof SqlExpr.StringLit table)
-                        || !(com.legend.sql.Json.parseOne(table.value())
+                        || !(com.legend.sql.Json.parse(table.value())
                                 instanceof java.util.Map<?, ?> sets)) {
                     throw new IllegalStateException("asorDecodePkMap needs a spelled"
                             + " setId -> pk-columns table");
@@ -59,7 +59,7 @@ final class AsorReaders {
                 SqlExpr mapping = asorSegment(args.get(0), 2);
                 SqlExpr setId = asorSegment(args.get(0), 4);
                 SqlExpr pkJson = new SqlExpr.Cast(asorSegment(args.get(0), 6),
-                        SqlType.Scalar.JSON);
+                        SqlType.Scalar.JSON, SqlExpr.Reason.DECLARED);
                 List<SqlExpr.Case.When> whens = new ArrayList<>();
                 for (var e : sets.entrySet()) {
                     List<SqlExpr> kv = new ArrayList<>();
@@ -76,8 +76,8 @@ final class AsorReaders {
                 }
                 return new SqlExpr.Cast(new SqlExpr.JsonObject(List.of(
                         new SqlExpr.StringLit("pathToMapping"), mapping,
-                        new SqlExpr.StringLit("pkMap"), new SqlExpr.Case(whens, null),
-                        new SqlExpr.StringLit("setId"), setId)), SqlType.Scalar.VARCHAR);
+                        new SqlExpr.StringLit("pkMap"), new SqlExpr.Case(whens, null, SqlExpr.Reason.DECLARED),
+                        new SqlExpr.StringLit("setId"), setId)), SqlType.Scalar.VARCHAR, SqlExpr.Reason.DECLARED);
             });
         }
     }
@@ -96,8 +96,12 @@ final class AsorReaders {
         SqlExpr decoded = SqlExpr.Call.of(SqlFn.DECODE_BASE64,
                 SqlExpr.Call.of(SqlFn.CONCAT, b64,
                         SqlExpr.Call.of(SqlFn.REPEAT_STR, new SqlExpr.StringLit("="), pad)));
+        // the connection segment a JSON object (legend-engine's door: its test connection's JSON) or a connection's
+        // model name (the product's, register S362: since 2026-12-06 its model name, never its details; empty until
+        // then, and until 2026-12-03, census C12d, an empty one did not frame). A model name holds no brace, so the
+        // name's arm cannot run into the key's JSON
         String framing = "^001:010:\\d{10}:([^:]*):\\d{10}:(.*?):\\d{10}:([^:]*):\\d{10}:([^:]*)"
-                + ":\\d{10}:(\\{.*\\}):\\d{10}:(\\{[^{}]*\\})$";
+                + ":\\d{10}:(\\{.*\\}|[^{}]*):\\d{10}:(\\{[^{}]*\\})$";
         return SqlExpr.Call.of(SqlFn.REGEXP_EXTRACT, decoded,
                 new SqlExpr.StringLit(framing), new SqlExpr.IntLit(k));
     }

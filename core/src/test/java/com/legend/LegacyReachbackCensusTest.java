@@ -115,10 +115,10 @@ class LegacyReachbackCensusTest {
         int scanned = 0;
         for (String root : ROOTS) {
             String p = root;
-            if (SourceFiles.under(p).isEmpty()) {
+            if (SourceFiles.underWithMoved(p).isEmpty()) {
                 throw new IllegalStateException("LegacyReachbackCensusTest root " + p + " is not among its inputs: declare it (Bazel workplan P3-14: a missing root failed silently)");
             }
-            try (Stream<Path> files = SourceFiles.under(p).stream()) {
+            try (Stream<Path> files = SourceFiles.underWithMoved(p).stream()) {
                 for (Path f : files.filter(x -> x.toString().endsWith(".java"))
                         .toList()) {
                     scanned++;

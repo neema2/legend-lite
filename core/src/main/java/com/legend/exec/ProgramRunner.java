@@ -19,12 +19,15 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * THE PROGRAM RUNNER (docs/PLAN_AS_DATA_2026_11_07.md 2.8, the design's step 3, 2026-11-08): exec is the one walker. A
- * {@link Program}'s steps run in order on one session -- the product's nodes as {@link PlanRunner} runs them, in the
- * transaction or snapshot the program's shape asks -- and a step exec does not know (a test's verdict group or branch)
- * is a {@link Callback}: at its place the runner calls back, handing the caller the {@link OpenProgram}, through which
- * it reads only the statements the callback declared, inside the program. The program's half of the runner, its own
- * target ({@code //core:exec_program}, the package's): a product caller that runs plans reaches none of it.
+ * THE PROGRAM RUNNER (docs/PLAN_AS_DATA_2026_11_07.md 2.8, the design's step 3, 2026-11-08): exec's one walker of a
+ * plan of several steps (step 9's S8, 2026-11-30, the user's ruling D6: "as long as it runs single statement not
+ * chopping up statements"). A {@link Program}'s steps run in order on one session -- each node as {@link PlanRunner}
+ * runs it, every statement sent as the plan wrote it, in the transaction or snapshot the program's shape asks -- and a
+ * step exec does not know (a test's verdict group or branch) is a {@link Callback}: at its place the runner calls back,
+ * handing the caller the {@link OpenProgram}, through which it reads only the statements the callback declared, inside
+ * the program. A product plan's {@link ExecutionPlan.Sequence} is a program of nodes and no callback
+ * ({@link #sequence}); a test body's is the test runner's. The walker decides by what each node says, never by who runs
+ * it.
  */
 public final class ProgramRunner {
 
@@ -109,11 +112,13 @@ public final class ProgramRunner {
 
     /** The open program, handed to every callback: one per program, valid until it ends. */
     public interface OpenProgram {
-        /** {@code read}'s typed rows -- a statement some callback of the program declared -- on the session its
-         *  statement names, inside the program, the program's live values with {@code bindings} over them; under
-         *  {@code origin} where no origin is marked. A statement no callback declared is refused by name. */
-        PlanRunner.Rows read(ExecutionPlan.Node read, @Nullable StatementOrigin origin,
-                Map<String, PlanParameters.Checked> bindings) throws IOException;
+        /** {@code read}'s typed rows -- a statement some callback of the program declared -- streamed to {@code sink},
+         *  as every typed result is (a tagged column's value, not its carrier), on the session its statement names,
+         *  inside the program, the program's live values with {@code bindings} over them; under {@code origin} where no
+         *  origin is marked. A statement no callback declared is refused by name. (It returned the rows collected
+         *  whole until step 9's S11, 2026-11-30: holding them is the caller's, the test runner's collector.) */
+        void read(ExecutionPlan.Node read, @Nullable StatementOrigin origin,
+                Map<String, PlanParameters.Checked> bindings, ResultSink sink) throws IOException;
 
         /** Whether the program's session is inside a transaction now (its own, or a caller's it joined). */
         boolean insideATransaction();
@@ -137,9 +142,8 @@ public final class ProgramRunner {
         default void effectRan(int step) {
         }
 
-        /** A step of the program that writes (an effect or an update) is about to run. */
-        default void writing(int step) {
-        }
+        // (writing(int), a step of the program that writes is about to run: deleted 2026-12-04, the one-seam program's
+        // build 1 -- its one implementer, the test run's mark for the held compatibility appeals, went with the hold)
     }
 
     /**
@@ -154,14 +158,53 @@ public final class ProgramRunner {
             throws IOException {
         // the runtime wall (the deep audit, 2026-11-05): while the program runs, nothing on this thread plans
         try (var run = com.legend.base.RunScope.enter(execution)) {
-            // the execution's id, its door's, to the run's listener before anything else (a writer's activity reports it)
-            sink.execution(com.legend.base.RunScope.execution());
-            programRun(program, values, sessions, stores, callbacks, sink);
+            // (the execution's id told to the sink here: gone 2026-12-03, census C35 -- a fact of the answer, told where its
+            // writer is made, result.Output#writerFor)
+            programRun(program, values, sessions, stores, callbacks, sink, com.legend.result.Batcher.DEFAULT_CAPACITY);
+        }
+    }
+
+    /** A product plan's {@code sequence} (its declared {@code parameters}): a program of its nodes, in order, with no
+     *  callback; its one answer streamed to {@code sink} in batches of up to {@code capacity} rows once its changes have
+     *  committed. Run inside the plan's run ({@link PlanRunner#stream}), which entered its execution's scope. */
+    static void sequence(List<ExecutionPlan.Parameter> parameters, ExecutionPlan.Sequence sequence,
+            Map<String, ?> values, PlanSessions.Source sessions, ResultSink sink, int capacity) throws IOException {
+        List<Step> steps = new ArrayList<>(sequence.steps().size());
+        for (ExecutionPlan.Node n : sequence.steps()) {
+            steps.add(new Node(n, null));
+        }
+        programRun(new Program(parameters, steps), values, sessions, com.legend.executionplan.DataStores.none(),
+                (id, open) -> {
+                    throw new IllegalStateException("a product plan's sequence holds no callback (step " + id + ")");
+                }, new Through(sink), capacity);
+    }
+
+    /** A product caller's sink, as a program's: what the steps did is the test runner's to hear, none of a product's. */
+    private record Through(ResultSink sink) implements ProgramSink {
+        @Override
+        public void answers(com.legend.result.Answer answer) {
+            sink.answers(answer);
+        }
+
+        @Override
+        public void columns(List<ExecutionPlan.Column> columns) throws IOException {
+            sink.columns(columns);
+        }
+
+        @Override
+        public void batch(com.legend.result.Batch batch) throws IOException {
+            sink.batch(batch);
+        }
+
+        @Override
+        public void end() throws IOException {
+            sink.end();
         }
     }
 
     private static void programRun(Program program, Map<String, ?> values, PlanSessions.Source sessions,
-            com.legend.executionplan.DataStores stores, Callbacks callbacks, ProgramSink sink) throws IOException {
+            com.legend.executionplan.DataStores stores, Callbacks callbacks, ProgramSink sink, int capacity)
+            throws IOException {
         // every live source the program's statements read, admitted once at its entry (A5): each step's path finds it
         List<ExecutionPlan.Node> nodes = new ArrayList<>();
         for (Step s : program.steps()) {
@@ -252,7 +295,7 @@ public final class ProgramRunner {
         }
         if (shape.answers()) {
             // every step ran, the result step among them: its rows, held, streamed now its changes have committed
-            PlanRunner.streamHeld(held, sink);
+            PlanRunner.streamHeld(held, sink, capacity);
         }
     }
 
@@ -278,8 +321,8 @@ public final class ProgramRunner {
         }
 
         @Override
-        public PlanRunner.Rows read(ExecutionPlan.Node read, @Nullable StatementOrigin origin,
-                Map<String, PlanParameters.Checked> bindings) throws IOException {
+        public void read(ExecutionPlan.Node read, @Nullable StatementOrigin origin,
+                Map<String, PlanParameters.Checked> bindings, ResultSink sink) throws IOException {
             if (closed) {
                 throw new IllegalStateException("the program's reader: a read once the program has ended");
             }
@@ -305,7 +348,7 @@ public final class ProgramRunner {
                         PlanRunner.heldSink(h));
                 default -> throw new IllegalStateException("a program's read is a typed or keyed result");
             }
-            return PlanRunner.collected(h);
+            PlanRunner.streamHeld(h, sink, com.legend.result.Batcher.DEFAULT_CAPACITY);
         }
 
         @Override
@@ -344,8 +387,10 @@ public final class ProgramRunner {
      * sends nothing), whether it changes the database (a store write: the program's transaction), the strictest
      * snapshot its keyed steps and declared keyed reads ask, whether it answers, and the graph's system database beside
      * its own; a program that names two targets, a write's count named as a declared parameter, or more than one
-     * result step is refused before anything runs. An effect commits itself, so it opens no transaction (the
-     * transaction rule, the test-is-the-product plan's R17), and a seed step takes part, its target the program's.
+     * result step is refused before anything runs. A SCRIPT of effects brackets itself, so it opens no transaction (the
+     * transaction rule, the test-is-the-product plan's R17); an effect of one statement is a change of the program,
+     * in its one transaction (step 9's S8, 2026-11-30); a load brackets itself; a seed step takes part, its target the
+     * program's.
      */
     private record Shape(ExecutionPlan.@Nullable Target target, boolean changes,
             ExecutionPlan.Keyed.@Nullable Snapshot snapshot, boolean answers,
@@ -387,10 +432,21 @@ public final class ProgramRunner {
                         }
                         case ExecutionPlan.Check k -> sqls.add(k.sql());
                         case ExecutionPlan.Effect e -> {
+                            // an effect of one statement is the program's change, in its one transaction (every
+                            // product effect -- PlanMaker's staging, OutputPlan, SnapCopy -- and a test program's
+                            // staged relations on a database that stages them, today ClickHouse's alone, whose
+                            // sessions take no transaction); a SCRIPT brackets itself where the session owns its
+                            // transaction and the program opened none (a test body's executeInDb effects, joined by the
+                            // test planner): the record says which (step 9's S8, 2026-11-30; the S8 audit's F3)
+                            if (e.script() == null) {
+                                changes = true;
+                            }
                             writesHome(e.sql().target(), "an effect");
                             sqls.add(e.sql());
                         }
                         case ExecutionPlan.Load u -> {
+                            // a load brackets itself, whole or not at all (PlanRunner.seed): not the program's change
+                            // (step 9's S8, 2026-11-30; no product planner writes a load into a sequence)
                             refuseTargetCadence(u);
                             if (u.target().database() instanceof ExecutionPlan.Database.System) {
                                 // the graph's system store's own seeds: the one write its database takes, once per
@@ -520,7 +576,6 @@ public final class ProgramRunner {
             case ExecutionPlan.Update u -> {
                 // a store write may change a seeded table: every seed establishes again after it, as after an effect
                 // (the design audit's H1, 2026-11-02: an update left the seeds marked in place)
-                sink.writing(i);
                 session.state().markWriting();
                 PlanRunner.update(u, live, st);
             }
@@ -534,7 +589,6 @@ public final class ProgramRunner {
             case ExecutionPlan.Effect e -> {
                 // marked written BEFORE it runs, as the walk marks it: a script that fails part-applied leaves the
                 // session's seeds to establish again (the M3 audit's B5)
-                sink.writing(i);
                 session.state().markWriting();
                 // a failure is the database's own error, raised as it is (upstream's executeInDb), its script's abort
                 // sent first; nothing reads which statement failed (P1, 2026-11-07)
@@ -547,10 +601,8 @@ public final class ProgramRunner {
                 // on the program's
                 boolean beside = rt.systemSession() != null
                         && u.target().database() instanceof ExecutionPlan.Database.System;
-                if (u.cadence() == ExecutionPlan.Load.Cadence.AT_STEP) {
-                    // a program's own load writes, as an effect does
-                    sink.writing(i);
-                }
+                // (a program's own load, AT_STEP, told the sink it writes, as an effect did: deleted with
+                // ProgramSink#writing, 2026-12-04, build 1)
                 PlanRunner.seed(u, beside ? Objects.requireNonNull(rt.systemSession()) : session,
                         beside ? Statements.marked(Objects.requireNonNull(rt.system()), mark) : st, stores,
                         answered -> sink.seeded(i, answered));
@@ -640,14 +692,26 @@ public final class ProgramRunner {
         }
     }
 
-    /** A program's own load node is a seed ({@code BEFORE_STEP}) or a load at its place ({@code AT_STEP}); a target's
-     *  load ({@code PER_ACQUISITION}, {@code ONCE}) runs where its target is acquired or made, never as a node: refused by
-     *  name (the cadence a contract exec honours or refuses: the M1 tenets audit's finding 7, 2026-11-09). */
+    /** A program's own load node is a seed ({@code BEFORE_STEP}), a load at its place ({@code AT_STEP}) or the catalog's
+     *  registration of a model's rows on the system database ({@code PER_TRANSACTION}); a target's load
+     *  ({@code PER_ACQUISITION}, {@code ONCE}) runs where its target is acquired or made, never as a node: refused by
+     *  name (the cadence a contract exec honours or refuses: the M1 tenets audit's finding 7, 2026-11-09); so is a host's
+     *  own ({@code HOST_SESSION}), which exec never runs, and a registration anywhere but the system database (step 9's
+     *  S8 audit, F2, 2026-11-30: the record's contract, now that a product plan's steps are walked here too). */
     static void refuseTargetCadence(ExecutionPlan.Load load) {
         if (load.cadence() == ExecutionPlan.Load.Cadence.PER_ACQUISITION
                 || load.cadence() == ExecutionPlan.Load.Cadence.ONCE) {
             throw new IllegalStateException("a " + load.cadence() + " load (" + load.identity() + ") is a target's,"
                     + " established where its target is acquired or made: never a program's node");
+        }
+        if (load.cadence() == ExecutionPlan.Load.Cadence.HOST_SESSION) {
+            throw new IllegalStateException("a HOST_SESSION load (" + load.identity() + ") is a host's own: exec never"
+                    + " runs it");
+        }
+        if (load.cadence() == ExecutionPlan.Load.Cadence.PER_TRANSACTION
+                && !(load.target().database() instanceof ExecutionPlan.Database.System)) {
+            throw new IllegalStateException("a PER_TRANSACTION load (" + load.identity() + ") registers a model's rows"
+                    + " on the system database: never on another");
         }
     }
 }
