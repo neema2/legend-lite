@@ -2,6 +2,12 @@
 
 Worker C of the heavy-failures program (`ORCHESTRATE.md` on `claude/heavy-failures-brief`, section 4, C2).
 
+**Landed (2026-12-10) as PR #187 (merged `2f1ab3bc`), wider than section 3 proposed.** Three xhigh landing audits
+shaped it. Below the root, a NULL-shaped value is `CAST(NULL AS <its own declared type>)` (`ownNulls`): in a union
+branch, the union's column (`unionDeclared`); in a CTE body or a derived table, its own declared type. Numeric and JSON
+types are left as written. The root rule, renamed `labeledNulls`, is unchanged. The text below is the report as it was
+put to the user, so its line references (`rootNulls`, `BigQuery.java:473`) are main's before #187.
+
 ## 1. Root cause
 
 `assertEquals([], coalesce([], []))` (and its 3- and 4-argument forms): the host judge batches the two sides into one

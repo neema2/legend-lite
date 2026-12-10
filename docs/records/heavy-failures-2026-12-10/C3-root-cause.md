@@ -115,8 +115,10 @@ order). It touches the core's lowering (`SideOrdinal`), so it takes `run-heavy` 
     __o FOR ORDINALITY)) AS __lt) AS __lv`, exactly the two columns. MySQL's table function carries its list as a
     column of its own. A nested element is read through `NULLIF(__e, 'null')` on MariaDB, which answers a JSON null as
     that text; MySQL already answers SQL NULL and compares `'null'` with the JSON string "null", so it is read as is.
-    A Decimal list is written as the literal's rows instead, because the `DECIMAL(38,18)` column would clip a wider
-    value (measured on both servers, the landing audit);
+    A Decimal list, and a HUGEINT one, is written as the literal's rows instead, because the `DECIMAL(38,18)` and
+    `DECIMAL(38,0)` columns would clip a wider value (measured on both servers, the landing audits). On MySQL a
+    HUGEINT literal is itself written `CAST(v AS DECIMAL(38,0))`, which clips an integer in [10^38, 2^127) on main
+    too: a separate defect, put to the user;
   - `UNNEST ... WITH ORDINALITY` with rows wrapped, its marker form: Trino;
   - `json_each`'s key + 1: SQLite;
   - `ARRAY JOIN __l AS value, arrayEnumerate(__l) AS __ord`, with the list written once: ClickHouse;
