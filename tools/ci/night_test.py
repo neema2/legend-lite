@@ -359,6 +359,16 @@ class Report(unittest.TestCase):
                          ([j["why"] for j in r["jobs"]], r["complete"], r["ready"], r["to_do"]))
         self.assertEqual({"no result"}, set(r["known"].values()))
 
+    def test_an_empty_quarantine_is_a_quiet_night(self):
+        # the quarantine stays, normally empty (the user, 2026-12-10): Bazel exits 4 on a suite with no test, and the
+        # night has nothing to do
+        empty = bep.read(os.path.join(HERE, "testdata", "bep", "no_tests.json"))
+        self.assertEqual({"code": 4, "name": "NO_TESTS_FOUND"}, empty["exit"])
+        r = judged([job("linux-known-red / known_red (linux)"),
+                    job("cloud-known-red / cloud_bigquery_known_red (linux)")],
+                   {("linux", "known_red"): {1: empty}, ("linux", "cloud_bigquery_known_red"): {1: empty}})
+        self.assertEqual(([], True, {}, False), (r["jobs"], r["complete"], r["known"], r["to_do"]))
+
     def test_a_failure_on_every_attempt_is_tonights_never_a_hidden_one(self):
         # the final audit: a job re-run that failed again named its test as failing "on an earlier attempt of a job
         # that later passed"; an earlier attempt names only what the last did not

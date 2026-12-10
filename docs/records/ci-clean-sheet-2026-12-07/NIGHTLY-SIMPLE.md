@@ -78,8 +78,10 @@ setup, its runner) does, as any job's. A known red that passes (not flaky) is na
 moves it back to its group. A PR never adds one (the user, 2026-12-10: "PR can never tag something as known failure");
 the user adds one by a direct push to `main`. No special guard holds it: every edit to `gates/BUILD.bazel` is the user's
 to review, and the generic guards make each plain (the lane guard; `//tools/ci:heavy_groups_test`, every heavy test in
-one group, the known-red suites among them). A transition: it ends when the heavy failures are fixed
-(`docs/records/heavy-failures-2026-12-10/ORCHESTRATE.md`), and with it a PR skips no test.
+one group, the known-red suites among them). A standing nightly quarantine, normally empty once the heavy failures are
+fixed (`docs/records/heavy-failures-2026-12-10/ORCHESTRATE.md`; the user, 2026-12-10: "a mechanism to quarantine failed
+jobs in nightly regardless"): an empty one is a quiet night, and only nightly-only tests ever enter it, so a PR skips no
+test.
 
 ## Trust rules (the security review)
 

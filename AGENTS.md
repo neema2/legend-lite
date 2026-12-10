@@ -274,8 +274,8 @@ with the user's words: [the ruling](docs/decisions/dev-loop-and-landing-2026-12-
   (`//gates:heavy_dispatch`) are run by hand when the change can touch them.
 - **Bazel judges:** every job's result is Bazel's exit code; Bazel's event log only describes (the job's summary, the
   night's report). Two console reads remain until the plan's PRs 2 and 3 (the retry wrapper, the exit-4 check). Main's
-  known reds (`//gates:known_red`, `//gates:cloud_bigquery_known_red`, a transition until the heavy failures are fixed)
-  are in no gating job. **A PR never adds a known red** (the user, 2026-12-10), and nothing
+  known reds (`//gates:known_red`, `//gates:cloud_bigquery_known_red`: the nightly's quarantine, normally empty once the
+  heavy failures are fixed) are in no gating job. **A PR never adds a known red** (the user, 2026-12-10), and nothing
   PRs run is ever one: it is fixed or reverted.
 - **The nightly** runs twice a day, everything afresh on every platform, and fills the cache; PRs never read it. A flaky
   test gets one retry everywhere, and every flaky test is reported.

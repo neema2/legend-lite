@@ -177,7 +177,11 @@ def tonight(jobs, results, starts):
                 # a known red that did not build or analyse has no summary
                 known.setdefault(t, "failed")
             code = ((r or {}).get("exit") or {}).get("code")
-            if r is None or not r.get("complete") or r.get("no_result") or code not in (0, 1, 3):
+            # an empty quarantine, its normal state (the user, 2026-12-10: "a mechanism to quarantine failed jobs in
+            # nightly regardless"): Bazel finds no test in the suite and exits 4, NO_TESTS_FOUND
+            # (testdata/bep/no_tests.json)
+            empty = r is not None and r.get("complete") and code == 4 and not r.get("tests") and not red_tests(r)
+            if not empty and (r is None or not r.get("complete") or r.get("no_result") or code not in (0, 1, 3)):
                 red_jobs.append({"name": j["name"], "family": family, "why": "no result"})
             continue
         # an earlier attempt's failures, and every attempt's flaky tests (a test flaky on an attempt the job re-ran is
@@ -282,7 +286,8 @@ def summary(report, run_url):
         out.append("\n**Jobs that named no failed test**")
         out += ["- %s (%s): %s" % (safe(rj["name"]), rj["family"], rj["why"]) for rj in report["jobs"][:MAX_LISTED]]
     if report["ready"]:
-        out.append("\n**Known red, passed tonight: ready to come off its known-red suite** (a person moves it back to its group in `gates/BUILD.bazel`)")
+        out.append("\n**Known red, passed tonight: ready to come off its known-red suite** (a person moves it back to its "
+                   "group in `gates/BUILD.bazel`)")
         out.append("- " + listed(report["ready"]))
     still_known = sorted(e for e, r in report["known"].items() if r == "failed")
     if still_known:

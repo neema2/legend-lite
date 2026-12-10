@@ -18,6 +18,7 @@ Every run used CI's event-log flags: `--build_event_json_file=<file> --nobuild_e
 | `dead_cache.json` | the cache-reading test, `--remote_cache=grpc://127.0.0.1:1 --remote_download_minimal` (nothing listens there) | 34 |
 | `dead_cache_fallback.json` | the same, plus `--remote_local_fallback --incompatible_remote_local_fallback_for_remote_cache` | 0 |
 | `skipped.json` | the passing and the incompatible test, named one by one with `--skip_incompatible_explicit_targets`, as CI names a shard's (recorded later that day, for the audit of PR #188) | 0 |
+| `no_tests.json` | an empty quarantine: a throwaway `test_suite` with `tests = []` in `gates/BUILD.bazel` (`//gates:empty_probe`, removed after), which holds no test, since that package has no test rule (recorded later that day) | 4 |
 
 **Trimmed, nothing invented.** Only the events `bep.py` reads are kept, each as Bazel wrote it but without its
 `children` list (but the `pattern` event, which keeps the targets it expanded to): `pattern`, `targetConfigured`, `configuredLabel`, `targetCompleted`, `testResult`, `testSummary`,

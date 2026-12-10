@@ -155,7 +155,9 @@ What has changed in the mechanics this ruling describes (the plan "CI where Baze
   red tag right now is transition tag on nightly only until we fix all the heavy jobs": a PR never adds one, the user
   does by a direct push to `main`. No special guard holds it (the user, 2026-12-10: "Don't we just want some very
   generic rule that PR doesn't have skipped tests?"): the lane guard and `//tools/ci:heavy_groups_test` (every heavy
-  test in one group) make any such edit plain, and when the heavy failures are fixed, a PR skips no test.
+  test in one group) make any such edit plain, and when the heavy failures are fixed, a PR skips no test. The suites
+  stay, normally empty, as the nightly's quarantine (the user, 2026-12-10: "I don't think it's a bad idea to have a
+  mechanism to quarantine failed jobs in nightly regardless").
 - **The nightly retries a failing test once**, as PRs do (`--flaky_test_attempts=2`), and the night's report lists
   every flaky test with how many of the last 10 nights it flaked. The user, 2026-12-10: "Can do retry but Just always
   report on flaky tests".

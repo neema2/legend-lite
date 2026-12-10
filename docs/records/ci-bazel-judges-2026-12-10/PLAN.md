@@ -38,6 +38,8 @@ The count, from the workflows themselves: 6 workflows, 65 steps; 36 steps run sh
    the heavy jobs - once we fix all the current heavy and move heavy to PR everything should always be green ... if we
    keep some things on nightly those can have red tag only".
 3. **Retry flaky tests, and always report them:** "Can do retry but Just always report on flaky tests".
+   Amended the same day: **the quarantine stays, normally empty,** for nightly-only tests ("I don't think it's a bad
+   idea to have a mechanism to quarantine failed jobs in nightly regardless"). An empty one is a quiet night.
 4. **Drop the "everywhere" mode;** the browser tests run on Linux x86 only; the Postgres PCT was the odd one out ("Okay
    drop it but maybe fix all of them only to run Linux x86? Postgres pct seems like odd one out?").
 5. **Known reds are a suite, not a tag** (agreed after "teach me why we flipped on how to implement red", then "Yes
@@ -87,10 +89,10 @@ how many of the recent nights it flaked; a night with a flaky test keeps the iss
 - **Otherwise the job fails and is rerun once, automatically,** when its event log shows no failed test.
 - **Nobody babysits it.** What reaches a person is a real failure, or infrastructure that failed twice.
 
-**A known red** (the transition). Today's still-red heavy tests sit in the known-red suite until the heavy failures'
-session fixes them (`docs/records/heavy-failures-2026-12-10/ORCHESTRATE.md`, branch `claude/heavy-failures-brief`). A
-fix moves the test back to its group, and later into PR lanes. When none is left, only nightly-only tests can ever be
-known red.
+**A known red** (a standing nightly quarantine, normally empty). Today's still-red heavy tests sit in the known-red
+suite until the heavy failures' session fixes them (`docs/records/heavy-failures-2026-12-10/ORCHESTRATE.md`, branch
+`claude/heavy-failures-brief`). A fix moves the test back to its group, and later into PR lanes. When none is left, only
+nightly-only tests can ever be known red.
 
 ## 4. The principle
 
@@ -178,7 +180,7 @@ Two consequences:
 - **Kept until PR 3:** the `nothing_here` exit-4 check. Its cause (macOS and Windows shards holding only browser
   tests, which their filter removes) is only fixed in PR 3; deleted earlier, those nights would go red.
 
-### 6.2 Known reds: a transition suite, never scheduled where it would gate
+### 6.2 Known reds: a nightly quarantine, never scheduled where it would gate
 - **The mark is where Bazel is asked:** a known-red test leaves its group and goes into `//gates:known_red`, or
   `//gates:cloud_bigquery_known_red` for a cloud one (its job needs that database's credentials). Each entry carries a
   dated comment naming its incident, as each list entry does today.
@@ -199,10 +201,10 @@ Two consequences:
   plain: the lane guard (every test in the repository is in a lane or in `//gates:heavy`) and
   `//tools/ci:heavy_groups_test` (every heavy test in exactly one group, the known-red suites among them, so a known red
   is in no gating group). A PR never adds a known red: the user does, by a direct push. The generic rule the user asked
-  for, "a PR skips no test", is the end state: with PR 5 the lane guard tightens from "a lane or `heavy`" to "a lane"
-  (but the by-hand tests), and the known-red suites are gone. Two mechanical guards were built and dropped on the way (a
-  check in `tools/guards/shrink_only.py` and one in `//tools/ci:shards_test`): each audit found shapes they missed, and
-  every fix grew code for the next audit.
+for, "a PR skips no test", is the end state: with PR 5 the lane guard tightens from "a lane or `heavy`" to "a lane" (but
+  the by-hand tests); the known-red suites stay, normally empty, for nightly-only tests. Two mechanical guards were
+  built and dropped on the way (a check in `tools/guards/shrink_only.py` and one in `//tools/ci:shards_test`): each
+  audit found shapes they missed, and every fix grew code for the next audit.
 - **A platform-only failure** of a test PRs run cannot be known red: the test runs in a gating job. It is a fix or a revert.
   - **The one case today**, the arm64 stdDev ledger of `//pct:pct_channel_b_lite_postgres_standard`, gets a dated "not
     on arm64" constraint (`target_compatible_with`) for the transition.
@@ -403,7 +405,7 @@ Two consequences:
 | 2. Infrastructure | the flags of 5a; `rerun.py` from facts; `bazel-retry.sh` deleted | PR 1 (`results.json`), 1b |
 | 3. Where tests run | constraints in place of `ci-linux-only`; channel B on every platform; maps per platform; the head start without a grep; the warehouse check as a test | PR 1 |
 | 4. Measured deletions | the download cache, the diagnostics | the measurement |
-| 5. Heavy on every PR | the heavy correctness groups into the PR map, one test at a time as each is fixed; then the lane guard's generic rule, a PR skips no test (every test in a lane, but the by-hand ones), and the known-red suites deleted | the heavy failures' fixes |
+| 5. Heavy on every PR | the heavy correctness groups into the PR map, one test at a time as each is fixed; then the lane guard's generic rule, a PR skips no test (every test in a lane, but the by-hand ones) | the heavy failures' fixes |
 | Then | the runner measurements (6.9), each with the user's decision | PRs 1 to 4 |
 
 **Each PR:** built, audited, its CI green, merged on the user's word. PRs 2 and 3 can be built side by side once PR 1 is

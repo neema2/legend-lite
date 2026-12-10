@@ -750,11 +750,13 @@ test_suite(
 # THE KNOWN REDS (CI where Bazel judges, 2026-12-10: docs/records/ci-bazel-judges-2026-12-10/PLAN.md): the tests known
 # to fail, each out of its group and here, so no gating job is ever asked to run one -- Bazel's exit code judges every
 # other job whole. A job running one of these suites alone is report-only (.github/workflows/gates-run.yml); nightly.yml
-# runs them so, and its report names a test that passed (not flaky) as ready to come off. A transition (the user,
-# 2026-12-10: "The red tag right now is transition tag on nightly only until we fix all the heavy jobs"), shrinking as
-# the heavy failures' fixes land (docs/records/heavy-failures-2026-12-10/ORCHESTRATE.md): a fixed test moves back to its
-# group. A PR never adds one ("PR can never tag something as known failure"): the user does, by a direct push. Each is a
-# group of //gates:heavy like the rest (tools/ci:heavy_groups_test: one group a test), so in no gating group. Each
+# runs them so, and its report names a test that passed (not flaky) as ready to come off. The nightly's quarantine (the
+# user, 2026-12-10: "The red tag right now is transition tag on nightly only until we fix all the heavy jobs", then "a
+# mechanism to quarantine failed jobs in nightly regardless"), normally empty -- an empty one is a quiet night: Bazel
+# finds no test in it, since this package holds no test rule (tests = [] means "every test of the package") -- shrinking
+# as the heavy failures' fixes land (docs/records/heavy-failures-2026-12-10/ORCHESTRATE.md): a fixed test moves back to
+# its group. A PR never adds one ("PR can never tag something as known failure"): the user does, by a direct push. Each
+# is a group of //gates:heavy like the rest (tools/ci:heavy_groups_test: one group a test), so in no gating group. Each
 # entry's dated note is its line's from the list this replaces (tools/ci/nightly_known_red.txt, deleted 2026-12-10).
 test_suite(
     name = "known_red",
