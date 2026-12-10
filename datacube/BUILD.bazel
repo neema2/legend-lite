@@ -10,7 +10,7 @@ load("@bazel_lib//lib:copy_file.bzl", "copy_file")
 load("@pypi//:requirements.bzl", "all_whl_requirements")
 load("@rules_python//python:py_binary.bzl", "py_binary")
 load("@rules_python//python:py_test.bzl", "py_test")
-load("//tools/platforms:defs.bzl", "COMPILER_LIBRARY_PLATFORMS", "compatible_with")
+load("//tools/platforms:defs.bzl", "COMPILER_LIBRARY_PLATFORMS", "LINUX_X86_64_ONLY", "compatible_with")
 load("@bazel_lib//lib:copy_to_directory.bzl", "copy_to_directory")
 load("@bazel_lib//lib:params_file.bzl", "params_file")
 load("@bazel_lib//lib:write_source_files.bzl", "write_source_files")
@@ -2701,11 +2701,12 @@ browser_test(
     ],
     entry_point = "demo/" + h + ".mjs",
     env = _SITE_ENV,
-    # CI runs these on Linux only (gates-run.yml filters the tag on macOS and Windows): the same on every platform,
-    # and live-vs-snap already checks x86_64 against the arm64 desks (the build rebuild's L1b, 2026-10-07); a test
-    # that asserts a wall-clock budget runs alone (_TIMED_BROWSER_TESTS)
-    tags = ["ci-linux-only"] + (["exclusive"] if h in _TIMED_BROWSER_TESTS else []),
+    # a test that asserts a wall-clock budget runs alone (_TIMED_BROWSER_TESTS)
+    tags = ["exclusive"] if h in _TIMED_BROWSER_TESTS else [],
     shard_count = _BROWSER_TEST_SHARDS.get(h, 1),
+    # on Linux x86-64 alone (//tools/platforms:defs.bzl says why; until 2026-12-10 CI's tag `ci-linux-only`): the same
+    # on every platform, and live-vs-snap already checks x86_64 against the arm64 desks (the build rebuild's L1b)
+    target_compatible_with = LINUX_X86_64_ONLY,
     wasm = True,
 ) for h, size in _BROWSER_TESTS.items()]
 
@@ -2726,7 +2727,7 @@ browser_test(
     ],
     entry_point = "demo/verify-remote-test.mjs",
     env = _SITE_ENV,
-    tags = ["ci-linux-only"],
+    target_compatible_with = LINUX_X86_64_ONLY,
     wasm = True,
 )
 
@@ -2744,7 +2745,7 @@ browser_test(
     ],
     entry_point = "demo/verify-features.mjs",
     env = _SITE_ENV | {"SAVED_QUERIES": "$(rlocationpaths //fixtures/saved-queries:records)"},
-    tags = ["ci-linux-only"],
+    target_compatible_with = LINUX_X86_64_ONLY,
     wasm = True,
 )
 

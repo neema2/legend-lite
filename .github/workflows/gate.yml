@@ -40,11 +40,6 @@ on:
         default: linux
         type: choice
         options: [all, linux, macos, windows, linux-arm]
-      linux_only_tests:
-        description: "The tests tagged ci-linux-only (the browser harnesses) on macOS and Windows: skipped (ci-policy, as every push), or run (everywhere: a throwaway measuring them on every platform)."
-        default: ci-policy
-        type: choice
-        options: [ci-policy, everywhere]
 
 # THE TOKEN'S LEAST (code scanning on #168, 2026-12-09): read the repository and nothing else; a job that needs more says
 # so itself (the late shards' wait reads this run's jobs, actions: read)
@@ -105,7 +100,6 @@ jobs:
       runs-on: ubuntu-24.04
       platform: linux
       mode: builds
-      linux-only-tests: ${{ inputs.linux_only_tests || 'ci-policy' }}
 
   # THE EARLY SHARDS (2026-12-08): the shards none of whose tests reads a piece of the build stage (tools/ci/builds.json)
   # start with the stage, not after it; a dispatch runs its lanes in the job below
@@ -119,7 +113,6 @@ jobs:
       platform: linux
       mode: shards
       stage: early
-      linux-only-tests: ${{ inputs.linux_only_tests || 'ci-policy' }}
 
   # THE LATE SHARDS (or every lane a dispatch names): started with the build stage, they analyse their targets and then
   # wait for it inside the job (gates-run.yml's wait-for; 2026-12-08, the user's "I do really like the late shard idea":
@@ -144,7 +137,6 @@ jobs:
       # the late shards (a dispatch's lanes mode reads no stage, and waits for none)
       stage: late
       wait-for: ${{ github.event_name != 'workflow_dispatch' && 'linux-build /' || '' }}
-      linux-only-tests: ${{ inputs.linux_only_tests || 'ci-policy' }}
       gates: ${{ inputs.gates }}
 
   # LINUX ARM64 (the user, 2026-12-07, D4: on every PR; 2026-12-08: nightly, and on a PR by the label -- the plan job):
@@ -169,7 +161,6 @@ jobs:
       # arm64, the architecture the rosters and goldens were minted on (macos-15 since 2026-11-02, PR #85)
       runs-on: macos-15
       platform: macos
-      linux-only-tests: ${{ inputs.linux_only_tests || 'ci-policy' }}
       # 3 vCPU / 7 GB TOTAL: one test JVM at a time
       low-memory: true
       gates: ${{ inputs.gates }}
@@ -182,7 +173,6 @@ jobs:
     with:
       runs-on: windows-2022
       platform: windows
-      linux-only-tests: ${{ inputs.linux_only_tests || 'ci-policy' }}
       gates: ${{ inputs.gates }}
 
   # THE HEAVY GROUPS ON A PR (the label run-heavy; the user, 2026-12-09): the nightly's extra lanes

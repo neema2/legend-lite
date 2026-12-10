@@ -65,6 +65,14 @@ DUCKDB_PLATFORMS = {
     "windows_x86_64": "windows_amd64",
 }
 
+# THE TESTS THAT RUN ON LINUX X86-64 ALONE (CI where Bazel judges, PR 3, 2026-12-10:
+# docs/records/ci-bazel-judges-2026-12-10/PLAN.md section 6.6; the user, 2026-12-10, of the tests CI ran on Linux only by
+# a tag: "maybe fix all of them only to run Linux x86?"): the browser harnesses -- DataCube's, Query's, Studio's, the
+# site's -- Query's hand tools' build test, and the workflows' guard. Their answers are the same on every platform, and
+# Linux x86-64 runs them for every PR; Bazel skips them on every other platform, a desk's too (`bazel test` names them
+# skipped). Until then the tag `ci-linux-only` did this, as a filter in CI's flags.
+LINUX_X86_64_ONLY = compatible_with(["linux_x86_64"])
+
 INCOMPATIBLE_WINDOWS = select({
     "@platforms//os:windows": ["@platforms//:incompatible"],
     "//conditions:default": [],

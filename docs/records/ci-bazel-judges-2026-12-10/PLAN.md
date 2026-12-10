@@ -1,6 +1,7 @@
 # CI where Bazel judges: the plan (2026-12-10)
 
-**Status: approved by the user, 2026-12-10 ("Yes go"); being built, PR 1 first (built; in its trials).**
+**Status: approved by the user, 2026-12-10 ("Yes go"); being built. PR 1 and 1b merged (#188, #199); PR 3 built, in
+its trials (section 6.6 says what was built).**
 
 The user, 2026-12-10:
 - "How do you know the verdict is only broken one way ... and can't be wrong the other way";
@@ -178,7 +179,8 @@ Two consequences:
 - **Deleted:** `tools/ci/nightly_verdict.py`, and the `known-red` input of `gates-run.yml` with its fetch of main's
   list.
 - **Kept until PR 3:** the `nothing_here` exit-4 check. Its cause (macOS and Windows shards holding only browser
-  tests, which their filter removes) is only fixed in PR 3; deleted earlier, those nights would go red.
+  tests, which their filter removes) is only fixed in PR 3; deleted earlier, those nights would go red. PR 3 deletes it
+  with its cause (6.6).
 
 ### 6.2 Known reds: a nightly quarantine, never scheduled where it would gate
 - **The mark is where Bazel is asked:** a known-red test leaves its group and goes into `//gates:known_red`, or
@@ -282,6 +284,35 @@ for, "a PR skips no test", is the end state: with PR 5 the lane guard tightens f
   for "Couldn't start the build". The first trial measures how much of it the test step reuses.
 - **The warehouse launch check** (`bazel run //warehouse:serve -- --port 'x&y z'` and a grep, in YAML) becomes a Bazel
   test beside the warehouse's others.
+
+**As built (PR 3, 2026-12-10):**
+- **The constraint:** `LINUX_X86_64_ONLY` (`tools/platforms/defs.bzl`) on the 17 tests the tag held but channel B's:
+  DataCube's 12 browser harnesses, `//query:verify_test` and `//query:tools_build_test`, `//site:verify_test`,
+  `//studio:verify_test`, and `//tools/guards:workflows_test`. `browser_test` takes a narrower `target_compatible_with`.
+  The browser tests the tag never held (`//datacube:verify_smoke_test`, `:browser_guard_test`, `:verify_app_test`, the
+  notebooks') keep running wherever Chromium does.
+- **Bazel's answer:** `tools/platforms` names each runner's platform (`ci_linux`, `ci_linux_arm`, `ci_macos`,
+  `ci_windows`). `tools/ci/repack.sh` asks `bazel cquery --platforms=//tools/platforms:ci_<platform> --keep_going` about
+  the tests that can be incompatible anywhere (a `target_compatible_with` in the test or in what it depends on: 87 of
+  the 698 lane tests), and `shards.py` leaves those Bazel names incompatible out of every job, listing them in the map
+  (`"incompatible"`). Bazel reads a test's own constraint before its dependencies, so those answers come from any
+  machine. Deeper analysis for another platform can fail on the packing machine (rules_python's pip hub holds that
+  machine's wheels alone; no C toolchain here targets macOS or Windows): cquery exits 1, and such a test stays in the
+  map, where Bazel skips it if a dependency rules it out (today `//datacube:jupyterlab_test` and `:marimo_test` on
+  Windows, in the warehouse lane's whole job, whose suite skips them).
+- **The guard:** `//tools/ci:shards_test` holds every lane test in exactly one job of a map or in its list, never both;
+  each listed test still able to be incompatible (the same query, as a genquery); and no job left with nothing to run.
+  A map packed before (the PR map, the night's extra lanes) lists none until its next repack.
+- **The maps:** macOS's, Windows' and Linux arm64's repacked from the night 48574020044's times; each leaves out the
+  17. Channel B at the lite door has no macOS or Windows time yet (its tag kept it off there), so it is packed at the
+  packer's 30 s until a night measures it.
+- **The head start:** `bazel build --nobuild` with `tflags`, judged by its exit code; the trial measures its reuse.
+- **The launch check:** `//warehouse:launch_test`, in the warehouse lane: `:serve`'s executable started with
+  `--port 'x&y z'`, as a list, no shell; it expects the refusal quoting the argument and exit 2.
+- **Found on the way, not changed here:** the night 48574020044's `results.json` shows `//tools/guards:classpath_test`
+  skipped as incompatible on all four platforms, Linux x86 included (a `cquery` here agrees: incompatible with
+  `ci_linux` through a dependency), so that guard runs nowhere; and `//tools/guards:markdown_inputs_test` is skipped on
+  macOS, Windows and Linux arm64.
 
 ### 6.7 Deleted once measured
 - **The download cache's actions/cache** (the product job's restore and save, and the pins' hash) is measured with and

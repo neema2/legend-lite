@@ -1,6 +1,9 @@
 """The PR shard map against the lanes as Bazel sees them (tools/ci/BUILD.bazel says why; the CI clean sheet, 2026-12-07,
 phase 1). Every lane test in exactly one job; no job's test outside the lanes; a shard that runs with --config=no-c holds
-no test of a lane that reaches a native image; every lane of //gates:lanes is read here. Fix: tools/ci/repack.sh."""
+no test of a lane that reaches a native image; every lane of //gates:lanes is read here. Each platform's map the same,
+but for the tests Bazel skips on that platform (CI where Bazel judges, PR 3, 2026-12-10): those are in no job, listed
+in the map's "incompatible" (repack.sh asks Bazel), each still a test that can be incompatible (a target_compatible_with
+in it or in what it depends on), and no job is left with nothing Bazel runs (it would exit 4). Fix: tools/ci/repack.sh."""
 
 import glob
 import json
@@ -38,14 +41,20 @@ class ShardMap(unittest.TestCase):
         # tools/ci/stage.bzl, as BUILD.bazel passes it: each build job's lane tests that read its pieces, and its pieces
         cls.reads = {k[len("reads:"):]: lines(v) for k, v in pairs if k.startswith("reads:")}
         cls.pieces = {k[len("piece:"):]: v.split(",") for k, v in pairs if k.startswith("piece:")}
+        # tools/ci/BUILD.bazel's `constrained`: the lanes' tests that can be incompatible with a platform (a
+        # target_compatible_with in the test or in what it depends on)
+        cls.constrained = [lines(v) for k, v in pairs if k == "constrained:tests"][0]
         with open(os.path.join(HERE, cls.MAP), encoding="utf-8") as f:
             cls.map = json.load(f)
+        # the tests Bazel skips on the map's platform (repack.sh's cquery; a map packed before 2026-12-10 lists none)
+        cls.incompatible = set(cls.map.get("incompatible", []))
 
     def jobs(self):
         out = [(s["key"], s["noc"], s["targets"]) for s in self.map["shards"]]
         for w in self.map["whole_lanes"]:
             lane = w["targets"][0].split(":", 1)[1]
-            out.append((w["key"], w["noc"], sorted(self.lanes[lane])))
+            # the lane's suite: Bazel skips its incompatible tests itself
+            out.append((w["key"], w["noc"], sorted(self.lanes[lane] - self.incompatible)))
         return out
 
     def test_every_lane_is_read_here(self):
@@ -57,12 +66,30 @@ class ShardMap(unittest.TestCase):
         for key, _, targets in self.jobs():
             for t in targets:
                 seen.setdefault(t, []).append(key)
-        missing = sorted(self.total - set(seen))
+        missing = sorted(self.total - self.incompatible - set(seen))
         twice = sorted(t for t, ks in seen.items() if len(ks) > 1)
         extra = sorted(set(seen) - self.total)
+        skipped = sorted(set(seen) & self.incompatible)
         self.assertEqual([], missing, "tests in no shard: run tools/ci/repack.sh (no arguments: it packs from main's last green run)")
         self.assertEqual([], twice, "tests in two jobs: run tools/ci/repack.sh (no arguments: it packs from main's last green run)")
         self.assertEqual([], extra, "a shard runs a test no lane holds: run tools/ci/repack.sh (no arguments: it packs from main's last green run)")
+        self.assertEqual([], skipped, "a shard holds a test the map lists as incompatible with its platform: run tools/ci/repack.sh")
+
+    def test_a_test_left_out_can_still_be_incompatible(self):
+        # the map's "incompatible" is Bazel's answer for its platform when it was packed, over the tests that can be
+        # incompatible: one that is no lane's, or can be no more (no target_compatible_with left in it or in what it
+        # depends on), has changed since, and would otherwise be left out of this platform silently (CI where Bazel
+        # judges, PR 3, 2026-12-10)
+        self.assertEqual([], sorted(self.incompatible - self.total),
+                         "the map lists as incompatible a test no lane holds: run tools/ci/repack.sh")
+        self.assertEqual([], sorted(self.incompatible - self.constrained),
+                         "the map lists as incompatible a test with no target_compatible_with left in it or in what it "
+                         "depends on: run tools/ci/repack.sh")
+
+    def test_every_job_holds_a_test_its_platform_runs(self):
+        # a job whose every test Bazel skips leaves it no test to run: it exits 4, a red job for nothing
+        for key, _, targets in self.jobs():
+            self.assertTrue(set(targets) - self.incompatible, key + " holds no test its platform runs: run tools/ci/repack.sh")
 
     def test_every_shard_names_its_stage(self):
         # gate.yml's linux-early runs the early shards with the build stage, its linux the late ones after it
@@ -150,6 +177,26 @@ class Bites(unittest.TestCase):
 
     def test_the_count_written_is_the_count_asked(self):
         self.assertEqual(3, shards.build({"core": ["//a:x", "//a:y", "//a:z"]}, {}, 3)["count"])
+
+    # CI where Bazel judges, PR 3 (2026-12-10): a test Bazel skips on the map's platform is in no job
+    def test_an_incompatible_test_is_in_no_shard_and_listed(self):
+        m = shards.build({"core": ["//a:x", "//a:y"], "ui": ["//a:browser"]}, {}, 3, incompatible={"//a:browser"})
+        self.assertEqual(["//a:x", "//a:y"], sorted(t for s in m["shards"] for t in s["targets"]))
+        self.assertEqual(["//a:browser"], m["incompatible"])
+
+    def test_a_shard_of_incompatible_tests_alone_is_never_made(self):
+        # the two browser tests would fill the C pool's shard by themselves: with them left out, no C shard at all
+        m = shards.build({"core": ["//a:x"], "datacube": ["//a:b1", "//a:b2"]}, {}, 2, incompatible={"//a:b1", "//a:b2"})
+        self.assertEqual([["//a:x"]], [s["targets"] for s in m["shards"]])
+
+    def test_a_whole_lane_with_nothing_compatible_has_no_job(self):
+        m = shards.build({"core": ["//a:x"], "warehouse": ["//a:w"]}, {}, 1, incompatible={"//a:w"})
+        self.assertEqual([], m["whole_lanes"])
+        m = shards.build({"core": ["//a:x"], "warehouse": ["//a:w", "//a:v"]}, {}, 1, incompatible={"//a:w"})
+        self.assertEqual(["warehouse"], [w["key"] for w in m["whole_lanes"]])
+
+    def test_a_label_no_lane_holds_is_not_listed(self):
+        self.assertEqual([], shards.build({"core": ["//a:x"]}, {}, 1, incompatible={"//elsewhere:t"})["incompatible"])
 
 
 # each platform's map, held to every rule the PR map is

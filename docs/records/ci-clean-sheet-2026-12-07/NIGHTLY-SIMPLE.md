@@ -7,9 +7,12 @@ in the same commit.
 
 **Since 2026-12-10, Bazel judges** (`docs/records/ci-bazel-judges-2026-12-10/PLAN.md`, approved by the user: "Yes go"):
 every job's result is Bazel's exit code; Bazel's event log, read by `tools/ci/bep.py` into each job's `results.json`,
-only describes. Two things still read Bazel's console in the test step, until the plan's PRs remove them:
-`tools/ci/bazel-retry.sh`, which runs Bazel once more on an infrastructure failure and keeps that run's exit (PR 2), and
-the exit-4 check that greens a macOS or Windows job holding only Linux-only tests (PR 3). `tools/ci/nightly_verdict.py`
+only describes. One thing still reads Bazel's console in the test step, until the plan's PR 2 removes it:
+`tools/ci/bazel-retry.sh`, which runs Bazel once more on an infrastructure failure and keeps that run's exit. The exit-4
+check that greened a macOS or Windows job holding only Linux-only tests went with the plan's PR 3: where a test runs is
+its own constraint (`target_compatible_with`; the browser harnesses and the workflows' guard on Linux x86-64 alone, PCT
+channel B at the lite door on every platform), and each platform's shard map holds only the tests Bazel runs there
+(`tools/ci/repack.sh` asks it), so no job is left with none. `tools/ci/nightly_verdict.py`
 and the known-red list (`tools/ci/nightly_known_red.txt`) are gone: the known reds are test suites (`//gates:known_red`,
 `//gates:cloud_bigquery_known_red`) in no gating job, run in two report-only jobs; a PR never adds one. Points 3, 4 and
 5 below, and "The known reds", say what is true now.

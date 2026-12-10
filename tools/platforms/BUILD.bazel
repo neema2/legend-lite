@@ -69,6 +69,22 @@ platform(
     ],
 )
 
+# THE CI RUNNERS' PLATFORMS (CI where Bazel judges, PR 3, 2026-12-10: docs/records/ci-bazel-judges-2026-12-10/PLAN.md
+# section 6.6): one a shard map of tools/ci (ci_linux: the PR map and the night's extra lanes, ubuntu-24.04; ci_linux_arm:
+# ubuntu-24.04-arm; ci_macos: macos-15, Apple silicon; ci_windows: windows-2022). tools/ci/repack.sh asks Bazel which
+# tests each runs (`bazel cquery --platforms=//tools/platforms:ci_<platform>`), and a map holds only those: a shard
+# whose every test Bazel skips would leave Bazel nothing to run, and it exits 4. Only the OS and the CPU: the
+# repository's constraints name nothing else (target_compatible_with, and the config_settings above).
+[platform(
+    name = "ci_" + name,
+    constraint_values = constraints,
+) for name, constraints in {
+    "linux": ["@platforms//os:linux", "@platforms//cpu:x86_64"],
+    "linux_arm": ["@platforms//os:linux", "@platforms//cpu:aarch64"],
+    "macos": ["@platforms//os:macos", "@platforms//cpu:aarch64"],
+    "windows": ["@platforms//os:windows", "@platforms//cpu:x86_64"],
+}.items()]
+
 # THE HERMETIC C TOOLCHAIN'S SWITCH (the CI clean sheet, 2026-12-07, step 3): tools/cc/BUILD.bazel registers Linux's
 # LLVM toolchains behind it, and says why; `--config=no-c` (.bazelrc) turns it off for a lane that builds no C.
 bool_flag(

@@ -11,6 +11,7 @@ load("@bazel_lib//lib:copy_to_directory.bzl", "copy_to_directory")
 load("@npm_studio//:defs.bzl", "npm_link_all_packages")
 load("//tools/js:esbuild.bzl", "esbuild_bundle")
 load("@npm_studio//studio:typescript/package_json.bzl", typescript = "bin")
+load("//tools/platforms:defs.bzl", "LINUX_X86_64_ONLY")
 
 npm_link_all_packages(name = "node_modules")
 
@@ -189,8 +190,8 @@ browser_test(
     ],
     entry_point = "demo/verify.mjs",
     env = {"SDLC_SERVER": "$(rlocationpath //sdlc-client:sdlc_server)"},
-    # CI runs it on Linux only (gates-run.yml filters the tag on macOS and Windows; the build rebuild's L1b)
-    tags = ["ci-linux-only"],
+    # on Linux x86-64 alone (//tools/platforms:defs.bzl says why; until 2026-12-10 CI's tag `ci-linux-only`)
+    target_compatible_with = LINUX_X86_64_ONLY,
 )
 
 # Studio's node tests, one per test/*.test.ts, by the name each is made under: the suite below is derived from the same
@@ -253,7 +254,7 @@ typescript.tsc_test(
     ],
 )
 
-# every test here but the browser harness (verify_test, in //gates:ui, tagged ci-linux-only): the local gate and CI run it
+# every test here but the browser harness (verify_test, in //gates:ui, on Linux x86-64 alone): the local gate and CI run it
 test_suite(
     name = "tests",
     tests = [":" + name for name in _NODE_TESTS.values()] + [":typecheck_test"],

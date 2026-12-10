@@ -14,10 +14,15 @@ lanes' tests (every one in exactly one job).
          holds N of the runner's cores while it runs, so its time counts N times toward its shard's load.
 --shards optional `target<TAB>N` for the tests with a shard_count (repack.sh writes it): a target's time is its
          slowest shard's (Bazel's summary gives that), and its N shards all run in its job.
+--incompatible optional, one test a line: the lanes' tests Bazel finds incompatible with the map's platform
+         (repack.sh asks it: `bazel cquery --platforms`), which no job of the map holds.
 
 What it decides:
-- Lanes whose job does more than `bazel test` stay whole jobs of their own (WHOLE_LANES: the warehouse builds two
-  native images first and runs its server once); the product build is the workflow's own job.
+- A test Bazel would skip on the map's platform (target_compatible_with) is in no job of the map (CI where Bazel judges,
+  PR 3, 2026-12-10): a shard whose every test Bazel skips leaves it no test to run, and Bazel exits 4. The map lists
+  them ("incompatible"), and //tools/ci:shards_test holds every lane test in exactly one job or in that list.
+- Lanes whose job does more than `bazel test` stay whole jobs of their own (WHOLE_LANES: the warehouse builds its
+  native images first and keeps the wheel it built); the product build is the workflow's own job.
 - A target in a lane that reaches a native image (C_LANES) needs the C toolchain at analysis; such targets are packed
   into their own shards, which run without --config=no-c. Every other shard runs with it (217 s -> 13 s of analysis).
 - The shard count is split between the two pools by their time, at least one shard each; inside a pool, longest first
@@ -41,9 +46,10 @@ UNMEASURED_S = 30.0
 # (run 47978610275; 5 s until their wall times were measured)
 FLOOR_S = 1.0
 C_LANES = {"checks", "datacube", "ui"}
-# lane -> noc: a lane kept as one job (the warehouse: its wheel and its launch check beside its tests). Its tests packed
-# into the late shards instead measured 9.5 min against 9.7, within a run's noise, for two more jobs at the peak: the
-# user, 2026-12-08, "revert the warehouse split"
+# lane -> noc: a lane kept as one job (the warehouse: its native images built first, its wheel kept beside its tests;
+# its launch check, here until 2026-12-10, is //warehouse:launch_test now). Its tests packed into the late shards
+# instead measured 9.5 min against 9.7, within a run's noise, for two more jobs at the peak: the user, 2026-12-08,
+# "revert the warehouse split"
 WHOLE_LANES = {"warehouse": False}
 
 
@@ -117,11 +123,13 @@ def pack(targets, times, n, parallel=PARALLEL, cpus=None, shards=None, needs=Non
 
 
 def build(lanes, times, count, cpus=None, split=None, late=None, count_late=0, needs=None, ready=None,
-          parallel=PARALLEL, parallel_c=PARALLEL_C, c_lanes=None, key_prefix="shard"):
+          parallel=PARALLEL, parallel_c=PARALLEL_C, c_lanes=None, key_prefix="shard", incompatible=None):
     """`count` early shards and `count_late` late ones: a LATE test reads a piece of the build stage (`late`, from
-    tools/ci/builds.json by repack.sh) and its shard starts after the stage; every other test's shard starts with it."""
+    tools/ci/builds.json by repack.sh) and its shard starts after the stage; every other test's shard starts with it.
+    An `incompatible` test (Bazel's answer for the map's platform) is in no job."""
     late = late or set()
     needs = needs or {}
+    incompatible = set(incompatible or ())
     c_lanes = C_LANES if c_lanes is None else set(c_lanes)
     jobs, pools = [], {(stage, noc): [] for stage in ("early", "late") for noc in (True, False)}
     member = {}
@@ -129,14 +137,18 @@ def build(lanes, times, count, cpus=None, split=None, late=None, count_late=0, n
         for t in targets:
             member.setdefault(t, set()).add(lane)
     for t in sorted(member):
+        if t in incompatible:
+            continue  # Bazel would skip it on this map's platform: no job holds it
         if member[t] & set(WHOLE_LANES):
             continue  # a whole lane's job runs it
         # in any lane that reaches a native image: the C pool
         pools[("late" if t in late else "early", not (member[t] & c_lanes))].append(t)
     for lane, noc in sorted(WHOLE_LANES.items()):
-        if lane in lanes:
+        # a whole lane's job runs its suite, which skips its incompatible tests itself; a lane with none left has no job
+        runs = [t for t in lanes.get(lane, ()) if t not in incompatible]
+        if runs:
             # a whole lane waits for the build jobs its tests read (knob 1, 2026-12-08)
-            waits = sorted({k for t in lanes[lane] for k in needs.get(t, ())})
+            waits = sorted({k for t in runs for k in needs.get(t, ())})
             jobs.append({"key": lane, "noc": noc, "targets": ["//gates:" + lane], "est_s": None, "waits_for": waits})
     # a pool's load is its measured time over its parallelism: the C pool's shards run fewer tests at once
     weight = lambda t: times.get(t, UNMEASURED_S) * (cpus or {}).get(t, 1) * (split or {}).get(t, 1)
@@ -180,6 +192,8 @@ def build(lanes, times, count, cpus=None, split=None, late=None, count_late=0, n
         "c_lanes": sorted(c_lanes),
         "shards": [{k: s[k] for k in ("key", "title", "stage", "noc", "est_s", "waits_for", "lanes", "targets")} for s in shards],
         "whole_lanes": jobs,
+        # the lanes' tests Bazel finds incompatible with the map's platform, in no job (CI where Bazel judges, PR 3)
+        "incompatible": sorted(t for t in member if t in incompatible),
         # every lane's tests, for a failure's lane in the job summary (tools/ci/failures-by-lane.py)
         "lanes": {lane: sorted(targets) for lane, targets in sorted(lanes.items())},
         "unmeasured": unmeasured,
@@ -204,8 +218,11 @@ def main(argv):
     # the default is the PR lanes' checks, datacube, ui), and its keys' prefix (`extra`: a key unique in the night)
     ap.add_argument("--c-lanes", default=None)
     ap.add_argument("--key-prefix", default="shard")
+    # THE TESTS BAZEL SKIPS ON THE MAP'S PLATFORM (CI where Bazel judges, PR 3, 2026-12-10): repack.sh's cquery, one a line
+    ap.add_argument("--incompatible", default="")
     a = ap.parse_args(argv)
     late = set(open(a.late, encoding="utf-8").read().split()) if a.late else set()
+    incompatible = set(open(a.incompatible, encoding="utf-8").read().split()) if a.incompatible else set()
     needs = {}
     if a.needs:
         for line in open(a.needs, encoding="utf-8"):
@@ -219,7 +236,7 @@ def main(argv):
         ready["product"] = float(b.get("product_ready_s", 0))
     json.dump(build(read_lanes(a.lanes), read_times(a.times), a.count, read_cpus(a.cpus), read_cpus(a.shards), late,
                     a.count_late, needs, ready, a.parallel, a.parallel_c,
-                    None if a.c_lanes is None else [l for l in a.c_lanes.split(",") if l], a.key_prefix),
+                    None if a.c_lanes is None else [l for l in a.c_lanes.split(",") if l], a.key_prefix, incompatible),
               sys.stdout, indent=1, sort_keys=False)
     sys.stdout.write("\n")
 
