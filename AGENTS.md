@@ -446,6 +446,8 @@ own rules, "6g", "7a-c": they do not map to this list.)
     checklist unless the user resumes it.
   - Older plans and queues (PROGRAM_MAP, ONE_PLATFORM_PLAN, END_TO_END_PLAN, OPEN_REGISTER, ENGINEERING_LOG's queue,
     REAL_PLAN_2026_09_25) are history, not instructions.
+- **How CI works, a PR and a night**: `docs/records/ci-clean-sheet-2026-12-07/NIGHTLY-SIMPLE.md` (the design of record
+  for the nightly and its one link to PRs, the cache); the CI clean sheet's plan is `PLAN.md` beside it.
 - **Bazel in a cloud session**: `docs/CLOUD_SESSIONS.md`.
 
 ## The dev loop: focused tests here, everything else in CI (the user, 2026-12-09)
@@ -474,18 +476,19 @@ or a scratch branch until the run ends, then goes up in one push. Marking it rea
 user's word. Scratch branches (`claude/...`) stay free as before, for anything not meant for CI.
 
 **The labels** widen a PR's CI and judge as the nightly does (a target on `tools/ci/nightly_known_red.txt` is main's red
-and leaves the job green). `run-heavy`'s tests run cached; the cloud tests do not: they are tagged `external`, never
-cached, so every run with `run-cloud` re-runs all of them (about 28 minutes and the accounts' money). A label stays on
-until it is removed, so every later push re-runs its jobs; adding or removing a label starts a new run, cancelling one
-in progress, as a push does.
+and leaves the job green). Their tests run cached, the cloud's too (since #173, 2026-12-09: a cloud test re-runs only
+when its inputs change, and the night runs it afresh). A label stays on until it is removed, so every later push re-runs
+its jobs; adding or removing a label starts a new run, cancelling one in progress, as a push does.
 
 | Label | Adds | When |
 |---|---|---|
 | `run-heavy` | the nightly's heavy groups (`//gates:nightly_extra`: the server databases' PCT and #TS tests, PCT's other databases and channels, the door-parity and reference corpora, the reports, the scale measures) | sometimes: a change to core, the planner, a dialect, exec or the build |
 | `run-cloud` | the cloud databases (Snowflake with its #TS tests, Databricks, BigQuery) | sometimes: a change a cloud database could answer differently |
-| `run-platforms` | macOS and Windows | rarely: numerics, file paths, processes, the build |
+| `run-platforms` | macOS, Windows, and Linux arm64's lanes | rarely: numerics, file paths, processes, the build |
 
-Linux arm64 and a platform whose last nightly was red join a PR by themselves (the plan job of `gate.yml`).
+Nothing joins a PR by itself: PRs never read the night (the simple nightly, 2026-12-09), and the plan job of `gate.yml`
+adds only what a label asks for (`tools/ci/pr_plan.py`). The `workflow security` job runs zizmor over every workflow on
+every PR; an exception is a line of `.github/zizmor.yml` with its reason.
 
 **A major change takes the heavy run once, on its final commit.** This keeps two rulings of 2026-11-27 in the new
 form: "Have to run the lanes always when making major changes" -- a change to core, the planner, a dialect, exec or
@@ -495,10 +498,17 @@ own round and the audit's fixes in), not on every draft push. The by-hand tests 
 the #IQ corpus, the Postgres regression, the probes needing a corpus or an account kept out of the repository) are
 run by hand when the change can touch them.
 
-**The nightly** (`nightly.yml`, 06:41 UTC, a 09:47 backup) runs everything AFRESH on every platform, the heavy groups
-and the cloud: it finds flakes and drift, and is never a step of a landing. A person starts it by hand only to see a
-result without the cache. (Its schedule is GitHub's cron, which has started this repository's schedules hours late or
-not at all: `docs/gates/log/2026-12-09-github-cron-lateness.md`.)
+**The nightly** (`nightly.yml`; its design of record is `docs/records/ci-clean-sheet-2026-12-07/NIGHTLY-SIMPLE.md`)
+runs twice a day, at 00:41 and 12:41 UTC, each the other's backup: GitHub's cron has started this repository's
+schedules hours late or not at all (`docs/gates/log/2026-12-09-github-cron-lateness.md`), so a night skips itself when
+another started jobs in the last 6 hours (the user, 2026-12-10: "2 is good and let's run cloud for both"). It runs
+everything AFRESH on every platform, the heavy groups and the cloud, and uploads every result, so the PRs that follow
+find them in the cache; it is never a step of a landing, and PRs never read it. It tells people: one issue, open while
+there is something to do, and a comment on each PR merged since the night before when a test fails that did not.
+People put entries on the known-red list and take them off (the user, 2026-12-09: "go on and come off are both
+human"); the night names an entry that passed as ready to come off. A run whose every failure is the infrastructure's
+is re-run once, PR and night alike (`auto-rerun.yml`, `tools/ci/rerun.py`). By hand: a trial (`night` off) tells
+nobody; a night (`night` on) is a night.
 
 **What judges a change** is the tests' answers (core, PCT, the relational corpus, the stress corpus) and the product's
 SQL size pins, which may only go down. SQL text staying the same is not a goal.
@@ -540,7 +550,7 @@ The rules of the former "Pushing to main", in one order; its text as written is
 
 - **A change lands through a pull request, merged on the user's word** (the draft PR above), or by the direct push
   below. A landing of more than one change (a long-lived branch, a merge of `main` carried back) always goes through a
-  PR, so CI runs before it lands (on macOS and Windows only with `run-platforms` or after a red nightly); so does a
+  PR, so CI runs before it lands (on macOS, Windows and Linux arm64 only with `run-platforms`); so does a
   change large enough to need an independent review (`.github/pull_request_template.md`). A documentation-only PR gets
   no gate run (`gate.yml`'s `paths-ignore`), so `gates green` never reports on it: the owner merges it by bypass.
 - **No session pushes to `main` without the user's explicit word, in that session** (the user, 2026-10-26, after a
@@ -554,7 +564,7 @@ The rules of the former "Pushing to main", in one order; its text as written is
      `bazel test --lockfile_mode=error //gates:local`; say so in the commit message ("local gate: //gates:local green").
      It is lighter than CI: the heavy lanes and `bazel build //...` run there only.
   2. *(Retired 2026-12-07, kept so the numbering holds: the CODEOWNERS path for Windows-sensitive changes. The Windows
-     guard is the nightly and its block on PRs.)*
+     guard is the nightly, and `run-platforms` on a PR.)*
   3. **Revert on red.** After the push, watch `main`'s CI; if it goes red, revert your own commit at once, fix it in a
      PR, and tell the user either way.
 
