@@ -56,14 +56,17 @@ class Tiers(unittest.TestCase):
                   "compatibility/test-runner/src/test/java/com/legend/SystemArchitectureTest.java",
                   "compatibility/test-runner/src/test/java/com/legend/RefereeAppealsCensusTest.java",
                   "test-runner/src/test/java/com/legend/TestRunnerArchitectureTest.java",
-                  "pct/src/test/java/org/finos/legend/lite/pct/PctDisciplineTest.java"):
+                  "pct/src/test/java/org/finos/legend/lite/pct/PctDisciplineTest.java",
+                  "compatibility/test-runner/src/test/java/com/legend/SystemDatabaseOwners.java",
+                  "spec/corpus.bzl", "datacube/test_imports.bzl"):
             self.assertEqual(2, self.tier(p), p)
 
     def test_tier_1_and_0(self):
         for p in ("compatibility/src/main/java/X.java", "test-runner/src/test/java/com/legend/FooTest.java",
                   "docs/BUILD.bazel", "site/index.html"):
             self.assertEqual(1, self.tier(p), p)
-        for p in ("README.md", "docs/records/x/NOTES.md", "docs/records/x/probe.py", "compatibility/README.md"):
+        for p in ("README.md", "docs/records/x/NOTES.md", "docs/records/x/probe.py", "compatibility/README.md",
+                  "progress.txt", "progress-step9.txt"):
             self.assertEqual(0, self.tier(p), p)
 
     def test_a_pr_takes_its_highest_tier(self):
@@ -80,6 +83,7 @@ class Tiers(unittest.TestCase):
 class Records(unittest.TestCase):
     def test_only_a_members_first_line_for_this_head_counts(self):
         got = gate.records([comment(record()), comment(record(), assoc="NONE"), comment(record(sha=OTHER)),
+                            comment(record(), assoc="COLLABORATOR"),
                             comment("a report\n" + record()), comment("  " + record() + "\n\nthe report")], HEAD)
         self.assertEqual(2, len(got))
 
@@ -140,14 +144,18 @@ class FakeRepo:
     """audit_gate.Repo's reads, from tables."""
 
     def __init__(self, files=("core/X.java",), comments=(), commits=(), contents=None, pr_diff="", commit_diffs=None,
-                 on_main=(), statuses=None):
+                 on_main=(), statuses=None, author=gate.USER, reviews=()):
         self._files, self._comments, self._commits = list(files), list(comments), list(commits)
         self._contents, self._pr_diff = contents or {}, pr_diff
         self._commit_diffs, self._on_main, self._statuses = commit_diffs or {}, set(on_main), statuses or {}
+        self._author, self._reviews = author, list(reviews)
         self.set = []
 
     def pr(self, n):
-        return {"number": n, "head": {"sha": HEAD}, "base": {"ref": "main"}}
+        return {"number": n, "head": {"sha": HEAD}, "base": {"ref": "main"}, "user": {"login": self._author}}
+
+    def reviews(self, n):
+        return self._reviews
 
     def files(self, n):
         return self._files
@@ -197,6 +205,22 @@ class Gate(unittest.TestCase):
                                                           commit_diffs={x: diff("commit.diff")}), 5)[1])
         self.assertEqual("pending", gate.gate_pr(FakeRepo(commits=[msg], pr_diff=diff("not-exact.diff"),
                                                           commit_diffs={x: diff("commit.diff")}, on_main=[x]), 5)[1])
+
+    def test_someone_elses_pr_waits_for_the_users_approval_of_its_head(self):
+        ok = [comment(record())]
+        self.assertEqual("pending", gate.gate_pr(FakeRepo(comments=ok, author="contributor"), 5)[1])
+
+        def review(state, sha=HEAD, who=gate.USER):
+            return {"user": {"login": who}, "state": state, "commit_id": sha}
+        for reviews, want in (([review("APPROVED")], "success"),
+                              ([review("APPROVED", sha=OTHER)], "pending"),  # an older head
+                              ([review("APPROVED"), review("CHANGES_REQUESTED")], "pending"),
+                              ([review("APPROVED"), review("COMMENTED")], "success"),
+                              ([review("APPROVED", who="contributor")], "pending")):
+            got = gate.gate_pr(FakeRepo(comments=ok, author="contributor", reviews=reviews), 5)[1]
+            self.assertEqual(want, got, reviews)
+        # approved, it still needs its audit
+        self.assertEqual("pending", gate.gate_pr(FakeRepo(author="contributor", reviews=[review("APPROVED")]), 5)[1])
 
     def test_a_comment_on_an_issue_does_nothing(self):
         repo = FakeRepo()

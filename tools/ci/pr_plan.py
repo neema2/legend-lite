@@ -29,8 +29,15 @@ WHOLE = ("macos", "windows", "linux-arm")
 GATE = ".github/workflows/gate.yml"
 
 
+# Markdown a test reads, which //tools/guards:markdown_inputs_test does not see (it arrives by copy_to_bin: the merge
+# flow's third audit, 2026-12-10); a change to one is tested
+READ_BY_TESTS = ("docs/DATACUBE_ONE_API_PLAN_2026_10_21.md",)
+
+
 def inert(path):
-    """A path no test reads."""
+    """A path no test reads: what gate.yml's paths-ignore once listed, but the Markdown a test reads."""
+    if path in READ_BY_TESTS:
+        return False
     return path.endswith(".md") or ("/" not in path and fnmatch.fnmatchcase(path, "progress*.txt"))
 
 

@@ -3,11 +3,13 @@ docs/decisions/merge-flow-2026-12-10.md, section 3, whose table this is).
 
     python3 tiers.py <path>...    (prints the tier of each path, then the PR's: the highest)
 
-- tier 2 (xhigh): `core/`; the build and CI (every file at the repository's root but Markdown, and `.github/`, `gates/`,
-  `tools/`, `third_party/`); the guards (every test whose name says it is one, wherever it lives); the rules
-  (`AGENTS.md`, `docs/decisions/`, `docs/register/`, `docs/designs/`, and every document `AGENTS.md` links or names);
+- tier 2 (xhigh): `core/`; the build and CI (every file at the repository's root but Markdown and `progress*.txt`,
+  every `*.bzl`, and `.github/`, `gates/`, `tools/`, `third_party/`); the guards (every test whose name says it is one,
+  and compatibility's system guards and their lists, `System*.java`, wherever they live); the rules (`AGENTS.md`,
+  `docs/decisions/`, `docs/register/`, `docs/designs/`, and every file `AGENTS.md` links or names by its own path);
 - tier 1 (high): every other path that is not a document;
-- tier 0 (medium): every other document (`*.md`, `docs/`, `progress*.txt`).
+- tier 0 (medium): every other document (`*.md`, the root's `progress*.txt`, the rest of `docs/` but its build
+  files).
 
 The classes are classes: a new file in one is in its tier with no edit here. The documents `AGENTS.md` names are read
 from `AGENTS.md` itself (a file, never a folder: `AGENTS.md` names `docs/` and `docs/records/` as places, not as rules).
@@ -23,7 +25,7 @@ EFFORT = {0: "medium", 1: "high", 2: "xhigh"}
 
 _TIER2_DIRS = ("core/", ".github/", "gates/", "tools/", "third_party/",
                "docs/decisions/", "docs/register/", "docs/designs/")
-_GUARD = re.compile(r"^(?:.*(?:Guard|Ledger|Census|Ratchet|Architecture|Discipline).*Test|System.*Test)\.(?:java|kt|py)$")
+_GUARD = re.compile(r"^(?:.*(?:Guard|Ledger|Census|Ratchet|Architecture|Discipline).*Test\.(?:java|kt|py)|System\w*\.java)$")
 # a document named in AGENTS.md: a link's target or a code span, under docs/, ending .md
 _NAMED = re.compile(r"(?:\]\(|`)(docs/[^)`\s#]+?\.md)(?:[)`#])")
 
@@ -47,7 +49,7 @@ def tier(path, named):
     base = path.rsplit("/", 1)[-1]
     if path == "AGENTS.md" or path in named or path.startswith(_TIER2_DIRS) or _GUARD.match(base):
         return 2
-    if "/" not in path and not path.endswith(".md"):
+    if base.endswith(".bzl") or ("/" not in path and not is_document(path)):
         return 2
     return 0 if is_document(path) else 1
 

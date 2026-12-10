@@ -607,6 +607,7 @@ class PrPlanTests(unittest.TestCase):
     def test_anything_else_tests(self):
         self.assertTrue(pr_plan.tests_needed("pull_request", ["AGENTS.md", "docs/BUILD.bazel"], False))
         self.assertTrue(pr_plan.tests_needed("pull_request", ["docs/progress-a.txt"], False))  # only at the root
+        self.assertTrue(pr_plan.tests_needed("pull_request", list(pr_plan.READ_BY_TESTS), False))
         self.assertTrue(pr_plan.tests_needed("pull_request", None, False))  # unknown: test
         self.assertTrue(pr_plan.tests_needed("pull_request", [], False))
         self.assertTrue(pr_plan.tests_needed("workflow_dispatch", ["a.md"], False))

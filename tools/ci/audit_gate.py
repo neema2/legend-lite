@@ -3,8 +3,10 @@
 
     python3 audit_gate.py   (environment: EVENT, GITHUB_EVENT_PATH, GITHUB_REPOSITORY, GH_TOKEN, RUN_URL)
 
-On a PR's head it is success only when one of these holds:
-- a comment by a member of the repository starts with the record line
+On a PR not authored by the user's account (USER), it is success only with the user's approving review of its head,
+whatever else holds (the merge flow, section 3: someone else's PR lands on the user's approving review). Otherwise,
+on a PR's head it is success only when one of these holds:
+- a comment by an owner or member of the repository (a collaborator cannot audit their own PR) starts with the record line
   `independent-audit sha=<head> tier=<n> effort=<e> verdict=pass design=<docs/designs/....md|docs/decisions/....md|none:<kind>>`
   (the last record for the head decides), where the tier is at least the paths' (tools/ci/tiers.py, with the AGENTS.md
   the PR would land), the effort at least that tier's, and the design either `none:` with a known kind, or a file at the
@@ -26,7 +28,9 @@ import gh
 import tiers
 
 CONTEXT = "independent audit"
-MEMBERS = ("OWNER", "MEMBER", "COLLABORATOR")
+MEMBERS = ("OWNER", "MEMBER")
+# the user's own account, which agents act as on GitHub (the merge flow, section 6's limits)
+USER = "neema2"
 KINDS = ("fix", "test", "refactor", "revert", "bump", "docs")
 RECORD = re.compile(r"^independent-audit sha=([0-9a-f]{40}) tier=([0-9]) effort=(\w+) verdict=(pass|fail) design=(\S+)\s*$")
 SIGNED = re.compile(r"^\*\*Signed off:\*\* the user, \d{4}-\d{2}-\d{2}\b(?:(?!\n\s*\n).)*?\"[^\"]+\"", re.M | re.S)
@@ -172,6 +176,9 @@ class Repo:
         status = self.api.get("repos/%s/compare/%s...%s" % (self.repo, sha, branch))["status"]
         return status in ("ahead", "identical")
 
+    def reviews(self, n):
+        return self._pages("repos/%s/pulls/%d/reviews" % (self.repo, n), cap=3)
+
     def status_of(self, sha):
         for s in self.api.get("repos/%s/commits/%s/statuses?per_page=100" % (self.repo, sha)):
             if s.get("context") == CONTEXT:
@@ -194,10 +201,19 @@ def revert_of(repo, n, pr):
     return sha if exact_revert(repo.pr_diff(n), repo.commit_diff(sha)) else None
 
 
-def gate_pr(repo, n, agents_reader=None):
+def approved(reviews, head):
+    """The user's last deciding review approves this head."""
+    mine = [r for r in reviews if (r.get("user") or {}).get("login") == USER
+            and r.get("state") in ("APPROVED", "CHANGES_REQUESTED", "DISMISSED")]
+    return bool(mine) and mine[-1]["state"] == "APPROVED" and mine[-1].get("commit_id") == head
+
+
+def gate_pr(repo, n):
     """(head, state, description) for PR n."""
     pr = repo.pr(n)
     head = pr["head"]["sha"]
+    if (pr.get("user") or {}).get("login") != USER and not approved(repo.reviews(n), head):
+        return head, "pending", "someone else's PR: waiting for the user's approving review of %s" % head[:10]
     sha = revert_of(repo, n, pr)
     if sha:
         return head, "success", "a revert PR: the exact git revert of %s" % sha[:10]
@@ -224,7 +240,7 @@ def run(event, payload, repo, url):
         repo.set_status(mg["head_sha"], "success" if ok else "failure",
                         "PR #%d %s an audit on its head" % (n, "has" if ok else "lacks"), url)
         return 0
-    if event == "pull_request":
+    if event in ("pull_request", "pull_request_review"):
         n = payload["pull_request"]["number"]
     elif event == "issue_comment":
         if "pull_request" not in payload["issue"]:
