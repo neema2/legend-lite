@@ -112,6 +112,10 @@ public abstract class SqlRewriter {
                 yield i == sub.inner() ? sub
                         : new SqlSource.Subselect(i, sub.alias(), sub.frameName());
             }
+            case SqlSource.ListElements le -> {
+                SqlExpr list = rewriteExpr(le.list());
+                yield list == le.list() ? le : new SqlSource.ListElements(list, le.alias(), le.element(), le.ordinal());
+            }
             case SqlSource.Values v -> {
                 List<List<SqlExpr>> rows = mapList(v.rows(),
                         r -> mapList(r, this::rewriteExpr));

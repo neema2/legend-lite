@@ -26,7 +26,8 @@ from ._runframe import in_run, runs
 # runs (test_engine) -- so the two cannot drift apart unseen
 # 59 since 2026-11-20 (stage B's B1): a site's facts, no words; the plan's raises its kinds
 # 61 since 2026-11-25 (B2b S7a): no raise record carries words as data; CONSTRAINT_UNEVALUABLE went
-PLAN_VERSION = 61
+# 62 since 2026-12-10 (the heavy-failures program's C3): the typed SQL tree's listElements source; the statements as before
+PLAN_VERSION = 62
 
 
 class LoadRefused(ValueError):

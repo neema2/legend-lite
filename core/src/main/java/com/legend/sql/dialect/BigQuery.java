@@ -1091,6 +1091,17 @@ public class BigQuery extends AnsiSqlRenderer {
         return columnRef(SqlExpr.Column.derived(null, name));
     }
 
+    /** A list's elements with their places ({@link SqlSource.ListElements}): {@code (SELECT element, __o + 1 AS
+     *  ordinal FROM UNNEST(xs) AS element WITH OFFSET AS __o) AS alias}, its place 1-based (BigQuery's offset is
+     *  0-based; 2026-12-10, C3). */
+    @Override
+    protected SqlWriter listElementsSource(SqlWriter writer, SqlSource.ListElements le) {
+        String e = le.element().name();
+        return writer.append("(SELECT ").append(param(e)).append(", ").append(param("__o")).append(" + 1 AS ")
+                .append(aliasIdent(le.ordinal().name())).append(" FROM ").piece(elements(le.list(), e, "__o"))
+                .append(") AS ").append(aliasIdent(le.alias()));
+    }
+
     /** {@code UNNEST(xs) AS e WITH OFFSET AS o}: each element bound to {@code e}, its 0-based offset to {@code o}
      *  (an unnest of a NULL list is no rows, measured). A NULL list is typed, since a bare NULL is an INT64 here and
      *  UNNEST refuses it ("Values referenced in UNNEST must be arrays", measured): as a list of its element type, or

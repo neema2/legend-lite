@@ -267,6 +267,8 @@ public final class SqlPostProcessors {
                     v.rows().stream().map(r -> r.stream()
                             .map(x -> expr(x, m)).toList()).toList(),
                     v.columns(), v.alias(), v.outputs(), v.payload());
+            case SqlSource.ListElements le -> new SqlSource.ListElements(expr(le.list(), m), le.alias(), le.element(),
+                    le.ordinal());
             case SqlSource.SourceUrl u -> u;
             case SqlSource.Dual d -> d;
         };

@@ -357,6 +357,9 @@ class PlanTypesAreDataTest {
                     "SqlExpr$StarExcept.table", "SqlExpr$StructGet.field", "SqlExpr$StructLit$Field.name",
                     "SqlSelect$Projection.alias", "SqlSelect$SortKey.outputName", "SqlSource$Catalog.alias",
                     "SqlSource$Cte.alias", "SqlSource$Cte.name", "SqlSource$GridReport.alias",
+                    // (2026-12-10, the heavy-failures program's C3: a list's elements with their places, a source's
+                    // alias as every other source's)
+                    "SqlSource$ListElements.alias",
                     "SqlSource$Pivot$Using.alias", "SqlSource$Pivot.alias", "SqlSource$RawSql.alias",
                     "SqlSource$SourceUrl.alias", "SqlSource$SourceUrl.url", "SqlSource$Subselect.alias",
                     "SqlSource$Subselect.frameName", "SqlSource$Table.alias", "SqlSource$Table.name",

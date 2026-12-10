@@ -36,6 +36,17 @@ import java.util.LinkedHashMap;
  * in that one fused step: its statement's text (+47) and the same query's typed tree (+799: seven more nodes, each
  * carrying its type). Put to the user as its own decision, with that explanation; the user's word: "Yes to 7" (the
  * user, 2026-12-04; decision 7 of the list put to them that day).</li>
+ * <li>2026-12-10, the heavy-failures program's C3 (the user's word, "C3 yes raise"): the price of a defined list order.
+ * A side that is a one-row {@code UNNEST(<list>)} was numbered by its arrival ({@code ROW_NUMBER() OVER ()}), which
+ * MariaDB's window filesort rotated (PCT channel B's zip tests, 2 runs in 4); it is now read from
+ * {@code SqlSource.ListElements}, the list's elements with their places (DuckDB: {@code UNNEST(xs) WITH ORDINALITY}),
+ * and its reader orders by the place. A list literal of written values is written uncompacted (it holds no NULL).
+ * Only a list LITERAL is read so (a computed list keeps its unnest: H2 writes list functions only through the passes
+ * that place a lone unnest; #179's round on b9afc1e1), which brought two suites below their old pins. {@code judge.chars}:
+ * essential 667997 -> 666668 (-1329), grammar 364142 -> 362908 (-1234), relation 1162880 -> 1162954 (+74), standard
+ * 728307 -> 728418 (+111), unclassified 75260 -> 75334 (+74). {@code judge.plan} (the node's JSON): essential 13234573
+ * -> 13178821 (-55752), grammar 7413842 -> 7380073 (-33769), relation 21320443 -> 21320823 (+380), standard 12152587 ->
+ * 12153155 (+568), unclassified 1502130 -> 1502506 (+376). Statements unchanged.</li>
  * </ul>
  *
  * <pre>
