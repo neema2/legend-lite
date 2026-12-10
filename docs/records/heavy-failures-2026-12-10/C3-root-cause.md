@@ -1,0 +1,80 @@
+# C3: `//pct:pct_channel_b_mariadb` passes by luck: a latent flake (root cause, 2026-12-10)
+
+Worker C of the heavy-failures program (`ORCHESTRATE.md` on `claude/heavy-failures-brief`, section 4, C3).
+
+## 1. Root cause
+
+The order is **not** defined. The suite passes by luck. The test runner's host side batch
+(`test-runner/.../testplan/HostSideBatch.batch`) numbers a side whose plan defines no ordinal by
+`ROW_NUMBER() OVER ()`: a window with no `ORDER BY`, over a derived table. One such side is a list literal of instances,
+`[^Pair(...), ...]`, planned as `SELECT UNNEST(<array literal>)`. MariaDB's dialect writes that as a `UNION ALL` of
+one-row `SELECT`s. `SideOrdinal.defined` finds no ordinal for that shape: it knows a `VALUES` source, a sorted select and
+a `UNION ALL` MIR node, but not an unnest of a literal. MariaDB 11.4 feeds a window through a filesort that does not keep
+its input's order, so the numbering, and with it the list's order, is whatever the sort leaves. This was found and
+measured by hand on 2026-11-25 (`docs/records/edition-homework/lanes/baselines-c06ebbab.md`: `SELECT ROW_NUMBER() OVER ()
+rn, value FROM (SELECT 1 UNION ALL SELECT 2) b` answers rotated rows). The "expected" side is scrambled as often as the
+actual one, because both sides go through the same batch.
+
+**Why it went green without a fix:** PR #152 (2026-12-06, "a test's assertions answered by the product") moved every
+assert side the product has a meaning for (a primitive, a Decimal, an enum, a relation) off the judge's road and onto
+the product's planner. Its own description measured MariaDB's channel B going "from 10 to 50 order-only failures a run
+to 3". What stays on the judge's road, and so in the batch, are instances: now, in practice, the `zip` tests' lists of
+`Pair`s. Those still flake on about half of all runs locally. The three green nights were three lucky runs.
+
+## 2. Evidence
+
+- `bazel test //pct:pct_channel_b_mariadb --runs_per_test=4 --nocache_test_results` at main's head `caa99b35`:
+  `//pct:pct_channel_b_mariadb_essential FAILED in 2 out of 4`. The other four suites passed 4 of 4.
+  - Run 1: `FAILS, not ledgered: ...zip::testZipBothListsSameLength :: ... expected: [Pair {1,a}, Pair {4,d}, Pair {3,c},
+    Pair {2,b}]`, and `testZipSecondListLonger` (`expected: [{1,a},{2,b}], actual: [{2,b},{1,a}]`).
+  - Run 4: `testZipBothListsSameLength`, `testZipBothListsAreOfPairs`, `testZipFirstListsIsOfPairs`,
+    `testZipSecondListsIsOfPairs`, each with a rotated list.
+- A fifth run, with a temporary debug line printing the batch's SQL (not committed), failed again
+  (`testZipBothListsSameLength`, `testZipSecondListLonger`). The zip side's statement:
+
+  ```sql
+  WITH __bs0 AS (SELECT 0 AS "__ix", ROW_NUMBER() OVER () AS "__rn", "__b"."value" AS "__h0_0", NULL AS "__h1_0"
+    FROM ( SELECT JSON_OBJECT('first', 1, 'second', 'a') AS "value"
+           UNION ALL SELECT JSON_OBJECT('first', 2, 'second', 'b') AS "value"
+           UNION ALL SELECT JSON_OBJECT('first', 3, 'second', 'c') AS "value"
+           UNION ALL SELECT JSON_OBJECT('first', 4, 'second', 'd') AS "value" ) AS "__b")
+  SELECT ... FROM ( ... UNION ALL SELECT 1 AS "__ix", ROW_NUMBER() OVER () AS "__rn", ... ) AS "__u"
+  ORDER BY ("__u"."__ix" IS NULL), "__u"."__ix", ("__u"."__rn" IS NULL), "__u"."__rn"
+  ```
+
+  Its MIR: `WindowCall[RankingFn[ROW_NUMBER], partitionBy=[], orderBy=[]]` over
+  `Subselect[SqlSelect[Call[fn=UNNEST, args=[CompactList[ArrayLit[StructLit...]]]]]]`.
+- The three green nights (48411288270, 48439320609, 48448374297) each ran the five suites once and printed `PASSED`, not
+  `FLAKY`. One run apiece, with about half of the essential runs failing locally: luck, not a fix.
+- No commit fixed it. `HostSideBatch` and `SideOrdinal` last changed on 2026-11-30 (`dea32a9c`, a move). The change in
+  rate is #152's (above).
+
+## 3. Proposed fix
+
+Make the order defined where the plan does define it. A list literal's elements have a place, the same as a `VALUES`
+literal's rows, which `SideOrdinal` already numbers by row index:
+- **`SideOrdinal.defined`** gives a select of `UNNEST(<list literal>)` (no `FROM`, one projection, the list an
+  `ArrayLit`, under a `CompactList` or not) its element index as the ordinal. It writes the side as a `VALUES` source
+  with an index column per row, the same as `indexed(Values)`.
+- The batch then reads `__ord` (the `ordinal` side, a column) and never numbers by arrival. The database judge's
+  numbering (`SideOrdinal.withOrdinal`, used by its verdict statement) gains the same definition, so neither judge reads
+  this side by arrival on any database.
+- A unit test in core on the MIR: a struct list literal's side has a defined ordinal. The narrow proof is the MariaDB
+  essential suite at `--runs_per_test=10`, against today's 2 failures in 4.
+
+A side whose order is still undefined after this keeps `ROW_NUMBER() OVER ()`, and that is honest only where the list's
+order is truly the database's. I will list which other shapes still reach it, so the user can see what remains.
+
+## 4. What moves
+
+- No test's answer should move: no lane's channel B ledger holds a `zip` row, so every lane expects them to pass.
+  MariaDB's channel B stops flaking.
+- The judge SQL pins (`JUDGE_SQL`, `ratchets.tsv`) may move where a list-literal side's statement changes shape (a
+  `VALUES` with an index in place of an unnest). Any move is re-pinned with a dated note naming this item.
+- No register row: this is the harness's and judge's statement, not a difference from upstream.
+- `//pct:pct_channel_b_mariadb` is already off the known-red list.
+
+## 5. Needs the user's ruling
+
+None on semantics: this is the equality rule's own requirement (a list's order must be defined to be compared in
+order). It touches the core's lowering (`SideOrdinal`), so it takes `run-heavy` once on its final commit.
