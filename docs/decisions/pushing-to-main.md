@@ -58,4 +58,4 @@ The direct push to `main` stays on the user's word, under this ruling's conditio
 bypass (section 4), it means the user turning the bypass on for that push and off after. Condition 3's "revert your
 own commit at once" becomes the merge flow's section 5: roll forward if the fix is simple, else a revert PR, the exact
 `git revert` of that commit. "A revert, a reset or a force push of `main` is likewise the user's call" stands for every
-other revert.
+other revert, and for every reset and force push.

@@ -1,8 +1,8 @@
 # Designs: signed off before the work starts
 
 The merge flow (`docs/decisions/merge-flow-2026-12-10.md`, section 1): work that adds a mechanism or a contract,
-changes what the product means, adds a difference from upstream, changes CI or landing policy, or changes a ruling
-starts from a design the user has signed off. This folder holds them, one file each, named `<date>-<slug>.md`.
+changes what the product means, adds a difference from upstream, changes CI or landing policy, changes a ruling, or is
+a big refactor starts from a design the user has signed off. This folder holds them, one file each, named `<date>-<slug>.md`.
 
 A design is one page. It is not a plan of record and not a progress log: those live in `docs/records/`. A ruling
 (`docs/decisions/`) is its own design and carries the same sign-off line. A PR adding a design or a ruling, or amending

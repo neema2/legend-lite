@@ -323,8 +323,10 @@ text: [pushing to main](docs/decisions/pushing-to-main.md).
   nightly checks the other platforms.
 - **Until the user's switches** (the merge flow's section 4: approvals to 0, `independent audit` required, the queue
   on, the admin bypass removed), every merge is a bypass that GitHub does not check: the merging agent checks the
-  conditions by hand, reading "green through the merge queue" as `gates green` on the PR's head, or none for a PR of
-  documents alone, which the gate skips. With no queue yet, PRs each green alone can still turn `main` red together.
+  conditions by hand, reading "green through the merge queue" as `gates green` on the PR's head, or none for a PR the
+  gate skips (only `**/*.md` and the root's `progress*.txt`, by `gate.yml`'s `paths-ignore`; a PR changing a Markdown
+  file a test reads, `docs/DATACUBE_ONE_API_PLAN_2026_10_21.md`, runs the gate by hand). With no queue yet, PRs each
+  green alone can still turn `main` red together.
 - **Escalate to the user, unmerged:** a test's answer moving (step 6); a new difference from upstream; a pin of
   `OneEqualityLedgerTest` or `OneSeamLedgerTest` rising; a test joining a known-red suite; drift from the design; a
   must-fix the author disputes; a third audit round; anything irreversible or costly.
