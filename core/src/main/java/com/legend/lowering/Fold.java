@@ -832,6 +832,8 @@ final class Fold {
             case SqlSource.Catalog cat -> false;
             case SqlSource.Values v -> v.alias().equals(c.table())
                     && v.columns().contains(c.name());
+            case SqlSource.ListElements le -> le.alias().equals(c.table())
+                    && le.outputs().stream().anyMatch(o -> o.name().equals(c.name()));
             case SqlSource.Table t -> t.alias().equals(c.table());
             case SqlSource.Cte ct -> ct.alias().equals(c.table());
             case SqlSource.Subselect sub -> sub.alias().equals(c.table());
@@ -1184,6 +1186,7 @@ final class Fold {
                     ? SqlExpr.Column.derived(sub.alias(), column)
                     : stamped(sub.alias(), sub.outputs(), column);
             case SqlSource.Values v -> stamped(v.alias(), v.outputs(), column);
+            case SqlSource.ListElements le -> stamped(le.alias(), le.outputs(), column);
             case SqlSource.SourceUrl u ->
                     stamped(u.alias(), u.outputs(), column);
             // Pivot outputs are DYNAMIC (one column per pivoted value) — the

@@ -178,8 +178,12 @@ public final class PlanJson {
      *  (VALUE_NOT_HELD, FRACTION_NOT_KEPT and the old CSV_TOO_WIDE went); a v59 plan is refused by its version.
      *  61 since 2026-11-25 (stage B's B2b S7a, the user's ruling "go with A"; the slice's review): a raise record carries
      *  no {@code asData} (a checked graph's unevaluable-constraint defect is a string literal) and the raise kind
-     *  CONSTRAINT_UNEVALUABLE went; a v60 plan, which may carry either, is refused by its version. */
-    public static final int VERSION = 61;
+     *  CONSTRAINT_UNEVALUABLE went; a v60 plan, which may carry either, is refused by its version.
+     *  62 since 2026-12-10 (the heavy-failures program's C3, the orchestrator's word on the landing audit): the typed SQL
+     *  tree's {@code listElements} source (a list literal's elements with their 1-based places, {@code
+     *  SqlSource.ListElements}), which a v61 reader cannot read; a v61 plan is refused by its version, as every older
+     *  one is (the reader reads its own version alone). */
+    public static final int VERSION = 62;
 
     private PlanJson() {
     }

@@ -212,6 +212,14 @@ public class MySql extends MariaDb {
         return w -> w.append("JSON_UNQUOTE(").piece(jsonMember(json, path)).append(")");
     }
 
+    /** A nested element as MySQL's JSON_TABLE answers it: a JSON null in a JSON column is SQL NULL already, and a
+     *  NULLIF against the text 'null' would compare the JSON STRING "null" and drop it (measured on MySQL 8.4: the
+     *  landing audit of C3). */
+    @Override
+    protected String nestedElement(String column) {
+        return column;
+    }
+
     /** A JSON null is JSON here, which a string compares unequal to: the null is read as JSON's own null, the
      *  document written once ({@link #jsonText(SqlWriter.Piece, SqlWriter.Piece)}). */
     @Override

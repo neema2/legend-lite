@@ -8,8 +8,8 @@ Postgres's `stddev_samp` over `float8` answers `3.1399999999999997` when Postgre
 (Pure's answer) when it is built for arm64. This was measured and ruled on 2026-11-26 (register S421, the user's "Postgres
 record it"). Channel A's ledger (`Test_LegendLite_Postgres_StandardFunctions_PCT.java`) already holds the expected
 failure on x86-64 only (`POSTGRES_ON_ARM64`, a run-time `os.arch` check). **Channel B's ledger
-(`pct/src/test/resources/org/finos/legend/lite/pct/channelb/ledger.tsv`) has no such condition.** Its row
-`postgres-lite Standard ...testFloatStdDev` (line 553), and the reference door's `postgres` row (line 265), hold on every
+(`pct/src/test/resources/org/finos/legend/lite/pct/channelb/ledger.tsv`) had no such condition** (until #186). Its row
+`postgres-lite Standard ...testFloatStdDev` (then line 553), and the reference door's `postgres` row (then line 265), held on every
 CPU. On arm64 the test passes, and `ChannelBLedger.judge` refuses a ledgered test that passes. The ledger the failure
 message names is channel B's `ledger.tsv`, not channel A's Java file. The brief's reading was not quite right there:
 channel B reads channel A's file only for its diff report, never for the gate.
@@ -44,7 +44,7 @@ platform, never runs it: the target is tagged `ci-linux-only`.
   ledger): meta::pure::functions::math::tests::stdDev::testFloatStdDev`.
 - The same night, x86-64 job 148818053029: `//pct:pct_channel_b_lite_postgres_standard PASSED in 24.8s` (the test
   fails as ledgered).
-- `ledger.tsv:553`: `postgres-lite	Standard	...stdDev::testFloatStdDev	AssertFailed: expected: 3.14, actual:
+- `ledger.tsv:553` (before #186): `postgres-lite	Standard	...stdDev::testFloatStdDev	AssertFailed: expected: 3.14, actual:
   3.1399999999999997`. `ChannelBLedger.of` filters rows by lane and suite only.
 - `docs/register/S421.md`: "on Postgres built for arm64 ... the same `stddev_samp` answers `3.14`, so channel A's expected
   failure is its x86-64 lanes' alone".
@@ -69,6 +69,12 @@ says "both channels". The known-red entry for `//pct:pct_channel_b_lite_postgres
 lands (the CI session or the user takes it off).
 
 ## 5. Needs the user's ruling
+
+**Ruled and landed (2026-12-10):** the user chose (a), "C1 okay". It landed as PR #186 (merged `ff41b1a3`). Rows take
+a closed `@x86_64` qualifier on their lane (`ChannelBLedger.CPUS`). The two rows are now `ledger.tsv:270`
+(`postgres@x86_64`) and `:559` (`postgres-lite@x86_64`). The arm64 proof is gate run 48501172778: `//pct:pct_channel_b_lite_postgres_standard PASSED`.
+The text below is the report as it was put to the user.
+
 
 Which option. (a) extends the ruling already made for channel A to channel B's ledger, but it is a new kind of ledger
 row (a per-CPU row), so it is the user's word.

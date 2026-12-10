@@ -397,6 +397,17 @@ public class H2 extends AnsiSqlRenderer {
         return m;
     }
 
+    /** A list's elements with their places ({@link com.legend.sql.SqlSource.ListElements}): a list literal as a UNION
+     *  ALL of one-row selects, each the element under the element's column and its place -- the explosion it replaces,
+     *  with the place (H2 holds a list as JSON, whose UNNEST answers JSON values, and an array would keep each
+     *  literal's own type: 'a' a CHARACTER, 1.0 and 1.000 two scales, which the judges then read apart: #179's round
+     *  on b9afc1e1; 2026-12-10, C3). A list that is no literal is refused by name: the lowering reads only a literal's
+     *  places. */
+    @Override
+    protected SqlWriter listElementsSource(SqlWriter writer, com.legend.sql.SqlSource.ListElements le) {
+        return literalRowsSource(writer, le);
+    }
+
     /** Aliases and every DERIVED label quote UNCONDITIONALLY — the
      * engine's own convention (as "root", as "legalName"): on the
      * case-sensitive session a bare invented name would uppercase in

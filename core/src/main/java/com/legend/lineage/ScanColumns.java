@@ -156,6 +156,7 @@ public final class ScanColumns {
             case SqlSource.Subselect s -> out.add(s.alias());
             case SqlSource.Pivot p -> rootSpine(p.source(), out);
             case SqlSource.Values v -> out.add(v.alias());
+            case SqlSource.ListElements le -> out.add(le.alias());
             case SqlSource.SourceUrl u -> out.add(u.alias());
             case SqlSource.Dual d -> { }
         }
@@ -223,6 +224,8 @@ public final class ScanColumns {
                 scanQuery(s.inner(), outer, out, false);
             }
             case SqlSource.Values v -> env.put(v.alias(),
+                    (col, ctx, o) -> { });
+            case SqlSource.ListElements le -> env.put(le.alias(),
                     (col, ctx, o) -> { });
             case SqlSource.RawSql raw -> env.put(raw.alias(),
                     (col, ctx, o) -> { });

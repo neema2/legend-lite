@@ -50,6 +50,8 @@ public final class AliasPrefix extends SqlRewriter {
                     new SqlSource.Values(v.rows(), v.columns(), p(v.alias()), v.outputs(), v.payload());
             case SqlSource.Pivot pv -> new SqlSource.Pivot(pv.source(), pv.on(), pv.in(), pv.named(),
                     pv.usings(), p(pv.alias()), pv.outputs());
+            case SqlSource.ListElements le -> new SqlSource.ListElements(le.list(), p(le.alias()), le.element(),
+                    le.ordinal());
         };
     }
 

@@ -145,6 +145,7 @@ public final class SubselectPrune {
             case SqlSource.SourceUrl u -> r.starred().add(u.alias());
             case SqlSource.Subselect sub -> r.starred().add(sub.alias());
             case SqlSource.Values v -> r.starred().add(v.alias());
+            case SqlSource.ListElements le -> r.starred().add(le.alias());
             case SqlSource.RawSql raw -> r.starred().add(raw.alias());
             case SqlSource.GridReport g -> r.starred().add(g.alias());
             case SqlSource.Catalog c -> r.starred().add(c.alias());
@@ -192,6 +193,7 @@ public final class SubselectPrune {
             }
             case SqlSource.Values v ->
                     v.rows().forEach(row -> row.forEach(e -> collectExpr(e, r)));
+            case SqlSource.ListElements le -> collectExpr(le.list(), r);
         }
     }
 
@@ -389,6 +391,7 @@ public final class SubselectPrune {
                                 p.alias(), p.outputs());
             }
             case SqlSource.Values v -> v;
+            case SqlSource.ListElements le -> le;
         };
     }
 

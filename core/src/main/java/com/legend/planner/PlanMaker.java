@@ -1430,6 +1430,7 @@ public final class PlanMaker {
                     case SqlSource.Dual d -> { }
                     case SqlSource.Subselect sub -> { }
                     case SqlSource.Values v -> { }
+                    case SqlSource.ListElements le -> { }
                     case SqlSource.Join j -> { }
                 }
                 return s;
