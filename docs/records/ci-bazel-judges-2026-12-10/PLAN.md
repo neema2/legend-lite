@@ -216,6 +216,9 @@ for, "a PR skips no test", is the end state: with PR 5 the lane guard tightens f
     `//datacube:timeseries_sql_measure`, `//datacube:ts_examples_measure`;
   - `//gates:cloud_bigquery_known_red`: `//pct:pct_channel_b_bigquery_unclassified`.
 - **Deleted:** `tools/ci/nightly_known_red.txt`.
+- **Emptied the same day:** the first night under Bazel's judging (run 48574020044, on main at 699b3993e2) passed all
+  8 known reds on every attempt, the heavy failures' fixes having landed. Each went back to its group, and the night's
+  map took them back; the two suites stay, empty, as the nightly's quarantine.
 
 ### 6.3 Reporting: Bazel's event log
 - Every test step writes `--build_event_json_file` (the build steps only build, and judge by their exit code alone).
