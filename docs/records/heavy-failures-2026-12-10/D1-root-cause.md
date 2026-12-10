@@ -40,18 +40,23 @@ statistics.
 - **Precedent in the tree**: `TsScaleMeasureTest` already runs `ANALYZE` on its tables after loading them on
   Postgres (lines 175-176, 401).
 
-## 3. The proposed fix
+## 3. The fix
 
-The test's seed, after loading the samples into a database that keeps planner statistics (Postgres), runs
-`ANALYZE` on each table it loaded, as `TsScaleMeasureTest` does: a loaded database answers with statistics, as any
-real one would. The 120 s `statement_timeout` stays as it is (the slowest statement becomes about 4 s). No lowering
-change: with statistics the Sharpe SQL plans and runs in 0.1 to 0.2 s.
+After loading each sample table, the test's seed runs the statements its backend gives for a table just loaded:
+`TestBackend.afterLoad(storedTable)`, none by default; `PostgresBackend` gives `ANALYZE <table>` (the name spelled by
+the dialect's `storedName`, as the seed's `INSERT` spells it), so a loaded database answers with statistics, as any
+real one would. The decision is the backend's, never the test's, as with `TestBackend.sessionSetUp`: a first version
+that named Postgres in `TsReplayTest` was refused by `//core:census` ("a database named outside its owners", PR #184's
+run 48499311944). The call stays in the test's seed (the user's ruling, section 6); only who writes the statement
+moved. The 120 s `statement_timeout` stays as it is (it is set after the seed, so the `ANALYZE` runs without it); the
+slowest statement becomes about 4 s. No lowering change: with statistics the Sharpe SQL plans and runs in 0.1 to
+0.2 s.
 
 ## 4. What moves
 
 No answer moves (the same statements, the same rows; only their plans). No baseline, golden, ledger or register
 row. The test's run time on Postgres drops from 117 to 200 s to about 40 s. When the fix lands, the known-red entry
-for `//core:ts_replay_postgres_test` can come off (the CI session or the user takes it off).
+for `//core:ts_replay_postgres_test` can come off (people take entries off the known-red list; this PR does not touch it).
 
 ## 5. For the user's ruling
 
@@ -74,3 +79,10 @@ the user, **not done here**:
 - **(c) The Sharpe SQL's shape (goal G3).** The statement joins two window-derived results with an error-raising
   `CASE` as the join filter; that shape is what turns a bad row estimate into a quadratic run. A candidate for the
   lowering's backlog.
+
+Also found by the landing audit, for the user, not done here:
+
+- `TsScaleMeasureTest` still sends its own `ANALYZE` on Postgres (under `ts.scale.handForms`); with
+  `TestBackend.afterLoad` in place, that decision could move to the backend too.
+- `TsIslandTest` and `TsDocumentsTest` also load and query at once on Postgres, and could meet the same race;
+  `afterLoad` is there for them if they do.
