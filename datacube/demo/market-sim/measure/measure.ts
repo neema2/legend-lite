@@ -112,9 +112,9 @@ async function main(): Promise<void> {
   const tBuild = performance.now();
   const scratch = await live.reader();
   const page: PageDocument = readPage(pageToJson(await DESK.build(
-    async (text) => (await planner.relationTypeText(text)).map((c) => ({ name: c.name, type: c.type })),
+    async (text) => (await planner.relationType(await planner.parse(text))).map((c) => ({ name: c.name, type: c.type })),
     async (text) => {
-      const column = (await scratch.execute(await planner.planText(text), 1)).columns[0];
+      const column = (await scratch.execute(await planner.plan(await planner.parse(text)), 1)).columns[0];
       return column === undefined ? [] : [...column.values].filter((v) => v !== null && v !== undefined).map(String);
     })));
   const buildMs = performance.now() - tBuild;
@@ -155,7 +155,7 @@ async function main(): Promise<void> {
   const planMs = performance.now() - tPlan;
   await scratch.close();
   // a click's query: planned once, run as the app runs a new one (no kept result answers it)
-  const probePlan = await planner.planText("products::Equity.all()->project(~[t:x|$x.ticker, cap:x|$x.marketCap])->sort(~cap->descending())->limit(20)");
+  const probePlan = await planner.plan(await planner.parse("products::Equity.all()->project(~[t:x|$x.ticker, cap:x|$x.marketCap])->sort(~cap->descending())->limit(20)"));
   const probe = await live.reader();
   // DuckDB's own memory is not read: a page sends only statements a plan carries (main's total wall), and none reads the
   // database's memory -- the browser's heap is read below

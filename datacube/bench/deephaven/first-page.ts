@@ -56,7 +56,7 @@ async function main(): Promise<void> {
   const session = await DeephavenSession.open(server);
   const live = await LiveClient.open(server, () => { /* the run fails on its own */ }, deephavenApi(server.url));
   // the source made and kept alive once, as the cube's first view makes it
-  (await session.keepAlive((await planner.planText(source('') + SHAPES.level)).sql)).release();
+  (await session.keepAlive((await planner.plan(await planner.parse(source('') + SHAPES.level))).sql)).release();
   let literal = 0;
 
   const doGet = async (plan: Plan): Promise<Omit<Timed, 'shape' | 'source'>> => {
@@ -113,7 +113,7 @@ async function main(): Promise<void> {
             for (let i = 0; i < 2; i++) {
               const n = literal++;
               const q = where === 'warm' ? source('') + keepAll(n) + top : source(keepAll(n)) + top;
-              plans.push(await planner.planText(q));
+              plans.push(await planner.plan(await planner.parse(q)));
             }
             const [a, b] = plans as [Plan, Plan];
             const ways = t % 2 === 0

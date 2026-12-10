@@ -53,7 +53,7 @@ try {
     let release: (() => void) | undefined;
     try {
       // a column of a type the tab reads no value of is refused here, as the tab refuses it: the case's answer
-      const plan: Plan = { sql: unplanned(c.sql!), columns: relationColumns(c.type as never, undefined, new Set(c.enumerations ?? [])) };
+      const plan: Plan = { sql: unplanned(c.sql!), columns: relationColumns(c.type as never, new Set(c.enumerations ?? [])) };
       const rows = await withTimeout((async () => {
         const kept = await session.keepAlive(plan.sql);
         release = () => kept.release();
