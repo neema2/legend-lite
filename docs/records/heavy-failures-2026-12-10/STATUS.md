@@ -12,11 +12,11 @@ may share a cause; A2's first reading is warehouse-only, and corpus runs are the
 
 | Worker | Items | Branch | Session | Draft PR |
 |---|---|---|---|---|
-| A, the front end's corpus measures | A1, A3 | `claude/heavy-a-corpus` | | |
-| A2, the warehouse verdict | A2 | `claude/heavy-a2-warehouse` | | |
-| B, DataCube | B1, B2 | `claude/heavy-b-datacube` | | |
-| C, PCT channel B | C3, C1, C2 | `claude/heavy-c-pct` | | |
-| D, timing and memory | D1, D2 | `claude/heavy-d-limits` | | |
+| A, the front end's corpus measures | A1, A3 | `claude/heavy-a-corpus` | `session_0195rQEoVLieZXNVhGY6PekR` | |
+| A2, the warehouse verdict | A2 | `claude/heavy-a2-warehouse` | `session_0195rQEkwEd9WXeKtTVdp71p` | |
+| B, DataCube | B1, B2 | `claude/heavy-b-datacube` | `session_0195rQEjdahkJq6roXxZnv7N` | |
+| C, PCT channel B | C3, C1, C2 | `claude/heavy-c-pct` | `session_0195rQEoH3nUGcQuURaGqpE7` | |
+| D, timing and memory | D1, D2 | `claude/heavy-d-limits` | `session_0195rQEoHsuQHbyJbg4DXekN` | |
 
 ## Items
 
@@ -43,4 +43,4 @@ may share a cause; A2's first reading is warehouse-only, and corpus runs are the
 
 ## Log
 
-- 2026-12-10: plan approved; five worker briefs written (`workers/`); sessions started.
+- 2026-12-10: plan approved; five worker briefs written (`workers/`); sessions started 06:56 UTC.
