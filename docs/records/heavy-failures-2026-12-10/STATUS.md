@@ -14,7 +14,7 @@ may share a cause; A2's first reading is warehouse-only, and corpus runs are the
 |---|---|---|---|---|
 | A, the front end's corpus measures | A1, A3 | `claude/heavy-a-corpus` | `session_0195rQEoVLieZXNVhGY6PekR` | |
 | A2, the warehouse verdict | A2 | `claude/heavy-a2-warehouse` | `session_0195rQEkwEd9WXeKtTVdp71p` | |
-| B, DataCube | B1, B2 | `claude/heavy-b-datacube` | `session_0195rQEjdahkJq6roXxZnv7N` | |
+| B, DataCube | B1, B2 | `claude/heavy-b-datacube` | `session_0195rQEjdahkJq6roXxZnv7N` | #180 |
 | C, PCT channel B | C3, C1, C2 | `claude/heavy-c-pct` | `session_0195rQEoH3nUGcQuURaGqpE7` | #179 |
 | D, timing and memory | D1, D2 | `claude/heavy-d-limits` | `session_0195rQEoHsuQHbyJbg4DXekN` | |
 
@@ -25,8 +25,8 @@ may share a cause; A2's first reading is warehouse-only, and corpus runs are the
 | A1 | `//spec:update_reference_lane_test` | A | | | | |
 | A2 | `//spec:corpus_warehouse_verdict` | A2 | | | | |
 | A3 | `//spec:manifest_world_census` | A | | | | |
-| B1 | `//datacube:timeseries_sql_measure` | B | | | | |
-| B2 | `//datacube:ts_examples_measure` | B | | | | |
+| B1 | `//datacube:timeseries_sql_measure` | B | Proven: `2abbcf59d` (2026-11-15, C5-T step 6) made Node's DuckDB sends refuse a statement outside a run and wrapped every test's own sends in `asTest`; the two `manual` measures were not in the suite it checked and kept sending on the bare engine. Probe: wrapped, both pass. Checked by the orchestrator (the commit, the lines, the measures unchanged since 2026-11-13) | 2026-12-10, no ruling needed; go sent | #180 | |
+| B2 | `//datacube:ts_examples_measure` | B | Proven: `2abbcf59d` (2026-11-15, C5-T step 6) made Node's DuckDB sends refuse a statement outside a run and wrapped every test's own sends in `asTest`; the two `manual` measures were not in the suite it checked and kept sending on the bare engine. Probe: wrapped, both pass. Checked by the orchestrator (the commit, the lines, the measures unchanged since 2026-11-13) | 2026-12-10, no ruling needed; go sent | #180 | |
 | C1 | `//pct:pct_channel_b_lite_postgres_standard` (arm) | C | Proven: Postgres's `float8_accum` is contracted to a fused multiply-add by GCC on arm64, not on x86-64, so `stddev_samp` answers 3.14 on arm and 3.1399999999999997 on x86 (register S421, ruled 2026-11-26); channel B's `ledger.tsv` rows (265, 553) have no CPU condition, channel A's do. No breaking commit: red since its first arm run. Checked by the orchestrator (the formula rerun with and without FMA; arm log line 699) | 2026-12-10, ruling asked | | |
 | C2 | `//pct:pct_channel_b_bigquery` | C | | | | |
 | C3 | `//pct:pct_channel_b_mariadb` | C | | | | |
@@ -45,8 +45,11 @@ may share a cause; A2's first reading is warehouse-only, and corpus runs are the
   which runs a whole platform afresh (`nightly: true`), or all four cloud suites. `gates-run.yml` already has a
   `suites` mode; a `gate.yml` dispatch input reaching it (or a targets input) would give one job per heavy group. CI's
   files are the CI session's (ORCHESTRATE.md section 7): brought to the user, not made.
+- 2026-12-10, worker B: a `manual` test is in no per-push lane, so a change that tightens a shared rule can leave it red
+  until a heavy run: B1 and B2 went red on 2026-11-15 and were first listed on 2026-12-08.
 
 ## Log
 
 - 2026-12-10: plan approved; five worker briefs written (`workers/`); sessions started 06:56 UTC.
 - 07:00: C1's report (worker C, #179); checked; brought to the user.
+- 07:01: B1/B2's report (worker B, #180); checked; brought to the user; go sent (no ruling needed).
