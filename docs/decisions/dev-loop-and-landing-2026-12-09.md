@@ -4,7 +4,8 @@
 before AGENTS.md was made terse; the user, 2026-12-10: "Let's rewrite agents.MD to be clean and terse if you think that
 is better for agents/context"). `AGENTS.md` states the rules in brief and links here; this file is the text as it was
 written, with the user's words and dates. A later ruling is added below as a dated "Amended" section, or as a new file
-that names this one. Word for word but for two links' targets, made relative to this folder.*
+that names this one; its CI mechanics, when they change, are corrected in a dated "Since" section, as in
+`pushing-to-main.md`. Word for word but for two links' targets, made relative to this folder.*
 
 ## The dev loop: focused tests here, everything else in CI (the user, 2026-12-09)
 

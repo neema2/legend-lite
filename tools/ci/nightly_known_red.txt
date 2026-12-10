@@ -17,7 +17,7 @@
 //spec:corpus_warehouse_verdict
 //spec:manifest_world_census
 # 2026-12-07, known broken (PLAN.md 13.3): channel B's batch orders rows by ROW_NUMBER() OVER () on MariaDB; BigQuery's
-# 19 unledgered UNION ALL type errors
+# 19 unledgered UNION ALL type errors (MariaDB's entry left on 2026-12-10, above)
 //pct:pct_channel_b_bigquery
 # (2026-12-09: //core:ts_island_snowflake_test left this list: split into six shards by the nightly redesign, it passed
 # in the cloud run 48187298691, its slowest shard 1,227 s; it had run past its one-hour timeout since 2026-11-09)

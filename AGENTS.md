@@ -1,14 +1,15 @@
 # Legend Lite — the briefing for coding agents
 
 > **This file is read by AI coding assistants. Follow these rules strictly.** It is the briefing: the goals, the rules,
-> the map and how to work, each in brief. Every rule links to its ruling in `docs/decisions/`, which holds it in full
-> as the user made it, with their words and dates: **read a rule's ruling before working in its area.** On what was
-> ruled, the ruling governs, and where the two seem to differ this file is fixed; on what the code and CI are now,
-> this file does. Programs' plans and progress live in their own documents, never here. Cite a rule by its name ("the
-> print rule", "tenet 3 of the six"), never by its position; the numbered lists (the invariants, the six tenets, the
+> the map and how to work, each in brief. Every rule links to its ruling in `docs/decisions/`, which holds it in full as
+> the user made it, with their words and dates: **read a rule's ruling before working in its area.** On what was ruled,
+> the ruling governs, and where the two seem to differ this file is fixed; on what the code and CI are now (a ruling's
+> file may describe mechanics since changed), this file does. The goals, the guard-files rule and the layer table are in
+> full here. Programs' plans and progress live in their own documents, never here. Cite a rule by its name ("the print
+> rule", "tenet 3 of the six"), never by its position; the numbered lists (the invariants, the six tenets, the
 > conditions of a push, the common mistakes) keep their numbers. A citation of an AGENTS.md section written before
-> 2026-12-10 means that section's file in `docs/decisions/`. (Terse since 2026-12-10, the user: "Let's rewrite
-> agents.MD to be clean and terse".)
+> 2026-12-10 means that section's file in `docs/decisions/`. (Terse since 2026-12-10, the user: "Let's rewrite agents.MD
+> to be clean and terse".)
 
 ## The goals of record
 
@@ -54,26 +55,30 @@ pinned sources, never loaded from them.
 means what legend-pure says; upstream's formats are matched at the edge. Where legend-engine departs from Pure, lite
 answers Pure's way, posted to the user case by case before it lands and recorded as a register row; upstream's answers
 are read from the pinned sources or the engine runner, never recalled or guessed. **A divergence that is not a row is a
-defect; a row the user did not rule is a defect too.** Where matching Pure needs disproportionate SQL for a rare or
-cosmetic difference, the core takes the database's native typed answer and records it; never for a verdict that flips
-on ordinary inputs, lost data, or a NULL where Pure raises.
+defect; a row the user did not rule is a defect too.** Where matching Pure needs disproportionate SQL (a CASE tree
+per dialect, a subquery per value, a table function; a cast or one native function per value is proportionate) for a
+rare or cosmetic difference, the core takes the database's native typed answer and records it (a register row, and a
+known-quirks table that grows only by the user's word); never for a verdict that flips on ordinary inputs, lost data,
+or a NULL where Pure raises.
 
 **The six tenets** `[CONVENTION until B5's guards]` ([ruling](docs/decisions/six-tenets-and-the-edition.md)). Cite
 them as "tenet N of the six", never as "invariant N". Each has a test, a question a reviewer asks:
-1. **The database computes** every value a program produces (numbers, `toString()` and `format()` text, an error's
-   values, verdicts); writing a value as upstream does is presentation, in Java at the edge. *Test:* could this value
-   differ from one row to the next?
+1. **The database computes** every value a program produces in the product (numbers, `toString()` and `format()`
+   text, an error's values, product verdicts); in compatibility, writing a value as upstream does is presentation, in
+   Java at the edge. *Test:* could this value differ from one row to the next? Then the database computes it.
 2. **Java orchestrates and decides nothing about a value.** *Test:* does this Java change what a value is, or only how
    it is written on the wire?
 3. **Compatibility re-spells, never re-computes.** *Test:* would this fix change the answer for some input?
-4. **Upstream is the spec of the answer, never the design.** *Test:* is the reason "upstream does it that way"? Stop.
+4. **Upstream is the spec of the answer, never the design.** Where a tenet and upstream fidelity conflict, the tenet
+   wins and the difference is recorded. *Test:* is the reason "upstream does it that way"? Then stop.
 5. **Two judges in the product, one in compatibility:** the database and host judges agree, independently; the host
    judge is the one Java comparison allowed.
 6. **No modes in the core:** audiences differ only at the door (input) and the presenters (output), through one closed
    registry of door switches (ceiling 5) read before the planner.
 
 **The edition** `[CONVENTION until the edition's guards land, phase E1]`, the registry's one permanent entry: code is
-`lite`, `pure` or `engine`, per project. Only the type-checker reads it (`compiler.spec.edition`), turning each
+`lite`, `pure` or `engine`, per project (until projects declare one, the door that admits the code sets it). Only
+the type-checker reads it (`compiler.spec.edition`), turning each
 edition-dependent construct into ordinary typed calls; nothing after it sees it. Meaning follows the code; format
 follows the door.
 
@@ -82,7 +87,7 @@ mechanism that makes behaviour differ by who is asking is deleted or moved to it
 beside the old ones is never the outcome: a step is done when its old mechanism is gone.
 
 **The one-seam goal: the meaning of "consolidated"** `[ENFORCED in part: OneSeamLedgerTest pins hooks and call sites,
-shrink-only; the zero-calls number is CONVENTION until the guard measures it]`
+shrink-only (the old measure); the zero-calls number is CONVENTION until the guard measures it]`
 ([ruling](docs/decisions/one-seam-goal.md)). Behaviour may differ by who is asking only at four seams: the edition, the
 door's input, the door's presenter, and the harness's door table; a seam is added, or a place's hook types grow, only
 on the user's word. **The finish line is ZERO calls into a hook from outside its place, and zero flags** (a hook and a
@@ -102,41 +107,47 @@ message like any query; the test runner decides pass or fail, words the failure 
 ([ruling](docs/decisions/print-rule.md)). Tenet 1 made concrete. **Do not re-derive it; do not replace it with a
 mechanism of your own.** (1) **Strip:** the door takes off a print at the END of what is answered or compared;
 (2) **plan as lite plans:** no second program or run, nothing in the planner that knows a door; (3) **typed results
-back to Java:** the edge prints upstream's text from the typed rows and compares nothing; (4) a closed list of string
+back to Java:** the edge prints upstream's text from the typed rows and compares nothing (one exception, S131: rows a
+sort ties are printed in the golden's order); (4) a closed list of string
 functions after the print, and the JSON walk at legend-engine's door, are Java at the edge; (5) a print in the MIDDLE
 of a computation is lite's own text, a register row; (6) the product's SQL never imitates upstream's text. **Never**
-run anything in order to print, or add a printing special case that 1 to 6 do not cover.
+run anything in order to print, make the print a special kind of assert or judgment, or add a printing special case
+that 1 to 6 do not cover. Step 8's follow-ups are one list, `docs/records/edition-homework/step8/BURNDOWN.md`.
 
 **The text rule** `[CONVENTION]` ([ruling](docs/decisions/text-rule.md)). A format the function defines (pad, quote and
-escape, a prefix, a join) the database writes, on every door; one upstream's Java runtime defines (a Float's digits, a
-Decimal's scale) is never imitated in SQL. *Test:* can the format be said without "as Java prints it"? Then SQL.
+escape, a prefix, a join) the database writes, on every door, where it costs a cast or one native function a value (one
+needing a CASE tree per dialect goes to the edge or is refused); one upstream's Java runtime defines (a Float's digits,
+a Decimal's scale) is never imitated in SQL. *Test:* can the format be said without "as Java prints it"? Then SQL.
 
 **The equality rule: strict typing** `[CONVENTION until B3 step 3]` ([ruling](docs/decisions/equality-rule.md)). Two
 values are equal only with the same type and the same value. Different types never compare: where the types are known
-at compile time it is a compile error naming the fix; exact (Integer, Decimal) and approximate (Float) numbers are two
-families. Two tables compare rows IN ORDER. A test's verdict is the product's own answer (`OneEqualityGuardTest`).
+at compile time it is a compile error naming the fix. Numbers are two families: exact (Integer, Decimal) compare by
+value within it (`1 == 1D` is true); exact against approximate (Float) is a compile error, and never equal at run
+time. Two tables compare rows IN ORDER. A test's verdict is the product's own answer (`OneEqualityGuardTest`).
 **There is not one comparison code yet:** do not say there is, and do not add a third; `OneEqualityLedgerTest` only
 shrinks, and every report leads with the ledger.
 
 **The world-map tenet** ([ruling](docs/decisions/world-map-tenet.md); `docs/WORLD_MAP.md`). Pure code is natives (one
 Java SQL lowering rule each), platform semantics (Java designed from the engine's Pure as spec) or programs (input to
-the compiler, never ported to Java). The unroll never computes a value; residue is named, never ported.
+the compiler, never ported to Java). The unroll never computes a value. The platform ships declarations and views over
+its own system tables, no other Pure bodies; residue is named, never ported.
 
 ## The map
 
 **The authoritative spec** is `core/README.md`: folder layout, per-package contracts, open decisions. The layers'
 rationale: `docs/pipeline-architecture.md` and `docs/frontend-architecture.md` (their reasoning governs, not their type
-names). **One tree, three folders** ([ruling](docs/decisions/three-folders.md)); the legacy `engine/` module is
-deleted (2026-08-11; never resurrect it):
+names: take names from here and `core/README.md`). **One tree, three folders**
+([ruling](docs/decisions/three-folders.md)); the legacy `engine/` module is deleted (2026-08-11; never resurrect it):
 - `core/`: the product — compiler, planner, exec, dialects, server, the edge's product half (`com.legend.edge`).
 - `test-runner/`: the test runner, built on the core (`testplan`, `testexecutionplan`, `testexec`, `test`, `probe`,
   `testdoor`).
 - `compatibility/`: runs legend-engine's tests and judges against its text (`com.legend.compat`).
 
 The walls are guarded: no package in two modules; the core reaches no test machinery; no shipped artifact carries the
-test runner or the harness; the core's contract with the test runner only shrinks (`CoreContractLedgerTest`). **The
-core collects no answer for a caller** `[CONVENTION: no guard measures it]`: exec writes every answer to the writer its
-caller hands it.
+test runner or the harness; the core's contract with the test runner only shrinks (`CoreContractLedgerTest`); no row of
+a core guard registers a test-runner or compatibility class or file (such rows go in compatibility's `System<Guard>`
+subclasses). **The core collects no answer for a caller** `[CONVENTION: no guard measures it]`: exec writes every answer
+to the writer its caller hands it.
 
 ## Pipeline — 11 steps, one driver
 
@@ -199,13 +210,16 @@ the end. `[ENFORCED]` means a test fails if you break it; `[CONVENTION]` means n
   types: every expression gets a type, every overload a concrete signature. A type missing downstream is a frontend
   bug — fix the frontend.
 - **2. The Lowerer does no type inference** `[CONVENTION]`. It reads annotated HIR and emits typed MIR. It MUST NOT
-  infer or resolve types, look up the model, dispatch on HIR types (`instanceof CInteger`), parse function names, hold
-  SQL syntax or SQL function names, or import a dialect.
+  infer or resolve types (no model lookups), dispatch on HIR types (`instanceof CInteger` to pick a MIR shape), parse
+  function names to guess types, hold SQL syntax or SQL function names, or import a dialect. It MAY read HIR structure
+  (function names, lambdas, ColSpecs) and type annotations, and dispatch structurally.
 - **3. The dialect owns ALL SQL rendering** `[CONVENTION]`. Type names, keywords, function names and quirks live in
   the dialect (`SqlDialect`, base `AnsiSqlRenderer`, built by `com.legend.database.Databases`), written into ONE
-  `SqlWriter` with each bound parameter at its `?`. Never edit rendered SQL; exec does exactly three things beyond
+  `SqlWriter` with each bound parameter at its `?`; a render method returns the writer, never a string a caller
+  pastes. Never edit rendered SQL; exec does exactly three things beyond
   sending a plan's text (`docs/TENET_CHARTER.md` A3). `[ENFORCED]`: a session's statements take a `PlannedSql`, never
-  a `String`. Render methods are switch expressions with **no `default ->` arm**.
+  a `String`. Render methods are switch expressions with **no `default ->` arm**; a variant a
+  dialect cannot express gets an arm that throws.
 - **3a. The MIR is closed and pure data** `[CONVENTION — dependency half ENFORCED]`. Sealed roots in `com.legend.sql`;
   no MIR method returns SQL, no `String` field encodes a SQL operation, no `FunctionCall(String name, args)`: a new
   native is a new MIR variant and a new render arm. **Stop signs:** a `toSql()` on a MIR record; a
@@ -229,8 +243,8 @@ the end. `[ENFORCED]` means a test fails if you break it; `[CONVENTION]` means n
 - **The rulings**: `docs/decisions/` (one file each, named by a slug; an amendment is a dated "Amended" section).
 - **Data in the plan**: `docs/DATA_IN_THE_PLAN_2026_11_09.md` — data enters a database through a load and only a load.
 - **For people bringing a legend-engine project**: `docs/DIFFERENCES_FROM_LEGEND_ENGINE.md`.
-- **CI**: `docs/records/ci-clean-sheet-2026-12-07/NIGHTLY-SIMPLE.md`. **Bazel in a cloud session**:
-  `docs/CLOUD_SESSIONS.md`.
+- **CI**: `docs/records/ci-clean-sheet-2026-12-07/NIGHTLY-SIMPLE.md` (the clean sheet's plan is `PLAN.md` beside it).
+  **Bazel in a cloud session**: `docs/CLOUD_SESSIONS.md`.
 - **Programs**: their own plans and start pages under `docs/` and `docs/records/`; who works on what is the open pull
   requests and the `claude/...` branches. Which documents stand, which are directions, which are parked or history:
   [the table](docs/decisions/standing-documents.md). Of note: the one-edition plan of record is
@@ -256,7 +270,8 @@ with the user's words: [the ruling](docs/decisions/dev-loop-and-landing-2026-12-
   off when it ends. `run-heavy` (`//gates:nightly_extra`) for a change to core, the planner, a dialect, exec or the
   build; `run-cloud` where a cloud database could answer differently; `run-platforms` (macOS, Windows, Linux arm64)
   rarely. A major change takes `run-heavy` once, on its final commit, without asking. A target on
-  `tools/ci/nightly_known_red.txt` leaves a heavy or cloud job green.
+  `tools/ci/nightly_known_red.txt` leaves a heavy or cloud job green. The by-hand tests no label runs
+  (`//gates:heavy_dispatch`) are run by hand when the change can touch them.
 - **The nightly** runs twice a day, everything afresh on every platform, and fills the cache; PRs never read it. People
   put entries on the known-red list and take them off.
 - **What judges a change** is the tests' answers and the product's SQL size pins, which only go down. SQL text staying
@@ -264,13 +279,15 @@ with the user's words: [the ruling](docs/decisions/dev-loop-and-landing-2026-12-
 
 **How a session works:**
 1. **The narrowest runner first.** Reproduce a failure alone (its target, `--test_filter`, `corpus_one`), never by a
-   full regeneration. No session runs `//gates:local`, the corpus or the stress suites as a round: the draft PR does.
+   full regeneration. No session runs `//gates:local`, the corpus or the stress suites as a round: the draft PR does,
+   except condition 1 of a direct push to `main` (below).
 2. **Probe, don't guess.** Print a shape you have not seen (a typed tree, a plan, a SQL text) once, with a temporary
    debug line never committed, then write the fix.
 3. **Read the whole round before fixing anything:** group every failure of a CI run, fix them together, push once;
    read every regenerated golden diff against what the step predicted.
 4. **Never block on a run:** long runs go in the background; while Bazel builds, do what needs no Bazel.
-5. **An independent audit per step,** by a subagent given the diff and the rules, never the author's conclusion.
+5. **An independent audit per step,** by a subagent given the diff and the rules, never the author's conclusion (high
+   effort; xhigh before a landing), its fixes in the next commit.
 6. **Bring to the user,** at the end of a step, every test whose answer moves and every new difference from
    legend-engine, with its register row.
 
