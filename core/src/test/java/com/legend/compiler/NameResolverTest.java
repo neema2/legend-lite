@@ -1984,4 +1984,231 @@ class NameResolverTest {
         assertSame(cd.properties().get(0).type(),
                 ((ClassDefinition) resolved.elements().get(0)).properties().get(0).type());
     }
+
+    // =================================================================
+    // Every rebuild keeps every component (the NameResolver drops, 2026-12-10): each record built with every
+    // component set, a name in it resolved, and every component but the resolved ones back as it was -- spans
+    // included, which the records' equals leaves out. NameResolverRebuildGuardTest holds the class of fault (every
+    // record the resolver makes, by its canonical constructor); these hold each rebuild's behaviour.
+    // =================================================================
+
+    private static final com.legend.protocol.SourceInfo AT = new com.legend.protocol.SourceInfo("t.pure", 1, 2, 3, 4);
+    private static final com.legend.protocol.SourceInfo AT2 = new com.legend.protocol.SourceInfo("t.pure", 5, 6, 7, 8);
+
+    private static ValueSpecification resolveSpec(ValueSpecification vs) {
+        return NameResolver.resolve(vs, NameResolver.Scope.of(WILDCARD_MODEL, FQNS));
+    }
+
+    private static PackageableElementPtr person() {
+        return new PackageableElementPtr("Person", AT2);
+    }
+
+    /** {@code after} is a rebuild of {@code before}: every component but {@code resolved} equal, spans included. */
+    private static void assertKept(Record before, Record after, String... resolved) {
+        assertNotSame(before, after, "a name resolved: the record is rebuilt");
+        assertEquals(before.getClass(), after.getClass());
+        Set<String> skip = Set.of(resolved);
+        for (java.lang.reflect.RecordComponent rc : before.getClass().getRecordComponents()) {
+            if (skip.contains(rc.getName())) {
+                continue;
+            }
+            try {
+                var accessor = rc.getAccessor();
+                accessor.setAccessible(true);
+                assertEquals(accessor.invoke(before), accessor.invoke(after),
+                        before.getClass().getSimpleName() + "." + rc.getName() + " kept");
+            } catch (ReflectiveOperationException e) {
+                throw new AssertionError(e);
+            }
+        }
+    }
+
+    @Test
+    void aVariableAndItsTypeKeepTheirSpans() {
+        var type = new TypeExpression.NameRef("Person", AT2);
+        var v = new Variable("x", type, ONE, AT);
+        var r = (Variable) resolveSpec(v);
+        assertEquals("model::Person", ((TypeExpression.NameRef) r.type()).name());
+        assertKept(v, r, "type");
+        assertKept(type, (TypeExpression.NameRef) r.type(), "name");
+    }
+
+    @Test
+    void aRelationTypeColumnKeepsItsSpan() {
+        var column = new TypeExpression.Column("c", nameRef("Person"), ONE, AT);
+        var v = new Variable("x", new TypeExpression.RelationType(List.of(column)), ONE, AT2);
+        var r = (TypeExpression.RelationType) ((Variable) resolveSpec(v)).type();
+        assertKept(column, r.columns().get(0), "type");
+    }
+
+    @Test
+    void anElementPointerKeepsItsSpan() {
+        var ptr = person();
+        var r = (PackageableElementPtr) resolveSpec(ptr);
+        assertEquals("model::Person", r.fullPath());
+        assertKept(ptr, r, "fullPath");
+        var unit = new PackageableElementPtr("Person~kg", AT);
+        var ru = (PackageableElementPtr) resolveSpec(unit);
+        assertEquals("model::Person~kg", ru.fullPath());
+        assertKept(unit, ru, "fullPath");
+    }
+
+    /** {@code node} is the wire spelling: the two-argument constructor re-derived it from the spans it had dropped. */
+    @Test
+    void anEnumValueKeepsItsSpansAndItsSpelling() {
+        var ev = new EnumValue("Person", "A", AT, AT2, false);
+        var r = (EnumValue) resolveSpec(ev);
+        assertEquals("model::Person", r.fullPath());
+        assertKept(ev, r, "fullPath");
+    }
+
+    @Test
+    void aPropertyAccessKeepsItsSpanAndItsOwnerClass() {
+        var ap = new AppliedProperty(person(), "name", AT, "model::Person");
+        var r = (AppliedProperty) resolveSpec(ap);
+        assertKept(ap, r, "receiver");
+    }
+
+    /** {@code ^X<T|m>}: the multiplicity arguments were lost whenever the class name resolved. */
+    @Test
+    void aNewInstanceKeepsItsMultiplicityArguments() {
+        var ni = new NewInstance("Person", List.of(nameRef("model::Firm")), List.of("m"), List.of());
+        var r = (NewInstance) resolveSpec(ni);
+        assertEquals("model::Person", r.className());
+        assertKept(ni, r, "className");
+    }
+
+    @Test
+    void aCollectionKeepsItsSpan() {
+        var coll = new PureCollection(List.of(person()), AT);
+        assertKept(coll, (PureCollection) resolveSpec(coll), "values");
+    }
+
+    @Test
+    void aLambdaKeepsItsSpan() {
+        var lf = new LambdaFunction(List.of(), List.of(person()), AT);
+        assertKept(lf, (LambdaFunction) resolveSpec(lf), "body");
+    }
+
+    @Test
+    void aColumnSpecKeepsItsSpanTypeAndAnnotations() {
+        var cs = new ColSpec("c", new LambdaFunction(List.of(), List.of(person()), AT2), null, "a", List.of(),
+                true, AT, nameRef("Integer"), ONE,
+                List.of(new com.legend.protocol.Protocol.PStereotype("doc::Documentation", "s", AT, AT2)),
+                List.of(new com.legend.protocol.Protocol.PTaggedValue(
+                        new com.legend.protocol.Protocol.PTag("doc::Documentation", "t", AT, AT2), "v", false, AT)));
+        var r = (ColSpec) resolveSpec(cs);
+        assertKept(cs, r, "function1");
+        var csa = new ColSpecArray(List.of(cs), AT2);
+        assertKept(csa, (ColSpecArray) resolveSpec(csa), "colSpecs");
+    }
+
+    @Test
+    void typeAnnotationsKeepTheirSpansAndSpelling() {
+        var named = new TypeAnnotation.Named(nameRef("Person"), AT);
+        assertKept(named, (TypeAnnotation.Named) resolveSpec(named), "type");
+        var shape = new TypeAnnotation.RelationShape(List.of(new TypeAnnotation.RelationShape.Column(
+                "c", new TypeAnnotation.Named(nameRef("Person"), AT2), ONE, AT)), "Relation", AT, AT2);
+        var r = (TypeAnnotation.RelationShape) resolveSpec(shape);
+        assertKept(shape, r, "columns");
+        assertKept(shape.columns().get(0), r.columns().get(0), "type");
+    }
+
+    /** A constraint's externalId, owner and span, and its function reference's written node, survive its body
+     *  resolving. */
+    @Test
+    void aConstraintKeepsItsExternalIdOwnerAndSpan() {
+        var ref = new com.legend.protocol.Realization.Ref("Person", person());
+        var c = new ConstraintDefinition("c", ref, new CString("m"), "Warn", "EXT1", "Finance", AT);
+        var cd = new ClassDefinition("model::T", List.of(), List.of(), List.of(), List.of(), List.of(c),
+                List.of(), List.of(), false);
+        var rc = ((ClassDefinition) resolveOne(cd)).constraints().get(0);
+        assertEquals("model::Person", ((com.legend.protocol.Realization.Ref) rc.realization()).functionFqn());
+        assertKept(c, rc, "realization");
+        assertKept(ref, (com.legend.protocol.Realization.Ref) rc.realization(), "functionFqn");
+    }
+
+    @Test
+    void aDerivedPropertyParameterKeepsItsSpan() {
+        var param = new com.legend.protocol.ParameterDefinition("p", nameRef("Person"), ONE, AT);
+        var dp = new DerivedPropertyDefinition("d", List.of(param), List.of(new CInteger(1)),
+                nameRef("Integer"), ONE);
+        var cd = new ClassDefinition("model::T", List.of(), List.of(), List.of(), List.of(dp), List.of(),
+                List.of(), List.of(), false);
+        var rp = ((ClassDefinition) resolveOne(cd)).derivedProperties().get(0).parameters().get(0);
+        assertKept(param, rp, "type");
+    }
+
+    /** A model given as records keeps its spans and its unclaimed sections through resolution. */
+    @Test
+    void aModelKeepsItsUnclaimedSectionsAndSpans() {
+        var cd = simpleClass("model::T", List.of(nameRef("Person")), List.of());
+        var model = new ParsedModel(List.of(cd), WILDCARD_MODEL, null, Map.of(), Map.of(), Map.of(),
+                List.of(new ParsedModel.UnclaimedSection("Odd", 0, 4)),
+                Map.of("model::T", new ParsedModel.Position(3, 1)));
+        var r = NameResolver.resolve(model, FQNS);
+        assertKept(model, r, "elements");
+    }
+
+    @Test
+    void aRelationFunctionMappingKeepsItsPrimaryKey() {
+        var rf = new ClassMapping.RelationFunction("Person", "s", null, true, "Firm", null,
+                List.of(new ClassMapping.RelationFunction.Col("name", "name", false, null, List.of(), null, null)),
+                List.of("name"));
+        var md = new LegacyMappingDefinition("mapping::M", List.of(), List.of(rf), List.of(), List.of());
+        var r = (ClassMapping.RelationFunction) ((LegacyMappingDefinition) resolveOne(md)).classMappings().get(0);
+        assertEquals("model::Firm", r.funcRef());
+        assertKept(rf, r, "className", "funcRef");
+    }
+
+    @Test
+    void anEmbeddedMappingKeepsItsPrimaryKey() {
+        var emb = new PropertyMapping.Embedded("addr",
+                List.of(new PropertyMapping.Column("street", "DB", "T", "street_col")),
+                List.of(new RelationalOperation.ColumnRef("store::DB", "T", "id")));
+        var r = (PropertyMapping.Embedded) firstPm(
+                (LegacyMappingDefinition) resolveOne(mapping(emb, "model::Person"), WILDCARD_STORE, FQNS));
+        assertKept(emb, r, "propertyMappings");
+    }
+
+    // =================================================================
+    // A class's own type variables (the NameResolver drops, item 7)
+    // =================================================================
+
+    private static ClassDefinition withTypeVariable(String fqn, TypeExpression type,
+            List<DerivedPropertyDefinition> derived) {
+        return new ClassDefinition(fqn, List.of(),
+                List.of(new com.legend.protocol.ParameterDefinition("k", type, ONE, AT)),
+                List.of(), List.of(), derived, List.of(), List.of(), List.of(), false, List.of());
+    }
+
+    /** {@code Class X(k: Person[1])}: the variable's type resolves, its name, multiplicity and span kept. */
+    @Test
+    void aClassResolvesItsOwnTypeVariables() {
+        var cd = withTypeVariable("model::X", nameRef("Person"), List.of());
+        var r = (ClassDefinition) resolveOne(cd);
+        assertEquals(List.of(new com.legend.protocol.ParameterDefinition("k", nameRef("model::Person"), ONE)),
+                r.typeVariables());
+        assertKept(cd.typeVariables().get(0), r.typeVariables().get(0), "type");
+    }
+
+    @Test
+    void aClassWhoseTypeVariablesAreWrittenInFullIsReturnedAsIs() {
+        var cd = withTypeVariable("model::X", nameRef("model::Person"), List.of());
+        assertSame(cd, resolveOne(cd));
+    }
+
+    /** End to end, built as the platform grammar parses {@code Class my::X(k: Kind[1]) { isA() { $k ==
+     *  my::Kind.A }: Boolean[1]; }} under {@code import my::*}: the body compiles. Before, the variable's type
+     *  stayed bare and the body was refused "unknown type 'Kind' in @Kind", where legend-pure compiles it. */
+    @Test
+    void aBodyOverATypeVariableOfAnImportedEnumerationCompiles() {
+        var body = new AppliedFunction("equal", List.of(new Variable("k", null, null),
+                new EnumValue("my::Kind", "A")));
+        var isA = new DerivedPropertyDefinition("isA", List.of(), List.of(body), nameRef("Boolean"), ONE);
+        var model = new ParsedModel(List.of(new EnumDefinition("my::Kind", List.of("A", "B")),
+                withTypeVariable("my::X", nameRef("Kind"), List.of(isA))),
+                new ImportScope.Builder().add("my::*").build());
+        assertEquals(Map.of(), com.legend.Compiler.compileAllBodies(com.legend.Compiler.buildModel(model)));
+    }
 }
