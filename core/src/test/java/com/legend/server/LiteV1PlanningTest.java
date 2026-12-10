@@ -323,7 +323,8 @@ class LiteV1PlanningTest {
         assertNotEquals(200, failed.status(), failed.json());
         assertTrue(failed.json().contains("its answer is cut short"), failed.json());
         // the same kept database from another thread (its lock is reentrant: this thread would take it again even if
-        // it were still held): were it held, that request would wait for it, and this test's wait would run out
+        // it were still held): were it held, that request would wait for it, and this test's wait would run out (its
+        // worker then stays parked on the lock, past the test: the test fails all the same)
         java.util.concurrent.ExecutorService other = java.util.concurrent.Executors.newSingleThreadExecutor();
         try {
             LiteV1Api.Answer next = other.submit(() -> run("query/run", request("model", PARTY, "query",

@@ -50,12 +50,13 @@ final class WriteStall {
     static final Duration DEFAULT = Duration.ofSeconds(20);
 
     /**
-     * Every limit is shorter than this: the requests queued behind a stalled client wait for its kept database until
-     * it is cut, so the limit bounds their wait. A limit of this or more is refused by name, as is one too large to
-     * count in nanoseconds (the owner's review of P0's pull request, 2026-12-09, item 3: "refuse values of 30 s or
-     * more"; until then nothing held it, and a huge value overflowed). The 30 s a request once waited for a kept
-     * database before it was refused (decision 9) is gone (the owner, 2026-12-10, revisiting decision 9): a queued
-     * request waits, as before P0, and this limit is what frees the database it waits for.
+     * Every limit is shorter than this. The limit bounds how long one stalled client holds its kept database: the
+     * limit, a tick (a tenth of it) and the run's unwind, about 22 s at the default; the requests queued behind it wait
+     * that long, each stalled client ahead of them in turn. A limit of this or more is refused by name, as is one too
+     * large to count in nanoseconds (the owner's review of P0's pull request, 2026-12-09, item 3: "refuse values of
+     * 30 s or more"; until then nothing held it, and a huge value overflowed). That ruling's reason, the 30 s a request
+     * waited for a kept database before it was refused (decision 9), is gone (the owner, 2026-12-10, revisiting
+     * decision 9); the number stays item 3's (the contributor's choice, 2026-12-10, awaiting the owner's ruling).
      */
     static final Duration CEILING = Duration.ofSeconds(30);
 
@@ -104,8 +105,8 @@ final class WriteStall {
 
     private static IllegalArgumentException outOfRange(String given) {
         return new IllegalArgumentException("--write-stall must be more than 0 and less than " + CEILING.getSeconds()
-                + " seconds (the requests queued behind a stalled client wait for its database until it is cut), not "
-                + given);
+                + " seconds (a stalled client holds its database for about that long, and the requests queued behind"
+                + " it wait as long), not " + given);
     }
 
     /** The tick started: every tenth of the limit (10 ms at least), each write in progress checked. */

@@ -67,7 +67,8 @@ public class LegendHttpServer {
             Thread.ofPlatform().name("legend-http-", 0).daemon(true).factory());
 
     /** How long a handler {@link #stop} waits for, once interrupted: one inside a native driver's call may not hear the
-     *  interrupt (the owner's review of the pull request, 2026-12-07: it kept its database after stop returned). */
+     *  interrupt (the owner's review of the pull request, 2026-12-07: it kept its database after stop returned), nor
+     *  may one waiting for a kept database or the system catalog's turn (an uninterruptible wait). */
     private static final long STOP_WAIT_SECONDS = 10;
 
     /** A streamed answer whose client stops reading is cut ({@link WriteStall}: decision 10, accepted by the owner
@@ -746,8 +747,8 @@ public class LegendHttpServer {
                                   query and its runtime's name, as written (a secret written into a model's text is
                                   in the file: a file the server makes is its owner's alone); none by default
               --write-stall SECONDS  cut a streamed answer whose client has accepted no bytes for SECONDS, so its run
-                                  lets its database go (20 by default; more than 0 and less than 30: the requests
-                                  queued behind a stalled client wait for its database until it is cut)
+                                  lets its database go (20 by default; more than 0 and less than 30; a stalled
+                                  client holds its database for about that long, and the requests behind it wait)
             Environment: LEGEND_LITE_BIND (the listen address, loopback by default), LEGEND_LITE_ALLOWED_ORIGINS (the
             pages beside loopback that may call it), LEGEND_LITE_SOURCE_DIRS (as
             --sources).""";
@@ -793,7 +794,8 @@ public class LegendHttpServer {
     }
 
     /** Stopped: its connections closed, its handlers interrupted and waited for, {@link #STOP_WAIT_SECONDS} at most (a
-     *  handler inside a native driver's call may not hear the interrupt; it then runs on, holding its database). */
+     *  handler inside a native driver's call may not hear the interrupt, and one waiting for a kept database or the
+     *  system catalog's turn does not; it then runs on, holding or still waiting for its database). */
     public void stop() {
         server.stop(0);
         stall.stop();

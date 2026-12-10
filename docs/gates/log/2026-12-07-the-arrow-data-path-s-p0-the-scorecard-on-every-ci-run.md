@@ -90,7 +90,9 @@ same review, and the owner revisited decision 9 the same day, dropping its 30 s 
   1. Main merged (6462a4c4a7). Since #168 the shard guard reads every platform's map: the perf lane's two tests
      placed by hand in `shards-macos.json`, `shards-windows.json` and `shards-linux-arm.json` beside
      `//core:arrow_writer_test`. Merged again at 699b3993e2 (main's "Bazel judges", #188, repacked the nightly's map):
-     the timing test placed by hand once more beside `//core:seam_benchmark`; nothing else conflicted.
+     the timing test placed by hand once more beside `//core:seam_benchmark`; nothing else conflicted. Merged a third
+     time at 8348b1f92b (#199 to #201: Bazel 9.3.3, the known reds emptied, the nightly's map repacked again): the same
+     placement, by hand; nothing else conflicted.
   2. The scorecard split: "Gate PRs on the measures that repeat; move the timing measures to the nightly" ("first byte
      measured up to 11% against its 12% gate on Linux, so as a PR gate it would turn unrelated PRs red"). Every PR's
      card (`//core:arrow_scorecard_test`, lane perf): the two allocation rows and `arrow.same_answer`, with the planted
@@ -109,15 +111,18 @@ same review, and the owner revisited decision 9 the same day, dropping its 30 s 
      runner, which may be a larger runner than the standard one its pins were taken on.
   3. `--write-stall` refused by name at 30 s or more, at 0 or less, and for a number too large to be a long (which
      overflowed `Duration.toNanos()` before): "The limit must stay under the 30 s a request waits for an in-memory
-     database". The ceiling is `WriteStall.CEILING`; since the 30 s wait is gone (below), it bounds how long the
-     requests queued behind a stalled client wait.
+     database". The ceiling is `WriteStall.CEILING`; since the 30 s wait is gone (below), it bounds how long one
+     stalled client holds its database (the limit, a tick, the unwind).
   4. The plan's top note, section 5 and P0 as built, this entry and the code comments that said "proposed" record the
      rulings above, each in the owner's words.
 - **Decision 9 revisited (the owner, 2026-12-10): the 30 s wait dropped.** `exec.Sessions` and `exec.SystemDatabase`
   are main's again: a request that finds a kept database or the system catalog's turn held waits for it, as before
   P0; `KeptSessionWaitTest` is deleted, and `Sessions.LOCK_WAIT_SECONDS` with it. The write deadline (decision 10)
-  frees a stalled client's database about 22 s after it stopped, within the 30 s, so the wait refused only requests
-  queued behind work that was slow but moving (a long download that reads, the catalog's first build, a load on a
-  held database: the owner's review, 2026-12-07). Left to #171: a client that reads slowly holds a kept database for
-  its whole download, and the requests queued behind it wait as long, each on a pool thread; one connection per read
-  (DuckDB's `duplicate()`, H2's named database) lifts it.
+  frees a stalled client's database about 22 s after it stopped at the default (the option the owner chose: "The
+  20 s --write-stall cut alone frees a stalled client's database"); the wait also refused requests queued behind work
+  that was slow but moving ("a legitimately slow query or data load on a held database", the owner's review,
+  2026-12-07, item 2). What it bounded returns, left to #171: a client that reads slowly holds a kept database for its
+  whole download, the requests queued behind it hold pool threads as long, and once they fill the pool every route
+  waits, `/health` included (the same review, item 1); one connection per read lifts it. `--write-stall` keeps its
+  bound, more than 0 and less than 30: its reason in item 3, the 30 s wait, is gone, and the number stays 30 (the
+  contributor's choice, 2026-12-10, awaiting the owner's ruling).

@@ -300,30 +300,35 @@ in `docs/gates/log/2026-12-07-the-arrow-data-path-s-p0-the-scorecard-on-every-ci
      Databases opened per request (a file, a server) take no such lock.
   2. A request that finds a kept database held waits for it, as before P0. Decision 9's 30 s wait, which refused it by
      name as `internal` (built 2026-12-07; accepted by the owner 2026-12-09 as a stopgap), was dropped by the owner on
-     2026-12-10: the write deadline (item 3) already frees a stalled client's database within the wait, so the wait
-     refused only requests queued behind work that was slow but moving (a long download that reads, the system
-     catalog's first build, a load on a held database). What remains is #171's: a client that reads slowly holds a
-     kept database for its whole download, and every request queued behind it holds a pool thread as long; a
-     connection per read lifts it. The handle store's wait for a database being opened (`HandleStore`) is unbounded,
-     as before; an opening is bounded by its connection's own timeouts.
+     2026-12-10, revisiting the design: of the options put, "Drop the 30 s wait", whose case was that the write deadline
+     (item 3) alone frees a stalled client's database, about 22 s after it stopped at the default. The wait also refused
+     requests queued behind work that was slow but moving: "a legitimately slow query or data load on a held database"
+     (the owner's review, 2026-12-07, item 2), and, the contributor adds, the system catalog's first build and a long
+     download that still reads. What it bounded returns: a client that reads slowly holds a kept database for its whole
+     download, every request queued behind it holds a pool thread as long, and once those fill the pool (at least 8
+     threads, its queue unbounded) every route waits, `/health` included (the owner's review, 2026-12-07, item 1), now
+     for as long as that download, where the wait ended it at 30 s. #171's connection per read lifts it. The handle
+     store's wait for a database being opened (`HandleStore`) is unbounded, as before; an opening is bounded by its
+     connection's own timeouts.
   3. The JDK server has no response timeout by default (`sun.net.httpserver.ServerConfig`, `DEFAULT_MAX_RSP_TIME = -1`,
      "forever"; the property `sun.net.httpserver.maxRspTime` caps a whole response, a long download's too), so a client
      that stops reading held its thread, and with item 1 its database. Bounded since decision 10 (found by the owner's
      review of the pull request; accepted by the owner 2026-12-09: "Every design needs a write deadline; only its
      mechanism may change."): a streamed answer's write that makes no progress for `--write-stall SECONDS` (20 by
      default; more than 0 and less than 30, refused by name otherwise since 2026-12-10, the owner's review's item 3: it
-     bounds how long the requests queued behind a stalled client wait) is cut (`server.WriteStall`: the writing thread
-     interrupted inside that write, which closes the connection; the run unwinds and lets its database go, about 22 s
-     after its client stopped at the default; no terminal chunk). Writes are timed in 64 KiB pieces, so a client that
-     reads at least one piece per limit (about 3 KB/s at 20 s) is not cut. A spike on JDK 25's server measured it first:
-     the blocked write ended 8 ms after the interrupt, and the pool thread served the next request (`WriteStallTest`
-     holds both; `LiteV1PlanningTest.aFailedStreamLetsItsKeptDatabaseGo` holds a real kept database let go when its
-     answer's write fails). Not covered: a client that reads slowly, but reads, holds a kept database for its whole
-     download; a whole answer sent in one piece (written after its run let its database go: a thread held, no database),
-     a request body read from its client, and enough clients stalled at once to hold the pool's threads, each for up to
-     the limit. `stop()` now waits for its handlers, 10 s at most (the review's minor finding). The owner on the thread
-     pool, 2026-12-09: "accepted. A bounded queue that answers 'busy, retry later', per-database limits and a separate
-     pool for control routes are wanted, together, in the follow-up (#171), not in this PR."
+     bounds how long one stalled client holds its database; the number stays item 3's, its reason, decision 9's wait,
+     gone: the contributor's choice, 2026-12-10, awaiting the owner's ruling) is cut (`server.WriteStall`: the writing
+     thread interrupted inside that write, which closes the connection; the run unwinds and lets its database go, about
+     22 s after its client stopped at the default; no terminal chunk). Writes are timed in 64 KiB pieces, so a client
+     that reads at least one piece per limit (about 3 KB/s at 20 s) is not cut. A spike on JDK 25's server measured it
+     first: the blocked write ended 8 ms after the interrupt, and the pool thread served the next request
+     (`WriteStallTest` holds both; `LiteV1PlanningTest.aFailedStreamLetsItsKeptDatabaseGo` holds a real kept database
+     let go when its answer's write fails). Not covered: a client that reads slowly, but reads, holds a kept database
+     for its whole download; a whole answer sent in one piece (written after its run let its database go: a thread held,
+     no database), a request body read from its client, and enough clients stalled at once to hold the pool's threads,
+     each for up to the limit. `stop()` now waits for its handlers, 10 s at most (the review's minor finding). The owner
+     on the thread pool, 2026-12-09: "accepted. A bounded queue that answers 'busy, retry later', per-database limits
+     and a separate pool for control routes are wanted, together, in the follow-up (#171), not in this PR."
   4. The answers still held whole (every JSON answer, `query/run`'s and pure/v1's) now run up to the pool's size at
      once, where the one thread held one at a time: peak memory is a held answer times the pool. Until JSON streams, a
      bound on concurrent held answers would cap it. JSON streams next, by the owner's direction "One streaming mode"
@@ -424,8 +429,8 @@ are open.
 | 6 | The Arrow type of a Snowflake Integer column (`NUMBER(38,0)`) | Measured in S6, then put with the two answers | P4 |
 | 7 | legend-engine's `ARROW_IPC` frame header drops its content size (upstream's frame has none) | **ACCEPTED by the owner 2026-12-09:** "Decision 7 (the `ARROW_IPC` zstd frame states no content size): accepted. A streamed frame can't know its size up front, and legend-engine's own frames carry none." (Proposed by the contributor 2026-12-07, "Yes, drop the size".) The IPC inside is unchanged, and the header then matches upstream's shape. As built it covers the hosts' Arrow answer too (`HostAnswers.arrowAnswer` through `ZstdFrame.of`); pyarrow reads the new frame (`//core:arrow_writer_test`'s judge), the browser's fzstd is not tested on it | P0 item 5 |
 | 8 | `LiteV1Api.Response`, the type a streamed route writes to: the server's response and the held answer implement it, so it varies by host, not by audience (by AGENTS.md's letter, an abstract class whose implementation differs could read as a hook; the guard counts only types the edge implements); and `ZstdFrame#writer` pinned in `EdgeOnlyMembersTest.READ_API` beside `ZstdFrame#of`'s ruling | **ACCEPTED by the owner 2026-12-09:** "Decision 8 (`LiteV1Api.Response` is the host's transport, not a hook; `ZstdFrame#writer` in `EdgeOnlyMembersTest.READ_API`): accepted, as long as its implementations differ only by transport. One chosen per door would be a hook." (Proposed by the contributor 2026-12-07, "Accept both".) `Response` is the host's transport, not a hook; `ZstdFrame#writer` a product API the edge reads | landing P0 |
-| 9 | A kept (in-memory) database's lock held while its answer streams; no lock-wait or response timeouts; held JSON answers now concurrent (P0 as built, open items 1-4) | **ACCEPTED by the owner 2026-12-09:** "Decision 9 (a request that waits 30 s for an in-memory database or the catalog is refused as `internal`): accepted as a stopgap. It goes once each read has its own connection and lite's API has a 'busy, retry later' status (#171)." (Proposed by the contributor 2026-12-07, "Lock-wait timeout".) A request that could not take a kept database, or the system catalog's turn, within 30 s was refused by name, so the requests queued behind a stalled client freed their threads; no response timeout (the JDK's caps the whole response, which would cut a long download). **REVISITED by the owner 2026-12-10: the 30 s wait dropped.** A request waits for a kept database as before P0; the write deadline (decision 10) frees a stalled client's database about 22 s after it stopped, within the wait, so the wait refused only requests queued behind slow but moving work. The cause, one connection per kept database, goes with #171's connection per read | landing P0 |
-| 10 | How long a streamed answer's client may accept no bytes before the answer is cut (the owner's review of the pull request, 2026-12-07: "a client that stops reading holds that project's database indefinitely") | **ACCEPTED by the owner 2026-12-09:** "Decision 10 (a client that accepts no bytes for 20 s is cut; `--write-stall`): accepted. Every design needs a write deadline; only its mechanism may change." (Proposed by the contributor 2026-12-07, "the recommended options of 20 sec, but make it parameterized".) 20 s by default, the server's `--write-stall SECONDS`; the requests queued behind a stalled client take its database once it is cut (`server.WriteStall`, `WriteStallTest`). Since 2026-12-10 (the owner's review, item 3: "refuse values of 30 s or more") a value of 30 s or more, or not more than 0, is refused by name: the limit bounds how long the requests queued behind a stalled client wait | landing P0 |
+| 9 | A kept (in-memory) database's lock held while its answer streams; no lock-wait or response timeouts; held JSON answers now concurrent (P0 as built, open items 1-4) | **ACCEPTED by the owner 2026-12-09:** "Decision 9 (a request that waits 30 s for an in-memory database or the catalog is refused as `internal`): accepted as a stopgap. It goes once each read has its own connection and lite's API has a 'busy, retry later' status (#171)." (Proposed by the contributor 2026-12-07, "Lock-wait timeout".) A request that could not take a kept database, or the system catalog's turn, within 30 s was refused by name, so the requests queued behind a stalled client freed their threads; no response timeout (the JDK's caps the whole response, which would cut a long download). **REVISITED by the owner 2026-12-10: the 30 s wait dropped.** Of the options put, the owner chose "Drop the 30 s wait": "requests wait for an in-memory database as they did before P0. The 20 s --write-stall cut alone frees a stalled client's database (about 22 s)". The wait had also refused requests queued behind slow but moving work ("a legitimately slow query or data load on a held database", the owner's review of 2026-12-07, item 2). What it bounded returns: a slow reader's download holds a kept database, and the requests queued behind it hold pool threads, as long as it lasts; a full pool stalls every route, `/health` included. The cause, one connection per kept database, goes with #171's connection per read | landing P0 |
+| 10 | How long a streamed answer's client may accept no bytes before the answer is cut (the owner's review of the pull request, 2026-12-07: "a client that stops reading holds that project's database indefinitely") | **ACCEPTED by the owner 2026-12-09:** "Decision 10 (a client that accepts no bytes for 20 s is cut; `--write-stall`): accepted. Every design needs a write deadline; only its mechanism may change." (Proposed by the contributor 2026-12-07, "the recommended options of 20 sec, but make it parameterized".) 20 s by default, the server's `--write-stall SECONDS`; the requests queued behind a stalled client take its database once it is cut (`server.WriteStall`, `WriteStallTest`). Since 2026-12-10 (the owner's review, item 3: "refuse values of 30 s or more") a value of 30 s or more, or not more than 0, is refused by name. The limit bounds how long one stalled client holds its database (the limit, a tick, the unwind: about 22 s at the default). Since decision 9's wait is gone (row 9), item 3's reason for 30 is too; the option the owner chose keeps "a plain upper bound, so a huge value is still refused", and the number stays 30 (the contributor's choice, 2026-12-10, awaiting the owner's ruling) | landing P0 |
 
 ## 6. Guard edits this plan expects (each a dated row; who may move it)
 
