@@ -161,9 +161,14 @@ What has changed in the mechanics this ruling describes (the plan "CI where Baze
 - **The nightly retries a failing test once**, as PRs do (`--flaky_test_attempts=2`), and the night's report lists
   every flaky test with how many of the last 10 nights it flaked. The user, 2026-12-10: "Can do retry but Just always
   report on flaky tests".
-- **The merge flow** (`merge-flow-2026-12-10.md`; the user, 2026-12-10: "mostly take me out of the merge flow"): "a
-  change lands through a pull request merged on the user's word" and "Marking it ready for review, and merging, stay
-  the user's word" become an agent's, once CI is green through the merge queue, an independent audit at the PR's tier
-  passed for the exact commit, and its design is signed off or confirmed unneeded; escalations stay the user's. Revert
-  on red becomes: roll forward if the fix is simple, else revert. The audit's effort follows the PR's tier, in place of
-  "high effort; xhigh before a landing".
+
+## Amended (2026-12-10): the merge flow
+
+`merge-flow-2026-12-10.md` (the user, 2026-12-10: "mostly take me out of the merge flow"). "A change lands through a
+pull request, merged on the user's word" and "Marking it ready for review, and merging, stay the user's word" become
+an agent's, once CI is green through the merge queue, an independent audit at the PR's tier passed for the exact
+commit, its design is signed off or confirmed unneeded, and no escalation is open (its section 2). "The owner merges it
+by bypass", for a documentation-only PR, becomes section 2's interim rule (until the user's switches, the agent checks
+the conditions by hand, and a PR the gate skips needs no `gates green`), then section 4's `gate.yml` change (`gates
+green` reports on every PR). Revert on red becomes: roll forward if the fix is simple, else a revert PR (section 5).
+The audit's effort follows the PR's tier, in place of "high effort; xhigh before a landing" (section 3).

@@ -4,7 +4,8 @@ The merge flow (`docs/decisions/merge-flow-2026-12-10.md`, section 1): work that
 changes what the product means, adds a difference from upstream, changes CI or landing policy, or changes a ruling
 starts from a design the user has signed off. This folder holds them, one file each, named `<date>-<slug>.md`.
 
-A design is one page. It is not a plan of record and not a progress log: those live in `docs/records/`.
+A design is one page. It is not a plan of record and not a progress log: those live in `docs/records/`. A ruling
+(`docs/decisions/`) is its own design: it carries the same "Signed off" line and lands on the user's word.
 
 ```markdown
 # <What it does, in one line> (<date>)
@@ -28,7 +29,7 @@ The scope's edges, and the obvious extensions left out on purpose.
 Which runs and tests will show it works, before any audit reads it.
 
 ## Tier and landing
-Its tier (`tools/ci/tiers.py`), the PRs it lands in, and what each needs (`run-heavy`, a trial night, ...).
+Its tier (the merge flow's section 3), the PRs it lands in, and what each needs (`run-heavy`, a trial night, ...).
 ```
 
 A PR implementing a design names it (`Design: docs/designs/<file>.md`); the auditor checks the PR against it, and

@@ -48,3 +48,13 @@ small change the user asked to land; PRs run Linux, and macOS, Windows and Linux
 lands" is amended by the user, 2026-12-10: "No PR CI stays fast on Linux, the 2 nightly CI check other platforms": a
 landing of more than one change goes through a PR whose CI is Linux, and the nightly checks the other platforms. The
 build rebuild program has ended, and its landing without PRs is history.
+
+## Amended (2026-12-10): the merge flow
+
+`merge-flow-2026-12-10.md`. The "Since" section's "a change lands through a pull request merged on the user's word"
+becomes: merged by an agent once the merge flow's four conditions hold (its section 2). "The owner merges it by
+bypass", for a documentation-only PR, becomes the merge flow's interim rule, then its `gate.yml` change (section 4).
+The direct push to `main` stays the user's, under this ruling's conditions; once the user removes the admin bypass
+(section 4), it means turning the bypass on for that push and off after. "A revert, a reset or a force push of `main`
+is likewise the user's call" stands, but for one case: the agent whose merge turned `main` red reverts it by a revert
+PR (section 5).
