@@ -368,7 +368,7 @@ public class ManifestWorldCensusTest {
             // 28 -> 27 walls, 16,347 -> 16,358 bodies typed (2026-12-10, heavy failures A3): that 28th wall was lite's
             // defect, NameResolver dropping a primitive extension's type variables when it rebuilt one whose base
             // resolves (since 3e7e1d1d2 checked the values, 2026-11-05); it keeps and resolves them now, and cast.pure
-            // loads. The pin did not move.
+            // loads; failing bodies 928, unchanged. The pin did not move.
             org.junit.jupiter.api.Assertions.assertTrue(loadWalls.size() <= 27,
                     "manifest-world load walls grew: " + loadWalls.size() + " > 27");
             org.junit.jupiter.api.Assertions.assertTrue(failures.size() <= 928,
