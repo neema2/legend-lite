@@ -212,8 +212,8 @@ components and constructs the same record type by a convenience constructor (the
   across a substituted include, answered before and is refused now (above). No repository or pinned upstream input
   reaches it. It goes to the user before landing.
 - Four `@KnownDefect` tests (W1.2) become ordinary passing tests. Their gate log (2026-09-29) said `ColSpec`'s
-  non-position fields "need an owner ruling". They are kept here by `withChildren`'s own contract ("every field that is
-  not a child survives", `WithChildrenFieldPreservationTest`), and that is brought to the user.
+  non-position fields "need an owner ruling". **Ruled 2026-12-10, the user: "Keep them"**: a `ColSpec`'s stereotypes
+  and tagged values are kept through `withChildren` and `SourceSubst`. The ruling is recorded in the gate log's row too.
 - A module of several files now reports each file's unclaimed sections; nothing reads them after parsing.
 - Nodes that `SourceSubst` and `withChildren` rebuild keep their spans. Inlined bodies still lose them in
   `AlphaRename`, a follow-up. So error wording that prints a record's `toString` may show spans where it printed

@@ -12,7 +12,7 @@ The tests were drafted by three read-only agents from the code and run here.
 | W2.2 | an overload in a second `###Pure` section resolves with the first section's imports (`ElementParser.java:325` putIfAbsent by FQN) | `a::whichOne`, expected `b::whichOne` |
 | W1.2 | an error column after a non-BMP character counts code points; the same token's span counts UTF-16 units | column 7, span 8 |
 | W1.2 | `%2024-02-30T10:00+0500` in the engine dialect escapes the parser as a raw `DateTimeException` (`PureDateLiteral.shift`) | `Invalid date 'FEBRUARY 30'` |
-| W1.2 | `withChildren` drops `AppliedProperty`/`LambdaFunction`/`ColSpecArray` positions, `ColSpec` stereotypes and tagged values, `GraphFetchLiteral` subtype trees (five pins; the non-position fields need an owner ruling) | `null`, `[]` |
+| W1.2 | `withChildren` drops `AppliedProperty`/`LambdaFunction`/`ColSpecArray` positions, `ColSpec` stereotypes and tagged values, `GraphFetchLiteral` subtype trees (five pins; the non-position fields need an owner ruling -- ruled 2026-12-10, the user: "Keep them"; kept through `withChildren` and `SourceSubst` by the NameResolver drops' part 2, #195) | `null`, `[]` |
 | W2.3a | a Pure class mapping without `~src` whose class name resolves through an import | `NullPointerException("resolver passthrough")` |
 | W2.5 | the lowerer's flat let map shadows a same-named lambda parameter | `let x = 10; [1,2,3]->map(x\|$x+1)` gives `[11,11,11]`; the filter twin `[1,2,3]` |
 | W4.2 | a static match arm substitutes its input under a same-named inner binder (no capture set outside call frames) | `[60,60,60]` for `[32,34,36]` |
