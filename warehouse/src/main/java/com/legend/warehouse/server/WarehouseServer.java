@@ -717,8 +717,9 @@ public final class WarehouseServer implements AutoCloseable {
      * signed with the key in FILE (made, owner-only, when absent), so a restart does not sign everyone out.
      * {@code --data DIR} is where the data lives; without it, a fresh temporary directory, removed when the server
      * stops, and said when it starts. {@code --import DIR} is the one directory the catalogs may read files from (an
-     * owner's load), in place of {@code <data>/import}: an existing directory, not a symbolic link, not the root, that
-     * neither is nor holds the data directory or the token key file; without it, {@code <data>/import}. {@code --duckdb-library FILE} is DuckDB's library: beside a native executable by
+     * owner's load), in place of {@code <data>/import}: an existing directory, not a symbolic link or a junction, not
+     * the root, that neither is nor holds the data directory or the token key file; without it, {@code <data>/import},
+     * which must not hold the token key file either. {@code --duckdb-library FILE} is DuckDB's library: beside a native executable by
      * default; on the JVM it must be given.
      *
      * <p>An attached catalog is named by its kind's option, or by its URL alone ({@link Attachment}): {@code --postgres
@@ -974,10 +975,11 @@ public final class WarehouseServer implements AutoCloseable {
             if (importDir != null) {
                 Catalogs.notHolding(importDir, tokenKeyFile, "the token key file");
             } else if (data != null) {
-                Path defaultImport = data.toAbsolutePath().normalize().resolve("import");
-                Catalogs.notInside("<data>/import " + defaultImport, defaultImport,
-                        java.nio.file.Files.isDirectory(defaultImport) ? defaultImport.toRealPath() : null,
-                        tokenKeyFile, "the token key file");
+                // the folder as given, never normalized as text first: its ".." after a link is the file system's
+                // to resolve (the landing audit's re-audit, 1)
+                Path defaultImport = data.toAbsolutePath().resolve("import");
+                Catalogs.notInside("<data>/import " + defaultImport, defaultImport, null, tokenKeyFile,
+                        "the token key file");
             }
         }
         // no --data: a fresh directory, removed when the server stops (start registers that)

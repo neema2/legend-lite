@@ -86,7 +86,7 @@ public final class Catalogs implements AutoCloseable {
      * </ul>
      * The default, {@code <data>/import}, is inside the data directory, never around it.
      */
-    static Path fenced(Path importDir, Path dataDir) throws IOException {
+    static Path fenced(Path importDir, Path dataDir) {
         Path given = folder(importDir);
         notHolding(importDir, dataDir, "the data directory");
         return given;
@@ -99,17 +99,25 @@ public final class Catalogs implements AutoCloseable {
         if (Files.isRegularFile(given, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
             throw new IllegalArgumentException("--import " + importDir + " is a file, not a directory");
         }
-        if (!Files.isSymbolicLink(given) && !Files.isDirectory(given, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+        String linked = "--import " + importDir + " is a symbolic link (or a junction): name the folder itself, never a"
+                + " link the fence would follow wherever it is pointed";
+        if (Files.isSymbolicLink(given)) {
+            throw new IllegalArgumentException(linked);   // a dangling one too: said as the link it is
+        }
+        if (!Files.isDirectory(given, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
             throw new IllegalArgumentException("--import " + importDir + ": no such directory");
         }
-        Path real = realPath(importDir, given);
-        // a link named as the folder itself -- a symbolic link, or a Windows junction, which isSymbolicLink does not
-        // see (the landing audit's S3): its real path is not its real parent's entry of its name
+        String who = "--import " + importDir;
+        Path real = resolved(who, given);
+        // a Windows junction, which isSymbolicLink does not see (the landing audit's S3): its real path leaves its real
+        // parent. The name is compared ignoring letter case and Unicode form, which a case-insensitive file system
+        // (macOS's APFS, Windows) may store otherwise than it was typed: such a folder is the folder itself (the
+        // re-audit's 2)
         Path parent = given.getParent();
-        if (Files.isSymbolicLink(given) || parent != null
-                && !real.equals(realPath(importDir, parent).resolve(String.valueOf(given.getFileName())))) {
-            throw new IllegalArgumentException("--import " + importDir + " is a symbolic link (or a junction): name the"
-                    + " folder itself, never a link the fence would follow wherever it is pointed");
+        Path name = java.util.Objects.requireNonNull(given.getFileName(), "a folder that is not the root has a name");
+        if (parent != null && !(java.util.Objects.equals(real.getParent(), resolved(who, parent))
+                && sameName(real.getFileName(), name))) {
+            throw new IllegalArgumentException(linked);
         }
         if (real.getParent() == null) {
             throw new IllegalArgumentException("--import " + importDir + ": the file system's root fences nothing");
@@ -117,15 +125,10 @@ public final class Catalogs implements AutoCloseable {
         return given;
     }
 
-    /** {@code p}'s real path, or a refusal by name where the file system cannot resolve it (a loop, a part it cannot
-     *  read: the landing audit's N4), never an I/O failure's stack trace. */
-    private static Path realPath(Path importDir, Path p) {
-        try {
-            return p.toRealPath();
-        } catch (IOException e) {
-            throw new IllegalArgumentException("--import " + importDir + ": " + p + " cannot be resolved ("
-                    + e.getMessage() + ")", e);
-        }
+    /** Whether two file names are one, ignoring letter case and Unicode normalization (NFC). */
+    private static boolean sameName(@Nullable Path a, Path b) {
+        return a != null && java.text.Normalizer.normalize(a.toString(), java.text.Normalizer.Form.NFC)
+                .equalsIgnoreCase(java.text.Normalizer.normalize(b.toString(), java.text.Normalizer.Form.NFC));
     }
 
     /**
@@ -140,17 +143,21 @@ public final class Catalogs implements AutoCloseable {
      */
     static void notHolding(Path importDir, Path held, String what) {
         Path given = folder(importDir);
-        notInside("--import " + importDir, given, realPath(importDir, given), held, what);
+        notInside("--import " + importDir, given, resolved("--import " + importDir, given), held, what);
     }
 
     /** {@code held}, refused by name where it lies inside {@code folder} (as written, or by real path: {@code real},
      *  the folder's own real path, or null for a folder not made yet); {@code who} names the folder in the refusal. */
     static void notInside(String who, Path folder, @Nullable Path real, Path held, String what) {
+        // as written: both normalized as text, the path DuckDB fences; by real path: each resolved as given, a ".."
+        // after a link the file system's to resolve (the landing audit's S1, and its re-audit's 1 for the folder)
+        Path folderAsGiven = folder.toAbsolutePath();
         Path heldAsGiven = held.toAbsolutePath();
         Path heldNormal = heldAsGiven.normalize();
-        boolean inside = heldNormal.startsWith(folder) || real != null && heldNormal.startsWith(real);
+        boolean inside = heldNormal.startsWith(folderAsGiven.normalize()) || real != null && heldNormal.startsWith(real);
         if (!inside) {
-            Path folderReal = real != null ? real : realOfAbsent(who, folder);
+            Path folderReal = real != null ? real
+                    : Files.exists(folderAsGiven) ? resolved(who, folderAsGiven) : realOfAbsent(who, folderAsGiven);
             Path heldReal = Files.exists(heldAsGiven) ? resolved(who, heldAsGiven) : realOfAbsent(who, heldAsGiven);
             inside = folderReal != null && heldReal != null && heldReal.startsWith(folderReal);
         }
@@ -160,7 +167,9 @@ public final class Catalogs implements AutoCloseable {
         }
     }
 
-    private static Path resolved(String who, Path p) {
+    /** {@code p}'s real path, or a refusal by name where the file system cannot resolve it (a loop, a part it cannot
+     *  read: the landing audit's N4), never an I/O failure's stack trace; {@code who} names the flag. */
+    static Path resolved(String who, Path p) {
         try {
             return p.toRealPath();
         } catch (IOException e) {

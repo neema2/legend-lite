@@ -62,7 +62,7 @@ final class DataLoads {
         }
         try {
             // a private temporary file; inside the folder the session's database reads files from where it names one
-            // (Sessions.FileFolder, A2b): a fresh owner-only file there, its absolute path what the database reads
+            // (Sessions.FileFolder, A2b): a fresh file there (owner-only where POSIX), its absolute path what the database reads
             java.nio.file.Path staged = folder == null ? java.nio.file.Files.createTempFile("legend-load-", ".csv")
                     : java.nio.file.Files.createTempFile(folder.path(), "legend-load-", ".csv");
             Staged copy = new Staged(staged);
