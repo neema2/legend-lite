@@ -58,8 +58,10 @@ public class Test_LegendLite_Postgres_StandardFunctions_PCT extends PCTReportCon
             // 2026-11-26, later the same day (the pull request's macOS lane, gates run 45739076472): the answer is the
             // arithmetic of the processor Postgres is built for. Built for arm64 (the macOS lane) its stddev_samp
             // answers 3.14, Pure's own; built for x86-64 (the Linux and Windows lanes, the lane sessions) it answers
-            // 3.1399999999999997. So the row is this list's on x86-64 alone; arm64 Linux is unmeasured and takes
-            // arm64's reading
+            // 3.1399999999999997. So the row is this list's on x86-64 alone. 2026-12-10 (heavy failures C1, #186): arm64
+            // Linux measured, the lite door's standard suite answering 3.14 there (night 48448374297, job 148818034556;
+            // gate.yml run 48501172778, job 148995722199); the engine door's postgres lane on arm64 Linux is inferred
+            // from it, not measured
             ).withAll(POSTGRES_ON_ARM64 ? Lists.mutable.<ExclusionSpecification>empty() : Lists.mutable.with(
             one("meta::pure::functions::math::tests::stdDev::testFloatStdDev_Function_1__Boolean_1_", "\"\nexpected: 3.14\nactual:   3.1399999999999997\""))
     );
