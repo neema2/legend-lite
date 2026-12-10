@@ -71,6 +71,7 @@ may share a cause; A2's first reading is warehouse-only, and corpus runs are the
 - 07:01: B1/B2's report (worker B, #180); checked; brought to the user; go sent (no ruling needed).
 - 07:08: B's fix on #180 (f8cc04fae), gates green, audit clean; orchestrator's review asks the audit's hoist (the timed region) and one run-heavy, the two targets' own lines read (the known-red list leaves the job green either way).
 - 07:04: C3's report (worker C, #179); checked; brought to the user; go sent (no ruling needed). C2 corrected: Jaro-Winkler already ledgered.
+- 07:43: check-in: A, A2, C, D running; B idle (done, #180 ready). Nothing blocked but the user's answers (A1's two, #180's merge).
 - 07:41: A1/A3's reports (worker A, #183); checked; A3 go sent; A1's rulings brought to the user (the re-bless waits for them, once, every number's cause named).
 - 07:40: the user ruled C1, D1, D2, A2b (above); go sent to C (C1), D (D1, D2), A2 (A2b). #180's merge not yet answered.
 - 07:35: worker D: both recommended fixes ready as LOCAL commits, nothing pushed (D1 `548c239f0`: ANALYZE in the seed, the test PASSED in 33.8 s; D2 `d2ccdb27e`: path 5 on its own H2 database, small heap PASSED, 2 GB PASSED); audit running; waiting on the user's rulings.
