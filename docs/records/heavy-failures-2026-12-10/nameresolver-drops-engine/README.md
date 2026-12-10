@@ -54,10 +54,25 @@ legend-engine does.
   block's `~primaryKey` as it resolves the block's sub-mappings. Before, a key spelled `[db]T.C` under an import or in
   the mapping's own package named an unresolved store, which the new check refused ("Can't find database 'db'") where
   both upstreams resolve it. A join navigation's terminal is checked under the join's own database.
+- **What moves with #198, in full** (the third landing audit, 2026-12-10):
+  - **Toward both upstreams: answered on main, refused now.** An embedded key naming any of these: a missing
+    database, schema, table or column; a column that matches only when letter case is ignored (upstream matching
+    is exact); and, on a view-rooted set, the view's own undeclared column, a missing column of a table the view
+    does not read, or a carried column matched only by case (main's frame matched those ignoring case or passed
+    them through).
+  - **Away from both upstreams: refused on main, answers now.** On a view-rooted set, an embedded key with NO
+    database (`~primaryKey(T.FID)`), or one through a join that does not exist (`[db]@NOJOIN | T.FID`), naming a
+    column of a table the view reads but does not carry. Main refused it "is read under view". Now the key is kept
+    as declared, its column check reads a database-less key in the main table's database, and it does not look the
+    join up.
+    - legend-pure refuses both: "The system can't figure out which database to use." (`DatabaseProcessor.java:494`;
+      `RelationalOperationElementProcessor.java:192`) and "The join 'J' has not been found in the database 'D'"
+      (`:263`). legend-engine refuses both too.
+    - No input reaches it. **Brought to the user.** Refusing both in legend-pure's words removes the move. It also
+      moves a TABLE-rooted database-less key from answered to refused, toward both upstreams. And it adds upstream
+      text that `CompatSpellingGuardTest` freezes, which needs a ruled row.
 - **Brought to the user, not changed:**
-  - A key column written WITHOUT a database (`~primaryKey (T.FID)`) is read in the set's main table's database,
-    as lite reads a bare property-mapping column. Both upstreams refuse it ("The system can't figure out which
-    database to use", legend-pure `DatabaseProcessor.java:491-497`). This predates #198 and has no register row.
-  - An `Otherwise` block's key is dropped when the model is read (`MappingFromProtocol.java:695-708`), so it is not
-    checked; both upstreams check it.
-  - A key naming a join that does not exist is not refused; legend-pure refuses it.
+  - An `Otherwise` block's key is dropped when the model is read (`MappingFromProtocol.java:695-708`), and an
+    embedded block nested inside an `Otherwise` block is not visited, so neither is checked; both upstreams check them.
+  - A substituted include's key and an association-injected embedded block's key are dropped before the check
+    (`StoreSubstitutionRewrite.java:137`, `AssociationSynthesis.java:308`); #195 keeps them.
