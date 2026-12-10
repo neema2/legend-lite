@@ -8,19 +8,22 @@ layers and architecture". Written down on the user's word of the same day: "Yes 
 durable for sure".*
 
 **What this page is.** One session's review, read from the code at `8348b1f9` (`main` after PR #201). It is a
-**direction, not rulings**: the only thing the user has ruled is that it be written down. Each recommendation becomes
-work only on the user's word.
+**direction, not rulings**. The user has ruled two things: that it be written down, and the comment rule (its own
+section below). Every other recommendation becomes work only on the user's word.
 
 **How it was made.** By reading: greps, counts and three read-only sweeps by subagents, spot-checked. **No build and no
-test was run.** Every number is a count of the source at that commit; "How each number was measured", at the end, gives
-the command or the file for each, and says which numbers a sweep reported and this session did not re-count.
+test was run.** Every number is a count of the source at that commit. An independent fact-check of this page against
+the source followed; its corrections are in, and "The fact-check", near the end, says what it changed. "How each
+number was measured" gives the command or the file for the numbers this session counted; the tables say which numbers
+a sweep or the fact-check reported.
 
 ## The short version
 
 1. **Both threads are one problem.** The core has no single enforced answer to "who may reach into the core, and
-   through what". The test runner reaches in at 33 of the core's 54 library targets and builds verdict SQL itself;
-   compatibility reaches in through 22 hook types at 93 call sites. Both are held by counts that only shrink, which
-   tells a contributor "you changed a number" and never "you crossed a line".
+   through what". 33 of the core's 54 library targets are open to the test machinery, and the test runner builds
+   verdict SQL itself; the core and the test runner call out to the edge and compatibility through 22 hook types at 93
+   call sites. Both are held by counts that only shrink, which tells a contributor "you changed a number" and never
+   "you crossed a line".
 2. **The tests thread has real, important work left.** The ruling "asserts are a product feature" is not yet the code:
    the test runner assembles an assert's meaning and writes its SQL, in a planner nearly twice the size of the
    product's. Nothing measures where the two planners agree.
@@ -37,17 +40,17 @@ the command or the file for each, and says which numbers a sweep reported and th
 | Fact | Where |
 |---|---|
 | The product's door refuses an assert: `ASSERT("an assert", "asserts are a test's")`, one of seven `TestOnly` kinds (effect, inline seeds, another runtime's seeds, a let-bound execute, assertError, assert, raw SQL) | `core/.../planner/QueryDoor.java` |
-| The core does type an assert inside a function body, as a raising guard: `case "assertEquals" -> new Guard(Calls.platform("equal", condIn), RaiseKind.ASSERT_TRUE)` | `core/.../compiler/spec/LambdaBodies.java:125` |
-| The catalog knows the assert family: `NativeFn.Verdict`, 20 members; it is read on 35 lines of the test planner's `AssertVerdicts` | `core/.../builtin/NativeFn.java`, `test-runner/.../testplan/AssertVerdicts.java` |
+| The core does type an assert inside a function body, as a raising guard: `case "assertEquals" -> new Guard(Calls.platform("equal", condIn), com.legend.sql.RaiseKind.ASSERT_TRUE);` | `core/.../compiler/spec/LambdaBodies.java:125` |
+| The catalog knows the assert family: `NativeFn.Verdict`, 20 members (19 asserts and `TO_CSV`); it is read on 35 lines of the test planner's `AssertVerdicts` | `core/.../builtin/NativeFn.java`, `test-runner/.../testplan/AssertVerdicts.java` |
 | The test planner is larger than the product's planner: 16,563 lines against 8,940 | `test-runner/.../testplan`, `core/.../planner` |
 | Of the test planner, by concern (this session's grouping of file names): judging an assert 9,872 lines; classifying and driving a body 4,343; setup, seeds and effects 1,990; compatibility's classes 358 | `test-runner/.../testplan` |
-| The test runner builds SQL trees itself: 149 constructions of a `sql` node in `VerdictSql.java`, 63 in `CanonWrapSql.java`, 35 in `HostSideBatch.java` | `test-runner/.../testplan` |
+| The test runner builds SQL trees itself: 149 lines construct a `sql` node in `VerdictSql.java`, 62 in `CanonWrapSql.java`, 21 in `HostSideBatch.java` | `test-runner/.../testplan` |
 | A side of an assert is planned on the product's road only where `HostSides.writable` says so: its type is a primitive, a precision decimal, an enumeration or a relation, and it holds none of: instances or identity, an effect, a frame run, a message's literals joined, a print or a graph, `at`, lets | `test-runner/.../testplan/HostSides.java:199`, chosen at `:342` |
 | The census of 2026-12-06 measured what that kept off the product's road: for "a print or a graph" alone, 788 corpus bodies and 423 PCT channel-B bodies in legend-pure's edition, 0 in lite's | `docs/records/test-vs-product-census-2026-12-06/CENSUS.md` |
 | The core's contract with the test runner is a count: `CONTRACT_MEMBERS = 1395`, `TEST_ONLY_DOORS = 255` | `compatibility/test-runner/.../CoreContractLedgerTest.java:215`, `:286` |
 | 33 of the core's 54 library targets are visible to the test machinery | `core/BUILD.bazel`, `package_group(name = "test_machinery")` |
-| Core types that only the test runner implements: `ProgramKinds` (`testplan/TestKinds.java:64`), `GeneratorSplice.Generator`, `DecisionProbe` (`probe/Shadow`), `ProgramRunner.Callbacks` and `ProgramSink`, subclasses of `sql.SqlRewriter` | a sweep's report; `ProgramKinds` confirmed |
-| Java in the test runner that still computes or pairs values: `HostJudgments.pairedOf` (a zip in Java, `:744-759`), `JsonKeyOrder`, `Literals.joined`, `HostSides.Fold`, `LiteralFold` | a sweep's report |
+| Core types whose only implementation is the test runner's: `GeneratorSplice.Generator` (`testplan/GeneratedTestData`), `DecisionProbe` (`probe/Shadow`), `ProgramRunner.Callbacks` (`testexec/TestRun`). `ProgramKinds` has one real implementation, the test runner's (`testplan/TestKinds.java:64`); the core's own is a lambda that answers false (`planner/PlanMaker.java:73`). The test runner also subclasses `sql.SqlRewriter` in 4 files (the core does in 42) | a sweep's report, corrected by the fact-check; `ProgramKinds` and the `SqlRewriter` counts confirmed |
+| Java on the test's road that still computes or pairs values: `HostJudgments.pairedOf` (a zip in Java, `:744-761`), `JsonKeyOrder`, `HostSides.Fold`, `LiteralFold`, and the core's `Literals.joined` (`compiler/spec/typed/Literals.java`), which the test planner calls | a sweep's report |
 | The default judge mode is both judges (`ExecuteOptions.NONE` is `JudgeMode.BOTH`); compatibility records with the host judge alone | `test-runner/.../testdoor/ExecuteOptions.java` |
 | No guard plans a test's side through the product's query entry and compares it with what the test plan sends. The door-parity guards compare a compatibility door's test plans with lite's test door's test plans (corpus on DuckDB: `bodies=2613 IDENTICAL=2357 UNEXPLAINED=73 DOOR_REFUSES=183`; PCT on DuckDB: `bodies=1249 IDENTICAL=1249`) | `compatibility/test-runner/.../doorparity/DoorParity.java`; a search of guard names |
 
@@ -57,9 +60,12 @@ The test runner and the product share the compiler, the lowering and exec. They 
 assert. The test planner decides what an assert means for each shape of side, decides which sides the product's road
 may plan, and writes the verdict's SQL from `sql` nodes with its own hands. So a passing test proves that the test
 planner's statement for this assert is right. It proves the product's answer only where the two planners would have
-written the same statement, and nothing counts where that is. The ruling already says where the line should be: "the
-core plans and computes an assert's condition and message like any query; the test runner decides pass or fail, words
-the failure and throws" (`docs/decisions/asserts-are-a-product-feature.md`). The code has not caught up with it.
+written the same statement, and nothing counts where that is. The ruling already says where the line should be: an
+assert is "a typed condition and message over the product's own comparison, planned and computed like any query", and
+the test runner "reads the typed answer, decides pass or fail, words the failure and throws"
+(`docs/decisions/asserts-are-a-product-feature.md`). The code has not caught up with it. The same ruling leaves
+undecided "whether a product query may call an assert (the query door refuses one today)"; nothing below needs that
+decided.
 
 ### Recommended work, in order
 
@@ -67,7 +73,7 @@ the failure and throws" (`docs/decisions/asserts-are-a-product-feature.md`). The
    `Compiler.query(...).plan(...)` and compare the statement with the one the test plan sends for that side. Report
    three numbers by reason: identical, different, the product refuses. This is cheap, changes no behaviour, and its
    number says how large step 2 is. A report first; no new pin.
-2. **Make an assert one thing in the core.** The type-checker gives each of the 20 assert functions one typed meaning,
+2. **Make an assert one thing in the core.** The type-checker gives each of the 19 assert functions one typed meaning,
    as `LambdaBodies` already does for `assertEquals` inside a function body. The program planner plans an assert as a
    statement that answers a verdict row, as it already plans `fail` as a check step (`ExecutionPlan.Node` permits
    `Check`). The product's door goes on refusing an assert as a query; what changes is who writes its plan.
@@ -94,10 +100,11 @@ whatever the answer.
   and 873 lines.
 - **The layers hold.** A sweep found no import against the pipeline's order among compiler, lowering, sql, dialect,
   resolver and exec, and nothing outside `edge` importing `edge`. Smaller edges exist and are worth knowing, not
-  fixing now: `compiler.*` reaches `sql` (the typed tree holds a SQL node in `TypedTableSwap` and `TypedFrameRef`),
-  `resolver` reaches `plan`, `normalizer` reaches `compiler.spec`, `builtin` reaches `parser` and `door`.
+  fixing now: `compiler.*` reaches `sql` (19 files by the fact-check's count; the typed tree holds a SQL node in
+  `TypedTableSwap`, `TypedFrameRef` and `TypedPlannedValue`), `resolver` reaches `plan` and, in 3 files, `sql`,
+  `normalizer` reaches `compiler.spec`, `builtin` reaches `parser` and `door`.
 - **The finish line of the one-edition program reads zero in the core:** `OneEditionFinishLineTest.CORE_TO_GO = 0`
-  (a sweep's report).
+  (`OneEditionFinishLineTest.java:275`).
 
 ### What is left
 
@@ -107,8 +114,9 @@ whatever the answer.
 | One edition is written into a core class: `EditionRules.crossTypes(Edition.PURE)` | `core/.../compiler/spec/edition/OutsideAStoreQuery.java:63` |
 | 22 hook types, 93 call sites, in 11 packages (`compiler.spec`, `compiler.spec.edition`, `compiler.spec.typed`, `error`, `result`, `server`, `test`, `testdatagen`, `testexec`, `testexecutionplan`, `testplan`) | `OneSeamLedgerTest.HOOK_CALL_SITES` |
 | The scoreboard's pins: `RULED_TOTAL = 164`, `RAW_TOTAL = 318`, `METHOD_TOTAL = 315`, `COUNTED_TOTAL = 23`, `LAYER_TOTAL = 255`, `FLAG_DOOR_ROWS = 47`, `FLAG_DOORS_OF_KIND_FLAG = 8` | `OneSeamScoreboardTest` |
-| Two nodes of the core's typed tree are built only by compatibility: `TypedJudgedAtEdge` (71 lines, built in `compat/SqlTextAtTheDoor`) and `TypedPrinted` (46 lines, built in `compat/UpstreamPrints`). The lowering reads both (`Lowerer`, `CollectionLanes`), and so do several `testplan` files | a grep for their constructors and readers |
-| An API with no caller in main code: `new Editions(` outside `Editions.java`, 0; `.inEditions(`, 0. `DecisionProbe` has one implementation, the test runner's `probe/Shadow` | greps |
+| Two nodes of the core's typed tree are built only by compatibility: `TypedJudgedAtEdge` (71 lines, built in `compat/SqlTextAtTheDoor`) and `TypedPrinted` (46 lines, built in `compat/UpstreamPrints`). The lowering reads both (`Lowerer`, `CollectionLanes`); so do two other core classes (`compiler/spec/StatementEffects`, `compiler/spec/OrderView`) and several `testplan` files | a grep for their constructors and readers; the two `compiler/spec` readers are the fact-check's |
+| A per-package edition map that main code never uses: `new Editions(` outside `Editions.java`, 0; `.inEditions(`, 0 (one test uses them, `EditionMixingTest`). `Editions.byPackage` is the record's component, read by `Editions.of`; what no main code does is build an `Editions` with a map in it | greps |
+| A hook with one implementation: the core calls `DecisionProbe` on 32 code lines in 9 files; its only implementation is the test runner's `probe/Shadow` | a grep of `DecisionProbe.` in core main code, comment lines dropped |
 | The extension package is nearly empty: `com.legend.spi` holds 3 files and 64 lines (`SectionGrammar`, `SectionSource`, `ElementSink`); its javadoc calls it "the future legend-lite-spi artifact". The core's other `ServiceLoader` seams (`DriverCells`, `DatabaseConnector`, `MountProvider`, `DecisionProbe`, `EditionRows`) live in the packages that call them | `core/.../spi`; a grep for `ServiceLoader` |
 | The catalog holds the edition-dependent meanings as ordinary functions: 136 `AT_LEGEND_LITE_*` groups in `builtin/Pure.java`, 62 of them named as-the-database, of-the-database, as-written or as-Pure | a grep |
 | The parser reads three grammar levels (`LEGEND_PLATFORM`, `LEGEND_LITE`, `LEGEND_ENGINE`), branched at 63 sites | `GrammarLevel`; the site count is a sweep's |
@@ -127,8 +135,10 @@ whatever the answer.
 3. **Name the placement pass as the product's.** "Which database answers this, and may it?" is a product question.
    The pass should take its input as data settled by the type-checker and read no `Edition` and no `Feature`; the
    readers in the table above are the list to close.
-4. **Delete what has no caller:** `Editions.byPackage`, `TypedQuery.inEditions`, and `DecisionProbe` if the probe is no
-   longer run (check the tests' callers first; main code has none).
+4. **Delete what main code never uses:** the per-package edition map (`TypedQuery.inEditions`, and the map in
+   `Editions`), with the one test that builds it. `DecisionProbe` is not in this list: the core calls it on 32 lines.
+   It is a hook to move into `spi` (item 1), or to delete together with its calls if the probe is no longer run, which
+   is a decision of its own.
 
 ### Leave alone
 
@@ -142,25 +152,27 @@ whatever the answer.
 ## What a contributor meets
 
 - **The authoritative spec names files that are not there.** `AGENTS.md` calls `core/README.md` the authoritative
-  spec. A sweep found its folder layout names 92 files of which 36 are missing; this session confirmed eight of them
-  missing (`BuiltinRegistry`, `ElementCompiler`, `Dependencies`, `TypedMapping`, `NativeChecker`, `Executor`,
-  `Connector`, `Sqlite`). `docs/pipeline-architecture.md` and `docs/frontend-architecture.md` open with banners saying
-  they were written against the legacy tree.
+  spec. Its folder layout (lines 75 to 222) names 85 `.java` files, of which 31 are found nowhere in the core's main
+  code (the fact-check's count; a sweep, counting another way, had 92 and 36). Five of the missing, confirmed:
+  `BuiltinRegistry`, `ElementCompiler`, `Dependencies`, `TypedMapping`, `NativeChecker`. It also names `Sqlite.java`
+  where the file is `SQLite.java`. `docs/pipeline-architecture.md` and `docs/frontend-architecture.md` open with
+  banners saying they were written against the legacy tree.
 - **Comments carry history.** 22% of the core's main code is comment lines (85,257 of 385,943). About 8,300 of them
   carry a date, a person, a program label or was-and-moved wording; the true number of history lines is higher, since
-  a history paragraph of several lines is counted only on the lines that match. The proposal is the next section.
+  a history paragraph of several lines is counted only on the lines that match. The rule is the next section.
 - **Guards pin counts more than structure.** 55 test files are named `*LedgerTest`, `*GuardTest` or `*CensusTest`; 61
   carry `@Tag("guardrail")` (26,343 lines); `ArchitectureTest` is 3,383 lines and 97 tests.
 - **Invariant 3 is not held by the dialects:** 114 `default ->` arms in `sql/dialect`, 58 of which throw on the same
   line. The other 56 were not read one by one; some delegate to a base renderer, which is the pattern the invariant
   forbids.
-- **Invariant 4 is not held by the resolver:** `resolver/GraphEmission.java:1463` reads
-  `catch (RuntimeException unresolvable) { return null; }`. A sweep reports the same shape at `GraphEmission.java:1596,
-  1741, 2333`, `ClassSources.java:876`, `ScanRelations.java:2653` and `StaticFold.java:479`, and counts 274
-  `orElse(null)` and 101 `getOrDefault(` in the core (many will be legitimate; none was classified).
+- **Invariant 4 is not held everywhere:** `resolver/GraphEmission.java:1463-1465` catches `RuntimeException` and
+  returns null. Other broad catches carry on in their own ways: `resolver/GraphEmission.java:1596` (`return n;`),
+  `:1741` (falls through), `:2333` (`aj = null;`), `resolver/ClassSources.java:876` (skips the subclass),
+  `lineage/ScanRelations.java:2653` (`return Optional.empty();`), `compiler/spec/StaticFold.java:479`. The core's main
+  code has 281 lines with `orElse(null)` and 169 with `getOrDefault(` (many will be legitimate; none was classified).
 - **Everything is public.** `planner` has 30 public types and 2 package-private; `sql` 29 and 0; `compiler.spec.typed`
   108 and 1 (a sweep's counts). There is no `module-info.java`, so every wall is a test, never the compiler.
-- **The documents are many:** 422 files at the top of `docs/`, 3,176 under it.
+- **The documents are many:** 422 files and 45 folders at the top of `docs/`, 3,176 files under it.
 
 ## Comments: the proposal, and the user's ruling
 
@@ -211,23 +223,40 @@ saying when and by which step it was deleted. Under the rule both go; the commit
 ### How it would be held
 
 - **The rule, in `AGENTS.md`,** so no session adds more. Its ruling is `docs/decisions/comment-rule.md`.
-- **A check on a change's added lines,** not built, and its own step on the user's word: an added comment line in main code that
-  holds a date, "the user", a pull request number or a commit hash fails. It judges only what a change adds, by the
-  merge-base, as `tools/guards/shrink_only.py` does, so it needs no ledger and no pin, and old lines do not fail it.
+- **A check on a change's added lines,** not built, and its own step on the user's word: an added comment line in
+  main code that holds a date, "the user", a pull request number or a commit hash fails. It judges only what a change
+  adds, by the merge-base, as `tools/guards/shrink_only.py` does, so it needs no ledger and no pin, and old lines do
+  not fail it.
 
 ### How the existing comments would be cleaned
 
 - **Not in one sweep now.** 26 pull requests are open, and PR #163 alone touches 130 files; a rewrite of every
   file's comments would conflict with all of them.
 - **A package at a time, in comments-only commits,** when no open pull request touches the package. The extension
-  points and the most-read files first: `planner`, `spi`, `compiler/spec/edition`, `QueryDoor`, `ProgramKinds`.
-- **Proof that a commit changed comments only:** each file's code with comments stripped is the same before and after.
-  The guards already have the stripper (`core/src/test/java/com/legend/JavaText.java`, `code`). Compiled classes are
-  not byte-identical, because line numbers move.
-- **What a comment clean-up can touch in the guards** (checked for this page): the source guards strip comments before
-  they read code (`JavaText.code`, `uncommented`, `replaceAll("//.*", "")`), so they do not see the change.
-  `CodeShapeGuardrailTest` counts lines with comments in, against upper limits only, so shorter is safe. One anchor of
-  `ParkedWorkLedgerTest` (PARK-39) matches a comment's text in `MappingFromProtocol.java` and would need a new anchor.
+  points and the most-read files first. `spi` can go now; `planner` and `compiler/spec/edition` wait for PR #163, which
+  touches 6 files of the one and 3 of the other.
+- **Proof that a commit changed comments only:** each file's code, with comments stripped and whitespace normalised,
+  is the same before and after. The guards' own stripper (`core/src/test/java/com/legend/JavaText.java`, `code`)
+  replaces a comment with spaces of its length, so its output is compared after normalising whitespace. Compiled
+  classes are not byte-identical, because line numbers move.
+- **What a comments-only commit can fail in the guards.** Many source guards strip comments before they read code, but
+  not all. Found by the fact-check, each confirmed in the guard's source:
+  - **Exact line counts with comments in.** `OneEqualityLedgerTest` pins the lines of the code that compares
+    (`LINES = 13_857`, `DOORS_RULES_LINES = 314`, and four files by name) with `assertEquals`: shorter fails until the
+    pin is lowered in the same commit. It counts 30 main files, two of them in `planner` (`RootComparison`,
+    `SidePlanner`). Its pins move up only on the user's word, so a rewrite there must not add a line.
+  - **A comment that must be there.** `ErrorShapeGuardrailTest.noUndocumentedEmptyCatch` fails an empty catch body
+    that has no comment. By the fact-check's simulation 21 catch bodies hold nothing but a comment (16 in the core).
+    Such a comment is a reason the code cannot show: it is rewritten, never deleted.
+  - **A pin met by a javadoc line.** `FallbackLedgerTest`'s row `MissProbe.java, 1` is met only by a line of that
+    file's javadoc (`normalizer/MissProbe.java:39`).
+  - **An anchor on a comment's text.** `ParkedWorkLedgerTest`'s PARK-39 matches a comment in
+    `MappingFromProtocol.java`; it is the only one of that ledger's 28 anchors that does.
+  - **Generated files.** `builtin/DynaFn.java` and `compiler/CoreImports.java` are written whole by generators,
+    comments included, and held by diff tests; `builtin/Pure.java` carries one marker comment its generator looks for
+    by its exact text. Their comments change in the generators (`spec/src/gen/java/com/legend/generators`).
+  - **Safe:** `CodeShapeGuardrailTest` counts lines with comments in, against upper limits only.
+  - Not examined: the TypeScript and Python guards under `tools/guards`, and spec's census tests.
 
 ## The order of work
 
@@ -250,6 +279,26 @@ saying when and by which step it was deleted. Under the rule both go; the commit
 - The grouping of the test planner by concern is this session's reading of file names, not a measurement of calls.
 - The census numbers (788, 423, 0) are the census's own, measured on 2026-12-06, not re-run.
 
+## The fact-check
+
+An independent reader, given this page and the repository and not the author's reasoning, re-measured its claims
+against the source (reading only). What it changed here:
+
+- **Wrong, now corrected:** the claim that source guards do not see a comments-only change (five kinds of guard do,
+  listed under "Comments"); `DecisionProbe` as "no caller" (the core calls it on 32 lines); three of the eight README
+  names (`Executor` and `Connector` are not named as files there; `Sqlite` differs by case only); the list of core
+  types "only the test runner implements" (`ProgramKinds`, `ProgramSink` and `SqlRewriter` have core implementations
+  too); `Literals.joined` placed in the test runner (it is the core's).
+- **Numbers that did not reproduce, now re-counted:** the SQL constructions in `CanonWrapSql` and `HostSideBatch` (63
+  and 35 became 62 and 21 lines), `orElse(null)` and `getOrDefault(` (274 and 101 became 281 and 169), the README's
+  missing files (92 and 36 became 85 and 31), the top of `docs/` (422 is files alone).
+- **A quote given to the wrong file:** the sentence about asserts quoted `AGENTS.md`'s brief as the ruling's words;
+  the ruling's own words are quoted now.
+- **Reproduced as written:** the module and package sizes, the comment-line counts, every pin, the door-parity
+  counts, the hook counts, the edition grep, the census numbers, the `default ->` counts, the guard-file counts.
+- **Not checkable by it:** the user's quoted words (from the conversation), the grouping of the test planner by
+  concern, and "no guard plans a side through the product's entry", which rests on a search of guard names.
+
 ## How each number was measured
 
 All at `8348b1f9`, from the repository root.
@@ -259,15 +308,19 @@ All at `8348b1f9`, from the repository root.
 | Main-code sizes: core 1,071 files and 385,943 lines; test-runner 110 and 28,117; compatibility 32 and 8,051 | `find <module> -path '*/src/main/java/*' -name '*.java'`, then `wc -l` |
 | Package sizes: `planner` 33 files, 8,940 lines; `testplan` 47, 16,563; `testexec` 29, 5,894; `edge` 39, 8,428; `compiler/spec/edition` 9, 873; `spi` 3, 64 | the same, per folder |
 | Comment lines: core 85,257 (4,968 with a date), test-runner 7,191 (978), compatibility 1,850 (219) | an `awk` pass over main code counting lines that start with `//`, or lie in a `/* */` block; a date is `20dd-dd-dd` |
-| History in core's comments: 4,968 lines with a date; 891 naming the user, the orchestrator, a review or an audit; 927 with deleted, retired, moved, renamed, "until then", "no longer" or "used to"; 4,118 with a program label (step 9, piece 2, B12, C07); 8,265 with any of the four | the same pass, with one regular expression each; rough in both directions |
+| History in core's comments: 4,968 lines with a date; 891 naming the user, the orchestrator, a review or an audit; 927 with deleted, retired, moved, renamed, "until then", "no longer" or "used to"; 4,118 with a program label (step 9, piece 2, B12, C07); 8,265 with any of the four | the same pass, one `awk` expression each: `the user\|the orchestrator\|the review\|the audit`; `(^\|[^a-z])(deleted\|retired\|moved\|renamed\|until then\|was the\|no longer\|formerly\|used to)([^a-z]\|$)`; `(step\|piece\|brief\|census\|build\|batch\|leg\|phase\|stage\|item\|round) [0-9]+\|[^A-Za-z](B\|C\|L\|M\|R\|S\|E\|T\|P)[0-9]+[a-z]?[^A-Za-z0-9]`. Rough in both directions: only the date count is exact, and the fact-check's variants gave a union between 8,607 and 9,187 |
 | 33 of 54 targets visible to the test machinery | `grep -c '":test_machinery"' core/BUILD.bazel`; `grep -c '^legend_java_library(' core/BUILD.bazel` |
 | `CONTRACT_MEMBERS = 1395`, `TEST_ONLY_DOORS = 255` | `compatibility/test-runner/src/test/java/com/legend/CoreContractLedgerTest.java:215`, `:286` |
 | The scoreboard's seven pins | `OneSeamScoreboardTest.java:1555-1559`, `:1832`, `:1837` |
 | 22 hook types, 93 call sites, 11 packages | `OneSeamLedgerTest.HOOK_CALL_SITES`: its `Map.entry("...", N)` rows up to `WHAT_AM_I`, comment lines skipped; the keys counted, the values summed, the packages listed |
-| 149, 63 and 35 SQL constructions | `grep -cE 'new Sql[A-Z]\|new com\.legend\.sql\.'` on each file (a broader pattern gives 234 for `VerdictSql.java`) |
+| 149, 62 and 21 lines that construct a SQL node | `grep -cE 'new Sql[A-Z]\|new com\.legend\.sql\.'` on each file (lines, not occurrences) |
+| 32 code lines calling `DecisionProbe` in 9 core files | `grep -rnE '\bDecisionProbe\.' core/src/main/java`, without `DecisionProbe.java` and comment lines |
+| 42 and 4 files that subclass `SqlRewriter` | `grep -rlE 'extends (com\.legend\.sql\.)?SqlRewriter'` over the core's main code, then the test runner's and compatibility's |
+| 281 and 169 lines with `orElse(null)` and `getOrDefault(` | `grep -rc` over `core/src/main/java`, summed |
 | `NativeFn.Verdict` on 35 lines | a grep of `testplan/AssertVerdicts.java` |
 | 136 catalog groups, 62 named for an edition's answer | a grep of `AT_LEGEND_LITE_` in `builtin/Pure.java`, then of the four namings |
 | 114 `default ->` arms, 58 throwing | `grep -c 'default ->'` under `sql/dialect`; then those with `throw` on the same line |
 | 55 guard files by name; 61 tagged; 26,343 lines; `ArchitectureTest` 3,383 lines and 97 tests | `find` by name; a grep of `@Tag("guardrail")`; `wc -l`; a count of `@Test` |
-| 422 and 3,176 documents | `ls docs \| wc -l`; `find docs -type f \| wc -l` |
-| The open pull requests | `gh api repos/neems2/legend-lite/pulls`, read on 2026-12-10 |
+| 422 files and 45 folders at the top of `docs/`; 3,176 files under it | `find docs -maxdepth 1 -type f`; `find docs -mindepth 1 -maxdepth 1 -type d`; `find docs -type f` |
+| 26 open pull requests (27 with this page's own, #203); PR #163's 130 files | `gh api repos/neems2/legend-lite/pulls`, read on 2026-12-10 |
+| Numbers a sweep reported and this session did not re-count | the 63 grammar-level sites and the public-type counts (both since reproduced by the fact-check); the grouping of the test planner by concern (9,872, 4,343, 1,990, 358: file names read by eye, summing to the package's 16,563) |

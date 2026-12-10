@@ -28,9 +28,11 @@ its place only where the code cannot say the thing itself.
    other comments follow this rule.
 4. **Cleaning what is there.** A change rewrites the comments of the members it edits to this rule, and no wider. A
    wider clean-up is its own commit that changes comments only, a package at a time, when no open pull request touches
-   the package. Such a commit is proven by its code being the same with comments stripped (the guards' own stripper,
-   `core/src/test/java/com/legend/JavaText.java`); one anchor of `ParkedWorkLedgerTest` (PARK-39) matches a comment's
-   text and moves with it.
+   the package. Such a commit is proven by its code being the same with comments stripped and whitespace normalised.
+   Some guards see a comments-only change (an exact line count in `OneEqualityLedgerTest`, the comment an empty catch
+   must carry for `ErrorShapeGuardrailTest`, one pin of `FallbackLedgerTest`, one anchor of `ParkedWorkLedgerTest`,
+   the generated files); the review lists them ("What a comments-only commit can fail in the guards"). An empty
+   catch's comment is a reason the code cannot show: it is rewritten to this rule, never deleted.
 5. *Test:* would the comment still be true, and still be needed, by a reader who knows nothing of how the code got
    here? If not, it is history: put it in the commit message.
 
