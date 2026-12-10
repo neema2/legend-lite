@@ -114,7 +114,7 @@ def red_tests(r):
 
 
 # the report-only jobs' keys: in `suites` mode a job's key is its suite's name, and only these suites run report-only
-# (tools/guards/shrink_only.py holds it)
+# (gates-run.yml marks only these report-only)
 KNOWN_RED_KEYS = ("known_red", "cloud_bigquery_known_red")
 
 

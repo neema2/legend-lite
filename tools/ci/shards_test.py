@@ -13,9 +13,6 @@ import shards
 HERE = os.path.dirname(os.path.abspath(__file__))
 ARGS = sys.argv[1:]
 sys.argv[1:] = []
-# the known-red suites' tests (CI where Bazel judges, 2026-12-10), passed `known-red-<suite>=<genquery>`
-KNOWN_RED_ARGS = [a.split("=", 1) for a in ARGS if a.startswith("known-red-")]
-ARGS = [a for a in ARGS if not a.startswith("known-red-")]
 
 
 def lines(path):
@@ -173,24 +170,6 @@ class NightlyMap(ShardMap):
     def test_every_lane_is_read_here(self):
         self.assertEqual(self.total, set().union(*self.lanes.values()),
                          "a lane of //gates:nightly_extra is missing from tools/ci/BUILD.bazel's _NIGHTLY_LANES")
-
-
-class KnownRed(unittest.TestCase):
-    """No known red is in a gating map: the PR's lanes or the night's extra lanes (CI where Bazel judges, 2026-12-10;
-    the user: "once we fix all the current heavy and move heavy to PR everything should always be green"). A known red
-    runs only in the nightly's report-only jobs."""
-
-    def test_no_known_red_is_in_a_gating_lane(self):
-        self.assertTrue(KNOWN_RED_ARGS, "tools/ci/BUILD.bazel passes the known-red suites")
-        known = set().union(*(lines(path) for _, path in KNOWN_RED_ARGS))
-        gating = set()
-        for prefix in ("", "nightly-"):
-            args = [a[len(prefix):] for a in ARGS if a.startswith(prefix)] if prefix else \
-                [a for a in ARGS if not a.startswith("nightly-")]
-            gating |= lines(args[0])
-        self.assertEqual([], sorted(known & gating), "a known red in a gating lane: a test PRs or the night judge is "
-                                                     "fixed or reverted, never known red")
-
 
 
 if __name__ == "__main__":

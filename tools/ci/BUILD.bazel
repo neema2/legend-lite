@@ -16,15 +16,6 @@ filegroup(
     visibility = ["//tools/guards:__pkg__"],
 )
 
-# THE KNOWN REDS (CI where Bazel judges, 2026-12-10): gates/BUILD.bazel's suites of the tests known to fail, groups of
-# //gates:heavy like the rest (_HEAVY_GROUPS, below), run report-only by the nightly; //tools/ci:shards_test holds that
-# none is in a gating map, a PR's or the night's (the user: "once we fix all the current heavy and move heavy to PR
-# everything should always be green")
-_KNOWN_RED_GROUPS = [
-    "known_red",
-    "cloud_bigquery_known_red",
-]
-
 # Bazel's downloader in CI: Maven Central, then Google's mirror of it (.bazelrc's `common:ci --downloader_config`)
 exports_files(["downloader.cfg"])
 
@@ -107,9 +98,7 @@ py_test(
            ["nightly-$(rootpath :nightly_total)"] +
            ["nightly-%s=$(rootpath :nightly_lane_%s)" % (lane, lane) for lane in _NIGHTLY_LANES] +
            ["nightly-reads:%s=$(rootpath :nightly_reads_%s)" % (job, job) for job in STAGE_PIECES] +
-           ["nightly-piece:%s=%s" % (job, ",".join(pieces)) for job, pieces in STAGE_PIECES.items()] +
-           # the known reds, never in a gating map (CI where Bazel judges, 2026-12-10)
-           ["known-red-%s=$(rootpath :group_%s)" % (g, g) for g in _KNOWN_RED_GROUPS],
+           ["nightly-piece:%s=%s" % (job, ",".join(pieces)) for job, pieces in STAGE_PIECES.items()],
     data = [
         "builds.json",
         "shards.json",
@@ -117,7 +106,7 @@ py_test(
     ] + glob(["shards-*.json"]) + [
     ] + [":lane_%s" % lane for lane in _LANES] + [":reads_%s" % job for job in STAGE_PIECES] +
            [":nightly_total"] + [":nightly_lane_%s" % lane for lane in _NIGHTLY_LANES] +
-           [":nightly_reads_%s" % job for job in STAGE_PIECES] + [":group_%s" % g for g in _KNOWN_RED_GROUPS],
+           [":nightly_reads_%s" % job for job in STAGE_PIECES],
     main = "shards_test.py",
     deps = [":shards_lib"],
 )
@@ -180,7 +169,11 @@ _HEAVY_GROUPS = [
     "cloud_snowflake",
     "cloud_snowflake_ts",
     "heavy_dispatch",
-] + _KNOWN_RED_GROUPS
+    # the known reds (CI where Bazel judges, 2026-12-10): gates/BUILD.bazel's suites of the tests known to fail, run
+    # report-only by the nightly; a group like the rest, so a known red is in no other group, and so in no gating job
+    "known_red",
+    "cloud_bigquery_known_red",
+]
 
 [genquery(
     name = "group_%s" % g,

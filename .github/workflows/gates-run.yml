@@ -528,8 +528,7 @@ jobs:
         # REPORT-ONLY, BY WHAT IT RUNS (CI where Bazel judges, 2026-12-10): a job of gates/BUILD.bazel's known-red suites
         # alone -- tests known to fail -- has its step's result recorded (results.json) and stays green; every other job is
         # judged by Bazel's exit code. Derived from the suite, never set by a caller (the second audit of PR #188: an input
-        # any job could set was a second way to tag a known failure); what the suites hold, tools/guards/shrink_only.py
-        # holds.
+        # any job could set was a second way to tag a known failure).
         continue-on-error: ${{ inputs.mode == 'suites' && (inputs.suites == 'known_red' || inputs.suites == 'cloud_bigquery_known_red') }}
         env:
           LOW_MEMORY: ${{ inputs.low-memory }}

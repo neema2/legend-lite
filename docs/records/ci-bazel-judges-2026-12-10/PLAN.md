@@ -192,22 +192,18 @@ Two consequences:
   (the second audit of PR #188, 2026-12-10: an input every job could set was a second way to tag a known failure). Their
   tests failing never turns the night red; the job failing otherwise (its setup, its runner) does, as any job's. Their
   `results.json` says which known reds PASSED (not FLAKY): "ready to come off".
-- **Guard 1, no PR adds a known red (ruling 1):** the known-red suites' members only shrink in a PR, checked against
-  `main` by the "guard pins shrink only" job (`tools/guards/shrink_only.py`), which reads the two suites' lists as
-  Starlark (Python's `ast`). A PR is checked by its merge-base's copy of the check, so no PR can weaken it, and the
-  guard binds every PR whose merge-base holds it. The PR that adds it moves main's list into the suites and adds
-  nothing: of the list's 9 entries, 7 become suite members, `//pct:pct_channel_b_bigquery` narrows to its one red test,
-  and the arm64 ledger becomes a constraint. **It binds a pull request (and its merge queue) only:** a push to `main` is
-  the user's own word, so the user adds a known red by a direct push. **Minimal on purpose** (the user, 2026-12-10: "Do
-  we need to make the PR guard stuff so complex?"): it catches the honest shortcut, a failing test moved onto the list
-  to go green, which is a plain line added. Deliberate evasion (a macro named `test_suite`, a member that is a suite in
-  disguise, a reworded workflow) is left to the review every merge gets; two audits found such shapes, and guarding each
-  added code for the next audit to attack.
-- **Guard 2, nothing a gating job runs is known red (ruling 2):** `//tools/ci:shards_test` checks that no test of either
-  known-red suite is in the PR map's total or the night's, which it already reads (each suite's tests come to it as a
-  `genquery`: Bazel's own answer, not our reading). The cloud suites are in no shard map: there
-  `//tools/ci:heavy_groups_test` holds it, since no heavy test is in two groups. Ordinary Bazel tests, not CI steps.
-- **A platform-only failure** of a test PRs run cannot be known red by guard 2. It is a fix or a revert.
+- **How rulings 1 and 2 hold, with no guard of their own** (the user, 2026-12-10: "PR CI weird guard no? ... Don't we
+  just want some very generic rule that PR doesn't have skipped tests?"): the known reds are nightly-only tests, which
+  no PR job runs, and every PR job is judged by Bazel's exit code. A test leaves the jobs that judge it only by an edit
+  to `gates/BUILD.bazel` that the user reviews on every merge, and the generic guards already there make each such edit
+  plain: the lane guard (every test in the repository is in a lane or in `//gates:heavy`) and
+  `//tools/ci:heavy_groups_test` (every heavy test in exactly one group, the known-red suites among them, so a known red
+  is in no gating group). A PR never adds a known red: the user does, by a direct push. The generic rule the user asked
+  for, "a PR skips no test", is the end state: with PR 5 the lane guard tightens from "a lane or `heavy`" to "a lane"
+  (but the by-hand tests), and the known-red suites are gone. Two mechanical guards were built and dropped on the way (a
+  check in `tools/guards/shrink_only.py` and one in `//tools/ci:shards_test`): each audit found shapes they missed, and
+  every fix grew code for the next audit.
+- **A platform-only failure** of a test PRs run cannot be known red: the test runs in a gating job. It is a fix or a revert.
   - **The one case today**, the arm64 stdDev ledger of `//pct:pct_channel_b_lite_postgres_standard`, gets a dated "not
     on arm64" constraint (`target_compatible_with`) for the transition.
   - The heavy failures' session (its item C1) removes the constraint with its fix.
@@ -295,7 +291,7 @@ Two consequences:
   - from the cache, the passing ones answered in about 2 minutes a job;
   - no single target took over 4 minutes.
 - **So they move into PR lanes,** with a repack of the PR map: about 7 or 8 more jobs a PR, at about the same wall
-  time. Each test moves only once it is fixed (guard 2).
+  time. Each test moves only once it is fixed.
 - **What stays nightly-only:**
   - the measurements (`nightly_reports`) and the scale tests (`nightly_scale`), up to 20 minutes each;
   - the cloud databases (billed);
@@ -360,11 +356,10 @@ Two consequences:
 | `tools/ci/rerun.py` | the deleted verdict's own message no longer read as infrastructure | 1 |
 | | the rule from `results.json` and GitHub's job results; no regexes | 2 |
 | `gates/BUILD.bazel` | the known-red suites; their tests out of their groups; `cloud_bigquery` names its four passing channel B tests | 1 |
-| `tools/ci/BUILD.bazel`, `tools/ci/shards_test.py` | the known-red suites as groups; guard 2 in `shards_test` | 1 |
+| `tools/ci/BUILD.bazel` | the known-red suites as heavy groups (`heavy_groups_test`: each in one group) | 1 |
 | the night's map (`tools/ci/shards-linux-nightly.json`) | repacked without the known reds | 1 |
 | `tools/ci/shards.py`, `tools/ci/repack.sh`, the maps | each test only in its compatible platforms' maps | 3 |
 | | the heavy correctness groups into the PR map | 5 |
-| `tools/guards/shrink_only.py` | guard 1: the known-red suites' members only go down | 1 |
 | `tools/ci/lane-flags.sh` | the platform branch gone | 3 |
 | `pct/BUILD.bazel` | the arm64 constraint on the stdDev test (transition) | 1 |
 | | channel B's `ci-linux-only` tag removed | 3 |
@@ -387,8 +382,7 @@ Two consequences:
 - **Tests,** kept to what earns its keep:
   - `bep.py` over each file;
   - the rerun rule: never rerun across a FAILED test, infrastructure by structured facts only;
-  - the report reading two attempts;
-  - the two guards.
+  - the report reading two attempts.
 - **Trials before landing:**
   - a draft PR's own CI;
   - for PR 1, a nightly dispatched from its branch with `night` off (it tells nobody): the new judging on a real night,
@@ -404,12 +398,12 @@ Two consequences:
 
 | PR | What | Needs first |
 |---|---|---|
-| 1. Bazel judges | the exit code gates; `bep.py` and `results.json`; the report from it, with every FLAKY; the known-red suites and their report-only jobs, the two guards, the arm64 transition constraint; the nightly's flaky retry | nothing |
+| 1. Bazel judges | the exit code gates; `bep.py` and `results.json`; the report from it, with every FLAKY; the known-red suites and their report-only jobs, the arm64 transition constraint; the nightly's flaky retry | nothing |
 | 1b. Bazel 9.3.3 | `.bazelversion` and its lock; `run-heavy` and `run-platforms` once (section 6.10) | PR 1 |
 | 2. Infrastructure | the flags of 5a; `rerun.py` from facts; `bazel-retry.sh` deleted | PR 1 (`results.json`), 1b |
 | 3. Where tests run | constraints in place of `ci-linux-only`; channel B on every platform; maps per platform; the head start without a grep; the warehouse check as a test | PR 1 |
 | 4. Measured deletions | the download cache, the diagnostics | the measurement |
-| 5. Heavy on every PR | the heavy correctness groups into the PR map, one test at a time as each is fixed | the heavy failures' fixes, and guard 2 |
+| 5. Heavy on every PR | the heavy correctness groups into the PR map, one test at a time as each is fixed; then the lane guard's generic rule, a PR skips no test (every test in a lane, but the by-hand ones), and the known-red suites deleted | the heavy failures' fixes |
 | Then | the runner measurements (6.9), each with the user's decision | PRs 1 to 4 |
 
 **Each PR:** built, audited, its CI green, merged on the user's word. PRs 2 and 3 can be built side by side once PR 1 is
@@ -417,8 +411,8 @@ in.
 
 ## 11. Risks, and what is not covered
 
-1. **The known-red suite is not the only way to stop a failing test from running.** Guard 1 holds it, but a PR could
-   also:
+1. **A test can leave the jobs that judge it** by an edit to `gates/BUILD.bazel`: a PR could put it in a known-red
+   suite, or:
    - delete the test;
    - mark it incompatible (`target_compatible_with`);
    - move it out of the lanes into a nightly-only group.
@@ -428,7 +422,7 @@ in.
 2. **Until PR 1 lands, the nightly's verdict keeps its holes.** The heavy failures' session judges by Bazel's exit code
    directly, never by a green night.
 3. **The migration lands while the heavy failures' session is fixing tests.** Each fix that lands first simply means one
-   fewer known red. A fix after it moves its test out of the suite, which guard 1 allows.
+   fewer known red. A fix after it moves its test out of the suite.
 4. **Between PR 1 and PR 2, the retry wrapper's overwrite gap remains:** it reruns Bazel when its output reads as an
    infrastructure failure and rewrites the event log, the second run's exit replacing the first's. With `--keep_going`
    on every PR job, a build failure beside failing tests now exits 1, which the wrapper may rerun where it read a

@@ -75,12 +75,11 @@ are in no gating job, so Bazel's exit code judges every job whole; two report-on
 by what it runs, never by what it is told: `gates-run.yml` lets the Bazel step fail without failing the job exactly when
 the job runs one known-red suite alone. Their tests failing never turns the night red; the job failing otherwise (its
 setup, its runner) does, as any job's. A known red that passes (not flaky) is named ready to come off, and a person
-moves it back to its group. A PR never adds one (the user, 2026-12-10: "PR can never tag something as known failure"):
-`tools/guards/shrink_only.py`, which a PR's CI runs from the merge-base, fails a PR that adds a name to either suite;
-the user adds one by a direct push to `main`. No test a gating job runs is ever one: `//tools/ci:shards_test` checks the
-PR's and the night's shard maps, and `//tools/ci:heavy_groups_test` that no heavy test, the cloud's included, is in two
-groups. A transition: it ends when the heavy failures are fixed
-(`docs/records/heavy-failures-2026-12-10/ORCHESTRATE.md`).
+moves it back to its group. A PR never adds one (the user, 2026-12-10: "PR can never tag something as known failure");
+the user adds one by a direct push to `main`. No special guard holds it: every edit to `gates/BUILD.bazel` is the user's
+to review, and the generic guards make each plain (the lane guard; `//tools/ci:heavy_groups_test`, every heavy test in
+one group, the known-red suites among them). A transition: it ends when the heavy failures are fixed
+(`docs/records/heavy-failures-2026-12-10/ORCHESTRATE.md`), and with it a PR skips no test.
 
 ## Trust rules (the security review)
 

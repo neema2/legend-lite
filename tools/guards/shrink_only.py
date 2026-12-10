@@ -164,21 +164,6 @@ GROW_ONLY = {
 RULE = "added or raised without a dated note"
 REMOVED_RULE = "removed from a grow-only pin without a dated note naming it"
 
-# NO PR ADDS A KNOWN RED (CI where Bazel judges, 2026-12-10: docs/records/ci-bazel-judges-2026-12-10/PLAN.md, guard 1;
-# the user: "PR can never tag something as known failure"). The tests of gates/BUILD.bazel's two known-red suites, by
-# name, at the merge-base and at the head: on a pull request (or its merge queue), a name the head holds and the
-# merge-base does not fails, and no note passes it -- stricter than a pin. A push to main is the user's own word, so
-# nothing here binds it, nor //gates:local: the user adds a known red by a direct push. A name removed (a test fixed and
-# moved back to its group) always passes; one swapped for another fails, since the new one is new. Read as Starlark
-# (Python's ast). Minimal on purpose (the user, 2026-12-10: "Do we need to make the PR guard stuff so complex?"): it
-# catches the honest shortcut -- a failing test moved onto the list to go green -- and leaves deliberate evasion to the
-# review every merge gets.
-KNOWN_RED_FILE = "gates/BUILD.bazel"
-KNOWN_RED_SUITES = ("known_red", "cloud_bigquery_known_red")
-KNOWN_RED_RULE = 'a PR never adds a known red (the user, 2026-12-10: "PR can never tag something as known failure")'
-KNOWN_RED_EVENTS = ("pull_request", "merge_group")
-KNOWN_RED_LABEL = re.compile(r"//[A-Za-z0-9_./+-]*:[A-Za-z0-9_./+=,@~-]+")
-
 DATE = re.compile(r"\b(20\d\d-\d\d-\d\d)\b")
 
 # a register row: "file | spelling | count | STATUS" -- its identity the three other fields, its count the third
@@ -920,8 +905,7 @@ def own_files_moved(read_base, read_head, since, fresh):
     return failures
 
 
-def check(read_base, read_head, since, watched=None, grow_only=None, self_check=True, fresh=None, renamed=None,
-          event=None):
+def check(read_base, read_head, since, watched=None, grow_only=None, self_check=True, fresh=None, renamed=None):
     """Every move without a note, as messages naming the entry and the rule. `fresh(path)` gives the head's lines new
     in the change (git blame); None reads a note's date against `since` instead. `renamed` maps a merge-base path to
     the head path git's rename detection finds it moved to: a watched file the list names at a path it left is read
@@ -938,7 +922,6 @@ def check(read_base, read_head, since, watched=None, grow_only=None, self_check=
             failures += watched_shrinks(read_base(SELF), head_script, since, new(SELF), renamed)
         failures += own_files_moved(read_base, read_head, since, fresh)
     failures += ratchet_moves(read_base, read_head, since, fresh)
-    failures += known_red_added(read_base, read_head, event)
     grow_only = GROW_ONLY if grow_only is None else grow_only
     for listed, names in (WATCHED if watched is None else watched).items():
         head_source = read_head(listed)
@@ -988,47 +971,6 @@ def check(read_base, read_head, since, watched=None, grow_only=None, self_check=
                                     f" note new in this change, holding a YYYY-MM-DD, on its line or in the comment"
                                     f" above it)")
     return failures
-
-
-def known_reds(source):
-    """{suite: [label, ...]} of the known-red suites in gates/BUILD.bazel's text (a suite absent is left out). A suite
-    whose tests are not one plain list of labels is refused (Unread), never read past."""
-    try:
-        tree = ast.parse(source)
-    except SyntaxError as e:
-        raise Unread(f"not read as Starlark (line {e.lineno})")
-    out = {}
-    for node in ast.walk(tree):
-        if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "test_suite"):
-            continue
-        kw = {k.arg: k.value for k in node.keywords}
-        name = kw.get("name")
-        if not (isinstance(name, ast.Constant) and name.value in KNOWN_RED_SUITES):
-            continue
-        tests = kw.get("tests")
-        if not isinstance(tests, ast.List) or not all(isinstance(t, ast.Constant) and isinstance(t.value, str)
-                                                      and KNOWN_RED_LABEL.fullmatch(t.value) for t in tests.elts):
-            raise Unread(f"{name.value}: its tests are not one plain list of labels")
-        out[name.value] = [t.value for t in tests.elts]
-    return out
-
-
-def known_red_added(read_base, read_head, event=None):
-    """Each known red a pull request's head holds that the merge-base does not, as messages. `event` is GitHub's event
-    name (GITHUB_EVENT_NAME): it binds a pull request and its merge queue only."""
-    if event not in KNOWN_RED_EVENTS:
-        return []
-    head = read_head(KNOWN_RED_FILE)
-    if head is None:
-        # a repository without the file (the check's own tests; never this one, whose build it is)
-        return []
-    base = read_base(KNOWN_RED_FILE)
-    try:
-        head_names = {label for labels in known_reds(head).values() for label in labels}
-        base_names = {label for labels in known_reds(base).values() for label in labels} if base is not None else set()
-    except Unread as e:
-        return [f"{KNOWN_RED_FILE}: the known-red suites hold text the check does not read: {e}"]
-    return [f"{KNOWN_RED_FILE}: {label} is a new known red -- {KNOWN_RED_RULE}" for label in sorted(head_names - base_names)]
 
 
 def git(repo, *args):
@@ -1126,8 +1068,7 @@ def main(argv):
         watched, grow_only = own_lists()
         failures = check(read_base, read_worktree if args.worktree else reader(repo, head), since, watched=watched,
                          grow_only=grow_only, fresh=blamed_new(repo, merge_base, head, args.worktree),
-                         renamed={old: new for new, old in moved.items()},
-                         event=os.environ.get("GITHUB_EVENT_NAME"))
+                         renamed={old: new for new, old in moved.items()})
     except HistoryError as e:
         print(f"shrink_only: the history cannot be read ({e}): a full clone with {args.base} is needed",
               file=sys.stderr)
