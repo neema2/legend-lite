@@ -14,8 +14,8 @@ Start by reading what it says to read, then bring me your plan before starting a
 ## 0. Read first
 
 1. `AGENTS.md` (the briefing), then the rulings it links for the areas you touch:
-   `docs/decisions/dev-loop-and-landing-2026-12-09.md` (how a session works), the equality rule, the print rule and the text rule (several of these failures are about
-   answers), and common mistake 12 (H2 has arrays).
+   `docs/decisions/dev-loop-and-landing-2026-12-09.md` (how a session works), the equality rule, the print rule and
+   the text rule (several of these failures are about answers), and common mistake 12 (H2 has arrays).
 2. `docs/CLOUD_SESSIONS.md`: Bazel in a cloud session.
 3. `docs/records/ci-clean-sheet-2026-12-07/NIGHTLY-SIMPLE.md`: how the nightly runs and what it reports.
 4. `tools/ci/nightly_known_red.txt` on `main`: the list these failures are on, with each entry's dated note.
@@ -51,8 +51,8 @@ The program is done when every item is done.
 - **Do not edit:** `tools/ci/**`, `.github/workflows/**`, `.bazelrc`, `tools/ci/nightly_known_red.txt`, or the lane
   suites in `gates/BUILD.bazel`. Do not add tags to tests. Section 7 says why and what to do instead.
 - **One Bazel build per container.** This project's builds hit the container's memory limit when two run at once
-  (the dev loop: one Bazel server a container). Work in parallel only through separate cloud sessions, never through agents
-  sharing one container.
+  (the dev loop: one Bazel server a container). Work in parallel only through separate cloud sessions, never
+  through agents sharing one container.
 - **The dev loop:**
   - the narrowest runner first;
   - never push to a PR while its CI runs;
