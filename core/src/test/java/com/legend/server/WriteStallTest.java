@@ -165,19 +165,21 @@ final class WriteStallTest {
     }
 
     @Test
-    @DisplayName("--write-stall: 20 s unless named; a value that is no whole number of seconds from 1 to 29 refused by name")
+    @DisplayName("--write-stall: 20 s unless named; a value that is no whole number of seconds from 1 to 29"
+            + " refused by name")
     void theLimitIsASetting() {
         assertEquals(Duration.ofSeconds(20), WriteStall.of(null));
         assertEquals(Duration.ofSeconds(7), WriteStall.of("7"));
         assertEquals(Duration.ofSeconds(29), WriteStall.of(" 29 "));
+        assertEquals(Duration.ofSeconds(5), WriteStall.of("+5"));
         new WriteStall(WriteStall.of("29")).stop();
         var notANumber = org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
                 () -> WriteStall.of("soon"));
         assertTrue(notANumber.getMessage().contains("--write-stall takes a whole number of seconds, not soon"),
                 notANumber.getMessage());
-        // the owner's review of P0's pull request, 2026-12-09, item 3: "refuse values of 30 s or more", and a huge value
-        // by name, which overflowed Duration.toNanos() with an ArithmeticException until then
-        for (String refused : List.of("0", "-5", "30", "31", "86400", String.valueOf(Long.MAX_VALUE),
+        // the owner's review of P0's pull request, 2026-12-09, item 3: "refuse values of 30 s or more", and a huge
+        // value by name, which overflowed Duration.toNanos() with an ArithmeticException until then
+        for (String refused : List.of("0", "-5", "30", "+30", "31", "86400", String.valueOf(Long.MAX_VALUE),
                 "99999999999999999999", "-99999999999999999999")) {
             var e = org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
                     () -> new WriteStall(WriteStall.of(refused)), refused);

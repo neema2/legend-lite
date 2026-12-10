@@ -120,23 +120,28 @@ One harness, one targets file, one CI lane. It is built first (P0 item 1) with t
 CI shows where the product stands before any phase lands. Each phase then adds its rows, and once a row meets its
 target it is pinned, so every later CI run catches a divergence from it.
 
-**As built (P0, 2026-12-07; split 2026-12-09 by the owner's ruling below).** Lite's own `query/run` in Arrow over a
-generated DuckDB relation of 1,000,000 rows (the seam benchmark's five columns). Wall-clock time on a shared runner
-moves by tens of percent from run to run, so a gated number is an exact count, a ratio taken within one request, or a
-ratio against a reference in the same job. Two cards, by how their rows repeat (the owner's review of P0's pull
-request, 2026-12-09: "Gate PRs on the measures that repeat; move the timing measures to the nightly", because "first
-byte measured up to 11% against its 12% gate on Linux, so as a PR gate it would turn unrelated PRs red"):
+**As built (P0, 2026-12-07; split 2026-12-10 by the owner's ruling of 2026-12-09 below).** Lite's own `query/run` in
+Arrow over a generated DuckDB relation of 1,000,000 rows (the seam benchmark's five columns). Wall-clock time on a
+shared runner moves by tens of percent from run to run, so a gated number is an exact count, a ratio taken within one
+request, or a ratio against a reference in the same job. Two cards, by how their rows repeat (the owner's review of P0's
+pull request, 2026-12-09: "Gate PRs on the measures that repeat; move the timing measures to the nightly", because
+"first byte measured up to 11% against its 12% gate on Linux, so as a PR gate it would turn unrelated PRs red"):
 - **Every PR** (lane `//gates:perf`): `//core:arrow_scorecard_test` (`ArrowScorecardTest.java`: heap per row, heap per
   answer byte, the same answer, and the planted copy that bites) and `//core:arrow_scorecard_heap_test`
   (`ArrowScorecardHeapTest.java`: 10M rows in a 256 MB heap). `arrow.same_answer` and the planted copy stay on the
   PR's card, which the owner's ruling names neither way: both are exact, so they repeat (proposed by the contributor,
-  2026-12-10, awaiting the owner's ruling).
-- **The nightly** (Linux x86's extra lanes, `//gates:nightly_reports`; in `//gates:heavy`, never in a PR shard):
+  2026-12-10, awaiting the owner's ruling). The PR's card no longer runs alone (no `exclusive`): its rows count the
+  allocation of the test's own thread, and it measured 1,398 and 2,573, its pins, with other tests running beside it
+  on macOS (proposed by the contributor, 2026-12-10, awaiting the owner's ruling).
+- **The nightly** (Linux x86's extra lanes, `//gates:nightly_reports`; in `//gates:heavy`):
   `//core:arrow_scorecard_timing_test` (`ArrowScorecardTimingTest.java`: first byte, run-ahead, speed, concurrency),
-  each row gated on Linux x86_64 alone and printed elsewhere (`ArrowScorecardTest.TIMED`). `exclusive`: no other test
-  runs beside it, as its rows were pinned from runs where the perf lane had a job of its own. It runs first what ran
-  before its rows while the card was one (six in-process runs of the route and one request over HTTP), so its rows are
-  measured after the same warm-up as when they were pinned.
+  each row gated on Linux x86_64 alone and printed elsewhere (`ArrowScorecardTest.TIMED`). No per-push PR shard runs
+  it; a PR labelled `run-heavy` runs the nightly's extra lanes, and this card with them (so a PR that takes
+  `run-heavy` meets the first-byte row's narrow margin: put to the owner, 2026-12-10). `exclusive`: no other test runs
+  beside it, as its rows were pinned from runs where the perf lane had a job of its own. It runs first what ran before
+  its rows while the card was one, in JUnit's default order: the planted copies' five in-process runs, the allocation
+  rows' five and the same answer's one, and one request over HTTP. So its rows are measured after the same warm-up as
+  when they were pinned.
 
 Both cards read the one `ArrowScorecardTest.PINS`; no pin, tolerance or slack moved in the split.
 
@@ -177,9 +182,10 @@ many writes as the run makes it (`PureV1ApiTest.e8_executeArrow_isWrittenAsTheRu
 - Cloud databases (Snowflake, Databricks): CI holds no credentials ("a CI workflow for them is not built",
   `gates/BUILD.bazel`), so their rows run in the database lanes at each phase's milestone.
 
-**What CI shows.** The card printed in the test's log and kept as `arrow-scorecard.md` and `arrow-scorecard.json` in
-the test's outputs. A row worse than its limit fails the lane and names the outcome it diverges from; a row more than
-15% better than its pin prints the pin to move. Not built: the card in the CI job's summary.
+**What CI shows.** Each card printed in its test's log and kept in the test's outputs: `arrow-scorecard.md` and `.json`
+for every PR's card, `arrow-scorecard-timing.md` and `.json` for the nightly's. A row worse than its limit fails the
+lane and names the outcome it diverges from; a row more than 15% better than its pin prints the pin to move. Not built:
+the card in the CI job's summary.
 
 **The pins** are a constant of the test (`ArrowScorecardTest.PINS`, both cards'), watched by
 `tools/guards/shrink_only.py` with the card's other loosening knobs (`TOLERANCE_PERCENT`, `SLACK`, `TIMED`: a row added
@@ -233,18 +239,21 @@ test (`//core:arrow_writer_test`, the E8 fixtures, `LiteV1PlanningTest.queryRunI
 requests overlap in time; the `perf` lane runs on every pull request with today's baseline pinned, and a planted
 regression (a deliberate extra copy per batch) turns it red.
 
-**P0 as built (2026-12-07, branch `claude/byte-stream-arrow-plan-643271`, commits a029bd9b6c and 72263a1552; the
-numbers in `docs/GATES.md`, 2026-12-07).** Items 1-6 built; item 7 (the optional writer work) not started.
-- Done against its line: 4,000,000 rows (221 MB of answer) served in a 256 MB heap, where main runs out of memory (the
-  10M-row run is a manual measurement, not built); the IPC stream byte-identical (the card's `arrow.same_answer`, the
-  Arrow tests named above); a failure after the first bytes leaves no terminal chunk (`StreamedResponseTest`); four
-  requests at once take 26% of four in a row; the planted copies turn the allocation row red.
+**P0 as built (2026-12-07, branch `claude/byte-stream-arrow-plan-643271`, commits a029bd9b6c and 72263a1552; the numbers
+in `docs/gates/log/2026-12-07-the-arrow-data-path-s-p0-the-scorecard-on-every-ci-run.md`).** Items 1-6 built; item 7
+(the optional writer work) not started.
+- Done against its line: 10,000,000 rows (553,656,128 bytes of answer) served through the server over a socket in a 256
+  MB heap (`ArrowScorecardHeapTest`, since the audit's SHOULD-FIX 4 below), where main runs out of memory with 4,000,000
+  rows before its first byte; the IPC stream byte-identical (the card's `arrow.same_answer`, the Arrow tests named
+  above); a failure after the first bytes leaves no terminal chunk (`StreamedResponseTest`); four requests at once take
+  26% of four in a row; the planted copies turn the allocation row red.
 - Done 2026-12-07: the two timed rows (`speed`, `concurrent`) pinned at the worst of four Linux x86_64 runs of the
-  `perf` lane on the fork's CI (the contributor's choice, "Worst of four"; the rows were unpinned, so nothing loosens):
+  `perf` lane on the fork's CI ("Worst of four", proposed by the contributor, awaiting the owner's ruling: the owner
+  accepted the scorecard lane on 2026-12-09, not its pins' values by name; the rows were unpinned, so nothing loosens):
   191 and 50, gated at 219 and 57. The first-byte row measured 9-11 there against its gate of 12: a platform-bound row
   with little room on that runner.
-- Split 2026-12-09, by the owner's ruling on the scorecard lane ("accepted, with the change in item 2"): every PR gates
-  on the rows that repeat; first byte, run-ahead, speed and concurrency moved, their pins unchanged, to
+- Split 2026-12-10, by the owner's ruling of 2026-12-09 on the scorecard lane ("accepted, with the change in item 2"):
+  every PR gates on the rows that repeat; first byte, run-ahead, speed and concurrency moved, their pins unchanged, to
   `//core:arrow_scorecard_timing_test`, which the nightly runs, gated on Linux x86_64 (section 3).
 - Differences from the items above: the streamed answer is data the route writes to a response the server owns
   (`LiteV1Api.Response`), not a callback; a response the edge made would be a hook, so the response that holds whole
@@ -296,19 +305,20 @@ numbers in `docs/GATES.md`, 2026-12-07).** Items 1-6 built; item 7 (the optional
      that stops reading held its thread, and with item 1 its database. Bounded since decision 10 (found by the owner's
      review of the pull request; accepted by the owner 2026-12-09: "Every design needs a write deadline; only its
      mechanism may change."): a streamed answer's write that makes no progress for `--write-stall SECONDS` (20 by
-     default; more than 0 and less than 30, refused by name otherwise since 2026-12-10, the owner's review's item 3) is
-     cut (`server.WriteStall`: the writing thread interrupted inside that write, which closes the connection; the run
-     unwinds and lets its database go, about 22 s after its client stopped at the default; no terminal chunk). Writes
-     are timed in 64 KiB pieces, so a client that reads at least one piece per limit (about 3 KB/s at 20 s) is not cut.
-     A spike on JDK 25's server measured it first: the blocked write ended 8 ms after the interrupt, and the pool thread
-     served the next request (`WriteStallTest` holds both; `LiteV1PlanningTest.aFailedStreamLetsItsKeptDatabaseGo` holds
-     a real kept database let go when its answer's write fails). Not covered: a client that reads slowly, but reads,
-     holds a kept database for its whole download; a whole answer sent in one piece (written after its run let its
-     database go: a thread held, no database), a request body read from its client, and enough clients stalled at once
-     to hold the pool's threads, each for up to the limit. `stop()` now waits for its handlers, 10 s at most (the
-     review's minor finding). The owner on the thread pool, 2026-12-09: "accepted. A bounded queue that answers 'busy,
-     retry later', per-database limits and a separate pool for control routes are wanted, together, in the follow-up
-     (#171), not in this PR."
+     default; more than 0 and less than 30, refused by name otherwise since 2026-12-10, the owner's review's item 3; the
+     ceiling held equal to `Sessions.LOCK_WAIT_SECONDS` by a test, as the server cannot read it: proposed by the
+     contributor, awaiting the owner's ruling) is cut (`server.WriteStall`: the writing thread interrupted inside that
+     write, which closes the connection; the run unwinds and lets its database go, about 22 s after its client stopped
+     at the default; no terminal chunk). Writes are timed in 64 KiB pieces, so a client that reads at least one piece
+     per limit (about 3 KB/s at 20 s) is not cut. A spike on JDK 25's server measured it first: the blocked write ended
+     8 ms after the interrupt, and the pool thread served the next request (`WriteStallTest` holds both;
+     `LiteV1PlanningTest.aFailedStreamLetsItsKeptDatabaseGo` holds a real kept database let go when its answer's write
+     fails). Not covered: a client that reads slowly, but reads, holds a kept database for its whole download; a whole
+     answer sent in one piece (written after its run let its database go: a thread held, no database), a request body
+     read from its client, and enough clients stalled at once to hold the pool's threads, each for up to the limit.
+     `stop()` now waits for its handlers, 10 s at most (the review's minor finding). The owner on the thread pool,
+     2026-12-09: "accepted. A bounded queue that answers 'busy, retry later', per-database limits and a separate pool
+     for control routes are wanted, together, in the follow-up (#171), not in this PR."
   4. The answers still held whole (every JSON answer, `query/run`'s and pure/v1's) now run up to the pool's size at
      once, where the one thread held one at a time: peak memory is a held answer times the pool. Until JSON streams, a
      bound on concurrent held answers would cap it. JSON streams next, by the owner's direction "One streaming mode"
@@ -409,7 +419,7 @@ owner's words. Decisions 1, 3, 5 and 6 are open.
 | 7 | legend-engine's `ARROW_IPC` frame header drops its content size (upstream's frame has none) | **ACCEPTED by the owner 2026-12-09:** "Decision 7 (the `ARROW_IPC` zstd frame states no content size): accepted. A streamed frame can't know its size up front, and legend-engine's own frames carry none." (Proposed by the contributor 2026-12-07, "Yes, drop the size".) The IPC inside is unchanged, and the header then matches upstream's shape. As built it covers the hosts' Arrow answer too (`HostAnswers.arrowAnswer` through `ZstdFrame.of`); pyarrow reads the new frame (`//core:arrow_writer_test`'s judge), the browser's fzstd is not tested on it | P0 item 5 |
 | 8 | `LiteV1Api.Response`, the type a streamed route writes to: the server's response and the held answer implement it, so it varies by host, not by audience (by AGENTS.md's letter, an abstract class whose implementation differs could read as a hook; the guard counts only types the edge implements); and `ZstdFrame#writer` pinned in `EdgeOnlyMembersTest.READ_API` beside `ZstdFrame#of`'s ruling | **ACCEPTED by the owner 2026-12-09:** "Decision 8 (`LiteV1Api.Response` is the host's transport, not a hook; `ZstdFrame#writer` in `EdgeOnlyMembersTest.READ_API`): accepted, as long as its implementations differ only by transport. One chosen per door would be a hook." (Proposed by the contributor 2026-12-07, "Accept both".) `Response` is the host's transport, not a hook; `ZstdFrame#writer` a product API the edge reads | landing P0 |
 | 9 | A kept (in-memory) database's lock held while its answer streams; no lock-wait or response timeouts; held JSON answers now concurrent (P0 as built, open items 1-4) | **ACCEPTED by the owner 2026-12-09:** "Decision 9 (a request that waits 30 s for an in-memory database or the catalog is refused as `internal`): accepted as a stopgap. It goes once each read has its own connection and lite's API has a 'busy, retry later' status (#171)." (Proposed by the contributor 2026-12-07, "Lock-wait timeout".) A request that cannot take a kept database, or the system catalog's turn, within 30 s is refused by name (`Sessions.LOCK_WAIT_SECONDS`), so the requests queued behind a stalled client free their threads; no response timeout (the JDK's caps the whole response, which would cut a long download) | landing P0 |
-| 10 | How long a streamed answer's client may accept no bytes before the answer is cut (the owner's review of the pull request, 2026-12-07: "a client that stops reading holds that project's database indefinitely") | **ACCEPTED by the owner 2026-12-09:** "Decision 10 (a client that accepts no bytes for 20 s is cut; `--write-stall`): accepted. Every design needs a write deadline; only its mechanism may change." (Proposed by the contributor 2026-12-07, "the recommended options of 20 sec, but make it parameterized".) 20 s by default, the server's `--write-stall SECONDS`; under the 30 s a request waits for a kept database, so the requests queued behind a stalled client take it once it is cut (`server.WriteStall`, `WriteStallTest`). Since 2026-12-10 (the owner's review, item 3: "refuse values of 30 s or more") a value of 30 s or more, or not more than 0, is refused by name, and a test holds `WriteStall.CEILING` equal to `Sessions.LOCK_WAIT_SECONDS` | landing P0 |
+| 10 | How long a streamed answer's client may accept no bytes before the answer is cut (the owner's review of the pull request, 2026-12-07: "a client that stops reading holds that project's database indefinitely") | **ACCEPTED by the owner 2026-12-09:** "Decision 10 (a client that accepts no bytes for 20 s is cut; `--write-stall`): accepted. Every design needs a write deadline; only its mechanism may change." (Proposed by the contributor 2026-12-07, "the recommended options of 20 sec, but make it parameterized".) 20 s by default, the server's `--write-stall SECONDS`; under the 30 s a request waits for a kept database, so the requests queued behind a stalled client take it once it is cut (`server.WriteStall`, `WriteStallTest`). Since 2026-12-10 (the owner's review, item 3: "refuse values of 30 s or more") a value of 30 s or more, or not more than 0, is refused by name, and a test holds `WriteStall.CEILING` equal to `Sessions.LOCK_WAIT_SECONDS` (the server reaches no runtime library, so it cannot read the constant; the tie by a test proposed by the contributor 2026-12-10, awaiting the owner's ruling) | landing P0 |
 
 ## 6. Guard edits this plan expects (each a dated row; who may move it)
 

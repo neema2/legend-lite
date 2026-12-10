@@ -51,12 +51,13 @@ final class WriteStall {
 
     /**
      * Every limit is shorter than this: the time a request waits for a kept database or the system catalog's turn
-     * before it is refused ({@code exec.Sessions.LOCK_WAIT_SECONDS}, decision 9), so the requests queued behind a stalled
-     * client take its database once it is cut, rather than being refused first. A limit of this or more is refused by
-     * name, as is one too large to count in nanoseconds (the owner's review of P0's pull request, 2026-12-09, item 3:
-     * "refuse values of 30 s or more"; until then nothing held it, and a huge value overflowed). The server reaches no
-     * runtime library ({@code tools/deps/core-layers.txt}, 2026-11-09), so it cannot read exec's constant: the number is
-     * written again here, and {@code WriteStallTest.theCeilingIsTheKeptDatabasesWait} holds the two equal.
+     * before it is refused ({@code exec.Sessions.LOCK_WAIT_SECONDS}, decision 9), so the requests queued behind a
+     * stalled client take its database once it is cut, rather than being refused first. A limit of this or more is
+     * refused by name, as is one too large to count in nanoseconds (the owner's review of P0's pull request,
+     * 2026-12-09, item 3: "refuse values of 30 s or more"; until then nothing held it, and a huge value overflowed).
+     * The server reaches no runtime library ({@code tools/deps/core-layers.txt}, 2026-11-09), so it cannot read exec's
+     * constant: the number is written again here, and {@code WriteStallTest.theCeilingIsTheKeptDatabasesWait} holds
+     * the two equal (the tie by a test proposed by the contributor 2026-12-10, awaiting the owner's ruling).
      */
     static final Duration CEILING = Duration.ofSeconds(30);
 

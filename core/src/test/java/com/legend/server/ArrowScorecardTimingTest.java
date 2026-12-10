@@ -25,15 +25,17 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 /**
  * THE ARROW SCORECARD'S TIMING ROWS ({@link ArrowScorecardTest#TIMED}: first byte, run-ahead, speed and concurrency),
  * a card of their own that the nightly runs on Linux x86_64 ({@code //core:arrow_scorecard_timing_test}, in
- * {@code //gates:nightly_reports}) and no PR shard does (the owner's ruling, 2026-12-09, on P0's pull request: "Gate
- * PRs on the measures that repeat; move the timing measures to the nightly", because "first byte measured up to 11%
- * against its 12% gate on Linux, so as a PR gate it would turn unrelated PRs red"). The rows, their pins, tolerances
- * and slack are {@link ArrowScorecardTest}'s, unchanged; each row is gated on Linux x86_64 alone, and printed, not
- * gated, anywhere else. Measured alone ({@code exclusive}): a shard runs about 3.5 tests at once.
+ * {@code //gates:nightly_reports}) and no per-push PR shard does; a PR labelled {@code run-heavy} runs the nightly's
+ * extra lanes, and this card with them (the owner's ruling, 2026-12-09, on P0's pull request: "Gate PRs on the
+ * measures that repeat; move the timing measures to the nightly", because "first byte measured up to 11% against its
+ * 12% gate on Linux, so as a PR gate it would turn unrelated PRs red"). The rows, their pins, tolerances and slack are
+ * {@link ArrowScorecardTest}'s, unchanged; each row is gated on Linux x86_64 alone, and printed, not gated, anywhere
+ * else. Measured alone ({@code exclusive}): a shard runs more than one test at once.
  *
- * <p>Measured as the one card measured them, after the same warm-up: until the split the allocation rows and the same
- * answer ran first in the same JVM (six in-process runs of the route and one request over HTTP), and the timing rows'
- * pins were taken after them, so this card runs those first and keeps nothing of them.
+ * <p>Measured as the one card measured them, after the same warm-up. Until the split, JUnit's default order (by the
+ * methods' names' hashes) ran the planted copies first, then the allocation rows and the same answer, all in the same
+ * JVM: five in-process runs with a sink that copies each write eight times, six with a counting sink, and one request
+ * over HTTP. The timing rows' pins were taken after them, so this card runs those first and keeps nothing of them.
  */
 @Tag("perf")
 final class ArrowScorecardTimingTest {
@@ -71,8 +73,12 @@ final class ArrowScorecardTimingTest {
         Map<String, Long> card = new LinkedHashMap<>();
         String body = ArrowScorecardTest.Bench.request(model);
 
-        // the warm-up: what ran before the timing rows while the card was one (the allocation rows' two warm-up runs and
-        // three measured ones, the same answer's in-process run and its request over HTTP), its numbers kept nowhere
+        // the warm-up: what ran before the timing rows while the card was one, its numbers kept nowhere -- the planted
+        // copies' two warm-up runs and three measured ones; the allocation rows' two and three; the same answer's
+        // in-process run and its request over HTTP
+        for (int i = 0; i < 5; i++) {
+            ArrowScorecardTest.Bench.inProcess(body, dir, new ArrowScorecardTest.Copying(8));
+        }
         for (int i = 0; i < 6; i++) {
             ArrowScorecardTest.Bench.inProcess(body, dir, new ArrowScorecardTest.Counting());
         }

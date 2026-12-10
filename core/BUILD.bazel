@@ -1293,7 +1293,8 @@ junit_test(
 # 2026-12-09, on P0's pull request: "Gate PRs on the measures that repeat; move the timing measures to the nightly"):
 # every PR's, in //gates:perf -- the allocation rows, the same answer and the capped heap (a target of its own, its heap
 # the cap); and the timing rows' (first byte, run-ahead, speed, concurrency), which the nightly runs on Linux x86_64
-# (//gates:nightly_reports) and no PR shard does, each row gated there alone (the test reads the platform).
+# (//gates:nightly_reports) and no per-push PR shard does (a PR labelled run-heavy runs the nightly's extra lanes, these
+# with them), each row gated there alone (the test reads the platform).
 junit_test(
     name = "arrow_scorecard_test",
     memory_mb = 2048,
@@ -1324,8 +1325,8 @@ junit_test(
     size = "large",
     select = ["--select-class=com.legend.server.ArrowScorecardTimingTest"],
     # measured alone (Bazel's "exclusive": no other test runs beside it), as datacube's timed browser test is: a shard
-    # runs about 3.5 tests at once on a runner's four CPUs, and the timing rows were pinned (P0, 2026-12-07) from runs
-    # where the perf lane had a job of its own; manual, as every test of //gates:heavy that no PR lane runs
+    # runs more than one test at once, and the timing rows were pinned (P0, 2026-12-07) from runs where the perf lane
+    # had a job of its own; manual, as every test of //gates:heavy that no PR lane runs
     tags = [
         "exclusive",
         "manual",

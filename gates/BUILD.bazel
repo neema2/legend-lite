@@ -381,9 +381,9 @@ test_suite(
 
 # the Arrow scorecard (docs/ARROW_DATA_PATH_PLAN_2026_12_06.md section 3, 2026-12-07): the outcomes of the Arrow data
 # path that repeat, each held to its pin -- heap per row, heap per answer byte, the same answer, 10M rows in a 256 MB
-# heap (a PR runs it in its shards, the nightly on every platform). Its timing rows are //core:arrow_scorecard_timing_test's,
-# in nightly_reports (the owner's ruling, 2026-12-09: "Gate PRs on the measures that repeat; move the timing measures to
-# the nightly")
+# heap (a PR runs it in its shards, the nightly on every platform). Its timing rows are
+# //core:arrow_scorecard_timing_test's, in nightly_reports (the owner's ruling, 2026-12-09: "Gate PRs on the measures
+# that repeat; move the timing measures to the nightly")
 test_suite(
     name = "perf",
     tests = [
@@ -823,8 +823,8 @@ test_suite(
 # - BY HAND (`heavy_dispatch`).
 # - THE KNOWN REDS (`known_red`, `cloud_bigquery_known_red`), the nightly's quarantine, below.
 
-# the measurements (their numbers in the test's outputs), the DataCube tour, and the Arrow scorecard's timing rows (gated
-# on Linux x86_64, where this lane runs: the owner's ruling, 2026-12-09)
+# the measurements (their numbers in the test's outputs), the DataCube tour, and the Arrow scorecard's timing rows
+# (gated on Linux x86_64, where this lane runs: the owner's ruling, 2026-12-09)
 test_suite(
     name = "nightly_reports",
     tags = ["manual"],

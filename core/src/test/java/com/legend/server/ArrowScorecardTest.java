@@ -30,13 +30,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * runner can reproduce, measured on lite's own {@code query/run} in Arrow over a generated DuckDB relation, printed as
  * a card, and held to its pin ({@link #PINS}).
  *
- * <p>TWO CARDS, BY HOW THEY REPEAT (the owner's ruling, 2026-12-09, on the pull request of P0: "Gate PRs on the measures
- * that repeat; move the timing measures to the nightly", because "first byte measured up to 11% against its 12% gate on
- * Linux, so as a PR gate it would turn unrelated PRs red"). This class is the PR's card ({@code //core:arrow_scorecard_test}
- * in the {@code perf} lane, {@code //gates:perf}): the two allocation rows, the same answer, and the planted copy that
- * shows the card bites; with {@link ArrowScorecardHeapTest}'s capped heap, every PR gates on them. The four timing rows
- * ({@link #TIMED}) are {@link ArrowScorecardTimingTest}'s ({@code //core:arrow_scorecard_timing_test}), which the
- * nightly runs on Linux x86_64 and no PR shard does. Both cards are held to the one {@link #PINS} here.
+ * <p>TWO CARDS, BY HOW THEY REPEAT (the owner's ruling, 2026-12-09, on the pull request of P0: "Gate PRs on the
+ * measures that repeat; move the timing measures to the nightly", because "first byte measured up to 11% against its
+ * 12% gate on Linux, so as a PR gate it would turn unrelated PRs red"). This class is the PR's card
+ * ({@code //core:arrow_scorecard_test} in the {@code perf} lane, {@code //gates:perf}): the two allocation rows, the
+ * same answer, and the planted copy that shows the card bites; with {@link ArrowScorecardHeapTest}'s capped heap,
+ * every PR gates on them. The four timing rows ({@link #TIMED}) are {@link ArrowScorecardTimingTest}'s
+ * ({@code //core:arrow_scorecard_timing_test}), which the nightly runs on Linux x86_64 and no per-push PR shard does
+ * (a PR labelled {@code run-heavy} runs the nightly's extra lanes, that card among them). Both cards are held to the
+ * one {@link #PINS} here.
  *
  * <p>Wall-clock time on a shared runner moves by tens of percent from run to run, so a gated number is an exact
  * count, a ratio of two numbers taken in the same request, or a ratio against a reference measured in the same job.
@@ -45,10 +47,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *   <li>{@code arrow.alloc_bytes_per_row}: heap bytes the answer allocates per row, the route called on the test's
  *       own thread (the whole run is on one thread: PLAN_AND_RESULT Q4), so nothing else's allocation is counted.</li>
  *   <li>{@code arrow.alloc_x100_per_answer_byte}: the same bytes per byte of the answer, times 100 (the copies).</li>
- *   <li>{@code arrow.first_byte_x100} (timing): in one large request over HTTP, the time to the answer's first byte as a share
- *       of the time to its last, times 100 (about 100 while the answer is held whole; small once it streams).</li>
- *   <li>{@code arrow.run_ahead_x100} (timing): back pressure. A client reads 1 MB of the answer and waits; the share of the
- *       request's whole allocation the server has made by then, times 100 (about 100 while the answer is made whole
+ *   <li>{@code arrow.first_byte_x100} (timing): in one large request over HTTP, the time to the answer's first byte
+ *       as a share of the time to its last, times 100 (about 100 while the answer is held whole; small once it
+ *       streams).</li>
+ *   <li>{@code arrow.run_ahead_x100} (timing): back pressure. A client reads 1 MB of the answer and waits; the share of
+ *       the request's whole allocation the server has made by then, times 100 (about 100 while the answer is made whole
  *       before its first byte; small once the server waits on the client). Counted, not read off the heap: the JDK
  *       copies a held answer into a direct buffer before it writes it, and whether the heap copy is still live then
  *       depends on the JIT (measured 2026-12-07: a heap reading of the held answer was 52 MB in four runs of eight, 0
@@ -70,8 +73,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 final class ArrowScorecardTest {
 
     /**
-     * THE PINS (each lower is better; a ratio in hundredths), both cards'. A row absent here is reported, not gated. The
-     * timing rows ({@link #TIMED}) are gated on Linux x86_64 alone, by the nightly ({@link ArrowScorecardTimingTest}).
+     * THE PINS (each lower is better; a ratio in hundredths), both cards'. A row absent here is reported, not gated.
+     * The timing rows ({@link #TIMED}) are gated on Linux x86_64 alone, by the nightly ({@link
+     * ArrowScorecardTimingTest}).
      * Each pin moves with a dated line: down when the card says a row has improved, up only on the user's word.
      */
     static final Map<String, Integer> PINS = Map.of(
@@ -87,11 +91,11 @@ final class ArrowScorecardTest {
             "arrow.alloc_x100_per_answer_byte", 2573,
             "arrow.first_byte_x100", 10,
             "arrow.run_ahead_x100", 25,
-            // The timed rows, pinned 2026-12-07 at the worst of four Linux x86_64 runs ("Worst of four", the
-            // contributor's choice; the timed rows were unpinned, so nothing loosens; the owner may tighten them; the
-            // scorecard lane accepted by the owner 2026-12-09). Four runs of the perf lane on the fork's CI (runs
-            // 47917731930, 47937202072, 47937206364, 47937212028): speed 191, 169, 189, 172; concurrent 48, 50, 44,
-            // 50. Gated on Linux x86_64 alone, by the nightly (TIMED; ArrowScorecardTimingTest).
+            // The timed rows, pinned 2026-12-07 at the worst of four Linux x86_64 runs ("Worst of four", proposed by
+            // the contributor, awaiting the owner's ruling: the owner accepted the scorecard lane 2026-12-09, not its
+            // pins' values by name; the timed rows were unpinned, so nothing loosens). Four runs of the perf lane on
+            // the fork's CI (runs 47917731930, 47937202072, 47937206364, 47937212028): speed 191, 169, 189, 172;
+            // concurrent 48, 50, 44, 50. Gated on Linux x86_64 alone, by the nightly (TIMED; ArrowScorecardTimingTest).
             "arrow.speed_x100", 191,
             "arrow.concurrent_x100", 50);
 
@@ -121,13 +125,13 @@ final class ArrowScorecardTest {
      *  socket buffers): held to the target, never told to move toward a better measurement. */
     private static final List<String> PLATFORM_BOUND = List.of("arrow.first_byte_x100", "arrow.run_ahead_x100");
 
-    /** THE TIMING ROWS: {@link ArrowScorecardTimingTest}'s card, which the nightly runs, gated on Linux x86_64 alone. A
-     *  row added here leaves every PR's card. */
+    /** THE TIMING ROWS: {@link ArrowScorecardTimingTest}'s card, which the nightly runs, gated on Linux x86_64
+     *  alone. A row added here leaves every PR's card. */
     static final List<String> TIMED = List.of(
-            // moved here 2026-12-09 from every PR's card, where they were gated on every platform, by the owner's ruling
-            // on P0's pull request (its item 2: "First byte, run-ahead, speed and concurrency move to a target of their
-            // own that the nightly runs, gated on Linux x86_64, and that PR shards don't"; first byte measured 9-11 on
-            // Linux x86_64 against its gate of 12); their pins unchanged
+            // moved here 2026-12-10 from every PR's card, where they were gated on every platform, by the owner's
+            // ruling of 2026-12-09 on P0's pull request (its item 2: "First byte, run-ahead, speed and concurrency move
+            // to a target of their own that the nightly runs, gated on Linux x86_64, and that PR shards don't"; first
+            // byte measured 9-11 on Linux x86_64 against its gate of 12); their pins unchanged
             "arrow.first_byte_x100",
             "arrow.run_ahead_x100",
             // gated on Linux x86_64 alone since 2026-12-07 (a shared runner's clock decides them), by the nightly since
@@ -241,7 +245,7 @@ final class ArrowScorecardTest {
     }
 
     /** A counting sink that copies each write {@code copies} times, each copy kept where the JIT cannot drop it. */
-    private static final class Copying extends Counting {
+    static final class Copying extends Counting {
         private final int copies;
         private volatile byte[] last = new byte[0];
 

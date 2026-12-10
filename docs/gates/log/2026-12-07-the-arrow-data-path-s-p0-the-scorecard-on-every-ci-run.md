@@ -5,7 +5,7 @@ commits a029bd9b6c (the scorecard) and 72263a1552 (the streamed answer and the p
 contributor 2026-12-07, and accepted by the owner 2026-12-09 in the review of the pull request (the plan's section 5
 gives each ruling in the owner's words): decision 2 (the JDK server now, Jetty after spike S4), 4 (a failure after
 the answer's first bytes cuts it short, no terminal chunk), 7 (legend-engine's ARROW_IPC zstd frame states no content
-size), 8, 9 (accepted "as a stopgap") and 10. The scorecard's timing rows moved to the nightly on 2026-12-09 by the
+size), 8, 9 (accepted "as a stopgap") and 10. The scorecard's timing rows moved to the nightly on 2026-12-10, by the
 same review (the last item below).
 - **The scorecard, a new lane (`//gates:perf`: `//core:arrow_scorecard_test`, `//core:arrow_scorecard_heap_test`),**
   lite's `query/run` in Arrow over a generated DuckDB relation of 1,000,000 rows (the seam benchmark's five columns),
@@ -23,9 +23,9 @@ same review (the last item below).
 | `arrow.capped_heap_passes` (256 MB heap) | no: 4,000,000 rows through the route, out of memory before the first byte | yes: 10,000,000 rows, 553,656,128 bytes, through the server over a socket, in 11.8 s | yes |
 
   The two timed rows gate on Linux x86_64 alone, pinned at the worst of four runs of the perf lane there (the
-  contributor's choice, 2026-12-07, "Worst of four"; the fork's CI runs 47917731930, 47937202072, 47937206364 and 47937212028): speed 191,
-  169, 189 and 172; concurrent 48, 50, 44 and 50 (Windows Server 2022: 216 and 41). The allocation rows measured the
-  same on Linux and Windows as on macOS. The card bites:
+  contributor's choice, 2026-12-07, "Worst of four", awaiting the owner's ruling; the fork's CI runs 47917731930,
+  47937202072, 47937206364 and 47937212028): speed 191, 169, 189 and 172; concurrent 48, 50, 44 and 50 (Windows Server
+  2022: 216 and 41). The allocation rows measured the same on Linux and Windows as on macOS. The card bites:
   eight extra copies of the answer planted in the sink move the allocation row to 3,373, past its limit 2,830 (five
   copies cleared it by 9.5%). Two deterministic tests hold what no ratio can: two requests meet inside a route
   (`StreamedResponseTest.twoRequestsMeet`), and legend-engine's Arrow answer reaches its response in many writes
@@ -90,19 +90,23 @@ same review (the last item below).
   Its four items:
   1. Main merged (6462a4c4a7). Since #168 the shard guard reads every platform's map: the perf lane's two tests
      placed by hand in `shards-macos.json`, `shards-windows.json` and `shards-linux-arm.json` beside
-     `//core:arrow_writer_test`. `//core:arrow_scorecard_test` is no longer `exclusive` (no timed row is left on it).
+     `//core:arrow_writer_test`.
   2. The scorecard split: "Gate PRs on the measures that repeat; move the timing measures to the nightly" ("first byte
      measured up to 11% against its 12% gate on Linux, so as a PR gate it would turn unrelated PRs red"). Every PR's
      card (`//core:arrow_scorecard_test`, lane perf): the two allocation rows and `arrow.same_answer`, with the planted
      copies that bite; `//core:arrow_scorecard_heap_test`, the 256 MB heap. The nightly's
      (`//core:arrow_scorecard_timing_test`, `ArrowScorecardTimingTest`; `//gates:nightly_reports` and `//gates:heavy`,
      placed by hand in `shards-linux-nightly.json`, `exclusive`): first byte, run-ahead, speed and concurrency, gated on
-     Linux x86_64, printed elsewhere. One `PINS` for both; no pin, tolerance or slack moved (`TIMED` grew by two rows,
-     each with its dated line). `arrow.same_answer` and the bite stay on the PR's card, as they are exact (proposed by
-     the contributor, awaiting the owner's ruling). Measured on macOS arm64: the PR's card 1,398 and 2,573 against
-     pins 1,398 and 2,573, the same answer; the timing card printed first byte 2, speed 126, concurrent 26, run-ahead 4.
-     Not measured: the timing card on the nightly's Linux runner, which may be a larger runner than the standard one
-     its pins were taken on.
+     Linux x86_64, printed elsewhere, after the warm-up they had as one card (the planted copies' five in-process runs,
+     the allocation rows' five, the same answer's one, one request over HTTP). No per-push PR shard runs it; a PR
+     labelled `run-heavy` runs the nightly's extra lanes, and it with them (put to the owner). One `PINS` for both; no
+     pin, tolerance or slack moved (`TIMED` grew by two rows, each with its dated line). Proposed by the contributor,
+     awaiting the owner's ruling: `arrow.same_answer` and the bite stay on the PR's card, as they are exact; and the
+     PR's card is no longer `exclusive`, as no timed row is left on it (its rows count its own thread's allocation; it
+     measured its pins with other tests running beside it). Measured on macOS arm64: the PR's card 1,398 and 2,573
+     against pins 1,398 and 2,573, the same answer; the timing card printed first byte 2, speed 126, concurrent 26,
+     run-ahead 4. Not measured: the timing card on the nightly's Linux runner, which may be a larger runner than the
+     standard one its pins were taken on.
   3. `--write-stall` refused by name at 30 s or more, at 0 or less, and for a number too large to be a long (which
      overflowed `Duration.toNanos()` before): "The limit must stay under the 30 s a request waits for an in-memory
      database". The ceiling is `WriteStall.CEILING`; `WriteStallTest` holds it equal to `Sessions.LOCK_WAIT_SECONDS`

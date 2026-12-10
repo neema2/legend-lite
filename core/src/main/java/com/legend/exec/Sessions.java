@@ -327,7 +327,8 @@ public final class Sessions {
      * refused request frees its thread. The system catalog's turn waits the same ({@code SystemDatabase}). Public for
      * one reader: {@code server.WriteStallTest}, which holds the server's {@code --write-stall} ceiling ({@code
      * server.WriteStall.CEILING}) equal to it (the owner's review of P0's pull request, 2026-12-09, item 3: the server
-     * reaches no runtime library, so it cannot read this).
+     * reaches no runtime library, so it cannot read this; the tie by a test proposed by the contributor 2026-12-10,
+     * awaiting the owner's ruling).
      */
     public static final long LOCK_WAIT_SECONDS = 30;
 
