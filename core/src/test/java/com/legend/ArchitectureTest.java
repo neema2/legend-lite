@@ -2983,7 +2983,7 @@ final class ArchitectureTest {
      * A comparison's provenance ({@code TypedNativeCall.bodyOf}, heavy failures A1's option c2, 2026-12-10) is asked one
      * question, {@code TypedNativeCall.theQuerysOwn()}: no main class reads the field itself, but the call (its rebuilds
      * carry it) and the two rebuilds that carry it before the mark ({@code LiteCrossTypeRule.byValueThenType},
-     * {@code Typer.doorsOwn}). Run over the core's and the edge's jars.
+     * {@code Typer.doorsOwn}). Run again over the system's jars (GENERIC_ARCHITECTURE_RULES).
      */
     @Test
     void aComparisonsProvenanceIsAskedOneQuestion() {
@@ -3007,7 +3007,8 @@ final class ArchitectureTest {
                             && !(a.getOrigin().getOwner().getFullName().equals("com.legend.compiler.spec.LiteCrossTypeRule")
                                     && a.getOrigin().getName().equals("byValueThenType"))
                             && !(a.getOrigin().getOwner().getFullName().equals("com.legend.compiler.spec.Typer")
-                                    && a.getOrigin().getName().equals("doorsOwn"))))
+                                    && a.getOrigin().getName().equals("doorsOwn")
+                                    && a.getOrigin().getRawParameterTypes().size() == 2)))
             .as("A comparison's provenance is asked one question, TypedNativeCall.theQuerysOwn(): no main class but the"
                     + " call and the two pre-mark rebuilds that carry it reads TypedNativeCall.bodyOf");
 

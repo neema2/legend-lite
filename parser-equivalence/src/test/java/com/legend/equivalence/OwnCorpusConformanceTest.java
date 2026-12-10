@@ -295,7 +295,11 @@ class OwnCorpusConformanceTest {
                 // 14 -> 17 (2026-12-02, the one-edition proof, proof only; the user's standing word of 2026-11-24,
                 // "parser bumps are always okay"): EditionMixingTest's three models, each a library generic over
                 // relations (lib::keep<T>, lib::ones<T>, app::withText<T>) called from a query of another edition
-                Map.entry("PURE-DIALECT-generics", 17),
+                // 17 -> 18 (2026-12-10, heavy failures A1's follow-up; the user's standing word of 2026-11-24, "parser
+                // bumps are always okay"): ComparisonProvenanceTest's model of functions generic over relations
+                // (x::twos<T>, x::keep<T>), where a generic body's comparison and a body's lambda typed into one must
+                // name the function they were written in
+                Map.entry("PURE-DIALECT-generics", 18),
                 Map.entry("DIALECT-milestoning-range", 1),
                 Map.entry("ENGINE-TEST-SCOPED-section", 1),
                 Map.entry("LITE-DESIGN-inline-association", 2),

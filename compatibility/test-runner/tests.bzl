@@ -207,6 +207,9 @@ GENERIC_ARCHITECTURE_RULES = [
     "lexerIsPrivateToTheParser",
     # what an edition swapped, read by no main class of any module (2026-12-03)
     "nothingDecidesByWhatAnEditionSwapped",
+    # a comparison's provenance (TypedNativeCall.bodyOf) asked one question, theQuerysOwn, by no main class of any
+    # module (2026-12-10, heavy failures A1's follow-up)
+    "aComparisonsProvenanceIsAskedOneQuestion",
     "noJdbcTypeInAPublicSignatureOutsideTheSeam",
     # no main class of any module extends or implements a dialect outside its package (the one-edition program's raw-SQL
     # build, 2026-12-04)
