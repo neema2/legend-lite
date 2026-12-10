@@ -52,16 +52,16 @@ class GitHub:
     def from_env(cls):
         return cls(os.environ["GITHUB_REPOSITORY"], os.environ["GH_TOKEN"])
 
-    def _headers(self, auth):
-        h = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28",
+    def _headers(self, auth, accept="application/vnd.github+json"):
+        h = {"Accept": accept, "X-GitHub-Api-Version": "2022-11-28",
              "User-Agent": "legend-lite-nightly"}
         if auth:
             h["Authorization"] = "Bearer " + self.token
         return h
 
-    def _call(self, method, url, body=None, auth=True, tries=3):
+    def _call(self, method, url, body=None, auth=True, tries=3, accept="application/vnd.github+json"):
         data = json.dumps(body).encode() if body is not None else None
-        headers = self._headers(auth)
+        headers = self._headers(auth, accept)
         if data is not None:
             headers["Content-Type"] = "application/json"
         last = None
@@ -113,6 +113,13 @@ class GitHub:
     def download(self, path):
         """An artifact's zip, as bytes."""
         return self._follow(path)
+
+    def raw(self, path, accept="application/vnd.github.raw"):
+        """A file's text (the contents API, raw) or a diff (a pull request or a compare, as a diff)."""
+        status, _, payload = self._call("GET", self._url(path), accept=accept)
+        if status != 200:
+            raise ApiError("GET %s" % path, status)
+        return payload.decode("utf-8", errors="replace")
 
     def write(self, method, path, body):
         """A comment, an issue, a re-run: tried once."""

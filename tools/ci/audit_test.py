@@ -1,0 +1,259 @@
+"""THE MERGE FLOW'S MECHANISMS, TESTED (docs/decisions/merge-flow-2026-12-10.md, sections 3 and 4): a PR's tier
+(tiers.py) and the commit status `independent audit` (audit_gate.py), against a fake GitHub and real git diffs
+(testdata/audit/)."""
+
+import os
+import unittest
+
+import audit_gate as gate
+import gh
+import tiers
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+HEAD = "a" * 40
+OTHER = "b" * 40
+AGENTS = ("See [the ruling](docs/decisions/x.md) and `docs/TENETS.md`; programs live under `docs/` and "
+          "`docs/records/`; the plan is `docs/records/p/PLAN.md` §3.")
+SIGNED = '# A design\n\n**Signed off:** the user, 2026-12-10: "Yes go"\n\n## The problem\n'
+SIGNED_WRAPPED = ('# R\n\n**Signed off:** the user, 2026-12-10, on the proposal: "Only idea I would change is\n'
+                  'that big refactor def needs a design"; then the word to land it.\n\nText.\n')
+
+
+def diff(name):
+    with open(os.path.join(HERE, "testdata", "audit", name), encoding="utf-8") as f:
+        return f.read()
+
+
+def comment(body, assoc="OWNER", at="2026-12-10T10:00:00Z"):
+    return {"body": body, "author_association": assoc, "created_at": at}
+
+
+def record(sha=HEAD, tier=2, effort="xhigh", verdict="pass", design="none:fix"):
+    return "independent-audit sha=%s tier=%d effort=%s verdict=%s design=%s" % (sha, tier, effort, verdict, design)
+
+
+class Tiers(unittest.TestCase):
+    named = tiers.agents_docs(AGENTS)
+
+    def tier(self, path):
+        return tiers.tier(path, self.named)
+
+    def test_agents_md_names_files_never_folders(self):
+        self.assertEqual({"docs/decisions/x.md", "docs/TENETS.md", "docs/records/p/PLAN.md"}, set(self.named))
+
+    def test_links_and_code_spans_with_sections_and_anchors(self):
+        text = ("[r](docs/decisions/a.md#x) and `docs/FOUNDATIONS_PLAN.md` §0.4; `docs/gates/log/` and "
+                "[c](docs/records/c-2026/PLAN.md)")
+        self.assertEqual({"docs/decisions/a.md", "docs/FOUNDATIONS_PLAN.md", "docs/records/c-2026/PLAN.md"},
+                         set(tiers.agents_docs(text)))
+
+    def test_tier_2(self):
+        for p in ("core/src/main/java/com/legend/X.java", "core/README.md", "MODULE.bazel", "release.MODULE.bazel",
+                  ".bazelignore", "BUILD.bazel", ".github/workflows/gate.yml", "gates/BUILD.bazel",
+                  "tools/junit/defs.bzl", "third_party/p.patch", "AGENTS.md", "docs/decisions/new.md",
+                  "docs/register/row.md", "docs/designs/2026-12-10-x.md", "docs/TENETS.md",
+                  "compatibility/test-runner/src/test/java/com/legend/OneSeamLedgerTest.java",
+                  "compatibility/test-runner/src/test/java/com/legend/SystemArchitectureTest.java",
+                  "compatibility/test-runner/src/test/java/com/legend/RefereeAppealsCensusTest.java",
+                  "test-runner/src/test/java/com/legend/TestRunnerArchitectureTest.java",
+                  "pct/src/test/java/org/finos/legend/lite/pct/PctDisciplineTest.java"):
+            self.assertEqual(2, self.tier(p), p)
+
+    def test_tier_1_and_0(self):
+        for p in ("compatibility/src/main/java/X.java", "test-runner/src/test/java/com/legend/FooTest.java",
+                  "docs/BUILD.bazel", "site/index.html"):
+            self.assertEqual(1, self.tier(p), p)
+        for p in ("README.md", "docs/records/x/NOTES.md", "docs/records/x/probe.py", "compatibility/README.md"):
+            self.assertEqual(0, self.tier(p), p)
+
+    def test_a_pr_takes_its_highest_tier(self):
+        self.assertEqual(2, tiers.pr_tier(["README.md", "site/a.js", "AGENTS.md"], self.named))
+        self.assertEqual(0, tiers.pr_tier([], self.named))
+
+    def test_efforts_are_ordered(self):
+        self.assertTrue(tiers.effort_at_least("xhigh", "high"))
+        self.assertTrue(tiers.effort_at_least("max", "xhigh"))
+        self.assertFalse(tiers.effort_at_least("high", "xhigh"))
+        self.assertFalse(tiers.effort_at_least("huge", "low"))
+
+
+class Records(unittest.TestCase):
+    def test_only_a_members_first_line_for_this_head_counts(self):
+        got = gate.records([comment(record()), comment(record(), assoc="NONE"), comment(record(sha=OTHER)),
+                            comment("a report\n" + record()), comment("  " + record() + "\n\nthe report")], HEAD)
+        self.assertEqual(2, len(got))
+
+    def test_the_last_record_decides(self):
+        cs = [comment(record(verdict="fail"), at="2026-12-10T11:00:00Z"), comment(record(), at="2026-12-10T10:00:00Z")]
+        self.assertEqual(("failure", "the audit's verdict is fail"), gate.judge(HEAD, cs, 2, lambda p: None))
+
+    def test_no_record_is_pending(self):
+        self.assertEqual("pending", gate.judge(HEAD, [], 1, lambda p: None)[0])
+
+
+class Judge(unittest.TestCase):
+    def why(self, paths_tier=2, files=None, **kw):
+        return gate.judge_record(gate.records([comment(record(**kw))], HEAD)[0], paths_tier,
+                                 lambda p: (files or {}).get(p))
+
+    def test_a_good_record_holds(self):
+        self.assertIsNone(self.why())
+        self.assertIsNone(self.why(paths_tier=0, tier=0, effort="medium", design="none:docs"))
+
+    def test_a_tier_below_the_paths_fails(self):
+        self.assertEqual("tier 1 is below the paths' tier 2", self.why(tier=1, effort="high"))
+
+    def test_an_effort_below_the_tiers_fails(self):
+        self.assertEqual("effort high is below tier 2's xhigh", self.why(effort="high"))
+
+    def test_designs(self):
+        self.assertEqual("no design kind 'whim'", self.why(design="none:whim"))
+        self.assertIn("not a file", self.why(design="docs/records/x.md"))
+        d = "docs/designs/2026-12-10-x.md"
+        self.assertIsNone(self.why(design=d, files={d: SIGNED}))
+        self.assertIn("no sign-off", self.why(design=d, files={d: SIGNED.replace("**Signed off:** the user, 2026-12-10: \"Yes go\"", "**Signed off:** Not yet signed off.")}))
+        self.assertIn("no sign-off", self.why(design=d))
+        r = "docs/decisions/r.md"
+        self.assertIsNone(self.why(design=r, files={r: SIGNED_WRAPPED}))
+
+    def test_the_templates_placeholder_is_no_sign_off(self):
+        # docs/designs/README.md's template, and a design not yet signed off (Markdown is never a test input, G17:
+        # the texts are copied here)
+        self.assertFalse(gate.signed_off('**Signed off:** the user, <date>: "<their words approving it>"'))
+        self.assertFalse(gate.signed_off("**Signed off:** Not yet signed off."))
+        self.assertFalse(gate.signed_off('**Signed off:** the user, 2026-12-10\n\n"words in another paragraph"'))
+
+
+class Reverts(unittest.TestCase):
+    def test_gits_revert_is_exact(self):
+        self.assertTrue(gate.exact_revert(diff("revert.diff"), diff("commit.diff")))
+
+    def test_a_revert_changed_by_hand_is_not(self):
+        self.assertFalse(gate.exact_revert(diff("not-exact.diff"), diff("commit.diff")))
+
+    def test_the_commit_itself_is_not_its_revert(self):
+        self.assertFalse(gate.exact_revert(diff("commit.diff"), diff("commit.diff")))
+        self.assertFalse(gate.exact_revert("", ""))
+
+
+class FakeRepo:
+    """audit_gate.Repo's reads, from tables."""
+
+    def __init__(self, files=("core/X.java",), comments=(), commits=(), contents=None, pr_diff="", commit_diffs=None,
+                 on_main=(), statuses=None):
+        self._files, self._comments, self._commits = list(files), list(comments), list(commits)
+        self._contents, self._pr_diff = contents or {}, pr_diff
+        self._commit_diffs, self._on_main, self._statuses = commit_diffs or {}, set(on_main), statuses or {}
+        self.set = []
+
+    def pr(self, n):
+        return {"number": n, "head": {"sha": HEAD}, "base": {"ref": "main"}}
+
+    def files(self, n):
+        return self._files
+
+    def comments(self, n):
+        return self._comments
+
+    def commits(self, n):
+        return self._commits
+
+    def file_at(self, path, ref):
+        return self._contents.get(path)
+
+    def pr_diff(self, n):
+        return self._pr_diff
+
+    def commit_diff(self, sha):
+        return self._commit_diffs[sha]
+
+    def on_branch(self, sha, branch):
+        return sha in self._on_main
+
+    def status_of(self, sha):
+        return self._statuses.get(sha)
+
+    def set_status(self, sha, state, description, url):
+        self.set.append((sha, state, description))
+
+
+class Gate(unittest.TestCase):
+    def test_the_paths_tier_comes_from_the_prs_own_agents_md(self):
+        repo = FakeRepo(files=["docs/NEW_RULE.md"], comments=[comment(record(tier=0, effort="medium", design="none:docs"))],
+                        contents={"AGENTS.md": "the new rule: `docs/NEW_RULE.md`"})
+        self.assertEqual(("failure", "tier 0 is below the paths' tier 2"), gate.gate_pr(repo, 5)[1:])
+
+    def test_an_audited_head_succeeds(self):
+        repo = FakeRepo(comments=[comment(record())])
+        self.assertEqual((HEAD, "success", "audited at tier 2, xhigh"), gate.gate_pr(repo, 5))
+
+    def test_an_exact_revert_of_a_commit_on_main_needs_no_record(self):
+        x = "c" * 40
+        msg = {"commit": {"message": "Revert \"change\"\n\nThis reverts commit %s.\n" % x}}
+        repo = FakeRepo(commits=[msg], pr_diff=diff("revert.diff"), commit_diffs={x: diff("commit.diff")}, on_main=[x])
+        self.assertEqual("success", gate.gate_pr(repo, 5)[1])
+        # not on main, or not exact: an ordinary PR, which needs its record
+        self.assertEqual("pending", gate.gate_pr(FakeRepo(commits=[msg], pr_diff=diff("revert.diff"),
+                                                          commit_diffs={x: diff("commit.diff")}), 5)[1])
+        self.assertEqual("pending", gate.gate_pr(FakeRepo(commits=[msg], pr_diff=diff("not-exact.diff"),
+                                                          commit_diffs={x: diff("commit.diff")}, on_main=[x]), 5)[1])
+
+    def test_a_comment_on_an_issue_does_nothing(self):
+        repo = FakeRepo()
+        self.assertEqual(0, gate.run("issue_comment", {"issue": {"number": 3}}, repo, "u"))
+        self.assertEqual([], repo.set)
+
+    def test_a_comment_sets_the_prs_head(self):
+        repo = FakeRepo(comments=[comment(record())])
+        gate.run("issue_comment", {"issue": {"number": 3, "pull_request": {}}}, repo, "u")
+        self.assertEqual([(HEAD, "success", "audited at tier 2, xhigh")], repo.set)
+
+    def test_a_queue_entry_follows_its_prs_head(self):
+        mg = {"merge_group": {"head_sha": OTHER, "head_ref": "refs/heads/gh-readonly-queue/main/pr-202-" + "d" * 40}}
+        repo = FakeRepo(statuses={HEAD: "success"})
+        gate.run("merge_group", mg, repo, "u")
+        self.assertEqual([(OTHER, "success", "PR #202 has an audit on its head")], repo.set)
+        repo = FakeRepo(statuses={HEAD: "pending"})
+        gate.run("merge_group", mg, repo, "u")
+        self.assertEqual("failure", repo.set[0][1])
+
+    def test_the_queue_ref_names_its_pr(self):
+        self.assertEqual(202, gate.queue_pr("refs/heads/gh-readonly-queue/main/pr-202-" + "d" * 40))
+        self.assertIsNone(gate.queue_pr("refs/heads/main"))
+
+
+class RealRepo(unittest.TestCase):
+    """audit_gate.Repo through tools/ci/gh.py, against a fake GitHub."""
+
+    def repo(self, routes):
+        self.calls = []
+
+        def transport(method, url, headers, body):
+            path = url.split("api.github.com/", 1)[1]
+            self.calls.append((method, path, headers.get("Accept")))
+            got = routes.get(path, 404)
+            if isinstance(got, int):
+                return got, {}, b""
+            return 200, {}, got if isinstance(got, bytes) else __import__("json").dumps(got).encode()
+        return gate.Repo(gh.GitHub("o/r", "t", transport=transport, sleep=lambda s: None))
+
+    def test_a_missing_file_is_none_and_a_status_is_written(self):
+        repo = self.repo({"repos/o/r/contents/AGENTS.md?ref=" + HEAD: b"text", "repos/o/r/statuses/" + HEAD: {}})
+        self.assertEqual("text", repo.file_at("AGENTS.md", HEAD))
+        self.assertIsNone(repo.file_at("docs/designs/none.md", HEAD))
+        repo.set_status(HEAD, "success", "x" * 200, "u")
+        method, path, _ = self.calls[-1]
+        self.assertEqual(("POST", "repos/o/r/statuses/" + HEAD), (method, path))
+
+    def test_renames_count_both_names(self):
+        repo = self.repo({"repos/o/r/pulls/5/files?per_page=100&page=1": [{"filename": "a.md", "previous_filename": "core/A.java"}]})
+        self.assertEqual(["a.md", "core/A.java"], repo.files(5))
+
+    def test_a_diff_is_asked_for_as_a_diff(self):
+        repo = self.repo({"repos/o/r/pulls/5": b"diff --git a/x b/x\n"})
+        self.assertEqual("diff --git a/x b/x\n", repo.pr_diff(5))
+        self.assertEqual("application/vnd.github.diff", self.calls[-1][2])
+
+
+if __name__ == "__main__":
+    unittest.main()

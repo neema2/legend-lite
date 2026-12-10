@@ -200,6 +200,8 @@ test_suite(
         "//tools/browser:revision_test",
         "//tools/bump:bump_test",
         "//tools/census:tools_build_test",
+        # the merge flow's tier and audit status (2026-12-10, docs/decisions/merge-flow-2026-12-10.md)
+        "//tools/ci:audit_test",
         "//tools/ci:heavy_groups_test",
         # the night's verdict and the PR's plan from it (the nightly redesign, 2026-12-08)
         "//tools/ci:night_test",

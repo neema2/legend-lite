@@ -1,0 +1,49 @@
+# THE INDEPENDENT AUDIT'S STATUS (the merge flow, 2026-12-10: docs/decisions/merge-flow-2026-12-10.md, section 4): the
+# commit status `independent audit` on a PR's head, set by tools/ci/audit_gate.py (tested by //tools/ci:audit_test)
+# from the audit's record line in the PR's comments, the PR's tier (tools/ci/tiers.py) and its design's sign-off line;
+# and on a merge-queue entry, from its PR's head. The user makes it a required check of main's ruleset (section 4's
+# switches); until then it shows, and binds nothing.
+#
+# It runs on a push to a PR (this repository's: a fork's push gets a read-only token, so a fork's status is set by the
+# comment that carries its record, a comment's run being this repository's), on a comment made, edited or deleted, and
+# on a merge-queue entry. It reads the PR through the API and never checks the PR's code out to run it: the script is
+# the checked-out ref's (a comment's run: main's).
+name: audit
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  issue_comment:
+    types: [created, edited, deleted]
+  merge_group:
+
+permissions:
+  contents: read
+
+# one status write at a time for a PR, the last event's last
+concurrency:
+  group: audit-${{ github.event.pull_request.number || github.event.issue.number || github.event.merge_group.head_sha }}
+  cancel-in-progress: false
+
+jobs:
+  status:
+    if: >-
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) ||
+      (github.event_name == 'issue_comment' && github.event.issue.pull_request != null) ||
+      github.event_name == 'merge_group'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+      statuses: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/ci
+          sparse-checkout-cone-mode: true
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python3 tools/ci/audit_gate.py

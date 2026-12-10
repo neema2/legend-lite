@@ -582,7 +582,8 @@ class BazelRetry(unittest.TestCase):
 
 class PrPlan(unittest.TestCase):
     def test_a_pr_runs_linux_alone_unless_a_label_asks(self):
-        self.assertFalse(any(pr_plan.plan("pull_request", [], "", False).values()))
+        got = pr_plan.plan("pull_request", [], "", False)
+        self.assertEqual({"tests"}, {k for k, v in got.items() if v})
         got = pr_plan.plan("pull_request", ["run-platforms", "run-heavy", "run-cloud"], "", False)
         self.assertTrue(all(got.values()))
 
@@ -590,9 +591,64 @@ class PrPlan(unittest.TestCase):
         self.assertFalse(pr_plan.plan("pull_request", ["run-cloud"], "", True)["cloud"])
 
     def test_a_dispatch_runs_the_platforms_it_names(self):
-        self.assertEqual({"macos": True, "windows": False, "linux-arm": False, "heavy": False, "cloud": False},
+        self.assertEqual({"macos": True, "windows": False, "linux-arm": False, "heavy": False, "cloud": False,
+                          "tests": True},
                          pr_plan.plan("workflow_dispatch", [], "macos", False))
         self.assertTrue(all(pr_plan.plan("workflow_dispatch", [], "all", False)[p] for p in pr_plan.WHOLE))
+
+
+class PrPlanTests(unittest.TestCase):
+    """`tests`: what no test reads runs no test job; a commit the queue tested runs none on main (the merge flow)."""
+
+    def test_a_change_of_markdown_alone_tests_nothing(self):
+        self.assertFalse(pr_plan.tests_needed("pull_request", ["AGENTS.md", "docs/x/y.md", "progress-a.txt"], False))
+        self.assertFalse(pr_plan.tests_needed("merge_group", ["README.md"], False))
+
+    def test_anything_else_tests(self):
+        self.assertTrue(pr_plan.tests_needed("pull_request", ["AGENTS.md", "docs/BUILD.bazel"], False))
+        self.assertTrue(pr_plan.tests_needed("pull_request", ["docs/progress-a.txt"], False))  # only at the root
+        self.assertTrue(pr_plan.tests_needed("pull_request", None, False))  # unknown: test
+        self.assertTrue(pr_plan.tests_needed("pull_request", [], False))
+        self.assertTrue(pr_plan.tests_needed("workflow_dispatch", ["a.md"], False))
+
+    def test_main_skips_only_a_commit_the_queue_tested(self):
+        self.assertFalse(pr_plan.tests_needed("push", None, True))
+        self.assertTrue(pr_plan.tests_needed("push", None, False))
+
+    def test_no_tests_means_no_platform_heavy_or_cloud(self):
+        got = pr_plan.plan("pull_request", ["run-platforms", "run-heavy", "run-cloud"], "", False, tests=False)
+        self.assertFalse(any(got.values()))
+
+    def fake(self, routes):
+        def transport(method, url, headers, body):
+            path = url.split("api.github.com/", 1)[1]
+            if path not in routes:
+                return 404, {}, b"{}"
+            got = routes[path]
+            return (got, {}, b"") if isinstance(got, int) else (200, {}, json.dumps(got).encode())
+        return github.GitHub("o/r", "t", transport=transport, sleep=lambda s: None)
+
+    def test_a_prs_files_are_read_with_both_names_of_a_rename(self):
+        api = self.fake({"repos/o/r/pulls/7/files?per_page=100&page=1": [
+            {"filename": "a.md"}, {"filename": "b.md", "previous_filename": "core/B.java"}]})
+        self.assertEqual(["a.md", "b.md", "core/B.java"], pr_plan.changed_paths(api, "pull_request", {"PR": "7"}))
+        self.assertTrue(pr_plan.decide_tests(api, "pull_request", {"PR": "7"}))
+
+    def test_a_queue_entry_of_300_files_is_tested(self):
+        api = self.fake({"repos/o/r/compare/b...h": {"files": [{"filename": "x%d.md" % i} for i in range(300)]}})
+        self.assertIsNone(pr_plan.changed_paths(api, "merge_group", {"MG_BASE": "b", "MG_HEAD": "h"}))
+
+    def test_a_push_the_queue_tested_green_skips_and_only_by_the_gate_of_this_repository(self):
+        runs = "repos/o/r/actions/runs?head_sha=s&event=merge_group&status=success&per_page=100"
+        ours = {"path": ".github/workflows/gate.yml", "head_repository": {"id": 1}}
+        self.assertFalse(pr_plan.decide_tests(self.fake({runs: {"workflow_runs": [ours]}}), "push",
+                                              {"SHA": "s", "REPO_ID": "1"}))
+        other = [dict(ours, path=".github/workflows/x.yml"), dict(ours, head_repository={"id": 2})]
+        self.assertTrue(pr_plan.decide_tests(self.fake({runs: {"workflow_runs": other}}), "push",
+                                             {"SHA": "s", "REPO_ID": "1"}))
+
+    def test_a_read_that_fails_tests_everything(self):
+        self.assertTrue(pr_plan.decide_tests(self.fake({}), "pull_request", {"PR": "7"}))
 
 
 class Caps(unittest.TestCase):
