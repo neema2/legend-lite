@@ -382,7 +382,7 @@ final class Typer {
         }
         if (comparedIn == null) {
             // no fallback (invariant 4): a body is always typed as some function's (comparing(whose, function, ...))
-            throw new IllegalStateException("a comparison typed in a function's body with no function named: " + call);
+            throw new IllegalStateException("code typed as a function's body with no function named: " + call);
         }
         return EqualityClasses.notTheQuerys(answer, comparedIn);
     }

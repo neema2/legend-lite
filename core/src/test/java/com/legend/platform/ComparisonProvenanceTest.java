@@ -55,13 +55,14 @@ class ComparisonProvenanceTest {
     @Test
     @DisplayName("a comparison written in a function's body keeps its position and names the function")
     void aBodysComparisonNamesItsFunction() {
-        for (String q : List.of("{n: Integer[1]|x::isOne($n)}", "{n: Number[1]|x::same($n, 1.5)}")) {
-            List<TypedNativeCall> found = comparisons(q);
+        for (var q : java.util.Map.of("{n: Integer[1]|x::isOne($n)}", "x::isOne", "{n: Number[1]|x::same($n, 1.5)}",
+                "x::same").entrySet()) {
+            List<TypedNativeCall> found = comparisons(q.getKey());
             assertEquals(1, found.size(), q + ": " + found);
             TypedNativeCall c = found.get(0);
             assertNotNull(c.pos(), q + ": a body's comparison keeps its position");
-            assertTrue(c.bodyOf() != null && c.bodyOf().startsWith("x::"), q + ": " + c.bodyOf());
-            assertFalse(c.theQuerysOwn(), q);
+            assertEquals(q.getValue(), c.bodyOf(), q.getKey());
+            assertFalse(c.theQuerysOwn(), q.getKey());
         }
     }
 

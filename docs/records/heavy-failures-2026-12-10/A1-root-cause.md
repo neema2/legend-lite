@@ -131,12 +131,19 @@ Open points if it is ruled:
 
 ## 7. Ruled and done (2026-12-10)
 
+The designs put to the user (through the orchestrator, 2026-12-10), each measured locally:
+- (c1): a boolean component on the call meaning "written in a function's body";
+- (c2): provenance as data, the name of the function whose body the comparison was written in, asked one question;
+- (d): no distinction at all.
+
 The user's rulings:
 - S463 stays ("Okay on is()"). `is` of a primitive is refused, and the enumeration-against-a-primitive case too.
-- The comparison design is (c2) ("Yes on c2"). A comparison keeps its position and records its provenance,
-  `TypedNativeCall.bodyOf`. The lowering asks one question of it, `theQuerysOwn()`. There is no fallback.
+- The comparison design is (c2) ("Yes on c2"), provenance as a function's name, so section 6's open question
+  (whether a boolean mark is a flag) did not need answering. A comparison keeps its position and records its
+  provenance, `TypedNativeCall.bodyOf`. The lowering asks one question of it, `theQuerysOwn()`. There is no fallback.
 
-Option (d) (no distinction) was measured and rejected: it changes the answers of five working cases
+Option (d) was measured and recommended against by this worker and the orchestrator, and the user chose (c2): it
+changes the answers of five working cases
 (LiteralRuleAnswersTest ×2, RunTimeComparisonTest ×2, UpstreamTiesTest), because `Equalities.kindsApart` reads
 provenance.
 
@@ -152,12 +159,14 @@ its cause:
 | EXTRA | 18,064 | 18,350 |
 | our bodies FAILED | 960 | 962 (S463's two) |
 
-Back above the 2026-10-22 blessing's levels (AGREE 79,436, OVERLOAD 70).
+Against the 2026-10-22 blessing: AGREE is above it (79,436), OVERLOAD equal (70); ABSENT (80,145) and EXTRA (18,225)
+are not back to it, as the bodies typed since differ.
 
 The 30 OVERLOAD rows each have their own reason in `reasons.tsv` (S40, `[0..1]` against `[1]`).
 
 No register row: no answer moves, and nothing new differs from upstream.
 
-A correction to section 6's reading: the query's own comparisons kept for their call never lost a position on main.
-Their answer at the call is never a plain call, which is all `notTheQuerys` strips. The one real defect was the one in
+A correction to a claim made to the orchestrator while measuring (c2) without its fallback, not in sections 1 to 6:
+the query's own comparisons kept for their call never lost a position on main. Their answer at the call is never a
+plain call, which is all `notTheQuerys` strips. The one real defect was the one in
 section 1: a body's comparison lost its position.

@@ -96,8 +96,9 @@ class DatesTypedByTheirColumnsTest {
 
     /** The planning-time refusal is the query's alone (heavy failures A1, option c2, 2026-12-10): the same day against
      *  a date-time, compared in a function's body whose author declared both sides the abstract Date, is the function's
-     *  comparison -- it keeps its position and names its function ({@code TypedNativeCall.bodyOf}), and is planned and
-     *  run -- while written in the query it is refused (above). */
+     *  comparison and is planned and run, while written in the query it is refused (above). It held on main too (the
+     *  position was the mark); it catches a broken provenance: with theQuerysOwn ignoring {@code bodyOf}, it is
+     *  refused. */
     @Test
     void aBodysComparisonIsNotRefusedAsTheQuerys() throws Exception {
         String model = MODEL.formatted(TestBackends.platform().type());
