@@ -1,0 +1,131 @@
+// Copyright 2026 Legend Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package com.legend.testplan;
+
+import com.legend.Compiler;
+import com.legend.database.Databases;
+import com.legend.exec.Connectors;
+import com.legend.planner.ConnectionPlans;
+import com.legend.sideparity.SideParity;
+import com.legend.sideparity.SideParity.Verdict;
+import com.legend.testbackend.StorelessRuntime;
+import com.legend.testdoor.ExecuteOptions;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+/**
+ * {@link SideParity} on bodies written here: which sides it reads, how it classifies a statement it looked for, and
+ * that a plain assert under the host judge sends the product's own statement for each side, a side that reads a run
+ * at a let included.
+ */
+class SideParityTest {
+
+    private static List<SideParity.Side> measure(String body) {
+        return SideParity.measure("written here", Compiler.query(Compiler.compileModel(
+                StorelessRuntime.with("", Databases.PLATFORM)), body), StorelessRuntime.RUNTIME,
+                ExecuteOptions.NONE.withJudgeMode(PlanningOptions.JudgeMode.HOST));
+    }
+
+    private static final String MAPPED = """
+            Class m::Person { name: String[1]; age: Integer[1]; }
+            ###Relational
+            Database s::DB ( Table T (NAME VARCHAR(50), AGE INTEGER) )
+            ###Mapping
+            Mapping m::M (
+              *m::Person: Relational { ~mainTable [s::DB] T
+                name: T.NAME, age: T.AGE }
+            )
+            ###Connection
+            RelationalDatabaseConnection s::C { store: s::DB; type: %s; %s; }
+            ###Runtime
+            Runtime m::RT { mappings: [m::M]; connections: [ s::DB: [ c0: s::C ] ]; }
+            """.formatted(Databases.PLATFORM,
+                    Connectors.of(ConnectionPlans.type(Databases.PLATFORM)).storelessDeclaration());
+
+    private static final String RUN_THEN_ASSERT = "{|let r = meta::pure::router::execute("
+            + "|m::Person.all()->project([p|$p.name], ['name']), m::M, m::RT.runtimeValue, []);"
+            + " meta::pure::functions::asserts::assertEquals(3, $r.values->at(0).rows->size());}";
+
+    private static List<SideParity.Side> measureMapped(String body) {
+        return SideParity.measure("written here", Compiler.query(Compiler.compileModel(MAPPED), body), "m::RT",
+                ExecuteOptions.NONE.withJudgeMode(PlanningOptions.JudgeMode.HOST));
+    }
+
+    private static List<String> places(List<SideParity.Side> sides) {
+        return sides.stream().map(s -> s.statement() + " " + s.family() + " " + s.side()).toList();
+    }
+
+    @Test
+    void eachRootAssertsArgumentsAreItsSidesWithoutItsMessage() {
+        assertEquals(List.of("0 assertEquals 0", "0 assertEquals 1", "1 assert 0"), places(measure(
+                "{|meta::pure::functions::asserts::assertEquals(3, 1 + 2, 'the sum');"
+                        + " meta::pure::functions::asserts::assert(1 + 1 < 3, 'less');}")));
+    }
+
+    @Test
+    void aStatementThatIsNoAssertHasNoSide() {
+        assertEquals(List.of("1 assertEquals 0", "1 assertEquals 1"), places(measure(
+                "{|let two = 1 + 1; meta::pure::functions::asserts::assertEquals(4, $two * 2);}")));
+    }
+
+    @Test
+    void aPlainAssertUnderTheHostJudgeSendsTheProductsStatementForEachSide() {
+        for (SideParity.Side side : measure("|meta::pure::functions::asserts::assertEquals(3, 1 + 2)")) {
+            assertEquals(Verdict.IDENTICAL, side.verdict(), side.line());
+        }
+    }
+
+    @Test
+    void aSideThatReadsALetIsPlannedWithIt() {
+        for (SideParity.Side side : measure(
+                "{|let two = 1 + 1; meta::pure::functions::asserts::assertEquals(4, $two * 2);}")) {
+            assertEquals(Verdict.IDENTICAL, side.verdict(), side.line());
+        }
+    }
+
+    @Test
+    void aSideThatReadsARunAtALetIsMarked() {
+        List<SideParity.Side> sides = measureMapped(RUN_THEN_ASSERT);
+        assertEquals(List.of("1 assertEquals 0", "1 assertEquals 1"), places(sides));
+        assertEquals(List.of(false, true), sides.stream().map(SideParity.Side::readsARun).toList());
+    }
+
+    @Test
+    void aSideThatReadsARunIsAskedOfTheProductWithTheRunInline() {
+        for (SideParity.Side side : measureMapped(RUN_THEN_ASSERT)) {
+            assertEquals(Verdict.IDENTICAL, side.verdict(), side.line());
+        }
+    }
+
+    @Test
+    void theFirstVerdictThatHoldsIsFound() {
+        String product = "SELECT {'name': 'a', '__id': 'o1'} AS value";
+        assertEquals(Verdict.IDENTICAL, SideParity.found(product, Set.of("SET x", product)));
+        assertEquals(Verdict.RENUMBERED, SideParity.found(product,
+                Set.of("SELECT {'name': 'a', '__id': 'o3'} AS value")));
+        assertEquals(Verdict.CONTAINED, SideParity.found(product, Set.of("SELECT (" + product + ") AS __c0")));
+        assertEquals(Verdict.DIFFERENT, SideParity.found(product,
+                Set.of("SELECT {'name': 'b', '__id': 'o1'} AS value")));
+    }
+
+    @Test
+    void renumberingKeepsWhichInstancesAreTheSame() {
+        assertEquals(Verdict.RENUMBERED, SideParity.found("SELECT 'o1' = 'o2' AS value",
+                Set.of("SELECT 'o4' = 'o7' AS value")));
+        assertEquals(Verdict.DIFFERENT, SideParity.found("SELECT 'o1' = 'o2' AS value",
+                Set.of("SELECT 'o4' = 'o4' AS value")));
+    }
+
+    @Test
+    void aRefusedBodyIsOneRowThatNamesTheRefusal() {
+        SideParity.Side row = SideParity.refused("written here", new IllegalStateException("no such class\nat x"));
+        assertEquals(Verdict.TEST_REFUSES, row.verdict());
+        assertEquals(-1, row.statement());
+        assertEquals("IllegalStateException: no such class", row.note());
+    }
+}
