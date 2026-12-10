@@ -102,7 +102,12 @@ class DataLoadsTest {
             }
             st.execute("CREATE TABLE data_loads_people (FIRSTNAME VARCHAR(200), LASTNAME VARCHAR(200), AGE INT)");
             try {
-                Sessions.Session session = folder == null ? TestSessions.over(c) : TestSessions.owning(c, folder);
+                // the folder registered with the connection, as a backend registers it (TestSessions.readsFilesFrom):
+                // the session the harness makes over it carries it
+                if (folder != null) {
+                    TestSessions.readsFilesFrom(c, folder);
+                }
+                Sessions.Session session = TestSessions.over(c);
                 List<List<Boolean>> ran = new ArrayList<>();
                 try (var run = com.legend.base.RunScope.enter()) {
                     PlanRunner.seed(load, session, PlanRunner.opened(session, load.target()), stores, ran::add);
