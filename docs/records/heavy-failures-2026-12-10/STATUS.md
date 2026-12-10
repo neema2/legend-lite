@@ -13,7 +13,7 @@ may share a cause; A2's first reading is warehouse-only, and corpus runs are the
 | Worker | Items | Branch | Session | Draft PR |
 |---|---|---|---|---|
 | A, the front end's corpus measures | A1, A3 | `claude/heavy-a-corpus` | `session_0195rQEoVLieZXNVhGY6PekR` | |
-| A2, the warehouse verdict | A2 | `claude/heavy-a2-warehouse` | `session_0195rQEkwEd9WXeKtTVdp71p` | |
+| A2, the warehouse verdict | A2 | `claude/heavy-a2-warehouse` | `session_0195rQEkwEd9WXeKtTVdp71p` | #182 |
 | B, DataCube | B1, B2 | `claude/heavy-b-datacube` | `session_0195rQEjdahkJq6roXxZnv7N` | #180 |
 | C, PCT channel B | C3, C1, C2 | `claude/heavy-c-pct` | `session_0195rQEoH3nUGcQuURaGqpE7` | #179 |
 | D, timing and memory | D1, D2 | `claude/heavy-d-limits` | `session_0195rQEoHsuQHbyJbg4DXekN` | #181 |
@@ -23,7 +23,7 @@ may share a cause; A2's first reading is warehouse-only, and corpus runs are the
 | Item | Target | Worker | Root cause | Report to user | Fix PR | On main, next night |
 |---|---|---|---|---|---|---|
 | A1 | `//spec:update_reference_lane_test` | A | | | | |
-| A2 | `//spec:corpus_warehouse_verdict` | A2 | | | | |
+| A2 | `//spec:corpus_warehouse_verdict` | A2 | Proven: warehouse-only. The warehouse's JDBC driver (`WhStatement`) binds no parameter (every setter and `getParameterMetaData` throw Unsupported); since November core's DuckDB plans bind four kinds of slot (data: payloads `fba0a0f18`/`101b557bf`, a CSV path's check `eb5ff81fd`, a region's key, the #stamp id `e743dadad`); the server takes them since `a9a6ac4b5` (2026-11-17), the client was never wired. No single breaking commit. Reproduced locally (LOST 41, same names); each test's error by setter. Checked by the orchestrator (the setters, the commits) | 2026-12-10, no ruling on answers; go sent (the count from the server's describe; no per-family bisect) | #182 | |
 | A3 | `//spec:manifest_world_census` | A | | | | |
 | B1 | `//datacube:timeseries_sql_measure` | B | Proven: `2abbcf59d` (2026-11-15, C5-T step 6) made Node's DuckDB sends refuse a statement outside a run and wrapped every test's own sends in `asTest`; the two `manual` measures were not in the suite it checked and kept sending on the bare engine. Probe: wrapped, both pass. Checked by the orchestrator (the commit, the lines, the measures unchanged since 2026-11-13) | 2026-12-10, no ruling needed; go sent | #180 | |
 | B2 | `//datacube:ts_examples_measure` | B | Proven: `2abbcf59d` (2026-11-15, C5-T step 6) made Node's DuckDB sends refuse a statement outside a run and wrapped every test's own sends in `asTest`; the two `manual` measures were not in the suite it checked and kept sending on the bare engine. Probe: wrapped, both pass. Checked by the orchestrator (the commit, the lines, the measures unchanged since 2026-11-13) | 2026-12-10, no ruling needed; go sent | #180 | |
@@ -48,6 +48,8 @@ may share a cause; A2's first reading is warehouse-only, and corpus runs are the
   files are the CI session's (ORCHESTRATE.md section 7): brought to the user, not made.
 - 2026-12-10, worker B: a `manual` test is in no per-push lane, so a change that tightens a shared rule can leave it red
   until a heavy run: B1 and B2 went red on 2026-11-15 and were first listed on 2026-12-08.
+- 2026-12-10, worker A2: the warehouse verdict, a `manual` heavy lane, was the only test of the warehouse's JDBC driver
+  against core's plans, and went red unseen (last green 2026-10-17, red by 2026-11-26).
 
 ## Log
 
@@ -56,4 +58,5 @@ may share a cause; A2's first reading is warehouse-only, and corpus runs are the
 - 07:01: B1/B2's report (worker B, #180); checked; brought to the user; go sent (no ruling needed).
 - 07:08: B's fix on #180 (f8cc04fae), gates green, audit clean; orchestrator's review asks the audit's hoist (the timed region) and one run-heavy, the two targets' own lines read (the known-red list leaves the job green either way).
 - 07:04: C3's report (worker C, #179); checked; brought to the user; go sent (no ruling needed). C2 corrected: Jaro-Winkler already ledgered.
+- 07:08: A2's report (worker A2, #182); checked; brought to the user; go sent.
 - 07:05: D1's report (worker D, #181); checked; brought to the user; ruling asked.
