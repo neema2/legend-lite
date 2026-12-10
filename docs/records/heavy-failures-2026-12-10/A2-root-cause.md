@@ -119,14 +119,35 @@ change.
   name the folders".
   - **The server:** `--import DIR` (`87b500ab2`). With the audit's fixes (`2f341676f`), the folder must exist, must
     not be the root, and must neither be nor hold the data directory.
-  - **Core:** it stages into `<java.io.tmpdir>/legend-staging`, an absolute path.
-  - **The lane's backend:** it names that folder.
+  - **First design, replaced:** core staged every load in a fixed shared folder, `<java.io.tmpdir>/legend-staging`
+    (`2f341676f`, hardened in `e0919e65a`). The user and the orchestrator rejected it as a global for every load,
+    to let one lane's server read a file. It is deleted.
+  - **The design that stands** (`48c6864fa`, the user's and the orchestrator's redesign): the folder is a fact of the
+    database connection.
+    - **Core:** a typed, closed `Sessions.FileFolder(Path)`, absolute. A JDBC session holds it when made with
+      `Sessions.owned(connection, folder)`, absent by default; its views, locked and lazy forms give their owner's,
+      and a MongoDB session has none. It is not in the plan (G4) and not a system property.
+    - **Exec:** `PlanRunner` asks the session only where a file is staged. With a folder, the copy is a fresh
+      owner-only file inside it, and the database reads its absolute path. Without one, the copy is the private
+      temporary file, exactly as on `main`.
+    - **The lane's harness:** `DuckDbWarehouseBackend` makes a FRESH private folder (`Files.createTempDirectory`),
+      starts the server with `--import` set to it, and reports it (`TestBackend.fileFolder`). `MinimalCorpus`
+      opens each workspace session with it. No fixed name anywhere.
+    - **So, unlike the driver fix, A2b changes core's exec:** `Sessions`, `PlanRunner`, `DataLoads` and the MongoDB
+      connector's session.
   - **Follow-ups for the user,** recorded, not done: (i) refuse by name for a database that cannot read the runner's
     files; (iii) a native upload loader for the warehouse.
-- **Proof:**
+- **Proof of the earlier heads**, superseded by the final commit's proof in the PR's description:
   - Local on `2f341676f`: `//spec:corpus_warehouse_verdict`, `//warehouse:tests`, `//warehouse:tests_native` and
     `//core:census` all PASSED.
   - Gates run 48499608100: green.
   - The `run-heavy` run 48501100848, job 148998150085: `//spec:corpus_warehouse_verdict PASSED in 1.3s`.
+- **The landing audit** (xhigh, the whole PR diff, at `48c6864fa`): LAND AFTER FIXES. Its four should-fix findings
+  are taken in the commit after it:
+  - S1: this section rewritten for the redesign;
+  - S2: `run-heavy` and the local gates on the final commit;
+  - S3: `DataLoadsTest` proves a session's folder is honoured by a fenced DuckDB, and that a session without one is
+    refused;
+  - S4: `WarehouseImportFolderTest` reads through `--import`'s fence and is refused outside it.
 - **The known-red entry `//spec:corpus_warehouse_verdict` can come off** once this lands. The CI session or the user
   takes it off.

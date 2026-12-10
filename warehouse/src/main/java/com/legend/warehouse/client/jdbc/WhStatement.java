@@ -268,7 +268,7 @@ final class WhStatement implements java.sql.PreparedStatement {
         return false;
     }
 
-    // -- not supported: each says so, loudly --------------------------------
+    // -- the setters (the API's values) and, after them, what is not supported: each of those says so, loudly ----
 
     @Override
     public void setBoolean(int p0, boolean p1) throws java.sql.SQLException {

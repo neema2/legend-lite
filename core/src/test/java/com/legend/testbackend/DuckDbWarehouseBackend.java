@@ -105,7 +105,7 @@ final class DuckDbWarehouseBackend implements TestBackend {
             // the one folder the server reads files from, named at its start (the user's ruling of 2026-11-10: "the
             // server fences by default: its startup settings name the folders"), and given to every session on it as
             // the folder its database reads a load's file from (Sessions.FileFolder): a FRESH private folder (a random
-            // name, owner-only), beside the data directory. The heavy-failures program's A2b, the user's "A2b okay"
+            // name, owner-only), never holding the data directory (the server refuses one that does). The heavy-failures program's A2b, the user's "A2b okay"
             // and the orchestrator's redesign, 2026-12-10: until then the server fenced its own <data>/import, and
             // testLoadCsv's read of the runner's private copy was refused
             java.nio.file.Path importFolder;

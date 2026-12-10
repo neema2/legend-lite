@@ -27,7 +27,7 @@ class ImportFolderTest {
     }
 
     @Test
-    void aFolderBesideTheDataIsTheFenceAndTheDefaultIsInsideIt() throws Exception {
+    void aNamedFolderIsTheCatalogsImportFolderAndTheDefaultIsInsideTheData() throws Exception {
         DuckLibrary.load(Runfile.property("warehouse.duckdb.library"));
         Path root = Files.createTempDirectory("import-folder");
         Path data = root.resolve("data");
