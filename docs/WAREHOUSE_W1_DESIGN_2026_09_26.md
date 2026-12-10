@@ -103,6 +103,16 @@ GET  /sql/v1/catalogs/{c}/objects      → [{"schema", "name", "kind": "table"|"
 - **`describeOnly: true`:** the statement is prepared, never run, and the
   result carries its columns and no rows (a compiler asking what a query
   returns; Snowflake's query API has the same flag).
+  **Amended 2026-12-10** (the heavy-failures program's A2: the JDBC driver's
+  `getParameterMetaData`). A described result also carries:
+  - `parameterCount`, the `?`s the (last) statement binds, DuckDB's own count
+    (`duckdb_nparams`);
+  - `columnsAwaitParameters: true`, where DuckDB types the result only once
+    its parameters are bound (a table function given a `?`, as `read_csv(?)`).
+    Its `columns` are then empty, never guessed.
+
+  Both fields appear on a described result alone. In a script, the leading
+  statements run, and the last one is described.
 - **States:** `queued`, `running`, `succeeded`, `failed`, `cancelled`.
 - **Error codes:** a closed set:
   - `AUTH_REQUIRED`, `AUTH_INVALID`, `FORBIDDEN` (W2);

@@ -469,10 +469,19 @@ class WarehouseJdbcTest {
     }
 
     @Test
-    void setValuesAreNeverDroppedByRunningOtherText() throws SQLException {
+    void aPreparedStatementRunsOnlyItsOwnTextAndAHugeIndexStoresNothingMore() throws SQLException {
         try (java.sql.PreparedStatement p = remote.prepareStatement("SELECT ?")) {
+            // JDBC: another text on a prepared statement is refused, set values or not
+            assertThrows(SQLException.class, () -> p.executeQuery("SELECT 1"));
             p.setString(1, "x");
             assertThrows(SQLException.class, () -> p.executeQuery("SELECT 1"));
+            assertThrows(SQLException.class, () -> p.execute("SELECT 1"));
+            assertThrows(SQLException.class, () -> p.executeUpdate("SELECT 1"));
+            // a huge index is one entry, refused at the first gap when run, never a list grown to it
+            p.setString(Integer.MAX_VALUE, "far");
+            p.setString(1, "x");
+            SQLException gap = assertThrows(SQLException.class, p::executeQuery);
+            assertTrue(gap.getMessage().contains("parameter 2"), gap.getMessage());
             p.close();
             assertThrows(SQLException.class, p::clearParameters);
         }
@@ -483,7 +492,9 @@ class WarehouseJdbcTest {
         try (Connection c = connect(); Statement s = c.createStatement()) {
             s.execute("CREATE TABLE bound (k VARCHAR, v BIGINT)");
             try (java.sql.PreparedStatement p = c.prepareStatement("INSERT INTO bound VALUES (?, ?)")) {
-                // counting its parameters runs nothing (a describe): the table is still empty below
+                // counting its parameters runs nothing (a describe of ONE statement: a script's leading statements run
+                // as its describe prepares the last, as getMetaData's do and DuckDB's own driver's prepare did):
+                // the table is still empty below
                 assertEquals(2, p.getParameterMetaData().getParameterCount());
                 try (ResultSet rs = s.executeQuery("SELECT count(*) FROM bound")) {
                     assertTrue(rs.next());

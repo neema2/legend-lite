@@ -62,11 +62,21 @@ final class DataLoads {
         }
         try {
             // a private temporary file; inside the folder the session's database reads files from where it names one
-            // (Sessions.FileFolder, A2b): a fresh owner-only file there, its absolute path what the database reads
+            // (Sessions.FileFolder, A2b): a fresh file there (owner-only where POSIX), its absolute path what the database reads
             java.nio.file.Path staged = folder == null ? java.nio.file.Files.createTempFile("legend-load-", ".csv")
                     : java.nio.file.Files.createTempFile(folder.path(), "legend-load-", ".csv");
-            java.nio.file.Files.write(staged, bytes);
-            return new Staged(staged);
+            Staged copy = new Staged(staged);
+            boolean written = false;
+            try {
+                java.nio.file.Files.write(staged, bytes);
+                written = true;
+            } finally {
+                if (!written) {
+                    // a copy half written is deleted, never left behind (A2b's follow-up, 3); the failure goes on
+                    copy.close();
+                }
+            }
+            return copy;
         } catch (java.io.IOException e) {
             throw new UncheckedIOException(e);
         }

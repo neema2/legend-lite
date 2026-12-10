@@ -712,13 +712,14 @@ public final class WarehouseServer implements AutoCloseable {
     /**
      * {@code --port N --data DIR --catalog NAME... --user NAME:PASSWORD...
      * --concurrency N --queue N --max-rows N --retain-minutes N --result-memory-mb N --duckdb-library FILE
-     * --owner NAME... --allow-origin ORIGIN... --token-key-file FILE --token-minutes N --session-hours N}. An owner may
+     * --owner NAME... --allow-origin ORIGIN... --token-key-file FILE --token-minutes N --session-hours N --import DIR}. An owner may
      * do anything; every other user is a reader (§3 of the server program). With {@code --token-key-file} tokens are
      * signed with the key in FILE (made, owner-only, when absent), so a restart does not sign everyone out.
      * {@code --data DIR} is where the data lives; without it, a fresh temporary directory, removed when the server
      * stops, and said when it starts. {@code --import DIR} is the one directory the catalogs may read files from (an
-     * owner's load), in place of {@code <data>/import}: an existing directory that is not the root and neither is nor
-     * holds the data directory; without it, {@code <data>/import}. {@code --duckdb-library FILE} is DuckDB's library: beside a native executable by
+     * owner's load), in place of {@code <data>/import}: an existing directory, not a symbolic link or a junction, not
+     * the root, that neither is nor holds the data directory or the token key file; without it, {@code <data>/import},
+     * which must not hold the token key file either. {@code --duckdb-library FILE} is DuckDB's library: beside a native executable by
      * default; on the JVM it must be given.
      *
      * <p>An attached catalog is named by its kind's option, or by its URL alone ({@link Attachment}): {@code --postgres
@@ -966,14 +967,30 @@ public final class WarehouseServer implements AutoCloseable {
         if (table != null && (site == null || !singleUser || !TABLE.matcher(table).matches())) {
             throw new IllegalArgumentException("--table takes schema.name, with --app (or --site and --single-user)");
         }
+        if (tokenKeyFile != null) {
+            // the key that signs every token is never inside the folder a catalog reads (A2b's follow-up, 2): checked
+            // before the key is made, so a refused start writes no key there (the high audit's 1); a missing or
+            // malformed --import is refused by name here too. Without --import the folder is <data>/import, held to
+            // the same rule (the landing audit's S2; with no --data the data directory is a fresh one: nothing in it)
+            if (importDir != null) {
+                Catalogs.notHolding(importDir, tokenKeyFile, "the token key file");
+            } else if (data != null) {
+                // the folder as given, never normalized as text first: its ".." after a link is the file system's
+                // to resolve (the landing audit's re-audit, 1)
+                Path defaultImport = data.toAbsolutePath().resolve("import");
+                Catalogs.notInside("<data>/import " + defaultImport, defaultImport, null, tokenKeyFile,
+                        "the token key file");
+            }
+        }
         // no --data: a fresh directory, removed when the server stops (start registers that)
         Path temporaryData = null;
         if (data == null) {
             temporaryData = java.nio.file.Files.createTempDirectory("warehouse-");
             data = temporaryData;
         }
+        byte @Nullable [] key = tokenKeyFile == null ? null : tokenKey(tokenKeyFile);
         Config config = new Config(port, data, cats, users,
-                tokenKeyFile == null ? null : tokenKey(tokenKeyFile), Duration.ofMinutes(tokenMinutes),
+                key, Duration.ofMinutes(tokenMinutes),
                 new Statements.Limits(concurrency, queue, maxRows, Duration.ofMinutes(retainMinutes), resultMemoryMb << 20),
                 library, owners, origins, Duration.ofHours(sessionHours), Map.copyOf(attached), extensions, site, user,
                 importDir);

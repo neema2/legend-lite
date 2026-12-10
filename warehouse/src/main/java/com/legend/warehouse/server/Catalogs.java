@@ -73,25 +73,118 @@ public final class Catalogs implements AutoCloseable {
     }
 
     /**
-     * A named import folder ({@code --import DIR}), as the fence holds it (absolute, normalized), or refused by name: one
-     * that is missing or not a directory (never made here: a typo is not a folder), the file system's root, or one
-     * that is or holds the data directory (the catalogs' and the system database's files would be inside the fence --
-     * the A2b audit's 1, 2026-12-10). The default, {@code <data>/import}, is inside the data directory, never around it.
+     * A named import folder ({@code --import DIR}), as the fence holds it (absolute, normalized), or refused by name:
+     * <ul>
+     *   <li>one that is itself a symbolic link or a Windows junction (A2b's follow-up, 1, 2026-12-10; the landing
+     *   audit's S3): DuckDB fences the path as written, so
+     *   the fence would follow wherever the link is pointed later -- name the folder itself. A link in a folder ABOVE
+     *   it (macOS's {@code /var}, a link to {@code /private/var}) is taken: the path is the one the runner binds;</li>
+     *   <li>a regular file, or nothing there (never made here: a typo is not a folder);</li>
+     *   <li>the file system's root;</li>
+     *   <li>one that is or holds the data directory (the catalogs' and the system database's files would be inside
+     *   the fence -- the A2b audit's 1).</li>
+     * </ul>
+     * The default, {@code <data>/import}, is inside the data directory, never around it.
      */
-    static Path fenced(Path importDir, Path dataDir) throws IOException {
+    static Path fenced(Path importDir, Path dataDir) {
+        Path given = folder(importDir);
+        notHolding(importDir, dataDir, "the data directory");
+        return given;
+    }
+
+    /** {@code importDir} as the fence holds it, refused by name unless an existing directory that is no link and not
+     *  the root ({@link #fenced}'s first three rules); a path the file system cannot resolve, refused by name too. */
+    private static Path folder(Path importDir) {
         Path given = importDir.toAbsolutePath().normalize();
-        if (!Files.isDirectory(given)) {
+        if (Files.isRegularFile(given, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+            throw new IllegalArgumentException("--import " + importDir + " is a file, not a directory");
+        }
+        String linked = "--import " + importDir + " is a symbolic link (or a junction): name the folder itself, never a"
+                + " link the fence would follow wherever it is pointed";
+        if (Files.isSymbolicLink(given)) {
+            throw new IllegalArgumentException(linked);   // a dangling one too: said as the link it is
+        }
+        if (!Files.isDirectory(given, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
             throw new IllegalArgumentException("--import " + importDir + ": no such directory");
         }
-        Path real = given.toRealPath();
+        String who = "--import " + importDir;
+        Path real = resolved(who, given);
+        // a Windows junction, which isSymbolicLink does not see (the landing audit's S3): its real path leaves its real
+        // parent. The name is compared ignoring letter case and Unicode form, which a case-insensitive file system
+        // (macOS's APFS, Windows) may store otherwise than it was typed: such a folder is the folder itself (the
+        // re-audit's 2)
+        Path parent = given.getParent();
+        if (parent != null && !(java.util.Objects.equals(real.getParent(), resolved(who, parent))
+                && sameName(real.getFileName(), java.util.Objects.requireNonNull(given.getFileName(),
+                        "a path with a parent has a name")))) {
+            throw new IllegalArgumentException(linked);
+        }
         if (real.getParent() == null) {
             throw new IllegalArgumentException("--import " + importDir + ": the file system's root fences nothing");
         }
-        if (dataDir.toRealPath().startsWith(real)) {
-            throw new IllegalArgumentException("--import " + importDir + " is or holds the data directory " + dataDir
-                    + ": the catalogs' own files would be readable through it");
-        }
         return given;
+    }
+
+    /** Whether two file names are one, ignoring letter case and Unicode normalization (NFC). */
+    private static boolean sameName(@Nullable Path a, Path b) {
+        return a != null && java.text.Normalizer.normalize(a.toString(), java.text.Normalizer.Form.NFC)
+                .equalsIgnoreCase(java.text.Normalizer.normalize(b.toString(), java.text.Normalizer.Form.NFC));
+    }
+
+    /**
+     * Refused by name where {@code importDir} is or holds {@code held} (the data directory, the token key file: a
+     * file read through that name would be readable through the fence), and where the folder itself breaks
+     * {@link #fenced}'s rules. Compared both as written -- the path DuckDB fences, which a link inside the folder would
+     * otherwise slip past (the high audit's 2, 2026-12-10) -- and on real paths, the real path taken from {@code held}
+     * as given, never text-normalized first (a {@code ..} after a link is the file system's to resolve: the landing
+     * audit's S1); a {@code held} not made yet (a token key file made at start) by its nearest existing ancestor's
+     * real path. This closes the named paths only: a link made inside the folder, to the key under another name, is
+     * as readable as anything an owner puts there -- the folder is as safe as who can write it.
+     */
+    static void notHolding(Path importDir, Path held, String what) {
+        Path given = folder(importDir);
+        notInside("--import " + importDir, given, resolved("--import " + importDir, given), held, what);
+    }
+
+    /** {@code held}, refused by name where it lies inside {@code folder} (as written, or by real path: {@code real},
+     *  the folder's own real path, or null for a folder not made yet); {@code who} names the folder in the refusal. */
+    static void notInside(String who, Path folder, @Nullable Path real, Path held, String what) {
+        // as written: both normalized as text, the path DuckDB fences; by real path: each resolved as given, a ".."
+        // after a link the file system's to resolve (the landing audit's S1, and its re-audit's 1 for the folder)
+        Path folderAsGiven = folder.toAbsolutePath();
+        Path heldAsGiven = held.toAbsolutePath();
+        Path heldNormal = heldAsGiven.normalize();
+        boolean inside = heldNormal.startsWith(folderAsGiven.normalize()) || real != null && heldNormal.startsWith(real);
+        if (!inside) {
+            Path folderReal = real != null ? real
+                    : Files.exists(folderAsGiven) ? resolved(who, folderAsGiven) : realOfAbsent(who, folderAsGiven);
+            Path heldReal = Files.exists(heldAsGiven) ? resolved(who, heldAsGiven) : realOfAbsent(who, heldAsGiven);
+            inside = folderReal != null && heldReal != null && heldReal.startsWith(folderReal);
+        }
+        if (inside) {
+            throw new IllegalArgumentException(who + " is or holds " + what + " " + held
+                    + ": it would be readable through the fence");
+        }
+    }
+
+    /** {@code p}'s real path, or a refusal by name where the file system cannot resolve it (a loop, a part it cannot
+     *  read: the landing audit's N4), never an I/O failure's stack trace; {@code who} names the flag. */
+    static Path resolved(String who, Path p) {
+        try {
+            return p.toRealPath();
+        } catch (IOException e) {
+            throw new IllegalArgumentException(who + ": " + p + " cannot be resolved (" + e.getMessage() + ")", e);
+        }
+    }
+
+    /** An absent path's real path: its nearest existing ancestor's (as given, its links and {@code ..} the file
+     *  system's to resolve), with the rest as written; null where none exists. */
+    private static @Nullable Path realOfAbsent(String who, Path absent) {
+        Path ancestor = absent.getParent();
+        while (ancestor != null && !Files.exists(ancestor)) {
+            ancestor = ancestor.getParent();
+        }
+        return ancestor == null ? null : resolved(who, ancestor).resolve(ancestor.relativize(absent)).normalize();
     }
 
     public static boolean validName(String name) {

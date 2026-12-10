@@ -34,9 +34,10 @@ final class WhStatement implements java.sql.PreparedStatement {
     private int maxRows;
     private volatile @Nullable String inFlight;
     private boolean closed;
-    /** The prepared statement's values, by index from 1 (slot 0 unused); {@link #UNSET} where none is set yet. */
-    private final java.util.ArrayList<@Nullable Object> parameters = new java.util.ArrayList<>();
-    private static final Object UNSET = new Object();
+    /** The prepared statement's values set, by index from 1 (a sorted map: a large index stores one entry, never a
+     *  run of empty slots; A2b's follow-up, 6). A null value is a set SQL NULL ({@link #NULL}), never an unset one. */
+    private final java.util.TreeMap<Integer, Object> parameters = new java.util.TreeMap<>();
+    private static final Object NULL = new Object();
 
     WhStatement(WhConnection conn, @Nullable String prepared) {
         this.conn = conn;
@@ -98,10 +99,13 @@ final class WhStatement implements java.sql.PreparedStatement {
     /** The values set, in order; refused where one below the highest set is not (JDBC: every parameter set). */
     private java.util.List<@Nullable Object> values() throws SQLException {
         java.util.List<@Nullable Object> out = new java.util.ArrayList<>();
-        for (int i = 1; i < parameters.size(); i++) {
+        if (parameters.isEmpty()) return out;
+        int last = parameters.lastKey();
+        for (int i = 1; i <= last; i++) {
             Object v = parameters.get(i);
-            if (v == UNSET) throw new SQLException("parameter " + i + " of the prepared statement is not set");
-            out.add(v);
+            // the first gap refuses: a gap below a huge index refuses at once, never walks to it
+            if (v == null) throw new SQLException("parameter " + i + " of the prepared statement is not set");
+            out.add(v == NULL ? null : v);
         }
         return out;
     }
@@ -111,8 +115,7 @@ final class WhStatement implements java.sql.PreparedStatement {
         text();   // a plain statement has no parameters
         if (closed) throw new SQLException("the statement is closed");
         if (index < 1) throw new SQLException("parameter index " + index + ": parameters are numbered from 1");
-        while (parameters.size() <= index) parameters.add(UNSET);
-        parameters.set(index, value);
+        parameters.put(index, value == null ? NULL : value);
     }
 
     /** A Double as the API binds one: never NaN or an infinity, which it binds no number as. */
@@ -140,11 +143,11 @@ final class WhStatement implements java.sql.PreparedStatement {
         return (int) Math.max(0, updateCount);
     }
 
-    /** {@code sql} run as text alone: refused on a prepared statement holding set values, never dropping them. */
+    /** {@code sql} run as text alone: on a prepared statement, refused (JDBC: a PreparedStatement runs its own text,
+     *  {@code execute()}; A2b's follow-up, 6), set values or not. */
     private String unbound(String sql) throws SQLException {
-        if (parameters.size() > 1) {
-            throw new SQLException("a prepared statement with parameters set runs its own text (execute()), not "
-                    + "another's");
+        if (prepared != null) {
+            throw new SQLException("a prepared statement runs its own text (execute()), not another's");
         }
         return sql;
     }

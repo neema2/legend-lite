@@ -115,9 +115,13 @@ public final class Sessions {
 
     /**
      * The one folder a database reads a load's file from, named by the database's own settings (the warehouse's
-     * {@code --import}, A2b, the user's ruling of 2026-12-10: "the server fences by default: its startup settings name
-     * the folders", 2026-11-10). Where a session has one, the runner stages a load's copy as a fresh private file inside
-     * it, and the database reads that absolute path; where it has none, the copy is a private temporary file. Absolute
+     * {@code --import}; A2b, the user's "A2b okay" of 2026-12-10, under their ruling of 2026-11-10: "the server fences
+     * by default: its startup settings name the folders"). Where a session has one, the runner stages a load's copy as
+     * a fresh private file inside it, and the database reads that absolute path; where it has none, the copy is a
+     * private temporary file. The copy is owner-only (rw------- where the file system is POSIX; on Windows the
+     * folder's ACL decides), so the database must run as the runner's own OS user
+     * on the same machine (a server elsewhere cannot read the runner's file: unsupported, its read fails; refusing it by
+     * name is a follow-up of A2b's). Absolute
      * and normalized, or refused by name.
      */
     public record FileFolder(java.nio.file.Path path) {
@@ -292,6 +296,11 @@ public final class Sessions {
      *  caller's to keep (D70): a second session over the same connection has a state of its own. */
     public static Session borrowed(Connection connection) {
         return new Jdbc(connection, false, null);
+    }
+
+    /** {@link #borrowed(Connection)}, its database reading a load's file from {@code folder} ({@link FileFolder}). */
+    public static Session borrowed(Connection connection, FileFolder folder) {
+        return new Jdbc(connection, false, folder);
     }
 
     /** A non-closing view of {@code session}: the same connection, state and version; closing it closes nothing
