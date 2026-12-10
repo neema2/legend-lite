@@ -86,16 +86,16 @@ class DataSourceServersTest {
         }
     }
 
-    /** A Pure Integer up to 2^127 reads back exactly on MariaDB and MySQL, alone and in a list (2026-12-10, the
+    /** A Pure Integer up to 2^127 reads back exactly on MariaDB, MySQL and H2, alone and in a list (2026-12-10, the
      *  heavy-failures program's follow-up to C3: MySQL wrote a HUGEINT literal as {@code CAST(v AS DECIMAL(38,0))} and
-     *  both read a list's HUGEINT through a DECIMAL(38,0) column, which clip a 39-digit value to 10^38 - 1, measured).
-     *  MySQL's computed list is not asserted: its ordered array is GROUP_CONCAT text read back as JSON, which makes a
+     *  MariaDB read a computed list's HUGEINT through a DECIMAL(38,0) column, which clip a 39-digit value to
+     *  10^38 - 1, measured; H2 passed before as after, kept as the in-process witness). MySQL's computed list is not asserted: its ordered array is GROUP_CONCAT text read back as JSON, which makes a
      *  double of any integer past 2^64 and of any decimal (measured on 8.4.11), a separate defect reported with this
      *  fix. */
     @Test
-    void aThirtyNineDigitIntegerIsExactOnMariaDbAndMySql() throws Exception {
+    void aThirtyNineDigitIntegerIsExactOnMariaDbMySqlAndH2() throws Exception {
         String max = "170141183460469231731687303715884105727";
-        for (DatabaseType type : java.util.List.of(DatabaseType.MariaDB, DatabaseType.MySQL)) {
+        for (DatabaseType type : java.util.List.of(DatabaseType.MariaDB, DatabaseType.MySQL, DatabaseType.H2)) {
             String one = rows(type, "|" + max);
             assertTrue(one.contains(max), type + ": the value alone: " + one);
             String negative = rows(type, "|-" + max);
