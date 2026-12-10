@@ -101,7 +101,7 @@ order). It touches the core's lowering (`SideOrdinal`), so it takes `run-heavy` 
   stay the list's.
 - **A union of such sides** keeps its branches' order: `branchOrder` spells a star frame's columns beside the branch
   index (the landing audit's finding 2).
-- **What keeps its unnest:** a NULL or untyped (empty) list. DuckDB's table `UNNEST` refuses NULL, so such a list stays
+- **What keeps its unnest:** a NULL, untyped or empty list. DuckDB's table `UNNEST` refuses NULL, so such a list stays
   as it was; with no rows, it has no order to define. A computed list keeps its unnest too.
 - **The compaction fold:** a list literal of written values holds no NULL, so its compaction is the list itself (a fact
   the literal fixes). It is written uncompacted.

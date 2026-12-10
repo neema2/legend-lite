@@ -149,10 +149,11 @@ public class MariaDb extends AnsiSqlRenderer {
      *  {@link #nestedElement} (the landing audit, measured on MariaDB 11.4). */
     @Override
     protected SqlWriter listElementsSource(SqlWriter writer, SqlSource.ListElements le) {
-        if (le.element().type() instanceof SqlType.Decimal) {
+        if (le.element().type() instanceof SqlType.Decimal || le.element().type() == SqlType.Scalar.HUGEINT) {
             // a Decimal through the DECIMAL(38,18) column would be clipped (1.0000000000000000001 read as
             // 1.000000000000000000, a wider one cut to the column's largest; measured on MariaDB 11.4 and MySQL 8.4: the
-            // landing audit of C3): the literal's rows, each value as written
+            // landing audit of C3), and a 39-digit HUGEINT through DECIMAL(38,0) (the delta audit, measured): the
+            // literal's rows, each value as written
             return literalRowsSource(writer, le);
         }
         String e = param("__e");

@@ -200,6 +200,14 @@ class SideOrdinalTest {
     }
 
     @Test
+    void anEmptyLiteralKeepsItsUnnest() {
+        // no rows, no places (the landing audit of C3: a typed empty literal reached H2's refusal)
+        SqlExpr empty = new SqlExpr.ArrayLit(List.of(), new com.legend.sql.TypeFact.Typed(
+                new SqlType.Array(SqlType.Scalar.BIGINT), false));
+        assertEquals(null, SideOrdinal.defined(unnestOf(empty, SqlType.Scalar.BIGINT)));
+    }
+
+    @Test
     void aComputedListKeepsItsUnnest() {
         // a sorted list is a list function some dialects write only by placing the lone unnest (#179's round, C3)
         SqlExpr sorted = SqlExpr.Call.of(com.legend.sql.SqlFn.LIST_SORT, new SqlExpr.ArrayLit(
