@@ -1,5 +1,7 @@
 # The comment rule: a comment says what the code is now, never how it got there
 
+**Signed off:** the user, 2026-12-10: "Yours - history out, three kinds kept"
+
 *The user, 2026-12-10, on a review's finding that the code's comments carry its history: "Are you suggesting taking all
 the comments out from code? Honestly I would love that and put agents.md to stop doing that - or different suggestion".
 The session's different suggestion was put to them the same day: no comment by default, history out, and three kinds
