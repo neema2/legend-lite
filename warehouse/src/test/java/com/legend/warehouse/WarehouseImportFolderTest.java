@@ -41,7 +41,7 @@ class WarehouseImportFolderTest {
         try (Connection c = DriverManager.getConnection("jdbc:warehouse:http://127.0.0.1:" + s.port()
                 + "/main?user=alice&password=alice-pw"); Statement st = c.createStatement()) {
             try (ResultSet rs = st.executeQuery("SELECT sum(a) FROM read_csv('" + inDrop + "')")) {
-                rs.next();
+                org.junit.jupiter.api.Assertions.assertTrue(rs.next());
                 assertEquals(1L, rs.getLong(1));
             }
             for (Path refused : List.of(inDefault, outside)) {

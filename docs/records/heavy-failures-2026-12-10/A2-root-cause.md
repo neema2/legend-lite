@@ -119,8 +119,9 @@ change.
   name the folders".
   - **The server:** `--import DIR` (`87b500ab2`). With the audit's fixes (`2f341676f`), the folder must exist, must
     not be the root, and must neither be nor hold the data directory.
-  - **First design, replaced:** core staged every load in a fixed shared folder, `<java.io.tmpdir>/legend-staging`
-    (`2f341676f`, hardened in `e0919e65a`). The user and the orchestrator rejected it as a global for every load,
+  - **First designs, replaced:** the lane fenced the JVM's temporary directory itself (`87b500ab2`), then core
+    staged every load in a fixed shared folder, `<java.io.tmpdir>/legend-staging` (`2f341676f`, hardened in
+    `e0919e65a`). The user and the orchestrator rejected it as a global for every load,
     to let one lane's server read a file. It is deleted.
   - **The design that stands** (`48c6864fa`, the user's and the orchestrator's redesign): the folder is a fact of the
     database connection.
@@ -137,15 +138,18 @@ change.
       connector's session.
   - **Follow-ups for the user,** recorded, not done: (i) refuse by name for a database that cannot read the runner's
     files; (iii) a native upload loader for the warehouse.
-- **Proof of the earlier heads**, superseded by the final commit's proof in the PR's description:
+- **Proof of the earlier heads** (the replaced design), superseded by the final commit's proof in PR #182's
+  description:
   - Local on `2f341676f`: `//spec:corpus_warehouse_verdict`, `//warehouse:tests`, `//warehouse:tests_native` and
     `//core:census` all PASSED.
   - Gates run 48499608100: green.
   - The `run-heavy` run 48501100848, job 148998150085: `//spec:corpus_warehouse_verdict PASSED in 1.3s`.
 - **The landing audit** (xhigh, the whole PR diff, at `48c6864fa`): LAND AFTER FIXES. Its four should-fix findings
-  are taken in the commit after it:
+  are taken in `2b9215e79` and `8f9a7ae83` (the second: the fence test names no database, a test backend owning its
+  fence, `TestBackend.fenceTo`), and its re-audit (xhigh, at `8f9a7ae83`) found them closed but for S2 and this
+  record's residue:
   - S1: this section rewritten for the redesign;
-  - S2: `run-heavy` and the local gates on the final commit;
+  - S2: `run-heavy` on the final commit, its line in PR #182's description;
   - S3: `DataLoadsTest` proves a session's folder is honoured by a fenced DuckDB, and that a session without one is
     refused;
   - S4: `WarehouseImportFolderTest` reads through `--import`'s fence and is refused outside it.

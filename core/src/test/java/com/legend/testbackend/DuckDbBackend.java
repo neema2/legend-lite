@@ -54,7 +54,8 @@ final class DuckDbBackend extends InProcessBackend {
      *  external access off, which a session cannot turn back on. */
     @Override
     public java.util.List<String> fenceTo(java.nio.file.Path folder) {
-        return java.util.List.of("SET allowed_directories = ['" + folder.toAbsolutePath() + "']",
+        return java.util.List.of("SET allowed_directories = ['" + folder.toAbsolutePath().toString().replace("'", "''")
+                + "']",
                 "SET enable_external_access = false");
     }
 
