@@ -13,7 +13,7 @@ heavy run on #183, job 149038886172, which is S463 + A3 alone).
 - **A3** (#183, merged `9926619ea`): `NameResolver` keeps a primitive extension's type variables, so legend-pure's
   `cast.pure` loads (it was a dropped source since `3e7e1d1d2`, 2026-11-05) and its 11 functions type.
 - **(c2)** (this PR): a comparison written in a function's body keeps its source position and records its function
-  (`TypedNativeCall.writtenIn`); since `b45280a41` (2026-11-27) it had lost its position, and the lane, which joins
+  (`TypedNativeCall.bodyOf`); since `b45280a41` (2026-11-27) it had lost its position, and the lane, which joins
   calls by position, read each as ABSENT. Every spelling it moves is a comparison the type-checker marks
   (`EqualityClasses`' table: `equal`, `eq`, `in`, `contains`, `indexOf`, `<`, `<=`, `>`, `>=`, `compare`, two-argument
   `max`/`min`), plus `not`: `$a != $b` is `not(equal(...))` at the operator's one position, and the join keeps one call

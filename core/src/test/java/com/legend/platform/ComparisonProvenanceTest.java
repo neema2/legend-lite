@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Where a comparison's code came from, after the query's functions stand in it (heavy failures A1, option c2,
  * 2026-12-10): a comparison written in a function's body keeps its position and names the function
- * ({@link TypedNativeCall#writtenIn}); the query's own names none and is {@link TypedNativeCall#theQuerysOwn}. Until
+ * ({@link TypedNativeCall#bodyOf}); the query's own names none and is {@link TypedNativeCall#theQuerysOwn}. Until
  * 2026-12-10 a body's comparison lost its position instead.
  */
 class ComparisonProvenanceTest {
@@ -60,7 +60,7 @@ class ComparisonProvenanceTest {
             assertEquals(1, found.size(), q + ": " + found);
             TypedNativeCall c = found.get(0);
             assertNotNull(c.pos(), q + ": a body's comparison keeps its position");
-            assertTrue(c.writtenIn() != null && c.writtenIn().startsWith("x::"), q + ": " + c.writtenIn());
+            assertTrue(c.bodyOf() != null && c.bodyOf().startsWith("x::"), q + ": " + c.bodyOf());
             assertFalse(c.theQuerysOwn(), q);
         }
     }
@@ -74,7 +74,7 @@ class ComparisonProvenanceTest {
             assertEquals(1, found.size(), q + ": " + found);
             TypedNativeCall c = found.get(0);
             assertNotNull(c.pos(), q + ": the query's own comparison keeps its position");
-            assertNull(c.writtenIn(), q);
+            assertNull(c.bodyOf(), q);
             assertTrue(c.theQuerysOwn(), q);
         }
     }
@@ -83,13 +83,14 @@ class ComparisonProvenanceTest {
     @DisplayName("the query's own comparison kept for its call (an upcast side) names no function and keeps its position")
     void theQuerysOwnKeptForItsCallNamesNone() {
         // kept for its call (a side upcast to Number), it reaches UserCallInliner.atTheCall naming no function: the
-        // query's own, not a body's (a side that can raise: its answer still evaluates the comparison)
+        // query's own, answered as the record (a side that can raise is still evaluated), never as a plain call whose
+        // provenance would be guessed (atTheCall throws then); its comparison keeps its position
         String q = "|[1, 2]->at(5)->cast(@Number) == 1.5";
         List<TypedNativeCall> found = comparisons(q);
         assertEquals(1, found.size(), q + ": " + found);
         TypedNativeCall c = found.get(0);
         assertNotNull(c.pos(), q + ": the query's own comparison keeps its position");
-        assertNull(c.writtenIn(), q);
+        assertNull(c.bodyOf(), q);
         assertTrue(c.theQuerysOwn(), q);
     }
 
@@ -111,7 +112,7 @@ class ComparisonProvenanceTest {
     void provenanceSurvivesTheStoreResolver() {
         // every rebuild of the call after it is marked (the inliner's substitutions, the store resolver's rewrite onto
         // the table's columns) goes through TypedNativeCall's with/withChildren/calling/asWritten/withInfo, which carry
-        // writtenIn; a rebuild by a narrower constructor would drop it, and only this sees that past the inliner
+        // bodyOf; a rebuild by a narrower constructor would drop it, and only this sees that past the inliner
         var ctx = Compiler.compileModel(STORED);
         var specs = new SpecCompiler(ctx);
         List<TypedSpec> body = specs.typeQueryBodyMarked(com.legend.compiler.NameResolver.resolveQuery(
@@ -124,7 +125,7 @@ class ComparisonProvenanceTest {
         assertEquals(1, found.size(), String.valueOf(found));
         TypedNativeCall c = found.get(0);
         assertNotNull(c.pos(), "a body's comparison keeps its position past phase H");
-        assertEquals("m::isThirty", c.writtenIn());
+        assertEquals("m::isThirty", c.bodyOf());
         assertFalse(c.theQuerysOwn());
     }
 }

@@ -30,6 +30,7 @@ class DatesTypedByTheirColumnsTest {
     private static final String MODEL = """
             ###Pure
             Class p::Trade { id: Integer[1]; day: Date[1]; at: Date[1]; }
+            function p::before(a: Date[1], b: Date[1]): Boolean[1] { $a < $b }
             ###Relational
             Database p::DB ( Table TRADE (ID INTEGER PRIMARY KEY, DAY DATE, AT TIMESTAMP) )
             ###Mapping
@@ -90,6 +91,20 @@ class DatesTypedByTheirColumnsTest {
                         && e.getMessage().contains("the types of the columns its two sides read")
                         && e.getMessage().contains("datePart()"), c.getKey() + ": " + e.getMessage());
             }
+        }
+    }
+
+    /** The planning-time refusal is the query's alone (heavy failures A1, option c2, 2026-12-10): the same day against
+     *  a date-time, compared in a function's body whose author declared both sides the abstract Date, is the function's
+     *  comparison -- it keeps its position and names its function ({@code TypedNativeCall.bodyOf}), and is planned and
+     *  run -- while written in the query it is refused (above). */
+    @Test
+    void aBodysComparisonIsNotRefusedAsTheQuerys() throws Exception {
+        String model = MODEL.formatted(TestBackends.platform().type());
+        String q = "|p::Trade.all()->filter(x|p::before($x.day, $x.at))->project(~[id: x|$x.id])";
+        try (Connection connection = TestBackends.platform().open()) {
+            Lean.Result r = Lean.established(model, q, "p::RT", connection);
+            assertEquals(List.of(List.of(2L)), r.rows(), q + "\n" + r.text());
         }
     }
 

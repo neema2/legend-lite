@@ -42,7 +42,7 @@ public final class EqualityClasses {
 
     /**
      * {@code answer}, a comparison not the query's own, its provenance recorded: written in {@code function}'s body, its
-     * position kept ({@code TypedNativeCall.writtenIn}); code lite writes itself ({@code function} null: an island's
+     * position kept ({@code TypedNativeCall.bodyOf}); code lite writes itself ({@code function} null: an island's
      * translation, a planner's frame) carries no position, as a mapping's translation has none. Why: a comparison of
      * two values typed only by their columns is refused where the query is planned ({@code lowering.HeldKinds}) only
      * where the query's author wrote it ({@code TypedNativeCall.theQuerysOwn}) -- a function's author who declared a
@@ -58,7 +58,7 @@ public final class EqualityClasses {
         }
         Comparison comparison = COMPARISONS.get(com.legend.builtin.Comparisons.lites(c.callee().id()));
         return comparison == null || comparison.kind() == TypedCrossTypeComparison.Kind.ASSERT ? answer
-                : function == null ? c.with(c.args(), c.info(), null) : c.writtenIn(function);
+                : function == null ? c.with(c.args(), c.info(), null) : c.inTheBodyOf(function);
     }
 
     /** A comparison the rule reads: its kind and its operator as a message writes it. */

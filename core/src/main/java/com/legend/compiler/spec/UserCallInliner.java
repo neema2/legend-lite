@@ -509,7 +509,17 @@ public final class UserCallInliner {
         if (!(kids instanceof com.legend.compiler.spec.typed.TypedRunTimeComparison c)) {
             return kids;
         }
-        return c.function() == null ? specs.atTheCall(c) : EqualityClasses.notTheQuerys(specs.atTheCall(c), c.function());
+        TypedSpec answer = specs.atTheCall(c);
+        if (c.function() != null) {
+            return EqualityClasses.notTheQuerys(answer, c.function());
+        }
+        if (answer instanceof com.legend.compiler.spec.typed.TypedNativeCall) {
+            // no default (invariant 4): a kept comparison naming no function is the query's own only as the record or a
+            // constant (its never-equal answer); answered as a plain call, its provenance would be guessed
+            throw new IllegalStateException("a comparison kept for its call names no function and is answered as a call: "
+                    + c);
+        }
+        return answer;
     }
 
     /**

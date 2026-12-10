@@ -134,7 +134,7 @@ Open points if it is ruled:
 The user's rulings:
 - S463 stays ("Okay on is()"). `is` of a primitive is refused, and the enumeration-against-a-primitive case too.
 - The comparison design is (c2) ("Yes on c2"). A comparison keeps its position and records its provenance,
-  `TypedNativeCall.writtenIn`. The lowering asks one question of it, `theQuerysOwn()`. There is no fallback.
+  `TypedNativeCall.bodyOf`. The lowering asks one question of it, `theQuerysOwn()`. There is no fallback.
 
 Option (d) (no distinction) was measured and rejected: it changes the answers of five working cases
 (LiteralRuleAnswersTest ×2, RunTimeComparisonTest ×2, UpstreamTiesTest), because `Equalities.kindsApart` reads
