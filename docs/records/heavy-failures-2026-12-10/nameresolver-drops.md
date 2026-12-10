@@ -54,9 +54,30 @@ For its own PR, with measurement:
   accepted whatever the class's type variable is, and `Class my::X(n: NoSuchType[1]) {}` compiles where upstream
   refuses it: AGENTS.md common mistake 10. Fixing it refuses programs that compile today.
 
-Also seen, not fixed:
+Also seen, not fixed (latent unresolved pass-throughs):
 - An embedded mapping's `~primaryKey` operations are never name-resolved.
 - A relation mapping's column expressions (`RelationFunction.columns`) are never name-resolved.
-- A column spec's `colType` is never name-resolved.
+- A column spec's `colType` is never name-resolved, and its stereotypes' and tagged values' profiles ride through
+  unresolved (a derived property's resolve, `resolveProfile`).
+- A function reference's written node (`Realization.Ref.source`) is kept as written beside its resolved
+  `functionFqn`; `aConstraintKeepsItsExternalIdOwnerAndSpan` pins that.
 
-None of them is read after D today.
+None of them is read after D today. The guard sees only `new` calls made by NameResolver itself: the with...() methods
+of other classes it calls (`AppliedFunction.withParameters`, `withProfile`, `KeyExpression.withValue`,
+`GraphFetchLiteral.withArguments`/`withClassNames` and the like) were checked by hand by the audit and keep every
+component today.
+
+## 5. What moves
+
+- **No test answer moves in the packages run here:** `//core:core_tests_compiler`, `_platform`, `_normalizer` and
+  `_protocol` are green, the 18 new tests aside.
+- **Expected to move only where the platform grammar declares a class type variable** whose type is written bare or
+  imported and read by a body (item 7): legend-pure's sources, the PCT and the manifest census. There, bodies typed go
+  up and walls go down, toward legend-pure's own verdict. A3's fix moved `//spec:manifest_world_census`,
+  `SpecBodyCensusTest` and `//spec:update_reference_lane_test` the same way. The labelled heavy run on the final commit
+  measures it, and the PR reports the numbers.
+- **One consistency change to watch:** an embedded mapping's `~primaryKey` now survives a sub-mapping whose names
+  resolve. It reaches `ViewRelation.throughFrame` (`:440-445`) as a fully-qualified spelling already did, where a key
+  that a view does not carry is refused by name (`ViewRelation.java:353`).
+- **Equality:** `ConstraintDefinition.equals` now sees `externalId` and `owner`, and `ColSpec.equals` sees `colType`,
+  on resolved trees; no reader after D compares them.

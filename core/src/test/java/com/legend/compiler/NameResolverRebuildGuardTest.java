@@ -20,9 +20,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * constructor, each component passed. A convenience constructor defaults the components it does not take -- the
  * shape of every drop found (a primitive extension's type variables, a constraint's externalId, owner and span, a
  * parameter's span, the parsed model's unclaimed sections and spans) -- so it is refused here by construction, for
- * every record type the resolver makes, a new one included: the list is read from NameResolver's own bytecode, never
- * kept by hand. (A component passed through unresolved, as a class's own type variables were, is not a constructor's
- * shape: NameResolverTest holds those cases one by one.)
+ * every record type NameResolver constructs DIRECTLY ({@code new X(...)} in it or its nested classes and lambdas), a
+ * new one included: the list is read from NameResolver's own bytecode, never kept by hand. What it cannot see: a
+ * record another class's with...() method rebuilds, a canonical call passed a literal default in place of the old
+ * component, and a constructor reference ({@code X::new}); and a component passed through unresolved, as a class's own
+ * type variables were. NameResolverTest holds those cases one by one.
  */
 class NameResolverRebuildGuardTest {
 
