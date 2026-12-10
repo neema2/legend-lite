@@ -297,6 +297,21 @@ public class Trino extends AnsiSqlRenderer {
         return super.source(writer, src, depth);
     }
 
+    /** A list's elements with their places ({@link com.legend.sql.SqlSource.ListElements}): {@code UNNEST(xs) WITH
+     *  ORDINALITY AS alias(element, __ord)}, a list of rows each wrapped in a row of one field, as a marker's
+     *  ({@link #unnest}); its place 1-based (2026-12-10, C3). */
+    @Override
+    protected SqlWriter listElementsSource(SqlWriter writer, com.legend.sql.SqlSource.ListElements le) {
+        if (!"__ord".equals(le.ordinal().name())) {
+            throw new DialectCapability("a list's places named '" + le.ordinal().name() + "' reached Trino, whose"
+                    + " ordinal column is __ord");
+        }
+        SqlSelect marker = new SqlSelect(List.of(new SqlSelect.Projection(SqlExpr.Call.of(SqlFn.UNNEST, le.list()),
+                le.element().name(), le.element())), false, new com.legend.sql.SqlSource.Dual(), null, List.of(), null,
+                null, List.of(), null, null, List.of(le.element()));
+        return writer.piece(unnest(marker, le.alias(), true));
+    }
+
     /** {@code UNNEST(xs, ys) AS alias(a, b)}: a NULL list as an empty one of its element's type (no row either way),
      *  a list of rows each wrapped in a row of one field; {@code ordinal}: {@code WITH ORDINALITY}, the position a
      *  column {@code __ord}. */

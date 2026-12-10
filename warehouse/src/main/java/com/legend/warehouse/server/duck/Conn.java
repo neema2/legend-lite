@@ -49,26 +49,43 @@ public final class Conn implements AutoCloseable {
     }
 
     /**
-     * The columns {@code sql} will return, without running it. In a script the leading statements do run
-     * (the last one may depend on them), as DuckDB's JDBC driver's prepare did.
+     * What a statement will return and how many parameters it binds: its columns, and its {@code ?}s' count.
+     * {@code columns} is null where DuckDB resolves them only once the parameters are bound (a table function given a
+     * {@code ?}, as {@code read_csv(?)}: its prepared statement reports one column of the INVALID type until then),
+     * never a guess.
      */
-    public List<Result.Column> describe(String sql) throws DuckException {
+    public record Description(@com.legend.base.Nullable List<Result.Column> columns, long parameters) {
+    }
+
+    /** DuckDB's {@code DUCKDB_TYPE_INVALID}: a prepared statement's column whose type waits on its parameters. */
+    private static final int DUCKDB_TYPE_INVALID = 0;
+
+    /**
+     * The columns {@code sql} will return and the parameters its last statement binds, without running it. In a
+     * script the leading statements do run (the last one may depend on them), as DuckDB's JDBC driver's prepare did.
+     */
+    public Description describe(String sql) throws DuckException {
         List<MemorySegment> statements = prepareAll(sql, true);
-        if (statements.isEmpty()) return List.of();
+        if (statements.isEmpty()) return new Description(List.of(), 0);
         MemorySegment ps = statements.get(statements.size() - 1);
         try {
+            long parameters = (long) d.nparams.invokeExact(ps);
             long n = (long) d.psColumnCount.invokeExact(ps);
             List<Result.Column> out = new ArrayList<>((int) n);
             for (long i = 0; i < n; i++) {
                 String name = Duck.text((MemorySegment) d.psColumnName.invokeExact(ps, i));
                 MemorySegment type = (MemorySegment) d.psColumnLogicalType.invokeExact(ps, i);
                 try {
+                    if (parameters > 0 && (int) d.typeId.invokeExact(type) == DUCKDB_TYPE_INVALID) {
+                        // the result waits on the parameters' values: unresolved, said so (Description)
+                        return new Description(null, parameters);
+                    }
                     out.add(new Result.Column(name == null ? "" : name, TypeNames.of(d, type, db.keywords)));
                 } finally {
                     destroyType(type);
                 }
             }
-            return out;
+            return new Description(out, parameters);
         } catch (Throwable t) {
             throw Duck.fail(t);
         } finally {

@@ -110,6 +110,17 @@ is chosen at planning for the target's database, as every SQL spelling is (invar
 No delivery edits SQL at run: a path is a bound parameter, cells are bound or streamed. Splitting text into cells is
 carriage; the database casts every value.
 
+**Amended 2026-12-10 (the heavy-failures program's A2b; the user's "A2b okay" and their redesign with the
+orchestrator):**
+- **Where the staged copy is put** is a fact of the database connection, never of the plan.
+- A session may carry a `Sessions.FileFolder`: the one folder its database reads a load's file from, where the
+  database's own settings name one (a warehouse server started with `--import`).
+- **With one:** exec stages the copy as a fresh file inside that folder (owner-only where the file system is
+  POSIX), and binds its absolute path.
+- **Without one** (the default): the copy is a private temporary file, as before.
+- **A server on another machine** cannot read the runner's file: unsupported, its read fails. Refusing it by name is a
+  follow-up the user holds.
+
 ### 2.6 Where loads live in a plan
 
 - **A program's own loads are nodes at their place** (`ExecutionPlan.Load`, `BEFORE_STEP` and `AT_STEP`: L1; until
@@ -130,6 +141,9 @@ carriage; the database casts every value.
 3. **Verify** the digest of the bytes it read. A mismatch is refused by name.
 4. **Deliver** exactly the verified bytes, as the plan says (2.5). The staged copy is the runner's own file (short path,
    cached by digest), so what the database reads is what was verified. The Windows long path disappears with it.
+   **Amended 2026-12-10 (A2b):** the copy is a private temporary file, or a fresh file in the session's
+   `Sessions.FileFolder` where it carries one (2.5). It is owner-only where the file system is POSIX (on Windows the
+   folder's ACL decides), so the database reading it runs as the runner's own OS user.
 
 ### 2.8 What planning does
 

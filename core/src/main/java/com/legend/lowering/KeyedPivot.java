@@ -105,6 +105,8 @@ public final class KeyedPivot {
             }
             case SqlSource.Values v -> {
             }
+            case SqlSource.ListElements le -> {
+            }
             case SqlSource.SourceUrl u -> {
             }
             case SqlSource.RawSql r -> {

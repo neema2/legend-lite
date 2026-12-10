@@ -194,6 +194,21 @@ public sealed interface SqlSource {
         }
     }
 
+    /**
+     * A LIST'S ELEMENTS AS ROWS, EACH WITH ITS PLACE (2026-12-10, the heavy-failures program's C3): {@code list}'s
+     * elements in order, the element as {@code element}, its 1-based place as {@code ordinal} -- the order the list
+     * defines, carried as a column, so a reader orders by it and never by the rows' arrival (MariaDB's window filesort
+     * rotated an unnest numbered {@code ROW_NUMBER() OVER ()}: PCT channel B's zip tests). Each dialect writes it
+     * natively (WITH ORDINALITY, FOR ORDINALITY, WITH OFFSET, a flatten's index ...); one that cannot throws by name.
+     */
+    record ListElements(SqlExpr list, String alias, OutputCol element, OutputCol ordinal) implements SqlSource {
+
+        @Override
+        public List<OutputCol> outputs() {
+            return List.of(element, ordinal);
+        }
+    }
+
     /** An AUTHORED raw SQL text as a relation source —
      * {@code (rawSql) AS alias} (One-Platform Plan Phase 1: the typed
      * {@code executeInDb} result grid; columns from the LIMIT-0 schema

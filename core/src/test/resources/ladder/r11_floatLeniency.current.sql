@@ -1,7 +1,8 @@
 WITH frame_r AS MATERIALIZED (SELECT frame_r__t0.*
-  FROM T AS frame_r__t0), __e_0 AS (SELECT value AS __o, ROW_NUMBER() OVER () AS __rn
+  FROM T AS frame_r__t0), __e_0 AS (SELECT value AS __o, ROW_NUMBER() OVER (ORDER BY side.__ord NULLS LAST) AS __rn
   FROM (
-    SELECT UNNEST(list_filter([0.5E0, 1.5E0, 2.5E0], x -> x IS NOT NULL)) AS value
+    SELECT *
+    FROM UNNEST([0.5E0, 1.5E0, 2.5E0]) WITH ORDINALITY AS __lv(value, __ord)
   ) AS side
   WHERE value IS NOT NULL), __a_0 AS (SELECT u_map__amount AS __o, ROW_NUMBER() OVER () AS __rn
   FROM (

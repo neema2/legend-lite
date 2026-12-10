@@ -148,6 +148,7 @@ public final class ColumnFacts {
             case SqlSource.Table t -> false;
             case SqlSource.Pivot p -> false;
             case SqlSource.Values v -> false;
+            case SqlSource.ListElements le -> false;
             case SqlSource.Dual d -> false;
             case SqlSource.SourceUrl u -> false;
             case SqlSource.GridReport g -> false;
@@ -183,6 +184,7 @@ public final class ColumnFacts {
             case SqlSource.Table t -> { }
             case SqlSource.Cte c -> { }
             case SqlSource.Values v -> { }
+            case SqlSource.ListElements le -> { }
             case SqlSource.Dual d -> { }
             case SqlSource.SourceUrl u -> { }
             case SqlSource.RawSql r -> { }
@@ -338,6 +340,7 @@ public final class ColumnFacts {
             case SqlSource.Pivot p -> alias == null || alias.equals(p.alias())
                     ? storedInSource(p.source(), null, col, ctes) : null;
             case SqlSource.Values v -> null;
+            case SqlSource.ListElements le -> null;   // a list's elements: declared by nobody's store
             case SqlSource.Dual d -> null;
             case SqlSource.SourceUrl u -> null;
             case SqlSource.RawSql r -> null;

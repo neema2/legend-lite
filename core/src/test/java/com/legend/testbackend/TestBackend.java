@@ -72,6 +72,14 @@ public interface TestBackend {
         return java.util.List.of();
     }
 
+    /** The statements a test runs after loading a table ({@code storedTable}, as its dialect stores the name) and
+     *  before querying it: none where the database plans as well from a table just loaded; Postgres's gathers its
+     *  planner statistics, which its auto-analyze otherwise gathers on its own clock (heavy failures D1, 2026-12-10,
+     *  docs/records/heavy-failures-2026-12-10/D1-root-cause.md: the decision is the backend's, never a test's). */
+    default java.util.List<String> afterLoad(String storedTable) {
+        return java.util.List.of();
+    }
+
     /** A statement answering the year of this backend's own clock, as text (a test of {@code now()} reads it either
      *  side of its query); ANSI's {@code EXTRACT}, which SQLite has not (T-d2, 2026-10-29). */
     default String yearOfNowSql() {
@@ -126,6 +134,13 @@ public interface TestBackend {
      *  J22, 2026-11-17). A backend whose database is the same under every style opens its one. */
     default Connection openWorkspace(com.legend.model.ConnectionData style) throws SQLException {
         return openWorkspace();
+    }
+
+    /** The session statements that fence this backend's database to reading files from {@code folder} alone, as a
+     *  server that names its import folder fences it (the warehouse's lockdown; A2b's DataLoadsTest); null where this
+     *  database has no such fence. */
+    default java.util.@com.legend.base.Nullable List<String> fenceTo(java.nio.file.Path folder) {
+        return null;
     }
 
     /** A second reader of {@code session}'s data, a connection of its own (the referee reads our side's rows while

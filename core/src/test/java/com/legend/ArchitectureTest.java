@@ -1588,10 +1588,16 @@ final class ArchitectureTest {
         PRODUCT_BORROWS_NO_CONNECTION.check(CORE_PROD_CLASSES);
     }
 
-    /** D70 (the rule of {@link #theProductBorrowsNoConnection}): a call or a reference ({@link #invokes}). */
+    /** D70 (the rule of {@link #theProductBorrowsNoConnection}): a call or a reference ({@link #invokesWhere}) of EVERY
+     *  {@code borrowed} overload. Widened 2026-12-10 (A2b's follow-up, the high audit's 3): it named the one-connection
+     *  form alone, and {@code Sessions.borrowed(Connection, FileFolder)}, added for the test side by the same follow-up,
+     *  would have escaped it; matched by owner and name, every overload is caught by construction -- a tightening, no
+     *  pin moved. */
     static final com.tngtech.archunit.lang.ArchRule PRODUCT_BORROWS_NO_CONNECTION = noClasses()
             .that().resideInAPackage("com.legend..")
-            .should().accessTargetWhere(invokes(com.legend.exec.Sessions.class, "borrowed", java.sql.Connection.class))
+            .should().accessTargetWhere(invokesWhere("com.legend.exec.Sessions.borrowed(any)",
+                    a -> a.getTargetOwner().isEquivalentTo(com.legend.exec.Sessions.class)
+                            && a.getName().equals("borrowed")))
             .as("D70: Sessions.borrowed is the test side's door; a product session owns its connection");
 
     /** Public or protected: what a class offers beyond its package. */
@@ -2994,6 +3000,39 @@ final class ArchitectureTest {
                                     && !a.getName().equals("<init>"))))
             .as("Whether an edition swapped a call is never a decision: no main class but the call reads"
                     + " TypedNativeCall.written");
+
+    /**
+     * A comparison's provenance ({@code TypedNativeCall.bodyOf}, heavy failures A1's option c2, 2026-12-10) is asked one
+     * question, {@code TypedNativeCall.theQuerysOwn()}: no main class reads the field itself, but the call (its rebuilds
+     * carry it) and the two rebuilds that carry it before the mark ({@code LiteCrossTypeRule.byValueThenType},
+     * {@code Typer.doorsOwn}). Run again over the system's jars (GENERIC_ARCHITECTURE_RULES).
+     */
+    @Test
+    void aComparisonsProvenanceIsAskedOneQuestion() {
+        PROVENANCE_ASKED_ONE_QUESTION.check(CORE_AND_EDGE_CLASSES);
+    }
+
+    /** {@link #aComparisonsProvenanceIsAskedOneQuestion} fails on a class that reads {@code bodyOf} itself
+     *  ({@code PlantedProvenanceReader}, planted for this alone). */
+    @Test
+    void theProvenanceRuleBitesAPlantedReader() {
+        bites(PROVENANCE_ASKED_ONE_QUESTION, PlantedProvenanceReader.class);
+    }
+
+    /** The rule of {@link #aComparisonsProvenanceIsAskedOneQuestion}. */
+    static final com.tngtech.archunit.lang.ArchRule PROVENANCE_ASKED_ONE_QUESTION = noClasses()
+            .that().resideInAPackage("com.legend..")
+            .and().doNotHaveFullyQualifiedName("com.legend.compiler.spec.typed.TypedNativeCall")
+            .should().accessTargetWhere(reachesCodeUnitWhere("a comparison's provenance (TypedNativeCall.bodyOf)",
+                    a -> a.getTargetOwner().getFullName().equals("com.legend.compiler.spec.typed.TypedNativeCall")
+                            && a.getName().equals("bodyOf")
+                            && !(a.getOrigin().getOwner().getFullName().equals("com.legend.compiler.spec.LiteCrossTypeRule")
+                                    && a.getOrigin().getName().equals("byValueThenType"))
+                            && !(a.getOrigin().getOwner().getFullName().equals("com.legend.compiler.spec.Typer")
+                                    && a.getOrigin().getName().equals("doorsOwn")
+                                    && a.getOrigin().getRawParameterTypes().size() == 2)))
+            .as("A comparison's provenance is asked one question, TypedNativeCall.theQuerysOwn(): no main class but the"
+                    + " call and the two pre-mark rebuilds that carry it reads TypedNativeCall.bodyOf");
 
     /**
      * <strong>P2, one constructor (docs/DATA_IN_THE_PLAN_2026_11_09.md 6; turned on 2026-11-09 after the M1 tenets

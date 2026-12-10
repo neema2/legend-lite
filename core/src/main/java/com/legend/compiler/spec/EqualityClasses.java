@@ -41,24 +41,24 @@ public final class EqualityClasses {
     }
 
     /**
-     * {@code answer}, a comparison written in a FUNCTION's body, marked as the function's and not the query's: the
-     * comparison without its source position. What the mark is for: a comparison of two values typed only by the
-     * columns they read is refused where the query is planned ({@code lowering.HeldKinds}) only when the query's
-     * author wrote it -- a function's author who declared a side {@code Number}, {@code Any} or the abstract
-     * {@code Date} said the values are compared when the query runs, and a library may refuse such a pair itself, in
-     * its own words (the time-series library's meeting of a line of days and a line of moments: found 2026-11-27, the
-     * planning-time refusal pre-empted it). The lowering reads "no position" as "not the query's own" already (a
-     * mapping's translation, a milestoning filter). An assert keeps its position (its failure's record names it), as
-     * does anything that is no plain comparison (a refusal's record, a comparison kept for its call).
+     * {@code answer}, a comparison not the query's own, its provenance recorded: written in {@code function}'s body, its
+     * position kept ({@code TypedNativeCall.bodyOf}); code lite writes itself ({@code function} null: an island's
+     * translation, a planner's frame) carries no position, as a mapping's translation has none. Why: a comparison of
+     * two values typed only by their columns is refused where the query is planned ({@code lowering.HeldKinds}) only
+     * where the query's author wrote it ({@code TypedNativeCall.theQuerysOwn}) -- a function's author who declared a
+     * side {@code Number}, {@code Any} or the abstract {@code Date} said the values are compared when the query runs,
+     * and a library may refuse such a pair in its own words (the time-series library's days against moments,
+     * 2026-11-27). Until 2026-12-10 a body's comparison lost its position instead (heavy failures A1, option c2: the
+     * reference lane lost sight of ~5,000 calls). An assert, and anything no plain comparison, is returned as it is.
      */
-    static TypedSpec notTheQuerys(TypedSpec answer) {
+    static TypedSpec notTheQuerys(TypedSpec answer, @com.legend.base.Nullable String function) {
         if (!(answer instanceof com.legend.compiler.spec.typed.TypedNativeCall c) || c.pos() == null
                 || c.callee().definition() == null) {
             return answer;
         }
         Comparison comparison = COMPARISONS.get(com.legend.builtin.Comparisons.lites(c.callee().id()));
         return comparison == null || comparison.kind() == TypedCrossTypeComparison.Kind.ASSERT ? answer
-                : c.with(c.args(), c.info(), null);
+                : function == null ? c.with(c.args(), c.info(), null) : c.inTheBodyOf(function);
     }
 
     /** A comparison the rule reads: its kind and its operator as a message writes it. */

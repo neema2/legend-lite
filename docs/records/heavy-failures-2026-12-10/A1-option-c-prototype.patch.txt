@@ -1,0 +1,110 @@
+diff --git a/core/src/main/java/com/legend/compiler/spec/EqualityClasses.java b/core/src/main/java/com/legend/compiler/spec/EqualityClasses.java
+index bfc5ab344..6d5686ed9 100644
+--- a/core/src/main/java/com/legend/compiler/spec/EqualityClasses.java
++++ b/core/src/main/java/com/legend/compiler/spec/EqualityClasses.java
+@@ -58,7 +58,7 @@ public final class EqualityClasses {
+         }
+         Comparison comparison = COMPARISONS.get(com.legend.builtin.Comparisons.lites(c.callee().id()));
+         return comparison == null || comparison.kind() == TypedCrossTypeComparison.Kind.ASSERT ? answer
+-                : c.with(c.args(), c.info(), null);
++                : c.markedInABody();
+     }
+ 
+     /** A comparison the rule reads: its kind and its operator as a message writes it. */
+diff --git a/core/src/main/java/com/legend/compiler/spec/typed/TypedNativeCall.java b/core/src/main/java/com/legend/compiler/spec/typed/TypedNativeCall.java
+index 020bdcb05..57c6dae2c 100644
+--- a/core/src/main/java/com/legend/compiler/spec/typed/TypedNativeCall.java
++++ b/core/src/main/java/com/legend/compiler/spec/typed/TypedNativeCall.java
+@@ -38,8 +38,8 @@ import java.util.List;
+  *               from equality, as {@code pos} is.
+  */
+ public record TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprType info,
+-        @com.legend.base.Nullable com.legend.protocol.SourceInfo pos, @com.legend.base.Nullable Written written)
+-        implements TypedSpec {
++        @com.legend.base.Nullable com.legend.protocol.SourceInfo pos, @com.legend.base.Nullable Written written,
++        boolean inABody) implements TypedSpec {
+ 
+     /**
+      * The call as its code wrote it, where an edition chose another function for it (2026-12-03): the overload the
+@@ -76,6 +76,16 @@ public record TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprTy
+     }
+ 
+     /** A call no edition swapped. */
++    public TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprType info,
++            @com.legend.base.Nullable com.legend.protocol.SourceInfo pos, @com.legend.base.Nullable Written written) {
++        this(callee, args, info, pos, written, false);
++    }
++
++    /** PROTOTYPE (c): this comparison, written in a function's body, marked as the function's -- its position kept. */
++    public TypedNativeCall markedInABody() {
++        return new TypedNativeCall(callee, args, info, pos, written, true);
++    }
++
+     public TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprType info,
+             @com.legend.base.Nullable com.legend.protocol.SourceInfo pos) {
+         this(callee, args, info, pos, null);
+@@ -118,21 +128,21 @@ public record TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprTy
+ 
+     @Override
+     public TypedSpec withChildren(java.util.List<TypedSpec> kids) {
+-        return new TypedNativeCall(callee, kids, info, pos, written);
++        return new TypedNativeCall(callee, kids, info, pos, written, inABody);
+     }
+     /** This call rebuilt over {@code args}, typed {@code info}, at {@code pos}: the same function, and what its code
+      *  wrote kept (a rewrite that keeps the call keeps it; one that changes how many arguments a call an edition swapped
+      *  holds is refused, above). */
+     public TypedNativeCall with(List<TypedSpec> args, ExprType info,
+             @com.legend.base.Nullable com.legend.protocol.SourceInfo pos) {
+-        return new TypedNativeCall(callee, args, info, pos, written);
++        return new TypedNativeCall(callee, args, info, pos, written, inABody);
+     }
+ 
+     /** This call with {@code other} in its callee's place: its arguments, type and position, and what its code wrote,
+      *  kept (an edition's function that answers by another, a database's or Pure's own: census C11, 2026-12-03). What
+      *  the code wrote is carried here, never read out of the call (ArchitectureTest.nothingDecidesByWhatAnEditionSwapped). */
+     public TypedNativeCall calling(TypedFunction other) {
+-        return new TypedNativeCall(other, args, info, pos, written);
++        return new TypedNativeCall(other, args, info, pos, written, inABody);
+     }
+ 
+     /** The id of the function this call's code wrote: the overload the written call resolved to, where its edition
+@@ -157,11 +167,11 @@ public record TypedNativeCall(TypedFunction callee, List<TypedSpec> args, ExprTy
+      *  resolver.FunctionBodyRows.scopeId}; the door-parity lanes' move of 2026-12-07): read through the call, as
+      *  {@link #writtenId} is, never out of it. */
+     public TypedNativeCall asWritten() {
+-        return written == null ? this : new TypedNativeCall(written.callee(), writtenArgs(), info, pos, null);
++        return written == null ? this : new TypedNativeCall(written.callee(), writtenArgs(), info, pos, null, inABody);
+     }
+ 
+     @Override
+     public TypedSpec withInfo(ExprType info) {
+-        return new TypedNativeCall(callee, args, info, pos, written);
++        return new TypedNativeCall(callee, args, info, pos, written, inABody);
+     }
+ }
+diff --git a/core/src/main/java/com/legend/lowering/Equalities.java b/core/src/main/java/com/legend/lowering/Equalities.java
+index 5606e175c..c8a0f2bd0 100644
+--- a/core/src/main/java/com/legend/lowering/Equalities.java
++++ b/core/src/main/java/com/legend/lowering/Equalities.java
+@@ -423,7 +423,7 @@ final class Equalities {
+     private static boolean kindsApart(TypedNativeCall n, TypedSpec l, @com.legend.base.Nullable String lk, TypedSpec r,
+             @com.legend.base.Nullable String rk) {
+         boolean bothWritten = literal(l) && literal(r);
+-        if (n.pos() == null || lk == null || rk == null || KindFamilies.EXACT_TOGETHER.canEqual(lk, rk) || !bothWritten
++        if (n.pos() == null || n.inABody() || lk == null || rk == null || KindFamilies.EXACT_TOGETHER.canEqual(lk, rk) || !bothWritten
+                 && !EqualityFacts.declaredOpen(l.info().type()) && !EqualityFacts.declaredOpen(r.info().type())) {
+             return false;
+         }
+diff --git a/core/src/main/java/com/legend/lowering/HeldKinds.java b/core/src/main/java/com/legend/lowering/HeldKinds.java
+index 8ac30123d..2a14e5184 100644
+--- a/core/src/main/java/com/legend/lowering/HeldKinds.java
++++ b/core/src/main/java/com/legend/lowering/HeldKinds.java
+@@ -86,7 +86,7 @@ final class HeldKinds {
+     /** Refuses {@code call} where it compares, through a side typed only when the query runs, values of two kinds
+      *  never equal that the SQL its sides lowered to ({@code args}) names; any other call passes. */
+     static void refuseAcrossKinds(TypedNativeCall call, List<SqlExpr> args) {
+-        Read read = call.callee().definition() == null || call.pos() == null || call.args().size() != 2
++        Read read = call.callee().definition() == null || call.pos() == null || call.inABody() || call.args().size() != 2
+                 || args.size() != 2 ? null : READ.get(call.callee().id());
+         if (read == null) {
+             return;

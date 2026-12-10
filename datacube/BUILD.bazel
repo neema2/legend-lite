@@ -1104,6 +1104,7 @@ node_test(
         "//engine-client:node_modules/@duckdb/duckdb-wasm",
         # Node's host, which test/host/node.ts imports (2026-11-15, the C5-T last round's T1)
         "//engine-client:node_host",
+        "//engine-client:unplanned",
         "test/catalog-builder.ts",
         "test/host/node.ts",
         "test/lite-compiler.ts",
@@ -1127,6 +1128,7 @@ node_test(
         "//engine-client:node_modules/@duckdb/duckdb-wasm",
         # Node's host, which test/host/node.ts imports (2026-11-15, the C5-T last round's T1)
         "//engine-client:node_host",
+        "//engine-client:unplanned",
         "test/catalog-builder.ts",
         "test/host/node.ts",
         "test/lite-compiler.ts",

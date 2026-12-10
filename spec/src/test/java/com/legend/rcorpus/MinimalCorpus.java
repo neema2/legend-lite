@@ -541,6 +541,8 @@ public final class MinimalCorpus {
     private static com.legend.exec.Sessions.Session openWorkspace() {
         try {
             // the corpus runs on the edge's database (the audit's J22, 2026-11-17)
+            // (a backend whose database reads files only from a folder its settings name registers it with each
+            // connection: TestSessions.readsFilesFrom, the warehouse's import folder, A2b)
             return com.legend.testbackend.TestSessions.owning(BACKEND.openWorkspace(com.legend.edge.PureText.ENGINE_CONNECTION_DATA));
         } catch (SQLException e) {
             throw new com.legend.error.DataError(String.valueOf(e.getMessage()), e);

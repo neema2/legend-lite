@@ -582,6 +582,14 @@ public class Postgres extends AnsiSqlRenderer {
         return t instanceof SqlType.Array || t instanceof SqlType.Map;
     }
 
+    /** A list's elements with their places ({@link com.legend.sql.SqlSource.ListElements}): the standard's
+     *  {@code unnest(...) WITH ORDINALITY}, 1-based, its list behind a scalar subquery as every unnest here
+     *  ({@link #unnest}: the planner's estimate never evaluates it; 2026-12-10, C3, the landing audit). */
+    @Override
+    protected SqlWriter listElementsSource(SqlWriter writer, com.legend.sql.SqlSource.ListElements le) {
+        return unnestWithOrdinality(writer, le, w -> w.append("(SELECT ").expr(le.list(), 0).append(")"));
+    }
+
     /** {@code unnest(list)}, the list held behind a scalar subquery, at every unnest the dialect writes: Postgres
      *  estimates the function's rows while planning, and the estimate evaluates the argument's constant
      *  sub-expressions (estimate_expression_value runs STABLE functions: a {@code toOne} guard's raise, the cast of
