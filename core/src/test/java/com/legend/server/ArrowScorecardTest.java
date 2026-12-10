@@ -14,7 +14,6 @@ import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
-import java.sql.ResultSet;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -29,7 +28,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * part of the plan we should include a mechanism to stress test and measuring the design, so that on each CI, we can
  * undertand if we diverging from the outcomes we setting here"): each outcome of the Arrow data path as a number a CI
  * runner can reproduce, measured on lite's own {@code query/run} in Arrow over a generated DuckDB relation, printed as
- * a card, and held to its pin ({@link #PINS}) on every run of the {@code perf} lane ({@code //gates:perf}).
+ * a card, and held to its pin ({@link #PINS}).
+ *
+ * <p>TWO CARDS, BY HOW THEY REPEAT (the owner's ruling, 2026-12-09, on the pull request of P0: "Gate PRs on the measures
+ * that repeat; move the timing measures to the nightly", because "first byte measured up to 11% against its 12% gate on
+ * Linux, so as a PR gate it would turn unrelated PRs red"). This class is the PR's card ({@code //core:arrow_scorecard_test}
+ * in the {@code perf} lane, {@code //gates:perf}): the two allocation rows, the same answer, and the planted copy that
+ * shows the card bites; with {@link ArrowScorecardHeapTest}'s capped heap, every PR gates on them. The four timing rows
+ * ({@link #TIMED}) are {@link ArrowScorecardTimingTest}'s ({@code //core:arrow_scorecard_timing_test}), which the
+ * nightly runs on Linux x86_64 and no PR shard does. Both cards are held to the one {@link #PINS} here.
  *
  * <p>Wall-clock time on a shared runner moves by tens of percent from run to run, so a gated number is an exact
  * count, a ratio of two numbers taken in the same request, or a ratio against a reference measured in the same job.
@@ -38,18 +45,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *   <li>{@code arrow.alloc_bytes_per_row}: heap bytes the answer allocates per row, the route called on the test's
  *       own thread (the whole run is on one thread: PLAN_AND_RESULT Q4), so nothing else's allocation is counted.</li>
  *   <li>{@code arrow.alloc_x100_per_answer_byte}: the same bytes per byte of the answer, times 100 (the copies).</li>
- *   <li>{@code arrow.first_byte_x100}: in one large request over HTTP, the time to the answer's first byte as a share
+ *   <li>{@code arrow.first_byte_x100} (timing): in one large request over HTTP, the time to the answer's first byte as a share
  *       of the time to its last, times 100 (about 100 while the answer is held whole; small once it streams).</li>
- *   <li>{@code arrow.run_ahead_x100}: back pressure. A client reads 1 MB of the answer and waits; the share of the
+ *   <li>{@code arrow.run_ahead_x100} (timing): back pressure. A client reads 1 MB of the answer and waits; the share of the
  *       request's whole allocation the server has made by then, times 100 (about 100 while the answer is made whole
  *       before its first byte; small once the server waits on the client). Counted, not read off the heap: the JDK
  *       copies a held answer into a direct buffer before it writes it, and whether the heap copy is still live then
  *       depends on the JIT (measured 2026-12-07: a heap reading of the held answer was 52 MB in four runs of eight, 0
  *       in the other four).</li>
- *   <li>{@code arrow.speed_x100}: one HTTP request's time over the raw JDBC read of the same rows in the same job,
- *       times 100. Timed: gated on Linux x86_64 alone, the CI runner the pins are taken on.</li>
- *   <li>{@code arrow.concurrent_x100}: four requests at once, their time over four single requests', times 100 (100
- *       while the server answers one request at a time). Timed: gated as speed is.</li>
+ *   <li>{@code arrow.speed_x100} (timing): one HTTP request's time over the raw JDBC read of the same rows in the same
+ *       job, times 100.</li>
+ *   <li>{@code arrow.concurrent_x100} (timing): four requests at once, their time over four single requests', times 100
+ *       (100 while the server answers one request at a time).</li>
  *   <li>{@code arrow.same_answer}: the answer over HTTP is byte for byte the answer of the same run in process.</li>
  * </ul>
  * The capped heap's row is {@link ArrowScorecardHeapTest}'s, a target of its own with a 256 MB heap.
@@ -63,8 +70,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 final class ArrowScorecardTest {
 
     /**
-     * THE PINS (each lower is better; a ratio in hundredths). A row absent here is reported, not gated. The timed rows'
-     * pins are the CI runner's own numbers (Linux x86_64), gated there alone.
+     * THE PINS (each lower is better; a ratio in hundredths), both cards'. A row absent here is reported, not gated. The
+     * timing rows ({@link #TIMED}) are gated on Linux x86_64 alone, by the nightly ({@link ArrowScorecardTimingTest}).
      * Each pin moves with a dated line: down when the card says a row has improved, up only on the user's word.
      */
     static final Map<String, Integer> PINS = Map.of(
@@ -113,22 +120,32 @@ final class ArrowScorecardTest {
      *  socket buffers): held to the target, never told to move toward a better measurement. */
     private static final List<String> PLATFORM_BOUND = List.of("arrow.first_byte_x100", "arrow.run_ahead_x100");
 
-    /** The rows a shared runner's clock decides: gated only where the pins were taken, Linux on x86_64. */
-    private static final List<String> TIMED = List.of("arrow.speed_x100", "arrow.concurrent_x100");
+    /** THE TIMING ROWS: {@link ArrowScorecardTimingTest}'s card, which the nightly runs, gated on Linux x86_64 alone. A
+     *  row added here leaves every PR's card. */
+    static final List<String> TIMED = List.of(
+            // moved here 2026-12-09 from every PR's card, where they were gated on every platform, by the owner's ruling
+            // on P0's pull request (its item 2: "First byte, run-ahead, speed and concurrency move to a target of their
+            // own that the nightly runs, gated on Linux x86_64, and that PR shards don't"; first byte measured 9-11 on
+            // Linux x86_64 against its gate of 12); their pins unchanged
+            "arrow.first_byte_x100",
+            "arrow.run_ahead_x100",
+            // gated on Linux x86_64 alone since 2026-12-07 (a shared runner's clock decides them), by the nightly since
+            // the same ruling of 2026-12-09
+            "arrow.speed_x100",
+            "arrow.concurrent_x100");
 
     /** The relation's rows. A constant, not a switch: a harness property is a switch by another road (the one-edition
      *  finish line's L1, SystemOneEditionFinishLineTest); a measurement at another size edits this line. */
     static final int ROWS = 1_000_000;
 
     private static Path dir;
-    private static Path database;
     private static String model;
     private static LegendHttpServer server;
 
     @BeforeAll
     static void setUp() throws Exception {
         dir = Files.createTempDirectory("arrow-scorecard");
-        database = dir.resolve("bench.duckdb");
+        Path database = dir.resolve("bench.duckdb");
         generate(database, ROWS);
         model = Bench.model(database);
         server = new LegendHttpServer(0, java.net.InetAddress.getLoopbackAddress(), LegendHttpServer.Origins.LOOPBACK,
@@ -165,65 +182,17 @@ final class ArrowScorecardTest {
         card.put("arrow.same_answer", one.complete() && one.length() == inProcess.count
                 && one.crc() == inProcess.crc.getValue() ? 1L : 0L);
 
-        // the first byte's share of one request's time (the median of five)
-        long[] share = new long[5];
-        long[] http = new long[5];
-        for (int i = 0; i < share.length; i++) {
-            Http.Response r = Http.post(server.getPort(), "/api/lite/v1/query/run", body, null);
-            share[i] = r.firstByteNanos() * 100 / r.lastByteNanos();
-            http[i] = r.lastByteNanos();
-        }
-        card.put("arrow.first_byte_x100", median(share));
+        assertEquals(new java.util.TreeSet<>(rowsOfThisCard()), new java.util.TreeSet<>(card.keySet()),
+                "the PR's card measures every pinned row but the timing rows, and the same answer");
+        report("arrow-scorecard", card);
+    }
 
-        // the reference: the raw JDBC read of the same rows, a getter per cell (the median of five)
-        long[] raw = new long[5];
-        for (int i = 0; i < raw.length; i++) {
-            raw[i] = rawRead(database);
-        }
-        card.put("arrow.speed_x100", median(http) * 100 / median(raw));
-
-        // four requests at once, against four single requests
-        long single = median(http);
-        long t0 = System.nanoTime();
-        List<Thread> clients = new ArrayList<>();
-        long[] statuses = new long[4];
-        for (int i = 0; i < 4; i++) {
-            int k = i;
-            clients.add(Thread.ofPlatform().start(() -> {
-                try {
-                    statuses[k] = Http.post(server.getPort(), "/api/lite/v1/query/run", body, null).status();
-                } catch (IOException e) {
-                    statuses[k] = -1;
-                }
-            }));
-        }
-        for (Thread t : clients) {
-            t.join();
-        }
-        long together = System.nanoTime() - t0;
-        for (long s : statuses) {
-            assertEquals(200, s, "a concurrent request's status");
-        }
-        card.put("arrow.concurrent_x100", together * 100 / (4 * single));
-
-        // a slow reader: how much of the request's work the server has done while a client that read 1 MB waits
-        long start = Bench.allocatedByOthers();
-        long[] ahead = {-1};
-        Http.post(server.getPort(), "/api/lite/v1/query/run", body, read -> {
-            if (ahead[0] < 0 && read >= 1 << 20) {
-                // the server writes until the socket's buffers are full, then waits on the client: let it get there
-                try {
-                    Thread.sleep(500);
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                }
-                ahead[0] = Bench.allocatedByOthers() - start;
-            }
-        });
-        long whole = Bench.allocatedByOthers() - start;
-        card.put("arrow.run_ahead_x100", ahead[0] * 100 / whole);
-
-        report(card);
+    /** The PR card's rows: every pinned row but {@link #TIMED}, and the same answer. */
+    private static List<String> rowsOfThisCard() {
+        List<String> rows = new ArrayList<>(PINS.keySet());
+        rows.removeAll(TIMED);
+        rows.add("arrow.same_answer");
+        return rows;
     }
 
     /**
@@ -288,8 +257,9 @@ final class ArrowScorecardTest {
         }
     }
 
-    /** The card printed, written as the test's output, and held to its pins. */
-    private static void report(Map<String, Long> card) throws IOException {
+    /** The card printed, written as the test's output ({@code name}.json and .md), and held to its pins: a timing row
+     *  ({@link #TIMED}) on Linux x86_64 alone. */
+    static void report(String name, Map<String, Long> card) throws IOException {
         boolean timedGated = "Linux".equals(System.getProperty("os.name"))
                 && "amd64".equals(System.getProperty("os.arch"));
         StringBuilder table = new StringBuilder("| Row | Measured | Pin | Gate | Target |\n|---|---|---|---|---|\n");
@@ -308,7 +278,7 @@ final class ArrowScorecardTest {
             } else if (pin == null) {
                 gate = "reported";
             } else if (TIMED.contains(row) && !timedGated) {
-                gate = "reported (timed: gated on Linux x86_64)";
+                gate = "reported (a timing row: gated on Linux x86_64, by the nightly)";
             } else {
                 long limit = limit(row, pin);
                 gate = "<= " + limit;
@@ -333,8 +303,8 @@ final class ArrowScorecardTest {
             json.put("rows", ROWS);
             json.put("card", card);
             json.put("pins", PINS);
-            Files.writeString(Path.of(out, "arrow-scorecard.json"), Json.toCompact(json));
-            Files.writeString(Path.of(out, "arrow-scorecard.md"), table.toString());
+            Files.writeString(Path.of(out, name + ".json"), Json.toCompact(json));
+            Files.writeString(Path.of(out, name + ".md"), table.toString());
         }
         assertTrue(failures.isEmpty(), "the Arrow scorecard diverges from its pins:\n" + String.join("\n", failures)
                 + "\n" + table);
@@ -352,29 +322,7 @@ final class ArrowScorecardTest {
         }
     }
 
-    /** The raw JDBC read of the bench rows in the query's order, a getter per cell: its time in nanoseconds. */
-    private static long rawRead(Path database) throws Exception {
-        long t0 = System.nanoTime();
-        long n = 0;
-        try (Connection c = com.legend.testbackend.TestBackends.platformFile(database);
-                Statement s = c.createStatement();
-                ResultSet r = s.executeQuery("SELECT ID, NAME, AMOUNT, TS, BUCKET FROM BENCH ORDER BY ID")) {
-            while (r.next()) {
-                r.getLong(1);
-                r.getString(2);
-                r.getBigDecimal(3);
-                r.getObject(4, java.time.LocalDateTime.class);
-                r.getInt(5);
-                n++;
-            }
-        }
-        if (n != ROWS) {
-            throw new IllegalStateException("the raw read drained " + n + " rows of " + ROWS);
-        }
-        return System.nanoTime() - t0;
-    }
-
-    private static long median(long[] values) {
+    static long median(long[] values) {
         long[] sorted = values.clone();
         java.util.Arrays.sort(sorted);
         return sorted[sorted.length / 2];
@@ -398,7 +346,8 @@ final class ArrowScorecardTest {
         }
     }
 
-    /** The card's model, request and in-process call, shared with {@link ArrowScorecardHeapTest}. */
+    /** The card's model, request and in-process call, shared with {@link ArrowScorecardTimingTest} and
+     *  {@link ArrowScorecardHeapTest}. */
     static final class Bench {
 
         private Bench() {
