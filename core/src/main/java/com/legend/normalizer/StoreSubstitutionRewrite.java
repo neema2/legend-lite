@@ -134,8 +134,8 @@ final class StoreSubstitutionRewrite {
                             j.enumMapped());
             case PropertyMapping.Expression e -> new PropertyMapping.Expression(
                     e.propertyName(), op(e.expression(), m));
-            // its ~primaryKey substituted with the rest: the two-argument rebuild dropped it, so a view-rooted set's
-            // key escaped the view's "is read under view" refusal on this path alone (the NameResolver drops, 2)
+            // its ~primaryKey substituted with the rest: the two-argument rebuild dropped it, so a view's frame
+            // (ViewRelation.pmThroughFrame) never saw it on a path through this rewrite (the NameResolver drops, 2)
             case PropertyMapping.Embedded e -> new PropertyMapping.Embedded(
                     e.propertyName(),
                     e.propertyMappings().stream().map(x -> pm(x, m)).toList(),

@@ -114,22 +114,34 @@ So a whole-core canonical rule would refuse legitimate fresh construction, and t
 | `StoreSubstitutionRewrite.pm` | an embedded `~primaryKey` (2/3) | `ViewRelation.pmThroughFrame` (a key the view does not carry is refused) | **none reachable** (see the correction below) |
 | `AssociationSynthesis.withInjectedPMs` | the same, when an association's mappings are injected into an embedded block | the same | none reachable, as above |
 | `Compiler.boot`/`withoutPreludeShadows`/`normalizeWithSystem`, `KnowledgeLayer` | `ParsedModel.elementSpans` (7/8) | `ParsedModel.position()`, read on the model before resolution | none |
-| `Compiler.parseSources` | every file's `unclaimedSections` (6/8): a module of several files reported none | only parse output's readers | none today; a module now reports them |
+| `Compiler.parseSources` | every file's `unclaimedSections` (6/8): a module of several files reported none | only parse output's readers | none today; a module now reports them (their offsets are into their own file's text, and an `UnclaimedSection` names no file: a follow-up before anything reads them) |
 | `Compiler.boot` | the prelude's unclaimed sections and spans (6/8) | as above | none (it has none) |
 | `ValueSpecification.withChildren` | `LambdaFunction`/`ColSpecArray` spans; a `ColSpec`'s stereotypes and tagged values; `AppliedProperty`'s span (a literal `null`) | emitters on unresolved trees | none: these were the four W1.2 `@KnownDefect` tests of `WithChildrenFieldPreservationTest`, which pass now and lose the marker |
 | `SourceSubst` | `NewInstance.typeMultiplicityArguments`; `LambdaFunction`/`PureCollection`/`ColSpecArray` spans; `AppliedProperty`'s span (a literal `null`) | the typer ignores the multiplicity arguments and places errors by `AppliedFunction.pos` | none |
 | Left as they are | `AssociationSynthesis.synthesizeAssociationMapping`, `Compiler.resolveNames`/`resolveQuery`, `Compiler.Layer` | fresh constructions, not rebuilds | — |
 
-**A correction to the step-1 table, items 1-2.** It said a store-substituted include skipped a view's refusal of an
-embedded key that the view does not carry. Probing it showed that cannot happen:
-- A substitution's new store must include the old one (`include M[DB1->DB2]` needs `DB2` to include `DB1`), so the
-  view is the same view.
-- The included mapping is normalized itself, and its own refusal already carries through the include. Both paths were
-  refused identically before the fix.
+**Items 1-2, what a drop could change.** The rebuild ran on more paths than the include:
+- `StoreSubstitutionRewrite.applyWith` also serves the import-scope rewrite (`qualifyStoreRefs`, `MappingPrePass:108`),
+  which rewrites every set of a mapping whose shadowed short store name an import qualifies, with no include at all.
+- An `extends` across a substituted include (`MappingClosures:224-226`, `MappingPrePass.flattenExtends`) merges a
+  parent's embedded block into a child set that may be rooted on its own view.
 
-So the fix is a consistency fix with no reachable effect. Its test (`aStoreSubstitutionKeepsAnEmbeddedKeySubstituted`)
-pins that the key survives the rebuild, its store substituted, rather than a refusal. The association-injection
-rebuild is held by the guard alone: reaching it needs a multi-hop association into an embedded block.
+On those paths a dropped key never reached the view's frame, so an embedded key that a view does not carry could
+compile where the same mapping written plainly is refused "is read under view". The fix refuses it the same way on
+every path. That is a consistency fix, refusing where it accepted. The step-1 table's first form and its first
+correction both claimed too much: neither "cannot happen" (lite enforces no "the new store includes the old" rule;
+`ModelIntegrity:386-391` checks only that both sides name a store) nor a measured move.
+
+Measured:
+- Through a substituted include (`include M[DB1->DB2]`) and through a shadowed store name under an import, the old
+  code ALREADY refused both probes identically to the plain path. The included mapping's own normalization, or the
+  set as declared, refused first.
+- No input in the repository has a view-rooted embedded `~primaryKey`.
+- So no verdict moved in any input tried. The labelled heavy run checks the corpus.
+
+The test `aStoreSubstitutionKeepsAnEmbeddedKeySubstituted` pins the rebuild itself (the key survives, its store
+substituted). The association-injection rebuild is held by the guard alone: reaching it needs a multi-hop association
+into an embedded block.
 
 ### The guard
 
@@ -147,6 +159,19 @@ Each entry has a line saying why it rebuilds, and the javadoc says a new rebuild
 checks that every listed method exists and rebuilds a record, so the list cannot go stale. Literal-`null` spans are held
 by behavioural tests.
 
+More rebuilders with the same shape, found by the audit and **not listed or fixed here** (follow-ups):
+- `AlphaRename.apply` (`:41-50`): `AppliedProperty`, `PureCollection`, `ColSpecArray`, `ColSpec` and `LambdaFunction`
+  by convenience constructors. It runs before `SourceSubst` on every inlined body (`Overloads:406-411`), so inlined
+  bodies still lose those spans there.
+- `StaticFold.fold` (`:150-155`) and `ColumnHygiene.rename` (`:229-232`), the same shape.
+
+Nothing reads those components after typing today.
+
+The guard's limits:
+- Classes declared inside a listed method (`Compiler$1`) are not covered; none exist today.
+- A rebuild through a record's own static factory is invisible.
+- A canonical call passed a literal default is invisible, which is why each fixed span has a behavioural test.
+
 Follow-up, not built: the guard could notice an unlisted rebuilder by flagging a method that reads a record's
 components and constructs the same record type by a convenience constructor (the census's heuristic). It is noisy
 (about 144 sites today), so it would be a report to read, not a gate.
@@ -155,16 +180,26 @@ components and constructs the same record type by a convenience constructor (the
 
 - The ledgers: calls from outside a hook's place 0 -> 0, flags 0 -> 0, hook types unchanged; `OneEqualityLedgerTest`
   unchanged.
-- **No verdict.** Four `@KnownDefect` tests (W1.2) become ordinary passing tests.
+- **No verdict moved in any input tried.** On paths through the store rewrite (above), a view-rooted embedded key
+  that the view does not carry is now refused as the plain path refuses it. No repository input has one.
+- Four `@KnownDefect` tests (W1.2) become ordinary passing tests. Their gate log (2026-09-29) said `ColSpec`'s
+  non-position fields "need an owner ruling". They are kept here by `withChildren`'s own contract ("every field that is
+  not a child survives", `WithChildrenFieldPreservationTest`), and that is brought to the user.
 - A module of several files now reports each file's unclaimed sections; nothing reads them after parsing.
-- Inlined bodies' nodes keep their spans, so error wording that prints a record's `toString` may show spans where it
-  printed `null`, as in part 1.
+- Nodes that `SourceSubst` and `withChildren` rebuild keep their spans. Inlined bodies still lose them in
+  `AlphaRename`, a follow-up. So error wording that prints a record's `toString` may show spans where it printed
+  `null`, as in part 1.
 - The labelled heavy run on the final commit checks the census, PCT and corpus: no movement is predicted.
 
 ### Tests
 
-`RebuildersKeepEveryComponentTest` (5 tests) and the four W1.2 tests: all 8 behavioural tests fail with the product
-sources reverted and pass with the fix, and so does the guard. Green: `//core:core_tests_compiler`, `_normalizer`,
+The behavioural tests:
+- `RebuildersKeepEveryComponentTest` (5 tests);
+- the four W1.2 tests;
+- `SourceSubstTest.inliningLetsKeepsTheLambdasSpan`.
+
+The 9 written first fail with the product sources reverted and pass with the fix, and so does the guard;
+`inliningLetsKeepsTheLambdasSpan` was added in the audit round. Green: `//core:core_tests_compiler`, `_normalizer`,
 `_platform`, `_protocol`, `_resolver`, `_root` and `_parser`.
 
 **Not in this PR (its own PR, later):** `TypeClassifier.requireTypeVariables`' leniency (§4).
