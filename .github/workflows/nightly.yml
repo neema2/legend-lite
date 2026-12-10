@@ -404,7 +404,8 @@ jobs:
           sparse-checkout: tools/ci
           sparse-checkout-cone-mode: true
           persist-credentials: false
-      # none to download is a green night's case; a job with no artifact reads as a job with no result (fail closed)
+      # every test job uploads its results.json, failed or not; a job with none reads as a job with no result (fail
+      # closed), and so does every job when the download itself fails
       - uses: actions/download-artifact@v4
         continue-on-error: true
         with:
@@ -474,8 +475,11 @@ jobs:
             echo "the intended skip: another night started in the last 6 hours"
             exit 0
           fi
+          # the known-red jobs report and never judge: even one cut by its timeout leaves the night green (the audit of
+          # PR #188, 2026-12-10); the report reads them
           bad=$(echo "$NEEDS" | jq -r '[to_entries[] | select(.value.result != "success")
             | select((.key == "tell" and .value.result == "skipped" and $n.when.outputs.night != "true") | not)
+            | select((.key == "linux-known-red" or .key == "cloud-known-red") | not)
             | .key] | join(" ")' --argjson n "$NEEDS")
           if [ -n "$bad" ]; then
             echo "::error ::the nightly did not all succeed (fail closed): $bad"

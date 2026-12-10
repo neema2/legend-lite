@@ -187,15 +187,24 @@ Two consequences:
 - **Nothing to filter.** A gating job runs its suite or its shard map, and neither holds a known red, so no
   `--test_tag_filters` and no tag appear anywhere.
 - **Report-only jobs a night:** one for `//gates:known_red`, one for the cloud suite. Their Bazel step is marked
-  `continue-on-error`, GitHub's own way of saying a step's failure does not fail the job. Their `results.json` says
+  `continue-on-error`, GitHub's own way of saying a step's failure does not fail the job, and the nightly's `green`
+  does not wait on them. Their `results.json` says
   which known reds PASSED (not FLAKY): "ready to come off".
 - **Guard 1, no PR adds a known red (ruling 1):** the known-red suites' members only shrink in a PR, checked against
   `main` by the "guard pins shrink only" job (`tools/guards/shrink_only.py`). A PR is checked by the merge-base's copy
   of the check, so no PR can weaken it, and the guard binds from the first PR after the one that adds it. That PR moves
   main's list into the suites and adds nothing: of the list's 9 entries, 7 become suite members,
   `//pct:pct_channel_b_bigquery` narrows to its one red test, and the arm64 ledger becomes a constraint. Run on its own
-  against `main`, the guard names all 8 as new, as it should (main has no suites). After it, only the user adds one, by
-  a direct push.
+  against `main`, the guard names all 8 as new, as it should (main has no suites). **It binds a pull request (and its
+  merge queue) only:** a push to `main` is the user's own word, so the user adds a known red by a direct push, which
+  neither the push's check nor `//gates:local` refuses (the audit of PR #188, 2026-12-10: binding every event left the
+  user no way at all). It reads `gates/BUILD.bazel` as Starlark (Python's `ast`; the same audit bypassed the first,
+  regex reader five ways): every `test_suite` has a plain string for its name, a known-red suite's tests are one plain
+  list of labels, a suite named for known reds that the check does not list is refused, and a suite that held tests is
+  never simply deleted. **The second way to tag a known failure, a report-only job, is held by the same check:**
+  `report-only:` only in `nightly.yml`, only `true`, only on a job of mode `suites` running known-red suites alone.
+  Narrow on purpose (the user, 2026-12-10: "If not much pick the simpler more robust option"): refusing every new
+  `continue-on-error:` would refuse harmless ones too, and the other ways to stop a test gating stay review's (risk 1).
 - **Guard 2, nothing a gating job runs is known red (ruling 2):** `//tools/ci:shards_test` checks that no test of
   either known-red suite is in the PR map's total or the night's, which it already reads (each suite's tests come to it
   as a `genquery`). An ordinary Bazel test, not a CI step. (Built first as a `genquery` over `//gates:lanes` in
@@ -252,8 +261,8 @@ Two consequences:
 - `--flaky_test_attempts=2` everywhere: PRs, as today, and the nightly, from 1 today.
 - **Every FLAKY is reported, every time:**
   - in the job's summary;
-  - in the night's issue, with how many of the recent nights each test flaked;
-  - the issue stays open while any test has flaked recently.
+  - in the night's issue, with how many of the recent nights each test flaked, from every attempt of every job;
+  - a night with a flaky test keeps the issue open; it closes on the first night with nothing to do.
 - A known red that passes only on its retry is FLAKY, so it is not ready to come off.
 
 ### 6.6 Where tests run: Bazel's constraints, not CI's filters (ruling 4)

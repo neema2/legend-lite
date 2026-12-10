@@ -633,9 +633,7 @@ jobs:
             tools/ci/bazel-retry.sh test "${tflags[@]}" "${extra[@]}" --skip_incompatible_explicit_targets $targets
             code=$?
             set -e
-            mkdir -p "$RUNNER_TEMP/results"
-            python3 -I tools/ci/bep.py "$RUNNER_TEMP/bep.json" "$RUNNER_TEMP/results/results.json" "$GITHUB_STEP_SUMMARY" \
-              || echo "::warning ::Bazel's event log could not be read: this job's results are not described (its colour is Bazel's exit, $code)"
+            echo "bazel test exited $code"
             if nothing_here "$code"; then echo "::notice ::every test of this job is Linux-only in CI: nothing runs on $PLATFORM"; code=0; fi
             # a red test ends the step here; a green one goes on to the warehouse's launch check below
             if [ "$code" -ne 0 ]; then exit "$code"; fi
@@ -661,11 +659,20 @@ jobs:
           echo "$line"
           echo "$line" >> "$GITHUB_STEP_SUMMARY"
       # THE JOB'S RESULTS (CI where Bazel judges, 2026-12-10): tools/ci/bep.py's description of Bazel's event log, every
-      # test job's, PR or night, for the night's report (tools/ci/night_report.py) and later the rerun rule. Named by the
-      # run's attempt, so a rerun's upload never replaces the first's, and the report can tell a failure that a rerun
-      # passed. Uploaded whatever the step did (a job whose Bazel wrote nothing uploads nothing: "no result").
+      # test job's, PR or night, for the job's summary, the night's report (tools/ci/night_report.py) and later the rerun
+      # rule. A step of its own, after the Bazel step whatever it did, even cut by its timeout (the audit of PR #188,
+      # 2026-12-10): it reads as far as Bazel wrote, and with no log at all writes a results.json that says so. Neither
+      # it nor the upload ever colours the job (continue-on-error): that is Bazel's exit code alone.
       - name: the job's results, read from Bazel's event log
         if: always() && matrix.lane.cmd == 'test'
+        continue-on-error: true
+        run: |
+          mkdir -p "$RUNNER_TEMP/results"
+          python3 -I tools/ci/bep.py "$RUNNER_TEMP/bep.json" "$RUNNER_TEMP/results/results.json" "$GITHUB_STEP_SUMMARY"
+      # named by the run's attempt, so a rerun's upload never replaces the first's, and the report reads each job's own
+      - name: upload the job's results
+        if: always() && matrix.lane.cmd == 'test'
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: results=${{ inputs.platform }}=${{ matrix.lane.key }}=${{ github.run_attempt }}

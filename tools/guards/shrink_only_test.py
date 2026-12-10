@@ -770,13 +770,15 @@ def suites(*labels, cloud=()):
         suite("cloud_bigquery_known_red", cloud)
 
 
-def known(base, head):
+def known(base, head, event="pull_request"):
     return shrink_only.known_red_added(lambda p: base if p == shrink_only.KNOWN_RED_FILE else None,
-                                       lambda p: head if p == shrink_only.KNOWN_RED_FILE else None)
+                                       lambda p: head if p == shrink_only.KNOWN_RED_FILE else None, event)
 
 
 class KnownRedTest(unittest.TestCase):
-    """Guard 1 of CI where Bazel judges (2026-12-10): a PR never adds a known red, note or none."""
+    """Guard 1 of CI where Bazel judges (2026-12-10): a PR never adds a known red, note or none; the user adds one by a
+    direct push. Read as Starlark (the audit of PR #188, 2026-12-10, its finding 1: each shape below read past the
+    regex this replaces)."""
 
     def test_unchanged_and_removed_pass(self):
         base = suites("//a:x", "//a:y", cloud=("//c:z",))
@@ -788,12 +790,48 @@ class KnownRedTest(unittest.TestCase):
         self.assertEqual(1, len(failures))
         self.assertIn("//a:new is a new known red", failures[0])
 
+    def test_the_merge_queue_binds_too(self):
+        self.assertEqual(1, len(known(suites("//a:x"), suites("//a:x", "//a:new"), "merge_group")))
+
+    def test_a_push_to_main_and_the_local_gate_are_the_users_word(self):
+        self.assertEqual([], known(suites("//a:x"), suites("//a:x", "//a:new"), "push"))
+        self.assertEqual([], known(suites("//a:x"), suites("//a:x", "//a:new"), None))
+
     def test_a_swap_fails_and_the_cloud_suite_counts(self):
         self.assertEqual(["//c:q"], [f.split(": ")[1].split(" ")[0] for f in known(suites("//a:x"), suites(cloud=("//c:q",)))])
 
     def test_a_member_it_cannot_read_is_refused(self):
         failures = known(suites("//a:x"), suites("//a:x").replace('"//a:x",', '":relative",'))
         self.assertIn("does not read", failures[0])
+
+    def test_a_comment_holding_a_bracket_hides_nothing(self):
+        head = suites("//a:x", "//a:new").replace("# a dated note", "# a dated note, see [PLAN.md] 6.2")
+        self.assertIn("//a:new is a new known red", known(suites("//a:x"), head)[0])
+
+    def test_a_list_joined_to_another_is_refused(self):
+        head = suites("//a:x").replace('"//a:x",\n    ],', '"//a:x",\n    ] + ["//a:new"],', 1)
+        self.assertIn("not one plain list", known(suites("//a:x"), head)[0])
+
+    def test_name_after_tags_and_single_quotes_are_read(self):
+        head = suites("//a:x", "//a:new").replace('    name = "known_red",\n    tags = ["manual"],',
+                                                    "    tags = ['manual'],\n    name = 'known_red',", 1)
+        self.assertIn("//a:new is a new known red", known(suites("//a:x"), head)[0])
+
+    def test_a_suite_named_for_known_reds_it_does_not_list_is_refused(self):
+        head = suites("//a:x") + '\ntest_suite(name = "known_red_more", tests = ["//a:new"])\n'
+        self.assertIn("does not name", known(suites("//a:x"), head)[0])
+        renamed = suites("//a:x").replace('name = "known_red"', 'name = "known_reds"')
+        self.assertIn("does not name", known(suites("//a:x"), renamed)[0])
+
+    def test_a_suite_with_no_plain_name_is_refused(self):
+        head = suites("//a:x") + '\n[test_suite(name = n, tests = []) for n in ["a"]]\n'
+        self.assertIn("not a plain string", known(suites("//a:x"), head)[0])
+
+    def test_a_suite_gone_while_it_held_tests_fails_and_an_empty_one_may_go(self):
+        base = suites("//a:x", cloud=("//c:z",))
+        gone = base[:base.index("test_suite(\n    name = \"cloud_bigquery_known_red\"")]
+        self.assertIn("gone while it held tests", known(base, gone, None)[0])
+        self.assertEqual([], known(suites("//a:x"), gone))
 
     def test_no_suites_on_either_side_pass(self):
         self.assertEqual([], known("test_suite(name = \"x\")\n", "test_suite(name = \"x\")\n"))
@@ -807,6 +845,45 @@ class KnownRedTest(unittest.TestCase):
             got = shrink_only.known_reds(f.read())
         self.assertEqual(set(shrink_only.KNOWN_RED_SUITES), set(got))
         self.assertTrue(all(got.values()))
+
+
+NIGHTLY = """jobs:
+  linux-known-red:
+    uses: ./.github/workflows/gates-run.yml
+    with:
+      platform: linux
+      mode: suites
+      suites: known_red
+      report-only: true
+  linux-extra:
+    uses: ./.github/workflows/gates-run.yml
+    with:
+      mode: shards
+      nightly: true
+"""
+
+def report_only(nightly=NIGHTLY, gate="jobs: {}\n"):
+    head = {".github/workflows/nightly.yml": nightly, ".github/workflows/gate.yml": gate}
+    return shrink_only.report_only_misused(head.get)
+
+
+class ReportOnlyTest(unittest.TestCase):
+    """The audit of PR #188 (2026-12-10), its finding 9: a report-only gating job is a second way to tag a known
+    failure."""
+
+    def test_the_known_red_job_passes(self):
+        self.assertEqual([], report_only())
+
+    def test_a_gating_job_set_report_only_fails(self):
+        nightly = NIGHTLY.replace("      nightly: true\n", "      nightly: true\n      report-only: true\n")
+        self.assertIn("not the known-red suites' alone", report_only(nightly)[0])
+        self.assertIn("not the known-red suites' alone",
+                      report_only(gate="jobs:\n  heavy:\n    with:\n      mode: suites\n      suites: known_red\n"
+                                       "      report-only: true\n")[0])
+
+    def test_a_known_red_job_that_runs_another_suite_fails(self):
+        self.assertTrue(report_only(NIGHTLY.replace("suites: known_red", "suites: known_red,nightly_pct")))
+        self.assertTrue(report_only(NIGHTLY.replace("report-only: true", "report-only: ${{ inputs.x }}")))
 
 
 if __name__ == "__main__":

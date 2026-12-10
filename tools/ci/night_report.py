@@ -67,7 +67,7 @@ def parse_job(name):
 
 
 def family_of(caller, platform):
-    if caller == "cloud":
+    if caller in ("cloud", "cloud-known-red"):
         return "cloud"
     if platform in FAMILIES:
         return platform
@@ -79,9 +79,9 @@ def family_of(caller, platform):
 
 
 def read_results(folder):
-    """{(platform, key): {"latest": results or None, "earlier_failed": [label, ...]}} from the downloaded artifacts, one
-    folder each, named `results=<platform>=<key>=<attempt>` and holding bep.py's results.json."""
-    attempts = {}
+    """{(platform, key): {attempt: results or None}} from the downloaded artifacts, one folder each, named
+    `results=<platform>=<key>=<attempt>` and holding bep.py's results.json."""
+    out = {}
     if not os.path.isdir(folder):
         return {}
     for name in sorted(os.listdir(folder)):
@@ -94,16 +94,18 @@ def read_results(folder):
                 r = json.load(f)
         except (OSError, ValueError):
             r = None
-        attempts.setdefault((parts[1], parts[2]), {})[int(parts[3])] = r
-    out = {}
-    for job, by_attempt in attempts.items():
-        last = max(by_attempt)
-        earlier = set()
-        for n, r in by_attempt.items():
-            if n != last and r:
-                earlier.update(red_tests(r))
-        out[job] = {"latest": by_attempt[last], "earlier_failed": sorted(earlier)}
+        out.setdefault((parts[1], parts[2]), {})[int(parts[3])] = r
     return out
+
+
+def own_attempt(job, starts):
+    """The attempt that ran a job: the latest attempt that had started when the job did. A re-run lists every job of the
+    run again under its own attempt number, a job it did not re-run with its first start (run 48341949481's attempts),
+    so the number alone would name the wrong artifact (the audit of PR #188, 2026-12-10, its finding 8: a re-run that
+    lost its runner was described by the attempt before it). None: the job never started."""
+    began = job.get("started_at")
+    ran = [n for n, t in starts.items() if t and began and t <= began]
+    return max(ran) if ran else None
 
 
 def red_tests(r):
@@ -111,12 +113,17 @@ def red_tests(r):
     return [t for key in ("failed", "not_built", "analysis_failed") for t in r.get(key) or [] if LABEL.match(t)]
 
 
+# the report-only jobs' keys: in `suites` mode a job's key is its suite's name, and only these suites run report-only
+# (tools/guards/shrink_only.py holds it)
+KNOWN_RED_KEYS = ("known_red", "cloud_bigquery_known_red")
+
+
 def is_known_red_job(key):
-    return key.endswith("known_red")
+    return key in KNOWN_RED_KEYS
 
 
-def tonight(jobs, results):
-    """The night's own findings, before any comparison."""
+def tonight(jobs, results, starts):
+    """The night's own findings, before any comparison. `starts`: {attempt: its run_started_at}."""
     failures = {f: set() for f in FAMILIES}
     flaky = {f: set() for f in FAMILIES}
     earlier = {f: set() for f in FAMILIES}
@@ -131,10 +138,10 @@ def tonight(jobs, results):
             continue
         caller, key, platform = parsed
         family = family_of(caller, platform)
-        got = results.get((platform, key)) or {}
-        r = got.get("latest")
-        if family in earlier:
-            earlier[family].update(got.get("earlier_failed") or [])
+        by_attempt = results.get((platform, key)) or {}
+        own = own_attempt(j, starts)
+        r = by_attempt.get(own) if own else None
+        before = [x for n, x in sorted(by_attempt.items()) if own and n < own and x]
         if is_known_red_job(key):
             # a report-only job: its failures are expected; a test that PASSED (not FLAKY) is ready to come off
             for t, info in ((r or {}).get("tests") or {}).items():
@@ -145,8 +152,14 @@ def tonight(jobs, results):
             if r is None or not r.get("complete"):
                 red_jobs.append({"name": j["name"], "family": family, "why": "no result"})
             continue
-        if r and family in flaky:
-            flaky[family].update(t for t in r.get("flaky") or [] if LABEL.match(t))
+        # an earlier attempt's failures, and every attempt's flaky tests (a test flaky on an attempt the job re-ran is
+        # flaky still: the audit of PR #188, its findings 6 and 7, the known reds' expected failures left out above)
+        if family in earlier:
+            for x in before:
+                earlier[family].update(red_tests(x))
+        if family in flaky:
+            for x in before + ([r] if r else []):
+                flaky[family].update(t for t in x.get("flaky") or [] if LABEL.match(t))
         if j.get("conclusion") == "skipped":
             # a test job that never ran is no result, never a pass (a caller skipped whole is a bare name, above)
             red_jobs.append({"name": j["name"], "family": family, "why": "no result (skipped)"})
@@ -233,7 +246,7 @@ def summary(report, run_url):
         out.append("\n**Jobs that named no failed test**")
         out += ["- %s (%s): %s" % (safe(rj["name"]), rj["family"], rj["why"]) for rj in report["jobs"][:MAX_LISTED]]
     if report["ready"]:
-        out.append("\n**Known red, passed tonight: ready to come off `//gates:known_red`** (a person moves it back)")
+        out.append("\n**Known red, passed tonight: ready to come off its known-red suite** (a person moves it back to its group in `gates/BUILD.bazel`)")
         out.append("- " + listed(report["ready"]))
     still_known = sorted(e for e, r in report["known"].items() if r == "failed")
     if still_known:
@@ -267,7 +280,9 @@ def main(results_dir, out_dir):
     gh = github.GitHub.from_env()
     repo_id, run, attempt = int(env["GITHUB_REPOSITORY_ID"]), int(env["RUN"]), int(env["ATTEMPT"])
     this = gh.get("repos/%s/actions/runs/%d" % (gh.repo, run))
-    report = tonight(gh.jobs(run, attempt), read_results(results_dir))
+    starts = {n: gh.get("repos/%s/actions/runs/%d/attempts/%d" % (gh.repo, run, n))["run_started_at"]
+              for n in range(1, attempt + 1)}
+    report = tonight(gh.jobs(run, attempt), read_results(results_dir), starts)
     prev_run, previous, why = read_previous(gh, repo_id, run, this["created_at"])
     report.update({"version": VERSION, "run": run, "attempt": attempt, "sha": this["head_sha"],
                    "night": env.get("NIGHT") == "true", "scope": env.get("SCOPE") or "all",

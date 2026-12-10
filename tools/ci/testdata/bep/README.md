@@ -3,7 +3,8 @@
 Each file is a real `--build_event_json_file` written by Bazel 9.2.0 on 2026-12-10, running a throwaway package
 (`//tmp_bep_probe`, deleted after) of `native_test`s: one passes, one fails, one fails then passes (flaky), one sleeps
 past its timeout, one depends on a genrule that exits 1 (does not build), one names a label in a package that does not
-exist (fails analysis), and one reads a freshly built genrule (so its run must ask the remote cache).
+exist (fails analysis), one reads a freshly built genrule (so its run must ask the remote cache), and one is incompatible
+with every platform (`target_compatible_with = ["@platforms//:incompatible"]`).
 
 Every run used CI's event-log flags: `--build_event_json_file=<file> --nobuild_event_json_file_path_conversion`, with
 `--keep_going --nocache_test_results`.
@@ -16,9 +17,10 @@ Every run used CI's event-log flags: `--build_event_json_file=<file> --nobuild_e
 | `build_and_analysis.json` | passing, failing, not-building and analysis-failing tests | 1 |
 | `dead_cache.json` | the cache-reading test, `--remote_cache=grpc://127.0.0.1:1 --remote_download_minimal` (nothing listens there) | 34 |
 | `dead_cache_fallback.json` | the same, plus `--remote_local_fallback --incompatible_remote_local_fallback_for_remote_cache` | 0 |
+| `skipped.json` | the passing and the incompatible test, named one by one with `--skip_incompatible_explicit_targets`, as CI names a shard's (recorded later that day, for the audit of PR #188) | 0 |
 
 **Trimmed, nothing invented.** Only the events `bep.py` reads are kept, each as Bazel wrote it but without its
-`children` list: `pattern`, `targetConfigured`, `configuredLabel`, `targetCompleted`, `testResult`, `testSummary`,
+`children` list (but the `pattern` event, which keeps the targets it expanded to): `pattern`, `targetConfigured`, `configuredLabel`, `targetCompleted`, `testResult`, `testSummary`,
 `buildFinished`, and any event carrying `aborted`. The event that carried Bazel's `lastMessage` keeps only its id and
 that flag. Everything else (command lines, options, the workspace's status, progress text, metrics) is dropped.
 
@@ -31,3 +33,5 @@ that flag. Everything else (command lines, options, the workspace's status, prog
 - A successful build's exit code has no `code` field (protobuf's JSON leaves out zero).
 - A test that does not build has its `testResult` announced and then aborted: an event with an id and no payload.
 - `buildFinished` carried no `failureDetail` in any of these runs.
+- A test skipped as incompatible has no summary: its `targetCompleted` is aborted with the reason `SKIPPED`, and Bazel
+  exits 0. It is not a test that did not build.

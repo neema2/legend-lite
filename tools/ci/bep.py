@@ -13,13 +13,14 @@ results.json:
   version    2
   complete   whether Bazel's last event ("build finished") was read
   exit       {"code": int, "name": str} from that event, or null
-  tests      {label: {"status": str, "attempts": int, "seconds": float}} for every test with a summary (seconds: all
-             its attempts' run time, the packer's test times later)
+  tests      {label: {"status": str, "attempts": int, "seconds": float}} for every test with a summary (seconds: the
+             run time Bazel's summary gives, its last attempt's; the packer's test times, later)
   failed     the tests that ran and failed: FAILED or TIMEOUT
   flaky      the tests that failed, then passed on a retry: FLAKY
   passed     PASSED
   no_result  the tests whose run Bazel cut or never finished: no status, aborted, INCOMPLETE, REMOTE_FAILURE, ...
   not_built  the tests that did not build
+  skipped    the tests skipped as incompatible with the platform (`target_compatible_with`): not run, by design
   analysis_failed  the tests that did not analyse (Bazel's console never lists them)
 """
 
@@ -58,7 +59,7 @@ def kind(event):
 
 def read(path):
     evs, clean = events(path)
-    tests, not_built, analysis_failed = {}, set(), set()
+    tests, not_built, analysis_failed, skipped = {}, set(), set(), set()
     exit_code, finished = None, False
     for e in evs:
         k, ids = kind(e)
@@ -78,7 +79,11 @@ def read(path):
                 analysis_failed.add(label)
         elif k == "targetCompleted" and label:
             done = e.get("completed")
-            if (done is not None and not done.get("success")) or "aborted" in e:
+            if (e.get("aborted") or {}).get("reason") == "SKIPPED":
+                # incompatible with this platform: Bazel skips it and exits 0 (the audit of PR #188, 2026-12-10;
+                # testdata/bep/skipped.json)
+                skipped.add(label)
+            elif (done is not None and not done.get("success")) or "aborted" in e:
                 not_built.add(label)
         elif k == "buildFinished" and "finished" in e:
             finished = True
@@ -101,6 +106,7 @@ def read(path):
         "no_result": sorted(l for l, s in status.items() if s not in FAILED + FLAKY + PASSED),
         "not_built": sorted(not_built - analysis_failed),
         "analysis_failed": sorted(analysis_failed),
+        "skipped": sorted(skipped - set(tests)),
     }
 
 
@@ -117,7 +123,8 @@ def summary(r):
             lines.append("**%s (%d):**" % (title, len(r[key])))
             lines += ["- `%s`" % t for t in r[key]]
             lines.append("")
-    lines.append("%d passed." % len(r["passed"]))
+    lines.append("%d passed." % len(r["passed"]) + (" %d skipped as incompatible with this platform." % len(r["skipped"])
+                                                    if r["skipped"] else ""))
     return "\n".join(lines) + "\n"
 
 

@@ -150,8 +150,9 @@ What has changed in the mechanics this ruling describes (the plan "CI where Baze
   `tools/ci/nightly_known_red.txt`. No gating job runs them, so `run-heavy` and `run-cloud` are judged strictly, as
   `run-platforms` was; the nightly runs them in report-only jobs. The user, 2026-12-10: "PR can never tag something as
   known failure", and "The red tag right now is transition tag on nightly only until we fix all the heavy jobs".
-  `tools/guards/shrink_only.py` fails a PR that adds a test to either suite (no dated note passes it), and
-  `//tools/ci:shards_test` fails if one is in a gating lane.
+  `tools/guards/shrink_only.py` fails a PR that adds a test to either suite (no dated note passes it), or makes any
+  other job report-only; the user adds one by a direct push to `main`. `//tools/ci:shards_test` fails if one is in a
+  gating lane.
 - **The nightly retries a failing test once**, as PRs do (`--flaky_test_attempts=2`), and the night's report lists
   every flaky test with how many of the last 10 nights it flaked. The user, 2026-12-10: "Can do retry but Just always
   report on flaky tests".

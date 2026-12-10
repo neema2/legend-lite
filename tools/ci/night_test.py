@@ -153,25 +153,27 @@ class Bep(unittest.TestCase):
 
     def test_every_case_bazel_wrote(self):
         cases = {
-            # file: (exit, failed, flaky, passed, no_result, not_built, analysis_failed)
-            "all_pass.json": ((0, "SUCCESS"), [], [], ["passes"], [], [], []),
-            "pass_fail_flaky.json": ((3, "TESTS_FAILED"), ["fails"], ["flaky"], ["passes"], [], [], []),
-            "timeout.json": ((3, "TESTS_FAILED"), ["times_out"], [], ["passes"], [], [], []),
+            # file: (exit, failed, flaky, passed, no_result, not_built, analysis_failed, skipped)
+            "all_pass.json": ((0, "SUCCESS"), [], [], ["passes"], [], [], [], []),
+            "pass_fail_flaky.json": ((3, "TESTS_FAILED"), ["fails"], ["flaky"], ["passes"], [], [], [], []),
+            "timeout.json": ((3, "TESTS_FAILED"), ["times_out"], [], ["passes"], [], [], [], []),
             "build_and_analysis.json": ((1, "BUILD_FAILURE"), ["fails"], [], ["passes"], [], ["build_fails"],
-                                        ["analysis_fails"]),
+                                        ["analysis_fails"], []),
             # a dead cache: Bazel's exit 34, the test cut with no status -- no result, never a failure
-            "dead_cache.json": ((34, "REMOTE_ERROR"), [], [], [], ["reads_fresh"], [], []),
-            "dead_cache_fallback.json": ((0, "SUCCESS"), [], [], ["reads_fresh"], [], [], []),
+            "dead_cache.json": ((34, "REMOTE_ERROR"), [], [], [], ["reads_fresh"], [], [], []),
+            "dead_cache_fallback.json": ((0, "SUCCESS"), [], [], ["reads_fresh"], [], [], [], []),
+            # a test incompatible with the platform: skipped by design, never "did not build" (the audit of PR #188)
+            "skipped.json": ((0, "SUCCESS"), [], [], ["passes"], [], [], [], ["incompatible"]),
         }
-        for name, (ex, failed, flaky, passed, no_result, not_built, analysis_failed) in cases.items():
+        for name, (ex, failed, flaky, passed, no_result, not_built, analysis_failed, skipped) in cases.items():
             r = self.read(name)
             self.assertTrue(r["complete"], name)
             self.assertEqual({"code": ex[0], "name": ex[1]}, r["exit"], name)
             got = tuple(self.short(r, k) for k in ("failed", "flaky", "passed", "no_result", "not_built",
-                                                   "analysis_failed"))
-            self.assertEqual((failed, flaky, passed, no_result, not_built, analysis_failed), got, name)
+                                                   "analysis_failed", "skipped"))
+            self.assertEqual((failed, flaky, passed, no_result, not_built, analysis_failed, skipped), got, name)
 
-    def test_a_flaky_test_counts_its_attempts_and_their_run_time(self):
+    def test_a_flaky_test_counts_its_attempts_and_its_last_run_time(self):
         self.assertEqual({"status": "FLAKY", "attempts": 2, "seconds": 0.028},
                          self.read("pass_fail_flaky.json")["tests"]["//tmp_bep_probe:flaky"])
 
@@ -205,22 +207,40 @@ class Bep(unittest.TestCase):
         text = bep.summary(self.read("build_and_analysis.json"))
         for part in ("Bazel exited 1 (BUILD_FAILURE)", "//tmp_bep_probe:fails", "Did not build", "Did not analyse"):
             self.assertIn(part, text)
+        text = bep.summary(self.read("skipped.json"))
+        self.assertNotIn("Did not build", text)
+        self.assertIn("1 skipped as incompatible", text)
 
 
-def job(name, conclusion="success"):
-    return {"name": name, "conclusion": conclusion}
+# a night re-run once: its two attempts' starts
+STARTS = {1: "2026-12-10T00:41:00Z", 2: "2026-12-10T02:00:00Z"}
 
 
-def res(failed=(), flaky=(), tests=None, complete=True, exit_code=(3, "TESTS_FAILED"), earlier=()):
-    """A job's read results, as night_report.read_results gives them."""
-    r = {"complete": complete, "exit": {"code": exit_code[0], "name": exit_code[1]}, "failed": list(failed),
-         "flaky": list(flaky), "not_built": [], "analysis_failed": [], "tests": tests or {}}
-    return {"latest": r, "earlier_failed": list(earlier)}
+def job(name, conclusion="success", attempt=1):
+    """A job of the run, started in this attempt (a job a re-run did not run keeps its first start)."""
+    return {"name": name, "conclusion": conclusion, "started_at": STARTS[attempt].replace(":00Z", ":30Z")}
+
+
+def bep_results(failed=(), flaky=(), tests=None, complete=True, exit_code=(3, "TESTS_FAILED")):
+    """One attempt's results.json."""
+    return {"complete": complete, "exit": {"code": exit_code[0], "name": exit_code[1]}, "failed": list(failed),
+            "flaky": list(flaky), "not_built": [], "analysis_failed": [], "tests": tests or {}}
+
+
+def res(failed=(), flaky=(), tests=None, complete=True, exit_code=(3, "TESTS_FAILED"), earlier=None):
+    """A job's results by attempt, as night_report.read_results gives them: attempt 1's; or, with `earlier`, that as
+    attempt 1's and these as attempt 2's."""
+    r = bep_results(failed, flaky, tests, complete, exit_code)
+    return {1: r} if earlier is None else {1: earlier, 2: r}
+
+
+def tonight(jobs, results):
+    return night_report.tonight(jobs, results, STARTS)
 
 
 def judged(jobs, results, previous=None, run=1):
     """tonight() then compare(), with the run id main() sets between them."""
-    r = night_report.tonight(jobs, results)
+    r = tonight(jobs, results)
     r["run"] = run
     return night_report.compare(r, {} if previous is None else previous)
 
@@ -233,7 +253,7 @@ class Report(unittest.TestCase):
                 self.assertIn(night_report.family_of(parsed[0], parsed[2]), night_report.FAMILIES, j["name"])
 
     def test_failed_tests_go_under_their_family_and_the_cloud_apart(self):
-        r = night_report.tonight(
+        r = tonight(
             [job("macos-early / shard-03: core 2 (macos)", "failure"), job("cloud / cloud_bigquery (linux)", "failure")],
             {("macos", "shard-03"): res(["//core:a_test"]), ("linux", "cloud_bigquery"): res(["//pct:pct_bigquery"])})
         self.assertEqual({"macos": ["//core:a_test"], "cloud": ["//pct:pct_bigquery"]}, r["failures"])
@@ -249,7 +269,7 @@ class Report(unittest.TestCase):
         self.assertTrue(r["to_do"])
 
     def test_a_skipped_test_job_is_no_result_never_a_pass(self):
-        r = night_report.tonight([job("windows / shard-02: z (windows)", "skipped")], {})
+        r = tonight([job("windows / shard-02: z (windows)", "skipped")], {})
         self.assertEqual(("no result (skipped)", False), (r["jobs"][0]["why"], r["complete"]))
 
     def test_a_caller_that_failed_before_its_matrix_is_a_job_with_no_result(self):
@@ -261,7 +281,7 @@ class Report(unittest.TestCase):
         self.assertEqual((False, []), (r["complete"], r["ready"]))
 
     def test_a_failure_naming_no_test_says_bazels_exit_and_nothing_else_reaches_the_text(self):
-        r = night_report.tonight([job("windows / shard-02: z (windows)", "failure")],
+        r = tonight([job("windows / shard-02: z (windows)", "failure")],
                                  {("windows", "shard-02"): res(["@everyone <b>"], exit_code=(1, "BUILD_FAILURE"))})
         self.assertEqual(("no test named (Bazel exited 1 BUILD_FAILURE)", {}), (r["jobs"][0]["why"], r["failures"]))
         r["run"] = 1
@@ -289,12 +309,41 @@ class Report(unittest.TestCase):
         self.assertEqual(({}, []), (r["failures"], r["jobs"]))
 
     def test_a_failure_on_an_earlier_attempt_is_told_though_the_job_passed(self):
-        r = judged(
-            [job("linux / shard-01: a (linux)")], {("linux", "shard-01"): res(earlier=["//a:hid"])})
-        self.assertEqual(({"linux": ["//a:hid"]}, True), (r["earlier_failed"], r["to_do"]))
+        r = judged([job("linux / shard-01: a (linux)", attempt=2)],
+                   {("linux", "shard-01"): res(exit_code=(0, "SUCCESS"), earlier=bep_results(["//a:hid"]))})
+        self.assertEqual(({"linux": ["//a:hid"]}, {}, True), (r["earlier_failed"], r["failures"], r["to_do"]))
+
+    def test_a_flaky_test_on_an_earlier_attempt_is_told(self):
+        # the audit of PR #188, its finding 6: only the last attempt's flaky tests were read
+        r = judged([job("linux / shard-01: a (linux)", attempt=2)],
+                   {("linux", "shard-01"): res(exit_code=(0, "SUCCESS"), earlier=bep_results(flaky=["//a:f"]))})
+        self.assertEqual({"linux": ["//a:f"]}, r["flaky"])
+
+    def test_a_known_reds_failure_on_an_earlier_attempt_is_expected(self):
+        # its finding 7: a known red failing, as it is known to, on the attempt before
+        r = judged([job("linux-known-red / known_red (linux)", attempt=2)],
+                   {("linux", "known_red"): res(tests={"//a:x": {"status": "PASSED"}},
+                                                earlier=bep_results(["//a:x"], tests={"//a:x": {"status": "FAILED"}}))})
+        self.assertEqual(({}, ["//a:x"]), (r["earlier_failed"], r["ready"]))
+
+    def test_a_job_a_rerun_ran_is_read_from_that_attempt_alone(self):
+        # its finding 8: attempt 2 re-ran the job and lost its runner; attempt 1's results describe nothing of it
+        r = judged([job("linux / shard-01: a (linux)", "failure", attempt=2),
+                    job("linux-known-red / known_red (linux)", attempt=2)],
+                   {("linux", "shard-01"): {1: bep_results(exit_code=(34, "REMOTE_ERROR"))},
+                    ("linux", "known_red"): {1: bep_results(tests={"//a:x": {"status": "PASSED"}})}})
+        self.assertEqual(["no result", "no result"], [j["why"] for j in r["jobs"]])
+        self.assertEqual((False, []), (r["complete"], r["ready"]))
+
+    def test_a_job_a_rerun_did_not_run_is_read_from_its_own_attempt(self):
+        r = judged([job("linux / shard-01: a (linux)", attempt=1)], {("linux", "shard-01"): res(exit_code=(0, "SUCCESS"))})
+        self.assertEqual(([], True), (r["jobs"], r["complete"]))
+        self.assertEqual(1, night_report.own_attempt(job("x", attempt=1), STARTS))
+        self.assertEqual(2, night_report.own_attempt(job("x", attempt=2), STARTS))
+        self.assertIsNone(night_report.own_attempt({"name": "x", "started_at": None}, STARTS))
 
     def test_every_flaky_test_is_told_with_its_recent_nights(self):
-        r = night_report.tonight([job("macos / shard-01: a (macos)")], {("macos", "shard-01"): res(flaky=["//a:f"])})
+        r = tonight([job("macos / shard-01: a (macos)")], {("macos", "shard-01"): res(flaky=["//a:f"])})
         r["run"] = 30
         previous = {"night_runs": list(range(19, 30)), "flaky_seen": {"//a:f": [19, 25, 29], "//a:old": [19]}}
         night_report.compare(r, previous)
@@ -306,7 +355,7 @@ class Report(unittest.TestCase):
         self.assertIn("`//a:f` (3)", night_report.summary(r, "u"))
 
     def test_a_green_night_has_nothing_to_do(self):
-        r = night_report.tonight([job("linux / shard-01: a (linux)")], {("linux", "shard-01"): res(exit_code=(0, "SUCCESS"))})
+        r = tonight([job("linux / shard-01: a (linux)")], {("linux", "shard-01"): res(exit_code=(0, "SUCCESS"))})
         r["run"] = 1
         self.assertFalse(night_report.compare(r, {})["to_do"])
 
@@ -322,9 +371,8 @@ class Report(unittest.TestCase):
             put("failed=linux=shard-01", "{}")
             got = night_report.read_results(d)
         self.assertEqual({("linux", "shard-01"), ("macos", "shard-02")}, set(got))
-        self.assertEqual(([], ["//a:t"]), (got[("linux", "shard-01")]["latest"]["failed"],
-                                           got[("linux", "shard-01")]["earlier_failed"]))
-        self.assertIsNone(got[("macos", "shard-02")]["latest"])
+        self.assertEqual((["//a:t"], []), (got[("linux", "shard-01")][1]["failed"], got[("linux", "shard-01")][2]["failed"]))
+        self.assertEqual({1: None}, got[("macos", "shard-02")])
 
     def test_the_previous_report_is_read_from_its_zip_by_name(self):
         buf = io.BytesIO()

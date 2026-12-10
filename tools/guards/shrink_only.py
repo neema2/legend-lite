@@ -166,12 +166,28 @@ REMOVED_RULE = "removed from a grow-only pin without a dated note naming it"
 
 # NO PR ADDS A KNOWN RED (CI where Bazel judges, 2026-12-10: docs/records/ci-bazel-judges-2026-12-10/PLAN.md, guard 1;
 # the user: "PR can never tag something as known failure"). The tests of gates/BUILD.bazel's known-red suites, by name,
-# at the merge-base and at the head: a name the head holds and the merge-base does not fails, and no note passes it --
-# stricter than a pin, so only the user adds one, by a direct push to main. A name removed (a test fixed and moved back
-# to its group) always passes; one swapped for another fails, since the new one is new.
+# at the merge-base and at the head: on a pull request (or its merge queue), a name the head holds and the merge-base
+# does not fails, and no note passes it -- stricter than a pin. A push to main is the user's own word (no session pushes
+# to main without it: AGENTS.md, "Landing a change"), so the user adds one by a direct push, and neither that push's
+# check nor //gates:local refuses it. A name removed (a test fixed and moved back to its group) always passes; one
+# swapped for another fails, since the new one is new. The file is read as Starlark (Python's ast, the audit of PR #188,
+# 2026-12-10: a regex read past a comment holding "]", a list joined to another, a name in single quotes): every
+# test_suite there has a plain string for its name, a known-red suite's tests are one plain list of labels, a suite
+# named for known reds that this list does not name is refused, and one that held tests is never simply deleted.
 KNOWN_RED_FILE = "gates/BUILD.bazel"
 KNOWN_RED_SUITES = ("known_red", "cloud_bigquery_known_red")
 KNOWN_RED_RULE = 'a PR never adds a known red (the user, 2026-12-10: "PR can never tag something as known failure")'
+KNOWN_RED_EVENTS = ("pull_request", "merge_group")
+KNOWN_RED_LABEL = re.compile(r"//[A-Za-z0-9_./+-]*:[A-Za-z0-9_./+=,@~-]+")
+
+# NO GATING JOB REPORTS ONLY (the same audit, its finding 9): a job that reports and never gates is the second way to tag
+# a test as a known failure, so `report-only:` is set only by nightly.yml, only to true, and only on a job of mode
+# `suites` whose suites are all known-red suites. Narrow on purpose (the user, 2026-12-10, "pick the simpler more robust
+# option"): other ways to stop a test gating (deleting it, `if: false`, `|| true`) stay review's, as the plan's risk 1
+# says; refusing every new `continue-on-error:` would refuse harmless ones too.
+CI_WORKFLOWS = (".github/workflows/gate.yml", ".github/workflows/nightly.yml")
+REPORT_ONLY_WORKFLOW = ".github/workflows/nightly.yml"
+REPORT_ONLY_RULE = "no gating job reports only (a report-only job runs the known-red suites alone, in nightly.yml)"
 
 DATE = re.compile(r"\b(20\d\d-\d\d-\d\d)\b")
 
@@ -914,7 +930,8 @@ def own_files_moved(read_base, read_head, since, fresh):
     return failures
 
 
-def check(read_base, read_head, since, watched=None, grow_only=None, self_check=True, fresh=None, renamed=None):
+def check(read_base, read_head, since, watched=None, grow_only=None, self_check=True, fresh=None, renamed=None,
+          event=None):
     """Every move without a note, as messages naming the entry and the rule. `fresh(path)` gives the head's lines new
     in the change (git blame); None reads a note's date against `since` instead. `renamed` maps a merge-base path to
     the head path git's rename detection finds it moved to: a watched file the list names at a path it left is read
@@ -931,7 +948,8 @@ def check(read_base, read_head, since, watched=None, grow_only=None, self_check=
             failures += watched_shrinks(read_base(SELF), head_script, since, new(SELF), renamed)
         failures += own_files_moved(read_base, read_head, since, fresh)
     failures += ratchet_moves(read_base, read_head, since, fresh)
-    failures += known_red_added(read_base, read_head)
+    failures += known_red_added(read_base, read_head, event)
+    failures += report_only_misused(read_head)
     grow_only = GROW_ONLY if grow_only is None else grow_only
     for listed, names in (WATCHED if watched is None else watched).items():
         head_source = read_head(listed)
@@ -984,42 +1002,100 @@ def check(read_base, read_head, since, watched=None, grow_only=None, self_check=
 
 
 def known_reds(source):
-    """{suite: [label, ...]} of the known-red suites in a BUILD file's text (a suite absent is left out). A member that is
-    not a quoted absolute label is refused (Unread), never read past."""
+    """{suite: [label, ...]} of the known-red suites in gates/BUILD.bazel's text (a suite absent is left out). Anything it
+    cannot read for certain is refused (Unread), never read past."""
+    try:
+        tree = ast.parse(source)
+    except SyntaxError as e:
+        raise Unread(f"not read as Starlark (line {e.lineno})")
     out = {}
-    for name in KNOWN_RED_SUITES:
-        m = re.search(r'^test_suite\(\s*name\s*=\s*"%s"\s*,(.*?)^\)' % re.escape(name), source, re.S | re.M)
-        if not m:
+    for node in ast.walk(tree):
+        if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "test_suite"):
             continue
-        tests = re.search(r"\btests\s*=\s*\[(.*?)\]", m.group(1), re.S)
-        if not tests:
-            raise Unread(f"{name}: no tests list")
+        kw = {k.arg: k.value for k in node.keywords}
+        name = kw.get("name")
+        if node.args or None in kw or not (isinstance(name, ast.Constant) and isinstance(name.value, str)):
+            raise Unread(f"line {node.lineno}: a test_suite whose name is not a plain string")
+        name = name.value
+        if name not in KNOWN_RED_SUITES:
+            if "known_red" in name:
+                raise Unread(f"{name}: a known-red suite this check does not name (KNOWN_RED_SUITES)")
+            continue
+        if name in out:
+            raise Unread(f"{name}: defined twice")
+        tests = kw.get("tests")
+        if not isinstance(tests, ast.List):
+            raise Unread(f"{name}: its tests are not one plain list")
         labels = []
-        for line in tests.group(1).split("\n"):
-            for item in line.split("#", 1)[0].split(","):
-                item = item.strip()
-                if not item:
-                    continue
-                label = re.fullmatch(r'"(//[A-Za-z0-9_./+-]*:[A-Za-z0-9_./+=,@~-]+)"', item)
-                if not label:
-                    raise Unread(f"{name}: a member it does not read: {item}")
-                labels.append(label.group(1))
+        for item in tests.elts:
+            if not (isinstance(item, ast.Constant) and isinstance(item.value, str)
+                    and KNOWN_RED_LABEL.fullmatch(item.value)):
+                raise Unread(f"{name}: a member it does not read: {ast.get_source_segment(source, item)}")
+            labels.append(item.value)
         out[name] = labels
     return out
 
 
-def known_red_added(read_base, read_head):
-    """Each known red the head holds that the merge-base does not, as messages."""
+def known_red_added(read_base, read_head, event=None):
+    """Each known red a pull request's head holds that the merge-base does not, and each known-red suite gone while it
+    held tests, as messages. `event` is GitHub's event name (GITHUB_EVENT_NAME); the additions bind a pull request and
+    its merge queue only."""
     head = read_head(KNOWN_RED_FILE)
     if head is None:
+        # a repository without the file (the check's own tests; never this one, whose build it is)
         return []
     base = read_base(KNOWN_RED_FILE)
     try:
-        head_names = {label for labels in known_reds(head).values() for label in labels}
-        base_names = {label for labels in known_reds(base).values() for label in labels} if base is not None else set()
+        head_suites = known_reds(head)
+        base_suites = known_reds(base) if base is not None else {}
     except Unread as e:
         return [f"{KNOWN_RED_FILE}: the known-red suites hold text the check does not read: {e}"]
-    return [f"{KNOWN_RED_FILE}: {label} is a new known red -- {KNOWN_RED_RULE}" for label in sorted(head_names - base_names)]
+    failures = [f"{KNOWN_RED_FILE}: {name} is gone while it held tests: move each back to its group first"
+                for name, members in sorted(base_suites.items()) if members and name not in head_suites]
+    if event in KNOWN_RED_EVENTS:
+        head_names = {label for labels in head_suites.values() for label in labels}
+        base_names = {label for labels in base_suites.values() for label in labels}
+        failures += [f"{KNOWN_RED_FILE}: {label} is a new known red -- {KNOWN_RED_RULE}"
+                     for label in sorted(head_names - base_names)]
+    return failures
+
+
+def _block(lines, i):
+    """The lines of the YAML mapping holding line i: its siblings, up to the first line indented less."""
+    indent = len(lines[i]) - len(lines[i].lstrip())
+
+    def inside(line):
+        return not line.strip() or len(line) - len(line.lstrip()) >= indent
+    start, end = i, i
+    while start > 0 and inside(lines[start - 1]):
+        start -= 1
+    while end + 1 < len(lines) and inside(lines[end + 1]):
+        end += 1
+    return [line for line in lines[start:end + 1] if len(line) - len(line.lstrip()) == indent]
+
+
+def _value(line):
+    return line.split(":", 1)[1].split(" #", 1)[0].strip()
+
+
+def report_only_misused(read_head):
+    """Each `report-only:` set where it would stop a gating job judging, as messages."""
+    failures = []
+    for path in CI_WORKFLOWS:
+        head = read_head(path)
+        if head is None:
+            continue
+        lines = head.splitlines()
+        for i, line in enumerate(lines):
+            if not line.strip().startswith("report-only:"):
+                continue
+            block = {b.strip().split(":", 1)[0]: _value(b) for b in _block(lines, i) if ":" in b}
+            suites = [x.strip() for x in block.get("suites", "").split(",") if x.strip()]
+            if (path != REPORT_ONLY_WORKFLOW or block.get("report-only") != "true" or block.get("mode") != "suites"
+                    or not suites or set(suites) - set(KNOWN_RED_SUITES)):
+                failures.append(f"{path}: line {i + 1}, report-only on a job that is not the known-red suites' alone "
+                                f"-- {REPORT_ONLY_RULE}")
+    return failures
 
 
 def git(repo, *args):
@@ -1117,7 +1193,8 @@ def main(argv):
         watched, grow_only = own_lists()
         failures = check(read_base, read_worktree if args.worktree else reader(repo, head), since, watched=watched,
                          grow_only=grow_only, fresh=blamed_new(repo, merge_base, head, args.worktree),
-                         renamed={old: new for new, old in moved.items()})
+                         renamed={old: new for new, old in moved.items()},
+                         event=os.environ.get("GITHUB_EVENT_NAME"))
     except HistoryError as e:
         print(f"shrink_only: the history cannot be read ({e}): a full clone with {args.base} is needed",
               file=sys.stderr)
