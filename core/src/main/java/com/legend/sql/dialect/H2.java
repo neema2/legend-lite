@@ -127,7 +127,7 @@ public class H2 extends AnsiSqlRenderer {
             case BOOLEAN -> "BOOLEAN";
             case INTEGER -> "INTEGER";
             case BIGINT -> "BIGINT";
-            case HUGEINT -> "NUMERIC(38)";
+            case HUGEINT -> "NUMERIC(39)";
             case DOUBLE -> "DOUBLE PRECISION";
             case VARCHAR, TEMPORAL_TEXT -> "VARCHAR";
             case DATE -> "DATE";
