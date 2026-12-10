@@ -1,0 +1,19 @@
+diff --git a/empty.txt b/empty.txt
+new file mode 100644
+index 0000000..e69de29
+diff --git a/old.txt b/new.txt
+similarity index 100%
+rename from old.txt
+rename to new.txt
+diff --git a/q.sql b/q.sql
+index b3f81e5..7aef21c 100644
+--- a/q.sql
++++ b/q.sql
+@@ -1,2 +1,4 @@
+ select 1;
+ -- the first query
++-- the second query
++select 2;
+diff --git a/tool.sh b/tool.sh
+old mode 100644
+new mode 100755

@@ -1,15 +1,15 @@
 """THE COMMIT STATUS `independent audit` (the merge flow, 2026-12-10: docs/decisions/merge-flow-2026-12-10.md, section
-4). .github/workflows/audit.yml runs it on a push to a PR, a comment on one, and a merge-queue entry.
+6). .github/workflows/audit.yml runs it on a push to a PR, a review of one, a comment on one, and a merge-queue entry.
 
     python3 audit_gate.py   (environment: EVENT, GITHUB_EVENT_PATH, GITHUB_REPOSITORY, GH_TOKEN, RUN_URL)
 
-On a PR not authored by the user's account (USER), it is success only with the user's approving review of its head,
-whatever else holds (the merge flow, section 3: someone else's PR lands on the user's approving review). Otherwise,
-on a PR's head it is success only when one of these holds:
+On a PR's head it is success only when one of these holds, and, on a PR not authored by the user's account (USER),
+the user's last deciding review also approves that head (the merge flow, section 3: someone else's PR needs the same
+and the user's approving review):
 - a comment by an owner or member of the repository (a collaborator cannot audit their own PR) starts with the record line
   `independent-audit sha=<head> tier=<n> effort=<e> verdict=pass design=<docs/designs/....md|docs/decisions/....md|none:<kind>>`
   (the last record for the head decides), where the tier is at least the paths' (tools/ci/tiers.py, with the AGENTS.md
-  the PR would land), the effort at least that tier's, and the design either `none:` with a known kind, or a file at the
+  and shrink_only.py the PR would land, and the text of each Java test it changes), the effort at least that tier's, and the design either `none:` with a known kind, or a file at the
   PR's head holding a sign-off line (`**Signed off:** the user, <date>` and the user's quoted words);
 - the PR is a revert PR: its diff is exactly one commit on `main`, inverted, which its commits name ("This reverts
   commit <sha>.", as `git revert` writes).
@@ -86,43 +86,57 @@ def judge(head, comments, paths_tier, read_file):
     return "success", "audited at tier %d, %s" % (recs[-1]["tier"], recs[-1]["effort"])
 
 
+_SWAP = {"new file mode": "deleted file mode", "deleted file mode": "new file mode", "old mode": "new mode",
+         "new mode": "old mode", "rename from": "rename to", "rename to": "rename from"}
+
+
 def _signature(diff, invert=False):
-    """A diff's changes, file by file, without line numbers or context, as `git patch-id` compares them: each block of
-    changed lines is (the lines removed, the lines added), and inverting a diff swaps the two."""
-    files, blocks, minus, plus = {}, None, [], []
+    """A diff's changes, file by file, without line numbers or context, as `git patch-id` compares them: a file's
+    header facts (created, deleted, its mode, a rename) and each block of changed lines, (the lines removed, the lines
+    added); inverting a diff swaps each pair. `---` and `+++` are headers only before a file's first hunk: inside one,
+    a line is classified by its first character alone (the audit of #205, M3: a removed `-- comment` is `--- comment`).
+    """
+    files, cur, minus, plus = {}, None, [], []
 
     def close():
-        if blocks is not None and (minus or plus):
-            blocks.append((tuple(plus), tuple(minus)) if invert else (tuple(minus), tuple(plus)))
+        if cur is not None and (minus or plus):
+            cur["blocks"].append((tuple(plus), tuple(minus)) if invert else (tuple(minus), tuple(plus)))
         minus.clear()
         plus.clear()
 
-    for line in diff.splitlines():
-        if line.startswith("diff --git "):
+    for line in diff.split("\n"):
+        if line.startswith("diff --git a/"):
             close()
-            blocks = files.setdefault(line.split(" b/", 1)[-1], [])
-        elif blocks is None or line.startswith(("+++ ", "--- ", "index ", "new file", "deleted file", "similarity",
-                                                "rename ", "old mode", "new mode", "\\ No newline")):
+            a_path, _, b_path = line[len("diff --git a/"):].partition(" b/")
+            cur = files.setdefault(a_path if invert else b_path, {"facts": [], "blocks": [], "in_hunk": False})
             continue
-        elif line.startswith("Binary files"):
+        if cur is None:
+            continue
+        if line.startswith("@@"):
             close()
-            blocks.append(("binary",))  # a binary change is never matched: such a revert is audited
+            cur["in_hunk"] = True
+        elif not cur["in_hunk"]:  # the file's header
+            for fact, other in _SWAP.items():
+                if line.startswith(fact + " "):
+                    cur["facts"].append(((other if invert else fact), line[len(fact) + 1:]))
+            if line.startswith("Binary files"):
+                cur["facts"].append(("binary", ""))
         elif line.startswith("-"):
             if plus:
                 close()
-            minus.append(line[1:].rstrip())
+            minus.append(line[1:])
         elif line.startswith("+"):
-            plus.append(line[1:].rstrip())
-        else:  # a hunk header or a context line ends a block
+            plus.append(line[1:])
+        elif not line.startswith("\\"):  # a context line ends a block; "\ No newline" is neither
             close()
     close()
-    return {f: b for f, b in files.items() if b}
+    return {f: (tuple(sorted(c["facts"])), tuple(c["blocks"])) for f, c in files.items()}
 
 
 def exact_revert(pr_diff, commit_diff):
     sig = _signature(pr_diff)
     return bool(sig) and sig == _signature(commit_diff, invert=True) and not any(
-        blk == ("binary",) for blks in sig.values() for blk in blks)
+        f == "binary" for facts, _ in sig.values() for f, _v in facts)  # a binary change is never matched
 
 
 class Repo:
@@ -165,8 +179,10 @@ class Repo:
                 return None
             raise
 
-    def pr_diff(self, n):
-        return self.api.raw("repos/%s/pulls/%d" % (self.repo, n), accept="application/vnd.github.diff")
+    def pr_diff(self, pr):
+        """The PR's change from its merge-base, by compare: a PR's own diff stops at 300 files (HTTP 406)."""
+        return self.api.raw("repos/%s/compare/%s...%s" % (self.repo, pr["base"]["sha"], pr["head"]["sha"]),
+                            accept="application/vnd.github.diff")
 
     def commit_diff(self, sha):
         parent = self.api.get("repos/%s/commits/%s" % (self.repo, sha))["parents"][0]["sha"]
@@ -191,14 +207,20 @@ class Repo:
 
 
 def revert_of(repo, n, pr):
-    """The commit on the base branch this PR exactly reverts, or None."""
-    named = {m for c in repo.commits(n) for m in REVERTS.findall((c.get("commit") or {}).get("message") or "")}
-    if len(named) != 1:
+    """The commit on the base branch this PR exactly reverts, or None. A read that fails is None, never an error: the
+    record then decides (the audit of #205, M2: a diff over GitHub's limits, or a reverted sha it no longer has,
+    stopped the gate before it wrote any status)."""
+    try:
+        named = {m for c in repo.commits(n) for m in REVERTS.findall((c.get("commit") or {}).get("message") or "")}
+        if len(named) != 1:
+            return None
+        sha = named.pop()
+        if not repo.on_branch(sha, pr["base"]["ref"]):
+            return None
+        return sha if exact_revert(repo.pr_diff(pr), repo.commit_diff(sha)) else None
+    except gh.ApiError as e:
+        print("not read as a revert PR: %s" % e)
         return None
-    sha = named.pop()
-    if not repo.on_branch(sha, pr["base"]["ref"]):
-        return None
-    return sha if exact_revert(repo.pr_diff(n), repo.commit_diff(sha)) else None
 
 
 def approved(reviews, head):
@@ -206,6 +228,21 @@ def approved(reviews, head):
     mine = [r for r in reviews if (r.get("user") or {}).get("login") == USER
             and r.get("state") in ("APPROVED", "CHANGES_REQUESTED", "DISMISSED")]
     return bool(mine) and mine[-1]["state"] == "APPROVED" and mine[-1].get("commit_id") == head
+
+
+# the most Java tests whose text the gate reads for ArchUnit; past it, every such test counts as a guard (tier 2)
+ARCHUNIT_READS = 100
+
+
+def classes(paths, read):
+    """tiers.pr_tier's classes from the files at the PR's head: what AGENTS.md names, what shrink_only.py watches, and
+    which of the PR's Java tests import ArchUnit (a deleted file reads as None: its old text is not read)."""
+    named = tiers.agents_docs(read("AGENTS.md") or "")
+    watch = tiers.watched(read("tools/guards/shrink_only.py") or "")
+    maybe = [p for p in paths if tiers.may_be_archunit(p) and tiers.tier(p, named, watch) < 2]
+    if len(maybe) > ARCHUNIT_READS:
+        return named, watch, frozenset(maybe)
+    return named, watch, frozenset(p for p in maybe if tiers.ARCHUNIT in (read(p) or ""))
 
 
 def gate_pr(repo, n):
@@ -218,8 +255,8 @@ def gate_pr(repo, n):
     if sha:
         return head, "success", "a revert PR: the exact git revert of %s" % sha[:10]
     read = lambda path: repo.file_at(path, head)
-    named = tiers.agents_docs(read("AGENTS.md") or "")
-    paths_tier = tiers.pr_tier(repo.files(n), named)
+    paths = repo.files(n)
+    paths_tier = tiers.pr_tier(paths, *classes(paths, read))
     state, why = judge(head, repo.comments(n), paths_tier, read)
     return head, state, why
 

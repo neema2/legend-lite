@@ -151,7 +151,7 @@ py_test(
     main = "night_test.py",
 )
 
-# THE MERGE FLOW'S MECHANISMS (2026-12-10; docs/decisions/merge-flow-2026-12-10.md, sections 3 and 4): a PR's tier
+# THE MERGE FLOW'S MECHANISMS (2026-12-10; docs/decisions/merge-flow-2026-12-10.md, sections 4 and 6): a PR's tier
 # (tiers.py) and the commit status `independent audit` (audit_gate.py, run by .github/workflows/audit.yml), against a
 # fake GitHub and real git diffs (testdata/audit/)
 py_test(

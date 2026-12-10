@@ -23,7 +23,7 @@ on:
   pull_request:
     # unlabeled too (2026-12-09): removing run-heavy or run-cloud runs again without them
     types: [opened, synchronize, reopened, labeled, unlabeled]
-    # NO paths-ignore (the merge flow, 2026-12-10, docs/decisions/merge-flow-2026-12-10.md section 4): a PR the gate
+    # NO paths-ignore (the merge flow, 2026-12-10, docs/decisions/merge-flow-2026-12-10.md section 6): a PR the gate
     # skipped never got `gates green`, so a documentation PR could only land by the ruleset's bypass. The plan runs
     # instead, sees a change no test reads (tools/ci/pr_plan.py's `tests`), and `gates green` reports in a minute.
   # THE MERGE QUEUE (2026-12-09, the contribution-friction fixes): the queue tests the exact commit main will become, and

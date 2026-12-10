@@ -601,16 +601,23 @@ class PrPlanTests(unittest.TestCase):
     """`tests`: what no test reads runs no test job; a commit the queue tested runs none on main (the merge flow)."""
 
     def test_a_change_of_markdown_alone_tests_nothing(self):
-        self.assertFalse(pr_plan.tests_needed("pull_request", ["AGENTS.md", "docs/x/y.md", "progress-a.txt"], False))
-        self.assertFalse(pr_plan.tests_needed("merge_group", ["README.md"], False))
+        m = lambda *ps: [(p, "modified") for p in ps]
+        self.assertFalse(pr_plan.tests_needed("pull_request", m("AGENTS.md", "docs/x/y.md", "progress-a.txt"), False))
+        self.assertFalse(pr_plan.tests_needed("merge_group", [("README.md", "added")], False))
 
     def test_anything_else_tests(self):
-        self.assertTrue(pr_plan.tests_needed("pull_request", ["AGENTS.md", "docs/BUILD.bazel"], False))
-        self.assertTrue(pr_plan.tests_needed("pull_request", ["docs/progress-a.txt"], False))  # only at the root
-        self.assertTrue(pr_plan.tests_needed("pull_request", list(pr_plan.READ_BY_TESTS), False))
+        m = lambda *ps: [(p, "modified") for p in ps]
+        self.assertTrue(pr_plan.tests_needed("pull_request", m("AGENTS.md", "docs/BUILD.bazel"), False))
+        self.assertTrue(pr_plan.tests_needed("pull_request", m("docs/progress-a.txt"), False))  # only at the root
+        self.assertTrue(pr_plan.tests_needed("pull_request", m(*pr_plan.READ_BY_TESTS), False))
         self.assertTrue(pr_plan.tests_needed("pull_request", None, False))  # unknown: test
         self.assertTrue(pr_plan.tests_needed("pull_request", [], False))
-        self.assertTrue(pr_plan.tests_needed("workflow_dispatch", ["a.md"], False))
+        self.assertTrue(pr_plan.tests_needed("workflow_dispatch", m("a.md"), False))
+
+    def test_a_deleted_or_renamed_markdown_file_is_tested(self):
+        # a BUILD rule may name it (//python:wheel_test reads //:THIRD_PARTY_NOTICES.md: the audit of #205, S3)
+        self.assertTrue(pr_plan.tests_needed("pull_request", [("THIRD_PARTY_NOTICES.md", "removed")], False))
+        self.assertTrue(pr_plan.tests_needed("merge_group", [("a.md", "renamed"), ("b.md", "renamed")], False))
 
     def test_main_skips_only_a_commit_the_queue_tested(self):
         self.assertFalse(pr_plan.tests_needed("push", None, True))
@@ -632,7 +639,8 @@ class PrPlanTests(unittest.TestCase):
     def test_a_prs_files_are_read_with_both_names_of_a_rename(self):
         api = self.fake({"repos/o/r/pulls/7/files?per_page=100&page=1": [
             {"filename": "a.md"}, {"filename": "b.md", "previous_filename": "core/B.java"}]})
-        self.assertEqual(["a.md", "b.md", "core/B.java"], pr_plan.changed_paths(api, "pull_request", {"PR": "7"}))
+        self.assertEqual([("a.md", ""), ("b.md", ""), ("core/B.java", "")],
+                         pr_plan.changed_paths(api, "pull_request", {"PR": "7"}))
         self.assertTrue(pr_plan.decide_tests(api, "pull_request", {"PR": "7"}))
 
     def test_a_queue_entry_of_300_files_is_tested(self):

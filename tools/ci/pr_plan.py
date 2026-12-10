@@ -10,8 +10,10 @@ PRs never read the night: the night and the PRs share only the cache. What joins
 - `cloud`: the cloud databases, by the label `run-cloud`, never on a fork's PR (it gets no secrets: its jobs could only
   fail).
 - `tests`: whether the run tests anything at all (the merge flow, 2026-12-10: docs/decisions/merge-flow-2026-12-10.md,
-  section 4). Not for a PR or a merge-queue entry that changes only what no test reads (Markdown, which
-  //tools/guards:markdown_inputs_test holds no test reads, and a root progress*.txt: the paths gate.yml once ignored),
+  section 6). Not for a PR or a merge-queue entry that only adds or edits what no test reads (Markdown, which
+  //tools/guards:markdown_inputs_test holds no test reads, and a root progress*.txt: the paths gate.yml once ignored;
+  a deleted or renamed one is tested, since a BUILD rule may name it: //python:wheel_test reads
+  //:THIRD_PARTY_NOTICES.md),
   so `gates green` reports on a documentation PR in a minute; not for a push to main of a commit the merge queue
   already tested green, so the queue's run replaces main's instead of adding one. When it is false every other value is
   false too. A read that fails, or a change too large to list, tests.
@@ -29,23 +31,28 @@ WHOLE = ("macos", "windows", "linux-arm")
 GATE = ".github/workflows/gate.yml"
 
 
-# Markdown a test reads, which //tools/guards:markdown_inputs_test does not see (it arrives by copy_to_bin: the merge
-# flow's third audit, 2026-12-10); a change to one is tested
+# Markdown whose text a test reads, which //tools/guards:markdown_inputs_test does not see (it arrives by copy_to_bin:
+# the merge flow's third audit, 2026-12-10); an edit to one is tested. A hand list: a second such file is tested only
+# once it is named here (the audit of #205's nit; the guard's blind spot is its own follow-up)
 READ_BY_TESTS = ("docs/DATACUBE_ONE_API_PLAN_2026_10_21.md",)
+# a file the change adds or edits; a deleted or renamed one may be named by a BUILD rule (the audit of #205, S3)
+EDITS = ("added", "modified", "changed")
 
 
-def inert(path):
-    """A path no test reads: what gate.yml's paths-ignore once listed, but the Markdown a test reads."""
-    if path in READ_BY_TESTS:
+def inert(path, status="modified"):
+    """A change no test reads: an added or edited path gate.yml's paths-ignore once listed, but the Markdown a test
+    reads."""
+    if path in READ_BY_TESTS or status not in EDITS:
         return False
     return path.endswith(".md") or ("/" not in path and fnmatch.fnmatchcase(path, "progress*.txt"))
 
 
 def tests_needed(event, changed, queue_tested):
-    """`changed` is the change's paths, or None when unknown; `queue_tested`, whether a push's commit passed the queue."""
+    """`changed` is the change's (path, status) pairs, or None when unknown; `queue_tested`, whether a push's commit
+    passed the queue."""
     if event == "push" and queue_tested:
         return False
-    if event in ("pull_request", "merge_group") and changed and all(inert(p) for p in changed):
+    if event in ("pull_request", "merge_group") and changed and all(inert(p, s) for p, s in changed):
         return False
     return True
 
@@ -60,20 +67,24 @@ def plan(event, labels, platforms, fork, tests=True):
     return out
 
 
+def _pairs(files):
+    return [(x, f.get("status", "")) for f in files for x in (f["filename"], f.get("previous_filename")) if x]
+
+
 def changed_paths(api, event, env):
-    """The change's paths (both names of a rename), or None when they cannot be listed."""
+    """The change's (path, status) pairs (both names of a rename), or None when they cannot be listed."""
     if event == "pull_request":
         paths = []
         for page in range(1, 31):
             got = api.get("repos/%s/pulls/%s/files?per_page=100&page=%d" % (api.repo, env["PR"], page))
-            paths += [x for f in got for x in (f["filename"], f.get("previous_filename")) if x]
+            paths += _pairs(got)
             if len(got) < 100:
                 return paths
         return None
     if event == "merge_group":
         files = api.get("repos/%s/compare/%s...%s" % (api.repo, env["MG_BASE"], env["MG_HEAD"])).get("files") or []
         # the compare lists at most 300 files: a longer change is tested
-        return None if len(files) >= 300 else [x for f in files for x in (f["filename"], f.get("previous_filename")) if x]
+        return None if len(files) >= 300 else _pairs(files)
     return None
 
 

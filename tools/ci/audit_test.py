@@ -1,4 +1,4 @@
-"""THE MERGE FLOW'S MECHANISMS, TESTED (docs/decisions/merge-flow-2026-12-10.md, sections 3 and 4): a PR's tier
+"""THE MERGE FLOW'S MECHANISMS, TESTED (docs/decisions/merge-flow-2026-12-10.md, sections 4 and 6): a PR's tier
 (tiers.py) and the commit status `independent audit` (audit_gate.py), against a fake GitHub and real git diffs
 (testdata/audit/)."""
 
@@ -63,11 +63,27 @@ class Tiers(unittest.TestCase):
 
     def test_tier_1_and_0(self):
         for p in ("compatibility/src/main/java/X.java", "test-runner/src/test/java/com/legend/FooTest.java",
-                  "docs/BUILD.bazel", "site/index.html"):
+                  "docs/BUILD.bazel", "site/index.html", "docs/records/x/probe.py", "docs/timeseries/examples.sql"):
             self.assertEqual(1, self.tier(p), p)
-        for p in ("README.md", "docs/records/x/NOTES.md", "docs/records/x/probe.py", "compatibility/README.md",
-                  "progress.txt", "progress-step9.txt"):
+        for p in ("README.md", "docs/records/x/NOTES.md", "compatibility/README.md", "progress.txt",
+                  "progress-step9.txt"):
             self.assertEqual(0, self.tier(p), p)
+
+    def test_the_guards_lists_by_name(self):
+        # the audit of #205, M1
+        for p in ("spec/src/test/resources/ratchets.tsv", "pct/src/test/resources/channelb/ledger.tsv",
+                  "pct/src/test/java/PctRatchets.java", "docs/refusal-allowlist.tsv"):
+            self.assertEqual(2, self.tier(p), p)
+
+    def test_what_shrink_only_watches_and_what_imports_archunit(self):
+        src = 'X = 1\nWATCHED = {\n    # a pin\n    "a/src/test/java/PinTest.java": ["P"],\n}\n'
+        watch = tiers.watched(src)
+        self.assertEqual({"a/src/test/java/PinTest.java"}, set(watch))
+        self.assertEqual(2, tiers.tier("a/src/test/java/PinTest.java", self.named, watch))
+        p = "c/src/test/java/com/legend/EdgeOnlyDataTest.java"
+        self.assertEqual(1, tiers.tier(p, self.named, watch))
+        self.assertEqual(2, tiers.tier(p, self.named, watch, archunit={p}))
+        self.assertEqual(frozenset(), tiers.watched(""))
 
     def test_a_pr_takes_its_highest_tier(self):
         self.assertEqual(2, tiers.pr_tier(["README.md", "site/a.js", "AGENTS.md"], self.named))
@@ -132,6 +148,23 @@ class Reverts(unittest.TestCase):
     def test_gits_revert_is_exact(self):
         self.assertTrue(gate.exact_revert(diff("revert.diff"), diff("commit.diff")))
 
+    def test_sql_comments_renames_modes_and_empty_files(self):
+        # the audit of #205, M3: a removed `-- comment` is `--- comment`, never a file header inside a hunk
+        self.assertTrue(gate.exact_revert(diff("sql-revert.diff"), diff("sql-commit.diff")))
+        self.assertFalse(gate.exact_revert(diff("sql-not-exact.diff"), diff("sql-commit.diff")))
+        self.assertFalse(gate.exact_revert(diff("sql-commit.diff"), diff("sql-commit.diff")))
+
+    def test_a_change_with_no_hunk_counts(self):
+        rename = "diff --git a/x b/y\nsimilarity index 100%\nrename from x\nrename to y\n"
+        back = "diff --git a/y b/x\nsimilarity index 100%\nrename from y\nrename to x\n"
+        self.assertTrue(gate.exact_revert(back, rename))
+        self.assertFalse(gate.exact_revert(diff("revert.diff") + back, diff("commit.diff")))
+
+    def test_trailing_whitespace_is_a_difference(self):
+        c = "diff --git a/f b/f\n--- a/f\n+++ b/f\n@@ -1 +1 @@\n-a\n+b\n"
+        self.assertTrue(gate.exact_revert("diff --git a/f b/f\n--- a/f\n+++ b/f\n@@ -1 +1 @@\n-b\n+a\n", c))
+        self.assertFalse(gate.exact_revert("diff --git a/f b/f\n--- a/f\n+++ b/f\n@@ -1 +1 @@\n-b\n+a \n", c))
+
     def test_a_revert_changed_by_hand_is_not(self):
         self.assertFalse(gate.exact_revert(diff("not-exact.diff"), diff("commit.diff")))
 
@@ -169,7 +202,7 @@ class FakeRepo:
     def file_at(self, path, ref):
         return self._contents.get(path)
 
-    def pr_diff(self, n):
+    def pr_diff(self, pr):
         return self._pr_diff
 
     def commit_diff(self, sha):
@@ -222,6 +255,26 @@ class Gate(unittest.TestCase):
         # approved, it still needs its audit
         self.assertEqual("pending", gate.gate_pr(FakeRepo(author="contributor", reviews=[review("APPROVED")]), 5)[1])
 
+    def test_a_revert_whose_reads_fail_falls_back_to_its_record(self):
+        # the audit of #205, M2: GitHub refuses a diff over its limits (406); the gate must still write a status
+        x = "c" * 40
+        msg = {"commit": {"message": "This reverts commit %s." % x}}
+
+        class Big(FakeRepo):
+            def pr_diff(self, pr):
+                raise gh.ApiError("GET compare", 406)
+        repo = Big(commits=[msg], on_main=[x], comments=[comment(record())])
+        gate.run("pull_request", {"pull_request": {"number": 5}}, repo, "u")
+        self.assertEqual([(HEAD, "success", "audited at tier 2, xhigh")], repo.set)
+
+    def test_a_java_test_importing_archunit_raises_the_tier(self):
+        p = "x/src/test/java/com/legend/PlainNameTest.java"
+        repo = FakeRepo(files=[p], comments=[comment(record(tier=1, effort="high"))],
+                        contents={p: "import com.tngtech.archunit.core.domain.JavaClasses;"})
+        self.assertEqual(("failure", "tier 1 is below the paths' tier 2"), gate.gate_pr(repo, 5)[1:])
+        repo = FakeRepo(files=[p], comments=[comment(record(tier=1, effort="high"))], contents={p: "class T {}"})
+        self.assertEqual("success", gate.gate_pr(repo, 5)[1])
+
     def test_a_comment_on_an_issue_does_nothing(self):
         repo = FakeRepo()
         self.assertEqual(0, gate.run("issue_comment", {"issue": {"number": 3}}, repo, "u"))
@@ -273,9 +326,9 @@ class RealRepo(unittest.TestCase):
         repo = self.repo({"repos/o/r/pulls/5/files?per_page=100&page=1": [{"filename": "a.md", "previous_filename": "core/A.java"}]})
         self.assertEqual(["a.md", "core/A.java"], repo.files(5))
 
-    def test_a_diff_is_asked_for_as_a_diff(self):
-        repo = self.repo({"repos/o/r/pulls/5": b"diff --git a/x b/x\n"})
-        self.assertEqual("diff --git a/x b/x\n", repo.pr_diff(5))
+    def test_a_diff_is_asked_for_as_a_diff_by_compare(self):
+        repo = self.repo({"repos/o/r/compare/%s...%s" % (OTHER, HEAD): b"diff --git a/x b/x\n"})
+        self.assertEqual("diff --git a/x b/x\n", repo.pr_diff({"base": {"sha": OTHER}, "head": {"sha": HEAD}}))
         self.assertEqual("application/vnd.github.diff", self.calls[-1][2])
 
 

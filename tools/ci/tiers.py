@@ -1,20 +1,29 @@
 """A PR'S TIER: THE AUDIT'S EFFORT FOLLOWS THE RISK (the merge flow, 2026-12-10:
-docs/decisions/merge-flow-2026-12-10.md, section 3, whose table this is).
+docs/decisions/merge-flow-2026-12-10.md, section 4, whose table this is).
 
     python3 tiers.py <path>...    (prints the tier of each path, then the PR's: the highest)
 
-- tier 2 (xhigh): `core/`; the build and CI (every file at the repository's root but Markdown and `progress*.txt`,
-  every `*.bzl`, and `.github/`, `gates/`, `tools/`, `third_party/`); the guards (every test whose name says it is one,
-  and compatibility's system guards and their lists, `System*.java`, wherever they live); the rules (`AGENTS.md`,
-  `docs/decisions/`, `docs/register/`, `docs/designs/`, and every file `AGENTS.md` links or names by its own path);
-- tier 1 (high): every other path that is not a document;
-- tier 0 (medium): every other document (`*.md`, the root's `progress*.txt`, the rest of `docs/` but its build
-  files).
+- tier 2 (xhigh):
+  - `core/`;
+  - the build and CI: every file at the repository's root but Markdown and `progress*.txt`, every `*.bzl`, and
+    `.github/`, `gates/`, `tools/`, `third_party/`;
+  - the guards and their lists: every file `tools/guards/shrink_only.py` watches (its WATCHED pins); every test that
+    imports ArchUnit (read from the file); every test whose name says it is a guard (`*Guard*`, `*Ledger*`,
+    `*Census*`, `*Ratchet*`, `*Architecture*`, `*Discipline*`); compatibility's system guards and their lists
+    (`System*.java`); every file whose name says it is a ratchet, ledger, census or allowlist (`ratchets.tsv`,
+    `PctRatchets.java`, `docs/refusal-allowlist.tsv`, ...);
+  - the rules: `AGENTS.md`, `docs/decisions/`, `docs/register/`, `docs/designs/`, and every file `AGENTS.md` links or
+    names by its own path;
+- tier 1 (high): every other path that is not a document (data under `docs/` included: tests read some of it);
+- tier 0 (medium): every other document: Markdown, and the root's `progress*.txt`.
 
-The classes are classes: a new file in one is in its tier with no edit here. The documents `AGENTS.md` names are read
-from `AGENTS.md` itself (a file, never a folder: `AGENTS.md` names `docs/` and `docs/records/` as places, not as rules).
+The classes are classes: a new file in one is in its tier with no edit here. What `AGENTS.md` names and what
+`shrink_only.py` watches are read from the files the PR would land (a file, never a folder: `AGENTS.md` names `docs/`
+and `docs/records/` as places, not as rules). The audit of #205 (2026-12-10, M1) found the name pattern alone left
+twelve ArchUnit tests and the ratchet lists at tier 1, and `docs/refusal-allowlist.tsv` at tier 0.
 """
 
+import ast
 import fnmatch
 import os
 import re
@@ -26,8 +35,10 @@ EFFORT = {0: "medium", 1: "high", 2: "xhigh"}
 _TIER2_DIRS = ("core/", ".github/", "gates/", "tools/", "third_party/",
                "docs/decisions/", "docs/register/", "docs/designs/")
 _GUARD = re.compile(r"^(?:.*(?:Guard|Ledger|Census|Ratchet|Architecture|Discipline).*Test\.(?:java|kt|py)|System\w*\.java)$")
+_LIST = re.compile(r"ratchet|ledger|census|allowlist", re.I)
 # a document named in AGENTS.md: a link's target or a code span, under docs/, ending .md
 _NAMED = re.compile(r"(?:\]\(|`)(docs/[^)`\s#]+?\.md)(?:[)`#])")
+ARCHUNIT = "com.tngtech.archunit"
 
 
 def agents_docs(agents_text):
@@ -35,28 +46,40 @@ def agents_docs(agents_text):
     return frozenset(_NAMED.findall(agents_text))
 
 
+def watched(shrink_only_text):
+    """The files tools/guards/shrink_only.py watches: its WATCHED dict's keys, read as a literal (it is one)."""
+    for node in ast.parse(shrink_only_text or "").body:
+        if isinstance(node, ast.Assign) and any(getattr(t, "id", "") == "WATCHED" for t in node.targets):
+            return frozenset(ast.literal_eval(node.value))
+    return frozenset()
+
+
+def may_be_archunit(path):
+    """A path whose text decides its tier: a Java test not already tier 2 by its path or name."""
+    return path.endswith(".java") and "/src/test/" in path
+
+
 def is_document(path):
-    """Markdown anywhere, a root progress*.txt, and any other file under docs/ but a build file (docs/BUILD.bazel is
-    code: its tests read what it names)."""
-    base = path.rsplit("/", 1)[-1]
-    if base in ("BUILD", "BUILD.bazel") or base.endswith(".bzl"):
-        return False
-    return path.endswith(".md") or path.startswith("docs/") or ("/" not in path and fnmatch.fnmatchcase(base, "progress*.txt"))
+    """Markdown anywhere, and a root progress*.txt."""
+    return path.endswith(".md") or ("/" not in path and fnmatch.fnmatchcase(path, "progress*.txt"))
 
 
-def tier(path, named):
-    """One path's tier; `named` is agents_docs() of the AGENTS.md the PR would land."""
+def tier(path, named, watch=frozenset(), archunit=frozenset()):
+    """One path's tier. `named`: agents_docs() of the AGENTS.md the PR would land; `watch`: watched() of its
+    shrink_only.py; `archunit`: the PR's paths whose text imports ArchUnit."""
     base = path.rsplit("/", 1)[-1]
-    if path == "AGENTS.md" or path in named or path.startswith(_TIER2_DIRS) or _GUARD.match(base):
+    if path == "AGENTS.md" or path in named or path in watch or path in archunit or path.startswith(_TIER2_DIRS):
+        return 2
+    if _GUARD.match(base) or (_LIST.search(base) and not is_document(path)):
         return 2
     if base.endswith(".bzl") or ("/" not in path and not is_document(path)):
         return 2
     return 0 if is_document(path) else 1
 
 
-def pr_tier(paths, named):
+def pr_tier(paths, named, watch=frozenset(), archunit=frozenset()):
     """The highest tier of a PR's paths (a rename counts both names: the caller passes both)."""
-    return max((tier(p, named) for p in paths), default=0)
+    return max((tier(p, named, watch, archunit) for p in paths), default=0)
 
 
 def effort_at_least(effort, needed):
@@ -65,11 +88,18 @@ def effort_at_least(effort, needed):
 
 def main(argv):
     root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    with open(os.path.join(root, "AGENTS.md"), encoding="utf-8") as f:
-        named = agents_docs(f.read())
+
+    def read(rel):
+        try:
+            with open(os.path.join(root, rel), encoding="utf-8") as f:
+                return f.read()
+        except OSError:
+            return ""
+    named, watch = agents_docs(read("AGENTS.md")), watched(read("tools/guards/shrink_only.py"))
+    archunit = frozenset(p for p in argv if may_be_archunit(p) and ARCHUNIT in read(p))
     for p in argv:
-        print("%d %s" % (tier(p, named), p))
-    t = pr_tier(argv, named)
+        print("%d %s" % (tier(p, named, watch, archunit), p))
+    t = pr_tier(argv, named, watch, archunit)
     print("tier %d (audit effort %s)" % (t, EFFORT[t]))
     return 0
 
