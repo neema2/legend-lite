@@ -125,11 +125,24 @@ final class DuckDbWarehouseBackend implements TestBackend {
 
     /** {@code dir} and everything under it, removed; what cannot be removed is left (the JVM is exiting). */
     private static void removeTree(java.nio.file.Path dir) {
-        try (java.util.stream.Stream<java.nio.file.Path> all = java.nio.file.Files.walk(dir)) {
-            for (java.nio.file.Path each : all.sorted(java.util.Comparator.reverseOrder()).toList()) {
-                java.nio.file.Files.deleteIfExists(each);
-            }
-        } catch (java.io.IOException | java.io.UncheckedIOException e) {
+        try {
+            // each directory removed after its contents (the walk's post-visit), no ordering of our own
+            java.nio.file.Files.walkFileTree(dir, new java.nio.file.SimpleFileVisitor<>() {
+                @Override
+                public java.nio.file.FileVisitResult visitFile(java.nio.file.Path file,
+                        java.nio.file.attribute.BasicFileAttributes attrs) throws java.io.IOException {
+                    java.nio.file.Files.deleteIfExists(file);
+                    return java.nio.file.FileVisitResult.CONTINUE;
+                }
+
+                @Override
+                public java.nio.file.FileVisitResult postVisitDirectory(java.nio.file.Path d,
+                        java.io.@com.legend.base.Nullable IOException failed) throws java.io.IOException {
+                    java.nio.file.Files.deleteIfExists(d);
+                    return java.nio.file.FileVisitResult.CONTINUE;
+                }
+            });
+        } catch (java.io.IOException e) {
             // left to the temporary directory's own cleaning
         }
     }

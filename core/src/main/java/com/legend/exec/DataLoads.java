@@ -66,12 +66,15 @@ final class DataLoads {
             java.nio.file.Path staged = folder == null ? java.nio.file.Files.createTempFile("legend-load-", ".csv")
                     : java.nio.file.Files.createTempFile(folder.path(), "legend-load-", ".csv");
             Staged copy = new Staged(staged);
+            boolean written = false;
             try {
                 java.nio.file.Files.write(staged, bytes);
-            } catch (java.io.IOException | RuntimeException e) {
-                // a copy half written is deleted, never left behind (A2b's follow-up, 3)
-                copy.close();
-                throw e;
+                written = true;
+            } finally {
+                if (!written) {
+                    // a copy half written is deleted, never left behind (A2b's follow-up, 3); the failure goes on
+                    copy.close();
+                }
             }
             return copy;
         } catch (java.io.IOException e) {
