@@ -1,0 +1,107 @@
+Warning: The option '-H:Name=libcompiler' is experimental and must be enabled via '-H:+UnlockExperimentalVMOptions' in the future.
+Warning: The option '-H:CCompilerOption=--sysroot=/root/.cache/bazel/_bazel_root/e8817d619d2dbe75028d8b0114f08e2c/sandbox/linux-sandbox/369/execroot/_main/external/+http_archive+linux_sysroot_amd64' is experimental and must be enabled via '-H:+UnlockExperimentalVMOptions' in the future.
+Warning: The option '-H:Path=bazel-out/k8-opt/bin/native' is experimental and must be enabled via '-H:+UnlockExperimentalVMOptions' in the future.
+Warning: The option '-H:IncludeResources=' is experimental and must be enabled via '-H:+UnlockExperimentalVMOptions' in the future.
+Warning: The option '-H:-CheckToolchain' is experimental and must be enabled via '-H:+UnlockExperimentalVMOptions' in the future.
+Warning: The option '-H:CCompilerOption=-fuse-ld=lld' is experimental and must be enabled via '-H:+UnlockExperimentalVMOptions' in the future.
+Warning: Please re-evaluate whether any experimental option is required, and either remove or unlock it. The build output lists all active experimental options, including where they come from and possible alternatives. If you think an experimental option should be considered as stable, please file an issue.
+========================================================================================================================
+GraalVM Native Image: Generating 'libcompiler.so' (shared library)...
+========================================================================================================================
+For detailed information and explanations on the build output, visit:
+https://github.com/oracle/graal/blob/master/docs/reference-manual/native-image/BuildOutput.md
+------------------------------------------------------------------------------------------------------------------------
+[1/8] Initializing...                                                                                    (5.2s @ 0.14GB)
+ Java version: 25.0.2+10, vendor version: GraalVM CE 25.0.2+10.1
+ Graal compiler: optimization level: 2, target machine: compatibility
+ C compiler: cc_wrapper.sh (null, null, 0.0.0)
+ Garbage collector: Serial GC (max heap size: 80% of RAM)
+ 1 user-specific feature(s):
+ - com.oracle.svm.thirdparty.gson.GsonFeature
+------------------------------------------------------------------------------------------------------------------------
+ 5 experimental option(s) unlocked:
+ - '-H:Name' (alternative API option(s): -o libcompiler; origin(s): command line)
+ - '-H:CCompilerOption' (alternative API option(s): --native-compiler-options=-fuse-ld=lld, --native-compiler-options=--sysroot=/root/.cache/bazel/_bazel_root/e8817d619d2dbe75028d8b0114f08e2c/sandbox/linux-sandbox/369/execroot/_main/external/+http_archive+linux_sysroot_amd64; origin(s): command line)
+ - '-H:Path': Use the '-o' option instead. (origin(s): command line)
+ - '-H:-CheckToolchain' (origin(s): command line)
+ - '-H:IncludeResources': Use a resource-config.json in your META-INF/native-image/<groupID>/<artifactID> directory instead. (origin(s): command line)
+------------------------------------------------------------------------------------------------------------------------
+Build resources:
+ - 10.83GB of memory (75.6% of system memory, in container)
+ - 4 thread(s) (100.0% of 4 available processor(s), determined at start)
+[2/8] Performing analysis...  [*******]                                                                 (46.8s @ 2.46GB)
+   14,284 types,  20,712 fields, and  61,861 methods found reachable
+    1,803 types,      94 fields, and     481 methods registered for reflection
+       58 types,      59 fields, and      52 methods registered for JNI access
+        0 downcalls and 0 upcalls registered for foreign access
+        4 native libraries: dl, pthread, rt, z
+[3/8] Building universe...                                                                               (9.3s @ 1.79GB)
+[4/8] Parsing methods...      [***]                                                                      (5.1s @ 1.99GB)
+[5/8] Inlining methods...     [***]                                                                      (3.7s @ 2.21GB)
+[6/8] Compiling methods...    [*******]                                                                 (52.5s @ 2.19GB)
+[7/8] Laying out methods...   [***]                                                                     (10.8s @ 2.20GB)
+[8/8] Creating image...       [***]                                                                      (5.2s @ 2.54GB)
+  49.48MB (58.47%) for code area:    38,112 compilation units
+  29.62MB (35.00%) for image heap:  259,600 objects and 57 resources
+   5.52MB ( 6.53%) for other data
+  84.62MB in total image size, 81.53MB in total file size
+------------------------------------------------------------------------------------------------------------------------
+Top 10 origins of code area:                                Top 10 object types in image heap:
+  14.69MB libprotocol.jar                                     12.96MB byte[] for code metadata
+   7.45MB libsql_dialect.jar                                   4.31MB byte[] for java.lang.String
+   4.60MB java.base                                            2.77MB java.lang.String
+   4.03MB libresolver.jar                                      2.74MB com.oracle.svm.core.hub.DynamicHubCompanion
+   3.91MB libcompiler.jar                                      1.85MB java.lang.Class
+   3.61MB liblowering.jar                                    861.44kB byte[] for general heap data
+   1.77MB libparser.jar                                      557.32kB c.o.svm.core.hub.DynamicHub$ReflectionMetadata
+   1.19MB libnormalizer.jar                                  462.88kB java.lang.String[]
+   1.05MB libbuiltin.jar                                     403.25kB java.util.HashMap$Node
+ 857.61kB svm.jar (Native Image)                             310.64kB java.lang.Object[]
+   5.75MB for 40 more packages                                 2.39MB for 3659 more object types
+------------------------------------------------------------------------------------------------------------------------
+Recommendations:
+ FUTR: Use '--future-defaults=all' to prepare for future releases.
+ HEAP: Set max heap for improved and more predictable memory usage.
+------------------------------------------------------------------------------------------------------------------------
+                      14.9s (10.5% of total time) in 1407 GCs | Peak RSS: 3.84GB | CPU load: 3.47
+------------------------------------------------------------------------------------------------------------------------
+Build artifacts:
+ /root/.cache/bazel/_bazel_root/e8817d619d2dbe75028d8b0114f08e2c/sandbox/linux-sandbox/369/execroot/_main/bazel-out/k8-opt/bin/native/graal_isolate.h (c_header)
+ /root/.cache/bazel/_bazel_root/e8817d619d2dbe75028d8b0114f08e2c/sandbox/linux-sandbox/369/execroot/_main/bazel-out/k8-opt/bin/native/graal_isolate_dynamic.h (c_header)
+ /root/.cache/bazel/_bazel_root/e8817d619d2dbe75028d8b0114f08e2c/sandbox/linux-sandbox/369/execroot/_main/bazel-out/k8-opt/bin/native/libcompiler.h (c_header)
+ /root/.cache/bazel/_bazel_root/e8817d619d2dbe75028d8b0114f08e2c/sandbox/linux-sandbox/369/execroot/_main/bazel-out/k8-opt/bin/native/libcompiler.so (shared_library)
+ /root/.cache/bazel/_bazel_root/e8817d619d2dbe75028d8b0114f08e2c/sandbox/linux-sandbox/369/execroot/_main/bazel-out/k8-opt/bin/native/libcompiler_dynamic.h (c_header)
+========================================================================================================================
+Finished generating 'libcompiler' in 2m 20s.
+PLATFORM python=3.12.13 machine=x86_64 model=model-2401.pure
+LOAD native load_isolate_ms=4.6
+  model/elements answered: ERR
+{"kind":"internal","message":"IllegalArgumentException: Nesting depth exceeds limit of 64 at line 1 col 6425529"}
+RESULT native run=1 boundary_check_ms=814.2 boundary_elements_ms=3069.0 elements_chars=114
+  model/elements answered: ERR
+{"kind":"internal","message":"IllegalArgumentException: Nesting depth exceeds limit of 64 at line 1 col 6425529"}
+RESULT native run=2 boundary_check_ms=608.3 boundary_elements_ms=2897.7 elements_chars=114
+  model/elements answered: ERR
+{"kind":"internal","message":"IllegalArgumentException: Nesting depth exceeds limit of 64 at line 1 col 6425529"}
+RESULT native run=3 boundary_check_ms=638.9 boundary_elements_ms=2459.5 elements_chars=114
+  model/elements answered: ERR
+{"kind":"internal","message":"IllegalArgumentException: Nesting depth exceeds limit of 64 at line 1 col 6425529"}
+RESULT native run=4 boundary_check_ms=662.4 boundary_elements_ms=2465.4 elements_chars=114
+  model/elements answered: ERR
+{"kind":"internal","message":"IllegalArgumentException: Nesting depth exceeds limit of 64 at line 1 col 6425529"}
+RESULT native run=5 boundary_check_ms=598.1 boundary_elements_ms=2090.8 elements_chars=114
+  model/elements answered: ERR
+{"kind":"internal","message":"IllegalArgumentException: Nesting depth exceeds limit of 64 at line 1 col 6425529"}
+RESULT native run=6 boundary_check_ms=647.2 boundary_elements_ms=2258.2 elements_chars=114
+  model/elements answered: ERR
+{"kind":"internal","message":"IllegalArgumentException: Nesting depth exceeds limit of 64 at line 1 col 6425529"}
+RESULT native run=7 boundary_check_ms=629.7 boundary_elements_ms=2219.4 elements_chars=114
+  model/elements answered: ERR
+{"kind":"internal","message":"IllegalArgumentException: Nesting depth exceeds limit of 64 at line 1 col 6425529"}
+RESULT native run=8 boundary_check_ms=711.1 boundary_elements_ms=2403.1 elements_chars=114
+  model/elements answered: ERR
+{"kind":"internal","message":"IllegalArgumentException: Nesting depth exceeds limit of 64 at line 1 col 6425529"}
+RESULT native run=9 boundary_check_ms=642.2 boundary_elements_ms=2306.4 elements_chars=114
+  model/elements answered: ERR
+{"kind":"internal","message":"IllegalArgumentException: Nesting depth exceeds limit of 64 at line 1 col 6425529"}
+RESULT native run=10 boundary_check_ms=621.3 boundary_elements_ms=2307.1 elements_chars=114

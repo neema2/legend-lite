@@ -25,7 +25,9 @@ import java.util.Map;
  *       ({@link EngineHandlers}, generated from the pinned checkout);</li>
  *   <li>the CORE GROUP — the packages real pure imports implicitly
  *       ({@link CoreImports#SEQUENCE}, generated from the engine's
- *       {@code CompileContext}), the name spelled under each;</li>
+ *       {@code CompileContext}), the name spelled under each that the platform
+ *       declares a function at (a catalog native or a prelude function: what a
+ *       tier's FQN can find; an undeclared spelling finds nothing);</li>
  *   <li>the FORM's OWNED FQNs — a language form the typer implements dispatches
  *       by the declarations it owns ({@link CoreFn#ownedFqns()}).</li>
  * </ol>
@@ -57,19 +59,16 @@ public final class BareNames {
         for (String fqn : EngineHandlers.fqnsOf(name)) {
             out.add(new TierFqn("ENGINE", fqn));
         }
-        for (String pkg : CoreImports.SEQUENCE) {
-            out.add(new TierFqn("CORE", pkg + "::" + name));
+        // the core group's packages in their order, each where the platform declares the name: the index answers
+        // from the declarations ending in the name (it built 32 spellings a call until 2026-12-11, nearly all
+        // declaring nothing)
+        List<String> core = new ArrayList<>(2);
+        Declared.FUNCTIONS.addCore(core, name);
+        for (String fqn : core) {
+            out.add(new TierFqn("CORE", fqn));
         }
-        // the form's owned declarations SPELLED LIKE THE CALL (a form owning
-        // select and newTDSRelationAccessor dispatches both; a call spelled
-        // select denotes only the former)
-        CoreFn form = CoreFn.parseNames().get(name);
-        if (form != null) {
-            for (String fqn : new java.util.TreeSet<>(form.ownedFqns())) {
-                if (fqn.substring(fqn.lastIndexOf("::") + 2).equals(name)) {
-                    out.add(new TierFqn("FORM", fqn));
-                }
-            }
+        for (String fqn : Forms.SPELLED.getOrDefault(name, List.of())) {
+            out.add(new TierFqn("FORM", fqn));
         }
         // the lite partition: a lite-package declaration is reachable from a
         // bare spelling only on the product surface (a form may own a
@@ -94,18 +93,10 @@ public final class BareNames {
      *  resolver's prelude merge reads this so the probe can name the tier that
      *  supplied each native (execution plan step 3 homework, 2026-09-26). */
     public static List<Map.Entry<TierFqn, List<NativeFunctionDefinition>>> catalogTiered(String name) {
-        List<Map.Entry<TierFqn, List<NativeFunctionDefinition>>> out = new ArrayList<>();
-        // ONE lookup per distinct FQN: a name spelled by two tiers (most core
-        // names are also engine handler names) is looked up once and the second
-        // tier's row reuses the answer — the probe still sees every tier
-        Map<String, List<NativeFunctionDefinition>> at = new java.util.HashMap<>();
-        for (TierFqn t : tiered(name)) {
-            List<NativeFunctionDefinition> natives = at.get(t.fqn());
-            if (natives == null) {
-                natives = Pure.nativeFunctionsAt(t.fqn());
-                at.put(t.fqn(), natives);
-            }
-            out.add(Map.entry(t, natives));
+        List<TierFqn> tiers = tiered(name);
+        List<Map.Entry<TierFqn, List<NativeFunctionDefinition>>> out = new ArrayList<>(tiers.size());
+        for (TierFqn t : tiers) {
+            out.add(Map.entry(t, Pure.nativeFunctionsAt(t.fqn())));
         }
         return out;
     }
@@ -163,6 +154,43 @@ public final class BareNames {
             Map<String, java.util.Set<Integer>> frozen = new java.util.LinkedHashMap<>();
             at.forEach((k, v) -> frozen.put(k, java.util.Collections.unmodifiableSet(v)));
             return java.util.Collections.unmodifiableMap(frozen);
+        }
+    }
+
+    /** The FQNs a CORE tier entry can find something at: every catalog native's and every prelude function's,
+     *  indexed by last segment (built once, on first use). */
+    private static final class Declared {
+        static final NameUniverse FUNCTIONS = build();
+
+        private static NameUniverse build() {
+            java.util.Set<String> fqns = new LinkedHashSet<>();
+            for (NativeFunctionDefinition nf : Pure.all()) {
+                fqns.add(nf.qualifiedName());
+            }
+            fqns.addAll(PreludeArities.AT.keySet());
+            return NameUniverse.indexed(java.util.Collections.unmodifiableSet(fqns));
+        }
+    }
+
+    /** Each form's parse name with the declarations the form owns SPELLED LIKE IT, sorted (a form owning select
+     *  and newTDSRelationAccessor dispatches both; a call spelled select denotes only the former). Built once from
+     *  the forms' static tables. */
+    private static final class Forms {
+        static final Map<String, List<String>> SPELLED = build();
+
+        private static Map<String, List<String>> build() {
+            Map<String, List<String>> at = new java.util.HashMap<>();
+            for (var e : CoreFn.parseNames().entrySet()) {
+                String name = e.getKey();
+                List<String> spelled = new ArrayList<>();
+                for (String fqn : new java.util.TreeSet<>(e.getValue().ownedFqns())) {
+                    if (fqn.substring(fqn.lastIndexOf("::") + 2).equals(name)) {
+                        spelled.add(fqn);
+                    }
+                }
+                at.put(name, List.copyOf(spelled));
+            }
+            return java.util.Collections.unmodifiableMap(at);
         }
     }
 
