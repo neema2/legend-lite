@@ -3,18 +3,21 @@
 # (.github/workflows/gates-run.yml), and the same suites are what a session runs before it pushes to main
 # (`bazel test //gates:local`). A lane's members are listed here and nowhere else. `lanes` is every lane; CI's product
 # job holds that every test in the repository is in some lane or in `heavy` (`bazel query 'tests(//...) except
-# tests(//gates:lanes) except tests(//gates:heavy)'` is empty: a query's //... includes manual targets). A PR SKIPS NO
-# TEST (CI where Bazel judges, PR 5, 2026-12-10; the user: "Don't we just want some very generic rule that PR doesn't
-# have skipped tests?"): `heavy` holds only what a PR does not run by default -- the tests run by hand, the night's
-# measurements and scale tests (the label run-heavy), the cloud databases (run-cloud) and the nightly's known reds --
-# each in one of its groups below (//tools/ci:heavy_groups_test); every other test is in a lane, the heavy correctness
-# tests too. A test that cannot run on a platform, or runs on one alone, says so itself (target_compatible_with), and
+# tests(//gates:lanes) except tests(//gates:heavy)'` is empty: a query's //... includes manual targets). `heavy` holds
+# what a PR does not run by default (51 tests by `bazel query`, 2026-12-11): the tests run by hand, the night's
+# measurements and scale tests (the label run-heavy), the cloud databases (run-cloud) and the nightly's known reds, each
+# in one of its groups below (//tools/ci:heavy_groups_test). Every other test is in a lane, which every PR runs on Linux
+# x86-64, the heavy correctness tests too (CI where Bazel judges, PR 5, 2026-12-10; the user: "Don't we just want some
+# very generic rule that PR doesn't have skipped tests?"). Bazel still skips a lane test that is incompatible with Linux
+# x86-64: today //tools/guards:classpath_test, incompatible through a dependency, which runs nowhere
+# (docs/records/ci-bazel-judges-2026-12-10/PLAN.md section 6.6; a follow-up; the independent audit of #211, M3,
+# 2026-12-11). A test that cannot run on a platform, or runs on one alone, says so itself (target_compatible_with), and
 # Bazel skips it elsewhere, in a suite or named in a shard: the browser harnesses and the workflows' guard run on Linux
 # x86-64 alone (//tools/platforms:defs.bzl's LINUX_X86_64_ONLY; CI where Bazel judges, PR 3, 2026-12-10, replacing CI's
-# tag `ci-linux-only`), the embedded MariaDB, MySQL, ClickHouse and MongoDB on Linux x86-64 alone (their builds). The
-# heavy, manual tests are `heavy`, for a scheduled run, never per push. No PRs: a landing is an audit,
-# the local gate, one full CI run on its branch, and a push of that commit to main
-# (docs/build-inventory/program/START_HERE.md §4).
+# tag `ci-linux-only`), the embedded MariaDB, MySQL, ClickHouse and MongoDB on Linux x86-64 alone (their builds), and
+# Trino's PCT and the Python lock's re-resolution on Linux and macOS alone (LINUX_AND_MACOS, 2026-12-11: Trino starts
+# on no other OS, and the lock is resolved for those). A landing is AGENTS.md's "Landing a change" (the merge flow,
+# docs/decisions/merge-flow-2026-12-10.md).
 load("//tools/guards:defs.bzl", "guards_package")
 
 # the gate's own list, read by core's TaggedClassesHaveATargetTest: every census and guardrail class runs in a target
@@ -515,7 +518,8 @@ test_suite(
 # `//gates:<lane>`), and every query of the lanes (`tests(//gates:lanes)`) expands them.
 #
 # the embedded database servers (MariaDB, MySQL, ClickHouse and MongoDB ship x86 builds only, each test's
-# target_compatible_with; Trino's server is Java): PCT channels A and B on each, and their own tests
+# target_compatible_with; Trino's server is Java, and starts on Linux and macOS alone: LINUX_AND_MACOS, 2026-12-11):
+# PCT channels A and B on each, and their own tests
 test_suite(
     name = "servers",
     tags = ["manual"],

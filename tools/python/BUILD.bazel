@@ -1,16 +1,26 @@
 load("@rules_python//python:pip.bzl", "compile_pip_requirements")
 load("@rules_python//python:py_test.bzl", "py_test")
 load("//tools/guards:defs.bzl", "guards_package")
+load("//tools/platforms:defs.bzl", "LINUX_AND_MACOS")
 
 # THE PYTHON DEPENDENCIES (Bazel workplan P1-07): requirements.in names them; requirements_lock.txt pins
 # every one with its hashes. `bazel run //tools/python:requirements.update` is the only way the lock
 # changes. Its own check, :requirements.test, re-resolves against PyPI (rules_python tags it
-# requires-network), so it is manual: run it when this directory changes. The gate's check is offline.
+# requires-network); manual (named, never matched by //...), in the PR lane //gates:corpora since 2026-12-10 (CI where
+# Bazel judges, PR 5). The checks lane's lock_matches_requirements is offline.
+#
+# On Linux and macOS alone since 2026-12-11 (LINUX_AND_MACOS; the independent audit of #211, finding M1): the lock is
+# one file, resolved for Linux and macOS, where PyPI's resolution of requirements.in is the same package set (the
+# audit's probe, `uv pip compile` for Linux and macOS on x86-64 and arm64). On Windows it is not: terminado,
+# jupyter-server and jupyter-server-terminals add pywinpty there, and ipython drops pexpect and ptyprocess, so the check
+# would read the lock as stale, the failure class of requirements.in's appnope pin. The constraint reaches
+# :requirements.update too (the macro passes it to both), so no Windows resolution is written into the one lock.
 compile_pip_requirements(
     name = "requirements",
     src = "requirements.in",
     requirements_txt = "requirements_lock.txt",
     tags = ["manual"],
+    target_compatible_with = LINUX_AND_MACOS,
 )
 
 # The lock holds every pin of requirements.in, at the same version, with hashes: offline, in the checks lane.

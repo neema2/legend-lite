@@ -5,8 +5,9 @@
 # shrink-only check. Test results are cached (.bazelrc: an unchanged test answers from the remote cache); everything
 # runs afresh every night (nightly.yml), on Linux x86 and arm64, macOS and Windows. Since 2026-12-10 the lanes hold the
 # heavy correctness tests too (CI where Bazel judges, PR 5: the server databases, PCT's other lanes, the corpora;
-# docs/records/ci-bazel-judges-2026-12-10/PLAN.md section 6.8), so a PR skips no test but the by-hand ones, the night's
-# measurements and scale tests (the label run-heavy) and the cloud databases (run-cloud).
+# docs/records/ci-bazel-judges-2026-12-10/PLAN.md section 6.8): a PR runs every test but //gates:heavy's (the by-hand
+# ones, the night's measurements and scale tests by the label run-heavy, the cloud databases by run-cloud, the known
+# reds) and what Bazel skips as incompatible with Linux x86-64 (today //tools/guards:classpath_test, a follow-up).
 #
 # WHY macOS, WINDOWS AND LINUX ARM ARE NOT ON EVERY PR. On 2026-09-09 the first CI run found that DuckDB's
 # percentile_cont returns a different double on x86_64 than on arm64: a single-platform pipeline cannot see that class

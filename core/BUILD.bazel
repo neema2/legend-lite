@@ -2489,7 +2489,8 @@ junit_test(
     ],
     jvm_flags = ["-Dembedded.clickhouse.root=$(rlocationpath @embedded_clickhouse//:clickhouse/CLICKHOUSE_ROOT)"],
     select = ["--select-class=com.legend.integration.ClickHouseLambdaRaiseServerTest"],
-    # manual, as every embedded-ClickHouse target is, until a per-push ClickHouse lane is the user's call
+    # manual (named, never matched by //...), as every embedded-ClickHouse target is; per push since 2026-12-10, in the
+    # PR lane //gates:servers (CI where Bazel judges, PR 5)
     tags = ["manual"],
     runtime_deps = [
         ":drivers",

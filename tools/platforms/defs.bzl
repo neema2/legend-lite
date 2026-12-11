@@ -75,6 +75,13 @@ DUCKDB_PLATFORMS = {
 # requested"). Until then the tag `ci-linux-only` did this, as a filter in CI's flags.
 LINUX_X86_64_ONLY = compatible_with(["linux_x86_64"])
 
+# THE TESTS THAT RUN ON LINUX AND MACOS ALONE (2026-12-11, the independent audit of CI where Bazel judges, PR 5, #211,
+# finding M1: https://github.com/neems2/legend-lite/pull/211#issuecomment-7604772374): tests in a PR lane, and so in
+# every platform's map, that cannot pass on Windows. Each use says why: Trino's ten PCT targets (pct/BUILD.bazel; Trino
+# 483 exits 100 off Linux and macOS), and the Python lock's re-resolution (tools/python/BUILD.bazel; the lock is
+# resolved for Linux and macOS). Bazel skips them on Windows as it skips LINUX_X86_64_ONLY's elsewhere.
+LINUX_AND_MACOS = compatible_with(["linux_aarch64", "linux_x86_64", "macos_arm64", "macos_x86_64"])
+
 INCOMPATIBLE_WINDOWS = select({
     "@platforms//os:windows": ["@platforms//:incompatible"],
     "//conditions:default": [],

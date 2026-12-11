@@ -10,6 +10,7 @@ load("//tools/mysql:defs.bzl", "EMBEDDED_MYSQL_COMPATIBLE")
 load("//tools/clickhouse:defs.bzl", "EMBEDDED_CLICKHOUSE_COMPATIBLE")
 load("//tools/postgres:defs.bzl", "EMBEDDED_POSTGRES_COMPATIBLE")
 load("//tools/mongodb:defs.bzl", "EMBEDDED_MONGODB_COMPATIBLE")
+load("//tools/platforms:defs.bzl", "LINUX_AND_MACOS")
 load("@bazel_lib//lib:write_source_files.bzl", "write_source_files")
 load("//tools/generators:defs.bzl", "UPSTREAM_ROOTS", "UPSTREAM_TREES", "program_jvm_flags")
 load("//tools/java_run:defs.bzl", "java_run")
@@ -389,7 +390,11 @@ test_suite(
 # Docker. Each suite carries Trino's OWN expected failures (Test_LegendLite_Trino_*Functions_PCT). Manual (by name,
 # never under //...), in the PR lane //gates:servers since 2026-12-10 (CI where Bazel judges, PR 5; in //gates:heavy until
 # then, docs/CLOUD_BACKENDS_PCT_2026_10_11.md §18). The test JVM's heap is its own; the coordinator's 2 GB is a
-# child process's.
+# child process's. On Linux and macOS alone since 2026-12-11 (LINUX_AND_MACOS; the independent audit of #211, finding
+# M1): Trino 483 starts on no other OS. Its server's own check, TrinoSystemRequirements.verifyOsArchitecture (read with
+# javap from the pinned io.trino_trino-main-483.jar), prints "Trino requires Linux or Mac OS X (found %s)" and exits
+# 100, and //testing EmbeddedTrino starts that server's own main (io.trino.server.TrinoServer), so on Windows every
+# suite would fail on the coordinator's exit.
 [junit_test(
     name = "pct_trino_" + s.lower(),
     memory_mb = 4096,
@@ -401,6 +406,7 @@ test_suite(
     jvm_flags = ["-Dembedded.trino.root=$(rlocationpath @embedded_trino//:trino/TRINO_ROOT)"],
     select = ["--select-class=org.finos.legend.lite.pct.Test_LegendLite_Trino_%sFunctions_PCT" % s],
     tags = ["manual"],
+    target_compatible_with = LINUX_AND_MACOS,
     runtime_deps = [
         ":pct_tests_lib",
         "//core:drivers",
@@ -579,7 +585,8 @@ test_suite(
 # one, its PCT manifest for the same database (none for SQLite, MariaDB, MySQL or BigQuery). Each lane is judged by its
 # own ledger, exact (channelb/ledger.tsv: every failure with its text, ChannelBLedger; 2026-11-03). Each target carries what its channel A lane carries: the server Bazel
 # unpacked, the driver, the cloud's properties file. Manual, as their channel A lanes: the server lanes in
-# //gates:heavy, the cloud lanes outside every gate (a run needs the account and costs money).
+# //gates:servers (a PR lane since 2026-12-10; //gates:heavy until then), the cloud lanes in no PR lane (a run needs
+# the account and costs money).
 _LANE_MANIFEST = "@legend_engine_src//:legend-engine-xts-relationalStore/legend-engine-xt-relationalStore-dbExtension/legend-engine-xt-relationalStore-%s/legend-engine-xt-relationalStore-%s-PCT/src/main/resources/pct-manifests/relational-%s/%sFunctions_manifest.json"
 
 # lane -> (its ledger classes' name, its suites, the engine's manifest directory or None, data, jvm_flags, deps, tags,
@@ -637,7 +644,9 @@ _CHANNEL_B_LANES = {
         ],
         ["manual"],
         [],
-        [],
+        # Linux and macOS alone, as the Trino lanes above (2026-12-11, the independent audit of #211, finding M1: Trino
+        # 483's own verifyOsArchitecture exits 100 on any other OS)
+        LINUX_AND_MACOS,
     ),
     "clickhouse": (
         "ClickHouse",

@@ -274,9 +274,10 @@ with the user's words: [the ruling](docs/decisions/dev-loop-and-landing-2026-12-
   where a cloud database could answer differently; `run-platforms` (macOS, Windows, Linux arm64) rarely. A major change
   takes `run-heavy` once, on its final commit, without asking. The by-hand tests no label runs
   (`//gates:heavy_dispatch`) are run by hand when the change can touch them.
-- **A PR skips no test:** every test is in a lane of `//gates:lanes`, but the by-hand ones, the night's measurements
-  and scale tests, the cloud databases and the known reds, each in its group of `//gates:heavy` (the product job's lane
-  guard and `//tools/ci:heavy_groups_test`).
+- **What a PR runs:** every test is in a lane of `//gates:lanes`, which every PR runs, but the by-hand ones, the
+  night's measurements and scale tests, the cloud databases and the known reds, each in its group of `//gates:heavy`
+  (the product job's lane guard and `//tools/ci:heavy_groups_test`). Bazel still skips a lane test incompatible with
+  Linux x86-64: today `//tools/guards:classpath_test`, which runs nowhere (a follow-up).
 - **Bazel judges:** every job's result is Bazel's exit code; Bazel's event log only describes (the job's summary, the
   night's report). One console read remains, a stated exception: the warehouse's launch check, a `bazel run` that greps
   the server's refusal (the user, 2026-12-10: "Keep the bazel run check"). Main's known reds (`//gates:known_red`,

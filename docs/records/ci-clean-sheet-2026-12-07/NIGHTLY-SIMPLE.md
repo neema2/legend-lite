@@ -39,8 +39,10 @@ stranger can create (a fork's run, its title, its branch name, its files) can st
 
 **PRs** run Linux x86 from the cache, the heavy correctness tests among them (since 2026-12-10), plus what a label asks
 for: `run-platforms` (the whole of macOS, Windows and Linux ARM), `run-heavy` (the nightly's extra lanes: the
-measurements and the scale tests), `run-cloud` (the cloud databases; never a fork's PR). A PR skips no test but those,
-the by-hand ones and the known reds (the lane guard and `//tools/ci:heavy_groups_test`).
+measurements and the scale tests), `run-cloud` (the cloud databases; never a fork's PR). Every test but those, the
+by-hand ones and the known reds is in a lane, which every PR runs (the lane guard and `//tools/ci:heavy_groups_test`);
+Bazel still skips a lane test incompatible with Linux x86, today `//tools/guards:classpath_test`, which runs nowhere (a
+follow-up).
 **PRs never read the night**: the cache is the only link between the two (`tools/ci/pr_plan.py`).
 
 Until this change a red night made every PR run that platform, from the user's ruling of 2026-12-07 ("Mac and Windows
@@ -103,8 +105,8 @@ the user adds one by a direct push to `main`. No special guard holds it: every e
 to review, and the generic guards make each plain (the lane guard; `//tools/ci:heavy_groups_test`, every heavy test in
 one group, the known-red suites among them). A standing nightly quarantine, normally empty once the heavy failures are
 fixed (`docs/records/heavy-failures-2026-12-10/ORCHESTRATE.md`; the user, 2026-12-10: "a mechanism to quarantine failed
-jobs in nightly regardless"): an empty one is a quiet night, and only nightly-only tests ever enter it, so a PR skips no
-test.
+jobs in nightly regardless"): an empty one is a quiet night, and only nightly-only tests ever enter it, so it takes no
+test from a PR.
 
 ## Trust rules (the security review)
 
