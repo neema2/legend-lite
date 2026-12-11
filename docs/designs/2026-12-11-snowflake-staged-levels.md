@@ -37,7 +37,10 @@ larger (Snowflake 960 KB, not 845 KB; DuckDB 720, not 633; Postgres 943, not 818
   compile.
 - Invariants 2, 3, 3a and 4: the cut is the planner's, over the MIR; the statements it makes are MIR the dialect
   renders (`SqlDml.CreateTempTableAs`, `SqlUnion`, typed nulls); no fallback, no retry after a slow compile.
-- No answer moves; the product's SQL size pins only go down.
+- No answer moves but the one case "For the user to rule" names (a raise on rows a later filter drops), where the
+  staged plan gives Pure's answer; the product's SQL size pins only go down.
+- The upstream-fidelity tenet: that case is posted with Pure's answer, read from the pinned sources, and
+  legend-engine's, asked of the engine runner, and recorded as a register row once ruled.
 
 ## The approach
 A second case beside `stagedShared`, on the query path alone (`PlanMaker`'s reading plan, never a program's steps):
@@ -45,25 +48,52 @@ A second case beside `stagedShared`, on the query path alone (`PlanMaker`'s read
    calibrated in the PR on the gallery, the island and the documents; every other dialect has none, so no other
    database's plan changes.
 2. **The measure, over the MIR**: each column a level reads counted as its definition through the levels below,
-   windows included, memoized per level and column (linear in the tree). A scratch version correlates with Snowflake's
-   compile at 0.62 (log-log, 70 statements), against 0.39 for the characters; the PR refines it.
+   windows included, memoized per level and column (linear in the tree). It grows about 8 times a level (macd C's 21
+   levels near `Long.MAX_VALUE`), so it saturates at the bound rather than overflow. A scratch version correlates
+   with Snowflake's compile at 0.62 (log-log, 70 statements), against 0.39 for the characters; the PR refines it.
 3. **The cut**, where a query passes the bound:
+   - **Not cut at all:** a query that binds a value (a declared parameter, or a `data:` payload `Snowflake.deliver`
+     binds as one parameter). A staged part is an `ExecutionPlan.Effect`, and exec binds no slot of an effect
+     (`PlanRunner.effectIn`: "an effect binds no slot"), so such a query is sent as one statement, as today, and a
+     planner test holds it. None of the measured slow statements binds a value (the replay and the documents bind
+     nothing; the Sharpe test declares no parameter). Cutting a bound query (as an `ExecutionPlan.Update` whose slots
+     exec binds, once Snowflake is measured binding a placeholder in `CREATE ... AS`) is a later amendment, not this
+     design.
+   - **What counts as a stored read:** a `SqlSource.Table`, a `SqlSource.Catalog`, and a `SqlSource.RawSql` (authored
+     text lite does not read: it may read any table, and counts as a clock read too).
    - **The first part holds every stored read** (M4): each lowest level that reads a stored table, in one statement,
      so the whole query reads one snapshot; several such levels (spec-13's two, spec-15's seven) staged side by side in
-     one table, a `UNION ALL` under a tag, each its own columns and the others' typed nulls, read back by tag. A query
-     that reads a stored table anywhere else (a subquery in an expression, the top level itself) or reads `now()` or
-     `today()` (Snowflake's `CURRENT_TIMESTAMP()`, `current_date`, each fixed per statement) is not cut; of the 244
-     gallery and documents statements, none reads either and every stored read is a derived table's or a WITH's.
+     one table, a `UNION ALL` under a tag, each its own columns, pruned as the later parts are (only the columns some
+     level above reads), and the others' typed nulls, read back by tag. A level that joins a stored table above
+     derived levels takes the stored side into the first part, as its own branch, and reads it back by tag. A query
+     that reads a stored table anywhere else (a subquery in an expression, the top level itself) or reads `now()`,
+     `today()` (Snowflake's `CURRENT_TIMESTAMP()`, `current_date`, each fixed per statement) or a `RawSql` is not cut.
+     Of the 244 gallery and documents statements, none reads either and every stored read is a derived table's or a
+     WITH's; the island's statements are checked the same way in the PR's first step.
    - **Then levels bottom up**: the lowest `SqlSource.Subselect` or WITH relation whose reads pass a share of the
      bound, staged with only the columns the levels above read (so a value the database would not compute, and its
      raise, stays uncomputed), until every part is within the bound.
-   - **Never a cut point:** the right side of a lateral join (it reads the left's alias); a DISTINCT, GROUP BY or set
-     operation level is staged whole, never pruned (its columns decide its rows).
+   - **A cut point reads no name defined outside it.** So never a cut point: the right side of a lateral join (it
+     reads the left's alias); a subselect inside a correlated subquery (it reads an outer alias); a level inside a
+     recursive WITH's step (it reads the WITH's own name, `Lowerer.recurse`). A level that reads a WITH relation by
+     name is cut only after that relation is staged, which it then reads by its table's name (as `stagedShared` does
+     with `readBy`). A DISTINCT, GROUP BY or set operation level is staged whole, never pruned (its columns decide
+     its rows).
    - **A part still past the bound** (one level alone, or no cut point left) is sent as it is, as today: the bound is a
      cost, never a meaning, and a planner test names the case.
+   - **How exec runs the parts.** Today an effect of one statement makes the run a change, so exec brackets it in a
+     transaction (`ProgramRunner`'s shape: `changes`), and Snowflake's DDL commits an open transaction: the parts
+     would commit a transaction the caller holds open, and break `productSequence`'s one transaction. So the PR plans
+     these parts as writing only the session's own temporary tables, and exec's shape counts such an effect as no
+     change: a cut query runs unbracketed, as one SELECT does today. This is a change to exec's contract, held by a
+     test of the shape and by an exec test on a session the caller holds. The answer's rows are held until the last
+     part has run (`Held`), where one statement streams them: accepted, as a #TS answer is at most some thousands of
+     rows, and named in the PR's tests.
 4. **One new Snowflake spelling, its scope, and no drop:**
-   - `tempTableAs`, for a session's own table outside a program (`CreateTempTableAs.staged` false):
-     `CREATE OR REPLACE TEMPORARY TABLE "__stage<n>__level<m>" AS <query>`. A program's staged rows (`staged` true:
+   - `tempTableAs`, for a session's own table (`CreateTempTableAs.staged` false; `stagedShared` also writes false
+     inside a program, which reaches Snowflake only if its staging facts turn true, and they stay false):
+     `CREATE OR REPLACE TEMPORARY TABLE <name> AS <query>`, the name as Snowflake's `tableName(…, BARE)` writes it
+     (folded and quoted, `"__STAGE0"`). A program's staged rows (`staged` true:
      `stagedGridLet`'s raw grid, `stagedLet`'s rows) stay refused by name: Snowflake's DDL commits an open transaction
      (documented, not measured), so the staged raw grid does not open on Snowflake. `TempTableAsTest
      .everyOtherDialectRefusesIt` changes: Snowflake leaves its list, and a new case holds both halves.
@@ -74,6 +104,8 @@ A second case beside `stagedShared`, on the query path alone (`PlanMaker`'s read
      TABLE` made a temporary table that hid it in its own session only. Another session still read the permanent table
      after a second `OR REPLACE` and after the first session closed, so the permanent table was never replaced. No
      drop is needed before or after a part, and the plain drop (`Drop table if exists`) is never written on Snowflake.
+     That probe used the column-list form; the PR's first step repeats it with the design's own `... AS <query>` form
+     (a warehouse, cents) before any code, and the design stops there if it replaces the permanent table.
 
 **Why not the alternatives.** Staging only the WITH relations (the existing facts set true): the Sharpe 365 s to
 183 s, one relation still 83 s; macd C's one relation is a scan, so it gains nothing. A `LATERAL FLATTEN` fence keeps
@@ -89,13 +121,25 @@ guard) cut a constant factor per pattern and leave the exponent.
 - Cut a query within the bound: the lean-SQL baseline's Snowflake statements are far below it.
 
 ## For the user to rule
-**A raise on rows a later level filters.** A staged level computes its values on all its rows, SQL's logical order,
-which lite's SQL is written for (`SelectMerge`'s rule: a value that may raise stays on its level's rows). One statement
-lets Snowflake evaluate a later filter first and skip such a raise. Where a value raises only on rows a later filter
-drops, today's Snowflake answers and the staged plan raises. The draft register row: "Snowflake, a query planned in
-staged parts: a value that may raise raises on every row of its level, as SQL's logical order computes it, where the
-single statement's optimizer may have filtered the row first." The alternative is no cut below a level whose raising
-values a later filter does not read; it keeps today's answers and gives up an unmeasured share of the gain.
+**A raise on rows a later level filters.** The expression: `$t->extend(~y:x|<a value that raises on some row>)
+->filter(x|<false on that row>)`.
+- **Pure's answer: it raises.** Read from the pinned interpreter (legend-engine 4.145.0,
+  `legend-engine-pure-runtime-java-extension-interpreted-functions-relation`): `extend` adds its column over every row
+  of its input (`ProjectExtend` → `processFuncColSpec` over `tds.wrapFullTDS()`, `AggregationShared`'s loop over the
+  row count) before `filter` reads the result (`Filter`'s loop over the extended TDS, dropping rows after).
+- **legend-engine's answer on Snowflake:** one statement, so whatever Snowflake's optimizer does: it may push the
+  filter below the computation and answer. Asked of the engine runner in the PR's first step, before the row is
+  written.
+- **Lite's answers:** today, one statement: as legend-engine's. Staged: the level computes every row, SQL's logical
+  order, which lite's SQL is written for (`SelectMerge`'s rule: a value that may raise stays on its level's rows): it
+  raises, Pure's answer.
+- **The draft register row:** "Snowflake, a query planned in staged parts raises on every row of a level, as Pure
+  computes an `extend` before a later `filter`; one statement (lite's below the bound, and legend-engine's) may let the
+  optimizer filter first and answer."
+- **The alternative:** no cut below a level whose raising values a later filter does not read. It keeps today's
+  answer, which is not Pure's, and gives up an unmeasured share of the gain.
+- **Recommended: the staged plan.** It answers as Pure does, so it moves lite toward the spec. The alternative would
+  keep, at a cost, an answer where Pure raises, which the upstream-fidelity ruling does not accept for cost.
 
 ## The proof
 - Before this design, a prototype: the statement's text as CI sent it, cut at every third level and at every WITH
@@ -111,16 +155,25 @@ values a later filter does not read; it keeps today's answers and gives up an un
   | volatility B | 20.4 s | 1.7 s | 3 | 1.1 s | 4.6 s | 1,241 rows, identical |
 
   The prototype wrote the design's spelling, `CREATE OR REPLACE TEMPORARY TABLE` with no drops, so its walls are the
-  estimate's. A cut by the bound makes fewer parts than every third level, and one first part where the prototype
-  made one a relation.
+  estimate's. It did not cut as this design does: a cut by the bound makes fewer parts than every third level, and
+  one first part where the prototype made one a relation. The first part (a `UNION ALL` of the stored-read levels,
+  typed nulls and a tag) never ran.
+- **The PR's first step, before code** (on the account, cents of warehouse): the `... AS <query>` probe over a
+  permanent table of the same name; the design's own cut, first part included, of macd C, the Sharpe and spec-13,
+  every answer compared; the first part's cost over the largest stored table the #TS lanes read (no predicate
+  crosses a part, so it copies rows a later filter would have pruned); the island's statements checked for clock and
+  opaque reads; legend-engine's answer to the raise case, from the engine runner. A result that contradicts this
+  design comes back to the user before code.
 - To land: every #TS answer on Snowflake as before (`ts_island_snowflake_test`, `ts_replay_snowflake_test`,
   `ts_documents_snowflake_test`, with per-test times from #232's results.json v3); the PCT's Snowflake lanes unmoved;
   DuckDB's, Postgres's and ClickHouse's SQL byte-identical; the lean-SQL baseline unmoved; planner tests of the
-  measure, the first part, each never-a-cut-point case and a part left past the bound, over planted chains.
+  measure, the first part, each never-a-cut-point case, a bound query left uncut and a part left past the bound,
+  over planted chains; exec tests of a cut query unbracketed and of one on a session the caller holds.
 
 ## Tier and landing
 Tier 2, xhigh (`core/`: the planner and a dialect). One PR: the fact, the measure, the cut and the Snowflake
 spellings; `run-cloud` on its final commit for the Snowflake lanes, `run-heavy` once; the changed `TempTableAsTest`
 expectation and any moved answer brought to the user before it lands. The signed-off head of this design is audited
-again. Expected: the slowest #TS statements on Snowflake (macd C 345 s, the Sharpe 336 s, spec-13 234 s, macd B 157 s)
-to under 50 s of wall each, no drops written; the job's floor becomes a shard's serial sum.
+again. Expected, from the prototype (macd B not prototyped): the slowest #TS statements on Snowflake (macd C 345 s,
+the Sharpe 336 s, spec-13 234 s) to under 50 s of wall each, no drops written; the job's floor becomes a shard's
+serial sum.
