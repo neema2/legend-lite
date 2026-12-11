@@ -260,7 +260,7 @@ with the user's words: [the ruling](docs/decisions/dev-loop-and-landing-2026-12-
 | Tier | What | Where |
 |---|---|---|
 | 1. Focused | compile, then only what exercises the change: one test class (`--test_filter`), one corpus test (`bazel run //spec:corpus_one -- <duckdb\|h2> <test fqn>`), one PCT suite | the session, minutes |
-| 2. The draft PR | every per-push lane on Linux, cached; widened by labels | CI, about 10 minutes |
+| 2. The draft PR | every per-push lane on Linux, the heavy correctness tests among them, cached; widened by labels | CI, about 10 minutes |
 | 3. Landing | green through the merge queue, the PR's audit passed; merged by the agent ([the merge flow](docs/decisions/merge-flow-2026-12-10.md)) | CI |
 
 - **Open a DRAFT pull request** at the first commit worth checking, without asking, and push to it for each round.
@@ -269,18 +269,25 @@ with the user's words: [the ruling](docs/decisions/dev-loop-and-landing-2026-12-
 - **Never push to a PR while its CI is running**, unless the push fixes a failure of that run: a push cancels the run.
   New work waits on a local commit until the run ends, then goes up in one push.
 - **Labels are one-shot:** on for one run, on the final commit, put on or taken off only when no run is in progress,
-  off when it ends. `run-heavy` (`//gates:nightly_extra`) for a change to core, the planner, a dialect, exec or the
-  build; `run-cloud` where a cloud database could answer differently; `run-platforms` (macOS, Windows, Linux arm64)
-  rarely. A major change takes `run-heavy` once, on its final commit, without asking. The by-hand tests no label runs
+  off when it ends. `run-heavy` (`//gates:nightly_extra`: the measurements and the scale tests; the heavy correctness
+  tests run on every PR since 2026-12-10) for a change to core, the planner, a dialect, exec or the build; `run-cloud`
+  where a cloud database could answer differently; `run-platforms` (macOS, Windows, Linux arm64) rarely. A major change
+  takes `run-heavy` once, on its final commit, without asking. The by-hand tests no label runs
   (`//gates:heavy_dispatch`) are run by hand when the change can touch them.
+- **What a PR runs:** every test is in a lane of `//gates:lanes`, which every PR runs, but the by-hand ones, the
+  night's measurements and scale tests, the cloud databases and the known reds, each in its group of `//gates:heavy`
+  (the product job's lane guard and `//tools/ci:heavy_groups_test`). Bazel would still skip a lane test incompatible
+  with Linux x86-64, as it skipped `//tools/guards:classpath_test` everywhere until it ran again (2026-12-11).
 - **Bazel judges:** every job's result is Bazel's exit code; Bazel's event log only describes (the job's summary, the
   night's report). One console read remains, a stated exception: the warehouse's launch check, a `bazel run` that greps
   the server's refusal (the user, 2026-12-10: "Keep the bazel run check"). Main's known reds (`//gates:known_red`,
   `//gates:cloud_bigquery_known_red`: the nightly's quarantine, normally empty once the heavy failures are fixed) are in
   no gating job. **A PR never adds a known red** (the user, 2026-12-10), and nothing PRs run is ever one: it is fixed or
   reverted.
-- **The nightly** runs twice a day, everything afresh on every platform, and fills the cache; PRs never read it. A flaky
-  test gets one retry everywhere, and every flaky test is reported.
+- **The nightly** runs twice a day, everything afresh, and fills the cache; PRs never read it. Linux x86-64 runs every
+  lane (`//gates:lanes`); macOS, Windows and Linux arm64 run `//gates:lanes_every_platform` (all but the heavy and
+  browser lanes, for now: the user, 2026-12-11). A flaky test gets one retry everywhere, and every flaky test is
+  reported.
 - **What judges a change** is the tests' answers and the product's SQL size pins, which only go down. SQL text staying
   the same is not a goal.
 
@@ -293,12 +300,15 @@ with the user's words: [the ruling](docs/decisions/dev-loop-and-landing-2026-12-
 3. **Read the whole round before fixing anything:** group every failure of a CI run, fix them together, push once;
    read every regenerated golden diff against what the step predicted.
 4. **Never block on a run:** long runs go in the background; while Bazel builds, do what needs no Bazel.
-5. **An independent audit per PR,** from the fixed brief `tools/ci/AUDIT_BRIEF.md` (the author fills in its fields,
-   never a conclusion), at the PR's tier (the merge flow's section 4): medium for Markdown, high for other code, xhigh
-   for `core/`, the build, CI, the guards and the rules. One round, then fixes; every commit after it is re-audited, its
-   diff alone, with the earlier reports, passing only when each earlier must-fix is fixed or escalated; an audited PR
-   takes `main` only to resolve a conflict, by a merge; a third round goes to the user. Its record line is posted on
-   the PR.
+5. **An independent audit per PR, early and once.** Start it the moment the change's code is final, in parallel with
+   CI and any measurement, never after them; from the fixed brief `tools/ci/AUDIT_BRIEF.md` (its seven fields, nothing
+   else), at the PR's tier (medium for Markdown, high for other code, xhigh for `core/`, the build, CI, the guards and
+   the rules). Fix every finding in one pass. **An audit carries forward** across later commits that touch only
+   Markdown outside the rules (tier 0 by `tools/ci/tiers.py`: never `AGENTS.md`, `docs/decisions/`, `docs/designs/`,
+   `docs/register/` or a file `AGENTS.md` links) or are clean merges of `main` (the gate checks this); anything else
+   after it (code, a workflow, a build file, a merge that resolved a conflict) is re-audited, that diff alone. A third
+   round goes to the user. Its record line is posted on the PR. In full: [the merge flow, amended
+   2026-12-11](docs/decisions/merge-flow-2026-12-10.md).
 6. **Bring to the user,** unmerged, every test whose answer moves (what a program or query is expected to answer
    changes, or a test is deleted or skipped; not a red test turning green, a pin going down or a revert PR) and every
    new difference from legend-engine, with its register row.
@@ -316,12 +326,15 @@ text: [pushing to main](docs/decisions/pushing-to-main.md).
 - **Design first, where one is needed:** a new mechanism or contract, a change to what the product means, a new
   difference from upstream, CI or landing policy, a change to a ruling, a big refactor. One page in `docs/designs/`,
   signed off by the user (`**Signed off:** the user, <date>: "<their words>"`) before the work starts; a ruling is its
-  own design. A PR adding or amending a design or a ruling lands on the user's word.
+  own design. A PR adding or amending a design or a ruling lands on the user's word. **The user's go-ahead on a
+  change, as described to them, is that word** for the plan, design or ruling text that records it; a new question
+  arises only where the PR departs from what they approved.
 - **An agent merges its own PR when:** `gates green` holds through the merge queue; an independent audit at the PR's
-  tier passed for the exact head commit (its record line on the PR); its design is signed off, or the auditor
-  confirmed it needs none; and no escalation is open. Someone else's PR needs the same and the user's approving review
-  of its head; agents never approve a PR. A landing of more than one change always goes through a PR; its CI is
-  Linux, and the nightly checks the other platforms.
+  tier passed for the head commit, or for an earlier one with only Markdown commits outside the rules or clean merges of
+  `main` after it (its record line on the PR); its design is signed off, or the auditor confirmed it needs none; and no
+  escalation is open. Someone else's PR needs the same and the user's approving review of its head; agents never approve
+  a PR. A landing of more than one change always goes through a PR; its CI is Linux, and the nightly checks the other
+  platforms.
 - **Until the user's switches** (the merge flow's section 6: a checks ruleset nobody bypasses, today's ruleset kept
   for the approval), every merge bypasses the ruleset: the merging agent checks the conditions by hand, reading the
   first as `gates green` on the PR's head (it reports on every PR: in about a minute for one that only adds or edits
@@ -343,6 +356,21 @@ text: [pushing to main](docs/decisions/pushing-to-main.md).
      (above), and tell the user either way.
 
   The conditions are necessary, never sufficient: a session that has met them says so and asks.
+
+## Asking the user
+
+In full: [the merge flow, amended 2026-12-11](docs/decisions/merge-flow-2026-12-10.md).
+
+- **Decide and do, without asking,** everything the rules already allow: opening, pushing and marking a PR ready;
+  labels; a nightly trial; a timing or probe run; a follow-up PR for a finding; merging when the merge flow's
+  conditions hold.
+- **Ask only** for the escalation list and for what the rules call the user's word: a new design or ruling, or a
+  change to one; a push to `main`; anything irreversible or costly.
+- **Ask once:** one message at a natural checkpoint, every open decision with a recommendation and its reason. Never
+  ask again what was answered; never ask before the result it depends on is in; never call a PR ready before its audit
+  passed for, or carries to, the commit that will merge.
+- **Keep the work moving between questions:** what waits on CI or an audit runs in parallel, and a report gives
+  results, not progress.
 
 ## Common mistakes (don't repeat)
 

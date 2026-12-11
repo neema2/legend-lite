@@ -1,0 +1,13 @@
+MODEL model-2401.pure 1027337 chars
+lite: 5178 function names, 0 errors, model/check 13 chars, String
+  model/elements THREW java.lang.IllegalArgumentException: Nesting depth exceeds limit of 64 at line 1 col 6425529
+RESULT lite run=1 parse_ms=415.1 elements_AtoF_ms=1243.2 compile_all_ms=943.7 model_check_ms=555.0 model_elements_ms=865.4 boundary_check_ms=623.0 boundary_elements_ms=813.5 errors=0 elements_ok=false
+RESULT lite run=2 parse_ms=124.9 elements_AtoF_ms=162.9 compile_all_ms=321.8 model_check_ms=314.3 model_elements_ms=504.2 boundary_check_ms=407.9 boundary_elements_ms=716.0 errors=0 elements_ok=false
+RESULT lite run=3 parse_ms=107.4 elements_AtoF_ms=151.6 compile_all_ms=240.4 model_check_ms=231.8 model_elements_ms=522.1 boundary_check_ms=263.6 boundary_elements_ms=542.4 errors=0 elements_ok=false
+RESULT lite run=4 parse_ms=90.6 elements_AtoF_ms=113.5 compile_all_ms=240.9 model_check_ms=223.7 model_elements_ms=659.6 boundary_check_ms=214.8 boundary_elements_ms=415.8 errors=0 elements_ok=false
+RESULT lite run=5 parse_ms=91.3 elements_AtoF_ms=125.7 compile_all_ms=213.6 model_check_ms=210.9 model_elements_ms=414.5 boundary_check_ms=223.0 boundary_elements_ms=409.5 errors=0 elements_ok=false
+RESULT lite run=6 parse_ms=86.0 elements_AtoF_ms=109.2 compile_all_ms=217.2 model_check_ms=211.2 model_elements_ms=422.6 boundary_check_ms=229.8 boundary_elements_ms=423.0 errors=0 elements_ok=false
+RESULT lite run=7 parse_ms=89.9 elements_AtoF_ms=113.0 compile_all_ms=214.3 model_check_ms=210.7 model_elements_ms=436.7 boundary_check_ms=218.0 boundary_elements_ms=433.8 errors=0 elements_ok=false
+RESULT lite run=8 parse_ms=84.9 elements_AtoF_ms=101.7 compile_all_ms=199.3 model_check_ms=228.1 model_elements_ms=396.8 boundary_check_ms=205.0 boundary_elements_ms=418.3 errors=0 elements_ok=false
+RESULT lite run=9 parse_ms=101.0 elements_AtoF_ms=113.0 compile_all_ms=206.6 model_check_ms=204.3 model_elements_ms=454.3 boundary_check_ms=216.8 boundary_elements_ms=459.0 errors=0 elements_ok=false
+RESULT lite run=10 parse_ms=84.3 elements_AtoF_ms=102.4 compile_all_ms=199.5 model_check_ms=198.5 model_elements_ms=407.3 boundary_check_ms=209.2 boundary_elements_ms=402.6 errors=0 elements_ok=false

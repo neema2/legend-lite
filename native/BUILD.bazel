@@ -107,6 +107,8 @@ native_image(
         # //datacube:python_engine_test hands the library to the Python engine it starts
         "//datacube:__pkg__",
         "//python:__pkg__",
+        # the compile-all benchmark's native runner (tools/compile-bench/README.md)
+        "//tools/compile-bench:__pkg__",
         "//tools/guards:__pkg__",
     ],
     # THE PRODUCT ROOT (K2, the user's ruling of 2026-11-18, "product root, edge opt-in"): lite's own entry points

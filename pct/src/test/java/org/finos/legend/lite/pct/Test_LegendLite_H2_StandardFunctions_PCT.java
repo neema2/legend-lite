@@ -101,8 +101,9 @@ public class Test_LegendLite_H2_StandardFunctions_PCT extends PCTReportConfigura
             // LITE'S H2 DIALECT DOES NOT WRITE H2'S OWN FORM (B: H2 answers Pure's value, measured 2026-11-26 on H2 2.5.252; not a
             // limit of H2): bit operations (BITAND, BITOR, BITXOR, BITNOT, LSHIFT, RSHIFT), a date-time from its parts (a DATEADD chain
             // from DATE '1970-01-01'), '%.Nf' (TO_CHAR(x, 'FM9999990.00')), and a count past 32 bits (DATE + n * INTERVAL '1' DAY, DATEADD(YEAR, n / 12, ..) for months)
-            // (a time bucket, DATEADD of FLOOR(DATEDIFF / n) * n from the epoch, weeks from 1969-12-29, written since 2026-12-10:
-            // the Deephaven branch's H2 dialect, H2ArgExtremeAndTimeBucketTest; its eleven rows deleted, PR #204)
+            // (a time bucket, written since 2026-12-10 as H2's own form: a fixed unit floors the microseconds since the epoch (weeks since
+            // 1969-12-29) by the bucket, months and years the month index since 1970-01; an integer literal quantity of at least 1 only;
+            // H2ArgExtremeAndTimeBucketTest; its eleven rows deleted with the fix)
             one("meta::pure::functions::math::tests::bitAnd::testBitAnd_LargeNumbers_Function_1__Boolean_1_", "BIT_AND reached a dialect without bit-op support"),
             one("meta::pure::functions::math::tests::bitAnd::testBitAnd_NegativeNumbers_Function_1__Boolean_1_", "BIT_AND reached a dialect without bit-op support"),
             one("meta::pure::functions::math::tests::bitAnd::testBitAnd_SmallNumbers_Function_1__Boolean_1_", "BIT_AND reached a dialect without bit-op support"),
@@ -123,8 +124,7 @@ public class Test_LegendLite_H2_StandardFunctions_PCT extends PCTReportConfigura
             one("meta::pure::functions::hashCode::tests::testHashCode_Function_1__Boolean_1_", "signed 64-bit hashCode reached a dialect without a spelling"),
             one("meta::pure::functions::math::hashCode::tests::testHashCodeAggregate_Function_1__Boolean_1_", "signed 64-bit hashCode reached a dialect without a spelling")
             // (the DEFECTS of lite's H2 dialect, maxBy's and minBy's ARG_MAX and ARG_MIN, deleted with the fix, 2026-12-10:
-            // the Deephaven branch's H2 dialect writes H2's own form, H2ArgExtremeAndTimeBucketTest; main 8348b1f9 merged into
-            // it, PR #204)
+            // H2's own form, ARRAY_GET(ARRAY_AGG(..) FILTER (..), 1), H2ArgExtremeAndTimeBucketTest)
     );
 
     public static Test suite() {

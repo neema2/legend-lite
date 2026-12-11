@@ -14,9 +14,10 @@
 # 2026-11-11 (B3, docs/TOTAL_WALL_START_HERE_2026_11_11.md §5.2: the text plan renders from the execution plan): 3 pivot
 # lines went -- a pivot whose columns the data names is the keyed plan the lane runs, its text no longer refused at
 # render; the two multi-column SQL-shape lines kept, re-measured (their EXCLUDE assertion is DuckDB's spelling).
-# 2026-11-14 (main's merge into the Deephaven branch): 12 lines went -- the branch's H2 maxBy and minBy (K3a: an
-# array's first place, ordered) and its time buckets (floored from the epoch) pass them; the windowed maxBy and minBy too,
-# their window written on the array's aggregate (H2.windowCall)
+# 2026-12-10 (the general fixes found by the Deephaven line's trader desk; the user, 2026-12-10: "if they fix bugs or
+# make things better we should just do them"): 12 lines went -- H2's maxBy and minBy (an array's first place, ordered)
+# and its time buckets (floored from the epoch) pass them; the windowed maxBy and minBy too, their window written on the
+# array's aggregate (H2.windowCall)
 UserFunctionIntegrationTest$RelationGeneric#aChainOfCallsIsTypedOnceEach	not run 2026-10-29 (T-d2): twenty chained calls of a window-extending generic function lower to twenty nested derived tables; H2's planner re-plans every level per candidate plan (QueryExpressionIndex.getQuery) and exhausts the 512 MB heap in Select.getPlanSQL, which JUnit rethrows as unrecoverable, ending the run; passes on DuckDB and SQLite; the start page's track F
 CorrelatedRelationCheckerTest#aRootMapToOneOverAWindowFilter	measured 2026-10-29: LIST_GET reached a dialect without a list encoding
 CypherIslandIntegrationTest#aMarkedListOfTemporalsReadsItsElementsBackOrIsReadWhole	measured 2026-10-29: LIST_GET reached a dialect without a list encoding

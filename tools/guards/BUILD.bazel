@@ -10,7 +10,7 @@ load("//tools/deps:pools.bzl", "POOLS")
 load("//tools/java:defs.bzl", "legend_java_library")
 load("//tools/java_run:defs.bzl", "java_run")
 load("//tools/junit:defs.bzl", "junit_test")
-load("//tools/platforms:defs.bzl", "COMPILER_LIBRARY_PLATFORMS", "LINUX_X86_64_ONLY", "platform_select")
+load("//tools/platforms:defs.bzl", "COMPILER_LIBRARY_PLATFORMS", "platform_select")
 load("@rules_python//python:py_test.bzl", "py_test")
 
 # Every package's files (guards_package), from the inventory's package list: a package without guards_package()
@@ -99,6 +99,11 @@ junit_test(
 
 # G11 (Bazel workplan P6-11): no runtime classpath holds two versions of one Maven coordinate; every package's
 # guard_classpaths report (guards_package) from the inventory's package list. Replaces pools_are_disjoint.
+# WHERE IT RUNS: wherever every report is compatible, which is Linux x86-64 alone today: //core's and //pct's reports
+# cover tests that run there alone (the embedded MariaDB, MySQL, ClickHouse and MongoDB), so Bazel skips the guard
+# elsewhere through them, with no constraint of its own to go stale when they gain platforms. From 2026-10-12 to
+# 2026-12-11 //python's report was incompatible everywhere and Bazel skipped the guard on every platform (classpath.bzl
+# says why; classpath_test runs again).
 filegroup(
     name = "classpath_reports",
     testonly = True,
@@ -243,10 +248,12 @@ git_marker(
     testonly = True,
 )
 
-# ON LINUX X86-64 ALONE (the nightly redesign, 2026-12-08, NIGHTLY-DESIGN.md §6; by its constraint since 2026-12-10, CI
-# where Bazel judges, PR 3: LINUX_X86_64_ONLY, //tools/platforms:defs.bzl): the workflows' text is the same on every
-# platform, and on Windows shellcheck over main's 32 scripts (472 lines since the CI clean sheet) ran past the 60 s of
-# `small` 4 times of 4 (run 48097695554); 0.4 s on Linux.
+# IN CI ON LINUX X86-64 ALONE (the nightly redesign, 2026-12-08, NIGHTLY-DESIGN.md §6): the workflows' text is the same
+# on every platform, and on Windows shellcheck over main's 32 scripts (472 lines since the CI clean sheet) ran past the
+# 60 s of `small` 4 times of 4 (run 48097695554); 0.4 s on Linux. A choice of where CI runs it, not a fact: it runs
+# wherever actionlint and shellcheck are pinned (a desk's too; `medium` gives a Windows desk room), and it is
+# gates/BUILD.bazel's `browser` lane's, which lanes_every_platform leaves out (CI where Bazel judges, PR 5, 2026-12-11;
+# from PR 3 of 2026-12-10 until then, a Linux x86-64 constraint; before it, CI's tag `ci-linux-only`).
 native_test(
     name = "workflows_test",
     size = "medium",
@@ -261,7 +268,7 @@ native_test(
         ":workflows_git_marker",
         "//:workflows",
     ],
-    target_compatible_with = LINUX_X86_64_ONLY,
+    target_compatible_with = _SHELLCHECK_PLATFORMS,
 )
 
 # THE SCRIPTS THE WORKFLOWS SOURCE (//tools/ci): shellcheck over each, as actionlint checks the workflows' embedded
@@ -429,13 +436,14 @@ py_test(
 
 # THE CI POLICY, READ FROM THE WORKFLOWS (the CI clean sheet, 2026-12-07, step 0): the required check fails closed (it
 # needs every job and reds on any result but success), no schedule on the busy half hour and each has a backup time,
-# and the downloads cache is keyed by every pinned tools/**/*.bzl. Each rule is bitten on a planted copy. It reads the
-# workflows and every tools/ package's files (a new pin anywhere under tools/ is seen).
+# and no Actions cache holds Bazel's downloads (CI where Bazel judges, PR 4, 2026-12-10: until then, the downloads
+# cache was keyed by every pinned tools/**/*.bzl, and the test read every tools/ package's files). Each rule is bitten on
+# a planted copy. It reads the workflows.
 py_test(
     name = "ci_policy_test",
     size = "small",
     srcs = ["ci_policy_test.py"],
-    data = ["//:workflows"] + ["//%s:all_files" % p for p in PACKAGES if p.startswith("tools/")],
+    data = ["//:workflows"],
     main = "ci_policy_test.py",
     deps = ["@pypi//pyyaml"],
 )

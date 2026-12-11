@@ -1324,8 +1324,9 @@ junit_test(
 
 # THE MONGODB END-TO-END (docs/MONGODB_PLAN_2026_10_16.md §11, 2026-10-17): a model with a ###MongoDB store and a
 # MongoDBConnection planned by the one compiler and run by the plan runner on a real MongoDB 8.0 this JVM starts from
-# the pinned server Bazel unpacked (@embedded_mongodb, //testing EmbeddedMongoDb). Manual, in //gates:heavy, until a
-# per-push lane for it is the user's call (Linux x86_64 only: the build pinned).
+# the pinned server Bazel unpacked (@embedded_mongodb, //testing EmbeddedMongoDb). Manual (by name, never under //...),
+# in the PR lane //gates:servers since 2026-12-10 (CI where Bazel judges, PR 5; in //gates:heavy until then), Linux
+# x86_64 only (the build pinned).
 junit_test(
     name = "mongodb_plan_test",
     memory_mb = 1024,
@@ -2525,7 +2526,8 @@ junit_test(
     ],
     jvm_flags = ["-Dembedded.clickhouse.root=$(rlocationpath @embedded_clickhouse//:clickhouse/CLICKHOUSE_ROOT)"],
     select = ["--select-class=com.legend.integration.ClickHouseLambdaRaiseServerTest"],
-    # manual, as every embedded-ClickHouse target is, until a per-push ClickHouse lane is the user's call
+    # manual (named, never matched by //...), as every embedded-ClickHouse target is; per push since 2026-12-10, in the
+    # PR lane //gates:servers (CI where Bazel judges, PR 5)
     tags = ["manual"],
     runtime_deps = [
         ":drivers",

@@ -888,12 +888,28 @@ public class H2 extends AnsiSqlRenderer {
     }
 
     /** DuckDB's time_bucket with its origins (1970-01-01; weeks the Monday 1969-12-29), which H2 has no function
-     *  for (the stress corpus's TF_TapeCandles, 2026-10-25): a fixed unit floors the microseconds since the origin to
-     *  the bucket's multiple (a floored modulo, so an instant before 1970 floors down too); months and years the month
-     *  index since 1970-01 -- MariaDB's and SQLite's decomposition. */
+     *  for (a trader screen's candles, 2026-10-25): a fixed unit floors the microseconds since the origin to the
+     *  bucket's multiple (a floored modulo, so an instant before 1970 floors down too); months and years the month
+     *  index since 1970-01 -- MariaDB's and SQLite's decomposition. Only an integer LITERAL quantity of at least 1 is
+     *  spelled: Pure raises for one below 1 ("Unsupported duration quantity"), as DuckDB's time_bucket does, and the
+     *  floored modulo would answer one, so a literal below 1 is refused by name (PR #212's audit, 2026-12-10), and so
+     *  is a computed quantity, which could be below 1 on some row (its re-audit, 2026-12-11). */
     private SqlWriter timeBucket(SqlWriter writer, List<SqlExpr> a) {
         com.legend.sql.DatePart unit = part(a.get(0));
         SqlExpr n = a.get(1);
+        if (!(n instanceof SqlExpr.IntLit q)) {
+            throw new DialectCapability("a time bucket of a quantity that is not an integer literal reached H2: its"
+                    + " spelling takes an integer literal quantity of at least 1 (Pure raises \"Unsupported duration"
+                    + " quantity\" below 1, which the floored modulo would answer)");
+        }
+        if (q.value() < 1) {
+            throw new DialectCapability("a time bucket of quantity " + q.value() + " reached H2: Pure's timeBucket takes a"
+                    + " quantity of at least 1 (\"Unsupported duration quantity\")");
+        }
+        if (unit == com.legend.sql.DatePart.MILLISECOND || unit == com.legend.sql.DatePart.MICROSECOND) {
+            throw new DialectCapability("a " + unit + " time bucket reached H2: Pure's timeBucket takes YEARS down to"
+                    + " SECONDS (\"Unsupported duration unit\"; PR #212's third audit, 2026-12-11)");
+        }
         SqlExpr t = a.get(2);
         Long micros = bucketMicros(unit);
         if (micros != null) {
@@ -915,7 +931,8 @@ public class H2 extends AnsiSqlRenderer {
                 .append(") + ").piece(size).append(", ").piece(size).append("), TIMESTAMP '1970-01-01 00:00:00')");
     }
 
-    /** A fixed-length unit's length in microseconds; null for a calendar one. */
+    /** A fixed-length unit's length in microseconds, from a week down to a second (Pure's units); null for a calendar
+     *  one, and for one below a second, which Pure's timeBucket refuses. */
     private static @com.legend.base.Nullable Long bucketMicros(com.legend.sql.DatePart unit) {
         return switch (unit) {
             case WEEK -> 7L * 86400000000L;
@@ -923,9 +940,7 @@ public class H2 extends AnsiSqlRenderer {
             case HOUR -> 3600000000L;
             case MINUTE -> 60000000L;
             case SECOND -> 1000000L;
-            case MILLISECOND -> 1000L;
-            case MICROSECOND -> 1L;
-            case YEAR, QUARTER, MONTH, NANOSECOND, DAY_OF_YEAR, ISO_DAY_OF_WEEK -> null;
+            case YEAR, QUARTER, MONTH, MILLISECOND, MICROSECOND, NANOSECOND, DAY_OF_YEAR, ISO_DAY_OF_WEEK -> null;
         };
     }
 
@@ -1238,9 +1253,11 @@ public class H2 extends AnsiSqlRenderer {
     }
 
     /** {@code maxBy}/{@code minBy} (SQL's ARG_MAX/ARG_MIN, which H2 has neither of: "Function ARG_MIN not found",
-     *  the stress corpus's TF_InstrumentVwap, 2026-10-25): the value at the first place of the group's values ordered
+     *  a trader screen's VWAP, 2026-10-25): the value at the first place of the group's values ordered
      *  by the key, the rows whose key or value is NULL left out, as DuckDB's arg_min leaves them -- Postgres's spelling
-     *  (which leaves out the NULL keys only). A tie on the key takes any of the tied rows' values, as ARG_MAX does. */
+     *  (which leaves out the NULL keys only). A tie on the key takes any of the tied rows' values, as ARG_MAX does. Each
+     *  IS NOT NULL's operand at the precedence {@link #isNotNullTest} gives it, so a boolean value built with AND or OR
+     *  stays one operand (PR #212's audit, 2026-12-10: `k IS NOT NULL AND a = 1 OR c = 1 IS NOT NULL` kept a NULL key). */
     private SqlWriter argExtreme(SqlWriter writer, String direction, com.legend.sql.SqlAgg.Reducer r) {
         return argExtreme(writer, direction, r, null);
     }
@@ -1255,7 +1272,7 @@ public class H2 extends AnsiSqlRenderer {
         }
         writer.append("ARRAY_GET(ARRAY_AGG(").expr(r.args().get(0), 0).append(" ORDER BY ")
                 .expr(r.args().get(1), 0).append(direction).append(") FILTER (WHERE ")
-                .expr(r.args().get(1), 0).append(" IS NOT NULL AND ").expr(r.args().get(0), 0)
+                .expr(r.args().get(1), 4).append(" IS NOT NULL AND ").expr(r.args().get(0), 4)
                 .append(" IS NOT NULL)");
         if (window != null) {
             over(writer, window);

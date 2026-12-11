@@ -1,0 +1,32 @@
+PLATFORM python=3.12.13 machine=x86_64 model=model-2401.pure
+LOAD native load_isolate_ms=5.1
+  model/elements answered: ERR
+{"kind":"internal","message":"IllegalArgumentException: Nesting depth exceeds limit of 64 at line 1 col 6425529"}
+RESULT native run=1 boundary_check_ms=821.9 boundary_elements_ms=2361.3 elements_chars=114
+  model/elements answered: ERR
+{"kind":"internal","message":"IllegalArgumentException: Nesting depth exceeds limit of 64 at line 1 col 6425529"}
+RESULT native run=2 boundary_check_ms=630.4 boundary_elements_ms=2454.6 elements_chars=114
+  model/elements answered: ERR
+{"kind":"internal","message":"IllegalArgumentException: Nesting depth exceeds limit of 64 at line 1 col 6425529"}
+RESULT native run=3 boundary_check_ms=616.7 boundary_elements_ms=2163.2 elements_chars=114
+  model/elements answered: ERR
+{"kind":"internal","message":"IllegalArgumentException: Nesting depth exceeds limit of 64 at line 1 col 6425529"}
+RESULT native run=4 boundary_check_ms=576.9 boundary_elements_ms=2553.2 elements_chars=114
+  model/elements answered: ERR
+{"kind":"internal","message":"IllegalArgumentException: Nesting depth exceeds limit of 64 at line 1 col 6425529"}
+RESULT native run=5 boundary_check_ms=503.1 boundary_elements_ms=2203.0 elements_chars=114
+  model/elements answered: ERR
+{"kind":"internal","message":"IllegalArgumentException: Nesting depth exceeds limit of 64 at line 1 col 6425529"}
+RESULT native run=6 boundary_check_ms=584.1 boundary_elements_ms=2249.8 elements_chars=114
+  model/elements answered: ERR
+{"kind":"internal","message":"IllegalArgumentException: Nesting depth exceeds limit of 64 at line 1 col 6425529"}
+RESULT native run=7 boundary_check_ms=616.4 boundary_elements_ms=2353.9 elements_chars=114
+  model/elements answered: ERR
+{"kind":"internal","message":"IllegalArgumentException: Nesting depth exceeds limit of 64 at line 1 col 6425529"}
+RESULT native run=8 boundary_check_ms=549.9 boundary_elements_ms=2100.1 elements_chars=114
+  model/elements answered: ERR
+{"kind":"internal","message":"IllegalArgumentException: Nesting depth exceeds limit of 64 at line 1 col 6425529"}
+RESULT native run=9 boundary_check_ms=569.2 boundary_elements_ms=2102.0 elements_chars=114
+  model/elements answered: ERR
+{"kind":"internal","message":"IllegalArgumentException: Nesting depth exceeds limit of 64 at line 1 col 6425529"}
+RESULT native run=10 boundary_check_ms=594.8 boundary_elements_ms=2175.4 elements_chars=114

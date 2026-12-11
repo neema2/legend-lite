@@ -2569,12 +2569,9 @@ public final class Lowerer {
     }
 
     /** The scalar-around-the-reducer shape: the ONE reducer among the
-     *  operands -- direct, inside an arithmetic run, or under the scalars,
-     *  casts and runs between it and the reduce's root (y|$y->corr()->toOne()
-     *  ->cast(@Float)->round(6): Pure's statistics are Number[0..1], round
-     *  with a scale takes Float[1]) -- lowers as the aggregate, every other
-     *  operand as a literal (no row scope), each scalar's rule and each cast's
-     *  policy applies around it in turn; null for any other shape. */
+     *  operands (direct, or inside an arithmetic run) lowers as the
+     *  aggregate, the rest as literals (no row scope), the scalar's rule
+     *  applies around it; null for any other shape. */
     private @com.legend.base.Nullable SqlExpr aroundReducer(SqlSelect base, TypedAggCol a,
             TypedNativeCall call) {
         if (Aggregates.reducerOrNull(call.callee()) != null || call.args().isEmpty()) {
@@ -2582,7 +2579,11 @@ public final class Lowerer {
         }
         List<TypedNativeCall> reducers = new ArrayList<>();
         for (TypedSpec arg : call.args()) {
-            reducersUnder(arg, reducers);
+            for (TypedSpec e : arg instanceof TypedCollection run ? run.elements() : List.of(arg)) {
+                if (e instanceof TypedNativeCall rc && Aggregates.reducerOrNull(rc.callee()) != null) {
+                    reducers.add(rc);
+                }
+            }
         }
         if (reducers.size() != 1) {
             return null;
@@ -2592,53 +2593,20 @@ public final class Lowerer {
                 new TypedLambda(a.reduce().parameters(),
                         List.of(reducer), a.reduce().info()),
                 a.order()));
-        return around(call, reducer, inner);
+        java.util.function.Function<TypedSpec, SqlExpr> operand =
+                e -> e == reducer ? inner : scalar(e, noScope());
+        List<SqlExpr> wrapped = new ArrayList<>();
+        for (TypedSpec arg : call.args()) {
+            wrapped.add(arg instanceof TypedCollection run ? listLiteral(run, operand) : operand.apply(arg));
+        }
+        return written(call, wrapped);
     }
 
-    /** The reducers in a reduce body's operand, through scalar calls, casts and
-     *  literal runs (never into a lambda: a reducer there is another scope's). */
-    private static void reducersUnder(TypedSpec e, List<TypedNativeCall> out) {
-        switch (e) {
-            case TypedNativeCall rc when Aggregates.reducerOrNull(rc.callee()) != null -> out.add(rc);
-            case TypedNativeCall nc -> nc.args().forEach(x -> reducersUnder(x, out));
-            case TypedCast c -> reducersUnder(c.source(), out);
-            case TypedCollection run -> run.elements().forEach(x -> reducersUnder(x, out));
-            default -> { }
-        }
-    }
-
-    /** {@code e} lowered with the reducer standing for {@code inner}: the operands that do not hold it are literals. */
-    private SqlExpr around(TypedSpec e, TypedNativeCall reducer, SqlExpr inner) {
-        if (e == reducer) {
-            return inner;
-        }
-        List<TypedNativeCall> held = new ArrayList<>();
-        reducersUnder(e, held);
-        if (!held.contains(reducer)) {
-            return scalar(e, noScope());
-        }
-        return switch (e) {
-            case TypedCast c -> CastPolicy.castByPolicy(around(c.source(), reducer, inner),
-                    c.source().info().type(), c.target(), c.wire());
-            case TypedCollection run -> listLiteral(run, x -> around(x, reducer, inner));
-            case TypedNativeCall nc -> {
-                List<SqlExpr> wrapped = new ArrayList<>(nc.args().size());
-                for (TypedSpec arg : nc.args()) {
-                    wrapped.add(arg instanceof TypedCollection run
-                            ? listLiteral(run, x -> around(x, reducer, inner)) : around(arg, reducer, inner));
-                }
-                yield written(nc, wrapped);
-            }
-            default -> throw new IllegalStateException("a reducer under " + e.getClass().getSimpleName()
-                    + " in an aggregate's reduce has no lowering");
-        };
-    }
-
-
-    /** A reduce body of SEVERAL REDUCERS under a condition: each reducer of the reduce's collection lowers as the
-     *  aggregate it is (one reducer's agg column, {@link #aggValue}), the condition, its arms and the arithmetic around
-     *  them by the scalar's rule -- one CASE, which {@link Windows#windowize} windows reducer by reducer. A read of the
-     *  collection other than a reducer's is the scalar rule's error (no row scope). */
+    /** A reduce body of SEVERAL REDUCERS under a condition, or one reducer under a cast: each reducer of the reduce's
+     *  collection lowers as the aggregate it is (one reducer's agg column, {@link #aggValue}), the condition, its arms,
+     *  the casts and the arithmetic around them by the scalar's rule -- one CASE, which {@link Windows#windowize}
+     *  windows reducer by reducer. A read of the collection other than a reducer's is the scalar rule's error (no row
+     *  scope). */
     private SqlExpr overReducers(SqlSelect base, TypedAggCol a, TypedSpec e) {
         return switch (e) {
             case TypedNativeCall c when Aggregates.reducerOrNull(c.callee()) != null -> aggValue(base,
@@ -2659,8 +2627,22 @@ public final class Lowerer {
                 }
                 yield written(c, args);
             }
+            // a cast over a reducer's value, as a rounded statistic writes it (corr and the covariances are
+            // Number[0..1], and round with a scale takes Float[1]: $y->corr()->toOne()->cast(@Float)->round(6)), its
+            // policy applied around what it casts -- the scalar channel's cast; without this arm the cast fell to the
+            // scalar rule, which has no row scope for the reducer under it (2026-12-10, a general fix the Deephaven
+            // line's trader screens found). Only a cast over the reduce's collection: one that reads no row keeps the
+            // scalar rule below, with its whole dispatch (a variant's get, a string's +), which this walk has not
+            // (2026-12-11, the PR's re-audit)
+            case TypedCast c when readsTheCollection(a, c.source()) -> cast(c, overReducers(base, a, c.source()));
             default -> scalar(e, noScope());
         };
+    }
+
+    /** Whether {@code e} reads the reduce's collection: one of {@code a}'s reduce parameters. */
+    private static boolean readsTheCollection(TypedAggCol a, TypedSpec e) {
+        return a.reduce().parameters().stream()
+                .anyMatch(p -> com.legend.compiler.spec.typed.VarUse.reads(e, p));
     }
 
     /** The list literal a collection lowers to — ONE construction site;

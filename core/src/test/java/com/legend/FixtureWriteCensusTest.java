@@ -95,11 +95,14 @@ class FixtureWriteCensusTest {
      *  3a217086a (#81) into the separation stream, measured by the census's run on the merged tree): both sides' moves
      *  together. 948/950 -> 951 (2026-11-15, merged main cf865632c (#101) into claude/total-wall-e, measured by the
      *  census's run on the merged tree): E's 948 and C4's three (950 - 947), joined.
-     *  951 -> 960 (2026-12-10, main 8348b1f9 merged into the Deephaven branch, measured by the census's run on the
-     *  merged tree): main's 951 and the branch's nine, written before this census -- a session's own table of prints the
-     *  EMA and the shared subtrees read (EmaTest 4, DuckDbSharedSubtreesTest 2), H2's argMax and time buckets
-     *  (H2ArgExtremeAndTimeBucketTest 2) and the ingest plans' test, whose one write is the host's part: the batch it
-     *  holds, made the relation the land plan attaches (DuckDbIngestPlansTest 1). */
+     *  951 -> 953 (2026-12-10, H2 writes time buckets and maxBy/minBy in its own form, PR #212; the user, 2026-12-10:
+     *  "if they fix bugs or make things better we should just do them"): H2ArgExtremeAndTimeBucketTest's two, a bare H2
+     *  session's own table of prices (CREATE, INSERT), the H2 dialect's SQL run on H2 itself.
+     *  953 -> 960 (2026-12-11, main 0f0a4a12 merged into the Deephaven branch, PR #204, measured by the census's run on
+     *  the merged tree): main's 953 and the branch's seven, written before this census -- a session's own table of
+     *  prints the EMA and the shared subtrees read (EmaTest 4, DuckDbSharedSubtreesTest 2) and the ingest plans' test,
+     *  whose one write is the host's part: the batch it holds, made the relation the land plan attaches
+     *  (DuckDbIngestPlansTest 1). (The branch's own H2ArgExtremeAndTimeBucketTest gave way to main's, PR #212.) */
     private static final int CEILING = 960;
 
     /** Each file's literal write sends (2026-11-11, B2c: the baseline as measured). */
@@ -213,6 +216,8 @@ class FixtureWriteCensusTest {
             // through the product door needs a user's own table holding a zoned value, as a catalog source finds it:
             // one CREATE TABLE AS; aReadOnlySourcesZonedColumnAnswersItsUtcInstant; the ceiling's note)
             Map.entry("core/src/test/java/com/legend/sql/dialect/CatalogModelTest.java", 3),
+            // 2026-12-10, PR #212: H2's maxBy/minBy and time buckets run on a bare H2 session (the ceiling's note)
+            Map.entry("core/src/test/java/com/legend/sql/dialect/H2ArgExtremeAndTimeBucketTest.java", 2),
             Map.entry("core/src/test/java/com/legend/sql/dialect/H2FirstInGroupTest.java", 2),
             // 2026-11-12, the third re-audit's MUST-FIX 2(c): H2's keywords as columns on a bare session (the ceiling's
             // note)
@@ -222,7 +227,6 @@ class FixtureWriteCensusTest {
             // 2026-11-14 (main's #77-#98 merged into the Deephaven branch; the ceiling's note): the branch's own
             Map.entry("core/src/test/java/com/legend/sql/dialect/EmaTest.java", 4),
             Map.entry("core/src/test/java/com/legend/sql/dialect/DuckDbSharedSubtreesTest.java", 2),
-            Map.entry("core/src/test/java/com/legend/sql/dialect/H2ArgExtremeAndTimeBucketTest.java", 2),
             Map.entry("core/src/test/java/com/legend/planner/DuckDbIngestPlansTest.java", 1),
             Map.entry("core/src/test/java/com/legend/sql/dialect/SqlWriterTest.java", 2),
             Map.entry("core/src/test/java/com/legend/sql/dialect/TempTableAsTest.java", 2),

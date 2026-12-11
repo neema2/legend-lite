@@ -2489,7 +2489,7 @@ Database types planned with it: Deephaven.
 | `MOD` | emulated | `(((… % …) + …) % …)` |  | 0 |
 | `REM` | spelled | `an operator (%)` |  | 0 |
 | `NEGATE` | emulated | `(-…)` |  | 0 |
-| `ABS` | emulated | `function: abs` |  | 0 |
+| `ABS` | emulated | `by its operands: composed / …abs` |  | 0 |
 | `IS_NULL` | emulated | `booleanValue` |  | 0 |
 | `IS_NOT_NULL` | emulated | `booleanValue` |  | 0 |
 | `IN` | emulated | `booleanValue` |  | 0 |
@@ -2536,10 +2536,10 @@ Database types planned with it: Deephaven.
 | `TANH` | refused | `function reached Deephaven: no shape yet` |  | 0 |
 | `ACOS_IN_DOMAIN` | emulated | `function: acos` |  | 0 |
 | `ASIN_IN_DOMAIN` | emulated | `function: asin` |  | 0 |
-| `CEILING` | emulated | `function: ceil` |  | 0 |
-| `FLOOR` | emulated | `function: floor` |  | 0 |
+| `CEILING` | emulated | `whole: ceil` |  | 0 |
+| `FLOOR` | emulated | `whole: floor` |  | 0 |
 | `ROUND` | emulated | `round` |  | 0 |
-| `SIGN` | emulated | `function: signum` |  | 0 |
+| `SIGN` | emulated | `by its operands: composed / …signum` |  | 0 |
 | `XOR` | refused | `function reached Deephaven: no shape yet` |  | 0 |
 | `BIT_AND` | refused | `function reached Deephaven: no shape yet` |  | 0 |
 | `BIT_OR` | refused | `function reached Deephaven: no shape yet` |  | 0 |

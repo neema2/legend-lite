@@ -12,11 +12,13 @@ import java.sql.Statement;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Pure's {@code maxBy}/{@code minBy} over a group (SQL's ARG_MAX/ARG_MIN) and {@code timeBucket} on the product's H2
- * (2.1.214), which has none of the three: a candle's open and close and its bucket failed on H2 with "Function ARG_MIN
- * not found" and a refusal (the stress corpus's TF_InstrumentVwap and TF_TapeCandles, 2026-10-25). H2 spells the
+ * (2.5.252), which has none of the three: a candle's open and close and its bucket failed on H2 with "Function ARG_MIN
+ * not found" and a refusal (a trader screen's VWAP and candles, 2026-10-25). H2 spells the
  * first as the group's values ordered by the key, NULL keys left out, at the first place; the second as the
  * microseconds since the origin floored to the bucket's multiple.
  */
@@ -68,5 +70,54 @@ class H2ArgExtremeAndTimeBucketTest {
                         "2024-06-04T00:00:00.000000000", "2024-06-04T00:00:00.000000000"),
                 run("|#>{local::DB.t}#->extend(~b: x|$x.tm->timeBucket(5, DurationUnit.MINUTES))->select(~[b])"
                         + "->sort([~b->ascending()])"));
+    }
+
+    @Test
+    void aBooleanValueBuiltWithOrOrAndIsOneOperand() throws Exception {
+        // the NULL-keyed row's value is true under both (px 99 > 50, its sym 'A'), and a NULL key decides nothing: had
+        // the value's OR not been bracketed inside IS NOT NULL, that row would be kept and sort first; had the AND's
+        // not been, every row whose value is false would be dropped (A|null|null) (PR #212's audit, 2026-12-10);
+        // B's NULL px makes the OR's value NULL (left out) and the AND's false (kept)
+        assertEquals(List.of("A|false|false", "B|false|false"), run("|#>{local::DB.t}#->groupBy(~[sym], ~["
+                + "o: x|meta::pure::functions::math::mathUtility::rowMapper(($x.px > 50.0) || ($x.sym == 'Z'), $x.seq) : y|$y->minBy(),"
+                + " c: x|meta::pure::functions::math::mathUtility::rowMapper(($x.px > 50.0) || ($x.sym == 'Z'), $x.seq) : y|$y->maxBy()])"
+                + "->sort([~sym->ascending()])"));
+        assertEquals(List.of("A|false|false", "B|false|false"), run("|#>{local::DB.t}#->groupBy(~[sym], ~["
+                + "o: x|meta::pure::functions::math::mathUtility::rowMapper(($x.px > 50.0) && ($x.sym == 'A'), $x.seq) : y|$y->minBy(),"
+                + " c: x|meta::pure::functions::math::mathUtility::rowMapper(($x.px > 50.0) && ($x.sym == 'A'), $x.seq) : y|$y->maxBy()])"
+                + "->sort([~sym->ascending()])"));
+    }
+
+    @Test
+    void aQuantityBelowOneIsRefusedByName() {
+        // Pure raises "Unsupported duration quantity"; the floored modulo would answer a bucket
+        for (int q : new int[] {0, -5}) {
+            var e = assertThrows(Exception.class, () -> run("|#>{local::DB.t}#->extend(~b: x|$x.tm->timeBucket(" + q
+                    + ", DurationUnit.MINUTES))->select(~[b])"));
+            assertTrue(String.valueOf(e.getMessage()).contains("quantity"), String.valueOf(e.getMessage()));
+        }
+    }
+
+    @Test
+    void aComputedQuantityIsRefusedByName() {
+        // a quantity the database computes could be below 1 on some row, where Pure raises and the floored modulo
+        // would answer (0 - 5 gave 09:05:00 for 09:04:59; a per-row seq - 10 gave 09:09:00 for 09:00:01: PR #212's
+        // re-audit, 2026-12-11): H2's spelling takes an integer literal only
+        for (String q : new String[] {"0 - 5", "$x.seq->toOne() - 10", "$x.seq->toOne() + 1"}) {
+            var e = assertThrows(Exception.class, () -> run("|#>{local::DB.t}#->extend(~b: x|$x.tm->timeBucket(" + q
+                    + ", DurationUnit.MINUTES))->select(~[b])"));
+            assertTrue(String.valueOf(e.getMessage()).contains("not an integer literal"), String.valueOf(e.getMessage()));
+        }
+    }
+
+    @Test
+    void aUnitBelowASecondIsRefusedByName() {
+        // Pure's timeBucket takes YEARS down to SECONDS and raises "Unsupported duration unit" below; the floored
+        // modulo would answer one (PR #212's third audit, 2026-12-11: 09:04:59.123 answered 09:04:59 for 5 ms)
+        for (String unit : new String[] {"MILLISECONDS", "MICROSECONDS"}) {
+            var e = assertThrows(Exception.class, () -> run("|#>{local::DB.t}#->extend(~b: x|$x.tm->timeBucket(5,"
+                    + " DurationUnit." + unit + "))->select(~[b])"));
+            assertTrue(String.valueOf(e.getMessage()).contains("Unsupported duration unit"), String.valueOf(e.getMessage()));
+        }
     }
 }

@@ -163,21 +163,36 @@ What has changed in the mechanics this ruling describes (the plan "CI where Baze
   red tag right now is transition tag on nightly only until we fix all the heavy jobs": a PR never adds one, the user
   does by a direct push to `main`. No special guard holds it (the user, 2026-12-10: "Don't we just want some very
   generic rule that PR doesn't have skipped tests?"): the lane guard and `//tools/ci:heavy_groups_test` (every heavy
-  test in one group) make any such edit plain, and when the heavy failures are fixed, a PR skips no test. The suites
-  stay, normally empty, as the nightly's quarantine (the user, 2026-12-10: "I don't think it's a bad idea to have a
-  mechanism to quarantine failed jobs in nightly regardless").
+  test in one group) make any such edit plain, and once the heavy failures are fixed, every test outside those groups
+  is in a lane a PR runs (below). The suites stay, normally empty, as the nightly's quarantine (the user, 2026-12-10:
+  "I don't think it's a bad idea to have a mechanism to quarantine failed jobs in nightly regardless").
 - **The nightly retries a failing test once**, as PRs do (`--flaky_test_attempts=2`), and the night's report lists
   every flaky test with how many of the last 10 nights it flaked. The user, 2026-12-10: "Can do retry but Just always
   report on flaky tests".
+- **The heavy correctness tests run on every PR** (the plan's PR 5; the user, 2026-12-10: "For 5, I think all heavy
+  tests pass now?"): the server databases' PCT and #TS tests, PCT's other lanes and channels, and the corpora and
+  oracles are the lanes `servers`, `pct_more` and `corpora` of `//gates:lanes`, packed into every PR's shards, and
+  into Linux x86's night: the other platforms' nights run `//gates:lanes_every_platform`, every lane but those three
+  and `browser` (the browser harnesses and the workflows' linter), for now (the user, 2026-12-11: "Yes keep heavy to
+  Linux for now"; a suite says what each platform's CI runs, a test's `target_compatible_with` only where it cannot
+  run: `tools/ci/platform_suites.bzl`). `run-heavy` now adds only the night's measurements and scale tests
+  (`//gates:nightly_extra`: the seam benchmarks, DataCube's measures and tour, the #TS scale measures). Every test is
+  in a lane, which every PR runs, but the by-hand ones (`//gates:heavy_dispatch`), the night's measurements and scale
+  tests, the cloud databases and the known reds, each in its group of `//gates:heavy` (the lane guard and
+  `//tools/ci:heavy_groups_test`); Bazel would still skip a lane test incompatible with Linux x86-64, as it skipped
+  `//tools/guards:classpath_test` everywhere until it ran again (2026-12-11).
 
 ## Amended (2026-12-10): the merge flow
 
 `merge-flow-2026-12-10.md` (the user, 2026-12-10: "mostly take me out of the merge flow"). "A change lands through a
-pull request, merged on the user's word" and "Marking it ready for review, and merging, stay the user's word" become
-an agent's for its own PR, once `gates green` holds through the merge queue, an independent audit at the PR's tier
-passed for the exact commit, its design is signed off or confirmed unneeded, and no escalation is open (its section 3);
-someone else's PR lands on the user's approving review. "The owner merges it by bypass", for a documentation-only PR,
-becomes the interim rule of its section 6, until `gates green` reports on every PR. Revert on red becomes: roll forward
-if the fix is simple, else a revert PR (section 5). The audit's effort follows the PR's tier, in place of "high effort;
-xhigh before a landing" (section 4). Step 6's "every test whose answer moves" is defined, and goes to the user
-unmerged (section 2).
+pull request, merged on the user's word" and "Marking it ready for review, and merging, stay the user's word" become an
+agent's for its own PR, once `gates green` holds through the merge queue, an independent audit at the PR's tier passed
+for the exact commit, its design is signed off or confirmed unneeded, and no escalation is open (its section 3); someone
+else's PR lands on the user's approving review. "The owner merges it by bypass", for a documentation-only PR, becomes
+the interim rule of its section 6, until `gates green` reports on every PR. Revert on red becomes: roll forward if the
+fix is simple, else a revert PR (section 5). The audit's effort follows the PR's tier, in place of "high effort; xhigh
+before a landing" (section 4). Step 6's "every test whose answer moves" is defined, and goes to the user unmerged
+(section 2).
+
+*Amended 2026-12-11:* the merge flow's amendment of that day lets the audit pass for an earlier commit and carry to the
+one that merges, across Markdown outside the rules and clean merges of `main` (its "an audit carries forward").

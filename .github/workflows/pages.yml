@@ -10,8 +10,9 @@
 # by the repository's owner, 2026-10-15). The nightly publishes nothing (the simple nightly, 2026-12-09: a night's
 # title was forgeable by a fork's PR, the landing audit of PR #174).
 #
-# The build is the product job's (gates-run.yml): the same flags (tools/ci/lane-flags.sh), downloads cache and remote
-# cache, so //site:dist is mostly fetched from what that job already built rather than built again. Pages serves the
+# The build is the product job's (gates-run.yml): the same flags (tools/ci/lane-flags.sh) and remote cache, so
+# //site:dist is mostly fetched from what that job already built rather than built again, and the same remote downloader
+# (no Actions cache of the downloads since CI where Bazel judges, PR 4, 2026-12-10). Pages serves the
 # site under the repository's name (/legend-lite/), which //site:verify_test serves it under too.
 name: pages
 on:
@@ -49,22 +50,11 @@ jobs:
           # the commit the gates passed, not main's head when this starts: a push to this repository's main (above)
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           persist-credentials: false
-      # the pins' hash, the same list as gates-run.yml's (//tools/guards:ci_policy_test holds every workflow's)
-      - name: the pins' hash
-        id: pins
-        run: |
-          echo "key=bazel-repo-linux=${{ hashFiles('MODULE.bazel', 'MODULE.bazel.lock', 'maven_*_install.json', '.bazelversion', '**/pnpm-lock.yaml', 'tools/python/requirements_lock.txt', 'tools/deps/jars*.bzl', 'tools/browser/extensions.bzl', 'tools/clickhouse/*.bzl', 'tools/deephaven/*.bzl', 'tools/mariadb/*.bzl', 'tools/mongodb/*.bzl', 'tools/mysql/*.bzl', 'tools/postgres/*.bzl', 'tools/trino/*.bzl') }}" >> "$GITHUB_OUTPUT"
-      # the downloads the product job saved (gates-run.yml says what is in it and why); restored, never saved here
-      - name: Bazel downloads, keyed by the pins
-        uses: actions/cache/restore@v4
-        with:
-          path: ~/.cache/bazel-repo/content_addressable
-          key: ${{ steps.pins.outputs.key }}
-          restore-keys: |
-            bazel-repo-linux=
       # (libxml2 for LLVM's prebuilt ld.lld, D7, went 2026-12-07: the slim LLVM is static, MODULE.bazel)
-      # the remote cache, read: this job writes nothing to it (no --remote_upload_local_results, which only the gates'
-      # jobs turn on: gates-run.yml); its build's events still go to BuildBuddy, as every build's under --config=remote
+      # the remote cache, read: this job uploads no action's result to it (no --remote_upload_local_results, which only
+      # the gates' jobs turn on: gates-run.yml); its build's events still go to BuildBuddy, as every build's under
+      # --config=remote. Its downloads through BuildBuddy's remote downloader, as the gates' jobs fetch theirs
+      # (gates-run.yml says why), which keeps each file it fetches by its sha256
       - name: the remote cache (BuildBuddy)
         env:
           BUILDBUDDY_API_KEY: ${{ secrets.BUILDBUDDY_API_KEY }}
@@ -73,6 +63,7 @@ jobs:
           if [ -n "$BUILDBUDDY_API_KEY" ]; then
             printf 'common --config=remote\ncommon --remote_header=x-buildbuddy-api-key=%s\ncommon --bes_header=x-buildbuddy-api-key=%s\n' \
               "$BUILDBUDDY_API_KEY" "$BUILDBUDDY_API_KEY" >> "$HOME/.bazelrc"
+            printf 'common --experimental_remote_downloader=grpcs://remote.buildbuddy.io\ncommon --experimental_remote_downloader_local_fallback\n' >> "$HOME/.bazelrc"
             echo "the remote cache is on (BuildBuddy)"
           else
             echo "::warning ::no BUILDBUDDY_API_KEY secret: building without the remote cache"

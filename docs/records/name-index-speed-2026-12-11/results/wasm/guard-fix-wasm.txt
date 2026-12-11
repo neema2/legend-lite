@@ -1,0 +1,9 @@
+# model-2401.pure's model/check on //wasm:planner (TeaVM 0.15.0 ADVANCED, as built), 8 runs a process (run 1 cold, the
+# median of runs 2-8 warm), three rounds alternated, Node 22.23.5 --experimental-wasm-exnref, scripts/check-bench.mjs.
+# pre-fix = PR #218 at 8365e487 (the index in arrays, a java.util.Set); 8c70d968 = the index immutable (the guard fix).
+pre-fix  load=267 cold=1743 warm_median=998 warm_min=920 all=1743,1020,1067,920,998,1052,927,927
+8c70d968 load=286 cold=1654 warm_median=1006 warm_min=909 all=1654,992,1003,1030,1095,1037,909,1006
+pre-fix  load=260 cold=1604 warm_median=931 warm_min=887 all=1604,937,950,887,896,931,919,939
+8c70d968 load=258 cold=1566 warm_median=957 warm_min=895 all=1566,991,1015,925,957,990,895,947
+pre-fix  load=272 cold=1629 warm_median=930 warm_min=901 all=1629,996,957,933,924,930,918,901
+8c70d968 load=260 cold=1612 warm_median=967 warm_min=916 all=1612,950,1043,945,984,1026,916,967

@@ -1,0 +1,12 @@
+MODEL model-2401-nodeep.pure 995748 chars
+lite: 5138 function names, 0 errors, model/check 13 chars, String
+RESULT lite run=1 parse_ms=510.1 elements_AtoF_ms=1110.9 compile_all_ms=879.4 model_check_ms=517.8 model_elements_ms=848.5 boundary_check_ms=423.0 boundary_elements_ms=867.2 errors=0 elements_ok=true
+RESULT lite run=2 parse_ms=112.1 elements_AtoF_ms=187.3 compile_all_ms=349.2 model_check_ms=272.7 model_elements_ms=528.8 boundary_check_ms=281.2 boundary_elements_ms=539.9 errors=0 elements_ok=true
+RESULT lite run=3 parse_ms=85.1 elements_AtoF_ms=108.8 compile_all_ms=258.4 model_check_ms=223.0 model_elements_ms=564.7 boundary_check_ms=339.4 boundary_elements_ms=624.6 errors=0 elements_ok=true
+RESULT lite run=4 parse_ms=77.7 elements_AtoF_ms=114.4 compile_all_ms=249.4 model_check_ms=231.7 model_elements_ms=436.7 boundary_check_ms=248.6 boundary_elements_ms=571.3 errors=0 elements_ok=true
+RESULT lite run=5 parse_ms=78.5 elements_AtoF_ms=105.3 compile_all_ms=207.5 model_check_ms=195.6 model_elements_ms=451.9 boundary_check_ms=208.1 boundary_elements_ms=461.3 errors=0 elements_ok=true
+RESULT lite run=6 parse_ms=80.0 elements_AtoF_ms=118.2 compile_all_ms=195.7 model_check_ms=206.8 model_elements_ms=440.4 boundary_check_ms=191.0 boundary_elements_ms=589.5 errors=0 elements_ok=true
+RESULT lite run=7 parse_ms=78.4 elements_AtoF_ms=102.7 compile_all_ms=192.0 model_check_ms=192.5 model_elements_ms=477.0 boundary_check_ms=190.2 boundary_elements_ms=444.0 errors=0 elements_ok=true
+RESULT lite run=8 parse_ms=74.0 elements_AtoF_ms=98.8 compile_all_ms=181.1 model_check_ms=195.7 model_elements_ms=434.5 boundary_check_ms=188.8 boundary_elements_ms=552.2 errors=0 elements_ok=true
+RESULT lite run=9 parse_ms=76.2 elements_AtoF_ms=102.6 compile_all_ms=191.7 model_check_ms=191.8 model_elements_ms=481.7 boundary_check_ms=198.3 boundary_elements_ms=478.9 errors=0 elements_ok=true
+RESULT lite run=10 parse_ms=76.9 elements_AtoF_ms=113.5 compile_all_ms=229.2 model_check_ms=242.0 model_elements_ms=485.7 boundary_check_ms=215.5 boundary_elements_ms=479.9 errors=0 elements_ok=true

@@ -1,16 +1,27 @@
 # THE LANES (the build rebuild's first landing, docs/build-inventory/program/PHASE_8.md §8; before it, Bazel workplan
-# P0-14 and P5-01): every CI lane is a suite here, run as `bazel test //gates:<lane>` on every platform
-# (.github/workflows/gates-run.yml), and the same suites are what a session runs before it pushes to main
-# (`bazel test //gates:local`). A lane's members are listed here and nowhere else. `lanes` is every lane; CI's product
-# job holds that every test in the repository is in some lane or in `heavy` (`bazel query 'tests(//...) except
-# tests(//gates:lanes) except tests(//gates:heavy)'` is empty: a query's //... includes manual targets). A test that
-# cannot run on a platform, or runs on one alone, says so itself (target_compatible_with), and Bazel skips it
-# elsewhere, in a suite or named in a shard: the browser harnesses and the workflows' guard run on Linux x86-64 alone
-# (//tools/platforms:defs.bzl's LINUX_X86_64_ONLY; CI where Bazel judges, PR 3, 2026-12-10, replacing CI's tag
-# `ci-linux-only`). The heavy, manual tests are `heavy`, for a
-# scheduled run, never per push. No PRs: a landing is an audit,
-# the local gate, one full CI run on its branch, and a push of that commit to main
-# (docs/build-inventory/program/START_HERE.md §4).
+# P0-14 and P5-01): every CI lane is a suite here, run as `bazel test //gates:<lane>` (.github/workflows/gates-run.yml),
+# and the same suites are what a session runs before it pushes to main (`bazel test //gates:local`). A lane's members
+# are listed here and nowhere else. `lanes` is every lane, which Linux x86-64 runs, a PR's CI and its night; macOS,
+# Windows and Linux arm64 run `lanes_every_platform`, every lane but `servers`, `pct_more`, `corpora` and `browser` (CI
+# where Bazel judges, PR 5, 2026-12-11: what each CI platform runs is a suite of lanes, below;
+# tools/ci/platform_suites.bzl maps each platform to its suite). CI's product job holds that every test in the
+# repository is in some lane or in `heavy` (`bazel query 'tests(//...) except tests(//gates:lanes) except
+# tests(//gates:heavy)'` is empty: a query's //... includes manual targets). `heavy` holds what a PR does not run by
+# default (51 tests by `bazel query`, 2026-12-11): the tests run by hand, the night's measurements and scale tests (the
+# label run-heavy), the cloud databases (run-cloud) and the nightly's known reds, each in one of its groups below
+# (//tools/ci:heavy_groups_test). Every other test is in a lane, which every PR runs on Linux x86-64, the heavy
+# correctness tests too (CI where Bazel judges, PR 5, 2026-12-10; the user: "Don't we just want some very generic rule
+# that PR doesn't have skipped tests?"). Bazel would still skip a lane test incompatible with Linux x86-64, as it
+# skipped //tools/guards:classpath_test, incompatible through a dependency, on every platform from 2026-10-12 to
+# 2026-12-11 (docs/records/ci-bazel-judges-2026-12-10/PLAN.md section 6.6; the independent audit of #211, M3); it runs
+# on Linux x86-64 again since 2026-12-11 (classpath_test runs again: python/BUILD.bazel's DuckDB extensions, and
+# release.MODULE.bazel's MongoDB exclusion). A test that cannot run on a platform says so itself
+# (target_compatible_with: a fact, never where CI chooses to run it), and Bazel skips it there, in a suite or named in a
+# shard, on a desk as in CI: the embedded MariaDB, MySQL, ClickHouse and MongoDB on Linux x86-64 alone (their builds),
+# Trino's PCT on Linux and macOS alone (LINUX_AND_MACOS, 2026-12-11: Trino starts on no other OS), the Python lock's
+# re-resolution on Linux alone (LINUX_ONLY, 2026-12-11: its check compares the lock's text, written on Linux), the
+# browser harnesses where the pinned Chromium is. A landing is AGENTS.md's "Landing a change" (the merge flow,
+# docs/decisions/merge-flow-2026-12-10.md).
 load("//tools/guards:defs.bzl", "guards_package")
 
 # the gate's own list, read by core's TaggedClassesHaveATargetTest: every census and guardrail class runs in a target
@@ -141,8 +152,9 @@ test_suite(
 # the checks: every committed generated file's diff test, the model projects (each compiled alone with its declared
 # closure, the graph, the contract: P3-23), the dependency guards, the source guards, the pins and lock files, the
 # corpus ratchets (P2-04), PCT's discipline guard (seconds, and it turned main red once when only CI ran it,
-# 2026-10-05; it is also inside //pct:pct_duckdb's own suite, so the pct_duckdb lane runs it too), the workflows'
-# linter
+# 2026-10-05; it is also inside //pct:pct_duckdb's own suite, so the pct_duckdb lane runs it too). The workflows'
+# linter, a check too, is in `browser` since 2026-12-11 (CI where Bazel judges, PR 5: the lane CI runs on Linux x86-64
+# alone)
 test_suite(
     name = "checks",
     tests = [
@@ -236,7 +248,9 @@ test_suite(
         # the #TS{...}# island's gs-quant oracle (tools/gs-quant-oracle/README.md): built here, run by hand (snap.sh installs
         # the pin, tools/gs-quant-oracle/pins.env)
         "//tools/gs-quant-oracle:tools_build_test",
-        # the CI policy read from the workflows: the fail-closed check, the schedules, the cache key (CI clean sheet, step 0)
+        # the CI policy read from the workflows: the fail-closed check, the schedules, no Actions cache of Bazel's
+        # downloads, the nightly's logic in tested scripts, only this repository's own runs trusted (CI clean sheet,
+        # step 0)
         "//tools/guards:ci_policy_test",
         "//tools/guards:ci_scripts_test",
         "//tools/guards:classpath_test",
@@ -253,7 +267,6 @@ test_suite(
         "//tools/guards:planned_sql_test",
         # the shrink-only reader and rule on planted pins (the GUARD stream's C.13-CI, 2026-11-17)
         "//tools/guards:shrink_only_test",
-        "//tools/guards:workflows_test",
         # the #IQ{}# island's oracle (tools/iq-oracle/README.md): built here, run by hand where SQL Anywhere is installed
         "//tools/iq-oracle:tools_build_test",
         "//tools/java_run:pins_test",
@@ -348,6 +361,11 @@ test_suite(
     tests = [
         "//parser-equivalence:parser_parity",
         "//parser-equivalence:round_trip_proof",
+        # the compile-all benchmark's runners compile (tools/compile-bench/README.md, 2026-12-11): legend-pure's jars,
+        # which this lane fetches anyway; the WebAssembly planner, the `product` build's piece, which the test's late
+        # shard waits for; and the engine runner's jars (@maven_runner), which the lane did not reach before; nothing
+        # runs
+        "//tools/compile-bench:tools_build_test",
         "//wasm:round_trip_test",
     ],
 )
@@ -428,21 +446,23 @@ test_suite(
     ],
 )
 
-# DataCube: its unit tests (the live-vs-snap test against the native warehouse among them), the app in Chromium, every
-# browser harness as a test (//datacube:browser: the smoke harness on every platform; features, page, layout, charts,
-# cubes, real data, remote, upload, wasm-browser and stress on Linux x86-64 alone, by their target_compatible_with), and
-# the planner compiled to WebAssembly, which the tab runs (its TeaVM
-# build keeps it out of `core`)
+# DataCube: its unit tests (the live-vs-snap test against the native warehouse among them), the app in Chromium, the
+# page's browser guard and the smoke harness (the rest of //datacube:browser, its other browser harnesses, are the
+# `browser` lane's since 2026-12-11), and the planner compiled to WebAssembly, which the tab runs (its TeaVM build keeps
+# it out of `core`)
 test_suite(
     name = "datacube",
     tests = [
-        "//datacube:browser",
+        # the page's own guard in Chromium
+        "//datacube:browser_guard_test",
         # the app package's entries (L1d): the app folder's four things and nothing of Bazel's
         "//datacube:package_test",
         "//datacube:tests",
         # the hand tools of these two packages compile (their closures: the site, the planner this lane builds)
         "//datacube:tools_build_test",
         "//datacube:verify_app_test",
+        # the smoke harness, sharded by sample (Bazel workplan P1-14, the pilot)
+        "//datacube:verify_smoke_test",
         # TeaVM's class library against the JDK's, held to its ledger of known differences (seconds)
         "//wasm:conformance_test",
         "//wasm:differential_test",
@@ -456,8 +476,8 @@ test_suite(
 )
 
 # the UI apps: Studio and Query, the saved-query store they share (against the page's own store, legend-lite's
-# server, and the share link), and their browser harnesses as tests (on Linux x86-64 alone): Studio's whole
-# loop, Query end to end against a legend-lite server and a warehouse it starts, the one-origin site
+# server, and the share link). Their browser harnesses as tests, and Query's hand tools' build, are the `browser`
+# lane's since 2026-12-11
 test_suite(
     name = "ui",
     tests = [
@@ -467,12 +487,53 @@ test_suite(
         "//query-store:share_test",
         "//query-store:wasm_test",
         "//query:tests",
-        # Query's hand tools compile (on Linux x86-64 alone, like the test: the closure holds the native image)
+        "//studio:tests",
+    ],
+)
+
+# THE BROWSER HARNESSES (CI where Bazel judges, PR 5, 2026-12-11): the browser harnesses as tests that CI ran on Linux
+# x86-64 alone (the other browser tests -- DataCube's smoke harness, its browser guard, the app's test, the notebooks'
+# -- run on every platform, in their own lanes), Query's hand tools' build, and the workflows' linter: tests whose
+# answer is the same on every platform, which CI runs on Linux x86-64 alone, the lane being in `lanes` and not in
+# `lanes_every_platform` (below). Each runs on any desk its own target_compatible_with allows (the pinned Chromium's
+# platforms; the warehouse's native image's, for Query's; actionlint's and shellcheck's), as before CI where Bazel
+# judges' PR 3. In `datacube`, `ui` and `checks` until then; Linux x86-64 alone in CI by the tag `ci-linux-only` from
+# the build rebuild's L1b (2026-10-07: "the same on every platform, and live-vs-snap already checks x86_64 against the
+# arm64 desks"; for the workflows' linter, the nightly redesign of 2026-12-08: shellcheck past `small`'s 60 s on
+# Windows), then by a constraint on each test (PR 3, 2026-12-10, LINUX_X86_64_ONLY), and since 2026-12-11 by this lane
+# (the user: "We shouldn't just group these tests as a grouping or something?"). Shown to run on macOS and Windows by
+# the dispatch 37661408648 (2026-10-07, the eleven harnesses of then: all green) and on Linux arm64 by the nights until
+# PR 3. Manual, as the other lanes CI runs on Linux x86-64 alone
+test_suite(
+    name = "browser",
+    tags = ["manual"],
+    tests = [
+        # DataCube's harnesses (//datacube:browser's, its smoke harness and browser guard aside): stress, charts, the
+        # class and join builders, cubes, features by section, the flow builder, layout (alone: a wall-clock budget),
+        # the page, real data and remote, upload, the planner in the browser
+        "//datacube:run_stress_test",
+        "//datacube:verify_charts_test",
+        "//datacube:verify_class_test",
+        "//datacube:verify_cubes_test",
+        "//datacube:verify_features_test",
+        "//datacube:verify_flow_test",
+        "//datacube:verify_join_test",
+        "//datacube:verify_layout_test",
+        "//datacube:verify_page_test",
+        "//datacube:verify_remote_test",
+        "//datacube:verify_upload_test",
+        "//datacube:verify_wasm_browser_test",
+        # Query's hand tools compile (their closure holds the native image), and Query end to end against a legend-lite
+        # server and a warehouse it starts
         "//query:tools_build_test",
         "//query:verify_test",
+        # the one-origin site: saved in Query, opened in DataCube
         "//site:verify_test",
-        "//studio:tests",
+        # Studio's whole loop
         "//studio:verify_test",
+        # the workflows' linter (actionlint, with shellcheck over the embedded shell): the workflows' text is the same
+        # on every platform
+        "//tools/guards:workflows_test",
     ],
 )
 
@@ -504,10 +565,148 @@ test_suite(
     tests = ["//pct:edge_net"],
 )
 
+# THE HEAVY CORRECTNESS LANES (CI where Bazel judges, PR 5, 2026-12-10: docs/records/ci-bazel-judges-2026-12-10/PLAN.md
+# section 6.8, approved by the user, "Yes go"; and of moving them, "For 5, I think all heavy tests pass now?"): the
+# night's groups nightly_servers, nightly_pct and nightly_corpora until then, run on every PR since the heavy failures'
+# fixes (docs/records/heavy-failures-2026-12-10/) made them green -- the night 48574020044 on 699b3993e2 and the trial
+# 48655630268. Most of their tests are manual, and so are these three suites and `lanes`: a suite that //... matches
+# runs every test it lists, manual or not (probed with Bazel 9.3.3, 2026-12-10), so a `bazel test //...` or the
+# nightly's Bazel 10 analysis of //... reaches them no more than before; CI names them (a shard's targets, a dispatch's
+# `//gates:<lane>`), and every query of the lanes (`tests(//gates:lanes)`) expands them. Linux x86-64's CI runs them, a
+# PR's and its night's; macOS's, Windows' and Linux arm64's do not, for now (`lanes_every_platform` below leaves them
+# out; the user, 2026-12-11: "Yes keep heavy to Linux for now"). A desk runs them on any platform their own
+# target_compatible_with allows.
+#
+# the embedded database servers (MariaDB, MySQL, ClickHouse and MongoDB ship x86 builds only, each test's
+# target_compatible_with; Trino's server is Java, and starts on Linux and macOS alone: LINUX_AND_MACOS, 2026-12-11):
+# PCT channels A and B on each, and their own tests
+test_suite(
+    name = "servers",
+    tags = ["manual"],
+    tests = [
+        # a guarded raise in a lambda on the embedded ClickHouse (2026-11-20, the warm lane's finding)
+        "//core:clickhouse_lambda_raise_test",
+        # a data: source on every embedded server database, each by its declared delivery (2026-11-11, the user: "we
+        # need to make json work everywhere"; core/BUILD.bazel's data_source_servers_test)
+        "//core:data_source_servers_test",
+        # the MongoDB v0 end to end on the embedded MongoDB 8.0 (docs/MONGODB_PLAN_2026_10_16.md §11, 2026-10-17)
+        "//core:mongodb_plan_test",
+        # #TS's documents and replay on the embedded ClickHouse against DuckDB (docs/TS_DECISIONS_2026_11_07.md item 9)
+        "//core:ts_documents_clickhouse_test",
+        "//core:ts_replay_clickhouse_test",
+        # channel B on each server database, diffed against its lane's own channel A ledger (2026-10-11, the user's ask;
+        # pct/BUILD.bazel, CHANNEL B ON EVERY LANE)
+        "//pct:pct_channel_b_clickhouse",
+        "//pct:pct_channel_b_mariadb",
+        "//pct:pct_channel_b_mysql",
+        "//pct:pct_channel_b_trino",
+        # the five PCT suites on each (docs/CLOUD_BACKENDS_PCT_2026_10_11.md; MongoDB's through the plan path,
+        # docs/MONGODB_PLAN_2026_10_16.md §6)
+        "//pct:pct_clickhouse",
+        "//pct:pct_mariadb",
+        "//pct:pct_mongodb",
+        "//pct:pct_mysql",
+        "//pct:pct_trino",
+    ],
+)
+
+# the in-process and Postgres PCT beyond the lanes above, and #TS's replay on Postgres
+test_suite(
+    name = "pct_more",
+    tags = ["manual"],
+    tests = [
+        # every gallery and markets series' Show #TS on the embedded Postgres 16 against DuckDB (item 9); its slow Sharpe
+        # statements, which kept it manual, were its own load planned before Postgres had statistics, fixed in its seed
+        # (docs/records/heavy-failures-2026-12-10/D1-root-cause.md)
+        "//core:ts_replay_postgres_test",
+        # channel B on H2, Postgres and SQLite at legend-engine's door, each against its lane's channel A ledger
+        "//pct:pct_channel_b_h2",
+        "//pct:pct_channel_b_postgres",
+        "//pct:pct_channel_b_sqlite",
+        # channel B run twice (the G10 determinism lanes)
+        "//pct:pct_channel_b_twice",
+        # the LITE-PCT lane's channel A (the compatibility program's A4, 2026-11-19)
+        "//pct:pct_duckdb_lite",
+        "//pct:pct_sqlite",
+    ],
+)
+
+# the corpora and the oracles: the corpus's door parity, the reference lane, the manifest world's and the grammar's
+# census floors, the warehouse corpus's verdict (it builds the GraalVM server), legend-engine re-asked, the Python lock
+# re-resolved
+test_suite(
+    name = "corpora",
+    tags = ["manual"],
+    tests = [
+        "//parser-equivalence:diagnostics",
+        "//spec:corpus_warehouse_verdict",
+        # A10 of step 8 (part B, round 1, 2026-11-30): every corpus body planned at the corpus's door (legend-engine's
+        # tests' style, PureText.EDGE_CONNECTION) and in the product's style, every door-versus-product plan difference
+        # attributed to a named part of the door's style and pinned; planning only, about 5 minutes each (the night
+        # 48574020044)
+        "//spec:door_parity_corpus_duckdb",
+        "//spec:door_parity_corpus_h2",
+        "//spec:manifest_world_census",
+        "//spec:reference_lane",
+        "//spec:update_reference_lane_test",
+        # the oracle's batteries' heavy half (H7, 2026-11-19; CP-9): each battery re-asked of legend-engine, one JVM per
+        # database, failing on drift from the answers //pct:batteries_test compares lite with
+        "//tools/engine-runner:batteries_oracle_test",
+        # the plan oracle (slice R of the presentation program, 2026-11-18; docs/records/engine-oracle-pure-v1-2026-11-18.md):
+        # the pure/v1 golden requests planned and run by legend-engine 4.145.0, its answers and how each golden differs
+        # from them pinned
+        "//tools/engine-runner:pure_v1_oracle_test",
+        # the Python lock re-resolved against PyPI (rules_python's requirements-network test)
+        "//tools/python:requirements.test",
+    ],
+)
+
 # EVERY LANE: what the product job's guard compares the repository's tests against (not `all`: that name is also
-# Bazel's wildcard for a package)
+# Bazel's wildcard for a package). Manual since 2026-12-10 (the heavy correctness lanes above say why): it is queried
+# and named, never matched by //...
 test_suite(
     name = "lanes",
+    tags = ["manual"],
+    tests = [
+        ":browser",
+        ":checks",
+        ":core",
+        ":corpora",
+        ":corpus_duckdb",
+        ":corpus_h2",
+        ":datacube",
+        ":edge_net",
+        ":parser_equivalence",
+        ":pct_channel_b",
+        ":pct_duckdb",
+        ":pct_h2",
+        ":pct_more",
+        ":pct_postgres",
+        ":sdlc",
+        ":servers",
+        ":stress",
+        ":ui",
+        ":warehouse",
+    ],
+)
+
+# THE LANES EVERY PLATFORM RUNS (CI where Bazel judges, PR 5, 2026-12-11): what CI runs on macOS, Windows and Linux
+# arm64 each night, and on macOS and Windows on a `run-platforms` PR (Linux arm64 runs gate.yml's four lanes there);
+# Linux x86-64 runs `lanes`, every lane. Every lane of `lanes` but the
+# heavy correctness lanes (servers, pct_more, corpora), for now (the user, 2026-12-11, asked whether #211 should keep
+# the heavy tests on Linux x86 only: "Yes keep heavy to Linux for now"), and `browser`, whose tests answer the same on
+# every platform. The user, of a first cut that put constraints on each test: "What is the right expert bazel way to do
+# this 'run everything on Linux x86, run subset on everything else'? That makes it simple and easy"; and of PR 3's
+# browser tests: "We shouldn't just group these tests as a grouping or something?". So the split is Bazel's usual one: a
+# test's target_compatible_with says where it CANNOT run (a fact: Trino off Windows, the Python lock's check on Linux
+# alone, the embedded servers' builds), and this suite says, lane by lane, what each platform's CI CHOOSES to run (a
+# policy); every test still runs on any desk it can run on. tools/ci/platform_suites.bzl maps each CI platform to its
+# suite; each platform's shard map is packed from its suite's lanes (tools/ci/repack.sh) and held to exactly its tests
+# (//tools/ci:shards_test), and gates-run.yml's lanes mode runs the lanes of the platform's map. Widening it is a line
+# here and a repack of the three maps.
+test_suite(
+    name = "lanes_every_platform",
+    tags = ["manual"],
     tests = [
         ":checks",
         ":core",
@@ -527,22 +726,17 @@ test_suite(
     ],
 )
 
-# THE HEAVY ONES, manual: no per-push lane runs them (the reference lane needs about 8 GB; the warehouse corpus
-# passes build the GraalVM server; the census and the diagnostics battery are measurements). A landing runs the ones
-# it needs by hand (START_HERE.md §5); a scheduled run is PHASE_8.md Test-11.
+# THE HEAVY ONES, manual: what a PR does not run by default (CI where Bazel judges, PR 5, 2026-12-10: the heavy
+# correctness tests left this list for the lanes above, so it holds only these) -- the tests run by hand (an account, a
+# corpus kept out of the repository, legend-engine's hours), the night's measurements and scale tests, the cloud
+# databases, and the nightly's known reds. Each is in exactly one group below (//tools/ci:heavy_groups_test). A landing runs the by-hand
+# ones it needs (START_HERE.md §5).
 test_suite(
     name = "heavy",
     tags = ["manual"],
     tests = [
         # channel A's answer snapshot (a manual measurement found in no lane by PR1's review, 2026-11-15)
         "//core:answer_snapshot",
-        # a guarded raise in a lambda on the embedded ClickHouse (2026-11-20, the warm lane's finding): manual as the
-        # ClickHouse #TS replay and documents tests in this list
-        "//core:clickhouse_lambda_raise_test",
-        # a data: source on every embedded server database, each by its declared delivery (2026-11-11, the user: "we
-        # need to make json work everywhere"; core/BUILD.bazel's data_source_servers_test): manual, its five servers'
-        # lane, as MongoDB's plan test is (the orchestrator's catch, 2026-11-11: the product job's lane guard)
-        "//core:data_source_servers_test",
         # the identifier escaping measured on a live cloud (core/BUILD.bazel's identifier_escaping_cloud_probe, the
         # orchestrator's item 4, 2026-11-13): manual, external and local, a measurement run by hand -- an account's
         # credentials (LEGENDLITE_PCT_CLOUD_PROPERTIES) and its cost; found in no lane by CI's lane guard on PR #101
@@ -551,9 +745,6 @@ test_suite(
         # the #IQ{...}# island's real-world corpus lane (2026-10-15; core/BUILD.bazel's iq_corpus_test): manual, it
         # names corpora kept out of the repository (-Diq.corpus.root) and fails without them
         "//core:iq_corpus_test",
-        # the MongoDB v0 end to end on the embedded MongoDB 8.0 (docs/MONGODB_PLAN_2026_10_16.md §11, 2026-10-17):
-        # manual until a per-push lane for it is the user's call
-        "//core:mongodb_plan_test",
         # the #SQL{...}# island over the PostgreSQL regression suite (the corpus program, 2026-10-17;
         # core/BUILD.bazel's pg_regress_corpus_test): manual, it names a suite kept out of the repository
         # (-Dsql.corpus.regress) and fails without it
@@ -565,20 +756,10 @@ test_suite(
         # hand at its two heaps, in no per-push lane
         "//core:seam_benchmark",
         "//core:seam_benchmark_small_heap",
-        "//core:ts_documents_clickhouse_test",
         "//core:ts_documents_snowflake_test",
         # the #TS island on Snowflake (docs/TS_DECISIONS_2026_11_07.md item 10, 2026-11-07): manual, a real account's
         # credentials (LEGENDLITE_PCT_CLOUD_PROPERTIES) and its cost
         "//core:ts_island_snowflake_test",
-        # #TS's replay and documents on the embedded ClickHouse against DuckDB (docs/TS_DECISIONS_2026_11_07.md item 9):
-        # manual until a per-push ClickHouse lane is the user's call, as //pct:pct_clickhouse is; found in no lane by
-        # CI's lane guard on #81 (2026-11-09)
-        "//core:ts_replay_clickhouse_test",
-        # every gallery and markets series' Show #TS on the embedded Postgres 16 against DuckDB (item 9): manual until
-        # the Sharpe ratio's Postgres plan is fixed -- `sharpe A` and `B` take 53 s and 52 s each here (DuckDB 72 ms), and
-        # on CI's Windows runner sharpe A passed the replay's two-minute statement bound (run 42676077309, 2026-11-09);
-        # the core lane held it for one run
-        "//core:ts_replay_postgres_test",
         "//core:ts_replay_snowflake_test",
         # #TS at scale (docs/TS_DECISIONS_2026_11_07.md item 7, 2026-11-07): manual, its numbers printed
         "//core:ts_scale_measure",
@@ -619,140 +800,39 @@ test_suite(
         # in the test's outputs
         "//datacube:tour_test",
         "//datacube:ts_examples_measure",
-        "//parser-equivalence:diagnostics",
+        # the PCT suites and channel B on the cloud databases (2026-10-11, docs/CLOUD_BACKENDS_PCT_2026_10_11.md): an
+        # account's credentials (its §4, never in the repository; CI's nightly and a PR's run-cloud label read them
+        # since 2026-12-08 and 2026-12-09) and its cost
         "//pct:pct_bigquery",
         "//pct:pct_channel_b_bigquery",
-        "//pct:pct_channel_b_clickhouse",
         "//pct:pct_channel_b_databricks",
-        # channel B on each PCT database in this list, H2 and Postgres among them (2026-10-11, the user's ask): the same runner,
-        # diffed against each lane's own channel A ledger (//pct:BUILD.bazel, CHANNEL B ON EVERY LANE)
-        "//pct:pct_channel_b_h2",
-        "//pct:pct_channel_b_mariadb",
-        "//pct:pct_channel_b_mysql",
-        "//pct:pct_channel_b_postgres",
         "//pct:pct_channel_b_snowflake",
-        "//pct:pct_channel_b_sqlite",
-        "//pct:pct_channel_b_trino",
-        # manual measurements and guards found in no lane by PR1's review (2026-11-15): channel B run twice (the G10
-        # determinism lanes) and channel A's answer snapshot, //core:answer_snapshot (the before-Christ date probes and update_ratchets_test deleted:
-        # the CI clean sheet, 2026-12-07, the user's "9 look okay to delete too")
-        "//pct:pct_channel_b_twice",
-        "//pct:pct_clickhouse",
-        # the PCT suites on other databases, the //pct:pct_<database> entries of this list (2026-10-11,
-        # docs/CLOUD_BACKENDS_PCT_2026_10_11.md): the cloud lanes need an account's credentials (its §4, never in the
-        # repository; CI's nightly and a PR's run-cloud label read them since 2026-12-08 and 2026-12-09), and the SQLite
-        # lanes run in-process but are manual until a per-push lane for them is the user's call
         "//pct:pct_databricks",
-        # the LITE-PCT lane's channel A (the compatibility program's A4, 2026-11-19): manual, its five suites per push
-        # only if CI shows they fit pct_duckdb's lane (the compatibility owner's ruling)
-        "//pct:pct_duckdb_lite",
-        "//pct:pct_mariadb",
-        # the five PCT suites on the embedded MongoDB 8.0, channel A through the plan path (docs/MONGODB_PLAN_2026_10_16.md
-        # §6, 2026-10-17)
-        "//pct:pct_mongodb",
-        "//pct:pct_mysql",
         "//pct:pct_snowflake",
-        "//pct:pct_sqlite",
-        "//pct:pct_trino",
         # the stress corpus through legend-engine at the pinned release (2026-10-21, Bazel workplan P3-25 as
         # docs/STRESS_CORPUS_PLAN_2026_10_19.md Phase 0): sharded, hours of CPU; run on a corpus or quarantine change
         # and on a legend-engine bump
         "//scripts/corpus:engine_stress",
-        "//spec:corpus_warehouse_verdict",
-        # A10 of step 8 (part B, round 1, 2026-11-30): every corpus body planned at the corpus's door (legend-engine's
-        # tests' style, PureText.EDGE_CONNECTION) and in the product's style, every door-versus-product plan difference
-        # attributed to a named part of the door's style and pinned; 926 bodies on DuckDB (1019 on H2) are refused and
-        # not compared. Planning only, but about 9 minutes on DuckDB and 6 on H2 (measured 2026-12-01, the attribution
-        # re-plans each differing body once per part): here until CI shows they fit the checks lane beside
-        # lean_sql_corpus_<lane>
-        "//spec:door_parity_corpus_duckdb",
-        "//spec:door_parity_corpus_h2",
-        "//spec:manifest_world_census",
-        "//spec:reference_lane",
-        "//spec:update_reference_lane_test",
-        # the oracle's batteries' heavy half (H7, 2026-11-19; CP-9): each battery re-asked of legend-engine, one JVM per
-        # database, failing on drift from the answers //pct:batteries_test compares lite with per push
-        "//tools/engine-runner:batteries_oracle_test",
-        # (//pct:edge_contract_test, the edge golden net's updaters: a per-push lane of its own since 2026-11-19,
-        # //gates:edge_net -- the compatibility program's slice 0.2, CP-9 ruled by the user)
-        # the plan oracle (slice R of the presentation program, 2026-11-18; docs/records/engine-oracle-pure-v1-2026-11-18.md):
-        # the pure/v1 golden requests planned and run by legend-engine 4.145.0, its answers and how each golden differs
-        # from them pinned; about 16 s of actions once the runner's jars are fetched (980 MB, fetched already for the
-        # runner's smoke test). Here beside the net it reads (the orchestrator, 2026-11-18)
-        "//tools/engine-runner:pure_v1_oracle_test",
         # the shrink-only check against the merge-base with origin/main (C.13-CI, 2026-11-17): it reads the repository's
         # history, so it is //gates:local's and CI's gate.yml job's, by name; listed here for the lane guard
         "//tools/guards:shrink_only_check",
-        "//tools/python:requirements.test",
     ],
 )
 
 # THE HEAVY ONES BY WHERE THEY RUN (the nightly redesign, 2026-12-08: docs/records/ci-clean-sheet-2026-12-07/
 # NIGHTLY-DESIGN.md §9.5; the user: "lets do it", to "a heavy test is just a test"). Together exactly //gates:heavy's
 # members (//tools/ci:heavy_groups_test):
-# - THE NIGHT'S EXTRA LANES (`nightly_extra`): tests the PRs do not run, packed by tools/ci/shards.py into Linux x86's
-#   nightly map (tools/ci/shards-linux-nightly.json) as the PR lanes are into theirs -- early shards, and late ones that
-#   wait for the build-stage jobs they read. A test joins the PRs by moving from one of these suites into a lane of
-#   //gates:lanes, and a repack of both maps.
+# - THE NIGHT'S EXTRA LANES (`nightly_extra`): the measurements and the scale tests, which a PR runs only by its label
+#   run-heavy (they print numbers, are noisy on shared runners, and the scale measure on Postgres takes 20 minutes),
+#   packed by tools/ci/shards.py into Linux x86's nightly map (tools/ci/shards-linux-nightly.json) as the PR lanes are
+#   into theirs -- early shards, and late ones that wait for the build-stage jobs they read. Until
+#   2026-12-10 the heavy correctness tests were here too (nightly_servers, nightly_pct, nightly_corpora): CI where Bazel
+#   judges, PR 5, made them the lanes `servers`, `pct_more` and `corpora` above.
 # - THE CLOUD (`cloud_*`): one job each, the repository's credentials, a red to the night's issue, and on a PR only by its
 #   label run-cloud (2026-12-09; the clouds' money): each database's PCT, channels A and B; Snowflake's #TS tests in one job, every shard and
 #   part at once (the warehouse is billed while it is up, and these wait on its compiler).
 # - BY HAND (`heavy_dispatch`).
-# the embedded database servers, Linux x86 (MariaDB, MySQL, ClickHouse and MongoDB ship x86 builds only): PCT channels A and
-# B on each, and their own tests
-test_suite(
-    name = "nightly_servers",
-    tags = ["manual"],
-    tests = [
-        "//core:clickhouse_lambda_raise_test",
-        "//core:data_source_servers_test",
-        "//core:mongodb_plan_test",
-        "//core:ts_documents_clickhouse_test",
-        "//core:ts_replay_clickhouse_test",
-        "//pct:pct_channel_b_clickhouse",
-        "//pct:pct_channel_b_mariadb",
-        "//pct:pct_channel_b_mysql",
-        "//pct:pct_channel_b_trino",
-        "//pct:pct_clickhouse",
-        "//pct:pct_mariadb",
-        "//pct:pct_mongodb",
-        "//pct:pct_mysql",
-        "//pct:pct_trino",
-    ],
-)
-
-# the in-process and Postgres PCT beyond the PR lanes
-test_suite(
-    name = "nightly_pct",
-    tags = ["manual"],
-    tests = [
-        "//core:ts_replay_postgres_test",
-        "//pct:pct_channel_b_h2",
-        "//pct:pct_channel_b_postgres",
-        "//pct:pct_channel_b_sqlite",
-        "//pct:pct_channel_b_twice",
-        "//pct:pct_duckdb_lite",
-        "//pct:pct_sqlite",
-    ],
-)
-
-# the corpora and the oracles
-test_suite(
-    name = "nightly_corpora",
-    tags = ["manual"],
-    tests = [
-        "//parser-equivalence:diagnostics",
-        "//spec:corpus_warehouse_verdict",
-        "//spec:door_parity_corpus_duckdb",
-        "//spec:door_parity_corpus_h2",
-        "//spec:manifest_world_census",
-        "//spec:reference_lane",
-        "//spec:update_reference_lane_test",
-        "//tools/engine-runner:batteries_oracle_test",
-        "//tools/engine-runner:pure_v1_oracle_test",
-        "//tools/python:requirements.test",
-    ],
-)
+# - THE KNOWN REDS (`known_red`, `cloud_bigquery_known_red`), the nightly's quarantine, below.
 
 # the measurements (their numbers in the test's outputs) and the DataCube tour
 test_suite(
@@ -783,11 +863,8 @@ test_suite(
     name = "nightly_extra",
     tags = ["manual"],
     tests = [
-        ":nightly_corpora",
-        ":nightly_pct",
         ":nightly_reports",
         ":nightly_scale",
-        ":nightly_servers",
     ],
 )
 
@@ -799,7 +876,9 @@ test_suite(
 # as ready to come off, and a person moves it back to its group. An empty one is a quiet night: Bazel finds no test in
 # it, since this package holds no test rule (tests = [] means "every test of the package"). A PR never adds one ("PR can
 # never tag something as known failure"): the user does, by a direct push, with a dated note naming its incident. Each
-# is a group of //gates:heavy like the rest (tools/ci:heavy_groups_test: one group a test), so in no gating group.
+# is a group of //gates:heavy like the rest (tools/ci:heavy_groups_test: one group a test), so in no gating group. Only
+# a nightly-only test (a measurement, a scale test, a cloud test) ever enters one: a test a PR runs that fails at night
+# is fixed or reverted (PLAN.md section 3; since PR 5, 2026-12-10, the heavy correctness tests are such tests).
 #
 # Empty since 2026-12-10: the first night under Bazel's judging (run 48574020044, on 699b3993e2) passed all 8 tests
 # the suites took from tools/ci/nightly_known_red.txt, on every attempt -- the heavy failures' fixes
@@ -902,8 +981,10 @@ test_suite(
 # THE LOCAL GATE (decision D17's fast loop): what a session runs before it pushes to main, after rebasing onto the
 # latest origin/main: `bazel test //gates:local`. Light and cached: every lane but the heavy ones, which stay CI-only
 # under the desk's two-heavy-jobs cap (the PCT suites (4 GB each), the two corpus lanes, the stress corpus, parser
-# equivalence, Channel B, the native image's tests). `datacube` and `ui` bring the browser harnesses as tests (on
-# the pinned Chromium; several minutes together) and the live-vs-snap test (it builds the native image).
+# equivalence, Channel B, the native image's tests, and since 2026-12-10 the server databases, PCT's other lanes and
+# the corpora: `servers`, `pct_more`, `corpora`). `browser` brings the browser harnesses as tests (on the pinned
+# Chromium; several minutes together; in `datacube` and `ui` until 2026-12-11, CI where Bazel judges, PR 5, and so
+# here still) and `datacube` the live-vs-snap test (it builds the native image).
 test_suite(
     name = "local",
     tests = [
@@ -924,6 +1005,7 @@ test_suite(
         # 2026-11-17 (the GUARD stream's C.13-CI, the orchestrator's GO): a guard file's pin grows only with a dated note,
         # read against the merge-base with origin/main (tools/guards/shrink_only.py; manual, so listed by name)
         "//tools/guards:shrink_only_check",
+        ":browser",
         ":checks",
         ":core",
         ":datacube",

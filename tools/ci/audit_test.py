@@ -22,12 +22,16 @@ SIGNED_WRAPPED = ('# R\n\n**Signed off:** the user, 2026-12-10, on the proposal:
                   'that big refactor def needs a design"; then the word to land it.\n\nText.\n')
 
 
-# a gate with no git: only a PR whose commits name a reverted commit ever calls it
+# a gate with no git: only a PR whose commits name a reverted commit, or with a record for an earlier commit, calls it
+# (with none, nothing carries)
 NOGIT = None
 
 
-def comment(body, assoc="OWNER", at="2026-12-10T10:00:00Z"):
-    return {"body": body, "author_association": assoc, "created_at": at}
+def comment(body, assoc="OWNER", at="2026-12-10T10:00:00Z", who=None):
+    c = {"body": body, "author_association": assoc, "created_at": at}
+    if who is not None:
+        c["user"] = {"login": who}
+    return c
 
 
 def record(sha=HEAD, tier=2, effort="xhigh", verdict="pass", design="none:fix"):
@@ -162,10 +166,9 @@ def _merge_tree_can_revert():
         return False
 
 
-@unittest.skipUnless(_merge_tree_can_revert(), "git older than 2.40: no merge-tree --merge-base, which the gate needs")
-class RevertsByContent(unittest.TestCase):
-    """exact_revert and the gate's revert path over real git repositories: an "origin" holding main and the PR's ref
-    (refs/pull/5/head), and a shallow clone of it, as audit.yml's checkout is."""
+class RealGit(unittest.TestCase):
+    """Real git repositories: an "origin" holding main and the PR's ref (refs/pull/5/head), and a shallow clone of it,
+    as audit.yml's checkout is."""
 
     def git(self, cwd, *args):
         return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "init.defaultBranch=main",
@@ -192,6 +195,27 @@ class RevertsByContent(unittest.TestCase):
         g = lambda *a: self.git(self.origin, *a)
         g("init", "-q")
         g("config", "uploadpack.allowFilter", "true")
+
+    def _restore(self):
+        for k, v in self._saved.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+
+    def clone(self):
+        work = tempfile.mkdtemp(dir=self.tmp)
+        self.git(self.tmp, "clone", "-q", "--depth", "1", "--no-local", pathlib.Path(self.origin).as_uri(), work)
+        return gate.Git(work)
+
+
+@unittest.skipUnless(_merge_tree_can_revert(), "git older than 2.40: no merge-tree --merge-base, which the gate needs")
+class RevertsByContent(RealGit):
+    """exact_revert and the gate's revert path over real git repositories."""
+
+    def setUp(self):
+        super().setUp()
+        g = lambda *a: self.git(self.origin, *a)
         self.write("q.sql", "select 1;\n-- the first query\n")
         self.write("other.sql", "note\n-- keep this note\n")
         self.write("old.txt", "x\n")
@@ -210,13 +234,6 @@ class RevertsByContent(unittest.TestCase):
         self.c = g("rev-parse", "HEAD")
         self.main = self.c
 
-    def _restore(self):
-        for k, v in self._saved.items():
-            if v is None:
-                os.environ.pop(k, None)
-            else:
-                os.environ[k] = v
-
     def pr(self, *extra):
         """The PR's ref: a branch off main with `git revert` of the commit, then `extra` edits; returns its head."""
         g = lambda *a: self.git(self.origin, *a)
@@ -229,11 +246,6 @@ class RevertsByContent(unittest.TestCase):
         g("update-ref", "refs/pull/5/head", head)
         g("checkout", "-q", "main")
         return head
-
-    def clone(self):
-        work = os.path.join(self.tmp, "work")
-        self.git(self.tmp, "clone", "-q", "--depth", "1", "--no-local", pathlib.Path(self.origin).as_uri(), work)
-        return gate.Git(work)
 
     def judge(self, head):
         git = self.clone()
@@ -288,15 +300,162 @@ class RevertsByContent(unittest.TestCase):
         self.assertEqual([(HEAD, "success", "audited at tier 2, xhigh")], repo.set)
 
 
+class CleanMergeGitFails(unittest.TestCase):
+    """A merge-tree that fails for another reason than a conflict (exit 128, e.g. a lazy blob fetch that failed) is not
+    reported as a conflict: the merge does not carry either way, but the reason says what happened."""
+
+    def test_a_git_failure_is_not_called_a_conflict(self):
+        def git(*args):
+            if args[0] == "merge-tree":
+                raise subprocess.CalledProcessError(128, ["git", *args], stderr="fatal: could not fetch")
+            return ""
+        why = gate.clean_merge(git, "a" * 40, ("b" * 40, "c" * 40), "origin/main")
+        self.assertEqual("aaaaaaaaaa could not be checked (git merge-tree exited 128)", why)
+
+
+@unittest.skipUnless(_merge_tree_can_revert(), "git older than 2.40: the gate's merge-tree --write-tree")
+class CarriesForward(RealGit):
+    """An audit carrying forward to a head with no record of its own (the merge flow, amended 2026-12-11: "an audit
+    carries forward"), over real git: main, and the PR's branch `pr` off it with the audited change, then the commits
+    each test adds after the audit. The fake GitHub reads a commit's files from the origin, as GitHub would."""
+
+    def setUp(self):
+        super().setUp()
+        for rel, text in (("core/X.java", "class X {}\n"), ("docs/notes.md", "# Notes\n"), ("README.md", "# Read\n"),
+                          ("AGENTS.md", "# Rules\n"), ("docs/decisions/r.md", "# A ruling\n"),
+                          ("docs/TENETS.md", "# Tenets\n"), ("tools/ci/BRIEF.md", "# A brief\n")):
+            self.write(rel, text)
+        self.commit("base")
+        self.g("checkout", "-q", "-b", "pr")
+        self.audited = self.commit("the change", {"core/X.java": "class X { int y; }\n"})
+
+    def g(self, *args):
+        return self.git(self.origin, *args)
+
+    def commit(self, msg, files=()):
+        for rel, text in dict(files).items():
+            self.write(rel, text)
+        self.g("add", "-A")
+        self.g("commit", "-qm", msg)
+        return self.g("rev-parse", "HEAD")
+
+    def on_main(self, files):
+        self.g("checkout", "-q", "main")
+        self.commit("on main", files)
+        self.g("checkout", "-q", "pr")
+
+    def gate(self, *recs, contents=None):
+        """(head, state, description) of the gate on the PR at `pr`, its comments `recs` (by default a passing record
+        for the audited commit)."""
+        head = self.g("rev-parse", "pr")
+        self.g("update-ref", "refs/pull/5/head", head)
+        self.g("checkout", "-q", "main")  # the clone's HEAD, as audit.yml's checkout of main is
+        files = lambda sha: self.g("diff-tree", "--no-commit-id", "-r", "--name-only", "--no-renames", sha).split()
+        repo = FakeRepo(comments=[comment(r) for r in recs or [record(sha=self.audited)]], head=head,
+                        commit_files=files, contents=contents)
+        got = gate.gate_pr(repo, 5, self.clone())
+        self.g("checkout", "-q", "pr")
+        return got
+
+    def not_carried(self, head, why):
+        return "pending", "no audit record for %s yet (tier 2); %s's does not carry: %s" % (
+            head[:10], self.audited[:10], why)
+
+    def carried(self, over):
+        return "success", "audited at tier 2, xhigh, at %s; carried over %s" % (self.audited[:10], over)
+
+    def test_a_code_commit_after_the_audit_is_pending(self):
+        c = self.commit("code", {"core/X.java": "class X { int z; }\n"})
+        head, state, why = self.gate()
+        self.assertEqual(self.not_carried(head, "%s changes core/X.java" % c[:10]), (state, why))
+        # Markdown with it does not carry it either
+        self.g("reset", "-q", "--hard", self.audited)
+        c = self.commit("both", {"docs/notes.md": "fixed\n", "tools/x.py": "x = 1\n"})
+        head, state, why = self.gate()
+        self.assertEqual(self.not_carried(head, "%s changes tools/x.py" % c[:10]), (state, why))
+
+    def test_a_markdown_fix_carries_it(self):
+        self.commit("a wording fix", {"docs/notes.md": "# Notes\n\nfixed\n"})
+        self.assertEqual(self.carried("1 Markdown commit"), self.gate()[1:])
+
+    def test_a_fix_to_the_rules_or_other_tier_2_markdown_is_pending(self):
+        # the rules' text keeps needing an audit: AGENTS.md, a ruling, a file AGENTS.md links; and Markdown under the
+        # build and CI, as tools/ci/tiers.py puts it at tier 2
+        links = {"AGENTS.md": "the tenets: `docs/TENETS.md`"}
+        for rel in ("AGENTS.md", "docs/decisions/r.md", "docs/TENETS.md", "tools/ci/BRIEF.md"):
+            self.g("reset", "-q", "--hard", self.audited)
+            c = self.commit("a fix", {rel: "# Changed\n"})
+            head, state, why = self.gate(contents=links)
+            self.assertEqual(self.not_carried(head, "%s changes %s" % (c[:10], rel)), (state, why), rel)
+
+    def test_a_clean_merge_of_main_carries_it(self):
+        self.on_main({"core/Y.java": "class Y {}\n"})
+        self.g("merge", "-q", "--no-edit", "main")
+        self.assertEqual(self.carried("1 clean merge of main"), self.gate()[1:])
+
+    def test_a_merge_that_resolved_a_conflict_is_pending(self):
+        self.on_main({"core/X.java": "class X { long w; }\n"})
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.g("merge", "--no-edit", "main")
+        m = self.commit("merge main, resolved", {"core/X.java": "class X { int y; long w; }\n"})
+        head, state, why = self.gate()
+        self.assertEqual(self.not_carried(head, "%s resolved a conflict" % m[:10]), (state, why))
+
+    def test_a_merge_with_a_change_of_its_own_is_pending(self):
+        self.on_main({"core/Y.java": "class Y {}\n"})
+        self.g("merge", "-q", "--no-commit", "--no-ff", "main")
+        m = self.commit("merge main, and more", {"core/Z.java": "class Z {}\n"})
+        head, state, why = self.gate()
+        self.assertEqual(self.not_carried(head, "%s is not git's own merge of its parents" % m[:10]), (state, why))
+
+    def test_a_merge_of_a_branch_not_on_main_is_pending(self):
+        self.g("checkout", "-q", "-b", "side", "main")
+        self.commit("side", {"docs/side.md": "# Side\n"})
+        self.g("checkout", "-q", "pr")
+        self.g("merge", "-q", "--no-edit", "side")
+        m = self.g("rev-parse", "HEAD")
+        head, state, why = self.gate()
+        self.assertEqual(self.not_carried(head, "%s merges a commit not on the base branch" % m[:10]), (state, why))
+
+    def test_markdown_commits_and_clean_merges_together_carry_it(self):
+        self.commit("a wording fix", {"docs/notes.md": "fixed\n"})
+        self.on_main({"core/Y.java": "class Y {}\n"})
+        self.g("merge", "-q", "--no-edit", "main")
+        self.commit("another", {"README.md": "# Read me\n"})
+        self.assertEqual(self.carried("2 Markdown commits and 1 clean merge of main"), self.gate()[1:])
+
+    def test_a_failing_record_carries_its_failure(self):
+        self.commit("a wording fix", {"docs/notes.md": "fixed\n"})
+        self.assertEqual(("failure", "the audit's verdict is fail (audited at %s, carried over 1 Markdown commit)"
+                          % self.audited[:10]), self.gate(record(sha=self.audited, verdict="fail"))[1:])
+        # the nearest record decides: a pass before a failing audit does not carry past it
+        failed = self.g("rev-parse", "HEAD")
+        self.commit("another", {"README.md": "# Read me\n"})
+        self.assertEqual(("failure", "the audit's verdict is fail (audited at %s, carried over 1 Markdown commit)"
+                          % failed[:10]), self.gate(record(sha=self.audited), record(sha=failed, verdict="fail"))[1:])
+
+    def test_the_heads_own_record_still_wins(self):
+        head = self.commit("a wording fix", {"docs/notes.md": "fixed\n"})
+        self.assertEqual(("failure", "the audit's verdict is fail"),
+                         self.gate(record(sha=self.audited), record(sha=head, verdict="fail"))[1:])
+
+    def test_a_record_for_a_commit_no_longer_on_the_pr_does_not_carry(self):
+        # a rebased PR: its audited commit is gone from the head's history
+        self.g("reset", "-q", "--hard", "main")
+        head = self.commit("the change, rebased", {"core/X.java": "class X { int y; }\n"})
+        self.assertEqual((head, "pending", "no audit record for %s yet (tier 2)" % head[:10]), self.gate())
+
+
 class FakeRepo:
     """audit_gate.Repo's reads, from tables."""
 
     def __init__(self, files=("core/X.java",), comments=(), commits=(), contents=None, statuses=None,
-                 author=gate.USER, reviews=(), head=HEAD, base_contents=None):
+                 author=gate.USER, reviews=(), head=HEAD, base_contents=None, commit_files=None):
         self._files, self._comments, self._commits = list(files), list(comments), list(commits)
         self._contents, self._statuses = contents or {}, statuses or {}
         self._base_contents = base_contents or {}
         self._author, self._reviews, self._head = author, list(reviews), head
+        self._commit_files = commit_files
         self.set = []
 
     def pr(self, n):
@@ -314,6 +473,9 @@ class FakeRepo:
 
     def commits(self, n):
         return self._commits
+
+    def commit_files(self, sha):
+        return self._commit_files(sha)
 
     def file_at(self, path, ref):
         return (self._base_contents if ref == OTHER else self._contents).get(path)
@@ -350,6 +512,38 @@ class Gate(unittest.TestCase):
             self.assertEqual(want, got, reviews)
         # approved, it still needs its audit
         self.assertEqual("pending", gate.gate_pr(FakeRepo(author="contributor", reviews=[review("APPROVED")]), 5, NOGIT)[1])
+
+    def approval(self):
+        return [{"user": {"login": gate.USER}, "state": "APPROVED", "commit_id": HEAD}]
+
+    def test_an_outside_authors_own_record_counts_and_still_waits_for_the_users_review(self):
+        # the merge flow, amended 2026-12-11: "Yes, author's own audit counts"
+        own = [comment(record(), assoc="CONTRIBUTOR", who="contributor")]
+        waits = "someone else's PR: waiting for the user's approving review of %s" % HEAD[:10]
+        self.assertEqual((HEAD, "pending", waits), gate.gate_pr(FakeRepo(comments=own, author="contributor"), 5, NOGIT))
+        self.assertEqual((HEAD, "success", "audited at tier 2, xhigh"),
+                         gate.gate_pr(FakeRepo(comments=own, author="contributor", reviews=self.approval()), 5, NOGIT))
+        # the author's own record is judged as any other: a fail, or another head's, does not pass
+        for rec, want in ((record(verdict="fail"), "failure"), (record(sha=OTHER), "pending")):
+            repo = FakeRepo(comments=[comment(rec, assoc="NONE", who="contributor")], author="contributor",
+                            reviews=self.approval())
+            self.assertEqual(want, gate.gate_pr(repo, 5, NOGIT)[1], rec)
+
+    def test_a_record_by_neither_a_member_nor_the_prs_author_does_not_count(self):
+        for assoc in ("CONTRIBUTOR", "COLLABORATOR", "NONE"):
+            repo = FakeRepo(comments=[comment(record(), assoc=assoc, who="passerby")], author="contributor",
+                            reviews=self.approval())
+            self.assertEqual((HEAD, "pending", "no audit record for %s yet (tier 2)" % HEAD[:10]),
+                             gate.gate_pr(repo, 5, NOGIT), assoc)
+        # nor on the user's own PR
+        repo = FakeRepo(comments=[comment(record(), assoc="CONTRIBUTOR", who="contributor")])
+        self.assertEqual("pending", gate.gate_pr(repo, 5, NOGIT)[1])
+
+    def test_a_members_record_on_an_outsiders_pr_counts_as_before(self):
+        ok = [comment(record(), assoc="MEMBER", who=gate.USER)]
+        self.assertEqual("pending", gate.gate_pr(FakeRepo(comments=ok, author="contributor"), 5, NOGIT)[1])
+        self.assertEqual((HEAD, "success", "audited at tier 2, xhigh"),
+                         gate.gate_pr(FakeRepo(comments=ok, author="contributor", reviews=self.approval()), 5, NOGIT))
 
     def test_a_guard_deleted_or_rewritten_without_archunit_is_still_tier_2(self):
         # the audit of #205's second round: ArchUnit is read at the base too
@@ -429,6 +623,13 @@ class RealRepo(unittest.TestCase):
     def test_renames_count_both_names(self):
         repo = self.repo({"repos/o/r/pulls/5/files?per_page=100&page=1": [{"filename": "a.md", "previous_filename": "core/A.java"}]})
         self.assertEqual(["a.md", "core/A.java"], repo.files(5))
+
+    def test_a_commits_files_come_100_a_page_and_a_rename_counts_both_names(self):
+        page = "repos/o/r/commits/%s?per_page=100&page=%%d" % HEAD
+        repo = self.repo({page % 1: {"files": [{"filename": "d/%d.md" % i} for i in range(100)]},
+                          page % 2: {"files": [{"filename": "a.md", "previous_filename": "core/A.java"}]}})
+        got = repo.commit_files(HEAD)
+        self.assertEqual((102, ["a.md", "core/A.java"]), (len(got), got[-2:]))
 
     def test_a_file_is_asked_for_raw(self):
         repo = self.repo({"repos/o/r/contents/AGENTS.md?ref=" + HEAD: b"text"})

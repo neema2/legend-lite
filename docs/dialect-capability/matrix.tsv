@@ -2874,7 +2874,7 @@ Deephaven	Deephaven	call	DIVIDE	emulated	infixArithmetic:  / 		0
 Deephaven	Deephaven	call	MOD	emulated	(((… % …) + …) % …)		0
 Deephaven	Deephaven	call	REM	spelled	an operator (%)		0
 Deephaven	Deephaven	call	NEGATE	emulated	(-…)		0
-Deephaven	Deephaven	call	ABS	emulated	function: abs		0
+Deephaven	Deephaven	call	ABS	emulated	by its operands: composed / …abs		0
 Deephaven	Deephaven	call	IS_NULL	emulated	booleanValue		0
 Deephaven	Deephaven	call	IS_NOT_NULL	emulated	booleanValue		0
 Deephaven	Deephaven	call	IN	emulated	booleanValue		0
@@ -2921,10 +2921,10 @@ Deephaven	Deephaven	call	COSH	refused	function reached Deephaven: no shape yet		
 Deephaven	Deephaven	call	TANH	refused	function reached Deephaven: no shape yet		0
 Deephaven	Deephaven	call	ACOS_IN_DOMAIN	emulated	function: acos		0
 Deephaven	Deephaven	call	ASIN_IN_DOMAIN	emulated	function: asin		0
-Deephaven	Deephaven	call	CEILING	emulated	function: ceil		0
-Deephaven	Deephaven	call	FLOOR	emulated	function: floor		0
+Deephaven	Deephaven	call	CEILING	emulated	whole: ceil		0
+Deephaven	Deephaven	call	FLOOR	emulated	whole: floor		0
 Deephaven	Deephaven	call	ROUND	emulated	round		0
-Deephaven	Deephaven	call	SIGN	emulated	function: signum		0
+Deephaven	Deephaven	call	SIGN	emulated	by its operands: composed / …signum		0
 Deephaven	Deephaven	call	XOR	refused	function reached Deephaven: no shape yet		0
 Deephaven	Deephaven	call	BIT_AND	refused	function reached Deephaven: no shape yet		0
 Deephaven	Deephaven	call	BIT_OR	refused	function reached Deephaven: no shape yet		0

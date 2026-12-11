@@ -23,8 +23,9 @@ def browser_test(name, entry_point, data = [], env = {}, tags = [], size = "medi
     127.0.0.1 port 0, writes temp files under TEST_TMPDIR and artifacts under
     TEST_UNDECLARED_OUTPUTS_DIR.
 
-    target_compatible_with: where the test runs, every platform the pinned Chromium has by default; a narrower set
-    replaces it (//tools/platforms:defs.bzl's LINUX_X86_64_ONLY: the harnesses that run on Linux x86-64 alone).
+    target_compatible_with: where the test CAN run, every platform the pinned Chromium has by default; a narrower set
+    replaces it for a harness that cannot run on some of them. Where CI CHOOSES to run a harness is not this: it is
+    its lane in gates/BUILD.bazel (`browser`, which Linux x86-64 alone runs; CI where Bazel judges, PR 5, 2026-12-11).
     """
     node_test(
         name = name,

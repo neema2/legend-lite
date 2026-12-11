@@ -1,0 +1,11 @@
+LOAD native load_isolate_ms=3.5
+RESULT native run=1 boundary_check_ms=1039.4 boundary_elements_ms=2529.3 elements_chars=8049859
+RESULT native run=2 boundary_check_ms=787.0 boundary_elements_ms=2212.0 elements_chars=8049859
+RESULT native run=3 boundary_check_ms=757.9 boundary_elements_ms=2307.9 elements_chars=8049859
+RESULT native run=4 boundary_check_ms=785.3 boundary_elements_ms=2438.8 elements_chars=8049859
+RESULT native run=5 boundary_check_ms=856.7 boundary_elements_ms=2456.6 elements_chars=8049859
+RESULT native run=6 boundary_check_ms=782.4 boundary_elements_ms=2510.9 elements_chars=8049859
+RESULT native run=7 boundary_check_ms=898.7 boundary_elements_ms=2250.2 elements_chars=8049859
+RESULT native run=8 boundary_check_ms=835.2 boundary_elements_ms=2263.6 elements_chars=8049859
+RESULT native run=9 boundary_check_ms=818.7 boundary_elements_ms=2452.9 elements_chars=8049859
+RESULT native run=10 boundary_check_ms=761.4 boundary_elements_ms=2463.5 elements_chars=8049859

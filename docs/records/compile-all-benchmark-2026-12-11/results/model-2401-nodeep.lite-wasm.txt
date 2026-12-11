@@ -1,0 +1,11 @@
+LOAD wasm load_instantiate_ms=262.4
+RESULT wasm run=1 boundary_check_ms=2353.5 boundary_elements_ms=2344.6 elements_chars=8049859
+RESULT wasm run=2 boundary_check_ms=1604.7 boundary_elements_ms=2239.1 elements_chars=8049859
+RESULT wasm run=3 boundary_check_ms=1776.3 boundary_elements_ms=2199.6 elements_chars=8049859
+RESULT wasm run=4 boundary_check_ms=1725.3 boundary_elements_ms=2369.8 elements_chars=8049859
+RESULT wasm run=5 boundary_check_ms=1831.4 boundary_elements_ms=2152.1 elements_chars=8049859
+RESULT wasm run=6 boundary_check_ms=1776.8 boundary_elements_ms=2277.5 elements_chars=8049859
+RESULT wasm run=7 boundary_check_ms=1782.9 boundary_elements_ms=2127.2 elements_chars=8049859
+RESULT wasm run=8 boundary_check_ms=1720.5 boundary_elements_ms=2358.1 elements_chars=8049859
+RESULT wasm run=9 boundary_check_ms=1697.8 boundary_elements_ms=2228.6 elements_chars=8049859
+RESULT wasm run=10 boundary_check_ms=1941.8 boundary_elements_ms=2292.9 elements_chars=8049859

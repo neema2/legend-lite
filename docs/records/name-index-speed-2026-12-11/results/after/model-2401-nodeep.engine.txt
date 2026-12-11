@@ -1,0 +1,12 @@
+MODEL model-2401-nodeep.pure 995748 chars
+engine: 2365 elements
+RESULT engine run=1 parse_ms=3010.1 compile_ms=7028.7 total_ms=10038.8 ok=true
+RESULT engine run=2 parse_ms=1539.2 compile_ms=594.7 total_ms=2133.9 ok=true
+RESULT engine run=3 parse_ms=997.3 compile_ms=441.7 total_ms=1439.0 ok=true
+RESULT engine run=4 parse_ms=1214.5 compile_ms=399.4 total_ms=1613.9 ok=true
+RESULT engine run=5 parse_ms=1057.7 compile_ms=405.7 total_ms=1463.4 ok=true
+RESULT engine run=6 parse_ms=1109.5 compile_ms=440.2 total_ms=1549.7 ok=true
+RESULT engine run=7 parse_ms=947.9 compile_ms=436.4 total_ms=1384.3 ok=true
+RESULT engine run=8 parse_ms=954.5 compile_ms=334.5 total_ms=1289.1 ok=true
+RESULT engine run=9 parse_ms=1081.5 compile_ms=382.3 total_ms=1463.8 ok=true
+RESULT engine run=10 parse_ms=974.9 compile_ms=455.4 total_ms=1430.3 ok=true
