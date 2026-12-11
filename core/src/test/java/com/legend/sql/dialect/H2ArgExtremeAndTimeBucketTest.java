@@ -106,7 +106,18 @@ class H2ArgExtremeAndTimeBucketTest {
         for (String q : new String[] {"0 - 5", "$x.seq->toOne() - 10", "$x.seq->toOne() + 1"}) {
             var e = assertThrows(Exception.class, () -> run("|#>{local::DB.t}#->extend(~b: x|$x.tm->timeBucket(" + q
                     + ", DurationUnit.MINUTES))->select(~[b])"));
-            assertTrue(String.valueOf(e.getMessage()).contains("computed quantity"), String.valueOf(e.getMessage()));
+            assertTrue(String.valueOf(e.getMessage()).contains("not an integer literal"), String.valueOf(e.getMessage()));
+        }
+    }
+
+    @Test
+    void aUnitBelowASecondIsRefusedByName() {
+        // Pure's timeBucket takes YEARS down to SECONDS and raises "Unsupported duration unit" below; the floored
+        // modulo would answer one (PR #212's third audit, 2026-12-11: 09:04:59.123 answered 09:04:59 for 5 ms)
+        for (String unit : new String[] {"MILLISECONDS", "MICROSECONDS"}) {
+            var e = assertThrows(Exception.class, () -> run("|#>{local::DB.t}#->extend(~b: x|$x.tm->timeBucket(5,"
+                    + " DurationUnit." + unit + "))->select(~[b])"));
+            assertTrue(String.valueOf(e.getMessage()).contains("Unsupported duration unit"), String.valueOf(e.getMessage()));
         }
     }
 }

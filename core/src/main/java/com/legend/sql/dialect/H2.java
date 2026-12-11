@@ -898,13 +898,17 @@ public class H2 extends AnsiSqlRenderer {
         com.legend.sql.DatePart unit = part(a.get(0));
         SqlExpr n = a.get(1);
         if (!(n instanceof SqlExpr.IntLit q)) {
-            throw new DialectCapability("a time bucket of a computed quantity reached H2: its spelling takes an integer"
-                    + " literal quantity of at least 1 (Pure raises \"Unsupported duration quantity\" below 1, which the"
-                    + " floored modulo would answer)");
+            throw new DialectCapability("a time bucket of a quantity that is not an integer literal reached H2: its"
+                    + " spelling takes an integer literal quantity of at least 1 (Pure raises \"Unsupported duration"
+                    + " quantity\" below 1, which the floored modulo would answer)");
         }
         if (q.value() < 1) {
             throw new DialectCapability("a time bucket of quantity " + q.value() + " reached H2: Pure's timeBucket takes a"
                     + " quantity of at least 1 (\"Unsupported duration quantity\")");
+        }
+        if (unit == com.legend.sql.DatePart.MILLISECOND || unit == com.legend.sql.DatePart.MICROSECOND) {
+            throw new DialectCapability("a " + unit + " time bucket reached H2: Pure's timeBucket takes YEARS down to"
+                    + " SECONDS (\"Unsupported duration unit\"; PR #212's third audit, 2026-12-11)");
         }
         SqlExpr t = a.get(2);
         Long micros = bucketMicros(unit);
@@ -927,7 +931,8 @@ public class H2 extends AnsiSqlRenderer {
                 .append(") + ").piece(size).append(", ").piece(size).append("), TIMESTAMP '1970-01-01 00:00:00')");
     }
 
-    /** A fixed-length unit's length in microseconds; null for a calendar one. */
+    /** A fixed-length unit's length in microseconds, from a week down to a second (Pure's units); null for a calendar
+     *  one, and for one below a second, which Pure's timeBucket refuses. */
     private static @com.legend.base.Nullable Long bucketMicros(com.legend.sql.DatePart unit) {
         return switch (unit) {
             case WEEK -> 7L * 86400000000L;
@@ -935,9 +940,7 @@ public class H2 extends AnsiSqlRenderer {
             case HOUR -> 3600000000L;
             case MINUTE -> 60000000L;
             case SECOND -> 1000000L;
-            case MILLISECOND -> 1000L;
-            case MICROSECOND -> 1L;
-            case YEAR, QUARTER, MONTH, NANOSECOND, DAY_OF_YEAR, ISO_DAY_OF_WEEK -> null;
+            case YEAR, QUARTER, MONTH, MILLISECOND, MICROSECOND, NANOSECOND, DAY_OF_YEAR, ISO_DAY_OF_WEEK -> null;
         };
     }
 
