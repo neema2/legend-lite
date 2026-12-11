@@ -300,6 +300,19 @@ class RevertsByContent(RealGit):
         self.assertEqual([(HEAD, "success", "audited at tier 2, xhigh")], repo.set)
 
 
+class CleanMergeGitFails(unittest.TestCase):
+    """A merge-tree that fails for another reason than a conflict (exit 128, e.g. a lazy blob fetch that failed) is not
+    reported as a conflict: the merge does not carry either way, but the reason says what happened."""
+
+    def test_a_git_failure_is_not_called_a_conflict(self):
+        def git(*args):
+            if args[0] == "merge-tree":
+                raise subprocess.CalledProcessError(128, ["git", *args], stderr="fatal: could not fetch")
+            return ""
+        why = gate.clean_merge(git, "a" * 40, ("b" * 40, "c" * 40), "origin/main")
+        self.assertEqual("aaaaaaaaaa could not be checked (git merge-tree exited 128)", why)
+
+
 @unittest.skipUnless(_merge_tree_can_revert(), "git older than 2.40: the gate's merge-tree --write-tree")
 class CarriesForward(RealGit):
     """An audit carrying forward to a head with no record of its own (the merge flow, amended 2026-12-11: "an audit

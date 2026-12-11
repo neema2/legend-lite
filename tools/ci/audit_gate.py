@@ -167,7 +167,9 @@ def clean_merge(git, sha, parents, base_ref):
         tree = git("merge-tree", "--write-tree", first, second).split("\n", 1)[0].strip()
     except subprocess.CalledProcessError as e:  # a conflict (exit 1), or git failed
         print("git merge-tree exited %d: %s" % (e.returncode, (e.stderr or "").strip()[:300]))
-        return "%s resolved a conflict" % sha[:10]
+        if e.returncode == 1:
+            return "%s resolved a conflict" % sha[:10]
+        return "%s could not be checked (git merge-tree exited %d)" % (sha[:10], e.returncode)
     if tree != git("rev-parse", sha + "^{tree}").strip():
         return "%s is not git's own merge of its parents" % sha[:10]
     return None

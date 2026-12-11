@@ -307,7 +307,8 @@ with the user's words: [the ruling](docs/decisions/dev-loop-and-landing-2026-12-
    Markdown outside the rules (tier 0 by `tools/ci/tiers.py`: never `AGENTS.md`, `docs/decisions/`, `docs/designs/`,
    `docs/register/` or a file `AGENTS.md` links) or are clean merges of `main` (the gate checks this); anything else
    after it (code, a workflow, a build file, a merge that resolved a conflict) is re-audited, that diff alone. A third
-   round goes to the user. Its record line is posted on the PR.
+   round goes to the user. Its record line is posted on the PR. In full: [the merge flow, amended
+   2026-12-11](docs/decisions/merge-flow-2026-12-10.md).
 6. **Bring to the user,** unmerged, every test whose answer moves (what a program or query is expected to answer
    changes, or a test is deleted or skipped; not a red test turning green, a pin going down or a revert PR) and every
    new difference from legend-engine, with its register row.
@@ -358,6 +359,8 @@ text: [pushing to main](docs/decisions/pushing-to-main.md).
 
 ## Asking the user
 
+In full: [the merge flow, amended 2026-12-11](docs/decisions/merge-flow-2026-12-10.md).
+
 - **Decide and do, without asking,** everything the rules already allow: opening, pushing and marking a PR ready;
   labels; a nightly trial; a timing or probe run; a follow-up PR for a finding; merging when the merge flow's
   conditions hold.
@@ -365,7 +368,7 @@ text: [pushing to main](docs/decisions/pushing-to-main.md).
   change to one; a push to `main`; anything irreversible or costly.
 - **Ask once:** one message at a natural checkpoint, every open decision with a recommendation and its reason. Never
   ask again what was answered; never ask before the result it depends on is in; never call a PR ready before its audit
-  passed for the commit that will merge.
+  passed for, or carries to, the commit that will merge.
 - **Keep the work moving between questions:** what waits on CI or an audit runs in parallel, and a report gives
   results, not progress.
 
