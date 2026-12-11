@@ -13,3 +13,10 @@ genrule(
     outs = ["txt.bin"],
     cmd = "s=$$(cat $(location seed.txt)); seq 1 3600000 | sed \"s/$$/ $$s/\" > $@",
 )
+
+genrule(
+    name = "rnd40",
+    srcs = ["seed.txt"],
+    outs = ["rnd40.bin"],
+    cmd = "cat $(location seed.txt) > $@ && head -c 41943040 /dev/urandom >> $@",
+)
