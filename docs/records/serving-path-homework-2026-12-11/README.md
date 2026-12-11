@@ -76,6 +76,11 @@ What the sketch does not settle:
 - **The types.** Five formats, no nested type, no dictionary, a zero offset only.
 - **The lengths.** It works them out itself, with no check beyond the JDK's own bounds on each segment.
 
+The design takes neither way out of the JDBC driver. The warehouse server already reads DuckDB through its C library
+(`warehouse/src/main/java/com/legend/warehouse/server/duck/`: "no JDBC, no reflection, no library beyond DuckDB's
+own"), a chunk becoming Arrow buffers in one call, and the design gives core's DuckDB connector sessions on that
+binding. What this sketch shows stands: the speed is DuckDB's export, and the JDK alone reads it.
+
 ## 4. Jetty 12.1.16's core, as run (`probes/JettySpike.java`)
 
 **The jars (5, 2,324 KB):** `jetty-server` 690 KB, `jetty-http` 472, `jetty-io` 377, `jetty-util` 717, and `slf4j-api`
