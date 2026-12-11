@@ -4,9 +4,10 @@
 # (`bazel test //gates:local`). A lane's members are listed here and nowhere else. `lanes` is every lane; CI's product
 # job holds that every test in the repository is in some lane or in `heavy` (`bazel query 'tests(//...) except
 # tests(//gates:lanes) except tests(//gates:heavy)'` is empty: a query's //... includes manual targets). A test that
-# cannot run on a platform says so itself (target_compatible_with) and its suite skips it there; a test CI runs on
-# Linux only as a matter of cost carries the tag `ci-linux-only`, which gates-run.yml filters on macOS and Windows
-# (`--test_tag_filters=-ci-linux-only`), so a desk still runs it anywhere. The heavy, manual tests are `heavy`, for a
+# cannot run on a platform, or runs on one alone, says so itself (target_compatible_with), and Bazel skips it
+# elsewhere, in a suite or named in a shard: the browser harnesses and the workflows' guard run on Linux x86-64 alone
+# (//tools/platforms:defs.bzl's LINUX_X86_64_ONLY; CI where Bazel judges, PR 3, 2026-12-10, replacing CI's tag
+# `ci-linux-only`). The heavy, manual tests are `heavy`, for a
 # scheduled run, never per push. No PRs: a landing is an audit,
 # the local gate, one full CI run on its branch, and a push of that commit to main
 # (docs/build-inventory/program/START_HERE.md §4).
@@ -200,6 +201,8 @@ test_suite(
         "//tools/browser:revision_test",
         "//tools/bump:bump_test",
         "//tools/census:tools_build_test",
+        # the merge flow's tier and audit status (2026-12-10, docs/decisions/merge-flow-2026-12-10.md)
+        "//tools/ci:audit_test",
         "//tools/ci:heavy_groups_test",
         # the night's verdict and the PR's plan from it (the nightly redesign, 2026-12-08)
         "//tools/ci:night_test",
@@ -311,7 +314,7 @@ test_suite(
     tests = [
         "//pct:engine_lane_h2_test",
         # lite's own channel B on H2's Relation suite, both judges, its ledger's rows (2026-12-06, the user's "Channel B
-        # okay": inside this job, never a job of its own; Linux only in CI)
+        # okay": inside this job, never a job of its own; on every platform since 2026-12-10)
         "//pct:pct_channel_b_lite_h2",
         # the five suites (2026-11-26, the user's question "Should we run full h2 pct like duck?" and the
         # orchestrator's decision: Essential, Grammar, Standard and Unclassified joined Relation)
@@ -414,6 +417,10 @@ test_suite(
         "//python:ts_builder_test",
         # the wheel as a developer installs it: a fresh environment, offline, nothing from the repository
         "//python:wheel_test",
+        # :serve's executable is the server itself and, started with no shell, receives an argument holding '&' and a
+        # space intact (U-6; a test since 2026-12-10, beside the warehouse job's `bazel run` and grep, which still check
+        # `bazel run`'s own passing of arguments)
+        "//warehouse:launch_test",
         "//warehouse:postgres_live",
         "//warehouse:postgres_live_native",
         "//warehouse:tests_native",
@@ -423,8 +430,8 @@ test_suite(
 
 # DataCube: its unit tests (the live-vs-snap test against the native warehouse among them), the app in Chromium, every
 # browser harness as a test (//datacube:browser: the smoke harness on every platform; features, page, layout, charts,
-# cubes, real data, remote, upload, wasm-browser and stress on Linux only in CI, by their `ci-linux-only` tag, which
-# gates-run.yml filters on macOS and Windows), and the planner compiled to WebAssembly, which the tab runs (its TeaVM
+# cubes, real data, remote, upload, wasm-browser and stress on Linux x86-64 alone, by their target_compatible_with), and
+# the planner compiled to WebAssembly, which the tab runs (its TeaVM
 # build keeps it out of `core`)
 test_suite(
     name = "datacube",
@@ -449,7 +456,7 @@ test_suite(
 )
 
 # the UI apps: Studio and Query, the saved-query store they share (against the page's own store, legend-lite's
-# server, and the share link), and their browser harnesses as tests (Linux only in CI, the same tag): Studio's whole
+# server, and the share link), and their browser harnesses as tests (on Linux x86-64 alone): Studio's whole
 # loop, Query end to end against a legend-lite server and a warehouse it starts, the one-origin site
 test_suite(
     name = "ui",
@@ -460,7 +467,7 @@ test_suite(
         "//query-store:share_test",
         "//query-store:wasm_test",
         "//query:tests",
-        # Query's hand tools compile (Linux only in CI, like the test: the closure holds the native image)
+        # Query's hand tools compile (on Linux x86-64 alone, like the test: the closure holds the native image)
         "//query:tools_build_test",
         "//query:verify_test",
         "//site:verify_test",

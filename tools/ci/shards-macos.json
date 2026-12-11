@@ -235,13 +235,13 @@
   },
   {
    "key": "shard-04",
-   "title": "shard-04: checks 96, datacube 78, ui 6, pct_duckdb 1",
+   "title": "shard-04: checks 97, datacube 78, ui 6, pct_duckdb 1",
    "stage": "early",
    "noc": false,
    "est_s": 488,
    "waits_for": [],
    "lanes": {
-    "checks": 96,
+    "checks": 97,
     "datacube": 78,
     "ui": 6,
     "pct_duckdb": 1
@@ -407,6 +407,7 @@
     "//spec:update_ratchets_test",
     "//tools/browser:proxy_args_test",
     "//tools/bump:bump_test",
+    "//tools/ci:audit_test",
     "//tools/ci:night_test",
     "//tools/deps:bundle_inputs_test",
     "//tools/deps:core_layering_test",

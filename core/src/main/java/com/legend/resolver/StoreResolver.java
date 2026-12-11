@@ -31,6 +31,7 @@ import com.legend.compiler.spec.typed.TypedGraphFetch;
 import com.legend.compiler.spec.typed.TypedGraphTree;
 import com.legend.compiler.spec.typed.TypedGroupBy;
 import com.legend.compiler.spec.typed.TypedIf;
+import com.legend.compiler.spec.typed.TypedAsOfJoin;
 import com.legend.compiler.spec.typed.TypedJoin;
 import com.legend.compiler.spec.typed.TypedLambda;
 import com.legend.compiler.spec.typed.TypedLimit;
@@ -647,7 +648,7 @@ public final class StoreResolver {
                     nav.withSource(resolveNode(nav.source(), context), nav.info());
             case TypedJoin j -> structural(j, context);
             // an AS-OF join is a join: its two sides resolve, its match and key lambdas ride along over their columns
-            case com.legend.compiler.spec.typed.TypedAsOfJoin aj -> structural(aj, context);
+            case TypedAsOfJoin aj -> structural(aj, context);
             // map over RELATION rows above a class chain (the object-space
             // map arms matched earlier; this is the relation-space wrapper)
             case TypedMap m

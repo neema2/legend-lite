@@ -145,9 +145,17 @@ What has changed in the mechanics this ruling describes (the plan "CI where Baze
 
 - **Bazel judges.** Every job's result, a PR's and the night's, is Bazel's exit code; `tools/ci/nightly_verdict.py` is
   deleted. Bazel's event log is read only to describe (`tools/ci/bep.py`: the job's summary, and the `results.json` the
-  night's report reads). Two things still read Bazel's console in the test step, until the plan's PRs remove them:
-  `tools/ci/bazel-retry.sh`, which runs Bazel once more on an infrastructure failure and keeps that run's exit (PR 2),
-  and the exit-4 check that greens a macOS or Windows job holding only Linux-only tests (PR 3).
+  night's report reads). One thing still reads Bazel's console, a stated exception: the warehouse's launch check, a
+  `bazel run` of the server that greps its refusal (the plan's 6.6; the user, 2026-12-10: "Keep the bazel run check").
+  The plan's PR 3 removed the other two: the exit-4 check that greened a macOS or Windows job holding only Linux-only
+  tests went with the tag filter that caused it (a test's platforms are its own `target_compatible_with`, and Bazel
+  skips a test incompatible with the platform, exiting 0 even when it skips every test of a job), and the late shards'
+  analysis is a `bazel build --nobuild`, judged by its exit. `tools/ci/bazel-retry.sh` is gone (PR 2): Bazel's own
+  flags prevent what infrastructure trouble they can (a test command never retries, which would rewrite its event log; a
+  build keeps Bazel's own retry of a lost cache blob, the user, 2026-12-10: "Yes, builds keep Bazel's retry"), and a job
+  that still fails on it is rerun whole, once, by `tools/ci/rerun.py`, from facts alone: a test job's `results.json`, a
+  failed build's recorded Bazel exit (a build writes no event log), and GitHub's own job and step results, never a log's
+  text.
 - **The known reds are two test suites**, `//gates:known_red` and `//gates:cloud_bigquery_known_red`, replacing
   `tools/ci/nightly_known_red.txt`. No gating job runs them, so `run-heavy` and `run-cloud` are judged strictly, as
   `run-platforms` was; the nightly runs them in report-only jobs, a job being report-only exactly when it runs one of
@@ -161,3 +169,15 @@ What has changed in the mechanics this ruling describes (the plan "CI where Baze
 - **The nightly retries a failing test once**, as PRs do (`--flaky_test_attempts=2`), and the night's report lists
   every flaky test with how many of the last 10 nights it flaked. The user, 2026-12-10: "Can do retry but Just always
   report on flaky tests".
+
+## Amended (2026-12-10): the merge flow
+
+`merge-flow-2026-12-10.md` (the user, 2026-12-10: "mostly take me out of the merge flow"). "A change lands through a
+pull request, merged on the user's word" and "Marking it ready for review, and merging, stay the user's word" become
+an agent's for its own PR, once `gates green` holds through the merge queue, an independent audit at the PR's tier
+passed for the exact commit, its design is signed off or confirmed unneeded, and no escalation is open (its section 3);
+someone else's PR lands on the user's approving review. "The owner merges it by bypass", for a documentation-only PR,
+becomes the interim rule of its section 6, until `gates green` reports on every PR. Revert on red becomes: roll forward
+if the fix is simple, else a revert PR (section 5). The audit's effort follows the PR's tier, in place of "high effort;
+xhigh before a landing" (section 4). Step 6's "every test whose answer moves" is defined, and goes to the user
+unmerged (section 2).

@@ -679,7 +679,11 @@ _LANE_LEDGER = "src/test/java/org/finos/legend/lite/pct/Test_LegendLite_%s_%sFun
 # overload CI in general"; docs/records/build-both-judges-2026-12-06/BUILD.md): the LITE-PCT lane's rules
 # (-Dlegend.harness.door=lite: the product's options and settings, both judges isolated) on H2's Relation suite and
 # Postgres's five, each judged by its own rows of channelb/ledger.tsv (lanes h2-lite and postgres-lite). Per push inside
-# the existing PCT jobs (//gates:pct_h2, //gates:pct_postgres), never a job of their own; Linux only in CI for cost.
+# the existing PCT jobs (//gates:pct_h2, //gates:pct_postgres), never a job of their own. On every platform, the nightly's
+# included, since 2026-12-10 (CI where Bazel judges, PR 3: docs/records/ci-bazel-judges-2026-12-10/PLAN.md section 6.6):
+# a database's answer can depend on the machine (the arm64 stdDev row, #186), and Bazel fetches Postgres for all five
+# platforms (tools/postgres/postgres.bzl); until then CI ran them on Linux only, by the tag `ci-linux-only`, for a cost
+# no one recorded.
 _LITE_CHANNEL_B_LANES = {
     "h2": ["Relation"],
     "postgres": _SUITES,
@@ -699,7 +703,6 @@ _LITE_CHANNEL_B_LANES = {
     select = ["--select-class=org.finos.legend.lite.pct.channelb.ChannelB%sTest" % s],
     # Postgres's was manual, in //gates:heavy, from 2026-12-06 until lite's Postgres SQL stopped making the two judges
     # disagree on six bodies (follow-ups 5c3 and 5c4, fixed 2026-12-07: docs/records/build-postgres-b-2026-12-07/BUILD.md)
-    tags = ["ci-linux-only"],
     target_compatible_with = compat,
     upstream = True,
     runtime_deps = [":pct_tests_lib"] + deps,

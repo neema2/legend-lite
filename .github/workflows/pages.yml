@@ -80,8 +80,6 @@ jobs:
       - name: bazel build //site:dist
         env:
           LOW_MEMORY: "false"
-          PLATFORM: linux
-          LINUX_ONLY_TESTS: ci-policy
         run: |
           set -euo pipefail
           . tools/ci/lane-flags.sh
