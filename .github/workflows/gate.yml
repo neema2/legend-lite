@@ -231,17 +231,25 @@ jobs:
 
   # THE CLOUD DATABASES ON A PR (the label run-cloud; the user, 2026-12-09): the nightly's cloud jobs, with the cache
   # (cacheable since 2026-12-09: pct/BUILD.bazel's cloud lanes), judged by Bazel's exit code. One-shot: on for one run. The repository's AWS key reaches a branch of this repository only (never a fork's PR).
+  # Fourteen jobs at once, each a suite of gates/BUILD.bazel's cloud groups, its tests at once as far as Bazel's memory
+  # budget lets them (the cloud jobs within
+  # eight minutes, 2026-12-11: docs/records/ci-bazel-judges-2026-12-10/PLAN.md section 6.13; four jobs and 25 to 31
+  # minutes until then). AFTER THE BUILD STAGE, under the PR's cap of 50 jobs at once: the stage, the early shards and
+  # the late ones all start with the plan, 46 to 48 jobs a minute in (runs 48750298138, 48800212637), and fall to about
+  # 30 by the stage's end (88 to 104 s on a commit whose builds are cached, as a run-cloud run's usually are; 323 s on a
+  # change to core), when these fourteen start; until then the four cloud jobs started with them. They read nothing the
+  # stage builds: a stage that failed holds them back no further (!cancelled())
   cloud:
-    needs: [plan]
-    if: ${{ needs.plan.outputs.cloud == 'true' }}
+    needs: [plan, linux-build]
+    if: ${{ !cancelled() && needs.plan.outputs.cloud == 'true' }}
     uses: ./.github/workflows/gates-run.yml
     secrets: inherit
     with:
       runs-on: ubuntu-24.04
       platform: linux
       mode: suites
-      suites: cloud_snowflake_ts,cloud_snowflake,cloud_databricks,cloud_bigquery
-      max-parallel: 4
+      suites: cloud_snowflake_ts_island,cloud_snowflake_ts_replay,cloud_snowflake_essential,cloud_snowflake_grammar_unclassified,cloud_snowflake_relation,cloud_snowflake_standard,cloud_databricks_essential,cloud_databricks_grammar_unclassified,cloud_databricks_relation,cloud_databricks_standard,cloud_bigquery_essential,cloud_bigquery_grammar_unclassified,cloud_bigquery_relation,cloud_bigquery_standard
+      max-parallel: 14
       test-jobs: 12
       step-timeout: 100
       job-timeout: 120

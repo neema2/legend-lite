@@ -817,9 +817,10 @@ test_suite(
 #   into theirs -- early shards, and late ones that wait for the build-stage jobs they read. Until
 #   2026-12-10 the heavy correctness tests were here too (nightly_servers, nightly_pct, nightly_corpora): CI where Bazel
 #   judges, PR 5, made them the lanes `servers`, `pct_more` and `corpora` above.
-# - THE CLOUD (`cloud_*`): one job each, the repository's credentials, a red to the night's issue, and on a PR only by its
-#   label run-cloud (2026-12-09; the clouds' money): each database's PCT, channels A and B; Snowflake's #TS tests in one job, every shard and
-#   part at once (the warehouse is billed while it is up, and these wait on its compiler).
+# - THE CLOUD (`cloud_*`): each database's group the union of its jobs' suites (four for each database's PCT, channels
+#   A and B; two for Snowflake's #TS tests: below), the repository's credentials, a red to the night's issue, and on a
+#   PR only by its label run-cloud (2026-12-09; the clouds' money). A job's tests run at once (the warehouse is billed
+#   while it is up, and these wait on it: the cloud jobs within eight minutes, 2026-12-11).
 # - BY HAND (`heavy_dispatch`).
 # - THE KNOWN REDS (`known_red`, `cloud_bigquery_known_red`), the nightly's quarantine, below.
 
@@ -888,45 +889,210 @@ test_suite(
     tests = [],
 )
 
-# Databricks: PCT channels A and B
+# THE CLOUD'S JOBS (the cloud jobs within eight minutes, 2026-12-11: docs/records/ci-bazel-judges-2026-12-10/PLAN.md
+# section 6.13; the user: "would like to dig in and see if we can get all the cloud jobs to finish within 8 min PR time"):
+# each database's group below is the union of its jobs' suites, and each job is one of these suites, so a cloud test is
+# in one job (gate.yml's and nightly.yml's lists name the jobs). A cloud test waits on its database, one statement at a
+# time, so a job's length is its slowest test once its tests run at once: each PCT job holds one suite's channels A and
+# B (two JVMs of 4,096 and 2,048 MB on a 16 GB runner), Grammar's and Unclassified's together (the two shortest); the
+# #TS tests are two jobs, the island's six shards, and the other five (1,024 MB each). Until then one job a database:
+# its ten PCT tests three or four at once (Bazel's --jobs, the runner's four cores, capped the cloud's
+# --local_test_jobs=12), 6.9 to 12.5 minutes; the #TS job four at once, 24 to 31 minutes (section 6.13's profile).
+# BAZEL'S MEMORY BUDGET KEEPS A JOB INSIDE ITS RUNNER: with --local_test_jobs set, Bazel 9.3.3 still counts each test's
+# resources:memory tag (its memory_mb) against .bazelrc's --local_resources=memory=HOST_RAM*.6, about 9.6 GB on a 16 GB
+# runner, beside the number of tests (the audit of #232, round 2; round 1 said otherwise, wrongly). The packing decides
+# how many fit at once: a suite's two (6,144 MB) together, Grammar's and Unclassified's four (12,288 MB) three at once.
+# A NEW CLOUD TEST GOES INTO ONE OF THESE JOB SUITES: one listed only in a database's group passes the guards and runs
+# in no job.
+
+# Databricks's Essential, channels A and B
+test_suite(
+    name = "cloud_databricks_essential",
+    tags = ["manual"],
+    tests = [
+        "//pct:pct_channel_b_databricks_essential",
+        "//pct:pct_databricks_essential",
+    ],
+)
+
+# Databricks's Grammar and Unclassified, channels A and B
+test_suite(
+    name = "cloud_databricks_grammar_unclassified",
+    tags = ["manual"],
+    tests = [
+        "//pct:pct_channel_b_databricks_grammar",
+        "//pct:pct_channel_b_databricks_unclassified",
+        "//pct:pct_databricks_grammar",
+        "//pct:pct_databricks_unclassified",
+    ],
+)
+
+# Databricks's Relation, channels A and B
+test_suite(
+    name = "cloud_databricks_relation",
+    tags = ["manual"],
+    tests = [
+        "//pct:pct_channel_b_databricks_relation",
+        "//pct:pct_databricks_relation",
+    ],
+)
+
+# Databricks's Standard, channels A and B
+test_suite(
+    name = "cloud_databricks_standard",
+    tags = ["manual"],
+    tests = [
+        "//pct:pct_channel_b_databricks_standard",
+        "//pct:pct_databricks_standard",
+    ],
+)
+
+# Databricks: PCT channels A and B, its jobs above
 test_suite(
     name = "cloud_databricks",
     tags = ["manual"],
     tests = [
-        "//pct:pct_channel_b_databricks",
-        "//pct:pct_databricks",
+        ":cloud_databricks_essential",
+        ":cloud_databricks_grammar_unclassified",
+        ":cloud_databricks_relation",
+        ":cloud_databricks_standard",
     ],
 )
 
-# BigQuery: PCT channels A and B
+# BigQuery's Essential, channels A and B
+test_suite(
+    name = "cloud_bigquery_essential",
+    tags = ["manual"],
+    tests = [
+        "//pct:pct_bigquery_essential",
+        "//pct:pct_channel_b_bigquery_essential",
+    ],
+)
+
+# BigQuery's Grammar and Unclassified, channels A and B
+test_suite(
+    name = "cloud_bigquery_grammar_unclassified",
+    tags = ["manual"],
+    tests = [
+        "//pct:pct_bigquery_grammar",
+        "//pct:pct_bigquery_unclassified",
+        "//pct:pct_channel_b_bigquery_grammar",
+        "//pct:pct_channel_b_bigquery_unclassified",
+    ],
+)
+
+# BigQuery's Relation, channels A and B
+test_suite(
+    name = "cloud_bigquery_relation",
+    tags = ["manual"],
+    tests = [
+        "//pct:pct_bigquery_relation",
+        "//pct:pct_channel_b_bigquery_relation",
+    ],
+)
+
+# BigQuery's Standard, channels A and B
+test_suite(
+    name = "cloud_bigquery_standard",
+    tags = ["manual"],
+    tests = [
+        "//pct:pct_bigquery_standard",
+        "//pct:pct_channel_b_bigquery_standard",
+    ],
+)
+
+# BigQuery: PCT channels A and B, its jobs above
 test_suite(
     name = "cloud_bigquery",
     tags = ["manual"],
     tests = [
-        "//pct:pct_bigquery",
-        "//pct:pct_channel_b_bigquery",
+        ":cloud_bigquery_essential",
+        ":cloud_bigquery_grammar_unclassified",
+        ":cloud_bigquery_relation",
+        ":cloud_bigquery_standard",
     ],
 )
 
-# Snowflake: PCT channels A and B (the user, 2026-12-07: "Snowflake nightly")
+# Snowflake's Essential, channels A and B
+test_suite(
+    name = "cloud_snowflake_essential",
+    tags = ["manual"],
+    tests = [
+        "//pct:pct_channel_b_snowflake_essential",
+        "//pct:pct_snowflake_essential",
+    ],
+)
+
+# Snowflake's Grammar and Unclassified, channels A and B
+test_suite(
+    name = "cloud_snowflake_grammar_unclassified",
+    tags = ["manual"],
+    tests = [
+        "//pct:pct_channel_b_snowflake_grammar",
+        "//pct:pct_channel_b_snowflake_unclassified",
+        "//pct:pct_snowflake_grammar",
+        "//pct:pct_snowflake_unclassified",
+    ],
+)
+
+# Snowflake's Relation, channels A and B
+test_suite(
+    name = "cloud_snowflake_relation",
+    tags = ["manual"],
+    tests = [
+        "//pct:pct_channel_b_snowflake_relation",
+        "//pct:pct_snowflake_relation",
+    ],
+)
+
+# Snowflake's Standard, channels A and B
+test_suite(
+    name = "cloud_snowflake_standard",
+    tags = ["manual"],
+    tests = [
+        "//pct:pct_channel_b_snowflake_standard",
+        "//pct:pct_snowflake_standard",
+    ],
+)
+
+# Snowflake: PCT channels A and B (the user, 2026-12-07: "Snowflake nightly"), its jobs above
 test_suite(
     name = "cloud_snowflake",
     tags = ["manual"],
     tests = [
-        "//pct:pct_channel_b_snowflake",
-        "//pct:pct_snowflake",
+        ":cloud_snowflake_essential",
+        ":cloud_snowflake_grammar_unclassified",
+        ":cloud_snowflake_relation",
+        ":cloud_snowflake_standard",
     ],
 )
 
-# Snowflake's #TS tests, in one job at once: the documents' examples, the island (six shards), the gallery's replay (four
-# parts)
+# Snowflake's #TS island, its six shards at once (each shard a JVM of its own with its own workspaces)
+test_suite(
+    name = "cloud_snowflake_ts_island",
+    tags = ["manual"],
+    tests = [
+        "//core:ts_island_snowflake_test",
+    ],
+)
+
+# Snowflake's other #TS tests, at once: the documents' examples, the gallery's replay (four parts)
+test_suite(
+    name = "cloud_snowflake_ts_replay",
+    tags = ["manual"],
+    tests = [
+        "//core:ts_documents_snowflake_test",
+        "//core:ts_replay_snowflake_test",
+    ],
+)
+
+# Snowflake's #TS tests, its two jobs above
 test_suite(
     name = "cloud_snowflake_ts",
     tags = ["manual"],
     tests = [
-        "//core:ts_documents_snowflake_test",
-        "//core:ts_island_snowflake_test",
-        "//core:ts_replay_snowflake_test",
+        ":cloud_snowflake_ts_island",
+        ":cloud_snowflake_ts_replay",
     ],
 )
 
