@@ -138,3 +138,32 @@ need:
 - ClickHouse's depth setting written by its dialect;
 - the averages' NULL-skipping and seeds (`ewmaFrom`'s `at` and `seed`) carried through the step;
 - BigQuery's cap, which no #TS v1 database has, ruled.
+
+## ramp C: also accidental, about 200 times (2026-12-11)
+
+ramp C is `sharpe_ratio(close[symbol = 'NVDA'], w => 63, r => 10)`: gs-quant's ramp, "to date" up to the 63rd point,
+then a rolling 63, from the 11th point on. It was measured as macd C was.
+
+| | SQL | levels | written out | Snowflake compile | its run | answer |
+|---|---|---|---|---|---|---|
+| lite at main 5f08619 | 14,977 chars | 23 | 16,500 | **109.2 s** (and 109.1 s again to run it) | under 1 s | 1,293 rows |
+| written by hand, lean (`ramp-C.lean.sql`) | 1,633 chars | 5 | 1,340 | **0.35 to 0.53 s** | 0.76 s | the same 1,293 rows, within 3.4e-16 of DuckDB's (lite's own Snowflake answer: 3.4e-16) |
+
+The hand version runs unchanged on DuckDB and Snowflake. Its first draft differed by 3.3e-9 on Snowflake alone:
+`365.25 / <days>` was a DECIMAL division there. Casting the days to DOUBLE, as lite does, made it exact.
+
+Written-out size does not explain this one (16,500 nodes against macd C's 2.1 million). What is accidental:
+
+1. **The same line three times.** The raw line, the "to date" ratio and the rolling ratio are three branches of a
+   `UNION ALL`, then picked by counting each branch's rows. The two ratio branches each rebuild everything from
+   `__let0`: the returns, the periods a year, the volatility, the annualized return, and a join of the return and the
+   volatility on the date. The hand version is one pass, picking with `CASE WHEN i <= 63`.
+2. **Per-line constants computed on every row.** The periods a year (a 13-way CASE over the line's average date gap) is
+   computed from three whole-line windows (`MAX`, `MIN` and `COUNT` of each date's epoch milliseconds) on every row.
+   It is read twice inside the `STDDEV` and `COUNT` window arguments (a sign guard, then `SQRT`). The hand version
+   computes it once, in a one-row aggregate joined to the line.
+3. **Constants computed at run time.** A day's milliseconds is written as
+   `epoch_ms('1970-01-02') - epoch_ms('1970-01-01')`, behind a zero guard, twice in each branch. A date's day number is
+   `DATE_PART(EPOCH_MICROSECOND, CAST(date AS TIMESTAMPNTZ)) / 1000` and so on, where `date - DATE '1970-01-01'`
+   does. The negative-ramp check is `CASE WHEN FALSE THEN <raise>`.
+4. **Guards** for several rows on a date, and for two lines meeting, in each branch.
