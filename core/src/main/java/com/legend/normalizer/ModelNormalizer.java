@@ -156,13 +156,9 @@ public final class ModelNormalizer {
         // receipts plan-audit-2026-09-26/step3/) put 13-15% of the whole lane
         // in NameResolver.resolveQuery rebuilding platform ∪ model as a fresh
         // set for EVERY statement of every synthesized body (Set.copyOf and
-        // addAll were the resolver's top callees). Same set, built here once.
-        java.util.Set<String> universe = new java.util.HashSet<>(
-                com.legend.compiler.NameResolver.platformFqns());
-        for (PackageableElement el : elements) {
-            universe.add(el.qualifiedName());
-        }
-        universe = java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(universe));
+        // addAll were the resolver's top callees). Same set, built here once, on the first synthesized body: the
+        // model's names indexed, the platform's layer shared (2026-12-11).
+        com.legend.compiler.NameUniverse universe = null;
         com.legend.model.ImportScope none = new com.legend.model.ImportScope.Builder().build();
         List<PackageableElement> out = new ArrayList<>(elements.size());
         for (PackageableElement el : elements) {
@@ -173,6 +169,14 @@ public final class ModelNormalizer {
                         .getOrDefault(fd.synthesizedFrom().ownerFqn(), none);
                 List<com.legend.protocol.spec.ValueSpecification> body = new ArrayList<>(fd.body().size());
                 boolean changed = false;
+                if (universe == null) {
+                    java.util.Set<String> names = new java.util.HashSet<>();
+                    for (PackageableElement e : elements) {
+                        names.add(e.qualifiedName());
+                    }
+                    universe = com.legend.compiler.NameUniverse.union(com.legend.compiler.NameResolver.platformFqns(),
+                            com.legend.compiler.NameUniverse.indexed(java.util.Collections.unmodifiableSet(names)));
+                }
                 for (var stmt : fd.body()) {
                     var resolved = com.legend.compiler.NameResolver.resolveQueryIn(stmt, scope, universe);
                     changed |= resolved != stmt;

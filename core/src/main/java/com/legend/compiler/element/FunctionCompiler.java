@@ -46,13 +46,19 @@ final class FunctionCompiler {
         // core_functions_standard's or/and/max bodies once produced wrong SQL, chB-std testOr). No name
         // is owned outright any more: the PCT rule and the platform-owned list are gone.
         List<Function> all = new ArrayList<>(Pure.nativeFunctionsAt(fqn));
-        java.util.Set<com.legend.model.FunctionId> catalogIds = new java.util.HashSet<>();
-        for (Function n : all) {
-            catalogIds.add(com.legend.model.FunctionId.of(n));
-        }
-        for (Function def : model.findFunction(fqn)) {
-            if (!catalogIds.contains(com.legend.model.FunctionId.of(def))) {
-                all.add(def);
+        List<Function> declared = model.findFunction(fqn);
+        if (all.isEmpty()) {
+            all.addAll(declared);
+        } else if (!declared.isEmpty()) {
+            // the ids only where both declare (a model function beside a catalog native): most calls name one side
+            java.util.Set<com.legend.model.FunctionId> catalogIds = new java.util.HashSet<>();
+            for (Function n : all) {
+                catalogIds.add(com.legend.model.FunctionId.of(n));
+            }
+            for (Function def : declared) {
+                if (!catalogIds.contains(com.legend.model.FunctionId.of(def))) {
+                    all.add(def);
+                }
             }
         }
         if (com.legend.builtin.DecisionProbe.INSTALLED != null) {
