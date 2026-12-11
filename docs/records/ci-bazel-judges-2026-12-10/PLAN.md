@@ -629,11 +629,37 @@ The user, 2026-12-11: "Let's do the PR to bring PR under 10 min".
      jobs at once for 42.
 - **Not changed:** the stage's poll of 30 s (it measured 31 to 34 s from a job's end to the wait's go): every late job
   reads the run's jobs once a poll with the run's token, which GitHub limits to 1,000 requests an hour a repository, and
-  the ten late jobs of a run, polling twice as often, would spend about twice the 70 requests a run they spend now, with
-  several PRs an hour. Bazel's version and flags. And `//compatibility/test-runner:guardrails` still waits for the
+  the twelve late jobs of a run, polling twice as often, would spend about twice the 70 to 80 requests a run they spend
+  now, with several PRs an hour. Bazel's version and flags. And `//compatibility/test-runner:guardrails` still waits for the
   native images, through `//core:shipped_edge_reach`, a `genquery` whose scope names them: a genquery reads the targets'
   graph, not their files, so it may need none of the stage, but `//tools/ci:shards_test` holds a test to every job a
   query of the graph says it reads, and changing that is a change to the guard (a follow-up, measured first).
+
+**As built (PR 6, #223, 2026-12-11).** Measured as the four runs were: a throwaway PR stacked on the branch, a public
+static method added to `LegendCompileException` (returning a value no earlier run used, so no cached result is shared).
+
+| | 48737832037 (#211) | 48747059678 (this PR, at cc28ecc81b) |
+|---|---|---|
+| first job's start to last job's end | 10.6 minutes (636 s) | **8.8 minutes (525 s)** |
+| jobs; the most at once | 47; 42 | 53; 48 |
+| test targets run afresh; answered from the cache | 400; 394 | 399; 395 |
+| the five that ended last (minutes into the run) | `warehouse` 10.5; shard-02 (door parity on H2, checks, DataCube) 9.9; shard-20 (the guardrails) 9.6; shard-26 (DataCube) 9.3; shard-12 (servers, PCT) 9.2 | shard-23 (`//datacube:verify_features_test`) 8.7; shard-24 (the guardrails) 8.6; `warehouse` 8.5; shard-29 (DataCube) 8.4; shard-26 (`//datacube:verify_flow_test`) 8.4 |
+| the last early shard; the last late job | 9.9; 10.5 | 8.4; 8.7 |
+| door parity on H2; on DuckDB | 9.9 (shard-02); 8.4 (shard-03) | 5.6 (shard-01, alone); 5.5 (shard-18, alone) |
+| `warehouse`; `warehouse_datacube` | 10.5 (its images 74 s, its tests 238 s) | 8.5 (tests 196 s); 7.2 (tests 121 s) |
+
+- **The stage ended later in 48747059678** (the product job at 297 s, against 239 to 273 in the four runs), so every
+  late job waited longer for it. One measurement: the four runs' pairs differ by 0 and 0.2 minutes, this PR's two
+  timings (9.0 and 8.8 minutes, the first below) by 0.2.
+- **The first timing** (48744527459, the throwaway #224 on 8b8c80292d: 9.0 minutes, 47 at once) ran the guardrails in
+  four shards and the two pages from the product job alone, and showed both items above: the guardrails' slowest shard
+  230.6 s (its job ended last, 8.9 minutes), and the no-C late shard building `//wasm:engine_planner` itself (8.8
+  minutes; 6.9 in 48747059678, its step 68 s). 57acc6be26 kept the guardrails at two shards and had
+  generators_corpus_h2 build the pages again, as its cache_only.
+- **The throwaway PRs** #224 and #225 are closed; their branches (`claude/ci-timing-pr6-1796977455`,
+  `claude/ci-timing-pr6b-1796978465`) are left, since this session cannot delete branches.
+- **This PR's own runs** (no change to core): 48744472528 green, 7.0 minutes (the guardrails in four shards, run
+  afresh, 6.9); 48747027790 green, 4.8 minutes.
 
 ## 7. What stays, and why
 
