@@ -6,12 +6,12 @@
 On a PR's head it is success only when one of these holds, and, on a PR not authored by the user's account (USER),
 the user's last deciding review also approves that head (the merge flow, section 3: someone else's PR needs the same
 and the user's approving review):
-- a comment by an owner or member of the repository (a collaborator cannot audit their own PR) starts with the
-  record line `independent-audit sha=<head> tier=<n> effort=<e> verdict=pass design=<design>` (the last record for
-  the head decides), where the tier is at least the paths' (tools/ci/tiers.py, with the AGENTS.md and shrink_only.py
-  the PR would land, and the text of each Java test it changes, at its head and its base), the effort at least that
-  tier's, and the design either `none:` with a known kind, or a file in docs/designs/ or docs/decisions/ at the PR's
-  head holding a sign-off line (`**Signed off:** the user, <date>` and the user's quoted words);
+- a comment by an owner or member of the repository, or by the PR's own author (the merge flow, amended 2026-12-11),
+  starts with the record line `independent-audit sha=<head> tier=<n> effort=<e> verdict=pass design=<design>` (the
+  last record for the head decides), where the tier is at least the paths' (tools/ci/tiers.py, with the AGENTS.md and
+  shrink_only.py the PR would land, and the text of each Java test it changes, at its head and its base), the effort at
+  least that tier's, and the design either `none:` with a known kind, or a file in docs/designs/ or docs/decisions/ at
+  the PR's head holding a sign-off line (`**Signed off:** the user, <date>` and the user's quoted words);
 - the PR is a revert PR: its commits name one commit on its base branch ("This reverts commit <sha>.", as `git revert`
   writes), and it undoes exactly that commit, by content (exact_revert, over history fetched without file contents).
 Otherwise it is pending (no record for the head yet) or failure (a record that does not hold, said in the status).
@@ -40,11 +40,19 @@ DESIGN = re.compile(r"^docs/(?:designs|decisions)/[^/\s]+\.md$")
 REVERTS = re.compile(r"This reverts commit ([0-9a-f]{40})")
 
 
-def records(comments, head):
-    """The record lines of members' comments for this head, oldest first."""
+def counts(c, author):
+    """Whether a comment's record line counts: its author is an owner or member, or is the PR's own author (`author`,
+    the PR's `user.login`; the merge flow, amended 2026-12-11: "Yes, author's own audit counts"). A PR not by the
+    user's account still needs the user's approving review of its head (gate_pr)."""
+    return c.get("author_association") in MEMBERS or (bool(author) and (c.get("user") or {}).get("login") == author)
+
+
+def records(comments, head, author=None):
+    """The record lines for this head, oldest first, of the comments whose record counts (with no `author`, only an
+    owner's or member's)."""
     out = []
     for c in sorted(comments, key=lambda c: c.get("created_at") or ""):
-        if c.get("author_association") not in MEMBERS:
+        if not counts(c, author):
             continue
         first = (c.get("body") or "").lstrip().split("\n", 1)[0].strip()
         m = RECORD.match(first)
@@ -77,9 +85,9 @@ def judge_record(rec, paths_tier, read_file):
     return None
 
 
-def judge(head, comments, paths_tier, read_file):
-    """(state, description) for a PR's head that is not a revert PR."""
-    recs = records(comments, head)
+def judge(head, comments, paths_tier, read_file, author=None):
+    """(state, description) for a PR's head that is not a revert PR, by `author`'s PR (see counts)."""
+    recs = records(comments, head, author)
     if not recs:
         return "pending", "no audit record for %s yet (tier %d)" % (head[:10], paths_tier)
     why = judge_record(recs[-1], paths_tier, read_file)
@@ -227,8 +235,8 @@ def classes(paths, read, read_base):
 def gate_pr(repo, n, git):
     """(head, state, description) for PR n."""
     pr = repo.pr(n)
-    head = pr["head"]["sha"]
-    if (pr.get("user") or {}).get("login") != USER and not approved(repo.reviews(n), head):
+    head, author = pr["head"]["sha"], (pr.get("user") or {}).get("login")
+    if author != USER and not approved(repo.reviews(n), head):
         return head, "pending", "someone else's PR: waiting for the user's approving review of %s" % head[:10]
     sha = revert_of(repo, n, pr, git)
     if sha:
@@ -237,7 +245,7 @@ def gate_pr(repo, n, git):
     read_base = lambda path: repo.file_at(path, pr["base"]["sha"])
     paths = repo.files(n)
     paths_tier = tiers.pr_tier(paths, *classes(paths, read, read_base))
-    state, why = judge(head, repo.comments(n), paths_tier, read)
+    state, why = judge(head, repo.comments(n), paths_tier, read, author)
     return head, state, why
 
 
