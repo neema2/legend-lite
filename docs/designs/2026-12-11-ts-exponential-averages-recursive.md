@@ -1,10 +1,11 @@
-# The #TS exponential average as two explicit functions: a recursion and the closed form (2026-12-11)
+# The #TS exponential average as two explicit functions: the closed form, written lean, and a recursion (2026-12-11)
 
 **Signed off:** Not yet signed off.
 
 ## The problem
 Snowflake spends almost all of the #TS lanes' time compiling (TS_DECISIONS row 18b). The exponential-average family
-leads (`docs/records/ts-snowflake-lean-sql-2026-12-11/`, #245). macd C, measured on the account on 2026-12-11:
+leads. The evidence is draft #245's record, `docs/records/ts-snowflake-lean-sql-2026-12-11/` (on its branch until it
+lands). macd C, measured on the account on 2026-12-11:
 
 | macd C | Snowflake compile | its run |
 |---|---|---|
@@ -14,85 +15,109 @@ leads (`docs/records/ts-snowflake-lean-sql-2026-12-11/`, #245). macd C, measured
 
 All three return the same 1,304 rows, within 3.3e-14 of the series' scale.
 
-The cost is the closed form as the library writes it, `timeseries::ewmaFrom`: blocks of W rows, each value scaled by
-`decay^-pos`, the block before carried in.
-- Its row index reads the value.
-- Several of its columns are read two or three times in one expression.
-- Stacked averages (macd's signal over the two averages' difference) multiply those reads level by level.
+The cost is not the closed form itself but how the library writes it (`timeseries::ewmaFrom`, model.pure:535):
+- its row index reads the value;
+- `pos` is `k - floor(k / W)·W`, so `k` is read twice;
+- the output's CASE writes `s` and `pos` twice;
+- `isEmpty` guards sit where the expression is NULL anyway.
 
-A recursion is not written out through its steps, and it is exact: `y = decay·y_prev + (1 - decay)·x` is pandas'
-`ewm(adjust=False)`, gs-quant's definition, with no block approximation.
+Stacked averages (macd's signal over the two averages' difference) multiply those reads level by level.
 
-At TS_SCALE's shapes the two forms run alike, so the choice is the caller's, not the database's. Measured, one average
-over every line:
+**A recursion's run depends on the database** (one average over every line; the Postgres and ClickHouse rows are from
+this design's audit, and the ClickHouse 10 × 5,040 row was reproduced):
 
-| shape | DuckDB, closed / recursive | Snowflake Small, closed / recursive |
-|---|---|---|
-| daily, 2,000 × 5,040 rows | 1.53 / 1.52 s | 1.65 / 2.02 s |
-| minute bars, 100 × 98,280 rows | 1.30 / 1.75 s | 1.83 / 5.85 s |
+| shape | DuckDB | Snowflake Small | Postgres 16 | ClickHouse 26.11 |
+|---|---|---|---|---|
+| 10 lines × 1,305 rows (a gallery line) | | | 0.05 / 0.63 s | 0.01 / 3.8 s |
+| 10 lines × 5,040 | | | 0.11 / 8.9 s | 0.05 / 30.1 s |
+| 100 lines × 5,040 | | | 1.16 / 71.7 s | |
+| daily, 2,000 × 5,040 | 1.53 / 1.52 s | 1.65 / 2.02 s | | |
+| minute bars, 100 × 98,280 | 1.30 / 1.75 s | 1.83 / 5.85 s | | |
+
+Each cell is closed form / recursive. On Postgres and ClickHouse every step re-reads the whole numbered line:
+Postgres's step is a merge join over it, and ClickHouse recomputes the CTE and rebuilds its hash table. So a
+recursion is quadratic per line there. BigQuery refuses it: lite writes the recursion inside a derived table
+(`Lowerer.recurse`), and BigQuery takes `WITH RECURSIVE` only at a statement's top (`BigQuery.java:56`, measured).
 
 ## The rulings it rests on
 - **The user, 2026-12-11:** "Not by database - explicit recursive and non recursive functions I think".
 - **G1, one road; tenet 6 of the six, no modes.** No database decides which form runs; each is its own function, named
   by its caller.
-- **The world-map tenet.** The library is a program. It calls a native lite already has,
-  `meta::legend::lite::recurse(base, r | step(r))`, lowered to `WITH RECURSIVE` (`Lowerer.recurse`, written by
-  `AnsiSqlRenderer` for every dialect). No new native and no new MIR.
-- **The upstream-fidelity tenet.** gs-quant is the spec of the answer. The recursion is its definition exactly; the
-  closed form agrees within 2^-60 of a block's weight.
+- **The world-map tenet.** The library is a program. The recursion calls a native lite already has,
+  `meta::legend::lite::recurse(base, r | step(r))`, lowered to `WITH RECURSIVE` (`Lowerer.recurse`). No new native
+  and no new MIR.
+- **The upstream-fidelity tenet.** gs-quant is the spec of the answer. The recursion is its definition exactly
+  (pandas' `ewm(adjust=False)`); the closed form agrees within 2^-60 of a block's weight.
 
 ## The approach
-1. **Two functions, one signature (today's `ewmaFrom`'s):** `timeseries::ewmaFromRecursive` and
-   `timeseries::ewmaFromClosedForm`. `ewmaFrom` is removed. Its six callers name one:
-   - `ewma`, and through it `ewmaSpan`, `macd`, `ewmStd`, the exponential volatilities and the beta-smoothed line:
-     the recursive one;
-   - `smoothedMean`, and through it `rsi`, `atr` and `keltnerChannels`: the recursive one.
+1. **Two functions in place of `ewmaFrom`, each with its signature:**
+   - `timeseries::ewmaFromClosedForm`, today's blocks, rewritten lean;
+   - `timeseries::ewmaFromRecursive`.
 
-   The closed form stays for a caller that names it, such as a very long line on Snowflake (above). A word's closed
-   twin is added only when a measured need asks for one.
-2. **The recursive form** (the same semantics as today's):
-   - each line's non-NULL values are numbered `k` (today's `count(v)` over the line to date);
-   - the base is the row `k = at`, with `y` = its seed;
-   - the step joins the previous round to the row `k + 1` of the same line, `y = decay·y_prev + (1 - decay)·v`;
-   - the result is joined back to the line, so a row before `at`, or with no value, has no `y`.
-   - `recurse`'s javadoc ("Emitted by the Cypher translator only") names the timeseries library as its second caller.
-3. **The closed form rewritten lean.** Same blocks, same answers:
-   - the index read once;
-   - `pos` as the remainder of `k` by W, not `k - floor(k / W)·W`;
-   - the output `(1 - d)·d^pos·(s + d^W·coalesce(c, 0))`, not the CASE that writes `s` and `pos` twice;
+   `ewmaFrom` is removed. Its two callers, `ewma` (model.pure:557) and `smoothedMean` (:591), name **the closed form**,
+   and with them every word: `ewmaSpan`, `macd`, `ewmStd`, the exponential volatilities, the beta-smoothed line,
+   `rsi`, `atr` and `keltnerChannels` (through both `ewmaSpan` and `atr`). The closed form is the one form that runs in
+   linear time on all four v1 databases.
+2. **The closed form, written lean.** The same blocks and answers, each column read once where it can be:
+   - the index is the line's count of values, read once;
+   - `pos` is the remainder of `k` by W;
+   - the output is `(1 - d)·d^pos·(s + d^W·coalesce(c, 0))`;
    - no `isEmpty` guard where the expression is NULL anyway.
-4. **ClickHouse** stops a recursion at 1,000 steps by default (measured, chdb 26.11: `TOO_DEEP_RECURSION` at 5,040).
-   Its dialect writes `SETTINGS max_recursive_cte_evaluation_depth = <its ceiling>` on a statement that holds a
-   recursion: a dialect fact, a new render arm. Postgres, DuckDB and Snowflake need none.
+
+   The goal: macd C's SQL as near the hand version's 1.7 s as the library can write it.
+3. **The recursion, for a Pure author who names it** (no #TS word calls it, and #TS has no argument that picks it).
+   It is exact and compiles fastest. Its run is the table's above: for DuckDB and Snowflake, not for long lines on
+   Postgres or ClickHouse.
+   - Each line's non-NULL values are numbered from 0 (`count(v) - 1`, as today's `n - 1`).
+   - The base is the row numbered `at`, with `y` = its seed **as a Float** (a cast). Without the cast an Integer or
+     Decimal value rounds at every step on DuckDB, and Postgres and ClickHouse refuse the type (the audit, measured).
+   - The step joins the previous round to the next-numbered row of the same line: `y = decay·y_prev + (1 - decay)·v`.
+   - The result is joined back to the line, so a row before `at`, or with no value, has no `y`.
+   - `recurse`'s javadoc and `NativeCatalogGovernanceTest`'s comment ("Emitted by the Cypher translator only") name
+     the timeseries library as its second caller.
+4. **ClickHouse's depth, for the recursion alone.** ClickHouse stops a recursion at 1,000 steps by default
+   (`TOO_DEEP_RECURSION`). Its dialect's statement settings, the `SETTINGS` clause `ClickHouse.SETTINGS` already
+   writes on every statement (ClickHouse.java:81, :527), gain `max_recursive_cte_evaluation_depth` on a statement that
+   holds a recursion. The value is a dialect ceiling, measured on the lanes' 26.3 in the PR's first step; past it,
+   ClickHouse's own error.
+5. **BigQuery:** the recursion is refused there by name until a recursion can be hoisted, as folds are
+   (`FoldsAsRecursiveCtes`). BigQuery is not a #TS v1 database.
 
 ## What it will not do
-- Choose a form by database, or add a door switch.
-- Add a #TS word or an argument that picks the form: the words use the recursive one.
+- Choose a form by database, or add a door switch or a #TS argument.
+- Make any word recursive: the closed form is the words' form until a measurement on all four databases says
+  otherwise.
 - Touch the other accidental complexity #245 found: the NULL guards `SqlToPure.strict` writes, ramp C's three branches
-  and per-line constants, unfolded constants. That is the lean-SQL program's, separately.
-- Open BigQuery's recursion. Its documentation caps it at 500 steps, unmeasured; BigQuery is not a #TS v1 database.
-  A longer line fails there with BigQuery's own error, and the closed form is the explicit way there. Recorded, for
-  the user to rule (below).
+  and per-line constants, several words of one line computed apart and joined (the island's Sharpe), unfolded
+  constants. That is the lean-SQL program's, separately.
 
 ## For the user to rule
-- **The names,** `ewmaFromRecursive` and `ewmaFromClosedForm`.
-- **BigQuery** as above: accept its cap and record it (recommended), or refuse the recursive form there by name.
+- **The words' form: the closed form (recommended).** The recursion is quadratic per line on Postgres and ClickHouse.
+- **Whether to build the recursion now, or only when a caller asks for it.** Recommended: now, as described, since
+  you asked for both explicit forms. It is small, and its test holds the two forms to each other.
+- **The names,** `ewmaFromClosedForm` and `ewmaFromRecursive`.
 
 ## The proof
-- **Before code:** the recursive form's Pure planned through `recurse` on DuckDB, Postgres, ClickHouse and Snowflake,
-  printed once. This checks that `recurse`'s step may join the line and keep the base's columns.
+- **Before code:**
+  - the recursion's Pure planned through `recurse` on DuckDB, Postgres, ClickHouse and Snowflake, printed once;
+  - ClickHouse's depth setting measured on 26.3.
 - **To land:**
   - every #TS answer as before: the gallery's frozen answers (nine significant digits), the replay, the island and the
-    documents on DuckDB, Postgres, ClickHouse, and Snowflake by `run-cloud`, each within its tolerance;
-  - a test holding the two forms to each other on the samples, within 1e-12 of the series' scale;
-  - a planner test that a word's SQL holds one `WITH RECURSIVE` a stacked average, and ClickHouse's setting;
+    documents on DuckDB, Postgres and ClickHouse, and on Snowflake by `run-cloud`;
+  - a test holding the two forms to each other within 1e-12 of the series' scale, with a Float, an Integer and a
+    Decimal value column, on DuckDB, Postgres and ClickHouse;
+  - planner tests: the recursion's SQL holds one `WITH RECURSIVE` per average it computes, ClickHouse's setting is
+    written, and BigQuery refuses the recursion;
+  - the closed form's Snowflake compile for macd C, macd B and the exponential volatilities against today's, and its
+    run on Postgres and ClickHouse at the gallery's and TS_SCALE's daily shapes against today's;
   - the Snowflake lanes' per-test times from results.json against #239's.
 
   Any answer that moves at the ninth digit is brought to the user before it lands.
+- `docs/DATACUBE_TIMESERIES_DESIGN_2026_10_25.md:416`, which names `ewmaFrom`, is updated.
 
 ## Tier and landing
-Tier 2, xhigh (`projects/timeseries/model.pure`, which the #TS lanes read; a dialect). One PR after the sign-off:
+Tier 2, xhigh (`projects/timeseries/model.pure`, which the #TS lanes read; a dialect). One PR after the sign-off, with
 `run-cloud` and `run-heavy` on its final commit.
 
-Expected: macd C, macd B and the exponential volatilities on Snowflake from 150-500 s of compile to a few seconds. ramp
-C, volatility B and the Sharpe ratios are not changed by it; they belong to the lean-SQL program.
+Expected: macd C, macd B and the exponential volatilities on Snowflake from 150-500 s of compile to a few seconds, and
+no slower anywhere.
