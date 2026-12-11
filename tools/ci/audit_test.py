@@ -26,8 +26,11 @@ SIGNED_WRAPPED = ('# R\n\n**Signed off:** the user, 2026-12-10, on the proposal:
 NOGIT = None
 
 
-def comment(body, assoc="OWNER", at="2026-12-10T10:00:00Z"):
-    return {"body": body, "author_association": assoc, "created_at": at}
+def comment(body, assoc="OWNER", at="2026-12-10T10:00:00Z", cid=None):
+    c = {"body": body, "author_association": assoc, "created_at": at}
+    if cid is not None:
+        c["id"] = cid
+    return c
 
 
 def record(sha=HEAD, tier=2, effort="xhigh", verdict="pass", design="none:fix"):
@@ -385,9 +388,52 @@ class Gate(unittest.TestCase):
         self.assertEqual([], repo.set)
 
     def test_a_comment_sets_the_prs_head(self):
-        repo = FakeRepo(comments=[comment(record())])
-        gate.run("issue_comment", {"issue": {"number": 3, "pull_request": {}}}, repo, "u", NOGIT)
+        repo = FakeRepo(comments=[comment(record(), cid=1)])
+        gate.run("issue_comment", {"action": "created", "issue": {"number": 3, "pull_request": {}},
+                                   "comment": comment("thanks", cid=2)}, repo, "u", NOGIT)
         self.assertEqual([(HEAD, "success", "audited at tier 2, xhigh")], repo.set)
+
+    def on_comment(self, listed, action, woke):
+        repo = FakeRepo(comments=listed)
+        gate.run("issue_comment", {"action": action, "issue": {"number": 5, "pull_request": {}}, "comment": woke},
+                 repo, "u", NOGIT)
+        return repo.set
+
+    def test_the_comment_that_woke_the_gate_counts_though_the_list_lags(self):
+        # 2026-12-11, run 48745167186 on #211: the list, read three seconds after the record was made, lacked it
+        listed = [comment("an earlier report", cid=1)]
+        woke = comment(record() + "\n\nthe report", assoc="MEMBER", at="2026-12-11T08:28:38Z", cid=2)
+        self.assertEqual("pending", gate.gate_pr(FakeRepo(comments=listed), 5, NOGIT)[1])  # the list alone
+        self.assertEqual([(HEAD, "success", "audited at tier 2, xhigh")], self.on_comment(listed, "created", woke))
+
+    def test_a_comment_listed_and_in_the_event_counts_once(self):
+        woke = comment(record(), cid=2)
+        self.assertEqual([woke], gate.with_woken([comment(record(), cid=2)], "created", woke))
+        self.assertEqual(1, len(gate.records(gate.with_woken([woke], "created", woke), HEAD)))
+
+    def test_an_edit_is_judged_by_its_new_body(self):
+        old, new = comment(record(verdict="fail"), cid=2), comment(record(), cid=2)
+        self.assertEqual("success", self.on_comment([old], "edited", new)[0][1])
+        self.assertEqual("pending", self.on_comment([new], "edited", comment("withdrawn", cid=2))[0][1])
+
+    def test_a_deleted_comments_record_is_not_counted(self):
+        # the list can still hold it, as it can still lack a new one
+        gone = comment(record(), cid=2)
+        self.assertEqual("pending", self.on_comment([comment("a note", cid=1), gone], "deleted", gone)[0][1])
+        self.assertEqual("pending", self.on_comment([comment("a note", cid=1)], "deleted", gone)[0][1])
+        # an earlier record still standing decides
+        earlier = comment(record(verdict="fail"), at="2026-12-10T09:00:00Z", cid=1)
+        self.assertEqual(("failure", "the audit's verdict is fail"),
+                         self.on_comment([earlier, gone], "deleted", gone)[0][1:])
+
+    def test_a_push_judges_the_listed_comments(self):
+        # a pull_request (synchronize) event carries no comment: the list alone decides, as before
+        repo = FakeRepo(comments=[comment(record(), cid=1)])
+        gate.run("pull_request", {"action": "synchronize", "pull_request": {"number": 5}}, repo, "u", NOGIT)
+        self.assertEqual([(HEAD, "success", "audited at tier 2, xhigh")], repo.set)
+        repo = FakeRepo(comments=[comment(record(sha=OTHER), cid=1)])
+        gate.run("pull_request", {"action": "synchronize", "pull_request": {"number": 5}}, repo, "u", NOGIT)
+        self.assertEqual("pending", repo.set[0][1])
 
     def test_a_queue_entry_follows_its_prs_head(self):
         mg = {"merge_group": {"head_sha": OTHER, "head_ref": "refs/heads/gh-readonly-queue/main/pr-202-" + "d" * 40}}
