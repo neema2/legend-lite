@@ -174,7 +174,7 @@ public final class ModelNormalizer {
                     for (PackageableElement e : elements) {
                         names.add(e.qualifiedName());
                     }
-                    universe = com.legend.compiler.NameUniverse.union(com.legend.compiler.NameResolver.platformFqns(),
+                    universe = com.legend.compiler.NameUniverse.union(com.legend.compiler.NameResolver.platformUniverse(),
                             com.legend.compiler.NameUniverse.indexed(java.util.Collections.unmodifiableSet(names)));
                 }
                 for (var stmt : fd.body()) {

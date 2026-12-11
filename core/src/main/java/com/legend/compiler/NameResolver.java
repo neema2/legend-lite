@@ -183,10 +183,16 @@ public final class NameResolver {
      * in the graph's parsed elements: they are prepared once per process). */
     public static ParsedModel resolveAlongside(ParsedModel parsed, Set<String> alsoKnown,
             java.util.@com.legend.base.Nullable Map<String, String> wallSink) {
+        return resolveAlongside(parsed, NameUniverse.of(alsoKnown), wallSink);
+    }
+
+    /** {@link #resolveAlongside(ParsedModel, Set, java.util.Map)} with the also-known names already a universe
+     *  (the boot layer's and a library's, indexed once). */
+    public static ParsedModel resolveAlongside(ParsedModel parsed, NameUniverse alsoKnown,
+            java.util.@com.legend.base.Nullable Map<String, String> wallSink) {
         com.legend.base.RunScope.planning("resolve a model's names (phase D)");
         Objects.requireNonNull(parsed, "parsed");
-        return resolve(parsed, NameUniverse.union(knownFqns(parsed.elements()), NameUniverse.of(alsoKnown)),
-                wallSink, true);
+        return resolve(parsed, NameUniverse.union(knownFqns(parsed.elements()), alsoKnown), wallSink, true);
     }
 
     /**
@@ -204,10 +210,10 @@ public final class NameResolver {
     public static ParsedModel resolve(ParsedModel model, Set<String> knownFqns,
             java.util.@com.legend.base.Nullable Map<String, String> wallSink) {
         com.legend.base.RunScope.planning("resolve a model's names (phase D)");
-        return resolve(model, knownFqns, wallSink, false);
+        return resolve(model, NameUniverse.of(knownFqns), wallSink, false);
     }
 
-    private static ParsedModel resolve(ParsedModel model, Set<String> knownFqns,
+    private static ParsedModel resolve(ParsedModel model, NameUniverse universe,
             java.util.@com.legend.base.Nullable Map<String, String> wallSink,
             boolean preludeOn) {
         // SECTION-scoped resolution (real pure): each element resolves in
@@ -224,8 +230,7 @@ public final class NameResolver {
                 profileNames.add(pd.qualifiedName());
             }
         }
-        NameUniverse profiles = NameUniverse.indexed(profileNames);
-        NameUniverse universe = NameUniverse.of(knownFqns);
+        NameUniverse profiles = NameUniverse.indexed(java.util.Collections.unmodifiableSet(profileNames));
         for (PackageableElement el : model.elements()) {
             String elementKey = ParsedModel.keyOf(el);
             ImportScope own = model.elementImports().get(elementKey);
@@ -288,11 +293,18 @@ public final class NameResolver {
 
     /** The platform type universe as a set — the model context unions it
      * with its own element names once ({@code resolutionUniverse}). */
-    public static NameUniverse platformFqns() {
+    public static Set<String> platformFqns() {
+        return PLATFORM_NAMES;
+    }
+
+    /** The platform type universe indexed ({@link NameUniverse}): a resolution's universe shares it. */
+    public static NameUniverse platformUniverse() {
         return PLATFORM_FQNS;
     }
 
-    private static final NameUniverse PLATFORM_FQNS = NameUniverse.indexed(platformNames());
+    private static final Set<String> PLATFORM_NAMES = platformNames();
+
+    private static final NameUniverse PLATFORM_FQNS = NameUniverse.indexed(PLATFORM_NAMES);
 
     /** A FUNCTION's element name upstream IS its signature id
      * ({@code and_Boolean_1__Boolean_1__Boolean_1_}; legend-pure
@@ -387,7 +399,7 @@ public final class NameResolver {
                 known.add(com.legend.model.SignatureMangle.mangle(f));
             }
         }
-        return NameUniverse.union(NameUniverse.indexed(known), PLATFORM_FQNS);
+        return NameUniverse.union(NameUniverse.indexed(java.util.Collections.unmodifiableSet(known)), PLATFORM_FQNS);
     }
 
     private static PackageableElement resolveElement(
@@ -543,6 +555,13 @@ public final class NameResolver {
      */
     public static ValueSpecification resolveQueryIn(ValueSpecification query,
             ImportScope imports, Set<String> universe) {
+        return resolveQueryIn(query, imports, NameUniverse.of(universe));
+    }
+
+    /** {@link #resolveQueryIn(ValueSpecification, ImportScope, Set)} over a universe already indexed (the
+     *  normalizer's: the model's names and the platform's, once per model). */
+    public static ValueSpecification resolveQueryIn(ValueSpecification query,
+            ImportScope imports, NameUniverse universe) {
         com.legend.base.RunScope.planning("resolve a model's names (phase D)");
         return Objects.requireNonNull(resolveVs(query, Scope.preludeOf(imports, universe)));
     }
@@ -2206,7 +2225,12 @@ public final class NameResolver {
         /** Prelude-aware scope — the {@code resolve(ParsedModel)} and
          * query entries (the old withPrelude wiring, as a fallback tier). */
         public static Scope preludeOf(ImportScope imports, Set<String> knownFqns) {
-            return new Scope(imports, NameUniverse.of(knownFqns), Set.of(), null, true, NameUniverse.EMPTY);
+            return preludeOf(imports, NameUniverse.of(knownFqns));
+        }
+
+        /** {@link #preludeOf(ImportScope, Set)} over a universe already made. */
+        public static Scope preludeOf(ImportScope imports, NameUniverse knownFqns) {
+            return new Scope(imports, knownFqns, Set.of(), null, true, NameUniverse.EMPTY);
         }
 
         /**

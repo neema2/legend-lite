@@ -3,11 +3,9 @@
 
 package com.legend.compiler;
 
-import java.util.AbstractSet;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
-import java.util.Iterator;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -15,23 +13,28 @@ import java.util.Set;
 import com.legend.base.Nullable;
 
 /**
- * The names a resolution may find, as a set, and filed by the segment after their last {@code ::}: a bare name's
- * tiers (the file's wildcards, the element's own package, the core import group) ask which member is spelled
- * {@code pkg::name}, and the index answers from the few members whose last segment is {@code name}, each filed with
- * its package and that package's place in the core import group, instead of building and hashing one candidate
- * string per package (the core group alone is 32; the WebAssembly planner spent about a third of a large model's check
- * there, docs/records/compile-all-benchmark-2026-12-11).
+ * The names a resolution may find, filed by the segment after their last {@code ::}: a bare name's tiers (the file's
+ * wildcards, the element's own package, the core import group) ask which member is spelled {@code pkg::name}, and the
+ * index answers from the few members whose last segment is {@code name}, each filed with its package and that
+ * package's place in the core import group, instead of building and hashing one candidate string per package (the
+ * core group alone is 32; the WebAssembly planner spent about a third of a large model's check there,
+ * docs/records/compile-all-benchmark-2026-12-11).
  *
  * <p>A universe is LAYERS, each a set of names: an indexed layer is built once from a set nothing changes after (the
  * platform's names once per process, a model's elements once per resolution), and a universe made of several shares
  * its layers, so no per-statement scope builds anything. A set the caller holds (a model context's live view, a
  * test's set) joins as a PROBED layer, asked {@code contains(pkg + "::" + name)} as before: the same answer, by the
  * old cost. Every answer is exact: a member is found when, and only when, it equals {@code pkg + "::" + name}.
+ *
+ * <p>A universe is a value, not a collection: nothing adds to one after it is made, and what it holds is unmodifiable
+ * (a static one, the platform's, is constant state, {@code SystemArchitectureTest.staticStateIsConstantOrRegistered}).
+ * It answers membership and the spellings above; the one caller that needs the names themselves keeps the set it
+ * indexed.
  */
-public final class NameUniverse extends AbstractSet<String> {
+public final class NameUniverse {
 
     /** The universe with no names. */
-    public static final NameUniverse EMPTY = new NameUniverse(new Layer[0]);
+    public static final NameUniverse EMPTY = new NameUniverse(List.of());
 
     /** Each core-import package's place in the group ({@link CoreImports#SEQUENCE}). */
     private static final Map<String, Integer> CORE_RANK = coreRank();
@@ -42,16 +45,14 @@ public final class NameUniverse extends AbstractSet<String> {
     }
 
     /** One layer: its names, and (an indexed layer) its names filed by last segment. A probed layer has no index. */
-    private record Layer(Set<String> names, @Nullable Map<String, Entry[]> byLast) {
+    private record Layer(Set<String> names, @Nullable Map<String, List<Entry>> byLast) {
     }
 
-    private static final Entry[] NONE = new Entry[0];
-
-    private final Layer[] layers;
+    private final List<Layer> layers;
     /** whether a layer is probed: then a lookup asks every package's spelling, as before the index */
     private final boolean probed;
 
-    private NameUniverse(Layer[] layers) {
+    private NameUniverse(List<Layer> layers) {
         this.layers = layers;
         boolean p = false;
         for (Layer l : layers) {
@@ -65,12 +66,12 @@ public final class NameUniverse extends AbstractSet<String> {
         for (int i = 0; i < CoreImports.SEQUENCE.size(); i++) {
             rank.putIfAbsent(CoreImports.SEQUENCE.get(i), i);
         }
-        return rank;
+        return Collections.unmodifiableMap(rank);
     }
 
-    /** {@code names} indexed: the caller hands over a set nothing changes afterwards. */
+    /** {@code names} indexed: the caller hands over an unmodifiable set nothing changes afterwards. */
     public static NameUniverse indexed(Set<String> names) {
-        Map<String, Entry[]> byLast = new HashMap<>();
+        Map<String, List<Entry>> byLast = new HashMap<>();
         for (String n : names) {
             int cut = n.lastIndexOf("::");
             if (cut < 0) {
@@ -80,40 +81,38 @@ public final class NameUniverse extends AbstractSet<String> {
             String pkg = n.substring(0, cut);
             Entry e = new Entry(n, pkg, CORE_RANK.getOrDefault(pkg, -1));
             String last = n.substring(cut + 2);
-            Entry[] at = byLast.get(last);
+            List<Entry> at = byLast.get(last);
             if (at == null) {
-                byLast.put(last, new Entry[] {e});
+                byLast.put(last, List.of(e));
             } else {
-                Entry[] grown = java.util.Arrays.copyOf(at, at.length + 1);
-                grown[at.length] = e;
-                byLast.put(last, grown);
+                // a last segment is shared by a handful of members at most
+                Entry[] grown = at.toArray(new Entry[at.size() + 1]);
+                grown[at.size()] = e;
+                byLast.put(last, List.of(grown));
             }
         }
-        return new NameUniverse(new Layer[] {new Layer(names, byLast)});
+        return new NameUniverse(List.of(new Layer(names, Collections.unmodifiableMap(byLast))));
     }
 
-    /** {@code names} as a universe: itself when it is one, else a probed layer over the caller's set (a live view
-     *  stays live; nothing is copied). */
+    /** {@code names} as a universe: a probed layer over the caller's set (a live view stays live; nothing is
+     *  copied). */
     public static NameUniverse of(Set<String> names) {
-        if (names instanceof NameUniverse u) {
-            return u;
-        }
-        return new NameUniverse(new Layer[] {new Layer(names, null)});
+        return new NameUniverse(List.of(new Layer(names, null)));
     }
 
     /** The union of {@code parts}, sharing their layers. */
     public static NameUniverse union(NameUniverse... parts) {
         List<Layer> all = new ArrayList<>();
         for (NameUniverse p : parts) {
-            java.util.Collections.addAll(all, p.layers);
+            all.addAll(p.layers);
         }
-        return new NameUniverse(all.toArray(new Layer[0]));
+        return new NameUniverse(List.copyOf(all));
     }
 
-    @Override
-    public boolean contains(Object o) {
-        for (Layer l : layers) {
-            if (l.names().contains(o)) {
+    /** Whether {@code name} is a member. */
+    public boolean contains(String name) {
+        for (int i = 0; i < layers.size(); i++) {
+            if (layers.get(i).names().contains(name)) {
                 return true;
             }
         }
@@ -123,7 +122,9 @@ public final class NameUniverse extends AbstractSet<String> {
     /** The member spelled {@code pkg::name}, or null when there is none. */
     public @Nullable String spelled(String pkg, String name) {
         if (indexedOnly(name)) {
-            for (Entry e : hits(name)) {
+            List<Entry> hits = hits(name);
+            for (int i = 0; i < hits.size(); i++) {
+                Entry e = hits.get(i);
                 if (e.pkg().equals(pkg)) {
                     return e.fqn();
                 }
@@ -137,12 +138,13 @@ public final class NameUniverse extends AbstractSet<String> {
      *  hold yet. */
     public void addSpelled(List<String> out, List<String> pkgs, String name) {
         if (indexedOnly(name)) {
-            Entry[] hits = hits(name);
-            if (hits.length == 0) {
+            List<Entry> hits = hits(name);
+            if (hits.isEmpty()) {
                 return;
             }
             for (String pkg : pkgs) {
-                for (Entry e : hits) {
+                for (int i = 0; i < hits.size(); i++) {
+                    Entry e = hits.get(i);
                     if (e.pkg().equals(pkg) && !out.contains(e.fqn())) {
                         out.add(e.fqn());
                     }
@@ -166,13 +168,14 @@ public final class NameUniverse extends AbstractSet<String> {
             addSpelled(out, CoreImports.SEQUENCE, name);
             return;
         }
-        Entry[] hits = hits(name);
-        if (hits.length == 0) {
+        List<Entry> hits = hits(name);
+        if (hits.isEmpty()) {
             return;
         }
-        Entry[] inGroup = new Entry[hits.length];
+        Entry[] inGroup = new Entry[hits.size()];
         int n = 0;
-        for (Entry e : hits) {
+        for (int i = 0; i < hits.size(); i++) {
+            Entry e = hits.get(i);
             if (e.core() >= 0) {
                 // insertion by place: a handful at most
                 int at = n++;
@@ -202,7 +205,9 @@ public final class NameUniverse extends AbstractSet<String> {
             return null;
         }
         Entry first = null;
-        for (Entry e : hits(name)) {
+        List<Entry> hits = hits(name);
+        for (int i = 0; i < hits.size(); i++) {
+            Entry e = hits.get(i);
             if (e.core() >= 0 && (first == null || e.core() < first.core())) {
                 first = e;
             }
@@ -213,12 +218,13 @@ public final class NameUniverse extends AbstractSet<String> {
     /** The member spelled {@code pkg::name} for the FIRST package of {@code pkgs} that has one, or null. */
     public @Nullable String firstSpelled(List<String> pkgs, String name) {
         if (indexedOnly(name)) {
-            Entry[] hits = hits(name);
-            if (hits.length == 0) {
+            List<Entry> hits = hits(name);
+            if (hits.isEmpty()) {
                 return null;
             }
             for (String pkg : pkgs) {
-                for (Entry e : hits) {
+                for (int i = 0; i < hits.size(); i++) {
+                    Entry e = hits.get(i);
                     if (e.pkg().equals(pkg)) {
                         return e.fqn();
                     }
@@ -242,20 +248,22 @@ public final class NameUniverse extends AbstractSet<String> {
         return !probed && name.indexOf(':') < 0;
     }
 
-    /** The entries filed under {@code name}, every layer's (a layer's own array when one layer has any). */
-    private Entry[] hits(String name) {
-        Entry[] out = NONE;
-        for (Layer l : layers) {
-            Map<String, Entry[]> byLast = l.byLast();
-            Entry[] at = byLast == null ? null : byLast.get(name);
+    /** The entries filed under {@code name}, every layer's (a layer's own list when one layer has any). Only called
+     *  when every layer is indexed. */
+    private List<Entry> hits(String name) {
+        List<Entry> out = List.of();
+        for (int i = 0; i < layers.size(); i++) {
+            Map<String, List<Entry>> byLast = layers.get(i).byLast();
+            List<Entry> at = byLast == null ? null : byLast.get(name);
             if (at == null) {
                 continue;
             }
-            if (out.length == 0) {
+            if (out.isEmpty()) {
                 out = at;
             } else {
-                Entry[] both = java.util.Arrays.copyOf(out, out.length + at.length);
-                System.arraycopy(at, 0, both, out.length, at.length);
+                List<Entry> both = new ArrayList<>(out.size() + at.size());
+                both.addAll(out);
+                both.addAll(at);
                 out = both;
             }
         }
@@ -266,27 +274,5 @@ public final class NameUniverse extends AbstractSet<String> {
     private @Nullable String probe(String pkg, String name) {
         String candidate = pkg + "::" + name;
         return contains(candidate) ? candidate : null;
-    }
-
-    /** Every member, once (materialized: no resolution iterates a universe). */
-    @Override
-    public Iterator<String> iterator() {
-        return distinct().iterator();
-    }
-
-    @Override
-    public int size() {
-        return distinct().size();
-    }
-
-    private Set<String> distinct() {
-        if (layers.length == 1) {
-            return java.util.Collections.unmodifiableSet(layers[0].names());
-        }
-        Set<String> all = new LinkedHashSet<>();
-        for (Layer l : layers) {
-            all.addAll(l.names());
-        }
-        return java.util.Collections.unmodifiableSet(all);
     }
 }

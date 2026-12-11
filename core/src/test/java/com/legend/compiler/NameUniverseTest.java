@@ -5,10 +5,10 @@ package com.legend.compiler;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Random;
@@ -85,14 +85,13 @@ class NameUniverseTest {
             assertTrue(u.contains(m), m);
         }
         assertFalse(u.contains("no::such::name"));
-        assertEquals(all, Set.copyOf(u));
     }
 
     @Test
     void anIndexedUniverseAnswersAsTheNaiveProbe() {
         for (long seed = 0; seed < 20; seed++) {
             Set<String> all = members(seed);
-            sameAsNaive(NameUniverse.indexed(all), all);
+            sameAsNaive(NameUniverse.indexed(Collections.unmodifiableSet(all)), all);
         }
     }
 
@@ -104,21 +103,20 @@ class NameUniverseTest {
             Set<String> all = new LinkedHashSet<>(left);
             all.addAll(right);
             sameAsNaive(NameUniverse.of(all), all);
-            sameAsNaive(NameUniverse.union(NameUniverse.indexed(left), NameUniverse.indexed(right)), all);
-            sameAsNaive(NameUniverse.union(NameUniverse.indexed(left), NameUniverse.of(right)), all);
+            NameUniverse l = NameUniverse.indexed(Collections.unmodifiableSet(left));
+            sameAsNaive(NameUniverse.union(l, NameUniverse.indexed(Collections.unmodifiableSet(right))), all);
+            sameAsNaive(NameUniverse.union(l, NameUniverse.of(right)), all);
         }
     }
 
     @Test
-    void aUniverseIsKeptAndASetHeldByTheCallerStaysLive() {
-        NameUniverse u = NameUniverse.indexed(Set.of("my::app::x"));
-        assertSame(u, NameUniverse.of(u));
+    void aSetHeldByTheCallerStaysLive() {
         Set<String> live = new LinkedHashSet<>();
         NameUniverse view = NameUniverse.of(live);
         assertEquals(null, view.spelled("my::app", "x"));
         live.add("my::app::x");
         assertEquals("my::app::x", view.spelled("my::app", "x"));
-        assertTrue(NameUniverse.EMPTY.isEmpty());
+        assertFalse(NameUniverse.EMPTY.contains("my::app::x"));
         assertEquals(null, NameUniverse.EMPTY.firstCore("map"));
     }
 }
