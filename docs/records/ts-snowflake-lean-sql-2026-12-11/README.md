@@ -80,3 +80,40 @@ argument down to one column took volatility B's level from 5.6 s to 0.2 s. No le
   other.
 - **The compile:** `EXPLAIN` on the account through the lane's credentials (`tools/cloud-lane-credentials.sh`), the
   compile read from `QUERY_HISTORY_BY_SESSION`; the scratch schema was dropped after.
+
+## Would a recursive CTE help? (the user, 2026-12-11)
+
+An exponential average is a recursion (`y = d·y_prev + (1 - d)·x`), so macd C was also written as one `WITH RECURSIVE`,
+one row a step (`macd-C.recursive.snowflake.sql`, made by `rec_macd.py`). Measured the same day, with the result cache
+off:
+
+| macd C | Snowflake compile | Snowflake run | DuckDB run | answer |
+|---|---|---|---|---|
+| lite | 501.2 s | (compiles again: 496.7 s) | 32 ms | 1,304 rows |
+| lean closed form | 1.7 s | 0.7 s | 8 ms | within 2.1e-14 of lite's |
+| recursive CTE | 0.2 s | 0.8 s | 16 ms | within 3.3e-14 of lite's, and 2.7e-14 of the lean form's on Snowflake |
+
+One synthetic line of N rows (one recursion step per row; whole statement, wall):
+
+| N | Snowflake, lean | Snowflake, recursive | DuckDB, lean | DuckDB, recursive |
+|---|---|---|---|---|
+| 10,000 | 0.98 s | 0.74 s | 0.02 s | 0.1 s |
+| 50,000 | 1.17 s | 1.93 s | | |
+| 100,000 | | | 0.07 s | 1.0 s |
+
+**What a recursive CTE gives:**
+- Its compile is the smallest of the three (0.2 s): the recursion is a fence Snowflake does not write out.
+- The average is exact, with no blocks.
+- The SQL is a few lines.
+
+**What it does not give:**
+- It covers only the recursive family (`ewma`, `macd`, `ewmStd`, `smoothedMean` and with it RSI and ATR, the
+  exponential volatilities), not ramp C's or volatility B's cause.
+- It is not needed for the compile: the lean closed form already brings macd C to 1.7 s.
+- Its run grows by a step a row, so it falls behind the closed form on long lines (DuckDB 14 times at 100,000 rows).
+- Some databases cap a recursion's depth below a long line's row count. From their documentation, not measured here:
+  BigQuery 500 steps, ClickHouse 1,000 by default. Lite's BigQuery dialect also notes WITH RECURSIVE at the top only.
+
+**In lite:** `meta::legend::lite::recurse(base, r | step(r))` already lowers to `WITH RECURSIVE` (`Lowerer.recurse`).
+Today only the Cypher translator emits it. The #TS library could use it for the averages, a new use of a lite-only
+function, which is a design for the user.
