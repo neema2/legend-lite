@@ -2,9 +2,11 @@
 
 Every audit of a PR starts from this text. The author fills in its seven fields in `{...}`, and adds nothing else: no
 conclusion of its own, no reading of the diff, no "the tricky part is". The fields: `{number}` the PR; `{sha}` its head;
-`{change}` what to read (`git diff origin/main...{sha}` for a first audit; the fix commits alone, `git log -p
---first-parent --no-merges <the audited commit>..{sha}`, for a re-audit; and for a merge of `main` that resolved a
-conflict, `git show --remerge-diff <that merge>` too); `{earlier}` the links to the earlier audits' reports on the PR, or "none"; `{tier}`; `{design}`
+`{change}` what to read (`git diff origin/main...{sha}` for a first audit; for a re-audit, the commits after the last
+audited commit that do not carry its audit forward, each by `git show <commit>`, and `git show --remerge-diff <merge>`
+for a merge of `main` that resolved a conflict: a commit of Markdown outside the rules and a clean merge of `main`
+carry it (the merge flow, amended 2026-12-11), unless that audit failed, when every commit after it is read);
+`{earlier}` the links to the earlier audits' reports on the PR, or "none"; `{tier}`; `{design}`
 (`docs/designs/....md`, `docs/decisions/....md` for a ruling, which is its own design, or "none claimed: <kind>", the
 kind one of fix, test, refactor, revert, bump, docs); `{effort}` the effort the author runs the auditor at, the tier's.
 The record line's `<...>` are the auditor's to fill.

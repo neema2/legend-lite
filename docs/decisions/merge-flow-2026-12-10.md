@@ -95,3 +95,38 @@ A record line counts when its comment is by an owner or member of the repository
 still needs the user's approving review of its head. The cause found on the way: the gate never counted a record,
 because the user's membership of the `neems2` organization was private and GitHub showed their comments to the
 workflow's token as not a member's; the user made it public, and the gate then read them (run 48753981682, attempt 2).
+
+## Amended (2026-12-11): an audit carries forward; the go-ahead is the sign-off; asking the user
+
+The user, 2026-12-11, on the proposal to fix the merge process so that sessions stop spending hours on re-audits and
+questions (an audit carrying forward across Markdown commits and clean merges of `main`, checked by the gate; their
+go-ahead on a change as the word for the text that records it; asking once): "Yes do that".
+
+**An audit carries forward.** Section 3's (2) becomes: an independent audit at the PR's tier passed for the head
+commit, or for an earlier one with only Markdown commits or clean merges of `main` after it; section 6.1's status is
+success for such an earlier record too. Section 4's re-audit holds for everything else after an audit (code, a
+workflow, a build file, a merge that resolved a conflict): that diff alone. "Markdown" is Markdown outside the rules,
+the author's refinement, which narrows the proposal: Markdown `tools/ci/tiers.py` puts at tier 0, so never `AGENTS.md`,
+`docs/decisions/`, `docs/designs/`, `docs/register/` or a file `AGENTS.md` links (the rules' text keeps needing an
+audit), nor Markdown a test reads or Markdown under `core/`, the build or CI. A clean merge of `main` is a merge whose
+second parent is on `main` and whose tree is git's own merge of its two parents (`git merge-tree --write-tree`). The
+gate checks both (`tools/ci/audit_gate.py`): with no record for the head, the nearest earlier commit with one, on the
+head's first-parent line, decides as a record for the head would, a failing one included. The audit starts the moment
+the change's code is final, in parallel with CI and any measurement, and its findings are fixed in one pass.
+
+**The go-ahead is the sign-off.** Section 1's "a PR that adds or amends a design or a ruling lands on the user's word":
+the user's go-ahead on a change, as it was described to them, is that word for the plan, design or ruling text that
+records it, and its sign-off line quotes it; a new question arises only where the PR departs from what they approved.
+
+**Asking the user.** What the rules already allow is decided and done without asking: opening, pushing and marking a
+PR ready; labels; a nightly trial; a timing or probe run; a follow-up PR for a finding; merging when section 3 holds.
+The user is asked only for section 2's escalations and for what the rules call their word (a new design or ruling, or a
+change to one; a push to `main`; anything irreversible or costly), and once: one message at a natural checkpoint, every
+open decision with a recommendation and its reason; never again what was answered, never before the result it depends
+on is in, and a PR is never called ready before its audit passed for the commit that will merge. What waits on CI or an
+audit runs in parallel, and a report gives results, not progress.
+
+**Why.** On 2026-12-11, PR 6 of CI where Bazel judges (#223) worked by 08:45 and merged at 12:56 (UTC): five full
+audit rounds, each 10 to 35 minutes, were spent on wording fixes, merges of `main` and a recorded approval, and the
+user was asked the same questions repeatedly. A re-audit of a change that leaves the audited code as it was costs time
+and buys nothing, and neither does asking again what was answered.
