@@ -7,8 +7,8 @@ review uses, `model-2401-elements.pure`.
 **Answer.** Every compiler checks the file without an error. Warm, lite on the JVM checks it in 130 ms, about 7 times
 faster than legend-engine (896 ms) and 19 times faster than legend-pure (2,461 ms). Lite's WebAssembly module (677 ms)
 is faster than legend-engine on the JVM. Every compiler is faster on this file than on the benchmark's own model
-(next to last column below): it is smaller (648 KB against 1.0 MB) and every class and function has the same simple
-shape.
+(the last column below). The file is smaller (648 KB against 1.0 MB) and every class and function has the same simple
+shape, which likely explains most of it; that was not measured, and the two models ran in different containers.
 
 ## Method
 
@@ -26,13 +26,13 @@ shape.
   every build, legend-engine and legend-pure `ok=true`.
 - **Lite:** `main` at `43a81d7a`, the name index (PR #218) included.
 - **Where:** a 4-core, 15 GB shared cloud container, minutes after it restarted. This run is noisier than the earlier
-  records: the fastest runs are 20-40% under the medians, and native `-O2` came out slower than `-Ob`, which the
+  records: the fastest runs are 10-40% under the medians, and native `-O2` came out slower than `-Ob`, which the
   earlier record could not tell apart either. Compare the ratios. JDK 25; Node 22.16.0 (Bazel's); legend-engine
   4.145.0 and legend-pure 5.99.0 from the pinned jars.
 
 ## Results: the whole check
 
-| Compiler | warm median | fastest run | cold (run 1) | the benchmark's model, warm (same build) |
+| Compiler | warm median | fastest run | cold (run 1) | the benchmark's model, warm |
 |---|---|---|---|---|
 | lite, JVM (`model/check`) | 130 ms | 96 ms | 218 ms | 211 ms |
 | lite, native `-Ob` (as CI builds it) | 308 ms | 204 ms | 404 ms | 584 ms |
@@ -41,7 +41,8 @@ shape.
 | legend-engine 4.145.0 | 896 ms | 784 ms | 7,929 ms | 1,600 ms |
 | legend-pure 5.99.0 | 2,461 ms | 1,848 ms | 2,320 ms | 4,854 ms |
 
-The last column is the name index's record's "after" column, measured on another day in another container.
+The last column is the name index's record's "after" column: measured earlier the same day, in another container, on
+PR #218 merged locally with PR #216, not on `main` at `43a81d7a`, which holds other merges since.
 
 - **Lite on the JVM:** parsing 66 ms; parsing and the model's elements (steps A to F, `Compiler.compileModel`) 85 ms;
   the whole check (`Compiler.compileFailures`, every body typed) 125 ms, so typing the 400 bodies and 2,000 derived
