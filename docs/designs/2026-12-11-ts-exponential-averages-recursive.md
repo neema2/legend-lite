@@ -1,6 +1,6 @@
 # The #TS exponential average as two explicit functions: the closed form, written lean, and a recursion (2026-12-11)
 
-**Signed off:** Not yet signed off.
+**Signed off:** the user, 2026-12-11: "Design yes" (with: "Yes the lean one forces us to clean up our sql to be tight and helps with candle bar"; "ewmaRecursive, ewmaClosed ?"; "Big query okay")
 
 ## The problem
 Snowflake spends almost all of the #TS lanes' time compiling (TS_DECISIONS row 18b). The exponential-average family
@@ -51,8 +51,8 @@ recursion is quadratic per line there. BigQuery refuses it: lite writes the recu
 
 ## The approach
 1. **Two functions in place of `ewmaFrom`, each with its signature:**
-   - `timeseries::ewmaFromClosedForm`, today's blocks, rewritten lean;
-   - `timeseries::ewmaFromRecursive`.
+   - `timeseries::ewmaClosed`, today's blocks, rewritten lean;
+   - `timeseries::ewmaRecursive`.
 
    `ewmaFrom` is removed. Its two callers, `ewma` (model.pure:557) and `smoothedMean` (:591), name **the closed form**,
    and with them every word: `ewmaSpan`, `macd`, `ewmStd`, the exponential volatilities, the beta-smoothed line,
@@ -91,11 +91,13 @@ recursion is quadratic per line there. BigQuery refuses it: lite writes the recu
   and per-line constants, several words of one line computed apart and joined (the island's Sharpe), unfolded
   constants. That is the lean-SQL program's, separately.
 
-## For the user to rule
-- **The words' form: the closed form (recommended).** The recursion is quadratic per line on Postgres and ClickHouse.
-- **Whether to build the recursion now, or only when a caller asks for it.** Recommended: now, as described, since
-  you asked for both explicit forms. It is small, and its test holds the two forms to each other.
-- **The names,** `ewmaFromClosedForm` and `ewmaFromRecursive`.
+## Ruled by the user (2026-12-11)
+- **The words' form: the closed form, written lean.** "Yes the lean one forces us to clean up our sql to be tight and
+  helps with candle bar".
+- **The recursion built now, beside it,** as asked: "explicit recursive and non recursive functions".
+- **The names,** `ewmaClosed` and `ewmaRecursive` (the user's), each with today's `ewmaFrom`'s parameters (its `at`
+  and `seed` included); `ewma` stays the words' average from the line's first value, through `ewmaClosed`.
+- **BigQuery:** the recursion refused there by name. "Big query okay".
 
 ## The proof
 - **Before code:**
