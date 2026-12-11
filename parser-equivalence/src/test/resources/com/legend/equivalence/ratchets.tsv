@@ -207,7 +207,7 @@ own_corpus.matched:src/test/java/com/legend/integration/ComputedProjectIntegrati
 
 own_corpus.matched:src/test/java/com/legend/integration/CsvJsonColumnTest.java	2
 
-own_corpus.matched:src/test/java/com/legend/integration/CutCountsObjectsTest.java	22
+own_corpus.matched:src/test/java/com/legend/integration/CutCountsObjectsTest.java	26
 
 own_corpus.matched:src/test/java/com/legend/integration/CypherIslandIntegrationTest.java	2
 

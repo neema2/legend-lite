@@ -3344,7 +3344,7 @@ public final class StoreResolver {
                 assocJoins, aggAssocJoins, existsSubs,
                 () -> freshVarCounter++);
         TypedSpec pipeline = foldOps(cs, m, assocs, assocEnds, existsSubs, aggReads, inQueryReads, fresh, context, ops,
-                tree != null, paths);
+                tree != null, ObjectCut.joinedPaths(joinsByChain.keySet(), demandedNavs, navHeadByAlias, paths));
 
         if (tree != null) {   // 4a. GRAPH terminal (H4a snapshot envelope)
             // the node's class is the extent's, its multiplicity the serialized chain's own (serializedChain)
@@ -3399,7 +3399,7 @@ public final class StoreResolver {
     private TypedSpec foldOps(ClassSource cs, Pipelines.Materialized m, Map<String, Substitution.AssocSub> assocs,
             Set<String> assocEnds, Map<String, Substitution.ExistsSub> existsSubs,
             Map<TypedSpec, Substitution.AggRead> aggReads, Map<TypedSpec, Substitution.InQueryRead> inQueryReads,
-            String fresh, Context context, List<TypedSpec> ops, boolean graph, Set<List<String>> paths) {
+            String fresh, Context context, List<TypedSpec> ops, boolean graph, Set<List<String>> joined) {
         final Context closedCtx = context;   // a self-contained from() in a predicate resolves first (72b)
         final Pipelines.Materialized om = m;
         final Context octx = context;
@@ -3433,8 +3433,17 @@ public final class StoreResolver {
         // a positional cut counts OBJECTS (ObjectCut; docs/designs/2026-12-11-positional-cut-counts-objects.md)
         int cutAt = ObjectCut.outermostCut(ops);
         TypedSpec pipeline;
-        if (!graph && cutAt >= 0 && ObjectCut.fansOut(ctx, cs, paths)) {
-            pipeline = ObjectCut.fold(callees, cs, m.pipeline(), ops, cutAt, foldOne, sortKey,
+        if (!graph && cutAt >= 0 && ObjectCut.fansOut(ctx, cs, joined)) {
+            java.util.function.Function<TypedFilter, TypedLambda> predicate = f ->
+                    substitution(cs, om, assocs, assocEnds, existsSubs, aggReads, inQueryReads, true, ofresh, f.predicate(), octx)
+                            .rewriteLambda((TypedLambda) SubQueryLift.resolveClosed(f.predicate(),
+                                    new java.util.LinkedHashSet<>(), r -> resolveNested(r, closedCtx)));
+            java.util.function.Predicate<TypedSpec> readsMany = op -> {
+                Set<List<String>> read = new LinkedHashSet<>();
+                collectOpDemand(List.of(op), cs, read, read, new LinkedHashMap<>());
+                return ObjectCut.fansOut(ctx, cs, read);
+            };
+            pipeline = ObjectCut.fold(callees, cs, m.pipeline(), ops, cutAt, foldOne, sortKey, predicate, readsMany,
                     ObjectCut.key(ctx, cs, m.pipeline()));
         } else {
             pipeline = m.pipeline();

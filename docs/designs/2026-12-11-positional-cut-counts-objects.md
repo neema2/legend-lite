@@ -33,24 +33,29 @@ reads, a `groupBy` terminal, a filter on the projected path, a milestoned naviga
 objects the cut selects, in the same order. In SQL, an `IN` on "the first N objects" with one top-level `ORDER BY`
 (the user, 2026-12-11: "Is this not just an exist with a top level order by?": it is).
 
-One class, `resolver/ObjectCut`, used by `resolveObject` when the chain has a positional op and a path it reads crosses
-a to-many property:
+One class, `resolver/ObjectCut`, used by `resolveObject` when the chain has a positional op and a path the joined rows
+JOIN crosses a to-many property (a path read through an `EXISTS` or an aggregate's own subselect adds no row):
 
-1. **The objects.** The ops from the cut down, over the joined rows, made one row per object before the first sort or
-   cut (a `distinct` on the object's key and the columns the ordering reads), ordered by the key, then the sorts and
-   the cut: the cut takes the first objects of the sort's order, a tie broken by the key.
+1. **The objects.** Every filter up to the first (innermost) cut, over the joined rows (a filter and a sort commute);
+   then one row per object (a `distinct` on the object's key and the columns the sorts and the later filters read),
+   ordered by the key; then the sorts, and the cuts and what lies between them: each cut takes the first objects of
+   the order so far, a tie broken by the earlier sorts, then the key. After a filter the order so far is applied
+   again, whole, before the next sort or cut (a filter over an ordered relation keeps no order a database promises).
 2. **The rows.** The joined rows, inner-joined to that distinct key list (the `IN`: lite's typed tree has no semi-join,
    and a new one would be a mechanism for no change of meaning), every non-positional op applied again (a row the query
    keeps without the cut is the row it keeps with it), ordered by ONE `ORDER BY`: the outermost sort's key, then the
    object's key, so each object's rows stay together, as in Pure.
 
-- **The one `ORDER BY`** comes from `Sorts.sortBy`: a `sortBy` over a relation sorted by named columns keeps that order
-  behind its own key, as Pure's stable sort does (`sort` over a sorted relation already did). It changes only such a
-  stacked sort; none of the pinned lean-SQL queries has one.
+- **The one `ORDER BY`** comes from `Sorts.sortBy`: a `sortBy` over a relation sorted by named or plain columns keeps
+  that order behind its own key, as Pure's stable sort does (`sort` over a sorted relation already did). It changes
+  only such a stacked sort; none of the pinned lean-SQL queries has one.
 
-- **The key** is the primary key of the mapping's source (its main table's, seen through the class mapping's join slots,
-  navigations and filter; a `~groupBy` or `~distinct`, its columns), read on the joined row. A source with none is
-  refused by name (question 1).
+- **The key** is lite's identity of the class, the one `ClassSources` already gives every class source: the mapping's
+  `~primaryKey` first, else its main table's PRIMARY KEY (legend-engine's `resolvePrimaryKey` order); under a
+  flattened navigation, the navigated class's; for a union, each arm's own key (the stack builder's key threads, each
+  null on the other arms' rows, so the identity join compares them null-safe, as Pure compares two empty values); on a
+  milestoned table, the version's start dates too (all versions of one object are that many objects). A class with
+  none is refused by name (question 1).
 - **The joined rows are computed once:** the dialect shares them (one `WITH`), as it shares any repeated subtree.
 - **`CutBeforeFanOut` is deleted:** no special case remains. #214's other fix, `sortBy(..)->reverse()` on a class query
   (`ClassSorts`), is kept.
@@ -58,6 +63,15 @@ a to-many property:
   are untouched.
 
 ## What it will not do
+
+- **A filter between two cuts that reads a to-many property** (`take(3)->filter(p|$p.addresses.city == 'NYC')->take(1)`)
+  is refused by name: after the first cut an object's own row holds one value of many. Rare; refused, never answered
+  wrongly.
+- **Two union arms over one table that share its key** count as one object when no arm has a key of its own.
+- **Found by this work, not fixed by it** (each on `main` with no cut too): a stacked sort over an EXPRESSION key
+  (`sortBy(p|$p.name->length())`) is not carried as a tie-break by a sort over it (`Sorts.carried` carries named and
+  plain-column keys only); `Firm.all().employees` projected through a to-many repeats each person's rows (Alice's two
+  addresses four times).
 
 - It does not change what a filter over a to-many property means. `filter(p|$p.addresses.city == 'NYC')` keeps lite's
   current meaning, which is legend-engine's (the matching address rows). Pure's `==` is collection equality
@@ -76,17 +90,23 @@ a to-many property:
   - The whole core integration suite passes on all three databases, 2,001 tests each. One of them,
     `testFilterSkillSortSalLimit`, caught a flaw in the spike's first draft (the filters were not applied again), now
     fixed.
-  - One pinned lean-SQL query grows: DuckDB `TypedProject` +587 characters and 3 subselects. It is
+  - One pinned lean-SQL query grows: DuckDB `TypedProject` +587 characters and 3 subselects in the spike, +668
+    characters (92,307 -> 92,975) and 4 subselects (138 -> 142) as built. It is
     `Emp.all()->filter(skills.name == 'Java')->sortByReversed(sal)->limit(1)->project(...)`: right on `main` for its data,
     wrong for a person with two matching skills.
-- **The rule over a generated grid** (`CutCountsObjectsTest`, on DuckDB, H2 and SQLite), not a list of shapes: every
-  cut (`take`, `drop`, `slice`, `limit`) x five filters before it (none, an own property, a to-one hop, a to-one hop
-  then a to-many in the projection, a filter over a to-many) x three sorts (ascending, descending, one with ties) x a
-  filter after it or none x four projections (a to-many association, a to-one hop then a to-many, a to-one alone, a
-  to-many beside a to-one): 480 queries, each checked against the same query WITHOUT the cut, the test cutting the
-  object list itself from the database's own order. Also: no sort, a `groupBy` terminal, a to-many mapped in the class
-  mapping, a milestoned navigation. Its first run found two flaws the hand-written probes had not: ties cut in the
-  database's order, and a class-mapping source refused for want of a key it has. Both fixed.
+- **The rule over generated orders of operations** (`CutCountsObjectsTest`, on DuckDB, H2 and SQLite), not a list of
+  shapes: every sequence of up to three operations, and a fixed sample of four, from nine (a filter on an own property,
+  through a to-one, over a to-many; a sort ascending, descending, and one whose key ties, an expression; `take`,
+  `drop`, `slice`) with at least one cut, x three projections (a to-many, a to-one then a to-many, a to-one alone):
+  about 2,000 queries, each checked against the same query without its cuts, the objects and their order from Pure's
+  operations over a list of the test's people. Then the sources: a mapping's `~primaryKey` on a table with none, a
+  table with no key (refused by name where rows multiply, answered where nothing does, an `EXISTS` included), a
+  to-many mapped in the class mapping, a milestoned navigation, a union (the same id in both sets two people), a
+  flattened navigation, and a `groupBy` terminal; and the first audit's failing queries by name.
+- **What the generator found that the first version's grid had not** (the first audit's findings among them): a filter
+  between a sort and the cut raised an internal error; stacked sorts lost the inner order; a union was refused for a
+  key it has, then answered nothing (its identity join compared nulls with `=`); a to-one hop then a to-many was not
+  seen to multiply; and on H2 a tie after a filter was cut in the database's order. All fixed.
 - **The PR:** the grid, the probes, a refusal test; the stress suites and the corpora through CI and `run-heavy`.
 
 ## The user's answers (2026-12-11, "Yes to the three questions")
@@ -99,6 +119,16 @@ a to-many property:
    `ID`s, as AGENTS.md's common mistake 10 asks of a test's model; its expected answer is unchanged.
 2. The order: each object's rows together, by the sort's key then the object's key.
 3. The lean-SQL pin: the one pinned query's growth accepted.
+
+## Amended 2026-12-11, after the first audit
+
+The audit of the first build found the claim "in every shape" false: a filter between a sort and the cut raised an
+internal error, stacked sorts lost the inner order, a version of a milestoned object and a union's arms were not told
+apart, `~primaryKey` was not honoured, and tables with no key were refused where nothing multiplies. The rule and the
+three answers stand; what changed is how the key is found (lite's identity of the class, above), when the path is taken
+(only when the joined rows multiply), where filters run (before the first cut, then between the cuts), and the test
+(generated orders of operations instead of a grid of templates). What is refused or left open is listed under "What it
+will not do".
 
 ## Tier and landing
 

@@ -501,9 +501,9 @@ class AssociationIntegrationTest {
         @Test
         @DisplayName("A sort key read through a to-one, a take, then a to-many project: the cut counts people")
         void testToOneSortKeyTakeThenToManyProject() throws SQLException {
-            // the sort READS the firm join, so it stays below the cut; the
-            // addresses join no op reads moves above it. By firm: Alice and
-            // Bob (Acme), then Charlie (Globex): the first two, three rows
+            // the cut counts people (ObjectCut): by firm, Alice and Bob
+            // (Acme; a tie broken by the key), then Charlie (Globex): the
+            // first two, three rows
             var r = exec(fullModel(),
                 "test::Person.all()->filter(p|$p.id < 4)->sortBy(p|$p.firm.legalName->toOne())->take(2)->project(~[name:x|$x.name, city:x|$x.addresses.city])");
             assertEquals(3, r.rowCount());
@@ -514,9 +514,8 @@ class AssociationIntegrationTest {
         @Test
         @DisplayName("A filter through a to-one also projected, a take, then a to-many project: the cut counts people")
         void testToOneFilterTakeThenToOneAndToManyProject() throws SQLException {
-            // the filter reads the firm join (it stays below the cut, and the
-            // projection's firm column reads it there); the addresses join
-            // moves above: Alice, Acme, both her addresses
+            // the cut counts people (ObjectCut): Alice, Acme, both her
+            // addresses
             var r = exec(fullModel(),
                 "test::Person.all()->filter(p|$p.firm.legalName == 'Acme')->sortBy(p|$p.name)->take(1)->project(~[name:x|$x.name, firm:x|$x.firm.legalName, city:x|$x.addresses.city])");
             assertEquals(List.of("Alice", "Alice"), colStr(r, 0));
@@ -565,7 +564,7 @@ class AssociationIntegrationTest {
         }
 
         @Test
-        @DisplayName("A cut before a to-many read on a class whose table has no primary key is refused by name")
+        @DisplayName("A cut before a to-many read on a class lite cannot identify (no primary key) is refused by name")
         void testCutOnAKeylessTableIsRefusedByName() throws SQLException {
             sql("CREATE TABLE T_NOKEY (ID INT, NAME VARCHAR(100))", "INSERT INTO T_NOKEY VALUES (1, 'Alice'), (2, 'Bob')");
             String model = withRuntime("""
@@ -593,7 +592,7 @@ class AssociationIntegrationTest {
                     """, "store::DB", "test::M");
             var e = assertThrows(com.legend.error.NotImplementedException.class, () -> exec(model,
                 "test::K.all()->sortBy(k|$k.name)->take(1)->project(~[name:x|$x.name, city:x|$x.addresses.city])"));
-            assertTrue(e.getMessage().contains("no primary key"), e.getMessage());
+            assertTrue(e.getMessage().contains("declare a primary key"), e.getMessage());
             // with no cut, or no read of many values, nothing is refused
             assertEquals(2, exec(model, "test::K.all()->sortBy(k|$k.name)->take(2)->project(~[name:x|$x.name])").rowCount());
         }

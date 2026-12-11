@@ -677,11 +677,12 @@ legend-engine writes no check for these, so the database answers. Lite raises Pu
   `Person.all()->sortBy(p|$p.name)->take(1)->project(~[name:x|$x.name, city:x|$x.addresses.city])`.
 - **legend-engine** raises ("Cannot cast a collection of size 0 to multiplicity [1]"), for `take` and `slice`, with
   `~[...]` and the legacy `project` (measured through the engine runner by PR #214's audit).
-- **lite answers Pure's meaning, in every shape:** the cut counts people, and the query then answers what it answers
-  without the cut, for those people alone, each person's rows together: the first person's two addresses, two rows.
-  Before PR #214 lite counted the joined rows (one row).
-- **A class whose mapping's source declares no primary key** is refused by name for such a query: lite counts objects
-  by their key.
+- **lite answers Pure's meaning:** the cut counts people, and the query then answers what it answers without the
+  cut, for those people alone, each person's rows together: the first person's two addresses, two rows. Before PR
+  #214 lite counted the joined rows (one row).
+- **A class lite cannot identify** (no `~primaryKey` in the mapping, no PRIMARY KEY on its table) is refused by name
+  for such a query: lite counts objects by their key. Declare one. So is a filter between two cuts that reads a
+  to-many property (`take(3)->filter(p|$p.addresses.city == 'NYC')->take(1)`): move the filter before the first cut.
 - **What to do:** nothing, where you want Pure's answer; a query written this way does not run on legend-engine.
 
 ## Gaps lite has today (not differences by design)
