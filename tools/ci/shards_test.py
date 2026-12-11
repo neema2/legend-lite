@@ -57,12 +57,28 @@ class ShardMap(unittest.TestCase):
         with open(os.path.join(HERE, cls.MAP), encoding="utf-8") as f:
             cls.map = json.load(f)
 
+    def whole(self, w):
+        """A whole lane's job's tests: its lane's suite's, or (a lane in parts, CI where Bazel judges, PR 6, 2026-12-11:
+        shards.py's WHOLE_LANE_PARTS) the tests it names."""
+        if len(w["targets"]) == 1 and w["targets"][0].startswith("//gates:"):
+            return sorted(self.lanes[w["targets"][0].split(":", 1)[1]])
+        return sorted(w["targets"])
+
     def jobs(self):
         out = [(s["key"], s["noc"], s["targets"]) for s in self.map["shards"]]
         for w in self.map["whole_lanes"]:
-            lane = w["targets"][0].split(":", 1)[1]
-            out.append((w["key"], w["noc"], sorted(self.lanes[lane])))
+            out.append((w["key"], w["noc"], self.whole(w)))
         return out
+
+    def test_a_whole_lanes_jobs_hold_its_tests_alone(self):
+        # its jobs run gates-run.yml's steps for that lane (the warehouse's images, launch check, wheel): a part holds
+        # only the lane's tests, and the lane's own job is among them
+        for w in self.map["whole_lanes"]:
+            lane = w.get("lane", w["key"])
+            self.assertEqual([], sorted(set(self.whole(w)) - self.lanes[lane]), w["key"] + " runs tests outside " + lane)
+        keys = {w["key"] for w in self.map["whole_lanes"]}
+        self.assertEqual(set(), {w.get("lane", w["key"]) for w in self.map["whole_lanes"]} - keys,
+                         "a whole lane in parts without the lane's own job")
 
     def test_every_lane_is_read_here(self):
         self.assertEqual(self.lanes_total, set().union(*self.lanes.values()),
@@ -129,7 +145,7 @@ class ShardMap(unittest.TestCase):
             for t in s["targets"]:
                 where[t] = (s["key"], s["stage"], set(s.get("waits_for") or []))
         for w in self.map["whole_lanes"]:
-            for t in self.lanes[w["targets"][0].split(":", 1)[1]]:
+            for t in self.whole(w):
                 where[t] = (w["key"], "late", set(w.get("waits_for") or []))
         wrong = sorted("%s reads %s's pieces but %s %s" % (t, job, key, "is early" if stage == "early" else "does not wait for it")
                        for job, tests in self.reads.items() for t in tests if t in where
@@ -180,6 +196,28 @@ class Bites(unittest.TestCase):
 
     def test_the_count_written_is_the_count_asked(self):
         self.assertEqual(3, shards.build({"core": ["//a:x", "//a:y", "//a:z"]}, {}, 3)["count"])
+
+    def test_a_whole_lanes_part_is_a_job_of_its_own(self):
+        # CI where Bazel judges, PR 6: the warehouse lane's DataCube tests beside its own job, each waiting for its own
+        m = shards.build({"warehouse": ["//datacube:p", "//python:q", "//warehouse:r"], "core": ["//a:x"]}, {}, 1,
+                         needs={"//datacube:p": ["product"], "//python:q": ["image_compiler"]})
+        self.assertEqual([("warehouse", ["//python:q", "//warehouse:r"], ["image_compiler"]),
+                          ("warehouse_datacube", ["//datacube:p"], ["product"])],
+                         [(w["key"], w["targets"], w["waits_for"]) for w in m["whole_lanes"]])
+
+    def test_a_whole_lane_with_no_part_is_its_suite(self):
+        m = shards.build({"warehouse": ["//python:q"], "core": ["//a:x"]}, {}, 1)
+        self.assertEqual([["//gates:warehouse"]], [w["targets"] for w in m["whole_lanes"]])
+
+    def test_the_early_c_count_when_named(self):
+        # by load the C pool takes two of four shards; named, three, and the map keeps the count for the next repack
+        lanes = {"core": ["//a:j%d" % i for i in range(6)], "checks": ["//c:c%d" % i for i in range(6)]}
+        times = {t: 100 for v in lanes.values() for t in v}
+        by_load = shards.build(lanes, times, 4)
+        named = shards.build(lanes, times, 4, count_c=3)
+        self.assertEqual(2, sum(1 for s in by_load["shards"] if not s["noc"]))
+        self.assertEqual(3, sum(1 for s in named["shards"] if not s["noc"]))
+        self.assertEqual((None, 3), (by_load["count_c"], named["count_c"]))
 
 
 # each platform's map (tools/ci/platform_suites.bzl), held to every rule the PR map is, against its platform's suite

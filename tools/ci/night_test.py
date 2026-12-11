@@ -785,8 +785,9 @@ class Rerun(unittest.TestCase):
                     if lines[i - 1] != "set +e":
                         builds += 1
                         self.assertTrue(command.endswith("|| bazel_exit $?"), command)
-        # 9 since the late shards' analysis became a `bazel build --nobuild` (CI where Bazel judges, PR 3, 2026-12-10)
-        self.assertEqual(9, builds)
+        # 9 since the late shards' analysis became a `bazel build --nobuild` (CI where Bazel judges, PR 3, 2026-12-10); 10
+        # since the warehouse job builds its wheel alone where its images step no longer runs (PR 6, 2026-12-11)
+        self.assertEqual(10, builds)
         # and the late shards' analysis among them: one `bazel build --nobuild`, its exit recorded as every build's
         analysis = [s for s in steps if s.get("name") == rerun.ANALYSIS_STEP][0]
         commands = [l.strip() for l in analysis["run"].splitlines() if l.strip().startswith("bazel ")]

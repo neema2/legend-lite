@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # REPACK THE PR SHARDS (the CI clean sheet, 2026-12-07, phase 1): each lane's tests from Bazel, the per-target times
 # from a run's evidence, packed by tools/ci/shards.py into tools/ci/shards.json.
-#   tools/ci/repack.sh [<times.tsv> [count] [count_late]]   (the early and late shard counts, default the committed map's)
+#   tools/ci/repack.sh [<times.tsv> [count] [count_late] [count_c]]   (the early and late shard counts, and the early
+#   C pool's share of the first, default the committed map's; a map naming no count_c splits by load)
 # With no times, the PR map is packed from the last green run of gate.yml on main (tools/ci/run_times.py; 2026-12-09, so
 # a contributor whose new test fails //tools/ci:shards_test runs one command, with nothing to fetch first).
 # A platform's own map (the nightly redesign, 2026-12-08): SHARDS_OUT=tools/ci/shards-macos.json SHARDS_PARALLEL=1
@@ -26,7 +27,11 @@ fi
 [ -f "$out" ] || cp tools/ci/shards.json "$out"
 count=${2:-$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["count"])' "$out")}
 count_late=${3:-$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1])).get("count_late", 0))' "$out")}
+# the early C pool's share (CI where Bazel judges, PR 6, 2026-12-11: shards.py's --count-c says why), kept as the
+# counts are
+count_c=${4:-$(python3 -I -c 'import json,sys; c=json.load(open(sys.argv[1])).get("count_c"); print("" if c is None else c)' "$out")}
 parallel=()
+[ -z "$count_c" ] || parallel+=(--count-c "$count_c")
 [ -z "${SHARDS_PARALLEL:-}" ] || parallel+=(--parallel "$SHARDS_PARALLEL")
 [ -z "${SHARDS_PARALLEL_C:-}" ] || parallel+=(--parallel-c "$SHARDS_PARALLEL_C")
 # THE NIGHT'S EXTRA MAP (§9.5): SHARDS_ROOT=//gates:nightly_extra SHARDS_OUT=tools/ci/shards-linux-nightly.json
