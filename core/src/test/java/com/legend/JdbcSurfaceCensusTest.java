@@ -214,22 +214,9 @@ class JdbcSurfaceCensusTest {
             names("core/src/main/java/com/legend/exec/DatabaseConnector.java",
                     "the connector contract: the openers' shapes (a private instance, a named memory) return the"
                     + " driver's Connection (the raise recovery went to the plan with C2, 2026-11-12: the dialect"
-                    + " declares it, the target carries it); each connector opens; another connection onto its"
-                    + " in-memory database (the connection-per-read spike, 2026-12-10,"
-                    + " docs/CONNECTION_PER_READ_DESIGN_2026_12_10.md, awaiting the owner's ruling)"),
+                    + " declares it, the target carries it); each connector opens"),
             row("core/src/main/java/com/legend/exec/DuckDbConnector.java",
-                    "the in-process database's private instance (DriverManager); another connection onto it through"
-                    + " the driver's own call beside the driver (SharedMemory; the connection-per-read spike,"
-                    + " 2026-12-10, awaiting the owner's ruling)", Act.OPENS),
-            names("core/src/main/java/com/legend/exec/SharedMemory.java",
-                    "the drivers' openers of another connection onto an in-memory database, joined by ServiceLoader"
-                    + " as DriverCells is: their shape names the driver's Connection; each driver's opens (the"
-                    + " connection-per-read spike, 2026-12-10, docs/CONNECTION_PER_READ_DESIGN_2026_12_10.md,"
-                    + " awaiting the owner's ruling)"),
-            row("core/src/main/duckdb/com/legend/exec/DuckDbMemory.java",
-                    "DuckDB's DuckDBConnection.duplicate(), beside its driver: another connection onto the in-memory"
-                    + " database a connection holds, owned by the caller (the connection-per-read spike, 2026-12-10,"
-                    + " docs/CONNECTION_PER_READ_DESIGN_2026_12_10.md, awaiting the owner's ruling)", Act.OPENS),
+                    "the in-process database's private instance (DriverManager)", Act.OPENS),
             row("core/src/main/java/com/legend/exec/H2Connector.java",
                     "the private instance and the named in-memory databases (DriverManager)", Act.OPENS),
             row("core/src/main/java/com/legend/exec/SqliteConnector.java",

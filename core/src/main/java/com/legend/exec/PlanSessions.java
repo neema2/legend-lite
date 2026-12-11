@@ -399,11 +399,9 @@ public final class PlanSessions {
         return switch (target.database()) {
             case ExecutionPlan.Database.System s -> throw new IllegalStateException("a target naming the graph's system"
                     + " database on " + s.type() + " opens through its holder's sessions source, not a project's");
-            // a kept database a request reads on a connection of its own where its database takes another, else its
-            // one session, one request at a time (§3 rule 4, A4): served
-            case ExecutionPlan.Database.Platform p -> served(PROJECTS.getOrOpenSlowly(key, Sessions::closed,
-                    () -> made(Sessions.openPrivate(p.type(), target.settings()), target)), Connectors.of(p.type()),
-                    target);
+            // a kept session serves one request at a time (§3 rule 4, A4): the view holds its lock until closed
+            case ExecutionPlan.Database.Platform p -> Sessions.locked(PROJECTS.getOrOpenSlowly(key, Sessions::closed,
+                    () -> made(Sessions.openPrivate(p.type(), target.settings()), target)));
             case ExecutionPlan.Database.Declared d -> {
                 DatabaseConnector connector = Connectors.of(d.connection().databaseType());
                 if (connector.ownSessions()) {
@@ -429,40 +427,11 @@ public final class PlanSessions {
                         yield Sessions.locked(PROJECTS.getOrOpenSlowly(key, Sessions::closed,
                                 () -> made(Sessions.openNamed(n, name, target.settings()), target)));
                     }
-                    case Sessions.Opening.Held h -> served(PROJECTS.getOrOpenSlowly(key, Sessions::closed,
-                            () -> made(Sessions.openHeld(h, target.settings()), target)), h.connector(), target);
+                    case Sessions.Opening.Held h -> Sessions.locked(PROJECTS.getOrOpenSlowly(key, Sessions::closed,
+                            () -> made(Sessions.openHeld(h, target.settings()), target)));
                 };
             }
         };
-    }
-
-    /**
-     * A REQUEST'S SESSION on the project's database {@code kept} holds (the connection-per-read spike, 2026-12-10,
-     * docs/CONNECTION_PER_READ_DESIGN_2026_12_10.md, step 1 of neema2/legend-lite#171; proposed by the contributor,
-     * awaiting the owner's ruling): where its database takes another connection ({@link
-     * DatabaseConnector#takesAnotherConnection}: DuckDB's), a connection of the request's own onto it, owned and closed
-     * with the request, so a reader that stops reading holds that connection alone and other requests read past it;
-     * else a {@link Sessions#locked} view of {@code kept}, one request at a time (docs/DATA_DELIVERY_DESIGN_2026_11_10.md
-     * §3 rule 4). A request writes nothing on a kept database (a plan that writes runs on a database of its own,
-     * {@link #openOwn}), so no request's statements reach another's: the reason rule 4 took the lock (the correctness
-     * audit's S8 and C2, 2026-11-10: two requests' drops, makes and inserts interleaved on one database). A target
-     * that would write it on every acquisition is refused by name, never run from many connections at once: a
-     * declared setup is made with the database in the design's next step (its question 1).
-     */
-    private static Sessions.Session served(Sessions.Session kept, DatabaseConnector connector,
-            ExecutionPlan.Target target) {
-        if (!connector.takesAnotherConnection()) {
-            return Sessions.locked(kept);
-        }
-        long perAcquisition = target.loads().stream()
-                .filter(l -> l.cadence() == ExecutionPlan.Load.Cadence.PER_ACQUISITION).count();
-        if (perAcquisition > 0) {
-            throw new IllegalStateException("the plan's target establishes " + perAcquisition + " load(s) on every"
-                    + " acquisition of the " + connector.type() + " project database, which each request reads on a"
-                    + " connection of its own: they would write the shared database from every request at once (the"
-                    + " correctness audit's C2), and are not run");
-        }
-        return Sessions.another(kept, connector, target.settings());
     }
 
     /**

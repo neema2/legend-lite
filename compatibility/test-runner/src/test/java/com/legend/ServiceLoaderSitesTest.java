@@ -45,12 +45,6 @@ class ServiceLoaderSitesTest {
             // exec's driver cells (DuckDB's, Postgres')
             Map.entry("com.legend.exec.DriverCells#<clinit>()", Set.of("com.legend.exec.DriverCells",
                     "(loader reaches 2)")),
-            // 2026-12-10, the connection-per-read spike (docs/CONNECTION_PER_READ_DESIGN_2026_12_10.md, step 1 of
-            // neema2/legend-lite#171; proposed by the contributor, awaiting the owner's ruling): exec's other connection
-            // onto a kept in-memory database, by the driver's own call beside the driver (DuckDB's duplicate()), as
-            // DriverCells joins its cells; its one provider is in the DuckDB driver's jar (PROVIDERS)
-            Map.entry("com.legend.exec.SharedMemory#<clinit>()", Set.of("com.legend.exec.SharedMemory",
-                    "(loader reaches 2)")),
             // the editions the build installs beyond lite's (the one-edition proof's P3, 2026-12-02; landed with L3 under item 22 (3) of the plan of record):
             // legend-pure's and legend-engine's rows, the compatibility edge's; the edition named for each provider
             Map.entry("com.legend.compiler.spec.edition.EditionRules#installed()",
@@ -72,11 +66,6 @@ class ServiceLoaderSitesTest {
     static final Map<String, Set<String>> PROVIDERS = Map.ofEntries(
             Map.entry("libduckdb_cells.jar!/META-INF/services/com.legend.exec.DriverCells",
                     Set.of("com.legend.exec.DuckDbCells")),
-            // 2026-12-10, the connection-per-read spike (docs/CONNECTION_PER_READ_DESIGN_2026_12_10.md; proposed by the
-            // contributor, awaiting the owner's ruling): DuckDB's other connection onto its in-memory database
-            // (SITES' SharedMemory), a product provider in the product driver's jar beside DuckDbCells
-            Map.entry("libduckdb_cells.jar!/META-INF/services/com.legend.exec.SharedMemory",
-                    Set.of("com.legend.exec.DuckDbMemory")),
             // the edge's one provider: the plan's extension codec (census C2's seam). In the edge's test harness's jar
             // since 2026-11-26, the edition program's step 9, slice 1 (EdgeCodec and its services file moved out of the shipped
             // libedge.jar to the testonly //core:edge_harness; the entry moves with the file)

@@ -198,11 +198,6 @@ final class DatabaseOwners {
             // a database that aborts its transaction on an error (DuckDB) with one that rolls back the statement alone
             // (H2) by design, as RaiseReadBackTest compares the dialects' read-backs
             "core/src/test/java/com/legend/exec/CatalogTurnFailureTest.java",
-            // 2026-12-10, the connection-per-read spike (docs/CONNECTION_PER_READ_DESIGN_2026_12_10.md, step 1 of
-            // neema2/legend-lite#171; proposed by the contributor, awaiting the owner's ruling): a request's session on a
-            // kept project database, which compares a database that takes another connection (DuckDB) with one that
-            // keeps its one (SQLite) by design, as CatalogTurnFailureTest compares two databases' failed turns
-            "core/src/test/java/com/legend/exec/ProjectDatabaseReadsTest.java",
             // 2026-11-10, docs/DATA_DELIVERY_DESIGN_2026_11_10.md A6 (the correctness audit's S3, the tenets audit's M-6):
             // a zoned connection's DateTime parameter and a Decimal's text, each answered alike on DuckDB and H2 by design
             "core/src/test/java/com/legend/planner/ZonedDateTimeParameterTest.java",

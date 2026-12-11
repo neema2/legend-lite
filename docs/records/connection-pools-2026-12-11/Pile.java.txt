@@ -1,0 +1,69 @@
+import java.sql.*;
+import java.util.*;
+
+public class Pile {
+    static long pid = ProcessHandle.current().pid();
+    static String sh(String... cmd) throws Exception {
+        Process p = new ProcessBuilder(cmd).redirectErrorStream(true).start();
+        String out = new String(p.getInputStream().readAllBytes()).trim();
+        p.waitFor();
+        return out;
+    }
+    static int nativeThreads() throws Exception {
+        return (int) sh("ps", "-M", "-p", Long.toString(pid)).lines().count() - 1;
+    }
+    static long rssMb() throws Exception {
+        return Long.parseLong(sh("ps", "-o", "rss=", "-p", Long.toString(pid)).trim()) / 1024;
+    }
+    static long heapMb() {
+        Runtime r = Runtime.getRuntime();
+        System.gc();
+        return (r.totalMemory() - r.freeMemory()) / (1024 * 1024);
+    }
+    static void fill(Connection c, int rows) throws SQLException {
+        try (Statement s = c.createStatement()) {
+            s.execute("CREATE TABLE T (ID INTEGER, NAME VARCHAR(100), AMOUNT DOUBLE)");
+            s.execute("INSERT INTO T SELECT x, 'name ' || x, x * 1.5 FROM (SELECT * FROM range(" + rows + ")) r(x)");
+        }
+    }
+    static void fillH2(Connection c, int rows) throws SQLException {
+        try (Statement s = c.createStatement()) {
+            s.execute("CREATE TABLE T (ID INTEGER, NAME VARCHAR(100), AMOUNT DOUBLE)");
+            s.execute("INSERT INTO T SELECT X, 'name ' || X, X * 1.5 FROM SYSTEM_RANGE(1, " + rows + ")");
+        }
+    }
+    public static void main(String[] a) throws Exception {
+        String which = a[0];
+        int rows = Integer.parseInt(a[1]);
+        int[] marks = Arrays.stream(a[2].split(",")).mapToInt(Integer::parseInt).toArray();
+        System.out.println("cores " + Runtime.getRuntime().availableProcessors() + ", max heap "
+                + Runtime.getRuntime().maxMemory() / (1024 * 1024) + " MB, " + rows + " rows a database");
+        List<Connection> kept = new ArrayList<>();
+        System.out.printf("%s %5d dbs: native threads %5d, RSS %6d MB, heap %5d MB%n", which, 0, nativeThreads(), rssMb(), heapMb());
+        int n = 0;
+        for (int mark : marks) {
+            while (n < mark) {
+                Connection c;
+                if (which.equals("duckdb")) {
+                    c = DriverManager.getConnection("jdbc:duckdb:");
+                    fill(c, rows);
+                } else {
+                    c = DriverManager.getConnection("jdbc:h2:mem:p" + n + ";DB_CLOSE_DELAY=-1");
+                    fillH2(c, rows);
+                }
+                kept.add(c);
+                n++;
+            }
+            if (which.equals("duckdb") && n == marks[0]) {
+                try (Statement s = kept.get(0).createStatement();
+                     ResultSet r = s.executeQuery("SELECT current_setting('threads'), current_setting('memory_limit')")) {
+                    r.next();
+                    System.out.println("  one database's own settings: threads " + r.getString(1) + ", memory_limit " + r.getString(2));
+                }
+            }
+            System.out.printf("%s %5d dbs: native threads %5d, RSS %6d MB, heap %5d MB%n", which, n, nativeThreads(), rssMb(), heapMb());
+        }
+        for (Connection c : kept) c.close();
+        System.out.printf("%s all closed: native threads %5d, RSS %6d MB, heap %5d MB%n", which, nativeThreads(), rssMb(), heapMb());
+    }
+}

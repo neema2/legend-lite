@@ -1,3 +1,8 @@
+# The note these probes served, docs/CONNECTION_PER_READ_DESIGN_2026_12_10.md (a connection per read), was replaced
+# on 2026-12-11 by docs/designs/2026-12-11-connection-pools.md; it is at 4d5b002b52 in PR #217's history.
+# ConnectionPerReadTest.java.txt is its witness test: it fails while an in-memory database lends one connection
+# (Sessions.locked).
+
 # Outputs, 2026-12-10, macOS arm64, JDK 27; DuckDB JDBC 1.5.6.0, H2 2.5.252.
 # Run: java -cp <duckdb_jdbc-1.5.6.0.jar>:<h2-2.5.252.jar> <Name>.java (each source renamed from .java.txt)
 
