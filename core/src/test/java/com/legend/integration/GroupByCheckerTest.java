@@ -637,7 +637,7 @@ public class GroupByCheckerTest extends AbstractDatabaseTest {
         void testRoundedStatistics() throws SQLException {
             // Pure's statistics are Number (corr Number[0..1]) and round with a scale takes Float[1], so a screen's
             // rounded statistic is the reducer under a toOne, a cast and the round: one SQL aggregate inside the scalars
-            // (the stress corpus's TF_InstrumentDispersion and TF_InstrumentCorrelation, 2026-10-25)
+            // (a trader screen's dispersion and correlation, 2026-10-25; before, the cast had no lowering over a reducer)
             var result = executeRelation("""
                     |#TDS
                     grp, px, qty
@@ -655,6 +655,64 @@ public class GroupByCheckerTest extends AbstractDatabaseTest {
             var corr = CheckerResults.collect(result, "grp", "c");
             assertEquals(0.3273, ((Number) corr.get(1L)).doubleValue(), 0.0, "corr = 0.32732...");
             assertEquals(-1.0, ((Number) corr.get(2L)).doubleValue(), 0.0, "two points lie on a falling line");
+        }
+
+        @Test
+        @DisplayName("a reducer beside an if over reducers, under a scalar: answers as before the cast's arm")
+        void testReducerBesideAnIfOverReducers() throws SQLException {
+            // the shapes an earlier version of the cast's fix broke (PR #213's audit, 2026-12-10): one reducer reached
+            // through scalars, another under an if -- every reducer is this reduce's, the if's arms included
+            var result = executeRelation("""
+                    |#TDS
+                    grp, val
+                    1, 10
+                    1, 20
+                    1, 30
+                    2, 40
+                    #->groupBy(~grp, ~[s:x|$x.val:y|($y->sum() / if($y->count() == 0, |1, |$y->count()))->round(2),
+                        d:x|$x.val:y|($y->sum() - if($y->count() > 2, |1, |0))->abs()])""");
+            assertEquals(2, result.rowCount());
+            var s = CheckerResults.collect(result, "grp", "s");
+            assertEquals(20.0, ((Number) s.get(1L)).doubleValue(), 0.0, "60 / 3");
+            assertEquals(40.0, ((Number) s.get(2L)).doubleValue(), 0.0, "40 / 1");
+            var d = CheckerResults.collect(result, "grp", "d");
+            assertEquals(59L, ((Number) d.get(1L)).longValue(), "60 - 1");
+            assertEquals(40L, ((Number) d.get(2L)).longValue(), "40 - 0");
+        }
+
+        @Test
+        @DisplayName("the same reduce body over a window: each row its group's answer")
+        void testReducerBesideAnIfOverReducersInAWindow() throws SQLException {
+            var result = executeRelation("""
+                    |#TDS
+                    grp, val
+                    1, 10
+                    1, 20
+                    1, 30
+                    2, 40
+                    #->extend(over(~grp), ~s:{p,w,r|$r.val}:y|($y->sum() / if($y->count() == 0, |1, |$y->count()))->round(2))
+                    ->select(~[grp, s])->distinct()""");
+            assertEquals(2, result.rowCount(), "every row of a group holds its group's one answer");
+            var s = CheckerResults.collect(result, "grp", "s");
+            assertEquals(20.0, ((Number) s.get(1L)).doubleValue(), 0.0, "60 / 3 on each of group 1's rows");
+            assertEquals(40.0, ((Number) s.get(2L)).doubleValue(), 0.0, "40 / 1");
+        }
+
+        @Test
+        @DisplayName("two reducers, each under a toOne and a cast: a range rounded")
+        void testTwoCastReducers() throws SQLException {
+            var result = executeRelation("""
+                    |#TDS
+                    grp, val
+                    1, 10
+                    1, 20
+                    1, 30
+                    2, 40
+                    #->groupBy(~grp, ~r:x|$x.val:y|($y->max()->toOne()->cast(@Float) - $y->min()->toOne()->cast(@Float))->round(2))""");
+            assertEquals(2, result.rowCount());
+            var r = CheckerResults.collect(result, "grp", "r");
+            assertEquals(20.0, ((Number) r.get(1L)).doubleValue(), 0.0, "30 - 10");
+            assertEquals(0.0, ((Number) r.get(2L)).doubleValue(), 0.0, "40 - 40");
         }
 
         @Test
