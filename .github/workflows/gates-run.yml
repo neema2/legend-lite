@@ -4,8 +4,11 @@
 #
 # Nothing here installs Java, Maven or the upstream checkouts: Bazel fetches the
 # pinned JDK, the jar pools and the legend-engine / legend-pure release archives
-# itself (MODULE.bazel), from their lock files and sha256s. The cache below only
-# saves the downloads between runs; a cold cache gives the same answer.
+# itself (MODULE.bazel), from their lock files and sha256s, through BuildBuddy's remote
+# downloader (below) when the run has BuildBuddy's key, which keeps each pinned file by
+# its sha256; a run without the key (a fork's PR) fetches them from their sources. No
+# Actions cache holds the downloads (CI where Bazel judges, PR 4, 2026-12-10: measured,
+# then deleted).
 name: gates (run)
 
 on:
@@ -212,49 +215,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      # WHAT A JOB DOWNLOADS (the CI clean sheet, 2026-12-07): the runner's received bytes at the start, before the Bazel
-      # step, and at the end (tools/ci/net-bytes.sh; the summary step below)
-      - name: network, at the start
-        if: startsWith(inputs.platform, 'linux')
-        run: echo "NET_START=$(tools/ci/net-bytes.sh)" >> "$GITHUB_ENV"
-      # the runner's CPU, in the job's summary (the CI clean sheet, 2026-12-08: a test's time swung 2-3 times between
-      # runs of one commit; this shows whether the machine did)
-      - name: the runner's CPU
-        if: startsWith(inputs.platform, 'linux')
-        run: |
-          cpu="$(nproc) cores, $(lscpu | sed -n 's/^Model name: *//p' | head -1)"
-          echo "$cpu"
-          echo "runner CPU: $cpu" >> "$GITHUB_STEP_SUMMARY"
-      # THE PRODUCT'S DOWNLOADS ONLY (docs/build-inventory/program/evidence/phase8/CI_LANES_2026_10_07.md §4 and §8):
-      # Bazel's repository cache as the product build leaves it (the JDK, the product's jars, GraalVM, esbuild, Node
-      # and the bundles' npm packages), one entry per platform shared by every lane, keyed by every pin (the lock
-      # files, the product jars' table and MODULE.bazel's own archives, which no lock file records). Not in the key:
-      # the runner image's version (GitHub rotates images run to run, so such a key almost never matched twice), and
-      # the separator is '=' so one platform's prefix cannot match another's (linux matched linux-arm once). Not
-      # cached: build outputs (GitHub keeps 10 GB per repository), and the test pools' jars (the product job saves
-      # right after the product build, before its analysis of //... fetches every pool: that cache was 19 GB). Only the
-      # product job restores and saves the entry since 2026-12-07 (the test jobs fetch through BuildBuddy, below); a key
-      # is saved once, since actions/cache never adds to an existing key. What is saved is the downloads folder
-      # itself, `content_addressable/`, and not `contents/` beside it: Bazel 9's repo contents cache, the UNPACKED
-      # repositories (13 of Linux's 16 GB in L1c's run, evidence §10). A negated pattern (`!~/.cache/bazel-repo/contents`)
-      # was tried first and saved everything (L1e's warm run: Linux 6.28 GB again, evidence §11): `path` matches entries,
-      # not trees, so the folder's own entry matched and tar archived everything beneath it, and the negation had nothing
-      # to remove; a positive path has nothing to get wrong. Bazel keeps using its contents cache during the job: the first cut of L1d
-      # disabled it instead, and on Windows the product job's `--config=bazel10` command, whose incompatible flags make
-      # Bazel refetch every repository, then re-extracted the JDK over its own java.dll, held open by a worker
-      # ("Permission denied", the cold run of L1e, 2026-10-07); re-linking from the contents cache has no such step.
-      # THE PINS' HASH, ONCE (the CI clean sheet, 2026-12-07, step 0): every file that pins a download -- the lock files,
-      # MODULE.bazel's own archives, and each tools/<db>/*.bzl that names a URL and its sha256 (MariaDB, MySQL,
-      # ClickHouse, Trino, MongoDB, Postgres, the browsers, the jars) -- so a new pin makes a new entry. The key missed
-      # six of those .bzl files until then. One list, read by the restore and both saves below;
-      # //tools/guards:ci_policy_test holds that every tools/**/*.bzl with a sha256 is in it.
-      - name: the pins' hash
-        id: pins
-        env:
-          PLATFORM: ${{ inputs.platform }}
-        run: |
-          hash="${{ hashFiles('MODULE.bazel', 'MODULE.bazel.lock', 'maven_*_install.json', '.bazelversion', '**/pnpm-lock.yaml', 'tools/python/requirements_lock.txt', 'tools/deps/jars*.bzl', 'tools/browser/extensions.bzl', 'tools/clickhouse/*.bzl', 'tools/mariadb/*.bzl', 'tools/mongodb/*.bzl', 'tools/mysql/*.bzl', 'tools/postgres/*.bzl', 'tools/trino/*.bzl') }}"
-          echo "key=bazel-repo-$PLATFORM=$hash" >> "$GITHUB_OUTPUT"
+      # (the diagnostics -- the runner's received bytes, its CPU, the downloads folder's `du` -- went with CI where Bazel
+      # judges, PR 4, 2026-12-10: BuildBuddy's page for each invocation shows its timings and bytes)
       # THE BAZEL BINARY (step 0): bazelisk fetches Bazel itself from GitHub's releases on every job, one download a
       # job that failed once in 21 days (PLAN.md section 1.3). Cached by .bazelversion, in one folder on every platform.
       - name: the Bazel binary's folder
@@ -268,20 +230,6 @@ jobs:
         with:
           path: ~/.cache/bazelisk
           key: bazelisk-${{ inputs.platform }}=${{ hashFiles('.bazelversion') }}
-      # THE PRODUCT JOB ALONE RESTORES THE DOWNLOADS (the CI clean sheet, 2026-12-07): a test job restores none, and
-      # Bazel fetches what it needs through BuildBuddy's remote downloader (CI's rc), which keeps every pinned file by
-      # its sha256. Measured on the same tree, cached: with per-pool Actions caches (a C shard restoring 7.1 GB) 5.1 min,
-      # 89 GB received a run, C shards 3.5 / 4.8 min mean / max; with none, 3.4 min, 44 GB, C shards 2.2 / 3.0 min
-      # (runs 47948562692 and 47949496092). The repository's 10 GB of cache was also evicting entries.
-      - name: Bazel downloads, keyed by the pins
-        id: repo
-        if: matrix.lane.key == 'product'
-        uses: actions/cache/restore@v4
-        with:
-          path: ~/.cache/bazel-repo/content_addressable
-          key: ${{ steps.pins.outputs.key }}
-          restore-keys: |
-            bazel-repo-${{ inputs.platform }}=
       - name: a zone that is not UTC (the Windows warehouse, datacube and ui lanes)
         # The hosted runners are UTC, which hides a test that reads the machine's zone where it should set its
         # own: on Windows DuckDB reads the system zone and ignores TZ (WarehouseJdbcTest's reference session,
@@ -324,21 +272,22 @@ jobs:
           if [ -n "$BUILDBUDDY_API_KEY" ]; then
             printf 'common --config=remote\ncommon --remote_header=x-buildbuddy-api-key=%s\ncommon --bes_header=x-buildbuddy-api-key=%s\ncommon --remote_upload_local_results\n' \
               "$BUILDBUDDY_API_KEY" "$BUILDBUDDY_API_KEY" >> "$HOME/.bazelrc"
-            # A SECOND SOURCE FOR EVERY DOWNLOAD (the CI clean sheet, 2026-12-07, step 0): BuildBuddy's remote downloader
-            # fetches each pinned URL once and keeps the file by its sha256, so a host that times out (archive.mariadb.org,
-            # 7 failed jobs in 21 days, no public mirror holds 11.4.13: checked 2026-12-07) is not asked again. Bazel
-            # still checks the sha256 its pin records; when BuildBuddy cannot serve a file, Bazel downloads it itself.
+            # EVERY JOB'S DOWNLOADS (the CI clean sheet, 2026-12-07, step 0): BuildBuddy's remote downloader fetches each
+            # pinned URL once and keeps the file by its sha256, so a host that times out (archive.mariadb.org, 7 failed
+            # jobs in 21 days, no public mirror holds 11.4.13: checked 2026-12-07) is not asked again. Bazel still checks
+            # the sha256 its pin records; when BuildBuddy cannot serve a file, Bazel downloads it itself. The one cache of
+            # the downloads: the test jobs dropped their Actions caches, measured faster without (2026-12-07), and the
+            # product job its own, about 8 s faster, deleted on the user's word (CI where Bazel judges: PLAN.md 6.7).
             printf 'common --experimental_remote_downloader=grpcs://remote.buildbuddy.io\ncommon --experimental_remote_downloader_local_fallback\n' >> "$HOME/.bazelrc"
             echo "the remote cache is on (BuildBuddy)"
           else
             echo "::warning ::no BUILDBUDDY_API_KEY secret: building without the remote cache"
           fi
-      - name: network, before Bazel
-        if: startsWith(inputs.platform, 'linux')
-        run: echo "NET_BAZEL=$(tools/ci/net-bytes.sh)" >> "$GITHUB_ENV"
       # THE PRODUCT (docs/BUILD_REBUILD_DESIGN_2026_10_05.md §4.1): the compile targets and the app's packaging, nothing
-      # else; //tools/guards:compile_only_test holds them to compiles and file plumbing. A step of its own, so the
-      # downloads cache is saved right after it (below), before the analysis of everything fetches every pool.
+      # else; //tools/guards:compile_only_test holds them to compiles and file plumbing. A step of its own (until CI
+      # where Bazel judges, PR 4, the downloads cache was saved right after it); the product's checks follow, in the
+      # job's own Bazel step below when the workflow runs lanes (a `run-platforms` PR's macOS and Windows jobs, a
+      # dispatch), and in the `product_checks` job when it runs builds (every PR's Linux jobs, and every night).
       - name: bazel build product
         # well under the job's 90 minutes: Bazel hung after its last test 4 times in 21 days (PLAN.md 1.3); a timed-out
         # step is an infrastructure failure the auto-rerun workflow retries
@@ -369,17 +318,6 @@ jobs:
             bazel build "${flags[@]}" --skip_incompatible_explicit_targets //:java //:web //:wasm //:native //:sites \
               //datacube:app //datacube:app_package //native:compiler || bazel_exit $?
           fi
-          # the folder, what is saved (content_addressable/, the downloads: 3.1 GB on Linux, about 1 GB on macOS and Windows in
-          # the cold run of L1e, under the 10 GB cap) and what is not (contents/, the unpacked repositories)
-          du -sh "$HOME/.cache/bazel-repo" "$HOME/.cache/bazel-repo/content_addressable" "$HOME/.cache/bazel-repo/contents" 2>/dev/null || true
-      # the downloads saved once per platform and pin hash, by the product job once the product is built (above);
-      # the lanes never save (actions/cache never adds to an existing key: the first saver would fix the content)
-      - name: Bazel downloads, saved by the product job
-        if: matrix.lane.key == 'product' && steps.repo.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: ~/.cache/bazel-repo/content_addressable
-          key: ${{ steps.pins.outputs.key }}
       # THE LATE SHARDS' HEAD START (the CI clean sheet, 2026-12-08; the user: "I do really like the late shard idea"): a
       # late shard starts with the build stage, not after it. Bazel's analysis of its targets -- 1-3 minutes, a third of
       # a late shard's job in run 47997140713 -- runs here, with the test step's flags (the event log's and --keep_going
@@ -637,13 +575,6 @@ jobs:
                 || { echo "::error ::the argument did not reach the server intact"; exit 1; }
             fi
           fi
-      - name: network used
-        if: always() && startsWith(inputs.platform, 'linux') && env.NET_START != ''
-        run: |
-          now=$(tools/ci/net-bytes.sh)
-          line="network received: $(( (now - NET_START) / 1048576 )) MB in the job, $(( (now - ${NET_BAZEL:-$now}) / 1048576 )) MB in its Bazel steps"
-          echo "$line"
-          echo "$line" >> "$GITHUB_STEP_SUMMARY"
       # THE JOB'S RESULTS (CI where Bazel judges, 2026-12-10): tools/ci/bep.py's description of Bazel's event log, every
       # test job's, PR or night, for the job's summary, the night's report (tools/ci/night_report.py) and later the rerun
       # rule. A step of its own, after the Bazel step whatever it did, even cut by its timeout (the audit of PR #188,

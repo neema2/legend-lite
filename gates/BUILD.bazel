@@ -236,7 +236,9 @@ test_suite(
         # the #TS{...}# island's gs-quant oracle (tools/gs-quant-oracle/README.md): built here, run by hand (snap.sh installs
         # the pin, tools/gs-quant-oracle/pins.env)
         "//tools/gs-quant-oracle:tools_build_test",
-        # the CI policy read from the workflows: the fail-closed check, the schedules, the cache key (CI clean sheet, step 0)
+        # the CI policy read from the workflows: the fail-closed check, the schedules, no Actions cache of Bazel's
+        # downloads, the nightly's logic in tested scripts, only this repository's own runs trusted (CI clean sheet,
+        # step 0)
         "//tools/guards:ci_policy_test",
         "//tools/guards:ci_scripts_test",
         "//tools/guards:classpath_test",
