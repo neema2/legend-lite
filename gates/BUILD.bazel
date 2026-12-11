@@ -11,15 +11,17 @@
 # label run-heavy), the cloud databases (run-cloud) and the nightly's known reds, each in one of its groups below
 # (//tools/ci:heavy_groups_test). Every other test is in a lane, which every PR runs on Linux x86-64, the heavy
 # correctness tests too (CI where Bazel judges, PR 5, 2026-12-10; the user: "Don't we just want some very generic rule
-# that PR doesn't have skipped tests?"). Bazel still skips a lane test that is incompatible with Linux x86-64: today
-# //tools/guards:classpath_test, incompatible through a dependency, which runs nowhere
-# (docs/records/ci-bazel-judges-2026-12-10/PLAN.md section 6.6; a follow-up; the independent audit of #211, M3,
-# 2026-12-11). A test that cannot run on a platform says so itself (target_compatible_with: a fact, never where CI
-# chooses to run it), and Bazel skips it there, in a suite or named in a shard, on a desk as in CI: the embedded
-# MariaDB, MySQL, ClickHouse and MongoDB on Linux x86-64 alone (their builds), Trino's PCT on Linux and macOS alone
-# (LINUX_AND_MACOS, 2026-12-11: Trino starts on no other OS), the Python lock's re-resolution on Linux alone
-# (LINUX_ONLY, 2026-12-11: its check compares the lock's text, written on Linux), the browser harnesses where the pinned
-# Chromium is. A landing is AGENTS.md's "Landing a change" (the merge flow, docs/decisions/merge-flow-2026-12-10.md).
+# that PR doesn't have skipped tests?"). Bazel would still skip a lane test incompatible with Linux x86-64, as it
+# skipped //tools/guards:classpath_test, incompatible through a dependency, on every platform from 2026-10-12 to
+# 2026-12-11 (docs/records/ci-bazel-judges-2026-12-10/PLAN.md section 6.6; the independent audit of #211, M3); it runs
+# on Linux x86-64 again since 2026-12-11 (classpath_test runs again: python/BUILD.bazel's DuckDB extensions, and
+# release.MODULE.bazel's MongoDB exclusion). A test that cannot run on a platform says so itself
+# (target_compatible_with: a fact, never where CI chooses to run it), and Bazel skips it there, in a suite or named in a
+# shard, on a desk as in CI: the embedded MariaDB, MySQL, ClickHouse and MongoDB on Linux x86-64 alone (their builds),
+# Trino's PCT on Linux and macOS alone (LINUX_AND_MACOS, 2026-12-11: Trino starts on no other OS), the Python lock's
+# re-resolution on Linux alone (LINUX_ONLY, 2026-12-11: its check compares the lock's text, written on Linux), the
+# browser harnesses where the pinned Chromium is. A landing is AGENTS.md's "Landing a change" (the merge flow,
+# docs/decisions/merge-flow-2026-12-10.md).
 load("//tools/guards:defs.bzl", "guards_package")
 
 # the gate's own list, read by core's TaggedClassesHaveATargetTest: every census and guardrail class runs in a target

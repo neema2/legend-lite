@@ -179,8 +179,8 @@ What has changed in the mechanics this ruling describes (the plan "CI where Baze
   (`//gates:nightly_extra`: the seam benchmarks, DataCube's measures and tour, the #TS scale measures). Every test is
   in a lane, which every PR runs, but the by-hand ones (`//gates:heavy_dispatch`), the night's measurements and scale
   tests, the cloud databases and the known reds, each in its group of `//gates:heavy` (the lane guard and
-  `//tools/ci:heavy_groups_test`); Bazel still skips a lane test incompatible with Linux x86-64, today
-  `//tools/guards:classpath_test`, which runs nowhere (a follow-up).
+  `//tools/ci:heavy_groups_test`); Bazel would still skip a lane test incompatible with Linux x86-64, as it skipped
+  `//tools/guards:classpath_test` everywhere until it ran again (2026-12-11).
 
 ## Amended (2026-12-10): the merge flow
 

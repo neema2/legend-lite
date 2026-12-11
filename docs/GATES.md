@@ -33,8 +33,9 @@ light lanes (`core`, `checks`, the warehouse's JVM tests, `datacube`, `ui`, `bro
 corpus, PCT, the stress corpus, parser equivalence, Channel B, the native image's tests, and since 2026-12-10 the server
 databases, PCT's other lanes and the corpora) run in CI only; `//gates:heavy` holds what a PR does not run by default:
 the by-hand tests, the night's measurements and scale tests, the cloud databases and the known reds. Every other test
-is in a lane, which every PR runs, but Bazel still skips a lane test incompatible with Linux x86-64: today
-`//tools/guards:classpath_test`, which runs nowhere (a follow-up). The landing rule is `AGENTS.md`'s "Landing a change".
+is in a lane, which every PR runs, but Bazel would still skip a lane test incompatible with Linux x86-64, as it skipped
+`//tools/guards:classpath_test` everywhere until it ran again (2026-12-11). The landing rule is `AGENTS.md`'s "Landing a
+change".
 
 | Lane (`//gates:<lane>`) | Gates | Members | What it holds |
 |---|---|---|---|
