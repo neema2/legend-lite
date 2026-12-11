@@ -74,7 +74,8 @@ class SavedQueriesTest {
         java.nio.file.Files.writeString(dir.resolve("q1.json"), "{}");
         LegendHttpServer.Routes lite = LegendHttpServer.storeRoutes("/api/lite/v1/queries", store, null);
         for (String body : List.of("{}", "{\"searchTerm\":\"Q\"}")) {
-            LiteV1Api.Answer searched = lite.answer("POST", "/api/lite/v1/queries/search", null, body);
+            LiteV1Api.Answer searched = lite.answer("POST", "/api/lite/v1/queries/search", null, body,
+                    new LiteV1Api.Buffered());
             String said = new String(searched.body(), java.nio.charset.StandardCharsets.UTF_8);
             assertEquals(500, searched.status(), said);
             assertEquals("internal", Json.parseObject(said).getString("kind"), said);

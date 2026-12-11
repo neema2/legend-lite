@@ -78,6 +78,12 @@ public final class TestBackends {
         };
     }
 
+    /** The platform's engine ({@code Databases.PLATFORM}, DuckDB) on a database in {@code file}, on a connection of its
+     *  own ({@link DuckDbBackend#openFile}): the Arrow scorecard's relation and its raw read. */
+    public static Connection platformFile(java.nio.file.Path file) throws SQLException {
+        return DuckDbBackend.openFile(file);
+    }
+
     /** The platform's own engine ({@code Databases.PLATFORM}): where a test that is about no database runs. */
     public static TestBackend platform() {
         return of(Databases.PLATFORM);

@@ -34,6 +34,13 @@ final class DuckDbBackend extends InProcessBackend {
     private DuckDbBackend() {
     }
 
+    /** A DuckDB database in {@code file}, on a connection of its own: the Arrow scorecard's generated relation and its
+     *  raw read, the reference its speed is measured against (docs/ARROW_DATA_PATH_PLAN_2026_12_06.md section 3,
+     *  2026-12-07). */
+    static Connection openFile(java.nio.file.Path file) throws SQLException {
+        return DriverManager.getConnection("jdbc:duckdb:" + file);
+    }
+
     @Override
     public DatabaseType type() {
         return DatabaseType.DuckDB;

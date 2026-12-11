@@ -64,11 +64,11 @@ on:
         default: ""
         type: string
       test-jobs:
-        description: "Tests at once in a job (--local_test_jobs); 0: Bazel's own. The cloud's #TS tests wait on the database's compiler, not the runner."
+        description: "Tests at once in a job (--local_test_jobs, and --jobs with it: tools/ci/lane-flags.sh); 0: Bazel's own. The cloud's tests wait on the database, not the runner."
         default: 0
         type: number
       step-timeout:
-        description: "Minutes for the Bazel step (the cloud groups run longer: the Snowflake island's shards are an hour each)."
+        description: "Minutes for the Bazel step (the cloud jobs may run longer: each Snowflake island shard's timeout is an hour)."
         default: 70
         type: number
       job-timeout:
@@ -129,6 +129,7 @@ jobs:
             {"key":"edge_net",           "cmd":"test", "noc":true,  "name":"the edge golden net: PCT and pure/v1 against their goldens"},
             {"key":"parser_equivalence", "cmd":"test", "noc":true,  "name":"parser equivalence"},
             {"key":"stress",             "cmd":"test", "noc":true,  "name":"the stress corpus"},
+            {"key":"perf",               "cmd":"test", "noc":true,  "name":"the Arrow scorecard: the outcomes of the data path that repeat, each held to its pin"},
             {"key":"warehouse",          "cmd":"test",  "name":"the warehouse (on the JVM, as a native image, its launcher, live Postgres) and the legend-lite compiler as a native library"},
             {"key":"datacube",           "cmd":"test",  "name":"DataCube, and the planner in WebAssembly"},
             {"key":"ui",                 "cmd":"test",  "name":"Studio, Query, the saved-query store"},

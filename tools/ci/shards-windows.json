@@ -14,14 +14,15 @@
  "shards": [
   {
    "key": "shard-01",
-   "title": "shard-01: core 21, pct_channel_b 3, edge_net 1, pct_duckdb 1, pct_postgres 1, stress 1",
+   "title": "shard-01: core 21, pct_channel_b 3, perf 2, edge_net 1, pct_duckdb 1, pct_postgres 1, stress 1",
    "stage": "early",
    "noc": true,
-   "est_s": 627,
+   "est_s": 644,
    "waits_for": [],
    "lanes": {
     "core": 21,
     "pct_channel_b": 3,
+    "perf": 2,
     "edge_net": 1,
     "pct_duckdb": 1,
     "pct_postgres": 1,
@@ -29,6 +30,8 @@
    },
    "targets": [
     "//compatibility/test-runner:stress_suites",
+    "//core:arrow_scorecard_heap_test",
+    "//core:arrow_scorecard_test",
     "//core:arrow_writer_test",
     "//core:core_edge_tests_integration_sqlite",
     "//core:core_tests_architecture",
@@ -1630,6 +1633,10 @@
    "//pct:pct_postgres_standard",
    "//pct:pct_postgres_unclassified"
   ],
+  "perf": [
+   "//core:arrow_scorecard_heap_test",
+   "//core:arrow_scorecard_test"
+  ],
   "sdlc": [
    "//depot-client:server_test",
    "//depot-client:wasm_test",
@@ -1704,6 +1711,8 @@
   ]
  },
  "unmeasured": [
+  "//core:arrow_scorecard_heap_test",
+  "//core:arrow_scorecard_test",
   "//tools/ci:audit_test",
   "//tools/compile-bench:tools_build_test",
   "//tools/guards:classpath_test",
