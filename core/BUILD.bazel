@@ -1780,11 +1780,12 @@ junit_test(
     # Each shard is a JVM of its own with its own workspaces (SnowflakeBackend.openWorkspace: a schema a method), so the
     # shards run at once, and the warehouse is up for one shard's length rather than the sum of the six. `enormous` is a
     # shard's 3,600 s, room for the 598.6 s statement beside its other methods.
-    # TWELVE SINCE 2026-12-11 (the cloud jobs within eight minutes, docs/records/ci-bazel-judges-2026-12-10/PLAN.md
+    # NINE SINCE 2026-12-11 (the cloud jobs within eight minutes, docs/records/ci-bazel-judges-2026-12-10/PLAN.md
     # section 6.13): the six took 1,141, 362, 197, 595, 222 and 413 s at once (gates run 48802902006), the slowest
     # holding everyFunctionOfTheCatalogPlansAndRuns's 948.7 s, now eight methods (TsIslandTest.CATALOG_PARTS); the job
-    # runs every shard at once (gates/BUILD.bazel's cloud_snowflake_ts_island)
-    shard_count = 12,
+    # runs every shard at once (gates/BUILD.bazel's cloud_snowflake_ts_island): nine of 1,024 MB are as many as Bazel's
+    # memory budget for tests holds on a 16 GB runner (.bazelrc's --local_resources=memory=HOST_RAM*.6, about 9.6 GB)
+    shard_count = 9,
     size = "enormous",
     srcs = ["src/test/java/com/legend/integration/TsIslandTest.java"],
     data = ["//projects:timeseries/model.pure"],

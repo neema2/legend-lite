@@ -338,7 +338,7 @@ jobs:
   # channels A and B, in four jobs; Snowflake's #TS tests in two (gates/BUILD.bazel's cloud groups say which); each job's
   # tests at once (the warehouse is billed while it is up, and the tests wait on it, not the runner: the cloud jobs
   # within eight minutes, 2026-12-11). Starts at once: it reads no piece of any build stage. Its own cap, outside
-  # NIGHT_SLOTS: its fourteen jobs.
+  # NIGHT_SLOTS: its fifteen jobs.
   cloud:
     needs: [when]
     if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","cloud"]'), inputs.platforms || 'all') }}
@@ -348,9 +348,9 @@ jobs:
       runs-on: ${{ inputs.linux_runner || vars.NIGHT_RUNNER_LINUX || 'ubuntu-24.04' }}
       platform: linux
       mode: suites
-      suites: cloud_snowflake_ts_island,cloud_snowflake_ts_replay,cloud_snowflake_essential,cloud_snowflake_grammar_unclassified,cloud_snowflake_relation,cloud_snowflake_standard,cloud_databricks_essential,cloud_databricks_grammar_unclassified,cloud_databricks_relation,cloud_databricks_standard,cloud_bigquery_essential,cloud_bigquery_grammar_unclassified,cloud_bigquery_relation,cloud_bigquery_standard
+      suites: cloud_snowflake_ts_island,cloud_snowflake_ts_replay,cloud_snowflake_ts_documents,cloud_snowflake_essential,cloud_snowflake_grammar_unclassified,cloud_snowflake_relation,cloud_snowflake_standard,cloud_databricks_essential,cloud_databricks_grammar_unclassified,cloud_databricks_relation,cloud_databricks_standard,cloud_bigquery_essential,cloud_bigquery_grammar_unclassified,cloud_bigquery_relation,cloud_bigquery_standard
       nightly: true
-      max-parallel: 14
+      max-parallel: 15
       test-jobs: 12
       # a step cut by its timeout is never re-run here (auto-rerun.yml)
       step-timeout: 100

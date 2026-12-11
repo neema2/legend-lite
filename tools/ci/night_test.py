@@ -229,8 +229,8 @@ class Bep(unittest.TestCase):
                         '</testcase>' % c for c in cases))
                 return "file://" + path
 
-            def result(label, shard, start_ms, ms, xml_uri, cached=False):
-                ev = {"id": {"testResult": {"label": label, "run": 1, "shard": shard, "attempt": 1}},
+            def result(label, shard, start_ms, ms, xml_uri, cached=False, attempt=1):
+                ev = {"id": {"testResult": {"label": label, "run": 1, "shard": shard, "attempt": attempt}},
                       "testResult": {"testActionOutput": [{"name": "test.log", "uri": "file:///nowhere/test.log"},
                                                           {"name": "test.xml", "uri": xml_uri}],
                                      "testAttemptDurationMillis": str(ms), "status": "PASSED",
@@ -246,18 +246,19 @@ class Bep(unittest.TestCase):
                 f.write("\n".join([
                     result("//c:island", 1, 1_000_000, 95_000, one),
                     result("//c:island", 2, 1_030_000, 305_000, two),
+                    result("//c:island", 2, 1_400_000, 290_000, two, attempt=2),
                     result("//c:cached", 1, 5_000, 12_000, "file://" + os.path.join(d, "absent.xml"), cached=True),
                     '{"id":{"buildFinished":{}},"finished":{"exitCode":{"name":"SUCCESS"}}}']) + "\n")
             r = bep.read(log)
-        self.assertEqual([(1, 0.0, 95.0), (2, 30.0, 305.0)],
-                         [(x["shard"], x["start"], x["seconds"]) for x in r["runs"]["//c:island"]])
+        self.assertEqual([(1, 1, 0.0, 95.0), (2, 1, 30.0, 305.0), (2, 2, 400.0, 290.0)],
+                         [(x["shard"], x["attempt"], x["start"], x["seconds"]) for x in r["runs"]["//c:island"]])
         self.assertEqual([(None, True)], [(x["start"], x["cached"]) for x in r["runs"]["//c:cached"]])
         # the slowest first, a case of no time left out, nothing of the file but the names and times
-        self.assertEqual({"//c:island": [["IslandTest#slower()", 300.0], ["IslandTest#slow()", 90.5],
-                                         ["IslandTest#quick()", 1.25]]}, r["cases"])
+        self.assertEqual({"//c:island": [["IslandTest#slower()", 300.0], ["IslandTest#slower() (attempt 2)", 300.0],
+                                         ["IslandTest#slow()", 90.5], ["IslandTest#quick()", 1.25]]}, r["cases"])
         self.assertNotIn("secret", json.dumps(r))
         text = bep.summary(r)
-        self.assertIn("`//c:island`: 1: 95, 2: 305", text)
+        self.assertIn("`//c:island`: 1: 95, 2: 305, 2 (attempt 2): 290", text)
         self.assertIn("300.0 s `IslandTest#slower()` (`//c:island`)", text)
 
     def test_the_summary_names_each_kind_of_trouble(self):

@@ -25,9 +25,11 @@ results.json:
   analysis_failed  the tests that did not analyse (Bazel's console never lists them)
   runs       {label: [{"shard", "attempt", "start", "seconds", "status", "cached"}]}: each run of a test, a shard's and a
              retry's apart (version 3, the cloud jobs within eight minutes, 2026-12-11: a sharded test's summary sums its
-             shards, which hid the #TS island's slowest one); start in seconds after the job's first test started, so a
-             test that waited for a slot shows it
-  cases      {label: [[test case, seconds], ...]}: a test's slowest test cases, at most CASES, read from each run's
+             shards, which hid the #TS island's slowest one); start in seconds after the job's first test's: when Bazel
+             scheduled the attempt (BEP's testAttemptStartMillisEpoch), before any wait for the runner's memory, so a
+             test held back for memory shows no later start (the audit of #232, round 2)
+  cases      {label: [[test case, seconds], ...]}: a test's slowest test cases, at most CASES, a retry's named with its
+             attempt ("name (attempt 2)"), read from each run's
              test.xml where the run left it on this runner (a test run here; a cached one's stays in the cache): the
              name and the time JUnit wrote, nothing else of the file (a cloud test's log may hold what its credentials
              see: gates-run.yml uploads no cloud job's logs)
@@ -116,7 +118,9 @@ def read(path):
             for out in t.get("testActionOutput") or []:
                 xml = local_file(out.get("uri")) if out.get("name") == "test.xml" else None
                 if xml:
-                    cases.setdefault(label, []).extend(cases_of(xml))
+                    attempt = int(at.get("attempt", 0))
+                    cases.setdefault(label, []).extend(
+                        (n + (" (attempt %d)" % attempt if attempt > 1 else ""), s) for n, s in cases_of(xml))
         elif k == "testSummary" and label:
             if "testSummary" in e:
                 s = e["testSummary"]
@@ -152,7 +156,8 @@ def read(path):
         for r in rs:
             r["start"] = round(r["start"] - first, 3) if r["start"] and not r["cached"] else None
         rs.sort(key=lambda r: (r["shard"], r["attempt"]))
-    # a case with no time says nothing of where the time went (Bazel's own test.xml for a test that writes none)
+    # a case of no time says nothing of where the time went: a test of under a second's run, where Bazel writes the
+    # test.xml itself (generate-xml.sh: one case, time= the run's whole seconds; 0 under one)
     slowest = {label: [[n, s] for n, s in sorted((c for c in cs if c[1] > 0), key=lambda c: (-c[1], c[0]))[:CASES]]
                for label, cs in cases.items() if any(c[1] > 0 for c in cs)}
     return {
@@ -191,7 +196,10 @@ def summary(r):
     sharded = {l: rs for l, rs in r.get("runs", {}).items() if len({x["shard"] for x in rs}) > 1}
     if sharded:
         lines += ["", "**Sharded tests, each shard's seconds:**"]
-        lines += ["- `%s`: %s" % (l, ", ".join("%d: %.0f" % (x["shard"], x["seconds"]) for x in rs)) for l, rs in sharded.items()]
+        # a retry's run beside its shard's first: its attempt said (the audit of #232, nit 2)
+        lines += ["- `%s`: %s" % (l, ", ".join("%d%s: %.0f" % (x["shard"], " (attempt %d)" % x["attempt"] if x["attempt"] > 1
+                                                                  else "", x["seconds"]) for x in rs))
+                  for l, rs in sharded.items()]
     every = sorted(((s, n, l) for l, cs in r.get("cases", {}).items() for n, s in cs), key=lambda c: (-c[0], c[1], c[2]))
     if every:
         lines += ["", "**The slowest test cases:**"]

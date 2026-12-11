@@ -799,7 +799,7 @@ test_suite(
 #   2026-12-10 the heavy correctness tests were here too (nightly_servers, nightly_pct, nightly_corpora): CI where Bazel
 #   judges, PR 5, made them the lanes `servers`, `pct_more` and `corpora` above.
 # - THE CLOUD (`cloud_*`): each database's group the union of its jobs' suites (four for each database's PCT, channels
-#   A and B; two for Snowflake's #TS tests: below), the repository's credentials, a red to the night's issue, and on a
+#   A and B; three for Snowflake's #TS tests: below), the repository's credentials, a red to the night's issue, and on a
 #   PR only by its label run-cloud (2026-12-09; the clouds' money). A job's tests run at once (the warehouse is billed
 #   while it is up, and these wait on it: the cloud jobs within eight minutes, 2026-12-11).
 # - BY HAND (`heavy_dispatch`).
@@ -874,10 +874,17 @@ test_suite(
 # in one job (gate.yml's and nightly.yml's lists name the jobs). A cloud test waits on its database, one statement at a
 # time, so a job's length is its slowest test once its tests run at once: each PCT job holds one suite's channels A and
 # B (two JVMs of 4,096 and 2,048 MB on a 16 GB runner), Grammar's and Unclassified's together (the two shortest); the
-# #TS tests are two jobs of twelve JVMs (1,024 MB each, the cloud's test-jobs): the island's twelve shards; the
-# documents' four parts and the replay's eight. Until then one job a database: its ten PCT tests three or four at
-# once (Bazel's --jobs, the runner's four cores, capped the cloud's --local_test_jobs=12), 6.9 to 12.5 minutes; the #TS
-# job four at once, 24 to 31 minutes (section 6.13's profile).
+# #TS tests are three jobs (1,024 MB a JVM): the island's nine shards; the replay's eight parts; the documents' four
+# shards. Until then one job a database: its ten PCT tests three or four at once (Bazel's --jobs, the runner's four
+# cores, capped the cloud's --local_test_jobs=12), 6.9 to 12.5 minutes; the #TS job four at once, 24 to 31 minutes
+# (section 6.13's profile).
+# BAZEL'S MEMORY BUDGET KEEPS A JOB INSIDE ITS RUNNER: with --local_test_jobs set, Bazel 9.3.3 still counts each test's
+# resources:memory tag (its memory_mb) against .bazelrc's --local_resources=memory=HOST_RAM*.6, about 9.6 GB on a 16 GB
+# runner, beside the number of tests (the audit of #232, round 2; round 1 said otherwise, wrongly). The packing decides
+# how many fit at once: a suite's two (6,144 MB) together, Grammar's and Unclassified's four (12,288 MB) three at once,
+# and no #TS job more than nine (9,216 MB), so each runs all its tests at once.
+# A NEW CLOUD TEST GOES INTO ONE OF THESE JOB SUITES: one listed only in a database's group passes the guards and runs
+# in no job.
 
 # Databricks's Essential, channels A and B
 test_suite(
@@ -1041,7 +1048,7 @@ test_suite(
     ],
 )
 
-# Snowflake's #TS island, its twelve shards at once (each shard a JVM of its own with its own workspaces)
+# Snowflake's #TS island, its nine shards at once (each shard a JVM of its own with its own workspaces)
 test_suite(
     name = "cloud_snowflake_ts_island",
     tags = ["manual"],
@@ -1050,21 +1057,30 @@ test_suite(
     ],
 )
 
-# Snowflake's other #TS tests, at once: the documents' examples (four parts), the gallery's replay (eight parts)
+# Snowflake's #TS documents' examples, their four shards at once
+test_suite(
+    name = "cloud_snowflake_ts_documents",
+    tags = ["manual"],
+    tests = [
+        "//core:ts_documents_snowflake_test",
+    ],
+)
+
+# Snowflake's #TS replay of the gallery, its eight parts at once
 test_suite(
     name = "cloud_snowflake_ts_replay",
     tags = ["manual"],
     tests = [
-        "//core:ts_documents_snowflake_test",
         "//core:ts_replay_snowflake_test",
     ],
 )
 
-# Snowflake's #TS tests, its two jobs above
+# Snowflake's #TS tests, its three jobs above
 test_suite(
     name = "cloud_snowflake_ts",
     tags = ["manual"],
     tests = [
+        ":cloud_snowflake_ts_documents",
         ":cloud_snowflake_ts_island",
         ":cloud_snowflake_ts_replay",
     ],
