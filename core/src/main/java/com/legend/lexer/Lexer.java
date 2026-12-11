@@ -28,6 +28,10 @@ import java.util.Map;
  * detailed line-by-line scan rules; this class is a faithful translation.
  */
 public final class Lexer {
+    // A throwaway field (not for merging): it changes the lexer's interface, so every library above it recompiles and
+    // every test that reads it runs afresh, the worst case of a change to core/. It times PR CI (the user, 2026-12-11).
+    static final int TIMING_THROWAWAY = 2;
+
 
     private static final int INITIAL_CAPACITY = 4096;
 
