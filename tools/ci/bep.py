@@ -23,13 +23,25 @@ results.json:
   not_built  the tests that did not build
   skipped    the tests skipped as incompatible with the platform (`target_compatible_with`): not run, by design
   analysis_failed  the tests that did not analyse (Bazel's console never lists them)
+  runs       {label: [{"shard", "attempt", "start", "seconds", "status", "cached"}]}: each run of a test, a shard's and a
+             retry's apart (version 3, the cloud jobs within eight minutes, 2026-12-11: a sharded test's summary sums its
+             shards, which hid the #TS island's slowest one); start in seconds after the job's first test started, so a
+             test that waited for a slot shows it
+  cases      {label: [[test case, seconds], ...]}: a test's slowest test cases, at most CASES, read from each run's
+             test.xml where the run left it on this runner (a test run here; a cached one's stays in the cache): the
+             name and the time JUnit wrote, nothing else of the file (a cloud test's log may hold what its credentials
+             see: gates-run.yml uploads no cloud job's logs)
 """
 
 import json
 import os
 import sys
+import xml.etree.ElementTree as ET
+from urllib.parse import unquote, urlparse
 
-VERSION = 2
+VERSION = 3
+# a test's slowest test cases kept, and the job's in its summary
+CASES = 10
 FAILED = ("FAILED", "TIMEOUT")
 PASSED = ("PASSED",)
 FLAKY = ("FLAKY",)
@@ -58,16 +70,54 @@ def kind(event):
     return next(iter(ids), None), ids
 
 
+def cases_of(xml_path):
+    """(test case, seconds) of each test case of a JUnit test.xml: its class's simple name, '#', its name; its time.
+    Nothing else of the file is read. A file missing or unreadable (a run cut short) has none."""
+    out = []
+    try:
+        for _, el in ET.iterparse(xml_path):
+            if el.tag == "testcase":
+                cls = (el.get("classname") or "").rsplit(".", 1)[-1]
+                try:
+                    seconds = float(el.get("time") or 0)
+                except ValueError:
+                    seconds = 0.0
+                out.append(((cls + "#" if cls else "") + (el.get("name") or ""), seconds))
+                el.clear()
+    except (OSError, ET.ParseError):
+        return []
+    return out
+
+
+def local_file(uri):
+    """A file:// output's path on this runner (the event log's paths stay local: gates-run.yml), else None."""
+    parsed = urlparse(uri or "")
+    return unquote(parsed.path) if parsed.scheme == "file" else None
+
+
 def read(path):
     evs, clean = events(path)
     tests, not_built, analysis_failed, skipped = {}, set(), set(), set()
+    runs, cases = {}, {}
     exit_code, finished = None, False
     for e in evs:
         k, ids = kind(e)
         if k is None:
             continue
         label = (ids.get(k) or {}).get("label") if isinstance(ids.get(k), dict) else None
-        if k == "testSummary" and label:
+        if k == "testResult" and label and "testResult" in e:
+            t, at = e["testResult"], ids[k]
+            info = t.get("executionInfo") or {}
+            runs.setdefault(label, []).append({
+                "shard": int(at.get("shard", 0)), "attempt": int(at.get("attempt", 0)),
+                "start": int(t.get("testAttemptStartMillisEpoch", 0)) / 1000,
+                "seconds": int(t.get("testAttemptDurationMillis", 0)) / 1000, "status": t.get("status", "NO_STATUS"),
+                "cached": bool(t.get("cachedLocally") or info.get("cachedRemotely"))})
+            for out in t.get("testActionOutput") or []:
+                xml = local_file(out.get("uri")) if out.get("name") == "test.xml" else None
+                if xml:
+                    cases.setdefault(label, []).extend(cases_of(xml))
+        elif k == "testSummary" and label:
             if "testSummary" in e:
                 s = e["testSummary"]
                 # protobuf's JSON writes an int64 as a string, and leaves a zero out
@@ -96,6 +146,15 @@ def read(path):
         if label in tests and tests[label]["status"] not in PASSED + FLAKY + FAILED:
             tests.pop(label)
     status = {label: t["status"] for label, t in tests.items()}
+    # each run's start after the job's first test's (a cached run has the time it was first run: left out of the origin)
+    first = min((r["start"] for rs in runs.values() for r in rs if r["start"] and not r["cached"]), default=0)
+    for rs in runs.values():
+        for r in rs:
+            r["start"] = round(r["start"] - first, 3) if r["start"] and not r["cached"] else None
+        rs.sort(key=lambda r: (r["shard"], r["attempt"]))
+    # a case with no time says nothing of where the time went (Bazel's own test.xml for a test that writes none)
+    slowest = {label: [[n, s] for n, s in sorted((c for c in cs if c[1] > 0), key=lambda c: (-c[1], c[0]))[:CASES]]
+               for label, cs in cases.items() if any(c[1] > 0 for c in cs)}
     return {
         "version": VERSION,
         "complete": finished and clean,
@@ -108,6 +167,8 @@ def read(path):
         "not_built": sorted(not_built - analysis_failed),
         "analysis_failed": sorted(analysis_failed),
         "skipped": sorted(skipped - set(tests)),
+        "runs": dict(sorted(runs.items())),
+        "cases": dict(sorted(slowest.items())),
     }
 
 
@@ -126,6 +187,15 @@ def summary(r):
             lines.append("")
     lines.append("%d passed." % len(r["passed"]) + (" %d skipped as incompatible with this platform." % len(r["skipped"])
                                                     if r["skipped"] else ""))
+    # where the time went (version 3): each sharded test's shards, and the job's slowest test cases
+    sharded = {l: rs for l, rs in r.get("runs", {}).items() if len({x["shard"] for x in rs}) > 1}
+    if sharded:
+        lines += ["", "**Sharded tests, each shard's seconds:**"]
+        lines += ["- `%s`: %s" % (l, ", ".join("%d: %.0f" % (x["shard"], x["seconds"]) for x in rs)) for l, rs in sharded.items()]
+    every = sorted(((s, n, l) for l, cs in r.get("cases", {}).items() for n, s in cs), key=lambda c: (-c[0], c[1], c[2]))
+    if every:
+        lines += ["", "**The slowest test cases:**"]
+        lines += ["- %.1f s `%s` (`%s`)" % c for c in every[:CASES]]
     return "\n".join(lines) + "\n"
 
 

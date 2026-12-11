@@ -207,6 +207,59 @@ class Bep(unittest.TestCase):
         self.assertEqual((False, None, []), (r["complete"], r["exit"], r["failed"]))
         self.assertIn("no end", bep.summary(r))
 
+    def test_each_run_of_a_test_is_kept_a_retry_apart(self):
+        # version 3 (the cloud jobs within eight minutes, 2026-12-11): each run, its shard and attempt, its start after
+        # the job's first test's
+        runs = self.read("pass_fail_flaky.json")["runs"]
+        self.assertEqual([(1, 1, "FAILED"), (1, 2, "PASSED")],
+                         [(x["shard"], x["attempt"], x["status"]) for x in runs["//tmp_bep_probe:flaky"]])
+        self.assertEqual((0.0, 0.044), (runs["//tmp_bep_probe:passes"][0]["start"],
+                                        runs["//tmp_bep_probe:passes"][0]["seconds"]))
+        self.assertTrue(all(x["start"] >= 0 for rs in runs.values() for x in rs))
+
+    def test_a_sharded_tests_shards_and_its_slowest_cases_from_its_own_test_xml(self):
+        # a planted log: a test of two shards, each shard's test.xml on this runner, and a cached test whose test.xml
+        # stayed in the cache (not on this runner): its run kept, no start, no case
+        with tempfile.TemporaryDirectory() as d:
+            def xml(name, cases):
+                path = os.path.join(d, name)
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write('<testsuites><testsuite name="s">%s</testsuite></testsuites>' % "".join(
+                        '<testcase classname="com.x.%s" name="%s" time="%s"><system-out>a secret</system-out>'
+                        '</testcase>' % c for c in cases))
+                return "file://" + path
+
+            def result(label, shard, start_ms, ms, xml_uri, cached=False):
+                ev = {"id": {"testResult": {"label": label, "run": 1, "shard": shard, "attempt": 1}},
+                      "testResult": {"testActionOutput": [{"name": "test.log", "uri": "file:///nowhere/test.log"},
+                                                          {"name": "test.xml", "uri": xml_uri}],
+                                     "testAttemptDurationMillis": str(ms), "status": "PASSED",
+                                     "testAttemptStartMillisEpoch": str(start_ms)}}
+                if cached:
+                    ev["testResult"]["executionInfo"] = {"cachedRemotely": True}
+                return json.dumps(ev)
+
+            one = xml("one.xml", [("IslandTest", "slow()", "90.5"), ("IslandTest", "quick()", "1.25")])
+            two = xml("two.xml", [("IslandTest", "slower()", "300"), ("IslandTest", "none()", "0")])
+            log = os.path.join(d, "log.json")
+            with open(log, "w", encoding="utf-8") as f:
+                f.write("\n".join([
+                    result("//c:island", 1, 1_000_000, 95_000, one),
+                    result("//c:island", 2, 1_030_000, 305_000, two),
+                    result("//c:cached", 1, 5_000, 12_000, "file://" + os.path.join(d, "absent.xml"), cached=True),
+                    '{"id":{"buildFinished":{}},"finished":{"exitCode":{"name":"SUCCESS"}}}']) + "\n")
+            r = bep.read(log)
+        self.assertEqual([(1, 0.0, 95.0), (2, 30.0, 305.0)],
+                         [(x["shard"], x["start"], x["seconds"]) for x in r["runs"]["//c:island"]])
+        self.assertEqual([(None, True)], [(x["start"], x["cached"]) for x in r["runs"]["//c:cached"]])
+        # the slowest first, a case of no time left out, nothing of the file but the names and times
+        self.assertEqual({"//c:island": [["IslandTest#slower()", 300.0], ["IslandTest#slow()", 90.5],
+                                         ["IslandTest#quick()", 1.25]]}, r["cases"])
+        self.assertNotIn("secret", json.dumps(r))
+        text = bep.summary(r)
+        self.assertIn("`//c:island`: 1: 95, 2: 305", text)
+        self.assertIn("300.0 s `IslandTest#slower()` (`//c:island`)", text)
+
     def test_the_summary_names_each_kind_of_trouble(self):
         text = bep.summary(self.read("build_and_analysis.json"))
         for part in ("Bazel exited 1 (BUILD_FAILURE)", "//tmp_bep_probe:fails", "Did not build", "Did not analyse"):

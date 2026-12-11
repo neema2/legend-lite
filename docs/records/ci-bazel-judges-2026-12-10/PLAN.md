@@ -3,7 +3,8 @@
 **Status: approved by the user, 2026-12-10 ("Yes go"); being built in section 10's order. PR 1 is #188, PR 1b (Bazel
 9.3.3) #199, PR 2 #206 (section 6.4's "As built"), PR 3 #208 (section 6.6's "As built", and what was not built), PR 4
 #210 (section 6.7's "As built"), PR 5 #211 (section 6.8's "As built"; the user, 2026-12-10: "For 5, I think all heavy
-tests pass now?"), PR 6 (section 6.11; the user, 2026-12-11: "Let's do the PR to bring PR under 10 min").**
+tests pass now?"), PR 6 (section 6.11; the user, 2026-12-11: "Let's do the PR to bring PR under 10 min"); the cloud
+jobs (section 6.13; the user, 2026-12-11: "want to profile the cloud jobs").**
 
 The user, 2026-12-10:
 - "How do you know the verdict is only broken one way ... and can't be wrong the other way";
@@ -710,6 +711,77 @@ created two seconds apart (09:02:22 and 09:02:24). The first same-time pair befo
   images step runs they download what it did (the server's image, the 78 MB wheel), and inside the test step an exit
   of Bazel's own from them after green tests was judged by the tests' `results.json` alone and never rerun; a step of
   its own is judged by the exit it records, as the images step is (`//tools/ci:night_test`).
+
+### 6.13 The cloud jobs
+
+The user, 2026-12-11: "want to profile the cloud jobs, would like to dig in and see if we can get all the cloud jobs to
+finish within 8 min PR time as well including the very long snowflake timeseries jobs but also just the 3 'regular'
+cloud jobs".
+
+**The profile, from what already ran** (no cloud run made for it): every cloud job of nine runs, read from GitHub's jobs
+and their logs (Bazel's console: its invocations, its analysis, each test's `PASSED in` line and the running test's
+seconds on each progress line) and the jobs' `results.json`: the nights 48439320609, 48448374297, 48574020044 and
+48726067222, and the `run-cloud` PR runs 48230811877, 48289674649, 48307247205, 48534779163 and 48550850183 (#170, #179,
+#187; each test run afresh, every build action a cache hit). Seconds; the median of the nine, then the range. A night's
+"to its first test" holds its build from the cache, a step of its own (about 60 to 100 s).
+
+| Job | Its length | To Bazel | Analysed | To its first test | Its tests | Its tests' time, summed | Its slowest test |
+|---|---|---|---|---|---|---|---|
+| `cloud_databricks` (10 tests) | 590 (550-750) | 16 (10-22) | 64 (45-95) | 87 (73-143) | 466 (434-657) | 1,157 (1,090-1,516) | 197 (172-230) |
+| `cloud_bigquery` (9-10) | 636 (413-708) | 17 (12-32) | 60 (52-77) | 82 (73-102) | 529 (325-613) | 1,251 (716-1,525) | 193 (109-276) |
+| `cloud_snowflake` (10) | 618 (496-705) | 16 (11-18) | 63 (47-99) | 85 (60-120) | 499 (399-634) | 1,118 (908-1,426) | 171 (130-250) |
+| `cloud_snowflake_ts` (6 targets, 11 runs) | 1,701 (1,455-1,879) | 16 (12-18) | 68 (42-84) | 92 (57-99) | 1,596 (1,379-1,815) | 3,404 (3,206-3,900) | 1,100 (954-1,322), the island's slowest shard |
+
+Each job's last 2 to 16 s are its results' upload. So:
+- **Set-up is not the problem:** checkout, the Bazel binary, the remote cache's key and the credentials take 10 to 32 s;
+  Bazel's server and analysis (334 packages, 39,169 targets for a PCT job) 30 to 60 s more; fetching the tests' inputs
+  from the cache about 25 s. No job compiled anything: every build action was a remote cache hit.
+- **Nor is a database's start:** the shortest suites (channel B's Unclassified, 22 to 41 s including a JVM's start and
+  its PCT discovery) bound any warehouse's resume or a Databricks serverless warehouse's start well under that. Warming
+  a warehouse while Bazel builds would save next to nothing.
+- **The time is the tests', one statement at a time, run three or four at once.** A PCT test is a JVM that sends its
+  suite's statements one after another (channel B's runner over its suite's 93 to 469 PCT functions in order, channel
+  A legend-pure's interpreter): a cloud round trip each, so channel B's Essential (345 functions) takes 109 to 276 s on
+  a cloud against 40 s on DuckDB in the same night (48726067222). Bazel ran three or four of a job's ten at once:
+  `--local_test_jobs=12` (gates-run.yml's `test-jobs`) was capped by `--jobs`, the runner's four cores ("WARNING: High
+  value for --local_test_jobs: 12. This exceeds the value for --jobs: 4. Only up to 4 local tests will run
+  concurrently", in every cloud job's log), and progress lines such as "(4 actions, 2 running)" for minutes show
+  tests held back further on the runner's resources (a channel A JVM is 4,096 MB). So a job's tests took 325 to 660 s
+  for 716 to 1,525 s of test time, where its slowest single test took at most 276 s.
+- **The #TS job is the island's slowest shard, and Snowflake's compiler.** Its eleven runs (the documents, four replay
+  parts, six island shards) went four at a time for the same reason; in the night 48726067222 the four replay parts
+  started first, the documents at 225 s, and the island's first shard at 373 s, which then ran 1,100 s alone to the
+  job's end. The island's six shards summed 2,830 s there (`results.json`): its slowest shard is 1,100 s where the other
+  five average 346 s. TS_DECISIONS item 18b measured why: Snowflake compiles these statements for minutes and runs
+  them in milliseconds (the gallery 99.1% compile; macd C 315 to 344 s of compile, 21 nested SELECT levels; one island
+  statement, a SAMPLE BY's `__let0`, 598.6 s to compile at 0a1d84b2c; the documents' spec-13 130.5 s), and compiling
+  is Snowflake's cloud services, so a bigger warehouse would not shorten it. Each island query also opens a workspace
+  of its own (a new login, a schema, four tables loaded, the query, the schema dropped: about ten round trips around
+  each statement).
+- **No test re-proves what the lanes prove:** each cloud test is the one place its database answers. Channels A and B
+  send their suites' statements to the same database by two roads (legend-pure's interpreter and lite's own compiler);
+  each is judged by its own ledger. Running one channel on a cloud would halve the PCT jobs' statements, but it drops
+  tests: the user's to decide, not proposed here.
+
+**The changes, ranked by what they save on a PR** (money: what the clouds bill. GitHub's standard runners cost this
+public repository nothing; Snowflake bills its warehouse by the second while it is up, Databricks its SQL warehouse
+likewise, BigQuery by the bytes a query reads, so running a job's statements at once costs no more and a shorter job
+less):
+
+| # | Change | Saves | Money | Complexity |
+|---|---|---|---|---|
+| 1 | Each database's PCT in four jobs (Essential; Relation; Standard; Grammar and Unclassified), each job's tests at once | the regular jobs from 413-750 s to about 85 + 276 + 10 = 371 s at worst (the slowest test seen, BigQuery's channel B Essential), 300 s typically | none; less warehouse time. The clouds see about ten sessions at once where they saw four (Snowflake's X-Small queues past eight running statements; a Databricks warehouse with more than one cluster may scale out) | low: gates/BUILD.bazel's suites and the two workflows' lists |
+| 2 | `test-jobs` takes effect: `--jobs` with `--local_test_jobs` (tools/ci/lane-flags.sh) | lets a job run more than four tests at once (the island's six shards) | none | one line |
+| 3 | Snowflake's #TS tests in two jobs (the island's six shards; the documents and the replay's four parts), each job's tests at once | the #TS job from 1,455-1,879 s to about 90 s + its slowest run (the island's slowest shard, 954 to 1,322 s): about 17 to 24 minutes | less warehouse time | low |
+| 4 | Each test's runs and slowest test cases in `results.json` (tools/ci/bep.py, version 3: a shard's time, its start, and its test.xml's ten slowest cases, names and times alone) | nothing by itself: it names the island's slow methods and every shard's time, which a sharded test's summary hides | none | low |
+| 5 | The #TS tests split by measured time (the island's methods into more shards, the replay's parts and the documents' examples dealt by their times) | down to the slowest single statement's compile, plus a workspace and a JVM: about 600 s if the island's 598.6 s statement still compiles that long | none | moderate: needs 4's numbers first, and the documents a part property of their own |
+| 6 | Fewer statements' compile on Snowflake: the open A/B of TS_DECISIONS 18b (lite's level merging, SelectMerge and SelectLayers, against macd C's 369 s) | what it takes off the slowest statements | none | a product change: the user's |
+| 7 | One workspace per JVM for the island (seeded once, read by every query) | about ten round trips a query, a few seconds each of some hundreds of queries | none | changes the test's isolation (each query in a workspace of its own, item 10's choice): the user's |
+| 8 | A larger runner for the cloud jobs (16 cores: every test of a database in one job) | the same as 1, with fewer jobs | about 6 cents a minute: a few dollars a run | low, but money: the user's |
+
+**What was done** (this PR): 1 to 4. **What needs the user's word:** the #TS job cannot reach eight minutes by CI alone
+while one statement compiles for more than about six minutes on Snowflake (5 cannot go below it); 6 or 7 is a change to
+the product or to the test, and 8 money.
 
 ## 7. What stays, and why
 

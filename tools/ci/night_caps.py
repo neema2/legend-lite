@@ -14,7 +14,7 @@ import os
 import sys
 
 PLATFORMS = ("linux", "linux-arm", "macos", "windows")
-# (the cloud has a fixed cap of its own in nightly.yml, outside NIGHT_SLOTS: its four jobs at once)
+# (the cloud has a fixed cap of its own in nightly.yml, outside NIGHT_SLOTS: its fourteen jobs at once, since 2026-12-11)
 
 
 def sizes(root):

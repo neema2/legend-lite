@@ -34,5 +34,10 @@ qflags=("${flags[@]}")
 if [ "$LOW_MEMORY" = "true" ]; then flags+=(--config=ci-small); fi
 tflags=("${flags[@]}")
 # TEST_JOBS (the nightly redesign, 2026-12-08): tests at once, where they wait on a database rather than the runner (the
-# cloud's #TS tests: Snowflake compiles, the runner idles)
-if [ "${TEST_JOBS:-0}" -gt 0 ]; then tflags+=(--local_test_jobs="$TEST_JOBS"); fi
+# cloud's #TS tests: Snowflake compiles, the runner idles). --jobs with it (the cloud jobs within eight minutes,
+# 2026-12-11): Bazel runs no more local tests at once than --jobs, the runner's four cores by default ("WARNING: High
+# value for --local_test_jobs: 12. This exceeds the value for --jobs: 4", in every cloud job's log until then), so the
+# twelve were four and the #TS job ran its eleven tests four at a time. Only the cloud's jobs set it; a local build
+# action there still reserves its share of the runner's CPU and memory (--local_resources), and almost every action
+# they need is a cache hit
+if [ "${TEST_JOBS:-0}" -gt 0 ]; then tflags+=(--local_test_jobs="$TEST_JOBS" --jobs="$TEST_JOBS"); fi
