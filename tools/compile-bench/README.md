@@ -3,7 +3,8 @@
 How long does it take to parse a large Pure model and compile all of it, every function body type-checked, on
 lite's three builds (the JVM, the WebAssembly module, the native library), on legend-engine and on legend-pure?
 These tools generate one model and time each compiler on it. They measure; they never gate: every runner is
-`manual`, and the one test here (`tools_build_test`, in the `parser_equivalence` lane) only builds them.
+`manual`, and the one test here (`tools_build_test`, in the `parser_equivalence` lane) only builds them (all but
+`:native`: the native image is built only in the lanes that build one anyway).
 
 The first measurement, its numbers and what it found: [the record of
 2026-12-11](../../docs/records/compile-all-benchmark-2026-12-11/README.md).

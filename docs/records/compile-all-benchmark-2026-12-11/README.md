@@ -11,7 +11,8 @@ milliseconds. legend-lite at `main` 3b115ba9; legend-engine 4.145.0 and legend-p
 runs rules_js's Node 22.16.0); the native library at GraalVM's `-Ob` (as the default build, CI and the wheel make it)
 and at `-O2` (`-c opt`). Ten runs each, one runner at a time: run 1 is cold, the table gives the median of runs 2 to
 10. These numbers came from the scratch forms of the checked-in runners, timing the same calls on the same model
-bytes (the generator's header comment aside).
+bytes (the generator's header comment aside); their output's format differs a little from the checked-in runners'
+(the JVM's `elements_chars=` is `elements_ok=` now), so a rerun's files will not diff line for line against these.
 
 ## Results: the common model (all five compile it whole)
 
@@ -52,9 +53,9 @@ three. The pure flavor:
 
 | construct | legend-pure | legend-engine | lite |
 |---|---|---|---|
-| generic classes `Box<T>`, `KV<K,V>` | accepted | refused ("not authorized in Legend Engine") | accepted (a lite extension) |
+| generic classes `Box<T>`, `KV<K,V>` | accepted | refused ("not authorized in Legend Engine") | accepted (lite's grammar beyond legend-engine's) |
 | class multiplicity parameters `Bag<T\|m>` | accepted | refused | **refused** (a parse error at `\|`; finding 4) |
-| function types in signatures and properties | accepted | refused ("not supported yet") | accepted (a lite extension) |
+| function types in signatures and properties | accepted | refused ("not supported yet") | accepted (lite's grammar beyond legend-engine's) |
 | generic functions, the copy `^$x(...)` | accepted | refused | accepted |
 | quoted enumeration values `'with space'` | **refused** | accepted | accepted |
 | an extended constraint's parts in any order | accepted | needs `~externalId` before `~function` | accepted |
@@ -68,11 +69,15 @@ three. The pure flavor:
    64 (`json/src/main/java/com/legend/json/Json.java`): less than an `if` nested 10 deep or arithmetic 40 deep
    produces. legend-pure and legend-engine take that nesting; `model/check` is not affected. Not fixed here.
 2. **The native library is built at `-Ob`** (GraalVM's quick build) everywhere: nothing passes `-c opt`, CI
-   included. `-O2` bought about 10% here, so it is not why native trails the JVM by 2.5 times warm. An untested
+   included. `-O2` bought 12% here (974 to 856 ms), so it is not why native trails the JVM by 2.5 times warm. An untested
    guess: the image's single-threaded Serial GC and no profile, against the JVM's parallel GC and C2. TeaVM already
    compiles the module at its ADVANCED level.
 3. **legend-engine does not type-check a property's default value** (`y: Integer[1] = 'a string'` compiles);
    legend-pure and lite refuse it.
 4. **lite refuses class multiplicity parameters** (`Class Bag<T|m>`), though it admits class type parameters.
-5. **The WebAssembly module is the slowest of lite's builds warm**: 6 times the JVM on `model/check` and 2.4 times
+5. **Three of these are differences from upstream with no register row** (`docs/register/`): lite refuses class
+   multiplicity parameters (legend-pure accepts them; `docs/GRAMMAR_COVERAGE_CENSUS.md` lists them as a known gap),
+   lite accepts quoted enumeration values (legend-pure refuses them), and lite checks a default value's type
+   (legend-engine does not). This benchmark found them and created none; each goes to the user to rule.
+6. **The WebAssembly module is the slowest of lite's builds warm**: 6 times the JVM on `model/check` and 2.4 times
    the native library; the next piece of work looks for why.

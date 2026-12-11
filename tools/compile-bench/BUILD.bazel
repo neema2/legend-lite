@@ -1,7 +1,7 @@
 # THE COMPILE-ALL BENCHMARK (README.md): one generated Pure file of 2,000 classes and 400 functions, parsed and
 # compiled with every function body type-checked, timed on lite's three builds (JVM, WASM, native), legend-engine and
 # legend-pure. Measuring tools for a quiet machine, never tests: every runner is `manual`, and nothing here gates.
-# The record of the first measurement: docs/records/compile-all-benchmark-2026-12-11.md.
+# The record of the first measurement: docs/records/compile-all-benchmark-2026-12-11/README.md.
 
 load("@aspect_rules_js//js:defs.bzl", "js_binary")
 load("@bazel_skylib//rules:build_test.bzl", "build_test")
@@ -86,7 +86,8 @@ py_binary(
     deps = ["@rules_python//python/runfiles"],
 )
 
-# the runners compile (and the models generate): the checks lane builds them, nothing runs
+# the runners compile (and the models generate): the parser_equivalence lane builds them, nothing runs. Not :native,
+# whose native image only the lanes that build one anyway build (C_LANES, tools/ci/shards.py)
 build_test(
     name = "tools_build_test",
     targets = [
