@@ -152,7 +152,8 @@ def read(path):
         for r in rs:
             r["start"] = round(r["start"] - first, 3) if r["start"] and not r["cached"] else None
         rs.sort(key=lambda r: (r["shard"], r["attempt"]))
-    # a case with no time says nothing of where the time went (Bazel's own test.xml for a test that writes none)
+    # a case of no time says nothing of where the time went: a test of under a second's run, where Bazel writes the
+    # test.xml itself (generate-xml.sh: one case, time= the run's whole seconds; 0 under one)
     slowest = {label: [[n, s] for n, s in sorted((c for c in cs if c[1] > 0), key=lambda c: (-c[1], c[0]))[:CASES]]
                for label, cs in cases.items() if any(c[1] > 0 for c in cs)}
     return {
@@ -191,7 +192,10 @@ def summary(r):
     sharded = {l: rs for l, rs in r.get("runs", {}).items() if len({x["shard"] for x in rs}) > 1}
     if sharded:
         lines += ["", "**Sharded tests, each shard's seconds:**"]
-        lines += ["- `%s`: %s" % (l, ", ".join("%d: %.0f" % (x["shard"], x["seconds"]) for x in rs)) for l, rs in sharded.items()]
+        # a retry's run beside its shard's first: its attempt said (the audit of #232, nit 2)
+        lines += ["- `%s`: %s" % (l, ", ".join("%d%s: %.0f" % (x["shard"], " (attempt %d)" % x["attempt"] if x["attempt"] > 1
+                                                                  else "", x["seconds"]) for x in rs))
+                  for l, rs in sharded.items()]
     every = sorted(((s, n, l) for l, cs in r.get("cases", {}).items() for n, s in cs), key=lambda c: (-c[0], c[1], c[2]))
     if every:
         lines += ["", "**The slowest test cases:**"]

@@ -39,5 +39,6 @@ tflags=("${flags[@]}")
 # value for --local_test_jobs: 12. This exceeds the value for --jobs: 4", in every cloud job's log until then), so the
 # twelve were four and the #TS job ran its eleven tests four at a time. Only the cloud's jobs set it; a local build
 # action there still reserves its share of the runner's CPU and memory (--local_resources), and almost every action
-# they need is a cache hit
+# they need is a cache hit. A test is held by --local_test_jobs alone (Bazel 9.3.3 counts local tests and nothing else
+# once it is set): gates/BUILD.bazel's cloud jobs are packed to fit their runner
 if [ "${TEST_JOBS:-0}" -gt 0 ]; then tflags+=(--local_test_jobs="$TEST_JOBS" --jobs="$TEST_JOBS"); fi

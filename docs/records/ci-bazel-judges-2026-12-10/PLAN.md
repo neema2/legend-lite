@@ -4,7 +4,7 @@
 9.3.3) #199, PR 2 #206 (section 6.4's "As built"), PR 3 #208 (section 6.6's "As built", and what was not built), PR 4
 #210 (section 6.7's "As built"), PR 5 #211 (section 6.8's "As built"; the user, 2026-12-10: "For 5, I think all heavy
 tests pass now?"), PR 6 (section 6.11; the user, 2026-12-11: "Let's do the PR to bring PR under 10 min"); the cloud
-jobs (section 6.13; the user, 2026-12-11: "want to profile the cloud jobs").**
+jobs #232 (section 6.13; the user, 2026-12-11: "want to profile the cloud jobs").**
 
 The user, 2026-12-10:
 - "How do you know the verdict is only broken one way ... and can't be wrong the other way";
@@ -714,6 +714,8 @@ created two seconds apart (09:02:22 and 09:02:24). The first same-time pair befo
 
 ### 6.13 The cloud jobs
 
+**Approved by the user, 2026-12-11:** (pending)
+
 The user, 2026-12-11: "want to profile the cloud jobs, would like to dig in and see if we can get all the cloud jobs to
 finish within 8 min PR time as well including the very long snowflake timeseries jobs but also just the 3 'regular'
 cloud jobs".
@@ -745,9 +747,10 @@ Each job's last 2 to 16 s are its results' upload. So:
   a cloud against 40 s on DuckDB in the same night (48726067222). Bazel ran three or four of a job's ten at once:
   `--local_test_jobs=12` (gates-run.yml's `test-jobs`) was capped by `--jobs`, the runner's four cores ("WARNING: High
   value for --local_test_jobs: 12. This exceeds the value for --jobs: 4. Only up to 4 local tests will run
-  concurrently", in every cloud job's log), and progress lines such as "(4 actions, 2 running)" for minutes show
-  tests held back further on the runner's resources (a channel A JVM is 4,096 MB). So a job's tests took 325 to 660 s
-  for 716 to 1,525 s of test time, where its slowest single test took at most 276 s.
+  concurrently", in every cloud job's log). Nothing else held them: with `--local_test_jobs` set, Bazel 9.3.3 counts
+  local tests and nothing else (`TestTargetProperties.getLocalResourceUsage`), so neither a test's `resources:memory`
+  tag nor .bazelrc's `--local_resources=memory=HOST_RAM*.6` limits a cloud test (the audit of #232, S2). So a job's
+  tests took 325 to 660 s for 716 to 1,525 s of test time, where its slowest single test took at most 276 s.
 - **The #TS job is the island's slowest shard, and Snowflake's compiler.** Its eleven runs (the documents, four replay
   parts, six island shards) went four at a time for the same reason; in the night 48726067222 the four replay parts
   started first, the documents at 225 s, and the island's first shard at 373 s, which then ran 1,100 s alone to the
@@ -779,7 +782,7 @@ less):
 | 7 | One workspace per JVM for the island (seeded once, read by every query) | about ten round trips a query, a few seconds each of some hundreds of queries | none | changes the test's isolation (each query in a workspace of its own, item 10's choice): the user's |
 | 8 | A larger runner for the cloud jobs (16 cores: every test of a database in one job) | the same as 1, with fewer jobs | about 6 cents a minute: a few dollars a run | low, but money: the user's |
 
-**Under the PR's cap of 50 jobs at once** (the user's cap; the coordinator, 2026-12-11: "PR CI must stay under 50
+**Under the PR's cap of 50 jobs at once** (the user, 2026-12-11: "we also need to keep the build to 10 min and under 50
 concurrent jobs at peak"). A PR's run starts its build stage, its early shards and its late shards (which wait for the
 stage inside their jobs) with the plan: 46 to 48 jobs a minute in, a change to core (48750298138) or not (48800212637,
 this PR's own run). The four cloud jobs started with them (needs: plan), 48 at once on the `run-cloud` runs above
@@ -790,6 +793,12 @@ left (46 a minute in, 34 at 90 s, 22 at 120 s in 48800212637); 323 s into a chan
 once either way. The cloud jobs end about 1.5 minutes later for it: a PCT job at about 1.7 + 6.2 = 7.9 minutes into
 the run at worst, 6.5 typically. The night is not a PR: its cloud starts at once as before, ten jobs more beside the
 night's 94 to 98 (section 6.9; NIGHTLY-DESIGN.md 9.8), the cloud's cap outside NIGHT_SLOTS (150).
+
+**What keeps a job inside its runner is the packing alone** (S2 above): no memory tag holds a cloud test back, so a
+job's tests all start, and their heaps add up to at most 12,288 MB (the Grammar and Unclassified jobs' four JVMs) on a
+16 GB runner. **A new cloud test goes into a job's suite** (gates/BUILD.bazel's `cloud_<database>_<part>`, or the #TS
+jobs'): one listed only in a database's group (`cloud_databricks` and the like) passes the lane guard and
+`//tools/ci:heavy_groups_test` and runs in no job (the audit of #232, nit 3).
 
 **What was done** (this PR): 1 to 4, the PR's cloud after its build stage. **What needs the user's word:** the #TS job cannot reach eight minutes by CI alone
 while one statement compiles for more than about six minutes on Snowflake (5 cannot go below it); 6 or 7 is a change to
@@ -822,6 +831,15 @@ to 31):
   `wordsOfNObservationsOfALineOfSeveralRowsOnADateAreRefusedNamingTheFix` 204.1 s, and none of the rest over 89 s.
 - **Cost:** the clouds' bills are not readable from here. By the estimate above, Snowflake's warehouse was up about 20
   minutes, for about 26 before; Databricks about 5 minutes, for about 10.
+
+**The risks, and what is not proven** (section 11, item 8, holds the first):
+- **The documents' examples ran 855.3 s of their 900 s timeout** in the one run of this layout (614 to 838 s in the
+  nine before; about 21 Snowflake sessions at once where there were about 8 is a likely cause, not a proven one). One
+  slow night times them out: a FLAKY test at best, a red night if both attempts time out. The timeout stays as it is:
+  the fix is the follow-up PR #239, which runs the examples in four methods, a shard each.
+- **The night's cloud at fourteen jobs** has had no trial night: the first night after the merge is its test.
+- **An automatic rerun of a failed `linux-build`** now reruns a `run-cloud` PR's cloud jobs too, which need it; their
+  tests answer from the cache then. Not observed.
 
 ## 7. What stays, and why
 
@@ -945,3 +963,6 @@ in.
    Every judged `bazel build`, and the late shards' analysis, records its exit when it fails; the test step has its
    event log (6.4, "As built"). Left for a person: a Bazel step that failed before its timeout with nothing recorded
    (a `bazel query` or a check of its own, as in the product's checks).
+8. **Snowflake's documents' examples are 45 s from their timeout** (section 6.13, the cloud jobs as measured: 855.3 s
+   of `large`'s 900 s, in gates run 48802902006). Their timeout is not raised; the follow-up PR #239 splits them into
+   four methods, a shard each.
