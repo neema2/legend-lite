@@ -98,7 +98,8 @@ workflow's token as not a member's; the user made it public, and the gate then r
 
 ## Amended (2026-12-11): an audit carries forward; the go-ahead is the sign-off; asking the user
 
-**Signed off:** the user, 2026-12-11: "Yes do that".
+**Signed off:** the user, 2026-12-11: "Yes do that". On the narrowing below, to Markdown outside the rules, put to them
+by round 2 of the PR's audit (#231): "Agents.md rules def need an audit so let's keep it".
 
 The user, 2026-12-11, on the proposal to fix the merge process so that sessions stop spending hours on re-audits and
 questions (an audit carrying forward across Markdown commits and clean merges of `main`, checked by the gate; their
