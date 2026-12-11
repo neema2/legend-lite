@@ -314,8 +314,8 @@ public final class Deephaven extends AnsiSqlRenderer {
         // each scalar by name, no default (main's merge, 2026-12-10: SystemErrorShapeGuardrailTest's default-literal
         // count): a primitive column's sentinel, an object column's typed null, and the rest refused
         return switch (s) {
-            case INTEGER -> "NULL_INT";
-            case BIGINT -> "NULL_LONG";
+            // a whole number is a long on Deephaven, whatever its store's width (D14, ruled 2026-12-11)
+            case INTEGER, BIGINT -> "NULL_LONG";
             case DOUBLE -> "NULL_DOUBLE";
             case BOOLEAN -> "NULL_BOOLEAN";
             case VARCHAR, DATE, TIMESTAMP, TIME -> "(" + scalarTypeName(s) + ") null";
@@ -1167,8 +1167,19 @@ public final class Deephaven extends AnsiSqlRenderer {
         if (!t.matches("\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,9})?)?")) {
             throw new DialectCapability("a date-time literal (" + iso + ") reached Deephaven in a form not shaped yet");
         }
-        return (t.length() == 16 ? t + ":00" : t) + "Z";
+        String text = (t.length() == 16 ? t + ":00" : t) + "Z";
+        // Deephaven's instants are nanoseconds in a long, which end in 2262: a later one (an open record's end,
+        // 9999-12-31) is its latest (D15, ruled 2026-12-11: "put it in as latest date DeepHaven supports")
+        return java.time.Instant.parse(text).isAfter(LATEST_INSTANT) ? LATEST_INSTANT_TEXT : text;
     }
+
+    /** Deephaven's latest instant, 2262-04-11T23:47:15.999999999Z (D15): its instants are nanoseconds in a long, and it
+     *  converts no instant of the second 9223372036, the long's last (measured on 42.7, 2026-12-11: "Numeric overflow
+     *  detected during conversion of 9223372036 to nanoseconds"). The reader reads it back as 9999-12-31
+     *  (engine-client's deephaven-rows.ts). */
+    static final java.time.Instant LATEST_INSTANT = java.time.Instant.ofEpochSecond(9_223_372_035L, 999_999_999);
+
+    static final String LATEST_INSTANT_TEXT = "2262-04-11T23:47:15.999999999Z";
 
     /** Whether {@code e} is a date (a {@code LocalDate}) rather than a date-time (an {@code Instant}): what a
      *  date-time function's spelling turns on. A value of any other type refused by name. */
@@ -1632,7 +1643,7 @@ public final class Deephaven extends AnsiSqlRenderer {
      *  which is never reached. */
     private SqlWriter raise(SqlWriter writer, SqlExpr.Call c, SqlType.Scalar s) {
         String[] around = switch (s) {
-            case INTEGER -> new String[] {"parseInt(", ")"};
+            case INTEGER -> new String[] {"parseLong(", ")"};   // a long (D14)
             case BIGINT -> new String[] {"parseLong(", ")"};
             case DOUBLE -> new String[] {"((double) parseLong(", "))"};
             case BOOLEAN -> new String[] {"(parseLong(", ") == 0L)"};
@@ -1892,8 +1903,7 @@ public final class Deephaven extends AnsiSqlRenderer {
     protected String scalarTypeName(SqlType.Scalar s) {
         return switch (s) {
             case BOOLEAN -> "Boolean";
-            case INTEGER -> "int";
-            case BIGINT -> "long";
+            case INTEGER, BIGINT -> "long";   // a whole number is a long on Deephaven (D14, ruled 2026-12-11)
             case DOUBLE -> "double";
             case VARCHAR -> "String";
             case DATE -> "java.time.LocalDate";

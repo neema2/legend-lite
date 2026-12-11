@@ -425,15 +425,16 @@ final class StressOnDeephaven {
     /** A declared column's Deephaven kind: the column type its values are held in (the Deephaven dialect's DDL). */
     private static String kind(RelationalDataType t) {
         return switch (t) {
+            // a whole number a long and a float a double, whatever the store declares: the dialect's one mapping (D14,
+            // ruled 2026-12-11, "simplify to long and double": lite makes no narrower column, and a server's table is
+            // checked against it, DeephavenBatch.javaTypeOf). Until then (DH16, 2026-10-29) each as declared.
             case RelationalDataType.BigInt b -> "long";
-            // 2026-10-29 (DH16, decided strict): each as the store declares it -- a SMALLINT a short, a TINYINT a byte,
-            // a REAL a float -- since a server's table is checked against its declaration, column by column
-            case RelationalDataType.SmallInt s -> "short";
-            case RelationalDataType.TinyInt s -> "byte";
-            case RelationalDataType.Integer_ i -> "int";
+            case RelationalDataType.SmallInt s -> "long";
+            case RelationalDataType.TinyInt s -> "long";
+            case RelationalDataType.Integer_ i -> "long";
             case RelationalDataType.Float_ f -> "double";
             case RelationalDataType.Double_ d -> "double";
-            case RelationalDataType.Real r -> "float";
+            case RelationalDataType.Real r -> "double";
             case RelationalDataType.Bit b -> "Boolean";
             case RelationalDataType.Decimal d -> "BigDecimal";
             case RelationalDataType.Numeric n -> "BigDecimal";

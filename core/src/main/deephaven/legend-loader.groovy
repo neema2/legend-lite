@@ -30,18 +30,14 @@ def read = [
     'java.lang.String': { String n -> ColumnDefinition.ofString(n) },
     'java.time.LocalDate': { String n -> ColumnDefinition.ofString(n) },
     'double': { String n -> ColumnDefinition.ofDouble(n) },
-    'float': { String n -> ColumnDefinition.ofFloat(n) },
-    'int': { String n -> ColumnDefinition.ofInt(n) },
     'long': { String n -> ColumnDefinition.ofLong(n) },
-    'short': { String n -> ColumnDefinition.ofShort(n) },
-    'byte': { String n -> ColumnDefinition.ofByte(n) },
     'java.lang.Boolean': { String n -> ColumnDefinition.ofBoolean(n) },
     'java.time.Instant': { String n -> ColumnDefinition.ofTime(n) },
 ]
 // a delivered CSV file's columns, by the Java type each is held as (a day read as text, made a date below)
 def csv = [
     'java.lang.String': Parsers.STRING, 'java.time.LocalDate': Parsers.STRING, 'double': Parsers.DOUBLE,
-    'float': Parsers.FLOAT_FAST, 'int': Parsers.INT, 'long': Parsers.LONG, 'short': Parsers.SHORT, 'byte': Parsers.BYTE,
+    'long': Parsers.LONG,
     'java.lang.Boolean': Parsers.BOOLEAN, 'java.time.Instant': Parsers.DATETIME,
 ]
 plan.tables.each { t ->

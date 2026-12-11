@@ -1413,8 +1413,8 @@ final class DeephavenBatch {
                 + " : " + value, null));
         String last = switch (k.type() instanceof com.legend.sql.TypeFact.Typed t
                 && t.type() instanceof com.legend.sql.SqlType.Scalar sc ? sc : com.legend.sql.SqlType.Scalar.JSON) {
-            case INTEGER -> r.fn() == SqlAgg.Fn.ARG_MIN ? "2147483647" : "NULL_INT";
-            case BIGINT -> r.fn() == SqlAgg.Fn.ARG_MIN ? "9223372036854775807L" : "NULL_LONG";
+            // a whole number is a long on Deephaven (D14, ruled 2026-12-11)
+            case INTEGER, BIGINT -> r.fn() == SqlAgg.Fn.ARG_MIN ? "9223372036854775807L" : "NULL_LONG";
             case DOUBLE -> r.fn() == SqlAgg.Fn.ARG_MIN ? "1.7976931348623157E308" : "NULL_DOUBLE";
             default -> null;
         };
@@ -2054,12 +2054,11 @@ final class DeephavenBatch {
         return switch (type) {
             case SqlDdl.ColumnType.Plain p -> switch (p.kind()) {
                 case BIT -> "java.lang.Boolean";
-                case TINYINT -> "byte";
-                case SMALLINT -> "short";
-                case INTEGER -> "int";
-                case BIGINT -> "long";
-                case REAL -> "float";
-                case FLOAT, DOUBLE -> "double";
+                // Pure's widths, whatever the store declares (D14, ruled 2026-12-11: "simplify to long and double"):
+                // a column's null on Deephaven is its type's minimum, so a narrower column could not hold its own
+                // (the stress corpus: OCTET's -128, QUANTITY's -2147483648 read back as null)
+                case TINYINT, SMALLINT, INTEGER, BIGINT -> "long";
+                case REAL, FLOAT, DOUBLE -> "double";
                 case DATE -> "java.time.LocalDate";
                 case TIME -> "java.time.LocalTime";
                 case TIMESTAMP -> "java.time.Instant";

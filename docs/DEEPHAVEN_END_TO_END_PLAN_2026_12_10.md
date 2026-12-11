@@ -360,6 +360,14 @@ Things to read when each phase starts:
 
 ### D14. Deephaven's nulls are values: whole numbers held as long, floats as double (found 2026-12-11)
 
+**RULED 2026-12-11** (the user: "I like your suggestion to simplify to long and double"): (a). **Built, with one
+part deferred:** the tables lite makes hold whole numbers as `long` and floats as `double`, and a formula reads the
+IR's INTEGER as a long (`DeephavenBatch.javaTypeOf`, `Deephaven.typedNull`, `scalarTypeName`, the parse and the
+arg-min sentinel). Reading a user's own table whose column is narrower (an `int` where a long is read) is refused by
+name, not read: the plan's types are Pure's, so the dialect cannot see a store's narrower width, and widening every
+such column as it is read costs a compiled formula per column on every query (the desk reads the corpus's INTEGER
+columns). That is its own step, measured, before a deployment reads a table it did not make.
+
 **What the lanes found.** Deephaven writes a primitive column's null as a value: a byte's -128, a short's -32768, an
 int's -2147483648, a long's -9223372036854775808, a float's and a double's most negative value. A value equal to its
 column's null is a null on the server. The stress corpus seeds such values on purpose (OCTET -128, QUANTITY
@@ -384,6 +392,16 @@ width (DH16's one mapping, `DeephavenBatch.javaTypeOf`: the store's INTEGER an `
   minimum values; those corpus differences stay.
 - **Either way, a register row** (the user's to rule): on Deephaven a value equal to its column's null is a null
   (on the user's own tables always; on lite's, (a) leaves only the 64-bit minimum and the most negative double).
+
+### D15. An open record's end on Deephaven: 9999-12-31 past its instants (found 2026-12-11)
+
+**RULED 2026-12-11** (the user: "Yes agree with your recommendation put it in as latest date DeepHaven supports"):
+Deephaven's instants are nanoseconds in a long, which end at 2262-04-11T23:47:15.999999999Z, so a milestoned table's
+open end (9999-12-31) could not be held at all: the corpus's three date-milestoned tables were refused by the server,
+51 tests with them. Lite holds a later instant as Deephaven's latest (`Deephaven.isoInstant` for a query's literal,
+the corpus seed for its rows) and reads that latest back as 9999-12-31 (engine-client `deephaven-rows.ts`), so an
+as-of query is unchanged. A deployment's milestoned tables use batch ids, not dates, so the loader meets none.
+Register row `deephaven-instant-range`; D14's is `deephaven-null-is-a-value`.
 
 ## 4. The PRs, in order
 

@@ -171,12 +171,14 @@ describe('what a Deephaven session sends is the plan\'s', () => {
   });
 
   it('refuses a store\'s table the server holds otherwise than its store declares, by name (DH16)', async () => {
-    const { fetcher } = server(() => step, (name, type) => (name === 'id' ? 'long' : type));
+    // an int where lite reads a store's whole number as a long (D14, ruled 2026-12-11): refused by name
+    const { fetcher } = server(() => step, (name, type) => (name === 'id' ? 'int' : type));
     const session = await DeephavenSession.open({ url: 'https://dh', signIn: { type: 'psk', token: 'k' } },
       { fetch: fetcher, refreshMs: 1e9 });
     await assert.rejects(session.keepAlive(plan), (e: unknown) => e instanceof DeephavenMismatch
-      && /the server's table trades is not what its store declares: id is held as long; its store declares INTEGER/
+      && /the server's table trades is not what its store declares: id is held as int; its store declares INTEGER \(long on Deephaven\)/
         .test(e.message));
     await session.close();
   });
+
 });

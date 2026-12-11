@@ -70,11 +70,11 @@ Runtime risk::RT
 // the six rows, as the console builds them (a long column's and a double's null are Deephaven's sentinels)
 const SEED = `import static io.deephaven.util.QueryConstants.*
 trades = newTable(
-  intCol("id", 1, 2, 3, 4, 5, 6),
+  longCol("id", 1L, 2L, 3L, 4L, 5L, 6L),
   stringCol("region", "EMEA", "APAC", "EMEA", null, "AMER", "EMEA"),
   stringCol("country", "UK", "JP", "FR", "US", "BR", "UK"),
   stringCol("desk", "Rates", "Rates", "FX", "FX", "Credit", null),
-  intCol("year", 2023, 2023, 2024, 2022, 2023, 2024),
+  longCol("year", 2023L, 2023L, 2024L, 2022L, 2023L, 2024L),
   longCol("qty", 10L, 5L, NULL_LONG, 20L, 1L, 3L),
   doubleCol("notional", 100.0d, 200.0d, 50.0d, NULL_DOUBLE, 10.0d, 30.0d),
   doubleCol("pnl", 5.0d, -3.0d, NULL_DOUBLE, 2.0d, 0.0d, 1.5d),
@@ -87,7 +87,7 @@ ticks = timeTable("PT0.2S").update("sym = \`S\` + (ii % 3)", "px = (double) (ii 
 // dates and times (docs/DEEPHAVEN_TRADER_DEMOS_2026_10_24.md K1): a null date-time and a null date, a leap day, and an
 // instant just before the epoch, whose bucket is the one before it
 fills = newTable(
-  intCol("fid", 1, 2, 3, 4, 5),
+  longCol("fid", 1L, 2L, 3L, 4L, 5L),
   instantCol("tm", java.time.Instant.parse("2026-10-24T09:30:15.250Z"), java.time.Instant.parse("2026-10-24T09:34:59.999Z"),
     java.time.Instant.parse("2026-10-26T23:59:59Z"), java.time.Instant.parse("2024-02-29T12:00:00Z"),
     java.time.Instant.parse("1969-12-31T23:59:30Z")),
@@ -100,7 +100,7 @@ fills = newTable(
 // time (a tie), prints exactly a minute and exactly thirty seconds apart (a window's bounds), prices that are null
 def at = { String t -> java.time.Instant.parse("2026-10-24T" + t + "Z") }
 prints = newTable(
-  intCol("pid", 1, 2, 3, 4, 5, 6, 7, 8, 9),
+  longCol("pid", 1L, 2L, 3L, 4L, 5L, 6L, 7L, 8L, 9L),
   stringCol("sym", "AAA", "AAA", "BBB", "AAA", "AAA", "BBB", null, "AAA", "BBB"),
   instantCol("tm", at("09:30:00"), at("09:30:30"), at("09:30:30"), at("09:31:00"), at("09:31:00"), at("09:32:00"),
     at("09:32:30"), at("09:33:00.001"), at("09:33:00")),
@@ -110,12 +110,12 @@ prints = newTable(
 def dec = { String v -> v == null ? null : new java.math.BigDecimal(v) }
 // quotes for as-of joins (K7): one at a print's very instant (an aj takes it, a strict raj does not), one of no name
 quotes = newTable(
-  intCol("qid", 1, 2, 3, 4, 5, 6),
+  longCol("qid", 1L, 2L, 3L, 4L, 5L, 6L),
   stringCol("qsym", "AAA", "AAA", "BBB", "AAA", null, "BBB"),
   instantCol("qtm", at("09:29:00"), at("09:30:30"), at("09:30:00"), at("09:31:30"), at("09:31:00"), at("09:32:30")),
   doubleCol("bid", 9.9d, 10.4d, 19.8d, 10.9d, 5.1d, 19.4d))
 books = newTable(
-  intCol("bid", 1, 2, 3),
+  longCol("bid", 1L, 2L, 3L),
   col("lim", [dec("1000.50"), dec(null), dec("0.10")] as java.math.BigDecimal[]),
   col("used", [dec("250.25"), dec("0.00"), dec("12.34")] as java.math.BigDecimal[]))
 `;
@@ -605,7 +605,8 @@ try {
     // the filter's shape made once: its guards and its sort's
     await answer(on('2024-01-01T00:00:00.000', '2026-12-31'));
     const mark = Date.now();
-    const got = await answer(on('2024-03-01T12:34:56.789', '2026-10-01'));
+    // fid a long (D14: lite reads no int), the library's wrapper read as its number
+    const got = (await answer(on('2024-03-01T12:34:56.789', '2026-10-01'))).map((r) => r.map(plain));
     const compiled = (await log.since(mark)).filter((op) => op.compiling);
     if (JSON.stringify(got) !== JSON.stringify([[2]])) return `answered ${JSON.stringify(got)}, not [[2]]`;
     return compiled.length === 0 ? null

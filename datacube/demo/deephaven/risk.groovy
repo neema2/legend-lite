@@ -27,7 +27,7 @@ book = io.deephaven.engine.table.impl.util.KeyedArrayBackedInputTable.make(empty
 // 400 positions, each a book's holding of an instrument: position i holds instrument i % 40 in book (i / 40) % 8, so
 // every desk holds every sector
 position = emptyTable(positions).update(
-        "pid = (int) i",
+        "pid = ii",   // a long: lite never reads an int (D14, ruled 2026-12-11)
         "book_id = `B` + (((int) (i / " + instruments + ")) % 8)",
         "inst_id = `I` + (i % " + instruments + ")",
         "qty = (long) (100 * (1 + (i % 9)))")

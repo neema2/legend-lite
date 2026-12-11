@@ -143,7 +143,7 @@ class DeephavenWireTest {
     void aServersTableIsCheckedAgainstItsStoresDeclaration() throws IOException {
         String plan = plan("#>{risk::Ref.trades}#->select(~[id, qty, pnl, desk])");
         assertTrue(plan.contains("\"declared\": [{\"op\": 0, \"table\": \"trades\", \"columns\": [{\"name\": \"t0__id\","
-                + " \"column\": \"id\", \"type\": \"int\", \"declared\": \"INTEGER\"}"), plan);
+                + " \"column\": \"id\", \"type\": \"long\", \"declared\": \"INTEGER\"}"), plan);
         assertTrue(plan.contains("{\"name\": \"t0__qty\", \"column\": \"qty\", \"type\": \"long\", \"declared\":"
                 + " \"BIGINT\"}"), plan);
         assertTrue(plan.contains("{\"name\": \"t0__desk\", \"column\": \"desk\", \"type\": \"java.lang.String\","
@@ -153,7 +153,8 @@ class DeephavenWireTest {
         DeephavenWire.Send send = DeephavenWire.send(plan, Map.of(), Map.of(), 1);
         DeephavenWire.Declared trades = send.exports().get(0).declared();
         assertEquals("trades", Objects.requireNonNull(trades).table());
-        assertEquals(new DeephavenWire.DeclaredColumn("t0__id", "id", "int", "INTEGER"), trades.columns().get(0));
+        // a store's INTEGER is a long on Deephaven (D14, ruled 2026-12-11)
+        assertEquals(new DeephavenWire.DeclaredColumn("t0__id", "id", "long", "INTEGER"), trades.columns().get(0));
         for (int i = 1; i < send.exports().size(); i++) {
             assertEquals(null, send.exports().get(i).declared(), "only a store table's read is declared");
         }
@@ -171,7 +172,8 @@ class DeephavenWireTest {
         assertEquals(new ArrowSchema.Column("I", "int"), Objects.requireNonNull(made.columns().get(1)).get(2));
         assertEquals(List.of(), made.columns().get(2));
 
-        // a column the server holds otherwise than its store declares: refused by name
+        // a column the server holds otherwise than its store declares: refused by name -- a narrower whole number too,
+        // where lite reads a long (D14, ruled 2026-12-11: the user's own table of int columns, until it is widened)
         DeephavenWire.Declared wide = new DeephavenWire.Declared("kinds", List.of(
                 new DeephavenWire.DeclaredColumn("I", "I", "long", "BIGINT"),
                 new DeephavenWire.DeclaredColumn("D", "D", "double", "DOUBLE")));

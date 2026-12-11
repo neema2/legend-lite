@@ -159,9 +159,11 @@ public final class DeephavenLoad {
     private static final Pattern SERVERS = Pattern.compile("[A-Za-z0-9._:,-]+");
     private static final Pattern FILE_URL = Pattern.compile("file:/[A-Za-z0-9._/~-]+");
 
-    /** The Java types a topic's JSON is read as (the loader's {@code READ}): a day read as text, made a date there. */
+    /** The Java types a topic's JSON is read as (the loader's {@code READ}): a day read as text, made a date there. A
+     *  whole number a long and a float a double, never narrower (D14, ruled 2026-12-11: a column's null on Deephaven is
+     *  its type's minimum, so lite makes no column that could not hold its store's values). */
     private static final java.util.Set<String> READ = java.util.Set.of("java.lang.String", "java.time.LocalDate",
-            "double", "float", "int", "long", "short", "byte", "java.lang.Boolean", "java.time.Instant");
+            "double", "long", "java.lang.Boolean", "java.time.Instant");
 
     /** {@code tables} checked as what Deephaven lands, as {@code deployment}'s plan; refused by name where it cannot. */
     public static Plan plan(String deployment, List<Table> tables) {

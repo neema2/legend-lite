@@ -17,7 +17,18 @@ import java.time.ZoneOffset
 
 /** A timestamp's text as the corpus writes it -- `2024-06-03 09:30:00[.nnn]`, an hour of one digit (`5:05:00`), or a
  *  day alone, each as SQL's TIMESTAMP reads it -- as an instant in UTC. */
+/** Deephaven's latest instant, 2262-04-11T23:47:15.999999999Z: its instants are nanoseconds in a long, which end in
+ *  2262, and it converts no instant of the second 9223372036 (measured on 42.7, 2026-12-11: "Numeric overflow detected
+ *  during conversion of 9223372036 to nanoseconds") (D15, ruled 2026-12-11: an open
+ *  record's end, 9999-12-31, is held as this one, which the reader reads back as 9999-12-31). */
+DEEPHAVEN_LATEST = Instant.ofEpochSecond(9_223_372_035L, 999_999_999)   // the script's binding: its functions read it
+
 Instant instantOf(String v) {
+    Instant t = instantAt(v)
+    return t.isAfter(DEEPHAVEN_LATEST) ? DEEPHAVEN_LATEST : t
+}
+
+Instant instantAt(String v) {
     def m = v.trim() =~ /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{1,2})(?::(\d{1,2})(?:\.(\d{1,9}))?)?)?$/
     if (!m.matches()) throw new IllegalArgumentException("not a timestamp: " + v)
     int nanos = m.group(7) == null ? 0 : Integer.parseInt(m.group(7).padRight(9, '0'))
@@ -36,18 +47,16 @@ Boolean booleanOf(String v) {
  *  LocalTime, String), its values from their text, a null where there is none. */
 def columnOf(String name, String kind, List<String> text) {
     switch (kind) {
-        case 'byte': return TableTools.byteCol(name, text.collect { it == null ? QueryConstants.NULL_BYTE : new BigDecimal(it.trim()).byteValueExact() } as byte[])
-        case 'short': return TableTools.shortCol(name, text.collect { it == null ? QueryConstants.NULL_SHORT : new BigDecimal(it.trim()).shortValueExact() } as short[])
-        case 'int': return TableTools.intCol(name, text.collect { it == null ? QueryConstants.NULL_INT : new BigDecimal(it.trim()).intValueExact() } as int[])
         case 'long': return TableTools.longCol(name, text.collect { it == null ? QueryConstants.NULL_LONG : new BigDecimal(it.trim()).longValueExact() } as long[])
-        case 'float': return TableTools.floatCol(name, text.collect { it == null ? QueryConstants.NULL_FLOAT : Float.parseFloat(it.trim()) } as float[])
         case 'double': return TableTools.doubleCol(name, text.collect { it == null ? QueryConstants.NULL_DOUBLE : Double.parseDouble(it.trim()) } as double[])
         case 'BigDecimal': return TableTools.col(name, text.collect { it == null ? null : new BigDecimal(it.trim()) } as BigDecimal[])
         case 'Boolean': return TableTools.col(name, text.collect { it == null ? null : booleanOf(it) } as Boolean[])
         case 'LocalDate': return TableTools.col(name, text.collect { it == null ? null : LocalDate.parse(it.trim().substring(0, 10)) } as LocalDate[])
         case 'Instant': return TableTools.col(name, text.collect { it == null ? null : instantOf(it) } as Instant[])
         case 'LocalTime': return TableTools.col(name, text.collect { it == null ? null : LocalTime.parse(it.trim()) } as LocalTime[])
-        default: return TableTools.stringCol(name, text as String[])
+        case 'String': return TableTools.stringCol(name, text as String[])
+        // no fallback: a kind this seed does not make (an int, a short, a byte, a float: D14, lite makes none) refused
+        default: throw new IllegalArgumentException("column " + name + " is of kind " + kind + ", which no corpus table holds")
     }
 }
 

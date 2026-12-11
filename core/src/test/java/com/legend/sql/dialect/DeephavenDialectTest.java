@@ -88,6 +88,17 @@ class DeephavenDialectTest {
                 .contains("(t0__used.doubleValue()) : (isNull(t0__lim) ? NULL_DOUBLE : (t0__lim).doubleValue())"));
     }
 
+    /** An instant past Deephaven's latest -- an open record's end, 9999-12-31 -- is written as its latest (D15, ruled
+     *  2026-12-11): its instants are nanoseconds in a long, which end in 2262. */
+    @Test
+    void anInstantPastDeephavensLatestIsItsLatest() {
+        assertEquals("2262-04-11T23:47:15.999999999Z", Deephaven.isoInstant("9999-12-31T00:00:00"));
+        assertEquals("2262-04-11T23:47:15.999999999Z", Deephaven.isoInstant("2300-01-01 00:00"));
+        assertEquals("2262-04-11T23:47:15.999999999Z", Deephaven.isoInstant("2262-04-11T23:47:16"));
+        assertEquals("2262-04-11T23:47:15.999999999Z", Deephaven.isoInstant("2262-04-11T23:47:15.999999999"));
+        assertEquals("2024-06-03T09:30:00Z", Deephaven.isoInstant("2024-06-03 09:30"));
+    }
+
     @Test
     void aQueryOnADeephavenRuntimeIsPlannedAsDeephavensTableOperations() {
         String deephaven = MODEL.replace("type: DuckDB;\n  specification: DuckDB { };\n  auth: Test;",
@@ -140,7 +151,7 @@ class DeephavenDialectTest {
         // the last operation is the result; after the operations, the table it reads as its store declares it (DH16)
         assertTrue(b.contains("{\"dropColumns\": {\"sourceId\": {\"batchOffset\": 5}, \"columnNames\": [\"__k0\","
                 + " \"__n0\"]}}], \"declared\": [{\"op\": 0, \"table\": \"trades\", \"columns\": [{\"name\": \"t0__id\","
-                + " \"column\": \"id\", \"type\": \"int\", \"declared\": \"INTEGER\"}, "), b);
+                + " \"column\": \"id\", \"type\": \"long\", \"declared\": \"INTEGER\"}, "), b);
         assertTrue(b.endsWith("{\"name\": \"t0__instrument\", \"column\": \"instrument\", \"type\": \"java.lang.String\","
                 + " \"declared\": \"VARCHAR(16)\"}]}]}"), b);
     }

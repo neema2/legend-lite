@@ -103,6 +103,17 @@ export function followedTable(rows: FollowedRows, plan: Plan, epoch: number, ela
   return byPosition({ columns, rowCount, epoch, elapsedMs }, plan);
 }
 
+/** Deephaven's latest instant, 2262-04-11T23:47:15.999999999Z (it converts no instant of the long's last second):
+ *  where lite holds an instant past it -- an open record's end, 9999-12-31 -- read back as that end (D15, ruled
+ *  2026-12-11; the dialect's `Deephaven.LATEST_INSTANT`). */
+const LATEST_NANOS = 9_223_372_035_999_999_999n;
+const OPEN_END_MICROS = 253_402_214_400_000_000n;   // 9999-12-31T00:00:00Z
+
+/** An instant's nanoseconds as its UTC wall-clock text, Deephaven's latest as 9999-12-31 (D15). */
+function instantText(nanos: bigint): string {
+  return timestampText(nanos === LATEST_NANOS ? OPEN_END_MICROS : nanos / 1000n);
+}
+
 /**
  * One of the library's values as the Scalar values.ts writes for a column of the plan's `type` -- by the type's family
  * (types.ts, the one reader) and the value's own form: a whole number from its exact digits (an int a number, a long the
@@ -126,7 +137,7 @@ export function followedValue(v: unknown, type: string, column: string): Scalar 
     if (!isFractional(type)) return exactInteger(BigInt(String(v)));
     return typeof v === 'number' ? v : javaDecimal(String(v));
   }
-  if (hasTimeOfDay(type)) return timestampText(BigInt(String(v)) / 1000n);
+  if (hasTimeOfDay(type)) return instantText(BigInt(String(v)));
   if (isDay(type)) {
     if (/^-?\d{4,}-\d{2}-\d{2}$/.test(String(v))) return String(v);
     throw refused();
@@ -136,7 +147,7 @@ export function followedValue(v: unknown, type: string, column: string): Scalar 
   if (isEitherDate(type)) {
     const text = String(v);
     if (/^-?\d{4,}-\d{2}-\d{2}$/.test(text)) return text;
-    if (/^-?\d+$/.test(text)) return timestampText(BigInt(text) / 1000n);
+    if (/^-?\d+$/.test(text)) return instantText(BigInt(text));
     throw refused();
   }
   if (isTimeOfDay(type)) {

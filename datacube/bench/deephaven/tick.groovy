@@ -25,7 +25,7 @@ book = emptyTable(8).update(
         "desk = i % 4 == 0 ? `Rates` : (i % 4 == 1 ? `FX` : (i % 4 == 2 ? `Credit` : `Equities`))",
         "region = i < 4 ? `EMEA` : `AMER`")
 position = emptyTable(positions).update(
-        "pid = (int) i",
+        "pid = ii",   // a long: lite never reads an int (D14, ruled 2026-12-11)
         "book_id = `B` + (((int) (i * 8L / " + positions + ")) % 8)",
         "inst_id = `I` + (i % " + instruments + ")",
         "qty = (long) (100 * (1 + (i % 9)))")
