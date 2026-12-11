@@ -447,7 +447,7 @@ class AssociationIntegrationTest {
             // identity, which no target has yet -- on 2026-10-27 this said
             // "property 'firm' ... is not mapped", sending the reader to a
             // mapping that is fine
-            var e = assertThrows(Exception.class, () -> exec(fullModel(),
+            var e = assertThrows(com.legend.error.NotImplementedException.class, () -> exec(fullModel(),
                 "test::Address.all()->filter(a|$a.person.firm == test::Firm.all()->filter(f|$f.legalName == 'Acme')->toOne())->project(~[city:a|$a.city])"));
             assertTrue(e.getMessage().contains("instance"), e.getMessage());
             assertFalse(e.getMessage().contains("is not mapped"), e.getMessage());
@@ -457,15 +457,28 @@ class AssociationIntegrationTest {
         @DisplayName("An asOfJoin of two class queries' rows resolves both sides")
         void testAsOfJoinOfTwoClassQueries() throws SQLException {
             // each address takes the person with the greatest id at or below
-            // its own id, among people with a firm: 1 -> Alice, 2 -> Bob,
-            // 3 -> Charlie (2026-10-27: the resolver refused the asOfJoin,
-            // its two class chains never resolved)
+            // its own id, among people other than Bob: 1 -> Alice, 2 -> Alice
+            // (Bob, id 2, filtered out), 3 -> Charlie (2026-10-27: the resolver
+            // refused the asOfJoin, its two class chains never resolved)
             var r = exec(fullModel(),
                 "test::Address.all()->project(~[aid:a|$a.id, city:a|$a.city])"
-                    + "->asOfJoin(test::Person.all()->filter(p|$p.firm->isNotEmpty())->project(~[pid:p|$p.id, name:p|$p.name]),"
+                    + "->asOfJoin(test::Person.all()->filter(p|$p.id != 2)->project(~[pid:p|$p.id, name:p|$p.name]),"
                     + " {a, p|$a.aid >= $p.pid})->sort(~aid->ascending())");
             assertEquals(List.of("NYC", "LA", "Chicago"), colStr(r, 1));
-            assertEquals(List.of("Alice", "Bob", "Charlie"), colStr(r, 3));
+            assertEquals(List.of("Alice", "Alice", "Charlie"), colStr(r, 3));
+        }
+
+        @Test
+        @DisplayName("An asOfJoin of two class queries with a key condition matches within the key")
+        void testAsOfJoinOfTwoClassQueriesWithAKey() throws SQLException {
+            // the key is the address's person: NYC and LA are Alice's, Chicago
+            // Bob's, each at or below the address's id
+            var r = exec(fullModel(),
+                "test::Address.all()->project(~[aid:a|$a.id, city:a|$a.city, owner:a|$a.person.id])"
+                    + "->asOfJoin(test::Person.all()->project(~[pid:p|$p.id, name:p|$p.name]),"
+                    + " {a, p|$a.aid >= $p.pid}, {a, p|$a.owner == $p.pid})->sort(~aid->ascending())");
+            assertEquals(List.of("NYC", "LA", "Chicago"), colStr(r, 1));
+            assertEquals(List.of("Alice", "Alice", "Bob"), colStr(r, 4));
         }
 
         @Test

@@ -2639,7 +2639,10 @@ final class Substitution {
             if (objectLeaf) {
                 // the leaf IS an instance: an ==, an in() or a projected
                 // column of it needs instance identity, which no target has
-                // yet -- the mapping is not what is missing (2026-10-27)
+                // yet, whether or not the leaf's association is mapped (a
+                // property read through it then says which; PR #215's
+                // audit, 2026-12-11) -- "not mapped" sent the reader to a
+                // mapping that may be fine (2026-10-27)
                 throw new NotImplementedException("'" + SyntheticHeads.realHead(head)
                         + "." + SyntheticHeads.realHead(leaf) + "' is an instance of a class: reading an"
                         + " instance as a value (comparing it with == or in(), or projecting it) is not"
