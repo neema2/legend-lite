@@ -46,30 +46,35 @@ recursion is quadratic per line there. BigQuery refuses it: lite writes the recu
 - **The world-map tenet.** The library is a program. The recursion calls a native lite already has,
   `meta::legend::lite::recurse(base, r | step(r))`, lowered to `WITH RECURSIVE` (`Lowerer.recurse`). No new native
   and no new MIR.
-- **The upstream-fidelity tenet.** gs-quant is the spec of the answer. The recursion is its definition exactly
-  (pandas' `ewm(adjust=False)`); the closed form agrees within 2^-60 of a block's weight.
+- **gs-quant is the spec of the answer** (`docs/TS_GSQUANT_ORACLE_2026_11_01.md`). The recursion is its definition
+  exactly (pandas' `ewm(adjust=False)`); the closed form agrees within 2^-60 of a block's weight.
 
 ## The approach
-1. **Two functions in place of `ewmaFrom`, each with its signature:**
+1. **Two functions in place of `ewmaFrom`, each with its parameters (its `at` and `seed` included):**
    - `timeseries::ewmaClosed`, today's blocks, rewritten lean;
    - `timeseries::ewmaRecursive`.
 
    `ewmaFrom` is removed. Its two callers, `ewma` (model.pure:557) and `smoothedMean` (:591), name **the closed form**,
    and with them every word: `ewmaSpan`, `macd`, `ewmStd`, the exponential volatilities, the beta-smoothed line,
    `rsi`, `atr` and `keltnerChannels` (through both `ewmaSpan` and `atr`). The closed form is the one form that runs in
-   linear time on all four v1 databases.
+   linear time on all four v1 databases. `ewma` stays the words' average from the line's first value.
 2. **The closed form, written lean.** The same blocks and answers, each column read once where it can be:
-   - the index is the line's count of values, read once;
+   - the index is still the line's count of values, so it still reads the value (a NULL is skipped, not numbered);
+     one flag, `ok`, says once where it is valid: NULL where the value is none or the row comes before `at`;
    - `pos` is the remainder of `k` by W;
-   - the output is `(1 - d)·d^pos·(s + d^W·coalesce(c, 0))`;
-   - no `isEmpty` guard where the expression is NULL anyway.
+   - the output is `(1 - d)·d^pos·(s + d^W·coalesce(c, 0))`, NULL where `ok` says so;
+   - no second guard where `ok` already says it.
 
-   The goal: macd C's SQL as near the hand version's 1.7 s as the library can write it.
+   Measured on the account, lite's own SQL after it: macd C's compile 501.2 s to 27.5 s, macd B's about 150 s to
+   14.2 s. The hand version's 1.7 s stays ahead: its index reads no value (`ROW_NUMBER()` over the line, its NULLs
+   filtered out), and it has none of the costs left to the lean-SQL program (below). An index that reads no value
+   (number the values that are not NULL, then join back) is that program's to bring, with them.
 3. **The recursion, for a Pure author who names it** (no #TS word calls it, and #TS has no argument that picks it).
    It is exact and compiles fastest. Its run is the table's above: for DuckDB and Snowflake, not for long lines on
    Postgres or ClickHouse.
-   - Each line's non-NULL values are numbered from 0 (`count(v) - 1`, as today's `n - 1`).
-   - The base is the row numbered `at`, with `y` = its seed **as a Float** (a cast). Without the cast an Integer or
+   - Each line's non-NULL values are numbered, the `at`-th being 0 (`count(v) - (1 + at)`, as today's
+     `n - (1 + at)`).
+   - The base is the row numbered 0, with `y` = its seed **as a Float** (a cast). Without the cast an Integer or
      Decimal value rounds at every step on DuckDB, and Postgres and ClickHouse refuse the type (the audit, measured).
    - The step joins the previous round to the next-numbered row of the same line: `y = decay·y_prev + (1 - decay)·v`.
    - The result is joined back to the line, so a row before `at`, or with no value, has no `y`.
@@ -95,8 +100,7 @@ recursion is quadratic per line there. BigQuery refuses it: lite writes the recu
 - **The words' form: the closed form, written lean.** "Yes the lean one forces us to clean up our sql to be tight and
   helps with candle bar".
 - **The recursion built now, beside it,** as asked: "explicit recursive and non recursive functions".
-- **The names,** `ewmaClosed` and `ewmaRecursive` (the user's), each with today's `ewmaFrom`'s parameters (its `at`
-  and `seed` included); `ewma` stays the words' average from the line's first value, through `ewmaClosed`.
+- **The names,** `ewmaClosed` and `ewmaRecursive` (the user's).
 - **BigQuery:** the recursion refused there by name. "Big query okay".
 
 ## The proof
@@ -106,13 +110,20 @@ recursion is quadratic per line there. BigQuery refuses it: lite writes the recu
 - **To land:**
   - every #TS answer as before: the gallery's frozen answers (nine significant digits), the replay, the island and the
     documents on DuckDB, Postgres and ClickHouse, and on Snowflake by `run-cloud`;
-  - a test holding the two forms to each other within 1e-12 of the series' scale, with a Float, an Integer and a
-    Decimal value column, on DuckDB, Postgres and ClickHouse;
+  - a test holding the two forms to each other within 1e-12 of the series' scale, on DuckDB, Postgres, ClickHouse and
+    Snowflake (its own target, on the cloud #TS job):
+    - a Float, an Integer and a Decimal value column;
+    - a NULL value in the middle of a line;
+    - `at` past 0, seeded by the value and by a column of its own;
+    - a line shorter than `at`;
+    - lines past ClickHouse's 1,000-step default;
   - planner tests: the recursion's SQL holds one `WITH RECURSIVE` per average it computes, ClickHouse's setting is
     written, and BigQuery refuses the recursion;
   - the closed form's Snowflake compile for macd C, macd B and the exponential volatilities against today's, and its
     run on Postgres and ClickHouse at the gallery's and TS_SCALE's daily shapes against today's;
-  - the Snowflake lanes' per-test times from results.json against #239's.
+  - the Snowflake lanes' per-test times from results.json against #232's measured run (gates 48802902006);
+  - the timeseries chunk's budget held (`datacube/test/bundle-budget.test.ts`, 148,500 bytes gzipped): the library's
+    text ships with the page, so its comments are shortened to fit, as before, never a higher figure.
 
   Any answer that moves at the ninth digit is brought to the user before it lands.
 - `docs/DATACUBE_TIMESERIES_DESIGN_2026_10_25.md:416`, which names `ewmaFrom`, is updated.
@@ -121,5 +132,6 @@ recursion is quadratic per line there. BigQuery refuses it: lite writes the recu
 Tier 2, xhigh (`projects/timeseries/model.pure`, which the #TS lanes read; a dialect). One PR after the sign-off, with
 `run-cloud` and `run-heavy` on its final commit.
 
-Expected: macd C, macd B and the exponential volatilities on Snowflake from 150-500 s of compile to a few seconds, and
-no slower anywhere.
+Expected: macd C, macd B and the exponential volatilities on Snowflake from 150-500 s of compile to tens of seconds
+(measured above for macd C and macd B), every gallery answer the same, and the gallery's replay on DuckDB, Postgres
+and ClickHouse no slower.
