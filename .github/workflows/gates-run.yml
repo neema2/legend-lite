@@ -665,6 +665,16 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/results"
           python3 -I tools/ci/bep.py "$RUNNER_TEMP/bep.json" "$RUNNER_TEMP/results/results.json" "$GITHUB_STEP_SUMMARY"
+      # THROWAWAY (the pauses' timing, 2026-12-11): the job's Bazel profiles
+      - name: upload the job's profiles
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: prof=${{ inputs.platform }}=${{ matrix.lane.key }}=${{ github.run_attempt }}
+          path: ${{ runner.temp }}/prof
+          if-no-files-found: ignore
+          retention-days: 3
       # named by the run's attempt, so a rerun's upload never replaces the first's, and the report reads each job's own
       - name: upload the job's results
         if: always() && matrix.lane.cmd == 'test'

@@ -12,6 +12,9 @@
 #           on Linux x86-64 alone; until then a tag this file filtered on macOS and Windows).
 # shellcheck disable=SC2034  # the arrays are the sourcing step's, not this file's
 flags=(--config=ci --repository_cache="$HOME/.cache/bazel-repo")
+# THROWAWAY (the pauses' timing, 2026-12-11): each step's Bazel profile, kept as an artifact
+mkdir -p "$RUNNER_TEMP/prof"
+flags+=(--profile="$RUNNER_TEMP/prof/$(date +%s%N).json.gz")
 # A BUILD'S EXIT, KEPT (CI where Bazel judges, 2026-12-10, its PR 2; the user: "Isn't the build the thing most likely to
 # hit infra issue?"): a `bazel build` writes no event log, so `bazel build ... || bazel_exit $?` writes the code of the
 # Bazel command that failed to $RUNNER_TEMP/bazel-exit/exit, which gates-run.yml uploads as the job's `exit=` artifact
