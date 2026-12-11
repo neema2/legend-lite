@@ -1779,7 +1779,11 @@ junit_test(
     # Each shard is a JVM of its own with its own workspaces (SnowflakeBackend.openWorkspace: a schema a query), so the
     # shards run at once, and the warehouse is up for one shard's length rather than the sum of the six. `enormous` is a
     # shard's 3,600 s, room for the 598.6 s statement beside its other methods.
-    shard_count = 6,
+    # TWELVE SINCE 2026-12-11 (the cloud jobs within eight minutes, docs/records/ci-bazel-judges-2026-12-10/PLAN.md
+    # section 6.13): the six took 1,141, 362, 197, 595, 222 and 413 s at once (gates run 48802902006), the slowest
+    # holding everyFunctionOfTheCatalogPlansAndRuns's 948.7 s, now eight methods (TsIslandTest.CATALOG_PARTS); the job
+    # runs every shard at once (gates/BUILD.bazel's cloud_snowflake_ts_island)
+    shard_count = 12,
     size = "enormous",
     srcs = ["src/test/java/com/legend/integration/TsIslandTest.java"],
     data = ["//projects:timeseries/model.pure"],
@@ -1892,10 +1896,11 @@ junit_test(
     visibility = ["//gates:__pkg__"],
 )
 
-# FOUR PARTS AT ONCE (the nightly redesign, 2026-12-08): the gallery's replay on Snowflake took 2,017 s as one method
-# (TS_DECISIONS 18b), the night's longest job; each part replays every fourth statement (TsReplayTest.part), and the
-# suite keeps the target's name for the heavy group and the lists that name it
-_TS_REPLAY_SNOWFLAKE_PARTS = 4
+# PARTS AT ONCE (the nightly redesign, 2026-12-08): the gallery's replay on Snowflake took 2,017 s as one method
+# (TS_DECISIONS 18b), the night's longest job; each part replays every n-th statement (TsReplayTest.part), and the
+# suite keeps the target's name for the heavy group and the lists that name it. Eight since 2026-12-11 (the cloud jobs
+# within eight minutes): the four took 405, 251, 375 and 714 s at once (gates run 48802902006)
+_TS_REPLAY_SNOWFLAKE_PARTS = 8
 
 [junit_test(
     name = "ts_replay_snowflake_test_part%d" % i,
@@ -2086,8 +2091,13 @@ junit_test(
     visibility = ["//gates:__pkg__"],
 )
 
-junit_test(
-    name = "ts_documents_snowflake_test",
+# FOUR PARTS AT ONCE (the cloud jobs within eight minutes, 2026-12-11): every example as one method took 855.3 s on
+# Snowflake, 45 s short of `large`'s 900 s (gates run 48802902006; 614 to 838 s in the nine runs before); each part runs
+# every fourth example (TsDocumentsTest.part), and the suite keeps the target's name for the lists that name it
+_TS_DOCUMENTS_SNOWFLAKE_PARTS = 4
+
+[junit_test(
+    name = "ts_documents_snowflake_test_part%d" % i,
     memory_mb = 1024,
     size = "large",
     srcs = _TS_DOCUMENTS_SRCS,
@@ -2095,6 +2105,7 @@ junit_test(
     env_inherit = ["LEGENDLITE_PCT_CLOUD_PROPERTIES"],
     jvm_flags = _TS_DOCUMENTS_FLAGS + [
         "-Dts.backend=snowflake",
+        "-Dts.documents.part=%d/%d" % (i, _TS_DOCUMENTS_SNOWFLAKE_PARTS),
         # the Snowflake driver's Arrow result format reads direct buffers, which JDK 17+ opens only on request
         "--add-opens=java.base/java.nio=ALL-UNNAMED",
     ],
@@ -2111,6 +2122,13 @@ junit_test(
         "requires-network",
     ],
     deps = _TS_DOCUMENTS_DEPS,
+    visibility = ["//gates:__pkg__"],
+) for i in range(_TS_DOCUMENTS_SNOWFLAKE_PARTS)]
+
+test_suite(
+    name = "ts_documents_snowflake_test",
+    tags = ["manual"],
+    tests = [":ts_documents_snowflake_test_part%d" % i for i in range(_TS_DOCUMENTS_SNOWFLAKE_PARTS)],
     visibility = ["//gates:__pkg__"],
 )
 

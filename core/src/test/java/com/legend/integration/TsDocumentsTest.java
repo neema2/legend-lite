@@ -389,7 +389,7 @@ class TsDocumentsTest {
         }
         TestBackend backend = TestBackends.named(named);
         TestBackend platform = TestBackends.platform();
-        Map<String, String> examples = examples(Runfile.property("ts.examples"));
+        Map<String, String> examples = part(examples(Runfile.property("ts.examples")));
         Map<String, Object> want = answers(platform, examples, null);
         List<String> refusedOnThePlatform = want.entrySet().stream().filter(e -> e.getValue() instanceof String)
                 .map(e -> e.getKey() + ": " + e.getValue()).toList();
@@ -424,6 +424,33 @@ class TsDocumentsTest {
         assertEquals(List.of(), unexpected, "every example answers as on DuckDB, or is listed in DIFFERS with why\n"
                 + report);
         assertEquals(List.of(), agreed, "an example listed in DIFFERS that now answers as on DuckDB: delete its row");
+    }
+
+    /**
+     * ONE PART OF THE EXAMPLES (the cloud jobs within eight minutes, 2026-12-11): {@code -Dts.documents.part=i/n} runs
+     * every n-th example from the i-th, in the file's order, as TsReplayTest's {@code ts.replay.part} replays the
+     * gallery, so a database that compiles slowly runs the examples as n targets at once (Snowflake's took 855.3 s as
+     * one, 45 s short of their timeout: gates run 48802902006). Without the property, every example.
+     */
+    private static Map<String, String> part(Map<String, String> all) {
+        String part = System.getProperty("ts.documents.part");
+        if (part == null || part.isEmpty()) {
+            return all;
+        }
+        String[] in = part.split("/");
+        int i = Integer.parseInt(in[0]);
+        int n = Integer.parseInt(in[1]);
+        if (n < 1 || i < 0 || i >= n) {
+            throw new IllegalArgumentException("ts.documents.part is i/n with 0 <= i < n: " + part);
+        }
+        Map<String, String> out = new LinkedHashMap<>();
+        int k = 0;
+        for (Map.Entry<String, String> e : all.entrySet()) {
+            if (k++ % n == i) {
+                out.put(e.getKey(), e.getValue());
+            }
+        }
+        return out;
     }
 
     /** Each example's answer on {@code backend}, or the message it was refused with; {@code bound} a session

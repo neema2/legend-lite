@@ -1963,8 +1963,82 @@ class TsIslandTest {
         }
     }
 
+    /**
+     * EVERY FUNCTION OF THE CATALOG IN EIGHT PARTS (the cloud jobs within eight minutes, 2026-12-11): each part runs
+     * every eighth call of {@link #catalogCalls}, from its own, so the calls run as eight test methods, which the island's
+     * shards run at once. One method until then: about 115 queries one after another, 948.7 s of the island's slowest
+     * shard on Snowflake (gates run 48802902006), each query in a workspace of its own. Together the parts run every
+     * call, each held as before.
+     */
+    private static final int CATALOG_PARTS = 8;
+
     @Test
-    void everyFunctionOfTheCatalogPlansAndRuns() throws Exception {
+    void everyFunctionOfTheCatalogPlansAndRunsPart1() throws Exception {
+        everyFunctionOfTheCatalogPlansAndRuns(0);
+    }
+
+    @Test
+    void everyFunctionOfTheCatalogPlansAndRunsPart2() throws Exception {
+        everyFunctionOfTheCatalogPlansAndRuns(1);
+    }
+
+    @Test
+    void everyFunctionOfTheCatalogPlansAndRunsPart3() throws Exception {
+        everyFunctionOfTheCatalogPlansAndRuns(2);
+    }
+
+    @Test
+    void everyFunctionOfTheCatalogPlansAndRunsPart4() throws Exception {
+        everyFunctionOfTheCatalogPlansAndRuns(3);
+    }
+
+    @Test
+    void everyFunctionOfTheCatalogPlansAndRunsPart5() throws Exception {
+        everyFunctionOfTheCatalogPlansAndRuns(4);
+    }
+
+    @Test
+    void everyFunctionOfTheCatalogPlansAndRunsPart6() throws Exception {
+        everyFunctionOfTheCatalogPlansAndRuns(5);
+    }
+
+    @Test
+    void everyFunctionOfTheCatalogPlansAndRunsPart7() throws Exception {
+        everyFunctionOfTheCatalogPlansAndRuns(6);
+    }
+
+    @Test
+    void everyFunctionOfTheCatalogPlansAndRunsPart8() throws Exception {
+        everyFunctionOfTheCatalogPlansAndRuns(7);
+    }
+
+    /** Every {@link #CATALOG_PARTS}-th call of {@link #catalogCalls} from the {@code part}-th, planned and run. */
+    private static void everyFunctionOfTheCatalogPlansAndRuns(int part) throws Exception {
+        List<String> all = catalogCalls();
+        List<String> calls = new ArrayList<>();
+        for (int k = part; k < all.size(); k += CATALOG_PARTS) {
+            calls.add(all.get(k));
+        }
+        assertFalse(calls.isEmpty(), "part " + (part + 1) + " of " + CATALOG_PARTS + " holds a call");
+        TestBackend backend = one();
+        com.legend.compiler.element.ModelContext model = Compiler.compileModel(model(backend, true));
+        List<String> failed = new ArrayList<>();
+        for (String call : calls) {
+            try {
+                List<Map<String, String>> got = rows(backend, model, "|#TS{SELECT " + call + "}#");
+                if (got.isEmpty()) {
+                    failed.add(call + ": no row has a value");
+                }
+            } catch (RuntimeException e) {
+                failed.add(call + ": " + e.getMessage());
+            }
+        }
+        assertEquals(List.of(), failed, "every function plans and runs on " + backend + " (part " + (part + 1) + " of "
+                + CATALOG_PARTS + ")");
+    }
+
+    /** The catalog's calls, each a query's select list and source. */
+    private static List<String> catalogCalls() {
         // P4: each of §6's functions the builder writes, as the tile writes it, planned and run (its numbers are the
         // library's own tests' and the tile's; here each call's arguments and columns are held to the library's types)
         String x = "CLOSE['AAA']";
@@ -2020,20 +2094,7 @@ class TsIslandTest {
                         + " SAMPLE BY 1d",
                 "ohlc(first(" + x + "), max(" + x + "), min(" + x + "), " + last + ") AS v FROM PRICES ON DAY BY SYMBOL"
                         + " SAMPLE BY 1w"));
-        TestBackend backend = one();
-        com.legend.compiler.element.ModelContext model = Compiler.compileModel(model(backend, true));
-        List<String> failed = new ArrayList<>();
-        for (String call : calls) {
-            try {
-                List<Map<String, String>> got = rows(backend, model, "|#TS{SELECT " + call + "}#");
-                if (got.isEmpty()) {
-                    failed.add(call + ": no row has a value");
-                }
-            } catch (RuntimeException e) {
-                failed.add(call + ": " + e.getMessage());
-            }
-        }
-        assertEquals(List.of(), failed, "every function plans and runs on " + backend);
+        return calls;
     }
 
     @Test

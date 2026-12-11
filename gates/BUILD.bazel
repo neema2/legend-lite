@@ -874,9 +874,10 @@ test_suite(
 # in one job (gate.yml's and nightly.yml's lists name the jobs). A cloud test waits on its database, one statement at a
 # time, so a job's length is its slowest test once its tests run at once: each PCT job holds one suite's channels A and
 # B (two JVMs of 4,096 and 2,048 MB on a 16 GB runner), Grammar's and Unclassified's together (the two shortest); the
-# #TS tests are two jobs, the island's six shards, and the other five (1,024 MB each). Until then one job a database:
-# its ten PCT tests three or four at once (Bazel's --jobs, the runner's four cores, capped the cloud's
-# --local_test_jobs=12), 6.9 to 12.5 minutes; the #TS job four at once, 24 to 31 minutes (section 6.13's profile).
+# #TS tests are two jobs of twelve JVMs (1,024 MB each, the cloud's test-jobs): the island's twelve shards; the
+# documents' four parts and the replay's eight. Until then one job a database: its ten PCT tests three or four at
+# once (Bazel's --jobs, the runner's four cores, capped the cloud's --local_test_jobs=12), 6.9 to 12.5 minutes; the #TS
+# job four at once, 24 to 31 minutes (section 6.13's profile).
 
 # Databricks's Essential, channels A and B
 test_suite(
@@ -1040,7 +1041,7 @@ test_suite(
     ],
 )
 
-# Snowflake's #TS island, its six shards at once (each shard a JVM of its own with its own workspaces)
+# Snowflake's #TS island, its twelve shards at once (each shard a JVM of its own with its own workspaces)
 test_suite(
     name = "cloud_snowflake_ts_island",
     tags = ["manual"],
@@ -1049,7 +1050,7 @@ test_suite(
     ],
 )
 
-# Snowflake's other #TS tests, at once: the documents' examples, the gallery's replay (four parts)
+# Snowflake's other #TS tests, at once: the documents' examples (four parts), the gallery's replay (eight parts)
 test_suite(
     name = "cloud_snowflake_ts_replay",
     tags = ["manual"],
