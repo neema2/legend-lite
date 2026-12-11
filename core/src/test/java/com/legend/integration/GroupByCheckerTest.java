@@ -704,15 +704,35 @@ public class GroupByCheckerTest extends AbstractDatabaseTest {
             var result = executeRelation("""
                     |#TDS
                     grp, val
-                    1, 10
-                    1, 20
-                    1, 30
-                    2, 40
+                    1, 10.0
+                    1, 20.0
+                    1, 30.0
+                    2, 40.0
                     #->groupBy(~grp, ~r:x|$x.val:y|($y->max()->toOne()->cast(@Float) - $y->min()->toOne()->cast(@Float))->round(2))""");
             assertEquals(2, result.rowCount());
             var r = CheckerResults.collect(result, "grp", "r");
             assertEquals(20.0, ((Number) r.get(1L)).doubleValue(), 0.0, "30 - 10");
             assertEquals(0.0, ((Number) r.get(2L)).doubleValue(), 0.0, "40 - 40");
+        }
+
+        @Test
+        @DisplayName("A cast that reads no row, beside a reducer, keeps the scalar rule")
+        void testRowlessCastBesideAReducer() throws SQLException {
+            // ('a' + 'b') reads no row: it lowers by the scalar rule, whose +
+            // on strings is a concatenation, never this reduce's reducer
+            // (2026-12-11: a cast arm over every cast took the + for plus)
+            var result = executeRelation("""
+                    |#TDS
+                    grp, val
+                    1, 10
+                    1, 20
+                    1, 30
+                    2, 40
+                    #->groupBy(~grp, ~s:x|$x.val:y|if($y->count() > 2, |$y->sum()->toString(), |('a' + 'b')->cast(@String)))""");
+            assertEquals(2, result.rowCount());
+            var r = CheckerResults.collect(result, "grp", "s");
+            assertEquals("60", r.get(1L));
+            assertEquals("ab", r.get(2L));
         }
 
         @Test
