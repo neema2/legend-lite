@@ -806,11 +806,11 @@ to 31):
   other (`results.json`'s runs: no test waited, the Grammar and Unclassified jobs' four included), 41 to 84 s to the
   first test. The last ended 6.6 minutes into the run.
 
-| PCT job | Its length | Its tests, each |
+| PCT job | Its length | Its tests, each (channel A, B; the last job's A Grammar, A Unclassified, B Grammar, B Unclassified) |
 |---|---|---|
 | BigQuery: Essential, Relation, Standard, Grammar and Unclassified | 276, 283, 188, 195 | A 170, B 209; A 156, B 213; A 102, B 133; 94, 55, 58, 21 |
 | Databricks: the same | 277, 292, 211, 219 | A 165, B 212; A 160, B 218; A 117, B 161; 105, 64, 68, 29 |
-| Snowflake: the same | 225, 213, 283, 184 | A 136, B 157; A 132, B 143; A 153, B 217; 83, 57, 55, 23 |
+| Snowflake: the same | 225, 213, 283, 184 | A 135, B 157; A 132, B 143; A 154, B 216; 83, 49, 60, 26 |
 
 - **Snowflake's #TS: 921 s and 1,212 s.** The documents and replay job took 921 s: the documents 855.3 s, 45 s short
   of their `large` timeout of 900 s (614 to 838 s in the nine runs above), and the replay's parts 405, 251, 375 and
