@@ -38,7 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * every PR gates on them. The four timing rows ({@link #TIMED}) are {@link ArrowScorecardTimingTest}'s
  * ({@code //core:arrow_scorecard_timing_test}), which the nightly runs on Linux x86_64 and no per-push PR shard does
  * (a PR labelled {@code run-heavy} runs the nightly's extra lanes, that card among them). Both cards are held to the
- * one {@link #PINS} here.
+ * one {@link #PINS} here; a row with no pin is reported, not gated (speed, since 2026-12-11).
  *
  * <p>Wall-clock time on a shared runner moves by tens of percent from run to run, so a gated number is an exact
  * count, a ratio of two numbers taken in the same request, or a ratio against a reference measured in the same job.
@@ -57,7 +57,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *       depends on the JIT (measured 2026-12-07: a heap reading of the held answer was 52 MB in four runs of eight, 0
  *       in the other four).</li>
  *   <li>{@code arrow.speed_x100} (timing): one HTTP request's time over the raw JDBC read of the same rows in the same
- *       job, times 100.</li>
+ *       job, times 100. Reported, not gated, since 2026-12-11 ({@link #PINS}).</li>
  *   <li>{@code arrow.concurrent_x100} (timing): four requests at once, their time over four single requests', times 100
  *       (100 while the server answers one request at a time).</li>
  *   <li>{@code arrow.same_answer}: the answer over HTTP is byte for byte the answer of the same run in process.</li>
@@ -92,11 +92,19 @@ final class ArrowScorecardTest {
             "arrow.first_byte_x100", 10,
             "arrow.run_ahead_x100", 25,
             // The timed rows, pinned 2026-12-07 at the worst of four Linux x86_64 runs ("Worst of four", proposed by
-            // the contributor, awaiting the owner's ruling: the owner accepted the scorecard lane 2026-12-09, not its
-            // pins' values by name; the timed rows were unpinned, so nothing loosens). Four runs of the perf lane on
-            // the fork's CI (runs 47917731930, 47937202072, 47937206364, 47937212028): speed 191, 169, 189, 172;
-            // concurrent 48, 50, 44, 50. Gated on Linux x86_64 alone, by the nightly (TIMED; ArrowScorecardTimingTest).
-            "arrow.speed_x100", 191,
+            // the contributor; merged as built, the owner on P0's pull request, 2026-12-11: "The four proposals and
+            // the `run-heavy` behaviour merge as built"). Four runs of the perf lane on the fork's CI (runs
+            // 47917731930, 47937202072, 47937206364, 47937212028): speed 191, 169, 189, 172; concurrent 48, 50, 44, 50.
+            // Gated on Linux x86_64 alone, by the nightly (TIMED; ArrowScorecardTimingTest).
+            // SPEED UNPINNED 2026-12-11 (pinned 191, gated at 219, until then): arrow.speed_x100 is reported, not
+            // gated, until the nightly has about two weeks of its own runs to pin it from. The audit of P0's pull
+            // request (#165, must-fix 1) ran the timing card 32 times on Linux x86_64, 4 cores: 190 to 221 in four runs
+            // beside other work (one over 219), 160 to 230 in eight with no other job running (two over, 225 and 230),
+            // 172 to 207 in twenty that evening (none over, fourteen above 191). A wall-clock ratio whose limit a
+            // quiet machine crosses twice in eight would turn the nightly, and a run-heavy PR, red for no change.
+            // The user, 2026-12-11: "Let's run speed check here again a bunch of times again and see what it looks
+            // like one more time - then we ask for that small change", then, merging P0 as it was: "then we can work
+            // on it here to make it better". The other three timing rows held in all 32 runs and stay gated.
             "arrow.concurrent_x100", 50);
 
     /** The plan's targets, printed beside each row (not gated: a target becomes the pin once a phase meets it). */
@@ -110,13 +118,13 @@ final class ArrowScorecardTest {
             "arrow.same_answer", "always yes");
 
     /** How much worse than its pin a row may be: 10% for an allocation count, 15% for a timed ratio; and never less
-     *  than {@link #SLACK} (a small ratio's 15% is no room at all). */
+     *  than {@link #SLACK} (a small ratio's 15% is no room at all). A pinned row's alone: speed's went with its pin
+     *  (2026-12-11, {@link #PINS}) and returns with it. */
     private static final Map<String, Integer> TOLERANCE_PERCENT = Map.of(
             "arrow.alloc_bytes_per_row", 10,
             "arrow.alloc_x100_per_answer_byte", 10,
             "arrow.first_byte_x100", 15,
             "arrow.run_ahead_x100", 10,
-            "arrow.speed_x100", 15,
             "arrow.concurrent_x100", 15);
 
     private static final int SLACK = 2;
@@ -135,7 +143,7 @@ final class ArrowScorecardTest {
             "arrow.first_byte_x100",
             "arrow.run_ahead_x100",
             // gated on Linux x86_64 alone since 2026-12-07 (a shared runner's clock decides them), by the nightly since
-            // the same ruling of 2026-12-09
+            // the same ruling of 2026-12-09 (speed is measured and reported there, with no pin to gate it: PINS)
             "arrow.speed_x100",
             "arrow.concurrent_x100");
 
