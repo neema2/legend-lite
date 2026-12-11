@@ -1830,8 +1830,8 @@ junit_test(
     # redesign"): one run of the island's 67 methods on Snowflake took 2,020 s at cc3c98f4 and then ran past its timeout
     # (TS_DECISIONS 18b: Snowflake compiles, at least 2,578 s of one run's query time; one statement 598.6 s to compile).
     # Each shard is a JVM of its own with its own workspaces (SnowflakeBackend.openWorkspace: a schema a query), so the
-    # shards run at once, and the warehouse is up for one shard's length rather than the sum of them all. `enormous` is a
-    # shard's 3,600 s, room for the 598.6 s statement beside its other methods.
+    # shards run at once, and the warehouse is up for one shard's length rather than the sum of them all. `enormous`
+    # is a shard's 3,600 s, room for the 598.6 s statement beside its other methods.
     # NINE SINCE 2026-12-11 (the cloud jobs within eight minutes, docs/records/ci-bazel-judges-2026-12-10/PLAN.md
     # section 6.13): the six took 1,141, 362, 197, 595, 222 and 413 s at once (gates run 48802902006), the slowest
     # holding everyFunctionOfTheCatalogPlansAndRuns's 948.7 s, now eight methods (TsIslandTest.CATALOG_PARTS); the job

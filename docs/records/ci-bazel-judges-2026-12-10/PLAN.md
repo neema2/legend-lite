@@ -5,7 +5,8 @@
 #210 (section 6.7's "As built"), PR 5 #211 (section 6.8's "As built"; the user, 2026-12-10: "For 5, I think all heavy
 tests pass now?"), PR 6 (section 6.11; the user, 2026-12-11: "Let's do the PR to bring PR under 10 min"), PR 7 #234
 (section 6.12, the pauses; the user, 2026-12-11: "dig into the bazel slowness and pauses holistically"); the cloud
-jobs #232 (section 6.13; the user, 2026-12-11: "want to profile the cloud jobs").**
+jobs #232 (section 6.13; the user, 2026-12-11: "want to profile the cloud jobs"), and the #TS split #239 (section
+6.13's last "As built").**
 
 The user, 2026-12-10:
 - "How do you know the verdict is only broken one way ... and can't be wrong the other way";
@@ -939,15 +940,19 @@ to 31):
 - **An automatic rerun of a failed `linux-build`** now reruns a `run-cloud` PR's cloud jobs too, which need it; their
   tests answer from the cache then. Not observed.
 
-**As built: the #TS split (#239, 2026-12-11).** Item 5 of the ranking above, built by count; item 7 measured, then
-dropped:
+**As built: the #TS split (#239, 2026-12-11).**
+
+**Approved by the user, 2026-12-11:** (pending: dealing the #TS tests by count, not by measured time)
+
+Item 5 of the ranking above, built by count where item 5 says "dealt by their times" (a departure for the user to
+rule on); item 7 measured, then dropped:
 - **The island:**
   - `everyFunctionOfTheCatalogPlansAndRuns` is eight test methods. Each plans and runs every eighth of the catalog's
     106 calls and holds them as before (`TsIslandTest.CATALOG_PARTS`).
   - The island runs in nine shards, not six.
   - Each query keeps its own workspace on a server database, as before. One workspace per test method (item 7) was
-    built and measured below, then reverted: the #TS jobs' length is set by the replay's either way, and item 7 stays
-    the user's to decide.
+    built and measured below, then reverted: the #TS jobs' length is set by the replay's with it (measured) and, by
+    the estimate below (unproven), without it; item 7 stays the user's to decide.
 - **The documents' examples:** four test methods, each every fourth example of the file. The Snowflake target shards
   them four ways; the Postgres and ClickHouse lanes run the four in one JVM.
 - **The replay:** eight parts, not four.
@@ -970,8 +975,8 @@ dropped:
 had changed their inputs. **That run included the shared workspace (item 7); the final commit reverts it to the
 per-query workspace the island had before**, so the island's numbers below are item 7's, not the final commit's.
 - **The run:** 15.6 minutes from creation to its last job's end (22.0 in 48802902006).
-- **Jobs at once:** the peak was 47, 16 s in, before the cloud. The fifteen cloud jobs started at 91 s, and 30 jobs
-  were running at 120 s.
+- **Jobs at once** (seconds from the run's creation): the peak was 47, 18 to 19 s in, before the cloud. The fifteen
+  cloud jobs started at 94 s, and 32 jobs were running at 120 s.
 - **The twelve PCT jobs:** 167 to 270 s each.
 - **The island's job: 621 s** (1,212 before).
   - Its shards: 195, 144, 194, 150, 202, 114, 154, 572 and 411 s.
@@ -1118,6 +1123,10 @@ in.
    Every judged `bazel build`, and the late shards' analysis, records its exit when it fails; the test step has its
    event log (6.4, "As built"). Left for a person: a Bazel step that failed before its timeout with nothing recorded
    (a `bazel query` or a check of its own, as in the product's checks).
-8. **Snowflake's documents' examples are 45 s from their timeout** (section 6.13, the cloud jobs as measured: 855.3 s
-   of `large`'s 900 s, in gates run 48802902006). Their timeout is not raised; the follow-up PR #239 splits them into
-   four methods, a shard each.
+8. **Closed by #239: Snowflake's documents' examples were 45 s from their timeout** (section 6.13, the cloud jobs as
+   measured: 855.3 s of `large`'s 900 s, in gates run 48802902006). #239 runs them in four methods, a shard each:
+   211 to 375 s in gates run 48864998375. Their timeout was not raised.
+9. **Snowflake's replay's eighth part is 124 s from its timeout** (section 6.13's last "As built": 776 s of `large`'s
+   900 s in gates run 48864998375; on `main` the four-part replay's slowest part ran 716 to 784 s on the last three
+   nights, the audit of #239). Its parts are dealt by count, so its slow statements land together; dealing them by
+   measured time, or the product side's work on those statements, is the fix. Its timeout is not raised.
