@@ -21,8 +21,8 @@ with the user's words, are its section 2; its design, section 6; its order of PR
 The merge flow (`docs/decisions/merge-flow-2026-12-10.md`, section 1) puts a design in `docs/designs/`, and the commit
 status `independent audit` (`tools/ci/audit_gate.py`) accepts a design only there or in `docs/decisions/`, with its
 sign-off line. The plan was written in `docs/records/` before this folder held designs, so a record line naming it was
-refused. A PR of this program names this page (`Design: docs/designs/ci-bazel-judges.md`, and `design=` the same in
-its audit's record line); its auditor checks the PR against the plan.
+refused. A PR of this program names this page (`Design: docs/designs/2026-12-10-ci-bazel-judges.md`, and `design=`
+the same in its audit's record line); its auditor checks the PR against the plan.
 
 ## Tier and landing
 
