@@ -358,6 +358,33 @@ Things to read when each phase starts:
 - `main` already parses something of materialized views (IqParser).
 - The lake's milestoning columns: batch-milestoned-columns, LAKE_IN_ID and LAKE_OUT_ID, refused today.
 
+### D14. Deephaven's nulls are values: whole numbers held as long, floats as double (found 2026-12-11)
+
+**What the lanes found.** Deephaven writes a primitive column's null as a value: a byte's -128, a short's -32768, an
+int's -2147483648, a long's -9223372036854775808, a float's and a double's most negative value. A value equal to its
+column's null is a null on the server. The stress corpus seeds such values on purpose (OCTET -128, QUANTITY
+-2147483648), and on Deephaven they read back as null: 18 of the value suites' cases (abs, sign, mod, rem, plus,
+divide, toFloat, toString, between), and the comparisons and averages over the same rows (TL_, TQ_, VG_, VGN_). The other direction was the dialect's own:
+a ternary's double branch beside a long's null made the null a number (fixed, with the payment queries' mixed
+double and BigDecimal branches, by giving every branch the CASE's kind: `Deephaven.asKind`, 2026-12-11).
+
+**Where it bites.** On a table the user's Deephaven holds, the value *is* a null there: nothing lite writes can read
+it back. On a table lite makes (a deployment's, an input table, a load, the corpus's seed), lite chooses the column's
+width (DH16's one mapping, `DeephavenBatch.javaTypeOf`: the store's INTEGER an `int`, TINYINT a `byte`, REAL a
+`float`), and so chooses the problem. That one mapping is also what a server's table is checked against
+(`deephaven-steps.ts` `mismatchOf`: held type equal to declared), and what a formula's typed null is (`NULL_INT`).
+
+- **(a) Recommended: lite makes whole numbers `long` and floats `double`; it reads either width.** The tables lite makes
+  hold Pure's own widths (Integer is 64 bits, Float a double), so a 32-bit value, -2147483648 included, reads back as
+  itself. The check accepts a held column of the declared width or its widening; a formula reads the IR's INTEGER as
+  a long, an `int` column widened with its null kept (`asKind`, which the CASE branches already use).
+  - *Cons:* three places move together (the mapping, the check, the formulas' INTEGER), with the DH16 lanes measured
+    again; a formula per narrow column read where the server holds it narrow.
+- **(b) Keep the declared widths.** Nothing moves. *Cons:* a deployment's own table cannot hold its store's
+  minimum values; those corpus differences stay.
+- **Either way, a register row** (the user's to rule): on Deephaven a value equal to its column's null is a null
+  (on the user's own tables always; on lite's, (a) leaves only the 64-bit minimum and the most negative double).
+
 ## 4. The PRs, in order
 
 Each slice is a branch off `main`, opened as a draft, with its register rows and its guard pins moving with dated

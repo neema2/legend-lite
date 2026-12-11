@@ -851,15 +851,15 @@ public final class Deephaven extends AnsiSqlRenderer {
             case TIMES -> infixArithmetic(writer, c, " * ");
             case DIVIDE -> infixArithmetic(writer, c, " / ");
             case NEGATE -> writer.append("(-").expr(a.get(0), 0).append(")");
-            case ABS -> function(writer, "abs", a);
+            case ABS -> num(a.get(0)) == Num.DECIMAL ? decimalAbs(writer, a.get(0)) : function(writer, "abs", a);
             case SQRT -> function(writer, "sqrt", a);
             case EXP -> function(writer, "exp", a);
             case LN -> function(writer, "log", a);
             case LOG10 -> function(writer, "log10", a);
             case POW -> function(writer, "pow", a);
-            case FLOOR -> function(writer, "floor", a);
-            case CEILING -> function(writer, "ceil", a);
-            case SIGN -> function(writer, "signum", a);
+            case FLOOR -> whole(writer, c, "floor");
+            case CEILING -> whole(writer, c, "ceil");
+            case SIGN -> num(a.get(0)) == Num.DOUBLE ? floatSign(writer, c) : whole(writer, c, "signum");
             case SIN -> function(writer, "sin", a);
             case COS -> function(writer, "cos", a);
             case TAN -> function(writer, "tan", a);
@@ -1420,7 +1420,8 @@ public final class Deephaven extends AnsiSqlRenderer {
         return writer.append(")");
     }
 
-    /** A CASE's branch: a null of no type of its own is the CASE's typed null (a missing ELSE, {@code []}). */
+    /** A CASE's branch: a null of no type of its own is the CASE's typed null (a missing ELSE, {@code []}); a value
+     *  the CASE's own kind of number ({@link #asKind}). */
     private SqlWriter branch(SqlWriter writer, SqlExpr e, SqlExpr.Case c) {
         if (e instanceof SqlExpr.NullLit n && !(n.type() instanceof TypeFact.Typed)) {
             return writer.append(typedNull(c.type(), "a CASE's null"));
@@ -1429,7 +1430,129 @@ public final class Deephaven extends AnsiSqlRenderer {
             // a guard's error (the lowering's CASE WHEN bad THEN ERROR(...) ELSE value): the CASE's value, never made
             return raise(writer, k, c.type(), "a CASE's runtime error");
         }
-        return writer.expr(e, 0);
+        return asKind(writer, e, num(c.type()));
+    }
+
+    // ==================================================================
+    // A number's kind: a ternary's branches one type, its null a null
+    // ==================================================================
+
+    /** The kind of number a value is held as in a formula: a whole number (the IR's INTEGER and BIGINT), a double, a
+     *  BigDecimal, or no number. */
+    enum Num { WHOLE, DOUBLE, DECIMAL, OTHER }
+
+    static Num num(TypeFact fact) {
+        if (fact instanceof TypeFact.Typed t) {
+            if (t.type() instanceof SqlType.Decimal) {
+                return Num.DECIMAL;
+            }
+            if (t.type() instanceof SqlType.Scalar s) {
+                return switch (s) {
+                    case INTEGER, BIGINT -> Num.WHOLE;
+                    case DOUBLE -> Num.DOUBLE;
+                    case BOOLEAN, VARCHAR, DATE, TIMESTAMP, TIME, HUGEINT, TIMESTAMPTZ, JSON, TEMPORAL_TEXT, DECIMAL_TEXT ->
+                            Num.OTHER;
+                };
+            }
+        }
+        return Num.OTHER;
+    }
+
+    static Num num(SqlExpr e) {
+        return num(e.type());
+    }
+
+    /**
+     * {@code e} as a number of {@code kind}, a null staying a null. The formula language is Java's: a ternary's
+     * branches take one type, a double beside a long a double, so a long's null beside a double was the number
+     * -9.223372036854776E18, not a null (the stress corpus on Deephaven, 2026-12-11: VN_Ceiling's absent rate), and a
+     * double beside a BigDecimal no type at all (eight payment queries refused: "Incompatible types in condition
+     * operation"). Each branch is the CASE's kind, as SQL's CASE is one type. No number, or the same kind: as written.
+     */
+    private SqlWriter asKind(SqlWriter writer, SqlExpr e, Num kind) {
+        Num have = num(e);
+        if (kind == have || kind == Num.OTHER || have == Num.OTHER) {
+            return writer.expr(e, 0);
+        }
+        String nul = switch (kind) {
+            case WHOLE -> "NULL_LONG";
+            case DOUBLE -> "NULL_DOUBLE";
+            case DECIMAL -> "(java.math.BigDecimal) null";
+            case OTHER -> throw new IllegalStateException("unreachable: no number is written as written");
+        };
+        if (nullable(e)) {
+            writer.append("(isNull(").expr(e, 0).append(") ? " + nul + " : ");
+        } else {
+            writer.append("(");
+        }
+        SqlWriter.Piece value = w -> w.append("(").expr(e, 0).append(")");
+        switch (kind) {
+            case WHOLE -> {
+                if (have == Num.DECIMAL) {
+                    writer.piece(value).append(".longValue()");
+                } else {
+                    writer.append("(long) ").piece(value);
+                }
+            }
+            case DOUBLE -> {
+                if (have == Num.DECIMAL) {
+                    writer.piece(value).append(".doubleValue()");
+                } else {
+                    writer.append("(double) ").piece(value);
+                }
+            }
+            case DECIMAL -> writer.append("java.math.BigDecimal.valueOf(").piece(value).append(")");
+            case OTHER -> throw new IllegalStateException("unreachable: no number is written as written");
+        }
+        return writer.append(")");
+    }
+
+    /**
+     * FLOOR, CEILING and SIGN: Pure's floor, ceiling and sign answer an Integer, the IR's whole type, which a formula
+     * holds as a long; the library's floor, ceil and signum of a double answer a double, so it is made a long, a null
+     * staying a null (the stress corpus on Deephaven, 2026-12-11: VN_Floor's and VN_Ceiling's absent rates read
+     * -9223372036854776000, VN_SignFloat's 0.5 read 0). A whole value, or a double asked for, as the library writes it.
+     */
+    private SqlWriter whole(SqlWriter writer, SqlExpr.Call c, String fn) {
+        SqlExpr x = c.args().get(0);
+        if (num(c.type()) != Num.WHOLE || num(x) != Num.DOUBLE) {
+            return function(writer, fn, c.args());
+        }
+        if (nullable(x)) {
+            writer.append("(isNull(").expr(x, 0).append(") ? NULL_LONG : (long) ");
+        } else {
+            writer.append("((long) ");
+        }
+        return function(writer, fn, c.args()).append(")");
+    }
+
+    /** SIGN of a double as its comparisons with zero: the library's signum of a double answered 0 for 0.5 on 42.7 (the
+     *  stress corpus, 2026-12-11: VP_SignFloat, VN_SignFloat, VF_SignFloat), where Pure's sign is 1. A long when the
+     *  call is a whole number, as Pure's sign answers an Integer; a null staying a null. */
+    private SqlWriter floatSign(SqlWriter writer, SqlExpr.Call c) {
+        SqlExpr x = c.args().get(0);
+        boolean whole = num(c.type()) == Num.WHOLE;
+        String one = whole ? "1L" : "1.0";
+        String zero = whole ? "0L" : "0.0";
+        String nul = whole ? "NULL_LONG" : "NULL_DOUBLE";
+        writer.append("(");
+        if (nullable(x)) {
+            writer.append("isNull(").expr(x, 0).append(") ? " + nul + " : ");
+        }
+        writer.append("(").expr(x, 0).append(") > 0 ? " + one + " : ((").expr(x, 0).append(") < 0 ? -" + one + " : "
+                + zero + "))");
+        return writer;
+    }
+
+    /** ABS of a decimal: the library's abs takes primitives alone (VP_AbsDecimal was refused: no abs of a
+     *  BigDecimal), so the BigDecimal's own, a null staying a null. */
+    private SqlWriter decimalAbs(SqlWriter writer, SqlExpr x) {
+        if (nullable(x)) {
+            writer.append("(isNull(").expr(x, 0).append(") ? (java.math.BigDecimal) null : ");
+        } else {
+            writer.append("(");
+        }
+        return writer.append("(").expr(x, 0).append(").abs())");
     }
 
     // ==================================================================

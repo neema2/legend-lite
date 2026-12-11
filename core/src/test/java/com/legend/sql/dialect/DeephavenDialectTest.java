@@ -68,6 +68,26 @@ class DeephavenDialectTest {
         return Base64.getEncoder().encodeToString(("s/" + name).getBytes(StandardCharsets.UTF_8));
     }
 
+    /** A number is the kind its expression is typed as, a null staying a null (the stress corpus on Deephaven,
+     *  2026-12-11): the library's floor, ceil and signum of a double answer a double, so an Integer's is made a long
+     *  (VN_Ceiling's absent rate had read -9223372036854776000); a CASE's branches are its one kind (a double beside a
+     *  BigDecimal was refused: "Incompatible types in condition operation"); a decimal's abs is its own. */
+    @Test
+    void aNumberIsTheKindItIsTypedAsItsNullANull() {
+        assertTrue(batch("#>{risk::Ref.trades}#->extend(~c:x|$x.notional->toOne()->floor())->select(~[id, c])")
+                .contains("c = (isNull(t0__notional) ? NULL_LONG : (long) floor(t0__notional))"));
+        // a float's sign by its comparisons with zero: the library's signum of a double answered 0 for 0.5
+        assertTrue(batch("#>{risk::Ref.trades}#->extend(~c:x|$x.notional->toOne()->sign())->select(~[id, c])")
+                .contains("c = (isNull(t0__notional) ? NULL_LONG : (t0__notional) > 0 ? 1L : ((t0__notional) < 0 ? -1L : 0L))"));
+        assertTrue(batch("#>{risk::Ref.trades}#->extend(~c:x|if($x.pnl->isEmpty(), |[], |$x.pnl->toOne()->ceiling()))"
+                + "->select(~[id, c])").contains("(long) ceil(t0__pnl)"));
+        assertTrue(batch("#>{risk::Ref.books}#->extend(~a:x|$x.used->abs())->select(~[bid, a])")
+                .contains("a = ((t0__used).abs())"));
+        assertTrue(batch("#>{risk::Ref.books}#->extend(~v:x|if($x.bid > 1, |$x.used->toFloat(), |$x.lim->toOne()))"
+                + "->select(~[bid, v])")
+                .contains("(t0__used.doubleValue()) : (isNull(t0__lim) ? NULL_DOUBLE : (t0__lim).doubleValue())"));
+    }
+
     @Test
     void aQueryOnADeephavenRuntimeIsPlannedAsDeephavensTableOperations() {
         String deephaven = MODEL.replace("type: DuckDB;\n  specification: DuckDB { };\n  auth: Test;",
