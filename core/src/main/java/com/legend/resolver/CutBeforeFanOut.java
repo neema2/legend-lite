@@ -50,10 +50,14 @@ import java.util.Set;
  * mapping ({@code addresses: [db]@PersonAddress}, no association); a to-many
  * the projection reaches through a to-one hop an op reads
  * ({@code filter($p.dept.name == ..)->take(1)->project($x.dept.org.departments.name)});
- * a {@code groupBy} terminal; a filter on the projected to-many path itself.
- * legend-engine raises on a cut before a to-many projection ("Cannot cast a
- * collection of size 0 to multiplicity [1]"); lite answers Pure's way
- * (register class-cut-before-project, the user, 2026-12-11).
+ * a {@code groupBy} terminal; a filter on the projected to-many path itself;
+ * a navigation with a milestoning date ({@code $x.homes(%2020-01-01).city}:
+ * the chain's specs keep every join below, StoreResolver.resolveObject). A
+ * {@code distinct} among the ops is not moved either, and fails with an
+ * internal error (IsolationWall), on main as here (PR #214's re-audit,
+ * 2026-12-11). legend-engine raises on a cut before a to-many projection
+ * ("Cannot cast a collection of size 0 to multiplicity [1]"); lite answers
+ * Pure's way (register: class-cut-before-project, the user, 2026-12-11).
  */
 final class CutBeforeFanOut {
 

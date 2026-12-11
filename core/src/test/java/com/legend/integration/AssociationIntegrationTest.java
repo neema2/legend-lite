@@ -487,7 +487,6 @@ class AssociationIntegrationTest {
             assertEquals("Chicago", colStr(r, 1).get(2));
         }
 
-
         @Test
         @DisplayName("Slice before a to-many project counts people, not their addresses")
         void testSliceThenToManyProject() throws SQLException {
