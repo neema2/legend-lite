@@ -251,7 +251,13 @@ class NativeCatalogGovernanceTest {
         // the assert alone, and lite's == on two tables is strict (a side with no defined order is refused)
         // (the pin's move confirmed by the user the same day, "Two pins fine"; the name theirs: "Should it be
         // hasSameElements?")
-        assertTrue(Pure.LITE_SURFACE.size() <= 10,
+        // +1 2026-12-11 (USER, the Deephaven end-to-end plan's slice 1, its PRs ruled by the user 2026-12-10: "D1
+        // okay"; register: ema-moving-average; census row in docs/LITE_INVENTION_CENSUS.md): ema(values, alpha) -- an
+        // ordered window's exponential moving average, a reducer refused where its values have no order. legend-pure
+        // and legend-engine have no moving average but a window's average over a frame (the simple one), so no upstream
+        // name to adopt; the user chose a name of its own over an overload of average (whose signature is upstream's,
+        // verbatim), 2026-10-25.
+        assertTrue(Pure.LITE_SURFACE.size() <= 11,
                 "LITE_SURFACE grew: " + Pure.LITE_SURFACE);
         // a fourth set, 11 names (2026-11-28, step 6B's slice 7; the user's words that day, in the slice's plan,
         // docs/records/edition-homework/step-6b/slice-7-PLAN-2026-11-28.md 10.1: "Yes to carrier", "You pick the

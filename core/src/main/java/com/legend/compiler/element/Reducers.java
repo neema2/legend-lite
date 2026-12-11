@@ -81,6 +81,9 @@ public final class Reducers {
         // percentile: DuckDB QUANTILE family; the 4-arg overload's
         // ascending/continuous flags are folded in the lowering (aggExpr).
         members(Pure.AT_MATH_PERCENTILE);
+        // lite's ema(values, alpha) (the trader screens' price average, 2026-11-14): alpha rides as the reduce call's
+        // extra argument, as percentile's does (the lowering's Aggregates binds it)
+        members(Pure.AT_LEGEND_LITE_EMA);
         // BI-VARIATE reducers — the map body is rowMapper(a, b); aggExpr
         // decomposes it into the two SQL arguments.
         members(Pure.AT_MATH_CORR);
