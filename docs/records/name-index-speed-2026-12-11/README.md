@@ -109,6 +109,9 @@ process, warm = the median of passes 2 to 6; [scripts/planning-bench.mjs](script
   of lite's that `FULL` changes; the October spike's `FULL` build (the level alone changed,
   `docs/build-inventory/program/evidence/webimage/teavm-full.patch`) planned all 69.
 
-What is left of a WebAssembly check is spread over the typer (about 45%), the parser (13%), the model build (10%) and
-garbage collection (14%), with no single cheap fix in the profile: the next gains are in lite's code, not the
-toolchain.
+What is left of a WebAssembly check is spread over type-checking the bodies (about 45%, `Compiler::bodyFailures`), the
+parser (13%), the model build (10%) and garbage collection (14%), with no single cheap fix in the profile: the next gains
+are in lite's code, not the toolchain. The profiles, as shares of the whole profiled Node process:
+[results/wasm/profile-main.txt](results/wasm/profile-main.txt) (main, the one that picked these changes) and
+[results/wasm/profile-index.txt](results/wasm/profile-index.txt) (with the index), summarized by
+[scripts/profsum.py](scripts/profsum.py) from builds made with [scripts/TeaVmNames.java](scripts/TeaVmNames.java).

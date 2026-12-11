@@ -17,8 +17,8 @@ import com.legend.base.Nullable;
  * wildcards, the element's own package, the core import group) ask which member is spelled {@code pkg::name}, and the
  * index answers from the few members whose last segment is {@code name}, each filed with its package and that
  * package's place in the core import group, instead of building and hashing one candidate string per package (the
- * core group alone is 32; the WebAssembly planner spent about a third of a large model's check there,
- * docs/records/compile-all-benchmark-2026-12-11).
+ * core group alone is 32; on main the WebAssembly planner spent 41% of a large model's check resolving names,
+ * docs/records/name-index-speed-2026-12-11/results/wasm/profile-main.txt).
  *
  * <p>A universe is LAYERS, each a set of names: an indexed layer is built once from a set nothing changes after (the
  * platform's names once per process, a model's elements once per resolution), and a universe made of several shares
@@ -71,7 +71,7 @@ public final class NameUniverse {
 
     /** {@code names} indexed: the caller hands over an unmodifiable set nothing changes afterwards. */
     public static NameUniverse indexed(Set<String> names) {
-        Map<String, List<Entry>> byLast = new HashMap<>();
+        Map<String, ArrayList<Entry>> filing = new HashMap<>();
         for (String n : names) {
             int cut = n.lastIndexOf("::");
             if (cut < 0) {
@@ -80,16 +80,12 @@ public final class NameUniverse {
             }
             String pkg = n.substring(0, cut);
             Entry e = new Entry(n, pkg, CORE_RANK.getOrDefault(pkg, -1));
-            String last = n.substring(cut + 2);
-            List<Entry> at = byLast.get(last);
-            if (at == null) {
-                byLast.put(last, List.of(e));
-            } else {
-                // a last segment is shared by a handful of members at most
-                Entry[] grown = at.toArray(new Entry[at.size() + 1]);
-                grown[at.size()] = e;
-                byLast.put(last, List.of(grown));
-            }
+            filing.computeIfAbsent(n.substring(cut + 2), k -> new ArrayList<>(1)).add(e);
+        }
+        // each last segment's entries made unmodifiable once, after the filing
+        Map<String, List<Entry>> byLast = new HashMap<>(filing.size() * 4 / 3 + 1);
+        for (Map.Entry<String, ArrayList<Entry>> f : filing.entrySet()) {
+            byLast.put(f.getKey(), List.copyOf(f.getValue()));
         }
         return new NameUniverse(List.of(new Layer(names, Collections.unmodifiableMap(byLast))));
     }

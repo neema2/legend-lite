@@ -4,7 +4,8 @@
 # no longer copies an immutable list, lite's own change) and one new one,
 # ExactDecimal, written from the Java SE specification and the published algorithms under the clean-room rule. teavm_wasm
 # (//tools/teavm) puts this jar ahead of TeaVM's own on the compiler's class path, so these classes are the ones every
-# module compiles. README.md says what changed and why; each class goes when a TeaVM release carries its fix.
+# module compiles. README.md says what changed and why; each class goes when a TeaVM release carries its fix, but for TList, lite's
+# own change, which stays and is re-ported at a bump until TeaVM takes it.
 
 load("//tools/guards:defs.bzl", "guards_package")
 load("//tools/java:defs.bzl", "legend_java_library")
@@ -27,8 +28,9 @@ legend_java_library(
     ],
 )
 
-# ExactDecimal and the corrected TBigDecimal held to the JDK on the JVM (both are plain Java), value by value, and the
-# corrected TCollections wrappers held to the JDK's contract (lookups open no iterator; mutation refused) (the
+# ExactDecimal and the corrected TBigDecimal held to the JDK on the JVM (both are plain Java), value by value; the
+# corrected TCollections wrappers and TAbstractMap's key set held to the JDK's contract (lookups open no iterator or
+# entry set; mutation refused); TList.copyOf's immutable list answered as it is, every other copied (the
 # module's own differential is //wasm:conformance_test)
 junit_test(
     name = "tests",

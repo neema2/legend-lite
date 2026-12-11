@@ -11,10 +11,10 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.Test;
 
 /**
- * The corrected TList.copyOf, run on the JVM (it is plain Java): an immutable list is answered as it is, as the JDK's
- * List.copyOf answers its own, and every other collection is copied; a null is refused either way. TeaVM copied every
- * time, and lite's records copy every list they are handed, most of them already copies (the planner's profile,
- * docs/records/compile-all-benchmark-2026-12-11).
+ * The corrected TList.copyOf, run on the JVM (it is plain Java): an immutable list is answered as it is, and every
+ * other collection is copied; a null is refused either way. TeaVM copied every time, and lite's records copy every list
+ * they are handed, most of them already copies (the planner's profile on main,
+ * docs/records/name-index-speed-2026-12-11/results/wasm/profile-main.txt).
  */
 class TListTest {
 

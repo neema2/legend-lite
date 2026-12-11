@@ -92,8 +92,7 @@ public final class SignatureMangle {
     /** {@link #typeId} written into {@code id}, the simple name copied from the full one (no substring). */
     private static StringBuilder appendTypeId(StringBuilder id, TypeExpression t) {
         String q = rawName(t);
-        int cut = q.lastIndexOf("::");
-        return id.append(q, cut < 0 ? 0 : cut + 2, q.length());
+        return id.append(q, simpleStart(q), q.length());
     }
 
     /** A multiplicity's id ({@code 1}, {@code MANY}, {@code $0_1$}, a parameter's name) written into {@code id}. */
@@ -116,8 +115,13 @@ public final class SignatureMangle {
      * or relation type is its m3 metaclass. */
     private static String typeId(TypeExpression t) {
         String q = rawName(t);
+        return q.substring(simpleStart(q));
+    }
+
+    /** Where {@code q}'s simple name starts: after its last {@code ::}, else at 0 (the one cut both ids make). */
+    private static int simpleStart(String q) {
         int cut = q.lastIndexOf("::");
-        return cut < 0 ? q : q.substring(cut + 2);
+        return cut < 0 ? 0 : cut + 2;
     }
 
     /** The name {@link #typeId} cuts its simple name from. */
