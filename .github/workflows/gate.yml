@@ -3,7 +3,8 @@
 # tools/ci/shards.py; //tools/ci:shards_test holds every lane test in exactly one job), beside the product build, the
 # lanes whose job does more than `bazel test` (the warehouse), the numerics-sensitive lanes on Linux arm64, and the
 # shrink-only check. Test results are cached (.bazelrc: an unchanged test answers from the remote cache); everything
-# runs afresh every night (nightly.yml), on Linux x86 and arm64, macOS and Windows. Since 2026-12-10 the lanes hold the
+# runs afresh every night (nightly.yml): every lane on Linux x86, `//gates:lanes_every_platform` on arm64, macOS and
+# Windows (tools/ci/platform_suites.bzl). Since 2026-12-10 the lanes hold the
 # heavy correctness tests too (CI where Bazel judges, PR 5: the server databases, PCT's other lanes, the corpora;
 # docs/records/ci-bazel-judges-2026-12-10/PLAN.md section 6.8): a PR runs every test but //gates:heavy's (the by-hand
 # ones, the night's measurements and scale tests by the label run-heavy, the cloud databases by run-cloud, the known
@@ -65,13 +66,13 @@ jobs:
   # //tools/guards:workflows_test (actionlint, pinned in MODULE.bazel), which runs locally before a push too.
 
   # THE PLAN (no Bazel; tools/ci/pr_plan.py, tested by //tools/ci:night_test): what this run adds to Linux x86, as
-  # asked -- the whole of macOS, Windows and Linux ARM by the label `run-platforms` or a dispatch, the nightly's extra
-  # lanes (the measurements and the scale tests) by `run-heavy`, the cloud databases by `run-cloud` (never a fork's PR:
-  # it gets no secrets). PRs never read the
-  # night (the simple nightly, 2026-12-09: docs/records/ci-clean-sheet-2026-12-07/NIGHTLY-SIMPLE.md): the cache is the
-  # one link between them. And whether the run tests anything (the merge flow, 2026-12-10): not a change no test reads,
-  # nor a push to main of a commit the merge queue already tested green (it reads the change's files and the queue's
-  # runs, so it reads the pull request and the runs).
+  # asked -- macOS's and Windows' `//gates:lanes_every_platform` and four lanes on Linux ARM by the label
+  # `run-platforms` or a dispatch, the nightly's extra lanes (the measurements and the scale tests) by `run-heavy`, the
+  # cloud databases by `run-cloud` (never a fork's PR: it gets no secrets). PRs never read the night (the simple
+  # nightly, 2026-12-09: docs/records/ci-clean-sheet-2026-12-07/NIGHTLY-SIMPLE.md): the cache is the one link between
+  # them. And whether the run tests anything (the merge flow, 2026-12-10): not a change no test reads, nor a push to
+  # main of a commit the merge queue already tested green (it reads the change's files and the queue's runs, so it reads
+  # the pull request and the runs).
   plan:
     runs-on: ubuntu-24.04
     timeout-minutes: 5

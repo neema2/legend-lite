@@ -49,12 +49,12 @@ stranger can create (a fork's run, its title, its branch name, its files) can st
 ## How it works
 
 **PRs** run Linux x86 from the cache, the heavy correctness tests among them (since 2026-12-10), plus what a label asks
-for: `run-platforms` (the whole of macOS, Windows and Linux ARM), `run-heavy` (the nightly's extra lanes: the
-measurements and the scale tests), `run-cloud` (the cloud databases; never a fork's PR). Every test but those, the
-by-hand ones and the known reds is in a lane, which every PR runs (the lane guard and `//tools/ci:heavy_groups_test`);
-Bazel would still skip a lane test incompatible with Linux x86, as it skipped `//tools/guards:classpath_test` everywhere
-until it ran again (2026-12-11).
-**PRs never read the night**: the cache is the only link between the two (`tools/ci/pr_plan.py`).
+for: `run-platforms` (macOS's and Windows' `//gates:lanes_every_platform`, and four lanes on Linux ARM), `run-heavy`
+(the nightly's extra lanes: the measurements and the scale tests), `run-cloud` (the cloud databases; never a fork's PR).
+Every test but those, the by-hand ones and the known reds is in a lane, which every PR runs (the lane guard and
+`//tools/ci:heavy_groups_test`); Bazel would still skip a lane test incompatible with Linux x86, as it skipped
+`//tools/guards:classpath_test` everywhere until it ran again (2026-12-11). **PRs never read the night**: the cache is
+the only link between the two (`tools/ci/pr_plan.py`).
 
 Until this change a red night made every PR run that platform, from the user's ruling of 2026-12-07 ("Mac and Windows
 FAILS and blocks"). The approved design ends that; the heavy correctness tests run on every PR instead (since
@@ -203,5 +203,5 @@ settings refuse anonymous writes to the cache.
    `run-heavy` and `run-cloud` for the cache fill (the change to twice a day, which touches no test's inputs).
 2. Step 2, done (2026-12-10, the plan "CI where Bazel judges", PR 5): the heavy correctness tests (the servers', PCT's
    other databases', the corpora's) run on every PR, in six more shards, at about the same wall time on the PR's own
-   run (a run where they all run afresh is estimated, not measured: `docs/records/ci-bazel-judges-2026-12-10/PLAN.md`
-   section 6.8, "As built").
+   run (measured on a change to core, 2026-12-11: 10.6 minutes with them against 10.4 without, the same change on
+   both: `docs/records/ci-bazel-judges-2026-12-10/PLAN.md` section 6.8, "As built").

@@ -3,7 +3,7 @@
 **Status: approved by the user, 2026-12-10 ("Yes go"); being built in section 10's order. PR 1 is #188, PR 1b (Bazel
 9.3.3) #199, PR 2 #206 (section 6.4's "As built"), PR 3 #208 (section 6.6's "As built", and what was not built), PR 4
 #210 (section 6.7's "As built"), PR 5 #211 (section 6.8's "As built"; the user, 2026-12-10: "For 5, I think all heavy
-tests pass now?").**
+tests pass now?"), PR 6 (section 6.11; the user, 2026-12-11: "Let's do the PR to bring PR under 10 min").**
 
 The user, 2026-12-10:
 - "How do you know the verdict is only broken one way ... and can't be wrong the other way";
@@ -208,8 +208,10 @@ Two consequences:
   plain: the lane guard (every test in the repository is in a lane or in `//gates:heavy`) and
   `//tools/ci:heavy_groups_test` (every heavy test in exactly one group, the known-red suites among them, so a known red
   is in no gating group). A PR never adds a known red: the user does, by a direct push. The generic rule the user asked
-for, "a PR skips no test", is the end state: with PR 5 the lane guard tightens from "a lane or `heavy`" to "a lane" (but
-  the by-hand tests); the known-red suites stay, normally empty, for nightly-only tests. As built (PR 5): the query
+for, "a PR skips no test", was planned as the end state: with PR 5 the lane guard would tighten from "a lane or
+  `heavy`" to "a lane" (but the by-hand tests); the known-red suites stay, normally empty, for nightly-only tests.
+  **Ruled otherwise (the user, 2026-12-11, of the 51 tests PR 5 left outside the PR lanes: "51 tests yes"):** the guard
+  stays "a lane or `heavy`", and `heavy` keeps exactly what a PR does not run by default. As built (PR 5): the query
   stays `tests(//...) except tests(//gates:lanes) except tests(//gates:heavy)`, and `//gates:heavy` is exactly its
   groups (`heavy_groups_test`), which are now only what a PR does not run by default: the by-hand tests
   (`heavy_dispatch`), the night's measurements and scale tests (`nightly_reports`, `nightly_scale`: the label
@@ -555,9 +557,11 @@ group, the known-red suites were emptied (#201), and the trial 48655630268 ran t
   minutes for changes to CI (48662043092, 48669538664, 48665964628), 11.0 and 11.3 for a change to code (48658879949,
   48665226075). Its longest job was shard-02 (8.5 minutes), which ran `//spec:door_parity_corpus_h2` afresh (224 s);
   the 13 early shards holding the server and PCT tests answered from the cache, in 1.6 to 2.5 minutes each.
-- **Not measured:** a PR on which those tests run afresh (a change to core). By the night's times each such shard's
-  tests take at most 343 s counted by memory, about main's longest early shard (366 s the same way), so the
-  warehouse's job (about 11 minutes on a change to code) should still set the wall. And the heavy tests on macOS,
+- **Measured on a change to core** (2026-12-11, the audit of #211's S5): the same public method added to core's error
+  library on #211's branch (#222, gates run 48737832037: the 95 heavy tests afresh among 400 of 795, 10.6 minutes, 42
+  jobs at most at once) and on `main` alone (#221, run 48737828940: 10.4 minutes, 35 jobs), started together: the heavy
+  tests cost about 0.2 minutes; the warehouse's job still set the wall. PR 6 (6.11) takes it under ten minutes.
+- **Not measured:** the heavy tests on macOS,
   Windows and Linux arm64, which no run has made: no CI runs them there now; a trial that widens
   `//gates:lanes_every_platform` measures them first.
 
@@ -589,6 +593,124 @@ group, the known-red suites were emptied (#201), and the trial 48655630268 ran t
 - **Bazel 10 later:** the repository already analyses everything under Bazel 10's breaking flags (`--config=bazel10`),
   so that upgrade waits for a stable 10.
 
+### 6.11 PR CI under ten minutes on a change to core (PR 6)
+**Approved by the user, 2026-12-11**, asked whether they approved PR 6's changes to the design and the ruling (this
+section, the design page's two rewritten paragraphs and the merge-flow ruling's one sentence), with the first night as
+the first test of its nightly path: "Approved and merge please".
+
+The user, 2026-12-11: "Let's do the PR to bring PR under 10 min".
+
+- **Measured first** (four runs of a change to core, the same hour, read from GitHub's jobs and logs): on `main` alone
+  48734936217 and 48737828940 (10.2 and 10.4 minutes from the first job's start to the last one's end), on #211
+  48734590961 and 48737832037 (10.6 and 10.6 minutes, 47 jobs, a peak of 42 at once). The investigation before them
+  (core-change runs: a median of 603 s on Bazel 9.2.0, 658.5 s on 9.3.3) ruled out queueing, set-up, cache misses,
+  retries and BuildBuddy errors. On #211 the end was:
+  - **the warehouse job** (it ended 10.5 minutes into both runs): it waited for the build stage until 310 to 347 s, then
+    its images step took 74 and 56 s, downloading every output of the lane's tests with every action a cache hit, the
+    images built by the stage, and its tests 238 and 218 s, about 560 s of test time on a runner that runs four at once;
+  - **the early shard-02** (ended at 9.9 and 10.2 minutes): `//spec:door_parity_corpus_h2` (354 and 349 s afresh) after
+    its shard's 233 targets analysed for 126 and 122 s, the C pool's one-second tests having piled onto its shard;
+  - **the guardrails' shard** (9.6 and 9.3 minutes): two shards of 251 and 202 s after the stage;
+  - **the early JVM shards** holding the server databases' and PCT's tests (up to 9.6 minutes), packed from the night's
+    times, which a change to core exceeds: up to 1,299 s of test time a shard.
+- **What changes:**
+  1. **The guardrails in four shards: measured, and dropped.** `//compatibility/test-runner:guardrails`'s 329 methods'
+     times in 48737832037 (414 s, the longest 92 s), dealt as `tools/junit/JUnitMain.java` deals them, gave four shards
+     of at most 166 s (the same calculation gives the two measured shards, 232 and 182 s, exactly). Run so, four JVMs on
+     the runner's four cores, every method took about twice as long (the 92 s one 134 s; 680 s of methods for 414): its
+     slowest shard took 230.6 s on a change to core (48744527459) and 260.7 s on this PR's own run (48744472528),
+     against 198.0, 202.8, 201.5 and 251.1 s at two shards in the four timed runs. So it keeps two.
+  2. **The warehouse lane in two jobs** (`tools/ci/shards.py`'s `WHOLE_LANE_PARTS`): `warehouse` (Python's tests and the
+     warehouse's own, with the images step where it runs, the `bazel run` check and the wheel) and `warehouse_datacube`
+     (the lane's eight DataCube tests, 214 s of test time). The lane's own two jobs, not its tests packed into the late
+     shards (the user reverted that on 2026-12-08): about 60 s off its tests, one job more.
+  3. **No images step where the job waited for this run's build stage** (a PR's, the merge queue's and `main`'s Linux
+     jobs): the stage's `image_compiler`, `image_engine` and `image_server` built and uploaded the three images, and the
+     test step, with `--remote_download_minimal` as every shard's, downloads what a test it runs reads. The wheel the
+     job keeps is built alone after the tests and the launch check (from the cache), each in a step of its own since
+     the audit (As built, below). The night, the lanes mode and every other platform keep the step: 56 to 74 s off the
+     warehouse's job.
+  4. **The two WebAssembly pages of `//:wasm`** (`//sdlc-server:page`, `//wasm:engine_planner`) **out of
+     `generators_corpus_h2`**: listed there (`tools/ci/stage.bzl`, `builds.json`), they made the 56 lane tests that
+     read them (a `bazel query` of `rdeps` at 28769ae7d4: 52 in jobs with the C toolchain, DataCube's, the browser
+     harnesses, the guardrails, the warehouse's; and 4 without it, `//depot-client:wasm_test`,
+     `//pure-protocol:twins_test`, `//sdlc-client:wasm_test` and `//wasm:round_trip_test`) wait for that job, which
+     ended 38, 56, 79 and -5 s after the product job in the four runs, and 154 s into 48744527459 without them. They are
+     the product job's pieces now, which builds them in `//:wasm` with the C toolchain; `generators_corpus_h2` still
+     builds them without it, as its `cache_only` (new in `builds.json`; `gates-run.yml`'s mode builds builds it with the
+     group's targets): the outputs of the two configurations are not shared, and with the product job's build alone
+     (48744527459) the no-C late shard built `//wasm:engine_planner` itself for 135 s, its step 179 s for 57 to 65 s
+     before. The four no-C tests find them built only because the map packs them into the one no-C late shard
+     (shard-32), which waits for `generators_corpus_h2` for its other tests' pieces: nothing holds them to a shard that
+     waits for it, and a repack that put one in another no-C shard would have that shard build the pages itself, slower
+     but with the same answer. (A new job of their own was tried first, and dropped: the other platforms' maps and the
+     night's, which this PR leaves to #211, would have to wait for it.)
+  5. **The PR map repacked from the four runs' times** (`tools/ci/run_times.py` over them: each test's longest), at 22
+     early shards and 9 late (10 with the JVM pool's), for 18 and 8 (9): `builds.json`'s `ready_s` from the same runs
+     (each job's latest end), and the early C pool given 6 of the 22 (`--count-c`, kept in the map as the counts are: by
+     load it got 5, whose level reached `//spec:door_parity_corpus_duckdb`'s 293 s, and that shard took 239 targets), so
+     each door-parity test has a shard of its own and the 16 JVM shards at most about 1,030 s of test time each (by the
+     four runs' times, 8 of them 1,032 to 1,033 s and the rest 298 to 915 s: the packer levels their load, in which a
+     test's time counts once for each core it holds and each shard it is split into), where #211's held up to 1,299 s
+     on a change to core. 35 jobs of tests (product_checks among them) for 29: a peak of about 48 jobs at once for 42.
+- **Not changed:** the stage's poll of 30 s (it measured 31 to 34 s from a job's end to the wait's go): every late job
+  reads the run's jobs once a poll with the run's token, which GitHub limits to 1,000 requests an hour a repository, and
+  the twelve late jobs of a run, polling twice as often, would spend about twice the 70 to 80 requests a run they spend
+  now, with several PRs an hour. Bazel's version and flags. And `//compatibility/test-runner:guardrails` still waits for the
+  native images, through `//core:shipped_edge_reach`, a `genquery` whose scope names them: a genquery reads the targets'
+  graph, not their files, so it may need none of the stage, but `//tools/ci:shards_test` holds a test to every job a
+  query of the graph says it reads, and changing that is a change to the guard (a follow-up, measured first).
+
+**As built (PR 6, #223, 2026-12-11).** Measured as the four runs were: a throwaway PR, a public static method added to
+`LegendCompileException` (returning a value no earlier run used, so no cached result is shared). The user, 2026-12-11:
+"Yes pr6 as built with another timing run". That run is a pair started together, as the user asked: #226, #211 alone at
+a1d3601c6b (the commit `main` merged), and #227, this PR at 2eddb03189, the same method added on each, their gates runs
+created two seconds apart (09:02:22 and 09:02:24). The first same-time pair before it was `main` and #211 (#221 and
+#222, created 07:37:16 and 07:37:17); this PR's first two timings, #224 and #225, ran with no pair, #225 an hour after
+#222 (08:41:12), not with it, so the last two columns compare runs an hour apart.
+
+| | 48750293843 (#226: #211) | 48750298138 (#227: this PR) | 48737832037 (#222: #211) | 48747059678 (#225: this PR, at cc28ecc81b) |
+|---|---|---|---|---|
+| created | 09:02:22 | 09:02:24 | 07:37:17 | 08:41:12 |
+| first job's start to last job's end | 9.7 minutes (580 s) | **8.85 minutes (531 s)** | 10.6 minutes (636 s) | **8.75 minutes (525 s)** |
+| jobs; the most at once | 47; 41 | 53; 47 | 47; 42 | 53; 48 |
+| test targets run afresh, of 795 | 339 | 396 | 400 | 399 |
+| the product job ended (seconds into the run) | 304 | 273 | 272 | 297 |
+| the five that ended last (minutes into the run) | `warehouse` 9.6; shard-02 (door parity on H2, checks, DataCube) 9.2; shard-26 (DataCube) 8.9; shard-19 (`//datacube:verify_features_test`) 8.9; shard-18 (servers, PCT) 8.6 | shard-15 (servers, PCT) 8.8; shard-25 (checks, DataCube) 8.4; `warehouse` 8.3; shard-23 (`//datacube:verify_features_test`) 8.3; shard-26 (`//datacube:verify_flow_test`) 8.2 | `warehouse` 10.5; shard-02 (door parity on H2, checks, DataCube) 9.9; shard-20 (the guardrails) 9.6; shard-26 (DataCube) 9.3; shard-12 (servers, PCT) 9.2 | shard-23 (`//datacube:verify_features_test`) 8.7; shard-24 (the guardrails) 8.6; `warehouse` 8.5; shard-29 (DataCube) 8.4; shard-26 (`//datacube:verify_flow_test`) 8.4 |
+| the last early shard; the last late job | 9.2; 9.6 | 8.8; 8.4 | 9.9; 10.5 | 8.4; 8.7 |
+| door parity on H2; on DuckDB | 9.2 (shard-02); 5.4 (shard-03) | 4.4 (shard-01, alone); 6.4 (shard-18, alone) | 9.9 (shard-02); 8.4 (shard-03) | 5.6 (shard-01, alone); 5.5 (shard-18, alone) |
+| `warehouse`; `warehouse_datacube` | 9.6 (its images 44 s, its tests 212 s) | 8.3 (tests 195 s); 6.8 (tests 122 s) | 10.5 (its images 74 s, its tests 238 s) | 8.5 (tests 196 s); 7.2 (tests 121 s) |
+
+- **The pair** (#226, #227): 9.7 minutes for #211, 8.85 for this PR, both green. Two differences between them lean
+  opposite ways: #211's build stage ended about 30 s later (its product job at 304 s, against 273), which every late
+  job waited for, and #211 ran 57 fewer tests afresh (339 against 396; the rest answered from the cache). The early
+  shards wait for no stage: there #211's ended at 9.2 minutes (shard-02, door parity on H2 behind 233 targets), this
+  PR's at 8.8 (shard-15, servers and PCT).
+- **#211's branch, timed twice** with the same kind of change (#222 on 0c96504b35, created 07:37:17; #226 on
+  a1d3601c6b, 09:02:22), took 10.6 and 9.7 minutes, and `main`'s run started with #222 (#221, 48737828940) 10.4: runs
+  an hour or more apart differ by most of a minute, so a comparison is made of runs started together. This PR's two
+  timings (#225 and #227) took 8.75 and 8.85 minutes.
+- **The stage ended later in 48747059678** (the product job at 297 s, against 239 to 273 in the four runs), so every
+  late job waited longer for it.
+- **The first timing** (48744527459, the throwaway #224 on 8b8c80292d: 9.0 minutes, 47 at once) ran the guardrails in
+  four shards and the two pages from the product job alone, and showed both items above: the guardrails' slowest shard
+  230.6 s (its job ended last, 8.9 minutes), and the no-C late shard building `//wasm:engine_planner` itself (8.8
+  minutes; 6.9 in 48747059678, its step 68 s). 57acc6be26 kept the guardrails at two shards and had
+  generators_corpus_h2 build the pages again, as its cache_only.
+- **The throwaway PRs and their branches**, every one closed unmerged, the branches left, since no session here can
+  delete a branch: #219 (`claude/ci-timing-core-change-1796971586`) and #220 (`claude/ci-timing-main-1796973356`), the
+  first two reference runs (#211's 48734590961 and `main`'s 48734936217, created 07:13:43 and 07:16:12); #221
+  (`claude/ci-timing-api-main-1796974615`) and #222 (`claude/ci-timing-api-pr211-1796974615`); #224
+  (`claude/ci-timing-pr6-1796977455`) and #225 (`claude/ci-timing-pr6b-1796978465`); #226
+  (`claude/ci-timing3-pr211-1796979720`) and #227 (`claude/ci-timing3-pr6-1796979720`).
+- **This PR's own runs** (no change to core): 48744472528 green, 7.0 minutes (the guardrails in four shards, run
+  afresh, 6.9); 48747027790 green, 4.8 minutes.
+- **After the audit (2026-12-11, its S1):** the warehouse job's launch check and wheel build, until then inside its
+  test step after the tests, are steps of their own named `bazel ...` (`gates-run.yml`), in the same order: where no
+  images step runs they download what it did (the server's image, the 78 MB wheel), and inside the test step an exit
+  of Bazel's own from them after green tests was judged by the tests' `results.json` alone and never rerun; a step of
+  its own is judged by the exit it records, as the images step is (`//tools/ci:night_test`).
+
 ## 7. What stays, and why
 
 | Piece | Why it stays |
@@ -612,6 +734,7 @@ group, the known-red suites were emptied (#201), and the trial 48655630268 ran t
 | | `bazel-retry.sh` gone from every step; each failed build's exit recorded (`bazel_exit`) and uploaded as `exit=` | 2 |
 | | the head start by `bazel build --nobuild`; the `linux-only-tests` input and `nothing_here` removed; the warehouse's `bazel run` check kept, a stated exception (6.6) | 3 |
 | | the diagnostics, and the download cache once measured, removed | 4 |
+| | a whole lane's parts as jobs of their own; a build group's `cache_only` built with it; no images step where the warehouse job waited for the stage; its launch check and wheel each a step of its own named `bazel ...`, judged by the exit it records (6.11) | 6 |
 | `.github/workflows/nightly.yml` | the two report-only known-red jobs; the report reads `results.json` | 1 |
 | `.github/workflows/gate.yml` | labelled heavy and cloud jobs judged as every job; the `linux_only_tests` input removed | 1, 3 |
 | `.github/workflows/auto-rerun.yml` | reads the `results.json` and `exit=` artifacts (its token's `actions: write` already reads them) | 2 |
@@ -626,6 +749,7 @@ group, the known-red suites were emptied (#201), and the trial 48655630268 ran t
 | the night's map (`tools/ci/shards-linux-nightly.json`) | repacked without the known reds | 1 |
 | `tools/ci/shards.py`, `tools/ci/repack.sh`, the maps | each test only in its compatible platforms' maps (not built: found unneeded, 6.6) | 3 |
 | | the heavy correctness groups into the PR map; each platform's map holds exactly its platform suite's tests (`tools/ci/platform_suites.bzl`: Linux x86-64 `//gates:lanes`, the others `//gates:lanes_every_platform`); the night's extra map the measurements and scale tests alone | 5 |
+| | a whole lane's parts (`WHOLE_LANE_PARTS`: the warehouse's DataCube tests, `warehouse_datacube`); the early C pool's share named (`--count-c`); the PR map repacked from four core-change runs; `builds.json` and `stage.bzl`: the two pages the product job's, built again without the C toolchain as `generators_corpus_h2`'s `cache_only`, `ready_s` from those runs | 6 |
 | `tools/ci/lane-flags.sh` | `bazel_exit`: a failed Bazel command's exit, written for the rerun rule | 2 |
 | | the platform branch gone | 3 |
 | `pct/BUILD.bazel` | the arm64 constraint on the stdDev test (transition; out the same day, #186 having fixed it) | 1 |
@@ -670,7 +794,8 @@ group, the known-red suites were emptied (#201), and the trial 48655630268 ran t
 | 2. Infrastructure | the flags of 5a; `rerun.py` from facts; `bazel-retry.sh` deleted | PR 1 (`results.json`), 1b |
 | 3. Where tests run | constraints in place of `ci-linux-only`; channel B on every platform; maps per platform (found unneeded, 6.6); the head start without a grep; the warehouse check as a test, its `bazel run` kept (6.6) | PR 1 |
 | 4. Measured deletions | the download cache, the diagnostics | the measurement |
-| 5. Heavy on every PR | the heavy correctness groups into the PR map, one test at a time as each is fixed; then the lane guard's generic rule, a PR skips no test (every test in a lane, but the by-hand ones). As built: all at once, every heavy test green (6.8, "As built"); the lane guard is unchanged (every test in a lane or in `heavy`'s nightly-only groups, 6.2's "As built"), its tightening put to the user (the audit of #211, M2) | the heavy failures' fixes |
+| 5. Heavy on every PR | the heavy correctness groups into the PR map, one test at a time as each is fixed; then the lane guard's generic rule, a PR skips no test (every test in a lane, but the by-hand ones). As built: all at once, every heavy test green (6.8, "As built"); the lane guard is unchanged (every test in a lane or in `heavy`'s nightly-only groups, 6.2's "As built"), not tightened, on the user's ruling (2026-12-11: "51 tests yes", the audit of #211's M2) | the heavy failures' fixes |
+| 6. Under ten minutes | the warehouse lane in two jobs, with no images step where the stage built them; the WebAssembly pages read from the product job; the PR map repacked from a change to core's times; the guardrails in four shards, measured and dropped (6.11) | PR 5 |
 | Then | the runner measurements (6.9), each with the user's decision | PRs 1 to 4 |
 
 **Each PR:** built, audited, its CI green, merged on the user's word. PRs 2 and 3 can be built side by side once PR 1 is
