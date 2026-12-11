@@ -61,7 +61,7 @@ A second case beside `stagedShared`, on the query path alone (`PlanMaker`'s read
      operation level is staged whole, never pruned (its columns decide its rows).
    - **A part still past the bound** (one level alone, or no cut point left) is sent as it is, as today: the bound is a
      cost, never a meaning, and a planner test names the case.
-4. **Two new Snowflake spellings, their scope:**
+4. **One new Snowflake spelling, its scope, and no drop:**
    - `tempTableAs`, for a session's own table outside a program (`CreateTempTableAs.staged` false):
      `CREATE OR REPLACE TEMPORARY TABLE "__stage<n>__level<m>" AS <query>`. A program's staged rows (`staged` true:
      `stagedGridLet`'s raw grid, `stagedLet`'s rows) stay refused by name: Snowflake's DDL commits an open transaction
@@ -69,10 +69,11 @@ A second case beside `stagedShared`, on the query path alone (`PlanMaker`'s read
      .everyOtherDialectRefusesIt` changes: Snowflake leaves its list, and a new case holds both halves.
    - **No drops written:** `CREATE OR REPLACE` replaces a table a failed or earlier run left in the session, and the
      session's temporary tables end with it (a fresh session with the plan's use, `SessionSource.Fresh`; a session the
-     caller holds when the caller closes it). The PR's first step measures that `CREATE OR REPLACE TEMPORARY TABLE`
-     never replaces a permanent table of the name (one scratch schema, under a cent). If it does, each part gets the
-     safe drop before it (a Snowflake Scripting block dropping a LOCAL TEMPORARY table alone, 1-2 s,
-     `Snowflake.deliver`'s note); the plain drop (`Drop table if exists`) is never written on Snowflake.
+     caller holds when the caller closes it). Measured on the account (2026-12-11, a scratch schema, the column-list
+     form, which needs no warehouse): over a user's permanent table of the same name, `CREATE OR REPLACE TEMPORARY
+     TABLE` made a temporary table that hid it in its own session only. Another session still read the permanent table
+     after a second `OR REPLACE` and after the first session closed, so the permanent table was never replaced. No
+     drop is needed before or after a part, and the plain drop (`Drop table if exists`) is never written on Snowflake.
 
 **Why not the alternatives.** Staging only the WITH relations (the existing facts set true): the Sharpe 365 s to
 183 s, one relation still 83 s; macd C's one relation is a scan, so it gains nothing. A `LATERAL FLATTEN` fence keeps
@@ -109,8 +110,9 @@ values a later filter does not read; it keeps today's answers and gives up an un
   | spec-13 | 267.0 s | 9.7 s | 14 | 10.1 s | 28.4 s | 522 rows, identical |
   | volatility B | 20.4 s | 1.7 s | 3 | 1.1 s | 4.6 s | 1,241 rows, identical |
 
-  With the safe drop instead, each part costs 1-2 s more: macd C 21-29 s, the Sharpe 78-108 s, spec-13 42-56 s. A cut
-  by the bound makes fewer parts than every third level, and one first part where the prototype made one a relation.
+  The prototype wrote the design's spelling, `CREATE OR REPLACE TEMPORARY TABLE` with no drops, so its walls are the
+  estimate's. A cut by the bound makes fewer parts than every third level, and one first part where the prototype
+  made one a relation.
 - To land: every #TS answer on Snowflake as before (`ts_island_snowflake_test`, `ts_replay_snowflake_test`,
   `ts_documents_snowflake_test`, with per-test times from #232's results.json v3); the PCT's Snowflake lanes unmoved;
   DuckDB's, Postgres's and ClickHouse's SQL byte-identical; the lean-SQL baseline unmoved; planner tests of the
@@ -121,5 +123,4 @@ Tier 2, xhigh (`core/`: the planner and a dialect). One PR: the fact, the measur
 spellings; `run-cloud` on its final commit for the Snowflake lanes, `run-heavy` once; the changed `TempTableAsTest`
 expectation and any moved answer brought to the user before it lands. The signed-off head of this design is audited
 again. Expected: the slowest #TS statements on Snowflake (macd C 345 s, the Sharpe 336 s, spec-13 234 s, macd B 157 s)
-to under 50 s of wall each without drops, up to about 110 s with the safe drop; the job's floor becomes a shard's
-serial sum.
+to under 50 s of wall each, no drops written; the job's floor becomes a shard's serial sum.
