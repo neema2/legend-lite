@@ -37,6 +37,9 @@ abstract class CloudBackend implements TestBackend {
     /** The variable naming the properties file. */
     static final String PROPERTIES = "LEGENDLITE_PCT_CLOUD_PROPERTIES";
 
+    /** THROWAWAY (a timing run of #232, never to be merged): a new value, so every cloud test runs afresh. */
+    static final String TIMING_RUN = "cloud-jobs-timing-2026-12-11";
+
     private static Properties properties;
     /** Each cloud's one session and its one failed login, by its name (the audit of the branch, 2026-10-16: one field
      *  for every cloud was safe while a JVM ran one lane, not behind a registry of every backend). */
