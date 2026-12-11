@@ -939,13 +939,15 @@ to 31):
 - **An automatic rerun of a failed `linux-build`** now reruns a `run-cloud` PR's cloud jobs too, which need it; their
   tests answer from the cache then. Not observed.
 
-**As built: the #TS split (#239, 2026-12-11).** Items 5 and 7 of the ranking above, built by count:
+**As built: the #TS split (#239, 2026-12-11).** Item 5 of the ranking above, built by count; item 7 measured, then
+dropped:
 - **The island:**
   - `everyFunctionOfTheCatalogPlansAndRuns` is eight test methods. Each plans and runs every eighth of the catalog's
     106 calls and holds them as before (`TsIslandTest.CATALOG_PARTS`).
   - The island runs in nine shards, not six.
-  - On a server database, each test method's queries share one workspace, opened and seeded at its first query and
-    dropped after it (`TsIslandTest.WORKSPACES`; item 7, below).
+  - Each query keeps its own workspace on a server database, as before. One workspace per test method (item 7) was
+    built and measured below, then reverted: the #TS jobs' length is set by the replay's either way, and item 7 stays
+    the user's to decide.
 - **The documents' examples:** four test methods, each every fourth example of the file. The Snowflake target shards
   them four ways; the Postgres and ClickHouse lanes run the four in one JVM.
 - **The replay:** eight parts, not four.
@@ -965,7 +967,8 @@ to 31):
   The replay's parts take every eighth statement.
 
 **Measured:** gates run 48864998375 on 1ee5e650ca, `run-cloud`, green. Every cloud test ran afresh, since main's #234
-had changed their inputs.
+had changed their inputs. **That run included the shared workspace (item 7); the final commit reverts it to the
+per-query workspace the island had before**, so the island's numbers below are item 7's, not the final commit's.
 - **The run:** 15.6 minutes from creation to its last job's end (22.0 in 48802902006).
 - **Jobs at once:** the peak was 47, 16 s in, before the cloud. The fifteen cloud jobs started at 91 s, and 30 jobs
   were running at 120 s.
@@ -977,12 +980,15 @@ had changed their inputs.
     68.6 s.
   - The catalog's eight parts take about 550 to 670 s together, against 948.7 s as one method: about 5 to 6 s a query
     where each had its own workspace's 9.
+  - **Without the shared workspace, as the final commit has it (an estimate, unproven):** each query costs about 3 to
+    3.5 s more (Snowflake's query history: a median 3.0 s of a workspace's own statements), so the slowest shard about
+    650 to 670 s and the island's job about 700 to 720 s, below the replay's 836 s.
 - **The documents' job: 426 s.** Its shards took 375, 233, 225 and 211 s, against 855.3 s as one method of `large`'s
   900. Section 11's item 8 is closed by it.
-- **The replay's job: 836 s, now the #TS jobs' slowest** (921 s with the documents before).
+- **The replay's job: 836 s, now the #TS jobs' slowest and their bottleneck** (921 s with the documents before).
   - Its parts: 316, 172, 144, 239, 231, 191, 432 and 776 s.
   - The eighth part (every eighth statement from the eighth) took 776 s, more than the four parts' slowest, 714 s,
-    which it is half of: the slow statements fall in it together.
+    which it is half of: dealt round robin by count, the slow statements land in it together.
   - Dealing them by measured time needs each statement's time, which the test prints to its log and CI keeps for no
     cloud test. Their compile is the product side's (TS_DECISIONS 18b).
 - **Every answer as before:** every test passed.
