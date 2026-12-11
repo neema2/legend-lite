@@ -135,12 +135,33 @@ class EmaTest {
     @Test
     void aListOrAParameterAlphaIsRefusedByName() {
         ModelException list = assertThrows(ModelException.class, () -> run("|[1.0, 2.0, 3.0]->ema(0.5)"));
-        assertTrue(list.getMessage().contains("over a list it has no spelling yet"), list.getMessage());
+        assertTrue(list.getMessage().contains("outside a window (a list, a single value) it has no spelling yet"),
+                list.getMessage());
         ModelException parameter = assertThrows(ModelException.class, () -> com.legend.Compiler.query(
                 com.legend.Compiler.compileModel(MODEL), "{a:Float[1]|#>{local::DB.t}#->extend(over(~sym,"
                         + " ~seq->ascending(), rows(unbounded(), 0)), ~[e:{p,w,r|$r.px}:y|$y->ema($a)])}")
                 .plan("local::RT"));
-        assertTrue(parameter.getMessage().contains("ema's alpha is a Float literal"), parameter.getMessage());
+        assertTrue(parameter.getMessage().contains("ema's alpha is a constant Float"), parameter.getMessage());
+    }
+
+    /** A constant alpha need not be written as one literal: ema(2.0 / (n + 1)), the usual EMA of a span of n, reads
+     *  no row (PR #244's re-audit, S1: refused for a while as if a parameter gave it). */
+    @Test
+    void aComputedConstantAlphaFolds() throws Exception {
+        assertEquals(List.of("1|10.0", "2|11.0", "3|11.0", "4|9.5"),
+                run("|#>{local::DB.t}#->filter(r|$r.sym == 'A')->extend(over(~sym, ~seq->ascending(),"
+                        + " rows(unbounded(), 0)), ~[e:{p,w,r|$r.px}:y|$y->ema(1.0 / 2.0)])->select(~[seq, e])"
+                        + "->sort([~seq->ascending()])"));
+    }
+
+    /** The window's order is the fold's: distinct() before ema would fold values that have none, and was dropped
+     *  silently (PR #244's re-audit, M2: 10, 20, 10, 2 answered the plain fold's 12.5 and 7.25). Refused by name. */
+    @Test
+    void aDistinctEmaIsRefusedByName() {
+        ModelException distinct = assertThrows(ModelException.class, () -> run("|#>{local::DB.t}#->extend(over(~sym,"
+                + " ~seq->ascending(), rows(unbounded(), 0)), ~[e:{p,w,r|$r.px}:y|$y->distinct()->ema(0.5)])"));
+        assertTrue(distinct.getMessage().contains("distinct() or a sort before it has no meaning there"),
+                distinct.getMessage());
     }
 
     /** A user's own function named {@code ema} keeps its meaning wherever the user's code sees it: its own package, an

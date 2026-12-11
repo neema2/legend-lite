@@ -979,12 +979,11 @@ public class DuckDb extends AnsiSqlRenderer {
      *  frame holds. Every other window call as the base writes it.
      *
      *  <p>Its cost is the frame's: a running frame (from the partition's start) folds each row's whole history, so a
-     *  partition of n rows costs about n^2 / 2 steps and as many values held -- measured 2026-12-11, DuckDB 1.4.4 on
-     *  four cores: 25,000 prints over 100 names (the largest 3,939) 0.23 s; one name's 4,000 prints 0.23 s, 10,000
-     *  1.1 s, 20,000 5.3 s, 100,000 out of memory. A bounded frame ({@code rows(-421, 0)}: the last 422 values) costs
-     *  its length a row (one name's 100,000 prints 0.85 s), and means what it says. (Until 2026-12-11 a running frame
-     *  of values never null read only its last rows, weighing a double's precision; PR #244's audit showed an early
-     *  NaN, infinity or huge value forgotten so, and the user ruled the exact fold: register: ema-moving-average.) */
+     *  partition of n rows costs about n^2 / 2 steps and as many values held -- measured 2026-12-11, DuckDB 1.5.6 (the
+     *  pin): 25,000 prints over 100 names (the largest 3,944) 0.21 s; one name's 4,000 prints 0.25 s, 10,000 1.1 s,
+     *  20,000 5.1 s, 40,000 DuckDB's own "Out of Memory Error" under a 3 GB limit. A bounded frame
+     *  ({@code rows(-421, 0)}: the last 422 values) costs its length a row (one name's 100,000 prints 0.72 s), and
+     *  means what it says (register: ema-moving-average). */
     @Override
     protected SqlWriter windowCall(SqlWriter writer, SqlExpr.WindowCall w) {
         if (!(w.fn() instanceof com.legend.sql.SqlAgg.Reducer r) || r.fn() != com.legend.sql.SqlAgg.Fn.EMA) {
