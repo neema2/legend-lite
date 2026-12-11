@@ -140,4 +140,9 @@ public abstract class LegendCompileException extends RuntimeException implements
     public @com.legend.base.Nullable String position() {
         return position;
     }
+
+    /** THROWAWAY: a change to core for a timing run. */
+    public static int timingProbe() {
+        return 12;
+    }
 }
