@@ -48,7 +48,12 @@ JOIN crosses a to-many property (a path read through an `EXISTS` or an aggregate
 
 - **The one `ORDER BY`** comes from `Sorts.sortBy`: a `sortBy` over a relation sorted by named or plain columns keeps
   that order behind its own key, as Pure's stable sort does (`sort` over a sorted relation already did). It changes
-  only such a stacked sort; none of the pinned lean-SQL queries has one.
+  only such a stacked sort. One pinned corpus query has one: legend-engine's `testSortByLambdaMultiple`,
+  `Person.all()->sortBy(p|$p.lastName)->sortBy(p|$p.firstName)`, now `ORDER BY firstName, lastName` (two Johns in
+  their last names' order, as Pure answers; legend-engine writes `ORDER BY firstName` and leaves the tie to the
+  database; the test reads first names only, and its answer does not move): the corpus's `query::sort` family, DuckDB
+  2,986 -> 3,010 characters, H2 2,729 -> 2,755, within the 2026-11-28 ruling ("up to 1000 chars if it's the right
+  fix").
 
 - **The key** is lite's identity of the class, the one `ClassSources` already gives every class source: the mapping's
   `~primaryKey` first, else its main table's PRIMARY KEY (legend-engine's `resolvePrimaryKey` order); under a
