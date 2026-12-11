@@ -1,23 +1,25 @@
 # THE LANES (the build rebuild's first landing, docs/build-inventory/program/PHASE_8.md §8; before it, Bazel workplan
-# P0-14 and P5-01): every CI lane is a suite here, run as `bazel test //gates:<lane>` on every platform
-# (.github/workflows/gates-run.yml), and the same suites are what a session runs before it pushes to main
-# (`bazel test //gates:local`). A lane's members are listed here and nowhere else. `lanes` is every lane; CI's product
-# job holds that every test in the repository is in some lane or in `heavy` (`bazel query 'tests(//...) except
-# tests(//gates:lanes) except tests(//gates:heavy)'` is empty: a query's //... includes manual targets). `heavy` holds
-# what a PR does not run by default (51 tests by `bazel query`, 2026-12-11): the tests run by hand, the night's
-# measurements and scale tests (the label run-heavy), the cloud databases (run-cloud) and the nightly's known reds, each
-# in one of its groups below (//tools/ci:heavy_groups_test). Every other test is in a lane, which every PR runs on Linux
-# x86-64, the heavy correctness tests too (CI where Bazel judges, PR 5, 2026-12-10; the user: "Don't we just want some
-# very generic rule that PR doesn't have skipped tests?"). Bazel still skips a lane test that is incompatible with Linux
-# x86-64: today //tools/guards:classpath_test, incompatible through a dependency, which runs nowhere
+# P0-14 and P5-01): every CI lane is a suite here, run as `bazel test //gates:<lane>` (.github/workflows/gates-run.yml),
+# and the same suites are what a session runs before it pushes to main (`bazel test //gates:local`). A lane's members
+# are listed here and nowhere else. `lanes` is every lane, which Linux x86-64 runs, a PR's CI and its night; macOS,
+# Windows and Linux arm64 run `lanes_every_platform`, every lane but `servers`, `pct_more`, `corpora` and `browser` (CI
+# where Bazel judges, PR 5, 2026-12-11: what each CI platform runs is a suite of lanes, below;
+# tools/ci/platform_suites.bzl maps each platform to its suite). CI's product job holds that every test in the
+# repository is in some lane or in `heavy` (`bazel query 'tests(//...) except tests(//gates:lanes) except
+# tests(//gates:heavy)'` is empty: a query's //... includes manual targets). `heavy` holds what a PR does not run by
+# default (51 tests by `bazel query`, 2026-12-11): the tests run by hand, the night's measurements and scale tests (the
+# label run-heavy), the cloud databases (run-cloud) and the nightly's known reds, each in one of its groups below
+# (//tools/ci:heavy_groups_test). Every other test is in a lane, which every PR runs on Linux x86-64, the heavy
+# correctness tests too (CI where Bazel judges, PR 5, 2026-12-10; the user: "Don't we just want some very generic rule
+# that PR doesn't have skipped tests?"). Bazel still skips a lane test that is incompatible with Linux x86-64: today
+# //tools/guards:classpath_test, incompatible through a dependency, which runs nowhere
 # (docs/records/ci-bazel-judges-2026-12-10/PLAN.md section 6.6; a follow-up; the independent audit of #211, M3,
-# 2026-12-11). A test that cannot run on a platform, or runs on one alone, says so itself (target_compatible_with), and
-# Bazel skips it elsewhere, in a suite or named in a shard: the browser harnesses and the workflows' guard run on Linux
-# x86-64 alone (//tools/platforms:defs.bzl's LINUX_X86_64_ONLY; CI where Bazel judges, PR 3, 2026-12-10, replacing CI's
-# tag `ci-linux-only`), and so do the heavy correctness lanes' tests below (servers, pct_more, corpora: 95 tests, 40 of
-# them by their database's builds), for now (2026-12-11, the user's ruling on #211: "Yes keep heavy to Linux for
-# now"; tools/platforms/defs.bzl says why). A landing is AGENTS.md's "Landing a change" (the merge flow,
-# docs/decisions/merge-flow-2026-12-10.md).
+# 2026-12-11). A test that cannot run on a platform says so itself (target_compatible_with: a fact, never where CI
+# chooses to run it), and Bazel skips it there, in a suite or named in a shard, on a desk as in CI: the embedded
+# MariaDB, MySQL, ClickHouse and MongoDB on Linux x86-64 alone (their builds), Trino's PCT on Linux and macOS alone
+# (LINUX_AND_MACOS, 2026-12-11: Trino starts on no other OS), the Python lock's re-resolution on Linux alone
+# (LINUX_ONLY, 2026-12-11: its check compares the lock's text, written on Linux), the browser harnesses where the pinned
+# Chromium is. A landing is AGENTS.md's "Landing a change" (the merge flow, docs/decisions/merge-flow-2026-12-10.md).
 load("//tools/guards:defs.bzl", "guards_package")
 
 # the gate's own list, read by core's TaggedClassesHaveATargetTest: every census and guardrail class runs in a target
@@ -148,8 +150,9 @@ test_suite(
 # the checks: every committed generated file's diff test, the model projects (each compiled alone with its declared
 # closure, the graph, the contract: P3-23), the dependency guards, the source guards, the pins and lock files, the
 # corpus ratchets (P2-04), PCT's discipline guard (seconds, and it turned main red once when only CI ran it,
-# 2026-10-05; it is also inside //pct:pct_duckdb's own suite, so the pct_duckdb lane runs it too), the workflows'
-# linter
+# 2026-10-05; it is also inside //pct:pct_duckdb's own suite, so the pct_duckdb lane runs it too). The workflows'
+# linter, a check too, is in `browser` since 2026-12-11 (CI where Bazel judges, PR 5: the lane CI runs on Linux x86-64
+# alone)
 test_suite(
     name = "checks",
     tests = [
@@ -262,7 +265,6 @@ test_suite(
         "//tools/guards:planned_sql_test",
         # the shrink-only reader and rule on planted pins (the GUARD stream's C.13-CI, 2026-11-17)
         "//tools/guards:shrink_only_test",
-        "//tools/guards:workflows_test",
         # the #IQ{}# island's oracle (tools/iq-oracle/README.md): built here, run by hand where SQL Anywhere is installed
         "//tools/iq-oracle:tools_build_test",
         "//tools/java_run:pins_test",
@@ -442,21 +444,23 @@ test_suite(
     ],
 )
 
-# DataCube: its unit tests (the live-vs-snap test against the native warehouse among them), the app in Chromium, every
-# browser harness as a test (//datacube:browser: the smoke harness on every platform; features, page, layout, charts,
-# cubes, real data, remote, upload, wasm-browser and stress on Linux x86-64 alone, by their target_compatible_with), and
-# the planner compiled to WebAssembly, which the tab runs (its TeaVM
-# build keeps it out of `core`)
+# DataCube: its unit tests (the live-vs-snap test against the native warehouse among them), the app in Chromium, the
+# page's browser guard and the smoke harness (the rest of //datacube:browser, its other browser harnesses, are the
+# `browser` lane's since 2026-12-11), and the planner compiled to WebAssembly, which the tab runs (its TeaVM build keeps
+# it out of `core`)
 test_suite(
     name = "datacube",
     tests = [
-        "//datacube:browser",
+        # the page's own guard in Chromium
+        "//datacube:browser_guard_test",
         # the app package's entries (L1d): the app folder's four things and nothing of Bazel's
         "//datacube:package_test",
         "//datacube:tests",
         # the hand tools of these two packages compile (their closures: the site, the planner this lane builds)
         "//datacube:tools_build_test",
         "//datacube:verify_app_test",
+        # the smoke harness, sharded by sample (Bazel workplan P1-14, the pilot)
+        "//datacube:verify_smoke_test",
         # TeaVM's class library against the JDK's, held to its ledger of known differences (seconds)
         "//wasm:conformance_test",
         "//wasm:differential_test",
@@ -470,8 +474,8 @@ test_suite(
 )
 
 # the UI apps: Studio and Query, the saved-query store they share (against the page's own store, legend-lite's
-# server, and the share link), and their browser harnesses as tests (on Linux x86-64 alone): Studio's whole
-# loop, Query end to end against a legend-lite server and a warehouse it starts, the one-origin site
+# server, and the share link). Their browser harnesses as tests, and Query's hand tools' build, are the `browser`
+# lane's since 2026-12-11
 test_suite(
     name = "ui",
     tests = [
@@ -481,12 +485,53 @@ test_suite(
         "//query-store:share_test",
         "//query-store:wasm_test",
         "//query:tests",
-        # Query's hand tools compile (on Linux x86-64 alone, like the test: the closure holds the native image)
+        "//studio:tests",
+    ],
+)
+
+# THE BROWSER HARNESSES (CI where Bazel judges, PR 5, 2026-12-11): the browser harnesses as tests that CI ran on Linux
+# x86-64 alone (the other browser tests -- DataCube's smoke harness, its browser guard, the app's test, the notebooks'
+# -- run on every platform, in their own lanes), Query's hand tools' build, and the workflows' linter: tests whose
+# answer is the same on every platform, which CI runs on Linux x86-64 alone, the lane being in `lanes` and not in
+# `lanes_every_platform` (below). Each runs on any desk its own target_compatible_with allows (the pinned Chromium's
+# platforms; the warehouse's native image's, for Query's; actionlint's and shellcheck's), as before CI where Bazel
+# judges' PR 3. In `datacube`, `ui` and `checks` until then; Linux x86-64 alone in CI by the tag `ci-linux-only` from
+# the build rebuild's L1b (2026-10-07: "the same on every platform, and live-vs-snap already checks x86_64 against the
+# arm64 desks"; for the workflows' linter, the nightly redesign of 2026-12-08: shellcheck past `small`'s 60 s on
+# Windows), then by a constraint on each test (PR 3, 2026-12-10, LINUX_X86_64_ONLY), and since 2026-12-11 by this lane
+# (the user: "We shouldn't just group these tests as a grouping or something?"). Shown to run on macOS and Windows by
+# the dispatch 37661408648 (2026-10-07, the eleven harnesses of then: all green) and on Linux arm64 by the nights until
+# PR 3. Manual, as the other lanes CI runs on Linux x86-64 alone
+test_suite(
+    name = "browser",
+    tags = ["manual"],
+    tests = [
+        # DataCube's harnesses (//datacube:browser's, its smoke harness and browser guard aside): stress, charts, the
+        # class and join builders, cubes, features by section, the flow builder, layout (alone: a wall-clock budget),
+        # the page, real data and remote, upload, the planner in the browser
+        "//datacube:run_stress_test",
+        "//datacube:verify_charts_test",
+        "//datacube:verify_class_test",
+        "//datacube:verify_cubes_test",
+        "//datacube:verify_features_test",
+        "//datacube:verify_flow_test",
+        "//datacube:verify_join_test",
+        "//datacube:verify_layout_test",
+        "//datacube:verify_page_test",
+        "//datacube:verify_remote_test",
+        "//datacube:verify_upload_test",
+        "//datacube:verify_wasm_browser_test",
+        # Query's hand tools compile (their closure holds the native image), and Query end to end against a legend-lite
+        # server and a warehouse it starts
         "//query:tools_build_test",
         "//query:verify_test",
+        # the one-origin site: saved in Query, opened in DataCube
         "//site:verify_test",
-        "//studio:tests",
+        # Studio's whole loop
         "//studio:verify_test",
+        # the workflows' linter (actionlint, with shellcheck over the embedded shell): the workflows' text is the same
+        # on every platform
+        "//tools/guards:workflows_test",
     ],
 )
 
@@ -522,15 +567,14 @@ test_suite(
 # 48655630268. Most of their tests are manual, and so are these three suites and `lanes`: a suite that //... matches
 # runs every test it lists, manual or not (probed with Bazel 9.3.3, 2026-12-10), so a `bazel test //...` or the
 # nightly's Bazel 10 analysis of //... reaches them no more than before; CI names them (a shard's targets, a dispatch's
-# `//gates:<lane>`), and every query of the lanes (`tests(//gates:lanes)`) expands them. Their tests run on Linux x86-64
-# alone, for now (2026-12-11, the user's ruling on #211: "Yes keep heavy to Linux for now"; each test's
-# target_compatible_with, LINUX_X86_64_ONLY or its database's builds): a PR runs them there, none had run on another
-# platform, and the product's own lanes run on every platform each night. Every platform's map holds them (every map
-# holds every lane test), and Bazel skips them off Linux x86-64; running them elsewhere is a later decision, with its
-# own trial (tools/platforms/defs.bzl).
+# `//gates:<lane>`), and every query of the lanes (`tests(//gates:lanes)`) expands them. Linux x86-64's CI runs them, a
+# PR's and its night's; macOS's, Windows' and Linux arm64's do not, for now (`lanes_every_platform` below leaves them
+# out; the user, 2026-12-11: "Yes keep heavy to Linux for now"). A desk runs them on any platform their own
+# target_compatible_with allows.
 #
-# the embedded database servers (MariaDB, MySQL, ClickHouse and MongoDB ship x86 builds only; Trino's server is Java,
-# and starts on no OS but Linux and macOS): PCT channels A and B on each, and their own tests
+# the embedded database servers (MariaDB, MySQL, ClickHouse and MongoDB ship x86 builds only, each test's
+# target_compatible_with; Trino's server is Java, and starts on Linux and macOS alone: LINUX_AND_MACOS, 2026-12-11):
+# PCT channels A and B on each, and their own tests
 test_suite(
     name = "servers",
     tags = ["manual"],
@@ -619,6 +663,7 @@ test_suite(
     name = "lanes",
     tags = ["manual"],
     tests = [
+        ":browser",
         ":checks",
         ":core",
         ":corpora",
@@ -634,6 +679,41 @@ test_suite(
         ":pct_postgres",
         ":sdlc",
         ":servers",
+        ":stress",
+        ":ui",
+        ":warehouse",
+    ],
+)
+
+# THE LANES EVERY PLATFORM RUNS (CI where Bazel judges, PR 5, 2026-12-11): what CI runs on macOS, Windows and Linux
+# arm64, each night and on a `run-platforms` PR; Linux x86-64 runs `lanes`, every lane. Every lane of `lanes` but the
+# heavy correctness lanes (servers, pct_more, corpora), for now (the user, 2026-12-11, asked whether #211 should keep
+# the heavy tests on Linux x86 only: "Yes keep heavy to Linux for now"), and `browser`, whose tests answer the same on
+# every platform. The user, of a first cut that put constraints on each test: "What is the right expert bazel way to do
+# this 'run everything on Linux x86, run subset on everything else'? That makes it simple and easy"; and of PR 3's
+# browser tests: "We shouldn't just group these tests as a grouping or something?". So the split is Bazel's usual one: a
+# test's target_compatible_with says where it CANNOT run (a fact: Trino off Windows, the Python lock's check off Linux,
+# the embedded servers' builds), and this suite says, lane by lane, what each platform's CI CHOOSES to run (a policy);
+# every test still runs on any desk it can run on. tools/ci/platform_suites.bzl maps each CI platform to its suite; each
+# platform's shard map is packed from its suite's lanes (tools/ci/repack.sh) and held to exactly its tests
+# (//tools/ci:shards_test), and gates-run.yml's lanes mode runs the lanes of the platform's map. Widening it is a line
+# here and a repack of the three maps.
+test_suite(
+    name = "lanes_every_platform",
+    tags = ["manual"],
+    tests = [
+        ":checks",
+        ":core",
+        ":corpus_duckdb",
+        ":corpus_h2",
+        ":datacube",
+        ":edge_net",
+        ":parser_equivalence",
+        ":pct_channel_b",
+        ":pct_duckdb",
+        ":pct_h2",
+        ":pct_postgres",
+        ":sdlc",
         ":stress",
         ":ui",
         ":warehouse",
@@ -848,8 +928,9 @@ test_suite(
 # latest origin/main: `bazel test //gates:local`. Light and cached: every lane but the heavy ones, which stay CI-only
 # under the desk's two-heavy-jobs cap (the PCT suites (4 GB each), the two corpus lanes, the stress corpus, parser
 # equivalence, Channel B, the native image's tests, and since 2026-12-10 the server databases, PCT's other lanes and
-# the corpora: `servers`, `pct_more`, `corpora`). `datacube` and `ui` bring the browser harnesses as tests (on
-# the pinned Chromium; several minutes together) and the live-vs-snap test (it builds the native image).
+# the corpora: `servers`, `pct_more`, `corpora`). `browser` brings the browser harnesses as tests (on the pinned
+# Chromium; several minutes together; in `datacube` and `ui` until 2026-12-11, CI where Bazel judges, PR 5, and so
+# here still) and `datacube` the live-vs-snap test (it builds the native image).
 test_suite(
     name = "local",
     tests = [
@@ -870,6 +951,7 @@ test_suite(
         # 2026-11-17 (the GUARD stream's C.13-CI, the orchestrator's GO): a guard file's pin grows only with a dated note,
         # read against the merge-base with origin/main (tools/guards/shrink_only.py; manual, so listed by name)
         "//tools/guards:shrink_only_check",
+        ":browser",
         ":checks",
         ":core",
         ":datacube",

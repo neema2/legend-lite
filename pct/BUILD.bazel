@@ -10,7 +10,7 @@ load("//tools/mysql:defs.bzl", "EMBEDDED_MYSQL_COMPATIBLE")
 load("//tools/clickhouse:defs.bzl", "EMBEDDED_CLICKHOUSE_COMPATIBLE")
 load("//tools/postgres:defs.bzl", "EMBEDDED_POSTGRES_COMPATIBLE")
 load("//tools/mongodb:defs.bzl", "EMBEDDED_MONGODB_COMPATIBLE")
-load("//tools/platforms:defs.bzl", "LINUX_X86_64_ONLY")
+load("//tools/platforms:defs.bzl", "LINUX_AND_MACOS")
 load("@bazel_lib//lib:write_source_files.bzl", "write_source_files")
 load("//tools/generators:defs.bzl", "UPSTREAM_ROOTS", "UPSTREAM_TREES", "program_jvm_flags")
 load("//tools/java_run:defs.bzl", "java_run")
@@ -160,16 +160,13 @@ _SUITES = [
 # (Test_LegendLite_LiteRules_<Suite>Functions_PCT: its COMPAT rows with lite's own in their place, LiteRulesLedger).
 # Manual (by name, never under //...), in the PR lane //gates:pct_more since 2026-12-10 (CI where Bazel judges, PR 5);
 # in //gates:heavy until then (the compatibility owner's ruling of 2026-11-19: per push only if the PR's CI shows it
-# fits). On Linux x86-64 alone for now (2026-12-11, the user's ruling on #211: "Yes keep heavy to Linux for now"): a PR
-# runs them there, they never ran on another platform, and the product's own lanes run on every platform each night;
-# elsewhere is a later decision, with its own trial (tools/platforms/defs.bzl, LINUX_X86_64_ONLY).
+# fits).
 [junit_test(
     name = "pct_duckdb_lite_" + s.lower(),
     memory_mb = 4096,
     jvm_flags = ["-Dlegend.harness.door=lite"],
     select = ["--select-class=org.finos.legend.lite.pct.Test_LegendLite_LiteRules_%sFunctions_PCT" % s],
     tags = ["manual"],
-    target_compatible_with = LINUX_X86_64_ONLY,
     runtime_deps = [
         ":pct_tests_lib",
         "//core:drivers",
@@ -279,17 +276,13 @@ test_suite(
 # THE SQLITE LANES — the five suites on SQLite (LEGENDLITE_PCT_BACKEND=sqlite), in-process and in memory through the
 # product's own driver (//core:drivers), with SQLite's OWN expected failures (Test_LegendLite_SQLite_*Functions_PCT),
 # as gate 7P's. Manual (by name, never under //...), in the PR lane //gates:pct_more since 2026-12-10 (CI where Bazel
-# judges, PR 5; in //gates:heavy until then, docs/CLOUD_BACKENDS_PCT_2026_10_11.md §12). On Linux x86-64 alone for now
-# (2026-12-11, the user's ruling on #211: "Yes keep heavy to Linux for now"): a PR runs them there, they never ran on
-# another platform, and the product's own lanes run on every platform each night; elsewhere is a later decision, with
-# its own trial (tools/platforms/defs.bzl, LINUX_X86_64_ONLY).
+# judges, PR 5; in //gates:heavy until then, docs/CLOUD_BACKENDS_PCT_2026_10_11.md §12).
 [junit_test(
     name = "pct_sqlite_" + s.lower(),
     memory_mb = 4096,
     env = {"LEGENDLITE_PCT_BACKEND": "sqlite"},
     select = ["--select-class=org.finos.legend.lite.pct.Test_LegendLite_SQLite_%sFunctions_PCT" % s],
     tags = ["manual"],
-    target_compatible_with = LINUX_X86_64_ONLY,
     runtime_deps = [
         ":pct_tests_lib",
         "//core:drivers",
@@ -397,13 +390,11 @@ test_suite(
 # Docker. Each suite carries Trino's OWN expected failures (Test_LegendLite_Trino_*Functions_PCT). Manual (by name,
 # never under //...), in the PR lane //gates:servers since 2026-12-10 (CI where Bazel judges, PR 5; in //gates:heavy until
 # then, docs/CLOUD_BACKENDS_PCT_2026_10_11.md §18). The test JVM's heap is its own; the coordinator's 2 GB is a
-# child process's. On Linux x86-64 alone for now (2026-12-11, the user's ruling on #211: "Yes keep heavy to Linux for
-# now"): a PR runs them there, they never ran on another platform, and the product's own lanes run on every platform
-# each night; elsewhere is a later decision, with its own trial (tools/platforms/defs.bzl, LINUX_X86_64_ONLY). Never
-# Windows: Trino 483 starts on no OS but Linux and macOS (the independent audit of #211, finding M1). Its server's own
-# check, TrinoSystemRequirements.verifyOsArchitecture (read with javap from the pinned io.trino_trino-main-483.jar),
-# prints "Trino requires Linux or Mac OS X (found %s)" and exits 100, and //testing EmbeddedTrino starts that server's
-# own main (io.trino.server.TrinoServer), so on Windows every suite would fail on the coordinator's exit.
+# child process's. On Linux and macOS alone since 2026-12-11 (LINUX_AND_MACOS; the independent audit of #211, finding
+# M1): Trino 483 starts on no other OS. Its server's own check, TrinoSystemRequirements.verifyOsArchitecture (read with
+# javap from the pinned io.trino_trino-main-483.jar), prints "Trino requires Linux or Mac OS X (found %s)" and exits
+# 100, and //testing EmbeddedTrino starts that server's own main (io.trino.server.TrinoServer), so on Windows every
+# suite would fail on the coordinator's exit.
 [junit_test(
     name = "pct_trino_" + s.lower(),
     memory_mb = 4096,
@@ -415,7 +406,7 @@ test_suite(
     jvm_flags = ["-Dembedded.trino.root=$(rlocationpath @embedded_trino//:trino/TRINO_ROOT)"],
     select = ["--select-class=org.finos.legend.lite.pct.Test_LegendLite_Trino_%sFunctions_PCT" % s],
     tags = ["manual"],
-    target_compatible_with = LINUX_X86_64_ONLY,
+    target_compatible_with = LINUX_AND_MACOS,
     runtime_deps = [
         ":pct_tests_lib",
         "//core:drivers",
@@ -653,9 +644,9 @@ _CHANNEL_B_LANES = {
         ],
         ["manual"],
         [],
-        # Linux x86-64 alone, as every channel B lane a PR runs (_CHANNEL_B_LINUX_X86_64_ONLY, below); never Windows,
-        # where Trino 483 does not start (the Trino lanes above)
-        [],
+        # Linux and macOS alone, as the Trino lanes above (2026-12-11, the independent audit of #211, finding M1: Trino
+        # 483's own verifyOsArchitecture exits 100 on any other OS)
+        LINUX_AND_MACOS,
     ),
     "clickhouse": (
         "ClickHouse",
@@ -681,14 +672,6 @@ _CHANNEL_B_LANES = {
 
 _LANE_LEDGER = "src/test/java/org/finos/legend/lite/pct/Test_LegendLite_%s_%sFunctions_PCT.java"
 
-# THE CHANNEL B LANES A PR RUNS (//gates:servers, //gates:pct_more) that their database's builds leave on more than
-# Linux x86-64 (MariaDB's, MySQL's and ClickHouse's are Linux x86-64 alone already): on Linux x86-64 alone for now
-# (2026-12-11, the user's ruling on #211: "Yes keep heavy to Linux for now"). A PR runs them there, they never ran on
-# another platform, and the product's own lanes run on every platform each night; elsewhere is a later decision, with
-# its own trial (tools/platforms/defs.bzl, LINUX_X86_64_ONLY). Here and not in _CHANNEL_B_LANES' compat, which H2's
-# and Postgres's lite lanes below share (//gates:pct_h2, //gates:pct_postgres: on every platform).
-_CHANNEL_B_LINUX_X86_64_ONLY = ["h2", "postgres", "sqlite", "trino"]
-
 [junit_test(
     name = "pct_channel_b_%s_%s" % (lane, s.lower()),
     memory_mb = 2048,
@@ -700,7 +683,7 @@ _CHANNEL_B_LINUX_X86_64_ONLY = ["h2", "postgres", "sqlite", "trino"]
     ] + ["-Dpct.oracle.%s=$(rlocationpath %s)" % (s, _LANE_MANIFEST % (d, d, d, s)) for d in ([] if db == None else [db])] + flags,
     select = ["--select-class=org.finos.legend.lite.pct.channelb.ChannelB%sTest" % s],
     tags = tags,
-    target_compatible_with = compat + (LINUX_X86_64_ONLY if lane in _CHANNEL_B_LINUX_X86_64_ONLY else []),
+    target_compatible_with = compat,
     upstream = True,
     runtime_deps = [":pct_tests_lib"] + deps,
 ) for lane, (cls, suites, db, data, flags, deps, tags, inherit, compat) in _CHANNEL_B_LANES.items() for s in suites]
@@ -754,10 +737,7 @@ _LITE_CHANNEL_B_LANES = {
 # same"): channel B with -Dpct.channelb.twice=true. Each body is planned twice (the two test plans byte for byte the
 # same JSON) and run twice on fresh connections (the same end and verdicts), then judged against its ledger as usual: a
 # difference is a "G10:" failure the ledger does not hold. On DuckDB, every suite, and on H2, the relation suite (the
-# HOST channel-B pass's two databases). Manual: three runs a body. In the PR lane //gates:pct_more since 2026-12-10, on
-# Linux x86-64 alone for now (2026-12-11, the user's ruling on #211: "Yes keep heavy to Linux for now"): a PR runs them
-# there, they never ran on another platform, and the product's own lanes run on every platform each night; elsewhere
-# is a later decision, with its own trial (tools/platforms/defs.bzl, LINUX_X86_64_ONLY).
+# HOST channel-B pass's two databases). Manual: three runs a body.
 [junit_test(
     name = "pct_channel_b_twice_" + s.lower(),
     memory_mb = 1024,
@@ -772,7 +752,6 @@ _LITE_CHANNEL_B_LANES = {
     ],
     select = ["--select-class=org.finos.legend.lite.pct.channelb.ChannelB%sTest" % s],
     tags = ["manual"],
-    target_compatible_with = LINUX_X86_64_ONLY,
     upstream = True,
     runtime_deps = [
         ":pct_tests_lib",
@@ -791,8 +770,6 @@ _LITE_CHANNEL_B_LANES = {
     ] + ["-Dpct.oracle.%s=$(rlocationpath %s)" % (s, _LANE_MANIFEST % (d, d, d, s)) for d in ([] if db == None else [db])] + flags,
     select = ["--select-class=org.finos.legend.lite.pct.channelb.ChannelB%sTest" % s],
     tags = ["manual"],
-    # Linux x86-64 alone for now, as the twice lanes above (2026-12-11, the user's ruling on #211)
-    target_compatible_with = LINUX_X86_64_ONLY,
     upstream = True,
     runtime_deps = [":pct_tests_lib"] + deps,
 ) for lane, (cls, suites, db, data, flags, deps, tags, inherit, compat) in _CHANNEL_B_LANES.items() if lane == "h2" for s in suites]

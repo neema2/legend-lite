@@ -12,7 +12,6 @@ load("@npm_query//:defs.bzl", "npm_link_all_packages")
 load("//tools/js:esbuild.bzl", "esbuild_bundle")
 load("@npm_query//query:typescript/package_json.bzl", typescript = "bin")
 load("//tools/guards:defs.bzl", "guards_package")
-load("//tools/platforms:defs.bzl", "LINUX_X86_64_ONLY")
 
 npm_link_all_packages(name = "node_modules")
 
@@ -193,9 +192,10 @@ js_binary(
 )
 
 # THE APP END TO END, AS A TEST (the build rebuild's L1b, 2026-10-07): in the pinned Chromium, in the browser, against a
-# legend-lite server and against a warehouse the test starts, both on port 0. On Linux x86-64 alone (LINUX_X86_64_ONLY,
-# //tools/platforms:defs.bzl; until 2026-12-10 CI's tag `ci-linux-only`): the browser part is the same on every
-# platform, and live-vs-snap already checks x86_64 against the arm64 desks.
+# legend-lite server and against a warehouse the test starts, both on port 0. Wherever the pinned Chromium and the
+# warehouse's native image are (a desk's too); CI runs it on Linux x86-64 alone: it is gates/BUILD.bazel's `browser`
+# lane's, which lanes_every_platform leaves out (CI where Bazel judges, PR 5, 2026-12-11; from PR 3 of 2026-12-10 until
+# then, a Linux x86-64 constraint; before it, CI's tag `ci-linux-only`).
 # legend-lite's server's launcher, exactly one file (server.exe on Windows), for the test to start by runfiles path
 # (Bazel workplan P1-24; as //query-store:lite_test does)
 executable_of(
@@ -232,7 +232,6 @@ browser_test(
     data = _VERIFY_DATA,
     entry_point = "demo/verify.mjs",
     env = _VERIFY_ENV,
-    target_compatible_with = LINUX_X86_64_ONLY,
 )
 
 # `bazel run //query:verify`: the same by hand (manual, 2026-10-07; it writes under the checkout's .scratch/); test
@@ -251,11 +250,11 @@ js_binary(
     tags = ["manual"],
 )
 
-# every hand tool of this package compiles (the build rebuild's L1b): built, nothing runs. In the ui lane, and on
-# Linux x86-64 alone like the test (:verify's closure holds the native image, which that lane builds there anyway).
+# every hand tool of this package compiles (the build rebuild's L1b): built, nothing runs. In the browser lane with the
+# test, and so in CI on Linux x86-64 alone (:verify's closure holds the native image, which that lane builds there
+# anyway).
 build_test(
     name = "tools_build_test",
-    target_compatible_with = LINUX_X86_64_ONLY,
     targets = [
         ":serve",
         ":verify",

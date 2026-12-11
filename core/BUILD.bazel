@@ -16,7 +16,7 @@ load("//tools/jars:defs.bzl", "file_list", "java_jars")
 load("//tools/guards:defs.bzl", "guards_package")
 load("@rules_python//python:py_binary.bzl", "py_binary")
 load("//tools/runfiles:defs.bzl", "executable_of")
-load("//tools/platforms:defs.bzl", "LINUX_X86_64_ONLY", "compatible_with")
+load("//tools/platforms:defs.bzl", "compatible_with")
 load(":layers.bzl", "core_layer_queries")
 load(":stress.bzl", "LINKED_PROJECTS", "STRESS_GENERATED", "stress_index", "stress_layout")
 load(":edge_tests.bzl", "EDGE_TEST_SRCS", "edge_test_classes", "product_tests_closure")
@@ -1862,11 +1862,7 @@ junit_test(
     ],
     select = ["--select-class=com.legend.integration.TsReplayTest"],
     runtime_deps = [":drivers"],
-    # in the PR lane //gates:pct_more since 2026-12-10, and on Linux x86-64 alone for now (2026-12-11, the user's ruling
-    # on #211: "Yes keep heavy to Linux for now"): a PR runs it there, it never ran on another platform, and the
-    # product's own lanes run on every platform each night; elsewhere is a later decision, with its own trial
-    # (tools/platforms/defs.bzl). The embedded Postgres's own platforms stay beside it, for when that changes.
-    target_compatible_with = EMBEDDED_POSTGRES_COMPATIBLE + LINUX_X86_64_ONLY,
+    target_compatible_with = EMBEDDED_POSTGRES_COMPATIBLE,
     deps = _TS_REPLAY_DEPS,
     visibility = ["//gates:__pkg__"],
 )

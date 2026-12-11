@@ -5,6 +5,7 @@
  "parallel": 3.5,
  "parallel_c": 2.5,
  "c_lanes": [
+  "browser",
   "checks",
   "corpora",
   "datacube",
@@ -27,16 +28,17 @@
   },
   {
    "key": "shard-02",
-   "title": "shard-02: checks 112, datacube 104, corpora 11, ui 8, pct_duckdb 1",
+   "title": "shard-02: checks 111, datacube 104, corpora 11, ui 8, browser 1, pct_duckdb 1",
    "stage": "early",
    "noc": false,
    "est_s": 305,
    "waits_for": [],
    "lanes": {
-    "checks": 112,
+    "checks": 111,
     "datacube": 104,
     "corpora": 11,
     "ui": 8,
+    "browser": 1,
     "pct_duckdb": 1
    },
    "targets": [
@@ -910,7 +912,7 @@
   },
   {
    "key": "shard-19",
-   "title": "shard-19: datacube 1",
+   "title": "shard-19: browser 1",
    "stage": "late",
    "noc": false,
    "est_s": 551,
@@ -919,7 +921,7 @@
     "product"
    ],
    "lanes": {
-    "datacube": 1
+    "browser": 1
    },
    "targets": [
     "//datacube:verify_features_test"
@@ -947,7 +949,7 @@
   },
   {
    "key": "shard-21",
-   "title": "shard-21: datacube 12, checks 2, ui 1",
+   "title": "shard-21: datacube 8, browser 4, checks 2, ui 1",
    "stage": "late",
    "noc": false,
    "est_s": 522,
@@ -965,7 +967,8 @@
     "product"
    ],
    "lanes": {
-    "datacube": 12,
+    "datacube": 8,
+    "browser": 4,
     "checks": 2,
     "ui": 1
    },
@@ -989,7 +992,7 @@
   },
   {
    "key": "shard-22",
-   "title": "shard-22: datacube 1",
+   "title": "shard-22: browser 1",
    "stage": "late",
    "noc": false,
    "est_s": 464,
@@ -998,7 +1001,7 @@
     "product"
    ],
    "lanes": {
-    "datacube": 1
+    "browser": 1
    },
    "targets": [
     "//datacube:verify_flow_test"
@@ -1006,7 +1009,7 @@
   },
   {
    "key": "shard-23",
-   "title": "shard-23: datacube 15, ui 5, checks 3",
+   "title": "shard-23: datacube 11, browser 5, ui 4, checks 3",
    "stage": "late",
    "noc": false,
    "est_s": 460,
@@ -1016,8 +1019,9 @@
     "product"
    ],
    "lanes": {
-    "datacube": 15,
-    "ui": 5,
+    "datacube": 11,
+    "browser": 5,
+    "ui": 4,
     "checks": 3
    },
    "targets": [
@@ -1048,7 +1052,7 @@
   },
   {
    "key": "shard-24",
-   "title": "shard-24: datacube 11, ui 7, checks 5",
+   "title": "shard-24: datacube 9, checks 5, ui 5, browser 4",
    "stage": "late",
    "noc": false,
    "est_s": 460,
@@ -1062,9 +1066,10 @@
     "product"
    ],
    "lanes": {
-    "datacube": 11,
-    "ui": 7,
-    "checks": 5
+    "datacube": 9,
+    "checks": 5,
+    "ui": 5,
+    "browser": 4
    },
    "targets": [
     "//core:guardrails_edge",
@@ -1140,7 +1145,7 @@
   },
   {
    "key": "shard-26",
-   "title": "shard-26: datacube 13, ui 6, checks 2, corpora 1",
+   "title": "shard-26: datacube 13, ui 5, checks 2, browser 1, corpora 1",
    "stage": "late",
    "noc": false,
    "est_s": 459,
@@ -1152,8 +1157,9 @@
    ],
    "lanes": {
     "datacube": 13,
-    "ui": 6,
+    "ui": 5,
     "checks": 2,
+    "browser": 1,
     "corpora": 1
    },
    "targets": [
@@ -1295,6 +1301,25 @@
   }
  ],
  "lanes": {
+  "browser": [
+   "//datacube:run_stress_test",
+   "//datacube:verify_charts_test",
+   "//datacube:verify_class_test",
+   "//datacube:verify_cubes_test",
+   "//datacube:verify_features_test",
+   "//datacube:verify_flow_test",
+   "//datacube:verify_join_test",
+   "//datacube:verify_layout_test",
+   "//datacube:verify_page_test",
+   "//datacube:verify_remote_test",
+   "//datacube:verify_upload_test",
+   "//datacube:verify_wasm_browser_test",
+   "//query:tools_build_test",
+   "//query:verify_test",
+   "//site:verify_test",
+   "//studio:verify_test",
+   "//tools/guards:workflows_test"
+  ],
   "checks": [
    "//compatibility/test-runner:door_parity_canary_test",
    "//compatibility/test-runner:guardrails",
@@ -1494,7 +1519,6 @@
    "//tools/guards:markdown_inputs_test",
    "//tools/guards:planned_sql_test",
    "//tools/guards:shrink_only_test",
-   "//tools/guards:workflows_test",
    "//tools/iq-oracle:tools_build_test",
    "//tools/java_run:pins_test",
    "//tools/js:late_bundle_test",
@@ -1791,7 +1815,6 @@
    "//datacube:query_test",
    "//datacube:relation_type_test",
    "//datacube:remote_test",
-   "//datacube:run_stress_test",
    "//datacube:runner_test",
    "//datacube:sample_test",
    "//datacube:sample_trades_test",
@@ -1841,18 +1864,7 @@
    "//datacube:value_groups_test",
    "//datacube:values_test",
    "//datacube:verify_app_test",
-   "//datacube:verify_charts_test",
-   "//datacube:verify_class_test",
-   "//datacube:verify_cubes_test",
-   "//datacube:verify_features_test",
-   "//datacube:verify_flow_test",
-   "//datacube:verify_join_test",
-   "//datacube:verify_layout_test",
-   "//datacube:verify_page_test",
-   "//datacube:verify_remote_test",
    "//datacube:verify_smoke_test",
-   "//datacube:verify_upload_test",
-   "//datacube:verify_wasm_browser_test",
    "//datacube:warehouse_session_http_test",
    "//datacube:warehouse_session_test",
    "//datacube:wasm_differential_test",
@@ -2087,10 +2099,7 @@
    "//query:load_test",
    "//query:run_test",
    "//query:saved_queries_test",
-   "//query:tools_build_test",
    "//query:typecheck_test",
-   "//query:verify_test",
-   "//site:verify_test",
    "//studio:demo_test",
    "//studio:engine_test",
    "//studio:query_builder_test",
@@ -2098,7 +2107,6 @@
    "//studio:run_test",
    "//studio:split_test",
    "//studio:typecheck_test",
-   "//studio:verify_test",
    "//studio:workspace_test"
   ],
   "warehouse": [

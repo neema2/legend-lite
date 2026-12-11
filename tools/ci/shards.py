@@ -16,9 +16,11 @@ lanes' tests (every one in exactly one job).
          slowest shard's (Bazel's summary gives that), and its N shards all run in its job.
 
 What it decides:
-- Every lane test is in every map, whatever platforms it runs on: one incompatible with a map's platform
-  (target_compatible_with) is skipped there by Bazel, which exits 0 even when it skips every test of a job (probed
-  with Bazel 9.3.3, 2026-12-10, by the audit of CI where Bazel judges' PR 3).
+- A platform's map holds the lanes of its platform's suite (tools/ci/platform_suites.bzl; CI where Bazel judges, PR 5,
+  2026-12-11): Linux x86-64's every lane (//gates:lanes), the other platforms' //gates:lanes_every_platform's. Within
+  them, a test incompatible with the map's platform (its target_compatible_with: it cannot run there) is skipped there
+  by Bazel, which exits 0 even when it skips every test of a job (probed with Bazel 9.3.3, 2026-12-10, by the audit of
+  CI where Bazel judges' PR 3).
 - Lanes whose job does more than `bazel test` stay whole jobs of their own (WHOLE_LANES: the warehouse builds its
   native images first and keeps the wheel it built); the product build is the workflow's own job.
 - A target in a lane that reaches a native image (C_LANES) needs the C toolchain at analysis; such targets are packed
@@ -29,8 +31,10 @@ What it decides:
 """
 
 import argparse
+import ast
 import csv
 import json
+import os
 import sys
 
 # tests a 4-vCPU runner runs at once, measured by wall time (run 47978610275, 2026-12-08: the JVM shards ran their
@@ -45,13 +49,42 @@ UNMEASURED_S = 30.0
 FLOOR_S = 1.0
 # the lanes that reach a native image, whose rule asks for the C toolchain at analysis: their tests go to the C pool. The
 # corpora since 2026-12-10 (CI where Bazel judges, PR 5: //spec:corpus_warehouse_verdict reads the GraalVM server; the
-# night's map packed them so, as nightly_corpora)
-C_LANES = {"checks", "corpora", "datacube", "ui"}
+# night's map packed them so, as nightly_corpora); the browser harnesses since 2026-12-11 (their lane, out of datacube,
+# ui and checks: //query:verify_test reads the warehouse's native image)
+C_LANES = {"browser", "checks", "corpora", "datacube", "ui"}
 # lane -> noc: a lane kept as one job (the warehouse: its native images built first, its wheel kept beside its tests;
 # its launch check, here until 2026-12-10, is //warehouse:launch_test now). Its tests packed into the late shards
 # instead measured 9.5 min against 9.7, within a run's noise, for two more jobs at the peak: the user, 2026-12-08,
 # "revert the warehouse split"
 WHOLE_LANES = {"warehouse": False}
+
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def platform_suites(path=os.path.join(HERE, "platform_suites.bzl")):
+    """tools/ci/platform_suites.bzl's PLATFORM_SUITES, read as Bazel reads it: one dict literal of strings."""
+    with open(path, encoding="utf-8") as f:
+        tree = ast.parse(f.read(), path)
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and [getattr(t, "id", None) for t in node.targets] == ["PLATFORM_SUITES"]:
+            return ast.literal_eval(node.value)
+    raise ValueError(path + " assigns no PLATFORM_SUITES")
+
+
+def map_of(platform, here=HERE):
+    """The map a platform's CI reads (gates-run.yml's rule): its own, shards-<platform>.json, or the PR map."""
+    own = "shards-%s.json" % platform
+    return own if os.path.exists(os.path.join(here, own)) else "shards.json"
+
+
+def suite_of_map(name, suites, here=HERE):
+    """The suite the map `name` holds: its platforms' (one suite), or None for a map no platform's CI reads as its own
+    (the night's extra map, which names its lanes' root itself)."""
+    held = {suites[p] for p in suites if map_of(p, here) == name}
+    if len(held) > 1:
+        raise ValueError("%s is the map of platforms with different suites: %s" % (name, sorted(held)))
+    return held.pop() if held else None
 
 
 def read_lanes(path):
@@ -194,6 +227,11 @@ def build(lanes, times, count, cpus=None, split=None, late=None, count_late=0, n
 
 
 def main(argv):
+    # repack.sh's question (CI where Bazel judges, PR 5, 2026-12-11): which suite a map holds; nothing for the night's
+    # extra map
+    if argv[:1] == ["--suite-of-map"]:
+        print(suite_of_map(os.path.basename(argv[1]), platform_suites()) or "")
+        return
     ap = argparse.ArgumentParser()
     ap.add_argument("--lanes", required=True)
     ap.add_argument("--times", required=True)
