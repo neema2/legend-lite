@@ -3688,13 +3688,13 @@ public final class Lowerer {
     private Over lowerOver(SqlSelect base, TypedOver over) {
         List<SqlExpr> parts = new ArrayList<>(over.partitions().size());
         for (String p : over.partitions()) {
-            parts.add(resolveOrThrow(base, p));
+            parts.add(keyOfWindow(resolveOrThrow(base, p), p));
         }
         List<SqlSelect.SortKey> keys = new ArrayList<>(over.sortKeys().size());
         for (TypedSort.TypedSortKey k : over.sortKeys()) {
             // an EXPLICIT placement (emptyFirst/emptyLast) wins over the
             // window's canonical one (ASC nulls last, DESC nulls first)
-            keys.add(new SqlSelect.SortKey(resolveOrThrow(base, k.column()), k.ascending(),
+            keys.add(new SqlSelect.SortKey(keyOfWindow(resolveOrThrow(base, k.column()), k.column()), k.ascending(),
                     k.nullOrder() != null ? Sorts.nullsOf(k, false)
                             : k.ascending() ? SqlSelect.SortKey.NullOrder.NULLS_LAST
                                     : SqlSelect.SortKey.NullOrder.NULLS_FIRST, null));
@@ -3703,6 +3703,18 @@ public final class Lowerer {
         ColumnResolver none = scopedResolver(base, null);
         return new Over(parts, keys, over.frame().map(f -> Windows.sqlFrame(f, v -> scalar(refusingFail(v), none)))
                 .orElse(null));
+    }
+
+    /** A window's partition or order key: a computed value that may raise ({@link SqlExpr#raisesNothing}) is never
+     *  written into the window, but read as its column of the level below (the caller isolates). A raise is volatile,
+     *  and DuckDB refuses a volatile expression in a window's PARTITION BY ("PARTITION BY window expressions cannot be
+     *  volatile"): met 2026-12-11 by the #TS library's lean ewmaClosed, whose block, a division guarded against 0, is
+     *  small enough to fold. */
+    private static SqlExpr keyOfWindow(SqlExpr key, String column) {
+        if (!SqlExpr.raisesNothing(key)) {
+            throw new UnfoldableRef(column);
+        }
+        return key;
     }
 
     /**

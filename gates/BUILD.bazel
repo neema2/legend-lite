@@ -114,6 +114,10 @@ test_suite(
         "//core:ts_documents_postgres_test",
         # every example of the #TS spec and the guide for quants runs, or is listed with why (A9, 2026-11-03)
         "//core:ts_documents_test",
+        # the exponential average's two forms held to each other on every in-process database and on the embedded
+        # Postgres, and the recursion's SQL per dialect (docs/designs/2026-12-11-ts-exponential-averages-recursive.md)
+        "//core:ts_ewma_forms_postgres_test",
+        "//core:ts_ewma_forms_test",
         # every mapped word of #TS against gs-quant's own function at the oracle's pin (tools/gs-quant-oracle/pins.env),
         # snapped by tools/gs-quant-oracle (2026-11-07),
         # each case's verdict held by tools/gs-quant-oracle/ledger.tsv
@@ -603,6 +607,7 @@ test_suite(
         "//core:mongodb_plan_test",
         # #TS's documents and replay on the embedded ClickHouse against DuckDB (docs/TS_DECISIONS_2026_11_07.md item 9)
         "//core:ts_documents_clickhouse_test",
+        "//core:ts_ewma_forms_clickhouse_test",
         "//core:ts_replay_clickhouse_test",
         # channel B on each server database, diffed against its lane's own channel A ledger (2026-10-11, the user's ask;
         # pct/BUILD.bazel, CHANNEL B ON EVERY LANE)
@@ -773,6 +778,9 @@ test_suite(
         "//core:seam_benchmark",
         "//core:seam_benchmark_small_heap",
         "//core:ts_documents_snowflake_test",
+        # the exponential average's two forms on Snowflake (docs/designs/2026-12-11-ts-exponential-averages-recursive.md):
+        # manual, the account's credentials and its cost
+        "//core:ts_ewma_forms_snowflake_test",
         # the #TS island on Snowflake (docs/TS_DECISIONS_2026_11_07.md item 10, 2026-11-07): manual, a real account's
         # credentials (LEGENDLITE_PCT_CLOUD_PROPERTIES) and its cost
         "//core:ts_island_snowflake_test",
@@ -1076,12 +1084,14 @@ test_suite(
     ],
 )
 
-# Snowflake's other #TS tests, at once: the documents' examples, the gallery's replay (four parts)
+# Snowflake's other #TS tests, at once: the documents' examples, the gallery's replay (four parts), the exponential
+# average's two forms
 test_suite(
     name = "cloud_snowflake_ts_replay",
     tags = ["manual"],
     tests = [
         "//core:ts_documents_snowflake_test",
+        "//core:ts_ewma_forms_snowflake_test",
         "//core:ts_replay_snowflake_test",
     ],
 )

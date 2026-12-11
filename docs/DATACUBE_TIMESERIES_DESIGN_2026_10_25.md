@@ -413,8 +413,8 @@ of the first date shown, `valueAt`'s), and the multi-step windows (`zscores`, `w
 `bollingerBandsPeriod` over a calendar one, each nesting `overPeriod`'s statistics, whose output columns are the
 body's own by hygiene), and the self-joins (`percentiles` and `quantile` -- a median its 0.5th -- over the rows back,
 `percentilesPeriod` and `quantilePeriod` over a calendar period, each the line joined to itself on its window, and
-`quantileOfLine`, one aggregate a line), and the exponentials (`ewmaFrom`, the recursion's closed form in blocks,
-the database's; `ewma`, `ewmStd`, Wilder's `smoothedMean`, `ewmaSpan`, `macd`, `rsi`, `exponentialVolatility`,
+`quantileOfLine`, one aggregate a line), and the exponentials (`ewmaClosed`, the recursion's closed form in blocks,
+the database's; `ewmaRecursive`, the recursion itself, which no word calls (2026-12-11); `ewma`, `ewmStd`, Wilder's `smoothedMean`, `ewmaSpan`, `macd`, `rsi`, `exponentialVolatility`,
 `exponentialSpreadVolatility` over it -- every exponential average the tile draws, an ATR's and a Keltner channel's
 among them), and the technicals over a row's fixed roles (`trueRange`, `atr`, `stochastic`, `keltnerChannels`,
 `donchianChannels` and its `...Period` form, `obv`, `vwap`), the row maths (`log`, `exp`, `sqrt`, `abs`, `power`,
