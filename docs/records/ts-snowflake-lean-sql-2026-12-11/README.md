@@ -108,12 +108,33 @@ One synthetic line of N rows (one recursion step per row; whole statement, wall)
 
 **What it does not give:**
 - It covers only the recursive family (`ewma`, `macd`, `ewmStd`, `smoothedMean` and with it RSI and ATR, the
-  exponential volatilities), not ramp C's or volatility B's cause.
-- It is not needed for the compile: the lean closed form already brings macd C to 1.7 s.
-- Its run grows by a step a row, so it falls behind the closed form on long lines (DuckDB 14 times at 100,000 rows).
-- Some databases cap a recursion's depth below a long line's row count. From their documentation, not measured here:
-  BigQuery 500 steps, ClickHouse 1,000 by default. Lite's BigQuery dialect also notes WITH RECURSIVE at the top only.
+  exponential volatilities), not ramp C's or volatility B's cause, nor the NULL guards every statement carries.
+- On one long line its run grows by a step a row (DuckDB 1.0 s against 0.07 s at 100,000 rows). That is a single line's
+  per-step cost. At the scale lanes' shapes, many lines at once, it is close (next section).
+- ClickHouse caps a recursion at 1,000 steps by default (measured below); BigQuery, from its documentation, at 500.
 
-**In lite:** `meta::legend::lite::recurse(base, r | step(r))` already lowers to `WITH RECURSIVE` (`Lowerer.recurse`).
-Today only the Cypher translator emits it. The #TS library could use it for the averages, a new use of a lite-only
-function, which is a design for the user.
+## Recursion at scale, and composed as the library would compose it (2026-12-11)
+
+`scale_lines.py`: one exponential average (span 26) over every line, at TS_SCALE's two shapes. Sums identical between
+the two forms in every row:
+
+| shape | DuckDB, closed form | DuckDB, recursive | Snowflake (Small), closed form | Snowflake, recursive |
+|---|---|---|---|---|
+| daily: 2,000 lines × 5,040 rows (10,080,000) | 1.53 s | 1.52 s | 1.65 s | 2.02 s |
+| minute bars: 100 lines × 98,280 rows (9,828,000) | 1.30 s | 1.75 s | 1.83 s | 5.85 s |
+
+**Composed:** macd C as the library would compose it, three recursions chained (`em`, `en`, then the signal over their
+difference) and joined on the row index (`macd-C.recursive-chained.snowflake.sql`). Snowflake compiled it in 0.4 s and
+ran it in 0.6 s, the same 1,304 rows within 2.7e-14 of the lean form's.
+
+**ClickHouse** (chdb 26.11, the embedded ClickHouse; the lanes pin 26.3): `max_recursive_cte_evaluation_depth` is 1,000.
+5,040 steps fail with `TOO_DEEP_RECURSION`; the same statement with
+`SETTINGS max_recursive_cte_evaluation_depth = 200000` answers.
+
+**In lite:** `meta::legend::lite::recurse(base, r | step(r))` already lowers to `WITH RECURSIVE`, which
+`AnsiSqlRenderer` writes for every dialect (`Lowerer.recurse`). Today only the Cypher translator emits it. Using it in
+the #TS library's averages is a new use of a lite-only function, which is a design for the user. That design would
+need:
+- ClickHouse's depth setting written by its dialect;
+- the averages' NULL-skipping and seeds (`ewmaFrom`'s `at` and `seed`) carried through the step;
+- BigQuery's cap, which no #TS v1 database has, ruled.
