@@ -354,9 +354,10 @@ describe('the desk model\'s topics, as the planner answers them', () => {
     ]);
     const world = topicsOf(await planner.deephaven('topics', { model, database: 'market::World' }));
     assert.deepEqual(world.map((t) => [t.table, t.topic, t.key]), [['world', 'market.WorldStatus.world', ['item']]]);
-    // each column of a stream with its Deephaven type: an instant an Instant, a day a LocalDate (read as text)
+    // each column of a stream with its Deephaven type: an instant an Instant, a day a LocalDate (read as text), a whole
+    // number a long whatever the store's width (plan D14, ruled 2026-12-11: "simplify to long and double")
     const trade = store[0]!.columns;
     assert.deepEqual(trade.slice(0, 3), [{ name: 'PRINT_ID', type: 'java.lang.String' },
-      { name: 'SEQUENCE_NUMBER', type: 'int' }, { name: 'PRINT_TIME', type: 'java.time.Instant' }]);
+      { name: 'SEQUENCE_NUMBER', type: 'long' }, { name: 'PRINT_TIME', type: 'java.time.Instant' }]);
   });
 });
