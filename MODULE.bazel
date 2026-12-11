@@ -35,6 +35,22 @@ bazel_dep(name = "bazel_skylib", version = "1.9.0")
 bazel_dep(name = "aspect_rules_js", version = "3.4.1")
 bazel_dep(name = "rules_nodejs", version = "6.7.5")
 
+# NO SWIFT TOOLCHAIN DETECTION (the pauses of PR CI, 2026-12-11): rules_swift comes in through aspect_rules_js (`bazel
+# mod explain rules_swift`), and its toolchains' repository detects the machine's Swift by compiling a test program
+# with the `swiftc` it finds, which GitHub's Ubuntu runners carry: 13.7 to 15.2 s of every CI job's analysis, which
+# waited on it, since Bazel loads every registered toolchain before resolving any. Nothing here builds Swift, so that
+# repository is an empty one (tools/cc/no_swift.bzl). The version is the one the graph already resolved: naming it
+# moves nothing.
+bazel_dep(name = "rules_swift", version = "3.1.2")
+
+swift_deps = use_extension("@rules_swift//swift:extensions.bzl", "non_module_deps")
+
+no_swift_toolchain = use_repo_rule("//tools/cc:no_swift.bzl", "no_swift_toolchain")
+
+no_swift_toolchain(name = "no_swift_toolchain")
+
+override_repo(swift_deps, build_bazel_rules_swift_local_config = "no_swift_toolchain")
+
 node = use_extension("@rules_nodejs//nodejs:extensions.bzl", "node")
 node.toolchain(node_version = "22.16.0")
 
