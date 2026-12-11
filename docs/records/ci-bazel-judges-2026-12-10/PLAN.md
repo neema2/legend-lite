@@ -208,8 +208,10 @@ Two consequences:
   plain: the lane guard (every test in the repository is in a lane or in `//gates:heavy`) and
   `//tools/ci:heavy_groups_test` (every heavy test in exactly one group, the known-red suites among them, so a known red
   is in no gating group). A PR never adds a known red: the user does, by a direct push. The generic rule the user asked
-for, "a PR skips no test", is the end state: with PR 5 the lane guard tightens from "a lane or `heavy`" to "a lane" (but
-  the by-hand tests); the known-red suites stay, normally empty, for nightly-only tests. As built (PR 5): the query
+for, "a PR skips no test", was planned as the end state: with PR 5 the lane guard would tighten from "a lane or
+  `heavy`" to "a lane" (but the by-hand tests); the known-red suites stay, normally empty, for nightly-only tests.
+  **Ruled otherwise (the user, 2026-12-11, of the 51 tests PR 5 left outside the PR lanes: "51 tests yes"):** the guard
+  stays "a lane or `heavy`", and `heavy` keeps exactly what a PR does not run by default. As built (PR 5): the query
   stays `tests(//...) except tests(//gates:lanes) except tests(//gates:heavy)`, and `//gates:heavy` is exactly its
   groups (`heavy_groups_test`), which are now only what a PR does not run by default: the by-hand tests
   (`heavy_dispatch`), the night's measurements and scale tests (`nightly_reports`, `nightly_scale`: the label
@@ -543,9 +545,11 @@ group, the known-red suites were emptied (#201), and the trial 48655630268 ran t
   minutes for changes to CI (48662043092, 48669538664, 48665964628), 11.0 and 11.3 for a change to code (48658879949,
   48665226075). Its longest job was shard-02 (8.5 minutes), which ran `//spec:door_parity_corpus_h2` afresh (224 s);
   the 13 early shards holding the server and PCT tests answered from the cache, in 1.6 to 2.5 minutes each.
-- **Not measured:** a PR on which those tests run afresh (a change to core). By the night's times each such shard's
-  tests take at most 343 s counted by memory, about main's longest early shard (366 s the same way), so the
-  warehouse's job (about 11 minutes on a change to code) should still set the wall. And the heavy tests on macOS,
+- **Measured on a change to core** (2026-12-11, the audit of #211's S5): the same public method added to core's error
+  library on #211's branch (#222, gates run 48737832037: the 95 heavy tests afresh among 400 of 795, 10.6 minutes, 42
+  jobs at most at once) and on `main` alone (#221, run 48737828940: 10.4 minutes, 35 jobs), started together: the heavy
+  tests cost about 0.2 minutes; the warehouse's job still set the wall. PR 6 (6.11) takes it under ten minutes.
+- **Not measured:** the heavy tests on macOS,
   Windows and Linux arm64, which no run has made: no CI runs them there now; a trial that widens
   `//gates:lanes_every_platform` measures them first.
 
@@ -743,7 +747,7 @@ static method added to `LegendCompileException` (returning a value no earlier ru
 | 2. Infrastructure | the flags of 5a; `rerun.py` from facts; `bazel-retry.sh` deleted | PR 1 (`results.json`), 1b |
 | 3. Where tests run | constraints in place of `ci-linux-only`; channel B on every platform; maps per platform (found unneeded, 6.6); the head start without a grep; the warehouse check as a test, its `bazel run` kept (6.6) | PR 1 |
 | 4. Measured deletions | the download cache, the diagnostics | the measurement |
-| 5. Heavy on every PR | the heavy correctness groups into the PR map, one test at a time as each is fixed; then the lane guard's generic rule, a PR skips no test (every test in a lane, but the by-hand ones). As built: all at once, every heavy test green (6.8, "As built"); the lane guard is unchanged (every test in a lane or in `heavy`'s nightly-only groups, 6.2's "As built"), its tightening put to the user (the audit of #211, M2) | the heavy failures' fixes |
+| 5. Heavy on every PR | the heavy correctness groups into the PR map, one test at a time as each is fixed; then the lane guard's generic rule, a PR skips no test (every test in a lane, but the by-hand ones). As built: all at once, every heavy test green (6.8, "As built"); the lane guard is unchanged (every test in a lane or in `heavy`'s nightly-only groups, 6.2's "As built"), not tightened, on the user's ruling (2026-12-11: "51 tests yes", the audit of #211's M2) | the heavy failures' fixes |
 | 6. Under ten minutes | the warehouse lane in two jobs, with no images step where the stage built them; the WebAssembly pages read from the product job; the PR map repacked from a change to core's times; the guardrails in four shards, measured and dropped (6.11) | PR 5 |
 | Then | the runner measurements (6.9), each with the user's decision | PRs 1 to 4 |
 

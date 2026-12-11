@@ -693,10 +693,10 @@ test_suite(
 # every platform. The user, of a first cut that put constraints on each test: "What is the right expert bazel way to do
 # this 'run everything on Linux x86, run subset on everything else'? That makes it simple and easy"; and of PR 3's
 # browser tests: "We shouldn't just group these tests as a grouping or something?". So the split is Bazel's usual one: a
-# test's target_compatible_with says where it CANNOT run (a fact: Trino off Windows, the Python lock's check off Linux,
-# the embedded servers' builds), and this suite says, lane by lane, what each platform's CI CHOOSES to run (a policy);
-# every test still runs on any desk it can run on. tools/ci/platform_suites.bzl maps each CI platform to its suite; each
-# platform's shard map is packed from its suite's lanes (tools/ci/repack.sh) and held to exactly its tests
+# test's target_compatible_with says where it CANNOT run (a fact: Trino off Windows, the Python lock's check on Linux
+# alone, the embedded servers' builds), and this suite says, lane by lane, what each platform's CI CHOOSES to run (a
+# policy); every test still runs on any desk it can run on. tools/ci/platform_suites.bzl maps each CI platform to its
+# suite; each platform's shard map is packed from its suite's lanes (tools/ci/repack.sh) and held to exactly its tests
 # (//tools/ci:shards_test), and gates-run.yml's lanes mode runs the lanes of the platform's map. Widening it is a line
 # here and a repack of the three maps.
 test_suite(
