@@ -672,6 +672,18 @@ legend-engine writes no check for these, so the database answers. Lite raises Pu
 - **What to do:** where a client of yours reads the number, declare the property as the column's type (`Integer`), or
   read the text it now holds.
 
+### 41. A cut before a to-many projection counts objects, as Pure does (the general fix wave, 2026-12-11; register class-cut-before-project, ruled by the user: "yes add the row")
+- **You write** a class query cut by position, then projected through a to-many property:
+  `Person.all()->sortBy(p|$p.name)->take(1)->project(~[name:x|$x.name, city:x|$x.addresses.city])`.
+- **legend-engine** raises ("Cannot cast a collection of size 0 to multiplicity [1]"), for `take` and `slice`, with
+  `~[...]` and the legacy `project` (measured through the engine runner by PR #214's audit).
+- **lite answers Pure's meaning:** the cut counts people, and each person's addresses fan out after it: the first
+  person's two addresses, two rows. Before 2026-12-11 lite counted the joined rows (one row).
+- **Still counting joined rows** (lite's gap, not a difference by design): a to-many mapped inside the class mapping, a
+  to-many reached through a to-one hop a filter or sort reads, a `groupBy` terminal, and a filter on the projected
+  to-many path (`resolver/CutBeforeFanOut.java`'s class comment).
+- **What to do:** nothing, where you want Pure's answer; a query written this way does not run on legend-engine.
+
 ## Gaps lite has today (not differences by design)
 
 - **H2 functions lite does not write yet** are refused by name, never answered wrongly: `greatest`, `least`, `mode`,

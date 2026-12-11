@@ -52,7 +52,8 @@ import java.util.Set;
  * ({@code filter($p.dept.name == ..)->take(1)->project($x.dept.org.departments.name)});
  * a {@code groupBy} terminal; a filter on the projected to-many path itself.
  * legend-engine raises on a cut before a to-many projection ("Cannot cast a
- * collection of size 0 to multiplicity [1]"); lite answers Pure's way.
+ * collection of size 0 to multiplicity [1]"); lite answers Pure's way
+ * (register class-cut-before-project, the user, 2026-12-11).
  */
 final class CutBeforeFanOut {
 
