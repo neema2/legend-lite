@@ -55,20 +55,20 @@ meta::pure::functions::date::tests::min::testMin_DateTime	DEFECT	WRONG_ANSWER	PA
 meta::pure::functions::date::tests::min::testMin_DateTimeArray	DEFECT	WRONG_ANSWER	FAIL	REFUSED	BOTH_FAIL
 meta::pure::functions::date::tests::min::testMin_StrictDate	PASS		PASS		SAME
 meta::pure::functions::date::tests::min::testMin_StrictDateArray	REFUSES	REFUSES_OTHER: no matched function in function registry	FAIL	REFUSED	BOTH_FAIL
-meta::pure::functions::date::tests::timeBucket::dateTime::testTimeBucketDays	REFUSES	REFUSES_OTHER: does not support	FAIL	OTHER	BOTH_FAIL
-meta::pure::functions::date::tests::timeBucket::dateTime::testTimeBucketHours	REFUSES	REFUSES_OTHER: does not support	FAIL	OTHER	BOTH_FAIL
-meta::pure::functions::date::tests::timeBucket::dateTime::testTimeBucketMinutes	REFUSES	REFUSES_OTHER: does not support	FAIL	OTHER	BOTH_FAIL
-meta::pure::functions::date::tests::timeBucket::dateTime::testTimeBucketMonths	REFUSES	REFUSES_OTHER: does not support	FAIL	OTHER	BOTH_FAIL
-meta::pure::functions::date::tests::timeBucket::dateTime::testTimeBucketSeconds	REFUSES	REFUSES_OTHER: does not support	FAIL	OTHER	BOTH_FAIL
-meta::pure::functions::date::tests::timeBucket::dateTime::testTimeBucketWeeks	REFUSES	REFUSES_OTHER: does not support	FAIL	OTHER	BOTH_FAIL
-meta::pure::functions::date::tests::timeBucket::dateTime::testTimeBucketYears	REFUSES	REFUSES_OTHER: does not support	FAIL	OTHER	BOTH_FAIL
-meta::pure::functions::date::tests::timeBucket::strictDate::testTimeBucketDays	REFUSES	REFUSES_OTHER: does not support	FAIL	OTHER	BOTH_FAIL
+meta::pure::functions::date::tests::timeBucket::dateTime::testTimeBucketDays	REFUSES	REFUSES_OTHER: does not support	PASS		LITE_ANSWERS
+meta::pure::functions::date::tests::timeBucket::dateTime::testTimeBucketHours	REFUSES	REFUSES_OTHER: does not support	PASS		LITE_ANSWERS
+meta::pure::functions::date::tests::timeBucket::dateTime::testTimeBucketMinutes	REFUSES	REFUSES_OTHER: does not support	PASS		LITE_ANSWERS
+meta::pure::functions::date::tests::timeBucket::dateTime::testTimeBucketMonths	REFUSES	REFUSES_OTHER: does not support	PASS		LITE_ANSWERS
+meta::pure::functions::date::tests::timeBucket::dateTime::testTimeBucketSeconds	REFUSES	REFUSES_OTHER: does not support	PASS		LITE_ANSWERS
+meta::pure::functions::date::tests::timeBucket::dateTime::testTimeBucketWeeks	REFUSES	REFUSES_OTHER: does not support	PASS		LITE_ANSWERS
+meta::pure::functions::date::tests::timeBucket::dateTime::testTimeBucketYears	REFUSES	REFUSES_OTHER: does not support	PASS		LITE_ANSWERS
+meta::pure::functions::date::tests::timeBucket::strictDate::testTimeBucketDays	REFUSES	REFUSES_OTHER: does not support	PASS		LITE_ANSWERS
 meta::pure::functions::date::tests::timeBucket::strictDate::testTimeBucketHours	PASS		PASS		SAME
 meta::pure::functions::date::tests::timeBucket::strictDate::testTimeBucketMinutes	PASS		PASS		SAME
-meta::pure::functions::date::tests::timeBucket::strictDate::testTimeBucketMonths	REFUSES	REFUSES_OTHER: does not support	FAIL	OTHER	BOTH_FAIL
+meta::pure::functions::date::tests::timeBucket::strictDate::testTimeBucketMonths	REFUSES	REFUSES_OTHER: does not support	PASS		LITE_ANSWERS
 meta::pure::functions::date::tests::timeBucket::strictDate::testTimeBucketSeconds	PASS		PASS		SAME
-meta::pure::functions::date::tests::timeBucket::strictDate::testTimeBucketWeeks	REFUSES	REFUSES_OTHER: does not support	FAIL	OTHER	BOTH_FAIL
-meta::pure::functions::date::tests::timeBucket::strictDate::testTimeBucketYears	REFUSES	REFUSES_OTHER: does not support	FAIL	OTHER	BOTH_FAIL
+meta::pure::functions::date::tests::timeBucket::strictDate::testTimeBucketWeeks	REFUSES	REFUSES_OTHER: does not support	PASS		LITE_ANSWERS
+meta::pure::functions::date::tests::timeBucket::strictDate::testTimeBucketYears	REFUSES	REFUSES_OTHER: does not support	PASS		LITE_ANSWERS
 meta::pure::functions::hashCode::tests::testHashCode	REFUSES	REFUSES_OTHER: couldn't find dynafunction	FAIL	REFUSED	BOTH_FAIL
 meta::pure::functions::math::hashCode::tests::testHashCodeAggregate	REFUSES	REFUSES_OTHER: couldn't find dynafunction	FAIL	REFUSED	BOTH_FAIL
 meta::pure::functions::math::tests::average::testAverage_Floats	DEFECT	WRONG_ANSWER	FAIL	REFUSED	BOTH_FAIL
@@ -116,7 +116,7 @@ meta::pure::functions::math::tests::max::testMax_NumbersArray	DEFECT	WRONG_ANSWE
 meta::pure::functions::math::tests::max::testMax_Numbers_Relation_Aggregate	PASS		PASS		SAME
 meta::pure::functions::math::tests::max::testMax_Numbers_Relation_Window	PASS		PASS		SAME
 meta::pure::functions::math::tests::maxBy::testMaxBy	REFUSES	REFUSES_OTHER: couldn't find dynafunction	FAIL	REFUSED	BOTH_FAIL
-meta::pure::functions::math::tests::maxBy::testSimpleGroupByMaxBy	REFUSES	REFUSES_OTHER: couldn't find dynafunction	FAIL	DATABASE_ERROR	BOTH_FAIL
+meta::pure::functions::math::tests::maxBy::testSimpleGroupByMaxBy	REFUSES	REFUSES_OTHER: couldn't find dynafunction	PASS		LITE_ANSWERS
 meta::pure::functions::math::tests::median::testMedian_Floats	DEFECT	WRONG_ANSWER	FAIL	REFUSED	BOTH_FAIL
 meta::pure::functions::math::tests::median::testMedian_Floats_Relation_Aggregate	PASS		PASS		SAME
 meta::pure::functions::math::tests::median::testMedian_Floats_Relation_Window	PASS		PASS		SAME
@@ -139,7 +139,7 @@ meta::pure::functions::math::tests::min::testMin_NumbersArray	DEFECT	WRONG_ANSWE
 meta::pure::functions::math::tests::min::testMin_Numbers_Relation_Aggregate	PASS		PASS		SAME
 meta::pure::functions::math::tests::min::testMin_Numbers_Relation_Window	PASS		PASS		SAME
 meta::pure::functions::math::tests::minBy::testMinBy	REFUSES	REFUSES_OTHER: couldn't find dynafunction	FAIL	REFUSED	BOTH_FAIL
-meta::pure::functions::math::tests::minBy::testSimpleGroupByMinBy	REFUSES	REFUSES_OTHER: couldn't find dynafunction	FAIL	DATABASE_ERROR	BOTH_FAIL
+meta::pure::functions::math::tests::minBy::testSimpleGroupByMinBy	REFUSES	REFUSES_OTHER: couldn't find dynafunction	PASS		LITE_ANSWERS
 meta::pure::functions::math::tests::mode::testMode_Float	PASS		FAIL	REFUSED	LITE_BEHIND
 meta::pure::functions::math::tests::mode::testMode_Floats_Relation_Aggregate	PASS		PASS		SAME
 meta::pure::functions::math::tests::mode::testMode_Floats_Relation_Window	PASS		PASS		SAME

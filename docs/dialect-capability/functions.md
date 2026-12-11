@@ -152,7 +152,7 @@ Database types planned with it: H2.
 | `DATE_TRUNC` | emulated | `dateTruncDateGrained: iso_week` |  | 0 |
 | `ADD_INTERVAL` | emulated | `dateUnit, part: dateadd(…, …, …)` |  | 93 |
 | `DATE_DIFF` | emulated | `dateDiffArm` |  | 53 |
-| `TIME_BUCKET` | refused | `a time bucket reached H2, which has no time_bucket()` |  | 109 |
+| `TIME_BUCKET` | emulated | `timeBucket` |  | 109 |
 | `TIMEZONE` | emulated | `by its operands: CAST(FORMATDATETIME((…) AT TIME ZONE …, 'yyyy-MM-dd HH:mm:ss.SSSSSSSSS') AS T... / CAST(CONCAT(CAST(CAST(… AS TIMESTAMP(9)) AS VARCHAR), ' ', …) AS TIMESTAMP(9)...` |  | 6 |
 | `DATE_AT_TIME` | spelled | `an operator (+)` |  | 0 |
 | `EPOCH_NS` | refused | `a nanosecond epoch: H2 keeps microseconds (the Cypher island's nanosecond leg is DuckDB's)` |  | 0 |

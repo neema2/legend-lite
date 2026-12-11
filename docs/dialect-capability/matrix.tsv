@@ -130,7 +130,7 @@ H2	H2	call	MAKE_TIMESTAMP	refused	a date-time constructor reached H2, which has 
 H2	H2	call	DATE_TRUNC	emulated	dateTruncDateGrained: iso_week		0
 H2	H2	call	ADD_INTERVAL	emulated	dateUnit, part: dateadd(…, …, …)		93
 H2	H2	call	DATE_DIFF	emulated	dateDiffArm		53
-H2	H2	call	TIME_BUCKET	refused	a time bucket reached H2, which has no time_bucket()		109
+H2	H2	call	TIME_BUCKET	emulated	timeBucket		109
 H2	H2	call	TIMEZONE	emulated	by its operands: CAST(FORMATDATETIME((…) AT TIME ZONE …, 'yyyy-MM-dd HH:mm:ss.SSSSSSSSS') AS T... / CAST(CONCAT(CAST(CAST(… AS TIMESTAMP(9)) AS VARCHAR), ' ', …) AS TIMESTAMP(9)...		6
 H2	H2	call	DATE_AT_TIME	spelled	an operator (+)		0
 H2	H2	call	EPOCH_NS	refused	a nanosecond epoch: H2 keeps microseconds (the Cypher island's nanosecond leg is DuckDB's)		0
@@ -218,8 +218,8 @@ H2	H2	reducer	QUANTILE_DISC	emulated	by its operands: …PERCENTILE_DISC / …QU
 H2	H2	reducer	CORR	emulated	h2Aggregate: CORR		4
 H2	H2	reducer	COVAR_SAMP	emulated	h2Aggregate: COVAR_SAMP		5
 H2	H2	reducer	COVAR_POP	emulated	h2Aggregate: COVAR_POP		4
-H2	H2	reducer	ARG_MAX	emulated	h2Aggregate: ARG_MAX		1
-H2	H2	reducer	ARG_MIN	emulated	h2Aggregate: ARG_MIN		1
+H2	H2	reducer	ARG_MAX	emulated	argExtreme:  DESC		1
+H2	H2	reducer	ARG_MIN	emulated	argExtreme:  ASC		1
 H2	H2	reducer	WAVG	not_here	lowering marker reached the renderer		0
 H2	H2	reducer	HASH_LIST	not_here	lowering marker reached the renderer		0
 H2	H2	reducer	BOOL_AND	emulated	h2Aggregate: BOOL_AND		0

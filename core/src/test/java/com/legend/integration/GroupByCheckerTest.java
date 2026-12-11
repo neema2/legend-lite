@@ -633,6 +633,109 @@ public class GroupByCheckerTest extends AbstractDatabaseTest {
         }
 
         @Test
+        @DisplayName("a statistic rounded to a screen's places: the reducer under toOne, cast and round")
+        void testRoundedStatistics() throws SQLException {
+            // Pure's statistics are Number (corr Number[0..1]) and round with a scale takes Float[1], so a screen's
+            // rounded statistic is the reducer under a toOne, a cast and the round: one SQL aggregate inside the scalars
+            // (a trader screen's dispersion and correlation, 2026-10-25; before, the cast had no lowering over a reducer)
+            var result = executeRelation("""
+                    |#TDS
+                    grp, px, qty
+                    1, 10.0, 1.0
+                    1, 20.0, 3.0
+                    1, 40.0, 2.0
+                    2, 100.0, 5.0
+                    2, 200.0, 1.0
+                    #->groupBy(~grp, ~[sd:x|$x.px:y|$y->stdDevSample()->cast(@Float)->round(3),
+                        c:x|meta::pure::functions::math::mathUtility::rowMapper($x.px, $x.qty):y|$y->corr()->toOne()->cast(@Float)->round(4)])""");
+            assertEquals(2, result.rowCount());
+            var sd = CheckerResults.collect(result, "grp", "sd");
+            assertEquals(15.275, ((Number) sd.get(1L)).doubleValue(), 0.0, "sd of [10, 20, 40] = 15.2752...");
+            assertEquals(70.711, ((Number) sd.get(2L)).doubleValue(), 0.0, "sd of [100, 200] = 70.7106...");
+            var corr = CheckerResults.collect(result, "grp", "c");
+            assertEquals(0.3273, ((Number) corr.get(1L)).doubleValue(), 0.0, "corr = 0.32732...");
+            assertEquals(-1.0, ((Number) corr.get(2L)).doubleValue(), 0.0, "two points lie on a falling line");
+        }
+
+        @Test
+        @DisplayName("a reducer beside an if over reducers, under a scalar: answers as before the cast's arm")
+        void testReducerBesideAnIfOverReducers() throws SQLException {
+            // the shapes an earlier version of the cast's fix broke (PR #213's audit, 2026-12-10): one reducer reached
+            // through scalars, another under an if -- every reducer is this reduce's, the if's arms included
+            var result = executeRelation("""
+                    |#TDS
+                    grp, val
+                    1, 10
+                    1, 20
+                    1, 30
+                    2, 40
+                    #->groupBy(~grp, ~[s:x|$x.val:y|($y->sum() / if($y->count() == 0, |1, |$y->count()))->round(2),
+                        d:x|$x.val:y|($y->sum() - if($y->count() > 2, |1, |0))->abs()])""");
+            assertEquals(2, result.rowCount());
+            var s = CheckerResults.collect(result, "grp", "s");
+            assertEquals(20.0, ((Number) s.get(1L)).doubleValue(), 0.0, "60 / 3");
+            assertEquals(40.0, ((Number) s.get(2L)).doubleValue(), 0.0, "40 / 1");
+            var d = CheckerResults.collect(result, "grp", "d");
+            assertEquals(59L, ((Number) d.get(1L)).longValue(), "60 - 1");
+            assertEquals(40L, ((Number) d.get(2L)).longValue(), "40 - 0");
+        }
+
+        @Test
+        @DisplayName("the same reduce body over a window: each row its group's answer")
+        void testReducerBesideAnIfOverReducersInAWindow() throws SQLException {
+            var result = executeRelation("""
+                    |#TDS
+                    grp, val
+                    1, 10
+                    1, 20
+                    1, 30
+                    2, 40
+                    #->extend(over(~grp), ~s:{p,w,r|$r.val}:y|($y->sum() / if($y->count() == 0, |1, |$y->count()))->round(2))
+                    ->select(~[grp, s])->distinct()""");
+            assertEquals(2, result.rowCount(), "every row of a group holds its group's one answer");
+            var s = CheckerResults.collect(result, "grp", "s");
+            assertEquals(20.0, ((Number) s.get(1L)).doubleValue(), 0.0, "60 / 3 on each of group 1's rows");
+            assertEquals(40.0, ((Number) s.get(2L)).doubleValue(), 0.0, "40 / 1");
+        }
+
+        @Test
+        @DisplayName("two reducers, each under a toOne and a cast: a range rounded")
+        void testTwoCastReducers() throws SQLException {
+            var result = executeRelation("""
+                    |#TDS
+                    grp, val
+                    1, 10.0
+                    1, 20.0
+                    1, 30.0
+                    2, 40.0
+                    #->groupBy(~grp, ~r:x|$x.val:y|($y->max()->toOne()->cast(@Float) - $y->min()->toOne()->cast(@Float))->round(2))""");
+            assertEquals(2, result.rowCount());
+            var r = CheckerResults.collect(result, "grp", "r");
+            assertEquals(20.0, ((Number) r.get(1L)).doubleValue(), 0.0, "30 - 10");
+            assertEquals(0.0, ((Number) r.get(2L)).doubleValue(), 0.0, "40 - 40");
+        }
+
+        @Test
+        @DisplayName("A cast that reads no row, beside a reducer, keeps the scalar rule")
+        void testRowlessCastBesideAReducer() throws SQLException {
+            // ('a' + 'b') reads no row: it lowers by the scalar rule, whose +
+            // on strings is a concatenation, never this reduce's reducer
+            // (2026-12-11: a cast arm over every cast took the + for plus)
+            var result = executeRelation("""
+                    |#TDS
+                    grp, val
+                    1, 10
+                    1, 20
+                    1, 30
+                    2, 40
+                    #->groupBy(~grp, ~s:x|$x.val:y|if($y->count() > 2, |$y->sum()->toString(), |('a' + 'b')->cast(@String)))""");
+            assertEquals(2, result.rowCount());
+            var r = CheckerResults.collect(result, "grp", "s");
+            assertEquals("60", r.get(1L));
+            assertEquals("ab", r.get(2L));
+        }
+
+        @Test
         @DisplayName("stdDev + average: analytics pattern")
         void testStdDevAndAverage() throws SQLException {
             var result = executeRelation("""

@@ -1,0 +1,21 @@
+PLATFORM pure core_ms=19600 system_ms=80478
+RESULT pure run=1 compile_ms=5803.5 ok=true phases={Compiling repositories in the following =0.141964, Compiling 'null' sources=0.073008, Parsing non-repository sources=1784.971941, Binding=2961.0340889999875, Unbinding=149.96822900000024, Validating non-repository=905.421245, Finished compiling null in=0.38801}
+  (unload 36057 ms)
+RESULT pure run=2 compile_ms=4664.1 ok=true phases={Compiling repositories in the following =0.11259, Compiling 'null' sources=0.076799, Parsing non-repository sources=1269.375036, Binding=2334.0038169999934, Unbinding=123.5909349999999, Validating non-repository=935.722064, Finished compiling null in=0.31966}
+  (unload 34819 ms)
+RESULT pure run=3 compile_ms=5124.8 ok=true phases={Compiling repositories in the following =0.118603, Compiling 'null' sources=0.065079, Parsing non-repository sources=1526.041142, Binding=2257.0696519999588, Unbinding=125.08997500000008, Validating non-repository=1215.301186, Finished compiling null in=0.315592}
+  (unload 36422 ms)
+RESULT pure run=4 compile_ms=5238.4 ok=true phases={Compiling repositories in the following =0.105167, Compiling 'null' sources=0.051263, Parsing non-repository sources=1700.189488, Binding=2400.516045999996, Unbinding=134.6085229999999, Validating non-repository=1001.84357, Finished compiling null in=0.340099}
+  (unload 36647 ms)
+RESULT pure run=5 compile_ms=4455.3 ok=true phases={Compiling repositories in the following =0.107252, Compiling 'null' sources=0.056306, Parsing non-repository sources=1174.630987, Binding=2183.730483999985, Unbinding=121.99076599999997, Validating non-repository=973.864855, Finished compiling null in=0.280967}
+  (unload 35376 ms)
+RESULT pure run=6 compile_ms=4414.2 ok=true phases={Compiling repositories in the following =0.219793, Compiling 'null' sources=0.070551, Parsing non-repository sources=1174.857522, Binding=2132.631684999999, Unbinding=120.0608959999999, Validating non-repository=985.417865, Finished compiling null in=0.239196}
+  (unload 36706 ms)
+RESULT pure run=7 compile_ms=5377.0 ok=true phases={Compiling repositories in the following =0.130455, Compiling 'null' sources=0.046243, Parsing non-repository sources=1659.547248, Binding=2451.518237999998, Unbinding=130.71202800000006, Validating non-repository=1134.169606, Finished compiling null in=0.283804}
+  (unload 37116 ms)
+RESULT pure run=8 compile_ms=4471.5 ok=true phases={Compiling repositories in the following =0.118207, Compiling 'null' sources=0.107803, Parsing non-repository sources=1238.21988, Binding=2145.7360969999813, Unbinding=118.09702800000002, Validating non-repository=968.12191, Finished compiling null in=0.221196}
+  (unload 35632 ms)
+RESULT pure run=9 compile_ms=4711.5 ok=true phases={Compiling repositories in the following =0.194904, Compiling 'null' sources=0.072298, Parsing non-repository sources=1426.827529, Binding=2220.227093000007, Unbinding=117.61111800000013, Validating non-repository=945.501607, Finished compiling null in=0.299083}
+  (unload 35972 ms)
+RESULT pure run=10 compile_ms=4646.2 ok=true phases={Compiling repositories in the following =0.104146, Compiling 'null' sources=0.04945, Parsing non-repository sources=1236.547942, Binding=2304.5729649999835, Unbinding=112.89693799999989, Validating non-repository=991.103318, Finished compiling null in=0.290666}
+  (unload 35852 ms)

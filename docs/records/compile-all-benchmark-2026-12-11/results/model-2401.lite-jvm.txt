@@ -1,0 +1,12 @@
+  boundary model/elements: THREW java.lang.IllegalArgumentException: Nesting depth exceeds limit of 64 at line 1 col 6425529
+lite: 5178 function names; 0 errors; model/check 13 chars; model/elements 97 chars
+RESULT lite run=1 parse_ms=441.2 elements_AtoF_ms=1510.6 compile_all_ms=1182.5 model_check_ms=622.0 model_elements_ms=816.1 boundary_check_ms=563.6 boundary_elements_ms=507.6 errors=0 elements_chars=97
+RESULT lite run=2 parse_ms=91.3 elements_AtoF_ms=243.8 compile_all_ms=444.2 model_check_ms=539.2 model_elements_ms=543.5 boundary_check_ms=431.7 boundary_elements_ms=404.9 errors=0 elements_chars=97
+RESULT lite run=3 parse_ms=96.4 elements_AtoF_ms=246.5 compile_all_ms=363.0 model_check_ms=385.9 model_elements_ms=608.7 boundary_check_ms=461.5 boundary_elements_ms=468.9 errors=0 elements_chars=97
+RESULT lite run=4 parse_ms=81.2 elements_AtoF_ms=223.4 compile_all_ms=357.9 model_check_ms=327.1 model_elements_ms=400.6 boundary_check_ms=335.1 boundary_elements_ms=436.8 errors=0 elements_chars=97
+RESULT lite run=5 parse_ms=90.3 elements_AtoF_ms=220.3 compile_all_ms=364.4 model_check_ms=341.0 model_elements_ms=400.6 boundary_check_ms=324.6 boundary_elements_ms=390.4 errors=0 elements_chars=97
+RESULT lite run=6 parse_ms=78.3 elements_AtoF_ms=212.1 compile_all_ms=320.4 model_check_ms=321.8 model_elements_ms=444.5 boundary_check_ms=361.1 boundary_elements_ms=430.7 errors=0 elements_chars=97
+RESULT lite run=7 parse_ms=83.2 elements_AtoF_ms=221.0 compile_all_ms=330.4 model_check_ms=321.0 model_elements_ms=479.0 boundary_check_ms=335.6 boundary_elements_ms=463.4 errors=0 elements_chars=97
+RESULT lite run=8 parse_ms=83.1 elements_AtoF_ms=212.0 compile_all_ms=340.7 model_check_ms=312.2 model_elements_ms=412.5 boundary_check_ms=322.3 boundary_elements_ms=435.8 errors=0 elements_chars=97
+RESULT lite run=9 parse_ms=79.0 elements_AtoF_ms=215.4 compile_all_ms=332.4 model_check_ms=348.3 model_elements_ms=403.5 boundary_check_ms=339.3 boundary_elements_ms=407.1 errors=0 elements_chars=97
+RESULT lite run=10 parse_ms=82.2 elements_AtoF_ms=224.4 compile_all_ms=356.0 model_check_ms=341.3 model_elements_ms=455.8 boundary_check_ms=339.0 boundary_elements_ms=447.4 errors=0 elements_chars=97

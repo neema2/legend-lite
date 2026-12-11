@@ -43,6 +43,7 @@ legend_java_library(
     # not yet written to the null discipline (Bazel workplan P1-20: NullAway forced on everywhere, 2026-10-04, found 792 errors in the first wave)
     nullaway = False,
     srcs = glob(["src/main/java/**/*.java"], exclude = [
+        "src/main/java/perf/CompileAllBench.java",
         "src/main/java/perf/TokenDump.java",
         "src/main/java/planoracle/**",
     ]),
@@ -78,6 +79,36 @@ legend_java_library(
     ("parse", "ParseMain"),
     ("lite_parse", "LiteParseMain"),
 ]]
+
+# THE COMPILE-ALL BENCHMARK's JVM half (tools/compile-bench/README.md): model-2401 parsed and compiled whole by
+# legend-lite on the JVM (through planner.Boundary too, the members //wasm:planner and //native:compiler run) or by
+# legend-engine, every run timed. A measuring tool for a quiet machine, never a test:
+#   bazel run //tools/engine-runner:compile_all_bench -- lite|litecheck|engine|audit-lite|audit-engine [--flavor F] [--runs N]
+legend_java_binary(
+    name = "compile_all_bench",
+    testonly = True,
+    srcs = ["src/main/java/perf/CompileAllBench.java"],
+    data = [
+        "//tools/compile-bench:model-2401.pure",
+        "//tools/compile-bench:models",
+    ],
+    jvm_flags = [
+        "-Xmx6g",
+        "-Xss16m",
+        "-Duser.timezone=GMT",
+        # the common model's runfiles path (the other flavors beside it)
+        "-Dcompilebench.model=$(rlocationpath //tools/compile-bench:model-2401.pure)",
+    ],
+    main_class = "perf.CompileAllBench",
+    tags = ["manual"],
+    visibility = ["//tools/compile-bench:__pkg__"],
+    deps = [
+        ":runner",
+        "//core",
+        "//wasm:boundary",
+        "@rules_java//java/runfiles",
+    ] + _RUNNER_DEPS,
+)
 
 # vocab.tsv: every literal token the runner's lexers know, at the pinned release (TokenDump over the runner's jars),
 # kept as an upgrade's record. `bazel run //tools/engine-runner:update_vocab` writes it (Bazel workplan P2-18).

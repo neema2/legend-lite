@@ -1049,7 +1049,7 @@
   },
   {
    "key": "shard-23",
-   "title": "shard-23: datacube 8, checks 1",
+   "title": "shard-23: datacube 8, checks 1, parser_equivalence 1",
    "stage": "late",
    "noc": false,
    "est_s": 302,
@@ -1058,7 +1058,8 @@
    ],
    "lanes": {
     "datacube": 8,
-    "checks": 1
+    "checks": 1,
+    "parser_equivalence": 1
    },
    "targets": [
     "//datacube:config_test",
@@ -1068,6 +1069,7 @@
     "//datacube:table_output_test",
     "//datacube:timeseries_queries_test",
     "//datacube:window_columns_test",
+    "//tools/compile-bench:tools_build_test",
     "//tools/deps:query_store_page_closure_test",
     "//wasm:product_module_test"
    ]
@@ -1715,6 +1717,7 @@
   "parser_equivalence": [
    "//parser-equivalence:parser_parity",
    "//parser-equivalence:round_trip_proof",
+   "//tools/compile-bench:tools_build_test",
    "//wasm:round_trip_test"
   ],
   "pct_channel_b": [
@@ -1852,6 +1855,7 @@
   ]
  },
  "unmeasured": [
+  "//tools/compile-bench:tools_build_test",
   "//tools/guards:classpath_test"
  ]
 }

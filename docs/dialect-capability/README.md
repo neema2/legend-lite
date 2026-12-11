@@ -37,7 +37,7 @@ input).
 
 | dialect | database types | spelled | emulated | refused | not here | written, not reached by PCT |
 |---|---|---:|---:|---:|---:|---:|
-| H2 ([functions](functions.md#h2), [aggregates](aggregates.md#h2)) | H2 | 80 | 89 | 50 | 18 | 38 |
+| H2 ([functions](functions.md#h2), [aggregates](aggregates.md#h2)) | H2 | 80 | 90 | 49 | 18 | 38 |
 | Postgres ([functions](functions.md#postgres), [aggregates](aggregates.md#postgres)) | Postgres | 75 | 136 | 8 | 18 | 45 |
 | Snowflake ([functions](functions.md#snowflake), [aggregates](aggregates.md#snowflake)) | Snowflake | 96 | 117 | 6 | 18 | 48 |
 | Trino ([functions](functions.md#trino), [aggregates](aggregates.md#trino)) | Trino | 85 | 129 | 5 | 18 | 48 |
@@ -182,7 +182,7 @@ input).
 | `DATE_TRUNC` | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· | E· |
 | `ADD_INTERVAL` | E | E | E | E | E | E | E | E | E | E | E | E· |
 | `DATE_DIFF` | E | E | E | E | E | E | E | E | E | E | E | E· |
-| `TIME_BUCKET` | R | E | E | E | E | E | E | E | E | E | E | E· |
+| `TIME_BUCKET` | E | E | E | E | E | E | E | E | E | E | E | E· |
 | `TIMEZONE` | E | S | E | E | E | E | S | E | E | E | E | E· |
 | `DATE_AT_TIME` | S· | S· | S· | E· | S· | R | S· | R | E· | S· | S· | R |
 | `EPOCH_NS` | R | R | R | R | R | R | S· | R | R | R | R | R |
