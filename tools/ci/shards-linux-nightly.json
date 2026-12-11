@@ -25,15 +25,16 @@
   },
   {
    "key": "extra-02",
-   "title": "extra-02: nightly_reports 2",
+   "title": "extra-02: nightly_reports 3",
    "stage": "early",
    "noc": false,
-   "est_s": 536,
+   "est_s": 551,
    "waits_for": [],
    "lanes": {
-    "nightly_reports": 2
+    "nightly_reports": 3
    },
    "targets": [
+    "//core:arrow_scorecard_timing_test",
     "//core:seam_benchmark",
     "//core:seam_benchmark_small_heap"
    ]
@@ -62,6 +63,7 @@
  "whole_lanes": [],
  "lanes": {
   "nightly_reports": [
+   "//core:arrow_scorecard_timing_test",
    "//core:seam_benchmark",
    "//core:seam_benchmark_small_heap",
    "//datacube:model_scale_measure",
@@ -74,5 +76,7 @@
    "//core:ts_scale_measure_postgres"
   ]
  },
- "unmeasured": []
+ "unmeasured": [
+  "//core:arrow_scorecard_timing_test"
+ ]
 }

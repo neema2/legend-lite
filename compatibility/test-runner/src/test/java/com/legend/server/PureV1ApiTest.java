@@ -45,10 +45,11 @@ class PureV1ApiTest {
 
     /** Lite's own route, run nothing: {@code /api/lite/v1/<operation>} (lite's API v1 spec §2). */
     private static LiteV1Api.Answer lite(String operation, String body) {
-        return LiteV1Api.route(operation.startsWith("/") ? operation : LiteV1Planning.API + operation, body,
+        LiteV1Api.Buffered whole = new LiteV1Api.Buffered();
+        return whole.answer(LiteV1Api.route(operation.startsWith("/") ? operation : LiteV1Planning.API + operation, body,
                 (query, runtime, values, output) -> {
                     throw new AssertionError("nothing is run here");
-                }, LiteV1Api.Models.COMPILED);
+                }, LiteV1Api.Models.COMPILED, whole));
     }
 
     /** E8 through the server's driver, as {@code LegendHttpServer} runs it. */
@@ -636,15 +637,98 @@ class PureV1ApiTest {
                 + "->serialize(#{demo::trading::Trade{tradeId}}#)->from(demo::trading::TradingMapping, demo::trading::H2Runtime)", false).json();
         LiteV1Api.Answer graph = com.legend.edge.PureV1Routes.executeArrow("{\"function\":" + fetch + ",\"model\":"
                 + Json.toCompact(Map.of("_type", "text", "code", trading)) + "}", SHIPPED,
-                LiteV1Api.Models.COMPILED);
+                LiteV1Api.Models.COMPILED, new LiteV1Api.Buffered());
         assertEquals(500, graph.status(), graph.json());
         assertTrue(Json.parseObject(graph.json()).getString("message").contains("graph fetch"), graph.json());
     }
 
-    /** The content of a zstd frame of raw blocks (RFC 8878: the magic, the frame header with an 8-byte content size
-     *  and a window descriptor, then blocks of a 3-byte header each), as the writer lays it out. */
+    /**
+     * E8 in upstream's Arrow format is WRITTEN AS THE RUN MAKES IT (the Arrow data path's P0, 2026-12-07; the P0 audit's
+     * SHOULD-FIX 4b): an answer of 2,500 rows, three batches, reaches its response in many writes as the run makes each
+     * batch -- held whole, it would arrive in one -- and its frame holds the whole stream, the end marker last.
+     */
+    @Test
+    void e8_executeArrow_isWrittenAsTheRunMakesIt() throws Exception {
+        StringBuilder csv = new StringBuilder("ID,NAME\\n");
+        for (int i = 1; i <= 2500; i++) {
+            csv.append(i).append(",n").append(i).append("\\n");
+        }
+        String rows = """
+                Class big::Row { id: Integer[1]; name: String[1]; }
+                ###Relational
+                Database big::DB ( Schema S ( Table T (ID BIGINT PRIMARY KEY, NAME VARCHAR(20)) ) )
+                ###Mapping
+                Mapping big::M
+                (
+                  *big::Row: Relational
+                  {
+                    ~primaryKey ([big::DB] S.T.ID)
+                    ~mainTable [big::DB] S.T
+                    id: [big::DB] S.T.ID,
+                    name: [big::DB] S.T.NAME
+                  }
+                )
+                ###Connection
+                RelationalDatabaseConnection big::Conn { store: big::DB; type: DuckDB; specification: DuckDB { }; auth: Test; }
+                ###Runtime
+                Runtime big::RT { mappings: [ big::M ]; connections: [ big::DB: [ db: big::Conn ] ]; }
+                ###Data
+                Data big::Rows
+                {
+                  Relational
+                  #{
+                    S.T:
+                      '%s';
+                  }#
+                }
+                """.formatted(csv);
+        String fn = com.legend.edge.PureV1Routes.grammarToJsonLambda("|big::Row.all()->project(~[id: r|$r.id, name:"
+                + " r|$r.name])->sort(~id->ascending())->from(big::M, big::RT)", false).json();
+        String request = "{\"clientVersion\":\"vX_X_X\",\"function\":" + fn + ",\"model\":"
+                + Json.toCompact(Map.of("_type", "text", "code", rows))
+                + ",\"context\":{\"_type\":\"BaseExecutionContext\"}}";
+        int[] writes = {0};
+        java.io.ByteArrayOutputStream body = new java.io.ByteArrayOutputStream();
+        LiteV1Api.Response counting = new LiteV1Api.Response() {
+            @Override
+            public java.io.OutputStream open(String contentType, Map<String, String> headers) {
+                assertEquals("application/json", contentType);
+                assertEquals("FormatNotSet", headers.get("x-legend-response-format"));
+                return new java.io.OutputStream() {
+                    @Override
+                    public void write(int b) {
+                        writes[0]++;
+                        body.write(b);
+                    }
+
+                    @Override
+                    public void write(byte[] b, int off, int len) {
+                        writes[0]++;
+                        body.write(b, off, len);
+                    }
+                };
+            }
+        };
+        LiteV1Api.Answer a = com.legend.edge.PureV1Routes.route("/api/pure/v1/execution/execute",
+                "serializationFormat=ARROW_IPC", request, SHIPPED, LiteV1Api.Models.COMPILED, counting);
+        assertTrue(a.isWritten(), a.status() + ": " + a.json());
+        // the frame's header, the schema, three batches (each a block header and its bytes), the end, the last block
+        assertTrue(writes[0] >= 8, "written as the run made it, in " + writes[0] + " writes");
+        byte[] stream = rawBlocks(body.toByteArray());
+        assertEquals(-1, stream[0], "the continuation marker first");
+        assertEquals(-1, stream[stream.length - 8], "the end marker last");
+        String text = new String(stream, java.nio.charset.StandardCharsets.ISO_8859_1);
+        assertTrue(text.contains("n2500"), "the last row's text");
+    }
+
+    /** The content of a zstd frame of raw blocks (RFC 8878 §3.1.1: the magic, the frame header -- its descriptor, a
+     *  window descriptor unless single-segment, a content size of the length the descriptor states (none since the
+     *  streamed frame, the Arrow data path's decision 7, 2026-12-07) -- then blocks of a 3-byte header each). */
     private static byte[] rawBlocks(byte[] frame) {
-        int at = 4 + 1 + 1 + 8;
+        int descriptor = frame[4] & 0xFF;
+        boolean single = (descriptor >>> 5 & 1) == 1;
+        int at = 4 + 1 + (single ? 0 : 1) + new int[] {0, 1, 2, 4}[descriptor & 3]
+                + new int[] {single ? 1 : 0, 2, 4, 8}[descriptor >>> 6];
         java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
         while (true) {
             int header = (frame[at] & 0xFF) | ((frame[at + 1] & 0xFF) << 8) | ((frame[at + 2] & 0xFF) << 16);

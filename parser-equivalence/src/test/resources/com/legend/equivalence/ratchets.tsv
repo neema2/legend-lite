@@ -465,6 +465,8 @@ own_corpus.matched:src/test/java/com/legend/resolver/StoreResolverTest.java	4
 
 own_corpus.matched:src/test/java/com/legend/resolver/ValueMapPlacementTest.java	4
 
+own_corpus.matched:src/test/java/com/legend/server/ArrowScorecardTest.java	5
+
 own_corpus.matched:src/test/java/com/legend/server/ConnectionIsolationTest.java	10
 
 own_corpus.matched:src/test/java/com/legend/server/ConnectionLeaseH2Test.java	5
@@ -489,7 +491,7 @@ own_corpus.matched:src/test/java/com/legend/server/ProjectRowsTest.java	9
 
 own_corpus.matched:src/test/java/com/legend/server/PureLspServerTest.java	8
 
-own_corpus.matched:src/test/java/com/legend/server/PureV1ApiTest.java	6
+own_corpus.matched:src/test/java/com/legend/server/PureV1ApiTest.java	12
 
 own_corpus.matched:src/test/java/com/legend/server/PureV1HttpTest.java	5
 

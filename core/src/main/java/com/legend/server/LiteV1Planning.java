@@ -136,10 +136,11 @@ public final class LiteV1Planning {
      * name, kind {@code request} (spec §4; the orchestrator's ruling of 2026-11-17: until then it defaulted to json, G7).
      * Either format answers the run's id beside it, the header {@link #EXECUTION_HEADER}: the id each of the run's
      * statements binds, so the caller finds the run in the database's own log (the one-edition program's L7, census C35,
-     * the user's ruling of 2026-12-03, "Yes on run id": the id a fact of every answer).
+     * the user's ruling of 2026-12-03, "Yes on run id": the id a fact of every answer). The Arrow answer is written to
+     * {@code response} as the run makes it, its id the response's header ({@link LiteV1Api.Response}: the Arrow data
+     * path's P0, 2026-12-07; until then held whole and answered as bytes); the JSON answer is this method's.
      */
-    public static Answer queryRun(String body, Runner runner, Models models) {
-        java.io.ByteArrayOutputStream arrow = new java.io.ByteArrayOutputStream();
+    public static Answer queryRun(String body, Runner runner, Models models, LiteV1Api.Response response) {
         boolean[] asArrow = {false};
         java.util.UUID[] ran = {null};
         Answer answered = LiteV1Api.answer(() -> {
@@ -155,7 +156,7 @@ public final class LiteV1Planning {
             return models.with(LiteV1Api.text(request, "model"), ctx -> {
                 com.legend.TypedQuery typed = com.legend.Compiler.query(ctx, query);
                 Answered rows = new Answered();
-                ShapedArrow shaped = asArrow[0] ? new ShapedArrow(arrow) : null;
+                ShapedArrow shaped = asArrow[0] ? new ShapedArrow(response) : null;
                 try {
                     runner.run(typed, runtime, values, new com.legend.result.Output.Rows(shaped != null ? shaped
                             : rows));
@@ -170,9 +171,9 @@ public final class LiteV1Planning {
         if (answered.status() != 200) {
             return answered;
         }
-        Map<String, String> headers = Map.of(EXECUTION_HEADER, ran[0].toString());
-        return asArrow[0] ? Answer.bytes(200, arrow.toByteArray(), ARROW, headers)
-                : new Answer(200, answered.json(), answered.contentType(), null, headers);
+        return asArrow[0] ? Answer.written()
+                : new Answer(200, answered.json(), answered.contentType(), null,
+                        Map.of(EXECUTION_HEADER, ran[0].toString()));
     }
 
     /**
@@ -289,43 +290,52 @@ public final class LiteV1Planning {
     /**
      * {@code query/run}'s ARROW ANSWER (spec §4): one IPC stream of typed columns ({@code result.ArrowWriter}, the plan's
      * facts as each field's metadata), the answer's shape in the stream's metadata ({@code legend.shape}) -- what the JSON
-     * answer says as {@code shape}. A receiver of the run's; it decides nothing.
+     * answer says as {@code shape}. Written to the response as the run makes it (the Arrow data path's P0, 2026-12-07):
+     * the response opened once the run tells the answer, its id the response's header. A receiver of the run's; it
+     * decides nothing.
      */
     static final class ShapedArrow implements com.legend.result.ResultSink {
         /** The stream's metadata, its shape once the run tells it. */
         private final Map<String, String> told = new java.util.LinkedHashMap<>();
-        private final com.legend.result.ArrowWriter writer;
+        private final LiteV1Api.Response response;
+        /** The writer, once the run tells the answer and the response is opened. */
+        private com.legend.result.@com.legend.base.Nullable ArrowWriter writer;
         /** The run the answer is of, once it is told. */
         private java.util.@com.legend.base.Nullable UUID execution;
 
-        ShapedArrow(java.io.OutputStream out) {
-            this.writer = new com.legend.result.ArrowWriter(out, columns -> {
-                if (!told.containsKey("legend.shape")) {
-                    throw new IllegalStateException("the run told its columns before its answer's shape");
-                }
-                return told;
-            });
+        ShapedArrow(LiteV1Api.Response response) {
+            this.response = response;
         }
 
         @Override
         public void answers(com.legend.result.Answer answer) {
             execution = answer.execution();
             told.put("legend.shape", answer.shape().name());
+            try {
+                writer = new com.legend.result.ArrowWriter(response.open(ARROW,
+                        Map.of(EXECUTION_HEADER, answer.execution().toString())), told);
+            } catch (java.io.IOException e) {
+                throw new java.io.UncheckedIOException(e);
+            }
+        }
+
+        private com.legend.result.ArrowWriter writer() {
+            return java.util.Objects.requireNonNull(writer, "the run told its columns before its answer");
         }
 
         @Override
         public void columns(List<com.legend.executionplan.ExecutionPlan.Column> columns) throws java.io.IOException {
-            writer.columns(columns);
+            writer().columns(columns);
         }
 
         @Override
         public void batch(com.legend.result.Batch batch) throws java.io.IOException {
-            writer.batch(batch);
+            writer().batch(batch);
         }
 
         @Override
         public void end() throws java.io.IOException {
-            writer.end();
+            writer().end();
         }
     }
 

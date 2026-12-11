@@ -362,18 +362,21 @@
   },
   {
    "key": "shard-13",
-   "title": "shard-13: core 6, servers 4, pct_more 3, pct_duckdb 1",
+   "title": "shard-13: core 6, servers 4, pct_more 3, perf 2, pct_duckdb 1",
    "stage": "early",
    "noc": true,
-   "est_s": 295,
+   "est_s": 312,
    "waits_for": [],
    "lanes": {
     "core": 6,
     "servers": 4,
     "pct_more": 3,
+    "perf": 2,
     "pct_duckdb": 1
    },
    "targets": [
+    "//core:arrow_scorecard_heap_test",
+    "//core:arrow_scorecard_test",
     "//core:arrow_writer_test",
     "//core:core_edge_tests_integration_sqlite",
     "//core:core_tests_protocol",
@@ -2114,6 +2117,10 @@
    "//pct:pct_postgres_standard",
    "//pct:pct_postgres_unclassified"
   ],
+  "perf": [
+   "//core:arrow_scorecard_heap_test",
+   "//core:arrow_scorecard_test"
+  ],
   "sdlc": [
    "//depot-client:server_test",
    "//depot-client:wasm_test",
@@ -2240,6 +2247,8 @@
   ]
  },
  "unmeasured": [
+  "//core:arrow_scorecard_heap_test",
+  "//core:arrow_scorecard_test",
   "//tools/guards:classpath_test"
  ]
 }

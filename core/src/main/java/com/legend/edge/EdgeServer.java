@@ -57,11 +57,11 @@ public final class EdgeServer {
 
             @Override
             public LiteV1Api.Answer answer(String method, String path, @com.legend.base.Nullable String rawQuery,
-                    String body) {
+                    String body, LiteV1Api.Response response) {
                 if (!"POST".equals(method)) {
                     return new LiteV1Api.Answer(405, "{\"error\":\"Method not allowed\"}");
                 }
-                return PureV1Routes.route(path, rawQuery, body, runner, LiteV1Api.Models.COMPILED);
+                return PureV1Routes.route(path, rawQuery, body, runner, LiteV1Api.Models.COMPILED, response);
             }
         };
     }
@@ -76,7 +76,7 @@ public final class EdgeServer {
 
             @Override
             public LiteV1Api.Answer answer(String method, String path, @com.legend.base.Nullable String rawQuery,
-                    String body) {
+                    String body, LiteV1Api.Response response) {
                 return new LiteV1Api.Answer(200, "\"" + SavedQueries.ANONYMOUS + "\"");
             }
         };
@@ -111,7 +111,7 @@ public final class EdgeServer {
 
             @Override
             public com.legend.server.LiteV1Api.Answer answer(String method, String path,
-                    @com.legend.base.Nullable String rawQuery, String body) {
+                    @com.legend.base.Nullable String rawQuery, String body, LiteV1Api.Response response) {
                 com.legend.queries.SavedQueries.Answer a =
                         LegendHttpServer.storeAnswer(QUERY_STORE, queryStore, cubeStore, method, path, rawQuery, body);
                 return new com.legend.server.LiteV1Api.Answer(a.status(), StoreWords.engineAnswer(a));

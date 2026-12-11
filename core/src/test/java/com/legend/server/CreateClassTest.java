@@ -359,7 +359,7 @@ class CreateClassTest {
     };
 
     private static LiteV1Api.Answer route(String body) {
-        return LiteV1Api.route("/api/lite/v1/model/createClass", body, NO_RUN, LiteV1Api.Models.COMPILED);
+        return Held.route("/api/lite/v1/model/createClass", body, NO_RUN, LiteV1Api.Models.COMPILED);
     }
 
     private static void refused(String body, String expected) {
