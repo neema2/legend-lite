@@ -230,8 +230,14 @@ is built on it, as RUN_SIDE §10.3 already requires.
 
 **RULED 2026-12-11** (the user: "D7 yes but do we need own PR or we just need to do it as part of this work? Nothing on
 main yet"): on the branch, before any slice is cut, so every slice lands on 43.1 and slice 7 goes (nothing on `main`
-was ever on 42.7). `tools/deephaven/deephaven.bzl` pins server-jetty 43.1 (sha256 855299f3...); the server lanes are
-measured again on it.
+was ever on 42.7).
+
+**Tried 2026-12-11 and undone: the server stays on 42.7.** With `tools/deephaven/deephaven.bzl` at server-jetty 43.1
+(sha256 855299f35e07921933723d4b147bd7c18b1f2dbca7237717b9da16655dbb8628), every page that reads rows failed: 43.1
+writes some schemas with Arrow's RunEndEncoded type (type 22), which no apache-arrow JavaScript release reads (17.0.0,
+the pin, through 21.2.0: none handles it in `ipc/metadata/message.mjs`). The protocol definitions are 43.1's (D6, done);
+the server is 42.7 again, and the move is slice 7 once more, after one of: lite's own reader of that type in the
+browser, a server setting that writes plain columns (not yet found), or an Arrow release that reads it.
 
 - **(a) Recommended: move to 43.1 in its own small PR**, the server lanes run by hand.
   - *Pros:* the server and the Apache definitions are one release; it is current.
@@ -434,7 +440,7 @@ notes. Slices on the same line can run in parallel.
 | 4 | Ingest: grammar, `IngestPlanner`, topics, milestoned columns (with the corpus regeneration) | 2 | LakehouseIngestTest, the stress suites, the differential | run-heavy |
 | 5 | Deployment: the element, `DeploymentPlanner`, the loader, D8's setting | 2, 4 | DeploymentPlannerTest | run-heavy |
 | 6 | The Deephaven dialect and wire (no kept base yet), the planner's door, A3's sentence, invariant 3's amendment | 1 | DeephavenDialectTest, DeephavenWireTest, the message test | run-heavy |
-| 7 | ~~The pin to 43.1 (D7)~~: done on the branch before the slices are cut (D7, ruled 2026-12-11) | -- | -- | -- |
+| 7 | The server to 43.1 (D7): tried on the branch 2026-12-11 and undone, its rows' RunEndEncoded unread by the browser's Arrow; once that is read | -- | the server lanes on 43.1 | run-heavy |
 | 8 | Lite API v1: a grid runs the whole plan (D2) | -- | DataCube's lanes, the conformance suite, budgets | run-heavy |
 | 9 | The kept base (D5): its node (v63), its `SqlSource`, the identity guard first | 6, 8 | the identity guard, plan round trips, the runners' refusals | run-heavy |
 | 10 | Lite API v1: live and windows (D4); the tab's live DuckDB behind it | 8 | the conformance suite's live cases | -- |
