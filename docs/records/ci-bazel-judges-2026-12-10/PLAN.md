@@ -329,8 +329,9 @@ failed runs since 2026-11, and so what `tools/ci/rerun.py` reads:
     as incompatible, named one by one with `--skip_incompatible_explicit_targets` or in a suite (the audit of PR 3,
     #208, by probe); the exit 4 came from the tag filter alone, which leaves Bazel no test target at all. PR 3's first
     commit built per-platform lists of incompatible tests anyway, on the wrong premise; the audit failed it. The user,
-    2026-12-10, asked whether to drop the lists: "Drop them, keep constraints". Every map holds every lane test, and
-    Bazel skips one where it does not run.
+    2026-12-10, asked whether to drop the lists: "Drop them, keep constraints". Every map held every lane test, and
+    Bazel skipped one where it did not run; since PR 5 (2026-12-11) each map holds exactly its platform suite's tests
+    (`tools/ci/platform_suites.bzl`), and a constraint is left only where a test cannot run.
 - **The late shards' head start** becomes `bazel build --nobuild` with the test flags: exit 0 on success, with no grep
   for "Couldn't start the build". The first trial measures how much of it the test step reuses.
 - **The warehouse launch check** (`bazel run //warehouse:serve -- --port 'x&y z'` and a grep, in YAML) becomes a Bazel
@@ -612,7 +613,7 @@ group, the known-red suites were emptied (#201), and the trial 48655630268 ran t
 | `tools/ci/BUILD.bazel` | the known-red suites as heavy groups (`heavy_groups_test`: each in one group) | 1 |
 | the night's map (`tools/ci/shards-linux-nightly.json`) | repacked without the known reds | 1 |
 | `tools/ci/shards.py`, `tools/ci/repack.sh`, the maps | each test only in its compatible platforms' maps (not built: found unneeded, 6.6) | 3 |
-| | the heavy correctness groups into the PR map, and so into each platform's (every map holds every lane test); the night's extra map the measurements and scale tests alone | 5 |
+| | the heavy correctness groups into the PR map; each platform's map holds exactly its platform suite's tests (`tools/ci/platform_suites.bzl`: Linux x86-64 `//gates:lanes`, the others `//gates:lanes_every_platform`); the night's extra map the measurements and scale tests alone | 5 |
 | `tools/ci/lane-flags.sh` | `bazel_exit`: a failed Bazel command's exit, written for the rerun rule | 2 |
 | | the platform branch gone | 3 |
 | `pct/BUILD.bazel` | the arm64 constraint on the stdDev test (transition; out the same day, #186 having fixed it) | 1 |
@@ -657,7 +658,7 @@ group, the known-red suites were emptied (#201), and the trial 48655630268 ran t
 | 2. Infrastructure | the flags of 5a; `rerun.py` from facts; `bazel-retry.sh` deleted | PR 1 (`results.json`), 1b |
 | 3. Where tests run | constraints in place of `ci-linux-only`; channel B on every platform; maps per platform (found unneeded, 6.6); the head start without a grep; the warehouse check as a test, its `bazel run` kept (6.6) | PR 1 |
 | 4. Measured deletions | the download cache, the diagnostics | the measurement |
-| 5. Heavy on every PR | the heavy correctness groups into the PR map, one test at a time as each is fixed; then the lane guard's generic rule, a PR skips no test (every test in a lane, but the by-hand ones). As built: all at once, every heavy test green (6.8, "As built") | the heavy failures' fixes |
+| 5. Heavy on every PR | the heavy correctness groups into the PR map, one test at a time as each is fixed; then the lane guard's generic rule, a PR skips no test (every test in a lane, but the by-hand ones). As built: all at once, every heavy test green (6.8, "As built"); the lane guard is unchanged (every test in a lane or in `heavy`'s nightly-only groups, 6.2's "As built"), its tightening put to the user (the audit of #211, M2) | the heavy failures' fixes |
 | Then | the runner measurements (6.9), each with the user's decision | PRs 1 to 4 |
 
 **Each PR:** built, audited, its CI green, merged on the user's word. PRs 2 and 3 can be built side by side once PR 1 is

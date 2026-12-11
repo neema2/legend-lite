@@ -9,7 +9,7 @@ night_caps.py follow. What each suite holds, and why, is gates/BUILD.bazel's.
 PLATFORM_SUITES = {
     # every lane: a PR's CI and Linux x86-64's night
     "linux": "//gates:lanes",
-    # every lane but the heavy correctness lanes, and the lanes' parts but the tests CI runs on Linux x86-64 alone
+    # every lane but the heavy correctness lanes (servers, pct_more, corpora) and the browser lane, for now
     "linux-arm": "//gates:lanes_every_platform",
     "macos": "//gates:lanes_every_platform",
     "windows": "//gates:lanes_every_platform",
