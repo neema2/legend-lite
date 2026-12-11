@@ -31,6 +31,7 @@ import com.legend.compiler.spec.typed.TypedGraphFetch;
 import com.legend.compiler.spec.typed.TypedGraphTree;
 import com.legend.compiler.spec.typed.TypedGroupBy;
 import com.legend.compiler.spec.typed.TypedIf;
+import com.legend.compiler.spec.typed.TypedAsOfJoin;
 import com.legend.compiler.spec.typed.TypedJoin;
 import com.legend.compiler.spec.typed.TypedLambda;
 import com.legend.compiler.spec.typed.TypedLimit;
@@ -485,18 +486,21 @@ public final class StoreResolver {
                 : resolveChain(n, context);
     }
 
+    /** ROW-arm matches normalized to their union of branches first (harness burn-down leg 2): the chain then roots on
+     *  a class concatenate the distribute rules of {@link #anchoredNode} own. */
+    private TypedSpec rowMatchesNormalized(TypedSpec n0) {
+        return ChainDispatch.containsRowMatch(n0)
+                ? chainDispatch.normalizeRowMatches(n0, this::objectSpace,
+                        StoreResolver::sourceClassType, (l, r) -> Pipelines.substituteParam(specs, l, r))
+                : n0;
+    }
+
     /** ANCHORED: not itself object-space, but an unresolved anchor sits
      * beneath — chain TERMINALS first, then relation-space wrappers; an
      * unhandled variant is the NAMED H2-vocabulary wall, never a silent
      * pass-through. */
     private TypedSpec anchoredNode(TypedSpec n0, Context context) {
-        // ROW-arm matches normalize to their union of branches first
-        // (harness burn-down leg 2): the chain then roots on a class
-        // concatenate the distribute rules below own
-        TypedSpec n = ChainDispatch.containsRowMatch(n0)
-                ? chainDispatch.normalizeRowMatches(n0, this::objectSpace,
-                        StoreResolver::sourceClassType, (l, r) -> Pipelines.substituteParam(specs, l, r))
-                : n0;
+        TypedSpec n = rowMatchesNormalized(n0);
         return switch (n) {
             case TypedProject p when objectSpace(p.source()) ->
                     resolveChain(p, context);
@@ -643,6 +647,8 @@ public final class StoreResolver {
                     && Type.isRelation(nav.target().info().type()) ->
                     nav.withSource(resolveNode(nav.source(), context), nav.info());
             case TypedJoin j -> structural(j, context);
+            // an AS-OF join is a join: its two sides resolve, its match and key lambdas ride along over their columns
+            case TypedAsOfJoin aj -> structural(aj, context);
             // map over RELATION rows above a class chain (the object-space
             // map arms matched earlier; this is the relation-space wrapper)
             case TypedMap m
