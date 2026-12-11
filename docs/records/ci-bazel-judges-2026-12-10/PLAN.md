@@ -594,6 +594,9 @@ group, the known-red suites were emptied (#201), and the trial 48655630268 ran t
   so that upgrade waits for a stable 10.
 
 ### 6.11 PR CI under ten minutes on a change to core (PR 6)
+**Approved by the user, 2026-12-11**, asked whether they approved PR 6's changes to the design and the ruling (this
+section, the design page's two rewritten paragraphs and the merge-flow ruling's one sentence), with the first night as
+the first test of its nightly path: "Approved and merge please".
 
 The user, 2026-12-11: "Let's do the PR to bring PR under 10 min".
 
