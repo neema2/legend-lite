@@ -117,7 +117,11 @@ when it starts. An environment's setup script could also run `tools/cloud-distdi
   bypassing it (`proxyArgs`), so it is resolved locally and refused; every other host still goes through the proxy.
   Nothing the sites load comes from there: every DuckDB extension is the site's own `vendor/` copy, pinned by content
   in MODULE.bazel (`duckdb_wasm_<extension>_extension_wasm_eh`, served by `//engine-client:duckdb_extensions`).
-- **`//tools/guards:classpath_test`** reaches an arm64-only target and cannot run on an x86 host.
+- **`//tools/guards:classpath_test`** runs on a Linux x86-64 host (2026-12-11). Until then Bazel skipped it on every
+  host, Linux x86-64 included, not only on an arm64 host as this line implied: `//python`'s DuckDB extensions were
+  gunzipped by one `java_run` per platform, each compatible with its own platform alone, so that package's classpath
+  report, and with it the guard, was incompatible everywhere. Off Linux x86-64 it is still skipped: `//core`'s and
+  `//pct`'s reports cover the embedded MariaDB, MySQL, ClickHouse and MongoDB tests, which are Linux x86-64 alone.
 - **WebAssembly.** The local core suite compiles no TeaVM target, so a JDK method TeaVM's class library lacks (such
   as `Character.toString(int)`) reaches CI first: after calling a JDK method new to core, build `//sdlc-server:page`
   and `//wasm:planner` locally.

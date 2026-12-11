@@ -276,8 +276,8 @@ with the user's words: [the ruling](docs/decisions/dev-loop-and-landing-2026-12-
   (`//gates:heavy_dispatch`) are run by hand when the change can touch them.
 - **What a PR runs:** every test is in a lane of `//gates:lanes`, which every PR runs, but the by-hand ones, the
   night's measurements and scale tests, the cloud databases and the known reds, each in its group of `//gates:heavy`
-  (the product job's lane guard and `//tools/ci:heavy_groups_test`). Bazel still skips a lane test incompatible with
-  Linux x86-64: today `//tools/guards:classpath_test`, which runs nowhere (a follow-up).
+  (the product job's lane guard and `//tools/ci:heavy_groups_test`). Bazel would still skip a lane test incompatible
+  with Linux x86-64, as it skipped `//tools/guards:classpath_test` everywhere until it ran again (2026-12-11).
 - **Bazel judges:** every job's result is Bazel's exit code; Bazel's event log only describes (the job's summary, the
   night's report). One console read remains, a stated exception: the warehouse's launch check, a `bazel run` that greps
   the server's refusal (the user, 2026-12-10: "Keep the bazel run check"). Main's known reds (`//gates:known_red`,
