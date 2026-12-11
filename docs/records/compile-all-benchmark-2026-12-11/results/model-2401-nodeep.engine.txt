@@ -1,0 +1,11 @@
+engine: 2365 elements
+RESULT engine run=1 parse_ms=2843.0 compile_ms=6629.8 total_ms=9472.8 ok=true
+RESULT engine run=2 parse_ms=1254.3 compile_ms=580.6 total_ms=1834.9 ok=true
+RESULT engine run=3 parse_ms=1000.6 compile_ms=452.7 total_ms=1453.3 ok=true
+RESULT engine run=4 parse_ms=1330.0 compile_ms=388.0 total_ms=1718.1 ok=true
+RESULT engine run=5 parse_ms=983.8 compile_ms=336.3 total_ms=1320.1 ok=true
+RESULT engine run=6 parse_ms=1185.8 compile_ms=400.4 total_ms=1586.2 ok=true
+RESULT engine run=7 parse_ms=985.4 compile_ms=358.5 total_ms=1343.9 ok=true
+RESULT engine run=8 parse_ms=1000.7 compile_ms=454.3 total_ms=1455.0 ok=true
+RESULT engine run=9 parse_ms=1028.9 compile_ms=430.8 total_ms=1459.7 ok=true
+RESULT engine run=10 parse_ms=836.3 compile_ms=333.6 total_ms=1169.9 ok=true

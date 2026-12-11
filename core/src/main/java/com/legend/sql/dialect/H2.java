@@ -847,7 +847,7 @@ public class H2 extends AnsiSqlRenderer {
             case FROM_EPOCH_MS ->
                     throw new DialectCapability("a date from epoch milliseconds reached H2, which has no epoch_ms()");
             case DECODE_BASE64 -> throw new DialectCapability("decodeBase64 reached H2, which has no from_base64()");
-            case TIME_BUCKET -> throw new DialectCapability("a time bucket reached H2, which has no time_bucket()");
+            case TIME_BUCKET -> timeBucket(writer, c.args());
         };
     }
 
@@ -885,6 +885,63 @@ public class H2 extends AnsiSqlRenderer {
             }
         }
         return infix(writer, c, parentPrec);
+    }
+
+    /** DuckDB's time_bucket with its origins (1970-01-01; weeks the Monday 1969-12-29), which H2 has no function
+     *  for (a trader screen's candles, 2026-10-25): a fixed unit floors the microseconds since the origin to the
+     *  bucket's multiple (a floored modulo, so an instant before 1970 floors down too); months and years the month
+     *  index since 1970-01 -- MariaDB's and SQLite's decomposition. Only an integer LITERAL quantity of at least 1 is
+     *  spelled: Pure raises for one below 1 ("Unsupported duration quantity"), as DuckDB's time_bucket does, and the
+     *  floored modulo would answer one, so a literal below 1 is refused by name (PR #212's audit, 2026-12-10), and so
+     *  is a computed quantity, which could be below 1 on some row (its re-audit, 2026-12-11). */
+    private SqlWriter timeBucket(SqlWriter writer, List<SqlExpr> a) {
+        com.legend.sql.DatePart unit = part(a.get(0));
+        SqlExpr n = a.get(1);
+        if (!(n instanceof SqlExpr.IntLit q)) {
+            throw new DialectCapability("a time bucket of a quantity that is not an integer literal reached H2: its"
+                    + " spelling takes an integer literal quantity of at least 1 (Pure raises \"Unsupported duration"
+                    + " quantity\" below 1, which the floored modulo would answer)");
+        }
+        if (q.value() < 1) {
+            throw new DialectCapability("a time bucket of quantity " + q.value() + " reached H2: Pure's timeBucket takes a"
+                    + " quantity of at least 1 (\"Unsupported duration quantity\")");
+        }
+        if (unit == com.legend.sql.DatePart.MILLISECOND || unit == com.legend.sql.DatePart.MICROSECOND) {
+            throw new DialectCapability("a " + unit + " time bucket reached H2: Pure's timeBucket takes YEARS down to"
+                    + " SECONDS (\"Unsupported duration unit\"; PR #212's third audit, 2026-12-11)");
+        }
+        SqlExpr t = a.get(2);
+        Long micros = bucketMicros(unit);
+        if (micros != null) {
+            String origin = unit == com.legend.sql.DatePart.WEEK ? "TIMESTAMP '1969-12-29 00:00:00'"
+                    : "TIMESTAMP '1970-01-01 00:00:00'";
+            SqlWriter.Piece size = w -> w.append("(CAST(").expr(n, 0).append(" AS BIGINT) * " + micros + ")");
+            SqlWriter.Piece m = w -> w.append("DATEDIFF(MICROSECOND, " + origin + ", ").expr(t, 0).append(")");
+            return writer.append("DATEADD(MICROSECOND, ").piece(m).append(" - MOD(MOD(").piece(m).append(", ")
+                    .piece(size).append(") + ").piece(size).append(", ").piece(size).append("), " + origin + ")");
+        }
+        int months = unit == com.legend.sql.DatePart.MONTH ? 1 : unit == com.legend.sql.DatePart.YEAR ? 12 : 0;
+        if (months == 0) {
+            throw new DialectCapability("a " + unit + " time bucket has no H2 spelling");
+        }
+        SqlWriter.Piece k = w -> w.append("((EXTRACT(YEAR FROM ").expr(t, 0).append(") - 1970) * 12 + EXTRACT(MONTH FROM ")
+                .expr(t, 0).append(") - 1)");
+        SqlWriter.Piece size = w -> w.append("(CAST(").expr(n, 0).append(" AS BIGINT) * " + months + ")");
+        return writer.append("DATEADD(MONTH, ").piece(k).append(" - MOD(MOD(").piece(k).append(", ").piece(size)
+                .append(") + ").piece(size).append(", ").piece(size).append("), TIMESTAMP '1970-01-01 00:00:00')");
+    }
+
+    /** A fixed-length unit's length in microseconds, from a week down to a second (Pure's units); null for a calendar
+     *  one, and for one below a second, which Pure's timeBucket refuses. */
+    private static @com.legend.base.Nullable Long bucketMicros(com.legend.sql.DatePart unit) {
+        return switch (unit) {
+            case WEEK -> 7L * 86400000000L;
+            case DAY -> 86400000000L;
+            case HOUR -> 3600000000L;
+            case MINUTE -> 60000000L;
+            case SECOND -> 1000000L;
+            case YEAR, QUARTER, MONTH, MILLISECOND, MICROSECOND, NANOSECOND, DAY_OF_YEAR, ISO_DAY_OF_WEEK -> null;
+        };
     }
 
     /** date_diff (P7): DATEDIFF(UNIT, a, b) — probed sign parity (10 / -10) with the reference
@@ -1181,8 +1238,8 @@ public class H2 extends AnsiSqlRenderer {
             case CORR -> h2Aggregate(writer, "CORR", r);
             case COVAR_SAMP -> h2Aggregate(writer, "COVAR_SAMP", r);
             case COVAR_POP -> h2Aggregate(writer, "COVAR_POP", r);
-            case ARG_MAX -> h2Aggregate(writer, "ARG_MAX", r);
-            case ARG_MIN -> h2Aggregate(writer, "ARG_MIN", r);
+            case ARG_MAX -> argExtreme(writer, " DESC", r);
+            case ARG_MIN -> argExtreme(writer, " ASC", r);
             case BOOL_AND -> h2Aggregate(writer, "BOOL_AND", r);
             case BOOL_OR -> h2Aggregate(writer, "BOOL_OR", r);
             case VARIANCE -> h2Aggregate(writer, "VARIANCE", r);
@@ -1192,6 +1249,47 @@ public class H2 extends AnsiSqlRenderer {
             case ROW_NUMBER, RANK, DENSE_RANK, PERCENT_RANK, CUME_DIST, NTILE, LAG, LEAD, FIRST_VALUE, LAST_VALUE,
                  NTH_VALUE -> throw windowFunction(r);
         };
+    }
+
+    /** {@code maxBy}/{@code minBy} (SQL's ARG_MAX/ARG_MIN, which H2 has neither of: "Function ARG_MIN not found",
+     *  a trader screen's VWAP, 2026-10-25): the value at the first place of the group's values ordered
+     *  by the key, the rows whose key or value is NULL left out, as DuckDB's arg_min leaves them -- Postgres's spelling
+     *  (which leaves out the NULL keys only). A tie on the key takes any of the tied rows' values, as ARG_MAX does. Each
+     *  IS NOT NULL's operand at the precedence {@link #isNotNullTest} gives it, so a boolean value built with AND or OR
+     *  stays one operand (PR #212's audit, 2026-12-10: `k IS NOT NULL AND a = 1 OR c = 1 IS NOT NULL` kept a NULL key). */
+    private SqlWriter argExtreme(SqlWriter writer, String direction, com.legend.sql.SqlAgg.Reducer r) {
+        return argExtreme(writer, direction, r, null);
+    }
+
+    /** The same over a window: the window's {@code OVER} on the array's aggregate, inside its first place's read --
+     *  after the read it is no window function at all (2026-11-14, the H2 lane: {@code ARRAY_GET(...) OVER ()} a
+     *  syntax error). */
+    private SqlWriter argExtreme(SqlWriter writer, String direction, com.legend.sql.SqlAgg.Reducer r,
+            SqlExpr.@com.legend.base.Nullable WindowCall window) {
+        if (r.args().size() != 2 || r.distinct() || !r.orderBy().isEmpty()) {
+            throw new DialectCapability(r.fn() + " of this shape reached H2");
+        }
+        writer.append("ARRAY_GET(ARRAY_AGG(").expr(r.args().get(0), 0).append(" ORDER BY ")
+                .expr(r.args().get(1), 0).append(direction).append(") FILTER (WHERE ")
+                .expr(r.args().get(1), 4).append(" IS NOT NULL AND ").expr(r.args().get(0), 4)
+                .append(" IS NOT NULL)");
+        if (window != null) {
+            over(writer, window);
+        }
+        return writer.append(", 1)");
+    }
+
+    /** {@inheritDoc} maxBy and minBy as windows: {@link #argExtreme}'s read of the first place wraps the aggregate, so
+     *  the window is written inside it. */
+    @Override
+    protected SqlWriter windowCall(SqlWriter writer, SqlExpr.WindowCall w) {
+        if (w.fn() instanceof com.legend.sql.SqlAgg.Reducer r && r.fn() == com.legend.sql.SqlAgg.Fn.ARG_MAX) {
+            return argExtreme(writer, " DESC", r, w);
+        }
+        if (w.fn() instanceof com.legend.sql.SqlAgg.Reducer r && r.fn() == com.legend.sql.SqlAgg.Fn.ARG_MIN) {
+            return argExtreme(writer, " ASC", r, w);
+        }
+        return super.windowCall(writer, w);
     }
 
     /** An aggregate by its name; an ordered one pins the reference NULL placement too (the sortKey pin's

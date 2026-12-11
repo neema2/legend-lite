@@ -9,7 +9,6 @@ filegroup(
     name = "scripts",
     srcs = [
         "lane-flags.sh",
-        "net-bytes.sh",
         "repack.sh",
     ],
     visibility = ["//tools/guards:__pkg__"],

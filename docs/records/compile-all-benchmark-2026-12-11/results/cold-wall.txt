@@ -1,0 +1,12 @@
+boundary_check_ms=2396.2 ok=true lite-jvm wall_ms=2806
+total_ms=9521.9 ok=true engine wall_ms=9893
+boundary_check_ms=2526.8 lite-wasm wall_ms=5055 (includes one model/elements call)
+boundary_check_ms=1050.2 lite-native-O2 wall_ms=3545 (includes one model/elements call)
+boundary_check_ms=2326.4 ok=true lite-jvm wall_ms=2666
+total_ms=9608.5 ok=true engine wall_ms=9973
+boundary_check_ms=2510.8 lite-wasm wall_ms=5072 (includes one model/elements call)
+boundary_check_ms=1230.6 lite-native-O2 wall_ms=3830 (includes one model/elements call)
+boundary_check_ms=2329.0 ok=true lite-jvm wall_ms=2696
+total_ms=9448.9 ok=true engine wall_ms=9826
+boundary_check_ms=2789.1 lite-wasm wall_ms=5397 (includes one model/elements call)
+boundary_check_ms=1134.3 lite-native-O2 wall_ms=3724 (includes one model/elements call)

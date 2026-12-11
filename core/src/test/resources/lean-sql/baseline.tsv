@@ -1255,7 +1255,7 @@ channel_a	H2	TypedExtendAgg	2	623	14843	0	0	0
 channel_a	H2	TypedExtendWindow	201	125790	1868651	0	17404	4
 channel_a	H2	TypedFilter	29	12569	184461	11	1385	2
 channel_a	H2	TypedFold	3	390	8248	0	0	10
-channel_a	H2	TypedGroupBy	46	18617	358384	4	682	1
+channel_a	H2	TypedGroupBy	46	18840	358623	4	682	1
 channel_a	H2	TypedIf	7	597	16008	0	0	5
 channel_a	H2	TypedJoin	4	2204	27453	1	278	0
 channel_a	H2	TypedLimit	10	1686	34128	2	26	2
@@ -1382,8 +1382,8 @@ channel_a	H2	meta::pure::functions::date::min_StrictDate_MANY__StrictDate_$0_1$_
 channel_a	H2	meta::pure::functions::date::minute_Date_1__Integer_1_	4	303	8301	0	0	0
 channel_a	H2	meta::pure::functions::date::monthNumber_Date_1__Integer_1_	17	2783	41501	0	0	0
 channel_a	H2	meta::pure::functions::date::second_Date_1__Integer_1_	3	233	6325	0	0	0
-channel_a	H2	meta::pure::functions::date::timeBucket_DateTime_1__Integer_1__DurationUnit_1__DateTime_1_	0	0	0	0	0	77
-channel_a	H2	meta::pure::functions::date::timeBucket_StrictDate_1__Integer_1__DurationUnit_1__StrictDate_1_	0	0	0	0	0	35
+channel_a	H2	meta::pure::functions::date::timeBucket_DateTime_1__Integer_1__DurationUnit_1__DateTime_1_	77	37163	264091	0	12657	0
+channel_a	H2	meta::pure::functions::date::timeBucket_StrictDate_1__Integer_1__DurationUnit_1__StrictDate_1_	32	11520	79152	0	4432	3
 channel_a	H2	meta::pure::functions::date::year_Date_1__Integer_1_	7	729	15099	0	0	0
 channel_a	H2	meta::pure::functions::flow::coalesce_T_$0_1$__T_$0_1$__T_$0_1$_	2	79	3704	0	0	0
 channel_a	H2	meta::pure::functions::flow::coalesce_T_$0_1$__T_$0_1$__T_$0_1$__T_$0_1$_	3	138	5772	0	0	0

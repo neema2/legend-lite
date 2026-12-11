@@ -56,7 +56,9 @@ public final class SignatureMangle {
     }
 
     private static String mangle(Function def, boolean columns) {
-        StringBuilder id = new StringBuilder(def.qualifiedName());
+        // sized for a typical id at once: a mangle is a hot path of every compile (the planner's profile, 2026-12-11)
+        StringBuilder id = new StringBuilder(def.qualifiedName().length() + 24 * (def.parameters().size() + 1))
+                .append(def.qualifiedName());
         if (def.parameters().isEmpty()) {
             id.append('_');
         }
@@ -68,7 +70,7 @@ public final class SignatureMangle {
     }
 
     private static void segment(StringBuilder id, TypeExpression type, Multiplicity mult, boolean columns) {
-        id.append('_').append(typeId(type));
+        appendTypeId(id.append('_'), type);
         if (columns && type instanceof TypeExpression.Generic g) {
             for (TypeExpression a : g.arguments()) {
                 // a relation's columns; a column specification's concrete column ({@code ColSpec<(?:All)⊆T>}: the
@@ -79,39 +81,57 @@ public final class SignatureMangle {
                 if (row instanceof TypeExpression.RelationType r) {
                     id.append('$');
                     for (TypeExpression.Column c : r.columns()) {
-                        id.append(c.name()).append('~').append(typeId(c.type())).append('$');
+                        appendTypeId(id.append(c.name()).append('~'), c.type()).append('$');
                     }
                 }
             }
         }
-        id.append('_').append(multId(mult)).append('_');
+        appendMultId(id.append('_'), mult).append('_');
+    }
+
+    /** {@link #typeId} written into {@code id}, the simple name copied from the full one (no substring). */
+    private static StringBuilder appendTypeId(StringBuilder id, TypeExpression t) {
+        String q = rawName(t);
+        return id.append(q, simpleStart(q), q.length());
+    }
+
+    /** A multiplicity's id ({@code 1}, {@code MANY}, {@code $0_1$}, a parameter's name) written into {@code id}. */
+    private static StringBuilder appendMultId(StringBuilder id, Multiplicity m) {
+        return switch (m) {
+            case Multiplicity.Parameter p -> id.append(p.name());
+            case Multiplicity.Concrete c -> {
+                if (c.upperBound() == null) {
+                    yield c.lowerBound() == 0 ? id.append("MANY")
+                            : id.append('$').append(c.lowerBound()).append("_MANY$");
+                }
+                int upper = c.upperBound();
+                yield c.lowerBound() == upper ? id.append(upper)
+                        : id.append('$').append(c.lowerBound()).append('_').append(upper).append('$');
+            }
+        };
     }
 
     /** The raw simple name — a type parameter is its own name; a function
      * or relation type is its m3 metaclass. */
     private static String typeId(TypeExpression t) {
-        String q = switch (t) {
+        String q = rawName(t);
+        return q.substring(simpleStart(q));
+    }
+
+    /** Where {@code q}'s simple name starts: after its last {@code ::}, else at 0 (the one cut both ids make). */
+    private static int simpleStart(String q) {
+        int cut = q.lastIndexOf("::");
+        return cut < 0 ? 0 : cut + 2;
+    }
+
+    /** The name {@link #typeId} cuts its simple name from. */
+    private static String rawName(TypeExpression t) {
+        return switch (t) {
             case TypeExpression.NameRef n -> n.name();
             case TypeExpression.Generic g -> g.name();
             case TypeExpression.FunctionType f -> "Function";
             case TypeExpression.RelationType r -> "Relation";
             case TypeExpression.SchemaAlgebra s -> "Relation";
-        };
-        int cut = q.lastIndexOf("::");
-        return cut < 0 ? q : q.substring(cut + 2);
-    }
-
-    private static String multId(Multiplicity m) {
-        return switch (m) {
-            case Multiplicity.Parameter p -> p.name();
-            case Multiplicity.Concrete c -> {
-                if (c.upperBound() == null) {
-                    yield c.lowerBound() == 0 ? "MANY" : "$" + c.lowerBound() + "_MANY$";
-                }
-                int upper = c.upperBound();
-                yield c.lowerBound() == upper ? Integer.toString(upper)
-                        : "$" + c.lowerBound() + "_" + upper + "$";
-            }
         };
     }
 

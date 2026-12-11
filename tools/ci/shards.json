@@ -1183,17 +1183,18 @@
   },
   {
    "key": "shard-27",
-   "title": "shard-27: edge_net 36, corpus_duckdb 7, corpus_h2 7, pct_duckdb 7, pct_h2 5, sdlc 2, core 1, parser_equivalence 1",
+   "title": "shard-27: edge_net 36, corpus_duckdb 7, corpus_h2 7, pct_duckdb 7, pct_h2 5, parser_equivalence 2, sdlc 2, core 1",
    "stage": "late",
    "noc": true,
-   "est_s": 371,
+   "est_s": 379,
    "waits_for": [
     "generators_corpus_duckdb",
     "generators_corpus_h2",
     "generators_pct_edge",
     "generators_pct_edge_more",
     "generators_pct_engine_duckdb",
-    "generators_pct_engine_h2"
+    "generators_pct_engine_h2",
+    "product"
    ],
    "lanes": {
     "edge_net": 36,
@@ -1201,9 +1202,9 @@
     "corpus_h2": 7,
     "pct_duckdb": 7,
     "pct_h2": 5,
+    "parser_equivalence": 2,
     "sdlc": 2,
-    "core": 1,
-    "parser_equivalence": 1
+    "core": 1
    },
    "targets": [
     "//compatibility/test-runner:update_edge_cases_test",
@@ -1271,6 +1272,7 @@
     "//spec:update_rcorpus_h2_1_test",
     "//spec:update_rcorpus_h2_2_test",
     "//spec:update_rcorpus_h2_3_test",
+    "//tools/compile-bench:tools_build_test",
     "//wasm:round_trip_test"
    ]
   }
@@ -1908,6 +1910,7 @@
   "parser_equivalence": [
    "//parser-equivalence:parser_parity",
    "//parser-equivalence:round_trip_proof",
+   "//tools/compile-bench:tools_build_test",
    "//wasm:round_trip_test"
   ],
   "pct_channel_b": [
@@ -2129,6 +2132,7 @@
  },
  "unmeasured": [
   "//tools/ci:audit_test",
+  "//tools/compile-bench:tools_build_test",
   "//tools/guards:classpath_test"
  ]
 }

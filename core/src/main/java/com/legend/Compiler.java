@@ -117,9 +117,8 @@ public final class Compiler {
         Library lib = library(Objects.requireNonNull(library, "library"));
         ParsedModel parsed = ModelFromText.parse(model, com.legend.parser.GrammarLevel.LEGEND_LITE);
         try {
-            java.util.Set<String> known = new java.util.HashSet<>(bootFqns());
-            known.addAll(lib.names());
-            ParsedModel resolved = NameResolver.resolveAlongside(parsed, known, null);
+            ParsedModel resolved = NameResolver.resolveAlongside(parsed,
+                    com.legend.compiler.NameUniverse.union(bootFqns(), lib.names()), null);
             refuseAssociationsOfTheLibrary(resolved, lib);
             Layer layer = normalizeWithSystem(resolved, null, lib);
             for (com.legend.model.FunctionId id : layer.adopted()) {
@@ -157,7 +156,8 @@ public final class Compiler {
      * A LIBRARY LAYER: its own elements as Phase E left them, the integrity of the library and the boot layer under
      * it (checked once, the library against the boot layer), and the names a model over it may use.
      */
-    private record Library(NormalizedModel model, PureModelContext.CheckedLayer checked, java.util.Set<String> names,
+    private record Library(NormalizedModel model, PureModelContext.CheckedLayer checked,
+            com.legend.compiler.NameUniverse names,
             java.util.Set<com.legend.model.FunctionId> adopted, java.util.Set<String> classes) {
     }
 
@@ -220,7 +220,8 @@ public final class Compiler {
                     names.add(com.legend.model.SignatureMangle.mangle(fd));
                 }
             }
-            return new Library(own, PureModelContext.layerOf(checked), java.util.Collections.unmodifiableSet(names),
+            return new Library(own, PureModelContext.layerOf(checked),
+                    com.legend.compiler.NameUniverse.indexed(java.util.Collections.unmodifiableSet(names)),
                     java.util.Collections.unmodifiableSet(layer.adopted()), java.util.Collections.unmodifiableSet(classes));
         });
     }
@@ -546,19 +547,20 @@ public final class Compiler {
                         + com.legend.builtin.Prelude.source());
     }
 
-    /** The boot layer's FQNs — what a graph's own elements may name by import. */
-    private static java.util.Set<String> bootFqns() {
+    /** The boot layer's FQNs — what a graph's own elements may name by import (indexed once per process). */
+    private static com.legend.compiler.NameUniverse bootFqns() {
         return BootFqns.ALL;
     }
 
     private static final class BootFqns {
-        static final java.util.Set<String> ALL = union();
+        static final com.legend.compiler.NameUniverse ALL = union();
 
-        private static java.util.Set<String> union() {
+        private static com.legend.compiler.NameUniverse union() {
             java.util.Set<String> out = new java.util.HashSet<>(
                     com.legend.builtin.SystemMetamodel.elementFqns());
             out.addAll(com.legend.builtin.Prelude.elementFqns());
-            return java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(out));
+            return com.legend.compiler.NameUniverse.indexed(
+                    java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(out)));
         }
     }
 

@@ -4,7 +4,7 @@
 # (2026-09-29) proved it: 35 s, 5.3 GB.
 
 load("//tools/java_run:defs.bzl", "java_run")
-load("//tools/java:defs.bzl", "legend_java_library")
+load("//tools/java:defs.bzl", "legend_java_binary", "legend_java_library")
 load("//tools/guards:defs.bzl", "guards_package")
 
 # the pinned compiler and the 27 modules of core_relational's closure: what the reference programs link
@@ -81,6 +81,31 @@ java_run(
     tags = ["manual"],
     visibility = ["//spec:__pkg__"],
     deps = [":ref_resolutions"],
+)
+
+# THE COMPILE-ALL BENCHMARK's legend-pure half (tools/compile-bench/README.md): model-2401 compiled by legend-pure's
+# own compiler over these jars, every run timed. A measuring tool for a quiet machine, never a test:
+#   bazel run //tools/reference:compile_all_bench -- [--flavor common|pure|nodeep] [--runs N] [--audit]
+legend_java_binary(
+    name = "compile_all_bench",
+    testonly = True,
+    srcs = ["PureCompileAllBench.java"],
+    data = [
+        "//tools/compile-bench:model-2401.pure",
+        "//tools/compile-bench:models",
+    ],
+    jvm_flags = [
+        # the platform (loadAndCompileSystem) and one model held at once: the heap the 2026-12-11 measurement ran with
+        "-Xmx9g",
+        "-Xss16m",
+        "-Duser.timezone=GMT",
+        # the common model's runfiles path (the other flavors beside it)
+        "-Dcompilebench.model=$(rlocationpath //tools/compile-bench:model-2401.pure)",
+    ],
+    main_class = "PureCompileAllBench",
+    tags = ["manual"],
+    visibility = ["//tools/compile-bench:__pkg__"],
+    deps = _REFERENCE_JARS + ["@rules_java//java/runfiles"],
 )
 
 guards_package()
