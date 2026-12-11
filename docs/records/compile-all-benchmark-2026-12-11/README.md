@@ -73,11 +73,12 @@ three. The pure flavor:
    guess: the image's single-threaded Serial GC and no profile, against the JVM's parallel GC and C2. TeaVM already
    compiles the module at its ADVANCED level.
 3. **legend-engine does not type-check a property's default value** (`y: Integer[1] = 'a string'` compiles);
-   legend-pure and lite refuse it.
+   legend-pure and lite refuse it: a known difference, register row
+   [S90](../../register/S90.md).
 4. **lite refuses class multiplicity parameters** (`Class Bag<T|m>`), though it admits class type parameters.
-5. **Three of these are differences from upstream with no register row** (`docs/register/`): lite refuses class
+5. **Two of these are differences from upstream with no register row** (`docs/register/`): lite refuses class
    multiplicity parameters (legend-pure accepts them; `docs/GRAMMAR_COVERAGE_CENSUS.md` lists them as a known gap),
-   lite accepts quoted enumeration values (legend-pure refuses them), and lite checks a default value's type
-   (legend-engine does not). This benchmark found them and created none; each goes to the user to rule.
+   and lite accepts quoted enumeration values (legend-pure refuses them). This benchmark found them and created
+   neither; each goes to the user to rule. (The default value's check, finding 3, is row S90.)
 6. **The WebAssembly module is the slowest of lite's builds warm**: 6 times the JVM on `model/check` and 2.4 times
    the native library; the next piece of work looks for why.
