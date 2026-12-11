@@ -519,6 +519,9 @@ test_suite(
         "//datacube:verify_flow_test",
         "//datacube:verify_join_test",
         "//datacube:verify_layout_test",
+        # the trading desk on DataCube's static site, the market in the tab's own DuckDB (the Deephaven branch's; in
+        # //datacube:browser there until main's PR 5 listed this lane's tests by name, 2026-12-11)
+        "//datacube:verify_live_desk_test",
         "//datacube:verify_page_test",
         "//datacube:verify_remote_test",
         "//datacube:verify_upload_test",
