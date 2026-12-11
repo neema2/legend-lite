@@ -372,13 +372,15 @@ failed runs since 2026-11, and so what `tools/ci/rerun.py` reads:
   timings and bytes.
 
 **As built (PR 4, 2026-12-10):**
-- **The download cache: measured, then deleted, a close call.** The product job, Linux x86, from a warm remote cache
+- **The download cache: measured, about 8 s slower without it, and deleted on the user's word.** The product job,
+  Linux x86, from a warm remote cache
   every time (its 1,514 actions all remote cache hits or internal), its step times from GitHub's job results and
   Bazel's own from its log. With the cache: the 18 such product jobs of the 22 green `gate.yml` push runs on `main`
   from 48444555363 to 48665032576 (the range's 23rd, 48516464611, is a second attempt and left out; the other 4 built 8
   to 12 actions on the runner), and the 36 such of other PRs' runs on 2026-12-10 (48565319128 to 48667511297). Without:
-  #210's five runs (48669538664, 48670354106, 48671241321, 48672158212, 48673474052). Each cell is the job's time (its
-  start to its end) or a step's, as GitHub records it; the audit of #210 rebuilt every number from GitHub's records.
+  #210's five runs (48669538664, 48670354106, 48671241321, 48672158212, 48673474052). The restore, the build step and
+  the job are GitHub's times (a step's or the job's start to its end); the analysis, the execution and the critical
+  path are Bazel's own, from its log. The audits of #210 rebuilt every number from those records.
 
   | | with the cache, `main`: 18, median (range) | with the cache, PRs: 36, median (range) | without, #210: each of 5 |
   |---|---|---|---|
@@ -400,12 +402,21 @@ failed runs since 2026-11, and so what `tools/ci/rerun.py` reads:
     its actions' outputs from BuildBuddy's action cache, which the downloads cache never held, with the cache or
     without; so #210's runs are compared with theirs: a job median of 111 s without, 105.5 s with; the build step and
     the restore, a median of 99 s without, 91.5 s with (the median of each job's sum).
-  - **So deleted:** not measurably slower on five runs, with a point estimate of about 6 s a product job slower without
-    it (one product job a PR, and one a platform a night), against what it costs: the restore and the save, the pins'
-    hash and its guard, and an entry a platform in the repository's 10 GB of Actions cache. The restore, the save and
-    the pins' hash go from `gates-run.yml`, with the restores that read the cache in `pages.yml` and
-    `engine-verdict.yml`. A close call: reverting it is one commit of #210 (0f32d98f2a, "the downloads cache
-    deleted"), with this section.
+  - **A sixth run, and the time of day ruled out** (the second audit of #210, 2026-12-11): the head's own run,
+    48676807904, analysed in 65.6 s (its job 127 s). Over six runs the restore and the analysis average 56.4 s
+    without the cache against 48.4 s with it, **+8.0 s**, one-sided permutation p about 0.04 (0.05 against PRs alone,
+    0.06 against `main` alone, 0.08 against the 29 runs on Bazel 9.3.3); the medians differ by 6.1 to 6.6 s. The 12
+    product jobs with the cache that ran in the same hour as #210's (22:41 to 23:52 UTC, 48664894215 to 48676484414)
+    analysed in 29.2 to 49.5 s, a mean of 38.0 s; and Bazel's version does not explain it (with the cache, 39.3 s on
+    9.3.3, 38.2 s before). So the downloader alone is about 6 to 8 s a product job slower: not "as fast", 6.7's
+    condition.
+  - **So deleted, on the user's word** (2026-12-11, told it is about 8 s a PR: "8s total? That'd not worth it is it?"):
+    about 8 s a product job (one a PR, whose late shards wait on it, and one a platform a night) is not worth what the
+    cache costs: the restore and the save, the pins' hash and its guard, and an entry a platform in the repository's
+    10 GB of Actions cache. The restore, the save and the pins' hash go from `gates-run.yml`, with the restores that
+    read the cache in `pages.yml` and `engine-verdict.yml`. To bring it back: `git revert 0f32d98f2a` ("the downloads
+    cache deleted"), its conflicts, all in comments of `gates-run.yml`, `pages.yml`, `NIGHTLY-SIMPLE.md` and
+    `ci_policy_test.py` (reworded by #210's later commits), resolved to the cache-era text, with this section.
 - **`pages.yml`'s build** (with the cache, 22 green runs, 48457828291 to 48666334296: the restore 11 s, 7 to 20; the
   build step 58 s, 44 to 98; its analysis 37.9 s) is not measured without it: it runs only after a push to `main` or by
   a dispatch, which deploys. What it fetches is a part of the product job's (`//:sites` is `//site:dist`, with the same

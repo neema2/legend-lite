@@ -18,11 +18,11 @@ exit. `tools/ci/bazel-retry.sh` is gone (the plan's PR 2): Bazel's own flags pre
 can (a test command never retries, which would rewrite its event log; a build keeps Bazel's own retry of a lost cache
 blob, the user, 2026-12-10: "Yes, builds keep Bazel's retry"), and a job that still fails on it is rerun whole by the one
 rule, from facts alone (point 6). The plan's PR 4 deleted the jobs' diagnostics (the runner's received bytes, its CPU,
-the downloads folder's `du`: BuildBuddy's page for each invocation shows timings and bytes) and, not measurably faster
-(the plan's 6.7), the product job's Actions cache of Bazel's downloads: every job that has BuildBuddy's key, a night's
-or a PR's, fetches them through BuildBuddy's remote downloader (a fork's PR, which has no key, and `engine-verdict.yml`,
-which uses no remote cache, fetch them from their sources). `tools/ci/nightly_verdict.py` and the known-red list
-(`tools/ci/nightly_known_red.txt`) are gone: the known reds are test suites (`//gates:known_red`,
+the downloads folder's `du`: BuildBuddy's page for each invocation shows timings and bytes) and, about 8 s faster, on
+the user's word (the plan's 6.7), the product job's Actions cache of Bazel's downloads: every job that has BuildBuddy's
+key, a night's or a PR's, fetches them through BuildBuddy's remote downloader (a fork's PR, which has no key, and
+`engine-verdict.yml`, which uses no remote cache, fetch them from their sources). `tools/ci/nightly_verdict.py` and the
+known-red list (`tools/ci/nightly_known_red.txt`) are gone: the known reds are test suites (`//gates:known_red`,
 `//gates:cloud_bigquery_known_red`) in no gating job, run in two report-only jobs; a PR never adds one. Points 3, 4, 5
 and 6 below, and "The known reds", say what is true now.
 

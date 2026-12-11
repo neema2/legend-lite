@@ -10,8 +10,9 @@ Five rules a workflow edit could quietly break, each checked on the real files a
    of the hour), and a workflow that runs nightly has a second, backup time.
 3. NO ACTIONS CACHE OF BAZEL'S DOWNLOADS (CI where Bazel judges, PR 4, 2026-12-10:
    docs/records/ci-bazel-judges-2026-12-10/PLAN.md section 6.7). The downloads come through BuildBuddy's remote
-   downloader alone, which keeps each pinned file by its sha256; the product job's Actions cache of them, not
-   measurably faster, was deleted with its restores in pages.yml and engine-verdict.yml. Until then this rule held that
+   downloader, which keeps each pinned file by its sha256, in every run that has BuildBuddy's key (a fork's PR and
+   engine-verdict.yml fetch them from their sources); the product job's Actions cache of them, about 8 s faster, was
+   deleted on the user's word with its restores in pages.yml and engine-verdict.yml. Until then this rule held that
    cache's key to every pinning tools/**/*.bzl, so a new pin made a new entry (the CI clean sheet, 2026-12-07). No
    workflow restores or saves Bazel's repository cache (a path under `bazel-repo`) with actions/cache: one brought back
    is a decision, made with its measurement and its key's rule, never an edit in passing.
