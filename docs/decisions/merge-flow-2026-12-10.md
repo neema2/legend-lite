@@ -94,4 +94,4 @@ A record line counts when its comment is by an owner or member of the repository
 6.1 named owners and members only); everything else in section 3 holds, so a PR not authored by the user's account
 still needs the user's approving review of its head. The cause found on the way: the gate never counted a record,
 because the user's membership of the `neems2` organization was private and GitHub showed their comments to the
-workflow's token as `CONTRIBUTOR`; the user made it public, and the gate then read them (run 48753981682, attempt 2).
+workflow's token as not a member's; the user made it public, and the gate then read them (run 48753981682, attempt 2).
