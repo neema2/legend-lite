@@ -923,7 +923,7 @@ to 31):
   of their `large` timeout of 900 s (614 to 838 s in the nine runs above), and the replay's parts 405, 251, 375 and
   714 s. The island job took 1,212 s: its six shards all started at 0 s and took 1,141, 362, 197, 595, 222 and 413 s.
   Its test cases, the first time any run showed them, name the slowest shard's cause:
-  `everyFunctionOfTheCatalogPlansAndRuns` 948.7 s, one method over about 115 calls of the catalog, each a query in a
+  `everyFunctionOfTheCatalogPlansAndRuns` 948.7 s, one method over the catalog's 106 calls, each a query in a
   workspace of its own, one after another. It is not one statement compiling. The next are `theSharpeRatioIsGsQuants`
   411.5 s (two queries, one with seven words), `aWindowsRampApartFromItsSizeIsGsQuants` 235.0 s,
   `wordsOfNObservationsOfALineOfSeveralRowsOnADateAreRefusedNamingTheFix` 204.1 s, and none of the rest over 89 s.
@@ -938,6 +938,55 @@ to 31):
 - **The night's cloud at fourteen jobs** has had no trial night: the first night after the merge is its test.
 - **An automatic rerun of a failed `linux-build`** now reruns a `run-cloud` PR's cloud jobs too, which need it; their
   tests answer from the cache then. Not observed.
+
+**As built: the #TS split (#239, 2026-12-11).** Items 5 and 7 of the ranking above, built by count:
+- **The island:**
+  - `everyFunctionOfTheCatalogPlansAndRuns` is eight test methods. Each plans and runs every eighth of the catalog's
+    106 calls and holds them as before (`TsIslandTest.CATALOG_PARTS`).
+  - The island runs in nine shards, not six.
+  - On a server database, each test method's queries share one workspace, opened and seeded at its first query and
+    dropped after it (`TsIslandTest.WORKSPACES`; item 7, below).
+- **The documents' examples:** four test methods, each every fourth example of the file. The Snowflake target shards
+  them four ways; the Postgres and ClickHouse lanes run the four in one JVM.
+- **The replay:** eight parts, not four.
+- **The jobs:** the #TS tests are three jobs, each within Bazel's memory budget (about 9.6 GB of `memory_mb`), so each
+  runs all its tests at once:
+  - the island's nine shards, 9,216 MB;
+  - the replay's eight parts, 8,192 MB;
+  - the documents' four shards, 4,096 MB.
+
+  That makes fifteen cloud jobs.
+- **Dealt by count, not by measured time.** JUnitMain deals the island's methods round robin in name order, so the
+  balance rests on where the slow methods fall (TEST_SHARD_INDEX, Bazel's shard one more; the audit of #239):
+  - `theSharpeRatioIsGsQuants` falls with catalog part 2 at index 7;
+  - the window-ramp test with part 3 at index 8;
+  - `wordsOfNObservations...` with part 6 at index 2.
+
+  The replay's parts take every eighth statement.
+
+**Measured:** gates run 48864998375 on 1ee5e650ca, `run-cloud`, green. Every cloud test ran afresh, since main's #234
+had changed their inputs.
+- **The run:** 15.6 minutes from creation to its last job's end (22.0 in 48802902006).
+- **Jobs at once:** the peak was 47, 16 s in, before the cloud. The fifteen cloud jobs started at 91 s, and 30 jobs
+  were running at 120 s.
+- **The twelve PCT jobs:** 167 to 270 s each.
+- **The island's job: 621 s** (1,212 before).
+  - Its shards: 195, 144, 194, 150, 202, 114, 154, 572 and 411 s.
+  - Its slowest methods: `theSharpeRatioIsGsQuants` 424.2 s; the window-ramp test 204.1 s; catalog part 3 151.7 s;
+    `wordsOfNObservations...` 118.1 s; catalog parts 8, 4, 2 and 5 at 99.1, 97.0, 88.9 and 59.3 s; the rest at most
+    68.6 s.
+  - The catalog's eight parts take about 550 to 670 s together, against 948.7 s as one method: about 5 to 6 s a query
+    where each had its own workspace's 9.
+- **The documents' job: 426 s.** Its shards took 375, 233, 225 and 211 s, against 855.3 s as one method of `large`'s
+  900. Section 11's item 8 is closed by it.
+- **The replay's job: 836 s, now the #TS jobs' slowest** (921 s with the documents before).
+  - Its parts: 316, 172, 144, 239, 231, 191, 432 and 776 s.
+  - The eighth part (every eighth statement from the eighth) took 776 s, more than the four parts' slowest, 714 s,
+    which it is half of: the slow statements fall in it together.
+  - Dealing them by measured time needs each statement's time, which the test prints to its log and CI keeps for no
+    cloud test. Their compile is the product side's (TS_DECISIONS 18b).
+- **Every answer as before:** every test passed.
+- **Cost:** about $2-5 by section 6.13's estimate.
 
 ## 7. What stays, and why
 
