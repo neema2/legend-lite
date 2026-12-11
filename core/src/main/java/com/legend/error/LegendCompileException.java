@@ -143,6 +143,6 @@ public abstract class LegendCompileException extends RuntimeException implements
 
     /** THROWAWAY: a change to core for a timing run. */
     public static int timingProbe() {
-        return 14;
+        return 16;
     }
 }
