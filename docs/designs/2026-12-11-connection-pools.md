@@ -5,9 +5,11 @@ Not yet signed off.
 **Status:** proposed by the contributor, awaiting the owner's (neema2's) ruling. Nothing here is ruled. It replaces this
 PR's first draft, a connection per read (the spike at `4d5b002b52`): the contributor would keep the lock on the core's
 path and put pools first; on the server, a pool of one per database takes the lock's place. This revision answers the
-independent audits' rounds 1 to 3 (PR #217) and the contributor's direction of 2026-12-11: no pool library in the core;
+independent audits' rounds 1 to 4 (PR #217) and the contributor's direction of 2026-12-11: no pool library in the core;
 the core's own code does what it does today, for the library, local runs and tests; the server injects a pool built on
-Apache Commons Pool; a request holds the connection it borrows for its whole run. It asks sign-off for step 1 alone.
+Apache Commons Pool; a request holds the connection it borrows for its whole run; the wait for a busy database is the
+pool's own, never a lock in front of it; and the pool clears no database to make room for another (`maxTotal` -1). It
+asks sign-off for step 1 alone.
 
 ## The problem
 
@@ -63,14 +65,20 @@ no change, so the server's plans are not shown to reach them, and they are left 
 - **A shared kept session serves one request at a time, "under an explicit lock"**
   (`docs/DATA_DELIVERY_DESIGN_2026_11_10.md` §3 rule 4). On the core's path that lock is today's (`Sessions.locked`); on
   the server, the pool's borrow of a database's one slot is it (below).
+- **A request waits for a kept database** (decision 9 of `docs/ARROW_DATA_PATH_PLAN_2026_12_06.md` section 5, on
+  `main` since #165, as revisited 2026-12-10: the 30 s wait dropped, so "requests wait for an in-memory database as
+  they did before P0"), and **a client that accepts no bytes for 20 s is cut** (decision 10, `--write-stall`), which
+  bounds how long a stalled client holds a database. The pool waits with no limit and refuses nothing (below).
 - **A failed open is its caller's** (`HandleStore.getOrOpenSlowly`: "the failure is this caller's"; invariant 4): a
   database's make runs on the thread of the request that needs it, and its failure is that request's answer (below). No
   ruling states it in general: the contributor carries today's code's behaviour over.
 - **It would change**, on the owner's word:
   - on the server only, `HandleStore`'s "No eviction" and `projectDatabase`'s "kept for the process", for `PROJECTS`;
   - on the server only, the lock on a project database: the pool's borrow of its one slot takes the place of
-    `Sessions.locked`. A database still serves one request at a time, but the borrow is not reentrant (a second borrow
-    by the holding thread is refused by name), and at the bound a request can wait on another database (below);
+    `Sessions.locked`. A database still serves one request at a time and a request waits only for its own, but the
+    borrow is not reentrant (a second borrow by the holding thread is refused by name), and its wait ends when the
+    server's stop interrupts it, where a wait for today's lock runs on (`LegendHttpServer.stop` on `main`). Step 1
+    rewrites `main`'s `LegendHttpServer` comments that say each request on a kept database holds `Sessions.locked`;
   - one line of the core's own path: `PROJECTS`' H2 keeper made with `openKept`, as `NAMED`'s is, not `openNamed`.
     Closing it then frees the database with no statement, and the same name is made again empty (measured,
     `KeptClose`). On the default the keeper is kept for the process, so the database is too; a keeper found dead is
@@ -102,30 +110,43 @@ the connection back only when the run ends:
 
 **The server's binary carries a module outside the core's libraries** (a target beside `:drivers` and `:edge_server`
 in `//core:server`'s runtime deps), which implements the interface with Commons Pool 2's `GenericKeyedObjectPool`:
-- **What the pool lends is a slot, one per key** (`maxTotalPerKey` 1, no wait limit). Making a slot cannot fail: it is
-  empty. The request that borrows a slot that is empty, or whose session is closed (`Sessions.closed`), makes the
-  database in it on its own thread with exec's maker. A make that fails leaves the slot empty and is that request's own
-  answer, as a failed open is today's caller's (`HandleStore.getOrOpenSlowly`). So the pool never makes a database on
-  another request's thread, never swallows a make's failure, and a dead database is made again on the next borrow, as
-  `HandleStore` replaces a dead handle today.
-- **A request waits while another holds the database**, as on the lock today.
-- **Closed when idle** (Commons Pool's evictor; proposed 10 minutes): destroying a slot closes its session, and the
-  database goes with it (DuckDB and SQLite; H2 under `openKept`). Only a slot that is not lent is evicted.
-- **A bound on all keys** (`maxTotal`; proposed 64): at the bound, a borrow that needs a new slot first closes 15% of
-  the idle slots, all keys counted, plus one, oldest first, on its own thread (Commons Pool 2.12.1: `create` calls
-  `clearOldest`, which removes `(int) (idle * 0.15) + 1`). With 64 idle that is 10 databases at once (arithmetic), each
-  made again on its next request (the make times below). A close that fails is no request's answer: the pool swallows a
-  destroy's failure (`swallowException`), and step 1 reports it through the pool's listener for swallowed exceptions.
-  With every slot lent, a request for another database waits until one is given back. That wait is new: the lock never
-  makes a request wait on another database. It cannot happen on today's server, which answers one request at a time
-  (`LegendHttpServer.start`, `setExecutor(null)`), so at most one database is lent; it can once requests run
-  concurrently (#165). Nothing is refused until #171's API ruling makes a "busy" answer.
-- The Commons Pool behaviours this relies on were read from its source, never run: which thread makes a waiting key's
-  slot, `swallowException` and the evictor's pace by the second audit; the per-key cap and how many idle slots it clears
-  at the bound by the third audit and the contributor (2.12.1's `create` and `clearOldest`). The slot keeps every make
-  on its own request's thread whatever they are. Step 1 pins a version and its tests show them.
+- **What the pool lends is a slot, one per key** (`maxTotalPerKey` 1; `maxIdlePerKey` 1, so a slot given back is kept,
+  not closed). Making a slot cannot fail: it is empty. The request that borrows a slot that is empty, or whose session
+  is closed (`Sessions.closed`), makes the database in it on its own thread with exec's maker. A make that fails leaves
+  the slot empty and is that request's own answer, as a failed open is today's caller's (`HandleStore.getOrOpenSlowly`).
+  So the pool never makes a database on another request's thread, never swallows a make's failure, and a dead database
+  is made again on the next borrow, as `HandleStore` replaces a dead handle today.
+- **A request waits while another holds its database, inside the pool** (`blockWhenExhausted` true, no wait limit:
+  decision 9), as on the lock today. Nothing is refused until #171's API ruling makes a "busy" answer; then
+  `blockWhenExhausted` false is that refusal.
+- **Closed when idle** (Commons Pool's evictor, on its one shared thread; proposed: idle 10 minutes, checked every
+  minute, every idle slot each run, `numTestsPerEvictionRun` -1, where the default checks 3): destroying a slot closes
+  its session, and the database goes with it (DuckDB and SQLite; H2 under `openKept`). Only a slot that is not lent is
+  evicted. A close that fails is no request's answer: the pool swallows a destroy's failure (`swallowException`), and
+  step 1 reports it through the pool's listener for swallowed exceptions; the database it failed to close is no longer
+  the pool's.
+- **No bound on how many databases are held** (`maxTotal` -1). At `maxTotal`, Commons Pool clears 15% of the idle slots
+  of all keys, plus one, oldest first, on any borrow that finds no idle slot for its key (a request waiting for a busy
+  database included), and on a return while any request waits (`create` calls `clearOldest` before it checks the per-key
+  cap; `returnObject` calls `reuseCapacity`, which calls `create`; the fourth audit). With -1 that never runs: no
+  request closes another project's database, none waits for another's, and a return closes nothing (at most it makes an
+  empty slot for a waiting key, which cannot fail). On `main` since #165 the server answers on `max(8, 2 × cores)`
+  handler threads (`LegendHttpServer`), so as many databases can be lent at once; how many are held is how many were
+  used within the idle window. The idle close ends the growth this page is about; a burst of distinct models inside one
+  window is not capped. A cap is for the owner (item 6): Commons Pool's route is an `EvictionPolicy` of the module's,
+  which also evicts idle slots while the pool holds more than N, at each evictor run; DuckDB's threads (item 8) and the
+  idle time are the other levers. legend-engine has the same shape at the pinned tag (`legend-engine-4.145.0`): a
+  HikariCP pool per connection key with a minimum of 0 idle (`DataSourceSpecification`), pools unused for 10 minutes
+  closed (`ConnectionStateManager`), and no bound on how many.
+- The Commons Pool behaviours this relies on were read from its source (2.12.1; the fourth audit found 2.13.1 the same
+  here), never run: which thread makes a waiting key's slot, `swallowException` and the evictor's pace by the second
+  audit; `clearOldest`'s count by the third audit and the contributor; the order in `create` and `reuseCapacity` by the
+  fourth; the idle cap on a return, `blockWhenExhausted` and the evictor's shared thread by the contributor. The slot
+  keeps every make on its own request's thread whatever they are. Step 1 pins the newest release, reads these again at
+  that version, and its tests show them.
 
-**What a request sees:** the same answers as today, except after a database is made again, and the new wait above.
+**What a request sees:** the same answers as today, except after a database is made again; a request waiting when the
+server stops ends there (above).
 - The database is made again after an idle close: 50 ms for 10,000 rows on DuckDB, 470 ms for 100,000; on H2, 8 ms and
   53 ms.
 - Nothing a request writes on a project database is read by a later request, except what the declared setup leaves.
@@ -149,6 +170,7 @@ in `//core:server`'s runtime deps), which implements the interface with Commons 
 - More than one connection onto a project's in-memory database (#171's connection per read; its witness test is in
   `docs/records/connection-per-read-2026-12-10/`).
 - `openShared`'s `SHARED` and `NAMED`.
+- A cap on how many project databases the server holds (item 6).
 
 ## What it will not do
 
@@ -172,14 +194,15 @@ in `//core:server`'s runtime deps), which implements the interface with Commons 
   its first to its last (a session table made by one step is read by the next); two requests on one database run one at
   a time; a second borrow by the holding thread is refused by name; a database idle past its time is closed (DuckDB's
   threads return; H2's name is made again empty) and the next request answers the same; a lent database is never closed;
-  a closed session in a slot is made again on the next borrow; a make that fails, at the bound or not, reaches its own
-  request; at the bound a new database closes 15% of the idle ones plus one, oldest first (10 of 64), each made again on
-  its next request; a close that fails is reported and answers no request; with every slot lent, a request waits and is
-  served when one is given back.
+  a closed session in a slot is made again on the next borrow; a make that fails reaches its own request; with many
+  databases held, a borrow for a new one closes none of the others; while one request holds a database, a second waits
+  inside the pool, closes no other database, and is served when the first gives it back, and that return closes
+  nothing; a borrow waiting when the server stops ends by name; a close that fails is reported and answers no
+  request.
 - The invariant: nothing a request writes on a project database is read by a later one, except what its declared setup
   leaves.
-- A probe: a stream of distinct models' reads against the server's binary holds its threads and memory under the
-  bound's line.
+- A probe: a stream of distinct models' reads against the server's binary, with a short idle time, gives back its
+  threads and memory once the databases go idle.
 
 ## Tier and landing
 
@@ -200,9 +223,10 @@ jar). This PR lands only this page and its records, on the owner's word.
    fallback), tenet 6 of the six (no modes in the core) and the one-seam goal: the pool changes how long a project's
    database lives, not what any query means.
 5. `PROJECTS`' H2 keeper under `openKept`, on the core's own path too.
-6. The defaults (10 minutes, 64 databases), at a bound where each new database closes 10 idle ones of 64, each made
-   again on its next request (50 to 470 ms on DuckDB); a failed close reported, not raised; and waiting rather than
-   refusing when every database is lent, a wait on another database included.
+6. The settings: idle 10 minutes, checked every minute; no bound on how many databases are held in step 1
+   (`maxTotal` -1, so no request closes another's database), a cap left for later by the module's `EvictionPolicy`;
+   a failed close reported, not raised; waiting with no limit for a busy database (decision 9); and a wait ended by
+   the server's stop.
 7. The two answers a database made again can move (a non-repeatable setup's rows start afresh; a setup that fails when
    run again succeeds once), and whether either is a difference from legend-engine needing a register row.
 8. Whether a kept DuckDB database also gets a smaller `threads` or `memory_limit`.
