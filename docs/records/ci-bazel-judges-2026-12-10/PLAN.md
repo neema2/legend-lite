@@ -365,6 +365,12 @@ failed runs since 2026-11, and so what `tools/ci/rerun.py` reads:
   and exit 2: the folder's executable is the server itself and receives the argument intact. The warehouse job's
   `bazel run //warehouse:serve -- --port 'x&y z'` and its grep stay after the tests (the stated exception above), so
   `bazel run`'s own passing of arguments (U-6) is still checked on every platform, every run.
+- **Amended (2026-12-11, PR 5, section 6.8's "As built"):** the user, "Why are we not also fixing pr3 browser ones? Too
+  expensive/complex?", then "We shouldn't just group these tests as a grouping or something?". The 17 constraints
+  above were a choice of where CI runs the tests, not a fact about them, and are gone with `LINUX_X86_64_ONLY`: the 17
+  are the lane `browser`, which `//gates:lanes_every_platform` leaves out, so CI runs them on Linux x86-64 alone and a
+  desk wherever the pinned Chromium (or actionlint and shellcheck) is. The browser tests the tag never held keep
+  running wherever Chromium does, in their own lanes.
 - **Found on the way, not changed here:** the night 48574020044's `results.json` shows `//tools/guards:classpath_test`
   skipped as incompatible on all four platforms, Linux x86 included (a `cquery` on Linux x86-64 agrees: incompatible
   through a dependency), so that guard runs nowhere; and `//tools/guards:markdown_inputs_test` is skipped on macOS,
@@ -473,31 +479,64 @@ group, the known-red suites were emptied (#201), and the trial 48655630268 ran t
   GraalVM server).
 - **The night's extra map** (`tools/ci/shards-linux-nightly.json`) holds the measurements and the scale tests alone:
   three jobs for twelve. `run-heavy` runs those on a PR now.
-- **On Linux x86-64 alone, for now** (2026-12-11; the user, asked "Should #211 keep the heavy tests on Linux x86 only
-  for now?": "Yes keep heavy to Linux for now"). The 95 tests of `servers`, `pct_more` and `corpora` run on Linux
-  x86-64 alone: 40 by their servers' builds (the embedded MariaDB, MySQL, ClickHouse and MongoDB), the other 55 by
-  `LINUX_X86_64_ONLY` (`tools/platforms/defs.bzl`), each place with a dated note. Why: this PR's purpose is the heavy
-  tests on every PR, which runs on Linux x86-64; none of them had run on another platform; the audits found two that
-  cannot (below); and the product's own lanes run on every platform each night. Running them elsewhere is a later
-  decision, with its own trial. The constraint reaches the re-bless targets the same macros make
-  (`//spec:update_reference_lane`, the engine runner's `update_batteries` and `update_pure_v1_oracle`,
-  `//tools/python:requirements.update`): each golden is written where it is checked. `spec/corpus.bzl`'s
-  `corpus_lane` takes one for the lane's tests (the warehouse corpus's verdict), not for its pass, a piece of every
-  platform's build stage. Every map still holds every lane test (6.6), and Bazel skips the 95 off Linux x86-64, so
-  macOS's, Windows' and Linux arm64's maps, repacked by the same procedure with the 95 at 1 s (as any test Bazel skips
-  there), are main's size again: 12 early shards and 12 late (24), 7 and 9 (16), 6 and 9 (15), at main's counts, their
-  longest estimates 964 s, 631 s and 589 s against 964 s, 627 s and 583 s for a repack without the three lanes. Built
-  first and dropped that day: each map took the heavy tests compatible there (55 on Linux arm64, 54 on macOS, 44 on
-  Windows), in 29, 18 and 17 shards, by times estimated from Linux x86's.
-- **Two of them cannot run elsewhere** (the independent audits of #211, M1 and N1; each had a constraint of its own,
-  `LINUX_AND_MACOS` and `LINUX_ONLY`, until the ruling), for the trial that takes them off Linux x86-64. Trino 483
-  starts on no OS but Linux and macOS: its server's `TrinoSystemRequirements.verifyOsArchitecture` prints "Trino
-  requires Linux or Mac OS X (found %s)" and exits 100 on any other (read with javap from the pinned
-  `io.trino_trino-main-483.jar`), and `//testing` `EmbeddedTrino` starts that server's own main.
-  `//tools/python:requirements.test` compares the lock's whole text with a fresh resolution's, and the lock was written
-  on Linux: on Linux arm64 the text is the lock's, byte for byte, but on macOS ipykernel asks for appnope, so appnope's
-  `via` gains a line (shown with pip-tools 7.5.3 run as the check runs it), and on Windows the package set differs
-  (`pywinpty` added, `pexpect` and `ptyprocess` dropped).
+- **What each platform runs is a suite; where a test cannot run is a constraint** (2026-12-11). The user, asked
+  "Should #211 keep the heavy tests on Linux x86 only for now?": "Yes keep heavy to Linux for now". A first cut
+  (0c96504b35) put `LINUX_X86_64_ONLY` on 55 of the 95 heavy tests, in about 15 places; the user, of it: "For 211 still
+  feels like we are hacking or at least not taking a step back and thinking thru holistically? What is the right expert
+  bazel way to do this 'run everything on Linux x86, run subset on everything else'? That makes it simple and easy".
+  Bazel's usual split, built instead: a test's `target_compatible_with` says where it CANNOT run, a fact, and Bazel
+  skips it there on a desk as in CI; a test suite says what a platform's CI CHOOSES to run, a policy, in one place.
+  - **The suites** (`gates/BUILD.bazel`): Linux x86-64 runs `//gates:lanes`, every lane, as every PR does; macOS,
+    Windows and Linux arm64 run `//gates:lanes_every_platform`, every lane but `servers`, `pct_more`, `corpora` and
+    `browser` (below). `bazel test //gates:lanes_every_platform` runs what those platforms' CI runs; widening it is a
+    line of that suite and a repack of the three maps. The policy is lane-level alone: a platform runs a lane or not.
+  - **One table** (`tools/ci/platform_suites.bzl`): each CI platform's suite, loaded by `tools/ci/BUILD.bazel` and read
+    by `tools/ci/repack.sh` (through `shards.py`). Each platform's map is packed from its suite's lanes;
+    `//tools/ci:shards_test` holds each map to exactly its suite's tests, its lanes whole, and Linux x86-64's to every
+    lane; `gates-run.yml`'s lanes mode (a `run-platforms` PR's macOS, Windows and Linux arm64 jobs, a dispatch) runs
+    the lanes the platform's map holds, so no workflow list says what a platform runs.
+  - **Constraints only where a test cannot run:** Trino's ten PCT targets (`LINUX_AND_MACOS`) and the Python lock's
+    check (`LINUX_ONLY`), the next bullet; the embedded MariaDB, MySQL, ClickHouse and MongoDB on Linux x86-64, by
+    their builds, as on main. The first cut's other constraints are reverted (the DuckDB-lite and SQLite PCT lists,
+    channel B on H2, Postgres, SQLite and twice, the #TS replay on Postgres, the parser-equivalence diagnostics, the
+    corpora and door-parity tests, the reference lane and the census, the oracles, and `spec/corpus.bzl`'s parameter),
+    so those tests, and the re-bless targets their macros make (`//spec:update_reference_lane`,
+    `//tools/engine-runner:update_batteries` and `:update_pure_v1_oracle`, `//tools/python:requirements.update` on
+    Linux arm64), run on any desk they can run on again.
+  - Section 6.6's "Bazel's constraints, not CI's filters" is kept in spirit: the suite is Bazel's, queryable and held
+    by a test, never a filter in a workflow's flags; constraints keep to where a test can run at all.
+- **Trino and the lock's check cannot run everywhere** (2026-12-11, the independent audit of #211, M1). Trino 483
+  starts on Linux and macOS alone: its server's `TrinoSystemRequirements.verifyOsArchitecture` prints "Trino requires
+  Linux or Mac OS X (found %s)" and exits 100 on any other OS (read with javap from the pinned
+  `io.trino_trino-main-483.jar`), and `//testing` `EmbeddedTrino` starts that server's own main. So the ten Trino PCT
+  targets take `LINUX_AND_MACOS` (`tools/platforms/defs.bzl`), and Bazel skips them on Windows. The lock's check (and
+  its `.update`) takes `LINUX_ONLY` (the second audit of #211, N1): the check compares the lock's whole text with a
+  fresh resolution's, the lock was written on Linux, and on macOS ipykernel asks for appnope, so appnope's `via` gains a
+  line (shown with pip-tools 7.5.3 run as the check runs it; on Linux arm64 the text is the lock's, byte for byte); on
+  Windows the package set differs (`pywinpty` added, `pexpect` and `ptyprocess` dropped). Today no CI runs either off
+  Linux x86-64 in any case: their lanes are not in `//gates:lanes_every_platform`.
+- **PR 3's 17 tests the same way** (2026-12-11; the user: "Why are we not also fixing pr3 browser ones? Too
+  expensive/complex?", then "We shouldn't just group these tests as a grouping or something?"). PR 3 had kept them on
+  Linux x86-64 by `LINUX_X86_64_ONLY` (6.6's "As built"), a choice of where CI runs them rather than a fact. Each can
+  run elsewhere: the dispatch 37661408648 (2026-10-07) ran the eleven harnesses of then on macOS and Windows, all green;
+  the Linux arm64 nights ran them until PR 3; the pinned Chromium is fetched for Linux x86-64 and arm64, macOS on both
+  CPUs and Windows x86-64, and the workflows' guard's actionlint and shellcheck are pinned for the same five. So their
+  constraints are gone (each takes its own platforms again: the pinned Chromium's, `browser_test`'s default; for the
+  workflows' guard, shellcheck's; for Query's, the warehouse's native image's through its dependency), and
+  `LINUX_X86_64_ONLY` with them, unused. They are a lane of their own, `browser`, in `//gates:lanes` and not in
+  `//gates:lanes_every_platform`: DataCube's twelve harnesses (`//datacube:run_stress_test` and every
+  `//datacube:verify_*_test` but the smoke harness and `verify_app_test`, which every platform runs as before),
+  `//query:verify_test`, `//query:tools_build_test`, `//site:verify_test`, `//studio:verify_test` and
+  `//tools/guards:workflows_test`, out of `datacube`, `ui` and `checks`. A C lane (`shards.C_LANES`), as those three
+  are, in `//gates:local` beside them, and in the Windows job's Eastern zone should Windows run it again.
+- **The maps.** The PR map (`tools/ci/shards.json`), repacked from the times it was packed from (above): the same 27
+  shards (18 early, 9 late) holding the same tests; only the lanes the shards name (their titles, `lanes`) and the map's
+  `c_lanes` and `lanes` moved with the 17 tests. The night's extra map is unchanged. macOS's, Windows' and Linux arm64's
+  are packed from `//gates:lanes_every_platform`'s lanes, from the platforms' times of #211's earlier repacks, at main's
+  shard counts: macOS 12 early and 12 late (24), Windows 7 and 9 (16), Linux arm64 6 and 9 (15), their longest estimates
+  964 s, 627 s and 582 s (main's maps: 24, 16 and 15 shards). Built first and dropped on 2026-12-11: those maps took the
+  heavy tests compatible there (55 on Linux arm64, 54 on macOS, 44 on Windows; 17, 29 and 18 shards), by times estimated
+  from Linux x86's.
 - **Measured on the PR's own run** (gates run 48672679616, on d010d3d13a): 47 jobs for 41 (six more shards), 8.7
   minutes from the first job's start to the last one's end, against recent PR runs of 41 jobs: 3.9, 4.2 and 8.9
   minutes for changes to CI (48662043092, 48669538664, 48665964628), 11.0 and 11.3 for a change to code (48658879949,
@@ -505,7 +544,9 @@ group, the known-red suites were emptied (#201), and the trial 48655630268 ran t
   the 13 early shards holding the server and PCT tests answered from the cache, in 1.6 to 2.5 minutes each.
 - **Not measured:** a PR on which those tests run afresh (a change to core). By the night's times each such shard's
   tests take at most 343 s counted by memory, about main's longest early shard (366 s the same way), so the
-  warehouse's job (about 11 minutes on a change to code) should still set the wall.
+  warehouse's job (about 11 minutes on a change to code) should still set the wall. And the heavy tests on macOS,
+  Windows and Linux arm64, which no run has made: no CI runs them there now; a trial that widens
+  `//gates:lanes_every_platform` measures them first.
 
 ### 6.9 Runners (ruling 5)
 - **The repository is public,** so GitHub's standard runners cost nothing per minute. With 500 concurrent, the nightly's

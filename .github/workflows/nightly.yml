@@ -3,9 +3,10 @@
 # afresh -- each test step builds from the cache first, then runs its tests with no cached result and uploads them
 # (.bazelrc's test:nightly), so the PRs that follow find them in the cache -- with Linux x86's extra lanes (the
 # measurements and the scale tests, which PRs run only by the label run-heavy) and the cloud databases. Since 2026-12-10
-# the PR lanes hold the heavy correctness tests (CI where Bazel judges, PR 5): every platform's map holds them, and
-# Bazel runs them on Linux x86 alone for now (their target_compatible_with; the user, 2026-12-11: "Yes keep heavy to
-# Linux for now"). PRS NEVER READ THE NIGHT: the cache is the one link between them.
+# the PR lanes hold the heavy correctness tests (CI where Bazel judges, PR 5), which Linux x86's map runs with every
+# other lane; since 2026-12-11 macOS's, Windows' and Linux arm64's maps run the lanes of //gates:lanes_every_platform,
+# every lane but those and the browser harnesses' (tools/ci/platform_suites.bzl; the user: "Yes keep heavy to Linux for
+# now"). PRS NEVER READ THE NIGHT: the cache is the one link between them.
 #
 # BAZEL JUDGES (CI where Bazel judges, 2026-12-10: docs/records/ci-bazel-judges-2026-12-10/PLAN.md): every test job is
 # Bazel's exit code. The known reds are not in any of them: gates/BUILD.bazel's known-red suites run in the two

@@ -10,10 +10,10 @@ every job's result is Bazel's exit code; Bazel's event log, read by `tools/ci/be
 only describes. One thing still reads Bazel's console, a stated exception: the warehouse's launch check, a `bazel run`
 of the server that greps its refusal (the plan's 6.6; the user, 2026-12-10: "Keep the bazel run check"). The plan's PR 3
 removed the other two: the exit-4 check that greened a macOS or Windows job holding only Linux-only tests went with its
-cause, the tag filter that left such a job no test at all (where a test runs is its own constraint,
-`target_compatible_with`: the browser harnesses and the workflows' guard on Linux x86-64 alone, PCT channel B at the lite
-door on every platform; Bazel skips a test incompatible with the platform, exiting 0 even when it skips every test of a
-job, probed with Bazel 9.3.3 on 2026-12-10), and the late shards' analysis is a `bazel build --nobuild`, judged by its
+cause, the tag filter that left such a job no test at all (where a test cannot run is its own constraint,
+`target_compatible_with`, PCT channel B at the lite door on every platform; Bazel skips a test incompatible with the
+platform, exiting 0 even when it skips every test of a job, probed with Bazel 9.3.3 on 2026-12-10), and the late
+shards' analysis is a `bazel build --nobuild`, judged by its
 exit. `tools/ci/bazel-retry.sh` is gone (the plan's PR 2): Bazel's own flags prevent what infrastructure trouble they
 can (a test command never retries, which would rewrite its event log; a build keeps Bazel's own retry of a lost cache
 blob, the user, 2026-12-10: "Yes, builds keep Bazel's retry"), and a job that still fails on it is rerun whole by the one
@@ -25,9 +25,13 @@ key, a night's or a PR's, fetches them through BuildBuddy's remote downloader (a
 known-red list (`tools/ci/nightly_known_red.txt`) are gone: the known reds are test suites (`//gates:known_red`,
 `//gates:cloud_bigquery_known_red`) in no gating job, run in two report-only jobs; a PR never adds one. Since the plan's
 PR 5 (2026-12-10) the heavy correctness tests (the server databases, PCT's other lanes, the corpora and oracles) are PR
-lanes (`servers`, `pct_more`, `corpora`), so every PR runs them, on Linux x86 alone for now, as Linux x86's night does
-(the user, 2026-12-11: "Yes keep heavy to Linux for now"; the other platforms' maps hold them and Bazel skips them
-there); the night's extra lanes hold the measurements and the scale tests alone. Points 2, 3, 4, 5 and 6 below, "How
+lanes (`servers`, `pct_more`, `corpora`), so every PR runs them; the night's extra lanes hold the measurements and the
+scale tests alone. And since 2026-12-11 what each platform runs is a suite (the plan's PR 5, "As built"; the user: "Yes
+keep heavy to Linux for now", then "What is the right expert bazel way to do this 'run everything on Linux x86, run
+subset on everything else'?"): Linux x86-64's night runs every lane (`//gates:lanes`), as a PR does; macOS's, Windows'
+and Linux arm64's run `//gates:lanes_every_platform`, every lane but those three and `browser` (the browser harnesses
+and the workflows' linter, the same on every platform, which PR 3 had kept on Linux x86-64 by a constraint on each
+test); each platform's map holds its suite's lanes (`tools/ci/platform_suites.bzl`). Points 2, 3, 4, 5 and 6 below, "How
 it works" and "The known reds" say what is true now.
 
 Why it was rebuilt: #174 put the nightly's decisions in untested bash inside the workflow files, and four review rounds
@@ -65,9 +69,9 @@ FAILS and blocks"). The approved design ends that; the heavy correctness tests r
    (`tools/ci/nights.py`), and a late run and an on-time one never both run. A dispatch with `night` on is a night too.
    A run is named `nightly: night` or `nightly: trial (<platforms>)`; a trial (a dispatch without `night`, or of fewer
    platforms) tells nobody.
-2. **Runs everything:** every platform's build stage and test shards (the heavy correctness tests among them since
-   2026-12-10, on Linux x86 alone for now: each one's `target_compatible_with`, the user's ruling of 2026-12-11),
-   Linux's extra lanes (the measurements and the scale tests), the cloud. Each test step
+2. **Runs everything:** every platform's build stage and test shards (Linux x86's every lane, the heavy correctness
+   tests among them since 2026-12-10; the other platforms' `//gates:lanes_every_platform`, since 2026-12-11), Linux's
+   extra lanes (the measurements and the scale tests), the cloud. Each test step
    builds its targets from the cache, then runs its tests fresh and uploads their results (`.bazelrc`'s
    `test:nightly --noremote_accept_cached`; before this, `--nocache_test_results` blocked the upload too, so the night
    filled nothing). Proven by a spike with real Bazel 9.2.0 against a cache server.

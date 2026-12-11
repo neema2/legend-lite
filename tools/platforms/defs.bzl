@@ -65,25 +65,33 @@ DUCKDB_PLATFORMS = {
     "windows_x86_64": "windows_amd64",
 }
 
-# THE TESTS THAT RUN ON LINUX X86-64 ALONE (CI where Bazel judges, PR 3, 2026-12-10:
-# docs/records/ci-bazel-judges-2026-12-10/PLAN.md section 6.6; the user, 2026-12-10, of the tests CI ran on Linux only by
-# a tag: "maybe fix all of them only to run Linux x86?"): the browser harnesses -- DataCube's, Query's, Studio's, the
-# site's -- Query's hand tools' build test, and the workflows' guard. Their answers are the same on every platform, and
-# Linux x86-64 runs them for every PR. On every other platform, a desk's too, Bazel skips them when they come in a suite
-# or a wildcard, or with --skip_incompatible_explicit_targets (as CI names a shard's tests), and exits 0 even if it skips
-# them all; named alone without that flag, `bazel test` refuses one and exits 1 ("cannot be built, but was explicitly
-# requested"). Until then the tag `ci-linux-only` did this, as a filter in CI's flags.
-#
-# And the heavy correctness tests a PR runs, the PR lanes //gates:servers, //gates:pct_more and //gates:corpora (95
-# tests), on Linux x86-64 alone for now (2026-12-11, CI where Bazel judges, PR 5, #211; the user, asked "Should #211
-# keep the heavy tests on Linux x86 only for now?": "Yes keep heavy to Linux for now"). PR 5's purpose is those tests
-# on every PR, which runs on Linux x86-64; none of them had run on another platform; the audits of #211 found two that
-# cannot (Trino 483 starts on no OS but Linux and macOS; the Python lock's check compares the lock's text, written on
-# Linux, which macOS's and Windows' resolutions write otherwise); and the product's own lanes run on every platform
-# each night. Running them on another platform is a later decision, with its own trial. Each constrained place names
-# the ruling; 40 of the 95 were Linux x86-64 alone already, by their servers' builds (MariaDB, MySQL, ClickHouse,
-# MongoDB).
-LINUX_X86_64_ONLY = compatible_with(["linux_x86_64"])
+# A CONSTRAINT SAYS WHERE A TEST CANNOT RUN; A SUITE SAYS WHERE CI RUNS IT (CI where Bazel judges, PR 5, 2026-12-11;
+# docs/records/ci-bazel-judges-2026-12-10/PLAN.md section 6.8). The user, 2026-12-11, of constraints put on tests to
+# keep CI from running them elsewhere: "What is the right expert bazel way to do this 'run everything on Linux x86, run
+# subset on everything else'? That makes it simple and easy", and of PR 3's: "Why are we not also fixing pr3 browser
+# ones?", then "We shouldn't just group these tests as a grouping or something?". So a target_compatible_with here is a
+# fact about a test (it cannot pass there): Bazel skips the test there, a desk's run as CI's, when it comes in a suite
+# or a wildcard, or with --skip_incompatible_explicit_targets (as CI names a shard's tests), and exits 0 even if it
+# skips them all (named alone without that flag, `bazel test` refuses it and exits 1). What each CI platform CHOOSES to
+# run is a test suite of gates/BUILD.bazel's lanes, never a constraint: `lanes` on Linux x86-64, `lanes_every_platform`
+# on macOS, Windows and Linux arm64. LINUX_X86_64_ONLY, which PR 3 (2026-12-10) put on 17 tests CI ran on Linux x86-64
+# alone as a matter of cost (DataCube's browser harnesses, Query's, Studio's, the site's, Query's hand tools' build
+# test, the workflows' guard; before it, CI's tag `ci-linux-only`), and #211's first cut on the heavy correctness tests,
+# is gone with that: those tests run on any desk they can run on again, and CI keeps them on Linux x86-64 by their lanes
+# (the 17 are the lane `browser`; the heavy ones `servers`, `pct_more` and `corpora`).
+
+# THE TESTS THAT CANNOT RUN ON WINDOWS (2026-12-11, the independent audit of CI where Bazel judges, PR 5, #211, finding
+# M1: https://github.com/neems2/legend-lite/pull/211#issuecomment-7604772374): Trino's ten PCT targets
+# (pct/BUILD.bazel; Trino 483 exits 100 off Linux and macOS). Bazel skips them on Windows, a desk's or a later trial's;
+# today CI runs them on Linux x86-64 alone in any case (//gates:servers is no lane of //gates:lanes_every_platform).
+LINUX_AND_MACOS = compatible_with(["linux_aarch64", "linux_x86_64", "macos_arm64", "macos_x86_64"])
+
+# THE TESTS THAT CANNOT RUN OFF LINUX, either CPU (2026-12-11, the second audit of #211, finding N1:
+# https://github.com/neems2/legend-lite/pull/211#issuecomment-7605593838): the Python lock's re-resolution
+# (tools/python/BUILD.bazel), whose check compares the lock's whole text, and the text PyPI's resolution writes on
+# Linux, x86-64 and arm64 alike, is not the text it writes on macOS or Windows. Today CI runs it on Linux x86-64 alone
+# in any case (//gates:corpora is no lane of //gates:lanes_every_platform).
+LINUX_ONLY = compatible_with(["linux_aarch64", "linux_x86_64"])
 
 INCOMPATIBLE_WINDOWS = select({
     "@platforms//os:windows": ["@platforms//:incompatible"],
