@@ -795,6 +795,34 @@ night's 94 to 98 (section 6.9; NIGHTLY-DESIGN.md 9.8), the cloud's cap outside N
 while one statement compiles for more than about six minutes on Snowflake (5 cannot go below it); 6 or 7 is a change to
 the product or to the test, and 8 money.
 
+**As measured (2026-12-11, one `run-cloud` run, every cloud test afresh).** The throwaway draft #233 is this PR's
+7e8a346efd plus an unused constant in core's `CloudBackend`, so every cloud test's inputs changed, the practice of
+section 6.11's timings. Its first run built and cached everything; the label then went on, as on a typical `run-cloud`
+PR. Gates run 48802902006, green, 22.0 minutes from creation to its last job's end (the `run-cloud` runs above took 25
+to 31):
+- **At once:** the peak was 46 jobs, 54 s in, before the cloud; the build stage ended at 93 s and the fourteen cloud
+  jobs started at 99 s; 42 at once at 120 s, and never more after.
+- **The twelve PCT jobs: 184 to 292 s each** (3.1 to 4.9 minutes), each job's tests started within 2.6 s of each
+  other (`results.json`'s runs: no test waited, the Grammar and Unclassified jobs' four included), 41 to 84 s to the
+  first test. The last ended 6.6 minutes into the run.
+
+| PCT job | Its length | Its tests, each |
+|---|---|---|
+| BigQuery: Essential, Relation, Standard, Grammar and Unclassified | 276, 283, 188, 195 | A 170, B 209; A 156, B 213; A 102, B 133; 94, 55, 58, 21 |
+| Databricks: the same | 277, 292, 211, 219 | A 165, B 212; A 160, B 218; A 117, B 161; 105, 64, 68, 29 |
+| Snowflake: the same | 225, 213, 283, 184 | A 136, B 157; A 132, B 143; A 153, B 217; 83, 57, 55, 23 |
+
+- **Snowflake's #TS: 921 s and 1,212 s.** The documents and replay job took 921 s: the documents 855.3 s, 45 s short
+  of their `large` timeout of 900 s (614 to 838 s in the nine runs above), and the replay's parts 405, 251, 375 and
+  714 s. The island job took 1,212 s: its six shards all started at 0 s and took 1,141, 362, 197, 595, 222 and 413 s.
+  Its test cases, the first time any run showed them, name the slowest shard's cause:
+  `everyFunctionOfTheCatalogPlansAndRuns` 948.7 s, one method over about 115 calls of the catalog, each a query in a
+  workspace of its own, one after another. It is not one statement compiling. The next are `theSharpeRatioIsGsQuants`
+  411.5 s (two queries, one with seven words), `aWindowsRampApartFromItsSizeIsGsQuants` 235.0 s,
+  `wordsOfNObservationsOfALineOfSeveralRowsOnADateAreRefusedNamingTheFix` 204.1 s, and none of the rest over 89 s.
+- **Cost:** the clouds' bills are not readable from here. By the estimate above, Snowflake's warehouse was up about 20
+  minutes, for about 26 before; Databricks about 5 minutes, for about 10.
+
 ## 7. What stays, and why
 
 | Piece | Why it stays |
