@@ -144,3 +144,23 @@ Every move carries a dated note unless said. Up-moves without the user's word:
 8. **Designs owed:** D5 (the kept base, and what replaces the packed steps; A3's and invariant 3's "Code:"), D6/D7
    (the wire and an Apache-licensed proto pin), D2 and D4 (DataCube on lite API v1), D8 (input-table schemas, before
    any write reaches Deephaven).
+
+## 9. The general fix wave (2026-12-11)
+
+The user, 2026-12-10: "Start the general fix wave, if they fix bugs or make things better we should just do them".
+§1's general fixes land on `main` alone, one PR each, off `main`:
+
+| PR | Items | State, 2026-12-11 |
+|---|---|---|
+| #212 | 1.11, 1.12 (H2 `timeBucket`, `maxBy`/`minBy`) | its third audit round running: the first failed on four must-fixes, the second on a computed quantity (now refused on H2: only an integer literal of at least 1 is spelled) |
+| #213 | 1.2 (a reducer under a cast) | its third round passed; `run-heavy` on its head; a third round was needed, so it merges on the user's word |
+| #214 | 1.1, 1.3 (the cut counts objects; `sortBy->reverse`) | its audit passed; the should-fix round pushed; waits on the user's ruling of a register row, `class-cut-before-project` (legend-engine raises on the shape; lite answers Pure's way) |
+| #215 | 1.4, 1.6 (an `asOfJoin` of class queries; an instance compared as a value) | its audit running |
+
+- **1.5 (the key widened through a join) is not in the wave.** No shape on `main`'s models reproduces it (five shapes
+  of sibling hops off a `~filter`-ed class, one and two hops deep, answer on `main`): it is needed with this branch's
+  latest-version filters across the stress model, and lands with them, its test the stress corpus or a unit test then.
+- **This branch carries 1.2's first version**, which regressed a reduce body with an `if` beside a reducer (#213's
+  first audit). #213's version is one guarded arm in `Lowerer.overReducers`; at this branch's next merge of `main`,
+  `main`'s `overReducers` wins and this branch's walker goes.
+- 1.13 (DuckDB's shared subtrees) waits on its LIMIT and raise-ordering edge being shown first.

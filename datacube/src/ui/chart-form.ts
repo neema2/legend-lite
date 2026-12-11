@@ -661,12 +661,6 @@ function lookFields(h: FormHost, spec: ChartSpec): HTMLElement[] {
   return [
     ...(drawsLines(spec) ? [flag('smooth', 'Smooth lines'), flag('step', 'Step lines')] : []),
     ...(spec.mark !== 'scatter' ? [flag('logAxis', 'Log value axis'), flag('fitAxis', 'Value axis fitted to the values (not from zero)')] : []),
-    field(doc, 'Labels:', dropdown(doc, o.labelPosition ?? 'outside', [
-      { value: 'outside', label: 'Beyond each mark' }, { value: 'inside', label: 'Inside each mark' },
-    ] as const, (v) => { if (v) h.setOption('labelPosition', v); })),
-    field(doc, 'Turn labels:', dropdown<string>(doc, String(o.labelRotate ?? 0), [
-      { value: '0', label: 'No' }, { value: '45', label: '45\u00b0' }, { value: '90', label: '90\u00b0' },
-    ], (v) => { if (v !== undefined) h.setOption('labelRotate', v === '0' ? null : Number(v)); })),
     checkbox(doc, 'Dim the rest on hover', o.dim !== false, (on) => h.setOption('dim', on ? null : false)),
     flag('decal', 'Pattern fills'),
     choice(h, 'Zoom slider:', o.zoom === undefined ? 'auto' : o.zoom ? 'on' : 'off', [
