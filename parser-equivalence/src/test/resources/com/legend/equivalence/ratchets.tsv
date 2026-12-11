@@ -501,7 +501,7 @@ own_corpus.matched:src/test/java/com/legend/server/TestDataRoutesTest.java	19
 
 own_corpus.matched:src/test/java/com/legend/sql/dialect/CatalogModelTest.java	2
 
-own_corpus.matched:src/test/java/com/legend/sql/dialect/EmaTest.java	6
+own_corpus.matched:src/test/java/com/legend/sql/dialect/EmaTest.java	12
 
 own_corpus.matched:src/test/java/com/legend/sql/dialect/EngineSeedRowTest.java	2
 

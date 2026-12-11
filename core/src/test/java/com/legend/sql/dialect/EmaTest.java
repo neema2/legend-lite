@@ -108,4 +108,35 @@ class EmaTest {
                 + " ~[e:{p,w,r|$r.px}:y|$y->ema(0.5)])"));
         assertTrue(unordered.getMessage().contains("these have none"), unordered.getMessage());
     }
+
+    /** A user's own function named {@code ema} keeps its meaning wherever the user's code sees it: its own package, an
+     *  import, or another signature (the landing inventory's open question, 2026-12-10; probed 2026-12-11). Lite's
+     *  {@code ema} is a candidate beside it, never in its place: the call's candidates are the user's and the
+     *  platform's, and where both match, the user's visible one is the call. */
+    @Test
+    void aUsersOwnEmaKeepsItsMeaning() {
+        String own = """
+                ###Pure
+                function app::ema(numbers:Number[*], alpha:Float[1]):Float[0..1] { 42.0 }
+                function app::caller():Float[0..1] { ema([1.0, 2.0], 0.5) }
+                """;
+        String imported = """
+                ###Pure
+                import app::*;
+                function app::ema(numbers:Number[*], alpha:Float[1]):Float[0..1] { 42.0 }
+                function other::caller():Float[0..1] { ema([1.0, 2.0], 0.5) }
+                """;
+        String another = """
+                ###Pure
+                function app::ema(x:String[1]):String[1] { $x + '!' }
+                function app::caller():String[1] { ema('hi') }
+                """;
+        assertTrue(planned(own, "|app::caller()").contains("42.0"));
+        assertTrue(planned(imported, "|other::caller()").contains("42.0"));
+        assertTrue(planned(another, "|app::caller()").contains("'!'"));
+    }
+
+    private static String planned(String pure, String query) {
+        return com.legend.Compiler.query(com.legend.Compiler.compileModel(pure + MODEL), query).plan("local::RT").sql();
+    }
 }
