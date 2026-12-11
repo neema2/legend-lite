@@ -1,6 +1,6 @@
-"""Every pin in pyproject.toml is in uv.lock at the same version, with hashes (Bazel workplan P1-07; uv's lock
-since #133). Offline: the gate's check that the lock was regenerated after pyproject.toml changed. The
-network re-resolution, `uv lock --check`, stays a manual run."""
+"""Every pin in pyproject.toml is exact and in uv.lock at the same version, and every file the lock names carries a
+hash (Bazel workplan P1-07; uv's lock since #133). Offline. Whether the lock is the one uv would write now is uv's own
+check, :uv_lock_check; this one holds what that does not ask: exact pins, and hashes."""
 
 import re
 import sys

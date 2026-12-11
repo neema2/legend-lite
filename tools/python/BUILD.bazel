@@ -1,13 +1,38 @@
 load("@rules_python//python:py_test.bzl", "py_test")
 load("//tools/guards:defs.bzl", "guards_package")
+load(":uv.bzl", "uv_binary")
 
 # THE PYTHON DEPENDENCIES (Bazel workplan P1-07): //:pyproject.toml names them; //:uv.lock pins every one with its
 # hashes (uv's lock since #133; requirements.in and pip-compile's requirements_lock.txt, here, before it).
-# `bazel run //:uv_lock.update` is the only way the lock changes.
+# `bazel run //:uv_lock.update` is the only way the lock changes. Two offline checks, both in the checks lane.
 
-# The lock holds every pin of pyproject.toml, at the same version, with hashes: offline, in the checks lane
-# (lock_matches_requirements until #133, the same check of pip-compile's lock; that lock's own network
-# re-resolution, :requirements.test, went with it: uv's rule makes no test, and `uv lock --check` is the manual run).
+# The lock holds the resolution `uv lock` would write from pyproject.toml now: uv's own check, `uv lock --check
+# --offline`, with the pinned uv on the hermetic Python, reading the project as //:uv_lock.update does (#133; it
+# replaces pip-compile's network re-resolution, :requirements.test, which compared the lock's text and so ran on Linux
+# alone: uv's lock is one for every platform, and so is its check).
+py_test(
+    name = "uv_lock_check",
+    size = "small",
+    srcs = ["uv_lock_check.py"],
+    args = [
+        "$(rlocationpath :uv)",
+        "$(rlocationpath //:pyproject.toml)",
+        "$(rlocationpath //:uv.lock)",
+    ],
+    data = [
+        ":uv",
+        "//:pyproject.toml",
+        "//:uv.lock",
+    ],
+    deps = ["@rules_python//python/runfiles"],
+)
+
+# uv itself, the release MODULE.bazel pins, for the platform the test runs on
+uv_binary(name = "uv")
+
+# Every pin of pyproject.toml is exact and in the lock at that version, and every file the lock names carries a hash:
+# what uv's check does not ask (it passes a lock with a hash deleted). lock_matches_requirements until #133, the
+# same check of pip-compile's lock.
 py_test(
     name = "lock_matches_pyproject",
     size = "small",

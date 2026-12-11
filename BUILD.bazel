@@ -11,8 +11,8 @@ exports_files(["MODULE.bazel", "release.MODULE.bazel"] + ["%s_install.json" % po
 
 # THE PYTHON DEPENDENCIES (Bazel workplan P1-07; uv's lock since #133): pyproject.toml names them; uv.lock pins
 # every one, for every platform, with its hashes, and the pip hub reads it (MODULE.bazel). `bazel run //:uv_lock.update`
-# is the only way the lock changes: it runs uv (the network; never part of a build). The gate's check is offline,
-# //tools/python:lock_matches_pyproject.
+# is the only way the lock changes: it runs uv (the network; never part of a build). The gate's checks are offline,
+# //tools/python:uv_lock_check (uv's own) and //tools/python:lock_matches_pyproject.
 lock(
     name = "uv_lock",
     srcs = ["pyproject.toml"],

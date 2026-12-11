@@ -243,13 +243,13 @@
   },
   {
    "key": "shard-06",
-   "title": "shard-06: checks 99, datacube 77, ui 6, pct_duckdb 1",
+   "title": "shard-06: checks 100, datacube 77, ui 6, pct_duckdb 1",
    "stage": "early",
    "noc": false,
    "est_s": 592,
    "waits_for": [],
    "lanes": {
-    "checks": 99,
+    "checks": 100,
     "datacube": 77,
     "ui": 6,
     "pct_duckdb": 1
@@ -435,6 +435,7 @@
     "//tools/junit:runner_test",
     "//tools/junit:tools_build_test",
     "//tools/python:lock_matches_pyproject",
+    "//tools/python:uv_lock_check",
     "//tools/teavm:data_offsets_test"
    ]
   },
@@ -1203,6 +1204,7 @@
    "//tools/junit:tools_build_test",
    "//tools/neo4j-oracle:tools_build_test",
    "//tools/python:lock_matches_pyproject",
+   "//tools/python:uv_lock_check",
    "//tools/teavm:data_offsets_test",
    "//warehouse:update_reachability_metadata_test"
   ],
@@ -1725,6 +1727,7 @@
   "//tools/compile-bench:tools_build_test",
   "//tools/format:format_test_Python_with_ruff",
   "//tools/guards:classpath_test",
-  "//tools/guards:markdown_inputs_test"
+  "//tools/guards:markdown_inputs_test",
+  "//tools/python:uv_lock_check"
  ]
 }

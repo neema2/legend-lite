@@ -619,7 +619,7 @@ use_repo(
 # (binaries start from a bash stub: .bazelrc bootstrap_impl),
 # and one locked pip hub. The lock is uv's (//:uv.lock, written from //:pyproject.toml; pip-compile's
 # requirements_lock.txt until #133): it changes only by `bazel run //:uv_lock.update`, and
-# //tools/python:lock_matches_pyproject checks it offline.
+# //tools/python:uv_lock_check and :lock_matches_pyproject check it offline.
 bazel_dep(name = "rules_python", version = "2.3.4")
 
 # no implicit __init__.py: a module is a package only when it says so
@@ -662,8 +662,8 @@ pip.parse(
 )
 use_repo(pip, "pypi")
 
-# uv itself, for //:uv_lock alone (a build never runs it: the hub reads the lock's text): the release that wrote
-# the lock
+# uv itself, for //:uv_lock and the lock's check, //tools/python:uv_lock_check (a build never runs it: the hub reads
+# the lock's text): the release that wrote the lock
 uv = use_extension("@rules_python//python/uv:uv.bzl", "uv", dev_dependency = True)
 uv.configure(version = "0.13.6")
 

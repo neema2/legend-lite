@@ -86,13 +86,6 @@ DUCKDB_PLATFORMS = {
 # today CI runs them on Linux x86-64 alone in any case (//gates:servers is no lane of //gates:lanes_every_platform).
 LINUX_AND_MACOS = compatible_with(["linux_aarch64", "linux_x86_64", "macos_arm64", "macos_x86_64"])
 
-# THE TESTS THAT CANNOT RUN OFF LINUX, either CPU (2026-12-11, the second audit of #211, finding N1:
-# https://github.com/neems2/legend-lite/pull/211#issuecomment-7605593838): the Python lock's re-resolution
-# (tools/python/BUILD.bazel), whose check compares the lock's whole text, and the text PyPI's resolution writes on
-# Linux, x86-64 and arm64 alike, is not the text it writes on macOS or Windows. Today CI runs it on Linux x86-64 alone
-# in any case (//gates:corpora is no lane of //gates:lanes_every_platform).
-LINUX_ONLY = compatible_with(["linux_aarch64", "linux_x86_64"])
-
 INCOMPATIBLE_WINDOWS = select({
     "@platforms//os:windows": ["@platforms//:incompatible"],
     "//conditions:default": [],
