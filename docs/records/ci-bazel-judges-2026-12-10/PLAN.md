@@ -779,7 +779,19 @@ less):
 | 7 | One workspace per JVM for the island (seeded once, read by every query) | about ten round trips a query, a few seconds each of some hundreds of queries | none | changes the test's isolation (each query in a workspace of its own, item 10's choice): the user's |
 | 8 | A larger runner for the cloud jobs (16 cores: every test of a database in one job) | the same as 1, with fewer jobs | about 6 cents a minute: a few dollars a run | low, but money: the user's |
 
-**What was done** (this PR): 1 to 4. **What needs the user's word:** the #TS job cannot reach eight minutes by CI alone
+**Under the PR's cap of 50 jobs at once** (the user's cap; the coordinator, 2026-12-11: "PR CI must stay under 50
+concurrent jobs at peak"). A PR's run starts its build stage, its early shards and its late shards (which wait for the
+stage inside their jobs) with the plan: 46 to 48 jobs a minute in, a change to core (48750298138) or not (48800212637,
+this PR's own run). The four cloud jobs started with them (needs: plan), 48 at once on the `run-cloud` runs above
+before PR 6's map, 51 to 52 by today's; fourteen would be 62. So on a PR the cloud now starts when the build stage ends
+(`needs: [plan, linux-build]`, `!cancelled()`: it reads nothing the stage builds): 88 to 104 s into a run whose builds
+are cached, as a `run-cloud` run's usually are (the label goes on a commit that has run), when about 30 other jobs are
+left (46 a minute in, 34 at 90 s, 22 at 120 s in 48800212637); 323 s into a change to core, about 31 left. About 44 at
+once either way. The cloud jobs end about 1.5 minutes later for it: a PCT job at about 1.7 + 6.2 = 7.9 minutes into
+the run at worst, 6.5 typically. The night is not a PR: its cloud starts at once as before, ten jobs more beside the
+night's 94 to 98 (section 6.9; NIGHTLY-DESIGN.md 9.8), the cloud's cap outside NIGHT_SLOTS (150).
+
+**What was done** (this PR): 1 to 4, the PR's cloud after its build stage. **What needs the user's word:** the #TS job cannot reach eight minutes by CI alone
 while one statement compiles for more than about six minutes on Snowflake (5 cannot go below it); 6 or 7 is a change to
 the product or to the test, and 8 money.
 
