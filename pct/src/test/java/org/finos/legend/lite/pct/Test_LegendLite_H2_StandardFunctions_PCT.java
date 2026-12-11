@@ -101,7 +101,7 @@ public class Test_LegendLite_H2_StandardFunctions_PCT extends PCTReportConfigura
             // LITE'S H2 DIALECT DOES NOT WRITE H2'S OWN FORM (B: H2 answers Pure's value, measured 2026-11-26 on H2 2.5.252; not a
             // limit of H2): bit operations (BITAND, BITOR, BITXOR, BITNOT, LSHIFT, RSHIFT), a date-time from its parts (a DATEADD chain
             // from DATE '1970-01-01'), '%.Nf' (TO_CHAR(x, 'FM9999990.00')), and a count past 32 bits (DATE + n * INTERVAL '1' DAY, DATEADD(YEAR, n / 12, ..) for months)
-            // (a time bucket, DATEADD of FLOOR(DATEDIFF / n) * n from the epoch, weeks from 1969-12-29, written since 2026-12-10:
+            // (a time bucket, the microseconds since the epoch less their floored modulo by the bucket, weeks from 1969-12-29, written since 2026-12-10:
             // H2's own form, H2ArgExtremeAndTimeBucketTest; its eleven rows deleted with the fix)
             one("meta::pure::functions::math::tests::bitAnd::testBitAnd_LargeNumbers_Function_1__Boolean_1_", "BIT_AND reached a dialect without bit-op support"),
             one("meta::pure::functions::math::tests::bitAnd::testBitAnd_NegativeNumbers_Function_1__Boolean_1_", "BIT_AND reached a dialect without bit-op support"),
