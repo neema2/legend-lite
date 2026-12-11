@@ -2460,6 +2460,13 @@ final class Scalars {
             // singletons let the trial reach the reducer — the contract
             // belongs here, not to the accident (witness
             // testSubAggregationWithDeepAndOverlap).
+            if (Aggregates.reducerOrNull(call.callee()) == com.legend.sql.SqlAgg.Fn.EMA) {
+                // lite's ema folds an ordered window's values: over a list it has no spelling (refused by name, not
+                // the trial's signal, which nothing claims for it: PR #244's audit, S1)
+                throw new com.legend.error.ModelException(com.legend.error.LegendCompileException.Phase.LOWER,
+                        "ema folds an ordered window's values; over a list it has no spelling yet -- write it in a"
+                                + " window: over(~partition, ~key->ascending(), rows(unbounded(), 0))");
+            }
             if (Aggregates.reducerOrNull(call.callee()) != null) {
                 com.legend.builtin.DecisionProbe.pick(call.callee().definition(), "REDUCER-IN-SCALAR");
                 throw new Resolvers.UnfoldableRef("aggregate '"

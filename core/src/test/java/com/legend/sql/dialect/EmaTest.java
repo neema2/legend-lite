@@ -59,8 +59,7 @@ class EmaTest {
 
     private static final String SERIES_MODEL = """
             ###Relational
-            Database local::DB ( Table s ( sym VARCHAR(8) NOT NULL, seq INTEGER PRIMARY KEY, px DOUBLE NOT NULL,
-              npx DOUBLE ) )
+            Database local::DB ( Table s ( sym VARCHAR(8) NOT NULL, seq INTEGER PRIMARY KEY, px DOUBLE NOT NULL ) )
             ###Connection
             RelationalDatabaseConnection local::Conn
             { type: DuckDB; specification: DuckDB { }; auth: Test; }
@@ -69,33 +68,51 @@ class EmaTest {
             { mappings: []; connections: [ local::DB: [ c1: local::Conn ] ]; }
             """;
 
+    /** A running EMA folds every value of each row's history, however long ago: an early NaN, infinity or huge value
+     *  is carried as the fold carries it (PR #244's audit, M2: until then a column never null read only its last
+     *  rows, and forgot each of these after 422 rows at an alpha of 0.1). Each name: its first value, then 999 ones;
+     *  each row's answer is the same fold, step by step, as the test writes it here. */
     @Test
-    void aRunningEmaOfValuesNeverNullReadsOnlyTheRowsADoubleCanWeighAndAnswersAsTheWholeHistory() throws Exception {
-        // 2026-10-27: the fold of each row's whole history is quadratic (24 s for 100,000 prints); where the values are
-        // never null it reads the rows whose weight a double holds -- 106 for an alpha of 0.34 -- and gives the whole
-        // history's answer: here px (NOT NULL) against npx, the same values in a column that may be null, which keeps
-        // the whole history. 3,000 rows in two names, so the cut cuts.
+    void anEarlyNanInfinityOrHugeValueIsCarriedAsTheFoldCarriesIt() throws Exception {
         String query = "|#>{local::DB.s}#->extend(over(~sym, ~seq->ascending(), rows(unbounded(), 0)),"
-                + " ~[e:{p,w,r|$r.px}:y|$y->ema(0.34), whole:{p,w,r|$r.npx}:y|$y->ema(0.34)])"
-                + "->select(~[seq, e, whole])->sort([~seq->ascending()])";
+                + " ~[e:{p,w,r|$r.px}:y|$y->ema(0.1)])->select(~[sym, seq, e])->sort([~seq->ascending()])";
         String sql = com.legend.Compiler.query(com.legend.Compiler.compileModel(SERIES_MODEL), query.substring(1))
                 .plan("local::RT").sql();
-        assertTrue(sql.contains("ROWS BETWEEN CAST(") && sql.contains("UNBOUNDED PRECEDING"),
-                "the never-null column's fold reads a computed number of rows, the nullable one's the whole: " + sql);
+        assertTrue(sql.contains("UNBOUNDED PRECEDING AND CURRENT ROW") && !sql.contains("ROWS BETWEEN CAST("),
+                "the query's own frame, whole: " + sql);
         try (Connection c = DriverManager.getConnection("jdbc:duckdb:")) {
             try (Statement st = c.createStatement()) {
-                st.execute("CREATE TABLE s (sym VARCHAR(8) NOT NULL, seq INTEGER PRIMARY KEY, px DOUBLE NOT NULL, npx DOUBLE)");
-                st.execute("INSERT INTO s SELECT CASE WHEN i % 2 = 0 THEN 'A' ELSE 'B' END, i, p, p FROM ("
-                        + "SELECT i, 100 + sum(sin(i * 0.7) + cos(i * 1.3)) OVER (ORDER BY i) AS p FROM range(3000) r(i))");
+                st.execute("CREATE TABLE s (sym VARCHAR(8) NOT NULL, seq INTEGER PRIMARY KEY, px DOUBLE NOT NULL)");
+                st.execute("INSERT INTO s SELECT n.sym, n.k * 1000 + i + 1, CASE WHEN i = 0 THEN n.first ELSE 1.0 END"
+                        + " FROM range(1000) r(i), (VALUES ('N', 0, 'NaN'::DOUBLE), ('I', 1, 'Infinity'::DOUBLE),"
+                        + " ('H', 2, 1e30)) n(sym, k, first)");
             }
             var rows = Lean.run(SERIES_MODEL, query, "local::RT", c).rows();
             assertEquals(3000, rows.size());
+            java.util.Map<String, Double> fold = new java.util.HashMap<>();
             for (var row : rows) {
-                double cut = ((Number) row.get(1)).doubleValue();
-                double whole = ((Number) row.get(2)).doubleValue();
-                assertEquals(whole, cut, Math.ulp(whole) * 4, "row " + row.get(0));
+                String sym = (String) row.get(0);
+                int i = (((Number) row.get(1)).intValue() - 1) % 1000;
+                double v = i == 0 ? (sym.equals("N") ? Double.NaN : sym.equals("I") ? Double.POSITIVE_INFINITY : 1e30) : 1.0;
+                double so = fold.containsKey(sym) ? 0.1 * v + (1 - 0.1) * fold.get(sym) : v;
+                fold.put(sym, so);
+                assertEquals(so, ((Number) row.get(2)).doubleValue(), 0.0, sym + " row " + (i + 1));
             }
+            assertTrue(Double.isNaN(fold.get("N")) && Double.isInfinite(fold.get("I")) && fold.get("H") > 1.0,
+                    "the last rows still carry the first value: " + fold);
         }
+    }
+
+    /** The frame is the query's: one ending before the row folds that frame's values, none if it holds none (PR
+     *  #244's audit, M1), and a bounded one -- the way to ask for an EMA of the last values, read at its length's cost
+     *  -- folds just those. */
+    @Test
+    void anEmaFoldsTheQuerysOwnFrame() throws Exception {
+        assertEquals(List.of("1|null|10.0", "2|null|11.0", "3|10.0|12.0", "4|11.0|8.0", "5|null|null", "6|null|20.0"),
+                run("|#>{local::DB.t}#->extend(over(~sym, ~seq->ascending(), rows(unbounded(), -2)),"
+                        + " ~[before:{p,w,r|$r.px}:y|$y->ema(0.5)])"
+                        + "->extend(over(~sym, ~seq->ascending(), rows(-1, 0)), ~[last2:{p,w,r|$r.px}:y|$y->ema(0.5)])"
+                        + "->select(~[seq, before, last2])->sort([~seq->ascending()])"));
     }
 
     @Test
@@ -107,6 +124,23 @@ class EmaTest {
         ModelException unordered = assertThrows(ModelException.class, () -> run("|#>{local::DB.t}#->extend(over(~sym),"
                 + " ~[e:{p,w,r|$r.px}:y|$y->ema(0.5)])"));
         assertTrue(unordered.getMessage().contains("these have none"), unordered.getMessage());
+        // a pivot's cell is a group's aggregate (PR #244's audit, M3)
+        ModelException pivoted = assertThrows(ModelException.class, () -> run("|#>{local::DB.t}#->select(~[sym, px])"
+                + "->pivot(~sym, ~[e:x|$x.px:y|$y->ema(0.5)])"));
+        assertTrue(pivoted.getMessage().contains("these have none"), pivoted.getMessage());
+    }
+
+    /** What ema has no spelling for yet is refused by name: a list (an ordered window's values only) and an alpha a
+     *  query's parameter gives (a literal only). PR #244's audit, S1 and S2: an internal exception each until then. */
+    @Test
+    void aListOrAParameterAlphaIsRefusedByName() {
+        ModelException list = assertThrows(ModelException.class, () -> run("|[1.0, 2.0, 3.0]->ema(0.5)"));
+        assertTrue(list.getMessage().contains("over a list it has no spelling yet"), list.getMessage());
+        ModelException parameter = assertThrows(ModelException.class, () -> com.legend.Compiler.query(
+                com.legend.Compiler.compileModel(MODEL), "{a:Float[1]|#>{local::DB.t}#->extend(over(~sym,"
+                        + " ~seq->ascending(), rows(unbounded(), 0)), ~[e:{p,w,r|$r.px}:y|$y->ema($a)])}")
+                .plan("local::RT"));
+        assertTrue(parameter.getMessage().contains("ema's alpha is a Float literal"), parameter.getMessage());
     }
 
     /** A user's own function named {@code ema} keeps its meaning wherever the user's code sees it: its own package, an

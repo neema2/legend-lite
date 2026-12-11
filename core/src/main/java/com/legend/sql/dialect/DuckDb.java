@@ -972,19 +972,19 @@ public class DuckDb extends AnsiSqlRenderer {
     // ---- list idioms: DuckDB is the lambda backend ----
 
     /** An ordered window's exponential moving average (lite's {@code ema(values, alpha)}): DuckDB has none, so the
-     *  window's values as a list, folded in its order -- {@code list_reduce} starts at the first, then
+     *  frame's values as a list, folded in its order -- {@code list_reduce} starts at the first, then
      *  {@code alpha * v + (1 - alpha) * acc}, a null skipped (the fold so far kept), a NaN carried as arithmetic
      *  carries it; a frame of no rows, or of nulls only, is null. The values as doubles: a fold's accumulator is
-     *  its list's element type (measured 1.4.4). Every other window call as the base writes it.
+     *  its list's element type (measured 1.4.4). The frame is the query's own, whole: every row folds every value its
+     *  frame holds. Every other window call as the base writes it.
      *
-     *  <p>A frame from the partition's start folds each row's whole history -- quadratic: 24 s for 100,000 prints
-     *  (2026-10-27, DuckDB 1.4.4; the live trading desk's Stock and News tabs). A
-     *  value {@code k} rows back weighs {@code (1 - alpha)^k} of it, so where the values are proven never null the fold
-     *  reads only the rows whose weight is at least 2^-64, a double's precision beneath it: {@code ceil(64 ln 2 / -ln(1
-     *  - alpha))} rows (421 for an alpha of 0.1), a count the database computes. Measured: 0.3 s for the 100,000, every
-     *  row the full fold's to the last place but 16, those within one unit of it. A null among the values would make
-     *  those rows fewer values than that, so a column that may be null keeps the whole history; so does an alpha not
-     *  spelled, or outside (0, 1). */
+     *  <p>Its cost is the frame's: a running frame (from the partition's start) folds each row's whole history, so a
+     *  partition of n rows costs about n^2 / 2 steps and as many values held -- measured 2026-12-11, DuckDB 1.4.4 on
+     *  four cores: 25,000 prints over 100 names (the largest 3,939) 0.23 s; one name's 4,000 prints 0.23 s, 10,000
+     *  1.1 s, 20,000 5.3 s, 100,000 out of memory. A bounded frame ({@code rows(-421, 0)}: the last 422 values) costs
+     *  its length a row (one name's 100,000 prints 0.85 s), and means what it says. (Until 2026-12-11 a running frame
+     *  of values never null read only its last rows, weighing a double's precision; PR #244's audit showed an early
+     *  NaN, infinity or huge value forgotten so, and the user ruled the exact fold: register: ema-moving-average.) */
     @Override
     protected SqlWriter windowCall(SqlWriter writer, SqlExpr.WindowCall w) {
         if (!(w.fn() instanceof com.legend.sql.SqlAgg.Reducer r) || r.fn() != com.legend.sql.SqlAgg.Fn.EMA) {
@@ -1003,38 +1003,7 @@ public class DuckDb extends AnsiSqlRenderer {
                 SqlExpr.Call.of(SqlFn.PLUS, SqlExpr.Call.of(SqlFn.TIMES, alpha, v),
                         SqlExpr.Call.of(SqlFn.TIMES, SqlExpr.Call.of(SqlFn.MINUS, new SqlExpr.FloatLit(1.0), alpha), acc)),
                 SqlExpr.Reason.OPERATOR);
-        SqlExpr.Lambda fold = new SqlExpr.Lambda(List.of("acc", "v"), step);
-        SqlExpr rows = emaRows(r, w.frame());
-        if (rows == null) {
-            return writer.expr(SqlExpr.Call.of(SqlFn.LIST_REDUCE, values, fold), 0);
-        }
-        writer.append("list_reduce(");
-        reducer(writer, list).append(" OVER (");
-        if (!w.partitionBy().isEmpty()) {
-            writer.append("PARTITION BY ").list(w.partitionBy()).append(" ");
-        }
-        writer.append("ORDER BY ").join(w.orderBy(), ", ", this::sortKey).append(" ROWS BETWEEN ").expr(rows, 0)
-                .append(" PRECEDING AND ").append(bound(java.util.Objects.requireNonNull(w.frame()).to())).append(")");
-        return writer.append(", ").expr(fold, 0).append(")");
-    }
-
-    /** The rows an EMA's fold reads back from the current one, where its frame starts at the partition's start and
-     *  older rows weigh less than a double holds ({@link #windowCall}): {@code ceil(64 ln 2 / -ln(1 - alpha))}, for
-     *  the database to compute; null to read the whole history. */
-    private static @com.legend.base.Nullable SqlExpr emaRows(com.legend.sql.SqlAgg.Reducer r,
-            SqlExpr.WindowCall.@com.legend.base.Nullable Frame frame) {
-        boolean fromStart = frame != null && frame.kind() == SqlExpr.WindowCall.Frame.Kind.ROWS
-                && frame.from() instanceof SqlExpr.WindowCall.Frame.Bound.UnboundedPreceding;
-        boolean neverNull = r.args().get(0).type() instanceof com.legend.sql.TypeFact.Typed t && !t.nullable();
-        boolean spelled = r.args().get(1) instanceof SqlExpr.FloatLit a && a.value() > 0 && a.value() < 1;
-        if (!fromStart || !neverNull || !spelled) {
-            return null;
-        }
-        SqlExpr bits = SqlExpr.Call.of(SqlFn.TIMES, new SqlExpr.IntLit(64), SqlExpr.Call.of(SqlFn.LN, new SqlExpr.IntLit(2)));
-        SqlExpr perRow = SqlExpr.Call.of(SqlFn.NEGATE,
-                SqlExpr.Call.of(SqlFn.LN, SqlExpr.Call.of(SqlFn.MINUS, new SqlExpr.FloatLit(1.0), r.args().get(1))));
-        return new SqlExpr.Cast(SqlExpr.Call.of(SqlFn.CEILING, SqlExpr.Call.of(SqlFn.DIVIDE, bits, perRow)),
-                com.legend.sql.SqlType.Scalar.BIGINT, SqlExpr.Reason.DIALECT);
+        return writer.expr(SqlExpr.Call.of(SqlFn.LIST_REDUCE, values, new SqlExpr.Lambda(List.of("acc", "v"), step)), 0);
     }
 
     /** {@inheritDoc} A sub-query inside a list's function is refused by name here: DuckDB runs none there ("Binder

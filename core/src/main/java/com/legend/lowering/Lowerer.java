@@ -2096,6 +2096,10 @@ public final class Lowerer {
      */
     SqlAgg.Reducer aggExpr(SqlSelect base, TypedAggCol a) {
         SqlExpr e = aggValue(base, a);
+        // a pivot's cell is a group's aggregate: an EMA's values have no order there (PR #244's audit, M3)
+        if (Windows.holdsEma(e)) {
+            throw Windows.unordered();
+        }
         if (!(e instanceof SqlAgg.Reducer r)) {
             throw new IllegalStateException("aggregate '" + a.name()
                     + "' composes multiple reducers (wavg) — PIVOT USING"
@@ -2219,6 +2223,13 @@ public final class Lowerer {
                         + argSpec.getClass().getSimpleName()
                         + " is not supported (literals only)");
             }
+        }
+        if (fn == SqlAgg.Fn.EMA && (extra.size() != 1 || !(extra.get(0) instanceof SqlExpr.FloatLit))) {
+            // lite's ema takes its alpha as a literal: a query's parameter (a variable, which the loop above reads as
+            // the reducer's own collection) has no spelling yet (PR #244's audit, S2)
+            throw new com.legend.error.ModelException(com.legend.error.LegendCompileException.Phase.LOWER,
+                    "ema's alpha is a Float literal, as ema(0.1): an alpha a query's parameter gives has no spelling"
+                            + " yet");
         }
         Aggregates.AggFlavor flavor = Aggregates.aggFlavor(fn, flags, extra.size());
         fn = flavor.fn();
