@@ -890,13 +890,19 @@ public class H2 extends AnsiSqlRenderer {
     /** DuckDB's time_bucket with its origins (1970-01-01; weeks the Monday 1969-12-29), which H2 has no function
      *  for (a trader screen's candles, 2026-10-25): a fixed unit floors the microseconds since the origin to the
      *  bucket's multiple (a floored modulo, so an instant before 1970 floors down too); months and years the month
-     *  index since 1970-01 -- MariaDB's and SQLite's decomposition. A literal quantity below 1 is refused by name, as
-     *  Pure raises ("Unsupported duration quantity") and DuckDB's time_bucket raises; the floored modulo would answer
-     *  one (PR #212's audit, 2026-12-10). */
+     *  index since 1970-01 -- MariaDB's and SQLite's decomposition. Only an integer LITERAL quantity of at least 1 is
+     *  spelled: Pure raises for one below 1 ("Unsupported duration quantity"), as DuckDB's time_bucket does, and the
+     *  floored modulo would answer one, so a literal below 1 is refused by name (PR #212's audit, 2026-12-10), and so
+     *  is a computed quantity, which could be below 1 on some row (its re-audit, 2026-12-11). */
     private SqlWriter timeBucket(SqlWriter writer, List<SqlExpr> a) {
         com.legend.sql.DatePart unit = part(a.get(0));
         SqlExpr n = a.get(1);
-        if (n instanceof SqlExpr.IntLit q && q.value() < 1) {
+        if (!(n instanceof SqlExpr.IntLit q)) {
+            throw new DialectCapability("a time bucket of a computed quantity reached H2: its spelling takes an integer"
+                    + " literal quantity of at least 1 (Pure raises \"Unsupported duration quantity\" below 1, which the"
+                    + " floored modulo would answer)");
+        }
+        if (q.value() < 1) {
             throw new DialectCapability("a time bucket of quantity " + q.value() + " reached H2: Pure's timeBucket takes a"
                     + " quantity of at least 1 (\"Unsupported duration quantity\")");
         }

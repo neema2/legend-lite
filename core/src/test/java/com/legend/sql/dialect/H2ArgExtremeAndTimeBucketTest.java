@@ -75,8 +75,9 @@ class H2ArgExtremeAndTimeBucketTest {
     @Test
     void aBooleanValueBuiltWithOrOrAndIsOneOperand() throws Exception {
         // the NULL-keyed row's value is true under both (px 99 > 50, its sym 'A'), and a NULL key decides nothing: had
-        // the value's OR or AND not been bracketed inside IS NOT NULL, that row would be kept and sort first (PR #212's
-        // audit, 2026-12-10); B's NULL px makes the OR's value NULL (left out) and the AND's false (kept)
+        // the value's OR not been bracketed inside IS NOT NULL, that row would be kept and sort first; had the AND's
+        // not been, every row whose value is false would be dropped (A|null|null) (PR #212's audit, 2026-12-10);
+        // B's NULL px makes the OR's value NULL (left out) and the AND's false (kept)
         assertEquals(List.of("A|false|false", "B|false|false"), run("|#>{local::DB.t}#->groupBy(~[sym], ~["
                 + "o: x|meta::pure::functions::math::mathUtility::rowMapper(($x.px > 50.0) || ($x.sym == 'Z'), $x.seq) : y|$y->minBy(),"
                 + " c: x|meta::pure::functions::math::mathUtility::rowMapper(($x.px > 50.0) || ($x.sym == 'Z'), $x.seq) : y|$y->maxBy()])"
@@ -94,6 +95,18 @@ class H2ArgExtremeAndTimeBucketTest {
             var e = assertThrows(Exception.class, () -> run("|#>{local::DB.t}#->extend(~b: x|$x.tm->timeBucket(" + q
                     + ", DurationUnit.MINUTES))->select(~[b])"));
             assertTrue(String.valueOf(e.getMessage()).contains("quantity"), String.valueOf(e.getMessage()));
+        }
+    }
+
+    @Test
+    void aComputedQuantityIsRefusedByName() {
+        // a quantity the database computes could be below 1 on some row, where Pure raises and the floored modulo
+        // would answer (0 - 5 gave 09:05:00 for 09:04:59; a per-row seq - 10 gave 09:09:00 for 09:00:01: PR #212's
+        // re-audit, 2026-12-11): H2's spelling takes an integer literal only
+        for (String q : new String[] {"0 - 5", "$x.seq->toOne() - 10", "$x.seq->toOne() + 1"}) {
+            var e = assertThrows(Exception.class, () -> run("|#>{local::DB.t}#->extend(~b: x|$x.tm->timeBucket(" + q
+                    + ", DurationUnit.MINUTES))->select(~[b])"));
+            assertTrue(String.valueOf(e.getMessage()).contains("computed quantity"), String.valueOf(e.getMessage()));
         }
     }
 }
