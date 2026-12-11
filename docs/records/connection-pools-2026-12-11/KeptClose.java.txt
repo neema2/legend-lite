@@ -1,0 +1,24 @@
+import java.sql.*;
+
+public class KeptClose {
+    static String t(Connection c) throws SQLException {
+        try (Statement s = c.createStatement(); ResultSet r = s.executeQuery(
+                "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'T'")) { r.next(); return r.getString(1); }
+    }
+    public static void main(String[] a) throws Exception {
+        // lite's openKept: jdbc:h2:mem:<name>, no DB_CLOSE_DELAY; joinKept: ;IFEXISTS=TRUE
+        Connection keeper = DriverManager.getConnection("jdbc:h2:mem:plan_probe");
+        try (Statement s = keeper.createStatement()) { s.execute("CREATE TABLE T (ID INT)"); s.execute("INSERT INTO T VALUES (1)"); }
+        Connection j1 = DriverManager.getConnection("jdbc:h2:mem:plan_probe;IFEXISTS=TRUE");
+        Connection j2 = DriverManager.getConnection("jdbc:h2:mem:plan_probe;IFEXISTS=TRUE");
+        System.out.println("two joins open at once, each sees T: " + t(j1) + " " + t(j2));
+        j1.close(); j2.close(); keeper.close();
+        try { DriverManager.getConnection("jdbc:h2:mem:plan_probe;IFEXISTS=TRUE").close(); System.out.println("join after keeper closed: connected"); }
+        catch (SQLException e) { System.out.println("join after keeper closed: refused: " + e.getMessage().lines().findFirst().orElse("")); }
+        Connection again = DriverManager.getConnection("jdbc:h2:mem:plan_probe");
+        System.out.println("made again under the same name, no SHUTDOWN: T present " + t(again));
+        try (Statement s = again.createStatement()) { s.execute("CREATE TABLE T (ID INT)"); }
+        System.out.println("the make re-run on it: went through");
+        again.close();
+    }
+}

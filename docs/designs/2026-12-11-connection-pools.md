@@ -1,122 +1,131 @@
-# Connection pools for every database; an in-memory one is a pool of one, closed when unused (2026-12-11)
+# The server's project databases through a pool it injects; the core keeps today's code (2026-12-11)
 
 Not yet signed off.
 
 **Status:** proposed by the contributor, awaiting the owner's (neema2's) ruling. Nothing here is ruled. It replaces this
-PR's first draft, a connection per read (each request on an in-memory DuckDB database reading on a `duplicate()` of it,
-the spike at `4d5b002b52`): the contributor would keep the lock for now and put pools first.
+PR's first draft, a connection per read (the spike at `4d5b002b52`): the contributor would keep the lock and put pools
+first. This revision answers the first audit (PR #217, round 1) and the contributor's direction of 2026-12-11: no pool
+library in the core; the core's own code does what it does today, for the library, local runs and tests; the server
+injects a pool built on Apache Commons Pool. It asks sign-off for step 1 alone.
 
 ## The problem
 
-**Kept in-memory databases are never released.**
-- The server keeps each project's in-memory database in `PlanSessions.PROJECTS`, a static `HandleStore`. `openShared`
-  keeps others the same way, in `SHARED` and `NAMED`: the test runner's lanes, and `PlanSessions.shared()`, which the
-  server's route passes too.
-- Its key is the database's declaration, the model's stores (and Data rows) and the ONCE loads
-  (`PlanSessions.projectKey`, `PlanMaker.project`). Every edit of a store or a Data row makes a new database, and the
-  old one stays.
-- Nothing removes an entry: `HandleStore` refuses eviction ("No eviction") and `projectDatabase` keeps each "for the
-  process". H2's are opened with `DB_CLOSE_DELAY=-1`, so even closing the connection frees nothing.
-
-**What each one costs**, measured with lite's drivers (`docs/records/connection-pools-2026-12-11/`; 16 cores, 64 GB):
+**The server's in-memory project databases are never released.**
+- `PlanSessions.projectDatabase` keeps each in `PROJECTS`, a static `HandleStore` with no eviction ("No eviction"),
+  "kept for the process". Its key is the database's declaration, the model's stores (and Data rows) and the ONCE loads
+  (`PlanSessions.projectKey`, `PlanMaker.project`), so every edit of a store or a Data row makes a new database and the
+  old one stays. `PROJECTS`' H2 databases are opened with `DB_CLOSE_DELAY=-1` (`openNamed`), so they outlive even their
+  connection.
+- What each costs, measured with lite's drivers (`docs/records/connection-pools-2026-12-11/`; 16 cores, 64 GB):
 
 | Kept databases (10,000 rows each) | 1 | 50 | 100 | 200 |
 |---|---:|---:|---:|---:|
 | DuckDB: the process's threads | 48 | 787 | 1,537 | 3,037 |
-| DuckDB: resident memory | 142 MB | 291 MB | 444 MB | 750 MB |
-| H2: heap after a full collection | 7 MB | 133 MB | 261 MB | 517 MB |
+| DuckDB: the process's resident memory | 142 MB | 291 MB | 444 MB | 750 MB |
+| H2: the process's heap after a full collection | 7 MB | 133 MB | 261 MB | 517 MB |
 
-- Each in-memory DuckDB database is an engine of its own: a thread pool sized to the cores (15 more threads, held idle)
-  and a `memory_limit` of 80% of the machine's memory, shared with none of the others. Its memory is outside the JVM's
-  heap, so `-Xmx` bounds none of it.
-- Threads run out first. A 16-core server in a container limited to 4,096 threads holds about 270 kept DuckDB databases
-  (arithmetic from the measured 15 a database; the limit itself was not reached). H2 adds no thread and grows the heap
-  instead.
-- So a long-lived server that many people's models reach, or one person sending models with differing stores, fails in
-  time. #171 bounds the requests on one database, not the number of databases.
+- Each in-memory DuckDB database is an engine of its own: 15 more threads, held idle, and a `memory_limit` of 80% of the
+  machine's memory, outside the JVM's heap. A 16-core server in a container limited to 4,096 threads holds about 270
+  (arithmetic from the measured 15 a database; the limit was not reached). So a long-lived server that many models
+  reach fails in time. #171 bounds the requests on one database, not the number of databases.
 
-**Remote databases open a connection for every request** (`Sessions.open`, `Opening.Url`): no reuse, and no bound on how
-many are open at once. #171 §3 notes that the setup (network, TLS, login) can outlast a small query.
+**Two other stores, `openShared`'s, are kept the same way and are not this design's.** `SHARED` keeps a held in-memory
+database (DuckDB, SQLite) behind the lock. `NAMED` keeps an H2 keeper made with `openKept` (no `DB_CLOSE_DELAY`), and
+each request reads on a join of its own (`joinKept`), with no lock. They serve the test runner's lanes and
+`PlanSessions.shared()`, which the server's route also passes (`ProductRun`).
 
 ## The rulings it rests on
 
-- **Exec makes every session** (AGENTS.md, the execution tenet; G4): pools live in exec, beside `PlanSessions`.
-- **No fallbacks** (invariant 4): a pool that cannot lend refuses by name.
-- **A kept session serves one request at a time** (`docs/DATA_DELIVERY_DESIGN_2026_11_10.md` §3 rule 4): kept. A pool of
-  one is that rule. Request behaviour, the lock and its untimed wait are as on `main`, and as #165 leaves them.
-- **It would change**, on the owner's word: `HandleStore`'s "No eviction" and `projectDatabase`'s "kept for the
-  process", for kept project databases only; and #171's order (its step 3, connections per read, follows the pools, and
-  #171's guarantee 2, "a slow client holds only its own connection", stays unmet for in-memory databases until then).
+- **The core stands alone** (`tools/deps/CoreClosureTest`: `//core:core` reaches no external jar; "a runtime jar
+  belongs on //core:drivers or the target that runs core"). The pool library is the server binary's, and the core's
+  default is today's code, unchanged.
+- **The execution tenet** (`docs/decisions/execution-tenet.md`; `docs/TENET_CHARTER.md` A3): the pool sends no
+  statement. Its make is exec's (the ONCE loads, run as a plan's run, as today) and its close is a connection's close.
+- **No fallbacks** (invariant 4), and **a kept session serves one request at a time**
+  (`docs/DATA_DELIVERY_DESIGN_2026_11_10.md` §3 rule 4): a pool of one per database is that rule.
+- **It would change**, on the owner's word:
+  - on the server only, `HandleStore`'s "No eviction" and `projectDatabase`'s "kept for the process", for `PROJECTS`;
+  - `PROJECTS`' H2 keeper made with `openKept`, as `NAMED`'s is, not `openNamed`: closing it then frees the database
+    with no statement, and the same name is made again empty (measured, `KeptClose`). In the core's default nothing
+    closes the keeper, so nothing changes there;
+  - a new product jar, Apache Commons Pool 2 (pinned in `tools/deps/jars_table.bzl`, as the drivers are), reached by
+    the server's binary alone, never by `//core:core`;
+  - a new `ServiceLoader` seam (`ServiceLoaderSitesTest`'s `SITES` and `PROVIDERS`, one entry each). Whether the
+    one-seam goal counts a host's pool as a seam is the owner's to say;
+  - #171's order: its step 3 (connections per read) follows the pools.
 
-## The approach
+## The approach (step 1)
 
-**One mechanism: a pool per database**, in exec, replacing the three stores (`PROJECTS`, `SHARED`, `NAMED`). A pool has
-a size (connections lent at once), an idle time (after which what nobody borrowed is closed), a maker and a closer, both
-its connector's.
+**In exec, an interface for the project databases' sessions**, one method: the session for a project's key, given
+exec's maker. Exec finds an implementation by `ServiceLoader`, as it finds `DriverCells`; with none joined, it uses its
+own default, today's code (`HandleStore`, `Sessions.locked`, kept for the process). The library, local runs and every
+test run on the default.
 
-**An in-memory database is a pool of one (step 1, fixes the leak).**
-- Its one connection is today's keeper, and lending it is today's `Sessions.locked` view. Nothing a request sees
-  changes.
-- **Closed when idle.** A pool nobody has borrowed for the idle time is closed whole by its connector: DuckDB and SQLite
-  close the connection (the threads come back at once); H2 sends `SHUTDOWN` first (measured: without it, the database
-  stays and making it again under the same name fails, "Table "T" already exists"). Only a pool that is not lent is
-  closed; the closer takes the pool's lock as a borrower does, so it never closes under a run.
-- **Made again on demand.** The next request makes it with its ONCE loads, as the first did. Nothing is lost: what a
-  kept database holds is fixed by its key. Every plan that writes runs on a database of its own (`openToChange`,
-  `openOwn`), never on one these stores keep, and the per-request setup runs on every request anyway. One answer can
-  move: a declared test-data setup that is not repeatable (an `INSERT` with no `DROP` first, H2's `LocalH2`) adds its
-  rows again on every query today, and a database made again starts that count afresh. The cost is the make (measured:
-  50 ms for 10,000 rows on DuckDB, 470 ms for 100,000; on H2, 8 ms and 53 ms).
-- **A bound on how many are open.** Making a database past the bound closes the least recently used pool that is not
-  lent; if every pool is lent, the request is refused by name (the "busy, retry later" answer once #171's API ruling
-  makes one). Memory is bounded by the bound's high-water mark: DuckDB reuses what a closed database held (measured over
-  three rounds of 200 made and closed: resident memory levels off at about 720 MB).
-- **Settings**, like #165's `--write-stall`: the idle time and the bound. Proposed: 10 minutes and 64 databases.
+**The server's binary carries a module outside the core's libraries** (a target beside `:drivers` and `:edge_server`
+in `//core:server`'s runtime deps), which implements the interface with Commons Pool 2's `GenericKeyedObjectPool`:
+- **A pool of one per key** (`maxTotalPerKey` 1, no wait limit): a request waits while another holds the database, as
+  on the lock today. The default's lock is reentrant and a pool's borrow is not; a request borrows once and its later
+  opens are views of that session (`PlanSessions.acquiredOnMade`).
+- **Closed when idle** (Commons Pool's evictor; proposed 10 minutes): destroying the pooled object closes the keeper,
+  and the database goes with it (DuckDB and SQLite; H2 under `openKept`). Only an object that is not lent is evicted.
+- **A bound on all keys** (`maxTotal`; proposed 64): making a database at the bound frees the oldest idle one of another
+  key. With none idle, the request waits, as on the lock, until one is returned. Nothing is refused until #171's API
+  ruling makes a "busy" answer.
+- The Commons Pool behaviours this relies on (the per-key cap, freeing another key's oldest idle object at the bound,
+  the evictor) are from its documentation, not yet run here: step 1's tests show them.
 
-**A remote database is a pool of several (step 2).**
-- Connections are reused across requests and closed when idle. The size is per database: generous for a file, bounded by
-  the server's own limit for a server database (#171 §3).
-- A connection comes back rolled back. One a run left failed or in an unknown state is closed, never lent again.
+**What a request sees:** the same answers as today, waits included, except after an idle close.
+- The database is made again: 50 ms for 10,000 rows on DuckDB, 470 ms for 100,000; on H2, 8 ms and 53 ms.
+- Nothing written is lost. `PROJECTS` is reached only by plans that do not write (`ProductRun`: a writing plan runs on
+  `PlanSessions.shared()`'s `openToChange`, a database of its own), and its per-request setup runs on every request
+  (`acquiredOnMade`). Step 1 pins that with a test, since it rests on today's callers: `ProgramRunner` opens to change
+  only when a program's shape changes, and an `AT_STEP` load or a script effect does not count. The tests that write
+  a project database by raw SQL (`server.Seed`) run on the default, which never closes it.
+- One answer can move: a declared H2 test-data setup that is not repeatable (an `INSERT` with no `DROP` first) adds its
+  rows again on every query today; a database made again starts that count afresh.
 
-**More than one connection onto an in-memory database (step 3, only on the owner's word).** A pool of one can grow:
-DuckDB lends `duplicate()`s of the kept connection and H2 joins it by name. That is #171's connection per read, and this
-PR's first draft measured it (`docs/records/connection-per-read-2026-12-10/`; its witness test is kept there,
-`ConnectionPerReadTest.java.txt`, failing while a pool lends one connection). In-memory SQLite stays a pool of one.
+## Later, each on its own page (not signed off with this one)
+
+- **Remote databases on the server:** pooled the same way, several a key, reused across requests. A returned
+  connection is rolled back, and its session state (settings held, session statements run) reset; one a run left
+  failed or unknown is destroyed, never lent again.
+- **More than one connection onto a project's in-memory database:** DuckDB's `duplicate()`, H2's join by name (which
+  `NAMED` already does). #171's connection per read; its witness test is in
+  `docs/records/connection-per-read-2026-12-10/`.
+- **`openShared`'s `SHARED` and `NAMED`**, unbounded in a long-lived process that reaches them.
 
 ## What it will not do
 
-- No connection per read yet, and no change to the lock, its wait, or what any request or query answers.
-- No change to plans, the plan format or the goldens.
-- Not a database the user names (H2's `databaseName`, which H2 keeps and plans write) or a URL's: their pools close
-  connections, never the database. Not the system catalog (one per process) or MongoDB (its driver manages its own
-  connections).
-- No new dependency: a generic pool (HikariCP) has no notion of making a database with its loads or of H2's `SHUTDOWN`,
-  and #171 §7 keeps to no new dependency.
+- No change in the core's own code paths: the library, local runs and tests keep today's behaviour.
+- No change to the lock's behaviour on the server (a pool of one waits as the lock does), to plans, the plan format or
+  the goldens.
+- Not a database the user names (H2's `databaseName`) or a URL's; not the system catalog; not MongoDB.
 
 ## The proof
 
-- Step 1's tests: a database idle past its time is closed, and the next request makes it again and answers the same (on
-  DuckDB, H2 and SQLite, H2's make under the same name included); a pool that is lent is never closed; past the bound,
-  the least recently used idle pool is closed, and with every pool lent the request is refused by name.
-- Step 1's probe: a stream of distinct models against the server holds the process's threads and memory under the
-  bound's line (the records' `Pile` run against the server).
-- Unchanged: `ConnectionLeaseTest`, and `DataDeliveryMatrixTest`'s concurrent rows (a pool of one is the lock). Tests
-  that seed a kept database directly (`server.Seed`) run with an idle time and a bound past their run.
-- A test that a plan carrying the user's own SQL (`executeInDb`, the SQL playground's `Authored`) never runs on a kept
-  database: closing one is safe only while no plan writes it.
-- Step 2's tests: a connection is reused across requests; one returned failed is closed, not lent.
+- The default: every existing test passes unchanged, among them `ConnectionLeaseTest`, `ConnectionLeaseH2Test` (an
+  in-memory H2 project database outlives its lease: under `openKept`, its keeper keeps it) and
+  `DataDeliveryMatrixTest`'s concurrent rows.
+- The server's module, on DuckDB, H2 and SQLite: two requests on one database run one at a time; a database idle past
+  its time is closed (DuckDB's threads return; H2's name is made again empty) and the next request answers the same; a
+  lent database is never closed; at the bound the oldest idle one is closed; with every one lent, a request waits.
+- The mechanism: no program run on a project database writes it (an `AT_STEP` load or a script effect included).
+- A probe: a stream of distinct models against the server's binary holds its threads and memory under the bound's line.
 
 ## Tier and landing
 
-xhigh (`core/` exec). One PR a step, each from its own signed-off section of this design, `run-heavy` on its final
-commit. This PR lands only this page and its records, on the owner's word.
+xhigh (`core/`, the build). Step 1 is one PR: exec's interface and default, the server's module, the Commons Pool pin,
+the loader-site entries, `run-heavy` on its final commit. This PR lands only this page and its records, on the owner's
+word.
 
 ## For the owner to rule
 
-1. The direction: pools for every database, an in-memory database a pool of one, connections per read later.
-2. Closing an idle kept project database, against `HandleStore`'s "No eviction" (its content is fixed by its key).
-3. The settings' defaults, and refusing rather than waiting when every pool is lent.
-4. Whether a kept DuckDB database also gets a smaller `threads` or `memory_limit` (fewer idle threads, slower queries).
-5. Building the pool in exec rather than taking a library.
-6. A database made again starting a non-repeatable setup's rows afresh: an answer that moves with idle time, where today
-   it grows with every query.
+1. The direction: the core keeps today's code; the server injects a pool; a project's in-memory database is a pool of
+   one.
+2. Closing an idle project database on the server, against `HandleStore`'s "No eviction".
+3. Apache Commons Pool 2 as a dependency of the server's binary, outside the core's libraries.
+4. The new `ServiceLoader` seam, and whether the one-seam goal counts it.
+5. `PROJECTS`' H2 keeper under `openKept`.
+6. The defaults (10 minutes, 64 databases), and waiting rather than refusing when every database is lent.
+7. A database made again starting a non-repeatable setup's rows afresh.
+8. Whether a kept DuckDB database also gets a smaller `threads` or `memory_limit`.
