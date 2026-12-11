@@ -152,9 +152,12 @@ jobs:
             # heavy pieces in every shard that read one, all at once (run 47966414173: the WebAssembly pages in up to 11
             # jobs, the corpus's and PCT's generators piled on one shard for 26 minutes); here each is built once and
             # uploaded. A JVM action's key is its command and inputs, the same with or without the C toolchain, so a
-            # generator built with --config=no-c serves both kinds of shard.
+            # generator built with --config=no-c serves both kinds of shard. Not so for the WebAssembly pages (CI where
+            # Bazel judges, PR 6, 2026-12-11): the product job's, built with the C toolchain, did not serve the no-C
+            # late shard, which built //wasm:engine_planner itself for 135 s (run 48744527459); so a group also builds
+            # its cache_only, another job's pieces in its own configuration (builds.json says which and why)
             lanes=$(jq -c --argjson all "$all" '[$all[] | select(.key == "product")]
-              + [.builds[] | {key, cmd: "build", noc, name, targets: (.targets | join(" "))}]' tools/ci/builds.json)
+              + [.builds[] | {key, cmd: "build", noc, name, targets: ((.targets + (.cache_only // [])) | join(" "))}]' tools/ci/builds.json)
           elif [ "$MODE" = shards ]; then
             # A PLATFORM'S OWN MAP (the nightly redesign, 2026-12-08): tools/ci/shards-<platform>.json, packed from that
             # platform's measured times (macOS runs one test at a time); Linux x86's PR map where it has none

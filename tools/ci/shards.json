@@ -966,26 +966,7 @@
   },
   {
    "key": "shard-23",
-   "title": "shard-23: checks 1",
-   "stage": "late",
-   "noc": false,
-   "est_s": 686,
-   "waits_for": [
-    "image_compiler",
-    "image_engine",
-    "image_server",
-    "product"
-   ],
-   "lanes": {
-    "checks": 1
-   },
-   "targets": [
-    "//compatibility/test-runner:guardrails"
-   ]
-  },
-  {
-   "key": "shard-24",
-   "title": "shard-24: browser 1",
+   "title": "shard-23: browser 1",
    "stage": "late",
    "noc": false,
    "est_s": 549,
@@ -997,6 +978,25 @@
    },
    "targets": [
     "//datacube:verify_features_test"
+   ]
+  },
+  {
+   "key": "shard-24",
+   "title": "shard-24: checks 1",
+   "stage": "late",
+   "noc": false,
+   "est_s": 535,
+   "waits_for": [
+    "image_compiler",
+    "image_engine",
+    "image_server",
+    "product"
+   ],
+   "lanes": {
+    "checks": 1
+   },
+   "targets": [
+    "//compatibility/test-runner:guardrails"
    ]
   },
   {

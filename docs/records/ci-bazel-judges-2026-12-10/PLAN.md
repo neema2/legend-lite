@@ -594,9 +594,12 @@ The user, 2026-12-11: "Let's do the PR to bring PR under 10 min".
   - **the early JVM shards** holding the server databases' and PCT's tests (up to 9.6 minutes), packed from the night's
     times, which a change to core exceeds: up to 1,299 s of test time a shard.
 - **What changes:**
-  1. **The guardrails in four shards** (`//compatibility/test-runner:guardrails`, `shard_count` 2 to 4): its 329
-     methods' times (414 s, the longest 92 s), dealt as `tools/junit/JUnitMain.java` deals them, give four shards of at
-     most 166 s (the two of 232 and 182 s as measured), all at once on four cores: about 40 to 70 s off its job.
+  1. **The guardrails in four shards: measured, and dropped.** `//compatibility/test-runner:guardrails`'s 329 methods'
+     times in 48737832037 (414 s, the longest 92 s), dealt as `tools/junit/JUnitMain.java` deals them, gave four shards
+     of at most 166 s (the same calculation gives the two measured shards, 232 and 182 s, exactly). Run so, four JVMs on
+     the runner's four cores, every method took about twice as long (the 92 s one 134 s; 680 s of methods for 414): its
+     slowest shard took 230.6 s on a change to core (48744527459) and 260.7 s on this PR's own run (48744472528),
+     against 198.0, 202.8, 201.5 and 251.1 s at two shards in the four timed runs. So it keeps two.
   2. **The warehouse lane in two jobs** (`tools/ci/shards.py`'s `WHOLE_LANE_PARTS`): `warehouse` (Python's tests and the
      warehouse's own, with the images step where it runs, the `bazel run` check and the wheel) and `warehouse_datacube`
      (the lane's eight DataCube tests, 214 s of test time). The lane's own two jobs, not its tests packed into the late
@@ -606,16 +609,22 @@ The user, 2026-12-11: "Let's do the PR to bring PR under 10 min".
      test step, with `--remote_download_minimal` as every shard's, downloads what a test it runs reads. The wheel the
      job keeps is built alone after the tests (from the cache). The night, the lanes mode and every other platform keep
      the step: 56 to 74 s off the warehouse's job.
-  4. **The two WebAssembly pages of `//:wasm`** (`//sdlc-server:page`, `//wasm:engine_planner`) **read from the product
-     job**, which builds them anyway: `tools/ci/stage.bzl` and `builds.json` listed them under `generators_corpus_h2`
-     too, so the 53 tests that read them (DataCube's, the browser harnesses, the guardrails, the warehouse's) waited for
-     that job as well, which ended 38, 56, 79 and -5 s after the product job in the four runs.
+  4. **The two WebAssembly pages of `//:wasm`** (`//sdlc-server:page`, `//wasm:engine_planner`) **out of
+     `generators_corpus_h2`**: listed there (`tools/ci/stage.bzl`, `builds.json`), they made the 53 tests that read them
+     (DataCube's, the browser harnesses, the guardrails, the warehouse's) wait for that job, which ended 38, 56, 79 and
+     -5 s after the product job in the four runs, and 154 s into 48744527459 without them. They are the product job's
+     pieces now, which builds them in `//:wasm` with the C toolchain; `generators_corpus_h2` still builds them without
+     it, as its `cache_only` (new in `builds.json`; `gates-run.yml`'s mode builds builds it with the group's targets),
+     for the no-C late shard, which waits for that job for its own pieces: the outputs of the two configurations are
+     not shared, and with the product job's build alone (48744527459) that shard built `//wasm:engine_planner` itself
+     for 135 s, its step 179 s for 57 to 65 s before. (A new job of their own was tried first, and dropped: the other
+     platforms' maps and the night's, which this PR leaves to #211, would have to wait for it.)
   5. **The PR map repacked from the four runs' times** (`tools/ci/run_times.py` over them: each test's longest), at 22
      early shards and 9 late (10 with the JVM pool's), for 18 and 8 (9): `builds.json`'s `ready_s` from the same runs
      (each job's latest end), and the early C pool given 6 of the 22 (`--count-c`, kept in the map as the counts are: by
      load it got 5, whose level reached `//spec:door_parity_corpus_duckdb`'s 293 s, and that shard took 239 targets), so
      each door-parity test has a shard of its own and the 16 JVM shards about 1,030 s of test time each, where #211's
-     held up to 1,299 s on a change to core. 35 jobs of tests (product_checks among them) for 29, a peak of about 48
+     held up to 1,299 s on a change to core. 35 jobs of tests (product_checks among them) for 29: a peak of about 48
      jobs at once for 42.
 - **Not changed:** the stage's poll of 30 s (it measured 31 to 34 s from a job's end to the wait's go): every late job
   reads the run's jobs once a poll with the run's token, which GitHub limits to 1,000 requests an hour a repository, and

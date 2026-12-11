@@ -428,12 +428,8 @@ junit_test(
     name = "guardrails",
     memory_mb = 1536,
     # two shards (the CI clean sheet, 2026-12-08: 261 s by wall time; 328 methods, the longest 56 s, and no class
-    # checks anything after all its methods ran). Four since 2026-12-11 (CI where Bazel judges, PR 6; the user: "Let's
-    # do the PR to bring PR under 10 min"): on a change to core its slower shard took 202 and 251 s, and its job, which
-    # starts after the build stage, ended 9.3 and 9.6 minutes into the run (48734590961, 48737832037); its 329 methods'
-    # times there (414 s, the longest 92 s), dealt round-robin as tools/junit/JUnitMain.java deals them, make four
-    # shards of at most 166 s (two of 232 and 182 s, as measured), all at once on a CI runner's four cores
-    shard_count = 4,
+    # checks anything after all its methods ran)
+    shard_count = 2,
     # large, as :guardrails_edge was (about 200 s alone; PR #118 fix round, 2026-11-18)
     size = "large",
     data = [

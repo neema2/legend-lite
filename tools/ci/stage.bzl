@@ -73,11 +73,13 @@ STAGE_PIECES = {
         "//spec:corpus_overlay_h2_h2-unordered-register",
         "//core:capability_matrix",
     ],
-    # the product job's: what it builds (gates-run.yml) that a lane test reads. //:wasm's two other pages here too since
-    # 2026-12-11 (CI where Bazel judges, PR 6): listed under generators_corpus_h2 until then, which built them again, so
-    # every test that reads them (DataCube's, the guardrails, the warehouse's) waited for that job as well, and it ended
-    # 38, 56, 79 and -5 s after the product job in the four timed runs of a change to core (48734936217, 48737828940,
-    # 48734590961, 48737832037)
+    # the product job's: what it builds (gates-run.yml) that a lane test reads. //:wasm's two other pages here since
+    # 2026-12-11 (CI where Bazel judges, PR 6): listed under generators_corpus_h2 until then, so every test that reads
+    # them (DataCube's, the browser harnesses, the guardrails, the warehouse's) waited for that job too, which ended 38,
+    # 56, 79 and -5 s after the product job in the four timed runs of a change to core (48734936217, 48737828940,
+    # 48734590961, 48737832037). generators_corpus_h2 still builds them, without the C toolchain, for the shards without
+    # it (builds.json's cache_only): the two configurations' outputs are not shared, and with the product job's build
+    # alone the no-C late shard built //wasm:engine_planner itself, for 135 s (run 48744527459)
     "product": [
         "//sdlc-server:page",
         "//wasm:engine_planner",

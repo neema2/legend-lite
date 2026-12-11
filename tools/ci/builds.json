@@ -1,5 +1,5 @@
 {
- "_": "THE BUILD STAGE'S PIECES (the CI clean sheet, 2026-12-08): each group one job of gates-run.yml's mode builds, built once and uploaded to the remote cache. A test that reads one of them (or one of product_heavy, the WebAssembly modules the stage's product job builds) is a LATE test: its shard waits for the stage. Every other test is EARLY, its shard started with the stage (tools/ci/repack.sh decides which by `bazel query rdeps`). The lists are every NativeImage, TeaVM, CorpusHostPass, CorpusOverlay, EngineLane* and EdgeContract* action the lanes' tests reach (bazel aquery, 2026-12-08); a piece left out is built by its shards again, as before. Each group's ready_s is when its job ended, the latest of four measured runs of a change to core (48734936217, 48737828940, 48734590961, 48737832037; until 2026-12-11 one run, 48063178410): the packer starts a late shard when the slowest job it waits for is done, and places each test where the shard's end is least.",
+ "_": "THE BUILD STAGE'S PIECES (the CI clean sheet, 2026-12-08): each group one job of gates-run.yml's mode builds, built once and uploaded to the remote cache. A test that reads one of them (or one of product_heavy, the WebAssembly modules the stage's product job builds) is a LATE test: its shard waits for the stage. Every other test is EARLY, its shard started with the stage (tools/ci/repack.sh decides which by `bazel query rdeps`). The lists are every NativeImage, TeaVM, CorpusHostPass, CorpusOverlay, EngineLane* and EdgeContract* action the lanes' tests reach (bazel aquery, 2026-12-08); a piece left out is built by its shards again, as before. Each group's ready_s is when its job ended, the latest of four measured runs of a change to core (48734936217, 48737828940, 48734590961, 48737832037; until 2026-12-11 one run, 48063178410): the packer starts a late shard when the slowest job it waits for is done, and places each test where the shard's end is least. A group's cache_only (2026-12-11, CI where Bazel judges, PR 6): another job's pieces, which the group's job builds as well, in its own configuration, for the shards in that configuration, the outputs of the two configurations not being shared; no test is held to wait for it for them, and a shard that reads them in that configuration without waiting for the job builds them itself (generators_corpus_h2's: the two WebAssembly pages the product job builds with the C toolchain, without it, for the no-C late shard, which waits for generators_corpus_h2 for its own pieces).",
  "builds": [
   {
    "key": "image_compiler",
@@ -126,6 +126,10 @@
     "//spec:corpus_overlay_h2_h2-fail-roster",
     "//spec:corpus_overlay_h2_h2-unordered-register",
     "//core:capability_matrix"
+   ],
+   "cache_only": [
+    "//sdlc-server:page",
+    "//wasm:engine_planner"
    ],
    "ready_s": 325
   }
