@@ -384,8 +384,9 @@ failed runs since 2026-11, and so what `tools/ci/rerun.py` reads:
     as the warehouse's postgres extension does, and the guard runs on Linux x86-64 (off it, `//core`'s and `//pct`'s
     reports still cover tests that run on Linux x86-64 alone). Run again, it found what drifted while it ran nowhere:
     MongoDB's driver at 5.13.0 (a product jar since 2d2c3f04df, 2026-10-17) and at legend-engine's 5.3.1
-    (`@maven_upstream`) on the same classpath, 155 PCT and parser-equivalence targets; the upstream pool now leaves
-    MongoDB's four jars out, as it leaves out the other drivers (`release.MODULE.bazel`), and every target that
+    (`@maven_upstream`) on the same classpath: 155 PCT and parser-equivalence targets in the guard's reports, about
+    185 in all with the 30 edge and engine-lane build steps no report covers (#229's audit); the upstream pool now
+    leaves MongoDB's four jars out, as it leaves out the other drivers (`release.MODULE.bazel`), and every target that
     carried its copy carries the product's.
 
 ### 6.7 Deleted once measured
