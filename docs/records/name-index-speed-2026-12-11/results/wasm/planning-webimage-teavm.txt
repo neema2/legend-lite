@@ -1,0 +1,15 @@
+# wasm/corpus's 69 queries, parsed and planned as wasm/differential.mjs does, 6 passes a process; three rounds, the
+# builds alternated (ADV = TeaVM 0.15.0 ADVANCED, WI = GraalVM Web Image 25i6 -O2, FULL = TeaVM 0.15.0 FULL), Node
+# 22.23.5 --experimental-wasm-exnref, scripts/planning-bench.mjs. The code: PR #218 at 8365e487 (before the guard fix).
+ADV  teavm load=267 first_plan=419 pass1=1115 warm_pass_median=558 warm_min=538 plans=69 answers=8ad5a81e9d46c073
+WI   webimage load=585 first_plan=603 pass1=1300 warm_pass_median=543 warm_min=526 plans=69 answers=8ad5a81e9d46c073
+FULL RuntimeError: dereferencing a null pointer (68 of the 69 queries trap; the first trace below)
+     at wasm://wasm/07238ab6:wasm-function[315]:0x16041d
+     at wasm://wasm/07238ab6:wasm-function[8637]:0xc85892
+     at wasm://wasm/07238ab6:wasm-function[8496]:0xc5c9c9
+ADV  teavm load=246 first_plan=423 pass1=1076 warm_pass_median=548 warm_min=521 plans=69 answers=8ad5a81e9d46c073
+WI   webimage load=544 first_plan=561 pass1=1190 warm_pass_median=561 warm_min=553 plans=69 answers=8ad5a81e9d46c073
+FULL RuntimeError: dereferencing a null pointer
+ADV  teavm load=264 first_plan=427 pass1=1164 warm_pass_median=555 warm_min=538 plans=69 answers=8ad5a81e9d46c073
+WI   webimage load=572 first_plan=563 pass1=1247 warm_pass_median=553 warm_min=542 plans=69 answers=8ad5a81e9d46c073
+FULL RuntimeError: dereferencing a null pointer

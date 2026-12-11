@@ -1,0 +1,175 @@
+Warning: The option '-H:Name=libcompiler' is experimental and must be enabled via '-H:+UnlockExperimentalVMOptions' in the future.
+Warning: The option '-H:Path=bazel-out/k8-fastbuild/bin/native' is experimental and must be enabled via '-H:+UnlockExperimentalVMOptions' in the future.
+Warning: The option '-H:CCompilerOption=--sysroot=/root/.cache/bazel/_bazel_root/e8817d619d2dbe75028d8b0114f08e2c/sandbox/linux-sandbox/339/execroot/_main/external/+http_archive+linux_sysroot_amd64' is experimental and must be enabled via '-H:+UnlockExperimentalVMOptions' in the future.
+Warning: The option '-H:IncludeResources=' is experimental and must be enabled via '-H:+UnlockExperimentalVMOptions' in the future.
+Warning: The option '-H:-CheckToolchain' is experimental and must be enabled via '-H:+UnlockExperimentalVMOptions' in the future.
+Warning: The option '-H:CCompilerOption=-fuse-ld=lld' is experimental and must be enabled via '-H:+UnlockExperimentalVMOptions' in the future.
+Warning: Please re-evaluate whether any experimental option is required, and either remove or unlock it. The build output lists all active experimental options, including where they come from and possible alternatives. If you think an experimental option should be considered as stable, please file an issue.
+========================================================================================================================
+GraalVM Native Image: Generating 'libcompiler.so' (shared library)...
+========================================================================================================================
+For detailed information and explanations on the build output, visit:
+https://github.com/oracle/graal/blob/master/docs/reference-manual/native-image/BuildOutput.md
+------------------------------------------------------------------------------------------------------------------------
+[1/8] Initializing...                                                                                    (5.5s @ 0.14GB)
+ Java version: 25.0.2+10, vendor version: GraalVM CE 25.0.2+10.1
+ Graal compiler: optimization level: b, target machine: compatibility
+ C compiler: cc_wrapper.sh (null, null, 0.0.0)
+ Garbage collector: Serial GC (max heap size: 80% of RAM)
+ 1 user-specific feature(s):
+ - com.oracle.svm.thirdparty.gson.GsonFeature
+------------------------------------------------------------------------------------------------------------------------
+ 5 experimental option(s) unlocked:
+ - '-H:Name' (alternative API option(s): -o libcompiler; origin(s): command line)
+ - '-H:CCompilerOption' (alternative API option(s): --native-compiler-options=-fuse-ld=lld, --native-compiler-options=--sysroot=/root/.cache/bazel/_bazel_root/e8817d619d2dbe75028d8b0114f08e2c/sandbox/linux-sandbox/339/execroot/_main/external/+http_archive+linux_sysroot_amd64; origin(s): command line)
+ - '-H:Path': Use the '-o' option instead. (origin(s): command line)
+ - '-H:-CheckToolchain' (origin(s): command line)
+ - '-H:IncludeResources': Use a resource-config.json in your META-INF/native-image/<groupID>/<artifactID> directory instead. (origin(s): command line)
+------------------------------------------------------------------------------------------------------------------------
+Build resources:
+ - 10.83GB of memory (75.6% of system memory, in container)
+ - 4 thread(s) (100.0% of 4 available processor(s), determined at start)
+[2/8] Performing analysis...  [*******]                                                                 (45.5s @ 2.48GB)
+   14,284 types,  20,712 fields, and  61,861 methods found reachable
+    1,803 types,      94 fields, and     481 methods registered for reflection
+       58 types,      59 fields, and      52 methods registered for JNI access
+        0 downcalls and 0 upcalls registered for foreign access
+        4 native libraries: dl, pthread, rt, z
+[3/8] Building universe...                                                                               (8.8s @ 1.76GB)
+[4/8] Parsing methods...      [**]                                                                       (4.6s @ 1.95GB)
+[5/8] Inlining methods...     [***]                                                                      (3.7s @ 2.21GB)
+[6/8] Compiling methods...    [******]                                                                  (32.3s @ 1.95GB)
+[7/8] Laying out methods...   [***]                                                                      (9.1s @ 2.66GB)
+[8/8] Creating image...       [**]                                                                       (4.9s @ 3.00GB)
+  52.08MB (58.20%) for code area:    38,208 compilation units
+  31.85MB (35.59%) for image heap:  260,500 objects and 57 resources
+   5.55MB ( 6.20%) for other data
+  89.48MB in total image size, 86.38MB in total file size
+------------------------------------------------------------------------------------------------------------------------
+Top 10 origins of code area:                                Top 10 object types in image heap:
+  15.39MB libprotocol.jar                                     14.66MB byte[] for code metadata
+   7.95MB libsql_dialect.jar                                   4.33MB byte[] for java.lang.String
+   4.83MB java.base                                            2.79MB java.lang.String
+   4.13MB libcompiler.jar                                      2.74MB com.oracle.svm.core.hub.DynamicHubCompanion
+   4.13MB libresolver.jar                                      1.85MB java.lang.Class
+   3.78MB liblowering.jar                                    860.65kB byte[] for general heap data
+   1.80MB libparser.jar                                      651.74kB heap alignment
+   1.19MB libnormalizer.jar                                  557.32kB c.o.svm.core.hub.DynamicHub$ReflectionMetadata
+   1.16MB libbuiltin.jar                                     465.76kB java.lang.String[]
+ 884.59kB svm.jar (Native Image)                             402.91kB java.util.HashMap$Node
+   6.29MB for 40 more packages                                 2.54MB for 3693 more object types
+------------------------------------------------------------------------------------------------------------------------
+Recommendations:
+ FUTR: Use '--future-defaults=all' to prepare for future releases.
+ HEAP: Set max heap for improved and more predictable memory usage.
+------------------------------------------------------------------------------------------------------------------------
+                      11.7s (10.0% of total time) in 1055 GCs | Peak RSS: 3.94GB | CPU load: 3.42
+------------------------------------------------------------------------------------------------------------------------
+Build artifacts:
+ /root/.cache/bazel/_bazel_root/e8817d619d2dbe75028d8b0114f08e2c/sandbox/linux-sandbox/339/execroot/_main/bazel-out/k8-fastbuild/bin/native/graal_isolate.h (c_header)
+ /root/.cache/bazel/_bazel_root/e8817d619d2dbe75028d8b0114f08e2c/sandbox/linux-sandbox/339/execroot/_main/bazel-out/k8-fastbuild/bin/native/graal_isolate_dynamic.h (c_header)
+ /root/.cache/bazel/_bazel_root/e8817d619d2dbe75028d8b0114f08e2c/sandbox/linux-sandbox/339/execroot/_main/bazel-out/k8-fastbuild/bin/native/libcompiler.h (c_header)
+ /root/.cache/bazel/_bazel_root/e8817d619d2dbe75028d8b0114f08e2c/sandbox/linux-sandbox/339/execroot/_main/bazel-out/k8-fastbuild/bin/native/libcompiler.so (shared_library)
+ /root/.cache/bazel/_bazel_root/e8817d619d2dbe75028d8b0114f08e2c/sandbox/linux-sandbox/339/execroot/_main/bazel-out/k8-fastbuild/bin/native/libcompiler_dynamic.h (c_header)
+========================================================================================================================
+Finished generating 'libcompiler' in 1m 56s.
+== model-2401 03:24:26
+== model-2401-nodeep 03:38:22
+
+### model-2401-nodeep.engine.txt
+  metric                                         cold run 1  warm median   warm min  n
+  compile_ms                                          7,029          436        334  9
+  parse_ms                                            3,010        1,058        948  9
+  total_ms                                           10,039        1,463      1,289  9
+
+### model-2401-nodeep.lite-jvm.txt
+  metric                                         cold run 1  warm median   warm min  n
+  boundary_check_ms                                     423          208        189  9
+  boundary_elements_ms                                  867          540        444  9
+  compile_all_ms                                        879          208        181  9
+  elements_AtoF_ms                                    1,111          109       98.8  9
+  model_check_ms                                        518          207        192  9
+  model_elements_ms                                     848          477        434  9
+  parse_ms                                              510         78.4       74.0  9
+
+### model-2401-nodeep.lite-native-O2.txt
+  PLATFORM python=3.12.13 machine=x86_64 model=model-2401-nodeep.pure
+  LOAD native load_isolate_ms=4.7
+  metric                                         cold run 1  warm median   warm min  n
+  boundary_check_ms                                     724          491        416  9
+  boundary_elements_ms                                2,779        2,348      2,162  9
+
+### model-2401-nodeep.lite-native.txt
+  PLATFORM python=3.12.13 machine=x86_64 model=model-2401-nodeep.pure
+  LOAD native load_isolate_ms=3.9
+  metric                                         cold run 1  warm median   warm min  n
+  boundary_check_ms                                     748          525        456  9
+  boundary_elements_ms                                2,606        2,360      2,122  9
+
+### model-2401-nodeep.lite-wasm.txt
+  PLATFORM node=v22.16.0 v8=12.4.254.21-node.26 model=model-2401-nodeep.pure
+  LOAD wasm load_instantiate_ms=325.4
+  metric                                         cold run 1  warm median   warm min  n
+  boundary_check_ms                                   1,615          950        891  9
+  boundary_elements_ms                                3,013        3,050      2,652  9
+
+### model-2401-nodeep.pure.txt
+  PLATFORM pure core_ms=19414 system_ms=81783
+  metric                                         cold run 1  warm median   warm min  n
+  compile_ms                                          4,704        4,017      3,707  9
+  phase:Binding                                       2,119        1,931      1,803  9
+  phase:Compiling 'null' sources                        0.1          0.1        0.0  9
+  phase:Compiling repositories in the following          0.1          0.1        0.1  9
+  phase:Finished compiling null in                      0.4          0.3        0.2  9
+  phase:Parsing non-repository sources                1,733        1,343      1,107  9
+  phase:Unbinding                                       140          118        104  9
+  phase:Validating non-repository                       710          709        638  9
+
+### model-2401.engine.txt
+  metric                                         cold run 1  warm median   warm min  n
+  compile_ms                                          8,004          461        389  9
+  parse_ms                                            2,795        1,120      1,053  9
+  total_ms                                           10,799        1,600      1,509  9
+
+### model-2401.lite-jvm.txt
+  metric                                         cold run 1  warm median   warm min  n
+  boundary_check_ms                                     623          218        205  9
+  boundary_elements_ms                                  814          423        403  9
+  compile_all_ms                                        944          214        199  9
+  elements_AtoF_ms                                    1,243          113        102  9
+  model_check_ms                                        555          211        198  9
+  model_elements_ms                                     865          437        397  9
+  parse_ms                                              415         90.6       84.3  9
+
+### model-2401.lite-native-O2.txt
+  PLATFORM python=3.12.13 machine=x86_64 model=model-2401.pure
+  LOAD native load_isolate_ms=4.6
+  metric                                         cold run 1  warm median   warm min  n
+  boundary_check_ms                                     814          639        598  9
+  boundary_elements_ms                                3,069        2,307      2,091  9
+
+### model-2401.lite-native.txt
+  PLATFORM python=3.12.13 machine=x86_64 model=model-2401.pure
+  LOAD native load_isolate_ms=5.1
+  metric                                         cold run 1  warm median   warm min  n
+  boundary_check_ms                                     822          584        503  9
+  boundary_elements_ms                                2,361        2,203      2,100  9
+
+### model-2401.lite-wasm.txt
+  PLATFORM node=v22.16.0 v8=12.4.254.21-node.26 model=model-2401.pure
+  LOAD wasm load_instantiate_ms=335.5
+  metric                                         cold run 1  warm median   warm min  n
+  boundary_check_ms                                   1,768        1,055        935  9
+  boundary_elements_ms                                2,408        2,252      2,095  9
+
+### model-2401.pure.txt
+  PLATFORM pure core_ms=25387 system_ms=87824
+  metric                                         cold run 1  warm median   warm min  n
+  compile_ms                                          5,743        4,854      4,662  9
+  phase:Binding                                       2,380        2,286      2,131  9
+  phase:Compiling 'null' sources                        0.1          0.1        0.0  9
+  phase:Compiling repositories in the following          0.1          0.1        0.1  9
+  phase:Finished compiling null in                      0.4          0.3        0.2  9
+  phase:Parsing non-repository sources                1,983        1,332      1,187  9
+  phase:Unbinding                                       141          129        122  9
+  phase:Validating non-repository                     1,235          979        889  9

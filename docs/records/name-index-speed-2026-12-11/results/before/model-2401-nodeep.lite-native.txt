@@ -1,0 +1,12 @@
+PLATFORM python=3.12.13 machine=x86_64 model=model-2401-nodeep.pure
+LOAD native load_isolate_ms=3.5
+RESULT native run=1 boundary_check_ms=1020.5 boundary_elements_ms=2554.9 elements_chars=8049859
+RESULT native run=2 boundary_check_ms=760.0 boundary_elements_ms=2420.8 elements_chars=8049859
+RESULT native run=3 boundary_check_ms=821.9 boundary_elements_ms=2402.5 elements_chars=8049859
+RESULT native run=4 boundary_check_ms=754.9 boundary_elements_ms=2453.8 elements_chars=8049859
+RESULT native run=5 boundary_check_ms=816.9 boundary_elements_ms=2698.8 elements_chars=8049859
+RESULT native run=6 boundary_check_ms=732.2 boundary_elements_ms=2475.5 elements_chars=8049859
+RESULT native run=7 boundary_check_ms=777.6 boundary_elements_ms=2491.1 elements_chars=8049859
+RESULT native run=8 boundary_check_ms=764.5 boundary_elements_ms=2435.6 elements_chars=8049859
+RESULT native run=9 boundary_check_ms=844.3 boundary_elements_ms=2372.9 elements_chars=8049859
+RESULT native run=10 boundary_check_ms=858.3 boundary_elements_ms=2364.1 elements_chars=8049859

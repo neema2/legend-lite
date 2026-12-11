@@ -1,0 +1,62 @@
+
+### model-2401-nodeep.lite-jvm.txt
+  metric                                         cold run 1  warm median   warm min  n
+  boundary_check_ms                                     721          343        302  9
+  boundary_elements_ms                                  673          523        452  9
+  compile_all_ms                                      1,072          335        310  9
+  elements_AtoF_ms                                    1,402          207        191  9
+  model_check_ms                                        648          383        310  9
+  model_elements_ms                                     840          500        448  9
+  parse_ms                                              517         79.5       76.4  9
+
+### model-2401-nodeep.lite-native-O2.txt
+  PLATFORM python=3.12.13 machine=x86_64 model=model-2401-nodeep.pure
+  LOAD native load_isolate_ms=4.6
+  metric                                         cold run 1  warm median   warm min  n
+  boundary_check_ms                                     998          758        668  9
+  boundary_elements_ms                                2,468        2,196      1,920  9
+
+### model-2401-nodeep.lite-native.txt
+  PLATFORM python=3.12.13 machine=x86_64 model=model-2401-nodeep.pure
+  LOAD native load_isolate_ms=3.5
+  metric                                         cold run 1  warm median   warm min  n
+  boundary_check_ms                                   1,020          778        732  9
+  boundary_elements_ms                                2,555        2,436      2,364  9
+
+### model-2401-nodeep.lite-wasm.txt
+  PLATFORM node=v22.16.0 v8=12.4.254.21-node.26 model=model-2401-nodeep.pure
+  LOAD wasm load_instantiate_ms=451.8
+  metric                                         cold run 1  warm median   warm min  n
+  boundary_check_ms                                   3,319        1,902      1,717  9
+  boundary_elements_ms                                4,678        3,324      3,030  9
+
+### model-2401.lite-jvm.txt
+  metric                                         cold run 1  warm median   warm min  n
+  boundary_check_ms                                     681          369        338  9
+  boundary_elements_ms                                  656          410        396  9
+  compile_all_ms                                      1,148          366        330  9
+  elements_AtoF_ms                                    1,532          234        211  9
+  model_check_ms                                        637          347        338  9
+  model_elements_ms                                     913          414        391  9
+  parse_ms                                              566         86.8       76.3  9
+
+### model-2401.lite-native-O2.txt
+  PLATFORM python=3.12.13 machine=x86_64 model=model-2401.pure
+  LOAD native load_isolate_ms=4.6
+  metric                                         cold run 1  warm median   warm min  n
+  boundary_check_ms                                   1,248          952        789  9
+  boundary_elements_ms                                2,650        2,171      1,655  9
+
+### model-2401.lite-native.txt
+  PLATFORM python=3.12.13 machine=x86_64 model=model-2401.pure
+  LOAD native load_isolate_ms=3.8
+  metric                                         cold run 1  warm median   warm min  n
+  boundary_check_ms                                   1,105          883        822  9
+  boundary_elements_ms                                2,616        2,196      2,049  9
+
+### model-2401.lite-wasm.txt
+  PLATFORM node=v22.16.0 v8=12.4.254.21-node.26 model=model-2401.pure
+  LOAD wasm load_instantiate_ms=394.5
+  metric                                         cold run 1  warm median   warm min  n
+  boundary_check_ms                                   3,019        1,973      1,797  9
+  boundary_elements_ms                                2,544        2,337      2,157  9

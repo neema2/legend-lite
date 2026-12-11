@@ -1,0 +1,12 @@
+PLATFORM node=v22.16.0 v8=12.4.254.21-node.26 model=model-2401-nodeep.pure
+LOAD wasm load_instantiate_ms=451.8
+RESULT wasm run=1 boundary_check_ms=3319.2 boundary_elements_ms=4677.5 elements_chars=8049859
+RESULT wasm run=2 boundary_check_ms=2120.3 boundary_elements_ms=3839.0 elements_chars=8049859
+RESULT wasm run=3 boundary_check_ms=1982.9 boundary_elements_ms=3583.2 elements_chars=8049859
+RESULT wasm run=4 boundary_check_ms=2177.4 boundary_elements_ms=3558.8 elements_chars=8049859
+RESULT wasm run=5 boundary_check_ms=1901.7 boundary_elements_ms=3323.9 elements_chars=8049859
+RESULT wasm run=6 boundary_check_ms=1903.2 boundary_elements_ms=3764.0 elements_chars=8049859
+RESULT wasm run=7 boundary_check_ms=1786.4 boundary_elements_ms=3073.1 elements_chars=8049859
+RESULT wasm run=8 boundary_check_ms=1717.2 boundary_elements_ms=3030.0 elements_chars=8049859
+RESULT wasm run=9 boundary_check_ms=1759.0 boundary_elements_ms=3227.9 elements_chars=8049859
+RESULT wasm run=10 boundary_check_ms=1823.7 boundary_elements_ms=3254.8 elements_chars=8049859
