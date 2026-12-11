@@ -506,7 +506,7 @@ own_corpus.matched:src/test/java/com/legend/server/TestDataRoutesTest.java	19
 
 own_corpus.matched:src/test/java/com/legend/sql/dialect/CatalogModelTest.java	2
 
-own_corpus.matched:src/test/java/com/legend/sql/dialect/DeephavenDialectTest.java	8
+own_corpus.matched:src/test/java/com/legend/sql/dialect/DeephavenDialectTest.java	13
 
 own_corpus.matched:src/test/java/com/legend/sql/dialect/DuckDbSharedSubtreesTest.java	3
 
