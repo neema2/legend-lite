@@ -903,6 +903,12 @@ final class StackBuilder {
     /** The key-thread fact of the operation: on this mapping, else on the
      * include that defines the operation. */
     private List<KeyThread> keyThreads(String mappingFqn, String classFqn) {
+        return keyThreads(ctx, mappingFqn, classFqn);
+    }
+
+    /** {@link #keyThreads(String, String)} over a model (ObjectCut: a union's objects are identified by its arms'
+     *  own keys). */
+    static List<KeyThread> keyThreads(ModelContext ctx, String mappingFqn, String classFqn) {
         ArrayDeque<String> work = new ArrayDeque<>();
         Set<String> seen = new LinkedHashSet<>();
         work.add(mappingFqn);

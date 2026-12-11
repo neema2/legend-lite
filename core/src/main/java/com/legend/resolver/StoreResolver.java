@@ -3343,32 +3343,8 @@ public final class StoreResolver {
         String fresh = CorrelatedSubselects.freshRowVar(cs, ops, top,
                 assocJoins, aggAssocJoins, existsSubs,
                 () -> freshVarCounter++);
-        TypedSpec pipeline = m.pipeline();
-        final Context closedCtx = context;   // a self-contained from() in a predicate resolves first (72b)
-        for (int i = ops.size() - 1; i >= 0; i--) {
-            pipeline = switch (ops.get(i)) {
-                case TypedFilter f -> f.rebuilt(pipeline, placedFilter(cs,
-                        substitution(cs, m, assocs, assocEnds, existsSubs, aggReads, inQueryReads, true, fresh, f.predicate(), context)
-                                .rewriteLambda((TypedLambda) SubQueryLift.resolveClosed(
-                                        f.predicate(), new java.util.LinkedHashSet<>(),
-                                        r -> resolveNested(r, closedCtx)))),
-                        pipeline.info());
-                // a positional op (first/take/drop/slice) over an ORDERED
-                // metamodel collection follows the store's declaration
-                // ordinal, never the scan order (H2 scans a keyed table in
-                // key order; corpus testEnumTheSame: enumerationMappings
-                // ->first() is Foo by declaration, Active by key)
-                case TypedLimit l -> new TypedLimit(FlattenOps.byDeclarationOrder(pipeline), l.count(), pipeline.info());
-                case TypedDrop d -> new TypedDrop(FlattenOps.byDeclarationOrder(pipeline), d.count(), pipeline.info());
-                case TypedSlice sl -> new TypedSlice(FlattenOps.byDeclarationOrder(pipeline), sl.start(), sl.stop(),
-                        pipeline.info(), sl.function());
-                case TypedSortBy sb -> new TypedSortBy(pipeline,
-                        substitution(cs, m, assocs, assocEnds, existsSubs, aggReads, inQueryReads, false, fresh, sb.key(), context).rewriteLambda(sb.key()),
-                        sb.ascending(), sb.keyAlias(), pipeline.info());
-                case TypedDistinct d -> instanceDistinct(cs, m, pipeline);
-                default -> throw new IllegalStateException("resolver bug: uncollected op");
-            };
-        }
+        TypedSpec pipeline = foldOps(cs, m, assocs, assocEnds, existsSubs, aggReads, inQueryReads, fresh, context, ops,
+                tree != null, ObjectCut.joinedPaths(joinsByChain.keySet(), demandedNavs, navHeadByAlias, paths));
 
         if (tree != null) {   // 4a. GRAPH terminal (H4a snapshot envelope)
             // the node's class is the extent's, its multiplicity the serialized chain's own (serializedChain)
@@ -3416,6 +3392,66 @@ public final class StoreResolver {
                     gb.info());
             default -> throw new IllegalStateException("unreachable");
         };
+    }
+
+    /** 3. The ops folded back on, bottom-up, each lambda substituted over the joined row; a positional cut counts the
+     *  class's OBJECTS when a path the chain reads crosses a property of many values (ObjectCut). */
+    private TypedSpec foldOps(ClassSource cs, Pipelines.Materialized m, Map<String, Substitution.AssocSub> assocs,
+            Set<String> assocEnds, Map<String, Substitution.ExistsSub> existsSubs,
+            Map<TypedSpec, Substitution.AggRead> aggReads, Map<TypedSpec, Substitution.InQueryRead> inQueryReads,
+            String fresh, Context context, List<TypedSpec> ops, boolean graph, Set<List<String>> joined) {
+        final Context closedCtx = context;   // a self-contained from() in a predicate resolves first (72b)
+        final Pipelines.Materialized om = m;
+        final Context octx = context;
+        final String ofresh = fresh;
+        java.util.function.Function<TypedSortBy, TypedLambda> sortKey = sb ->
+                substitution(cs, om, assocs, assocEnds, existsSubs, aggReads, inQueryReads, false, ofresh, sb.key(), octx)
+                        .rewriteLambda(sb.key());
+        java.util.function.BiFunction<TypedSpec, TypedSpec, TypedSpec> foldOne = (op, pipeline) ->
+            switch (op) {
+                case TypedFilter f -> f.rebuilt(pipeline, placedFilter(cs,
+                        substitution(cs, om, assocs, assocEnds, existsSubs, aggReads, inQueryReads, true, ofresh, f.predicate(), octx)
+                                .rewriteLambda((TypedLambda) SubQueryLift.resolveClosed(
+                                        f.predicate(), new java.util.LinkedHashSet<>(),
+                                        r -> resolveNested(r, closedCtx)))),
+                        pipeline.info());
+                // a positional op (first/take/drop/slice) over an ORDERED
+                // metamodel collection follows the store's declaration
+                // ordinal, never the scan order (H2 scans a keyed table in
+                // key order; corpus testEnumTheSame: enumerationMappings
+                // ->first() is Foo by declaration, Active by key)
+                case TypedLimit l -> new TypedLimit(FlattenOps.byDeclarationOrder(pipeline), l.count(), pipeline.info());
+                case TypedDrop d -> new TypedDrop(FlattenOps.byDeclarationOrder(pipeline), d.count(), pipeline.info());
+                case TypedSlice sl -> new TypedSlice(FlattenOps.byDeclarationOrder(pipeline), sl.start(), sl.stop(),
+                        pipeline.info(), sl.function());
+                case TypedSortBy sb -> new TypedSortBy(pipeline,
+                        substitution(cs, om, assocs, assocEnds, existsSubs, aggReads, inQueryReads, false, ofresh, sb.key(), octx).rewriteLambda(sb.key()),
+                        sb.ascending(), sb.keyAlias(), pipeline.info());
+                case TypedDistinct d -> instanceDistinct(cs, om, pipeline);
+                default -> throw new IllegalStateException("resolver bug: uncollected op");
+            };
+        // a positional cut counts OBJECTS (ObjectCut; docs/designs/2026-12-11-positional-cut-counts-objects.md)
+        int cutAt = ObjectCut.outermostCut(ops);
+        TypedSpec pipeline;
+        if (!graph && cutAt >= 0 && ObjectCut.fansOut(ctx, cs, joined)) {
+            java.util.function.Function<TypedFilter, TypedLambda> predicate = f ->
+                    substitution(cs, om, assocs, assocEnds, existsSubs, aggReads, inQueryReads, true, ofresh, f.predicate(), octx)
+                            .rewriteLambda((TypedLambda) SubQueryLift.resolveClosed(f.predicate(),
+                                    new java.util.LinkedHashSet<>(), r -> resolveNested(r, closedCtx)));
+            java.util.function.Predicate<TypedSpec> readsMany = op -> {
+                Set<List<String>> read = new LinkedHashSet<>();
+                collectOpDemand(List.of(op), cs, read, read, new LinkedHashMap<>());
+                return ObjectCut.fansOut(ctx, cs, read);
+            };
+            pipeline = ObjectCut.fold(callees, cs, m.pipeline(), ops, cutAt, foldOne, sortKey, predicate, readsMany,
+                    ObjectCut.key(ctx, cs, m.pipeline()));
+        } else {
+            pipeline = m.pipeline();
+            for (int i = ops.size() - 1; i >= 0; i--) {
+                pipeline = foldOne.apply(ops.get(i), pipeline);
+            }
+        }
+        return pipeline;
     }
 
     /** The object-space lambdas a relation-shaping terminal carries. */

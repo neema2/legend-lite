@@ -3449,7 +3449,7 @@ core	DuckDB	TypedFilter	48	12310	231351	26	393	0
 core	DuckDB	TypedFold	26	3947	84053	0	215	0
 core	DuckDB	TypedFrom	68	13261	322319	30	240	0
 core	DuckDB	TypedGetAll	1	80	2041	0	0	0
-core	DuckDB	TypedGroupBy	124	21709	526456	6	402	0
+core	DuckDB	TypedGroupBy	124	21709	526466	6	402	0
 core	DuckDB	TypedIf	5	459	11484	0	0	0
 core	DuckDB	TypedJoin	27	11757	361385	8	1138	0
 core	DuckDB	TypedLimit	41	6147	141226	10	30	0
@@ -3459,7 +3459,7 @@ core	DuckDB	TypedMerge	15	3678	30059	13	55	0
 core	DuckDB	TypedNewInstance	5	1086	25079	0	0	0
 core	DuckDB	TypedPackageableRef	1	23	52094	0	0	0
 core	DuckDB	TypedPivot	53	21244	388530	46	522	0
-core	DuckDB	TypedProject	638	92307	6628411	138	2690	0
+core	DuckDB	TypedProject	638	92975	6639767	142	2690	0
 core	DuckDB	TypedPropertyAccess	7	5893	79144	6	174	0
 core	DuckDB	TypedRename	4	473	15468	0	0	0
 core	DuckDB	TypedSelect	143	24210	619528	22	1655	0

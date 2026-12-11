@@ -112,8 +112,9 @@ final class Sorts {
      * {@code sort(name)->sort(address)} is the engine's
      * {@code ORDER BY address, name} (testDoubleSortAsc1Chain's golden SQL).
      * The source was isolated (an ordered subselect orders nothing outside
-     * it), so a carried key is re-addressed by its OUTPUT name; a key with
-     * no output name (a sortBy expression) cannot be carried. Nothing to
+     * it), so a carried key is re-addressed by its OUTPUT name, or a plain
+     * column key by its projection's (carriedName); any other key (a sortBy
+     * expression) cannot be carried. Nothing to
      * carry when the sort folded (the source had no ORDER BY). A carried
      * key already among the new keys is dropped (the new key decides). */
     private static List<SqlSelect.SortKey> carried(SqlSelect src, SqlSelect base,
@@ -123,7 +124,9 @@ final class Sorts {
             return out;
         }
         for (SqlSelect.SortKey k : src.orderBy()) {
-            String name = k.outputName();
+            // the key's output name, or a plain column key's projection (carriedName): a sortBy over a column
+            // carries too, so stacked sorts compose (ObjectCut's cut, 2026-12-11)
+            String name = carriedName(src, k);
             if (name == null) {
                 continue;
             }
@@ -174,9 +177,15 @@ final class Sorts {
                 (v, name) -> lw.resolveOrThrow(fin1, name)))
                 instanceof Resolution.Resolved r) {
             // TDS/collection sortBy = the engine-drop-in surface: NO null
-            // placement (backend default), per the corpus expected values
-            return base.withOrderBy(List.of(
+            // placement (backend default), per the corpus expected values;
+            // a sorted source's carried keys after it (Pure's sort is stable:
+            // a sort over a sorted relation keeps its order among ties, for
+            // the keys carriedName can name -- ObjectCut's key behind the
+            // cut's sort, 2026-12-11)
+            List<SqlSelect.SortKey> keys = new ArrayList<>(List.of(
                     new SqlSelect.SortKey(r.expr(), sb.ascending(), null, null)));
+            keys.addAll(carried(src, base, keys));
+            return base.withOrderBy(keys);
         }
         SqlSelect iso = lw.isolate(base);
         SqlExpr key = lw.scalar(LambdaBinding.last(sb.key()),

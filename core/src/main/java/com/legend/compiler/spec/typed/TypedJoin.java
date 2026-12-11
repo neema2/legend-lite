@@ -30,7 +30,9 @@ public record TypedJoin(TypedSpec left, TypedSpec right, TypedEnumValue kind,
     // field.
     //
     // userCondition: TRUE only for the relation-surface join() lambda
-    // (JoinChecker) — the engine's nullSafeEqualsOperation grants
+    // (JoinChecker), and for a positional cut's identity join (ObjectCut,
+    // 2026-12-11: an object's key compared as Pure compares it, a union's
+    // per-arm keys null on the other arms' rows) — the engine's nullSafeEqualsOperation grants
     // [0..1]==[0..1] null-safe equality to USER pure expressions
     // (witness testJoinOnNullKey: pure joins null keys); a
     // RESOLVER-SYNTHESIZED navigation join is the MAPPING's own

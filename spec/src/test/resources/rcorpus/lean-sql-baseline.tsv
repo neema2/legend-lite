@@ -285,7 +285,7 @@ corpus	DuckDB	meta::relational::tests::query::routing	19	3103	98532	5	32	2
 corpus	DuckDB	meta::relational::tests::query::routing::multipleexpressions	0	0	0	0	0	2
 corpus	DuckDB	meta::relational::tests::query::simple	4	615	15492	3	0	0
 corpus	DuckDB	meta::relational::tests::query::slice	7	1170	24964	4	0	0
-corpus	DuckDB	meta::relational::tests::query::sort	9	2986	58203	11	0	0
+corpus	DuckDB	meta::relational::tests::query::sort	9	3010	58451	11	0	0
 corpus	DuckDB	meta::relational::tests::query::take	5	862	18747	3	0	0
 corpus	DuckDB	meta::relational::tests::query::view	7	3370	83214	7	0	0
 corpus	DuckDB	meta::relational::tests::runtime::extractDBs	0	0	0	0	0	0
@@ -598,7 +598,7 @@ corpus	H2	meta::relational::tests::query::routing	19	3394	108830	5	36	2
 corpus	H2	meta::relational::tests::query::routing::multipleexpressions	0	0	0	0	0	2
 corpus	H2	meta::relational::tests::query::simple	4	761	17744	3	0	0
 corpus	H2	meta::relational::tests::query::slice	7	1264	28709	4	0	0
-corpus	H2	meta::relational::tests::query::sort	8	2729	54170	10	0	1
+corpus	H2	meta::relational::tests::query::sort	8	2755	54422	10	0	1
 corpus	H2	meta::relational::tests::query::take	5	960	21488	3	0	0
 corpus	H2	meta::relational::tests::query::view	7	3889	87654	7	0	0
 corpus	H2	meta::relational::tests::runtime::extractDBs	0	0	0	0	0	0
