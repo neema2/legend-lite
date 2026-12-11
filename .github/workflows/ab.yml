@@ -1,0 +1,47 @@
+# THROWAWAY (the Bazel upload A/B, 2026-12-11): the image_engine build, the warehouse images build and a 90 MB blob, on
+# Bazel 9.2.0 and 9.3.3 at the same time on the same commit, against BuildBuddy, each command with a gRPC log. Never
+# merged: gate.yml is removed on this branch so the gates do not run.
+name: bazel upload A/B
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  ab:
+    name: ${{ matrix.case }} on ${{ matrix.version }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ["9.2.0", "9.3.3"]
+        case: [engine, warehouse, blob]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: echo "BAZELISK_HOME=$HOME/.cache/bazelisk" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/bazelisk
+          key: bazelisk-ab-${{ matrix.version }}
+      - name: the remote cache (BuildBuddy), as gates-run.yml writes it
+        env:
+          BUILDBUDDY_API_KEY: ${{ secrets.BUILDBUDDY_API_KEY }}
+        run: |
+          set -euo pipefail
+          [ -n "$BUILDBUDDY_API_KEY" ] || { echo "::error ::no key"; exit 1; }
+          printf 'common --config=remote\ncommon --remote_header=x-buildbuddy-api-key=%s\ncommon --bes_header=x-buildbuddy-api-key=%s\ncommon --remote_upload_local_results\n' \
+            "$BUILDBUDDY_API_KEY" "$BUILDBUDDY_API_KEY" >> "$HOME/.bazelrc"
+          printf 'common --experimental_remote_downloader=grpcs://remote.buildbuddy.io\ncommon --experimental_remote_downloader_local_fallback\n' >> "$HOME/.bazelrc"
+      - name: the case
+        env:
+          CASE: ${{ matrix.case }}
+          VERSION: ${{ matrix.version }}
+        run: bash zz_ab/run.sh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ab-${{ matrix.case }}-${{ matrix.version }}
+          path: ${{ runner.temp }}/ab
+          if-no-files-found: ignore

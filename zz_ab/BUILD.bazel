@@ -1,0 +1,15 @@
+# THROWAWAY (the Bazel upload A/B, 2026-12-11): blobs of a known size, rebuilt with a new seed each time, so each build
+# uploads one fresh output to the remote cache. Never merged.
+genrule(
+    name = "rnd",
+    srcs = ["seed.txt"],
+    outs = ["rnd.bin"],
+    cmd = "cat $(location seed.txt) > $@ && head -c 94371840 /dev/urandom >> $@",
+)
+
+genrule(
+    name = "txt",
+    srcs = ["seed.txt"],
+    outs = ["txt.bin"],
+    cmd = "s=$$(cat $(location seed.txt)); seq 1 3600000 | sed \"s/$$/ $$s/\" > $@",
+)
