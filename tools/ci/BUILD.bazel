@@ -2,6 +2,7 @@
 # workflows' own embedded shell is by actionlint.
 load("@rules_python//python:py_library.bzl", "py_library")
 load("@rules_python//python:py_test.bzl", "py_test")
+load(":platform_suites.bzl", "PLATFORM_SUITES")
 load(":stage.bzl", "STAGE_PIECES")
 load("//tools/guards:defs.bzl", "guards_package")
 
@@ -20,7 +21,9 @@ exports_files(["downloader.cfg"])
 # THE PR SHARD MAP'S GUARD (the CI clean sheet, 2026-12-07, phase 1): each lane of //gates:lanes, its tests as Bazel
 # sees them now, against tools/ci/shards.json (written by shards.py through repack.sh): every test in exactly one job
 # (a shard, or a whole lane's own job), and no job runs a test no lane holds. A lane added to //gates:lanes and not here
-# fails too (the total query). Repack: tools/ci/repack.sh.
+# fails too (the total query). Each platform's own map is held the same way to its platform's suite (CI where Bazel
+# judges, PR 5, 2026-12-11: tools/ci/platform_suites.bzl; macOS's, Windows' and Linux arm64's hold
+# //gates:lanes_every_platform's tests, Linux x86-64's every lane test). Repack: tools/ci/repack.sh.
 _LANES = [
     "core",
     "checks",
@@ -37,6 +40,13 @@ _LANES = [
     "datacube",
     "ui",
     "sdlc",
+    # the heavy correctness lanes (CI where Bazel judges, PR 5, 2026-12-10): the night's extra lanes until then
+    "servers",
+    "pct_more",
+    "corpora",
+    # the browser harnesses and the workflows' linter (CI where Bazel judges, PR 5, 2026-12-11): in datacube, ui and
+    # checks until then
+    "browser",
 ]
 
 [genquery(
@@ -51,6 +61,16 @@ genquery(
     scope = ["//gates:lanes"],
 )
 
+# THE SUITE EACH CI PLATFORM RUNS (tools/ci/platform_suites.bzl; CI where Bazel judges, PR 5, 2026-12-11): its tests as
+# Bazel sees them now, which the platform's map must hold, each in one job, and nothing else
+_SUITES = {suite: suite.split(":")[1] for suite in PLATFORM_SUITES.values()}
+
+[genquery(
+    name = "suite_" + name,
+    expression = "tests(%s)" % suite,
+    scope = [suite],
+) for suite, name in _SUITES.items()]
+
 # THE LATE TESTS, by the build job they wait for (tools/ci/stage.bzl): the lane tests that read one of the job's pieces
 [genquery(
     name = "reads_%s" % job,
@@ -59,13 +79,12 @@ genquery(
 ) for job, pieces in STAGE_PIECES.items()]
 
 # THE NIGHT'S EXTRA LANES (the nightly redesign, 2026-12-08, NIGHTLY-DESIGN.md §9.5): //gates:nightly_extra's suites,
-# against tools/ci/shards-linux-nightly.json, as the PR lanes are against shards.json
+# against tools/ci/shards-linux-nightly.json, as the PR lanes are against shards.json. The measurements and the scale
+# tests alone since 2026-12-10 (CI where Bazel judges, PR 5: nightly_servers, nightly_pct and nightly_corpora became the
+# PR lanes servers, pct_more and corpora)
 _NIGHTLY_LANES = [
-    "nightly_corpora",
-    "nightly_pct",
     "nightly_reports",
     "nightly_scale",
-    "nightly_servers",
 ]
 
 [genquery(
@@ -93,16 +112,18 @@ py_test(
     args = ["$(rootpath :lanes_total)"] + ["%s=$(rootpath :lane_%s)" % (lane, lane) for lane in _LANES] +
            ["reads:%s=$(rootpath :reads_%s)" % (job, job) for job in STAGE_PIECES] +
            ["piece:%s=%s" % (job, ",".join(pieces)) for job, pieces in STAGE_PIECES.items()] +
+           ["suite:%s=%s=$(rootpath :suite_%s)" % (p, suite, _SUITES[suite]) for p, suite in PLATFORM_SUITES.items()] +
            ["nightly-$(rootpath :nightly_total)"] +
            ["nightly-%s=$(rootpath :nightly_lane_%s)" % (lane, lane) for lane in _NIGHTLY_LANES] +
            ["nightly-reads:%s=$(rootpath :nightly_reads_%s)" % (job, job) for job in STAGE_PIECES] +
            ["nightly-piece:%s=%s" % (job, ",".join(pieces)) for job, pieces in STAGE_PIECES.items()],
     data = [
         "builds.json",
+        "platform_suites.bzl",
         "shards.json",
         ":lanes_total",
-    ] + glob(["shards-*.json"]) + [
-    ] + [":lane_%s" % lane for lane in _LANES] + [":reads_%s" % job for job in STAGE_PIECES] +
+    ] + glob(["shards-*.json"]) + [":suite_" + name for name in _SUITES.values()] +
+           [":lane_%s" % lane for lane in _LANES] + [":reads_%s" % job for job in STAGE_PIECES] +
            [":nightly_total"] + [":nightly_lane_%s" % lane for lane in _NIGHTLY_LANES] +
            [":nightly_reads_%s" % job for job in STAGE_PIECES],
     main = "shards_test.py",
@@ -176,10 +197,16 @@ py_library(
 )
 
 # THE HEAVY GROUPS' GUARD (phase 1b): the nightly's groups of //gates:heavy are exactly its members, each in one group.
+# With the product job's lane guard (every test in a lane or in //gates:heavy), every test is in a lane, which every PR
+# runs, or in one of these groups, which hold only what a PR does not run by default: the by-hand tests, the night's
+# measurements and scale tests (the label run-heavy), the cloud databases (run-cloud), and the known reds (CI where
+# Bazel judges, PR 5, 2026-12-10, docs/records/ci-bazel-judges-2026-12-10/PLAN.md section 6.2; the user,
+# 2026-12-10: "Don't we just want some very generic rule that PR doesn't have skipped tests?"). Bazel still skips a
+# lane test that is incompatible with Linux x86-64: today //tools/guards:classpath_test, which runs nowhere (PLAN.md
+# section 6.6; a follow-up; the independent audit of #211, M3, 2026-12-11). The heavy correctness groups left this
+# list that day (nightly_servers, nightly_pct, nightly_corpora: the PR lanes servers, pct_more and corpora), so a test
+# can no longer leave the PRs into one of them.
 _HEAVY_GROUPS = [
-    "nightly_servers",
-    "nightly_pct",
-    "nightly_corpora",
     "nightly_reports",
     "nightly_scale",
     "cloud_databricks",

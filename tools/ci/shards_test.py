@@ -1,6 +1,8 @@
 """The PR shard map against the lanes as Bazel sees them (tools/ci/BUILD.bazel says why; the CI clean sheet, 2026-12-07,
 phase 1). Every lane test in exactly one job; no job's test outside the lanes; a shard that runs with --config=no-c holds
-no test of a lane that reaches a native image; every lane of //gates:lanes is read here. Fix: tools/ci/repack.sh."""
+no test of a lane that reaches a native image; every lane of //gates:lanes is read here. Each platform's own map is held
+to its platform's suite the same way (tools/ci/platform_suites.bzl; CI where Bazel judges, PR 5, 2026-12-11). Fix:
+tools/ci/repack.sh."""
 
 import glob
 import json
@@ -20,10 +22,17 @@ def lines(path):
         return {l.strip() for l in f if l.strip()}
 
 
+# THE SUITE EACH CI PLATFORM RUNS (tools/ci/platform_suites.bzl, as tools/ci/BUILD.bazel passes it): platform -> (the
+# suite, the file of its tests as Bazel sees them now)
+SUITES = {k[len("suite:"):]: tuple(v.split("=", 1))
+          for k, v in (a.split("=", 1) for a in ARGS if a.startswith("suite:"))}
+
+
 class ShardMap(unittest.TestCase):
-    # the PR map; each platform's own (tools/ci/shards-<platform>.json, the nightly redesign, 2026-12-08) is held to the
-    # same rules by the subclasses made below
+    # the PR map, Linux x86-64's; each platform's own (tools/ci/shards-<platform>.json, the nightly redesign,
+    # 2026-12-08) is held to the same rules, against its own platform's suite, by the subclasses made below
     MAP = "shards.json"
+    PLATFORM = "linux"
     PREFIX = ""
 
     @classmethod
@@ -32,12 +41,19 @@ class ShardMap(unittest.TestCase):
         # `nightly-`
         prefix = cls.PREFIX
         args = [a[len(prefix):] for a in ARGS if a.startswith(prefix)] if prefix else [a for a in ARGS if not a.startswith("nightly-")]
-        cls.total = lines(args[0])
+        cls.lanes_total = lines(args[0])
         pairs = [a.split("=", 1) for a in args[1:]]
         cls.lanes = {k: lines(v) for k, v in pairs if ":" not in k}
         # tools/ci/stage.bzl, as BUILD.bazel passes it: each build job's lane tests that read its pieces, and its pieces
         cls.reads = {k[len("reads:"):]: lines(v) for k, v in pairs if k.startswith("reads:")}
         cls.pieces = {k[len("piece:"):]: v.split(",") for k, v in pairs if k.startswith("piece:")}
+        # THE TESTS THE MAP HOLDS (CI where Bazel judges, PR 5, 2026-12-11): its platform's suite's lanes'; the night's
+        # extra map, its own lanes
+        if cls.PLATFORM:
+            cls.suite, path = SUITES[cls.PLATFORM]
+            cls.total = lines(path)
+        else:
+            cls.suite, cls.total = "the night's extra lanes", cls.lanes_total
         with open(os.path.join(HERE, cls.MAP), encoding="utf-8") as f:
             cls.map = json.load(f)
 
@@ -49,10 +65,12 @@ class ShardMap(unittest.TestCase):
         return out
 
     def test_every_lane_is_read_here(self):
-        self.assertEqual(self.total, set().union(*self.lanes.values()),
+        self.assertEqual(self.lanes_total, set().union(*self.lanes.values()),
                          "a lane of //gates:lanes is missing from tools/ci/BUILD.bazel's _LANES")
 
-    def test_every_lane_test_in_exactly_one_job(self):
+    def test_every_suite_test_in_exactly_one_job(self):
+        # the map's platform's suite (tools/ci/platform_suites.bzl): Linux x86-64's map every lane test, the others'
+        # //gates:lanes_every_platform's, and nothing else
         seen = {}
         for key, _, targets in self.jobs():
             for t in targets:
@@ -60,9 +78,21 @@ class ShardMap(unittest.TestCase):
         missing = sorted(self.total - set(seen))
         twice = sorted(t for t, ks in seen.items() if len(ks) > 1)
         extra = sorted(set(seen) - self.total)
-        self.assertEqual([], missing, "tests in no shard: run tools/ci/repack.sh (no arguments: it packs from main's last green run)")
-        self.assertEqual([], twice, "tests in two jobs: run tools/ci/repack.sh (no arguments: it packs from main's last green run)")
-        self.assertEqual([], extra, "a shard runs a test no lane holds: run tools/ci/repack.sh (no arguments: it packs from main's last green run)")
+        fix = ("%s, against %s: run tools/ci/repack.sh (the PR map: no arguments, it packs from main's last green run)"
+               % (self.MAP, self.suite))
+        self.assertEqual([], missing, "tests in no shard of " + fix)
+        self.assertEqual([], twice, "tests in two jobs of " + fix)
+        self.assertEqual([], extra, "a job runs a test its platform's suite does not hold, in " + fix)
+
+    def test_the_maps_lanes_are_its_suites_whole(self):
+        # what gates-run.yml's lanes mode runs on the platform, a job a lane, `bazel test //gates:<lane>` (CI where
+        # Bazel judges, PR 5, 2026-12-11): the suite's lanes, each whole -- a platform runs a lane or not, never part
+        held = {lane: set(tests) for lane, tests in self.map["lanes"].items()}
+        self.assertEqual(self.total, set().union(*held.values()), self.MAP + " holds the lanes of " + self.suite +
+                         " and nothing else: run tools/ci/repack.sh")
+        for lane, tests in sorted(held.items()):
+            self.assertEqual(sorted(self.lanes.get(lane, ())), sorted(tests),
+                             "%s's lane %s, as Bazel sees it now: run tools/ci/repack.sh" % (self.MAP, lane))
 
     def test_every_shard_names_its_stage(self):
         # gate.yml's linux-early runs the early shards with the build stage, its linux the late ones after it
@@ -152,23 +182,53 @@ class Bites(unittest.TestCase):
         self.assertEqual(3, shards.build({"core": ["//a:x", "//a:y", "//a:z"]}, {}, 3)["count"])
 
 
-# each platform's map, held to every rule the PR map is
-for _path in sorted(glob.glob(os.path.join(HERE, "shards-*.json"))):
-    _name = os.path.basename(_path)
-    if _name == "shards-linux-nightly.json":
-        continue  # the night's extra lanes: NightlyMap below
-    globals()["ShardMap_" + _name[len("shards-"):-len(".json")].replace("-", "_")] = type(
-        "ShardMap_" + _name, (ShardMap,), {"MAP": _name})
+# each platform's map (tools/ci/platform_suites.bzl), held to every rule the PR map is, against its platform's suite
+for _platform in sorted(SUITES):
+    if (_platform, shards.map_of(_platform, HERE)) == (ShardMap.PLATFORM, ShardMap.MAP):
+        continue  # the PR map: ShardMap itself
+    globals()["ShardMap_" + _platform.replace("-", "_")] = type(
+        "ShardMap_" + _platform, (ShardMap,), {"MAP": shards.map_of(_platform, HERE), "PLATFORM": _platform})
+
+
+class PlatformSuites(unittest.TestCase):
+    """THE SUITE EACH CI PLATFORM RUNS (tools/ci/platform_suites.bzl; CI where Bazel judges, PR 5, 2026-12-11): one
+    table, which Bazel loads (tools/ci/BUILD.bazel) and repack.sh reads (shards.py), naming suites of //gates:lanes'
+    tests; a PR, which runs on Linux x86-64, runs every lane."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.lanes_total = lines([a for a in ARGS if not a.startswith("nightly-")][0])
+
+    def test_the_packer_reads_the_table_bazel_loads(self):
+        self.assertEqual({p: suite for p, (suite, _) in SUITES.items()},
+                         shards.platform_suites(os.path.join(HERE, "platform_suites.bzl")))
+
+    def test_a_pr_runs_every_lane(self):
+        self.assertEqual("//gates:lanes", SUITES["linux"][0])
+        self.assertEqual(self.lanes_total, lines(SUITES["linux"][1]))
+
+    def test_every_suite_holds_lane_tests_alone(self):
+        for platform, (suite, path) in sorted(SUITES.items()):
+            self.assertEqual([], sorted(lines(path) - self.lanes_total),
+                             platform + "'s " + suite + ": tests in no lane")
+
+    def test_every_map_is_a_platforms_or_the_nights(self):
+        # a map no platform reads would be held to nothing; two platforms of different suites cannot share one
+        maps = {os.path.basename(p) for p in glob.glob(os.path.join(HERE, "shards-*.json"))}
+        self.assertEqual(set(), maps - {"shards-linux-nightly.json"} - {shards.map_of(p, HERE) for p in SUITES})
+        for platform, (suite, _) in sorted(SUITES.items()):
+            self.assertEqual(suite, shards.suite_of_map(shards.map_of(platform, HERE), shards.platform_suites()))
 
 
 class NightlyMap(ShardMap):
     """The night's extra map (tools/ci/shards-linux-nightly.json: //gates:nightly_extra's lanes, the nightly redesign,
     2026-12-08, NIGHTLY-DESIGN.md §9.5), held to every rule the PR map is, against its own lanes."""
     MAP = "shards-linux-nightly.json"
+    PLATFORM = None
     PREFIX = "nightly-"
 
     def test_every_lane_is_read_here(self):
-        self.assertEqual(self.total, set().union(*self.lanes.values()),
+        self.assertEqual(self.lanes_total, set().union(*self.lanes.values()),
                          "a lane of //gates:nightly_extra is missing from tools/ci/BUILD.bazel's _NIGHTLY_LANES")
 
 

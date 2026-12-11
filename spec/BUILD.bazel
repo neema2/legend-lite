@@ -740,8 +740,9 @@ filegroup(
 )
 
 # THE MANIFEST-WORLD CENSUS (ManifestWorldCensusTest, charter step 7 / D7): a module's dependency closure loaded
-# whole, every body typed once; core_relational's walls and failing bodies are ceilings. Heavy, so in no default
-# lane: `bazel test //spec:manifest_world_census`, another module by --jvmopt=-Dmanifest.census=<module>.
+# whole, every body typed once; core_relational's walls and failing bodies are ceilings. Heavy, so manual (never under
+# //...); per push in the PR lane //gates:corpora since 2026-12-10 (CI where Bazel judges, PR 5):
+# `bazel test //spec:manifest_world_census`, another module by --jvmopt=-Dmanifest.census=<module>.
 junit_test(
     name = "manifest_world_census",
     memory_mb = 4096,

@@ -6,7 +6,9 @@ docs/records/ci-clean-sheet-2026-12-07/NIGHTLY-SIMPLE.md). gate.yml's plan job.
 
 PRs never read the night: the night and the PRs share only the cache. What joins is asked for:
 - `macos`, `windows`, `linux-arm`: the whole platform, by the label `run-platforms`, or a dispatch's `platforms`;
-- `heavy`: the nightly's extra lanes, by the label `run-heavy`;
+- `heavy`: the nightly's extra lanes (//gates:nightly_extra: the measurements and the scale tests, since CI where Bazel
+  judges' PR 5, 2026-12-10, moved the heavy correctness tests -- the server databases, PCT's other lanes, the corpora --
+  into the lanes every PR runs), by the label `run-heavy`;
 - `cloud`: the cloud databases, by the label `run-cloud`, never on a fork's PR (it gets no secrets: its jobs could only
   fail).
 - `tests`: whether the run tests anything at all (the merge flow, 2026-12-10: docs/decisions/merge-flow-2026-12-10.md,
