@@ -527,12 +527,75 @@ class AssociationIntegrationTest {
         @Test
         @DisplayName("A take before a to-one-only project moves nothing: one row a person")
         void testTakeThenToOneProjectMovesNothing() throws SQLException {
-            // no column of many values: the cut and the firm join fold as
-            // before CutBeforeFanOut, and the answer is the first two people
+            // no column of many values: the cut over the people's rows as
+            // they are, and the answer is the first two people
             var r = exec(fullModel(),
                 "test::Person.all()->sortBy(p|$p.name)->take(2)->project(~[name:x|$x.name, firm:x|$x.firm.legalName])");
             assertEquals(List.of("Alice", "Bob"), colStr(r, 0));
             assertEquals(List.of("Acme", "Acme"), colStr(r, 1));
+        }
+
+        @Test
+        @DisplayName("A distinct among the ops before a to-many project: the cut's objects, their rows")
+        void testTakeDistinctThenToManyProject() throws SQLException {
+            // the objects are distinct by their key already; on 2026-12-11 this raised an internal IsolationWall
+            var r = exec(fullModel(),
+                "test::Person.all()->sortBy(p|$p.name)->take(1)->distinct()->project(~[name:x|$x.name, city:x|$x.addresses.city])");
+            assertEquals(List.of("Alice", "Alice"), colStr(r, 0));
+            assertEquals(Set.of("NYC", "LA"), new HashSet<>(colStr(r, 1)));
+        }
+
+        @Test
+        @DisplayName("A graph fetch after a cut: the first person, all her addresses")
+        void testGraphFetchAfterACut() throws SQLException {
+            String json = execGraph(fullModel(), """
+                    test::Person.all()->sortBy(p|$p.name)->take(1)
+                        ->graphFetch(#{ test::Person { name, addresses { city } } }#)
+                        ->serialize(#{ test::Person { name, addresses { city } } }#)
+                    """);
+            assertTrue(json.contains("Alice") && json.contains("NYC") && json.contains("LA"), json);
+            assertFalse(json.contains("Bob"), json);
+        }
+
+        @Test
+        @DisplayName("first() then a to-many property: the first person's cities, both")
+        void testFirstThenToManyProperty() throws SQLException {
+            var r = exec(fullModel(), "test::Person.all()->sortBy(p|$p.name)->first().addresses.city");
+            assertEquals(Set.of("NYC", "LA"), new HashSet<>(r.rows().stream().map(x -> String.valueOf(x.get(0))).toList()));
+        }
+
+        @Test
+        @DisplayName("A cut before a to-many read on a class whose table has no primary key is refused by name")
+        void testCutOnAKeylessTableIsRefusedByName() throws SQLException {
+            sql("CREATE TABLE T_NOKEY (ID INT, NAME VARCHAR(100))", "INSERT INTO T_NOKEY VALUES (1, 'Alice'), (2, 'Bob')");
+            String model = withRuntime("""
+                    ###Pure
+                    Class test::K { id: Integer[1]; name: String[1]; }
+                    Class test::Address { id: Integer[1]; city: String[1]; }
+                    Association test::KAddress { addresses: test::Address[*]; owner: test::K[0..1]; }
+                    ###Relational
+                    Database store::DB
+                    (
+                        Table T_NOKEY (ID INTEGER, NAME VARCHAR(100))
+                        Table T_ADDRESS (ID INTEGER PRIMARY KEY, PERSON_ID INTEGER, CITY VARCHAR(100))
+                        Join KAddress(T_NOKEY.ID = T_ADDRESS.PERSON_ID)
+                    )
+                    ###Mapping
+                    Mapping test::M
+                    (
+                        test::K: Relational { ~mainTable [store::DB] T_NOKEY
+                            id: [store::DB] T_NOKEY.ID, name: [store::DB] T_NOKEY.NAME }
+                        test::Address: Relational { ~mainTable [store::DB] T_ADDRESS
+                            id: [store::DB] T_ADDRESS.ID, city: [store::DB] T_ADDRESS.CITY }
+                        test::KAddress: Relational { AssociationMapping (
+                            addresses: [store::DB]@KAddress, owner: [store::DB]@KAddress ) }
+                    )
+                    """, "store::DB", "test::M");
+            var e = assertThrows(com.legend.error.NotImplementedException.class, () -> exec(model,
+                "test::K.all()->sortBy(k|$k.name)->take(1)->project(~[name:x|$x.name, city:x|$x.addresses.city])"));
+            assertTrue(e.getMessage().contains("no primary key"), e.getMessage());
+            // with no cut, or no read of many values, nothing is refused
+            assertEquals(2, exec(model, "test::K.all()->sortBy(k|$k.name)->take(2)->project(~[name:x|$x.name])").rowCount());
         }
 
         @Test

@@ -4543,11 +4543,11 @@ class RelationalMappingIntegrationTest {
 
         @BeforeEach
         void setup() throws SQLException {
-            sql("CREATE TABLE LD_COMPANY (ID INT, NAME VARCHAR(100), COUNTRY VARCHAR(50))",
-                "CREATE TABLE LD_DEPT (ID INT, NAME VARCHAR(50), COMPANY_ID INT)",
-                "CREATE TABLE LD_EMP (ID INT, NAME VARCHAR(100), SAL INT, DEPT_ID INT)",
-                "CREATE TABLE LD_PROJECT (ID INT, NAME VARCHAR(100), BUDGET INT, DEPT_ID INT)",
-                "CREATE TABLE LD_SKILL (ID INT, EMP_ID INT, NAME VARCHAR(50), LEVEL INT)",
+            sql("CREATE TABLE LD_COMPANY (ID INT PRIMARY KEY, NAME VARCHAR(100), COUNTRY VARCHAR(50))",
+                "CREATE TABLE LD_DEPT (ID INT PRIMARY KEY, NAME VARCHAR(50), COMPANY_ID INT)",
+                "CREATE TABLE LD_EMP (ID INT PRIMARY KEY, NAME VARCHAR(100), SAL INT, DEPT_ID INT)",
+                "CREATE TABLE LD_PROJECT (ID INT PRIMARY KEY, NAME VARCHAR(100), BUDGET INT, DEPT_ID INT)",
+                "CREATE TABLE LD_SKILL (ID INT PRIMARY KEY, EMP_ID INT, NAME VARCHAR(50), LEVEL INT)",
                 "INSERT INTO LD_COMPANY VALUES (1, 'Acme Corp', 'USA'), (2, 'Beta Ltd', 'UK')",
                 "INSERT INTO LD_DEPT VALUES (1, 'Engineering', 1), (2, 'Sales', 1), (3, 'R&D', 2)",
                 "INSERT INTO LD_EMP VALUES (1, 'Alice', 120000, 1), (2, 'Bob', 90000, 2), (3, 'Charlie', 110000, 3), (4, 'Diana', 95000, 1)",
@@ -4569,11 +4569,11 @@ class RelationalMappingIntegrationTest {
                     Association model::Emp_Skill { emp: Emp[1]; skills: Skill[*]; }
 ###Relational
                     Database store::DB (
-                        Table LD_COMPANY (ID INTEGER, NAME VARCHAR(100), COUNTRY VARCHAR(50))
-                        Table LD_DEPT (ID INTEGER, NAME VARCHAR(50), COMPANY_ID INTEGER)
-                        Table LD_EMP (ID INTEGER, NAME VARCHAR(100), SAL INTEGER, DEPT_ID INTEGER)
-                        Table LD_PROJECT (ID INTEGER, NAME VARCHAR(100), BUDGET INTEGER, DEPT_ID INTEGER)
-                        Table LD_SKILL (ID INTEGER, EMP_ID INTEGER, NAME VARCHAR(50), LEVEL INTEGER)
+                        Table LD_COMPANY (ID INTEGER PRIMARY KEY, NAME VARCHAR(100), COUNTRY VARCHAR(50))
+                        Table LD_DEPT (ID INTEGER PRIMARY KEY, NAME VARCHAR(50), COMPANY_ID INTEGER)
+                        Table LD_EMP (ID INTEGER PRIMARY KEY, NAME VARCHAR(100), SAL INTEGER, DEPT_ID INTEGER)
+                        Table LD_PROJECT (ID INTEGER PRIMARY KEY, NAME VARCHAR(100), BUDGET INTEGER, DEPT_ID INTEGER)
+                        Table LD_SKILL (ID INTEGER PRIMARY KEY, EMP_ID INTEGER, NAME VARCHAR(50), LEVEL INTEGER)
                         Join Dept_Company(LD_DEPT.COMPANY_ID = LD_COMPANY.ID)
                         Join Emp_Dept(LD_EMP.DEPT_ID = LD_DEPT.ID)
                         Join Project_Dept(LD_PROJECT.DEPT_ID = LD_DEPT.ID)

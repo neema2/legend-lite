@@ -2239,75 +2239,58 @@ public final class StoreResolver {
         //     first-demand order) onto the pipeline.
         TypedSpec withJoins = keyWidenedPipe;
         for (AssociationJoins.AssocJoin aj : assocJoins) {
-            withJoins = foldAssociationJoin(cs, withJoins, aj);
+            TypedSpec joinTarget = aj.targetPipeline();
+            Type.RelationType joinTargetRow = aj.targetRow();
+            TypedLambda joinCond = aj.condition();
+            // ENGINE ON-FORM opt-in (the plain nav-join emitter): the
+            // temporal window spells in the join condition, pipe raw
+            // (memory milestoning-onclause-seam; exploding subs rebuild
+            // their own cond and keep the stamped form)
+            if (aj.corrSubPred() == null && aj.onForm() != null) {
+                joinTarget = aj.onForm().pipeline();
+                joinCond = aj.onForm().condition();
+            }
+            if (aj.corrSubPred() != null
+                    || aj.targetSubNavs().keySet().stream().anyMatch(k ->
+                            synthetics.correlatedPred(k) != null)) {
+                CorrelatedSubselects.ExplodingSub ex =
+                        corrSubs.explodingSubselect(cs, aj,
+                                Type.requireRelationSchema(withJoins.info().type()));
+                joinTarget = ex.target();
+                joinTargetRow = ex.row();
+                joinCond = ex.cond();
+            }
+            // the ON-form and exploding shapes rebuild the target after
+            // the association join widened it: the condition's routed keys
+            // are MEMBER columns the union arms project on demand (B3.1)
+            {
+                TypedSpec widened = StackBuilder.demandForCondition(joinTarget, joinCond, 1);
+                if (widened != joinTarget) {
+                    joinTarget = widened;
+                    joinTargetRow = Type.requireRelationSchema(widened.info().type());
+                }
+            }
+            Type.RelationType leftRow =
+                    Type.requireRelationSchema(withJoins.info().type());
+            List<Type.Column> cols =
+                    new ArrayList<>(leftRow.columns());
+            for (Type.Column c
+                    : joinTargetRow.columns()) {
+                cols.add(new Type.Column(
+                        aj.prefix() + c.name(), c.type(), c.multiplicity()));
+            }
+            withJoins = new TypedJoin(withJoins,
+                    joinTarget,
+                    // §4AD P1 placement bit (INNER = row-dropping)
+                    aj.rowDropping() ? AssociationJoins.innerKind() : AssociationJoins.leftKind(),
+                    java.util.Objects.requireNonNull(joinCond, "joinCond"),
+                    Optional.of(aj.prefix()),
+                    ViewFrames.frameNameOf(ctx, aj.target()),
+                    new ExprType(
+                            Type.relation(new Type.RelationType(cols)),
+                            com.legend.compiler.element.type.Multiplicity.Bounded.ONE),
+                false /* resolver-synth */);
         }
-        return foldAggregatedNavigations(cs, m, withJoins, aggMaterials,
-                aggDemands, chainMids);
-    }
-
-    /** One association join folded onto the pipeline: its LEFT (or
-     * row-dropping INNER) join, the target prefixed. */
-    private TypedSpec foldAssociationJoin(ClassSource cs, TypedSpec withJoins,
-            AssociationJoins.AssocJoin aj) {
-        TypedSpec joinTarget = aj.targetPipeline();
-        Type.RelationType joinTargetRow = aj.targetRow();
-        TypedLambda joinCond = aj.condition();
-        // ENGINE ON-FORM opt-in (the plain nav-join emitter): the
-        // temporal window spells in the join condition, pipe raw
-        // (memory milestoning-onclause-seam; exploding subs rebuild
-        // their own cond and keep the stamped form)
-        if (aj.corrSubPred() == null && aj.onForm() != null) {
-            joinTarget = aj.onForm().pipeline();
-            joinCond = aj.onForm().condition();
-        }
-        if (aj.corrSubPred() != null
-                || aj.targetSubNavs().keySet().stream().anyMatch(k ->
-                        synthetics.correlatedPred(k) != null)) {
-            CorrelatedSubselects.ExplodingSub ex =
-                    corrSubs.explodingSubselect(cs, aj,
-                            Type.requireRelationSchema(withJoins.info().type()));
-            joinTarget = ex.target();
-            joinTargetRow = ex.row();
-            joinCond = ex.cond();
-        }
-        // the ON-form and exploding shapes rebuild the target after
-        // the association join widened it: the condition's routed keys
-        // are MEMBER columns the union arms project on demand (B3.1)
-        TypedSpec widened = StackBuilder.demandForCondition(joinTarget, joinCond, 1);
-        if (widened != joinTarget) {
-            joinTarget = widened;
-            joinTargetRow = Type.requireRelationSchema(widened.info().type());
-        }
-        Type.RelationType leftRow =
-                Type.requireRelationSchema(withJoins.info().type());
-        List<Type.Column> cols =
-                new ArrayList<>(leftRow.columns());
-        for (Type.Column c
-                : joinTargetRow.columns()) {
-            cols.add(new Type.Column(
-                    aj.prefix() + c.name(), c.type(), c.multiplicity()));
-        }
-        return new TypedJoin(withJoins,
-                joinTarget,
-                // §4AD P1 placement bit (INNER = row-dropping)
-                aj.rowDropping() ? AssociationJoins.innerKind() : AssociationJoins.leftKind(),
-                java.util.Objects.requireNonNull(joinCond, "joinCond"),
-                Optional.of(aj.prefix()),
-                ViewFrames.frameNameOf(ctx, aj.target()),
-                new ExprType(
-                        Type.relation(new Type.RelationType(cols)),
-                        com.legend.compiler.element.type.Multiplicity.Bounded.ONE),
-            false /* resolver-synth */);
-    }
-
-    /** PHASE 2c — the aggregated navigations' grouped subselects folded
-     * onto the joined pipeline (the rest of {@link #foldAssociationJoins}). */
-    private JoinedPipe foldAggregatedNavigations(ClassSource cs,
-            Pipelines.Materialized m, TypedSpec joinedPipe,
-            Map<String, AssociationJoins.AssocJoin> aggMaterials,
-            Map<String, List<AggDemand>> aggDemands,
-            Map<String, AssociationJoins.AssocJoin> chainMids) {
-        TypedSpec withJoins = joinedPipe;
         // 2c. AGGREGATED navigations (the engine's subAggregation shape):
         // per to-many head, ONE grouped subselect — the target pipeline
         // grouped by the association's target-side equi-key columns (names
@@ -3211,10 +3194,6 @@ public final class StoreResolver {
         collectOpDemand(ops, cs0, filterPaths, projectionPaths, aggDemands);
         CorrelatedSubselects.aggScanFilters(ops, cs0, aggDemands,
                 this::isToManyAssocHead, this::isAssocOrNavHead);
-        // the paths the OPS read, before the terminal's join them: a
-        // positional cut's other navigations join above it (CutBeforeFanOut)
-        Set<List<String>> opPaths = new LinkedHashSet<>(filterPaths);
-        opPaths.addAll(projectionPaths);
         if (tree == null && implicitSerialize) {
             tree = new GraphEmission(ctx, sources, assocMaterial, temporal, this::dispatch, () -> freshVarCounter++).synthesizeScalarTree(cs0);
         }
@@ -3309,13 +3288,6 @@ public final class StoreResolver {
                 navPlan.compositeConds().keySet());
         List<AssociationJoins.AssocJoin> assocJoins = assocPlan.assocJoins();
         Map<String, AssociationJoins.AssocJoin> joinsByChain = assocPlan.joinsByChain();
-        // a positional cut counts OBJECTS: the projection's to-many joins
-        // no op reads fold above the ops (CutBeforeFanOut, 2026-10-27)
-        List<AssociationJoins.AssocJoin> aboveCut = tree != null
-                || !chainSpecs.isEmpty() ? List.of()
-                : CutBeforeFanOut.joinsAbove(ctx, cs, ops, top, opPaths,
-                        joinsByChain, assocJoins);
-        List<AssociationJoins.AssocJoin> belowCut = CutBeforeFanOut.below(assocJoins, aboveCut);
 
         // subType(@Sub) casts dispatch through the SUBTYPE's binding
         // table (same-source inheritance) — registered after
@@ -3349,14 +3321,10 @@ public final class StoreResolver {
                 assocs, existsSubs, this::nestedScope);
 
         JoinedPipe joined = foldAssociationJoins(cs, m, keyWidenedPipe,
-                belowCut, aggMaterials, aggDemands, chainMids);
+                assocJoins, aggMaterials, aggDemands, chainMids);
         m = joined.m();
         // form-2 outer-nav dates: windows over the JOINED frame (Leg 2)
         m = temporal.applyOuterNavDateFilters(cs, m, joinsByChain);
-        // the rows the ops cut: every join but those above the cut, which
-        // the whole row (the substitutions' schema) carries after them
-        final TypedSpec cutRows = m.pipeline();
-        m = foldAboveCut(cs, m, aboveCut);
         List<AssociationJoins.AssocJoin> aggAssocJoins = joined.aggAssocJoins();
         Map<TypedSpec, Substitution.AggRead> aggReads = joined.aggReads();
 
@@ -3375,38 +3343,8 @@ public final class StoreResolver {
         String fresh = CorrelatedSubselects.freshRowVar(cs, ops, top,
                 assocJoins, aggAssocJoins, existsSubs,
                 () -> freshVarCounter++);
-        TypedSpec pipeline = cutRows;
-        final Context closedCtx = context;   // a self-contained from() in a predicate resolves first (72b)
-        for (int i = ops.size() - 1; i >= 0; i--) {
-            pipeline = switch (ops.get(i)) {
-                case TypedFilter f -> f.rebuilt(pipeline, placedFilter(cs,
-                        substitution(cs, m, assocs, assocEnds, existsSubs, aggReads, inQueryReads, true, fresh, f.predicate(), context)
-                                .rewriteLambda((TypedLambda) SubQueryLift.resolveClosed(
-                                        f.predicate(), new java.util.LinkedHashSet<>(),
-                                        r -> resolveNested(r, closedCtx)))),
-                        pipeline.info());
-                // a positional op (first/take/drop/slice) over an ORDERED
-                // metamodel collection follows the store's declaration
-                // ordinal, never the scan order (H2 scans a keyed table in
-                // key order; corpus testEnumTheSame: enumerationMappings
-                // ->first() is Foo by declaration, Active by key)
-                case TypedLimit l -> new TypedLimit(FlattenOps.byDeclarationOrder(pipeline), l.count(), pipeline.info());
-                case TypedDrop d -> new TypedDrop(FlattenOps.byDeclarationOrder(pipeline), d.count(), pipeline.info());
-                case TypedSlice sl -> new TypedSlice(FlattenOps.byDeclarationOrder(pipeline), sl.start(), sl.stop(),
-                        pipeline.info(), sl.function());
-                case TypedSortBy sb -> new TypedSortBy(pipeline,
-                        substitution(cs, m, assocs, assocEnds, existsSubs, aggReads, inQueryReads, false, fresh, sb.key(), context).rewriteLambda(sb.key()),
-                        sb.ascending(), sb.keyAlias(), pipeline.info());
-                case TypedDistinct d -> instanceDistinct(cs, m, pipeline);
-                default -> throw new IllegalStateException("resolver bug: uncollected op");
-            };
-        }
-        if (!aboveCut.isEmpty()) {   // the projection's joins over the cut rows, in the order asked
-            TypedSortBy order = CutBeforeFanOut.outermostSort(ops);
-            pipeline = CutBeforeFanOut.overTheCut(m.pipeline(), aboveCut.size(), cutRows, pipeline, order,
-                    order == null ? null : substitution(cs, m, assocs, assocEnds, existsSubs, aggReads, inQueryReads,
-                            false, fresh, order.key(), context).rewriteLambda(order.key()));
-        }
+        TypedSpec pipeline = foldOps(cs, m, assocs, assocEnds, existsSubs, aggReads, inQueryReads, fresh, context, ops,
+                tree != null, paths);
 
         if (tree != null) {   // 4a. GRAPH terminal (H4a snapshot envelope)
             // the node's class is the extent's, its multiplicity the serialized chain's own (serializedChain)
@@ -3428,19 +3366,13 @@ public final class StoreResolver {
                         .rewriteLambda(fn);
         // An agg map may be the BARE instance var (x|$x : y|$y->count()) —
         // COUNT(*)-style; it becomes the identity over the row.
-        Function<TypedLambda, TypedLambda> identity = fn ->
-                substitution(cs, fm, assocs, assocEnds, existsSubs, aggReads, inQueryReads, false, fv, fn)
-                        .identityLambda(fn);
-        return relationTerminal(top, base, sub, identity);
-    }
-
-    /** 4. The relation-shaping terminal over {@code base}: a project's columns and a groupBy's keys and aggregates,
-     *  each lambda substituted by {@code sub} -- an aggregate's BARE instance var by {@code identity}. */
-    private static TypedSpec relationTerminal(TypedSpec top, TypedSpec base,
-            Function<TypedLambda, TypedLambda> sub, Function<TypedLambda, TypedLambda> identity) {
         Function<TypedAggCol, TypedAggCol> subAgg = a ->
                 new TypedAggCol(a.name(),
-                        isBareUserVar(a.map()) ? identity.apply(a.map()) : sub.apply(a.map()),
+                        isBareUserVar(a.map())
+                                ? substitution(cs, fm, assocs, assocEnds, existsSubs,
+                                        aggReads, inQueryReads, false, fv,
+                                        a.map()).identityLambda(a.map())
+                                : sub.apply(a.map()),
                         a.reduce(),
                         a.order().stream().map(o -> new TypedAggCol.AggOrder(
                                 sub.apply(o.key()), o.ascending(), o.nullOrder())).toList());
@@ -3462,18 +3394,55 @@ public final class StoreResolver {
         };
     }
 
-    /** The joins above a positional cut (CutBeforeFanOut) folded onto the cut rows: the whole row the
-     *  substitutions read, the ops still applied to the rows below. */
-    private Pipelines.Materialized foldAboveCut(ClassSource cs, Pipelines.Materialized m,
-            List<AssociationJoins.AssocJoin> aboveCut) {
-        if (aboveCut.isEmpty()) {
-            return m;
+    /** 3. The ops folded back on, bottom-up, each lambda substituted over the joined row; a positional cut counts the
+     *  class's OBJECTS when a path the chain reads crosses a property of many values (ObjectCut). */
+    private TypedSpec foldOps(ClassSource cs, Pipelines.Materialized m, Map<String, Substitution.AssocSub> assocs,
+            Set<String> assocEnds, Map<String, Substitution.ExistsSub> existsSubs,
+            Map<TypedSpec, Substitution.AggRead> aggReads, Map<TypedSpec, Substitution.InQueryRead> inQueryReads,
+            String fresh, Context context, List<TypedSpec> ops, boolean graph, Set<List<String>> paths) {
+        final Context closedCtx = context;   // a self-contained from() in a predicate resolves first (72b)
+        final Pipelines.Materialized om = m;
+        final Context octx = context;
+        final String ofresh = fresh;
+        java.util.function.Function<TypedSortBy, TypedLambda> sortKey = sb ->
+                substitution(cs, om, assocs, assocEnds, existsSubs, aggReads, inQueryReads, false, ofresh, sb.key(), octx)
+                        .rewriteLambda(sb.key());
+        java.util.function.BiFunction<TypedSpec, TypedSpec, TypedSpec> foldOne = (op, pipeline) ->
+            switch (op) {
+                case TypedFilter f -> f.rebuilt(pipeline, placedFilter(cs,
+                        substitution(cs, om, assocs, assocEnds, existsSubs, aggReads, inQueryReads, true, ofresh, f.predicate(), octx)
+                                .rewriteLambda((TypedLambda) SubQueryLift.resolveClosed(
+                                        f.predicate(), new java.util.LinkedHashSet<>(),
+                                        r -> resolveNested(r, closedCtx)))),
+                        pipeline.info());
+                // a positional op (first/take/drop/slice) over an ORDERED
+                // metamodel collection follows the store's declaration
+                // ordinal, never the scan order (H2 scans a keyed table in
+                // key order; corpus testEnumTheSame: enumerationMappings
+                // ->first() is Foo by declaration, Active by key)
+                case TypedLimit l -> new TypedLimit(FlattenOps.byDeclarationOrder(pipeline), l.count(), pipeline.info());
+                case TypedDrop d -> new TypedDrop(FlattenOps.byDeclarationOrder(pipeline), d.count(), pipeline.info());
+                case TypedSlice sl -> new TypedSlice(FlattenOps.byDeclarationOrder(pipeline), sl.start(), sl.stop(),
+                        pipeline.info(), sl.function());
+                case TypedSortBy sb -> new TypedSortBy(pipeline,
+                        substitution(cs, om, assocs, assocEnds, existsSubs, aggReads, inQueryReads, false, ofresh, sb.key(), octx).rewriteLambda(sb.key()),
+                        sb.ascending(), sb.keyAlias(), pipeline.info());
+                case TypedDistinct d -> instanceDistinct(cs, om, pipeline);
+                default -> throw new IllegalStateException("resolver bug: uncollected op");
+            };
+        // a positional cut counts OBJECTS (ObjectCut; docs/designs/2026-12-11-positional-cut-counts-objects.md)
+        int cutAt = ObjectCut.outermostCut(ops);
+        TypedSpec pipeline;
+        if (!graph && cutAt >= 0 && ObjectCut.fansOut(ctx, cs, paths)) {
+            pipeline = ObjectCut.fold(callees, cs, m.pipeline(), ops, cutAt, foldOne, sortKey,
+                    ObjectCut.key(ctx, cs, m.pipeline()));
+        } else {
+            pipeline = m.pipeline();
+            for (int i = ops.size() - 1; i >= 0; i--) {
+                pipeline = foldOne.apply(ops.get(i), pipeline);
+            }
         }
-        TypedSpec whole = m.pipeline();
-        for (AssociationJoins.AssocJoin aj : aboveCut) {
-            whole = foldAssociationJoin(cs, whole, aj);
-        }
-        return new Pipelines.Materialized(whole, m.slotPrefixes(), m.stripped());
+        return pipeline;
     }
 
     /** The object-space lambdas a relation-shaping terminal carries. */

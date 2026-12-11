@@ -174,9 +174,14 @@ final class Sorts {
                 (v, name) -> lw.resolveOrThrow(fin1, name)))
                 instanceof Resolution.Resolved r) {
             // TDS/collection sortBy = the engine-drop-in surface: NO null
-            // placement (backend default), per the corpus expected values
-            return base.withOrderBy(List.of(
+            // placement (backend default), per the corpus expected values;
+            // a sorted source's named keys after it (Pure's sort is stable:
+            // a sort over a sorted relation keeps its order among ties --
+            // ObjectCut's key behind the cut's sort, 2026-12-11)
+            List<SqlSelect.SortKey> keys = new ArrayList<>(List.of(
                     new SqlSelect.SortKey(r.expr(), sb.ascending(), null, null)));
+            keys.addAll(carried(src, base, keys));
+            return base.withOrderBy(keys);
         }
         SqlSelect iso = lw.isolate(base);
         SqlExpr key = lw.scalar(LambdaBinding.last(sb.key()),

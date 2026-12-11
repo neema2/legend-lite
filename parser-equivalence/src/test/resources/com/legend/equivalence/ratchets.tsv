@@ -201,11 +201,13 @@ own_corpus.matched:src/test/java/com/legend/ide/ModelOrchestratorTest.java	4
 
 own_corpus.matched:src/test/java/com/legend/integration/AbstractDatabaseTest.java	25
 
-own_corpus.matched:src/test/java/com/legend/integration/AssociationIntegrationTest.java	92
+own_corpus.matched:src/test/java/com/legend/integration/AssociationIntegrationTest.java	97
 
 own_corpus.matched:src/test/java/com/legend/integration/ComputedProjectIntegrationTest.java	14
 
 own_corpus.matched:src/test/java/com/legend/integration/CsvJsonColumnTest.java	2
+
+own_corpus.matched:src/test/java/com/legend/integration/CutCountsObjectsTest.java	22
 
 own_corpus.matched:src/test/java/com/legend/integration/CypherIslandIntegrationTest.java	2
 

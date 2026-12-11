@@ -677,12 +677,11 @@ legend-engine writes no check for these, so the database answers. Lite raises Pu
   `Person.all()->sortBy(p|$p.name)->take(1)->project(~[name:x|$x.name, city:x|$x.addresses.city])`.
 - **legend-engine** raises ("Cannot cast a collection of size 0 to multiplicity [1]"), for `take` and `slice`, with
   `~[...]` and the legacy `project` (measured through the engine runner by PR #214's audit).
-- **lite answers Pure's meaning:** the cut counts people, and each person's addresses fan out after it: the first
-  person's two addresses, two rows. Before PR #214 lite counted the joined rows (one row).
-- **Still counting joined rows** (lite's gap, not a difference by design): a to-many mapped inside the class mapping, a
-  to-many reached through a to-one hop a filter or sort reads, a `groupBy` terminal, a filter on the projected to-many
-  path, and a navigation with a milestoning date (`$x.homes(%2020-01-01).city`); a `distinct` among the ops fails with
-  an internal error (`resolver/CutBeforeFanOut.java`'s class comment).
+- **lite answers Pure's meaning, in every shape:** the cut counts people, and the query then answers what it answers
+  without the cut, for those people alone, each person's rows together: the first person's two addresses, two rows.
+  Before PR #214 lite counted the joined rows (one row).
+- **A class whose mapping's source declares no primary key** is refused by name for such a query: lite counts objects
+  by their key.
 - **What to do:** nothing, where you want Pure's answer; a query written this way does not run on legend-engine.
 
 ## Gaps lite has today (not differences by design)
