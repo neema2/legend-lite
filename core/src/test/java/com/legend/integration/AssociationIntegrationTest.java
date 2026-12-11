@@ -496,6 +496,231 @@ class AssociationIntegrationTest {
         }
     }
 
+    // ==================== SPIKE: a positional cut counts objects (not for merge) ====================
+
+    @Nested
+    @DisplayName("SPIKE: a positional cut counts objects, in every shape")
+    class SpikeCutCountsObjects {
+
+        @BeforeEach
+        void setup() throws SQLException { setupTables(); }
+
+        private void assertNamesAndCities(Lean.Result r, List<String> names, Set<String> cities, int cityCol) {
+            assertEquals(names, colStr(r, 0));
+            assertEquals(cities, new HashSet<>(colStr(r, cityCol)));
+        }
+
+        /** Each object's rows sit together (Pure keeps an object's projected rows adjacent). */
+        private void assertEachNameContiguous(Lean.Result r) {
+            List<String> names = colStr(r, 0);
+            Set<String> closed = new HashSet<>();
+            for (int i = 0; i < names.size(); i++) {
+                String n = names.get(i);
+                assertFalse(closed.contains(n), "rows of " + n + " are split: " + names);
+                if (i + 1 < names.size() && !java.util.Objects.equals(names.get(i + 1), n)) {
+                    closed.add(n);
+                }
+            }
+        }
+
+        @Test void s01_takeThenToMany() throws SQLException {
+            assertNamesAndCities(exec(fullModel(), "test::Person.all()->sortBy(p|$p.name)->take(1)->project(~[name:x|$x.name, city:x|$x.addresses.city])"),
+                    List.of("Alice", "Alice"), Set.of("NYC", "LA"), 1);
+        }
+
+        @Test void s02_sortDescendingTake() throws SQLException {
+            var r = exec(fullModel(), "test::Person.all()->sort(p|$p.name, {a, b|$b->compare($a)})->take(4)->project(~[name:x|$x.name, city:x|$x.addresses.city])");
+            assertEquals(5, r.rowCount());
+            assertEachNameContiguous(r);
+        }
+
+        @Test void s03_toOneThenToMany() throws SQLException {
+            assertNamesAndCities(exec(fullModel(), "test::Person.all()->sortBy(p|$p.name)->take(1)->project(~[name:x|$x.name, d:x|$x.dept.org.departments.name])"),
+                    List.of("Alice", "Alice"), Set.of("Engineering", "Sales"), 1);
+        }
+
+        @Test void s04_slice() throws SQLException {
+            var r = exec(fullModel(), "test::Person.all()->sortBy(p|$p.name)->slice(0, 2)->project(~[name:x|$x.name, city:x|$x.addresses.city])");
+            assertEquals(List.of("Alice", "Alice", "Bob"), colStr(r, 0));
+        }
+
+        @Test void s05_dropLeavesTheLastTwo() throws SQLException {
+            var r = exec(fullModel(), "test::Person.all()->sortBy(p|$p.name)->drop(2)->project(~[name:x|$x.name, city:x|$x.addresses.city])");
+            assertEquals(List.of("Charlie", "Diana"), colStr(r, 0));
+        }
+
+        @Test void s06_sortKeyThroughToOne() throws SQLException {
+            var r = exec(fullModel(), "test::Person.all()->filter(p|$p.id < 4)->sortBy(p|$p.firm.legalName->toOne())->take(2)->project(~[name:x|$x.name, city:x|$x.addresses.city])");
+            assertEquals(3, r.rowCount());
+            assertEquals(Set.of("Alice", "Bob"), new HashSet<>(colStr(r, 0)));
+        }
+
+        @Test void s07_filterThroughToOneAlsoProjected() throws SQLException {
+            assertNamesAndCities(exec(fullModel(), "test::Person.all()->filter(p|$p.firm.legalName == 'Acme')->sortBy(p|$p.name)->take(1)->project(~[name:x|$x.name, city:x|$x.addresses.city, firm:x|$x.firm.legalName])"),
+                    List.of("Alice", "Alice"), Set.of("NYC", "LA"), 1);
+        }
+
+        // ---- the shapes CutBeforeFanOut leaves open ----
+
+        @Test void o1_toManyMappedInTheClassMapping() throws SQLException {
+            String model = withRuntime("""
+                    ###Pure
+                    Class test::Person { id: Integer[1]; name: String[1]; addresses: test::Address[*]; }
+                    Class test::Address { id: Integer[1]; city: String[1]; }
+                    ###Relational
+                    Database store::DB
+                    (
+                        Table T_PERSON (ID INTEGER PRIMARY KEY, NAME VARCHAR(100), FIRM_ID INTEGER, DEPT_ID INTEGER)
+                        Table T_ADDRESS (ID INTEGER PRIMARY KEY, PERSON_ID INTEGER, CITY VARCHAR(100))
+                        Join PersonAddress(T_PERSON.ID = T_ADDRESS.PERSON_ID)
+                    )
+                    ###Mapping
+                    Mapping test::M
+                    (
+                        test::Person: Relational
+                        {
+                            ~mainTable [store::DB] T_PERSON
+                            id: [store::DB] T_PERSON.ID,
+                            name: [store::DB] T_PERSON.NAME,
+                            addresses: [store::DB]@PersonAddress
+                        }
+                        test::Address: Relational
+                        {
+                            ~mainTable [store::DB] T_ADDRESS
+                            id: [store::DB] T_ADDRESS.ID,
+                            city: [store::DB] T_ADDRESS.CITY
+                        }
+                    )
+                    """, "store::DB", "test::M");
+            assertNamesAndCities(exec(model, "test::Person.all()->sortBy(p|$p.name)->take(1)->project(~[name:x|$x.name, city:x|$x.addresses.city])"),
+                    List.of("Alice", "Alice"), Set.of("NYC", "LA"), 1);
+        }
+
+        @Test void o2_toOneHopReadByAnOpThenToMany() throws SQLException {
+            assertNamesAndCities(exec(fullModel(), "test::Person.all()->filter(p|$p.dept.name == 'Engineering')->sortBy(p|$p.name)->take(1)->project(~[name:x|$x.name, d:x|$x.dept.org.departments.name])"),
+                    List.of("Alice", "Alice"), Set.of("Engineering", "Sales"), 1);
+        }
+
+        @Test void o3_groupByTerminal() throws SQLException {
+            var r = exec(fullModel(), "test::Person.all()->sortBy(p|$p.name)->take(2)->groupBy([x|$x.name], [agg(x|$x.addresses.city, y|$y->count())], ['name', 'n'])");
+            Map<String, String> byName = new HashMap<>();
+            for (var row : r.rows()) byName.put(String.valueOf(row.get(0)), String.valueOf(row.get(1)));
+            assertEquals(Map.of("Alice", "2", "Bob", "1"), byName);
+        }
+
+        @Test void o4_filterOnTheProjectedToManyPath() throws SQLException {
+            // lite's filter meaning kept (legend-engine's: the filter keeps the matching address rows, so without a cut
+            // the answer is Alice, NYC); the cut counts that person once, and the answer is that one's rows
+            var noCut = exec(fullModel(), "test::Person.all()->filter(p|$p.addresses.city == 'NYC')->sortBy(p|$p.name)->project(~[name:x|$x.name, city:x|$x.addresses.city])");
+            assertNamesAndCities(noCut, List.of("Alice"), Set.of("NYC"), 1);
+            assertNamesAndCities(exec(fullModel(), "test::Person.all()->filter(p|$p.addresses.city == 'NYC')->sortBy(p|$p.name)->take(1)->project(~[name:x|$x.name, city:x|$x.addresses.city])"),
+                    List.of("Alice"), Set.of("NYC"), 1);
+        }
+
+        @Test void o5_milestonedNavigation() throws SQLException {
+            sql("CREATE TABLE T_HOME (ID INT PRIMARY KEY, PERSON_ID INT, CITY VARCHAR(100), FROM_Z DATE, THRU_Z DATE)",
+                "INSERT INTO T_HOME VALUES (1, 1, 'NYC', '2019-01-01', '2099-12-31'), (2, 1, 'LA', '2019-01-01', '2099-12-31'),"
+                    + " (3, 2, 'Chicago', '2019-01-01', '2099-12-31'), (4, 1, 'Boston', '2000-01-01', '2010-01-01')");
+            String model = withRuntime("""
+                    ###Pure
+                    Class test::Person { id: Integer[1]; name: String[1]; }
+                    Class <<temporal.businesstemporal>> test::Home { city: String[1]; }
+                    Association test::PersonHome { homes: test::Home[*]; owner: test::Person[0..1]; }
+                    ###Relational
+                    Database store::DB
+                    (
+                        Table T_PERSON (ID INTEGER PRIMARY KEY, NAME VARCHAR(100), FIRM_ID INTEGER, DEPT_ID INTEGER)
+                        Table T_HOME (
+                            milestoning( business(BUS_FROM=FROM_Z, BUS_THRU=THRU_Z) )
+                            ID INTEGER PRIMARY KEY, PERSON_ID INTEGER, CITY VARCHAR(100), FROM_Z DATE, THRU_Z DATE
+                        )
+                        Join PersonHome(T_PERSON.ID = T_HOME.PERSON_ID)
+                    )
+                    ###Mapping
+                    Mapping test::M
+                    (
+                        test::Person: Relational
+                        {
+                            ~mainTable [store::DB] T_PERSON
+                            id: [store::DB] T_PERSON.ID,
+                            name: [store::DB] T_PERSON.NAME
+                        }
+                        test::Home: Relational
+                        {
+                            ~mainTable [store::DB] T_HOME
+                            city: [store::DB] T_HOME.CITY
+                        }
+                        test::PersonHome: Relational { AssociationMapping (
+                            homes: [store::DB]@PersonHome,
+                            owner: [store::DB]@PersonHome
+                        ) }
+                    )
+                    """, "store::DB", "test::M");
+            assertNamesAndCities(exec(model, "test::Person.all()->sortBy(p|$p.name)->take(1)->project(~[name:x|$x.name, city:x|$x.homes(%2020-01-01).city])"),
+                    List.of("Alice", "Alice"), Set.of("NYC", "LA"), 1);
+        }
+
+        @Test void o6_distinctAmongTheOps() throws SQLException {
+            assertNamesAndCities(exec(fullModel(), "test::Person.all()->sortBy(p|$p.name)->take(1)->distinct()->project(~[name:x|$x.name, city:x|$x.addresses.city])"),
+                    List.of("Alice", "Alice"), Set.of("NYC", "LA"), 1);
+        }
+
+        @Test void o7_unsortedTakeKeepsEachObjectsRowsTogether() throws SQLException {
+            var r = exec(fullModel(), "test::Person.all()->take(4)->project(~[name:x|$x.name, city:x|$x.addresses.city])");
+            assertEquals(5, r.rowCount());
+            assertEachNameContiguous(r);
+        }
+
+        @Test void zz_printSql() throws Exception {
+            String[] qs = {
+                "test::Person.all()->sortBy(p|$p.name)->take(1)->project(~[name:x|$x.name, city:x|$x.addresses.city])",
+                "test::Person.all()->filter(p|$p.dept.name == 'Engineering')->sortBy(p|$p.name)->take(1)->project(~[name:x|$x.name, d:x|$x.dept.org.departments.name])",
+                "test::Person.all()->sortBy(p|$p.name)->take(2)->project(~[name:x|$x.name, firm:x|$x.firm.legalName])",
+            };
+            var ctx = com.legend.Compiler.compileModel(fullModel());
+            StringBuilder sb = new StringBuilder();
+            for (String q : qs) {
+                String sql = com.legend.Compiler.query(ctx, q).plan("test::RT").sql();
+                sb.append("QUERY ").append(q).append("\nLEN ").append(sql.length()).append("\n").append(sql).append("\n\n");
+            }
+            java.nio.file.Files.writeString(java.nio.file.Path.of(System.getenv("TEST_UNDECLARED_OUTPUTS_DIR"), "spike-sql.txt"), sb.toString());
+        }
+
+        @Test void g1_graphFetchAfterACut() throws SQLException {
+            // the first person by name, with every one of her addresses
+            String json = execGraph(fullModel(), """
+                    test::Person.all()->sortBy(p|$p.name)->take(1)
+                        ->graphFetch(#{ test::Person { name, addresses { city } } }#)
+                        ->serialize(#{ test::Person { name, addresses { city } } }#)
+                    """);
+            assertTrue(json.contains("Alice") && json.contains("NYC") && json.contains("LA"), json);
+            assertFalse(json.contains("Bob"), json);
+        }
+
+        @Test void f1_firstThenAToManyProperty() throws SQLException {
+            // first() of the people by name is Alice; her cities are both of hers
+            var r = exec(fullModel(), "test::Person.all()->sortBy(p|$p.name)->first().addresses.city");
+            assertEquals(Set.of("NYC", "LA"), new HashSet<>(r.rows().stream().map(x -> String.valueOf(x.get(0))).toList()));
+        }
+
+        // ---- controls: answers that must not move ----
+
+        @Test void c1_takeBeforeAToOneOnlyProject() throws SQLException {
+            var r = exec(fullModel(), "test::Person.all()->sortBy(p|$p.name)->take(2)->project(~[name:x|$x.name, firm:x|$x.firm.legalName])");
+            assertEquals(List.of("Alice", "Bob"), colStr(r, 0));
+        }
+
+        @Test void c2_aFilterOverAToManyWithNoCutKeepsItsRows() throws SQLException {
+            var r = exec(fullModel(), "test::Person.all()->filter({p|$p.addresses.city == 'NYC' || $p.addresses.city == 'LA'})->project(~[name:p|$p.name])");
+            assertEquals(2, Collections.frequency(colStr(r, 0), "Alice"));
+        }
+
+        @Test void c3_aToManyProjectWithNoCut() throws SQLException {
+            var r = exec(fullModel(), "test::Person.all()->project(~[name:x|$x.name, city:x|$x.addresses.city])");
+            assertEquals(5, r.rowCount());
+        }
+    }
+
     // ==================== 1c. Multi-Hop Navigation ====================
 
     @Nested

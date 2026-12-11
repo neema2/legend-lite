@@ -3343,12 +3343,17 @@ public final class StoreResolver {
         String fresh = CorrelatedSubselects.freshRowVar(cs, ops, top,
                 assocJoins, aggAssocJoins, existsSubs,
                 () -> freshVarCounter++);
-        TypedSpec pipeline = m.pipeline();
         final Context closedCtx = context;   // a self-contained from() in a predicate resolves first (72b)
-        for (int i = ops.size() - 1; i >= 0; i--) {
-            pipeline = switch (ops.get(i)) {
+        final Pipelines.Materialized om = m;
+        final Context octx = context;
+        final String ofresh = fresh;
+        java.util.function.Function<TypedSortBy, TypedLambda> sortKey = sb ->
+                substitution(cs, om, assocs, assocEnds, existsSubs, aggReads, inQueryReads, false, ofresh, sb.key(), octx)
+                        .rewriteLambda(sb.key());
+        java.util.function.BiFunction<TypedSpec, TypedSpec, TypedSpec> foldOne = (op, pipeline) ->
+            switch (op) {
                 case TypedFilter f -> f.rebuilt(pipeline, placedFilter(cs,
-                        substitution(cs, m, assocs, assocEnds, existsSubs, aggReads, inQueryReads, true, fresh, f.predicate(), context)
+                        substitution(cs, om, assocs, assocEnds, existsSubs, aggReads, inQueryReads, true, ofresh, f.predicate(), octx)
                                 .rewriteLambda((TypedLambda) SubQueryLift.resolveClosed(
                                         f.predicate(), new java.util.LinkedHashSet<>(),
                                         r -> resolveNested(r, closedCtx)))),
@@ -3363,11 +3368,22 @@ public final class StoreResolver {
                 case TypedSlice sl -> new TypedSlice(FlattenOps.byDeclarationOrder(pipeline), sl.start(), sl.stop(),
                         pipeline.info(), sl.function());
                 case TypedSortBy sb -> new TypedSortBy(pipeline,
-                        substitution(cs, m, assocs, assocEnds, existsSubs, aggReads, inQueryReads, false, fresh, sb.key(), context).rewriteLambda(sb.key()),
+                        substitution(cs, om, assocs, assocEnds, existsSubs, aggReads, inQueryReads, false, ofresh, sb.key(), octx).rewriteLambda(sb.key()),
                         sb.ascending(), sb.keyAlias(), pipeline.info());
-                case TypedDistinct d -> instanceDistinct(cs, m, pipeline);
+                case TypedDistinct d -> instanceDistinct(cs, om, pipeline);
                 default -> throw new IllegalStateException("resolver bug: uncollected op");
             };
+        // a positional cut counts OBJECTS (SPIKE: ObjectCut)
+        int cutAt = ObjectCut.outermostCut(ops);
+        TypedSpec pipeline;
+        if (tree == null && cutAt >= 0 && ObjectCut.fansOut(ctx, cs, paths)) {
+            pipeline = ObjectCut.fold(callees, cs, m.pipeline(), ops, cutAt, foldOne, sortKey, fresh,
+                    ObjectCut.key(ctx, cs, m.pipeline()));
+        } else {
+            pipeline = m.pipeline();
+            for (int i = ops.size() - 1; i >= 0; i--) {
+                pipeline = foldOne.apply(ops.get(i), pipeline);
+            }
         }
 
         if (tree != null) {   // 4a. GRAPH terminal (H4a snapshot envelope)
