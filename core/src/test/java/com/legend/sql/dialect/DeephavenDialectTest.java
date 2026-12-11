@@ -99,6 +99,80 @@ class DeephavenDialectTest {
         assertEquals("2024-06-03T09:30:00Z", Deephaven.isoInstant("2024-06-03 09:30"));
     }
 
+    /** A date beside a date-time is its midnight, as SQL compares them (the stress corpus's ITR_Days: a StrictDate's
+     *  processing milestone over TIMESTAMP columns): the server's formula refused a LocalDate against an Instant (a
+     *  ClassCastException, 42.7, 2026-12-11). The literal is the instant it names at midnight UTC. */
+    @Test
+    void aDateBesideADateTimeIsItsMidnight() {
+        String model = """
+                ###Pure
+                Class <<temporal.processingtemporal>> risk::Limit
+                {
+                  bookId: String[1];
+                }
+                ###Relational
+                Database risk::Limits
+                (
+                  Table limits
+                  (
+                    milestoning
+                    (
+                      processing(PROCESSING_IN = IN_Z, PROCESSING_OUT = OUT_Z, INFINITY_DATE = %9999-12-31T00:00:00.0000)
+                    )
+                    BOOK_ID VARCHAR(20) PRIMARY KEY,
+                    IN_Z TIMESTAMP PRIMARY KEY,
+                    OUT_Z TIMESTAMP
+                  )
+                )
+                ###Mapping
+                Mapping risk::LimitMap
+                (
+                  risk::Limit: Relational
+                  {
+                    ~primaryKey ( [risk::Limits]limits.BOOK_ID, [risk::Limits]limits.IN_Z )
+                    ~mainTable [risk::Limits]limits
+                    bookId: [risk::Limits]limits.BOOK_ID
+                  }
+                )
+                ###Connection
+                RelationalDatabaseConnection risk::LimitConn
+                {
+                  store: risk::Limits;
+                  type: DuckDB;
+                  specification: DuckDB { };
+                  auth: Test;
+                }
+                ###Runtime
+                Runtime risk::LimitRT
+                {
+                  mappings: [ risk::LimitMap ];
+                  connections: [ risk::Limits: [ c: risk::LimitConn ] ];
+                }
+                """;
+        var ctx = Compiler.compileModel(model);
+        String b = new Deephaven().render(com.legend.planner.Lowered.lower(
+                Compiler.query(ctx, "risk::Limit.all(%2024-06-04)->project(~[bookId:x|$x.bookId])"), "risk::LimitRT",
+                false).plan());
+        // a key column, never null: the comparison is the server's bare range filter, no formula to compile
+        assertTrue(b.contains("\"t0__IN_Z <= '2024-06-04T00:00:00Z'\""), b);
+        assertFalse(b.contains("parseLocalDate"), b);
+    }
+
+    /** A group's mean of decimals is their exact sum over their count, as a double: SQL's (DuckDB's AVG of DECIMALs),
+     *  where the server's own mean of BigDecimals keeps their scale and a mean of them made doubles first adds the
+     *  doubles (the stress corpus's CV4_CurveShape: 2.9033333333333338, SQL's 2.9033333333333333; 42.7, 2026-12-11;
+     *  until then each value a double first, which had replaced the server's scale-keeping mean: 2.905 where SQL
+     *  answers 2.9045833333333335). */
+    @Test
+    void aMeanOfDecimalsIsTheirExactSumOverTheirCount() {
+        String b = batch("#>{risk::Ref.books}#->groupBy(~[], ~[m:x|$x.used:y|$y->average()])");
+        assertTrue(b.contains("\"spec\": {\"sum\": {}}, \"matchPairs\": [\"__v0=__a0\"]"), b);
+        assertTrue(b.contains("{\"countWhere\": {\"columnName\": \"__n0\", \"filters\": [\"__a0 != null\"]}}"), b);
+        assertTrue(b.contains("__r0 = (__n0 == 0 ? NULL_DOUBLE : __v0.divide(java.math.BigDecimal.valueOf(__n0),"
+                + " java.math.MathContext.DECIMAL128).doubleValue())"), b);
+        assertFalse(b.contains("\"avg\""), b);
+    }
+
     @Test
     void aQueryOnADeephavenRuntimeIsPlannedAsDeephavensTableOperations() {
         String deephaven = MODEL.replace("type: DuckDB;\n  specification: DuckDB { };\n  auth: Test;",
@@ -512,14 +586,6 @@ class DeephavenDialectTest {
                 + "->select(~[bid, r])");
         assertTrue(b.contains("(!isNull(t0__lim) ? (t0__lim.doubleValue()) : 0.0)"), b);
         assertFalse(b.contains(").doubleValue())"), b);
-    }
-
-    @Test
-    void anAverageOfADecimalColumnIsAveragedInDoubles() {
-        // SQL's average of decimals is a DOUBLE; the server's own average of BigDecimals keeps their scale (a curve's mean
-        // 2.905 where SQL answers 2.9045833333333335)
-        String b = batch("#>{risk::Ref.books}#->groupBy(~[], ~[m:x|$x.used:y|$y->average()])");
-        assertTrue(b.contains("__a0 = ((1.0 * t0__used).doubleValue())"), b);
     }
 
     @Test

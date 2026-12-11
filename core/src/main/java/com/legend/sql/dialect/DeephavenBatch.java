@@ -1211,7 +1211,8 @@ final class DeephavenBatch {
                     throw new DialectCapability("aggregate " + r.fn() + " over " + r.args().size()
                             + " arguments reached Deephaven: no shape yet");
                 }
-                arg = r.args().isEmpty() ? null : inDoubles(r, averaged(r.fn(), r.args().get(0)));
+                arg = r.args().isEmpty() ? null : decimalMean(r) ? r.args().get(0)
+                        : inDoubles(r, averaged(r.fn(), r.args().get(0)));
                 by = ordered || pair ? inDoubles(r, r.args().get(1)) : null;
             } else {
                 arg = uniqueValueOf(reducers.get(j));
@@ -1220,7 +1221,7 @@ final class DeephavenBatch {
             inputs.add(input);
             if (reducers.get(j) instanceof SqlAgg.Reducer r) {
                 String second = by == null ? null : input(by, "__b" + j, keys, pre);
-                if (AFTER.contains(r.fn())) {
+                if (AFTER.contains(r.fn()) || decimalMean(r)) {
                     after.put(j, new After(r, input, second));
                 } else if (r.fn() == SqlAgg.Fn.MODE) {
                     if (r.distinct() || !r.orderBy().isEmpty()) {
@@ -1325,6 +1326,9 @@ final class DeephavenBatch {
                     + DeephavenJson.strings(List.of("__v" + j + "=" + a.input())) + "}}, " + n;
             case QUANTILE_CONT -> "{\"columns\": {\"spec\": {\"group\": {}}, \"matchPairs\": "
                     + DeephavenJson.strings(List.of("__v" + j + "=" + a.input())) + "}}";
+            // a mean of decimals: their exact sum (the server adds BigDecimals exactly) and their count
+            case AVG -> "{\"columns\": {\"spec\": {\"sum\": {}}, \"matchPairs\": "
+                    + DeephavenJson.strings(List.of("__v" + j + "=" + a.input())) + "}}, " + n;
             default -> throw new IllegalStateException(a.r().fn() + " is not computed after its group");
         };
     }
@@ -1371,6 +1375,12 @@ final class DeephavenBatch {
                     + n + " / (" + n + " - 1))", null));
             case CORR -> List.of(new Spec(r + " = (" + n + " < 2 ? NULL_DOUBLE : cor(" + v + ", __w" + j + "))", null));
             case VAR_POP -> List.of(new Spec(r + " = " + populationVariance(v, n), null));
+            // the exact sum over the count, to 34 digits, as a double: SQL's mean of decimals, a DOUBLE of their exact
+            // sum (DuckDB's AVG), where the server's own mean of BigDecimals keeps their scale and a mean of them
+            // made doubles first adds the doubles (CV4_CurveShape's 2.9033333333333338, SQL's 2.9033333333333333;
+            // measured on 42.7, 2026-12-11)
+            case AVG -> List.of(new Spec(r + " = (" + n + " == 0 ? NULL_DOUBLE : " + v + ".divide(java.math.BigDecimal"
+                    + ".valueOf(" + n + "), java.math.MathContext.DECIMAL128).doubleValue())", null));
             case STDDEV_POP -> List.of(new Spec(r + " = (" + n + " == 0 ? NULL_DOUBLE : sqrt(" + populationVariance(v, n)
                     + "))", null));
             case QUANTILE_CONT -> {
@@ -1562,12 +1572,13 @@ final class DeephavenBatch {
         }
     }
 
-    /**
-     * An average's argument as Deephaven averages it: its own average is a fraction of any primitive number, so the
-     * lowering's promotion -- {@code avg(1.0 * x)}, the engine's on every database, whose own avg of an integer column
-     * is an integer on some (H2) -- is the server's already, and the column is read as it is (G1: one formula fewer for
-     * the server to parse). Any other argument as the lowering wrote it.
-     */
+    /** A group's mean of decimals in doubles: computed after the group from their exact sum and count. */
+    private static boolean decimalMean(SqlAgg.Reducer r) {
+        return r.fn() == SqlAgg.Fn.AVG && !r.distinct() && r.orderBy().isEmpty() && r.args().size() == 1
+                && r.type() instanceof com.legend.sql.TypeFact.Typed t && t.type() == com.legend.sql.SqlType.Scalar.DOUBLE
+                && Deephaven.bigDecimal(r.args().get(0));
+    }
+
     /**
      * A statistic in doubles over a DECIMAL column (a BigDecimal: the DDL's) takes its argument as a double first, as SQL
      * computes it -- an average of decimals is a DOUBLE (DuckDB's AVG), where the server's own average of BigDecimals
@@ -1580,6 +1591,12 @@ final class DeephavenBatch {
                 ? new SqlExpr.Cast(arg, com.legend.sql.SqlType.Scalar.DOUBLE, SqlExpr.Reason.DIALECT) : arg;
     }
 
+    /**
+     * An average's argument as Deephaven averages it: its own average is a fraction of any primitive number, so the
+     * lowering's promotion -- {@code avg(1.0 * x)}, the engine's on every database, whose own avg of an integer column
+     * is an integer on some (H2) -- is the server's already, and the column is read as it is (G1: one formula fewer for
+     * the server to parse). Any other argument as the lowering wrote it.
+     */
     private static SqlExpr averaged(SqlAgg.Fn fn, SqlExpr arg) {
         if (fn == SqlAgg.Fn.AVG && arg instanceof SqlExpr.Call times && times.fn() == com.legend.sql.SqlFn.TIMES
                 && times.args().size() == 2 && times.args().get(0) instanceof SqlExpr.FloatLit one && one.value() == 1.0

@@ -541,7 +541,8 @@ public final class Deephaven extends AnsiSqlRenderer {
 
     /** {@code a IS NOT DISTINCT FROM b} ({@code equal}) or its negation: both null, or neither null and equal. An
      *  operand that cannot be null drops its half of the test. */
-    private SqlWriter nullSafeEqual(SqlWriter writer, List<SqlExpr> a, boolean equal) {
+    private SqlWriter nullSafeEqual(SqlWriter writer, List<SqlExpr> given, boolean equal) {
+        List<SqlExpr> a = asBooleans(given);
         SqlExpr x = a.get(0);
         SqlExpr y = a.get(1);
         if (!nullable(x) && !nullable(y)) {
@@ -739,6 +740,14 @@ public final class Deephaven extends AnsiSqlRenderer {
             if (a.get(side).type() instanceof TypeFact.Typed t && t.type() == SqlType.Scalar.BOOLEAN
                     && a.get(1 - side) instanceof SqlExpr.IntLit n && (n.value() == 0 || n.value() == 1)) {
                 out.set(1 - side, new SqlExpr.BoolLit(n.value() == 1));
+            }
+            // a date beside a date-time is its midnight, as SQL compares the two (a StrictDate's range over TIMESTAMP
+            // columns, a processing milestone's): a LocalDate is no Instant on Deephaven, whose formula refused the
+            // pair with a ClassCastException (measured on 42.7, 2026-12-11)
+            if (scalarOf(a.get(side)) == SqlType.Scalar.TIMESTAMP && scalarOf(a.get(1 - side)) == SqlType.Scalar.DATE) {
+                out.set(1 - side, a.get(1 - side) instanceof SqlExpr.DateLit d
+                        ? new SqlExpr.TimestampLit(d.iso() + "T00:00:00")
+                        : new SqlExpr.Cast(a.get(1 - side), SqlType.Scalar.TIMESTAMP, SqlExpr.Reason.OPERATOR));
             }
         }
         return out;

@@ -480,6 +480,7 @@ final class StressOnDeephaven {
         List<String> pass = new ArrayList<>();
         List<String> fail = new ArrayList<>();
         List<String> without = new ArrayList<>();
+        List<String> known = new ArrayList<>();
         Map<String, Integer> buckets = new TreeMap<>();
         for (var e : cases.entrySet()) {
             String id = e.getKey();
@@ -498,7 +499,13 @@ final class StressOnDeephaven {
                 Object actual = rows((Json.Arr) answer.get("columns"), (int) ((Json.Num) answer.get("rowCount")).longValue());
                 verdict = null;
                 for (Json.Node x : ((Json.Arr) c.get("expected")).items()) {
-                    String diff = com.legend.compat.EqualToJson.diff(com.legend.sql.Json.parse(((Json.Str) x).value()), actual);
+                    Object expected = com.legend.sql.Json.parse(((Json.Str) x).value());
+                    String diff = com.legend.compat.EqualToJson.diff(expected, actual);
+                    String column = EMA_COLUMNS.get(id);
+                    if (diff != null && column != null && lastDigits(expected, actual, column) == null) {
+                        known.add(id + " :: " + diff);
+                        diff = null;
+                    }
                     if (diff != null) {
                         verdict = "matchesOracle: " + diff;
                         break;
@@ -519,9 +526,73 @@ final class StressOnDeephaven {
                 without.size(), cases.size());
         buckets.entrySet().stream().sorted(Map.Entry.<String, Integer>comparingByValue().reversed())
                 .forEach(b -> System.out.printf("[deephaven] FAIL %5d  %s%n", b.getValue(), b.getKey()));
+        known.forEach(k -> System.out.printf("[deephaven] passed, an EMA's last digits apart (plan D16): %s%n",
+                k.substring(0, Math.min(k.length(), 300))));
         Files.writeString(out.resolve("deephaven-counts.json"), Json.toCompact(Map.of("pass", pass.size(),
-                "fail", fail.size(), "without", without.size(), "tests", cases.size())));
+                "fail", fail.size(), "without", without.size(), "tests", cases.size(), "known", known.size())));
         return 0;
+    }
+
+    /**
+     * THE EMA'S LAST DIGITS (plan D16, ruled 2026-12-11, the user: "Register row is good if small deviation"; register
+     * row ema-moving-average): a desk screen's column that Deephaven's tick-decayed EMA computes can differ from DuckDB's
+     * fold in its last digits. Such a screen passes when every other column is equal, as everywhere, and each of the
+     * column's values is within {@link #LAST_DIGITS} of DuckDB's, relatively: the deviation the user accepted, held
+     * small (measured on 42.7: one unit in the last place; the simulated bound, 2.6e-15). Named screen by screen.
+     */
+    static final Map<String, String> EMA_COLUMNS = Map.of(DESK + "|market::screens::stock(0.1)", "ema");
+
+    /** The relative difference an EMA's value may have on Deephaven (D16): about forty times the bound measured. */
+    static final double LAST_DIGITS = 1e-13;
+
+    /** Null when {@code actual}'s rows are {@code expected}'s, every column equal but {@code column}, whose values are
+     *  within {@link #LAST_DIGITS} of each other; else how they differ. */
+    static @com.legend.base.Nullable String lastDigits(Object expected, Object actual, String column) {
+        if (!(expected instanceof List<?> e) || !(actual instanceof List<?> a) || e.size() != a.size()) {
+            return "the rows differ in number";
+        }
+        List<Map<String, Object>> rest = new ArrayList<>();
+        for (Object r : a) {
+            rest.add(without((Map<?, ?>) r, column));
+        }
+        for (Object r : e) {
+            Map<?, ?> row = (Map<?, ?>) r;
+            Map<String, Object> others = without(row, column);
+            int at = -1;
+            for (int i = 0; i < rest.size() && at < 0; i++) {
+                if (rest.get(i) != null && com.legend.compat.EqualToJson.diff(others, rest.get(i)) == null) {
+                    at = i;
+                }
+            }
+            if (at < 0) {
+                return "no row equals " + others + " beside its " + column;
+            }
+            rest.set(at, null);
+            Object x = row.get(column);
+            Object y = ((Map<?, ?>) a.get(at)).get(column);
+            if (x == null || y == null) {
+                if (x != y) {
+                    return column + " " + x + " against " + y;
+                }
+                continue;
+            }
+            double ex = ((Number) x).doubleValue();
+            double got = ((Number) y).doubleValue();
+            if (!(Math.abs(got - ex) <= LAST_DIGITS * Math.abs(ex))) {
+                return column + " " + ex + " against " + got + ", more than its last digits apart";
+            }
+        }
+        return null;
+    }
+
+    private static Map<String, Object> without(Map<?, ?> row, String column) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        row.forEach((k, v) -> {
+            if (!column.equals(k)) {
+                out.put((String) k, v);
+            }
+        });
+        return out;
     }
 
     /** An answer's rows as a tabular result serializes them: a list of rows, each a column's name to its value. */
@@ -562,7 +633,11 @@ final class StressOnDeephaven {
                 yield d.compareTo(BigDecimal.valueOf(Long.MIN_VALUE)) >= 0 && d.compareTo(BigDecimal.valueOf(Long.MAX_VALUE)) <= 0
                         && d.stripTrailingZeros().scale() <= 0 ? (Object) d.longValueExact() : text;
             }
-            case "Float", "Number" -> Double.parseDouble(text);
+            case "Float" -> Double.parseDouble(text);
+            // a Number is whatever number the row holds, a Decimal's every digit among them (VG_MaxAmount's max of a
+            // DECIMAL(38, 18), 12345678.123456789012345678): read as a double it lost them, and the judge failed an
+            // exact answer (2026-12-11)
+            case "Number" -> text.matches("-?(NaN|Infinity)") ? (Object) Double.parseDouble(text) : new BigDecimal(text);
             case "Decimal" -> new BigDecimal(text);
             case "Boolean" -> Boolean.parseBoolean(text);
             case "StrictDate" -> engineJson(PureDateLiteral.fromLocalDate(java.time.LocalDate.parse(text.substring(0, 10))));

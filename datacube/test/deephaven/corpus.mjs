@@ -27,8 +27,13 @@ import { startDeephaven } from '../../demo/deephaven/site.mjs';
  * not: CF_Confluence, O1_CounterpartyOtherwise and F32 fail on DuckDB too (the stress suites' own ledgers), and
  * TF_TapeEma's slow EMA differs from SQL's in its last digits (Deephaven's EMA decays by ticks: docs/DEEPHAVEN_TRADER_
  * DEMOS_2026_10_24.md §6). 653 have no plan on Deephaven (the judge's deephaven-without.txt, by reason).
+ *
+ * 2026-12-11, the Deephaven end-to-end plan's null work (D14, D15) and the corpus's Deephaven-only differences fixed (a
+ * date beside a date-time, a mean of decimals, a Number read exactly): 4,191 -> 4,936 of the 4,953 that plan. The 17
+ * that do not: 16 fail on DuckDB too, lite's own (each run alone with //compatibility/test-runner:stress_tool, the same
+ * day), and TF_TapeEma's last digit (plan D16, the ema-moving-average register row). 1,249 have no plan on Deephaven.
  */
-const FLOOR = 4191;
+const FLOOR = 4936;
 
 const outputs = process.env.TEST_UNDECLARED_OUTPUTS_DIR ?? process.env.TEST_TMPDIR ?? '.';
 mkdirSync(outputs, { recursive: true });
@@ -138,6 +143,6 @@ if (desk === null) {
   for (const line of readFileSync(join(deskOut, 'deephaven-fail.txt'), 'utf8').split('\n').filter(Boolean)) console.log(`     ${line.slice(0, 400)}`);
   failed = true;
 } else {
-  console.log(`ok   every one of the desk's ${desk.tests} screens answers on Deephaven what DuckDB answers to the same call`);
+  console.log(`ok   every one of the desk's ${desk.tests} screens answers on Deephaven what DuckDB answers to the same call${desk.known ? ` (${desk.known} an EMA's last digits apart: plan D16)` : ''}`);
 }
 process.exit(failed ? 1 : 0);

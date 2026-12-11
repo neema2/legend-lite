@@ -403,6 +403,24 @@ the corpus seed for its rows) and reads that latest back as 9999-12-31 (engine-c
 as-of query is unchanged. A deployment's milestoned tables use batch ids, not dates, so the loader meets none.
 Register row `deephaven-instant-range`; D14's is `deephaven-null-is-a-value`.
 
+### D16. `ema`'s last digit on Deephaven (found 2026-12-11)
+
+**RULED 2026-12-11** (the user: "Register row is good if small deviation"): (a), recorded in the `ema-moving-average`
+row. Small, measured: on 42.7 the corpus's one difference is one unit in the last place; a simulation of the server's
+step against the fold, over 100,000 values at alphas 0.001 to 0.9, differs by at most 2.6e-15 relative (the fifteenth
+significant digit; none at 0.5 and 0.9).
+
+Deephaven's EMA operator takes a decay in ticks and steps `a * so far + (1 - a) * value` with `a = exp(-1 / ticks)`;
+lite gives it the ticks of alpha (`-1 / ln(1 - alpha)`, `DeephavenBatch`). Neither `a` nor the server's own `1 - a` is
+exactly lite's `1 - alpha` and `alpha` in doubles (`1 - (1 - 0.2)` is 0.19999999999999996), so a value can differ from
+DuckDB's fold in its last digit: the corpus's `TF_TapeEma` reads 120.00000000000001 where DuckDB answers 120.0, and
+the desk's EMA line likewise (22 of its 23 screens equal DuckDB's). No ticks make the server's step DuckDB's; matching
+it means not using the server's EMA (a fold of the window's values per row: quadratic).
+
+- **(a) Recommended: record it.** Widen the `ema-moving-average` row: on Deephaven, its EMA operator's answer, which can
+  differ from the fold in the last digit or two. *Cons:* `TF_TapeEma` stays a known difference on Deephaven.
+- **(b) Fold on Deephaven too.** Exact, and slow on a live desk's partitions. *Cons:* a second EMA shape to maintain.
+
 ## 4. The PRs, in order
 
 Each slice is a branch off `main`, opened as a draft, with its register rows and its guard pins moving with dated
