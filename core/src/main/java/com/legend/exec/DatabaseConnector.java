@@ -42,6 +42,23 @@ public interface DatabaseConnector {
         throw new com.legend.error.NotImplementedException("no in-memory instance of database type '" + type() + "'");
     }
 
+    /** Whether another connection can be opened onto the in-memory database its private instance holds
+     *  ({@link #another}), so each request on a database the server keeps reads on a connection of its own and holds
+     *  no other request's (the connection-per-read spike, 2026-12-10, docs/CONNECTION_PER_READ_DESIGN_2026_12_10.md;
+     *  proposed by the contributor, awaiting the owner's ruling). A connector that answers no keeps one connection, which
+     *  serves one request at a time (docs/DATA_DELIVERY_DESIGN_2026_11_10.md §3 rule 4, {@link Sessions#locked}). Default
+     *  no: DuckDB answers yes in the spike; H2's named database is the design's next step; SQLite's stays no (#171). */
+    default boolean takesAnotherConnection() {
+        return false;
+    }
+
+    /** Another connection onto the in-memory database {@code holder} holds ({@link #takesAnotherConnection}), owned by
+     *  the caller; refused by name for a database that takes none. */
+    default Connection another(Connection holder) throws SQLException {
+        throw new com.legend.error.NotImplementedException("a " + type() + " in-memory database takes one connection:"
+                + " no other is opened onto it");
+    }
+
     /** {@code settings} refused by name for a database whose instance takes none where it is opened: only a target
      *  that declares none opens it. */
     static void noSettings(com.legend.executionplan.DatabaseType type, com.legend.executionplan.ExecutionPlan.@com.legend.base.Nullable DatabaseSettings settings) {

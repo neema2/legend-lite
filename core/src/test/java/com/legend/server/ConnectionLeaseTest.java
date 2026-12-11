@@ -13,6 +13,7 @@ import java.io.ByteArrayOutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -173,15 +174,23 @@ class ConnectionLeaseTest {
                         + " it, or every auto-resolving call leaks"
                         + " one (docs/CONNECTION_LEASE_DESIGN_2026_09_09.md)");
 
-        com.legend.exec.Sessions.Session borrowed;
+        // an in-memory database is STORE-OWNED: the lease's own connection closes with it, the database stays with the
+        // store's holder. (Until the connection-per-read spike, 2026-12-10, docs/CONNECTION_PER_READ_DESIGN_2026_12_10.md,
+        // proposed by the contributor, awaiting the owner's ruling: the lease was a view of the store's one connection,
+        // and this test asserted that connection open after the lease closed. Each request now reads on a connection
+        // of its own onto the kept database, closed with its lease; what the assertion protected is the database's
+        // tables, asserted below.)
+        com.legend.exec.Sessions.Session leased;
+        Seed.sql(memModel, "CREATE OR REPLACE TABLE KEPT_T (ID INTEGER)", "test::TestRuntime");
         try (com.legend.exec.Sessions.Session session =
                 ServerSessions.session(com.legend.Compiler.compileModel(memModel), "test::TestRuntime")) {
-            borrowed = session;
+            leased = session;
         }
-        assertTrue(!com.legend.exec.Sessions.closed(borrowed),
-                "an in-memory connection is STORE-OWNED: closing it would drop"
-                        + " the tables HandleStore exists to keep, and break the"
-                        + " persistence ConnectionIsolationTest pins");
+        assertTrue(com.legend.exec.Sessions.closed(leased),
+                "an in-memory database's lease is a connection of the request's own: closed with it");
+        assertDoesNotThrow(() -> Seed.sql(memModel, "INSERT INTO KEPT_T VALUES (1)", "test::TestRuntime"),
+                "an in-memory database is STORE-OWNED: the table made through one lease is there for the next, the"
+                        + " persistence HandleStore exists to keep and ConnectionIsolationTest pins");
     }
 
     @Test

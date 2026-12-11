@@ -1,0 +1,27 @@
+import java.sql.*;
+import java.util.concurrent.*;
+public class H2Par {
+    public static void main(String[] a) throws Exception {
+        String url = "jdbc:h2:mem:par;DB_CLOSE_DELAY=-1;MODE=REGULAR;DEFAULT_NULL_ORDERING=LOW;OPTIMIZE_REUSE_RESULTS=0";
+        Connection k = DriverManager.getConnection(url);
+        try (Statement s = k.createStatement()) { s.execute("CREATE TABLE big AS SELECT X AS x FROM SYSTEM_RANGE(1, 300000)"); }
+        String sql = "SELECT count(*) FROM big a, (SELECT x FROM big LIMIT 30) b WHERE MOD(a.x * b.x, 7) = 3";
+        Connection c1 = DriverManager.getConnection(url), c2 = DriverManager.getConnection(url);
+        for (int i = 0; i < 3; i++) { q(c1, sql); q(c2, sql); }
+        long t0 = System.nanoTime(); q(c1, sql); System.out.println("alone " + (System.nanoTime()-t0)/1_000_000 + " ms");
+        ExecutorService ex = Executors.newFixedThreadPool(2);
+        CyclicBarrier go = new CyclicBarrier(2);
+        long[] st = new long[2], en = new long[2];
+        Connection[] cs = {c1, c2};
+        t0 = System.nanoTime();
+        Future<?>[] f = new Future<?>[2];
+        for (int i = 0; i < 2; i++) { int j = i; f[i] = ex.submit(() -> { go.await(); st[j] = System.nanoTime(); q(cs[j], sql); en[j] = System.nanoTime(); return null; }); }
+        f[0].get(); f[1].get();
+        System.out.println("two at once " + (System.nanoTime()-t0)/1_000_000 + " ms wall; run A " + (en[0]-st[0])/1_000_000 + " ms, run B " + (en[1]-st[1])/1_000_000 + " ms, overlap " + (Math.min(en[0],en[1]) - Math.max(st[0],st[1]))/1_000_000 + " ms");
+        // a slow client: c1 holds an open result set, c2 queries meanwhile
+        try (Statement s = c1.createStatement()) { s.setFetchSize(10); ResultSet rs = s.executeQuery("SELECT x FROM big ORDER BY x"); rs.next();
+            t0 = System.nanoTime(); q(c2, "SELECT count(*) FROM big"); System.out.println("c2 queried while c1's result is open: " + (System.nanoTime()-t0)/1_000_000 + " ms"); rs.close(); }
+        ex.shutdown();
+    }
+    static long q(Connection c, String sql) throws SQLException { try (Statement s = c.createStatement(); ResultSet r = s.executeQuery(sql)) { r.next(); return r.getLong(1);} }
+}

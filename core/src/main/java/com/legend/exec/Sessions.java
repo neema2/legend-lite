@@ -660,6 +660,23 @@ public final class Sessions {
         }
     }
 
+    /** A session of a request's own on the in-memory database {@code holder} keeps: another connection onto it, opened
+     *  by {@code connector} ({@link DatabaseConnector#another}), owned -- closing it closes this connection alone, the
+     *  database staying with its holder -- with {@code settings} (the plan's target's). Its state is its own: the
+     *  session statements run on it once, as on any session opened for a use. The connection-per-read spike, 2026-12-10
+     *  (docs/CONNECTION_PER_READ_DESIGN_2026_12_10.md; proposed by the contributor, awaiting the owner's ruling): a
+     *  request reads on its own connection, so a slow reader holds no other request's database (#171's guarantee 2),
+     *  where a {@link #locked} view holds the holder's one connection for the whole request. */
+    static Session another(Session holder, DatabaseConnector connector,
+            com.legend.executionplan.ExecutionPlan.@com.legend.base.Nullable DatabaseSettings settings) {
+        com.legend.base.RunScope.opening("a session opened");
+        try {
+            return opened(connector.another(holder.connection()), settings);
+        } catch (SQLException e) {
+            throw RaisedErrors.connectionError(e);
+        }
+    }
+
     /** A PRIVATE in-memory database of {@code type}, gone when this session closes (the system database, the
      *  platform's engine), made with {@code settings} (the plan's target's; null for none); a type with none is refused
      *  by name. */

@@ -1,0 +1,18 @@
+import java.sql.*;
+public class DuckJoinCount {
+    public static void main(String[] a) throws Exception {
+        Connection k = DriverManager.getConnection("jdbc:duckdb::memory:join_count");
+        try (Statement s = k.createStatement()) { s.execute("CREATE TABLE t AS SELECT 1 AS x"); }
+        try (Connection j = DriverManager.getConnection("jdbc:duckdb::memory:join_count"); Statement s = j.createStatement(); ResultSet r = s.executeQuery("SELECT count(*) FROM duckdb_tables()")) {
+            r.next(); System.out.println("joined while the keeper is open: " + r.getLong(1) + " table(s)");
+        }
+        k.close();
+        try (Connection j = DriverManager.getConnection("jdbc:duckdb::memory:join_count"); Statement s = j.createStatement(); ResultSet r = s.executeQuery("SELECT count(*) FROM duckdb_tables()")) {
+            r.next(); System.out.println("joined after the keeper closed: " + r.getLong(1) + " table(s), no error on connect");
+        }
+        Connection h = DriverManager.getConnection("jdbc:duckdb:");
+        Connection d = ((org.duckdb.DuckDBConnection) h).duplicate();
+        try (Statement s = d.createStatement(); ResultSet r = s.executeQuery("SELECT * FROM no_such_table")) { r.next(); }
+        catch (SQLException e) { System.out.println("a missing table on 1.5.6's JDBC reads: " + e.getMessage().lines().findFirst().get()); }
+    }
+}

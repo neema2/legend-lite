@@ -51,6 +51,22 @@ final class DuckDbConnector implements DatabaseConnector {
         return DriverManager.getConnection("jdbc:duckdb:");
     }
 
+    /** {@inheritDoc} Yes: its driver's {@code duplicate()} opens another connection onto the same in-memory database
+     *  (measured 2026-12-10, DuckDB JDBC 1.5.6.0: tables shared, temporary tables and transactions each connection's
+     *  own, reads in parallel, a reading transaction's snapshot stable while another connection writes). Not a named
+     *  in-memory URL ({@code jdbc:duckdb::memory:NAME}, which shares too): joining one whose last connection closed
+     *  makes a new empty database silently (measured the same day), where H2's join refuses by name. */
+    @Override
+    public boolean takesAnotherConnection() {
+        return true;
+    }
+
+    /** {@inheritDoc} By the driver's own call, beside the driver ({@link SharedMemory}: {@code DuckDbMemory}). */
+    @Override
+    public Connection another(Connection holder) throws SQLException {
+        return SharedMemory.anotherOf(holder, type());
+    }
+
     @Override
     public String storelessDeclaration() {
         return "specification: DuckDB { };\n  auth: Test";

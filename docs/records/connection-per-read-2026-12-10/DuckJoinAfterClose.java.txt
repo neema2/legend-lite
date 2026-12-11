@@ -1,0 +1,24 @@
+import java.sql.*;
+public class DuckJoinAfterClose {
+    public static void main(String[] a) throws Exception {
+        Connection k = DriverManager.getConnection("jdbc:duckdb::memory:after_close");
+        try (Statement s = k.createStatement()) { s.execute("CREATE TABLE t AS SELECT 1 AS x"); }
+        k.close();
+        try (Connection j = DriverManager.getConnection("jdbc:duckdb::memory:after_close"); Statement s = j.createStatement(); ResultSet r = s.executeQuery("SELECT count(*) FROM t")) {
+            r.next(); System.out.println("join after keeper closed: table still there, " + r.getLong(1));
+        } catch (SQLException e) { System.out.println("join after keeper closed: connected to a NEW EMPTY database (" + e.getMessage().lines().findFirst().get() + ")"); }
+        // temp table privacy, re-measured cleanly
+        Connection h = DriverManager.getConnection("jdbc:duckdb:");
+        Connection d1 = ((org.duckdb.DuckDBConnection) h).duplicate(), d2 = ((org.duckdb.DuckDBConnection) h).duplicate();
+        try (Statement s = d1.createStatement()) { s.execute("CREATE TEMPORARY TABLE p AS SELECT 1 AS y"); }
+        try (Statement s = d2.createStatement()) { s.execute("CREATE TEMPORARY TABLE p AS SELECT 2 AS y"); System.out.println("same temp name on d2: made"); }
+        try (Statement s = d2.createStatement(); ResultSet r = s.executeQuery("SELECT y FROM p")) { r.next(); System.out.println("d2 reads its own p: " + r.getLong(1)); }
+        try (Statement s = h.createStatement(); ResultSet r = s.executeQuery("SELECT count(*) FROM duckdb_tables() WHERE table_name = 'p'")) { r.next(); System.out.println("the holder sees " + r.getLong(1) + " temp table(s) named p"); }
+        // duplicate cost
+        long t0 = System.nanoTime();
+        for (int i = 0; i < 1000; i++) { Connection d = ((org.duckdb.DuckDBConnection) h).duplicate(); try (Statement s = d.createStatement()) { s.execute("SET TimeZone='UTC'"); } d.close(); }
+        System.out.println("1000 x (duplicate + SET + close): " + (System.nanoTime() - t0) / 1_000_000 + " ms");
+        h.close();
+        try { d1.createStatement().executeQuery("SELECT 1").close(); System.out.println("a duplicate works after its holder closed"); } catch (SQLException e) { System.out.println("a duplicate fails after its holder closed: " + e.getMessage()); }
+    }
+}
