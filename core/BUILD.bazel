@@ -882,6 +882,7 @@ _CORE_TEST_EXCLUDED_TAGS = [
     "guardrail",
     "stress",
     "arrow",       # the Arrow writer's round-trip gate (track A, 2026-10-29): :arrow_writer_test, with its pyarrow judge
+    "perf",        # the Arrow scorecard (docs/ARROW_DATA_PATH_PLAN_2026_12_06.md section 3, 2026-12-07): its own targets below
 ]
 
 # THE MANUAL PROBES, each excluded from its package's suites BY NAME (the C4 audit's M3, 2026-11-13: until then by a
@@ -1281,6 +1282,58 @@ junit_test(
     # had built against :core alone since the test backends split)
     runtime_deps = [
         ":core_edge_tests_lib",
+        ":drivers",
+    ],
+)
+
+# THE ARROW SCORECARD (docs/ARROW_DATA_PATH_PLAN_2026_12_06.md section 3; the contributor's request, 2026-12-06: "as
+# part of the plan we should include a mechanism to stress test and measuring the design, so that on each CI, we can
+# undertand if we diverging from the outcomes we setting here"): lite's query/run in Arrow over a generated DuckDB
+# relation, each outcome of the plan a row held to its pin. Two cards by how their rows repeat (the owner's ruling,
+# 2026-12-09, on P0's pull request: "Gate PRs on the measures that repeat; move the timing measures to the nightly"):
+# every PR's, in //gates:perf -- the allocation rows, the same answer and the capped heap (a target of its own, its heap
+# the cap); and the timing rows' (first byte, run-ahead, speed, concurrency), which the nightly runs on Linux x86_64
+# (//gates:nightly_reports) and no per-push PR shard does (a PR labelled run-heavy runs the nightly's extra lanes, these
+# with them), each row gated there alone (the test reads the platform).
+junit_test(
+    name = "arrow_scorecard_test",
+    memory_mb = 2048,
+    size = "large",
+    select = ["--select-class=com.legend.server.ArrowScorecardTest"],
+    visibility = ["//gates:__pkg__"],
+    runtime_deps = [
+        ":core_tests_lib",
+        ":drivers",
+    ],
+)
+
+junit_test(
+    name = "arrow_scorecard_heap_test",
+    memory_mb = 256,
+    size = "large",
+    select = ["--select-class=com.legend.server.ArrowScorecardHeapTest"],
+    visibility = ["//gates:__pkg__"],
+    runtime_deps = [
+        ":core_tests_lib",
+        ":drivers",
+    ],
+)
+
+junit_test(
+    name = "arrow_scorecard_timing_test",
+    memory_mb = 2048,
+    size = "large",
+    select = ["--select-class=com.legend.server.ArrowScorecardTimingTest"],
+    # measured alone (Bazel's "exclusive": no other test runs beside it), as datacube's timed browser test is: a shard
+    # runs more than one test at once, and the timing rows were pinned (P0, 2026-12-07) from runs where the perf lane
+    # had a job of its own; manual, as every test of //gates:heavy that no PR lane runs
+    tags = [
+        "exclusive",
+        "manual",
+    ],
+    visibility = ["//gates:__pkg__"],
+    runtime_deps = [
+        ":core_tests_lib",
         ":drivers",
     ],
 )

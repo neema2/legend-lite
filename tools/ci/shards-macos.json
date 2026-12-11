@@ -469,17 +469,20 @@
   },
   {
    "key": "shard-06",
-   "title": "shard-06: core 14, pct_channel_b 2, pct_postgres 1",
+   "title": "shard-06: core 14, pct_channel_b 2, perf 2, pct_postgres 1",
    "stage": "early",
    "noc": true,
-   "est_s": 468,
+   "est_s": 528,
    "waits_for": [],
    "lanes": {
     "core": 14,
     "pct_channel_b": 2,
+    "perf": 2,
     "pct_postgres": 1
    },
    "targets": [
+    "//core:arrow_scorecard_heap_test",
+    "//core:arrow_scorecard_test",
     "//core:arrow_writer_test",
     "//core:core_edge_tests_integration_h2",
     "//core:core_tests_ide",
@@ -1754,6 +1757,10 @@
    "//pct:pct_postgres_standard",
    "//pct:pct_postgres_unclassified"
   ],
+  "perf": [
+   "//core:arrow_scorecard_heap_test",
+   "//core:arrow_scorecard_test"
+  ],
   "sdlc": [
    "//depot-client:server_test",
    "//depot-client:wasm_test",
@@ -1828,6 +1835,8 @@
   ]
  },
  "unmeasured": [
+  "//core:arrow_scorecard_heap_test",
+  "//core:arrow_scorecard_test",
   "//tools/ci:audit_test",
   "//tools/compile-bench:tools_build_test",
   "//tools/guards:classpath_test",

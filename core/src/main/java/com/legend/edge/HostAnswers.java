@@ -92,7 +92,7 @@ public final class HostAnswers {
         if (run.status() != 200) {
             return run;
         }
-        return Answer.bytes(200, com.legend.arrowipc.ZstdFrame.of(out.toByteArray()), "application/json",
+        return new Answer(200, "", "application/json", com.legend.arrowipc.ZstdFrame.of(out.toByteArray()),
                 Map.of("x-legend-response-format", "FormatNotSet"));
     }
 

@@ -1,0 +1,12 @@
+MODEL model-2401-elements.pure 647650 chars
+engine: 2401 elements
+RESULT engine run=1 parse_ms=2563.0 compile_ms=5366.2 total_ms=7929.2 ok=true
+RESULT engine run=2 parse_ms=1331.4 compile_ms=581.4 total_ms=1912.8 ok=true
+RESULT engine run=3 parse_ms=1062.3 compile_ms=381.2 total_ms=1443.5 ok=true
+RESULT engine run=4 parse_ms=1114.3 compile_ms=249.4 total_ms=1363.6 ok=true
+RESULT engine run=5 parse_ms=766.3 compile_ms=112.8 total_ms=879.1 ok=true
+RESULT engine run=6 parse_ms=777.5 compile_ms=118.7 total_ms=896.3 ok=true
+RESULT engine run=7 parse_ms=764.7 compile_ms=107.7 total_ms=872.4 ok=true
+RESULT engine run=8 parse_ms=665.9 compile_ms=118.6 total_ms=784.5 ok=true
+RESULT engine run=9 parse_ms=864.5 compile_ms=124.3 total_ms=988.8 ok=true
+RESULT engine run=10 parse_ms=709.5 compile_ms=99.4 total_ms=808.9 ok=true

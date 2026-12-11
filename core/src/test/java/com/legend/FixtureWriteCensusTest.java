@@ -97,7 +97,11 @@ class FixtureWriteCensusTest {
      *  census's run on the merged tree): E's 948 and C4's three (950 - 947), joined.
      *  951 -> 953 (2026-12-10, H2 writes time buckets and maxBy/minBy in its own form, PR #212; the user, 2026-12-10:
      *  "if they fix bugs or make things better we should just do them"): H2ArgExtremeAndTimeBucketTest's two, a bare H2
-     *  session's own table of prices (CREATE, INSERT), the H2 dialect's SQL run on H2 itself. */
+     *  session's own table of prices (CREATE, INSERT), the H2 dialect's SQL run on H2 itself. 953 held (2026-12-11,
+     *  the Arrow data path's P0, docs/ARROW_DATA_PATH_PLAN_2026_12_06.md section 3, rebased onto main 0f0a4a12c9,
+     *  measured by the census's run on the rebased tree): the Arrow scorecard's generated relation, 1,000,000 rows
+     *  from DuckDB's range(), which no model's data can say (ArrowScorecardTest, 1); the system census's total 949
+     *  with it (this file's 920 and SystemFixtureWriteCensusTest's 29), main's 948. */
     private static final int CEILING = 953;
 
     /** Each file's literal write sends (2026-11-11, B2c: the baseline as measured). */
@@ -197,6 +201,9 @@ class FixtureWriteCensusTest {
             Map.entry("core/src/test/java/com/legend/resolver/StackRatchetWitnessTest.java", 18),
             Map.entry("core/src/test/java/com/legend/resolver/StackShapeWitnessTest.java", 14),
             Map.entry("core/src/test/java/com/legend/resolver/ValueMapPlacementTest.java", 2),
+            // 2026-12-07, the Arrow data path's P0 (docs/ARROW_DATA_PATH_PLAN_2026_12_06.md section 3): the scorecard's
+            // generated relation, 1,000,000 rows from DuckDB's range(), which no model's data can say (one CREATE)
+            Map.entry("core/src/test/java/com/legend/server/ArrowScorecardTest.java", 1),
             Map.entry("core/src/test/java/com/legend/server/CypherParityPostgresTest.java", 3),
             Map.entry("core/src/test/java/com/legend/server/IqParityPostgresTest.java", 2),
             // 2026-11-12, the B2d.3 audit's M4: a column's own collation on Postgres (the ceiling's note)

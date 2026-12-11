@@ -36,6 +36,7 @@ _LANES = [
     "edge_net",
     "parser_equivalence",
     "stress",
+    "perf",
     "warehouse",
     "datacube",
     "ui",

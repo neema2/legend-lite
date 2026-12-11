@@ -522,15 +522,16 @@
   },
   {
    "key": "shard-05",
-   "title": "shard-05: core 18, pct_postgres 5, pct_channel_b 2, parser_equivalence 1, pct_duckdb 1, sdlc 1",
+   "title": "shard-05: core 18, pct_postgres 5, pct_channel_b 2, perf 2, parser_equivalence 1, pct_duckdb 1, sdlc 1",
    "stage": "early",
    "noc": true,
-   "est_s": 350,
+   "est_s": 367,
    "waits_for": [],
    "lanes": {
     "core": 18,
     "pct_postgres": 5,
     "pct_channel_b": 2,
+    "perf": 2,
     "parser_equivalence": 1,
     "pct_duckdb": 1,
     "sdlc": 1
@@ -539,6 +540,8 @@
     "//compatibility/test-runner:tests",
     "//compatibility/test-runner:tests_as_legend_engine",
     "//compatibility/test-runner:tests_integration_sqlite",
+    "//core:arrow_scorecard_heap_test",
+    "//core:arrow_scorecard_test",
     "//core:arrow_writer_test",
     "//core:core_edge_tests_integration_sqlite",
     "//core:core_tests_architecture",
@@ -1621,6 +1624,10 @@
    "//pct:pct_postgres_standard",
    "//pct:pct_postgres_unclassified"
   ],
+  "perf": [
+   "//core:arrow_scorecard_heap_test",
+   "//core:arrow_scorecard_test"
+  ],
   "sdlc": [
    "//depot-client:server_test",
    "//depot-client:wasm_test",
@@ -1695,6 +1702,8 @@
   ]
  },
  "unmeasured": [
+  "//core:arrow_scorecard_heap_test",
+  "//core:arrow_scorecard_test",
   "//tools/ci:audit_test",
   "//tools/compile-bench:tools_build_test",
   "//tools/guards:classpath_test",

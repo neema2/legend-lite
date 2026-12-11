@@ -213,6 +213,11 @@ class EdgeOnlyMembersTest {
                     "2026-11-18: the query's execution target (Compiler.Target), lite's own"),
             Map.entry("com.legend.arrowipc.ZstdFrame#of([B)",
                     "2026-11-18: lite's own Arrow IPC zstd frame; its product caller lands with the host train (J36)"),
+            Map.entry("com.legend.arrowipc.ZstdFrame#writer(java.io.OutputStream)",
+                    "2026-12-07: the zstd frame written as its content is, legend-engine's streamed ARROW_IPC answer (the"
+                            + " Arrow data path's P0, the plan's decision 7); legend-engine's format, the edge its one"
+                            + " user, as ZstdFrame#of; a product API the edge reads (decision 8 of the plan,"
+                            + " accepted by the owner 2026-12-09, with the guard changes of P0's pull request)"),
             // (DataSize$TooLarge#characters() and #limitMegabytes(), the size limit's refusal's facts: the product reads
             // them since stage B's B1, 2026-11-20 -- a planned failure carries them, Failures.factOf -- so they are no
             // longer the edge's alone; a down move)
@@ -324,7 +329,10 @@ class EdgeOnlyMembersTest {
                     "2026-11-18: the server's mount context, lite's own"),
             Map.entry("com.legend.server.LegendHttpServer$Context#sources()",
                     "2026-11-18: the server's mount context, lite's own"),
-            // (LiteV1Api$Answer#bytes: the product answers with it again, train 19's host train)
+            // (LiteV1Api$Answer#bytes: the product answers with it again, train 19's host train; deleted 2026-12-07 with the
+            // held Arrow answers it made, the Arrow data path's P0 -- a binary answer is the canonical constructor's)
+            // (LiteV1Api$Buffered's constructor and answer: pinned 2026-12-07 and unpinned the same day, the product's
+            // server holding an HTTP/1.0 client's answer whole with them -- the P0 audit's MUST-FIX 1)
             Map.entry("com.legend.server.LiteV1Api$Runner#run(com.legend.TypedQuery, java.lang.String, com.legend.result.Output)",
                     "2026-11-18: lite v1's own answer and runner seams"),
             // (ModelInput$Data#model, ModelInput$Text#code: gone 2026-11-18 with the type to the edge, J40.ModelInput)

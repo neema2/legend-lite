@@ -61,7 +61,7 @@ class LiteV1PlanningTest {
 
     /** The operation's answer, run nothing. */
     private static LiteV1Api.Answer call(String operation, Map<String, Object> request) {
-        return LiteV1Api.route(LiteV1Planning.API + operation, Json.toCompact(request), (q, r, values, output) -> {
+        return Held.route(LiteV1Planning.API + operation, Json.toCompact(request), (q, r, values, output) -> {
             throw new AssertionError("nothing is run here");
         }, LiteV1Api.Models.COMPILED);
     }
@@ -181,7 +181,7 @@ class LiteV1PlanningTest {
                 "a query/type request names no query (it holds model, query)");
         refused(call("model/elements", request("model", request("_type", "text", "code", MODEL))), "request", 400,
                 "the request's model is not a string");
-        refused(LiteV1Api.route(LiteV1Planning.API + "query/parse", "[1]", (q, r, v, o) -> {
+        refused(Held.route(LiteV1Planning.API + "query/parse", "[1]", (q, r, v, o) -> {
             throw new AssertionError();
         }, LiteV1Api.Models.COMPILED), "request", 400, "a query/parse request is not a JSON object");
         // a model action's request lacking a key it needs (until 2026-11-17 the JSON reader's "Missing required field",
@@ -248,7 +248,7 @@ class LiteV1PlanningTest {
 
     /** The operation's answer, its run the server's product door over its project databases. */
     private static LiteV1Api.Answer run(String operation, Map<String, Object> request) {
-        return LiteV1Api.route(LiteV1Planning.API + operation, Json.toCompact(request),
+        return Held.route(LiteV1Planning.API + operation, Json.toCompact(request),
                 ConnectionResolver.liteRunner(null), LiteV1Api.Models.COMPILED);
     }
 
@@ -293,6 +293,48 @@ class LiteV1PlanningTest {
                 "params", request("since", "2020-01-01"), "format", "arrow"));
         assertEquals(200, arrow.status(), arrow.json());
         java.util.UUID.fromString(arrow.headers().get(LiteV1Planning.EXECUTION_HEADER));
+    }
+
+    @Test
+    @DisplayName("query/run in Arrow on a kept database: an answer whose client fails mid-write lets the database go")
+    void aFailedStreamLetsItsKeptDatabaseGo() throws Exception {
+        // the client's stream fails at its first write, as a stalled client's does once the server cuts it
+        // (server.WriteStall, decision 10, accepted by the owner 2026-12-09)
+        LiteV1Api.Response gone = new LiteV1Api.Response() {
+            @Override
+            public java.io.OutputStream open(String contentType, Map<String, String> headers) {
+                return new java.io.OutputStream() {
+                    @Override
+                    public void write(int b) throws java.io.IOException {
+                        throw new java.io.IOException("the client accepted no bytes: its answer is cut short");
+                    }
+
+                    @Override
+                    public void write(byte[] b, int off, int len) throws java.io.IOException {
+                        write(0);
+                    }
+                };
+            }
+        };
+        String arrow = Json.toCompact(request("model", PARTY, "query", lambdaOf(SINCE), "runtime", RUNTIME,
+                "params", request("since", "2020-01-01"), "format", "arrow"));
+        LiteV1Api.Answer failed = LiteV1Api.route(LiteV1Planning.API + "query/run", arrow,
+                ConnectionResolver.liteRunner(null), LiteV1Api.Models.COMPILED, gone);
+        assertNotEquals(200, failed.status(), failed.json());
+        assertTrue(failed.json().contains("its answer is cut short"), failed.json());
+        // the same kept database from another thread (its lock is reentrant: this thread would take it again even if
+        // it were still held): were it held, that request would wait for it, and this test's wait would run out (its
+        // worker then stays parked on the lock, past the test: the test fails all the same)
+        java.util.concurrent.ExecutorService other = java.util.concurrent.Executors.newSingleThreadExecutor();
+        try {
+            LiteV1Api.Answer next = other.submit(() -> run("query/run", request("model", PARTY, "query",
+                    lambdaOf(SINCE), "runtime", RUNTIME, "params", request("since", "2020-01-01"), "format", "json")))
+                    .get(20, java.util.concurrent.TimeUnit.SECONDS);
+            assertEquals(200, next.status(), next.json());
+            assertEquals(2, Json.parseObject(next.json()).getArr("rows").items().size(), next.json());
+        } finally {
+            other.shutdownNow();
+        }
     }
 
     @Test

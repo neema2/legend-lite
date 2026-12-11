@@ -1,0 +1,12 @@
+PLATFORM python=3.12.13 machine=x86_64 model=model-2401-elements.pure
+LOAD native load_isolate_ms=4.8
+RESULT native run=1 boundary_check_ms=404.1 boundary_elements_ms=2431.4 elements_chars=7117779
+RESULT native run=2 boundary_check_ms=230.2 boundary_elements_ms=1578.0 elements_chars=7117779
+RESULT native run=3 boundary_check_ms=308.3 boundary_elements_ms=1803.9 elements_chars=7117779
+RESULT native run=4 boundary_check_ms=315.4 boundary_elements_ms=1899.8 elements_chars=7117779
+RESULT native run=5 boundary_check_ms=218.0 boundary_elements_ms=1873.1 elements_chars=7117779
+RESULT native run=6 boundary_check_ms=360.7 boundary_elements_ms=1961.4 elements_chars=7117779
+RESULT native run=7 boundary_check_ms=203.6 boundary_elements_ms=2305.5 elements_chars=7117779
+RESULT native run=8 boundary_check_ms=321.0 boundary_elements_ms=1776.7 elements_chars=7117779
+RESULT native run=9 boundary_check_ms=333.2 boundary_elements_ms=1459.1 elements_chars=7117779
+RESULT native run=10 boundary_check_ms=225.0 boundary_elements_ms=1656.7 elements_chars=7117779

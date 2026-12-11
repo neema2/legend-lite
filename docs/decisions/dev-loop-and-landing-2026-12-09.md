@@ -185,11 +185,14 @@ What has changed in the mechanics this ruling describes (the plan "CI where Baze
 ## Amended (2026-12-10): the merge flow
 
 `merge-flow-2026-12-10.md` (the user, 2026-12-10: "mostly take me out of the merge flow"). "A change lands through a
-pull request, merged on the user's word" and "Marking it ready for review, and merging, stay the user's word" become
-an agent's for its own PR, once `gates green` holds through the merge queue, an independent audit at the PR's tier
-passed for the exact commit, its design is signed off or confirmed unneeded, and no escalation is open (its section 3);
-someone else's PR lands on the user's approving review. "The owner merges it by bypass", for a documentation-only PR,
-becomes the interim rule of its section 6, until `gates green` reports on every PR. Revert on red becomes: roll forward
-if the fix is simple, else a revert PR (section 5). The audit's effort follows the PR's tier, in place of "high effort;
-xhigh before a landing" (section 4). Step 6's "every test whose answer moves" is defined, and goes to the user
-unmerged (section 2).
+pull request, merged on the user's word" and "Marking it ready for review, and merging, stay the user's word" become an
+agent's for its own PR, once `gates green` holds through the merge queue, an independent audit at the PR's tier passed
+for the exact commit, its design is signed off or confirmed unneeded, and no escalation is open (its section 3); someone
+else's PR lands on the user's approving review. "The owner merges it by bypass", for a documentation-only PR, becomes
+the interim rule of its section 6, until `gates green` reports on every PR. Revert on red becomes: roll forward if the
+fix is simple, else a revert PR (section 5). The audit's effort follows the PR's tier, in place of "high effort; xhigh
+before a landing" (section 4). Step 6's "every test whose answer moves" is defined, and goes to the user unmerged
+(section 2).
+
+*Amended 2026-12-11:* the merge flow's amendment of that day lets the audit pass for an earlier commit and carry to the
+one that merges, across Markdown outside the rules and clean merges of `main` (its "an audit carries forward").
