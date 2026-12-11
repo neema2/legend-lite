@@ -2022,12 +2022,6 @@ _TS_DOCUMENTS_FLAGS = [
     "-Dts.examples=$(rlocationpath //docs:timeseries/examples.sql)",
 ]
 
-# a lane's selection: the examples' four parts (TsDocumentsTest.PARTS, 2026-12-11; one method until then)
-_TS_DOCUMENTS_ON_A_LANE = [
-    "--select-method=com.legend.integration.TsDocumentsTest#everyExampleAnswersAsOnThePlatformPart%d" % i
-    for i in range(1, 5)
-]
-
 _TS_DOCUMENTS_DEPS = [
     ":core",
     ":test_backends",
@@ -2067,7 +2061,14 @@ junit_test(
         "-Dembedded.clickhouse.root=$(rlocationpath @embedded_clickhouse//:clickhouse/CLICKHOUSE_ROOT)",
         "'-Dts.documents.session=SET max_execution_time = 120'",
     ],
-    select = _TS_DOCUMENTS_ON_A_LANE,
+    # the examples' four parts (TsDocumentsTest.PARTS, 2026-12-11; one method until then), written out: core's
+    # TaggedClassesHaveATargetTest reads a select as literal text
+    select = [
+        "--select-method=com.legend.integration.TsDocumentsTest#everyExampleAnswersAsOnThePlatformPart1",
+        "--select-method=com.legend.integration.TsDocumentsTest#everyExampleAnswersAsOnThePlatformPart2",
+        "--select-method=com.legend.integration.TsDocumentsTest#everyExampleAnswersAsOnThePlatformPart3",
+        "--select-method=com.legend.integration.TsDocumentsTest#everyExampleAnswersAsOnThePlatformPart4",
+    ],
     runtime_deps = [
         ":drivers",
         "@clickhouse_jdbc//jar",
@@ -2091,7 +2092,14 @@ junit_test(
         "-Dembedded.postgres.root=$(rlocationpath @embedded_postgres//:pg/PG_ROOT)",
         "'-Dts.documents.session=SET statement_timeout = 120000'",
     ],
-    select = _TS_DOCUMENTS_ON_A_LANE,
+    # the examples' four parts (TsDocumentsTest.PARTS, 2026-12-11; one method until then), written out: core's
+    # TaggedClassesHaveATargetTest reads a select as literal text
+    select = [
+        "--select-method=com.legend.integration.TsDocumentsTest#everyExampleAnswersAsOnThePlatformPart1",
+        "--select-method=com.legend.integration.TsDocumentsTest#everyExampleAnswersAsOnThePlatformPart2",
+        "--select-method=com.legend.integration.TsDocumentsTest#everyExampleAnswersAsOnThePlatformPart3",
+        "--select-method=com.legend.integration.TsDocumentsTest#everyExampleAnswersAsOnThePlatformPart4",
+    ],
     runtime_deps = [":drivers"],
     target_compatible_with = EMBEDDED_POSTGRES_COMPATIBLE,
     deps = _TS_DOCUMENTS_DEPS,
@@ -2114,7 +2122,14 @@ junit_test(
         # the Snowflake driver's Arrow result format reads direct buffers, which JDK 17+ opens only on request
         "--add-opens=java.base/java.nio=ALL-UNNAMED",
     ],
-    select = _TS_DOCUMENTS_ON_A_LANE,
+    # the examples' four parts (TsDocumentsTest.PARTS, 2026-12-11; one method until then), written out: core's
+    # TaggedClassesHaveATargetTest reads a select as literal text
+    select = [
+        "--select-method=com.legend.integration.TsDocumentsTest#everyExampleAnswersAsOnThePlatformPart1",
+        "--select-method=com.legend.integration.TsDocumentsTest#everyExampleAnswersAsOnThePlatformPart2",
+        "--select-method=com.legend.integration.TsDocumentsTest#everyExampleAnswersAsOnThePlatformPart3",
+        "--select-method=com.legend.integration.TsDocumentsTest#everyExampleAnswersAsOnThePlatformPart4",
+    ],
     runtime_deps = [
         ":drivers",
         "@snowflake_jdbc//jar",
