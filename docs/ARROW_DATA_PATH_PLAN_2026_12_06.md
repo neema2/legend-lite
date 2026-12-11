@@ -137,7 +137,8 @@ pull request, 2026-12-09: "Gate PRs on the measures that repeat; move the timing
   on macOS (proposed by the contributor, 2026-12-10, awaiting the owner's ruling).
 - **The nightly** (Linux x86's extra lanes, `//gates:nightly_reports`; in `//gates:heavy`):
   `//core:arrow_scorecard_timing_test` (`ArrowScorecardTimingTest.java`: first byte, run-ahead, speed, concurrency),
-  each row gated on Linux x86_64 alone and printed elsewhere (`ArrowScorecardTest.TIMED`). No per-push PR shard runs
+  each pinned row gated on Linux x86_64 alone and printed elsewhere (`ArrowScorecardTest.TIMED`); speed has no pin
+  since 2026-12-12 and is printed, gated nowhere (the table's row). No per-push PR shard runs
   it; a PR labelled `run-heavy` runs the nightly's extra lanes, and this card with them (so a PR that takes
   `run-heavy` meets the first-byte row's narrow margin: put to the owner, 2026-12-10). `exclusive`: no other test runs
   beside it, as its rows were pinned from runs where the perf lane had a job of its own. It runs first what ran before
@@ -160,8 +161,8 @@ accepts it); the next `tools/ci/repack.sh` places them by measured time.
 | `arrow.alloc_x100_per_answer_byte` | the same per byte of the answer, x100 (the copies) | the same counter | pin + 10% | 2,877 | 2,573 |
 | `arrow.first_byte_x100` | time to the answer's first byte as a share of its last, x100, one HTTP request | within one request | nightly, Linux x86_64: pin + 15% or 2 | 98 | 2 (pinned at the target, 10: platform-bound) |
 | `arrow.run_ahead_x100` | back pressure: the share of the request's allocation the server has made while a client that read 1 MB waits, x100 | allocation counters, not the heap (a heap reading was 52 MB in four runs of eight and 0 in the others: the JDK's direct-buffer copy and the JIT) | nightly, Linux x86_64: pin + 10% or 2 | 100 | 4 (pinned at the target, 25: Linux's socket buffers autotune larger than macOS's) |
-| `arrow.speed_x100` | one HTTP request's time over the raw JDBC read of the same rows, x100 | same job, median of 5 | nightly, Linux x86_64: pin + 15% | 126-132 | 128-131 on macOS; 169-191 on Linux x86_64 CI, pinned 191 |
-| `arrow.concurrent_x100` | four requests at once over four single ones, x100 | same job | nightly, as speed | 99-102 | 26 on macOS; 44-50 on Linux x86_64 CI, pinned 50 |
+| `arrow.speed_x100` | one HTTP request's time over the raw JDBC read of the same rows, x100 | same job, median of 5 | none since 2026-12-12: measured by the nightly and reported (until then nightly, Linux x86_64: pin + 15%) | 126-132 | 128-131 on macOS; 169-191 on Linux x86_64 CI, pinned 191 until 2026-12-12 |
+| `arrow.concurrent_x100` | four requests at once over four single ones, x100 | same job | nightly, Linux x86_64: pin + 15% | 99-102 | 26 on macOS; 44-50 on Linux x86_64 CI, pinned 50 |
 | `arrow.same_answer` | the HTTP answer byte for byte the in-process run's | same job | must be 1 | 1 | 1 |
 | `arrow.capped_heap_passes` | 10,000,000 rows (about 552 MB of answer, twice the heap) asked of the server over a socket, in a 256 MB heap | its own target | the pin, either way | no (out of memory; measured at 4,000,000 rows through the route) | yes |
 
@@ -258,6 +259,11 @@ optional writer work) not started.
 - Split 2026-12-10, by the owner's ruling of 2026-12-09 on the scorecard lane ("accepted, with the change in item 2"):
   every PR gates on the rows that repeat; first byte, run-ahead, speed and concurrency moved, their pins unchanged, to
   `//core:arrow_scorecard_timing_test`, which the nightly runs, gated on Linux x86_64 (section 3).
+- Speed unpinned 2026-12-12 (must-fix 1 of the owner's side's audit of P0's pull request, 2026-12-11): 32 runs of the
+  timing card on Linux x86_64 measured 160 to 230 against its limit of 219, three of them over, so the row is measured
+  and reported with no gate until the nightly's own runs, about two weeks of them, give it a pin
+  (`ArrowScorecardTest.PINS`; `docs/gates/log/2026-12-12-the-arrow-scorecard-s-speed-row-reported-not-gated.md`). The
+  other three timing rows held in all 32 and stay gated.
 - Differences from the items above: the streamed answer is data the route writes to a response the server owns
   (`LiteV1Api.Response`), not a callback; a response the edge made would be a hook, so the response that holds whole
   answers is the product's (`LiteV1Api.Buffered`, pinned as edge-only with its reason). `LiteV1Api.route` takes the
