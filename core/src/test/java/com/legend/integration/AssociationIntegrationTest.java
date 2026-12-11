@@ -500,6 +500,43 @@ class AssociationIntegrationTest {
         }
 
         @Test
+        @DisplayName("A sort key read through a to-one, a take, then a to-many project: the cut counts people")
+        void testToOneSortKeyTakeThenToManyProject() throws SQLException {
+            // the sort READS the firm join, so it stays below the cut; the
+            // addresses join no op reads moves above it. By firm: Alice and
+            // Bob (Acme), then Charlie (Globex): the first two, three rows
+            var r = exec(fullModel(),
+                "test::Person.all()->filter(p|$p.id < 4)->sortBy(p|$p.firm.legalName->toOne())->take(2)->project(~[name:x|$x.name, city:x|$x.addresses.city])");
+            assertEquals(3, r.rowCount());
+            assertEquals(Set.of("Alice", "Bob"), new HashSet<>(colStr(r, 0)));
+            assertEquals(Set.of("NYC", "LA", "Chicago"), new HashSet<>(colStr(r, 1)));
+        }
+
+        @Test
+        @DisplayName("A filter through a to-one also projected, a take, then a to-many project: the cut counts people")
+        void testToOneFilterTakeThenToOneAndToManyProject() throws SQLException {
+            // the filter reads the firm join (it stays below the cut, and the
+            // projection's firm column reads it there); the addresses join
+            // moves above: Alice, Acme, both her addresses
+            var r = exec(fullModel(),
+                "test::Person.all()->filter(p|$p.firm.legalName == 'Acme')->sortBy(p|$p.name)->take(1)->project(~[name:x|$x.name, firm:x|$x.firm.legalName, city:x|$x.addresses.city])");
+            assertEquals(List.of("Alice", "Alice"), colStr(r, 0));
+            assertEquals(List.of("Acme", "Acme"), colStr(r, 1));
+            assertEquals(Set.of("NYC", "LA"), new HashSet<>(colStr(r, 2)));
+        }
+
+        @Test
+        @DisplayName("A take before a to-one-only project moves nothing: one row a person")
+        void testTakeThenToOneProjectMovesNothing() throws SQLException {
+            // no column of many values: the cut and the firm join fold as
+            // before CutBeforeFanOut, and the answer is the first two people
+            var r = exec(fullModel(),
+                "test::Person.all()->sortBy(p|$p.name)->take(2)->project(~[name:x|$x.name, firm:x|$x.firm.legalName])");
+            assertEquals(List.of("Alice", "Bob"), colStr(r, 0));
+            assertEquals(List.of("Acme", "Acme"), colStr(r, 1));
+        }
+
+        @Test
         @DisplayName("Filter to-many: multiple matches still returns person once")
         void testFilterToManyMultipleMatchesOnePerson() throws SQLException {
             // ROW SEMANTICS (engine testInNegated golden — a bare LEFT JOIN

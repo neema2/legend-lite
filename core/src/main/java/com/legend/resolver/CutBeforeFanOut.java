@@ -41,8 +41,18 @@ import java.util.Set;
  * order.
  *
  * <p>Only when it changes an answer: a positional cut in the chain, a
- * projected column of many values, and a to-many hop among the joins it
- * moves. Every other shape folds exactly as before.
+ * {@code project} terminal with a projected column of many values, and a
+ * to-many hop among the ASSOCIATION joins no op reads. Every other shape folds
+ * exactly as before.
+ *
+ * <p>Open (2026-12-11, the PR's audit): these shapes still count joined rows,
+ * the same answer as before this class -- a to-many mapped inside the class
+ * mapping ({@code addresses: [db]@PersonAddress}, no association); a to-many
+ * the projection reaches through a to-one hop an op reads
+ * ({@code filter($p.dept.name == ..)->take(1)->project($x.dept.org.departments.name)});
+ * a {@code groupBy} terminal; a filter on the projected to-many path itself.
+ * legend-engine raises on a cut before a to-many projection ("Cannot cast a
+ * collection of size 0 to multiplicity [1]"); lite answers Pure's way.
  */
 final class CutBeforeFanOut {
 
@@ -53,6 +63,10 @@ final class CutBeforeFanOut {
      * The association joins to fold above the chain's ops, in their fold
      * order; empty when the cut cannot miscount (see the class comment).
      *
+     * @param ctx          the model, for a hop's multiplicity
+     * @param cs           the class the chain starts from
+     * @param ops          the chain's ops, outermost first
+     * @param top          the chain's terminal; only a {@code project} moves joins
      * @param opPaths      the navigation paths the chain's ops read
      * @param joinsByChain the registered joins, by dotted chain key
      * @param assocJoins   every registered join, in fold order
@@ -82,7 +96,7 @@ final class CutBeforeFanOut {
             } else {
                 unread.add(e.getValue());
                 toMany |= isToManyHop(ctx, cs, List.of(e.getKey().split("\\.")))
-                        || fansOut(ctx, e.getValue().target().classFqn(),
+                        || carriesToMany(ctx, e.getValue().target().classFqn(),
                                 e.getValue().targetSubNavs());
             }
         }
@@ -183,7 +197,7 @@ final class CutBeforeFanOut {
     /** A join's target carries a to-many navigation INSIDE it (a hop's own
      * navigate slots ride its join: {@code $e.instrument.news}, the news
      * joined within the instrument's). */
-    private static boolean fansOut(ModelContext ctx, String classFqn,
+    private static boolean carriesToMany(ModelContext ctx, String classFqn,
             Map<String, Substitution.SubNav> subNavs) {
         for (var e : subNavs.entrySet()) {
             var pr = ctx.findProperty(classFqn,
@@ -194,7 +208,7 @@ final class CutBeforeFanOut {
             if (pr.multiplicity().isMany()
                     || (pr.type() instanceof com.legend.compiler.element.type
                             .Type.ClassType ct
-                            && fansOut(ctx, ct.fqn(), e.getValue().children()))) {
+                            && carriesToMany(ctx, ct.fqn(), e.getValue().children()))) {
                 return true;
             }
         }
