@@ -83,3 +83,15 @@ lists `tools/guards/shrink_only.py` pins, and ledger, ratchet, census, allowlist
 a guard it misses (one known only by reading it) is the auditor's to raise, as section 4 already lets it. Four audit
 rounds of the enforcing PR each found more guards a pattern misses; the user, asked how to end it, 2026-12-10: "Pick
 something that can choose medium high Xhigh as needed".
+
+## Amended (2026-12-11): the PR's author may post their own audit
+
+The user, 2026-12-11, asked "I want contributors to also be able to post their own audits too right?", then, on the
+proposal "a record counts if it's posted by an owner or member, or by the PR's own author; your approving review of
+the exact commit is still required on a PR by someone outside the organization": "Yes, author's own audit counts".
+
+A record line counts when its comment is by an owner or member of the repository, or by the PR's own author (section
+6.1 named owners and members only); everything else in section 3 holds, so a PR not authored by the user's account
+still needs the user's approving review of its head. The cause found on the way: the gate never counted a record,
+because the user's membership of the `neems2` organization was private and GitHub showed their comments to the
+workflow's token as `CONTRIBUTOR`; the user made it public, and the gate then read them (run 48753981682, attempt 2).

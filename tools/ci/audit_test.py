@@ -26,8 +26,11 @@ SIGNED_WRAPPED = ('# R\n\n**Signed off:** the user, 2026-12-10, on the proposal:
 NOGIT = None
 
 
-def comment(body, assoc="OWNER", at="2026-12-10T10:00:00Z"):
-    return {"body": body, "author_association": assoc, "created_at": at}
+def comment(body, assoc="OWNER", at="2026-12-10T10:00:00Z", who=None):
+    c = {"body": body, "author_association": assoc, "created_at": at}
+    if who is not None:
+        c["user"] = {"login": who}
+    return c
 
 
 def record(sha=HEAD, tier=2, effort="xhigh", verdict="pass", design="none:fix"):
@@ -350,6 +353,38 @@ class Gate(unittest.TestCase):
             self.assertEqual(want, got, reviews)
         # approved, it still needs its audit
         self.assertEqual("pending", gate.gate_pr(FakeRepo(author="contributor", reviews=[review("APPROVED")]), 5, NOGIT)[1])
+
+    def approval(self):
+        return [{"user": {"login": gate.USER}, "state": "APPROVED", "commit_id": HEAD}]
+
+    def test_an_outside_authors_own_record_counts_and_still_waits_for_the_users_review(self):
+        # the merge flow, amended 2026-12-11: "Yes, author's own audit counts"
+        own = [comment(record(), assoc="CONTRIBUTOR", who="contributor")]
+        waits = "someone else's PR: waiting for the user's approving review of %s" % HEAD[:10]
+        self.assertEqual((HEAD, "pending", waits), gate.gate_pr(FakeRepo(comments=own, author="contributor"), 5, NOGIT))
+        self.assertEqual((HEAD, "success", "audited at tier 2, xhigh"),
+                         gate.gate_pr(FakeRepo(comments=own, author="contributor", reviews=self.approval()), 5, NOGIT))
+        # the author's own record is judged as any other: a fail, or another head's, does not pass
+        for rec, want in ((record(verdict="fail"), "failure"), (record(sha=OTHER), "pending")):
+            repo = FakeRepo(comments=[comment(rec, assoc="NONE", who="contributor")], author="contributor",
+                            reviews=self.approval())
+            self.assertEqual(want, gate.gate_pr(repo, 5, NOGIT)[1], rec)
+
+    def test_a_record_by_neither_a_member_nor_the_prs_author_does_not_count(self):
+        for assoc in ("CONTRIBUTOR", "COLLABORATOR", "NONE"):
+            repo = FakeRepo(comments=[comment(record(), assoc=assoc, who="passerby")], author="contributor",
+                            reviews=self.approval())
+            self.assertEqual((HEAD, "pending", "no audit record for %s yet (tier 2)" % HEAD[:10]),
+                             gate.gate_pr(repo, 5, NOGIT), assoc)
+        # nor on the user's own PR
+        repo = FakeRepo(comments=[comment(record(), assoc="CONTRIBUTOR", who="contributor")])
+        self.assertEqual("pending", gate.gate_pr(repo, 5, NOGIT)[1])
+
+    def test_a_members_record_on_an_outsiders_pr_counts_as_before(self):
+        ok = [comment(record(), assoc="MEMBER", who=gate.USER)]
+        self.assertEqual("pending", gate.gate_pr(FakeRepo(comments=ok, author="contributor"), 5, NOGIT)[1])
+        self.assertEqual((HEAD, "success", "audited at tier 2, xhigh"),
+                         gate.gate_pr(FakeRepo(comments=ok, author="contributor", reviews=self.approval()), 5, NOGIT))
 
     def test_a_guard_deleted_or_rewritten_without_archunit_is_still_tier_2(self):
         # the audit of #205's second round: ArchUnit is read at the base too
