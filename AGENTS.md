@@ -284,8 +284,10 @@ with the user's words: [the ruling](docs/decisions/dev-loop-and-landing-2026-12-
   `//gates:cloud_bigquery_known_red`: the nightly's quarantine, normally empty once the heavy failures are fixed) are in
   no gating job. **A PR never adds a known red** (the user, 2026-12-10), and nothing PRs run is ever one: it is fixed or
   reverted.
-- **The nightly** runs twice a day, everything afresh on every platform, and fills the cache; PRs never read it. A flaky
-  test gets one retry everywhere, and every flaky test is reported.
+- **The nightly** runs twice a day, everything afresh, and fills the cache; PRs never read it. Linux x86-64 runs every
+  lane (`//gates:lanes`); macOS, Windows and Linux arm64 run `//gates:lanes_every_platform` (all but the heavy and
+  browser lanes, for now: the user, 2026-12-11). A flaky test gets one retry everywhere, and every flaky test is
+  reported.
 - **What judges a change** is the tests' answers and the product's SQL size pins, which only go down. SQL text staying
   the same is not a goal.
 
