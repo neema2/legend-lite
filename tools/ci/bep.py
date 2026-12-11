@@ -25,9 +25,11 @@ results.json:
   analysis_failed  the tests that did not analyse (Bazel's console never lists them)
   runs       {label: [{"shard", "attempt", "start", "seconds", "status", "cached"}]}: each run of a test, a shard's and a
              retry's apart (version 3, the cloud jobs within eight minutes, 2026-12-11: a sharded test's summary sums its
-             shards, which hid the #TS island's slowest one); start in seconds after the job's first test started, so a
-             test that waited for a slot shows it
-  cases      {label: [[test case, seconds], ...]}: a test's slowest test cases, at most CASES, read from each run's
+             shards, which hid the #TS island's slowest one); start in seconds after the job's first test's: when Bazel
+             scheduled the attempt (BEP's testAttemptStartMillisEpoch), before any wait for the runner's memory, so a
+             test held back for memory shows no later start (the audit of #232, round 2)
+  cases      {label: [[test case, seconds], ...]}: a test's slowest test cases, at most CASES, a retry's named with its
+             attempt ("name (attempt 2)"), read from each run's
              test.xml where the run left it on this runner (a test run here; a cached one's stays in the cache): the
              name and the time JUnit wrote, nothing else of the file (a cloud test's log may hold what its credentials
              see: gates-run.yml uploads no cloud job's logs)
@@ -116,7 +118,9 @@ def read(path):
             for out in t.get("testActionOutput") or []:
                 xml = local_file(out.get("uri")) if out.get("name") == "test.xml" else None
                 if xml:
-                    cases.setdefault(label, []).extend(cases_of(xml))
+                    attempt = int(at.get("attempt", 0))
+                    cases.setdefault(label, []).extend(
+                        (n + (" (attempt %d)" % attempt if attempt > 1 else ""), s) for n, s in cases_of(xml))
         elif k == "testSummary" and label:
             if "testSummary" in e:
                 s = e["testSummary"]

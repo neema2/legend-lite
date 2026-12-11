@@ -231,7 +231,8 @@ jobs:
 
   # THE CLOUD DATABASES ON A PR (the label run-cloud; the user, 2026-12-09): the nightly's cloud jobs, with the cache
   # (cacheable since 2026-12-09: pct/BUILD.bazel's cloud lanes), judged by Bazel's exit code. One-shot: on for one run. The repository's AWS key reaches a branch of this repository only (never a fork's PR).
-  # Fourteen jobs at once, each a suite of gates/BUILD.bazel's cloud groups, its tests at once (the cloud jobs within
+  # Fourteen jobs at once, each a suite of gates/BUILD.bazel's cloud groups, its tests at once as far as Bazel's memory
+  # budget lets them (the cloud jobs within
   # eight minutes, 2026-12-11: docs/records/ci-bazel-judges-2026-12-10/PLAN.md section 6.13; four jobs and 25 to 31
   # minutes until then). AFTER THE BUILD STAGE, under the PR's cap of 50 jobs at once: the stage, the early shards and
   # the late ones all start with the plan, 46 to 48 jobs a minute in (runs 48750298138, 48800212637), and fall to about

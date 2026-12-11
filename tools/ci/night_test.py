@@ -254,7 +254,7 @@ class Bep(unittest.TestCase):
                          [(x["shard"], x["attempt"], x["start"], x["seconds"]) for x in r["runs"]["//c:island"]])
         self.assertEqual([(None, True)], [(x["start"], x["cached"]) for x in r["runs"]["//c:cached"]])
         # the slowest first, a case of no time left out, nothing of the file but the names and times
-        self.assertEqual({"//c:island": [["IslandTest#slower()", 300.0], ["IslandTest#slower()", 300.0],
+        self.assertEqual({"//c:island": [["IslandTest#slower()", 300.0], ["IslandTest#slower() (attempt 2)", 300.0],
                                          ["IslandTest#slow()", 90.5], ["IslandTest#quick()", 1.25]]}, r["cases"])
         self.assertNotIn("secret", json.dumps(r))
         text = bep.summary(r)

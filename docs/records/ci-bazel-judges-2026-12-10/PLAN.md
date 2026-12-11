@@ -747,10 +747,13 @@ Each job's last 2 to 16 s are its results' upload. So:
   a cloud against 40 s on DuckDB in the same night (48726067222). Bazel ran three or four of a job's ten at once:
   `--local_test_jobs=12` (gates-run.yml's `test-jobs`) was capped by `--jobs`, the runner's four cores ("WARNING: High
   value for --local_test_jobs: 12. This exceeds the value for --jobs: 4. Only up to 4 local tests will run
-  concurrently", in every cloud job's log). Nothing else held them: with `--local_test_jobs` set, Bazel 9.3.3 counts
-  local tests and nothing else (`TestTargetProperties.getLocalResourceUsage`), so neither a test's `resources:memory`
-  tag nor .bazelrc's `--local_resources=memory=HOST_RAM*.6` limits a cloud test (the audit of #232, S2). So a job's
-  tests took 325 to 660 s for 716 to 1,525 s of test time, where its slowest single test took at most 276 s.
+  concurrently", in every cloud job's log). Memory held them too: with `--local_test_jobs` set, Bazel 9.3.3 counts
+  each test's `resources:memory` tag (its `memory_mb`) against .bazelrc's `--local_resources=memory=HOST_RAM*.6`,
+  about 9.6 GB on a 16 GB runner, beside the number of tests (`StandaloneTestStrategy`, `SimpleSpawn`,
+  `ResourceSetOrBuilder` and `ResourceManager`, read at 9.3.3's tag, and a 9.3.3 experiment, by the audit of #232's
+  second round; its first round's S2 said the opposite, which was wrong). Two channel A JVMs of 4,096 MB fill it, so
+  progress lines such as "(4 actions, 2 running)" stay for minutes. So a job's tests took 325 to 660 s for 716 to
+  1,525 s of test time, where its slowest single test took at most 276 s.
 - **The #TS job is the island's slowest shard, and Snowflake's compiler.** Its eleven runs (the documents, four replay
   parts, six island shards) went four at a time for the same reason; in the night 48726067222 the four replay parts
   started first, the documents at 225 s, and the island's first shard at 373 s, which then ran 1,100 s alone to the
@@ -794,9 +797,11 @@ once either way. The cloud jobs end about 1.5 minutes later for it: a PCT job at
 the run at worst, 6.5 typically. The night is not a PR: its cloud starts at once as before, ten jobs more beside the
 night's 94 to 98 (section 6.9; NIGHTLY-DESIGN.md 9.8), the cloud's cap outside NIGHT_SLOTS (150).
 
-**What keeps a job inside its runner is the packing alone** (S2 above): no memory tag holds a cloud test back, so a
-job's tests all start, and their heaps add up to at most 12,288 MB (the Grammar and Unclassified jobs' four JVMs) on a
-16 GB runner. **A new cloud test goes into a job's suite** (gates/BUILD.bazel's `cloud_<database>_<part>`, or the #TS
+**What keeps a job inside its runner is Bazel's memory budget** (above: each test's `memory_mb` against about 9.6 GB),
+not the packing alone; the packing decides how many of a job's tests fit in it at once. A suite's two (4,096 and
+2,048 MB) run together; the Grammar and Unclassified jobs' four (12,288 MB) run three at once, so a channel B test waits
+for a channel A test to end (50 to 65 s in 48802902006); each #TS job's tests (1,024 MB each, at most nine in the
+budget) all at once. **A new cloud test goes into a job's suite** (gates/BUILD.bazel's `cloud_<database>_<part>`, or the #TS
 jobs'): one listed only in a database's group (`cloud_databricks` and the like) passes the lane guard and
 `//tools/ci:heavy_groups_test` and runs in no job (the audit of #232, nit 3).
 
@@ -811,9 +816,11 @@ PR. Gates run 48802902006, green, 22.0 minutes from creation to its last job's e
 to 31):
 - **At once:** the peak was 46 jobs, 54 s in, before the cloud; the build stage ended at 93 s and the fourteen cloud
   jobs started at 99 s; 42 at once at 120 s, and never more after.
-- **The twelve PCT jobs: 184 to 292 s each** (3.1 to 4.9 minutes), each job's tests started within 2.6 s of each
-  other (`results.json`'s runs: no test waited, the Grammar and Unclassified jobs' four included), 41 to 84 s to the
-  first test. The last ended 6.6 minutes into the run.
+- **The twelve PCT jobs: 184 to 292 s each** (3.1 to 4.9 minutes), 41 to 84 s to the first test. The last ended 6.6
+  minutes into the run. `results.json`'s runs put each job's tests within 2.6 s of each other, but a run's `start` is
+  when Bazel scheduled it, before it waits for memory: in the three Grammar and Unclassified jobs "(4 actions, 2
+  running)" stayed for 40 s or more, and the channel B tests waited about 50 to 65 s for a channel A test to end (the
+  audit of #232's second round).
 
 | PCT job | Its length | Its tests, each (channel A, B; the last job's A Grammar, A Unclassified, B Grammar, B Unclassified) |
 |---|---|---|
