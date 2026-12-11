@@ -164,9 +164,10 @@ jobs:
             map=${MAP:-tools/ci/shards-$PLATFORM.json}
             [ -f "$map" ] || map=tools/ci/shards.json
             echo "the shard map: $map"
-            # THE PR SHARDS (tools/ci/shards.json, packed by measured time by tools/ci/shards.py; //tools/ci:shards_test
-            # holds every lane test in exactly one job): the lanes kept whole, then the shards (the product job is the
-            # build stage's since 2026-12-08)
+            # THE PLATFORM'S SHARDS (tools/ci/shards.json for Linux x86-64, shards-<platform>.json for the others,
+            # packed by measured time by tools/ci/shards.py; //tools/ci:shards_test holds each map to exactly its
+            # platform suite's tests, tools/ci/platform_suites.bzl, each in one job): the lanes kept whole, then the
+            # shards (the product job is the build stage's since 2026-12-08)
             # Since 2026-12-08 a shard is EARLY (none of its tests reads a piece of the build stage: started with the
             # stage, by gate.yml's linux-early) or LATE (started after it, by gate.yml's linux); STAGE picks one, or
             # both when empty. The product's checks are early; a whole lane is late (the warehouse reads the images).

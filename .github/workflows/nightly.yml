@@ -1,6 +1,7 @@
 # THE NIGHTLY (the CI clean sheet, 2026-12-07; rebuilt simple, 2026-12-09: docs/records/ci-clean-sheet-2026-12-07/
-# NIGHTLY-SIMPLE.md, the design of record). Twice a day on main, 12 hours apart, every test on every platform runs
-# afresh -- each test step builds from the cache first, then runs its tests with no cached result and uploads them
+# NIGHTLY-SIMPLE.md, the design of record). Twice a day on main, 12 hours apart, each platform's suite runs afresh
+# (tools/ci/platform_suites.bzl: every lane on Linux x86-64; the others all but the heavy and browser lanes) -- each
+# test step builds from the cache first, then runs its tests with no cached result and uploads them
 # (.bazelrc's test:nightly), so the PRs that follow find them in the cache -- with Linux x86's extra lanes (the
 # measurements and the scale tests, which PRs run only by the label run-heavy) and the cloud databases. Since 2026-12-10
 # the PR lanes hold the heavy correctness tests (CI where Bazel judges, PR 5), which Linux x86's map runs with every

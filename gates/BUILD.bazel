@@ -686,7 +686,8 @@ test_suite(
 )
 
 # THE LANES EVERY PLATFORM RUNS (CI where Bazel judges, PR 5, 2026-12-11): what CI runs on macOS, Windows and Linux
-# arm64, each night and on a `run-platforms` PR; Linux x86-64 runs `lanes`, every lane. Every lane of `lanes` but the
+# arm64 each night, and on macOS and Windows on a `run-platforms` PR (Linux arm64 runs gate.yml's four lanes there);
+# Linux x86-64 runs `lanes`, every lane. Every lane of `lanes` but the
 # heavy correctness lanes (servers, pct_more, corpora), for now (the user, 2026-12-11, asked whether #211 should keep
 # the heavy tests on Linux x86 only: "Yes keep heavy to Linux for now"), and `browser`, whose tests answer the same on
 # every platform. The user, of a first cut that put constraints on each test: "What is the right expert bazel way to do

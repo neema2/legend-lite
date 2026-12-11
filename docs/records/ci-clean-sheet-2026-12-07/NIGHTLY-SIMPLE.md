@@ -41,7 +41,8 @@ bash code that has no test". So the design was made smaller first, and what is l
 
 ## The goal
 
-Every night, on `main`: run every test on every platform fresh, fill the cache so the next day's PRs are fast, and put
+Every night, on `main`: run each platform's tests fresh (every lane on Linux x86-64; the others all but the heavy and
+browser lanes, `tools/ci/platform_suites.bzl`, 2026-12-11), fill the cache so the next day's PRs are fast, and put
 each failure in front of the people who can fix it. Infrastructure trouble costs time, never coverage. Nothing a
 stranger can create (a fork's run, its title, its branch name, its files) can steer any of it.
 
