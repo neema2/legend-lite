@@ -220,8 +220,9 @@ public class DuckDb extends AnsiSqlRenderer {
             case VARIANCE -> aggregate(writer, "VARIANCE", r);
             case STDDEV -> aggregate(writer, "STDDEV", r);
             case WAVG, HASH_LIST, IS_DISTINCT_MARK, UNIQUE_VALUE_ONLY -> throw loweringMarker(r);
-            // a window function is a ranking or value function, never an aggregate (windowCall writes it)
-            case ROW_NUMBER, RANK, DENSE_RANK, PERCENT_RANK, CUME_DIST, NTILE, LAG, LEAD, FIRST_VALUE, LAST_VALUE,
+            // a window function is a ranking or value function, never an aggregate (windowCall writes it), and so is
+            // an exponential moving average (an ordered window's: the lowering refuses one anywhere else)
+            case EMA, ROW_NUMBER, RANK, DENSE_RANK, PERCENT_RANK, CUME_DIST, NTILE, LAG, LEAD, FIRST_VALUE, LAST_VALUE,
                  NTH_VALUE -> throw windowFunction(r);
         };
     }
@@ -969,6 +970,40 @@ public class DuckDb extends AnsiSqlRenderer {
     }
 
     // ---- list idioms: DuckDB is the lambda backend ----
+
+    /** An ordered window's exponential moving average (lite's {@code ema(values, alpha)}): DuckDB has none, so the
+     *  frame's values as a list, folded in its order -- {@code list_reduce} starts at the first, then
+     *  {@code alpha * v + (1 - alpha) * acc}, a null skipped (the fold so far kept), a NaN carried as arithmetic
+     *  carries it; a frame of no rows, or of nulls only, is null. The values as doubles: a fold's accumulator is
+     *  its list's element type (measured 1.4.4). The frame is the query's own, whole: every row folds every value its
+     *  frame holds. Every other window call as the base writes it.
+     *
+     *  <p>Its cost is the frame's: a running frame (from the partition's start) folds each row's whole history, so a
+     *  partition of n rows costs about n^2 / 2 steps and as many values held -- measured 2026-12-11, DuckDB 1.5.6 (the
+     *  pin): 25,000 prints over 100 names (the largest 3,944) 0.21 s; one name's 4,000 prints 0.25 s, 10,000 1.1 s,
+     *  20,000 5.1 s, 40,000 DuckDB's own "Out of Memory Error" under a 3 GB limit. A bounded frame
+     *  ({@code rows(-421, 0)}: the last 422 values) costs its length a row (one name's 100,000 prints 0.72 s), and
+     *  means what it says (register: ema-moving-average). */
+    @Override
+    protected SqlWriter windowCall(SqlWriter writer, SqlExpr.WindowCall w) {
+        if (!(w.fn() instanceof com.legend.sql.SqlAgg.Reducer r) || r.fn() != com.legend.sql.SqlAgg.Fn.EMA) {
+            return super.windowCall(writer, w);
+        }
+        SqlExpr alpha = r.args().get(1);
+        com.legend.sql.SqlAgg.Reducer list = new com.legend.sql.SqlAgg.Reducer(com.legend.sql.SqlAgg.Fn.LIST,
+                List.of(new SqlExpr.Cast(r.args().get(0), com.legend.sql.SqlType.Scalar.DOUBLE, SqlExpr.Reason.OPERATOR)),
+                false, List.of());
+        SqlExpr values = new SqlExpr.WindowCall(list, w.partitionBy(), w.orderBy(), w.frame());
+        SqlExpr acc = SqlExpr.Column.param("acc", values);
+        SqlExpr v = SqlExpr.Column.param("v", values);
+        SqlExpr step = new SqlExpr.Case(List.of(
+                new SqlExpr.Case.When(SqlExpr.Call.of(SqlFn.IS_NULL, v), acc),
+                new SqlExpr.Case.When(SqlExpr.Call.of(SqlFn.IS_NULL, acc), v)),
+                SqlExpr.Call.of(SqlFn.PLUS, SqlExpr.Call.of(SqlFn.TIMES, alpha, v),
+                        SqlExpr.Call.of(SqlFn.TIMES, SqlExpr.Call.of(SqlFn.MINUS, new SqlExpr.FloatLit(1.0), alpha), acc)),
+                SqlExpr.Reason.OPERATOR);
+        return writer.expr(SqlExpr.Call.of(SqlFn.LIST_REDUCE, values, new SqlExpr.Lambda(List.of("acc", "v"), step)), 0);
+    }
 
     /** {@inheritDoc} A sub-query inside a list's function is refused by name here: DuckDB runs none there ("Binder
      *  Error: subqueries in lambda expressions are not supported", 1.5.6; measured by the equality measure,

@@ -335,7 +335,11 @@ class CatalogUpstreamDiffTest {
     // of RULINGS.md (docs/records/honest-verdicts-2026-12-05/, on claude/c07-wip-z7trsb at 6179dcb7)): the three
     // overloads of meta::legend::lite::executeInDbAsTheDatabaseHolds, legend-engine's executeInDb as its edition rows
     // name it (ruling 7, 2026-12-05) -- compiler-own, upstream declares no such function
-    private static final int NOT_UPSTREAM_MAX = 186;
+    // 186 -> 187 (2026-12-11, the Deephaven end-to-end plan's slice 1, its PRs ruled by the user 2026-12-10, "D1
+    // okay"): meta::legend::lite::ema (register: ema-moving-average, the user's trader screens, 2026-10-25), an
+    // exponential moving average over an ordered window -- upstream has none, a window's average over a frame its only
+    // moving average
+    private static final int NOT_UPSTREAM_MAX = 187;
     private static final int MISSING_MAX = 191;
     private static final int UNREADABLE_MAX = 16;
 

@@ -53,6 +53,7 @@ Database types planned with it: H2.
 | `UNIQUE_VALUE_ONLY` | not_here | `lowering marker reached the renderer` |  | 0 |
 | `VARIANCE` | emulated | `h2Aggregate: VARIANCE` |  | 0 |
 | `STDDEV` | emulated | `h2Aggregate: STDDEV` |  | 0 |
+| `EMA` | refused | `aggregate reached : no spelling yet` |  | 0 |
 | `ROW_NUMBER` | not_here | `is a window function: windowCall writes it` |  | 0 |
 | `RANK` | not_here | `is a window function: windowCall writes it` |  | 0 |
 | `DENSE_RANK` | not_here | `is a window function: windowCall writes it` |  | 0 |
@@ -100,6 +101,7 @@ Database types planned with it: Postgres.
 | `UNIQUE_VALUE_ONLY` | not_here | `lowering marker reached the renderer` |  | 0 |
 | `VARIANCE` | spelled | `VARIANCE` |  | 0 |
 | `STDDEV` | spelled | `STDDEV` |  | 0 |
+| `EMA` | refused | `aggregate reached : no spelling yet` |  | 0 |
 | `ROW_NUMBER` | not_here | `is a window function: windowCall writes it` |  | 0 |
 | `RANK` | not_here | `is a window function: windowCall writes it` |  | 0 |
 | `DENSE_RANK` | not_here | `is a window function: windowCall writes it` |  | 0 |
@@ -147,6 +149,7 @@ Database types planned with it: Snowflake.
 | `UNIQUE_VALUE_ONLY` | not_here | `lowering marker reached the renderer` |  | 0 |
 | `VARIANCE` | spelled | `VARIANCE (unordered)` |  | 0 |
 | `STDDEV` | spelled | `STDDEV (unordered)` |  | 0 |
+| `EMA` | refused | `aggregate reached : no spelling yet` |  | 0 |
 | `ROW_NUMBER` | not_here | `is a window function: windowCall writes it` |  | 0 |
 | `RANK` | not_here | `is a window function: windowCall writes it` |  | 0 |
 | `DENSE_RANK` | not_here | `is a window function: windowCall writes it` |  | 0 |
@@ -194,6 +197,7 @@ Database types planned with it: Trino.
 | `UNIQUE_VALUE_ONLY` | not_here | `lowering marker reached the renderer` |  | 0 |
 | `VARIANCE` | spelled | `VARIANCE (unordered)` |  | 0 |
 | `STDDEV` | spelled | `STDDEV (unordered)` |  | 0 |
+| `EMA` | refused | `aggregate reached : no spelling yet` |  | 0 |
 | `ROW_NUMBER` | not_here | `is a window function: windowCall writes it` |  | 0 |
 | `RANK` | not_here | `is a window function: windowCall writes it` |  | 0 |
 | `DENSE_RANK` | not_here | `is a window function: windowCall writes it` |  | 0 |
@@ -241,6 +245,7 @@ Database types planned with it: BigQuery.
 | `UNIQUE_VALUE_ONLY` | not_here | `lowering marker reached the renderer` |  | 0 |
 | `VARIANCE` | spelled | `VARIANCE (unordered)` |  | 0 |
 | `STDDEV` | spelled | `STDDEV (unordered)` |  | 0 |
+| `EMA` | refused | `aggregate reached : no spelling yet` |  | 0 |
 | `ROW_NUMBER` | not_here | `is a window function: windowCall writes it` |  | 0 |
 | `RANK` | not_here | `is a window function: windowCall writes it` |  | 0 |
 | `DENSE_RANK` | not_here | `is a window function: windowCall writes it` |  | 0 |
@@ -288,6 +293,7 @@ Database types planned with it: Databricks.
 | `UNIQUE_VALUE_ONLY` | not_here | `lowering marker reached the renderer` |  | 0 |
 | `VARIANCE` | spelled | `VARIANCE (unordered)` |  | 0 |
 | `STDDEV` | spelled | `STDDEV (unordered)` |  | 0 |
+| `EMA` | refused | `aggregate reached : no spelling yet` |  | 0 |
 | `ROW_NUMBER` | not_here | `is a window function: windowCall writes it` |  | 0 |
 | `RANK` | not_here | `is a window function: windowCall writes it` |  | 0 |
 | `DENSE_RANK` | not_here | `is a window function: windowCall writes it` |  | 0 |
@@ -335,6 +341,7 @@ Database types planned with it: DuckDB.
 | `UNIQUE_VALUE_ONLY` | not_here | `lowering marker reached the renderer` |  | 0 |
 | `VARIANCE` | spelled | `VARIANCE` |  | 0 |
 | `STDDEV` | spelled | `STDDEV` |  | 0 |
+| `EMA` | not_here | `is a window function: windowCall writes it` |  | 0 |
 | `ROW_NUMBER` | not_here | `is a window function: windowCall writes it` |  | 0 |
 | `RANK` | not_here | `is a window function: windowCall writes it` |  | 0 |
 | `DENSE_RANK` | not_here | `is a window function: windowCall writes it` |  | 0 |
@@ -382,6 +389,7 @@ Database types planned with it: ClickHouse.
 | `UNIQUE_VALUE_ONLY` | not_here | `lowering marker reached the renderer` |  | 0 |
 | `VARIANCE` | emulated | `sampled: varSampStableOrNull` |  | 0 |
 | `STDDEV` | emulated | `sampled: stddevSampStableOrNull` |  | 0 |
+| `EMA` | refused | `aggregate reached : no spelling yet` |  | 0 |
 | `ROW_NUMBER` | not_here | `is a window function: windowCall writes it` |  | 0 |
 | `RANK` | not_here | `is a window function: windowCall writes it` |  | 0 |
 | `DENSE_RANK` | not_here | `is a window function: windowCall writes it` |  | 0 |
@@ -429,6 +437,7 @@ Database types planned with it: SQLite.
 | `UNIQUE_VALUE_ONLY` | not_here | `lowering marker reached the renderer` |  | 0 |
 | `VARIANCE` | emulated | `aggregateArgs: (CASE WHEN count(…) > 1 THEN variance(…) END)` |  | 0 |
 | `STDDEV` | emulated | `aggregateArgs: (CASE WHEN count(…) > 1 THEN stdev(…) END)` |  | 0 |
+| `EMA` | refused | `aggregate reached : no spelling yet` |  | 0 |
 | `ROW_NUMBER` | not_here | `is a window function: windowCall writes it` |  | 0 |
 | `RANK` | not_here | `is a window function: windowCall writes it` |  | 0 |
 | `DENSE_RANK` | not_here | `is a window function: windowCall writes it` |  | 0 |
@@ -476,6 +485,7 @@ Database types planned with it: MariaDB.
 | `UNIQUE_VALUE_ONLY` | not_here | `lowering marker reached the renderer` |  | 0 |
 | `VARIANCE` | emulated | `aggregateArgs: VAR_SAMP(…)` |  | 0 |
 | `STDDEV` | emulated | `aggregateArgs: STDDEV_SAMP(…)` |  | 0 |
+| `EMA` | refused | `aggregate reached : no spelling yet` |  | 0 |
 | `ROW_NUMBER` | not_here | `is a window function: windowCall writes it` |  | 0 |
 | `RANK` | not_here | `is a window function: windowCall writes it` |  | 0 |
 | `DENSE_RANK` | not_here | `is a window function: windowCall writes it` |  | 0 |
@@ -523,6 +533,7 @@ Database types planned with it: MySQL.
 | `UNIQUE_VALUE_ONLY` | not_here | `lowering marker reached the renderer` | `as MariaDb` | 0 |
 | `VARIANCE` | emulated | `aggregateArgs: VAR_SAMP(…)` | `as MariaDb` | 0 |
 | `STDDEV` | emulated | `aggregateArgs: STDDEV_SAMP(…)` | `as MariaDb` | 0 |
+| `EMA` | refused | `aggregate reached : no spelling yet` | `as MariaDb` | 0 |
 | `ROW_NUMBER` | not_here | `is a window function: windowCall writes it` | `as MariaDb` | 0 |
 | `RANK` | not_here | `is a window function: windowCall writes it` | `as MariaDb` | 0 |
 | `DENSE_RANK` | not_here | `is a window function: windowCall writes it` | `as MariaDb` | 0 |
@@ -570,6 +581,7 @@ Database types planned with it: MongoDB.
 | `UNIQUE_VALUE_ONLY` | not_here | `lowering marker reached the renderer` |  | 0 |
 | `VARIANCE` | emulated | `pushed` |  | 0 |
 | `STDDEV` | emulated | `accumulate: $stdDevSamp` |  | 0 |
+| `EMA` | refused | `aggregate reached : no spelling yet` |  | 0 |
 | `ROW_NUMBER` | not_here | `is a window function: windowCall writes it` |  | 0 |
 | `RANK` | not_here | `is a window function: windowCall writes it` |  | 0 |
 | `DENSE_RANK` | not_here | `is a window function: windowCall writes it` |  | 0 |

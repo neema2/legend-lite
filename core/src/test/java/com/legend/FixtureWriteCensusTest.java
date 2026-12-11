@@ -101,7 +101,10 @@ class FixtureWriteCensusTest {
      *  the Arrow data path's P0, docs/ARROW_DATA_PATH_PLAN_2026_12_06.md section 3, rebased onto main 0f0a4a12c9,
      *  measured by the census's run on the rebased tree): the Arrow scorecard's generated relation, 1,000,000 rows
      *  from DuckDB's range(), which no model's data can say (ArrowScorecardTest, 1); the system census's total 949
-     *  with it (this file's 920 and SystemFixtureWriteCensusTest's 29), main's 948. */
+     *  with it (this file's 920 and SystemFixtureWriteCensusTest's 29), main's 948.
+     *  953 held (2026-12-11, the Deephaven end-to-end plan's slice 1, lite's ema, PR #244; its PRs ruled by the user
+     *  2026-12-10, "D1 okay"): EmaTest's four, two DuckDB sessions' own tables of prints (CREATE, INSERT) the EMA's
+     *  window folds, run on DuckDB itself; the total 953 with them, measured by the census's run on main's merge. */
     private static final int CEILING = 953;
 
     /** Each file's literal write sends (2026-11-11, B2c: the baseline as measured). */
@@ -221,6 +224,8 @@ class FixtureWriteCensusTest {
             // 2026-12-10, PR #212: H2's maxBy/minBy and time buckets run on a bare H2 session (the ceiling's note)
             Map.entry("core/src/test/java/com/legend/sql/dialect/H2ArgExtremeAndTimeBucketTest.java", 2),
             Map.entry("core/src/test/java/com/legend/sql/dialect/H2FirstInGroupTest.java", 2),
+            // 2026-12-11, the Deephaven plan's slice 1: lite's ema on a DuckDB session's own table (the ceiling's note)
+            Map.entry("core/src/test/java/com/legend/sql/dialect/EmaTest.java", 4),
             // 2026-11-12, the third re-audit's MUST-FIX 2(c): H2's keywords as columns on a bare session (the ceiling's
             // note)
             Map.entry("core/src/test/java/com/legend/sql/dialect/H2KeywordsTest.java", 4),

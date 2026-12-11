@@ -2074,6 +2074,9 @@ public final class Lowerer {
         List<SqlSelect.Projection> ps = new ArrayList<>(aggs.size());
         for (TypedAggCol a : aggs) {
             SqlExpr av = aggValue(base, a, cal == null ? null : cal.get(a));
+            if (Windows.holdsEma(av)) {
+                throw Windows.unordered();
+            }
             // §3b: the obligation sees through wrapping Calls
             if (Fold.orderUnionAggregateExpr(base, av)
                     instanceof Fold.OrderedAggExpr oa) {
@@ -2093,6 +2096,10 @@ public final class Lowerer {
      */
     SqlAgg.Reducer aggExpr(SqlSelect base, TypedAggCol a) {
         SqlExpr e = aggValue(base, a);
+        // a pivot's cell is a group's aggregate: an EMA's values have no order there (PR #244's audit, M3)
+        if (Windows.holdsEma(e)) {
+            throw Windows.unordered();
+        }
         if (!(e instanceof SqlAgg.Reducer r)) {
             throw new IllegalStateException("aggregate '" + a.name()
                     + "' composes multiple reducers (wavg) — PIVOT USING"
@@ -2216,6 +2223,21 @@ public final class Lowerer {
                         + argSpec.getClass().getSimpleName()
                         + " is not supported (literals only)");
             }
+        }
+        if (fn == SqlAgg.Fn.EMA && extra.size() != 1) {
+            // lite's ema takes its alpha as a constant -- a literal, or one reading no row, ema(2.0 / 11.0): a query's
+            // parameter (a variable, which the loop above reads as the reducer's own collection) has no spelling yet
+            // (PR #244's audits: round 1's S2, round 2's S1)
+            throw new com.legend.error.ModelException(com.legend.error.LegendCompileException.Phase.LOWER,
+                    "ema's alpha is a constant Float, as ema(0.1) or ema(2.0 / 11.0): an alpha a query's parameter"
+                            + " gives has no spelling yet");
+        }
+        if (fn == SqlAgg.Fn.EMA && (distinctValues || !aggOrder.isEmpty())) {
+            // the window's order is the fold's: its values made distinct, or ordered again, have none to fold by (PR
+            // #244's re-audit, M2: distinct() was dropped, the plain fold answered)
+            throw new com.legend.error.ModelException(com.legend.error.LegendCompileException.Phase.LOWER,
+                    "ema folds a window's values in the window's order: distinct() or a sort before it has no"
+                            + " meaning there, so it is refused -- write the ema over the window's own values");
         }
         Aggregates.AggFlavor flavor = Aggregates.aggFlavor(fn, flags, extra.size());
         fn = flavor.fn();

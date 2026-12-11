@@ -228,6 +228,7 @@ H2	H2	reducer	IS_DISTINCT_MARK	not_here	lowering marker reached the renderer		0
 H2	H2	reducer	UNIQUE_VALUE_ONLY	not_here	lowering marker reached the renderer		0
 H2	H2	reducer	VARIANCE	emulated	h2Aggregate: VARIANCE		0
 H2	H2	reducer	STDDEV	emulated	h2Aggregate: STDDEV		0
+H2	H2	reducer	EMA	refused	aggregate reached : no spelling yet		0
 H2	H2	reducer	ROW_NUMBER	not_here	is a window function: windowCall writes it		0
 H2	H2	reducer	RANK	not_here	is a window function: windowCall writes it		0
 H2	H2	reducer	DENSE_RANK	not_here	is a window function: windowCall writes it		0
@@ -465,6 +466,7 @@ Postgres	Postgres	reducer	IS_DISTINCT_MARK	not_here	lowering marker reached the 
 Postgres	Postgres	reducer	UNIQUE_VALUE_ONLY	not_here	lowering marker reached the renderer		0
 Postgres	Postgres	reducer	VARIANCE	spelled	VARIANCE		0
 Postgres	Postgres	reducer	STDDEV	spelled	STDDEV		0
+Postgres	Postgres	reducer	EMA	refused	aggregate reached : no spelling yet		0
 Postgres	Postgres	reducer	ROW_NUMBER	not_here	is a window function: windowCall writes it		0
 Postgres	Postgres	reducer	RANK	not_here	is a window function: windowCall writes it		0
 Postgres	Postgres	reducer	DENSE_RANK	not_here	is a window function: windowCall writes it		0
@@ -702,6 +704,7 @@ Snowflake	Snowflake	reducer	IS_DISTINCT_MARK	not_here	lowering marker reached th
 Snowflake	Snowflake	reducer	UNIQUE_VALUE_ONLY	not_here	lowering marker reached the renderer		0
 Snowflake	Snowflake	reducer	VARIANCE	spelled	VARIANCE (unordered)		0
 Snowflake	Snowflake	reducer	STDDEV	spelled	STDDEV (unordered)		0
+Snowflake	Snowflake	reducer	EMA	refused	aggregate reached : no spelling yet		0
 Snowflake	Snowflake	reducer	ROW_NUMBER	not_here	is a window function: windowCall writes it		0
 Snowflake	Snowflake	reducer	RANK	not_here	is a window function: windowCall writes it		0
 Snowflake	Snowflake	reducer	DENSE_RANK	not_here	is a window function: windowCall writes it		0
@@ -939,6 +942,7 @@ Trino	Trino	reducer	IS_DISTINCT_MARK	not_here	lowering marker reached the render
 Trino	Trino	reducer	UNIQUE_VALUE_ONLY	not_here	lowering marker reached the renderer		0
 Trino	Trino	reducer	VARIANCE	spelled	VARIANCE (unordered)		0
 Trino	Trino	reducer	STDDEV	spelled	STDDEV (unordered)		0
+Trino	Trino	reducer	EMA	refused	aggregate reached : no spelling yet		0
 Trino	Trino	reducer	ROW_NUMBER	not_here	is a window function: windowCall writes it		0
 Trino	Trino	reducer	RANK	not_here	is a window function: windowCall writes it		0
 Trino	Trino	reducer	DENSE_RANK	not_here	is a window function: windowCall writes it		0
@@ -1176,6 +1180,7 @@ BigQuery	BigQuery	reducer	IS_DISTINCT_MARK	not_here	lowering marker reached the 
 BigQuery	BigQuery	reducer	UNIQUE_VALUE_ONLY	not_here	lowering marker reached the renderer		0
 BigQuery	BigQuery	reducer	VARIANCE	spelled	VARIANCE (unordered)		0
 BigQuery	BigQuery	reducer	STDDEV	spelled	STDDEV (unordered)		0
+BigQuery	BigQuery	reducer	EMA	refused	aggregate reached : no spelling yet		0
 BigQuery	BigQuery	reducer	ROW_NUMBER	not_here	is a window function: windowCall writes it		0
 BigQuery	BigQuery	reducer	RANK	not_here	is a window function: windowCall writes it		0
 BigQuery	BigQuery	reducer	DENSE_RANK	not_here	is a window function: windowCall writes it		0
@@ -1413,6 +1418,7 @@ Databricks	Databricks	reducer	IS_DISTINCT_MARK	not_here	lowering marker reached 
 Databricks	Databricks	reducer	UNIQUE_VALUE_ONLY	not_here	lowering marker reached the renderer		0
 Databricks	Databricks	reducer	VARIANCE	spelled	VARIANCE (unordered)		0
 Databricks	Databricks	reducer	STDDEV	spelled	STDDEV (unordered)		0
+Databricks	Databricks	reducer	EMA	refused	aggregate reached : no spelling yet		0
 Databricks	Databricks	reducer	ROW_NUMBER	not_here	is a window function: windowCall writes it		0
 Databricks	Databricks	reducer	RANK	not_here	is a window function: windowCall writes it		0
 Databricks	Databricks	reducer	DENSE_RANK	not_here	is a window function: windowCall writes it		0
@@ -1650,6 +1656,7 @@ DuckDb	DuckDB	reducer	IS_DISTINCT_MARK	not_here	lowering marker reached the rend
 DuckDb	DuckDB	reducer	UNIQUE_VALUE_ONLY	not_here	lowering marker reached the renderer		0
 DuckDb	DuckDB	reducer	VARIANCE	spelled	VARIANCE		0
 DuckDb	DuckDB	reducer	STDDEV	spelled	STDDEV		0
+DuckDb	DuckDB	reducer	EMA	not_here	is a window function: windowCall writes it		0
 DuckDb	DuckDB	reducer	ROW_NUMBER	not_here	is a window function: windowCall writes it		0
 DuckDb	DuckDB	reducer	RANK	not_here	is a window function: windowCall writes it		0
 DuckDb	DuckDB	reducer	DENSE_RANK	not_here	is a window function: windowCall writes it		0
@@ -1887,6 +1894,7 @@ ClickHouse	ClickHouse	reducer	IS_DISTINCT_MARK	not_here	lowering marker reached 
 ClickHouse	ClickHouse	reducer	UNIQUE_VALUE_ONLY	not_here	lowering marker reached the renderer		0
 ClickHouse	ClickHouse	reducer	VARIANCE	emulated	sampled: varSampStableOrNull		0
 ClickHouse	ClickHouse	reducer	STDDEV	emulated	sampled: stddevSampStableOrNull		0
+ClickHouse	ClickHouse	reducer	EMA	refused	aggregate reached : no spelling yet		0
 ClickHouse	ClickHouse	reducer	ROW_NUMBER	not_here	is a window function: windowCall writes it		0
 ClickHouse	ClickHouse	reducer	RANK	not_here	is a window function: windowCall writes it		0
 ClickHouse	ClickHouse	reducer	DENSE_RANK	not_here	is a window function: windowCall writes it		0
@@ -2124,6 +2132,7 @@ SQLite	SQLite	reducer	IS_DISTINCT_MARK	not_here	lowering marker reached the rend
 SQLite	SQLite	reducer	UNIQUE_VALUE_ONLY	not_here	lowering marker reached the renderer		0
 SQLite	SQLite	reducer	VARIANCE	emulated	aggregateArgs: (CASE WHEN count(…) > 1 THEN variance(…) END)		0
 SQLite	SQLite	reducer	STDDEV	emulated	aggregateArgs: (CASE WHEN count(…) > 1 THEN stdev(…) END)		0
+SQLite	SQLite	reducer	EMA	refused	aggregate reached : no spelling yet		0
 SQLite	SQLite	reducer	ROW_NUMBER	not_here	is a window function: windowCall writes it		0
 SQLite	SQLite	reducer	RANK	not_here	is a window function: windowCall writes it		0
 SQLite	SQLite	reducer	DENSE_RANK	not_here	is a window function: windowCall writes it		0
@@ -2361,6 +2370,7 @@ MariaDb	MariaDB	reducer	IS_DISTINCT_MARK	not_here	lowering marker reached the re
 MariaDb	MariaDB	reducer	UNIQUE_VALUE_ONLY	not_here	lowering marker reached the renderer		0
 MariaDb	MariaDB	reducer	VARIANCE	emulated	aggregateArgs: VAR_SAMP(…)		0
 MariaDb	MariaDB	reducer	STDDEV	emulated	aggregateArgs: STDDEV_SAMP(…)		0
+MariaDb	MariaDB	reducer	EMA	refused	aggregate reached : no spelling yet		0
 MariaDb	MariaDB	reducer	ROW_NUMBER	not_here	is a window function: windowCall writes it		0
 MariaDb	MariaDB	reducer	RANK	not_here	is a window function: windowCall writes it		0
 MariaDb	MariaDB	reducer	DENSE_RANK	not_here	is a window function: windowCall writes it		0
@@ -2598,6 +2608,7 @@ MySql	MySQL	reducer	IS_DISTINCT_MARK	not_here	lowering marker reached the render
 MySql	MySQL	reducer	UNIQUE_VALUE_ONLY	not_here	lowering marker reached the renderer	as MariaDb	0
 MySql	MySQL	reducer	VARIANCE	emulated	aggregateArgs: VAR_SAMP(…)	as MariaDb	0
 MySql	MySQL	reducer	STDDEV	emulated	aggregateArgs: STDDEV_SAMP(…)	as MariaDb	0
+MySql	MySQL	reducer	EMA	refused	aggregate reached : no spelling yet	as MariaDb	0
 MySql	MySQL	reducer	ROW_NUMBER	not_here	is a window function: windowCall writes it	as MariaDb	0
 MySql	MySQL	reducer	RANK	not_here	is a window function: windowCall writes it	as MariaDb	0
 MySql	MySQL	reducer	DENSE_RANK	not_here	is a window function: windowCall writes it	as MariaDb	0
@@ -2835,6 +2846,7 @@ MongoDb	MongoDB	reducer	IS_DISTINCT_MARK	not_here	lowering marker reached the re
 MongoDb	MongoDB	reducer	UNIQUE_VALUE_ONLY	not_here	lowering marker reached the renderer		0
 MongoDb	MongoDB	reducer	VARIANCE	emulated	pushed		0
 MongoDb	MongoDB	reducer	STDDEV	emulated	accumulate: $stdDevSamp		0
+MongoDb	MongoDB	reducer	EMA	refused	aggregate reached : no spelling yet		0
 MongoDb	MongoDB	reducer	ROW_NUMBER	not_here	is a window function: windowCall writes it		0
 MongoDb	MongoDB	reducer	RANK	not_here	is a window function: windowCall writes it		0
 MongoDb	MongoDB	reducer	DENSE_RANK	not_here	is a window function: windowCall writes it		0
