@@ -441,6 +441,34 @@ class AssociationIntegrationTest {
         }
 
         @Test
+        @DisplayName("An instance compared as a value is refused as that, never as an unmapped property")
+        void testInstanceComparedIsRefusedByName() {
+            // $a.person.firm is a Firm: comparing it whole needs instance
+            // identity, which no target has yet -- on 2026-10-27 this said
+            // "property 'firm' ... is not mapped", sending the reader to a
+            // mapping that is fine
+            var e = assertThrows(Exception.class, () -> exec(fullModel(),
+                "test::Address.all()->filter(a|$a.person.firm == test::Firm.all()->filter(f|$f.legalName == 'Acme')->toOne())->project(~[city:a|$a.city])"));
+            assertTrue(e.getMessage().contains("instance"), e.getMessage());
+            assertFalse(e.getMessage().contains("is not mapped"), e.getMessage());
+        }
+
+        @Test
+        @DisplayName("An asOfJoin of two class queries' rows resolves both sides")
+        void testAsOfJoinOfTwoClassQueries() throws SQLException {
+            // each address takes the person with the greatest id at or below
+            // its own id, among people with a firm: 1 -> Alice, 2 -> Bob,
+            // 3 -> Charlie (2026-10-27: the resolver refused the asOfJoin,
+            // its two class chains never resolved)
+            var r = exec(fullModel(),
+                "test::Address.all()->project(~[aid:a|$a.id, city:a|$a.city])"
+                    + "->asOfJoin(test::Person.all()->filter(p|$p.firm->isNotEmpty())->project(~[pid:p|$p.id, name:p|$p.name]),"
+                    + " {a, p|$a.aid >= $p.pid})->sort(~aid->ascending())");
+            assertEquals(List.of("NYC", "LA", "Chicago"), colStr(r, 1));
+            assertEquals(List.of("Alice", "Bob", "Charlie"), colStr(r, 3));
+        }
+
+        @Test
         @DisplayName("Filter to-many: multiple matches still returns person once")
         void testFilterToManyMultipleMatchesOnePerson() throws SQLException {
             // ROW SEMANTICS (engine testInNegated golden — a bare LEFT JOIN
