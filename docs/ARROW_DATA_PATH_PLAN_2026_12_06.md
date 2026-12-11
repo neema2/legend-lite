@@ -241,9 +241,10 @@ test (`//core:arrow_writer_test`, the E8 fixtures, `LiteV1PlanningTest.queryRunI
 requests overlap in time; the `perf` lane runs on every pull request with today's baseline pinned, and a planted
 regression (a deliberate extra copy per batch) turns it red.
 
-**P0 as built (2026-12-07, branch `claude/byte-stream-arrow-plan-643271`, commits a029bd9b6c and 72263a1552; the numbers
-in `docs/gates/log/2026-12-07-the-arrow-data-path-s-p0-the-scorecard-on-every-ci-run.md`).** Items 1-6 built; item 7
-(the optional writer work) not started.
+**P0 as built (2026-12-07, branch `claude/byte-stream-arrow-plan-643271`, commits 33a8180c2f and 40f17ff24f, a029bd9b6c
+and 72263a1552 before the rebase onto main of 2026-12-11; the numbers in
+`docs/gates/log/2026-12-07-the-arrow-data-path-s-p0-the-scorecard-on-every-ci-run.md`).** Items 1-6 built; item 7 (the
+optional writer work) not started.
 - Done against its line: 10,000,000 rows (553,656,128 bytes of answer) served through the server over a socket in a 256
   MB heap (`ArrowScorecardHeapTest`, since the audit's SHOULD-FIX 4 below), where main runs out of memory with 4,000,000
   rows before its first byte; the IPC stream byte-identical (the card's `arrow.same_answer`, the Arrow tests named
