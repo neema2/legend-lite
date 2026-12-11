@@ -37,10 +37,11 @@ but are opened as they are and kept in no store; a read of the metamodel alone r
 **Two other stores, `openShared`'s, are kept the same way and are not this design's.** `SHARED` keeps the platform's
 private database and a held in-memory one (DuckDB, SQLite), behind the lock. `NAMED` keeps an H2 keeper made with
 `openKept` (no `DB_CLOSE_DELAY`), and each request reads on a join of its own (`joinKept`), with no lock. They serve the
-test runner's lanes and other readers through `PlanSessions.shared()`. The server's product plans do not reach them: a
-plan that writes always carries a change (an `Update`, or an `Effect` without a script; `ProgramRunner.shapeOf`; a
-script is a test body's), so it runs on `openToChange`, whose database is its own and kept by neither
-(`PlanSessions.openOwn`).
+test runner's lanes and other readers through `PlanSessions.shared()`. On the server, a plan that writes runs on
+`shared()`: when it carries a change (an `Update`, or an `Effect` without a script; `ProgramRunner.shapeOf`), on
+`openToChange`, whose database is its own and kept by neither (`PlanSessions.openOwn`); with none, on `openShared`. No
+product planner was found to write a plan that writes with no change, so the server's plans are not shown to reach
+them, and they are left to their own page.
 
 ## The rulings it rests on
 
@@ -53,9 +54,9 @@ script is a test body's), so it runs on `openToChange`, whose database is its ow
   exec made, and the view a request gets is exec's.
 - **A run takes data from its caller** (the user's ruling of 2026-11-09, "why do we have any callbacks...?";
   `docs/PLAN_AS_DATA_2026_11_07.md`; `ProductRun`'s class comment; the guard
-  `SystemArchitectureTest.aRunTakesDataSealedSourcesAndNamedReceiversAlone`). Its named exceptions are the answer's
-  receivers and the host's connection, "a resource". The contributor reads the pool as part of the host's connection: it
-  keeps and closes databases, and decides no value. The guard reads the run entries' parameters, so a provider found by
+  `SystemArchitectureTest.aRunTakesDataSealedSourcesAndNamedReceiversAlone`). Among its named exceptions is the host's
+  connection, "a resource". The contributor reads the pool as part of the host's connection: it keeps and closes
+  databases, and decides no value. The guard reads the run entries' parameters, so a provider found by
   `ServiceLoader` passes it unseen; `DatabaseConnector` (MongoDB's) is found the same way. Both are the owner's to rule.
 - **No fallbacks** (invariant 4): the contributor reads the core's own behaviour, chosen by carrying no implementation,
   as declared, not a fallback (below). The owner's to rule.
@@ -136,6 +137,7 @@ in `//core:server`'s runtime deps), which implements the interface with Commons 
 - Remote databases on the server.
 - More than one connection onto a project's in-memory database (#171's connection per read; its witness test is in
   `docs/records/connection-per-read-2026-12-10/`).
+- `openShared`'s `SHARED` and `NAMED`.
 
 ## What it will not do
 

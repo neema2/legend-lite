@@ -53,8 +53,10 @@ h2 200 each SHUTDOWN: heap 7 MB
 Reading: closing a DuckDB database returns its threads at once; its memory is kept by the process and reused (the
 resident size levels off across rounds rather than growing), so a bound on open databases bounds memory at its high
 water mark. An H2 database opened with DB_CLOSE_DELAY=-1 (PROJECTS' and a user-named one, `openNamed`) outlives its
-connection's close and keeps its tables, so making it again under the same name fails; SHUTDOWN before the close frees
-it whole. Without the close delay (`openKept`, NAMED's), the close alone frees it (KeptClose, below).
+connection's close and keeps its tables, so the probe's make (a plain CREATE TABLE) fails under the same name; lite's
+own make drops each table before it creates it (CsvSeed), so on lite it goes through and leaves the tables it does not
+make. SHUTDOWN before the close frees it whole. Without the close delay (`openKept`, NAMED's), the close alone frees it
+(KeptClose, below).
 
 ## MakeTime  (open, CREATE, INSERT in batches of 1,000 rows as VALUES lists; median of 5 warm runs)
 
