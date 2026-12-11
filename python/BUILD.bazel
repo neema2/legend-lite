@@ -851,36 +851,50 @@ copy_to_directory(
 # .gz unpacking fails on Windows), each into DuckDB's own extension folder layout (v1.5.5/<DuckDB's platform>/, the
 # names DUCKDB_PLATFORMS gives: //tools/platforms), which Python points its DuckDB at (engine.py): DataCube's INSTALL
 # then finds each installed, and LOAD loads it.
+# ONE GUNZIP PER EXTENSION, its input this platform's own by select, as the warehouse's postgres extension (2026-12-11,
+# classpath_test runs again). From 2026-10-12 (e72301dd0d, PR #31) there was one java_run per extension per platform,
+# each compatible with its own platform alone: guards_package's guard_classpaths reports every java_run, so on every
+# platform the other platforms' twelve made this package's report incompatible, and with it
+# //tools/guards:classpath_test, which Bazel skipped everywhere. Each gunzip's classpath is //tools/gunzip's, as before.
 _DUCKDB_EXTENSIONS = ["httpfs", "iceberg", "avro"]
 
+# where the extensions go in the folder, by platform (DuckDB's name for it), and where DuckDB publishes them
+_DUCKDB_FOLDER, _DUCKDB_CARRIED_COMPATIBLE = platform_select(
+    {bazel: {"duckdb_extensions/": "v1.5.5/" + duckdb + "/"} for bazel, duckdb in DUCKDB_PLATFORMS.items()},
+    "DuckDB's httpfs, iceberg and avro extensions (MODULE.bazel, duckdb_*_extension_*)",
+)
+
+[alias(
+    name = "duckdb_" + extension + "_gz",
+    actual = platform_select(
+        {bazel: "@duckdb_" + extension + "_extension_" + duckdb + "//file" for bazel, duckdb in DUCKDB_PLATFORMS.items()},
+        "DuckDB's %s extension (MODULE.bazel, duckdb_%s_extension_*)" % (extension, extension),
+    )[0],
+    target_compatible_with = _DUCKDB_CARRIED_COMPATIBLE,
+) for extension in _DUCKDB_EXTENSIONS]
+
 [java_run(
-    name = "duckdb_" + extension + "_" + duckdb,
-    srcs = ["@duckdb_" + extension + "_extension_" + duckdb + "//file"],
-    outs = ["duckdb_extensions/v1.5.5/" + duckdb + "/" + extension + ".duckdb_extension"],
+    name = "duckdb_" + extension,
+    srcs = [":duckdb_" + extension + "_gz"],
+    outs = ["duckdb_extensions/" + extension + ".duckdb_extension"],
     arguments = [
-        "$(execpath @duckdb_" + extension + "_extension_" + duckdb + "//file)",
+        "$(execpath :duckdb_" + extension + "_gz)",
         "{OUT}",
     ],
     main_class = "com.legend.tools.gunzip.Gunzip",
     mnemonic = "GunzipDuckdbExtension",
-    target_compatible_with = compatible_with([bazel]),
+    target_compatible_with = _DUCKDB_CARRIED_COMPATIBLE,
     deps = ["//tools/gunzip"],
-) for bazel, duckdb in DUCKDB_PLATFORMS.items() for extension in _DUCKDB_EXTENSIONS]
+) for extension in _DUCKDB_EXTENSIONS]
 
-_DUCKDB_CARRIED, _DUCKDB_CARRIED_COMPATIBLE = platform_select(
-    {
-        bazel: [":duckdb_" + extension + "_" + duckdb for extension in _DUCKDB_EXTENSIONS]
-        for bazel, duckdb in DUCKDB_PLATFORMS.items()
-    },
-    "DuckDB's httpfs, iceberg and avro extensions (MODULE.bazel, duckdb_*_extension_*)",
-)
-
-# the folder, as the package carries it (legend_lite/_duckdb) and as the tests are given it (LEGEND_LITE_DUCKDB_EXTENSIONS)
+# the folder, as the package carries it (legend_lite/_duckdb) and as the tests are given it (LEGEND_LITE_DUCKDB_EXTENSIONS):
+# each gunzipped extension moved from duckdb_extensions/ to v1.5.5/<DuckDB's platform>/
 copy_to_directory(
     name = "wheel_duckdb",
-    srcs = _DUCKDB_CARRIED,
+    srcs = [":duckdb_" + extension for extension in _DUCKDB_EXTENSIONS],
     out = "legend_lite/_duckdb",
-    root_paths = ["python/duckdb_extensions"],
+    replace_prefixes = _DUCKDB_FOLDER,
+    root_paths = ["python"],
     target_compatible_with = _DUCKDB_CARRIED_COMPATIBLE,
     visibility = ["//datacube:__pkg__"],
 )

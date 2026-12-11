@@ -181,6 +181,16 @@ maven.install(
         "org.junit.platform:junit-platform-engine",
         "org.opentest4j:opentest4j",
         "org.apiguardian:apiguardian-api",
+        # MongoDB's Java driver, a product jar since 2026-10-17 (2d2c3f04df, MongoDB v0; tools/deps/jars_table.bzl:
+        # 5.13.0, through //core:drivers): left out here from 2026-12-11 (classpath_test runs again), when
+        # //tools/guards:classpath_test, which Bazel had skipped everywhere since 2026-10-12, ran and found 155 PCT and
+        # parser-equivalence targets holding both 5.13.0 and the engine's 5.3.1 (from protocol-pure, the
+        # relationalStore protocol, modelManager-sdlc and shared-pac4j). Every target that carried this pool's copy
+        # carries the product's too.
+        "org.mongodb:bson",
+        "org.mongodb:bson-record-codec",
+        "org.mongodb:mongodb-driver-core",
+        "org.mongodb:mongodb-driver-sync",
     ],
     # one version of every artifact across this pool; listed versions win
     version_conflict_policy = "pinned",

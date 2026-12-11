@@ -201,11 +201,11 @@ py_library(
 # runs, or in one of these groups, which hold only what a PR does not run by default: the by-hand tests, the night's
 # measurements and scale tests (the label run-heavy), the cloud databases (run-cloud), and the known reds (CI where
 # Bazel judges, PR 5, 2026-12-10, docs/records/ci-bazel-judges-2026-12-10/PLAN.md section 6.2; the user,
-# 2026-12-10: "Don't we just want some very generic rule that PR doesn't have skipped tests?"). Bazel still skips a
-# lane test that is incompatible with Linux x86-64: today //tools/guards:classpath_test, which runs nowhere (PLAN.md
-# section 6.6; a follow-up; the independent audit of #211, M3, 2026-12-11). The heavy correctness groups left this
-# list that day (nightly_servers, nightly_pct, nightly_corpora: the PR lanes servers, pct_more and corpora), so a test
-# can no longer leave the PRs into one of them.
+# 2026-12-10: "Don't we just want some very generic rule that PR doesn't have skipped tests?"). Bazel would still skip
+# a lane test incompatible with Linux x86-64, as it skipped //tools/guards:classpath_test everywhere until 2026-12-11
+# (PLAN.md section 6.6; the independent audit of #211, M3), when it ran again (classpath_test runs again). The heavy
+# correctness groups left this list on 2026-12-10 (nightly_servers, nightly_pct, nightly_corpora: the PR lanes servers,
+# pct_more and corpora), so a test can no longer leave the PRs into one of them.
 _HEAVY_GROUPS = [
     "nightly_reports",
     "nightly_scale",

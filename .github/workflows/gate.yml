@@ -7,7 +7,8 @@
 # heavy correctness tests too (CI where Bazel judges, PR 5: the server databases, PCT's other lanes, the corpora;
 # docs/records/ci-bazel-judges-2026-12-10/PLAN.md section 6.8): a PR runs every test but //gates:heavy's (the by-hand
 # ones, the night's measurements and scale tests by the label run-heavy, the cloud databases by run-cloud, the known
-# reds) and what Bazel skips as incompatible with Linux x86-64 (today //tools/guards:classpath_test, a follow-up).
+# reds) and what Bazel skips as incompatible with Linux x86-64 (until 2026-12-11 //tools/guards:classpath_test,
+# skipped everywhere since 2026-10-12; it runs again since #229).
 #
 # WHY macOS, WINDOWS AND LINUX ARM ARE NOT ON EVERY PR. On 2026-09-09 the first CI run found that DuckDB's
 # percentile_cont returns a different double on x86_64 than on arm64: a single-platform pipeline cannot see that class

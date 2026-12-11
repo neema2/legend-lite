@@ -6,8 +6,13 @@ supplies, as one line: `<target>\\t<group>:<artifact>:<version>\\t<pool>`. A poo
 //tools/guards:classpath_test reads every package's report (guards_package) and fails on two versions of one
 group:artifact in one classpath. Covered: java_test, java_binary and java_run (the build steps), over the pools' jars
 and the product's (http_jar, by the coordinate tools/deps/jars_table.bzl names). Not covered: jars from
-anywhere else (a BCR module's), the java_jars lists some tests load at run time, and a package's
-report on a platform where one of its JVM targets is incompatible (the report is then incompatible too).
+anywhere else (a BCR module's), the java_jars lists some tests load at run time, a JVM target declared after its
+package's guards_package() call (88 on 2026-12-11, 78 of them in //pct: the edge golden net's and the engine lanes'
+build steps among them), and a package's
+report on a platform where one of its JVM targets is incompatible (the report is then incompatible too, and so is
+the guard, which reads every report). So a JVM build step made per platform, each compatible with its own platform
+alone, would make the guard incompatible everywhere, as //python's DuckDB extension gunzips did from 2026-10-12 to
+2026-12-11 (classpath_test runs again): such a step is one target that takes its platform's input by select.
 """
 
 load("@rules_java//java/common:java_common.bzl", "java_common")

@@ -99,6 +99,11 @@ junit_test(
 
 # G11 (Bazel workplan P6-11): no runtime classpath holds two versions of one Maven coordinate; every package's
 # guard_classpaths report (guards_package) from the inventory's package list. Replaces pools_are_disjoint.
+# WHERE IT RUNS: wherever every report is compatible, which is Linux x86-64 alone today: //core's and //pct's reports
+# cover tests that run there alone (the embedded MariaDB, MySQL, ClickHouse and MongoDB), so Bazel skips the guard
+# elsewhere through them, with no constraint of its own to go stale when they gain platforms. From 2026-10-12 to
+# 2026-12-11 //python's report was incompatible everywhere and Bazel skipped the guard on every platform (classpath.bzl
+# says why; classpath_test runs again).
 filegroup(
     name = "classpath_reports",
     testonly = True,

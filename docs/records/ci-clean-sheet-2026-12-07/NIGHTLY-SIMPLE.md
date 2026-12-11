@@ -52,8 +52,8 @@ stranger can create (a fork's run, its title, its branch name, its files) can st
 for: `run-platforms` (the whole of macOS, Windows and Linux ARM), `run-heavy` (the nightly's extra lanes: the
 measurements and the scale tests), `run-cloud` (the cloud databases; never a fork's PR). Every test but those, the
 by-hand ones and the known reds is in a lane, which every PR runs (the lane guard and `//tools/ci:heavy_groups_test`);
-Bazel still skips a lane test incompatible with Linux x86, today `//tools/guards:classpath_test`, which runs nowhere (a
-follow-up).
+Bazel would still skip a lane test incompatible with Linux x86, as it skipped `//tools/guards:classpath_test` everywhere
+until it ran again (2026-12-11).
 **PRs never read the night**: the cache is the only link between the two (`tools/ci/pr_plan.py`).
 
 Until this change a red night made every PR run that platform, from the user's ruling of 2026-12-07 ("Mac and Windows

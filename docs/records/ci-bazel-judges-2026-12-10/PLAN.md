@@ -376,6 +376,18 @@ failed runs since 2026-11, and so what `tools/ci/rerun.py` reads:
   skipped as incompatible on all four platforms, Linux x86 included (a `cquery` on Linux x86-64 agrees: incompatible
   through a dependency), so that guard runs nowhere; and `//tools/guards:markdown_inputs_test` is skipped on macOS,
   Windows and Linux arm64.
+  - **The classpath guard runs again (2026-12-11, classpath_test runs again).** The dependency was
+    `//python:guard_classpaths`: `python/BUILD.bazel` gunzipped DuckDB's extensions with one `java_run` per extension
+    per platform, each compatible with its own platform alone (since e72301dd0d, 2026-10-12, in PR #31), and
+    `guards_package` reports every `java_run` of a package, so on every platform twelve of the fifteen made that
+    report, and with it the guard, incompatible. Now one gunzip per extension takes this platform's file by `select`,
+    as the warehouse's postgres extension does, and the guard runs on Linux x86-64 (off it, `//core`'s and `//pct`'s
+    reports still cover tests that run on Linux x86-64 alone). Run again, it found what drifted while it ran nowhere:
+    MongoDB's driver at 5.13.0 (a product jar since 2d2c3f04df, 2026-10-17) and at legend-engine's 5.3.1
+    (`@maven_upstream`) on the same classpath: 155 PCT and parser-equivalence targets in the guard's reports, about
+    185 in all with the 30 edge and engine-lane build steps no report covers (#229's audit); the upstream pool now
+    leaves MongoDB's four jars out, as it leaves out the other drivers (`release.MODULE.bazel`), and every target that
+    carried its copy carries the product's.
 
 ### 6.7 Deleted once measured
 - **The download cache's actions/cache** (the product job's restore and save, and the pins' hash) is measured with and

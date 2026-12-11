@@ -507,8 +507,9 @@ jobs:
             # query's //... includes manual targets, unlike a build's): a new test goes into a suite, never nowhere. With
             # //tools/ci:heavy_groups_test (`heavy` is exactly its groups: the by-hand tests, the night's measurements and
             # scale tests, the cloud databases, the known reds), every other test is in a lane, which every PR runs, the
-            # heavy correctness tests too (CI where Bazel judges, PR 5, 2026-12-10). Bazel still skips a lane test that
-            # is incompatible with Linux x86-64: today //tools/guards:classpath_test, which runs nowhere (a follow-up)
+            # heavy correctness tests too (CI where Bazel judges, PR 5, 2026-12-10). Bazel would still skip a lane test
+            # incompatible with Linux x86-64, as it skipped //tools/guards:classpath_test until 2026-12-11, when it ran
+            # again (classpath_test runs again)
             unlaned=$(bazel query "${qflags[@]}" 'tests(//...) except tests(//gates:lanes) except tests(//gates:heavy)')
             [ -z "$unlaned" ] || { echo "::error ::tests in no lane of gates/BUILD.bazel:"; echo "$unlaned"; exit 1; }
           elif [ "$LANE_KEY" = product ]; then
