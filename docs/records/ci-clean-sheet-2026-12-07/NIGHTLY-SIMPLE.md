@@ -25,9 +25,10 @@ key, a night's or a PR's, fetches them through BuildBuddy's remote downloader (a
 known-red list (`tools/ci/nightly_known_red.txt`) are gone: the known reds are test suites (`//gates:known_red`,
 `//gates:cloud_bigquery_known_red`) in no gating job, run in two report-only jobs; a PR never adds one. Since the plan's
 PR 5 (2026-12-10) the heavy correctness tests (the server databases, PCT's other lanes, the corpora and oracles) are PR
-lanes (`servers`, `pct_more`, `corpora`), so every PR runs them and every platform's night runs them in its shards; the
-night's extra lanes hold the measurements and the scale tests alone. Points 2, 3, 4, 5 and 6 below, "How it works" and
-"The known reds" say what is true now.
+lanes (`servers`, `pct_more`, `corpora`), so every PR runs them, on Linux x86 alone for now, as Linux x86's night does
+(the user, 2026-12-11: "Yes keep heavy to Linux for now"; the other platforms' maps hold them and Bazel skips them
+there); the night's extra lanes hold the measurements and the scale tests alone. Points 2, 3, 4, 5 and 6 below, "How
+it works" and "The known reds" say what is true now.
 
 Why it was rebuilt: #174 put the nightly's decisions in untested bash inside the workflow files, and four review rounds
 each found real problems there, the last a security hole (a fork's PR could have had its code built with this
@@ -65,8 +66,8 @@ FAILS and blocks"). The approved design ends that; the heavy correctness tests r
    A run is named `nightly: night` or `nightly: trial (<platforms>)`; a trial (a dispatch without `night`, or of fewer
    platforms) tells nobody.
 2. **Runs everything:** every platform's build stage and test shards (the heavy correctness tests among them since
-   2026-12-10, each where its `target_compatible_with` allows: the embedded MariaDB, MySQL, ClickHouse and MongoDB on
-   Linux x86 alone), Linux's extra lanes (the measurements and the scale tests), the cloud. Each test step
+   2026-12-10, on Linux x86 alone for now: each one's `target_compatible_with`, the user's ruling of 2026-12-11),
+   Linux's extra lanes (the measurements and the scale tests), the cloud. Each test step
    builds its targets from the cache, then runs its tests fresh and uploads their results (`.bazelrc`'s
    `test:nightly --noremote_accept_cached`; before this, `--nocache_test_results` blocked the upload too, so the night
    filled nothing). Proven by a spike with real Bazel 9.2.0 against a cache server.

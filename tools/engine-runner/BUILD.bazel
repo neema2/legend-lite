@@ -3,6 +3,7 @@ load("//tools/java:defs.bzl", "legend_java_binary", "legend_java_library")
 load("//tools/java_run:defs.bzl", "java_run")
 load("//tools/junit:defs.bzl", "junit_test")
 load("//tools/guards:defs.bzl", "guards_package")
+load("//tools/platforms:defs.bzl", "LINUX_X86_64_ONLY")
 
 # The engine runner (README.md): the real legend-engine over .pure sources, beside
 # legend-lite's core. Its jars are its own pool, @maven_runner (MODULE.bazel).
@@ -459,6 +460,12 @@ write_source_files(
         "src/test/resources/batteries/trades_seed.json": ":pure_v1/trades_seed.json",
     },
     tags = ["manual"],
+    # its diff tests (:batteries_oracle_test) in the PR lane //gates:corpora since 2026-12-10, and on Linux x86-64 alone
+    # for now (2026-12-11, the user's ruling on #211: "Yes keep heavy to Linux for now"): a PR runs them there, they
+    # never ran on another platform, and the product's own lanes run on every platform each night; elsewhere is a later
+    # decision, with its own trial (tools/platforms/defs.bzl). The macro gives it to the re-pin too: the pins are
+    # written where they are checked.
+    target_compatible_with = LINUX_X86_64_ONLY,
 )
 
 # the per-push half's file: a DuckDB file seeded with lite's own driver (the ruled jars_table entry) from the
@@ -529,6 +536,9 @@ write_source_files(
         "src/test/resources/pure_v1/engine_duckdb_plan_text.tsv": ":pure_v1/duckdb/plan_text.tsv",
     },
     tags = ["manual"],
+    # Linux x86-64 alone for now, its diff tests and its re-pin, as update_batteries above (2026-12-11, the user's
+    # ruling on #211)
+    target_compatible_with = LINUX_X86_64_ONLY,
 )
 
 test_suite(

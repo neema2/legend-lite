@@ -73,19 +73,17 @@ DUCKDB_PLATFORMS = {
 # or a wildcard, or with --skip_incompatible_explicit_targets (as CI names a shard's tests), and exits 0 even if it skips
 # them all; named alone without that flag, `bazel test` refuses one and exits 1 ("cannot be built, but was explicitly
 # requested"). Until then the tag `ci-linux-only` did this, as a filter in CI's flags.
+#
+# And the heavy correctness tests a PR runs, the PR lanes //gates:servers, //gates:pct_more and //gates:corpora (95
+# tests), on Linux x86-64 alone for now (2026-12-11, CI where Bazel judges, PR 5, #211; the user, asked "Should #211
+# keep the heavy tests on Linux x86 only for now?": "Yes keep heavy to Linux for now"). PR 5's purpose is those tests
+# on every PR, which runs on Linux x86-64; none of them had run on another platform; the audits of #211 found two that
+# cannot (Trino 483 starts on no OS but Linux and macOS; the Python lock's check compares the lock's text, written on
+# Linux, which macOS's and Windows' resolutions write otherwise); and the product's own lanes run on every platform
+# each night. Running them on another platform is a later decision, with its own trial. Each constrained place names
+# the ruling; 40 of the 95 were Linux x86-64 alone already, by their servers' builds (MariaDB, MySQL, ClickHouse,
+# MongoDB).
 LINUX_X86_64_ONLY = compatible_with(["linux_x86_64"])
-
-# THE TESTS THAT RUN ON LINUX AND MACOS ALONE (2026-12-11, the independent audit of CI where Bazel judges, PR 5, #211,
-# finding M1: https://github.com/neems2/legend-lite/pull/211#issuecomment-7604772374): tests in a PR lane, and so in
-# every platform's map, that cannot pass on Windows: Trino's ten PCT targets (pct/BUILD.bazel; Trino 483 exits 100 off
-# Linux and macOS). Bazel skips them on Windows as it skips LINUX_X86_64_ONLY's elsewhere.
-LINUX_AND_MACOS = compatible_with(["linux_aarch64", "linux_x86_64", "macos_arm64", "macos_x86_64"])
-
-# THE TESTS THAT RUN ON LINUX ALONE, either CPU (2026-12-11, the second audit of #211, finding N1:
-# https://github.com/neems2/legend-lite/pull/211#issuecomment-7605593838): the Python lock's re-resolution
-# (tools/python/BUILD.bazel), whose check compares the lock's whole text, and the text PyPI's resolution writes on
-# Linux, x86-64 and arm64 alike, is not the text it writes on macOS or Windows.
-LINUX_ONLY = compatible_with(["linux_aarch64", "linux_x86_64"])
 
 INCOMPATIBLE_WINDOWS = select({
     "@platforms//os:windows": ["@platforms//:incompatible"],

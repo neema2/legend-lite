@@ -1,7 +1,7 @@
 load("@rules_python//python:pip.bzl", "compile_pip_requirements")
 load("@rules_python//python:py_test.bzl", "py_test")
 load("//tools/guards:defs.bzl", "guards_package")
-load("//tools/platforms:defs.bzl", "LINUX_ONLY")
+load("//tools/platforms:defs.bzl", "LINUX_X86_64_ONLY")
 
 # THE PYTHON DEPENDENCIES (Bazel workplan P1-07): requirements.in names them; requirements_lock.txt pins
 # every one with its hashes. `bazel run //tools/python:requirements.update` is the only way the lock
@@ -9,20 +9,22 @@ load("//tools/platforms:defs.bzl", "LINUX_ONLY")
 # requires-network); manual (named, never matched by //...), in the PR lane //gates:corpora since 2026-12-10 (CI where
 # Bazel judges, PR 5). The checks lane's lock_matches_requirements is offline.
 #
-# On Linux alone, x86-64 and arm64, since 2026-12-11 (LINUX_ONLY; the independent audits of #211, findings M1 and N1).
-# The check compares the lock's whole text with a fresh resolution's (rules_python's dependency_resolver.py: a line
-# that differs, a `# via` annotation included, reads as "Lock file out of date"), and the lock was last written on
-# Linux. On Linux arm64 the resolution's text is the lock's, byte for byte (the second audit's probe with pip-tools
-# 7.5.3, as the check runs it). On macOS it is not: ipykernel asks for appnope there, so appnope's `via` gains a line.
-# On Windows the package set itself differs: terminado, jupyter-server and jupyter-server-terminals add pywinpty, and
-# ipython drops pexpect and ptyprocess. The constraint reaches :requirements.update too (the macro passes it to both),
-# so the one lock is written on Linux alone.
+# On Linux x86-64 alone for now (2026-12-11, the user's ruling on #211: "Yes keep heavy to Linux for now"): a PR runs
+# the check there, it never ran on another platform, and the product's own lanes run on every platform each night;
+# elsewhere is a later decision, with its own trial (tools/platforms/defs.bzl). Never macOS or Windows as the lock is
+# (the independent audits of #211, findings M1 and N1): the check compares the lock's whole text with a fresh
+# resolution's (rules_python's dependency_resolver.py: a line that differs, a `# via` annotation included, reads as
+# "Lock file out of date"), and the lock was last written on Linux. On Linux arm64 the resolution's text is the lock's,
+# byte for byte (the second audit's probe with pip-tools 7.5.3, as the check runs it). On macOS it is not: ipykernel
+# asks for appnope there, so appnope's `via` gains a line. On Windows the package set itself differs: terminado,
+# jupyter-server and jupyter-server-terminals add pywinpty, and ipython drops pexpect and ptyprocess. The constraint
+# reaches :requirements.update too (the macro passes it to both), so the one lock is written on Linux x86-64.
 compile_pip_requirements(
     name = "requirements",
     src = "requirements.in",
     requirements_txt = "requirements_lock.txt",
     tags = ["manual"],
-    target_compatible_with = LINUX_ONLY,
+    target_compatible_with = LINUX_X86_64_ONLY,
 )
 
 # The lock holds every pin of requirements.in, at the same version, with hashes: offline, in the checks lane.

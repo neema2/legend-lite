@@ -473,30 +473,31 @@ group, the known-red suites were emptied (#201), and the trial 48655630268 ran t
   GraalVM server).
 - **The night's extra map** (`tools/ci/shards-linux-nightly.json`) holds the measurements and the scale tests alone:
   three jobs for twelve. `run-heavy` runs those on a PR now.
-- **Every platform's map takes the heavy tests too**: every map holds every lane test (6.6), and a test runs where its
-  `target_compatible_with` allows (the embedded MariaDB, MySQL, ClickHouse and MongoDB on Linux x86-64 alone; Trino's
-  PCT targets on Linux and macOS alone, and the Python lock's check on Linux alone, below). So the night's Linux arm64
-  jobs run the 55 heavy tests compatible there (Trino, SQLite, Postgres, H2, DuckDB at the lite door, the corpora and
-  the oracles), macOS's the 54 of them that are not the lock's check, and Windows' the 44 that are not Trino's ten or
-  the lock's check; none ran there before. macOS 16
-  early shards and 13 late (29, from 24), Windows 9 and 9 (18, from 16), Linux arm64 8 and 9 (17, from 15), each map's
-  longest estimate no longer than its own repack without them (late counts of 12, 8 and 8; the C pool's split adds
-  one). Their times there are estimates until a night measures them: Linux x86's, scaled by the platform's measured
-  median on PCT targets (macOS 0.49, Windows 1.29, Linux arm64 0.71), and 1 s for the tests Bazel skips there (40; on
-  Windows 51). macOS's map still counts the lock's check at its estimate (it went off macOS after the repack, the
-  second audit's N1), a few seconds too long.
-- **Trino and the lock's check off Windows** (2026-12-11, the independent audit of #211, M1). Trino 483 starts on
-  Linux and macOS alone: its server's `TrinoSystemRequirements.verifyOsArchitecture` prints "Trino requires Linux or
-  Mac OS X (found %s)" and exits 100 on any other OS (read with javap from the pinned `io.trino_trino-main-483.jar`),
-  and `//testing` `EmbeddedTrino` starts that server's own main. `//tools/python:requirements.test`'s lock is one file,
-  resolved for Linux and macOS: on Windows PyPI's resolution adds `pywinpty` and drops `pexpect` and `ptyprocess`, so
-  the check reads the lock as stale (the class of `requirements.in`'s appnope pin). So the ten Trino PCT targets take
-  `LINUX_AND_MACOS` (`tools/platforms/defs.bzl`), and Bazel skips them on Windows. The lock's check (and its
-  `.update`) takes `LINUX_ONLY` (the second audit of #211, N1): the check compares the lock's whole text, not its
-  package set, and on macOS ipykernel asks for appnope, so appnope's `via` gains a line (shown with pip-tools 7.5.3 run
-  as the check runs it; on Linux arm64 the text is the lock's, byte for byte). Windows' map was repacked by the same
-  procedure with those 11 at 1 s: 9 early shards (from 10), its longest
-  estimate 609 s against 627 s for its repack without the heavy tests.
+- **On Linux x86-64 alone, for now** (2026-12-11; the user, asked "Should #211 keep the heavy tests on Linux x86 only
+  for now?": "Yes keep heavy to Linux for now"). The 95 tests of `servers`, `pct_more` and `corpora` run on Linux
+  x86-64 alone: 40 by their servers' builds (the embedded MariaDB, MySQL, ClickHouse and MongoDB), the other 55 by
+  `LINUX_X86_64_ONLY` (`tools/platforms/defs.bzl`), each place with a dated note. Why: this PR's purpose is the heavy
+  tests on every PR, which runs on Linux x86-64; none of them had run on another platform; the audits found two that
+  cannot (below); and the product's own lanes run on every platform each night. Running them elsewhere is a later
+  decision, with its own trial. The constraint reaches the re-bless targets the same macros make
+  (`//spec:update_reference_lane`, the engine runner's `update_batteries` and `update_pure_v1_oracle`,
+  `//tools/python:requirements.update`): each golden is written where it is checked. `spec/corpus.bzl`'s
+  `corpus_lane` takes one for the lane's tests (the warehouse corpus's verdict), not for its pass, a piece of every
+  platform's build stage. Every map still holds every lane test (6.6), and Bazel skips the 95 off Linux x86-64, so
+  macOS's, Windows' and Linux arm64's maps, repacked by the same procedure with the 95 at 1 s (as any test Bazel skips
+  there), are main's size again: 12 early shards and 12 late (24), 7 and 9 (16), 6 and 9 (15), at main's counts, their
+  longest estimates 964 s, 631 s and 589 s against 964 s, 627 s and 583 s for a repack without the three lanes. Built
+  first and dropped that day: each map took the heavy tests compatible there (55 on Linux arm64, 54 on macOS, 44 on
+  Windows), in 29, 18 and 17 shards, by times estimated from Linux x86's.
+- **Two of them cannot run elsewhere** (the independent audits of #211, M1 and N1; each had a constraint of its own,
+  `LINUX_AND_MACOS` and `LINUX_ONLY`, until the ruling), for the trial that takes them off Linux x86-64. Trino 483
+  starts on no OS but Linux and macOS: its server's `TrinoSystemRequirements.verifyOsArchitecture` prints "Trino
+  requires Linux or Mac OS X (found %s)" and exits 100 on any other (read with javap from the pinned
+  `io.trino_trino-main-483.jar`), and `//testing` `EmbeddedTrino` starts that server's own main.
+  `//tools/python:requirements.test` compares the lock's whole text with a fresh resolution's, and the lock was written
+  on Linux: on Linux arm64 the text is the lock's, byte for byte, but on macOS ipykernel asks for appnope, so appnope's
+  `via` gains a line (shown with pip-tools 7.5.3 run as the check runs it), and on Windows the package set differs
+  (`pywinpty` added, `pexpect` and `ptyprocess` dropped).
 - **Measured on the PR's own run** (gates run 48672679616, on d010d3d13a): 47 jobs for 41 (six more shards), 8.7
   minutes from the first job's start to the last one's end, against recent PR runs of 41 jobs: 3.9, 4.2 and 8.9
   minutes for changes to CI (48662043092, 48669538664, 48665964628), 11.0 and 11.3 for a change to code (48658879949,
@@ -504,9 +505,7 @@ group, the known-red suites were emptied (#201), and the trial 48655630268 ran t
   the 13 early shards holding the server and PCT tests answered from the cache, in 1.6 to 2.5 minutes each.
 - **Not measured:** a PR on which those tests run afresh (a change to core). By the night's times each such shard's
   tests take at most 343 s counted by memory, about main's longest early shard (366 s the same way), so the
-  warehouse's job (about 11 minutes on a change to code) should still set the wall. And the heavy tests on macOS,
-  Windows and Linux arm64, which no run has made yet: the first night, or a nightly trial dispatched from the branch,
-  measures them and says whether they pass there.
+  warehouse's job (about 11 minutes on a change to code) should still set the wall.
 
 ### 6.9 Runners (ruling 5)
 - **The repository is public,** so GitHub's standard runners cost nothing per minute. With 500 concurrent, the nightly's

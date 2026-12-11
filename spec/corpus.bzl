@@ -73,7 +73,8 @@ def corpus_lane(
         host_jvm_flags = [],
         host_srcs = [],
         golden = True,
-        tags = []):
+        tags = [],
+        target_compatible_with = []):
     """`judge_host_<lane>`, the lane's one pass (HOST only: the database judge left the corpus 2026-11-17 -- it agreed
     with the host on 61% of the corpus's tests, about 95% of the rest compatibility-rule noise), and `name`, the lane.
 
@@ -94,6 +95,9 @@ def corpus_lane(
       golden: whether the lane's measured rosters are committed (generated and diff-tested). A lane without its
         own (the warehouse's) keeps the passes' exact checks, against the committed copies of `rosters`.
       tags: every target's tags.
+      target_compatible_with: the lane's tests' (its verdict's and its rosters' diff tests'); not its pass's, which
+        every platform's build stage builds (tools/ci/builds.json), so a test skipped on a platform leaves the pass a
+        build piece there still (2026-12-11, for the warehouse lane: the user's ruling on #211, spec/BUILD.bazel).
     """
     lane = name.removeprefix("corpus_")
     host = "judge_host_" + lane
@@ -140,6 +144,7 @@ def corpus_lane(
         runtime_deps = runtime_deps,
         select = ["--select-class=com.legend.rcorpus.CorpusVerdictTest"],
         tags = tags,
+        target_compatible_with = target_compatible_with,
     )
     suite = [":" + name + "_verdict"]
     if golden:
@@ -162,6 +167,7 @@ def corpus_lane(
                 for f in host_measured
             },
             tags = tags,
+            target_compatible_with = target_compatible_with,
             # //:update_generated runs it with every other generated file
             visibility = ["//:__pkg__"],
         )

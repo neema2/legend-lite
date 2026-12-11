@@ -9,6 +9,7 @@ load("//tools/java_run:defs.bzl", "java_run")
 load("//tools/junit:defs.bzl", "junit_test")
 load("//tools/jars:defs.bzl", "file_list", "java_jars")
 load("//tools/guards:defs.bzl", "guards_package")
+load("//tools/platforms:defs.bzl", "LINUX_X86_64_ONLY")
 
 # the test sources as files: parser-equivalence's own corpus is the Pure snippets they embed (InlineSnippets reads
 # src/test/**/*.java and nothing else; Bazel workplan P3-07)
@@ -358,6 +359,11 @@ junit_test(
     runtime_deps = [":pe_tests_lib"],
     select = ["--select-class=com.legend.equivalence." + c for c in _DIAGNOSTICS],
     tags = ["manual"],
+    # in the PR lane //gates:corpora since 2026-12-10, and on Linux x86-64 alone for now (2026-12-11, the user's ruling
+    # on #211: "Yes keep heavy to Linux for now"): a PR runs it there, it never ran on another platform, and the
+    # product's own lanes run on every platform each night; elsewhere is a later decision, with its own trial
+    # (tools/platforms/defs.bzl)
+    target_compatible_with = LINUX_X86_64_ONLY,
     upstream = True,
 )
 

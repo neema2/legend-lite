@@ -171,8 +171,9 @@ What has changed in the mechanics this ruling describes (the plan "CI where Baze
   report on flaky tests".
 - **The heavy correctness tests run on every PR** (the plan's PR 5; the user, 2026-12-10: "For 5, I think all heavy
   tests pass now?"): the server databases' PCT and #TS tests, PCT's other lanes and channels, and the corpora and
-  oracles are the lanes `servers`, `pct_more` and `corpora` of `//gates:lanes`, packed into every PR's shards (and so
-  into every platform's night). `run-heavy` now adds only the night's measurements and scale tests
+  oracles are the lanes `servers`, `pct_more` and `corpora` of `//gates:lanes`, packed into every PR's shards, on
+  Linux x86 alone for now (the user, 2026-12-11: "Yes keep heavy to Linux for now"; the other platforms' nights skip
+  them). `run-heavy` now adds only the night's measurements and scale tests
   (`//gates:nightly_extra`: the seam benchmarks, DataCube's measures and tour, the #TS scale measures). Every test is
   in a lane, which every PR runs, but the by-hand ones (`//gates:heavy_dispatch`), the night's measurements and scale
   tests, the cloud databases and the known reds, each in its group of `//gates:heavy` (the lane guard and
