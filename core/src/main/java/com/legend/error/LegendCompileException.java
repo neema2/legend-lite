@@ -22,6 +22,13 @@ package com.legend.error;
  * it under the package-acyclicity rule (ArchitectureTest Invariant 4).
  */
 public abstract class LegendCompileException extends RuntimeException implements LegendError {
+    /** A throwaway public method (not for merging): it changes the error library's public interface, which the compiler
+     * and everything above it compile against, so they all recompile and their tests rerun. It times PR CI on the
+     * worst case of a change to core, with CI where Bazel judges' PR 6 (the user, 2026-12-11). */
+    public static int timingThrowaway() {
+        return 5;
+    }
+
 
     /** The pipeline stage that rejected the input. */
     /** The pipeline stages. {@code RENDER} (F4.1) is a PLAN-CONSTRUCTION
