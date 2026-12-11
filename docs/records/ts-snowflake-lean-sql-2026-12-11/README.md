@@ -1,0 +1,82 @@
+# Snowflake's #TS compile time: real or accidental complexity? (2026-12-11)
+
+**The user, 2026-12-11:** "First thing we need to do is understand the sql and why it is so complex - is it real
+complexity or accidental complexity? ... Usually we try to write the same sql by hand as lean as possible and then see
+how close we can get lite to that hand written version."
+
+## The answer for macd C: accidental, about 300 times
+
+macd C is `macd(close[symbol = 'SPX'], m => 12, n => 26, s => 1) - macd(close[symbol = 'SPX'], m => 12, n => 26, s => 9)`
+(show-ts.txt), the slowest gallery statement. It was measured on the account, 2026-12-11, in a scratch schema holding
+the replay samples' `GALLERY_PRICES`, with the result cache off. `EXPLAIN` compiles and runs nothing.
+
+| | SQL | levels | written out (nodes) | Snowflake compile | its run | answer |
+|---|---|---|---|---|---|---|
+| lite at main 5f08619 | 27,396 chars | 21 | 2,100,000 | **501.2 s** (EXPLAIN; 496.7 s again to run it) | under 1 s | 1,304 rows |
+| written by hand, lean | 1,732 chars | 9 | 1,760 | **1.7 s** | 0.7 s | the same 1,304 rows, within 2.1e-14 of the series' scale |
+
+The two answers were compared row for row on Snowflake, and on DuckDB against lite's own DuckDB SQL (3.2e-14 and
+2.1e-14; the lanes allow 1e-9). "Written out" is `levels.py`'s measure: every column replaced by its definition through
+every level below, which is what Snowflake's compiler does (the design of #240 measured this).
+
+The lean SQL (`macd-C.lean.snowflake.sql`, made by `lean_macd.py`) uses lite's own closed form of the exponential
+average, blocks of W rows and all. It is not a different algorithm.
+
+## What is real
+
+- An exponential average has no native function, and SQL here has no recursion. The closed form needs a row index, a
+  running sum within each block, and the block before carried in: about four window levels an average. The hand version
+  keeps all of them.
+- macd's signal line is an average of a difference of two averages, so two averages stack: about eight levels. Real.
+
+Depth alone is cheap: the hand version has 9 levels and compiles in 1.7 s.
+
+## What is accidental, largest first
+
+Snowflake's compile cost grows with the number of read paths from the top to each column, multiplied level by level.
+Each extra read of a column inside an expression multiplies everything below it. Lite's macd C reads the signal line's
+input (`df`, 10,200 nodes written out) about 100 times over, where the hand version reads it twice.
+
+1. **The row index reads the value** (the library's `ewmaFrom`: `n` is `count(v)`, and `k` is
+   `if(v isEmpty || n - 1 - at < 0, [], n - 1 - at)`). Every column built from `k` (`blk`, `pos`, `u`, `has`, `c`, the
+   output) carries `v`'s whole definition along. In `t31`, `u` reads `v` 4 times and `n` 6 times. The hand version's
+   index is `ROW_NUMBER()`, which reads no value.
+2. **Duplicated reads inside one expression.** These are written so in the library:
+   - `pos` is `k - blk * W`, and `blk` is `floor(k / W)`, so `k` is read twice;
+   - `u` reads `v` and `sv`, the same column when the seed is the value;
+   - the output is `if(c isEmpty, A, A + B·c)`, so `A` (which reads `s` and `pos`) is written twice;
+   - its `if(k isEmpty, [], ...)` reads `k` again.
+
+   The output reads `pos` 3 times, `s` twice and `c` twice.
+3. **Redundant NULL guards from Pure's multiplicities.** `a - b` over two optional values is written
+   `if(a isEmpty || b isEmpty, [], a->toOne() - b->toOne())` (`SqlToPure.strict`), lowered to
+   `CASE WHEN a IS NULL OR b IS NULL THEN NULL ELSE a - b END`. SQL's `a - b` is already NULL there, so the guard doubles
+   the reads for nothing. Measured: dropping just the 2 such guards in macd C halves its written-out size
+   (2.1e6 to 1.05e6). The library's own `isEmpty` guards are the same pattern.
+4. **The same work twice.** The two `macd` words compute the same two averages of the same line (`em`, `en`), each in
+   its own subtree (`t4`..`t16` and `t19`..`t37`), and then join them on the date with an as-of `CASE`. The hand version
+   computes them once, side by side. This doubles the width, not the exponent.
+5. **Constants not folded.** `CAST(11 AS DOUBLE) / CAST(13 AS DOUBLE)`, `CEIL(-60.0 * LN(2.0) / LN(...))` and
+   `1.0 - d` are each written 4 to 8 times an average (72 copies of the two decays). This is text size, not the exponent.
+
+## Beyond macd C
+
+`gallery-written-out-sizes.tsv` lists every gallery statement's written-out size, levels, characters and `IS NULL`
+count on Snowflake. The exponential-average family leads: macd C 2.1e6, exponential-volatility C 1.4e6, macd B 8.4e5,
+exponential-volatility A 6.4e5.
+
+ramp C (`sharpe_ratio(close, w => 63, r => 10)`) and volatility B compile slowly (111-213 s and 20 s) with small
+written-out sizes (16,500 and 14,600). There, #240's design measured another cause: the periods-a-year value (a CASE
+reading the dates' gap 13 times, one value per line) recomputed for every row inside window arguments. Taking the window
+argument down to one column took volatility B's level from 5.6 s to 0.2 s. No lean hand version of them yet.
+
+## How it was measured
+
+- **Lite's SQL:** a temporary probe test, never committed, compiled every show-ts.txt statement against the replay's
+  model with a Snowflake and a DuckDB connection and wrote each plan's SQL. The gallery's 216 statements come to
+  845,276 characters on Snowflake, as #240 recorded.
+- **The written-out size:** `levels.py` (sqlglot).
+- **The answers:** `compare.py` (DuckDB over `//datacube:ts_replay_samples`), and the Snowflake answers compared to each
+  other.
+- **The compile:** `EXPLAIN` on the account through the lane's credentials (`tools/cloud-lane-credentials.sh`), the
+  compile read from `QUERY_HISTORY_BY_SESSION`; the scratch schema was dropped after.
