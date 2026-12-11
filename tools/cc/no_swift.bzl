@@ -4,9 +4,11 @@ place (MODULE.bazel's override_repo).
 rules_swift reaches the module graph through aspect_rules_js (`bazel mod explain rules_swift`), and registers the
 toolchains of that repository, which its module extension makes by detecting the machine's Swift: where `swiftc` is on
 the PATH, as on GitHub's Ubuntu runners, it compiles and links a test program. Bazel loads every registered toolchain
-before it resolves any, so every command that analyses a target ran it: 13.7 to 15.2 s of each CI job's analysis
-(the profiles of 2026-12-11), during which the analysis waited. Nothing here builds Swift, so the repository is this
-one: a BUILD file with no toolchain, which the registration's `:all` finds empty.
+before it resolves any, and the repository is `local = True`, so every Bazel server ran it once, at its first analysis:
+in CI, once a job, a median of 17.2 s (58 at most) in 41 of a run's 42 jobs and 13.7 and 15.2 s with the runner to
+itself (the profiles of 2026-12-11, docs/records/ci-bazel-judges-2026-12-10/PLAN.md 6.12), during which the analysis
+waited. Nothing here builds Swift, so the repository is this one: a BUILD file with no toolchain, which the
+registration's `:all` finds empty.
 """
 
 def _no_swift_impl(rctx):
