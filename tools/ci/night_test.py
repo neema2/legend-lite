@@ -552,9 +552,39 @@ class Rerun(unittest.TestCase):
     DATA = data("rerun_jobs.json")
     # the PR shard whose Bazel step failed a test (run 48619222675), and its own results.json
     SHARD16 = DATA["results"]["results=linux=shard-16=1"]
+    # THE WAREHOUSE JOB'S TWO STEPS AFTER ITS TESTS (gates-run.yml; CI where Bazel judges, PR 6's audit, 2026-12-11, its
+    # S1): steps of their own, named `bazel ...`, so each is judged by its recorded exit (test_the_steps_it_names_are_
+    # gates_runs holds them to the workflow)
+    LAUNCH_STEP = "bazel run //warehouse:serve, the launch check"
+    WHEEL_STEP = "bazel build //python:wheel, the wheel the job keeps"
 
     def job(self, case, **change):
         return dict(self.DATA["jobs"][case], **change)
+
+    def warehouse(self, failed):
+        """The macOS warehouse job of run 48541363056 (whose images step was cut at 70 minutes) as gates-run.yml runs it
+        since PR 6's audit: its images step and its test step green, then its launch check and its wheel build, `failed`
+        the step that failed, the test step itself or one after it (none ever did: the record changed in those steps).
+        A step after the one that failed is skipped."""
+        job = self.job("step_timeout")
+        order = [rerun.IMAGES_STEP, "bazel test warehouse", self.LAUNCH_STEP, self.WHEEL_STEP]
+        times = ["2026-12-10T12:02:32Z", "2026-12-10T12:10:00Z", "2026-12-10T12:20:00Z", "2026-12-10T12:20:30Z",
+                 "2026-12-10T12:21:00Z"]
+        state = {}
+        for name in order:
+            ran = "failure" not in state.values()
+            state[name] = ("failure" if name == failed else "success") if ran else "skipped"
+        steps = []
+        for s in job["steps"]:
+            if s["name"] in state:
+                i = order.index(s["name"])
+                s = dict(s, conclusion=state[s["name"]], started_at=times[i], completed_at=times[i + 1])
+            # the two new steps after the test step (number 20)
+            steps.append(dict(s, number=s["number"] + 2) if s["number"] > 20 else s)
+        for i, name in enumerate((self.LAUNCH_STEP, self.WHEEL_STEP)):
+            steps.append({"name": name, "number": 21 + i, "status": "completed", "conclusion": state[name],
+                          "started_at": times[2 + i], "completed_at": times[3 + i]})
+        return dict(job, steps=steps)
 
     def log(self, name):
         return bep.read(os.path.join(HERE, "testdata", "bep", name))
@@ -593,7 +623,8 @@ class Rerun(unittest.TestCase):
         # the shard's step results, with each event log Bazel wrote: an unreachable cache at the start, exit 34
         self.assertEqual(("infrastructure", "Bazel exited 34 REMOTE_ERROR"),
                          rerun.judge(self.job("test_failed"), self.log("dead_cache.json")))
-        # no test to run (4); every test passed and the step failed after it (the warehouse's launch check: 0)
+        # no test to run (4); every test passed and the step failed after it (0: the warehouse's launch check and wheel
+        # build, in the test step until PR 6's audit, 2026-12-11, steps of their own since, below)
         for name in ("no_tests.json", "all_pass.json"):
             self.assertEqual("other", self.verdict("test_failed", self.log(name)), name)
 
@@ -654,6 +685,32 @@ class Rerun(unittest.TestCase):
         self.assertEqual(("infrastructure",
                           "'the warehouse lane's three native images, built before its tests' was cut by its timeout"),
                          rerun.judge(self.job("step_timeout"), self.log("no-such-file.json"), 8))
+
+    def test_the_warehouses_steps_after_its_tests_are_judged_by_their_recorded_exits(self):
+        # PR 6's audit (2026-12-11, S1): where no images step runs, the launch check's `bazel run` downloads the
+        # server's image and the wheel build the 78 MB wheel, after green tests. Each a step of its own, Bazel's own
+        # infrastructure exit (39: the cache evicted what it was to send), recorded, reruns the job; any other exit (the
+        # server not refusing, a wheel that does not build), or none, is a person's
+        green = self.log("all_pass.json")
+        for name in (self.LAUNCH_STEP, self.WHEEL_STEP):
+            job = self.warehouse(name)
+            self.assertEqual(("infrastructure", "Bazel exited 39 in '%s'" % name), rerun.judge(job, green, 39))
+            self.assertEqual(("other", "Bazel exited 1 in '%s'" % name), rerun.judge(job, green, 1))
+            self.assertEqual(("other", "'%s' failed and recorded no Bazel exit" % name), rerun.judge(job, green))
+            # the whole road: the job's `exit=` artifact read with its results, and the run rerun
+            judged = rerun.judge_run([job, self.job("aggregator")], {("macos", "warehouse"): {1: green}}, 1,
+                                     {("macos", "warehouse"): {1: 39}})
+            self.assertEqual((True, "every failure is infrastructure (1 job(s))"),
+                             rerun.decide(self.RUN, REPO_ID, {n: v for n, (v, _) in judged.items()}))
+        # inside the test step, as until then, the same exit after green tests was never rerun (the test step judged by
+        # its results.json alone, which says Bazel exited 0)
+        self.assertEqual(("other", "Bazel exited 0 SUCCESS"), rerun.judge(self.warehouse("bazel test warehouse"), green, 39))
+        # a failed test still is never rerun: the steps after it are skipped, and the tests decide before any exit
+        failed = self.warehouse("bazel test warehouse")
+        self.assertEqual(["skipped", "skipped"],
+                         [s["conclusion"] for s in failed["steps"] if s["name"] in (self.LAUNCH_STEP, self.WHEEL_STEP)])
+        for exit_code in (None, 39):
+            self.assertEqual("other", rerun.judge(failed, self.log("pass_fail_flaky.json"), exit_code)[0])
 
     def test_the_late_shards_analysis_records_its_exit_as_a_build_does(self):
         # the PR shard of run 48619222675, its analysis failed (its conclusion changed: none ever did), with the exit
@@ -765,7 +822,21 @@ class Rerun(unittest.TestCase):
         named = {rerun.ANALYSIS_STEP, rerun.IMAGES_STEP, rerun.WAIT_STEP, night_report.RESULTS_STEP}
         self.assertTrue(named <= {s.get("name") for s in steps})
         bazel = [s for s in steps if re.search(r"(^|[\s(])bazel (build|test|run|query) ", s.get("run", ""), re.M)]
-        self.assertEqual(4, len(bazel))
+        # 4 until the warehouse's launch check and wheel build left its test step for steps of their own (CI where Bazel
+        # judges, PR 6's audit, 2026-12-11, its S1: an infrastructure exit from them after green tests was never rerun)
+        self.assertEqual(6, len(bazel))
+        # THE TEST STEP RUNS NO BAZEL COMMAND AFTER ITS TESTS: it is judged by its results.json alone, which a command
+        # after `bazel test` would not change; the warehouse's two such commands are the steps after it, in order
+        test = [s for s in steps if s.get("name", "").startswith(rerun.BAZEL_STEP + "${{ matrix.lane.cmd }}")]
+        self.assertEqual(1, len(test))
+        lines = [l.strip() for l in test[0]["run"].splitlines() if l.strip() and not l.strip().startswith("#")]
+        after = lines[[i for i, l in enumerate(lines) if l.startswith("bazel test ")][-1] + 1:]
+        self.assertEqual([], [l for l in after if re.search(r"(^|[\s(])bazel ", l)])
+        names = [s.get("name") for s in steps]
+        at = names.index(test[0]["name"])
+        self.assertEqual([self.LAUNCH_STEP, self.WHEEL_STEP], names[at + 1:at + 3])
+        for name in (self.LAUNCH_STEP, self.WHEEL_STEP):
+            self.assertTrue(name.startswith(rerun.BAZEL_STEP) and not name.startswith(rerun.TEST_STEP), name)
         for s in bazel:
             self.assertTrue(rerun.is_bazel_step(s["name"]), s["name"])
             minutes = s["timeout-minutes"]

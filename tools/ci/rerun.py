@@ -26,8 +26,8 @@ A failed job is judged, in this order:
    - the Bazel test step: INFRASTRUCTURE when its results.json is whole and Bazel exited with one of its own
      infrastructure codes; OTHER with any other exit, or with no results.json (the reader or its upload failed: nothing
      proves no test failed);
-   - any other Bazel step (the product's or a piece's build, the warehouse's images, the late shards' analysis, each
-     recording its exit when it fails):
+   - any other Bazel step (the product's or a piece's build, the warehouse's images, the late shards' analysis, the
+     warehouse's launch check and wheel after its tests, each recording its exit when it fails):
      INFRASTRUCTURE when its recorded exit is one of Bazel's infrastructure codes; OTHER with any other recorded exit, or
      with none (a step that failed outside its Bazel command, or one that records no exit);
    - either, cut by its timeout (judged before its exit): it ran its whole timeout-minutes (GitHub's step results never

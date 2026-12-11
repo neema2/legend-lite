@@ -21,9 +21,13 @@ What it decides:
   them, a test incompatible with the map's platform (its target_compatible_with: it cannot run there) is skipped there
   by Bazel, which exits 0 even when it skips every test of a job (probed with Bazel 9.3.3, 2026-12-10, by the audit of
   CI where Bazel judges' PR 3).
-- Lanes whose job does more than `bazel test` stay whole jobs of their own (WHOLE_LANES: the warehouse builds its
-  native images first and keeps the wheel it built); the product build is the workflow's own job. A whole lane's parts
-  (WHOLE_LANE_PARTS) are jobs of their own beside it, holding the tests it names; the lane's own job keeps the rest.
+- Lanes whose job does more than `bazel test` are kept out of the shards, in jobs of their own (WHOLE_LANES: the
+  warehouse builds its native images first where no build stage built them, checks `bazel run` and keeps its wheel);
+  the product build is the workflow's own job. A lane with no part (WHOLE_LANE_PARTS) is one job, which runs its suite
+  (`//gates:<lane>`), so a new test of the lane runs there with no repack. A lane in parts, as the warehouse's is since
+  2026-12-11 (CI where Bazel judges, PR 6), is split: each part a job of its own beside the lane's, holding the tests it
+  names, the lane's own job the rest, each by its list of tests, so a new test of the lane is in no job, and
+  //tools/ci:shards_test fails, until the map is repacked, as for a shard's lane.
 - A target in a lane that reaches a native image (C_LANES) needs the C toolchain at analysis; such targets are packed
   into their own shards, which run without --config=no-c. Every other shard runs with it (217 s -> 13 s of analysis).
 - The shard count is split between the two pools by their time, at least one shard each, unless --count-c names the
@@ -54,8 +58,9 @@ FLOOR_S = 1.0
 # night's map packed them so, as nightly_corpora); the browser harnesses since 2026-12-11 (their lane, out of datacube,
 # ui and checks: //query:verify_test reads the warehouse's native image)
 C_LANES = {"browser", "checks", "corpora", "datacube", "ui"}
-# lane -> noc: a lane kept as one job (the warehouse: its native images built first, its wheel kept beside its tests;
-# its launch check, here until 2026-12-10, is //warehouse:launch_test now). Its tests packed into the late shards
+# lane -> noc: a lane kept out of the shards (the warehouse: its native images built first, its wheel kept beside its
+# tests; its launch check, here until 2026-12-10, is //warehouse:launch_test now), one job but for its parts (below).
+# Its tests packed into the late shards
 # instead measured 9.5 min against 9.7, within a run's noise, for two more jobs at the peak: the user, 2026-12-08,
 # "revert the warehouse split"
 WHOLE_LANES = {"warehouse": False}

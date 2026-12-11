@@ -612,25 +612,32 @@ The user, 2026-12-11: "Let's do the PR to bring PR under 10 min".
   3. **No images step where the job waited for this run's build stage** (a PR's, the merge queue's and `main`'s Linux
      jobs): the stage's `image_compiler`, `image_engine` and `image_server` built and uploaded the three images, and the
      test step, with `--remote_download_minimal` as every shard's, downloads what a test it runs reads. The wheel the
-     job keeps is built alone after the tests (from the cache). The night, the lanes mode and every other platform keep
-     the step: 56 to 74 s off the warehouse's job.
+     job keeps is built alone after the tests and the launch check (from the cache), each in a step of its own since
+     the audit (As built, below). The night, the lanes mode and every other platform keep the step: 56 to 74 s off the
+     warehouse's job.
   4. **The two WebAssembly pages of `//:wasm`** (`//sdlc-server:page`, `//wasm:engine_planner`) **out of
-     `generators_corpus_h2`**: listed there (`tools/ci/stage.bzl`, `builds.json`), they made the 53 tests that read them
-     (DataCube's, the browser harnesses, the guardrails, the warehouse's) wait for that job, which ended 38, 56, 79 and
-     -5 s after the product job in the four runs, and 154 s into 48744527459 without them. They are the product job's
-     pieces now, which builds them in `//:wasm` with the C toolchain; `generators_corpus_h2` still builds them without
-     it, as its `cache_only` (new in `builds.json`; `gates-run.yml`'s mode builds builds it with the group's targets),
-     for the no-C late shard, which waits for that job for its own pieces: the outputs of the two configurations are
-     not shared, and with the product job's build alone (48744527459) that shard built `//wasm:engine_planner` itself
-     for 135 s, its step 179 s for 57 to 65 s before. (A new job of their own was tried first, and dropped: the other
-     platforms' maps and the night's, which this PR leaves to #211, would have to wait for it.)
+     `generators_corpus_h2`**: listed there (`tools/ci/stage.bzl`, `builds.json`), they made the 56 lane tests that
+     read them (a `bazel query` of `rdeps` at 28769ae7d4: 52 in jobs with the C toolchain, DataCube's, the browser
+     harnesses, the guardrails, the warehouse's; and 4 without it, `//depot-client:wasm_test`,
+     `//pure-protocol:twins_test`, `//sdlc-client:wasm_test` and `//wasm:round_trip_test`) wait for that job, which
+     ended 38, 56, 79 and -5 s after the product job in the four runs, and 154 s into 48744527459 without them. They are
+     the product job's pieces now, which builds them in `//:wasm` with the C toolchain; `generators_corpus_h2` still
+     builds them without it, as its `cache_only` (new in `builds.json`; `gates-run.yml`'s mode builds builds it with the
+     group's targets): the outputs of the two configurations are not shared, and with the product job's build alone
+     (48744527459) the no-C late shard built `//wasm:engine_planner` itself for 135 s, its step 179 s for 57 to 65 s
+     before. The four no-C tests find them built only because the map packs them into the one no-C late shard
+     (shard-32), which waits for `generators_corpus_h2` for its other tests' pieces: nothing holds them to a shard that
+     waits for it, and a repack that put one in another no-C shard would have that shard build the pages itself, slower
+     but with the same answer. (A new job of their own was tried first, and dropped: the other platforms' maps and the
+     night's, which this PR leaves to #211, would have to wait for it.)
   5. **The PR map repacked from the four runs' times** (`tools/ci/run_times.py` over them: each test's longest), at 22
      early shards and 9 late (10 with the JVM pool's), for 18 and 8 (9): `builds.json`'s `ready_s` from the same runs
      (each job's latest end), and the early C pool given 6 of the 22 (`--count-c`, kept in the map as the counts are: by
      load it got 5, whose level reached `//spec:door_parity_corpus_duckdb`'s 293 s, and that shard took 239 targets), so
-     each door-parity test has a shard of its own and the 16 JVM shards about 1,030 s of test time each, where #211's
-     held up to 1,299 s on a change to core. 35 jobs of tests (product_checks among them) for 29: a peak of about 48
-     jobs at once for 42.
+     each door-parity test has a shard of its own and the 16 JVM shards at most about 1,030 s of test time each (by the
+     four runs' times, 8 of them 1,032 to 1,033 s and the rest 298 to 915 s: the packer levels their load, in which a
+     test's time counts once for each core it holds and each shard it is split into), where #211's held up to 1,299 s
+     on a change to core. 35 jobs of tests (product_checks among them) for 29: a peak of about 48 jobs at once for 42.
 - **Not changed:** the stage's poll of 30 s (it measured 31 to 34 s from a job's end to the wait's go): every late job
   reads the run's jobs once a poll with the run's token, which GitHub limits to 1,000 requests an hour a repository, and
   the twelve late jobs of a run, polling twice as often, would spend about twice the 70 to 80 requests a run they spend
@@ -639,31 +646,55 @@ The user, 2026-12-11: "Let's do the PR to bring PR under 10 min".
   graph, not their files, so it may need none of the stage, but `//tools/ci:shards_test` holds a test to every job a
   query of the graph says it reads, and changing that is a change to the guard (a follow-up, measured first).
 
-**As built (PR 6, #223, 2026-12-11).** Measured as the four runs were: a throwaway PR stacked on the branch, a public
-static method added to `LegendCompileException` (returning a value no earlier run used, so no cached result is shared).
+**As built (PR 6, #223, 2026-12-11).** Measured as the four runs were: a throwaway PR, a public static method added to
+`LegendCompileException` (returning a value no earlier run used, so no cached result is shared). The user, 2026-12-11:
+"Yes pr6 as built with another timing run". That run is a pair started together, as the user asked: #226, #211 alone at
+a1d3601c6b (the commit `main` merged), and #227, this PR at 2eddb03189, the same method added on each, their gates runs
+created two seconds apart (09:02:22 and 09:02:24). The first same-time pair before it was `main` and #211 (#221 and
+#222, created 07:37:16 and 07:37:17); this PR's first two timings, #224 and #225, ran with no pair, #225 an hour after
+#222 (08:41:12), not with it, so the last two columns compare runs an hour apart.
 
-| | 48737832037 (#211) | 48747059678 (this PR, at cc28ecc81b) |
-|---|---|---|
-| first job's start to last job's end | 10.6 minutes (636 s) | **8.8 minutes (525 s)** |
-| jobs; the most at once | 47; 42 | 53; 48 |
-| test targets run afresh; answered from the cache | 400; 394 | 399; 395 |
-| the five that ended last (minutes into the run) | `warehouse` 10.5; shard-02 (door parity on H2, checks, DataCube) 9.9; shard-20 (the guardrails) 9.6; shard-26 (DataCube) 9.3; shard-12 (servers, PCT) 9.2 | shard-23 (`//datacube:verify_features_test`) 8.7; shard-24 (the guardrails) 8.6; `warehouse` 8.5; shard-29 (DataCube) 8.4; shard-26 (`//datacube:verify_flow_test`) 8.4 |
-| the last early shard; the last late job | 9.9; 10.5 | 8.4; 8.7 |
-| door parity on H2; on DuckDB | 9.9 (shard-02); 8.4 (shard-03) | 5.6 (shard-01, alone); 5.5 (shard-18, alone) |
-| `warehouse`; `warehouse_datacube` | 10.5 (its images 74 s, its tests 238 s) | 8.5 (tests 196 s); 7.2 (tests 121 s) |
+| | 48750293843 (#226: #211) | 48750298138 (#227: this PR) | 48737832037 (#222: #211) | 48747059678 (#225: this PR, at cc28ecc81b) |
+|---|---|---|---|---|
+| created | 09:02:22 | 09:02:24 | 07:37:17 | 08:41:12 |
+| first job's start to last job's end | 9.7 minutes (580 s) | **8.85 minutes (531 s)** | 10.6 minutes (636 s) | **8.75 minutes (525 s)** |
+| jobs; the most at once | 47; 41 | 53; 47 | 47; 42 | 53; 48 |
+| test targets run afresh, of 795 | 339 | 396 | 400 | 399 |
+| the product job ended (seconds into the run) | 304 | 273 | 272 | 297 |
+| the five that ended last (minutes into the run) | `warehouse` 9.6; shard-02 (door parity on H2, checks, DataCube) 9.2; shard-26 (DataCube) 8.9; shard-19 (`//datacube:verify_features_test`) 8.9; shard-18 (servers, PCT) 8.6 | shard-15 (servers, PCT) 8.8; shard-25 (checks, DataCube) 8.4; `warehouse` 8.3; shard-23 (`//datacube:verify_features_test`) 8.3; shard-26 (`//datacube:verify_flow_test`) 8.2 | `warehouse` 10.5; shard-02 (door parity on H2, checks, DataCube) 9.9; shard-20 (the guardrails) 9.6; shard-26 (DataCube) 9.3; shard-12 (servers, PCT) 9.2 | shard-23 (`//datacube:verify_features_test`) 8.7; shard-24 (the guardrails) 8.6; `warehouse` 8.5; shard-29 (DataCube) 8.4; shard-26 (`//datacube:verify_flow_test`) 8.4 |
+| the last early shard; the last late job | 9.2; 9.6 | 8.8; 8.4 | 9.9; 10.5 | 8.4; 8.7 |
+| door parity on H2; on DuckDB | 9.2 (shard-02); 5.4 (shard-03) | 4.4 (shard-01, alone); 6.4 (shard-18, alone) | 9.9 (shard-02); 8.4 (shard-03) | 5.6 (shard-01, alone); 5.5 (shard-18, alone) |
+| `warehouse`; `warehouse_datacube` | 9.6 (its images 44 s, its tests 212 s) | 8.3 (tests 195 s); 6.8 (tests 122 s) | 10.5 (its images 74 s, its tests 238 s) | 8.5 (tests 196 s); 7.2 (tests 121 s) |
 
+- **The pair** (#226, #227): 9.7 minutes for #211, 8.85 for this PR, both green. Two differences between them lean
+  opposite ways: #211's build stage ended about 30 s later (its product job at 304 s, against 273), which every late
+  job waited for, and #211 ran 57 fewer tests afresh (339 against 396; the rest answered from the cache). The early
+  shards wait for no stage: there #211's ended at 9.2 minutes (shard-02, door parity on H2 behind 233 targets), this
+  PR's at 8.8 (shard-15, servers and PCT).
+- **#211's branch, timed twice** with the same kind of change (#222 on 0c96504b35, created 07:37:17; #226 on
+  a1d3601c6b, 09:02:22), took 10.6 and 9.7 minutes, and `main`'s run started with #222 (#221, 48737828940) 10.4: runs
+  an hour or more apart differ by most of a minute, so a comparison is made of runs started together. This PR's two
+  timings (#225 and #227) took 8.75 and 8.85 minutes.
 - **The stage ended later in 48747059678** (the product job at 297 s, against 239 to 273 in the four runs), so every
-  late job waited longer for it. One measurement: the four runs' pairs differ by 0 and 0.2 minutes, this PR's two
-  timings (9.0 and 8.8 minutes, the first below) by 0.2.
+  late job waited longer for it.
 - **The first timing** (48744527459, the throwaway #224 on 8b8c80292d: 9.0 minutes, 47 at once) ran the guardrails in
   four shards and the two pages from the product job alone, and showed both items above: the guardrails' slowest shard
   230.6 s (its job ended last, 8.9 minutes), and the no-C late shard building `//wasm:engine_planner` itself (8.8
   minutes; 6.9 in 48747059678, its step 68 s). 57acc6be26 kept the guardrails at two shards and had
   generators_corpus_h2 build the pages again, as its cache_only.
-- **The throwaway PRs** #224 and #225 are closed; their branches (`claude/ci-timing-pr6-1796977455`,
-  `claude/ci-timing-pr6b-1796978465`) are left, since this session cannot delete branches.
+- **The throwaway PRs and their branches**, every one closed unmerged, the branches left, since no session here can
+  delete a branch: #219 (`claude/ci-timing-core-change-1796971586`) and #220 (`claude/ci-timing-main-1796973356`), the
+  first two reference runs (#211's 48734590961 and `main`'s 48734936217, created 07:13:43 and 07:16:12); #221
+  (`claude/ci-timing-api-main-1796974615`) and #222 (`claude/ci-timing-api-pr211-1796974615`); #224
+  (`claude/ci-timing-pr6-1796977455`) and #225 (`claude/ci-timing-pr6b-1796978465`); #226
+  (`claude/ci-timing3-pr211-1796979720`) and #227 (`claude/ci-timing3-pr6-1796979720`).
 - **This PR's own runs** (no change to core): 48744472528 green, 7.0 minutes (the guardrails in four shards, run
   afresh, 6.9); 48747027790 green, 4.8 minutes.
+- **After the audit (2026-12-11, its S1):** the warehouse job's launch check and wheel build, until then inside its
+  test step after the tests, are steps of their own named `bazel ...` (`gates-run.yml`), in the same order: where no
+  images step runs they download what it did (the server's image, the 78 MB wheel), and inside the test step an exit
+  of Bazel's own from them after green tests was judged by the tests' `results.json` alone and never rerun; a step of
+  its own is judged by the exit it records, as the images step is (`//tools/ci:night_test`).
 
 ## 7. What stays, and why
 
@@ -688,6 +719,7 @@ static method added to `LegendCompileException` (returning a value no earlier ru
 | | `bazel-retry.sh` gone from every step; each failed build's exit recorded (`bazel_exit`) and uploaded as `exit=` | 2 |
 | | the head start by `bazel build --nobuild`; the `linux-only-tests` input and `nothing_here` removed; the warehouse's `bazel run` check kept, a stated exception (6.6) | 3 |
 | | the diagnostics, and the download cache once measured, removed | 4 |
+| | a whole lane's parts as jobs of their own; a build group's `cache_only` built with it; no images step where the warehouse job waited for the stage; its launch check and wheel each a step of its own named `bazel ...`, judged by the exit it records (6.11) | 6 |
 | `.github/workflows/nightly.yml` | the two report-only known-red jobs; the report reads `results.json` | 1 |
 | `.github/workflows/gate.yml` | labelled heavy and cloud jobs judged as every job; the `linux_only_tests` input removed | 1, 3 |
 | `.github/workflows/auto-rerun.yml` | reads the `results.json` and `exit=` artifacts (its token's `actions: write` already reads them) | 2 |

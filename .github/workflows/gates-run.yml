@@ -559,9 +559,9 @@ jobs:
             # the filter and the check are gone; a test's platforms are its own target_compatible_with)
             # BAZEL JUDGES (CI where Bazel judges, 2026-12-10: docs/records/ci-bazel-judges-2026-12-10/PLAN.md): the step's
             # result is Bazel's own exit code, on every job -- a PR's, its labelled heavy and cloud jobs', the nightly's --
-            # with one console read left, a stated exception: the warehouse's launch check below, a `bazel run` that greps
-            # the server's refusal (PLAN.md 6.6; the user, 2026-12-10: "Keep the bazel run check"). A known
-            # red is never in a gating job: gates/BUILD.bazel's known-red suites run
+            # with one console read left, a stated exception: the warehouse's launch check, a step of its own below, a
+            # `bazel run` that greps the server's refusal (PLAN.md 6.6; the user, 2026-12-10: "Keep the bazel run
+            # check"). A known red is never in a gating job: gates/BUILD.bazel's known-red suites run
             # in report-only jobs (the step's continue-on-error, above). Bazel's event log, read by tools/ci/bep.py into the
             # job's results.json and summary, only describes. Its paths stay local (--nobuild_event_json_file_path_conversion):
             # converting them uploads the files it names to the remote cache, and a cache that cannot be reached then fails
@@ -598,31 +598,61 @@ jobs:
             code=$?
             set -e
             echo "bazel test exited $code"
-            # a red test ends the step here; a green one goes on to the warehouse's launch check below
-            if [ "$code" -ne 0 ]; then exit "$code"; fi
-            if [ "$LANE_KEY" = warehouse ]; then
-              # L1c (2026-10-07): the native server started by `bazel run` itself, with no script between, keeps an
-              # argument holding '&' and a space intact, on every platform (PHASE_8.md U-6; what the launcher test
-              # judged before the launcher went): the server's own refusal quotes the argument back, and exits 2.
-              # A STATED EXCEPTION to the plan's principle 4, "no test is written in YAML or shell around Bazel" (CI where
-              # Bazel judges, PR 3): OD-2(2), the user's decision of 2026-10-07, is that "the warehouse lane proves U-6 on
-              # every platform, every run", and U-6 asks it of `bazel run`, which no Bazel test can run; the user,
-              # 2026-12-10: "Keep the bazel run check". //warehouse:launch_test beside it checks the executable itself.
-              set +e
-              said=$(bazel run "${flags[@]}" //warehouse:serve -- --port 'x&y z' 2>&1)
-              code=$?
-              set -e
-              printf '%s\n' "$said" | tail -2
-              [ "$code" = 2 ] || { echo "::error ::bazel run //warehouse:serve exited $code, not 2 (the refusal)"; exit 1; }
-              printf '%s\n' "$said" | grep -F "takes a number, not 'x&y z'" > /dev/null \
-                || { echo "::error ::the argument did not reach the server intact"; exit 1; }
-              # THE WHEEL THE STEP BELOW KEEPS (`the legend-lite wheel`), on disk (CI where Bazel judges, PR 6): the
-              # images step put it there with every output of the lane's tests; where that step does not run (above),
-              # the test step downloads it only if a test that reads it ran, so it is built here alone, from the cache
-              # (a wheel that does not build failed //python:wheel_test already)
-              bazel build "${flags[@]}" --skip_incompatible_explicit_targets //python:wheel || bazel_exit $?
-            fi
+            exit "$code"
           fi
+      # THE WAREHOUSE'S TWO STEPS AFTER ITS TESTS, each of its own and named `bazel ...` (CI where Bazel judges, PR 6's
+      # audit, 2026-12-11, its S1): the launch check and the wheel, after a green test step only (a step's default
+      # `if`), in that order. Inside the test step until then, an exit of Bazel's own from them (34: the cache
+      # unreachable) after green tests was judged by the tests' results.json alone, and never rerun; and where the
+      # images step does not run (above), they download what it did, the server's image and the 78 MB wheel. A step of
+      # its own is judged by tools/ci/rerun.py by the exit it records (lane-flags.sh's bazel_exit), as the images step
+      # is; its timeout-minutes is the rule's for a Bazel step (rerun.py's BAZEL_MINUTES).
+      # L1c (2026-10-07): the native server started by `bazel run` itself, with no script between, keeps an argument
+      # holding '&' and a space intact, on every platform (PHASE_8.md U-6; what the launcher test judged before the
+      # launcher went): the server's own refusal quotes the argument back, and exits 2. A STATED EXCEPTION to the plan's
+      # principle 4, "no test is written in YAML or shell around Bazel" (CI where Bazel judges, PR 3): OD-2(2), the
+      # user's decision of 2026-10-07, is that "the warehouse lane proves U-6 on every platform, every run", and U-6 asks
+      # it of `bazel run`, which no Bazel test can run; the user, 2026-12-10: "Keep the bazel run check".
+      # //warehouse:launch_test, a test of the lane, checks the executable itself.
+      - name: bazel run //warehouse:serve, the launch check
+        if: matrix.lane.key == 'warehouse'
+        timeout-minutes: 70
+        env:
+          LOW_MEMORY: ${{ inputs.low-memory }}
+          NO_C: ${{ matrix.lane.noc && 'true' || 'false' }}
+          NIGHTLY: ${{ inputs.nightly }}
+        run: |
+          set -euo pipefail
+          . tools/ci/lane-flags.sh
+          set +e
+          said=$(bazel run "${flags[@]}" //warehouse:serve -- --port 'x&y z' 2>&1)
+          code=$?
+          set -e
+          printf '%s\n' "$said" | tail -2
+          if [ "$code" != 2 ]; then
+            echo "::error ::bazel run //warehouse:serve exited $code, not 2 (the refusal)"
+            # recorded as a build's exit is: Bazel's own where it started no server (one of its infrastructure exits
+            # reruns the job), else the server's, which exits 2 on a refusal and 1 on an error, never one of those
+            bazel_exit "$code" || exit $?
+            exit 1
+          fi
+          printf '%s\n' "$said" | grep -F "takes a number, not 'x&y z'" > /dev/null \
+            || { echo "::error ::the argument did not reach the server intact"; exit 1; }
+      # THE WHEEL THE JOB KEEPS (`the legend-lite wheel`, below), on disk (CI where Bazel judges, PR 6): the images step
+      # put it there with every output of the lane's tests; where that step does not run (above), the test step
+      # downloads it only if a test that reads it ran, so it is built here alone, from the cache (a wheel that does not
+      # build failed //python:wheel_test already)
+      - name: bazel build //python:wheel, the wheel the job keeps
+        if: matrix.lane.key == 'warehouse'
+        timeout-minutes: 70
+        env:
+          LOW_MEMORY: ${{ inputs.low-memory }}
+          NO_C: ${{ matrix.lane.noc && 'true' || 'false' }}
+          NIGHTLY: ${{ inputs.nightly }}
+        run: |
+          set -euo pipefail
+          . tools/ci/lane-flags.sh
+          bazel build "${flags[@]}" --skip_incompatible_explicit_targets //python:wheel || bazel_exit $?
       # THE JOB'S RESULTS (CI where Bazel judges, 2026-12-10): tools/ci/bep.py's description of Bazel's event log, every
       # test job's, PR or night, for the job's summary, the night's report (tools/ci/night_report.py) and later the rerun
       # rule. A step of its own, after the Bazel step whatever it did, even cut by its timeout (the audit of PR #188,
