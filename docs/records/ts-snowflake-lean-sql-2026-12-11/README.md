@@ -167,3 +167,30 @@ Written-out size does not explain this one (16,500 nodes against macd C's 2.1 mi
    `DATE_PART(EPOCH_MICROSECOND, CAST(date AS TIMESTAMPNTZ)) / 1000` and so on, where `date - DATE '1970-01-01'`
    does. The negative-ramp check is `CASE WHEN FALSE THEN <raise>`.
 4. **Guards** for several rows on a date, and for two lines meeting, in each branch.
+
+## The island's Sharpe: also accidental, about 500 times (2026-12-11)
+
+`TsIslandTest.theSharpeRatioIsGsQuants`'s first query: seven words over one line,
+`SELECT CLOSE AS c, sharpe_ratio(CLOSE, 3), volatility(CLOSE, w => 3), sharpe_ratio(CLOSE, all), volatility(CLOSE, w => all), sharpe_ratio(CLOSE, w => 4, r => 1), volatility(CLOSE, w => 4, r => 0) FROM PRICES ON DAY BY SYMBOL`.
+It runs over the island's 24 rows (`island_db.py` rebuilds them) and was measured as macd C was.
+
+| | SQL | SELECTs | Snowflake compile | its run | answer |
+|---|---|---|---|---|---|
+| lite at main 5f08619 | 61,838 chars | 95 | **316.2 s** (384.7 s again to run it) | under 1 s | 24 rows, 9 columns |
+| written by hand, lean (`island-sharpe.lean.sql`) | 3,021 chars | 4 | **0.6 s** | 0.5 s | the same, every column within 6e-15 of lite's on Snowflake, 2e-16 on DuckDB |
+
+What is accidental here:
+- **Each word is a pipeline of its own over the same line, the seven joined on the date and symbol.** Each rebuilds the
+  returns, the periods a year and the window statistics. The hand version computes the returns once and the three
+  window deviations side by side, and the seven columns in one SELECT.
+- **The per-line constants and guards are written seven times over,** as in ramp C.
+
+## The recursion's cost on Postgres and ClickHouse (2026-12-11, design #246's audit)
+
+The table above ("Recursion at scale") was DuckDB and Snowflake. On Postgres 16 and ClickHouse 26.11 a recursion
+re-reads the whole numbered line at every step, so it is quadratic per line. One average, closed form against
+recursive:
+- **Postgres:** 10 × 5,040 in 0.11 s against 8.9 s, and 100 × 5,040 in 1.16 s against 71.7 s.
+- **ClickHouse:** 10 × 5,040 in 0.05 s against 30.1 s, reproduced here.
+
+So the closed form, written lean, stays the words' form (#246).
