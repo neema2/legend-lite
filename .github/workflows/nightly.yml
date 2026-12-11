@@ -1,8 +1,13 @@
 # THE NIGHTLY (the CI clean sheet, 2026-12-07; rebuilt simple, 2026-12-09: docs/records/ci-clean-sheet-2026-12-07/
-# NIGHTLY-SIMPLE.md, the design of record). Twice a day on main, 12 hours apart, every test on every platform runs
-# afresh -- each test step builds from the cache first, then runs its tests with no cached result and uploads them
-# (.bazelrc's test:nightly), so the PRs that follow find them in the cache -- with Linux x86's extra lanes (the tests PRs
-# do not run) and the cloud databases. PRS NEVER READ THE NIGHT: the cache is the one link between them.
+# NIGHTLY-SIMPLE.md, the design of record). Twice a day on main, 12 hours apart, each platform's suite runs afresh
+# (tools/ci/platform_suites.bzl: every lane on Linux x86-64; the others all but the heavy and browser lanes) -- each
+# test step builds from the cache first, then runs its tests with no cached result and uploads them
+# (.bazelrc's test:nightly), so the PRs that follow find them in the cache -- with Linux x86's extra lanes (the
+# measurements and the scale tests, which PRs run only by the label run-heavy) and the cloud databases. Since 2026-12-10
+# the PR lanes hold the heavy correctness tests (CI where Bazel judges, PR 5), which Linux x86's map runs with every
+# other lane; since 2026-12-11 macOS's, Windows' and Linux arm64's maps run the lanes of //gates:lanes_every_platform,
+# every lane but those and the browser harnesses' (tools/ci/platform_suites.bzl; the user: "Yes keep heavy to Linux for
+# now"). PRS NEVER READ THE NIGHT: the cache is the one link between them.
 #
 # BAZEL JUDGES (CI where Bazel judges, 2026-12-10: docs/records/ci-bazel-judges-2026-12-10/PLAN.md): every test job is
 # Bazel's exit code. The known reds are not in any of them: gates/BUILD.bazel's known-red suites run in the two
@@ -291,9 +296,10 @@ jobs:
       max-parallel: ${{ fromJSON(needs.when.outputs.caps)['windows'] }}
 
   # LINUX x86'S EXTRA LANES (the nightly redesign, 2026-12-08, NIGHTLY-DESIGN.md §9.5; the user: "lets do it", to "a
-  # heavy test is just a test"): the tests the PRs do not run (//gates:nightly_extra), packed as the PR lanes are
-  # (tools/ci/shards-linux-nightly.json): early shards with the stage, late ones after it. A test joins the PRs by moving
-  # into a lane of //gates:lanes and a repack.
+  # heavy test is just a test"): the tests the PRs do not run (//gates:nightly_extra: the measurements and the scale tests
+  # since CI where Bazel judges' PR 5, 2026-12-10, moved the heavy correctness tests into the PR lanes), packed as the PR
+  # lanes are (tools/ci/shards-linux-nightly.json): early shards with the stage, late ones after it. A test joins the PRs
+  # by moving into a lane of //gates:lanes and a repack of every map.
   linux-extra-early:
     needs: [when]
     if: ${{ needs.when.outputs.run == 'true' && contains(fromJSON('["all","all-but-cloud","linux"]'), inputs.platforms || 'all') }}
@@ -350,10 +356,10 @@ jobs:
       job-timeout: 120
 
   # THE KNOWN REDS, REPORTED NEVER JUDGED (CI where Bazel judges, 2026-12-10): gates/BUILD.bazel's known-red suites, the
-  # tests known to fail until the heavy failures' fixes land (docs/records/heavy-failures-2026-12-10/ORCHESTRATE.md).
+  # tests known to fail, normally none (the heavy failures' fixes emptied them: docs/records/heavy-failures-2026-12-10/).
   # Their Bazel step may fail and the job stays green (gates-run.yml makes a job of these suites alone report-only); a job
   # that fails otherwise (its setup, its runner) turns the night red, as any job does. Their results.json tells the
-  # report which passed. After the Linux build stage, as the extra lanes are: the corpora's tests read its pieces.
+  # report which passed. After the Linux build stage, as the late shards are: a test put here may read its pieces.
   linux-known-red:
     needs: [when, linux-build]
     if: ${{ !cancelled() && needs.when.outputs.run == 'true' && contains(fromJSON('["all","all-but-cloud","linux"]'), inputs.platforms || 'all') }}

@@ -1,343 +1,66 @@
 {
  "generated_by": "tools/ci/shards.py",
- "count": 9,
- "count_late": 3,
+ "count": 2,
+ "count_late": 1,
  "parallel": 2.0,
  "parallel_c": 2.0,
  "c_lanes": [
-  "nightly_corpora",
   "nightly_reports"
  ],
  "shards": [
   {
    "key": "extra-01",
-   "title": "extra-01: nightly_scale 1",
+   "title": "extra-01: nightly_scale 2",
    "stage": "early",
    "noc": true,
-   "est_s": 1210,
+   "est_s": 1172,
    "waits_for": [],
    "lanes": {
-    "nightly_scale": 1
+    "nightly_scale": 2
    },
    "targets": [
+    "//core:ts_scale_measure",
     "//core:ts_scale_measure_postgres"
    ]
   },
   {
    "key": "extra-02",
-   "title": "extra-02: nightly_reports 2, nightly_corpora 1",
+   "title": "extra-02: nightly_reports 2",
    "stage": "early",
    "noc": false,
-   "est_s": 526,
+   "est_s": 536,
    "waits_for": [],
    "lanes": {
-    "nightly_reports": 2,
-    "nightly_corpora": 1
+    "nightly_reports": 2
    },
    "targets": [
     "//core:seam_benchmark",
-    "//core:seam_benchmark_small_heap",
-    "//tools/python:requirements.test"
+    "//core:seam_benchmark_small_heap"
    ]
   },
   {
    "key": "extra-03",
-   "title": "extra-03: nightly_corpora 15",
-   "stage": "early",
-   "noc": false,
-   "est_s": 521,
-   "waits_for": [],
-   "lanes": {
-    "nightly_corpora": 15
-   },
-   "targets": [
-    "//parser-equivalence:diagnostics",
-    "//spec:door_parity_corpus_duckdb",
-    "//spec:door_parity_corpus_h2",
-    "//spec:manifest_world_census",
-    "//spec:reference_lane",
-    "//spec:update_reference_lane_test",
-    "//tools/engine-runner:update_batteries_0_test",
-    "//tools/engine-runner:update_batteries_1_test",
-    "//tools/engine-runner:update_batteries_2_test",
-    "//tools/engine-runner:update_batteries_3_test",
-    "//tools/engine-runner:update_pure_v1_oracle_0_test",
-    "//tools/engine-runner:update_pure_v1_oracle_1_test",
-    "//tools/engine-runner:update_pure_v1_oracle_2_test",
-    "//tools/engine-runner:update_pure_v1_oracle_3_test",
-    "//tools/engine-runner:update_pure_v1_oracle_4_test"
-   ]
-  },
-  {
-   "key": "extra-04",
-   "title": "extra-04: nightly_servers 9, nightly_pct 5",
-   "stage": "early",
-   "noc": true,
-   "est_s": 466,
-   "waits_for": [],
-   "lanes": {
-    "nightly_servers": 9,
-    "nightly_pct": 5
-   },
-   "targets": [
-    "//core:mongodb_plan_test",
-    "//pct:pct_channel_b_clickhouse_unclassified",
-    "//pct:pct_channel_b_mysql_essential",
-    "//pct:pct_channel_b_postgres_essential",
-    "//pct:pct_channel_b_postgres_grammar",
-    "//pct:pct_channel_b_sqlite_unclassified",
-    "//pct:pct_channel_b_trino_grammar",
-    "//pct:pct_channel_b_trino_unclassified",
-    "//pct:pct_duckdb_lite_standard",
-    "//pct:pct_mariadb_essential",
-    "//pct:pct_mongodb_relation",
-    "//pct:pct_mongodb_standard",
-    "//pct:pct_mysql_grammar",
-    "//pct:pct_sqlite_unclassified"
-   ]
-  },
-  {
-   "key": "extra-05",
-   "title": "extra-05: nightly_servers 12, nightly_pct 1",
-   "stage": "early",
-   "noc": true,
-   "est_s": 464,
-   "waits_for": [],
-   "lanes": {
-    "nightly_servers": 12,
-    "nightly_pct": 1
-   },
-   "targets": [
-    "//core:ts_documents_clickhouse_test",
-    "//pct:pct_channel_b_clickhouse_grammar",
-    "//pct:pct_channel_b_clickhouse_standard",
-    "//pct:pct_channel_b_mariadb_grammar",
-    "//pct:pct_channel_b_postgres_standard",
-    "//pct:pct_channel_b_trino_standard",
-    "//pct:pct_clickhouse_essential",
-    "//pct:pct_clickhouse_standard",
-    "//pct:pct_mariadb_grammar",
-    "//pct:pct_mongodb_essential",
-    "//pct:pct_mongodb_unclassified",
-    "//pct:pct_mysql_relation",
-    "//pct:pct_trino_essential"
-   ]
-  },
-  {
-   "key": "extra-06",
-   "title": "extra-06: nightly_pct 7, nightly_servers 6",
-   "stage": "early",
-   "noc": true,
-   "est_s": 464,
-   "waits_for": [],
-   "lanes": {
-    "nightly_pct": 7,
-    "nightly_servers": 6
-   },
-   "targets": [
-    "//core:ts_replay_clickhouse_test",
-    "//pct:pct_channel_b_h2_relation",
-    "//pct:pct_channel_b_mariadb_relation",
-    "//pct:pct_channel_b_sqlite_grammar",
-    "//pct:pct_channel_b_sqlite_standard",
-    "//pct:pct_channel_b_twice_standard",
-    "//pct:pct_channel_b_twice_unclassified",
-    "//pct:pct_mariadb_standard",
-    "//pct:pct_mysql_standard",
-    "//pct:pct_sqlite_relation",
-    "//pct:pct_sqlite_standard",
-    "//pct:pct_trino_grammar",
-    "//pct:pct_trino_standard"
-   ]
-  },
-  {
-   "key": "extra-07",
-   "title": "extra-07: nightly_servers 8, nightly_pct 5",
-   "stage": "early",
-   "noc": true,
-   "est_s": 463,
-   "waits_for": [],
-   "lanes": {
-    "nightly_servers": 8,
-    "nightly_pct": 5
-   },
-   "targets": [
-    "//core:data_source_servers_test",
-    "//core:ts_replay_postgres_test",
-    "//pct:pct_channel_b_clickhouse_relation",
-    "//pct:pct_channel_b_mariadb_unclassified",
-    "//pct:pct_channel_b_mysql_grammar",
-    "//pct:pct_channel_b_mysql_unclassified",
-    "//pct:pct_channel_b_postgres_relation",
-    "//pct:pct_channel_b_twice_essential",
-    "//pct:pct_channel_b_twice_h2_relation",
-    "//pct:pct_duckdb_lite_grammar",
-    "//pct:pct_mariadb_relation",
-    "//pct:pct_mariadb_unclassified",
-    "//pct:pct_mysql_essential"
-   ]
-  },
-  {
-   "key": "extra-08",
-   "title": "extra-08: nightly_servers 7, nightly_pct 5, nightly_scale 1",
-   "stage": "early",
-   "noc": true,
-   "est_s": 463,
-   "waits_for": [],
-   "lanes": {
-    "nightly_servers": 7,
-    "nightly_pct": 5,
-    "nightly_scale": 1
-   },
-   "targets": [
-    "//core:ts_scale_measure",
-    "//pct:pct_channel_b_clickhouse_essential",
-    "//pct:pct_channel_b_mysql_standard",
-    "//pct:pct_channel_b_postgres_unclassified",
-    "//pct:pct_channel_b_sqlite_relation",
-    "//pct:pct_channel_b_twice_relation",
-    "//pct:pct_clickhouse_relation",
-    "//pct:pct_clickhouse_unclassified",
-    "//pct:pct_duckdb_lite_essential",
-    "//pct:pct_mysql_unclassified",
-    "//pct:pct_sqlite_grammar",
-    "//pct:pct_trino_relation",
-    "//pct:pct_trino_unclassified"
-   ]
-  },
-  {
-   "key": "extra-09",
-   "title": "extra-09: nightly_servers 8, nightly_pct 5",
-   "stage": "early",
-   "noc": true,
-   "est_s": 461,
-   "waits_for": [],
-   "lanes": {
-    "nightly_servers": 8,
-    "nightly_pct": 5
-   },
-   "targets": [
-    "//core:clickhouse_lambda_raise_test",
-    "//pct:pct_channel_b_mariadb_essential",
-    "//pct:pct_channel_b_mariadb_standard",
-    "//pct:pct_channel_b_mysql_relation",
-    "//pct:pct_channel_b_sqlite_essential",
-    "//pct:pct_channel_b_trino_essential",
-    "//pct:pct_channel_b_trino_relation",
-    "//pct:pct_channel_b_twice_grammar",
-    "//pct:pct_clickhouse_grammar",
-    "//pct:pct_duckdb_lite_relation",
-    "//pct:pct_duckdb_lite_unclassified",
-    "//pct:pct_mongodb_grammar",
-    "//pct:pct_sqlite_essential"
-   ]
-  },
-  {
-   "key": "extra-10",
-   "title": "extra-10: nightly_reports 1",
+   "title": "extra-03: nightly_reports 4",
    "stage": "late",
    "noc": false,
-   "est_s": 349,
+   "est_s": 331,
    "waits_for": [
     "generators_corpus_h2",
     "product"
    ],
    "lanes": {
-    "nightly_reports": 1
-   },
-   "targets": [
-    "//datacube:tour_test"
-   ]
-  },
-  {
-   "key": "extra-11",
-   "title": "extra-11: nightly_reports 1",
-   "stage": "late",
-   "noc": false,
-   "est_s": 252,
-   "waits_for": [
-    "product"
-   ],
-   "lanes": {
-    "nightly_reports": 1
-   },
-   "targets": [
-    "//datacube:timeseries_sql_measure"
-   ]
-  },
-  {
-   "key": "extra-12",
-   "title": "extra-12: nightly_reports 2, nightly_corpora 1",
-   "stage": "late",
-   "noc": false,
-   "est_s": 250,
-   "waits_for": [
-    "image_server",
-    "judge_warehouse",
-    "product"
-   ],
-   "lanes": {
-    "nightly_reports": 2,
-    "nightly_corpora": 1
+    "nightly_reports": 4
    },
    "targets": [
     "//datacube:model_scale_measure",
-    "//datacube:ts_examples_measure",
-    "//spec:corpus_warehouse_verdict"
+    "//datacube:timeseries_sql_measure",
+    "//datacube:tour_test",
+    "//datacube:ts_examples_measure"
    ]
   }
  ],
  "whole_lanes": [],
  "lanes": {
-  "nightly_corpora": [
-   "//parser-equivalence:diagnostics",
-   "//spec:corpus_warehouse_verdict",
-   "//spec:door_parity_corpus_duckdb",
-   "//spec:door_parity_corpus_h2",
-   "//spec:manifest_world_census",
-   "//spec:reference_lane",
-   "//spec:update_reference_lane_test",
-   "//tools/engine-runner:update_batteries_0_test",
-   "//tools/engine-runner:update_batteries_1_test",
-   "//tools/engine-runner:update_batteries_2_test",
-   "//tools/engine-runner:update_batteries_3_test",
-   "//tools/engine-runner:update_pure_v1_oracle_0_test",
-   "//tools/engine-runner:update_pure_v1_oracle_1_test",
-   "//tools/engine-runner:update_pure_v1_oracle_2_test",
-   "//tools/engine-runner:update_pure_v1_oracle_3_test",
-   "//tools/engine-runner:update_pure_v1_oracle_4_test",
-   "//tools/python:requirements.test"
-  ],
-  "nightly_pct": [
-   "//core:ts_replay_postgres_test",
-   "//pct:pct_channel_b_h2_relation",
-   "//pct:pct_channel_b_postgres_essential",
-   "//pct:pct_channel_b_postgres_grammar",
-   "//pct:pct_channel_b_postgres_relation",
-   "//pct:pct_channel_b_postgres_standard",
-   "//pct:pct_channel_b_postgres_unclassified",
-   "//pct:pct_channel_b_sqlite_essential",
-   "//pct:pct_channel_b_sqlite_grammar",
-   "//pct:pct_channel_b_sqlite_relation",
-   "//pct:pct_channel_b_sqlite_standard",
-   "//pct:pct_channel_b_sqlite_unclassified",
-   "//pct:pct_channel_b_twice_essential",
-   "//pct:pct_channel_b_twice_grammar",
-   "//pct:pct_channel_b_twice_h2_relation",
-   "//pct:pct_channel_b_twice_relation",
-   "//pct:pct_channel_b_twice_standard",
-   "//pct:pct_channel_b_twice_unclassified",
-   "//pct:pct_duckdb_lite_essential",
-   "//pct:pct_duckdb_lite_grammar",
-   "//pct:pct_duckdb_lite_relation",
-   "//pct:pct_duckdb_lite_standard",
-   "//pct:pct_duckdb_lite_unclassified",
-   "//pct:pct_sqlite_essential",
-   "//pct:pct_sqlite_grammar",
-   "//pct:pct_sqlite_relation",
-   "//pct:pct_sqlite_standard",
-   "//pct:pct_sqlite_unclassified"
-  ],
   "nightly_reports": [
    "//core:seam_benchmark",
    "//core:seam_benchmark_small_heap",
@@ -349,58 +72,6 @@
   "nightly_scale": [
    "//core:ts_scale_measure",
    "//core:ts_scale_measure_postgres"
-  ],
-  "nightly_servers": [
-   "//core:clickhouse_lambda_raise_test",
-   "//core:data_source_servers_test",
-   "//core:mongodb_plan_test",
-   "//core:ts_documents_clickhouse_test",
-   "//core:ts_replay_clickhouse_test",
-   "//pct:pct_channel_b_clickhouse_essential",
-   "//pct:pct_channel_b_clickhouse_grammar",
-   "//pct:pct_channel_b_clickhouse_relation",
-   "//pct:pct_channel_b_clickhouse_standard",
-   "//pct:pct_channel_b_clickhouse_unclassified",
-   "//pct:pct_channel_b_mariadb_essential",
-   "//pct:pct_channel_b_mariadb_grammar",
-   "//pct:pct_channel_b_mariadb_relation",
-   "//pct:pct_channel_b_mariadb_standard",
-   "//pct:pct_channel_b_mariadb_unclassified",
-   "//pct:pct_channel_b_mysql_essential",
-   "//pct:pct_channel_b_mysql_grammar",
-   "//pct:pct_channel_b_mysql_relation",
-   "//pct:pct_channel_b_mysql_standard",
-   "//pct:pct_channel_b_mysql_unclassified",
-   "//pct:pct_channel_b_trino_essential",
-   "//pct:pct_channel_b_trino_grammar",
-   "//pct:pct_channel_b_trino_relation",
-   "//pct:pct_channel_b_trino_standard",
-   "//pct:pct_channel_b_trino_unclassified",
-   "//pct:pct_clickhouse_essential",
-   "//pct:pct_clickhouse_grammar",
-   "//pct:pct_clickhouse_relation",
-   "//pct:pct_clickhouse_standard",
-   "//pct:pct_clickhouse_unclassified",
-   "//pct:pct_mariadb_essential",
-   "//pct:pct_mariadb_grammar",
-   "//pct:pct_mariadb_relation",
-   "//pct:pct_mariadb_standard",
-   "//pct:pct_mariadb_unclassified",
-   "//pct:pct_mongodb_essential",
-   "//pct:pct_mongodb_grammar",
-   "//pct:pct_mongodb_relation",
-   "//pct:pct_mongodb_standard",
-   "//pct:pct_mongodb_unclassified",
-   "//pct:pct_mysql_essential",
-   "//pct:pct_mysql_grammar",
-   "//pct:pct_mysql_relation",
-   "//pct:pct_mysql_standard",
-   "//pct:pct_mysql_unclassified",
-   "//pct:pct_trino_essential",
-   "//pct:pct_trino_grammar",
-   "//pct:pct_trino_relation",
-   "//pct:pct_trino_standard",
-   "//pct:pct_trino_unclassified"
   ]
  },
  "unmeasured": []

@@ -23,7 +23,7 @@ on:
         required: true
         type: string
       gates:
-        description: "Comma-separated lane keys to run (empty = all). Lanes mode only."
+        description: "Comma-separated lane keys to run (empty = all the platform's map holds). Lanes mode only."
         default: ""
         type: string
       mode:
@@ -132,7 +132,11 @@ jobs:
             {"key":"warehouse",          "cmd":"test",  "name":"the warehouse (on the JVM, as a native image, its launcher, live Postgres) and the legend-lite compiler as a native library"},
             {"key":"datacube",           "cmd":"test",  "name":"DataCube, and the planner in WebAssembly"},
             {"key":"ui",                 "cmd":"test",  "name":"Studio, Query, the saved-query store"},
-            {"key":"sdlc",               "cmd":"test", "noc":true,  "name":"the model home: SDLC and Depot, server and page"}
+            {"key":"sdlc",               "cmd":"test", "noc":true,  "name":"the model home: SDLC and Depot, server and page"},
+            {"key":"servers",            "cmd":"test", "noc":true,  "name":"the embedded server databases: PCT channels A and B on MariaDB, MySQL, ClickHouse, MongoDB and Trino, and their own tests"},
+            {"key":"pct_more",           "cmd":"test", "noc":true,  "name":"PCT on SQLite, channel B at the legend-engine door on H2, Postgres and SQLite and twice, the LITE-PCT lane, the #TS replay on Postgres"},
+            {"key":"corpora",            "cmd":"test",  "name":"the corpora and the oracles: door parity, the reference lane, the censuses, the warehouse corpus, legend-engine re-asked"},
+            {"key":"browser",            "cmd":"test",  "name":"the browser harnesses of DataCube, Query, Studio and the site, and the workflows linter"}
           ]')
           # each entry's targets: a lane's suite
           all=$(printf '%s' "$all" | jq -c '[.[] | .targets = "//gates:" + .key]')
@@ -157,9 +161,10 @@ jobs:
             map=${MAP:-tools/ci/shards-$PLATFORM.json}
             [ -f "$map" ] || map=tools/ci/shards.json
             echo "the shard map: $map"
-            # THE PR SHARDS (tools/ci/shards.json, packed by measured time by tools/ci/shards.py; //tools/ci:shards_test
-            # holds every lane test in exactly one job): the lanes kept whole, then the shards (the product job is the
-            # build stage's since 2026-12-08)
+            # THE PLATFORM'S SHARDS (tools/ci/shards.json for Linux x86-64, shards-<platform>.json for the others,
+            # packed by measured time by tools/ci/shards.py; //tools/ci:shards_test holds each map to exactly its
+            # platform suite's tests, tools/ci/platform_suites.bzl, each in one job): the lanes kept whole, then the
+            # shards (the product job is the build stage's since 2026-12-08)
             # Since 2026-12-08 a shard is EARLY (none of its tests reads a piece of the build stage: started with the
             # stage, by gate.yml's linux-early) or LATE (started after it, by gate.yml's linux); STAGE picks one, or
             # both when empty. The product's checks are early; a whole lane is late (the warehouse reads the images).
@@ -169,15 +174,25 @@ jobs:
               (if $stage != "late" and $own == "" then [{key: "product_checks", cmd: "check", noc: false, targets: "", name: "the product: everything analysed, every test in a lane"}] else [] end)
               + (if $stage != "early" then [.whole_lanes[] as $w | $all[] | select(.key == $w.key) | . + {waits: (($w.waits_for // []) | join(" "))}] else [] end)
               + [.shards[] | select($stage == "" or .stage == $stage) | {key, title, cmd: "test", noc, targets: (.targets | join(" ")), waits: ((.waits_for // []) | join(" ")),
-                  tz: ((.lanes // {}) | has("datacube") or has("ui") or has("warehouse")),
+                  tz: ((.lanes // {}) | has("datacube") or has("ui") or has("warehouse") or has("browser")),
                   name: ("\(.targets | length) tests, about \(.est_s) s of test time")}]' "$map")
-          elif [ -n "${WANT:-}" ]; then
-            lanes=$(printf '%s' "$all" | jq -c --arg w ",$WANT," '[.[] | . as $e | select($w | contains("," + $e.key + ","))]')
           else
-            lanes=$all
+            # THE LANES MODE (a `run-platforms` PR's macOS, Windows and Linux arm64 jobs, a dispatch): the product and
+            # the lanes of the platform's suite (CI where Bazel judges, PR 5, 2026-12-11: tools/ci/platform_suites.bzl,
+            # Linux x86-64 every lane, the others //gates:lanes_every_platform's), read from the platform's map as the
+            # shards mode reads it (//tools/ci:shards_test holds a map's lanes to its suite's), so no list here says it
+            map=tools/ci/shards-$PLATFORM.json
+            [ -f "$map" ] || map=tools/ci/shards.json
+            all=$(jq -c --argjson all "$all" '.lanes as $held
+              | [$all[] | select(.key == "product" or (.key as $k | $held | has($k)))]' "$map")
+            if [ -n "${WANT:-}" ]; then
+              lanes=$(printf '%s' "$all" | jq -c --arg w ",$WANT," '[.[] | . as $e | select($w | contains("," + $e.key + ","))]')
+            else
+              lanes=$all
+            fi
           fi
           [ "$(printf '%s' "$lanes" | jq 'length')" -gt 0 ] || {
-            echo "::error ::no lane matches gates='${WANT:-}' — valid keys: product,core,checks,corpus_duckdb,corpus_h2,pct_duckdb,pct_h2,pct_postgres,pct_channel_b,edge_net,parser_equivalence,stress,warehouse,datacube,ui,sdlc"
+            echo "::error ::no lane matches gates='${WANT:-}' on $PLATFORM — valid keys: $(printf '%s' "$all" | jq -r '[.[].key] | join(",")')"
             exit 1
           }
           echo "lanes=$lanes" >> "$GITHUB_OUTPUT"
@@ -230,14 +245,15 @@ jobs:
         with:
           path: ~/.cache/bazelisk
           key: bazelisk-${{ inputs.platform }}=${{ hashFiles('.bazelversion') }}
-      - name: a zone that is not UTC (the Windows warehouse, datacube and ui lanes)
+      - name: a zone that is not UTC (the Windows warehouse, datacube, ui and browser lanes)
         # The hosted runners are UTC, which hides a test that reads the machine's zone where it should set its
         # own: on Windows DuckDB reads the system zone and ignores TZ (WarehouseJdbcTest's reference session,
         # found on an Eastern-time desk, 2026-10-02). These lanes (the old app lane's members) run in Eastern time
         # so that fix is exercised (review of neema2/legend-lite#14, 2026-10-03).
         # a shard holding one of those lanes' tests too (its `tz`; the nightly redesign, 2026-12-08: a shard's key is
-        # shard-NN, and the zone would have stopped being exercised when Windows moved to shards)
-        if: inputs.platform == 'windows' && (matrix.lane.key == 'warehouse' || matrix.lane.key == 'datacube' || matrix.lane.key == 'ui' || matrix.lane.tz)
+        # shard-NN, and the zone would have stopped being exercised when Windows moved to shards). And the browser lane,
+        # datacube's and ui's harnesses until 2026-12-11 (CI where Bazel judges, PR 5), should Windows run it again
+        if: inputs.platform == 'windows' && (matrix.lane.key == 'warehouse' || matrix.lane.key == 'datacube' || matrix.lane.key == 'ui' || matrix.lane.key == 'browser' || matrix.lane.tz)
         shell: pwsh
         run: |
           tzutil /s "Eastern Standard Time"
@@ -488,7 +504,11 @@ jobs:
             while IFS= read -r t; do unlisted+=("$t"); done <<< "$list"
             bazel build --nobuild --skip_incompatible_explicit_targets --platforms=//tools/platforms:unlisted_test "${flags[@]}" "${unlisted[@]}" || bazel_exit $?
             # THE LANE GUARD (gates/BUILD.bazel): every test of the repository is in some lane, or in `heavy` (a
-            # query's //... includes manual targets, unlike a build's): a new test goes into a suite, never nowhere
+            # query's //... includes manual targets, unlike a build's): a new test goes into a suite, never nowhere. With
+            # //tools/ci:heavy_groups_test (`heavy` is exactly its groups: the by-hand tests, the night's measurements and
+            # scale tests, the cloud databases, the known reds), every other test is in a lane, which every PR runs, the
+            # heavy correctness tests too (CI where Bazel judges, PR 5, 2026-12-10). Bazel still skips a lane test that
+            # is incompatible with Linux x86-64: today //tools/guards:classpath_test, which runs nowhere (a follow-up)
             unlaned=$(bazel query "${qflags[@]}" 'tests(//...) except tests(//gates:lanes) except tests(//gates:heavy)')
             [ -z "$unlaned" ] || { echo "::error ::tests in no lane of gates/BUILD.bazel:"; echo "$unlaned"; exit 1; }
           elif [ "$LANE_KEY" = product ]; then
