@@ -711,6 +711,82 @@ created two seconds apart (09:02:22 and 09:02:24). The first same-time pair befo
   of Bazel's own from them after green tests was judged by the tests' `results.json` alone and never rerun; a step of
   its own is judged by the exit it records, as the images step is (`//tools/ci:night_test`).
 
+### 6.12 The pauses (2026-12-11)
+The user, 2026-12-11: "dig into the bazel slowness and pauses holistically".
+
+Read from GitHub's jobs and logs of nine runs of a change to core (PR 6's 48747059678 and 48750298138, and the
+throwaways below), and from each step's Bazel profile and gRPC log, which the throwaways kept as artifacts.
+
+- **The wait after "Build completed successfully" is BuildBuddy's hours, not Bazel 9.3.3.** That wait is Bazel uploading
+  what it built locally before it exits. Since #199 it had measured a median of 10 to 14 s, up to 29 s, against about 2
+  to 3 s on 9.2.0. A self-written local cache showed no difference between the two versions. The deciding A/B (the
+  throwaway #230, run 48797863297, 14:01 UTC) ran both versions at once on the same commit against BuildBuddy, with
+  `--experimental_remote_grpc_log`:
+  - image_engine's 90.7 MB image (39.1 MB on the wire, zstd) uploaded in 2.65 s on 9.2.0 and 2.59 s on 9.3.3; the
+    waits were 2.7 and 3.0 s;
+  - the warehouse images build waited 3.4 and 1.8 s;
+  - a fresh 90 MB blob, built 15 times on each version, uploaded in 1.7 to 3.4 s on both, with or without compression,
+    the event service or the disk cache;
+  - no call failed and none was retried (only NOT_FOUND and ALREADY_EXISTS answers, alike on both).
+
+  The slow waits follow the clock instead. On 9.3.3, image_engine's wait was 13.0 to 23.9 s from 00:11 to 00:58 UTC
+  (runs 48679252477 to 48686142912), 3.9 to 5.3 s from 03:16 to 03:57, and 2.6 to 3.1 s in the six runs from 07:14 to
+  08:41 (the product job's still 8.9 and 10.7 s at 07:14 and 07:16, then 2.0 to 2.6 s). 9.2.0 waited 10.9 s once too
+  (the warehouse job, 48125380730, 12-08 18:02). So it is BuildBuddy, or the path to it, at some hours. The A/B found no
+  9.3.3-only cause, so nothing in 9.3.3's change log is to blame and 9.3.3 stays. A sampler of both versions' uploads,
+  every 10 minutes until 20:00 UTC (run 48799755820, its artifact `ab-sampler`), was still running when this was
+  written.
+- **The pauses of a change to core's run**, as medians (maxima) over the three baseline runs (48747059678,
+  48750298138, 48802045249). Each job on the critical path pays the rows marked "every job".
+
+| Pause | Where | How long | Who pays on the critical path | Cause | Fix, and its saving |
+|---|---|---|---|---|---|
+| before any Bazel job | the plan job, then each call's `lane matrix` job | 15 to 18 s from the run's creation | every job | two jobs in sequence: the plan (6 to 9 s), then the matrix (about 8 s) | the matrix computed by the plan job: about 8 s. Not done: it changes `gates-run.yml`'s inputs and the nightly's calls |
+| set-up | `Set up job`, the checkout, the Bazel binary's cache | 11 s (15) | every job | the checkout of a 195 MB tree: 8 s (11) | none cheap: tests read `docs/` (69 MB of it) |
+| Bazel's start | the client and the server | 3.5 s (9.3) | every job | the server's JVM | none |
+| Swift's detection | every job's analysis | 17.2 s (58) in 41 of 42 jobs (48802045249); 13.7 and 15.2 s alone | every job, the product job's included | rules_swift, through aspect_rules_js, detects the machine's Swift by compiling a program with the runner's `swiftc`, and the analysis waits | **#234**: analysis 17.2 s shorter (median of 46 jobs paired), 45 s off the run (pair A, below); 25 s in the three-way run |
+| the server databases' downloads | the early shards with server tests (14 of 22) | Trino 29 s (56), MariaDB 19 s (37), MySQL 13 s (21), ClickHouse 10.6 s (30), MongoDB 5.6 s (15.5), in parallel within a job | those shards | each job downloads and unpacks the tarballs (Trino's is 852 MB) | the remote repository cache was measured and dropped (below). Follow-up: have the packer charge a shard for the repositories it fetches, so fewer shards fetch them |
+| the rest of the analysis | every job | early shards 66 s (190), stage 41 s (79), the product job 53 s (78) | the early shards; the product job, which every late job waits for | fetching and loading. At 09:02 a shard's analysis took 2.5 and 3.7 times what it took alone at 14:12 (shard-15 145 against 58 s, shard-20 190 against 52 s); at 14:25, 1.2 times (72 and 63 s) | #234 above; the rest varies with the hour, as the uploads do |
+| the product job's WebAssembly | the product job's critical path | //wasm:planner's TeaVM 133 s (48802045249) | every late job that waits for the product job | three or four TeaVM compiles at once on four cores | follow-up: a stage job of its own for the planners, measured first |
+| the stage's poll | the late jobs' wait | 18.4 s (33) from the awaited job's end to the wait's go | the 12 late jobs | a 30 s poll of GitHub's API | not done: at 10 s, about three times the requests, against GitHub's 1,000 an hour for a repository (6.11) |
+| the upload at the end | every Bazel command that built something | stage jobs 0.4 s (2.8) in the three runs (08:41 to 14:25); up to 29 s from 20:16 to 03:57 UTC on 12-10 and 12-11 | the stage jobs | BuildBuddy's hours (above) | none in this repository |
+| reading the cache | the stage and late jobs' builds | the same build, every action a cache hit, on six runners at once (48808910147): the product job's 66 to 126 s, the warehouse images' 83 to 138 s | the stage and the late jobs | BuildBuddy's latency per call, which varies between runners at the same moment | none in this repository |
+| a shard's tail | the early shards' tests | shard-15 (48750298138): 898 s of tests in 297 s on four slots, against 225 s packed perfectly | the early shards | Bazel's order of the tests | none cheap |
+| the steps after the tests | every job | 5 s (16) | every job | the results, the logs' and the wheel's uploads | none |
+| `gates green` | after the last job | 5 to 6 s | the run | the one required check's job | none |
+| queueing | when runs overlap | job starts delayed up to 66 s (48802058608) | whichever jobs wait | the account's concurrent jobs, shared with other runs and CodeQL's four jobs on every PR | none here |
+
+- **Measured and dropped:**
+  - No disk cache in CI (#235, closed unmerged). In one pair (48799755820), the product job's build with every action
+    a cache hit took 77.9 s with the disk cache and 61.3 s without. Three more pairs started together (48808910147)
+    took 82.9, 80.7 and 126.0 s with it against 82.6, 96.2 and 66.9 s without. The warehouse images build took 93.5,
+    99.8 and 138.4 s against 83.5, 129.8 and 106.9 s. That is no difference beyond the runs' spread, and none on a
+    change to core either (pair B, the three-way run).
+  - Bazel 9's remote repository cache (`startup --experimental_remote_repo_contents_cache`), filled and read back in
+    48799755820: shard-20's analysis took 123 s against 59 s without it, shard-15's 68 s against 60 s. Package
+    creation, which reads each BUILD file from the cache one at a time, took 62.6 s of summed time against 4.9 s.
+  - Not uploading the 78 MB wheel to the remote cache: `//datacube:jupyterlab_test` and `//datacube:marimo_test`
+    (`warehouse_datacube`) read it from the cache. Without the upload, that job and every later run would build the
+    wheel again.
+- **The timings** (each arm with a public static method added to `LegendCompileException`, returning a value no earlier
+  run used; started together; from the first job's start to the last job's end):
+  - **Pair A:** `main` (#236 at dd93fac0ba, run 48804625844) took 8.98 minutes; #234 (#237 at ec8a6f771d, run
+    48804627333) took 8.23. No job waited more than 4 s for a runner. #234's analyses were 17.2 s shorter (the median
+    of the 46 jobs, paired by name), and its product job ended at 237 s against 276.
+  - **Pair B:** `main` (#236 at f7523e4051, run 48806382803) took 10.38 minutes; #235 (#238 at 768ad4693a, run
+    48806381520) took 9.23. In #235's arm the late shards ran fewer of their tests and answered the rest from the
+    cache (shard-28 ran 0 of 20, against 17 of 20 in `main`'s arm), and `main`'s shard-22 alone ran to 10.3 minutes.
+    So the wall clocks are not a comparison. Over the jobs that ran the same tests in both arms, #235's exec times
+    differed by -7.0 s (early shards, median) and -1.7 s (stage jobs): within the runs' spread.
+  - **A three-way run first** (`main`, #234 and #235 at 14:24): `main` 9.40 minutes (48802045249), #234 8.98
+    (48802050557), #235 8.78 (48802058608). Other sessions' runs and CodeQL's jobs were running too, and the account's
+    limit on concurrent jobs held some jobs: #234's stage jobs started 15 to 38 s late, and #235's jobs up to 66 s late.
+    So its wall clocks are not a comparison, though the paired per-job numbers are (#234's analyses 12.9 s shorter).
+- **The throwaway PRs and their branches**, every one closed unmerged, the branches left: #230
+  (`claude/ci-ab-bazel-upload-1797000000`: the A/B, then 48799755820's probes and sampler); #236
+  (`claude/ci-timing-pauses-main-11`), #237 (`claude/ci-timing-pauses-swift-12`) and #238
+  (`claude/ci-timing-pauses-disk-13`), whose branches each kept every step's Bazel profile as an artifact.
+
 ## 7. What stays, and why
 
 | Piece | Why it stays |
