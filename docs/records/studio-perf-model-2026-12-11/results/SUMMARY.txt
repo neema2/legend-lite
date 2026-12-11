@@ -1,0 +1,49 @@
+
+### studio-2401.engine.txt
+  metric                                         cold run 1  warm median   warm min  n
+  compile_ms                                          5,366          119       99.4  9
+  parse_ms                                            2,563          778        666  9
+  total_ms                                            7,929          896        784  9
+
+### studio-2401.lite-jvm.txt
+  metric                                         cold run 1  warm median   warm min  n
+  boundary_check_ms                                     248          133       92.9  9
+  boundary_elements_ms                                  368          396        296  9
+  compile_all_ms                                        475          125       91.0  9
+  elements_AtoF_ms                                      901         85.2       60.4  9
+  model_check_ms                                        218          130       95.8  9
+  model_elements_ms                                     659          401        284  9
+  parse_ms                                              337         65.5       45.0  9
+
+### studio-2401.lite-native-O2.txt
+  PLATFORM python=3.12.13 machine=x86_64 model=model-2401-elements.pure
+  LOAD native load_isolate_ms=531.4
+  metric                                         cold run 1  warm median   warm min  n
+  boundary_check_ms                                     513          365        215  9
+  boundary_elements_ms                                1,776        1,914      1,394  9
+
+### studio-2401.lite-native.txt
+  PLATFORM python=3.12.13 machine=x86_64 model=model-2401-elements.pure
+  LOAD native load_isolate_ms=4.8
+  metric                                         cold run 1  warm median   warm min  n
+  boundary_check_ms                                     404          308        204  9
+  boundary_elements_ms                                2,431        1,804      1,459  9
+
+### studio-2401.lite-wasm.txt
+  PLATFORM node=v22.16.0 v8=12.4.254.21-node.26 model=model-2401-elements.pure
+  LOAD wasm load_instantiate_ms=305.1
+  metric                                         cold run 1  warm median   warm min  n
+  boundary_check_ms                                   1,331          677        512  9
+  boundary_elements_ms                                2,296        2,873      2,398  9
+
+### studio-2401.pure.txt
+  PLATFORM pure core_ms=19414 system_ms=83410
+  metric                                         cold run 1  warm median   warm min  n
+  compile_ms                                          2,320        2,461      1,848  9
+  phase:Binding                                       1,270        1,248        898  9
+  phase:Compiling 'null' sources                        0.1          0.1        0.1  9
+  phase:Compiling repositories in the following          0.2          0.2        0.1  9
+  phase:Finished compiling null in                      0.4          0.3        0.3  9
+  phase:Parsing non-repository sources                  657          690        561  9
+  phase:Unbinding                                       112         88.0       57.4  9
+  phase:Validating non-repository                       277          316        227  9
