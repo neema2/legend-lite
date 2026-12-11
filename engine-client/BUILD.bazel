@@ -46,6 +46,9 @@ _RECORDS = [
     "src/legend/pmcd.ts",
     "src/legend/wire.ts",
     "src/locale.ts",
+    # 2026-11-17 (claude/deephaven-3-browser, main's app rule //tools/deps:app_runs_test): a column a page makes, a shape
+    # an app names without reaching arrow-ipc.ts, which writes it
+    "src/made-columns.ts",
     "src/plan-guard.ts",
     "src/plan-params.ts",
     "src/planned-sql.ts",
@@ -54,6 +57,9 @@ _RECORDS = [
     "src/requests.ts",
     "src/result.ts",
     "src/sha256.ts",
+    # 2026-11-16 (claude/deephaven-3-browser, the merge of main 4dfbb5b7): a step's time, measured where it ran and read
+    # by the page that shows it -- no send, no plan
+    "src/timeline.ts",
     "src/types.ts",
     "src/values.ts",
 ]
@@ -72,11 +78,25 @@ _ENGINE_API = [
 _RUN = [
     "src/arrow-ipc.ts",
     "src/connection-settings.ts",
+    # 2026-11-16 (claude/deephaven-3-browser, the merge of main 4dfbb5b7): the Deephaven road's run side (its session,
+    # engine, rows and live reader, the check on connect) and the live DuckDB engine, each a run module. The Deephaven
+    # session still asks the planner's `deephaven` door while it runs, through a function it is handed (no planner
+    # module imported): what docs/DEEPHAVEN_RUN_SIDE_2026_11_16.md removes; the live engine takes its statements
+    "src/deephaven-engine.ts",
+    "src/deephaven-held.ts",
+    "src/deephaven-live.ts",
+    "src/deephaven-rows.ts",
+    # 2026-11-17 (docs/DEEPHAVEN_RUN_SIDE_2026_11_16.md §4, §7.1): the planner's steps as a runtime reads them -- the
+    # places filled, the answers read, the declared tables checked (DH16); it encodes nothing
+    "src/deephaven-steps.ts",
+    "src/deephaven.ts",
+    "src/duckdb-live.ts",
     "src/duckdb-tab.ts",
     "src/duckdb-wasm.ts",
     "src/duckdb.ts",
     "src/engine.ts",
     "src/host-operations.ts",
+    "src/live.ts",
     "src/model-data.ts",
     "src/plan-runner.ts",
     "src/project-data.ts",
@@ -457,6 +477,45 @@ node_test(
     entry_point = "test/arrow-ipc.test.ts",
 )
 
+# a Deephaven server's rows (deephaven-rows.ts, docs/DEEPHAVEN_PLAN_2026_10_22.md DH23): an answer the pinned server sent,
+# recorded, read as the Deephaven engine reads it -- no server here
+node_test(
+    name = "deephaven_rows_test",
+    size = "small",
+    data = [
+        ":engine_client",
+        ":node_modules/apache-arrow",
+        "test/deephaven/doget-answer.hex",
+        # 2026-11-17: the test's plan is typed by name (test/unplanned.ts), as its siblings' are
+        "test/unplanned.ts",
+    ],
+    entry_point = "test/deephaven-rows.test.ts",
+    env = {"DOGET_ANSWER": "$(rlocationpath test/deephaven/doget-answer.hex)"},
+)
+
+# what a runtime's Deephaven server must hold when it connects (deephaven-held.ts, docs/DEPLOYMENT_DESIGN_2026_11_14.md
+# §9 step 3): every table tried, any refused refusing the whole by name -- no server here
+# WHAT A DEEPHAVEN SESSION SENDS IS THE PLAN'S (docs/DEEPHAVEN_RUN_SIDE_2026_11_16.md §9, 2026-11-17): a capturing
+# stand-in for the server, the planner's plan of a read, the bytes sent compared with the plan's
+node_test(
+    name = "deephaven_session_test",
+    size = "small",
+    data = [
+        ":engine_client",
+        ":node_modules/apache-arrow",
+        "test/planner.ts",
+    ],
+    entry_point = "test/deephaven-session.test.ts",
+    wasm = True,
+)
+
+node_test(
+    name = "deephaven_held_test",
+    size = "small",
+    data = [":engine_client"],
+    entry_point = "test/deephaven-held.test.ts",
+)
+
 # DuckDB in a Node test (src/node-require.ts startNodeDuckDb): the pinned extensions only, none fetched (node_test gives
 # a test that takes DuckDB-WASM the pinned files)
 node_test(
@@ -467,6 +526,22 @@ node_test(
         ":node_modules/@duckdb/duckdb-wasm",
     ],
     entry_point = "test/node-duckdb.test.ts",
+)
+
+# The live DuckDB (src/duckdb-live.ts, docs/DUCKDB_LIVE_2026_10_25.md L1): a streaming engine's concepts on the tab's
+# DuckDB -- streams, keyed tables, followed results run again at each emit, a reader told when they change
+node_test(
+    name = "duckdb_live_test",
+    size = "small",
+    data = [
+        "test/unplanned.ts",
+        ":engine_client",
+        ":node_modules/@duckdb/duckdb-wasm",
+        "test/planner.ts",
+    ],
+    entry_point = "test/duckdb-live.test.ts",
+    # the planner writes every statement it runs (D5)
+    wasm = True,
 )
 
 # Snap's engine half (plan A6, moved from DataCube): freezing rows into the tab's DuckDB, the stamp, the refusals
@@ -661,6 +736,11 @@ test_suite(
     name = "tests",
     tests = [
         ":arrow_ipc_test",
+        ":deephaven_held_test",
+        # found in no lane by CI's lane guard on PR #204 (2026-12-10, main 8348b1f9 merged into the Deephaven branch)
+        ":deephaven_rows_test",
+        ":deephaven_session_test",
+        ":duckdb_live_test",
         # the engine module, opt-in (K2), and lite API v1's server binding: found in no lane by CI's lane guard on PR #118
         # (PR #118 fix round, 2026-11-18)
         ":engine_module_test",

@@ -111,8 +111,20 @@ interface Entry {
 // the keeper was asked is kept and made again, never dropped.
 // 2026-10-24 (the middle version, docs/DATACUBE_LIVE_EDITING_REDESIGN_2026_10_24.md): L1_ROUTES 6 -> 5 -- the converge's
 // put-back and its replay of the other editor's steps are one route: each grid set to its cube on the keeper's page.
+// 2026-10-25 (docs/DEEPHAVEN_TRADER_DEMOS_2026_10_24.md K14, the stock chart): L1_ROUTES 5 -> 6 -- a row picked in a
+// linked grid (page-document.ts GridLink) refilters each grid it links to, by the grid's own refilter command, told as
+// any: the route a chart's click takes (#select), for the grids a watchlist picks a name for.
+// 2026-10-26 (lazy tabs, the user: "if we need lazy tab loading then we should do that"): L1_GRID 5 -> 6 -- a saved
+// page's saved query on live rows is typed before its grid's first view (CubeAppOptions.prepares), and where it reads
+// otherwise than saved the grid starts there (#first): the start the eager open would have made, before any view.
+// 2026-10-28 (docs/ONE_CONNECTION_DESK_2026_10_28.md step 4, Run On ▸): L1_REACH 6 -> 7 -- the page on screen opened
+// again with its saved queries on another context of their data space (openSaved, `switching`), as Open… opens a page:
+// no command switches a context yet.
+// 2026-10-28 (the user: "Open With is only for Saved things - its basically an Open for a saved Page that has a
+// parameter"): L1_REACH 7 -> 6 -- Run On ▸'s switch of the page on screen deleted; Open With ▸ opens the saved page in a
+// tab of its own (`#open=…`), the address's start (openDataCube's own entry).
 const CEILINGS: Record<string, number> = {
-  L1_GRID: 5, L1_THEN: 3, L1_ROUTES: 5, L1_REACH: 6, L1_PLANE: 3, L1_HOST: 8,
+  L1_GRID: 6, L1_THEN: 3, L1_ROUTES: 6, L1_REACH: 6, L1_PLANE: 3, L1_HOST: 8,
   L8_KINDS: 1, L8_SOURCES: 0, L8_UNASKED: 0, MARKERS: 0, UNCHECKED: 0,
 };
 
@@ -140,6 +152,9 @@ const L1_GRID: Record<string, Entry> = {
   // a retry stays a retry: the refused change run again, its commands kept and told when it lands
   // (cube-transactions.test.ts G13)
   'submit:#owner.retryRefused': { items: [], why: 'the refused change run again (signed in again): the commands it was told as they land, or, an undo or a redo among it, the commands between (W3)' },
+  // 2026-10-26 (lazy tabs, the user: a saved page's saved query on live rows typed before its grid's first view --
+  // sources.ts reopenedSavedQuery, CubeAppOptions.prepares)
+  '#first:#owner.change': { items: [], why: "its start, not an edit: a saved query typed before the grid's first view reads otherwise than saved, so the grid starts where the eager open would have made it -- before any view, no step, nothing told, as a grid made is told nothing; never on a page another editor serves (its grids are opened by the host: sources.ts reopened)" },
 };
 
 /** Every call of the command path, by where it is made: the ones with a change of their own beside the commands. */
@@ -166,6 +181,9 @@ const ROUTE_FILES = (f: string): boolean => f.startsWith('src/') && f.endsWith('
   && f !== 'src/state-owner.ts' && !f.startsWith('src/adhoc/') && !f.startsWith('src/headless/');
 const L1_ROUTES: Record<string, Entry> = {
   'src/page/cube-page.ts:#select:refilter': { items: [], why: "a chart's mark clicked, or its chip: the grid's refilter command, told beside the page's select (page-filters.ts chartPicked, Python's chartPick's rule); a chart removed or moved by a step is no click: its grid follows the step (ChartSource.unselected)" },
+  // 2026-10-25 (docs/DEEPHAVEN_TRADER_DEMOS_2026_10_24.md K14): a row picked in a linked grid takes the grids it links to
+  // its value -- each one's refilter command, its own step, as a chart's click is
+  'src/page/cube-page.ts:#follow:refilter': { items: [], why: "a row picked in a linked grid (page-document.ts GridLink): each grid it links to refiltered to the row's value, the grid's own refilter command and step, told as any; the link itself is the page's, saved with it" },
   // 2026-10-24 (the middle version): another editor's snap and going live followed by the converge, which sets each grid's
   // rows where the keeper's page says -- PageApp.follow, which replayed the editor's commands, is gone
   'src/app/live-converge.ts:converging:followSnap': { items: [], why: "a converge: another editor's snap, its copy read from its host (the page writes a grid's copy from the grid, §18.8)" },
@@ -185,7 +203,7 @@ const L1_REACH: Record<string, Entry> = {
   'datacube-app.ts:open:openSaved': { items: [], why: "N1, D1: the Open… window's page, of this tab's own; and openLive's `open`, the page its other editor serves opened whole as its keeper has it (replacing)", count: 2 },
   'datacube-app.ts:openText:openSaved': { items: [], why: "N1, D1: a page of this tab's own -- on a page another editor serves, that one left as it is" },
   'datacube-app.ts:examplesList:openSaved': { items: [], why: "N1, D1: a page of this tab's own -- on a page another editor serves, that one left as it is" },
-  'datacube-app.ts:openDataCube:openSaved': { items: [], why: "N1, D1: a page of this tab's own -- on a page another editor serves, that one left as it is" },
+  'datacube-app.ts:openDataCube:openSaved': { items: [], why: "N1, D1: a page of this tab's own -- on a page another editor serves, that one left as it is: a page link's, an example the address names (#example=, the trading desk: 2026-10-25), and a saved page it names (#open=, Open With ▸: 2026-10-28)", count: 3 },
   'datacube-app.ts:openDataCube:blankPage': { items: [], why: "N1, D1: New ▸ Blank Page, a new page of this tab's own (newPage, D11), the page another editor serves left as it is; and a start that opened nothing, said -- never once the page its other editor serves is open (the S7 audit's H-1)", count: 3 },
 };
 
@@ -842,7 +860,9 @@ const HOST_BRANCHES: Readonly<Record<string, { readonly count?: number; readonly
   // catalog's question and the Output's plan alone (`local.tables`)
   'src/app/datacube-app.ts:tableWriter:local': { count: 1, other: `${BOTH} a box's rows written into a table of the host's database by the one writer (table-output.ts): the tab's own here, Python's flow.run by headless gridWriteTable`, ability: 'write' },
   'src/app/datacube-app.ts:tableWriter:place.runner': { other: `${BOTH} a grid whose rows a host runs (Python's) has its table written by that host: flow.run, headless gridWriteTable`, ability: 'write' },
-  'src/app/datacube-app.ts:hostMenu:services.pages': { other: `${BOTH} Save and Open… where the host keeps pages (the tab's browser store, Python's folder)`, ability: 'pages' },
+  // count 3 since 2026-10-29 (the user: "menu items should not be hidden, they should be greyed out with a hover that says
+  // why disabled"): Open…, Save and Save As… each there, off and saying why where the host keeps no pages
+  'src/app/datacube-app.ts:hostMenu:services.pages': { count: 3, other: `${BOTH} Save and Open… where the host keeps pages (the tab's browser store, Python's folder)`, ability: 'pages' },
   'src/app/datacube-app.ts:hostMenu:browser.address': { other: `${NATURE} Share… needs an address others can open; Python's is this machine's loopback` },
   'src/app/datacube-app.ts:empty:services.live': { other: `${NATURE} the empty page's words: a page Python serves is filled from Python` },
   'src/app/datacube-app.ts:empty:services.pages': { other: `${BOTH} the empty page offers a saved page where the host keeps pages`, ability: 'pages' },
@@ -850,7 +870,9 @@ const HOST_BRANCHES: Readonly<Record<string, { readonly count?: number; readonly
   'src/app/datacube-app.ts:openDataCube:live': { count: 2, other: `${NATURE} a page another editor serves is followed; the tab's own page has no other editor` },
   'src/app/datacube-app.ts:leaveServed:live': { other: `${NATURE} leaving a page another editor serves` },
   'src/app/datacube-app.ts:saveTo:pages': { other: `${BOTH} saved where the host keeps pages; Python's page.save() by the same rule (pageSaving)`, ability: 'pages' },
-  'src/app/datacube-app.ts:openDataCube:pages': { count: 3, other: `${BOTH} the saved pages' window, Open… and Save where the host keeps pages`, ability: 'pages' },
+  'src/app/datacube-app.ts:openDataCube:pages': { count: 4, other: `${BOTH} the saved pages' window, Open… and Save where the host keeps pages, and a saved page the address opens (#open=, Open With ▸: 2026-10-28)`, ability: 'pages' },
+  // added 2026-10-28 (docs/ONE_CONNECTION_DESK_2026_10_28.md D2, Open With ▸)
+  'src/app/datacube-app.ts:opener:address': { other: `${NATURE} Open With ▸ opens the saved page in a tab of its own, at this page's address; Python's view of a page is no tab of its own, and offers none` },
   'src/app/datacube-app.ts:copyShareLink:address': { other: `${NATURE} a link needs an address others can open` },
   'src/app/datacube-app.ts:makeClass:modelHome': { count: 2, other: `${BOTH} Create a Class… where the host has a model home and a writer (the tab's, Python's)`, ability: 'model' },
   'src/app/datacube-app.ts:modelActions:modelHome': { count: 2, other: `${BOTH} the model actions where the host has a model home and a writer`, ability: 'model' },
@@ -864,7 +886,8 @@ const HOST_BRANCHES: Readonly<Record<string, { readonly count?: number; readonly
   'src/app/datacube-app.ts:openDataCube:hostTables': { other: `${BOTH} the host's half of grids read together (headless joinTogether, join-open.ts openSources)`, ability: 'join' },
   'src/app/datacube-app.ts:rows:rows.runner': { other: `${BOTH} a timeseries' combined query run by the host's runner (Python's), or the tab's planner and database`, ability: 'rows' },
   // 2026-10-27 (docs/DATACUBE_TIMESERIES_DESIGN_2026_10_25.md §11, Phase 6's D3): an example over a project's saved queries
-  'src/app/datacube-app.ts:examplesList:services.queries': { other: `${NATURE} the Open window's examples, one offered where the page compiles against its project; Python has no Open window -- a page of its own opens a saved query by its record (grid(record=...))` },
+  // (src/app/datacube-app.ts:examplesList:services.queries, an example offered where its project compiles: gone 2026-11-14
+  // with the Deephaven branch's D5 -- projects are the model home's released versions, and every example is offered)
   // -- the sources (sources.ts) --
   'src/app/sources.ts:picksSources:database.mountRemote': { other: `${BOTH} the picker offered where the host opens any kind of source`, ability: 'remote' },
   'src/app/sources.ts:picksSources:services.warehouse': { count: 2, other: `${BOTH} the picker offered where the host opens any kind of source`, ability: 'warehouse' },
@@ -877,8 +900,13 @@ const HOST_BRANCHES: Readonly<Record<string, { readonly count?: number; readonly
   'src/app/sources.ts:openedRemote:local': { other: `${BOTH} snapped into the tab's copy, or the host's`, ability: 'snap' },
   'src/app/sources.ts:openedJoin:local': { other: `${BOTH} a saved join opened in the tab; on a host's page, by the host (reopened)`, ability: 'join' },
   'src/app/sources.ts:openedFrame:database.frame': { other: `${NATURE} a dataframe lives in Python` },
-  'src/app/sources.ts:openedRecord:queries': { other: `${BOTH} a saved query read from the host's query store`, ability: 'queries' },
-  'src/app/sources.ts:openedRecord:modelHome': { other: `${BOTH} a query of an unconfigured project read through the host's model home`, ability: 'queries' },
+  // 2026-10-26 (lazy tabs: a saved query's model fetched by modelOf, for openedRecord and reopenedSavedQuery alike)
+  'src/app/sources.ts:modelOf:queries': { other: `${BOTH} a saved query read from the host's query store`, ability: 'queries' },
+  'src/app/sources.ts:modelOf:modelHome': { other: `${BOTH} a query of an unconfigured project read through the host's model home`, ability: 'queries' },
+  // the trading desk (docs/DEEPHAVEN_TRADER_DEMOS_2026_10_24.md, 2026-10-25): a project's own rows loaded into the tab's
+  // database only where the tab runs them -- a host's runner reads its own
+  'src/app/sources.ts:openedRecord:local': { other: `${BOTH} a project's own rows in the tab's database where the tab runs them; Python's in its own`, ability: 'queries' },
+  'src/app/sources.ts:openedRecord:rows.runner': { other: `${BOTH} a saved query a host's runner runs (Python's, the market's Deephaven) loads no copy of its project's rows into the tab`, ability: 'queries' },
   'src/app/sources.ts:openedClass:modelHome': { other: `${BOTH} a class read through the tab's model home; on a host's page, made by the host (K16)`, ability: 'class' },
   'src/app/sources.ts:openedGivenClass:local': { other: `${BOTH} a named class opened here, or made by the host (K16, K17)`, ability: 'class' },
   'src/app/sources.ts:openedGivenClass:writing': { other: `${BOTH} the tab reads a class through its place's runtime; the host through its own`, ability: 'class' },

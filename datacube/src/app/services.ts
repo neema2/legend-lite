@@ -25,6 +25,7 @@ import type { FileHandles } from '../file-handles.ts';
 import type { InferredModel, TableModels } from '../infer.ts';
 import type { JoinHow, JoinSide } from '../join-how.ts';
 import type { JoinSummaryCounts } from '../join.ts';
+import type { LiveSource } from '../live-in-tab.ts';
 import type { PageDocument } from '../page-document.ts';
 import type { PageCommand } from '../page-commands.ts';
 import type { GridCommand } from '../grid-commands.ts';
@@ -86,8 +87,45 @@ export interface PlaneService {
  * never SQL (a Python host: R4).
  */
 export type GridRows =
-  | { readonly planner: Planner; readonly engine: QueryEngine; readonly runner?: undefined }
-  | { readonly runner: PlanAndRun; readonly planner?: undefined; readonly engine?: undefined };
+  | { readonly planner: Planner; readonly engine: QueryEngine; readonly runner?: undefined; readonly live?: undefined }
+  | {
+    readonly runner: PlanAndRun;
+    /** Rows that change under the grid: each grid made over them (a copy too) takes its own (`LiveGrid`). */
+    readonly live?: () => LiveGrid;
+    readonly planner?: undefined;
+    readonly engine?: undefined;
+  };
+
+/**
+ * A GRID'S OWN ROWS THAT CHANGE UNDER IT (a live server's: Deephaven's, docs/DEEPHAVEN_TRADER_DEMOS_2026_10_24.md, the
+ * trading desk): its runner -- its own reader on the server, which follows what this grid reads and no other's -- and
+ * what says when those rows changed. Made for each grid, let go with it.
+ */
+export interface LiveGrid {
+  readonly runner: PlanAndRun;
+  readonly rows: LiveRows;
+  /**
+   * The grid made and not read yet, `snapshot` its state: what its first view reads, for its host to make ready on its
+   * server when it sees fit, no row read (a server's base: its formulas compiled, its table made) -- the market's host
+   * makes a sheet's not shown once the sheet shown is drawn, so the sheet, when opened, reads what is made. Absent:
+   * nothing to make ahead.
+   */
+  readonly warm?: (snapshot: CubeSnapshot) => void;
+}
+
+/**
+ * ROWS THAT CHANGE UNDER THE GRID: the host follows what each of the grid's views read, and says when those rows changed
+ * -- the grid then runs again as it is (CubeApp.tick), or whole once the host's connection is back (CubeApp.refresh).
+ */
+export interface LiveRows {
+  /** The grid's view landed, its snapshot at `epoch`: what it read is followed from now. */
+  viewed(epoch: number): void;
+  /** Where the grid is told: a tick when its rows changed -- its run, landed, or nothing while no sheet shown shows the
+   *  grid (it runs once one does) -- and a refresh once the host's connection is back. */
+  onChange(grid: { tick(): Promise<unknown> | undefined; refresh(): void }): void;
+  /** The grid let go: what follows its rows goes with it. */
+  close(): void;
+}
 
 /**
  * WHAT THE MODEL ACTIONS NEED OF A HOST (Create a Class…, Create an Association…, Create a Data Space…;
@@ -152,6 +190,11 @@ export interface LocalEngine {
   readonly engine: QueryEngine & { readonly databaseType: string; run(sql: PlannedSql, epoch: number): Promise<unknown>;
     /** The database held for a write alone, one transaction (engine-client duckdb.ts exclusive: a table Output's). */
     exclusive?<T>(work: (held: HeldConnection) => Promise<T>): Promise<T> };
+  /**
+   * The runtimes a source has made live in the database (live-in-tab.ts; docs/ONE_CONNECTION_DESK_2026_10_28.md step 5):
+   * a runtime served here has its grids follow the live engine, each its own reader.
+   */
+  readonly live: { serve(source: LiveSource): void };
 }
 
 /**
@@ -364,28 +407,14 @@ export interface LivePage {
 
 // ------------------------------------------------------------------------------------------------------- the queries
 
-/**
- * A project a saved query can belong to, as the host's configuration names it: what it compiles against (`models`,
- * Pure text joined in order). Its rows are its Data elements', in a database of its own where the host runs it (C5).
- */
-export interface ConfiguredProject {
-  readonly groupId: string;
-  readonly artifactId: string;
-  readonly versionId: string;
-  readonly title: string;
-  readonly models: readonly string[];
-}
-
-/** Where saved queries are (upstream's query store API), and the projects the host configured for them. */
+/** Where saved queries are (upstream's query store API). Their projects are the model home's
+ *  (docs/ONE_CONNECTION_DESK_2026_10_28.md D5): `ModelHomeService`. */
 export interface QueryService {
   readonly store: () => Promise<QueryReader>;
   /** Said where they are: "in this browser", "on host:port". */
   readonly where: string;
   /** Told when another app on the host saves one (the browser's own store), when the host can say. */
   readonly watch?: (changed: () => void) => () => void;
-  readonly projects: readonly ConfiguredProject[];
-  /** A file of a configured project (a model, a seed), by its URL. */
-  fetchText(url: string): Promise<string>;
 }
 
 // ----------------------------------------------------------------------------------------------------- the model home
@@ -438,6 +467,8 @@ export interface BrowserService {
   writeSettings(values: Record<string, unknown>): void;
   /** This page's address, which a share link opens; absent where no one else can open it, and no link is offered. */
   readonly address?: () => string;
+  /** Opens `url` in a tab of its own; absent where the page is not a tab of its own (a notebook's view). */
+  readonly openTab?: (url: string) => void;
   /** The page's own tab's title (its name, and whether it changed); absent where the page is not a tab of its own. */
   readonly title?: { readonly base: string; set(text: string): void };
 }

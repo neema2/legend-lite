@@ -99,11 +99,13 @@ function fakeExports(
     snapCopyOrError: () => 'ERR\n{"kind":"internal","message":"not in this fake"}',
     outputPlanOrError: () => 'ERR\n{"kind":"internal","message":"not in this fake"}',
     synthesizeOrError: () => 'ERR\n{"kind":"internal","message":"not in this fake"}',
+    ingestPlansOrError: () => 'ERR\n{"kind":"internal","message":"not in this fake"}',
     authoredOrError: () => 'ERR\n{"kind":"internal","message":"not in this fake"}',
     sessionSetupOrError: () => 'ERR\n{"kind":"internal","message":"not in this fake"}',
     projectDataOrError: () => 'ERR\n{"kind":"internal","message":"not in this fake"}',
     hostOperationsOrError: () => 'ERR\n{"kind":"internal","message":"not in this fake"}',
     warmModelOrError: () => 'OK\n',
+    deephavenOrError: () => 'ERR\nfake\nnot in this fake',
   };
 }
 

@@ -81,7 +81,7 @@ public final class Protocol {
             PDataQualityRelationComparison, PSchemaSet, PBinding,
             PServiceStoreDefinition,
             PMapping, PDataElement, PRelationalMapper,
-            PNativeFunction, PPrimitive, POpaqueElement, PAssociationProjection {
+            PNativeFunction, PPrimitive, POpaqueElement, PAssociationProjection, PIngest, PDeployment, PDataProduct {
     }
 
     /** {@code ###Data Data [decorations] qn { <body> }} — {@code _type:
@@ -2032,6 +2032,268 @@ public final class Protocol {
         }
     }
 
+    /**
+     * A {@code ###Lakehouse} Ingest -- {@code _type:"ingestDefinition"}: where datasets land, how their rows arrive
+     * (the read mode) and how they land (the write mode). Legend's element, its grammar closed: the wire is read from
+     * legend-studio's round-trip fixtures, the written forms Studio shows kept, lite's additions (a pull's schedule, a
+     * retention) declared (docs/OWN_CORPUS_DECISIONS.md LITE-DESIGN-lakehouse; docs/DEPLOYMENT_DESIGN_2026_11_14.md
+     * §5). Lite's dialect reads it; the engine's refuses the section.
+     */
+    public record PIngest(String pkg, String name,
+                          List<PStereotype> stereotypes,
+                          List<PTaggedValue> taggedValues,
+                          /** null for an ingest of materialized views alone (legend-studio's fixtures hold one) */
+                          @com.legend.base.Nullable PIngestReadMode readMode,
+                          /** lite's: a pull's schedule -- each dataset a query of another store, run then */
+                          @com.legend.base.Nullable PIngestSchedule schedule,
+                          @com.legend.base.Nullable PIngestOwner owner,
+                          @com.legend.base.Nullable String datasetGroup,
+                          /** the wire's write mode for every dataset that names none; null when unwritten */
+                          @com.legend.base.Nullable String writeMode,
+                          List<PIngestDataset> datasets,
+                          @com.legend.base.Nullable com.legend.protocol.SourceInfo sourceInformation)
+            implements Element {
+        public String qualifiedName() {
+            return pkg.isEmpty() ? name : pkg + "::" + name;
+        }
+
+        /** This ingest with {@code datasets} in place of its own (the name resolver's rewrite of their functions). */
+        public PIngest withDatasets(List<PIngestDataset> datasets) {
+            return new PIngest(pkg, name, stereotypes, taggedValues, readMode, schedule, owner, datasetGroup, writeMode,
+                    datasets, sourceInformation);
+        }
+    }
+
+    /**
+     * A {@code ###Lakehouse} Deployment -- lite's, {@code _type:"lakehouseDeployment"} (docs/DEPLOYMENT_DESIGN_2026_11_14.md
+     * §8; the user's rulings of 2026-11-15, "Deployment in lakehouse yes"): what one environment lands ({@code deploys}:
+     * ingests), from which sources ({@code sources}: each connection and the stores it feeds, upstream's runtime
+     * {@code connectionStores} shape), on which targets ({@code live}, {@code history}: each a connection and what it
+     * keeps). It points at what it deploys, as a {@code PersistenceContext} at its persistence; nothing points at it.
+     */
+    public record PDeployment(String pkg, String name,
+                              List<PStereotype> stereotypes,
+                              List<PTaggedValue> taggedValues,
+                              List<String> deploys,
+                              List<PDeploymentSource> sources,
+                              @com.legend.base.Nullable PDeploymentTarget live,
+                              @com.legend.base.Nullable PDeploymentTarget history,
+                              @com.legend.base.Nullable com.legend.protocol.SourceInfo sourceInformation)
+            implements Element {
+        public PDeployment {
+            deploys = List.copyOf(deploys);
+            sources = List.copyOf(sources);
+        }
+
+        public String qualifiedName() {
+            return pkg.isEmpty() ? name : pkg + "::" + name;
+        }
+
+        /** This deployment with its names in place of its own (the name resolver's rewrite to full paths). */
+        public PDeployment withNames(List<String> deploys, List<PDeploymentSource> sources,
+                @com.legend.base.Nullable PDeploymentTarget live, @com.legend.base.Nullable PDeploymentTarget history) {
+            return new PDeployment(pkg, name, stereotypes, taggedValues, deploys, sources, live, history,
+                    sourceInformation);
+        }
+    }
+
+    /**
+     * A {@code ###DataProduct} DataProduct -- upstream's ({@code _type:"dataProduct"}, legend-studio
+     * {@code V1_DataProduct.ts}), the part lite carries (docs/DEPLOYMENT_DESIGN_2026_11_14.md §7, step 2: the small
+     * form): its title, description and decorations, and its access point groups -- each a default group or a model
+     * group with its mapping, holding lakehouse access points. Every other field of upstream's is refused by name.
+     */
+    public record PDataProduct(String pkg, String name,
+                               List<PStereotype> stereotypes,
+                               List<PTaggedValue> taggedValues,
+                               @com.legend.base.Nullable String title,
+                               @com.legend.base.Nullable String description,
+                               List<PAccessPointGroup> accessPointGroups,
+                               @com.legend.base.Nullable com.legend.protocol.SourceInfo sourceInformation)
+            implements Element {
+        public PDataProduct {
+            accessPointGroups = List.copyOf(accessPointGroups);
+        }
+
+        public String qualifiedName() {
+            return pkg.isEmpty() ? name : pkg + "::" + name;
+        }
+
+        /** This product with {@code groups} in place of its own (the name resolver's rewrite). */
+        public PDataProduct withGroups(List<PAccessPointGroup> groups) {
+            return new PDataProduct(pkg, name, stereotypes, taggedValues, title, description, groups,
+                    sourceInformation);
+        }
+    }
+
+    /** An access point group: a default group ({@code defaultAccessPointGroup}), or a model group
+     *  ({@code modelAccessPointGroup}) when it names a {@code mapping} -- the classes a reader queries. */
+    public record PAccessPointGroup(String id, @com.legend.base.Nullable String description,
+                                    List<PStereotype> stereotypes, @com.legend.base.Nullable String mapping,
+                                    List<PLakehouseAccessPoint> accessPoints) {
+        public PAccessPointGroup {
+            stereotypes = List.copyOf(stereotypes);
+            accessPoints = List.copyOf(accessPoints);
+        }
+
+        /** This group with its mapping and access points in place of its own (the name resolver's rewrite). */
+        public PAccessPointGroup withNames(@com.legend.base.Nullable String mapping,
+                List<PLakehouseAccessPoint> accessPoints) {
+            return new PAccessPointGroup(id, description, stereotypes, mapping, accessPoints);
+        }
+    }
+
+    /** A lakehouse access point: its id, description, target engine (none: wherever its product is deployed),
+     *  classification and function ({@code _type:"lakehouseAccessPoint"}); {@code reproducible} as upstream writes it. */
+    public record PLakehouseAccessPoint(String id, @com.legend.base.Nullable String description,
+                                        @com.legend.base.Nullable String targetEnvironment,
+                                        @com.legend.base.Nullable String classification,
+                                        com.legend.protocol.spec.LambdaFunction func, boolean reproducible) {
+        /** This access point with {@code func} in place of its own (the name resolver's rewrite). */
+        public PLakehouseAccessPoint withFunc(com.legend.protocol.spec.LambdaFunction func) {
+            return new PLakehouseAccessPoint(id, description, targetEnvironment, classification, func, reproducible);
+        }
+    }
+
+    /** {@code market::Kafka: [ tickerplant::Topics, ... ]}: a source connection and the stores it feeds. */
+    public record PDeploymentSource(String connection, List<String> stores) {
+        public PDeploymentSource {
+            stores = List.copyOf(stores);
+        }
+
+        /** This source with its names in place of its own (the name resolver's rewrite to full paths). */
+        public PDeploymentSource withNames(String connection, List<String> stores) {
+            return new PDeploymentSource(connection, stores);
+        }
+    }
+
+    /** {@code market::Deephaven keep [ appended: LastRows(10000), MARKET_TRADE: LastRows(25000) ]}: a target's connection
+     *  and what it keeps, each entry a scope -- {@code appended}, {@code milestoned} (a write mode's default) or a
+     *  dataset's name -- and its rule. */
+    public record PDeploymentTarget(String connection, List<PKeep> keep) {
+        public PDeploymentTarget {
+            keep = List.copyOf(keep);
+        }
+
+        /** This target on {@code connection} (the name resolver's rewrite to a full path). */
+        public PDeploymentTarget withConnection(String connection) {
+            return new PDeploymentTarget(connection, keep);
+        }
+    }
+
+    /** One {@code keep} entry: its scope and rule. */
+    public record PKeep(String scope, PKeepRule rule) {
+    }
+
+    /** What a target keeps of a dataset: an appended one's latest rows ({@code LastRows(n)}), those of a span
+     *  ({@code Last('PT8H')}), or {@code all}; a milestoned one's {@code current} version a key, or every one of its
+     *  {@code versions} (docs/DEPLOYMENT_DESIGN_2026_11_14.md §5). */
+    public sealed interface PKeepRule permits PKeepRows, PKeepFor, PKeepAll, PKeepCurrent, PKeepVersions {
+    }
+
+    /** {@code LastRows(n)}. */
+    public record PKeepRows(long rows) implements PKeepRule {
+    }
+
+    /** {@code Last('PT8H')}, an ISO 8601 duration. */
+    public record PKeepFor(String duration) implements PKeepRule {
+    }
+
+    /** {@code all}. */
+    public record PKeepAll() implements PKeepRule {
+    }
+
+    /** {@code current}. */
+    public record PKeepCurrent() implements PKeepRule {
+    }
+
+    /** {@code versions}. */
+    public record PKeepVersions() implements PKeepRule {
+    }
+
+    /** {@code owner=AppDir(production='111111', prodParallel='222222')}: the application directory deployments that
+     *  own the ingest, each an id of digits ({@code {appDirId, level: 'DEPLOYMENT'}} on the wire). */
+    public record PIngestOwner(String production, @com.legend.base.Nullable String prodParallel) {
+    }
+
+    /** What each delivery of an ingest holds -- Legend's read modes (legend-studio {@code V1_IngestReadModeType}):
+     *  {@code Snapshot} (the whole set each time: a key missing is gone) or {@code Delta} (the changes), in a format
+     *  ({@code CSV}, {@code Parquet}, {@code JSON}, {@code Avro}: {@code V1_IngestMessageFormatType}; null when the rows
+     *  are a query's, a pull's), a delta's deletes marked by a delete indicator. */
+    public record PIngestReadMode(String kind, @com.legend.base.Nullable String format,
+                                  @com.legend.base.Nullable PIngestDeleteIndicator deleteIndicator) {
+    }
+
+    /** {@code deleteIndicator=DeleteIndicator(deleteField='DELETED', deleteValues=['true'])}: a delta's row whose
+     *  field holds one of the values removes its key (legend-studio {@code V1_IngestDeleteIndicator}). */
+    public record PIngestDeleteIndicator(String deleteField, List<String> deleteValues) {
+        public PIngestDeleteIndicator {
+            deleteValues = List.copyOf(deleteValues);
+        }
+    }
+
+    /** When a pull runs. */
+    public sealed interface PIngestSchedule permits PIngestDaily, PIngestEvery {
+    }
+
+    /** {@code Daily('06:00', 'America/New_York')}: once a day at a time of day in a named zone. */
+    public record PIngestDaily(String time, String zone) implements PIngestSchedule {
+    }
+
+    /** {@code Every('PT15M')}: at an interval, an ISO 8601 duration. */
+    public record PIngestEvery(String period) implements PIngestSchedule {
+    }
+
+    /**
+     * One dataset: its name (the table it lands as), its primary key, its source (its columns written out, or a
+     * function whose result it is), how its rows land when it says ({@code writeMode}, the wire's value), how much
+     * history it keeps (lite's {@code retention}), and the other wire fields Legend writes for a dataset, kept as
+     * read.
+     */
+    public record PIngestDataset(String name,
+                                 List<String> primaryKey,
+                                 PIngestSource source,
+                                 @com.legend.base.Nullable String writeMode,
+                                 @com.legend.base.Nullable PIngestRetention retention,
+                                 @com.legend.base.Nullable String privacyClassification,
+                                 List<String> ingestPartitionColumns,
+                                 List<String> storageLayoutPartitionColumns,
+                                 List<String> storageLayoutClusterColumns,
+                                 @com.legend.base.Nullable com.legend.protocol.SourceInfo sourceInformation) {
+
+        /** This dataset made by {@code function} in place of its source. */
+        public PIngestDataset withFunction(com.legend.protocol.spec.LambdaFunction function) {
+            return new PIngestDataset(name, primaryKey, new PIngestFunction(function), writeMode, retention,
+                    privacyClassification, ingestPartitionColumns, storageLayoutPartitionColumns,
+                    storageLayoutClusterColumns, sourceInformation);
+        }
+    }
+
+    /** Where a dataset's rows come from. */
+    public sealed interface PIngestSource permits PIngestColumns, PIngestFunction {
+    }
+
+    /** {@code serializedSource}: the columns written out, a relation type's -- rows pushed in by a producer. */
+    public record PIngestColumns(List<com.legend.protocol.TypeExpression.Column> columns) implements PIngestSource {
+    }
+
+    /** {@code FunctionSource}: the dataset is a function's result (Legend's materialized view; lite's stream and pull
+     *  read another store's table this way). */
+    public record PIngestFunction(com.legend.protocol.spec.LambdaFunction function) implements PIngestSource {
+    }
+
+    /** How much history an appended dataset keeps. */
+    public sealed interface PIngestRetention permits PIngestLast, PIngestLastRows {
+    }
+
+    /** {@code Last('PT8H')}: the rows of the last span of time, an ISO 8601 duration. */
+    public record PIngestLast(String duration) implements PIngestRetention {
+    }
+
+    /** {@code LastRows(200000)}: the last rows, so many. */
+    public record PIngestLastRows(long rows) implements PIngestRetention {
+    }
+
     /** A DataQuality graph-fetch tree node: root carries the class name,
      *  property nodes the property name; both carry constraint names and
      *  subtrees (ZTailProbe "dq-validation"). */
@@ -2593,7 +2855,8 @@ public final class Protocol {
             permits PH2Local, PStaticSpec, PH2EmbeddedSpec, PDuckDBSpec,
             PSQLiteSpec, PSnowflakeSpec, PSpannerSpec, PDatabricksSpec,
             PBigQuerySpec, PRedshiftSpec, PTrinoSpec, PAthenaSpec, PAuroraSpec,
-            PGlobalAuroraSpec, PMemSqlSpec, POracleSpec {
+            PGlobalAuroraSpec, PMemSqlSpec, POracleSpec, PDeephavenSpec, PKafkaSpec, PFilesSpec,
+            PSimulatedSpec {
     }
 
     /** {@code _type:"athena"} — AthenaParserGrammar: {@code region} required,
@@ -2669,6 +2932,37 @@ public final class Protocol {
      *  the emitter refuses it loudly like the other extension flavors. */
     public record PSQLiteSpec(@com.legend.base.Nullable String path,
                               @com.legend.base.Nullable com.legend.protocol.SourceInfo sourceInformation)
+            implements PDatasourceSpec {
+    }
+
+    /** {@code Deephaven { host: '...'; port: n; useTls: b; }} -- a DECLARED lite extension (OWN_CORPUS_DECISIONS
+     *  LITE-DESIGN-deephaven-backend; docs/DEEPHAVEN_PLAN_2026_10_22.md §4), every key required. No engine wire shape:
+     *  the emitter refuses it by name, as {@link PSQLiteSpec}. */
+    public record PDeephavenSpec(String host, long port, boolean useTls,
+                                 @com.legend.base.Nullable com.legend.protocol.SourceInfo sourceInformation)
+            implements PDatasourceSpec {
+    }
+
+    /** {@code Kafka { bootstrapServers: '...'; schemaRegistry: '...'; }} -- a DECLARED lite extension
+     *  (docs/DEEPHAVEN_TABLES_AND_SOURCES_2026_10_29.md §4.6, the desk roadmap's B2): where a cluster's brokers are, and
+     *  the schema registry an Avro topic's records are read by (null: none); a topic's format is its ingest's read
+     *  mode's (docs/DEPLOYMENT_DESIGN_2026_11_14.md §5). No query runs on it: an ingest reads its topics. No engine wire
+     *  shape, as {@link PDeephavenSpec}. */
+    public record PKafkaSpec(String bootstrapServers, @com.legend.base.Nullable String schemaRegistry,
+                             @com.legend.base.Nullable com.legend.protocol.SourceInfo sourceInformation)
+            implements PDatasourceSpec {
+    }
+
+    /** {@code Files { location: 'file:///...'; }} -- a DECLARED lite extension (docs/DEPLOYMENT_DESIGN_2026_11_14.md
+     *  §11): the drop location a delivered ingest's files arrive at, a URL. No query runs on it. */
+    public record PFilesSpec(String location, @com.legend.base.Nullable com.legend.protocol.SourceInfo sourceInformation)
+            implements PDatasourceSpec {
+    }
+
+    /** {@code Simulated { world: 'market'; }} -- a DECLARED lite extension (docs/DEPLOYMENT_DESIGN_2026_11_14.md §9):
+     *  a world simulated where its rows land (a browser tab, which opens no Kafka connection), publishing its topics and
+     *  dropping its files there. No query runs on it. */
+    public record PSimulatedSpec(String world, @com.legend.base.Nullable com.legend.protocol.SourceInfo sourceInformation)
             implements PDatasourceSpec {
     }
 
@@ -2786,7 +3080,8 @@ public final class Protocol {
             permits PH2Default, PTestAuth, PDelegatedKerberos,
             PUserNamePassword, POAuth,
             PSnowflakePublic, PGCPApplicationDefaultCredentials, PApiToken,
-            PMiddleTierUserNamePassword, PGcpWifAuth, PTrinoKerberosAuth {
+            PMiddleTierUserNamePassword, PGcpWifAuth, PTrinoKerberosAuth,
+            PPreSharedKey {
     }
 
     /** {@code _type:"oauth"} — oauthKey + scopeName, both required
@@ -2820,6 +3115,14 @@ public final class Protocol {
     /** {@code _type:"middleTierUserNamePassword"} (probe ZConnWidenProbe). */
     public record PMiddleTierUserNamePassword(String vaultReference,
                                               @com.legend.base.Nullable com.legend.protocol.SourceInfo sourceInformation)
+            implements PAuthStrategy {
+    }
+
+    /** {@code PreSharedKey { keyVaultReference: '...'; }} -- a DECLARED lite extension (OWN_CORPUS_DECISIONS
+     *  LITE-DESIGN-deephaven-backend): the vault reference of a key, never the key. Not {@link PPskAuth}, the engine's
+     *  {@code #PSK{ psk: '...'; }#} island, which carries the key itself. No engine wire shape: refused by name. */
+    public record PPreSharedKey(String keyVaultReference,
+                                @com.legend.base.Nullable com.legend.protocol.SourceInfo sourceInformation)
             implements PAuthStrategy {
     }
 
@@ -3500,6 +3803,9 @@ public final class Protocol {
             case PDeephavenDatabase d -> d.qualifiedName();
             case PElasticsearch7Cluster s -> s.qualifiedName();
             case PMongoDatabase m -> m.qualifiedName();
+            case PIngest i -> i.qualifiedName();
+            case PDeployment d -> d.qualifiedName();
+            case PDataProduct d -> d.qualifiedName();
             case PDataQualityValidation v -> v.qualifiedName();
             case PDataQualityRelationValidation v -> v.qualifiedName();
             case PDataQualityRelationComparison v -> v.qualifiedName();

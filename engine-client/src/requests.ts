@@ -176,3 +176,28 @@ export interface ProjectDataStatements {
   readonly close: readonly PlannedSql[];
 }
 
+/**
+ * HOW A DATASET'S ROWS LAND, as the planner is asked for their plans (Boundary.ingestPlans: an ingest's plans, the desk
+ * roadmap's C0, the user's go of 2026-11-14): the host's database, the model's text, a table an ingest's dataset makes
+ * (reached from `database` through its includes), and the name the host holds each batch under. Never a row.
+ */
+export interface IngestPlansRequest {
+  readonly databaseType: string;
+  readonly model: string;
+  readonly database: string;
+  readonly schema: string;
+  readonly table: string;
+  readonly held: string;
+  /** The deployment whose live target's `keep` decides what the table keeps (docs/DEPLOYMENT_DESIGN_2026_11_14.md step
+   *  5); absent, the ingest's own retention. */
+  readonly deployment?: string;
+}
+
+/** A dataset's three plans, each one HOST_SESSION load the hosts' runner runs (runLoad): its table made as declared,
+ *  one batch landed (the value held under the request's `held` attached by name, put in by the write mode), and its
+ *  retention kept, run once `every` rows have arrived since the last -- null for a dataset that keeps every row. */
+export interface IngestPlans {
+  readonly make: PlanText;
+  readonly land: PlanText;
+  readonly keep: { readonly plan: PlanText; readonly every: number } | null;
+}

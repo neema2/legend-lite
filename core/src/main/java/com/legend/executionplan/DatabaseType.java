@@ -5,7 +5,7 @@ package com.legend.executionplan;
 
 /**
  * The database a connection declares, as the plan names it: the engine's DatabaseType enum verbatim (protocol
- * connection/DatabaseType.java, 4.138.2) plus lite's own flavours (SQLite, MariaDB, MySQL, MongoDB).
+ * connection/DatabaseType.java, 4.138.2) plus lite's own flavours (SQLite, MariaDB, MySQL, MongoDB, Deephaven).
  *
  * <p>THE PLAN'S OWN COPY (docs/PLAN_AS_DATA_2026_11_07.md 2.6, the design's step 7, 2026-11-08: the plan holds its own
  * connection description, FAITHFUL -- the same variants under the same names with the same fields as the model's
@@ -42,5 +42,8 @@ public enum DatabaseType {
     // 2026-10-16 (docs/MONGODB_PLAN_2026_10_16.md, D4): lite's own, as SQLite, MariaDB and MySQL are -- the
     // database a MongoDBConnection (legend-engine's non-relational store connection) declares, never
     // writable in a RelationalDatabaseConnection (the grammar's lite types do not list it)
-    MongoDB
+    MongoDB,
+    // not in legend-engine's DatabaseType either (2026-10-22, docs/DEEPHAVEN_PLAN_2026_10_22.md): a Deephaven
+    // server, whose tables an ordinary ###Relational store declares; its own specification and authentication
+    Deephaven
 }

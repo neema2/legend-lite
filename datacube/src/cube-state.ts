@@ -9,6 +9,7 @@ import { gridBetween } from './grid-between.ts';
 import { applyGridCommands, type GridCommand } from './grid-commands.ts';
 import type { GridDraft } from './grid-edits.ts';
 import type { CubeSnapshot } from './snapshot.ts';
+import { toJson } from '../../pure-protocol/src/index.ts';
 import {
   StateOwner,
   type OwnerOptions,
@@ -18,7 +19,6 @@ import {
   type StateRules,
 } from './state-owner.ts';
 import type { TreeState } from './tree.ts';
-import { toJson } from '../../pure-protocol/src/index.ts';
 
 export type { ChangeOptions } from './state-owner.ts';
 
@@ -60,8 +60,9 @@ export function openedState(snapshot: CubeSnapshot, configuration: CubeConfigura
  */
 export function queryKey(state: CubeState): string {
   const { epoch: _epoch, ...query } = fold(state).snapshot;
-  // written exactly (json.ts): a source over another grid's rows, or a join, carries its inputs' literals as the
-  // protocol's exact numbers, which JSON.stringify refuses (docs/DATACUBE_FLOW_MODE_2026_10_24.md M1)
+  // written exactly (json.ts): a calculated column's decimal literal is an ExactNumber, and a source over another
+  // grid's rows, or a join, carries its inputs' literals as the protocol's exact numbers, all of which JSON.stringify
+  // refuses (docs/DATACUBE_FLOW_MODE_2026_10_24.md M1)
   return toJson([query, state.tree.key]);
 }
 

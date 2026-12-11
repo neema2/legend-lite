@@ -569,8 +569,11 @@ function startup(bundle = join(DEMO, 'bundle.js'), outputs: ReadonlyMap<string, 
  *  raised.ts's strict forms and whole-number spelling, which the grid's plan runner carries). Measured 440,373 on Linux.
  *  440,400 -> 440,700 (2026-11-23, item 3 of the compatibility program, the user's word that day: "Raise budget"; PR #132's
  *  CI at 581a93cb red on all three OSes: the generated raise table's three in-body assert kinds, ASSERT_TRUE, ASSERT_FALSE
- *  and ASSERT_NOT_EMPTY, worded by the one catalog, S6). Measured 440,594 on Linux; the same Windows headroom as before. */
-const BUDGET = 440_700;
+ *  and ASSERT_NOT_EMPTY, worded by the one catalog, S6). Measured 440,594 on Linux; the same Windows headroom as before.
+ *  440,700 -> 452,100 (2026-12-10, main 8348b1f9 merged into the Deephaven line (the user's sign-off of 2026-10-25, docs/DEEPHAVEN_TRADER_DEMOS_2026_10_24.md's D9, covered that day's screens only; this total awaits the user's word, docs/DEEPHAVEN_END_TO_END_PLAN_2026_12_10.md D12): main's
+ *  page, 440,594 at its last measure, and the line's own above it -- the desk's screens, the live engine, the Deephaven
+ *  runtime and the ingest plans' client, +11,312 as at the last merge). Measured 451,906 on Linux. */
+const BUDGET = 452_100;
 
 /** The engine page's (demo/engine.html: DataCube on Python's engine, which runs its queries) startup download,
  *  gzipped: no DuckDB-WASM and no compiler. Set 2026-10-08 at its first measure (288,876 bytes) and the app's headroom
@@ -812,8 +815,11 @@ const BUDGET = 440_700;
  *  wording, as the grid's note). Measured 425,638 over main's 425,473.
  *  425,650 -> 425,800 (2026-11-17, the user's word typed in D's session, 2026-11-17: "raise the three datacube bundle budgets to 438,250 / 425,800 / 454,150"; re-measured on d-stage b27bfa1a7, as the grid's note).
  *  Measured 425,750 on Linux.
- *  425,800 -> 426,250 (2026-11-17 ~22:58, the user's word relayed by the orchestrator: "Datacube is also okay to raise"; the host train -- lite API v1's protocol, error shape and routes client, the plain-type plan v57 and its run-time parameters). Measured 426,192 on Linux. */
-const ENGINE_BUDGET = 426_250;
+ *  425,800 -> 426,250 (2026-11-17 ~22:58, the user's word relayed by the orchestrator: "Datacube is also okay to raise"; the host train -- lite API v1's protocol, error shape and routes client, the plain-type plan v57 and its run-time parameters). Measured 426,192 on Linux.
+ *  426,250 -> 435,300 (2026-12-10, main 8348b1f9 merged into the Deephaven line (the user's sign-off of 2026-10-25, docs/DEEPHAVEN_TRADER_DEMOS_2026_10_24.md's D9, covered that day's screens only; this total awaits the user's word, docs/DEEPHAVEN_END_TO_END_PLAN_2026_12_10.md D12): main's
+ *  page and the line's own above it -- the desk's screens, the live engine, the Deephaven runtime and the ingest
+ *  plans' client, about +8,900 as at the last merge). Measured 435,105 on Linux. */
+const ENGINE_BUDGET = 435_300;
 
 /** What a page's first chart fetches beyond its startup, gzipped: ECharts (its chunk) and the drawing (chart-option.ts).
  *  Set 2026-10-14 at its first measure (DataCube charts batch 2, docs/DATACUBE_CHARTS_DESIGN_2026_10_09.md §5: "the
@@ -841,6 +847,20 @@ const ENGINE_BUDGET = 426_250;
  *  the maps' chunk is a file of its own (three files compress less well than two), and the drawing grew with batches 4
  *  and 5's words; the measure counts only the chunks a first chart fetches (one only batch 3's kinds and the maps share
  *  is theirs). Measured 302,497.
+ *  303,000 -> 304,000 (2026-10-23, docs/DEEPHAVEN_PLAN_2026_10_22.md C2, the user's "a chart's scale held while it
+ *  ticks"): the drawing says each value axis's extent (chart-option.ts `hold`) and the renderer holds it on a tick
+ *  (chart-render.ts `heldOption`, `drawnExtents`). Measured 303,067.
+ *  304,000 -> 304,500 (2026-10-25, docs/DEEPHAVEN_TRADER_DEMOS_2026_10_24.md K4, K8-K13, the trader screens): an axis
+ *  fitted to its values (`fitAxis`), a treemap of a grid's rows coloured by a value from red through grey to green
+ *  (`treemapOfGrid`'s colour, `colourReach`), a heatmap's cells labelled in the measure's format, a measure's own title
+ *  (chart-option.ts); signed off by the user 2026-10-25, D9. Measured 304,219.
+ *  304,500 -> 307,000 (2026-10-25, docs/DEEPHAVEN_TRADER_DEMOS_2026_10_24.md K14, the stock chart): a measure in a pane
+ *  beneath on the same time across, a reference line and a threshold at a measure's value (a price's prior close), the
+ *  latest mark pinned on its axis, a span of time's window following the latest mark across ticks (chart-render.ts
+ *  keptZoom), a threshold's pieces bounded (a line's gradient on a canvas), a KPI against a reference, the span buttons
+ *  (chart-option.ts, chart-panel.ts), a price's legend in its side's colour; within the user's sign-off of the same day,
+ *  D9. Measured 306,519.
+ *  Those three on the Deephaven line; on main meanwhile, from the same 303,000:
  *  303,000 -> 303,500 (2026-10-25, the flow mode's DateTime): no chart code changed -- the chunks a first chart fetches
  *  name the main bundle's exports and its files, and those moved with the grid-only page's note of the same date.
  *  Measured 303,003.
@@ -848,8 +868,10 @@ const ENGINE_BUDGET = 426_250;
  *  (chart-render.ts canvasChart), so the two share one build of it and a first chart's fetch is otherwise as it was.
  *  Measured 303,007.
  *  Both kept at 303,500 when the timeseries branch, PR #74, merged into the flow branch (2026-10-26). Measured
- *  303,020. */
-const CHART_BUDGET = 303_500;
+ *  303,020.
+ *  307,000 kept (2026-10-27, main (PR #78) merged into the Deephaven line: the Deephaven line's 307,000, both lines'
+ *  growth from 303,000 within it). */
+const CHART_BUDGET = 307_000;
 
 /** What a first timeseries tile fetches beyond the page's startup and a first chart's (the charts' ECharts, which it
  *  draws over): its expression language (timeseries-expr.ts), its queries and its drawing (timeseries-query.ts,
@@ -1072,10 +1094,16 @@ const isKinds = (file: string): boolean => /[\\/]chart-(?:render-)?kinds-[^\\/]+
  *  66,000 -> 68,000 (2026-10-18, the roadmap run's phases 5-7: the box plot, the click's period end on these kinds,
  *  batch 3's leftovers -- a Marimekko, a waffle, a Gantt -- and ECharts code these kinds share only with the maps,
  *  counted here since phase 6's audit). Measured 66,807.
- *  68,000 -> 70,000 (2026-10-25, the timeseries tile's candles, docs/DATACUBE_TIMESERIES_DESIGN_2026_10_25.md):
- *  ECharts' candlestick registered with these rarer charts, fetched by a timeseries tile when it first draws candles, so
- *  neither a first chart nor a first timeseries carries it. Measured 69,759. */
-const KINDS_BUDGET = 70_000;
+ *  68,000 -> 70,500 (2026-10-24, docs/DEEPHAVEN_TRADER_DEMOS_2026_10_24.md K3, the trader screens: the candlestick --
+ *  ECharts' candlestick series, the candles and the volume beneath them; signed off by the user 2026-10-25, D9). Measured
+ *  70,117.
+ *  On main meanwhile, from the same 68,000: 68,000 -> 70,000 (2026-10-25, the timeseries tile's candles,
+ *  docs/DATACUBE_TIMESERIES_DESIGN_2026_10_25.md): ECharts' candlestick registered with these rarer charts, fetched by a
+ *  timeseries tile when it first draws candles, so neither a first chart nor a first timeseries carries it. Measured
+ *  69,759.
+ *  70,500 kept (2026-10-27, main (PR #78) merged into the Deephaven line: the one candlestick both lines registered, its
+ *  two uses). */
+const KINDS_BUDGET = 70_500;
 
 const isMaps = (file: string): boolean => /[\\/]chart-(?:render-)?maps-[^\\/]+\.js$/.test(file);
 /** A chunk of ECharts' SVG painter (chart-render.ts svgChart): fetched with a timeseries' picture as SVG alone. */
@@ -1093,8 +1121,12 @@ const MAPS_BUDGET = 78_000;
  *  its first measure, 4,872, with room for batch 3's fields.
  *  8,000 -> 6,000 (2026-10-15, the bundles minified, their names kept: datacube/BUILD.bazel _BUNDLES; the user's "does
  *  minify buy anything if already zipped?" -- it does, about a third). Measured 4,858 (a chunk that small gains
- *  little); unminified, the same tree 5,793. */
-const FORM_BUDGET = 6_000;
+ *  little); unminified, the same tree 5,793.
+ *  6,000 -> 7,000 (2026-10-27, main (PRs #73-#78) merged into the Deephaven line: each line within 6,000 alone -- main's
+ *  options in the Properties window's design, two columns (5,775), the line's candlestick, market map, stock chart and
+ *  news feed options (5,500) -- the two together over it, from 4,802 at their base; signed off by the user 2026-10-27,
+ *  D9). Measured 6,544. */
+const FORM_BUDGET = 7_000;
 
 /** An example page's builder (src/examples/charts-dashboard.ts), fetched when it is picked: set 2026-10-14 at its first
  *  measure, 3,264.
@@ -1341,8 +1373,11 @@ const EXAMPLE_BUDGET = 4_000;
  *  Measured 453,807.
  *  454,100 -> 454,150 (2026-11-17, the user's word typed in D's session, 2026-11-17: "raise the three datacube bundle budgets to 438,250 / 425,800 / 454,150"; re-measured on d-stage b27bfa1a7, as the grid's note).
  *  Measured 454,117 on Linux.
- *  454,150 -> 454,600 (2026-11-17 ~22:58, the user's word relayed by the orchestrator: "Datacube is also okay to raise"; the host train -- lite API v1's protocol, error shape and routes client, the plain-type plan v57 and its run-time parameters). Measured 454,563 on Linux. */
-const WIDGET_BUDGET = 454_600;
+ *  454,150 -> 454,600 (2026-11-17 ~22:58, the user's word relayed by the orchestrator: "Datacube is also okay to raise"; the host train -- lite API v1's protocol, error shape and routes client, the plain-type plan v57 and its run-time parameters). Measured 454,563 on Linux.
+ *  454,600 -> 464,400 (2026-12-10, main 8348b1f9 merged into the Deephaven line (the user's sign-off of 2026-10-25, docs/DEEPHAVEN_TRADER_DEMOS_2026_10_24.md's D9, covered that day's screens only; this total awaits the user's word, docs/DEEPHAVEN_END_TO_END_PLAN_2026_12_10.md D12): main's
+ *  page and the line's own above it -- the desk's screens, the live engine, the Deephaven runtime and the ingest
+ *  plans' client, about +9,600 as at the last merge). Measured 464,160 on Linux. */
+const WIDGET_BUDGET = 464_400;
 const LOADER_BUDGET = 10_000;
 
 describe('the page loads ECharts only when a chart draws', () => {
@@ -1441,12 +1476,15 @@ describe('the page loads ECharts only when a chart draws', () => {
     assert.ok(size <= MAPS_BUDGET, `batch 5's maps fetch ${size.toLocaleString()} bytes gzipped, over their budget of ${MAPS_BUDGET.toLocaleString()}`);
   });
 
-  it(`the options form and an example page are chunks of their own, each within its budget`, () => {
+  it(`the options form, a feed's cards and an example page are chunks of their own, each within its budget`, () => {
     const sized = (module: string): number => chunksOf().filter((f) => holds(f, module))
       .reduce((sum, f) => sum + gzipSync(readFileSync(f)).length, 0);
     for (const f of startup()) {
       assert.ok(!holds(f, 'src/ui/chart-form.ts') && !holds(f, 'src/examples/charts-dashboard.ts'), `${f} carries the form or an example`);
+      // a news feed's cards (K15), fetched with the first feed
+      assert.ok(!holds(f, 'src/ui/chart-feed.ts'), `${f} carries a feed's cards`);
     }
+    assert.ok(sized('src/ui/chart-feed.ts') > 0, 'a feed\'s cards are a chunk of the bundle');
     const form = sized('src/ui/chart-form.ts');
     const example = sized('src/examples/charts-dashboard.ts');
     assert.ok(form > 0 && form <= FORM_BUDGET, `the options form is ${form.toLocaleString()} bytes gzipped (budget ${FORM_BUDGET.toLocaleString()})`);

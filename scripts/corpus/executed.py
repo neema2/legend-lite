@@ -768,18 +768,21 @@ def all_specs(c: model.Corpus):
     import unreached
     import vocab
 
+    import features
+
     base = base_specs(c)
     tables = flat.all_tables(c)
     seeded = literals.walked(tables)
     # The typed and intraday services after spread's, which must not see them: spread measures what
     # the walking generators leave uncovered (literals.FIXTURE_TABLES says why the packs are apart).
+    # The trader features last, outside spread's baseline (features.py).
     import checks
     import outer
     import semi
 
     return (base + spread.build(c, seeded, base) + literals.build() + intraday.build()
             + vocab.build(c, tables) + unreached.build(c, tables) + checks.specs(c) + semi.specs(c)
-            + outer.specs(c))
+            + outer.specs(c) + features.build())
 
 
 # Every taxonomy feature that a service can execute, all of them with a passing one today.

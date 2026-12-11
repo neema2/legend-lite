@@ -6,7 +6,7 @@
 // columns (binning.ts: Python's grid.binning), named by the same rule (calc-presets.ts freeName).
 
 import { binColumns, freeName, grainColumn, GRID_SHOW_AS_KINDS, gridShowAsColumns, isGridRatio, type GridShowAsKind } from './calc-presets.ts';
-import { TIME_GRAINS, type Bins, type TimeGrain } from './chart-spec.ts';
+import { TIME_GRAINS, grainsOf, type Bins, type TimeGrain } from './chart-spec.ts';
 import type { GridCommand } from './grid-commands.ts';
 import { CubeRefusal, rowColumns, type CubeSnapshot, type DerivedColumn } from './snapshot.ts';
 
@@ -41,6 +41,9 @@ function shaped(s: CubeSnapshot, preset: GridPreset):
     case 'grain':
       if (!TIME_GRAINS.includes(preset.grain)) {
         throw new CubeRefusal(`a period is ${TIME_GRAINS.join(', ')}, not ${JSON.stringify(preset.grain)}`);
+      }
+      if (!grainsOf(rowColumns(s).find((c) => c.name === preset.column)?.type).includes(preset.grain)) {
+        throw new CubeRefusal(`'${preset.column}' is a date, with no time of day: it has no ${preset.grain}`);
       }
       return { level: 'row', base: `${preset.column}_${preset.grain}`, make: (n) => [grainColumn(preset.column, preset.grain, n)] };
     case 'showAs': {

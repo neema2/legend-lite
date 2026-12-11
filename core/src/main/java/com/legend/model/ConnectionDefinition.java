@@ -118,6 +118,19 @@ public record ConnectionDefinition(
         // 2026-10-16 (docs/MONGODB_PLAN_2026_10_16.md, D4): lite's own, as SQLite, MariaDB and MySQL are -- the
         // database a MongoDBConnection (legend-engine's non-relational store connection) declares, never
         // writable in a RelationalDatabaseConnection (the grammar's lite types do not list it)
-        MongoDB
+        MongoDB,
+        // not in legend-engine's DatabaseType either (2026-10-22, docs/DEEPHAVEN_PLAN_2026_10_22.md): a Deephaven
+        // server, whose tables an ordinary ###Relational store declares; its own specification and authentication
+        Deephaven,
+        // lite's own as Deephaven is (2026-11-14, docs/DEEPHAVEN_TABLES_AND_SOURCES_2026_10_29.md §4.6, the desk
+        // roadmap's B2): a topic store's brokers, whose topics an ordinary ###Relational store declares as tables; no
+        // query runs on it -- a stream's ingest reads its topics
+        Kafka,
+        // lite's own (2026-11-15, docs/DEPLOYMENT_DESIGN_2026_11_14.md §11, step 4): a drop location, where a delivered
+        // ingest's files arrive; no query runs on it -- a deployment lands its files
+        Files,
+        // lite's own (2026-11-15, docs/DEPLOYMENT_DESIGN_2026_11_14.md §9, step 5): a world simulated where its rows land
+        // (a browser tab opens no Kafka connection); no query runs on it -- a deployment lands from it
+        Simulated
     }
 }

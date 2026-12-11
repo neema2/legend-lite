@@ -2,7 +2,7 @@
 // user, 2026-10-27: "start all the charts from Class models projected to Relation ... the same Stress data model ...
 // richer joins to reference data and be able to plot trades"): the markets sample's days as the trading model holds
 // them -- a quote a day of each instrument, the bank's trades -- each grid a saved query of the markets project
-// (config.json `projects[]`, BUILD.bazel :markets_project), `Class.all()->project(...)` through stress::AllMapping, its
+// (a version the site releases, demo/releases/index.json; BUILD.bazel :markets_project), `Class.all()->project(...)` through stress::AllMapping, its
 // rows the project's own Data, filled in the tab's database (C5). Each instrument's sector and listing reached through
 // the model's associations, so a line is matched or split by them; the trades read beside the prices in one tile.
 // test/stress-markets.test.ts opens it the page's way and runs every series of it.
@@ -18,7 +18,7 @@ import type { TsSource } from '../timeseries-spec.ts';
 import { TreeState } from '../tree.ts';
 import { s, tile } from './markets.ts';
 
-/** The project the grids' saved queries belong to (config.json `projects[]`; the catalog's entry names it too). */
+/** The project the grids' saved queries belong to (a version the site releases, demo/releases/index.json; the catalog's entry names it too). */
 export const MARKETS_PROJECT = { groupId: 'demo', artifactId: 'markets', versionId: '0.0.0' } as const;
 
 /** Each saved query's execution context: the trading model's one mapping and runtime over its store. */

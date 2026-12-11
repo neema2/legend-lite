@@ -134,7 +134,14 @@ class DialectBoundaryTest {
             // 12 -> 14 (2026-10-16, the dialect program's Phase 6): which types the platform executes on
             // (Databases.implemented, which tests and tools iterate instead of listing databases), one arm each way
             // 14 -> 15 (2026-10-22, main's merge): MongoDB executes (the branch's MongoDB line, 2026-10-17), one arm
-            "Databases.java", 15,           // the owner: a declared type's dialect
+            // 15 -> 17 (2026-10-23, docs/DEEPHAVEN_PLAN_2026_10_22.md DH21): Deephaven's dialect arm, and its arm in who
+            // executes a plan (a host: the browser tab)
+            // 17 -> 19 (2026-11-14, the desk roadmap's B2): Kafka, a topic store's brokers -- its arm in who executes
+            // (no query ever runs there) and its dialect's refusal, by name
+            // 19 -> 20 (2026-11-15, docs/DEPLOYMENT_DESIGN_2026_11_14.md step 4): Files, a drop location -- its
+            // dialect's refusal, by name (who executes shares Kafka's arm: no query runs there either)
+            // 20 -> 21 (2026-11-15, the design's step 5): Simulated, a tab's world -- its dialect's refusal, by name
+            "Databases.java", 21,           // the owner: a declared type's dialect
             // Sessions.java 24 -> 0, row deleted, and StorelessRuntime.java 5 -> 0, row deleted (2026-10-16, the
             // dialect program's Phase 5): each type's product name, URL, opening and storeless declaration are its
             // connector's; Connectors is the registry, one arm per type, as Databases is the dialects'
@@ -167,7 +174,10 @@ class DialectBoundaryTest {
             // 2 -> 0, row deleted (build 4 of the one-edition program, 2026-12-04, a down move): the H2 arm and the hand-off went with the edge's own dialect
             // switch -- legend-engine's settings are the connection data the product's owner hands its H2 dialect,
             // Databases.dialect(type, settings), and PureText.dialect reads the style
-            "ConnectionWire.java", 5);
+            // 5 -> 6 (2026-12-10, main 8348b1f9 merged into the Deephaven branch, measured per file at each side: main's
+            // 5 and the branch's one, the Deephaven specification's tag, a specification of its own as Snowflake's is,
+            // its fields read back, docs/DEEPHAVEN_PLAN_2026_10_22.md L1, there since 2026-10-22)
+            "ConnectionWire.java", 6);
 
     /** Lines deciding by a database's NAME as a string ({@code "DB2".equals(t)}, {@code case "H2" ->}) outside the
      *  dialect package, by file. Added 2026-10-03 (C3a), pinned at what is left; shrink-only. */
@@ -191,13 +201,24 @@ class DialectBoundaryTest {
             // 2 -> 12 (2026-10-13, the dialect program's Phase 0): not new lines -- the census names every database now,
             // and the grammar parses ten more specification keywords by name (DuckDB, SQLite, Snowflake, Redshift, Trino,
             // Athena, Aurora, Oracle, Spanner, Databricks, BigQuery), as upstream's grammar does
-            "ConnectionSectionGrammar.java", 12,
+            // 12 -> 13 (2026-10-22, docs/DEEPHAVEN_PLAN_2026_10_22.md L1): the Deephaven specification keyword, parsed
+            // by name as the other specification keywords are
+            // 13 -> 14 (2026-11-14, the desk roadmap's B2): the Kafka specification's keyword, read as Deephaven's is
+            // 14 -> 15 (2026-11-15, docs/DEPLOYMENT_DESIGN_2026_11_14.md step 4): the Files specification's keyword, read
+            // as Kafka's is
+            // 15 -> 16 (2026-11-15, the design's step 5): the Simulated specification's keyword, read as Files' is
+            "ConnectionSectionGrammar.java", 16,
             // 0 -> 1 (2026-10-13, Phase 0, the same widening): the PMCD reader's connection kinds by their protocol names
             "PmcdParser.java", 1,
             // 0 -> 1 (2026-10-17, docs/MONGODB_PLAN_2026_10_16.md D4): not a new line -- the class mapping's wire
             // discriminator "MongoDB" (legend-engine's own, read since the mapping grammar landed) counts since MongoDB
             // is a declared type; the mapping is carried, decided by nothing (D3: the Relation surface first)
-            "MappingProtocolParser.java", 1);
+            "MappingProtocolParser.java", 1,
+            // 0 -> 1 each (2026-10-22, docs/DEEPHAVEN_PLAN_2026_10_22.md L1): not new lines -- the census names
+            // Deephaven now, a declared type; both read legend-engine's own ###Deephaven section by its keyword (its
+            // store element; an activator's section), carried as written (PARK-38), deciding nothing about a database
+            "DeephavenSectionGrammar.java", 1,
+            "FunctionActivatorSectionGrammar.java", 1);
 
     /** Lines CONSTRUCTING a dialect outside the dialect package, by file: the one owner per side picks it
      *  (C3, docs/PLAN_EXECUTION_SPLIT_AND_DATABASE_OWNER_2026_10_03.md; the guard at zero, 2026-10-04). */
@@ -229,7 +250,10 @@ class DialectBoundaryTest {
             // it); H2's, given legend-engine's settings as its connection's data, is the one left
             // 1 -> 0, row deleted (build 4 of the one-edition program, 2026-12-04, a down move): the edge constructs no dialect -- H2's, given legend-engine's
             // settings, is the product's owner's construction, Databases.dialect(type, settings)
-            "Databases.java", 12);
+            // 12 -> 13 (2026-12-10, main 8348b1f9 merged into the Deephaven branch, measured per file at each side: main's
+            // 12 and the branch's one, the Deephaven target constructed by the owner for the Deephaven type,
+            // docs/DEEPHAVEN_PLAN_2026_10_22.md DH1, DH21, there since 2026-10-23)
+            "Databases.java", 13);
 
     /** Lines spelling a JDBC URL, by file: only a database's connector opens it (C3b; connectors since 2026-10-16). */
     // Sessions.java 9 -> 10 (2026-10-11, docs/CLOUD_BACKENDS_PCT_2026_10_11.md §13): a MariaDB connection's
@@ -243,7 +267,7 @@ class DialectBoundaryTest {
     void eachDatabaseDecisionHasOneOwner() throws IOException {
         assertEquals(new TreeMap<>(DIALECT_CONSTRUCTIONS),
                 census(Pattern.compile("\\bnew\\s+(com\\.legend\\.sql\\.dialect\\.)?(H2|DuckDb|Postgres"
-                        + "|SQLite|Databricks|Snowflake|BigQuery|MariaDb|MySql|Trino|ClickHouse|MongoDb"
+                        + "|SQLite|Databricks|Snowflake|BigQuery|MariaDb|MySql|Trino|ClickHouse|MongoDb|Deephaven"
                         + "|AnsiSqlRenderer|EngineStyleH2|EngineStyleDB2|EngineStyleComposite)\\s*\\(")),
                 "a dialect constructed outside its owner — ask com.legend.database.Databases (the SQL a"
                         + " query runs) or com.legend.edge.PureText (the edge's dialects and legend-engine's golden text)");

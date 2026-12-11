@@ -454,6 +454,9 @@ public final class NameResolver {
             case ConnectionDefinition cd -> resolveConnection(cd, scope);
             case com.legend.model.DataSpaceDefinition ds ->
                     resolveDataSpace(ds, scope);
+            case com.legend.model.IngestDefinition ing -> resolveIngest(ing, scope);
+            case com.legend.model.DeploymentDefinition dp -> resolveDeployment(dp, scope);
+            case com.legend.model.DataProductDefinition dp -> resolveDataProduct(dp, scope);
             case com.legend.model.ModelConnectionDefinition mc -> {
                 String cls = resolveName(mc.className(), scope);
                 yield cls.equals(mc.className()) ? mc
@@ -1576,6 +1579,65 @@ public final class NameResolver {
                 multi, sd.test());
     }
 
+    /** An ingest's names are in its datasets' functions (the store a read names); its written columns' types are
+     *  primitives. */
+    private static com.legend.model.IngestDefinition resolveIngest(com.legend.model.IngestDefinition ing,
+            Scope scope) {
+        com.legend.protocol.Protocol.PIngest g = ing.ingest();
+        List<com.legend.protocol.Protocol.PIngestDataset> datasets = new java.util.ArrayList<>(g.datasets().size());
+        boolean changed = false;
+        for (com.legend.protocol.Protocol.PIngestDataset d : g.datasets()) {
+            if (d.source() instanceof com.legend.protocol.Protocol.PIngestFunction f) {
+                LambdaFunction r = resolveLambda(f.function(), scope);
+                if (r != f.function()) {
+                    changed = true;
+                    d = d.withFunction(r);
+                }
+            }
+            datasets.add(d);
+        }
+        return !changed ? ing : new com.legend.model.IngestDefinition(ing.qualifiedName(), g.withDatasets(datasets));
+    }
+
+    /** A data product names a mapping in each model group, and stores and classes in its access points' functions. */
+    private static com.legend.model.DataProductDefinition resolveDataProduct(com.legend.model.DataProductDefinition dp,
+            Scope scope) {
+        com.legend.protocol.Protocol.PDataProduct p = dp.dataProduct();
+        List<com.legend.protocol.Protocol.PAccessPointGroup> groups = new java.util.ArrayList<>();
+        boolean changed = false;
+        for (com.legend.protocol.Protocol.PAccessPointGroup g : p.accessPointGroups()) {
+            List<com.legend.protocol.Protocol.PLakehouseAccessPoint> points = new java.util.ArrayList<>();
+            for (com.legend.protocol.Protocol.PLakehouseAccessPoint ap : g.accessPoints()) {
+                LambdaFunction r = resolveLambda(ap.func(), scope);
+                changed |= r != ap.func();
+                points.add(r == ap.func() ? ap : ap.withFunc(r));
+            }
+            String mapping = g.mapping() == null ? null : resolveName(g.mapping(), scope);
+            changed |= !java.util.Objects.equals(mapping, g.mapping());
+            groups.add(g.withNames(mapping, points));
+        }
+        return !changed ? dp : new com.legend.model.DataProductDefinition(dp.qualifiedName(), p.withGroups(groups));
+    }
+
+    /** A deployment names ingests, connections and stores: each to its full path. */
+    private static com.legend.model.DeploymentDefinition resolveDeployment(com.legend.model.DeploymentDefinition dp,
+            Scope scope) {
+        com.legend.protocol.Protocol.PDeployment d = dp.deployment();
+        List<String> deploys = d.deploys().stream().map(n -> resolveName(n, scope)).toList();
+        List<com.legend.protocol.Protocol.PDeploymentSource> sources = d.sources().stream()
+                .map(s -> s.withNames(resolveName(s.connection(), scope),
+                        s.stores().stream().map(n -> resolveName(n, scope)).toList()))
+                .toList();
+        com.legend.protocol.Protocol.PDeployment r = d.withNames(deploys, sources, resolveTarget(d.live(), scope),
+                resolveTarget(d.history(), scope));
+        return r.equals(d) ? dp : new com.legend.model.DeploymentDefinition(dp.qualifiedName(), r);
+    }
+
+    private static com.legend.protocol.Protocol.@com.legend.base.Nullable PDeploymentTarget resolveTarget(
+            com.legend.protocol.Protocol.@com.legend.base.Nullable PDeploymentTarget t, Scope scope) {
+        return t == null ? null : t.withConnection(resolveName(t.connection(), scope));
+    }
+
     private static com.legend.model.DataSpaceDefinition resolveDataSpace(
             com.legend.model.DataSpaceDefinition ds, Scope scope) {
         var contexts = new java.util.ArrayList<com.legend.model
@@ -1588,11 +1650,14 @@ public final class NameResolver {
             String m = ctx.mapping() == null ? null : resolveName(ctx.mapping(), scope);
             String r = ctx.defaultRuntime() == null ? null
                     : resolveName(ctx.defaultRuntime(), scope);
+            var mp = ctx.mappingProvider() == null ? null : new com.legend.model.DataSpaceDefinition
+                    .MappingProvider(resolveName(ctx.mappingProvider().element(), scope), ctx.mappingProvider().keys());
             changed |= !java.util.Objects.equals(m, ctx.mapping())
-                    || !java.util.Objects.equals(r, ctx.defaultRuntime());
+                    || !java.util.Objects.equals(r, ctx.defaultRuntime())
+                    || !java.util.Objects.equals(mp, ctx.mappingProvider());
             contexts.add(new com.legend.model.DataSpaceDefinition
                     .ExecutionContext(ctx.name(), ctx.title(),
-                            ctx.description(), m, r, ctx.testDataSource()));
+                            ctx.description(), m, mp, r, ctx.testDataSource()));
         }
         var executables = new java.util.ArrayList<com.legend.model
                 .DataSpaceDefinition.Executable>(ds.executables().size());

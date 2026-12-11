@@ -61,6 +61,11 @@ final class ModelIntegrity {
         // new here is a graph element shadowing a boot FQN, recorded when the
         // boot layer's elements joined this index at the gate (2026-10-11)
         refuseDuplicates(model, wallSink);
+        // an ingest whose database could not be made (LITE-DESIGN-lakehouse: the design's checks, a dataset's table
+        // read): its reason, under its name
+        model.ingestErrors().forEach((fqn, msg) -> withElement(fqn, () -> {
+            throw new com.legend.error.ModelException(com.legend.error.LegendCompileException.Phase.MODEL, msg);
+        }, wallSink));
         model.classes().filter(fresh).forEach(cd -> withElement(cd.qualifiedName(),
                 () -> checkClass(cd, classifier, functions, model), wallSink));
         checkInheritanceAcyclic(model, classifier, wallSink, fresh);
@@ -112,6 +117,7 @@ final class ModelIntegrity {
         model.dataSpaces().filter(fresh).forEach(ds -> withElement(ds.qualifiedName(), () -> {
             for (com.legend.model.DataSpaceDefinition.ExecutionContext ec : ds.executionContexts()) {
                 requireMapping(ec.mapping(), model);
+                requireProvider(ec.mappingProvider(), model);
                 requireRuntime(ec.defaultRuntime(), model);
             }
         }, wallSink));
@@ -190,6 +196,29 @@ final class ModelIntegrity {
             throw new com.legend.error.ModelException(com.legend.error.LegendCompileException.Phase.MODEL,
                     com.legend.error.CompileKind.MISSING, List.of("mapping", mapping));
         }
+    }
+
+    /** A mapping provider names a data product, and one key that names a model access group of it, whose mapping
+     *  exists (docs/DEPLOYMENT_DESIGN_2026_11_14.md §7; {@code null}: none written). */
+    private static void requireProvider(com.legend.model.DataSpaceDefinition.@com.legend.base.Nullable MappingProvider p,
+            ModelBuilder model) {
+        if (p == null) {
+            return;
+        }
+        com.legend.model.DataProductDefinition product = model.findDataProduct(p.element()).orElseThrow(() ->
+                new com.legend.error.ModelException(com.legend.error.LegendCompileException.Phase.MODEL,
+                        com.legend.error.CompileKind.MISSING, List.of("data product", p.element())));
+        if (p.keys().size() != 1) {
+            throw new com.legend.error.ModelException(com.legend.error.LegendCompileException.Phase.MODEL,
+                    "the mapping provider " + p.element() + " names " + p.keys().size() + " groups: lite reads one"
+                            + " model access group's mapping");
+        }
+        String mapping = product.mappingOf(p.keys().get(0));
+        if (mapping == null) {
+            throw new com.legend.error.ModelException(com.legend.error.LegendCompileException.Phase.MODEL,
+                    "the data product " + p.element() + " has no model access group '" + p.keys().get(0) + "'");
+        }
+        requireMapping(mapping, model);
     }
 
     /** A named runtime exists ({@code null}: none written, or an inline one). */

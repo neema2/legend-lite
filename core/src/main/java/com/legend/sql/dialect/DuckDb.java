@@ -220,8 +220,9 @@ public class DuckDb extends AnsiSqlRenderer {
             case VARIANCE -> aggregate(writer, "VARIANCE", r);
             case STDDEV -> aggregate(writer, "STDDEV", r);
             case WAVG, HASH_LIST, IS_DISTINCT_MARK, UNIQUE_VALUE_ONLY -> throw loweringMarker(r);
-            // a window function is a ranking or value function, never an aggregate (windowCall writes it)
-            case ROW_NUMBER, RANK, DENSE_RANK, PERCENT_RANK, CUME_DIST, NTILE, LAG, LEAD, FIRST_VALUE, LAST_VALUE,
+            // a window function is a ranking or value function, never an aggregate (windowCall writes it), and so is
+            // an exponential moving average (an ordered window's: the lowering refuses one anywhere else)
+            case EMA, ROW_NUMBER, RANK, DENSE_RANK, PERCENT_RANK, CUME_DIST, NTILE, LAG, LEAD, FIRST_VALUE, LAST_VALUE,
                  NTH_VALUE -> throw windowFunction(r);
         };
     }
@@ -968,7 +969,168 @@ public class DuckDb extends AnsiSqlRenderer {
         return writer.append(") AS ").append(ident(p.alias()));
     }
 
+    // ---- shared subtrees: computed once ----
+
+    /**
+     * A SELECT'S SHARED SUBTREES, EACH COMPUTED ONCE ({@link SharedSubtrees}: which ones, and why -- the desk's option
+     * chain 364,053 characters of SQL without it, its tab 9 s to draw in the browser, 2026-10-27). Each is a helper column
+     * ({@code __e<i>}) of a select of its own beneath this one: a level for each depth of helpers inside helpers, each
+     * level the source's columns and its helpers under the source's own alias, so this select's columns read the source
+     * as they did and each shared subtree by its helper's name, its filter on the first level, its star without the
+     * helpers ({@code EXCLUDE}). Not DuckDB's lateral aliases (a column read by the name an earlier column of the same
+     * select gives it): DuckDB writes the earlier column's expression in where its name is read, so a helper read by
+     * helpers costs what the whole tree did, doubling a level -- measured 1.4.4, fourteen levels of a value read twice
+     * 2.5 s over 1,000 rows; selects stacked, thirty levels 10 ms over 100,000. Only a select over one source (a table or
+     * a subselect: its columns read by its alias), with no grouping, QUALIFY or aggregate outside a window.
+     */
+    @Override
+    protected SqlWriter select(SqlWriter writer, SqlSelect s, int depth) {
+        return super.select(writer, sharedOnce(s), depth);
+    }
+
+    /** A select's shared subtrees worth a helper: of 50 nodes or more. DuckDB computes a small one twice for less than a
+     *  select of its own costs, and a select's text stays as it was but where the compiler wrote a function's body
+     *  wherever it is called (the option chain's subtrees, each hundreds of nodes). */
+    private static final SharedSubtrees SELECT_SUBTREES = new SharedSubtrees(50);
+
+    /** {@code s} with its shared subtrees each computed once, on the levels beneath it (#select); {@code s} itself where it
+     *  has none, or is not a select they can go beneath. */
+    private static SqlSelect sharedOnce(SqlSelect s) {
+        if (s.projections().isEmpty() || !s.groupBy().isEmpty() || s.having() != null || s.qualify() != null
+                || !(s.from() instanceof SqlSource.Table || s.from() instanceof SqlSource.Subselect)
+                || s.projections().stream().anyMatch(p -> p.expr() instanceof SqlExpr.StarExcept || aggregates(p.expr()))) {
+            return s;
+        }
+        List<SqlExpr> shared = SELECT_SUBTREES.shared(s.projections().stream().map(SqlSelect.Projection::expr)
+                .filter(e -> !(e instanceof SqlExpr.Star)).toList());
+        if (shared.isEmpty()) {
+            return s;
+        }
+        String alias = s.from().alias();
+        // each helper's level: one above the deepest helper inside it (smallest first: those are named before it)
+        java.util.Map<SqlExpr, String> names = new java.util.LinkedHashMap<>();
+        java.util.Map<SqlExpr, Integer> levels = new java.util.HashMap<>();
+        int deepest = 0;
+        for (SqlExpr h : shared) {
+            java.util.Set<SqlExpr> inside = SELECT_SUBTREES.within(h);
+            int level = 0;
+            for (SqlExpr named : names.keySet()) {
+                if (inside.contains(named)) {
+                    level = Math.max(level, java.util.Objects.requireNonNull(levels.get(named)) + 1);
+                }
+            }
+            names.put(h, "__e" + names.size());
+            levels.put(h, level);
+            deepest = Math.max(deepest, level);
+        }
+        // the levels, innermost first: the source's columns and the level's helpers, under the source's alias
+        SqlSource from = s.from();
+        for (int level = 0; level <= deepest; level++) {
+            List<SqlSelect.Projection> ps = new java.util.ArrayList<>();
+            ps.add(new SqlSelect.Projection(new SqlExpr.Star(alias), null, null));
+            for (var h : names.entrySet()) {
+                if (java.util.Objects.requireNonNull(levels.get(h.getKey())) == level) {
+                    ps.add(new SqlSelect.Projection(h.getKey().mapChildren(c -> named(c, names, alias)), h.getValue(), null));
+                }
+            }
+            from = new SqlSource.Subselect(new SqlSelect(ps, false, from, level == 0 ? s.where() : null, List.of(), null, null,
+                    List.of(), null, null, List.of()), alias, null);
+        }
+        List<String> helpers = List.copyOf(names.values());
+        List<SqlSelect.Projection> top = s.projections().stream().map(p -> p.expr() instanceof SqlExpr.Star star
+                ? new SqlSelect.Projection(new SqlExpr.StarExcept(star.table(), helpers), null, null)
+                : new SqlSelect.Projection(named(p.expr(), names, alias), p.alias(), p.out())).toList();
+        return new SqlSelect(top, s.distinct(), from, null, s.groupBy(), s.having(), s.qualify(), s.orderBy(), s.limit(),
+                s.offset(), s.outputs());
+    }
+
+    /** Whether {@code e} aggregates rows outside a window: its select's one row is no row a helper is computed on. */
+    private static boolean aggregates(SqlExpr e) {
+        return switch (e) {
+            case com.legend.sql.SqlAgg.Reducer r -> true;
+            case SqlExpr.WindowCall w -> false;
+            default -> e.children().stream().anyMatch(DuckDb::aggregates);
+        };
+    }
+
+    /** {@code e} with each subtree a helper computes read by its name, on the source's alias: through the calls, CASEs and
+     *  casts a helper may be among, never into a window, an aggregate or a subquery, which read their own rows. */
+    private static SqlExpr named(SqlExpr e, java.util.Map<SqlExpr, String> names, String alias) {
+        String name = names.get(SharedSubtrees.bare(e));
+        if (name != null) {
+            return SqlExpr.Column.derived(alias, name);
+        }
+        return e instanceof SqlExpr.Call || e instanceof SqlExpr.Case || e instanceof SqlExpr.Cast || e instanceof SqlExpr.Group
+                ? e.mapChildren(c -> named(c, names, alias)) : e;
+    }
+
     // ---- list idioms: DuckDB is the lambda backend ----
+
+    /** An ordered window's exponential moving average (lite's {@code ema(values, alpha)}): DuckDB has none, so the
+     *  window's values as a list, folded in its order -- {@code list_reduce} starts at the first, then
+     *  {@code alpha * v + (1 - alpha) * acc}, a null skipped (the fold so far kept), a NaN carried as arithmetic
+     *  carries it; a frame of no rows, or of nulls only, is null. The values as doubles: a fold's accumulator is
+     *  its list's element type (measured 1.4.4). Every other window call as the base writes it.
+     *
+     *  <p>A frame from the partition's start folds each row's whole history -- quadratic: 24 s for 100,000 prints
+     *  (2026-10-27, DuckDB 1.4.4; the live desk's Stock and News tabs, docs/DUCKDB_LIVE_2026_10_25.md stage A). A
+     *  value {@code k} rows back weighs {@code (1 - alpha)^k} of it, so where the values are proven never null the fold
+     *  reads only the rows whose weight is at least 2^-64, a double's precision beneath it: {@code ceil(64 ln 2 / -ln(1
+     *  - alpha))} rows (421 for an alpha of 0.1), a count the database computes. Measured: 0.3 s for the 100,000, every
+     *  row the full fold's to the last place but 16, those within one unit of it. A null among the values would make
+     *  those rows fewer values than that, so a column that may be null keeps the whole history; so does an alpha not
+     *  spelled, or outside (0, 1). */
+    @Override
+    protected SqlWriter windowCall(SqlWriter writer, SqlExpr.WindowCall w) {
+        if (!(w.fn() instanceof com.legend.sql.SqlAgg.Reducer r) || r.fn() != com.legend.sql.SqlAgg.Fn.EMA) {
+            return super.windowCall(writer, w);
+        }
+        SqlExpr alpha = r.args().get(1);
+        com.legend.sql.SqlAgg.Reducer list = new com.legend.sql.SqlAgg.Reducer(com.legend.sql.SqlAgg.Fn.LIST,
+                List.of(new SqlExpr.Cast(r.args().get(0), com.legend.sql.SqlType.Scalar.DOUBLE, SqlExpr.Reason.OPERATOR)),
+                false, List.of());
+        SqlExpr values = new SqlExpr.WindowCall(list, w.partitionBy(), w.orderBy(), w.frame());
+        SqlExpr acc = SqlExpr.Column.param("acc", values);
+        SqlExpr v = SqlExpr.Column.param("v", values);
+        SqlExpr step = new SqlExpr.Case(List.of(
+                new SqlExpr.Case.When(SqlExpr.Call.of(SqlFn.IS_NULL, v), acc),
+                new SqlExpr.Case.When(SqlExpr.Call.of(SqlFn.IS_NULL, acc), v)),
+                SqlExpr.Call.of(SqlFn.PLUS, SqlExpr.Call.of(SqlFn.TIMES, alpha, v),
+                        SqlExpr.Call.of(SqlFn.TIMES, SqlExpr.Call.of(SqlFn.MINUS, new SqlExpr.FloatLit(1.0), alpha), acc)),
+                SqlExpr.Reason.OPERATOR);
+        SqlExpr.Lambda fold = new SqlExpr.Lambda(List.of("acc", "v"), step);
+        SqlExpr rows = emaRows(r, w.frame());
+        if (rows == null) {
+            return writer.expr(SqlExpr.Call.of(SqlFn.LIST_REDUCE, values, fold), 0);
+        }
+        writer.append("list_reduce(");
+        reducer(writer, list).append(" OVER (");
+        if (!w.partitionBy().isEmpty()) {
+            writer.append("PARTITION BY ").list(w.partitionBy()).append(" ");
+        }
+        writer.append("ORDER BY ").join(w.orderBy(), ", ", this::sortKey).append(" ROWS BETWEEN ").expr(rows, 0)
+                .append(" PRECEDING AND ").append(bound(java.util.Objects.requireNonNull(w.frame()).to())).append(")");
+        return writer.append(", ").expr(fold, 0).append(")");
+    }
+
+    /** The rows an EMA's fold reads back from the current one, where its frame starts at the partition's start and
+     *  older rows weigh less than a double holds ({@link #windowCall}): {@code ceil(64 ln 2 / -ln(1 - alpha))}, for
+     *  the database to compute; null to read the whole history. */
+    private static @com.legend.base.Nullable SqlExpr emaRows(com.legend.sql.SqlAgg.Reducer r,
+            SqlExpr.WindowCall.@com.legend.base.Nullable Frame frame) {
+        boolean fromStart = frame != null && frame.kind() == SqlExpr.WindowCall.Frame.Kind.ROWS
+                && frame.from() instanceof SqlExpr.WindowCall.Frame.Bound.UnboundedPreceding;
+        boolean neverNull = r.args().get(0).type() instanceof com.legend.sql.TypeFact.Typed t && !t.nullable();
+        boolean spelled = r.args().get(1) instanceof SqlExpr.FloatLit a && a.value() > 0 && a.value() < 1;
+        if (!fromStart || !neverNull || !spelled) {
+            return null;
+        }
+        SqlExpr bits = SqlExpr.Call.of(SqlFn.TIMES, new SqlExpr.IntLit(64), SqlExpr.Call.of(SqlFn.LN, new SqlExpr.IntLit(2)));
+        SqlExpr perRow = SqlExpr.Call.of(SqlFn.NEGATE,
+                SqlExpr.Call.of(SqlFn.LN, SqlExpr.Call.of(SqlFn.MINUS, new SqlExpr.FloatLit(1.0), r.args().get(1))));
+        return new SqlExpr.Cast(SqlExpr.Call.of(SqlFn.CEILING, SqlExpr.Call.of(SqlFn.DIVIDE, bits, perRow)),
+                com.legend.sql.SqlType.Scalar.BIGINT, SqlExpr.Reason.DIALECT);
+    }
 
     /** {@inheritDoc} A sub-query inside a list's function is refused by name here: DuckDB runs none there ("Binder
      *  Error: subqueries in lambda expressions are not supported", 1.5.6; measured by the equality measure,

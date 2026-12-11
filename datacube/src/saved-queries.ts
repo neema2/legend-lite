@@ -36,11 +36,15 @@ export interface ModelElement {
   readonly package?: string;
   readonly name?: string;
   readonly defaultExecutionContext?: string;
+  readonly title?: string;
   readonly executionContexts?: readonly {
     readonly name: string;
+    readonly title?: string;
     readonly mapping?: { readonly path: string };
+    readonly mappingProvider?: { readonly element: { readonly path: string }; readonly keys: readonly string[] };
     readonly defaultRuntime?: { readonly path: string };
   }[];
+  readonly accessPointGroups?: readonly { readonly id: string; readonly mapping?: { readonly path: string } }[];
 }
 
 const pathOf = (e: ModelElement): string => (e.package ? `${e.package}::${e.name ?? ''}` : (e.name ?? ''));
@@ -58,7 +62,8 @@ export function contextOf(
   q: Pick<Query, 'executionContext' | 'groupId' | 'artifactId' | 'versionId'>,
   elements: readonly ModelElement[],
 ): QueryContext {
-  return readContext(q, (path) => elements.find((e) => e._type === 'dataSpace' && pathOf(e) === path));
+  return readContext(q, (path) => elements.find((e) => e._type === 'dataSpace' && pathOf(e) === path),
+    (path) => elements.find((e) => e._type === 'dataProduct' && pathOf(e) === path));
 }
 
 export { projectOf };
@@ -128,17 +133,49 @@ export interface QueryReading {
   parse(text: string): Promise<Lambda>;
 }
 
+/** A saved query read: the runtime and mapping it runs on and the model's enumerations (`how`), and its one expression
+ *  with each parameter's saved value (`source`); over a data space, the data space and its contexts (Open With ▸: the
+ *  contexts a saved page over it can be opened on, docs/ONE_CONNECTION_DESK_2026_10_28.md D2). */
+export interface SavedQueryRead {
+  readonly runtime: string;
+  readonly how: ModelOptions;
+  readonly source: ValueSpecification;
+  readonly dataSpace?: DataSpaceRead;
+}
+
+/** A data space a saved query runs through: its path and title, the context the query runs on, and every context it
+ *  has, each by its name and title, in the order the model declares them. */
+export interface DataSpaceRead {
+  readonly path: string;
+  readonly title: string;
+  readonly context: string;
+  /** The context a query naming none runs on. */
+  readonly defaultContext: string;
+  readonly contexts: readonly { readonly name: string; readonly title: string }[];
+}
+
 /**
  * A SAVED QUERY OPENED AS A GRID'S BASE, the one rule (the tab's app/sources.ts openedRecord; headless host-tables.ts, a
  * page on the host: docs/DATACUBE_ONE_API_PLAN_2026_10_21.md X1, X5): rules 1-4 over its project's model text (`model`)
  * -- the mapping and runtime it runs on and the model's enumerations (`how`), its one expression with each parameter's
  * saved value, and each column the compiler types with an enumeration read as its value's name (rule 4: typed by
- * `typerOf`, a typer over the model through the runtime and mapping found).
+ * `typerOf`, a typer over the model through the runtime and mapping found). Its two halves, `savedQueryRead` (rules 1-3:
+ * knowledge, read) and `savedQueryTyped` (rule 4: work, the compiler's), are taken apart where a grid opens before it
+ * reads its rows (a saved page's grid on a sheet not shown: typed when the sheet is).
  */
 export async function savedQueryOpened(
   q: Pick<Query, 'name' | 'groupId' | 'artifactId' | 'versionId' | 'content' | 'executionContext' | 'defaultParameterValues'>,
   model: string, reading: QueryReading, typerOf: (runtime: string, how: ModelOptions) => RelationTyper,
-): Promise<{ readonly runtime: string; readonly how: ModelOptions; readonly source: ValueSpecification }> {
+): Promise<SavedQueryRead> {
+  const read = await savedQueryRead(q, model, reading);
+  return savedQueryTyped(read, typerOf(read.runtime, read.how));
+}
+
+/** Rules 1-3 of a saved query (savedQueryOpened): what it runs on, and its expression with its parameters' values. */
+export async function savedQueryRead(
+  q: Pick<Query, 'name' | 'groupId' | 'artifactId' | 'versionId' | 'content' | 'executionContext' | 'defaultParameterValues'>,
+  model: string, reading: QueryReading,
+): Promise<SavedQueryRead> {
   const elements = await reading.elements(model) as ModelElement[];
   const context = contextOf(q, elements);
   const parsed = await reading.parse(q.content);
@@ -147,11 +184,23 @@ export async function savedQueryOpened(
     const value = (await reading.parse(`|${v.content}`)).body[0];
     if (value) values.set(v.name, value);
   }
-  let source = sourceOf(parsed, values);
   // its rows its project's own (C5): a host that plans and runs them reads them there, never its own tables (F28)
   const how: ModelOptions = { mapping: context.mapping, enumerations: [...enumerationsOf(elements)], project: true };
-  // rule 4: an enumeration column is read as its value's name
-  const named = new Set((await typerOf(context.runtime, how).relationType(lambda([], source))).filter((c) => c.enumeration).map((c) => c.name));
-  if (named.size > 0) source = enumsAsStrings(source, named);
-  return { runtime: context.runtime, how, source };
+  const space = context.dataSpace === undefined ? undefined
+    : elements.find((e) => e._type === 'dataSpace' && pathOf(e) === context.dataSpace!.path);
+  const dataSpace: DataSpaceRead | undefined = context.dataSpace === undefined || space === undefined ? undefined : {
+    path: context.dataSpace.path,
+    title: space.title ?? context.dataSpace.path,
+    context: context.dataSpace.context,
+    defaultContext: space.defaultExecutionContext ?? context.dataSpace.context,
+    contexts: (space.executionContexts ?? []).map((c) => ({ name: c.name, title: c.title ?? c.name })),
+  };
+  return { runtime: context.runtime, how, source: sourceOf(parsed, values), ...(dataSpace ? { dataSpace } : {}) };
+}
+
+/** Rule 4 of a saved query (savedQueryOpened), by the compiler (`typer`): an enumeration column read as its value's
+ *  name. */
+export async function savedQueryTyped(read: SavedQueryRead, typer: RelationTyper): Promise<SavedQueryRead> {
+  const named = new Set((await typer.relationType(lambda([], read.source))).filter((c) => c.enumeration).map((c) => c.name));
+  return named.size > 0 ? { ...read, source: enumsAsStrings(read.source, named) } : read;
 }

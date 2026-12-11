@@ -11,10 +11,9 @@
 //
 // PURE: no DOM, no planner.
 
-import type { TimeGrain } from './chart-spec.ts';
 import { Term } from './timeseries-builder-core.ts';
 import { editTimeseries, type TsChange, type TsGridColumns, type TsSeriesTold, type TsSlots } from './timeseries-edit.ts';
-import type { TimeseriesSpec, TsAlign, TsAnnotation, TsMatch, TsRange, TsSeries, TsView } from './timeseries-spec.ts';
+import type { TimeseriesSpec, TsAlign, TsAnnotation, TsMatch, TsRange, TsSeries, TsView, TsGrain } from './timeseries-spec.ts';
 import { writtenText } from './timeseries-text.ts';
 
 /** How a series is plotted: everything a series is but its id and its text (the term's). */
@@ -102,7 +101,7 @@ export class Chart {
   }
 
   /** Each period's value (null: every observation). */
-  grain(grain: TimeGrain | null): this {
+  grain(grain: TsGrain | null): this {
     return this.#edit({ kind: 'grain', grain });
   }
 

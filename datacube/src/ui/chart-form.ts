@@ -6,6 +6,7 @@
 
 import {
   boxMeasures,
+  candleMeasures,
   CHART_MARKS,
   chartColumns,
   GRID_MARKS,
@@ -13,9 +14,10 @@ import {
   NO_CHART,
   SHOW_AS_KINDS,
   SPLIT_NEEDED,
-  TIME_GRAINS,
+  grainsOf,
   UNSPLIT,
   type ChartChange,
+  type ChartFeed,
   type ChartLayer,
   type ChartLayerKind,
   type ChartMark,
@@ -29,7 +31,7 @@ import { SECOND_COLUMN, type AggregateFn, type CubeSnapshot } from '../snapshot.
 import { checkbox, dropdown, field, foldable, numberInput, section, type Choice, type FoldState } from './form.ts';
 import { aggregatesFor } from './panel-column.ts';
 import { GRAIN_LABELS, SHOW_AS_LABELS } from '../calc-presets.ts';
-import { isNumeric, isTemporal } from '../../../engine-client/src/types.ts';
+import { familyOf, isNumeric, isTemporal } from '../../../engine-client/src/types.ts';
 import { chromeIcon } from './tile-icons.ts';
 
 /** What each kind calls its split. Which kinds draw one series (no split) and which need one are the rulebook's. */
@@ -71,6 +73,65 @@ export interface FormHost {
   snapshot(): CubeSnapshot;
 }
 
+/** A candlestick's order -- its open and close the price at the first and the last of it, a number column -- and its
+ *  volume, a column's sum or none. */
+function candleFields(h: FormHost, spec: ChartSpec, numbers: readonly { value: string; label: string }[]): HTMLElement[] {
+  const price = spec.y[0]?.column;
+  const order = spec.y[0]?.weight;
+  const volume = spec.y[4]?.column;
+  return [
+    field(h.doc, 'Open and close by:', dropdown<string>(h.doc, order, numbers,
+      (v) => price !== undefined && h.set({ y: candleMeasures(price, v ?? undefined, volume) }, true))),
+    field(h.doc, 'Volume:', dropdown<string>(h.doc, volume, numbers,
+      (v) => price !== undefined && h.set({ y: candleMeasures(price, order, v ?? undefined) }, true), { allowNone: true })),
+  ];
+}
+
+/** A FEED'S SLOTS (K15): which of the cube's columns fills each, its headline and time required, the rest each or none. */
+function feedFields(h: FormHost, spec: ChartSpec, columns: readonly { readonly name: string; readonly type?: string }[]): HTMLElement[] {
+  const feed = spec.feed;
+  const of = (keep: (type: string) => boolean): { value: string; label: string }[] =>
+    columns.filter((c) => c.type !== undefined && keep(c.type)).map((c) => ({ value: c.name, label: c.name }));
+  const text = of((t) => familyOf(t) === 'text');
+  const everyColumn = columns.map((c) => ({ value: c.name, label: c.name }));
+  /** One slot told: the feed as it is at the event with it changed (none: taken away); a headline or time, required. */
+  const slot = (key: Exclude<keyof ChartFeed, 'tags'>, label: string, choices: { value: string; label: string }[],
+    required = false): HTMLElement => field(h.doc, label, dropdown<string>(h.doc, feed?.[key], choices, (v) => {
+    if (required && !v) return;
+    const next: { -readonly [K in keyof ChartFeed]?: ChartFeed[K] } = { ...current(h)?.feed };
+    if (v) next[key] = v;
+    else delete next[key];
+    const { headline, time } = next;
+    if (headline !== undefined && time !== undefined) h.set({ feed: { ...next, headline, time } });
+  }, { allowNone: !required }));
+  const tags = feed?.tags ?? [];
+  const tag = (i: number): HTMLElement => field(h.doc, `Tag ${i + 1}:`, dropdown<string>(h.doc, tags[i], everyColumn, (v) => {
+    const now = current(h)?.feed;
+    if (!now) return;
+    const next = [...(now.tags ?? [])];
+    if (v) next[i] = v;
+    else next.splice(i, 1);
+    const kept = next.filter((t) => t !== undefined);
+    const { tags: _tags, ...rest } = now;
+    h.set({ feed: kept.length > 0 ? { ...rest, tags: kept } : rest });
+  }, { allowNone: true }));
+  return [
+    slot('headline', 'Headline:', text, true),
+    slot('time', 'Time:', of(isTemporal), true),
+    slot('source', 'Source:', everyColumn),
+    tag(0),
+    tag(1),
+    slot('weight', 'Weight:', everyColumn),
+    slot('tickers', 'Tickers:', text),
+    slot('tone', 'Tone:', of(isNumeric)),
+    slot('body', 'Body:', text),
+    slot('key', 'Order ties by:', everyColumn),
+    field(h.doc, 'At most:', numberInput(h.doc, spec.options.limit, (v) => {
+      if (v !== undefined && Number.isInteger(v) && v >= 1) h.setOption('limit', v);
+    }, { width: 110 })),
+  ];
+}
+
 export function paintChartForm(h: FormHost, form: HTMLElement): void {
   const doc = h.doc;
     form.replaceChildren();
@@ -85,6 +146,11 @@ export function paintChartForm(h: FormHost, form: HTMLElement): void {
   const scatter = spec.mark === 'scatter';
   // a box plot plots one number column's five figures (chart-spec.ts BOX_FNS): the column is its one choice
   const box = spec.mark === 'boxplot';
+  // a candlestick plots a price's open, high, low and close (candleMeasures): the price, the order its open and close
+  // are taken along, and a volume if any
+  const candle = spec.mark === 'candlestick';
+  const candleOrder = candle ? spec.y[0]?.weight : undefined;
+  const candleVolume = candle ? spec.y[4]?.column : undefined;
   // a map's column across names each row's country; a bubble map's names each place, put where two columns say
   const map = spec.mark === 'map';
   const bubbles = spec.mark === 'bubblemap';
@@ -213,6 +279,12 @@ export function paintChartForm(h: FormHost, form: HTMLElement): void {
     columns();
     return;
   }
+  if (spec.mark === 'feed') {
+    // its rows into its cards: each slot a column of the cube
+    group('Data', 0, ...feedFields(h, spec, [...new Map([...dimensions, ...measures].map((c) => [c.name, c])).values()]));
+    columns();
+    return;
+  }
   if (GRID_MARKS.has(spec.mark)) {
     // what is on screen decides the rest: nothing else to choose
     const note = doc.createElement('p');
@@ -223,6 +295,16 @@ export function paintChartForm(h: FormHost, form: HTMLElement): void {
         ? 'Draws the grid\'s rows as shown: each group a ring, its rows outside it, sized by the first number column the grid shows. Expand a group to see its ring.'
         : 'Draws the grid\'s rows as shown: each group a node, its rows its branches, valued by the first number column the grid shows. Expand a group to grow its branch.';
     form.append(note);
+    if (spec.mark === 'treemap') {
+      // a block coloured by a value the grid shows, either side of zero (a day's change): its reach a fixed number or
+      // the largest drawn
+      group('Colour', 0,
+        field(doc, 'Colour by:', dropdown<string>(doc, spec.colour?.column, measures.map((c) => ({ value: c.name, label: c.name })),
+          (v) => h.set({ colour: v ? { column: v, fn: 'value' } : null }), { allowNone: true })),
+        field(doc, 'Colour reach:', numberInput(doc, spec.options.colourReach, (v) => h.setOption('colourReach', v !== undefined && v > 0 ? v : null),
+          { width: 110 })));
+      columns();
+    }
     return;
   }
   const data: HTMLElement[] = [
@@ -234,14 +316,16 @@ export function paintChartForm(h: FormHost, form: HTMLElement): void {
     // every handler reads the spec as it is AT THE EVENT, never the one
     // this form was painted from: a stale copy undid the edit before it
     field(doc, scatter ? 'Y:' : gantt ? 'Start:' : 'Value:', dropdown<string>(
-      doc, scatter || box || gantt ? first?.column : plottedValue,
-      gantt ? dates : scatter || box ? measures.map((c) => ({ value: c.name, label: c.name })) : plotted,
+      doc, scatter || box || candle || gantt ? first?.column : plottedValue,
+      gantt ? dates : scatter || box || candle ? measures.map((c) => ({ value: c.name, label: c.name })) : plotted,
       (v) => (box ? v && h.set({ y: boxMeasures(v) }, true)
+        : candle ? v && h.set({ y: candleMeasures(v, candleOrder, candleVolume) }, true)
         // a Gantt's start is a date column's least, unless its aggregate already gives a date (the phase 7 audit)
         : gantt ? v && h.set({ y: [{ column: v, fn: currentFn() === 'max' ? 'max' : 'min' }, ...current(h).y.slice(1)] }, true)
         : pick(v, currentFn())),
     )),
-    ...(scatter || box || first?.fn === 'value' ? [] : [field(doc, 'Aggregate:', dropdown<AggregateFn>(
+    ...(candle ? candleFields(h, spec, measures.map((c) => ({ value: c.name, label: c.name }))) : []),
+    ...(scatter || box || candle || first?.fn === 'value' ? [] : [field(doc, 'Aggregate:', dropdown<AggregateFn>(
       doc, currentFn(), fns,
       (v) => {
         const now = h.spec()?.y[0];
@@ -495,7 +579,7 @@ function presetFields(h: FormHost, spec: ChartSpec, xType: string | undefined): 
   const out: HTMLElement[] = [];
   if (isTemporal(xType)) {
     out.push(field(doc, 'By:', dropdown<TimeGrain>(doc, spec.grain,
-      TIME_GRAINS.map((g) => ({ value: g, label: GRAIN_LABELS[g] })), (v) => h.set({ grain: v ?? null }),
+      grainsOf(xType).map((g) => ({ value: g, label: GRAIN_LABELS[g] })), (v) => h.set({ grain: v ?? null }),
       { allowNone: true })));
   } else if (isNumeric(xType)) {
     out.push(field(doc, 'Bin width:', numberInput(doc, spec.bins?.width,
@@ -559,7 +643,9 @@ function drawsLines(spec: ChartSpec): boolean {
  *  a scatter -- a setting kept from another kind, with no field to take it off, is not one. */
 function looksHold(spec: ChartSpec): boolean {
   const o = spec.options;
-  return (drawsLines(spec) && (o.smooth === true || o.step === true)) || (spec.mark !== 'scatter' && o.logAxis === true)
+  return (drawsLines(spec) && (o.smooth === true || o.step === true))
+    || (spec.mark !== 'scatter' && (o.logAxis === true || o.fitAxis === true))
+    || o.labelPosition !== undefined || o.labelRotate !== undefined
     || o.dim === false || o.decal === true || o.zoom !== undefined || o.brush === true || o.toolbox === true;
 }
 
@@ -570,11 +656,11 @@ function looksHold(spec: ChartSpec): boolean {
 function lookFields(h: FormHost, spec: ChartSpec): HTMLElement[] {
   const doc = h.doc;
   const o = spec.options;
-  const flag = <K extends 'smooth' | 'step' | 'logAxis' | 'decal' | 'brush' | 'toolbox'>(key: K, text: string): HTMLElement =>
+  const flag = <K extends 'smooth' | 'step' | 'logAxis' | 'fitAxis' | 'decal' | 'brush' | 'toolbox'>(key: K, text: string): HTMLElement =>
     checkbox(doc, text, o[key] === true, (on) => setFlag(h, key, on));
   return [
     ...(drawsLines(spec) ? [flag('smooth', 'Smooth lines'), flag('step', 'Step lines')] : []),
-    ...(spec.mark !== 'scatter' ? [flag('logAxis', 'Log value axis')] : []),
+    ...(spec.mark !== 'scatter' ? [flag('logAxis', 'Log value axis'), flag('fitAxis', 'Value axis fitted to the values (not from zero)')] : []),
     checkbox(doc, 'Dim the rest on hover', o.dim !== false, (on) => h.setOption('dim', on ? null : false)),
     flag('decal', 'Pattern fills'),
     choice(h, 'Zoom slider:', o.zoom === undefined ? 'auto' : o.zoom ? 'on' : 'off', [
@@ -586,7 +672,7 @@ function lookFields(h: FormHost, spec: ChartSpec): HTMLElement[] {
 }
 
 /** An on/off option: on is said, off is left out (the spec stays as small as what it means). */
-function setFlag(h: FormHost, key: 'smooth' | 'step' | 'logAxis' | 'decal' | 'brush' | 'toolbox' | 'half' | 'ring', on: boolean): void {
+function setFlag(h: FormHost, key: 'smooth' | 'step' | 'logAxis' | 'fitAxis' | 'decal' | 'brush' | 'toolbox' | 'half' | 'ring', on: boolean): void {
   h.setOption(key, on ? true : null);
 }
 

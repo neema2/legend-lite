@@ -37,11 +37,13 @@ export interface PlannerModule {
     snapCopyOrError(request: string): string;
     outputPlanOrError(request: string): string;
     synthesizeOrError(request: string): string;
+    ingestPlansOrError(request: string): string;
     authoredOrError(request: string): string;
     sessionSetupOrError(databaseType: string): string;
     projectDataOrError(model: string, databaseType: string): string;
     hostOperationsOrError(databaseType: string, operations: string): string;
     warmModelOrError(model: string): string;
+    deephavenOrError(op: string, args: string): string;
   };
 }
 
@@ -74,10 +76,12 @@ export function answer(m: PlannerModule, r: RequestBody): string {
     case 'snapCopy': return m.exports.snapCopyOrError(r.request);
     case 'outputPlan': return m.exports.outputPlanOrError(r.request);
     case 'synthesize': return m.exports.synthesizeOrError(r.request);
+    case 'ingestPlans': return m.exports.ingestPlansOrError(r.request);
     case 'authored': return m.exports.authoredOrError(r.request);
     case 'sessionSetup': return m.exports.sessionSetupOrError(r.databaseType);
     case 'projectData': return m.exports.projectDataOrError(r.model, r.databaseType);
     case 'hostOperations': return m.exports.hostOperationsOrError(r.databaseType, r.operations);
     case 'warm': return m.exports.warmModelOrError(r.model);
+    case 'deephaven': return m.exports.deephavenOrError(r.op, r.args);
   }
 }

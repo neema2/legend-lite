@@ -25,8 +25,13 @@ public final class ConnectionPlans {
                 authentication(d.authentication()));
     }
 
-    /** The plan's name of the model's database type (the same constant). */
+    /** The plan's name of the model's database type (the same constant). A topic store's brokers (Kafka) are no
+     *  database a plan runs on ({@code Databases.answersQueries}): refused by name. */
     public static DatabaseType type(ConnectionDefinition.DatabaseType t) {
+        if (!com.legend.database.Databases.answersQueries(t)) {
+            throw new IllegalArgumentException("a " + t + " connection is no database a plan runs on: a stream's"
+                    + " brokers, where an ingest's rows come from (docs/DEPLOYMENT_DESIGN_2026_11_14.md §8)");
+        }
         return DatabaseType.valueOf(t.name());
     }
 
@@ -55,6 +60,15 @@ public final class ConnectionPlans {
                     x.hostname(), x.port(), x.protocol(), x.httpPath());
             case com.legend.model.ConnectionSpecification.BigQuery x -> new ConnectionSpecification.BigQuery(
                     x.projectId(), x.defaultDataset());
+            case com.legend.model.ConnectionSpecification.Deephaven x -> new ConnectionSpecification.Deephaven(
+                    x.host(), x.port(), x.useTls());
+            // a topic store's brokers: no query runs on them, so no plan carries them (the desk roadmap's B2)
+            case com.legend.model.ConnectionSpecification.Kafka x -> throw new IllegalArgumentException("a Kafka"
+                    + " connection (" + x.bootstrapServers() + ") is a topic store's brokers: no plan runs on it");
+            case com.legend.model.ConnectionSpecification.Files x -> throw new IllegalArgumentException("a Files"
+                    + " connection (" + x.location() + ") is a drop location: no plan runs on it");
+            case com.legend.model.ConnectionSpecification.Simulated x -> throw new IllegalArgumentException("a Simulated"
+                    + " connection (the world " + x.world() + ") is a source: no plan runs on it");
         };
     }
 
@@ -82,6 +96,8 @@ public final class ConnectionPlans {
             case com.legend.model.AuthenticationSpec.GcpWorkloadIdentityFederation x ->
                     new AuthenticationSpec.GcpWorkloadIdentityFederation(x.serviceAccountEmail(),
                             x.additionalGcpScopes());
+            case com.legend.model.AuthenticationSpec.PreSharedKey x -> new AuthenticationSpec.PreSharedKey(
+                    x.keyVaultReference());
         };
     }
 }

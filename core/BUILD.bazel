@@ -6,6 +6,7 @@
 
 load("@rules_java//java:defs.bzl", "java_test")
 load("//tools/java:defs.bzl", "legend_java_binary", "legend_java_library")
+load("@bazel_lib//lib:copy_to_bin.bzl", "copy_to_bin")
 load("@bazel_lib//lib:write_source_files.bzl", "write_source_files")
 load("//tools/junit:defs.bzl", "junit_test")
 load("//tools/clickhouse:defs.bzl", "EMBEDDED_CLICKHOUSE_COMPATIBLE")
@@ -23,6 +24,14 @@ load(":edge_tests.bzl", "EDGE_TEST_SRCS", "edge_test_classes", "product_tests_cl
 
 # PRIVATE BY DEFAULT (Bazel workplan P1-20): a target is visible outside core only where it says to whom.
 package(default_visibility = ["//visibility:private"])
+
+# lite's fixed, versioned Deephaven loader: what a server runs at start to make a deployment's tables from its plan
+# (docs/DEPLOYMENT_DESIGN_2026_11_14.md §9; com.legend.sql.dialect.DeephavenLoad's VERSION)
+copy_to_bin(
+    name = "deephaven_loader",
+    srcs = ["src/main/deephaven/legend-loader.groovy"],
+    visibility = ["//datacube:__pkg__"],
+)
 
 # THE TEST RUNNER AND COMPATIBILITY (step 9's S5, 2026-11-30): the packages that build on the core and that the core never
 # names -- the test runner (test-runner/), a legend-engine project's own tests and the tests' harness under the
@@ -115,6 +124,11 @@ legend_java_library(
     deps = ["//base", "//json"],
     visibility = ["//native:__pkg__", "//query-store:__pkg__"],
 )
+# DEEPHAVEN'S WIRE (docs/DEEPHAVEN_PLAN_2026_10_22.md DH11, DH22, 2026-10-23): the messages lite writes to a Deephaven
+# server and reads back, from a plan's JSON to protobuf's bytes and back, by a field table a test checks against
+# Deephaven's own definitions. //base and //json only, and no Deephaven code: the browser tab carries it in the
+# WebAssembly planner (DH21), and a server-side sender reuses it.
+legend_java_library(name = "deephaven_wire", srcs = glob(["src/main/java/com/legend/deephaven/*.java"]), deps = ["//base", "//json", ":cache"])
 # visible to //datacube: its catalog corpus and offer facts generators read the protocol directly
 # legend-engine's sentence of a query store's refusal (the P2 checkpoint audit's M2, 2026-11-16): the edge's, its own
 # target so the query-store page (TeaVM) words upstream's path with it and carries no server or planner
@@ -281,9 +295,9 @@ legend_java_library(
     visibility = [":test_machinery", "//datacube:__pkg__"],
     srcs = _PLANNER_SRCS,
     deps = [
-        "//base", ":builtin", ":cache", ":compiler", ":compiler_element_type", ":database", ":door", ":error",
-        ":execution_plan", ":lineage", ":lowering", ":model", ":normalizer", ":parser", ":plan", ":platform",
-        ":protocol", ":resolver", ":setup", ":sql", ":sql_dialect", ":validation", ":values",
+        "//base", ":builtin", ":cache", ":compiler", ":compiler_element_type", ":database", ":deephaven_wire",
+        ":door", ":error", ":execution_plan", ":lineage", ":lowering", ":model", ":normalizer", ":parser", ":plan",
+        ":platform", ":protocol", ":resolver", ":setup", ":sql", ":sql_dialect", ":validation", ":values",
     ],
 )
 
@@ -354,7 +368,7 @@ _CORE_TARGETS = [
     ":lineage", ":validation", ":lowering", ":plan", ":resolver", ":setup", ":exec", ":testdatagen",
     ":execution_plan", ":result", ":planner", ":lite_v1", ":saved_queries", ":execution",
     ":ide",
-    ":server_lib",
+    ":server_lib", ":deephaven_wire",
 ]
 
 # (THE TEST RUNNER'S LIBRARIES, _TEST_RUNNER_TARGETS: //test-runner's since step 9's S5; the core's jar lists stopped
@@ -367,6 +381,7 @@ _PLAN_SIDE_TARGETS = [
     "//base", "//json", ":spi", ":cache", ":values", ":error", ":diagnostics", ":lexer", ":sql", ":protocol", ":model", ":parser", ":door",
     ":builtin", ":platform", ":compiler_element_type", ":sql_dialect", ":database", ":compiler", ":normalizer",
     ":lineage", ":validation", ":lowering", ":plan", ":resolver", ":setup", ":execution_plan", ":result", ":planner", ":lite_v1",
+    ":deephaven_wire",
 ]
 
 legend_java_library(
@@ -613,6 +628,9 @@ legend_java_library(
             # its driver (2026-10-17)
             "src/test/java/com/legend/exec/MongoDbPlanTest.java",
             "src/test/java/com/legend/exec/MongoDbDifferentialTest.java",
+            # the wire table's definitions check is :deephaven_messages_test's alone: Deephaven's protocol jar is its
+            # data (2026-10-23)
+            "src/test/java/com/legend/deephaven/DeephavenMessagesTest.java",
             # a data: source on every server database is :data_source_servers_test's alone (2026-11-11)
             "src/test/java/com/legend/exec/DataSourceServersTest.java",
             # the product-SQL size baseline is :lean_sql_baseline_test's alone (E3, 2026-11-12): 110 s of planning
@@ -836,6 +854,7 @@ _CORE_TEST_PACKAGES = [
     "builtin",
     "cache",
     "compiler",
+    "deephaven",
     "exec",
     "ide",
     "integration",
@@ -962,7 +981,7 @@ test_suite(
     # the product's own tests alone (step 9's audit, finding 2, 2026-11-30): the edge's tests, whose library reaches the
     # test runner and the harness, are :edge_tests' below, so this suite's closure names no target of //test-runner or
     # //compatibility
-    tests = [":core_tests_" + p for p in _CORE_TEST_PACKAGES + ["root"]],
+    tests = [":core_tests_" + p for p in _CORE_TEST_PACKAGES + ["root"]] + [":deephaven_messages_test"],
     visibility = ["//gates:__pkg__"],
 )
 
@@ -1282,6 +1301,24 @@ junit_test(
     runtime_deps = [
         ":core_edge_tests_lib",
         ":drivers",
+    ],
+)
+
+# THE DEEPHAVEN WIRE TABLE AGAINST DEEPHAVEN'S DEFINITIONS (docs/DEEPHAVEN_PLAN_2026_10_22.md DH11, 2026-10-23): every
+# message, field and enum value lite writes or reads, checked against the .proto files in Deephaven 43.1's protocol jar
+# (@deephaven_proto_jar, read as a zip, never on a classpath). Small and fast: it runs with the core tests.
+junit_test(
+    name = "deephaven_messages_test",
+    memory_mb = 256,
+    size = "small",
+    srcs = ["src/test/java/com/legend/deephaven/DeephavenMessagesTest.java"],
+    data = ["@deephaven_proto_jar//file"],
+    jvm_flags = ["-Ddeephaven.proto.jar=$(rlocationpath @deephaven_proto_jar//file)"],
+    select = ["--select-class=com.legend.deephaven.DeephavenMessagesTest"],
+    deps = [
+        ":core",
+        "//testing",
+        "@maven_test//:org_junit_jupiter_junit_jupiter_api",
     ],
 )
 
@@ -3237,6 +3274,9 @@ legend_java_binary(
 # service suites run by its service test runner, and replayed on its H2 -- are compatibility/test-runner's since step 9,
 # 2026-11-30; the corpus stays the core's tests' classpath resources, read from there)
 
+# (THE STRESS CORPUS ON DEEPHAVEN, :stress_deephaven: compatibility/test-runner's since main's merge into the Deephaven
+# branch, 2026-12-10, beside the stress suites whose judge it uses)
+
 # COMPILE-ONLY LATENCY (the compiler plan's W1.0b under D25): what a user feels per query, no database; the stress
 # corpus's service tests or a NAME-TAB-QUERY set against a model. A measuring tool for a quiet machine, never a test:
 #   bazel run //core:compile_latency -- --corpus stress [--passes 2] [--out DIR]
@@ -3465,9 +3505,9 @@ filegroup(
     visibility = ["//spec:__pkg__"],
 )
 
-# THE STRESS CORPUS'S GENERATED FILES (Bazel workplan P2-01, from spike S5): eleven files in the stress directory
+# THE STRESS CORPUS'S GENERATED FILES (Bazel workplan P2-01, from spike S5): twenty-three files in the stress directory
 # are outputs of //scripts/corpus's Bazel actions, diff-tested in //:generated. They are never generator INPUTS: the generators read
-# :stress_sources, which leaves all eleven out.
+# :stress_sources, which leaves all twenty-three out.
 stress_layout(
     name = "stress_layout",
     visibility = ["//scripts/corpus:__pkg__"],
@@ -3498,7 +3538,7 @@ stress_index(
     out = "src/test/resources/com/legend/integration/stress-index.txt",
 )
 
-# every stress file, the generated twenty-two included: what the corpus ratchets measure (//scripts/corpus, P2-04)
+# every stress file, the generated twenty-three included: what the corpus ratchets measure (//scripts/corpus, P2-04)
 filegroup(
     name = "stress_files",
     srcs = glob(["src/test/resources/stress/*.pure"]),

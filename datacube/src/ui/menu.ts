@@ -42,7 +42,7 @@ import type {
 import { className, relatedLabel, type RelatedOffer } from '../class-tree.ts';
 import type { CalcStage } from '../calc.ts';
 import { GRAIN_LABELS, GRID_SHOW_AS_KINDS, GRID_SHOW_AS_LABELS, type GridShowAsKind } from '../calc-presets.ts';
-import { TIME_GRAINS, type TimeGrain } from '../chart-spec.ts';
+import { grainsOf, type TimeGrain } from '../chart-spec.ts';
 import { DATE_RANGES, DATE_RANGE_LABELS, type DateRange } from '../date-ranges.ts';
 import { isNumeric, isTemporal, isTimeOfDay } from '../../../engine-client/src/types.ts';
 import { PIVOT_TOTAL_KEY, isJsonValue, isRelativeDate, relativeDateWords, rowColumns } from '../snapshot.ts';
@@ -575,7 +575,7 @@ function presetItems(ctx: MenuContext, column: string | undefined, named: string
   const type = rowColumns(s).find((c) => c.name === column)?.type;
   const out: MenuItem[] = [];
   if (ctx.extendable && isTemporal(type)) {
-    out.push({ label: `${named} by Period`, submenu: TIME_GRAINS.map((g) => ({
+    out.push({ label: `${named} by Period`, submenu: grainsOf(type).map((g) => ({
       id: 'calc.grain' as const, label: GRAIN_LABELS[g], column, grain: g,
     })) });
   }

@@ -8,8 +8,7 @@ import type { EChartsOption } from 'echarts';
 import type { ResultTable, Scalar } from '../../engine-client/src/result.ts';
 import { UI_LOCALE } from '../../engine-client/src/locale.ts';
 import type { ChartTheme } from './chart-option.ts';
-import type { TimeGrain } from './chart-spec.ts';
-import { MAX_SPLIT_LINES, type TimeseriesSpec } from './timeseries-spec.ts';
+import { MAX_SPLIT_LINES, type TimeseriesSpec, type TsGrain } from './timeseries-spec.ts';
 import {
   curveColumns, curveOrder, TS_DATE, TS_HIST_COUNT, TS_HIST_HIGH, TS_HIST_LOW, TS_HIST_MEAN, TS_HIST_NORMAL, TS_HIST_P5, TS_SC_CORR,
   TS_SC_FIT_HIGH, TS_SC_FIT_LOW, TS_SC_INTERCEPT, TS_SC_N, TS_SC_R2, TS_SC_SLOPE, TS_SC_X, TS_SC_X_HIGH, TS_SC_X_LOW, TS_SC_Y,
@@ -110,7 +109,7 @@ export const TS_MONTH_NAMES: readonly string[] = Array.from({ length: 12 }, (_, 
  * years before fainter the older they are -- over the years before's range (their least to their most at each place,
  * shaded) and their mean (dashed): every figure the database's.
  */
-export function seasonalityOption(ts: TimeseriesSpec, t: ResultTable, name: string, grain: TimeGrain | undefined, ctx: TsViewContext): EChartsOption {
+export function seasonalityOption(ts: TimeseriesSpec, t: ResultTable, name: string, grain: TsGrain | undefined, ctx: TsViewContext): EChartsOption {
   const theme = ctx.theme;
   const years = numbers(t, TS_SEA_YEAR);
   const places = numbers(t, TS_SEA_PLACE);

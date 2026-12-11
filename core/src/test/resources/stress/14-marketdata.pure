@@ -23,6 +23,45 @@ Class marketdata::MarketQuote
     closePrice: Float[0..1];
     source: String[1];
     isDelayed: Boolean[1];
+    // The size at the top of the book: what a watchlist shows beside the price. None on a quote that carries prices only
+    // (an end-of-day close, a delayed feed).
+    bidSize: Float[0..1];
+    askSize: Float[0..1];
+}
+
+// A PRINT ON THE PUBLIC TAPE: the market's trade, not the bank's (a trading::Trade is booked; this is what the exchange
+// printed) -- what a ticker's time and sales, a candle and a VWAP read, and what a fill's markout is measured against.
+// Its sequence number orders a day's prints; the aggressor is the side that crossed the spread, none on a cross.
+Class marketdata::MarketTrade
+{
+    printId: String[1];
+    sequenceNumber: Integer[1];
+    printTime: DateTime[1];
+    price: Float[1];
+    quantity: Float[1];
+    aggressorSide: String[0..1];
+    venue: String[1];
+    tradeCondition: String[0..1];
+    isOffExchange: Boolean[1];
+}
+
+// A STORY ON THE NEWSWIRE: what a terminal's news feed shows -- its headline, when it crossed, whose wire, what it is
+// about (a category: earnings, guidance, M&A, an analyst's rating, macro, regulatory, management, product, crypto) and
+// its weight (FLASH, STORY, BRIEF). A story about one name carries its instrument; one about a sector, its sector; a
+// macro story neither. Its tickers are every name it mentions, space-separated, the wire's own codes; its sentiment, the
+// wire's score from -1 to 1 where it gives one.
+Class marketdata::NewsStory
+{
+    storyId: String[1];
+    publishTime: DateTime[1];
+    headline: String[1];
+    body: String[0..1];
+    source: String[1];
+    category: String[1];
+    urgency: String[1];
+    sentiment: Float[0..1];
+    tickers: String[0..1];
+    region: String[0..1];
 }
 
 Class marketdata::FxRate

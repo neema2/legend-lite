@@ -45,9 +45,21 @@ public final class Databases {
     /** Every database the platform executes on: those {@link #dialect} gives a dialect, in the declared type's order
      *  (the dialect program's Phase 6, 2026-10-16: tests and tools iterate it instead of listing databases by hand). */
     public static java.util.List<DatabaseType> implemented() {
+        return executedBy(Runs.PLATFORM);
+    }
+
+    /** Every database the platform plans for and a HOST executes on, in the declared type's order: the plan is the
+     *  platform's, running it the embedding host's (Deephaven: the browser tab sends the plan to the server itself,
+     *  docs/DEEPHAVEN_PLAN_2026_10_22.md DH21, 2026-10-23). Never among {@link #implemented}: no session of the
+     *  platform's opens on one (its connector refuses by name) and no test backend runs one. */
+    public static java.util.List<DatabaseType> hostExecuted() {
+        return executedBy(Runs.HOST);
+    }
+
+    private static java.util.List<DatabaseType> executedBy(Runs who) {
         java.util.List<DatabaseType> out = new java.util.ArrayList<>();
         for (DatabaseType type : DatabaseType.values()) {
-            if (executes(type)) {
+            if (runs(type) == who) {
                 out.add(type);
             }
         }
@@ -60,14 +72,28 @@ public final class Databases {
         return implemented().stream().filter(t -> dialect(t).relational()).toList();
     }
 
-    /** Whether the platform executes on {@code type}: {@link #dialect} gives it one (a test holds the two together). */
-    private static boolean executes(DatabaseType type) {
+    /** Who runs a plan for a database: the platform's own sessions, the host that embeds the planner, or nobody yet. */
+    private enum Runs { PLATFORM, HOST, NONE, NEVER }
+
+    /** Who executes on {@code type}: {@link #dialect} gives one exactly when someone does (a test holds the two
+     *  together). */
+    private static Runs runs(DatabaseType type) {
         return switch (type) {
             case DuckDB, H2, Postgres, Databricks, Snowflake, BigQuery, SQLite, MariaDB, MySQL, Trino,
-                 ClickHouse, MongoDB -> true;
+                 ClickHouse, MongoDB -> Runs.PLATFORM;
+            // the browser tab sends a Deephaven plan to the server itself (DH21); a server-side sender is L3s's
+            case Deephaven -> Runs.HOST;
             case DB2, MemSQL, Sybase, SybaseIQ, Composite, SqlServer, Hive, Presto, Redshift, Spanner, Athena, Oracle,
-                 Aurora -> false;
+                 Aurora -> Runs.NONE;
+            // a topic store's brokers: no query ever runs there (a stream's ingest reads its topics; the desk roadmap's B2)
+            case Kafka, Files, Simulated -> Runs.NEVER;
         };
+    }
+
+    /** Whether a query runs on {@code type}'s connections: every database's but a topic store's brokers (Kafka), which
+     *  are where a stream's rows come from (the desk roadmap's B2), never a query's target. */
+    public static boolean answersQueries(DatabaseType type) {
+        return runs(type) != Runs.NEVER;
     }
 
     /** The product's session settings, read by the dialect of a database that takes them (H2's own,
@@ -131,10 +157,18 @@ public final class Databases {
             case ClickHouse -> new com.legend.sql.dialect.ClickHouse();
             // docs/MONGODB_PLAN_2026_10_16.md (D1, D2): the aggregation pipeline as the one compiler's target
             case MongoDB -> new com.legend.sql.dialect.MongoDb();
+            // docs/DEEPHAVEN_PLAN_2026_10_22.md (DH1, DH21): Deephaven's table operations, planned here, sent by the tab
+            case Deephaven -> new com.legend.sql.dialect.Deephaven();
             case DB2, MemSQL, Sybase, SybaseIQ, Composite, SqlServer, Hive, Presto,
                  Redshift, Spanner, Athena, Oracle, Aurora ->
                     throw new com.legend.error.NotImplementedException(
                             "SQL dialect for database type '" + type + "' is not implemented yet");
+            case Kafka -> throw new com.legend.error.NotImplementedException("a Kafka connection is a topic store's"
+                    + " brokers: no query runs on it (a stream's ingest reads its topics)");
+            case Files -> throw new com.legend.error.NotImplementedException("a Files connection is a drop location:"
+                    + " no query runs on it (a deployment lands its files)");
+            case Simulated -> throw new com.legend.error.NotImplementedException("a Simulated connection is a world"
+                    + " simulated where its rows land: no query runs on it (a deployment lands from it)");
         };
     }
 

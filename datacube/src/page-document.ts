@@ -61,6 +61,20 @@ export interface GridView {
   /** The cube it shows (an id in `PageDocument.cubes`). */
   readonly cube: string;
   readonly title?: string;
+  /** The grids a row picked in it takes to that row's value (GridLink). */
+  readonly link?: GridLink;
+}
+
+/**
+ * A GRID LINKED TO OTHERS (docs/DEEPHAVEN_TRADER_DEMOS_2026_10_24.md K14, as Deephaven's own dashboards link tables): a
+ * row picked in the grid -- clicked, or moved to by its arrow keys -- takes each grid `to` (views of this page) to that
+ * row's `column`: its filter on the column made equal to the row's value, a step of that grid's own, undone as any. A
+ * watchlist, and the chart and the prints of the name picked in it. A news feed's (K15) the same: a card picked takes
+ * them to its row's value, a ticker chip on it to that ticker.
+ */
+export interface GridLink {
+  readonly column: string;
+  readonly to: readonly string[];
 }
 
 export interface ChartView {
@@ -71,6 +85,8 @@ export interface ChartView {
   readonly spec: ChartSpec;
   /** The conditions this chart's last click put on its cube's filter, if any. */
   readonly selection?: readonly FilterNode[];
+  /** The grids a card picked in it takes to that card's value (a news feed's: GridLink). */
+  readonly link?: GridLink;
 }
 
 /** A text tile (page-text.ts): a page's title, a note -- its words in a small Markdown, no cube of its own. */
@@ -666,6 +682,8 @@ export function pageDefinitionText(page: PageDocument): string {
   // the protocol's writer puts keys in one order: a page read back compares equal
   return protocolJson({
     cubes: page.cubes.map((c) => definitionText(c.cube)),
+    // where each saved query runs: a context written (run-on.ts), the page has changed
+    contexts: page.cubes.map((c) => (c.cube.source._type === 'savedQuery' ? c.cube.source.query.executionContext ?? null : null)),
     views: page.views,
     sheets: page.sheets,
     // its classes' project: made, or a grid's table kept, the page has changed
@@ -743,6 +761,13 @@ export function readPage(input: string | unknown, options: { readonly empty?: bo
   const views = viewsRaw.map((v) => readView(v, ids));
   const viewIds = new Set(views.map((v) => v.id));
   if (viewIds.size !== views.length) throw new PageDocumentError('two views share an id');
+  // a link takes this page's other grids
+  const gridIds = new Set(views.filter((v) => v.kind === 'grid').map((v) => v.id));
+  for (const v of views) {
+    if ((v.kind !== 'grid' && v.kind !== 'chart') || v.link === undefined) continue;
+    const wrong = v.link.to.filter((t) => t === v.id || !gridIds.has(t));
+    if (wrong.length > 0) throw new PageDocumentError(`${v.kind} ${v.id}'s link takes ${wrong.join(', ')}, no other grid of this page`);
+  }
 
   const sheets = readSheets(plain(raw['sheets']), viewIds);
   // every view has its place, on one sheet: a view the layout leaves out would be put somewhere on opening, and the
@@ -959,11 +984,13 @@ function readView(v: unknown, cubes: ReadonlySet<string>): PageView {
     if (v['title'] !== undefined && !named('tile', v['title'])) {
       throw new PageDocumentError(`grid ${id}'s title is blank`);
     }
+    const link = readLink(v['link'], `grid ${id}`);
     return {
       id,
       kind: 'grid',
       cube: v['cube'],
       ...(typeof v['title'] === 'string' ? { title: v['title'] } : {}),
+      ...(link ? { link } : {}),
     };
   }
   if (v['kind'] !== 'chart') throw new PageDocumentError(`view ${id} is of an unknown kind ${JSON.stringify(v['kind'] ?? null)}`);
@@ -976,6 +1003,7 @@ function readView(v: unknown, cubes: ReadonlySet<string>): PageView {
   if (selection !== undefined && !Array.isArray(selection)) {
     throw new PageDocumentError(`chart ${id}'s selection is not a list`);
   }
+  const link = readLink(v['link'], `chart ${id}`);
   return {
     id,
     kind: 'chart',
@@ -983,7 +1011,19 @@ function readView(v: unknown, cubes: ReadonlySet<string>): PageView {
     title: v['title'],
     spec,
     ...(selection && selection.length > 0 ? { selection: selection as FilterNode[] } : {}),
+    ...(link ? { link } : {}),
   };
+}
+
+/** A view's link as saved (GridLink), or none; refused in words naming `what` (`grid g1`). */
+function readLink(link: unknown, what: string): GridLink | undefined {
+  if (link === undefined) return undefined;
+  if (!(isObject(link) && typeof link['column'] === 'string' && link['column'] !== ''
+    && Array.isArray(link['to']) && link['to'].length > 0 && link['to'].every((t) => typeof t === 'string')
+    && Object.keys(link).every((k) => k === 'column' || k === 'to'))) {
+    throw new PageDocumentError(`${what}'s link is not a column and the grids it takes to its value`);
+  }
+  return { column: link['column'] as string, to: [...(link['to'] as string[])] };
 }
 
 /**

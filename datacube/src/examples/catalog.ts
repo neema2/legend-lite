@@ -12,8 +12,8 @@ export interface ExamplePage {
   readonly label: string;
   /** What it shows. */
   readonly about: string;
-  /** The project its grids' saved queries belong to: offered only on a page that compiles against it (config.json
-   *  `projects[]`); absent, a page over DataCube's own samples, offered everywhere. */
+  /** The project its grids' saved queries belong to, opened by name from the page's model home when picked (a version
+   *  the site releases: docs/ONE_CONNECTION_DESK_2026_10_28.md D5); absent, a page over DataCube's own samples. */
   readonly project?: { readonly groupId: string; readonly artifactId: string; readonly versionId: string };
   /** The page, built: its own chunk, fetched now. */
   build(): Promise<PageDocument>;

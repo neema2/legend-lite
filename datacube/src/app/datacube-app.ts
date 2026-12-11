@@ -55,8 +55,9 @@ import type { Lambda } from '../../../pure-protocol/src/index.ts';
 import { isPageFragment, readPageFragment, shareLink } from '../share/link.ts';
 import type { CubeSnapshot } from '../snapshot.ts';
 import { CubeLibrary } from '../ui/cube-library.ts';
-import { EXAMPLE_PAGES } from '../examples/catalog.ts';
+import { EXAMPLE_PAGES, type ExamplePage } from '../examples/catalog.ts';
 import type { MenuItem } from '../ui/menu.ts';
+import type { OpenWithChoice, OpenWithPage } from './open-with-menu.ts';
 import { saveDialog } from '../ui/save-dialog.ts';
 import type { SectionId } from '../ui/source-picker.ts';
 import type { TsTogether } from '../ui/timeseries-view.ts';
@@ -81,6 +82,8 @@ const CREATE_CLASS = { id: 'host.createClass', label: 'Class\u2026', section: 'c
  *  first. */
 const CREATE_ASSOCIATION = { id: 'host.createAssociation', label: 'Association\u2026', section: 'create' } as const;
 const CREATE_DATA_SPACE = { id: 'host.createDataSpace', label: 'Data Space\u2026', section: 'create' } as const;
+/** Open…, Save and Save As… where the host keeps no saved pages: off, saying why. */
+const NO_PAGES = { disabled: true, hint: 'Saved pages are kept by the page\'s host: this one keeps none' } as const;
 /** CREATE ▸ GRID OVER <CLASS> (§16.1): a grid made a class, its class read beside it -- a dashboard's tile; first of the
  *  model's entries under Create ▸ (the user, 2026-10-23: "Add Grid over Class is great under Create"). */
 const CLASS_GRID_ID = 'host.classGrid' as const;
@@ -96,7 +99,14 @@ export type AppStart =
   | { readonly kind: 'warehouse'; readonly key: string; readonly table?: string }
   /** The page another editor serves (`services.live.page`: Python's `ll.Page`, and `ll.show(df)`'s page of one grid:
    *  docs/DATACUBE_ONE_API_PLAN_2026_10_21.md P12), followed and reported back to it. */
-  | { readonly kind: 'live' };
+  | { readonly kind: 'live' }
+  /** An example page by its id (the address's `#example=<id>`), opened as Open…'s Examples open it: the host's own
+   *  (`OpenDataCube.examples`: the market's trading desk) or the app's -- its saved queries over a data space on the
+   *  context `with` names where it names one (Open With ▸), as a saved page's are. */
+  | { readonly kind: 'example'; readonly id: string; readonly with?: { readonly dataSpace: string; readonly context: string } }
+  /** A saved page by its id (the address's `#open=<id>`: Open With ▸, open-with-menu.ts), its saved queries over a data
+   *  space on the context `with` names where it names one -- a parameter of this opening, never an edit of the page. */
+  | { readonly kind: 'open'; readonly id: string; readonly with?: { readonly dataSpace: string; readonly context: string } };
 
 
 /** The app open on its host: what takes it down (a notebook's cell re-run, its view closed). */
@@ -117,12 +127,16 @@ export interface OpenDataCube {
   readonly taken: readonly string[];
   /** Told how to show a start that failed, once the page can say it (its empty card). */
   readonly settled: { show: (reason: string) => void };
+  /** The host's own example pages, listed first under Open…'s Examples (the market's trading desk, over its server). */
+  readonly examples?: readonly ExamplePage[];
 }
 
 /** DataCube's app, opened in `o.host` over the host's services. */
 export async function openDataCube(o: OpenDataCube): Promise<DataCubeApp> {
   const { services, status, start, settled } = o;
   const host = o.host;
+  /** Open…'s Examples: the host's own first, then the app's. */
+  const examples: readonly ExamplePage[] = [...(o.examples ?? []), ...EXAMPLE_PAGES];
   const { label } = services.engine;
   /** The page's own planner and database, where it has them (the tab); on a Python host every grid's rows are Python's. */
   const local = services.engine.local;
@@ -259,6 +273,10 @@ export async function openDataCube(o: OpenDataCube): Promise<DataCubeApp> {
   const harnessSignal = { changes: 0, printing: 0 };
   /** Each grid the app made, by its tile's id: what following a frame re-runs (`page.cubes` says which are on it). */
   const madeCubes = new Map<string, CubeApp>();
+  /** Each live grid's tick held while no sheet shown showed it, by its tile's id: run when another sheet is shown. */
+  const waitingTicks = new Map<string, () => void>();
+  /** Each live grid not read yet, its sheet never shown, by its tile's id: read when a sheet showing it is. */
+  const waitingOpens = new Map<string, () => void>();
   /** The page's channel to the page's keeper, on a page another editor serves (live-channel.ts): its writes carry the
    *  edits made here, each grid's and the page's. */
   let channel: LiveChannel | undefined;
@@ -281,8 +299,16 @@ export async function openDataCube(o: OpenDataCube): Promise<DataCubeApp> {
       /** What each entry of its last right-click's Join ▸ asks (joinMenuOf), until one is picked. */
       let joinAsks = new Map<string, JoinAsk>();
       const kept = services.browser.readSettings();
+      // rows that change under it: this grid's own (a copy's too) -- its runner, and what follows what it reads
+      const ticking = place.ticking?.();
+      // AND READ WHEN IT IS SHOWN: such a grid on a sheet not shown reads its first view once a sheet showing it is (lazy
+      // about work, docs/TENETS.md: the trading desk's other nine tabs no longer read theirs while the first draws)
+      let opens: (() => void) | undefined;
+      const opensWhen = ticking && spawned.id !== undefined ? new Promise<void>((resolve) => { opens = resolve; }) : undefined;
       // THE ONE BRANCH ON THE ROWS' SHAPE (§4.5): planned here and run here, or planned and run by the host
-      const rows: CubeAppQuerySource = place.runner
+      const rows: CubeAppQuerySource = ticking
+        ? { runner: ticking.runner }
+        : place.runner
         ? { runner: place.runner }
         : {
           engine: place.engine ?? must(local, 'a grid over the page\'s own database').engine,
@@ -304,6 +330,10 @@ export async function openDataCube(o: OpenDataCube): Promise<DataCubeApp> {
         // same grid made again by an undo, its own as they were
         ...(start?.tree ? { tree: start.tree } : place.tree && !start ? { tree: place.tree } : {}),
         ...(place.heldCopy ? { heldCopy: place.heldCopy } : {}),
+        ...(opensWhen ? { opensWhen } : {}),
+        // its saved query typed before its first view (sources.ts reopenedSavedQuery) -- not a copy's, nor the same grid
+        // made again by an undo: each starts where a grid already typed is
+        ...(place.prepares && !start ? { prepares: place.prepares } : {}),
         ...(place.label !== undefined ? { sourceLabel: place.label } : {}),
         // a flow's table Output: its rows written into the tab's own database, from the tables it reads there
         ...(tableWriter(place) ? { writeTable: tableWriter(place)! } : {}),
@@ -374,6 +404,8 @@ export async function openDataCube(o: OpenDataCube): Promise<DataCubeApp> {
           sayError(text);
         },
         onView: (view) => {
+          // rows that change under it (a live server's): what this view read is followed from now (services.ts LiveRows)
+          ticking?.rows.viewed(view.snapshot.epoch);
           // For the browser harness: how many views have landed.
           const w = window as unknown as { __dataCubeViews?: number };
           w.__dataCubeViews = (w.__dataCubeViews ?? 0) + 1;
@@ -399,8 +431,45 @@ export async function openDataCube(o: OpenDataCube): Promise<DataCubeApp> {
           windows.sql.textContent =
             view.sql || '(no SQL for this view)';
         },
+        // let go, its own live rows go with it
+        ...(ticking ? {
+          onDispose: () => {
+            ticking.rows.close();
+            if (spawned.id !== undefined) {
+              waitingTicks.delete(spawned.id);
+              waitingOpens.delete(spawned.id);
+            }
+          },
+        } : {}),
         ...spawned,
       });
+      // ITS ROWS CHANGED UNDER IT: run again as it is (a tick) -- while a sheet shown shows it, else once one does (the
+      // trading desk's ten tabs: 35 grids ticking at once put a tick on screen 100 ms after its rows, the tab in front's
+      // alone 20-50); whole once the host's connection is back
+      if (ticking) {
+        const id = spawned.id;
+        let waited = false;
+        const tick = (): Promise<unknown> | undefined => {
+          waited = id !== undefined && !page.showsGrid(id);
+          return waited ? undefined : created.tick();
+        };
+        ticking.rows.onChange({ tick, refresh: () => { void created.refresh(); } });
+        if (id !== undefined) {
+          waitingTicks.set(id, () => { if (waited) void tick(); });
+          // its first view, once a sheet showing it is shown: asked once the page has laid it out, and at each sheet shown
+          const shown = (): void => {
+            if (opens === undefined || !page.showsGrid(id)) return;
+            const open = opens;
+            opens = undefined;
+            waitingOpens.delete(id);
+            open();
+          };
+          waitingOpens.set(id, shown);
+          // its server's part made ahead, when its host sees fit (LiveGrid.warm), unless it reopens a grid's own state
+          if (!start) ticking.warm?.(created.snapshot);
+          queueMicrotask(shown);
+        }
+      }
       if (spawned.id !== undefined) {
         madeCubes.set(spawned.id, created);
         madeGrid?.(spawned.id, place);
@@ -418,6 +487,7 @@ export async function openDataCube(o: OpenDataCube): Promise<DataCubeApp> {
     if (item.id === 'host.saveAs') saveCube?.(true);
     if (item.id === 'host.share') void copyShareLink?.();
     if (item.id === 'host.query') windows.toggle(windows.query);
+    if (item.id?.startsWith('host.openWith.')) openWithChosen?.(Number(item.id.slice('host.openWith.'.length)));
     if (item.id === CREATE_ASSOCIATION.id) createAssociation?.();
     if (item.id === CREATE_DATA_SPACE.id) createDataSpace?.();
     // A NAVIGATION, not a switch: the same page loads again with the chosen ?planner= (a cube
@@ -486,6 +556,11 @@ export async function openDataCube(o: OpenDataCube): Promise<DataCubeApp> {
   /** A timeseries series of several grids, opened together over one model of their tables (set with the page's
    *  sources, below). */
   let togetherOf: ((cubes: readonly string[]) => Promise<TsTogether>) | undefined;
+  /** OPEN WITH ▸ (docs/ONE_CONNECTION_DESK_2026_10_28.md D2): its entries, once the page's sources are made, and the
+   *  saved page opened in a tab of its own on the context the entry `host.openWith.<n>` names. */
+  let openWithItems: (() => MenuItem[]) | undefined;
+  let openWithChosen: ((n: number) => void) | undefined;
+  let openWithCode: typeof import('./open-with-menu.ts') | undefined;
   /** The page's model now (where its classes are), once the page can make them. */
   let pageModelNow: (() => PageModelRef | undefined) | undefined;
   /** The page as this tab keeps it -- a newer writer's fields and its model with the board's -- once its sources are set
@@ -529,6 +604,11 @@ export async function openDataCube(o: OpenDataCube): Promise<DataCubeApp> {
    */
   const page = new PageApp({
     host,
+    // another sheet shown: the live grids it shows that waited run now
+    onSheets: () => {
+      for (const open of waitingOpens.values()) open();
+      for (const resume of waitingTicks.values()) resume();
+    },
     // a text box's file read again from where it was picked: the handle this browser kept for the saved page, as a
     // grid's file is (file-handles.ts); a page not saved, or nothing kept, has the text box ask for it
     textFile: async (sha, click) => {
@@ -541,18 +621,24 @@ export async function openDataCube(o: OpenDataCube): Promise<DataCubeApp> {
       const id = page.record;
       if (id !== undefined) void (async () => (await services.pages)?.handles?.put(handleKey(id, sha), handle))();
     },
+    // NEVER HIDDEN (the user, 2026-10-29: "menu items should not be hidden, they should be greyed out with a hover that
+    // says why disabled"): an entry this page cannot take is there, off, saying why
     hostMenu: () => [
       // saved pages: where the host keeps them (in this browser), over the sources they were built on
-      ...(services.pages ? [
-        { id: 'host.open' as const, label: 'Open\u2026', section: 'file' as const },
-        { id: 'host.save' as const, label: 'Save', section: 'file' as const, ...whileStarting(saveCube) },
-        { id: 'host.saveAs' as const, label: 'Save As\u2026', section: 'file' as const, ...whileStarting(saveCube) },
-      ] : []),
+      { id: 'host.open' as const, label: 'Open\u2026', section: 'file' as const, ...(services.pages ? {} : NO_PAGES) },
+      // right under Open… (the user, 2026-10-29): a saved page opened again on another context of its data space, off
+      // while the page starts
+      ...(openWithItems?.() ?? [{ label: 'Open With', section: 'file' as const, ...whileStarting(undefined) }]),
+      { id: 'host.save' as const, label: 'Save', section: 'file' as const, ...(services.pages ? whileStarting(saveCube) : NO_PAGES) },
+      { id: 'host.saveAs' as const, label: 'Save As\u2026', section: 'file' as const, ...(services.pages ? whileStarting(saveCube) : NO_PAGES) },
       // the page's settings in a link: never a row of data (src/share/link.ts)
-      ...(services.browser.address ? [{ id: 'host.share' as const, label: 'Share\u2026', section: 'file' as const, ...whileStarting(copyShareLink) }] : []),
+      { id: 'host.share' as const, label: 'Share\u2026', section: 'file' as const,
+        ...(services.browser.address ? whileStarting(copyShareLink)
+          : { disabled: true as const, hint: 'Makes a link others open: this view has no address others can open' }) },
       { id: 'host.query', label: 'Generated Pure & SQL\u2026', section: 'view' as const },
-      // THE PAGE'S MODEL, under its Create ▸: its associations and its data space, once the page has a model home
-      ...(createDataSpace ? [CREATE_ASSOCIATION, CREATE_DATA_SPACE] : []),
+      // THE PAGE'S MODEL, under its Create ▸: its associations and its data space
+      { ...CREATE_ASSOCIATION, ...whileStarting(createDataSpace) },
+      { ...CREATE_DATA_SPACE, ...whileStarting(createDataSpace) },
       // The planes, as entries rather than a control: the bar is
       // for what you watch, the menu for what you do occasionally.
       // The one you are ON is disabled rather than hidden, so the
@@ -675,6 +761,12 @@ export async function openDataCube(o: OpenDataCube): Promise<DataCubeApp> {
     // THE PAGE'S SOURCES (src/app/sources.ts): each kind opened through the services, a grid's file and planners kept
     const sources = pageSources({
       services, page, gridMaker, taken: o.taken, ask: (content) => library?.ask(content),
+      // Open With ▸'s code, fetched with the first saved query read over a data space
+      readDataSpace: () => {
+        void lazily(() => import('./open-with-menu.ts')).then((m) => { openWithCode = m; }, () => { /* offered at the next read */ });
+      },
+      // a saved page opened with a context (`#open=…&context=…`): its saved queries over the data space read on it
+      ...((start.kind === 'open' || start.kind === 'example') && start.with ? { openedWith: start.with } : {}),
     });
     tablesTaken = (table) => sources.isTaken(table);
     tableWritten = (table) => sources.wrote(table);
@@ -744,6 +836,9 @@ export async function openDataCube(o: OpenDataCube): Promise<DataCubeApp> {
       baseline?: string;
       /** What opening left out of the saved page (a file changed, a source not opened): saving over it loses them. */
       lost?: readonly string[];
+      /** The example it was opened as (Open…'s Examples, the address's `#example=<id>`): a page the site ships, opened
+       *  again as shipped by Open With ▸, as a stored page is opened as saved. */
+      example?: string;
     } = {};
     renamePage = (name) => {
       page.rename(name);
@@ -759,6 +854,43 @@ export async function openDataCube(o: OpenDataCube): Promise<DataCubeApp> {
       ...(current.cubeUnknown ? { cubes: current.cubeUnknown } : {}),
     }, empty);
     pageKept = (name) => pageNow(name);
+    /**
+     * OPEN WITH ▸ (docs/ONE_CONNECTION_DESK_2026_10_28.md D2, as the user revised it 2026-10-28; open-with-menu.ts, a
+     * chunk fetched with the first saved query read over a data space): a saved page -- only a saved one -- opened again
+     * as saved, in a tab of its own, its saved queries over the data space on the context chosen: planned on its runtime
+     * and run where its connections say. This tab is left as it is; a context a page cannot reach (a server whose key
+     * this page's vault lacks) is said by that tab's grids. Not offered where the page is not a tab of its own.
+     */
+    let openWithChoices: readonly OpenWithChoice[] = [];
+    /** Where Open With ▸ opens a tab: this page's address and the browser's tabs -- none where the page is no tab of its
+     *  own (a notebook's view: the ledger's L12, by nature). */
+    const opener = (): { readonly address: string; readonly openTab: (url: string) => void } | undefined => {
+      const { address, openTab } = services.browser;
+      return address && openTab ? { address: address(), openTab } : undefined;
+    };
+    /** The saved page Open With ▸ opens: the store's record the page is, else the example it was opened as. */
+    const openedAs = (): OpenWithPage | undefined => (page.record !== undefined ? { fragment: 'open', id: page.record }
+      : current.example !== undefined ? { fragment: 'example', id: current.example } : undefined);
+    // never hidden (the user, 2026-10-29: "menu items should not be hidden, they should be greyed out with a hover
+    // that says why disabled"): off, the entry says why
+    const openWithOff = (hint: string): MenuItem[] => [{ label: 'Open With', section: 'file', disabled: true, hint }];
+    openWithItems = () => {
+      if (opener() === undefined) return openWithOff('Opens a page in a tab of its own: this view is not one');
+      if (openedAs() === undefined) return openWithOff('Opens a saved page on another context: save this page first');
+      if (openWithCode === undefined || sources.dataSpaces().size === 0) {
+        return openWithOff('Opens a saved page on another context of its data space: no grid here reads one');
+      }
+      const { items, choices } = openWithCode.openWithEntries(sources.dataSpaces());
+      openWithChoices = choices;
+      return items;
+    };
+    openWithChosen = (n) => {
+      const choice = openWithChoices[n];
+      const target = openedAs();
+      const tab = opener();
+      if (openWithCode === undefined || choice === undefined || target === undefined || tab === undefined) return;
+      tab.openTab(openWithCode.openWithAddress(tab.address, target, choice));
+    };
     // For the browser harness ONLY (test/python-engine/python-engine.mjs, two tabs on one page): the page's hash as its
     // keeper computes it (page-hash.ts, W17), to compare with Python's. Not product code.
     Object.defineProperty(window, '__dataPageHash', {
@@ -963,7 +1095,7 @@ export async function openDataCube(o: OpenDataCube): Promise<DataCubeApp> {
      * Opened.taken), by their ids. `held`: every id the page has held where its other editor keeps it (B12).
      */
     async function openSaved(saved: SavedDocument, id: string | undefined, replacing = false,
-      held: readonly string[] = [], unread: string[] = []): Promise<readonly string[]> {
+      held: readonly string[] = [], unread: string[] = [], example?: string): Promise<readonly string[]> {
       // a page, or a cube saved alone before pages: the page it opens as (page-document.ts savedPage, Python's Page.open's)
       const given = savedPage(saved);
       // a saved page opens live, each grid that was snapped said: a copy lasts only as long as the session that made it
@@ -1038,6 +1170,7 @@ export async function openDataCube(o: OpenDataCube): Promise<DataCubeApp> {
       page.restore(record !== undefined ? { ...unsaved, record } : unsaved, makers, held);
       current = {
         savedName: doc.name,
+        ...(example !== undefined ? { example } : {}),
         ...(doc.unknown ? { pageUnknown: doc.unknown } : {}),
         cubeUnknown: new Map(doc.cubes.filter((c) => c.cube.unknown).map((c) => [gridOfCube(doc, c.id), c.cube.unknown!])),
       };
@@ -1214,10 +1347,7 @@ export async function openDataCube(o: OpenDataCube): Promise<DataCubeApp> {
       heading.className = 'dc-open-examples-title';
       heading.textContent = 'Examples';
       box.append(heading);
-      // an example over a project's saved queries only where this page compiles against that project
-      const offered = EXAMPLE_PAGES.filter((e) => e.project === undefined || (services.queries?.projects ?? [])
-        .some((p) => p.groupId === e.project!.groupId && p.artifactId === e.project!.artifactId && p.versionId === e.project!.versionId));
-      for (const example of offered) {
+      for (const example of examples) {
         const item = document.createElement('button');
         item.type = 'button';
         item.className = 'dc-open-example';
@@ -1233,7 +1363,7 @@ export async function openDataCube(o: OpenDataCube): Promise<DataCubeApp> {
           item.disabled = true;
           void (async () => {
             try {
-              await openSaved(readSaved(pageToJson(await example.build())), undefined);
+              await openSaved(readSaved(pageToJson(await example.build())), undefined, false, [], [], example.id);
             } catch (e) {
               library?.say(`Could not open the example: ${e instanceof Error ? e.message : String(e)}`, 'warn');
             } finally {
@@ -1886,6 +2016,26 @@ export async function openDataCube(o: OpenDataCube): Promise<DataCubeApp> {
     if (start.kind === 'live') {
       const why = await openLive().catch((e: unknown) => (e instanceof Error ? e.message : String(e)));
       if (why !== undefined) failedStart(new Error(why));
+    }
+    // A SAVED PAGE THE ADDRESS NAMES (`#open=<id>`: Open With ▸), opened as Open… opens it -- its saved queries over a
+    // data space on the context the address names (the page's sources read them so: `openedWith`, above)
+    if (start.kind === 'open') {
+      try {
+        if (!pages) throw new Error('this page keeps no saved pages to open');
+        await openSaved(readSaved((await pages.store.get(start.id)).content), start.id);
+      } catch (e) {
+        failedStart(e);
+      }
+    }
+    // AN EXAMPLE THE ADDRESS NAMES (`#example=<id>`), opened as Open…'s Examples open it; one not here is said
+    if (start.kind === 'example') {
+      const example = examples.find((e) => e.id === start.id);
+      try {
+        if (example === undefined) throw new Error(`this page has no example “${start.id}”`);
+        await openSaved(readSaved(pageToJson(await example.build())), undefined, false, [], [], example.id);
+      } catch (e) {
+        failedStart(e);
+      }
     }
     // the start over: an Open… asked meanwhile opened now, once
     startOver = true;

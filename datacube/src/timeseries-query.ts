@@ -29,15 +29,12 @@ import { WINDOW_ALL_PREFIX } from './grid/columns.ts';
 import type { ResultTable } from '../../engine-client/src/result.ts';
 import { UI_LOCALE } from '../../engine-client/src/locale.ts';
 import { isDay, isTemporal, isTimeOfDay } from '../../engine-client/src/types.ts';
-import {
-  filterRead,
+import { filterRead,
   MAX_SPLIT_LINES, PERIODS_PER_YEAR, RANGE_STEP, tenorOf, TS_MARK_LIMIT, TS_POINT_LIMIT, TS_PROJECTION_AHEAD, TS_PROJECTION_WINDOW, TS_RANGES,
   type TimeseriesSpec, type TsMarks, type TsProjection,
   type TsExpr, type TsMatch, type TsRange, type TsRangeWord, type TsSeries, type TsSource, type TsTenor,
-  TS_CURVE_DATES, TS_HIST_BINS, TS_SEASON_YEARS,
-} from './timeseries-spec.ts';
+  TS_CURVE_DATES, TS_HIST_BINS, TS_SEASON_YEARS, type TsGrain } from './timeseries-spec.ts';
 import { wholeOf, isBand, isCandles, isCondition, levelOf, TsInlineError, seriesName, sourceAlias, sourcesOf, splitName, unitOf, type TsUnit } from './timeseries-expr.ts';
-import type { TimeGrain } from './chart-spec.ts';
 
 /** The columns a series' query answers with. */
 export const TS_DATE = '__ts_date';
@@ -176,7 +173,7 @@ function dateLiteral(value: string, type: string): ValueSpecification {
 }
 
 /** The compiler's function taking a date to its period's first day. */
-const GRAIN_FUNCTION: Readonly<Record<Exclude<TimeGrain, 'day'>, string>> = {
+const GRAIN_FUNCTION: Readonly<Record<Exclude<TsGrain, 'day'>, string>> = {
   week: 'firstDayOfWeek', month: 'firstDayOfMonth', quarter: 'firstDayOfQuarter', year: 'firstDayOfYear',
 };
 
@@ -233,7 +230,7 @@ function libraryOption(enumeration: LibraryEnum, value: string): ValueSpecificat
  */
 interface Shared {
   readonly ts: TimeseriesSpec;
-  readonly grain: TimeGrain | undefined;
+  readonly grain: TsGrain | undefined;
   readonly series: TsSeries;
   readonly inputs: TsInputs;
   readonly split: string | undefined;
@@ -452,7 +449,7 @@ function periodTyped(sh: Shared, type: string, alias: string): void {
  * date a row's value is of (`at`: its own day, a date-time's at a frequency) -- each period's latest, the date its value
  * is of. A date of no type the compiler gave is refused (the review's G2: guessed a StrictDate).
  */
-function periodOf(grain: TimeGrain | undefined, date: string, dateType: string | undefined): {
+function periodOf(grain: TsGrain | undefined, date: string, dateType: string | undefined): {
   readonly body: ValueSpecification; readonly type: string; readonly at: ValueSpecification;
 } {
   if (dateType === undefined) throw new CubeRefusal(`${date} is no column of its grid`);

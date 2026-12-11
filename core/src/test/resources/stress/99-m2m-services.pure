@@ -2179,7 +2179,7 @@ Service stress::MXR_DeskLoad
       ]
       tests:
       [
-        // 9 rows; 0 of the aggregate cells are ZERO -- an entity with no children. COUNT(*) over the outer join would return 1.
+        // 8 rows; 0 of the aggregate cells are ZERO -- an entity with no children. COUNT(*) over the outer join would return 1.
         expected_rows:
         {
           serializationFormat: PURE_TDSOBJECT;
@@ -2192,7 +2192,7 @@ Service stress::MXR_DeskLoad
                   ExternalFormat
                   #{
                     contentType: 'application/json';
-                    data: '[{"bookId":"BK-CASH-US","load":"BUSY"},{"bookId":"BK-CASH-EU","load":"BUSY"},{"bookId":"BK-VOL-01","load":"LIGHT"},{"bookId":"BK-LEGACY","load":"LIGHT"},{"bookId":"BK-EQ","load":"IDLE"},{"bookId":"BK-FX","load":"IDLE"},{"bookId":"BK-RATES","load":"IDLE"},{"bookId":"BK-CREDIT","load":"IDLE"},{"bookId":"BK-CREDIT-SP1","load":"IDLE"}]';
+                    data: '[{"bookId":"BK-CASH-US","load":"BUSY"},{"bookId":"BK-CASH-EU","load":"BUSY"},{"bookId":"BK-VOL-01","load":"LIGHT"},{"bookId":"BK-LEGACY","load":"LIGHT"},{"bookId":"BK-EQ","load":"IDLE"},{"bookId":"BK-FX","load":"IDLE"},{"bookId":"BK-RATES","load":"IDLE"},{"bookId":"BK-CREDIT","load":"IDLE"}]';
                   }#;
               }#
           ]
@@ -2233,7 +2233,7 @@ Service stress::MXR_DeskLoadIdle
       ]
       tests:
       [
-        // 5 rows; 0 of the aggregate cells are ZERO -- an entity with no children. COUNT(*) over the outer join would return 1.
+        // 4 rows; 0 of the aggregate cells are ZERO -- an entity with no children. COUNT(*) over the outer join would return 1.
         expected_rows:
         {
           serializationFormat: PURE_TDSOBJECT;
@@ -2246,7 +2246,7 @@ Service stress::MXR_DeskLoadIdle
                   ExternalFormat
                   #{
                     contentType: 'application/json';
-                    data: '[{"bookId":"BK-EQ"},{"bookId":"BK-FX"},{"bookId":"BK-RATES"},{"bookId":"BK-CREDIT"},{"bookId":"BK-CREDIT-SP1"}]';
+                    data: '[{"bookId":"BK-EQ"},{"bookId":"BK-FX"},{"bookId":"BK-RATES"},{"bookId":"BK-CREDIT"}]';
                   }#;
               }#
           ]
@@ -4325,7 +4325,7 @@ Service stress::MXR_DealActivity
       ]
       tests:
       [
-        // 20 rows; 18 of the aggregate cells are ZERO -- an entity with no children. COUNT(*) over the outer join would return 1.
+        // 20 rows; 17 of the aggregate cells are ZERO -- an entity with no children. COUNT(*) over the outer join would return 1.
         expected_rows:
         {
           serializationFormat: PURE_TDSOBJECT;
@@ -4338,7 +4338,7 @@ Service stress::MXR_DealActivity
                   ExternalFormat
                   #{
                     contentType: 'application/json';
-                    data: '[{"dealId":"TRD-0001","hasSlices":false},{"dealId":"TRD-0002","hasSlices":true},{"dealId":"TRD-0003","hasSlices":true},{"dealId":"TRD-0004","hasSlices":false},{"dealId":"TRD-0005","hasSlices":false},{"dealId":"TRD-0006","hasSlices":false},{"dealId":"TRD-0007","hasSlices":false},{"dealId":"TRD-0008","hasSlices":false},{"dealId":"TRD-0009","hasSlices":false},{"dealId":"TRD-0010","hasSlices":false},{"dealId":"TRD-0011","hasSlices":false},{"dealId":"TRD-0012","hasSlices":false},{"dealId":"TRD-0013","hasSlices":false},{"dealId":"TRD-0014","hasSlices":false},{"dealId":"TRD-0015","hasSlices":false},{"dealId":"TRD-0016","hasSlices":false},{"dealId":"TRD-0017","hasSlices":false},{"dealId":"TRD-0018","hasSlices":false},{"dealId":"TRD-0019","hasSlices":false},{"dealId":"TRD-0020","hasSlices":false}]';
+                    data: '[{"dealId":"TRD-0001","hasSlices":true},{"dealId":"TRD-0002","hasSlices":true},{"dealId":"TRD-0003","hasSlices":true},{"dealId":"TRD-0004","hasSlices":false},{"dealId":"TRD-0005","hasSlices":false},{"dealId":"TRD-0006","hasSlices":false},{"dealId":"TRD-0007","hasSlices":false},{"dealId":"TRD-0008","hasSlices":false},{"dealId":"TRD-0009","hasSlices":false},{"dealId":"TRD-0010","hasSlices":false},{"dealId":"TRD-0011","hasSlices":false},{"dealId":"TRD-0012","hasSlices":false},{"dealId":"TRD-0013","hasSlices":false},{"dealId":"TRD-0014","hasSlices":false},{"dealId":"TRD-0015","hasSlices":false},{"dealId":"TRD-0016","hasSlices":false},{"dealId":"TRD-0017","hasSlices":false},{"dealId":"TRD-0018","hasSlices":false},{"dealId":"TRD-0019","hasSlices":false},{"dealId":"TRD-0020","hasSlices":false}]';
                   }#;
               }#
           ]
@@ -4395,7 +4395,7 @@ Service stress::MX_DealActivity
                   ExternalFormat
                   #{
                     contentType: 'application/json';
-                    data: '[{"dealId":"TRD-0001","hasSlices":false},{"dealId":"TRD-0002","hasSlices":true},{"dealId":"TRD-0003","hasSlices":true},{"dealId":"TRD-0004","hasSlices":false},{"dealId":"TRD-0005","hasSlices":false},{"dealId":"TRD-0006","hasSlices":false},{"dealId":"TRD-0007","hasSlices":false},{"dealId":"TRD-0008","hasSlices":false},{"dealId":"TRD-0009","hasSlices":false},{"dealId":"TRD-0010","hasSlices":false},{"dealId":"TRD-0011","hasSlices":false},{"dealId":"TRD-0012","hasSlices":false},{"dealId":"TRD-0013","hasSlices":false},{"dealId":"TRD-0014","hasSlices":false},{"dealId":"TRD-0015","hasSlices":false},{"dealId":"TRD-0016","hasSlices":false},{"dealId":"TRD-0017","hasSlices":false},{"dealId":"TRD-0018","hasSlices":false},{"dealId":"TRD-0019","hasSlices":false},{"dealId":"TRD-0020","hasSlices":false}]';
+                    data: '[{"dealId":"TRD-0001","hasSlices":true},{"dealId":"TRD-0002","hasSlices":true},{"dealId":"TRD-0003","hasSlices":true},{"dealId":"TRD-0004","hasSlices":false},{"dealId":"TRD-0005","hasSlices":false},{"dealId":"TRD-0006","hasSlices":false},{"dealId":"TRD-0007","hasSlices":false},{"dealId":"TRD-0008","hasSlices":false},{"dealId":"TRD-0009","hasSlices":false},{"dealId":"TRD-0010","hasSlices":false},{"dealId":"TRD-0011","hasSlices":false},{"dealId":"TRD-0012","hasSlices":false},{"dealId":"TRD-0013","hasSlices":false},{"dealId":"TRD-0014","hasSlices":false},{"dealId":"TRD-0015","hasSlices":false},{"dealId":"TRD-0016","hasSlices":false},{"dealId":"TRD-0017","hasSlices":false},{"dealId":"TRD-0018","hasSlices":false},{"dealId":"TRD-0019","hasSlices":false},{"dealId":"TRD-0020","hasSlices":false}]';
                   }#;
               }#
           ]
@@ -4458,7 +4458,7 @@ Service stress::MX_DealActivityTree
                   ExternalFormat
                   #{
                     contentType: 'application/json';
-                    data: '{"builder":{"_type":"json"},"values":[{"dealId":"TRD-0001","hasSlices":false},{"dealId":"TRD-0002","hasSlices":true},{"dealId":"TRD-0003","hasSlices":true},{"dealId":"TRD-0004","hasSlices":false},{"dealId":"TRD-0005","hasSlices":false},{"dealId":"TRD-0006","hasSlices":false},{"dealId":"TRD-0007","hasSlices":false},{"dealId":"TRD-0008","hasSlices":false},{"dealId":"TRD-0009","hasSlices":false},{"dealId":"TRD-0010","hasSlices":false},{"dealId":"TRD-0011","hasSlices":false},{"dealId":"TRD-0012","hasSlices":false},{"dealId":"TRD-0013","hasSlices":false},{"dealId":"TRD-0014","hasSlices":false},{"dealId":"TRD-0015","hasSlices":false},{"dealId":"TRD-0016","hasSlices":false},{"dealId":"TRD-0017","hasSlices":false},{"dealId":"TRD-0018","hasSlices":false},{"dealId":"TRD-0019","hasSlices":false},{"dealId":"TRD-0020","hasSlices":false}]}';
+                    data: '{"builder":{"_type":"json"},"values":[{"dealId":"TRD-0001","hasSlices":true},{"dealId":"TRD-0002","hasSlices":true},{"dealId":"TRD-0003","hasSlices":true},{"dealId":"TRD-0004","hasSlices":false},{"dealId":"TRD-0005","hasSlices":false},{"dealId":"TRD-0006","hasSlices":false},{"dealId":"TRD-0007","hasSlices":false},{"dealId":"TRD-0008","hasSlices":false},{"dealId":"TRD-0009","hasSlices":false},{"dealId":"TRD-0010","hasSlices":false},{"dealId":"TRD-0011","hasSlices":false},{"dealId":"TRD-0012","hasSlices":false},{"dealId":"TRD-0013","hasSlices":false},{"dealId":"TRD-0014","hasSlices":false},{"dealId":"TRD-0015","hasSlices":false},{"dealId":"TRD-0016","hasSlices":false},{"dealId":"TRD-0017","hasSlices":false},{"dealId":"TRD-0018","hasSlices":false},{"dealId":"TRD-0019","hasSlices":false},{"dealId":"TRD-0020","hasSlices":false}]}';
                   }#;
               }#
           ]

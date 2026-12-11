@@ -1,6 +1,7 @@
 # parser-equivalence's measured ratchet values (PeRatchets) -- regenerate: bazel run //parser-equivalence:update_ratchets
 # own_corpus.matched split by test file (2026-12-09, the contribution-friction fixes; the user, of a loose floor in its place: "I really don't like the loosening of the guard"): own_corpus.matched:<file> and own_corpus.rejected:<file>, each exact, one line a file with a blank line between, so two changes to different test files rarely meet; a bad move needs a dated line here naming the file
 # own_corpus.rejected:src/test/java/com/legend/platform/ComparisonProvenanceTest.java 0 -> 1 (2026-12-10, heavy failures A1's follow-up): its model of functions generic over relations, lite's own grammar (legend-engine refuses a function's type parameters; S112), declared an extension host (OwnDialectCensusTest); the file's other 7 elements still match
+# the Deephaven branch's test files' rejections, new against main (2026-12-10, main 8348b1f9 merged into claude/deephaven-3-browser, found by PR #204's shrink-only check: the branch kept only the total, split by file since main's 2026-12-09 change), each lite's own declared grammar that legend-engine refuses, kept on the user's word (docs/OWN_CORPUS_DECISIONS.md §15 LITE-DESIGN-deephaven-backend, §16 LITE-DESIGN-lakehouse): DeephavenConnectionTest.java 0 -> 1 and StressOnDeephaven.java 0 -> 1 (type: Deephaven, PreSharedKey; §15); KafkaConnectionTest.java 0 -> 1 (lite's own Kafka connection; §16); DataProductTest.java 0 -> 1 (###DataProduct, register data-product-shape; §16); LakehouseIngestTest.java 0 -> 2, src/test/java/com/legend/planner/DeploymentPlannerTest.java 0 -> 4, DuckDbIngestPlansTest.java 0 -> 1 and IngestTopicsTest.java 0 -> 1 (###Lakehouse ingests, a Deployment, lite's own Kafka, Files and Simulated connections; §16, OwnDialectCensusTest's extension hosts); src/test/java/com/legend/server/PureV1ApiTest.java 0 -> 2 (a Deephaven connection, §15, and a Kafka connection, §16)
 mutation.deck	950
 
 own_corpus.matched:src/test/java/com/legend/AssertVerdictSpliceTest.java	17
@@ -126,6 +127,8 @@ own_corpus.matched:src/test/java/com/legend/compiler/spec/TdsRowReceiverTest.jav
 own_corpus.matched:src/test/java/com/legend/compiler/spec/TypeCheckerTest.java	11
 
 own_corpus.matched:src/test/java/com/legend/compiler/spec/VarianceD4Test.java	3
+
+own_corpus.matched:src/test/java/com/legend/deephaven/DeephavenWireTest.java	6
 
 own_corpus.matched:src/test/java/com/legend/door/ModelFromTextTest.java	3
 
@@ -375,6 +378,8 @@ own_corpus.matched:src/test/java/com/legend/planner/DataSourcesDeliveryTest.java
 
 own_corpus.matched:src/test/java/com/legend/planner/DateTimeFractionTest.java	4
 
+own_corpus.matched:src/test/java/com/legend/planner/DeploymentPlannerTest.java	2
+
 own_corpus.matched:src/test/java/com/legend/planner/DuckDbHostFileLoadTest.java	1
 
 own_corpus.matched:src/test/java/com/legend/planner/DuckDbSnapCopyTest.java	7
@@ -500,6 +505,12 @@ own_corpus.matched:src/test/java/com/legend/server/ServerSessionsTest.java	12
 own_corpus.matched:src/test/java/com/legend/server/TestDataRoutesTest.java	19
 
 own_corpus.matched:src/test/java/com/legend/sql/dialect/CatalogModelTest.java	2
+
+own_corpus.matched:src/test/java/com/legend/sql/dialect/DeephavenDialectTest.java	13
+
+own_corpus.matched:src/test/java/com/legend/sql/dialect/DuckDbSharedSubtreesTest.java	3
+
+own_corpus.matched:src/test/java/com/legend/sql/dialect/EmaTest.java	6
 
 own_corpus.matched:src/test/java/com/legend/sql/dialect/EngineSeedRowTest.java	2
 
@@ -719,6 +730,8 @@ own_corpus.rejected:src/test/java/com/legend/integration/StagedRowsTest.java	1
 
 own_corpus.rejected:src/test/java/com/legend/integration/StoreWritesExecutionTest.java	1
 
+own_corpus.rejected:src/test/java/com/legend/integration/StressOnDeephaven.java	1
+
 own_corpus.rejected:src/test/java/com/legend/integration/StressTest.java	4
 
 own_corpus.rejected:src/test/java/com/legend/integration/StressTest100K.java	1
@@ -765,9 +778,17 @@ own_corpus.rejected:src/test/java/com/legend/normalizer/ModelNormalizerTest.java
 
 own_corpus.rejected:src/test/java/com/legend/parser/CleanSheetProtocolShapeTest.java	6
 
+own_corpus.rejected:src/test/java/com/legend/parser/DataProductTest.java	1
+
+own_corpus.rejected:src/test/java/com/legend/parser/DeephavenConnectionTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/parser/DocumentationTest.java	3
 
 own_corpus.rejected:src/test/java/com/legend/parser/ElementParserTest.java	61
+
+own_corpus.rejected:src/test/java/com/legend/parser/KafkaConnectionTest.java	1
+
+own_corpus.rejected:src/test/java/com/legend/parser/LakehouseIngestTest.java	2
 
 own_corpus.rejected:src/test/java/com/legend/parser/SectionGrammarRegistryTest.java	2
 
@@ -776,6 +797,12 @@ own_corpus.rejected:src/test/java/com/legend/parser/SpecParserTest.java	1
 own_corpus.rejected:src/test/java/com/legend/planner/DataSourcesDeliveryTest.java	1
 
 own_corpus.rejected:src/test/java/com/legend/planner/DateTimeFractionTest.java	1
+
+own_corpus.rejected:src/test/java/com/legend/planner/DeploymentPlannerTest.java	4
+
+own_corpus.rejected:src/test/java/com/legend/planner/DuckDbIngestPlansTest.java	1
+
+own_corpus.rejected:src/test/java/com/legend/planner/IngestTopicsTest.java	1
 
 own_corpus.rejected:src/test/java/com/legend/planner/IsNumericProbeTest.java	1
 
@@ -836,6 +863,8 @@ own_corpus.rejected:src/test/java/com/legend/server/ModelWriterUpstreamTest.java
 own_corpus.rejected:src/test/java/com/legend/server/PostgresArmTest.java	3
 
 own_corpus.rejected:src/test/java/com/legend/server/PureLspServerTest.java	2
+
+own_corpus.rejected:src/test/java/com/legend/server/PureV1ApiTest.java	2
 
 own_corpus.rejected:src/test/java/com/legend/server/ServerSourceFenceTest.java	1
 

@@ -12,9 +12,8 @@ import { filterNode, sourceWithDerived } from './query.ts';
 import { columnType, CubeRefusal } from './snapshot.ts';
 import { isBand, isCandles, sourceAlias, sourcesOf, wholeOf } from './timeseries-expr.ts';
 import type { TsInputs } from './timeseries-query.ts';
-import { filterRead, paramValue, TS_SIGNATURES, writtenParams, type TimeseriesSpec, type TsAggregate, type TsExpr, type TsMatch, type TsSeries } from './timeseries-spec.ts';
+import { filterRead, paramValue, TS_SIGNATURES, writtenParams, type TimeseriesSpec, type TsAggregate, type TsExpr, type TsMatch, type TsSeries, type TsGrain } from './timeseries-spec.ts';
 import { statementItem, type TsStatementParts } from './timeseries-text.ts';
-import type { TimeGrain } from './chart-spec.ts';
 
 /** The answer's column of a series' value; a struct's fields are `ts_value_<field>` (R10). */
 export const TS_ITEM = 'ts_value';
@@ -35,7 +34,7 @@ export function readsBase(e: TsExpr): boolean {
 /** The functions the builder writes itself (TsToPure's along): their window, lag and type by place. */
 const OWN: ReadonlySet<string> = new Set(['mean', 'sum', 'min', 'max', 'std', 'var', 'returns', 'diff', 'lag']);
 
-const SAMPLE: Readonly<Record<TimeGrain, string>> = { day: '1d', week: '1w', month: '1mo', quarter: '1q', year: '1y' };
+const SAMPLE: Readonly<Record<TsGrain, string>> = { day: '1d', week: '1w', month: '1mo', quarter: '1q', year: '1y' };
 
 const FILL: Readonly<Record<string, string | undefined>> = {
   intersect: undefined, nan: 'NULL', zero: '0', time: 'LINEAR', step: 'STEP',
@@ -49,7 +48,7 @@ const ROLE: Readonly<Record<string, TsAggregate>> = { open: 'first', high: 'max'
 const CANDLE = ['open', 'high', 'low', 'close'] as const;
 
 /** A decomposition's cycle in periods of the tile's frequency (the platform's TsFunctions' CYCLES, the tile's words). */
-const CYCLES: Readonly<Partial<Record<TimeGrain, Readonly<Partial<Record<string, number>>>>>> = {
+const CYCLES: Readonly<Partial<Record<TsGrain, Readonly<Partial<Record<string, number>>>>>> = {
   day: { week: 5, month: 21, quarter: 63, year: 252 },
   week: { month: 4, quarter: 13, year: 52 },
   month: { quarter: 3, year: 12 },
@@ -187,7 +186,7 @@ export function tsItemText(ts: TimeseriesSpec, series: TsSeries, anchor?: string
  * (`volume.sum`, a sector's day of volume: the tile's own `.sum`, `.first`, `.max`), a day -- one value a date, as the
  * aggregate asks (ruling 8: without it a line is its column's rows, several rows on a date several points); else none.
  */
-export function seriesGrain(ts: TimeseriesSpec, expr: TsExpr): TimeGrain | undefined {
+export function seriesGrain(ts: TimeseriesSpec, expr: TsExpr): TsGrain | undefined {
   if (ts.grain !== undefined) return ts.grain;
   const takes = (e: TsExpr): boolean => e.kind === 'column' ? e.fn !== undefined
     : e.kind === 'call' ? e.args.some(takes) : e.kind === 'binary' ? takes(e.left) || takes(e.right) : false;
@@ -216,7 +215,7 @@ function named(e: Extract<TsExpr, { kind: 'call' }>, anchor: string | undefined)
 }
 
 /** The writing of `expr`'s parts: its columns (each by its period's aggregate under `grain`), its functions, its FROM. */
-function writer(ts: TimeseriesSpec, expr: TsExpr, split: string | undefined, grain: TimeGrain | undefined, anchor: string | undefined): Written {
+function writer(ts: TimeseriesSpec, expr: TsExpr, split: string | undefined, grain: TsGrain | undefined, anchor: string | undefined): Written {
   const read = sourcesOf(ts, expr);
   // each source's BY: the split's column where the series splits on it (its first source), else none -- a match on
   // its instrument written as a condition, so a line of no subscript is its column's rows, as the tile's

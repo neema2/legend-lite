@@ -18,17 +18,18 @@ import { MARKETS_PROJECT, SAVED_GRIDS, savedQueryTree } from '../src/examples/ma
 import type { LitePlanner } from '../src/lite-planner.ts';
 import type { CubeSnapshot } from '../src/snapshot.ts';
 import { seriesQuery, TS_DATE, TS_SPLIT, TS_VALUE, type TsInputs } from '../src/timeseries-query.ts';
-import type { TimeGrain } from '../src/chart-spec.ts';
+import type { TsGrain } from '../src/timeseries-spec.ts';
 import type { TimeseriesSpec, TsSource } from '../src/timeseries-spec.ts';
 import { plannerFor, readText } from './catalog-builder.ts';
 import { readSeriesTexts } from '../src/timeseries-text.ts';
 
-const CONFIGURED = (JSON.parse(readFileSync(runfileFromEnv('DEMO_CONFIG'), 'utf8')) as {
-  projects: { groupId: string; artifactId: string; versionId: string; models: string[] }[];
-}).projects.find((p) => p.groupId === MARKETS_PROJECT.groupId && p.artifactId === MARKETS_PROJECT.artifactId);
+/** The markets project as the site releases it (demo/releases/index.json, D5): its files, each as the site serves it. */
+const RELEASED = (JSON.parse(readFileSync(runfileFromEnv('RELEASES_INDEX'), 'utf8')) as {
+  versions: { groupId: string; artifactId: string; versionId: string; files: string[] }[];
+}).versions.find((p) => p.groupId === MARKETS_PROJECT.groupId && p.artifactId === MARKETS_PROJECT.artifactId);
 const SERVED = runfileFromEnv('MARKETS_PROJECT');
-const PROJECT = (CONFIGURED?.models ?? [])
-  .map((url) => readFileSync(join(SERVED, url.slice('./projects/markets/'.length)), 'utf8')).join('\n');
+const PROJECT = (RELEASED?.files ?? [])
+  .map((file) => readFileSync(join(SERVED, file.slice('markets/'.length)), 'utf8')).join('\n');
 
 const QUOTES: TsSource = { alias: 'px', cube: 'quotes', date: 'quoteTime', key: 'ticker' };
 const TRADES: TsSource = { alias: 'tr', cube: 'trades', date: 'tradeDate', key: 'ticker' };
@@ -38,7 +39,7 @@ interface Example {
   readonly title: string;
   readonly ts: string;
   readonly sources: readonly TsSource[];
-  readonly grain?: TimeGrain;
+  readonly grain?: TsGrain;
   readonly series: readonly { readonly name: string; readonly expr: string; readonly split?: string }[];
 }
 

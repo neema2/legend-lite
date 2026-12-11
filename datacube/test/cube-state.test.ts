@@ -13,7 +13,7 @@ import { CubeStateOwner, queryKey, stateKey, type CubeState, type OwnerEvent } f
 import { StateOwner, UndoStack, type StateRules } from '../src/state-owner.ts';
 import type { CubeSnapshot } from '../src/snapshot.ts';
 import { TreeState } from '../src/tree.ts';
-import { accessor, ExactNumber } from '../../pure-protocol/src/index.ts';
+import { accessor, ExactNumber, fn, lambda, lit, variable } from '../../pure-protocol/src/index.ts';
 
 const SNAPSHOT: CubeSnapshot = {
   source: { query: accessor('t::DB', 'T') },
@@ -460,6 +460,15 @@ describe('the history, as the controller\'s pinned it', () => {
     assert.notEqual(stateKey(INITIAL), stateKey({ ...INITIAL, tree: TreeState.fromPaths([['EMEA']]) }));
   });
 
+  it("keys a calculated column's decimal literal by its digits (an ExactNumber JSON.stringify refuses)", () => {
+    const thousands = (text: string): CubeState => ({ ...INITIAL, snapshot: { ...SNAPSHOT, derived: [{
+      name: 'k', kind: 'measure', lambda: lambda(['x'], fn('divide', variable('x'), lit.float(text))),
+    }] } });
+    assert.equal(stateKey(thousands('1000.0')), stateKey(thousands('1000.0')));
+    assert.notEqual(stateKey(thousands('1000.0')), stateKey(thousands('1000.5')));
+    assert.notEqual(queryKey(thousands('1000.0')), queryKey(thousands('1000.5')));
+  });
+
   // 2026-10-25 (docs/DATACUBE_FLOW_MODE_2026_10_24.md M1): a grid over another grid's rows read its input's filter in its
   // source's relation, its literal an exact number, and its first edit threw (JSON.stringify refuses one)
   it('keys a state whose source carries an exact number, as the protocol writes it', () => {
@@ -659,3 +668,58 @@ describe('the owner over any state: deferral and re-placing (StateRules)', () =>
   });
 });
 
+
+describe('a tick: the view run again, as it is', () => {
+  it('runs the committed state, tells `ticked` with its view, and is no step, nothing busy, nothing pending', async () => {
+    const { o, e, events } = owner();
+    await landed(o, e);
+    const out = o.rerun();
+    assert.equal(o.busy, false, 'nothing in flight to show');
+    assert.equal(e.runs.length, 2);
+    assert.deepEqual(e.runs[1]?.state, o.committed, 'the committed state, as it is');
+    e.land(1);
+    const done = await out;
+    assert.equal(done.kind, 'applied');
+    assert.equal(events.at(-1), 'ticked');
+    assert.equal(o.view, (done as { view: CubeView }).view, 'its view the one on screen');
+    assert.equal(o.canUndo, false, 'no step');
+  });
+
+  it('a change made while it runs wins: the tick is superseded and its view dropped', async () => {
+    const { o, e, events } = owner();
+    await landed(o, e);
+    const ticked = o.rerun();
+    const changed = o.change(group(['region']));
+    e.land(1);
+    assert.equal((await ticked).kind, 'superseded');
+    assert.equal(events.includes('ticked'), false);
+    e.land(2);
+    assert.equal((await changed).kind, 'applied');
+    assert.deepEqual(o.committed.snapshot.rows, ['region']);
+  });
+
+  it('nothing runs while a change is in flight, or before a view is shown', async () => {
+    const { o, e } = owner();
+    assert.equal((await o.rerun()).kind, 'superseded', 'no view yet');
+    await landed(o, e);
+    const changed = o.change(group(['region']));
+    const runs = e.runs.length;
+    assert.equal((await o.rerun()).kind, 'superseded');
+    assert.equal(e.runs.length, runs, 'no query');
+    e.land(runs - 1);
+    await changed;
+  });
+
+  it('a refusal is returned, not said: the view on screen stays', async () => {
+    const { o, e, events } = owner();
+    await landed(o, e);
+    const shown = o.view;
+    const heard = events.length;
+    const out = o.rerun();
+    e.refuse(1, 'the live source failed');
+    const done = await out;
+    assert.equal(done.kind, 'refused');
+    assert.equal(o.view, shown);
+    assert.equal(events.length, heard, 'nobody told');
+  });
+});

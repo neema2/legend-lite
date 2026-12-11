@@ -21,6 +21,8 @@ import { mountRemote, shownAddress } from '../src/remote.ts';
 import { isPageFragment } from '../src/share/link.ts';
 import type { TableModels } from '../src/infer.ts';
 import { pageConfig } from './page-config.ts';
+// the tab's planner's class, which the tab loads at its start (planners.ts): the trading desk's market is planned by it
+import { LitePlanner } from '../src/lite-planner.ts';
 import { browserServices } from '../src/services/browser.ts';
 import { openDataCube } from '../src/app/datacube-app.ts';
 import type { PlaneService, PlaneWord, Sample, Services } from '../src/app/services.ts';
@@ -77,9 +79,23 @@ export type { PlaneWord };
 type Start =
   | { readonly kind: 'sample' }
   | { readonly kind: 'link' }
-  | { readonly kind: 'warehouse'; readonly key: string; readonly table?: string };
+  | { readonly kind: 'warehouse'; readonly key: string; readonly table?: string }
+  /** An example page by its id (`#example=trading-desk`): opened as Open…'s Examples open it -- on the context the
+   *  address names where it names one (`&space=<path>&context=<name>`: Open With ▸). */
+  | { readonly kind: 'example'; readonly id: string; readonly with?: { readonly dataSpace: string; readonly context: string } }
+  /** A saved page by its id, with the context its saved queries over a data space run on where one is named
+   *  (`#open=<id>&space=<path>&context=<name>`: Open With ▸, src/app/open-with-menu.ts). */
+  | { readonly kind: 'open'; readonly id: string; readonly with?: { readonly dataSpace: string; readonly context: string } };
 
 async function startOf(where: Location): Promise<Start> {
+  // a saved page (`#open=<id>`) or an example (`#example=<id>`), on the context the address names where it names one
+  if (where.hash.startsWith('#open=') || where.hash.startsWith('#example=')) {
+    const p = new URLSearchParams(where.hash.slice(1));
+    const dataSpace = p.get('space');
+    const context = p.get('context');
+    const on = dataSpace && context ? { with: { dataSpace, context } } : {};
+    return where.hash.startsWith('#open=') ? { kind: 'open', id: p.get('open') ?? '', ...on } : { kind: 'example', id: p.get('example') ?? '', ...on };
+  }
   if (where.hash.startsWith('#key=')) {
     const p = new URLSearchParams(where.hash.slice(1));
     const table = p.get('table');
@@ -188,6 +204,9 @@ export interface Engine {
    * module, loaded when first asked, beside a planner on a server (planners.ts).
    */
   readonly tables: TableModels;
+  /** legend-lite's module in this tab, the same as `tables`: what plans a query on a Deephaven server (its wire is the
+   *  module's, DH11), whichever planner the page chose. */
+  readonly module: LitePlanner;
   /**
    * legend-lite's planner in this tab for a project's own database (a saved query opened by name; C5): the statements
    * that make, fill and drop it (engine-client's project-data.ts) -- the same module as `tables`.
@@ -295,6 +314,11 @@ async function startPage(makePlanner: MakePlanner, settled: { show: (reason: str
   // the deployment's settings (config.json, the address's overrides), read once: the services hold what they say
   const configured = pageConfig();
   configured.catch(() => {});
+  // THE TRADING DESK's code (deephaven/market/desk.ts: its project, its example, the market in this tab until the Market
+  // data source), a chunk of its own fetched beside DuckDB's start -- where its grids run is DataCube's, by its runtime's
+  // connections (docs/ONE_CONNECTION_DESK_2026_10_28.md step 5)
+  const deskCode = import('./market-sim/local-host.ts');
+  deskCode.catch(() => {});
   status.textContent = 'starting DuckDB and the planner…';
 
   // the one start of a tab's DuckDB (engine-client's openDuckDbInTab): its files and extensions from ./vendor/, its
@@ -362,15 +386,23 @@ async function startPage(makePlanner: MakePlanner, settled: { show: (reason: str
   const chosen = await engineReady;
   const { planner, source, label } = chosen;
   status.textContent = label;
+  const config = await configured;
   // THE TAB'S SERVICES (src/services/browser.ts): everything below reads its planner, its database, its stores and its
-  // browser through them
-  const services: Services = await browserServices({
+  // browser through them -- the trading desk's added to them
+  const tab: Services = await browserServices({
     plane: tabPlane(),
     planner: chosen,
     duckdb: duck,
-    config: await configured,
+    config,
     location,
   });
+  // the desk where the page plans in the tab (its model's elements read as lite reads them): its files beside the page,
+  // written on the context the deployment names (config.json `contexts`), its market in this tab started only when a
+  // grid on the tab's context reads its rows
+  // (its project the site's, in the model home: a deployment with none offers no desk)
+  const desk = planner instanceof LitePlanner && tab.modelHome !== undefined
+    ? (await deskCode).openDeskHere(tab, planner, duck, config.contexts) : undefined;
+  const services: Services = desk?.services ?? tab;
 
   /** The sample cube's opening view. */
   const sampleSnapshot = async (): Promise<CubeSnapshot> => ({
@@ -421,6 +453,7 @@ async function startPage(makePlanner: MakePlanner, settled: { show: (reason: str
         : start,
     taken: ['trades'],
     settled,
+    ...(desk ? { examples: desk.examples } : {}),
   });
 }
 

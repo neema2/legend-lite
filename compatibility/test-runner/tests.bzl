@@ -57,6 +57,9 @@ COMPAT_TEST_SRCS = [
     "src/test/java/com/legend/integration/ServiceTestUnjudgedAssertionTest.java",
     # a service's test opens the database legend-engine's style declares (F09, the one-edition program's L4, 2026-12-03)
     "src/test/java/com/legend/integration/ServiceSessions.java",
+    # the stress corpus on Deephaven (docs/DEEPHAVEN_TRADER_DEMOS_2026_10_24.md, task 15): core's until main's merge into
+    # the Deephaven branch (2026-12-10), here beside the stress suites whose judge it uses
+    "src/test/java/com/legend/integration/StressOnDeephaven.java",
     "src/test/java/com/legend/integration/StressServiceSuitesH2Test.java",
     "src/test/java/com/legend/integration/StressServiceSuitesTest.java",
     "src/test/java/com/legend/integration/StressSuites.java",

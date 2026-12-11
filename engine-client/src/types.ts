@@ -43,6 +43,11 @@ export function isFractional(type: string | undefined): boolean {
   return isNumeric(type) && plainType(type as string) !== 'Integer';
 }
 
+/** A binary floating-point number: Float (not Decimal, whose digits are exact, nor the abstract Number). */
+export function isFloat(type: string | undefined): boolean {
+  return isNumeric(type) && plainType(type as string) === 'Float';
+}
+
 /** A Decimal: its digits exact, more than a double holds -- kept as its text, never made a number. */
 export function isDecimal(type: string | undefined): boolean {
   return isNumeric(type) && plainType(type as string) === 'Decimal';
@@ -68,6 +73,11 @@ export function hasTimeOfDay(type: string | undefined): boolean {
 /** A day, and nothing finer: StrictDate. (A Date may hold an instant; LatestDate is a milestone's marker.) */
 export function isDay(type: string | undefined): boolean {
   return isTemporal(type) && plainType(type as string) === 'StrictDate';
+}
+
+/** Pure's abstract Date: a day or an instant, which only a value says (what `datePart` and `adjust` answer). */
+export function isEitherDate(type: string | undefined): boolean {
+  return isTemporal(type) && plainType(type as string) === 'Date';
 }
 
 /** A time of day alone: StrictTime. */

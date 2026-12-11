@@ -290,6 +290,27 @@ legend_java_binary(
     ],
 )
 
+# THE STRESS CORPUS ON DEEPHAVEN (docs/DEEPHAVEN_TRADER_DEMOS_2026_10_24.md, task 15; core's until main's merge into
+# the Deephaven branch, 2026-12-10): every stress:: service test over
+# the corpus's store, its plan on a Deephaven runtime and its expectation (`cases OUT [DESK_MODEL]`: cases.json,
+# tables.json; with the trading desk's model, its screens too, each expecting DuckDB's answer), and the rows a Deephaven
+# server answered judged as the stress suites judge them (`judge CASES RESULTS OUT`). The browser lane
+# //datacube:deephaven_corpus_test sends the plans between the two (lite has no Java sender to Deephaven yet); its
+# cases are datacube's (//datacube:deephaven_corpus_cases), the desk's model being datacube's.
+legend_java_binary(
+    name = "stress_deephaven",
+    testonly = True,
+    jvm_flags = ["-Duser.timezone=GMT"],
+    main_class = "com.legend.integration.StressOnDeephaven",
+    tags = ["manual", "edge_test"],
+    visibility = ["//datacube:__pkg__"],
+    # it plans and judges, and runs the desk's screens on DuckDB for their expectations
+    runtime_deps = [
+        ":tests_lib",
+        "//core:drivers",
+    ],
+)
+
 # THE DATA DELIVERY MATRIX ON POSTGRES (A1, 2026-11-10; core's until step 9, 2026-11-30): the matrix's doors and data
 # kinds on the embedded Postgres 16 (DataDeliveryMatrixTest's, with JsonPayloadFormsTest's payload forms read back)
 junit_test(

@@ -141,6 +141,12 @@ LINKED_PROJECTS = list(_LAYOUT["linked_projects"])  # core/stress.bzl
 _SECTION_ORDER = {"model.pure": 0, "store.pure": 1, "mapping.pure": 2}
 
 
+def latest_filter(table: str) -> str:
+    """The latest-version filter 30-store.pure declares for a batch milestoned table: ``<Table>_Latest``, its rows'
+    open versions (``LAKE_OUT_ID = 999999999``; docs/DEPLOYMENT_DESIGN_2026_11_14.md §15.6a)."""
+    return "".join(w.capitalize() for w in table.split("_")) + "_Latest"
+
+
 def store_closure(c, root: str) -> set:
     """`root` and every database it includes, transitively."""
     seen, stack = {root}, [root]
@@ -526,6 +532,16 @@ class Corpus:
     # table nobody seeded.
     store_includes: dict = field(default_factory=dict)
 
+    # ###Lakehouse (2026-10-29, docs/DESK_DATA_ROADMAP_2026_10_29.md A2): each ingest's datasets, as read
+    # (_read_lakehouse), and the tables they read -- a source system's (a topic, a master's view), which no mapping
+    # binds and no seed fills, so it is kept here and never among `tables`. (database, table) -> Table.
+    ingests: dict = field(default_factory=dict)
+    source_tables: dict = field(default_factory=dict)
+    # the batch milestoned datasets' tables (docs/DEPLOYMENT_DESIGN_2026_11_14.md §5): each lands with upstream's
+    # three columns after its own -- not among its columns here, which are the seeded ones: the data writes them for
+    # each seeded row (one open version: emit.data_element)
+    milestoned: set = field(default_factory=set)
+
     # Mapping fqn -> the Mappings it `include`s DIRECTLY. Needed because "these two sets are
     # in different Mappings" says nothing on its own -- the corpus's ~150 domain mappings are
     # all siblings under stress::AllMapping and graph-fetch across them is fine. What is not
@@ -750,9 +766,12 @@ _CLS_FILTER = re.compile(r"^\s*~filter\s*\[[\w:]+\]\s*(\w+)\s*$")
 # One hop of a ~filter chain with its join type, wherever the type is written: before the [db] pointer of a later hop,
 # or between the pointer and `@` of the leading one.
 _TYPED_HOP = re.compile(r"(?:\(\s*(\w+)\s*\)\s*)?(?:\[[\w:]+\]\s*)?(?:\(\s*(\w+)\s*\)\s*)?@(\w+)")
+# A later hop's join kind sits before its [db] pointer, or after it: never twice with no pointer between, where either
+# place could read the same `(KIND)` -- the ambiguity CodeQL found (2026-12-10, PR #204: a failing line of 28 hops took
+# 162 s); every ~filter line of the repository's .pure files reads the same either way (33 chains, none differing).
 _CLS_FILTER_CHAIN = re.compile(
     r"^\s*~filter\s*(?:\[[\w:]+\]\s*)?(?:\(\s*\w+\s*\)\s*)?"
-    r"((?:@\w+\s*(?:>\s*(?:\(\s*\w+\s*\)\s*)?(?:\[[\w:]+\]\s*)?(?:\(\s*\w+\s*\)\s*)?)?)+)"
+    r"((?:@\w+\s*(?:>\s*(?:\(\s*\w+\s*\)\s*)?(?:\[[\w:]+\]\s*(?:\(\s*\w+\s*\)\s*)?)?)?)+)"
     r"\|\s*(?:\[[\w:]+\]\s*)?(\w+)\s*$")
 # Stereotypes carry the temporal marker: `Class <<temporal.businesstemporal>> pkg::Name`
 # The trailing `\s*$` used to be unconditional, which meant `Class X extends Y` did not
@@ -998,6 +1017,121 @@ def _parse_milestoning(body: str):
     return specs, body[:i] + body[j:]
 
 
+# ###Lakehouse (2026-10-29, docs/DESK_DATA_ROADMAP_2026_10_29.md A2): an Ingest's datasets, one a line, each made by
+# a read of another store's table or with its columns written out.
+_INGEST = re.compile(r"^\s*Ingest\s+([\w:]+)\b")
+_DATASET = re.compile(r"^\s*(\w+)\(")
+_DATASET_READ = re.compile(r'^\|#>\{([\w:]+)\.(\w+|"[^"]+")\}#$')
+_DATASET_PK = re.compile(r"\bpk=\[\s*([\w\s,]*)\]")
+_WRITE_MODE = re.compile(r"\bwriteMode=(\w+)")
+_DATASET_COLUMN = re.compile(r"^(\w+)\s*:\s*(\w+)(?:\(([^)]*)\))?(\[[^\]]*\])?$")
+# A written column's precise type as the DDL type the rest of this reader knows (the compiler's
+# IngestDefinition.columnType, the other way round).
+_PRECISE = {"Int": "INTEGER", "BigInt": "BIGINT", "SmallInt": "SMALLINT", "TinyInt": "TINYINT",
+            "Double": "DOUBLE", "Float4": "FLOAT", "Timestamp": "TIMESTAMP", "DateTime": "TIMESTAMP",
+            "StrictDate": "DATE", "Date": "DATE", "Boolean": "BIT"}
+
+
+def _split_top(s: str) -> list[str]:
+    """`s` split at its commas outside parentheses (Decimal(18, 4) is one column)."""
+    out, depth, cur = [], 0, ""
+    for ch in s:
+        depth += (ch == "(") - (ch == ")")
+        if ch == "," and depth == 0:
+            out.append(cur.strip())
+            cur = ""
+        else:
+            cur += ch
+    if cur.strip():
+        out.append(cur.strip())
+    return out
+
+
+def _read_lakehouse(text: str, c: Corpus) -> None:
+    """Each Ingest's datasets, as written: (name, the table read as (database, table) or None, the written columns or
+    None, the key). Read before the stores (load), so a store knows which of its tables a source declares."""
+    ingest = None
+    ingest_mode = None
+    for raw in text.splitlines():
+        line = _strip(raw).strip()
+        if not line or line in ("[", "]"):
+            continue
+        m = _INGEST.match(line)
+        if m:
+            ingest = m.group(1)
+            c.ingests[ingest] = []
+            wm = _WRITE_MODE.search(line)
+            ingest_mode = wm.group(1) if wm else None
+            continue
+        m = _DATASET.match(line)
+        if m is None or ingest is None or not line.endswith(";"):
+            raise ValueError(f"###Lakehouse: form not modelled by this reader -- {line!r}")
+        # the source runs to the parenthesis that closes the dataset's own
+        i, depth = m.end(), 1
+        while depth and i < len(line):
+            depth += (line[i] == "(") - (line[i] == ")")
+            i += 1
+        name, source, options = m.group(1), line[m.end():i - 1].strip(), line[i:-1]
+        pk_m = _DATASET_PK.search(options)
+        pk = [k.strip() for k in pk_m.group(1).split(",") if k.strip()] if pk_m else []
+        read = _DATASET_READ.match(source)
+        wm = _WRITE_MODE.search(options)
+        mode = wm.group(1) if wm else ingest_mode
+        c.ingests[ingest].append((name, (read.group(1), read.group(2).strip('"')) if read else None,
+                                  None if read else source, pk, mode == "BatchMilestoned"))
+
+
+def _materialise_ingests(c: Corpus) -> None:
+    """Each ingest's datasets as tables -- the compiler's reading (model/IngestDefinition.java): a read of a table takes
+    that table's columns, its key the dataset's; written columns take their precise types' DDL types. A table is
+    addressed through the store that includes its ingest (the corpus's mappings write `[store::DB]T`), and is
+    registered there in the order that store includes the ingests. A key column's `[1]` is the key's own NOT NULL,
+    which a PRIMARY KEY declaration never wrote, so it is not recorded as a NOT NULL of its own (as _parse_store
+    reads one)."""
+    includers = {}
+    for db, incs in c.store_includes.items():
+        for inc in incs:
+            if inc in c.ingests:
+                includers.setdefault(inc, []).append(db)
+    for ingest, datasets in c.ingests.items():
+        if len(includers.get(ingest, [])) != 1:
+            raise ValueError(f"ingest {ingest} is included by {includers.get(ingest, [])}: one store, which "
+                             f"addresses its tables, is modelled")
+        for name, read, written, pk, milestoned in datasets:
+            if name in c.tables:
+                raise ValueError(f"ingest {ingest}'s dataset {name} is a table {c.tables[name].database} declares too")
+            t = Table(name, database=includers[ingest][0])
+            if read is not None:
+                src = c.source_tables.get(read)
+                if src is None:
+                    raise ValueError(f"ingest {ingest}'s dataset {name} reads {read[0]}.{read[1]}, which is not declared")
+                # the key the dataset writes, else the read table's (IngestDefinition.database)
+                key = pk or [col.name for col in src.columns.values() if col.pk]
+                for col in src.columns.values():
+                    t.columns[col.name] = Column(col.name, col.type, col.name in key, col.not_null)
+            else:
+                for spec in _split_top(written):
+                    cm = _DATASET_COLUMN.match(spec)
+                    if cm is None:
+                        raise ValueError(f"ingest {ingest}'s dataset {name}: column form not modelled -- {spec!r}")
+                    col, typ, args, mult = cm.groups()
+                    if typ in ("Varchar", "Decimal", "Numeric"):
+                        ddl = typ.upper() + "(" + ",".join(a.strip() for a in args.split(",")) + ")"
+                    elif typ in _PRECISE and args is None:
+                        ddl = _PRECISE[typ]
+                    else:
+                        raise ValueError(f"ingest {ingest}'s dataset {name}: column type not modelled -- {spec!r}")
+                    t.columns[col] = Column(col, ddl, col in pk, mult == "[1]" and col not in pk)
+            for key in pk:
+                if key not in t.columns:
+                    raise ValueError(f"ingest {ingest}'s dataset {name}: key {key} is not a column")
+            if milestoned:
+                # its landing adds upstream's three columns after these (legend-studio's lakehouse Cube round trip):
+                # the data writes them (emit.data_element), no generator seeds them
+                c.milestoned.add(name)
+            c.tables[name] = t
+
+
 def _table_bodies(text: str) -> list[tuple[str, str, int]]:
     """(name, body) for every Table, matching parentheses so a declaration may span lines.
 
@@ -1155,6 +1289,10 @@ def _parse_store(text: str, c: Corpus) -> None:
     if m:
         c.store_includes.setdefault(m.group(1), []).extend(
             n for n in re.findall(r"^\s*include\s+([\w:]+)\s*$", text, re.M))
+        # `include Ingest x::Y` (2026-10-29, docs/DESK_DATA_ROADMAP_2026_10_29.md A2): the ingest's datasets are tables
+        # of a database named for it (_parse_lakehouse), included like any
+        c.store_includes.setdefault(m.group(1), []).extend(
+            n for n in re.findall(r"^\s*include\s+Ingest\s+([\w:]+)\s*$", text, re.M))
     for name, body in _view_bodies(text):
         _parse_view(name, body, c)
     for name, body, at in _table_bodies(text):
@@ -1198,6 +1336,9 @@ def _parse_store(text: str, c: Corpus) -> None:
             u = spec.upper()
             t.columns[name] = Column(name, ctype, u.endswith("PRIMARY KEY"),
                                      "NOT NULL" in u)
+        if any(read == (t.database, t.name) for ds in c.ingests.values() for _, read, _, _, _ in ds):
+            c.source_tables[(t.database, t.name)] = t     # a source's table: an ingest's dataset lands it
+            continue
         c.tables[t.name] = t
 
     for raw in text.splitlines():
@@ -2176,12 +2317,19 @@ def load() -> Corpus:
     # the corpus's own files are read.
     files = linked_files() + stress_sources()
     parsed = [(f, sections(f.read_text())) for f in files]
+    # The ingests first (2026-10-29): a store's table a dataset reads is a source's, kept apart from the tables.
+    for _, secs in parsed:
+        for kind, body in secs:
+            if kind == "Lakehouse":
+                _read_lakehouse(body, c)
     # Three passes: stores define the tables mappings point at, and mappings bind
     # associations that must already exist.
     for _, secs in parsed:
         for kind, body in secs:
             if kind == "Relational":
                 _parse_store(body, c)
+    # the ingests' datasets, once the stores they read are in (2026-10-29)
+    _materialise_ingests(c)
     _materialise_view_schemas(c)
     for _, secs in parsed:
         for kind, body in secs:

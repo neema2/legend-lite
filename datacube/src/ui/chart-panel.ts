@@ -39,9 +39,10 @@ import type { FormHost } from './chart-form.ts';
 import type { Brushed, GridShown, LabelOf, MarkKey, UnitOf } from '../chart-option.ts';
 // ECharts (about 218 KB gzipped) is loaded the first time a chart draws, never by a grid alone (plan F7)
 import type { ChartPicture, MountedChart } from '../chart-render.ts';
+import type { FeedPick, FeedView } from './chart-feed.ts';
 import type { ResultTable, Scalar } from '../../../engine-client/src/result.ts';
 import type { CubeSnapshot, FilterNode } from '../snapshot.ts';
-import type { Lambda } from '../../../pure-protocol/src/index.ts';
+import { toJson, type Lambda } from '../../../pure-protocol/src/index.ts';
 import { isTextEntry } from '../focus.ts';
 import { lazily } from '../lazily.ts';
 import { chromeIcon } from './tile-icons.ts';
@@ -49,6 +50,22 @@ import { besideWindow, makeWindow, moveWindow, raiseWindow, screenOf, windowSpec
 
 /** The kinds with an axis of categories or time across, whose pointer a page's other charts follow (a crosshair). */
 const CROSSHAIRED: ReadonlySet<ChartMark> = new Set(['bar', 'line', 'area', 'heatmap', 'lollipop', 'dumbbell', 'range', 'waterfall', 'pareto']);
+
+/** A span of time as its button says it: 1m, 5m, 1h, 1d -- or All. */
+export function spanLabel(seconds: number): string {
+  if (seconds === 0) return 'All';
+  if (seconds % 86_400 === 0) return `${seconds / 86_400}d`;
+  if (seconds % 3600 === 0) return `${seconds / 3600}h`;
+  if (seconds % 60 === 0) return `${seconds / 60}m`;
+  return `${seconds}s`;
+}
+
+/** A span of time in words: "5 minutes", "1 hour". */
+function spanWords(seconds: number): string {
+  const [n, unit] = seconds % 86_400 === 0 ? [seconds / 86_400, 'day'] : seconds % 3600 === 0 ? [seconds / 3600, 'hour']
+    : seconds % 60 === 0 ? [seconds / 60, 'minute'] : [seconds, 'second'];
+  return `${n} ${unit}${n === 1 ? '' : 's'}`;
+}
 
 /** Whether batch 3's rarer ECharts charts are registered on this page (chart-render-kinds.ts, fetched once). */
 let kindsRegistered = false;
@@ -90,6 +107,14 @@ export interface ChartPanelOptions {
   readonly onSpec?: () => void;
   /** What the grid shows now: a treemap draws exactly that, not a query of its own. */
   readonly shown?: () => GridShown | null;
+  /** A feed's card picked, or a ticker chip on it (K15): its row, for the page to follow where the view links it. */
+  readonly onRow?: (pick: FeedPick) => void;
+  /**
+   * Whether it waits to draw: it is on a sheet not shown (the page's), so its query is not run -- lazy about work
+   * (docs/TENETS.md; the user, 2026-10-26: the trading desk's ten tabs ran every chart's query as the page opened). A draw
+   * asked while it waits is drawn when `wake` is called.
+   */
+  readonly held?: () => boolean;
   /** Where its options' window floats -- the page's windows' place, above its tiles; else in the chart's own element. */
   readonly windowHost?: HTMLElement;
   /** Its name as its tile says it: its options' window's title. */
@@ -117,6 +142,8 @@ export class ChartPanel {
   #status!: HTMLElement;
   /** A drilled chart's path, above it (batch 2 item 10). */
   #crumbs!: HTMLElement;
+  /** The spans of time it offers, above it (K14: a stock chart's 1m, 5m, 1h, All). */
+  #spans!: HTMLElement;
   #clickTimer: ReturnType<typeof setTimeout> | undefined;
   /** What the options form (ui/chart-form.ts) reads and changes. */
   readonly #formHost: FormHost = ((panel: ChartPanel): FormHost => ({
@@ -133,11 +160,17 @@ export class ChartPanel {
   #chartKnowsMaps = false;
   /** A KPI's trend line, mounted under its number (the number is the canvas's own, not a chart). */
   #trend: MountedChart | null = null;
+  /** A feed's cards (K15), the canvas's own, kept across ticks; its keyword box above it, and the keyword it asked for. */
+  #feed: FeedView | null = null;
+  #search!: HTMLInputElement;
+  #searched = '';
   #timer: ReturnType<typeof setTimeout> | undefined;
   #inflight: AbortController | null = null;
   #disposed = false;
   /** A treemap's rows as last drawn: what a frozen one keeps. */
   #shownKept: GridShown | null = null;
+  /** What the chart's last draw read (its query, but its epoch): a tick's draw of the same holds its scale. */
+  #drawnQuery: string | undefined;
 
   constructor(root: HTMLElement, options: ChartPanelOptions) {
     this.#root = root;
@@ -193,7 +226,44 @@ export class ChartPanel {
       }
     }
     clearTimeout(this.#timer);
-    this.#timer = setTimeout(() => void this.#draw(), delay);
+    this.#timer = setTimeout(() => {
+      this.#timer = undefined;
+      void this.#draw();
+    }, delay);
+  }
+
+  /**
+   * A TICK (docs/DEEPHAVEN_PLAN_2026_10_22.md V3, DH27): its grid's rows changed, nothing the chart asks did -- drawn
+   * again now, its query read again (answered from the rows its grid's engine follows live), with no debounce and no
+   * animation. A tick while it draws draws once more after; one while an edit's redraw is pending is that redraw's.
+   */
+  tick(): void {
+    if (this.#disposed || !this.#spec || this.#timer !== undefined) return;
+    if (this.#ticking) {
+      this.#tickAgain = true;
+      return;
+    }
+    this.#ticking = true;
+    void this.#draw(true).finally(() => {
+      this.#ticking = false;
+      if (this.#tickAgain) {
+        this.#tickAgain = false;
+        this.tick();
+      }
+    });
+  }
+
+  /** Whether a tick's draw runs, and whether another tick came meanwhile. */
+  #ticking = false;
+  #tickAgain = false;
+  /** A draw asked while it was held (`ChartPanelOptions.held`): drawn when it is woken. */
+  #waiting = false;
+
+  /** Its sheet is shown: a draw asked while it waited is drawn now. */
+  wake(): void {
+    if (!this.#waiting || this.#disposed) return;
+    this.#waiting = false;
+    this.refresh(0);
   }
 
   /**
@@ -353,10 +423,58 @@ export class ChartPanel {
     this.#crumbs.className = 'dc-chartpanel-crumbs';
     this.#crumbs.setAttribute('aria-label', 'Drill path');
     this.#crumbs.hidden = true;
-    right.append(this.#crumbs, this.#canvas, this.#status);
+    this.#spans = doc.createElement('div');
+    this.#spans.className = 'dc-chartpanel-spans';
+    this.#spans.setAttribute('role', 'group');
+    this.#spans.setAttribute('aria-label', 'Span of time shown');
+    this.#spans.hidden = true;
+    // A FEED'S KEYWORD (K15): its stories with it in the headline or the body, any case -- the feed's own selection on
+    // its grid (onPick), so it is kept with the page and said on the tile's chip as any chart's is
+    this.#search = doc.createElement('input');
+    this.#search.type = 'search';
+    this.#search.className = 'dc-chartpanel-search';
+    this.#search.placeholder = 'Keyword';
+    this.#search.setAttribute('aria-label', 'Filter the feed to a keyword');
+    this.#search.hidden = true;
+    let typed: ReturnType<typeof setTimeout> | undefined;
+    this.#search.addEventListener('input', () => {
+      clearTimeout(typed);
+      typed = setTimeout(() => this.#keyword(this.#search.value), 400);
+    });
+    this.#search.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      clearTimeout(typed);
+      this.#keyword(this.#search.value);
+    });
+    right.append(this.#crumbs, this.#spans, this.#search, this.#canvas, this.#status);
     this.#root.append(right);
-    this.#paintCrumbs();
+    // its crumbs, spans and keyword box painted; its options' window painted when it opens
+    this.#paintForm();
     if (this.#options.formOpen === true) this.openForm();
+  }
+
+  /** The keyword typed into a feed's box, asked of its grid: none, its selection taken off. */
+  #keyword(text: string): void {
+    const feed = this.#spec?.feed;
+    const words = text.trim();
+    if (!feed || words === this.#searched) return;
+    this.#searched = words;
+    const has = (column: string): FilterNode => ({ kind: 'condition', column, operator: 'containsCaseInsensitive', value: words });
+    this.#options.onPick(words === '' ? []
+      : [feed.body !== undefined ? { kind: 'or', children: [has(feed.headline), has(feed.body)] } : has(feed.headline)]);
+  }
+
+  /**
+   * The chart's selection on its grid now, as the page has it (a page reopened, a chip cleared, an undo): a feed's box
+   * says its keyword -- but while the person types in it.
+   */
+  selected(conditions: readonly FilterNode[]): void {
+    const one = conditions.length === 1 ? conditions[0] : undefined;
+    const first = one?.kind === 'or' ? one.children[0] : one;
+    const words = first?.kind === 'condition' && first.operator === 'containsCaseInsensitive' && typeof first.value === 'string'
+      ? first.value : '';
+    this.#searched = words;
+    if (this.#doc.activeElement !== this.#search) this.#search.value = words;
   }
 
   #set(change: ChartChange, redrawForm = false): void {
@@ -368,6 +486,8 @@ export class ChartPanel {
     if (this.state !== was) this.#options.onState?.(this.state);
     this.#options.onSpec?.();
     if (redrawForm) this.#paintForm();
+    // its span buttons say the span shown, whatever changed it
+    this.#paintSpans();
     this.refresh();
   }
 
@@ -382,6 +502,8 @@ export class ChartPanel {
    */
   #paintForm(): void {
     this.#paintCrumbs();
+    this.#paintSpans();
+    this.#search.hidden = this.#spec?.mark !== 'feed';
     if (this.#formBody === null) return;
     void lazily(() => import('./chart-form.ts')).then(({ paintChartForm }) => {
       const body = this.#formBody;
@@ -417,6 +539,37 @@ export class ChartPanel {
       { ...CHART_WINDOW, width: now.width, height: Math.max(CHART_WINDOW.minHeight, needs) }));
   }
 
+  /**
+   * THE SPANS OF TIME (K14): a button per span the chart offers (`options.spans`), the one shown pressed -- a press shows
+   * that span, the latest that many seconds of its time across, following the latest mark as it ticks (chart-option.ts);
+   * a change of the chart's, kept with it and undone as any.
+   */
+  #paintSpans(): void {
+    const spans = this.#spec?.options.spans;
+    this.#spans.hidden = spans === undefined;
+    if (spans === undefined) {
+      this.#spans.replaceChildren();
+      return;
+    }
+    const shown = this.#spec?.options.span ?? 0;
+    this.#spans.replaceChildren(...spans.map(({ seconds, grain }) => {
+      const b = this.#doc.createElement('button');
+      b.type = 'button';
+      b.className = 'dc-chartpanel-span';
+      b.textContent = spanLabel(seconds);
+      b.dataset['span'] = String(seconds);
+      b.setAttribute('aria-pressed', String(seconds === shown));
+      b.title = seconds === 0 ? 'All of it' : `The latest ${spanWords(seconds)}`;
+      // the span, and the period it is drawn by: one step of the chart's
+      b.addEventListener('click', () => {
+        const spec = this.#spec;
+        if (!spec || ((spec.options.span ?? 0) === seconds && (grain === undefined || spec.grain === grain))) return;
+        this.#set({ ...(grain !== undefined && grain !== spec.grain ? { grain } : {}), options: { span: seconds } });
+      });
+      return b;
+    }));
+  }
+
   // -- drawing ----------------------------------------------------------------
 
   /** The chart as drawn now, as a picture, for an export of the page; null before it has drawn. */
@@ -424,8 +577,12 @@ export class ChartPanel {
     return this.#chart?.picture() ?? null;
   }
 
-    async #draw(): Promise<void> {
+  async #draw(ticked = false): Promise<void> {
     if (this.#disposed) return;
+    if (this.#options.held?.()) {
+      this.#waiting = true;
+      return;
+    }
     const spec = this.#spec;
     const cube = this.#options.snapshot();
     if (!spec) return;
@@ -438,6 +595,11 @@ export class ChartPanel {
       this.#say(problems.join(' '), true);
       return;
     }
+    if (spec.mark === 'feed') {
+      await this.#drawFeed(spec, cube, ticked);
+      return;
+    }
+    this.#clearFeed();
     // A TREEMAP DRAWS THE GRID AS SHOWN, with no query of its own (the old treemap's way, the user
     // 2026-09-30): following, the rows on screen now; frozen, the rows it last drew. So do a sunburst and a tree.
     if (GRID_MARKS.has(spec.mark)) {
@@ -463,9 +625,11 @@ export class ChartPanel {
         if (this.#disposed) return;
         drawing = gridKindOption(mark, now, themeOf(this.#canvas), this.#options.label);
       } else {
-        drawing = treemapOfGrid(now, themeOf(this.#canvas), this.#options.label);
+        drawing = treemapOfGrid(now, themeOf(this.#canvas), this.#options.label, spec.colour
+          ? { column: spec.colour.column, ...(spec.options.colourReach !== undefined ? { reach: spec.options.colourReach } : {}) }
+          : undefined);
       }
-      chart.show(drawing);
+      chart.show(drawing, { ticked });
       this.#say(drawing.notes.join(' '));
       return;
     }
@@ -477,8 +641,8 @@ export class ChartPanel {
     this.#inflight?.abort();
     const abort = new AbortController();
     this.#inflight = abort;
-    // busy, not a "Loading" line: a line that comes and goes resizes the chart twice
-    this.#canvas.setAttribute('aria-busy', 'true');
+    // busy, not a "Loading" line: a line that comes and goes resizes the chart twice; a tick is not busy
+    if (!ticked) this.#canvas.setAttribute('aria-busy', 'true');
     try {
       const { query, snapshot } = chartQuery(cube, spec);
       const rows = await this.#options.run(query, snapshot, abort.signal);
@@ -505,7 +669,14 @@ export class ChartPanel {
       } else {
         drawing = chartOption(spec, rows, themeOf(this.#canvas), this.#options.label, this.#options.unit);
       }
-      chart.show(drawing);
+      // a tick's draw holds the scale and the window the last draw left -- of the same query only: one that reads
+      // anything else (another stock picked, a span, a filter) is drawn afresh, whatever brought it (K14: a scale held
+      // across a change of stock kept the old one's prices in view)
+      const { epoch: _epoch, ...reads } = snapshot as typeof snapshot & { readonly epoch?: number };
+      // written as the protocol writes it: a snapshot holds exact numbers, which JSON.stringify refuses
+      const key = toJson(reads);
+      chart.show(drawing, { ticked: ticked && key === this.#drawnQuery });
+      this.#drawnQuery = key;
       // the page's charts with the same column across (at the same grain) share a crosshair: those with an axis of
       // categories or time
       const across = axisName(drilledView(spec).spec);
@@ -623,6 +794,7 @@ export class ChartPanel {
         meter.append(track, div('dc-kpi-goal', goal));
         box.append(meter);
       }
+      if (drawing.reference) box.append(said('dc-kpi-reference', drawing.reference.delta, drawing.reference.words, drawing.reference.good));
       if (drawing.change) box.append(said('dc-kpi-change', drawing.change.delta, drawing.change.words, drawing.change.good));
       const place = div('dc-kpi-trend');
       if (drawing.trend) box.append(place);
@@ -642,6 +814,53 @@ export class ChartPanel {
     } finally {
       if (this.#inflight === abort) this.#canvas.removeAttribute('aria-busy');
     }
+  }
+
+  /**
+   * A FEED (K15): its query's rows -- the cube's under its filter, the newest first (chart-spec.ts feedSnapshot) -- as
+   * cards, drawn again on each tick with the cards it had kept (ui/chart-feed.ts, fetched with the first feed).
+   */
+  async #drawFeed(spec: ChartSpec, cube: CubeSnapshot, ticked: boolean): Promise<void> {
+    this.#inflight?.abort();
+    const abort = new AbortController();
+    this.#inflight = abort;
+    if (!ticked) this.#canvas.setAttribute('aria-busy', 'true');
+    try {
+      const { query, snapshot } = chartQuery(cube, spec);
+      const rows = await this.#options.run(query, snapshot, abort.signal);
+      if (abort.signal.aborted || this.#disposed || spec.feed === undefined) return;
+      const { FeedView, feedCards } = await lazily(() => import('./chart-feed.ts'));
+      if (abort.signal.aborted || this.#disposed) return;
+      if (this.#feed === null) {
+        // a chart or a KPI drawn before gives way to the cards
+        this.#clearKpi();
+        this.#chart?.dispose();
+        this.#chart = null;
+        this.#feed = new FeedView(this.#doc, (pick) => this.#options.onRow?.(pick));
+        this.#canvas.replaceChildren(this.#feed.element);
+        this.#canvas.classList.add('dc-chartpanel-feed');
+        // a list of stories to read and pick, not a picture
+        this.#canvas.setAttribute('role', 'region');
+      }
+      const cards = feedCards(spec.feed, rows, this.#options.label);
+      this.#feed.draw(cards, `News: ${cards.length === 0 ? 'no stories' : `the latest ${cards.length}, the newest first`}`);
+      this.#canvas.setAttribute('aria-label', 'News feed');
+      this.#say(cards.length === 0 ? 'No story matches its filter yet.' : '');
+    } catch (e) {
+      if (abort.signal.aborted || this.#disposed) return;
+      this.#say(e instanceof Error ? e.message : String(e), true);
+    } finally {
+      if (this.#inflight === abort) this.#canvas.removeAttribute('aria-busy');
+    }
+  }
+
+  /** A feed drawn before gives way to a chart: its cards gone. */
+  #clearFeed(): void {
+    if (this.#feed === null) return;
+    this.#feed = null;
+    this.#canvas.replaceChildren();
+    this.#canvas.classList.remove('dc-chartpanel-feed');
+    this.#canvas.setAttribute('role', 'img');
   }
 
   /** A KPI drawn before gives way to a chart: its number and its trend gone. */
@@ -744,9 +963,10 @@ export class ChartPanel {
   }
 
   #say(text: string, bad = false): void {
-    // said only when there is something to say: a small chart needs its height
+    // said only when there is something to say: a small chart needs its height; written only when it changed -- a
+    // tick says what it said, and its text laid out again would cost the tick
     this.#status.hidden = text === '';
-    this.#status.textContent = text;
+    if (this.#status.textContent !== text) this.#status.textContent = text;
     this.#status.classList.toggle('dc-chartpanel-bad', bad);
   }
 }

@@ -14,7 +14,7 @@
 
 import { allColumns, copiedColumn, measuresAsColumns, type GridDraft } from './grid-edits.ts';
 import { columnSpecs, defaultMeasure, levelLambda, type LevelScope } from './query.ts';
-import { binColumns, binName, grainColumn, grainEndColumn, grainName, marimekkoColumns, paretoColumns, rangeConditions, ringTotalColumn, showAsColumns, showAsName, statColumn, upperName, waffleColumns, waterfallColumns } from './calc-presets.ts';
+import { GRAIN_LABELS, binColumns, binName, grainColumn, grainEndColumn, grainName, marimekkoColumns, paretoColumns, rangeConditions, ringTotalColumn, showAsColumns, showAsName, statColumn, upperName, waffleColumns, waterfallColumns } from './calc-presets.ts';
 import type { Scalar } from '../../engine-client/src/result.ts';
 import {
   AGGREGATE_FNS,
@@ -47,7 +47,11 @@ export type ChartMark =
   // batch 5 (maps, §4): drawn by chart-maps.ts on the world's countries, a chunk of its own
   | 'map' | 'bubblemap'
   // batch 3's leftovers: shares as cells (a Marimekko, a waffle), and a start and an end per row (a Gantt)
-  | 'marimekko' | 'waffle' | 'gantt';
+  | 'marimekko' | 'waffle' | 'gantt'
+  // the trader screens (docs/DEEPHAVEN_TRADER_DEMOS_2026_10_24.md K3): a price's open, high, low and close per period
+  | 'candlestick'
+  // K15: a news feed -- each row a card, the newest first (ChartFeed)
+  | 'feed';
 
 /** Batch 5's maps: drawn by chart-maps.ts on Natural Earth's countries, fetched with the first of them. */
 export const MAP_MARKS: ReadonlySet<ChartMark> = new Set(['map', 'bubblemap']);
@@ -62,7 +66,38 @@ export const GRID_MARKS: ReadonlySet<ChartMark> = new Set(['treemap', 'sunburst'
 export const KIND_MARKS: ReadonlySet<ChartMark> = new Set([
   'lollipop', 'dumbbell', 'range', 'waterfall', 'pareto', 'funnel', 'rose', 'polar', 'radar', 'parallel',
   'sankey', 'chord', 'stream', 'calendar', 'gauge', 'sunburst', 'tree', 'matrix', 'boxplot', 'marimekko', 'waffle', 'gantt',
+  'candlestick',
 ]);
+
+/**
+ * A FEED'S CARDS (docs/DEEPHAVEN_TRADER_DEMOS_2026_10_24.md K15): each of the cube's rows a card, the newest first, as a
+ * news terminal shows a story -- its headline and its time, and beside them what the columns named here hold: its
+ * source, its tags (a category, a region), its weight (FLASH the bad colour and bold, BRIEF quiet), its tickers (a text
+ * of space-separated tickers, each a chip), its tone (a number from -1 to 1: the bad colour below zero, the good above)
+ * and its body. `key` breaks a tie in time (a story's id) and keeps each card itself across ticks. Every slot a column
+ * of the cube, every value as the grid writes it; the cards are the cube's rows under its filter, so a feed is
+ * customised by its grid's filter -- a sector, tickers, a keyword (its own box: ChartPanel), a weight -- kept with the
+ * page.
+ */
+export interface ChartFeed {
+  readonly headline: string;
+  readonly time: string;
+  readonly body?: string;
+  readonly source?: string;
+  readonly tags?: readonly string[];
+  readonly weight?: string;
+  readonly tickers?: string;
+  readonly tone?: string;
+  readonly key?: string;
+}
+
+/** A feed's slots: each names a column; its tags a list of them. */
+export const FEED_SLOTS = ['headline', 'time', 'body', 'source', 'weight', 'tickers', 'tone', 'key'] as const;
+
+/** The columns a feed reads, its slots' in their order. */
+export function feedColumns(feed: ChartFeed): string[] {
+  return [...new Set([...FEED_SLOTS.map((k) => feed[k]), ...(feed.tags ?? [])].filter((c): c is string => c !== undefined))];
+}
 
 /** The kinds that plot ROWS, not groups: a scatter, and a scatter matrix (every pair of its values). */
 export function plotsRows(spec: Pick<ChartSpec, 'mark'>): boolean {
@@ -84,20 +119,42 @@ export function boxMeasures(column: string): ChartMeasure[] {
   return BOX_FNS.map((fn) => ({ column, fn }));
 }
 
+/**
+ * A CANDLESTICK'S VALUES: a price's open, high, low and close per period, in that order -- the open and the close the
+ * price at the first and the last of an order (`minBy` and `maxBy` by it: a trade's sequence number), the high and the
+ * low its greatest and least -- each an aggregate the database computes (PR #72's two-column aggregates; on Deephaven
+ * its `sortedFirst` and `sortedLast`, K3a), never a figure found here; and, given one, a volume: a column's sum, drawn
+ * as bars beneath. The order is the chart's to be told: without one the rules say so (none is guessed).
+ */
+export function candleMeasures(price: string, order: string | undefined, volume?: string): ChartMeasure[] {
+  const by = order === undefined ? {} : { weight: order };
+  return [
+    { column: price, fn: 'minBy', ...by },
+    { column: price, fn: 'max' },
+    { column: price, fn: 'min' },
+    { column: price, fn: 'maxBy', ...by },
+    ...(volume === undefined ? [] : [{ column: volume, fn: 'sum' as const }]),
+  ];
+}
+
+/** A candle's figures, as its hover says them. */
+export const CANDLE_WORDS = ['open', 'high', 'low', 'close', 'volume'] as const;
+
 /** The kinds whose marks are the categories across, one per value: a click drills down from one. */
 const DRILLABLE: ReadonlySet<ChartMark> = new Set([
   'bar', 'line', 'area', 'pie', 'heatmap', 'lollipop', 'dumbbell', 'range', 'waterfall', 'pareto', 'funnel', 'rose',
-  'polar', 'boxplot',
+  'polar', 'boxplot', 'candlestick',
 ]);
 
 /** The kinds that draw one series of categories: no split (a colour per value) has a place on them. */
 export const UNSPLIT: ReadonlySet<ChartMark> = new Set([
   'lollipop', 'dumbbell', 'range', 'waterfall', 'pareto', 'funnel', 'rose', 'radar', 'parallel', 'calendar', 'gauge',
-  'boxplot', 'map', 'bubblemap', 'waffle', 'gantt',
+  'boxplot', 'map', 'bubblemap', 'waffle', 'gantt', 'candlestick',
 ]);
 
 /** The kinds that plot several values of their own: following the cube, they keep them. */
-const SEVERAL_VALUES: ReadonlySet<ChartMark> = new Set(['dumbbell', 'range', 'radar', 'parallel', 'boxplot', 'gantt']);
+const SEVERAL_VALUES: ReadonlySet<ChartMark> = new Set(['dumbbell', 'range', 'radar', 'parallel', 'boxplot', 'gantt',
+  'candlestick']);
 
 /** The kinds that need a second grouping (the split): a heatmap's rows, a flow's target, a stream's layers. */
 export const SPLIT_NEEDED: Readonly<Partial<Record<ChartMark, string>>> = {
@@ -136,6 +193,10 @@ export type MeasureMark = 'bar' | 'line' | 'area';
 /** A measure's value axis: the first (left) or the second (right). Absent: by its unit (§6). */
 export type MeasureAxis = 'left' | 'right';
 
+/** Where a measure is drawn: beneath the chart, in a pane of its own on the same axis across (a price's volume: the
+ *  trader screens' stock chart, docs/DEEPHAVEN_TRADER_DEMOS_2026_10_24.md K14). Absent: in the chart. */
+export type MeasurePane = 'below';
+
 /**
  * A measure shown as something computed from it (§3.2's presets): each is a group-level calculated column the
  * planner already plans -- a window over the chart's rows, sometimes with an expression over it.
@@ -158,10 +219,27 @@ export interface ChartMeasure {
   readonly axis?: MeasureAxis;
   /** Shown as a running total, a share of the total, a change, a moving average or a rank. */
   readonly showAs?: ShowAs;
+  /** The second column an aggregate of two reads (snapshot.ts SECOND_COLUMN): a candle's open and close, `minBy` and
+   *  `maxBy`, by their order (K3). Named by no other value. */
+  readonly weight?: string;
+  /** What the legend and a hover call it ("last print", "EMA"); absent, its aggregate of its column says it. */
+  readonly title?: string;
+  /** Drawn in a pane beneath the chart, on its own value axis (a price's volume): K14. */
+  readonly pane?: MeasurePane;
 }
 
 /** A date across, taken to its period: the grain's first day (the compiler's `firstDayOf...`), or its year. */
-export type TimeGrain = 'day' | 'week' | 'month' | 'quarter' | 'year';
+/** A date's period: a date-time's to the second, minute, 5, 15 or 30 minutes or hour (a bucket from the epoch, K3:
+ *  docs/DEEPHAVEN_TRADER_DEMOS_2026_10_24.md), or any date's day, week, month, quarter or year. */
+export type TimeGrain = 'second' | 'minute' | 'minute5' | 'minute15' | 'minute30' | 'hour'
+  | 'day' | 'week' | 'month' | 'quarter' | 'year';
+
+/** A span of time a chart offers (ChartOptions.spans): the latest `seconds` (0: all of it), drawn by `grain` when it says
+ *  one (absent: the chart's own). */
+export interface ChartSpan {
+  readonly seconds: number;
+  readonly grain?: TimeGrain;
+}
 
 /** A number across, taken to its bin: `width` wide, or `count` bins over the column's range. */
 export interface Bins {
@@ -174,25 +252,35 @@ export type LayerStat = 'average' | 'min' | 'max';
 
 /**
  * What a chart draws over its marks (§3.1's layers):
- *  - `line`: a constant or a target, at `value`;
+ *  - `line`: a constant or a target, at `value` -- or at a measure's value on the chart's latest mark (`of`: a price's
+ *    prior close, K14), the database's figure, never one found here;
  *  - `stat`: the average, minimum or maximum of a measure over the chart's rows;
  *  - `band`: a shaded range, `from` to `to`, across (`x`, categories or dates) or up (`y`, values);
- *  - `threshold`: a measure's marks coloured by value -- below `value` in the bad colour;
- *  - `extremes`: a measure's highest and lowest marks pinned.
+ *  - `threshold`: a measure's marks coloured by value -- below `value` (or `of`'s, as a line's) in the bad colour,
+ *    at or above it in the good colour when it is `of` a measure (a price red below its prior close, green above);
+ *  - `extremes`: a measure's highest and lowest marks pinned;
+ *  - `last`: a measure's latest mark pinned live -- its value tagged on the value axis, in its colour (K14).
  * `measure` is the index of the measure it reads (default 0); `label` what it is called.
  */
 export type ChartLayer =
-  | { readonly kind: 'line'; readonly value: number; readonly measure?: number; readonly label?: string }
+  | { readonly kind: 'line'; readonly value?: number; readonly of?: ChartMeasure; readonly measure?: number; readonly label?: string }
   | { readonly kind: 'stat'; readonly stat: LayerStat; readonly measure?: number; readonly label?: string }
   | {
     readonly kind: 'band'; readonly axis: 'x' | 'y'; readonly from: string | number; readonly to: string | number;
     readonly label?: string;
   }
-  | { readonly kind: 'threshold'; readonly value: number; readonly measure?: number; readonly label?: string }
-  | { readonly kind: 'extremes'; readonly measure?: number; readonly label?: string };
+  | { readonly kind: 'threshold'; readonly value?: number; readonly of?: ChartMeasure; readonly measure?: number; readonly label?: string }
+  | { readonly kind: 'extremes'; readonly measure?: number; readonly label?: string }
+  | { readonly kind: 'last'; readonly measure?: number; readonly label?: string };
 
 /** The layers' kinds, one word each (Python's LAYERS). */
-export type ChartLayerKind = 'line' | 'stat' | 'band' | 'threshold' | 'extremes';
+export type ChartLayerKind = 'line' | 'stat' | 'band' | 'threshold' | 'extremes' | 'last';
+
+/** The measures a chart's layers read beside the ones it plots (a line's or a threshold's `of`): its query computes
+ *  them too. */
+export function layerMeasures(spec: Pick<ChartSpec, 'layers'>): ChartMeasure[] {
+  return (spec.layers ?? []).flatMap((l) => ((l.kind === 'line' || l.kind === 'threshold') && l.of !== undefined ? [l.of] : []));
+}
 
 /** A column per small chart: small multiples on shared axes, by row, by column, or both. */
 export interface ChartFacet {
@@ -237,6 +325,12 @@ export interface ChartSpec {
   readonly size?: ChartMeasure;
   /** A measure written on each mark instead of its own value (revenue's bars labelled with their margin). */
   readonly label?: ChartMeasure;
+  /**
+   * A value colouring each mark on a scale either side of zero -- the bad colour below, the good above, grey at none (a
+   * market map's day change: the trader screens, K8). A treemap's: a column the grid shows, its value on each row as the
+   * grid writes it (a group's as the grid aggregates it). Its reach either side of zero is `options.colourReach`.
+   */
+  readonly colour?: ChartMeasure;
   /** Further measures a hover lists, beside the plotted ones. */
   readonly tooltip?: readonly ChartMeasure[];
   /** Small multiples: a chart per value. */
@@ -249,6 +343,8 @@ export interface ChartSpec {
   readonly calcs?: readonly ChartCalc[];
   /** Drilled down the grid's groupings. */
   readonly drill?: ChartDrill;
+  /** A feed's cards: which of the cube's columns fills each slot (K15). */
+  readonly feed?: ChartFeed;
   readonly options: ChartOptions;
   /**
    * The chart keeps its own grouping (PINNED: a hand on its axes pins it). Absent, it is DYNAMIC -- it follows the
@@ -292,6 +388,12 @@ export interface ChartOptions {
   readonly step?: boolean;
   /** The value axis on a log scale. */
   readonly logAxis?: boolean;
+  /** The value axis fitted to the values drawn, not from zero: a price's line, whose moves a zero baseline flattens
+   *  (the trader screens, 2026-10-25: a coin at 68,000 moving by tens drew as a flat line). */
+  readonly fitAxis?: boolean;
+  /** How far either side of zero the colour scale reaches (`colour`): a value past it takes the full colour. Absent, the
+   *  largest value's distance drawn -- a fixed reach keeps a block's colour from changing when another's value does. */
+  readonly colourReach?: number;
   /** Ranges of the value axis left out (an axis break): a tall outlier no longer flattens the rest. */
   readonly breaks?: readonly { readonly from: number; readonly to: number }[];
   /** Where a mark's label sits: on it (inside) or beyond its end (outside, the default). */
@@ -300,6 +402,12 @@ export interface ChartOptions {
   readonly labelRotate?: number;
   /** A slider to zoom and pan across (a long series). */
   readonly zoom?: boolean;
+  /** The spans of time a time across offers to show, each the latest that many seconds (0: all of it) and the period it
+   *  is drawn by: a stock chart's 1m and 5m by the second, its day by the minute (K14) -- a span picked takes its grain,
+   *  so a day asks for hundreds of marks, not tens of thousands. The span shown follows the latest mark as it ticks. */
+  readonly spans?: readonly ChartSpan[];
+  /** The span shown, in seconds: the latest that much of the time across (absent or 0: all of it). */
+  readonly span?: number;
   /** Drag across (or around, on a scatter) to filter the grid to a range. */
   readonly brush?: boolean;
   /** Pattern fills as well as colours, for readers who cannot tell colours apart (ECharts' decal). */
@@ -317,8 +425,8 @@ export interface ChartOptions {
 /** The options that are flags, each true or false (a Record over them: an option flag added and not here fails the build). */
 type FlagKeys<T> = { [K in keyof T]-?: NonNullable<T[K]> extends boolean ? K : never }[keyof T];
 const OPTION_FLAGS: Readonly<Record<FlagKeys<ChartOptions>, true>> = {
-  labels: true, smooth: true, step: true, logAxis: true, zoom: true, brush: true, decal: true, dim: true, toolbox: true,
-  half: true, ring: true,
+  labels: true, smooth: true, step: true, logAxis: true, fitAxis: true, zoom: true, brush: true, decal: true, dim: true,
+  toolbox: true, half: true, ring: true,
 };
 
 // The words a saved spec may use, each list exhaustive by construction (a Record over its union): a page's reader
@@ -330,14 +438,26 @@ const AXIS_WORDS: Readonly<Record<MeasureAxis, true>> = { left: true, right: tru
 const SHOW_AS_WORDS: Readonly<Record<ShowAsKind, true>> = {
   runningTotal: true, percentOfTotal: true, difference: true, percentChange: true, movingAverage: true, rank: true,
 };
-const GRAIN_WORDS: Readonly<Record<TimeGrain, true>> = { day: true, week: true, month: true, quarter: true, year: true };
-const LAYER_WORDS: Readonly<Record<ChartLayerKind, true>> = {
-  line: true, stat: true, band: true, threshold: true, extremes: true,
+const GRAIN_WORDS: Readonly<Record<TimeGrain, true>> = {
+  second: true, minute: true, minute5: true, minute15: true, minute30: true, hour: true,
+  day: true, week: true, month: true, quarter: true, year: true,
 };
+const LAYER_WORDS: Readonly<Record<ChartLayerKind, true>> = {
+  line: true, stat: true, band: true, threshold: true, extremes: true, last: true,
+};
+const PANE_WORDS: Readonly<Record<MeasurePane, true>> = { below: true };
 const STAT_WORDS: Readonly<Record<LayerStat, true>> = { average: true, min: true, max: true };
 
 export const SHOW_AS_KINDS = Object.keys(SHOW_AS_WORDS) as ShowAsKind[];
 export const TIME_GRAINS = Object.keys(GRAIN_WORDS) as TimeGrain[];
+
+/** The periods finer than a day: a date-time's, never a date's (a date has no time of day). */
+export const INTRADAY_GRAINS: ReadonlySet<TimeGrain> = new Set(['second', 'minute', 'minute5', 'minute15', 'minute30', 'hour']);
+
+/** The periods a column of `type` is taken to: a date's the calendar's, a date-time's every one. */
+export function grainsOf(type: string | undefined): TimeGrain[] {
+  return isDay(type) ? TIME_GRAINS.filter((g) => !INTRADAY_GRAINS.has(g)) : [...TIME_GRAINS];
+}
 export const LAYER_STATS = Object.keys(STAT_WORDS) as LayerStat[];
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -346,17 +466,24 @@ const known = (words: Readonly<Record<string, true>>, v: unknown): boolean => ty
 // The keys a saved spec's objects may have, each exhaustive by construction (a Record over the type's own keys): a key
 // it has no place for -- a newer DataCube's, or one misspelt -- is refused by name, never ignored
 const SPEC_KEYS: Readonly<Record<keyof ChartSpec, true>> = {
-  version: true, mark: true, x: true, grain: true, bins: true, y: true, split: true, size: true, label: true,
-  tooltip: true, facet: true, at: true, layers: true, calcs: true, drill: true, options: true, frozen: true, kept: true,
+  version: true, mark: true, x: true, grain: true, bins: true, y: true, split: true, size: true, label: true, colour: true,
+  tooltip: true, facet: true, at: true, layers: true, calcs: true, drill: true, feed: true, options: true, frozen: true,
+  kept: true,
+};
+const FEED_KEYS: Readonly<Record<keyof ChartFeed, true>> = {
+  headline: true, time: true, body: true, source: true, tags: true, weight: true, tickers: true, tone: true, key: true,
 };
 const KEPT_KEYS: Readonly<Record<keyof ChartKept, true>> = { filter: true };
 const PLACE_KEYS: Readonly<Record<keyof ChartPlace, true>> = { lat: true, lon: true };
-const MEASURE_KEYS: Readonly<Record<keyof ChartMeasure, true>> = { column: true, fn: true, mark: true, axis: true, showAs: true };
+const MEASURE_KEYS: Readonly<Record<keyof ChartMeasure, true>> = {
+  column: true, fn: true, mark: true, axis: true, showAs: true, weight: true, title: true, pane: true,
+};
 const FACET_KEYS: Readonly<Record<keyof ChartFacet, true>> = { row: true, column: true };
 const OPTION_KEYS: Readonly<Record<keyof ChartOptions, true>> = {
   orientation: true, stack: true, sort: true, limit: true, labels: true, legend: true, target: true, better: true,
-  smooth: true, step: true, logAxis: true, breaks: true, labelPosition: true, labelRotate: true, zoom: true, brush: true,
-  decal: true, dim: true, toolbox: true, half: true, ring: true,
+  smooth: true, step: true, logAxis: true, fitAxis: true, colourReach: true, breaks: true, labelPosition: true,
+  labelRotate: true, zoom: true, spans: true, span: true, brush: true, decal: true, dim: true, toolbox: true, half: true,
+  ring: true,
 };
 const SHOW_AS_KEYS: Readonly<Record<keyof ShowAs, true>> = { kind: true, rows: true };
 const BINS_KEYS: Readonly<Record<keyof Bins, true>> = { width: true, count: true };
@@ -366,11 +493,12 @@ const DRILL_KEYS: Readonly<Record<keyof ChartDrill, true>> = { levels: true, pat
 const CALC_KEYS: Readonly<Record<keyof ChartCalc, true>> = { stage: true, column: true };
 // each kind of layer its own keys
 const LAYER_KEYS: { readonly [K in ChartLayerKind]: Readonly<Record<keyof Extract<ChartLayer, { kind: K }>, true>> } = {
-  line: { kind: true, value: true, measure: true, label: true },
+  line: { kind: true, value: true, of: true, measure: true, label: true },
   stat: { kind: true, stat: true, measure: true, label: true },
   band: { kind: true, axis: true, from: true, to: true, label: true },
-  threshold: { kind: true, value: true, measure: true, label: true },
+  threshold: { kind: true, value: true, of: true, measure: true, label: true },
   extremes: { kind: true, measure: true, label: true },
+  last: { kind: true, measure: true, label: true },
 };
 
 /** The first key of `o` that `keys` has no place for, refused by name; or null. */
@@ -388,6 +516,9 @@ function measureProblem(m: unknown, what: string): string | null {
   if (extra) return extra;
   if (m['mark'] !== undefined && !known(MEASURE_MARK_WORDS, m['mark'])) return `${what}'s mark ${JSON.stringify(m['mark'])} is not bar, line or area`;
   if (m['axis'] !== undefined && !known(AXIS_WORDS, m['axis'])) return `${what}'s axis ${JSON.stringify(m['axis'])} is not left or right`;
+  if (m['pane'] !== undefined && !known(PANE_WORDS, m['pane'])) return `${what}'s pane ${JSON.stringify(m['pane'])} is not below`;
+  if (m['weight'] !== undefined && typeof m['weight'] !== 'string') return `${what}'s second column is not a column's name`;
+  if (m['title'] !== undefined && (typeof m['title'] !== 'string' || m['title'].trim() === '')) return `${what}'s title is not words`;
   const showAs = m['showAs'];
   if (showAs !== undefined && (!isRecord(showAs) || !known(SHOW_AS_WORDS, showAs['kind']))) {
     return `${what} is shown as something this DataCube does not know (${JSON.stringify(showAs)})`;
@@ -416,7 +547,7 @@ export function specProblem(spec: unknown, marks: readonly string[]): string | n
     const p = measureProblem(m, `measure ${i + 1}`);
     if (p) return p;
   }
-  for (const slot of ['size', 'label'] as const) {
+  for (const slot of ['size', 'label', 'colour'] as const) {
     if (spec[slot] === undefined) continue;
     const p = measureProblem(spec[slot], `its ${slot}`);
     if (p) return p;
@@ -490,6 +621,19 @@ export function specProblem(spec: unknown, marks: readonly string[]): string | n
   if (o['target'] !== undefined && typeof o['target'] !== 'number') {
     return `its target ${JSON.stringify(o['target'])} is not a number`;
   }
+  if (o['colourReach'] !== undefined && !(typeof o['colourReach'] === 'number' && o['colourReach'] > 0)) {
+    return `its colour reach ${JSON.stringify(o['colourReach'])} is not a number above zero`;
+  }
+  // the spans of time it offers, and the one shown: seconds, 0 all of it
+  const spans = o['spans'];
+  if (spans !== undefined && !(Array.isArray(spans) && spans.length > 0 && spans.every((x) => isRecord(x)
+    && typeof x['seconds'] === 'number' && x['seconds'] >= 0 && (x['grain'] === undefined || known(GRAIN_WORDS, x['grain']))
+    && Object.keys(x).every((k) => k === 'seconds' || k === 'grain')))) {
+    return `its spans ${JSON.stringify(spans)} are not a list of seconds (0: all of it), each with its grain or none`;
+  }
+  if (o['span'] !== undefined && !(typeof o['span'] === 'number' && o['span'] >= 0)) {
+    return `its span ${JSON.stringify(o['span'])} is not a number of seconds (0: all of it)`;
+  }
   const sort = o['sort'];
   if (sort !== undefined && (!isRecord(sort) || (sort['by'] !== 'x' && sort['by'] !== 'y')
     || (sort['direction'] !== 'asc' && sort['direction'] !== 'desc'))) {
@@ -521,7 +665,14 @@ export function specProblem(spec: unknown, marks: readonly string[]): string | n
       if (l['measure'] !== undefined && !(Number.isInteger(l['measure']) && (l['measure'] as number) >= 0)) {
         return `layer ${i + 1}'s value ${JSON.stringify(l['measure'])} is not one of the chart's (a whole number, 0 its first)`;
       }
-      if ((l['kind'] === 'line' || l['kind'] === 'threshold') && typeof l['value'] !== 'number') return `layer ${i + 1} has no value`;
+      if (l['kind'] === 'line' || l['kind'] === 'threshold') {
+        // its value: a number, or a measure's on the chart's latest mark -- one, never both
+        if (l['of'] !== undefined) {
+          if (l['value'] !== undefined) return `layer ${i + 1} has a value and a measure's value: one or the other`;
+          const ofProblem = measureProblem(l['of'], `layer ${i + 1}'s measure`);
+          if (ofProblem) return ofProblem;
+        } else if (typeof l['value'] !== 'number') return `layer ${i + 1} has no value`;
+      }
       if (l['kind'] === 'band' && (l['from'] === undefined || l['to'] === undefined || (l['axis'] !== 'x' && l['axis'] !== 'y'))) {
         return `layer ${i + 1} (a band) needs an axis, a from and a to`;
       }
@@ -546,6 +697,20 @@ export function specProblem(spec: unknown, marks: readonly string[]): string | n
   }
   const drillExtra = isRecord(drill) ? unknownKey(drill, DRILL_KEYS, 'its drill') : null;
   if (drillExtra) return drillExtra;
+  const feed = spec['feed'];
+  if (feed !== undefined) {
+    if (!isRecord(feed) || typeof feed['headline'] !== 'string' || typeof feed['time'] !== 'string') {
+      return `its feed ${JSON.stringify(feed)} names no headline and time columns`;
+    }
+    const feedExtra = unknownKey(feed, FEED_KEYS, 'its feed');
+    if (feedExtra) return feedExtra;
+    const odd = FEED_SLOTS.find((k) => feed[k] !== undefined && typeof feed[k] !== 'string');
+    if (odd !== undefined) return `its feed's ${odd} ${JSON.stringify(feed[odd])} is not a column's name`;
+    const tags = feed['tags'];
+    if (tags !== undefined && !(Array.isArray(tags) && tags.every((t) => typeof t === 'string'))) {
+      return `its feed's tags ${JSON.stringify(tags)} are not a list of columns' names`;
+    }
+  }
   return null;
 }
 
@@ -594,6 +759,8 @@ export const CHART_MARKS: readonly { value: ChartMark; label: string }[] = [
   { value: 'marimekko', label: 'Marimekko' },
   { value: 'waffle', label: 'Waffle' },
   { value: 'gantt', label: 'Gantt' },
+  { value: 'candlestick', label: 'Candlestick' },
+  { value: 'feed', label: 'News feed' },
 ];
 
 /** A kind's name, as a sentence says it ("a Pareto", "a polar bar"). */
@@ -628,6 +795,8 @@ export function measureName(m: ChartMeasure): string {
 export function baseName(m: ChartMeasure): string {
   // a group-level column is already one figure per group: it keeps its name
   if (m.fn === 'value') return m.column;
+  // an aggregate of two by its second column too: a candle's open, `minBy_price_by_seq`
+  if (m.weight !== undefined) return `${m.fn}_${m.column}_by_${m.weight}`;
   return m.fn === 'count' ? 'count' : `${m.fn}_${m.column}`;
 }
 
@@ -932,7 +1101,8 @@ export function chartValuesAsColumns<D extends GridDraft>(draft: D, y: readonly 
   readonly notes: readonly string[];
   readonly carriedBy: (m: ChartMeasure) => string | undefined;
 } {
-  const pairKey = (m: { readonly column: string; readonly fn: string }): string => JSON.stringify([m.column, m.fn]);
+  const pairKey = (m: { readonly column: string; readonly fn: string; readonly weight?: string }): string =>
+    JSON.stringify([m.column, m.fn, m.weight ?? null]);
   const keys = new Set([...draft.snapshot.rows, ...draft.snapshot.pivotOn]);
   const taken = new Set(allColumns(draft));
   // the columns whose Aggregation carries a value: another value of the column is a calculated column
@@ -951,7 +1121,7 @@ export function chartValuesAsColumns<D extends GridDraft>(draft: D, y: readonly 
     const name = own ? m.column : unusedName(m, taken);
     claimed.add(name);
     taken.add(name);
-    asked.push({ name, column: m.column, fn: m.fn });
+    asked.push({ name, column: m.column, fn: m.fn, ...(m.weight !== undefined ? { weight: m.weight } : {}) });
   }
   const made = measuresAsColumns(draft, asked);
   for (const x of made.made) carrier.set(pairKey(x.measure), x.column);
@@ -1053,6 +1223,7 @@ function unusedName(m: ChartMeasure, taken: ReadonlySet<string>): string {
  */
 function carryingColumn(m: ChartMeasure, s: CubeShape): string | undefined {
   if (m.fn === 'value') return m.column;
+  if (m.weight !== undefined) return undefined;
   const specs = columnSpecs(s);
   const carries = (name: string): boolean => defaultMeasure(name, specs.get(name)).fn === m.fn;
   if (!s.rows.includes(m.column) && !s.pivotOn.includes(m.column) && carries(m.column)) return m.column;
@@ -1079,7 +1250,8 @@ function followedValue(m: ChartMeasure, s: CubeShape, column: string | undefined
 
 /** Whether two of a chart's values plot the same: one column, one aggregate, shown alike. */
 function sameValue(a: ChartMeasure, b: ChartMeasure): boolean {
-  return a.column === b.column && a.fn === b.fn && JSON.stringify(a.showAs ?? null) === JSON.stringify(b.showAs ?? null);
+  return a.column === b.column && a.fn === b.fn && a.weight === b.weight
+    && JSON.stringify(a.showAs ?? null) === JSON.stringify(b.showAs ?? null);
 }
 
 /** A new chart's options with `x` across: time runs left to right, and long; categories lead with the largest. */
@@ -1152,9 +1324,21 @@ export function defaultChart(s: CubeSnapshot): ChartSpec | null {
  * dropped without a word. Part of a change by hand (editChart).
  */
 function asMark(spec: ChartSpec, mark: ChartMark, s: CubeSnapshot): ChartSpec {
-  const { x, split, grain, bins, at: _at, ...rest } = spec;
+  // a feed draws its rows into its own slots: what a chart plots goes, its slots come -- its own, or the cube's first
+  // date-time and text columns as a start (the rules ask for what is still missing by name)
+  if (mark === 'feed') {
+    const {
+      x: _x, split: _split, grain: _grain, bins: _bins, at: _place, colour: _shade, size: _size, label: _label,
+      tooltip: _tooltip, facet: _facet, layers: _layers, drill: _drill, feed, ...bare
+    } = spec;
+    const started = feed ?? firstFeed(s);
+    return { ...bare, mark, y: [], ...(started ? { feed: started } : {}) };
+  }
+  const { x, split, grain, bins, at: _at, colour: _colour, feed: _feed, ...rest } = spec;
   // a bubble map's places go with it: no other kind places anything by latitude and longitude
   const at = mark === 'bubblemap' ? spec.at : undefined;
+  // so does a treemap's colour by value: no other kind colours by one
+  const colour = mark === 'treemap' ? spec.colour : undefined;
   const keepX = mark !== 'gauge' && mark !== 'matrix' && x !== undefined;
   const keepSplit = !UNSPLIT.has(mark) && split !== undefined;
   // the options built once (the phase 7 audit: a kind's order was lost to a map's limit spread after it): a Pareto runs
@@ -1176,14 +1360,29 @@ function asMark(spec: ChartSpec, mark: ChartMark, s: CubeSnapshot): ChartSpec {
       ? { options: { ...rest.options, ...(sort !== undefined ? { sort } : {}), ...(limit !== undefined ? { limit } : {}) } } : {}),
     ...(mark === 'boxplot' && rest.y[0] !== undefined && rest.y[0].fn !== 'value' ? { y: boxMeasures(rest.y[0].column) } : {}),
     ...(spec.mark === 'boxplot' && !SEVERAL_VALUES.has(mark) && rest.y[2] !== undefined ? { y: [rest.y[2]] } : {}),
+    // a candlestick of its first value's column: its order a value's own second column, else for the rules to ask
+    ...(mark === 'candlestick' && spec.mark !== 'candlestick' && rest.y[0] !== undefined && rest.y[0].fn !== 'value'
+      ? { y: candleMeasures(rest.y[0].column, rest.y.find((m) => m.weight !== undefined)?.weight) } : {}),
+    // a candlestick taking a kind of one value keeps its close
+    ...(spec.mark === 'candlestick' && !SEVERAL_VALUES.has(mark) && rest.y[3] !== undefined ? { y: [rest.y[3]] } : {}),
     ...(at !== undefined ? { at } : {}),
+    ...(colour !== undefined ? { colour } : {}),
   };
+}
+
+/** A feed's slots as the cube suggests them: its first date-time its time, its first text its headline; none without
+ *  both. */
+function firstFeed(s: CubeSnapshot): ChartFeed | undefined {
+  const columns = rowColumns(s);
+  const time = columns.find((c) => isTemporal(c.type))?.name;
+  const headline = columns.find((c) => familyOf(c.type) === 'text')?.name;
+  return time !== undefined && headline !== undefined ? { headline, time } : undefined;
 }
 
 /** Whether a chart takes its grouping from the cube as the cube's grouping changes (followCube): a live chart of
  *  groups, not one of rows, nor one drawing the grid as shown. */
 function live(spec: ChartSpec): boolean {
-  return !spec.frozen && !plotsRows(spec) && !GRID_MARKS.has(spec.mark) && !MAP_MARKS.has(spec.mark);
+  return !spec.frozen && !plotsRows(spec) && !GRID_MARKS.has(spec.mark) && !MAP_MARKS.has(spec.mark) && spec.mark !== 'feed';
 }
 
 /**
@@ -1354,7 +1553,8 @@ export function chartProblems(drilled: ChartSpec, s: CubeSnapshot): string[] {
   // a chart of the grid as shown (a treemap, a sunburst, a tree) is drawn from the grid's own rows and levels: the
   // column across, the values and the split it carries (kept for a change back to another kind) are not judged, as it
   // draws none of them; a slot it does not draw is refused as on any kind
-  const gridKind = GRID_MARKS.has(drilled.mark);
+  // a feed draws its rows into its own slots (ChartFeed): nothing across, nothing plotted, as a grid's kind
+  const gridKind = GRID_MARKS.has(drilled.mark) || drilled.mark === 'feed';
   // a drilled chart is checked as it draws: the level after its path across (the levels themselves are checked too)
   const spec = drilledView(drilled).spec;
   const known = new Set([...rowColumns(s), ...chartRowCalcs(spec)].map((c) => c.name));
@@ -1367,17 +1567,49 @@ export function chartProblems(drilled: ChartSpec, s: CubeSnapshot): string[] {
     out.push('Pick a column across.');
   } else if (spec.x !== undefined && !known.has(spec.x)) out.push(`The cube has no column '${spec.x}'.`);
   if (spec.y.length === 0 && !gridKind) out.push('Pick something to plot.');
+  // A FEED'S SLOTS (K15): each a column of the cube; its time a date-time, its tone a number, its headline and tickers text
+  if (spec.mark === 'feed') {
+    const feed = spec.feed;
+    if (feed === undefined) out.push('A news feed needs its headline and time columns (feed: headline, time).');
+    else {
+      const typeOf = new Map(rowColumns(s).map((c) => [c.name, c.type]));
+      for (const column of feedColumns(feed)) if (!known.has(column)) out.push(`The cube has no column '${column}'.`);
+      const time = typeOf.get(feed.time);
+      if (time !== undefined && !isTemporal(time)) out.push(`A feed's time is a date or a date-time: '${feed.time}' is ${time}.`);
+      const tone = feed.tone === undefined ? undefined : typeOf.get(feed.tone);
+      if (tone !== undefined && !isNumeric(tone)) out.push(`A feed's tone is a number from -1 to 1: '${feed.tone}' is ${tone}.`);
+      for (const slot of ['headline', 'tickers'] as const) {
+        const column = feed[slot];
+        const type = column === undefined ? undefined : typeOf.get(column);
+        if (type !== undefined && familyOf(type) !== 'text') out.push(`A feed's ${slot} is text: '${column}' is ${type}.`);
+      }
+    }
+    if (spec.y.length > 0 || spec.x !== undefined || spec.split !== undefined) {
+      out.push('A news feed draws its rows into its slots: it has nothing across, nothing plotted and no split.');
+    }
+  } else if (spec.feed !== undefined) out.push(`A ${markLabel(spec.mark)} has no cards: a news feed has.`);
+  // colour by value: a treemap's, a column the grid shows
+  if (spec.colour !== undefined) {
+    if (spec.mark !== 'treemap') out.push(`A ${markLabel(spec.mark)} has no colour by value: a treemap has.`);
+    else if (!known.has(spec.colour.column)) out.push(`The cube has no column '${spec.colour.column}'.`);
+  }
   const drawn = gridKind ? [] : spec.y;
-  for (const m of [...drawn, ...(spec.tooltip ?? []), ...(spec.size ? [spec.size] : []), ...(spec.label ? [spec.label] : [])]) {
+  for (const m of [...drawn, ...(spec.tooltip ?? []), ...(spec.size ? [spec.size] : []), ...(spec.label ? [spec.label] : []),
+    ...layerMeasures(spec)]) {
     if (m.fn === 'value') {
       if (plotsRows(spec)) out.push(`A ${markLabel(spec.mark)} plots rows, not groups: '${m.column}' is a group-level column.`);
       else if (!groupLevel.has(m.column)) out.push(`The cube has no group-level column '${m.column}'.`);
     } else if (m.fn !== 'count' && !known.has(m.column)) {
       out.push(`The cube has no column '${m.column}'.`);
     }
-    // an aggregate of two reads another column, which a chart's value names none of (the grid's has its second column)
+    // an aggregate of two reads another column: a value names it (`weight`), a candle's open and close their order (K3);
+    // a value naming none is refused, as a candlestick's rules say it for its own
     const second = m.fn === 'value' ? undefined : SECOND_COLUMN[m.fn];
-    if (second?.required) out.push(`A chart plots no ${second.words}: '${m.column}' would need its ${second.role} column.`);
+    if (m.weight !== undefined && second === undefined) {
+      out.push(`${m.fn} of '${m.column}' reads one column: it has no second column '${m.weight}'.`);
+    } else if (second?.required && m.weight === undefined && spec.mark !== 'candlestick') {
+      out.push(`A chart plots no ${second.words}: '${m.column}' would need its ${second.role} column.`);
+    }
   }
   if (spec.split !== undefined && !gridKind && !known.has(spec.split)) {
     out.push(`The cube has no column '${spec.split}'.`);
@@ -1412,6 +1644,35 @@ export function chartProblems(drilled: ChartSpec, s: CubeSnapshot): string[] {
     if (spec.y.some((m) => m.mark !== undefined || m.axis !== undefined)) {
       out.push('A box plot draws its five figures as one box: a value\'s own mark or axis has no place on it.');
     }
+  }
+  // A CANDLESTICK: a price's open, high, low and close, in that order (candleMeasures), its open and close by one order
+  // column, a number; and, given one, a volume, a column's sum
+  if (spec.mark === 'candlestick') {
+    const price = spec.y[0]?.column;
+    const order = spec.y[0]?.weight;
+    const typeOf = (c: string): string | undefined => [...rowColumns(s), ...chartRowCalcs(spec)].find((r) => r.name === c)?.type;
+    const volume = spec.y[4];
+    const candle = price === undefined ? [] : candleMeasures(price, order, volume?.fn === 'sum' ? volume.column : undefined);
+    if (price === undefined || spec.y.length < 4 || spec.y.length > 5
+      || !same(spec.y.map(({ mark: _m, axis: _a, ...m }) => m), candle)) {
+      out.push('A candlestick plots a price\'s open, high, low and close, in that order, and a volume (a sum) if any.');
+    } else {
+      if (known.has(price) && !isNumeric(typeOf(price))) out.push(`'${price}' is not a number: it has no open or close.`);
+      if (order === undefined) {
+        out.push('A candlestick\'s open and close are its price at the first and the last of an order: name the order (a number column).');
+      } else if (!known.has(order)) {
+        out.push(`The cube has no column '${order}'.`);
+      } else if (!isNumeric(typeOf(order))) {
+        out.push(`'${order}' is not a number: it orders no open or close.`);
+      }
+      if (volume !== undefined && known.has(volume.column) && !isNumeric(typeOf(volume.column))) {
+        out.push(`'${volume.column}' is not a number: it has no volume.`);
+      }
+    }
+    if (spec.y.some((m) => m.mark !== undefined || m.axis !== undefined)) {
+      out.push('A candlestick draws its figures as one candle: a value\'s own mark or axis has no place on it.');
+    }
+    if (spec.options.orientation === 'horizontal') out.push('A candlestick\'s periods run across: it is drawn upright.');
   }
   // A MAP finds each row's country by its code or its name (text); a bubble map places each by its latitude and
   // longitude, two number columns; nothing else places by them
@@ -1470,7 +1731,8 @@ export function chartProblems(drilled: ChartSpec, s: CubeSnapshot): string[] {
     out.push('A gauge needs a target: its scale runs from zero to it.');
   }
   if ((spec.mark === 'waterfall' || spec.mark === 'pareto' || spec.mark === 'gauge' || spec.mark === 'boxplot'
-    || spec.mark === 'marimekko' || spec.mark === 'waffle' || spec.mark === 'gantt') && spec.y.some((m) => m.showAs)) {
+    || spec.mark === 'marimekko' || spec.mark === 'waffle' || spec.mark === 'gantt' || spec.mark === 'candlestick')
+    && spec.y.some((m) => m.showAs)) {
     out.push(`${article} ${kind} computes its own figures: a value shown as something else has no place on it.`);
   }
   // a grain takes a date to its period, bins a number to its bin: on any other column they mean nothing
@@ -1479,6 +1741,8 @@ export function chartProblems(drilled: ChartSpec, s: CubeSnapshot): string[] {
   const isDate = (type: string | undefined): boolean => isTemporal(type) && !isTimeOfDay(type);
   if (spec.grain !== undefined && spec.x !== undefined && known.has(spec.x) && !isDate(xType)) {
     out.push(`'${spec.x}' is not a date: it has no ${spec.grain}.`);
+  } else if (spec.grain !== undefined && INTRADAY_GRAINS.has(spec.grain) && spec.x !== undefined && known.has(spec.x) && isDay(xType)) {
+    out.push(`'${spec.x}' is a date, with no time of day: a period of ${GRAIN_LABELS[spec.grain].toLowerCase()} is a date-time's.`);
   }
   if (spec.bins !== undefined && spec.x !== undefined && known.has(spec.x) && !isNumeric(xType)) {
     out.push(`'${spec.x}' is not a number: it has no bins.`);
@@ -1528,7 +1792,34 @@ export function chartProblems(drilled: ChartSpec, s: CubeSnapshot): string[] {
   for (const l of spec.layers ?? []) {
     if (l.kind !== 'band' && (l.measure ?? 0) >= spec.y.length) out.push(`A ${l.kind} layer reads value ${(l.measure ?? 0) + 1}, which the chart does not plot.`);
   }
-  if (!LAYERED.has(spec.mark) && (spec.layers ?? []).length > 0) out.push(`${article} ${kind} draws no reference lines yet.`);
+  // a KPI says itself against a reference line (a price's prior close, K14); every other layer is a chart's
+  if (spec.mark === 'kpi') {
+    if ((spec.layers ?? []).some((l) => l.kind !== 'line') || (spec.layers ?? []).length > 1) {
+      out.push('A KPI is said against one reference line: no other layer.');
+    }
+  } else if (!LAYERED.has(spec.mark) && (spec.layers ?? []).length > 0) out.push(`${article} ${kind} draws no reference lines yet.`);
+  // A PANE BENEATH (K14: a price's volume): bars, lines and areas drawn upright, each measure in it on its own axis
+  // under the chart's; the chart keeps one in itself, a split's series are of one measure, and small multiples' panels
+  // are each a chart already
+  const below = spec.y.filter((m) => m.pane === 'below');
+  if (below.length > 0) {
+    if (!LAYERED.has(spec.mark) || (spec.mark === 'bar' && spec.options.orientation === 'horizontal')) {
+      out.push(`${article} ${kind} draws no pane beneath it: bars, lines and areas drawn upright do.`);
+    } else if (below.length === spec.y.length) out.push('Every value is beneath the chart: keep one in it.');
+    else if (spec.split !== undefined) out.push('A split draws one value: none of the chart\'s values is beneath it.');
+    else if (spec.facet !== undefined) out.push('Small multiples draw no pane beneath them.');
+  }
+  // A SPAN OF TIME (K14: a stock chart's 1m, 5m, 1h and Day): the latest of a time across
+  if ((spec.options.spans !== undefined || (spec.options.span ?? 0) > 0)
+    && (!LAYERED.has(spec.mark) || spec.x === undefined || !isTemporalAcross(spec.x, s))) {
+    out.push('A span of time is shown of a date or a time across, on bars, lines and areas.');
+  } else if (spec.x !== undefined) {
+    // a span's grain, one its time across takes (a date has no second)
+    const takes = grainsOf(rowColumns(s).find((c) => c.name === spec.x)?.type);
+    for (const sp of spec.options.spans ?? []) {
+      if (sp.grain !== undefined && !takes.includes(sp.grain)) out.push(`'${spec.x}' is not taken to the ${GRAIN_LABELS[sp.grain].toLowerCase()}: a span cannot draw it so.`);
+    }
+  }
   if (!LABELLED.has(spec.mark) && spec.label !== undefined) out.push(`${article} ${kind} writes no other measure on its marks.`);
   if (!HOVER_EXTRAS.has(spec.mark) && (spec.tooltip ?? []).length > 0 && spec.mark !== 'scatter') {
     out.push(`${article} ${kind}'s hover lists no further measures.`);
@@ -1571,6 +1862,7 @@ export function chartProblems(drilled: ChartSpec, s: CubeSnapshot): string[] {
  * along as a "unique value".
  */
 export function chartSnapshot(s: CubeSnapshot, drilled: ChartSpec): QuerySnapshot {
+  if (drilled.mark === 'feed') return feedSnapshot(s, drilled);
   // drilled, the level after the path across and the path as the chart's own conditions
   const view = drilledView(drilled);
   const conditions = view.conditions;
@@ -1589,7 +1881,8 @@ export function chartSnapshot(s: CubeSnapshot, drilled: ChartSpec): QuerySnapsho
   const places = spec.mark === 'bubblemap' ? [spec.at?.lat, spec.at?.lon] : [];
   const keys = [scatter ? spec.x : across, spec.split, ...panels, ...places].filter((c): c is string => c !== undefined);
   // what the chart plots, and the measures a hover lists, a mark's size reads and its label says
-  const extras = [...(spec.tooltip ?? []), ...(spec.size ? [spec.size] : []), ...(spec.label ? [spec.label] : [])];
+  const extras = [...(spec.tooltip ?? []), ...(spec.size ? [spec.size] : []), ...(spec.label ? [spec.label] : []),
+    ...layerMeasures(spec)];
   const plotted = [...spec.y, ...extras];
   const aggregated = plotted.filter((m): m is ChartMeasure & { fn: AggregateFn } => m.fn !== 'value');
   // a measure's name before any show-as: two measures shown two ways of one aggregate share it
@@ -1597,6 +1890,7 @@ export function chartSnapshot(s: CubeSnapshot, drilled: ChartSpec): QuerySnapsho
     name: baseName(m),
     column: m.column,
     fn: m.fn,
+    ...(m.weight !== undefined ? { weight: m.weight } : {}),
   }] as const)).values()];
   // A GROUP-LEVEL COLUMN plotted as it is: kept, with every group-level column it reads (a share reads a window, a
   // window a measure) and every measure of the cube's they read, under the names they read them by -- the expression
@@ -1667,7 +1961,7 @@ export function chartSnapshot(s: CubeSnapshot, drilled: ChartSpec): QuerySnapsho
   // written by their columns' types, so those columns must stay typed)
   const reads = new Set([
     ...keys,
-    ...aggregated.map((m) => m.column),
+    ...aggregated.flatMap((m) => [m.column, ...(m.weight !== undefined ? [m.weight] : [])]),
     // a scatter plots rows: its columns as they are, a bubble's size and a hover's measures among them
     ...(scatter ? plotted.map((m) => m.column) : []),
     ...(spec.x !== undefined ? [spec.x] : []),
@@ -1675,8 +1969,8 @@ export function chartSnapshot(s: CubeSnapshot, drilled: ChartSpec): QuerySnapsho
     ...rowCalcs.flatMap(columnsRead),
     ...filterColumns(filter),
   ]);
-  // a box plot's value is its median (BOX_FNS' third)
-  const first = spec.mark === 'boxplot' ? spec.y[2] : spec.y[0];
+  // a box plot's value is its median (BOX_FNS' third), a candlestick's its close
+  const first = spec.mark === 'boxplot' ? spec.y[2] : spec.mark === 'candlestick' ? spec.y[3] : spec.y[0];
   // the chart's order, ties broken by the category: a waterfall's running total runs along this very order; small
   // multiples panel by panel first
   const sorts = scatter ? [] : [...panels.map((column) => ({ column, direction: 'asc' as const })), ...(spec.options.sort.by === 'y' && first
@@ -1706,6 +2000,32 @@ export function chartSnapshot(s: CubeSnapshot, drilled: ChartSpec): QuerySnapsho
     measures: allMeasures,
     ...(keptGroup.length + shown.length > 0 ? { groupDerived: [...keptGroup, ...shown] } : {}),
     sorts,
+  };
+}
+
+/**
+ * A FEED'S QUERY (K15): the cube's rows as they are under its filter (the grid's, or a frozen feed's kept one), its
+ * slots' columns and what the filter reads, the newest first -- a tie in time broken by its key, newest first too, so
+ * that the order is the database's and the same on every tick.
+ */
+function feedSnapshot(s: CubeSnapshot, spec: ChartSpec): QuerySnapshot {
+  const feed = spec.feed;
+  if (feed === undefined) throw new CubeRefusal('a news feed names no headline and time columns');
+  const filter = chartFilter(spec, s.filter);
+  const reads = new Set([...feedColumns(feed), ...filterColumns(filter)]);
+  const {
+    pivotValues: _pv, pivotTotal: _pt, groupDerived: _gd, window: _w,
+    leafCount: _lc, childCount: _cc, filter: _gridFilter, ...rest
+  } = s as CubeSnapshot & Record<string, unknown>;
+  return {
+    ...(rest as CubeSnapshot),
+    columns: s.columns.filter((c) => reads.has(c.name)),
+    ...(filter ? { filter } : {}),
+    rows: [],
+    pivotOn: [],
+    measures: [],
+    sorts: [{ column: feed.time, direction: 'desc' },
+      ...(feed.key !== undefined && feed.key !== feed.time ? [{ column: feed.key, direction: 'desc' as const }] : [])],
   };
 }
 

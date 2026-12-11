@@ -197,11 +197,13 @@ const NOT_ASKED: Readonly<Record<Exclude<RequestKind, 'hold' | 'release' | 'quer
   snapCopy: "a snap's copy is the tab's own database's (Python snaps its own: snap.json)",
   outputPlan: "a table Output is written into the tab's own database (Python's flow.run writes its own)",
   synthesize: "rows made for a declared table are the tab's own database's (SYNTHESIZE, DuckDB alone)",
+  ingestPlans: "a dataset's rows land in the tab's own database (an ingest's plans: the live desk in the tab)",
   authored: "a person's own statement is Studio's SQL playground's, on the tab's own database",
   sessionSetup: "a session's setup is the tab's own database's",
   projectData: "a project's Data rows are held by Python itself (C5)",
   hostOperations: "a host's operations are the tab's own database's",
   warm: "warming the planner is the tab's",
+  deephaven: "a Deephaven server is the tab's to send to: the tab's own planner writes the bytes (DH21)",
 };
 
 /**
@@ -472,6 +474,8 @@ function pythonModelHome(link: PythonLink, where: string, apps: readonly string[
       client: new SdlcClient(`${link.baseUrl}/sdlc/api`, withToken),
       depot: new DepotClient(`${link.baseUrl}/depot/api`, withToken),
       where: `this user's folder (${where})`,
+      // Python releases no versions of a site's: its projects are the user's own
+      released: [],
     }))),
   };
 }
@@ -655,7 +659,7 @@ function pythonPages(link: PythonLink, offers: PythonOffers): PageService {
 /**
  * Saved queries on Python's page (C5): the store Python keeps (`ll.home()/queries`, its `/api/pure/v1/query`, B5),
  * read as the tab reads its own -- its code fetched the first time it is asked for. A query's project opens by name
- * from Python's Depot; Python has no deployment projects of its own.
+ * from Python's Depot, as every page's does (docs/ONE_CONNECTION_DESK_2026_10_28.md D5).
  */
 function pythonQueries(link: PythonLink, offers: PythonOffers): QueryService {
   let store: Promise<QueryReader> | undefined;
@@ -663,8 +667,6 @@ function pythonQueries(link: PythonLink, offers: PythonOffers): QueryService {
     store: () => (store ??= lazily(() => import('../../../query-store/src/index.ts'))
       .then((m) => new m.QueryStoreClient(`${link.baseUrl}/api`, tokened(link)))),
     where: `in ${offers.pages.where}`,
-    projects: [],
-    fetchText: (url) => Promise.reject(new Error(`${url}: a page on Python reads no deployment's files`)),
   };
 }
 

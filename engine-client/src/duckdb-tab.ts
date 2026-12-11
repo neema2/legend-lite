@@ -50,8 +50,9 @@ export interface DuckDbInTab {
   /**
    * Another connection to the same database, set up as the first (its extensions from the site, its session the
    * planner's): what a project's own database is queried on (project-data.ts), its names pointed there alone.
+   * `whole`: one that reads each result in one round trip (duckdb.ts DuckDbEngine's constructor: the live engine's).
    */
-  connect(): Promise<DuckDbEngine>;
+  connect(options?: { readonly whole?: boolean }): Promise<DuckDbEngine>;
   /** The settings a remote file's mount made on a connection (a bearer URL's session variable: B3's Q3), kept for the
    *  tab's database and replayed on every connection `connect` opens. */
   readonly settings: ConnectionSettings;
@@ -120,8 +121,8 @@ export async function connectDuckDbInTab(database: TabDatabase, setup: TabSetup)
   // every connection set up alike: a setting of DuckDB's may be a session's, so none is left to the first's -- a remote
   // file's session variable included, replayed from the tab's settings (B3's Q3: a variable is one connection's)
   const settings = new ConnectionSettings();
-  const connect = async (): Promise<DuckDbEngine> => {
-    const connection = new DuckDbEngine((await db.connect()) as unknown as ArrowishConnection, { settings });
+  const connect = async (options: { readonly whole?: boolean } = {}): Promise<DuckDbEngine> => {
+    const connection = new DuckDbEngine((await db.connect()) as unknown as ArrowishConnection, { ...options, settings });
     for (const statement of setup.extensions) await connection.run(statement, 0);
     await setUpSession(connection, setup.session);
     await settings.replay((sql, params) => connection.exclusive((held) => held.rows(sql, params)));

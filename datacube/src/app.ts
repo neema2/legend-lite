@@ -19,6 +19,8 @@ import { UI_LOCALE } from '../../engine-client/src/locale.ts';
 import { hostOf, receiptLabel, receiptLines } from '../../engine-client/src/receipt.ts';
 import type { LiveWarehouse } from '../../engine-client/src/warehouse-session.ts';
 import { sessionExpired } from '../../engine-client/src/warehouse-session.ts';
+import { measured } from '../../engine-client/src/timeline.ts';
+import { focusedElement } from './focus.ts';
 import type { PrintStyle } from './planner-types.ts';
 import { isQueryFailure, type QueryLens, type QueryRunner } from './runner.ts';
 import {
@@ -27,6 +29,7 @@ import {
   type CubeView,
   type Planner,
 } from './cube.ts';
+import { takeRows } from './treeview.ts';
 import {
   applyToSnapshot,
   columnConfig,
@@ -53,7 +56,7 @@ import {
   gridGesture, gridGestureGiven, type GestureArgs, type GestureGrid, type GridGestureArgs, type GridGestureName,
 } from './grid-gestures.ts';
 import type { Lambda } from '../../pure-protocol/src/index.ts';
-import type { QueryEngine } from '../../engine-client/src/query-engine.ts';
+import type { QueryEngine, ResultWindow } from '../../engine-client/src/query-engine.ts';
 import { describePlane, type RemoteSource } from '../../engine-client/src/snap.ts';
 import type { HostSnap, SnapTarget } from './cube.ts';
 import { exportFileName, toClipboard, toEml } from './export.ts';
@@ -117,7 +120,7 @@ import type { HeatmapSpec } from './style.ts';
 import { measuresOf, relatedName, relatedOffers, type ClassOf, type RelatedOffer } from './class-tree.ts';
 import type { ModelMeasure } from './model-measures.ts';
 import { TreeState, parsePathKey, pathKey, type TreeRow } from './tree.ts';
-import { CubeStateOwner, type ChangeOptions, type CubeState, type OwnerEvent, type Outcome } from './cube-state.ts';
+import { CubeStateOwner, openedState, type ChangeOptions, type CubeState, type OwnerEvent, type Outcome } from './cube-state.ts';
 
 /** What a grid says while its page converges on its keeper's (hold): every way of changing it is refused with this --
  *  a command, an undo or redo, Properties applied, a snap or going live (the D19 audit's third round's 1; its fourth
@@ -244,6 +247,8 @@ export interface CubeAppBaseOptions {
   readonly onStatus?: (text: string, kind: 'ok' | 'warn' | 'error') => void;
   /** Every view that lands, for a host's own chrome. */
   readonly onView?: (view: CubeView) => void;
+  /** Every tick's view (`tick`: the same query run again, its rows changed), for a host's own chrome. */
+  readonly onTicked?: (view: CubeView) => void;
   /**
    * The cube's state changed: a view landed, or a presentation change (a
    * colour, a width) that runs no query. What "changed since saved" listens to.
@@ -361,6 +366,31 @@ export interface CubeAppBaseOptions {
   readonly onOpenSource?: () => void;
   /** A grid on a page of its own: its menu's Remove from Page, the page taking its tile off. */
   readonly onRemove?: () => void;
+  /** A grid on a page: a row picked in it (one row selected, by a click or its arrow keys), its values by column, for
+   *  the grids the page links it to (page-document.ts GridLink). */
+  readonly onRowPicked?: SpawnOptions['onRowPicked'];
+  /**
+   * The grid let go (`dispose`: its page took its tile off, or put another page in its place): what its host made for
+   * it alone -- a reader of its engine, a table on a server (docs/DEEPHAVEN_PLAN_2026_10_22.md B2) -- let go with it.
+   */
+  readonly onDispose?: () => void;
+  /**
+   * ITS FIRST VIEW WAITS FOR THIS (a host's live grid no sheet shown shows: the trading desk's ten tabs, each tab's grids
+   * read when it is first shown -- docs/DEEPHAVEN_TRADER_DEMOS_2026_10_24.md): `open` resolves at once, and the grid
+   * reads its rows once this does. Absent: it reads them as it opens.
+   */
+  readonly opensWhen?: Promise<void>;
+  /**
+   * WHAT IT CHECKS BEFORE ITS FIRST VIEW (a saved query typed when its grid first reads its rows -- a saved page's grid
+   * on a sheet not shown, typed when the sheet is: app/sources.ts; the user, 2026-10-26): run once that view is due
+   * (after `opensWhen`). Where it answers a start, the grid starts there instead -- its saved query reads otherwise now,
+   * as `notes` say on its status bar -- as no step of its history; nothing, as it was made. A refusal is said as its
+   * first query's would be.
+   */
+  readonly prepares?: () => Promise<{
+    readonly start: { readonly snapshot: CubeSnapshot; readonly configuration: CubeConfiguration; readonly tree?: TreeState };
+    readonly notes: readonly string[];
+  } | undefined>;
   /** A grid on a page of its own: the page around it for its export (its charts, this grid as the table). */
   readonly exportPage?: () => ExportPage | undefined;
   /** A grid made on a page whose bar is folded: its title bar setting starts hidden, as the page's other grids say. */
@@ -463,6 +493,10 @@ export type CubeAppOptions = CubeAppBaseOptions & CubeAppQuerySource;
 /** DataCube's --ag-row-height. Kept beside the CSS token in theme.css. */
 const DATACUBE_ROW_HEIGHT = 20;
 
+/** A flat cube read by a window (V1) holds this many rows each side of those on screen at least (twice a screen's
+ *  otherwise): a scroll within them is drawn from the rows held, with nothing asked of the server. */
+const WINDOW_MARGIN = 50;
+
 /**
  * What the result is and what it cost, in one line.
  *
@@ -471,7 +505,7 @@ const DATACUBE_ROW_HEIGHT = 20;
  */
 function timingText(view: CubeView, cols: number): string {
   return (
-    `${view.rows.rowCount.toLocaleString(UI_LOCALE)} rows × ` +
+    `${(view.window?.total ?? view.rows.rowCount).toLocaleString(UI_LOCALE)} rows × ` +
     `${cols} cols in ${view.rows.elapsedMs.toFixed(0)}ms`
   );
 }
@@ -490,6 +524,8 @@ let viewsLanded = 0;
 export interface CubeEvents {
   /** A view landed (after the cube took it in). */
   readonly view: readonly [view: CubeView];
+  /** A tick's view painted (`tick`): the same queries, their rows changed -- what follows the grid draws again. */
+  readonly ticked: readonly [view: CubeView];
   /** The cube's state changed: a view landed, or a presentation change that runs no query. */
   readonly change: readonly [];
   /** A status line. */
@@ -533,6 +569,12 @@ function loadPage(): Promise<typeof import('./page/cube-page.ts')> {
   return pageModule;
 }
 
+
+/** What a view's status bar counts: its rows, the result's (a window's), the truncation -- a tick redraws the bar
+ *  when it changed (A1). */
+function statusCount(view: CubeView): string {
+  return `${view.rows.rowCount} ${view.window?.total ?? ''} ${view.totalRows ?? ''} ${view.truncated.length}`;
+}
 export class CubeApp {
   readonly #doc: Document;
   readonly #options: CubeAppOptions;
@@ -884,6 +926,9 @@ export class CubeApp {
       cellBackground: (leaf, row, value) => this.#heatFor(leaf, row, value),
       cellDecoration: (leaf, row, value) => cellDecoration(this.#conditionals, this.#treeRows, leaf, row, value),
       rowMeta: (abs) => this.#rowMeta(abs),
+      onRowsMoved: () => this.#rowsMoved(),
+      // a selection past the rows a window holds (V1): copied from the view read whole
+      onCopyUnheld: () => this.#copyWhole((view) => this.#selectionText(view)),
       // SET, never toggled: the grid says which way the person asked, and
       // asking for what already is changes nothing (P2-127).
       onToggleExpand: (key, expanded) => {
@@ -915,6 +960,7 @@ export class CubeApp {
       ...(options.runner !== undefined && options.hostSnap ? { hostSnap: options.hostSnap } : {}),
       ...(options.runner === undefined && options.live ? { live: options.live } : {}),
       onQueryFailure: (error) => this.#offerSignIn(error),
+      window: () => this.#wanted(),
     };
     // NARROWED BY THE UNION, spelled out so the reader sees the two
     // forms as the type does: a runner, or a planner with a local
@@ -979,6 +1025,91 @@ export class CubeApp {
     await this.#owner.refresh();
   }
 
+  /**
+   * THE ROWS BEHIND THE VIEW CHANGED (a live source ticked): the cube run again as it is -- no change, no step, nothing
+   * shown busy -- and only its cells repainted when its columns are those on screen. A change in flight, or made while
+   * it runs, wins; a refusal is returned (the view on screen stays).
+   */
+  tick(): Promise<Outcome> {
+    // ONE AT A TIME, the last asked run after the one running (a tick and a scroll's window alike): a run started
+    // earlier never lands after a later one, so the rows painted are always the newest asked
+    const running = this.#ticking;
+    if (running !== null) {
+      const again = (): Promise<Outcome> => {
+        this.#tickAgain = null;
+        return this.tick();
+      };
+      this.#tickAgain ??= running.then(again, again);
+      return this.#tickAgain;
+    }
+    const run: Promise<Outcome> = this.#owner.rerun().then((outcome) => {
+      this.#sayTick(outcome);
+      return outcome;
+    }).finally(() => {
+      if (this.#ticking === run) this.#ticking = null;
+    });
+    this.#ticking = run;
+    return run;
+  }
+
+  /** The tick running now, and the one asked for while it runs. */
+  #ticking: Promise<Outcome> | null = null;
+  #tickAgain: Promise<Outcome> | null = null;
+  /** Why the last tick was refused, until one lands again: said once (docs/DEEPHAVEN_PLAN_2026_10_22.md A1). */
+  #tickRefused: string | null = null;
+
+  /** A refused tick said -- in the status, never an alert over the grid: a tick is no gesture of the person's -- once
+   *  for as long as ticks are refused for the same reason; a tick that lands clears it. */
+  #sayTick(outcome: Outcome): void {
+    if (outcome.kind === 'applied') this.#tickRefused = null;
+    if (outcome.kind !== 'refused') return;
+    const why = outcome.error instanceof Error ? outcome.error.message : String(outcome.error);
+    if (why === this.#tickRefused) return;
+    this.#tickRefused = why;
+    this.#status(`The live rows could not be read: ${why}`, 'error');
+  }
+
+  /** The window of a flat cube's result its view reads (V1): set when the rows on screen move past those held. */
+  #windowAt: ResultWindow | null = null;
+
+  /** The window a flat cube's next run asks for: the one asked last, or the rows on screen and a margin. */
+  #wanted(): ResultWindow {
+    this.#windowAt ??= this.#windowAround(this.#grid.onScreen);
+    return this.#windowAt;
+  }
+
+  #windowAround(on: { readonly first: number; readonly count: number }): ResultWindow {
+    const margin = Math.max(WINDOW_MARGIN, 2 * on.count);
+    const offset = Math.max(0, on.first - margin);
+    return { offset, count: on.first - offset + on.count + margin };
+  }
+
+  /**
+   * THE ROWS ON SCREEN MOVED (a scroll, a taller grid): a flat cube read by a window (V1) whose rows the grid does not
+   * hold reads the window around them, run as a tick is -- no change, no step, nothing sent but the window's move.
+   */
+  #rowsMoved(): void {
+    if (this.#view?.window === undefined) return;
+    const on = this.#grid.onScreen;
+    const block = this.#grid.block;
+    const last = Math.min(on.first + on.count, block.total);
+    if (on.first >= block.offset && last <= block.offset + block.rows) return;
+    this.#windowAt = this.#windowAround(on);
+    void this.tick();
+  }
+
+  /**
+   * The view with every row of its result, for what reads them all (an export, a copy): a flat cube read by a window
+   * (V1) read whole, once -- a gesture, which may take its time (DH27); any other view as it is.
+   */
+  async #whole(view: CubeView): Promise<CubeView> {
+    if (view.window === undefined) return view;
+    const { rows } = await this.#controller.runQuery(view.query, view.snapshot);
+    const max = view.snapshot.maxRows;
+    const { window: _window, ...whole } = view;
+    return { ...whole, rows: max !== undefined && rows.rowCount > max ? takeRows(rows, max) : rows };
+  }
+
   /** A query as the compiler prints it (the debug window's): reads, changes nothing. */
   printQuery(query: Lambda, style: PrintStyle): Promise<string> {
     return this.#controller.print(query, style);
@@ -1036,7 +1167,38 @@ export class CubeApp {
 
   /** Run the cube and show it: the first query. Not an undo step. */
   async open(): Promise<void> {
-    await this.#owner.refresh();
+    const when = this.#options.opensWhen;
+    if (when !== undefined) {
+      // opened now, its rows read when its host says (a sheet showing it shown): the page waits for none of it
+      void when.then(() => { if (!this.#disposed) void this.#first(); });
+      return;
+    }
+    await this.#first();
+  }
+
+  /** Its first view: what it checks first (`prepares`), then its rows read -- where the check says, from its start. */
+  async #first(): Promise<void> {
+    const prepares = this.#options.prepares;
+    if (prepares === undefined) {
+      await this.#owner.refresh();
+      return;
+    }
+    let ready: Awaited<ReturnType<typeof prepares>>;
+    try {
+      ready = await prepares();
+    } catch (e) {
+      if (!this.#disposed) this.#reportFailure(e);
+      return;
+    }
+    if (this.#disposed) return;
+    if (ready === undefined) {
+      await this.#owner.refresh();
+      return;
+    }
+    if (ready.notes.length > 0) this.note(ready.notes.join(' '));
+    const { snapshot, configuration, tree } = ready.start;
+    await this.#owner.change(() => openedState(snapshot, configuration, tree ?? newGridTree(configuration)),
+      { record: false, label: 'Open', force: true });
   }
 
   /** Where its rows come from, as it is saved (a class: a dashboard's tile, which the page's filters reach). */
@@ -1107,6 +1269,8 @@ export class CubeApp {
   /** The view on screen, and its rows. */
   /** The headers on screen, as #paintView painted them: what a header click sorts by (header-sort.ts). */
   #headers: readonly LeafColumn[] = [];
+  /** The rows the status bar counts, as it last drew them (`statusCount`). */
+  #statusCounted = '';
 
   get #view(): CubeView | null {
     return this.#owner.view;
@@ -1261,6 +1425,8 @@ export class CubeApp {
       case 'cancelled':
         this.#untold = [];
         return;
+      case 'ticked':
+        return;
     }
   }
 
@@ -1278,6 +1444,11 @@ export class CubeApp {
    * (P2-102, P2-108).
    */
   #onState(event: OwnerEvent): void {
+    // a tick changes no state: nothing to follow, show busy or repaint but the view
+    if (event.kind === 'ticked') {
+      this.#onTicked(event.view);
+      return;
+    }
     this.#followCommands(event);
     this.#setBusy(this.#owner.busy);
     this.#paintState();
@@ -1489,13 +1660,46 @@ export class CubeApp {
     // the board's state as the grid now leaves it: its cube, a chart following it, a selection its filter lost (the S3
     // audit's 1)
     this.#keepBoard();
+    const painting = performance.now();
     this.#paintView(view);
     this.#paintReceipts();
     this.#reportSchemaChanges(view);
+    // a landed view's paint on the browser's timeline, beside its queries' steps (docs/DEEPHAVEN_PLAN_2026_10_22.md O1)
+    measured('paint', painting);
     // The host LAST, once the app has taken the view in: told first, it read the app one view
     // behind (the snapshot was still the previous one), so "changed since saved" missed the
     // change that had just landed.
     this.#emit('view', view);
+  }
+
+  /**
+   * A TICK'S VIEW (`tick`): the same query run again, its rows changed. When its columns are those on screen, only the
+   * cells are repainted -- the rows, and the heatmaps that colour them -- not the headers, zones, panels and status a
+   * landed view repaints; else it is painted as one. Its host and its page are told it ticked (`ticked`), not that a
+   * view landed: what follows the grid -- its charts -- draws again from live rows, and nothing is followed anew.
+   */
+  #onTicked(view: CubeView): void {
+    const model = shownColumns(view, this.#config);
+    const same = model.leaves.length === this.#headers.length
+      && model.leaves.every((leaf, i) => leaf.name === this.#headers[i]?.name);
+    if (!same) {
+      this.#paintView(view);
+    } else {
+      this.#refreshHeatmaps(view);
+      // only the cells whose value changed drawn again; every cell when a heatmap's scale or a conditional format (a
+      // data bar's range, an icon's thirds, a rule of the top) reads them all, measured again above; a changed number
+      // flashes where a row is the same row each tick: a group's, or a flat view's in the source's order
+      this.#grid.tickRows(view.rows, view.window?.offset ?? 0, view.window?.total ?? view.rows.rowCount,
+        this.#heatmaps.size > 0 || this.#conditionals.size > 0,
+        view.snapshot.rows.length > 0 || view.snapshot.sorts.length === 0);
+      // the status bar's count drawn again when the tick brought or took rows: a tick that moved values leaves it --
+      // but for the selection's figures (its sum, average, least and greatest), which read the values the tick moved
+      if (statusCount(view) !== this.#statusCounted) this.#renderStatusBar(view, model.leaves.length);
+      else if (this.#selection !== null) this.#renderSelectionStats();
+    }
+    // a tick is no view landing: its charts -- on its own board, or on its page's -- drawn again from their live rows
+    this.#page?.page.tick();
+    this.#emit('ticked', view);
   }
 
   /**
@@ -1512,7 +1716,7 @@ export class CubeApp {
     this.#refreshHeatmaps(view);
     this.#grid.setColumns(model);
     this.#grid.setSorts(headerSorts(view.snapshot, model.leaves.map((l) => l.name), TREE_COLUMN));
-    this.#grid.setRows(view.rows, 0, view.rows.rowCount);
+    this.#grid.setRows(view.rows, view.window?.offset ?? 0, view.window?.total ?? view.rows.rowCount);
 
     // The panel is refreshed from the view, not only from a
     // configuration change: a pivot's own column names are only
@@ -1551,6 +1755,7 @@ export class CubeApp {
     // Ad Hoc owns the bar while it is on (`#renderAdHocStatus`)
     if (this.#adhoc) return;
     const doc = this.#doc;
+    this.#statusCounted = statusCount(view);
     const { left, right } = this.#statusFrame();
 
     // THE GRID'S TOOLS, as icons: both editors were reachable only through the right-click, two levels down, and a
@@ -2215,7 +2420,8 @@ export class CubeApp {
           const leaf = this.#view.columns.leaves.find(
             (l) => l.name === column,
           );
-          raw = leaf === undefined ? null : (this.#view.rows.columns[leaf.index]?.values[abs] ?? null);
+          raw = leaf === undefined ? null
+            : (this.#view.rows.columns[leaf.index]?.values[abs - (this.#view.window?.offset ?? 0)] ?? null);
         }
         if (column !== undefined) {
           columnType = rowColumns(this.#shown).find(
@@ -2407,10 +2613,10 @@ export class CubeApp {
         this.#autoSize(null);
         return;
       case 'copy.selection':
-        this.#copy(this.#selectionText());
+        this.#copyWhole((view) => this.#selectionText(view));
         return;
       case 'copy.column':
-        if (column) this.#copy(this.#columnText(column));
+        if (column) this.#copyWhole((view) => this.#columnText(view, column));
         return;
       case 'view.properties':
         this.openEditor(item.column);
@@ -2429,7 +2635,7 @@ export class CubeApp {
         this.setControlsHidden(!this.#controlsHidden);
         return;
       case 'copy.rows':
-        this.#copy(this.#rowsText());
+        this.#copyWhole((view) => this.#rowsText(view));
         return;
       case 'grid.sizeToFit':
         this.#sizeToFit();
@@ -2696,6 +2902,38 @@ export class CubeApp {
   #onSelectionChange(range: CellRange | null): void {
     this.#selection = range;
     this.#renderSelectionStats();
+    this.#pickRow(range);
+  }
+
+  /** The row last told picked: told again only when another is (a selection widened, or the same row's other cell, is
+   *  no new row). */
+  #picked: number | undefined;
+
+  /**
+   * A ROW PICKED (one row selected): told to the page with a reader of its values -- a row dimension's its path's (a
+   * group's key), any other column's its cell's -- each as a filter takes it (value-filter.ts cellFilterValue), so the
+   * grids linked to this one go to it (page-document.ts GridLink).
+   */
+  #pickRow(range: CellRange | null): void {
+    const pick = this.#options.onRowPicked;
+    const row = range !== null && range.anchor.row === range.focus.row ? range.focus.row : undefined;
+    if (row === this.#picked) return;
+    this.#picked = row;
+    const view = this.#view;
+    if (!pick || row === undefined || !view) return;
+    const meta = this.#treeRows[row];
+    const types = new Map(rowColumns(this.#shown).map((c) => [c.name, c.type]));
+    pick((column) => {
+      const dimension = this.#shown.rows.indexOf(column);
+      if (dimension >= 0) {
+        const path = meta?.path ?? [];
+        return dimension < path.length ? cellFilterValue(path[dimension] ?? null, types.get(column)) : null;
+      }
+      const leaf = view.columns.leaves.find((l) => l.name === column);
+      if (leaf === undefined) return undefined;
+      const raw = view.rows.columns[leaf.index]?.values[row - (view.window?.offset ?? 0)];
+      return raw === undefined ? null : cellFilterValue(raw, types.get(column));
+    });
   }
 
   #renderSelectionStats(): void {
@@ -2729,12 +2967,24 @@ export class CubeApp {
           (s.blank > 0 ? ` · ${s.blank} blank` : '');
   }
 
+  /** A copy made from the view's every row: at once, or, a view read by a window (V1), once it is read whole. */
+  #copyWhole(text: (view: CubeView) => string): void {
+    const view = this.#view;
+    if (!view) return;
+    if (view.window === undefined) {
+      this.#copy(text(view));
+      return;
+    }
+    this.#whole(view).then((whole) => this.#copy(text(whole)), (e: unknown) => {
+      this.#status(`could not read the rows to copy: ${e instanceof Error ? e.message : String(e)}`, 'error');
+    });
+  }
+
   // The menu's copies are the clipboard's text, as Ctrl+C's are (the grid's copySelection): tab-separated with no
   // byte-order mark, so a paste fills a spreadsheet's columns -- not a CSV file's text, which lands in one column.
-  #selectionText(): string {
-    const table = this.#view?.rows;
-    if (!table || !this.#selection) return '';
-    return toClipboard(selectionTable(table, this.#grid.columns?.leaves ?? [], this.#selection, this.#treeHeader()));
+  #selectionText(view: CubeView): string {
+    if (!this.#selection) return '';
+    return toClipboard(selectionTable(view.rows, this.#grid.columns?.leaves ?? [], this.#selection, this.#treeHeader()));
   }
 
   /** The tree column's heading in a copy, as an export heads it: the shown grid's groups, by their labels. */
@@ -2743,9 +2993,8 @@ export class CubeApp {
   }
 
   /** One column, every row, headed as a selection's copy is (its label; the tree, what it groups by). */
-  #columnText(column: string): string {
-    const view = this.#view;
-    if (!view || view.rows.rowCount === 0) return '';
+  #columnText(view: CubeView, column: string): string {
+    if (view.rows.rowCount === 0) return '';
     const col = view.columns.leaves.findIndex((l) => l.name === column);
     if (col < 0) return '';
     return toClipboard(selectionTable(view.rows, view.columns.leaves,
@@ -2757,10 +3006,9 @@ export class CubeApp {
    * Rows as Plain Text". Through the column model, so hidden columns
    * and the tree's machinery stay out.
    */
-  #rowsText(): string {
-    const view = this.#view;
+  #rowsText(view: CubeView): string {
     const sel = this.#selection;
-    if (!view || !sel) return '';
+    if (!sel) return '';
     const last = view.columns.leaves.length - 1;
     if (last < 0) return '';
     return toClipboard(selectionTable(view.rows, view.columns.leaves,
@@ -3096,6 +3344,7 @@ export class CubeApp {
       ...(spawned.onNewGrid ? { onNewGrid: spawned.onNewGrid } : {}),
       ...(spawned.onNewSource ? { onNewSource: spawned.onNewSource } : {}),
       ...(spawned.onRemove ? { onRemove: spawned.onRemove } : {}),
+      ...(spawned.onRowPicked ? { onRowPicked: spawned.onRowPicked } : {}),
       ...(spawned.exportPage ? { exportPage: spawned.exportPage } : {}),
       ...(spawned.onSettingsChanged ? { onSettingsChanged: spawned.onSettingsChanged } : {}),
     });
@@ -3250,6 +3499,7 @@ export class CubeApp {
           ...(spawned?.onNewGrid ? { onNewGrid: spawned.onNewGrid } : {}),
           ...(spawned?.onNewSource ? { onNewSource: spawned.onNewSource } : {}),
           ...(spawned?.onRemove ? { onRemove: spawned.onRemove } : {}),
+          ...(spawned?.onRowPicked ? { onRowPicked: spawned.onRowPicked } : {}),
           ...(spawned?.exportPage ? { exportPage: spawned.exportPage } : {}),
           ...(spawned?.onSettingsChanged ? { onSettingsChanged: spawned.onSettingsChanged } : {}),
         });
@@ -3370,10 +3620,9 @@ export class CubeApp {
    * names an export: the title and the moment
    * (`exportFileName`), so a second export never overwrites the first.
    */
-  #render(kind: ExportKind): ExportedFile | null {
-    const view = this.#view;
+  #render(kind: ExportKind, view: CubeView): ExportedFile | null {
     const model = this.#grid.columns;
-    if (!view || !model) return null;
+    if (!model) return null;
     // THE WHOLE PAGE: with charts on the board, each format carries them where the board puts
     // them, and the whole grid (the user: "it just always exports whole page by default")
     const page = this.#exportPage();
@@ -3419,7 +3668,10 @@ export class CubeApp {
    * draft, downloaded, that opens in the user's own mail client.
    */
   async #email(kind: ExportKind): Promise<void> {
-    const rendered = this.#render(kind);
+    const view = this.#view;
+    if (!view) return;
+    // every row of the view: a flat cube read by a window is read whole first (V1); any other drawn at once
+    const rendered = this.#render(kind, view.window === undefined ? view : await this.#whole(view));
     if (!rendered) return;
     const send = this.#options.email;
     const download = this.#options.download;
@@ -3486,9 +3738,19 @@ export class CubeApp {
       this.#status('no download handler', 'error');
       return;
     }
-    if (kind !== 'specification') {
-      const rendered = this.#render(kind);
+    if (kind !== 'specification' && view.window === undefined) {
+      const rendered = this.#render(kind, view);
       if (rendered) download(rendered.name, rendered.mime, rendered.content);
+      return;
+    }
+    if (kind !== 'specification') {
+      // every row of the view: a flat cube read by a window is read whole first (V1)
+      void this.#whole(view).then((whole) => {
+        const rendered = this.#render(kind, whole);
+        if (rendered) download(rendered.name, rendered.mime, rendered.content);
+      }, (e: unknown) => {
+        this.#status(`could not read the rows to export: ${e instanceof Error ? e.message : String(e)}`, 'error');
+      });
       return;
     }
     const title = this.#config.reportTitle ?? 'cube';
@@ -3657,6 +3919,7 @@ export class CubeApp {
     this.#grid.destroy();
     // a copy its host keeps is let go with the grid that snapped it, one being made too (the tab's goes with the tab)
     void this.#controller.close().catch(() => undefined);
+    this.#options.onDispose?.();
   }
 
   // -- Ad Hoc Analysis mode -------------------------------------------------
@@ -5047,6 +5310,8 @@ export class CubeApp {
     if (!open) {
       win.className = 'dc-app-overlay';
       win.dataset['window'] = key;
+      // a window takes the keyboard when it opens (below): it is focusable itself, not in the tab order
+      win.tabIndex = -1;
       // still this cube's, wherever it floats: its drags land here, its keys are this cube's
       win.dataset['dcCube'] = this.#els.root.dataset['dcCube'] ?? '';
       const host = dock ?? this.#options.windowHost ?? this.#els.root;
@@ -5108,6 +5373,10 @@ export class CubeApp {
       }),
     );
     this.#raise(win);
+    // THE KEYBOARD GOES WITH IT (docs/DEEPHAVEN_PLAN_2026_10_22.md A1): a window opened from a link, a menu or a key
+    // took no focus, so its Escape -- which it hears only inside it -- did nothing until it was clicked. The window
+    // itself takes it, unless what it built took it already (a field it focuses); never a field, whose Escape is its own.
+    if (!win.contains(focusedElement(this.#doc))) win.focus({ preventScroll: true });
     return win;
   }
 
@@ -5609,6 +5878,7 @@ export class CubeApp {
     const o = this.#options;
     switch (event) {
       case 'view': o.onView?.(...(args as CubeEvents['view'])); break;
+      case 'ticked': o.onTicked?.(...(args as CubeEvents['ticked'])); break;
       case 'change': o.onChange?.(); break;
       case 'status': o.onStatus?.(...(args as CubeEvents['status'])); break;
       case 'plane': o.onPlane?.(); break;

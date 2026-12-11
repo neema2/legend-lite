@@ -156,6 +156,47 @@ public sealed interface HostOperation {
     }
 
     /**
+     * Rows put into a batch milestoned table kept current, from a table of the database (an ingest's landing on a
+     * live target, {@code planner.IngestPlanner}; docs/DEPLOYMENT_DESIGN_2026_11_14.md §5): of the source's rows of one
+     * {@code key} -- the target's primary key -- its last is the key's version, replacing the one the table holds, with
+     * upstream's three columns after its own: {@code LAKE_DIGEST} a hash of its own values, {@code LAKE_IN_ID} the
+     * table's next batch (its largest plus one: one batch a landing), {@code LAKE_OUT_ID} the open batch id. A last row
+     * the {@code delete} indicator marks removes its key instead. The database computes every value; the operation
+     * holds none. Each target column from the source's column {@link Column#from}, the key's columns among them.
+     */
+    record Upsert(Name target, List<Column> columns, List<String> key, Source.Relation from, Milestones milestones,
+            @com.legend.base.Nullable DeleteWhen delete) implements HostOperation {
+        public Upsert {
+            columns = List.copyOf(columns);
+            key = List.copyOf(key);
+            if (key.isEmpty()) {
+                throw new IllegalArgumentException("an upsert names its table's key");
+            }
+            for (String k : key) {
+                if (columns.stream().noneMatch(c -> c.target().equals(k))) {
+                    throw new IllegalArgumentException("an upsert puts in its key's column " + k);
+                }
+            }
+        }
+    }
+
+    /** A milestoned table's three columns after its own, and the open version's batch id (the planner's, from the
+     *  ingest's words: upstream's {@code LAKE_DIGEST}, {@code LAKE_IN_ID}, {@code LAKE_OUT_ID}, {@code 999999999}). */
+    record Milestones(String digest, String batchIn, String batchOut, long openBatch) {
+    }
+
+    /** A delete indicator's test of a row: its {@code field}, read as text, among {@code values} (an ingest's
+     *  {@code DeleteIndicator(deleteField=..., deleteValues=[...])}, upstream's {@code V1_IngestDeleteIndicator}). */
+    record DeleteWhen(String field, List<String> values) {
+        public DeleteWhen {
+            values = List.copyOf(values);
+            if (values.isEmpty()) {
+                throw new IllegalArgumentException("a delete indicator names at least one value");
+            }
+        }
+    }
+
+    /**
      * Rows the database GENERATES into a table (the test-data generator's SYNTHESIZE, its simple slice: the user's
      * ruling of 2026-11-12, "Let's do the most simple thing that will work on duckdb for now - can extend later";
      * register S303): {@code count} rows, row {@code i} (0, 1, ...) holding each column's {@link Formula} of {@code i},
@@ -168,6 +209,20 @@ public sealed interface HostOperation {
             if (count < 0 || count > Formula.MOST_ROWS) {
                 throw new IllegalArgumentException("a synthesized table's row count is " + count + ", not 0 to "
                         + Formula.MOST_ROWS);
+            }
+        }
+    }
+
+    /**
+     * A table's rows past its retention deleted (an ingest's keep, {@code planner.IngestPlanner}; docs/DESK_DATA_ROADMAP
+     * _2026_10_29.md C0): those older, by ARRIVAL, than its latest {@code rows} -- arrival the table's own row order,
+     * which its database keeps as rows are appended (DuckDB renumbers its rows at a checkpoint and never reorders them:
+     * measured 2026-11-14, the roadmap's C0).
+     */
+    record Bound(Name target, long rows) implements HostOperation {
+        public Bound {
+            if (rows < 1) {
+                throw new IllegalArgumentException("a table keeps at least one row, not " + rows);
             }
         }
     }

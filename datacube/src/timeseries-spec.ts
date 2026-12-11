@@ -22,6 +22,10 @@ import { tileSignatures, type TsFunctionName, type TsParamShape, type TsSignatur
 
 export { TS_FUNCTION_NAMES, type TsFunctionName, type TsParamShape, type TsSignature } from './timeseries-words.ts';
 import type { TimeGrain } from './chart-spec.ts';
+
+/** A timeseries' frequency: a date's periods, a day or coarser -- none of the charts' periods finer than a day (chart-
+ *  spec.ts INTRADAY_GRAINS), which a timeseries, read along dates, has no use for. */
+export type TsGrain = Exclude<TimeGrain, 'second' | 'minute' | 'minute5' | 'minute15' | 'minute30' | 'hour'>;
 import { readFilterNode } from './grid-commands.ts';
 import type { FilterNode } from './snapshot.ts';
 import { UI_LOCALE } from '../../engine-client/src/locale.ts';
@@ -295,7 +299,7 @@ export interface TimeseriesSpec {
    * The ONE frequency of the tile -- each series' values taken to it by its column's aggregate -- so series of
    * different grids share one time axis. Absent: as the rows are.
    */
-  readonly grain?: TimeGrain;
+  readonly grain?: TsGrain;
   /** How two series' dates are combined where an operator or a condition reads both (the next phases' 1, 2026-10-26):
    *  absent, `intersect`. A function of two series' statistics (a correlation, a beta) reads the dates both have. */
   readonly align?: TsAlign;
@@ -370,7 +374,7 @@ export const RANGE_STEP: Readonly<Partial<Record<TsRangeWord, readonly [number, 
  * Periods in a year at each grain: what annualizes a figure (gs-quant's `_get_annualization_factor`, which reads it off
  * the spacing of the dates -- here the grain says it, so a series with a gap is annualized the same).
  */
-export const PERIODS_PER_YEAR: Readonly<Record<TimeGrain, number>> = {
+export const PERIODS_PER_YEAR: Readonly<Record<TsGrain, number>> = {
   day: 252, week: 52, month: 12, quarter: 4, year: 1,
 };
 
@@ -535,7 +539,7 @@ const ANNOTATION_KEYS: { readonly [K in TsAnnotationKind]: Readonly<Record<strin
   note: { kind: true, at: true, text: true, pane: true },
   projection: { kind: true, series: true, window: true, ahead: true, label: true } satisfies Record<keyof TsProjection, true>,
 };
-const GRAINS: readonly TimeGrain[] = ['day', 'week', 'month', 'quarter', 'year'];
+const GRAINS: readonly TsGrain[] = ['day', 'week', 'month', 'quarter', 'year'];
 const STYLE_KINDS: readonly TsStyleKind[] = ['line', 'area', 'bars', 'step', 'dots'];
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -706,7 +710,7 @@ export function tsProblem(ts: unknown): string | null {
   // frozen whole or not at all: a tile half following its grids is no state its button says
   const keeping = sources.filter((src) => isRecord(src) && src['kept'] !== undefined).length;
   if (keeping > 0 && keeping < sources.length) return 'a frozen timeseries keeps every source\'s filter: some of its sources keep none';
-  if (ts['grain'] !== undefined && !GRAINS.includes(ts['grain'] as TimeGrain)) {
+  if (ts['grain'] !== undefined && !GRAINS.includes(ts['grain'] as TsGrain)) {
     return `its timeseries' frequency ${JSON.stringify(ts['grain'])} is not one of ${GRAINS.join(', ')}`;
   }
   if (ts['align'] !== undefined && !TS_ALIGNS.includes(ts['align'] as TsAlign)) {

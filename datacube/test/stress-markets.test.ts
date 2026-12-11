@@ -4,7 +4,7 @@
 // stress::AllMapping -- `marketdata::MarketQuote.all()->project(~[ticker: x|$x.instrument.ticker, ...])` -- and each
 // series of a tile over them held to the same series over the sample's one table: the class is a source as a table
 // is, every figure the database's. The model is the markets project as the site serves it (BUILD.bazel
-// :markets_project, config.json `projects[]`): the one trading model, the Deephaven line's text
+// :markets_project, demo/releases/index.json): the one trading model, the Deephaven line's text
 // (//scripts/corpus:trading_model), and the sample's days as its Data; the example page over it
 // (examples/markets-classes.ts) opened the page's way, every series of it run, and each answer held to its frozen
 // answer (timeseries-frozen.ts; docs/TS_ONE_TREE_PLAN_2026_10_31.md §6, step 1).
@@ -36,20 +36,21 @@ import { drawnColumns, frozenOf, holdFrozen, type Frozen } from './timeseries-fr
 import { readSeriesTexts, treeOf } from '../src/timeseries-text.ts';
 import { asTest } from '../../engine-client/test/unplanned.ts';
 
-/** The markets project as config.json lists it: its model files, each as the site serves it. */
-const CONFIGURED = (JSON.parse(readFileSync(runfileFromEnv('DEMO_CONFIG'), 'utf8')) as {
-  projects: { groupId: string; artifactId: string; versionId: string; models: string[] }[];
-}).projects.find((p) => p.groupId === MARKETS_PROJECT.groupId && p.artifactId === MARKETS_PROJECT.artifactId && p.versionId === MARKETS_PROJECT.versionId);
+/** The markets project as the site releases it (demo/releases/index.json, docs/ONE_CONNECTION_DESK_2026_10_28.md D5):
+ *  its model files, each as the site serves it. */
+const RELEASED = (JSON.parse(readFileSync(runfileFromEnv('RELEASES_INDEX'), 'utf8')) as {
+  versions: { groupId: string; artifactId: string; versionId: string; files: string[] }[];
+}).versions.find((p) => p.groupId === MARKETS_PROJECT.groupId && p.artifactId === MARKETS_PROJECT.artifactId && p.versionId === MARKETS_PROJECT.versionId);
 const SERVED = runfileFromEnv('MARKETS_PROJECT');
-const served = (url: string): string => readFileSync(join(SERVED, url.slice('./projects/markets/'.length)), 'utf8');
-const MODEL = served('./projects/markets/trading-model.pure');
+const served = (file: string): string => readFileSync(join(SERVED, file.slice('markets/'.length)), 'utf8');
+const MODEL = served('markets/trading-model.pure');
 /** The project's own elements: the macro class, its store, the copies' mapping and runtime (2026-11-07, a'). */
-const OWN = served('./projects/markets/markets-model.pure');
+const OWN = served('markets/markets-model.pure');
 const writer = plannerFor('', 'local::RT');
 
 /** The model a page holds: the project's files joined as the page joins them (app/sources.ts openedRecord) -- the
  *  trading model and the markets sample's rows as its Data. */
-const PROJECT = (CONFIGURED?.models ?? []).map(served).join('\n');
+const PROJECT = (RELEASED?.files ?? []).map(served).join('\n');
 
 /** The table's database (the markets sample read as one file) and the project's own (its Data's), each its own. */
 let engine: DuckDbEngine;
@@ -188,14 +189,13 @@ function same(over: Line, flat: Line, what: string): void {
   });
 }
 
-describe('the markets project, as config.json lists it and the site serves it', () => {
+describe('the markets project, as the site releases and serves it', () => {
   it('its files the trading model and its Data, in that order, each served', () => {
-    assert.ok(CONFIGURED, 'config.json lists the markets project');
-    assert.deepEqual(CONFIGURED.models, ['./projects/markets/trading-model.pure', './projects/markets/markets-model.pure',
-      './projects/markets/markets-data.pure']);
+    assert.ok(RELEASED, 'the site releases the markets project (demo/releases/index.json)');
+    assert.deepEqual(RELEASED.files, ['markets/trading-model.pure', 'markets/markets-model.pure', 'markets/markets-data.pure']);
     assert.deepEqual(readdirSync(SERVED).sort(), ['markets-data.pure', 'markets-model.pure', 'trading-model.pure'],
       'the site serves those three');
-    assert.equal(served('./projects/markets/markets-data.pure'), stressMarketsData(), 'its Data the generator\'s');
+    assert.equal(served('markets/markets-data.pure'), stressMarketsData(), 'its Data the generator\'s');
     assert.equal(PROJECT, `${MODEL}\n${OWN}\n${stressMarketsData()}`);
   });
 });
@@ -217,11 +217,29 @@ describe('the trading model\'s tables, as its store declares them', () => {
       }
       return undefined;
     };
+    // 2026-11-14 (main's markets merged into the Deephaven branch, whose corpus declares the desk's tables by ingests,
+    // the desk roadmap's A2): a table an ingest's dataset makes from a source -- a view it pulls, a topic it reads --
+    // has its source's columns, in its order
+    const sourceOf = (t: string): string | undefined => {
+      const m = new RegExp(`\\b${t}\\(\\s*\\|#>\\{[\\w:]+\\.(?:"([^"]+)"|(\\w+))\\}#\\s*\\)`).exec(MODEL);
+      return m === null ? undefined : m[1] !== undefined ? `"${m[1]}"` : m[2];
+    };
+    // a batch milestoned dataset lands with upstream's three columns after its source's (docs/DEPLOYMENT_DESIGN_2026_11_14.md
+    // §5): its own writeMode, else its ingest's
+    const milestoned = (t: string): boolean => {
+      const at = MODEL.search(new RegExp(`\\b${t}\\(\\s*\\|#>`));
+      if (at < 0) return false;
+      const line = MODEL.slice(at, MODEL.indexOf(';', at));
+      if (/writeMode=\w+/.test(line)) return /writeMode=BatchMilestoned/.test(line);
+      return /writeMode=BatchMilestoned/.test(MODEL.slice(MODEL.lastIndexOf('Ingest ', at), at).split('\n')[0]!);
+    };
     for (const t of STRESS_MARKET_TABLES) {
-      const declared = declaredIn(OWN_MARKET_TABLES.includes(t) ? own : store, t);
+      const source = OWN_MARKET_TABLES.includes(t) ? undefined : sourceOf(t);
+      const declared = source !== undefined ? declaredIn(MODEL, source) : declaredIn(OWN_MARKET_TABLES.includes(t) ? own : store, t);
       assert.ok(declared !== undefined, `the store declares ${t}`);
       const names = declared.split(/,(?![^(]*\))/).map((c) => c.trim().split(/\s+/)[0]);
-      assert.deepEqual([...STRESS_MARKET_COLUMNS[t]], names, `${t}'s columns`);
+      const landed = source !== undefined && milestoned(t) ? [...names, 'LAKE_DIGEST', 'LAKE_IN_ID', 'LAKE_OUT_ID'] : names;
+      assert.deepEqual([...STRESS_MARKET_COLUMNS[t]], landed, `${t}'s columns`);
     }
   });
 });

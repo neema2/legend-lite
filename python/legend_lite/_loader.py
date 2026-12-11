@@ -35,7 +35,7 @@ _ARITY = {
     'lite_query_plan_held': 2, 'lite_query_type_held': 2,
     'lite_file_load': 1, 'lite_remote_mount': 1,
     # a snapshot's stream and a frame's attach, as plans (the user's ruling of 2026-11-11)
-    'lite_snap_stream': 1, 'lite_snap_copy': 1, 'lite_output_plan': 1, 'lite_synthesize': 1, 'lite_frame_load': 1,
+    'lite_snap_stream': 1, 'lite_snap_copy': 1, 'lite_output_plan': 1, 'lite_synthesize': 1, 'lite_ingest_plans': 1, 'lite_frame_load': 1,
     'lite_database_from_catalog': 1, 'lite_table_model': 1, 'lite_catalog_columns_sql': 2, 'lite_session_setup': 1,
     # a project's own database (C5)
     'lite_project_data': 2,
@@ -47,6 +47,9 @@ _ARITY = {
     'lite_model_create_data_space': 1, 'lite_ts_item': 1, 'lite_ts_statement': 1,
     # the planner's warm (C2)
     'lite_warm_model': 1,
+    # a deployment's and a Deephaven server's planning (docs/DEPLOYMENT_DESIGN_2026_11_14.md §9; the run side's sends
+    # are the runtime's, docs/DEEPHAVEN_RUN_SIDE_2026_11_16.md)
+    'lite_deephaven': 2,
     # the site's media types, the one table every host serving a site answers with (C4)
     'lite_site_types': 0,
     # lite's refusal kinds by name (the lite API spec's §3, 2026-11-17)

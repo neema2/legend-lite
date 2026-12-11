@@ -145,6 +145,30 @@ public interface ModelContext extends StoreLookups {
         return Optional.empty();
     }
 
+    /** The {@code ###Lakehouse} ingest for {@code fqn}, if present &mdash; its database is the Database of the same name
+     *  ({@code include Ingest}); what an ingest's plans land a table's rows by ({@code planner.IngestPlanner}). */
+    default Optional<com.legend.model.IngestDefinition> findIngest(String fqn) {
+        return Optional.empty();
+    }
+
+    /** The {@code ###Lakehouse} deployment for {@code fqn}, if present &mdash; what an environment lands, from where,
+     *  on what ({@code planner.DeploymentPlanner}). */
+    default Optional<com.legend.model.DeploymentDefinition> findDeployment(String fqn) {
+        return Optional.empty();
+    }
+
+    /** Every {@code ###Lakehouse} deployment, in ingest order &mdash; those whose live target a runtime connects to are
+     *  what its server must hold ({@code planner.DeploymentPlanner.onConnect}). */
+    default java.util.stream.Stream<com.legend.model.DeploymentDefinition> deployments() {
+        return java.util.stream.Stream.empty();
+    }
+
+    /** The {@code ###DataProduct} data product for {@code fqn}, if present &mdash; what a deployment deploys and a data
+     *  space's {@code mappingProvider} names. */
+    default Optional<com.legend.model.DataProductDefinition> findDataProduct(String fqn) {
+        return Optional.empty();
+    }
+
     /** The {@code ###DataSpace} element for {@code fqn}, if present &mdash; the graph a Cypher island's
      *  {@code USE} names (docs/CYPHER_STUDY_2026_10_15.md §12.45). */
     default Optional<com.legend.model.DataSpaceDefinition> findDataSpace(String fqn) {

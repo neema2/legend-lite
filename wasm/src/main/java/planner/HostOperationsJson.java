@@ -57,7 +57,8 @@ final class HostOperationsJson {
         return switch (op) {
             case "relation" -> new HostOperation.MakeRelation(kind(string(o, "kind")), name(object(o, "target")),
                     bool(o, "replace"), convert(o), source(object(o, "from")));
-            // rows put into a declared table come from a person's file: a planned load's (B3: Boundary.fileLoad)
+            // rows put into a declared table come from a person's file: a planned load's (B3: Boundary.fileLoad); rows
+            // that keep arriving, an ingest's plans' (Boundary.ingestPlans)
             case "insert" -> throw new IllegalArgumentException("rows put into a declared table are a planned load's"
                     + " (fileLoad), not an operation");
             case "drop" -> new HostOperation.Drop(kind(string(o, "kind")), name(object(o, "target")));

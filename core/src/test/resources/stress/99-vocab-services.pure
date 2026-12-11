@@ -26921,7 +26921,7 @@ Service stress::VC_NotExistsTrade
       ]
       tests:
       [
-        // 7 rows; 0 absent cells.
+        // 6 rows; 0 absent cells.
         expected_rows:
         {
           serializationFormat: PURE_TDSOBJECT;
@@ -26934,7 +26934,7 @@ Service stress::VC_NotExistsTrade
                   ExternalFormat
                   #{
                     contentType: 'application/json';
-                    data: '[{"bookId":"BK-CASH-EU"},{"bookId":"BK-CREDIT"},{"bookId":"BK-CREDIT-SP1"},{"bookId":"BK-EQ"},{"bookId":"BK-FX"},{"bookId":"BK-LEGACY"},{"bookId":"BK-RATES"}]';
+                    data: '[{"bookId":"BK-CASH-EU"},{"bookId":"BK-CREDIT"},{"bookId":"BK-EQ"},{"bookId":"BK-FX"},{"bookId":"BK-LEGACY"},{"bookId":"BK-RATES"}]';
                   }#;
               }#
           ]
@@ -26976,7 +26976,7 @@ Service stress::VC_MapSumTrades
       ]
       tests:
       [
-        // 9 rows; 0 absent cells.
+        // 8 rows; 0 absent cells.
         expected_rows:
         {
           serializationFormat: PURE_TDSOBJECT;
@@ -26989,7 +26989,7 @@ Service stress::VC_MapSumTrades
                   ExternalFormat
                   #{
                     contentType: 'application/json';
-                    data: '[{"bookId":"BK-CASH-EU","total":924850.0},{"bookId":"BK-CASH-US","total":2961025.0},{"bookId":"BK-CREDIT","total":0.0},{"bookId":"BK-CREDIT-SP1","total":0.0},{"bookId":"BK-EQ","total":0.0},{"bookId":"BK-FX","total":0.0},{"bookId":"BK-LEGACY","total":0.0},{"bookId":"BK-RATES","total":0.0},{"bookId":"BK-VOL-01","total":8466500.0}]';
+                    data: '[{"bookId":"BK-CASH-EU","total":924850.0},{"bookId":"BK-CASH-US","total":2961025.0},{"bookId":"BK-CREDIT","total":0.0},{"bookId":"BK-EQ","total":0.0},{"bookId":"BK-FX","total":0.0},{"bookId":"BK-LEGACY","total":0.0},{"bookId":"BK-RATES","total":0.0},{"bookId":"BK-VOL-01","total":8466500.0}]';
                   }#;
               }#
           ]

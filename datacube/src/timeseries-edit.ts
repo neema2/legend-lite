@@ -5,15 +5,12 @@
 // timeseriesEdit), as the charts' editChart is asked by both. What it returns is the tile's new spec, read by the tile's
 // one reader (timeseries-spec.ts readTimeseries) before it is told as setTimeseries; what it refuses, it says.
 
-import type { TimeGrain } from './chart-spec.ts';
 import {
   aliasFor, firstPlot, nextSeriesId, NO_SERIES, refsOf, sourceOf, sourcesOf, timeseriesProblems, TsInlineError, wholeOf, type TsColumn,
 } from './timeseries-expr.ts';
 import { treeOf, writtenText } from './timeseries-text.ts';
-import {
-  ALIAS, MAX_PANES, readTimeseries, tsStateOf, type TimeseriesSpec, type TsAlign, type TsAnnotation, type TsExpr, type TsMatch, type TsPane, type TsRange,
-  type TsSeries, type TsSource, type TsState, type TsView,
-} from './timeseries-spec.ts';
+import { ALIAS, MAX_PANES, readTimeseries, tsStateOf, type TimeseriesSpec, type TsAlign, type TsAnnotation, type TsExpr, type TsMatch, type TsPane, type TsRange,
+  type TsSeries, type TsSource, type TsState, type TsView, type TsGrain } from './timeseries-spec.ts';
 import type { FilterNode } from './snapshot.ts';
 
 /** A change the tile refuses, in words. */
@@ -37,7 +34,7 @@ const SLOTS = ['grain', 'align', 'range', 'view', 'panes', 'annotations'] as con
 
 /** The slots told whole, each replacing what the tile had, null taking it off (Python's Timeseries.options). */
 export interface TsSlots {
-  readonly grain?: TimeGrain | null;
+  readonly grain?: TsGrain | null;
   readonly align?: TsAlign | null;
   readonly range?: TsRange | null;
   readonly view?: TsView | null;
@@ -54,7 +51,7 @@ export type TsChange =
   | { readonly kind: 'unplot'; readonly id: string }
   /** A line hidden or shown (its legend chip; Python's hide and show): its legend entry stays. */
   | { readonly kind: 'hide'; readonly id: string; readonly hidden: boolean }
-  | { readonly kind: 'grain'; readonly grain: TimeGrain | null }
+  | { readonly kind: 'grain'; readonly grain: TsGrain | null }
   /** How two series' dates are combined (Settings' Dates): null, the dates both have. */
   | { readonly kind: 'align'; readonly align: TsAlign | null }
   | { readonly kind: 'range'; readonly range: TsRange | null }

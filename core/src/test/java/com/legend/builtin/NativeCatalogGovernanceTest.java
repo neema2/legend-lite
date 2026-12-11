@@ -236,6 +236,12 @@ class NativeCatalogGovernanceTest {
         // merge, the store writes beside upstream's write -- legend-pure has no DML over a relation accessor and
         // legend-engine's only write through a mapping is mutation::save (an H2/MemSQL upsert of one object); each
         // is the database's statement over a store table, user-facing by design (the design's D2)
+        // +1 2026-10-25 (USER, the trader screens' EMA, docs/DEEPHAVEN_TRADER_DEMOS_2026_10_24.md; census row in
+        // docs/LITE_INVENTION_CENSUS.md): ema(values, alpha) -- an ordered window's exponential moving average, a
+        // reducer refused where its values have no order. legend-pure and legend-engine have no moving average but a
+        // window's average over a frame (the simple one), so no upstream name to adopt; the user chose a name of its
+        // own over an overload of average (whose signature is upstream's, verbatim).
+        // 2026-10-27, the merge of main (PR #78) into the Deephaven branch: both landed apart (7 on main, 5 here), 8 now.
         // +1 2026-10-27 (the user's "do the without/except function", docs/PURE_LIBRARY_SPIKE_2026_10_27.md GAP 1,
         // docs/SEMANTICS_REGISTER.md S113): without -- the relation less the named columns (T-Z), typed as the select
         // of the rest; legend-pure 5.99.0 and legend-engine 4.145.0 drop rows but never columns (rename's T-Z+V is
@@ -251,7 +257,9 @@ class NativeCatalogGovernanceTest {
         // the assert alone, and lite's == on two tables is strict (a side with no defined order is refused)
         // (the pin's move confirmed by the user the same day, "Two pins fine"; the name theirs: "Should it be
         // hasSameElements?")
-        assertTrue(Pure.LITE_SURFACE.size() <= 10,
+        // 2026-12-10, main 8348b1f9 merged into the Deephaven branch: both landed apart (10 on main, the branch's ema
+        // above the one of its own, their shared base 9), 11 now.
+        assertTrue(Pure.LITE_SURFACE.size() <= 11,
                 "LITE_SURFACE grew: " + Pure.LITE_SURFACE);
         // a fourth set, 11 names (2026-11-28, step 6B's slice 7; the user's words that day, in the slice's plan,
         // docs/records/edition-homework/step-6b/slice-7-PLAN-2026-11-28.md 10.1: "Yes to carrier", "You pick the

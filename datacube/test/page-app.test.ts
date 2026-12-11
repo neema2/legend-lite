@@ -18,7 +18,7 @@ import { applyGridCommands, type GridCommand } from '../src/grid-commands.ts';
 import type { ExportPage } from '../src/export-model.ts';
 import { PageApp, type GridMaker, type PageAppOptions } from '../src/page/page-app.ts';
 import { HOLD_MS } from '../src/ui/long-press.ts';
-import { gridCopyOf, newPage as freshPage, pageToJson, readPage, unnamedLabel, type PageDocument } from '../src/page-document.ts';
+import { gridCopyOf, newPage as freshPage, pageToJson, readPage, unnamedLabel, type ChartView, type PageDocument } from '../src/page-document.ts';
 import { PlanThenRun, type QueryRunner } from '../src/runner.ts';
 import { applyPageCommands, idsOf, type PageCommand, type PageDraft } from '../src/page-commands.ts';
 import { CubeRefusal, type FilterNode } from '../src/snapshot.ts';
@@ -588,6 +588,65 @@ describe('a page of its own', () => {
     await settle();
     assert.deepEqual(page.grids, [a, b]);
     assert.deepEqual(page.views(), { views: doc.views, sheets: doc.sheets });
+  });
+
+  it("a grid linked to another (K14): a row picked in it takes the other to its value, a step of that grid's; kept when saved", async () => {
+    newPage();
+    const a = page.addGrid(over('trades.csv'));
+    const b = page.addGrid(over('orders.csv'), { near: a });
+    await settle();
+    const doc = page.document('Q3')!;
+    const linked = { ...doc, views: doc.views.map((v) => (v.id === a && v.kind === 'grid' ? { ...v, link: { column: 'region', to: [b] } } : v)) };
+    const back = readPage(pageToJson(linked));
+    page.dispose();
+    newPage();
+    page.restore(back, new Map(back.cubes.map((c) => [c.id, over(c.cube.source.name)])));
+    await settle();
+    /** A row of grid `id` clicked: the row whose first cell says `text`. */
+    const pick = async (id: string, text: string): Promise<void> => {
+      // a group's first cell: its chevron, then its value
+      const row = [...tile(id).querySelectorAll<HTMLElement>('.dc-row')].find((r) => r.querySelector('.dc-cell')?.textContent?.endsWith(text));
+      assert.ok(row, `grid ${id} shows a row ${text}`);
+      row.querySelector<HTMLElement>('.dc-cell')!.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true, detail: 1 }));
+      await settle();
+    };
+    const EMEA: FilterNode = { kind: 'condition', column: 'region', operator: 'equal', value: 'EMEA' };
+    await pick(a, 'EMEA');
+    assert.deepEqual(page.grid(b)!.snapshot.filter, EMEA);
+    // another row: the condition replaced, never piled on
+    await pick(a, 'AMER');
+    assert.deepEqual(page.grid(b)!.snapshot.filter, { ...EMEA, value: 'AMER' });
+    // the linked grid's own step: undone, it is back at EMEA
+    await (page.grid(b) as unknown as CubeApp).undo();
+    await settle();
+    assert.deepEqual(page.grid(b)!.snapshot.filter, EMEA);
+    // the grid it links from was not filtered; the link is saved with the page
+    assert.equal(page.grid(a)!.snapshot.filter, undefined);
+    assert.deepEqual(page.document('Q3')!.views.find((v) => v.id === a), { id: a, kind: 'grid', cube: a, link: { column: 'region', to: [b] } });
+    // a link to no grid of the page is refused by name
+    assert.throws(() => readPage(pageToJson({ ...linked, views: linked.views.map((v) => (v.id === a ? { ...v, link: { column: 'region', to: ['nowhere'] } } : v)) })),
+      new RegExp(`grid ${a}'s link takes nowhere, no other grid of this page`));
+  });
+
+  it('a feed linked to grids (K15): its link read with the page, kept when saved, a grid it takes refused when none', async () => {
+    newPage();
+    const a = page.addGrid(over('trades.csv'));
+    const b = page.addGrid(over('orders.csv'), { near: a });
+    await settle();
+    const chart = await chartOf(a);
+    const doc = page.document('Q3')!;
+    const linked = { ...doc, views: doc.views.map((v) => (v.id === chart ? { ...v, link: { column: 'region', to: [b] } } : v)) };
+    const back = readPage(pageToJson(linked));
+    assert.deepEqual(back.views.find((v): v is ChartView => v.id === chart && v.kind === 'chart')?.link, { column: 'region', to: [b] });
+    page.dispose();
+    newPage();
+    page.restore(back, new Map(back.cubes.map((c) => [c.id, over(c.cube.source.name)])));
+    await settle();
+    assert.deepEqual(page.document('Q3')!.views.find((v): v is ChartView => v.id === chart && v.kind === 'chart')?.link, { column: 'region', to: [b] });
+    assert.throws(() => readPage(pageToJson({ ...linked, views: linked.views.map((v) => (v.id === chart ? { ...v, link: { column: 'region', to: [chart] } } : v)) })),
+      new RegExp(`chart ${chart}'s link takes ${chart}, no other grid of this page`));
+    assert.throws(() => readPage(pageToJson({ ...linked, views: linked.views.map((v) => (v.id === chart ? { ...v, link: { column: '', to: [b] } } : v)) })),
+      new RegExp(`chart ${chart}'s link is not a column and the grids it takes to its value`));
   });
 
   it("restored with the ids its keeper has held: none is given out again (B12, the S4 audit's 5)", async () => {

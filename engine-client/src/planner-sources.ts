@@ -7,8 +7,8 @@
 
 import type { PlannedSql, PlanText } from './planned-sql.ts';
 import type {
-  FileLoadRequest, HostOperation, ProjectDataStatements, RemoteMountRequest, SnapCopyRequest, SnapStreamRequest,
-  SynthesizeRequest,
+  FileLoadRequest, HostOperation, IngestPlans, IngestPlansRequest, ProjectDataStatements, RemoteMountRequest,
+  SnapCopyRequest, SnapStreamRequest, SynthesizeRequest,
 } from './requests.ts';
 
 /** Where a remote file's mount's plan comes from: legend-lite's planner (WasmGrammar, DataCube's LitePlanner). */
@@ -55,4 +55,9 @@ export interface ProjectDataSource {
 export interface TabDuckDbPlanner extends HostOperationsSource {
   /** The planner's session setup for a database's type (Boundary.sessionSetup: a DuckDB session in UTC). */
   sessionSetup(databaseType: string): Promise<readonly PlannedSql[]>;
+}
+
+/** Where a dataset's landing plans come from: legend-lite's planner (WasmGrammar, DataCube's LitePlanner). */
+export interface IngestPlansSource {
+  ingestPlans(request: IngestPlansRequest): Promise<IngestPlans>;
 }

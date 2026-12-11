@@ -264,6 +264,289 @@ final class TailEmitter {
         b.append('}');
     }
 
+    /**
+     * {@code _type:"ingestDefinition"} (LITE-DESIGN-lakehouse): Legend's fields as legend-studio's round-trip fixtures
+     * write them -- every slot alphabetical, a dataset's partition, cluster and preprocessor lists always present, an
+     * owner's deployments {@code {appDirId, level: "DEPLOYMENT"}} -- and lite's additions in the same manner: a pull's
+     * {@code schedule}, a dataset's {@code retention} (docs/DEPLOYMENT_DESIGN_2026_11_14.md §5).
+     */
+    static void ingest(StringBuilder b, Protocol.PIngest g) {
+        b.append("{\"_type\":\"ingestDefinition\"");
+        if (g.datasetGroup() != null) {
+            b.append(",\"datasetGroup\":");
+            ProtocolEmitter.str(b, g.datasetGroup());
+        }
+        b.append(",\"datasets\":[");
+        for (int i = 0; i < g.datasets().size(); i++) {
+            if (i > 0) {
+                b.append(',');
+            }
+            ingestDataset(b, g.datasets().get(i));
+        }
+        b.append("],\"name\":");
+        ProtocolEmitter.str(b, g.name());
+        if (g.owner() != null) {
+            b.append(",\"owner\":{\"_type\":\"appDir\"");
+            if (g.owner().prodParallel() != null) {
+                b.append(",\"prodParallel\":");
+                appDirNode(b, g.owner().prodParallel());
+            }
+            b.append(",\"production\":");
+            appDirNode(b, g.owner().production());
+            b.append('}');
+        }
+        b.append(",\"package\":");
+        ProtocolEmitter.str(b, g.pkg());
+        if (g.readMode() != null) {
+            b.append(",\"readMode\":{\"_type\":");
+            ProtocolEmitter.str(b, g.readMode().kind());
+            if (g.readMode().deleteIndicator() != null) {
+                b.append(",\"deleteIndicator\":{\"deleteField\":");
+                ProtocolEmitter.str(b, g.readMode().deleteIndicator().deleteField());
+                b.append(",\"deleteValues\":[");
+                List<String> values = g.readMode().deleteIndicator().deleteValues();
+                for (int i = 0; i < values.size(); i++) {
+                    if (i > 0) {
+                        b.append(',');
+                    }
+                    ProtocolEmitter.str(b, values.get(i));
+                }
+                b.append("]}");
+            }
+            if (g.readMode().format() != null) {
+                b.append(",\"format\":{\"_type\":");
+                ProtocolEmitter.str(b, g.readMode().format());
+                b.append('}');
+            }
+            b.append('}');
+        }
+        if (g.schedule() != null) {
+            b.append(",\"schedule\":");
+            switch (g.schedule()) {
+                case Protocol.PIngestDaily d -> {
+                    b.append("{\"_type\":\"Daily\",\"time\":");
+                    ProtocolEmitter.str(b, d.time());
+                    b.append(",\"timeZone\":");
+                    ProtocolEmitter.str(b, d.zone());
+                    b.append('}');
+                }
+                case Protocol.PIngestEvery e -> {
+                    b.append("{\"_type\":\"Every\",\"period\":");
+                    ProtocolEmitter.str(b, e.period());
+                    b.append('}');
+                }
+            }
+        }
+        b.append(",\"sourceInformation\":");
+        ProtocolEmitter.srcInfo(b, g.sourceInformation());
+        b.append(",\"stereotypes\":");
+        ProtocolEmitter.stereotypes(b, g.stereotypes());
+        b.append(",\"taggedValues\":");
+        ProtocolEmitter.taggedValues(b, g.taggedValues());
+        if (g.writeMode() != null) {
+            b.append(",\"writeMode\":{\"_type\":");
+            ProtocolEmitter.str(b, g.writeMode());
+            b.append('}');
+        }
+        b.append('}');
+    }
+
+    /** {@code _type:"lakehouseDeployment"}: lite's own (docs/DEPLOYMENT_DESIGN_2026_11_14.md §8), every slot
+     *  alphabetical as the ingest's. */
+    static void deployment(StringBuilder b, Protocol.PDeployment d) {
+        b.append("{\"_type\":\"lakehouseDeployment\",\"deploys\":");
+        strings(b, d.deploys());
+        if (d.history() != null) {
+            b.append(",\"history\":");
+            deploymentTarget(b, d.history());
+        }
+        if (d.live() != null) {
+            b.append(",\"live\":");
+            deploymentTarget(b, d.live());
+        }
+        b.append(",\"name\":");
+        ProtocolEmitter.str(b, d.name());
+        b.append(",\"package\":");
+        ProtocolEmitter.str(b, d.pkg());
+        b.append(",\"sourceInformation\":");
+        ProtocolEmitter.srcInfo(b, d.sourceInformation());
+        b.append(",\"sources\":[");
+        for (int i = 0; i < d.sources().size(); i++) {
+            Protocol.PDeploymentSource s = d.sources().get(i);
+            b.append(i > 0 ? "," : "").append("{\"connection\":");
+            ProtocolEmitter.str(b, s.connection());
+            b.append(",\"stores\":");
+            strings(b, s.stores());
+            b.append('}');
+        }
+        b.append("],\"stereotypes\":");
+        ProtocolEmitter.stereotypes(b, d.stereotypes());
+        b.append(",\"taggedValues\":");
+        ProtocolEmitter.taggedValues(b, d.taggedValues());
+        b.append('}');
+    }
+
+    /** {@code _type:"dataProduct"}: upstream's (legend-studio {@code V1_DataProductSerializationHelper.ts}), the part lite
+     *  carries, every key sorted and every list present (the engine's shape). */
+    static void dataProduct(StringBuilder b, Protocol.PDataProduct p) {
+        b.append("{\"_type\":\"dataProduct\",\"accessPointGroups\":[");
+        for (int i = 0; i < p.accessPointGroups().size(); i++) {
+            Protocol.PAccessPointGroup g = p.accessPointGroups().get(i);
+            b.append(i > 0 ? "," : "").append("{\"_type\":\"")
+                    .append(g.mapping() == null ? "defaultAccessPointGroup" : "modelAccessPointGroup")
+                    .append("\",\"accessPoints\":[");
+            for (int j = 0; j < g.accessPoints().size(); j++) {
+                Protocol.PLakehouseAccessPoint ap = g.accessPoints().get(j);
+                b.append(j > 0 ? "," : "").append("{\"_type\":\"lakehouseAccessPoint\"");
+                optional(b, "classification", ap.classification());
+                optional(b, "description", ap.description());
+                b.append(",\"func\":");
+                ProtocolEmitter.lambda(b, ap.func());
+                b.append(",\"id\":");
+                ProtocolEmitter.str(b, ap.id());
+                b.append(",\"reproducible\":").append(ap.reproducible()).append(",\"stereotypes\":[]");
+                optional(b, "targetEnvironment", ap.targetEnvironment());
+                b.append('}');
+            }
+            b.append(']');
+            optional(b, "description", g.description());
+            b.append(",\"id\":");
+            ProtocolEmitter.str(b, g.id());
+            if (g.mapping() != null) {
+                b.append(",\"mapping\":{\"path\":");
+                ProtocolEmitter.str(b, g.mapping());
+                b.append('}');
+            }
+            b.append(",\"stereotypes\":");
+            ProtocolEmitter.stereotypes(b, g.stereotypes());
+            b.append('}');
+        }
+        b.append(']');
+        optional(b, "description", p.description());
+        b.append(",\"name\":");
+        ProtocolEmitter.str(b, p.name());
+        b.append(",\"package\":");
+        ProtocolEmitter.str(b, p.pkg());
+        b.append(",\"sourceInformation\":");
+        ProtocolEmitter.srcInfo(b, p.sourceInformation());
+        b.append(",\"stereotypes\":");
+        ProtocolEmitter.stereotypes(b, p.stereotypes());
+        b.append(",\"taggedValues\":");
+        ProtocolEmitter.taggedValues(b, p.taggedValues());
+        optional(b, "title", p.title());
+        b.append('}');
+    }
+
+    private static void optional(StringBuilder b, String key, @com.legend.base.Nullable String value) {
+        if (value != null) {
+            b.append(",\"").append(key).append("\":");
+            ProtocolEmitter.str(b, value);
+        }
+    }
+
+    private static void deploymentTarget(StringBuilder b, Protocol.PDeploymentTarget t) {
+        b.append("{\"connection\":");
+        ProtocolEmitter.str(b, t.connection());
+        b.append(",\"keep\":[");
+        for (int i = 0; i < t.keep().size(); i++) {
+            Protocol.PKeep k = t.keep().get(i);
+            b.append(i > 0 ? "," : "").append("{\"rule\":");
+            switch (k.rule()) {
+                case Protocol.PKeepRows r -> b.append("{\"_type\":\"LastRows\",\"rows\":").append(r.rows()).append('}');
+                case Protocol.PKeepFor f -> {
+                    b.append("{\"_type\":\"Last\",\"duration\":");
+                    ProtocolEmitter.str(b, f.duration());
+                    b.append('}');
+                }
+                case Protocol.PKeepAll a -> b.append("{\"_type\":\"All\"}");
+                case Protocol.PKeepCurrent c -> b.append("{\"_type\":\"Current\"}");
+                case Protocol.PKeepVersions v -> b.append("{\"_type\":\"Versions\"}");
+            }
+            b.append(",\"scope\":");
+            ProtocolEmitter.str(b, k.scope());
+            b.append('}');
+        }
+        b.append("]}");
+    }
+
+    private static void appDirNode(StringBuilder b, String id) {
+        b.append("{\"appDirId\":").append(id).append(",\"level\":\"DEPLOYMENT\"}");
+    }
+
+    private static void ingestDataset(StringBuilder b, Protocol.PIngestDataset d) {
+        b.append("{\"ingestPartitionColumns\":");
+        strings(b, d.ingestPartitionColumns());
+        b.append(",\"name\":");
+        ProtocolEmitter.str(b, d.name());
+        b.append(",\"preprocessors\":[],\"primaryKey\":");
+        strings(b, d.primaryKey());
+        if (d.privacyClassification() != null) {
+            b.append(",\"privacyClassification\":{\"sensitivity\":");
+            ProtocolEmitter.str(b, d.privacyClassification());
+            b.append('}');
+        }
+        if (d.retention() != null) {
+            b.append(",\"retention\":");
+            switch (d.retention()) {
+                case Protocol.PIngestLast l -> {
+                    b.append("{\"_type\":\"Last\",\"duration\":");
+                    ProtocolEmitter.str(b, l.duration());
+                    b.append('}');
+                }
+                case Protocol.PIngestLastRows r -> b.append("{\"_type\":\"LastRows\",\"rows\":").append(r.rows())
+                        .append('}');
+            }
+        }
+        b.append(",\"source\":");
+        switch (d.source()) {
+            case Protocol.PIngestColumns cols -> {
+                b.append("{\"_type\":\"serializedSource\",\"schema\":{\"_type\":\"relationType\",\"columns\":[");
+                for (int i = 0; i < cols.columns().size(); i++) {
+                    if (i > 0) {
+                        b.append(',');
+                    }
+                    TypeExpression.Column col = cols.columns().get(i);
+                    b.append("{\"genericType\":");
+                    ProtocolEmitter.genericType(b, col.type());
+                    b.append(",\"multiplicity\":");
+                    ProtocolEmitter.multiplicity(b, col.multiplicity());
+                    b.append(",\"name\":");
+                    ProtocolEmitter.str(b, col.name());
+                    b.append(",\"sourceInformation\":");
+                    ProtocolEmitter.srcInfo(b, col.pos());
+                    b.append('}');
+                }
+                b.append("]}}");
+            }
+            case Protocol.PIngestFunction fn -> {
+                b.append("{\"_type\":\"FunctionSource\",\"function\":");
+                ProtocolEmitter.lambda(b, fn.function());
+                b.append('}');
+            }
+        }
+        b.append(",\"storageLayoutClusterColumns\":");
+        strings(b, d.storageLayoutClusterColumns());
+        b.append(",\"storageLayoutPartitionColumns\":");
+        strings(b, d.storageLayoutPartitionColumns());
+        if (d.writeMode() != null) {
+            b.append(",\"writeMode\":{\"_type\":");
+            ProtocolEmitter.str(b, d.writeMode());
+            b.append('}');
+        }
+        b.append('}');
+    }
+
+    private static void strings(StringBuilder b, List<String> values) {
+        b.append('[');
+        for (int i = 0; i < values.size(); i++) {
+            if (i > 0) {
+                b.append(',');
+            }
+            ProtocolEmitter.str(b, values.get(i));
+        }
+        b.append(']');
+    }
+
     static void mongoDatabase(StringBuilder b, Protocol.PMongoDatabase m) {
         b.append("{\"_type\":\"MongoDatabase\",\"collections\":[");
         for (int i = 0; i < m.collections().size(); i++) {

@@ -195,7 +195,7 @@ export function decimalToScalar(raw: unknown, scale: number): Scalar {
 }
 
 /** One column's decoder: a vector and a row to the value, exactly as stored (values.ts). */
-type Decode = (vector: ArrowishVector, row: number) => Scalar;
+export type Decode = (vector: ArrowishVector, row: number) => Scalar;
 
 /** The raw stored value of a row, across Arrow's chunks: what `get()` would round. */
 function rawAt(vector: ArrowishVector, row: number): unknown {
@@ -211,9 +211,10 @@ function rawAt(vector: ArrowishVector, row: number): unknown {
  * A decoder for one column, chosen once from its Arrow STORAGE type -- what the database
  * wrote -- and exact: a DATE is its calendar day (never a local-midnight instant), a
  * TIMESTAMP keeps its microseconds, a DECIMAL its digits. What the value MEANS is the
- * plan's compiler type; this only keeps it exact.
+ * plan's compiler type; this only keeps it exact. Every Arrow reader's: the tab's DuckDB, and a
+ * Deephaven server's rows (deephaven-rows.ts), so a value reads the same whichever answered.
  */
-function decoderFor(type: unknown): Decode {
+export function decoderFor(type: unknown): Decode {
   const name = String(type ?? '');
   const nonNull = (d: Decode): Decode => (v, r) => (v.get(r) === null || v.get(r) === undefined ? null : d(v, r));
   if (type && typeof type === 'object' && 'scale' in type
@@ -368,14 +369,31 @@ export class DuckDbEngine implements QueryEngine {
   /** Remote files a mounted source reads over HTTP (`readsRemote`), for the receipt. */
   readonly #reads: string[] = [];
 
+  /** The connection reads each result whole (`query`): see the constructor. */
+  readonly #readsWhole: boolean;
+
   /** Where this engine's database keeps the settings a remote file's mount made on a connection (a session variable:
    *  B3's Q3), replayed on every connection its host opens: the tab's (duckdb-tab.ts), none where the host keeps them
    *  itself (Python's: the mount's answer carries them). */
   readonly settings: ConnectionSettings | undefined;
 
-  constructor(connection: ArrowishConnection, options: { readonly settings?: ConnectionSettings } = {}) {
+  /**
+   * `whole`: this connection reads every result in ONE round trip to DuckDB's worker (`query`), never streamed -- a
+   * capability chosen when the connection is made, as the streaming one is had (the branch below stays on capability).
+   * For a connection whose every result is small and never cancelled: the live engine's (duckdb-live.ts), measured
+   * (docs/DUCKDB_LIVE_2026_10_25.md §2): a streamed statement took two or three round trips, each ~1.3-4.8 ms, so its
+   * writes and refreshes spent most of their time in passage, not in DuckDB.
+   */
+  constructor(connection: ArrowishConnection,
+    options: { readonly whole?: boolean; readonly settings?: ConnectionSettings } = {}) {
     this.#conn = connection;
+    this.#readsWhole = options.whole === true;
     this.settings = options.settings;
+  }
+
+  /** Whether results here stream (the connection can, and was not made to read them whole). */
+  #streams(): boolean {
+    return !this.#readsWhole && typeof this.#conn.send === 'function';
   }
 
   /**
@@ -491,7 +509,7 @@ export class DuckDbEngine implements QueryEngine {
       // superseded query simply never runs.
       if (signal?.aborted) throw signal.reason ?? new Error('aborted');
       const started = performance.now();
-      if (typeof this.#conn.send === 'function') {
+      if (this.#streams()) {
         const acc = new BatchAccumulator();
         await this.#batches(sql, signal, (batch) => acc.add(batch), bound);
         return acc.build(epoch, performance.now() - started);
@@ -536,7 +554,7 @@ export class DuckDbEngine implements QueryEngine {
       if (signal?.aborted) throw signal.reason ?? new Error('aborted');
       const started = performance.now();
       const params = plan.params ?? [];
-      if (typeof this.#conn.send === 'function') {
+      if (this.#streams()) {
         await this.#batches(plan.sql, signal, (batch) =>
           onChunk(typedByPlan(toRawTable(batch, epoch, performance.now() - started), plan)), params);
         return;

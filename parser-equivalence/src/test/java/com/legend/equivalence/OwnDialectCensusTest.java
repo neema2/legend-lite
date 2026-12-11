@@ -82,6 +82,19 @@ class OwnDialectCensusTest {
                     // the reference checks, 2026-10-21 (REVIEWED): the wrong-arity cases' generic class, the
                     // declared extension LITE-DESIGN-function-types-generics (§11) by purpose
                     "ReferenceIntegrityTest.java",
+                    // the one connection, 2026-10-29 (REVIEWED, found by the branch's first census run): a Deephaven
+                    // connection read as lite's own JSON (docs/ONE_CONNECTION_DESK_2026_10_28.md D1), the declared
+                    // extension LITE-DESIGN-deephaven-backend (OWN_CORPUS_DECISIONS §15)
+                    "PureV1ApiTest.java",
+                    // the desk's data products, 2026-10-29 (REVIEWED): Legend's ###Lakehouse Ingest read by lite's own
+                    // grammar, the declared extension LITE-DESIGN-lakehouse (OWN_CORPUS_DECISIONS §16)
+                    "LakehouseIngestTest.java",
+                    // the deployment program, 2026-11-15 (REVIEWED, found by the gate's parser_parity run): the planner
+                    // tests' models over the declared extension LITE-DESIGN-lakehouse (OWN_CORPUS_DECISIONS §16) --
+                    // ingests landing from topics and files, a Deployment and lite's own Kafka, Files and Simulated
+                    // connections (deployment-element, drop-location-connection, simulated-source-connection); IngestTopicsTest and DuckDbIngestPlansTest since B1 and C0, which
+                    // this lane had not run since
+                    "DeploymentPlannerTest.java", "DuckDbIngestPlansTest.java", "IngestTopicsTest.java",
                     // overloads by a relation's column type, 2026-11-03 (REVIEWED, register S146, the user's 2a): a
                     // user function's id spelling its relation's columns, its fixture two such overloads
                     "SignatureMangleTest.java",
@@ -195,6 +208,19 @@ class OwnDialectCensusTest {
                     // the reference checks, 2026-10-21 (REVIEWED): one generic class, the arity cases' subject; 1 -> 2
                     // the same day (the independent audit): a class extending its own type parameter, a crash's guard
                     java.util.Map.entry("ReferenceIntegrityTest.java", 2),
+                    // the one connection, 2026-10-29 (REVIEWED): its Deephaven connection model; 1 -> 2 (2026-12-10, main
+                    // 8348b1f9 merged into the Deephaven branch, found by PR #204's parser_parity run): its Kafka connection,
+                    // moved there by the merge from KafkaConnectionTest, lite's own (OWN_CORPUS_DECISIONS §16)
+                    java.util.Map.entry("PureV1ApiTest.java", 2),
+                    // the desk's data products, 2026-10-29 (REVIEWED): its two models, Legend's ###Lakehouse form and
+                    // the desk's shapes
+                    java.util.Map.entry("LakehouseIngestTest.java", 2),
+                    // the deployment program, 2026-11-15 (REVIEWED): DeploymentPlannerTest's stores, the in-tab
+                    // deployment, the delivered files' and the data product's models; IngestTopicsTest's and
+                    // DuckDbIngestPlansTest's stores
+                    java.util.Map.entry("DeploymentPlannerTest.java", 4),
+                    java.util.Map.entry("DuckDbIngestPlansTest.java", 1),
+                    java.util.Map.entry("IngestTopicsTest.java", 1),
                     // 0 -> 1 (2026-11-03, REVIEWED, S146): the id-spelling fixture, two overloads by a column's type
                     java.util.Map.entry("SignatureMangleTest.java", 1));
 

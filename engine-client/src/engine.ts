@@ -15,7 +15,7 @@
 import type { PlannedSql } from './planned-sql.ts';
 
 // the engine's shapes, records since the C5-T last round's T1 (query-engine.ts): read here by their importers
-export type { QueryEngine, RawColumn, RawTable } from './query-engine.ts';
+export type { QueryEngine, RawColumn, RawTable, ResultWindow, WindowedResult } from './query-engine.ts';
 export { QueryError, typedByPlan } from './query-engine.ts';
 import type { QueryEngine } from './query-engine.ts';
 

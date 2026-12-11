@@ -124,7 +124,7 @@ describe('the reader refuses a chart it cannot read, in words', () => {
   });
 
   it('a key it has no place for -- a newer DataCube\'s, or one misspelt -- is refused by name, with what it does say', () => {
-    assert.match(refusal({ colour: 'red' }), /^there is no "colour" in a chart \(it says version, mark, x, .*, frozen, kept\)$/);
+    assert.match(refusal({ palette: 'red' }), /^there is no "palette" in a chart \(it says version, mark, x, .*, frozen, kept\)$/);
     assert.match(optionRefusal({ animate: true }), /^there is no "animate" in its options \(it says orientation, stack, .*, ring\)$/);
   });
 
@@ -143,7 +143,7 @@ describe('the reader refuses a chart it cannot read, in words', () => {
 
   it('a value\'s mark, axis and show-as words, and keys it has no place for', () => {
     assert.equal(measureRefusal({ ...SUM_NOTIONAL, colour: 'red' }),
-      'there is no "colour" in measure 1 (it says column, fn, mark, axis, showAs)');
+      'there is no "colour" in measure 1 (it says column, fn, mark, axis, showAs, weight, title, pane)');
     assert.equal(measureRefusal({ ...SUM_NOTIONAL, mark: 'pie' }), 'measure 1\'s mark "pie" is not bar, line or area');
     assert.equal(measureRefusal({ ...SUM_NOTIONAL, axis: 'top' }), 'measure 1\'s axis "top" is not left or right');
     assert.equal(measureRefusal({ ...SUM_NOTIONAL, showAs: { kind: 'cumulative' } }),
@@ -165,7 +165,7 @@ describe('the reader refuses a chart it cannot read, in words', () => {
   });
 
   it('a grain it does not know, and bins that are no width or count of a number', () => {
-    assert.equal(refusal({ grain: 'hour' }), 'its grain "hour" is not one of day, week, month, quarter, year');
+    assert.equal(refusal({ grain: 'fortnight' }), 'its grain "fortnight" is not one of second, minute, minute5, minute15, minute30, hour, day, week, month, quarter, year');
     for (const bins of [{}, 10, { width: 'wide' }]) {
       assert.equal(refusal({ bins }), 'its bins have neither a width nor a count', JSON.stringify(bins));
     }
@@ -216,7 +216,7 @@ describe('the reader refuses a chart it cannot read, in words', () => {
       'layer 2\'s statistic "median" is not one of average, min, max');
     assert.equal(refusal({ layers: [{ kind: 'stat' }] }), 'layer 1\'s statistic null is not one of average, min, max');
     assert.equal(refusal({ layers: [{ kind: 'line', value: 1, colour: 'red' }] }),
-      'there is no "colour" in layer 1 (a line) (it says kind, value, measure, label)');
+      'there is no "colour" in layer 1 (a line) (it says kind, value, of, measure, label)');
     // a band reads no value: a key of another kind of layer has no place on it
     assert.equal(refusal({ layers: [{ kind: 'band', axis: 'y', from: 1, to: 2, measure: 0 }] }),
       'there is no "measure" in layer 1 (a band) (it says kind, axis, from, to, label)');
@@ -287,6 +287,12 @@ describe('a change by hand (editChart): a new column across, a kind, options, an
     // the grain moved to a text column is judged, never quietly dropped
     assert.deepEqual(chartProblems(editChart(BY_MONTH, { x: 'region', grain: 'month' }, CUBE), CUBE),
       ['\'region\' is not a date: it has no month.']);
+  });
+
+  it('a date-time by 5 minutes runs in time; a date has no time of day to take to it (K3)', () => {
+    assert.deepEqual(chartProblems(editChart(BAR, { x: 'booked_at', grain: 'minute5' }, CUBE), CUBE), []);
+    assert.deepEqual(chartProblems(editChart(BAR, { x: 'trade_date', grain: 'minute5' }, CUBE), CUBE),
+      ['\'trade_date\' is a date, with no time of day: a period of 5 minutes is a date-time\'s.']);
   });
 
   it('the column across taken away takes its grain with it, and the chart asks for one -- none is made up', () => {
@@ -863,13 +869,31 @@ describe('rules the chart model does not keep yet: a slot nothing draws refused,
     assert.ok(typeof read === 'string' || chartProblems(read, CUBE).length > 0, JSON.stringify(read));
   });
 
+  it('colour by value is a treemap\'s: refused on another kind by name, taken away by a change of kind', () => {
+    const treemap = readChart({ ...SAVED, mark: 'treemap', colour: { column: 'notional', fn: 'value' }, options: { legend: 'top', colourReach: 0.03 } });
+    assert.notEqual(typeof treemap, 'string', String(treemap));
+    const bar = readChart({ ...SAVED, colour: { column: 'notional', fn: 'value' } });
+    assert.notEqual(typeof bar, 'string', String(bar));
+    assert.match(chartProblems(bar as ChartSpec, CUBE).join(' '), /has no colour by value: a treemap has/);
+    assert.match(refusal({ options: { legend: 'top', colourReach: -1 } }), /colour reach -1 is not a number above zero/);
+    const moved = editChart(treemap as ChartSpec, { mark: 'bar' }, CUBE);
+    assert.equal(drilledView(moved).spec.colour, undefined, 'a bar has no colour by value');
+  });
+
+  it("a measure's title is words: a number or a blank one is refused, words are read", () => {
+    assert.match(refusal({ y: [{ column: 'notional', fn: 'sum', title: 5 }] }), /title is not words/);
+    assert.match(refusal({ y: [{ column: 'notional', fn: 'sum', title: '  ' }] }), /title is not words/);
+    const read = readChart({ ...SAVED, y: [{ column: 'notional', fn: 'sum', title: 'book value' }] });
+    assert.notEqual(typeof read, 'string', String(read));
+  });
+
   it('a flag of the options or the chart that is not true or false is refused, as half and ring are', () => {
     // frozen "false" was read and kept the chart frozen; labels "yes" was drawn as labels shown
     const refused = (saved: Record<string, unknown>): boolean => {
       const read = readChart(saved);
       return typeof read === 'string' || chartProblems(read, CUBE).length > 0;
     };
-    const read = ['labels', 'smooth', 'step', 'logAxis', 'zoom', 'brush', 'decal', 'dim', 'toolbox']
+    const read = ['labels', 'smooth', 'step', 'logAxis', 'fitAxis', 'zoom', 'brush', 'decal', 'dim', 'toolbox']
       .filter((flag) => !refused({ ...SAVED, options: { [flag]: 'yes' } })).map((flag) => `options.${flag} "yes"`);
     if (!refused({ ...SAVED, frozen: 'false' })) read.push('frozen "false"');
     assert.deepEqual(read, [], 'read and drawn as if true');
@@ -895,5 +919,161 @@ describe('rules the chart model does not keep yet: a slot nothing draws refused,
       ['greaterThanEqual 9007199254740000', 'lessThan 9007199254741000']);
     assert.deepEqual(said(brushConditions(byId, ids, { kind: 'across', values: [9007199254740000n], upper: 9007199254741000n })),
       ['greaterThanEqual 9007199254740000', 'lessThan 9007199254741000']);
+  });
+});
+
+describe('the stock chart\'s words (docs/DEEPHAVEN_TRADER_DEMOS_2026_10_24.md K14): read, and judged', () => {
+  const PRICES: CubeSnapshot = {
+    source: { query: element('tape') },
+    columns: [
+      { name: 'ticker', type: 'String' },
+      { name: 'at', type: 'DateTime' },
+      { name: 'seq', type: 'Integer', kind: 'dimension' },
+      { name: 'price', type: 'Float' },
+      { name: 'prevClose', type: 'Float' },
+      { name: 'size', type: 'Float' },
+    ],
+    derived: [], rows: [], pivotOn: [], sorts: [], epoch: 1,
+  };
+  const LAST: ChartMeasure = { column: 'price', fn: 'maxBy', weight: 'seq', title: 'last' };
+  const PREV: ChartMeasure = { column: 'prevClose', fn: 'max' };
+  const VOLUME: ChartMeasure = { column: 'size', fn: 'sum', pane: 'below' };
+  const STOCK = of('area', {
+    x: 'at', grain: 'second', y: [LAST, VOLUME],
+    layers: [{ kind: 'line', of: PREV, label: 'prior close' }, { kind: 'threshold', of: PREV }, { kind: 'last' }],
+    options: { ...OPTIONS, sort: { by: 'x', direction: 'asc' }, fitAxis: true, spans: [{ seconds: 60 }, { seconds: 300 }, { seconds: 3600, grain: 'minute' }, { seconds: 0, grain: 'minute5' }], span: 300 },
+  });
+
+  it('a stock chart is read and drawn: a line at a measure\'s value, a threshold of one, the latest tagged, volume beneath, spans', () => {
+    assert.deepEqual(chartProblems(STOCK, PRICES), []);
+    // as a page saves it, read back
+    const read = readChart(JSON.parse(JSON.stringify(STOCK)));
+    assert.equal(typeof read, 'object', String(read));
+  });
+
+  it('a layer has a value or a measure\'s, never both nor neither; its measure is read as any', () => {
+    assert.equal(refusal({ layers: [{ kind: 'line', value: 1, of: { column: 'notional', fn: 'max' } }] }),
+      'layer 1 has a value and a measure\'s value: one or the other');
+    assert.equal(refusal({ layers: [{ kind: 'threshold' }] }), 'layer 1 has no value');
+    assert.equal(refusal({ layers: [{ kind: 'line', of: { column: 'notional', fn: 'mean' } }] }),
+      'layer 1\'s measure is not a column and an aggregate');
+    assert.equal(refusal({ layers: [{ kind: 'last', value: 3 }] }),
+      'there is no "value" in layer 1 (a last) (it says kind, measure, label)');
+  });
+
+  it('a pane is below; spans are seconds, 0 all of it', () => {
+    assert.equal(measureRefusal({ column: 'notional', fn: 'sum', pane: 'above' }), 'measure 1\'s pane "above" is not below');
+    assert.equal(optionRefusal({ spans: [] }), 'its spans [] are not a list of seconds (0: all of it), each with its grain or none');
+    assert.equal(optionRefusal({ spans: [300] }), 'its spans [300] are not a list of seconds (0: all of it), each with its grain or none');
+    assert.equal(optionRefusal({ spans: [{ seconds: 60, grain: 'tick' }] }),
+      'its spans [{"seconds":60,"grain":"tick"}] are not a list of seconds (0: all of it), each with its grain or none');
+    assert.equal(optionRefusal({ span: -60 }), 'its span -60 is not a number of seconds (0: all of it)');
+  });
+
+  it('a layer\'s measure the cube has not is refused, as a plotted one is', () => {
+    const missing = { ...STOCK, layers: [{ kind: 'line' as const, of: { column: 'close', fn: 'max' as const } }] };
+    assert.deepEqual(chartProblems(missing, PRICES), ['The cube has no column \'close\'.']);
+  });
+
+  it('a pane beneath: on bars, lines and areas drawn upright, one value kept in the chart, no split, no small multiples', () => {
+    const { spans: _spans, span: _span, ...unspanned } = STOCK.options;
+    assert.deepEqual(chartProblems({ ...STOCK, mark: 'pie', layers: [], options: unspanned }, PRICES)
+      .filter((p) => p.includes('pane')), ['A pie draws no pane beneath it: bars, lines and areas drawn upright do.']);
+    assert.ok(chartProblems({ ...STOCK, y: [VOLUME] }, PRICES).includes('Every value is beneath the chart: keep one in it.'));
+    assert.ok(chartProblems({ ...STOCK, split: 'ticker' }, PRICES)
+      .includes('A split draws one value: none of the chart\'s values is beneath it.'));
+  });
+
+  it('a span\'s grain is one its time across takes', () => {
+    const onDays = { ...PRICES, columns: PRICES.columns.map((c) => (c.name === 'at' ? { ...c, type: 'StrictDate' } : c)) };
+    const { grain: _g, ...daily } = STOCK;
+    assert.ok(chartProblems({ ...daily, options: { ...STOCK.options, spans: [{ seconds: 0, grain: 'second' }] } }, onDays)
+      .includes("'at' is not taken to the second: a span cannot draw it so."));
+  });
+
+  it('a span of time is of a date or a time across', () => {
+    const { grain: _grain, ...ungrained } = STOCK;
+    const byName: ChartSpec = { ...ungrained, x: 'ticker', layers: [], y: [LAST] };
+    assert.ok(chartProblems(byName, PRICES).includes('A span of time is shown of a date or a time across, on bars, lines and areas.'));
+  });
+});
+
+
+describe('a news feed (docs/DEEPHAVEN_TRADER_DEMOS_2026_10_24.md K15): its slots read and judged, its query the cube\'s rows', () => {
+  const WIRE: CubeSnapshot = {
+    source: { query: element('news') },
+    columns: [
+      { name: 'id', type: 'String' },
+      { name: 'at', type: 'DateTime' },
+      { name: 'headline', type: 'String' },
+      { name: 'body', type: 'String' },
+      { name: 'category', type: 'String' },
+      { name: 'weight', type: 'String' },
+      { name: 'tone', type: 'Float' },
+      { name: 'tickers', type: 'String' },
+      { name: 'ticker', type: 'String' },
+      { name: 'sector', type: 'String' },
+    ],
+    derived: [], rows: [], pivotOn: [], sorts: [], epoch: 1,
+    filter: { kind: 'condition', column: 'sector', operator: 'equal', value: 'Technology' },
+  };
+  const SLOTS = { headline: 'headline', time: 'at', body: 'body', tags: ['category'], weight: 'weight', tickers: 'tickers', tone: 'tone', key: 'id' };
+  const FEED: ChartSpec = { version: 2, mark: 'feed', y: [], feed: SLOTS, options: { ...OPTIONS, limit: 40 } };
+
+  it('a feed is read and drawn: its slots each a column of the cube', () => {
+    assert.deepEqual(chartProblems(FEED, WIRE), []);
+    const read = readChart(JSON.parse(JSON.stringify(FEED)));
+    assert.equal(typeof read, 'object', String(read));
+  });
+
+  it('its query: the cube\'s rows under its filter, its slots\' columns and the filter\'s, the newest first, a tie by its key', () => {
+    const { snapshot, scope } = chartQuery(WIRE, FEED);
+    assert.deepEqual(snapshot.rows, []);
+    assert.deepEqual(snapshot.measures, []);
+    assert.deepEqual(snapshot.columns.map((c) => c.name).sort(),
+      ['at', 'body', 'category', 'headline', 'id', 'sector', 'tickers', 'tone', 'weight']);
+    assert.deepEqual(snapshot.filter, WIRE.filter);
+    assert.deepEqual(snapshot.sorts, [{ column: 'at', direction: 'desc' }, { column: 'id', direction: 'desc' }]);
+    assert.equal(scope.limit, 40);
+  });
+
+  it('what stops one: no slots, a column the cube has not, a time not a time, a tone not a number, a headline not text', () => {
+    const { feed: _feed, ...bare } = FEED;
+    assert.deepEqual(chartProblems(bare, WIRE), ['A news feed needs its headline and time columns (feed: headline, time).']);
+    assert.deepEqual(chartProblems({ ...FEED, feed: { ...SLOTS, source: 'wire' } }, WIRE), ['The cube has no column \'wire\'.']);
+    assert.deepEqual(chartProblems({ ...FEED, feed: { ...SLOTS, time: 'headline' } }, WIRE),
+      ['A feed\'s time is a date or a date-time: \'headline\' is String.']);
+    assert.deepEqual(chartProblems({ ...FEED, feed: { ...SLOTS, tone: 'sector' } }, WIRE),
+      ['A feed\'s tone is a number from -1 to 1: \'sector\' is String.']);
+    assert.deepEqual(chartProblems({ ...FEED, feed: { ...SLOTS, headline: 'tone' } }, WIRE), ['A feed\'s headline is text: \'tone\' is Float.']);
+    assert.deepEqual(chartProblems({ ...FEED, x: 'sector' }, WIRE),
+      ['A news feed draws its rows into its slots: it has nothing across, nothing plotted and no split.']);
+    assert.ok(chartProblems({ ...of('bar', { x: 'sector' }), feed: SLOTS }, WIRE).includes('A bar has no cards: a news feed has.'));
+  });
+
+  it('a saved feed\'s slots are columns\' names, its words all known', () => {
+    assert.equal(refusal({ mark: 'feed', feed: { headline: 'h' } }), 'its feed {"headline":"h"} names no headline and time columns');
+    assert.equal(refusal({ mark: 'feed', feed: { headline: 'h', time: 't', colour: 'c' } }),
+      'there is no "colour" in its feed (it says headline, time, body, source, tags, weight, tickers, tone, key)');
+    assert.equal(refusal({ mark: 'feed', feed: { headline: 'h', time: 't', tone: 3 } }), 'its feed\'s tone 3 is not a column\'s name');
+    assert.equal(refusal({ mark: 'feed', feed: { headline: 'h', time: 't', tags: 'category' } }),
+      'its feed\'s tags "category" are not a list of columns\' names');
+  });
+
+  it('a chart made a feed by its kind: what it plotted goes, its slots start at the cube\'s first date-time and text', () => {
+    const made = editChart(of('bar', { x: 'sector', split: 'weight' }), { mark: 'feed' }, WIRE);
+    assert.equal(made.mark, 'feed');
+    assert.deepEqual(made.y, []);
+    assert.equal(made.x, undefined);
+    assert.equal(made.split, undefined);
+    assert.deepEqual(made.feed, { headline: 'id', time: 'at' });
+    // and back: its slots go with it, what a bar needs asked for by name
+    const back = editChart(FEED, { mark: 'bar' }, WIRE);
+    assert.equal(back.feed, undefined);
+    assert.ok(chartProblems(back, WIRE).includes('Pick a column across.'));
+  });
+
+  it('a feed follows no grouping: the cube\'s pivots leave it as it is', () => {
+    assert.equal(followCube(FEED, { ...WIRE, rows: ['sector'] }), FEED);
   });
 });

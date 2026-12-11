@@ -65,12 +65,13 @@ import {
 import { chartTitle, gridTitle, nextPageId, textTitle, timeseriesTitle } from '../page-ids.ts';
 import type { PageCommand } from '../page-commands.ts';
 import type { CubeDocument, CubeSource, InputPort } from '../cube-document.ts';
-import type { GridCopy, PageDocument } from '../page-document.ts';
+import type { GridCopy, GridLink, PageDocument } from '../page-document.ts';
 import { CubeRefusal, sameValue, withoutConditions, type CubeSnapshot, type FilterNode, type FilterValue } from '../snapshot.ts';
 import type { SettingValues } from '../settings.ts';
 import type { ResultTable, Scalar } from '../../../engine-client/src/result.ts';
 import type { Lambda } from '../../../pure-protocol/src/index.ts';
 import { lazily } from '../lazily.ts';
+import { cellFilterValue } from '../value-filter.ts';
 import { TS_STATES, tsStateOf, type TimeseriesSpec, type TsState } from '../timeseries-spec.ts';
 import type { TimeseriesView, TsGrid, TsTogether } from '../ui/timeseries-view.ts';
 import type { TsReader } from '../timeseries-text.ts';
@@ -183,6 +184,9 @@ export interface SpawnOptions {
   readonly onMoveToSheet?: (sheet: string | null) => void;
   /** Its configuration, when not the spawning grid's: Show Grid's, a chart's values as its Column Properties. */
   readonly configuration?: CubeConfiguration;
+  /** A row picked in it (clicked, or moved to by its arrows): the row's value of a column, by its name (undefined: it
+   *  shows no such column). The page takes the grids it links to that value (page-document.ts GridLink). */
+  readonly onRowPicked?: (valueOf: (column: string) => FilterValue | null | undefined) => void;
   /** Where its windows that set it dock (CubeAppOptions.dock): a flow's box, its flow's settings pane. */
   readonly dock?: HTMLElement;
   /** A flow's box's New Box After (CubeAppOptions.onStepAfter, FL9): the gesture made in a box after it. */
@@ -205,9 +209,10 @@ export interface SpawnedGrid {
   dispose(): void;
   /** What its charts need from it. */
   chartSource(): ChartSource;
-  /** Told each time a view lands ('view'), each time its state changes, a view or a width ('change'), each time where
-   *  its rows are changes, a snap or going live ('plane'), and -- before that -- when it moved them itself ('moved'). */
-  on(event: 'view' | 'change' | 'plane' | 'moved', fn: () => void): () => void;
+  /** Told each time a view lands ('view'), each time a live source ticked its rows ('ticked'), each time its state
+   *  changes, a view or a width ('change'), each time where its rows are changes, a snap or going live ('plane'), and --
+   *  before that -- when it moved them itself ('moved'). */
+  on(event: 'view' | 'ticked' | 'change' | 'plane' | 'moved', fn: () => void): () => void;
   /** The copy it reads (a snap), as its page writes it down; undefined: it reads its rows live. */
   readonly copy?: GridCopy | undefined;
   /** Its part of its tile's header, at its right: its zones' way back, while they are folded. */
@@ -595,6 +600,8 @@ export class CubePage {
   readonly #kept = new Map<string, SpawnedGrid>();
   /** Each grid's title as it was made, so a saved page writes only a title someone gave it. */
   readonly #titles = new Map<string, string>();
+  /** Each linked grid's link (page-document.ts GridLink): the grids a row picked in it takes to that row's value. */
+  readonly #links = new Map<string, GridLink>();
   /**
    * WHAT A SAVED PAGE HAS THAT THIS ONE COULD NOT OPEN (a grid whose source was not opened, a chart reading one): each
    * view kept as its page saved it, a tile saying why in its place -- written back, never dropped (P9).
@@ -942,6 +949,20 @@ export class CubePage {
   /** The sheet a tile is on. */
   #sheetOf(tile: string): Sheet | undefined {
     return this.#sheets.find((s) => s.board.title(tile) !== undefined);
+  }
+
+  /** Whether tile `id` is on a sheet not shown (or a saved page puts it on one): a chart there waits to draw
+   *  (ChartPanelOptions.held). A tile on no sheet yet is not: it draws. */
+  #offScreen(id: string): boolean {
+    const sheet = this.#sheetOf(id) ?? this.#planned.get(id);
+    return sheet !== undefined && sheet !== this.#shown;
+  }
+
+  /** The sheets changed or another is shown: the charts now on the sheet shown that waited draw (ChartPanel.wake), and
+   *  the page's host told. */
+  #sheetsChanged(): void {
+    for (const [id, chart] of this.#charts) if (!this.#offScreen(id)) chart.panel.wake();
+    this.#options.onSheets?.();
   }
 
   /**
@@ -1611,6 +1632,21 @@ export class CubePage {
     return this.#shown.id;
   }
 
+  /**
+   * Whether the sheet shown shows grid `id`'s rows: the grid itself, or a chart that reads it -- in front of a stack or
+   * behind another tile there (a feed in front reads the grid stacked behind it). What a host's live rows wait on: a
+   * grid no sheet on screen shows need not run at each tick (the trading desk's ten tabs).
+   */
+  showsGrid(id: string): boolean {
+    // a flow's boxes too: what the sheet shows, whatever its layout
+    const on = new Set(sheetTiles(this.#shown));
+    if (on.has(id)) return true;
+    for (const [chart, tile] of this.#charts) {
+      if (on.has(chart) && (tile.link.grid ?? tile.link.detached?.from) === id) return true;
+    }
+    return false;
+  }
+
   /** Said by the sheet shown, to a screen reader (an undo: what it undid). */
   say(text: string): void {
     this.#shown.board.say(text);
@@ -1875,7 +1911,7 @@ export class CubePage {
     this.#drawShownSeries();
     this.#releaseKept();
     for (const tile of this.#series.values()) tile.paint();
-    this.#options.onSheets?.();
+    this.#sheetsChanged();
     this.#options.onTiles?.();
     this.#options.onChange();
   }
@@ -1895,7 +1931,7 @@ export class CubePage {
     next.host.hidden = false;
     this.#shown = next;
     this.#drawShownSeries();
-    this.#options.onSheets?.();
+    this.#sheetsChanged();
   }
 
   /** A sheet after the last, shown (`sync` shows a sheet that comes). */
@@ -2158,7 +2194,7 @@ export class CubePage {
   setEditing(editing: boolean): void {
     this.#editing = editing;
     for (const sheet of this.#sheets) sheet.board.setEditing(editing);
-    this.#options.onSheets?.();
+    this.#sheetsChanged();
   }
 
   /** How many tiles are on the page besides the cube's own grid: charts and added grids. */
@@ -2242,6 +2278,8 @@ export class CubePage {
         if (on?.kind === 'flow' && v) on.board.counted(id, v.totalRows ?? v.rows.rowCount);
         if (on?.kind === 'flow' && v) this.#askLacking(id, cube, on.board);
       }),
+      // a tick: its charts drawn again at once from their live rows, nothing else (V3)
+      cube.on('ticked', () => this.#tickGrid(id)),
       // its own changes are the page's: "changed since saved" re-reads the page
       cube.on('change', () => {
         this.#options.onChange();
@@ -2354,7 +2392,31 @@ export class CubePage {
         sheets: () => ({ locked: !this.#editing, others: this.#otherSheets(id) }),
         onMoveToSheet: (sheet: string | null) => this.moveToSheet(id, sheet),
       } : {}),
+      onRowPicked: (valueOf) => this.#follow(id, valueOf),
     };
+  }
+
+  /**
+   * A ROW PICKED IN A LINKED GRID (page-document.ts GridLink): each grid it links to taken to the row's value of the
+   * link's column -- its filter's equality on that column replaced by one to this value, a step of that grid's own (the
+   * refilter a chart's click makes), undone as any; a grid at that value already left as it is. A row with no value
+   * there (a total, an empty cell) takes none.
+   */
+  #follow(from: string, valueOf: (column: string) => FilterValue | null | undefined): void {
+    const link = this.#links.get(from);
+    if (!link) return;
+    const value = valueOf(link.column);
+    if (value === undefined || value === null) return;
+    const next: FilterNode = { kind: 'condition', column: link.column, operator: 'equal', value };
+    for (const to of link.to) {
+      const grid = this.#grids.get(to);
+      if (!grid) continue;
+      const filter = grid.source.snapshot.filter;
+      const top = filter === undefined ? [] : filter.kind === 'and' ? filter.children : [filter];
+      const old = top.filter((c) => c.kind === 'condition' && c.column === link.column && c.operator === 'equal');
+      if (old.length === 1 && sameValue(old[0], next)) continue;
+      grid.source.refilter(old, [next], `${link.column} ${String(value)}`);
+    }
   }
 
   /** Whether a chart -- a timeseries among them -- is on grid `id`'s sheet: its export then lays out that sheet, the grid
@@ -2487,8 +2549,13 @@ export class CubePage {
       // the page's charts with the same column across share a crosshair
       crosshair: this.#crosshair,
       shown: () => source().shown(),
+      // on a sheet not shown, its query waits until the sheet is (lazy about work: the trading desk's ten tabs)
+      held: () => this.#offScreen(id),
       // a detached chart has no grid's filter to put a click on
       onPick: (mark) => { if (link.grid !== null) this.#select(id, mark); },
+      // a feed's card picked takes the grids it links to its row's value; a ticker chip on it, to that ticker (K15)
+      onRow: (pick) => this.#follow(id, (column) => pick.ticker
+        ?? cellFilterValue(pick.row.get(column), undefined)),
       // its options a window among the page's windows, titled by its tile's name
       windowHost: this.#options.windowHost ?? this.#options.host,
       title: () => this.title(id) ?? chartTitle(id),
@@ -2637,6 +2704,16 @@ export class CubePage {
     }
   }
 
+  /** `grid` ticked: each chart that follows it drawn again at once (ChartPanel.tick). */
+  #tickGrid(grid: string): void {
+    for (const chart of this.#charts.values()) if (chart.link.grid === grid) chart.panel.tick();
+  }
+
+  /** Every grid ticked (a cube's own board, its one grid's tick): each chart that follows a grid drawn again at once. */
+  tick(): void {
+    for (const chart of this.#charts.values()) if (chart.link.grid !== null) chart.panel.tick();
+  }
+
   #reconcileGrid(grid: string, filter: FilterNode | undefined): void {
     for (const [id, chart] of this.#charts) {
       if (chart.link.grid !== grid || chart.conditions.length === 0) continue;
@@ -2673,7 +2750,13 @@ export class CubePage {
       const cube = cubeOf(id);
       if (cube === undefined) continue;
       const title = this.title(id);
-      views.push({ id, kind: 'grid', cube, ...(title !== undefined && title !== this.#titles.get(id) ? { title } : {}) });
+      // a link to the grids still on the page (one taken off is let go of)
+      const link = this.#links.get(id);
+      const to = link?.to.filter((t) => this.#grids.has(t) || this.#unavailable.get(t)?.kind === 'grid') ?? [];
+      views.push({
+        id, kind: 'grid', cube, ...(title !== undefined && title !== this.#titles.get(id) ? { title } : {}),
+        ...(link && to.length > 0 ? { link: { column: link.column, to } } : {}),
+      });
     }
     for (const id of this.#chartIds()) {
       const lost = this.#unavailable.get(id);
@@ -2686,6 +2769,9 @@ export class CubePage {
       const reads = chart.link.grid ?? chart.link.detached?.from;
       const cube = reads === undefined ? undefined : cubeOf(reads);
       if (!spec || cube === undefined) continue;
+      // a feed's link to the grids still on the page, as a grid's
+      const link = this.#links.get(id);
+      const to = link?.to.filter((t) => this.#grids.has(t) || this.#unavailable.get(t)?.kind === 'grid') ?? [];
       views.push({
         id,
         kind: 'chart',
@@ -2693,6 +2779,7 @@ export class CubePage {
         title: this.title(id) ?? id,
         spec,
         ...(chart.conditions.length > 0 ? { selection: chart.conditions } : {}),
+        ...(link && to.length > 0 ? { link: { column: link.column, to } } : {}),
       });
     }
     // the text tiles in reading order, each its own title only when someone gave it one
@@ -2745,6 +2832,11 @@ export class CubePage {
     this.setSheets(page.sheets);
     for (const view of page.views) {
       if (view.kind === 'grid' && view.title && this.#grids.has(view.id)) this.#sheetOf(view.id)?.board.rename(view.id, view.title);
+    }
+    // each grid's link as the page has it, and each feed's
+    this.#links.clear();
+    for (const view of page.views) {
+      if ((view.kind === 'grid' || view.kind === 'chart') && view.link) this.#links.set(view.id, view.link);
     }
     const sheetFor = new Map(page.sheets.flatMap((s) => layoutTilesOf(s.layout).map((t) => [t, s.id] as const)));
     // a flow's boxes, documents until one is shown (none is, as a page opens): each drawn from its cube
@@ -3699,13 +3791,22 @@ export class CubePage {
     const source = this.#sourceOf(chart.link);
     // a value as `region: EMEA`; a range's ends (a period, a bin, a brush) as `sold ≥ 2024-03-01`
     const sign: Partial<Record<string, string>> = { greaterThanEqual: '\u2265', greaterThan: '>', lessThan: '<', lessThanEqual: '\u2264' };
+    // a word looked for (a feed's keyword, K15): `headline or body contains "buyback"`, in one or several columns
+    const contains = (c: FilterNode): boolean => c.kind === 'condition'
+      && (c.operator === 'contains' || c.operator === 'containsCaseInsensitive');
     const words = chart.conditions.map((c) => c.kind === 'condition'
       ? (c.operator === 'isEmpty' ? `${source.label(c.column)}: (empty)`
-        : sign[c.operator] !== undefined ? `${source.label(c.column)} ${sign[c.operator]} ${String(c.value)}`
-          : `${source.label(c.column)}: ${String(c.value)}`)
-      : '');
+        : contains(c) ? `${source.label(c.column)} contains \u201c${String(c.value)}\u201d`
+          : sign[c.operator] !== undefined ? `${source.label(c.column)} ${sign[c.operator]} ${String(c.value)}`
+            : `${source.label(c.column)}: ${String(c.value)}`)
+      : c.kind === 'or' && c.children.length > 0 && c.children.every(contains)
+        && c.children.every((k) => sameValue((k as { value?: unknown }).value, (c.children[0] as { value?: unknown }).value))
+        ? `${c.children.map((k) => source.label((k as { column: string }).column)).join(' or ')} contains \u201c${String((c.children[0] as { value?: unknown }).value)}\u201d`
+        : '');
     chart.chip.hidden = words.length === 0;
     chart.chip.replaceChildren(this.#doc.createTextNode(words.join(', ')), chromeIcon(this.#doc, 'close'));
+    // a feed's keyword box says its keyword
+    chart.panel.selected(chart.conditions);
     chart.chip.title = 'Filtered to this; click to clear';
     chart.chip.setAttribute('aria-label', `Clear the filter to ${words.join(', ')}`);
   }

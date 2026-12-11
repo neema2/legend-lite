@@ -519,6 +519,9 @@ test_suite(
         "//datacube:verify_flow_test",
         "//datacube:verify_join_test",
         "//datacube:verify_layout_test",
+        # the trading desk on DataCube's static site, the market in the tab's own DuckDB (the Deephaven branch's; in
+        # //datacube:browser there until main's PR 5 listed this lane's tests by name, 2026-12-11)
+        "//datacube:verify_live_desk_test",
         "//datacube:verify_page_test",
         "//datacube:verify_remote_test",
         "//datacube:verify_upload_test",
@@ -549,6 +552,9 @@ test_suite(
         # the SDLC's compile check is lite's own (2026-11-26)
         "//sdlc-server:core_grammar_test",
         "//sdlc-server:git_repository_test",
+        # the versions a site releases (docs/ONE_CONNECTION_DESK_2026_10_28.md D5): found in no lane by CI's lane guard on
+        # PR #204 (2026-12-10, main 8348b1f9 merged into the Deephaven branch)
+        "//sdlc-server:released_versions_test",
     ],
 )
 
@@ -761,6 +767,33 @@ test_suite(
         # #TS at scale (docs/TS_DECISIONS_2026_11_07.md item 7, 2026-11-07): manual, its numbers printed
         "//core:ts_scale_measure",
         "//core:ts_scale_measure_postgres",
+        # the Deephaven server's other manual tests, benches and hand tools (2026-12-10, main 8348b1f9 merged into the
+        # Deephaven branch, found in no lane by CI's lane guard on PR #204): manual as deephaven_test is, each needing
+        # the pinned Deephaven server (a 270 MB download); by hand, as before the merge
+        "//datacube:deephaven_board_test",
+        "//datacube:deephaven_corpus_test",
+        # DataCube's own app on Deephaven (DH23, DH24, 2026-10-23; the plain D0 page it replaced went with its test): a
+        # regroup, a pivot and a filter send only their own operations, the source's kept alive; a tick re-runs it from
+        # the live rows with nothing sent; it survives a Deephaven restart
+        "//datacube:deephaven_cube_test",
+        "//datacube:deephaven_desk_test",
+        "//datacube:deephaven_door_test",
+        "//datacube:deephaven_feed_test",
+        "//datacube:deephaven_first_bench",
+        "//datacube:deephaven_flat_test",
+        "//datacube:deephaven_market_test",
+        "//datacube:deephaven_network_bench",
+        "//datacube:deephaven_record",
+        "//datacube:deephaven_session_bench",
+        # Deephaven from the browser on the pinned Deephaven 42.7 (docs/DEEPHAVEN_PLAN_2026_10_22.md L3b, 2026-10-23):
+        # the tab's planner, sender and live reader against the server, no server of lite's between; manual until a
+        # per-push lane for it is the user's call (its server is a 270 MB download)
+        "//datacube:deephaven_test",
+        "//datacube:deephaven_tick_bench",
+        "//datacube:deephaven_tree_bench",
+        "//datacube:deephaven_walkthrough",
+        # the market simulator's measure on the Deephaven server (2026-12-10, the same lane guard, PR #204): by hand
+        "//datacube:market_measure",
         # the DataCube model design's measurement (docs/DATACUBE_MODEL_DESIGN_2026_10_10.md §11, 2026-10-10): manual
         "//datacube:model_scale_measure",
         # the timeseries SQL's measurement (docs/DATACUBE_TIMESERIES_DESIGN_2026_10_25.md, the SQL's size, 2026-10-30):
@@ -919,6 +952,27 @@ test_suite(
         "//core:iq_corpus_test",
         "//core:pg_regress_corpus_test",
         "//core:product_raise_probe",
+        # the Deephaven server's two (2026-12-10, main 8348b1f9 merged into the Deephaven branch): by hand until the
+        # user rules where they run (the night's servers lane is the candidate; it needs its map repacked)
+        # and the Deephaven server's other manual tests, benches and hand tools (2026-12-10, the same merge, found in no
+        # lane by CI's lane guard on PR #204): by hand, as before the merge
+        "//datacube:deephaven_board_test",
+        "//datacube:deephaven_corpus_test",
+        "//datacube:deephaven_cube_test",
+        "//datacube:deephaven_desk_test",
+        "//datacube:deephaven_door_test",
+        "//datacube:deephaven_feed_test",
+        "//datacube:deephaven_first_bench",
+        "//datacube:deephaven_flat_test",
+        "//datacube:deephaven_market_test",
+        "//datacube:deephaven_network_bench",
+        "//datacube:deephaven_record",
+        "//datacube:deephaven_session_bench",
+        "//datacube:deephaven_test",
+        "//datacube:deephaven_tick_bench",
+        "//datacube:deephaven_tree_bench",
+        "//datacube:deephaven_walkthrough",
+        "//datacube:market_measure",
         "//scripts/corpus:engine_stress",
         # the shrink-only check, here because heavy_dispatch lists every manual member of //gates:heavy by hand (the CI
         # clean sheet, 2026-12-07, phase 1b); it runs in //gates:local and gate.yml's shrink-only job, never dispatched

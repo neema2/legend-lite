@@ -1,0 +1,5 @@
+# simulated-source-connection
+
+| id | kind | legend-pure / legend-engine | lite | why, decided by | evidence | owner |
+|---|---|---|---|---|---|---|
+| simulated-source-connection | representation | legend-engine (`05a3d33`) has no connection for a simulated source: a deployment's datasets arrive from a real producer (a topic, a file); nothing upstream names rows a host makes beside its own database | lite's own connection type `Simulated` (`type: Simulated; specification: Simulated { world: 'market'; };`, JSON `_type:"simulated"`), no store and no query (`Databases.answersQueries` false, as `Kafka` and `Files`): a deployment whose live target is a tab's own DuckDB binds each landing to exactly one `Simulated` source, the world the tab simulates; a Deephaven target refuses one | the user, 2026-11-15 ("Keep simulated"; docs/DEPLOYMENT_DESIGN_2026_11_14.md §15.5a) | `parser/section/ConnectionSectionGrammar.java` `parseSimulatedSpec`; `protocol/Protocol.java` `PSimulatedSpec`; `model/ConnectionSpecification.java` `Simulated`; `planner/DeploymentPlanner.java` | a tab reading a real broker's topics instead |

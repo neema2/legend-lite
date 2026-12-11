@@ -38,7 +38,7 @@ public final class Connectors {
                     .orElseGet(() -> new Unbuilt(type, true, "its connector rides with the drivers (core/src/main/mongodb),"
                             + " and none is on the class path"));
             case DB2, MemSQL, Sybase, SybaseIQ, Composite, SqlServer, Hive, Presto, Redshift, Spanner, Athena, Oracle,
-                 Aurora -> new Unbuilt(type, false, null);
+                 Aurora, Deephaven -> new Unbuilt(type, false, null);
         };
     }
 

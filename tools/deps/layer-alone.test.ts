@@ -69,6 +69,10 @@ const COMPUTED_DOORS = new Map([
   ["engine-client/src/doors/tab-duckdb.ts new Worker(vendorAsset(vendor, 'duckdb-browser-eh.worker.js'))",
     "DuckDB's own worker, started by its door from the page's vendor directory, once the browser is known to run it:"
       + ' the run side instantiates DuckDB in the worker it is handed'],
+  // 2026-11-16 (claude/deephaven-3-browser, the merge of main 4dfbb5b7): out of the run layer's live reader
+  ['engine-client/src/doors/deephaven-api.ts import(url)',
+    "Deephaven's JS library, served by the Deephaven server at its own version (never bundled: DH11), loaded by its"
+      + ' door from the server it reads: the run side takes the loaded library'],
   ['engine-client/src/doors/warehouse.ts import(runtimeUrl)',
     "TeaVM's runtime for the warehouse's wire binding (vendor/warehouse/, //warehouse:sqlapi_page), loaded by its door:"
       + " the run side takes the loaded binding (2026-11-15, the C5-T fold-in)"],

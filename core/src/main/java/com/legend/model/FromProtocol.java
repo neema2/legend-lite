@@ -136,6 +136,14 @@ public final class FromProtocol {
         for (com.legend.protocol.Protocol.PPointer p : db.includedStores()) {
             includes.add(p.path());
         }
+        // `include Ingest x::Y` (LITE-DESIGN-lakehouse): the ingest's own database, which the model builder makes
+        // from its datasets, is included as any database is. Other typed includes keep what they had: none reaches
+        // the model (the stress corpus writes one of a store that does not exist, 66-store-surface.pure).
+        for (com.legend.protocol.Protocol.PIncludedStoreSpec spec : db.includedStoreSpecifications()) {
+            if ("Ingest".equals(spec.storeType())) {
+                includes.add(spec.path());
+            }
+        }
         List<DatabaseDefinition.SchemaDefinition> schemas = new java.util.ArrayList<>();
         List<DatabaseDefinition.TableDefinition> flatTables = new java.util.ArrayList<>();
         List<DatabaseDefinition.ViewDefinition> flatViews = new java.util.ArrayList<>();
@@ -680,6 +688,8 @@ public final class FromProtocol {
         for (Protocol.PDataSpaceContext ctx : pcs) {
             contexts.add(new DataSpaceDefinition.ExecutionContext(ctx.name(),
                     ctx.title(), ctx.description(), ctx.mapping(),
+                    ctx.mappingProvider() == null ? null : new DataSpaceDefinition.MappingProvider(
+                            ctx.mappingProvider().element(), ctx.mappingProvider().keys()),
                     ctx.defaultRuntime(),
                     ctx.testData() == null ? null
                             : ctx.testData().kind() + " #{"
@@ -790,6 +800,11 @@ public final class FromProtocol {
                     .StaticDatasource(s.athenaEndpoint() == null ? s.region()
                             : s.athenaEndpoint(), 0,
                             s.database() == null ? "" : s.database());
+            case Protocol.PDeephavenSpec s -> new ConnectionSpecification
+                    .Deephaven(s.host(), deephavenPort(s.port()), s.useTls());
+            case Protocol.PFilesSpec s -> new ConnectionSpecification.Files(s.location());
+            case Protocol.PSimulatedSpec s -> new ConnectionSpecification.Simulated(s.world());
+            case Protocol.PKafkaSpec s -> new ConnectionSpecification.Kafka(s.bootstrapServers(), s.schemaRegistry());
         };
         AuthenticationSpec auth = switch (r.authenticationStrategy()) {
             case Protocol.PH2Default d -> new AuthenticationSpec.DefaultH2();
@@ -825,6 +840,8 @@ public final class FromProtocol {
                             w.additionalGcpScopes() == null
                                     ? java.util.List.of()
                                     : w.additionalGcpScopes());
+            case Protocol.PPreSharedKey k ->
+                    new AuthenticationSpec.PreSharedKey(k.keyVaultReference());
         };
         // quoteIdentifiers rides the PROTOCOL record only (wire parity);
         // lite's SQL renderers decide quoting themselves, so the model
@@ -843,6 +860,14 @@ public final class FromProtocol {
         }
         return new ConnectionDefinition(qualifiedName, r.element(), type, spec,
                 auth, rowMappers);
+    }
+
+    /** A Deephaven server's port, which is a TCP port; any other number refused by name. */
+    private static int deephavenPort(long port) {
+        if (port < 1 || port > 65535) {
+            throw new UnsupportedConnectionShape("a Deephaven port is a TCP port (1 to 65535), not " + port);
+        }
+        return (int) port;
     }
 
 }

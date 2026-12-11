@@ -45,6 +45,16 @@ taking the same number forced the three renumberings below.
 
 The renumberings, kept for the citations they explain:
 
+**Renamed 2026-12-10, at main's merge (8348b1f9) into the Deephaven branch (`claude/deephaven-3-browser`).** The branch
+had taken S400 to S411 for its rows (agreed 2026-11-14: "the Deephaven line takes S400 to S499"); main gave S400 to S405
+to rows of its own from 2026-11-22. The branch's twelve rows are slug files now, per the rule above:
+S400 `ema-moving-average`, S401 `lakehouse-ingest-grammar`, S402 `ingest-read-modes`, S403 `ingest-function-dataset`,
+S404 `batch-milestoned-columns`, S405 `ingest-column-types`, S406 `batch-milestoned-digest`, S407 `deployment-element`,
+S408 `data-product-shape`, S409 `drop-location-connection`, S410 `simulated-source-connection`, S411 `check-on-connect`.
+A commit or document of the Deephaven branch before 2026-12-10 that names one of those numbers means the slug (before
+2026-11-14, `ema` was S112, and S105 before 2026-10-27; the ingest's rows were S113 to S117). Every citation in the tree
+was renamed with this note; main's own S400 to S405 keep their numbers.
+
 **Renumbered 2026-10-27, at main's merge into the timeseries branch (PR #77).** Main had given S104 to S111 to
 the plan path's rows (above); the timeseries branch's S104 of 2026-10-26 (functions generic over relations) is S112
 now, and every citation on the branch's side follows (a PR #77 description or commit of 2026-10-26 or 2026-10-27

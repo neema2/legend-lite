@@ -17,7 +17,11 @@ public sealed interface ConnectionSpecification
                 ConnectionSpecification.Snowflake,
                 ConnectionSpecification.Spanner,
                 ConnectionSpecification.Databricks,
-                ConnectionSpecification.BigQuery {
+                ConnectionSpecification.BigQuery,
+                ConnectionSpecification.Deephaven,
+                ConnectionSpecification.Kafka,
+                ConnectionSpecification.Files,
+                ConnectionSpecification.Simulated {
 
     /** The Pure class of the datasource specification that carries a connection's test data ({@link #testData}) where a
      *  Pure body builds the connection ({@code ^RelationalDatabaseConnection(datasourceSpecification = ^...)}):
@@ -137,4 +141,22 @@ public sealed interface ConnectionSpecification
     /** Engine's BigQuery datasource; carried for parse coverage. */
     record BigQuery(String projectId, String defaultDataset)
             implements ConnectionSpecification {}
+
+    /** A Deephaven server (lite's own, docs/DEEPHAVEN_PLAN_2026_10_22.md §4): its host, its gRPC port, and whether the
+     *  channel is TLS. Every field is written; none defaults (AGENTS invariant 4). */
+    record Deephaven(String host, int port, boolean useTls) implements ConnectionSpecification {}
+
+    /** A cluster's brokers (lite's own, docs/DEEPHAVEN_TABLES_AND_SOURCES_2026_10_29.md §4.6): where its topics are,
+     *  an Avro topic's schema registry (null: none); a topic's format is its ingest's read mode's
+     *  (docs/DEPLOYMENT_DESIGN_2026_11_14.md §5). No query runs on it; an ingest reads its topics. */
+    record Kafka(String bootstrapServers, @com.legend.base.Nullable String schemaRegistry)
+            implements ConnectionSpecification {}
+
+    /** A drop location (lite's own, docs/DEPLOYMENT_DESIGN_2026_11_14.md §11): where a delivered ingest's files
+     *  arrive, a URL. No query runs on it; a deployment lands its files. */
+    record Files(String location) implements ConnectionSpecification {}
+
+    /** A world simulated where its rows land (lite's own, docs/DEPLOYMENT_DESIGN_2026_11_14.md §9): a browser tab's,
+     *  publishing its topics and dropping its files there. No query runs on it; a deployment lands from it. */
+    record Simulated(String world) implements ConnectionSpecification {}
 }

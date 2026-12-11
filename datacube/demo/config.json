@@ -4,32 +4,9 @@
   "warehouse": "",
   "queryStore": "",
   "user": "me",
-  "projects": [
-    {
-      "groupId": "demo",
-      "artifactId": "trading",
-      "versionId": "0.0.0",
-      "title": "Trading demo",
-      "models": [
-        "./projects/trading/trading.pure",
-        "./projects/trading/runtime-duckdb.pure",
-        "./projects/trading/trading-data.pure"
-      ]
-    },
-    {
-      "groupId": "demo",
-      "artifactId": "markets",
-      "versionId": "0.0.0",
-      "title": "Markets on the trading model",
-      "models": [
-        "./projects/markets/trading-model.pure",
-        "./projects/markets/markets-model.pure",
-        "./projects/markets/markets-data.pure"
-      ]
-    }
-  ],
   "depot": {
-    "sdlc": "page"
+    "sdlc": "page",
+    "releases": "./releases/"
   },
   "vendor": "./vendor/"
 }

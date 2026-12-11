@@ -435,6 +435,13 @@ public final class Pure {
          *  island's W11, 2026-10-17); Pure's own {@code minBy} and {@code maxBy} take a number key. */
         public static final String MIN_BY = PKG + "minBy";
         public static final String MAX_BY = PKG + "maxBy";
+        /** An exponential moving average (docs/DEEPHAVEN_TRADER_DEMOS_2026_10_24.md, the trader screens' EMA,
+         *  2026-10-25): {@code ema(values, alpha)} folds a window's values in its order -- the first value, then each
+         *  {@code alpha * value + (1 - alpha) * so far}, a null skipped, a NaN carried -- the lowering's EMA. An
+         *  ordered window's aggregate only: a group's rows have no order. legend-pure and legend-engine have no
+         *  moving average but a window's {@code average} over a frame (the simple one), so none of this. User-facing
+         *  (LITE_SURFACE). */
+        public static final String EMA = PKG + "ema";
         public static final String AT_TIME = PKG + "atTime";
         /** A named zone, read by the database (2026-10-16, the Cypher island's zoned date-time leg):
          *  {@code instantIn(local, zone)} the instant a wall time names in the zone, {@code localIn(instant, zone)}
@@ -1049,6 +1056,7 @@ public final class Pure {
                     liteLocalName(Lite.DELETE),
                     liteLocalName(Lite.UPDATE),
                     liteLocalName(Lite.MERGE),
+                    liteLocalName(Lite.EMA),
                     liteLocalName(Lite.WITHOUT),
                     liteLocalName(Lite.READ),
                     liteLocalName(Lite.HAS_SAME_ELEMENTS));
@@ -1057,17 +1065,19 @@ public final class Pure {
      *  the catalog's generated AT_ groups. EngineHandlers adds them to the engine surface, joined by id like the
      *  engine's own rows. A method, not a field: the AT_ groups are initialized after this point in the class. */
     public static java.util.Map<String, List<com.legend.model.FunctionId>> liteSurfaceFunctions() {
-        return java.util.Map.of(
-                liteLocalName(Lite.NAVIGATE), AT_LEGEND_LITE_NAVIGATE,
-                liteLocalName(Lite.SOURCE_URL), AT_LEGEND_LITE_SOURCE_URL,
-                liteLocalName(Lite.JOIN_WITH_PREFIX), AT_LEGEND_LITE_JOIN_WITH_PREFIX,
-                liteLocalName(Lite.AS_OF_JOIN_WITH_PREFIX), AT_LEGEND_LITE_AS_OF_JOIN_WITH_PREFIX,
-                liteLocalName(Lite.DELETE), AT_LEGEND_LITE_DELETE,
-                liteLocalName(Lite.UPDATE), AT_LEGEND_LITE_UPDATE,
-                liteLocalName(Lite.MERGE), AT_LEGEND_LITE_MERGE,
-                liteLocalName(Lite.WITHOUT), AT_LEGEND_LITE_WITHOUT,
-                liteLocalName(Lite.READ), AT_LEGEND_LITE_READ,
-                liteLocalName(Lite.HAS_SAME_ELEMENTS), AT_LEGEND_LITE_HAS_SAME_ELEMENTS);
+        // eleven names since main's merge into the Deephaven branch (2026-12-10): Map.of takes ten
+        return java.util.Map.ofEntries(
+                java.util.Map.entry(liteLocalName(Lite.NAVIGATE), AT_LEGEND_LITE_NAVIGATE),
+                java.util.Map.entry(liteLocalName(Lite.SOURCE_URL), AT_LEGEND_LITE_SOURCE_URL),
+                java.util.Map.entry(liteLocalName(Lite.JOIN_WITH_PREFIX), AT_LEGEND_LITE_JOIN_WITH_PREFIX),
+                java.util.Map.entry(liteLocalName(Lite.AS_OF_JOIN_WITH_PREFIX), AT_LEGEND_LITE_AS_OF_JOIN_WITH_PREFIX),
+                java.util.Map.entry(liteLocalName(Lite.DELETE), AT_LEGEND_LITE_DELETE),
+                java.util.Map.entry(liteLocalName(Lite.UPDATE), AT_LEGEND_LITE_UPDATE),
+                java.util.Map.entry(liteLocalName(Lite.MERGE), AT_LEGEND_LITE_MERGE),
+                java.util.Map.entry(liteLocalName(Lite.EMA), AT_LEGEND_LITE_EMA),
+                java.util.Map.entry(liteLocalName(Lite.WITHOUT), AT_LEGEND_LITE_WITHOUT),
+                java.util.Map.entry(liteLocalName(Lite.READ), AT_LEGEND_LITE_READ),
+                java.util.Map.entry(liteLocalName(Lite.HAS_SAME_ELEMENTS), AT_LEGEND_LITE_HAS_SAME_ELEMENTS));
     }
 
     /** Every registered native in the lite-internal package — the
@@ -1691,6 +1701,8 @@ public final class Pure {
     /** The value at the smallest (largest) text key over {@code rowMapper(value, key)} rows ({@link Lite#MIN_BY},
      *  {@link Lite#MAX_BY}: the lowering's ARG_MIN and ARG_MAX, a text key where Pure's own take a number). */
     public static final NativeFunctionDefinition LITE_MIN_BY__ROW_MAPPER_MANY = signature("native function meta::legend::lite::minBy<T>(colRows:meta::pure::functions::math::mathUtility::RowMapper<T, meta::pure::metamodel::type::String>[*]):T[0..1];");
+    /** {@link Lite#EMA}: an ordered window's exponential moving average of its values. */
+    public static final NativeFunctionDefinition LITE_EMA__NUMBER_MANY__FLOAT_1 = signature("native function meta::legend::lite::ema(numbers:meta::pure::metamodel::type::Number[*], alpha:meta::pure::metamodel::type::Float[1]):meta::pure::metamodel::type::Float[0..1];");
     public static final NativeFunctionDefinition LITE_MAX_BY__ROW_MAPPER_MANY = signature("native function meta::legend::lite::maxBy<T>(colRows:meta::pure::functions::math::mathUtility::RowMapper<T, meta::pure::metamodel::type::String>[*]):T[0..1];");
     public static final NativeFunctionDefinition TIME_OF__DATE_1 = signature("native function meta::legend::lite::timeOf(d:meta::pure::metamodel::type::Date[1]):meta::pure::metamodel::type::StrictTime[1];");
     public static final NativeFunctionDefinition AT_TIME__DATE_1__STRICT_TIME_1 = signature("native function meta::legend::lite::atTime(d:meta::pure::metamodel::type::Date[1], t:meta::pure::metamodel::type::StrictTime[1]):meta::pure::metamodel::type::DateTime[1];");
@@ -3197,6 +3209,7 @@ public final class Pure {
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_DIVIDE_AS_THE_DATABASE = com.legend.model.FunctionId.ofAll(DIVIDE_AS_THE_DATABASE__NUMBER_1__NUMBER_1, DIVIDE_AS_THE_DATABASE__DECIMAL_1__DECIMAL_1__INTEGER_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_DIVIDE_ROUND = com.legend.model.FunctionId.ofAll(DIVIDE_ROUND__NUMBER_1__NUMBER_1__INTEGER_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_ELEMENT_ID = com.legend.model.FunctionId.ofAll(ELEMENT_ID__ANY_0_1, ELEMENT_ID__ANY_MANY);
+    public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_EMA = com.legend.model.FunctionId.ofAll(LITE_EMA__NUMBER_MANY__FLOAT_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_EQ_AS_WRITTEN = com.legend.model.FunctionId.ofAll(EQ_AS_WRITTEN__ANY_1__ANY_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_EQUAL_AS_WRITTEN = com.legend.model.FunctionId.ofAll(EQUAL_AS_WRITTEN__ANY_MANY__ANY_MANY);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_EQUAL_AS_WRITTEN_IN_PLACE = com.legend.model.FunctionId.ofAll(EQUAL_AS_WRITTEN_IN_PLACE__ANY_MANY__ANY_MANY);

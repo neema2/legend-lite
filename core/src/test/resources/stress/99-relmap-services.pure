@@ -3207,7 +3207,7 @@ Service stress::RMR_DeskActivity
       ]
       tests:
       [
-        // 9 rows; 6 of the aggregate cells are ZERO -- an entity with no children. COUNT(*) over the outer join would return 1.
+        // 8 rows; 5 of the aggregate cells are ZERO -- an entity with no children. COUNT(*) over the outer join would return 1.
         expected_rows:
         {
           serializationFormat: PURE_TDSOBJECT;
@@ -3220,7 +3220,7 @@ Service stress::RMR_DeskActivity
                   ExternalFormat
                   #{
                     contentType: 'application/json';
-                    data: '[{"bookId":"BK-CASH-US","name":"US Cash Equity","hasDeals":true},{"bookId":"BK-CASH-EU","name":"EMEA Cash Equity","hasDeals":true},{"bookId":"BK-VOL-01","name":"Volatility Arb","hasDeals":true},{"bookId":"BK-LEGACY","name":"Legacy Wind-down","hasDeals":false},{"bookId":"BK-EQ","name":"Equity derivatives","hasDeals":false},{"bookId":"BK-FX","name":"FX trading","hasDeals":false},{"bookId":"BK-RATES","name":"Rates trading","hasDeals":false},{"bookId":"BK-CREDIT","name":"Credit trading","hasDeals":false},{"bookId":"BK-CREDIT-SP1","name":"Credit trading","hasDeals":false}]';
+                    data: '[{"bookId":"BK-CASH-US","name":"US Cash Equity","hasDeals":true},{"bookId":"BK-CASH-EU","name":"EMEA Cash Equity","hasDeals":true},{"bookId":"BK-VOL-01","name":"Volatility Arb","hasDeals":true},{"bookId":"BK-LEGACY","name":"Legacy Wind-down","hasDeals":false},{"bookId":"BK-EQ","name":"Equity derivatives","hasDeals":false},{"bookId":"BK-FX","name":"FX trading","hasDeals":false},{"bookId":"BK-RATES","name":"Rates trading","hasDeals":false},{"bookId":"BK-CREDIT","name":"Credit trading","hasDeals":false}]';
                   }#;
               }#
           ]
@@ -3262,7 +3262,7 @@ Service stress::RM_CrossedDeskActivity
       ]
       tests:
       [
-        // 9 rows; 6 of the aggregate cells are ZERO -- an entity with no children. COUNT(*) over the outer join would return 1.
+        // 8 rows; 5 of the aggregate cells are ZERO -- an entity with no children. COUNT(*) over the outer join would return 1.
         expected_rows:
         {
           serializationFormat: PURE_TDSOBJECT;
@@ -3275,7 +3275,7 @@ Service stress::RM_CrossedDeskActivity
                   ExternalFormat
                   #{
                     contentType: 'application/json';
-                    data: '[{"bookId":"BK-CASH-US","name":"US Cash Equity","hasDeals":true},{"bookId":"BK-CASH-EU","name":"EMEA Cash Equity","hasDeals":true},{"bookId":"BK-VOL-01","name":"Volatility Arb","hasDeals":true},{"bookId":"BK-LEGACY","name":"Legacy Wind-down","hasDeals":false},{"bookId":"BK-EQ","name":"Equity derivatives","hasDeals":false},{"bookId":"BK-FX","name":"FX trading","hasDeals":false},{"bookId":"BK-RATES","name":"Rates trading","hasDeals":false},{"bookId":"BK-CREDIT","name":"Credit trading","hasDeals":false},{"bookId":"BK-CREDIT-SP1","name":"Credit trading","hasDeals":false}]';
+                    data: '[{"bookId":"BK-CASH-US","name":"US Cash Equity","hasDeals":true},{"bookId":"BK-CASH-EU","name":"EMEA Cash Equity","hasDeals":true},{"bookId":"BK-VOL-01","name":"Volatility Arb","hasDeals":true},{"bookId":"BK-LEGACY","name":"Legacy Wind-down","hasDeals":false},{"bookId":"BK-EQ","name":"Equity derivatives","hasDeals":false},{"bookId":"BK-FX","name":"FX trading","hasDeals":false},{"bookId":"BK-RATES","name":"Rates trading","hasDeals":false},{"bookId":"BK-CREDIT","name":"Credit trading","hasDeals":false}]';
                   }#;
               }#
           ]
@@ -3317,7 +3317,7 @@ Service stress::RM_JoinedDeskActivity
       ]
       tests:
       [
-        // 9 rows; 6 of the aggregate cells are ZERO -- an entity with no children. COUNT(*) over the outer join would return 1.
+        // 8 rows; 5 of the aggregate cells are ZERO -- an entity with no children. COUNT(*) over the outer join would return 1.
         expected_rows:
         {
           serializationFormat: PURE_TDSOBJECT;
@@ -3330,7 +3330,7 @@ Service stress::RM_JoinedDeskActivity
                   ExternalFormat
                   #{
                     contentType: 'application/json';
-                    data: '[{"bookId":"BK-CASH-US","name":"US Cash Equity","hasDeals":true},{"bookId":"BK-CASH-EU","name":"EMEA Cash Equity","hasDeals":true},{"bookId":"BK-VOL-01","name":"Volatility Arb","hasDeals":true},{"bookId":"BK-LEGACY","name":"Legacy Wind-down","hasDeals":false},{"bookId":"BK-EQ","name":"Equity derivatives","hasDeals":false},{"bookId":"BK-FX","name":"FX trading","hasDeals":false},{"bookId":"BK-RATES","name":"Rates trading","hasDeals":false},{"bookId":"BK-CREDIT","name":"Credit trading","hasDeals":false},{"bookId":"BK-CREDIT-SP1","name":"Credit trading","hasDeals":false}]';
+                    data: '[{"bookId":"BK-CASH-US","name":"US Cash Equity","hasDeals":true},{"bookId":"BK-CASH-EU","name":"EMEA Cash Equity","hasDeals":true},{"bookId":"BK-VOL-01","name":"Volatility Arb","hasDeals":true},{"bookId":"BK-LEGACY","name":"Legacy Wind-down","hasDeals":false},{"bookId":"BK-EQ","name":"Equity derivatives","hasDeals":false},{"bookId":"BK-FX","name":"FX trading","hasDeals":false},{"bookId":"BK-RATES","name":"Rates trading","hasDeals":false},{"bookId":"BK-CREDIT","name":"Credit trading","hasDeals":false}]';
                   }#;
               }#
           ]

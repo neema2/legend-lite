@@ -44,7 +44,21 @@ public final class PeRatchets {
             "own_corpus.rejected:src/test/java/com/legend/platform/ComparisonProvenanceTest.java 0 -> 1 (2026-12-10,"
                     + " heavy failures A1's follow-up): its model of functions generic over relations, lite's own grammar"
                     + " (legend-engine refuses a function's type parameters; S112), declared an extension host"
-                    + " (OwnDialectCensusTest); the file's other 7 elements still match");
+                    + " (OwnDialectCensusTest); the file's other 7 elements still match",
+            "the Deephaven branch's test files' rejections, new against main (2026-12-10, main 8348b1f9 merged into"
+                    + " claude/deephaven-3-browser, found by PR #204's shrink-only check: the branch kept only the"
+                    + " total, split by file since main's 2026-12-09 change), each lite's own declared grammar that"
+                    + " legend-engine refuses, kept on the user's word (docs/OWN_CORPUS_DECISIONS.md §15"
+                    + " LITE-DESIGN-deephaven-backend, §16 LITE-DESIGN-lakehouse): DeephavenConnectionTest.java 0 -> 1"
+                    + " and StressOnDeephaven.java 0 -> 1 (type: Deephaven, PreSharedKey; §15);"
+                    + " KafkaConnectionTest.java 0 -> 1 (lite's own Kafka connection; §16);"
+                    + " DataProductTest.java 0 -> 1 (###DataProduct, register data-product-shape; §16);"
+                    + " LakehouseIngestTest.java 0 -> 2,"
+                    + " src/test/java/com/legend/planner/DeploymentPlannerTest.java 0 -> 4, DuckDbIngestPlansTest.java"
+                    + " 0 -> 1 and IngestTopicsTest.java 0 -> 1 (###Lakehouse ingests, a Deployment, lite's own Kafka,"
+                    + " Files and Simulated connections; §16, OwnDialectCensusTest's extension hosts);"
+                    + " src/test/java/com/legend/server/PureV1ApiTest.java 0 -> 2 (a Deephaven connection, §15, and a Kafka"
+                    + " connection, §16)");
 
     public static void main(String[] args) throws Exception {
         if (args.length != 1) {

@@ -402,6 +402,55 @@ class PureV1ApiTest {
         assertEquals(brokenText.json(), com.legend.edge.PureV1Routes.compile(com.legend.edge.PureV1Routes.grammarToJsonModel(broken, true).json()).json());
     }
 
+    /**
+     * lite's own model route reads lite's own Pure where E2 refuses it (docs/ONE_CONNECTION_DESK_2026_10_28.md D1,
+     * 2026-10-28; since main's lite API v1, 2026-11-17, lite's route is {@code model/elements}): a model holding a
+     * Deephaven connection read whole, the engine's text read as E2 reads it, element for element (spans aside).
+     */
+    @Test
+    void liteModelRoute_readsLitesOwnPure_andTheEnginesAsE2Does() {
+        String deephaven = model + """
+
+                ###Connection
+                RelationalDatabaseConnection trades::h2::Live
+                {
+                  store: trades::h2::DB;
+                  type: Deephaven;
+                  specification: Deephaven { host: 'localhost'; port: 10000; useTls: true; };
+                  auth: PreSharedKey { keyVaultReference: 'deephaven.psk'; };
+                }
+                """;
+        LiteV1Api.Answer refused = com.legend.edge.PureV1Routes.grammarToJsonModel(deephaven, false);
+        assertEquals(400, refused.status(), refused.json());
+        assertTrue(refused.json().contains("Deephaven"), refused.json());
+        LiteV1Api.Answer read = lite("model/elements", Json.toCompact(Map.of("model", deephaven)));
+        assertEquals(200, read.status(), read.json());
+        assertTrue(read.json().contains("\"_type\":\"deephaven\""), read.json());
+        // legend-engine's jsonToGrammar: no rule to print lite's words, said by name (moved here from the product's
+        // DeephavenConnectionTest and KafkaConnectionTest when the routes became the edge's)
+        String liteJson = com.legend.door.Parse.documentJson(deephaven, true);
+        LiteV1Api.Answer printed = com.legend.edge.PureV1Routes.jsonToGrammarModel(liteJson, null);
+        assertEquals(500, printed.status(), printed.json());
+        assertTrue(printed.json().contains("no composer rule for"), printed.json());
+        String kafka = """
+                ###Connection
+                RelationalDatabaseConnection demo::TickerPlant
+                {
+                  store: tickerplant::Topics;
+                  type: Kafka;
+                  specification: Kafka { bootstrapServers: '127.0.0.1:19092'; };
+                  auth: Test;
+                }
+                """;
+        LiteV1Api.Answer kafkaPrinted = com.legend.edge.PureV1Routes.jsonToGrammarModel(
+                com.legend.door.Parse.documentJson(kafka, true), null);
+        assertTrue(kafkaPrinted.json().contains("no composer rule for the Kafka datasource"), kafkaPrinted.json());
+        // E2 keeps legend-engine's five spans without source information (edge.EngineSpans, J35); lite keeps none
+        assertEquals(Json.parseObject(com.legend.protocol.SourceInformation.stripAll(
+                        com.legend.edge.PureV1Routes.grammarToJsonModel(model, false).json())).get("elements"),
+                Json.parseObject(lite("model/elements", Json.toCompact(Map.of("model", model))).json()).get("elements"));
+    }
+
     @Test
     void aModelContextOfAnotherKind_isRefusedByName() {
         LiteV1Api.Answer a = com.legend.edge.PureV1Routes.compile("{\"_type\":\"pointer\",\"sdlcInfo\":{}}");
