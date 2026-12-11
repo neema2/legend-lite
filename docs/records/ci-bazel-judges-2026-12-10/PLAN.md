@@ -411,22 +411,27 @@ group, the known-red suites were emptied (#201), and the trial 48655630268 ran t
   three jobs for twelve. `run-heavy` runs those on a PR now.
 - **Every platform's map takes the heavy tests too**: every map holds every lane test (6.6), and a test runs where its
   `target_compatible_with` allows (the embedded MariaDB, MySQL, ClickHouse and MongoDB on Linux x86-64 alone; Trino's
-  PCT targets and the Python lock's check on Linux and macOS alone, below). So the night's macOS and Linux arm64 jobs
-  run the 55 heavy tests compatible there (Trino, SQLite, Postgres, H2, DuckDB at the lite door, the corpora and the
-  oracles), and Windows' the 44 of them that are not Trino's ten or the lock's check; none ran there before. macOS 16
+  PCT targets on Linux and macOS alone, and the Python lock's check on Linux alone, below). So the night's Linux arm64
+  jobs run the 55 heavy tests compatible there (Trino, SQLite, Postgres, H2, DuckDB at the lite door, the corpora and
+  the oracles), macOS's the 54 of them that are not the lock's check, and Windows' the 44 that are not Trino's ten or
+  the lock's check; none ran there before. macOS 16
   early shards and 13 late (29, from 24), Windows 9 and 9 (18, from 16), Linux arm64 8 and 9 (17, from 15), each map's
   longest estimate no longer than its own repack without them (late counts of 12, 8 and 8; the C pool's split adds
   one). Their times there are estimates until a night measures them: Linux x86's, scaled by the platform's measured
   median on PCT targets (macOS 0.49, Windows 1.29, Linux arm64 0.71), and 1 s for the tests Bazel skips there (40; on
-  Windows 51).
+  Windows 51). macOS's map still counts the lock's check at its estimate (it went off macOS after the repack, the
+  second audit's N1), a few seconds too long.
 - **Trino and the lock's check off Windows** (2026-12-11, the independent audit of #211, M1). Trino 483 starts on
   Linux and macOS alone: its server's `TrinoSystemRequirements.verifyOsArchitecture` prints "Trino requires Linux or
   Mac OS X (found %s)" and exits 100 on any other OS (read with javap from the pinned `io.trino_trino-main-483.jar`),
   and `//testing` `EmbeddedTrino` starts that server's own main. `//tools/python:requirements.test`'s lock is one file,
   resolved for Linux and macOS: on Windows PyPI's resolution adds `pywinpty` and drops `pexpect` and `ptyprocess`, so
-  the check reads the lock as stale (the class of `requirements.in`'s appnope pin). So the ten Trino PCT targets and
-  the lock's check (and its `.update`) take `LINUX_AND_MACOS` (`tools/platforms/defs.bzl`), and Bazel skips them on
-  Windows. Windows' map was repacked by the same procedure with those 11 at 1 s: 9 early shards (from 10), its longest
+  the check reads the lock as stale (the class of `requirements.in`'s appnope pin). So the ten Trino PCT targets take
+  `LINUX_AND_MACOS` (`tools/platforms/defs.bzl`), and Bazel skips them on Windows. The lock's check (and its
+  `.update`) takes `LINUX_ONLY` (the second audit of #211, N1): the check compares the lock's whole text, not its
+  package set, and on macOS ipykernel asks for appnope, so appnope's `via` gains a line (shown with pip-tools 7.5.3 run
+  as the check runs it; on Linux arm64 the text is the lock's, byte for byte). Windows' map was repacked by the same
+  procedure with those 11 at 1 s: 9 early shards (from 10), its longest
   estimate 609 s against 627 s for its repack without the heavy tests.
 - **Measured on the PR's own run** (gates run 48672679616, on d010d3d13a): 47 jobs for 41 (six more shards), 8.7
   minutes from the first job's start to the last one's end, against recent PR runs of 41 jobs: 3.9, 4.2 and 8.9
