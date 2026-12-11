@@ -743,11 +743,10 @@ public final class Deephaven extends AnsiSqlRenderer {
             }
             // a date beside a date-time is its midnight, as SQL compares the two (a StrictDate's range over TIMESTAMP
             // columns, a processing milestone's): a LocalDate is no Instant on Deephaven, whose formula refused the
-            // pair with a ClassCastException (measured on 42.7, 2026-12-11)
+            // pair with a ClassCastException (measured on 42.7, 2026-12-11). A cast, which asInstant writes (a literal
+            // as the instant its text names, read bare by a filter: bareLiteral)
             if (scalarOf(a.get(side)) == SqlType.Scalar.TIMESTAMP && scalarOf(a.get(1 - side)) == SqlType.Scalar.DATE) {
-                out.set(1 - side, a.get(1 - side) instanceof SqlExpr.DateLit d
-                        ? new SqlExpr.TimestampLit(d.iso() + "T00:00:00")
-                        : new SqlExpr.Cast(a.get(1 - side), SqlType.Scalar.TIMESTAMP, SqlExpr.Reason.OPERATOR));
+                out.set(1 - side, new SqlExpr.Cast(a.get(1 - side), SqlType.Scalar.TIMESTAMP, SqlExpr.Reason.OPERATOR));
             }
         }
         return out;
@@ -828,6 +827,11 @@ public final class Deephaven extends AnsiSqlRenderer {
         }
         if (e instanceof SqlExpr.DateLit d && kind == SqlType.Scalar.DATE) {
             return "'" + d.iso() + "'";
+        }
+        // a date literal beside a date-time (asBooleans' cast): the instant of its midnight
+        if (e instanceof SqlExpr.Cast c && c.target() == SqlType.Scalar.TIMESTAMP && c.value() instanceof SqlExpr.DateLit d
+                && kind == SqlType.Scalar.TIMESTAMP) {
+            return "'" + midnight(d) + "'";
         }
         return null;
     }
@@ -1211,8 +1215,16 @@ public final class Deephaven extends AnsiSqlRenderer {
 
     /** {@code e} as an instant: a date-time as it is, a date at its UTC midnight. */
     private SqlWriter asInstant(SqlWriter writer, SqlExpr e, String what) {
+        if (e instanceof SqlExpr.DateLit d) {
+            return writer.append("parseInstant(").append(stringLiteral(midnight(d))).append(")");
+        }
         return isDate(e, what) ? writer.append("toInstant(atMidnight(").expr(e, 0).append(", " + UTC + "))")
                 : writer.expr(e, 0);
+    }
+
+    /** A date literal's midnight in UTC as an instant's text, Deephaven's latest past its range (D15). */
+    private static String midnight(SqlExpr.DateLit d) {
+        return isoInstant(d.iso() + "T00:00:00");
     }
 
     /** {@code e} as a date: a date as it is, a date-time's UTC date. */

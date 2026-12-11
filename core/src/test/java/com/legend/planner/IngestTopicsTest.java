@@ -64,9 +64,11 @@ class IngestTopicsTest {
         assertEquals("TRADES", trades.table());
         assertEquals("t::Topics", trades.store(), "the topic store its brokers are bound to");
         assertEquals("t::Status", topics.get(2).store(), "the ingest's own topic: the ingest");
+        // a whole number a long, whatever the store's width (plan D14, ruled 2026-12-11: "simplify to long and double";
+        // the store's INTEGER was an int until then)
         assertEquals(List.of(new IngestTopics.Column("ID", "java.lang.String"),
                 new IngestTopics.Column("AT", "java.time.Instant"), new IngestTopics.Column("PX", "double"),
-                new IngestTopics.Column("N", "int"), new IngestTopics.Column("ODD", "java.lang.Boolean"),
+                new IngestTopics.Column("N", "long"), new IngestTopics.Column("ODD", "java.lang.Boolean"),
                 new IngestTopics.Column("DAY", "java.time.LocalDate")), trades.columns());
         assertEquals(List.of(), trades.key(), "appended: no key a topic keeps the latest of");
         assertEquals(500L, trades.keepRows());

@@ -101,7 +101,8 @@ class DeephavenDialectTest {
 
     /** A date beside a date-time is its midnight, as SQL compares them (the stress corpus's ITR_Days: a StrictDate's
      *  processing milestone over TIMESTAMP columns): the server's formula refused a LocalDate against an Instant (a
-     *  ClassCastException, 42.7, 2026-12-11). The literal is the instant it names at midnight UTC. */
+     *  ClassCastException, 42.7, 2026-12-11). The literal is the instant it names at midnight UTC; the open end
+     *  (9999-12-31) Deephaven's latest (D15). */
     @Test
     void aDateBesideADateTimeIsItsMidnight() {
         String model = """
@@ -156,6 +157,11 @@ class DeephavenDialectTest {
         // a key column, never null: the comparison is the server's bare range filter, no formula to compile
         assertTrue(b.contains("\"t0__IN_Z <= '2024-06-04T00:00:00Z'\""), b);
         assertFalse(b.contains("parseLocalDate"), b);
+        String open = new Deephaven().render(com.legend.planner.Lowered.lower(
+                Compiler.query(ctx, "risk::Limit.all(%9999-12-31)->project(~[bookId:x|$x.bookId])"), "risk::LimitRT",
+                false).plan());
+        assertTrue(open.contains("2262-04-11T23:47:15.999999999Z"), open);
+        assertFalse(open.contains("9999-12-31") || open.contains("parseLocalDate"), open);
     }
 
     /** A group's mean of decimals is their exact sum over their count, as a double: SQL's (DuckDB's AVG of DECIMALs),
