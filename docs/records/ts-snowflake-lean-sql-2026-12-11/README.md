@@ -177,7 +177,7 @@ It runs over the island's 24 rows (`island_db.py` rebuilds them) and was measure
 | | SQL | SELECTs | Snowflake compile | its run | answer |
 |---|---|---|---|---|---|
 | lite at main 5f08619 | 61,838 chars | 95 | **316.2 s** (384.7 s again to run it) | under 1 s | 24 rows, 9 columns |
-| written by hand, lean (`island-sharpe.lean.sql`) | 3,021 chars | 4 | **0.6 s** | 0.5 s | the same, every column within 6e-15 of lite's on Snowflake, 2e-16 on DuckDB |
+| written by hand, lean (`island-sharpe.lean.sql`) | 2,576 chars | 4 | **0.6 s** | 0.5 s | the same, every column within 6e-15 of lite's on Snowflake, 2e-16 on DuckDB |
 
 What is accidental here:
 - **Each word is a pipeline of its own over the same line, the seven joined on the date and symbol.** Each rebuilds the
