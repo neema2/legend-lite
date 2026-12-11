@@ -1,0 +1,101 @@
+# THE COMPILE-ALL BENCHMARK (README.md): one generated Pure file of 2,000 classes and 400 functions, parsed and
+# compiled with every function body type-checked, timed on lite's three builds (JVM, WASM, native), legend-engine and
+# legend-pure. Measuring tools for a quiet machine, never tests: every runner is `manual`, and nothing here gates.
+# The record of the first measurement: docs/records/compile-all-benchmark-2026-12-11/README.md.
+
+load("@aspect_rules_js//js:defs.bzl", "js_binary")
+load("@bazel_skylib//rules:build_test.bzl", "build_test")
+load("@rules_python//python:py_binary.bzl", "py_binary")
+load("//tools/guards:defs.bzl", "guards_package")
+
+py_binary(
+    name = "gen_model",
+    srcs = ["gen_model.py"],
+    main = "gen_model.py",
+)
+
+# The three models, generated at build time (README.md, "The model"): the common model every compiler accepts; the
+# pure flavor (generic classes, function types and copies, legend-pure's and lite's grammar); the common model without
+# its two deepest functions (lite's model/elements answers it: the Json reader's nesting limit, README.md "Findings")
+genrule(
+    name = "models_gen",
+    outs = [
+        "model-2401.pure",
+        "model-2401-pure.pure",
+        "model-2401-nodeep.pure",
+    ],
+    cmd = " && ".join([
+        "$(execpath :gen_model) $(location model-2401.pure)",
+        "$(execpath :gen_model) --flavor pure $(location model-2401-pure.pure)",
+        "$(execpath :gen_model) --drop f15,f5 $(location model-2401-nodeep.pure)",
+    ]),
+    tools = [":gen_model"],
+    # the JVM runners name the common model's runfiles path, so they name the file
+    visibility = [
+        "//tools/engine-runner:__pkg__",
+        "//tools/reference:__pkg__",
+    ],
+)
+
+filegroup(
+    name = "models",
+    srcs = [":models_gen"],
+    visibility = [
+        "//tools/engine-runner:__pkg__",
+        "//tools/reference:__pkg__",
+    ],
+)
+
+# lite's WASM module (//wasm:planner) on node, the module's model/check and model/elements exports timed
+#   bazel run //tools/compile-bench:wasm -- [--flavor common|pure|nodeep] [--runs N]
+js_binary(
+    name = "wasm",
+    data = [
+        "model-2401.pure",
+        ":models",
+        "//wasm:planner_dir",
+    ],
+    entry_point = "wasm_bench.mjs",
+    env = {
+        "COMPILE_BENCH_MODEL": "$(rlocationpath model-2401.pure)",
+        "COMPILE_BENCH_PLANNER": "$(rlocationpath //wasm:planner_dir)",
+    },
+    node_options = [
+        "--experimental-wasm-exnref",
+        "--max-old-space-size=8192",
+    ],
+    tags = ["manual"],
+)
+
+# lite's native library (//native:compiler, the product's own build of it) through its C entry points
+#   bazel run //tools/compile-bench:native -- [--flavor common|pure|nodeep] [--runs N]
+py_binary(
+    name = "native",
+    srcs = ["native_bench.py"],
+    data = [
+        "model-2401.pure",
+        ":models",
+        "//native:compiler",
+    ],
+    env = {
+        "COMPILE_BENCH_LIBRARY": "$(rlocationpath //native:compiler)",
+        "COMPILE_BENCH_MODEL": "$(rlocationpath model-2401.pure)",
+    },
+    main = "native_bench.py",
+    tags = ["manual"],
+    deps = ["@rules_python//python/runfiles"],
+)
+
+# the runners compile (and the models generate): the parser_equivalence lane builds them, nothing runs. Not :native,
+# whose native image only the lanes that build one anyway build (C_LANES, tools/ci/shards.py)
+build_test(
+    name = "tools_build_test",
+    targets = [
+        ":models",
+        ":wasm",
+        "//tools/engine-runner:compile_all_bench",
+        "//tools/reference:compile_all_bench",
+    ],
+)
+
+guards_package()

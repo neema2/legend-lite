@@ -943,7 +943,7 @@
   },
   {
    "key": "shard-16",
-   "title": "shard-16: datacube 19, ui 1",
+   "title": "shard-16: datacube 19, parser_equivalence 1, ui 1",
    "stage": "late",
    "noc": false,
    "est_s": 335,
@@ -952,6 +952,7 @@
    ],
    "lanes": {
     "datacube": 19,
+    "parser_equivalence": 1,
     "ui": 1
    },
    "targets": [
@@ -974,6 +975,7 @@
     "//datacube:typed_values_tokyo_test",
     "//datacube:upload_test",
     "//engine-client:model_data_test",
+    "//tools/compile-bench:tools_build_test",
     "//wasm:conformance_test"
    ]
   }
@@ -1590,6 +1592,7 @@
   "parser_equivalence": [
    "//parser-equivalence:parser_parity",
    "//parser-equivalence:round_trip_proof",
+   "//tools/compile-bench:tools_build_test",
    "//wasm:round_trip_test"
   ],
   "pct_channel_b": [
@@ -1727,6 +1730,7 @@
   ]
  },
  "unmeasured": [
+  "//tools/compile-bench:tools_build_test",
   "//tools/guards:classpath_test"
  ]
 }

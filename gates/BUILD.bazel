@@ -348,6 +348,11 @@ test_suite(
     tests = [
         "//parser-equivalence:parser_parity",
         "//parser-equivalence:round_trip_proof",
+        # the compile-all benchmark's runners compile (tools/compile-bench/README.md, 2026-12-11): legend-pure's jars,
+        # which this lane fetches anyway; the WebAssembly planner, the `product` build's piece, which the test's late
+        # shard waits for; and the engine runner's jars (@maven_runner), which the lane did not reach before; nothing
+        # runs
+        "//tools/compile-bench:tools_build_test",
         "//wasm:round_trip_test",
     ],
 )
