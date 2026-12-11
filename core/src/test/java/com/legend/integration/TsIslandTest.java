@@ -9,6 +9,7 @@ import com.legend.testbackend.TestBackend;
 import com.legend.testbackend.TestBackends;
 import com.legend.testcases.PlanCases;
 import com.legend.testing.Runfile;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 import java.nio.charset.StandardCharsets;
@@ -231,10 +232,15 @@ class TsIslandTest {
             String query, Map<String, ?> values) throws Exception {
         ExecutionPlan plan = Compiler.query(model, query).executionPlan("ts::RT");
         String text;
-        // a server's database outlives a connection: each query its own workspace there (dropped as it closes)
-        try (Connection c = backend.inProcess() ? backend.open() : backend.openWorkspace()) {
-            seed(backend, c);
-            text = PlanCases.write(plan, c, values, PlanCases.Written.CSV::writer);
+        if (backend.inProcess()) {
+            // a fresh database each query, seeded
+            try (Connection c = backend.open()) {
+                seed(backend, c);
+                text = PlanCases.write(plan, c, values, PlanCases.Written.CSV::writer);
+            }
+        } else {
+            // a server's database outlives a connection: the test method's own workspace there, seeded once
+            text = PlanCases.write(plan, workspace(backend), values, PlanCases.Written.CSV::writer);
         }
         List<String> lines = new ArrayList<>(Arrays.asList(text.split("\r\n")));
         List<String> header = Arrays.asList(lines.remove(0).split(",", -1));
@@ -249,6 +255,56 @@ class TsIslandTest {
             out.add(row);
         }
         return out;
+    }
+
+    /**
+     * EACH SERVER DATABASE'S WORKSPACE FOR THE RUNNING TEST METHOD, by the database's name: opened and seeded at the
+     * method's first query there, read by every query of the method, dropped after it (the cloud jobs within eight
+     * minutes, 2026-12-11). Until then a workspace a query: on Snowflake a login, a schema, four tables and their rows,
+     * and a drop around each query, a median 3.0 s of statements in a 5.3 s span (Snowflake's query history, read
+     * 2026-12-11), where the query's own compile took about 0.6 s; everyFunctionOfTheCatalogPlansAndRuns's 106 queries
+     * took 948.7 s (gates run 48802902006). Every query reads the same seeded rows and writes none, as the replay's and
+     * the documents' queries share their run's one workspace.
+     */
+    private static final Map<String, Connection> WORKSPACES = new LinkedHashMap<>();
+
+    private static Connection workspace(TestBackend backend) throws Exception {
+        Connection c = WORKSPACES.get(backend.name());
+        if (c == null) {
+            c = backend.openWorkspace();
+            try {
+                seed(backend, c);
+            } catch (java.sql.SQLException | RuntimeException e) {
+                try {
+                    c.close();
+                } catch (java.sql.SQLException closing) {
+                    e.addSuppressed(closing);
+                }
+                throw e;
+            }
+            WORKSPACES.put(backend.name(), c);
+        }
+        return c;
+    }
+
+    @AfterEach
+    void dropTheWorkspaces() throws java.sql.SQLException {
+        java.sql.SQLException failed = null;
+        for (Connection c : WORKSPACES.values()) {
+            try {
+                c.close();
+            } catch (java.sql.SQLException e) {
+                if (failed == null) {
+                    failed = e;
+                } else {
+                    failed.addSuppressed(e);
+                }
+            }
+        }
+        WORKSPACES.clear();
+        if (failed != null) {
+            throw failed;
+        }
     }
 
     /** {@code ts}'s rows and {@code pure}'s, the same on every in-process database -- {@code pure}'s where an item
@@ -1966,9 +2022,9 @@ class TsIslandTest {
     /**
      * EVERY FUNCTION OF THE CATALOG IN EIGHT PARTS (the cloud jobs within eight minutes, 2026-12-11): each part runs
      * every eighth call of {@link #catalogCalls}, from its own, so the calls run as eight test methods, which the island's
-     * shards run at once. One method until then: about 115 queries one after another, 948.7 s of the island's slowest
-     * shard on Snowflake (gates run 48802902006), each query in a workspace of its own. Together the parts run every
-     * call, each held as before.
+     * shards run at once. One method until then: its 106 queries one after another, 948.7 s of the island's slowest
+     * shard on Snowflake (gates run 48802902006), each query in a workspace of its own then (WORKSPACES). Together the
+     * parts run every call, each held as before.
      */
     private static final int CATALOG_PARTS = 8;
 
