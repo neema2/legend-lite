@@ -10,12 +10,12 @@ import { DeephavenSession, type DeephavenServer } from '../../../engine-client/s
 import { LiveClient, type Followed, type FollowedRows } from '../../../engine-client/src/deephaven-live.ts';
 import { deephavenApi } from '../../../engine-client/src/doors/deephaven-api.ts';
 import { followedTable } from '../../../engine-client/src/deephaven-rows.ts';
-import { relationColumns, type Plan } from '../../../engine-client/src/relation-type.ts';
+import { type Plan } from '../../../engine-client/src/relation-type.ts';
 import { checkHeld, DeephavenNotHeld, heldTablesOf } from '../../../engine-client/src/deephaven-held.ts';
 import { DESK_MODEL, DESK_ON_DEEPHAVEN, ON_DEEPHAVEN } from '../../demo/deephaven/market/model.ts';
 // @ts-ignore the module's runtime, served beside the page from //wasm:planner
 import { load } from './wasm-gc-module-runtime.js';
-import { unplanned } from '../../../engine-client/test/unplanned.ts';
+import { plannedHeld } from './held-plan.ts';
 
 interface Outcome {
   readonly name: string;
@@ -95,7 +95,8 @@ try {
   const teavm = await load('classes.wasm', { stackDeobfuscator: { enabled: false } });
   const exports = teavm.exports as {
     holdModelOrError(model: string): string;
-    planHeldOrError(handle: number, query: string, runtime: string): string;
+    queryParseOrError(request: string): string;
+    queryPlanHeldOrError(handle: number, request: string): string;
     deephavenOrError(op: string, args: string): string;
   };
   // the model compiled once (the whole corpus: measured 4.4 s in WebAssembly), every query planned against it
@@ -106,10 +107,7 @@ try {
   const live = await LiveClient.open(server, (why) => { verdict.setupError ??= `the live reader ended: ${why}`; },
     deephavenApi(server.url));
   const planned = (query: string): Plan => {
-    const plan = exports.planHeldOrError(handle, query, ON_DEEPHAVEN.runtime);
-    if (!plan.startsWith('OK\n')) throw new Error(`the planner refused ${query}: ${plan.replace(/\n/g, ' | ')}`);
-    const body = JSON.parse(plan.slice(3)) as { sql: string; type: unknown };
-    return { sql: unplanned(body.sql), columns: relationColumns(body.type) };
+    return plannedHeld(exports, handle, query, ON_DEEPHAVEN.runtime);
   };
   /** A query's rows as DataCube's engine reads them, its first snapshot; `each` sees every snapshot for `ms` more. */
   const rows = async (query: string, ms = 0, each?: (rows: unknown[][]) => void): Promise<unknown[][]> => {

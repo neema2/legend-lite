@@ -553,7 +553,14 @@ final class StressOnDeephaven {
             default -> v.toString();
         };
         return switch (type) {
-            case "Integer" -> new BigDecimal(text).longValueExact();
+            // an Integer is a 64-bit long; a value outside it (Deephaven's null marker read back as a number, found on
+            // 43.1, 2026-12-11: VN_Ceiling's absent value came back as -9223372036854776000) is kept as it reads, so
+            // the judge counts it as a wrong answer instead of the judge ending (it ended the run there)
+            case "Integer" -> {
+                BigDecimal d = new BigDecimal(text);
+                yield d.compareTo(BigDecimal.valueOf(Long.MIN_VALUE)) >= 0 && d.compareTo(BigDecimal.valueOf(Long.MAX_VALUE)) <= 0
+                        && d.stripTrailingZeros().scale() <= 0 ? (Object) d.longValueExact() : text;
+            }
             case "Float", "Number" -> Double.parseDouble(text);
             case "Decimal" -> new BigDecimal(text);
             case "Boolean" -> Boolean.parseBoolean(text);

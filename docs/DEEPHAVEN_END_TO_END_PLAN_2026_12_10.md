@@ -210,6 +210,10 @@ is built on it, as RUN_SIDE §10.3 already requires.
 
 ### D6. The wire: our own encoder, or code generated from the Apache definitions
 
+**RULED 2026-12-11** (the user: "D6 yes"): (a), our encoder, checked against the Apache definitions. Done on the branch:
+`@deephaven_proto_jar` is 43.1's (its POM: The Apache License, Version 2.0; deephaven-core's
+`proto/proto-backplane-grpc/LICENSE`), and `//core:deephaven_messages_test` passes against it unchanged.
+
 - **(a) Recommended: keep our encoder.** The planner writes the bytes (ruled 2026-11-16: "the planner writes the exact
   bytes and no runtime encodes"), in the planner and in WebAssembly, where generated protobuf code is heavy. Re-pin
   `@deephaven_proto_jar` to an Apache release and keep checking our wire table against it.
@@ -223,6 +227,11 @@ is built on it, as RUN_SIDE §10.3 already requires.
 - **Either way, the Java runtime (D9) uses generated gRPC stubs**, on the exec side only, where a dependency is fine.
 
 ### D7. The server's pin: 42.7 to 43.1
+
+**RULED 2026-12-11** (the user: "D7 yes but do we need own PR or we just need to do it as part of this work? Nothing on
+main yet"): on the branch, before any slice is cut, so every slice lands on 43.1 and slice 7 goes (nothing on `main`
+was ever on 42.7). `tools/deephaven/deephaven.bzl` pins server-jetty 43.1 (sha256 855299f3...); the server lanes are
+measured again on it.
 
 - **(a) Recommended: move to 43.1 in its own small PR**, the server lanes run by hand.
   - *Pros:* the server and the Apache definitions are one release; it is current.
@@ -362,7 +371,7 @@ notes. Slices on the same line can run in parallel.
 | 4 | Ingest: grammar, `IngestPlanner`, topics, milestoned columns (with the corpus regeneration) | 2 | LakehouseIngestTest, the stress suites, the differential | run-heavy |
 | 5 | Deployment: the element, `DeploymentPlanner`, the loader, D8's setting | 2, 4 | DeploymentPlannerTest | run-heavy |
 | 6 | The Deephaven dialect and wire (no kept base yet), the planner's door, A3's sentence, invariant 3's amendment | 1 | DeephavenDialectTest, DeephavenWireTest, the message test | run-heavy |
-| 7 | The pin to 43.1 (D7) | 6 | the server lanes by hand | -- |
+| 7 | ~~The pin to 43.1 (D7)~~: done on the branch before the slices are cut (D7, ruled 2026-12-11) | -- | -- | -- |
 | 8 | Lite API v1: a grid runs the whole plan (D2) | -- | DataCube's lanes, the conformance suite, budgets | run-heavy |
 | 9 | The kept base (D5): its node (v63), its `SqlSource`, the identity guard first | 6, 8 | the identity guard, plan round trips, the runners' refusals | run-heavy |
 | 10 | Lite API v1: live and windows (D4); the tab's live DuckDB behind it | 8 | the conformance suite's live cases | -- |

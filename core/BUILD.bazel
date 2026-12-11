@@ -1305,7 +1305,7 @@ junit_test(
 )
 
 # THE DEEPHAVEN WIRE TABLE AGAINST DEEPHAVEN'S DEFINITIONS (docs/DEEPHAVEN_PLAN_2026_10_22.md DH11, 2026-10-23): every
-# message, field and enum value lite writes or reads, checked against the .proto files in Deephaven 42.7's protocol jar
+# message, field and enum value lite writes or reads, checked against the .proto files in Deephaven 43.1's protocol jar
 # (@deephaven_proto_jar, read as a zip, never on a classpath). Small and fast: it runs with the core tests.
 junit_test(
     name = "deephaven_messages_test",

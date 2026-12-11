@@ -508,13 +508,15 @@ http_file = use_repo_rule("@bazel_tools//tools/build_defs/repo:http.bzl", "http_
 }.items()]
 
 # DEEPHAVEN'S PROTOCOL DEFINITIONS (docs/DEEPHAVEN_PLAN_2026_10_22.md DH11, 2026-10-23): the .proto files in Deephaven
-# 42.7's protocol jar (the same jar @embedded_deephaven's server carries), what //core:deephaven_messages_test checks
-# lite's wire table against. A test input only, read as a zip and never on a classpath (the Deephaven Community License).
+# 43.1's protocol jar (the same release as @embedded_deephaven's server), what //core:deephaven_messages_test checks
+# lite's wire table against. Apache 2.0 from 43.x (the jar's POM; deephaven-core's proto/proto-backplane-grpc/LICENSE),
+# where 42.7's was the Deephaven Community License: the user's rulings D6 and D7, 2026-12-11 (docs/
+# DEEPHAVEN_END_TO_END_PLAN_2026_12_10.md). A test input only, read as a zip and never on a classpath.
 http_file(
     name = "deephaven_proto_jar",
-    downloaded_file_path = "deephaven-proto-backplane-grpc-42.7.jar",
-    sha256 = "035ff11ce71e3a3fd3b09821fa7d0458b9de5ea75f9824c6e2011c4abbcc46b0",
-    urls = ["https://repo1.maven.org/maven2/io/deephaven/deephaven-proto-backplane-grpc/42.7/deephaven-proto-backplane-grpc-42.7.jar"],
+    downloaded_file_path = "deephaven-proto-backplane-grpc-43.1.jar",
+    sha256 = "a33d489aa87e61a8b4af3e6b294a0b9e93270791e3cf3b1f2407a6f68bf4479e",
+    urls = ["https://repo1.maven.org/maven2/io/deephaven/deephaven-proto-backplane-grpc/43.1/deephaven-proto-backplane-grpc-43.1.jar"],
 )
 
 # DuckDB's httpfs extension for Python's DuckDB (1.5.5, as duckdb's Python wheel is pinned: tools/python/requirements.in;

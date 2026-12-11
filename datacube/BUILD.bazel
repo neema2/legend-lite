@@ -3092,6 +3092,9 @@ esbuild_bundle(
     srcs = [
         "demo/deephaven/market/model.ts",
         "test/deephaven/market-page.ts",
+        # planned as the product plans (held-plan.ts: lite API v1's query/plan over a held model, read by gridPlan)
+        "test/deephaven/held-plan.ts",
+        ":planner",
         "//engine-client:engine_client",
         "//engine-client:unplanned",
     ],
@@ -3240,6 +3243,9 @@ esbuild_bundle(
     srcs = [
         "demo/deephaven/market/model.ts",
         "test/deephaven/feed-page.ts",
+        # planned as the product plans (held-plan.ts: lite API v1's query/plan over a held model, read by gridPlan)
+        "test/deephaven/held-plan.ts",
+        ":planner",
         "//engine-client:engine_client",
         "//engine-client:unplanned",
     ],
