@@ -287,6 +287,8 @@ own_corpus.matched:src/test/java/com/legend/integration/TsAdversarialTest.java	1
 
 own_corpus.matched:src/test/java/com/legend/integration/TsDocumentsTest.java	5
 
+own_corpus.matched:src/test/java/com/legend/integration/TsEwmaFormsTest.java	1
+
 own_corpus.matched:src/test/java/com/legend/integration/TsIslandTest.java	6
 
 own_corpus.matched:src/test/java/com/legend/integration/TsScaleMeasureTest.java	1
@@ -732,6 +734,8 @@ own_corpus.rejected:src/test/java/com/legend/integration/TimeseriesLibraryTest.j
 own_corpus.rejected:src/test/java/com/legend/integration/TsAdversarialTest.java	1
 
 own_corpus.rejected:src/test/java/com/legend/integration/TsDocumentsTest.java	1
+
+own_corpus.rejected:src/test/java/com/legend/integration/TsEwmaFormsTest.java	1
 
 own_corpus.rejected:src/test/java/com/legend/integration/TsGsquantParityTest.java	1
 
