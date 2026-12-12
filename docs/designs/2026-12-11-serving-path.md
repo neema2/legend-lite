@@ -4,7 +4,7 @@ Not yet signed off.
 
 ## The problem
 Between a database and a client lite's server computes nothing: it carries the answer. Each part of that is built by
-hand or missing. The measurements, each run, and the programs: `docs/records/serving-path-homework-2026-12-11/`.
+hand or missing. The measurements, each run, and the programs: `docs/records/serving-path-2026-12-11/`.
 
 - **The server** runs on the JDK's `com.sun.net.httpserver`, each protection our own code: P0 (PR #165) added a fixed
   thread pool, a held 64 KiB and a write deadline (`WriteStall.java`, 230 lines). Jetty's core, four jars, cut a reader
@@ -92,8 +92,9 @@ each later, by its own measurement.
   server path opens DuckDB by JDBC (a guard).
 
 ## Tier and landing
-Tier 2; each step its own PR or PRs, in the order above, with `run-heavy` once on each final commit. This page and its
-record land first, on the user's word, with the plan's status note (P1 to P6 and decision 2 replaced by this page) and
-issue #171's order of work; the page also stands as the signed-off design PR #165's audit record asked for
-(2026-12-11). Step 5 is the largest: it brings its own homework (the batch seam, every type's decoding, the library's
-shipping) to the user before it starts.
+Tier 2; each step its own PR or PRs, in the order above, with `run-heavy` once on each final commit. The plan of work,
+each step's brief and the decisions it asks: `docs/records/serving-path-2026-12-11/PLAN.md`. This page and its record
+land first, on the user's word, with the old plan's status note (its P1 to P6 and decision 2 replaced by this page),
+which also replaces issue #171's order of work; the page also stands as the signed-off design PR #165's audit record
+asked for (2026-12-11). Step 5 is the largest: it brings its own homework (the batch seam, every type's decoding, the
+library's shipping) to the user before it starts.

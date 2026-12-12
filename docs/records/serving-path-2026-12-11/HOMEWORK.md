@@ -9,8 +9,9 @@ have to do the homework on both".
 library and JDK internals the JDK says it will remove; and it is not needed: DuckDB's Arrow stream read with the JDK
 alone, in 117 lines, is as fast. The gain is DuckDB's export, about 10 times the JDBC read, whoever reads it.
 
-The evidence for `docs/designs/2026-12-11-serving-path.md`. One cloud session's measurements, each run listed; nothing
-here is a gate, and no test reads this folder. The three programs are in `probes/`, as run.
+The evidence for `docs/designs/2026-12-11-serving-path.md`; the plan of work is `PLAN.md` beside this. One cloud
+session's measurements, each run listed; nothing here is a gate, and no test reads this folder. The three programs are
+in `probes/`, as run.
 
 ## Where and with what
 
