@@ -328,7 +328,8 @@ text: [pushing to main](docs/decisions/pushing-to-main.md).
   signed off by the user (`**Signed off:** the user, <date>: "<their words>"`) before the work starts; a ruling is its
   own design. A PR adding or amending a design or a ruling lands on the user's word. **The user's go-ahead on a
   change, as described to them, is that word** for the plan, design or ruling text that records it; a new question
-  arises only where the PR departs from what they approved.
+  arises only where the PR departs from what they approved. **A doc that records** what was measured or built (a plan's
+  section, a record, a note) needs no design and never goes to the user (the merge flow, amended 2026-12-11).
 - **An agent merges its own PR when:** `gates green` holds through the merge queue; an independent audit at the PR's
   tier passed for the head commit, or for an earlier one with only Markdown commits outside the rules or clean merges of
   `main` after it (its record line on the PR); its design is signed off, or the auditor confirmed it needs none; and no

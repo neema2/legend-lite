@@ -30,8 +30,9 @@ The plan's section 9, and the runs each PR's "As built" records.
 ## Tier and landing
 Tier 2 (the merge flow's section 4). Its PRs from PR 6 on name this page as their design (`Design:
 docs/designs/2026-12-10-ci-bazel-judges.md`, and `design=` the same in the audit's record line; PRs 1 to 5 named the
-plan), and the auditor checks each against the plan. An "As built" that records the design changes none; one that
-departs from it is a change to the plan's design (its rulings, end state, principle or section 6), which amends this
-design and lands on the user's word (the merge flow, section 1). The plan itself, in `docs/records/`, cannot be named:
-the commit status `independent audit` accepts a design only in `docs/designs/` or `docs/decisions/` with its sign-off
-line, so a record line naming the plan would be refused.
+plan), and the auditor checks each against the plan. A section that records what was built or measured (an "As built",
+an "As measured", a profile) changes none and needs no word of the user's (the merge flow, amended 2026-12-11: "a doc
+that records needs no word"); one that departs from the plan's rulings, end state or principle, or changes what CI runs
+or how it judges, amends this design and lands on the user's word (the merge flow, section 1). The plan itself, in
+`docs/records/`, cannot be named: the commit status `independent audit` accepts a design only in `docs/designs/` or
+`docs/decisions/` with its sign-off line, so a record line naming the plan would be refused.

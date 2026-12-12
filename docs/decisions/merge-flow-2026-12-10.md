@@ -133,3 +133,19 @@ on CI or an audit runs in parallel, and a report gives results, not progress.
 rounds (three recorded on the PR, a fourth stopped unfinished), each 10 to 35 minutes, were spent on wording fixes,
 merges of `main` and a recorded approval, and the user was asked the same questions repeatedly. A re-audit of a change
 that leaves the audited code as it was costs time and buys nothing, and neither does asking again what was answered.
+
+## Amended (2026-12-11): a doc that records needs no word
+
+**Signed off:** the user, 2026-12-11: "We have to stop asking me about updating docs in general".
+
+Section 1's "a doc that records what is true" needs no design and no word of the user's, wherever it is written: a
+plan's section that records what was measured or built (an "As built", an "As measured", a profile, a table of pauses),
+a record, a note. It is audited at its tier like any change, and the auditor checks it is true; it is never an
+escalation, and an audit never fails for want of the user's word on it. What still lands on the user's word is what
+section 1 names: a new mechanism or contract, a change to what the product means, a new difference from upstream, CI or
+landing policy, a change to a ruling. When a plan's section both records and changes one of those, only the change goes
+to the user, said in one line.
+
+**Why.** On 2026-12-11 three PRs (#232, #234, #240) went back to the user for their word on plan sections that recorded
+measurements, because the CI plan's design page read any new section of its section 6 as an amendment; the user, asked
+once more: "We have to stop asking me about updating docs in general".
