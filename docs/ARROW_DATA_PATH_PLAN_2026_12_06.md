@@ -166,7 +166,7 @@ accepts it); the next `tools/ci/repack.sh` places them by measured time.
 | `arrow.first_byte_x100` | time to the answer's first byte as a share of its last, x100, one HTTP request | within one request | nightly, Linux x86_64: pin + 15% or 2 | 98 | 2 (pinned at the target, 10: platform-bound) |
 | `arrow.run_ahead_x100` | back pressure: the share of the request's allocation the server has made while a client that read 1 MB waits, x100 | allocation counters, not the heap (a heap reading was 52 MB in four runs of eight and 0 in the others: the JDK's direct-buffer copy and the JIT) | nightly, Linux x86_64: pin + 10% or 2 | 100 | 4 (pinned at the target, 25: Linux's socket buffers autotune larger than macOS's) |
 | `arrow.speed_x100` | one HTTP request's time over the raw JDBC read of the same rows, x100 | same job, median of 5 | none since 2026-12-12: measured by the nightly and reported (until then nightly, Linux x86_64: pin + 15%) | 126-132 | 128-131 on macOS; 169-191 on Linux x86_64 CI, pinned 191 until 2026-12-12 |
-| `arrow.concurrent_x100` | four requests at once over four single ones, x100 | same job | nightly, Linux x86_64: pin + 15% | 99-102 | 26 on macOS; 44-50 on Linux x86_64 CI, pinned 50 |
+| `arrow.concurrent_x100` | four requests at once over four single ones, x100 | same job | none since 2026-12-12: measured by the nightly and reported (until then nightly, Linux x86_64: pin + 15%); that requests overlap at all is `ServerOverlapTest`'s, without a clock, on every PR | 99-102 | 26 on macOS; 44-50 on Linux x86_64 CI, pinned 50 until 2026-12-12 |
 | `arrow.same_answer` | the HTTP answer byte for byte the in-process run's | same job | must be 1 | 1 | 1 |
 | `arrow.capped_heap_passes` | 10,000,000 rows (about 552 MB of answer, twice the heap) asked of the server over a socket, in a 256 MB heap | its own target | the pin, either way | no (out of memory; measured at 4,000,000 rows through the route) | yes |
 
@@ -270,6 +270,15 @@ optional writer work) not started.
   other three timing rows held in all 32 and stay gated. On the runner that judges (GitHub's), speed read 165 to 193 in
   nine runs (the fork's four and this repository's first five), and the row nearest its limit there is concurrency: 50
   to 56 against 57 in this repository's five, 44 to 50 in the fork's four (the log entry has the runs).
+- Concurrency unpinned 2026-12-12 (the serving path's D19, `docs/records/serving-path-2026-12-11/PLAN.md`): the
+  serving path's baseline read the ratio beside its floor, the raw JDBC read of the same rows four at once with no
+  server, and the floor reads what the product reads (29 to 32 against 32 to 33 in a 4-core container; 52 and 58
+  against 50 and 53 on GitHub's runner, 4 processors on 2 cores). So the row reads the machine's cores, and its limit
+  of 57 sat on the runner's floor. The user, shown the baseline's table of targets, whose row for it reads "none; stop
+  gating it": "Agree with table". The row is measured and reported with no gate (`ArrowScorecardTest.PINS`;
+  `docs/gates/log/2026-12-12-the-arrow-scorecard-s-concurrency-row-reported-not-gated.md`); what it guarded, a server
+  that answers one request at a time, is `ServerOverlapTest`'s, without a clock, on every PR. First byte and
+  run-ahead stay gated.
 - Differences from the items above: the streamed answer is data the route writes to a response the server owns
   (`LiteV1Api.Response`), not a callback; a response the edge made would be a hook, so the response that holds whole
   answers is the product's (`LiteV1Api.Buffered`, pinned as edge-only with its reason). `LiteV1Api.route` takes the
