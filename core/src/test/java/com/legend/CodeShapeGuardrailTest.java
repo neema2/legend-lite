@@ -183,6 +183,10 @@ class CodeShapeGuardrailTest {
             // stream announced them, and the cursor of what it has written (the first row's comma, the row count, a
             // graph fetch's first object) -- scoped to one result's stream, as the batcher's
             "CsvWriter.columns", "JsonRowsWriter.columns", "JsonRowsWriter.first", "PureV1Writer.columns",
+            // + 2026-12-11 (#171's step 1, the owner's ruling of 2026-12-09 on #165, one streaming mode for every
+            // answer): lite's typed rows streamed, query/run's JSON answer -- its columns as the run announced them,
+            // scoped to one answer's stream as the other writers' columns are (PROPOSED, awaiting the owner's word)
+            "TypedRowsWriter.columns",
             // the Arrow writer's encoders, one per column, made when the columns are announced and read per batch
             // (track A, 2026-10-29): the sink protocol's state, as the other writers' columns are
             "ArrowWriter.encoders",
@@ -430,12 +434,17 @@ class CodeShapeGuardrailTest {
             "LiteV1Planning.execution",
             // 2026-12-07 (the Arrow data path's P0, docs/ARROW_DATA_PATH_PLAN_2026_12_06.md section 4): the streamed
             // answer's state, one answer each -- query/run's Arrow receiver's writer, made when the run tells the answer
-            // and the response is opened (LiteV1Planning.ShapedArrow); the server's response's body once opened, and its
-            // body's held bytes' count and the exchange's stream once the answer has gone (LegendHttpServer.Streamed and
-            // Body); a held whole answer's media type and headers once opened (LiteV1Api.Buffered). Six entries added,
-            // accepted by the owner 2026-12-09 with the guard changes of P0's pull request.
+            // and the response is opened (LiteV1Planning.ShapedArrow; its JSON receiver's too since #171's step 1,
+            // 2026-12-11, LiteV1Planning.TypedRows: the same entry, the key is the file's); the server's response's
+            // body once opened, and its body's held bytes' count and the exchange's stream once the answer has gone
+            // (LegendHttpServer.Streamed and Body). Six entries added, accepted by the owner 2026-12-09 with the guard
+            // changes of P0's pull request.
             "LiteV1Planning.writer", "LegendHttpServer.body", "LegendHttpServer.count", "LegendHttpServer.raw",
-            "LiteV1Api.contentType", "LiteV1Api.headers",
+            // 2026-12-11 (#171's step 1): a held whole answer's media type, headers and whether its body is text, once
+            // opened, one record (LiteV1Api.Buffered.Opened) -- "LiteV1Api.contentType" and "LiteV1Api.headers",
+            // P0's two entries for the same state, gone with it (two entries out, one in; PROPOSED, awaiting the
+            // owner's word)
+            "LiteV1Api.opened",
             // 2026-10-17 (docs/MONGODB_PLAN_2026_10_16.md §5.1): the MongoDb pipeline writer's stage counter -- Stages
             // IS the frame object, one per pipeline level, scoped to one render() as the renderer's cursor is: it
             // puts the comma before every stage but the first

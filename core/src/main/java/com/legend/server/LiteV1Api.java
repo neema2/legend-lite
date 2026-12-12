@@ -75,8 +75,9 @@ public final class LiteV1Api {
      * before they go is answered as any refusal and a small body keeps its length; a failure after they go cuts the
      * answer short, with no terminal chunk (the plan's decision 4, accepted by the owner 2026-12-09: "An explicit
      * end-of-answer status on lite's own API comes later (#171). legend-engine's door keeps the cut, to match its
-     * format."). A host that holds whole answers ({@link Buffered}) hands the body back as bytes. The stream is
-     * the host's: a route never closes it. A host's response is a class of the product's (the server's,
+     * format."). A host that holds whole answers ({@link Buffered}) hands the body back whole: a text body (a JSON
+     * answer, {@link #openText}: #171's step 1, 2026-12-11) as its text, any other as its bytes. The stream is the
+     * host's: a route never closes it. A host's response is a class of the product's (the server's,
      * {@link Buffered}): one the compatibility edge made would be a hook (AGENTS.md, the one-seam goal).
      */
     public abstract static class Response {
@@ -84,31 +85,55 @@ public final class LiteV1Api {
         /** The body, opened once, under a 200, {@code contentType} and {@code headers}. */
         public abstract java.io.OutputStream open(String contentType, Map<String, String> headers)
                 throws java.io.IOException;
+
+        /** The body opened as text, under a 200, {@code contentType} and {@code headers}: a JSON answer's, written as
+         *  the run makes it (#171's step 1, the owner's ruling of 2026-12-09 on #165, one streaming mode for every
+         *  answer). A stream's host encodes it in UTF-8 onto {@link #open}'s body; a host that holds whole answers keeps
+         *  it as the text it is ({@link Buffered}). */
+        public java.io.Writer openText(String contentType, Map<String, String> headers) throws java.io.IOException {
+            return new java.io.OutputStreamWriter(open(contentType, headers), java.nio.charset.StandardCharsets.UTF_8);
+        }
     }
 
-    /** A response held whole in memory: the answer of a host with no stream of its own (the browser's edge and the
-     *  tests), its body handed back as the answer's bytes. */
+    /** A response held whole in memory: the answer of a host with no stream of its own (HTTP/1.0's client, the
+     *  browser's edge, the in-process hosts and the tests), the same writer writing into a buffer (#171's step 1): its
+     *  body handed back as the answer's text, where the route opened it as text, or as its bytes. */
     public static final class Buffered extends Response {
         private final java.io.ByteArrayOutputStream body = new java.io.ByteArrayOutputStream();
-        private @com.legend.base.Nullable String contentType;
-        private Map<String, String> headers = Map.of();
+        /** A text body, held as the text the route wrote: no encoding into bytes and back. */
+        private final java.io.StringWriter text = new java.io.StringWriter();
+        /** How the body was opened, once it is. */
+        private @com.legend.base.Nullable Opened opened;
+
+        /** A body's media type and headers, and whether it is text. */
+        private record Opened(String contentType, Map<String, String> headers, boolean text) {
+        }
 
         @Override
         public java.io.OutputStream open(String contentType, Map<String, String> headers) {
-            if (this.contentType != null) {
+            opened(new Opened(contentType, headers, false));
+            return body;
+        }
+
+        @Override
+        public java.io.Writer openText(String contentType, Map<String, String> headers) {
+            opened(new Opened(contentType, headers, true));
+            return text;
+        }
+
+        private void opened(Opened how) {
+            if (opened != null) {
                 throw new IllegalStateException("an answer's body is opened once");
             }
-            this.contentType = contentType;
-            this.headers = headers;
-            return body;
+            opened = how;
         }
 
         /** {@code routed}, the route's answer, with the body written to this response where the route wrote one: a
          *  refusal stands (the held body dropped); a route that answered {@link Answer#written} with no body opened, or
          *  opened one and answered a body of its own too, is refused by name (G7: neither is guessed at). */
         public Answer answer(Answer routed) {
-            String type = contentType;
-            if (type == null) {
+            Opened how = opened;
+            if (how == null) {
                 if (routed.isWritten()) {
                     throw new IllegalStateException("a route answered that it wrote its body, and opened none");
                 }
@@ -120,7 +145,8 @@ public final class LiteV1Api {
             if (!routed.isWritten()) {
                 throw new IllegalStateException("a route wrote a body and answered a body of its own too");
             }
-            return new Answer(200, "", type, body.toByteArray(), headers);
+            return how.text() ? new Answer(200, text.toString(), how.contentType(), null, how.headers())
+                    : new Answer(200, "", how.contentType(), body.toByteArray(), how.headers());
         }
     }
 

@@ -127,7 +127,7 @@ export class TabEngine implements LiteEngine {
       // each statement on the engine, its values bound in order, its rows as its decoder read them
       run: async (statement, values) => rowsOf(await engine.run(statement, 0, signal, values)),
     }, { parameters: params }));
-    // each column its name and its Pure type, as the server's answer states it (LiteV1Planning.Answered)
+    // each column its name and its Pure type, as the server's answer states it (result.TypedRowsWriter)
     return { shape, columns: (answered?.columns ?? []).map((c) => ({ name: c.name, type: c.type })), rows: answered?.rows ?? [] };
   }
 }
