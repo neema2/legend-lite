@@ -527,22 +527,22 @@ function timeseries::quantileOfLine<T,L,V,O>(t: Relation<T>[1], line: ColSpec<L�
 
 // An exponentially weighted average from the at-th value on (pandas' ewm(adjust=False), gs-quant's): the seed there,
 // then decay·y[-1] + (1 - decay)·x, in closed form: y = (1 - decay)·Σ decay^(t-i)·x'_i, x'_0 = seed / (1 - decay), in
-// blocks of W values (decay^W under 2^-60), the block before carried in. None before the at-th value or with no value.
+// blocks of W values (decay^W under 2^-60), the block before's total (a range frame of one block) carried in. None
+// before the at-th value or with no value.
 function timeseries::ewmaClosed<T,L,D,V,S,O>(t: Relation<T>[1], line: ColSpec<L⊆T>[1], date: ColSpec<D⊆T>[1], value: ColSpec<V⊆T>[1], decay: Float[1], at: Integer[1], seed: ColSpec<S⊆T>[1], out: ColSpec<O>[1]): Relation<T+O>[1]
 {
-  $t->extend(~[l:r|$r->read($line), d:r|$r->read($date), v:r|$r->read($value), sv:r|$r->read($seed)])
+  let b = $t->extend(~[l:r|$r->read($line), d:r|$r->read($date), v:r|$r->read($value), sv:r|$r->read($seed)])
     ->extend(over(~l, [~d->ascending()], rows(unbounded(), 0)), ~n:{p,f,r|$r.v}:y|$y->count())
     ->extend(~k:x|$x.n - (1 + $at))
     ->extend(~ok:x|if($x.v->isEmpty() || ($x.k < 0), |0, |1))
     ->extend(~blk:x|floor($x.k / ceiling((-60.0 * log(2.0)) / log($decay))))
     ->extend(~pos:x|rem($x.k, ceiling((-60.0 * log(2.0)) / log($decay))))
     ->extend(~u:x|if($x.ok == 0, |[], |if($x.k == 0, |$x.sv->toOne() / (1.0 - $decay), |$x.v->toOne()) * pow($decay, 0 - $x.pos)))
-    ->extend(over(~[l, blk], [~d->ascending()], rows(unbounded(), 0)), ~s:{p,f,r|$r.u}:y|$y->plus())
-    ->extend(over(~[l, blk], [~d->ascending()], rows(unbounded(), unbounded())), ~tot:{p,f,r|$r.u}:y|$y->plus())
-    ->extend(over(~[l, ok], [~d->ascending()]), ~bf:{p,f,r|$p->lag($r).tot})
-    ->extend(over(~[l, blk], [~d->ascending()], rows(unbounded(), unbounded())), ~c:{p,f,r|if(($r.ok == 1) && ($r.pos == 0), |$r.bf, |[])}:y|$y->max())
-    ->extend(~o:x|if($x.ok == 0, |[], |((1.0 - $decay) * pow($decay, $x.pos)) * ($x.s->toOne() + (pow($decay, ceiling((-60.0 * log(2.0)) / log($decay))) * coalesce($x.c, 0.0)))))
-    ->without(~[l, d, v, sv, n, k, ok, blk, pos, u, s, tot, bf, c])->rename(~o, $out)
+    ->extend(over(~[l, blk], [~d->ascending()], rows(unbounded(), 0)), ~s:{p,f,r|$r.u}:y|$y->plus());
+  $b->join($b->groupBy(~[l, blk], ~tt:x|$x.u:y|$y->plus())->extend(~nb:x|$x.blk + 1)->select(~[l, nb, tt])->rename(~l, ~tl),
+      meta::pure::functions::relation::JoinKind.LEFT, {a,c|($a.l == $c.tl) && ($a.blk == $c.nb)})
+    ->extend(~o:x|if($x.ok == 0, |[], |((1.0 - $decay) * pow($decay, $x.pos)) * ($x.s->toOne() + (pow($decay, ceiling((-60.0 * log(2.0)) / log($decay))) * coalesce($x.tt, 0.0)))))
+    ->without(~[l, d, v, sv, n, k, ok, blk, pos, u, s, tl, nb, tt])->rename(~o, $out);
 }
 
 // The same as a recursion, exact; no word calls it (quadratic on Postgres and ClickHouse).
