@@ -1311,14 +1311,22 @@ junit_test(
     ],
 )
 
+# the capped heap, both doors (the serving path's step 5, 2026-12-12): lite's answers (ArrowScorecardHeapTest, the
+# product's) and legend-engine's JSON answer (EngineJsonHeapTest, the edge's, core/edge_tests.bzl), so the target runs
+# the edge's tests library and is tagged edge_test (//core:product_test_targets_closure: a product test target reaches no
+# edge); one target, so the PR's shard maps keep it where they have it
 junit_test(
     name = "arrow_scorecard_heap_test",
     memory_mb = 256,
     size = "large",
-    select = ["--select-class=com.legend.server.ArrowScorecardHeapTest"],
+    select = [
+        "--select-class=com.legend.server.ArrowScorecardHeapTest",
+        "--select-class=com.legend.server.EngineJsonHeapTest",
+    ],
+    tags = ["edge_test"],
     visibility = ["//gates:__pkg__"],
     runtime_deps = [
-        ":core_tests_lib",
+        ":core_edge_tests_lib",
         ":drivers",
     ],
 )

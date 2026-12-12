@@ -191,6 +191,9 @@ EDGE_TEST_SRCS = [
     "src/test/java/com/legend/server/ServerBootTest.java",
     "src/test/java/com/legend/server/EngineAnswerRefusedBeforeTheRunTest.java",
     "src/test/java/com/legend/server/LegendHttpServerIntegrationTest.java",
+    # the serving path's step 0 (2026-12-12): legend-engine's routes, the edge's module, called with no socket and over
+    # one, the same answers
+    "src/test/java/com/legend/server/EngineRoutesNoSocketTest.java",
     "src/test/java/com/legend/server/PureV1EdgeGoldenTest.java",
     # legend-engine's API door types its queries in its edition (the audit of build 4 of the one-edition program, fix 1,
     # 2026-12-04)
@@ -199,6 +202,11 @@ EDGE_TEST_SRCS = [
     "src/test/java/com/legend/server/PureV1SqlTextTest.java",
     "src/test/java/com/legend/server/PureV1HttpTest.java",
     "src/test/java/com/legend/server/SavedQueriesTest.java",
+    # both doors' JSON answers streamed over HTTP (#171's step 1, 2026-12-11): legend-engine's execute is the edge's
+    "src/test/java/com/legend/server/StreamedJsonTest.java",
+    # the serving path's step 5 (2026-12-12): legend-engine's JSON answer in the capped heap, the edge's module mounted;
+    # it runs in //core:arrow_scorecard_heap_test beside lite's (tagged perf, so in no package's suite)
+    "src/test/java/com/legend/server/EngineJsonHeapTest.java",
     "src/test/java/com/legend/server/TestDataRoutesTest.java",
     "src/test/java/com/legend/sql/dialect/BinaryCollateTest.java",
     "src/test/java/com/legend/sql/dialect/BoundaryRequestFieldsFuzzTest.java",

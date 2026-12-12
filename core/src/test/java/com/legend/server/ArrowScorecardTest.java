@@ -33,9 +33,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * <p>TWO CARDS, BY HOW THEY REPEAT (the owner's ruling, 2026-12-09, on the pull request of P0: "Gate PRs on the
  * measures that repeat; move the timing measures to the nightly", because "first byte measured up to 11% against its
  * 12% gate on Linux, so as a PR gate it would turn unrelated PRs red"). This class is the PR's card
- * ({@code //core:arrow_scorecard_test} in the {@code perf} lane, {@code //gates:perf}): the two allocation rows, the
- * same answer, and the planted copy that shows the card bites; with {@link ArrowScorecardHeapTest}'s capped heap,
- * every PR gates on them. The four timing rows ({@link #TIMED}) are {@link ArrowScorecardTimingTest}'s
+ * ({@code //core:arrow_scorecard_test} in the {@code perf} lane, {@code //gates:perf}): the two allocation rows (and
+ * their JSON twins since #171's step 1, 2026-12-11), the same answer, and the planted copies that show the card bites
+ * (Arrow's, and JSON's since the serving path's step 5, 2026-12-12);
+ * with {@link ArrowScorecardHeapTest}'s capped heap, every PR gates on them. The four timing rows ({@link #TIMED}) are {@link ArrowScorecardTimingTest}'s
  * ({@code //core:arrow_scorecard_timing_test}), which the nightly runs on Linux x86_64 and no per-push PR shard does
  * (a PR labelled {@code run-heavy} runs the nightly's extra lanes, that card among them). Both cards are held to the
  * one {@link #PINS} here; a row with no pin is reported, not gated (speed, since 2026-12-12).
@@ -61,6 +62,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *   <li>{@code arrow.concurrent_x100} (timing): four requests at once, their time over four single requests', times 100
  *       (100 while the server answers one request at a time).</li>
  *   <li>{@code arrow.same_answer}: the answer over HTTP is byte for byte the answer of the same run in process.</li>
+ *   <li>{@code json.alloc_bytes_per_row} and {@code json.alloc_x100_per_answer_byte}: the two allocation rows for the
+ *       same query's answer in JSON, lite's typed rows (#171's step 1, 2026-12-11, the owner's ruling of 2026-12-09 on
+ *       #165: one streaming mode for every answer, JSON's written as the run makes it as Arrow's is). legend-engine's
+ *       {@code execute} in JSON has no row of its own here.</li>
  * </ul>
  * The capped heap's row is {@link ArrowScorecardHeapTest}'s, a target of its own with a 256 MB heap.
  *
@@ -110,7 +115,16 @@ final class ArrowScorecardTest {
             // three timing rows held in all 32 runs and stay gated; on GitHub's runner concurrency read 50 to 56
             // against its limit of 57 (the runs: docs/gates/log/,
             // 2026-12-12-the-arrow-scorecard-s-speed-row-reported-not-gated.md).
-            "arrow.concurrent_x100", 50);
+            "arrow.concurrent_x100", 50,
+            // + 2026-12-12 (#171's step 1 as the serving path's step 5, docs/designs/2026-12-11-serving-path.md:
+            // query/run's JSON answer streamed, result.TypedRowsWriter): the JSON answer's two allocation rows, pinned
+            // at the value that repeats, as the Arrow rows are: 1525 and 2179 in three runs of this card on macOS arm64
+            // at the offer's commit, the same in two of three on #259 (whose first run read 1573 and 2248, the worst,
+            // and pinned there until the owner's-eye review of 2026-12-12). The answer built whole before the change
+            // measured about 21% more a byte (the spike's R3, docs/records/json-stream-spike-2026-12-11/README.md); a
+            // planted eight copies reads 2981 (theJsonRowBitesAPlantedCopy). PROPOSED, awaiting the owner's word
+            "json.alloc_bytes_per_row", 1525,
+            "json.alloc_x100_per_answer_byte", 2179);
 
     /** The plan's targets, printed beside each row (not gated: a target becomes the pin once a phase meets it). */
     static final Map<String, String> TARGETS = Map.of(
@@ -120,7 +134,9 @@ final class ArrowScorecardTest {
             "arrow.run_ahead_x100", "P0: 25 or less (the server waits on its client)",
             "arrow.speed_x100", "P2: lite's ADBC pull as the reference, 130 or less",
             "arrow.concurrent_x100", "P0: 60 or less (requests overlap)",
-            "arrow.same_answer", "always yes");
+            "arrow.same_answer", "always yes",
+            "json.alloc_bytes_per_row", "#171 step 1: no tree of the answer (streamed: the batch is the unit)",
+            "json.alloc_x100_per_answer_byte", "#171 step 1: no copy of the whole answer");
 
     /** How much worse than its pin a row may be: 10% for an allocation count, 15% for a timed ratio; and never less
      *  than {@link #SLACK} (a small ratio's 15% is no room at all). A pinned row's alone: speed's went with its pin
@@ -131,7 +147,10 @@ final class ArrowScorecardTest {
             "arrow.alloc_x100_per_answer_byte", 10,
             "arrow.first_byte_x100", 15,
             "arrow.run_ahead_x100", 10,
-            "arrow.concurrent_x100", 15);
+            "arrow.concurrent_x100", 15,
+            // + 2026-12-11 (#171's step 1): the JSON answer's allocation rows, an allocation count's 10% as Arrow's
+            "json.alloc_bytes_per_row", 10,
+            "json.alloc_x100_per_answer_byte", 10);
 
     private static final int SLACK = 2;
 
@@ -192,6 +211,10 @@ final class ArrowScorecardTest {
         long[] allocation = allocation(body, Counting::new);
         card.put("arrow.alloc_bytes_per_row", allocation[0] / ROWS);
         card.put("arrow.alloc_x100_per_answer_byte", allocation[0] * 100 / allocation[1]);
+        // the same query's answer in JSON (#171's step 1), measured the same way
+        long[] json = allocation(Bench.request(model, "json"), Counting::new);
+        card.put("json.alloc_bytes_per_row", json[0] / ROWS);
+        card.put("json.alloc_x100_per_answer_byte", json[0] * 100 / json[1]);
 
         // the same answer: over HTTP, byte for byte the answer of the same run in process
         Counting inProcess = new Counting();
@@ -232,6 +255,24 @@ final class ArrowScorecardTest {
                 + " (pin " + pin + ", limit " + limit + ")");
         assertTrue(measured > limit, "a planted eight copies of the answer stay inside the card's limit (" + measured
                 + " <= " + limit + "): the allocation row does not see copies");
+    }
+
+    /**
+     * THE JSON ROW BITES TOO (the serving path's step 5, 2026-12-12; the owner's-eye review of #259 found no planted copy
+     * for JSON): the same query's JSON answer copied eight more times on its way out, as the Arrow row's plant, moves
+     * the JSON allocation row past its pin's limit.
+     */
+    @Test
+    void theJsonRowBitesAPlantedCopy() throws Exception {
+        String row = "json.alloc_x100_per_answer_byte";
+        Integer pin = PINS.get(row);
+        long[] planted = allocation(Bench.request(model, "json"), () -> new Copying(8));
+        long measured = planted[0] * 100 / planted[1];
+        long limit = limit(row, pin);
+        System.out.println("[scorecard] planted: eight more copies of the JSON answer -> " + row + " = " + measured
+                + " (pin " + pin + ", limit " + limit + ")");
+        assertTrue(measured > limit, "a planted eight copies of the JSON answer stay inside the card's limit ("
+                + measured + " <= " + limit + "): the JSON allocation row does not see copies");
     }
 
     /** The most a row may measure before it fails: its pin, and its tolerance or {@link #SLACK}, the larger. */
@@ -401,13 +442,19 @@ final class ArrowScorecardTest {
 
         /** {@code query/run}'s request for every bench row in Arrow, in id order. */
         static String request(String model) {
+            return request(model, "arrow");
+        }
+
+        /** {@code query/run}'s request for every bench row in {@code format} ({@code arrow} or {@code json}), in id
+         *  order. */
+        static String request(String model, String format) {
             Map<String, Object> request = new LinkedHashMap<>();
             request.put("model", model);
             request.put("query", Json.parse(com.legend.door.Parse.lambdaJson("|bench::Row.all()->project(~[id: r|$r.id,"
                     + " name: r|$r.name, amount: r|$r.amount, ts: r|$r.ts, bucket: r|$r.bucket])->sort(~id->ascending())"
                     + "->from(bench::M, bench::RT)", false)));
             request.put("runtime", "bench::RT");
-            request.put("format", "arrow");
+            request.put("format", format);
             return Json.toCompact(request);
         }
 

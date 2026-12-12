@@ -976,6 +976,11 @@ class JavaEvalLedgerTest {
                     // each a ResultSink spelling cells through CellText in its consumer's layout; nothing else
                     // (PureV1Writer.java left for com.legend.edge 2026-11-16, W8 of docs/records/d-plan-2026-11-16.md)
                     "JsonRowsWriter.java", "CsvWriter.java",
+                    // + 2026-12-11 (#171's step 1, the owner's ruling of 2026-12-09 on #165, one streaming mode for
+                    // every answer): lite's typed rows, query/run's JSON answer, streamed -- a ResultSink spelling cells
+                    // through CellText in the spec's layout, a Decimal its plain digits as the route spelled it until
+                    // then (LiteV1Planning.Answered, gone); nothing else (PROPOSED, awaiting the owner's word)
+                    "TypedRowsWriter.java",
                     // the Arrow writer (track A, 2026-10-29, docs/RESULT_BOUNDARY_START_HERE.md): a ResultSink that
                     // lays each batch's typed cells into Arrow IPC buffers (the framer //arrow_ipc, a FlatBuffers
                     // builder over base alone) -- one encoder per column kind, each a carriage of the carrier's own
@@ -1381,6 +1386,13 @@ class JavaEvalLedgerTest {
                             // writes timed, and one that makes no progress for --write-stall cut by interrupting its
                             // writer inside that write -- transport only: no connection, no JDBC, no value computed
                             "WriteStall.java",
+                            // 2026-12-12, the serving path's step 0 (docs/designs/2026-12-11-serving-path.md, signed
+                            // off by the owner 2026-12-12; this entry PROPOSED by the contributor with the offer of
+                            // steps 0 and 5, awaiting the owner's ruling): the server's contract with its transport, a
+                            // request read and a response's status, headers and bytes written (its one adapter, the
+                            // JDK's server, a class of LegendHttpServer's) -- transport only: no connection, no JDBC,
+                            // no value computed
+                            "Exchange.java",
                             // 2026-11-18, K2's server half (the user's ruling "Product root, edge opt-in"): the hook a
                             // module implements to offer the server a mount by its engine's name -- signatures only,
                             // no connection, no JDBC, no value computed (pinned in HookRulingTest)
