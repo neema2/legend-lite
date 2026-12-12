@@ -188,7 +188,10 @@ class TsEwmaFormsTest {
     /** The recursion's SQL as each dialect writes it, planned only. */
     private static String sql(String connectionBody, String query) throws Exception {
         ExecutionPlan plan = Compiler.query(Compiler.compileModel(model(connectionBody)), query).executionPlan("e::RT");
-        return ((ExecutionPlan.TdsResult) plan.root()).sql().statement();
+        // the answer's statement: on ClickHouse a relation the query reads more than once is staged ahead of it
+        // (PlanMaker.stagedShared), as the averages' tables are since a function's let read twice is bound once
+        // (2026-12-12)
+        return plan.answerSql().statement();
     }
 
     private static final String RECURSIVE = "|#>{e::DB.p}#->timeseries::ewmaRecursive(~sym, ~d, ~x, 0.8, 0, ~x, ~r)";
