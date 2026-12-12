@@ -1,6 +1,6 @@
 load("@aspect_rules_lint//format:defs.bzl", "format_multirun", "format_test")
 load("//tools/guards:defs.bzl", "guards_package")
-load("//tools/platforms:defs.bzl", "compatible_with")
+load("//tools/platforms:defs.bzl", "LINUX_AND_MACOS")
 
 # THE FORMATTER: `bazel run //tools/format` rewrites the Python files Ruff holds (//:pyproject.toml says
 # which: python/ so far) in place; `bazel run //tools/format:format.check` only says what it would change. Python
@@ -25,12 +25,7 @@ format_test(
     disable_git_attribute_checks = True,
     fix_target = ":format",
     python = "@aspect_rules_lint//format:ruff",
-    target_compatible_with = compatible_with([
-        "linux_aarch64",
-        "linux_x86_64",
-        "macos_arm64",
-        "macos_x86_64",
-    ]),
+    target_compatible_with = LINUX_AND_MACOS,
 )
 
 guards_package()

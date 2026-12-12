@@ -18,6 +18,7 @@ load(
     "//tools/platforms:defs.bzl",
     "COMPILER_LIBRARY_PLATFORMS",
     "DUCKDB_PLATFORMS",
+    "LINUX_AND_MACOS",
     "compatible_with",
     "platform_select",
 )
@@ -1163,13 +1164,6 @@ _PYTHON_TARGETS = [
     ":wheel_test",
 ]
 
-_LINT_PLATFORMS = compatible_with([
-    "linux_aarch64",
-    "linux_x86_64",
-    "macos_arm64",
-    "macos_x86_64",
-])
-
 # every Python file of the package, for the formatter's check (//tools/format:format_test)
 filegroup(
     name = "python_sources",
@@ -1181,14 +1175,14 @@ ruff_test(
     name = "ruff_test",
     size = "small",
     srcs = _PYTHON_TARGETS,
-    target_compatible_with = _LINT_PLATFORMS,
+    target_compatible_with = LINUX_AND_MACOS,
 )
 
 ty_test(
     name = "ty_test",
     size = "small",
     srcs = _PYTHON_TARGETS,
-    target_compatible_with = _LINT_PLATFORMS,
+    target_compatible_with = LINUX_AND_MACOS,
 )
 
 guards_package()

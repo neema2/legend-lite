@@ -18,7 +18,8 @@
 # release.MODULE.bazel's MongoDB exclusion). A test that cannot run on a platform says so itself
 # (target_compatible_with: a fact, never where CI chooses to run it), and Bazel skips it there, in a suite or named in a
 # shard, on a desk as in CI: the embedded MariaDB, MySQL, ClickHouse and MongoDB on Linux x86-64 alone (their builds),
-# Trino's PCT on Linux and macOS alone (LINUX_AND_MACOS, 2026-12-11: Trino starts on no other OS), the browser
+# Trino's PCT on Linux and macOS alone (LINUX_AND_MACOS, 2026-12-11: Trino starts on no other OS), Python's linter, type
+# checker and formatter on Linux and macOS alone (LINUX_AND_MACOS, #133: rules_lint's actions are bash), the browser
 # harnesses where the pinned Chromium is. A landing is AGENTS.md's "Landing a change" (the merge flow,
 # docs/decisions/merge-flow-2026-12-10.md).
 load("//tools/guards:defs.bzl", "guards_package")
@@ -717,11 +718,12 @@ test_suite(
 # every platform. The user, of a first cut that put constraints on each test: "What is the right expert bazel way to do
 # this 'run everything on Linux x86, run subset on everything else'? That makes it simple and easy"; and of PR 3's
 # browser tests: "We shouldn't just group these tests as a grouping or something?". So the split is Bazel's usual one: a
-# test's target_compatible_with says where it CANNOT run (a fact: Trino off Windows, the embedded servers' builds), and
-# this suite says, lane by lane, what each platform's CI CHOOSES to run (a policy); every test still runs on any desk it
-# can run on. tools/ci/platform_suites.bzl maps each CI platform to its suite; each platform's shard map is packed from
-# its suite's lanes (tools/ci/repack.sh) and held to exactly its tests (//tools/ci:shards_test), and gates-run.yml's
-# lanes mode runs the lanes of the platform's map. Widening it is a line here and a repack of the three maps.
+# test's target_compatible_with says where it CANNOT run (a fact: Trino and Python's lint off Windows, the embedded
+# servers' builds), and this suite says, lane by lane, what each platform's CI CHOOSES to run (a policy); every test
+# still runs on any desk it can run on. tools/ci/platform_suites.bzl maps each CI platform to its suite; each platform's
+# shard map is packed from its suite's lanes (tools/ci/repack.sh) and held to exactly its tests (//tools/ci:shards_test),
+# and gates-run.yml's lanes mode runs the lanes of the platform's map. Widening it is a line here and a repack of the
+# three maps.
 test_suite(
     name = "lanes_every_platform",
     tags = ["manual"],
