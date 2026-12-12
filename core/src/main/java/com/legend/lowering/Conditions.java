@@ -1,0 +1,141 @@
+// Copyright 2026 Legend Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+package com.legend.lowering;
+
+import com.legend.sql.SqlExpr;
+import com.legend.sql.SqlFn;
+import com.legend.sql.SqlQuery;
+import com.legend.sql.SqlSelect;
+
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * A NOT-NULL TEST A CONDITION'S COMPARISON ALREADY MAKES, NOT WRITTEN (docs/designs/2026-12-12-ts-lean-sql.md, what
+ * comes next, item 3: the documents' pairs trade). A program that keeps an optional value's emptiness in Pure tests it
+ * before it compares it -- {@code if($z->isNotEmpty() && $z->toOne() > 2, ...)} -- which lowers to
+ * {@code CASE WHEN z IS NOT NULL AND z > 2 THEN ...}. Where the AND is a condition -- a CASE's WHEN, a WHERE, a HAVING,
+ * a QUALIFY -- NULL is not taken, as FALSE is not, and {@code z > 2} is NULL where z is: the test answers nothing the
+ * comparison does not, and only reads z a second time (on Snowflake, which writes a column read out in full through
+ * every level below, that read doubles what z compiles to).
+ *
+ * <p>A conjunct {@code x IS NOT NULL} (or {@code NOT x IS NULL}) is left out of an AND in a condition where another
+ * conjunct is a comparison ({@link #COMPARES}) one side of which is NULL wherever x is (x itself, or SQL's NULL-strict
+ * operators and casts over it: NullGuards' {@code strictIn}) and which raises nothing: where x is NULL, that comparison
+ * is NULL, so the AND is not taken either way; where it is not, the test was TRUE. Never in a value (a SELECT's column,
+ * a THEN): there the AND's FALSE and NULL differ. The Pure keeps its test; only its SQL is left out.
+ */
+final class Conditions {
+
+    /** SQL's comparisons: NULL for a NULL operand on every database ({@code IS DISTINCT FROM} is not one). */
+    private static final Set<SqlFn> COMPARES = java.util.Collections.unmodifiableSet(EnumSet.of(SqlFn.EQUAL,
+            SqlFn.NOT_EQUAL, SqlFn.LESS, SqlFn.LESS_EQUAL, SqlFn.GREATER, SqlFn.GREATER_EQUAL));
+
+    private Conditions() {
+    }
+
+    /** {@code q} with each condition's redundant not-null tests left out, at every depth. */
+    static SqlQuery lean(SqlQuery q) {
+        return new com.legend.sql.SqlRewriter() {
+            @Override
+            protected SqlQuery select(SqlSelect s) {
+                SqlSelect out = s;
+                if (s.where() != null) {
+                    SqlExpr w = condition(s.where());
+                    if (w != s.where()) {
+                        out = out.withWhere(w);
+                    }
+                }
+                if (s.having() != null || s.qualify() != null) {
+                    SqlExpr h = s.having() == null ? null : condition(s.having());
+                    SqlExpr ql = s.qualify() == null ? null : condition(s.qualify());
+                    if (h != s.having() || ql != s.qualify()) {
+                        out = new SqlSelect(out.projections(), out.distinct(), out.from(), out.where(), out.groupBy(),
+                                h, ql, out.orderBy(), out.limit(), out.offset(), out.outputs());
+                    }
+                }
+                return out;
+            }
+
+            @Override
+            protected SqlExpr expr(SqlExpr e) {
+                if (!(e instanceof SqlExpr.Case c)) {
+                    return e;
+                }
+                List<SqlExpr.Case.When> whens = new ArrayList<>(c.whens().size());
+                boolean changed = false;
+                for (SqlExpr.Case.When w : c.whens()) {
+                    SqlExpr cond = condition(w.condition());
+                    changed |= cond != w.condition();
+                    whens.add(cond == w.condition() ? w : new SqlExpr.Case.When(cond, w.then()));
+                }
+                return changed ? new SqlExpr.Case(whens, c.otherwise(), c.reason()) : e;
+            }
+        }.rewrite(q);
+    }
+
+    /** {@code cond}, a condition, its redundant not-null conjuncts left out; {@code cond} itself where none is. */
+    static SqlExpr condition(SqlExpr cond) {
+        if (!(cond instanceof SqlExpr.Call and) || and.fn() != SqlFn.AND) {
+            return cond;
+        }
+        List<SqlExpr> conjuncts = new ArrayList<>();
+        flatten(cond, conjuncts);
+        List<SqlExpr> kept = new ArrayList<>(conjuncts.size());
+        for (int i = 0; i < conjuncts.size(); i++) {
+            SqlExpr tested = tested(conjuncts.get(i));
+            boolean redundant = false;
+            if (tested != null) {
+                for (int j = 0; j < conjuncts.size() && !redundant; j++) {
+                    redundant = j != i && rejects(conjuncts.get(j), tested);
+                }
+            }
+            if (!redundant) {
+                kept.add(conjuncts.get(i));
+            }
+        }
+        if (kept.size() == conjuncts.size()) {
+            return cond;
+        }
+        SqlExpr out = kept.get(0);
+        for (int i = 1; i < kept.size(); i++) {
+            out = SqlExpr.Call.of(SqlFn.AND, out, kept.get(i));
+        }
+        return out;
+    }
+
+    /** {@code e}'s conjuncts, through its nested ANDs and parentheses. */
+    private static void flatten(SqlExpr e, List<SqlExpr> out) {
+        if (e instanceof SqlExpr.Call c && c.fn() == SqlFn.AND) {
+            c.args().forEach(a -> flatten(a, out));
+        } else if (e instanceof SqlExpr.Group g && g.inner() instanceof SqlExpr.Call c && c.fn() == SqlFn.AND) {
+            flatten(c, out);
+        } else {
+            out.add(e);
+        }
+    }
+
+    /** The x of {@code x IS NOT NULL} or {@code NOT x IS NULL}; null for any other conjunct. */
+    private static @com.legend.base.Nullable SqlExpr tested(SqlExpr e) {
+        if (e instanceof SqlExpr.Call c && c.fn() == SqlFn.IS_NOT_NULL && c.args().size() == 1) {
+            return c.args().get(0);
+        }
+        if (e instanceof SqlExpr.Call not && not.fn() == SqlFn.NOT && not.args().size() == 1
+                && not.args().get(0) instanceof SqlExpr.Call isNull && isNull.fn() == SqlFn.IS_NULL
+                && isNull.args().size() == 1) {
+            return isNull.args().get(0);
+        }
+        return null;
+    }
+
+    /** Whether {@code e} is a comparison that raises nothing and is NULL wherever {@code x} is. */
+    private static boolean rejects(SqlExpr e, SqlExpr x) {
+        SqlExpr bare = e instanceof SqlExpr.Group g ? g.inner() : e;
+        return bare instanceof SqlExpr.Call c && COMPARES.contains(c.fn()) && c.args().size() == 2
+                && SqlExpr.raisesNothing(c)
+                && (NullGuards.strictIn(c.args().get(0), x) || NullGuards.strictIn(c.args().get(1), x));
+    }
+}

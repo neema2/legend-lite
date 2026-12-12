@@ -183,7 +183,7 @@ final class NullGuards {
     }
 
     /** Whether {@code e} is NULL wherever {@code g} is: {@code g} itself, or a strict operator or a cast over it. */
-    private static boolean strictIn(SqlExpr e, SqlExpr g) {
+    static boolean strictIn(SqlExpr e, SqlExpr g) {
         if (e.equals(g)) {
             return true;
         }

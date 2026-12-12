@@ -27,7 +27,7 @@ channel_a	BigQuery	TypedSelect	8	3955	49252	11	535	0
 channel_a	BigQuery	TypedSlice	7	3739	19302	19	1409	0
 channel_a	BigQuery	TypedSort	17	18529	124416	74	5655	0
 channel_a	BigQuery	TypedWrite	1	354	5451	3	0	0
-channel_a	BigQuery	let	240	235195	2159095	690	42245	4
+channel_a	BigQuery	let	240	234835	2154555	690	42245	4
 channel_a	BigQuery	meta::pure::functions::boolean::and_Boolean_1__Boolean_1__Boolean_1_	0	0	5375	0	0	0
 channel_a	BigQuery	meta::pure::functions::boolean::between_Date_$0_1$__Date_$0_1$__Date_$0_1$__Boolean_1_	21	3161	46438	0	0	0
 channel_a	BigQuery	meta::pure::functions::boolean::between_Number_$0_1$__Number_$0_1$__Number_$0_1$__Boolean_1_	26	1975	53886	0	0	0
@@ -337,7 +337,7 @@ channel_a	ClickHouse	TypedSelect	8	6522	52055	1	454	0
 channel_a	ClickHouse	TypedSlice	7	3607	19223	0	0	0
 channel_a	ClickHouse	TypedSort	17	18036	124696	3	558	0
 channel_a	ClickHouse	TypedWrite	1	683	5809	2	0	0
-channel_a	ClickHouse	let	240	347705	2283836	279	76561	4
+channel_a	ClickHouse	let	240	346985	2278856	279	76201	4
 channel_a	ClickHouse	meta::pure::functions::boolean::and_Boolean_1__Boolean_1__Boolean_1_	0	0	5375	0	0	0
 channel_a	ClickHouse	meta::pure::functions::boolean::between_Date_$0_1$__Date_$0_1$__Date_$0_1$__Boolean_1_	13	6737	33529	0	600	8
 channel_a	ClickHouse	meta::pure::functions::boolean::between_Number_$0_1$__Number_$0_1$__Number_$0_1$__Boolean_1_	26	11518	63559	0	283	0
@@ -647,7 +647,7 @@ channel_a	Databricks	TypedSelect	8	2909	48574	3	263	0
 channel_a	Databricks	TypedSlice	7	962	16831	0	0	0
 channel_a	Databricks	TypedSort	17	9377	116081	21	691	0
 channel_a	Databricks	TypedWrite	1	277	5420	2	0	0
-channel_a	Databricks	let	240	166860	2101555	353	24434	4
+channel_a	Databricks	let	240	166140	2096655	353	24074	4
 channel_a	Databricks	meta::pure::functions::boolean::and_Boolean_1__Boolean_1__Boolean_1_	0	0	5375	0	0	0
 channel_a	Databricks	meta::pure::functions::boolean::between_Date_$0_1$__Date_$0_1$__Date_$0_1$__Boolean_1_	21	3213	47456	0	0	0
 channel_a	Databricks	meta::pure::functions::boolean::between_Number_$0_1$__Number_$0_1$__Number_$0_1$__Boolean_1_	26	1827	54729	0	0	0
@@ -957,7 +957,7 @@ channel_a	DuckDB	TypedSelect	8	2284	47997	1	221	0
 channel_a	DuckDB	TypedSlice	7	753	16664	0	0	0
 channel_a	DuckDB	TypedSort	17	9406	116214	12	1048	0
 channel_a	DuckDB	TypedWrite	1	210	5359	2	0	0
-channel_a	DuckDB	let	240	130713	2065844	140	8251	4
+channel_a	DuckDB	let	240	130393	2061344	140	8251	4
 channel_a	DuckDB	meta::pure::functions::boolean::and_Boolean_1__Boolean_1__Boolean_1_	0	0	5375	0	0	0
 channel_a	DuckDB	meta::pure::functions::boolean::between_Date_$0_1$__Date_$0_1$__Date_$0_1$__Boolean_1_	21	3327	47696	0	0	0
 channel_a	DuckDB	meta::pure::functions::boolean::between_Number_$0_1$__Number_$0_1$__Number_$0_1$__Boolean_1_	26	1692	54750	0	0	0
@@ -1267,7 +1267,7 @@ channel_a	H2	TypedSelect	8	2552	52773	1	257	0
 channel_a	H2	TypedSlice	5	488	12121	0	0	2
 channel_a	H2	TypedSort	13	4664	75949	3	111	4
 channel_a	H2	TypedWrite	1	274	5985	2	0	0
-channel_a	H2	let	199	106409	1259596	133	22916	45
+channel_a	H2	let	199	106049	1255016	133	22916	45
 channel_a	H2	meta::pure::functions::boolean::and_Boolean_1__Boolean_1__Boolean_1_	0	0	5375	0	0	0
 channel_a	H2	meta::pure::functions::boolean::between_Date_$0_1$__Date_$0_1$__Date_$0_1$__Boolean_1_	21	3369	58910	0	0	0
 channel_a	H2	meta::pure::functions::boolean::between_Number_$0_1$__Number_$0_1$__Number_$0_1$__Boolean_1_	26	2248	69138	0	195	0
@@ -1577,7 +1577,7 @@ channel_a	MariaDB	TypedSelect	8	3701	53205	11	461	0
 channel_a	MariaDB	TypedSlice	7	6921	26165	21	2984	0
 channel_a	MariaDB	TypedSort	17	109265	231296	52	60083	0
 channel_a	MariaDB	TypedWrite	1	334	5948	3	0	0
-channel_a	MariaDB	let	240	296035	2347611	614	85813	4
+channel_a	MariaDB	let	240	295675	2343031	614	85813	4
 channel_a	MariaDB	meta::pure::functions::boolean::and_Boolean_1__Boolean_1__Boolean_1_	0	0	5375	0	0	0
 channel_a	MariaDB	meta::pure::functions::boolean::between_Date_$0_1$__Date_$0_1$__Date_$0_1$__Boolean_1_	21	3785	57289	0	1035	0
 channel_a	MariaDB	meta::pure::functions::boolean::between_Number_$0_1$__Number_$0_1$__Number_$0_1$__Boolean_1_	26	1744	66112	0	0	0
@@ -1887,7 +1887,7 @@ channel_a	MySQL	TypedSelect	8	3701	52813	11	461	0
 channel_a	MySQL	TypedSlice	7	8631	27644	35	3668	0
 channel_a	MySQL	TypedSort	17	144700	268640	85	81150	0
 channel_a	MySQL	TypedWrite	1	334	5899	3	0	0
-channel_a	MySQL	let	240	365170	2406430	795	118105	4
+channel_a	MySQL	let	240	364810	2401850	795	118105	4
 channel_a	MySQL	meta::pure::functions::boolean::and_Boolean_1__Boolean_1__Boolean_1_	0	0	5375	0	0	0
 channel_a	MySQL	meta::pure::functions::boolean::between_Date_$0_1$__Date_$0_1$__Date_$0_1$__Boolean_1_	21	3785	56260	0	1035	0
 channel_a	MySQL	meta::pure::functions::boolean::between_Number_$0_1$__Number_$0_1$__Number_$0_1$__Boolean_1_	26	1744	64838	0	0	0
@@ -2197,7 +2197,7 @@ channel_a	Postgres	TypedSelect	8	2573	48298	1	257	0
 channel_a	Postgres	TypedSlice	7	1656	17421	6	319	0
 channel_a	Postgres	TypedSort	17	23979	131558	116	7767	0
 channel_a	Postgres	TypedWrite	1	274	5423	2	0	0
-channel_a	Postgres	let	237	224713	2123980	446	57672	7
+channel_a	Postgres	let	237	224353	2119400	446	57672	7
 channel_a	Postgres	meta::pure::functions::boolean::and_Boolean_1__Boolean_1__Boolean_1_	0	0	5375	0	0	0
 channel_a	Postgres	meta::pure::functions::boolean::between_Date_$0_1$__Date_$0_1$__Date_$0_1$__Boolean_1_	21	3213	46952	0	0	0
 channel_a	Postgres	meta::pure::functions::boolean::between_Number_$0_1$__Number_$0_1$__Number_$0_1$__Boolean_1_	26	1870	54148	0	0	0
@@ -2507,7 +2507,7 @@ channel_a	SQLite	TypedSelect	8	3044	48249	9	338	0
 channel_a	SQLite	TypedSlice	7	3886	19288	41	1375	0
 channel_a	SQLite	TypedSort	17	38488	144562	87	11194	0
 channel_a	SQLite	TypedWrite	1	288	5360	3	0	0
-channel_a	SQLite	let	239	183235	2096902	896	23090	5
+channel_a	SQLite	let	239	182915	2092402	896	23090	5
 channel_a	SQLite	meta::pure::functions::boolean::and_Boolean_1__Boolean_1__Boolean_1_	0	0	5375	0	0	0
 channel_a	SQLite	meta::pure::functions::boolean::between_Date_$0_1$__Date_$0_1$__Date_$0_1$__Boolean_1_	21	2647	45399	0	0	0
 channel_a	SQLite	meta::pure::functions::boolean::between_Number_$0_1$__Number_$0_1$__Number_$0_1$__Boolean_1_	26	1650	52706	0	0	0
@@ -2817,7 +2817,7 @@ channel_a	Snowflake	TypedSelect	8	2787	50200	1	399	0
 channel_a	Snowflake	TypedSlice	7	1914	19164	0	368	0
 channel_a	Snowflake	TypedSort	17	10453	121135	8	1116	0
 channel_a	Snowflake	TypedWrite	1	274	5634	2	0	0
-channel_a	Snowflake	let	240	166995	2153195	139	26462	4
+channel_a	Snowflake	let	240	166635	2148615	139	26462	4
 channel_a	Snowflake	meta::pure::functions::boolean::and_Boolean_1__Boolean_1__Boolean_1_	0	0	5375	0	0	0
 channel_a	Snowflake	meta::pure::functions::boolean::between_Date_$0_1$__Date_$0_1$__Date_$0_1$__Boolean_1_	21	3369	51539	0	0	0
 channel_a	Snowflake	meta::pure::functions::boolean::between_Number_$0_1$__Number_$0_1$__Number_$0_1$__Boolean_1_	26	1702	59671	0	0	0
@@ -3127,7 +3127,7 @@ channel_a	Trino	TypedSelect	8	3477	49232	3	266	0
 channel_a	Trino	TypedSlice	7	1597	17374	0	0	0
 channel_a	Trino	TypedSort	17	10616	117641	7	935	0
 channel_a	Trino	TypedWrite	1	319	5466	2	0	0
-channel_a	Trino	let	240	179963	2119697	153	32643	4
+channel_a	Trino	let	240	179603	2115117	153	32643	4
 channel_a	Trino	meta::pure::functions::boolean::and_Boolean_1__Boolean_1__Boolean_1_	0	0	5375	0	0	0
 channel_a	Trino	meta::pure::functions::boolean::between_Date_$0_1$__Date_$0_1$__Date_$0_1$__Boolean_1_	21	3369	47066	0	0	0
 channel_a	Trino	meta::pure::functions::boolean::between_Number_$0_1$__Number_$0_1$__Number_$0_1$__Boolean_1_	26	2491	54717	0	0	0
@@ -3445,7 +3445,7 @@ core	DuckDB	TypedEval	1	26	1279	0	0	0
 core	DuckDB	TypedExtend	174	24925	524199	10	82	0
 core	DuckDB	TypedExtendAgg	25	6129	124307	1	230	0
 core	DuckDB	TypedExtendWindow	124	38915	778954	2	1272	0
-core	DuckDB	TypedFilter	48	12310	231351	26	393	0
+core	DuckDB	TypedFilter	48	12283	231036	26	393	0
 core	DuckDB	TypedFold	26	3947	84053	0	215	0
 core	DuckDB	TypedFrom	68	13261	322312	30	240	0
 core	DuckDB	TypedGetAll	1	80	2041	0	0	0
@@ -3459,20 +3459,20 @@ core	DuckDB	TypedMerge	15	3678	30059	13	55	0
 core	DuckDB	TypedNewInstance	5	1086	25079	0	0	0
 core	DuckDB	TypedPackageableRef	1	23	52094	0	0	0
 core	DuckDB	TypedPivot	53	21244	388530	46	522	0
-core	DuckDB	TypedProject	638	92307	6628390	138	2690	0
+core	DuckDB	TypedProject	638	92284	6627959	138	2690	0
 core	DuckDB	TypedPropertyAccess	7	5893	79144	6	174	0
 core	DuckDB	TypedRename	4	473	15468	0	0	0
-core	DuckDB	TypedSelect	143	23641	612030	22	1655	0
+core	DuckDB	TypedSelect	143	23235	605157	22	1655	0
 core	DuckDB	TypedSerialize	68	29529	455144	70	1515	0
 core	DuckDB	TypedSlice	12	1831	38619	3	0	0
-core	DuckDB	TypedSort	231	67990	1414389	105	5995	0
+core	DuckDB	TypedSort	231	67716	1410846	105	5995	0
 core	DuckDB	TypedSortBy	1	149	3197	1	0	0
 core	DuckDB	TypedTableReference	3	274	7314	0	0	0
 core	DuckDB	TypedTds	8	767	14658	0	0	0
 core	DuckDB	TypedUpdate	8	1128	8345	11	0	0
 core	DuckDB	TypedVariable	2	660	6950	0	120	0
 core	DuckDB	TypedWrite	34	4201	43610	10	55	0
-core	DuckDB	let	457	127961	4921081	244	21913	0
+core	DuckDB	let	457	125776	4893709	244	21662	0
 core	DuckDB	meta::legend::lite::deleteInstances_Relation_1__Class_1__ColSpec_1__Integer_1_	2	118	1821	1	0	0
 core	DuckDB	meta::legend::lite::link_Relation_1__Class_1__ColSpec_1__ColSpec_1__Integer_1_	4	560	3968	2	0	0
 core	DuckDB	meta::legend::lite::mergeInstances_Relation_1__Class_1__ColSpec_1__Integer_1_	4	601	4009	2	0	0

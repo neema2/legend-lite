@@ -277,6 +277,53 @@ class ScaleCostsDuckDbTest {
         assertEquals(1, count(renderQuery(rows + "->extend(~h: r|$r.age->toOne() / $r.ID)"), "LG#"));
     }
 
+    @Test
+    @DisplayName("a condition's not-null test that its comparison makes is not written; a value's is")
+    void aConditionsNotNullTestItsComparisonMakesIsNotWritten() throws SQLException {
+        // where age is NULL, age > 30 is NULL, which a WHEN or a WHERE does not take, as it does not take FALSE: the
+        // test only read age again (Conditions, the lean SQL, 2026-12-12); a value keeps it, where FALSE and NULL differ
+        String rows = "|#>{store::HR.EMP}#";
+        String inCase = rows + "->extend(~b: r|if($r.age->isNotEmpty() && ($r.age->toOne() > 30), |1, |0))"
+                + "->select(~[ID, b])->sort(~ID->ascending())";
+        assertEquals(0, nullTests(renderQuery(inCase)), renderQuery(inCase));
+        // the ages 30, 40, 25, none, 35 and 30
+        assertEquals(List.of(List.of(0.0), List.of(1.0), List.of(0.0), List.of(0.0), List.of(1.0), List.of(0.0)),
+                doubles(inCase, 1));
+        String inWhere = rows + "->filter(r|$r.age->isNotEmpty() && ($r.age->toOne() > 30))->select(~[ID])"
+                + "->sort(~ID->ascending())";
+        assertEquals(0, nullTests(renderQuery(inWhere)), renderQuery(inWhere));
+        assertEquals(List.of(List.of(2.0), List.of(5.0)), doubles(inWhere, 0));
+        String inValue = rows + "->extend(~v: r|$r.age->isNotEmpty() && ($r.age->toOne() > 30))->select(~[ID, v])"
+                + "->sort(~ID->ascending())";
+        assertEquals(1, nullTests(renderQuery(inValue)), renderQuery(inValue));
+        List<Object> values = new ArrayList<>();
+        for (List<Object> row : Lean.run(MODEL, inValue, SqlIslandCases.RUNTIME, session).rows()) {
+            values.add(row.get(1));
+        }
+        assertEquals(List.of(false, true, false, false, true, false), values);
+    }
+
+    @Test
+    @DisplayName("a shared relation's column nobody reads is not written, through a filter's star")
+    void aSharedRelationsUnreadColumnIsNotWritten() throws SQLException {
+        // t is read twice, so it is written once, a common table expression; its y is read by neither read, through
+        // the filter's SELECT * (SubselectPrune, the lean SQL, 2026-12-12: a CTE kept every column it wrote)
+        String query = "|let t = #>{store::HR.EMP}#->filter(r|$r.age->isNotEmpty())"
+                + "->extend(~[x: r|$r.age->toOne() * 2, y: r|$r.age->toOne() * 7]);"
+                + " let u = $t->filter(r|$r.x > 55);"
+                + " $u->select(~[ID, x])->concatenate($u->select(~[ID, x]))->sort(~ID->ascending());";
+        String rendered = renderQuery(query);
+        assertEquals(0, count(rendered, "* 7"), rendered);
+        // x is twice the age, 30, 40, 25, 35 and 30: above 55 for the IDs 1, 2, 5 and 6, each read twice
+        assertEquals(List.of(List.of(1.0, 60.0), List.of(1.0, 60.0), List.of(2.0, 80.0), List.of(2.0, 80.0),
+                List.of(5.0, 70.0), List.of(5.0, 70.0), List.of(6.0, 60.0), List.of(6.0, 60.0)), doubles(query, 0, 1));
+    }
+
+    /** The NULL tests {@code sql} writes ({@code IS NULL}, {@code IS NOT NULL}). */
+    private static int nullTests(String sql) {
+        return count(sql, "IS NULL") + count(sql, "IS NOT NULL");
+    }
+
     private static SqlSource.Table table(String alias, OutputCol column) {
         return new SqlSource.Table("EMP", alias, List.of(column), false, java.util.Map.of(),
                 com.legend.sql.NameQuoting.BARE);
