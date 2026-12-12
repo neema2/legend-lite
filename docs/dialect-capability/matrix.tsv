@@ -23,6 +23,7 @@ H2	H2	call	IS_NULL	spelled	an operator (isNullTest)		522
 H2	H2	call	IS_NOT_NULL	spelled	an operator (isNotNullTest)		89
 H2	H2	call	IN	emulated	inList		6
 H2	H2	call	COALESCE	spelled	coalesce		552
+H2	H2	call	NULLIF	spelled	nullif		0
 H2	H2	call	PARSE_INT	emulated	parseInteger		11
 H2	H2	call	CAST_INT	emulated	rawCast		0
 H2	H2	call	CAST_FLOAT	emulated	rawCast		0
@@ -260,6 +261,7 @@ Postgres	Postgres	call	IS_NULL	spelled	an operator (isNullTest)		522
 Postgres	Postgres	call	IS_NOT_NULL	spelled	an operator (isNotNullTest)		89
 Postgres	Postgres	call	IN	emulated	inList		6
 Postgres	Postgres	call	COALESCE	emulated	coalesceArm		552
+Postgres	Postgres	call	NULLIF	spelled	nullif		0
 Postgres	Postgres	call	PARSE_INT	emulated	parses		11
 Postgres	Postgres	call	CAST_INT	emulated	parses		0
 Postgres	Postgres	call	CAST_FLOAT	emulated	parses		0
@@ -497,6 +499,7 @@ Snowflake	Snowflake	call	IS_NULL	spelled	an operator (isNullTest)		519
 Snowflake	Snowflake	call	IS_NOT_NULL	spelled	an operator (isNotNullTest)		89
 Snowflake	Snowflake	call	IN	emulated	inArm		6
 Snowflake	Snowflake	call	COALESCE	emulated	by its operands: coalesce(, PARSE_JSON(…)TO_VARIANT(…)…) / …coalesce		552
+Snowflake	Snowflake	call	NULLIF	spelled	nullif		0
 Snowflake	Snowflake	call	PARSE_INT	emulated	guardedParseInt: REGEXP_LIKE(, , , ^[+-]?[0-9]+$, ), CAST(,  AS BIGINT)		11
 Snowflake	Snowflake	call	CAST_INT	emulated	rawCast		0
 Snowflake	Snowflake	call	CAST_FLOAT	emulated	rawCast		0
@@ -734,6 +737,7 @@ Trino	Trino	call	IS_NULL	spelled	an operator (isNullTest)		519
 Trino	Trino	call	IS_NOT_NULL	spelled	an operator (isNotNullTest)		89
 Trino	Trino	call	IN	emulated	inList		6
 Trino	Trino	call	COALESCE	emulated	by its operands: coalesce(, json_parse(…)…) / …coalesce		552
+Trino	Trino	call	NULLIF	spelled	nullif		0
 Trino	Trino	call	PARSE_INT	emulated	guardedParseInt: regexp_like(, , '^[+-]?[0-9]+$'), BIGINT		11
 Trino	Trino	call	CAST_INT	emulated	rawCast		0
 Trino	Trino	call	CAST_FLOAT	emulated	rawCast		0
@@ -971,6 +975,7 @@ BigQuery	BigQuery	call	IS_NULL	spelled	an operator (isNullTest)		522
 BigQuery	BigQuery	call	IS_NOT_NULL	spelled	an operator (isNotNullTest)		89
 BigQuery	BigQuery	call	IN	emulated	in		6
 BigQuery	BigQuery	call	COALESCE	emulated	coalesceArm		552
+BigQuery	BigQuery	call	NULLIF	spelled	nullif		0
 BigQuery	BigQuery	call	PARSE_INT	emulated	parses		11
 BigQuery	BigQuery	call	CAST_INT	emulated	parses		0
 BigQuery	BigQuery	call	CAST_FLOAT	emulated	parses		0
@@ -1208,6 +1213,7 @@ Databricks	Databricks	call	IS_NULL	spelled	an operator (isNullTest)		519
 Databricks	Databricks	call	IS_NOT_NULL	spelled	an operator (isNotNullTest)		89
 Databricks	Databricks	call	IN	emulated	inList		6
 Databricks	Databricks	call	COALESCE	spelled	coalesce		552
+Databricks	Databricks	call	NULLIF	spelled	nullif		0
 Databricks	Databricks	call	PARSE_INT	emulated	guardedParseInt:  RLIKE '^[+-]?[0-9]+$', BIGINT		11
 Databricks	Databricks	call	CAST_INT	emulated	rawCast		0
 Databricks	Databricks	call	CAST_FLOAT	emulated	rawCast		0
@@ -1445,6 +1451,7 @@ DuckDb	DuckDB	call	IS_NULL	spelled	an operator (isNullTest)		519
 DuckDb	DuckDB	call	IS_NOT_NULL	spelled	an operator (isNotNullTest)		89
 DuckDb	DuckDB	call	IN	emulated	inList		6
 DuckDb	DuckDB	call	COALESCE	spelled	coalesce		561
+DuckDb	DuckDB	call	NULLIF	spelled	nullif		0
 DuckDb	DuckDB	call	PARSE_INT	emulated	guardedParseInt: regexp_full_match(, , '[+-]?[0-9]+'), BIGINT		11
 DuckDb	DuckDB	call	CAST_INT	emulated	rawCast		0
 DuckDb	DuckDB	call	CAST_FLOAT	emulated	rawCast		0
@@ -1682,6 +1689,7 @@ ClickHouse	ClickHouse	call	IS_NULL	spelled	an operator (isNullTest)		519
 ClickHouse	ClickHouse	call	IS_NOT_NULL	spelled	an operator (isNotNullTest)		89
 ClickHouse	ClickHouse	call	IN	emulated	inList		6
 ClickHouse	ClickHouse	call	COALESCE	spelled	coalesce		552
+ClickHouse	ClickHouse	call	NULLIF	spelled	nullIf		0
 ClickHouse	ClickHouse	call	PARSE_INT	emulated	parseInteger		11
 ClickHouse	ClickHouse	call	CAST_INT	emulated	rawCast		0
 ClickHouse	ClickHouse	call	CAST_FLOAT	emulated	rawCast		0
@@ -1919,6 +1927,7 @@ SQLite	SQLite	call	IS_NULL	spelled	an operator (isNullTest)		522
 SQLite	SQLite	call	IS_NOT_NULL	spelled	an operator (isNotNullTest)		89
 SQLite	SQLite	call	IN	emulated	in		6
 SQLite	SQLite	call	COALESCE	emulated	by its operands: composed / …coalesce		552
+SQLite	SQLite	call	NULLIF	spelled	nullif		0
 SQLite	SQLite	call	PARSE_INT	emulated	parseInt		11
 SQLite	SQLite	call	CAST_INT	emulated	rawCast		0
 SQLite	SQLite	call	CAST_FLOAT	emulated	rawCast		0
@@ -2156,6 +2165,7 @@ MariaDb	MariaDB	call	IS_NULL	spelled	an operator (isNullTest)		522
 MariaDb	MariaDB	call	IS_NOT_NULL	spelled	an operator (isNotNullTest)		89
 MariaDb	MariaDB	call	IN	emulated	in		6
 MariaDb	MariaDB	call	COALESCE	emulated	by its operands: composed / …coalesce		552
+MariaDb	MariaDB	call	NULLIF	spelled	nullif		0
 MariaDb	MariaDB	call	PARSE_INT	emulated	parseInt		11
 MariaDb	MariaDB	call	CAST_INT	emulated	rawCast		0
 MariaDb	MariaDB	call	CAST_FLOAT	emulated	rawCast		0
@@ -2393,6 +2403,7 @@ MySql	MySQL	call	IS_NULL	spelled	an operator (isNullTest)	as MariaDb	522
 MySql	MySQL	call	IS_NOT_NULL	spelled	an operator (isNotNullTest)	as MariaDb	89
 MySql	MySQL	call	IN	emulated	in	as MariaDb	6
 MySql	MySQL	call	COALESCE	emulated	by its operands: composed / …coalesce	as MariaDb	552
+MySql	MySQL	call	NULLIF	spelled	nullif	as MariaDb	0
 MySql	MySQL	call	PARSE_INT	emulated	parseInt	as MariaDb	11
 MySql	MySQL	call	CAST_INT	emulated	rawCast	as MariaDb	0
 MySql	MySQL	call	CAST_FLOAT	emulated	rawCast	as MariaDb	0
@@ -2630,6 +2641,7 @@ MongoDb	MongoDB	call	IS_NULL	emulated	nullTest		0
 MongoDb	MongoDB	call	IS_NOT_NULL	emulated	nullTest		0
 MongoDb	MongoDB	call	IN	emulated	inList		0
 MongoDb	MongoDB	call	COALESCE	emulated	coalesce		0
+MongoDb	MongoDB	call	NULLIF	emulated	{"$cond": [{"$eq": […, …]}, null, …]}		0
 MongoDb	MongoDB	call	PARSE_INT	emulated	guardedParse: ^[+-]?[0-9]+$, {"$toLong": , }		0
 MongoDb	MongoDB	call	CAST_INT	emulated	rawCast		0
 MongoDb	MongoDB	call	CAST_FLOAT	emulated	rawCast		0
