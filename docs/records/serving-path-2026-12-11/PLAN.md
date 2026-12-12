@@ -8,8 +8,9 @@ programs that made them are `HOMEWORK.md` and `probes/` beside this file.
 
 **Status, 2026-12-12.** The design is **signed off** (the user, 2026-12-12: section 3's checkpoint entry). Step A,
 PR #252, is merged (`c4513ae8df`); step B, this folder's own PR, #255, is merged (`c102f31eda`). **The baseline is
-measured** (the user asked for it before any step started: section 3's last entry; `HOMEWORK.md` 13; section 6's
-last table, whose targets are theirs to rule, D24). Step 0 is next. Nothing else of this plan is built. Step B's
+measured** (the user asked for it before any step started: section 3; `HOMEWORK.md` 13), and **its targets are
+the user's** (2026-12-12: "Agree with table", section 3's last entry; section 6's last table; D24, and D19 with it).
+Step 0 is in its PR, #266. Nothing else of this plan is built. Step B's
 branch was cut from main at `9db5e751` (PR #165, the Arrow data path's P0, merged 2026-12-11 as `93005e7c81`), and
 section 5's files and lines are that commit's; main has moved since (its rules of 2026-12-12 among it).
 Progress goes in section 11, one line a PR.
@@ -113,13 +114,22 @@ And with the fewest outside jars, each behind a wall that cannot leak into the p
   `docs/decisions/standing-documents.md` (D3); (6) the scorecard's concurrency row (D19); (7) this design in place of
   a separate P0 design page (D22); (8) one thread pool with a limit on data routes, and "busy" at step 6 (D23). Their
   answer, whole: "1 okay", "2 okay", "3 okay", "4 yes", "5 okay", "6 what is the concurrency row do", "7 okay",
-  "8 okay". So D19 is still open (it was explained to them, with the choice, the same day).
+  "8 okay". So D19 was still open then (it was explained to them, with the choice, the same day; ruled later that
+  day, this section's last entry).
 - **2026-12-12, the baseline, before any step.** After the checkpoint: "What does the number in the concurrency row
   mean" (answered from the card's code: four requests at once, their time over four singles', times 100); then
   "Should we actually measure that as part of this work at understand the number and what we want it to be in our new
   version?  Same with speed and the others too?  Before we start". So every measure of this path was taken beside its
   floor before step 0 (`HOMEWORK.md` 13), and what each should be in the new version is put to them as section 6's
   last table (D24, with D19).
+- **2026-12-12, the baseline's table.** The baseline was reported to them with a table, "Proposed targets" (section
+  6's last table here, row for row; its row for the scorecard's concurrency ratio read "none; stop gating it", step
+  "now"), and one question: "Do you approve taking the gate off the concurrency row, adopting the targets in the
+  table, and merging PR #261 once its audit passes and its CI is green?" Their answer, whole: "Agree with table".
+  How it is read here, the reading the agent's and the words theirs: the table's targets are adopted, every row's
+  (D24); the concurrency row is one of its rows, so its gate comes off and it is reported (D19, the way (b)); and
+  PR #261, which records the table, lands on that word (AGENTS.md, "Landing a change": the user's go-ahead on a
+  change, as described to them, is the word for the plan text that records it).
 
 The checkpoint's entry is the design's sign-off; none of the others is. Never write a ruling or words the user did not
 give. The entries of
@@ -138,8 +148,8 @@ for the 30 s wait is on #165 in other words, comment `7631557549`).
   dropped, with the owner's reason"), and this design stands in its place (say so on #165 only on their word).
 - **Step A is PR #252** (branch `claude/serving-path-step-a-2f1ffk`), merged 2026-12-12 as `c4513ae8df` on the
   user's word: tested, CI green, both rounds of its audit passed with no must-fix and their findings fixed. The audit
-  found that on GitHub's runner the row nearest its limit is concurrency (50 to 56 against 57), which is put to the
-  user (section 9, D19).
+  found that on GitHub's runner the row nearest its limit is concurrency (50 to 56 against 57), which was put to
+  the user and ruled (section 9, D19).
 - **Issue #171** (open): its order of work is replaced by this plan. **PR #217** (draft, docs only, head `d8f9c7c5`
   on 2026-12-12 at 13:47Z, not reviewed by the owner's side): `docs/designs/2026-12-11-connection-pools.md` with
   probes in `docs/records/connection-pools-2026-12-11/`; it asks nine rulings (step 6).
@@ -303,8 +313,8 @@ the fork's four. `tools/guards/shrink_only.py` watches `PINS`, `TOLERANCE_PERCEN
 
 **The baseline, 2026-12-12** (`HOMEWORK.md` 13; `probes/ServingBaselineProbeTest.java`; three runs in a 4-core
 container, two on GitHub's runner, which has 4 processors on 2 cores). The scorecard's bench: 1,000,000 rows by 5
-columns, sorted, about 55 MB as Arrow. "Today" is the container's runs, then GitHub's. **The targets are proposed,
-not ruled: D24.** Each step's PR runs the probe on its own branch and shows its rows before and after.
+columns, sorted, about 55 MB as Arrow. "Today" is the container's runs, then GitHub's. **The targets are the user's,
+2026-12-12: "Agree with table" (D24; section 3's last entry).** Each step's PR runs the probe on its own branch and shows its rows before and after.
 
 | Measure | Today | Its floor | Proposed for the new version | Step | How it is held |
 |---|---|---|---|---|---|
@@ -730,13 +740,13 @@ without TLS and Python's `requests` among them); Arrow Flight SQL as a door.
 | D16 | step 8 | Go or no-go on DuckDB through its C library, on 8a's findings | To be recommended from the findings |
 | D17 | step 8 | Where the C binding lives under `REFLECTION_BANNED`, and its one class that finds its own methods by name (`AuthenticatedUser`, the warehouse's callbacks): is that reflection in their sense | Outside the judged jars, with its own narrow rule (downcalls alone, no Java member looked up by name); that class stays in the warehouse |
 | D18 | step 8 | Shipping DuckDB's native library with the server | Beside the jar by default, a flag to override |
-| D19 | now, from step A's audit and the baseline | The scorecard's concurrency row (`arrow.concurrent_x100`: four requests at once, their time over the same four one after another, times 100; 100 is a server that answers one at a time) reads 50 to 56 on GitHub's runner against its limit of 57 (pinned at 50, with 15% of room). **The baseline (`HOMEWORK.md` 13) says why:** that runner has 4 processors on 2 cores, a request is one thread's work, and the raw JDBC read with no server reads 52 and 58 there, the second above the product's own limit, so the gate sits on the machine's floor; and the ratio should rise as the read gets cheaper (DuckDB's Arrow export reads 58 to 63 in the container and 69 and 75 on the runner while moving six to eight times the rows), so step 8 would be likely to fail it by succeeding | **Asked 2026-12-12; the user: "6 what is the concurrency row do", then "What does the number in the concurrency row mean" and the question that became the baseline; still open.** Three ways: (a) keep it gated, pinned at the old plan's target, 60 (its limit 69); (b) report it without a gate, as speed is; (c) leave it, and accept a nightly that can go red on noise. **Recommended since the baseline: (b)**, with what the row guarded asked without a clock by step 2's test (a second request finishes while the first is held), and rows a second at four at once reported beside its floor (D24). Until the baseline the recommendation was (a): against a floor of 52 to 58 a limit of 69 has room today, and none once step 8 lands. Their word whichever (a pin moves up or out only on it) |
+| D19 | now, from step A's audit and the baseline | The scorecard's concurrency row (`arrow.concurrent_x100`: four requests at once, their time over the same four one after another, times 100; 100 is a server that answers one at a time) reads 50 to 56 on GitHub's runner against its limit of 57 (pinned at 50, with 15% of room). **The baseline (`HOMEWORK.md` 13) says why:** that runner has 4 processors on 2 cores, a request is one thread's work, and the raw JDBC read with no server reads 52 and 58 there, the second above the product's own limit, so the gate sits on the machine's floor; and the ratio should rise as the read gets cheaper (DuckDB's Arrow export reads 58 to 63 in the container and 69 and 75 on the runner while moving six to eight times the rows), so step 8 would be likely to fail it by succeeding | **Ruled 2026-12-12: (b), reported and not gated.** The user, shown section 6's last table, whose row for this ratio says "none; stop gating it": "Agree with table" (section 3's last entry). Asked first the same day: "6 what is the concurrency row do", then "What does the number in the concurrency row mean" and the question that became the baseline. The three ways put to them: (a) keep it gated, pinned at the old plan's target, 60 (its limit 69); (b) report it without a gate, as speed is; (c) leave it, and accept a nightly that can go red on noise. **Recommended since the baseline: (b)**, with what the row guarded asked without a clock by step 2's test (a second request finishes while the first is held), and rows a second at four at once reported beside its floor (D24). Until the baseline the recommendation was (a): against a floor of 52 to 58 a limit of 69 has room today, and none once step 8 lands. The gate comes off in a PR of its own, as step A's did for speed |
 | D20 | step 8 | A timestamp column when DuckDB's buffers are framed as they are: a `TIMESTAMP` column gives microseconds and a `TIMESTAMP_NS` column nanoseconds, and the answer today is `timestamp[ns, UTC]` for both (the old plan's decision 5, never ruled; register S125 pending); and the old plan's reading that any such conversion, a widening included, is against tenet 2 of the six and `WriterCarriageGuardTest` | Step 8 moves no answer: the writer converts in bulk what it converts a cell at a time today, with today's refusal outside the nanosecond range; the unit itself stays its own question, ruled with S125, with 8a's cost of the conversion beside it |
 | D21 | step 3 | The cancel is called from a second thread: against Q4 ("no queue, no second thread", ratified 2026-10-18) and outside the run wall's rule 3 (a thread's scope) | Yes, named in both: the second thread carries no row, sends no statement and only signals the driver; the run's thread still does every read and write |
 | D22 | now | This design stands as the signed-off page #165's record asked for, in place of a page of P0's own (`docs/designs/2026-12-07-arrow-data-path-p0.md`) | Yes: P0 as built stays recorded in the old plan's sections 3 to 5, and this page carries the reason for decision 9's drop and what replaces P1 to P6. If they want the P0 page too, it is a small follow-up. **Ruled 2026-12-12:** "7 okay" |
 | D23 | now, with the sign-off | Against the words of 2026-12-09 ("A bounded queue that answers 'busy, retry later', per-database limits and a separate pool for control routes are wanted, together"): control routes are kept answering by a limit on data routes in one pool, not a second pool (step 2); "busy" comes at step 6, not together with it; the per-database limit is one request at a time for a kept in-memory database, and none of its own for a file or server database until its connections are kept | Yes: one pool with a limit reaches the same end by a setting, with no second pool to size; "busy" waits for the keeper that makes it true. **Ruled 2026-12-12:** "8 okay" |
 
-| D24 | now, from the baseline | What each measure should be in the new version: section 6's last table, proposed from the floors measured beside each. Its three choices: a request within 2 times DuckDB's own Arrow export in the same run, and half its rows a second at four at once (both reported as ratios to a floor measured beside them, in place of the speed and concurrency rows, at step 8); a new gated row for memory outside the heap once step 4 pins it; `/health` within 100 ms while the data routes are full, held by a test without a clock | As the table has them. A number here is a target a step reports against, not a pin: a pin is set from that step's own runs and moves only down. Their word on the targets, and on any they want tighter |
+| D24 | now, from the baseline | What each measure should be in the new version: section 6's last table, proposed from the floors measured beside each. Its three choices: a request within 2 times DuckDB's own Arrow export in the same run, and half its rows a second at four at once (both reported as ratios to a floor measured beside them, in place of the speed and concurrency rows, at step 8); a new gated row for memory outside the heap once step 4 pins it; `/health` within 100 ms while the data routes are full, held by a test without a clock | **Ruled 2026-12-12: as the table has them.** The user: "Agree with table" (section 3's last entry). A number here is a target a step reports against, not a pin: a pin is set from that step's own runs and moves only down |
 
 Ask once, at the step's natural checkpoint, every open decision of that step together, each with its reason
 (`AGENTS.md`, "Asking the user"). Escalate unmerged: any test whose answer moves, any new difference from upstream, a
@@ -774,8 +784,9 @@ pin of `OneEqualityLedgerTest` or `OneSeamLedgerTest` rising, a known red.
 | Design and plan, first draft | (branch `claude/sweet-mendel-0cnjcc`) | superseded by the second draft | 2026-12-12 |
 | A. The speed row reported, not gated | #252 | **merged** as `c4513ae8df`, on the user's word (CI green; the audit passed, two rounds, no must-fix) | 2026-12-12 |
 | B. Design and plan, second draft | #255 | **merged** as `c102f31eda`, on the user's sign-off (2026-12-12); its audit's first round failed on the text (two must-fix, fixed), its second passed (four should-fix, fixed), and its third, which the user allowed, passed on the signed-off head (three should-fix: one fixed there, two left for the baseline's PR, each in a file whose change no audit carries across) | 2026-12-12 |
-| The baseline: every measure beside its floor, and the targets proposed (the user's question, section 3) | #261 | draft; its audit passed (medium; three should-fix and five nits, fixed): `HOMEWORK.md` 13, the probe and its five runs, section 6's last table (D24, D19); with it #255's third round's leftovers (the ruling's amendment in the sign-off line's form, the design's sentence on the open decisions, the HTTP/2 probe renamed `Http2Spike`) | 2026-12-12 |
-| 0. The routes on core's contract | | next: its own PR (D2); it moves no row of the baseline, and shows so | |
+| The baseline: every measure beside its floor, and the targets proposed (the user's question, section 3) | #261 | its audit passed (medium; three should-fix and five nits, fixed); the targets agreed by the user ("Agree with table", 2026-12-12: D24, D19), on which it lands: `HOMEWORK.md` 13, the probe and its five runs, section 6's last table; with it #255's third round's leftovers (the ruling's amendment in the sign-off line's form, the design's sentence on the open decisions, the HTTP/2 probe renamed `Http2Spike`) | 2026-12-12 |
+| The concurrency row reported, not gated (D19) | | next: a PR of its own, as step A's | |
+| 0. The routes on core's contract | #266 | draft (D2: its own PR); CI and its audit running. It moves no row of the baseline: the card's timing rows before and after are in the PR | 2026-12-12 |
 | 1 and 2. The wall, and Jetty | | waits on step 0 | |
 | 3. A deadline and a cancel | | | |
 | 4. Cursors | | | |
