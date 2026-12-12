@@ -6,12 +6,15 @@ The evidence for `docs/designs/2026-12-12-one-fold-rule.md`. A record: it is not
 (`a53b71a6`). Every spike was a temporary edit behind an environment switch, never committed. PCT is channel B on
 lite's own setting, DuckDB (`//pct:pct_channel_b_lite_<suite>`, all five suites, 1,249 tests). The corpus is the
 relational corpus, 2,613 tests. "The measure" is `com.legend.sideparity.SideParity`
-(`docs/records/side-parity-2026-12-10/RESULTS.md`): it plans, and sends nothing.
+(`docs/records/side-parity-2026-12-10/RESULTS.md`): it plans, and sends nothing. **The measure and its record are on
+PR 207's branch and not on `main` as this is written.** The base is behind `main`: a step that builds on these
+numbers measures again.
 
 ## 1. The rule as it stands, and where it is written
 
 | Where | What it says |
 |---|---|
+| `docs/TENET_CHARTER.md` Clause 4, "The literal exception, once" | Java may answer without the database only for a value that is verbatim in the typed tree, "never a composite, variable, or call", of a kind whose round trip is trivial: a String or a Boolean ("Integer fails"). "There are no site-local admission rules." |
 | `docs/TENET_CHARTER.md` C6.2, `docs/WORLD_MAP.md` section 4 (2026-09-03) | The unroll compares what the program spells and never computes a new value. It names what may be compared and what is the database's. |
 | C6.2a (2026-09-29) | A query's schema is computed at compile time, in schema positions only, by a closed list of operations; "never a row value", and "a test pins that a data-position expression is never folded". |
 | C6.2b (2026-11-04) | A window frame's bound is folded when spelled; "never a row value". |
@@ -22,6 +25,10 @@ relational corpus, 2,613 tests. "The measure" is `com.legend.sideparity.SidePari
 
 Every one of these says **what** a fold may do. C6.2a and C6.2b also say **where** (and "never a row value"). C6.2,
 the oldest, has no where: it applies wherever the compiler meets spelled values, the query's own answer included.
+C6.2 calls itself "Clause 4 applied to the unroll", and the two were never joined at the query's answer: the unroll
+turns the call `3 < 4` into the literal `true`, and D26, Clause 4's instance, then answers that literal with nothing
+sent, though by Clause 4's first condition a call is never answered so. The test road's token rule (Q-D) admits
+whole numbers, lists and lets bound to them, kinds Clause 4 does not admit.
 
 ## 2. Where the compiler folds today
 
@@ -30,7 +37,7 @@ Found by a search of `core/`, `test-runner/` and `compatibility/` (an agent's re
 
 | # | Site | It folds | A new value? | Its guard |
 |---|---|---|---|---|
-| 1 | `compiler/spec/LiteralUnroll.fold` | the compare-only list (`and`, `or`, `not`, `equal`, `in`, `isEmpty`, `at`, `first`, `size`, the inequalities, ...) and node forms (a spelled field, a cast, `slice`, `drop`, `concatenate`) | no | `LiteralUnrollLedgerTest` pins the list. It reads this one file, and only the `is(c, ...)` form: the node forms are not pinned (read). |
+| 1 | `compiler/spec/LiteralUnroll.fold` | the compare-only list (`and`, `or`, `not`, `equal`, `in`, `isEmpty`, `at`, `first`, `size`, the inequalities, ...) and node forms (a spelled field, a cast, `slice`, `drop`, `concatenate`) | no | `LiteralUnrollLedgerTest` pins the list. It reads this one file, and only the forms keyed by a call (`is(c, ...)`, `contains(c.writtenId())`, the `NativeFn` member form): the node forms are not pinned (read). |
 | 2 | `compiler/spec/UserCallInliner.literalArms` | `if`, `match`, `map`, `filter`, `fold` over spelled lists, inside an inlined function only | no | none |
 | 3 | `compiler/spec/NormalizeFolds` | `size` by an exact multiplicity, `==` of two integers, `and`/`or`, an `if` with a literal condition (inlined bodies only) | no | none |
 | 4 | `resolver/LiteralFolds` | an `if`'s condition: Boolean, `isEmpty` of a literal list, `not`, `==` of two literals, **Floats and two kinds of number included** | yes | none (read) |
@@ -73,15 +80,16 @@ A probe through `Compiler.query(...).executionPlan` and a run (a temporary test,
 | `\|1 == 1.0` | refused at compile time (the equality rule) | - |
 
 So today the database is asked to concatenate two spelled Strings but not to compare them; an `if` on a spelled
-comparison reaches the database as `CASE WHEN TRUE`, neither asked nor pruned; and a list function on a spelled list
-reaches it as the list the compiler already cut.
+comparison reaches the database as `CASE WHEN TRUE` (a query's own `if` keeps both branches on purpose, to match
+legend-engine's plan: `NormalizeFolds.foldInlined`, `testIfIncludingQualifiers`; the condition is the compiler's
+answer all the same); and a list function on a spelled list reaches it as the list the compiler already cut.
 
 ## 4. The measure: what folding does to the tests
 
-PCT under the host judge (PR 207's record): 470 constant sides, 315 literals the program wrote and 155 the compiler
-folded, every fold by a function on `LiteralUnrollLedgerTest`'s list. 70 test plans hold no statement of the body's
-own: 43 because every side folds (the product would send nothing either), 19 where the product would send a statement
-and the test does not (13 `assertEmpty` of a function on an empty list, 6 `assertIs`), 8 `assertError`.
+PCT under the host judge (the record on PR 207's branch): 470 constant sides, 315 literals the program wrote and 155
+the compiler folded, every fold by a function on `LiteralUnrollLedgerTest`'s list. 70 test plans hold no statement of
+the body's own: 43 because every side folds (the product would send nothing either), 19 where the product would send
+a statement and the test does not (13 `assertEmpty` of a function on an empty list, 6 `assertIs`), 8 `assertError`.
 
 By function: of the 19 tests of `and`, `or` and `not`, none has a side that reaches a database; of the 6 of
 `isEmpty`, none.
@@ -148,6 +156,9 @@ and a `filter` over a spelled list in an inlined function decide their condition
   them for the query's own, so the check was sent, and lite's H2 dialect writes no list yet ("LIST_FILTER reached a
   dialect without a list encoding"). So "the query's own" has to follow a statement the compiler lifts out of a
   function: the spike's test is too crude by exactly this.
+- The 32 test plans with no statement: the 6 whose every side still folds, the 8 of `assertError`, and 18 of the 19
+  where the product would send and the test does not. The nineteenth, `first::testFirstOnEmptySet`
+  (`assertEmpty([]->first())`), sends its statement once `first` is not folded.
 - Not checked: whether the corpus's verdicts hold (the corpus spikes planned and sent nothing); cloud dialects.
 
 **S4. "The resolver's fold of Float equality can answer differently from the database."** Not shown. A query's own
@@ -159,8 +170,8 @@ ruling and no guard, not as a shown wrong answer.
 **S5. "The schema fold keeps to schema positions."** It does not. `StaticFold.fold`, as `Overloads` applies it to
 the whole body of a function marked `NormalizeRequiredFunction`, given `$t->filter(x | $x.name == 'a' + 'b')`
 answers `$t->filter(x | $x.name == 'ab')`, and `$x.age == 1 + 2` becomes `$x.age == 3` (a temporary test calling the
-fold on those trees). C6.2a's third clause says that expression stays SQL and that a test pins it; no such test was
-found.
+fold on those trees). C6.2a's third clause says that expression stays SQL and that a test pins it. The charter's
+guard table has that test landing "with execution plan W4.2"; none is in the tree today.
 
 **S6. "`sqlRemoveFormatting`'s strip in Java can be the database's `replace`."** Partly shown. The measure found
 26 sides a lane where the product sends `replace(replace('SELECT ...', '\n', ''), '\t', '')` and the test plan holds
@@ -172,8 +183,8 @@ the database then runs. Of the 14 corpus tests with such a side (DuckDB, `//spec
 compatibility door judges at its edge when it recognises the side's shape; the spike changed that shape. Whether that
 is the whole cause was not read. Not shown either way: that the database's `replace` answers differently from Java's.
 
-**S7. "The test planner's own token rule can be the product's."** Shown for PCT. `Fold.TOKENS` narrowed to what
-`ProductStatements.constant` admits (a String or Boolean literal):
+**S7. "The test planner's own token rule can be the product's."** Shown for PCT. `Fold.TOKENS`'s rule replaced by
+`ProductStatements.constant`'s (a String or Boolean literal; the token rule admits no Boolean today):
 
 | | Today | S7 |
 |---|---|---|

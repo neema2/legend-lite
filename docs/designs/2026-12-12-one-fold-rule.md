@@ -5,29 +5,31 @@ Not yet signed off.
 The evidence, with every spike's numbers: `docs/records/fold-rule-2026-12-12/SPIKES.md`.
 
 ## The problem
-- **The rule says what a fold may do, not where.** Seven rulings govern folds (the record, section 1). C6.2a and
-  C6.2b fence theirs to a position and say "never a row value"; C6.2, the oldest, has no where, so the compiler also
-  answers what the query itself asks: `true && false`, `3 < 4`, `[]->isEmpty()` are answered with nothing sent, while
-  `'a' + 'b'` is sent, and `if(3 < 4, |1, |2)` reaches the database as `CASE WHEN TRUE`.
-- **So tests of a function can pass with no database.** Of 1,249 PCT tests, 43 fold on every side (the measure,
-  PR 207). No test of `and`, `or` or `not` (19) and none of `isEmpty` (6) has a side a database answers. One fold
-  hides a defect of the database judge (`testLetWithParam`, the record's S1).
+- **The rule says what a fold may do, not where.** Eight rulings govern folds (the record, section 1). Clause 4, the
+  parent, lets Java answer only a value verbatim in the typed tree, "never a composite, variable, or call". C6.2,
+  "Clause 4 applied to the unroll", has no where, and the two were never joined at the query's answer: the unroll
+  turns `3 < 4` into `true`, and that literal is then answered with nothing sent. So are `true && false` and
+  `[]->isEmpty()`, while `'a' + 'b'` is sent, and `if(3 < 4, |1, |2)` reaches the database as `CASE WHEN TRUE`.
+- **So tests of a function can pass with no database.** Of 1,249 PCT tests, 43 fold on every side (the measure, on
+  PR 207's branch, not yet on `main`). No test of `and`, `or` or `not` (19) and none of `isEmpty` (6) has a side a
+  database answers. One fold hides a defect of the database judge (`testLetWithParam`, the record's S1).
 - **The test road folds more than the product.** 19 PCT tests hold no statement where the product would send one: 13
   because the test planner's token rule (`HostSides.Fold.TOKENS`) admits what the product's
   (`ProductStatements.constant`) does not, 6 an `assertIs` decided at planning.
 - **Most fold sites have no guard, and three do more than is ruled.** Of the 21 sites the record lists, 11 have no
   guard on what they fold and 2 were not checked; the rule's own, `LiteralUnrollLedgerTest`, reads one file. The
   schema fold, handed a filter that holds `'a' + 'b'`, folds it, which C6.2a says stays SQL, and the test C6.2a names
-  was not found (S5).
+  has not landed (S5).
   `sqlRemoveFormatting`'s strip is two `replace` calls done in Java for a function matched by its name, where the
   world map gives `replace` to the database. The resolver compares Floats, which the fold ruling gives to the
   database.
 
 ## The rulings it rests on
-`docs/TENET_CHARTER.md` C6.1, C6.2, C6.2a, C6.2b and A2; `docs/WORLD_MAP.md` section 4 ("the unroll lets programs
-over spelled literals compile"); `docs/decisions/folds-and-error-records.md`; tenet 1 of the six; G1, G6 and G9.
-**It amends C6.2 and the fold ruling** by adding a where. "Whole numbers fine" stands, inside functions, for the
-reason the ruling gives (a recursion's guard).
+`docs/TENET_CHARTER.md` Clause 4, C6.1, C6.2, C6.2a, C6.2b and A2; `docs/WORLD_MAP.md` section 4 ("the unroll lets
+programs over spelled literals compile"); `docs/decisions/folds-and-error-records.md`; tenet 1 of the six; G1, G6 and
+G9. **It amends C6.2 and the fold ruling** by adding a where, **and Q-D's token rule** for a test's side, which
+admits kinds Clause 4 does not (step 2). Clause 4 is unchanged: the where is its first condition, held at the
+query's answer. "Whole numbers fine" stands, inside functions, for the reason the ruling gives (a recursion's guard).
 
 ## The approach
 One ruling, `docs/decisions/fold-rule.md`, in these words, with AGENTS.md's brief pointing at it:
@@ -53,8 +55,9 @@ Four steps, each its own PR, in this order:
    census with their reason, or removed.
 3. **The where.** The query's own value-only calls are sent; an `if` in a function asks for its condition where a
    caller's argument arrives unfolded (S3: no PCT verdict moves; corpus planning is unchanged on DuckDB; the tests of
-   `and`, `or`, `not`, `isEmpty` and the inequalities all reach the database; 43 fully folded tests become 6). The
-   database judge's defect on `testLetWithParam` is fixed first.
+   `and`, `or`, `not`, `isEmpty` and the inequalities all reach the database; 43 fully folded tests become 6). A
+   query's own `if` keeps both branches, as today; its condition becomes the database's. The database judge's defect
+   on `testLetWithParam` is fixed first.
 4. **The strays,** each fixed or brought back to the user as a carve-out: the schema fold's fence and its missing
    test, the strip, the resolver's Floats. The lowering's arithmetic on SQL's own positions is named in the census and
    stays.
@@ -76,11 +79,12 @@ spikes planned only; CI runs both lanes on every PR); the cloud dialects (`run-c
 for "the query's own" follows a lifted statement (the spike's did not, and H2 lost 15 bodies to it); the folds
 written as nodes (`drop`, `take`, `slice`), which the spike's switch did not reach; and the measure's counts after
 each step (in the spikes, step 2 alone: 70 test plans with no statement to 57; step 3 alone: to 32, of which 6 fold
-on every side; the two together were not run).
+on every side; the two together were not run). The spikes' base is behind `main`: each step measures again.
 
 ## Tier and landing
-Tier 2 throughout. This page lands on the user's sign-off. **The sign-off is also asked for three things step 3
-does:** PCT judge-SQL pins rise (in the spike, the first to fail in each suite: Grammar 362,908 to 371,067
-characters, Essential 475 to 477 statements, Standard 728,418 to 728,778 characters), a query of spelled values alone
-makes a round trip it does not make today, and C6.2 and the fold ruling gain a where. No test's expected answer
-changes; if one would, it comes back unmerged.
+Tier 2 throughout. This page lands on the user's sign-off. **The sign-off is also asked for what steps 2 and 3
+change:** a test's side folds only the kinds Clause 4 admits (Q-D's token rule becomes the product's), PCT judge-SQL
+pins rise (in the spike, the first to fail in each suite: Grammar 362,908 to 371,067 characters, Essential 475 to 477
+statements, Standard 728,418 to 728,778 characters), a query of spelled values alone makes a round trip it does not
+make today, and C6.2 and the fold ruling gain a where. No test's expected answer changes; if one would, it comes back
+unmerged.
