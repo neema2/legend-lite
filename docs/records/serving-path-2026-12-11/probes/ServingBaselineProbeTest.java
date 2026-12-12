@@ -2,18 +2,25 @@
 //   actually measure that as part of this work at understand the number and what we want it to be in our new
 //   version?  Same with speed and the others too?  Before we start". Each of the scorecard's timed measures taken
 //   beside its floor, the same rows read with no server in the same JVM, so that what a number is made of can be said:
-//     A  one request, split: through the server over a socket, the route called in process, the raw JDBC read, and
-//        the query's rows made inside DuckDB with none read out; the cores busy during each
+//     A  one request, split: through the server over a socket, the route called in process, the raw JDBC read,
+//        DuckDB's Arrow export of the same rows read with the JDK alone (Hand.java beside this file), and the query's
+//        rows made inside DuckDB with none read out; the cores busy during each
 //     B  1, 2, 4 and 8 at once on each of those paths; then 1 and 4 with DuckDB held to one thread
 //     C  the first byte's share and the run-ahead, as the timing card measures them
-//     D  the process's resident memory, and the part of it outside the heap, at its peak
+//     D  memory, a fresh JVM a case (this class's main), its heap fixed and touched so that what is resident beyond
+//        it is everything outside the heap: at rest after one request, and at its peak with 1, 4 and 8 at once
 //     F  /health while 16 data requests are in flight
 //   It prints, and asserts nothing about a time, so it runs on any commit. Scratch, not built by Bazel: to run it,
-//   copy it to core/src/test/java/com/legend/server/ and add to core/BUILD.bazel, uncommitted:
+//   copy it to core/src/test/java/com/legend/server/ and Hand.java to core/src/probe/java/ (it reads java.lang.foreign,
+//   final in Java 22, so it is compiled apart from the tests, which are Java 21's), and add to core/BUILD.bazel,
+//   uncommitted:
+//     legend_java_library(name = "arrow_by_hand", testonly = True, nullaway = False,
+//         srcs = ["src/probe/java/Hand.java"], javacopts = ["--release", "25"], deps = ["@duckdb_jdbc//jar"])
 //     junit_test(name = "serving_baseline_probe_test", memory_mb = 2048, size = "large",
 //         select = ["--select-class=com.legend.server.ServingBaselineProbeTest"], tags = ["manual", "exclusive"],
-//         runtime_deps = [":core_tests_lib", ":drivers"])
-//   then `bazel test //core:serving_baseline_probe_test --test_output=streamed --cache_test_results=no`.
+//         runtime_deps = [":arrow_by_hand", ":core_tests_lib", ":drivers"])
+//   then `bazel test //core:serving_baseline_probe_test --test_output=streamed --cache_test_results=no`. Without
+//   :arrow_by_hand the Arrow export's rows say "not run".
 
 package com.legend.server;
 
@@ -23,9 +30,13 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.io.OutputStream;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.net.InetAddress;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
@@ -113,6 +124,31 @@ final class ServingBaselineProbeTest {
         };
     }
 
+    /** {@code Hand.read(Connection, String, StringBuilder)}, where the run has it (the header says how); else null. */
+    private static Method arrowByHand() {
+        try {
+            return Class.forName("Hand").getMethod("read", Connection.class, String.class, StringBuilder.class);
+        } catch (ReflectiveOperationException e) {
+            return null;
+        }
+    }
+
+    /** DuckDB's Arrow export of the same rows, read with the JDK alone and every buffer copied out as a socket write
+     *  would: no JDBC getter and no Java object a cell, the floor a read through DuckDB's C library can reach. */
+    private static Work arrowExport(Method read) {
+        return () -> {
+            long[] answer;
+            try (Connection c = com.legend.testbackend.TestBackends.platformFile(database)) {
+                answer = (long[]) read.invoke(null, c, ROWS_SQL, null);
+            } catch (InvocationTargetException e) {
+                throw new IllegalStateException("the Arrow export: " + e.getCause(), e.getCause());
+            }
+            if (answer[0] != ArrowScorecardTest.ROWS) {
+                throw new IllegalStateException("the Arrow export drained " + answer[0] + " rows");
+            }
+        };
+    }
+
     private static Work engineAlone() {
         return () -> {
             try (Connection c = com.legend.testbackend.TestBackends.platformFile(database);
@@ -178,6 +214,20 @@ final class ServingBaselineProbeTest {
         return String.format(ROOT, "%.1f", (double) wallAndCpu[1] / wallAndCpu[0]);
     }
 
+    /** The first value of a field of /proc/cpuinfo; "unknown" where there is none (not Linux). */
+    private static String cpuinfo(String field) {
+        try {
+            for (String line : Files.readAllLines(Path.of("/proc/cpuinfo"))) {
+                if (line.startsWith(field)) {
+                    return line.substring(line.indexOf(':') + 1).strip();
+                }
+            }
+        } catch (IOException | RuntimeException e) {
+            // no /proc: unknown
+        }
+        return "unknown";
+    }
+
     /** A field of /proc/self/status in kB ({@code VmRSS}, {@code VmHWM}); -1 where there is none (not Linux). */
     private static long statusKb(String field) {
         try {
@@ -192,18 +242,13 @@ final class ServingBaselineProbeTest {
         return -1;
     }
 
-    /** Samples the process's resident memory every 5 ms while {@code work} runs: {peak resident MB, peak resident
-     *  outside the heap's committed memory MB}. */
-    private static long[] memoryDuring(Work work) throws Exception {
+    /** Samples the process's resident memory every 5 ms while {@code work} runs: its peak, in MB. */
+    private static long residentPeakDuring(Work work) throws Exception {
         AtomicBoolean done = new AtomicBoolean();
         AtomicLong peak = new AtomicLong();
-        AtomicLong peakOutside = new AtomicLong();
         Thread sampler = Thread.ofPlatform().daemon(true).start(() -> {
             while (!done.get()) {
-                long rss = statusKb("VmRSS") / 1024;
-                long heap = Runtime.getRuntime().totalMemory() >> 20;
-                peak.accumulateAndGet(rss, Math::max);
-                peakOutside.accumulateAndGet(rss - heap, Math::max);
+                peak.accumulateAndGet(statusKb("VmRSS") / 1024, Math::max);
                 try {
                     Thread.sleep(5);
                 } catch (InterruptedException e) {
@@ -217,7 +262,93 @@ final class ServingBaselineProbeTest {
             done.set(true);
             sampler.join();
         }
-        return new long[] {peak.get(), peakOutside.get()};
+        return peak.get();
+    }
+
+    /** The heap of a memory case's JVM, in MB: fixed and touched at its start, so all of it is resident throughout
+     *  and what is resident beyond it is everything outside the heap (DuckDB's memory, the JVM's own). */
+    private static final int CHILD_HEAP_MB = 512;
+
+    /** The raw JDBC read with DuckDB's results streamed ({@code jdbc_stream_results}): the driver holds no whole
+     *  answer, which is what a cursor would do (the plan's step 4). */
+    private static Work jdbcStreamed() {
+        return () -> {
+            java.util.Properties streamed = new java.util.Properties();
+            streamed.setProperty("jdbc_stream_results", "true");
+            long n = 0;
+            try (Connection c = java.sql.DriverManager.getConnection("jdbc:duckdb:" + database, streamed);
+                    Statement s = c.createStatement();
+                    ResultSet r = s.executeQuery(ROWS_SQL)) {
+                while (r.next()) {
+                    r.getLong(1);
+                    r.getString(2);
+                    r.getBigDecimal(3);
+                    r.getObject(4, java.time.LocalDateTime.class);
+                    r.getInt(5);
+                    n++;
+                }
+            }
+            if (n != ArrowScorecardTest.ROWS) {
+                throw new IllegalStateException("the streamed read drained " + n + " rows");
+            }
+        };
+    }
+
+    /** ONE MEMORY CASE'S WHOLE LIFE, a JVM of its own (section D): {@code <the bench's folder> <path> <N>}. One
+     *  request to warm, the resident memory then, and its peak while N run at once; printed on one line. */
+    public static void main(String[] args) throws Exception {
+        dir = Path.of(args[0]);
+        database = dir.resolve("bench.duckdb");
+        int n = Integer.parseInt(args[2]);
+        Work work;
+        switch (args[1]) {
+            case "http" -> {
+                body = ArrowScorecardTest.Bench.request(ArrowScorecardTest.Bench.model(database));
+                server = new LegendHttpServer(0, InetAddress.getLoopbackAddress(), LegendHttpServer.Origins.LOOPBACK,
+                        null, dir.toString());
+                server.start();
+                work = http();
+            }
+            case "jdbc" -> work = jdbcRead();
+            case "jdbc-streamed" -> work = jdbcStreamed();
+            case "arrow" -> work = arrowExport(arrowByHand());
+            default -> throw new IllegalArgumentException(args[1]);
+        }
+        work.run();
+        System.gc();
+        Thread.sleep(200);
+        long rest = statusKb("VmRSS") / 1024;
+        long peak = residentPeakDuring(() -> together(n, work));
+        System.out.println("CASE " + rest + " " + peak + " " + statusKb("VmHWM") / 1024);
+        if (server != null) {
+            server.stop();
+        }
+        System.exit(0);
+    }
+
+    /** Runs one memory case in a JVM of its own, on this one's class path: {at rest MB, peak MB, the process's
+     *  high-water mark MB}. */
+    private static long[] memoryCase(String path, int n) throws Exception {
+        List<String> command = List.of(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
+                "-Xms" + CHILD_HEAP_MB + "m", "-Xmx" + CHILD_HEAP_MB + "m", "-XX:+AlwaysPreTouch",
+                "--enable-native-access=ALL-UNNAMED", "-cp", System.getProperty("java.class.path"),
+                ServingBaselineProbeTest.class.getName(), dir.toString(), path, Integer.toString(n));
+        Process child = new ProcessBuilder(command).redirectErrorStream(true).start();
+        List<String> said = new ArrayList<>();
+        try (BufferedReader out = new BufferedReader(
+                new InputStreamReader(child.getInputStream(), StandardCharsets.UTF_8))) {
+            for (String line = out.readLine(); line != null; line = out.readLine()) {
+                said.add(line);
+            }
+        }
+        int exit = child.waitFor();
+        for (String line : said) {
+            if (line.startsWith("CASE ")) {
+                String[] f = line.split(" ");
+                return new long[] {Long.parseLong(f[1]), Long.parseLong(f[2]), Long.parseLong(f[3])};
+            }
+        }
+        throw new IllegalStateException("the memory case " + path + " " + n + " exited " + exit + ": " + said);
     }
 
     private static long health() throws IOException {
@@ -243,6 +374,8 @@ final class ServingBaselineProbeTest {
         System.out.println("BASELINE " + ArrowScorecardTest.ROWS + " rows by 5 columns, " + cpus + " processors, "
                 + System.getProperty("os.name") + " " + System.getProperty("os.arch") + ", Java "
                 + Runtime.version().feature() + ", the server's pool " + Math.max(8, 2 * cpus) + " threads");
+        System.out.println("  the machine: " + cpuinfo("model name") + "; logical processors a socket "
+                + cpuinfo("siblings") + ", cores a socket " + cpuinfo("cpu cores"));
 
         // the warm-up, kept nowhere
         for (int i = 0; i < 5; i++) {
@@ -254,14 +387,26 @@ final class ServingBaselineProbeTest {
             engineAlone().run();
         }
 
+        Method byHand = arrowByHand();
         String[] names = {"over HTTP (the server, a socket)", "the route in process (no socket)",
-                "the raw JDBC read (no server)", "the engine alone (rows made, none read)"};
-        Work[] paths = {http(), inProcess(), jdbcRead(), engineAlone()};
+                "the raw JDBC read (no server)", "DuckDB's Arrow export, copied out",
+                "the engine alone (rows made, none read)"};
+        Work[] paths = {http(), inProcess(), jdbcRead(), byHand == null ? null : arrowExport(byHand), engineAlone()};
+        if (byHand == null) {
+            System.out.println("  DuckDB's Arrow export: NOT RUN (no Hand on the class path; the header says how)");
+        } else {
+            for (int i = 0; i < 3; i++) {
+                paths[3].run();
+            }
+        }
 
         // A. one request, split
         System.out.println("A. ONE REQUEST (the median of 7): its time, and the cores busy while it ran");
         long[] single = new long[paths.length];
         for (int p = 0; p < paths.length; p++) {
+            if (paths[p] == null) {
+                continue;
+            }
             long[] m = median(7, 1, paths[p]);
             single[p] = m[0];
             System.out.printf(ROOT, "  %-42s %9s   %s cores%n", names[p], ms(m[0]), cores(m));
@@ -270,12 +415,18 @@ final class ServingBaselineProbeTest {
                 single[0] * 100 / single[2]);
         System.out.printf(ROOT, "  the server's own share (HTTP over the route in process, times 100): %d%n",
                 single[0] * 100 / single[1]);
+        if (paths[3] != null) {
+            System.out.printf(ROOT, "  HTTP over DuckDB's Arrow export, times 100: %d%n", single[0] * 100 / single[3]);
+        }
 
         // B. N at once
         System.out.println("B. N AT ONCE (the median of 5): the time for all N; that time over N singles, times 100"
                 + " (100 is one at a time, 100/N is free); rows a second; the cores busy");
         for (int n : new int[] {1, 2, 4, 8}) {
             for (int p = 0; p < paths.length; p++) {
+                if (paths[p] == null) {
+                    continue;
+                }
                 long[] m = median(5, n, paths[p]);
                 System.out.printf(ROOT, "  N=%d  %-42s %9s   x100 %4d   %,11d rows/s   %s cores%n", n, names[p],
                         ms(m[0]),
@@ -299,6 +450,9 @@ final class ServingBaselineProbeTest {
             long[] one = new long[paths.length];
             for (int n : new int[] {1, 4}) {
                 for (int p = 0; p < paths.length; p++) {
+                    if (paths[p] == null) {
+                        continue;
+                    }
                     long[] m = median(5, n, paths[p]);
                     if (n == 1) {
                         one[p] = m[0];
@@ -336,21 +490,27 @@ final class ServingBaselineProbeTest {
                 + " client that read 1 MB and waited)%n", ms(ArrowScorecardTest.median(first)),
                 ArrowScorecardTest.median(share), ahead[0] * 100 / whole);
 
-        // D. the process's memory
-        System.gc();
-        long restRss = statusKb("VmRSS") / 1024;
-        long restHeap = Runtime.getRuntime().totalMemory() >> 20;
-        System.out.printf(ROOT, "D. MEMORY at rest: resident %,d MB, the heap's committed %,d MB (its limit %,d MB)%n",
-                restRss, restHeap, Runtime.getRuntime().maxMemory() >> 20);
-        for (int n : new int[] {1, 4, 8}) {
-            long[] m = memoryDuring(() -> together(n, http()));
-            System.out.printf(ROOT, "  N=%d over HTTP: resident at most %,d MB; outside the heap at most %,d MB (at"
-                    + " rest %,d)%n", n, m[0], m[1], restRss - restHeap);
-            long[] j = memoryDuring(() -> together(n, jdbcRead()));
-            System.out.printf(ROOT, "  N=%d the raw JDBC read: resident at most %,d MB; outside the heap at most %,d"
-                    + " MB%n", n, j[0], j[1]);
+        // D. memory, a fresh JVM a case
+        System.out.printf(ROOT, "D. MEMORY, a fresh JVM a case, its heap fixed at %d MB and touched: resident at rest"
+                + " after one request; at its peak with N at once; the growth; the process's high-water mark%n",
+                CHILD_HEAP_MB);
+        String[] cases = {"http", "jdbc", "jdbc-streamed", "arrow"};
+        String[] caseNames = {"over HTTP", "the raw JDBC read", "the raw JDBC read, results streamed",
+                "DuckDB's Arrow export"};
+        for (int k = 0; k < cases.length; k++) {
+            if (cases[k].equals("arrow") && byHand == null) {
+                continue;
+            }
+            for (int n : new int[] {1, 4, 8}) {
+                try {
+                    long[] m = memoryCase(cases[k], n);
+                    System.out.printf(ROOT, "  N=%d  %-36s rest %,6d MB   peak %,6d MB   growth %,6d MB   high water"
+                            + " %,6d MB%n", n, caseNames[k], m[0], m[1], m[1] - m[0], m[2]);
+                } catch (Exception e) {
+                    System.out.println("  N=" + n + "  " + caseNames[k] + ": NOT RUN: " + e.getMessage());
+                }
+            }
         }
-        System.out.printf(ROOT, "  the process's high-water mark: %,d MB%n", statusKb("VmHWM") / 1024);
 
         // F. /health while 16 data requests are in flight
         long[] quiet = new long[20];
