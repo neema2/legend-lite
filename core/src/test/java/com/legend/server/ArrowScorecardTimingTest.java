@@ -31,8 +31,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * 12% gate on Linux, so as a PR gate it would turn unrelated PRs red"). The rows, their pins, tolerances and slack are
  * {@link ArrowScorecardTest}'s; each pinned row is gated on Linux x86_64 alone, and printed, not gated, anywhere
  * else. Speed has no pin since 2026-12-12 ({@link ArrowScorecardTest#PINS}): it is measured and printed here, and
- * gated nowhere, until the nightly's own runs pin it. Measured alone ({@code exclusive}): a shard runs more than one
- * test at once.
+ * gated nowhere, until the nightly's own runs pin it. Nor has concurrency, since the same day: the ratio reads the
+ * machine's cores (the serving path's baseline), so it is measured and printed, and that requests overlap at all is
+ * asked without a clock on every PR ({@code ServerOverlapTest}). Measured alone ({@code exclusive}): a shard runs more
+ * than one test at once.
  *
  * <p>Measured as the one card measured them, after the same warm-up. Until the split, JUnit's default order (by the
  * methods' names' hashes) ran the planted copies first, then the allocation rows and the same answer, all in the same

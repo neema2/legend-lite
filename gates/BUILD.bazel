@@ -833,8 +833,8 @@ test_suite(
 # - THE KNOWN REDS (`known_red`, `cloud_bigquery_known_red`), the nightly's quarantine, below.
 
 # the measurements (their numbers in the test's outputs), the DataCube tour, and the Arrow scorecard's timing rows
-# (each pinned row gated on Linux x86_64, where this lane runs: the owner's ruling, 2026-12-09; speed has no pin since
-# 2026-12-12 and is printed, gated nowhere)
+# (each pinned row gated on Linux x86_64, where this lane runs: the owner's ruling, 2026-12-09; speed and concurrency
+# have no pin since 2026-12-12 and are printed, gated nowhere)
 test_suite(
     name = "nightly_reports",
     tags = ["manual"],

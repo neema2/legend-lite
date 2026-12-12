@@ -38,7 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * every PR gates on them. The four timing rows ({@link #TIMED}) are {@link ArrowScorecardTimingTest}'s
  * ({@code //core:arrow_scorecard_timing_test}), which the nightly runs on Linux x86_64 and no per-push PR shard does
  * (a PR labelled {@code run-heavy} runs the nightly's extra lanes, that card among them). Both cards are held to the
- * one {@link #PINS} here; a row with no pin is reported, not gated (speed, since 2026-12-12).
+ * one {@link #PINS} here; a row with no pin is reported, not gated (speed and concurrency, since 2026-12-12).
  *
  * <p>Wall-clock time on a shared runner moves by tens of percent from run to run, so a gated number is an exact
  * count, a ratio of two numbers taken in the same request, or a ratio against a reference measured in the same job.
@@ -59,7 +59,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *   <li>{@code arrow.speed_x100} (timing): one HTTP request's time over the raw JDBC read of the same rows in the same
  *       job, times 100. Reported, not gated, since 2026-12-12 ({@link #PINS}).</li>
  *   <li>{@code arrow.concurrent_x100} (timing): four requests at once, their time over four single requests', times 100
- *       (100 while the server answers one request at a time).</li>
+ *       (100 while the server answers one request at a time). Reported, not gated, since 2026-12-12 ({@link #PINS}):
+ *       it reads the machine's cores. That requests overlap at all is {@code ServerOverlapTest}'s, without a clock,
+ *       on every PR.</li>
  *   <li>{@code arrow.same_answer}: the answer over HTTP is byte for byte the answer of the same run in process.</li>
  * </ul>
  * The capped heap's row is {@link ArrowScorecardHeapTest}'s, a target of its own with a 256 MB heap.
@@ -90,8 +92,9 @@ final class ArrowScorecardTest {
             "arrow.alloc_bytes_per_row", 1398,
             "arrow.alloc_x100_per_answer_byte", 2573,
             "arrow.first_byte_x100", 10,
-            "arrow.run_ahead_x100", 25,
-            // The timed rows, pinned 2026-12-07 at the worst of four Linux x86_64 runs ("Worst of four", proposed by
+            "arrow.run_ahead_x100", 25
+            // The timed rows (speed and concurrency: neither is pinned now, below), pinned 2026-12-07 at the worst of
+            // four Linux x86_64 runs ("Worst of four", proposed by
             // the contributor; merged as built, the owner on P0's pull request, 2026-12-11: "The four proposals and
             // the `run-heavy` behaviour merge as built"). Four runs of the perf lane on the fork's CI (runs
             // 47917731930, 47937202072, 47937206364, 47937212028): speed 191, 169, 189, 172; concurrent 48, 50, 44, 50.
@@ -107,10 +110,24 @@ final class ArrowScorecardTest {
             // a failed test once, so one crossing reads as flaky and two as red).
             // The owner's word, in that audit's record on #165 (2026-12-11): "report `arrow.speed_x100` without
             // gating until the nightly has about two weeks of history, then pin it from that history". The other
-            // three timing rows held in all 32 runs and stay gated; on GitHub's runner concurrency read 50 to 56
-            // against its limit of 57 (the runs: docs/gates/log/,
+            // three timing rows held in all 32 runs and stayed gated then (concurrency until the note below); on
+            // GitHub's runner concurrency read 50 to 56 against its limit of 57 (the runs: docs/gates/log/,
             // 2026-12-12-the-arrow-scorecard-s-speed-row-reported-not-gated.md).
-            "arrow.concurrent_x100", 50);
+            // CONCURRENCY UNPINNED 2026-12-12 (pinned 50, gated at 57, until then): arrow.concurrent_x100 is reported,
+            // not gated. The serving path's baseline (docs/records/serving-path-2026-12-11/HOMEWORK.md, section 13)
+            // read it beside its floor, the raw JDBC read of the same rows four at once with no server: 29 to 32 in a
+            // 4-core container against the product's 32 to 33, and 52 and 58 on GitHub's runner (4 processors on 2
+            // cores) against the product's 50 and 53. So the ratio reads the machine's cores, its gate sat on the
+            // runner's floor (the floor itself crossed 57), and it should rise as the read gets cheaper (DuckDB's own
+            // Arrow export reads 58 to 75 while moving six to eight times the rows).
+            // The user, 2026-12-12, shown the baseline's table of targets, whose row for this ratio reads "none; stop
+            // gating it": "Agree with table" (the serving path's plan, docs/records/serving-path-2026-12-11/PLAN.md,
+            // section 3 and D19). What the row guarded, a server gone back to answering one request at a time, is
+            // ServerOverlapTest's, asked without a clock on every PR: the server's dispatch, through a route of the
+            // test's own. A query path run one at a time behind a lock of its own shows only in this row's reported
+            // number, until the serving path's step 8 measures four at once beside a floor. The log: docs/gates/log/,
+            // 2026-12-12-the-arrow-scorecard-s-concurrency-row-reported-not-gated.md.
+            );
 
     /** The plan's targets, printed beside each row (not gated: a target becomes the pin once a phase meets it). */
     static final Map<String, String> TARGETS = Map.of(
@@ -119,19 +136,19 @@ final class ArrowScorecardTest {
             "arrow.first_byte_x100", "P0: 10 or less (the answer streams)",
             "arrow.run_ahead_x100", "P0: 25 or less (the server waits on its client)",
             "arrow.speed_x100", "P2: lite's ADBC pull as the reference, 130 or less",
-            "arrow.concurrent_x100", "P0: 60 or less (requests overlap)",
+            "arrow.concurrent_x100", "none: it reads the machine's cores (the serving path's baseline)",
             "arrow.same_answer", "always yes");
 
     /** How much worse than its pin a row may be: 10% for an allocation count, 15% for a timed ratio; and never less
-     *  than {@link #SLACK} (a small ratio's 15% is no room at all). A pinned row's alone: speed's went with its pin
-     *  (2026-12-12, {@link #PINS}) and returns with it: a pin restored without its entry here fails in {@code limit}
-     *  only where the card gates (the nightly's timing card on Linux x86_64), on no PR's own lanes. */
+     *  than {@link #SLACK} (a small ratio's 15% is no room at all). A pinned row's alone: speed's and concurrency's
+     *  went with their pins (2026-12-12, {@link #PINS}); speed's returns with its pin: a pin restored without its
+     *  entry here fails in {@code limit} only where the card gates (the nightly's timing card on Linux x86_64), on no
+     *  PR's own lanes. */
     private static final Map<String, Integer> TOLERANCE_PERCENT = Map.of(
             "arrow.alloc_bytes_per_row", 10,
             "arrow.alloc_x100_per_answer_byte", 10,
             "arrow.first_byte_x100", 15,
-            "arrow.run_ahead_x100", 10,
-            "arrow.concurrent_x100", 15);
+            "arrow.run_ahead_x100", 10);
 
     private static final int SLACK = 2;
 
@@ -149,7 +166,8 @@ final class ArrowScorecardTest {
             "arrow.first_byte_x100",
             "arrow.run_ahead_x100",
             // gated on Linux x86_64 alone since 2026-12-07 (a shared runner's clock decides them), by the nightly since
-            // the same ruling of 2026-12-09 (speed is measured and reported there, with no pin to gate it: PINS)
+            // the same ruling of 2026-12-09 (speed and concurrency are measured and reported there, with no pin to
+            // gate either: PINS)
             "arrow.speed_x100",
             "arrow.concurrent_x100");
 
