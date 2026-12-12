@@ -81,8 +81,9 @@ everywhere, do steps 1, 2 and 4 only, and pin the 43 tests as a count that only 
 - **No switch that turns folds off for tests** (tenet 6 of the six): a test runs the product's road or it proves
   nothing.
 - **No fold kept because something breaks without it.** What breaks is fixed first, or refused by name (rule 3).
-- No change to what the ruled carve-outs allow; no dialect work (H2's lists); nothing for instances, graphs read as
-  one cell, or the database judge's fused statement.
+- No change to what the ruled carve-outs allow; no dialect work but the one list filter step 3 names (H2's other
+  missing list forms are their own work); nothing for instances, graphs read as one cell, or the database judge's
+  fused statement.
 
 ## The proof
 Done, in the record: S1 to S8. Still unknown, and each step's PR must show it: the corpus's verdicts (the corpus

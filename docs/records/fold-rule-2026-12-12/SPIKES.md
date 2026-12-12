@@ -234,7 +234,8 @@ the compiler must make:
   the first hidden: the 15 are why S3's test had to follow a lifted statement at all.
 - With S2's rule (a call over plain values is sent wherever it is written; the compiler decides one only where a
   choice asks) there is no test of position, and no fold is left that could hide a gap: PCT, no verdict moves, the
-  same pins as S3; the corpus on DuckDB, the 5 above; the corpus on H2, the 15 above.
+  same pins as S3, and the measure's two files are byte for byte S3's, so S3's PCT rows are this rule's too; the
+  corpus on DuckDB, the 5 above; the corpus on H2, the 15 above.
 - Across the corpus on DuckDB the log counted folds of plain values inside functions in 2,248 of the 2,613 bodies
   (`isEmpty`, `==`, `contains`, `assert` most of all): the helpers' plumbing. Under S2's rule the corpus still plans
   but for the 5, and the sides that fold fall from 137 to 3.
