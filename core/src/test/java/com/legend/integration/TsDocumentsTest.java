@@ -26,6 +26,7 @@ import java.util.Map;
 import java.util.SplittableRandom;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -374,22 +375,59 @@ class TsDocumentsTest {
                     + " which Postgres runs as a nested comparison per line; docs/TS_DECISIONS_2026_11_07.md item 18"
                     + " (Postgres's performance, with F3 and F4)");
 
+    /** The examples' first part ({@link #everyExampleAnswersAsOnThePlatform(int)}). */
+    @Test
+    void everyExampleAnswersAsOnThePlatformPart1() throws Exception {
+        everyExampleAnswersAsOnThePlatform(0);
+    }
+
+    /** The examples' second part ({@link #everyExampleAnswersAsOnThePlatform(int)}). */
+    @Test
+    void everyExampleAnswersAsOnThePlatformPart2() throws Exception {
+        everyExampleAnswersAsOnThePlatform(1);
+    }
+
+    /** The examples' third part ({@link #everyExampleAnswersAsOnThePlatform(int)}). */
+    @Test
+    void everyExampleAnswersAsOnThePlatformPart3() throws Exception {
+        everyExampleAnswersAsOnThePlatform(2);
+    }
+
+    /** The examples' fourth part ({@link #everyExampleAnswersAsOnThePlatform(int)}). */
+    @Test
+    void everyExampleAnswersAsOnThePlatformPart4() throws Exception {
+        everyExampleAnswersAsOnThePlatform(3);
+    }
+
+    /** The examples' parts ({@link #everyExampleAnswersAsOnThePlatform(int)}). */
+    private static final int PARTS = 4;
+
     /**
      * THE DOCUMENTS' EXAMPLES ON A V1 DATABASE (docs/TS_DECISIONS_2026_11_07.md item 9b, 2026-11-07: ClickHouse a v1
      * database, the user's "All four"): every example on DuckDB and on the lane's database ({@code -Dts.backend}),
      * each answer held to DuckDB's ({@link TsAnswers}: the same dates and lines, each figure within 1e-9 of its scale).
      * A statement past the lane's bound ({@code ts.documents.session}, a session statement) is named, not waited on.
+     *
+     * <p>IN FOUR PARTS (the cloud jobs within eight minutes, 2026-12-11): {@code part} runs every fourth example of the
+     * file from its own, each part a test method, so a lane that shards its target runs them at once (Snowflake's took
+     * 855.3 s as one method, 45 s short of its timeout: gates run 48802902006). Together the parts run every example.
      */
-    @Test
-    void everyExampleAnswersAsOnThePlatform() throws Exception {
+    private static void everyExampleAnswersAsOnThePlatform(int part) throws Exception {
         String named = System.getProperty("ts.backend");
         if (named == null) {
             throw new IllegalStateException("the documents' lane names its database (-Dts.backend): its targets select"
-                    + " this method alone");
+                    + " these methods alone");
         }
         TestBackend backend = TestBackends.named(named);
         TestBackend platform = TestBackends.platform();
-        Map<String, String> examples = examples(Runfile.property("ts.examples"));
+        Map<String, String> examples = new LinkedHashMap<>();
+        int k = 0;
+        for (Map.Entry<String, String> e : examples(Runfile.property("ts.examples")).entrySet()) {
+            if (k++ % PARTS == part) {
+                examples.put(e.getKey(), e.getValue());
+            }
+        }
+        assertFalse(examples.isEmpty(), "part " + (part + 1) + " of " + PARTS + " holds an example");
         Map<String, Object> want = answers(platform, examples, null);
         List<String> refusedOnThePlatform = want.entrySet().stream().filter(e -> e.getValue() instanceof String)
                 .map(e -> e.getKey() + ": " + e.getValue()).toList();
