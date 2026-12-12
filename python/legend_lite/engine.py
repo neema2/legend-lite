@@ -692,7 +692,7 @@ class Engine:
         snap's copies), else a project's own Data rows in a database of the project's own (C5) -- never one read in the
         other's place (F28). The answer is in the caller's ``format`` (the spec's §4; ONE contract on every binding, the
         orchestrator's ruling of 2026-11-17): ``arrow``, each column's Pure type its field's ``legend.type`` and the
-        answer's shape the stream's ``legend.shape`` (LiteV1Planning.Opened); ``json`` (no default: ``format`` is
+        answer's shape the stream's ``legend.shape`` (LiteV1Planning.ShapedArrow); ``json`` (no default: ``format`` is
         required, a request naming none refused, kind ``request``),
         ``{shape, columns, rows}`` as the server writes it (``_lite_rows_json``). A refusal is lite's one error shape, its status by its kind (``compiler.refused_route``)."""
         def refused(error: LegendError) -> Answer:

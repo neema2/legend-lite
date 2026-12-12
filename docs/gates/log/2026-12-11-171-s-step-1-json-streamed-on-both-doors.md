@@ -1,11 +1,21 @@
 # 2026-12-11 — #171's step 1: JSON streamed on both doors, as Arrow is since P0
 
+**The one-seam goal (the old measure, as `OneSeamLedgerTest` pins it): hooks 22 -> target 4; call sites 93 -> target
+4; both unchanged. The equality ledger (`OneEqualityLedgerTest`): 13,857 lines, unchanged.** The scoreboard's calls into
+`ResultSink` stay 42 (`OneSeamScoreboardTest`).
+
+**Two behaviour changes for JSON, each by a ruling it applies (detailed under "Known" below):** a JSON answer that fails
+after its first 64 KiB is cut short with no terminal chunk, where it was answered as its refusal (decision 4); and a
+JSON answer from a kept (in-memory) database holds that database's lock while its client reads (decision 9 as revisited
+2026-12-10; #171's steps 2 and 3 own the fix).
+
 Branch `claude/stream-json-171`, from main 5f086190b7. The owner's direction of 2026-12-09, "One streaming mode"
 (docs/ARROW_DATA_PATH_PLAN_2026_12_06.md, at its head): every answer is written by its writer to the response as the run
 produces it; a whole answer exists only for a caller that needs one (HTTP/1.0, in-process hosts), the same writer
-writing into a buffer. The spike that measured it first, every row written before any measurement: the scratch branch
-`claude/json-stream-spike-171`, docs/records/json-stream-spike-2026-12-11/README.md (PASS on every row: no byte of any
-answer changed on either door; the shadow compared 9,319 answers across nine suites, none different).
+writing into a buffer. The spike that measured it first, every row written before any measurement, on the scratch
+branch `claude/json-stream-spike-171` (8429b86b80; its code does not land): its record lands beside this build,
+`docs/records/json-stream-spike-2026-12-11/README.md` (PASS on every row: no byte of any answer changed on either door;
+the shadow compared 9,319 answers across nine suites, none different).
 
 - **lite's `query/run` in JSON** is written by `result.TypedRowsWriter` as the run makes it: the frame when the columns
   are announced, each batch's rows as the batch arrives, the closing brackets at the end. The Decimal spelling (a

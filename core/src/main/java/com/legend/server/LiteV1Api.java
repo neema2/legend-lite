@@ -69,7 +69,8 @@ public final class LiteV1Api {
 
     /**
      * WHERE A STREAMED ANSWER IS WRITTEN (the Arrow data path's P0, docs/ARROW_DATA_PATH_PLAN_2026_12_06.md section 4,
-     * 2026-12-07): a route whose answer is a stream ({@code query/run} and legend-engine's execute in Arrow) opens its
+     * 2026-12-07): a route whose answer is a stream ({@code query/run} and legend-engine's execute, in Arrow since P0 and
+     * in JSON since #171's step 1, 2026-12-11) opens its
      * response once -- a 200, its media type and headers -- writes its body as the run makes it, and answers
      * {@link Answer#written}. What the client sees is the host's: the server holds the body's first bytes, so a failure
      * before they go is answered as any refusal and a small body keeps its length; a failure after they go cuts the

@@ -438,7 +438,8 @@ class CodeShapeGuardrailTest {
             // 2026-12-11, LiteV1Planning.TypedRows: the same entry, the key is the file's); the server's response's
             // body once opened, and its body's held bytes' count and the exchange's stream once the answer has gone
             // (LegendHttpServer.Streamed and Body). Six entries added, accepted by the owner 2026-12-09 with the guard
-            // changes of P0's pull request.
+            // changes of P0's pull request: the four below, and LiteV1Api.contentType and LiteV1Api.headers, replaced
+            // since #171's step 1 by LiteV1Api.opened (next).
             "LiteV1Planning.writer", "LegendHttpServer.body", "LegendHttpServer.count", "LegendHttpServer.raw",
             // 2026-12-11 (#171's step 1): a held whole answer's media type, headers and whether its body is text, once
             // opened, one record (LiteV1Api.Buffered.Opened) -- "LiteV1Api.contentType" and "LiteV1Api.headers",
