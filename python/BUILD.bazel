@@ -13,10 +13,12 @@ load("@rules_python//python:py_library.bzl", "py_library")
 load("@rules_python//python:py_test.bzl", "py_test")
 load("//tools/guards:defs.bzl", "guards_package")
 load("//tools/java_run:defs.bzl", "java_run")
+load("//tools/lint:linters.bzl", "ruff_test", "ty_test")
 load(
     "//tools/platforms:defs.bzl",
     "COMPILER_LIBRARY_PLATFORMS",
     "DUCKDB_PLATFORMS",
+    "LINUX_AND_MACOS",
     "compatible_with",
     "platform_select",
 )
@@ -98,6 +100,9 @@ _COMPILER_SRCS = glob(
         "legend_lite/keeper.py",
         "legend_lite/notebook.py",
         "legend_lite/page.py",
+        # the dataframe API over a frame's Table (:legend_lite's, with frames.py): Ibis is the datacube extra's
+        "legend_lite/_dataframe.py",
+        "legend_lite/_dataframe_sql.py",
         # the host's doors over both sides (:host) -- C5-P, 2026-11-15
         "legend_lite/_host.py",
         "legend_lite/projects.py",
@@ -169,6 +174,12 @@ py_library(
     srcs = [
         "legend_lite/datacube.py",
         "legend_lite/engine.py",
+        # A DATAFRAME API ON A FRAME'S TABLE: the Table hands a dataframe operation to Ibis, whose expression
+        # _dataframe_sql.py hands to the compiler as its SQL island (Postgres SQL Ibis writes and the compiler reads
+        # and plans; no SQL of Ibis's reaches a database); Ibis is imported when a dataframe operation is first asked
+        # for, not with frames.py
+        "legend_lite/_dataframe.py",
+        "legend_lite/_dataframe_sql.py",
         # the product's seam for the edge's routes: its Protocol and its own refusal (the edge program's H5 groundwork)
         "legend_lite/_edge_seam.py",
         "legend_lite/frames.py",
@@ -186,6 +197,10 @@ py_library(
         # _made); every module here asks for the datacube extra first (legend_lite/_extra.py)
         ":headless",
         "@pypi//duckdb",
+        "@pypi//ibis_framework",
+        # Ibis's SQL compilers import it (one of them reads a version), and Ibis requires it only with a backend's
+        # extra: the dataframe API has Ibis write SQL with no backend (legend_lite/_dataframe_sql.py)
+        "@pypi//packaging",
         "@pypi//pyarrow",
     ],
 )
@@ -345,6 +360,36 @@ py_test(
         ":legend_lite",
         "@pypi//pandas",
         "@pypi//polars",
+        "@pypi//tzdata",
+        "@rules_python//python/runfiles",
+    ],
+)
+
+# THE DATAFRAME API on a frame's Table (legend_lite/_dataframe.py): each dataframe expression's rows as stated, on a
+# frame with a missing value in every kind of column; its columns typed alike by Ibis and by the compiler; what the
+# compiler's SQL island does not read yet refused by name, each such shape a row of a ledger; and the Table's own
+# names as they were.
+py_test(
+    name = "dataframe_test",
+    size = "medium",
+    srcs = [
+        "tests/main.py",
+        "tests/test_dataframe.py",
+    ],
+    args = ["test_dataframe"],
+    data = ["//native:compiler"],
+    env = select({
+        "//tools/platforms:windows_x86_64": _ENV | {
+            "PROCESSOR_ARCHITECTURE": "AMD64",
+            "PYTHONTZPATH": "",
+        },
+        "//conditions:default": _ENV | {"PYTHONTZPATH": ""},
+    }),
+    main = "tests/main.py",
+    target_compatible_with = _PLATFORMS,
+    deps = [
+        ":legend_lite",
+        "@pypi//pandas",
         "@pypi//tzdata",
         "@rules_python//python/runfiles",
     ],
@@ -944,16 +989,22 @@ py_wheel(
     # frames), and V8 by mini-racer, which runs DataCube's own code, whose rules Python asks and never copies (mini-racer's
     # Linux wheels are manylinux_2_27, so DataCube needs glibc 2.27 where the compiler alone needs 2.17)
     extra_requires = {
+        # ibis-framework: the dataframe API on a frame's Table (legend_lite/_dataframe.py), wherever a frame is; and
+        # packaging, which Ibis's SQL compilers import and Ibis itself requires only with a backend's extra
         "datacube": [
             "duckdb>=1.5.5",
+            "ibis-framework>=12.0.0",
             "mini-racer>=0.14.1",
+            "packaging>=21.3",
             "pyarrow>=23.0.1",
         ],
         # the cube under a notebook's cell (legend_lite/notebook.py): DataCube's, and anywidget
         "notebook": [
             "anywidget>=0.11.0",
             "duckdb>=1.5.5",
+            "ibis-framework>=12.0.0",
             "mini-racer>=0.14.1",
+            "packaging>=21.3",
             "pyarrow>=23.0.1",
         ],
         "pandas": ["pandas>=3.0.6"],
@@ -1067,9 +1118,25 @@ py_wheel(
     }),
 )
 
-# the packages the wheel needs, pandas with its own, the datacube extra's (mini-racer) and the notebook extra's
-# (anywidget, ipywidgets, IPython), as the test installs them (the pinned wheels, offline)
-_WHEEL_TEST_PACKAGES = ["duckdb", "mini_racer", "numpy", "pandas", "pyarrow", "python_dateutil", "six", "tzdata"] + _NOTEBOOK_PACKAGES
+# the packages the wheel needs, pandas with its own, the datacube extra's (mini-racer; Ibis with its own: atpublic,
+# parsy, sqlglot, toolz; packaging) and the notebook extra's (anywidget, ipywidgets, IPython), as the test installs them (the
+# pinned wheels, offline)
+_WHEEL_TEST_PACKAGES = [
+    "atpublic",
+    "duckdb",
+    "ibis_framework",
+    "mini_racer",
+    "numpy",
+    "packaging",
+    "pandas",
+    "parsy",
+    "pyarrow",
+    "python_dateutil",
+    "six",
+    "sqlglot",
+    "toolz",
+    "tzdata",
+] + _NOTEBOOK_PACKAGES
 
 # per system: the packages, and the test's settings naming their wheels
 _WHEEL_TEST_PACKAGES_POSIX = _WHEEL_TEST_PACKAGES + _NOTEBOOK_PACKAGES_POSIX
@@ -1127,6 +1194,61 @@ build_test(
     name = "tools_build_test",
     targets = [":repl"],
     target_compatible_with = _PLATFORMS,
+)
+
+# RUFF AND TY HOLD THE PACKAGE (tools/lint/linters.bzl, their settings //:pyproject.toml's): every Python
+# target here -- the libraries, the tests, the REPL -- with no finding from Ruff's default rules and none from ty. A
+# target added to this package is added here. Not on Windows: rules_lint's actions are bash
+# (aspect-build/rules_lint#1029). Formatting is held beside them by //tools/format:format_test.
+_PYTHON_TARGETS = [
+    ":bindings_test",
+    ":compiler",
+    ":dataframe_test",
+    ":edge",
+    ":edge_test",
+    ":engine_package",
+    ":engine_test",
+    ":frames_test",
+    ":headless",
+    ":headless_test",
+    ":host",
+    ":host_sql_test",
+    ":iceberg_table",
+    ":legend_lite",
+    ":loader",
+    ":markets_test",
+    ":model_test",
+    ":notebook",
+    ":notebook_test",
+    ":planned_guard_test",
+    ":planned_test",
+    ":repl",
+    ":run",
+    ":run_closure_test",
+    ":seam",
+    ":ts_builder_test",
+    ":wheel_test",
+]
+
+# every Python file of the package, for the formatter's check (//tools/format:format_test)
+filegroup(
+    name = "python_sources",
+    srcs = glob(["**/*.py"]),
+    visibility = ["//tools/format:__pkg__"],
+)
+
+ruff_test(
+    name = "ruff_test",
+    size = "small",
+    srcs = _PYTHON_TARGETS,
+    target_compatible_with = LINUX_AND_MACOS,
+)
+
+ty_test(
+    name = "ty_test",
+    size = "small",
+    srcs = _PYTHON_TARGETS,
+    target_compatible_with = LINUX_AND_MACOS,
 )
 
 guards_package()

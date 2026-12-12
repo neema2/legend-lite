@@ -1,42 +1,49 @@
-load("@rules_python//python:pip.bzl", "compile_pip_requirements")
 load("@rules_python//python:py_test.bzl", "py_test")
 load("//tools/guards:defs.bzl", "guards_package")
-load("//tools/platforms:defs.bzl", "LINUX_ONLY")
+load(":uv.bzl", "uv_binary")
 
-# THE PYTHON DEPENDENCIES (Bazel workplan P1-07): requirements.in names them; requirements_lock.txt pins
-# every one with its hashes. `bazel run //tools/python:requirements.update` is the only way the lock
-# changes. Its own check, :requirements.test, re-resolves against PyPI (rules_python tags it
-# requires-network); manual (named, never matched by //...), in the PR lane //gates:corpora since 2026-12-10 (CI where
-# Bazel judges, PR 5). The checks lane's lock_matches_requirements is offline.
-#
-# On Linux alone, x86-64 and arm64, since 2026-12-11 (LINUX_ONLY; the independent audits of #211, findings M1 and N1).
-# The check compares the lock's whole text with a fresh resolution's (rules_python's dependency_resolver.py: a line
-# that differs, a `# via` annotation included, reads as "Lock file out of date"), and the lock was last written on
-# Linux. On Linux arm64 the resolution's text is the lock's, byte for byte (the second audit's probe with pip-tools
-# 7.5.3, as the check runs it). On macOS it is not: ipykernel asks for appnope there, so appnope's `via` gains a line.
-# On Windows the package set itself differs: terminado, jupyter-server and jupyter-server-terminals add pywinpty, and
-# ipython drops pexpect and ptyprocess. The constraint reaches :requirements.update too (the macro passes it to both),
-# so the one lock is written on Linux alone.
-compile_pip_requirements(
-    name = "requirements",
-    src = "requirements.in",
-    requirements_txt = "requirements_lock.txt",
-    tags = ["manual"],
-    target_compatible_with = LINUX_ONLY,
-)
+# THE PYTHON DEPENDENCIES (Bazel workplan P1-07): //:pyproject.toml names them; //:uv.lock pins every one with its
+# hashes (uv's lock since #133; requirements.in and pip-compile's requirements_lock.txt, here, before it).
+# `bazel run //:uv_lock.update` is the only way the lock changes. Two offline checks, both in the checks lane.
 
-# The lock holds every pin of requirements.in, at the same version, with hashes: offline, in the checks lane.
+# The lock holds the resolution `uv lock` would write from pyproject.toml now: uv's own check, `uv lock --check
+# --offline`, with the pinned uv on the hermetic Python, reading the project as //:uv_lock.update does (#133; it
+# replaces pip-compile's network re-resolution, :requirements.test, which compared the lock's text and so ran on Linux
+# alone: uv's lock is one for every platform, and so is its check).
 py_test(
-    name = "lock_matches_requirements",
+    name = "uv_lock_check",
     size = "small",
-    srcs = ["lock_matches_requirements.py"],
+    srcs = ["uv_lock_check.py"],
     args = [
-        "$(rlocationpath requirements.in)",
-        "$(rlocationpath requirements_lock.txt)",
+        "$(rlocationpath :uv)",
+        "$(rlocationpath //:pyproject.toml)",
+        "$(rlocationpath //:uv.lock)",
     ],
     data = [
-        "requirements.in",
-        "requirements_lock.txt",
+        ":uv",
+        "//:pyproject.toml",
+        "//:uv.lock",
+    ],
+    deps = ["@rules_python//python/runfiles"],
+)
+
+# uv itself, the release MODULE.bazel pins, for the platform the test runs on
+uv_binary(name = "uv")
+
+# Every pin of pyproject.toml is exact and in the lock at that version, and every file the lock names carries a hash:
+# what uv's check does not ask (it passes a lock with a hash deleted). lock_matches_requirements until #133, the
+# same check of pip-compile's lock.
+py_test(
+    name = "lock_matches_pyproject",
+    size = "small",
+    srcs = ["lock_matches_pyproject.py"],
+    args = [
+        "$(rlocationpath //:pyproject.toml)",
+        "$(rlocationpath //:uv.lock)",
+    ],
+    data = [
+        "//:pyproject.toml",
+        "//:uv.lock",
     ],
     deps = ["@rules_python//python/runfiles"],
 )
