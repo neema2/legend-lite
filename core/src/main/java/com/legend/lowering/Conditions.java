@@ -25,16 +25,19 @@ import java.util.Set;
  * <p>A conjunct {@code x IS NOT NULL} (or {@code NOT x IS NULL}) is left out of an AND in a condition where another
  * conjunct is an order comparison ({@link #COMPARES}) one side of which is NULL wherever x is (x itself, or SQL's
  * NULL-strict operators and casts over it that raise nothing: NullGuards' {@code strictIn}) and whose other side raises
- * nothing, and where every other conjunct raises nothing: where x is NULL, that comparison is NULL, so the AND is not
- * taken either way; where it is not, the test was TRUE. Never in a value (a SELECT's column, a THEN): there the AND's
- * FALSE and NULL differ.
+ * nothing; where every other conjunct raises nothing; and where x raises nothing, or the comparison stands before the
+ * test or directly after it. Where x is NULL, that comparison is NULL, so the AND is not taken either way; where it is
+ * not, the test was TRUE. Never in a value (a SELECT's column, a THEN): there the AND's FALSE and NULL differ.
  *
  * <p>Why every other conjunct must raise nothing (the audit of #260, 2026-12-12): Pure's {@code &&} stops at its first
  * false operand, and a database that evaluates an AND left to right stops at FALSE but not at NULL. With the test
  * written, a row where x is NULL stops at it; without it, the comparison is NULL and the database goes on to the
  * conjuncts after it -- on H2 {@code age > 2 AND 100 / (ID - 4) > 1} raised the division's error for the row with no
- * age, where Pure answers. The test is kept where a later (or earlier) conjunct may raise. The Pure keeps its test;
- * only its SQL is left out.
+ * age, where Pure answers. The test is kept where a later (or earlier) conjunct may raise. And why x itself must raise
+ * nothing where a conjunct stands between the test and the comparison (the audit's second round): the test evaluates x
+ * at its own place, on the rows that reach it; left out, x is evaluated at the comparison, and a row a conjunct between
+ * them makes FALSE never evaluates it -- x's raise was answered as a value (DuckDB: {@code CASE WHEN ID = 4 AND <x> > 2}
+ * answered 0 where Pure raises the parse of 'Lee'). The Pure keeps its test; only its SQL is left out.
  */
 final class Conditions {
 
@@ -99,7 +102,8 @@ final class Conditions {
             boolean redundant = false;
             if (tested != null) {
                 for (int j = 0; j < conjuncts.size() && !redundant; j++) {
-                    redundant = j != i && rejects(conjuncts.get(j), tested) && othersQuiet(conjuncts, i, j);
+                    redundant = j != i && rejects(conjuncts.get(j), tested) && othersQuiet(conjuncts, i, j)
+                            && (SqlExpr.raisesNothing(tested) || j < i || j == i + 1);
                 }
             }
             if (!redundant) {
@@ -151,9 +155,9 @@ final class Conditions {
         return null;
     }
 
-    /** Whether {@code e} is a comparison NULL wherever {@code x} is, which raises nothing but what evaluating x does
-     *  (the test evaluates x on every row already): one side x itself, or a strict expression over it that raises
-     *  nothing; the other side raising nothing. */
+    /** Whether {@code e} is a comparison NULL wherever {@code x} is, which raises nothing but what evaluating x does:
+     *  one side x itself, or a strict expression over it that raises nothing; the other side raising nothing. (Where x
+     *  may raise, the caller keeps the test unless the comparison evaluates x on the same rows: {@link #condition}.) */
     private static boolean rejects(SqlExpr e, SqlExpr x) {
         SqlExpr bare = e instanceof SqlExpr.Group g ? g.inner() : e;
         if (!(bare instanceof SqlExpr.Call c) || !COMPARES.contains(c.fn()) || c.args().size() != 2) {

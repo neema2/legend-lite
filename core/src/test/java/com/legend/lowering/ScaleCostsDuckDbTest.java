@@ -308,6 +308,15 @@ class ScaleCostsDuckDbTest {
                 + " && ((100 / ($r.ID - 4)) > 1))->select(~[ID])->sort(~ID->ascending())";
         assertEquals(1, nullTests(renderQuery(raisingAfter)), renderQuery(raisingAfter));
         assertEquals(List.of(List.of(5.0), List.of(6.0)), doubles(raisingAfter, 0));
+        // an x that may raise, a conjunct between the test and the comparison: the test evaluates x on every row that
+        // reaches it, and Pure raises the parse of 'Lee' on ID 1; left out, ID = 4 is FALSE for that row and x was never
+        // evaluated -- the error answered 0 on DuckDB (the audit of #260, its second round)
+        String parsed = "if($r.LAST_NAME->isEmpty(), |[], |$r.LAST_NAME->toOne()->parseInteger())";
+        String raisingX = rows + "->extend(~b: r|if(" + parsed + "->isNotEmpty() && ($r.ID == 4) && (" + parsed
+                + "->toOne() > 2), |1, |0))->select(~[ID, b])->sort(~ID->ascending())";
+        assertTrue(nullTests(renderQuery(raisingX)) >= 1, renderQuery(raisingX));
+        org.junit.jupiter.api.Assertions.assertThrows(Exception.class,
+                () -> Lean.run(MODEL, raisingX, SqlIslandCases.RUNTIME, session));
     }
 
     @Test

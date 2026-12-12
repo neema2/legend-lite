@@ -209,8 +209,9 @@ was a join to the distinct keys -- the edge audit's J19 (a), F's, landed in trai
 2026-11-17 "Yes to the rule", register S367. The answers are unchanged: every cypher parity row passes.)
 
 (Re-rendered 2026-12-12, PR #260, the lean SQL design: a condition's not-null test that its order comparison already
-makes is left out -- `CASE WHEN avgAge >= 32`, and in §17 and §18 `WHERE p_age > 28` where the test was written twice
--- and with it this section's Snowflake rendering below. The answers are unchanged: every cypher parity row passes.)
+makes is left out -- `CASE WHEN avgAge >= 32`; in §17 `WHERE p_age > 28` and in §18 `WHERE p_age > 35`, where the test
+was written twice, and §18's `WHEN p_founded < 2000`, written three times -- and with it this section's Snowflake
+rendering below. The answers are unchanged: every cypher parity row passes.)
 
 ```sql
 SELECT t6.firm AS firm, t6.city AS city, t6.headcount AS headcount, t6.avgAge AS avgAge, t6.youngest AS youngest, t6.oldest AS oldest, CASE WHEN t6.avgAge >= 32 THEN 'seasoned' ELSE 'young' END AS band
