@@ -6,11 +6,13 @@ and what it changed, each step's brief with its spikes, what the user must rule,
 found. The design is `docs/designs/2026-12-11-serving-path.md` (one page; read it second). The measurements and the
 programs that made them are `HOMEWORK.md` and `probes/` beside this file.
 
-**Status, 2026-12-12.** The design is **signed off** (the user, 2026-12-12: section 3's last entry). Step A, PR
-#252, is merged (`c4513ae8df`); step B, this folder's own PR, is #255; step 0 is next. Nothing else of this plan is
-built. Step B's branch was cut from main at `9db5e751` (PR #165, the Arrow data path's P0, merged 2026-12-11 as
-`93005e7c81`), and section 5's files and lines are that commit's; main has moved since (its rules of 2026-12-12 among
-it).
+**Status, 2026-12-12.** The design is **signed off** (the user, 2026-12-12: section 3's checkpoint entry). Step A,
+PR #252, is merged (`c4513ae8df`); step B, this folder's own PR, #255, is merged (`c102f31eda`). **The baseline is
+measured** (the user asked for it before any step started: section 3; `HOMEWORK.md` 13), and **its targets are
+the user's** (2026-12-12: "Agree with table", section 3's last entry; section 6's last table; D24, and D19 with it).
+Step 0 is in its PR, #266. Nothing else of this plan is built. Step B's
+branch was cut from main at `9db5e751` (PR #165, the Arrow data path's P0, merged 2026-12-11 as `93005e7c81`), and
+section 5's files and lines are that commit's; main has moved since (its rules of 2026-12-12 among it).
 Progress goes in section 11, one line a PR.
 
 **This is the second draft.** The first (2026-12-12, on the branch `claude/sweet-mendel-0cnjcc`, the first commit of
@@ -112,7 +114,22 @@ And with the fewest outside jars, each behind a wall that cannot leak into the p
   `docs/decisions/standing-documents.md` (D3); (6) the scorecard's concurrency row (D19); (7) this design in place of
   a separate P0 design page (D22); (8) one thread pool with a limit on data routes, and "busy" at step 6 (D23). Their
   answer, whole: "1 okay", "2 okay", "3 okay", "4 yes", "5 okay", "6 what is the concurrency row do", "7 okay",
-  "8 okay". So D19 is still open (it was explained to them, with the choice, the same day).
+  "8 okay". So D19 was still open then (it was explained to them, with the choice, the same day; ruled later that
+  day, this section's last entry).
+- **2026-12-12, the baseline, before any step.** After the checkpoint: "What does the number in the concurrency row
+  mean" (answered from the card's code: four requests at once, their time over four singles', times 100); then
+  "Should we actually measure that as part of this work at understand the number and what we want it to be in our new
+  version?  Same with speed and the others too?  Before we start". So every measure of this path was taken beside its
+  floor before step 0 (`HOMEWORK.md` 13), and what each should be in the new version is put to them as section 6's
+  last table (D24, with D19).
+- **2026-12-12, the baseline's table.** The baseline was reported to them with a table, "Proposed targets" (section
+  6's last table here, row for row; its row for the scorecard's concurrency ratio read "none; stop gating it", step
+  "now"), and one question: "Do you approve taking the gate off the concurrency row, adopting the targets in the
+  table, and merging PR #261 once its audit passes and its CI is green?" Their answer, whole: "Agree with table".
+  How it is read here, the reading the agent's and the words theirs: the table's targets are adopted, every row's
+  (D24); the concurrency row is one of its rows, so its gate comes off and it is reported (D19, the way (b)); and
+  PR #261, which records the table, lands on that word (AGENTS.md, "Landing a change": the user's go-ahead on a
+  change, as described to them, is the word for the plan text that records it).
 
 The checkpoint's entry is the design's sign-off; none of the others is. Never write a ruling or words the user did not
 give. The entries of
@@ -131,11 +148,22 @@ for the 30 s wait is on #165 in other words, comment `7631557549`).
   dropped, with the owner's reason"), and this design stands in its place (say so on #165 only on their word).
 - **Step A is PR #252** (branch `claude/serving-path-step-a-2f1ffk`), merged 2026-12-12 as `c4513ae8df` on the
   user's word: tested, CI green, both rounds of its audit passed with no must-fix and their findings fixed. The audit
-  found that on GitHub's runner the row nearest its limit is concurrency (50 to 56 against 57), which is put to the
-  user (section 9, D19).
+  found that on GitHub's runner the row nearest its limit is concurrency (50 to 56 against 57), which was put to
+  the user and ruled (section 9, D19).
 - **Issue #171** (open): its order of work is replaced by this plan. **PR #217** (draft, docs only, head `d8f9c7c5`
   on 2026-12-12 at 13:47Z, not reviewed by the owner's side): `docs/designs/2026-12-11-connection-pools.md` with
   probes in `docs/records/connection-pools-2026-12-11/`; it asks nine rulings (step 6).
+- **Step B is PR #255**, merged 2026-12-12 as `c102f31eda` on the user's sign-off. **The baseline** (the user's
+  question of 2026-12-12, section 3) is this folder's next PR: `HOMEWORK.md` 13, the probe and its runs, section 6's
+  last table, and the three findings of #255's third audit round that no audit carried across.
+- **PR #259** (the contributor's, draft, opened 2026-12-12, head `1639871682` that day; not reviewed by the owner's
+  side): "#171's step 1: every JSON answer streamed on both doors, as Arrow is since P0". It is this plan's step 5 in
+  substance, built on #171's order of work and on today's server (two lines of `LegendHttpServer.java`), not on step
+  0's contract. It names two changes of behaviour for the owner (a JSON answer that fails after its first 64 KiB is
+  cut, as Arrow's is; a JSON answer from a kept database holds that database while its client reads) and asks which
+  design its audit may name. The baseline has its "before": a JSON request's first byte at 98 to 99% of the request
+  (section 6). Read its head again before step 0 or step 5 touches the same files; it is the contributor's PR, and
+  what becomes of it is the user's call.
 - Nothing else is in flight for this path.
 
 ## 5. How an answer travels today (main at `9db5e751`)
@@ -231,7 +259,7 @@ macOS universal, Windows x86-64). It pins DuckDB JDBC 1.5.5.1; core pins 1.5.6.0
 |---|---|
 | JDBC read, a getter per cell, 10M x 5 from DuckDB | 3.7 s |
 | DuckDB's Arrow export into Arrow's Java library, written as IPC | 0.34 to 0.37 s, 10 jars |
-| DuckDB's Arrow stream read with the JDK alone (`Hand.java`, 117 lines) | 0.28 s, no jar |
+| DuckDB's Arrow stream read with the JDK alone (`Hand.java`, 117 lines of code as run then; reshaped since for the baseline, `HOMEWORK.md` 3) | 0.28 s, no jar |
 | Arrow Java 20.0.0's minimum for that | 10 jars, 4.5 MB, 3 of them Jackson (its schema class builds an `ObjectMapper`), needs `--add-opens=java.base/java.nio=ALL-UNNAMED`, JNI for 4 platforms (none for macOS x86-64), JDK 25 warns its `sun.misc.Unsafe` call "will be removed" |
 | Jetty 12.1.16's core | 4 jars + `slf4j-api` (5 jars, 2.3 MB), nothing else; no single-jar artifact exists |
 | Jetty, a reader that stops reading, idle timeout 5 s | server's write failed at 5,009 ms; `/health` 3 ms at worst meanwhile |
@@ -279,8 +307,38 @@ threads and 750 MB resident; 200 kept H2 databases are 517 MB of heap.
 `alloc_bytes_per_row` 1,398, `alloc_x100_per_answer_byte` 2,573 (both gated on every PR, +10%); `first_byte_x100` 10,
 `run_ahead_x100` 25, `speed_x100` 191 (unpinned by step A), `concurrent_x100` 50 (the `TIMED` rows, gated on Linux
 x86-64 by the nightly's `//core:arrow_scorecard_timing_test`, manual and exclusive); `same_answer` 1; `limit = pin +
-max(pin x tol%, SLACK=2)`. On GitHub's runner, eight runs: speed 165 to 193, concurrency 50 to 56 against its limit of
-57 (step A's log entry). `tools/guards/shrink_only.py` watches `PINS`, `TOLERANCE_PERCENT`, `SLACK`, `TIMED`.
+max(pin x tol%, SLACK=2)`. On GitHub's runner (step A's log entry): speed 165 to 193 in nine runs, this repository's
+five and the fork's four; concurrency 50 to 56 in this repository's five, against its limit of 57, and 44 to 50 in
+the fork's four. `tools/guards/shrink_only.py` watches `PINS`, `TOLERANCE_PERCENT`, `SLACK`, `TIMED`.
+
+**The baseline, 2026-12-12** (`HOMEWORK.md` 13; `probes/ServingBaselineProbeTest.java`; three runs in a 4-core
+container, two on GitHub's runner, which has 4 processors on 2 cores). The scorecard's bench: 1,000,000 rows by 5
+columns, sorted, about 55 MB as Arrow. "Today" is the container's runs, then GitHub's. **The targets are the user's,
+2026-12-12: "Agree with table" (D24; section 3's last entry).** Each step's PR runs the probe on its own branch and shows its rows before and after.
+
+| Measure | Today | Its floor | Proposed for the new version | Step | How it is held |
+|---|---|---|---|---|---|
+| One Arrow request | 0.86 to 0.93 s; 0.76 and 1.01 s | DuckDB's Arrow export of the same rows, copied out: 76 to 79 ms; 64 and 87 ms. The request is 11 to 12 times its floor | within 2 times its floor in the same run (about 0.16 s here): 5 times faster or more | 8 | reported by the timing card as a ratio to the floor measured beside it; it takes the place of `arrow.speed_x100`, whose reference, the JDBC read, the product stops using |
+| Rows a second with four requests at once | 3.3 to 3.4 million; 1.9 and 2.5 million | the export's with four at once: 20.5 to 21.6 million; 16.5 and 20.5 million. The product moves a sixth to an eighth of it | half its floor's or more, in the same run | 8 | reported the same way; it takes the place of `arrow.concurrent_x100` |
+| The card's concurrency ratio, `arrow.concurrent_x100` | 32 to 33; 50 and 53 (50 to 56 in the card's own five runs there, its limit 57) | the JDBC read alone, no server: 29 to 32; 52 and 58. The export: 58 to 63; 69 and 75 | none: today it reads the machine's cores, and it should rise toward the export's own as the read gets cheaper | now (D19) | reported, not gated; what it guarded, a server gone back to one request at a time, is asked without a clock by a test on every PR (a second request finishes while the first is held: step 2's proof) |
+| The server's own share: HTTP over the route called in process, times 100 | 98 to 110; 103 and 109 | 100 | not moved by the transport: 110 or less | 2 | reported; step 2's PR shows it before and after |
+| The first byte's share of an Arrow request | 6 to 7%; 7 and 8% | | 10% or less, as pinned | | gated in the nightly, as today |
+| The first byte's share of a JSON request | 99%; 98% | Arrow's 7% | 10% or less | 5 | a JSON row beside Arrow's |
+| The run-ahead | 9 to 10%; 7% | | 25% or less, as pinned | | gated in the nightly, as today |
+| Heap allocated: a row; for every 100 bytes of the answer | 1,397 bytes; 2,570 | no Java object a cell | one copy of the answer or less: 100 for every 100 bytes, about 55 bytes a row | 8 (5 adds JSON's rows) | gated on every PR, as today; a pin only goes down |
+| Memory outside the heap, an answer in flight | about twice the answer: 115 MB for 55 MB, 0.7 GB for eight at once, on both machines (718 MB for 10,000,000 rows unsorted: `HOMEWORK.md` 6) | streamed results: the scan's buffers, not the answer (294 MB for those 10,000,000 rows) | does not grow with the answer for a read that does not sort; a sort stays within its engine's budget (step 6) | 4, then 6 | a new row on the PR's card, gated once step 4 pins it (it repeated within 2 MB) |
+| `/health` while data requests fill the server | 2.5 to 4.1 s at worst; 7.1 and 8.5 s | alone: 1 to 2 ms at worst | 100 ms or less at worst (the Jetty spike read 80 ms: `HOMEWORK.md` 11) | 2 | a test without a clock on every PR (the data routes held full, `/health` still answers); the time reported |
+| A request the server has no room for | waits with no bound and no answer: of 16 sent to the pool of 8, the second eight waited for the first | | answered "busy" within the wait the user sets (D13) | 6 | a test without a clock |
+| A client that leaves while its query runs | the query runs to its end (`HOMEWORK.md` 8: still running 20 s later) | DuckDB stops 2 ms after a cancel | its database free within a second | 3 | a test, bounded at a second |
+| A run that does not end | nothing ends it | | ended at its deadline (D6) | 3 | a test |
+| An answer cut short | the connection is cut with no last chunk; nothing says why, or how many rows went | | every answer ends by saying whether it is whole (D15) | 7 | a test for each format |
+| A JSON request's time | 1.66 s; 1.51 and 1.90 s (187 to 197 against the Arrow request's 100) | | none proposed | 5, 8 | reported |
+
+What the baseline changes in this plan: nothing in the steps or their order. It says where each number comes from
+(nine tenths of a request is Java work a cell at a time, the driver's getters and lite's batch and writer, which is
+step 8's; the server and its socket cost nothing measurable, so step 2 is for safety and moves no time), and it
+finds that the card's two timing rows about speed measure the wrong thing for what comes next: speed is a ratio to a
+read the product is leaving, and concurrency reads the runner's cores (D19).
 
 ## 7. The clean-sheet review (2026-12-12)
 
@@ -337,7 +395,9 @@ most), `Design: docs/designs/2026-12-11-serving-path.md` in its description and 
 line (the gate accepts a design only once its sign-off line is in). No change needs `run-heavy` (`AGENTS.md`, since
 2026-12-12); a step that moves a timing row runs the timing card by hand and says so. A step that must depart from the
 design stops and asks the user (the design's last section). A spike named below is run before its
-step's code is written, its program and numbers added to `HOMEWORK.md`.
+step's code is written, its program and numbers added to `HOMEWORK.md`. **Each step shows its rows of the baseline
+(section 6's last table) before and after,** from the probe run on its own branch (the probe's header says how); a
+row that moves the wrong way is brought to the user, never explained away.
 
 ### Step A. The speed row reported, not gated (owed on PR #165) — PR #252
 
@@ -680,11 +740,13 @@ without TLS and Python's `requests` among them); Arrow Flight SQL as a door.
 | D16 | step 8 | Go or no-go on DuckDB through its C library, on 8a's findings | To be recommended from the findings |
 | D17 | step 8 | Where the C binding lives under `REFLECTION_BANNED`, and its one class that finds its own methods by name (`AuthenticatedUser`, the warehouse's callbacks): is that reflection in their sense | Outside the judged jars, with its own narrow rule (downcalls alone, no Java member looked up by name); that class stays in the warehouse |
 | D18 | step 8 | Shipping DuckDB's native library with the server | Beside the jar by default, a flag to override |
-| D19 | now, from step A's audit | The scorecard's concurrency row (`arrow.concurrent_x100`: four requests at once, their time over the same four one after another, times 100; 100 is a server that answers one at a time) reads 50 to 56 on GitHub's runner against its limit of 57 (pinned at 50, with 15% of room) | **Asked 2026-12-12; the user: "6 what is the concurrency row do"; explained to them that day, still open.** Three ways: (a) keep it gated, pinned at the plan's own target, 60, and held to it as the rows pinned at a target are (its limit 69): it still catches a server gone back to one at a time, the one thing it is for, while the transport is replaced; (b) report it without a gate, as speed, until the nightly's history can pin it; (c) leave it, and accept a nightly that can go red on noise. Recommended: (a). Their word whichever (a pin moves up or out only on it) |
+| D19 | now, from step A's audit and the baseline | The scorecard's concurrency row (`arrow.concurrent_x100`: four requests at once, their time over the same four one after another, times 100; 100 is a server that answers one at a time) reads 50 to 56 on GitHub's runner against its limit of 57 (pinned at 50, with 15% of room). **The baseline (`HOMEWORK.md` 13) says why:** that runner has 4 processors on 2 cores, a request is one thread's work, and the raw JDBC read with no server reads 52 and 58 there, the second above the product's own limit, so the gate sits on the machine's floor; and the ratio should rise as the read gets cheaper (DuckDB's Arrow export reads 58 to 63 in the container and 69 and 75 on the runner while moving six to eight times the rows), so step 8 would be likely to fail it by succeeding | **Ruled 2026-12-12: (b), reported and not gated.** The user, shown section 6's last table, whose row for this ratio says "none; stop gating it": "Agree with table" (section 3's last entry). Asked first the same day: "6 what is the concurrency row do", then "What does the number in the concurrency row mean" and the question that became the baseline. The three ways put to them: (a) keep it gated, pinned at the old plan's target, 60 (its limit 69); (b) report it without a gate, as speed is; (c) leave it, and accept a nightly that can go red on noise. **Recommended since the baseline: (b)**, with what the row guarded asked without a clock by step 2's test (a second request finishes while the first is held), and rows a second at four at once reported beside its floor (D24). Until the baseline the recommendation was (a): against a floor of 52 to 58 a limit of 69 has room today, and none once step 8 lands. The gate comes off in a PR of its own, as step A's did for speed |
 | D20 | step 8 | A timestamp column when DuckDB's buffers are framed as they are: a `TIMESTAMP` column gives microseconds and a `TIMESTAMP_NS` column nanoseconds, and the answer today is `timestamp[ns, UTC]` for both (the old plan's decision 5, never ruled; register S125 pending); and the old plan's reading that any such conversion, a widening included, is against tenet 2 of the six and `WriterCarriageGuardTest` | Step 8 moves no answer: the writer converts in bulk what it converts a cell at a time today, with today's refusal outside the nanosecond range; the unit itself stays its own question, ruled with S125, with 8a's cost of the conversion beside it |
 | D21 | step 3 | The cancel is called from a second thread: against Q4 ("no queue, no second thread", ratified 2026-10-18) and outside the run wall's rule 3 (a thread's scope) | Yes, named in both: the second thread carries no row, sends no statement and only signals the driver; the run's thread still does every read and write |
 | D22 | now | This design stands as the signed-off page #165's record asked for, in place of a page of P0's own (`docs/designs/2026-12-07-arrow-data-path-p0.md`) | Yes: P0 as built stays recorded in the old plan's sections 3 to 5, and this page carries the reason for decision 9's drop and what replaces P1 to P6. If they want the P0 page too, it is a small follow-up. **Ruled 2026-12-12:** "7 okay" |
 | D23 | now, with the sign-off | Against the words of 2026-12-09 ("A bounded queue that answers 'busy, retry later', per-database limits and a separate pool for control routes are wanted, together"): control routes are kept answering by a limit on data routes in one pool, not a second pool (step 2); "busy" comes at step 6, not together with it; the per-database limit is one request at a time for a kept in-memory database, and none of its own for a file or server database until its connections are kept | Yes: one pool with a limit reaches the same end by a setting, with no second pool to size; "busy" waits for the keeper that makes it true. **Ruled 2026-12-12:** "8 okay" |
+
+| D24 | now, from the baseline | What each measure should be in the new version: section 6's last table, proposed from the floors measured beside each. Its three choices: a request within 2 times DuckDB's own Arrow export in the same run, and half its rows a second at four at once (both reported as ratios to a floor measured beside them, in place of the speed and concurrency rows, at step 8); a new gated row for memory outside the heap once step 4 pins it; `/health` within 100 ms while the data routes are full, held by a test without a clock | **Ruled 2026-12-12: as the table has them.** The user: "Agree with table" (section 3's last entry). A number here is a target a step reports against, not a pin: a pin is set from that step's own runs and moves only down |
 
 Ask once, at the step's natural checkpoint, every open decision of that step together, each with its reason
 (`AGENTS.md`, "Asking the user"). Escalate unmerged: any test whose answer moves, any new difference from upstream, a
@@ -721,12 +783,14 @@ pin of `OneEqualityLedgerTest` or `OneSeamLedgerTest` rising, a known red.
 |---|---|---|---|
 | Design and plan, first draft | (branch `claude/sweet-mendel-0cnjcc`) | superseded by the second draft | 2026-12-12 |
 | A. The speed row reported, not gated | #252 | **merged** as `c4513ae8df`, on the user's word (CI green; the audit passed, two rounds, no must-fix) | 2026-12-12 |
-| B. Design and plan, second draft | #255 | **signed off** by the user (2026-12-12); `main` merged in after #252; the audit's first round failed on the text (two must-fix, fixed), its second passed (four should-fix, fixed), and its third, which the user allowed, passed on the signed-off head (three should-fix: D6 now says the deadline covers the download, fixed here; the ruling's amendment in the sign-off line's form and the HTTP/2 probe's name go in a follow-up PR, each a file whose change no audit carries across) | 2026-12-12 |
-| 0. The routes on core's contract | | next: its own PR (D2), once #255 has landed | |
+| B. Design and plan, second draft | #255 | **merged** as `c102f31eda`, on the user's sign-off (2026-12-12); its audit's first round failed on the text (two must-fix, fixed), its second passed (four should-fix, fixed), and its third, which the user allowed, passed on the signed-off head (three should-fix: one fixed there, two left for the baseline's PR, each in a file whose change no audit carries across) | 2026-12-12 |
+| The baseline: every measure beside its floor, and the targets proposed (the user's question, section 3) | #261 | its audit passed (medium; three should-fix and five nits, fixed); the targets agreed by the user ("Agree with table", 2026-12-12: D24, D19), on which it lands: `HOMEWORK.md` 13, the probe and its five runs, section 6's last table; with it #255's third round's leftovers (the ruling's amendment in the sign-off line's form, the design's sentence on the open decisions, the HTTP/2 probe renamed `Http2Spike`) | 2026-12-12 |
+| The concurrency row reported, not gated (D19) | | next: a PR of its own, as step A's | |
+| 0. The routes on core's contract | #266 | draft (D2: its own PR); CI and its audit running. It moves no row of the baseline: the card's timing rows before and after are in the PR | 2026-12-12 |
 | 1 and 2. The wall, and Jetty | | waits on step 0 | |
 | 3. A deadline and a cancel | | | |
 | 4. Cursors | | | |
-| 5. Every format streamed | | needs step 0 only | |
+| 5. Every format streamed | | needs step 0 only. PR #259 (the contributor's, draft, 2026-12-12) builds JSON's streaming on both doors from #171's order of work: section 4 | |
 | 6. Kept databases, "busy" | | | |
 | 7. The end of an answer | | | |
 | 8. The batch seam, DuckDB by C | | 8a may start any time; the rest waits on D16 | |

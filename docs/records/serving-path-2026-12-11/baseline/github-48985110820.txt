@@ -1,0 +1,59 @@
+BASELINE 1000000 rows by 5 columns, 4 processors, Linux amd64, Java 25, the server's pool 8 threads
+  the machine: AMD EPYC 7763 64-Core Processor; logical processors a socket 4, cores a socket 2
+A. ONE REQUEST (the median of 7): its time, and the cores busy while it ran
+  over HTTP (the server, a socket)            1,014 ms   1.3 cores
+  the route in process (no socket)              979 ms   1.4 cores
+  the raw JDBC read (no server)                 593 ms   1.2 cores
+  DuckDB's Arrow export, copied out              87 ms   2.6 cores
+  the engine alone (rows made, none read)        86 ms   3.3 cores
+  speed, as the card has it (HTTP over the raw JDBC read, times 100): 171
+  the server's own share (HTTP over the route in process, times 100): 103
+  HTTP over DuckDB's Arrow export, times 100: 1159
+B. N AT ONCE (the median of 5): the time for all N; that time over N singles, times 100 (100 is one at a time, 100/N is free); rows a second; the cores busy
+  N=1  over HTTP (the server, a socket)            1,025 ms   x100  101       975,444 rows/s   1.3 cores
+  N=1  the route in process (no socket)              941 ms   x100   96     1,062,157 rows/s   1.2 cores
+  N=1  the raw JDBC read (no server)                 593 ms   x100   99     1,685,882 rows/s   1.2 cores
+  N=1  DuckDB's Arrow export, copied out              88 ms   x100  101    11,311,946 rows/s   2.5 cores
+  N=1  the engine alone (rows made, none read)        86 ms   x100  100    11,604,586 rows/s   3.2 cores
+  N=2  over HTTP (the server, a socket)            1,145 ms   x100   56     1,746,298 rows/s   2.3 cores
+  N=2  the route in process (no socket)            1,033 ms   x100   52     1,935,098 rows/s   2.2 cores
+  N=2  the raw JDBC read (no server)                 664 ms   x100   56     3,007,577 rows/s   2.2 cores
+  N=2  DuckDB's Arrow export, copied out             146 ms   x100   83    13,626,176 rows/s   3.0 cores
+  N=2  the engine alone (rows made, none read)       156 ms   x100   91    12,745,672 rows/s   3.4 cores
+  N=4  over HTTP (the server, a socket)            2,057 ms   x100   50     1,943,925 rows/s   3.7 cores
+  N=4  the route in process (no socket)            1,929 ms   x100   49     2,073,321 rows/s   3.7 cores
+  N=4  the raw JDBC read (no server)               1,257 ms   x100   52     3,181,385 rows/s   3.7 cores
+  N=4  DuckDB's Arrow export, copied out             242 ms   x100   69    16,478,025 rows/s   3.5 cores
+  N=4  the engine alone (rows made, none read)       288 ms   x100   83    13,860,842 rows/s   3.5 cores
+  N=8  over HTTP (the server, a socket)            4,116 ms   x100   50     1,943,564 rows/s   3.8 cores
+  N=8  the route in process (no socket)            3,826 ms   x100   48     2,090,633 rows/s   3.8 cores
+  N=8  the raw JDBC read (no server)               2,465 ms   x100   51     3,245,392 rows/s   3.8 cores
+  N=8  DuckDB's Arrow export, copied out             464 ms   x100   66    17,235,632 rows/s   3.6 cores
+  N=8  the engine alone (rows made, none read)       536 ms   x100   77    14,910,880 rows/s   3.7 cores
+B2. DUCKDB HELD TO ONE THREAD (another connection reads threads = 1)
+  N=1  over HTTP (the server, a socket)            1,018 ms   x100  100   1.1 cores
+  N=1  the route in process (no socket)              966 ms   x100  100   1.0 cores
+  N=1  the raw JDBC read (no server)                 645 ms   x100  100   1.0 cores
+  N=1  DuckDB's Arrow export, copied out             138 ms   x100  100   1.1 cores
+  N=1  the engine alone (rows made, none read)       155 ms   x100  100   1.0 cores
+  N=4  over HTTP (the server, a socket)            1,953 ms   x100   47   3.8 cores
+  N=4  the route in process (no socket)            1,860 ms   x100   48   3.8 cores
+  N=4  the raw JDBC read (no server)               1,204 ms   x100   46   3.8 cores
+  N=4  DuckDB's Arrow export, copied out             217 ms   x100   39   3.5 cores
+  N=4  the engine alone (rows made, none read)       267 ms   x100   43   3.5 cores
+C. THE FIRST BYTE at 72 ms, 7% of the request (the median of 5); THE RUN-AHEAD 7% (a client that read 1 MB and waited)
+D. MEMORY, a fresh JVM a case, its heap fixed at 512 MB and touched: resident at rest after one request; at its peak with N at once; the growth; the process's high-water mark
+  N=1  over HTTP                            rest    666 MB   peak    788 MB   growth    122 MB   high water    788 MB
+  N=4  over HTTP                            rest    669 MB   peak  1,003 MB   growth    334 MB   high water  1,002 MB
+  N=8  over HTTP                            rest    667 MB   peak  1,389 MB   growth    722 MB   high water  1,389 MB
+  N=1  the raw JDBC read                    rest    617 MB   peak    731 MB   growth    114 MB   high water    731 MB
+  N=4  the raw JDBC read                    rest    617 MB   peak    978 MB   growth    361 MB   high water    978 MB
+  N=8  the raw JDBC read                    rest    616 MB   peak  1,326 MB   growth    710 MB   high water  1,326 MB
+  N=1  the raw JDBC read, results streamed  rest    617 MB   peak    691 MB   growth     74 MB   high water    691 MB
+  N=4  the raw JDBC read, results streamed  rest    616 MB   peak    875 MB   growth    259 MB   high water    874 MB
+  N=8  the raw JDBC read, results streamed  rest    616 MB   peak  1,118 MB   growth    502 MB   high water  1,118 MB
+  N=1  DuckDB's Arrow export                rest    613 MB   peak    727 MB   growth    114 MB   high water    728 MB
+  N=4  DuckDB's Arrow export                rest    614 MB   peak    968 MB   growth    354 MB   high water    969 MB
+  N=8  DuckDB's Arrow export                rest    614 MB   peak  1,348 MB   growth    734 MB   high water  1,351 MB
+E. LITE'S JSON (the median of 5): 1,898 ms a request, its first byte at 1,873 ms, 98% of it; 70,001,216 bytes; over the Arrow request's time, times 100: 187
+F. /health alone: 0 ms at the median, 1 ms at worst (20 calls). With 16 data requests in flight (all 16 whole in 9,162 ms): 29 calls, 1 ms at the median, 8,523 ms at worst
