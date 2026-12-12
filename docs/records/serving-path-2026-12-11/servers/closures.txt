@@ -1,0 +1,141 @@
+== jetty: 5 jars, 2382500 bytes
+    483908  jetty-http-12.1.16.jar
+    387009  jetty-io-12.1.16.jar
+    706974  jetty-server-12.1.16.jar
+    734354  jetty-util-12.1.16.jar
+     70255  slf4j-api-2.0.20.jar
+== undertow: 11 jars, 3659352 bytes
+     62962  jboss-logging-3.6.2.Final.jar
+    132694  jboss-threads-3.9.2.jar
+      8694  smallrye-common-annotation-2.14.0.jar
+     13975  smallrye-common-constraint-2.14.0.jar
+     16864  smallrye-common-cpu-2.14.0.jar
+     63764  smallrye-common-function-2.14.0.jar
+   2328036  undertow-core-2.4.4.Final.jar
+     47396  wildfly-client-config-1.0.1.Final.jar
+    284642  wildfly-common-1.5.4.Final.jar
+    588677  xnio-api-3.8.16.Final.jar
+    111648  xnio-nio-3.8.16.Final.jar
+== tomcat: 2 jars, 3740276 bytes
+     13745  tomcat-annotations-api-11.0.30.jar
+   3726531  tomcat-embed-core-11.0.30.jar
+== helidon4: 34 jars, 2894834 bytes
+     12993  helidon-4.5.7.jar
+     38459  helidon-builder-api-4.5.7.jar
+     86744  helidon-common-4.5.7.jar
+     46193  helidon-common-buffers-4.5.7.jar
+     94897  helidon-common-concurrency-limits-4.5.7.jar
+     39574  helidon-common-config-4.5.7.jar
+    106136  helidon-common-configurable-4.5.7.jar
+     26452  helidon-common-context-4.5.7.jar
+     21797  helidon-common-features-4.5.7.jar
+     17359  helidon-common-features-api-4.5.7.jar
+     38540  helidon-common-features-metadata-4.5.7.jar
+     53300  helidon-common-key-util-4.5.7.jar
+     81028  helidon-common-mapper-4.5.7.jar
+     28077  helidon-common-media-type-4.5.7.jar
+     16722  helidon-common-parameters-4.5.7.jar
+     10696  helidon-common-resumable-4.5.7.jar
+      8410  helidon-common-security-4.5.7.jar
+     51093  helidon-common-socket-4.5.7.jar
+      9192  helidon-common-task-4.5.7.jar
+     67783  helidon-common-tls-4.5.7.jar
+    153955  helidon-common-types-4.5.7.jar
+     58444  helidon-common-uri-4.5.7.jar
+    432011  helidon-config-4.5.7.jar
+    221415  helidon-http-4.5.7.jar
+     25316  helidon-http-encoding-4.5.7.jar
+     14851  helidon-http-http1-4.5.7.jar
+     89781  helidon-http-media-4.5.7.jar
+     16215  helidon-logging-common-4.5.7.jar
+     30883  helidon-metadata-4.5.7.jar
+     35630  helidon-metadata-hson-4.5.7.jar
+    157955  helidon-metrics-api-4.5.7.jar
+     13920  helidon-service-metadata-4.5.7.jar
+    327788  helidon-service-registry-4.5.7.jar
+    461225  helidon-webserver-4.5.7.jar
+== helidon: 33 jars, 3147773 bytes
+     13024  helidon-27.0.2.jar
+     40723  helidon-builder-api-27.0.2.jar
+     87455  helidon-common-27.0.2.jar
+     83212  helidon-common-buffers-27.0.2.jar
+    100364  helidon-common-concurrency-limits-27.0.2.jar
+     97647  helidon-common-configurable-27.0.2.jar
+     26411  helidon-common-context-27.0.2.jar
+     21860  helidon-common-features-27.0.2.jar
+     15487  helidon-common-features-api-27.0.2.jar
+     39210  helidon-common-features-metadata-27.0.2.jar
+     51988  helidon-common-key-util-27.0.2.jar
+     77150  helidon-common-mapper-27.0.2.jar
+     28468  helidon-common-media-type-27.0.2.jar
+     16754  helidon-common-parameters-27.0.2.jar
+     10829  helidon-common-resumable-27.0.2.jar
+      8559  helidon-common-security-27.0.2.jar
+     53000  helidon-common-socket-27.0.2.jar
+     12876  helidon-common-task-27.0.2.jar
+     84299  helidon-common-tls-27.0.2.jar
+    149380  helidon-common-types-27.0.2.jar
+     69102  helidon-common-uri-27.0.2.jar
+    432899  helidon-config-27.0.2.jar
+    253991  helidon-http-27.0.2.jar
+     39415  helidon-http-encoding-27.0.2.jar
+     14863  helidon-http-http1-27.0.2.jar
+     90490  helidon-http-media-27.0.2.jar
+     16160  helidon-logging-common-27.0.2.jar
+     30774  helidon-metadata-27.0.2.jar
+     35640  helidon-metadata-hson-27.0.2.jar
+    163496  helidon-metrics-api-27.0.2.jar
+     13931  helidon-service-metadata-27.0.2.jar
+    333793  helidon-service-registry-27.0.2.jar
+    634523  helidon-webserver-27.0.2.jar
+== netty: 9 jars, 3632496 bytes
+    380761  netty-buffer-4.2.22.Final.jar
+    157178  netty-codec-base-4.2.22.Final.jar
+    239189  netty-codec-compression-4.2.22.Final.jar
+    689434  netty-codec-http-4.2.22.Final.jar
+    920591  netty-common-4.2.22.Final.jar
+    609616  netty-handler-4.2.22.Final.jar
+     32973  netty-resolver-4.2.22.Final.jar
+    553457  netty-transport-4.2.22.Final.jar
+     49297  netty-transport-native-unix-common-4.2.22.Final.jar
+== httpcore5: 1 jars, 1041038 bytes
+   1041038  httpcore5-5.5.1.jar
+== grizzly: 3 jars, 1539941 bytes
+    856266  grizzly-framework-5.0.3.jar
+    367392  grizzly-http-5.0.3.jar
+    316283  grizzly-http-server-5.0.3.jar
+== vertx: 23 jars, 10474806 bytes
+     82104  jackson-annotations-2.21.jar
+    601144  jackson-core-2.21.9.jar
+    610183  jackson-core-3.1.9.jar
+   1961638  jackson-databind-3.1.9.jar
+    380761  netty-buffer-4.2.22.Final.jar
+    157178  netty-codec-base-4.2.22.Final.jar
+    273523  netty-codec-classes-quic-4.2.22.Final.jar
+    239189  netty-codec-compression-4.2.22.Final.jar
+     74535  netty-codec-dns-4.2.22.Final.jar
+    689434  netty-codec-http-4.2.22.Final.jar
+    507531  netty-codec-http2-4.2.22.Final.jar
+    233390  netty-codec-http3-4.2.22.Final.jar
+    133942  netty-codec-socks-4.2.22.Final.jar
+    920591  netty-common-4.2.22.Final.jar
+    609616  netty-handler-4.2.22.Final.jar
+     26814  netty-handler-proxy-4.2.22.Final.jar
+     32973  netty-resolver-4.2.22.Final.jar
+    182878  netty-resolver-dns-4.2.22.Final.jar
+     37306  netty-tcnative-classes-2.0.86.Final.jar
+    553457  netty-transport-4.2.22.Final.jar
+     49297  netty-transport-native-unix-common-4.2.22.Final.jar
+   2099501  vertx-core-5.2.4.jar
+     17821  vertx-core-logging-5.2.4.jar
+== class files' level: the Java release each class file is compiled for, read from its header (every class in every
+== jar outside META-INF, module-info left out), as release: classes. First the closure's own jar, then all its jars.
+jetty: jetty-server-12.1.16.jar is Java 17: 340; the closure, Java 8: 55, 17: 1218
+undertow: undertow-core-2.4.4.Final.jar is Java 17: 1510; the closure, Java 8: 693, 11: 34, 17: 1671
+tomcat: tomcat-embed-core-11.0.30.jar is Java 5: 8, 17: 1485; the closure, Java 5: 8, 17: 1501
+helidon4: helidon-webserver-4.5.7.jar is Java 21: 284; the closure, Java 21: 1768
+helidon: helidon-webserver-27.0.2.jar is Java 27: 389; the closure, Java 27: 1896
+netty: netty-codec-http-4.2.22.Final.jar is Java 8: 380; the closure, Java 6: 121, 8: 2074, 11: 51
+httpcore5: httpcore5-5.5.1.jar is Java 8: 731; the closure, Java 8: 731
+grizzly: grizzly-http-server-5.0.3.jar is Java 21: 170; the closure, Java 21: 884
+vertx: vertx-core-5.2.4.jar is Java 11: 1088; the closure, Java 6: 121, 8: 3265, 11: 1151, 17: 1081

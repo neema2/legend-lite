@@ -1,10 +1,10 @@
-// SPIKE (2026-12-12): does HTTP/2 change what Jetty 12's core tells a handler about its client? Three questions, each
-// against the same handler on HTTP/1.1 and on cleartext HTTP/2 (h2c), one port:
+// SPIKE (2026-12-12; HOMEWORK.md, section 12): does HTTP/2 change what Jetty 12's core tells a handler about its
+// client? Two questions, each against the same handler on HTTP/1.1 and on cleartext HTTP/2 (h2c), one port:
 //   cancel   a client that gives up while its query still computes (8 s), before any byte of the answer:
 //            HTTP/1.1 closes its connection; HTTP/2 resets its stream (the JDK's client) or closes too (a raw socket)
 //   stall    a client that stops taking the answer (HTTP/2: reads the connection, never opens its window)
 // Jetty's four core jars, slf4j-api and three HTTP/2 jars (jetty-http2-server, -common, -hpack):
-//   java -cp <those + this> H2Spike
+//   java -cp <those + this> Http2Spike
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
@@ -30,7 +30,7 @@ import org.eclipse.jetty.server.ServerConnector;
 import org.eclipse.jetty.util.Callback;
 import org.eclipse.jetty.util.thread.QueuedThreadPool;
 
-public class H2Spike {
+public class Http2Spike {
     static final int COMPUTE_MS = 8_000;
     static volatile long t0;
     static volatile long listenerAtMs;

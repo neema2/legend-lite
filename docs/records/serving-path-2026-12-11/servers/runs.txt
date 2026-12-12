@@ -1,0 +1,215 @@
+# The server bake-off's runs, as printed (2026-12-12; a cloud container, 4 processors, JDK 25, loopback).
+# HOMEWORK.md, section 14. One JVM a check; the servers' own log lines and stack traces are left out.
+
+== jetty, slow (threads 8, data routes at once 2, idle/stall 3000 ms, body 1048576 bytes, stop 10000 ms)
+start: 444 ms to the first /health (200)
+computing 8 s before the first byte: 200, 4 bytes, whole, first byte 8007 ms, done 8008 ms [done]
+classes loaded: 2686; heap used 9 MiB
+== jetty, gap (threads 8, data routes at once 2, idle/stall 3000 ms, body 1048576 bytes, stop 10000 ms)
+start: 429 ms to the first /health (200)
+computing 8 s between two writes: 200, 19 bytes, whole, first byte 2 ms, done 8004 ms [batch one;batch two]
+classes loaded: 2687; heap used 9 MiB
+== tomcat, slow (threads 8, data routes at once 2, idle/stall 3000 ms, body 1048576 bytes, stop 10000 ms)
+start: 605 ms to the first /health (200)
+computing 8 s before the first byte: 200, 4 bytes, whole, first byte 8005 ms, done 8006 ms [done]
+classes loaded: 2985; heap used 14 MiB
+== tomcat, gap (threads 8, data routes at once 2, idle/stall 3000 ms, body 1048576 bytes, stop 10000 ms)
+start: 557 ms to the first /health (200)
+computing 8 s between two writes: 200, 19 bytes, whole, first byte 3 ms, done 8004 ms [batch one;batch two]
+classes loaded: 2985; heap used 14 MiB
+== undertow, slow (threads 8, data routes at once 2, idle/stall 3000 ms, body 1048576 bytes, stop 10000 ms)
+start: 439 ms to the first /health (200)
+computing 8 s before the first byte: 200, 4 bytes, whole, first byte 8002 ms, done 8003 ms [done]
+classes loaded: 2473; heap used 20 MiB
+== undertow, gap (threads 8, data routes at once 2, idle/stall 3000 ms, body 1048576 bytes, stop 10000 ms)
+start: 333 ms to the first /health (200)
+computing 8 s between two writes: 200, 19 bytes, whole, first byte 2 ms, done 8003 ms [batch one;batch two]
+classes loaded: 2477; heap used 20 MiB
+== jetty, stalled (threads 8, data routes at once 2, idle/stall 3000 ms, body 1048576 bytes, stop 10000 ms)
+start: 447 ms to the first /health (200)
+stalled reader: /health meanwhile, 78 asked, 0 failed, worst 7 ms
+stalled reader: the route's write failed at 3011 ms after 3866624 bytes: IOException: java.util.concurrent.TimeoutException: Idle timeout expired: 3000/3000 ms
+classes loaded: 2712; heap used 15 MiB
+== jetty, limit (threads 8, data routes at once 2, idle/stall 3000 ms, body 1048576 bytes, stop 10000 ms)
+start: 454 ms to the first /health (200)
+limit: 20 asked of a data route, inside their route at once: 2; threads alive in the JVM: 30
+limit: /health meanwhile, 30 asked, 0 failed, worst 6 ms
+limit: after the release, 20 of 20 answered 200
+classes loaded: 2710; heap used 16 MiB
+== jetty, body (threads 8, data routes at once 2, idle/stall 3000 ms, body 1048576 bytes, stop 10000 ms)
+start: 430 ms to the first /health (200)
+body, 512 KiB with its length: 200, 11 bytes, whole, first byte 10 ms, done 10 ms [read 524288]
+body, 2 MiB with its length:   413, 512 bytes, whole, first byte 8 ms, done 10 ms
+body, 2 MiB in chunks:         413, 512 bytes, whole, first byte 11 ms, done 11 ms
+headers, 64 KiB in one:        431, 464 bytes, whole, first byte 9 ms, done 9 ms
+classes loaded: 2713; heap used 29 MiB
+== tomcat, stalled (threads 8, data routes at once 2, idle/stall 3000 ms, body 1048576 bytes, stop 10000 ms)
+start: 585 ms to the first /health (200)
+stalled reader: /health meanwhile, 79 asked, 0 failed, worst 3 ms
+stalled reader: the route's write failed at 3010 ms after 3866624 bytes: ClientAbortException: java.net.SocketTimeoutException
+classes loaded: 2991; heap used 20 MiB
+== tomcat, limit (threads 8, data routes at once 2, idle/stall 3000 ms, body 1048576 bytes, stop 10000 ms)
+start: 639 ms to the first /health (200)
+limit: 20 asked of a data route, inside their route at once: 2; threads alive in the JVM: 33
+limit: /health meanwhile, 1 asked, 1 failed, worst 3003 ms
+limit: after the release, 20 of 20 answered 200
+classes loaded: 2992; heap used 24 MiB
+== tomcat, body (threads 8, data routes at once 2, idle/stall 3000 ms, body 1048576 bytes, stop 10000 ms)
+start: 675 ms to the first /health (200)
+body, 512 KiB with its length: 200, 11 bytes, whole, first byte 4 ms, done 5 ms [read 524288]
+body, 2 MiB with its length:   200, 12 bytes, whole, first byte 6 ms, done 6 ms [read 2097152]
+body, 2 MiB in chunks:         200, 12 bytes, whole, first byte 7 ms, done 7 ms [read 2097152]
+headers, 64 KiB in one:        400, 2079 bytes, whole, first byte 11 ms, done 12 ms
+classes loaded: 3002; heap used 33 MiB
+== undertow, stalled (threads 8, data routes at once 2, idle/stall 3000 ms, body 1048576 bytes, stop 10000 ms)
+start: 383 ms to the first /health (200)
+stalled reader: /health meanwhile, 79 asked, 0 failed, worst 4 ms
+stalled reader: the route's write failed at 3076 ms after 3866624 bytes: ClosedChannelException
+classes loaded: 2526; heap used 26 MiB
+== undertow, limit (threads 8, data routes at once 2, idle/stall 3000 ms, body 1048576 bytes, stop 10000 ms)
+start: 311 ms to the first /health (200)
+limit: 20 asked of a data route, inside their route at once: 2; threads alive in the JVM: 25
+limit: /health meanwhile, 30 asked, 0 failed, worst 7 ms
+limit: after the release, 20 of 20 answered 200
+classes loaded: 2488; heap used 12 MiB
+== undertow, body (threads 8, data routes at once 2, idle/stall 3000 ms, body 1048576 bytes, stop 10000 ms)
+start: 323 ms to the first /health (200)
+body, 512 KiB with its length: 200, 11 bytes, whole, first byte 7 ms, done 7 ms [read 524288]
+body, 2 MiB with its length:   413, 0 bytes, whole, first byte 6 ms, done 7 ms
+body, 2 MiB in chunks:         FAILED at 6 ms: the connection closed before an answer's headers ended (0 bytes of them)
+headers, 64 KiB in one:        200, 2 bytes, whole, first byte 12 ms, done 12 ms [ok]
+classes loaded: 2509; heap used 40 MiB
+== jetty, stop (threads 8, data routes at once 2, idle/stall 3000 ms, body 1048576 bytes, stop 10000 ms)
+start: 474 ms to the first /health (200)
+stop: took 1709 ms; the request in flight: 200, 4 bytes, whole, first byte 2004 ms, done 2005 ms [done]
+stop: a request after it: FAILED at 0 ms: ConnectException: Connection refused (connect failed)
+classes loaded: 2733; heap used 10 MiB
+== jetty, gone (threads 8, data routes at once 2, idle/stall 3000 ms, body 1048576 bytes, stop 10000 ms)
+start: 468 ms to the first /health (200)
+client gone at 500 ms: the route ended at 5002 ms; told its client left at never
+classes loaded: 2690; heap used 8 MiB
+== jetty, download (threads 8, data routes at once 2, idle/stall 3000 ms, body 1048576 bytes, stop 10000 ms)
+start: 455 ms to the first /health (200)
+download 1: 200, 524288000 bytes, whole, first byte 2 ms, done 274 ms = 1824 MiB/s
+download 2: 200, 524288000 bytes, whole, first byte 2 ms, done 248 ms = 2016 MiB/s
+download 3: 200, 524288000 bytes, whole, first byte 2 ms, done 142 ms = 3521 MiB/s
+classes loaded: 2696; heap used 14 MiB
+== tomcat, stop (threads 8, data routes at once 2, idle/stall 3000 ms, body 1048576 bytes, stop 10000 ms)
+start: 649 ms to the first /health (200)
+stop: took 1735 ms; the request in flight: 200, 4 bytes, whole, first byte 2002 ms, done 2003 ms [done]
+stop: a request after it: FAILED at 0 ms: ConnectException: Connection refused (connect failed)
+classes loaded: 3087; heap used 15 MiB
+== tomcat, gone (threads 8, data routes at once 2, idle/stall 3000 ms, body 1048576 bytes, stop 10000 ms)
+start: 560 ms to the first /health (200)
+client gone at 500 ms: this server gives the route no way to learn that its client left; the route ended at 5001 ms; told its client left at never
+classes loaded: 2988; heap used 14 MiB
+== tomcat, download (threads 8, data routes at once 2, idle/stall 3000 ms, body 1048576 bytes, stop 10000 ms)
+start: 588 ms to the first /health (200)
+download 1: 200, 524288000 bytes, whole, first byte 1 ms, done 525 ms = 952 MiB/s
+download 2: 200, 524288000 bytes, whole, first byte 2 ms, done 516 ms = 968 MiB/s
+download 3: 200, 524288000 bytes, whole, first byte 1 ms, done 456 ms = 1096 MiB/s
+classes loaded: 2988; heap used 11 MiB
+== undertow, stop (threads 8, data routes at once 2, idle/stall 3000 ms, body 1048576 bytes, stop 10000 ms)
+start: 357 ms to the first /health (200)
+stop: took 1705 ms; the request in flight: 200, 4 bytes, whole, first byte 2002 ms, done 2004 ms [done]
+stop: a request after it: FAILED at 0 ms: ConnectException: Connection refused (connect failed)
+classes loaded: 2498; heap used 21 MiB
+== undertow, gone (threads 8, data routes at once 2, idle/stall 3000 ms, body 1048576 bytes, stop 10000 ms)
+start: 389 ms to the first /health (200)
+client gone at 500 ms: the route ended at 5002 ms; told its client left at never
+classes loaded: 2477; heap used 20 MiB
+== undertow, download (threads 8, data routes at once 2, idle/stall 3000 ms, body 1048576 bytes, stop 10000 ms)
+start: 352 ms to the first /health (200)
+download 1: 200, 524288000 bytes, whole, first byte 4 ms, done 302 ms = 1655 MiB/s
+download 2: 200, 524288000 bytes, whole, first byte 2 ms, done 260 ms = 1923 MiB/s
+download 3: 200, 524288000 bytes, whole, first byte 1 ms, done 272 ms = 1838 MiB/s
+classes loaded: 2512; heap used 27 MiB
+== tomcat, limit (threads 200, data routes at once 2, idle/stall 3000 ms, body 1048576 bytes, stop 10000 ms)
+start: 650 ms to the first /health (200)
+limit: 20 asked of a data route, inside their route at once: 2; threads alive in the JVM: 45
+limit: /health meanwhile, 30 asked, 0 failed, worst 2 ms
+limit: after the release, 20 of 20 answered 200
+classes loaded: 2992; heap used 33 MiB
+# the same check with Undertow's idle timeout (UndertowOptions.IDLE_TIMEOUT) in place of the socket's write timeout (-Dundertow.stall=idle)
+== undertow, slow (threads 8, data routes at once 2, idle/stall 3000 ms, body 1048576 bytes, stop 10000 ms)
+start: 383 ms to the first /health (200)
+computing 8 s before the first byte: 200, 4 bytes, whole, first byte 8001 ms, done 8002 ms [done]
+classes loaded: 2469; heap used 20 MiB
+# the same check with Undertow's idle timeout (UndertowOptions.IDLE_TIMEOUT) in place of the socket's write timeout (-Dundertow.stall=idle)
+== undertow, gap (threads 8, data routes at once 2, idle/stall 3000 ms, body 1048576 bytes, stop 10000 ms)
+start: 353 ms to the first /health (200)
+computing 8 s between two writes: 200, 19 bytes, whole, first byte 1 ms, done 8003 ms [batch one;batch two]
+classes loaded: 2473; heap used 20 MiB
+# the same check with Undertow's idle timeout (UndertowOptions.IDLE_TIMEOUT) in place of the socket's write timeout (-Dundertow.stall=idle)
+== undertow, stalled (threads 8, data routes at once 2, idle/stall 3000 ms, body 1048576 bytes, stop 10000 ms)
+start: 357 ms to the first /health (200)
+stalled reader: /health meanwhile, 79 asked, 0 failed, worst 2 ms
+stalled reader: THE ROUTE'S WRITE HAD NOT FAILED AFTER 8 s
+classes loaded: 2494; heap used 26 MiB
+== helidon, slow (threads 8, data routes at once 2, idle/stall 3000 ms, body 1048576 bytes, stop 10000 ms)
+start: 532 ms to the first /health (200)
+computing 8 s before the first byte: 200, 4 bytes, whole, first byte 8004 ms, done 8005 ms [done]
+classes loaded: 3221; heap used 13 MiB
+== helidon, gap (threads 8, data routes at once 2, idle/stall 3000 ms, body 1048576 bytes, stop 10000 ms)
+start: 528 ms to the first /health (200)
+computing 8 s between two writes: 200, 19 bytes, whole, first byte 2 ms, done 8005 ms [batch one;batch two]
+classes loaded: 3226; heap used 13 MiB
+== helidon, stalled (threads 8, data routes at once 2, idle/stall 3000 ms, body 1048576 bytes, stop 10000 ms)
+start: 525 ms to the first /health (200)
+stalled reader: /health meanwhile, 79 asked, 0 failed, worst 6 ms
+stalled reader: THE ROUTE'S WRITE HAD NOT FAILED AFTER 8 s
+classes loaded: 3245; heap used 30 MiB
+== helidon, limit (threads 8, data routes at once 2, idle/stall 3000 ms, body 1048576 bytes, stop 10000 ms)
+start: 510 ms to the first /health (200)
+limit: 20 asked of a data route, inside their route at once: 2; threads alive in the JVM: 23
+limit: /health meanwhile, 30 asked, 0 failed, worst 2 ms
+limit: after the release, 20 of 20 answered 200
+classes loaded: 3228; heap used 27 MiB
+== helidon, body (threads 8, data routes at once 2, idle/stall 3000 ms, body 1048576 bytes, stop 10000 ms)
+start: 529 ms to the first /health (200)
+body, 512 KiB with its length: 200, 11 bytes, whole, first byte 7 ms, done 8 ms [read 524288]
+body, 2 MiB with its length:   413, 0 bytes, whole, first byte 2 ms, done 3 ms
+body, 2 MiB in chunks:         413, 0 bytes, whole, first byte 6 ms, done 7 ms
+headers, 64 KiB in one:        400, 0 bytes, whole, first byte 1 ms, done 2 ms
+classes loaded: 3247; heap used 33 MiB
+== helidon, stop (threads 8, data routes at once 2, idle/stall 3000 ms, body 1048576 bytes, stop 10000 ms)
+start: 582 ms to the first /health (200)
+stop: took 1707 ms; the request in flight: 200, 4 bytes, whole, first byte 2004 ms, done 2007 ms [done]
+stop: a request after it: FAILED at 0 ms: ConnectException: Connection refused (connect failed)
+classes loaded: 3252; heap used 14 MiB
+== helidon, gone (threads 8, data routes at once 2, idle/stall 3000 ms, body 1048576 bytes, stop 10000 ms)
+start: 577 ms to the first /health (200)
+client gone at 500 ms: this server gives the route no way to learn that its client left; the route ended at 5001 ms; told its client left at never
+classes loaded: 3225; heap used 13 MiB
+== helidon, download (threads 8, data routes at once 2, idle/stall 3000 ms, body 1048576 bytes, stop 10000 ms)
+start: 585 ms to the first /health (200)
+download 1: 200, 524288000 bytes, whole, first byte 2 ms, done 571 ms = 875 MiB/s
+download 2: 200, 524288000 bytes, whole, first byte 3 ms, done 424 ms = 1179 MiB/s
+download 3: 200, 524288000 bytes, whole, first byte 1 ms, done 411 ms = 1216 MiB/s
+classes loaded: 3248; heap used 106 MiB
+== jetty, native (threads 16, data routes at once 8, idle/stall 3000 ms, body 1048576 bytes, stop 10000 ms)
+start: 442 ms to the first /health (200)
+native: 8 requests inside native code for 5 s on 4 processors; /health meanwhile, 30 asked, 0 failed, worst 3 ms
+native: 8 of 8 answered 200, the slowest at 5076 ms
+classes loaded: 2954; heap used 19 MiB
+== tomcat, native (threads 16, data routes at once 8, idle/stall 3000 ms, body 1048576 bytes, stop 10000 ms)
+start: 689 ms to the first /health (200)
+native: 8 requests inside native code for 5 s on 4 processors; /health meanwhile, 30 asked, 0 failed, worst 3 ms
+native: 8 of 8 answered 200, the slowest at 5053 ms
+classes loaded: 3254; heap used 25 MiB
+== undertow, native (threads 16, data routes at once 8, idle/stall 3000 ms, body 1048576 bytes, stop 10000 ms)
+start: 348 ms to the first /health (200)
+native: 8 requests inside native code for 5 s on 4 processors; /health meanwhile, 30 asked, 0 failed, worst 6 ms
+native: 8 of 8 answered 200, the slowest at 5065 ms
+classes loaded: 2740; heap used 12 MiB
+== helidon, native (threads 16, data routes at once 8, idle/stall 3000 ms, body 1048576 bytes, stop 10000 ms)
+start: 550 ms to the first /health (200)
+native: 8 requests inside native code for 5 s on 4 processors; /health meanwhile, 1 asked, 1 failed, worst 3003 ms
+native: 8 of 8 answered 200, the slowest at 10040 ms
+classes loaded: 3454; heap used 21 MiB
+# the same check with -Djdk.virtualThreadScheduler.parallelism=32 -Djdk.virtualThreadScheduler.maxPoolSize=64
+== helidon, native (threads 16, data routes at once 8, idle/stall 3000 ms, body 1048576 bytes, stop 10000 ms)
+start: 643 ms to the first /health (200)
+native: 8 requests inside native code for 5 s on 4 processors; /health meanwhile, 30 asked, 0 failed, worst 3 ms
+native: 8 of 8 answered 200, the slowest at 5043 ms
+classes loaded: 3483; heap used 28 MiB
