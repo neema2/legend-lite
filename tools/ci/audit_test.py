@@ -133,8 +133,13 @@ class Judge(unittest.TestCase):
     def test_a_tier_below_the_paths_fails(self):
         self.assertEqual("tier 1 is below the paths' tier 2", self.why(tier=1, effort="high"))
 
-    def test_an_effort_below_the_tiers_fails(self):
-        self.assertEqual("effort high is below tier 2's xhigh", self.why(effort="high"))
+    def test_an_effort_proportional_to_the_change_holds(self):
+        # the merge flow, amended 2026-12-12: the tier's effort is the most a change needs, not the least
+        self.assertIsNone(self.why(effort="low"))
+        self.assertIsNone(self.why(effort="high"))
+
+    def test_an_unknown_effort_fails(self):
+        self.assertEqual("no effort huge", self.why(effort="huge"))
 
     def test_designs(self):
         self.assertEqual("no design kind 'whim'", self.why(design="none:whim"))

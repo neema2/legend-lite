@@ -31,7 +31,7 @@ The scope's edges, and the obvious extensions left out on purpose.
 Which runs and tests will show it works, before any audit reads it.
 
 ## Tier and landing
-Its tier (the merge flow's section 4), the PRs it lands in, and what each needs (`run-heavy`, a trial night, ...).
+Its tier (the merge flow's section 4), the PRs it lands in, and what each needs (`run-cloud`, a trial night, ...).
 ```
 
 A PR implementing a design names it (`Design: docs/designs/<file>.md`); the auditor checks the PR against it, and

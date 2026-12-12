@@ -145,7 +145,8 @@ recursion is quadratic per line there. BigQuery refuses it: lite writes the recu
 
 ## Tier and landing
 Tier 2, xhigh (`projects/timeseries/model.pure`, which the #TS lanes read; a dialect). One PR after the sign-off, with
-`run-cloud` and `run-heavy` on its final commit.
+`run-cloud` and `run-heavy` on its final commit. *Amended 2026-12-12:* `run-cloud` alone; `run-heavy` is no condition
+of landing (the dev loop's ruling, amended that day).
 
 Expected: macd C, macd B and the exponential volatilities on Snowflake from 150-500 s of compile to tens of seconds
 (measured above for macd C and macd B), every gallery answer the same, and the gallery's replay on DuckDB, Postgres
