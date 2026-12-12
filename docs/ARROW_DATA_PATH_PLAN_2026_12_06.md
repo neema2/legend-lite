@@ -337,9 +337,10 @@ optional writer work) not started.
      once, where the one thread held one at a time: peak memory is a held answer times the pool. Until JSON streams, a
      bound on concurrent held answers would cap it. JSON streams next, by the owner's direction "One streaming mode"
      (the note at the top): "JSON is the next step (#171); it isn't asked of this PR." *(2026-12-11, #171's step 1: JSON
-     streams on both doors, so no answer is held whole for a client that streams; HTTP/1.0's and the in-process hosts'
-     still are, by the direction; a JSON answer now holds a kept database while its client reads, as Arrow does
-     (open item 3). `docs/gates/log/2026-12-11-171-s-step-1-json-streamed-on-both-doors.md`.)*
+     streams on both doors, so no query's rows are held whole for a client that streams, but for what is one value by
+     its nature on legend-engine's door: a print at the end of a query (one text, by the print rule) and a folded
+     constant. HTTP/1.0's and the in-process hosts' answers still are held whole, by the direction; a JSON answer now
+     holds a kept database while its client reads, as Arrow does (open item 1). `docs/gates/log/2026-12-11-171-s-step-1-json-streamed-on-both-doors.md`.)*
 
 ### P1. Spikes (measure only; run in parallel; nothing lands)
 

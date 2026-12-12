@@ -3,7 +3,7 @@
 > **Landed as the build's record (#171's step 1, branch `claude/stream-json-171`, 2026-12-11).** This file is the
 > spike's record as committed on the scratch branch `claude/json-stream-spike-171` at 8429b86b80, unchanged below this
 > note. "This branch" in it means that scratch branch; the spike's code (the shadow, its target
-> `//core:json_stream_spike_test`, the old routes kept beside the new) stays there and does not land. The build that
+> `//core:json_stream_spike_test` and `//core:json_stream_spike_heap_test`, the old routes kept beside the new) stays there and does not land. The build that
 > landed is described in `docs/gates/log/2026-12-11-171-s-step-1-json-streamed-on-both-doors.md`.
 
 **What this is.** A measure-only spike for step 1 of neems2/legend-lite#171: "Stream JSON and CSV on both doors". It

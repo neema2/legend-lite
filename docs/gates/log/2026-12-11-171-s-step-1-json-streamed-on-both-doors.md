@@ -7,7 +7,8 @@
 **Two behaviour changes for JSON, each by a ruling it applies (detailed under "Known" below):** a JSON answer that fails
 after its first 64 KiB is cut short with no terminal chunk, where it was answered as its refusal (decision 4); and a
 JSON answer from a kept (in-memory) database holds that database's lock while its client reads (decision 9 as revisited
-2026-12-10; #171's steps 2 and 3 own the fix).
+2026-12-10, the 30 s wait dropped, as the contributor reports, not yet in #165's thread; #171's steps 2 and 3 own the
+fix).
 
 Branch `claude/stream-json-171`, from main 5f086190b7. The owner's direction of 2026-12-09, "One streaming mode"
 (docs/ARROW_DATA_PATH_PLAN_2026_12_06.md, at its head): every answer is written by its writer to the response as the run
