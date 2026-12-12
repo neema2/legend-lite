@@ -9,8 +9,9 @@ independent audits' rounds 1 to 4 (PR #217) and the contributor's direction of 2
 the core's own code does what it does today, for the library, local runs and tests; the server injects a pool built on
 Apache Commons Pool; a request holds the connection it borrows for its whole run; the wait for a busy database is the
 pool's own, never a lock in front of it; the pool clears no database to make room for another (`maxTotal` -1); and the
-page covers every database the server's project path opens, the in-memory ones (step 1) and the servers' (step 2), but
-for a file's database, plans that write, MongoDB and connections that carry a credential. It asks sign-off for both
+page covers every database the server's project path opens, the in-memory ones (step 1) and the ones opened per request
+today (step 2: a server's database, an H2 database the user named), but for a file's database, plans that write,
+`SHARED` and `NAMED`, the system catalog, MongoDB and connections that carry a credential. It asks sign-off for both
 steps.
 
 ## The problem
@@ -88,7 +89,7 @@ no change, so the server's plans are not shown to reach them, and they are left 
     `Sessions.locked`. A database still serves one request at a time and a request waits only for its own, but the
     borrow is not reentrant (a second borrow by the holding thread is refused by name), and its wait ends when the
     server's stop interrupts it, where a wait for today's lock runs on (`LegendHttpServer.stop` on `main`). Step 1
-    rewrites `main`'s `LegendHttpServer` comments that say each request on a kept database holds `Sessions.locked`;
+    rewrites `main`'s comments that say a request on a kept database holds its lock (`LegendHttpServer`, `WriteStall`);
   - one line of the core's own path: `PROJECTS`' H2 keeper made with `openKept`, as `NAMED`'s is, not `openNamed`.
     Closing it then frees the database with no statement, and the same name is made again empty (measured,
     `KeptClose`). On the default the keeper is kept for the process, so the database is too; a keeper found dead is
@@ -97,11 +98,12 @@ no change, so the server's plans are not shown to reach them, and they are left 
   - a new product jar, Apache Commons Pool 2 (pinned in `tools/deps/jars_table.bzl`, as the drivers are), reached by
     the server's binary alone, never by `//core:core`;
   - a new `ServiceLoader` site (`ServiceLoaderSitesTest`'s `SITES` and `PROVIDERS`, one entry each);
-  - step 2, on the server only: a server database's connections kept and reused across requests, where each request
-    opens its own today; with it, §3 rule 4's "A `data:` payload's table lives and dies with the request's session"
-    reads "with the request's run" on a kept connection (dropped by the run, §3 rule 2, and a connection whose run
-    failed closed); and exec's liveness check of a kept connection, the driver's `Connection.isValid`, a fourth case
-    beside the charter's A3's three, for the owner;
+  - step 2, on the server only: a connection onto a database opened per request today, kept and reused across
+    requests; and exec's liveness check of a kept connection, the driver's `Connection.isValid`, which may send a
+    query of the driver's own: not one of the three things the charter's A3 lets exec do beyond a plan's statements, as
+    AGENTS.md invariant 3 and `docs/TOTAL_WALL_START_HERE_2026_11_11.md` §5.5 state them ("Nothing else is allowed"),
+    nor G4's "exec runs only the plan's statements". Step 2's PR amends them as a ruling, on the owner's word (item 9);
+    without it, step 2 runs with no check;
   - #171's order: its step 3 (connections per read) follows the pools.
 
 ## The approach (step 1): in-memory databases
@@ -109,11 +111,13 @@ no change, so the server's plans are not shown to reach them, and they are left 
 **In exec, an interface that keeps the project databases**, found by `ServiceLoader`, as exec finds `DriverCells` and
 `DatabaseConnector`. Two methods: lend a session for a target's key, given exec's maker and whether the database takes
 one connection at a time (an in-memory one, step 1) or many (a server's, step 2); take it back, told whether its run
-ended cleanly (step 2 closes a connection whose run failed). Exec wraps a lent session in a view whose close takes it
-back, so the module makes no session. The core's own keeper is today's code (`HandleStore`, `Sessions.locked`, kept for
-the process): the library, local runs and every run that does not start the server's binary choose it by carrying no
-implementation. Two implementations found are refused by name, and a guard on `//core:server`'s closure pins the
-server's in, so the server never runs on the core's keeper by accident.
+ended cleanly (step 2 closes a connection whose run failed). Today the close runs in `ProductRun.runCalledBack`'s
+try-with-resources, which cannot see a failure: step 2 makes a run that throws mark its session failed, through exec,
+before the close. Exec wraps a lent session in a view whose close takes it back, so the module makes no session. The
+core's own keeper is today's code (`HandleStore`, `Sessions.locked`, kept for the process): the library, local runs and
+every run that does not start the server's binary choose it by carrying no implementation. Two implementations found are
+refused by name, and a guard on `//core:server`'s closure pins the server's in, so the server never runs on the core's
+keeper by accident.
 
 **A request holds its connection for its whole run**, as it holds the lock today. A plan runs several statements that
 share one session's state (its target's loads, session tables, settings), so the pool lends once per request and takes
@@ -138,9 +142,9 @@ in `//core:server`'s runtime deps), which implements the interface with Commons 
 - **Closed when idle** (Commons Pool's evictor, on its one shared thread; proposed: idle 10 minutes, checked every
   minute, every idle slot each run, `numTestsPerEvictionRun` -1, where the default checks 3): destroying a slot closes
   its session, and the database goes with it (DuckDB and SQLite; H2 under `openKept`). Only a slot that is not lent is
-  evicted. A close that fails is no request's answer: the pool swallows a destroy's failure (`swallowException`), and
-  step 1 reports it through the pool's listener for swallowed exceptions; the database it failed to close is no longer
-  the pool's.
+  evicted. A close that fails is no request's answer: the module's destroy catches and reports it, since a destroy that
+  throws would end that eviction run (Commons Pool's `evict` passes it to `Evictor.run`, which swallows it); the
+  database it failed to close is no longer the pool's.
 - **No bound on how many databases are held** (`maxTotal` -1). At `maxTotal`, Commons Pool clears 15% of the idle slots
   of all keys, plus one, oldest first, on any borrow that finds no idle slot for its key (a request waiting for a busy
   database included), and on a return while any request waits (`create` calls `clearOldest` before it checks the per-key
@@ -165,12 +169,12 @@ in `//core:server`'s runtime deps), which implements the interface with Commons 
 server stops ends there (above).
 - The database is made again after an idle close: 50 ms for 10,000 rows on DuckDB, 470 ms for 100,000; on H2, 8 ms and
   53 ms.
-- Nothing a request writes on a project database is read by a later request, except what the declared setup leaves.
-  A read stages its shared relations on the database and drops them (`PlanMaker`: dropped before each is made, and
-  after the answer where the dialect needs it); its declared setup (`PER_ACQUISITION`) runs on every request
-  (`acquiredOnMade`); a plan the planner marks as writing runs elsewhere (`ProductRun`, `openToChange`). Step 1 tests
-  that invariant. The tests that write a project database by raw SQL (`server.Seed`) run on the core's keeper, which
-  never closes it.
+- Nothing a request writes on a project database is read by a later request, except what the declared setup leaves. A
+  read stages nothing on these databases (only ClickHouse's dialect stages shared relations,
+  `SqlDialect.stagesSharedRelations`, and drops them, `PlanMaker`); its declared setup (`PER_ACQUISITION`) runs on every
+  request (`acquiredOnMade`); a plan the planner marks as writing runs elsewhere (`ProductRun`, `openToChange`). Step 1
+  tests that invariant. The tests that write a project database by raw SQL (`server.Seed`) run on the core's keeper,
+  which never closes it.
 - So what a database made again can change is what a declared setup leaves from one request to the next. Two answers
   can move: a setup that is not repeatable (an `INSERT` with no `DROP` first) adds its rows again on every query today,
   and a database made again starts that count afresh; a setup that fails when run again (a `CREATE` with no `DROP`)
@@ -180,46 +184,52 @@ server stops ends there (above).
   (`H2Manager`), through a pool whose minimum is 0; whether its database ends when that pool holds none was not run.
   Step 1 runs it on the engine runner, never guesses it.
 
-## The approach (step 2): remote databases
+## The approach (step 2): the databases opened per request
 
-**It covers what `projectDatabase` opens per request on a server:** a database reached over the network by a URL
-(Postgres, MariaDB, an H2 server) and an in-memory H2 database the user named, a connection onto a database that lives
-by its name. A file's database (DuckDB, SQLite or H2 by a file's URL) stays as today, a connection opened for its run:
-a kept connection would hold the file open after the run, and a database that locks its file would keep other
-processes out. The core's keeper for them is today's code (a connection opened for the run, closed with it). The
-server's module keeps them in a second `GenericKeyedObjectPool`, since Commons Pool's per-key settings are a pool's,
-not a key's, and lends slots as step 1 does:
-- **The key** is the target as written, its loads aside: its database, session statements and settings, so a
-  connection is lent again only to a target that would set it up the same way. No connection that carries a credential
-  opens today; once one does, the key also names who it logs in as (legend-engine keys its pools by identity,
-  `ConnectionStateManager`).
-- **As many slots for a database as its requests use at once** (`maxTotalPerKey` -1, `maxTotal` -1), as today, where
-  the server's handler threads bound them: no request waits, and none is cleared.
+**It covers what `projectDatabase` opens per request on a server:** a database reached over the network (Postgres,
+MariaDB, MySQL, Trino, an H2 server) and an in-memory H2 database the user named, a connection onto a database that
+lives by its name. A file's database (a connection whose specification is `LocalFile`: DuckDB, SQLite or H2 by a
+file) stays as today, a connection opened for its run: a kept connection would hold the file open after the run, and
+a database that locks its file would keep other processes out. Which is which is read from the connection's
+specification (`LocalFile` against `StaticDatasource` and `Trino`), since both open by a URL (`Opening.Url`). The
+core's keeper for them is today's code (a connection opened for the run, closed with it). The server's module keeps
+them in a second `GenericKeyedObjectPool`, since Commons Pool's per-key settings are a pool's, not a key's, and lends
+slots as step 1 does:
+- **The key is what the connection reaches, never the model:** the URL the connector opens for the connection, the
+  target's session statements, settings, error read-back and transaction, and the identity of the setup each
+  acquisition runs (the target's `PER_ACQUISITION` load, the declared setup, `LoadPlanner.targetLoads`). Not the
+  model's stores or Data rows, and not the connection element's name, both of which the target's project key carries
+  (`PlanMaker.target`), so an edit of the model reuses the connections its last edition used. No connection that
+  carries a credential opens today.
+- **As many slots for a key as its requests use at once** (`maxTotalPerKey` -1, `maxTotal` -1), as today, where the
+  server's handler threads bound them: no request waits, and none is cleared.
+- **Kept for reuse, at most 8 a key** (`maxIdlePerKey`: more given back at once are closed), **closed when idle** (10
+  minutes, as step 1), and **held by a request for its whole run**, through the same open as step 1. So the
+  connections kept onto one database are at most 8 for each setup and set of session statements used on it in the
+  last 10 minutes, beside those in use; a database's own limit (Postgres's default `max_connections` is 100) is for
+  the owner to set them against (item 9).
 - **The borrower opens and checks, on its own thread.** A slot lent empty is filled by the borrower with exec's maker;
   a failed open empties it and is that request's answer, as today. A slot that holds a connection given back before is
-  checked first by exec (a liveness check, below); one that fails is closed and the borrower opens a new one in its
-  place.
-- **Given back clean, or closed.** A connection whose run failed, or that is still inside a transaction or holds a
-  raise its reset could not clear (`SessionState`), is closed when given back and its slot destroyed: a failed run can
-  leave its staged tables behind (`PlanMaker` drops them before it makes them again), and the next request must not
-  find them. A run that ends cleanly has dropped its staged tables and its payloads' tables (`DATA_DELIVERY_DESIGN` §3
-  rule 2).
-- **Kept for reuse** (`maxIdlePerKey`, proposed 8: more given back at once are closed), **closed when idle** (10
-  minutes, as step 1), and **held by a request for its whole run**, through the same open as step 1.
-- **The liveness check.** A kept connection can be dropped by its database while idle (a restart, a timeout); a
-  connection opened for its run, as today, cannot be stale. The proposed check is the driver's own
-  `Connection.isValid`, called by exec. What each pinned driver sends for it, a protocol ping or a query of the
-  driver's own, was not read here; step 2 reads it. It is not one of the three cases the charter's A3 ratifies for
-  what exec may do beyond a plan's statements: a fourth, for the owner (item 9). Without it, the first request on each
-  kept connection after its database restarts fails with a connection error, where today it succeeds.
+  checked first by exec (the liveness check, under "It would change"); one that fails is closed and the borrower opens
+  a new one in its place.
+- **Given back clean, or closed.** A connection whose run failed is closed when given back and its slot destroyed: a
+  failure can leave it inside a transaction, holding a raise its reset could not clear (`SessionState`), or partway
+  through a result, and the next request must not inherit that. One given back inside a transaction or holding a
+  raise is closed too.
 
-**What a request sees:** the same answers as today, with no connect when a kept connection is lent. The invariant, as
-step 1's: nothing a request leaves on a kept connection is read by a later request; step 2 tests it.
+**What a request sees:** the same answers as today, with no connect when a kept connection is lent, except for what a
+declared setup leaves on its session. The setup runs on every request (`PER_ACQUISITION`), and what it leaves on the
+session (a temporary table, a setting) is there for the next request with the same key, where today each request starts
+on a new connection. Two answers can move, as in step 1, for what a setup makes on its session alone (a temporary
+table): a setup that adds rows to its temporary table adds them again on a kept connection, where today each request
+starts with none; and a setup that makes a temporary table with no `DROP` first fails from the second request on a kept
+connection, where today it succeeds every time. The invariant, as step 1's: nothing a request leaves on a kept
+connection is read by a later request, except what the declared setup leaves; step 2 tests it.
 
 ## Later, each on its own page (not signed off with this one)
 
 - Plans that write on a remote database, and the test runner's lanes: they open through `PlanSessions.shared()`.
-- A connection that carries a credential (none opens today): the key names who it logs in as.
+- A connection that carries a credential (none opens today).
 - A file's database kept open between runs.
 - More than one connection onto a project's in-memory database (#171's connection per read; its witness test is in
   `docs/records/connection-per-read-2026-12-10/`).
@@ -257,12 +267,14 @@ step 1's: nothing a request leaves on a kept connection is read by a later reque
   leaves.
 - A probe: a stream of distinct models' reads against the server's binary, with a short idle time, gives back its
   threads and memory once the databases go idle.
-- Step 2, the server's module, on Postgres (`tools/postgres`), an H2 server and an H2 database the user named: the next
-  request reuses a connection given back; requests at once open as many connections, and none waits; a kept
-  connection the database dropped is replaced when lent and the request answers; a connection whose run failed, or
-  given back in a transaction, is closed; a failed open reaches its own request; a connection idle past its time is
-  closed; a target with other session statements is never lent another's connection; the invariant, a staged table
-  one request made unseen by the next; a file's database still opened per run.
+- Step 2, the server's module, on Postgres (`tools/postgres`), MariaDB, MySQL, an H2 server and an H2 database the user
+  named: the next request reuses a connection given back; requests at once open as many connections, and none waits;
+  reads of many models, and of many editions of one, on one Postgres with one setup keep at most 8 idle connections;
+  a target with other session statements or another setup is never lent another's connection; a kept connection the
+  database dropped is replaced when lent and the request answers; a connection whose run failed, or given back in a
+  transaction, is closed; on MariaDB and MySQL, one holding a raise its reset could not clear is closed; a failed open
+  reaches its own request; a connection idle past its time is closed; the invariant; a file's database still opened per
+  run.
 
 ## Tier and landing
 
@@ -292,7 +304,10 @@ JDBC census the check moves. This PR lands only this page and its records, on th
 7. The two answers a database made again can move (a non-repeatable setup's rows start afresh; a setup that fails when
    run again succeeds once), and whether either is a difference from legend-engine needing a register row.
 8. Whether a kept DuckDB database also gets a smaller `threads` or `memory_limit`.
-9. Step 2: a server database's connections kept and reused across requests on the server (a file's database left
-   as today); exec's liveness check, the driver's `Connection.isValid`, as a fourth case beside A3's three, or no check
-   and a failed first request after a restart; up to 8 kept per database; a connection whose run failed, or given back
-   in a transaction or holding a raise, closed, never kept; §3 rule 4's payload table living with the request's run.
+9. Step 2: a connection onto a database opened per request today, kept and reused across requests on the server (a
+   file's database left as today); keyed by what it reaches, never the model; at most 8 kept a key, set against each
+   database's own connection limit; a connection whose run failed, or given back in a transaction or holding a raise,
+   closed; the two answers a declared setup can move on a kept connection, and whether either needs a register row;
+   and exec's liveness check, the driver's `Connection.isValid`, as an amendment of the charter's A3, AGENTS.md
+   invariant 3, the total wall's §5.5 and G4, or no check and a failed first request on each kept connection after its
+   database restarts.
