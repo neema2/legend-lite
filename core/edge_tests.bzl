@@ -202,6 +202,11 @@ EDGE_TEST_SRCS = [
     "src/test/java/com/legend/server/PureV1SqlTextTest.java",
     "src/test/java/com/legend/server/PureV1HttpTest.java",
     "src/test/java/com/legend/server/SavedQueriesTest.java",
+    # both doors' JSON answers streamed over HTTP (#171's step 1, 2026-12-11): legend-engine's execute is the edge's
+    "src/test/java/com/legend/server/StreamedJsonTest.java",
+    # the serving path's step 5 (2026-12-12): legend-engine's JSON answer in the capped heap, the edge's module mounted;
+    # it runs in //core:arrow_scorecard_heap_test beside lite's (tagged perf, so in no package's suite)
+    "src/test/java/com/legend/server/EngineJsonHeapTest.java",
     "src/test/java/com/legend/server/TestDataRoutesTest.java",
     "src/test/java/com/legend/sql/dialect/BinaryCollateTest.java",
     "src/test/java/com/legend/sql/dialect/BoundaryRequestFieldsFuzzTest.java",

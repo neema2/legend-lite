@@ -240,7 +240,7 @@ def _carried_float(value: Any) -> Decimal:
 
 
 def _lite_cell(cell: Any, column: compiler.Column) -> Any:
-    """ONE CELL OF lite's query/run JSON ANSWER, as the server writes it (LiteV1Planning.Answered, CellText.pureJson,
+    """ONE CELL OF lite's query/run JSON ANSWER, as the server writes it (result.TypedRowsWriter, CellText.pureJson,
     the PRODUCT's dates, register S312): an Integer an exact number; a Float its carried token (a non-finite one its
     name, a string); a Decimal its plain text, a string; a boolean, a text (a Variant's JSON text among them); a
     StrictDate, or a date-time of a column that holds days, its day; any other date-time UTC, nine fraction digits and

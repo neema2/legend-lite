@@ -109,9 +109,20 @@ final class ServerRoutesTest {
     }
 
     @Test
-    @DisplayName("lite's run answers into memory as over the socket: JSON whole, Arrow past the held bytes streamed,"
-            + " an HTTP/1.0 client's answer held whole")
+    @DisplayName("lite's run answers into memory as over the socket: Arrow and JSON past the held bytes streamed (JSON"
+            + " since the serving path's step 5), an HTTP/1.0 client's answer held whole")
     void litesRunWithNoSocket() throws IOException {
+        MemoryExchange.Response json = MemoryExchange.call(router, "POST", "/api/lite/v1/query/run", Map.of(),
+                run("json"));
+        assertEquals(200, json.status(), json.text());
+        assertEquals(MemoryExchange.Framing.STREAMED, json.framing(), "lite's JSON written as the run makes it");
+        assertTrue(json.ended());
+        assertTrue(json.body().length > LegendHttpServer.Streamed.HELD, "past the held bytes: " + json.body().length);
+        MemoryExchange.Response jsonWhole = MemoryExchange.call(router, "POST", "/api/lite/v1/query/run", Map.of(),
+                run("json"), "HTTP/1.0");
+        assertEquals(MemoryExchange.Framing.WHOLE, jsonWhole.framing(), "HTTP/1.0 has no chunked body");
+        assertArrayEquals(json.body(), jsonWhole.body(), "the same answer, framed otherwise");
+
         MemoryExchange.Response arrow = MemoryExchange.call(router, "POST", "/api/lite/v1/query/run", Map.of(),
                 run("arrow"));
         assertEquals(200, arrow.status(), arrow.text());

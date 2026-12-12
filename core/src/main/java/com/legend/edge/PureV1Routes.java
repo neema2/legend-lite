@@ -80,8 +80,9 @@ public final class PureV1Routes {
         return whole.answer(route(path, rawQuery, body, runner, models, whole));
     }
 
-    /** {@link #route(String, String, String, Runner, Models)}, a streamed answer's body (execute in Arrow) written to
-     *  {@code response} as the run makes it (the server's: the Arrow data path's P0, 2026-12-07). */
+    /** {@link #route(String, String, String, Runner, Models)}, a streamed answer's body (execute, in Arrow since the
+     *  Arrow data path's P0, 2026-12-07, and in JSON since #171's step 1, 2026-12-11) written to {@code response} as the
+     *  run makes it. */
     public static Answer route(String path, @com.legend.base.Nullable String rawQuery, String body, Runner runner,
             Models models, LiteV1Api.Response response) {
         boolean sourceInformation = rawQuery == null || !rawQuery.contains("returnSourceInformation=false");
@@ -98,7 +99,7 @@ public final class PureV1Routes {
             case "/api/pure/v1/compilation/lambdaReturnType" -> lambdaReturnType(body, models);
             case "/api/pure/v1/execution/generatePlan" -> generatePlan(body, models);
             case "/api/pure/v1/execution/execute" -> "ARROW_IPC".equals(queryParam(rawQuery, "serializationFormat"))
-                    ? executeArrow(body, runner, models, response) : execute(body, runner, models);
+                    ? executeArrow(body, runner, models, response) : execute(body, runner, models, response);
             case "/api/pure/v1/execution/testDataGeneration/generateSeedData" ->
                     TestDataRoutes.seedData(body, runner, models);
             case "/api/pure/v1/execution/testDataGeneration/generateTestData_WithSeed" ->
@@ -318,9 +319,19 @@ public final class PureV1Routes {
         return execute(body, runner, Models.COMPILED);
     }
 
-    /** {@link #execute(String, Runner)}, a model given as text compiled by {@code models}. */
+    /** {@link #execute(String, Runner)}, a model given as text compiled by {@code models}: the answer held whole, the
+     *  streamed route writing into a buffer ({@link LiteV1Api.Buffered}, #171's step 1). */
     public static Answer execute(String body, Runner runner, Models models) {
-        return answer(500, "COMPILATION", () -> {
+        LiteV1Api.Buffered whole = new LiteV1Api.Buffered();
+        return whole.answer(execute(body, runner, models, whole));
+    }
+
+    /** {@link #execute(String, Runner, Models)}, its answer written to {@code response} as the run makes it (#171's step
+     *  1, the owner's ruling of 2026-12-09 on #165, one streaming mode for every answer: until then written into a
+     *  string and answered once the run ended). The response is opened once the query is typed and a print at its end
+     *  is lifted or refused: a refusal before then is answered whole, as any refusal. */
+    public static Answer execute(String body, Runner runner, Models models, LiteV1Api.Response response) {
+        Answer run = answer(500, "COMPILATION", () -> {
             Json.Obj request = request(body);
             LambdaFunction lambda = ProtocolReader.lambda(
                     boundParameters(request.getObj("function"), request.getArrOr("parameterValues", null)));
@@ -329,7 +340,6 @@ public final class PureV1Routes {
             return ModelInput.of(request.getObj("model")).with(models, model -> {
                 com.legend.TypedQuery query = EngineComparisons.query(model, lambda);
                 String runtime = runtimeOf(request, query);
-                java.io.StringWriter out = new java.io.StringWriter();
                 // A PRINT AT THE END OF THE QUERY (step 8's part B, item 8, 2026-11-30; the user: "it's not just hard
                 // coded for tests right?"): taken off by the door, as at PCT's legend-engine lane (the print rule's
                 // items 1 to 3, and legend-engine's door's own rule, PrintedRelations.lift: a relation's toString with
@@ -338,6 +348,7 @@ public final class PureV1Routes {
                 PrintedRelations.Lifted lifted = PrintedRelations.lift(query);
                 refuseAnUnliftedPrint(query);
                 try {
+                    java.io.Writer out = response.openText("application/json", Map.of());
                     if (lifted != null) {
                         if (lifted.written() != null) {
                             // this door lifts a relation's print alone (lift with no values), never a literal's,
@@ -361,12 +372,14 @@ public final class PureV1Routes {
                         runner.run(query, runtime, new com.legend.result.Output.Rows(
                                 EngineAnswers.engine(out, facts(query))));
                     }
+                    out.flush();
                 } catch (java.io.IOException e) {
                     throw new java.io.UncheckedIOException(e);
                 }
-                return out.toString();
+                return "";
             });
         });
+        return run.status() != 200 ? run : Answer.written();
     }
 
     /** {@code query} refused by name where it ends in a relation's print this door does not lift

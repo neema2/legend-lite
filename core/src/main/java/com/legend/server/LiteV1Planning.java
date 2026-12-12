@@ -131,18 +131,19 @@ public final class LiteV1Planning {
     /**
      * {@code query/run}: {@code {model, query, runtime, format, params?}}, the query planned and run by {@code runner},
      * its parameters' values read by their declared types ({@link #values}) and bound at run. {@code format} is
-     * {@code json} ({@code {shape, columns, rows}}, {@link Answered}) or {@code arrow} (one Arrow IPC stream of typed
-     * columns, {@code result.ArrowWriter}): the caller's ask, never a guess -- required, a request without it refused by
-     * name, kind {@code request} (spec §4; the orchestrator's ruling of 2026-11-17: until then it defaulted to json, G7).
+     * {@code json} ({@code {shape, columns, rows}}, {@code result.TypedRowsWriter}) or {@code arrow} (one Arrow IPC
+     * stream of typed columns, {@code result.ArrowWriter}): the caller's ask, never a guess -- required, a request
+     * without it refused by name, kind {@code request} (spec §4; the orchestrator's ruling of 2026-11-17: until then it
+     * defaulted to json, G7).
      * Either format answers the run's id beside it, the header {@link #EXECUTION_HEADER}: the id each of the run's
      * statements binds, so the caller finds the run in the database's own log (the one-edition program's L7, census C35,
-     * the user's ruling of 2026-12-03, "Yes on run id": the id a fact of every answer). The Arrow answer is written to
-     * {@code response} as the run makes it, its id the response's header ({@link LiteV1Api.Response}: the Arrow data
-     * path's P0, 2026-12-07; until then held whole and answered as bytes); the JSON answer is this method's.
+     * the user's ruling of 2026-12-03, "Yes on run id": the id a fact of every answer). Either answer is written to
+     * {@code response} as the run makes it, its id the response's header ({@link TypedRows}, {@link ShapedArrow},
+     * {@link LiteV1Api.Response}: the Arrow answer since the Arrow data path's P0, 2026-12-07; the JSON answer since
+     * #171's step 1, 2026-12-11, the owner's ruling of 2026-12-09 on #165, one streaming mode for every answer -- until
+     * then each was held whole, the JSON built as a tree of every cell and printed once the run ended).
      */
     public static Answer queryRun(String body, Runner runner, Models models, LiteV1Api.Response response) {
-        boolean[] asArrow = {false};
-        java.util.UUID[] ran = {null};
         Answer answered = LiteV1Api.answer(() -> {
             Json.Obj request = LiteV1Api.read(body, "a query/run request", Set.of("params"),
                     "model", "query", "runtime", "format");
@@ -151,29 +152,26 @@ public final class LiteV1Planning {
             String runtime = LiteV1Api.text(request, "runtime");
             Map<String, Object> values = values(queryJson,
                     request.has("params") ? LiteV1Api.object(request, "params") : new Json.Obj(new java.util.LinkedHashMap<>()));
-            asArrow[0] = spelled(Format.class, LiteV1Api.text(request, "format"), "a query runs in the format json or arrow")
-                    == Format.ARROW;
+            Format format = spelled(Format.class, LiteV1Api.text(request, "format"), "a query runs in the format json or arrow");
             return models.with(LiteV1Api.text(request, "model"), ctx -> {
                 com.legend.TypedQuery typed = com.legend.Compiler.query(ctx, query);
-                Answered rows = new Answered();
-                ShapedArrow shaped = asArrow[0] ? new ShapedArrow(response) : null;
+                TypedRows rows = format == Format.JSON ? new TypedRows(response) : null;
+                ShapedArrow shaped = format == Format.ARROW ? new ShapedArrow(response) : null;
                 try {
                     runner.run(typed, runtime, values, new com.legend.result.Output.Rows(shaped != null ? shaped
-                            : rows));
+                            : java.util.Objects.requireNonNull(rows)));
                 } catch (java.io.IOException e) {
                     throw new java.io.UncheckedIOException(e);
                 }
-                ran[0] = java.util.Objects.requireNonNull(shaped != null ? shaped.execution : rows.execution,
-                        "the run told its answer no execution");
-                return asArrow[0] ? "" : rows.json();
+                java.util.Objects.requireNonNull(shaped != null ? shaped.execution
+                        : java.util.Objects.requireNonNull(rows).execution, "the run told its answer no execution");
+                if (rows != null && !rows.ended) {
+                    throw new IllegalStateException("the run ended without telling its answer's rows");
+                }
+                return "";
             });
         });
-        if (answered.status() != 200) {
-            return answered;
-        }
-        return asArrow[0] ? Answer.written()
-                : new Answer(200, answered.json(), answered.contentType(), null,
-                        Map.of(EXECUTION_HEADER, ran[0].toString()));
+        return answered.status() != 200 ? answered : Answer.written();
     }
 
     /**
@@ -340,64 +338,56 @@ public final class LiteV1Planning {
     }
 
     /**
-     * A RUN'S ANSWER AS LITE'S TYPED ROWS (spec §4): {@code {shape, columns: [{name, type}], rows: [[cell]]}}, each cell
-     * a typed value -- an Integer an exact JSON number, a Decimal its exact text, a Float a double (a non-finite one its
-     * name), a date and a date-time their text (a DateTime ISO UTC with {@code Z}), a boolean, a text, a list or a
-     * structure as its JSON, null -- written by {@code CellText}'s rule, a decimal as its text. A receiver of the run's
-     * ({@code Output.Rows}); it decides nothing.
+     * {@code query/run}'s JSON ANSWER, LITE'S TYPED ROWS (spec section 4): {@code {shape, columns: [{name, type}], rows:
+     * [[cell]]}}, written to the response as the run makes it by {@code result.TypedRowsWriter} (#171's step 1,
+     * 2026-12-11, the owner's ruling of 2026-12-09 on #165, one streaming mode for every answer: until then a receiver
+     * here built a tree of every cell, held whole, and the route answered its text once the run ended). The response is
+     * opened once the run tells the answer, its id the response's header, as {@link ShapedArrow}'s. A receiver of the
+     * run's; it decides nothing.
      */
-    static final class Answered implements com.legend.result.ResultSink {
-        /** The answer as the run tells it, its frame: its shape, its columns and, once the run ends, its rows. */
-        private final Map<String, Object> answer = new java.util.LinkedHashMap<>();
-        private final List<com.legend.executionplan.ExecutionPlan.Column> columns = new java.util.ArrayList<>();
-        private final List<List<Json.Node>> rows = new java.util.ArrayList<>();
+    static final class TypedRows implements com.legend.result.ResultSink {
+        private final LiteV1Api.Response response;
+        /** The writer, once the run tells the answer and the response is opened. */
+        private com.legend.result.@com.legend.base.Nullable TypedRowsWriter writer;
         /** The run the answer is of, once it is told. */
         private java.util.@com.legend.base.Nullable UUID execution;
+        /** Whether the run told the answer's end: a run that returns without it is refused by name, as the answer built
+         *  whole refused it until #171's step 1 (its words, "the run ended without telling its answer's rows"). */
+        private boolean ended;
 
-        @Override
-        public void answers(com.legend.result.Answer told) {
-            execution = told.execution();
-            answer.put("shape", told.shape().name());
+        TypedRows(LiteV1Api.Response response) {
+            this.response = response;
         }
 
         @Override
-        public void columns(List<com.legend.executionplan.ExecutionPlan.Column> answered) {
-            columns.addAll(answered);
-            answer.put("columns", answered.stream().map(c -> {
-                Map<String, Object> column = new java.util.LinkedHashMap<>();
-                column.put("name", c.name());
-                column.put("type", c.type());
-                return column;
-            }).toList());
-        }
-
-        @Override
-        public void batch(com.legend.result.Batch batch) {
-            for (int r = 0; r < batch.size(); r++) {
-                List<Json.Node> row = new java.util.ArrayList<>(columns.size());
-                for (int i = 0; i < columns.size(); i++) {
-                    Object cell = batch.get(r, i);
-                    com.legend.executionplan.ExecutionPlan.Column c = columns.get(i);
-                    row.add(cell instanceof java.math.BigDecimal d && !c.type().equals("Float")
-                            ? Json.str(d.toPlainString()) : com.legend.result.CellText.pureJson(cell, c));
-                }
-                rows.add(row);
+        public void answers(com.legend.result.Answer answer) {
+            execution = answer.execution();
+            try {
+                writer = new com.legend.result.TypedRowsWriter(response.openText("application/json",
+                        Map.of(EXECUTION_HEADER, answer.execution().toString())), answer.shape());
+            } catch (java.io.IOException e) {
+                throw new java.io.UncheckedIOException(e);
             }
         }
 
-        @Override
-        public void end() {
-            answer.put("rows", rows);
+        private com.legend.result.TypedRowsWriter writer() {
+            return java.util.Objects.requireNonNull(writer, "the run told its columns before its answer");
         }
 
-        /** The answer's JSON, once the run has ended; a run that told it less is refused by name. */
-        String json() {
-            for (String told : List.of("shape", "columns", "rows")) {
-                if (!answer.containsKey(told)) {
-                    throw new IllegalStateException("the run ended without telling its answer's " + told);
-                }
-            }
-            return Json.toCompact(answer);
+        @Override
+        public void columns(List<com.legend.executionplan.ExecutionPlan.Column> columns) throws java.io.IOException {
+            writer().columns(columns);
+        }
+
+        @Override
+        public void batch(com.legend.result.Batch batch) throws java.io.IOException {
+            writer().batch(batch);
+        }
+
+        @Override
+        public void end() throws java.io.IOException {
+            writer().end();
+            ended = true;
         }
     }
 }
