@@ -228,9 +228,9 @@ flushes a first batch, computes 8 s, then writes the rest.
 - **The tests** hold the platform's DuckDB as a `java.sql.Connection`: `TestBackends.platform()` and `platformFile` at
   332 call sites (core's tests 232, compatibility's 52, the test runner's 42, `spec` 4, `pct` 2), and
   `TestSessions.over(Connection)` at 112 (core 82, compatibility 20, the test runner 7, `pct` 3); 25 test files name
-  `jdbc:duckdb` themselves (`git grep -l "jdbc:duckdb" 9db5e751 -- '*/src/test/*'`); the driver's own classes (`org.duckdb`) are used by the product's `DuckDbCells` (the side
-  module `core/src/main/duckdb`) and by three test classes (`DuckDbBackend`, `CypherValues`, `SqlParity`). A session on
-  the C binding has no `Connection` to hand them.
+  `jdbc:duckdb` themselves (`git grep -l "jdbc:duckdb" 9db5e751 -- '*/src/test/*'`); the driver's own classes
+  (`org.duckdb`) are used by the product's `DuckDbCells` (the side module `core/src/main/duckdb`) and by three test
+  classes (`DuckDbBackend`, `CypherValues`, `SqlParity`). A session on the C binding has no `Connection` to hand them.
 - **Two copies.** The JDBC driver loads its native library from a copy it unpacks to a temporary file
   (`DuckDBNative`: `createTempFile`, then a load by path); the C binding loads the path it is given. Two paths are two
   copies of DuckDB in one process: an in-memory database exists in one of them only, and one file opened by both is
@@ -247,8 +247,9 @@ flushes a first batch, computes 8 s, then writes the rest.
   `system.main.authenticated_user()`, and finds them by name:
   `MethodHandles.lookup().findStatic(AuthenticatedUser.class, u.method(), ...)` (:60 to :63) over the strings
   `"onBind"`, `"onExecute"`, `"onCopy"`, three `private static` methods of its own (its comment: "bound once through
-  `MethodHandles.Lookup`: no reflection"). `Database.java` registers it for every database (:30) and binds a
-  principal a connection (:73); `Conn.java` unbinds (:259). It is the only such site in `warehouse/src/main/java`
+  `MethodHandles.Lookup`: no reflection"). `Database.java` registers it for every database (:30), binds a
+  principal a connection (:73), names it in each connection's `current_user()` and `session_user()` macros (:75 to
+  :76) and forgets it at close (:175); `Conn.java` unbinds (:259). It is the only such site in `warehouse/src/main/java`
   (`grep` for `findStatic`, `MethodHandles.lookup`, `Class.forName`, `setAccessible`, `getDeclared`). Core gives
   DuckDB no Java callback today (nothing in `core/src/main` registers one), so its sessions need none (to confirm in
   the plan's 8a).
@@ -258,3 +259,56 @@ flushes a first batch, computes 8 s, then writes the rest.
 - **Exec sets no fetch size and no timeout, and cancels nothing:** no `setFetchSize`, `setQueryTimeout` or
   `Statement.cancel()` in `core/src/main/java`.
 
+## 11. Step 2's limits on Jetty (`probes/LimitsSpike.java`, 2026-12-12)
+
+The four spikes the plan's step 2 names, run before the design's sign-off so its limits table rests on runs. Jetty
+12.1.16's four core jars and `slf4j-api` 2.0.20, JDK 25, this container (4 cores), one JVM a run.
+
+**(a) A limit on the data routes alone (`QoSHandler`).** A pool of 8 threads (1 acceptor, 1 selector), the handler
+wrapped in a `QoSHandler` with `includePath("/data/*")` and `setMaxRequestCount(2)`, no bound on the wait. Twenty data
+requests of 1 s each sent at once, `/health` asked every 100 ms meanwhile:
+
+- all twenty answered, the first at 1,085 ms and the last at 10,093 ms; never more than 2 ran at once; 18 waited;
+  none was refused or expired;
+- the pool's busy threads were at most 5 of 8 with 18 requests waiting: a waiting request holds no thread;
+- `/health` answered in 80 ms at worst with every data slot taken.
+
+**(b) A reader that is slow but never stops.** A minimum response rate of 256 KiB/s, set two ways:
+`HttpConfiguration.setMinResponseDataRate`, which 12.1.16 marks deprecated for removal, and its replacement,
+`MinimumDataRateHandler(0, 256 KiB/s)`. Three clients: a trickle (4 KiB every 100 ms, about 40 KiB/s, of a 16 MiB
+body), a steady reader (640 KiB/s, 8 MiB), and a fast reader of a handler that pauses 1 s after each 64 KiB (a query
+computing between batches, 1 MiB).
+
+| | The trickle, 40 KiB/s | The steady reader, 640 KiB/s | A fast reader, the handler pausing 1 s a batch |
+|---|---|---|---|
+| The setting (deprecated) | not cut: all 16 MiB written by 324,668 ms, read by 425,320 ms | whole, 17,623 ms | whole, 16,087 ms |
+| `MinimumDataRateHandler` | cut at 36,126 ms after 4,096 KiB, "write rate is too low"; the client got 4,160 KiB and no terminal chunk | whole, 17,627 ms | **cut at 1,072 ms after 64 KiB, "write rate is too low"** |
+
+- The setting cut nothing here. The handler measures bytes over the time since the request began, so it cannot tell
+  a slow reader from a query that is slow to produce: it cut an honest answer after its first batch. Neither is
+  usable for a server whose answers are computed as they are written.
+- So a reader that is slow but never stops is not bounded by a Jetty setting. What bounds it is the run's deadline
+  (the plan's step 3), which runs to the answer's last byte.
+
+**(c) The threads Jetty takes for itself.** A default `ServerConnector` on a `QueuedThreadPool` of P0's handler count,
+`max(8, 2 x cores)`, at four core counts (`-XX:ActiveProcessorCount`):
+
+| Cores | The pool | Acceptors | Selectors | Leased from the pool | The pool's reserved threads, at most |
+|---|---|---|---|---|---|
+| 2 | 8 | 1 | 1 | 2 | 1 |
+| 4 | 8 | 1 | 1 | 2 | 1 |
+| 16 | 32 | 1 | 2 | 3 | 4 |
+| 64 | 128 | 1 | 8 | 9 | 16 |
+
+- Jetty leases its acceptor and selectors from the same pool as the handlers: 2 to 9 threads here, the selectors
+  growing with the pool's size. A pool of 3 is refused at start ("Insufficient configured threads: required=3 <
+  max=3"); 4 starts.
+- So the pool is P0's handler count plus what Jetty leases, or P0's handlers lose that many threads.
+
+**(d) A logging provider of our own, with no service file.** With no provider slf4j prints three warnings ("No SLF4J
+providers were found", ...) and Jetty logs nothing. With `System.setProperty("slf4j.provider", <our class>)` as the
+first statement of `main`, Jetty's five start and stop lines reached our logger and the three warnings went; slf4j
+printed one line of its own on stderr (`SLF4J(I): Attempting to load provider ... specified via "slf4j.provider"
+system property`). The provider is about 60 lines over `slf4j-api`'s own helper classes. slf4j loads the class the
+property names by its name (`loadExplicitlySpecified`); the other route, a `META-INF/services` file read by the JDK's
+`ServiceLoader`, was not run.

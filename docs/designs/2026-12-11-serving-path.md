@@ -69,12 +69,13 @@ hand, missing or unbounded. Every number below was run; the runs and their progr
   thread, and the run entry taking its control, beside the ruling that a run takes data from its caller (step 3); a
   transaction around a PostgreSQL read, which its driver's cursor needs (step 4); closing an idle kept database, the
   two answers that can move, the wait and the "busy" status, and PR #217's asks (step 6); the end-of-answer status on
-  lite's API (step 7); and for step 8, the go or no-go, how the server ships DuckDB's native library, a TIMESTAMP's
-  unit, and where the C binding lives. The binding calls C through `java.lang.foreign`, whose handles are
-  `java.lang.invoke`'s, a package `REFLECTION_BANNED` bans whole; and one class of it, the warehouse's callbacks,
-  finds three of its own private methods by name (`MethodHandles.lookup().findStatic`). Core hands DuckDB no callback
-  today, so that class stays in the warehouse and what core uses looks nothing up by name; whether the lookup is
-  reflection in the user's sense is theirs to say.
+  lite's API (step 7); and for step 8, the go or no-go, how the server ships DuckDB's native library, a timestamp's
+  unit with the reading of a bulk widening under tenet 2, and where the C binding lives. The binding calls C through
+  `java.lang.foreign`, whose handles are `java.lang.invoke`'s, a package `REFLECTION_BANNED` bans whole; and one
+  class of it, the warehouse's callbacks, finds three of its own private methods by name
+  (`MethodHandles.lookup().findStatic`). Core hands DuckDB no callback today, so that class stays in the warehouse
+  and what core uses looks no Java member up by name; whether the lookup is reflection in the user's sense is theirs
+  to say.
 
 ## The approach
 Six measures, in the plan's section 1: speed, memory (the process's, not the heap's alone), isolation, control, ending,
@@ -111,20 +112,21 @@ sight. Nine steps, the small and certain first, the largest last behind a go or 
    (as `//arrow_ipc` moved out on 2026-10-29) and DuckDB's connector gives its own sessions on it, the seam MongoDB's
    uses (`DatabaseConnector.ownSessions`): no JDBC for DuckDB, no second route, no new reader, and no reflection (the
    warehouse's callbacks, its one lookup by name, do not move). A batch is backed by the chunk's Arrow buffers,
-   `ArrowWriter` frames them as they are, and a column narrower than the answer's type is widened in bulk: how a value
-   is written, never what it is (tenet 2 of the six). A TIMESTAMP is the open case: DuckDB gives microseconds and the
-   answer is `timestamp[ns, UTC]`, so the writer converts in bulk, as it does a cell at a time today, or the answer's
-   unit changes; that is the old plan's decision 5, never ruled, and the user's (the old plan read every such
-   conversion against tenet 2). The tests hold the platform's DuckDB as a JDBC connection at several hundred call
-   sites, so this step starts with its own homework and a spike branch, and the user rules go or no-go on what they
-   show.
+   `ArrowWriter` frames them as they are, and a column narrower than the answer's type is widened in bulk, which this
+   page reads as how a value is written, never what it is (tenet 2 of the six). A timestamp is the open case: a
+   `TIMESTAMP` column comes in microseconds (a `TIMESTAMP_NS` column in nanoseconds) and the answer is
+   `timestamp[ns, UTC]`, so the writer converts in bulk, as it does a cell at a time today, or the answer's unit
+   follows the column; that is the old plan's decision 5, never ruled. The old plan read every such conversion, a
+   widening included, against tenet 2: the user rules the unit and that reading together, before 8d. The tests hold
+   the platform's DuckDB as a JDBC connection at several hundred call sites, so this step starts with its own
+   homework and a spike branch, and the user rules go or no-go on what they show.
 
 ## What it will not do
 No Arrow library, no ADBC binding, no pool library, no reflection, no type-by-type fallback to JDBC. No second
 connection to a kept in-memory database, and no spooling of an answer. No HTTP/2, no servlet API, no repackaged Jetty,
 no JDK server kept for tests. No TLS, authentication or compression yet (Jetty's jars hold TLS; each is its own
 decision). No change to the plan, its SQL, or any answer's schema or values, but where the user rules one: step 6's
-two setup answers and step 8's TIMESTAMP unit are asked, never assumed. The warehouse's and the SDLC server's HTTP
+two setup answers and step 8's timestamp unit are asked, never assumed. The warehouse's and the SDLC server's HTTP
 servers stay as they are. No cloud database's Arrow yet: the product opens no connection that carries a
 credential today, so each comes later, by its own measurement.
 
