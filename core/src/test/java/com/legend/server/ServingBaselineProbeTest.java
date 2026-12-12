@@ -377,6 +377,7 @@ final class ServingBaselineProbeTest {
                 + Runtime.version().feature() + ", the server's pool " + Math.max(8, 2 * cpus) + " threads");
         System.out.println("  the machine: " + cpuinfo("model name") + "; logical processors a socket "
                 + cpuinfo("siblings") + ", cores a socket " + cpuinfo("cpu cores"));
+        System.out.println("  (the second run on GitHub's runner: this line makes the test's inputs new)");
 
         // the warm-up, kept nowhere
         for (int i = 0; i < 5; i++) {
