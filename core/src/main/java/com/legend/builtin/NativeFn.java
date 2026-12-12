@@ -781,7 +781,12 @@ public final class NativeFn {
         EXTRACT_ENUM_VALUE("meta::pure::functions::lang::extractEnumValue",
                 Pure.EXTRACT_ENUM_VALUE, Pure.EXTRACT_ENUM_VALUE__OPTIONAL),
         UNION("meta::pure::functions::collection::union",
-                Pure.UNION__T_MANY__T_MANY);
+                Pure.UNION__T_MANY__T_MANY),
+        /** The normalizer's marker on an extending set that names its own ~mainTable, which the type-checker refuses
+         *  in lite's and legend-pure's editions and erases in legend-engine's (compiler.spec.edition
+         *  .ExtendedMainTables; #198, 2026-12-10, the user's words, "Let's do the table fix"). */
+        OWN_MAIN_TABLE_OF_EXTENDING_SET("meta::legend::lite::ownMainTableOfExtendingSet",
+                Pure.OWN_MAIN_TABLE_OF_EXTENDING_SET__T_MANY__STRING_1);
 
         private final String fqn;
         private final List<NativeFunctionDefinition> overloads;

@@ -37,6 +37,9 @@ EDGE_TEST_SRCS = [
     # admitted by the code's edition -- refused in lite's, admitted in legend-pure's and legend-engine's, whose rows
     # come with the edge
     "src/test/java/com/legend/edge/PlanHandleEditionTest.java",
+    # #198 (2026-12-10, the user's words, "Let's do the table fix"): an extending set that names its own ~mainTable,
+    # admitted by the code's edition -- refused in lite's and legend-pure's, legend-engine's reads its own table
+    "src/test/java/com/legend/edge/ExtendedMainTableEditionTest.java",
     # P4 (the one-edition program's proof, 2026-12-02): code of two editions typed together
     "src/test/java/com/legend/edge/EditionMixingTest.java",
     # legend-engine's toOne() of nothing inside a store query is NULL, in the query and in model code (B1a, 2026-12-06)

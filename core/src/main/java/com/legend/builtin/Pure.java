@@ -518,6 +518,12 @@ public final class Pure {
          *  every window inside stamped as a boundary ({@code TypedExtendWindow.extentBoundary}, the class extent's
          *  rule): the lowerer closes each window's select, so the enclosing filter lands outside. Erased at typing. */
         public static final String INLINE_VIEW = PKG + "inlineView";
+        /** AN EXTENDING SET THAT NAMES ITS OWN MAIN TABLE (#198, 2026-12-10; the user's words, "Let's do the table
+         *  fix"): {@code ownMainTableOfExtendingSet(set, setId)}, the set's instances as it wrote them, which the
+         *  normalizer emits reading no edition. The type-checker gives it its edition's meaning
+         *  ({@code compiler.spec.edition.ExtendedMainTables}): refused in lite's and legend-pure's editions, in
+         *  legend-pure's words; its relation in legend-engine's. Erased at typing. */
+        public static final String OWN_MAIN_TABLE_OF_EXTENDING_SET = PKG + "ownMainTableOfExtendingSet";
         /** A recursion over a relation (2026-10-17, the Cypher island's unbounded variable-length patterns,
          *  docs/CYPHER_STUDY_2026_10_15.md §12.67): {@code recurse(base, r | step(r))} is the rows of {@code base}
          *  and, repeatedly, the rows the step yields from the rows of the previous round, until a round yields none:
@@ -1009,7 +1015,9 @@ public final class Pure {
                     Lite.INSTANT_IN,
                     Lite.LOCAL_IN,
                     Lite.ELEMENT_ID, Lite.IS_KIND, Lite.MIN_BY, Lite.MAX_BY, Lite.DATE_TIME_OF_TEXT, Lite.TIME_OF_TEXT,
-                    Lite.QUOTIENT, Lite.SQL_SUBSTRING, Lite.SQL_POSITION, Lite.SQL_TRIM)
+                    Lite.QUOTIENT, Lite.SQL_SUBSTRING, Lite.SQL_POSITION, Lite.SQL_TRIM,
+                    // (added 2026-12-10, #198: the user's words, "Let's do the table fix")
+                    Lite.OWN_MAIN_TABLE_OF_EXTENDING_SET)
                     .map(Pure::liteLocalName)
                     .collect(java.util.stream.Collectors.collectingAndThen(java.util.stream.Collectors.toCollection(java.util.LinkedHashSet::new), java.util.Collections::unmodifiableSet));
 
@@ -1542,6 +1550,9 @@ public final class Pure {
     }
     /** A SQL island's inline view (see {@link Lite#INLINE_VIEW}): types as its relation, its windows a boundary. */
     public static final NativeFunctionDefinition INLINE_VIEW__RELATION_1 = signature("native function meta::legend::lite::inlineView<T>(rel:meta::pure::metamodel::relation::Relation<T>[1]):meta::pure::metamodel::relation::Relation<T>[1];");
+    /** An extending set's own main table ({@link Lite#OWN_MAIN_TABLE_OF_EXTENDING_SET}; #198, 2026-12-10, "Let's do the
+     *  table fix"): its relation in legend-engine's edition, refused in lite's and legend-pure's. */
+    public static final NativeFunctionDefinition OWN_MAIN_TABLE_OF_EXTENDING_SET__T_MANY__STRING_1 = signature("native function meta::legend::lite::ownMainTableOfExtendingSet<T>(set:T[*], setId:meta::pure::metamodel::type::String[1]):T[*];");
     /** A recursion over a relation ({@link Lite#RECURSE}): the base's rows and, repeatedly, the step's over the previous
      *  round's, until a round yields none (the Cypher island's unbounded variable-length patterns, 2026-10-17). */
     public static final NativeFunctionDefinition RECURSE__RELATION_1__FUNCTION_1 = signature("native function meta::legend::lite::recurse<T>(base:meta::pure::metamodel::relation::Relation<T>[1], step:meta::pure::metamodel::function::Function<{meta::pure::metamodel::relation::Relation<T>[1]->meta::pure::metamodel::relation::Relation<T>[1]}>[1]):meta::pure::metamodel::relation::Relation<T>[1];");
@@ -3253,6 +3264,7 @@ public final class Pure {
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_NAVIGATE = com.legend.model.FunctionId.ofAll(NAVIGATE__RELATION_1__FUNC_COL_SPEC_1__FUNCTION_1, NAVIGATE__C_MANY__FUNC_COL_SPEC_1__FUNCTION_1, NAVIGATE__T_MANY__FUNCTION_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_NOT_EQUAL_ANSI = com.legend.model.FunctionId.ofAll(NOT_EQUAL_ANSI__ANY_1__ANY_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_OTHERWISE = com.legend.model.FunctionId.ofAll(OTHERWISE__T_1__T_0_1);
+    public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_OWN_MAIN_TABLE_OF_EXTENDING_SET = com.legend.model.FunctionId.ofAll(OWN_MAIN_TABLE_OF_EXTENDING_SET__T_MANY__STRING_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_PARSE_DATE_FORMAT = com.legend.model.FunctionId.ofAll(PARSE_DATE_FORMAT__STRING_0_1__STRING_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_PARSE_FLOAT_AS_THE_DATABASE = com.legend.model.FunctionId.ofAll(PARSE_FLOAT_AS_THE_DATABASE__STRING_1);
     public static final List<com.legend.model.FunctionId> AT_LEGEND_LITE_PARSE_INTEGER_AS_THE_DATABASE = com.legend.model.FunctionId.ofAll(PARSE_INTEGER_AS_THE_DATABASE__STRING_1);

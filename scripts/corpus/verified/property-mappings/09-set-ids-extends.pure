@@ -57,10 +57,10 @@ Mapping test::M
     lastName: [test::db]PERSON_B.LASTNAME
   }
 
-  // 'extends [parentId]' inherits the parent set's property mappings
+  // 'extends [parentId]' inherits the parent set's property mappings and its ~mainTable; naming one of its own is
+  // refused by legend-pure ("Cannot specify main table explicitly for extended mapping", 2026-12-10, #198)
   test::Person[person_b_ext] extends [person_b]: Relational
   {
-    ~mainTable [test::db]PERSON_B
     firstName: [test::db]PERSON_B.FIRSTNAME
   }
 

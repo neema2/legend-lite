@@ -2171,6 +2171,18 @@ class NameResolverTest {
         assertKept(emb, r, "propertyMappings");
     }
 
+    /** An embedded block's ~primaryKey resolves its stores as its sub-mappings do (the embedded key under a view,
+     *  2026-12-10: the key's column check reads its database, so an import-spelled [DB] must name the store). */
+    @Test
+    void anEmbeddedMappingsPrimaryKeyResolvesItsStore() {
+        var emb = new PropertyMapping.Embedded("addr",
+                List.of(new PropertyMapping.Column("street", "DB", "T", "street_col")),
+                List.of(new RelationalOperation.ColumnRef("DB", "T", "id")));
+        var r = (PropertyMapping.Embedded) firstPm(
+                (LegacyMappingDefinition) resolveOne(mapping(emb, "model::Person"), WILDCARD_STORE, FQNS));
+        assertEquals(List.of(new RelationalOperation.ColumnRef("store::DB", "T", "id")), r.primaryKey());
+    }
+
     // =================================================================
     // A class's own type variables (the NameResolver drops, item 7)
     // =================================================================

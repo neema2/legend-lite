@@ -1,0 +1,88 @@
+###Pure
+Class v::Firm { name: String[1]; }
+Class v::P { id: Integer[1]; firm: v::Firm[1]; }
+Class v::Q extends v::P { }
+
+###Relational
+Database v::db1 ( Table T (ID INTEGER PRIMARY KEY, FNAME VARCHAR(20), FID INTEGER) )
+Database v::db2 ( Table T (ID INTEGER PRIMARY KEY, FNAME VARCHAR(20), FID INTEGER)
+                  View V ( ID: T.ID PRIMARY KEY, FNAME: T.FNAME ) )
+
+###Mapping
+Mapping v::m1
+(
+   *v::P[parent]: Relational
+   {
+      ~mainTable [v::db1]T
+      id: [v::db1]T.ID,
+      firm
+      (
+         ~primaryKey ( [v::db1]T.FID )
+         name: [v::db1]T.FNAME
+      )
+   }
+)
+Mapping v::m2
+(
+   include v::m1[v::db1->v::db2]
+   *v::Q[child] extends [parent]: Relational
+   {
+      ~mainTable [v::db2]V
+      id: [v::db2]V.ID
+   }
+)
+
+###Connection
+RelationalDatabaseConnection v::c2 { store: v::db2; type: H2; specification: LocalH2 { }; auth: DefaultH2; }
+
+###Runtime
+Runtime v::r2 { mappings: [ v::m2 ]; connections: [ v::db2: [ env: v::c2 ] ]; }
+
+###Data
+Data v::SubstSeed
+{
+  Relational
+  #{
+    default.T:
+      'ID,FNAME,FID\n' +
+      '1,Acme,10\n';
+  }#
+}
+
+###Service
+Service v::Subst
+{
+   pattern: '/v/Subst';
+   documentation: 'heavy failures B, NameResolver drops 2: an embedded key a view does not carry, through extends.';
+   execution: Single
+   {
+      query: |v::Q.all()->project(~[id: p|$p.id, name: p|$p.firm.name]);
+      mapping: v::m2;
+      runtime: v::r2;
+   }
+   testSuites:
+   [
+      Subst_suite:
+      {
+         data: [ connections: [ env: Reference #{ v::SubstSeed }# ] ]
+         tests:
+         [
+            answers:
+            {
+               serializationFormat: PURE_TDSOBJECT;
+               asserts:
+               [
+                  a: EqualToJson
+                     #{
+                        expected: ExternalFormat
+                          #{
+                            contentType: 'application/json';
+                            data: '[ { "id" : 1, "name" : "Acme" } ]';
+                          }#;
+                     }#
+               ]
+            }
+         ]
+      }
+   ]
+}

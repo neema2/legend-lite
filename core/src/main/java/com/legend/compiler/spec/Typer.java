@@ -412,6 +412,12 @@ final class Typer {
         // legend-engine's plan handle: refused by name in lite's edition, admitted in the others, where the planner plans
         // the plan an execute runs (build 3 of the one-edition program, 2026-12-04, commit Y, RULED by the user 2026-12-04, "F fine" (piece 1's batch 1, A6: commit Y stays))
         com.legend.compiler.spec.edition.PlanHandles.admit(in, c);
+        // an extending set that names its own main table: refused by name in lite's and legend-pure's editions, its
+        // relation in legend-engine's (#198, 2026-12-10, the user's words, "Let's do the table fix")
+        TypedSpec ownTable = com.legend.compiler.spec.edition.ExtendedMainTables.admit(in, c);
+        if (ownTable != null) {
+            return ownTable;
+        }
         // a function whose meaning differs by edition is its edition's own function, chosen here as a comparison is
         // (P3 of the one-edition program's proof, 2026-12-01)
         com.legend.model.FunctionId door = com.legend.builtin.Comparisons.readByADoor(c.callee().id())

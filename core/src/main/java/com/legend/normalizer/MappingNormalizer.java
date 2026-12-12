@@ -1334,12 +1334,23 @@ public final class MappingNormalizer {
         }
         var vMain = java.util.Objects.requireNonNull(rcm.mainTable(),
                 "table-backed set without ~mainTable");
+        // an embedded block's ~primaryKey: each column it names exists on the relation it names, as legend-pure
+        // checks it (and legend-engine: HelperRelationalBuilder.getColumn) -- the key's one check, since no query
+        // reads it and the view's frame keeps it as declared (ViewRelation.pmThroughFrame)
+        requireEmbeddedKeyColumns(rcm.propertyMappings(), model, md);
         DatabaseDefinition.ViewDefinition view = model.findView(
                 vMain.database(), vMain.table()).orElseGet(MissProbe::miss);
-        if (view != null) {
-            return synthViewBackedMapping(md, rcm, view, model, ledger);
-        }
-        return synthTableBackedMapping(md, rcm, model, ledger, null);
+        ValueSpecification body = view != null ? synthViewBackedMapping(md, rcm, view, model, ledger)
+                : synthTableBackedMapping(md, rcm, model, ledger, null);
+        // a set that extends another and names its own ~mainTable: its body under the edition's marker, written
+        // reading no edition (#198, 2026-12-10, the user's words, "Let's do the table fix"); the type-checker refuses
+        // it in lite's and legend-pure's editions, in legend-pure's words, and reads the set's own table in
+        // legend-engine's (compiler.spec.edition.ExtendedMainTables)
+        // (the set named is the one that names the table: this set, or the one of its chain it inherits the table from)
+        String naming = md.extendingSetNamingItsOwnMainTable(rcm);
+        return naming != null
+                ? Calls.exact(Pure.Lite.OWN_MAIN_TABLE_OF_EXTENDING_SET, List.of(body, new CString(naming)))
+                : body;
     }
 
     /**
@@ -1609,6 +1620,73 @@ public final class MappingNormalizer {
         return Calls.platform("map", List.of(source,
                 new LambdaFunction(List.of(rowBind),
                         List.of(buildNewInstanceToOne(rcm.className(), fields, model)))));
+    }
+
+    /** Every column and join an embedded block's {@code ~primaryKey} names, nested blocks included, exists in the
+     *  database written beside it: legend-pure's check of an embedded key, refused in its words
+     *  (RelationalInstanceSetImplementationProcessor.processUserDefinedPrimaryKey -> DatabaseProcessor
+     *  .processTableAliasColumn). An embedded key inherits no database (legend-pure parses it with none,
+     *  RelationalGraphBuilder.java:364, and reads it with no default, DatabaseProcessor.java:471-474), so a key written
+     *  without {@code [db]} is refused, "The system can't figure out which database to use." (DatabaseProcessor.java:495),
+     *  as a join its database lacks is, "The join 'J' has not been found in the database 'D'"
+     *  (RelationalOperationElementProcessor.java:263); a database the model lacks is the store legend-engine names
+     *  (PureModel.java:1241). The user's rulings of 2026-12-10 on #198: "yes" to both. */
+    private static void requireEmbeddedKeyColumns(List<PropertyMapping> pms, ModelBuilder model, ResolvedMapping md) {
+        for (PropertyMapping pm : pms) {
+            if (pm instanceof PropertyMapping.Embedded em) {
+                for (RelationalOperation k : em.primaryKey()) {
+                    requireColumns(k, null, model, "mapping '" + md.qualifiedName() + "' embedded property '"
+                            + em.propertyName() + "' ~primaryKey");
+                }
+                requireEmbeddedKeyColumns(em.propertyMappings(), model, md);
+            }
+        }
+    }
+
+    /** {@code op}'s columns and joins checked; {@code db} the database written outside it: none at the key's top, and
+     *  under a join navigation the join's own (its terminal is written relative to the join's database,
+     *  RelOpFromProtocol). */
+    private static void requireColumns(RelationalOperation op, @com.legend.base.Nullable String db, ModelBuilder model,
+            String site) {
+        if (op instanceof RelationalOperation.ColumnRef cr) {
+            DatabaseDefinition def = keyDatabase(cr.databaseName() != null ? cr.databaseName() : db, model);
+            com.legend.compiler.element.StoreColumns.require(def, model, cr, site);
+            return;
+        }
+        if (!(op instanceof RelationalOperation.JoinNavigation jn)) {
+            for (RelationalOperation child : op.children()) {
+                requireColumns(child, db, model, site);
+            }
+            return;
+        }
+        // the terminal first, then the chain, in legend-pure's order (RelationalOperationElementProcessor
+        // .processColumnExpr, :65-84): a key broken in both is refused for its column
+        String under = jn.databaseName() != null ? jn.databaseName() : db;
+        for (RelationalOperation child : op.children()) {
+            requireColumns(child, under, model, site);
+        }
+        for (com.legend.model.JoinChainElement hop : jn.chain()) {
+            String hopDb = hop.databaseName() != null ? hop.databaseName() : under;
+            DatabaseDefinition hopDef = keyDatabase(hopDb, model);
+            if (model.findJoin(hopDef.qualifiedName(), hop.joinName()).isEmpty()) {
+                String name = hopDef.qualifiedName();
+                int cut = name.lastIndexOf("::");
+                throw new com.legend.error.ModelException(com.legend.error.LegendCompileException.Phase.MODEL,
+                        com.legend.error.CompileKind.MISSING_STORE_JOIN,
+                        List.of(hop.joinName(), cut < 0 ? name : name.substring(cut + 2)));
+            }
+        }
+    }
+
+    /** The database an embedded key names: refused where none is written, or where the model has none so named. */
+    private static DatabaseDefinition keyDatabase(@com.legend.base.Nullable String dbFqn, ModelBuilder model) {
+        if (dbFqn == null) {
+            throw new com.legend.error.ModelException(com.legend.error.LegendCompileException.Phase.MODEL,
+                    com.legend.error.CompileKind.NO_DATABASE_FOR_ALIAS, List.of());
+        }
+        return model.findDatabase(dbFqn).orElseThrow(() -> new com.legend.error.ModelException(
+                com.legend.error.LegendCompileException.Phase.MODEL, com.legend.error.CompileKind.MISSING_STORE,
+                List.of(dbFqn)));
     }
 
     // ====================================================================

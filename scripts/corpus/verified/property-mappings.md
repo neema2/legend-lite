@@ -413,10 +413,10 @@ test::Person[person_b]: Relational
   lastName: [test::db]PERSON_B.LASTNAME
 }
 
-// inherit another set's property mappings
+// inherit another set's property mappings (and its ~mainTable: legend-pure refuses an extending set that names its
+// own, "Cannot specify main table explicitly for extended mapping", 2026-12-10, #198)
 test::Person[person_b_ext] extends [person_b]: Relational
 {
-  ~mainTable [test::db]PERSON_B
   firstName: [test::db]PERSON_B.FIRSTNAME
 }
 
