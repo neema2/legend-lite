@@ -9,15 +9,19 @@ programs that made them are `HOMEWORK.md` and `probes/` beside this file.
 **Status, 2026-12-12.** The design is **signed off** (the user, 2026-12-12: section 3's checkpoint entry). Step A,
 PR #252, is merged (`c4513ae8df`); step B, this folder's own PR, #255, is merged (`c102f31eda`). **The baseline is
 measured** (the user asked for it before any step started: section 3; `HOMEWORK.md` 13), and **its targets are
-the user's** (2026-12-12: "Agree with table", section 3's last entry; section 6's last table; D24, and D19 with it).
+the user's** (2026-12-12: "Agree with table", section 3's entry "the baseline's table"; section 6's last table; D24,
+and D19 with it).
 The baseline's PR, #261, is merged (`100ee17cca`), and so is #267, which takes the gate off the concurrency row
-(`5bfcc71919`; D19); step 0 is in its PR, #266; its one question is ruled (D25: the user, 2026-12-12, "1 - option
-a", section 3's last entries). **The server choice was
-revalidated at the user's asking before steps 1 and 2** (section 3's last entries; `HOMEWORK.md` 14; #269, merged as
+(`5bfcc71919`; D19); **step 0 is merged** (#266, `98570429ad`), its one question ruled (D25: the user, 2026-12-12,
+"1 - option a", section 3's entry "the one-seam question (D25), ruled"). **The server choice was
+revalidated at the user's asking before steps 1 and 2** (section 3's entry "the server choice, before steps 1 and
+2"; `HOMEWORK.md` 14; #269, merged as
 `4a6f8c6039`): Jetty stands by that record and by the user's word ("Jetty yes"). **Steps 1 and 2 are built, in a draft
-PR, #270,** stacked on step 0. Of what they waited on, the one-seam question (D25) and the wire changes
-(`STEP2_WIRE_CHANGES.md`) are ruled; the limits' numbers (D4, now with a measurement behind them: `HOMEWORK.md` 15)
-and the logging provider's route (D5) are with the user. Nothing else of this plan is built. Step B's branch
+PR, #270,** stacked on step 0. Of what they waited on, the one-seam question (D25), the wire changes
+(`STEP2_WIRE_CHANGES.md`) and the logging provider's route (D5: "For logs your pick", the service file) are ruled.
+The limits (D4) are measured (`HOMEWORK.md` 15) and built as the user's question of 2026-12-12 put it, each a flag
+whose default is read from the machine; they wait for the user's yes to that reading, and the defect the measurement
+found (D27) for their answer. Nothing else of this plan is built. Step B's branch
 was cut from main at `9db5e751` (PR #165, the Arrow data path's P0, merged 2026-12-11 as `93005e7c81`), and
 section 5's files and lines are that commit's; main has moved since (its rules of 2026-12-12 among it).
 Progress goes in section 11, one line a PR.
@@ -154,9 +158,16 @@ And with the fewest outside jars, each behind a wall that cannot leak into the p
   name as the two entries; every other call still counts. Totals stay 164 (ruled seams) and 318 (raw). Neither call
   decides anything by who is asking, and if counted they could never reach the goal's zero. (b) Count them: the pins
   rise by 4, to 168 and 322. (c) Move `main` back into the core, which then finds the transport with
-  `ServiceLoader`." Their answer: **"1 - option a"**. Step 0 carries its half: the server hands its transport a
-  class, the guard reads the transport's call, and `OneSeamScoreboardTest.DOOR_ENTRIES` names it, a pinned, exact
-  list that grows only on their word; steps 1 and 2 add the row for the module's `main`.
+  `ServiceLoader`. That adds a lookup the signed-off design said it would not have, and the per-request call still
+  needs (a) or (b)." Asked the same day to say the decisions "clearly in detail in plain English with any
+  downsides", the session put (a) again as: "Name the two calls as the server's front door and exempt them (my
+  pick). The count stays at 164. Downside: this is the first exception in a guard built to have none, and exceptions
+  are how such guards erode. The list would be fixed at exactly two entries, so a third fails the build. It needs a
+  small change to the guard." Their answer: **"1 - option a"**. Step 0 carries its half: the server hands its
+  transport a class, the guard reads the transport's call, and `OneSeamScoreboardTest.DOOR_ENTRIES` names it, a
+  pinned, exact list that grows only on their word; steps 1 and 2 add the module's `main`, a row for each hook type
+  its call reaches (three). The ruling is recorded where the rule lives with steps 1 and 2
+  (`docs/decisions/one-seam-goal.md`, "Amended (2026-12-12)"; step 0's audit, round 2, asked for it).
 - **2026-12-12, the same message, on steps 1 and 2's other three decisions.** They had been put with the one-seam
   question: 2, the limits' numbers as built (D4); 3, the logging provider's route (D5), the service file recommended;
   4, what a client sees change and the deleted `WriteStallTest` (`STEP2_WIRE_CHANGES.md`). Their answers: **"4 -
@@ -166,6 +177,19 @@ And with the fewest outside jars, each behind a wall that cannot leak into the p
   guard trips and why"**: a question, not a ruling. Answered: `ServiceLoaderSitesTest`, whose `PROVIDERS` pins every
   `META-INF/services` file of every product jar, so a new file fails until a row with a dated reason is added.
   **D4 and D5 stay open**; the measurement found a defect of today's server, which is D27.
+- **2026-12-12, on the limits and the logging.** Put to them with the measurement (`HOMEWORK.md` 15): the limits as
+  recommended (D4: the processors by default, the limit and the body's bound each a flag, every route but `/health`
+  under a limit), the service file for the logging (D5), and the kept-open file database brought forward (D27).
+  Their answer, whole: **"For 2 should it all be configurable based on server size and connection pool config"** and
+  **"For logs your pick"**. The second rules D5 by leaving the choice to the session, whose pick is the one it
+  recommended: the service file, with its row of `ServiceLoaderSitesTest.PROVIDERS`. The first is a question, not a
+  ruling. Answered yes, and built so in #270: every limit is a flag of the server's (`--max-queries`,
+  `--max-control`, `--max-body`, `--stop-wait`, beside `--write-stall`), every default is read from the machine (its
+  processors as the JVM counts them, a container's share where one is set) or stated once, and the server says what
+  is in force when it starts. "Connection pool config" has nothing to read until step 6 makes the pools: there a
+  database's own bound is its pool's size and an engine's threads and memory are shares of the server's budget (step
+  6's brief says so now, as the session's proposal). **D4 waits for their yes to that reading; D27 was not
+  answered.**
 
 The checkpoint's entry is the design's sign-off; none of the others is. Never write a ruling or words the user did not
 give. The entries of
@@ -381,7 +405,7 @@ the fork's four. `tools/guards/shrink_only.py` watches `PINS`, `TOLERANCE_PERCEN
 **The baseline, 2026-12-12** (`HOMEWORK.md` 13; `probes/ServingBaselineProbeTest.java`; three runs in a 4-core
 container, two on GitHub's runner, which has 4 processors on 2 cores). The scorecard's bench: 1,000,000 rows by 5
 columns, sorted, about 55 MB as Arrow. "Today" is the container's runs, then GitHub's. **The targets are the user's,
-2026-12-12: "Agree with table" (D24; section 3's last entry).** Each step's PR runs the probe on its own branch and shows its rows before and after.
+2026-12-12: "Agree with table" (D24; section 3's entry "the baseline's table").** Each step's PR runs the probe on its own branch and shows its rows before and after.
 
 | Measure | Today | Its floor | Proposed for the new version | Step | How it is held |
 |---|---|---|---|---|---|
@@ -495,7 +519,8 @@ row that moves the wrong way is brought to the user, never explained away.
 
 - **Why first:** section 7, rows 1 to 3.
 - **The contract** (in core, JDK only): what a route reads (the method, the path and query, headers, the protocol's
-  version, the body as a stream with a limit, and later "the client is gone") and what it writes (a status and
+  version, the body as a stream, and later "the client is gone"; no limit on the body, which is step 2's, a
+  setting of the transport) and what it writes (a status and
   headers, then a body that holds its first 64 KiB and streams the rest, an end, or a cut). `LiteV1Api.Response`,
   `Streamed` and `Buffered` are its body; no new streaming protocol. The HTTP/1.0 whole answer is the contract's rule.
 - **The routes** (`LspHandler`, `LiteHandler`, `ModuleHandler`, `DiagramHandler`, health, the edge's mounts through
@@ -543,6 +568,25 @@ row that moves the wrong way is brought to the user, never explained away.
   | A request's headers | the JDK's default | Jetty's default, 8 KiB, every route |
   | Stop | 10 s for handlers | Jetty's graceful stop, 10 s; step 3 adds the cancel of what is still running |
 
+- **The limits as built since the measurement** (D4: `HOMEWORK.md` 15, and the user's question of 2026-12-12,
+  section 3; the table above is the plan as first written). Each is a flag of the server's command line, read where
+  `--write-stall` is and carried to the transport in core's contract (`Transport.Limits`, in `Transport.Listen`);
+  each default is read from the machine or stated once; a value out of its range refuses the start by name; and the
+  server prints what is in force when it starts.
+
+  | Flag | What it bounds | Default | Range |
+  |---|---|---|---|
+  | `--max-queries N` | the requests that run a query, inside at once; one over it waits, holding no thread | the processors, as the JVM counts them (4 on the measured machine, where P0's rule gave 8) | 1 to 10000 |
+  | `--max-control N` | the requests of every other route but `/health`, inside at once (a second `QoSHandler`, outside the first; new) | the processors, 4 at least | 1 to 10000 |
+  | `--max-body MIB` | a request's body; one over it is refused, a 413 | 64 MiB | 1 to 2047 |
+  | `--stop-wait SECONDS` | how long a stop waits for the requests inside | 10 s | 0 to 3600 |
+  | `--write-stall SECONDS` | a client that takes no bytes (as before) | 20 s | above 0, under 30 |
+
+  `/health`, a preflight and the transport's own refusals are under no limit, and the pool keeps two threads no limit
+  can take: `/health` answers with both limits full and ten requests waiting (`TransportLimitsTest`). A request's
+  headers stay Jetty's 8 KiB, not a flag: nothing has asked for another. The default is right for a database that
+  computes in this process; a server in front of a warehouse raises `--max-queries` until step 6 gives each database
+  a bound of its own (its pool's size).
 - **Sight:** one line a request through Jetty's `CustomRequestLog` (the route, the status, the bytes, the time), on the
   same logger as Jetty's own; `QoSHandler`'s counts are read where step 6 needs them.
 - **Logging (D5):** Jetty logs through slf4j; with no backend it prints three warnings and logs nothing. Recommend a
@@ -555,6 +599,9 @@ row that moves the wrong way is brought to the user, never explained away.
   and slf4j's three warnings go, for one line of slf4j's own on stderr. Recommend the service file all the same: it
   is the declared route, it shows in the guard's list, it needs no ordering in `main`, and a merged deploy jar keeps
   it; the row is the user's word (D5), and the property is the other answer if they would rather not add one.
+  **Ruled 2026-12-12 ("For logs your pick", section 3): the service file.** Built: the file in the module, its row
+  in `ServiceLoaderSitesTest.PROVIDERS` with a dated note, the property and its two installs gone; run on the shipped
+  binary, slf4j prints nothing of its own (`HOMEWORK.md` 16; `TransportLogTest`).
 - **Deleted in the same PR:** `WriteStall.java` and its test (its assertions move to a test of the idle timeout), the
   fixed pool, the JDK adapter of step 0, every `com.sun.net.httpserver` import in core; a guard (ArchUnit) that no
   judged class depends on `com.sun.net.httpserver..`. `JavaEvalLedgerTest` names `WriteStall.java` in a list of server
@@ -660,6 +707,16 @@ row that moves the wrong way is brought to the user, never explained away.
 - **A budget per engine:** a kept DuckDB opened with `threads` and `memory_limit` from the server's budget, not the
   machine's whole (and a `temp_directory`, so a sort past its memory spills and does not fail). **Spike first:** a
   heavy query's time at `threads` 2, 4 and all; what a query over its `memory_limit` answers.
+- **The limits read from the pools** (the session's proposal from the user's question of 2026-12-12, section 3:
+  "should it all be configurable based on server size and connection pool config"; theirs to rule at this step's
+  checkpoint). A database's bound on queries at once is the size of its pool, a setting of that database's with a
+  default by where it computes: in this process (DuckDB, H2), the processors, since `HOMEWORK.md` 15 measured that
+  more finish no sooner; on another machine (PostgreSQL, a warehouse), a number of its own, since a query's wait
+  there uses no processor here. The budget per engine above is the other half of "server size": a kept DuckDB's
+  `threads` and `memory_limit` are shares of the machine's, so memory is bounded where it is used and not by a
+  count (the measurement's 16 exports ended the process because each request's engine took the machine's whole).
+  Step 2's `--max-queries` stays as the server's whole, over every database; how its default follows the pools'
+  sizes is decided here.
 - **"Busy" (D13):** a request that does not get its database within a short wait, or finds every data slot taken and
   the waiting line full, is answered at once: recommend 503 with `Retry-After` on lite's door. The wait for a
   database bounds the turn #165's record left as it was ("requests to one in-memory database take turns, as on main",
@@ -792,8 +849,8 @@ without TLS and Python's `requests` among them); Arrow Flight SQL as a door.
 | D1 | now | Sign off the design | Yes: nothing from step 0 on starts without it. **Signed off 2026-12-12:** "2 okay" |
 | D2 | now | Step 0 as its own PR before steps 1 and 2 (the user said steps 1 and 2 are one PR; step 0 is new) | Yes: no jar and no behaviour change, so it is reviewable and green alone; steps 1 and 2 stay one PR. **Ruled 2026-12-12:** "4 yes" |
 | D3 | now | `docs/decisions/standing-documents.md`: a row for this plan | Yes, one row (a rules file, so their word). **Ruled 2026-12-12:** "5 okay"; the row is that file's "Amended 2026-12-12" section |
-| D4 | step 2 | The limits' numbers (section 8's table), the 64 MiB body limit and its 413 among them | P0's numbers where P0 had one, with Jetty's own threads added to the pool; 64 MiB; no minimum data rate (its spike was not clean: `HOMEWORK.md` 11), the run's deadline bounding a slow reader from step 3. **As built in #270, for their ruling:** `max(8, 2 x cores)` requests that run a query inside at once (P0's handler count); `max(4, cores)` more threads for every other route (new: with the pool at P0's number alone and the limit equal to it, the control routes would have had no thread); Jetty's acceptor and selectors on top; 64 MiB a body (413); Jetty's 8 KiB of headers; 10 s to stop; the write stall as before (20 s; above 0, under 30). The transport's own refusals (413, 400, 431) are Jetty's plain text with no CORS headers: a page over the limit sees a failed request, not a 413 (to rule with the numbers: leave it, or have the routes' CORS answer them). **Measured 2026-12-12 (`HOMEWORK.md` 15), at their question "what is the expert way to do this":** on 4 processors nothing is finished faster with more than 4 queries inside (the export 140 to 170 MB a second with 4 inside, 134 with 8; the group-by 39 to 40 a second with 4 inside and 16 clients waiting, 38 with 16 inside); 8 inside takes twice the memory and twice the time for the same bytes; 16 exports at once ended the process (12.7 GB). **Recommended now, for their ruling:** (a) the default the processors, not `max(8, 2 x cores)`; (b) with it, the limit and the body's bound each a flag, because the processors are the right number only for a database that computes in this process: in front of a warehouse a query's wait uses none of them, and the default would run fewer at once than today (2 processors: 2, where P0 ran 8) until step 6 gives each database its own bound; (c) every route but `/health` under a limit, so `/health` always finds a thread; (d) the rest kept: 64 MiB (the stress suite's largest model is 10.8 MB), 8 KiB, 10 s, 20 s; the transport's refusals' CORS headers with step 6's "busy" |
-| D5 | step 2 | Jetty's logging, and a line a request. A provider of our own (zero jars) is found one of two ways, and either way code that is not ours loads our class by its name: a `META-INF/services` file (the JDK's `ServiceLoader`; one new row of `ServiceLoaderSitesTest.PROVIDERS`), or the system property `slf4j.provider` (slf4j's own `loadClass`; no row, set first thing in `main`) | The provider, by the service file: the declared route, on their word for the row; the request line on. **As built in #270, for their ruling:** the provider is found by the property (set by the module's `Main`, and by the transport's class before Jetty's first), so no row was needed to build; the request's line is on (the method, the path with no query, the status, the bytes in and out, the milliseconds). The recommendation stands: the service file, if they give the row; the property stays if they would rather not. **Their question, 2026-12-12: "3- which guard trips and why"**: `ServiceLoaderSitesTest.PROVIDERS` (section 3). Not ruled |
+| D4 | step 2 | The limits' numbers (section 8's table), the 64 MiB body limit and its 413 among them | P0's numbers where P0 had one, with Jetty's own threads added to the pool; 64 MiB; no minimum data rate (its spike was not clean: `HOMEWORK.md` 11), the run's deadline bounding a slow reader from step 3. **As first built in #270:** `max(8, 2 x cores)` requests that run a query inside at once (P0's handler count); `max(4, cores)` more threads for every other route (new: with the pool at P0's number alone and the limit equal to it, the control routes would have had no thread); Jetty's acceptor and selectors on top; 64 MiB a body (413); Jetty's 8 KiB of headers; 10 s to stop; the write stall as before (20 s; above 0, under 30). The transport's own refusals (413, 400, 431) are Jetty's plain text with no CORS headers: a page over the limit sees a failed request, not a 413 (to rule with the numbers: leave it, or have the routes' CORS answer them). **Measured 2026-12-12 (`HOMEWORK.md` 15), at their question "what is the expert way to do this":** on 4 processors nothing is finished faster with more than 4 queries inside (the export 140 to 170 MB a second with 4 inside, 134 with 8; the group-by 39 to 40 a second with 4 inside and 16 clients waiting, 38 with 16 inside); 8 inside takes twice the memory and twice the time for the same bytes; 16 exports at once ended the process (12.7 GB). **Recommended now, for their ruling:** (a) the default the processors, not `max(8, 2 x cores)`; (b) with it, the limit and the body's bound each a flag, because the processors are the right number only for a database that computes in this process: in front of a warehouse a query's wait uses none of them, and the default would run fewer at once than today (2 processors: 2, where P0 ran 8) until step 6 gives each database its own bound; (c) every route but `/health` under a limit, so `/health` always finds a thread; (d) the rest kept: 64 MiB (the stress suite's largest model is 10.8 MB), 8 KiB, 10 s, 20 s; the transport's refusals' CORS headers with step 6's "busy". **Their question, 2026-12-12: "For 2 should it all be configurable based on server size and connection pool config"** (section 3): yes. **As built in #270 since, for their yes:** (a) to (d) with every limit a flag and every default read from the machine or stated once (`--max-queries`: the processors; `--max-control`: the processors, 4 at least; `--max-body`: 64 MiB; `--stop-wait`: 10 s; `--write-stall` as before), the limits in force printed at the start, `/health` under no limit with two threads no limit can take (section 8's second table). The first build's `max(8, 2 x cores)` is gone. What reads the pools' config is step 6's (its brief). Not ruled until they say |
+| D5 | step 2 | Jetty's logging, and a line a request. A provider of our own (zero jars) is found one of two ways, and either way code that is not ours loads our class by its name: a `META-INF/services` file (the JDK's `ServiceLoader`; one new row of `ServiceLoaderSitesTest.PROVIDERS`), or the system property `slf4j.provider` (slf4j's own `loadClass`; no row, set first thing in `main`) | The provider, by the service file: the declared route, on their word for the row; the request line on. **As built in #270, for their ruling:** the provider is found by the property (set by the module's `Main`, and by the transport's class before Jetty's first), so no row was needed to build; the request's line is on (the method, the path with no query, the status, the bytes in and out, the milliseconds). The recommendation stands: the service file, if they give the row; the property stays if they would rather not. **Their question, 2026-12-12: "3- which guard trips and why"**: `ServiceLoaderSitesTest.PROVIDERS` (section 3). **Ruled 2026-12-12: "For logs your pick"** (section 3): the session's pick is the one recommended, the service file. Built in #270: `core/src/main/jetty/META-INF/services/org.slf4j.spi.SLF4JServiceProvider`, the row in `PROVIDERS` with its dated note, the property and its installs gone, `TransportLogTest` |
 | D6 | step 3 | The run's deadline, and what it covers. As proposed it runs to the answer's last byte, so a large answer still being read at the deadline is cut: against the reason P0 took no response timeout (the old plan's decision 9, accepted: "no response timeout (the JDK's caps the whole response, which would cut a long download)"). The other readings: the deadline ends at the answer's first byte (the query's computing alone), which leaves a reader that is slow but never stops holding its database for as long as it likes, as today; or two bounds, a short one to the first byte and a long one to the last | A flag, `--run-deadline`, default 10 minutes, refused at 0, covering the whole answer: a kept database serves one request at a time, so a bound a slow reader cannot outlast is what keeps the others' wait bounded, and a client that needs a longer download is given a longer deadline, not none. Their word on what it covers and on the number, together |
 | D7 | step 3 | A run's entry takes its control (a deadline and a stop), beside "a run takes data from its caller" | Yes: it is data the caller sets, exec reads it, it decides no value; the guard's note names this design |
 | D8 | step 3 | A client that half-closes its connection while waiting counts as gone | Yes on plain HTTP/1.1 (no client of ours half-closes); revisit with TLS and HTTP/2 |
@@ -856,9 +913,9 @@ pin of `OneEqualityLedgerTest` or `OneSeamLedgerTest` rising, a known red.
 | B. Design and plan, second draft | #255 | **merged** as `c102f31eda`, on the user's sign-off (2026-12-12); its audit's first round failed on the text (two must-fix, fixed), its second passed (four should-fix, fixed), and its third, which the user allowed, passed on the signed-off head (three should-fix: one fixed there, two left for the baseline's PR, each in a file whose change no audit carries across) | 2026-12-12 |
 | The baseline: every measure beside its floor, and the targets proposed (the user's question, section 3) | #261 | **merged** as `100ee17cca`, on the user's word ("Agree with table", 2026-12-12: D24, D19; CI green; its audit passed, medium, three should-fix and five nits, fixed): `HOMEWORK.md` 13, the probe and its five runs, section 6's last table; with it #255's third round's leftovers (the ruling's amendment in the sign-off line's form, the design's sentence on the open decisions, the HTTP/2 probe renamed `Http2Spike`) | 2026-12-12 |
 | The concurrency row reported, not gated (D19) | #267 | **merged** as `5bfcc71919` (a PR of its own, as step A's; CI green; its audit passed, two rounds, no must-fix): the pin and its tolerance out with a dated note, the row still measured and printed; `ServerOverlapTest` asks that requests overlap without a clock, on every PR (the server's dispatch; a query path run one at a time shows only in the reported number until step 8's rows). | 2026-12-12 |
-| 0. The routes on core's contract | #266 | draft (D2: its own PR); CI green. Its audit (xhigh) found the refactor sound in every run and failed it on one question that is the user's: whether the transport's call into the server counts on the one-seam scoreboard (the pins are unmoved because the server hands itself over as a method reference, which the scoreboard does not follow; written as a class the call counts as one more into the `Routes` hook from outside its place). Put to them and ruled ("1 - option a", section 3; D25): the server hands its transport a class, the scoreboard reads the transport's call and names it as the door's entry (`DOOR_ENTRIES`), and no pin moved. The audit's other findings are fixed. It moves no row of the baseline: the card's timing rows before and after are in the PR | 2026-12-12 |
+| 0. The routes on core's contract | #266 | **merged** as `98570429ad` (D2: its own PR; CI green; its audit's second round passed, xhigh, no must-fix, its one should-fix and its nits taken into #270). Its audit's first round (xhigh) found the refactor sound in every run and failed it on one question that is the user's: whether the transport's call into the server counts on the one-seam scoreboard (the pins are unmoved because the server hands itself over as a method reference, which the scoreboard does not follow; written as a class the call counts as one more into the `Routes` hook from outside its place). Put to them and ruled ("1 - option a", section 3; D25): the server hands its transport a class, the scoreboard reads the transport's call and names it as the door's entry (`DOOR_ENTRIES`), and no pin moved. The audit's other findings are fixed. It moves no row of the baseline: the card's timing rows before and after are in the PR | 2026-12-12 |
 | The server choice revalidated (the user's question, section 3) | #269 | four servers under the same checks, each limit set with classes the server ships (`HOMEWORK.md` 14, `probes/Bake.java`, `servers/`): Jetty passes every check but the client that leaves, which none of the four passes, on 5 jars; Undertow is the nearest, on 11; Tomcat (2 jars) has no wait that holds no thread and no bound on a body; Helidon never cuts a stalled reader and its virtual threads are held by native calls. Reported to the user, who answered "Jetty yes" (D26). **Merged** as `4a6f8c6039` (CI green; its audit passed, two rounds, no must-fix) | 2026-12-12 |
-| 1 and 2. The wall, and Jetty | #270 | draft, stacked on step 0 (#266): built (stopped for the revalidation, gone on at the user's "Jetty yes"). The module `//core:jetty_transport` is the only code naming Jetty or slf4j; the core names no transport (`JdkHttpTransport`, `WriteStall` and every `com.sun.net.httpserver` import gone); the limits each a setting with a test (`TransportLimitsTest`); the jars wall in `tools/deps`. The server's and the edge's tests, the scorecard and every guard run pass. The one-seam question is ruled (D25: "1 - option a"): the module's `main` and the transport's call of the routes are the door's named entries (`DOOR_ENTRIES`); no pin of the calls moved, and the ways into the door's input fall 5 to 4 (the edge's own `main` is deleted; what starts a server now is a named entry). PR #165's probe on Jetty: `/health` 2 to 5 ms in every scenario (24 s before, with the handlers full); first byte 323 ms; a stalled reader cut and its database let go 20.1 s after it stopped. What a client sees change is accepted ("4 - okay"; `STEP2_WIRE_CHANGES.md`: no status and no body; framing alone). The limits' numbers measured (`HOMEWORK.md` 15: on 4 processors nothing is finished faster with more than 4 inside, and 16 exports at once ended the process). Open with the user: D4, D5, and D27, a defect of today's server the measurement found | 2026-12-12 |
+| 1 and 2. The wall, and Jetty | #270 | draft, stacked on step 0 (#266): built (stopped for the revalidation, gone on at the user's "Jetty yes"). The module `//core:jetty_transport` is the only code naming Jetty or slf4j; the core names no transport (`JdkHttpTransport`, `WriteStall` and every `com.sun.net.httpserver` import gone); the limits each a setting with a test (`TransportLimitsTest`); the jars wall in `tools/deps`. The server's and the edge's tests, the scorecard and every guard run pass. The one-seam question is ruled (D25: "1 - option a"): the module's `main` and the transport's call of the routes are the door's named entries (`DOOR_ENTRIES`); no pin of the calls moved, and the ways into the door's input fall 5 to 4 (the edge's own `main` is deleted; what starts a server now is a named entry). PR #165's probe on Jetty: `/health` 2 to 5 ms in every scenario (24 s before, with the handlers full); first byte 323 ms; a stalled reader cut and its database let go 20.1 s after it stopped. What a client sees change is accepted ("4 - okay"; `STEP2_WIRE_CHANGES.md`: no status and no body; framing alone). The limits' numbers measured (`HOMEWORK.md` 15: on 4 processors nothing is finished faster with more than 4 inside, and 16 exports at once ended the process) and rebuilt on the user's question ("should it all be configurable based on server size and connection pool config"): each a flag, each default read from the machine, `/health` under no limit. The logging provider is found by its service file (D5: "For logs your pick"). Open with the user: their yes to D4 as built, and D27, a defect of today's server the measurement found | 2026-12-12 |
 | 3. A deadline and a cancel | | | |
 | 4. Cursors | | | |
 | 5. Every format streamed | | needs step 0 only. PR #259 (the contributor's, draft, 2026-12-12) builds JSON's streaming on both doors from #171's order of work: section 4 | |

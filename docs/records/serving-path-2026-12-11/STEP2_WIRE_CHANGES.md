@@ -33,6 +33,17 @@ aside with the transport's other headers (`content-length`, `transfer-encoding`,
 Not a pin, new with the transport: its own refusals (a body over 64 MiB: 413; a request line it cannot read: 400)
 are Jetty's error handler's, plain text by default (`HTTP ERROR 413 ...`), with no CORS headers.
 
+**Added after "4 - okay", so not covered by it** (the limits as rebuilt on the user's question of 2026-12-12: D4,
+`PLAN.md` section 3; no pin changed, and no status or body). Two things a client can notice, both in how long a
+request waits and never in what it is answered:
+
+- **Fewer queries inside at once by default on most machines:** the processors, where the first build and P0 ran
+  `max(8, 2 x cores)` (4 in place of 8 on 4 processors; 2 in place of 8 on 2). One over the limit waits, as before;
+  `--max-queries N` sets it.
+- **The other routes have a limit of their own:** compile, plan, the LSP and the stores run the processors' count at
+  once (4 at least), and one over it waits where before it queued for a thread behind the queries; `--max-control N`
+  sets it. `/health` is under neither limit.
+
 ## ServerWireTest: every changed line
 
 1. before: `GET /health => 200 OK |  | content-type: application/json | length 15 | {"status":"ok"}`

@@ -784,3 +784,38 @@ Sixteen clients, at most 4 inside (the processors), the rest waiting outside the
 Not run: a database elsewhere (Postgres or a warehouse), where a query's wait uses none of this machine's
 processors; another machine (every number is this container's, one run or two a level); H2; lite's JSON for a large
 answer; requests of mixed kinds at once.
+
+## 16. The limits as flags and the provider by its service file, run on the shipped binary (2026-12-12)
+
+What section 15 recommended, as built on the user's answers of that day (`PLAN.md` section 3: "should it all be
+configurable based on server size and connection pool config"; "For logs your pick"), and section 11's two runs left
+"for the step's code": the request's line through the provider, and the provider found by a service file. Run on the
+machine of section 15 (4 processors), with `bazel-bin/core/server 18473 --max-queries 3 --max-body 8`.
+
+- **The limits in force, said at the start** (standard output): `Limits: 3 queries at once (--max-queries), 4 other
+  requests (--max-control), a body of 8 MiB at most (--max-body), a stop that waits 10 s (--stop-wait); 4
+  processors`. With no flag the first number is 4, the processors.
+- **The provider by its service file** (standard error, whole, the JVM's own two "Picked up" lines and the server's
+  note on `--sources` aside): slf4j prints nothing of its own, neither section 11's three warnings nor the one line
+  the property cost; Jetty's lines and each request's line arrive on the JDK's logger, one line each.
+
+  ```
+  2026-12-12T19:36:43.126+0000 INFO org.eclipse.jetty.server.Server: jetty-12.1.16; built: 2026-12-02T05:03:45.067Z; git: dce2fbc10abcc2da9f2bbbe3cebbc319102b21a8; jvm 25.0.4+7-LTS
+  2026-12-12T19:36:43.170+0000 INFO org.eclipse.jetty.server.AbstractConnector: Started oejs.ServerConnector@6b26e945{HTTP/1.1, (http/1.1)}{127.0.0.1:18473}
+  2026-12-12T19:36:43.171+0000 INFO org.eclipse.jetty.server.Server: Started oejs.Server@318ba8c8{STARTING}[12.1.16,sto=10000] @47ms
+  2026-12-12T19:36:43.769+0000 INFO com.legend.server.request: GET /health 200 0 15 32
+  2026-12-12T19:36:43.777+0000 INFO com.legend.server.request: POST /health 200 0 15 1
+  2026-12-12T19:36:43.807+0000 INFO com.legend.server.request: POST /api/lite/v1/model/check 413 0 474 13
+  ```
+
+  The last line is a body of 9 MB against `--max-body 8`: refused, a 413, by the transport.
+- **A value out of its range refuses the start by name**, exit code 2 each: `--max-queries 0` ("--max-queries must
+  be from 1 to 10000, not 0"), `--max-control lots` ("--max-control takes a whole number from 1 to 10000, not
+  lots"), `--max-body 4096` ("--max-body must be from 1 to 2047, not 4096"), `--stop-wait -3` ("--stop-wait takes a
+  whole number from 0 to 3600, not -3").
+- **Both limits full, `/health` answers:** `TransportLimitsTest`, at 2 and 2: two queries inside and six waiting, two
+  of another route inside and four waiting, and twenty health checks each answered at once; the queries then let go
+  all run while the other routes' line still stands.
+- **Section 15's probe** (`probes/KneeProbeTest.java`) names the limits as they were when it ran
+  (`JettyTransport.Limits`, `JettyTransport.maker`); they are core's `Transport.Limits` since, carried in
+  `Transport.Listen`. Its rows "limit of 4 inside" are this build's default on that machine.

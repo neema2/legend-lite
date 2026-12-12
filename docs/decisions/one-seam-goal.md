@@ -84,3 +84,36 @@ places, and zero calls from outside a hook's place", and "adding the after-inlin
    been working is real spikes for each thing we are unsure about instead of trying to guess and then doing the work
    expertly after spike proves" -- each uncertain piece gets a spike with a pass or fail measured by the real suites,
    and only what passed is built and landed.
+
+## Amended (2026-12-12): the door's named entries
+
+**Signed off:** the user, 2026-12-12: "1 - option a", their answer to the first of four decisions put to them that
+day on the serving path's steps 0 to 2 (`docs/records/serving-path-2026-12-11/PLAN.md`, section 3, has the options
+in both wordings and the answer). The option as last put to them before they answered: "(a) Name the two calls as
+the server's front door and exempt them (my pick). The count stays at 164. Downside: this is the first exception in
+a guard built to have none, and exceptions are how such guards erode. The list would be fixed at exactly two
+entries, so a third fails the build. It needs a small change to the guard."
+
+What it rules. Since the serving path's step 2 the server's transport is a module of its own (Jetty's core; the core
+names no transport), so two calls that the JDK made until then, out of the scoreboard's sight, are made by code of
+the product: the transport handing the server's routes each request (`Transport.Handler.handle`, entering
+`LegendHttpServer$Entry#handle`), and the transport module's `main` starting the server (`LegendHttpServer.launch`).
+Each reaches hook types of the door's input (the routes and the mount the edge implements) from outside their place,
+and neither decides anything by who is asking: they are how a request, and the process, come to the door.
+
+- **The two calls are the door's entries, named, and in none of the counts.**
+  `OneSeamScoreboardTest.DOOR_ENTRIES` lists them exactly: a row names the hook type reached, the calling class and
+  method, the method called, and the method of the door's place it enters (so the module's `main`, which reaches
+  three hook types, is three rows). A call on a row is not counted as a call into a hook from outside its place,
+  ends no chain and is no counted way into the place; the scoreboard reports the entries under their own heading,
+  never among the calls. With step 2 the ways into the door's input fall from 5 to 4, pinned with the same words:
+  the edge's own `main` is deleted, and what starts a server is a named entry.
+- **Every other call is counted as before.** A call on no row counts and fails its pin, a second call by the same
+  caller and another caller of the same method among them. A row no call matches, a row whose hook is not at the
+  door's input or whose entered class is not at the door's place, and a row written in the edge each fail the build
+  (the guard's bite tests).
+- **The list is these two calls, and grows only on the user's own word**, as the two ledgers' pins and the places'
+  lists of hook types do: a third entry is a question for them, never a dated note.
+- **The finish line is unchanged:** zero calls into a hook from outside its place, and zero flags. The entries are
+  no progress toward it and are never reported as such; they are the two calls that number could not reach while
+  the server's transport is a module of its own.
