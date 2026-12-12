@@ -128,3 +128,14 @@
      49297  netty-transport-native-unix-common-4.2.22.Final.jar
    2099501  vertx-core-5.2.4.jar
      17821  vertx-core-logging-5.2.4.jar
+== class files' level: the Java release each class file is compiled for, read from its header (every class in every
+== jar outside META-INF, module-info left out), as release: classes. First the closure's own jar, then all its jars.
+jetty: jetty-server-12.1.16.jar is Java 17: 340; the closure, Java 8: 55, 17: 1218
+undertow: undertow-core-2.4.4.Final.jar is Java 17: 1510; the closure, Java 8: 693, 11: 34, 17: 1671
+tomcat: tomcat-embed-core-11.0.30.jar is Java 5: 8, 17: 1485; the closure, Java 5: 8, 17: 1501
+helidon4: helidon-webserver-4.5.7.jar is Java 21: 284; the closure, Java 21: 1768
+helidon: helidon-webserver-27.0.2.jar is Java 27: 389; the closure, Java 27: 1896
+netty: netty-codec-http-4.2.22.Final.jar is Java 8: 380; the closure, Java 6: 121, 8: 2074, 11: 51
+httpcore5: httpcore5-5.5.1.jar is Java 8: 731; the closure, Java 8: 731
+grizzly: grizzly-http-server-5.0.3.jar is Java 21: 170; the closure, Java 21: 884
+vertx: vertx-core-5.2.4.jar is Java 11: 1088; the closure, Java 6: 121, 8: 3265, 11: 1151, 17: 1081

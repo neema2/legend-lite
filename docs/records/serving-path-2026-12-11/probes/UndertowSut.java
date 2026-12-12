@@ -1,5 +1,6 @@
-// Undertow 2.4.4's core (undertow-core and the ten jars it needs: XNIO, jboss-logging, jboss-threads, wildfly-common,
-// smallrye-common) under Bake.java's checks: every limit a setting of a class Undertow ships.
+// Undertow 2.4.4's core (undertow-core and the ten jars it needs: XNIO's two, jboss-logging, jboss-threads,
+// wildfly-common, wildfly-client-config, smallrye-common's four) under Bake.java's checks: every limit a setting of a
+// class Undertow ships.
 import io.undertow.Undertow;
 import io.undertow.UndertowOptions;
 import io.undertow.server.HttpHandler;
