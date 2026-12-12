@@ -1,12 +1,16 @@
-# Lean SQL for the #TS words: measure what Snowflake pays for, write no NULL guard SQL already gives, one pass a line (2026-12-12)
+# Lean SQL for the #TS words: measure what Snowflake pays for, write no SQL that changes nothing (2026-12-12)
 
 **Signed off:** Not yet signed off.
 
+Revised 2026-12-12 after the build (#250): this page now states what #250 does, what the build found, and what is
+left. The first draft's plan is kept where it still holds; each change to it is listed under "Changed from the first
+draft", for the user to rule on.
+
 ## The problem
 
-Snowflake's #TS lanes spend their time compiling the SQL, not running it. Draft #245's record
-(`docs/records/ts-snowflake-lean-sql-2026-12-11/`) wrote the three worst statements by hand as lean as possible and
-measured both versions on the account:
+Snowflake's #TS jobs spend their time compiling the SQL, not running it. #245's record
+(`docs/records/ts-snowflake-lean-sql-2026-12-11/`) wrote the worst statements by hand as lean as possible and measured
+both versions on the account:
 
 | statement | lite at 5f08619 | written lean by hand | the answers |
 |---|---|---|---|
@@ -14,109 +18,112 @@ measured both versions on the account:
 | ramp C | 109.2 s; 14,977 chars; 16,500 | 0.35 to 0.53 s; 1,633 chars; 1,340 | 1,293 rows, within 3.4e-16 |
 | the island's Sharpe (seven words over one line) | 316.2 s; 61,838 chars; 95 SELECTs | 0.6 s; 2,576 chars; 4 SELECTs | 24 rows of 9 columns, within 6e-15 |
 
-The complexity is accidental. #247 removed the largest cause from one function, the exponential average (design
-`2026-12-11-ts-exponential-averages-recursive.md`), and macd C's compile fell to 27.5 s. The rest has four causes:
+The complexity is accidental. On `main` (the nightly of 2026-12-12, at 3df813cdb9) the island's job took 16.6 minutes
+and the replay's 12.3.
 
-1. **The guard measures the wrong thing.** Snowflake writes each column a query reads as its whole definition, through
-   every level below. Its compile grows with that written-out size, not with the text's length. macd C was 27,396
-   characters but 2.1 million nodes written out. The lean-SQL guard (`//core:lean_sql_baseline_test`,
-   `LEAN_PRODUCT_SQL_DESIGN_2026_11_12.md` §6) pins characters and holds no #TS statement. So it could not see this,
-   and binding a value once through one more level (that design's P1) can shrink the characters while Snowflake's
-   cost grows.
-2. **NULL guards SQL already gives.** `SqlToPure.strict` writes `a - b` over two optional values as
-   `if(a->isEmpty() || b->isEmpty(), [], a->toOne() - b->toOne())`. This is lowered to
-   `CASE WHEN a IS NULL OR b IS NULL THEN NULL ELSE a - b END`. SQL's `a - b` is NULL there anyway, and the guard reads
-   each operand twice more. Dropping macd C's two such guards halves its written-out size (2.1 million to 1.05
-   million). The gallery's Snowflake SQL holds 1,228 `IS NULL` tests across 102 of its 215 statements.
-3. **One pipeline a word.** The island's seven words over one line become seven pipelines, joined on the date and the
-   symbol. Each rebuilds the returns, the periods a year and the window statistics. macd's two words compute the same
-   two averages twice. The hand versions compute a line's words side by side in one SELECT.
-4. **How the library writes some words.** ramp's three `UNION ALL` branches each rebuild the line. A per-line constant
-   (the periods a year) is recomputed on every row inside window arguments. Constants are computed at run time
-   (`epoch_ms('1970-01-02') - epoch_ms('1970-01-01')`), and a check reads `CASE WHEN FALSE THEN <raise>`.
+## What the build found
+
+1. **Snowflake writes each column a query reads as its whole definition, through every level below**, and its compile
+   grows faster than that written-out size. Another level does not stop it (regression B with its correlation computed
+   in a level of its own: 7.6 s against 5.8 s). A table read twice and written once, as a common table expression, does:
+   that is the let sharing below.
+2. **A second read of a large column multiplies its cost, and a filter on the answer is a second read.** Every #TS
+   answer is filtered to its points (`WHERE answer IS NOT NULL`). Without that filter regression B compiled in 1.4 s
+   against 5.8 s, and four other slow statements 3 to 5 times faster. The filter is the answer's meaning and stays; what
+   it reads must be small. How the filter is spelled changes nothing (five spellings measured, an opaque one included).
+3. **Where the time goes is measured first, per job, then per statement.** The island test was 20 of the job's 25
+   minutes, and its statements had not been measured. They are now: the island's 442 statements compile in 234 s in
+   all, the documents' 29 in 98 s (one query, the pairs trade, is 80 s of it), the gallery's 215 in about 108 s.
+4. **Every answer stays.** One value moved, by rounding: the adversarial fixture's stale_price_5d, 2 units in the last
+   place, re-pinned on the user's word (2026-12-12, "Yes do all of those").
 
 ## The rulings it rests on
 
 - **The user, 2026-11-12:** "we really want the most expert lean and fast SQL on the product path". The lean design of
   that day built a character guard and a root binding of constants (P1a) under it. This page extends that design and
   changes no ruling.
+- **The user, 2026-12-12:** "Let's get all the SQL lean then we can audit".
 - **G3, G6, tenet 1 of the six and the execution tenet:** nothing here computes a value in Java.
-- **The folds ruling:** the compiler folds a String, a Boolean, an enumeration's value or a whole number, never a
-  Float. `CASE WHEN FALSE` folds; `LN(2.0)` stays the database's.
+- **The folds ruling:** the compiler folds constants and facts fixed by the types, never row data, and never a Float.
 - **Invariants 2 and 3:** the lowering decides by the MIR's structure and types, and the dialect renders.
-- **The dev loop's step 6:** no answer moves. A change that would move one is a defect.
+- **The dev loop's step 6:** no answer moves without the user's word.
 
-## The approach
+## What #250 does
 
-**Step 1: the guard measures the written-out size and holds the #TS gallery.**
-- **The measure:** a statement's written-out size is the sum, over its output columns, of each column's expression
-  size, where every read of a lower level's column is replaced by that column's definition, recursively. That is what
-  Snowflake compiles.
-- **Where it is computed:** on the typed SQL tree (the MIR) after each dialect's passes (`SelectMerge`,
-  `SelectLayers`), in the test tree beside `LeanSqlBaseline`. No SQL is parsed and no library is added.
-  - #245's `levels.py` stays a record: it parses SQL text, in Python, with sqlglot.
-- **The pins:** a new column in `baseline.tsv`, shrink-only like the characters.
-- **The #TS set:** a new set, `lean-sql/ts.jsonl`, of the gallery's statements (`show-ts.txt`, as the replay plans
-  them). It is captured as core's set is (`QueryCaptureListener`).
-- **The planted violator:** a statement whose characters shrink while its written-out size grows fails the guard.
+Each piece keeps every answer: the gallery's 215 statements answer as before on DuckDB (ClickHouse and Postgres
+replayed too), and the suites below stay green.
 
-**Step 2: no NULL guard where SQL already gives NULL.**
-- **The fact:** each of the MIR's scalar functions states whether it is NULL-strict: a NULL operand gives NULL and
-  raises nothing, in every dialect's spelling. It is a fact on the variant, like `SqlExpr.raisesNothing`.
-  - A variant that some dialect spells non-strictly (a concatenation that skips a NULL, for one) is not marked.
-- **The rule:** where the lowering would write `CASE WHEN x IS NULL OR y IS NULL THEN NULL ELSE f(x, y) END`, and `f`
-  is strict in every operand the guard tests, it writes `f(x, y)`.
-  - The test is structural, over the MIR. The lowering infers no type and names no SQL.
-- **The Pure keeps its guard.** The guard says what the program means; only its SQL is left out, where SQL gives the
-  same answer.
-  - The library's own `isEmpty` guards of the same shape go by the same rule. Any the rule misses are rewritten in
-    step 4.
-- **The proof:** a test per dialect shows each strict variant gives NULL from a NULL operand. It runs on the in-process
-  databases and checks the rendered SQL for the rest.
+1. **No NULL guard where SQL already gives NULL** (`lowering/NullGuards`, the first draft's step 2).
+   `CASE WHEN a IS NULL OR b IS NULL THEN NULL ELSE a - b END` is written `a - b` where the value is NULL wherever a
+   tested operand is, through a closed set of NULL-strict operators (`+`, `-`, `*`, negation, `ABS`) and casts, and
+   nothing else it reads can raise. A divisor's zero test (`... OR d = 0`) becomes `NULLIF(d, 0)`. A division by
+   `NULLIF(d, 0)`, a literal other than zero, or a `GREATEST` of a literal above zero raises nothing and is NULL for a
+   NULL operand. The Pure keeps its guard.
+2. **No square-root check of an operand non-negative by construction** (`lowering/NonNegative`): a non-negative
+   literal, a square, an absolute value, a root, a clamp `CASE WHEN x < 0 THEN <one> ELSE x END`, and sums, products
+   and quotients of them. The check reads its operand a second time.
+3. **A constant CASE arm folded** (`lowering/ConstantArms`): `CASE WHEN FALSE THEN 2 ELSE 126 END` is `126`. A Boolean
+   CASE folds to what is left; a number's only to a literal, cast to the CASE's type (a bare literal takes its other
+   operand's width on DuckDB: IQ parity's SMALLINT overflow); a text's never (an enum's equality reads its other side's
+   shape: the corpus's testTdsProjectWithEnumVarEquality).
+4. **A difference of two dates in hours, minutes or seconds** is their difference in days times the unit's count in a
+   day, exactly: a #TS line's number in time was 35 nodes on Snowflake, read by every word.
+5. **A generic function's table read twice is written once** (`compiler/spec/Overloads`, `SourceSubst`): a let whose
+   value is a table and which the body reads twice stays a statement through the function's expansion, is typed once,
+   and the lowering writes it once as a common table expression. macd C: 70 to 26 SELECTs.
+6. **The library, word by word** (the first draft's step 4):
+   - volatility takes its standard deviation of the plain returns and annualizes the answer, not every return inside
+     the window (volatility A: 16.6 s to 0.63 s);
+   - the exponential deviation's root split, a band's width from its parts, a ratio's guard as `NULLIF`;
+   - correlation and covariance over the raw columns, not the masked pairs: the databases' own skip a pair with a
+     value missing;
+   - the closed exponential average's block before as a grouped total joined on;
+   - the correlation's clamp as `c / max(1, |c|)`, exact, reading c twice, not four times.
 
-**Step 3: a line's words in one pass.**
-- **What exists:** the translator already adds columns to a line one at a time (`TsToPure`'s `Lines.extended`), but the
-  island's seven words each still leave the line for a pipeline of their own.
-- **The rule:** a word that keeps its line's rows (one answer for each row) adds its column to that line beside the
-  others. A word whose rows are not its line's keeps today's join.
-  - The same word with the same arguments over the same line is computed once, the way the translator already reads
-    a source column once (`Lines.reads`).
-- **What the work finds first:** why each word leaves its line today, written into the PR. If that finding needs the
-  library to state which words keep their rows, it is a list in the library, never a guess from a name, and it goes
-  to the user first.
+**The measured result**, Snowflake's compile: macd C 501 s to 1.3 s (by hand 1.7 s); the island's Sharpe 316 s to
+11 s; the gallery's written-out size 2.35 million to 0.51 million nodes.
 
-**Step 4: the library, word by word.** These are ordinary PRs with every answer unchanged:
-- ramp in one pass;
-- the periods a year computed once a line;
-- constants such as a day's milliseconds written as constants;
-- the `FALSE` check folded;
-- any guard step 2 misses.
+## Changed from the first draft
+
+1. **Step 1, the written-out-size guard, did not land first.** #250 is held by the character pins (every one moved down)
+   and by the measurements above. The guard follows as its own PR (below).
+2. **Step 2's NULL-strict fact is a closed list in `NullGuards`**, not a fact on each SQL function. Its proof is the
+   answers on every in-process database, the corpus, and `run-cloud`, not a per-dialect test of each function.
+3. **Pieces the first draft did not name:** the root check (2), the constant arms (3), the date difference (4), and the
+   let sharing (5), a change to how the type checker expands a generic function.
+
+## What comes next, in the order measured
+
+1. **The written-out-size guard** (the first draft's step 1): the measure on the MIR after each dialect's passes, the
+   #TS gallery and the island's statements as a set, shrink-only pins, a planted violator.
+2. **A value a filter proves present, not tested again.** A rows form tests its value's points (`present`), and for a
+   line's own rows that test reads the line's number in time, though the line's filter already proved it non-null. The
+   lowering learns a column a SELECT's WHERE null-rejects is non-null there, and `IS NULL` of a non-null value folds
+   (a fact fixed by the query, never row data). By hand: vol_corr D 3.2 s to 1.8 s.
+3. **The documents' pairs trade** (80 s): each step of its chain reads the one before several times.
+4. **A line's words in one pass** (the first draft's step 3, unchanged): the island's queries of several words.
+5. **The gallery's long tail** (regression B, reversion B, ramp C, lead_lag): each by the hand-written comparison.
+6. **The island's harness**, only if `run-cloud` shows it: each of its queries makes a workspace of its own on Snowflake.
+
+Each is one PR, its answers unchanged, measured on the account before and after.
 
 ## What it will not do
 
-- Change any answer or add a register row.
-- Compute a value in Java. Float constants such as `LN(2.0)` and `1.0 - d` stay the database's. Their copies are text
-  size, not the multiplication (macd C writes its two decays 72 times).
-- Stage levels in temporary tables (#240, parked), or make the recursion a word's default (#246's design keeps the
-  closed form).
-- Branch the lowering by database. The rule is the same on every one; only the guard's measure runs per dialect.
-- Build the lean design's per-row binding (P1b). Where it would add a level, step 1's measure decides whether it pays.
+- Change any answer without the user's word, or add a register row.
+- Compute a value in Java. Float constants such as `LN(2.0)` and `1.0 - d` stay the database's.
+- Stage levels in temporary tables (#240, parked), or make the recursion a word's default.
+- Branch the lowering by database. The rules are the same on every one; only the guard's measure runs per dialect.
 
 ## The proof
 
-- **The answers:** each step keeps the #TS suites green: `//core:ts_documents_test`, `ts_island_test`,
-  `timeseries_library_test`, `ts_gsquant_parity`, and the replay's DuckDB, Postgres and ClickHouse targets. Snowflake
-  is checked by `run-cloud` on each PR's final commit.
-- **The sizes:** step 1 pins today's sizes. Steps 2 to 4 each move pins down only, with the measured before and after
-  on macd C, ramp C and the island's Sharpe.
-- **The target:** the three statements' compiles within ten times of their hand versions' (about 17 s, 5 s and 6 s),
-  and the #TS cloud jobs' wall time down from #239's 15.6 minutes towards 8. Both are measured on the account.
+- **The answers:** `//core:ts_documents_test`, `ts_island_test`, `ts_adversarial_test`, `ts_gsquant_parity_test`,
+  `timeseries_library_test`, the replay's targets, the corpus and IQ parity stay green; Snowflake by `run-cloud` on each
+  PR's final commit.
+- **The sizes:** the lean SQL pins move down only.
+- **The target:** the #TS cloud jobs' wall time down from `main`'s 16.6 minutes (the island) towards 8, measured on the
+  account by `run-cloud`.
 
 ## Tier and landing
 
-Tier 2 (`core/` and the guards): an xhigh audit, plus `run-heavy` and `run-cloud` on each final commit.
-1. **Step 1's PR:** the measure, the #TS set, the pins and the planted violator. It lands first, so each later PR's
-   pins can only move down.
-2. **Step 2's PR:** the strict fact, the rule and the per-dialect test.
-3. **Step 3's PR:** the translator, after its finding.
-4. **Step 4's PRs:** one each, needing no design beyond this page. They can start beside step 1.
+Tier 2 (`core/` and the guards): an xhigh audit, plus `run-heavy` and `run-cloud` on each final commit. #250 lands after
+#249 (the join fix it builds on) and #247 (the exponential averages), and after this page.
