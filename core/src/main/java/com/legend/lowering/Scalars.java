@@ -3099,11 +3099,24 @@ final class Scalars {
 
     /** Truncated elapsed time in {@code unitMs} chunks (Java toHours-style). */
     private static SqlExpr elapsed(SqlExpr d1, SqlExpr d2, long unitMs) {
+        if (sqlDate(d1) && sqlDate(d2)) {
+            // two dates, each its day's midnight: the elapsed time is whole days, exactly, so their difference in days
+            // times the unit's count in a day (a #TS line's number in time, written once a row: the lean SQL design,
+            // 2026-12-12); a BIGINT before the product, as the epoch's count is
+            return SqlExpr.Call.of(SqlFn.TIMES, new SqlExpr.Cast(new SqlExpr.Call(SqlFn.DATE_DIFF, List.of(
+                    new SqlExpr.DatePartLit(DatePart.DAY), d1, d2)), SqlType.Scalar.BIGINT, SqlExpr.Reason.OPERATOR),
+                    new SqlExpr.IntLit(86_400_000L / unitMs));
+        }
         return SqlExpr.Call.of(SqlFn.INT_DIVIDE,
                 SqlExpr.Call.of(SqlFn.MINUS,
                         new SqlExpr.Call(SqlFn.EPOCH_MS, List.of(d2)),
                         new SqlExpr.Call(SqlFn.EPOCH_MS, List.of(d1))),
                 new SqlExpr.IntLit(unitMs));
+    }
+
+    /** Whether {@code e}'s SQL type is a date: a day, no time of day. */
+    private static boolean sqlDate(SqlExpr e) {
+        return e.type() instanceof com.legend.sql.TypeFact.Typed t && t.type() == SqlType.Scalar.DATE;
     }
 
     /**

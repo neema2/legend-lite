@@ -16,7 +16,7 @@ channel_a	BigQuery	TypedExtendWindow	201	159446	1777167	204	17380	4
 channel_a	BigQuery	TypedFilter	31	16003	180246	57	971	0
 channel_a	BigQuery	TypedFold	13	8565	40551	37	2033	0
 channel_a	BigQuery	TypedGroupBy	47	28415	349362	55	1712	0
-channel_a	BigQuery	TypedIf	7	569	11892	0	0	5
+channel_a	BigQuery	TypedIf	7	352	9553	0	0	5
 channel_a	BigQuery	TypedJoin	4	2160	24802	8	0	0
 channel_a	BigQuery	TypedLimit	12	4715	34792	24	1162	0
 channel_a	BigQuery	TypedMatch	17	1105	29954	0	0	0
@@ -219,7 +219,7 @@ channel_a	BigQuery	meta::pure::functions::math::percentile_Number_MANY__Float_1_
 channel_a	BigQuery	meta::pure::functions::math::pi__Float_1_	1	26	1132	0	0	0
 channel_a	BigQuery	meta::pure::functions::math::plus_Decimal_MANY__Decimal_1_	1	72	1749	0	0	0
 channel_a	BigQuery	meta::pure::functions::math::plus_Float_MANY__Float_1_	2	199	4098	0	0	0
-channel_a	BigQuery	meta::pure::functions::math::plus_Integer_MANY__Integer_1_	14	660	24870	0	35	0
+channel_a	BigQuery	meta::pure::functions::math::plus_Integer_MANY__Integer_1_	14	530	23000	0	35	0
 channel_a	BigQuery	meta::pure::functions::math::plus_Number_MANY__Number_1_	5	310	9009	0	0	0
 channel_a	BigQuery	meta::pure::functions::math::pow_Number_1__Number_1__Number_1_	7	685	11336	0	0	0
 channel_a	BigQuery	meta::pure::functions::math::rem_Number_1__Number_1__Number_1_	13	2338	28954	0	211	0
@@ -326,7 +326,7 @@ channel_a	ClickHouse	TypedExtendWindow	201	285816	1911681	0	42337	4
 channel_a	ClickHouse	TypedFilter	31	27486	192817	10	1511	0
 channel_a	ClickHouse	TypedFold	13	6353	38431	0	17	0
 channel_a	ClickHouse	TypedGroupBy	47	52642	375013	4	3112	0
-channel_a	ClickHouse	TypedIf	7	2695	14053	0	0	5
+channel_a	ClickHouse	TypedIf	7	2478	11714	0	0	5
 channel_a	ClickHouse	TypedJoin	4	3566	26388	0	0	0
 channel_a	ClickHouse	TypedLimit	12	6346	36604	2	44	0
 channel_a	ClickHouse	TypedMatch	17	6752	35702	0	81	0
@@ -529,7 +529,7 @@ channel_a	ClickHouse	meta::pure::functions::math::percentile_Number_MANY__Float_
 channel_a	ClickHouse	meta::pure::functions::math::pi__Float_1_	1	326	1437	0	0	0
 channel_a	ClickHouse	meta::pure::functions::math::plus_Decimal_MANY__Decimal_1_	1	445	2127	0	0	0
 channel_a	ClickHouse	meta::pure::functions::math::plus_Float_MANY__Float_1_	2	911	4820	0	0	0
-channel_a	ClickHouse	meta::pure::functions::math::plus_Integer_MANY__Integer_1_	14	5423	29703	0	50	0
+channel_a	ClickHouse	meta::pure::functions::math::plus_Integer_MANY__Integer_1_	14	5248	27788	0	50	0
 channel_a	ClickHouse	meta::pure::functions::math::plus_Number_MANY__Number_1_	5	2087	10811	0	0	0
 channel_a	ClickHouse	meta::pure::functions::math::pow_Number_1__Number_1__Number_1_	7	2657	13343	0	0	0
 channel_a	ClickHouse	meta::pure::functions::math::rem_Number_1__Number_1__Number_1_	13	7690	34411	0	0	0
@@ -636,7 +636,7 @@ channel_a	Databricks	TypedExtendWindow	201	133343	1760292	0	16826	4
 channel_a	Databricks	TypedFilter	31	12317	177931	14	657	0
 channel_a	Databricks	TypedFold	13	2002	34511	0	0	0
 channel_a	Databricks	TypedGroupBy	47	18360	341451	4	138	0
-channel_a	Databricks	TypedIf	7	567	12212	0	0	5
+channel_a	Databricks	TypedIf	7	350	9873	0	0	5
 channel_a	Databricks	TypedJoin	4	1630	24456	0	0	0
 channel_a	Databricks	TypedLimit	12	2081	32676	3	28	0
 channel_a	Databricks	TypedMatch	17	1018	30625	0	50	0
@@ -839,7 +839,7 @@ channel_a	Databricks	meta::pure::functions::math::percentile_Number_MANY__Float_
 channel_a	Databricks	meta::pure::functions::math::pi__Float_1_	1	22	1174	0	0	0
 channel_a	Databricks	meta::pure::functions::math::plus_Decimal_MANY__Decimal_1_	1	56	1779	0	0	0
 channel_a	Databricks	meta::pure::functions::math::plus_Float_MANY__Float_1_	2	88	3625	0	0	0
-channel_a	Databricks	meta::pure::functions::math::plus_Integer_MANY__Integer_1_	14	786	25640	0	39	0
+channel_a	Databricks	meta::pure::functions::math::plus_Integer_MANY__Integer_1_	14	651	23765	0	39	0
 channel_a	Databricks	meta::pure::functions::math::plus_Number_MANY__Number_1_	5	218	8542	0	0	0
 channel_a	Databricks	meta::pure::functions::math::pow_Number_1__Number_1__Number_1_	7	343	11280	0	0	0
 channel_a	Databricks	meta::pure::functions::math::rem_Number_1__Number_1__Number_1_	13	1211	26974	0	0	0
@@ -946,7 +946,7 @@ channel_a	DuckDB	TypedExtendWindow	201	112474	1740629	0	16125	4
 channel_a	DuckDB	TypedFilter	31	9807	175629	10	292	0
 channel_a	DuckDB	TypedFold	13	1349	33936	0	23	0
 channel_a	DuckDB	TypedGroupBy	47	13508	336881	4	20	0
-channel_a	DuckDB	TypedIf	7	555	12242	0	0	5
+channel_a	DuckDB	TypedIf	7	338	9903	0	0	5
 channel_a	DuckDB	TypedJoin	4	1392	24242	0	0	0
 channel_a	DuckDB	TypedLimit	12	1622	32301	2	26	0
 channel_a	DuckDB	TypedMatch	17	837	30546	0	0	0
@@ -1149,7 +1149,7 @@ channel_a	DuckDB	meta::pure::functions::math::percentile_Number_MANY__Float_1__N
 channel_a	DuckDB	meta::pure::functions::math::pi__Float_1_	1	20	1178	0	0	0
 channel_a	DuckDB	meta::pure::functions::math::plus_Decimal_MANY__Decimal_1_	1	31	1760	0	0	0
 channel_a	DuckDB	meta::pure::functions::math::plus_Float_MANY__Float_1_	2	84	3633	0	0	0
-channel_a	DuckDB	meta::pure::functions::math::plus_Integer_MANY__Integer_1_	14	620	25558	0	32	0
+channel_a	DuckDB	meta::pure::functions::math::plus_Integer_MANY__Integer_1_	14	490	23688	0	32	0
 channel_a	DuckDB	meta::pure::functions::math::plus_Number_MANY__Number_1_	5	153	8507	0	0	0
 channel_a	DuckDB	meta::pure::functions::math::pow_Number_1__Number_1__Number_1_	7	315	11294	0	0	0
 channel_a	DuckDB	meta::pure::functions::math::rem_Number_1__Number_1__Number_1_	13	955	26796	0	0	0
@@ -1256,7 +1256,7 @@ channel_a	H2	TypedExtendWindow	201	125790	1868651	0	17404	4
 channel_a	H2	TypedFilter	29	12569	184461	11	1385	2
 channel_a	H2	TypedFold	3	390	8248	0	0	10
 channel_a	H2	TypedGroupBy	46	18840	358623	4	682	1
-channel_a	H2	TypedIf	7	597	16008	0	0	5
+channel_a	H2	TypedIf	7	380	13669	0	0	5
 channel_a	H2	TypedJoin	4	2204	27453	1	278	0
 channel_a	H2	TypedLimit	10	1686	34128	2	26	2
 channel_a	H2	TypedMatch	17	870	39671	0	0	0
@@ -1459,7 +1459,7 @@ channel_a	H2	meta::pure::functions::math::percentile_Number_MANY__Float_1__Numbe
 channel_a	H2	meta::pure::functions::math::pi__Float_1_	1	22	1712	0	0	0
 channel_a	H2	meta::pure::functions::math::plus_Decimal_MANY__Decimal_1_	1	33	2294	0	0	0
 channel_a	H2	meta::pure::functions::math::plus_Float_MANY__Float_1_	2	256	4869	0	0	0
-channel_a	H2	meta::pure::functions::math::plus_Integer_MANY__Integer_1_	14	664	33050	0	36	0
+channel_a	H2	meta::pure::functions::math::plus_Integer_MANY__Integer_1_	14	534	31180	0	36	0
 channel_a	H2	meta::pure::functions::math::plus_Number_MANY__Number_1_	5	259	11273	0	0	0
 channel_a	H2	meta::pure::functions::math::pow_Number_1__Number_1__Number_1_	7	425	15128	0	0	0
 channel_a	H2	meta::pure::functions::math::rem_Number_1__Number_1__Number_1_	13	1437	34194	0	152	0
@@ -1566,7 +1566,7 @@ channel_a	MariaDB	TypedExtendWindow	201	189319	1915289	234	39898	4
 channel_a	MariaDB	TypedFilter	31	17177	197720	50	1506	0
 channel_a	MariaDB	TypedFold	13	9557	48547	33	2408	0
 channel_a	MariaDB	TypedGroupBy	47	25958	371247	55	907	0
-channel_a	MariaDB	TypedIf	7	597	15329	0	0	5
+channel_a	MariaDB	TypedIf	7	380	12990	0	0	5
 channel_a	MariaDB	TypedJoin	4	2726	27587	12	468	0
 channel_a	MariaDB	TypedLimit	12	6549	42809	17	2112	0
 channel_a	MariaDB	TypedMatch	17	944	38096	0	0	0
@@ -1769,7 +1769,7 @@ channel_a	MariaDB	meta::pure::functions::math::percentile_Number_MANY__Float_1__
 channel_a	MariaDB	meta::pure::functions::math::pi__Float_1_	1	32	1625	0	0	0
 channel_a	MariaDB	meta::pure::functions::math::plus_Decimal_MANY__Decimal_1_	1	33	2197	0	0	0
 channel_a	MariaDB	meta::pure::functions::math::plus_Float_MANY__Float_1_	2	88	4507	0	0	0
-channel_a	MariaDB	meta::pure::functions::math::plus_Integer_MANY__Integer_1_	14	672	31700	0	38	0
+channel_a	MariaDB	meta::pure::functions::math::plus_Integer_MANY__Integer_1_	14	542	29830	0	38	0
 channel_a	MariaDB	meta::pure::functions::math::plus_Number_MANY__Number_1_	5	163	10692	0	0	0
 channel_a	MariaDB	meta::pure::functions::math::pow_Number_1__Number_1__Number_1_	7	425	14449	0	82	0
 channel_a	MariaDB	meta::pure::functions::math::rem_Number_1__Number_1__Number_1_	13	2171	33683	8	144	0
@@ -1876,7 +1876,7 @@ channel_a	MySQL	TypedExtendWindow	201	191594	1908114	245	39839	4
 channel_a	MySQL	TypedFilter	31	18984	198046	55	2321	0
 channel_a	MySQL	TypedFold	13	12801	51450	68	3288	0
 channel_a	MySQL	TypedGroupBy	47	30130	373319	55	2108	0
-channel_a	MySQL	TypedIf	7	597	14986	0	0	5
+channel_a	MySQL	TypedIf	7	380	12647	0	0	5
 channel_a	MySQL	TypedJoin	4	2726	27391	12	468	0
 channel_a	MySQL	TypedLimit	12	8755	44555	31	3044	0
 channel_a	MySQL	TypedMatch	17	944	37263	0	0	0
@@ -2079,7 +2079,7 @@ channel_a	MySQL	meta::pure::functions::math::percentile_Number_MANY__Float_1__Nu
 channel_a	MySQL	meta::pure::functions::math::pi__Float_1_	1	32	1576	0	0	0
 channel_a	MySQL	meta::pure::functions::math::plus_Decimal_MANY__Decimal_1_	1	33	2148	0	0	0
 channel_a	MySQL	meta::pure::functions::math::plus_Float_MANY__Float_1_	2	88	4409	0	0	0
-channel_a	MySQL	meta::pure::functions::math::plus_Integer_MANY__Integer_1_	14	672	31014	0	38	0
+channel_a	MySQL	meta::pure::functions::math::plus_Integer_MANY__Integer_1_	14	542	29144	0	38	0
 channel_a	MySQL	meta::pure::functions::math::plus_Number_MANY__Number_1_	5	163	10447	0	0	0
 channel_a	MySQL	meta::pure::functions::math::pow_Number_1__Number_1__Number_1_	7	425	14106	0	82	0
 channel_a	MySQL	meta::pure::functions::math::rem_Number_1__Number_1__Number_1_	13	1675	32534	8	144	0
@@ -2186,7 +2186,7 @@ channel_a	Postgres	TypedExtendWindow	201	131404	1761305	7	18888	4
 channel_a	Postgres	TypedFilter	31	13055	179008	20	785	0
 channel_a	Postgres	TypedFold	13	5363	37710	40	1024	0
 channel_a	Postgres	TypedGroupBy	47	19933	343128	4	759	0
-channel_a	Postgres	TypedIf	7	569	12046	0	0	5
+channel_a	Postgres	TypedIf	7	352	9707	0	0	5
 channel_a	Postgres	TypedJoin	4	1600	24530	0	0	0
 channel_a	Postgres	TypedLimit	12	2010	32487	5	60	0
 channel_a	Postgres	TypedMatch	17	870	30117	0	0	0
@@ -2389,7 +2389,7 @@ channel_a	Postgres	meta::pure::functions::math::percentile_Number_MANY__Float_1_
 channel_a	Postgres	meta::pure::functions::math::pi__Float_1_	1	22	1150	0	0	0
 channel_a	Postgres	meta::pure::functions::math::plus_Decimal_MANY__Decimal_1_	1	56	1755	0	0	0
 channel_a	Postgres	meta::pure::functions::math::plus_Float_MANY__Float_1_	2	130	3619	0	0	0
-channel_a	Postgres	meta::pure::functions::math::plus_Integer_MANY__Integer_1_	14	727	25245	0	36	0
+channel_a	Postgres	meta::pure::functions::math::plus_Integer_MANY__Integer_1_	14	597	23375	0	36	0
 channel_a	Postgres	meta::pure::functions::math::plus_Number_MANY__Number_1_	5	235	8439	0	0	0
 channel_a	Postgres	meta::pure::functions::math::pow_Number_1__Number_1__Number_1_	7	861	11630	0	161	0
 channel_a	Postgres	meta::pure::functions::math::rem_Number_1__Number_1__Number_1_	13	9734	35185	21	483	0
@@ -2496,7 +2496,7 @@ channel_a	SQLite	TypedExtendWindow	201	193249	1821536	218	52081	4
 channel_a	SQLite	TypedFilter	31	15511	179809	53	963	0
 channel_a	SQLite	TypedFold	13	5511	37125	62	1272	0
 channel_a	SQLite	TypedGroupBy	47	30723	351449	65	2798	0
-channel_a	SQLite	TypedIf	7	566	11714	0	0	5
+channel_a	SQLite	TypedIf	7	366	9392	0	0	5
 channel_a	SQLite	TypedJoin	4	1716	24258	8	0	0
 channel_a	SQLite	TypedLimit	12	4196	33971	36	1247	0
 channel_a	SQLite	TypedMatch	17	837	29261	0	0	0
@@ -2699,7 +2699,7 @@ channel_a	SQLite	meta::pure::functions::math::percentile_Number_MANY__Float_1__N
 channel_a	SQLite	meta::pure::functions::math::pi__Float_1_	1	34	1115	0	0	0
 channel_a	SQLite	meta::pure::functions::math::plus_Decimal_MANY__Decimal_1_	0	0	0	0	0	1
 channel_a	SQLite	meta::pure::functions::math::plus_Float_MANY__Float_1_	2	98	3493	0	0	0
-channel_a	SQLite	meta::pure::functions::math::plus_Integer_MANY__Integer_1_	14	1434	25618	0	288	0
+channel_a	SQLite	meta::pure::functions::math::plus_Integer_MANY__Integer_1_	14	1321	23765	0	288	0
 channel_a	SQLite	meta::pure::functions::math::plus_Number_MANY__Number_1_	3	128	4820	0	0	2
 channel_a	SQLite	meta::pure::functions::math::pow_Number_1__Number_1__Number_1_	7	379	10819	0	0	0
 channel_a	SQLite	meta::pure::functions::math::rem_Number_1__Number_1__Number_1_	12	1178	23642	0	0	1
@@ -2806,7 +2806,7 @@ channel_a	Snowflake	TypedExtendWindow	201	131313	1803730	0	17560	4
 channel_a	Snowflake	TypedFilter	31	13295	185740	19	1429	0
 channel_a	Snowflake	TypedFold	13	3771	38862	0	646	0
 channel_a	Snowflake	TypedGroupBy	47	20622	353783	4	873	0
-channel_a	Snowflake	TypedIf	7	567	13521	0	0	5
+channel_a	Snowflake	TypedIf	7	350	11182	0	0	5
 channel_a	Snowflake	TypedJoin	4	1600	25374	0	0	0
 channel_a	Snowflake	TypedLimit	12	3296	36352	2	199	0
 channel_a	Snowflake	TypedMatch	17	1984	34819	0	216	0
@@ -3009,7 +3009,7 @@ channel_a	Snowflake	meta::pure::functions::math::percentile_Number_MANY__Float_1
 channel_a	Snowflake	meta::pure::functions::math::pi__Float_1_	1	22	1361	0	0	0
 channel_a	Snowflake	meta::pure::functions::math::plus_Decimal_MANY__Decimal_1_	1	125	2035	0	0	0
 channel_a	Snowflake	meta::pure::functions::math::plus_Float_MANY__Float_1_	2	127	4492	0	0	0
-channel_a	Snowflake	meta::pure::functions::math::plus_Integer_MANY__Integer_1_	14	734	28206	0	37	0
+channel_a	Snowflake	meta::pure::functions::math::plus_Integer_MANY__Integer_1_	14	604	26336	0	37	0
 channel_a	Snowflake	meta::pure::functions::math::plus_Number_MANY__Number_1_	5	385	10249	0	0	0
 channel_a	Snowflake	meta::pure::functions::math::pow_Number_1__Number_1__Number_1_	7	363	12645	0	0	0
 channel_a	Snowflake	meta::pure::functions::math::rem_Number_1__Number_1__Number_1_	13	1211	30888	0	0	0
@@ -3116,7 +3116,7 @@ channel_a	Trino	TypedExtendWindow	201	188805	1818502	0	32780	4
 channel_a	Trino	TypedFilter	31	15630	181545	13	1055	0
 channel_a	Trino	TypedFold	13	2669	35027	0	34	0
 channel_a	Trino	TypedGroupBy	47	27779	351016	4	634	0
-channel_a	Trino	TypedIf	7	569	12032	0	0	5
+channel_a	Trino	TypedIf	7	352	9693	0	0	5
 channel_a	Trino	TypedJoin	4	2014	24936	0	0	0
 channel_a	Trino	TypedLimit	12	3181	33726	3	44	0
 channel_a	Trino	TypedMatch	17	1762	31030	0	50	0
@@ -3319,7 +3319,7 @@ channel_a	Trino	meta::pure::functions::math::percentile_Number_MANY__Float_1__Nu
 channel_a	Trino	meta::pure::functions::math::pi__Float_1_	1	22	1148	0	0	0
 channel_a	Trino	meta::pure::functions::math::plus_Decimal_MANY__Decimal_1_	1	56	1753	0	0	0
 channel_a	Trino	meta::pure::functions::math::plus_Float_MANY__Float_1_	2	88	3573	0	0	0
-channel_a	Trino	meta::pure::functions::math::plus_Integer_MANY__Integer_1_	14	1146	25636	0	47	0
+channel_a	Trino	meta::pure::functions::math::plus_Integer_MANY__Integer_1_	14	971	23721	0	47	0
 channel_a	Trino	meta::pure::functions::math::plus_Number_MANY__Number_1_	5	274	8468	0	0	0
 channel_a	Trino	meta::pure::functions::math::pow_Number_1__Number_1__Number_1_	7	455	11210	0	0	0
 channel_a	Trino	meta::pure::functions::math::rem_Number_1__Number_1__Number_1_	13	1886	27311	0	0	0
@@ -3450,7 +3450,7 @@ core	DuckDB	TypedFold	26	3947	84053	0	215	0
 core	DuckDB	TypedFrom	68	13261	322312	30	240	0
 core	DuckDB	TypedGetAll	1	80	2041	0	0	0
 core	DuckDB	TypedGroupBy	124	21709	526454	6	402	0
-core	DuckDB	TypedIf	5	459	11484	0	0	0
+core	DuckDB	TypedIf	5	369	10542	0	0	0
 core	DuckDB	TypedJoin	27	11757	361385	8	1138	0
 core	DuckDB	TypedLimit	41	6103	140192	10	30	0
 core	DuckDB	TypedMap	5	1578	23914	0	0	0
@@ -3587,7 +3587,7 @@ core	DuckDB	meta::pure::functions::math::percentile_Number_MANY__Float_1__Boolea
 core	DuckDB	meta::pure::functions::math::percentile_Number_MANY__Float_1__Number_$0_1$_	1	94	2281	0	0	0
 core	DuckDB	meta::pure::functions::math::pi__Float_1_	1	20	1151	0	0	0
 core	DuckDB	meta::pure::functions::math::plus_Decimal_MANY__Decimal_1_	3	105	4679	0	0	0
-core	DuckDB	meta::pure::functions::math::plus_Integer_MANY__Integer_1_	7	198	11713	0	0	0
+core	DuckDB	meta::pure::functions::math::plus_Integer_MANY__Integer_1_	7	147	10994	0	0	0
 core	DuckDB	meta::pure::functions::math::pow_Number_1__Number_1__Number_1_	2	73	2828	0	0	0
 core	DuckDB	meta::pure::functions::math::rem_Number_1__Number_1__Number_1_	1	26	1389	0	0	0
 core	DuckDB	meta::pure::functions::math::round_Float_1__Integer_1__Float_1_	1	40	1415	0	0	0

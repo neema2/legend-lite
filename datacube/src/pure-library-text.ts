@@ -998,10 +998,10 @@ function timeseries::weekday<T,D,O>(t: Relation<T>[1], date: ColSpec<D⊆T>[1], 
 // SPX) -- and 1 - r_squared is then below 0, whose sqrt refuses, as legend-pure's does. None stays none. (The user,
 // 2026-11-04: clamp the correlation, option A; exact decimals ruled out: no exact root, the databases' statistics in
 // double, and none on SQLite. docs/SEMANTICS_REGISTER.md S148: gs-quant's rolling corr is unclamped, its r_squared
-// never above 1.)
+// never above 1.) c / max(1, |c|): exact, c read twice (lean SQL, 2026-12-12).
 function timeseries::bounded(c: Number[0..1]): Number[0..1]
 {
-  if($c->isEmpty(), |[], |if($c->toOne() > 1.0, |1.0, |if($c->toOne() < -1.0, |-1.0, |$c->toOne())))
+  if($c->isEmpty(), |[], |$c->toOne() / max(1.0, abs($c->toOne())))
 }
 
 // The correlation of the pairs (gs-quant's correlation, of the returns its caller reads).

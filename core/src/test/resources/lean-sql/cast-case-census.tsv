@@ -1,5 +1,5 @@
 database	reason	casts	cases
-BigQuery	carrier	392	134
+BigQuery	carrier	392	126
 BigQuery	conform	0	0
 BigQuery	database_text	0	0
 BigQuery	declared	578	0
@@ -11,7 +11,7 @@ BigQuery	print	192	187
 BigQuery	raise	0	70
 BigQuery	slot	0	0
 BigQuery	user	114	3
-ClickHouse	carrier	341	121
+ClickHouse	carrier	341	113
 ClickHouse	conform	0	0
 ClickHouse	database_text	0	0
 ClickHouse	declared	579	0
@@ -23,7 +23,7 @@ ClickHouse	print	192	187
 ClickHouse	raise	0	69
 ClickHouse	slot	0	0
 ClickHouse	user	115	3
-Databricks	carrier	313	121
+Databricks	carrier	313	113
 Databricks	conform	0	0
 Databricks	database_text	0	0
 Databricks	declared	579	0
@@ -35,7 +35,7 @@ Databricks	print	144	187
 Databricks	raise	0	69
 Databricks	slot	0	0
 Databricks	user	115	3
-DuckDB	carrier	313	121
+DuckDB	carrier	313	113
 DuckDB	conform	0	0
 DuckDB	database_text	0	0
 DuckDB	declared	579	0
@@ -47,7 +47,7 @@ DuckDB	print	144	187
 DuckDB	raise	0	69
 DuckDB	slot	0	0
 DuckDB	user	115	3
-H2	carrier	283	134
+H2	carrier	283	126
 H2	conform	0	0
 H2	database_text	0	0
 H2	declared	578	0
@@ -59,7 +59,7 @@ H2	print	144	187
 H2	raise	0	70
 H2	slot	0	0
 H2	user	114	3
-MariaDB	carrier	361	134
+MariaDB	carrier	361	126
 MariaDB	conform	0	0
 MariaDB	database_text	0	0
 MariaDB	declared	578	0
@@ -71,7 +71,7 @@ MariaDB	print	144	187
 MariaDB	raise	0	70
 MariaDB	slot	0	0
 MariaDB	user	114	3
-MySQL	carrier	361	134
+MySQL	carrier	361	126
 MySQL	conform	0	0
 MySQL	database_text	0	0
 MySQL	declared	578	0
@@ -83,7 +83,7 @@ MySQL	print	144	187
 MySQL	raise	0	70
 MySQL	slot	0	0
 MySQL	user	114	3
-Postgres	carrier	361	134
+Postgres	carrier	361	126
 Postgres	conform	0	0
 Postgres	database_text	0	0
 Postgres	declared	627	0
@@ -95,7 +95,7 @@ Postgres	print	144	187
 Postgres	raise	0	70
 Postgres	slot	0	0
 Postgres	user	114	3
-SQLite	carrier	361	134
+SQLite	carrier	361	126
 SQLite	conform	0	0
 SQLite	database_text	0	0
 SQLite	declared	627	0
@@ -107,7 +107,7 @@ SQLite	print	144	187
 SQLite	raise	0	70
 SQLite	slot	0	0
 SQLite	user	114	3
-Snowflake	carrier	341	121
+Snowflake	carrier	341	113
 Snowflake	conform	0	0
 Snowflake	database_text	0	0
 Snowflake	declared	579	0
@@ -119,7 +119,7 @@ Snowflake	print	192	187
 Snowflake	raise	0	69
 Snowflake	slot	0	0
 Snowflake	user	115	3
-Trino	carrier	313	121
+Trino	carrier	313	113
 Trino	conform	0	0
 Trino	database_text	0	0
 Trino	declared	579	0

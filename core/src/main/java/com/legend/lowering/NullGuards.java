@@ -38,6 +38,11 @@ final class NullGuards {
     private static final Set<SqlFn> STRICT = java.util.Collections.unmodifiableSet(java.util.EnumSet.of(SqlFn.PLUS,
             SqlFn.MINUS, SqlFn.TIMES, SqlFn.NEGATE, SqlFn.ABS));
 
+    /** SQL's functions that raise nothing of their own on any dialect, though a NULL operand need not make them NULL
+     *  (Postgres' GREATEST passes over a NULL, Snowflake's answers NULL): never read for strictness, only for quiet. */
+    private static final Set<SqlFn> QUIET = java.util.Collections.unmodifiableSet(java.util.EnumSet.of(SqlFn.GREATEST,
+            SqlFn.LEAST));
+
     private NullGuards() {
     }
 
@@ -156,12 +161,25 @@ final class NullGuards {
     }
 
     /** A division that raises nothing and is NULL for a NULL operand on every database: its divisor a
-     *  {@code NULLIF(..., 0)} or a literal other than zero. */
+     *  {@code NULLIF(..., 0)}, a literal other than zero, or a {@code GREATEST} of a literal above zero (at least that
+     *  literal, or NULL: never zero -- timeseries::bounded's {@code c / max(1.0, abs(c))}). */
     private static boolean safeDivisor(SqlExpr.Call div) {
         SqlExpr d = div.args().get(1);
         return d instanceof SqlExpr.Call n && n.fn() == SqlFn.NULLIF && n.args().size() == 2 && zero(n.args().get(1))
                 || (d instanceof SqlExpr.IntLit || d instanceof SqlExpr.FloatLit || d instanceof SqlExpr.DecimalLit)
-                        && !zero(d);
+                        && !zero(d)
+                || unwrapped(d) instanceof SqlExpr.Call g && g.fn() == SqlFn.GREATEST
+                        && g.args().stream().anyMatch(NullGuards::positive);
+    }
+
+    /** Whether {@code e} is a literal above zero (through casts and parentheses). */
+    private static boolean positive(SqlExpr e) {
+        return switch (unwrapped(e)) {
+            case SqlExpr.IntLit i -> i.value() > 0;
+            case SqlExpr.FloatLit f -> f.value() > 0;
+            case SqlExpr.DecimalLit dl -> dl.value().signum() > 0;
+            default -> false;
+        };
     }
 
     /** Whether {@code e} is NULL wherever {@code g} is: {@code g} itself, or a strict operator or a cast over it. */
@@ -193,7 +211,7 @@ final class NullGuards {
         return switch (e) {
             case SqlExpr.Group grp -> quietBut(grp.inner(), guarded);
             case SqlExpr.Cast cast -> SqlExpr.raisesNothing(cast) && quietBut(cast.value(), guarded);
-            case SqlExpr.Call call when STRICT.contains(call.fn()) || nullPassing(call) ->
+            case SqlExpr.Call call when STRICT.contains(call.fn()) || QUIET.contains(call.fn()) || nullPassing(call) ->
                     call.args().stream().allMatch(a -> quietBut(a, guarded));
             case SqlExpr.Column col -> true;
             case SqlExpr.IntLit lit -> true;
