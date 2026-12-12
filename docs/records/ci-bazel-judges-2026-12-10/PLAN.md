@@ -942,10 +942,11 @@ to 31):
 
 **As built: the #TS split (#239, 2026-12-11).**
 
-**Approved by the user, 2026-12-11:** (pending: dealing the #TS tests by count, not by measured time)
+**Approved by the user, 2026-12-12:** asked "On #239, accept splitting the replay tests by count?": "Yes write the
+design, and yes to all four".
 
-Item 5 of the ranking above, built by count where item 5 says "dealt by their times" (a departure for the user to
-rule on); item 7 measured, then dropped:
+Item 5 of the ranking above, built by count where item 5 says "dealt by their times" (a departure the user approved,
+above); item 7 measured, then dropped:
 - **The island:**
   - `everyFunctionOfTheCatalogPlansAndRuns` is eight test methods. Each plans and runs every eighth of the catalog's
     106 calls and holds them as before (`TsIslandTest.CATALOG_PARTS`).
