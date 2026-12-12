@@ -1,0 +1,33 @@
+# The embedded key through a view, on legend-engine, legend-pure and lite (2026-12-10)
+
+The user's rulings on #195's verdict move, 2026-12-10:
+- "let's run engine first and see what it does then decide";
+- then: "Check engine and pure both to make sure both consistent then yes fix lite with a PR first then 195".
+
+The shape: a set whose embedded block has `~primaryKey(T.FID)`, reached on a relation rooted on a view `V` of `T` that
+does not carry `FID`. The query is `|v::Q.all()->project(~[id: p|$p.id, name: p|$p.firm.name])` (`v::P` for `direct`)
+over the one row `(1, 'Acme', 10)`.
+
+| File | Spelling | legend-engine (run: `//tools/engine-runner:testable`) | legend-pure (compile verdict, read from the pinned source; it has no relational execution) | lite on main (`914ec45bc`) | lite with #195 |
+|---|---|---|---|---|---|
+| `plain.pure` | a child `extends` the parent over `T` and is rooted on `V` (`~mainTable`), one mapping | **answers** `[{"id":1,"name":"Acme"}]` | **refused**: "Cannot specify main table explicitly for extended mapping [child]" | refused: "column 'T.FID' is read under view 'V', which declares no column carrying it" | refused (the same) |
+| `subst.pure` | as plain, the parent through `include v::m1[v::db1->v::db2]`, `db2` standalone | **answers** | **refused**, the same (its validator would also say "v::db2 does not include v::db1", but processing fails first) | answers `[[1, Acme]]` | refused ("is read under view") |
+| `subst_incl.pure` | as subst, `db2` includes `db1` | **answers** | **refused**, the same | answers `[[1, Acme]]` | refused ("is read under view") |
+| `direct.pure` | no `extends`: the set itself is rooted on `V`, its embedded key names `[db]T.FID` | **answers** | **compiles**: an embedded key's columns are checked only to exist on the relation they name | refused ("is read under view") | refused (the same) |
+
+legend-pure's citations, under the pinned checkout's
+`legend-pure-store/legend-pure-store-relational/legend-pure-m2-store-relational-grammar/src/main/java/org/finos/legend/pure/m2/relational/serialization/grammar/v1/`:
+- **`extends` with its own `~mainTable` is refused:** `processor/RelationalInstanceSetImplementationProcessor.java:129-141`
+  (line 140). The test `TestMainTableForExtendedMapping.testUserDefinedMainTableNotAllowedForExtendedMapping` expects
+  it.
+- **The embedded `~primaryKey` is checked only for the column existing on the relation it names:**
+  - `RelationalPropertyMappingProcessor.java:120` and `RelationalInstanceSetImplementationProcessor.java:226-235`;
+  - `DatabaseProcessor.java:488-537`, whose only error is at `:530-536`.
+
+  Nothing compares it with the set's main table or a view, and no legend-pure Pure function reads an embedded set's
+  key: `functions.pure:191-216` reads a root set's key only.
+- **No view rule** refuses a base-table column that a view does not carry: `ViewProcessing.java:81-111`.
+- **Store substitution requires the new store to include the old one**, in the dsl-mapping grammar's
+  `validator/MappingValidator.java:357-363`; validation runs after processing.
+- **legend-pure has no mapping-to-SQL execution**, only raw-SQL natives (`platform_store_relational/functions.pure:26-48`).
+  Its answer is the compile verdict.

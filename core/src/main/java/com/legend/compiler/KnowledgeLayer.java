@@ -476,10 +476,10 @@ public final class KnowledgeLayer {
             }
         }
         // full-arg pass-through: source/offsets/per-element imports,
-        // per-element sources and unclaimed sections all survive
+        // per-element sources, unclaimed sections and spans all survive
         return new ParsedModel(out, parsed.imports(), parsed.source(),
                 parsed.elementOffsets(), parsed.elementImports(),
-                parsed.elementSources(), parsed.unclaimedSections());
+                parsed.elementSources(), parsed.unclaimedSections(), parsed.elementSpans());
     }
 
     /**

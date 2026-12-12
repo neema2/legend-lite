@@ -134,9 +134,12 @@ final class StoreSubstitutionRewrite {
                             j.enumMapped());
             case PropertyMapping.Expression e -> new PropertyMapping.Expression(
                     e.propertyName(), op(e.expression(), m));
+            // its ~primaryKey substituted with the rest: the two-argument rebuild dropped it, so a view's frame
+            // (ViewRelation.pmThroughFrame) never saw it on a path through this rewrite (the NameResolver drops, 2)
             case PropertyMapping.Embedded e -> new PropertyMapping.Embedded(
                     e.propertyName(),
-                    e.propertyMappings().stream().map(x -> pm(x, m)).toList());
+                    e.propertyMappings().stream().map(x -> pm(x, m)).toList(),
+                    e.primaryKey().stream().map(k -> op(k, m)).toList());
             case PropertyMapping.InlineEmbedded ie -> ie;
             case PropertyMapping.OtherwiseEmbedded oe ->
                     new PropertyMapping.OtherwiseEmbedded(oe.propertyName(),

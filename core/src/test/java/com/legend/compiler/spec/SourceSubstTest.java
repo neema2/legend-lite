@@ -133,4 +133,13 @@ class SourceSubstTest {
         assertNull(SourceSubst.inlineLets(new LambdaFunction(List.of(),
                 List.of(new CInteger(1L), new Variable("x")))));
     }
+
+    /** The folded lambda keeps the lambda's own span (the NameResolver drops, 2: the rebuild dropped it). */
+    @Test
+    void inliningLetsKeepsTheLambdasSpan() {
+        var at = new com.legend.protocol.SourceInfo("t.pure", 1, 2, 3, 4);
+        LambdaFunction out = SourceSubst.inlineLets(new LambdaFunction(List.of(),
+                List.of(let("a", new CInteger(1L)), new Variable("a")), at));
+        assertEquals(at, java.util.Objects.requireNonNull(out).pos());
+    }
 }

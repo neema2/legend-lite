@@ -1988,7 +1988,7 @@ class NameResolverTest {
     // =================================================================
     // Every rebuild keeps every component (the NameResolver drops, 2026-12-10): each record built with every
     // component set, a name in it resolved, and every component but the resolved ones back as it was -- spans
-    // included, which the records' equals leaves out. NameResolverRebuildGuardTest holds the class of fault (every
+    // included, which the records' equals leaves out. RebuildGuardTest holds the class of fault (every
     // record the resolver makes, by its canonical constructor); these hold each rebuild's behaviour.
     // =================================================================
 

@@ -94,3 +94,158 @@ flag, seam or door); `OneEqualityLedgerTest` unchanged (no comparison code added
   on resolved trees; no reader after D compares them.
 - **Tests:** `//core:core_tests_compiler`, `_platform`, `_normalizer` and `_protocol` green, the 19 new tests (18 in
   `NameResolverTest` and the guard) among them.
+
+## 6. Part 2: the rebuilders outside the resolver (2026-12-10, after #191)
+
+The orchestrator's go, after the step-1 table. The guard form was chosen as (A): an exact canonical-constructor rule
+over a declared list of rebuilders.
+
+### The probe
+
+An ArchUnit census measured the alternatives:
+- core's product classes make about **8,700** convenience-constructor calls on records;
+- the front end alone makes 526, about 144 of them rebuild-like by a heuristic (the method also reads a component of
+  the same record type), and many of those are still fresh synthesis.
+
+So a whole-core canonical rule would refuse legitimate fresh construction, and the guard is a declared list instead.
+
+| Site | Drop | Read after by | Effect |
+|---|---|---|---|
+| `StoreSubstitutionRewrite.pm` | an embedded `~primaryKey` (2/3) | `ViewRelation.pmThroughFrame` (a key the view does not carry is refused) | **none reachable** (see the correction below) |
+| `AssociationSynthesis.withInjectedPMs` | the same, when an association's mappings are injected into an embedded block | the same | none reachable, as above |
+| `Compiler.boot`/`withoutPreludeShadows`/`normalizeWithSystem`, `KnowledgeLayer` | `ParsedModel.elementSpans` (7/8) | `ParsedModel.position()`, read on the model before resolution | none |
+| `Compiler.parseSources` | every file's `unclaimedSections` (6/8): a module of several files reported none | only parse output's readers | none today; a module now reports them (their offsets are into their own file's text, and an `UnclaimedSection` names no file: a follow-up before anything reads them) |
+| `Compiler.boot` | the prelude's unclaimed sections and spans (6/8) | as above | none (it has none) |
+| `ValueSpecification.withChildren` | `LambdaFunction`/`ColSpecArray` spans; a `ColSpec`'s stereotypes and tagged values; `AppliedProperty`'s span (a literal `null`) | emitters on unresolved trees | none: these were the four W1.2 `@KnownDefect` tests of `WithChildrenFieldPreservationTest`, which pass now and lose the marker |
+| `SourceSubst` | `NewInstance.typeMultiplicityArguments`; `LambdaFunction`/`PureCollection`/`ColSpecArray` spans; `AppliedProperty`'s span (a literal `null`) | the typer ignores the multiplicity arguments and places errors by `AppliedFunction.pos` | none |
+| Left as they are | `AssociationSynthesis.synthesizeAssociationMapping`, `Compiler.resolveNames`/`resolveQuery`, `Compiler.Layer` | fresh constructions, not rebuilds | — |
+
+**Items 1-2, what a drop could change.** The rebuild ran on more paths than the include:
+- `StoreSubstitutionRewrite.applyWith` also serves the import-scope rewrite (`qualifyStoreRefs`, `MappingPrePass:108`),
+  which rewrites every set of a mapping whose shadowed short store name an import qualifies, with no include at all.
+- An `extends` across a substituted include (`MappingClosures:224-226`, `MappingPrePass.flattenExtends`) merges a
+  parent's embedded block into a child set that may be rooted on its own view.
+
+On those paths a dropped key never reached the view's frame. So an embedded key that a view does not carry compiled,
+and answered, where the same mapping written plainly is refused "is read under view". **The fix refuses it on every
+path: a verdict moves, from an answer to a refusal.** It is consistent with the plain path, but it is a move: lite
+enforces no "the new store includes the old" rule (`ModelIntegrity:386-391` checks only that both sides name a
+store), so the step-1 table's first correction ("cannot happen") was wrong.
+
+**Proven on the `extends` path** (the probe, kept in the record's scratch and not committed until the user rules):
+- The parent set `*v::P[parent]` is over table `[db1]T`, with `firm ( ~primaryKey([db1]T.fid) name: [db1]T.fname )`.
+- It reaches `v::m2` through `include v::m1[v::db1->v::db2]`.
+- The child `*v::Q[child] extends [parent]` is rooted on `[db2]V`, a view of `T` that carries `id` and `fname` and not
+  `fid`.
+- `|v::Q.all()->project(~[id: p|$p.id, name: p|$p.firm.name])`: **on main, answered `[[1, Acme]]`; with this PR,
+  refused** "'v::m2' failed to normalize this class: column 'T.fid' is read under view 'V', which declares no column
+  carrying it".
+
+Not moving on the two other probes:
+- a substituted include of a view-rooted set: the included mapping's own normalization refuses first;
+- a shadowed store name under an import: it was refused before and after.
+
+The import-shadowing rewrite (`qualifyStoreRefs`) can still flip a mapping where nothing else refuses first. The
+association-injection path has the same shape.
+
+**No input in the repository or the pinned upstream sources reaches it.**
+- Every embedded block's key in the repo is over a table: corpus `02-embedded-nested`, `12-embedded` and
+  `03-embedded-otherwise`, `repro/otherwise`, stress 56 and 82.
+- The pinned legend-engine and legend-pure embedded keys have no view on those sets and no include.
+
+Whether legend-engine refuses or answers this shape is not known: there is no register row for the "is read under
+view" refusal, a gap that predates this PR, which widens where the refusal applies. **This goes to the user before
+landing.**
+
+A side effect, no output change: `collectDatabases` (`StoreSubstitutionRewrite:212`) runs the same rewrite with a
+recording map, so it now also records the stores an embedded key names. `qualifyStoreRefs` may therefore fire where the
+only shadowed short name is in an embedded key; nothing reads a key's database after that.
+
+The test `aStoreSubstitutionKeepsAnEmbeddedKeySubstituted` pins the rebuild itself (the key survives, its store
+substituted). The association-injection rebuild is held by the guard alone: reaching it needs a multi-hop association
+into an embedded block.
+
+### The guard
+
+`RebuildGuardTest` (renamed from `NameResolverRebuildGuardTest`) applies the canonical-constructor rule to every listed
+rebuilder:
+- `NameResolver`;
+- `SourceSubst`;
+- `ValueSpecification.withChildren`;
+- `StoreSubstitutionRewrite`;
+- `AssociationSynthesis.withInjectedPMs`;
+- `Compiler.parseSources`/`boot`/`withoutPreludeShadows`/`normalizeWithSystem`;
+- `KnowledgeLayer`.
+
+Each entry has a line saying why it rebuilds, and the javadoc says a new rebuilder is added there. A second test
+checks that every listed method exists and rebuilds a record, so the list cannot go stale. Literal-`null` spans are held
+by behavioural tests.
+
+More rebuilders with the same shape, found by the audit and **not listed or fixed here** (follow-ups):
+- `AlphaRename.apply` (`:29-50`) uses convenience constructors:
+  - `ColSpec`'s 5-argument one, which drops `qualified` (recomputed), `colType`, `colTypeMult` and the annotations;
+  - `AppliedProperty`, which drops `pos` and `ownerClass`;
+  - `PureCollection`, `ColSpecArray`, `LambdaFunction` and `Variable`, which drop their spans.
+
+  It runs before `SourceSubst` on every inlined body (`Overloads:406-411`), so inlined bodies still lose those there.
+- An `Otherwise` embedded block's key: `MappingFromProtocol:700-708` drops it, and the model record has no component
+  for it, so the fix covers `Embedded` only.
+- `StaticFold.fold` (`:150-155`) and `ColumnHygiene.rename` (`:229-232`), the same shape.
+
+Nothing reads those components after typing today.
+
+The guard's limits:
+- Classes declared inside a listed method (`Compiler$1`) are not covered; none exist today.
+- A rebuild through a record's own static factory is invisible.
+- A canonical call passed a literal default is invisible, which is why each fixed span has a behavioural test.
+
+Follow-up, not built: the guard could notice an unlisted rebuilder by flagging a method that reads a record's
+components and constructs the same record type by a convenience constructor (the census's heuristic). It is noisy
+(about 144 sites today), so it would be a report to read, not a gate.
+
+### What moves
+
+- The ledgers: calls from outside a hook's place 0 -> 0, flags 0 -> 0, hook types unchanged (the diff adds or removes
+  no hook type, call site, door, presenter or seam: it touches rebuild code in compiler, normalizer and protocol.spec,
+  and tests). `OneEqualityLedgerTest` unchanged (lines 13,857, clean ceiling 1,500, doors 314).
+- **One verdict moves, on a constructed input:** an embedded key that a view does not carry, reached through `extends`
+  across a substituted include, answered before and is refused now (above). No repository or pinned upstream input
+  reaches it. It goes to the user before landing.
+- Four `@KnownDefect` tests (W1.2) become ordinary passing tests. Their gate log (2026-09-29) said `ColSpec`'s
+  non-position fields "need an owner ruling". **Ruled 2026-12-10, the user: "Keep them"**: a `ColSpec`'s stereotypes
+  and tagged values are kept through `withChildren` and `SourceSubst`. The ruling is recorded in the gate log's row too.
+- A module of several files now reports each file's unclaimed sections; nothing reads them after parsing.
+- Nodes that `SourceSubst` and `withChildren` rebuild keep their spans. Inlined bodies still lose them in
+  `AlphaRename`, a follow-up. So error wording that prints a record's `toString` may show spans where it printed
+  `null`, as in part 1.
+- The labelled heavy run on the final commit checks the census, PCT and corpus: no movement is predicted.
+
+### Tests
+
+The behavioural tests:
+- `RebuildersKeepEveryComponentTest` (4 tests) and `SectionGrammarRegistryTest.aModuleOfSeveralFilesReportsAFilesUnclaimedSection`
+  (moved there, a platform parser test, after the first CI run: the parser-equivalence census refuses an
+  unknown-section snippet outside the platform parser tests);
+- the four W1.2 tests;
+- `SourceSubstTest.inliningLetsKeepsTheLambdasSpan`.
+
+The 9 written first fail with the product sources reverted and pass with the fix, and so does the guard;
+`inliningLetsKeepsTheLambdasSpan` was added in the audit round. Green: `//core:core_tests_compiler`, `_normalizer`,
+`_platform`, `_protocol`, `_resolver`, `_root` and `_parser`.
+
+**Not in this PR (its own PR, later):** `TypeClassifier.requireTypeVariables`' leniency (§4).
+
+### The user's rulings on the verdict move, and what the upstreams answer (2026-12-10)
+
+- "let's run engine first and see what it does then decide": legend-engine, run, answers all three spellings, `[{"id":1,"name":"Acme"}]`.
+- "Check engine and pure both to make sure both consistent then yes fix lite with a PR first then 195":
+  - **On the `extends` shape, legend-pure and legend-engine DISAGREE.** legend-pure refuses all three spellings at
+    compile ("Cannot specify main table explicitly for extended mapping [child]") for a reason unrelated to the key:
+    in Pure a set that `extends` cannot be rooted on a relation of its own. legend-engine answers.
+  - **On the direct shape (no `extends`), they AGREE that it is legal.** legend-pure compiles it and legend-engine
+    answers. Lite refuses it ("is read under view") on main as on #195: a divergence from both upstreams that
+    predates #195 and has no register row.
+  - The table, the inputs and the citations: `nameresolver-drops-engine/README.md`.
+  - Per the ruling's condition, work stopped at the disagreement and it was brought to the user.
+- Lite also differs from legend-pure upstream of the key question: lite accepts an `extends` set with its own
+  `~mainTable`, which Pure refuses. That is recorded here, not fixed.

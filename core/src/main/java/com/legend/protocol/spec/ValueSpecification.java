@@ -173,11 +173,11 @@ public sealed interface ValueSpecification permits
             case TdsLiteral tl -> new TdsLiteral(tl.tdsString(),
                     (AppliedFunction) cs.get(0), tl.pos());
             case AppliedFunction af -> af.withParameters(cs);
-            // the owner class (older JSON's written detail) rides through; the position is W1.2's known defect
+            // every component kept but the children (the NameResolver drops, 2; the position was W1.2's known defect)
             case AppliedProperty ap ->
-                    new AppliedProperty(cs.get(0), ap.property(), null, ap.ownerClass());
+                    new AppliedProperty(cs.get(0), ap.property(), ap.pos(), ap.ownerClass());
             case LambdaFunction lf ->
-                    new LambdaFunction(lf.parameters(), cs);
+                    new LambdaFunction(lf.parameters(), cs, lf.pos());
             case NewInstance ni -> {
                 java.util.List<NewInstance.KeyBinding> props =
                         new java.util.ArrayList<>();
@@ -195,8 +195,8 @@ public sealed interface ValueSpecification permits
             case NewInstanceCast nc -> new NewInstanceCast(nc.className(),
                     nc.typeArguments(), cs.get(0), nc.targetSetId());
             case PureCollection old -> new PureCollection(cs, old.pos());
-            case ColSpecArray ignored -> new ColSpecArray(
-                    cs.stream().map(x -> (ColSpec) x).toList());
+            case ColSpecArray old -> new ColSpecArray(
+                    cs.stream().map(x -> (ColSpec) x).toList(), old.pos());
             case ColSpec old -> {
                 int i = 0;
                 LambdaFunction f1 = old.function1() == null ? null
@@ -205,7 +205,7 @@ public sealed interface ValueSpecification permits
                         : (LambdaFunction) cs.get(i++);
                 yield new ColSpec(old.name(), f1, f2, old.alias(),
                         cs.subList(i, cs.size()), old.qualified(), old.pos(),
-                        old.colType(), old.colTypeMult());
+                        old.colType(), old.colTypeMult(), old.stereotypes(), old.taggedValues());
             }
         };
     }

@@ -5,7 +5,6 @@ package com.legend.protocol.spec;
 
 import com.legend.protocol.Protocol;
 import com.legend.protocol.SourceInfo;
-import com.legend.testing.KnownDefect;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -26,30 +25,32 @@ class WithChildrenFieldPreservationTest {
     }
 
     @Test
-    @KnownDefect(owner = "W1.2", reason = "withChildren rebuilds AppliedProperty without pos")
+    // fixed 2026-12-10 (was a W1.2 known defect): withChildren rebuilds by the canonical constructor (the
+    // NameResolver drops, 2; RebuildGuardTest)
     void appliedPropertyKeepsPosition() {
         var ap = new AppliedProperty(new Variable("p"), "name", A);
         assertEquals(A, ((AppliedProperty) rebuild(ap)).pos());
     }
 
     @Test
-    @KnownDefect(owner = "W1.2", reason = "withChildren rebuilds LambdaFunction without pos;"
-            + " the emitter omits sourceInformation for a positionless lambda")
+    // fixed 2026-12-10 (was a W1.2 known defect): withChildren rebuilds by the canonical constructor (the
+    // NameResolver drops, 2; RebuildGuardTest)
     void lambdaKeepsPosition() {
         var lam = new LambdaFunction(List.of(new Variable("x")), List.of(new CInteger(1L)), A);
         assertEquals(A, ((LambdaFunction) rebuild(lam)).pos());
     }
 
     @Test
-    @KnownDefect(owner = "W1.2", reason = "withChildren rebuilds ColSpecArray without pos")
+    // fixed 2026-12-10 (was a W1.2 known defect): withChildren rebuilds by the canonical constructor (the
+    // NameResolver drops, 2; RebuildGuardTest)
     void colSpecArrayKeepsPosition() {
         var arr = new ColSpecArray(List.of(new ColSpec("a")), A);
         assertEquals(A, ((ColSpecArray) rebuild(arr)).pos());
     }
 
     @Test
-    @KnownDefect(owner = "W1.2", reason = "withChildren rebuilds ColSpec through the"
-            + " annotation-free constructor, dropping stereotypes and tagged values")
+    // fixed 2026-12-10 (was a W1.2 known defect): withChildren rebuilds by the canonical constructor (the
+    // NameResolver drops, 2; RebuildGuardTest)
     void colSpecKeepsAnnotations() {
         var st = List.of(new Protocol.PStereotype("doc", "deprecated", A, A));
         var tv = List.of(new Protocol.PTaggedValue(new Protocol.PTag("doc", "doc", A, A),

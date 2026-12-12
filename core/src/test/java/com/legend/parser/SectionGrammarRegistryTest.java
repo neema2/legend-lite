@@ -96,4 +96,17 @@ class SectionGrammarRegistryTest {
         assertEquals(1, com.legend.testing.Platform.model("Class my::A { a: String[1]; }")
                 .elements().size(), "a section-free file is unaffected");
     }
+
+    /** A module of several files reports a file's unclaimed section, as one file's model does: the merge
+     *  (Compiler.parseSources) rebuilt the module without them (the NameResolver drops, 2, 2026-12-10). Its offsets
+     *  are into its own file's text. */
+    @Test
+    void aModuleOfSeveralFilesReportsAFilesUnclaimedSection() {
+        var module = com.legend.Compiler.parseSources(java.util.List.of(
+                new com.legend.Compiler.ModelSource("a.pure", ""),
+                new com.legend.Compiler.ModelSource("b.pure", WITH_UNKNOWN_SECTION)),
+                null, com.legend.testing.Platform.SUITE);
+        assertEquals(java.util.List.of("NoSuchSection"),
+                module.model().unclaimedSections().stream().map(ParsedModel.UnclaimedSection::name).toList());
+    }
 }
