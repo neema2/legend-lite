@@ -7,8 +7,8 @@ found. The design is `docs/designs/2026-12-11-serving-path.md` (one page; read i
 programs that made them are `HOMEWORK.md` and `probes/` beside this file.
 
 **Status, 2026-12-12.** The design is **not yet signed off**: no step from 0 on starts until the user signs it (its
-"Signed off" line, in their words). Step A is in review (PR #252); step B is this folder's own PR. Nothing else of
-this plan is built. Main is at `9db5e751` (PR #165, the Arrow data path's P0, merged 2026-12-11 as `93005e7c81`).
+"Signed off" line, in their words). Step A is PR #252; step B, this folder's own PR, is #255. Nothing else of this
+plan is built. Main is at `9db5e751` (PR #165, the Arrow data path's P0, merged 2026-12-11 as `93005e7c81`).
 Progress goes in section 11, one line a PR.
 
 **This is the second draft.** The first (2026-12-12, on the branch `claude/sweet-mendel-0cnjcc`, the first commit of
@@ -109,8 +109,8 @@ for the 30 s wait is on #165 in other words, comment `7631557549`).
   scorecard's speed row reported without a gate until the nightly has about two weeks of history; (2) a signed-off
   design page and two corrected sentences in the records. Step A does (1); step B does (2), with this design as the
   signed-off page instead of the separate P0 page the comment named (tell the user; say so on #165 only on their word).
-- **Step A is PR #252** (branch `claude/serving-path-step-a-2f1ffk`): tested, CI green, its audit's first round
-  passed with no must-fix and its findings are fixed. The audit found that on GitHub's runner the row nearest its
+- **Step A is PR #252** (branch `claude/serving-path-step-a-2f1ffk`): tested, CI green, both rounds of its audit
+  passed with no must-fix and their findings are fixed. The audit found that on GitHub's runner the row nearest its
   limit is concurrency (50 to 56 against 57), which is put to the user (section 9, D19).
 - **Issue #171** (open): its order of work is replaced by this plan. **PR #217** (draft, docs only, head `fd91657a`,
   not reviewed by the owner's side): `docs/designs/2026-12-11-connection-pools.md` with probes in
@@ -290,10 +290,11 @@ repeats". Not kept: a connection per read; its order of work.
 
 ## 8. The steps
 
-Each step from 0 on: its own draft PR (or PRs), tier 2 (xhigh audit), `Design:
-docs/designs/2026-12-11-serving-path.md` in its description and `design=` the same in its audit record line (the gate
-accepts a design only once its sign-off line is in); `run-heavy` as `AGENTS.md` asks at the time. A step that must
-depart from the design stops and asks the user (the design's last section). A spike named below is run before its
+Each step from 0 on: its own draft PR (or PRs), tier 2 (an audit at an effort proportional to the change, xhigh at
+most), `Design: docs/designs/2026-12-11-serving-path.md` in its description and `design=` the same in its audit record
+line (the gate accepts a design only once its sign-off line is in). No change needs `run-heavy` (`AGENTS.md`, since
+2026-12-12); a step that moves a timing row runs the timing card by hand and says so. A step that must depart from the
+design stops and asks the user (the design's last section). A spike named below is run before its
 step's code is written, its program and numbers added to `HOMEWORK.md`.
 
 ### Step A. The speed row reported, not gated (owed on PR #165) — PR #252
@@ -562,8 +563,9 @@ pin of `OneEqualityLedgerTest` or `OneSeamLedgerTest` rising, a known red.
   design (tier 2, `docs/designs/`), and B waits on the user's word.
 - **The loop** (`AGENTS.md`, "The dev loop"): focused targets here, everything else in a draft PR's CI (about 10
   minutes); never push while its CI runs; labels one run at a time; an independent audit per PR from
-  `tools/ci/AUDIT_BRIEF.md` at xhigh, started when the code is final, its record line
-  (`independent-audit sha=<40 hex> tier=2 effort=xhigh verdict=<pass|fail> design=docs/designs/2026-12-11-serving-path.md`)
+  `tools/ci/AUDIT_BRIEF.md`, at an effort proportional to the change and at most the tier's (xhigh), started when the
+  code is final, its record line
+  (`independent-audit sha=<40 hex> tier=2 effort=<effort> verdict=<pass|fail> design=docs/designs/2026-12-11-serving-path.md`)
   the first line of a PR comment; merge only when the merge flow's conditions hold, or leave it to the user if your
   account cannot.
 - **Focused targets:** `//core:core_tests_server`; `//core:arrow_scorecard_test`, `//core:arrow_scorecard_heap_test`,
@@ -585,8 +587,8 @@ pin of `OneEqualityLedgerTest` or `OneSeamLedgerTest` rising, a known red.
 | Step | PR | State | Date |
 |---|---|---|---|
 | Design and plan, first draft | (branch `claude/sweet-mendel-0cnjcc`) | superseded by the second draft | 2026-12-12 |
-| A. The speed row reported, not gated | #252 | in review: CI green; the audit's first round passed (no must-fix), its findings fixed | 2026-12-12 |
-| B. Design and plan, second draft | this PR | draft, **not yet signed off** | 2026-12-12 |
+| A. The speed row reported, not gated | #252 | ready: CI green, the audit passed (two rounds, no must-fix); waits on the user's word to merge | 2026-12-12 |
+| B. Design and plan, second draft | #255 | draft, **not yet signed off** | 2026-12-12 |
 | 0. The routes on core's contract | | waits on the sign-off | |
 | 1 and 2. The wall, and Jetty | | waits on step 0 | |
 | 3. A deadline and a cancel | | | |
