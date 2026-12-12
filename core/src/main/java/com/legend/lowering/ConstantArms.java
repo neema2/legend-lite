@@ -10,7 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * A CASE'S ARMS A CONSTANT CONDITION DECIDES, FOLDED (docs/designs/2026-12-12-ts-lean-sql.md, step 2; the folds
+ * A CASE'S ARMS A CONSTANT CONDITION DECIDES, FOLDED (docs/designs/2026-12-12-ts-lean-sql.md, item 3; the folds
  * ruling: a constant the program fixes, never row data). An {@code if} whose condition the compiler folded to a
  * Boolean -- a library's parameter given as a literal: a window's ramp {@code if($w < 2, |2, |$w)} over w = 126, a
  * check {@code if($r < 0, |fail(...), |true)} over r = 3 -- lowers to {@code CASE WHEN FALSE THEN 2 ELSE 126 END}; SQL
