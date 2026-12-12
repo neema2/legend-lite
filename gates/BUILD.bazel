@@ -1075,7 +1075,7 @@ test_suite(
     ],
 )
 
-# Snowflake's #TS island, its six shards at once (each shard a JVM of its own with its own workspaces)
+# Snowflake's #TS island, its six shards at once (each shard a JVM of its own with its own workspace)
 test_suite(
     name = "cloud_snowflake_ts_island",
     tags = ["manual"],

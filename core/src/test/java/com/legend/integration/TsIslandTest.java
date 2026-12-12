@@ -258,20 +258,37 @@ class TsIslandTest {
      * A SERVER DATABASE'S ONE WORKSPACE A JVM (each JVM a shard of the target): opened and seeded at the shard's first
      * query, read by every query after it, dropped as the JVM exits. Every query reads the seeded tables and writes
      * none, and the queries of a shard run one at a time. A workspace a query -- its schema, four tables and their rows
-     * -- was three quarters of the island's time on Snowflake: 2.8 s a query, 442 queries (measured 2026-12-12, the
-     * lean SQL work), where their statements compile in 234 s in all.
+     * -- was three quarters of the island's time on Snowflake: 2.8 s a query (the schema and its tables 1.1 s, their
+     * rows 1.3 s), 442 queries, where their statements compile in 234 s in all (timed on the account 2026-12-12, the
+     * lean SQL work, PR #258). A workspace whose seeding fails is dropped at once, and its failure is every later
+     * query's answer: no query of the shard opens another.
      */
     private static final class Workspaces {
         private static final Map<String, Connection> OPEN = new java.util.HashMap<>();
+        private static final Map<String, java.sql.SQLException> FAILED = new java.util.HashMap<>();
 
         private Workspaces() {
         }
 
         static synchronized Connection of(TestBackend backend) throws java.sql.SQLException {
+            java.sql.SQLException failed = FAILED.get(backend.name());
+            if (failed != null) {
+                throw new java.sql.SQLException("this shard's workspace was not seeded", failed);
+            }
             Connection c = OPEN.get(backend.name());
             if (c == null) {
                 c = backend.openWorkspace();
-                seed(backend, c);
+                try {
+                    seed(backend, c);
+                } catch (java.sql.SQLException | RuntimeException e) {
+                    try {
+                        c.close();
+                    } catch (java.sql.SQLException s) {
+                        e.addSuppressed(s);
+                    }
+                    FAILED.put(backend.name(), e instanceof java.sql.SQLException q ? q : new java.sql.SQLException(e));
+                    throw e;
+                }
                 OPEN.put(backend.name(), c);
                 Connection opened = c;
                 Runtime.getRuntime().addShutdownHook(new Thread(() -> drop(opened)));
