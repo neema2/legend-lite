@@ -52,7 +52,7 @@ corpus	DuckDB	meta::relational::tests::advanced::forced::qualifier	2	708	16832	4
 corpus	DuckDB	meta::relational::tests::advanced::forced::structure	4	3380	92471	6	0	0
 corpus	DuckDB	meta::relational::tests::advanced::forcedselfjoin	1	1058	23131	4	0	0
 corpus	DuckDB	meta::relational::tests::advanced::resultSourcing	23	70036	241839	5	15735	0
-corpus	DuckDB	meta::relational::tests::advanced::structure	20	13329	367977	42	0	0
+corpus	DuckDB	meta::relational::tests::advanced::structure	20	13370	368466	42	0	0
 corpus	DuckDB	meta::relational::tests::aggregationAware::testRewrite::objectGroupBy	13	7242	133293	11	237	0
 corpus	DuckDB	meta::relational::tests::aggregationAware::testRewriteAsNOP::nonAggregationAware	8	2091	45794	0	78	0
 corpus	DuckDB	meta::relational::tests::aggregationAware::testRewriteAsNOP::nonGroupBy	7	1603	36599	0	0	0
@@ -203,7 +203,7 @@ corpus	DuckDB	meta::relational::tests::projection::association::toMany	7	1531	46
 corpus	DuckDB	meta::relational::tests::projection::association::toOne	3	563	19662	0	0	0
 corpus	DuckDB	meta::relational::tests::projection::concatenate::tdsQueries	4	1204	28010	0	0	0
 corpus	DuckDB	meta::relational::tests::projection::drop	8	1243	27816	9	0	0
-corpus	DuckDB	meta::relational::tests::projection::enumeration	18	3633	87877	3	0	0
+corpus	DuckDB	meta::relational::tests::projection::enumeration	18	4191	96740	3	0	0
 corpus	DuckDB	meta::relational::tests::projection::exists	6	4955	73236	13	163	0
 corpus	DuckDB	meta::relational::tests::projection::filter	9	2560	64748	9	0	0
 corpus	DuckDB	meta::relational::tests::projection::filter::dates	1	160	3162	0	0	0
@@ -216,7 +216,7 @@ corpus	DuckDB	meta::relational::tests::projection::filter::greaterThan	2	188	605
 corpus	DuckDB	meta::relational::tests::projection::filter::greaterThanEqual	1	76	2500	0	0	0
 corpus	DuckDB	meta::relational::tests::projection::filter::in	15	2773	75238	4	0	0
 corpus	DuckDB	meta::relational::tests::projection::filter::isEmpty	1	91	2902	0	0	0
-corpus	DuckDB	meta::relational::tests::projection::filter::isolation	5	1766	55224	5	0	0
+corpus	DuckDB	meta::relational::tests::projection::filter::isolation	5	1887	57175	5	0	0
 corpus	DuckDB	meta::relational::tests::projection::filter::lessThan	2	150	4980	0	0	0
 corpus	DuckDB	meta::relational::tests::projection::filter::lessThanEqual	2	633	14877	3	0	0
 corpus	DuckDB	meta::relational::tests::projection::function	16	2226	61688	0	166	0
@@ -365,7 +365,7 @@ corpus	H2	meta::relational::tests::advanced::forced::qualifier	2	752	17942	4	0	0
 corpus	H2	meta::relational::tests::advanced::forced::structure	4	3762	95269	6	0	0
 corpus	H2	meta::relational::tests::advanced::forcedselfjoin	1	1194	23914	4	0	0
 corpus	H2	meta::relational::tests::advanced::resultSourcing	23	66173	240361	5	15375	0
-corpus	H2	meta::relational::tests::advanced::structure	20	14899	381277	42	0	0
+corpus	H2	meta::relational::tests::advanced::structure	20	14942	381770	42	0	0
 corpus	H2	meta::relational::tests::aggregationAware::testRewrite::objectGroupBy	13	7790	140904	11	255	0
 corpus	H2	meta::relational::tests::aggregationAware::testRewriteAsNOP::nonAggregationAware	8	2154	49993	0	80	0
 corpus	H2	meta::relational::tests::aggregationAware::testRewriteAsNOP::nonGroupBy	7	1656	40267	0	0	0
@@ -516,7 +516,7 @@ corpus	H2	meta::relational::tests::projection::association::toMany	7	1729	50355	
 corpus	H2	meta::relational::tests::projection::association::toOne	3	627	21323	0	0	0
 corpus	H2	meta::relational::tests::projection::concatenate::tdsQueries	4	1372	30390	0	0	0
 corpus	H2	meta::relational::tests::projection::drop	8	1387	32192	9	0	0
-corpus	H2	meta::relational::tests::projection::enumeration	18	3913	97635	3	0	0
+corpus	H2	meta::relational::tests::projection::enumeration	18	4493	106542	3	0	0
 corpus	H2	meta::relational::tests::projection::exists	6	5263	76918	13	163	0
 corpus	H2	meta::relational::tests::projection::filter	8	2404	59853	8	0	1
 corpus	H2	meta::relational::tests::projection::filter::dates	0	0	0	0	0	1
@@ -529,7 +529,7 @@ corpus	H2	meta::relational::tests::projection::filter::greaterThan	2	210	7120	0	
 corpus	H2	meta::relational::tests::projection::filter::greaterThanEqual	1	84	3027	0	0	0
 corpus	H2	meta::relational::tests::projection::filter::in	15	3051	83447	4	0	0
 corpus	H2	meta::relational::tests::projection::filter::isEmpty	1	103	3437	0	0	0
-corpus	H2	meta::relational::tests::projection::filter::isolation	5	1968	58183	5	0	0
+corpus	H2	meta::relational::tests::projection::filter::isolation	5	2105	60166	5	0	0
 corpus	H2	meta::relational::tests::projection::filter::lessThan	2	166	6034	0	0	0
 corpus	H2	meta::relational::tests::projection::filter::lessThanEqual	2	685	16003	3	0	0
 corpus	H2	meta::relational::tests::projection::function	16	2540	70392	0	222	0
