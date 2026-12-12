@@ -191,6 +191,9 @@ EDGE_TEST_SRCS = [
     "src/test/java/com/legend/server/ServerBootTest.java",
     "src/test/java/com/legend/server/EngineAnswerRefusedBeforeTheRunTest.java",
     "src/test/java/com/legend/server/LegendHttpServerIntegrationTest.java",
+    # the serving path's step 0 (2026-12-12): legend-engine's routes, the edge's module, called with no socket and over
+    # one, the same answers
+    "src/test/java/com/legend/server/EngineRoutesNoSocketTest.java",
     "src/test/java/com/legend/server/PureV1EdgeGoldenTest.java",
     # legend-engine's API door types its queries in its edition (the audit of build 4 of the one-edition program, fix 1,
     # 2026-12-04)
