@@ -89,7 +89,8 @@ public final class SubselectPrune {
     }
 
     /** {@link #prune(SqlQuery)}, and with {@code computed} an unread COMPUTED projection dropped too where its value is
-     *  its operands' alone and evaluating it raises nothing ({@link SqlExpr#raisesNothing}): a window aggregate a library function
+     *  its operands' alone and evaluating it raises nothing but a refusal of a value the database cannot hold
+     *  ({@link SqlExpr#droppableUnread}): a window aggregate a library function
      *  computes beside the one its caller reads (a correlation beside a covariance), a working column no one reads
      *  (2026-11-04, the timeseries SQL's size). Not in legend-engine's text: its column lists are its own. A product
      *  building block the edge's forms call too (the lens audit's item 1, 2026-11-18). */
@@ -760,7 +761,8 @@ public final class SubselectPrune {
             String out = p.alias() != null ? p.alias()
                     : p.expr() instanceof SqlExpr.Column c ? c.name() : null;
             boolean droppable = p.expr() instanceof SqlExpr.Column
-                    || (r.computed() && !grouping && SqlExpr.raisesNothing(p.expr()));
+                    // (a date past the database's years is a refusal of a value nobody reads here: SqlExpr.droppableUnread)
+                    || (r.computed() && !grouping && SqlExpr.droppableUnread(p.expr()));
             if (!droppable || out == null
                     || used.contains(out) || r.unqualified().contains(out)) {
                 kept.add(p);

@@ -259,10 +259,30 @@ public enum SqlFn {
 
     /** The functions that raise, or answer a fresh value, when evaluated (an ERROR, a parse, a domain or range check, a
      *  GUID): never moved out of a branch (the dialect's CommonSubexpressions), never dropped unread (the lowering's
-     *  SubselectPrune). */
+     *  SubselectPrune) but those of {@link #BEYOND_CAPACITY} ({@link SqlExpr#droppableUnread}). */
     public static final java.util.Set<SqlFn> RAISING = java.util.Collections.unmodifiableSet(java.util.EnumSet.of(ERROR,
             PARSE_INT, CAST_INT, CAST_FLOAT, DECIMAL_RAW, PARSE_DATE, ACOS, ASIN, ACOS_IN_DOMAIN, ASIN_IN_DOMAIN,
             ADD_INTERVAL, ADD_INTERVAL_TEMPORAL, STRPTIME, GUID, TIMEZONE, MAKE_DATE, MAKE_TIMESTAMP));
+
+    /** Of {@link #RAISING}, the functions that raise only where the database cannot hold the value Pure computes: a
+     *  date moved past the database's years. Measured 2026-12-12 (the review of the SQL's guards): SQLite and MariaDB
+     *  refuse past 9999, DuckDB raises past about the year 290,000, H2 answers, and Snowflake answers and wraps past
+     *  about 300 million years; documented: MySQL and BigQuery end at 9999, and Postgres's timestamp (a date plus an
+     *  interval) at 294,276. Pure answers such a date up to java.time's 999,999,999 years and raises past
+     *  them (legend-pure's {@code AbstractPureDate}: "Date incremented beyond supported bounds"). An unread one may be
+     *  dropped ({@link SqlExpr#droppableUnread}): a value nobody reads shows in no answer. Never moved out of a branch
+     *  (the user, 2026-12-12: "yes to D", the review of the SQL's guards). */
+    public static final java.util.Set<SqlFn> BEYOND_CAPACITY = java.util.Collections.unmodifiableSet(
+            java.util.EnumSet.of(ADD_INTERVAL, ADD_INTERVAL_TEMPORAL));
+
+    /** {@link #RAISING} less {@link #BEYOND_CAPACITY}: what raises Pure's own error, or a fresh value. */
+    public static final java.util.Set<SqlFn> RAISING_WITHIN_CAPACITY;
+
+    static {
+        java.util.EnumSet<SqlFn> within = java.util.EnumSet.copyOf(RAISING);
+        within.removeAll(BEYOND_CAPACITY);
+        RAISING_WITHIN_CAPACITY = java.util.Collections.unmodifiableSet(within);
+    }
 
     /** The functions that may leave an argument unevaluated on SOME dialect: AND, OR and COALESCE (SQL promises no
      *  order of evaluation), and every function a dialect renders with a branch -- a CASE, ClickHouse's
