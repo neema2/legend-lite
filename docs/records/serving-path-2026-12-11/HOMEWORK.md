@@ -152,8 +152,8 @@ and 214 to 415 ms to `executeQuery`'s return, stream 296 MB, the sorted reads 1,
 
 ## 7. DuckDB's streamed results under lite's own tests (`probes/stream-results.diff`, 2026-12-12)
 
-The property of section 6 switched on for every DuckDB connection core opens (the two-line diff in `probes/`, on main
-at `3df813cd`, never committed), then:
+The property of section 6 switched on for every DuckDB connection core opens (the diff in `probes/`: two hunks, eight
+added lines, on main at `3df813cd`, never committed), then:
 
 - `bazel test //core:arrow_scorecard_test //core:arrow_scorecard_heap_test //core:core_tests_server
   //core:core_tests_exec`: 4 of 4 targets pass.
@@ -199,12 +199,25 @@ read, nothing written) and then answers; one request, one JVM a mode:
 | a failure listener | called it at 3,063 ms with `TimeoutException: Idle timeout expired: 3000/3000 ms` | 200, whole, at 8,072 ms |
 | an idle-timeout listener answering false (`Request.addIdleTimeoutListener`) | called it at 3,050 and 6,050 ms | 200, whole, at 8,062 ms |
 
-- So the idle timeout does fire for a request that is only computing, and reports it as a failure to a listener that
-  asks for failures. In these runs the answer still went out whole. Section 4's run stands: a write that makes no
-  progress for the idle timeout fails.
-- For the adapter: an idle period while the run computes is not a failure (the idle-timeout listener answers false
-  until the answer's first write); a failure listener must not cancel a run on a `TimeoutException` of this kind; what
-  bounds the computing is the run's deadline (the plan's step 3), not the idle timeout.
+**The same between two writes** (the PR's audit asked, 2026-12-12; `IdleSpike <mode> gap`): the handler writes and
+flushes a first batch, computes 8 s, then writes the rest.
+
+| The handler registers | What Jetty did in the gap | The answer |
+|---|---|---|
+| nothing | nothing the handler or the client saw | first byte at 74 ms; 200, whole, at 8,080 ms |
+| a failure listener | called it at 3,073 ms with `TimeoutException: Idle timeout expired: 3000/3000 ms` | whole at 8,073 ms |
+| an idle-timeout listener answering false | called it at 3,103 and 6,103 ms | whole at 8,105 ms |
+| an idle-timeout listener answering false before the first write and true after it ("strict") | called it at 3,077 and 6,077 ms; the failure listener at 3,079 ms with the `TimeoutException` | whole at 8,079 ms |
+
+- So the idle timeout fires for a request that is only computing, before its first write and between two writes
+  alike, and reports it as a failure to a listener that asks for failures. In every run the answer still went out
+  whole. Section 4's run stands: a write that makes no progress for the idle timeout fails.
+- For the adapter: a quiet period is not a failure whenever no write is pending (the idle-timeout listener answers
+  false then, before the first write and between batches); a failure listener must not take a `TimeoutException` of
+  this kind for a client that left, and must not cancel a run on it (the plan's step 3); what bounds the computing is
+  the run's deadline, not the idle timeout.
+- A failure listener is called once. Where nothing failed before, it was called after the answer with `EofException`
+  when the client closed its connection (the two listener modes): not a failure of the answer either.
 - Not run: `setMinResponseDataRate` (a reader that reads slowly but never stops), which the idle timeout does not
   bound and `WriteStall` did not either.
 
@@ -214,8 +227,8 @@ read, nothing written) and then answers; one request, one JVM a mode:
   database's open).
 - **The tests** hold the platform's DuckDB as a `java.sql.Connection`: `TestBackends.platform()` and `platformFile` at
   332 call sites (core's tests 232, compatibility's 52, the test runner's 42, `spec` 4, `pct` 2), and
-  `TestSessions.over(Connection)` at 112 (core 82, compatibility 20, the test runner 7, `pct` 3); 37 test files name
-  `jdbc:duckdb` themselves; the driver's own classes (`org.duckdb`) are used by the product's `DuckDbCells` (the side
+  `TestSessions.over(Connection)` at 112 (core 82, compatibility 20, the test runner 7, `pct` 3); 25 test files name
+  `jdbc:duckdb` themselves (`git grep -l "jdbc:duckdb" 9db5e751 -- '*/src/test/*'`); the driver's own classes (`org.duckdb`) are used by the product's `DuckDbCells` (the side
   module `core/src/main/duckdb`) and by three test classes (`DuckDbBackend`, `CypherValues`, `SqlParity`). A session on
   the C binding has no `Connection` to hand them.
 - **Two copies.** The JDBC driver loads its native library from a copy it unpacks to a temporary file
@@ -229,6 +242,16 @@ read, nothing written) and then answers; one request, one JVM a mode:
   `duckdb_bind_timestamp`, `duckdb_bind_hugeint`, `duckdb_bind_blob`, `duckdb_create_instance_cache`. The warehouse's
   binding (`Duck.java`) binds `duckdb_execute_prepared` and `duckdb_fetch_chunk`, not the streaming calls, and binds
   varchar, int64, double, boolean and null alone.
+- **One lookup by name in the binding.** The folder's calls into C are `java.lang.foreign` downcalls. One class is
+  more: `AuthenticatedUser.java` (172 lines) gives DuckDB three callbacks for the warehouse's
+  `system.main.authenticated_user()`, and finds them by name:
+  `MethodHandles.lookup().findStatic(AuthenticatedUser.class, u.method(), ...)` (:60 to :63) over the strings
+  `"onBind"`, `"onExecute"`, `"onCopy"`, three `private static` methods of its own (its comment: "bound once through
+  `MethodHandles.Lookup`: no reflection"). `Database.java` registers it for every database (:30) and binds a
+  principal a connection (:73); `Conn.java` unbinds (:259). It is the only such site in `warehouse/src/main/java`
+  (`grep` for `findStatic`, `MethodHandles.lookup`, `Class.forName`, `setAccessible`, `getDeclared`). Core gives
+  DuckDB no Java callback today (nothing in `core/src/main` registers one), so its sessions need none (to confirm in
+  the plan's 8a).
 - **The product opens no cloud database today.** `Sessions.openingFor` refuses a connection that carries a credential,
   and the Snowflake, Databricks, BigQuery and ClickHouse connectors answer `notOpened`: the server reads in-memory
   DuckDB, H2 and SQLite, DuckDB and SQLite files, and PostgreSQL, MariaDB and Trino by a URL with no credential.

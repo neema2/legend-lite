@@ -118,8 +118,8 @@ dropped the same day, proposed by the contributor and agreed by the owner on the
      stalled client holds its database (the limit, a tick, the unwind).
   4. The plan's top note, section 5 and P0 as built, this entry and the code comments that said "proposed" record the
      rulings above, each in the owner's words.
-- **Decision 9 revisited, 2026-12-10: the 30 s wait dropped,** proposed by the contributor and agreed by the owner, as
-  the contributor reports (not yet in the pull request's thread). `exec.Sessions` and `exec.SystemDatabase` are main's
+- **Decision 9 revisited, 2026-12-10: the 30 s wait dropped,** proposed by the contributor and agreed by the owner on
+  the pull request, 2026-12-11 (comment `7631557549`). `exec.Sessions` and `exec.SystemDatabase` are main's
   again: a request that finds a kept database or the system catalog's turn held waits for it, as before P0;
   `KeptSessionWaitTest` is deleted, and `Sessions.LOCK_WAIT_SECONDS` with it. The write deadline (decision 10) frees a
   stalled client's database about 22 s after it stopped at the default (the proposal: "The 20 s --write-stall cut alone

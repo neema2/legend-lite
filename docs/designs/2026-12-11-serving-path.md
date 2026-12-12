@@ -27,7 +27,9 @@ hand, missing or unbounded. Every number below was run; the runs and their progr
 - **Formats.** Only Arrow streams. Every JSON answer is built whole, as many at once as the pool has threads.
 - **The read.** Core reads DuckDB through JDBC, a getter per cell: 3.7 s for those 10,000,000 rows. DuckDB's own Arrow
   export took 0.28 to 0.35 s, and the warehouse server, in this repository, already reads DuckDB that way: through its
-  C library, "no JDBC, no reflection, no library beyond DuckDB's own" (`warehouse/.../server/duck/`, 2,223 lines).
+  C library, "no JDBC, no reflection, no library beyond DuckDB's own" (`warehouse/.../server/duck/`, 2,223 lines; its
+  own words, true of its calls into C: one class, the warehouse's `authenticated_user()`, also finds three of its own
+  methods by name, for callbacks).
 
 ## The rulings it rests on
 - **R9 stands** (`docs/RESULT_BOUNDARY_PROGRAM_2026_10_26.md`; the user, 2026-10-26: "I don't want to compromise on
@@ -51,14 +53,28 @@ hand, missing or unbounded. Every number below was run; the runs and their progr
   measures a gap"): Jetty comes for what it protects. It replaces the old plan's P1 to P6
   (`docs/ARROW_DATA_PATH_PLAN_2026_12_06.md`) and issue #171's order of work. Against the 2026-10-26 ruling one writer
   changes, `ArrowWriter`, to frame an Arrow-backed batch's buffers as they are; and "never the default" is lifted for
-  DuckDB, which has one route here. `HandleStore`'s "No eviction" ends for kept in-memory databases (step 6).
+  DuckDB, which has one route here. `HandleStore`'s "No eviction" ends for kept in-memory databases (step 6). And four
+  things said before:
+  - the words of 2026-12-09 above: control routes are kept answering by a limit on data routes in one pool, not a
+    second pool (step 2), and "busy" and the per-database limit come at step 6, not together with it;
+  - "One thread of control ... no queue, no second thread" (Q4, `docs/PLAN_AND_RESULT_MODEL_2026_10_18.md`, ratified),
+    and the run wall's rule that every statement is a run's, on its own thread (`RunScope`): step 3's cancel comes
+    from a second thread, which carries no row and sends no statement;
+  - PR #165's record (comment `7631557549`): requests to one in-memory database "take turns, as on main". Step 6
+    bounds the turn: past a short wait a request is answered "busy" (not P0's 30 s refusal, which was dropped);
+  - a kept database made again starts afresh what a declared setup that is not repeatable left behind: two answers
+    PR #217 found can move (step 6).
 - **It needs the user's word,** each asked with a recommendation at its step's checkpoint (the plan's section 9): the
-  limits' numbers and a request log (step 2); the run's deadline, what a cancelled run answers, and the run entry
-  taking its control, beside the ruling that a run takes data from its caller (step 3); a transaction around a
-  PostgreSQL read, which its driver's cursor needs (step 4); closing an idle kept database, the "busy" status and
-  PR #217's asks (step 6); the end-of-answer status on lite's API (step 7); and for step 8, the go or no-go, where the
-  C binding lives (it calls C through `java.lang.invoke` handles, a package `REFLECTION_BANNED` bans whole; it looks
-  nothing up by name and opens no private member) and how the server ships DuckDB's native library.
+  limits' numbers and a request log (step 2); the run's deadline, what a cancelled run answers, the cancel's second
+  thread, and the run entry taking its control, beside the ruling that a run takes data from its caller (step 3); a
+  transaction around a PostgreSQL read, which its driver's cursor needs (step 4); closing an idle kept database, the
+  two answers that can move, the wait and the "busy" status, and PR #217's asks (step 6); the end-of-answer status on
+  lite's API (step 7); and for step 8, the go or no-go, how the server ships DuckDB's native library, a TIMESTAMP's
+  unit, and where the C binding lives. The binding calls C through `java.lang.foreign`, whose handles are
+  `java.lang.invoke`'s, a package `REFLECTION_BANNED` bans whole; and one class of it, the warehouse's callbacks,
+  finds three of its own private methods by name (`MethodHandles.lookup().findStatic`). Core hands DuckDB no callback
+  today, so that class stays in the warehouse and what core uses looks nothing up by name; whether the lookup is
+  reflection in the user's sense is theirs to say.
 
 ## The approach
 Six measures, in the plan's section 1: speed, memory (the process's, not the heap's alone), isolation, control, ending,
@@ -73,11 +89,12 @@ sight. Nine steps, the small and certain first, the largest last behind a go or 
 2. **Jetty 12's core is the one transport.** Four jars as published (`jetty-server`, `jetty-http`, `jetty-io`,
    `jetty-util`) and `slf4j-api`: no servlet, HTTP/2, JMX or WebSocket module, nothing merged or trimmed. The module
    adapts step 0's contract and holds the server's `main`; core names no transport. Limits are settings, one table:
-   threads, the idle timeout for `WriteStall`, a request's size, the wait at stop, control routes outside every limit.
+   threads, the idle timeout for `WriteStall`, a request's size, the wait at stop, control routes outside the data
+   routes' limit.
    `com.sun.net.httpserver` and `WriteStall` leave in the same PR (steps 1 and 2 are one PR), kept nowhere.
-3. **Every run has a deadline and can be cancelled.** `Statements` gains a cancel; a run ends at its deadline, at the
-   server's stop, or when its client is gone (before the first byte the transport watches the connection; after it, a
-   write fails), and the database stops working for it.
+3. **Every run has a deadline and can be cancelled.** `Statements` gains a cancel, called from another thread; a run
+   ends at its deadline, at the server's stop, or when its client is gone (before the first byte the transport
+   watches the connection; after it, a write fails), and the database stops working for it.
 4. **Every answer is read as a cursor.** DuckDB's streamed results, a fetch size where a driver needs one; the
    scorecard gains a row for the process's memory, so the bound is proven where the answer lives.
 5. **Every format through its writer, as the run produces it.** JSON, legend-engine's TDS JSON and CSV stream as Arrow
@@ -92,39 +109,49 @@ sight. Nine steps, the small and certain first, the largest last behind a go or 
 8. **The read: a batch seam, then DuckDB through its C library, one way.** `Statements` hands on whole batches, and
    JDBC fills them a column at a time, for every database. Then the warehouse's binding moves to a module of its own
    (as `//arrow_ipc` moved out on 2026-10-29) and DuckDB's connector gives its own sessions on it, the seam MongoDB's
-   uses (`DatabaseConnector.ownSessions`): no JDBC for DuckDB, no second route, no reflection, no new reader. A batch
-   is backed by the chunk's Arrow buffers, `ArrowWriter` frames them as they are, and a column narrower than the
-   answer's type is widened in bulk: how a value is written, never what it is (tenet 2 of the six). The tests hold the
-   platform's DuckDB as a JDBC connection at several hundred call sites, so this step starts with its own homework and
-   a spike branch, and the user rules go or no-go on what they show.
+   uses (`DatabaseConnector.ownSessions`): no JDBC for DuckDB, no second route, no new reader, and no reflection (the
+   warehouse's callbacks, its one lookup by name, do not move). A batch is backed by the chunk's Arrow buffers,
+   `ArrowWriter` frames them as they are, and a column narrower than the answer's type is widened in bulk: how a value
+   is written, never what it is (tenet 2 of the six). A TIMESTAMP is the open case: DuckDB gives microseconds and the
+   answer is `timestamp[ns, UTC]`, so the writer converts in bulk, as it does a cell at a time today, or the answer's
+   unit changes; that is the old plan's decision 5, never ruled, and the user's (the old plan read every such
+   conversion against tenet 2). The tests hold the platform's DuckDB as a JDBC connection at several hundred call
+   sites, so this step starts with its own homework and a spike branch, and the user rules go or no-go on what they
+   show.
 
 ## What it will not do
 No Arrow library, no ADBC binding, no pool library, no reflection, no type-by-type fallback to JDBC. No second
 connection to a kept in-memory database, and no spooling of an answer. No HTTP/2, no servlet API, no repackaged Jetty,
 no JDK server kept for tests. No TLS, authentication or compression yet (Jetty's jars hold TLS; each is its own
-decision). No change to the plan, its SQL, or any answer's schema or values. The warehouse's and the SDLC server's
-HTTP servers stay as they are. No cloud database's Arrow yet: the product opens no connection that carries a
+decision). No change to the plan, its SQL, or any answer's schema or values, but where the user rules one: step 6's
+two setup answers and step 8's TIMESTAMP unit are asked, never assumed. The warehouse's and the SDLC server's HTTP
+servers stay as they are. No cloud database's Arrow yet: the product opens no connection that carries a
 credential today, so each comes later, by its own measurement.
 
 ## The proof
 - **Step 0:** every server test passes unchanged; a route answers the same bytes with and without a socket.
 - **The wall and Jetty:** `SERVER_JARS` exact, the planner's closures hold no server jar; the server's tests pass,
   changed only where one names a deleted class; PR #165's live probes repeated (the first byte, a stalled reader cut,
-  `/health` during a slow download and with every data thread taken); a query longer than the idle timeout still
-  answers; a guard that no judged class names `com.sun.net.httpserver`.
+  `/health` during a slow download and with every data thread taken); a query that computes longer than the idle
+  timeout, before its first batch or between two, still answers whole; a guard that no judged class names
+  `com.sun.net.httpserver`.
 - **Control and cursors:** a run past its deadline, and one whose client left, ends with its database free within a
   second; the process's memory row on the scorecard; a capped heap holds a large PostgreSQL answer.
 - **Formats and endings:** each format's streamed answer is its whole answer byte for byte; the capped-heap test passes
   for JSON; a run that fails after its first batch ends with its status and the cut.
-- **Kept databases:** an idle one closed and built again with the same answers; their number and the process's threads
-  stay under the cap as models change; "busy" within the wait, with `/health` unaffected.
+- **Kept databases:** an idle one closed and built again with the same answers (the two setup cases aside, as
+  ruled); their number and the process's threads stay under the cap as models change; "busy" within the wait, with
+  `/health` unaffected.
 - **DuckDB:** PCT, the corpus and core's tests on DuckDB pass unchanged through the new sessions, which is every type
   lite answers; `arrow.same_answer` at 1; `arrow.alloc_bytes_per_row` falls and its pin moves down; no class of the
   product opens DuckDB by JDBC (a guard).
 
 ## Tier and landing
-Tier 2; each step its own PR or PRs, in the order above (steps 1 and 2 one PR), each named by this page. The plan of
-work, each step's brief and the decisions it asks: `docs/records/serving-path-2026-12-11/PLAN.md`. This page and its
-record land first, on the user's word, with the old plan's status note (its P1 to P6 and decision 2 replaced by this
-page); the page also stands as the signed-off design PR #165's audit record asked for (2026-12-11). A step that must
-depart from this page stops and asks the user.
+Tier 2; each step its own PR or PRs, each named by this page, in the order above (steps 1 and 2 one PR) with two
+exceptions: step 5 needs step 0 alone and may land before steps 3 and 4, and step 8's homework changes no product code
+and may start at any time. The plan of work, each step's brief and the decisions it asks:
+`docs/records/serving-path-2026-12-11/PLAN.md`. This page and its record land first, on the user's word, with the old
+plan's status note (its P1 to P6 and decision 2 replaced by this page). PR #165's audit record (2026-12-11) asked for
+a signed-off page of P0's own (`docs/designs/2026-12-07-arrow-data-path-p0.md`); this page is offered in its place, if
+the user agrees: P0 as built stays recorded in the old plan. A step that must depart from this page stops and asks the
+user.

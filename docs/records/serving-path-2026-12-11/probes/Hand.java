@@ -1,7 +1,7 @@
-// RECORD (2026-12-11): DuckDB's Arrow stream read with the JDK alone, no Arrow jar (README.md, section 3): the Arrow C
-//   stream's three structs through java.lang.foreign, every buffer copied out as a socket write would. A sketch: five
-//   formats, no checks of its own, and it reaches the driver's internal method by reflection. Scratch, not built by
-//   Bazel, run after Spike made FILE:
+// RECORD (2026-12-11): DuckDB's Arrow stream read with the JDK alone, no Arrow jar (HOMEWORK.md, section 3): the
+//   Arrow C stream's three structs through java.lang.foreign, every buffer copied out as a socket write would. A
+//   sketch: five formats, no checks of its own, and it reaches the driver's internal method by reflection. Scratch,
+//   not built by Bazel, run after Spike made FILE:
 //   java --enable-native-access=ALL-UNNAMED -cp <DuckDB's driver + this> Hand FILE RUNS
 import static java.lang.foreign.ValueLayout.ADDRESS;
 import static java.lang.foreign.ValueLayout.JAVA_BYTE;

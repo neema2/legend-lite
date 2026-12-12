@@ -278,9 +278,9 @@ optional writer work) not started.
     10,000,000 rows.
   - SHOULD-FIX 5, decision 9, accepted by the owner 2026-12-09 "as a stopgap. It goes once each read has its own
     connection and lite's API has a 'busy, retry later' status (#171).": a kept database's and the system catalog's
-    waits refused by name after 30 s. Dropped 2026-12-10, proposed by the contributor and agreed by the owner, as the
-    contributor reports, not yet in the pull request's thread (section 5, row 9): a request waits for a kept database
-    as before P0, and the write deadline (decision 10) frees a stalled client's. SHOULD-FIX 6, open (below, item 4).
+    waits refused by name after 30 s. Dropped 2026-12-10, proposed by the contributor and agreed by the owner on the
+    pull request, 2026-12-11 (comment `7631557549`; section 5, row 9): a request waits for a kept database as before
+    P0, and the write deadline (decision 10) frees a stalled client's. SHOULD-FIX 6, open (below, item 4).
   - SHOULD-FIX 7, fixed: the card's tolerances, slack, timed rows and the heap pin watched.
   - NITs: a route that answers `written()` with no body opened, or opens one and answers a body of its own, is refused
     by name. Not done: a cut answer is logged only by the JDK server, at TRACE (stderr's prints are frozen until the
@@ -422,14 +422,16 @@ rules out); no float64 column for a decimal slot.
 ## 5. Decisions for the owner (asked one at a time, at the phase that needs each; "PROPOSED" is the contributor's choice)
 
 The owner ruled decisions 2, 4, 7, 8, 9 and 10 on 2026-12-09, in the review of P0's pull request; each row gives the
-owner's words. On 2026-12-10 decision 9's 30 s wait was dropped, proposed by the contributor and agreed by the owner, as
-the contributor reports, not yet in the pull request's thread (row 9). Decisions 1, 3, 5 and 6 are open.
+owner's words. On 2026-12-10 decision 9's 30 s wait was dropped, proposed by the contributor and agreed by the owner on
+the pull request, 2026-12-11 (comment `7631557549`; row 9). Decisions 1, 3, 5 and 6 are open: the serving path's to
+ask now, where it still needs them (`docs/records/serving-path-2026-12-11/PLAN.md`, section 9). Decision 2 is replaced
+by the serving path (row 2).
 
 
 | # | Decision | Recommendation | Needed before |
 |---|---|---|---|
 | 1 | How Arrow buffers reach the writers, and whether an Arrow route may become a connection's default (the 2026-10-26 ruling said "never in the compiler or the native image, never the default") | An accessor on `Batch`, its Arrow-backed implementation exec-side, no second sink; a database switches to its Arrow route once its lanes pass at JDBC's counts (lifts "never the default" only) | P2 |
-| 2 | Jetty now, or after spike S4's measurement | **ACCEPTED by the owner 2026-12-09:** "Decision 2 (the JDK server now; Jetty only if spike S4 measures a gap): accepted." (Proposed by the contributor 2026-12-07, "JDK server now, Jetty after S4".) P0 streams on the JDK server; Jetty lands in P6 only if S4 measures a gap worth a new jar | P0 |
+| 2 | Jetty now, or after spike S4's measurement | **ACCEPTED by the owner 2026-12-09:** "Decision 2 (the JDK server now; Jetty only if spike S4 measures a gap): accepted." (Proposed by the contributor 2026-12-07, "JDK server now, Jetty after S4".) P0 streams on the JDK server; Jetty lands in P6 only if S4 measures a gap worth a new jar. **REPLACED 2026-12-12 by the serving path** (`docs/designs/2026-12-11-serving-path.md`, step 2, the design the user signs off): Jetty is the one transport, for what it protects, not for a gap S4 would measure | P0 |
 | 3 | Where FFM downcalls live, given `REFLECTION_BANNED` ("no pardons") | A driver module outside the judged jars, with guards of its own (S3) | P2 |
 | 4 | A failure after the 200 | **ACCEPTED by the owner 2026-12-09:** "Decision 4 (an answer that fails after its first 64 KiB is cut, with no terminal chunk): accepted. An explicit end-of-answer status on lite's own API comes later (#171). legend-engine's door keeps the cut, to match its format." (Proposed by the contributor 2026-12-07, "Abort now, trailer later".) Abort without the terminal chunk now; the native protocol draft's JSON trailer after the end marker was the contributor's later step, now the end-of-answer status of #171 | end of P0 |
 | 5 | The timestamp unit | The slot's unit, us or ns (register S125 settled with it) | P3 |

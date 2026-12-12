@@ -1,5 +1,5 @@
 // RECORD (2026-12-11): a streamed answer, a reader that stops reading, and /health meanwhile, on Jetty 12's four core
-//   jars and slf4j-api alone (README.md, section 4). Scratch, not built by Bazel:
+//   jars and slf4j-api alone (HOMEWORK.md, section 4). Scratch, not built by Bazel:
 //   java -cp <jetty-server, jetty-http, jetty-io, jetty-util, slf4j-api + this> JettySpike
 import java.io.InputStream;
 import java.io.OutputStream;

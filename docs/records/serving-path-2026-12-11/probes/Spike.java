@@ -1,5 +1,5 @@
 // RECORD (2026-12-11): the same DuckDB rows read by JDBC getters and by DuckDB's Arrow export through Arrow's Java
-//   library (README.md, section 1). Scratch, not built by Bazel:
+//   library (HOMEWORK.md, section 1). Scratch, not built by Bazel:
 //   java --add-opens=java.base/java.nio=ALL-UNNAMED -cp <DuckDB's driver + Arrow's ten jars + this>
 //        Spike FILE ROWS jdbc|arrow-read|arrow-ipc RUNS
 import java.io.OutputStream;

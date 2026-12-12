@@ -107,8 +107,10 @@ for the 30 s wait is on #165 in other words, comment `7631557549`).
 - **PR #165** (contributor `rafaelbey`): merged 2026-12-11 as `93005e7c81` (head `35c4b83a8b`). The owner's side
   promised on it (the audit record, `7631557549`) a follow-up "straight after the merge" with two must-fixes: (1) the
   scorecard's speed row reported without a gate until the nightly has about two weeks of history; (2) a signed-off
-  design page and two corrected sentences in the records. Step A does (1); step B does (2), with this design as the
-  signed-off page instead of the separate P0 page the comment named (tell the user; say so on #165 only on their word).
+  design page and two corrected sentences in the records. Step A does (1); step B does (2), with one difference that
+  is the user's to accept (D22): the record named a page of P0's own, `docs/designs/2026-12-07-arrow-data-path-p0.md`
+  ("P0 as built, the rulings of 2026-12-09, and decision 9's wait dropped, with the owner's reason"), and step B
+  offers this design in its place (say so on #165 only on their word).
 - **Step A is PR #252** (branch `claude/serving-path-step-a-2f1ffk`): tested, CI green, both rounds of its audit
   passed with no must-fix and their findings are fixed. The audit found that on GitHub's runner the row nearest its
   limit is concurrency (50 to 56 against 57), which is put to the user (section 9, D19).
@@ -131,8 +133,11 @@ small answer goes whole, then sends chunked; HTTP/1.0 clients get the whole answ
 times each socket write and cuts a client that accepts no bytes for `--write-stall` seconds (default 20, must be > 0
 and < 30); its run then lets its database go, about 22 s after the client stops. `stop()` waits 10 s for handlers. The
 edge's routes mount through `MountProvider` (`LegendHttpServer.Mount`), found by `ServiceLoader`
-(`ServiceLoaderSitesTest` pins every site and provider). `new LegendHttpServer(` is written at 15 places outside docs,
-all tests; `//core:server`'s `main_class` is the class. There is no packaging beyond `server_deploy.jar`.
+(`ServiceLoaderSitesTest` pins every site and provider). `new LegendHttpServer(` is written at 15 places outside docs:
+13 in tests and two in the product, `LegendHttpServer.serve` (:927; the class's `main`, `//core:server`'s
+`main_class`, calls it, and so does the edge's `EdgeServer.main`, which no binary names) and `EdgeServer.loopback`
+(`edge/EdgeServer.java:88`: the development server, started by three tests). There is no packaging beyond
+`server_deploy.jar`.
 
 **The routes that return data.** Lite's `POST /api/lite/v1/query/run`, body `{model, query, runtime, format, params?}`,
 `format` required, `json` or `arrow` (`LiteV1Planning.java`): `json` answers `{shape, columns, rows}` built whole;
@@ -144,7 +149,7 @@ No route offers CSV, though `result.CsvWriter` exists. `LiteV1Api.Response`, `Bu
 on the plan side (the WebAssembly and native hosts use them too).
 
 **The run and the read.** `com.legend.Execution.run(...)` drives `exec.PlanRunner`; `ProductRun` holds the run's
-session open until the answer is written to the socket. JDBC is the read: `exec/JdbcStatements.java:451` loops
+session open until the answer is written to the socket. JDBC is the read: `exec/JdbcStatements.java:452` loops
 `rs.next()` with `JdbcDecode.Reader.row`, a new `ArrayList` a row and `getObject`/`getString` and a decode a cell.
 `result/Batcher` fills `result/Batch` (columns of `long[]`, `double[]`, `boolean[]` or boxed `Object[]`, each with a
 null mask; 1,024 rows) a row at a time; writers read it back a cell at a time through `Batch.get(row, column)`.
@@ -185,7 +190,10 @@ tables), the warehouse's own SQL API, and, today, every cloud database.
 
 **The warehouse already reads DuckDB the fast way.** `warehouse/.../server/duck/` (2,223 lines; `Duck.java` 410,
 `ArrowStreams.java` 200, `Conn`, `Database`, `Result`, `DuckValues`, `TypeTree`, `DuckLibrary`, ...) calls DuckDB's C
-API (`duckdb.h` v1.5.5) through `java.lang.foreign`: "no JDBC, no reflection, no library beyond DuckDB's own". It opens,
+API (`duckdb.h` v1.5.5) through `java.lang.foreign`: "no JDBC, no reflection, no library beyond DuckDB's own"
+(`Duck.java`'s words; one class of the folder does more than call C: `AuthenticatedUser` finds three of its own
+private methods by name, to give DuckDB the callbacks behind the warehouse's `authenticated_user()`, and `Database`
+and `Conn` call it: `HOMEWORK.md` 10, D17). It opens,
 prepares, binds (varchar, int64, double, boolean, null), runs (`duckdb_execute_prepared`, which builds the whole
 result), fetches each 2,048-row chunk as Arrow buffers in one call (`duckdb_data_chunk_to_arrow`), interrupts, and
 frames with `//arrow_ipc` (its type decisions: UHUGEINT as decimal text, ENUM as text, TIMESTAMP WITH TIME ZONE tagged
@@ -285,8 +293,16 @@ assumption); no spooling (issue #171 proposed freeing the database before the cl
 the transport cuts it: bounded, not zero).
 
 **From issue #171, kept:** its five guarantees (memory, isolation and the ending are measures here; "the answer is
-unchanged" is every step's proof), "busy" as 503 with `Retry-After`, control routes outside the limit, the closing JSON field and the Arrow trailer after the end marker, "gate on what
-repeats". Not kept: a connection per read; its order of work.
+unchanged" is every step's proof), "busy" as 503 with `Retry-After`, control routes outside the data routes' limit,
+the closing JSON field and the Arrow trailer after the end marker, "gate on what repeats". Not kept: a connection per
+read; its order of work.
+
+**What the PR's audit corrected (2026-12-12, round 1, on #255):** the warehouse's binding does look methods up by
+name in one class (D17); a TIMESTAMP's unit in step 8 is an open decision, not a settled one (D20); the cancel comes
+from a second thread, against a ratified rule (D21); this design stands in for a P0 page #165's record named (D22);
+one pool with a limit is not the "separate pool" the user's words asked for (D23); step 6's bounded wait changes
+"take turns, as on main" (D13); a database made again can move two answers (PR #217's ask 7: D12); the idle timeout
+also fires between two writes (step 2); the product itself constructs the server in two places (step 2).
 
 ## 8. The steps
 
@@ -309,9 +325,14 @@ step's code is written, its program and numbers added to `HOMEWORK.md`.
 - **Files:** the design, this folder; `docs/ARROW_DATA_PATH_PLAN_2026_12_06.md`'s top note (P1 to P6 and decision 2
   replaced by the serving path design; decision 9's drop agreed by the owner on PR #165 on 2026-12-11, comment
   `7631557549`, replacing "as the contributor reports, not yet in the pull request's thread"; "#171's connection per
-  read" replaced by "not planned for now: the owner, 2026-12-11"), the same two sentences in section 4's item 2 and
-  section 5's row 9 and in `docs/gates/log/2026-12-07-the-arrow-data-path-s-p0-the-scorecard-on-every-ci-run.md`. Ask
-  the user whether `docs/decisions/standing-documents.md` gets a row for this plan (a rules file).
+  read" replaced by "not planned for now: the owner, 2026-12-11"), the same two sentences wherever that file says them
+  (section 4's item 2 and its SHOULD-FIX 5 bullet, section 5's opening and row 9; row 2 marked replaced) and in
+  `docs/gates/log/2026-12-07-the-arrow-data-path-s-p0-the-scorecard-on-every-ci-run.md`. Ask the user whether
+  `docs/decisions/standing-documents.md` gets a row for this plan (a rules file, D3), and whether this design may
+  stand for the P0 page #165's record named (D22).
+- **With PR #252:** both PRs edit the old plan's section 5, rows 9 and 10, on adjacent lines, so the second to land
+  needs a merge that resolves a conflict, which no audit carries across. Land #252 first (the user's word), merge
+  `main` into this branch keeping both rows' new text, and let the last audit read that merge.
 - **Sign-off:** the user's own words in the design's line, `**Signed off:** the user, <date>: "<their words>"`, before
   the last audit. Comments on #165, #171 and #217 pointing here: only on the user's word, with the footer the
   environment requires.
@@ -346,26 +367,34 @@ step's code is written, its program and numbers added to `HOMEWORK.md`.
 - **The module:** a side module (say `core/src/main/jetty/`, `:jetty_transport`, a package of its own) is the only code
   importing Jetty; it joins `legend.product.jars` (so every ArchUnit rule judges it) and `:server`'s runtime deps. It
   adapts step 0's contract to Jetty's `Handler.Abstract` and holds the server's `main`, handing core its transport:
-  core names no transport and looks none up at run time (no new `ServiceLoader` site). `//core:server`'s `main_class`
-  and the tests' 15 constructions follow.
+  core names no transport and looks none up at run time (no new `ServiceLoader` site). What follows it:
+  `//core:server`'s `main_class`; `LegendHttpServer.serve` (the product's construction at :927), which moves to the
+  module with `main` (`--engine` still read through `LegendHttpServer.configured`, today's site); the edge's two
+  entries, which may name no transport either: `EdgeServer.main` goes (no binary names it: the shipped root mounts
+  the edge by `--engine legend-engine`) and `EdgeServer.loopback` hands back its routes and settings for the module
+  to start, its three tests with it (to check against `CoreContractLedgerTest`'s edge roots when the step is
+  written); the tests' 13 constructions.
 - **The limits, one table, each a setting with a test** (numbers are D4's to rule; the recommendation is P0's where
   P0 had one):
 
   | Limit | Today | Step 2 |
   |---|---|---|
   | Threads | a fixed pool, `max(8, 2 x cores)` platform threads, an unbounded queue | Jetty's `QueuedThreadPool` of platform threads: P0's number for handlers plus Jetty's own acceptor and selectors (Jetty refuses a pool too small for them) |
-  | Data routes at once | the pool's size; `/health` waits behind them (24 s measured) | `QoSHandler` on the data routes alone at P0's handler count; control routes (health, LSP, compile, plan) outside it, so they always have a thread. Until step 6 a request over the limit waits, as today; nothing is refused yet |
-  | A client that takes no bytes | `WriteStall`, 20 s (`--write-stall`, > 0 and < 30) | the connector's idle timeout, the same flag, bounds and meaning; the adapter answers "not idle" while the run computes before its first write (`HOMEWORK.md` 9) |
+  | Data routes at once | the pool's size; `/health` waits behind them (24 s measured) | `QoSHandler` on the data routes alone at P0's handler count; control routes (health, LSP, compile, plan) outside it, so they always have a thread: one pool with a limit, not the "separate pool for control routes" of 2026-12-09 (D23). Until step 6 a request over the limit waits, as today; nothing is refused yet |
+  | A client that takes no bytes | `WriteStall`, 20 s (`--write-stall`, > 0 and < 30) | the connector's idle timeout, the same flag, bounds and meaning; the adapter answers "not idle" whenever no write is pending: while the run computes before its first write and between two batches (`HOMEWORK.md` 9) |
   | A reader that is slow but never stops | unbounded | `setMinResponseDataRate`, if the spike below shows it cuts such a reader and no honest one; else stays open, written down |
-  | A request's body | unbounded (`readAllBytes`) | `SizeLimitHandler`: 64 MiB recommended (a model travels in the body), a new refusal, 413 |
-  | A request's headers | the JDK's default | Jetty's default, 8 KiB |
+  | A request's body | unbounded (`readAllBytes`) | `SizeLimitHandler` on every route, control routes too: 64 MiB recommended (a model travels in the body), a new refusal, 413 |
+  | A request's headers | the JDK's default | Jetty's default, 8 KiB, every route |
   | Stop | 10 s for handlers | Jetty's graceful stop, 10 s; step 3 adds the cancel of what is still running |
 
 - **Sight:** one line a request through Jetty's `CustomRequestLog` (the route, the status, the bytes, the time), on the
   same logger as Jetty's own; `QoSHandler`'s counts are read where step 6 needs them.
 - **Logging (D5):** Jetty logs through slf4j; with no backend it prints three warnings and logs nothing. Recommend a
   provider of our own in the module (a few classes, routing to `System.Logger`, zero jars) over `slf4j-jdk14` (one
-  more jar).
+  more jar). slf4j 2 finds a provider by a `META-INF/services` file, which would be a new row of
+  `ServiceLoaderSitesTest.PROVIDERS`, or by the system property `slf4j.provider` (`LoggerFactory.PROVIDER_PROPERTY_KEY`
+  in `slf4j-api` 2.0.20), which the module's `main` can set before Jetty's first class loads: no service file and no
+  row (slf4j then loads the class by its name, inside its own jar). Recommend the property, if spike (d) is clean.
 - **Deleted in the same PR:** `WriteStall.java` and its test (its assertions move to a test of the idle timeout), the
   fixed pool, the JDK adapter of step 0, every `com.sun.net.httpserver` import in core; a guard (ArchUnit) that no
   judged class depends on `com.sun.net.httpserver..`. `JavaEvalLedgerTest` names `WriteStall.java` in a list of server
@@ -373,11 +402,13 @@ step's code is written, its program and numbers added to `HOMEWORK.md`.
   dated note naming this design.
 - **Spikes, before the code:** (a) `QoSHandler` on some paths with no bound on the wait: does a waiting request hold a
   thread, and does `/health` answer with every data slot taken; (b) `setMinResponseDataRate` against a reader at a few
-  KiB a second and against an honest slow link; (c) the thread budget Jetty asks at 2, 4 and 16 cores.
+  KiB a second and against an honest slow link; (c) the thread budget Jetty asks at 2, 4 and 16 cores; (d) a provider
+  of our own named by `slf4j.provider`, set in `main`: no warning printed, Jetty's lines and the request line arrive.
 - **Proof:** the wall's tests; `//core:core_tests_server` and the edge's server tests pass, changed only where one names
   a deleted class; the scorecard's gated rows hold; `ReviewProbeTest` re-run (first byte, slow reader, stalled reader
   cut and database let go, `/health` during a slow download and with every data thread taken) against section 6's
-  numbers; a query longer than the idle timeout answers whole; a body over the limit is refused by name.
+  numbers; a query that computes longer than the idle timeout, before its first batch and again between two batches,
+  answers whole and is not taken for a client gone; a body over the limit is refused by name.
 
 ### Step 3. Every run has a deadline and can be cancelled
 
@@ -386,13 +417,24 @@ step's code is written, its program and numbers added to `HOMEWORK.md`.
   connector's own sessions bring their own (MongoDB's; step 8's DuckDB: `duckdb_interrupt`). **Homework first:** each
   pinned driver's `cancel` run once (DuckDB: 2 ms, `HOMEWORK.md` 8; H2, SQLite, PostgreSQL, MariaDB, Trino, MongoDB not
   run). A driver that cannot cancel is brought to the user, never papered over.
+- **A second thread (D21):** the cancel is called by a thread that is not the run's (the transport's watch, the
+  deadline's timer, the server's stop). Two things on record speak to that, and the user answers them, nobody works
+  around them: Q4 of the plan-and-result model (`docs/PLAN_AND_RESULT_MODEL_2026_10_18.md`, ratified: "One thread of
+  control. The runner pulls from the session and pushes to the sink; no queue, no second thread, no buffer of rows"),
+  and the run wall's rule 3 (`base/src/main/java/com/legend/base/RunScope.java`: "Every statement is a run's", a
+  scope each thread has for itself, so a statement's door reached from the cancelling thread is refused). The
+  proposal: the cancelling thread carries no row and sends no statement; it calls one named method that is not a
+  statement's door and only signals the driver; the run's own thread still does every read and write. The deadline
+  alone could stay on the run's thread (`Statement.setQueryTimeout`, where a driver honours it: homework); a client
+  gone and the server's stop cannot.
 - **The run's control:** a run is given its deadline and can be told to stop, with the reason (its deadline, the
   server's stop, its client gone). This is one more thing a run's entry takes, beside the ruling that a run takes data
   from its caller, and the guard on it moves only on the user's word (D7). The control is data the caller sets and
   exec reads; it decides no value.
 - **Who cancels:** the deadline (a flag, `--run-deadline`, D6); the server's stop, after its graceful wait; the
   transport, when the client is gone: before the answer's first byte by a watch of the connection (the spike's way; in
-  the transport module, plain HTTP/1.1; D8 for the half-closed client), after it by the write that fails.
+  the transport module, plain HTTP/1.1; D8 for the half-closed client), after it by the write that fails (an idle
+  timeout reported while no write is pending is not a client gone: `HOMEWORK.md` 9).
 - **What a stopped run answers (D9):** before its first byte, an error by name; after it, the ending of step 7 (until
   then, the cut). legend-engine's door: as upstream does, read from the pinned sources, never guessed.
 - **Proof:** a run past its deadline ends, its database free within a second; a client that leaves frees its
@@ -438,25 +480,40 @@ step's code is written, its program and numbers added to `HOMEWORK.md`.
   (D12: against "No eviction"; never one that was written to, if any write reaches a kept database: find out first,
   `docs/WRITES_DESIGN_2026_10_18.md`, `WritePlansH2Test`); their number capped, the idle one longest unused closed
   first and a lent one never; H2's named database needs `SHUTDOWN` before its close (#217's probe).
+- **What a database made again can change (D12, PR #217's ask 7):** what a declared setup leaves from one request to
+  the next. PR #217 found two answers that move: a setup that is not repeatable (an `INSERT` with no `DROP` first)
+  adds its rows again on every query today, and starts that count afresh after a rebuild; a setup that fails when run
+  again (a `CREATE` with no `DROP`) fails from the second request today, and succeeds once after a rebuild. Each is a
+  test whose answer moves and may be a difference from legend-engine: run legend-engine's on the engine runner, never
+  guess it, and bring both to the user, with a register row if one differs, before the step lands.
 - **A budget per engine:** a kept DuckDB opened with `threads` and `memory_limit` from the server's budget, not the
   machine's whole (and a `temp_directory`, so a sort past its memory spills and does not fail). **Spike first:** a
   heavy query's time at `threads` 2, 4 and all; what a query over its `memory_limit` answers.
 - **"Busy" (D13):** a request that does not get its database within a short wait, or finds every data slot taken and
-  the waiting line full, is answered at once: recommend 503 with `Retry-After` on lite's door. legend-engine's door
+  the waiting line full, is answered at once: recommend 503 with `Retry-After` on lite's door. The wait for a
+  database bounds the turn #165's record left as it was ("requests to one in-memory database take turns, as on main",
+  comment `7631557549`), so it is the user's to rule; it is not P0's 30 s wait come back (that refused as `internal`
+  and was dropped; this is a named answer a client can retry, after a wait the user sets). legend-engine's door
   answers as upstream does when busy: read upstream's behaviour from the pinned sources, never guess. Step 2's
   `QoSHandler` takes its bounded wait and its refusal here. Each refusal is counted, by reason.
 - **A server database's connections, last:** reused across requests only if a measured connect cost says so (**spike:**
   PostgreSQL's and Trino's connect against a small query, through the product's path). The key is the connection's
   declaration and, once the product opens credentialed connections, the identity; a liveness check is a fourth thing
   exec does beyond a plan's text (A3), the user's to rule then.
-- **PR #217** (D14) designs part of this and asks nine rulings: its direction (the server injects a pool built on
-  Apache Commons Pool 2 through a new `ServiceLoader` site; core keeps today's code for the library and tests), closing
-  an idle kept project database, the defaults (idle 10 minutes; no cap), the borrow in the lock's place, a new product
-  jar, H2's keeper made with `openKept`, step 2's reuse of remote connections and its liveness check. Its measurements
-  are section 6's and are used here. Where this plan differs: one keeper for every host, not core's and the server's;
-  no jar; a cap; budgets per engine; "busy". Bring the user one recommendation per ask; it is the contributor's PR
-  (who builds the step is the user's call).
-- **Proof:** an idle in-memory database closed and built again with the same answers; the process's threads and
+- **PR #217** (D14) designs part of this and asks nine rulings: (1) its direction (core keeps today's code and its
+  lock; the server injects a pool; a kept in-memory database is a pool of one, the borrow in the lock's place);
+  (2) closing an idle kept project database, against "No eviction"; (3) Apache Commons Pool 2 as a jar of the
+  server's binary; (4) the pool found by a new `ServiceLoader` site, read against "a run takes data from its caller",
+  invariant 4, tenet 6 of the six and the one-seam goal; (5) H2's keeper made with `openKept`; (6) the settings (idle
+  10 minutes, no cap, no limit on the wait for a busy database); (7) the two answers a database made again can move,
+  and whether either needs a register row; (8) a smaller `threads` or `memory_limit` for a kept DuckDB; (9) its
+  step 2, a server database's connections reused, with a liveness check. Its measurements are section 6's and are
+  used here. Where this plan differs: one keeper for every host, not core's and the server's (1, 4); no jar (3); a
+  cap and a bounded wait (6); a budget per engine as part of the step (8). Where it agrees: 2, 5, 7 (D12) and 9's
+  place, last. Bring the user one recommendation per ask; it is the contributor's PR (who builds the step is the
+  user's call).
+- **Proof:** an idle in-memory database closed and built again with the same answers (the two setup cases above
+  aside, each as the user ruled it); the process's threads and
   resident memory flat as 200 models come and go (#217's table as a test); "busy" within the wait with `/health`
   unaffected; the scorecard holds; no new known red.
 
@@ -482,7 +539,9 @@ The largest step and the least certain. It starts only after the user's go on 8a
     (`exec/PlanParameters`; the binding has varchar, int64, double, boolean, null), every type lite answers (PCT and the
     corpus run on DuckDB), the session's setup statements and extensions, loads (`ExecutionPlan.LoadStep`),
     `columns`/`describe`, transactions, cancel, `duckdb_cells`' JSON cells, and the streaming calls the binding lacks
-    (`duckdb_execute_prepared_streaming`: without them step 4's memory bound is lost again);
+    (`duckdb_execute_prepared_streaming`: without them step 4's memory bound is lost again); that core's sessions
+    need no callback from DuckDB, so the folder's one lookup by name (`AuthenticatedUser`, D17) can stay behind; what
+    a TIMESTAMP column costs each way (D20);
   - the tests: 332 call sites of `TestBackends.platform`/`platformFile` (the platform's engine, DuckDB, held through
     JDBC) and 112 of `TestSessions.over(Connection)` (a session over a JDBC connection, DuckDB's or another's). Sort
     them: those that only run SQL to set up or inspect (which a session's own
@@ -499,13 +558,21 @@ The largest step and the least certain. It starts only after the user's go on 8a
   column at a time (no `ArrayList` a row). Measured on the scorecard's allocation rows, whose pins move down.
 - **8c, the binding moves out:** `warehouse/.../server/duck/` becomes a module of its own (as `//arrow_ipc` moved out
   on 2026-10-29), reaching neither core nor the warehouse; the warehouse depends on it; one DuckDB version for both
-  (core is on 1.5.6.0, the warehouse on 1.5.5.1); the streaming calls and the missing binds added.
+  (core is on 1.5.6.0, the warehouse on 1.5.5.1); the streaming calls and the missing binds added. `AuthenticatedUser`
+  stays in the warehouse (D17): `Database` and `Conn` call it today, so the module gives the warehouse a place to
+  register its function and bind its principals, and names neither.
 - **8d, the Arrow-backed batch:** `Batch` gains an implementation backed by the chunk's Arrow buffers behind today's
   accessor; `ArrowWriter` frames such buffers as they are (the one writer that changes, which the design records
   against the 2026-10-26 ruling); the other writers read through the accessor. A column DuckDB exports narrower than
   the answer's type (a 32-bit integer for Pure's Integer) is widened in bulk, as a writing step, never a change of
   value. DuckDB's Arrow options pinned per session (`arrow_output_version`, `arrow_lossless_conversion`,
-  `produce_arrow_string_view=false`). Timestamps keep the slot's unit (the old plan's decision 5).
+  `produce_arrow_string_view=false`). **A TIMESTAMP is an open decision (D20):** DuckDB's chunk holds microseconds
+  (`tsu:`, `HOMEWORK.md` 3) and the answer today is `timestamp[ns, UTC]` (`result/ArrowWriter.java`, `TimestampNanos`;
+  register S125, "pending the user's ruling"). Framed as it is, the buffer changes the answer's schema; converted in
+  bulk, it is a multiplication in Java (which the writer does a cell at a time today, refusing an instant outside
+  the 64-bit nanosecond range); a cast changes the SQL. The old plan's decision 5 (the slot's unit) was never ruled,
+  and its section 2 (row 6) read every such conversion, the widening above included, against tenet 2 of the six: the
+  user rules that reading with D20.
 - **8e, the connector:** `DuckDbConnector.ownSessions()` gives sessions on the binding (the seam MongoDB's connector
   uses); kept in-memory databases go through step 6's keeper. No class of the product opens `jdbc:duckdb` (a guard);
   `duckdb_jdbc` leaves the product's driver list (it stays in tests only where 8a shows no shared database).
@@ -513,11 +580,16 @@ The largest step and the least certain. It starts only after the user's go on 8a
   library beside the jar by default, `--duckdb-library` to override, never unpacked from a jar; `Enable-Native-Access`
   in the manifest; the launchers that start the server today (`query-store/test/lite-server.ts`,
   `query/demo/verify.mjs`, `fixtures/saved-queries/make.mjs`) follow.
-- **D17:** the binding calls C through `java.lang.invoke` handles, which `REFLECTION_BANNED` bans in every judged jar;
-  it looks nothing up by name and opens no private member. Recommend: its module outside the judged jars, as the
-  warehouse is, with a narrow ArchUnit rule of its own (only `java.lang.foreign` and `MethodHandle.invokeExact`; no
-  `Class.forName`, no `getDeclared*`, no `setAccessible`); never a pardon in `REFLECTION_BANNED`. Reflection itself
-  stays a deal breaker (the user, 2026-12-11).
+- **D17:** the binding calls C through `java.lang.foreign` downcalls, whose handles are `java.lang.invoke`'s, a
+  package `REFLECTION_BANNED` bans whole in every judged jar. One class of the folder also looks methods up by name:
+  `AuthenticatedUser` finds three of its own `private static` methods with `MethodHandles.lookup().findStatic`, to
+  hand DuckDB as callbacks (`HOMEWORK.md` 10; its own comment calls that "no reflection"). Whether that is reflection
+  in the user's sense is theirs to say. Recommend: (i) the moved module outside the judged jars, as the warehouse is,
+  with a narrow ArchUnit rule of its own (only `java.lang.foreign` and `MethodHandle.invokeExact`; no
+  `MethodHandles.Lookup`, no `Class.forName`, no `getDeclared*`, no `setAccessible`), never a pardon in
+  `REFLECTION_BANNED`; (ii) `AuthenticatedUser` and its registration stay in the warehouse, outside that module, so
+  nothing core uses looks anything up by name; if 8a finds core needs a callback after all, that comes back to the
+  user. Reflection itself stays a deal breaker (the user, 2026-12-11).
 - **Proof:** PCT, the corpus and core's tests on DuckDB unchanged; `arrow.same_answer` 1; `alloc_bytes_per_row` falls
   and its pin moves down (a dated note); the capped-heap test and step 4's memory row hold; 10M x 5 through the server
   near DuckDB's export (the old plan's target was 1.5 s or less).
@@ -544,14 +616,18 @@ reports a reset stream itself, and step 3's watch is revisited); Arrow Flight SQ
 | D9 | step 3 | What a stopped run answers on lite's door before its first byte | A named error kind for each reason; the statuses proposed at the step, with upstream's read for the other door |
 | D10 | step 4 | A read on PostgreSQL inside a transaction, which its driver's cursor needs | Yes, as a named case of A3, if the homework finds no other way |
 | D11 | step 5 | A CSV route | Not now: no client asks for it; the writer stays |
-| D12 | step 6 | Closing an idle kept in-memory database (against "No eviction"); one written to; the cap | Close and rebuild from its load; never one written to; idle 10 minutes, a cap of 64 (numbers theirs) |
-| D13 | step 6 | The "busy" answer on lite's door | 503 with `Retry-After` |
+| D12 | step 6 | Closing an idle kept in-memory database (against "No eviction"); one written to; the cap; the two answers a database made again can move (PR #217's ask 7: a setup that is not repeatable, a setup that fails when run again) | Close and rebuild from its load; never one written to; idle 10 minutes, a cap of 64 (numbers theirs); the two setup cases run on legend-engine first, then brought as tests whose answers move, with a register row where one differs |
+| D13 | step 6 | The "busy" answer on lite's door, and a bound on the wait for a kept database that is lent (#165's record: such requests "take turns, as on main") | 503 with `Retry-After`, after a short wait whose number is theirs; a named answer a client can retry, not P0's 30 s refusal as `internal` |
 | D14 | step 6 | PR #217: adopt the contributor's design, or build this plan's keeper | This plan's keeper (one for every host, no jar), with #217's measurements and idle close; one recommendation per ask at the step |
 | D15 | step 7 | The end-of-answer status on lite's door | #171's: a JSON closing field, an Arrow trailer after the end marker; a failed answer also cut |
 | D16 | step 8 | Go or no-go on DuckDB through its C library, on 8a's findings | To be recommended from the findings |
-| D17 | step 8 | Where the C binding lives under `REFLECTION_BANNED` | Outside the judged jars, with its own narrow rule |
+| D17 | step 8 | Where the C binding lives under `REFLECTION_BANNED`, and its one class that finds its own methods by name (`AuthenticatedUser`, the warehouse's callbacks): is that reflection in their sense | Outside the judged jars, with its own narrow rule (downcalls alone, nothing looked up by name); that class stays in the warehouse |
 | D18 | step 8 | Shipping DuckDB's native library with the server | Beside the jar by default, a flag to override |
 | D19 | now, from step A's audit | The scorecard's concurrency row reads 50 to 56 against its limit of 57 on GitHub's runner | Report it without a gate, as speed, until the nightly's history can pin it; or leave it and accept a flaky nightly. Their word either way (a pin moves up or out only on it) |
+| D20 | step 8 | A TIMESTAMP column when DuckDB's buffers are framed as they are: DuckDB gives microseconds, the answer today is `timestamp[ns, UTC]` (the old plan's decision 5, never ruled; register S125 pending); and the old plan's reading that any such conversion, a widening included, is against tenet 2 of the six | Step 8 moves no answer: the writer converts in bulk what it converts a cell at a time today, with today's refusal outside the nanosecond range; the unit itself stays its own question, ruled with S125, with 8a's cost of the conversion beside it |
+| D21 | step 3 | The cancel is called from a second thread: against Q4 ("no queue, no second thread", ratified 2026-10-18) and outside the run wall's rule 3 (a thread's scope) | Yes, named in both: the second thread carries no row, sends no statement and only signals the driver; the run's thread still does every read and write |
+| D22 | now | This design stands as the signed-off page #165's record asked for, in place of a page of P0's own (`docs/designs/2026-12-07-arrow-data-path-p0.md`) | Yes: P0 as built stays recorded in the old plan's sections 3 to 5, and this page carries the reason for decision 9's drop and what replaces P1 to P6. If they want the P0 page too, it is a small follow-up |
+| D23 | now, with the sign-off | Against the words of 2026-12-09 ("A bounded queue that answers 'busy, retry later', per-database limits and a separate pool for control routes are wanted, together"): control routes are kept answering by a limit on data routes in one pool, not a second pool (step 2); "busy" comes at step 6, not together with it; the per-database limit is one request at a time for a kept in-memory database, and none of its own for a file or server database until its connections are kept | Yes: one pool with a limit reaches the same end by a setting, with no second pool to size; "busy" waits for the keeper that makes it true |
 
 Ask once, at the step's natural checkpoint, every open decision of that step together, each with its reason
 (`AGENTS.md`, "Asking the user"). Escalate unmerged: any test whose answer moves, any new difference from upstream, a
@@ -588,7 +664,7 @@ pin of `OneEqualityLedgerTest` or `OneSeamLedgerTest` rising, a known red.
 |---|---|---|---|
 | Design and plan, first draft | (branch `claude/sweet-mendel-0cnjcc`) | superseded by the second draft | 2026-12-12 |
 | A. The speed row reported, not gated | #252 | ready: CI green, the audit passed (two rounds, no must-fix); waits on the user's word to merge | 2026-12-12 |
-| B. Design and plan, second draft | #255 | draft, **not yet signed off** | 2026-12-12 |
+| B. Design and plan, second draft | #255 | draft, **not yet signed off**; the audit's first round found two must-fix and eight should-fix in the text, all fixed; lands after #252 (step B's brief) | 2026-12-12 |
 | 0. The routes on core's contract | | waits on the sign-off | |
 | 1 and 2. The wall, and Jetty | | waits on step 0 | |
 | 3. A deadline and a cancel | | | |
@@ -610,12 +686,18 @@ pin of `OneEqualityLedgerTest` or `OneSeamLedgerTest` rising, a known red.
   byte has the least room on a small machine, concurrency on GitHub's runner.
 - `fetch` cannot read HTTP trailers; an HTTP/1.0 client gets a whole answer; the 64 KiB hold keeps early failures proper
   HTTP errors, and `ArrowWriter`'s flush after each batch would commit a Jetty response without it.
-- Jetty's idle timeout counts a computing handler as idle (`HOMEWORK.md` 9); Jetty does not report a client that left
+- Jetty's idle timeout counts a computing handler as idle, before its first write and between two, and reports it to
+  a failure listener (`HOMEWORK.md` 9): never read that as a client gone. Jetty does not report a client that left
   until something is written (`HOMEWORK.md` 8); Jetty's own threads come out of the same pool as the handlers'.
 - A capped heap does not see a driver's native memory (`HOMEWORK.md` 6). Measure the process.
 - A DuckDB streamed result lives on its connection: a statement sent on that connection meanwhile ends it.
 - An in-memory DuckDB, SQLite or H2 database has one connection today; the user does not want several readers on one
-  (section 3). Do not bring back the 30 s wait or a connection per read, and do not spool an answer.
+  (section 3). Do not bring back the 30 s wait or a connection per read, and do not spool an answer (step 6's
+  bounded wait answers "busy" by the user's ruling, D13: a different thing).
+- The warehouse's binding is not downcalls alone: `AuthenticatedUser` finds its callbacks by name (`HOMEWORK.md` 10).
+  It does not move with the binding (D17).
+- A statement's door refuses a thread that is not inside a run (`RunScope`, rule 3): the cancel is not a statement and
+  must not go through one (D21).
 - DuckDB's JNI copy and the C binding's copy are two engines in one process (step 8a).
 - `JavaEvalLedgerTest` names server files one by one; the closure tests name jars one by one; `ServiceLoaderSitesTest`
   pins every site: every add or remove there is a dated note, and a list that grows is the user's word.
