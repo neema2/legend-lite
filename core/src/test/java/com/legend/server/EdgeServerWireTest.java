@@ -25,7 +25,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * docs/designs/2026-12-11-serving-path.md): {@link ServerWireTest}'s pins for the edge's mount
  * ({@code com.legend.edge.EdgeServer#UPSTREAM}) -- pure/v1's operations, its execute in JSON and in Arrow, the saved
  * queries at legend-engine's path and its current user -- recorded from the server as it stood before step 0 and
- * unchanged by it.
+ * unchanged by it. {@link #theShippedServer}'s three lines were written with step 0's last commit; main's server, as
+ * it stood before the step, answers the same three (the step's audit ran them, 2026-12-12).
  */
 final class EdgeServerWireTest {
 
