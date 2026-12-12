@@ -1,6 +1,6 @@
 # The #TS library's checks of a line's rows, written once and checked once a statement (2026-12-12)
 
-Not yet signed off.
+**Signed off:** the user, 2026-12-12: "Yes audit, yes design, yes check add"
 
 ## The problem
 
