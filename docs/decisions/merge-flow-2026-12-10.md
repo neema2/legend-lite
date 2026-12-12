@@ -133,3 +133,14 @@ on CI or an audit runs in parallel, and a report gives results, not progress.
 rounds (three recorded on the PR, a fourth stopped unfinished), each 10 to 35 minutes, were spent on wording fixes,
 merges of `main` and a recorded approval, and the user was asked the same questions repeatedly. A re-audit of a change
 that leaves the audited code as it was costs time and buys nothing, and neither does asking again what was answered.
+
+## Amended (2026-12-12): no PR needs `run-heavy`
+
+**Signed off:** the user, 2026-12-12: "You don't need heavy anymore we need to fix that in agents.md"
+
+Section 4's tier 2 asked for "`run-heavy` once for `core/` and the build". It no longer does: tier 2's audit is at
+xhigh, and no tier asks for a label. The rule was written when `run-heavy` held the heavy correctness tests. Every PR
+runs those since 2026-12-10 (the dev loop's ruling, "The heavy correctness tests run on every PR"), and the label adds
+only the night's measurements and scale tests (`//gates:nightly_extra`), which the nightly runs twice a day. The label
+stays, for a session that wants those numbers on a PR. A design or a plan written before this that names `run-heavy`
+for its landing is not held to it.

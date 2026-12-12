@@ -196,3 +196,15 @@ before a landing" (section 4). Step 6's "every test whose answer moves" is defin
 
 *Amended 2026-12-11:* the merge flow's amendment of that day lets the audit pass for an earlier commit and carry to the
 one that merges, across Markdown outside the rules and clean merges of `main` (its "an audit carries forward").
+
+## Amended (2026-12-12): a major change no longer takes the heavy run
+
+The user, 2026-12-12: "You don't need heavy anymore we need to fix that in agents.md".
+
+"A major change takes the heavy run once, on its final commit" is withdrawn for `run-heavy`, and with it the labels
+table's "when" for that label. It kept two rulings of 2026-11-27 while `run-heavy` held the heavy correctness tests;
+every PR runs those since 2026-12-10 ("The heavy correctness tests run on every PR", above), so the lanes do run
+always, and no PR needs the label to land. `run-heavy` adds only the night's measurements and scale tests
+(`//gates:nightly_extra`), for a session that wants those numbers on a PR. `run-cloud` where a cloud database could
+answer differently, `run-platforms` and the by-hand tests are as they were. The merge flow's amendment of the same
+day takes the label out of its tier table.

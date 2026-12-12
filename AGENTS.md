@@ -269,11 +269,11 @@ with the user's words: [the ruling](docs/decisions/dev-loop-and-landing-2026-12-
 - **Never push to a PR while its CI is running**, unless the push fixes a failure of that run: a push cancels the run.
   New work waits on a local commit until the run ends, then goes up in one push.
 - **Labels are one-shot:** on for one run, on the final commit, put on or taken off only when no run is in progress,
-  off when it ends. `run-heavy` (`//gates:nightly_extra`: the measurements and the scale tests; the heavy correctness
-  tests run on every PR since 2026-12-10) for a change to core, the planner, a dialect, exec or the build; `run-cloud`
-  where a cloud database could answer differently; `run-platforms` (macOS, Windows, Linux arm64) rarely. A major change
-  takes `run-heavy` once, on its final commit, without asking. The by-hand tests no label runs
-  (`//gates:heavy_dispatch`) are run by hand when the change can touch them.
+  off when it ends. `run-cloud` where a cloud database could answer differently; `run-platforms` (macOS, Windows,
+  Linux arm64) rarely. **No change needs `run-heavy`** (the user, 2026-12-12): every PR runs the heavy correctness
+  tests since 2026-12-10, and the label adds only the night's measurements and scale tests (`//gates:nightly_extra`),
+  for a session that wants those numbers on a PR. The by-hand tests no label runs (`//gates:heavy_dispatch`) are run
+  by hand when the change can touch them.
 - **What a PR runs:** every test is in a lane of `//gates:lanes`, which every PR runs, but the by-hand ones, the
   night's measurements and scale tests, the cloud databases and the known reds, each in its group of `//gates:heavy`
   (the product job's lane guard and `//tools/ci:heavy_groups_test`). Bazel would still skip a lane test incompatible
