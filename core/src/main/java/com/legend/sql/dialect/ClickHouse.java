@@ -92,6 +92,15 @@ public class ClickHouse extends AnsiSqlRenderer {
     static final String CORRELATED = ", allow_experimental_correlated_subqueries = 1";
     static final String UNCORRELATED = ", allow_experimental_correlated_subqueries = 0";
 
+    /** A statement that holds a recursion ({@code WITH RECURSIVE}) lifts ClickHouse's depth of one, 1,000 steps by
+     *  default ({@code TOO_DEEP_RECURSION} at a 5,040-step one, measured 2026-12-11), to a ceiling past any line's rows
+     *  (the #TS library's ewmaRecursive takes a step a value; TS_SCALE's longest lines are 98,280 minute bars):
+     *  docs/designs/2026-12-11-ts-exponential-averages-recursive.md. Past it, ClickHouse's own error. */
+    static final String RECURSION_DEPTH = ", max_recursive_cte_evaluation_depth = 100000000";
+
+    /** Whether the statement being written holds a recursion ({@link #RECURSION_DEPTH}). */
+    private final boolean[] recursion = {false};
+
     /** Numbers each raise this dialect writes ({@link #error}): no two of a statement are one expression. */
     private final int[] raises = {0};
 
@@ -517,6 +526,10 @@ public class ClickHouse extends AnsiSqlRenderer {
         boolean root = nesting[0] == 0;
         if (root) {
             correlatedExists[0] = false;
+            recursion[0] = false;
+        }
+        if (q instanceof com.legend.sql.SqlWith w && w.recursive()) {
+            recursion[0] = true;
         }
         nesting[0]++;
         try {
@@ -524,7 +537,8 @@ public class ClickHouse extends AnsiSqlRenderer {
         } finally {
             nesting[0]--;
         }
-        return root ? nl(writer, 0).append(SETTINGS + (correlatedExists[0] ? CORRELATED : UNCORRELATED)) : writer;
+        return root ? nl(writer, 0).append(SETTINGS + (correlatedExists[0] ? CORRELATED : UNCORRELATED)
+                + (recursion[0] ? RECURSION_DEPTH : "")) : writer;
     }
 
     @Override

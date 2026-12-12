@@ -140,7 +140,8 @@ class NativeCatalogGovernanceTest {
         // UNION ALL step)), the step reading the previous round's rows through its parameter until a round yields
         // none; what Cypher's unbounded variable-length pattern walks. legend-pure has no recursion over a relation
         // (its Pure functions recurse in the host, which the execution tenet forbids). Emitted by the Cypher
-        // translator only, by FQN. 26 -> 27; 27 -> 26 for random (above).
+        // translator, by FQN; since 2026-12-11 also called by the timeseries library's ewmaRecursive
+        // (docs/designs/2026-12-11-ts-exponential-averages-recursive.md). 26 -> 27; 27 -> 26 for random (above).
         // +2 2026-10-18 (the Cypher island's nanosecond values as a date and a time of day, the user's decision,
         // docs/CYPHER_TCK_TO_ZERO_PLAN_2026_10_17.md W13): dateTimeOfText / timeOfText — a temporal value in text
         // carriage, the database's ISO text labelled TEMPORAL_TEXT (a cast that never renders) and read by the

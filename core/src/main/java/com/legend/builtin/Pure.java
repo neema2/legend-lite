@@ -522,7 +522,8 @@ public final class Pure {
          *  docs/CYPHER_STUDY_2026_10_15.md §12.67): {@code recurse(base, r | step(r))} is the rows of {@code base}
          *  and, repeatedly, the rows the step yields from the rows of the previous round, until a round yields none:
          *  the database's recursive common table expression ({@code WITH RECURSIVE}, UNION ALL). The step's relation
-         *  has the base's columns. Emitted by the Cypher translator only. */
+         *  has the base's columns. Emitted by the Cypher translator, and called by the timeseries library's
+         *  {@code ewmaRecursive} (docs/designs/2026-12-11-ts-exponential-averages-recursive.md). */
         public static final String RECURSE = PKG + "recurse";
         /** Rows computed once and held (2026-10-19, the Cypher island's writes, docs/WRITES_DESIGN_2026_10_18.md
          *  §8, leg 6): {@code let s = rows->stage()} computes {@code rows} at that statement's turn into a temporary

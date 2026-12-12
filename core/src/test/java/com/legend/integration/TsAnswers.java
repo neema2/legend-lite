@@ -25,6 +25,12 @@ final class TsAnswers {
     private TsAnswers() {
     }
 
+    /** The database a #TS lane names ({@code -Dts.backend}), or null where none does: the documents' and the
+     *  exponential average's lanes read it here, one reading of the harness's property for both. */
+    static @com.legend.base.Nullable String lane() {
+        return System.getProperty("ts.backend");
+    }
+
     /** An answer: its columns and types, and its rows' cells as text (null where none). */
     record Answer(List<ExecutionPlan.Column> columns, List<List<String>> rows) {
     }
