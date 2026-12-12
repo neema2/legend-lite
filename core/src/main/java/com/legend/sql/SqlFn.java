@@ -264,6 +264,23 @@ public enum SqlFn {
             PARSE_INT, CAST_INT, CAST_FLOAT, DECIMAL_RAW, PARSE_DATE, ACOS, ASIN, ACOS_IN_DOMAIN, ASIN_IN_DOMAIN,
             ADD_INTERVAL, ADD_INTERVAL_TEMPORAL, STRPTIME, GUID, TIMEZONE, MAKE_DATE, MAKE_TIMESTAMP));
 
+    /** Of {@link #RAISING}, the functions that raise only where the database cannot hold the value Pure computes: a
+     *  date moved past the database's years (SQLite and MariaDB refuse past 9999, measured; DuckDB raises past about
+     *  290,000; H2, Postgres and Snowflake answer the date, as Pure, whose date has no such bound, does). An unread one
+     *  may be dropped ({@link SqlExpr#droppableUnread}), never moved out of a branch (the user, 2026-12-12: "yes to
+     *  D", the review of the SQL's guards). */
+    public static final java.util.Set<SqlFn> BEYOND_CAPACITY = java.util.Collections.unmodifiableSet(
+            java.util.EnumSet.of(ADD_INTERVAL, ADD_INTERVAL_TEMPORAL));
+
+    /** {@link #RAISING} less {@link #BEYOND_CAPACITY}: what raises Pure's own error, or a fresh value. */
+    public static final java.util.Set<SqlFn> RAISING_WITHIN_CAPACITY;
+
+    static {
+        java.util.EnumSet<SqlFn> within = java.util.EnumSet.copyOf(RAISING);
+        within.removeAll(BEYOND_CAPACITY);
+        RAISING_WITHIN_CAPACITY = java.util.Collections.unmodifiableSet(within);
+    }
+
     /** The functions that may leave an argument unevaluated on SOME dialect: AND, OR and COALESCE (SQL promises no
      *  order of evaluation), and every function a dialect renders with a branch -- a CASE, ClickHouse's
      *  {@code if}/{@code multiIf} (its short_circuit_function_evaluation), an IIF, an IF or a DECODE -- read from each
