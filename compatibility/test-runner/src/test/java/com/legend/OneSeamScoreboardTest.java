@@ -141,13 +141,23 @@ import java.util.function.Predicate;
  * same way. A drop of the proposal's count that the raw count does not match is a label's, not the code's, and is
  * refused so too, whatever else moved.
  *
+ * <p>THE DOOR'S NAMED ENTRIES ({@link #DOOR_ENTRIES}; the user, 2026-12-12, "1 - option a"). The calls by which a
+ * server is started and handed each request are the door's entry: the JVM's and the JDK's while the JDK's server
+ * carried the routes, and so unseen here; the product's own behind a transport of its own (the serving path's steps 0
+ * and 2), and so read. Each is named in one pinned, exact list -- a hook type, the call as written, the method of the
+ * door it enters -- and is in none of M2's counts and none of M3's ways in; it is reported in the headline and under
+ * its hook type. A row no call matches fails, a row that is no call from the product into the class its hook type is
+ * placed at (a DOOR_INPUT place) fails, and a call on no row is counted as any other: the list lowers no count but by
+ * the calls it names, and it grows only on the user's own word.
+ *
  * <p>THE LIMITS, said plainly. THE IMPORT is the guard target's product, authored-door and edge jars (the core, the
  * test runner, the authored doors' {@code planner} package, the core's edge and compatibility's test runner and test
  * harness): the PCT harness ({@code pct/}, {@code org.finos.legend.lite.pct}: its channel B builds a run's edge, its
  * routes choose the door) and the corpus harness ({@code spec/}, {@code com.legend.rcorpus}: its observer implements
  * the test runner's) are NOT imported, so a hook only they implement or fill is unseen; whether they are in the goal's
  * scope is the user's to rule. A LAMBDA or method reference built over a hook is counted once, where it is written; its
- * later calls are not seen, and no lambda is a wrapper (its caller is the JDK's). A WRAPPER'S CHAIN stops at a method
+ * later calls are not seen, and no lambda is a wrapper (its caller is the JDK's): the server's routes were handed to
+ * their transport so until 2026-12-12, and are a class since, read and named (the door's entries, above). A WRAPPER'S CHAIN stops at a method
  * that does its own work with the hook (above), so a call moved behind such a method IN ANOTHER CLASS can lower the raw
  * and method-level counts by the calls that reached the old caller through its own class or by dispatch: seen first in
  * build 7's (b), 2026-12-04 (the hearing's print asked through {@code BodyRun}: raw 7 -> 6, the literal fixed point
@@ -587,17 +597,30 @@ class OneSeamScoreboardTest {
         return out;
     }
 
-    /** What a hook's calls reach: the counted ones, the ones at its place, and the wrappers found. */
-    record Reach(List<Site> counted, List<Site> atPlace, Set<String> wrappers, Set<String> ends) {
+    /** What a hook's calls reach: the counted ones, the ones at its place, the wrappers found, where a chain ends,
+     *  and the door's entries met (each by its row, {@link #entryRow}). */
+    record Reach(List<Site> counted, List<Site> atPlace, Set<String> wrappers, Set<String> ends,
+            Map<String, Site> entered) {
+    }
+
+    /** A DOOR'S ENTRY, as {@link #DOOR_ENTRIES} names it: the hook type it reaches, the call as it is written (its
+     *  class and method, then the type and method the call is written on), and the code unit of the door it enters.
+     *  All three, so a row lets one call into one method through: the same call reaching another hook, or entering
+     *  another method, is on no row and is counted. */
+    static String entryRow(String hook, Access call, JavaCodeUnit entered) {
+        return hook + " <- " + call.callerClass() + "#" + call.caller() + " -> " + call.owner() + "." + call.name()
+                + ", entering " + entered.getOwner().getName() + "#" + entered.getName();
     }
 
     /** The calls into {@code hook} written outside the edge ({@code keys} the methods counted, null for all), outside
      *  {@code placeClass}: the direct ones, and each wrapper's callers -- a wrapper's class's own methods that call it
      *  being wrappers too, to a fixed point, and a forwarder's callers (every caller, with {@code literal}) wrappers in
-     *  turn, to a fixed point across classes. */
+     *  turn, to a fixed point across classes. A call of a wrapper that is one of the door's {@code entries} is no
+     *  counted call: it is kept apart, ends no chain and makes no wrapper of its caller. */
     static Reach reach(Index ix, String hook, @com.legend.base.Nullable Set<String> keys,
-            @com.legend.base.Nullable String placeClass, boolean literal) {
+            @com.legend.base.Nullable String placeClass, boolean literal, Set<String> entries) {
         List<Site> counted = new ArrayList<>();
+        Map<String, Site> entered = new TreeMap<>();
         List<Site> at = new ArrayList<>();
         Set<String> wrappers = new TreeSet<>();
         Set<String> seen = new HashSet<>();
@@ -640,6 +663,11 @@ class OneSeamScoreboardTest {
                     }
                     continue;
                 }
+                String row = entryRow(hook, b, wu);
+                if (entries.contains(row)) {
+                    entered.put(row, site(b, via));
+                    continue;
+                }
                 if (seen.add(b.id())) {
                     counted.add(site(b, via));
                 }
@@ -652,7 +680,7 @@ class OneSeamScoreboardTest {
                 }
             }
         }
-        return new Reach(counted, at, wrappers, ends);
+        return new Reach(counted, at, wrappers, ends, entered);
     }
 
     /** The calls of the code unit {@code w}: those that resolve to it, and, for an instance method a subtype may
@@ -676,8 +704,10 @@ class OneSeamScoreboardTest {
 
     /** The ways into {@code placeClass} for {@code hook}: every call, method reference and constructor call from another
      *  class -- the edge's included -- to a code unit of the place that reaches the hook (calls it, or calls one that
-     *  does, within the place). */
-    static List<Site> waysIn(Index ix, String hook, String placeClass) {
+     *  does, within the place). One of the door's {@code entries} is no counted way in: it is put in {@code entered},
+     *  by its row. */
+    static List<Site> waysIn(Index ix, String hook, String placeClass, Set<String> entries,
+            Map<String, Site> entered) {
         Set<String> reaching = new HashSet<>();
         Deque<String> work = new ArrayDeque<>();
         for (Access a : ix.direct.get(hook)) {
@@ -699,6 +729,11 @@ class OneSeamScoreboardTest {
             JavaCodeUnit u = ix.units.get(r);
             for (Access b : u == null ? List.<Access>of() : callers(ix, u)) {
                 if (!atPlace(b.callerClass(), placeClass) && seen.add(b.id())) {
+                    String row = entryRow(hook, b, u);
+                    if (entries.contains(row)) {
+                        entered.put(row, site(b, ""));
+                        continue;
+                    }
                     out.add(site(b, b.edge() ? "the edge" : ""));
                 }
             }
@@ -1061,12 +1096,60 @@ class OneSeamScoreboardTest {
      *  (reported beside it, not pinned: whether it is, is the user's to rule). */
     static final String CROSS_TYPE_RULE = "com.legend.compiler.spec.CrossTypeRule";
 
+    /** THE DOOR'S NAMED ENTRIES (the user, 2026-12-12, of the serving path's one-seam question: "1 - option a" -- the
+     *  option put to them: the calls by which a server is started and handed each request are the door's entry, listed
+     *  in the guard by name, every other call still counted). While the JDK's server carried the routes, the JDK
+     *  called them for each request and the JVM started them, out of this guard's sight; behind a transport of our
+     *  own those calls are ours, and read. Neither decides anything by who is asking, and counted they could never
+     *  reach the goal's zero. Each row is ONE hook type, ONE call as it is written and the ONE method of the door it
+     *  enters ({@link #entryRow}). A call on a row is in none of M2's counts, ends no chain, and is no counted way
+     *  into its place (M3); it is reported in the headline and under its hook type. EXACT
+     *  ({@link #entries_theDoorsEntriesAreThePinnedOnes}): a row no call matches fails; a row that is not a call from
+     *  the product, outside the edge, into the class a DOOR_INPUT hook is placed at, fails; and a call on no row is
+     *  counted as any other. A ROW IS ADDED ONLY ON THE USER'S OWN WORD, quoted in a dated note beside it. */
+    static final Set<String> DOOR_ENTRIES = Set.of(
+            // 2026-12-12, the serving path's step 0 (the user, "1 - option a"): the transport hands the routes each
+            // request. The JDK's server made this call unseen until step 0; it is written since as a call of
+            // Transport.Handler, which the server answers with a class of its own (LegendHttpServer$Entry) and not a
+            // method reference, so that it is read here
+            "com.legend.server.LegendHttpServer$Routes <- com.legend.server.JdkHttpTransport#<init>"
+                    + " -> com.legend.server.Transport$Handler.handle,"
+                    + " entering com.legend.server.LegendHttpServer$Entry#handle");
+
+    /** What is wrong with the door's entries: each pinned row no call matched, and each that is no call from the
+     *  product into a door's own class; empty when the list is exact. */
+    static String entryMoves(Set<String> pinned, Set<String> met, Map<String, Proposal> proposed) {
+        StringBuilder b = new StringBuilder();
+        for (String row : new TreeSet<>(pinned)) {
+            if (!met.contains(row)) {
+                b.append("\n  AN ENTRY NO CALL MATCHES (take its row out in this change, with a dated note naming the"
+                        + " step): ").append(row);
+                continue;
+            }
+            String hook = row.substring(0, row.indexOf(" <- "));
+            String caller = row.substring(row.indexOf(" <- ") + 4, row.indexOf('#'));
+            String entered = row.substring(row.indexOf(", entering ") + 11, row.lastIndexOf('#'));
+            Proposal p = proposed.get(hook);
+            if (p == null || p.fate() != Fate.PLACE || p.placed() == null || p.placed().place() != Place.DOOR_INPUT
+                    || !atPlace(entered, p.placed().placeClass())) {
+                b.append("\n  AN ENTRY THAT ENTERS NO DOOR (refused: a door's entry is a call into the class its hook"
+                        + " type is placed at, a DOOR_INPUT place): ").append(row);
+            }
+            if (inEdge(caller)) {
+                b.append("\n  AN ENTRY WRITTEN IN THE EDGE (refused: the edge's ways in are counted): ").append(row);
+            }
+        }
+        met.stream().filter(r -> !pinned.contains(r)).forEach(r -> b.append("\n  NEW (refused: a row is added only on"
+                + " the user's word): ").append(r));
+        return b.toString();
+    }
+
     /** Everything the guard measures, from one import. */
     record Scoreboard(Map<String, String> hookTypes, Map<String, Proposal> proposed, Map<String, Set<String>> hooked,
             Map<String, List<Site>> raw, Map<String, List<Site>> method, Map<String, List<Site>> ruled,
             int ruledWithCrossType, Map<String, List<Site>> counted,
             Map<String, List<Site>> layer, Map<String, List<Site>> atPlace, Map<String, List<Site>> waysIn,
-            int literal, Set<String> ends, Set<String> flags, Map<String, List<String>> named, Map<String, Door> functionDoors,
+            Map<String, Site> entries, int literal, Set<String> ends, Set<String> flags, Map<String, List<String>> named, Map<String, Door> functionDoors,
             Map<String, Door> flagDoors, Map<String, String> edgeOnlyTypes, List<TypeCheckSites.Check> edgeOnlyChecks) {
 
         static int total(Map<String, List<Site>> m) {
@@ -1078,6 +1161,24 @@ class OneSeamScoreboardTest {
             hookTypes.keySet().forEach(h -> out.put(h, new Calls(raw.get(h).size(), method.get(h).size(),
                     ruled.get(h).size(), counted.get(h).size(), layer.get(h).size(), atPlace.get(h).size(),
                     waysIn.getOrDefault(h, List.of()).size())));
+            return out;
+        }
+
+        /** The door's entries met, as calls: a row's call, whichever hooks it reaches. */
+        Set<String> entryCalls() {
+            Set<String> out = new TreeSet<>();
+            entries.keySet().forEach(r -> out.add(r.substring(r.indexOf(" <- ") + 4)));
+            return out;
+        }
+
+        /** The door's entries met for {@code hook}. */
+        List<Site> entriesOf(String hook) {
+            List<Site> out = new ArrayList<>();
+            entries.forEach((row, site) -> {
+                if (row.startsWith(hook + " <- ")) {
+                    out.add(site);
+                }
+            });
             return out;
         }
 
@@ -1168,6 +1269,9 @@ class OneSeamScoreboardTest {
                     + " overrides or implements)\n");
             b.append("  (iii) under the proposal (PROPOSED, NOT RULED): ").append(total(counted)).append(" -> 0 counted;")
                     .append(" at a layer ").append(layered).append(" (reported); at a place ").append(placed).append('\n');
+            b.append("the door's named entries, in none of the counts (DOOR_ENTRIES, the user, 2026-12-12): ")
+                    .append(entryCalls().size()).append(" calls in ").append(entries.size())
+                    .append(" rows (a row for each hook type a call reaches)\n");
             Set<String> mf = methodFlags();
             b.append("flags ").append(unruled(flags)).append(" -> 0 (method level ").append(unruled(mf))
                     .append("; beside them the edition rows' ").append(flags.size() - unruled(flags))
@@ -1207,9 +1311,17 @@ class OneSeamScoreboardTest {
         }
     }
 
-    /** The measure of {@code classes}, their pools and their type checks, with {@code proposed}. */
+    /** The measure of {@code classes}, their pools and their type checks, with {@code proposed}, and no door's entry
+     *  named. */
     static Scoreboard measure(JavaClasses classes, Map<String, ConstantPools.Pool> pools,
             List<TypeCheckSites.Check> checks, Map<String, Proposal> proposed) {
+        return measure(classes, pools, checks, proposed, Set.of());
+    }
+
+    /** The measure of {@code classes}, their pools and their type checks, with {@code proposed} and the door's named
+     *  {@code entries}: every view reads the same rows, and each row a view met is in the scoreboard's entries. */
+    static Scoreboard measure(JavaClasses classes, Map<String, ConstantPools.Pool> pools,
+            List<TypeCheckSites.Check> checks, Map<String, Proposal> proposed, Set<String> entries) {
         Map<String, String> types = hookTypes(classes, pools);
         Index ix = new Index(classes, pools, types.keySet());
         Map<String, List<Site>> raw = new TreeMap<>();
@@ -1221,35 +1333,43 @@ class OneSeamScoreboardTest {
         Map<String, List<Site>> layer = new TreeMap<>();
         Map<String, List<Site>> atPlace = new TreeMap<>();
         Map<String, List<Site>> ways = new TreeMap<>();
+        Map<String, Site> entered = new TreeMap<>();
         int literal = 0;
         Map<String, Proposal> known = new TreeMap<>();
         for (String hook : types.keySet()) {
             Proposal p = proposed.getOrDefault(hook, open("NO PROPOSAL"));
             known.put(hook, p);
-            Reach r = reach(ix, hook, null, null, false);
+            Reach r = reach(ix, hook, null, null, false, entries);
             raw.put(hook, r.counted());
             ends.addAll(r.ends());
-            literal += reach(ix, hook, null, null, true).counted().size();
-            List<Site> m = reach(ix, hook, ix.hooked.get(hook), null, false).counted();
+            entered.putAll(r.entered());
+            literal += reach(ix, hook, null, null, true, entries).counted().size();
+            Reach ml = reach(ix, hook, ix.hooked.get(hook), null, false, entries);
+            List<Site> m = ml.counted();
             method.put(hook, m);
-            List<Site> rs = RULED.containsKey(hook) ? reach(ix, hook, ix.hooked.get(hook), RULED.get(hook), false)
-                    .counted() : m;
+            entered.putAll(ml.entered());
+            Reach rr = RULED.containsKey(hook) ? reach(ix, hook, ix.hooked.get(hook), RULED.get(hook), false, entries)
+                    : ml;
+            List<Site> rs = rr.counted();
             ruled.put(hook, rs);
+            entered.putAll(rr.entered());
             ruledWithCrossType += hook.equals(CROSS_TYPE_RULE) ? reach(ix, hook, ix.hooked.get(hook),
-                    RULED.get("com.legend.compiler.spec.edition.EditionRows"), false).counted().size() : rs.size();
+                    RULED.get("com.legend.compiler.spec.edition.EditionRows"), false, entries).counted().size()
+                    : rs.size();
             String placeClass = p.placed() == null ? null : p.placed().placeClass();
-            Reach under = reach(ix, hook, null, placeClass, false);
+            Reach under = reach(ix, hook, null, placeClass, false, entries);
             atPlace.put(hook, under.atPlace());
             counted.put(hook, p.fate() == Fate.LAYER ? List.of() : under.counted());
             layer.put(hook, p.fate() == Fate.LAYER ? under.counted() : List.of());
+            entered.putAll(under.entered());
             if (placeClass != null) {
-                ways.put(hook, waysIn(ix, hook, placeClass));
+                ways.put(hook, waysIn(ix, hook, placeClass, entries, entered));
             }
         }
         Map<String, String> edgeOnly = edgeOnlyTypes(classes, pools);
         Predicate<String> hookish = n -> classes.contain(n) && ix.hookish(classes.get(n));
         return new Scoreboard(types, known, ix.hooked, raw, method, ruled, ruledWithCrossType, counted, layer, atPlace,
-                ways, literal, ends, OneSeamLedgerTest.whatAmI(classes, types.keySet()), namedObjects(ix), functionDoors(classes),
+                ways, entered, literal, ends, OneSeamLedgerTest.whatAmI(classes, types.keySet()), namedObjects(ix), functionDoors(classes),
                 flagDoors(classes), edgeOnly, edgeOnlyChecks(checks, edgeOnly.keySet(), hookish));
     }
 
@@ -1260,7 +1380,8 @@ class OneSeamScoreboardTest {
         if (measured == null) {
             List<TypeCheckSites.Check> checks = TypeCheckSites.ofJars(ConstantPools.jars("legend.product.jars",
                     "legend.authored.jars", "legend.edge.jars"), n -> ours(n) && !inEdge(n), OneSeamScoreboardTest::ours);
-            measured = measure(OneEditionFinishLineTest.imported(), OneEditionFinishLineTest.pools(), checks, PROPOSED);
+            measured = measure(OneEditionFinishLineTest.imported(), OneEditionFinishLineTest.pools(), checks, PROPOSED,
+                    DOOR_ENTRIES);
         }
         return measured;
     }
@@ -1960,6 +2081,8 @@ class OneSeamScoreboardTest {
                     .append(s.text()).append('\n'));
             m.atPlace().get(hook).forEach(s -> r.append("    at place   ").append(s.text()).append('\n'));
             m.waysIn().getOrDefault(hook, List.of()).forEach(s -> r.append("    way in     ").append(s.text()).append('\n'));
+            m.entriesOf(hook).forEach(s -> r.append("    door's entry (named, in no count) ").append(s.text())
+                    .append('\n'));
         }
         Map<String, Calls> calls = m.calls();
         r.append("\nTHE MEASURE, AS PINNED\n\nLABELS\n").append(asPinnedRows(labelLines(PROPOSED, FLAG_DOORS)))
@@ -1967,6 +2090,7 @@ class OneSeamScoreboardTest {
                 .append("\nCALLS\n").append(asPinnedCounts(calls))
                 .append("\nCHAIN_ENDS\n").append(asPinnedRows(m.ends()))
                 .append("\nTOTALS\n").append(totals(m))
+                .append("\nDOOR_ENTRIES\n").append(asPinnedRows(m.entries().keySet()))
                 .append("\nWAYS_INTO_POINTS\n").append(asPinnedCounts(m.waysIntoPoints()))
                 .append("\nFLAGS\n").append(asPinnedRows(m.flags()))
                 .append("\nMETHOD_FLAGS\n").append(asPinnedRows(m.methodFlags()))
@@ -2089,6 +2213,16 @@ class OneSeamScoreboardTest {
         check("M2's chain ends", b.toString(), asPinnedRows(m.ends()));
     }
 
+    /** THE DOOR'S NAMED ENTRIES are the pinned ones, exactly ({@link #DOOR_ENTRIES}): every row is matched by a call,
+     *  and is a call from the product into a door's own class. A call on no row is counted by M2 and M3 as any other,
+     *  so an entry cannot arrive unpinned. */
+    @Test
+    void entries_theDoorsEntriesAreThePinnedOnes() {
+        Scoreboard m = measured();
+        check("THE DOOR'S NAMED ENTRIES", entryMoves(DOOR_ENTRIES, m.entries().keySet(), PROPOSED),
+                asPinnedRows(m.entries().keySet()));
+    }
+
     /** M3: the ways into each POINT place are the pinned ones (target one each); a layer's are reported. */
     @Test
     void m3_theWaysIntoEachPointAreThePinnedOnes() {
@@ -2201,8 +2335,13 @@ class OneSeamScoreboardTest {
     /** The planted hook's proposal: placed at the planted step, a POINT. */
     static final Map<String, Proposal> PLANTED_PROPOSED = Map.of(HOOK, place(Place.AFTER_INLINING, STEP, "planted"));
 
-    /** The scoreboard of the planted classes alone. */
+    /** The scoreboard of the planted classes alone, no door's entry named. */
     static Scoreboard planted() {
+        return planted(Set.of());
+    }
+
+    /** The scoreboard of the planted classes alone, with {@code entries} named as a door's. */
+    static Scoreboard planted(Set<String> entries) {
         Class<?>[] planted = {com.legend.testplan.PlantedScoreboardSeam.class,
                 com.legend.testplan.PlantedScoreboardSeam.Hook.class,
                 com.legend.testplan.PlantedScoreboardSeam.SubHook.class,
@@ -2229,7 +2368,7 @@ class OneSeamScoreboardTest {
             pools.put(c.getName(), ConstantPools.pool(bytes));
             checks.addAll(TypeCheckSites.of(bytes));
         }
-        return measure(new ClassFileImporter().importClasses(planted), pools, checks, PLANTED_PROPOSED);
+        return measure(new ClassFileImporter().importClasses(planted), pools, checks, PLANTED_PROPOSED, entries);
     }
 
     /** A site as "caller class#method -> target", a method reference marked with "&". */
@@ -2286,6 +2425,71 @@ class OneSeamScoreboardTest {
                 SEAM + "$Writer#render"), m.ends(), "the chain ends miscounted");
         assertTrue(callMoves(Map.of(HOOK, c(0, 0, 0, 0, 0, 2, 4)), Map.of(HOOK, m.calls().get(HOOK)), false)
                 .contains("UP 0 -> 17 raw"), "a call into a hook above its pin passed");
+    }
+
+    /** THE DOOR'S NAMED ENTRIES bite: a named row takes ONE call out of M2's counts and M3's ways in -- the outsider's
+     *  second call of the planted step -- and nothing else: its first call of the same method, on no row, is counted
+     *  still, and the chain still ends at the step. A row naming the same call into ANOTHER method, or reaching another
+     *  hook type, matches nothing and fails as a row no call matches; a row whose hook type is placed at no DOOR_INPUT
+     *  is refused, and so is a row the edge writes. */
+    @Test
+    void entries_biteEveryCallOnNoRowAndEveryRowThatIsNoEntry() {
+        Scoreboard plain = planted();
+        String s = "PlantedScoreboardSeam$";
+        String call = OUTSIDER + "#again -> " + SEAM + "$Step.step";
+        String row = HOOK + " <- " + call + ", entering " + STEP + "#step";
+        Scoreboard named = planted(Set.of(row));
+        assertEquals(Set.of(row), named.entries().keySet(), "the named entry unmet");
+        assertEquals(Set.of(call + ", entering " + STEP + "#step"), named.entryCalls(), "the entry's call misread");
+        String pair = OUTSIDER + "#again -> " + s + "Step.step";
+        for (Map<String, List<Site>> view : List.of(plain.raw(), plain.method(), plain.ruled(), plain.waysIn())) {
+            assertTrue(pairs(view.get(HOOK)).contains(pair), "the call the bite names is not in a view to begin with");
+        }
+        assertEquals(without(pairs(plain.raw().get(HOOK)), pair), pairs(named.raw().get(HOOK)),
+                "a named entry took more, or less, than its one call out of the raw count");
+        assertEquals(without(pairs(plain.method().get(HOOK)), pair), pairs(named.method().get(HOOK)),
+                "a named entry took more, or less, than its one call out of the method level");
+        assertEquals(without(pairs(plain.ruled().get(HOOK)), pair), pairs(named.ruled().get(HOOK)),
+                "a named entry took more, or less, than its one call out of the ruled seams' count");
+        assertEquals(without(pairs(plain.waysIn().get(HOOK)), pair), pairs(named.waysIn().get(HOOK)),
+                "a named entry took more, or less, than its one call out of the ways in");
+        assertTrue(pairs(named.raw().get(HOOK)).contains(OUTSIDER + "#once -> " + s + "Step.step"),
+                "a call of the same method on no row was let through");
+        assertEquals(pairs(plain.counted().get(HOOK)), pairs(named.counted().get(HOOK)),
+                "a named entry moved the calls from outside the place");
+        assertEquals(plain.ends(), named.ends(), "the chain no longer ends at the step, which a call on no row reaches");
+        assertEquals(pairs(plain.raw().get(WRITER)), pairs(named.raw().get(WRITER)),
+                "a named entry moved another hook type's count");
+        // the same call, another method of the place; the same call, another hook type: neither is met
+        String elsewhere = HOOK + " <- " + call + ", entering " + STEP + "#<init>";
+        String another = WRITER + " <- " + call + ", entering " + STEP + "#step";
+        Scoreboard off = planted(Set.of(elsewhere, another));
+        assertTrue(off.entries().isEmpty(), "a row naming another method, or another hook type, let a call through");
+        assertEquals(pairs(plain.raw().get(HOOK)), pairs(off.raw().get(HOOK)), "a row that matches nothing moved a count");
+        String stale = entryMoves(Set.of(elsewhere, another), off.entries().keySet(), PLANTED_PROPOSED);
+        assertTrue(stale.contains("AN ENTRY NO CALL MATCHES") && stale.contains(elsewhere) && stale.contains(another),
+                "a row no call matches passed: " + stale);
+        // the planted hook is placed at a point that is no door's input: its row is refused though a call matches it
+        assertTrue(entryMoves(Set.of(row), named.entries().keySet(), PLANTED_PROPOSED).contains("AN ENTRY THAT ENTERS NO"
+                + " DOOR"), "an entry into a place that is no door's input passed");
+        // a door's input, entered: accepted; from the edge, or into a class that is not the hook's place: refused
+        Map<String, Proposal> door = Map.of(HOOK, place(Place.DOOR_INPUT, STEP, "planted"));
+        assertEquals("", entryMoves(Set.of(row), Set.of(row), door), "a call from the product into a door's own class"
+                + " was refused");
+        String edges = HOOK + " <- " + EDGE + "#enter -> " + SEAM + "$Step.step, entering " + STEP + "#step";
+        assertTrue(entryMoves(Set.of(edges), Set.of(edges), door).contains("AN ENTRY WRITTEN IN THE EDGE"),
+                "an entry the edge writes passed");
+        String outside = HOOK + " <- " + call + ", entering " + SEAM + "$Holder#act";
+        assertTrue(entryMoves(Set.of(outside), Set.of(outside), door).contains("AN ENTRY THAT ENTERS NO DOOR"),
+                "an entry into a class that is not its hook type's place passed");
+        assertTrue(entryMoves(Set.of(), Set.of(row), door).contains("NEW (refused"), "an entry met and not pinned"
+                + " passed");
+    }
+
+    private static List<String> without(List<String> pairs, String one) {
+        List<String> out = new ArrayList<>(pairs);
+        assertTrue(out.remove(one), "not among them: " + one);
+        return out;
     }
 
     /** M1 and M2 bite at the method level: the concrete writer the edge subclasses is a hook type, its hook the one

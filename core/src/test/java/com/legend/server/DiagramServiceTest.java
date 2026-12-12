@@ -10,8 +10,6 @@ import com.legend.server.LegendHttpServer;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
-import java.net.HttpURLConnection;
-import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Set;
@@ -259,61 +257,39 @@ class DiagramServiceTest {
 
     @Test
     void httpEndpointReturnsDiagramJson() throws Exception {
-        LegendHttpServer server = new LegendHttpServer(0); // port 0 = random available
-        server.start();
-        int port = server.getPort();
+        // the server's routes asked with no socket (Call): the diagram route's answer
+        LegendHttpServer server = Call.lite();
 
-        try {
-            String pureCode = "Class Foo { x: String[1]; } Class Bar { y: Integer[1]; } "
-                    + "Association Foo_Bar { foo: Foo[1]; bar: Bar[*]; }";
+        String pureCode = "Class Foo { x: String[1]; } Class Bar { y: Integer[1]; } "
+                + "Association Foo_Bar { foo: Foo[1]; bar: Bar[*]; }";
 
-            // Build JSON request body
-            String requestJson = "{\"code\":\"" + pureCode.replace("\\", "\\\\").replace("\"", "\\\"") + "\"}";
+        // Build JSON request body
+        String requestJson = "{\"code\":\"" + pureCode.replace("\\", "\\\\").replace("\"", "\\\"") + "\"}";
 
-            HttpURLConnection conn = (HttpURLConnection) URI.create(
-                    "http://localhost:" + port + "/engine/diagram").toURL().openConnection();
-            conn.setRequestMethod("POST");
-            conn.setRequestProperty("Content-Type", "application/json");
-            conn.setDoOutput(true);
-            conn.getOutputStream().write(requestJson.getBytes(StandardCharsets.UTF_8));
+        Call.Answered answered = Call.send(server, "POST", "/engine/diagram", requestJson,
+                "Content-Type: application/json");
 
-            assertEquals(200, conn.getResponseCode(), "Expected 200 OK");
+        assertEquals(200, answered.status(), "Expected 200 OK");
 
-            String body;
-            try (var is = conn.getInputStream()) {
-                body = new String(is.readAllBytes(), StandardCharsets.UTF_8);
-            }
+        String body = answered.text();
 
-            System.out.println("Diagram HTTP response: " + body.substring(0, Math.min(200, body.length())));
+        System.out.println("Diagram HTTP response: " + body.substring(0, Math.min(200, body.length())));
 
-            assertTrue(body.startsWith("{\"classes\":"), "Response should start with {\"classes\":");
-            assertTrue(body.contains("\"name\":\"Foo\""), "Should contain Foo");
-            assertTrue(body.contains("\"name\":\"Bar\""), "Should contain Bar");
-            assertTrue(body.contains("\"associations\":"), "Should contain associations");
-            assertTrue(body.contains("\"Foo_Bar\""), "Should contain Foo_Bar");
-        } finally {
-            server.stop();
-        }
+        assertTrue(body.startsWith("{\"classes\":"), "Response should start with {\"classes\":");
+        assertTrue(body.contains("\"name\":\"Foo\""), "Should contain Foo");
+        assertTrue(body.contains("\"name\":\"Bar\""), "Should contain Bar");
+        assertTrue(body.contains("\"associations\":"), "Should contain associations");
+        assertTrue(body.contains("\"Foo_Bar\""), "Should contain Foo_Bar");
     }
 
     @Test
     void httpEndpointReturnsErrorForMissingCode() throws Exception {
-        LegendHttpServer server = new LegendHttpServer(0);
-        server.start();
-        int port = server.getPort();
+        LegendHttpServer server = Call.lite();
 
-        try {
-            HttpURLConnection conn = (HttpURLConnection) URI.create(
-                    "http://localhost:" + port + "/engine/diagram").toURL().openConnection();
-            conn.setRequestMethod("POST");
-            conn.setRequestProperty("Content-Type", "application/json");
-            conn.setDoOutput(true);
-            conn.getOutputStream().write("{}".getBytes(StandardCharsets.UTF_8));
+        Call.Answered answered = Call.send(server, "POST", "/engine/diagram", "{}",
+                "Content-Type: application/json");
 
-            assertEquals(400, conn.getResponseCode(), "Should return 400 for missing code");
-        } finally {
-            server.stop();
-        }
+        assertEquals(400, answered.status(), "Should return 400 for missing code");
     }
 
     @Test

@@ -26,7 +26,6 @@ import static org.junit.jupiter.api.Assertions.*;
 class LegendHttpServerIntegrationTest {
 
     private static LegendHttpServer server;
-    private static int port;
     private static HttpClient httpClient;
     private static Path tempDbFile;
 
@@ -37,21 +36,16 @@ class LegendHttpServerIntegrationTest {
         tempDbFile = Files.createTempFile("legend-test-", ".duckdb");
         Files.delete(tempDbFile); // DuckDB will create it fresh
 
-        // Start server on random available port
-        // the shipped server: lite's own with legend-engine's API mounted (D1.0b, 2026-11-12)
-        server = com.legend.edge.EdgeServer.loopback(0);
-        server.start();
-        port = server.getPort();
-        httpClient = HttpClient.newHttpClient();
-        System.out.println("Test server started on port " + port);
+        // the shipped server's routes, asked with no socket (the serving path's step 0: a route's answer is the
+        // routes', whatever carries it -- Call; what a socket carries is ServerWireTest's and EdgeServerWireTest's):
+        // lite's own with legend-engine's API mounted (D1.0b, 2026-11-12)
+        server = Call.server(null, LegendHttpServer.NO_SOURCES, com.legend.edge.EdgeServer.UPSTREAM);
+        httpClient = Call.client(server);
         System.out.println("Using temp DB file: " + tempDbFile);
     }
 
     @AfterAll
     static void teardown() {
-        if (server != null) {
-            server.stop();
-        }
         // Clean up temp file. NOT swallowed: this catch used to printStackTrace
         // and pass, which is how a leaked connection hid here for the life of
         // the module — on Windows the delete fails outright ("the process
@@ -138,7 +132,7 @@ class LegendHttpServerIntegrationTest {
     private HttpResponse<String> executeUpstream(String model, String query, String runtime)
             throws Exception {
         HttpResponse<String> lambda = httpClient.send(HttpRequest.newBuilder()
-                .uri(URI.create("http://localhost:" + port + "/api/pure/v1/grammar/grammarToJson/lambda"))
+                .uri(URI.create("http://localhost/api/pure/v1/grammar/grammarToJson/lambda"))
                 .POST(HttpRequest.BodyPublishers.ofString(query)).build(),
                 HttpResponse.BodyHandlers.ofString());
         assertEquals(200, lambda.statusCode(), lambda.body());
@@ -147,7 +141,7 @@ class LegendHttpServerIntegrationTest {
                 + ",\"runtime\":{\"_type\":\"runtimePointer\",\"runtime\":\"" + runtime + "\"}"
                 + ",\"context\":{\"_type\":\"BaseExecutionContext\"}}";
         return httpClient.send(HttpRequest.newBuilder()
-                .uri(URI.create("http://localhost:" + port + "/api/pure/v1/execution/execute"))
+                .uri(URI.create("http://localhost/api/pure/v1/execution/execute"))
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(input)).build(),
                 HttpResponse.BodyHandlers.ofString());
@@ -165,7 +159,7 @@ class LegendHttpServerIntegrationTest {
     @DisplayName("GET /health returns status ok")
     void testHealthEndpoint() throws Exception {
         HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create("http://localhost:" + port + "/health"))
+                .uri(URI.create("http://localhost/health"))
                 .GET()
                 .build();
 
@@ -188,7 +182,7 @@ class LegendHttpServerIntegrationTest {
                 """;
 
         HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create("http://localhost:" + port + "/lsp"))
+                .uri(URI.create("http://localhost/lsp"))
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(body))
                 .build();
@@ -220,7 +214,7 @@ class LegendHttpServerIntegrationTest {
     @DisplayName("POST /engine/sql is gone: raw SQL is not a product surface")
     void rawSqlRouteIsGone() throws Exception {
         HttpResponse<String> response = httpClient.send(HttpRequest.newBuilder()
-                .uri(URI.create("http://localhost:" + port + "/engine/sql"))
+                .uri(URI.create("http://localhost/engine/sql"))
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(
                         buildJsonRequest(buildSampleModel(), "SELECT 1", "test::TestRuntime")))
@@ -232,7 +226,7 @@ class LegendHttpServerIntegrationTest {
     @DisplayName("a page outside the allow-list is refused, even with a preflight-free text/plain POST")
     void foreignOriginIsRefused() throws Exception {
         HttpResponse<String> response = httpClient.send(HttpRequest.newBuilder()
-                .uri(URI.create("http://localhost:" + port + "/api/pure/v1/grammar/grammarToJson/lambda"))
+                .uri(URI.create("http://localhost/api/pure/v1/grammar/grammarToJson/lambda"))
                 .header("Content-Type", "text/plain")
                 .header("Origin", "https://attacker.example")
                 .POST(HttpRequest.BodyPublishers.ofString("|1")).build(),
@@ -246,7 +240,7 @@ class LegendHttpServerIntegrationTest {
     @DisplayName("a loopback page is served, and the CORS answer names it rather than *")
     void loopbackOriginIsServedAndEchoed() throws Exception {
         HttpResponse<String> response = httpClient.send(HttpRequest.newBuilder()
-                .uri(URI.create("http://localhost:" + port + "/api/pure/v1/grammar/grammarToJson/lambda"))
+                .uri(URI.create("http://localhost/api/pure/v1/grammar/grammarToJson/lambda"))
                 .header("Content-Type", "text/plain")
                 .header("Origin", "http://localhost:5173")
                 .POST(HttpRequest.BodyPublishers.ofString("|1")).build(),
@@ -298,7 +292,7 @@ class LegendHttpServerIntegrationTest {
                 """.formatted(Json.escape(validModel));
 
         HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create("http://localhost:" + port + "/lsp"))
+                .uri(URI.create("http://localhost/lsp"))
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(body))
                 .build();
@@ -410,7 +404,7 @@ class LegendHttpServerIntegrationTest {
                 """.formatted(Json.escape(pureModel));
 
         HttpRequest validateRequest = HttpRequest.newBuilder()
-                .uri(URI.create("http://localhost:" + port + "/lsp"))
+                .uri(URI.create("http://localhost/lsp"))
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(didOpenBody))
                 .build();

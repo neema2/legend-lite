@@ -6,7 +6,6 @@ package com.legend.server;
 import org.junit.jupiter.api.Test;
 
 import java.net.URI;
-import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 
@@ -24,46 +23,35 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class ServerBootTest {
 
-    private static final HttpClient HTTP = HttpClient.newHttpClient();
-
     private static final String LAMBDA = "/api/pure/v1/grammar/grammarToJson/lambda";
 
+    /** {@code server}'s routes asked with no socket ({@link Call}): which routes a configuration mounts is the
+     *  routes' answer, whatever carries it. */
     private static HttpResponse<String> post(LegendHttpServer server, String path, String body) throws Exception {
-        return HTTP.send(HttpRequest.newBuilder().uri(URI.create("http://localhost:" + server.getPort() + path))
+        return Call.client(server).send(HttpRequest.newBuilder().uri(URI.create("http://localhost" + path))
                 .POST(HttpRequest.BodyPublishers.ofString(body)).build(), HttpResponse.BodyHandlers.ofString());
     }
 
-    private static LegendHttpServer started(LegendHttpServer.Mount mount) throws Exception {
-        LegendHttpServer server = new LegendHttpServer(0, java.net.InetAddress.getLoopbackAddress(),
-                LegendHttpServer.Origins.LOOPBACK, null, LegendHttpServer.NO_SOURCES, mount);
-        server.start();
-        return server;
+    private static LegendHttpServer booted(LegendHttpServer.Mount mount) throws Exception {
+        return Call.server(null, LegendHttpServer.NO_SOURCES, mount);
     }
 
     @Test
     void withNoEngineTheEdgeIsNotLoaded() throws Exception {
         assertSame(LegendHttpServer.LITE, LegendHttpServer.configured(null));
-        LegendHttpServer server = started(LegendHttpServer.configured(null));
-        try {
-            // lite's own model/check (lite API v1, the host train's rename of compilation/compile, 2026-11-17)
-            assertEquals(200, post(server, "/api/lite/v1/model/check",
-                    "{\"model\":\"Class a::A { x: Integer[1]; }\"}").statusCode());
-            assertEquals(404, post(server, LAMBDA, "|1").statusCode());
-        } finally {
-            server.stop();
-        }
+        LegendHttpServer server = booted(LegendHttpServer.configured(null));
+        // lite's own model/check (lite API v1, the host train's rename of compilation/compile, 2026-11-17)
+        assertEquals(200, post(server, "/api/lite/v1/model/check",
+                "{\"model\":\"Class a::A { x: Integer[1]; }\"}").statusCode());
+        assertEquals(404, post(server, LAMBDA, "|1").statusCode());
     }
 
     @Test
     void withLegendEngineConfiguredPureV1Answers() throws Exception {
-        LegendHttpServer server = started(LegendHttpServer.configured("legend-engine"));
-        try {
-            HttpResponse<String> lambda = post(server, LAMBDA, "|1");
-            assertEquals(200, lambda.statusCode(), lambda.body());
-            assertTrue(lambda.body().contains("\"_type\":\"lambda\""), lambda.body());
-        } finally {
-            server.stop();
-        }
+        LegendHttpServer server = booted(LegendHttpServer.configured("legend-engine"));
+        HttpResponse<String> lambda = post(server, LAMBDA, "|1");
+        assertEquals(200, lambda.statusCode(), lambda.body());
+        assertTrue(lambda.body().contains("\"_type\":\"lambda\""), lambda.body());
     }
 
     @Test

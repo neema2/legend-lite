@@ -1381,6 +1381,12 @@ class JavaEvalLedgerTest {
                             // writes timed, and one that makes no progress for --write-stall cut by interrupting its
                             // writer inside that write -- transport only: no connection, no JDBC, no value computed
                             "WriteStall.java",
+                            // 2026-12-12, the serving path's step 0 (docs/designs/2026-12-11-serving-path.md, signed
+                            // off by the user 2026-12-12): the contract between the server's routes and what carries
+                            // them (a request read, an answer written; a transport started and stopped), and the JDK's
+                            // HTTP server as its one transport, the calls LegendHttpServer's handlers made moved to it
+                            // unchanged -- transport only: no connection, no JDBC, no value computed
+                            "Exchange.java", "Transport.java", "JdkHttpTransport.java",
                             // 2026-11-18, K2's server half (the user's ruling "Product root, edge opt-in"): the hook a
                             // module implements to offer the server a mount by its engine's name -- signatures only,
                             // no connection, no JDBC, no value computed (pinned in HookRulingTest)

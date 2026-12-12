@@ -7,7 +7,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.net.URI;
-import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.file.Path;
@@ -23,8 +22,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * route ({@code /api/lite/v1/queries}) and, on the shipped server, by legend-engine's path too: one store, both routes.
  */
 class EdgeServerTest {
-
-    private static final HttpClient HTTP = HttpClient.newHttpClient();
 
     private static final String LAMBDA = "/api/pure/v1/grammar/grammarToJson/lambda";
 
@@ -61,10 +58,12 @@ class EdgeServerTest {
             "/api/pure/v1/execution/execute", "/api/pure/v1/execution/generatePlan", "/api/pure/v1/query",
             "/api/server/v1/currentUser");
 
+    /** {@code server}'s routes asked with no socket ({@link Call}: a route's answer is the routes', whatever carries
+     *  it; what a socket carries is {@code ServerWireTest}'s and {@code EdgeServerWireTest}'s). */
     private static HttpResponse<String> send(LegendHttpServer server, String method, String path, String body)
             throws Exception {
-        return HTTP.send(HttpRequest.newBuilder()
-                .uri(URI.create("http://localhost:" + server.getPort() + path))
+        return Call.client(server).send(HttpRequest.newBuilder()
+                .uri(URI.create("http://localhost" + path))
                 .method(method, body == null ? HttpRequest.BodyPublishers.noBody()
                         : HttpRequest.BodyPublishers.ofString(body)).build(),
                 HttpResponse.BodyHandlers.ofString());
@@ -81,106 +80,91 @@ class EdgeServerTest {
      *  routes is absent, 404. The store answers at lite's own route, in lite's shape; the user is the store's. */
     @Test
     void liteAloneAnswersLitesRoutesAndNoneOfUpstreams() throws Exception {
-        LegendHttpServer server = new LegendHttpServer(0);
-        server.start();
-        try {
-            for (java.util.Map.Entry<String, String> op : LITE_OPERATIONS.entrySet()) {
-                HttpResponse<String> r = send(server, "POST", "/api/lite/v1/" + op.getKey(), op.getValue());
-                assertTrue(r.statusCode() != 404 && !r.body().contains("no such legend-lite API"),
-                        op.getKey() + ": " + r.statusCode() + " " + r.body());
-                assertTrue(r.body().isEmpty() || !r.body().contains("\"errorType\""), op.getKey() + ": " + r.body());
-            }
-            assertEquals(200, send(server, "POST", MODEL_CHECK, MODEL).statusCode());
-            for (String route : ENGINE_ROUTES) {
-                assertEquals(404, send(server, "POST", route, "{}").statusCode(), route);
-                assertEquals(404, send(server, "GET", route, null).statusCode(), route);
-            }
-            assertEquals(404, send(server, "GET", "/api/pure/v1/query/q1", null).statusCode());
-            // who saved queries belong to: the store's own user, lite's user operation (the edge program's H7, the
-            // orchestrator's Q-b ruling of 2026-11-17; spec §2)
-            HttpResponse<String> user = send(server, "POST", "/api/lite/v1/user", null);
-            assertEquals(200, user.statusCode(), user.body());
-            assertEquals("{\"user\":\"" + com.legend.queries.SavedQueries.ANONYMOUS + "\"}", user.body());
-            // a server with no store refuses the store's calls in lite's shape: internal, its status the store's
-            HttpResponse<String> noStore = send(server, "GET", "/api/lite/v1/queries/q1", null);
-            assertEquals(500, noStore.statusCode(), noStore.body());
-            assertEquals("internal", com.legend.json.Json.parseObject(noStore.body()).getString("kind"), noStore.body());
-        } finally {
-            server.stop();
+        LegendHttpServer server = Call.lite();
+        for (java.util.Map.Entry<String, String> op : LITE_OPERATIONS.entrySet()) {
+            HttpResponse<String> r = send(server, "POST", "/api/lite/v1/" + op.getKey(), op.getValue());
+            assertTrue(r.statusCode() != 404 && !r.body().contains("no such legend-lite API"),
+                    op.getKey() + ": " + r.statusCode() + " " + r.body());
+            assertTrue(r.body().isEmpty() || !r.body().contains("\"errorType\""), op.getKey() + ": " + r.body());
         }
+        assertEquals(200, send(server, "POST", MODEL_CHECK, MODEL).statusCode());
+        for (String route : ENGINE_ROUTES) {
+            assertEquals(404, send(server, "POST", route, "{}").statusCode(), route);
+            assertEquals(404, send(server, "GET", route, null).statusCode(), route);
+        }
+        assertEquals(404, send(server, "GET", "/api/pure/v1/query/q1", null).statusCode());
+        // who saved queries belong to: the store's own user, lite's user operation (the edge program's H7, the
+        // orchestrator's Q-b ruling of 2026-11-17; spec §2)
+        HttpResponse<String> user = send(server, "POST", "/api/lite/v1/user", null);
+        assertEquals(200, user.statusCode(), user.body());
+        assertEquals("{\"user\":\"" + com.legend.queries.SavedQueries.ANONYMOUS + "\"}", user.body());
+        // a server with no store refuses the store's calls in lite's shape: internal, its status the store's
+        HttpResponse<String> noStore = send(server, "GET", "/api/lite/v1/queries/q1", null);
+        assertEquals(500, noStore.statusCode(), noStore.body());
+        assertEquals("internal", com.legend.json.Json.parseObject(noStore.body()).getString("kind"), noStore.body());
     }
 
     @Test
     void theShippedServerAnswersBoth() throws Exception {
-        LegendHttpServer server = com.legend.edge.EdgeServer.loopback(0);
-        server.start();
-        try {
-            assertEquals(200, send(server, "POST", MODEL_CHECK, MODEL).statusCode());
-            HttpResponse<String> lambda = send(server, "POST", LAMBDA, "|1");
-            assertEquals(200, lambda.statusCode(), lambda.body());
-            assertTrue(lambda.body().contains("\"_type\":\"lambda\""), lambda.body());
-            assertEquals(200, send(server, "GET", "/api/server/v1/currentUser", null).statusCode());
-            // pure/v1 reads the decoded path, as its handler always did, and answers an unknown path in its old words
-            // (the D part 1 audit's nits, 2026-11-15)
-            HttpResponse<String> encoded = send(server, "POST", "/api/pure/v1/grammar/grammarToJson%2Flambda", "|1");
-            assertEquals(200, encoded.statusCode(), encoded.body());
-            HttpResponse<String> unknown = send(server, "POST", "/api/pure/v1/no/such/route", "{}");
-            assertEquals(404, unknown.statusCode(), unknown.body());
-            assertTrue(unknown.body().contains("no such legend-engine API in legend-lite"), unknown.body());
-        } finally {
-            server.stop();
-        }
+        // the shipped server's routes (EdgeServer.loopback's, which EdgeServerWireTest starts on a socket)
+        LegendHttpServer server = Call.server(null, LegendHttpServer.NO_SOURCES, com.legend.edge.EdgeServer.UPSTREAM);
+        assertEquals(200, send(server, "POST", MODEL_CHECK, MODEL).statusCode());
+        HttpResponse<String> lambda = send(server, "POST", LAMBDA, "|1");
+        assertEquals(200, lambda.statusCode(), lambda.body());
+        assertTrue(lambda.body().contains("\"_type\":\"lambda\""), lambda.body());
+        assertEquals(200, send(server, "GET", "/api/server/v1/currentUser", null).statusCode());
+        // pure/v1 reads the decoded path, as its handler always did, and answers an unknown path in its old words
+        // (the D part 1 audit's nits, 2026-11-15)
+        HttpResponse<String> encoded = send(server, "POST", "/api/pure/v1/grammar/grammarToJson%2Flambda", "|1");
+        assertEquals(200, encoded.statusCode(), encoded.body());
+        HttpResponse<String> unknown = send(server, "POST", "/api/pure/v1/no/such/route", "{}");
+        assertEquals(404, unknown.statusCode(), unknown.body());
+        assertTrue(unknown.body().contains("no such legend-engine API in legend-lite"), unknown.body());
     }
 
     @Test
     void bothRoutesReachTheOneStore(@TempDir Path store) throws Exception {
-        LegendHttpServer server = new LegendHttpServer(0, java.net.InetAddress.getLoopbackAddress(),
-                LegendHttpServer.Origins.LOOPBACK, store, LegendHttpServer.NO_SOURCES,
+        LegendHttpServer server = Call.server(store, LegendHttpServer.NO_SOURCES,
                 com.legend.edge.EdgeServer.UPSTREAM);
-        server.start();
-        try {
-            String query = "{\"id\":\"q1\",\"name\":\"one\",\"groupId\":\"demo\",\"artifactId\":\"trading\","
-                    + "\"versionId\":\"0.0.0\",\"content\":\"|demo::trading::Trade.all()\","
-                    + "\"executionContext\":{\"_type\":\"explicitExecutionContext\","
-                    + "\"mapping\":\"demo::trading::TradingMapping\",\"runtime\":\"demo::trading::H2Runtime\"},"
-                    + "\"taggedValues\":[]}";
-            HttpResponse<String> made = send(server, "POST", "/api/lite/v1/queries", query);
-            assertEquals(200, made.statusCode(), made.body());
-            HttpResponse<String> upstream = send(server, "GET", "/api/pure/v1/query/q1", null);
-            assertEquals(200, upstream.statusCode(), upstream.body());
-            assertTrue(upstream.body().contains("\"name\":\"one\""), upstream.body());
-            HttpResponse<String> lite = send(server, "GET", "/api/lite/v1/queries/q1", null);
-            assertEquals(200, lite.statusCode(), lite.body());
-            // the same record (an open stamps its view time, so the two bodies differ there alone)
-            assertEquals(createdAt(upstream.body()), createdAt(lite.body()));
-            assertTrue(lite.body().contains("\"name\":\"one\""), lite.body());
-            // the store's user is lite's user operation: legend-engine's store path reads `currentUser` as a query's
-            // id, as upstream's does, and has none by it
-            HttpResponse<String> user = send(server, "POST", "/api/lite/v1/user", null);
-            assertEquals("{\"user\":\"" + com.legend.queries.SavedQueries.ANONYMOUS + "\"}", user.body());
-            HttpResponse<String> edge = send(server, "GET", "/api/pure/v1/query/currentUser", null);
-            assertEquals(404, edge.statusCode(), edge.body());
-            // a saved query not found: lite's shape at lite's route, kind notFound (the user, 2026-11-17 ~23:31), the
-            // store's 404; legend-engine's {"message"} at the edge's
-            HttpResponse<String> missing = send(server, "GET", "/api/lite/v1/queries/nope", null);
-            assertEquals(404, missing.statusCode(), missing.body());
-            assertEquals("{\"kind\":\"notFound\",\"message\":\"no saved query has the ID 'nope'\"}", missing.body());
-            // a path the store does not serve is no record missing: kind request, 400 (lite's API v1 spec §3; PR #118
-            // fix round, 2026-11-18: the store's 404 was answered), the kind the store's, never the status
-            HttpResponse<String> noRoute = send(server, "GET", "/api/lite/v1/queries/nope/no/such", null);
-            assertEquals(400, noRoute.statusCode(), noRoute.body());
-            assertEquals("request", com.legend.json.Json.parseObject(noRoute.body()).getString("kind"), noRoute.body());
-            // a batch with a missing ID names it: kind notFound, 404, on lite's mount (the orchestrator's ruling,
-            // 2026-11-17); upstream's 500 at the edge's
-            HttpResponse<String> batch = send(server, "GET", "/api/lite/v1/queries/batch?queryIds=nope", null);
-            assertEquals(404, batch.statusCode(), batch.body());
-            assertEquals("{\"kind\":\"notFound\",\"message\":\"no saved query has the ID(s):\\nnope\"}", batch.body());
-            assertEquals(500, send(server, "GET", "/api/pure/v1/query/batch?queryIds=nope", null).statusCode());
-            HttpResponse<String> missingEdge = send(server, "GET", "/api/pure/v1/query/nope", null);
-            assertEquals(404, missingEdge.statusCode(), missingEdge.body());
-            assertTrue(missingEdge.body().startsWith("{\"message\":"), missingEdge.body());
-        } finally {
-            server.stop();
-        }
+        String query = "{\"id\":\"q1\",\"name\":\"one\",\"groupId\":\"demo\",\"artifactId\":\"trading\","
+                + "\"versionId\":\"0.0.0\",\"content\":\"|demo::trading::Trade.all()\","
+                + "\"executionContext\":{\"_type\":\"explicitExecutionContext\","
+                + "\"mapping\":\"demo::trading::TradingMapping\",\"runtime\":\"demo::trading::H2Runtime\"},"
+                + "\"taggedValues\":[]}";
+        HttpResponse<String> made = send(server, "POST", "/api/lite/v1/queries", query);
+        assertEquals(200, made.statusCode(), made.body());
+        HttpResponse<String> upstream = send(server, "GET", "/api/pure/v1/query/q1", null);
+        assertEquals(200, upstream.statusCode(), upstream.body());
+        assertTrue(upstream.body().contains("\"name\":\"one\""), upstream.body());
+        HttpResponse<String> lite = send(server, "GET", "/api/lite/v1/queries/q1", null);
+        assertEquals(200, lite.statusCode(), lite.body());
+        // the same record (an open stamps its view time, so the two bodies differ there alone)
+        assertEquals(createdAt(upstream.body()), createdAt(lite.body()));
+        assertTrue(lite.body().contains("\"name\":\"one\""), lite.body());
+        // the store's user is lite's user operation: legend-engine's store path reads `currentUser` as a query's
+        // id, as upstream's does, and has none by it
+        HttpResponse<String> user = send(server, "POST", "/api/lite/v1/user", null);
+        assertEquals("{\"user\":\"" + com.legend.queries.SavedQueries.ANONYMOUS + "\"}", user.body());
+        HttpResponse<String> edge = send(server, "GET", "/api/pure/v1/query/currentUser", null);
+        assertEquals(404, edge.statusCode(), edge.body());
+        // a saved query not found: lite's shape at lite's route, kind notFound (the user, 2026-11-17 ~23:31), the
+        // store's 404; legend-engine's {"message"} at the edge's
+        HttpResponse<String> missing = send(server, "GET", "/api/lite/v1/queries/nope", null);
+        assertEquals(404, missing.statusCode(), missing.body());
+        assertEquals("{\"kind\":\"notFound\",\"message\":\"no saved query has the ID 'nope'\"}", missing.body());
+        // a path the store does not serve is no record missing: kind request, 400 (lite's API v1 spec §3; PR #118
+        // fix round, 2026-11-18: the store's 404 was answered), the kind the store's, never the status
+        HttpResponse<String> noRoute = send(server, "GET", "/api/lite/v1/queries/nope/no/such", null);
+        assertEquals(400, noRoute.statusCode(), noRoute.body());
+        assertEquals("request", com.legend.json.Json.parseObject(noRoute.body()).getString("kind"), noRoute.body());
+        // a batch with a missing ID names it: kind notFound, 404, on lite's mount (the orchestrator's ruling,
+        // 2026-11-17); upstream's 500 at the edge's
+        HttpResponse<String> batch = send(server, "GET", "/api/lite/v1/queries/batch?queryIds=nope", null);
+        assertEquals(404, batch.statusCode(), batch.body());
+        assertEquals("{\"kind\":\"notFound\",\"message\":\"no saved query has the ID(s):\\nnope\"}", batch.body());
+        assertEquals(500, send(server, "GET", "/api/pure/v1/query/batch?queryIds=nope", null).statusCode());
+        HttpResponse<String> missingEdge = send(server, "GET", "/api/pure/v1/query/nope", null);
+        assertEquals(404, missingEdge.statusCode(), missingEdge.body());
+        assertTrue(missingEdge.body().startsWith("{\"message\":"), missingEdge.body());
     }
 }
