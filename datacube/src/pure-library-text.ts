@@ -13,9 +13,8 @@
  * every other column carried as it is, its working columns its own (docs/DATACUBE_TIMESERIES_DESIGN_2026_10_25.md §5.7).
  */
 export const DATACUBE_LIBRARY = `###Pure
-// The timeseries library (the project timeseries, package timeseries::; the user, 2026-10-30: not DataCube's, so the
-// platform's #TS{...}# imports it -- docs/TS_LANGUAGE_BUILD_2026_10_30.md; first DataCube's datacube::ts,
-// docs/DATACUBE_TIMESERIES_DESIGN_2026_10_25.md §5.6, §5.7): gs-quant's functions, over any table. A function takes the table, a window -- its line, its order and its frame: over(~symbol, ~day->ascending(),
+// The timeseries library (package timeseries::, which the platform's #TS{...}# imports: docs/TS_LANGUAGE_BUILD_2026_10_30.md):
+// gs-quant's functions, over any table. A function takes the table, a window -- its line, its order and its frame: over(~symbol, ~day->ascending(),
 // rows(-19, 0)) -- or the line and the dates where it joins the line to itself, the column it reads (read: the caller's
 // own, never renamed), its parameters and the column it writes; it declares what it answers, and its working columns
 // are its own.
@@ -1363,10 +1362,10 @@ function timeseries::halfLifePeriod<T,L,D,V,O>(t: Relation<T>[1], line: ColSpec<
 // The excess returns over a rate (gs-quant's excess_returns of a number): x less the rate accrued on it period by
 // period, actual/360 -- er_j = er_j-1 + x_j - x_j-1 (1 + rate f_j), summed: x_j - rate × Σ x_k-1 f_k to date, f a
 // period's days over 360: the difference of its time (a number, each row's: its last observation's, counted in
-// timeUnit -- DAYS or SECONDS) from the one before, over the timeUnits a day has (the database's dateDiff: 1; 86400).
+// timeUnit -- DAYS or SECONDS) from the one before, over the timeUnits a day has.
 function timeseries::excessReturns<T,L,D,V,N,O>(t: Relation<T>[1], line: ColSpec<L⊆T>[1], date: ColSpec<D⊆T>[1], value: ColSpec<V⊆T>[1], time: ColSpec<N⊆T>[1], timeUnit: meta::pure::functions::date::DurationUnit[1], rate: Number[1], out: ColSpec<O>[1]): Relation<T+O>[1]
 {
-  $t->extend(over($line, [$date->ascending()]), ~ac:{p,f,r|$p->lag($r)->read($value)->toOne() * ((($r->read($time)->toOne() - $p->lag($r)->read($time)->toOne()) / dateDiff(%1970-01-01, %1970-01-02, $timeUnit)) / 360)})
+  $t->extend(over($line, [$date->ascending()]), ~ac:{p,f,r|$p->lag($r)->read($value)->toOne() * ((($r->read($time)->toOne() - $p->lag($r)->read($time)->toOne()) / timeseries::line::helpers::perDay($timeUnit)) / 360)})
     ->extend(over($line, [$date->ascending()], rows(unbounded(), 0)), ~tot:{p,f,r|$r.ac}:y|$y->plus())
     ->extend(~o:x|$x->read($value)->toOne() - ($rate * if($x.tot->isEmpty(), |0.0, |$x.tot->toOne())))
     ->without(~[ac, tot])->rename(~o, $out)
@@ -1460,10 +1459,10 @@ function timeseries::seasonallyAdjusted<T,L,D,V,P,O>(t: Relation<T>[1], line: Co
 // The total return of a price with a yield a year accrued day by day (DataCube's: gs-quant 2.2.3 has no total_return): its first
 // value, then each period's growth compounded -- its price over the one before, plus the yield over the days since (the
 // difference of its time -- a number, each row's, counted in timeUnit -- from the one before, over the timeUnits a day
-// has: 1; 86400) over 365; none where the price is none.
+// has) over 365; none where the price is none.
 function timeseries::totalReturn<T,L,D,P,N,O>(t: Relation<T>[1], line: ColSpec<L⊆T>[1], date: ColSpec<D⊆T>[1], price: ColSpec<P⊆T>[1], time: ColSpec<N⊆T>[1], timeUnit: meta::pure::functions::date::DurationUnit[1], yield: Number[1], out: ColSpec<O>[1]): Relation<T+O>[1]
 {
-  $t->extend(over($line, [$date->ascending()]), ~g:{p,f,r|($r->read($price)->toOne() / $p->lag($r)->read($price)->toOne()) + ($yield * ((($r->read($time)->toOne() - $p->lag($r)->read($time)->toOne()) / dateDiff(%1970-01-01, %1970-01-02, $timeUnit)) / 365))})
+  $t->extend(over($line, [$date->ascending()]), ~g:{p,f,r|($r->read($price)->toOne() / $p->lag($r)->read($price)->toOne()) + ($yield * ((($r->read($time)->toOne() - $p->lag($r)->read($time)->toOne()) / timeseries::line::helpers::perDay($timeUnit)) / 365))})
     ->timeseries::windowProduct(over($line, [$date->ascending()], rows(unbounded(), 0)), ~g, ~pr)
     ->timeseries::first($line, $date, $price, ~f0)
     ->extend(~o:x|if($x->read($price)->isEmpty(), |[], |$x.f0->toOne() * $x.pr->toOne()))
@@ -1505,7 +1504,7 @@ function timeseries::weightedSum<T,Z,V,W,N,O>(t: Relation<T>[1], by: ColSpecArra
 // between rebalances, set at each to the basket's then in its weights. Each date's rebalance period its own (Rebalance.daily),
 // or the weeks or the months (weekly, monthly) from the line's first date -- a rebalance the first date on or after
 // each, a month's day kept or its last where it has none -- a week's days counted by time (a number, each row's: its
-// last observation's, counted in timeUnit) over the timeUnits a day has (1; 86400). Within a period, 1 + Σ weight × (price / its price at the period's first date − 1); into it, the
+// last observation's, counted in timeUnit) over the timeUnits a day has. Within a period, 1 + Σ weight × (price / its price at the period's first date − 1); into it, the
 // period before's growth to its first date; the basket 100 times those compounded, times its growth within -- none from
 // a date some member's price is none on. One row a line and date.
 function timeseries::basket<T,L,D,N,M,P,W,C,O>(t: Relation<T>[1], line: ColSpec<L⊆T>[1], date: ColSpec<D⊆T>[1], time: ColSpec<N⊆T>[1], member: ColSpec<M⊆T>[1], price: ColSpec<P⊆T>[1], weight: ColSpec<W⊆T>[1], members: ColSpec<C⊆T>[1], rebalance: timeseries::Rebalance[1], timeUnit: meta::pure::functions::date::DurationUnit[1], out: ColSpec<O>[1]): Relation<L+D+O>[1]
@@ -1514,7 +1513,7 @@ function timeseries::basket<T,L,D,N,M,P,W,C,O>(t: Relation<T>[1], line: ColSpec<
     ->extend(over(~l), ~[d0:{p,f,r|$r.d}:y|$y->min(), t0:{p,f,r|$r.tm}:y|$y->min()])
     ->extend(~mo:x|((($x.d->toOne()->year() - $x.d0->toOne()->year()) * 12) + ($x.d->toOne()->monthNumber() - $x.d0->toOne()->monthNumber())))
     ->extend(~k:x|if($rebalance == timeseries::Rebalance.daily, |$x.tm->toOne(),
-      |if($rebalance == timeseries::Rebalance.weekly, |floor((($x.tm->toOne() - $x.t0->toOne()) / dateDiff(%1970-01-01, %1970-01-02, $timeUnit)) / 7),
+      |if($rebalance == timeseries::Rebalance.weekly, |floor((($x.tm->toOne() - $x.t0->toOne()) / timeseries::line::helpers::perDay($timeUnit)) / 7),
         |$x.mo->toOne() - if($x.d->toOne() < $x.d0->toOne()->adjust($x.mo->toOne(), meta::pure::functions::date::DurationUnit.MONTHS), |1, |0))))
     ->extend(over(~[l, k]), ~fd:{p,f,r|$r.d}:y|$y->min())
     ->extend(over(~[l, m, k]), ~bs:{p,f,r|if($r.d == $r.fd, |$r.px, |[])}:y|$y->max())
@@ -1532,14 +1531,14 @@ function timeseries::basket<T,L,D,N,M,P,W,C,O>(t: Relation<T>[1], line: ColSpec<
 // THE TILE'S TABLES AND VIEWS (the focused Pure audit, 2026-10-28: their maths the library's, as the catalog's is).
 
 // The periods a year a line's dates are (gs-quant's econometrics._get_annualization_factor): the average days between
-// them -- its time's span over their count less one, its time counted in timeUnit (a day 1 of DAYS, 86400 of SECONDS) --
+// them -- its time's span over their count less one, its time counted in timeUnit --
 // bucketed: under 2.1 days, 252; 6 to 8, 52; 14 to 17, 26; 25 to 35, 12; 85 to 97, 4; 360 to 386, 1; else, or under two
 // dates, none.
 function timeseries::periodsPerYear<T,L,N,O>(t: Relation<T>[1], line: ColSpec<L⊆T>[1], time: ColSpec<N⊆T>[1], timeUnit: meta::pure::functions::date::DurationUnit[1], out: ColSpec<O>[1]): Relation<T+O>[1]
 {
   $t->extend(~[l:r|$r->read($line), tm:r|$r->read($time)])
     ->extend(over(~l), ~[hi:{p,f,r|$r.tm}:y|$y->max(), lo:{p,f,r|$r.tm}:y|$y->min(), n:{p,f,r|$r.tm}:y|$y->count()])
-    ->extend(~g:x|if($x.n->toOne() < 2, |[], |(($x.hi->toOne() - $x.lo->toOne()) / dateDiff(%1970-01-01, %1970-01-02, $timeUnit)) / ($x.n->toOne() - 1)))
+    ->extend(~g:x|if($x.n->toOne() < 2, |[], |(($x.hi->toOne() - $x.lo->toOne()) / timeseries::line::helpers::perDay($timeUnit)) / ($x.n->toOne() - 1)))
     ->extend(~o:x|if($x.g->isEmpty(), |[],
       |if(($x.g->toOne() >= 1.0) && ($x.g->toOne() < 2.1), |252,
       |if(($x.g->toOne() >= 6.0) && ($x.g->toOne() < 8.0), |52,
@@ -2509,6 +2508,14 @@ function timeseries::line::helpers::annualizedReturnPeriod<K,D>(x: Relation<(key
     ->filter(row|$row.value->isNotEmpty() && $row.line_e0->isNotEmpty() && ($row.line_days->toOne() > 0))
     ->extend(~line_v:row|pow($row.value->toOne() / $row.line_e0->toOne(), 365.25 / $row.line_days->toOne()) - 1)
     ->select(~[key, date, line_v])->rename(~line_v, ~value)
+}
+
+// A unit's count in a day, a literal for DAYS to SECONDS: a division by it writes no zero check.
+function timeseries::line::helpers::perDay(u: meta::pure::functions::date::DurationUnit[1]): Integer[1]
+{
+  if($u == meta::pure::functions::date::DurationUnit.DAYS, |1, |if($u == meta::pure::functions::date::DurationUnit.HOURS, |24,
+    |if($u == meta::pure::functions::date::DurationUnit.MINUTES, |1440,
+    |if($u == meta::pure::functions::date::DurationUnit.SECONDS, |86400, |dateDiff(%1970-01-01, %1970-01-02, $u)))))
 }
 
 // A calendar word's line from its ramp on: gs-quant's apply_ramp of a DateOffset drops the window's first points

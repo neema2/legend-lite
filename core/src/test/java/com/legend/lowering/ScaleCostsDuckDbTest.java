@@ -181,6 +181,44 @@ class ScaleCostsDuckDbTest {
     }
 
     @Test
+    @DisplayName("the root of a column non-negative by its definition below writes no check")
+    void aRootOfAColumnNonNegativeBelowWritesNoCheck() throws SQLException {
+        // x, the band (1 to 7), stays a column of the select below, read by name by both roots: its definition there
+        // can never be negative, so neither root writes its check (NonNegative.uncheckedRoots, the review of the SQL's
+        // guards, 2026-12-12: a volatility's periods a year, read so, was checked at every root)
+        // (read by six columns, x stays in the select below: the budget charges each copy)
+        String query = AGED + "->extend(~x: r|" + BAND + ")"
+                + "->extend(~[s: r|$r.x->sqrt(), t: r|$r.x->sqrt() + 1, u: r|$r.x->sqrt() + 2, v: r|$r.x->sqrt() + 3,"
+                + " w: r|$r.x->sqrt() + 4, y: r|$r.x->sqrt() + 5])->select(~[ID, s, y])->sort(~ID->ascending())";
+        String rendered = renderQuery(query);
+        assertEquals(1, count(rendered, "< 26"), rendered);
+        assertEquals(0, count(rendered, "LG#"), rendered);
+        List<List<Double>> expected = new ArrayList<>();
+        for (int b : BANDS) {
+            expected.add(List.of(Math.sqrt(b), Math.sqrt(b) + 5));
+        }
+        assertEquals(expected, doubles(query, 1, 2));
+    }
+
+    @Test
+    @DisplayName("an unread column that moves a date is dropped")
+    void anUnreadColumnThatMovesADateIsDropped() throws SQLException {
+        // a date moved by a period raises only where the database cannot hold the answer (SQLite and MariaDB past
+        // 9999; Pure answers it up to java.time's 999,999,999 years): a column nobody reads is dropped, since it shows
+        // in no answer (SqlExpr.droppableUnread, the review of the SQL's guards, the user's "yes to D", 2026-12-12)
+        // (t is read twice, so it is written once, a common table expression, which keeps what it wrote until pruned)
+        String query = "|let t = #>{store::HR.EMP}#->filter(r|$r.hired->isNotEmpty())"
+                + "->extend(~[later: r|$r.hired->toOne()->adjust(3, meta::pure::functions::date::DurationUnit.MONTHS),"
+                + " twice: r|$r.ID * 2]);"
+                + " $t->select(~[ID, twice])->concatenate($t->select(~[ID, twice]))->sort(~ID->ascending());";
+        String rendered = renderQuery(query);
+        assertEquals(0, count(rendered, "later"), rendered);
+        assertEquals(List.of(List.of(1.0, 2.0), List.of(1.0, 2.0), List.of(2.0, 4.0), List.of(2.0, 4.0),
+                List.of(3.0, 6.0), List.of(3.0, 6.0), List.of(5.0, 10.0), List.of(5.0, 10.0), List.of(6.0, 12.0),
+                List.of(6.0, 12.0)), doubles(query, 0, 1));
+    }
+
+    @Test
     @DisplayName("a window's columns that write a computed column again and again read it by name too")
     void aWindowsCopiedArgumentIsReadByName() throws SQLException {
         // the window's pass (Lowerer.extendWindow), the shape of the 63-day volatility itself: two aggregates of the
@@ -275,6 +313,22 @@ class ScaleCostsDuckDbTest {
         assertEquals(List.of(15.0, 20.0, 12.5, 17.5, 15.0), halves);
         assertEquals(1, count(renderQuery(rows + "->extend(~h: r|$r.age->toOne() / 0)"), "LG#"));
         assertEquals(1, count(renderQuery(rows + "->extend(~h: r|$r.age->toOne() / $r.ID)"), "LG#"));
+    }
+
+    @Test
+    @DisplayName("a shared relation's column nobody reads is not written, through a filter's star")
+    void aSharedRelationsUnreadColumnIsNotWritten() throws SQLException {
+        // t is read twice, so it is written once, a common table expression; its y is read by neither read, through
+        // the filter's SELECT * (SubselectPrune, the lean SQL, 2026-12-12: a CTE kept every column it wrote)
+        String query = "|let t = #>{store::HR.EMP}#->filter(r|$r.age->isNotEmpty())"
+                + "->extend(~[x: r|$r.age->toOne() * 2, y: r|$r.age->toOne() * 7]);"
+                + " let u = $t->filter(r|$r.x > 55);"
+                + " $u->select(~[ID, x])->concatenate($u->select(~[ID, x]))->sort(~ID->ascending());";
+        String rendered = renderQuery(query);
+        assertEquals(0, count(rendered, "* 7"), rendered);
+        // x is twice the age, 30, 40, 25, 35 and 30: above 55 for the IDs 1, 2, 5 and 6, each read twice
+        assertEquals(List.of(List.of(1.0, 60.0), List.of(1.0, 60.0), List.of(2.0, 80.0), List.of(2.0, 80.0),
+                List.of(5.0, 70.0), List.of(5.0, 70.0), List.of(6.0, 60.0), List.of(6.0, 60.0)), doubles(query, 0, 1));
     }
 
     private static SqlSource.Table table(String alias, OutputCol column) {
