@@ -298,12 +298,13 @@ macOS universal, Windows x86-64). It pins DuckDB JDBC 1.5.5.1; core pins 1.5.6.0
 **The server choice revalidated, 2026-12-12** (the user's question, section 3; `HOMEWORK.md` 14; `probes/Bake.java`
 and one adapter a server; every printed line in `servers/runs.txt`, every jar in `servers/closures.txt`). One
 container, 4 processors, JDK 25, loopback; the same routes on each server; 8 handler threads, 2 data requests at
-once, a 3 s limit on a reader that stops, a 1 MiB body, a 10 s stop, each set by the server's own settings and
-nothing of ours:
+once, a 3 s limit on a reader that stops, a 1 MiB body, a 10 s stop, each set with classes the server ships (what an
+adapter wrote itself: Jetty's one-line idle listener, a subclass of Tomcat's valve to choose the paths, a limit held
+around Helidon's data routes):
 
 | Check | Jetty 12.1.16 | Undertow 2.4.4 | Tomcat 11.0.30 | Helidon 4.5.7 |
 |---|---|---|---|---|
-| Jars, bytes, Java | 5, 2.4 MB, 17 | 11 (from five projects), 3.7 MB, 17 | 2, 3.7 MB (servlet API inside), 17 | 34, 2.9 MB, 21 (the current line, 27.0.2: 33 jars, Java 27) |
+| Jars, bytes, Java | 5, 2.4 MB, 17 | 11 (seven project names), 3.7 MB, 17 | 2, 3.7 MB (servlet API inside), 17 | 34, 2.9 MB, 21 (the current line, 27.0.2: 33 jars, Java 27) |
 | A reader that stops, 3 s limit | cut at 3,011 ms | cut at 3,076 ms by the socket's write timeout; never by its idle timeout alone | cut at 3,010 ms | never cut (8 s watched); it has no such setting |
 | A route computing 8 s under the same limit | whole | whole | whole | whole |
 | 20 asked of a data route that admits 2, 8 threads: `/health` meanwhile | 6 ms; the waiters hold no thread | 7 ms; the same | no answer in 3 s: each waiter holds a thread (2 ms with 200 threads) | 2 ms (a virtual thread a request) |
@@ -313,16 +314,17 @@ nothing of ours:
 | The client leaves while its route computes: is the route told | no | no | no (no API) | no (no API) |
 | 524 MB streamed, three times | 274, 248, 142 ms | 302, 260, 272 ms | 525, 516, 456 ms | 571, 424, 411 ms |
 
-**Jetty's core is the only one of the four that passes every check on a setting it ships, and on the fewest jars of
-the whole servers.** Undertow is the nearest (the limit that holds no thread is there too) on twice the jars, from
-five projects, with a chunked body over the limit dropped unanswered and a JDK-internal call the JDK warns will go.
-Tomcat is the fewest jars, and the two limits this plan leans on (a wait that holds no thread, a bound on a body)
-would be ours to write. Helidon does not fit this server: every query is a native call, which is what holds its
-threads. Looked at and not run, with the reason each: Netty and Apache HttpCore (toolkits: every limit above would be
-ours to write), Grizzly (3 jars, Java 21; left out by judgement as the least used of the whole servers, which nothing
-here measures), Vert.x (23 jars, 10 MB), and the JDK's own, which is what P0 runs on. What the record does not say: it
-is one container on loopback with made-up routes, not a load test, and it measures no project's health. **No server
-tells a route its client has left over HTTP/1.1:** step 3's watch of the connection is needed on any of them.
+**Jetty's core is the only one of the four that passes every check but the last, the client that leaves, which none
+passes; its limits are classes it ships, with one line of ours (the idle listener), on 5 jars.** Undertow is the
+nearest (the limit that holds no thread is there too) on twice the jars, under seven project names, with a chunked
+body over the limit dropped unanswered and a JDK-internal call the JDK warns will go. Tomcat is the fewest jars, and
+the two limits this plan leans on (a wait that holds no thread, a bound on a body) would be ours to write. Helidon
+does not fit this server: every query is a native call, which is what holds its threads. Looked at and not run, with
+the reason each: Netty and Apache HttpCore (toolkits: every limit above would be ours to write), Grizzly (3 jars, Java
+21; left out by judgement as the least used of the whole servers, which nothing here measures), Vert.x (23 jars, 10
+MB), and the JDK's own, which is what P0 runs on. What the record does not say: it is one container on loopback with
+made-up routes, not a load test, and it measures no project's health. **No server tells a route its client has left
+over HTTP/1.1:** step 3's watch of the connection is needed on any of them.
 
 Releases on Maven Central on 2026-12-11: Jetty 12.1.16, Arrow Java 20.0.0, ADBC 0.25.0, HikariCP 7.1.0, Tomcat
 11.0.30. Maven Central answers bursts with 429: fetch with a retry and a pause.
@@ -825,9 +827,9 @@ pin of `OneEqualityLedgerTest` or `OneSeamLedgerTest` rising, a known red.
 | A. The speed row reported, not gated | #252 | **merged** as `c4513ae8df`, on the user's word (CI green; the audit passed, two rounds, no must-fix) | 2026-12-12 |
 | B. Design and plan, second draft | #255 | **merged** as `c102f31eda`, on the user's sign-off (2026-12-12); its audit's first round failed on the text (two must-fix, fixed), its second passed (four should-fix, fixed), and its third, which the user allowed, passed on the signed-off head (three should-fix: one fixed there, two left for the baseline's PR, each in a file whose change no audit carries across) | 2026-12-12 |
 | The baseline: every measure beside its floor, and the targets proposed (the user's question, section 3) | #261 | **merged** as `100ee17cca`, on the user's word ("Agree with table", 2026-12-12: D24, D19; CI green; its audit passed, medium, three should-fix and five nits, fixed): `HOMEWORK.md` 13, the probe and its five runs, section 6's last table; with it #255's third round's leftovers (the ruling's amendment in the sign-off line's form, the design's sentence on the open decisions, the HTTP/2 probe renamed `Http2Spike`) | 2026-12-12 |
-| The concurrency row reported, not gated (D19) | #267 | **merged** as `5bfcc71919` (a PR of its own, as step A's; CI green; its audit passed, two rounds, no must-fix): the pin and its tolerance out with a dated note, the row still measured and printed; `ServerOverlapTest` asks that requests overlap without a clock, on every PR (the server's dispatch; a query path run one at a time shows only in the reported number until step 8's rows). Its audit passed (medium; two should-fix and five nits, fixed) | 2026-12-12 |
+| The concurrency row reported, not gated (D19) | #267 | **merged** as `5bfcc71919` (a PR of its own, as step A's; CI green; its audit passed, two rounds, no must-fix): the pin and its tolerance out with a dated note, the row still measured and printed; `ServerOverlapTest` asks that requests overlap without a clock, on every PR (the server's dispatch; a query path run one at a time shows only in the reported number until step 8's rows). | 2026-12-12 |
 | 0. The routes on core's contract | #266 | draft (D2: its own PR); CI green. Its audit (xhigh) found the refactor sound in every run and failed it on one question that is the user's: whether the transport's call into the server counts on the one-seam scoreboard (the pins are unmoved because the server hands itself over as a method reference, which the scoreboard does not follow; written as a class the call counts as one more into the `Routes` hook from outside its place). Put to them; the audit's other findings are fixed. It moves no row of the baseline: the card's timing rows before and after are in the PR | 2026-12-12 |
-| The server choice revalidated (the user's question, section 3) | this PR's | four servers under the same checks, each on its own settings (`HOMEWORK.md` 14, `probes/Bake.java`, `servers/`): Jetty passes every check on 5 jars; Undertow is the nearest, on 11; Tomcat (2 jars) has no wait that holds no thread and no bound on a body; Helidon never cuts a stalled reader and its virtual threads are held by native calls. Reported to the user | 2026-12-12 |
+| The server choice revalidated (the user's question, section 3) | #269 | four servers under the same checks, each limit set with classes the server ships (`HOMEWORK.md` 14, `probes/Bake.java`, `servers/`): Jetty passes every check but the client that leaves, which none of the four passes, on 5 jars; Undertow is the nearest, on 11; Tomcat (2 jars) has no wait that holds no thread and no bound on a body; Helidon never cuts a stalled reader and its virtual threads are held by native calls. Reported to the user | 2026-12-12 |
 | 1 and 2. The wall, and Jetty | | **stopped** until the user has the revalidation's answer (section 3); then waits on step 0. Begun on a branch: the five jars in the table, their checksums checked | |
 | 3. A deadline and a cancel | | | |
 | 4. Cursors | | | |

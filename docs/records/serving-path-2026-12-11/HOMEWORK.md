@@ -11,8 +11,9 @@ alone, in 117 lines, is as fast. The gain is DuckDB's export, about 10 times the
 
 The evidence for `docs/designs/2026-12-11-serving-path.md`; the plan of work is `PLAN.md` beside this. Two cloud
 sessions' measurements (sections 1 to 5 on 2026-12-11; sections 6 to 12, the clean-sheet review's spikes, section 13,
-the baseline, and section 14, the server choice revalidated, on 2026-12-12), each run listed; nothing here is a gate, and no test reads this folder. The
-programs are in `probes/`, as run (but `Hand.java`, reshaped since for section 13: section 3 says how).
+the baseline, and section 14, the server choice revalidated, on 2026-12-12), each run listed; nothing here is a gate,
+and no test reads this folder. The programs are in `probes/`, as run (but `Hand.java`, reshaped since for section 13:
+section 3 says how).
 
 **What the review's spikes added** (sections 6 to 10). A DuckDB answer read through JDBC is built whole in native
 memory before its first row, outside the heap the scorecard caps; one connection property makes it a cursor, and the
@@ -34,11 +35,12 @@ read with no server reads the same 50 there), and it should rise as the read get
 twice its size outside the heap, `/health` waits seconds behind data requests, and JSON sends nothing until all of it
 is built.
 
-**What section 14 added: the server choice revalidated.** Sections 4, 9, 11 and 12 ran Jetty alone. Four servers
-under the same checks, each on its own settings: Jetty is the only one that passes every check with a setting it
-ships, on the fewest jars of the four. Undertow comes closest, on eleven jars. Tomcat is two jars and has no wait that
-holds no thread and no limit on a body. Helidon never cuts a stalled reader, and its virtual threads are held by
-native calls, which is what a DuckDB query is.
+**What section 14 added: the server choice revalidated.** Sections 4, 9, 11 and 12 ran Jetty alone. Four servers under
+the same checks, each limit set with classes the server ships: Jetty is the only one that passes every check but one,
+the client that leaves while its route computes, which none of the four passes; and it is the fewest jars of the four
+after Tomcat's two. Undertow comes closest, on eleven jars. Tomcat has no wait that holds no thread and no limit on a
+body. Helidon never cuts a stalled reader, and its virtual threads are held by native calls, which is what a DuckDB
+query is.
 
 ## Where and with what
 
@@ -583,7 +585,7 @@ battle tested product java servers? I wonder if there are better choices?", and 
 
 Each candidate's newest release on Maven Central on 2026-12-12, resolved with Maven (`dependency:copy-dependencies`,
 the runtime scope) into a folder of its own: the jars a server needs as run. `servers/closures.txt` lists every jar
-with its size; the class files' level is read from the jars.
+with its size, and each closure's class files' level, read from the jars, at that file's end.
 
 | Server | Release | Jars as run | Size | Class files | What it is |
 |---|---|---|---|---|---|
@@ -595,7 +597,7 @@ with its size; the class files' level is read from the jars.
 | Netty's HTTP codec (`netty-codec-http`) | 4.2.22.Final | 9 | 3.6 MB | Java 8 | a toolkit: channels, an HTTP codec, handlers to compose; no server |
 | Apache HttpCore (`httpcore5`) | 5.5.1 | 1 | 1.0 MB | Java 8 | a toolkit under Apache's HTTP client, with a server bootstrap; no other jar, no logging API |
 | Grizzly (`grizzly-http-server`) | 5.0.3 | 3 | 1.5 MB | Java 21 | GlassFish's server |
-| Vert.x (`vertx-core`) | 5.2.4 | 23 | 10.5 MB | | an event loop on Netty, with Jackson |
+| Vert.x (`vertx-core`) | 5.2.4 | 23 | 10.5 MB | Java 11 | an event loop on Netty, with Jackson |
 | the JDK's own (`jdk.httpserver`) | the JDK's | 0 | | | today's: its pool and `WriteStall` are ours (P0) |
 
 ### (b) Which were run, and why those
@@ -619,9 +621,10 @@ whose limits are settings. The others, read from their jars and not run:
 One program (`probes/Bake.java`): seven routes written against a small exchange (a request's method, path, query and
 body; an answer's status, length and stream: step 0's contract in small), and a client on raw sockets. Each server has
 an adapter (`probes/JettySut.java`, `UndertowSut.java`, `TomcatSut.java`, `HelidonSut.java`: 104, 93, 111 and 80
-lines) that sets each limit with what that server ships. One JVM a check, the build's JDK 25, a 4-processor
-container, loopback. The settings: 8 threads, 2 requests at once on the data routes (`/data/*`), 3 s for a client that
-takes no bytes, 1 MiB for a body, 10 s to stop. Every line printed is in `servers/runs.txt`.
+lines) that sets each limit with classes that server ships; what an adapter had to write itself is said under the
+table. One JVM a check, the build's JDK 25, a 4-processor container, loopback. The settings: 8 threads, 2 requests at
+once on the data routes (`/data/*`), 3 s for a client that takes no bytes, 1 MiB for a body, 10 s to stop. Every line
+printed is in `servers/runs.txt`.
 
 | Check | Jetty 12.1.16 | Undertow 2.4.4 | Tomcat 11.0.30 | Helidon 4.5.7 |
 |---|---|---|---|---|
@@ -641,7 +644,7 @@ takes no bytes, 1 MiB for a body, 10 s to stop. Every line printed is in `server
 | the same with the JVM's virtual-thread scheduler given 32 threads | | | | 3 ms; 5.0 s |
 | A client leaves while its route computes: the route is told | no (section 8's watch of the channel is how) | no | no, and a servlet has no listener for it | no, and no listener for it |
 | 524 MB streamed, three times | 274, 248, 142 ms | 302, 260, 272 ms | 525, 516, 456 ms | 571, 424, 411 ms |
-| Start to the first answer | 430 to 470 ms | 310 to 390 ms | 560 to 690 ms | 510 to 640 ms |
+| Start to the first answer | 430 to 470 ms | 310 to 440 ms | 560 to 690 ms | 510 to 640 ms |
 | Classes loaded, the JDK's and the probe's among them | about 2,700 | about 2,500 | about 3,000 | about 3,250 |
 
 How each limit was set:
@@ -662,10 +665,13 @@ How each limit was set:
 
 ### (d) What it says
 
-- **Jetty is the only one that passes every check with a setting it ships,** and it is the smallest of the four whole
-  servers: 5 jars, 2.4 MB.
+- **Jetty is the only one that passes every check but the client that leaves, which none of the four passes.** Its
+  limits are classes it ships, with one line of ours: the idle listener that tells a reader that stopped from a route
+  that computes (section 9). It is the smallest of the four whole servers by bytes (5 jars, 2.4 MB); Tomcat is fewer
+  jars.
 - **Undertow is the nearest.** It has the same kinds of setting (a limit that queues without a thread, a body's
-  bound, a stop that waits) and HTTP/2 inside its core jar. Against it: eleven jars from five projects; a body over
+  bound, a stop that waits) and HTTP/2 inside its core jar. Against it: eleven jars under seven project names (Undertow,
+  XNIO, JBoss Logging, JBoss Threads, WildFly Common, WildFly Client Config, SmallRye Common); a body over
   the limit sent in chunks is a dropped connection, not a 413, unless the route catches the read's failure; its idle
   timeout is not the setting that cuts a stalled reader; and it calls a JDK internal the JDK says it will remove.
 - **Tomcat is the fewest jars** (one, with 13 KB of annotations) and the same cut of a stalled reader with no
