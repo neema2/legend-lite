@@ -269,10 +269,10 @@ with the user's words: [the ruling](docs/decisions/dev-loop-and-landing-2026-12-
 - **Never push to a PR while its CI is running**, unless the push fixes a failure of that run: a push cancels the run.
   New work waits on a local commit until the run ends, then goes up in one push.
 - **Labels are one-shot:** on for one run, on the final commit, put on or taken off only when no run is in progress,
-  off when it ends. `run-heavy` (`//gates:nightly_extra`: the measurements and the scale tests; the heavy correctness
-  tests run on every PR since 2026-12-10) for a change to core, the planner, a dialect, exec or the build; `run-cloud`
-  where a cloud database could answer differently; `run-platforms` (macOS, Windows, Linux arm64) rarely. A major change
-  takes `run-heavy` once, on its final commit, without asking. The by-hand tests no label runs
+  off when it ends. `run-cloud` where a cloud database could answer differently; `run-platforms` (macOS, Windows,
+  Linux arm64) rarely. **No change needs `run-heavy`:** the heavy correctness tests run on every PR (since 2026-12-10),
+  and the label adds only the night's measurements and scale tests (`//gates:nightly_extra`), for a change aimed at
+  them, never as a condition of landing (the user, 2026-12-12). The by-hand tests no label runs
   (`//gates:heavy_dispatch`) are run by hand when the change can touch them.
 - **What a PR runs:** every test is in a lane of `//gates:lanes`, which every PR runs, but the by-hand ones, the
   night's measurements and scale tests, the cloud databases and the known reds, each in its group of `//gates:heavy`
@@ -302,8 +302,10 @@ with the user's words: [the ruling](docs/decisions/dev-loop-and-landing-2026-12-
 4. **Never block on a run:** long runs go in the background; while Bazel builds, do what needs no Bazel.
 5. **An independent audit per PR, early and once.** Start it the moment the change's code is final, in parallel with
    CI and any measurement, never after them; from the fixed brief `tools/ci/AUDIT_BRIEF.md` (its seven fields, nothing
-   else), at the PR's tier (medium for Markdown, high for other code, xhigh for `core/`, the build, CI, the guards and
-   the rules). Fix every finding in one pass. **An audit carries forward** across later commits that touch only
+   else), at an effort proportional to the change (the user, 2026-12-12): its tier's (medium for Markdown, high for
+   other code, xhigh for `core/`, the build, CI, the guards and the rules) is the most it needs, and a small change
+   takes less (a rule's wording or a few lines: a quick audit, low); the auditor says so if it was too little. Fix
+   every finding in one pass. **An audit carries forward** across later commits that touch only
    Markdown outside the rules (tier 0 by `tools/ci/tiers.py`: never `AGENTS.md`, `docs/decisions/`, `docs/designs/`,
    `docs/register/` or a file `AGENTS.md` links) or are clean merges of `main` (the gate checks this); anything else
    after it (code, a workflow, a build file, a merge that resolved a conflict) is re-audited, that diff alone. A third

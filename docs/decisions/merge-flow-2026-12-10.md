@@ -133,3 +133,24 @@ on CI or an audit runs in parallel, and a report gives results, not progress.
 rounds (three recorded on the PR, a fourth stopped unfinished), each 10 to 35 minutes, were spent on wording fixes,
 merges of `main` and a recorded approval, and the user was asked the same questions repeatedly. A re-audit of a change
 that leaves the audited code as it was costs time and buys nothing, and neither does asking again what was answered.
+
+## Amended (2026-12-12): no `run-heavy` in the tier table
+
+**Signed off:** the user, 2026-12-12: "We don't need heavy tests anymore they run as part of CI now, we need to
+fix agents.md".
+
+Tier 2's audit effort is xhigh alone: "and `run-heavy` once for `core/` and the build" is struck, as the dev loop's
+ruling's amendment of this day says (the user, 2026-12-12: "We don't need heavy tests anymore they run as part of CI
+now, we need to fix agents.md"). The heavy correctness tests run on every PR.
+
+## Amended (2026-12-12): an audit proportional to its change
+
+**Signed off:** the user, 2026-12-12: "We don't need a Xhigh audit for single rule change, do simple quick audit /
+We should fix that too in agents - audit proportional to its change".
+
+The table's effort is the most a PR of those paths needs, no longer the least: the author runs the audit at an effort
+proportional to the change, so a small one takes less (a rule's wording or a few lines: a quick audit, low), and the
+auditor, who may raise the tier, says as a must-fix that the effort was too little, naming the effort the change needs.
+The tier is unchanged: still the highest of the PR's paths, a floor (the amendment of 2026-12-10). The gate
+(`tools/ci/audit_gate.py`) checks that a record's tier is at least the paths' and that its effort is one it knows;
+it no longer holds the effort to the tier's.
