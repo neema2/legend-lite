@@ -13,11 +13,12 @@ the replay samples' `GALLERY_PRICES`, with the result cache off. `EXPLAIN` compi
 | | SQL | levels | written out (nodes) | Snowflake compile | its run | answer |
 |---|---|---|---|---|---|---|
 | lite at main 5f08619 | 27,396 chars | 21 | 2,100,000 | **501.2 s** (EXPLAIN; 496.7 s again to run it) | under 1 s | 1,304 rows |
-| written by hand, lean | 1,732 chars | 9 | 1,760 | **1.7 s** | 0.7 s | the same 1,304 rows, within 2.1e-14 of the series' scale |
+| written by hand, lean | 1,732 chars | 10 | 1,760 | **1.7 s** | 0.7 s | the same 1,304 rows, within 2.1e-14 of the series' scale |
 
 The two answers were compared row for row on Snowflake, and on DuckDB against lite's own DuckDB SQL (3.2e-14 and
 2.1e-14; the lanes allow 1e-9). "Written out" is `levels.py`'s measure: every column replaced by its definition through
-every level below, which is what Snowflake's compiler does (the design of #240 measured this).
+every level below, which is what Snowflake's compiler does (the design of #240 measured this). Levels are the SELECT
+scopes `levels.py` prints, counted the same way on both sides.
 
 The lean SQL (`macd-C.lean.snowflake.sql`, made by `lean_macd.py`) uses lite's own closed form of the exponential
 average, blocks of W rows and all. It is not a different algorithm.
@@ -29,7 +30,7 @@ average, blocks of W rows and all. It is not a different algorithm.
   keeps all of them.
 - macd's signal line is an average of a difference of two averages, so two averages stack: about eight levels. Real.
 
-Depth alone is cheap: the hand version has 9 levels and compiles in 1.7 s.
+Depth alone is cheap: the hand version has 10 levels and compiles in 1.7 s.
 
 ## What is accidental, largest first
 
@@ -40,7 +41,10 @@ input (`df`, 10,200 nodes written out) about 100 times over, where the hand vers
 1. **The row index reads the value** (the library's `ewmaFrom`: `n` is `count(v)`, and `k` is
    `if(v isEmpty || n - 1 - at < 0, [], n - 1 - at)`). Every column built from `k` (`blk`, `pos`, `u`, `has`, `c`, the
    output) carries `v`'s whole definition along. In `t31`, `u` reads `v` 4 times and `n` 6 times. The hand version's
-   index is `ROW_NUMBER()`, which reads no value.
+   index is `ROW_NUMBER()`, which reads no value. That is the same index only on a line with no missing value, as
+   here: the hand version drops the NULL closes at the source (`WHERE ... close IS NOT NULL`), while the library's `k`
+   counts the values seen so far, so that a row with no value gets no index and stays (the NULL-skipping the recursion
+   section lists as needed). Taking the value read out of the library's index needs another way to skip them.
 2. **Duplicated reads inside one expression.** These are written so in the library:
    - `pos` is `k - blk * W`, and `blk` is `floor(k / W)`, so `k` is read twice;
    - `u` reads `v` and `sv`, the same column when the seed is the value;
@@ -73,9 +77,13 @@ argument down to one column took volatility B's level from 5.6 s to 0.2 s. No le
 ## How it was measured
 
 - **Lite's SQL:** a temporary probe test, never committed, compiled every show-ts.txt statement against the replay's
-  model with a Snowflake and a DuckDB connection and wrote each plan's SQL. The gallery's 216 statements come to
+  model with a Snowflake and a DuckDB connection and wrote each plan's SQL. The gallery's 215 statements come to
   845,276 characters on Snowflake, as #240 recorded.
-- **The written-out size:** `levels.py` (sqlglot).
+- **The written-out size:** `levels.py` (sqlglot 30.40). The lean files read columns without naming their table, so
+  they are measured with `--qualify` (`python3 levels.py <file> --qualify`); lite's SQL names every table and needs
+  none. `macd-C.lite.levels.txt` is its output for lite's macd C.
+- **The pretty files:** `macd-C.lite.snowflake.pretty.sql` and `ramp-C.lite.snowflake.pretty.sql` are lite's SQL
+  laid out for reading; they parse to the same tree as the raw files beside them.
 - **The answers:** `compare.py` (DuckDB over `//datacube:ts_replay_samples`), and the Snowflake answers compared to each
   other.
 - **The compile:** `EXPLAIN` on the account through the lane's credentials (`tools/cloud-lane-credentials.sh`), the
@@ -115,8 +123,8 @@ One synthetic line of N rows (one recursion step per row; whole statement, wall)
 
 ## Recursion at scale, and composed as the library would compose it (2026-12-11)
 
-`scale_lines.py`: one exponential average (span 26) over every line, at TS_SCALE's two shapes. Sums identical between
-the two forms in every row:
+`scale_lines.py`: one exponential average (span 26) over every line, at TS_SCALE's two shapes. The two forms' sums
+agree (one total per form):
 
 | shape | DuckDB, closed form | DuckDB, recursive | Snowflake (Small), closed form | Snowflake, recursive |
 |---|---|---|---|---|
@@ -130,6 +138,10 @@ ran it in 0.6 s, the same 1,304 rows within 2.7e-14 of the lean form's.
 **ClickHouse** (chdb 26.11, the embedded ClickHouse; the lanes pin 26.3): `max_recursive_cte_evaluation_depth` is 1,000.
 5,040 steps fail with `TOO_DEEP_RECURSION`; the same statement with
 `SETTINGS max_recursive_cte_evaluation_depth = 200000` answers.
+
+**Since settled:** design #246 (`docs/designs/2026-12-11-ts-exponential-averages-recursive.md`, signed off and merged
+2026-12-12) keeps the closed form, written lean, in every word, and adds `ewmaRecursive` as an explicit function; it
+measured BigQuery refusing a recursion inside a query. The paragraph below is the question as it stood.
 
 **In lite:** `meta::legend::lite::recurse(base, r | step(r))` already lowers to `WITH RECURSIVE`, which
 `AnsiSqlRenderer` writes for every dialect (`Lowerer.recurse`). Today only the Cypher translator emits it. Using it in
@@ -147,10 +159,12 @@ then a rolling 63, from the 11th point on. It was measured as macd C was.
 | | SQL | levels | written out | Snowflake compile | its run | answer |
 |---|---|---|---|---|---|---|
 | lite at main 5f08619 | 14,977 chars | 23 | 16,500 | **109.2 s** (and 109.1 s again to run it) | under 1 s | 1,293 rows |
-| written by hand, lean (`ramp-C.lean.sql`) | 1,633 chars | 5 | 1,340 | **0.35 to 0.53 s** | 0.76 s | the same 1,293 rows, within 3.4e-16 of DuckDB's (lite's own Snowflake answer: 3.4e-16) |
+| written by hand, lean (`ramp-C.lean.sql`) | 1,665 chars | 5 | 1,350 | **0.39 to 0.60 s** | 0.61 to 1.38 s | the same 1,293 rows, within 5.2e-16 of the same file's DuckDB answer (lite's own Snowflake answer: 3.4e-16) |
 
 The hand version runs unchanged on DuckDB and Snowflake. Its first draft differed by 3.3e-9 on Snowflake alone:
-`365.25 / <days>` was a DECIMAL division there. Casting the days to DOUBLE, as lite does, made it exact.
+`365.25 / <days>` was a DECIMAL division there. Casting the days to DOUBLE, as lite does, made it exact. The row is the
+committed file, re-measured 2026-12-12 (three `EXPLAIN`s and three runs); the first draft measured 1,633 characters and
+0.35 to 0.53 s.
 
 Written-out size does not explain this one (16,500 nodes against macd C's 2.1 million). What is accidental:
 
@@ -170,14 +184,15 @@ Written-out size does not explain this one (16,500 nodes against macd C's 2.1 mi
 
 ## The island's Sharpe: also accidental, about 500 times (2026-12-11)
 
-`TsIslandTest.theSharpeRatioIsGsQuants`'s first query: seven words over one line,
-`SELECT CLOSE AS c, sharpe_ratio(CLOSE, 3), volatility(CLOSE, w => 3), sharpe_ratio(CLOSE, all), volatility(CLOSE, w => all), sharpe_ratio(CLOSE, w => 4, r => 1), volatility(CLOSE, w => 4, r => 0) FROM PRICES ON DAY BY SYMBOL`.
+`TsIslandTest.theSharpeRatioIsGsQuants`'s first query: seven words over each of two lines (AAA and BBB),
+`SELECT CLOSE AS c, sharpe_ratio(CLOSE, 3) AS s, volatility(CLOSE, w => 3, type => 'simple') AS v, sharpe_ratio(CLOSE, all) AS sa, volatility(CLOSE, w => all, type => 'simple') AS va, sharpe_ratio(CLOSE, w => 4, r => 1) AS sr, volatility(CLOSE, w => 4, type => 'simple', r => 0) AS vr FROM PRICES ON DAY BY SYMBOL`
+(`TsIslandTest.java:1273-1276`).
 It runs over the island's 24 rows (`island_db.py` rebuilds them) and was measured as macd C was.
 
 | | SQL | SELECTs | Snowflake compile | its run | answer |
 |---|---|---|---|---|---|
 | lite at main 5f08619 | 61,838 chars | 95 | **316.2 s** (384.7 s again to run it) | under 1 s | 24 rows, 9 columns |
-| written by hand, lean (`island-sharpe.lean.sql`) | 2,576 chars | 4 | **0.6 s** | 0.5 s | the same, every column within 6e-15 of lite's on Snowflake, 2e-16 on DuckDB |
+| written by hand, lean (`island-sharpe.lean.sql`) | 2,576 chars | 5 | **0.6 s** | 0.5 s | the same, every column within 6e-15 of lite's on Snowflake, 2e-16 on DuckDB |
 
 What is accidental here:
 - **Each word is a pipeline of its own over the same line, the seven joined on the date and symbol.** Each rebuilds the
