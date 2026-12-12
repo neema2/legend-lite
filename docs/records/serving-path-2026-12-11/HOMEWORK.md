@@ -363,3 +363,16 @@ After its cancel the JDK's client asked `/health` on the same connection and was
   3 and 7 proven a second time (over HTTP/2 a cut answer is a reset stream, not a body without its last chunk).
 - Not run: HTTP/2 over TLS (two more jars, `jetty-alpn-server` and `jetty-alpn-java-server`, 15 KB together), a big
   answer's speed under HTTP/2's windows, many streams on one connection against step 2's limit on data routes.
+
+## 13. Step 8a: DuckDB through its C library (2026-12-12)
+
+Step 8a's homework and spike are recorded in their own folder, being longer than a section here:
+`docs/records/serving-path-8a-2026-12-12/RECORD.md`, with its probes, the guards' objections and the 446 test call
+sites sorted. The spike's branch is `claude/serving-8a-duckdb-c-spike` on the fork `rafaelbey/legend-lite`, never
+merged.
+- With a `java.sql` facade over a copy of the warehouse's binding, core's 5,321 tests ran with DuckDB's connector on
+  the C binding: 5,319 pass, and the two that fail are the tests' own JDBC reads. PCT's five DuckDB suites give the
+  same verdicts on both roads.
+- Core gives DuckDB no callback, so `AuthenticatedUser` can stay in the warehouse (section 10's "to confirm in the
+  plan's 8a").
+- Its D16 is PROPOSED GO, on five conditions.
