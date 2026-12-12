@@ -26,6 +26,8 @@ final class ConstantArms {
 
     /** {@code e}, a CASE with an arm a constant condition decides, as the arms left; any other expression as it is. */
     static SqlExpr fold(SqlExpr e) {
+        // (an arm an earlier arm covers wherever its divisor is 0 is never taken: NullGuards.covered)
+        e = NullGuards.covered(e);
         if (!(e instanceof SqlExpr.Case c)) {
             return e;
         }

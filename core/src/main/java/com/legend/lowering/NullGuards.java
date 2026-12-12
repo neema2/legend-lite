@@ -57,7 +57,7 @@ final class NullGuards {
         if (!tests(c.whens().get(0).condition(), nulls, zeros)) {
             return e;
         }
-        SqlExpr value = zeros.isEmpty() ? c.otherwise() : nullIfDivisors(c.otherwise(), zeros);
+        SqlExpr value = zeros.isEmpty() ? c.otherwise() : nullIfDivisors(unguarded(c.otherwise(), zeros), zeros);
         for (SqlExpr g : nulls) {
             if (!SqlExpr.raisesNothing(g) || !strictIn(value, g)) {
                 return e;
@@ -104,6 +104,36 @@ final class NullGuards {
             case SqlExpr.Group g -> zero(g.inner());
             default -> false;
         };
+    }
+
+    /** {@code e} with each division's own zero check left out where its divisor is one of {@code zeros}: the CASE whose
+     *  ELSE {@code e} is answers NULL where that divisor is 0, so the check can never raise there (the review of the
+     *  SQL's guards, 2026-12-12: a Float's and a Decimal's division check their divisor as an Integer's does, and a
+     *  program's {@code if($d == 0, |[], |$a / $d)} keeps its lean {@code a / NULLIF(d, 0)}). */
+    private static SqlExpr unguarded(SqlExpr e, java.util.Map<SqlExpr, SqlExpr> zeros) {
+        return switch (e) {
+            case SqlExpr.Group grp -> new SqlExpr.Group(unguarded(grp.inner(), zeros), grp.type());
+            case SqlExpr.Cast cast -> new SqlExpr.Cast(unguarded(cast.value(), zeros), cast.target(), cast.reason());
+            case SqlExpr.Case c when divisionChecked(c, zeros) ->
+                    unguarded(java.util.Objects.requireNonNull(c.otherwise()), zeros);
+            case SqlExpr.Call call when call.fn() == SqlFn.DIVIDE || STRICT.contains(call.fn()) -> SqlExpr.Call.of(
+                    call.fn(), call.args().stream().map(a -> unguarded(a, zeros)).toArray(SqlExpr[]::new));
+            default -> e;
+        };
+    }
+
+    /** Whether {@code c} is a division's own check, {@code CASE WHEN d = 0 THEN <DIVIDE_BY_ZERO> ELSE ... END}, of a
+     *  divisor among {@code zeros}. */
+    private static boolean divisionChecked(SqlExpr.Case c, java.util.Map<SqlExpr, SqlExpr> zeros) {
+        if (c.whens().size() != 1 || c.otherwise() == null) {
+            return false;
+        }
+        SqlExpr.Case.When w = c.whens().get(0);
+        return w.then() instanceof SqlExpr.Call raise && raise.args().size() == 1
+                && raise.args().get(0) instanceof SqlExpr.RaiseText text
+                && text.kind() == com.legend.sql.RaiseKind.DIVIDE_BY_ZERO
+                && w.condition() instanceof SqlExpr.Call test && EqSame.isEquality(test) && zero(test.args().get(1))
+                && zeros.containsKey(unwrapped(test.args().get(0)));
     }
 
     /** {@code e} with each divisor that is one of {@code zeros}' written {@code NULLIF(d, 0)}, through its strict
@@ -164,20 +194,120 @@ final class NullGuards {
      *  {@code NULLIF(..., 0)}, a literal other than zero, or a {@code GREATEST} of a literal above zero (at least that
      *  literal, or NULL: never zero -- timeseries::bounded's {@code c / max(1.0, abs(c))}). */
     private static boolean safeDivisor(SqlExpr.Call div) {
-        SqlExpr d = div.args().get(1);
-        return d instanceof SqlExpr.Call n && n.fn() == SqlFn.NULLIF && n.args().size() == 2 && zero(n.args().get(1))
+        return nonZero(div.args().get(1));
+    }
+
+    /** Whether {@code d} can never be 0: a {@code NULLIF(..., 0)}, a literal other than zero, or a {@code GREATEST} of
+     *  a literal above zero (a division by it needs no zero check: DecimalKindRules). */
+    static boolean nonZero(SqlExpr d) {
+        return positive(d) || nullWhereZeroCase(unwrapped(d)) || d instanceof SqlExpr.Call n && n.fn() == SqlFn.NULLIF && n.args().size() == 2 && zero(n.args().get(1))
                 || (d instanceof SqlExpr.IntLit || d instanceof SqlExpr.FloatLit || d instanceof SqlExpr.DecimalLit)
                         && !zero(d)
                 || unwrapped(d) instanceof SqlExpr.Call g && g.fn() == SqlFn.GREATEST
                         && g.args().stream().anyMatch(NullGuards::positive);
     }
 
-    /** Whether {@code e} is a literal above zero (through casts and parentheses). */
-    private static boolean positive(SqlExpr e) {
+    /** Whether {@code e} is a NULLIF written as a CASE, never 0: {@code CASE WHEN <x = 0, or x IS NOT NULL AND x = 0>
+     *  THEN NULL ELSE x END} (the #TS translator's divisor, register S151's {@code x / nullif(y, 0)}). */
+    private static boolean nullWhereZeroCase(SqlExpr e) {
+        if (!(e instanceof SqlExpr.Case c) || c.whens().size() != 1 || c.otherwise() == null
+                || !(c.whens().get(0).then() instanceof SqlExpr.NullLit)) {
+            return false;
+        }
+        SqlExpr x = unwrapped(c.otherwise());
+        return zeroTest(c.whens().get(0).condition(), x);
+    }
+
+    /** Whether {@code cond} is TRUE wherever {@code x} is 0: {@code x = 0}, an OR with such a disjunct, or an AND of
+     *  {@code x = 0} with tests of x's presence. */
+    private static boolean zeroTest(SqlExpr cond, SqlExpr x) {
+        return switch (cond) {
+            case SqlExpr.Group g -> zeroTest(g.inner(), x);
+            case SqlExpr.Call call when EqSame.isEquality(call) && call.args().size() == 2 ->
+                    zero(call.args().get(1)) && unwrapped(call.args().get(0)).equals(x)
+                            || zero(call.args().get(0)) && unwrapped(call.args().get(1)).equals(x);
+            case SqlExpr.Call call when call.fn() == SqlFn.OR -> call.args().stream().anyMatch(a -> zeroTest(a, x));
+            case SqlExpr.Call call when call.fn() == SqlFn.AND -> call.args().stream().anyMatch(a -> zeroTest(a, x))
+                    && call.args().stream().allMatch(a -> zeroTest(a, x) || presence(a, x));
+            default -> false;
+        };
+    }
+
+    /** Whether {@code cond} is {@code x IS NOT NULL} or {@code NOT x IS NULL}. */
+    private static boolean presence(SqlExpr cond, SqlExpr x) {
+        return cond instanceof SqlExpr.Call c && c.args().size() == 1
+                && (c.fn() == SqlFn.IS_NOT_NULL && unwrapped(c.args().get(0)).equals(x)
+                        || c.fn() == SqlFn.NOT && c.args().get(0) instanceof SqlExpr.Call isNull
+                                && isNull.fn() == SqlFn.IS_NULL && unwrapped(isNull.args().get(0)).equals(x));
+    }
+
+    /**
+     * {@code e}, a CASE, with each division's zero check left out where an earlier arm of it is taken wherever that
+     * divisor is 0 (an arm whose condition has {@code d = 0} as a disjunct): after that arm, d is not 0. An arm whose
+     * whole condition is such a {@code d = 0} is never taken, and goes; in the arms after, a division's own check of
+     * d goes ({@link #unguarded}). The flattened form of {@code if($s == 0 || ..., |[], |$x / $s)}: {@code CASE WHEN
+     * ... OR s = 0 THEN NULL WHEN s = 0 THEN <raise> ELSE x / s END} (the review of the SQL's guards, 2026-12-12).
+     */
+    static SqlExpr covered(SqlExpr e) {
+        if (!(e instanceof SqlExpr.Case c)) {
+            return e;
+        }
+        java.util.Map<SqlExpr, SqlExpr> zeros = new java.util.LinkedHashMap<>();
+        List<SqlExpr.Case.When> kept = new ArrayList<>(c.whens().size());
+        boolean changed = false;
+        for (SqlExpr.Case.When w : c.whens()) {
+            SqlExpr tested = zeroOnly(w.condition());
+            if (tested != null && zeros.containsKey(tested)) {
+                changed = true;   // never taken: an earlier arm is, wherever tested is 0
+                continue;
+            }
+            SqlExpr then = zeros.isEmpty() ? w.then() : unguarded(w.then(), zeros);
+            changed |= then != w.then();
+            kept.add(then == w.then() ? w : new SqlExpr.Case.When(w.condition(), then));
+            disjunctZeros(w.condition(), zeros);
+        }
+        SqlExpr otherwise = c.otherwise() == null || zeros.isEmpty() ? c.otherwise() : unguarded(c.otherwise(), zeros);
+        changed |= otherwise != c.otherwise();
+        return changed && !kept.isEmpty() ? new SqlExpr.Case(kept, otherwise, c.reason()) : e;
+    }
+
+    /** The d of a condition that is exactly {@code d = 0}, or null. */
+    private static @com.legend.base.Nullable SqlExpr zeroOnly(SqlExpr cond) {
+        SqlExpr bare = cond instanceof SqlExpr.Group g ? g.inner() : cond;
+        if (bare instanceof SqlExpr.Call call && EqSame.isEquality(call) && call.args().size() == 2) {
+            if (zero(call.args().get(1))) {
+                return unwrapped(call.args().get(0));
+            }
+            if (zero(call.args().get(0))) {
+                return unwrapped(call.args().get(1));
+            }
+        }
+        return null;
+    }
+
+    /** Each d of a {@code d = 0} disjunct of {@code cond} (the condition itself, or an OR's argument) into {@code zeros}. */
+    private static void disjunctZeros(SqlExpr cond, java.util.Map<SqlExpr, SqlExpr> zeros) {
+        SqlExpr bare = cond instanceof SqlExpr.Group g ? g.inner() : cond;
+        if (bare instanceof SqlExpr.Call call && call.fn() == SqlFn.OR) {
+            call.args().forEach(a -> disjunctZeros(a, zeros));
+            return;
+        }
+        SqlExpr d = zeroOnly(bare);
+        if (d != null) {
+            zeros.put(d, new SqlExpr.IntLit(0));
+        }
+    }
+
+    /** Whether {@code e} is a literal above zero, or a sum, product or quotient of such (through casts and
+     *  parentheses): a decay factor {@code 13 / 14} whose log a word takes (the review of the SQL's guards, 2026-12-12:
+     *  each literal's sign read, as the folds ruling's amendment of that day allows, nothing computed). */
+    static boolean positive(SqlExpr e) {
         return switch (unwrapped(e)) {
             case SqlExpr.IntLit i -> i.value() > 0;
             case SqlExpr.FloatLit f -> f.value() > 0;
             case SqlExpr.DecimalLit dl -> dl.value().signum() > 0;
+            case SqlExpr.Call c when (c.fn() == SqlFn.PLUS || c.fn() == SqlFn.TIMES || c.fn() == SqlFn.DIVIDE)
+                    && c.args().size() == 2 -> positive(c.args().get(0)) && positive(c.args().get(1));
             default -> false;
         };
     }
