@@ -16,8 +16,8 @@ has about two weeks of its own runs to pin it from.
   three timing rows held in all 32 runs and stay gated: first byte 10 (limit 12), run-ahead 25 (limit 27), concurrent 50
   (limit 57). The pins of the PR's card (allocation per row, per answer byte, the capped heap) are untouched.
 - **On the runner that judges, concurrency is the row nearest its limit** (the independent audit of this change,
-  2026-12-12, should-fix 1; put to the user, as a pin moves up or out only on their word). The card's four runs on this
-  repository's CI since P0 merged, read from each run's artifact `linux-lane-extra-02`:
+  2026-12-12, should-fix 1; put to the user, as a pin moves up or out only on their word). The card's first five runs on
+  this repository's CI since P0 merged, read from each run's artifact `linux-lane-extra-02`:
 
   | Run | Speed (no gate now) | Concurrent (limit 57) | First byte (limit 12) | Run-ahead (limit 27) |
   |---|---|---|---|---|
@@ -25,13 +25,15 @@ has about two weeks of its own runs to pin it from.
   | 48911195194, a PR | 193 | 55 | 7 | 7 |
   | 48913396420, a PR | 167 | 50 | 8 | 7 |
   | 48939972720, the nightly on `main` | 165 | 52 | 8 | 7 |
+  | 48968576106, a PR | 171 | 51 | 9 | 7 |
 
-  With the fork's four runs (191, 169, 189, 172), speed there is 165 to 193 in eight runs, never over 219: the crossings
-  were the 4-core container's. The audit's own runs at this change's commit, in that container, by the cores given to
-  the test: with 4, six runs passed (speed 168 to 183, concurrent 32 to 41, first byte 8 to 9); with 3 (`taskset -c
-  0-2`), three passed (156 to 166, 44 to 46, 8 to 9); with 2, three failed (166 to 170; concurrent 58, 60, 67; first
-  byte 12, 13, 13). So concurrency and first byte follow the machine's cores and speed is the steadiest of the three;
-  why GitHub's runner reads between two and three cores' worth is not known. CI retries a failed test once
+  With the fork's four runs (speed 191, 169, 189, 172; concurrent 48, 50, 44, 50), speed there is 165 to 193 in nine
+  runs, never over 219: the crossings were the 4-core container's. Concurrency is 50 to 56 in this repository's five
+  runs and 44 to 50 in the fork's four. The audit's own runs at this change's commit, in that container, by the cores
+  given to the test: with 4, six runs passed (speed 168 to 183, concurrent 32 to 41, first byte 8 to 9); with 3
+  (`taskset -c 0-2`), three passed (156 to 166, 44 to 46, 8 to 9); with 2, three failed (166 to 170; concurrent 58, 60,
+  67; first byte 12, 13, 13). So concurrency and first byte follow the machine's cores and speed is the steadiest of the
+  three; why GitHub's runner reads between two and three cores' worth is not known. CI retries a failed test once
   (`.bazelrc`, `test:ci --flaky_test_attempts=2`), so one crossing reads as flaky and two as red.
 - **What ran**, in a cloud session, Linux x86_64, 4 cores, on the change's commit:
   `bazel test //core:arrow_scorecard_test //core:arrow_scorecard_heap_test //tools/guards/...`, 15 of 15 passed;
@@ -50,4 +52,7 @@ has about two weeks of its own runs to pin it from.
   and `TOLERANCE_PERCENT` (with `PINS` alone the card fails in `limit`, and only where it gates, the nightly's timing
   card, so no PR's own lanes would show it). The row's reference (the raw JDBC read) and its target are the serving
   path's to revisit when DuckDB is read another way. The concurrency row's margin on GitHub's runner is the user's to
-  rule (above).
+  rule (above). The re-pin also takes two comments in `ArrowScorecardTest`'s `PINS` note that this change's second
+  audit round left for it (a Java comment alone would have needed a third round): the quoted line "report
+  `arrow.speed_x100` without gating ..." is the fix #165's audit record names, which the owner's word there takes as the
+  owner's side's follow-up, not the owner's word itself; and the note's path to this entry is split over two lines.
