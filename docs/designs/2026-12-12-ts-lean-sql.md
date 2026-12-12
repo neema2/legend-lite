@@ -1,6 +1,6 @@
 # Lean SQL for the #TS words: measure what Snowflake pays for, write no SQL that changes nothing (2026-12-12)
 
-**Signed off:** Not yet signed off.
+**Signed off:** the user, 2026-12-12: "Yes sign off the design".
 
 Revised 2026-12-12 after the build (#250): this page now states what #250 does, what the build found, and what is
 left. The first draft's plan is kept where it still holds; each change to it is listed under "Changed from the first
