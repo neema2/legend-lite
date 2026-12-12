@@ -7,8 +7,8 @@ owner 2026-12-09 in the review of the pull request (the plan's section 5 gives e
 decision 2 (the JDK server now, Jetty after spike S4), 4 (a failure after the answer's first bytes cuts it short, no
 terminal chunk), 7 (legend-engine's ARROW_IPC zstd frame states no content size), 8, 9 (accepted "as a stopgap") and 10.
 The scorecard's timing rows moved to the nightly on 2026-12-10, by the same review, and decision 9's 30 s wait was
-dropped the same day, proposed by the contributor and agreed by the owner, as the contributor reports, not yet in the
-pull request's thread (below, "Decision 9 revisited").
+dropped the same day, proposed by the contributor and agreed by the owner on the pull request, 2026-12-11 (comment
+`7631557549`: "Decision 9: the 30-second wait stays dropped"; below, "Decision 9 revisited").
 - **The scorecard, a new lane (`//gates:perf`: `//core:arrow_scorecard_test`, `//core:arrow_scorecard_heap_test`),**
   lite's `query/run` in Arrow over a generated DuckDB relation of 1,000,000 rows (the seam benchmark's five columns),
   measured on macOS arm64, every number below repeated in five to eight runs:
@@ -125,11 +125,14 @@ pull request's thread (below, "Decision 9 revisited").
   stalled client's database about 22 s after it stopped at the default (the proposal: "The 20 s --write-stall cut alone
   frees a stalled client's database"); the wait also refused requests queued behind work that was slow but moving ("a
   legitimately slow query or data load on a held database", the owner's review, 2026-12-07, item 2). What it bounded
-  returns, left to #171: a client that reads slowly holds a kept database for its whole download, the requests queued
-  behind it hold pool threads as long, and once they fill the pool every route waits, `/health` included (the same
-  review, item 1); one connection per read lifts it. `--write-stall` keeps its bound, more than 0 and less than 30: its
-  reason in item 3, the 30 s wait, is gone, and the number stays 30 (the contributor's choice, 2026-12-10, awaiting the
-  owner's ruling).
+  returns, left to #171 then and to the serving path now: a client that reads slowly holds a kept database for its whole
+  download, the requests queued behind it hold pool threads as long, and once they fill the pool every route waits,
+  `/health` included (the same review, item 1); a connection per read does not lift it ("a connection per read for
+  in-memory databases isn't planned for now": the owner on the pull request, 2026-12-11), and the serving path bounds it
+  another way (`docs/designs/2026-12-11-serving-path.md`). `--write-stall` keeps its bound, more than 0 and less than
+  30: its reason in item 3, the 30 s wait, is gone, and the number stays 30 (the contributor's choice, 2026-12-10;
+  merged as built, the owner on the pull request, 2026-12-11: "The four proposals and the `run-heavy` behaviour merge
+  as built").
 - **Rebased onto main 0f0a4a12c9, 2026-12-11, at the contributor's word:** the branch's 23 commits replayed in order on
   main and its six merges of main dropped; the pull request's branch force-pushed, with a lease on bd3b3bbe97. Each
   commit keeps its message, as written then (they say docs/GATES.md for this file, and name the merges), and its author.
