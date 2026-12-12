@@ -101,9 +101,10 @@ no change, so the server's plans are not shown to reach them, and they are left 
   - step 2, on the server only: a connection onto a database opened per request today, kept and reused across requests;
     and exec's liveness check of a kept connection, the driver's `Connection.isValid`, which may send a query of the
     driver's own: not one of the three things the charter's A3 lets exec do beyond a plan's statements ("Nothing else is
-    allowed"), nor among the forms AGENTS.md invariant 3 and `docs/TOTAL_WALL_START_HERE_2026_11_11.md` §5.5 allow ("and
-    no others"), nor G4's "exec runs only the plan's statements". Step 2's PR amends them as a ruling, on the owner's
-    word (item 9); without it, step 2 runs with no check;
+    allowed"), nor among the "exactly three things" of AGENTS.md invariant 3 or the forms
+    `docs/TOTAL_WALL_START_HERE_2026_11_11.md` §5.5 allows ("and no others"), nor G4's "exec runs only the plan's
+    statements". Step 2's PR amends them as a ruling, on the owner's word (item 9); without it, step 2 runs with no
+    check;
   - #171's order: its step 3 (connections per read) follows the pools.
 
 ## The approach (step 1): in-memory databases
@@ -222,18 +223,35 @@ Pool's per-key settings are a pool's, not a key's, and lends slots as step 1 doe
   is closed too.
 - **No setup runs on these connections, and a target that carries one is refused.** A declared setup is a connection's
   test data, and only a `LocalH2` specification declares it (`ConnectionSpecification.testData`,
-  `CsvSeed.declaredSteps`); a query's runtime binds one connection, the planner refusing two ("the runtime binds [...],
-  different connections: a query runs on one session") and databases of two kinds ("runtime ... mixes databases"); so a
-  target whose specification is `StaticDatasource`, `Trino` or `EmbeddedH2` carries no load. Probed on the core's jars
-  built 2026-12-10 (`Compiler`, `PlanMaker`, `LoadPlanner`, `CsvSeed` and `ConnectionSpecification` unchanged since): a
+  `CsvSeed.declaredSteps`); the connections a query's runtime binds are one connection, in type, specification and
+  authentication (`PlanMaker.oneDefinition`), the planner refusing two different ones ("the runtime binds [...],
+  different connections: a query runs on one session") and databases of two kinds (`Compiler.executesOn`: "runtime ...
+  mixes databases"), over every connection the runtime binds; so a target whose specification is `StaticDatasource`,
+  `Trino` or `EmbeddedH2` carries no load. Probed on the core's jars built 2026-12-10
+  (`docs/records/connection-pools-2026-12-11/`, `SetupLoads` and `SetupMixed`; `PlanMaker`, `LoadPlanner`, `CsvSeed` and
+  `ConnectionSpecification` unchanged on `main` since, and `Compiler` changed on 2026-12-11 outside `executesOn`): a
   Postgres `Static` target and an H2 server's carry none, a `LocalH2` target carries its setup, and a runtime binding a
   `Static` connection beside a `LocalH2` one with test data is refused, of one kind or two. Nothing a setup leaves is on
   a kept connection, then, and nothing needs cleaning before it goes back. Exec refuses by name to lend a kept
   connection for a target that carries a load: a change that lets a setup reach these databases fails its request, never
   leaves a setup's tables for the next.
 
-**What a request sees:** the same answers as today, with no connect when a kept connection is lent. The invariant:
-nothing a request leaves on a kept connection is read by a later request; step 2 tests it.
+**What a request sees:** the same answers as today, with no connect when a kept connection is lent, except in two cases,
+for the owner to rule (item 9):
+- **A column whose type changes, on Postgres, under a read in a transaction.** PgJDBC keeps a statement it has run 5
+  times prepared on the server, for its connection (`prepareThreshold`, 5 by default; lite's URL sets none,
+  `PostgresConnector.opening`), and exec prepares every query that binds a parameter (`JdbcStatements`). After another
+  client changes the type of a column such a statement reads, the next run fails inside a transaction ("cached plan must
+  not change result type"); in autocommit the driver prepares it again and answers. Lite reads in a transaction where a
+  read is keyed (a dynamic pivot at REPEATABLE READ, `Postgres.keysSnapshot`, `JdbcStatements.inSnapshot`), so each kept
+  connection that ran it 5 times fails one request, and is closed (above): up to 8 a key in a row, more at once; today
+  each request's new connection answers. Shown by round 7's audit with raw JDBC (PgJDBC 42.7.12, Postgres 17.12); lite's
+  path read, not run.
+- **An H2 server's in-memory database lives on.** One named `mem:` with no `DB_CLOSE_DELAY` lives while a connection
+  holds it: a kept connection keeps it, and what another client wrote in it, between requests, where today it can end
+  with each request's connection (read, not run).
+
+The invariant: nothing a request leaves on a kept connection is read by a later request; step 2 tests it.
 
 ## Later, each on its own page (not signed off with this one)
 
@@ -278,12 +296,13 @@ nothing a request leaves on a kept connection is read by a later request; step 2
   threads and memory once the databases go idle.
 - Step 2, the server's module, on Postgres (`tools/postgres`), MariaDB, MySQL, Trino (`tools/trino`), an H2 server and
   an H2 database the user named: the next request reuses a connection given back; requests at once open as many
-  connections, and none waits; reads of many models, and of many editions of one, on one Postgres keep at most 8 idle
-  connections; a target with other session statements is never lent another's connection; a kept connection the database
-  dropped is replaced when lent and the request answers; a connection whose run failed, or given back in a transaction,
-  is closed; on MariaDB and MySQL, one holding a raise its reset could not clear is closed; a failed open reaches its
-  own request; a connection idle past its time is closed; a target that carries a load is refused by name; the
-  invariant; a file's database still opened per run.
+  connections, and none waits; reads of many models, and of many editions of one, on one database of a Postgres keep at
+  most 8 idle connections; a target with other session statements is never lent another's connection; a kept connection
+  the database dropped is replaced when lent and the request answers; a connection whose run failed, or given back in a
+  transaction, is closed; on MariaDB and MySQL, one holding a raise its reset could not clear is closed; a failed open
+  reaches its own request; a connection idle past its time is closed; a target that carries a load is refused by name;
+  on Postgres, a keyed read on a kept connection after another client changes a column's type, and an H2 server's `mem:`
+  database between requests, each as item 9 rules; the invariant; a file's database still opened per run.
 
 ## Tier and landing
 
@@ -318,6 +337,9 @@ only this page and its records, on the owner's word.
 9. Step 2: a connection onto a database opened per request today, kept and reused across requests on the server (a
    file's database left as today); keyed by what it reaches, never the model; at most 8 kept a key, set against each
    server's connection limit, across its databases; a connection whose run failed, or given back in a transaction or
-   holding a raise, closed; a target that carries a declared setup refused by name, none doing so today; and exec's
-   liveness check, the driver's `Connection.isValid`, as an amendment of the charter's A3, AGENTS.md invariant 3, the
-   total wall's §5.5 and G4, or no check and a failed first request on each kept connection after its database restarts.
+   holding a raise, closed; a target that carries a declared setup refused by name, none doing so today; on Postgres, a
+   keyed read failing once on each kept connection that ran it 5 times after another client changes a column's type (or
+   `prepareThreshold=0` on lite's URL, so the driver prepares nothing on the server, not measured); an H2 server's
+   `mem:` database kept alive between requests; and exec's liveness check, the driver's `Connection.isValid`, as an
+   amendment of the charter's A3, AGENTS.md invariant 3, the total wall's §5.5 and G4, or no check and a failed first
+   request on each kept connection after its database restarts.

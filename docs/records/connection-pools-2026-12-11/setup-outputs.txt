@@ -1,0 +1,26 @@
+# The planner probe (2026-12-12): which targets carry a declared setup's load.
+# Run on the core's jars built 2026-12-10 (bazel-bin/core/lib*.jar), with java <file>.java.
+
+## SetupLoads.java: one connection each
+Postgres Static: "loads":[]
+H2 server (Static): "loads":[]
+H2 LocalH2 with setup: "loads":["load:ae249e187764e51fc03f4a572478c65120b6ebe4b7a0fbb1003a6cae2310329b"]
+Postgres LocalH2 with setup: "loads":["load:e88111ea618f9dab583eb6f669982264582c0b20bd0f574b6dd76e6099f387be"]
+
+## SetupMixed.java: a Postgres Static connection beside an H2 LocalH2 one with test data
+#>{x::DB.T}#->select(~ID)
+  REFUSED: com.legend.error.NotImplementedException: runtime 'x::RT' mixes databases {x::H=H2, x::Pg=Postgres} — one database per query is supported
+#>{x::DB2.U}#->select(~ID)
+  REFUSED: com.legend.error.NotImplementedException: runtime 'x::RT' mixes databases {x::H=H2, x::Pg=Postgres} — one database per query is supported
+
+## SetupMixed.java, the LocalH2 connection typed Postgres (one kind of database)
+#>{x::DB.T}#->select(~ID)
+  REFUSED: com.legend.error.NotImplementedException: the runtime binds [x::H, x::Pg], different connections: a query runs on one session
+#>{x::DB2.U}#->select(~ID)
+  REFUSED: com.legend.error.NotImplementedException: the runtime binds [x::H, x::Pg], different connections: a query runs on one session
+
+## SetupMixed.java, both typed H2 (an H2 server beside LocalH2)
+#>{x::DB.T}#->select(~ID)
+  REFUSED: com.legend.error.NotImplementedException: the runtime binds [x::H, x::Pg], different connections: a query runs on one session
+#>{x::DB2.U}#->select(~ID)
+  REFUSED: com.legend.error.NotImplementedException: the runtime binds [x::H, x::Pg], different connections: a query runs on one session
