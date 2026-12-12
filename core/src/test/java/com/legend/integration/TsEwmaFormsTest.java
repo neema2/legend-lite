@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * THE EXPONENTIAL AVERAGE'S TWO FORMS HELD TO EACH OTHER (docs/designs/2026-12-11-ts-exponential-averages-recursive.md,
  * signed off by the user 2026-12-11): {@code timeseries::ewmaClosed}, the closed form every word reads, and
  * {@code timeseries::ewmaRecursive}, the same average as a recursion, answer alike on every row -- within 1e-12 of the
- * line's scale, the closed form dropping under 2^-60 of a block's weight -- over two lines longer than a block, a value
+ * case's largest value, the closed form dropping under 2^-60 of a block's weight -- over two lines longer than a block, a value
  * missing in each, and a line shorter than a start; a Float, an Integer and a Decimal value; a start past the first
  * value ({@code at} past 0), seeded by the value and by a column of its own. On DuckDB in
  * process, or the database the lane names ({@code -Dts.backend}: Postgres, ClickHouse and Snowflake,
@@ -57,9 +57,9 @@ class TsEwmaFormsTest {
     private static final LocalDate FIRST = LocalDate.of(2020, 1, 1);
 
     private static List<TestBackend> backends() {
-        String named = System.getProperty("ts.backend");
-        // DuckDB in process (the platform's); the lanes name Postgres and ClickHouse. H2 writes no column list on a
-        // recursive WITH, which it requires: not a #TS database (the design names DuckDB, Postgres, ClickHouse)
+        String named = TsAnswers.lane();
+        // DuckDB in process (the platform's); the lanes name Postgres, ClickHouse and Snowflake. H2 writes no column
+        // list on a recursive WITH, which it requires: not a #TS database (the design names the other four)
         return List.of(named == null ? TestBackends.platform() : TestBackends.named(named));
     }
 
@@ -138,9 +138,9 @@ class TsEwmaFormsTest {
     @Test
     void theRecursionAnswersAsTheClosedFormOnEveryRow() throws Exception {
         // value, decay, at, seed: a Float, an Integer and a Decimal value; a start past the first value, seeded by
-        // the value and by a column of its own
+        // the value and by a column of its own whose values differ (xi, x rounded)
         String[][] cases = {{"x", "0.8", "0", "x"}, {"x", "0.9", "0", "x"}, {"xi", "0.9", "0", "xi"},
-            {"xd", "0.9", "0", "xd"}, {"x", "0.8", "5", "x"}, {"x", "0.9", "5", "xd"}};
+            {"xd", "0.9", "0", "xd"}, {"x", "0.8", "5", "x"}, {"x", "0.9", "5", "xi"}};
         for (TestBackend backend : backends()) {
             com.legend.compiler.element.ModelContext model = Compiler.compileModel(model(backend.connectionBody()));
             try (Connection c = backend.inProcess() ? backend.open() : backend.openWorkspace()) {
@@ -205,7 +205,8 @@ class TsEwmaFormsTest {
                 + " port: 8123; };\n  auth: Test;", "|#>{e::DB.p}#->timeseries::ewmaClosed(~sym, ~d, ~x, 0.8, 0, ~x,"
                 + " ~c)");
         assertTrue(!closed.contains("max_recursive_cte_evaluation_depth"), closed);
-        // Snowflake refuses a recursive CTE whose quoted name has a lower-case letter (measured 2026-12-11)
+        // the recursion's name upper case on every dialect (Lowerer.recurse): Snowflake refuses a recursive CTE whose
+        // quoted name has a lower-case letter (measured 2026-12-11)
         String upper = sql("type: Snowflake;\n  specification: Snowflake { name: 'D'; account: 'a'; warehouse: 'w';"
                 + " region: 'r'; };\n  auth: SnowflakePublic { publicUserName: 'u'; privateKeyVaultReference: 'k';"
                 + " passPhraseVaultReference: 'p'; };", RECURSIVE);

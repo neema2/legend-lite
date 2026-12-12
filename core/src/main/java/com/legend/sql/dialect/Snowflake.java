@@ -370,43 +370,8 @@ public class Snowflake extends AnsiSqlRenderer {
     @Override
     protected String cteName(String name) {
         // a CTE's name keeps the case it is written in (the user's ruling 3, D8's exact shape): a table read that names
-        // a CTE of its own statement is read as that CTE (CteReadsAsCtes), never folded as a store's name. A CTE that
-        // reads itself (a recursion: Lowerer.recurse's __walk<n>) is written upper case: Snowflake refuses a recursive
-        // CTE whose quoted name has a lower-case letter ("'__walk0' is an invalid Recursive CTE"; "w" and "walk" too,
-        // "W", "WALK", "__WALK0" and a bare __walk0 taken: measured on the account, 2026-12-11)
-        return ident(recursions.contains(name) ? name.toUpperCase(java.util.Locale.ROOT) : name);
-    }
-
-    /** The names of the CTEs that read themselves the writer is inside ({@link #cteName}). */
-    private final java.util.Set<String> recursions = new java.util.HashSet<>();
-
-    /** Whether {@code q} reads the CTE {@code name}: a recursion's own reads of itself. */
-    private static boolean reads(com.legend.sql.SqlQuery q, String name) {
-        boolean[] found = {false};
-        new com.legend.sql.SqlRewriter() {
-            @Override
-            protected SqlSource source(SqlSource s) {
-                if (s instanceof SqlSource.Cte c && c.name().equals(name)) {
-                    found[0] = true;
-                }
-                return s;
-            }
-        }.rewrite(q);
-        return found[0];
-    }
-
-    @Override
-    protected SqlWriter query(SqlWriter writer, com.legend.sql.SqlQuery q, int depth) {
-        if (!(q instanceof com.legend.sql.SqlWith w && w.recursive())) {
-            return super.query(writer, q, depth);
-        }
-        List<String> mine = w.ctes().stream().filter(c -> reads(c.query(), c.name())).map(com.legend.sql.SqlWith.Cte::name)
-                .filter(recursions::add).toList();
-        try {
-            return super.query(writer, q, depth);
-        } finally {
-            mine.forEach(recursions::remove);
-        }
+        // a CTE of its own statement is read as that CTE (CteReadsAsCtes), never folded as a store's name
+        return ident(name);
     }
 
     /** Alias-less projections label EXPLICITLY from the declared output: Snowflake labels an expression by its

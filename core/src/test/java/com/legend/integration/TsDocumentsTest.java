@@ -382,7 +382,7 @@ class TsDocumentsTest {
      */
     @Test
     void everyExampleAnswersAsOnThePlatform() throws Exception {
-        String named = System.getProperty("ts.backend");
+        String named = TsAnswers.lane();
         if (named == null) {
             throw new IllegalStateException("the documents' lane names its database (-Dts.backend): its targets select"
                     + " this method alone");

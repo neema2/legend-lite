@@ -1418,7 +1418,10 @@ public final class Lowerer {
      *  round yields none. The expression's columns are the base's. */
     private SqlSelect recurse(com.legend.compiler.spec.typed.TypedRecurse r) {
         SqlSelect base = relation(r.source());
-        String name = "__walk" + recursions.size();
+        // upper case: Snowflake refuses a recursive CTE whose quoted name has a lower-case letter ("'__walk0' is an
+        // invalid Recursive CTE", measured on the account 2026-12-11), and a name kept as written (the user's ruling 3)
+        // is then one every dialect takes
+        String name = "__WALK" + recursions.size();
         List<OutputCol> outputs = base.outputs().stream().map(o -> new OutputCol(o.name(), o.type(), o.nullable(),
                 OutputCol.Origin.DERIVED)).toList();
         String param = r.step().parameters().get(0);

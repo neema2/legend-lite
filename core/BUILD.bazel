@@ -2143,10 +2143,13 @@ junit_test(
 )
 
 # THE EXPONENTIAL AVERAGE'S TWO FORMS (docs/designs/2026-12-11-ts-exponential-averages-recursive.md, signed off by the
-# user 2026-12-11): timeseries::ewmaClosed and ewmaRecursive answer alike on every row, on every in-process database,
-# the embedded Postgres 16 (as root, through tools/postgres/as_unprivileged.sh) and the embedded ClickHouse; and the
-# recursion's SQL as each dialect plans it.
-_TS_EWMA_FORMS_SRCS = ["src/test/java/com/legend/integration/TsEwmaFormsTest.java"]
+# user 2026-12-11): timeseries::ewmaClosed and ewmaRecursive answer alike on every row, on DuckDB in process, the
+# embedded Postgres 16 (as root, through tools/postgres/as_unprivileged.sh), the embedded ClickHouse and Snowflake (manual,
+# on the cloud #TS job); and the recursion's SQL as each dialect plans it.
+_TS_EWMA_FORMS_SRCS = [
+    "src/test/java/com/legend/integration/TsAnswers.java",
+    "src/test/java/com/legend/integration/TsEwmaFormsTest.java",
+]
 
 _TS_EWMA_FORMS_DATA = ["//projects:timeseries/model.pure"]
 
