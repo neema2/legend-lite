@@ -277,6 +277,22 @@ class ScaleCostsDuckDbTest {
         assertEquals(1, count(renderQuery(rows + "->extend(~h: r|$r.age->toOne() / $r.ID)"), "LG#"));
     }
 
+    @Test
+    @DisplayName("a shared relation's column nobody reads is not written, through a filter's star")
+    void aSharedRelationsUnreadColumnIsNotWritten() throws SQLException {
+        // t is read twice, so it is written once, a common table expression; its y is read by neither read, through
+        // the filter's SELECT * (SubselectPrune, the lean SQL, 2026-12-12: a CTE kept every column it wrote)
+        String query = "|let t = #>{store::HR.EMP}#->filter(r|$r.age->isNotEmpty())"
+                + "->extend(~[x: r|$r.age->toOne() * 2, y: r|$r.age->toOne() * 7]);"
+                + " let u = $t->filter(r|$r.x > 55);"
+                + " $u->select(~[ID, x])->concatenate($u->select(~[ID, x]))->sort(~ID->ascending());";
+        String rendered = renderQuery(query);
+        assertEquals(0, count(rendered, "* 7"), rendered);
+        // x is twice the age, 30, 40, 25, 35 and 30: above 55 for the IDs 1, 2, 5 and 6, each read twice
+        assertEquals(List.of(List.of(1.0, 60.0), List.of(1.0, 60.0), List.of(2.0, 80.0), List.of(2.0, 80.0),
+                List.of(5.0, 70.0), List.of(5.0, 70.0), List.of(6.0, 60.0), List.of(6.0, 60.0)), doubles(query, 0, 1));
+    }
+
     private static SqlSource.Table table(String alias, OutputCol column) {
         return new SqlSource.Table("EMP", alias, List.of(column), false, java.util.Map.of(),
                 com.legend.sql.NameQuoting.BARE);

@@ -28,17 +28,21 @@ import java.util.Set;
  * ({@code personExtensionTable.NUMBER}, advancedRelationalSetUp.pure:19).
  *
  * <p>CONSERVATIVE by construction: only plain-column projections of a
- * {@link SqlSource.Subselect}'s inner select are dropped (and, off the
- * engine-text printer, a computed one whose value raises nothing:
- * {@link #prune(SqlQuery, boolean)}), only when the
+ * {@link SqlSource.Subselect}'s inner select, or of a common table
+ * expression's (by the reads of every alias that reads it, 2026-12-12),
+ * are dropped (and, off the engine-text printer, a computed one whose
+ * value raises nothing: {@link #prune(SqlQuery, boolean)}), only when the
  * output name is unreferenced under the subselect's alias anywhere in the
  * tree (aliases are globally unique — t0..tN, one counter), and never when
  * the inner select is {@code distinct} / grouped / having / qualified
  * (column sets are semantics there), never when a star reads the alias,
- * never in set-operation branches (positional columns), and never the
- * ROOT query (executors read root columns by index). Star projections
- * inside a select always survive. At least one projection is kept —
- * an empty SELECT list is not SQL.
+ * never in set-operation branches (positional columns), never a CTE an
+ * expression's subquery reads or two WITHs name, and never the ROOT query
+ * (executors read root columns by index). A star inside a select survives
+ * but where it narrows to the columns read: a qualified star, and (where
+ * that drops a column computed below it) a star frame or an unqualified
+ * star over one source. At least one projection is kept — an empty
+ * SELECT list is not SQL.
  */
 public final class SubselectPrune {
 
@@ -51,9 +55,24 @@ public final class SubselectPrune {
     private record Refs(Map<String, Set<String>> cols, Set<String> starred,
                         Set<String> unqualified, boolean computed,
                         @com.legend.base.Nullable String keptUnionFrame,
-                        Map<String, Map<String, OutputCol>> relabeled) {
+                        Map<String, Map<String, OutputCol>> relabeled,
+                        Map<String, String> cteOf, Map<String, List<OutputCol>> cteKept,
+                        Map<String, Integer> cteDefs, Map<String, SqlQuery> cteBody,
+                        Set<String> cteInSubquery, int[] subqueryDepth) {
         Refs(boolean computed, @com.legend.base.Nullable String keptUnionFrame) {
-            this(new HashMap<>(), new HashSet<>(), new HashSet<>(), computed, keptUnionFrame, new HashMap<>());
+            this(new HashMap<>(), new HashSet<>(), new HashSet<>(), computed, keptUnionFrame, new HashMap<>(),
+                    new HashMap<>(), new HashMap<>(), new HashMap<>(), new HashMap<>(), new HashSet<>(), new int[1]);
+        }
+
+        /** {@code q}'s references collected as an expression's subquery's (EXISTS, IN, a scalar one, a quantified
+         *  one): the rewrite does not reach into it, so a CTE it reads keeps every column. */
+        void subquery(SqlQuery q) {
+            subqueryDepth[0]++;
+            try {
+                collectQuery(q, this);
+            } finally {
+                subqueryDepth[0]--;
+            }
         }
 
         void col(@com.legend.base.Nullable String table, String name) {
@@ -94,6 +113,7 @@ public final class SubselectPrune {
         for (int round = 0; round < 16; round++) {
             Refs refs = new Refs(computed, keptUnionFrame);
             collectQuery(q, refs);
+            mergeCteReads(refs);
             SqlQuery next = relabeledReads(rewriteQuery(q, refs), refs.relabeled());
             if (next.equals(q)) {
                 return q;
@@ -111,14 +131,29 @@ public final class SubselectPrune {
             case SqlSelect s -> collectSelect(s, r);
             case SqlUnion u -> u.branches().forEach(b -> collectQuery(b, r));
             case com.legend.sql.SqlWith w -> {
-                w.ctes().forEach(c -> collectQuery(c.query(), r));
+                w.ctes().forEach(c -> {
+                    r.cteDefs().merge(c.name(), 1, Integer::sum);
+                    r.cteBody().put(c.name(), c.query());
+                    collectQuery(c.query(), r);
+                });
                 collectQuery(w.body(), r);
             }
         }
     }
 
     private static void collectSelect(SqlSelect s, Refs r) {
-        s.projections().forEach(p -> collectExpr(p.expr(), r));
+        for (SqlSelect.Projection p : s.projections()) {
+            // a projection that IS an unqualified star expands its own select's FROM, and only it (2026-12-12, the
+            // lean SQL work: counted as a star of every alias in the statement, one `SELECT *` -- a shared
+            // relation's filter, a let's frame -- kept every column of every subselect and CTE in it); a star
+            // deeper in an expression still stars them all
+            if ((p.expr() instanceof SqlExpr.Star st && st.table() == null)
+                    || (p.expr() instanceof SqlExpr.StarExcept se && se.table() == null)) {
+                starFromAliases(s.from(), r);
+            } else {
+                collectExpr(p.expr(), r);
+            }
+        }
         if (s.where() != null) {
             collectExpr(s.where(), r);
         }
@@ -170,6 +205,10 @@ public final class SubselectPrune {
             case SqlSource.Table t -> {
             }
             case SqlSource.Cte c -> {
+                r.cteOf().put(c.alias(), c.name());
+                if (r.subqueryDepth()[0] > 0) {
+                    r.cteInSubquery().add(c.name());
+                }
             }
             case SqlSource.SourceUrl u -> {
             }
@@ -285,15 +324,15 @@ public final class SubselectPrune {
                     collectExpr(cs.otherwise(), r);
                 }
             }
-            case SqlExpr.Exists ex -> collectQuery(ex.subquery(), r);
-            case SqlExpr.ScalarSubquery sq -> collectQuery(sq.subquery(), r);
+            case SqlExpr.Exists ex -> r.subquery(ex.subquery());
+            case SqlExpr.ScalarSubquery sq -> r.subquery(sq.subquery());
             case SqlExpr.InSubquery i -> {
                 collectExpr(i.value(), r);
-                collectQuery(i.subquery(), r);
+                r.subquery(i.subquery());
             }
             case SqlExpr.Quantified q -> {
                 collectExpr(q.value(), r);
-                collectQuery(q.subquery(), r);
+                r.subquery(q.subquery());
             }
             case SqlExpr.CheckedDefects cd -> cd.children().forEach(c -> collectExpr(c, r));
             case SqlExpr.CheckedChildValue cv -> collectExpr(cv.envelope(), r);
@@ -340,10 +379,166 @@ public final class SubselectPrune {
             case SqlUnion u -> new SqlUnion(
                     u.branches().stream().map(b -> rewriteQuery(b, r)).toList(),
                     u.all(), u.outputs());
-            case com.legend.sql.SqlWith w -> w.with(
-                    w.ctes().stream().map(c -> new com.legend.sql.SqlWith.Cte(
-                            c.name(), rewriteQuery(c.query(), r), c.materialized())).toList(),
-                    rewriteQuery(w.body(), r));
+            case com.legend.sql.SqlWith w -> {
+                // each CTE in its order (one reads only those before it, except in a recursive WITH), its unread
+                // projections dropped as a subselect's are, then the WITH's body over the CTEs as kept
+                List<com.legend.sql.SqlWith.Cte> ctes = new ArrayList<>(w.ctes().size());
+                for (com.legend.sql.SqlWith.Cte c : w.ctes()) {
+                    SqlQuery inner = rewriteQuery(c.query(), r);
+                    // (a name two WITHs define is not pruned: its readers are told apart by scope, which the census
+                    // does not track; nor one an expression's subquery reads, which the rewrite does not reach: the
+                    // corpus's testExistsAsNullWithSubType, an EXISTS over a CTE, read a column the CTE relabeled)
+                    if (!w.recursive() && inner instanceof SqlSelect sel
+                            && r.cteDefs().getOrDefault(c.name(), 0) == 1 && !r.cteInSubquery().contains(c.name())) {
+                        SqlSelect pruned = pruneProjections(sel, cteKey(c.name()), r);
+                        if (pruned != sel) {
+                            r.cteKept().put(c.name(), pruned.outputs());
+                            // a column a star narrowing relabeled is read under each reader's alias
+                            Map<String, OutputCol> labels = r.relabeled().remove(cteKey(c.name()));
+                            if (labels != null) {
+                                r.cteOf().forEach((alias, name) -> {
+                                    if (name.equals(c.name())) {
+                                        r.relabeled().computeIfAbsent(alias, k -> new HashMap<>()).putAll(labels);
+                                    }
+                                });
+                            }
+                        }
+                        inner = pruned;
+                    }
+                    ctes.add(inner == c.query() ? c : new com.legend.sql.SqlWith.Cte(c.name(), inner, c.materialized()));
+                }
+                yield w.with(ctes, rewriteQuery(w.body(), r));
+            }
+        };
+    }
+
+    /**
+     * A COMMON TABLE EXPRESSION'S UNREAD COLUMNS (2026-12-12, the lean SQL work): a CTE -- a relation the lowering
+     * writes once for its several reads (SharedRelations) -- prunes as a subselect does, by the reads of every alias
+     * that reads it, merged under its own key ({@link #cteKey}); a star over any of them keeps it whole. A working
+     * column a library function computes beside the one its caller reads, never read again, is still compiled by
+     * Snowflake, as every column is: the documents' pairs trade kept two such columns in one CTE, and compiled in 25 s
+     * with them, 6 s without (measured 2026-12-12).
+     */
+    private static void mergeCteReads(Refs r) {
+        r.cteOf().forEach((alias, name) -> {
+            String key = cteKey(name);
+            r.cols().computeIfAbsent(key, k -> new HashSet<>()).addAll(r.cols().getOrDefault(alias, Set.of()));
+            if (r.starred().contains(alias)) {
+                r.starred().add(key);
+            }
+        });
+    }
+
+    /** A CTE's key in the census: no alias's spelling (aliases are t0..tN). */
+    private static String cteKey(String name) {
+        return "cte " + name;
+    }
+
+    /**
+     * A STAR FRAME NARROWED (2026-12-12, the lean SQL work): {@code SELECT * FROM src WHERE ...} -- a select with no
+     * projections, over one aliased source whose every column it passes on under the column's own name -- read under
+     * {@code alias} for some of those columns only, becomes {@code SELECT src.c AS c ...} of the columns read, as a
+     * qualified star narrows ({@link #pruneProjections}); the next round prunes {@code src} to them. A let's filter
+     * ({@code SELECT * FROM __let3 WHERE z IS NOT NULL}) otherwise keeps every working column of the let below it.
+     * Every column read, the star stays.
+     */
+    private static SqlSelect narrowedStarFrame(SqlSelect sel, String alias, Refs r) {
+        String tbl = soleAlias(sel.from());
+        SqlSource src = sel.from();
+        if (tbl == null || src instanceof SqlSource.Pivot || src.outputs().isEmpty()
+                || src.outputs().size() != sel.outputs().size()
+                || sel.distinct() || !sel.groupBy().isEmpty() || sel.having() != null || sel.qualify() != null
+                || r.starred().contains("*") || r.starred().contains(alias)) {
+            return sel;
+        }
+        Set<String> used = r.cols().getOrDefault(alias, Set.of());
+        List<SqlSelect.Projection> kept = new ArrayList<>();
+        Map<String, OutputCol> labels = new HashMap<>();
+        for (int i = 0; i < src.outputs().size(); i++) {
+            OutputCol oc = src.outputs().get(i);
+            OutputCol slot = sel.outputs().get(i);
+            if (!slot.name().equals(oc.name())) {
+                return sel;   // not a passthrough: its columns are named otherwise than its source's
+            }
+            if (used.contains(oc.name()) || r.unqualified().contains(oc.name())) {
+                SqlSelect.Projection label = new SqlSelect.Projection(SqlExpr.Column.of(tbl, oc), oc.name(), slot);
+                kept.add(label);
+                OutputCol labelled = java.util.Objects.requireNonNull(label.out(),
+                        "a narrowed column's projection carries its slot");
+                if (labelled.origin() != slot.origin()) {
+                    labels.put(oc.name(), labelled);
+                }
+            }
+        }
+        if (kept.size() == src.outputs().size() || !dropsComputed(src, used, r)) {
+            return sel;
+        }
+        if (kept.isEmpty()) {
+            // an empty SELECT list is not SQL -- keep the first column
+            OutputCol first = src.outputs().get(0);
+            kept.add(new SqlSelect.Projection(SqlExpr.Column.of(tbl, first), first.name(), sel.outputs().get(0)));
+        }
+        if (!labels.isEmpty()) {
+            r.relabeled().computeIfAbsent(alias, k -> new HashMap<>()).putAll(labels);
+        }
+        return sel.withProjections(kept);
+    }
+
+    /** Whether a column of {@code src} that is not read ({@code used}, nor unqualified) is computed in it or below it:
+     *  narrowing a star over {@code src} lets the next round drop that computation. */
+    private static boolean dropsComputed(SqlSource src, Set<String> used, Refs r) {
+        for (OutputCol oc : src.outputs()) {
+            if (!used.contains(oc.name()) && !r.unqualified().contains(oc.name()) && computedBelow(src, oc.name(), r, 0)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Whether the column {@code name} of {@code src} is computed -- a projection that is no column read -- in the
+     *  subselect or CTE {@code src} is, or below it through its stars and column reads. */
+    private static boolean computedBelow(SqlSource src, String name, Refs r, int depth) {
+        SqlQuery q = switch (src) {
+            case SqlSource.Subselect s -> s.inner();
+            case SqlSource.Cte c -> r.cteBody().get(c.name());
+            default -> null;
+        };
+        if (depth > 64 || !(q instanceof SqlSelect s)) {
+            return false;
+        }
+        if (s.projections().isEmpty()) {
+            return soleAlias(s.from()) != null && computedBelow(s.from(), name, r, depth + 1);
+        }
+        for (SqlSelect.Projection p : s.projections()) {
+            if (p.expr() instanceof SqlExpr.Star st) {
+                SqlSource from = st.table() != null ? findSource(s.from(), st.table())
+                        : soleAlias(s.from()) != null ? s.from() : null;
+                if (from != null && from.outputs().stream().anyMatch(o -> o.name().equals(name))
+                        && computedBelow(from, name, r, depth + 1)) {
+                    return true;
+                }
+                continue;
+            }
+            String out = p.alias() != null ? p.alias() : p.expr() instanceof SqlExpr.Column c ? c.name() : null;
+            if (name.equals(out)) {
+                if (p.expr() instanceof SqlExpr.Column c) {
+                    SqlSource from = c.table() != null ? findSource(s.from(), c.table()) : null;
+                    return from != null && computedBelow(from, c.name(), r, depth + 1);
+                }
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** The alias of a FROM that is one aliased source (an unqualified star over it is that source's star), or null for
+     *  a join (whose star is several sources') and a source with no alias of its own. */
+    private static @com.legend.base.Nullable String soleAlias(SqlSource from) {
+        return switch (from) {
+            case SqlSource.Join j -> null;
+            case SqlSource.Dual d -> null;
+            default -> from.alias();
         };
     }
 
@@ -359,7 +554,13 @@ public final class SubselectPrune {
         return switch (src) {
             case SqlSource.Dual d -> d;
             case SqlSource.Table t -> t;
-            case SqlSource.Cte c -> c;
+            case SqlSource.Cte c -> {
+                // a reader of a pruned CTE delivers the CTE's columns as kept: a column a star narrowing relabeled is
+                // the CTE's own label now, spelled as the label is (a reader's own list kept the stored spelling, which
+                // a database that folds a bare name refused: the corpus's testExistsAsNullWithSubType on H2)
+                List<OutputCol> kept = r.cteKept().get(c.name());
+                yield kept == null ? c : new SqlSource.Cte(c.name(), c.alias(), kept);
+            }
             case SqlSource.SourceUrl u -> u;
             case SqlSource.RawSql raw -> raw;   // carried text: a leaf
             case SqlSource.GridReport g -> g;   // a leaf
@@ -494,7 +695,10 @@ public final class SubselectPrune {
      * unreferenced under the alias dropped. */
     private static SqlSelect pruneProjections(SqlSelect sel, String alias,
             Refs r) {
-        if (sel.projections().isEmpty() || sel.distinct()
+        if (sel.projections().isEmpty()) {
+            return narrowedStarFrame(sel, alias, r);
+        }
+        if (sel.distinct()
                 || !sel.groupBy().isEmpty() || sel.having() != null
                 || sel.qualify() != null
                 || r.starred().contains("*") || r.starred().contains(alias)) {
@@ -523,8 +727,15 @@ public final class SubselectPrune {
             // projection's (DERIVED: SqlSelect.Projection), so each read of it
             // under this subselect's alias is stamped as the label is
             // (relabeledReads).
-            if (p.expr() instanceof SqlExpr.Star st && st.table() != null) {
-                String tbl = st.table();
+            // (an unqualified star over one source narrows as its qualified star does, where that drops a column
+            // computed below it: a list of the columns kept is longer text than the star, and pays only so)
+            String starOf = p.expr() instanceof SqlExpr.Star st
+                    ? (st.table() != null ? st.table()
+                            : soleAlias(sel.from()) != null && dropsComputed(sel.from(), used, r) ? soleAlias(sel.from())
+                            : null)
+                    : null;
+            if (starOf != null) {
+                String tbl = starOf;
                 SqlSource src = findSource(sel.from(), tbl);
                 if (src != null && !(src instanceof SqlSource.Pivot)
                         && !src.outputs().isEmpty()) {

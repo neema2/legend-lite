@@ -79,8 +79,10 @@ class ParkedWorkLedgerTest {
             // grouped select is NOT the cause (the engine projects those
             // columns too — lifting it LOST a row); the wrapper needs a
             // select-merge pass. The refusal is the anchor.
+            // (Re-pointed 2026-12-12, PR #260, the lean SQL: a select with no projections, a star frame, now narrows
+            // before the refusal, so the refusal's line starts at the distinct test; the refusal itself is unchanged)
             Map.entry("PARK-4 the ~groupBy wrapper projects unread columns",
-                    new Anchor("projections\\(\\)\\.isEmpty\\(\\) \\|\\| sel\\.distinct\\(\\)\\s*\\n\\s*\\|\\| !sel\\.groupBy\\(\\)",
+                    new Anchor("if \\(sel\\.distinct\\(\\)\\s*\\n\\s*\\|\\| !sel\\.groupBy\\(\\)",
                             List.of("SubselectPrune.java"))),
             // PARK-5 to PARK-14: the build rebuild's debts (2026-10-07, the user: fixed correctly after the program
             // lands, never worked around meanwhile). PARK-5: a platform call's names are worked out again at every
