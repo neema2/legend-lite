@@ -63,8 +63,9 @@ public sealed interface SqlExpr
     /**
      * Whether a pass may drop {@code e} where nothing reads it: {@link #raisesNothing}, but a function that raises only
      * where the database cannot hold the value Pure computes ({@link SqlFn#BEYOND_CAPACITY}: a date past its years) is
-     * quiet here -- no answer shows a value nobody reads, and Pure, whose date has no such bound, computes it without a
-     * raise (the user, 2026-12-12, on the review of the SQL's guards: "yes to D"). Never a licence to move {@code e}
+     * quiet here -- no answer shows a value nobody reads (Pure answers such a date up to java.time's 999,999,999 years
+     * and raises past them; the databases' bounds are {@link SqlFn#BEYOND_CAPACITY}'s) (the user, 2026-12-12, on the
+     * review of the SQL's guards: "yes to D"). Never a licence to move {@code e}
      * out of a branch: there the refusal would reach rows the branch never takes.
      */
     static boolean droppableUnread(SqlExpr e) {

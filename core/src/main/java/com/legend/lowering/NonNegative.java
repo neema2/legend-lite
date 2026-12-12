@@ -50,7 +50,7 @@ final class NonNegative {
      * a CASE of positive literals one level down, read by name (the review of the SQL's guards, 2026-12-12, the user's
      * "do B and C": 20 of the gallery's 26 root checks read such a column). The check is the lowering's own
      * ({@code Scalars}: {@code CASE WHEN CAST(x AS DOUBLE) < 0 THEN <SQRT_OF_NEGATIVE> ELSE sqrt(x) END}); its ELSE is
-     * kept. Aliases are unique in a lowered statement; a name read under two sources is left alone.
+     * kept. A name that two sources (or two common table expressions) share is left alone.
      */
     static com.legend.sql.SqlQuery uncheckedRoots(com.legend.sql.SqlQuery q) {
         java.util.Map<String, com.legend.sql.SqlSource> sources = new java.util.HashMap<>();

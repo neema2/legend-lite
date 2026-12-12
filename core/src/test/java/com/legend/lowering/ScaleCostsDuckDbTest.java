@@ -204,8 +204,8 @@ class ScaleCostsDuckDbTest {
     @DisplayName("an unread column that moves a date is dropped")
     void anUnreadColumnThatMovesADateIsDropped() throws SQLException {
         // a date moved by a period raises only where the database cannot hold the answer (SQLite and MariaDB past
-        // 9999), a value Pure computes without a raise: a column nobody reads is dropped (SqlExpr.droppableUnread,
-        // the review of the SQL's guards, the user's "yes to D", 2026-12-12)
+        // 9999; Pure answers it up to java.time's 999,999,999 years): a column nobody reads is dropped, since it shows
+        // in no answer (SqlExpr.droppableUnread, the review of the SQL's guards, the user's "yes to D", 2026-12-12)
         // (t is read twice, so it is written once, a common table expression, which keeps what it wrote until pruned)
         String query = "|let t = #>{store::HR.EMP}#->filter(r|$r.hired->isNotEmpty())"
                 + "->extend(~[later: r|$r.hired->toOne()->adjust(3, meta::pure::functions::date::DurationUnit.MONTHS),"
