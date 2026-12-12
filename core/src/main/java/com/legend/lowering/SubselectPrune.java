@@ -53,10 +53,22 @@ public final class SubselectPrune {
                         @com.legend.base.Nullable String keptUnionFrame,
                         Map<String, Map<String, OutputCol>> relabeled,
                         Map<String, String> cteOf, Map<String, List<OutputCol>> cteKept,
-                        Map<String, Integer> cteDefs, Map<String, SqlQuery> cteBody) {
+                        Map<String, Integer> cteDefs, Map<String, SqlQuery> cteBody,
+                        Set<String> cteInSubquery, int[] subqueryDepth) {
         Refs(boolean computed, @com.legend.base.Nullable String keptUnionFrame) {
             this(new HashMap<>(), new HashSet<>(), new HashSet<>(), computed, keptUnionFrame, new HashMap<>(),
-                    new HashMap<>(), new HashMap<>(), new HashMap<>(), new HashMap<>());
+                    new HashMap<>(), new HashMap<>(), new HashMap<>(), new HashMap<>(), new HashSet<>(), new int[1]);
+        }
+
+        /** {@code q}'s references collected as an expression's subquery's (EXISTS, IN, a scalar one, a quantified
+         *  one): the rewrite does not reach into it, so a CTE it reads keeps every column. */
+        void subquery(SqlQuery q) {
+            subqueryDepth[0]++;
+            try {
+                collectQuery(q, this);
+            } finally {
+                subqueryDepth[0]--;
+            }
         }
 
         void col(@com.legend.base.Nullable String table, String name) {
@@ -188,7 +200,12 @@ public final class SubselectPrune {
             }
             case SqlSource.Table t -> {
             }
-            case SqlSource.Cte c -> r.cteOf().put(c.alias(), c.name());
+            case SqlSource.Cte c -> {
+                r.cteOf().put(c.alias(), c.name());
+                if (r.subqueryDepth()[0] > 0) {
+                    r.cteInSubquery().add(c.name());
+                }
+            }
             case SqlSource.SourceUrl u -> {
             }
             case SqlSource.RawSql raw -> {
@@ -303,15 +320,15 @@ public final class SubselectPrune {
                     collectExpr(cs.otherwise(), r);
                 }
             }
-            case SqlExpr.Exists ex -> collectQuery(ex.subquery(), r);
-            case SqlExpr.ScalarSubquery sq -> collectQuery(sq.subquery(), r);
+            case SqlExpr.Exists ex -> r.subquery(ex.subquery());
+            case SqlExpr.ScalarSubquery sq -> r.subquery(sq.subquery());
             case SqlExpr.InSubquery i -> {
                 collectExpr(i.value(), r);
-                collectQuery(i.subquery(), r);
+                r.subquery(i.subquery());
             }
             case SqlExpr.Quantified q -> {
                 collectExpr(q.value(), r);
-                collectQuery(q.subquery(), r);
+                r.subquery(q.subquery());
             }
             case SqlExpr.CheckedDefects cd -> cd.children().forEach(c -> collectExpr(c, r));
             case SqlExpr.CheckedChildValue cv -> collectExpr(cv.envelope(), r);
@@ -365,9 +382,10 @@ public final class SubselectPrune {
                 for (com.legend.sql.SqlWith.Cte c : w.ctes()) {
                     SqlQuery inner = rewriteQuery(c.query(), r);
                     // (a name two WITHs define is not pruned: its readers are told apart by scope, which the census
-                    // does not track)
+                    // does not track; nor one an expression's subquery reads, which the rewrite does not reach: the
+                    // corpus's testExistsAsNullWithSubType, an EXISTS over a CTE, read a column the CTE relabeled)
                     if (!w.recursive() && inner instanceof SqlSelect sel
-                            && r.cteDefs().getOrDefault(c.name(), 0) == 1) {
+                            && r.cteDefs().getOrDefault(c.name(), 0) == 1 && !r.cteInSubquery().contains(c.name())) {
                         SqlSelect pruned = pruneProjections(sel, cteKey(c.name()), r);
                         if (pruned != sel) {
                             r.cteKept().put(c.name(), pruned.outputs());
@@ -533,14 +551,11 @@ public final class SubselectPrune {
             case SqlSource.Dual d -> d;
             case SqlSource.Table t -> t;
             case SqlSource.Cte c -> {
+                // a reader of a pruned CTE delivers the CTE's columns as kept: a column a star narrowing relabeled is
+                // the CTE's own label now, spelled as the label is (a reader's own list kept the stored spelling, which
+                // a database that folds a bare name refused: the corpus's testExistsAsNullWithSubType on H2)
                 List<OutputCol> kept = r.cteKept().get(c.name());
-                if (kept == null) {
-                    yield c;
-                }
-                Set<String> names = new HashSet<>();
-                kept.forEach(oc -> names.add(oc.name()));
-                yield new SqlSource.Cte(c.name(), c.alias(),
-                        c.outputs().stream().filter(oc -> names.contains(oc.name())).toList());
+                yield kept == null ? c : new SqlSource.Cte(c.name(), c.alias(), kept);
             }
             case SqlSource.SourceUrl u -> u;
             case SqlSource.RawSql raw -> raw;   // carried text: a leaf

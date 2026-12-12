@@ -1,4 +1,4 @@
-SELECT "t6"."firm" AS "firm", "t6"."city" AS "city", "t6"."headcount" AS "headcount", "t6"."avgAge" AS "avgAge", "t6"."youngest" AS "youngest", "t6"."oldest" AS "oldest", CASE WHEN "t6"."avgAge" IS NOT NULL AND "t6"."avgAge" >= 32 THEN 'seasoned' ELSE 'young' END AS "band"
+SELECT "t6"."firm" AS "firm", "t6"."city" AS "city", "t6"."headcount" AS "headcount", "t6"."avgAge" AS "avgAge", "t6"."youngest" AS "youngest", "t6"."oldest" AS "oldest", CASE WHEN "t6"."avgAge" >= 32 THEN 'seasoned' ELSE 'young' END AS "band"
 FROM (
   SELECT "t3"."p_legalname" AS "firm", "t3"."HQ_p_name" AS "city", COUNT(1) AS "headcount", CAST(AVG(CAST(1.0 AS NUMBER(2,1)) * "t0"."P_AGE") AS DOUBLE) AS "avgAge", MIN("t0"."P_AGE") AS "youngest", MAX("t0"."P_AGE") AS "oldest"
   FROM "N_PERSON" AS "t0"

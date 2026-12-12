@@ -23,16 +23,17 @@ import java.util.Set;
  * every level below, that read doubles what z compiles to).
  *
  * <p>A conjunct {@code x IS NOT NULL} (or {@code NOT x IS NULL}) is left out of an AND in a condition where another
- * conjunct is a comparison ({@link #COMPARES}) one side of which is NULL wherever x is (x itself, or SQL's NULL-strict
+ * conjunct is an order comparison ({@link #COMPARES}) one side of which is NULL wherever x is (x itself, or SQL's NULL-strict
  * operators and casts over it: NullGuards' {@code strictIn}) and which raises nothing: where x is NULL, that comparison
  * is NULL, so the AND is not taken either way; where it is not, the test was TRUE. Never in a value (a SELECT's column,
  * a THEN): there the AND's FALSE and NULL differ. The Pure keeps its test; only its SQL is left out.
  */
 final class Conditions {
 
-    /** SQL's comparisons: NULL for a NULL operand on every database ({@code IS DISTINCT FROM} is not one). */
-    private static final Set<SqlFn> COMPARES = java.util.Collections.unmodifiableSet(EnumSet.of(SqlFn.EQUAL,
-            SqlFn.NOT_EQUAL, SqlFn.LESS, SqlFn.LESS_EQUAL, SqlFn.GREATER, SqlFn.GREATER_EQUAL));
+    /** SQL's order comparisons: NULL for a NULL operand on every database. (An equality is the equality classes'
+     *  alone -- OneEqualityGuardTest -- so this rule names none, and an {@code x = y}'s test stays written.) */
+    private static final Set<SqlFn> COMPARES = java.util.Collections.unmodifiableSet(EnumSet.of(SqlFn.LESS,
+            SqlFn.LESS_EQUAL, SqlFn.GREATER, SqlFn.GREATER_EQUAL));
 
     private Conditions() {
     }

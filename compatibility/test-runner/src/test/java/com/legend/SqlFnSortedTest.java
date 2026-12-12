@@ -294,6 +294,7 @@ class SqlFnSortedTest {
                     "com.legend.lowering.ListEncodings", "com.legend.lowering.LiteralSpelling",
                     "com.legend.lowering.MixedEncoding",
                     "com.legend.lowering.NullGuards",   // 2026-12-12, PR #250, the lean SQL: it reads a guard's IS NULL terms to leave out a guard SQL already gives (a reader, never a writer of one)
+                    "com.legend.lowering.Conditions",   // 2026-12-12, PR #260, the lean SQL: it reads a condition's NOT x IS NULL to leave out a test its comparison already makes (a reader, never a writer of one)
                     "com.legend.lowering.Scalars", "com.legend.lowering.VariantShapes",
                     "com.legend.testplan.VerdictSql", "com.legend.sql.dialect.AsOfAsPick",
                     "com.legend.sql.dialect.CarrierStrategies", "com.legend.sql.dialect.CellTexts",
