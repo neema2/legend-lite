@@ -125,7 +125,9 @@ target it is pinned, so every later CI run catches a divergence from it.
 **As built (P0, 2026-12-07; split 2026-12-10 by the owner's ruling of 2026-12-09 below).** Lite's own `query/run` in
 Arrow over a generated DuckDB relation of 1,000,000 rows (the seam benchmark's five columns). Wall-clock time on a
 shared runner moves by tens of percent from run to run, so a gated number is an exact count, a ratio taken within one
-request, or a ratio against a reference in the same job. Two cards, by how their rows repeat (the owner's review of P0's
+request, or a ratio against a reference in the same job. *(2026-12-11, #171's step 1: the PR card holds the same
+query's JSON answer too, its heap per row and per answer byte and its 10M rows in the capped heap;
+`docs/gates/log/2026-12-11-171-s-step-1-json-streamed-on-both-doors.md`.)* Two cards, by how their rows repeat (the owner's review of P0's
 pull request, 2026-12-09: "Gate PRs on the measures that repeat; move the timing measures to the nightly", because
 "first byte measured up to 11% against its 12% gate on Linux, so as a PR gate it would turn unrelated PRs red"):
 - **Every PR** (lane `//gates:perf`): `//core:arrow_scorecard_test` (`ArrowScorecardTest.java`: heap per row, heap per
@@ -334,7 +336,11 @@ optional writer work) not started.
   4. The answers still held whole (every JSON answer, `query/run`'s and pure/v1's) now run up to the pool's size at
      once, where the one thread held one at a time: peak memory is a held answer times the pool. Until JSON streams, a
      bound on concurrent held answers would cap it. JSON streams next, by the owner's direction "One streaming mode"
-     (the note at the top): "JSON is the next step (#171); it isn't asked of this PR."
+     (the note at the top): "JSON is the next step (#171); it isn't asked of this PR." *(2026-12-11, #171's step 1: JSON
+     streams on both doors, so no query's rows are held whole for a client that streams, but for what is one value by
+     its nature on legend-engine's door: a print at the end of a query (one text, by the print rule) and a folded
+     constant. HTTP/1.0's and the in-process hosts' answers still are held whole, by the direction; a JSON answer now
+     holds a kept database while its client reads, as Arrow does (open item 1). `docs/gates/log/2026-12-11-171-s-step-1-json-streamed-on-both-doors.md`.)*
 
 ### P1. Spikes (measure only; run in parallel; nothing lands)
 

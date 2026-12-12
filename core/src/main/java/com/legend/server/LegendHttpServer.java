@@ -605,7 +605,8 @@ public class LegendHttpServer {
                 body = new String(in.readAllBytes(), StandardCharsets.UTF_8);
             }
             String path = exchange.getRequestURI().getPath();
-            // a streamed answer (query/run's Arrow) written to the response as the run makes it
+            // a streamed answer (query/run's, in Arrow and, since #171's step 1, in JSON) written to the response as the
+            // run makes it
             LiteV1Api.Response response = Streamed.of(exchange, stall);
             LiteV1Api.Answer answer = "POST".equals(exchange.getRequestMethod())
                     ? LiteV1Api.route(path, body, runner, LiteV1Api.Models.COMPILED, response)
