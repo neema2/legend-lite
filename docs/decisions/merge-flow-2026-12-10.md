@@ -133,3 +133,9 @@ on CI or an audit runs in parallel, and a report gives results, not progress.
 rounds (three recorded on the PR, a fourth stopped unfinished), each 10 to 35 minutes, were spent on wording fixes,
 merges of `main` and a recorded approval, and the user was asked the same questions repeatedly. A re-audit of a change
 that leaves the audited code as it was costs time and buys nothing, and neither does asking again what was answered.
+
+## Amended (2026-12-12): no `run-heavy` in the tier table
+
+Tier 2's audit effort is xhigh alone: "and `run-heavy` once for `core/` and the build" is struck, as the dev loop's
+ruling's amendment of this day says (the user, 2026-12-12: "We don't need heavy tests anymore they run as part of CI
+now, we need to fix agents.md"). The heavy correctness tests run on every PR.
