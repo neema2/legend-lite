@@ -131,11 +131,22 @@ final class Conditions {
         return null;
     }
 
-    /** Whether {@code e} is a comparison that raises nothing and is NULL wherever {@code x} is. */
+    /** Whether {@code e} is a comparison NULL wherever {@code x} is, which raises nothing but what evaluating x does
+     *  (the test evaluates x on every row already): one side x itself, or a strict expression over it that raises
+     *  nothing; the other side raising nothing. */
     private static boolean rejects(SqlExpr e, SqlExpr x) {
         SqlExpr bare = e instanceof SqlExpr.Group g ? g.inner() : e;
-        return bare instanceof SqlExpr.Call c && COMPARES.contains(c.fn()) && c.args().size() == 2
-                && SqlExpr.raisesNothing(c)
-                && (NullGuards.strictIn(c.args().get(0), x) || NullGuards.strictIn(c.args().get(1), x));
+        if (!(bare instanceof SqlExpr.Call c) || !COMPARES.contains(c.fn()) || c.args().size() != 2) {
+            return false;
+        }
+        SqlExpr a = c.args().get(0);
+        SqlExpr b = c.args().get(1);
+        return over(a, x) && SqlExpr.raisesNothing(b) || over(b, x) && SqlExpr.raisesNothing(a);
+    }
+
+    /** Whether {@code side} is x, or NULL wherever x is and raising nothing. */
+    private static boolean over(SqlExpr side, SqlExpr x) {
+        SqlExpr bare = side instanceof SqlExpr.Group g ? g.inner() : side;
+        return bare.equals(x) || NullGuards.strictIn(side, x) && SqlExpr.raisesNothing(side);
     }
 }
