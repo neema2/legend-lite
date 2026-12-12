@@ -60,9 +60,9 @@ recursion is quadratic per line there. BigQuery refuses it: lite writes the recu
    linear time on all four v1 databases. `ewma` stays the words' average from the line's first value.
 2. **The closed form, written lean.** The same blocks and answers, each column read once where it can be:
    - the index is still the line's count of values, so it still reads the value (a NULL is skipped, not numbered);
-     one flag, `ok`, says once where it is valid: NULL where the value is none or the row comes before `at`;
+     one flag, `ok` (1 or 0), says once where it is valid: 0 where the value is none or the row comes before `at`;
    - `pos` is the remainder of `k` by W;
-   - the output is `(1 - d)·d^pos·(s + d^W·coalesce(c, 0))`, NULL where `ok` says so;
+   - the output is `(1 - d)·d^pos·(s + d^W·coalesce(c, 0))`, none where `ok` is 0;
    - no second guard where `ok` already says it.
 
    Measured on the account, lite's own SQL after it: macd C's compile 501.2 s to 27.5 s, macd B's about 150 s to
@@ -87,6 +87,21 @@ recursion is quadratic per line there. BigQuery refuses it: lite writes the recu
    ClickHouse's own error.
 5. **BigQuery:** the recursion is refused there by name until a recursion can be hoisted, as folds are
    (`FoldsAsRecursiveCtes`). BigQuery is not a #TS v1 database.
+6. **Found by the build, and part of it** (#247):
+   - **The recursion's name is upper case on every dialect** (`Lowerer.recurse`: `__WALK<n>`, was `__walk<n>`).
+     Snowflake refuses a recursive CTE whose quoted name has a lower-case letter ("'__walk0' is an invalid Recursive
+     CTE"; `"W"`, `"WALK"` and `"__WALK0"` are taken: measured on the account). A name is still kept as written (the
+     user's ruling 3); the lowering writes it so.
+   - **A window's partition or order key that may raise is read as its column of the level below**
+     (`Lowerer.keyOfWindow`). The lean closed form's block, a division guarded against 0, was small enough to fold
+     into the window, and DuckDB refuses a volatile `PARTITION BY`. A bug fix: every value is kept, and no gallery
+     answer moves.
+   - **A limit, and lite's bug, not this design's:** on Postgres and Snowflake, a store column declared bare and read
+     across a join of a windowed relation is written folded at one level and labelled as declared at the next (an
+     upper-case name on Postgres, a lower-case one on Snowflake). It is on `main` with no recursion at all (a windowed
+     `extend` joined to a `select`, measured 2026-12-12). `ewmaRecursive` joins its answer back, so it meets the bug
+     over such a store, while the closed form and every word do not. The fix is its own PR; until then the two-forms
+     test's store declares its columns quoted.
 
 ## What it will not do
 - Choose a form by database, or add a door switch or a #TS argument.
