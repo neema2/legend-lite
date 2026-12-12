@@ -111,13 +111,12 @@ public final class JettyTransport implements Transport {
     private final Server server;
     private final ServerConnector connector;
     private final QoSHandler admitted;
-    private final QueuedThreadPool pool;
 
     private JettyTransport(Transport.Listen listen, Transport.Handler routes, List<String> runs, Limits limits)
             throws IOException {
         int selectors = selectors();
         int threads = limits.runs() + limits.control() + ACCEPTORS + selectors;
-        this.pool = new QueuedThreadPool(threads, Math.min(8, threads));
+        QueuedThreadPool pool = new QueuedThreadPool(threads, Math.min(8, threads));
         pool.setName("legend-http");
         this.server = new Server(pool);
 
@@ -136,8 +135,9 @@ public final class JettyTransport implements Transport {
         this.admitted = new QoSHandler(new Routes(routes));
         admitted.include(request -> runsAQuery(request, runs));
         admitted.setMaxRequestCount(limits.runs());
-        // one over the limit waits, however many wait and however long: nothing is refused before the design's step 6
-        admitted.setMaxSuspendedRequestCount(Integer.MAX_VALUE);
+        // one over the limit waits, however many wait (a negative count is Jetty's "no limit"; its default refuses
+        // the 1025th) and however long (zero is its "forever"): nothing is refused before the design's step 6
+        admitted.setMaxSuspendedRequestCount(-1);
         admitted.setMaxSuspend(Duration.ZERO);
         SizeLimitHandler sized = new SizeLimitHandler(limits.body(), -1);
         sized.setHandler(new NeverIdle(admitted));
@@ -221,11 +221,6 @@ public final class JettyTransport implements Transport {
      *  step 6, where "busy" is answered). */
     public int waiting() {
         return admitted.getSuspendedRequestCount();
-    }
-
-    /** The pool's threads that are running something now, Jetty's own acceptor and selectors among them. */
-    public int busyThreads() {
-        return pool.getBusyThreads();
     }
 
     /**

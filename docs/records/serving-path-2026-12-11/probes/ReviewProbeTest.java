@@ -203,7 +203,9 @@ final class ReviewProbeTest {
     }
 
     private static LegendHttpServer server(Path dir) throws Exception {
-        LegendHttpServer server = new LegendHttpServer(0, InetAddress.getLoopbackAddress(),
+        // (the server made through the transport's module since the serving path's step 2, 2026-12-12: the tests'
+        // helper server/Served; before it, new LegendHttpServer(0, ...) on the JDK's server)
+        LegendHttpServer server = Served.on(0, InetAddress.getLoopbackAddress(),
                 LegendHttpServer.Origins.LOOPBACK, null, dir.toString());
         server.start();
         return server;
