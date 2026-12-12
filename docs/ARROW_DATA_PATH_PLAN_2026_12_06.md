@@ -134,14 +134,17 @@ pull request, 2026-12-09: "Gate PRs on the measures that repeat; move the timing
   answer byte, the same answer, and the planted copy that bites) and `//core:arrow_scorecard_heap_test`
   (`ArrowScorecardHeapTest.java`: 10M rows in a 256 MB heap). `arrow.same_answer` and the planted copy stay on the
   PR's card, which the owner's ruling names neither way: both are exact, so they repeat (proposed by the contributor,
-  2026-12-10, awaiting the owner's ruling). The PR's card no longer runs alone (no `exclusive`): its rows count the
-  allocation of the test's own thread, and it measured 1,398 and 2,573, its pins, with other tests running beside it
-  on macOS (proposed by the contributor, 2026-12-10, awaiting the owner's ruling).
+  2026-12-10; merged as built, the owner on P0's pull request, 2026-12-11: "The four proposals and the `run-heavy`
+  behaviour merge as built"). The PR's card no longer runs alone (no `exclusive`): its rows count the allocation of
+  the test's own thread, and it measured 1,398 and 2,573, its pins, with other tests running beside it on macOS
+  (proposed by the contributor, 2026-12-10; merged as built, the same word).
 - **The nightly** (Linux x86's extra lanes, `//gates:nightly_reports`; in `//gates:heavy`):
   `//core:arrow_scorecard_timing_test` (`ArrowScorecardTimingTest.java`: first byte, run-ahead, speed, concurrency),
-  each row gated on Linux x86_64 alone and printed elsewhere (`ArrowScorecardTest.TIMED`). No per-push PR shard runs
+  each pinned row gated on Linux x86_64 alone and printed elsewhere (`ArrowScorecardTest.TIMED`); speed has no pin
+  since 2026-12-12 and is printed, gated nowhere (the table's row). No per-push PR shard runs
   it; a PR labelled `run-heavy` runs the nightly's extra lanes, and this card with them (so a PR that takes
-  `run-heavy` meets the first-byte row's narrow margin: put to the owner, 2026-12-10). `exclusive`: no other test runs
+  `run-heavy` meets the first-byte row's narrow margin: put to the owner, 2026-12-10; merged as built, the same word
+  of 2026-12-11). `exclusive`: no other test runs
   beside it, as its rows were pinned from runs where the perf lane had a job of its own. It runs first what ran before
   its rows while the card was one, in JUnit's default order: the planted copies' five in-process runs, the allocation
   rows' five and the same answer's one, and one request over HTTP. So its rows are measured after the same warm-up as
@@ -162,8 +165,8 @@ accepts it); the next `tools/ci/repack.sh` places them by measured time.
 | `arrow.alloc_x100_per_answer_byte` | the same per byte of the answer, x100 (the copies) | the same counter | pin + 10% | 2,877 | 2,573 |
 | `arrow.first_byte_x100` | time to the answer's first byte as a share of its last, x100, one HTTP request | within one request | nightly, Linux x86_64: pin + 15% or 2 | 98 | 2 (pinned at the target, 10: platform-bound) |
 | `arrow.run_ahead_x100` | back pressure: the share of the request's allocation the server has made while a client that read 1 MB waits, x100 | allocation counters, not the heap (a heap reading was 52 MB in four runs of eight and 0 in the others: the JDK's direct-buffer copy and the JIT) | nightly, Linux x86_64: pin + 10% or 2 | 100 | 4 (pinned at the target, 25: Linux's socket buffers autotune larger than macOS's) |
-| `arrow.speed_x100` | one HTTP request's time over the raw JDBC read of the same rows, x100 | same job, median of 5 | nightly, Linux x86_64: pin + 15% | 126-132 | 128-131 on macOS; 169-191 on Linux x86_64 CI, pinned 191 |
-| `arrow.concurrent_x100` | four requests at once over four single ones, x100 | same job | nightly, as speed | 99-102 | 26 on macOS; 44-50 on Linux x86_64 CI, pinned 50 |
+| `arrow.speed_x100` | one HTTP request's time over the raw JDBC read of the same rows, x100 | same job, median of 5 | none since 2026-12-12: measured by the nightly and reported (until then nightly, Linux x86_64: pin + 15%) | 126-132 | 128-131 on macOS; 169-191 on Linux x86_64 CI, pinned 191 until 2026-12-12 |
+| `arrow.concurrent_x100` | four requests at once over four single ones, x100 | same job | nightly, Linux x86_64: pin + 15% | 99-102 | 26 on macOS; 44-50 on Linux x86_64 CI, pinned 50 |
 | `arrow.same_answer` | the HTTP answer byte for byte the in-process run's | same job | must be 1 | 1 | 1 |
 | `arrow.capped_heap_passes` | 10,000,000 rows (about 552 MB of answer, twice the heap) asked of the server over a socket, in a 256 MB heap | its own target | the pin, either way | no (out of memory; measured at 4,000,000 rows through the route) | yes |
 
@@ -253,13 +256,20 @@ optional writer work) not started.
   above); a failure after the first bytes leaves no terminal chunk (`StreamedResponseTest`); four requests at once take
   26% of four in a row; the planted copies turn the allocation row red.
 - Done 2026-12-07: the two timed rows (`speed`, `concurrent`) pinned at the worst of four Linux x86_64 runs of the
-  `perf` lane on the fork's CI ("Worst of four", proposed by the contributor, awaiting the owner's ruling: the owner
-  accepted the scorecard lane on 2026-12-09, not its pins' values by name; the rows were unpinned, so nothing loosens):
-  191 and 50, gated at 219 and 57. The first-byte row measured 9-11 there against its gate of 12: a platform-bound row
-  with little room on that runner.
+  `perf` lane on the fork's CI ("Worst of four", proposed by the contributor; the owner accepted the scorecard lane on
+  2026-12-09, not its pins' values by name, and on 2026-12-11, on P0's pull request: "The four proposals and the
+  `run-heavy` behaviour merge as built"; the rows were unpinned, so nothing loosens): 191 and 50, gated at 219 and 57.
+  The first-byte row measured 9-11 there against its gate of 12: a platform-bound row with little room on that runner.
 - Split 2026-12-10, by the owner's ruling of 2026-12-09 on the scorecard lane ("accepted, with the change in item 2"):
   every PR gates on the rows that repeat; first byte, run-ahead, speed and concurrency moved, their pins unchanged, to
   `//core:arrow_scorecard_timing_test`, which the nightly runs, gated on Linux x86_64 (section 3).
+- Speed unpinned 2026-12-12 (must-fix 1 of the owner's side's audit of P0's pull request, 2026-12-11): 32 runs of the
+  timing card on Linux x86_64, in a 4-core container, measured 160 to 230 against its limit of 219, three of them over,
+  so the row is measured and reported with no gate until the nightly's own runs, about two weeks of them, give it a pin
+  (`ArrowScorecardTest.PINS`; `docs/gates/log/2026-12-12-the-arrow-scorecard-s-speed-row-reported-not-gated.md`). The
+  other three timing rows held in all 32 and stay gated. On the runner that judges (GitHub's), speed read 165 to 193 in
+  nine runs (the fork's four and this repository's first five), and the row nearest its limit there is concurrency: 50
+  to 56 against 57 in this repository's five, 44 to 50 in the fork's four (the log entry has the runs).
 - Differences from the items above: the streamed answer is data the route writes to a response the server owns
   (`LiteV1Api.Response`), not a callback; a response the edge made would be a hook, so the response that holds whole
   answers is the product's (`LiteV1Api.Buffered`, pinned as edge-only with its reason). `LiteV1Api.route` takes the
@@ -324,7 +334,8 @@ optional writer work) not started.
      mechanism may change."): a streamed answer's write that makes no progress for `--write-stall SECONDS` (20 by
      default; more than 0 and less than 30, refused by name otherwise since 2026-12-10, the owner's review's item 3: it
      bounds how long one stalled client holds its database; the number stays item 3's, its reason, decision 9's wait,
-     gone: the contributor's choice, 2026-12-10, awaiting the owner's ruling) is cut (`server.WriteStall`: the writing
+     gone: the contributor's choice, 2026-12-10; merged as built, the owner on P0's pull request, 2026-12-11: "The
+     four proposals and the `run-heavy` behaviour merge as built") is cut (`server.WriteStall`: the writing
      thread interrupted inside that write, which closes the connection; the run unwinds and lets its database go, about
      22 s after its client stopped at the default; no terminal chunk). Writes are timed in 64 KiB pieces, so a client
      that reads at least one piece per limit (about 3 KB/s at 20 s) is not cut. A spike on JDK 25's server measured it
@@ -439,7 +450,7 @@ by the serving path (row 2).
 | 7 | legend-engine's `ARROW_IPC` frame header drops its content size (upstream's frame has none) | **ACCEPTED by the owner 2026-12-09:** "Decision 7 (the `ARROW_IPC` zstd frame states no content size): accepted. A streamed frame can't know its size up front, and legend-engine's own frames carry none." (Proposed by the contributor 2026-12-07, "Yes, drop the size".) The IPC inside is unchanged, and the header then matches upstream's shape. As built it covers the hosts' Arrow answer too (`HostAnswers.arrowAnswer` through `ZstdFrame.of`); pyarrow reads the new frame (`//core:arrow_writer_test`'s judge), the browser's fzstd is not tested on it | P0 item 5 |
 | 8 | `LiteV1Api.Response`, the type a streamed route writes to: the server's response and the held answer implement it, so it varies by host, not by audience (by AGENTS.md's letter, an abstract class whose implementation differs could read as a hook; the guard counts only types the edge implements); and `ZstdFrame#writer` pinned in `EdgeOnlyMembersTest.READ_API` beside `ZstdFrame#of`'s ruling | **ACCEPTED by the owner 2026-12-09:** "Decision 8 (`LiteV1Api.Response` is the host's transport, not a hook; `ZstdFrame#writer` in `EdgeOnlyMembersTest.READ_API`): accepted, as long as its implementations differ only by transport. One chosen per door would be a hook." (Proposed by the contributor 2026-12-07, "Accept both".) `Response` is the host's transport, not a hook; `ZstdFrame#writer` a product API the edge reads | landing P0 |
 | 9 | A kept (in-memory) database's lock held while its answer streams; no lock-wait or response timeouts; held JSON answers now concurrent (P0 as built, open items 1-4) | **ACCEPTED by the owner 2026-12-09:** "Decision 9 (a request that waits 30 s for an in-memory database or the catalog is refused as `internal`): accepted as a stopgap. It goes once each read has its own connection and lite's API has a 'busy, retry later' status (#171)." (Proposed by the contributor 2026-12-07, "Lock-wait timeout".) A request that could not take a kept database, or the system catalog's turn, within 30 s was refused by name, so the requests queued behind a stalled client freed their threads; no response timeout (the JDK's caps the whole response, which would cut a long download). **REVISITED 2026-12-10: the 30 s wait dropped,** proposed by the contributor and agreed by the owner on the pull request, 2026-12-11 (comment `7631557549`: "Decision 9: the 30-second wait stays dropped"). The proposal, "Drop the 30 s wait": "requests wait for an in-memory database as they did before P0. The 20 s --write-stall cut alone frees a stalled client's database (about 22 s)". The wait had also refused requests queued behind slow but moving work ("a legitimately slow query or data load on a held database", the owner's review of 2026-12-07, item 2). What it bounded returns: a slow reader's download holds a kept database, and the requests queued behind it hold pool threads, as long as it lasts; a full pool stalls every route, `/health` included. The cause, one connection per kept database, stays: "a connection per read for in-memory databases isn't planned for now" (the owner, 2026-12-11, the same comment); the serving path bounds what it costs (`docs/designs/2026-12-11-serving-path.md`) | landing P0 |
-| 10 | How long a streamed answer's client may accept no bytes before the answer is cut (the owner's review of the pull request, 2026-12-07: "a client that stops reading holds that project's database indefinitely") | **ACCEPTED by the owner 2026-12-09:** "Decision 10 (a client that accepts no bytes for 20 s is cut; `--write-stall`): accepted. Every design needs a write deadline; only its mechanism may change." (Proposed by the contributor 2026-12-07, "the recommended options of 20 sec, but make it parameterized".) 20 s by default, the server's `--write-stall SECONDS`; the requests queued behind a stalled client take its database once it is cut (`server.WriteStall`, `WriteStallTest`). Since 2026-12-10 (the owner's review, item 3: "refuse values of 30 s or more") a value of 30 s or more, or not more than 0, is refused by name. The limit bounds how long one stalled client holds its database (the limit, a tick, the unwind: about 22 s at the default). Since decision 9's wait is gone (row 9), item 3's reason for 30 is too; the option the owner chose keeps "a plain upper bound, so a huge value is still refused", and the number stays 30 (the contributor's choice, 2026-12-10, awaiting the owner's ruling) | landing P0 |
+| 10 | How long a streamed answer's client may accept no bytes before the answer is cut (the owner's review of the pull request, 2026-12-07: "a client that stops reading holds that project's database indefinitely") | **ACCEPTED by the owner 2026-12-09:** "Decision 10 (a client that accepts no bytes for 20 s is cut; `--write-stall`): accepted. Every design needs a write deadline; only its mechanism may change." (Proposed by the contributor 2026-12-07, "the recommended options of 20 sec, but make it parameterized".) 20 s by default, the server's `--write-stall SECONDS`; the requests queued behind a stalled client take its database once it is cut (`server.WriteStall`, `WriteStallTest`). Since 2026-12-10 (the owner's review, item 3: "refuse values of 30 s or more") a value of 30 s or more, or not more than 0, is refused by name. The limit bounds how long one stalled client holds its database (the limit, a tick, the unwind: about 22 s at the default). Since decision 9's wait is gone (row 9), item 3's reason for 30 is too; the option the owner chose keeps "a plain upper bound, so a huge value is still refused", and the number stays 30 (the contributor's choice, 2026-12-10; merged as built, the owner on P0's pull request, 2026-12-11: "The four proposals and the `run-heavy` behaviour merge as built") | landing P0 |
 
 ## 6. Guard edits this plan expects (each a dated row; who may move it)
 

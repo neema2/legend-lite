@@ -538,43 +538,48 @@ function timeseries::quantileOfLine<T,L,V,O>(t: Relation<T>[1], line: ColSpec<L�
     ->without(~[l, v, gl])->rename(~o, $out);
 }
 
-// An exponentially weighted average from the at-th value of the line on (pandas' ewm(alpha = 1 - decay,
-// adjust=False).mean(), gs-quant's exponential_moving_average): seed's value there, then decay·y[-1] + (1 - decay)·x --
-// a recursion no window frame says, written as its closed form, the database's: y_t = (1 - decay)·Σ decay^(t-i)·x'_i,
-// x'_0 = the seed / (1 - decay). Summed in blocks of W values, W the fewest with decay^W under 2^-60 (so decay^-pos,
-// pos < W, stays under 2^60 in a double): within a block a running sum of x'·decay^-pos, times decay^pos; the block
-// before carried in whole -- its total, by windows, read at this block's first value as the value before it -- the
-// blocks before it weighing under 2^-60 of it, below a double's precision. None before the at-th value, or where the
-// value is none.
-function timeseries::ewmaFrom<T,L,D,V,S,O>(t: Relation<T>[1], line: ColSpec<L⊆T>[1], date: ColSpec<D⊆T>[1], value: ColSpec<V⊆T>[1], decay: Float[1], at: Integer[1], seed: ColSpec<S⊆T>[1], out: ColSpec<O>[1]): Relation<T+O>[1]
+// An exponentially weighted average from the at-th value on (pandas' ewm(adjust=False), gs-quant's): the seed there,
+// then decay·y[-1] + (1 - decay)·x, in closed form: y = (1 - decay)·Σ decay^(t-i)·x'_i, x'_0 = seed / (1 - decay), in
+// blocks of W values (decay^W under 2^-60), the block before carried in. None before the at-th value or with no value.
+function timeseries::ewmaClosed<T,L,D,V,S,O>(t: Relation<T>[1], line: ColSpec<L⊆T>[1], date: ColSpec<D⊆T>[1], value: ColSpec<V⊆T>[1], decay: Float[1], at: Integer[1], seed: ColSpec<S⊆T>[1], out: ColSpec<O>[1]): Relation<T+O>[1]
 {
   $t->extend(~[l:r|$r->read($line), d:r|$r->read($date), v:r|$r->read($value), sv:r|$r->read($seed)])
     ->extend(over(~l, [~d->ascending()], rows(unbounded(), 0)), ~n:{p,f,r|$r.v}:y|$y->count())
-    ->extend(~k:x|if($x.v->isEmpty() || (($x.n->toOne() - (1 + $at)) < 0), |[], |$x.n->toOne() - (1 + $at)))
-    ->extend(~blk:x|floor($x.k->toOne() / ceiling((-60.0 * log(2.0)) / log($decay))))
-    ->extend(~pos:x|$x.k->toOne() - ($x.blk->toOne() * ceiling((-60.0 * log(2.0)) / log($decay))))
-    ->extend(~u:x|if($x.k->toOne() == 0, |$x.sv->toOne() / (1.0 - $decay), |$x.v->toOne()) * pow($decay, 0 - $x.pos->toOne()))
+    ->extend(~k:x|$x.n - (1 + $at))
+    ->extend(~ok:x|if($x.v->isEmpty() || ($x.k < 0), |0, |1))
+    ->extend(~blk:x|floor($x.k / ceiling((-60.0 * log(2.0)) / log($decay))))
+    ->extend(~pos:x|rem($x.k, ceiling((-60.0 * log(2.0)) / log($decay))))
+    ->extend(~u:x|if($x.ok == 0, |[], |if($x.k == 0, |$x.sv->toOne() / (1.0 - $decay), |$x.v->toOne()) * pow($decay, 0 - $x.pos)))
     ->extend(over(~[l, blk], [~d->ascending()], rows(unbounded(), 0)), ~s:{p,f,r|$r.u}:y|$y->plus())
     ->extend(over(~[l, blk], [~d->ascending()], rows(unbounded(), unbounded())), ~tot:{p,f,r|$r.u}:y|$y->plus())
-    ->extend(~has:x|if($x.k->isEmpty(), |0, |1))
-    ->extend(over(~[l, has], [~d->ascending()]), ~bf:{p,f,r|$p->lag($r).tot})
-    ->extend(over(~[l, blk], [~d->ascending()], rows(unbounded(), unbounded())), ~c:{p,f,r|if($r.pos == 0, |$r.bf, |[])}:y|$y->max())
-    ->extend(~o:x|if($x.k->isEmpty(), |[], |if($x.c->isEmpty(), |((1.0 - $decay) * pow($decay, $x.pos->toOne())) * $x.s->toOne(),
-      |(((1.0 - $decay) * pow($decay, $x.pos->toOne())) * $x.s->toOne()) + (pow($decay, $x.pos->toOne() + 1) * (((1.0 - $decay) * pow($decay, ceiling((-60.0 * log(2.0)) / log($decay)) - 1)) * $x.c->toOne())))))
-    ->without(~[l, d, v, sv, n, k, blk, pos, u, s, tot, has, bf, c])->rename(~o, $out)
+    ->extend(over(~[l, ok], [~d->ascending()]), ~bf:{p,f,r|$p->lag($r).tot})
+    ->extend(over(~[l, blk], [~d->ascending()], rows(unbounded(), unbounded())), ~c:{p,f,r|if(($r.ok == 1) && ($r.pos == 0), |$r.bf, |[])}:y|$y->max())
+    ->extend(~o:x|if($x.ok == 0, |[], |((1.0 - $decay) * pow($decay, $x.pos)) * ($x.s->toOne() + (pow($decay, ceiling((-60.0 * log(2.0)) / log($decay))) * coalesce($x.c, 0.0)))))
+    ->without(~[l, d, v, sv, n, k, ok, blk, pos, u, s, tot, bf, c])->rename(~o, $out)
+}
+
+// The same as a recursion, exact; no word calls it (quadratic on Postgres and ClickHouse).
+function timeseries::ewmaRecursive<T,L,D,V,S,O>(t: Relation<T>[1], line: ColSpec<L⊆T>[1], date: ColSpec<D⊆T>[1], value: ColSpec<V⊆T>[1], decay: Float[1], at: Integer[1], seed: ColSpec<S⊆T>[1], out: ColSpec<O>[1]): Relation<T+O>[1]
+{
+  let s = $t->extend(~[l:r|$r->read($line), d:r|$r->read($date), v:r|$r->read($value), sv:r|$r->read($seed)])
+    ->extend(over(~l, [~d->ascending()], rows(unbounded(), 0)), ~n:{p,f,r|$r.v}:y|$y->count())
+    ->extend(~k:x|if($x.v->isEmpty(), |[], |$x.n - (1 + $at)));
+  let p = $s->filter(x|$x.k->isNotEmpty())->select(~[l, k, v])->rename(~l, ~pl)->rename(~k, ~pk);
+  let w = meta::legend::lite::recurse($s->filter(x|$x.k == 0)->extend(~wy:x|$x.sv->toOne()->toFloat())->select(~[l, k, wy])->rename(~l, ~wl)->rename(~k, ~wk),
+    r|$r->join($p, meta::pure::functions::relation::JoinKind.INNER, {a, b|($a.wl == $b.pl) && ($b.pk->toOne() == ($a.wk->toOne() + 1))})
+      ->extend(~ny:x|($decay * $x.wy->toOne()) + ((1.0 - $decay) * $x.v->toOne()->toFloat()))->select(~[pl, pk, ny])->rename(~pl, ~wl)->rename(~pk, ~wk)->rename(~ny, ~wy));
+  $s->join($w, meta::pure::functions::relation::JoinKind.LEFT, {a, b|($a.l == $b.wl) && ($a.k == $b.wk)})->without(~[l, d, v, sv, n, k, wl, wk])->rename(~wy, $out);
 }
 
 // An exponentially weighted average from the line's first value (gs-quant's exponential_moving_average, decay its
 // beta).
 function timeseries::ewma<T,L,D,V,O>(t: Relation<T>[1], line: ColSpec<L⊆T>[1], date: ColSpec<D⊆T>[1], value: ColSpec<V⊆T>[1], decay: Float[1], out: ColSpec<O>[1]): Relation<T+O>[1]
 {
-  $t->timeseries::ewmaFrom($line, $date, $value, $decay, 0, $value, $out)
+  $t->timeseries::ewmaClosed($line, $date, $value, $decay, 0, $value, $out)
 }
 
-// An exponentially weighted standard deviation (pandas' ewm(alpha = 1 - decay, adjust=False).std(), gs-quant's
-// exponential_std): the weighted mean square less the squared weighted mean, of each value less the line's first (so
-// nothing large is subtracted from itself), over 1 less the sum of the squared weights (pandas' bias correction:
-// decay^2t + (1 - decay)²·(1 - decay^2t) / (1 - decay²) of the t-th value) -- none at the first, whose weights are one.
+// An exponentially weighted standard deviation (pandas' ewm(adjust=False).std(), gs-quant's exponential_std): the
+// weighted mean square less the squared mean, of each value less the line's first, over pandas' bias correction.
 function timeseries::ewmStd<T,L,D,V,O>(t: Relation<T>[1], line: ColSpec<L⊆T>[1], date: ColSpec<D⊆T>[1], value: ColSpec<V⊆T>[1], decay: Float[1], out: ColSpec<O>[1]): Relation<T+O>[1]
 {
   $t->extend(~[l:r|$r->read($line), v:r|$r->read($value)])
@@ -591,10 +596,8 @@ function timeseries::ewmStd<T,L,D,V,O>(t: Relation<T>[1], line: ColSpec<L⊆T>[1
     ->without(~[l, v, n, k, fst, dv, d2, m1, m2, den, var])->rename(~o, $out)
 }
 
-// Wilder's smoothed average over w (gs-quant's smoothed_moving_average): its first the mean of the w values ending at the
-// w-th after the first (gs-quant's ramp of w), then each (w - 1) parts the one before and one part the value -- an
-// exponential average of decay (w - 1) / w from that mean; of one, each value from the line's second on (w a whole
-// number, 1 or more: the branch is taken when the call is expanded).
+// Wilder's smoothed average over w (gs-quant's smoothed_moving_average): the mean of the w values ending at the w-th
+// after the first, then an exponential average of decay (w - 1) / w from it; of one, each value from the second on.
 function timeseries::smoothedMean<T,L,D,V,O>(t: Relation<T>[1], line: ColSpec<L⊆T>[1], date: ColSpec<D⊆T>[1], value: ColSpec<V⊆T>[1], w: Integer[1], out: ColSpec<O>[1]): Relation<T+O>[1]
 {
   if($w == 1,
@@ -602,7 +605,7 @@ function timeseries::smoothedMean<T,L,D,V,O>(t: Relation<T>[1], line: ColSpec<L�
       ->extend(~o:x|if($x->read($value)->isEmpty() || (($x.n->toOne() - 2) < 0), |[], |$x->read($value)))
       ->without(~n)->rename(~o, $out),
     |$t->extend(over($line, [$date->ascending()], rows(1 - $w, 0)), ~sm:{p,f,r|$r->read($value)}:y|$y->average())
-      ->timeseries::ewmaFrom($line, $date, $value, ($w - 1) / $w, $w, ~sm, $out)
+      ->timeseries::ewmaClosed($line, $date, $value, ($w - 1) / $w, $w, ~sm, $out)
       ->without(~sm))
 }
 

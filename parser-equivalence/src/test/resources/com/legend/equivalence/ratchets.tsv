@@ -1,6 +1,8 @@
 # parser-equivalence's measured ratchet values (PeRatchets) -- regenerate: bazel run //parser-equivalence:update_ratchets
 # own_corpus.matched split by test file (2026-12-09, the contribution-friction fixes; the user, of a loose floor in its place: "I really don't like the loosening of the guard"): own_corpus.matched:<file> and own_corpus.rejected:<file>, each exact, one line a file with a blank line between, so two changes to different test files rarely meet; a bad move needs a dated line here naming the file
 # own_corpus.rejected:src/test/java/com/legend/platform/ComparisonProvenanceTest.java 0 -> 1 (2026-12-10, heavy failures A1's follow-up): its model of functions generic over relations, lite's own grammar (legend-engine refuses a function's type parameters; S112), declared an extension host (OwnDialectCensusTest); the file's other 7 elements still match
+# own_corpus.rejected:src/test/java/com/legend/integration/TsEwmaFormsTest.java 0 -> 1 (2026-12-11, PR #247, a new test file): its model template, whose connection is a %s the test fills per database, which the reference parser cannot read, as TsDocumentsTest's; its store matches (own_corpus.matched 1)
+# own_corpus.rejected:src/test/java/com/legend/sql/dialect/NarrowedStarReadsTest.java 0 -> 3 (2026-12-12, PR #249, a new test file): its model is joined from pieces around each case's column names and connection, so the reference parser reads three fragments, never the model; it has no other element
 mutation.deck	950
 
 own_corpus.matched:src/test/java/com/legend/AssertVerdictSpliceTest.java	17
@@ -286,6 +288,8 @@ own_corpus.matched:src/test/java/com/legend/integration/TimeseriesLibraryTest.ja
 own_corpus.matched:src/test/java/com/legend/integration/TsAdversarialTest.java	1
 
 own_corpus.matched:src/test/java/com/legend/integration/TsDocumentsTest.java	5
+
+own_corpus.matched:src/test/java/com/legend/integration/TsEwmaFormsTest.java	1
 
 own_corpus.matched:src/test/java/com/legend/integration/TsIslandTest.java	6
 
@@ -733,6 +737,8 @@ own_corpus.rejected:src/test/java/com/legend/integration/TsAdversarialTest.java	
 
 own_corpus.rejected:src/test/java/com/legend/integration/TsDocumentsTest.java	1
 
+own_corpus.rejected:src/test/java/com/legend/integration/TsEwmaFormsTest.java	1
+
 own_corpus.rejected:src/test/java/com/legend/integration/TsGsquantParityTest.java	1
 
 own_corpus.rejected:src/test/java/com/legend/integration/TsIslandTest.java	1
@@ -848,6 +854,8 @@ own_corpus.rejected:src/test/java/com/legend/setup/SeedRowsTest.java	1
 own_corpus.rejected:src/test/java/com/legend/sql/dialect/CapabilityMatrix.java	1
 
 own_corpus.rejected:src/test/java/com/legend/sql/dialect/InjectionFuzzTest.java	1
+
+own_corpus.rejected:src/test/java/com/legend/sql/dialect/NarrowedStarReadsTest.java	3
 
 own_corpus.rejected:src/test/java/com/legend/sql/dialect/SeedSpellingTest.java	1
 

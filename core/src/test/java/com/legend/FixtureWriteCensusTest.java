@@ -248,6 +248,11 @@ class FixtureWriteCensusTest {
             Map.entry("core/src/test/java/com/legend/integration/TimeseriesLibraryTest.java", 2),
             Map.entry("core/src/test/java/com/legend/integration/TsAdversarialTest.java", 1),
             Map.entry("core/src/test/java/com/legend/integration/TsDocumentsTest.java", 1),
+            // 2026-12-11, PR #247 (docs/designs/2026-12-11-ts-exponential-averages-recursive.md, signed off by the user
+            // that day): the exponential average's two forms held to each other over the test's own lines, seeded as
+            // its #TS siblings' (one batched INSERT): a NULL value mid-line, an Integer and a Decimal column, a line
+            // shorter than a start, on DuckDB, Postgres, ClickHouse and Snowflake alike
+            Map.entry("core/src/test/java/com/legend/integration/TsEwmaFormsTest.java", 1),
             Map.entry("core/src/test/java/com/legend/integration/TsGsquantParityTest.java", 1),
             // 4 -> 3 (2026-12-06, the setup-SQL build's part 10, the orchestrator's ruling on SQLite's ISO check): the
             // ticks are written as the dialect writes a date-time literal, no literal INSERT of the test's own
