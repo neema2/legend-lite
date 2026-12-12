@@ -15,6 +15,7 @@ the same call-site counts.
 **What is here:**
 - `probes/`: the programs. `CProbe.java` calls the C API through `java.lang.foreign` with nothing but the JDK.
   `JdbcRead.java` reads through JDBC with a getter per cell. `JdbcMeta.java` prints JDBC's metadata and runs the trap.
+  `JdbcIsolation.java` asks DuckDB's driver for each isolation level.
 - `sort/sites.csv`: the 446 test call sites of section 3, one row each, with the evidence for the group given.
 - The spike branch, `rafaelbey/legend-lite` `claude/serving-8a-duckdb-c-spike`: `c5663ac517` (variant A) and
   `38b8796bdc` (variant B), on `c4513ae8df`.
@@ -25,12 +26,14 @@ is marked **PROPOSED**.
 ## The answer in brief
 
 - **D16, go or no-go: GO, PROPOSED, on five conditions** (section 7).
-- **The spike:** core's 22 test targets (5,321 tests) ran with DuckDB's connector on the C binding, through a
-  `java.sql` facade over a copy of the warehouse's binding. 404 test classes reached the binding, with 9,347 of the
-  product's statements. 5,319 tests pass, and the two that fail are the tests' own JDBC reads (section 5). Core's send
-  and decode logic is unchanged: the spike switched the openings and added a counter.
-- **PCT:** the five DuckDB suites answer the same on the binding as on JDBC. On each, the same tests start and every one
-  passes, 1,249 in all, and all 5,093 of the product's statements went to the binding (section 5).
+- **The spike:** every test target that reaches DuckDB, but the corpus, ran with DuckDB's connector on the C binding,
+  through a `java.sql` facade over a copy of the warehouse's binding. That is core's 23 package targets and its edge
+  tests, the test runner's 11, compatibility's tests at both doors, `spec_tests`, and PCT's ten DuckDB suites: 9,854
+  tests, 36,374 of the product's statements on the binding. All pass but two of core's tests, which are the tests' own
+  JDBC reads, and the scorecard's two allocation pins (next bullets; section 5). Core's send and decode logic is
+  unchanged: the spike switched the openings and added a counter.
+- **PCT:** the five DuckDB suites answer the same on the binding as on JDBC, test by test. On each, the same tests
+  start and every one passes, 1,249 in all (section 5).
 - **The scorecard** answers the same bytes (`arrow.same_answer` 1). Its two allocation rows are worse by 28%. That
   cost is the facade's: it boxes every cell into `Object[]` rows that `JdbcDecode` then reads again. It is why 8b and
   8d come before the connector moves.
@@ -65,13 +68,13 @@ The binding is `warehouse/src/main/java/com/legend/warehouse/server/duck/`: 13 f
 | Type names, and the keyword read | `ResultSetMetaData.getColumnTypeName`; `WireTypes.pureTypeNameOf` reads it for a pivot's columns | `TypeNames` renders JDBC's names, and quotes a STRUCT field named like a keyword, so it reads DuckDB's keywords once a database | the C API has no call that writes a logical type's name, so the keyword read stays, or the quoting goes. The spike kept it. It is a statement the binding sends that is not plan text: the same A3 question as the transaction verbs (next rows) | 8e decides, with the transactions |
 | Columns and `describe` | `getColumnLabel`, `getColumnTypeName`, `WireTypes.sqlTypeOf(getColumnType, getPrecision, getScale)`, `isNullable` | names and DuckDB type names; no JDBC code | the spike reproduced JDBC's codes and precisions, measured from 1.5.6.0 (TIMESTAMP 93/29, DATE 91/13, TIME 92/15, BIGINT -5/19, DECIMAL 3/p/s, VARCHAR 12/2147483647, BOOLEAN 16/5, HUGEINT and JSON 1111; `isNullable` always 1). 8e can map DuckDB's type ids to `SqlType` directly, with no JDBC codes between. A prepared statement's column whose type waits on its parameters reports INVALID (the binding's `Description` says so) | 8e |
 | Loads (`ExecutionPlan.LoadStep`) | `Delivery.Reads`: `read_csv(?)`, `read_json_objects(?)` and the rest, the copy's path bound to the `?`; `readsFile` asks `getParameterMetaData().getParameterCount()` | `duckdb_nparams` | works: `DataLoadsTest` passed on the binding, 22 statements | 8e |
-| Transactions | `setAutoCommit(false)`, the isolation, `commit` and `rollback` (`JdbcStatements.inSnapshot`, `Sessions.beginTurn` and `endTurn`, `turned`) | none: the C API has no transaction call | `BEGIN TRANSACTION`, `COMMIT` and `ROLLBACK` are statements. After a failure DuckDB refuses all but ROLLBACK ("Current transaction is aborted (please ROLLBACK)"), as through JDBC. Through JDBC, `getTransactionIsolation()` answers 4 (REPEATABLE_READ), the driver's default. Two ways: **(1)** the binding's session sends the three statements itself, as DuckDB's JDBC driver does inside `setAutoCommit` today. They are a driver's verbs, which the owner would have to read as within A3. **(2)** exec sends the target's declared transaction, which the plan already carries as data: `ExecutionPlan.Transaction` ("what a host sends to open one, commit it and roll it back"), filled by `Targets.transaction` from `DuckDbHostOperations.transaction()`. Exec then sends only plan statements, and A3 needs no new reading. Today "a run never asks for it" (`Targets.transaction`'s comment, the re-audit's S8), so (2) changes that for DuckDB's sessions. **PROPOSED: (2)** | 8e |
+| Transactions | `setAutoCommit(false)`, the isolation, `commit` and `rollback` (`JdbcStatements.inSnapshot`, `Sessions.beginTurn` and `endTurn`, `turned`) | none: the C API has no transaction call | `BEGIN TRANSACTION`, `COMMIT` and `ROLLBACK` are statements. After a failure DuckDB refuses all but ROLLBACK ("Current transaction is aborted (please ROLLBACK)"), as through JDBC. Through JDBC, `getTransactionIsolation()` answers 4 (REPEATABLE_READ), the driver's default. Two ways: **(1)** the binding's session sends the three statements itself, as DuckDB's JDBC driver does inside `setAutoCommit` today. They are a driver's verbs, which the owner would have to read as within A3. **(2)** exec sends the target's declared transaction, which the plan already carries as data: `ExecutionPlan.Transaction` ("what a host sends to open one, commit it and roll it back"), filled by `Targets.transaction` from `DuckDbHostOperations.transaction()`. Exec then sends only plan statements, and A3 needs no new reading. Today "a run never asks for it" (`Targets.transaction`'s comment, the re-audit's S8), so (2) changes that for DuckDB's sessions. **The isolation:** `inSnapshot` also sets REPEATABLE_READ or SERIALIZABLE for a `Keyed.Snapshot` and restores the old level, and `ExecutionPlan.Transaction` holds no level. DuckDB's driver answers REPEATABLE_READ (4), refuses SERIALIZABLE, and leaves READ_COMMITTED at 4 without a word (`probes/JdbcIsolation.java`). So on the binding, REPEATABLE_READ and TRANSACTION need nothing beyond the begin statement, and SERIALIZABLE is refused by name, as the driver refuses it today. The spike's facade stored any level, so it proves nothing here. The session also tracks the transaction it opened, which `ownsTransaction` reads from `getAutoCommit` today. **PROPOSED: (2)** | 8e |
 | Cancel | exec cancels nothing today: no `Statement.cancel`, no `setQueryTimeout` in `core/src/main/java` | `Conn.interrupt` (`duckdb_interrupt`), callable from any thread | from a second thread, a long query stopped 0 to 5 ms later with "INTERRUPT Error: Interrupted!", and the same connection answered the next query (probe `cancel`). This is D21's mechanism on the binding | step 3 and 8e |
 | `duckdb_cells`' JSON | `DuckDbCells` (the side module `core/src/main/duckdb`, a `ServiceLoader` provider of `DriverCells`): `JsonNode.toString()` | — | the export gives JSON as `u` text, with the column's alias JSON. The module and its provider row go | 8e deletes them |
 | Streaming | the JDBC driver materializes by default; step 4 turns on `jdbc_stream_results` (HOMEWORK 6 and 7) | `duckdb_execute_prepared` only (materialized) | `duckdb_execute_prepared_streaming`, `duckdb_pending_prepared_streaming`, `duckdb_stream_fetch_chunk` and `duckdb_result_is_streaming` are all "deprecated: v1.0.0, scheduled for removal" in 1.5.6's header. No call that is not deprecated returns a streamed result, but the stable `duckdb_fetch_chunk` reads one. 10M x 5, a file, `-Xmx256m`, peak RSS: streamed 262-273 MB (first chunk 4 ms), materialized 716-722 MB (first chunk 19-21 ms). The spike streamed every query and no test failed for it | 8c adds it; a risk to watch at every DuckDB bump |
 | The export calls themselves | — | `duckdb_data_chunk_to_arrow`, `duckdb_to_arrow_schema` | "unstable: v1.4.0, stable: v1.5.6": the warehouse calls them on 1.5.5, while they were still unstable. One version for both (8c) settles it | 8c |
 | A callback from DuckDB | none: nothing in `core/src/main` registers one | `AuthenticatedUser`: three Java callbacks found with `MethodHandles.lookup().findStatic` | **core needs none.** The spike's copy has no `AuthenticatedUser` and none of the 21 downcalls its callbacks use (16 scalar-function, 3 client-context, and 2 that write a callback's answer), and core's tests passed (section 5) | D17 |
-| Extensions and built-in functions | core plans `INSTALL` and `LOAD` only in a host's own load (`DuckDbHostOperations`' `Extensions` operation; `LoadPlanner.remoteMount`, for `httpfs` and `iceberg`). That is a `HOST_SESSION` load, which exec refuses (`ProgramRunner.refuseTargetCadence`, `PlanRunner`). Core's own DuckDB SQL relies on built-in functions: the dialect's `read_csv` and `read_json_objects`, a host's readers (`read_parquet`, `read_json`, `iceberg_scan`), and the `TimeZone` setting | `attach` loads one by path | the binding's library is the very file inside the JDBC jar, so its built-in functions and extensions are the same by construction. `DataLoadsTest`'s loads ran on it (above). A host's extensions were not run | — |
+| Extensions and built-in functions | core plans `INSTALL` and `LOAD` only in a host's own load (`DuckDbHostOperations`' `Extensions` operation; `LoadPlanner.remoteMount`, for `httpfs` and `iceberg`). That is a `HOST_SESSION` load, which exec refuses (`ProgramRunner.refuseTargetCadence`, `PlanRunner`). Core's own DuckDB SQL relies on built-in functions: the dialect's `read_csv` and `read_json_objects`, a host's readers (`read_parquet`, `read_json`; and `iceberg_scan`, from the iceberg extension that a host's load installs), and the `TimeZone` setting | `attach` loads one by path | the binding's library is the very file inside the JDBC jar, so its built-in functions and extensions are the same by construction. `DataLoadsTest`'s loads ran on it (above). A host's extensions were not run | — |
 | One engine per file | DuckDB JDBC shares one database per path in a process | one `Database` per `open` | in one copy of the library, the same file opened twice SUCCEEDS: two engines on one file. The spike keeps one database per path, counted, as JDBC's cache does. `duckdb_create_instance_cache` and `duckdb_get_or_create_from_cache` exist for it | 8e |
 | A cell's text | `Statements.query` reads `getString(1)`; DuckDB's JDBC writes any type as DuckDB's text | — | the binding has text only for VARCHAR. The spike answers text for strings, numbers, booleans and dates, and refuses the rest by name; no test reached the refusal. For any other type, the text must come from DuckDB (a cast in the SQL, or `duckdb_get_varchar` on a value as `DuckValues` does), never from Java (tenet 1 of the six) | 8e |
 
@@ -187,9 +190,9 @@ at `c4513ae8df` and `df616950b0`.
 - **Counts for the ways:**
   - **The test-only facade (PROPOSED):** test code changes at the 10 sites of group (c), at the 2 classes the spike
     failed, and in the backends: `DuckDbBackend`, `InProcessBackend`, `TestSessions`, and wherever `TestBackends.of`
-    reads `getMetaData()`. The 436 other sites would need no change. That is a projection, not a finding: core's 316
-    ran on the facade, and so did PCT's five DuckDB suites, but compatibility's, the test runner's and `spec`'s sites
-    did not.
+    reads `getMetaData()`. The 436 other sites need no change: core's, compatibility's, the test runner's and
+    `pct`'s targets all ran on the facade and passed (section 5). `spec`'s 4 sites are in its minimal corpus, whose
+    tests reached no DuckDB.
   - **Moving the sites to a session handle on the binding:** the tests' own SQL is rewritten at (a)'s 38 sites that
     open a connection and at the 80 that run their own SQL before handing over (76 in (b), 4 in (c)). The helpers
     behind the 186 harness sites (181 in (b), 5 in (c)) move too: the seven classes named in section 3, and the PCT
@@ -230,7 +233,7 @@ at `c4513ae8df` and `df616950b0`.
 | baseline, main | the four of the brief | 4 of 4 pass | — |
 | A | the four of the brief | 3 of 4 pass: exec 229 of 229, server 92 of 92, the capped heap 1 of 1; the scorecard fails its two allocation pins | 10 classes, 387 product statements (exec 3 classes, 172; server 5, 189; the two scorecards 26). 25 exec classes sent 2,162 product statements on DuckDB's JDBC, on connections the tests opened themselves (`PlanRunnerTest` sent 21 on the binding and 2 of these on JDBC) |
 | B | the four of the brief | as A | 35 classes, 2,535 product statements (exec 28 classes, 2,320). DuckDB's JDBC is left in one class (`JdbcDecodeDuckDbTest`, 14 statements) |
-| B | all 22 `core_tests_*` targets | 20 of 22 pass; 5,319 of 5,321 tests | 404 classes; 9,347 product statements; 2,793 opens; 16,274 rows. DuckDB's JDBC is left in 3 classes, 18 statements |
+| B | core's 22 package targets (`core_tests_<package>`, without `core_tests_root`) | 20 of 22 pass; 5,319 of 5,321 tests | 404 classes; 9,347 product statements; 2,793 opens; 16,274 rows. DuckDB's JDBC is left in 3 classes, 18 statements |
 
 **Every class that fails** (variant B. Variant A ran only the four targets, where nothing failed but the scorecard):
 
@@ -317,13 +320,31 @@ spike's code; the default door):
 | Unclassified | 93 | 93 | 93 | 244 | 122 | 126 |
 | **All** | **1,257** | **1,249** | **1,249** | **5,093** | **2,484** | **6,081** |
 
-- Each target passes on both roads. No test failed or was skipped on either. 8 tests were found but not started, on
-  both roads alike.
+- Each target passes on both roads. No test failed or was skipped on either.
+- The 8 found but not started (Essential 3, Grammar 5) are the identity pins' checks by value
+  (`IdentityPins.ByValue`). The runner reports such a check as a test only when it fails, so on both roads all 8 held.
+- Compared test by test, not only in total: each of the 1,097 tests that sent a product statement sent the same number
+  on both roads.
 - On JDBC the same 5,093 product statements went to DuckDB's JDBC driver.
 
-**Not run on the binding:** the corpus, the test runner's suites, compatibility, `spec`, and PCT's lite-rules lane
-(`pct_duckdb_lite_*`). The corpus holds its workspaces through JDBC's `duplicate()`, so it would have stayed on JDBC
-in both variants.
+**The other targets on the binding** (variant B, one run each, all passing):
+
+| Targets | Tests | Classes or tests that reached the binding | Product statements on the binding | Left on DuckDB's JDBC |
+|---|---|---|---|---|
+| `//core:core_tests_root` | 134 | 11 | 447 | — |
+| `//core:core_edge_tests` | 787 | 24 | 1,212 | — |
+| `//test-runner:runner_tests` (11 package targets) | 285 | 33 | 10,328 | `ExecuteInDbDuckDbTest`, 28 |
+| `//compatibility/test-runner:tests` | 393 | 37 | 2,479 | `ExecuteInDbDuckDbEdgeTest`, 7 |
+| `//compatibility/test-runner:tests_as_legend_engine` | 393 | 37 | 2,479 | `ExecuteInDbDuckDbEdgeTest`, 7 |
+| `//spec:spec_tests` | 43 | 0 | 0 | — |
+| `//pct:pct_duckdb_lite_*` (the five suites, lite's rules) | 1,249 | 1,109 | 4,989 | — |
+
+- With core's 22 package targets (5,321 tests, 9,347 statements) and PCT's default suites (1,249 tests, 5,093
+  statements), that is 9,854 tests and 36,374 product statements on the binding.
+- The two classes left on JDBC open `jdbc:duckdb` themselves (two of the 25 files of section 3), as core's three do.
+
+**Not run on the binding:** the corpus, and the stress suites and tools no lane runs. The corpus holds its workspaces
+through JDBC's `duplicate()` and `unwrap`, so it stays on JDBC until 8e moves them.
 
 ## 6. What P1's spikes gave, reused or measured again
 
@@ -347,9 +368,9 @@ P1's records are on `rafaelbey/legend-lite` `claude/arrow-p1-spikes` (`docs/reco
   | JDBC, default | 24-26 ms | 4,977-5,059 ms | 813-814 MB |
   | JDBC, streamed results (`jdbc_stream_results`) | 8 ms | 5,169-5,324 ms | 358 MB |
 
-  HOMEWORK 6's JDBC figures are lower (718-719 MB by default, 293-294 MB streamed), because they are Linux's
-  `/proc` figures. On macOS the peak also counts freed pages that can be reused (S6's note). Compare within one table
-  only.
+  HOMEWORK 6's JDBC figures are lower (718-719 MB by default, 293-294 MB streamed), in part because they are Linux's
+  `/proc` figures, from another machine. On macOS the peak also counts freed pages that can be reused (S6's note).
+  Compare within one table only.
 - **Every array, schema and stream released exactly once:** S1 measured it on ADBC. The spike's facade releases each
   chunk once in a `finally`, but it was not counted on this route. 8d needs that leak witness, and S1's README asks
   for a longer one on Linux.
@@ -374,8 +395,10 @@ P1's records are on `rafaelbey/legend-lite` `claude/arrow-p1-spikes` (`docs/reco
 
 **D16, go or no-go: GO, on five conditions.**
 - **The evidence for going:**
-  - Correctness: all of core's tests, but the two test-side reads, pass on the binding with core's own decode
-    unchanged, and `same_answer` holds. PCT's five DuckDB suites give the same verdicts on both roads.
+  - Correctness: every test target that reaches DuckDB, but the corpus, passes on the binding, with core's own
+    decode unchanged, save two of core's tests that read through JDBC themselves and the scorecard's allocation pins
+    (condition 1). `same_answer` holds. PCT's five
+    DuckDB suites give the same verdicts on both roads, test by test.
   - Speed: the C read of 10M x 5 takes 0.15 to 0.22 s, against JDBC's 5 s.
   - Memory: streamed, the peak is 262-273 MB, against 813-814 MB through JDBC by default and 358 MB with its
     streamed results (macOS, section 6).
@@ -389,14 +412,15 @@ P1's records are on `rafaelbey/legend-lite` `claude/arrow-p1-spikes` (`docs/reco
   2. **8d zeroes what lies under null slots** before any buffer is framed, with a planted dirty buffer as its test.
   3. **The streaming calls are accepted as deprecated,** watched at every DuckDB bump, with step 4's memory row as the
      guard. DuckDB has no other streamed route: materialized, the peak is 716-722 MB.
-  4. **The transactions take section 1's way (2),** the plan's declared statements, and the keyword read is settled
-     the same way: either becomes plan data, or it goes. If the owner prefers way (1), the driver's verbs are read as
+  4. **The transactions take section 1's way (2),** the plan's declared statements, with the snapshot's level checked
+     against DuckDB's one (SERIALIZABLE refused, as today). The keyword read is settled the same way: it becomes plan
+     data or goes. If the owner prefers way (1), the driver's verbs are read as
      within A3. If the owner reads them as a fourth act, 8e changes A3 first.
-  5. **The corpus, the test runner and compatibility run green on the binding** before 8e lands (its draft PR's CI
-     runs them). Only core's tests and PCT's five DuckDB suites ran on it here.
-- **What would turn it to no-go:** the corpus, the test runner or compatibility showing on the binding a difference
-  that core's tests and PCT did not, or the owner refusing the deprecated streaming call. None of those suites was run
-  here.
+  5. **The corpus runs green on the binding** before 8e lands. It is the one suite not run here: its workspaces hold
+     DuckDB's JDBC connection, so it can run only once 8e moves them, after 8c and 8d. Every other suite that reaches
+     DuckDB ran here on the binding, before 8b to 8d are spent.
+- **What would turn it to no-go:** the corpus showing on the binding a difference the other suites did not, or the
+  owner refusing the deprecated streaming call.
 
 **D17, where the binding lives: as the plan recommends.**
 - The moved module stays outside the judged jars, with a narrow ArchUnit rule of its own: `java.lang.foreign` and
@@ -438,7 +462,7 @@ and rule the unit with S125. The cost is the same for all three ways.
 | 8b | `Statements` hands on a whole batch; JDBC fills primitive columns a column at a time; every database | L | 1 | not spiked here. It touches `JdbcStatements`, `JdbcDecode`, `PlanRunner`'s sinks, `result.Batch` and MongoDB's statements. The allocation pins move down |
 | 8c | the binding becomes its own module: one DuckDB version (the warehouse moves to 1.5.6.0); `bind_value` for every slot type; the streaming call; the empty-list guard; hooks for the warehouse; its own rule (D17) | M | 1 | the spike's copy: about 1,270 of the folder's 2,223 lines move (`Duck`, `Database`, `Conn`, `Result`, `TypeNames`, `DuckLibrary`, `DuckException`, with `AuthenticatedUser`'s calls taken out). The 782 that depend on the warehouse's own packages (`Collect`, `ColumnData`, `ArrowStreams`, `DuckValues`, `TypeTree`) and `AuthenticatedUser`'s 172 stay. Risk: the warehouse's own tests on 1.5.6 |
 | 8d | the Arrow-backed batch behind the accessor; `ArrowWriter` frames buffers; null slots zeroed; narrower integers widened; D20's conversion; the session's Arrow options pinned | L | 1 to 2 | S2's shape; the spike's readers (every type core answers, as boxed values today). Risk: the writers' carriage guard (`WriterCarriageGuardTest`) and D20's ruling |
-| 8e | `DuckDbConnector.ownSessions()` on the binding: a `Statements` of 13 methods; `SystemDatabase`'s catalog turn and `Sessions`' JDBC-only paths (`beginTurn`, `endTurn`, `check`, `product`, `openPrivate`'s `Connection`); one database per file (`PlanSessions` opens a file or URL database anew per use; an in-memory one is kept by the target's content); step 6's keeper for kept in-memory databases; the test facade and backends, the corpus's workspaces, the 25 files; `DuckDbCells` deleted; the guard; `duckdb_jdbc` out of the drivers | L | 2 | the spike: every `java.sql` call core makes maps to the binding, and variant B. Risk: the corpus, the test runner and compatibility, not run on the binding here (PCT's five DuckDB suites were) |
+| 8e | `DuckDbConnector.ownSessions()` on the binding: a `Statements` of 13 methods; `SystemDatabase`'s catalog turn and `Sessions`' JDBC-only paths (`beginTurn`, `endTurn`, `check`, `product`, `openPrivate`'s `Connection`); one database per file (`PlanSessions` opens a file or URL database anew per use; an in-memory one is kept by the target's content); step 6's keeper for kept in-memory databases; the test facade and backends, the corpus's workspaces, the 25 files; `DuckDbCells` deleted; the guard; `duckdb_jdbc` out of the drivers | L | 2 | the spike: every `java.sql` call core makes maps to the binding, and variant B. Risk: the corpus, the one suite not run on the binding here |
 | 8f | the library beside the jar, the flag, the manifest line, the launchers, packaging per platform | S | 1 | the warehouse's packaging (`warehouse_folder`). Risk: the four other platforms' libraries, built but not run here |
 
 About seven PRs. The order is the plan's: 8b, then 8c and 8d (8c can go beside 8b), then 8e, then 8f.
@@ -449,7 +473,7 @@ About seven PRs. The order is the plan's: 8b, then 8c and 8d (8c can go beside 8
   counts freed pages that can be reused (S6's note). HOMEWORK 6's Linux figures are `/proc`'s.
 - The timings are this machine's, while other agents' builds may have run. They are medians of short runs, not a quiet
   re-run.
-- The PCT suites, the timing scorecard and the guards ran once each.
+- Every suite on the binding, the timing scorecard and the guards ran once each.
 - The spike's facade is test-shaped: it decodes to boxed Java values. It proves the mapping and the correctness, not
   8d's speed or allocation.
 - The spike's counters, per test class: the product's statements, counted in `JdbcStatements.send` (a test's own

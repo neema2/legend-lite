@@ -370,9 +370,10 @@ Step 8a's homework and spike are recorded in their own folder, being longer than
 `docs/records/serving-path-8a-2026-12-12/RECORD.md`, with its probes, the guards' objections and the 446 test call
 sites sorted. The spike's branch is `claude/serving-8a-duckdb-c-spike` on the fork `rafaelbey/legend-lite`, never
 merged.
-- With a `java.sql` facade over a copy of the warehouse's binding, core's 5,321 tests ran with DuckDB's connector on
-  the C binding: 5,319 pass, and the two that fail are the tests' own JDBC reads. PCT's five DuckDB suites give the
-  same verdicts on both roads.
-- Core gives DuckDB no callback, so `AuthenticatedUser` can stay in the warehouse (section 10's "to confirm in the
-  plan's 8a").
+- With a `java.sql` facade over a copy of the warehouse's binding, every test target that reaches DuckDB, but the
+  corpus, ran with DuckDB's connector on the C binding: 9,854 tests. All pass but two of core's, which are the tests'
+  own JDBC reads, and the scorecard's two allocation pins (the facade boxes every cell). PCT's five DuckDB suites give
+  the same verdicts on both roads.
+- Core gives DuckDB no callback (section 10's "to confirm in the plan's 8a"). So, PROPOSED (D17), `AuthenticatedUser`
+  stays in the warehouse.
 - Its D16 is PROPOSED GO, on five conditions.
