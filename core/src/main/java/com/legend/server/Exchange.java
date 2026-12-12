@@ -15,8 +15,9 @@ import java.io.OutputStream;
  * nothing about an answer. Until step 0 every handler spoke the JDK server's exchange directly, so the routes could
  * not be carried by anything else, nor called without a socket.
  *
- * <p>An answer is one of three. {@link #none}: a status and headers, no body. {@link #whole}: a body in one piece, its
- * length stated. {@link #stream}: a body sent as it is written, for the server's streamed response
+ * <p>An answer is one of three. {@link #none}: a status and headers, no body. {@link #whole}: a body in one piece,
+ * all of it in hand, so a transport can state its length. {@link #stream}: a body sent as it is written, for the
+ * server's streamed response
  * ({@code LegendHttpServer.Streamed}, which holds a body's first bytes and so decides which of the three an answer is;
  * {@link LiteV1Api.Response} is what a route writes to, as before). Headers are given before any of the three.
  *
@@ -70,8 +71,8 @@ public interface Exchange {
     void none(int status) throws IOException;
 
     /** The answer sent in one piece: {@code status}, the headers given, then {@code body}, all of it in hand, so a
-     *  transport can state its length (how a body of no bytes is framed is the transport's own: the JDK's adapter
-     *  sends it as chunks with none). The exchange is over. */
+     *  transport can state its length (how a body of no bytes is framed is the transport's own: Jetty's states a
+     *  length of zero; the JDK's adapter, until step 2, sent it as chunks with none). The exchange is over. */
     void whole(int status, byte[] body) throws IOException;
 
     /**

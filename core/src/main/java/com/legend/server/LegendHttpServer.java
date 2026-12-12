@@ -16,8 +16,8 @@ import java.util.regex.Pattern;
  *
  * <p>Its routes speak a contract of the server's own ({@link Exchange}) and name no HTTP server (the serving path's
  * step 0, docs/designs/2026-12-11-serving-path.md, signed off by the user 2026-12-12); what carries them is a
- * {@link Transport}: the JDK's built-in server ({@code JdkHttpTransport}, no external dependencies) until the
- * design's step 2.
+ * {@link Transport}, which the core does not name: the shipped one is Jetty's core, in a module of its own that holds
+ * the server's {@code main} (the design's step 2, 2026-12-12; the JDK's built-in server until then).
  *
  * Endpoints (lite's own; phase D's D1.0b, 2026-11-12: legend-engine's routes are the edge's, a {@link Mount} the
  * shipped server mounts only when configured -- {@code --engine legend-engine}, a {@link MountProvider} found by
@@ -80,69 +80,55 @@ public class LegendHttpServer {
             @com.legend.base.Nullable SavedCubes cubeStore) {
     }
 
+    /**
+     * What a mount hands the server, plain data: its {@code modules}, and {@code runs}, the paths under them whose
+     * routes run a query on a database (a request's decoded path starts with one). The server hands the paths on to
+     * its transport, which bounds how many such requests are inside at once ({@link Transport.Binder},
+     * {@link Transport.Limits#queries}: the serving path's step 2, 2026-12-12); nothing else reads them, and no route
+     * is chosen by them.
+     */
+    public record Mounted(List<Routes> modules, List<String> runs) {
+        public Mounted {
+            modules = List.copyOf(modules);
+            runs = List.copyOf(runs);
+        }
+    }
+
     /** The modules a server mounts, made from its {@link Context}. */
     @FunctionalInterface
     public interface Mount {
-        List<Routes> routes(Context context);
+        Mounted routes(Context context);
     }
 
     /** Lite's own server: no module beside its own routes. */
-    public static final Mount LITE = context -> List.of();
+    public static final Mount LITE = context -> new Mounted(List.of(), List.of());
 
-    /** On the loopback interface, loopback origins only: the development server, reading no file: source. */
-    public LegendHttpServer(int port) throws IOException {
-        this(port, java.net.InetAddress.getLoopbackAddress(), Origins.LOOPBACK, null);
-    }
+    /** Lite's own routes that run a query on a database ({@link Mounted#runs}'s meaning): {@code query/run}. */
+    static final List<String> RUNS = List.of("/api/lite/v1/query/run");
 
-    /** {@code queryStore}: the directory {@code --query-store DIR} names -- the saved queries in it, DataCube's saved
-     *  pages in its {@code dataCube} -- or null, every call of the store's then refused. No file: source is read. */
-    public LegendHttpServer(int port, java.net.InetAddress bind, Origins origins,
-            java.nio.file.@com.legend.base.Nullable Path queryStore) throws IOException {
-        this(port, bind, origins, queryStore, NO_SOURCES);
-    }
-
-    /** {@link #LegendHttpServer(int, java.net.InetAddress, Origins, java.nio.file.Path)}, its file: sources read from
-     *  the folders {@code sources} names ({@link #sources}: {@code any}, {@code none}, or folders separated by the
-     *  platform's path separator). */
-    public LegendHttpServer(int port, java.net.InetAddress bind, Origins origins,
-            java.nio.file.@com.legend.base.Nullable Path queryStore, String sources) throws IOException {
-        this(port, bind, origins, queryStore, sources, LITE);
-    }
-
-    /** {@link #LegendHttpServer(int, java.net.InetAddress, Origins, java.nio.file.Path, String)} with {@code mount}'s
-     *  modules beside lite's own routes. */
-    public LegendHttpServer(int port, java.net.InetAddress bind, Origins origins,
-            java.nio.file.@com.legend.base.Nullable Path queryStore, String sources, Mount mount) throws IOException {
-        this(port, bind, origins, queryStore, sources, mount, WriteStall.DEFAULT);
-    }
-
-    /** {@link #LegendHttpServer(int, java.net.InetAddress, Origins, java.nio.file.Path, String, Mount)}, a streamed
-     *  answer cut once its client has accepted no bytes for {@code writeStall} ({@code --write-stall SECONDS};
-     *  {@link WriteStall}). Carried by the JDK's own server on {@code port} of {@code bind}. */
-    public LegendHttpServer(int port, java.net.InetAddress bind, Origins origins,
-            java.nio.file.@com.legend.base.Nullable Path queryStore, String sources, Mount mount,
-            java.time.Duration writeStall) throws IOException {
-        this(origins, queryStore, sources, mount, jdk(bind, port, new WriteStall(writeStall)));
-    }
-
-    /** The JDK's own server on {@code port} of {@code bind}, as a server's transport. */
-    private static Transport.Binder jdk(java.net.InetAddress bind, int port, WriteStall stall) {
-        return routes -> new JdkHttpTransport(bind, port, stall, routes);
-    }
+    /** The paths answered whatever is inside, under no limit of the transport's ({@link Transport.Binder}): health,
+     *  which whoever watches the server asks while every turn is taken (the serving path's step 2, D4). */
+    static final List<String> ALWAYS = List.of("/health");
 
     /**
-     * The server's routes, carried by the transport {@code transport} binds for them (the serving path's step 0): the
-     * one constructor every other reaches, and the one that names no HTTP server. The transport is bound where the
-     * JDK's server was created until step 0, after the settings are checked and before the routes are made, so what
-     * refuses a start, and in which order, is as it was.
+     * The server's routes, carried by the transport {@code transport} binds for them: the one constructor, and it
+     * names no HTTP server (the serving path's step 0; since step 2, 2026-12-12, the core holds no transport at all,
+     * and the constructors that took a port are gone with the JDK's server). {@code queryStore}: the directory
+     * {@code --query-store DIR} names -- the saved queries in it, DataCube's saved pages in its {@code dataCube} --
+     * or null, every call of the store's then refused. {@code sources}: the folders a model's file: sources may read
+     * ({@link #sources}: {@code any}, {@code none}, or folders separated by the platform's path separator).
+     * {@code mount}'s modules are served beside lite's own routes.
+     *
+     * <p>The settings are checked first, so a folder that is none refuses the start before anything is made. The
+     * transport is bound last, once the routes and the mount's modules are made, because it is handed the paths that
+     * run a query ({@link Mounted#runs}); until step 2 it was bound before the stores were opened.
      */
-    LegendHttpServer(Origins origins, java.nio.file.@com.legend.base.Nullable Path queryStore, String sources,
+    public LegendHttpServer(Origins origins, java.nio.file.@com.legend.base.Nullable Path queryStore, String sources,
             Mount mount, Transport.Binder transport) throws IOException {
         // the folders validated once, where the server starts: a folder that is none refuses the start, never every
         // query after it (the A delta audit's 5, 2026-11-11)
         validateSources(sources);
         this.liteRunner = ConnectionResolver.liteRunner(sources);
-        this.transport = transport.bind(new Entry());
         this.lspServer = new PureLspServer();
         this.origins = origins;
         this.queryStore = queryStore == null ? null
@@ -150,9 +136,13 @@ public class LegendHttpServer {
         this.cubeStore = queryStore == null ? null
                 : new SavedCubes(new FileCubeRecords(queryStore.resolve("dataCube")), System::currentTimeMillis);
         setupRoutes();
-        for (Routes module : mount.routes(new Context(sources, this.queryStore, this.cubeStore))) {
+        Mounted mounted = mount.routes(new Context(sources, this.queryStore, this.cubeStore));
+        for (Routes module : mounted.modules()) {
             route(module.prefix(), new ModuleHandler(module));
         }
+        List<String> runs = new java.util.ArrayList<>(RUNS);
+        runs.addAll(mounted.runs());
+        this.transport = transport.bind(new Entry(), List.copyOf(runs), ALWAYS);
     }
 
     /**
@@ -766,7 +756,8 @@ public class LegendHttpServer {
     /** The server's command line, its {@code --help}. */
     static final String USAGE = """
             legend-lite server: [PORT] [--query-store DIR] [--sources DIR]... [--engine NAME] [--query-log FILE]
-                                [--write-stall SECONDS] [--help]
+                                [--write-stall SECONDS] [--max-queries N] [--max-control N] [--max-body MIB]
+                                [--stop-wait SECONDS] [--help]
               PORT                the port to listen on (or $PORT; 8080 by default)
               --query-store DIR   the saved queries' directory (DataCube's saved pages in DIR/dataCube)
               --sources DIR       a folder a model's file: sources may read, repeatable (or $LEGEND_LITE_SOURCE_DIRS,
@@ -780,6 +771,17 @@ public class LegendHttpServer {
               --write-stall SECONDS  cut a streamed answer whose client has accepted no bytes for SECONDS, so its run
                                   lets its database go (20 by default; more than 0 and less than 30; a stalled
                                   client holds its database for about that long, and the requests behind it wait)
+              --max-queries N     the most requests that run a query inside at once; one over it waits for a turn
+                                  (the machine's processors by default: more finish no sooner on a database in
+                                  this process and each holds memory; raise it where queries run on another
+                                  machine; 1 to 10000)
+              --max-control N     the most requests of every other route inside at once (compile, plan, the LSP,
+                                  the stores; the processors by default, 4 at least; 1 to 10000); /health is under
+                                  neither limit and always answers
+              --max-body MIB      the most a request's body may be, in MiB; one over it is refused, a 413 (64 by
+                                  default; 1 to 2047)
+              --stop-wait SECONDS how long a stop waits for the requests inside before it ends them (10 by
+                                  default; 0 to 3600)
             Environment: LEGEND_LITE_BIND (the listen address, loopback by default), LEGEND_LITE_ALLOWED_ORIGINS (the
             pages beside loopback that may call it), LEGEND_LITE_SOURCE_DIRS (as
             --sources).""";
@@ -831,10 +833,12 @@ public class LegendHttpServer {
         return transport.port();
     }
 
-    /** THE SHIPPED SERVER'S ROOT (K2's server half, the user's ruling of 2026-11-18: "Product root, edge opt-in"): lite's
-     *  own server, started as {@link #serve} starts one, mounting beside lite's routes only the module its configuration
-     *  names ({@link #configured}): none by default. */
-    public static void main(String[] args) throws IOException {
+    /** THE SHIPPED SERVER'S ROOT, BUT ITS TRANSPORT (K2's server half, the user's ruling of 2026-11-18: "Product root,
+     *  edge opt-in"): lite's own server, started as {@link #serve} starts one, mounting beside lite's routes only the
+     *  module its configuration names ({@link #configured}): none by default. The shipped binary's {@code main} is
+     *  the transport module's ({@code com.legend.server.jetty.Main}, the serving path's step 2, 2026-12-12), which
+     *  calls this with its own {@code transport}: the core names none. */
+    public static void launch(String[] args, Transport.Maker transport) throws IOException {
         Mount mount;
         try {
             mount = configured(engineOf(args));
@@ -844,7 +848,7 @@ public class LegendHttpServer {
             System.exit(2);
             return;
         }
-        serve(args, mount);
+        serve(args, mount, transport);
     }
 
     /** The engine the startup settings name: {@code --engine NAME} of {@code args}, else none. */
@@ -880,9 +884,10 @@ public class LegendHttpServer {
 
     /** A server started from the command line's {@code args} and the environment (the port, {@code --query-store DIR},
      *  {@code --sources DIR}..., {@code LEGEND_LITE_BIND}, {@code LEGEND_LITE_ALLOWED_ORIGINS},
-     *  {@code LEGEND_LITE_SOURCE_DIRS}), {@code mount}'s modules beside lite's own routes: lite's own main, and the
-     *  shipped binary's root, the edge's. */
-    public static void serve(String[] args, Mount mount) throws IOException {
+     *  {@code LEGEND_LITE_SOURCE_DIRS}), {@code mount}'s modules beside lite's own routes, carried by the transport
+     *  {@code transport} makes for the address, the port, the write stall and the limits the settings name
+     *  ({@link Transport.Limits}: each a flag, each default read from the machine). */
+    public static void serve(String[] args, Mount mount, Transport.Maker transport) throws IOException {
         int port = 8080;
         String envPort = System.getenv("PORT");
         if (envPort != null && !envPort.strip().isEmpty()) {
@@ -896,6 +901,10 @@ public class LegendHttpServer {
         // a model's file: sources may read) [--help]
         java.nio.file.Path queryStore = null;
         String writeStall = null;
+        String maxQueries = null;
+        String maxControl = null;
+        String maxBody = null;
+        String stopWait = null;
         for (int i = 0; i < args.length; i++) {
             if ("--help".equals(args[i]) || "-h".equals(args[i])) {
                 System.out.println(USAGE);
@@ -908,10 +917,20 @@ public class LegendHttpServer {
             } else if ("--sources".equals(args[i]) && i + 1 < args.length) {
                 i++;   // read by sources(args, ...) below
             } else if ("--write-stall".equals(args[i]) && i + 1 < args.length) {
-                // how long a streamed answer's client may accept no bytes before it is cut (WriteStall; decision 10,
-                // accepted by the owner 2026-12-09); read where the server is made, a value that is no whole number
-                // of seconds from 1 to 29 refusing the start by name
+                // how long a streamed answer's client may accept no bytes before it is cut (Transport.Listen; decision
+                // 10, accepted by the owner 2026-12-09); read where the server is made, a value that is no whole
+                // number of seconds from 1 to 29 refusing the start by name
                 writeStall = args[++i];
+            } else if ("--max-queries".equals(args[i]) && i + 1 < args.length) {
+                // how much the transport takes in at once (Transport.Limits; the serving path's step 2, D4): read
+                // where the server is made, as --write-stall is, a value out of its range refusing the start by name
+                maxQueries = args[++i];
+            } else if ("--max-control".equals(args[i]) && i + 1 < args.length) {
+                maxControl = args[++i];
+            } else if ("--max-body".equals(args[i]) && i + 1 < args.length) {
+                maxBody = args[++i];
+            } else if ("--stop-wait".equals(args[i]) && i + 1 < args.length) {
+                stopWait = args[++i];
             } else if ("--query-log".equals(args[i]) && i + 1 < args.length) {
                 // the query log (step 9's S11, 2026-11-30): the planner's typed observer heard by the server, which
                 // owns the file; off unless named
@@ -943,18 +962,22 @@ public class LegendHttpServer {
                     + " file).");
         }
         LegendHttpServer server;
+        Transport.Limits limits;
         try {
-            server = new LegendHttpServer(port, address,
-                    Origins.fromEnv(System.getenv("LEGEND_LITE_ALLOWED_ORIGINS")), queryStore, sources, mount,
-                    WriteStall.of(writeStall));
+            limits = Transport.Limits.named(maxQueries, maxControl, maxBody, stopWait);
+            server = new LegendHttpServer(Origins.fromEnv(System.getenv("LEGEND_LITE_ALLOWED_ORIGINS")), queryStore,
+                    sources, mount,
+                    transport.at(new Transport.Listen(address, port, Transport.Listen.stall(writeStall), limits)));
         } catch (IllegalArgumentException refused) {
-            // a startup setting that names no folder, or a --write-stall that is no whole number of seconds from 1 to
-            // 29: refused by name, the server not started
+            // a startup setting that names no folder, a --write-stall that is no whole number of seconds from 1 to
+            // 29, or a limit out of its range: refused by name, the server not started
             System.err.println("ERROR: " + refused.getMessage());
             System.exit(2);
             return;
         }
         server.start();
+        // what is in force, said once: each default is read from this machine (Transport.Limits)
+        System.out.println("Limits: " + limits.said());
 
         System.out.println();
         System.out.println("======================================");

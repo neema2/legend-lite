@@ -55,7 +55,7 @@ final class ArrowScorecardTimingTest {
         database = dir.resolve("bench.duckdb");
         ArrowScorecardTest.generate(database, ArrowScorecardTest.ROWS);
         model = ArrowScorecardTest.Bench.model(database);
-        server = new LegendHttpServer(0, java.net.InetAddress.getLoopbackAddress(), LegendHttpServer.Origins.LOOPBACK,
+        server = Served.on(0, java.net.InetAddress.getLoopbackAddress(), LegendHttpServer.Origins.LOOPBACK,
                 null, dir.toString());
         server.start();
     }

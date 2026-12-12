@@ -34,7 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * ({@code LegendHttpServer.handle}): the origin's check, the route chosen by the path, CORS, the server's streamed
  * response and its 64 KiB all run; no port is bound and nothing is framed. What a transport does with an answer (a
  * length or chunks, a client that stops reading, the cut as a closed connection) is tested on a socket
- * ({@code ServerWireTest}, {@code StreamedResponseTest}, {@code WriteStallTest}).
+ * ({@code ServerWireTest}, {@code StreamedResponseTest}, {@code TransportLimitsTest}).
  *
  * <p>It holds the contract's rules a route must keep, and fails the call whose route breaks one, whatever the route
  * does with the refusal thrown into it: an exchange is answered once, no header is given after the answer went, and a
@@ -43,7 +43,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 final class Call implements Exchange {
 
     /** A server's transport that binds nothing: its routes are called through {@link Call}. */
-    static final Transport.Binder NO_SOCKET = routes -> new Transport() {
+    static final Transport.Binder NO_SOCKET = (routes, runs, always) -> new Transport() {
         @Override
         public void start() {
             throw new IllegalStateException("this server has no socket: its routes are called directly (Call)");
@@ -167,7 +167,8 @@ final class Call implements Exchange {
     /**
      * THE SAME ANSWER WITH AND WITHOUT A SOCKET: what {@code routes} answer {@code request} with no socket is what
      * {@code onTheWire} carried of the same request to routes made the same way. Compared: the status, every header a
-     * route gave (the wire's others are the transport's: the date and the framing's two), how the answer ended, and
+     * route gave (the wire's others are the transport's: the date, the framing's two, and the {@code Connection:
+     * close} Jetty answers a request that asked for the close with), how the answer ended, and
      * the body's bytes, ids and a saved record's times as words ({@link Wire#steady}). The transport's own part is
      * left aside: the framing, the status's words, and what it does with a body it may not send (an answer to a HEAD
      * carries none; a cut body arrives short, so what came is the start of what the route wrote).
@@ -181,7 +182,8 @@ final class Call implements Exchange {
         }
         assertEquals(onTheWire.status(), direct.status(), label + ": the status");
         List<String> carried = new ArrayList<>(onTheWire.headers());
-        carried.removeIf(h -> h.startsWith("content-length: ") || h.equals("transfer-encoding: chunked"));
+        carried.removeIf(h -> h.startsWith("content-length: ") || h.equals("transfer-encoding: chunked")
+                || h.equals("connection: close"));
         List<String> given = new ArrayList<>();
         for (String h : direct.headers()) {
             int colon = h.indexOf(": ");

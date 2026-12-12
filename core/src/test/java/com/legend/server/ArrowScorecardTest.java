@@ -185,7 +185,7 @@ final class ArrowScorecardTest {
         Path database = dir.resolve("bench.duckdb");
         generate(database, ROWS);
         model = Bench.model(database);
-        server = new LegendHttpServer(0, java.net.InetAddress.getLoopbackAddress(), LegendHttpServer.Origins.LOOPBACK,
+        server = Served.on(0, java.net.InetAddress.getLoopbackAddress(), LegendHttpServer.Origins.LOOPBACK,
                 null, dir.toString());
         server.start();
     }

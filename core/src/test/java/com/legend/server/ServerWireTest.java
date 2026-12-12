@@ -142,9 +142,9 @@ final class ServerWireTest {
 
     @BeforeAll
     static void start() throws IOException {
-        LegendHttpServer.Mount modules =
-                context -> List.of(STREAM, ANSWER, FAULT, echo("/test/echo", false), echo("/test/raw", true));
-        server = new LegendHttpServer(0, java.net.InetAddress.getLoopbackAddress(), LegendHttpServer.Origins.LOOPBACK,
+        LegendHttpServer.Mount modules = context -> new LegendHttpServer.Mounted(
+                List.of(STREAM, ANSWER, FAULT, echo("/test/echo", false), echo("/test/raw", true)), List.of());
+        server = Served.on(0, java.net.InetAddress.getLoopbackAddress(), LegendHttpServer.Origins.LOOPBACK,
                 store, LegendHttpServer.NO_SOURCES, modules);
         server.start();
         direct = Call.server(directStore, LegendHttpServer.NO_SOURCES, modules);
@@ -223,19 +223,19 @@ final class ServerWireTest {
     @DisplayName("health, the preflight and a path under no route; a stranger's page is refused before any of them")
     void healthAndNoRoute() throws IOException {
         pinned("""
-                GET /health => 200 OK |  | content-type: application/json | length 15 | {"status":"ok"}
-                GET /health, from an allowed page => 200 OK | cors | content-type: application/json | length 15 | {"status":"ok"}
-                GET /health, from a stranger's page => 403 Forbidden |  | content-type: application/json | length 56 | {"error":"origin not allowed: https://attacker.example"}
-                HEAD /health => 200 OK |  | content-type: application/json | no body |\s
+                GET /health => 200 OK |  | connection: close, content-type: application/json | length 15 | {"status":"ok"}
+                GET /health, from an allowed page => 200 OK | cors | connection: close, content-type: application/json | length 15 | {"status":"ok"}
+                GET /health, from a stranger's page => 403 Forbidden |  | connection: close, content-type: application/json | length 56 | {"error":"origin not allowed: https://attacker.example"}
+                HEAD /health => 200 OK |  | connection: close, content-type: application/json | length 15 |\s
                 GET /health, as HTTP/1.0 => 200 OK |  | content-type: application/json | length 15 | {"status":"ok"}
-                GET /healthz => 200 OK |  | content-type: application/json | length 15 | {"status":"ok"}
-                GET /health/x => 200 OK |  | content-type: application/json | length 15 | {"status":"ok"}
-                OPTIONS /anything, from an allowed page => 204 No Content | cors |  | no body |\s
-                OPTIONS /anything => 204 No Content |  |  | no body |\s
-                GET /nothing => 404 Not Found |  |  | length 0 |\s
-                POST /nothing, from an allowed page => 404 Not Found |  |  | length 0 |\s
-                GET /nothing, from a stranger's page => 403 Forbidden |  | content-type: application/json | length 56 | {"error":"origin not allowed: https://attacker.example"}
-                POST /api/lite/v1 => 404 Not Found |  |  | length 0 |\s
+                GET /healthz => 200 OK |  | connection: close, content-type: application/json | length 15 | {"status":"ok"}
+                GET /health/x => 200 OK |  | connection: close, content-type: application/json | length 15 | {"status":"ok"}
+                OPTIONS /anything, from an allowed page => 204 No Content | cors | connection: close | no body |\s
+                OPTIONS /anything => 204 No Content |  | connection: close | no body |\s
+                GET /nothing => 404 Not Found |  | connection: close | length 0 |\s
+                POST /nothing, from an allowed page => 404 Not Found |  | connection: close | length 0 |\s
+                GET /nothing, from a stranger's page => 403 Forbidden |  | connection: close, content-type: application/json | length 56 | {"error":"origin not allowed: https://attacker.example"}
+                POST /api/lite/v1 => 404 Not Found |  | connection: close | length 0 |\s
                 """,
                 get("/health"), get("/health").allowed(), get("/health").stranger(), request("HEAD", "/health"),
                 get("/health").http10(), get("/healthz"), get("/health/x"),
@@ -249,12 +249,12 @@ final class ServerWireTest {
     void lsp() throws IOException {
         String shutdown = "{\"jsonrpc\":\"2.0\",\"id\":7,\"method\":\"shutdown\"}";
         pinned("""
-                OPTIONS /lsp, from an allowed page => 204 No Content | cors |  | no body |\s
-                GET /lsp, from an allowed page => 405 Method Not Allowed | cors | content-type: application/json | length 30 | {"error":"Method not allowed"}
-                POST /lsp, a notification => 204 No Content |  | content-type: application/json | no body |\s
-                POST /lsp, a request, from an allowed page => 200 OK | cors | content-type: application/json | length 38 | {"jsonrpc":"2.0","id":7,"result":null}
-                POST /lsp, not JSON => 200 OK |  | content-type: application/json | length 75 | {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"Parse error"}}
-                POST /lspx => 200 OK |  | content-type: application/json | length 38 | {"jsonrpc":"2.0","id":7,"result":null}
+                OPTIONS /lsp, from an allowed page => 204 No Content | cors | connection: close | no body |\s
+                GET /lsp, from an allowed page => 405 Method Not Allowed | cors | connection: close, content-type: application/json | length 30 | {"error":"Method not allowed"}
+                POST /lsp, a notification => 204 No Content |  | connection: close, content-type: application/json | no body |\s
+                POST /lsp, a request, from an allowed page => 200 OK | cors | connection: close, content-type: application/json | length 38 | {"jsonrpc":"2.0","id":7,"result":null}
+                POST /lsp, not JSON => 200 OK |  | connection: close, content-type: application/json | length 75 | {"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"Parse error"}}
+                POST /lspx => 200 OK |  | connection: close, content-type: application/json | length 38 | {"jsonrpc":"2.0","id":7,"result":null}
                 """,
                 request("OPTIONS", "/lsp").allowed(), get("/lsp").allowed(),
                 post("/lsp", "{\"jsonrpc\":\"2.0\",\"method\":\"initialized\",\"params\":{}}").as("POST /lsp, a notification"),
@@ -267,11 +267,11 @@ final class ServerWireTest {
     @DisplayName("lite's operations: POST alone, the path decoded, a refusal in lite's shape")
     void liteOperations() throws IOException {
         pinned("""
-                OPTIONS /api/lite/v1/query/run, from an allowed page => 204 No Content | cors |  | no body |\s
-                POST /api/lite/v1/model/check, from an allowed page => 200 OK | cors | content-type: application/json | length 13 | {"errors":[]}
-                POST /api/lite/v1/model%2Fcheck => 200 OK |  | content-type: application/json | length 13 | {"errors":[]}
-                GET /api/lite/v1/query/run => 400 Bad Request |  | content-type: application/json | length 91 | {"kind":"request","message":"lite's operations take POST, not GET: /api/lite/v1/query/run"}
-                POST /api/lite/v1/nope => 400 Bad Request |  | content-type: application/json | length 73 | {"kind":"request","message":"no such legend-lite API: /api/lite/v1/nope"}
+                OPTIONS /api/lite/v1/query/run, from an allowed page => 204 No Content | cors | connection: close | no body |\s
+                POST /api/lite/v1/model/check, from an allowed page => 200 OK | cors | connection: close, content-type: application/json | length 13 | {"errors":[]}
+                POST /api/lite/v1/model%2Fcheck => 200 OK |  | connection: close, content-type: application/json | length 13 | {"errors":[]}
+                GET /api/lite/v1/query/run => 400 Bad Request |  | connection: close, content-type: application/json | length 91 | {"kind":"request","message":"lite's operations take POST, not GET: /api/lite/v1/query/run"}
+                POST /api/lite/v1/nope => 400 Bad Request |  | connection: close, content-type: application/json | length 73 | {"kind":"request","message":"no such legend-lite API: /api/lite/v1/nope"}
                 """,
                 request("OPTIONS", "/api/lite/v1/query/run").allowed(),
                 post("/api/lite/v1/model/check", A_CLASS).allowed(), post("/api/lite/v1/model%2Fcheck", A_CLASS),
@@ -282,9 +282,9 @@ final class ServerWireTest {
     @DisplayName("lite's data route: the rows as JSON and as Arrow, the run's id a header, an HTTP/1.0 client's the same")
     void liteRun() throws IOException {
         pinned("""
-                query/run in JSON, from an allowed page => 200 OK | cors | content-type: application/json, legend-execution-id: (a run's id) | length 234 | {"shape":"RELATION","columns":[{"name":"id","type":"Integer"},{"name":"name","type":"String"},{"name":"joined","type":"StrictDate"}],"rows":[[1,"Meridian Capital","2021-03-04"],[9223372036854775807,"Halberd Securities","2022-05-06"]]}
+                query/run in JSON, from an allowed page => 200 OK | cors | connection: close, content-type: application/json, legend-execution-id: (a run's id) | length 234 | {"shape":"RELATION","columns":[{"name":"id","type":"Integer"},{"name":"name","type":"String"},{"name":"joined","type":"StrictDate"}],"rows":[[1,"Meridian Capital","2021-03-04"],[9223372036854775807,"Halberd Securities","2022-05-06"]]}
                 query/run in JSON, as HTTP/1.0 => 200 OK |  | content-type: application/json, legend-execution-id: (a run's id) | length 234 | {"shape":"RELATION","columns":[{"name":"id","type":"Integer"},{"name":"name","type":"String"},{"name":"joined","type":"StrictDate"}],"rows":[[1,"Meridian Capital","2021-03-04"],[9223372036854775807,"Halberd Securities","2022-05-06"]]}
-                query/run in CSV => 400 Bad Request |  | content-type: application/json | length 82 | {"kind":"request","message":"a query runs in the format json or arrow, not 'csv'"}
+                query/run in CSV => 400 Bad Request |  | connection: close, content-type: application/json | length 82 | {"kind":"request","message":"a query runs in the format json or arrow, not 'csv'"}
                 """,
                 post("/api/lite/v1/query/run", run("json")).allowed().as("query/run in JSON, from an allowed page"),
                 post("/api/lite/v1/query/run", run("json")).http10().as("query/run in JSON, as HTTP/1.0"),
@@ -296,7 +296,8 @@ final class ServerWireTest {
             LiteV1Api.Answer routed = Held.route("/api/lite/v1/query/run", run("arrow"),
                     ConnectionResolver.liteRunner(LegendHttpServer.NO_SOURCES), LiteV1Api.Models.COMPILED);
             assertEquals(200, routed.status(), routed.json());
-            assertEquals("200 OK | " + (arrow.headers().isEmpty() ? "" : "cors") + " | content-type: "
+            assertEquals("200 OK | " + (arrow.headers().isEmpty() ? "" : "cors") + " | "
+                    + (arrow.version().equals("HTTP/1.0") ? "" : "connection: close, ") + "content-type: "
                     + routed.contentType() + ", legend-execution-id: (a run's id) | length " + routed.body().length,
                     sent.head(), arrow.label());
             assertArrayEquals(routed.body(), sent.body(), arrow.label());
@@ -308,10 +309,10 @@ final class ServerWireTest {
     @DisplayName("lite's user operation: POST at its own path alone")
     void user() throws IOException {
         pinned("""
-                OPTIONS /api/lite/v1/user, from an allowed page => 204 No Content | cors |  | no body |\s
-                POST /api/lite/v1/user, from an allowed page => 200 OK | cors | content-type: application/json | length 20 | {"user":"anonymous"}
-                GET /api/lite/v1/user => 400 Bad Request |  | content-type: application/json | length 105 | {"kind":"request","message":"lite's user operation is POST /api/lite/v1/user, not GET /api/lite/v1/user"}
-                POST /api/lite/v1/userx => 400 Bad Request |  | content-type: application/json | length 107 | {"kind":"request","message":"lite's user operation is POST /api/lite/v1/user, not POST /api/lite/v1/userx"}
+                OPTIONS /api/lite/v1/user, from an allowed page => 204 No Content | cors | connection: close | no body |\s
+                POST /api/lite/v1/user, from an allowed page => 200 OK | cors | connection: close, content-type: application/json | length 20 | {"user":"anonymous"}
+                GET /api/lite/v1/user => 400 Bad Request |  | connection: close, content-type: application/json | length 105 | {"kind":"request","message":"lite's user operation is POST /api/lite/v1/user, not GET /api/lite/v1/user"}
+                POST /api/lite/v1/userx => 400 Bad Request |  | connection: close, content-type: application/json | length 107 | {"kind":"request","message":"lite's user operation is POST /api/lite/v1/user, not POST /api/lite/v1/userx"}
                 """,
                 request("OPTIONS", "/api/lite/v1/user").allowed(), post("/api/lite/v1/user", "").allowed(),
                 get("/api/lite/v1/user"), post("/api/lite/v1/userx", ""));
@@ -326,13 +327,13 @@ final class ServerWireTest {
                 + "\"mapping\":\"demo::trading::TradingMapping\",\"runtime\":\"demo::trading::H2Runtime\"},"
                 + "\"taggedValues\":[]}";
         pinned("""
-                OPTIONS /api/lite/v1/queries/q1, from an allowed page => 204 No Content | cors |  | no body |\s
-                POST /api/lite/v1/queries, from an allowed page => 200 OK | cors | content-type: application/json | length 538 | {"id":"q1","name":"one","description":null,"groupId":"demo","artifactId":"trading","versionId":"0.0.0","originalVersionId":null,"executionContext":{"_type":"explicitExecutionContext","mapping":"demo::trading::TradingMapping","runtime":"demo::trading::H2Runtime"},"content":"|demo::trading::Trade.all()","lastUpdatedAt":(a time),"createdAt":(a time),"lastOpenAt":(a time),"deletedAt":null,"validUntil":null,"version":1,"taggedValues":[],"stereotypes":null,"defaultParameterValues":null,"owner":"anonymous","gridConfig":null}
-                GET /api/lite/v1/queries/q1 => 200 OK |  | content-type: application/json | length 538 | {"id":"q1","name":"one","description":null,"groupId":"demo","artifactId":"trading","versionId":"0.0.0","originalVersionId":null,"executionContext":{"_type":"explicitExecutionContext","mapping":"demo::trading::TradingMapping","runtime":"demo::trading::H2Runtime"},"content":"|demo::trading::Trade.all()","lastUpdatedAt":(a time),"createdAt":(a time),"lastOpenAt":(a time),"deletedAt":null,"validUntil":null,"version":1,"taggedValues":[],"stereotypes":null,"defaultParameterValues":null,"owner":"anonymous","gridConfig":null}
-                GET /api/lite/v1/queries/nope => 404 Not Found |  | content-type: application/json | length 64 | {"kind":"notFound","message":"no saved query has the ID 'nope'"}
-                GET /api/lite/v1/queries/%2E%2E%2Fq1 => 404 Not Found |  | content-type: application/json | length 65 | {"kind":"notFound","message":"no saved query has the ID '../q1'"}
-                DELETE /api/lite/v1/queries/q1, from an allowed page => 204 No Content | cors |  | no body |\s
-                DELETE /api/lite/v1/queries/q1 => 404 Not Found |  | content-type: application/json | length 62 | {"kind":"notFound","message":"no saved query has the ID 'q1'"}
+                OPTIONS /api/lite/v1/queries/q1, from an allowed page => 204 No Content | cors | connection: close | no body |\s
+                POST /api/lite/v1/queries, from an allowed page => 200 OK | cors | connection: close, content-type: application/json | length 538 | {"id":"q1","name":"one","description":null,"groupId":"demo","artifactId":"trading","versionId":"0.0.0","originalVersionId":null,"executionContext":{"_type":"explicitExecutionContext","mapping":"demo::trading::TradingMapping","runtime":"demo::trading::H2Runtime"},"content":"|demo::trading::Trade.all()","lastUpdatedAt":(a time),"createdAt":(a time),"lastOpenAt":(a time),"deletedAt":null,"validUntil":null,"version":1,"taggedValues":[],"stereotypes":null,"defaultParameterValues":null,"owner":"anonymous","gridConfig":null}
+                GET /api/lite/v1/queries/q1 => 200 OK |  | connection: close, content-type: application/json | length 538 | {"id":"q1","name":"one","description":null,"groupId":"demo","artifactId":"trading","versionId":"0.0.0","originalVersionId":null,"executionContext":{"_type":"explicitExecutionContext","mapping":"demo::trading::TradingMapping","runtime":"demo::trading::H2Runtime"},"content":"|demo::trading::Trade.all()","lastUpdatedAt":(a time),"createdAt":(a time),"lastOpenAt":(a time),"deletedAt":null,"validUntil":null,"version":1,"taggedValues":[],"stereotypes":null,"defaultParameterValues":null,"owner":"anonymous","gridConfig":null}
+                GET /api/lite/v1/queries/nope => 404 Not Found |  | connection: close, content-type: application/json | length 64 | {"kind":"notFound","message":"no saved query has the ID 'nope'"}
+                GET /api/lite/v1/queries/%2E%2E%2Fq1 => 404 Not Found |  | connection: close, content-type: application/json | length 65 | {"kind":"notFound","message":"no saved query has the ID '../q1'"}
+                DELETE /api/lite/v1/queries/q1, from an allowed page => 204 No Content | cors | connection: close | no body |\s
+                DELETE /api/lite/v1/queries/q1 => 404 Not Found |  | connection: close, content-type: application/json | length 62 | {"kind":"notFound","message":"no saved query has the ID 'q1'"}
                 """,
                 request("OPTIONS", "/api/lite/v1/queries/q1").allowed(),
                 post("/api/lite/v1/queries", query).allowed(), get("/api/lite/v1/queries/q1"),
@@ -344,11 +345,11 @@ final class ServerWireTest {
     @DisplayName("the diagram route: POST alone, its failures in its own shape")
     void diagram() throws IOException {
         pinned("""
-                OPTIONS /engine/diagram, from an allowed page => 204 No Content | cors |  | no body |\s
-                GET /engine/diagram => 405 Method Not Allowed |  | content-type: application/json | length 30 | {"error":"Method not allowed"}
-                POST /engine/diagram, no code => 400 Bad Request |  | content-type: application/json | length 32 | {"error":"Missing 'code' field"}
-                POST /engine/diagram, from an allowed page => 200 OK | cors | content-type: application/json | length 200 | {"classes":[{"id":"a::A","name":"A","package":"a","stereotype":"","description":"","tags":[],"properties":[{"name":"x","type":"Integer","multiplicity":"[1]"}]}],"associations":[],"generalisations":[]}
-                POST /engine/diagram, not JSON => 500 Internal Server Error |  | content-type: application/json | length 49 | {"error":"Expected null literal at line 1 col 1"}
+                OPTIONS /engine/diagram, from an allowed page => 204 No Content | cors | connection: close | no body |\s
+                GET /engine/diagram => 405 Method Not Allowed |  | connection: close, content-type: application/json | length 30 | {"error":"Method not allowed"}
+                POST /engine/diagram, no code => 400 Bad Request |  | connection: close, content-type: application/json | length 32 | {"error":"Missing 'code' field"}
+                POST /engine/diagram, from an allowed page => 200 OK | cors | connection: close, content-type: application/json | length 200 | {"classes":[{"id":"a::A","name":"A","package":"a","stereotype":"","description":"","tags":[],"properties":[{"name":"x","type":"Integer","multiplicity":"[1]"}]}],"associations":[],"generalisations":[]}
+                POST /engine/diagram, not JSON => 500 Server Error |  | connection: close, content-type: application/json | length 49 | {"error":"Expected null literal at line 1 col 1"}
                 """,
                 request("OPTIONS", "/engine/diagram").allowed(), get("/engine/diagram"),
                 post("/engine/diagram", "{}").as("POST /engine/diagram, no code"),
@@ -361,17 +362,17 @@ final class ServerWireTest {
             + " refusal while held; an HTTP/1.0 client's held whole")
     void aStreamedBody() throws IOException {
         pinned("""
-                OPTIONS /test/stream?size=10, from an allowed page => 204 No Content | cors |  | no body |\s
-                POST /test/stream?size=0 => 200 OK |  | content-type: application/octet-stream, x-test: streamed | length 0 |\s
-                POST /test/stream?size=10000, from an allowed page => 200 OK | cors | content-type: application/octet-stream, x-test: streamed | length 10000 | (10000 bytes, crc32 d1ffc4fc)
-                POST /test/stream?size=65536 => 200 OK |  | content-type: application/octet-stream, x-test: streamed | length 65536 | (65536 bytes, crc32 b11de6a1)
-                POST /test/stream?size=65537 => 200 OK |  | content-type: application/octet-stream, x-test: streamed | chunked, whole | (65537 bytes, crc32 73626115)
-                POST /test/stream?size=327803, from an allowed page => 200 OK | cors | content-type: application/octet-stream, x-test: streamed | chunked, whole | (327803 bytes, crc32 a204c5fa)
-                POST /test/stream?size=10000&fail, from an allowed page => 422 | cors | content-type: application/json | length 60 | {"kind":"data","message":"the run failed after 10000 bytes"}
-                POST /test/stream?size=100&none => 204 No Content |  | content-type: application/json | no body |\s
-                POST /test/stream?size=0, as HTTP/1.0 => 200 OK |  | content-type: application/octet-stream, x-test: streamed | no body |\s
+                OPTIONS /test/stream?size=10, from an allowed page => 204 No Content | cors | connection: close | no body |\s
+                POST /test/stream?size=0 => 200 OK |  | connection: close, content-type: application/octet-stream, x-test: streamed | length 0 |\s
+                POST /test/stream?size=10000, from an allowed page => 200 OK | cors | connection: close, content-type: application/octet-stream, x-test: streamed | length 10000 | (10000 bytes, crc32 d1ffc4fc)
+                POST /test/stream?size=65536 => 200 OK |  | connection: close, content-type: application/octet-stream, x-test: streamed | length 65536 | (65536 bytes, crc32 b11de6a1)
+                POST /test/stream?size=65537 => 200 OK |  | connection: close, content-type: application/octet-stream, x-test: streamed | chunked, whole | (65537 bytes, crc32 73626115)
+                POST /test/stream?size=327803, from an allowed page => 200 OK | cors | connection: close, content-type: application/octet-stream, x-test: streamed | chunked, whole | (327803 bytes, crc32 a204c5fa)
+                POST /test/stream?size=10000&fail, from an allowed page => 422 Unprocessable Entity | cors | connection: close, content-type: application/json | length 60 | {"kind":"data","message":"the run failed after 10000 bytes"}
+                POST /test/stream?size=100&none => 204 No Content |  | connection: close, content-type: application/json | no body |\s
+                POST /test/stream?size=0, as HTTP/1.0 => 200 OK |  | content-type: application/octet-stream, x-test: streamed | length 0 |\s
                 POST /test/stream?size=327803, as HTTP/1.0 => 200 OK |  | content-type: application/octet-stream, x-test: streamed | length 327803 | (327803 bytes, crc32 a204c5fa)
-                POST /test/stream?size=327803&fail, as HTTP/1.0 => 422 |  | content-type: application/json | length 61 | {"kind":"data","message":"the run failed after 327803 bytes"}
+                POST /test/stream?size=327803&fail, as HTTP/1.0 => 422 Unprocessable Entity |  | content-type: application/json | length 61 | {"kind":"data","message":"the run failed after 327803 bytes"}
                 """,
                 request("OPTIONS", "/test/stream?size=10").allowed(),
                 post("/test/stream?size=0", ""), post("/test/stream?size=10000", "").allowed(),
@@ -388,9 +389,13 @@ final class ServerWireTest {
     void aStreamedBodyCut() throws IOException {
         for (String after : List.of("fail", "none", "own")) {
             Wire.Answer cut = post("/test/stream?size=196608&" + after, "").send(server.getPort());
-            assertEquals("200 OK |  | content-type: application/octet-stream, x-test: streamed | chunked, cut",
+            assertEquals("200 OK |  | connection: close, content-type: application/octet-stream, x-test: streamed"
+                    + " | chunked, cut",
                     cut.head(), after);
-            assertTrue(cut.body().length >= LegendHttpServer.Streamed.HELD && cut.body().length < 196608,
+            // what came is what the route wrote before it failed, no more: Jetty sends each write as it is made, so
+            // every byte of them arrives (the JDK's server kept the last in its chunk buffer, and they never came);
+            // the cut is the last chunk that never comes, pinned above
+            assertTrue(cut.body().length >= LegendHttpServer.Streamed.HELD && cut.body().length <= 196608,
                     after + ": " + cut.body().length + " bytes came");
             // with no socket the routes say the same, and how: every byte written, then a throw with the body open
             Wire.Request asked = post("/test/stream?size=196608&" + after, "");
@@ -401,7 +406,7 @@ final class ServerWireTest {
             assertTrue(said.thrown() != null, after + ": a cut answer is a route's throw");
         }
         pinned("""
-                the server goes on serving => 200 OK |  | content-type: application/json | length 15 | {"status":"ok"}
+                the server goes on serving => 200 OK |  | connection: close, content-type: application/json | length 15 | {"status":"ok"}
                 """,
                 get("/health").as("the server goes on serving"));
     }
@@ -410,13 +415,13 @@ final class ServerWireTest {
     @DisplayName("a whole answer: its headers with it, none of a body under a 204")
     void aWholeAnswer() throws IOException {
         pinned("""
-                GET /test/answer?200&hello, from an allowed page => 200 OK | cors | content-type: text/plain, x-test: whole | length 5 | hello
-                GET /test/answer?200 => 200 OK |  | content-type: text/plain, x-test: whole | chunked, whole |\s
-                GET /test/answer?404&gone => 404 Not Found |  | content-type: text/plain, x-test: whole | length 4 | gone
-                GET /test/answer?204, from an allowed page => 204 No Content | cors | x-test: whole | no body |\s
-                GET /test/answer?204&ignored => 204 No Content |  | x-test: whole | no body |\s
-                HEAD /test/answer?200&hello => 200 OK |  | content-type: text/plain, x-test: whole | no body |\s
-                GET /test/answer?200, as HTTP/1.0 => 200 OK |  | content-type: text/plain, x-test: whole | no body |\s
+                GET /test/answer?200&hello, from an allowed page => 200 OK | cors | connection: close, content-type: text/plain, x-test: whole | length 5 | hello
+                GET /test/answer?200 => 200 OK |  | connection: close, content-type: text/plain, x-test: whole | length 0 |\s
+                GET /test/answer?404&gone => 404 Not Found |  | connection: close, content-type: text/plain, x-test: whole | length 4 | gone
+                GET /test/answer?204, from an allowed page => 204 No Content | cors | connection: close, x-test: whole | no body |\s
+                GET /test/answer?204&ignored => 204 No Content |  | connection: close, x-test: whole | no body |\s
+                HEAD /test/answer?200&hello => 200 OK |  | connection: close, content-type: text/plain, x-test: whole | length 5 |\s
+                GET /test/answer?200, as HTTP/1.0 => 200 OK |  | content-type: text/plain, x-test: whole | length 0 |\s
                 """,
                 get("/test/answer?200&hello").allowed(), get("/test/answer?200"), get("/test/answer?404&gone"),
                 get("/test/answer?204").allowed(), get("/test/answer?204&ignored"),
@@ -430,7 +435,7 @@ final class ServerWireTest {
                 GET /test/fault?throws => (no answer) |  |  | nothing |\s
                 GET /test/fault?unwritten => (no answer) |  |  | nothing |\s
                 POST /test/stream?size=100&own => (no answer) |  |  | nothing |\s
-                the server goes on serving => 200 OK |  | content-type: application/json | length 15 | {"status":"ok"}
+                the server goes on serving => 200 OK |  | connection: close, content-type: application/json | length 15 | {"status":"ok"}
                 """,
                 get("/test/fault?throws"), get("/test/fault?unwritten"), post("/test/stream?size=100&own", ""),
                 get("/health").as("the server goes on serving"));
@@ -440,9 +445,9 @@ final class ServerWireTest {
     @DisplayName("what a route reads: the method, the path decoded or as sent, the query as sent, the body's bytes")
     void whatARouteReads() throws IOException {
         pinned("""
-                PUT /test/echo/a%20b%2Fc?x=%20y&z, from an allowed page => 200 OK | cors | content-type: application/json | length 95 | {"method":"PUT","path":"/test/echo/a b/c","query":"x=%20y&z","body":"line one\\r\\nline two\\né"}
-                DELETE /test/raw/a%20b%2Fc?x=%20y&z, from an allowed page => 200 OK | cors | content-type: application/json | length 77 | {"method":"DELETE","path":"/test/raw/a%20b%2Fc","query":"x=%20y&z","body":""}
-                GET /test/echo => 200 OK |  | content-type: application/json | length 61 | {"method":"GET","path":"/test/echo","query":"null","body":""}
+                PUT /test/echo/a%20b%2Fc?x=%20y&z, from an allowed page => 200 OK | cors | connection: close, content-type: application/json | length 95 | {"method":"PUT","path":"/test/echo/a b/c","query":"x=%20y&z","body":"line one\\r\\nline two\\né"}
+                DELETE /test/raw/a%20b%2Fc?x=%20y&z, from an allowed page => 200 OK | cors | connection: close, content-type: application/json | length 77 | {"method":"DELETE","path":"/test/raw/a%20b%2Fc","query":"x=%20y&z","body":""}
+                GET /test/echo => 200 OK |  | connection: close, content-type: application/json | length 61 | {"method":"GET","path":"/test/echo","query":"null","body":""}
                 """,
                 request("PUT", "/test/echo/a%20b%2Fc?x=%20y&z", "line one\r\nline two\n\u00e9").allowed(),
                 request("DELETE", "/test/raw/a%20b%2Fc?x=%20y&z", "").allowed(), get("/test/echo"));

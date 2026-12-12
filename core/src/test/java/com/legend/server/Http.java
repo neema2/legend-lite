@@ -59,8 +59,21 @@ final class Http {
                     .getBytes(StandardCharsets.US_ASCII));
             out.write(payload);
             out.flush();
+            return read(socket.getInputStream(), progress);
+        }
+    }
+
+    /** The answer read from {@code raw}, a connection whose request has been sent: for a request this class does not
+     *  write (one in chunks, one with no body). */
+    static Response read(InputStream raw) throws IOException {
+        return read(raw, null);
+    }
+
+    private static Response read(InputStream raw, java.util.function.@com.legend.base.Nullable LongConsumer progress)
+            throws IOException {
+        {
             long sent = System.nanoTime();
-            InputStream in = new BufferedInputStream(socket.getInputStream(), 1 << 16);
+            InputStream in = new BufferedInputStream(raw, 1 << 16);
             String statusLine = line(in);
             if (statusLine == null) {
                 throw new IOException("no answer");

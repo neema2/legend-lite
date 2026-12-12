@@ -160,6 +160,39 @@ final class ArchitectureTest {
     }
 
     /**
+     * <strong>The core names no transport</strong> (the serving path's steps 1 and 2,
+     * docs/designs/2026-12-11-serving-path.md, signed off by the user 2026-12-12). Three halves of one wall:
+     * <ul>
+     *   <li>no class of the product or its edge depends on the JDK's HTTP server ({@code com.sun.net.httpserver}),
+     *       which carried the routes until step 2 and is gone from the product (the warehouse and the SDLC server are
+     *       other modules, with servers of their own, and are not judged here);</li>
+     *   <li>Jetty and slf4j are named by the transport's module alone ({@code com.legend.server.jetty},
+     *       {@code //core:jetty_transport}: the server's five jars, {@code tools/deps}' {@code SERVER_JARS}, have that
+     *       one user);</li>
+     *   <li>and nothing names the module: the server is handed its transport ({@code Transport.Binder}) by the
+     *       module's own {@code Main}, so the core and the edge stand without it.</li>
+     * </ul>
+     */
+    @Test
+    void theCoreNamesNoTransport() {
+        noClasses()
+            .should().dependOnClassesThat().resideInAnyPackage("com.sun.net.httpserver..")
+            .as("the serving path's step 2 (2026-12-12): no class of the product or its edge depends on the JDK's HTTP"
+              + " server -- the routes are carried by the transport the server is handed (server.Transport)")
+            .check(CORE_AND_EDGE_CLASSES);
+        noClasses().that().resideOutsideOfPackage("com.legend.server.jetty..")
+            .should().dependOnClassesThat().resideInAnyPackage("org.eclipse.jetty..", "org.slf4j..")
+            .as("the serving path's step 1 (2026-12-12): Jetty and slf4j are named by the transport's module alone"
+              + " (com.legend.server.jetty)")
+            .check(CORE_AND_EDGE_CLASSES);
+        noClasses().that().resideOutsideOfPackage("com.legend.server.jetty..")
+            .should().dependOnClassesThat().resideInAPackage("com.legend.server.jetty..")
+            .as("the serving path's step 2 (2026-12-12): nothing names the transport's module -- the server is handed"
+              + " its transport, and the module's own Main is what names both")
+            .check(CORE_AND_EDGE_CLASSES);
+    }
+
+    /**
      * <strong>The legend-sql wall (LEGEND_SQL_VISION.md).</strong> The SQL
      * layer is built to stand alone: it must not import the Pure compiler.
      * Frontend types meet SQL types only at the lowering boundary

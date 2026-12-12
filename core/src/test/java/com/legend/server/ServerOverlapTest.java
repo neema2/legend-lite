@@ -73,8 +73,9 @@ final class ServerOverlapTest {
                 return new LiteV1Api.Answer(200, "\"" + rawQuery + "\"");
             }
         };
-        LegendHttpServer server = new LegendHttpServer(0, InetAddress.getLoopbackAddress(),
-                LegendHttpServer.Origins.LOOPBACK, null, LegendHttpServer.NO_SOURCES, context -> List.of(hold));
+        LegendHttpServer server = Served.on(0, InetAddress.getLoopbackAddress(),
+                LegendHttpServer.Origins.LOOPBACK, null, LegendHttpServer.NO_SOURCES,
+                context -> new LegendHttpServer.Mounted(List.of(hold), List.of()));
         server.start();
         // the client closes after the first request is released (a close waits for its requests), the server last
         try (HttpClient client = HttpClient.newHttpClient()) {

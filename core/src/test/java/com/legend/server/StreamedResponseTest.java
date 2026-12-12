@@ -83,8 +83,9 @@ final class StreamedResponseTest {
 
     @BeforeAll
     static void start() throws IOException {
-        server = new LegendHttpServer(0, java.net.InetAddress.getLoopbackAddress(), LegendHttpServer.Origins.LOOPBACK,
-                null, LegendHttpServer.NO_SOURCES, context -> List.of(STREAM, MEETING));
+        server = Served.on(0, java.net.InetAddress.getLoopbackAddress(), LegendHttpServer.Origins.LOOPBACK,
+                null, LegendHttpServer.NO_SOURCES,
+                context -> new LegendHttpServer.Mounted(List.of(STREAM, MEETING), List.of()));
         server.start();
     }
 

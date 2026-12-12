@@ -11,7 +11,8 @@ alone, in 117 lines, is as fast. The gain is DuckDB's export, about 10 times the
 
 The evidence for `docs/designs/2026-12-11-serving-path.md`; the plan of work is `PLAN.md` beside this. Two cloud
 sessions' measurements (sections 1 to 5 on 2026-12-11; sections 6 to 12, the clean-sheet review's spikes, section 13,
-the baseline, and section 14, the server choice revalidated, on 2026-12-12), each run listed; nothing here is a gate,
+the baseline, section 14, the server choice revalidated, and section 15, the knee, on 2026-12-12), each run listed;
+nothing here is a gate,
 and no test reads this folder. The programs are in `probes/`, as run (but `Hand.java`, reshaped since for section 13:
 section 3 says how).
 
@@ -41,6 +42,12 @@ the client that leaves while its route computes, which none of the four passes; 
 bytes (Tomcat is fewer jars). Undertow comes closest, on eleven jars. Tomcat has no wait that holds no thread and no
 limit on a body. Helidon never cuts a stalled reader, and its virtual threads are held by native calls, which is what
 a DuckDB query is.
+
+**What section 15 added: the knee.** How many queries at once are worth admitting, measured on step 2's server at the
+user's question: on 4 processors nothing is finished faster with more than 4 inside, 8 take twice the memory and
+time for the same bytes a second, and 16 exports at once ended the process. And a defect of today's server, the JDK's
+as Jetty's: where short queries on one DuckDB file overlap, about 1 to 5 in 100 are refused with a 500, and none
+with a connection to the file held open.
 
 ## Where and with what
 
@@ -693,3 +700,122 @@ the body's bound are ours), or HTTP/2 without three more jars (Undertow).
 Not run: TLS and HTTP/2 on any but Jetty (section 12); many connections at once (this is a check of behaviour, not a
 load test); each server's request log; Netty, HttpCore, Grizzly and Vert.x (read from their jars, above); how long
 each project has been run in production, which nothing here measures.
+
+## 15. The knee: how many queries at once (`probes/KneeProbeTest.java`, 2026-12-12)
+
+**Question** (the user, 2026-12-12, of step 2's limits): "what is the expert way to do this".
+
+**Why it was owed.** Step 2 was built admitting `max(8, 2 x processors)` queries at once: a number chosen, not
+measured. Section 13 (b) ran 1, 2, 4 and 8 exports at once on main, for their time; nothing had measured where what
+the server finishes a second stops rising, what a level costs in memory, or a short query.
+
+**What was run** (`knee/runs.txt` holds every line). One DuckDB file of 10M rows, through `query/run` on Jetty over a
+socket, on PR #270's branch, in the session's container (4 processors, 15 GB). Two requests: a group-by over every
+row (100 groups back, JSON, 73 ms alone: the database is the work) and the scorecard's export (every row, sorted,
+Arrow, 553 MB, 12 s alone: the answer is the work). Each client sends its request again as soon as it is answered,
+20 s a level. First with the transport's own limit out of the way, so the number of clients is the number inside;
+then 16 clients with the limit at the processors.
+
+### (a) The numbers
+
+No limit (as many inside as clients):
+
+| At once | Group-by: a second | a request | Export: MB a second | a request | resident, peak |
+|---|---|---|---|---|---|
+| 1 | 13.7 | 73 ms | 46 | 11.9 s | 1.7 GB |
+| 2 | 23.0 | 87 ms | 90 | 12.2 s | 2.6 GB |
+| 4 | 32.4 | 123 ms | 140 | 15.8 s | 4.4 GB |
+| 8 | 38.3 | 209 ms | 134 | 33.0 s | 8.5 GB |
+| 16 | 38.5 | 416 ms | the process killed for memory at 12.7 GB resident | | |
+
+(Run 2; run 1's exports read 42, 85, 149 and 143 MB a second and 1.5, 2.5, 4.1 and 7.7 GB. The group-by's resident
+memory stayed under 0.8 GB at every level.)
+
+Sixteen clients, at most 4 inside (the processors), the rest waiting outside the database:
+
+| Request | A second | a request, as its client saw it | resident, peak |
+|---|---|---|---|
+| Group-by | 39.8 and 39.2 (two runs) | 402 and 409 ms | 1.2 GB |
+| Export | 147 and 170 MB | 60 and 52 s | 4.5 GB |
+
+### (b) What it says
+
+- **Nothing is finished faster with more than the processors inside.** The export stops rising at 4 and is no faster
+  at 8. The group-by seemed to rise to 8 (38.3 a second against 32.4 at four clients), but with 16 clients and four
+  inside it finishes 39 to 40 a second: the rise was the four clients' own turnaround leaving a place empty, not the
+  database doing more.
+- **What more inside costs is memory, and time.** A running export holds about 1 GB outside the heap: twice its
+  answer's size, as section 13 (d) found of a smaller one (the driver builds the answer whole before its first row,
+  until step 4's cursors). Eight at once took twice the memory and twice the time of four for the same bytes a
+  second; sixteen ended the process. With four inside, sixteen clients were all answered, at the best rate measured,
+  inside 4.5 GB.
+- **So the limit's default is the processors**, not `max(8, 2 x processors)`: on this machine the built default (8)
+  is the row that doubles memory and time for nothing. This is for a database that computes in this process
+  (DuckDB). A query that waits on a database elsewhere (Postgres, Snowflake, BigQuery) uses none of this machine's
+  processors while it waits, and its right number is that database's; step 6's kept databases, one bound a
+  database, is where that is set. Until then the one limit is a setting, so a deployment in front of a warehouse can
+  raise it.
+- **What a waiting client sees** is its turn's wait: 52 to 60 s a request with sixteen exports and four inside. The
+  wait is not bounded until step 6's "busy".
+- **The limit is what bounds memory today**: the number inside times twice an answer's size, and an answer's size
+  is the client's to choose. Step 4's cursors take the answer's size out of it.
+
+### (c) A defect it found: a short query on a DuckDB file can fail when requests overlap
+
+- **What was seen.** At 4 at once the group-by was refused 29 times of about 650 (run 2), and 11, 11 and 8 times in
+  three more levels (run 5); with 16 clients and at most 4 inside, 6 and 41 times of about 790. Never at 1, 2, 8 or
+  16 inside. Each is a 500 from where the server opens the file (`exec/Sessions.open`, the driver's
+  `getConnection`): `Binder Error: Unique file handle conflict: Cannot attach "bench" - the database file "..." is
+  already attached by database "bench"`.
+- **It is not Jetty's.** The JDK's server, on step 0's branch with main merged, refused 7 of about 570 at 4 at once
+  and none at 1, 2, 8 or 16 (run 4).
+- **Its trigger is the file opened and closed once a request** (step 6's "today": "a file or server database is
+  opened anew for every request"). With one connection to the file held open in the process beside the requests,
+  three levels at 4 at once had no refusal, and finished 40 to 41 requests a second against 30 to 36 (run 5).
+- **Its cause was not found.** The driver alone, N threads each opening the same 10M-row file, running the query and
+  closing, refused nothing at 1 to 16 threads (`probes/AttachRace.java`), so what in the server's path makes the
+  difference is not known. That the database is closed while another request opens it fits every run (no refusal
+  while some connection always holds the file: one held on purpose, or 8 or 16 requests always inside) and is
+  unproven.
+- **What follows.** Step 6 as planned keeps in-memory databases and leaves a file's database as today. Today is wrong
+  where requests overlap: a file's database wants keeping too, at least across overlapping requests. It is a
+  decision for the user (D27).
+
+Not run: a database elsewhere (Postgres or a warehouse), where a query's wait uses none of this machine's
+processors; another machine (every number is this container's, one run or two a level); H2; lite's JSON for a large
+answer; requests of mixed kinds at once.
+
+## 16. The limits as flags and the provider by its service file, run on the shipped binary (2026-12-12)
+
+What section 15 recommended, as built on the user's answers of that day (`PLAN.md` section 3: "should it all be
+configurable based on server size and connection pool config"; "For logs your pick"), and section 11's two runs left
+"for the step's code": the request's line through the provider, and the provider found by a service file. Run on the
+machine of section 15 (4 processors), with `bazel-bin/core/server 18473 --max-queries 3 --max-body 8`.
+
+- **The limits in force, said at the start** (standard output): `Limits: 3 queries at once (--max-queries), 4 other
+  requests (--max-control), a body of 8 MiB at most (--max-body), a stop that waits 10 s (--stop-wait); 4
+  processors`. With no flag the first number is 4, the processors.
+- **The provider by its service file** (standard error, whole, the JVM's own two "Picked up" lines and the server's
+  note on `--sources` aside): slf4j prints nothing of its own, neither section 11's three warnings nor the one line
+  the property cost; Jetty's lines and each request's line arrive on the JDK's logger, one line each.
+
+  ```
+  2026-12-12T19:36:43.126+0000 INFO org.eclipse.jetty.server.Server: jetty-12.1.16; built: 2026-12-02T05:03:45.067Z; git: dce2fbc10abcc2da9f2bbbe3cebbc319102b21a8; jvm 25.0.4+7-LTS
+  2026-12-12T19:36:43.170+0000 INFO org.eclipse.jetty.server.AbstractConnector: Started oejs.ServerConnector@6b26e945{HTTP/1.1, (http/1.1)}{127.0.0.1:18473}
+  2026-12-12T19:36:43.171+0000 INFO org.eclipse.jetty.server.Server: Started oejs.Server@318ba8c8{STARTING}[12.1.16,sto=10000] @47ms
+  2026-12-12T19:36:43.769+0000 INFO com.legend.server.request: GET /health 200 0 15 32
+  2026-12-12T19:36:43.777+0000 INFO com.legend.server.request: POST /health 200 0 15 1
+  2026-12-12T19:36:43.807+0000 INFO com.legend.server.request: POST /api/lite/v1/model/check 413 0 474 13
+  ```
+
+  The last line is a body of 9 MB against `--max-body 8`: refused, a 413, by the transport.
+- **A value out of its range refuses the start by name**, exit code 2 each: `--max-queries 0` ("--max-queries must
+  be from 1 to 10000, not 0"), `--max-control lots` ("--max-control takes a whole number from 1 to 10000, not
+  lots"), `--max-body 4096` ("--max-body must be from 1 to 2047, not 4096"), `--stop-wait -3` ("--stop-wait takes a
+  whole number from 0 to 3600, not -3").
+- **Both limits full, `/health` answers:** `TransportLimitsTest`, at 2 and 2: two queries inside and six waiting, two
+  of another route inside and four waiting, and twenty health checks each answered at once; the queries then let go
+  all run while the other routes' line still stands.
+- **Section 15's probe** (`probes/KneeProbeTest.java`) names the limits as they were when it ran
+  (`JettyTransport.Limits`, `JettyTransport.maker`); they are core's `Transport.Limits` since, carried in
+  `Transport.Listen`. Its rows "limit of 4 inside" are this build's default on that machine.

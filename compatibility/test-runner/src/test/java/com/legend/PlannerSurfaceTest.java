@@ -2284,7 +2284,7 @@ class PlannerSurfaceTest {
         StringBuilder edge = new StringBuilder();
         for (com.legend.server.LegendHttpServer.Routes r : com.legend.edge.EdgeServer.UPSTREAM.routes(
                 new com.legend.server.LegendHttpServer.Context(com.legend.server.LegendHttpServer.NO_SOURCES, null,
-                        null))) {
+                        null)).modules()) {
             edge.append("\n        route(\"").append(r.prefix()).append("\", edge);");
         }
         return read(HTTP_SOURCE) + edge;

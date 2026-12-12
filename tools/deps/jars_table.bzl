@@ -1,7 +1,8 @@
 """THE PRODUCT'S JARS, the table: the third-party jars our programs run with, each fetched by http_jar (jars.bzl).
 
 docs/BUILD_REBUILD_DESIGN_2026_10_05.md, section 5b. These are leaf jars: each is a JDBC driver with no dependency it
-needs at run time, so no Maven resolution is wanted. rules_jvm_external
+needs at run time, or one of a small closure listed whole (MongoDB's driver, four jars; the server's Jetty, five), so
+no Maven resolution is wanted. rules_jvm_external
 stays for the pools that resolve trees (pools.bzl): upstream, the engine runner, TeaVM, test tooling and compiler
 plugins.
 
@@ -158,6 +159,38 @@ JARS = {
         coordinate = "org.mongodb:bson-record-codec:5.13.0",
         sha256 = "0f6aca2c3c4b3c63e0c1fea65147c51af02be5d8d940f298abb3dc0906ca1ba0",
         users = ["core", "testing"],
+    ),
+    # THE SERVER'S JARS (the serving path's steps 1 and 2, docs/designs/2026-12-11-serving-path.md, signed off by the
+    # user 2026-12-12; tools/deps' SERVER_JARS): Jetty 12.1.16's core as published, and the one jar it needs, slf4j's
+    # API. Five jars, each other's whole published closure (their POMs name each other and slf4j-api; jetty-jmx is
+    # optional): no servlet, HTTP/2, JMX or WebSocket module, nothing merged or trimmed
+    # (docs/records/serving-path-2026-12-11/HOMEWORK.md, section 4). EPL-2.0 or Apache-2.0 (Jetty); MIT (slf4j). One
+    # user, the module that adapts the server's transport to Jetty: no other code of the product names Jetty or slf4j.
+    # Each checked against Maven Central's published sha256 on 2026-12-12.
+    "jetty_server": struct(
+        coordinate = "org.eclipse.jetty:jetty-server:12.1.16",
+        sha256 = "3cd4768b25c1e7d764585e485ea1a5e6bfcb3140bb8751a6cf11bec4bdd6ccd9",
+        users = ["core:jetty_transport"],
+    ),
+    "jetty_http": struct(
+        coordinate = "org.eclipse.jetty:jetty-http:12.1.16",
+        sha256 = "cf30fbee766db7c495bfdb6e3057a46be9704a3add47165ecb3eeb4a6b468613",
+        users = ["core:jetty_transport"],
+    ),
+    "jetty_io": struct(
+        coordinate = "org.eclipse.jetty:jetty-io:12.1.16",
+        sha256 = "ade89a3ef354f37e04db012b22aaf611ee9abc8b7fa419c69e9913fd9d42e3c9",
+        users = ["core:jetty_transport"],
+    ),
+    "jetty_util": struct(
+        coordinate = "org.eclipse.jetty:jetty-util:12.1.16",
+        sha256 = "6c9e18106ab47835af6c5ae51c10b8a2029b75abfe8e1d992508d8639b140fe7",
+        users = ["core:jetty_transport"],
+    ),
+    "slf4j_api": struct(
+        coordinate = "org.slf4j:slf4j-api:2.0.20",
+        sha256 = "7e1446499b359675d8aabe6af2de86b85e72ae8a2a932c0b40d0e5ba57097439",
+        users = ["core:jetty_transport"],
     ),
 }
 

@@ -34,8 +34,9 @@ about work (type-check bodies, lower, SQL, execute). Read `docs/TENETS.md` befor
 (and `PctDisciplineTest`, and compatibility's system guards under `compatibility/test-runner/src/test`) are this file's
 rules in mechanical form. A ceiling, pin, or allowlist entry moves ONLY with a dated justification comment naming the
 task/incident — never as an edit-in-passing to make a build green (`docs/FOUNDATIONS_PLAN.md` §0.4). **Two ledgers are
-stricter:** `OneEqualityLedgerTest`'s and `OneSeamLedgerTest`'s pins, and the one-seam places' lists of hook types,
-move up ONLY on the user's own word, never by a dated note.
+stricter:** `OneEqualityLedgerTest`'s and `OneSeamLedgerTest`'s pins, the one-seam places' lists of hook types, and
+the door's named entries (`OneSeamScoreboardTest.DOOR_ENTRIES`) move up ONLY on the user's own word, never by a dated
+note.
 
 ## The rules
 
@@ -92,6 +93,8 @@ shrink-only (the old measure); the zero-calls number is CONVENTION until the gua
 door's input, the door's presenter, and the harness's door table; a seam is added, or a place's hook types grow, only
 on the user's word. **The finish line is ZERO calls into a hook from outside its place, and zero flags** (a hook and a
 flag as the ruling defines them); fewer ifs, an if behind an interface or a do-nothing object is NOT consolidated.
+Two calls are the door's named entries, in none of the counts: the server's transport handing the routes a request,
+and its module's `main` starting the server (amended 2026-12-12); every other call counts.
 **Every report leads with** "calls from outside a hook's place N -> 0; flags M -> 0; hook types K, each listed" (until
 the guard measures it, the old measure: "hooks N -> target 4; call sites M -> target 4").
 
