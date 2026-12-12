@@ -29,8 +29,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * extra lanes, and this card with them (the owner's ruling, 2026-12-09, on P0's pull request: "Gate PRs on the
  * measures that repeat; move the timing measures to the nightly", because "first byte measured up to 11% against its
  * 12% gate on Linux, so as a PR gate it would turn unrelated PRs red"). The rows, their pins, tolerances and slack are
- * {@link ArrowScorecardTest}'s, unchanged; each row is gated on Linux x86_64 alone, and printed, not gated, anywhere
- * else. Measured alone ({@code exclusive}): a shard runs more than one test at once.
+ * {@link ArrowScorecardTest}'s; each pinned row is gated on Linux x86_64 alone, and printed, not gated, anywhere
+ * else. Speed has no pin since 2026-12-12 ({@link ArrowScorecardTest#PINS}): it is measured and printed here, and
+ * gated nowhere, until the nightly's own runs pin it. Measured alone ({@code exclusive}): a shard runs more than one
+ * test at once.
  *
  * <p>Measured as the one card measured them, after the same warm-up. Until the split, JUnit's default order (by the
  * methods' names' hashes) ran the planted copies first, then the allocation rows and the same answer, all in the same
