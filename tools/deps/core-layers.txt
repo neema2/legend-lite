@@ -227,3 +227,8 @@ saved_queries	base json
 # 2026-11-09 (the full audit): `server_lib` reaches no runtime library -- the server hands pure/v1 the product door;
 # `cache`, `lowering` and `setup` were declared and unused.
 server_lib	base compiler compiler_element_type database error execution execution_plan json lite_v1 model parser plan planner protocol result saved_queries sql_dialect
+# 2026-12-12 (the serving path's step 2, docs/designs/2026-12-11-serving-path.md): `jetty_transport`, Jetty's core as the
+# server's one transport and the shipped server's main. It reaches `server_lib` (the transport contract it adapts, and
+# the server it starts) and base, and it is the ONE library that reaches the server's five jars (tools/deps' SERVER_JARS:
+# CoreClosureTest holds them out of //core:core and the planners' closures); no layer reaches it.
+jetty_transport	@@+product_jars+jetty_http//jar:jar @@+product_jars+jetty_io//jar:jar @@+product_jars+jetty_server//jar:jar @@+product_jars+jetty_util//jar:jar @@+product_jars+slf4j_api//jar:jar base server_lib

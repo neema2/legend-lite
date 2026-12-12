@@ -497,6 +497,8 @@ legend_java_library(
         "//compatibility/test-harness:test_harness",
         "//core:drivers",
         "//core:duckdb_cells",
+        # the server's transport (the serving path's step 2, 2026-12-12): a library of //core:core_jars
+        "//core:jetty_transport",
         "//core:mongodb_connector",
         "//core:mongodb_planted",
         "//core:postgres_cells",

@@ -16,18 +16,18 @@
     "org.junit.platform:junit-platform-suite-engine": 500764370,
     "org.junit.vintage:junit-vintage-engine": -2023561915,
     "org.junit:junit-bom": 780597989,
-    "org.slf4j:slf4j-api": -779508205,
+    "org.slf4j:slf4j-api": -1656080080,
     "repositories": -1949687017
   },
   "__RESOLVED_ARTIFACTS_HASH": {
     "com.googlecode.javaewah:JavaEWAH": -1970338061,
-    "com.tngtech.archunit:archunit": -1747516524,
-    "com.tngtech.archunit:archunit-junit5": 64083264,
-    "com.tngtech.archunit:archunit-junit5-api": -1166365056,
-    "com.tngtech.archunit:archunit-junit5-engine": -415400009,
+    "com.tngtech.archunit:archunit": 1910948186,
+    "com.tngtech.archunit:archunit-junit5": 524592710,
+    "com.tngtech.archunit:archunit-junit5-api": 1878055084,
+    "com.tngtech.archunit:archunit-junit5-engine": -119082255,
     "com.tngtech.archunit:archunit-junit5-engine-api": -1999613025,
     "org.apiguardian:apiguardian-api": 1279798469,
-    "org.eclipse.jgit:org.eclipse.jgit": 1435746452,
+    "org.eclipse.jgit:org.eclipse.jgit": 799243866,
     "org.junit.jupiter:junit-jupiter": -1475327855,
     "org.junit.jupiter:junit-jupiter-api": 1311968689,
     "org.junit.jupiter:junit-jupiter-engine": -1815974107,
@@ -41,7 +41,7 @@
     "org.junit.platform:junit-platform-suite-engine": -1600138869,
     "org.junit.vintage:junit-vintage-engine": 1763625190,
     "org.opentest4j:opentest4j": -1711174392,
-    "org.slf4j:slf4j-api": -376377807
+    "org.slf4j:slf4j-api": -736053657
   },
   "artifacts": {
     "com.googlecode.javaewah:JavaEWAH": {
@@ -172,9 +172,9 @@
     },
     "org.slf4j:slf4j-api": {
       "shasums": {
-        "jar": "a79502b8abdfbd722846a27691226a4088682d6d35654f9b80e2a9ccacf7ed47"
+        "jar": "7e1446499b359675d8aabe6af2de86b85e72ae8a2a932c0b40d0e5ba57097439"
       },
-      "version": "2.0.12"
+      "version": "2.0.20"
     }
   },
   "dependencies": {

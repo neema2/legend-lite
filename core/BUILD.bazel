@@ -445,8 +445,9 @@ legend_java_library(
 legend_java_library(
     name = "jetty_transport",
     srcs = glob(["src/main/jetty/**/*.java"]),
+    # the server's library alone, never the umbrella: its layer line (tools/deps/core-layers.txt) is these seven
     deps = [
-        ":core",
+        ":server_lib",
         "//base",
         "@jetty_http//jar",
         "@jetty_io//jar",
@@ -2877,6 +2878,9 @@ junit_test(
         # :product_jars held them -- NoEagerTypeReferencesTest LOADS every class of its list -- left the same day, when
         # this target's list became :core_jars)
         ":duckdb_cells",
+        # the server's transport (the serving path's step 2, 2026-12-12): a product library of :core_jars, so judged
+        # and loaded as the others are
+        ":jetty_transport",
         ":mongodb_connector",
         ":postgres_cells",
     ],
@@ -2964,6 +2968,8 @@ junit_test(
         ":core_tests_lib",
         ":core_edge_tests_lib",
         ":duckdb_cells",
+        # the server's transport (the serving path's step 2, 2026-12-12): a product library of :core_jars
+        ":jetty_transport",
         ":mongodb_connector",
         # the MongoDB choke rule's planted violator, compiled against the driver (the C final audit's J3, 2026-11-12)
         ":mongodb_planted",
@@ -2998,7 +3004,9 @@ java_jars(
     # state guard holds its constants
     # (_TEST_RUNNER_TARGETS beside the core's from step 9's S1 until S6's count 8, 2026-11-30: the product's jars are
     # the product's -- the test runner's are //test-runner:jars, judged by the test runner's own guard target)
-    deps = _CORE_TARGETS + ["//arrow_ipc", ":duckdb_cells", ":mongodb_connector", ":postgres_cells"],
+    # :jetty_transport (the serving path's step 2, 2026-12-12): the server's transport is product code, judged by
+    # every rule that judges the product's classes (Jetty's own jars are not: transitive = False)
+    deps = _CORE_TARGETS + ["//arrow_ipc", ":duckdb_cells", ":jetty_transport", ":mongodb_connector", ":postgres_cells"],
 )
 
 # THE CORE'S OWN JARS (step 9's S6, 2026-11-30): the product's jars less the test runner's -- what the core is, which
@@ -3010,7 +3018,8 @@ java_jars(
     testonly = True,
     rlocation_paths = True,
     transitive = False,
-    deps = _CORE_TARGETS + ["//arrow_ipc", ":duckdb_cells", ":mongodb_connector", ":postgres_cells"],
+    # (:jetty_transport: as :product_jars above, the serving path's step 2, 2026-12-12)
+    deps = _CORE_TARGETS + ["//arrow_ipc", ":duckdb_cells", ":jetty_transport", ":mongodb_connector", ":postgres_cells"],
     # the test runner's and compatibility's guard targets read the core's classes beside their own (step 9's S6, count
     # 8, 2026-11-30): a reachability rule follows a call into the core
     visibility = ["//compatibility/test-runner:__pkg__", "//test-runner:__pkg__"],
@@ -3195,7 +3204,9 @@ genquery(
 )
 
 # THE ROOT CHECK'S BITE: a planted shipped artifact rooted at the edge, its main class EdgeServer and its runtime the
-# edge's library -- found by the planted queries alone (ShippedArtifactRootsTest.theRootCheckBites)
+# edge's library -- found by the planted queries alone (ShippedArtifactRootsTest.theRootCheckBites). The two plants
+# are found by their main_class ATTRIBUTE and never run: EdgeServer has had no main method since the serving path's
+# step 2 (2026-12-12: the shipped server's one main is the transport module's, com.legend.server.jetty.Main).
 legend_java_binary(
     name = "planted_edge_rooted_artifact",
     testonly = True,

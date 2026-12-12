@@ -27,6 +27,16 @@ genquery(
     scope = ["//core:drivers"],
 )
 
+# THE SERVER'S JARS (the serving path's step 1, 2026-12-12): every external jar the shipped server reaches --
+# //core:server, the one artifact that carries a network server. CoreClosureTest holds it to the drivers and the
+# server's five (Jetty's core and slf4j's API), named, and holds those five out of every planner's closure below.
+genquery(
+    name = "server_closure",
+    expression = "kind(\"jvm_import|java_import\", deps(//core:server) except deps(//tools/nullaway:nullaway))",
+    opts = ["--noimplicit_deps"],
+    scope = ["//core:server"],
+)
+
 # spec reads the pinned checkouts as FILES and imports no upstream Java (its
 # SpecBoundaryTest bans the imports; this bans the jars) — the half of the old
 # gate 2 convergence check that pools alone do not make true.
@@ -37,17 +47,27 @@ genquery(
     scope = ["//spec:spec_tests_lib"],
 )
 
+# what CoreClosureTest reads: core's, the drivers', the shipped server's and spec's jars, and the five planners'
+# closures (made below for ArrowClosureTest), which hold none of the server's jars (the serving path's step 1)
+_CORE_CLOSURES = [
+    "core_closure",
+    "drivers_closure",
+    "server_closure",
+    "spec_closure",
+    "plan_side_closure",
+    "wasm_closure",
+    "wasm_engine_closure",
+    "native_closure",
+    "native_image_closure",
+]
+
 junit_test(
     name = "core_closure_test",
     memory_mb = 768,
     size = "small",
     srcs = ["CoreClosureTest.java"],
-    data = [
-        ":core_closure",
-        ":drivers_closure",
-        ":spec_closure",
-    ],
-    jvm_flags = ["-Dclosure.%s=$(rlocationpath :%s)" % (c, c) for c in ["core_closure", "drivers_closure", "spec_closure"]],
+    data = [":" + c for c in _CORE_CLOSURES],
+    jvm_flags = ["-Dclosure.%s=$(rlocationpath :%s)" % (c, c) for c in _CORE_CLOSURES],
     select = ["--select-class=com.legend.tools.deps.CoreClosureTest"],
     deps = [
         "//testing",

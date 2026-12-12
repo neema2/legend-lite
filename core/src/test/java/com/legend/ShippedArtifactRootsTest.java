@@ -51,7 +51,9 @@ class ShippedArtifactRootsTest {
     /** The shipped targets whose main class is the edge's, each with its K2 owner. Measured 2026-11-18. */
     static final Map<String, String> ROOTS_OPEN = Map.of(
             // (//core:server re-rooted 2026-11-18 by E-P5's K2 server half, 0c78ae0e00 and a0a14bd7c1: main_class
-            // com.legend.server.LegendHttpServer, :edge_server the declared opt-in through MountProvider -- train 17)
+            // com.legend.server.LegendHttpServer, :edge_server the declared opt-in through MountProvider -- train 17;
+            // main_class com.legend.server.jetty.Main since the serving path's step 2, 2026-12-12: the product's still,
+            // the transport module's main, which calls LegendHttpServer#launch)
             // (//query-store:page closed 2026-11-18, the host train's merge of train 18: main_class the product's
             // com.legend.queries.page.QueriesPage since H6, 2026-11-17)
             // (//wasm:planner closed 2026-11-18, K2's wasm half for train 20: main_class lite's planner.TabExports; the

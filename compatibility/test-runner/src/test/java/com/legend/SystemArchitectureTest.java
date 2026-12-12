@@ -452,6 +452,9 @@ class SystemArchitectureTest {
             java.util.Map.entry("ide", "com.legend.ide.ModelIndex"),
             java.util.Map.entry("test", "com.legend.test.PureTestRunner"),
             java.util.Map.entry("server_lib", "com.legend.server.ConnectionResolver"),
+            // the server's transport, Jetty's core behind the server's contract (the serving path's step 2,
+            // 2026-12-12): the one library that names Jetty, judged as product code
+            java.util.Map.entry("jetty_transport", "com.legend.server.jetty.JettyTransport"),
             // DuckDB's cell types (:duckdb_load, with its Appender, until A2, 2026-11-10)
             java.util.Map.entry("duckdb_cells", "com.legend.exec.DuckDbCells"),
             // MongoDB's connector, beside the drivers (2026-10-17, docs/MONGODB_PLAN_2026_10_16.md D12)
