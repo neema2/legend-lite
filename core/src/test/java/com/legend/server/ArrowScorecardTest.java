@@ -110,8 +110,8 @@ final class ArrowScorecardTest {
             // a failed test once, so one crossing reads as flaky and two as red).
             // The owner's word, in that audit's record on #165 (2026-12-11): "report `arrow.speed_x100` without
             // gating until the nightly has about two weeks of history, then pin it from that history". The other
-            // three timing rows held in all 32 runs and stay gated; on GitHub's runner concurrency read 50 to 56
-            // against its limit of 57 (the runs: docs/gates/log/,
+            // three timing rows held in all 32 runs and stayed gated then (concurrency until the note below); on
+            // GitHub's runner concurrency read 50 to 56 against its limit of 57 (the runs: docs/gates/log/,
             // 2026-12-12-the-arrow-scorecard-s-speed-row-reported-not-gated.md).
             // CONCURRENCY UNPINNED 2026-12-12 (pinned 50, gated at 57, until then): arrow.concurrent_x100 is reported,
             // not gated. The serving path's baseline (docs/records/serving-path-2026-12-11/HOMEWORK.md, section 13)
@@ -123,7 +123,9 @@ final class ArrowScorecardTest {
             // The user, 2026-12-12, shown the baseline's table of targets, whose row for this ratio reads "none; stop
             // gating it": "Agree with table" (the serving path's plan, docs/records/serving-path-2026-12-11/PLAN.md,
             // section 3 and D19). What the row guarded, a server gone back to answering one request at a time, is
-            // ServerOverlapTest's, asked without a clock on every PR. The log: docs/gates/log/,
+            // ServerOverlapTest's, asked without a clock on every PR: the server's dispatch, through a route of the
+            // test's own. A query path run one at a time behind a lock of its own shows only in this row's reported
+            // number, until the serving path's step 8 measures four at once beside a floor. The log: docs/gates/log/,
             // 2026-12-12-the-arrow-scorecard-s-concurrency-row-reported-not-gated.md.
             );
 

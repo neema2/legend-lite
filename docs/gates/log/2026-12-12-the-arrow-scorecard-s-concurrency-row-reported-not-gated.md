@@ -28,10 +28,13 @@ without a clock by a test on every PR.
   and still fails if it is missing; a row with no pin prints its gate as "reported". Its printed target is now "none:
   it reads the machine's cores". First byte and run-ahead stay gated; the PR's card (allocation per row, per answer
   byte, the capped heap) is untouched.
-- **What holds the yes-or-no now.** `ServerOverlapTest` (new, in `//core:core_tests_server`, every PR and every
-  platform): a first request waits on a latch inside its route, a second is sent once the first is known to be
-  there, and it must be answered while the first is still held. A server that answers one request at a time never
-  answers the second. No timing decides it: its waits are bounds that end a failing run.
+- **What holds the yes-or-no now.** `ServerOverlapTest` (new, in `//core:core_tests_server`: every PR, on Linux,
+  and every platform in the nightly): a first request waits on a latch inside its route, a second is sent once the
+  first is known to be there, and it must be answered while the first is still held. A server that answers one
+  request at a time never answers the second. No timing decides it: its waits are bounds that end a failing run.
+- **What it does not hold.** The test asks the server's dispatch, through a route of its own. The row timed four real
+  `query/run` answers, so it would also have read 100 for a query path that ran one at a time behind a lock of its
+  own. That case is gated nowhere now: it shows only in the row's reported number, until step 8's rows (below).
 - **What ran**, in a cloud session, Linux x86_64, 4 cores, on the change's commit:
   `bazel test //core:core_tests_server --test_filter=ServerOverlapTest` (1 test, passed);
   `bazel test //core:arrow_scorecard_test //core:arrow_scorecard_heap_test //tools/guards/...`, 15 of 15 passed

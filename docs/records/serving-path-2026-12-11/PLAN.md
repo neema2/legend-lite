@@ -10,7 +10,8 @@ programs that made them are `HOMEWORK.md` and `probes/` beside this file.
 PR #252, is merged (`c4513ae8df`); step B, this folder's own PR, #255, is merged (`c102f31eda`). **The baseline is
 measured** (the user asked for it before any step started: section 3; `HOMEWORK.md` 13), and **its targets are
 the user's** (2026-12-12: "Agree with table", section 3's last entry; section 6's last table; D24, and D19 with it).
-Step 0 is in its PR, #266. Nothing else of this plan is built. Step B's
+The baseline's PR, #261, is merged (`100ee17cca`); the concurrency row's gate comes off in #267 (D19); step 0 is
+in its PR, #266. Nothing else of this plan is built. Step B's
 branch was cut from main at `9db5e751` (PR #165, the Arrow data path's P0, merged 2026-12-11 as `93005e7c81`), and
 section 5's files and lines are that commit's; main has moved since (its rules of 2026-12-12 among it).
 Progress goes in section 11, one line a PR.
@@ -784,8 +785,8 @@ pin of `OneEqualityLedgerTest` or `OneSeamLedgerTest` rising, a known red.
 | Design and plan, first draft | (branch `claude/sweet-mendel-0cnjcc`) | superseded by the second draft | 2026-12-12 |
 | A. The speed row reported, not gated | #252 | **merged** as `c4513ae8df`, on the user's word (CI green; the audit passed, two rounds, no must-fix) | 2026-12-12 |
 | B. Design and plan, second draft | #255 | **merged** as `c102f31eda`, on the user's sign-off (2026-12-12); its audit's first round failed on the text (two must-fix, fixed), its second passed (four should-fix, fixed), and its third, which the user allowed, passed on the signed-off head (three should-fix: one fixed there, two left for the baseline's PR, each in a file whose change no audit carries across) | 2026-12-12 |
-| The baseline: every measure beside its floor, and the targets proposed (the user's question, section 3) | #261 | its audit passed (medium; three should-fix and five nits, fixed); the targets agreed by the user ("Agree with table", 2026-12-12: D24, D19), on which it lands: `HOMEWORK.md` 13, the probe and its five runs, section 6's last table; with it #255's third round's leftovers (the ruling's amendment in the sign-off line's form, the design's sentence on the open decisions, the HTTP/2 probe renamed `Http2Spike`) | 2026-12-12 |
-| The concurrency row reported, not gated (D19) | | next: a PR of its own, as step A's | |
+| The baseline: every measure beside its floor, and the targets proposed (the user's question, section 3) | #261 | **merged** as `100ee17cca`, on the user's word ("Agree with table", 2026-12-12: D24, D19; CI green; its audit passed, medium, three should-fix and five nits, fixed): `HOMEWORK.md` 13, the probe and its five runs, section 6's last table; with it #255's third round's leftovers (the ruling's amendment in the sign-off line's form, the design's sentence on the open decisions, the HTTP/2 probe renamed `Http2Spike`) | 2026-12-12 |
+| The concurrency row reported, not gated (D19) | #267 | in its PR (a PR of its own, as step A's): the pin and its tolerance out with a dated note, the row still measured and printed; `ServerOverlapTest` asks that requests overlap without a clock, on every PR (the server's dispatch; a query path run one at a time shows only in the reported number until step 8's rows). Its audit passed (medium; two should-fix and five nits, fixed) | 2026-12-12 |
 | 0. The routes on core's contract | #266 | draft (D2: its own PR); CI and its audit running. It moves no row of the baseline: the card's timing rows before and after are in the PR | 2026-12-12 |
 | 1 and 2. The wall, and Jetty | | waits on step 0 | |
 | 3. A deadline and a cancel | | | |

@@ -277,8 +277,10 @@ optional writer work) not started.
   of 57 sat on the runner's floor. The user, shown the baseline's table of targets, whose row for it reads "none; stop
   gating it": "Agree with table". The row is measured and reported with no gate (`ArrowScorecardTest.PINS`;
   `docs/gates/log/2026-12-12-the-arrow-scorecard-s-concurrency-row-reported-not-gated.md`); what it guarded, a server
-  that answers one request at a time, is `ServerOverlapTest`'s, without a clock, on every PR. First byte and
-  run-ahead stay gated.
+  that answers one request at a time, is `ServerOverlapTest`'s, without a clock, on every PR: the server's dispatch,
+  through a route of the test's own. A query path run one at a time behind a lock of its own shows only in the row's
+  reported number, until the serving path's step 8 measures four at once beside a floor. First byte and run-ahead
+  stay gated.
 - Differences from the items above: the streamed answer is data the route writes to a response the server owns
   (`LiteV1Api.Response`), not a callback; a response the edge made would be a hook, so the response that holds whole
   answers is the product's (`LiteV1Api.Buffered`, pinned as edge-only with its reason). `LiteV1Api.route` takes the
