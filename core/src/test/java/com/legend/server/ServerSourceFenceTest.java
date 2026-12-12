@@ -54,7 +54,7 @@ class ServerSourceFenceTest {
     @Test
     void aFolderThatIsNoDirectoryRefusesTheStart(@TempDir Path dir) throws Exception {
         Path file = Files.writeString(dir.resolve("not-a-folder.txt"), "x");
-        var refused = assertThrows(IllegalArgumentException.class, () -> new LegendHttpServer(0,
+        var refused = assertThrows(IllegalArgumentException.class, () -> Served.on(0,
                 java.net.InetAddress.getLoopbackAddress(), LegendHttpServer.Origins.LOOPBACK, null,
                 dir + File.pathSeparator + file));
         assertTrue(refused.getMessage().contains("'" + file + "'") && refused.getMessage().contains("does not start"),

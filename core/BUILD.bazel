@@ -436,6 +436,27 @@ legend_java_library(
     visibility = ["//compatibility/test-runner:__pkg__"],
 )
 
+# JETTY'S CORE AS THE SERVER'S TRANSPORT (the serving path's step 2, docs/designs/2026-12-11-serving-path.md, signed
+# off by the user 2026-12-12; "Jetty yes", the same day): the one library of the product that names Jetty or slf4j
+# (tools/deps' SERVER_JARS; the jars table lists it as their one user). It adapts core's transport contract
+# (com.legend.server.Transport, Exchange) to Jetty's handler and holds the shipped server's main, handing core its
+# transport: core names none, and looks none up at run time (no ServiceLoader site). A source root of its own, so
+# :server_lib's glob of com/legend/server does not swallow it.
+legend_java_library(
+    name = "jetty_transport",
+    srcs = glob(["src/main/jetty/**/*.java"]),
+    deps = [
+        ":core",
+        "//base",
+        "@jetty_http//jar",
+        "@jetty_io//jar",
+        "@jetty_server//jar",
+        "@jetty_util//jar",
+        "@slf4j_api//jar",
+    ],
+    visibility = ["//compatibility/test-runner:__pkg__"],
+)
+
 # THE COMPATIBILITY EDGE (docs/PLAN_AS_DATA_2026_11_07.md 2.7, the plan-as-data design's step 8, 2026-11-08): the
 # records a run under the compatibility rules plans into a test plan (the referee's ledger texts) and the edge a harness
 # hands the run; its codec registered for the test plan's format through META-INF/services. The product depends on no
@@ -541,11 +562,15 @@ legend_java_binary(
     # the product's own entry (K2's server half, the user's ruling of 2026-11-18: "Product root, edge opt-in"):
     # legend-engine's module (:edge_server) ships in the same artifact, mounted only when the configuration names it
     # (--engine legend-engine; com.legend.server.MountProvider, found by ServiceLoader)
-    main_class = "com.legend.server.LegendHttpServer",
+    # its main is the transport module's (the serving path's step 2, 2026-12-12: core names no transport, so the
+    # module that holds Jetty holds main and hands core its transport; com.legend.server.LegendHttpServer#launch is
+    # the product's entry it calls)
+    main_class = "com.legend.server.jetty.Main",
     runtime_deps = [
         ":core",
         ":drivers",
         ":edge_server",
+        ":jetty_transport",
     ],
     visibility = [
         "//:__pkg__",
@@ -737,6 +762,9 @@ legend_java_library(
         # (no edge: a product test reaches no edge class -- the edge's tests are core_edge_tests_lib's, Phase 7's build
         # half, 2026-11-17)
         ":core",
+        # the server's one transport (the serving path's step 2, 2026-12-12): the tests that open a socket build the
+        # server through it (server/Served), and TransportLimitsTest reads its limits
+        ":jetty_transport",
         # (no test runner: step 9's S4, 2026-11-30 -- the tests that run a Pure test body are core_runner_tests_lib's,
         # test-runner/runner_tests.bzl; a product test cannot reach the test runner)
         ":test_backends",
@@ -786,6 +814,9 @@ legend_java_library(
         # 2026-11-30 -- the guards and tests that read them are compatibility's, //compatibility/test-runner, so the
         # core's edge tests compile and run without the other two folders)
         ":core",
+        # the server's one transport (the serving path's step 2, 2026-12-12): EdgeServerWireTest starts the edge's
+        # server on it
+        ":jetty_transport",
         ":test_backends",
         ":test_cases",
         "//arrow_ipc",

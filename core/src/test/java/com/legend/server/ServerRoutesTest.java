@@ -52,7 +52,7 @@ final class ServerRoutesTest {
             + " path is reached, and the other answers the rest")
     void theLongestPrefixAnswers() throws IOException {
         LegendHttpServer server = Call.server(null, LegendHttpServer.NO_SOURCES,
-                context -> List.of(at("/a"), at("/a/b"), at("/api/lite/v1/extra")));
+                context -> new LegendHttpServer.Mounted(List.of(at("/a"), at("/a/b"), at("/api/lite/v1/extra")), List.of()));
         assertEquals("\"/a answered /a\"", Call.send(server, "GET", "/a", null).text());
         assertEquals("\"/a answered /ab\"", Call.send(server, "GET", "/ab", null).text());
         assertEquals("\"/a/b answered /a/b\"", Call.send(server, "GET", "/a/b", null).text());
@@ -66,13 +66,13 @@ final class ServerRoutesTest {
     @DisplayName("a server is not made with a route whose path does not start with '/', or with two routes at one path")
     void routesRefused() {
         IllegalArgumentException noSlash = assertThrows(IllegalArgumentException.class,
-                () -> Call.server(null, LegendHttpServer.NO_SOURCES, context -> List.of(at("a"))));
+                () -> Call.server(null, LegendHttpServer.NO_SOURCES, context -> new LegendHttpServer.Mounted(List.of(at("a")), List.of())));
         assertEquals("a route's path starts with '/', and this one does not: a", noSlash.getMessage());
         IllegalArgumentException twice = assertThrows(IllegalArgumentException.class,
-                () -> Call.server(null, LegendHttpServer.NO_SOURCES, context -> List.of(at("/a"), at("/a"))));
+                () -> Call.server(null, LegendHttpServer.NO_SOURCES, context -> new LegendHttpServer.Mounted(List.of(at("/a"), at("/a")), List.of())));
         assertEquals("two routes at one path: /a", twice.getMessage());
         IllegalArgumentException overLites = assertThrows(IllegalArgumentException.class,
-                () -> Call.server(null, LegendHttpServer.NO_SOURCES, context -> List.of(at("/health"))));
+                () -> Call.server(null, LegendHttpServer.NO_SOURCES, context -> new LegendHttpServer.Mounted(List.of(at("/health")), List.of())));
         assertEquals("two routes at one path: /health", overLites.getMessage());
     }
 

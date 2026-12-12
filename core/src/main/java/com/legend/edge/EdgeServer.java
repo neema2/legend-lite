@@ -6,6 +6,7 @@ package com.legend.edge;
 import com.legend.queries.SavedQueries;
 import com.legend.server.LegendHttpServer;
 import com.legend.server.LiteV1Api;
+import com.legend.server.Transport;
 
 import java.io.IOException;
 import java.util.List;
@@ -26,12 +27,19 @@ public final class EdgeServer {
     /** The store's path upstream's clients call (legend-engine's query store). */
     static final String QUERY_STORE = "/api/pure/v1/query";
 
+    /** The pure/v1 routes that run a query on a database ({@link LegendHttpServer.Mounted#runs}: plain data the
+     *  server hands its transport, which bounds how many are inside at once): {@code execution/execute}, and the three
+     *  test-data routes that take the runner ({@link PureV1Routes#asLegendEngine}). */
+    static final List<String> RUNS = List.of(
+            PureV1Routes.PREFIX + "execution/execute",
+            PureV1Routes.PREFIX + "execution/testDataGeneration/");
+
     /** legend-engine's API, mounted beside lite's own routes. Its routes answer legend-engine's meaning, with no setting
      *  (the user's ruling of 2026-11-20 ~07:55: {@link PureV1Routes#asLegendEngine}). */
-    public static final LegendHttpServer.Mount UPSTREAM = context -> List.of(
+    public static final LegendHttpServer.Mount UPSTREAM = context -> new LegendHttpServer.Mounted(List.of(
             pureV1(runner(context.sources())),
             engineStore(context.queryStore(), context.cubeStore()),
-            currentUser());
+            currentUser()), RUNS);
 
     /** The run of an upstream execute: the product's door, planned in the edge's dialects, its file: sources fenced
      *  to {@code sources} as the server's own runner fences them. */
@@ -83,15 +91,13 @@ public final class EdgeServer {
     }
 
     /** The shipped server on {@code port} of the loopback interface, loopback origins only, no saved-query store and no
-     *  file: source read: the development server, with legend-engine's API mounted. */
-    public static LegendHttpServer loopback(int port) throws IOException {
-        return new LegendHttpServer(port, java.net.InetAddress.getLoopbackAddress(), LegendHttpServer.Origins.LOOPBACK,
-                null, LegendHttpServer.NO_SOURCES, UPSTREAM);
-    }
-
-    /** The shipped server, as {@link LegendHttpServer#serve} starts one, with legend-engine's API mounted. */
-    public static void main(String[] args) throws IOException {
-        LegendHttpServer.serve(args, UPSTREAM);
+     *  file: source read: the development server, with legend-engine's API mounted, carried by the transport
+     *  {@code transport} makes (the edge names none, as the core names none: the serving path's step 2, 2026-12-12,
+     *  which also took this class's {@code main}; the shipped root mounts the edge by {@code --engine legend-engine}). */
+    public static LegendHttpServer loopback(int port, Transport.Maker transport) throws IOException {
+        return new LegendHttpServer(LegendHttpServer.Origins.LOOPBACK, null, LegendHttpServer.NO_SOURCES, UPSTREAM,
+                transport.at(new Transport.Listen(java.net.InetAddress.getLoopbackAddress(), port,
+                        Transport.Listen.DEFAULT_STALL)));
     }
     /** The product store's routes at legend-engine's path, each answer in legend-engine's shape and words ({@link
      *  StoreWords#engineAnswer}; J9 of the edge audit, 2026-11-17: the envelope moved here from the product's store;

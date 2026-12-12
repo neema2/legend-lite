@@ -47,7 +47,7 @@ final class EdgeServerWireTest {
 
     @BeforeAll
     static void start() throws IOException {
-        server = new LegendHttpServer(0, java.net.InetAddress.getLoopbackAddress(), LegendHttpServer.Origins.LOOPBACK,
+        server = Served.on(0, java.net.InetAddress.getLoopbackAddress(), LegendHttpServer.Origins.LOOPBACK,
                 store, LegendHttpServer.NO_SOURCES, com.legend.edge.EdgeServer.UPSTREAM);
         server.start();
         direct = Call.server(directStore, LegendHttpServer.NO_SOURCES, com.legend.edge.EdgeServer.UPSTREAM);
@@ -91,13 +91,14 @@ final class EdgeServerWireTest {
     @DisplayName("the shipped server as the edge makes it (EdgeServer.loopback), started on a socket: lite's routes"
             + " and legend-engine's")
     void theShippedServer() throws IOException {
-        LegendHttpServer shipped = com.legend.edge.EdgeServer.loopback(0);
+        LegendHttpServer shipped =
+                com.legend.edge.EdgeServer.loopback(0, com.legend.server.jetty.JettyTransport.MAKER);
         shipped.start();
         try {
             assertEquals("""
-                    POST /api/lite/v1/model/check => 200 OK |  | content-type: application/json | length 13 | {"errors":[]}
-                    GET /api/server/v1/currentUser => 200 OK |  | content-type: application/json | length 11 | "anonymous"
-                    GET /api/pure/v1/query/q1 => 500 Internal Server Error |  | content-type: application/json | length 140 | {"code":-1,"message":"Query store has not been configured properly (legend-lite: start the server with --query-store DIR)","status":"error"}
+                    POST /api/lite/v1/model/check => 200 OK |  | connection: close, content-type: application/json | length 13 | {"errors":[]}
+                    GET /api/server/v1/currentUser => 200 OK |  | connection: close, content-type: application/json | length 11 | "anonymous"
+                    GET /api/pure/v1/query/q1 => 500 Server Error |  | connection: close, content-type: application/json | length 140 | {"code":-1,"message":"Query store has not been configured properly (legend-lite: start the server with --query-store DIR)","status":"error"}
                     """,
                     Wire.lines(shipped.getPort(), post("/api/lite/v1/model/check", ServerWireTest.A_CLASS),
                             get("/api/server/v1/currentUser"), get("/api/pure/v1/query/q1")));
@@ -110,13 +111,13 @@ final class EdgeServerWireTest {
     @DisplayName("pure/v1's operations: POST alone, the path decoded, a refusal in legend-engine's shape; its user")
     void operations() throws IOException {
         pinned("""
-                OPTIONS /api/pure/v1/execution/execute, from an allowed page => 204 No Content | cors |  | no body |\s
-                POST /api/pure/v1/grammar/grammarToJson/lambda, from an allowed page => 200 OK | cors | content-type: application/json | length 257 | {"_type":"lambda","body":[{"_type":"integer","sourceInformation":{"endColumn":2,"endLine":1,"sourceId":"","startColumn":2,"startLine":1},"value":1}],"parameters":[],"sourceInformation":{"endColumn":2,"endLine":1,"sourceId":"","startColumn":1,"startLine":1}}
-                POST /api/pure/v1/grammar/grammarToJson%2Flambda => 200 OK |  | content-type: application/json | length 257 | {"_type":"lambda","body":[{"_type":"integer","sourceInformation":{"endColumn":2,"endLine":1,"sourceId":"","startColumn":2,"startLine":1},"value":1}],"parameters":[],"sourceInformation":{"endColumn":2,"endLine":1,"sourceId":"","startColumn":1,"startLine":1}}
-                GET /api/pure/v1/execution/generatePlan => 405 Method Not Allowed |  | content-type: application/json | length 30 | {"error":"Method not allowed"}
-                POST /api/pure/v1/no/such/route => 404 Not Found |  | content-type: application/json | length 109 | {"code":-1,"message":"no such legend-engine API in legend-lite: /api/pure/v1/no/such/route","status":"error"}
-                GET /api/server/v1/currentUser, from an allowed page => 200 OK | cors | content-type: application/json | length 11 | "anonymous"
-                lite's own route beside them => 200 OK |  | content-type: application/json | length 13 | {"errors":[]}
+                OPTIONS /api/pure/v1/execution/execute, from an allowed page => 204 No Content | cors | connection: close | no body |\s
+                POST /api/pure/v1/grammar/grammarToJson/lambda, from an allowed page => 200 OK | cors | connection: close, content-type: application/json | length 257 | {"_type":"lambda","body":[{"_type":"integer","sourceInformation":{"endColumn":2,"endLine":1,"sourceId":"","startColumn":2,"startLine":1},"value":1}],"parameters":[],"sourceInformation":{"endColumn":2,"endLine":1,"sourceId":"","startColumn":1,"startLine":1}}
+                POST /api/pure/v1/grammar/grammarToJson%2Flambda => 200 OK |  | connection: close, content-type: application/json | length 257 | {"_type":"lambda","body":[{"_type":"integer","sourceInformation":{"endColumn":2,"endLine":1,"sourceId":"","startColumn":2,"startLine":1},"value":1}],"parameters":[],"sourceInformation":{"endColumn":2,"endLine":1,"sourceId":"","startColumn":1,"startLine":1}}
+                GET /api/pure/v1/execution/generatePlan => 405 Method Not Allowed |  | connection: close, content-type: application/json | length 30 | {"error":"Method not allowed"}
+                POST /api/pure/v1/no/such/route => 404 Not Found |  | connection: close, content-type: application/json | length 109 | {"code":-1,"message":"no such legend-engine API in legend-lite: /api/pure/v1/no/such/route","status":"error"}
+                GET /api/server/v1/currentUser, from an allowed page => 200 OK | cors | connection: close, content-type: application/json | length 11 | "anonymous"
+                lite's own route beside them => 200 OK |  | connection: close, content-type: application/json | length 13 | {"errors":[]}
                 """,
                 request("OPTIONS", EXECUTE).allowed(), post(LAMBDA, "|1").allowed(),
                 post("/api/pure/v1/grammar/grammarToJson%2Flambda", "|1"),
@@ -130,7 +131,7 @@ final class EdgeServerWireTest {
     void executeInJson() throws IOException {
         String input = executeInput();
         pinned("""
-                POST /api/pure/v1/execution/execute, from an allowed page => 200 OK | cors | content-type: application/json | length 652 | {"builder": {"_type":"tdsBuilder","columns":[{"name":"id","type":"Integer","relationalType":"INTEGER"},{"name":"name","type":"String","relationalType":"VARCHAR(1024)"},{"name":"joined","type":"StrictDate","relationalType":"DATE"}]}, "activities": [{"_type":"relational","comment":"-- \\"executionTraceID\\" : \\"(an id)\\"","sql":"SELECT t0.ID AS id, t0.NAME AS name, t0.JOINED AS joined\\nFROM \\"PARTY\\".\\"PARTY\\" AS t0\\nORDER BY t0.ID NULLS LAST"}], "result" : {"columns" : ["id","name","joined"], "rows" : [{"values": [1,"Meridian Capital","2021-03-04"]},{"values": [9223372036854775807,"Halberd Securities","2022-05-06"]}]}}
+                POST /api/pure/v1/execution/execute, from an allowed page => 200 OK | cors | connection: close, content-type: application/json | length 652 | {"builder": {"_type":"tdsBuilder","columns":[{"name":"id","type":"Integer","relationalType":"INTEGER"},{"name":"name","type":"String","relationalType":"VARCHAR(1024)"},{"name":"joined","type":"StrictDate","relationalType":"DATE"}]}, "activities": [{"_type":"relational","comment":"-- \\"executionTraceID\\" : \\"(an id)\\"","sql":"SELECT t0.ID AS id, t0.NAME AS name, t0.JOINED AS joined\\nFROM \\"PARTY\\".\\"PARTY\\" AS t0\\nORDER BY t0.ID NULLS LAST"}], "result" : {"columns" : ["id","name","joined"], "rows" : [{"values": [1,"Meridian Capital","2021-03-04"]},{"values": [9223372036854775807,"Halberd Securities","2022-05-06"]}]}}
                 POST /api/pure/v1/execution/execute, as HTTP/1.0 => 200 OK |  | content-type: application/json | length 652 | {"builder": {"_type":"tdsBuilder","columns":[{"name":"id","type":"Integer","relationalType":"INTEGER"},{"name":"name","type":"String","relationalType":"VARCHAR(1024)"},{"name":"joined","type":"StrictDate","relationalType":"DATE"}]}, "activities": [{"_type":"relational","comment":"-- \\"executionTraceID\\" : \\"(an id)\\"","sql":"SELECT t0.ID AS id, t0.NAME AS name, t0.JOINED AS joined\\nFROM \\"PARTY\\".\\"PARTY\\" AS t0\\nORDER BY t0.ID NULLS LAST"}], "result" : {"columns" : ["id","name","joined"], "rows" : [{"values": [1,"Meridian Capital","2021-03-04"]},{"values": [9223372036854775807,"Halberd Securities","2022-05-06"]}]}}
                 """,
                 post(EXECUTE, input).allowed(), post(EXECUTE, input).http10());
@@ -149,7 +150,8 @@ final class EdgeServerWireTest {
         for (Wire.Request arrow : List.of(post(EXECUTE + "?" + asked, input).allowed(),
                 post(EXECUTE + "?" + asked, input).http10())) {
             Wire.Answer sent = arrow.send(server.getPort());
-            assertEquals("200 OK | " + (arrow.headers().isEmpty() ? "" : "cors") + " | content-type: "
+            assertEquals("200 OK | " + (arrow.headers().isEmpty() ? "" : "cors") + " | "
+                    + (arrow.version().equals("HTTP/1.0") ? "" : "connection: close, ") + "content-type: "
                     + routed.contentType() + ", x-legend-response-format: FormatNotSet | length "
                     + routed.body().length, sent.head(), arrow.label());
             assertArrayEquals(Wire.idsAsWords(routed.body()), Wire.idsAsWords(sent.body()), arrow.label());
@@ -166,13 +168,13 @@ final class EdgeServerWireTest {
                 + "\"mapping\":\"demo::trading::TradingMapping\",\"runtime\":\"demo::trading::H2Runtime\"},"
                 + "\"taggedValues\":[]}";
         pinned("""
-                OPTIONS /api/pure/v1/query/q1, from an allowed page => 204 No Content | cors |  | no body |\s
-                POST /api/pure/v1/query, from an allowed page => 200 OK | cors | content-type: application/json | length 538 | {"id":"q1","name":"one","description":null,"groupId":"demo","artifactId":"trading","versionId":"0.0.0","originalVersionId":null,"executionContext":{"_type":"explicitExecutionContext","mapping":"demo::trading::TradingMapping","runtime":"demo::trading::H2Runtime"},"content":"|demo::trading::Trade.all()","lastUpdatedAt":(a time),"createdAt":(a time),"lastOpenAt":(a time),"deletedAt":null,"validUntil":null,"version":1,"taggedValues":[],"stereotypes":null,"defaultParameterValues":null,"owner":"anonymous","gridConfig":null}
-                GET /api/pure/v1/query/q1 => 200 OK |  | content-type: application/json | length 538 | {"id":"q1","name":"one","description":null,"groupId":"demo","artifactId":"trading","versionId":"0.0.0","originalVersionId":null,"executionContext":{"_type":"explicitExecutionContext","mapping":"demo::trading::TradingMapping","runtime":"demo::trading::H2Runtime"},"content":"|demo::trading::Trade.all()","lastUpdatedAt":(a time),"createdAt":(a time),"lastOpenAt":(a time),"deletedAt":null,"validUntil":null,"version":1,"taggedValues":[],"stereotypes":null,"defaultParameterValues":null,"owner":"anonymous","gridConfig":null}
-                GET /api/lite/v1/queries/q1 => 200 OK |  | content-type: application/json | length 538 | {"id":"q1","name":"one","description":null,"groupId":"demo","artifactId":"trading","versionId":"0.0.0","originalVersionId":null,"executionContext":{"_type":"explicitExecutionContext","mapping":"demo::trading::TradingMapping","runtime":"demo::trading::H2Runtime"},"content":"|demo::trading::Trade.all()","lastUpdatedAt":(a time),"createdAt":(a time),"lastOpenAt":(a time),"deletedAt":null,"validUntil":null,"version":1,"taggedValues":[],"stereotypes":null,"defaultParameterValues":null,"owner":"anonymous","gridConfig":null}
-                GET /api/pure/v1/query/nope => 404 Not Found |  | content-type: application/json | length 45 | {"message":"Can't find query with ID 'nope'"}
-                GET /api/pure/v1/query/%2E%2E%2Fq1 => 404 Not Found |  | content-type: application/json | length 46 | {"message":"Can't find query with ID '../q1'"}
-                DELETE /api/pure/v1/query/q1, from an allowed page => 204 No Content | cors |  | no body |\s
+                OPTIONS /api/pure/v1/query/q1, from an allowed page => 204 No Content | cors | connection: close | no body |\s
+                POST /api/pure/v1/query, from an allowed page => 200 OK | cors | connection: close, content-type: application/json | length 538 | {"id":"q1","name":"one","description":null,"groupId":"demo","artifactId":"trading","versionId":"0.0.0","originalVersionId":null,"executionContext":{"_type":"explicitExecutionContext","mapping":"demo::trading::TradingMapping","runtime":"demo::trading::H2Runtime"},"content":"|demo::trading::Trade.all()","lastUpdatedAt":(a time),"createdAt":(a time),"lastOpenAt":(a time),"deletedAt":null,"validUntil":null,"version":1,"taggedValues":[],"stereotypes":null,"defaultParameterValues":null,"owner":"anonymous","gridConfig":null}
+                GET /api/pure/v1/query/q1 => 200 OK |  | connection: close, content-type: application/json | length 538 | {"id":"q1","name":"one","description":null,"groupId":"demo","artifactId":"trading","versionId":"0.0.0","originalVersionId":null,"executionContext":{"_type":"explicitExecutionContext","mapping":"demo::trading::TradingMapping","runtime":"demo::trading::H2Runtime"},"content":"|demo::trading::Trade.all()","lastUpdatedAt":(a time),"createdAt":(a time),"lastOpenAt":(a time),"deletedAt":null,"validUntil":null,"version":1,"taggedValues":[],"stereotypes":null,"defaultParameterValues":null,"owner":"anonymous","gridConfig":null}
+                GET /api/lite/v1/queries/q1 => 200 OK |  | connection: close, content-type: application/json | length 538 | {"id":"q1","name":"one","description":null,"groupId":"demo","artifactId":"trading","versionId":"0.0.0","originalVersionId":null,"executionContext":{"_type":"explicitExecutionContext","mapping":"demo::trading::TradingMapping","runtime":"demo::trading::H2Runtime"},"content":"|demo::trading::Trade.all()","lastUpdatedAt":(a time),"createdAt":(a time),"lastOpenAt":(a time),"deletedAt":null,"validUntil":null,"version":1,"taggedValues":[],"stereotypes":null,"defaultParameterValues":null,"owner":"anonymous","gridConfig":null}
+                GET /api/pure/v1/query/nope => 404 Not Found |  | connection: close, content-type: application/json | length 45 | {"message":"Can't find query with ID 'nope'"}
+                GET /api/pure/v1/query/%2E%2E%2Fq1 => 404 Not Found |  | connection: close, content-type: application/json | length 46 | {"message":"Can't find query with ID '../q1'"}
+                DELETE /api/pure/v1/query/q1, from an allowed page => 204 No Content | cors | connection: close | no body |\s
                 """,
                 request("OPTIONS", "/api/pure/v1/query/q1").allowed(),
                 post("/api/pure/v1/query", query).allowed(), get("/api/pure/v1/query/q1"),

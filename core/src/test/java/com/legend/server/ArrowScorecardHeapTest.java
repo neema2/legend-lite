@@ -42,7 +42,7 @@ final class ArrowScorecardHeapTest {
             Path database = dir.resolve("bench.duckdb");
             ArrowScorecardTest.generate(database, ROWS);
             String body = ArrowScorecardTest.Bench.request(ArrowScorecardTest.Bench.model(database));
-            server = new LegendHttpServer(0, java.net.InetAddress.getLoopbackAddress(),
+            server = Served.on(0, java.net.InetAddress.getLoopbackAddress(),
                     LegendHttpServer.Origins.LOOPBACK, null, dir.toString());
             server.start();
             boolean passed;
