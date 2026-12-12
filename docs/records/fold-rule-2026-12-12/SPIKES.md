@@ -124,13 +124,26 @@ native call.
 - What moved besides: three of the PCT lanes' judge-SQL pins (first failing check a suite; nine off: Essential
   666,668 to 669,198 characters, Grammar 362,908 to 369,337, Standard 728,418 to 728,612).
 
-**S2. "Then a value-only call can be left to the database everywhere, if an `if` may still ask."** A native call
-whose arguments and result are all primitives, decimals, enumeration values or the empty list is not folded; an `if`
-and a `filter` over a spelled list in an inlined function decide their condition on demand (two sites).
+**S2. "Then a value-only call can be left to the database everywhere, if a choice may still ask."** A native call
+whose arguments and result are all primitives, decimals, enumeration values or of the empty list's type is not
+folded (a spelled list of such values counts: its type is its element's); an `if` in an inlined function, and a
+`filter` over a spelled list, decide their condition on demand.
 
 - PCT: no test's verdict changes. Corpus (DuckDB): 172 bodies refused, 5 more than today (four of
-  `toPostgresModel`'s tests leave `getDynaFunctionConverterMap` uninlined, one a class query under an `eval`): two
-  demand sites are not all of them. Taken further in S8.
+  `toPostgresModel`'s tests leave `getDynaFunctionConverterMap` uninlined, one a class query under an `eval`): the
+  places that ask are not all of them. The spike's value test does not count an `Any`-typed operand, so `toOne` in
+  `testLetWithParam` still folds here: S1 is what shows that defect. Taken further in S8.
+- **As first run it kept a fold by position** (found by this PR's second audit): `NormalizeFolds`' folds stayed on
+  inside every inlined body (`size` by an exact multiplicity, `==` of two Integer literals, `and`/`or` of two
+  Boolean literals). A log of every fold, with why it fired, counted 433 of them in 20 corpus bodies on DuckDB, 347
+  in 20 on H2, none on PCT. **Re-run without that site,** an `if` there asking instead: the measure's files are byte
+  for byte the first run's on PCT (both judges), DuckDB and H2, with the same PCT outcomes and the same pins.
+- **Narrowed to the rule's words:** an `if` or a `filter` decides only where what it chooses between is nothing a
+  statement can carry (the `if`'s type; the list's elements). The compiler's folds of value-only calls on the DuckDB
+  corpus: 117,936 in 2,253 bodies today, 82,754 in 2,249 under the re-run, 10,491 in 34 narrowed (the Postgres
+  model's translator 22, the SQL printer's debug tests 9, three others). Nothing else moves: the refusals (172 on
+  DuckDB, 321 on H2), the measure's files, PCT's outcomes and pins. One generator test's plans, compared whole, were
+  the same under both. Why the decisions it skips leave nothing in a plan was not read.
 
 **S3. "Or only what the query itself writes."** The same, but only where the inliner is in no inlined function
 (`stack.isEmpty()`); inside one, everything folds as today.
@@ -150,12 +163,16 @@ and a `filter` over a spelled list in an inlined function decide their condition
 
 - The judge-SQL pins that moved (first failing check a suite): Grammar 362,908 to 371,067 characters (2.2%),
   Essential 475 to 477 statements, Standard 728,418 to 728,778 characters. Relation and Unclassified held.
-- **The 15 bodies H2 loses** are the test-data generator's: upstream's helper `createRowIdentifier` asserts
-  `$columnNames->size() == $columnValues->size()` over two written lists (the corpus's 134 folded sides are this one
-  check). The compiler writes that helper's statements into the body, where the spike's test (`stack.isEmpty()`) took
-  them for the query's own, so the check was sent, and lite's H2 dialect writes no list yet ("LIST_FILTER reached a
-  dialect without a list encoding"). So "the query's own" has to follow a statement the compiler lifts out of a
-  function: the spike's test is too crude by exactly this.
+- **The 15 bodies H2 loses** all stop at "LIST_FILTER reached a dialect without a list encoding": a call over a
+  written list of two or more Strings is sent, lite writes such a list with a filter that drops NULLs, and its H2
+  dialect writes no list filter (a probe at the refusal on H2; the bodies' plans on DuckDB). In 14 the call is one
+  the query itself writes: `at` on the test-data generator's SQL texts (`$testData.sqls->at(0)`, 13 generator tests)
+  and on a helper's names (`getNames()->at(0)`, one routing test). The fifteenth is a generator test where upstream's
+  helper `createRowIdentifier` asserts `$columnNames->size() == $columnValues->size()` over written lists of two or
+  three names (the corpus's 134 folded sides are this one check; where its lists hold one name it needs no list
+  form, and plans on H2). The compiler writes that helper's statements into the body, where the spike's test
+  (`stack.isEmpty()`) took them for the query's own: a test of position has to follow a lifted statement, and it
+  would keep this one body, not the 14.
 - The 32 test plans with no statement: the 6 whose every side still folds, the 8 of `assertError`, and 18 of the 19
   where the product would send and the test does not. The nineteenth, `first::testFirstOnEmptySet`
   (`assertEmpty([]->first())`), sends its statement once `first` is not folded.
@@ -227,18 +244,20 @@ the compiler must make:
 
 | The fold | What it hides | How found |
 |---|---|---|
-| The size check of two spelled lists in `createRowIdentifier` (15 corpus tests on H2) | Lite's H2 dialect writes no list filter: "LIST_FILTER reached a dialect without a list encoding". The same gap refuses 13 other corpus tests on H2 today, and the dialect's missing list forms refuse 136 in all that DuckDB plans | S3 on H2; again with S2's rule on H2: 306 refused to 321, the same 15, nothing else |
+| The compiler's answer to a call over a written list of two or more Strings: `at` (14 corpus tests on H2), the size check in `createRowIdentifier` (1) | Lite's H2 dialect writes no list filter, which is how lite writes a written list, and no list `at`. With the list sent bare, the 1 plans and the 14 stop at "LIST_GET reached a dialect without a list encoding". The filter refuses 13 other corpus tests on H2 today and `at` 30; the dialect's missing list and unnest forms refuse 136 in all that DuckDB plans | S3 and S2 on H2: 306 refused to 321, the same 15, nothing else; a probe at the refusal; a re-run with a written list sent bare |
 | `toOne` in `letFn::testLetWithParam` (1 PCT test) | The database judge's cast of an `Any`-typed String | S1 |
 
-- S3's rule ("inside a function, fold as today", and "the query's own must follow a lifted statement") would have kept
-  the first hidden: the 15 are why S3's test had to follow a lifted statement at all.
-- With S2's rule (a call over plain values is sent wherever it is written; the compiler decides one only where a
-  choice asks) there is no test of position, and no fold is left that could hide a gap: PCT, no verdict moves, the
-  same pins as S3, and the measure's two files are byte for byte S3's, so S3's PCT rows are this rule's too; the
-  corpus on DuckDB, the 5 above; the corpus on H2, the 15 above.
+- Either rule sends 14 of the 15: they are calls the query itself writes. S3's "the query's own must follow a
+  lifted statement" would have kept only the fifteenth behind a fold.
+- With S2's rule (a call over plain values is sent wherever it is written; the compiler decides one only where it
+  must choose between things no statement can carry) there is no test of position: PCT, no verdict moves, the same
+  pins as S3, and the measure's two files are byte for byte S3's, so S3's PCT rows are this rule's too; the corpus on
+  DuckDB, the 5 above; the corpus on H2, the 15 above. What the compiler still decides is a choice between objects
+  (34 bodies, S2). A condition it decides there is not sent, so a gap can still sit behind one: the rule's third
+  clause and its per-function proof are for that.
 - Across the corpus on DuckDB the log counted folds of plain values inside functions in 2,248 of the 2,613 bodies
-  (`isEmpty`, `==`, `contains`, `assert` most of all): the helpers' plumbing. Under S2's rule the corpus still plans
-  but for the 5, and the sides that fold fall from 137 to 3.
+  (`isEmpty`, `==`, `contains`, `assert` most of all): the helpers' plumbing. Under S2's rule the corpus on DuckDB
+  still plans but for the 5, and the sides that fold fall from 137 to 3.
 
 ## 6. What the spikes say together
 
@@ -246,9 +265,10 @@ the compiler must make:
   carry. No test in either suite needs the compiler to answer a call over plain values that the query itself writes.
 - Leaving those calls to the database moves no PCT verdict, brings the tests of `and`, `or`, `not`, `isEmpty` and the
   inequalities to the database, and shows one defect a fold was hiding.
-- A rule by position ("the query's own") must follow a statement lifted out of a function, or H2 loses 15 bodies; and
-  those 15 are a fold hiding a gap of the H2 dialect (S8). A rule by need (S2) has no such test and hides nothing: it
-  costs one more place of choice (5 bodies) and the H2 dialect's list filter (15 bodies).
+- Either rule sends what the query itself writes, so either loses 14 bodies on H2 until its dialect writes a
+  written list and list `at`: a fold hiding a gap (S8). A rule by position keeps the fifteenth, and every other
+  value-only call in a function, behind a fold. A rule by need (S2) has no test of position; on DuckDB it costs one
+  more place of choice (4 bodies, and 1 whose cause that place may not be).
 - In none of the 123 bodies that need folds is a fold standing in for the database (S8).
 - The test planner folds more than the product does, and need not.
 - Two folds do more than their ruling allows (the schema fold in a data position, S5; the strip, S6) and one has no
@@ -258,7 +278,9 @@ the compiler must make:
 
 - The corpus's verdicts under any spike: the corpus runs here planned only.
 - The third place of choice (a function looked up by a spelled name), and what it takes for the H2 dialect to write
-  the list filter.
+  a written list and list `at`.
+- The SQL the corpus sends under any spike: only refusals and the measure's verdicts were read (PCT's pins are its
+  SQL's size).
 - Any database but DuckDB (PCT) and DuckDB and H2 (corpus planning).
 - Every `SqlExpr` literal the lowering builds: row 18 may be longer.
 - Rows 15, 16, 17, 19, 20 and 21 of the inventory were not re-read by the author.
