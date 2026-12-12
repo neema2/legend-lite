@@ -45,12 +45,15 @@ public final class SubselectPrune {
     private SubselectPrune() {
     }
 
-    /** Per-alias column reads + star'd aliases + unqualified name reads. */
+    /** Per-alias column reads + star'd aliases + unqualified name reads; and, written by the round's rewrite, the
+     *  columns a star narrowing made a subselect's own labels, each label's origin by name, by the subselect's alias
+     *  ({@link #relabeledReads}). */
     private record Refs(Map<String, Set<String>> cols, Set<String> starred,
                         Set<String> unqualified, boolean computed,
-                        @com.legend.base.Nullable String keptUnionFrame) {
+                        @com.legend.base.Nullable String keptUnionFrame,
+                        Map<String, Map<String, OutputCol.Origin>> relabeled) {
         Refs(boolean computed, @com.legend.base.Nullable String keptUnionFrame) {
-            this(new HashMap<>(), new HashSet<>(), new HashSet<>(), computed, keptUnionFrame);
+            this(new HashMap<>(), new HashSet<>(), new HashSet<>(), computed, keptUnionFrame, new HashMap<>());
         }
 
         void col(@com.legend.base.Nullable String table, String name) {
@@ -88,7 +91,7 @@ public final class SubselectPrune {
         for (int round = 0; round < 16; round++) {
             Refs refs = new Refs(computed, keptUnionFrame);
             collectQuery(q, refs);
-            SqlQuery next = rewriteQuery(q, refs);
+            SqlQuery next = relabeledReads(rewriteQuery(q, refs), refs.relabeled());
             if (next.equals(q)) {
                 return q;
             }
@@ -512,6 +515,11 @@ public final class SubselectPrune {
             // (a source alias is visible ONLY inside its own select, so
             // this projection is the alias's one star reader — the census
             // entry it made in `starred` is its own)
+            // A column the star passed under the store's own spelling (a
+            // PHYSICAL output) is now this select's own label, an explicit
+            // projection's (DERIVED: SqlSelect.Projection), so each read of it
+            // under this subselect's alias is stamped as the label is
+            // (relabeledReads).
             if (p.expr() instanceof SqlExpr.Star st && st.table() != null) {
                 String tbl = st.table();
                 SqlSource src = findSource(sel.from(), tbl);
@@ -520,8 +528,15 @@ public final class SubselectPrune {
                     for (OutputCol oc : src.outputs()) {
                         if (used.contains(oc.name())
                                 || r.unqualified().contains(oc.name())) {
-                            kept.add(new SqlSelect.Projection(
-                                    SqlExpr.Column.of(tbl, oc), oc.name(), oc));
+                            SqlSelect.Projection label = new SqlSelect.Projection(
+                                    SqlExpr.Column.of(tbl, oc), oc.name(), oc);
+                            kept.add(label);
+                            OutputCol.Origin labelled = java.util.Objects.requireNonNull(label.out(),
+                                    "a narrowed column's projection carries its slot").origin();
+                            if (labelled != oc.origin()) {
+                                r.relabeled().computeIfAbsent(alias, k -> new HashMap<>())
+                                        .put(oc.name(), labelled);
+                            }
                         }
                     }
                     narrowed = true;
@@ -546,6 +561,34 @@ public final class SubselectPrune {
         }
         // outputs-from-projections: kept projections carry their slots
         return sel.withProjections(kept);
+    }
+
+    /**
+     * {@code q} with each read of a column a star narrowing relabeled ({@link #pruneProjections}) stamped with the
+     * label's origin, its type kept (2026-12-12): the read was stamped from the star's outputs, a stored column's
+     * PHYSICAL spelling, and the column it reads is now the subselect's own label. A dialect that folds a store's bare
+     * names spells the two apart -- a read folded, the label as declared: a column declared bare in upper case read on
+     * Postgres ({@code "t1".sym} under {@code AS "SYM"}, "column t1.sym does not exist"), one declared bare in lower case
+     * on Snowflake ({@code "t1"."SYM"} under {@code AS "sym"}, "invalid identifier"). Aliases are unique in the statement
+     * (the census's premise), so a read qualified by the subselect's alias reads that subselect.
+     */
+    private static SqlQuery relabeledReads(SqlQuery q, Map<String, Map<String, OutputCol.Origin>> relabeled) {
+        if (relabeled.isEmpty()) {
+            return q;
+        }
+        return new com.legend.sql.SqlRewriter() {
+            @Override
+            protected SqlExpr expr(SqlExpr e) {
+                if (e instanceof SqlExpr.Column c && c.table() != null) {
+                    Map<String, OutputCol.Origin> labels = relabeled.get(c.table());
+                    OutputCol.Origin labelled = labels == null ? null : labels.get(c.name());
+                    if (labelled != null && labelled != c.origin()) {
+                        return new SqlExpr.Column(c.table(), c.name(), c.type(), labelled);
+                    }
+                }
+                return e;
+            }
+        }.rewrite(q);
     }
 
     /** The FROM-tree source bound to {@code alias}, or null. */
