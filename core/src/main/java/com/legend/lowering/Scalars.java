@@ -1712,6 +1712,10 @@ final class Scalars {
         for (com.legend.model.FunctionId f : com.legend.model.FunctionId.all(Pure.AT_MATH_SQRT,
                 Pure.AT_LEGEND_LITE_SQRT_AS_THE_DATABASE)) {
             RULES.put(f, (n, args) -> {
+                if (NonNegative.of(args.get(0))) {
+                    // never negative by its construction: the check could never raise (lean SQL, 2026-12-12)
+                    return SqlExpr.Call.of(SqlFn.SQRT, args.get(0));
+                }
                 SqlExpr x = new SqlExpr.Cast(args.get(0), SqlType.Scalar.DOUBLE, SqlExpr.Reason.OPERATOR);
                 return guarded(n,
                         SqlExpr.Call.of(SqlFn.LESS, x, new SqlExpr.IntLit(0)),

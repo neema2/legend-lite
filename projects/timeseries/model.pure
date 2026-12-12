@@ -357,7 +357,9 @@ function timeseries::percentChangeFrom<T,L,D,V,O>(t: Relation<T>[1], line: ColSp
 // column, the same down a line), times 100 -- none until the window holds ramp of them (at least two).
 function timeseries::volatility<T,V,Y,O>(t: Relation<T>[1], win: _Window<T>[1], returns: ColSpec<V⊆T>[1], ramp: Integer[1], perYear: ColSpec<Y⊆T>[1], out: ColSpec<O>[1]): Relation<T+O>[1]
 {
-  $t->extend($win, ~m:{p,f,r|$r->read($returns)->toOne() * sqrt($r->read($perYear)->toOne()) * 100}:y|if($y->count() < $ramp, |[], |$y->stdDevSample()))->rename(~m, $out)
+  $t->extend($win, ~sd:{p,f,r|$r->read($returns)}:y|if($y->count() < $ramp, |[], |$y->stdDevSample()))
+    ->extend(~m:x|($x.sd->toOne() * sqrt($x->read($perYear)->toOne())) * 100)
+    ->without(~sd)->rename(~m, $out)
 }
 
 // The z-score of each value against its window's mean and sample deviation, none until the window holds ramp of them
@@ -578,7 +580,7 @@ function timeseries::ewmStd<T,L,D,V,O>(t: Relation<T>[1], line: ColSpec<L⊆T>[1
     ->timeseries::ewma($line, $date, ~d2, $decay, ~m2)
     ->extend(~den:x|1.0 - (pow($decay, 2 * $x.k->toOne()) + ((((1.0 - $decay) * (1.0 - $decay)) * (1.0 - pow($decay, 2 * $x.k->toOne()))) / (1.0 - ($decay * $decay)))))
     ->extend(~var:x|$x.m2->toOne() - ($x.m1->toOne() * $x.m1->toOne()))
-    ->extend(~o:x|if($x.k->isEmpty() || ($x.den->toOne() <= 0), |[], |sqrt(if($x.var->toOne() < 0, |0.0, |$x.var->toOne()) / $x.den->toOne())))
+    ->extend(~o:x|if($x.k->isEmpty() || ($x.den->toOne() <= 0), |[], |sqrt(if($x.var->toOne() < 0, |0.0, |$x.var->toOne())) / sqrt($x.den->toOne())))
     ->without(~[l, v, n, k, fst, dv, d2, m1, m2, den, var])->rename(~o, $out)
 }
 
