@@ -222,7 +222,7 @@ macOS universal, Windows x86-64). It pins DuckDB JDBC 1.5.5.1; core pins 1.5.6.0
 | In Jetty's 4 jars | TLS, `QoSHandler` (a limit on running requests for chosen paths, a bounded wait, a refusal status), connection limits, graceful stop, request log, `SizeLimitHandler`, `setIdleTimeout`, `setMinResponseDataRate`, `setOutputBufferSize`, `VirtualThreadPool` |
 | Tomcat's `tomcat-embed-core` 11.0.30 (not run) | one jar, 3.6 MB, servlet API inside |
 
-**The review's spikes, 2026-12-12** (`HOMEWORK.md`, sections 6 to 11):
+**The review's spikes, 2026-12-12** (`HOMEWORK.md`, sections 6 to 12):
 
 | Finding | Number |
 |---|---|
@@ -239,6 +239,7 @@ macOS universal, Windows x86-64). It pins DuckDB JDBC 1.5.5.1; core pins 1.5.6.0
 | Jetty's minimum response rate, 256 KiB/s, both forms | the setting (deprecated for removal in 12.1) cut nothing, a 40 KiB/s reader included; `MinimumDataRateHandler` cut that reader after 36 s, and also a fast reader whose handler paused 1 s between batches |
 | The threads Jetty leases from the handlers' pool | 2 at a pool of 8 (2 and 4 cores), 3 at 32 (16 cores), 9 at 128 (64 cores) |
 | A logging provider of our own, named by `slf4j.provider` | Jetty's lines arrive and slf4j's three warnings go; no service file |
+| The client that leaves, over HTTP/2 (three more Jetty jars, 316 KB) | Jetty's failure listener is called within 50 ms of a close, a reset or the JDK client's cancel; over HTTP/1.1, never. A reader that stops is cut by the idle timeout on both |
 
 Releases on Maven Central on 2026-12-11: Jetty 12.1.16, Arrow Java 20.0.0, ADBC 0.25.0, HikariCP 7.1.0, Tomcat
 11.0.30. Maven Central answers bursts with 429: fetch with a retry and a pause.
@@ -453,7 +454,9 @@ step's code is written, its program and numbers added to `HOMEWORK.md`.
 - **Who cancels:** the deadline (a flag, `--run-deadline`, D6); the server's stop, after its graceful wait; the
   transport, when the client is gone: before the answer's first byte by a watch of the connection (the spike's way; in
   the transport module, plain HTTP/1.1; D8 for the half-closed client), after it by the write that fails (an idle
-  timeout reported while no write is pending is not a client gone: `HOMEWORK.md` 9).
+  timeout reported while no write is pending is not a client gone: `HOMEWORK.md` 9). The module tells a run "the
+  client is gone" by one call whatever saw it, so HTTP/2 later is a second source of the same call (Jetty's failure
+  listener: `HOMEWORK.md` 12) and changes nothing in core.
 - **What a stopped run answers (D9):** before its first byte, an error by name; after it, the ending of step 7 (until
   then, the cut). legend-engine's door: as upstream does, read from the pinned sources, never guessed.
 - **Proof:** a run past its deadline ends, its database free within a second; a client that leaves frees its
@@ -624,8 +627,10 @@ The largest step and the least certain. It starts only after the user's go on 8a
 
 Each cloud database's Arrow (Snowflake, Databricks, BigQuery, ClickHouse), each by its own measurement, once the
 product opens credentialed connections; ADBC for any of them reuses step 8's batch; TLS, authentication and
-compression at the server (Jetty's jars hold TLS); a Python client executing a plan remotely; HTTP/2 (Jetty then
-reports a reset stream itself, and step 3's watch is revisited); Arrow Flight SQL as a door.
+compression at the server (Jetty's jars hold TLS); a Python client executing a plan remotely; HTTP/2, with TLS, as a
+second protocol beside HTTP/1.1 (three more Jetty jars, two more for TLS; as run, Jetty then reports a client's close
+or cancel itself, `HOMEWORK.md` 12; HTTP/1.1 and step 3's watch stay for the clients that speak nothing else, browsers
+without TLS and Python's `requests` among them); Arrow Flight SQL as a door.
 
 ## 9. What the user must rule, each with the recommendation
 

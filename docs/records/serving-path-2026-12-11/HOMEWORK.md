@@ -10,7 +10,7 @@ library and JDK internals the JDK says it will remove; and it is not needed: Duc
 alone, in 117 lines, is as fast. The gain is DuckDB's export, about 10 times the JDBC read, whoever reads it.
 
 The evidence for `docs/designs/2026-12-11-serving-path.md`; the plan of work is `PLAN.md` beside this. Two cloud
-sessions' measurements (sections 1 to 5 on 2026-12-11; sections 6 to 10, the clean-sheet review's spikes, on
+sessions' measurements (sections 1 to 5 on 2026-12-11; sections 6 to 12, the clean-sheet review's spikes, on
 2026-12-12), each run listed; nothing here is a gate, and no test reads this folder. The programs are in `probes/`,
 as run.
 
@@ -20,6 +20,11 @@ server's and exec's tests pass with it on. Jetty does not tell a handler that it
 watch of the connection does, and a cancel stopped DuckDB in 2 ms. Jetty's idle timeout fires while a handler is still
 computing, so it is not `WriteStall`'s equal as it stands. And the tests hold DuckDB as a JDBC connection at several
 hundred call sites, which is the size of the step that takes JDBC away.
+
+**What sections 11 and 12 added.** Jetty limits the data routes alone by a setting, and a request that waits its turn
+holds no thread. Its minimum response rate cannot tell a slow reader from a slow query, so a reader that is slow but
+never stops is bounded by the run's deadline, not by Jetty. Over HTTP/2 Jetty itself reports a client that leaves;
+HTTP/1.1, where it does not, stays the protocol every client has.
 
 ## Where and with what
 
@@ -107,7 +112,8 @@ jar. The probe ran on exactly these five, on Jetty's virtual-thread pool:
   `GzipHandler`, `ForwardedRequestCustomizer`, `CustomRequestLog`, `VirtualThreadPool`;
   `HttpConfiguration.setIdleTimeout`, `setMinResponseDataRate`, `setMinRequestDataRate`, `setOutputBufferSize`.
 
-Not run: TLS, the minimum data rate, `QoSHandler` under load, lite's own routes. HTTP/2 is not in these jars. For
+Not run: TLS, lite's own routes (the minimum data rate and `QoSHandler` under load were run later: section 11).
+HTTP/2 is not in these jars (three more hold it: section 12). For
 comparison, not run: Tomcat's `tomcat-embed-core` 11.0.30 is one jar of 3,639 KB with the servlet API inside.
 
 ## 5. What the pinned cloud drivers hold (read from the jars, not run)
@@ -184,8 +190,8 @@ over HTTP/1.1, waits 2 s with nothing answered, and closes its connection. Three
   request before its answer (pipelining, which no client of ours does). The transport module owns it; nothing of it
   reaches core but "the client is gone".
 - DuckDB stopped 2 ms after `Statement.cancel()`, from another thread, in the middle of a scan.
-- Not run: TLS (a readable channel there may be a TLS record, not a close), HTTP/2 (where Jetty is told of a reset
-  stream itself), a client that half-closes and still reads, the other drivers' `cancel`.
+- Not run: TLS (a readable channel there may be a TLS record, not a close), a client that half-closes and still
+  reads, the other drivers' `cancel`. HTTP/2, where Jetty is told itself: section 12.
 
 ## 9. Jetty's idle timeout while a handler computes (`probes/IdleSpike.java`, 2026-12-12)
 
@@ -312,3 +318,48 @@ printed one line of its own on stderr (`SLF4J(I): Attempting to load provider ..
 system property`). The provider is about 60 lines over `slf4j-api`'s own helper classes. slf4j loads the class the
 property names by its name (`loadExplicitlySpecified`); the other route, a `META-INF/services` file read by the JDK's
 `ServiceLoader`, was not run.
+
+## 12. HTTP/2 on the same server (`probes/H2Spike.java`, 2026-12-12)
+
+**Question** (the user, 2026-12-12): "Does http2 help?  Does everything support that".
+
+Jetty 12.1.16's four core jars and `slf4j-api`, and three more jars for HTTP/2 without TLS: `jetty-http2-server`
+(52 KB), `jetty-http2-common` (224 KB) and `jetty-http2-hpack` (40 KB), 316 KB together; `jetty-http2-server`'s POM
+names `jetty-server`, `jetty-http2-common` and `slf4j-api`, nothing else. One connector with an
+`HttpConnectionFactory` and an `HTTP2CServerConnectionFactory`, so one port answers both protocols. JDK 25, this
+container.
+
+**(a) A client that gives up 2 s into a computation of 8 s,** before any byte of the answer (section 8's case):
+
+| The client | Protocol | Jetty's failure listener | The handler |
+|---|---|---|---|
+| closes its connection | HTTP/1.1 | never called | computed all 8 s and wrote its answer |
+| closes its connection | HTTP/2 | called at 2,008 ms (`EofException`) | stopped at 2,019 ms |
+| resets its stream (a raw `RST_STREAM`) | HTTP/2 | called at 2,042 ms (`EofException: Reset cancel_stream_error`) | stopped at 2,046 ms |
+| the JDK's `HttpClient` cancels its request | HTTP/2 | called at 2,003 ms (the same) | stopped at 2,011 ms |
+
+After its cancel the JDK's client asked `/health` on the same connection and was answered in 2 ms.
+
+**(b) A client that stops taking a 4 MiB answer,** idle timeout 3 s (section 4's case):
+
+| The client | Protocol | The handler's write |
+|---|---|---|
+| reads nothing | HTTP/1.1 | failed at 3,013 ms (`TimeoutException: Idle timeout expired: 3000/3000 ms`), 3,392 KiB into the socket's buffers |
+| reads its connection but never opens its window | HTTP/2 | failed at 3,008 ms (`TimeoutException: Idle timeout 3000 ms elapsed`); the client held 65,535 bytes and was sent `RST_STREAM` (code 8) at 3,007 ms |
+
+- **What HTTP/2 gives:** Jetty reads an HTTP/2 connection all the time, so it learns that a client closed or
+  cancelled while the handler still computes, and tells the handler's failure listener within 50 ms. Section 8's
+  watch of the connection is HTTP/1.1's substitute for that. A cancel also costs the client no connection.
+- **What it does not give:** anything for a slow reader. A reader that stops is cut by the same idle timeout on both.
+  A reader that is slow but never stops was not run over HTTP/2; flow control paces the writer to the reader and cuts
+  nothing, so section 11 (b)'s finding stands and the run's deadline is still what bounds it.
+- **Who speaks it** (the JDK's client as run here; the others by their own documentation, not run): the JDK's
+  `HttpClient` asks for HTTP/2 by default and had it without TLS from its first request. curl speaks HTTP/2 without
+  TLS only when told to (`--http2`, `--http2-prior-knowledge`). Browsers speak HTTP/2 over TLS only. Python's
+  `requests` speaks HTTP/1.1 only (`httpx` has HTTP/2 as an option). A proxy in front of a server commonly speaks
+  HTTP/1.1 to it, whatever its own clients speak.
+- **So** HTTP/1.1 stays the protocol every client has, and the watch stays with it. HTTP/2 would be a second
+  protocol beside it, for the clients that have it: three jars, and every limit of step 2 and every ending of steps
+  3 and 7 proven a second time (over HTTP/2 a cut answer is a reset stream, not a body without its last chunk).
+- Not run: HTTP/2 over TLS (two more jars, `jetty-alpn-server` and `jetty-alpn-java-server`, 16 KB together), a big
+  answer's speed under HTTP/2's windows, many streams on one connection against step 2's limit on data routes.
