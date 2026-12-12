@@ -1,6 +1,6 @@
 # One fold rule: what the compiler may answer, where, and on which road (2026-12-12)
 
-Not yet signed off.
+**Signed off:** the user, 2026-12-12: "Yes sign off on amended fold"
 
 The evidence, with every spike's numbers: `docs/records/fold-rule-2026-12-12/SPIKES.md`.
 
