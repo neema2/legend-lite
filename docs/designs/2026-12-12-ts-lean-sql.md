@@ -4,7 +4,7 @@
 
 Revised 2026-12-12 after the build (#250): this page now states what #250 does, what the build found, and what is
 left. The first draft's plan is kept where it still holds; each change to it is listed under "Changed from the first
-draft", for the user to rule on.
+draft", and the sign-off covers them.
 
 ## The problem
 
@@ -48,7 +48,7 @@ and the replay's 12.3.
 - **Invariants 2 and 3:** the lowering decides by the MIR's structure and types, and the dialect renders.
 - **The dev loop's step 6:** no answer moves without the user's word.
 
-## What #250 does
+## What #250 (open) does
 
 Each piece keeps every answer: the gallery's 215 statements answer as before on DuckDB (ClickHouse and Postgres
 replayed too), and the suites below stay green.
