@@ -503,7 +503,8 @@ final class Scalars {
         // Math (ROUND is banker's per the semantics contract).
         for (var e : Map.ofEntries(
                 Map.entry(Pure.AT_MATH_CBRT, SqlFn.CBRT),
-                Map.entry(Pure.AT_MATH_EXP, SqlFn.EXP), Map.entry(Pure.AT_MATH_LOG, SqlFn.LN),
+                Map.entry(Pure.AT_MATH_EXP, SqlFn.EXP),
+                // (log: its domain guard's rule, with sqrt's below)
                 Map.entry(Pure.AT_MATH_LOG10, SqlFn.LOG10), Map.entry(Pure.AT_MATH_POW, SqlFn.POW),
                 Map.entry(Pure.AT_MATH_PI, SqlFn.PI),
                 Map.entry(Pure.AT_MATH_SIN, SqlFn.SIN), Map.entry(Pure.AT_MATH_COS, SqlFn.COS),
@@ -1723,6 +1724,18 @@ final class Scalars {
                         new SqlExpr.RaiseText(com.legend.sql.RaiseKind.SQRT_OF_NEGATIVE, List.of(args.get(0))),
                         SqlExpr.Call.of(SqlFn.SQRT, args.get(0)));
             });
+        }
+        // log of a value at or below 0 RAISES, as legend-pure's interpreter does (Log.java: an infinite or NaN result;
+        // the review of the SQL's guards, 2026-12-12, the user's "yes check add"), where a database answers -inf or NaN
+        // (DuckDB) or refuses in words of its own (H2, Snowflake). A literal above 0 needs no check.
+        for (com.legend.model.FunctionId f : Pure.AT_MATH_LOG) {
+            RULES.put(f, (n, args) -> NullGuards.positive(args.get(0)) ? SqlExpr.Call.of(SqlFn.LN, args.get(0))
+                    : guarded(n,
+                            SqlExpr.Call.of(SqlFn.LESS_EQUAL,
+                                    new SqlExpr.Cast(args.get(0), SqlType.Scalar.DOUBLE, SqlExpr.Reason.OPERATOR),
+                                    new SqlExpr.IntLit(0)),
+                            new SqlExpr.RaiseText(com.legend.sql.RaiseKind.LOG_OUT_OF_DOMAIN, List.of()),
+                            SqlExpr.Call.of(SqlFn.LN, args.get(0))));
         }
         // acos and asin outside [-1, 1] RAISE, as legend-pure does ("Unable to compute acos of 2.0"; the user's ruling
         // of 2026-11-25, register S119 reopened for these two: until then the database's NaN, or its own refusal where

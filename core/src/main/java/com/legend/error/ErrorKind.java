@@ -40,6 +40,8 @@ public enum ErrorKind implements ErrorCode {
     SQRT_OF_NEGATIVE(Form.any("Unable to compute sqrt of %1$s", Slot.FLOAT)),
     /** [the function (acos, asin), the value]: legend-pure's, the value as Pure prints a Float. */
     INVERSE_TRIG_OUT_OF_DOMAIN(Form.any("Unable to compute %1$s of %2$s", Slot.TEXT, Slot.FLOAT)),
+    /** No operand: legend-pure's interpreter's (Log.java: a result that is infinite or NaN raises). */
+    LOG_OUT_OF_DOMAIN(Form.of(0, "The log result overflows Java's Double.MAX_VALUE")),
     /** [the bound] (a size known empty) or [the bound, the size]: legend-pure's toOne/cast. */
     SIZE_NOT_MULTIPLICITY(Form.of(1, "Cannot cast a collection of size 0 to multiplicity %1$s"),
             Form.any("Cannot cast a collection of size %2$s to multiplicity %1$s")),

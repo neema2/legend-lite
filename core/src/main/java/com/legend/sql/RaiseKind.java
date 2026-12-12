@@ -22,6 +22,9 @@ public enum RaiseKind {
     /** acos or asin of a value outside [-1, 1] (the user's ruling of 2026-11-25, register S119 reopened for these two:
      *  raised, as legend-pure does). */
     INVERSE_TRIG_OUT_OF_DOMAIN,
+    /** log of a value at or below 0 (the user, 2026-12-12, on the review of the SQL's guards: "yes check add"): raised,
+     *  as legend-pure's interpreter does, where a database answers -inf or NaN or refuses in words of its own. */
+    LOG_OUT_OF_DOMAIN,
     SIZE_NOT_MULTIPLICITY,
     SLICE_BOUNDS_INVERTED,
     DATE_COMPONENT_INVALID,

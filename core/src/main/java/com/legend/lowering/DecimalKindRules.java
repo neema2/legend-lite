@@ -48,35 +48,25 @@ final class DecimalKindRules {
     }
 
     static SqlExpr divide(TypedNativeCall n, List<SqlExpr> args) {
-        if (args.size() != 3) {
-            // Part-1 fix (2026-08-26): INTEGER / INTEGER by zero RAISES
-            // in real pure — the interpreted accumulator divides
-            // integers through BigDecimal (ArithmeticException;
-            // NumericAccumulator receipts); only the DOUBLE lane yields
-            // Infinity. The rem idiom guards the integer pair;
-            // Float/Decimal lanes keep their lane semantics.
-            // A divisor written as a literal other than 0 needs no guard: its spelled token is compared, nothing
-            // computed (2026-10-30, //datacube:timeseries_sql_measure: Wilder's (w - 1) / w guarded at each of RSI's
-            // 64 terms, 122 bytes each).
-            if (args.size() == 2
-                    && n.args().get(0).info().type()
-                            == Type.Primitive.INTEGER
-                    && n.args().get(1).info().type()
-                            == Type.Primitive.INTEGER
-                    && !(args.get(1) instanceof SqlExpr.IntLit k && k.value() != 0)) {
-                return Scalars.guarded(n,
-                        SqlExpr.Call.of(SqlFn.EQUAL, args.get(1),
-                                new SqlExpr.IntLit(0)),
-                        // DIVIDE_BY_ZERO, no operand (the interpreter's 'Division by zero', the edge's: D1.1)
-                        new SqlExpr.RaiseText(com.legend.sql.RaiseKind.DIVIDE_BY_ZERO, List.of()),
-                        new SqlExpr.Call(SqlFn.DIVIDE, args));
-            }
-            return new SqlExpr.Call(SqlFn.DIVIDE, args);
+        // A division by zero RAISES, of every number (Part-1 fix, 2026-08-26, for INTEGER / INTEGER: the interpreted
+        // accumulator divides integers through BigDecimal, ArithmeticException; the review of the SQL's guards,
+        // 2026-12-12, the user's "yes check add", for a Float's and a Decimal's: legend-pure's compiled divide raises
+        // for any zero divisor, CompiledSupport.divide, where a database answers infinity, NULL or a refusal in words
+        // of its own). A divisor that can never be 0 needs no check (NullGuards.nonZero: a literal other than 0 -- its
+        // spelled token, nothing computed; 2026-10-30, Wilder's (w - 1) / w guarded at each of RSI's 64 terms --,
+        // a NULLIF(d, 0), a GREATEST of a literal above 0); nor one a CASE above answers NULL at (NullGuards.lean).
+        SqlExpr quotient = args.size() != 3 ? new SqlExpr.Call(SqlFn.DIVIDE, args)
+                : decimalScaleCast(n, 2, new SqlExpr.Call(SqlFn.ROUND_HALF_UP, List.of(
+                        SqlExpr.Call.of(SqlFn.DIVIDE, args.get(0), args.get(1)), args.get(2))));
+        if (NullGuards.nonZero(args.get(1))) {
+            return quotient;
         }
-        return decimalScaleCast(n, 2,
-                new SqlExpr.Call(SqlFn.ROUND_HALF_UP, List.of(
-                        SqlExpr.Call.of(SqlFn.DIVIDE, args.get(0),
-                                args.get(1)), args.get(2))));
+        return Scalars.guarded(n,
+                SqlExpr.Call.of(SqlFn.EQUAL, args.get(1),
+                        new SqlExpr.IntLit(0)),
+                // DIVIDE_BY_ZERO, no operand (the interpreter's 'Division by zero', the edge's: D1.1)
+                new SqlExpr.RaiseText(com.legend.sql.RaiseKind.DIVIDE_BY_ZERO, List.of()),
+                quotient);
     }
 
     static SqlExpr divideRound(TypedNativeCall n, List<SqlExpr> args) {

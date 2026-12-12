@@ -53,6 +53,9 @@ export const RAISE_FORMS: Readonly<Record<string, readonly RaiseForm[]>> = {
   INVERSE_TRIG_OUT_OF_DOMAIN: [
     { arity: -1, emptySlot: -1, template: 'Unable to compute %1$s of %2$s', slots: ['TEXT', 'FLOAT'], shape: 'TEMPLATE' },
   ],
+  LOG_OUT_OF_DOMAIN: [
+    { arity: 0, emptySlot: -1, template: 'The log result overflows Java\'s Double.MAX_VALUE', slots: [], shape: 'TEMPLATE' },
+  ],
   SIZE_NOT_MULTIPLICITY: [
     { arity: 1, emptySlot: -1, template: 'Cannot cast a collection of size 0 to multiplicity %1$s', slots: [], shape: 'TEMPLATE' },
     { arity: -1, emptySlot: -1, template: 'Cannot cast a collection of size %2$s to multiplicity %1$s', slots: [], shape: 'TEMPLATE' },

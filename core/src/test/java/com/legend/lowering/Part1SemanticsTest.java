@@ -24,9 +24,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * before any fix; two of its items were already adjudicated
  * pure-faithful and stay pinned in BurnLaneTest).
  *
- * <p>Oracle receipts per pin: integer/integer divide goes through
- * pure's BigDecimal accumulator lane and RAISES on zero
- * (NumericAccumulator — only the double lane yields Infinity);
+ * <p>Oracle receipts per pin: a divide by zero RAISES, integer/integer
+ * through pure's BigDecimal accumulator lane, a Float's through the
+ * Pure Float made of the double lane's Infinity (S487);
  * times() preserves the Integer kind; []-&gt;map(f) is the empty
  * value (NullLit is its one cell representation); a ^new omitting a
  * required [1] property is a COMPILE error (NewValidator:132).
@@ -51,9 +51,14 @@ class Part1SemanticsTest {
             assertTrue(String.valueOf(dz.getMessage())
                             .contains("Division by zero"),
                     "integer 1/0 must raise: " + dz.getMessage());
-            // the FLOAT lane keeps IEEE semantics (pure's double arm)
-            assertEquals("Infinity",
-                    String.valueOf(scalar("{|1.0 / 0.0}", conn)));
+            // a FLOAT by zero RAISES too (S487, the user's "yes check add", 2026-12-12): legend-pure's compiled divide
+            // raises for any zero divisor (CompiledSupport.divide), and its interpreter's double arm yields Infinity,
+            // which it then makes a Pure Float of through new BigDecimal("Infinity") (ModelRepository
+            // .newFloatCoreInstance), and that raises. Until 2026-12-12 this pinned "Infinity": the double arm alone.
+            Exception fz = assertThrows(Exception.class,
+                    () -> scalar("{|1.0 / 0.0}", conn));
+            assertTrue(String.valueOf(fz.getMessage()).contains("Division by zero"),
+                    "Float 1.0/0.0 must raise: " + fz.getMessage());
             // times() preserves the Integer kind (was Double 6.0 —
             // LIST_PRODUCT degrades to DOUBLE; list_reduce keeps kind)
             Object t = scalar("{|[2,3]->times()}", conn);
