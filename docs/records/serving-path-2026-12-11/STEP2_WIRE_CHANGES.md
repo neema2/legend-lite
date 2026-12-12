@@ -1,5 +1,7 @@
 # Step 2: every wire pin that changed, before and after (Jetty 12.1.16 in place of the JDK's server)
 
+**Accepted by the user, 2026-12-12: "4 - okay"** (`PLAN.md`, section 3), `WriteStallTest`'s deletion with it.
+
 For the user, before step 2 lands (PR #270). The pins are `ServerWireTest`'s and `EdgeServerWireTest`'s
 (`core/src/test/java/com/legend/server/`), recorded against the JDK's server by step 0 so that Jetty would show each
 one it changes; both tests pass against Jetty with the pins below (`//core:core_tests_server`,

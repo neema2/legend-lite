@@ -1,0 +1,71 @@
+THE KNEE: the runs of probes/KneeProbeTest.java (HOMEWORK.md, section 15), 2026-12-12, on PR #270's branch at 35437f8573
+(Jetty 12.1.16 behind //core:jetty_transport, DuckDB 1.5.6.0 through JDBC), in the session's container:
+4 processors, 15 GB, Linux 6.18, Bazel's JDK 25, the test's heap 2 GB. Each line is the probe's own.
+
+RUN 1 (the transport's limit out of the way; the group-by request named no format, so every one was refused
+       with a 400: its lines are left out; the export at 16 at once: the process killed)
+KNEE processors 4, rows 10000000, 20 s a level
+KNEE export    clients  1:   0.08 requests/s,   13110 ms a request,    42 MB answered/s, resident   482 MB (peak  1489 MB), failed 0
+KNEE export    clients  2:   0.16 requests/s,   12899 ms a request,    85 MB answered/s, resident   679 MB (peak  2486 MB), failed 0
+KNEE export    clients  4:   0.27 requests/s,   14807 ms a request,   149 MB answered/s, resident   909 MB (peak  4147 MB), failed 0
+KNEE export    clients  8:   0.26 requests/s,   30830 ms a request,   143 MB answered/s, resident  1074 MB (peak  7687 MB), failed 0
+  (no line for 16 clients: the kernel's log)
+  oom-kill:constraint=CONSTRAINT_MEMCG ... Memory cgroup out of memory: Killed process 2878 (java)
+  total-vm:19746276kB, anon-rss:12670540kB, file-rss:2652kB
+
+RUN 2 (the same, the group-by answered; the export stopped at 8; then the limit at 4, the processors;
+       this run's peak is the process's over every level so far, so the last two lines' peak is the 8-client export's)
+KNEE processors 4, rows 10000000, 20 s a level
+KNEE aggregate clients  1:  13.73 requests/s,      73 ms a request,     0 MB answered/s, resident   286 MB (peak   328 MB), failed 0
+KNEE aggregate clients  2:  22.99 requests/s,      87 ms a request,     0 MB answered/s, resident   366 MB (peak   398 MB), failed 0
+KNEE aggregate clients 4, the first refusal: status 500: {"kind":"internal","message":"Binder Error: Unique file handle conflict: Cannot attach \"bench\" - the database file \"/root/.cache/bazel/_bazel_roo
+KNEE aggregate clients  4:  32.44 requests/s,     123 ms a request,     0 MB answered/s, resident   528 MB (peak   575 MB), failed 29
+KNEE aggregate clients  8:  38.31 requests/s,     209 ms a request,     0 MB answered/s, resident   604 MB (peak   663 MB), failed 0
+KNEE aggregate clients 16:  38.48 requests/s,     416 ms a request,     0 MB answered/s, resident   668 MB (peak   730 MB), failed 0
+KNEE export    clients  1:   0.08 requests/s,   11903 ms a request,    46 MB answered/s, resident   679 MB (peak  1700 MB), failed 0
+KNEE export    clients  2:   0.16 requests/s,   12204 ms a request,    90 MB answered/s, resident   681 MB (peak  2595 MB), failed 0
+KNEE export    clients  4:   0.25 requests/s,   15799 ms a request,   140 MB answered/s, resident   853 MB (peak  4356 MB), failed 0
+KNEE export    clients  8:   0.24 requests/s,   33049 ms a request,   134 MB answered/s, resident   928 MB (peak  8456 MB), failed 0
+KNEE export, at most 4 inside clients 16:   0.27 requests/s,   60209 ms a request,   147 MB answered/s, resident   924 MB (peak  8456 MB), failed 0
+KNEE aggregate, at most 4 inside clients 16, the first refusal: status 500: {"kind":"internal","message":"Binder Error: Unique file handle conflict: Cannot attach \"bench\" - the database file \"/root/.cache/bazel/_bazel_roo
+KNEE aggregate, at most 4 inside clients 16:  39.80 requests/s,     402 ms a request,     0 MB answered/s, resident   524 MB (peak  8456 MB), failed 6
+
+RUN 3 (the levels with the limit at 4 alone, each level's peak its own)
+KNEE processors 4, rows 10000000, 20 s a level
+KNEE the limited levels alone
+KNEE export, at most 4 inside clients 16:   0.31 requests/s,   51882 ms a request,   170 MB answered/s, resident  1067 MB (peak  4466 MB), failed 0
+KNEE aggregate, at most 4 inside clients 16, the first refusal: status 500: {"kind":"internal","message":"Binder Error: Unique file handle conflict: Cannot attach \"bench\" - the database file \"/root/.cache/bazel/_bazel_roo
+KNEE aggregate, at most 4 inside clients 16:  39.15 requests/s,     409 ms a request,     0 MB answered/s, resident  1136 MB (peak  1202 MB), failed 41
+
+RUN 4 (the group-by alone on the JDK's server: step 0's branch with main merged, 0a3be20598, the probe's server made
+       with LegendHttpServer's port constructor; the same container)
+KNEE processors 4, rows 10000000, 20 s a level
+KNEE aggregate clients  1:   8.72 requests/s,     115 ms a request,     0 MB answered/s, resident   262 MB (peak   312 MB), failed 0
+KNEE aggregate clients  2:  16.40 requests/s,     122 ms a request,     0 MB answered/s, resident   315 MB (peak   349 MB), failed 0
+KNEE aggregate clients 4, the first refusal: status 500: {"kind":"internal","message":"Binder Error: Unique file handle conflict: Cannot attach \"bench\" - the database file \"/root/.cache/bazel/_bazel_roo
+KNEE aggregate clients  4:  28.51 requests/s,     140 ms a request,     0 MB answered/s, resident   449 MB (peak   481 MB), failed 7
+KNEE aggregate clients  8:  37.08 requests/s,     216 ms a request,     0 MB answered/s, resident   558 MB (peak   613 MB), failed 0
+KNEE aggregate clients 16:  36.83 requests/s,     434 ms a request,     0 MB answered/s, resident   550 MB (peak   612 MB), failed 0
+
+RUN 5 (KNEE_HELD_ONLY: the group-by at 4 at once on Jetty, three levels as the server opens the file, then three
+       with one connection to the file held open in the process beside the requests)
+KNEE processors 4, rows 10000000, 20 s a level
+KNEE aggregate, the file opened a request clients 4, the first refusal: status 500: {"kind":"internal","message":"Binder Error: Unique file handle conflict: Cannot attach \"bench\" - the database file \"/root/.cache/bazel/_bazel_roo
+KNEE aggregate, the file opened a request clients  4:  29.83 requests/s,     134 ms a request,     0 MB answered/s, resident   532 MB (peak   598 MB), failed 11
+KNEE aggregate, the file opened a request clients 4, the first refusal: status 500: {"kind":"internal","message":"Binder Error: Unique file handle conflict: Cannot attach \"bench\" - the database file \"/root/.cache/bazel/_bazel_roo
+KNEE aggregate, the file opened a request clients  4:  35.15 requests/s,     114 ms a request,     0 MB answered/s, resident   594 MB (peak   634 MB), failed 11
+KNEE aggregate, the file opened a request clients 4, the first refusal: status 500: {"kind":"internal","message":"Binder Error: Unique file handle conflict: Cannot attach \"bench\" - the database file \"/root/.cache/bazel/_bazel_roo
+KNEE aggregate, the file opened a request clients  4:  36.43 requests/s,     110 ms a request,     0 MB answered/s, resident   617 MB (peak   649 MB), failed 8
+KNEE aggregate, one connection held beside clients  4:  40.45 requests/s,      99 ms a request,     1 MB answered/s, resident   679 MB (peak   680 MB), failed 0
+KNEE aggregate, one connection held beside clients  4:  40.96 requests/s,      98 ms a request,     1 MB answered/s, resident   705 MB (peak   706 MB), failed 0
+KNEE aggregate, one connection held beside clients  4:  41.28 requests/s,      97 ms a request,     1 MB answered/s, resident   707 MB (peak   708 MB), failed 0
+
+probes/AttachRace.java (the driver alone, no server: a 10M-row file opened and closed a query by N threads, 10 s a level)
+ATTACH processors 4
+ATTACH  1 threads, opened and closed a query: answered 250, refused 0
+ATTACH  2 threads, opened and closed a query: answered 600, refused 0
+ATTACH  4 threads, opened and closed a query: answered 561, refused 0
+ATTACH  8 threads, opened and closed a query: answered 531, refused 0
+ATTACH 16 threads, opened and closed a query: answered 542, refused 0
+ATTACH  4 threads, opened and closed a query, one connection held open beside them: answered 579, refused 0
+ATTACH 16 threads, opened and closed a query, one connection held open beside them: answered 591, refused 0
