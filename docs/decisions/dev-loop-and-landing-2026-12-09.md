@@ -199,6 +199,9 @@ one that merges, across Markdown outside the rules and clean merges of `main` (i
 
 ## Amended (2026-12-12): no change needs `run-heavy`
 
+**Signed off:** the user, 2026-12-12: "We don't need heavy tests anymore they run as part of CI now, we need to
+fix agents.md".
+
 The user, 2026-12-12: "We don't need heavy tests anymore they run as part of CI now, we need to fix agents.md". Since
 the plan's PR 5 (2026-12-10) the heavy correctness tests are lanes every PR runs, and `run-heavy` adds only the night's
 measurements and scale tests (`//gates:nightly_extra`). "A major change takes the heavy run once, on its final commit",
