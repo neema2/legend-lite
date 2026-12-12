@@ -1323,6 +1323,38 @@ junit_test(
     ],
 )
 
+# SCRATCH (the serving path's baseline, 2026-12-12; this branch is never merged): the baseline probe and the Arrow
+# export it reads by hand (docs/records/serving-path-2026-12-11/probes/), built so that a dispatch of the perf lane
+# runs the probe on GitHub's runner
+legend_java_library(
+    name = "arrow_by_hand",
+    testonly = True,
+    srcs = ["src/probe/java/Hand.java"],
+    javacopts = [
+        "--release",
+        "25",
+    ],
+    nullaway = False,
+    deps = ["@duckdb_jdbc//jar"],
+)
+
+junit_test(
+    name = "serving_baseline_probe_test",
+    memory_mb = 2048,
+    size = "large",
+    select = ["--select-class=com.legend.server.ServingBaselineProbeTest"],
+    tags = [
+        "exclusive",
+        "manual",
+    ],
+    visibility = ["//gates:__pkg__"],
+    runtime_deps = [
+        ":arrow_by_hand",
+        ":core_tests_lib",
+        ":drivers",
+    ],
+)
+
 junit_test(
     name = "arrow_scorecard_timing_test",
     memory_mb = 2048,

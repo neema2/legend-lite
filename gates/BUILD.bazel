@@ -393,6 +393,8 @@ test_suite(
     tests = [
         "//core:arrow_scorecard_heap_test",
         "//core:arrow_scorecard_test",
+        # SCRATCH (the serving path's baseline; this branch is never merged)
+        "//core:serving_baseline_probe_test",
     ],
 )
 
