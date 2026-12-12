@@ -364,6 +364,8 @@ public final class SqlTyping {
             // NULL only when EVERY operand is (probed: greatest/least
             // IGNORE NULL members — the COALESCE composition)
             case COALESCE, GREATEST, LEAST -> allNullable(a);
+            // NULL where its operand equals the second (the lean SQL's divisor, NullGuards)
+            case NULLIF -> true;
             // probed: out-of-range list_extract and missing
             // list_position -> NULL
             case LIST_GET, LIST_AT, LIST_POSITION, PURE_SPLIT_PART -> true;  // NULL past the end
@@ -516,6 +518,7 @@ public final class SqlTyping {
             case REPEAT_VALUE -> !a.isEmpty() && a.get(0).type() instanceof TypeFact.Typed t0
                     ? typed(new SqlType.Array(t0.type())) : UNKNOWN;
             case COALESCE -> uniform(a, BOTTOM);
+            case NULLIF -> a.isEmpty() ? UNKNOWN : a.get(0).type();
             case LIST_FILTER, LIST_SORT, LIST_SORT_DESC, LIST_TAIL,
                     LIST_INIT, LIST_SLICE, LIST_DISTINCT, LIST_REVERSE ->
                     a.isEmpty() ? UNKNOWN : arrayPass(a.get(0).type());

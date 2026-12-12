@@ -2,6 +2,9 @@
 
 **Signed off:** the user, 2026-12-12: "Yes sign off the design".
 
+**Amended:** the user, 2026-12-12: "Yes to all amendments" (PR #250's audit: items 2, 5 and 6 below say what the
+build does; the literal's sign it reads is the folds ruling's amendment of the same day).
+
 Revised 2026-12-12 after the build (#250): this page now states what #250 does, what the build found, and what is
 left. The first draft's plan is kept where it still holds; each change to it is listed under "Changed from the first
 draft", and the sign-off covers them.
@@ -60,8 +63,10 @@ replayed too), and the suites below stay green.
    `NULLIF(d, 0)`, a literal other than zero, or a `GREATEST` of a literal above zero raises nothing and is NULL for a
    NULL operand. The Pure keeps its guard.
 2. **No square-root check of an operand non-negative by construction** (`lowering/NonNegative`): a non-negative
-   literal, a square, an absolute value, a root, a clamp `CASE WHEN x < 0 THEN <one> ELSE x END`, and sums, products
-   and quotients of them. The check reads its operand a second time.
+   literal, a square, an absolute value, a root, an exponential, a clamp `CASE WHEN x < 0 THEN <one> ELSE x END`, a
+   CASE every arm of which is one (NULL and a raise counted as none negative), and sums, products and quotients of
+   them. The check reads its operand a second time. A literal's sign is read as the folds ruling's amendment of
+   2026-12-12 allows.
 3. **A constant CASE arm folded** (`lowering/ConstantArms`): `CASE WHEN FALSE THEN 2 ELSE 126 END` is `126`. A Boolean
    CASE folds to what is left; a number's only to a literal, cast to the CASE's type (a bare literal takes its other
    operand's width on DuckDB: IQ parity's SMALLINT overflow); a text's never (an enum's equality reads its other side's
@@ -69,8 +74,13 @@ replayed too), and the suites below stay green.
 4. **A difference of two dates in hours, minutes or seconds** is their difference in days times the unit's count in a
    day, exactly: a #TS line's number in time was 35 nodes on Snowflake, read by every word.
 5. **A generic function's table read twice is written once** (`compiler/spec/Overloads`, `SourceSubst`): a let whose
-   value is a table and which the body reads twice stays a statement through the function's expansion, is typed once,
-   and the lowering writes it once as a common table expression. macd C: 70 to 26 SELECTs.
+   value is a call every candidate of whose arity declares a table, and which the body reads twice, stays a statement
+   through the function's expansion, is typed once, and the lowering writes it once as a common table expression
+   (a `filter` or a `limit` let is still spliced). macd C: 70 to 26 SELECTs. A shared relation then goes where every
+   shared relation goes on its database (`PlanMaker.stagedShared`, #81): on ClickHouse it is staged in a temporary
+   table of the session ahead of the statement, now for every exponential average; on Trino, BigQuery and MongoDB one
+   that picks its rows by no order (a limit with no sort) is refused by name, where the splice ran (no test reaches
+   it).
 6. **The library, word by word** (the first draft's step 4):
    - volatility takes its standard deviation of the plain returns and annualizes the answer, not every return inside
      the window (volatility A: 16.6 s to 0.63 s);
@@ -78,7 +88,8 @@ replayed too), and the suites below stay green.
    - correlation and covariance over the raw columns, not the masked pairs: the databases' own skip a pair with a
      value missing;
    - the closed exponential average's block before as a grouped total joined on;
-   - the correlation's clamp as `c / max(1, |c|)`, exact, reading c twice, not four times.
+   - the correlation's clamp as `c / max(1, |c|)`, exact for every finite c (at c = ±∞ it is NaN, where the old
+     clamp gave ±1; no caller gives an infinite c), reading c twice, not four times.
 
 **The measured result**, Snowflake's compile: macd C 501 s to 1.3 s (by hand 1.7 s); the island's Sharpe 316 s to
 11 s; the gallery's written-out size 2.35 million to 0.51 million nodes.
@@ -111,7 +122,8 @@ Each is one PR, its answers unchanged, measured on the account before and after.
 
 - Change any answer without the user's word, or add a register row.
 - Compute a value in Java. Float constants such as `LN(2.0)` and `1.0 - d` stay the database's.
-- Stage levels in temporary tables (#240, parked), or make the recursion a word's default.
+- Stage levels in temporary tables (#240, parked), or make the recursion a word's default. (ClickHouse's staging of a
+  shared relation, item 5, is the planner's own since #81, not a level staged for speed.)
 - Branch the lowering by database. The rules are the same on every one; only the guard's measure runs per dialect.
 
 ## The proof

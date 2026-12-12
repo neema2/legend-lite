@@ -16,6 +16,8 @@ public enum SqlFn {
     PLUS, MINUS, TIMES, DIVIDE, MOD, REM, NEGATE, ABS,
     // Null / membership
     IS_NULL, IS_NOT_NULL, IN, COALESCE,
+    /** NULLIF(x, y): x, or NULL where x equals y -- the lean SQL's divisor NULL where it is 0 (NullGuards, 2026-12-12). */
+    NULLIF,
     // parseInteger: 64-bit SEMANTICS everywhere (PCT pins Long.MIN/MAX);
     // a semantic entry (not a bare Cast) so the engine-style dialect can
     // spell its golden 'integer' while execution casts BIGINT (the

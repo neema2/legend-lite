@@ -251,7 +251,7 @@ Each row names an IQ rule, then the SQL for Snowflake (§7) and for DuckDB (§8)
 | **`RTRIM`** drops trailing blanks and the controls `\t` to `\r` (the M1d trim cases pin this) | `REGEXP_REPLACE(label, '(\\n\|[\\t-\\r ])+$', '', 1, 1, 'c')`: the backslashes doubled, as a Snowflake string literal reads its escapes | `regexp_replace(label, '(\n\|[\t-\r ])+$', '', '')` |
 | **`DATENAME(dw, d)`**: English day names, the week numbered from Sunday whatever the session's settings | `MOD(MOD(DAYOFWEEKISO(dt), 7) + 7, 7) + 1`, then a CASE mapping 1 to 7 to `'Sunday'` ... `'Saturday'`: it does not depend on Snowflake's `WEEK_START` or on `DAYNAME`'s abbreviations | `date_part('isodow', dt)` in the same arithmetic |
 | **`LOCATE(s, 'l')`**, case-sensitive here; `ISNULL(..., -1)` | `coalesce(CASE WHEN vc IS NULL THEN NULL ELSE CHARINDEX('l', vc) END, -1)` | `strpos(vc, 'l')` |
-| **`LEFT(s, n)`**: a negative n counts as 0 | `left(vc, CASE WHEN FALSE THEN 0 ELSE 3 END)`: the guard folded only as far as `FALSE` | the same |
+| **`LEFT(s, n)`**: a negative n counts as 0 | `left(vc, CAST(3 AS BIGINT))`: the guard folded, its constant arm kept at the CASE's type (the lean SQL work, 2026-12-12) | the same |
 | **Join equality** (Pure's `==` over values that may be NULL) | `ON x IS NOT NULL AND y IS NOT NULL AND x = y` | the same |
 | **Identifiers** | each double-quoted: a name the store declares bare in upper case, as Snowflake folds a bare name (`"T"`, `"VC"`: the fold, the setup-SQL build, 2026-12-05), a name the query makes as written (`"Row Id"`) | quoted only where needed (`"Row Id"`) |
 
@@ -264,7 +264,7 @@ for whitespace, its string and identifier literals byte for byte.
 ```sql
 SELECT
   "t7"."Row Id" AS "Row Id",
-  (COALESCE(coalesce(CASE WHEN "t7"."VC" IS NULL THEN NULL ELSE left("t7"."VC", CASE WHEN FALSE THEN 0 ELSE 3 END) END, ''), '') || ':' || COALESCE(coalesce("t7"."labels", ''), '')) AS "Tag",
+  (COALESCE(coalesce(CASE WHEN "t7"."VC" IS NULL THEN NULL ELSE left("t7"."VC", CAST(3 AS BIGINT)) END, ''), '') || ':' || COALESCE(coalesce("t7"."labels", ''), '')) AS "Tag",
   "t7"."n" AS "Labels",
   "t7"."last_u" AS "Last u",
   CASE WHEN "t7"."VC" IS NOT NULL AND (startswith("t7"."VC", 'x') OR startswith('x', "t7"."VC")) AND replace("t7"."VC", ' ', '') = replace('x', ' ', '') THEN 'Y' WHEN "t7"."VC" IS NOT NULL AND NOT ((startswith("t7"."VC", 'x') OR startswith('x', "t7"."VC")) AND replace("t7"."VC", ' ', '') = replace('x', ' ', '')) THEN 'N' ELSE NULL END AS "Is x",
@@ -308,7 +308,7 @@ the trimmed labels are each one level, as in Snowflake's text above.
 ```sql
 SELECT
   t7."Row Id" AS "Row Id",
-  concat(coalesce(CASE WHEN t7.vc IS NULL THEN NULL ELSE left(t7.vc, CASE WHEN FALSE THEN 0 ELSE 3 END) END, ''), ':', coalesce(t7.labels, '')) AS Tag,
+  concat(coalesce(CASE WHEN t7.vc IS NULL THEN NULL ELSE left(t7.vc, CAST(3 AS BIGINT)) END, ''), ':', coalesce(t7.labels, '')) AS Tag,
   t7.n AS Labels,
   t7.last_u AS "Last u",
   CASE WHEN t7.vc IS NOT NULL AND (starts_with(t7.vc, 'x') OR starts_with('x', t7.vc)) AND replace(t7.vc, ' ', '') = replace('x', ' ', '') THEN 'Y' WHEN t7.vc IS NOT NULL AND NOT ((starts_with(t7.vc, 'x') OR starts_with('x', t7.vc)) AND replace(t7.vc, ' ', '') = replace('x', ' ', '')) THEN 'N' ELSE NULL END AS "Is x",

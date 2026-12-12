@@ -99,7 +99,10 @@ class OwnDialectCensusTest {
                     // a comparison's provenance in a body typed into its call, 2026-12-10 (heavy failures A1's follow-up,
                     // the S112 extension above; the user's standing word of 2026-11-24, "parser bumps are always okay"):
                     // one model of functions generic over relations, kept apart from the file's other models
-                    "ComparisonProvenanceTest.java");
+                    "ComparisonProvenanceTest.java",
+                    // a generic function's table let read twice lowered once, 2026-12-12 (PR #250, the lean SQL; the S112
+                    // extension above; the user's standing word of 2026-11-24, "parser bumps are always okay")
+                    "LetSharingTest.java");
 
     /** F3.7 per-host accounting, both directions EXACT: membership alone
      *  gave a 3,483-line file unbounded excuse capacity (audit §7.5). A
@@ -126,6 +129,9 @@ class OwnDialectCensusTest {
                     // 0 -> 1 (2026-12-10, heavy failures A1's follow-up, with the host's declaration above): its model of
                     // functions generic over relations (OwnCorpusConformanceTest's generics 17 -> 18)
                     java.util.Map.entry("ComparisonProvenanceTest.java", 1),
+                    // 0 -> 1 (2026-12-12, PR #250, with the host's declaration above): its generic function's model
+                    // (OwnCorpusConformanceTest's signatures 27 -> 28)
+                    java.util.Map.entry("LetSharingTest.java", 1),
                     // 0 -> 1 each (2026-11-26, REVIEWED, with the hosts' declaration above): one model apiece
                     java.util.Map.entry("CrossTypeComparisonsTest.java", 1),
                     java.util.Map.entry("CrossTypeRuleTest.java", 1),

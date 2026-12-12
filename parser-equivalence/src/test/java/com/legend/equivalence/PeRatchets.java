@@ -51,7 +51,10 @@ public final class PeRatchets {
             "own_corpus.rejected:src/test/java/com/legend/sql/dialect/NarrowedStarReadsTest.java 0 -> 3 (2026-12-12, PR"
                     + " #249, a new test file): its model is joined from pieces around each case's column names and"
                     + " connection, so the reference parser reads three fragments, never the model; it has no other"
-                    + " element");
+                    + " element",
+            "own_corpus.rejected:src/test/java/com/legend/integration/LetSharingTest.java 0 -> 1 (2026-12-12, PR #250, a new"
+                    + " test file): its function generic over relations, lite's own grammar (legend-engine refuses a"
+                    + " function's type parameters; S112), as ComparisonProvenanceTest's; its other models match");
 
     public static void main(String[] args) throws Exception {
         if (args.length != 1) {
