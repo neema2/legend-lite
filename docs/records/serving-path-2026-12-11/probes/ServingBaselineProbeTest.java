@@ -9,6 +9,7 @@
 //     C  the first byte's share and the run-ahead, as the timing card measures them
 //     D  memory, a fresh JVM a case (this class's main), its heap fixed and touched so that what is resident beyond
 //        it is everything outside the heap: at rest after one request, and at its peak with 1, 4 and 8 at once
+//     E  lite's JSON, the format built whole today: a request's time, its first byte's share, its size
 //     F  /health while 16 data requests are in flight
 //   It prints, and asserts nothing about a time, so it runs on any commit. Scratch, not built by Bazel: to run it,
 //   copy it to core/src/test/java/com/legend/server/ and Hand.java to core/src/probe/java/ (it reads java.lang.foreign,
@@ -511,6 +512,31 @@ final class ServingBaselineProbeTest {
                 }
             }
         }
+
+        // E. lite's JSON: built whole today (the plan's step 5 streams it)
+        String json = body.replace("\"format\":\"arrow\"", "\"format\":\"json\"");
+        if (json.equals(body)) {
+            throw new IllegalStateException("the bench's request names no format to change");
+        }
+        Http.post(server.getPort(), "/api/lite/v1/query/run", json, null);
+        long[] jsonShare = new long[5];
+        long[] jsonFirst = new long[5];
+        long[] jsonLast = new long[5];
+        long jsonBytes = 0;
+        for (int i = 0; i < jsonShare.length; i++) {
+            Http.Response r = Http.post(server.getPort(), "/api/lite/v1/query/run", json, null);
+            if (r.status() != 200 || !r.complete()) {
+                throw new IllegalStateException("query/run in JSON: " + r.status() + ", whole " + r.complete());
+            }
+            jsonShare[i] = r.firstByteNanos() * 100 / r.lastByteNanos();
+            jsonFirst[i] = r.firstByteNanos();
+            jsonLast[i] = r.lastByteNanos();
+            jsonBytes = r.length();
+        }
+        System.out.printf(ROOT, "E. LITE'S JSON (the median of 5): %s a request, its first byte at %s, %d%% of it; %,d"
+                + " bytes; over the Arrow request's time, times 100: %d%n", ms(ArrowScorecardTest.median(jsonLast)),
+                ms(ArrowScorecardTest.median(jsonFirst)), ArrowScorecardTest.median(jsonShare), jsonBytes,
+                ArrowScorecardTest.median(jsonLast) * 100 / single[0]);
 
         // F. /health while 16 data requests are in flight
         long[] quiet = new long[20];

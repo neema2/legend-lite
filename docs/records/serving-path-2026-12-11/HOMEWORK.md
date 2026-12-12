@@ -10,9 +10,9 @@ library and JDK internals the JDK says it will remove; and it is not needed: Duc
 alone, in 117 lines, is as fast. The gain is DuckDB's export, about 10 times the JDBC read, whoever reads it.
 
 The evidence for `docs/designs/2026-12-11-serving-path.md`; the plan of work is `PLAN.md` beside this. Two cloud
-sessions' measurements (sections 1 to 5 on 2026-12-11; sections 6 to 12, the clean-sheet review's spikes, on
-2026-12-12), each run listed; nothing here is a gate, and no test reads this folder. The programs are in `probes/`,
-as run.
+sessions' measurements (sections 1 to 5 on 2026-12-11; sections 6 to 12, the clean-sheet review's spikes, and
+section 13, the baseline, on 2026-12-12), each run listed; nothing here is a gate, and no test reads this folder. The
+programs are in `probes/`, as run.
 
 **What the review's spikes added** (sections 6 to 10). A DuckDB answer read through JDBC is built whole in native
 memory before its first row, outside the heap the scorecard caps; one connection property makes it a cursor, and the
@@ -25,6 +25,14 @@ hundred call sites, which is the size of the step that takes JDBC away.
 holds no thread. Its minimum response rate cannot tell a slow reader from a slow query, so a reader that is slow but
 never stops is bounded by the run's deadline, not by Jetty. Over HTTP/2 Jetty itself reports a client that leaves;
 HTTP/1.1, where it does not, stays the protocol every client has.
+
+**What section 13 added: the baseline.** Every measure of this path taken beside its floor, before any step, in a
+4-core container and on GitHub's runner. A request of 1,000,000 rows is 11 to 12 times DuckDB's own Arrow export of
+them, and nine tenths of it is Java work a cell at a time; the server and its socket cost nothing measurable. The
+scorecard's concurrency number is the machine's cores (GitHub's runner has 2 under its 4 processors, and the raw JDBC
+read with no server reads the same 50 there), and it should rise as the read gets cheaper. An answer in flight holds
+twice its size outside the heap, `/health` waits seconds behind data requests, and JSON sends nothing until all of it
+is built.
 
 ## Where and with what
 
@@ -363,3 +371,192 @@ After its cancel the JDK's client asked `/health` on the same connection and was
   3 and 7 proven a second time (over HTTP/2 a cut answer is a reset stream, not a body without its last chunk).
 - Not run: HTTP/2 over TLS (two more jars, `jetty-alpn-server` and `jetty-alpn-java-server`, 15 KB together), a big
   answer's speed under HTTP/2's windows, many streams on one connection against step 2's limit on data routes.
+
+## 13. The baseline: each serving measure beside its floor (`probes/ServingBaselineProbeTest.java`, 2026-12-12)
+
+**Question** (the user, 2026-12-12, asked what the scorecard's concurrency row means, and before any step was
+started): "Should we actually measure that as part of this work at understand the number and what we want it to be in
+our new version?  Same with speed and the others too?  Before we start".
+
+**What ran.** The scorecard's own bench (`ArrowScorecardTest.generate`: 1,000,000 rows of the five columns of "Where
+and with what", in a DuckDB file) and its own request (every row in id order, as Arrow: about 55 MB, from (g)'s
+553,656,128 bytes at ten times the rows), the same rows taken five ways in one JVM:
+
+| Path | What it is |
+|---|---|
+| over HTTP | `query/run` on the server, through a socket: the product, as the timing card measures it |
+| the route in process | the same route called on the test's thread, its answer written to a counter: no socket, no HTTP |
+| the raw JDBC read | the request's SQL sent through DuckDB's JDBC driver, a getter a cell: the card's reference for speed, and what the read costs before lite touches a row |
+| DuckDB's Arrow export | the same SQL's answer taken as DuckDB's Arrow stream, every buffer copied out (`Hand.java`, section 3): the read with no getter and no Java object a cell, the floor step 8 reads at |
+| the engine alone | the same SQL's rows made into a temporary table inside DuckDB, none read out |
+
+Each is taken once (the median of 7) and at 1, 2, 4 and 8 at once (the median of 5), with the process's CPU time
+beside each wall time ("cores busy" is the one over the other). Then the same with DuckDB held to one thread, the
+card's first byte and run-ahead, memory, lite's JSON, and `/health` under load. The probe asserts nothing about a time.
+
+**Where.** Three runs in this session's container (Linux x86-64, an Intel Xeon at 2.3 GHz, 4 processors on 4 cores, 15
+GB, nothing else running) and two on GitHub's `ubuntu-24.04` runner, the machine that judges the timing card (an AMD
+EPYC 7763 the first time and an Intel Xeon Platinum 8573C the second, each **4 processors on 2 cores**:
+`/proc/cpuinfo`'s `siblings` 4, `cpu cores` 2). JDK 25, DuckDB's JDBC driver
+1.5.6.0, the server's pool at 8 threads, on both. The runs on GitHub were dispatches of the perf lane (`gate.yml`,
+`gates=perf`) on a scratch branch that builds the probe as the probe's header says
+(`claude/serving-path-baseline-probe-2f1ffk`, never merged): runs 48985110820 and 48985809445, the second with one
+more printed line so that the cache held no answer for it. The container's first run
+was an earlier form of the probe, with no Arrow path and no JSON, and its memory was taken in the one JVM, so its
+memory figures are not used. Every run's printed lines are in `baseline/`.
+
+### (a) One request
+
+Milliseconds, the median of 7:
+
+| Path | Container, run 1 | run 2 | run 3 | GitHub, run 1 | run 2 | Cores busy |
+|---|---|---|---|---|---|---|
+| over HTTP | 931 | 861 | 879 | 1,014 | 764 | 1.2 to 1.3 |
+| the route in process | 846 | 871 | 852 | 979 | 699 | 1.2 to 1.8 |
+| the raw JDBC read | 546 | 504 | 508 | 593 | 432 | 1.2 to 1.3 |
+| DuckDB's Arrow export | | 79 | 76 | 87 | 64 | 2.2 to 2.6 |
+| the engine alone | 61 | 59 | 62 | 86 | 59 | 3.1 to 3.4 |
+| speed, as the card has it (HTTP over the JDBC read, times 100) | 170 | 170 | 172 | 171 | 176 | |
+| HTTP over DuckDB's Arrow export, times 100 | | 1,090 | 1,146 | 1,159 | 1,176 | |
+
+- **Where a request's time goes** (the container's three runs; GitHub's two in brackets): the engine, about 60 ms,
+  7% (86 and 59 ms, 8%); reading the rows out a getter a cell, 445 to 485 ms more, about half (507 and 373 ms, half);
+  lite's own work on those rows, the batch filled a row at a time and the writer reading it back a cell at a time,
+  300 to 367 ms more, a third to two fifths (386 and 267 ms, 38% and 35%); the server and its socket, 85, -10 and 27
+  ms, inside the spread between runs (35 and 65 ms).
+- **A request is one thread's work:** it keeps 1.2 to 1.3 of the machine's 4 processors busy.
+- **The floor:** DuckDB's own export of the same rows, copied out, is 64 to 87 ms. The request is 11 to 12 times
+  that, in every run.
+  (`Hand` alone in a JVM of its own, on one connection, read them in 55 to 62 ms; here each read opens its
+  connection.)
+- **Speed as the card has it** read 170, 170, 172, 171 and 176: the steadiest number here, on every machine.
+
+### (b) Several at once
+
+Four at once, the card's case: the time for all four in ms; the card's ratio (that time over four singles, times 100:
+100 is one at a time, 25 is free); millions of rows a second.
+
+| Path | Container, run 1 | run 2 | run 3 | GitHub, run 1 | run 2 |
+|---|---|---|---|---|---|
+| over HTTP | 1,198; 32; 3.3 | 1,167; 33; 3.4 | 1,169; 33; 3.4 | 2,057; 50; 1.9 | 1,624; 53; 2.5 |
+| the route in process | 1,081; 31; 3.7 | 1,068; 30; 3.7 | 1,075; 31; 3.7 | 1,929; 49; 2.1 | 1,542; 55; 2.6 |
+| the raw JDBC read | 651; 29; 6.1 | 636; 31; 6.3 | 662; 32; 6.0 | 1,257; 52; 3.2 | 1,010; 58; 4.0 |
+| DuckDB's Arrow export | | 185; 58; 21.6 | 194; 63; 20.5 | 242; 69; 16.5 | 195; 75; 20.5 |
+| the engine alone | 204; 83; 19.6 | 203; 86; 19.6 | 203; 81; 19.7 | 288; 83; 13.9 | 214; 90; 18.7 |
+
+The ratio at two and at eight at once (the container's three runs; GitHub's):
+
+| Path | Two at once | Eight at once |
+|---|---|---|
+| over HTTP | 55, 55, 54; 56, 55 | 30, 31, 32; 50, 53 |
+| the raw JDBC read | 50, 66, 56; 56, 56 | 28, 32, 31; 51, 58 |
+| DuckDB's Arrow export | 83, 81; 83, 82 | 59, 57; 66, 71 |
+| the engine alone | 98, 99, 94; 91, 93 | 77, 81, 79; 77, 86 |
+
+With DuckDB held to one thread (`SET threads TO 1` on a connection kept open; another connection read `threads` as
+1): one request, and all of four at once, in ms.
+
+| Path | One: container's runs; GitHub's | Four at once: container's runs; GitHub's |
+|---|---|---|
+| over HTTP | 905, 906, 937; 1,018, 775 | 1,070, 1,031, 1,102; 1,953, 1,555 |
+| the raw JDBC read | 562, 554, 587; 645, 482 | 604, 588, 659; 1,204, 986 |
+| DuckDB's Arrow export | 134, 139; 138, 112 | 156, 169; 217, 176 |
+| the engine alone | 159, 157, 166; 155, 121 | 154, 161, 164; 267, 198 |
+
+- **The server adds nothing to what the machine allows.** At four at once the product reads 32 to 33 in the
+  container and 50 and 53 on GitHub's runner; the raw JDBC read alone, with no server, reads 29 to 32 and 52 and 58.
+  Nothing in the server makes requests wait on one another.
+- **GitHub's 50 is its cores.** Its 4 processors are 2 cores' two threads each. A request is one Java thread's work,
+  so four at once get two cores' worth and the floor is 50 or a little more. The card pins the row at 50 and fails
+  it above 57 (50 to 56 in the card's own five runs there: step A's entry in `docs/gates/log/`), so on the runner
+  that judges, the gate sits on the machine's own floor: in the second run here the raw JDBC read, with no server at
+  all, read 58. Step A's audit found the same from the other side: held to 2 processors, the container read 58 to
+  67.
+- **The row is low today because a request is slow in a way that overlaps.** Most of a request is one Java thread
+  reading and writing cells, and four such threads share four processors well. DuckDB's Arrow export reads 58 to 63 in
+  the container and 69 and 75 on GitHub, and the engine alone 81 to 86 and 83 and 90, because DuckDB already uses
+  every processor for one request. Yet at four at once the export moves 20.5 to 21.6 million rows a second against the
+  product's 3.4 (GitHub: 16.5 and 20.5 against 1.9 and 2.5). **So when step 8 takes the getter read away, this ratio
+  should rise toward the export's own while the product becomes several times faster**: a gate on it would then fail
+  the step it is meant to reward. What says "faster under load" is rows a second at four at once, beside the floor's
+  in the same run.
+- **DuckDB's threads are not what a request waits on.** Held to one thread, one request over HTTP takes the same
+  (905 to 937 ms against 861 to 931) and four at once take less, not more (1,031 to 1,102 ms against 1,167 to
+  1,198; on GitHub 1,953 and 1,555 against 2,057 and 1,624): at four at once DuckDB's threads and the requests' own
+  compete for the same processors.
+- Eight at once read as four do, on both machines: the pool is 8 threads, so none waited.
+
+### (c) The first byte and the run-ahead
+
+The first byte came at 68, 56 and 73 ms, 7%, 6% and 7% of the request (GitHub: 72 and 61 ms, 7% and 8%). The
+run-ahead, the share of the answer's work done while a client that read 1 MB waits: 10%, 9%, 10% (GitHub: 7%, 7%).
+The card pins them at 10 and 25.
+
+### (d) Memory outside the heap
+
+One JVM a case, its heap fixed at 512 MB and touched at its start (`-Xms512m -Xmx512m -XX:+AlwaysPreTouch`), so the
+whole heap is resident throughout and what is resident beyond it is outside the heap: the JVM's own and DuckDB's. One
+request to warm, the resident memory then ("at rest"), and its peak while N run at once, sampled every 5 ms
+(`VmRSS`). The growth from rest to peak, in MB, at one, four and eight at once:
+
+| Path | Container, run 2 | run 3 | GitHub, run 1 | run 2 |
+|---|---|---|---|---|
+| over HTTP | 121, 377, 663 | 120, 398, 688 | 122, 334, 722 | 122, 390, 722 |
+| the raw JDBC read | 112, 372, 680 | 113, 342, 727 | 114, 361, 710 | 114, 381, 710 |
+| the raw JDBC read, results streamed | 74, 258, 502 | 73, 260, 502 | 74, 259, 502 | 74, 260, 501 |
+| DuckDB's Arrow export | 115, 365, 721 | 115, 392, 692 | 114, 354, 734 | 114, 390, 725 |
+
+At rest the process held 612 to 619 MB without the server and 653 to 673 MB with it, 512 MB of it the heap.
+
+- **An answer in flight holds about twice its size outside the heap,** and it is DuckDB's: about 115 MB for this 55
+  MB answer, 85 to 100 MB each at four and eight at once, the same whether the server, the raw JDBC read or the Arrow
+  export takes it. The driver builds the answer whole before its first row (section 6). Eight of these at once are
+  0.7 GB that no heap limit sees and nothing bounds.
+- **Streamed results** (`jdbc_stream_results`, the plan's step 4) lower it by a third here, to 74 MB, because this
+  request sorts and a sort holds its input in the engine either way (section 6, where an unsorted read of 10,000,000
+  rows fell from 718 MB to 294 MB).
+- These figures repeat: within 2 MB at one at once across the four runs that took them, on three machines.
+
+### (e) Lite's JSON
+
+The same request with `"format": "json"`, the median of 5: 1,662 ms in the container's third run, and 1,898 and
+1,507 ms on GitHub; 188, 187 and 197 against the Arrow request's 100; 70,001,216 bytes; **its first byte at 99%, 98%
+and 98% of the request**, 1,647, 1,873 and 1,483 ms in. The answer is built whole and then sent (the plan's step 5).
+
+### (f) `/health` while data requests fill the pool
+
+Alone, `/health` answers in 0 ms at the median and 1 to 2 ms at worst (20 calls a run). With 16 data requests sent
+at once to the pool of 8 threads, asked again every 20 ms until they end:
+
+| | Container, run 1 | run 2 | run 3 | GitHub, run 1 | run 2 |
+|---|---|---|---|---|---|
+| `/health` at worst | 2,704 ms | 4,089 ms | 2,502 ms | 8,523 ms | 7,065 ms |
+| all 16 answered whole in | 4,555 ms | 4,256 ms | 4,978 ms | 9,162 ms | 7,550 ms |
+
+`/health` waits for a thread in the same line as the data requests, and the second eight wait for the first: nothing
+is refused and no wait is bounded. (PR #165's live probe found 24 s with slow readers on the eight threads:
+`PLAN.md`, section 6.)
+
+### (g) The scorecard's own cards, the same day, in the container
+
+`bazel test //core:arrow_scorecard_test //core:arrow_scorecard_heap_test //core:arrow_scorecard_timing_test
+--cache_test_results=no`, 3 of 3 passed: 1,397 bytes of heap allocated a row (pinned 1,398) and 2,570 for every 100
+bytes of the answer (pinned 2,573); 10,000,000 rows, 553,656,128 bytes, whole in a 256 MB heap; the timing card's
+first byte 7, speed 178, concurrent 37, run-ahead 14.
+
+### What the baseline says
+
+- **Speed is step 8's.** Nine tenths of a request is Java work a cell at a time, in the driver's getters and in
+  lite's batch and writer, over an engine that needs 60 ms. The floor, DuckDB's own export copied out, is 11 times
+  faster. The HTTP server and the socket cost nothing that can be measured here, so the transport's step (Jetty) is
+  about safety and should move no time: the server's share (HTTP over the route in process) read 110, 98 and 103 in
+  the container and 103 and 109 on GitHub, and is what step 2 must not move.
+- **The concurrency row measures the machine.** It reads the runner's cores today, and it should rise as the read
+  gets cheaper (the export's own ratio is 58 to 75). What it was pinned for, a server gone back to one request at a time, is a yes-or-no a test can ask
+  without a clock: a second request finishes while the first is held.
+- **Memory outside the heap is unmeasured by the card and unbounded:** twice the answer, an answer in flight.
+- **`/health` waits seconds behind data requests,** and a request beyond the pool waits with no bound and no answer.
+- **JSON sends nothing until all of it is built.**
+
+Not run: any database but DuckDB; a wider or a longer answer on these paths (sections 1 and 6 have 10,000,000 rows on
+the JDBC read alone); a slow reader (PR #165's live probe); a client that leaves (section 8); macOS, Windows, arm64.
