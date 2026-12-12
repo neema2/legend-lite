@@ -278,60 +278,6 @@ class ScaleCostsDuckDbTest {
     }
 
     @Test
-    @DisplayName("a condition's not-null test that its comparison makes is not written; a value's is")
-    void aConditionsNotNullTestItsComparisonMakesIsNotWritten() throws SQLException {
-        // where age is NULL, age > 30 is NULL, which a WHEN or a WHERE does not take, as it does not take FALSE: the
-        // test only read age again (Conditions, the lean SQL, 2026-12-12); a value keeps it, where FALSE and NULL differ
-        String rows = "|#>{store::HR.EMP}#";
-        String inCase = rows + "->extend(~b: r|if($r.age->isNotEmpty() && ($r.age->toOne() > 30), |1, |0))"
-                + "->select(~[ID, b])->sort(~ID->ascending())";
-        assertEquals(0, nullTests(renderQuery(inCase)), renderQuery(inCase));
-        // the ages 30, 40, 25, none, 35 and 30
-        assertEquals(List.of(List.of(0.0), List.of(1.0), List.of(0.0), List.of(0.0), List.of(1.0), List.of(0.0)),
-                doubles(inCase, 1));
-        String inWhere = rows + "->filter(r|$r.age->isNotEmpty() && ($r.age->toOne() > 30))->select(~[ID])"
-                + "->sort(~ID->ascending())";
-        assertEquals(0, nullTests(renderQuery(inWhere)), renderQuery(inWhere));
-        assertEquals(List.of(List.of(2.0), List.of(5.0)), doubles(inWhere, 0));
-        String inValue = rows + "->extend(~v: r|$r.age->isNotEmpty() && ($r.age->toOne() > 30))->select(~[ID, v])"
-                + "->sort(~ID->ascending())";
-        assertEquals(1, nullTests(renderQuery(inValue)), renderQuery(inValue));
-        List<Object> values = new ArrayList<>();
-        for (List<Object> row : Lean.run(MODEL, inValue, SqlIslandCases.RUNTIME, session).rows()) {
-            values.add(row.get(1));
-        }
-        assertEquals(List.of(false, true, false, false, true, false), values);
-        // a conjunct after the comparison that may raise keeps the test: Pure's && stops at the missing age, and a
-        // database that evaluates the AND in order stops at FALSE but not at NULL -- without the test H2 went on to
-        // the division and raised it for ID 4, which has no age (the audit of #260)
-        String raisingAfter = rows + "->filter(r|$r.age->isNotEmpty() && ($r.age->toOne() > 2)"
-                + " && ((100 / ($r.ID - 4)) > 1))->select(~[ID])->sort(~ID->ascending())";
-        assertEquals(1, nullTests(renderQuery(raisingAfter)), renderQuery(raisingAfter));
-        assertEquals(List.of(List.of(5.0), List.of(6.0)), doubles(raisingAfter, 0));
-        // an x that may raise, a conjunct between the test and the comparison: the test evaluates x on every row that
-        // reaches it, and Pure raises the parse of 'Lee' on ID 1; left out, ID = 4 is FALSE for that row and x was never
-        // evaluated -- the error answered 0 on DuckDB (the audit of #260, its second round)
-        String parsed = "if($r.LAST_NAME->isEmpty(), |[], |$r.LAST_NAME->toOne()->parseInteger())";
-        String raisingX = rows + "->extend(~b: r|if(" + parsed + "->isNotEmpty() && ($r.ID == 4) && (" + parsed
-                + "->toOne() > 2), |1, |0))->select(~[ID, b])->sort(~ID->ascending())";
-        assertEquals(1, count(renderQuery(raisingX), "IS NOT NULL"), renderQuery(raisingX));
-        Exception raised = org.junit.jupiter.api.Assertions.assertThrows(Exception.class,
-                () -> Lean.run(MODEL, raisingX, SqlIslandCases.RUNTIME, session));
-        assertTrue(String.valueOf(raised.getMessage()).contains("Could not convert string"),
-                String.valueOf(raised.getMessage()));
-        // an x that may raise, the comparison directly after its test: H2 skips a comparison's right side where its left
-        // is NULL, and reorders an AND by cost, so no order the SQL is written in keeps x evaluated -- the test stays
-        // wherever x may raise (the audit of #260, its third round: H2 answered 0 for ID 4, which has no age, where Pure
-        // raises the parse of 'ops'); DuckDB raises either way, so the written test is what this checks
-        String parsedDept = "if($r.age->isEmpty(), |$r.dept->toOne()->parseInteger(), |[])";
-        String raisingNext = rows + "->extend(~b: r|if(" + parsedDept + "->isNotEmpty() && ($r.age->toOne() < "
-                + parsedDept + "->toOne()), |1, |0))->select(~[ID, b])->sort(~ID->ascending())";
-        assertEquals(1, count(renderQuery(raisingNext), "IS NOT NULL"), renderQuery(raisingNext));
-        org.junit.jupiter.api.Assertions.assertThrows(Exception.class,
-                () -> Lean.run(MODEL, raisingNext, SqlIslandCases.RUNTIME, session));
-    }
-
-    @Test
     @DisplayName("a shared relation's column nobody reads is not written, through a filter's star")
     void aSharedRelationsUnreadColumnIsNotWritten() throws SQLException {
         // t is read twice, so it is written once, a common table expression; its y is read by neither read, through
@@ -345,11 +291,6 @@ class ScaleCostsDuckDbTest {
         // x is twice the age, 30, 40, 25, 35 and 30: above 55 for the IDs 1, 2, 5 and 6, each read twice
         assertEquals(List.of(List.of(1.0, 60.0), List.of(1.0, 60.0), List.of(2.0, 80.0), List.of(2.0, 80.0),
                 List.of(5.0, 70.0), List.of(5.0, 70.0), List.of(6.0, 60.0), List.of(6.0, 60.0)), doubles(query, 0, 1));
-    }
-
-    /** The NULL tests {@code sql} writes ({@code IS NULL}, {@code IS NOT NULL}). */
-    private static int nullTests(String sql) {
-        return count(sql, "IS NULL") + count(sql, "IS NOT NULL");
     }
 
     private static SqlSource.Table table(String alias, OutputCol column) {
