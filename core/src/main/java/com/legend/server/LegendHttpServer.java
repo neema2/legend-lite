@@ -137,7 +137,7 @@ public class LegendHttpServer {
         }
         List<String> runs = new java.util.ArrayList<>(RUNS);
         runs.addAll(mounted.runs());
-        this.transport = transport.bind(this::handle, List.copyOf(runs));
+        this.transport = transport.bind(new Entry(), List.copyOf(runs));
     }
 
     /**
@@ -200,6 +200,19 @@ public class LegendHttpServer {
             }
         }
         routes.add(new Route(path, handler));
+    }
+
+    /**
+     * THE DOOR'S ENTRY FOR A REQUEST: what the transport is handed, and calls with each exchange. A class and not a
+     * method reference, so the one-seam scoreboard reads the transport's call (a method reference's later calls it
+     * cannot follow) and holds it against the door's named entries, {@code OneSeamScoreboardTest.DOOR_ENTRIES} (the
+     * user, 2026-12-12, of the serving path's one-seam question: "1 - option a").
+     */
+    private final class Entry implements Transport.Handler {
+        @Override
+        public void handle(Exchange exchange) throws IOException {
+            LegendHttpServer.this.handle(exchange);
+        }
     }
 
     /**
