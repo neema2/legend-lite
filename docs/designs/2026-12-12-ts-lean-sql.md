@@ -125,5 +125,6 @@ Each is one PR, its answers unchanged, measured on the account before and after.
 
 ## Tier and landing
 
-Tier 2 (`core/` and the guards): an xhigh audit, plus `run-heavy` and `run-cloud` on each final commit. #250 lands after
+Tier 2 (`core/` and the guards): an xhigh audit, plus `run-cloud` on each final commit (no `run-heavy`: the heavy
+correctness tests run on every PR, #254). #250 lands after
 #249 (the join fix it builds on) and #247 (the exponential averages), and after this page.
