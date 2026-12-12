@@ -3462,7 +3462,7 @@ core	DuckDB	TypedPivot	53	21244	388530	46	522	0
 core	DuckDB	TypedProject	638	92307	6628390	138	2690	0
 core	DuckDB	TypedPropertyAccess	7	5893	79144	6	174	0
 core	DuckDB	TypedRename	4	473	15468	0	0	0
-core	DuckDB	TypedSelect	143	23348	607039	22	1655	0
+core	DuckDB	TypedSelect	143	23379	607637	22	1655	0
 core	DuckDB	TypedSerialize	68	29529	455144	70	1515	0
 core	DuckDB	TypedSlice	12	1831	38619	3	0	0
 core	DuckDB	TypedSort	231	67806	1411437	105	5995	0

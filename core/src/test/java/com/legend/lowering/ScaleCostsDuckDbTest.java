@@ -314,9 +314,21 @@ class ScaleCostsDuckDbTest {
         String parsed = "if($r.LAST_NAME->isEmpty(), |[], |$r.LAST_NAME->toOne()->parseInteger())";
         String raisingX = rows + "->extend(~b: r|if(" + parsed + "->isNotEmpty() && ($r.ID == 4) && (" + parsed
                 + "->toOne() > 2), |1, |0))->select(~[ID, b])->sort(~ID->ascending())";
-        assertTrue(nullTests(renderQuery(raisingX)) >= 1, renderQuery(raisingX));
-        org.junit.jupiter.api.Assertions.assertThrows(Exception.class,
+        assertEquals(1, count(renderQuery(raisingX), "IS NOT NULL"), renderQuery(raisingX));
+        Exception raised = org.junit.jupiter.api.Assertions.assertThrows(Exception.class,
                 () -> Lean.run(MODEL, raisingX, SqlIslandCases.RUNTIME, session));
+        assertTrue(String.valueOf(raised.getMessage()).contains("Could not convert string"),
+                String.valueOf(raised.getMessage()));
+        // an x that may raise, the comparison directly after its test: H2 skips a comparison's right side where its left
+        // is NULL, and reorders an AND by cost, so no order the SQL is written in keeps x evaluated -- the test stays
+        // wherever x may raise (the audit of #260, its third round: H2 answered 0 for ID 4, which has no age, where Pure
+        // raises the parse of 'ops'); DuckDB raises either way, so the written test is what this checks
+        String parsedDept = "if($r.age->isEmpty(), |$r.dept->toOne()->parseInteger(), |[])";
+        String raisingNext = rows + "->extend(~b: r|if(" + parsedDept + "->isNotEmpty() && ($r.age->toOne() < "
+                + parsedDept + "->toOne()), |1, |0))->select(~[ID, b])->sort(~ID->ascending())";
+        assertEquals(1, count(renderQuery(raisingNext), "IS NOT NULL"), renderQuery(raisingNext));
+        org.junit.jupiter.api.Assertions.assertThrows(Exception.class,
+                () -> Lean.run(MODEL, raisingNext, SqlIslandCases.RUNTIME, session));
     }
 
     @Test
