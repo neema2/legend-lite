@@ -552,8 +552,8 @@ first byte 7, speed 178, concurrent 37, run-ahead 14.
   about safety and should move no time: the server's share (HTTP over the route in process) read 110, 98 and 103 in
   the container and 103 and 109 on GitHub, and is what step 2 must not move.
 - **The concurrency row measures the machine.** It reads the runner's cores today, and it should rise as the read
-  gets cheaper (the export's own ratio is 58 to 75). What it was pinned for, a server gone back to one request at a time, is a yes-or-no a test can ask
-  without a clock: a second request finishes while the first is held.
+  gets cheaper (the export's own ratio is 58 to 75). What it was pinned for, a server gone back to one request at a
+  time, is a yes-or-no a test can ask without a clock: a second request finishes while the first is held.
 - **Memory outside the heap is unmeasured by the card and unbounded:** twice the answer, an answer in flight.
 - **`/health` waits seconds behind data requests,** and a request beyond the pool waits with no bound and no answer.
 - **JSON sends nothing until all of it is built.**

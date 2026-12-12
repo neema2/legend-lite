@@ -146,6 +146,14 @@ for the 30 s wait is on #165 in other words, comment `7631557549`).
 - **Step B is PR #255**, merged 2026-12-12 as `c102f31eda` on the user's sign-off. **The baseline** (the user's
   question of 2026-12-12, section 3) is this folder's next PR: `HOMEWORK.md` 13, the probe and its runs, section 6's
   last table, and the three findings of #255's third audit round that no audit carried across.
+- **PR #259** (the contributor's, draft, opened 2026-12-12, head `1639871682` that day; not reviewed by the owner's
+  side): "#171's step 1: every JSON answer streamed on both doors". It is this plan's step 5 in substance, built on
+  #171's order of work and on today's server (two lines of `LegendHttpServer.java`), not on step 0's contract. It
+  names two changes of behaviour for the owner (a JSON answer that fails after its first 64 KiB is cut, as Arrow's
+  is; a JSON answer from a kept database holds that database while its client reads) and asks which design its audit
+  may name. The baseline has its "before": a JSON request's first byte at 98 to 99% of the request (section 6). Read
+  its head again before step 0 or step 5 touches the same files; it is the contributor's PR, and what becomes of it is
+  the user's call.
 - Nothing else is in flight for this path.
 
 ## 5. How an answer travels today (main at `9db5e751`)
@@ -765,12 +773,12 @@ pin of `OneEqualityLedgerTest` or `OneSeamLedgerTest` rising, a known red.
 | Design and plan, first draft | (branch `claude/sweet-mendel-0cnjcc`) | superseded by the second draft | 2026-12-12 |
 | A. The speed row reported, not gated | #252 | **merged** as `c4513ae8df`, on the user's word (CI green; the audit passed, two rounds, no must-fix) | 2026-12-12 |
 | B. Design and plan, second draft | #255 | **merged** as `c102f31eda`, on the user's sign-off (2026-12-12); its audit's first round failed on the text (two must-fix, fixed), its second passed (four should-fix, fixed), and its third, which the user allowed, passed on the signed-off head (three should-fix: one fixed there, two left for the baseline's PR, each in a file whose change no audit carries across) | 2026-12-12 |
-| The baseline: every measure beside its floor, and the targets proposed (the user's question, section 3) | BASELINEPR | draft: `HOMEWORK.md` 13, the probe and its five runs, section 6's last table (D24, D19); with it #255's third round's leftovers (the ruling's amendment in the sign-off line's form, the design's sentence on the open decisions, the HTTP/2 probe renamed `Http2Spike`) | 2026-12-12 |
+| The baseline: every measure beside its floor, and the targets proposed (the user's question, section 3) | #261 | draft: `HOMEWORK.md` 13, the probe and its five runs, section 6's last table (D24, D19); with it #255's third round's leftovers (the ruling's amendment in the sign-off line's form, the design's sentence on the open decisions, the HTTP/2 probe renamed `Http2Spike`) | 2026-12-12 |
 | 0. The routes on core's contract | | next: its own PR (D2); it moves no row of the baseline, and shows so | |
 | 1 and 2. The wall, and Jetty | | waits on step 0 | |
 | 3. A deadline and a cancel | | | |
 | 4. Cursors | | | |
-| 5. Every format streamed | | needs step 0 only | |
+| 5. Every format streamed | | needs step 0 only. PR #259 (the contributor's, draft, 2026-12-12) builds JSON's streaming on both doors from #171's order of work: section 4 | |
 | 6. Kept databases, "busy" | | | |
 | 7. The end of an answer | | | |
 | 8. The batch seam, DuckDB by C | | 8a may start any time; the rest waits on D16 | |
