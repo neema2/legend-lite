@@ -219,7 +219,9 @@ def connect(base_url: str, user: str, password: str) -> tuple[Session, list[dict
 
 def _seconds_left(expires_at: str, now: float) -> float | None:
     try:
-        return datetime.fromisoformat(expires_at).timestamp() - now
+        # FURB162 calls the replacement unneeded: Python 3.11's fromisoformat reads a time's "Z", but not a date-only
+        # value's ("2026-01-01Z" raises without it, and reads as that day's local midnight with it, as on main)
+        return datetime.fromisoformat(expires_at.replace("Z", "+00:00")).timestamp() - now  # noqa: FURB162
     except ValueError:
         return None
 

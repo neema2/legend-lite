@@ -19,7 +19,12 @@ import os
 from python.runfiles import runfiles
 
 _runfiles = runfiles.Create()
-assert _runfiles is not None, "run under Bazel: its runfiles hold what this reads"
+if _runfiles is None:
+    # outside `bazel run` there are no runfiles: the same words as a missing variable below
+    raise SystemExit(
+        "start it with `bazel run //python:repl`: it finds the library, the site, DataCube's own "
+        "code and DuckDB's extensions through that"
+    )
 files = _runfiles
 # the library, the site, DataCube's headless bundle and DuckDB's extensions, each by its runfiles path (BUILD.bazel)
 _GIVEN = ("LEGEND_LITE_LIBRARY", "LEGEND_LITE_SITE", "LEGEND_LITE_DATACUBE", "LEGEND_LITE_DUCKDB_EXTENSIONS")
