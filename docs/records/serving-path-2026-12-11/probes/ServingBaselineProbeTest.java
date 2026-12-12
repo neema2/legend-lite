@@ -67,7 +67,9 @@ final class ServingBaselineProbeTest {
         database = dir.resolve("bench.duckdb");
         ArrowScorecardTest.generate(database, ArrowScorecardTest.ROWS);
         body = ArrowScorecardTest.Bench.request(ArrowScorecardTest.Bench.model(database));
-        server = new LegendHttpServer(0, InetAddress.getLoopbackAddress(), LegendHttpServer.Origins.LOOPBACK,
+        // (the server made through the transport's module since the serving path's step 2, 2026-12-12: the tests'
+        // helper server/Served; the baseline of section 13 was run with new LegendHttpServer(0, ...), the JDK's server)
+        server = Served.on(0, InetAddress.getLoopbackAddress(), LegendHttpServer.Origins.LOOPBACK,
                 null, dir.toString());
         server.start();
     }
@@ -305,7 +307,7 @@ final class ServingBaselineProbeTest {
         switch (args[1]) {
             case "http" -> {
                 body = ArrowScorecardTest.Bench.request(ArrowScorecardTest.Bench.model(database));
-                server = new LegendHttpServer(0, InetAddress.getLoopbackAddress(), LegendHttpServer.Origins.LOOPBACK,
+                server = Served.on(0, InetAddress.getLoopbackAddress(), LegendHttpServer.Origins.LOOPBACK,
                         null, dir.toString());
                 server.start();
                 work = http();
