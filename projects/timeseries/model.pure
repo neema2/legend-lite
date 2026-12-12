@@ -435,8 +435,8 @@ function timeseries::maxDrawdown<T,V,O>(t: Relation<T>[1], win: _Window<T>[1], v
 function timeseries::bollingerBands<T,V,O1,O2,O3>(t: Relation<T>[1], win: _Window<T>[1], value: ColSpec<V⊆T>[1], ramp: Integer[1], k: Number[1], lower: ColSpec<O1>[1], upper: ColSpec<O2>[1], width: ColSpec<O3>[1]): Relation<T+O1+O2+O3>[1]
 {
   $t->extend($win, ~[m:{p,f,r|$r->read($value)}:y|$y->average(), s:{p,f,r|$r->read($value)}:y|$y->stdDevSample(), n:{p,f,r|$r->read($value)}:y|$y->count()])
-    ->extend(~[lo:x|if(($x.n->toOne() < $ramp) || ($x.n->toOne() < 2), |[], |$x.m->toOne() - $k * $x.s->toOne()), hi:x|if(($x.n->toOne() < $ramp) || ($x.n->toOne() < 2), |[], |$x.m->toOne() + $k * $x.s->toOne())])
-    ->extend(~wd:x|$x.hi->toOne() - $x.lo->toOne())
+    ->extend(~[lo:x|if(($x.n->toOne() < $ramp) || ($x.n->toOne() < 2), |[], |$x.m->toOne() - $k * $x.s->toOne()), hi:x|if(($x.n->toOne() < $ramp) || ($x.n->toOne() < 2), |[], |$x.m->toOne() + $k * $x.s->toOne()),
+      wd:x|if(($x.n->toOne() < $ramp) || ($x.n->toOne() < 2), |[], |(2 * $k) * $x.s->toOne())])
     ->without(~[m, s, n])->rename(~lo, $lower)->rename(~hi, $upper)->rename(~wd, $width)
 }
 
@@ -445,8 +445,7 @@ function timeseries::bollingerBands<T,V,O1,O2,O3>(t: Relation<T>[1], win: _Windo
 function timeseries::bollingerBandsPeriod<T,L,D,V,O1,O2,O3>(t: Relation<T>[1], line: ColSpec<L⊆T>[1], date: ColSpec<D⊆T>[1], value: ColSpec<V⊆T>[1], n: Integer[1], unit: meta::pure::functions::date::DurationUnit[1], k: Number[1], lower: ColSpec<O1>[1], upper: ColSpec<O2>[1], width: ColSpec<O3>[1]): Relation<T+O1+O2+O3>[1]
 {
   $t->timeseries::overPeriod($line, $date, $value, $n, $unit, timeseries::Statistic.mean, ~m)->timeseries::overPeriod($line, $date, $value, $n, $unit, timeseries::Statistic.std, ~s)
-    ->extend(~[lo:x|$x.m->toOne() - $k * $x.s->toOne(), hi:x|$x.m->toOne() + $k * $x.s->toOne()])
-    ->extend(~wd:x|$x.hi->toOne() - $x.lo->toOne())
+    ->extend(~[lo:x|$x.m->toOne() - $k * $x.s->toOne(), hi:x|$x.m->toOne() + $k * $x.s->toOne(), wd:x|(2 * $k) * $x.s->toOne()])
     ->without(~[m, s])->rename(~lo, $lower)->rename(~hi, $upper)->rename(~wd, $width)
 }
 
@@ -676,8 +675,8 @@ function timeseries::keltnerChannels<T,L,D,H,N,C,O1,O2,O3>(t: Relation<T>[1], li
 {
   $t->timeseries::ewmaSpan($line, $date, $close, $w, ~mid)->timeseries::atr($line, $date, $high, $low, $close, $a, ~av)
     ->extend(over($line, [$date->ascending()], rows(unbounded(), 0)), ~n:{p,f,r|$r->read($close)}:y|$y->count())
-    ->extend(~[lo:x|if($x.n->toOne() < $w, |[], |$x.mid->toOne() - ($k * $x.av->toOne())), hi:x|if($x.n->toOne() < $w, |[], |$x.mid->toOne() + ($k * $x.av->toOne()))])
-    ->extend(~wd:x|$x.hi->toOne() - $x.lo->toOne())
+    ->extend(~[lo:x|if($x.n->toOne() < $w, |[], |$x.mid->toOne() - ($k * $x.av->toOne())), hi:x|if($x.n->toOne() < $w, |[], |$x.mid->toOne() + ($k * $x.av->toOne())),
+      wd:x|if(($x.n->toOne() < $w) || $x.mid->isEmpty(), |[], |(2 * $k) * $x.av->toOne())])
     ->without(~[mid, av, n])->rename(~lo, $lower)->rename(~hi, $upper)->rename(~wd, $width)
 }
 
