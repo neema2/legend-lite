@@ -1,0 +1,44 @@
+BASELINE 1000000 rows by 5 columns, 4 processors, Linux amd64, Java 25, the server's pool 8 threads
+A. ONE REQUEST (the median of 7): its time, and the cores busy while it ran
+  over HTTP (the server, a socket)              931 ms   1.2 cores
+  the route in process (no socket)              846 ms   1.8 cores
+  the raw JDBC read (no server)                 546 ms   1.2 cores
+  the engine alone (rows made, none read)        61 ms   3.1 cores
+  speed, as the card has it (HTTP over the raw JDBC read, times 100): 170
+  the server's own share (HTTP over the route in process, times 100): 110
+B. N AT ONCE (the median of 5): the time for all N; that time over N singles, times 100 (100 is one at a time, 100/N is free); rows a second; the cores busy
+  N=1  over HTTP (the server, a socket)              948 ms   x100  101     1,054,392 rows/s   1.2 cores
+  N=1  the route in process (no socket)              847 ms   x100  100     1,179,257 rows/s   1.2 cores
+  N=1  the raw JDBC read (no server)                 513 ms   x100   93     1,948,709 rows/s   1.2 cores
+  N=1  the engine alone (rows made, none read)        66 ms   x100  109    14,980,703 rows/s   3.1 cores
+  N=2  over HTTP (the server, a socket)            1,031 ms   x100   55     1,939,293 rows/s   2.2 cores
+  N=2  the route in process (no socket)              969 ms   x100   57     2,062,576 rows/s   2.1 cores
+  N=2  the raw JDBC read (no server)                 549 ms   x100   50     3,642,457 rows/s   2.1 cores
+  N=2  the engine alone (rows made, none read)       120 ms   x100   98    16,634,448 rows/s   3.3 cores
+  N=4  over HTTP (the server, a socket)            1,198 ms   x100   32     3,338,693 rows/s   3.6 cores
+  N=4  the route in process (no socket)            1,081 ms   x100   31     3,700,009 rows/s   3.5 cores
+  N=4  the raw JDBC read (no server)                 651 ms   x100   29     6,137,519 rows/s   3.7 cores
+  N=4  the engine alone (rows made, none read)       204 ms   x100   83    19,552,281 rows/s   3.5 cores
+  N=8  over HTTP (the server, a socket)            2,296 ms   x100   30     3,483,091 rows/s   3.7 cores
+  N=8  the route in process (no socket)            2,123 ms   x100   31     3,767,484 rows/s   3.7 cores
+  N=8  the raw JDBC read (no server)               1,266 ms   x100   28     6,315,798 rows/s   3.8 cores
+  N=8  the engine alone (rows made, none read)       381 ms   x100   77    20,984,344 rows/s   3.7 cores
+B2. DUCKDB HELD TO ONE THREAD (another connection reads threads = 1)
+  N=1  over HTTP (the server, a socket)              905 ms   x100  100   1.1 cores
+  N=1  the route in process (no socket)              858 ms   x100  100   1.1 cores
+  N=1  the raw JDBC read (no server)                 562 ms   x100  100   1.0 cores
+  N=1  the engine alone (rows made, none read)       159 ms   x100  100   1.0 cores
+  N=4  over HTTP (the server, a socket)            1,070 ms   x100   29   3.7 cores
+  N=4  the route in process (no socket)            1,005 ms   x100   29   3.8 cores
+  N=4  the raw JDBC read (no server)                 604 ms   x100   26   3.9 cores
+  N=4  the engine alone (rows made, none read)       154 ms   x100   24   3.8 cores
+C. THE FIRST BYTE at 68 ms, 7% of the request (the median of 5); THE RUN-AHEAD 10% (a client that read 1 MB and waited)
+D. MEMORY at rest: resident 1,179 MB, the heap's committed 64 MB (its limit 2,048 MB)
+  N=1 over HTTP: resident at most 1,297 MB; outside the heap at most 1,233 MB (at rest 1,115)
+  N=1 the raw JDBC read: resident at most 532 MB; outside the heap at most 304 MB
+  N=4 over HTTP: resident at most 1,234 MB; outside the heap at most 544 MB (at rest 1,115)
+  N=4 the raw JDBC read: resident at most 1,247 MB; outside the heap at most 554 MB
+  N=8 over HTTP: resident at most 1,679 MB; outside the heap at most 861 MB (at rest 1,115)
+  N=8 the raw JDBC read: resident at most 1,684 MB; outside the heap at most 865 MB
+  the process's high-water mark: 1,876 MB
+F. /health alone: 0 ms at the median, 1 ms at worst (20 calls). With 16 data requests in flight (all 16 whole in 4,555 ms): 35 calls, 1 ms at the median, 2,704 ms at worst

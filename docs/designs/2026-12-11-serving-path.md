@@ -2,7 +2,8 @@
 
 **Signed off:** the user, 2026-12-12: "2 okay", their answer to the second of eight questions put to them that day,
 "Sign off the design in PR #255?". With it they ruled four of the plan's decisions as recommended (D2, D3, D22 and
-D23: the plan's section 9 has each with their words); every other decision is asked at its step, as below.
+D23: the plan's section 9 has each with their words). Every other decision is theirs still, asked at its step or
+before it; the plan's section 9 says where each stands.
 
 Revised 2026-12-12 after a clean-sheet review the user asked for; what it changed, and why, is section 7 of the plan
 (`docs/records/serving-path-2026-12-11/PLAN.md`).

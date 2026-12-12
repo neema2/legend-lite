@@ -3,7 +3,7 @@
 **The brief:** the serving path's plan, step 8, 8a (`docs/records/serving-path-2026-12-11/PLAN.md`, section 8, "Step 8";
 on main since #255 merged as `c102f31eda`; step 8's text is the same as on #255's branch at `9de47527ac`). The plan's
 sections 10 ("How to work") and 12 ("Traps") applied, with one difference: section 10 records a spike in `HOMEWORK.md`,
-and this one is too long for a section there, so it has its own folder. `HOMEWORK.md` section 13 and the plan's
+and this one is too long for a section there, so it has its own folder. `HOMEWORK.md` section 14 and the plan's
 progress line for step 8 point here. Nothing here changes the product. The spike branch is never merged.
 
 **Where:** macOS arm64, one machine. Bazel 9.3.3 with its JDK 25; the probes compiled by JDK 27's `javac --release 25`.
