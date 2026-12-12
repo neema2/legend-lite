@@ -17,3 +17,13 @@ list ends at a guard like `size() == 0`, which the compiler must answer to
 stop (`compiler.spec.LiteralUnroll.comparedHere`). **Error records:** a
 raised error's record is lite's typed output, so compatibility may word
 upstream's sentence in Java from it (tenet 3).
+
+## Amended 2026-12-12: a number literal's sign
+
+*The user, 2026-12-12, on PR #250's audit ("Yes to all amendments", answering the proposal to "amend it with one line: a number literal's
+sign may be read to choose the SQL, never to compute a value, and that sign is the same in Java and every
+database").* The lowering may read the sign of a number literal -- below, at or above zero -- of a Float or a Decimal
+as of a whole number, to choose which SQL it writes (a square root's operand non-negative by construction,
+`lowering/NonNegative`; a divisor that is a literal other than zero, or a `GREATEST` of a literal above zero,
+`lowering/NullGuards`), never to compute a value: a written number's sign is its value's, in Java and on every
+database. Two Floats or two Decimals are still compared by the database.

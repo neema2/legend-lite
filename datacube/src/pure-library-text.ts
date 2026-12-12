@@ -541,7 +541,7 @@ function timeseries::quantileOfLine<T,L,V,O>(t: Relation<T>[1], line: ColSpec<L�
 
 // An exponentially weighted average from the at-th value on (pandas' ewm(adjust=False), gs-quant's): the seed there,
 // then decay·y[-1] + (1 - decay)·x, in closed form: y = (1 - decay)·Σ decay^(t-i)·x'_i, x'_0 = seed / (1 - decay), in
-// blocks of W values (decay^W under 2^-60), the block before's total (a range frame of one block) carried in. None
+// blocks of W values (decay^W under 2^-60), the block before's total (grouped by block) carried in. None
 // before the at-th value or with no value.
 function timeseries::ewmaClosed<T,L,D,V,S,O>(t: Relation<T>[1], line: ColSpec<L⊆T>[1], date: ColSpec<D⊆T>[1], value: ColSpec<V⊆T>[1], decay: Float[1], at: Integer[1], seed: ColSpec<S⊆T>[1], out: ColSpec<O>[1]): Relation<T+O>[1]
 {

@@ -1297,7 +1297,8 @@ junit_test(
 # every PR's, in //gates:perf -- the allocation rows, the same answer and the capped heap (a target of its own, its heap
 # the cap); and the timing rows' (first byte, run-ahead, speed, concurrency), which the nightly runs on Linux x86_64
 # (//gates:nightly_reports) and no per-push PR shard does (a PR labelled run-heavy runs the nightly's extra lanes, these
-# with them), each row gated there alone (the test reads the platform).
+# with them), each pinned row gated there alone (the test reads the platform; speed has no pin since 2026-12-12 and is
+# printed, gated nowhere).
 junit_test(
     name = "arrow_scorecard_test",
     memory_mb = 2048,
@@ -1788,7 +1789,7 @@ junit_test(
 )
 
 # THE TIMESERIES LANGUAGE ON POSTGRES (docs/TS_V1_PROGRAM_2026_11_01.md B1): the island's cases on the embedded
-# Postgres server, not in-process, each query in a workspace of its own. In the core lane where the embedded server
+# Postgres server, not in-process, one workspace a shard (TsIslandTest.Workspaces). In the core lane where the embedded server
 # runs, as the other Postgres targets; as root, run it through tools/postgres/as_unprivileged.sh (docs/CLOUD_SESSIONS.md).
 junit_test(
     name = "ts_island_postgres_test",
@@ -1822,8 +1823,8 @@ junit_test(
 )
 
 # THE TIMESERIES LANGUAGE ON SNOWFLAKE (docs/TS_DECISIONS_2026_11_07.md item 10, 2026-11-07): the island's cases on a
-# real Snowflake account, each query in a workspace of its own (a schema made for it, dropped with everything in it as it
-# closes: SnowflakeBackend.openWorkspace). The account's coordinates and credentials come as //pct:pct_snowflake's do,
+# real Snowflake account, one workspace a shard (a schema, SnowflakeBackend.openWorkspace, opened and seeded at the
+# shard's first query and dropped with everything in it as the JVM exits: TsIslandTest.Workspaces). The account's coordinates and credentials come as //pct:pct_snowflake's do,
 # from the properties file LEGENDLITE_PCT_CLOUD_PROPERTIES names (docs/CLOUD_BACKENDS_PCT_2026_10_11.md). Manual, in
 # //gates:heavy: a run needs the account and costs money.
 junit_test(
@@ -1832,7 +1833,7 @@ junit_test(
     # SIX SHARDS, EACH ENORMOUS (the nightly redesign, 2026-12-08; the user: "Let's fix it as part of our nightly
     # redesign"): one run of the island's 67 methods on Snowflake took 2,020 s at cc3c98f4 and then ran past its timeout
     # (TS_DECISIONS 18b: Snowflake compiles, at least 2,578 s of one run's query time; one statement 598.6 s to compile).
-    # Each shard is a JVM of its own with its own workspaces (SnowflakeBackend.openWorkspace: a schema a query), so the
+    # Each shard is a JVM of its own with its own workspace (SnowflakeBackend.openWorkspace: a schema a shard), so the
     # shards run at once, and the warehouse is up for one shard's length rather than the sum of the six. `enormous` is a
     # shard's 3,600 s, room for the 598.6 s statement beside its other methods.
     shard_count = 6,

@@ -97,7 +97,8 @@ the guard measures it, the old measure: "hooks N -> target 4; call sites M -> ta
 
 **Folds and error records** ([ruling](docs/decisions/folds-and-error-records.md)). The compiler folds constants and
 facts fixed by the types, never row data, and compares two written values only where the token is the value (a String,
-a Boolean, an enumeration's value, a whole number). A raised error's record is typed output that compatibility may word.
+a Boolean, an enumeration's value, a whole number); a number literal's sign may choose which SQL is written, never
+compute a value (amended 2026-12-12). A raised error's record is typed output that compatibility may word.
 
 **Asserts are a product feature, run by the test runner** `[CONVENTION]`
 ([ruling](docs/decisions/asserts-are-a-product-feature.md)). The core plans and computes an assert's condition and

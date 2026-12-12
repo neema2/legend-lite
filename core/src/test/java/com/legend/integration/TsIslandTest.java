@@ -231,10 +231,13 @@ class TsIslandTest {
             String query, Map<String, ?> values) throws Exception {
         ExecutionPlan plan = Compiler.query(model, query).executionPlan("ts::RT");
         String text;
-        // a server's database outlives a connection: each query its own workspace there (dropped as it closes)
-        try (Connection c = backend.inProcess() ? backend.open() : backend.openWorkspace()) {
-            seed(backend, c);
-            text = PlanCases.write(plan, c, values, PlanCases.Written.CSV::writer);
+        if (backend.inProcess()) {
+            try (Connection c = backend.open()) {
+                seed(backend, c);
+                text = PlanCases.write(plan, c, values, PlanCases.Written.CSV::writer);
+            }
+        } else {
+            text = PlanCases.write(plan, Workspaces.of(backend), values, PlanCases.Written.CSV::writer);
         }
         List<String> lines = new ArrayList<>(Arrays.asList(text.split("\r\n")));
         List<String> header = Arrays.asList(lines.remove(0).split(",", -1));
@@ -249,6 +252,57 @@ class TsIslandTest {
             out.add(row);
         }
         return out;
+    }
+
+    /**
+     * A SERVER DATABASE'S ONE WORKSPACE A JVM (each JVM a shard of the target): opened and seeded at the shard's first
+     * query, read by every query after it, dropped as the JVM exits. Every query reads the seeded tables and writes
+     * none, and the queries of a shard run one at a time. A workspace a query -- its schema, four tables and their rows
+     * -- was three quarters of the island's time on Snowflake: 2.8 s a query (the schema and its tables 1.1 s, their
+     * rows 1.3 s), 442 queries, where their statements compile in 234 s in all (timed on the account 2026-12-12, the
+     * lean SQL work, PR #258). A workspace whose seeding fails is dropped at once, and its failure is every later
+     * query's answer: no query of the shard opens another.
+     */
+    private static final class Workspaces {
+        private static final Map<String, Connection> OPEN = new java.util.HashMap<>();
+        private static final Map<String, java.sql.SQLException> FAILED = new java.util.HashMap<>();
+
+        private Workspaces() {
+        }
+
+        static synchronized Connection of(TestBackend backend) throws java.sql.SQLException {
+            java.sql.SQLException failed = FAILED.get(backend.name());
+            if (failed != null) {
+                throw new java.sql.SQLException("this shard's workspace was not seeded", failed);
+            }
+            Connection c = OPEN.get(backend.name());
+            if (c == null) {
+                c = backend.openWorkspace();
+                try {
+                    seed(backend, c);
+                } catch (java.sql.SQLException | RuntimeException e) {
+                    try {
+                        c.close();
+                    } catch (java.sql.SQLException s) {
+                        e.addSuppressed(s);
+                    }
+                    FAILED.put(backend.name(), e instanceof java.sql.SQLException q ? q : new java.sql.SQLException(e));
+                    throw e;
+                }
+                OPEN.put(backend.name(), c);
+                Connection opened = c;
+                Runtime.getRuntime().addShutdownHook(new Thread(() -> drop(opened)));
+            }
+            return c;
+        }
+
+        private static void drop(Connection c) {
+            try {
+                c.close();
+            } catch (java.sql.SQLException e) {
+                System.err.println("a workspace was not dropped as the JVM exited: " + e.getMessage());
+            }
+        }
     }
 
     /** {@code ts}'s rows and {@code pure}'s, the same on every in-process database -- {@code pure}'s where an item
