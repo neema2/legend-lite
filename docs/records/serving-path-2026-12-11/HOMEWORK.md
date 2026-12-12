@@ -12,7 +12,7 @@ alone, in 117 lines, is as fast. The gain is DuckDB's export, about 10 times the
 The evidence for `docs/designs/2026-12-11-serving-path.md`; the plan of work is `PLAN.md` beside this. Two cloud
 sessions' measurements (sections 1 to 5 on 2026-12-11; sections 6 to 12, the clean-sheet review's spikes, and
 section 13, the baseline, on 2026-12-12), each run listed; nothing here is a gate, and no test reads this folder. The
-programs are in `probes/`, as run.
+programs are in `probes/`, as run (but `Hand.java`, reshaped since for section 13: section 3 says how).
 
 **What the review's spikes added** (sections 6 to 10). A DuckDB answer read through JDBC is built whole in native
 memory before its first row, outside the heap the scorecard caps; one connection property makes it a cursor, and the
@@ -86,7 +86,9 @@ project publishes as a stable interface, for consumers without its library). `Ha
 buffers, their lengths worked out from the format and the row count, copied out, and released. 117 lines of code, the
 JDK and the driver's jar alone; it needs `--enable-native-access=ALL-UNNAMED`, which the driver's own JNI loading
 already asks for (JDK 25, with the driver alone: `WARNING: Restricted methods will be blocked in a future release
-unless native access is enabled`).
+unless native access is enabled`). (The file in `probes/` is no longer the one this section ran: on 2026-12-12 it was
+reshaped for section 13, the same reads as one method that keeps nothing between calls, the SQL an argument; 130 lines
+with its header before, 144 after.)
 
 What the sketch does not settle:
 
@@ -426,9 +428,9 @@ Milliseconds, the median of 7:
   ms, inside the spread between runs (35 and 65 ms).
 - **A request is one thread's work:** it keeps 1.2 to 1.3 of the machine's 4 processors busy.
 - **The floor:** DuckDB's own export of the same rows, copied out, is 64 to 87 ms. The request is 11 to 12 times
-  that, in every run.
-  (`Hand` alone in a JVM of its own, on one connection, read them in 55 to 62 ms; here each read opens its
-  connection.)
+  that, in each of the four runs that took it. (`Hand` alone in a JVM of its own, on one connection, in the
+  container, `Hand bench.duckdb 5` with the request's SQL: 154 ms the first read, then 56, 55, 55 and 55 ms,
+  50,513,954 buffer bytes copied out each time. Here each read opens its connection.)
 - **Speed as the card has it** read 170, 170, 172, 171 and 176: the steadiest number here, on every machine.
 
 ### (b) Several at once
@@ -467,19 +469,21 @@ With DuckDB held to one thread (`SET threads TO 1` on a connection kept open; an
   container and 50 and 53 on GitHub's runner; the raw JDBC read alone, with no server, reads 29 to 32 and 52 and 58.
   Nothing in the server makes requests wait on one another.
 - **GitHub's 50 is its cores.** Its 4 processors are 2 cores' two threads each. A request is one Java thread's work,
-  so four at once get two cores' worth and the floor is 50 or a little more. The card pins the row at 50 and fails
-  it above 57 (50 to 56 in the card's own five runs there: step A's entry in `docs/gates/log/`), so on the runner
-  that judges, the gate sits on the machine's own floor: in the second run here the raw JDBC read, with no server at
-  all, read 58. Step A's audit found the same from the other side: held to 2 processors, the container read 58 to
-  67.
+  so four at once get about two cores' worth (two threads on a core do a little more than one's work), and every
+  path that is one thread's work reads about 50 there: 49 to 58 at four at once across the product, the route in
+  process and the raw JDBC read, and 46 to 51 with DuckDB held to one thread. The card pins the row at 50 and fails
+  it above 57 (50 to 56 in the card's own five runs in this repository, 44 to 50 in the fork's four: step A's entry
+  in `docs/gates/log/`), so on the runner that judges, the gate sits on what the machine allows: in the second run
+  here the raw JDBC read, with no server at all, read 58. Step A's audit found the same from the other side: held to
+  2 processors, the container read 58 to 67.
 - **The row is low today because a request is slow in a way that overlaps.** Most of a request is one Java thread
   reading and writing cells, and four such threads share four processors well. DuckDB's Arrow export reads 58 to 63 in
   the container and 69 and 75 on GitHub, and the engine alone 81 to 86 and 83 and 90, because DuckDB already uses
   every processor for one request. Yet at four at once the export moves 20.5 to 21.6 million rows a second against the
-  product's 3.4 (GitHub: 16.5 and 20.5 against 1.9 and 2.5). **So when step 8 takes the getter read away, this ratio
-  should rise toward the export's own while the product becomes several times faster**: a gate on it would then fail
-  the step it is meant to reward. What says "faster under load" is rows a second at four at once, beside the floor's
-  in the same run.
+  product's 3.3 to 3.4 (GitHub: 16.5 and 20.5 against 1.9 and 2.5). **So when step 8 takes the getter read away, this
+  ratio should rise toward the export's own while the product becomes several times faster**: a gate on it would then
+  fail the step it is meant to reward. What says "faster under load" is rows a second at four at once, beside the
+  floor's in the same run.
 - **DuckDB's threads are not what a request waits on.** Held to one thread, one request over HTTP takes the same
   (905 to 937 ms against 861 to 931) and four at once take less, not more (1,031 to 1,102 ms against 1,167 to
   1,198; on GitHub 1,953 and 1,555 against 2,057 and 1,624): at four at once DuckDB's threads and the requests' own
@@ -509,7 +513,7 @@ request to warm, the resident memory then ("at rest"), and its peak while N run 
 At rest the process held 612 to 619 MB without the server and 653 to 673 MB with it, 512 MB of it the heap.
 
 - **An answer in flight holds about twice its size outside the heap,** and it is DuckDB's: about 115 MB for this 55
-  MB answer, 85 to 100 MB each at four and eight at once, the same whether the server, the raw JDBC read or the Arrow
+  MB answer, 83 to 100 MB each at four and eight at once, the same whether the server, the raw JDBC read or the Arrow
   export takes it. The driver builds the answer whole before its first row (section 6). Eight of these at once are
   0.7 GB that no heap limit sees and nothing bounds.
 - **Streamed results** (`jdbc_stream_results`, the plan's step 4) lower it by a third here, to 74 MB, because this

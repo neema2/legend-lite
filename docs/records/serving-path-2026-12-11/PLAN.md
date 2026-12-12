@@ -147,13 +147,13 @@ for the 30 s wait is on #165 in other words, comment `7631557549`).
   question of 2026-12-12, section 3) is this folder's next PR: `HOMEWORK.md` 13, the probe and its runs, section 6's
   last table, and the three findings of #255's third audit round that no audit carried across.
 - **PR #259** (the contributor's, draft, opened 2026-12-12, head `1639871682` that day; not reviewed by the owner's
-  side): "#171's step 1: every JSON answer streamed on both doors". It is this plan's step 5 in substance, built on
-  #171's order of work and on today's server (two lines of `LegendHttpServer.java`), not on step 0's contract. It
-  names two changes of behaviour for the owner (a JSON answer that fails after its first 64 KiB is cut, as Arrow's
-  is; a JSON answer from a kept database holds that database while its client reads) and asks which design its audit
-  may name. The baseline has its "before": a JSON request's first byte at 98 to 99% of the request (section 6). Read
-  its head again before step 0 or step 5 touches the same files; it is the contributor's PR, and what becomes of it is
-  the user's call.
+  side): "#171's step 1: every JSON answer streamed on both doors, as Arrow is since P0". It is this plan's step 5 in
+  substance, built on #171's order of work and on today's server (two lines of `LegendHttpServer.java`), not on step
+  0's contract. It names two changes of behaviour for the owner (a JSON answer that fails after its first 64 KiB is
+  cut, as Arrow's is; a JSON answer from a kept database holds that database while its client reads) and asks which
+  design its audit may name. The baseline has its "before": a JSON request's first byte at 98 to 99% of the request
+  (section 6). Read its head again before step 0 or step 5 touches the same files; it is the contributor's PR, and
+  what becomes of it is the user's call.
 - Nothing else is in flight for this path.
 
 ## 5. How an answer travels today (main at `9db5e751`)
@@ -249,7 +249,7 @@ macOS universal, Windows x86-64). It pins DuckDB JDBC 1.5.5.1; core pins 1.5.6.0
 |---|---|
 | JDBC read, a getter per cell, 10M x 5 from DuckDB | 3.7 s |
 | DuckDB's Arrow export into Arrow's Java library, written as IPC | 0.34 to 0.37 s, 10 jars |
-| DuckDB's Arrow stream read with the JDK alone (`Hand.java`, 117 lines) | 0.28 s, no jar |
+| DuckDB's Arrow stream read with the JDK alone (`Hand.java`, 117 lines of code as run then; reshaped since for the baseline, `HOMEWORK.md` 3) | 0.28 s, no jar |
 | Arrow Java 20.0.0's minimum for that | 10 jars, 4.5 MB, 3 of them Jackson (its schema class builds an `ObjectMapper`), needs `--add-opens=java.base/java.nio=ALL-UNNAMED`, JNI for 4 platforms (none for macOS x86-64), JDK 25 warns its `sun.misc.Unsafe` call "will be removed" |
 | Jetty 12.1.16's core | 4 jars + `slf4j-api` (5 jars, 2.3 MB), nothing else; no single-jar artifact exists |
 | Jetty, a reader that stops reading, idle timeout 5 s | server's write failed at 5,009 ms; `/health` 3 ms at worst meanwhile |
@@ -297,8 +297,9 @@ threads and 750 MB resident; 200 kept H2 databases are 517 MB of heap.
 `alloc_bytes_per_row` 1,398, `alloc_x100_per_answer_byte` 2,573 (both gated on every PR, +10%); `first_byte_x100` 10,
 `run_ahead_x100` 25, `speed_x100` 191 (unpinned by step A), `concurrent_x100` 50 (the `TIMED` rows, gated on Linux
 x86-64 by the nightly's `//core:arrow_scorecard_timing_test`, manual and exclusive); `same_answer` 1; `limit = pin +
-max(pin x tol%, SLACK=2)`. On GitHub's runner, eight runs: speed 165 to 193, concurrency 50 to 56 against its limit of
-57 (step A's log entry). `tools/guards/shrink_only.py` watches `PINS`, `TOLERANCE_PERCENT`, `SLACK`, `TIMED`.
+max(pin x tol%, SLACK=2)`. On GitHub's runner (step A's log entry): speed 165 to 193 in nine runs, this repository's
+five and the fork's four; concurrency 50 to 56 in this repository's five, against its limit of 57, and 44 to 50 in
+the fork's four. `tools/guards/shrink_only.py` watches `PINS`, `TOLERANCE_PERCENT`, `SLACK`, `TIMED`.
 
 **The baseline, 2026-12-12** (`HOMEWORK.md` 13; `probes/ServingBaselineProbeTest.java`; three runs in a 4-core
 container, two on GitHub's runner, which has 4 processors on 2 cores). The scorecard's bench: 1,000,000 rows by 5
@@ -308,7 +309,7 @@ not ruled: D24.** Each step's PR runs the probe on its own branch and shows its 
 | Measure | Today | Its floor | Proposed for the new version | Step | How it is held |
 |---|---|---|---|---|---|
 | One Arrow request | 0.86 to 0.93 s; 0.76 and 1.01 s | DuckDB's Arrow export of the same rows, copied out: 76 to 79 ms; 64 and 87 ms. The request is 11 to 12 times its floor | within 2 times its floor in the same run (about 0.16 s here): 5 times faster or more | 8 | reported by the timing card as a ratio to the floor measured beside it; it takes the place of `arrow.speed_x100`, whose reference, the JDBC read, the product stops using |
-| Rows a second with four requests at once | 3.4 million; 1.9 and 2.5 million | the export's with four at once: 20.5 to 21.6 million; 16.5 and 20.5 million. The product moves a sixth to an eighth of it | half its floor's or more, in the same run | 8 | reported the same way; it takes the place of `arrow.concurrent_x100` |
+| Rows a second with four requests at once | 3.3 to 3.4 million; 1.9 and 2.5 million | the export's with four at once: 20.5 to 21.6 million; 16.5 and 20.5 million. The product moves a sixth to an eighth of it | half its floor's or more, in the same run | 8 | reported the same way; it takes the place of `arrow.concurrent_x100` |
 | The card's concurrency ratio, `arrow.concurrent_x100` | 32 to 33; 50 and 53 (50 to 56 in the card's own five runs there, its limit 57) | the JDBC read alone, no server: 29 to 32; 52 and 58. The export: 58 to 63; 69 and 75 | none: today it reads the machine's cores, and it should rise toward the export's own as the read gets cheaper | now (D19) | reported, not gated; what it guarded, a server gone back to one request at a time, is asked without a clock by a test on every PR (a second request finishes while the first is held: step 2's proof) |
 | The server's own share: HTTP over the route called in process, times 100 | 98 to 110; 103 and 109 | 100 | not moved by the transport: 110 or less | 2 | reported; step 2's PR shows it before and after |
 | The first byte's share of an Arrow request | 6 to 7%; 7 and 8% | | 10% or less, as pinned | | gated in the nightly, as today |
@@ -773,7 +774,7 @@ pin of `OneEqualityLedgerTest` or `OneSeamLedgerTest` rising, a known red.
 | Design and plan, first draft | (branch `claude/sweet-mendel-0cnjcc`) | superseded by the second draft | 2026-12-12 |
 | A. The speed row reported, not gated | #252 | **merged** as `c4513ae8df`, on the user's word (CI green; the audit passed, two rounds, no must-fix) | 2026-12-12 |
 | B. Design and plan, second draft | #255 | **merged** as `c102f31eda`, on the user's sign-off (2026-12-12); its audit's first round failed on the text (two must-fix, fixed), its second passed (four should-fix, fixed), and its third, which the user allowed, passed on the signed-off head (three should-fix: one fixed there, two left for the baseline's PR, each in a file whose change no audit carries across) | 2026-12-12 |
-| The baseline: every measure beside its floor, and the targets proposed (the user's question, section 3) | #261 | draft: `HOMEWORK.md` 13, the probe and its five runs, section 6's last table (D24, D19); with it #255's third round's leftovers (the ruling's amendment in the sign-off line's form, the design's sentence on the open decisions, the HTTP/2 probe renamed `Http2Spike`) | 2026-12-12 |
+| The baseline: every measure beside its floor, and the targets proposed (the user's question, section 3) | #261 | draft; its audit passed (medium; three should-fix and five nits, fixed): `HOMEWORK.md` 13, the probe and its five runs, section 6's last table (D24, D19); with it #255's third round's leftovers (the ruling's amendment in the sign-off line's form, the design's sentence on the open decisions, the HTTP/2 probe renamed `Http2Spike`) | 2026-12-12 |
 | 0. The routes on core's contract | | next: its own PR (D2); it moves no row of the baseline, and shows so | |
 | 1 and 2. The wall, and Jetty | | waits on step 0 | |
 | 3. A deadline and a cancel | | | |
