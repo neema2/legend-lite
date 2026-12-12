@@ -1,0 +1,176 @@
+== __let0
+   __ts_line        size=3  reads:
+   __ts_p0          size=5  reads:
+   __ts_ord         size=35  reads:
+   __ts_at          size=5  reads:
+   __ts_base_0      size=5  reads:
+== t4
+   __ts_line        size=7  reads: __ts_line
+   __ts_at          size=9  reads: __ts_at
+   __ts_base_0      size=9  reads: __ts_base_0
+   n_134            size=26  reads: __ts_line, __ts_base_0, __ts_at
+   mx_218           size=17  reads: __ts_line, __ts_at
+== t5
+   __ts_line        size=11  reads: __ts_line
+   __ts_at          size=13  reads: __ts_at
+   k_133            size=81  reads: n_134x2, __ts_base_0
+   blk_132          size=174  reads: n_134x2, __ts_base_0
+   pos_131          size=290  reads: n_134x4, __ts_base_0x2
+   u_130            size=430  reads: __ts_base_0x5, n_134x6
+   blk_148          size=174  reads: n_134x2, __ts_base_0
+   pos_147          size=290  reads: n_134x4, __ts_base_0x2
+   u_146            size=430  reads: __ts_base_0x5, n_134x6
+   mx_218           size=21  reads: mx_218
+== t6
+   __ts_line        size=15  reads: __ts_line
+   __ts_at          size=17  reads: __ts_at
+   k_133            size=85  reads: k_133
+   blk_132          size=178  reads: blk_132
+   pos_131          size=294  reads: pos_131
+   blk_148          size=178  reads: blk_148
+   pos_147          size=294  reads: pos_147
+   s_129            size=643  reads: __ts_line, blk_132, u_130, __ts_at
+   tot_128          size=643  reads: __ts_line, blk_132, u_130, __ts_at
+   has_127          size=91  reads: k_133
+   s_145            size=643  reads: __ts_line, blk_148, u_146, __ts_at
+   tot_144          size=643  reads: __ts_line, blk_148, u_146, __ts_at
+   mx_218           size=25  reads: mx_218
+== t7
+   __ts_line        size=19  reads: __ts_line
+   __ts_at          size=21  reads: __ts_at
+   k_133            size=89  reads: k_133
+   blk_132          size=182  reads: blk_132
+   pos_131          size=298  reads: pos_131
+   blk_148          size=182  reads: blk_148
+   pos_147          size=298  reads: pos_147
+   s_129            size=647  reads: s_129
+   s_145            size=647  reads: s_145
+   bf_126           size=780  reads: __ts_line, has_127, tot_128, __ts_at
+   bf_142           size=780  reads: __ts_line, has_127, tot_144, __ts_at
+   mx_218           size=29  reads: mx_218
+== t8
+   __ts_at          size=25  reads: __ts_at
+   k_133            size=93  reads: k_133
+   pos_131          size=302  reads: pos_131
+   pos_147          size=302  reads: pos_147
+   s_129            size=651  reads: s_129
+   s_145            size=651  reads: s_145
+   c_125            size=1.32e+03  reads: __ts_line, blk_132, __ts_at, bf_126, pos_131
+   c_141            size=1.32e+03  reads: __ts_line, blk_148, __ts_at, bf_142, pos_147
+   mx_218           size=33  reads: mx_218
+== t16
+   __ts_at          size=29  reads: __ts_at
+   __ts_macd_1      size=1.03e+04  reads: mx_218, k_133x2, c_125x2, s_129x2, c_141x2, s_145x2, pos_131x3, pos_147x3
+   __ts_p0          size=29  reads: __ts_at
+   mx_218           size=37  reads: mx_218
+== t19
+   __ts_line        size=7  reads: __ts_line
+   __ts_at          size=9  reads: __ts_at
+   __ts_base_0      size=9  reads: __ts_base_0
+   n_176            size=26  reads: __ts_line, __ts_base_0, __ts_at
+== t20
+   __ts_line        size=11  reads: __ts_line
+   __ts_at          size=13  reads: __ts_at
+   k_175            size=81  reads: n_176x2, __ts_base_0
+   blk_174          size=174  reads: n_176x2, __ts_base_0
+   pos_173          size=290  reads: n_176x4, __ts_base_0x2
+   u_172            size=430  reads: __ts_base_0x5, n_176x6
+   blk_190          size=174  reads: n_176x2, __ts_base_0
+   pos_189          size=290  reads: n_176x4, __ts_base_0x2
+   u_188            size=430  reads: __ts_base_0x5, n_176x6
+== t21
+   __ts_line        size=15  reads: __ts_line
+   __ts_at          size=17  reads: __ts_at
+   k_175            size=85  reads: k_175
+   blk_174          size=178  reads: blk_174
+   pos_173          size=294  reads: pos_173
+   blk_190          size=178  reads: blk_190
+   pos_189          size=294  reads: pos_189
+   s_171            size=643  reads: __ts_line, blk_174, u_172, __ts_at
+   tot_170          size=643  reads: __ts_line, blk_174, u_172, __ts_at
+   has_169          size=91  reads: k_175
+   s_187            size=643  reads: __ts_line, blk_190, u_188, __ts_at
+   tot_186          size=643  reads: __ts_line, blk_190, u_188, __ts_at
+== t22
+   __ts_line        size=19  reads: __ts_line
+   __ts_at          size=21  reads: __ts_at
+   k_175            size=89  reads: k_175
+   blk_174          size=182  reads: blk_174
+   pos_173          size=298  reads: pos_173
+   blk_190          size=182  reads: blk_190
+   pos_189          size=298  reads: pos_189
+   s_171            size=647  reads: s_171
+   s_187            size=647  reads: s_187
+   bf_168           size=780  reads: __ts_line, has_169, tot_170, __ts_at
+   bf_184           size=780  reads: __ts_line, has_169, tot_186, __ts_at
+== t23
+   __ts_line        size=23  reads: __ts_line
+   __ts_at          size=25  reads: __ts_at
+   k_175            size=93  reads: k_175
+   pos_173          size=302  reads: pos_173
+   pos_189          size=302  reads: pos_189
+   s_171            size=651  reads: s_171
+   s_187            size=651  reads: s_187
+   c_167            size=1.32e+03  reads: __ts_line, blk_174, __ts_at, bf_168, pos_173
+   c_183            size=1.32e+03  reads: __ts_line, blk_190, __ts_at, bf_184, pos_189
+== t29
+   key              size=27  reads: __ts_line
+   date             size=29  reads: __ts_at
+   df_162           size=1.02e+04  reads: k_175x2, c_167x2, s_171x2, c_183x2, s_187x2, pos_173x3, pos_189x3
+== t30
+   key              size=31  reads: key
+   date             size=33  reads: date
+   l_209            size=31  reads: key
+   d_210            size=33  reads: date
+   v_211            size=1.02e+04  reads: df_162
+   sv_212           size=1.02e+04  reads: df_162
+   n_208            size=1.03e+04  reads: key, df_162, date
+== t31
+   key              size=35  reads: key
+   date             size=37  reads: date
+   l_209            size=35  reads: l_209
+   d_210            size=37  reads: d_210
+   k_207            size=3.08e+04  reads: n_208x2, v_211
+   blk_206          size=3.09e+04  reads: n_208x2, v_211
+   pos_205          size=6.17e+04  reads: n_208x4, v_211x2
+   u_204            size=1.13e+05  reads: v_211x4, n_208x6, sv_212
+== t32
+   key              size=39  reads: key
+   date             size=41  reads: date
+   l_209            size=39  reads: l_209
+   d_210            size=41  reads: d_210
+   k_207            size=3.08e+04  reads: k_207
+   blk_206          size=3.09e+04  reads: blk_206
+   pos_205          size=6.17e+04  reads: pos_205
+   s_203            size=1.44e+05  reads: l_209, blk_206, u_204, d_210
+   tot_202          size=1.44e+05  reads: l_209, blk_206, u_204, d_210
+   has_201          size=3.08e+04  reads: k_207
+== t33
+   key              size=43  reads: key
+   date             size=45  reads: date
+   l_209            size=43  reads: l_209
+   d_210            size=45  reads: d_210
+   k_207            size=3.08e+04  reads: k_207
+   blk_206          size=3.09e+04  reads: blk_206
+   pos_205          size=6.17e+04  reads: pos_205
+   s_203            size=1.44e+05  reads: s_203
+   bf_200           size=1.75e+05  reads: l_209, has_201, tot_202, d_210
+== t34
+   key              size=47  reads: key
+   date             size=49  reads: date
+   k_207            size=3.08e+04  reads: k_207
+   pos_205          size=6.17e+04  reads: pos_205
+   s_203            size=1.44e+05  reads: s_203
+   c_199            size=2.68e+05  reads: l_209, blk_206, d_210, bf_200, pos_205
+== t37
+   __ts_jp_4        size=53  reads: date
+   __ts_ja_5        size=53  reads: date
+   __ts_macd_2      size=1.04e+06  reads: k_207, c_199x2, s_203x2, key, date, pos_205x3
+   my_219           size=105  reads: key, date
+== t38
+   __ts_macd_1      size=1.03e+04  reads: __ts_macd_1
+   __ts_macd_2      size=1.04e+06  reads: __ts_macd_2
+   o_217            size=177  reads: __ts_ja_5x2, __ts_atx2
+== None
+   date             size=181  reads: o_217
+   ts_value         size=2.1e+06  reads: __ts_macd_1x2, __ts_macd_2x2
