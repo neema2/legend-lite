@@ -137,6 +137,13 @@ class FixtureAdjudicationTest {
                             + " 'X', 'X', 'X', 'X', 'X', 'X', 'X'…",
                     "Unexpected token 'X'. Valid alternatives: ['X', 'X',"
                             + " 'X']",
+                    // a function generic over relations, lite's own grammar
+                    // (S112): the engine refuses a function's type
+                    // parameters at its '<' (LetSharingTest's
+                    // test::withTotal<T,V,O>, 2026-12-12, PR #250; the
+                    // user's standing word of 2026-11-24, "parser bumps are
+                    // always okay")
+                    "Unexpected token 'X'. Valid alternatives: ['X', 'X']",
                     // legend-pure forms the engine subsets away (3): a
                     // function-typed property {T[1]->U[1]} and a
                     // type-parameterized Class

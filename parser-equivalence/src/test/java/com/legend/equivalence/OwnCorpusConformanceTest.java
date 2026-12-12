@@ -342,7 +342,10 @@ class OwnCorpusConformanceTest {
                 // 26 -> 27 (2026-11-27, the edition program's step 6): UserFunctionIntegrationTest's
                 // comparesTheCallersColumns (test::sameCols<T,A,B>, ColSpec<A⊆T>), a body that compares two of its
                 // caller's columns -- the call's compile error where their types differ
-                Map.entry("PURE-DIALECT-signatures", 27),
+                // 27 -> 28 (2026-12-12, PR #250, the lean SQL; the user's standing word of 2026-11-24, "parser bumps are
+                // always okay"): LetSharingTest's test::withTotal<T,V,O> (ColSpec<V⊆T>), a generic function whose
+                // table let read twice lowers once
+                Map.entry("PURE-DIALECT-signatures", 28),
                 Map.entry("PURE-DIALECT-xstore-tolerance", 1),
                 Map.entry("TEST-MACHINERY-fixture", 1)));
         // F3.7: EXACT accounting, both directions (the FixtureCorpusParity
