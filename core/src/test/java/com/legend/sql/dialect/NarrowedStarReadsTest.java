@@ -42,8 +42,13 @@ class NarrowedStarReadsTest {
      *  over {@code connection}: a running count by line and date beside each row, a left join to the table's own lines
      *  and dates, the row's columns selected (the count unread). The SQL planned. */
     private static String planned(String connection, String sym, String d, String x) {
+        return planned(connection, sym, d, x, "DOUBLE");
+    }
+
+    /** {@link #planned(String, String, String, String)} with {@code x} of the type {@code xType}. */
+    private static String planned(String connection, String sym, String d, String x, String xType) {
         String model = "###Relational\nDatabase e::DB ( Table p ( " + sym + " VARCHAR(8), " + d + " DATE, " + x
-                + " DOUBLE ) )\n###Connection\nRelationalDatabaseConnection e::Conn { store: e::DB; " + connection
+                + " " + xType + " ) )\n###Connection\nRelationalDatabaseConnection e::Conn { store: e::DB; " + connection
                 + " }\n###Runtime\nRuntime e::RT { mappings: []; connections: [ e::DB: [ c1: e::Conn ] ]; }\n";
         String query = "#>{e::DB.p}#->extend(over(~" + sym + ", [~" + d + "->ascending()], rows(unbounded(), 0)),"
                 + " ~n:{p,f,r|$r." + x + "}:y|$y->count())"
@@ -106,6 +111,16 @@ class NarrowedStarReadsTest {
                   FROM "P" AS "t2"
                 ) AS "t4" ON ("t1"."SYM" IS NOT DISTINCT FROM "t4"."S2") AND ("t1"."D" IS NOT DISTINCT FROM "t4"."D2")\
                 """, planned(SNOWFLAKE, "SYM", "D", "X"));
+    }
+
+    /** A stored DECIMAL read through the narrowed star at the root is held as its store declares it, as the star's
+     *  read of it was: the label passes the column on unchanged, so the root states no cast of it (RootNumericTypes;
+     *  Postgres keeps a stored numeric's precision through a subquery). */
+    @Test
+    void aStoredDecimalReadThroughTheNarrowedStarIsNotCastAtTheRoot() {
+        String sql = planned(POSTGRES, "SYM", "D", "X", "DECIMAL(10, 2)");
+        assertEquals(false, sql.contains("CAST("), sql);
+        assertEquals(true, sql.startsWith("SELECT \"t1\".\"SYM\" AS \"SYM\", \"t1\".\"D\" AS \"D\", \"t1\".\"X\" AS \"X\""), sql);
     }
 
     /** The rule where it lives, on the tree: a star over a table's stored columns, narrowed by the pruning to the

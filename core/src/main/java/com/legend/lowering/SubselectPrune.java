@@ -87,7 +87,10 @@ public final class SubselectPrune {
         // level deeper (an isolation frame's pruned column was the only
         // reader of a union output — ledger cluster 57), and the
         // reference census is taken once per pass. Terminates: each
-        // round strictly removes projections or changes nothing.
+        // round strictly removes projections or changes nothing (a
+        // round's restamping of a narrowed star's reads, relabeledReads,
+        // rides the round that narrowed it; once stamped as its label a
+        // read is never restamped).
         for (int round = 0; round < 16; round++) {
             Refs refs = new Refs(computed, keptUnionFrame);
             collectQuery(q, refs);
@@ -564,9 +567,9 @@ public final class SubselectPrune {
     }
 
     /**
-     * {@code q} with each read of a column a star narrowing relabeled ({@link #pruneProjections}) stamped as a read of
-     * the label's output through the stamped door (2026-12-12; the label's output is the column's name, type and
-     * nullability under the label's origin): the read was stamped from the star's outputs, a stored column's
+     * {@code q} with each read of a column a star narrowing relabeled ({@link #pruneProjections}) stamped with the
+     * label's origin through the stamped door, the read's own type kept (2026-12-12: a read on an outer join's padded
+     * side is nullable where the label is not): the read was stamped from the star's outputs, a stored column's
      * PHYSICAL spelling, and the column it reads is now the subselect's own label. A dialect that folds a store's bare
      * names spells the two apart -- a read folded, the label as declared: a column declared bare in upper case read on
      * Postgres ({@code "t1".sym} under {@code AS "SYM"}, "column t1.sym does not exist"), one declared bare in lower case
@@ -584,7 +587,18 @@ public final class SubselectPrune {
                     Map<String, OutputCol> labels = relabeled.get(c.table());
                     OutputCol label = labels == null ? null : labels.get(c.name());
                     if (label != null && label.origin() != c.origin()) {
-                        return SqlExpr.Column.of(c.table(), label);
+                        return switch (c.type()) {
+                            case com.legend.sql.TypeFact.Typed t ->
+                                    SqlExpr.Column.of(c.table(), c.name(), t.type(), t.nullable(), label.origin());
+                            case com.legend.sql.TypeFact.Unknown u when label.origin() == OutputCol.Origin.DERIVED ->
+                                    SqlExpr.Column.derived(c.table(), c.name());
+                            case com.legend.sql.TypeFact.Unknown u -> throw new IllegalStateException(
+                                    "a narrowed star's label " + c.name() + " is " + label.origin() + ", not DERIVED");
+                            case com.legend.sql.TypeFact.Bottom b -> throw new IllegalStateException(
+                                    "a column read typed bottom: " + c);
+                            case com.legend.sql.TypeFact.Raises r -> throw new IllegalStateException(
+                                    "a column read typed as raising: " + c);
+                        };
                     }
                 }
                 return e;
