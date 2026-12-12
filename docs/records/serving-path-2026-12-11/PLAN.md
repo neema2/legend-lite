@@ -133,9 +133,9 @@ for the 30 s wait is on #165 in other words, comment `7631557549`).
   user's word: tested, CI green, both rounds of its audit passed with no must-fix and their findings fixed. The audit
   found that on GitHub's runner the row nearest its limit is concurrency (50 to 56 against 57), which is put to the
   user (section 9, D19).
-- **Issue #171** (open): its order of work is replaced by this plan. **PR #217** (draft, docs only, head `fd91657a`,
-  not reviewed by the owner's side): `docs/designs/2026-12-11-connection-pools.md` with probes in
-  `docs/records/connection-pools-2026-12-11/`; it asks nine rulings (step 6).
+- **Issue #171** (open): its order of work is replaced by this plan. **PR #217** (draft, docs only, head `d8f9c7c5`
+  on 2026-12-12 at 13:47Z, not reviewed by the owner's side): `docs/designs/2026-12-11-connection-pools.md` with
+  probes in `docs/records/connection-pools-2026-12-11/`; it asks nine rulings (step 6).
 - Nothing else is in flight for this path.
 
 ## 5. How an answer travels today (main at `9db5e751`)
@@ -256,7 +256,7 @@ macOS universal, Windows x86-64). It pins DuckDB JDBC 1.5.5.1; core pins 1.5.6.0
 | Jetty's minimum response rate, 256 KiB/s, both forms | the setting (deprecated for removal in 12.1) cut nothing, a 40 KiB/s reader included; `MinimumDataRateHandler` cut that reader after 36 s, and also a fast reader whose handler paused 1 s between batches |
 | The threads Jetty leases from the handlers' pool | 2 at a pool of 8 (2 and 4 cores), 3 at 32 (16 cores), 9 at 128 (64 cores) |
 | A logging provider of our own, named by `slf4j.provider` | Jetty's lines arrive and slf4j's three warnings go; no service file |
-| The client that leaves, over HTTP/2 (three more Jetty jars, 316 KB) | Jetty's failure listener is called within 50 ms of a close, a reset or the JDK client's cancel; over HTTP/1.1, never. A reader that stops is cut by the idle timeout on both |
+| The client that leaves, over HTTP/2 (three more Jetty jars, 309 KB) | Jetty's failure listener is called within 50 ms of a close, a reset or the JDK client's cancel; over HTTP/1.1, never. A reader that stops is cut by the idle timeout on both |
 
 Releases on Maven Central on 2026-12-11: Jetty 12.1.16, Arrow Java 20.0.0, ADBC 0.25.0, HikariCP 7.1.0, Tomcat
 11.0.30. Maven Central answers bursts with 429: fetch with a retry and a pause.
@@ -468,7 +468,10 @@ step's code is written, its program and numbers added to `HOMEWORK.md`.
   exec reads; it decides no value.
 - **The deadline runs to the answer's last byte,** so it also bounds a reader that is slow but never stops, which
   no Jetty setting does (step 2's table). A run stopped while its thread waits in a write is the transport's to end:
-  it fails the response, which fails the write (to show in this step's proof with a trickle reader).
+  it fails the response, which fails the write (to show in this step's proof with a trickle reader). **It also ends
+  a download that is still being read at the deadline,** and P0 took no response timeout for that reason (the old
+  plan's decision 9, accepted by the owner: "no response timeout (the JDK's caps the whole response, which would cut
+  a long download)"). So what the deadline covers is asked with its number (D6), never assumed.
 - **Who cancels:** the deadline (a flag, `--run-deadline`, D6); the server's stop, after its graceful wait; the
   transport, when the client is gone: before the answer's first byte by a watch of the connection (the spike's way; in
   the transport module, plain HTTP/1.1; D8 for the half-closed client), after it by the write that fails (an idle
@@ -548,11 +551,16 @@ step's code is written, its program and numbers added to `HOMEWORK.md`.
   invariant 4, tenet 6 of the six and the one-seam goal; (5) H2's keeper made with `openKept`; (6) the settings (idle
   10 minutes, no cap, no limit on the wait for a busy database); (7) the two answers a database made again can move,
   and whether either needs a register row; (8) a smaller `threads` or `memory_limit` for a kept DuckDB; (9) its
-  step 2, a server database's connections reused, with a liveness check. Its measurements are section 6's and are
-  used here. Where this plan differs: one keeper for every host, not core's and the server's (1, 4); no jar (3); a
-  cap and a bounded wait (6); a budget per engine as part of the step (8). Where it agrees: 2, 5, 7 (D12) and 9's
-  place, last. Bring the user one recommendation per ask; it is the contributor's PR (who builds the step is the
-  user's call).
+  step 2, a server database's connections kept and reused (a file's database left as today), keyed by what a
+  connection reaches, at most 8 a key; and, at its head of 2026-12-12 (`d8f9c7c5`), a declared setup's leftovers
+  cleaned in the plan before a connection goes back, which brings back the plan's release the owner deleted on
+  2026-11-11, and exec's liveness check as an amendment of A3, invariant 3 and G4. Its measurements are section 6's
+  and are used here. Where this plan differs: one keeper for every host, not core's and the server's (1, 4); no jar
+  (3); a cap and a bounded wait (6); a budget per engine as part of the step (8); and nothing of 9's changes to the
+  plan or to what exec does, which this plan neither needs nor takes (a server database's reuse comes last, by a
+  measured connect cost). Where it agrees: 2, 5, 7 (D12) and 9's place, last. The PR is still changing: read its
+  head again at step 6. Bring the user one recommendation per ask; it is the contributor's PR (who builds the step is
+  the user's call).
 - **Proof:** an idle in-memory database closed and built again with the same answers (the two setup cases above
   aside, each as the user ruled it); the process's threads and
   resident memory flat as 200 models come and go (#217's table as a test); "busy" within the wait with `/health`
@@ -659,7 +667,7 @@ without TLS and Python's `requests` among them); Arrow Flight SQL as a door.
 | D3 | now | `docs/decisions/standing-documents.md`: a row for this plan | Yes, one row (a rules file, so their word). **Ruled 2026-12-12:** "5 okay"; the row is that file's "Amended 2026-12-12" section |
 | D4 | step 2 | The limits' numbers (section 8's table), the 64 MiB body limit and its 413 among them | P0's numbers where P0 had one, with Jetty's own threads added to the pool; 64 MiB; no minimum data rate (its spike was not clean: `HOMEWORK.md` 11), the run's deadline bounding a slow reader from step 3 |
 | D5 | step 2 | Jetty's logging, and a line a request. A provider of our own (zero jars) is found one of two ways, and either way code that is not ours loads our class by its name: a `META-INF/services` file (the JDK's `ServiceLoader`; one new row of `ServiceLoaderSitesTest.PROVIDERS`), or the system property `slf4j.provider` (slf4j's own `loadClass`; no row, set first thing in `main`) | The provider, by the service file: the declared route, on their word for the row; the request line on |
-| D6 | step 3 | The run's deadline | A flag, `--run-deadline`, default 10 minutes, refused at 0 |
+| D6 | step 3 | The run's deadline, and what it covers. As proposed it runs to the answer's last byte, so a large answer still being read at the deadline is cut: against the reason P0 took no response timeout (the old plan's decision 9, accepted: "no response timeout (the JDK's caps the whole response, which would cut a long download)"). The other readings: the deadline ends at the answer's first byte (the query's computing alone), which leaves a reader that is slow but never stops holding its database for as long as it likes, as today; or two bounds, a short one to the first byte and a long one to the last | A flag, `--run-deadline`, default 10 minutes, refused at 0, covering the whole answer: a kept database serves one request at a time, so a bound a slow reader cannot outlast is what keeps the others' wait bounded, and a client that needs a longer download is given a longer deadline, not none. Their word on what it covers and on the number, together |
 | D7 | step 3 | A run's entry takes its control (a deadline and a stop), beside "a run takes data from its caller" | Yes: it is data the caller sets, exec reads it, it decides no value; the guard's note names this design |
 | D8 | step 3 | A client that half-closes its connection while waiting counts as gone | Yes on plain HTTP/1.1 (no client of ours half-closes); revisit with TLS and HTTP/2 |
 | D9 | step 3 | What a stopped run answers on lite's door before its first byte | A named error kind for each reason; the statuses proposed at the step, with upstream's read for the other door |
@@ -685,7 +693,7 @@ pin of `OneEqualityLedgerTest` or `OneSeamLedgerTest` rising, a known red.
 ## 10. How to work
 
 - **Your branch:** start from `origin/main`. Steps A and B are separate PRs: A is code (tier 2, `core/`), B is the
-  design (tier 2, `docs/designs/`), and B waits on the user's word.
+  design (tier 2, `docs/designs/`), which landed on the user's word (their sign-off, 2026-12-12).
 - **The loop** (`AGENTS.md`, "The dev loop"): focused targets here, everything else in a draft PR's CI (about 10
   minutes); never push while its CI runs; labels one run at a time; an independent audit per PR from
   `tools/ci/AUDIT_BRIEF.md`, at an effort proportional to the change and at most the tier's (xhigh), started when the
@@ -713,7 +721,7 @@ pin of `OneEqualityLedgerTest` or `OneSeamLedgerTest` rising, a known red.
 |---|---|---|---|
 | Design and plan, first draft | (branch `claude/sweet-mendel-0cnjcc`) | superseded by the second draft | 2026-12-12 |
 | A. The speed row reported, not gated | #252 | **merged** as `c4513ae8df`, on the user's word (CI green; the audit passed, two rounds, no must-fix) | 2026-12-12 |
-| B. Design and plan, second draft | #255 | **signed off** by the user (2026-12-12); `main` merged in after #252; the audit's first round failed on the text (two must-fix, fixed), its second passed (four should-fix, fixed), and the third, which the user allowed, reads what came after | 2026-12-12 |
+| B. Design and plan, second draft | #255 | **signed off** by the user (2026-12-12); `main` merged in after #252; the audit's first round failed on the text (two must-fix, fixed), its second passed (four should-fix, fixed), and its third, which the user allowed, passed on the signed-off head (three should-fix: D6 now says the deadline covers the download, fixed here; the ruling's amendment in the sign-off line's form and the HTTP/2 probe's name go in a follow-up PR, each a file whose change no audit carries across) | 2026-12-12 |
 | 0. The routes on core's contract | | next: its own PR (D2), once #255 has landed | |
 | 1 and 2. The wall, and Jetty | | waits on step 0 | |
 | 3. A deadline and a cancel | | | |

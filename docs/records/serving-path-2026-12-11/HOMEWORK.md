@@ -324,10 +324,10 @@ property names by its name (`loadExplicitlySpecified`); the other route, a `META
 **Question** (the user, 2026-12-12): "Does http2 help?  Does everything support that".
 
 Jetty 12.1.16's four core jars and `slf4j-api`, and three more jars for HTTP/2 without TLS: `jetty-http2-server`
-(52 KB), `jetty-http2-common` (224 KB) and `jetty-http2-hpack` (40 KB), 316 KB together; `jetty-http2-server`'s POM
-names `jetty-server`, `jetty-http2-common` and `slf4j-api`, nothing else. One connector with an
-`HttpConnectionFactory` and an `HTTP2CServerConnectionFactory`, so one port answers both protocols. JDK 25, this
-container.
+(50 KB), `jetty-http2-common` (219 KB) and `jetty-http2-hpack` (39 KB), 309 KB together, as section 4 counts;
+`jetty-http2-server`'s POM names `jetty-server`, `jetty-http2-common` and `slf4j-api`, nothing else. One connector
+with an `HttpConnectionFactory` and an `HTTP2CServerConnectionFactory`, so one port answers both protocols. JDK 25,
+this container.
 
 **(a) A client that gives up 2 s into a computation of 8 s,** before any byte of the answer (section 8's case):
 
@@ -361,5 +361,5 @@ After its cancel the JDK's client asked `/health` on the same connection and was
 - **So** HTTP/1.1 stays the protocol every client has, and the watch stays with it. HTTP/2 would be a second
   protocol beside it, for the clients that have it: three jars, and every limit of step 2 and every ending of steps
   3 and 7 proven a second time (over HTTP/2 a cut answer is a reset stream, not a body without its last chunk).
-- Not run: HTTP/2 over TLS (two more jars, `jetty-alpn-server` and `jetty-alpn-java-server`, 16 KB together), a big
+- Not run: HTTP/2 over TLS (two more jars, `jetty-alpn-server` and `jetty-alpn-java-server`, 15 KB together), a big
   answer's speed under HTTP/2's windows, many streams on one connection against step 2's limit on data routes.
