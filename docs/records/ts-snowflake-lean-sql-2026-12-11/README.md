@@ -69,10 +69,12 @@ input (`df`, 10,200 nodes written out) about 100 times over, where the hand vers
 count on Snowflake. The exponential-average family leads: macd C 2.1e6, exponential-volatility C 1.4e6, macd B 8.4e5,
 exponential-volatility A 6.4e5.
 
-ramp C (`sharpe_ratio(close, w => 63, r => 10)`) and volatility B compile slowly (111-213 s and 20 s) with small
-written-out sizes (16,500 and 14,600). There, #240's design measured another cause: the periods-a-year value (a CASE
+ramp C (`sharpe_ratio(close, w => 63, r => 10)`) and volatility B compile slowly with small written-out sizes (16,500
+and 14,600): ramp C in 111.1 s by #240's A/B and 213 s in the replay of TS_DECISIONS row 18b (109.2 s below),
+volatility B in 20.4 s by #240's design. There, #240's design measured another cause: the periods-a-year value (a CASE
 reading the dates' gap 13 times, one value per line) recomputed for every row inside window arguments. Taking the window
-argument down to one column took volatility B's level from 5.6 s to 0.2 s. No lean hand version of them yet.
+argument down to one column took volatility B's level from 5.6 s to 0.2 s. Ramp C's lean hand version is in its own
+section below; volatility B has none yet.
 
 ## How it was measured
 
@@ -81,7 +83,7 @@ argument down to one column took volatility B's level from 5.6 s to 0.2 s. No le
   845,276 characters on Snowflake, as #240 recorded.
 - **The written-out size:** `levels.py` (sqlglot 30.40). The lean files read columns without naming their table, so
   they are measured with `--qualify` (`python3 levels.py <file> --qualify`); lite's SQL names every table and needs
-  none. `macd-C.lite.levels.txt` is its output for lite's macd C.
+  none. `macd-C.lite.levels.txt` is its output for lite's macd C, with trailing spaces trimmed.
 - **The pretty files:** `macd-C.lite.snowflake.pretty.sql` and `ramp-C.lite.snowflake.pretty.sql` are lite's SQL
   laid out for reading; they parse to the same tree as the raw files beside them.
 - **The answers:** `compare.py` (DuckDB over `//datacube:ts_replay_samples`), and the Snowflake answers compared to each
@@ -139,8 +141,8 @@ ran it in 0.6 s, the same 1,304 rows within 2.7e-14 of the lean form's.
 5,040 steps fail with `TOO_DEEP_RECURSION`; the same statement with
 `SETTINGS max_recursive_cte_evaluation_depth = 200000` answers.
 
-**Since settled:** design #246 (`docs/designs/2026-12-11-ts-exponential-averages-recursive.md`, signed off and merged
-2026-12-12) keeps the closed form, written lean, in every word, and adds `ewmaRecursive` as an explicit function; it
+**Since settled:** design #246 (`docs/designs/2026-12-11-ts-exponential-averages-recursive.md`, signed off
+2026-12-11, merged 2026-12-12) keeps the closed form, written lean, in every word, and adds `ewmaRecursive` as an explicit function; it
 measured BigQuery refusing a recursion inside a query. The paragraph below is the question as it stood.
 
 **In lite:** `meta::legend::lite::recurse(base, r | step(r))` already lowers to `WITH RECURSIVE`, which
@@ -159,7 +161,7 @@ then a rolling 63, from the 11th point on. It was measured as macd C was.
 | | SQL | levels | written out | Snowflake compile | its run | answer |
 |---|---|---|---|---|---|---|
 | lite at main 5f08619 | 14,977 chars | 23 | 16,500 | **109.2 s** (and 109.1 s again to run it) | under 1 s | 1,293 rows |
-| written by hand, lean (`ramp-C.lean.sql`) | 1,665 chars | 5 | 1,350 | **0.39 to 0.60 s** | 0.61 to 1.38 s | the same 1,293 rows, within 5.2e-16 of the same file's DuckDB answer (lite's own Snowflake answer: 3.4e-16) |
+| written by hand, lean (`ramp-C.lean.sql`) | 1,665 chars | 5 | 1,350 | **0.39 to 0.60 s** | 0.61 to 1.38 s | the same 1,293 rows, its Snowflake answer within 5.2e-16 of its DuckDB answer, and its DuckDB answer within 5.15e-16 of lite's SQL's there (lite's own Snowflake answer: 3.4e-16) |
 
 The hand version runs unchanged on DuckDB and Snowflake. Its first draft differed by 3.3e-9 on Snowflake alone:
 `365.25 / <days>` was a DECIMAL division there. Casting the days to DOUBLE, as lite does, made it exact. The row is the
