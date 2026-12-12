@@ -110,7 +110,7 @@ class NarrowedStarReadsTest {
 
     /** The rule where it lives, on the tree: a star over a table's stored columns, narrowed by the pruning to the
      *  columns read above it, makes each the subselect's own label (DERIVED), and every read of it under the
-     *  subselect's alias -- a projection's, a WHERE's -- is stamped so, its type kept. */
+     *  subselect's alias -- a projection's, a WHERE's -- is stamped so, a read of the label's output. */
     @Test
     void theReadsOfANarrowedStarAreStampedAsItsLabels() {
         OutputCol sym = new OutputCol("SYM", SqlType.Scalar.VARCHAR, true, OutputCol.Origin.PHYSICAL);

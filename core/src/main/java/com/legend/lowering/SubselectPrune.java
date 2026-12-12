@@ -46,12 +46,12 @@ public final class SubselectPrune {
     }
 
     /** Per-alias column reads + star'd aliases + unqualified name reads; and, written by the round's rewrite, the
-     *  columns a star narrowing made a subselect's own labels, each label's origin by name, by the subselect's alias
+     *  columns a star narrowing made a subselect's own labels, each label's output by name, by the subselect's alias
      *  ({@link #relabeledReads}). */
     private record Refs(Map<String, Set<String>> cols, Set<String> starred,
                         Set<String> unqualified, boolean computed,
                         @com.legend.base.Nullable String keptUnionFrame,
-                        Map<String, Map<String, OutputCol.Origin>> relabeled) {
+                        Map<String, Map<String, OutputCol>> relabeled) {
         Refs(boolean computed, @com.legend.base.Nullable String keptUnionFrame) {
             this(new HashMap<>(), new HashSet<>(), new HashSet<>(), computed, keptUnionFrame, new HashMap<>());
         }
@@ -531,9 +531,9 @@ public final class SubselectPrune {
                             SqlSelect.Projection label = new SqlSelect.Projection(
                                     SqlExpr.Column.of(tbl, oc), oc.name(), oc);
                             kept.add(label);
-                            OutputCol.Origin labelled = java.util.Objects.requireNonNull(label.out(),
-                                    "a narrowed column's projection carries its slot").origin();
-                            if (labelled != oc.origin()) {
+                            OutputCol labelled = java.util.Objects.requireNonNull(label.out(),
+                                    "a narrowed column's projection carries its slot");
+                            if (labelled.origin() != oc.origin()) {
                                 r.relabeled().computeIfAbsent(alias, k -> new HashMap<>())
                                         .put(oc.name(), labelled);
                             }
@@ -564,15 +564,16 @@ public final class SubselectPrune {
     }
 
     /**
-     * {@code q} with each read of a column a star narrowing relabeled ({@link #pruneProjections}) stamped with the
-     * label's origin, its type kept (2026-12-12): the read was stamped from the star's outputs, a stored column's
+     * {@code q} with each read of a column a star narrowing relabeled ({@link #pruneProjections}) stamped as a read of
+     * the label's output through the stamped door (2026-12-12; the label's output is the column's name, type and
+     * nullability under the label's origin): the read was stamped from the star's outputs, a stored column's
      * PHYSICAL spelling, and the column it reads is now the subselect's own label. A dialect that folds a store's bare
      * names spells the two apart -- a read folded, the label as declared: a column declared bare in upper case read on
      * Postgres ({@code "t1".sym} under {@code AS "SYM"}, "column t1.sym does not exist"), one declared bare in lower case
      * on Snowflake ({@code "t1"."SYM"} under {@code AS "sym"}, "invalid identifier"). Aliases are unique in the statement
      * (the census's premise), so a read qualified by the subselect's alias reads that subselect.
      */
-    private static SqlQuery relabeledReads(SqlQuery q, Map<String, Map<String, OutputCol.Origin>> relabeled) {
+    private static SqlQuery relabeledReads(SqlQuery q, Map<String, Map<String, OutputCol>> relabeled) {
         if (relabeled.isEmpty()) {
             return q;
         }
@@ -580,10 +581,10 @@ public final class SubselectPrune {
             @Override
             protected SqlExpr expr(SqlExpr e) {
                 if (e instanceof SqlExpr.Column c && c.table() != null) {
-                    Map<String, OutputCol.Origin> labels = relabeled.get(c.table());
-                    OutputCol.Origin labelled = labels == null ? null : labels.get(c.name());
-                    if (labelled != null && labelled != c.origin()) {
-                        return new SqlExpr.Column(c.table(), c.name(), c.type(), labelled);
+                    Map<String, OutputCol> labels = relabeled.get(c.table());
+                    OutputCol label = labels == null ? null : labels.get(c.name());
+                    if (label != null && label.origin() != c.origin()) {
+                        return SqlExpr.Column.of(c.table(), label);
                     }
                 }
                 return e;
