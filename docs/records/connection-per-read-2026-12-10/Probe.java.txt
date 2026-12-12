@@ -1,0 +1,171 @@
+import java.sql.*;
+import java.util.concurrent.*;
+
+/** Probes for the connection-per-read design: two connections on one in-memory database (DuckDB duplicate(), H2 by
+ *  name), measured with lite's product drivers. */
+public class Probe {
+    static void p(String s) { System.out.println(s); }
+
+    public static void main(String[] a) throws Exception {
+        duck();
+        h2();
+    }
+
+    static void duck() throws Exception {
+        p("=== DuckDB " + version("jdbc:duckdb:"));
+        Connection keeper = DriverManager.getConnection("jdbc:duckdb:");
+        Connection c1 = ((org.duckdb.DuckDBConnection) keeper).duplicate();
+        Connection c2 = ((org.duckdb.DuckDBConnection) keeper).duplicate();
+        try (Statement s = keeper.createStatement()) {
+            s.execute("CREATE SCHEMA metamodel");
+            s.execute("CREATE TABLE metamodel.classes(fqn VARCHAR(1024) PRIMARY KEY, name VARCHAR)");
+            s.execute("INSERT INTO metamodel.classes VALUES ('meta::pure::Any','Any')");
+            s.execute("CREATE TABLE big AS SELECT range AS x FROM range(3000000)");
+        }
+        registration("DuckDB", c1, c2);
+        parallelReads("DuckDB", c1, c2, "SELECT count(*) FROM big a, (SELECT x FROM big LIMIT 60) b WHERE (a.x * b.x) % 7 = 3");
+        streamWhileLoad("DuckDB", c1, c2);
+        closeKeeperWhileOpen("DuckDB", keeper, c1);
+    }
+
+    static void h2() throws Exception {
+        String url = "jdbc:h2:mem:probe;DB_CLOSE_DELAY=-1;MODE=REGULAR;DEFAULT_NULL_ORDERING=LOW";
+        p("=== H2 " + version(url));
+        Connection keeper = DriverManager.getConnection(url);
+        Connection c1 = DriverManager.getConnection(url);
+        Connection c2 = DriverManager.getConnection(url);
+        try (Statement s = keeper.createStatement()) {
+            s.execute("CREATE SCHEMA metamodel");
+            s.execute("CREATE TABLE metamodel.classes(fqn VARCHAR(1024) PRIMARY KEY, name VARCHAR)");
+            s.execute("INSERT INTO metamodel.classes VALUES ('meta::pure::Any','Any')");
+            s.execute("CREATE TABLE big AS SELECT X AS x FROM SYSTEM_RANGE(1, 300000)");
+            s.execute("SET LOCK_TIMEOUT 2000");
+        }
+        registration("H2", c1, c2);
+        parallelReads("H2", c1, c2, "SELECT count(*) FROM big a, (SELECT x FROM big LIMIT 30) b WHERE MOD(a.x * b.x, 7) = 3");
+        streamWhileLoad("H2", c1, c2);
+    }
+
+    static String version(String url) throws SQLException {
+        try (Connection c = DriverManager.getConnection(url)) {
+            return c.getMetaData().getDatabaseProductVersion() + " / driver " + c.getMetaData().getDriverVersion();
+        }
+    }
+
+    /** Q3: two runs register rows in the catalog, each in its own transaction rolled back at its end. */
+    static void registration(String db, Connection c1, Connection c2) throws Exception {
+        // (a) the same model on both: the same primary keys
+        c1.setAutoCommit(false);
+        c2.setAutoCommit(false);
+        exec(c1, "INSERT INTO metamodel.classes VALUES ('my::Person','Person')");
+        p(db + " registration, same key: run 1 inserted (uncommitted)");
+        ExecutorService ex = Executors.newSingleThreadExecutor();
+        long t0 = System.nanoTime();
+        Future<String> second = ex.submit(() -> {
+            try {
+                exec(c2, "INSERT INTO metamodel.classes VALUES ('my::Person','Person')");
+                return "inserted";
+            } catch (SQLException e) {
+                return "FAILED: " + e.getMessage().lines().findFirst().orElse("");
+            }
+        });
+        String r;
+        try {
+            r = second.get(800, TimeUnit.MILLISECONDS);
+        } catch (TimeoutException te) {
+            r = "BLOCKED (>800 ms); run 1 rolls back now";
+            c1.rollback();
+            r += " -> then " + second.get(10, TimeUnit.SECONDS);
+        }
+        p(db + " registration, same key: run 2 " + r + " after " + (System.nanoTime() - t0) / 1_000_000 + " ms");
+        safeRollback(c1);
+        safeRollback(c2);
+        // does run 1 see run 2's uncommitted row?  (b) different keys
+        exec(c1, "INSERT INTO metamodel.classes VALUES ('a::A','A')");
+        exec(c2, "INSERT INTO metamodel.classes VALUES ('b::B','B')");
+        p(db + " registration, different keys: both inserted; run 1 sees " + count(c1, "SELECT count(*) FROM metamodel.classes")
+                + " rows, run 2 sees " + count(c2, "SELECT count(*) FROM metamodel.classes") + " (1 committed + own)");
+        c1.rollback();
+        c2.rollback();
+        p(db + " after both roll back: " + count(c1, "SELECT count(*) FROM metamodel.classes") + " row(s)");
+        c1.setAutoCommit(true);
+        c2.setAutoCommit(true);
+        ex.shutdown();
+    }
+
+    /** Two slow reads on two connections: do they overlap? */
+    static void parallelReads(String db, Connection c1, Connection c2, String sql) throws Exception {
+        long alone = timed(() -> count(c1, sql));
+        ExecutorService ex = Executors.newFixedThreadPool(2);
+        long[] start = new long[2], end = new long[2];
+        long t0 = System.nanoTime();
+        Future<?> f1 = ex.submit(() -> { start[0] = System.nanoTime(); count(c1, sql); end[0] = System.nanoTime(); return null; });
+        Future<?> f2 = ex.submit(() -> { start[1] = System.nanoTime(); count(c2, sql); end[1] = System.nanoTime(); return null; });
+        f1.get();
+        f2.get();
+        long both = (System.nanoTime() - t0) / 1_000_000;
+        long overlap = (Math.min(end[0], end[1]) - Math.max(start[0], start[1])) / 1_000_000;
+        p(db + " parallel reads: one alone " + alone + " ms, two at once " + both + " ms wall, overlapping " + overlap + " ms");
+        ex.shutdown();
+    }
+
+    /** A reader streams rows while another connection loads (makes and fills a new table, and inserts into the one
+     *  read): does the reader stay whole and does the load go through? */
+    static void streamWhileLoad(String db, Connection reader, Connection loader) throws Exception {
+        exec(loader, "CREATE TABLE t(x INT)");
+        exec(loader, "INSERT INTO t SELECT * FROM big WHERE x < 1000");
+        reader.setAutoCommit(true);
+        int seen = 0;
+        try (Statement s = reader.createStatement()) {
+            s.setFetchSize(10);
+            try (ResultSet rs = s.executeQuery("SELECT x FROM t ORDER BY x")) {
+                for (int i = 0; i < 5 && rs.next(); i++) seen++;
+                long t0 = System.nanoTime();
+                String load;
+                try {
+                    exec(loader, "CREATE TABLE other(x INT)");
+                    exec(loader, "INSERT INTO t VALUES (-1)");
+                    load = "load went through in " + (System.nanoTime() - t0) / 1_000_000 + " ms";
+                } catch (SQLException e) {
+                    load = "load FAILED: " + e.getMessage().lines().findFirst().orElse("");
+                }
+                while (rs.next()) seen++;
+                p(db + " stream while load: " + load + "; reader read " + seen + " rows (999 before the load)");
+            }
+        }
+    }
+
+    static void closeKeeperWhileOpen(String db, Connection keeper, Connection dup) throws Exception {
+        keeper.close();
+        try {
+            p(db + " keeper closed, a duplicate still reads: " + count(dup, "SELECT count(*) FROM t") + " rows");
+        } catch (SQLException e) {
+            p(db + " keeper closed, a duplicate FAILS: " + e.getMessage());
+        }
+    }
+
+    interface Q { Object run() throws Exception; }
+
+    static long timed(Q q) throws Exception {
+        long t0 = System.nanoTime();
+        q.run();
+        return (System.nanoTime() - t0) / 1_000_000;
+    }
+
+    static void exec(Connection c, String sql) throws SQLException {
+        try (Statement s = c.createStatement()) {
+            s.execute(sql);
+        }
+    }
+
+    static long count(Connection c, String sql) throws SQLException {
+        try (Statement s = c.createStatement(); ResultSet rs = s.executeQuery(sql)) {
+            rs.next();
+            return rs.getLong(1);
+        }
+    }
+
+    static void safeRollback(Connection c) {
+        try { c.rollback(); } catch (SQLException e) { /* ignore */ }
+    }
+}

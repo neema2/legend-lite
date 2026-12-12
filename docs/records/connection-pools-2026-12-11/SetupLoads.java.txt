@@ -1,0 +1,37 @@
+import com.legend.Compiler;
+import com.legend.executionplan.ExecutionPlan;
+
+public class SetupLoads {
+    static String model(String conn) {
+        return """
+                ###Pure
+                Class x::P { id: Integer[1]; }
+                ###Relational
+                Database x::DB ( Table T (ID INTEGER PRIMARY KEY) )
+                ###Connection
+                RelationalDatabaseConnection x::C { store: x::DB; """ + conn + """
+                 }
+                ###Runtime
+                Runtime x::RT { mappings: []; connections: [ x::DB: [ c: x::C ] ]; }
+                """;
+    }
+    public static void main(String[] a) throws Exception {
+        String[][] cases = {
+            {"Postgres Static", "type: Postgres; specification: Static { name: 'db'; host: 'localhost'; port: 5432; }; auth: DefaultH2;"},
+            {"H2 server (Static)", "type: H2; specification: Static { name: 'db'; host: 'localhost'; port: 9092; }; auth: DefaultH2;"},
+            {"H2 LocalH2 with setup", "type: H2; specification: LocalH2 { testDataSetupSqls: ['CREATE LOCAL TEMPORARY TABLE TMP(ID INT)']; }; auth: DefaultH2;"},
+            {"Postgres LocalH2 with setup", "type: Postgres; specification: LocalH2 { testDataSetupSqls: ['CREATE TEMPORARY TABLE TMP(ID INT)']; }; auth: DefaultH2;"},
+        };
+        for (String[] c : cases) {
+            try {
+                ExecutionPlan plan = Compiler.query(Compiler.compileModel(model(c[1])), "#>{x::DB.T}#->select(~ID)").executionPlan("x::RT");
+                String json = com.legend.executionplan.PlanJson.write(plan);
+                int i = json.indexOf("\"target\"");
+                int j = json.indexOf("\"loads\"", i);
+                System.out.println(c[0] + ": " + (j < 0 ? "no loads key" : json.substring(j, Math.min(json.length(), j + 160))));
+            } catch (Exception e) {
+                System.out.println(c[0] + ": REFUSED " + e.getMessage());
+            }
+        }
+    }
+}

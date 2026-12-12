@@ -1,0 +1,58 @@
+import java.sql.*;
+import java.util.*;
+
+public class CloseCycle {
+    static long pid = ProcessHandle.current().pid();
+    static String sh(String... cmd) throws Exception {
+        Process p = new ProcessBuilder(cmd).redirectErrorStream(true).start();
+        String out = new String(p.getInputStream().readAllBytes()).trim();
+        p.waitFor();
+        return out;
+    }
+    static int threads() throws Exception { return (int) sh("ps", "-M", "-p", Long.toString(pid)).lines().count() - 1; }
+    static long rssMb() throws Exception { return Long.parseLong(sh("ps", "-o", "rss=", "-p", Long.toString(pid)).trim()) / 1024; }
+    static long heapMb() { Runtime r = Runtime.getRuntime(); System.gc(); System.gc(); return (r.totalMemory() - r.freeMemory()) / (1024 * 1024); }
+    static void fill(Connection c, int rows, boolean h2) throws SQLException {
+        try (Statement s = c.createStatement()) {
+            s.execute("CREATE TABLE T (ID INTEGER, NAME VARCHAR(100), AMOUNT DOUBLE)");
+            s.execute(h2 ? "INSERT INTO T SELECT X, 'name ' || X, X * 1.5 FROM SYSTEM_RANGE(1, " + rows + ")"
+                         : "INSERT INTO T SELECT x, 'name ' || x, x * 1.5 FROM range(" + rows + ") r(x)");
+        }
+    }
+    static String tables(Connection c) throws SQLException {
+        try (Statement s = c.createStatement(); ResultSet r = s.executeQuery(
+                "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'T'")) { r.next(); return r.getString(1); }
+    }
+    public static void main(String[] a) throws Exception {
+        int n = 200, rows = 10000;
+        // DuckDB: make n, close all, three rounds: does memory come back for re-use, or grow?
+        for (int round = 1; round <= 3; round++) {
+            List<Connection> kept = new ArrayList<>();
+            for (int i = 0; i < n; i++) { Connection c = DriverManager.getConnection("jdbc:duckdb:"); fill(c, rows, false); kept.add(c); }
+            System.out.printf("duckdb round %d, %d open: threads %5d, RSS %5d MB%n", round, n, threads(), rssMb());
+            for (Connection c : kept) c.close();
+            System.out.printf("duckdb round %d, all closed: threads %5d, RSS %5d MB%n", round, threads(), rssMb());
+        }
+        // H2 named, DB_CLOSE_DELAY=-1 (lite's project databases): close alone, vs SHUTDOWN then close
+        Connection k = DriverManager.getConnection("jdbc:h2:mem:c_probe;DB_CLOSE_DELAY=-1"); fill(k, rows, true);
+        k.close();
+        Connection again = DriverManager.getConnection("jdbc:h2:mem:c_probe;DB_CLOSE_DELAY=-1");
+        System.out.println("h2 keeper closed, same name reopened: table T present " + tables(again));
+        try { fill(again, rows, true); System.out.println("h2 the make re-run on it: went through"); }
+        catch (SQLException e) { System.out.println("h2 the make re-run on it: " + e.getMessage().lines().findFirst().orElse("")); }
+        try (Statement s = again.createStatement()) { s.execute("SHUTDOWN"); }
+        again.close();
+        Connection fresh = DriverManager.getConnection("jdbc:h2:mem:c_probe;DB_CLOSE_DELAY=-1");
+        System.out.println("h2 after SHUTDOWN, same name reopened: table T present " + tables(fresh));
+        fill(fresh, rows, true);
+        System.out.println("h2 the make re-run on it: went through");
+        fresh.close();
+        // H2 heap: 200 databases closed alone, then each SHUTDOWN
+        System.out.printf("h2 start: heap %d MB%n", heapMb());
+        for (int i = 0; i < n; i++) { Connection c = DriverManager.getConnection("jdbc:h2:mem:h" + i + ";DB_CLOSE_DELAY=-1"); fill(c, rows, true); c.close(); }
+        System.out.printf("h2 %d made, each keeper closed: heap %d MB%n", n, heapMb());
+        for (int i = 0; i < n; i++) { Connection c = DriverManager.getConnection("jdbc:h2:mem:h" + i + ";DB_CLOSE_DELAY=-1");
+            try (Statement s = c.createStatement()) { s.execute("SHUTDOWN"); } c.close(); }
+        System.out.printf("h2 %d each SHUTDOWN: heap %d MB%n", n, heapMb());
+    }
+}

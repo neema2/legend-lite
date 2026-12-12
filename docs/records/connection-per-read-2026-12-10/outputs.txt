@@ -1,0 +1,58 @@
+# The note these probes served, docs/CONNECTION_PER_READ_DESIGN_2026_12_10.md (a connection per read), was replaced
+# on 2026-12-11 by docs/designs/2026-12-11-connection-pools.md; it is at 4d5b002b52 in PR #217's history.
+# ConnectionPerReadTest.java.txt is its witness test: it fails while an in-memory database lends one connection
+# (Sessions.locked).
+
+# Outputs, 2026-12-10, macOS arm64, JDK 27; DuckDB JDBC 1.5.6.0, H2 2.5.252.
+# Run: java -cp <duckdb_jdbc-1.5.6.0.jar>:<h2-2.5.252.jar> <Name>.java (each source renamed from .java.txt)
+
+## probe-out
+
+=== DuckDB v1.5.6 / driver 1.0
+DuckDB registration, same key: run 1 inserted (uncommitted)
+DuckDB registration, same key: run 2 inserted after 0 ms
+DuckDB registration, different keys: both inserted; run 1 sees 2 rows, run 2 sees 2 (1 committed + own)
+DuckDB after both roll back: 1 row(s)
+DuckDB parallel reads: one alone 43 ms, two at once 75 ms wall, overlapping 73 ms
+DuckDB stream while load: load went through in 0 ms; reader read 1000 rows (999 before the load)
+DuckDB keeper closed, a duplicate still reads: 1001 rows
+=== H2 2.5.252 (2026-09-23) / driver 2.5.252 (2026-09-23)
+H2 registration, same key: run 1 inserted (uncommitted)
+H2 registration, same key: run 2 BLOCKED (>800 ms); run 1 rolls back now -> then inserted after 801 ms
+H2 registration, different keys: both inserted; run 1 sees 2 rows, run 2 sees 2 (1 committed + own)
+H2 after both roll back: 1 row(s)
+H2 parallel reads: one alone 474 ms, two at once 463 ms wall, overlapping 0 ms
+H2 stream while load: load went through in 0 ms; reader read 999 rows (999 before the load)
+
+## h2par-out
+alone 724 ms
+two at once 945 ms wall; run A 943 ms, run B 944 ms, overlap 943 ms
+c2 queried while c1's result is open: 0 ms
+
+## ducknamed-out
+
+named :memory:name shares: 1
+d2 TimeZone after d1 SET: America/New_York
+d2 does not see d1's temp table: Invalid Input Error: Attempting to execute an unsuccessful or closed pending query result
+threads: 16
+
+## joinafter-out
+
+join after keeper closed: connected to a NEW EMPTY database (Invalid Input Error: Attempting to execute an unsuccessful or closed pending query result)
+same temp name on d2: made
+d2 reads its own p: 2
+the holder sees 0 temp table(s) named p
+1000 x (duplicate + SET + close): 53 ms
+a duplicate works after its holder closed
+
+## joincount-out
+
+joined while the keeper is open: 1 table(s)
+joined after the keeper closed: 0 table(s), no error on connect
+a missing table on 1.5.6's JDBC reads: Invalid Input Error: Attempting to execute an unsuccessful or closed pending query result
+
+## Reading notes
+- probe-out's first H2 parallel-read line (overlap 0 ms) is H2's result reuse answering the second query from the first: h2par-out turns it off (OPTIMIZE_REUSE_RESULTS=0) and is the reading cited.
+- probe-out's 'stream while load' labels say 999 rows before the load for DuckDB; DuckDB's range starts at 0, so its table had 1000 rows: the reader read all 1000 and was not broken. The probe shows the load was not blocked and the reader whole; it does not test visibility of the inserted row (sorted first, already read past).
+- 'Invalid Input Error: Attempting to execute an unsuccessful or closed pending query result' is how DuckDB JDBC 1.5.6.0 reports a query on a missing table (joincount-out's last line), so ducknamed-out's and joinafter-out's lines read 'no such table'; joincount-out counts the joined database's tables directly: 0.
+- The registration probe uses a one-row stand-in for the catalog's tables (a primary key on fqn), not the real registration of a model.

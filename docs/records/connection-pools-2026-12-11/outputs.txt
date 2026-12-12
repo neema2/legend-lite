@@ -1,0 +1,80 @@
+# Outputs, 2026-12-11, macOS arm64 (16 cores, 64 GB, a process limit of 16,384 threads), JDK 27;
+# lite's product drivers: DuckDB JDBC 1.5.6.0, H2 2.5.252.
+# Run: java -Xmx4g -cp <duckdb_jdbc-1.5.6.0.jar>:<h2-2.5.252.jar> <Name>.java <args> (each source renamed from
+# .java.txt). Threads are the process's native threads (ps -M), RSS its resident memory (ps -o rss), heap the JVM's
+# after a full collection. Evidence for docs/designs/2026-12-11-connection-pools.md.
+
+## Pile duckdb 10000 1,10,50,100,200  (in-memory databases kept open, each with a 10,000-row table)
+
+(This run's first two lines, "cores 16, max heap 4096 MB, 10000 rows a database" and the "0 dbs" line, were cut by
+`tail` when it ran and are not kept; the H2 run below prints both.)
+  one database's own settings: threads 16, memory_limit 51.1 GiB
+duckdb     1 dbs: native threads    48, RSS    142 MB, heap     5 MB
+duckdb    10 dbs: native threads   187, RSS    169 MB, heap     5 MB
+duckdb    50 dbs: native threads   787, RSS    291 MB, heap     5 MB
+duckdb   100 dbs: native threads  1537, RSS    444 MB, heap     5 MB
+duckdb   200 dbs: native threads  3037, RSS    750 MB, heap     5 MB
+duckdb all closed: native threads    37, RSS    703 MB, heap     5 MB
+
+Reading: each in-memory DuckDB database is an engine of its own, with a thread pool of `threads` (the number of
+cores) and a `memory_limit` of 80% of the machine's memory, neither shared with the others: 15 more threads a
+database, held while it is idle. Its data is native memory, outside the JVM's heap (-Xmx bounds none of it).
+
+## Pile h2 10000 1,10,50,100,200  (H2 named in-memory databases, DB_CLOSE_DELAY=-1, as lite's project databases)
+
+cores 16, max heap 4096 MB, 10000 rows a database
+h2     0 dbs: native threads    35, RSS    112 MB, heap     3 MB
+h2     1 dbs: native threads    44, RSS    135 MB, heap     7 MB
+h2    10 dbs: native threads    46, RSS    187 MB, heap    30 MB
+h2    50 dbs: native threads    46, RSS    528 MB, heap   133 MB
+h2   100 dbs: native threads    44, RSS    783 MB, heap   261 MB
+h2   200 dbs: native threads    41, RSS   1568 MB, heap   517 MB
+h2 all closed: native threads    41, RSS   1568 MB, heap   339 MB
+
+Reading: H2 adds no thread; its data is on the JVM's heap, about 2.6 MB a database here. Closing the connections
+freed little: DB_CLOSE_DELAY=-1 keeps each database after its last connection closes (CloseCycle).
+
+## CloseCycle  (200 DuckDB databases made and closed, three rounds; H2's close, with and without SHUTDOWN)
+
+duckdb round 1, 200 open: threads  3034, RSS   745 MB
+duckdb round 1, all closed: threads    35, RSS   700 MB
+duckdb round 2, 200 open: threads  3035, RSS   768 MB
+duckdb round 2, all closed: threads    35, RSS   721 MB
+duckdb round 3, 200 open: threads  3035, RSS   771 MB
+duckdb round 3, all closed: threads    33, RSS   724 MB
+h2 keeper closed, same name reopened: table T present 1
+h2 the make re-run on it: Table "T" already exists; SQL statement:
+h2 after SHUTDOWN, same name reopened: table T present 0
+h2 the make re-run on it: went through
+h2 start: heap 7 MB
+h2 200 made, each keeper closed: heap 341 MB
+h2 200 each SHUTDOWN: heap 7 MB
+
+Reading: closing a DuckDB database returns its threads at once; its memory is kept by the process and reused (the
+resident size levels off across rounds rather than growing), so a bound on open databases bounds memory at its high
+water mark. An H2 database opened with DB_CLOSE_DELAY=-1 (PROJECTS' and a user-named one, `openNamed`) outlives its
+connection's close and keeps its tables, so the probe's make (a plain CREATE TABLE) fails under the same name; lite's
+own make drops each table before it creates it (CsvSeed), so on lite it goes through and leaves the tables it does not
+make. SHUTDOWN before the close frees it whole. Without the close delay (`openKept`, NAMED's), the close alone frees it
+(KeptClose, below).
+
+## MakeTime  (open, CREATE, INSERT in batches of 1,000 rows as VALUES lists; median of 5 warm runs)
+
+duckdb    1,000 rows: make (open, CREATE, INSERT in batches of 1000) median    9 ms of 5 warm runs
+h2        1,000 rows: make (open, CREATE, INSERT in batches of 1000) median    3 ms of 5 warm runs
+duckdb   10,000 rows: make (open, CREATE, INSERT in batches of 1000) median   50 ms of 5 warm runs
+h2       10,000 rows: make (open, CREATE, INSERT in batches of 1000) median    8 ms of 5 warm runs
+duckdb  100,000 rows: make (open, CREATE, INSERT in batches of 1000) median  470 ms of 5 warm runs
+h2      100,000 rows: make (open, CREATE, INSERT in batches of 1000) median   53 ms of 5 warm runs
+
+Reading: what closing an idle database costs its next request, which makes it again.
+
+## KeptClose  (H2 as lite's openKept and joinKept open it: no DB_CLOSE_DELAY; joins with IFEXISTS=TRUE)
+
+two joins open at once, each sees T: 1 1
+join after keeper closed: refused: Database "mem:plan_probe" not found, and IFEXISTS=true, so we cant auto-create it [90146-252]
+made again under the same name, no SHUTDOWN: T present 0
+the make re-run on it: went through
+
+Reading: a keeper opened without DB_CLOSE_DELAY holds the database; closing it (its joins closed) frees the database
+with no statement, a join is then refused by name, and the same name is made again empty.

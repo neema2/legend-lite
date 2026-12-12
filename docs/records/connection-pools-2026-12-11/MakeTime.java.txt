@@ -1,0 +1,39 @@
+import java.sql.*;
+import java.util.*;
+
+public class MakeTime {
+    static long make(String url, boolean h2, int rows, boolean shutdown) throws SQLException {
+        long t0 = System.nanoTime();
+        Connection c = DriverManager.getConnection(url);
+        try (Statement s = c.createStatement()) {
+            s.execute("CREATE TABLE T (ID INTEGER, NAME VARCHAR(100), AMOUNT DOUBLE)");
+            // row-by-row inserts in batches of 1000, as a plan's fill sends them (VALUES lists), not a range() shortcut
+            StringBuilder sql = new StringBuilder();
+            for (int i = 0; i < rows; i++) {
+                if (i % 1000 == 0) { if (sql.length() > 0) s.execute(sql.toString()); sql.setLength(0); sql.append("INSERT INTO T VALUES "); }
+                else sql.append(", ");
+                sql.append('(').append(i).append(", 'name ").append(i).append("', ").append(i * 1.5).append(')');
+            }
+            s.execute(sql.toString());
+        }
+        long ms = (System.nanoTime() - t0) / 1_000_000;
+        if (shutdown) try (Statement s = c.createStatement()) { s.execute("SHUTDOWN"); }
+        c.close();
+        return ms;
+    }
+    public static void main(String[] a) throws Exception {
+        for (int rows : new int[] {1_000, 10_000, 100_000}) {
+            for (String db : new String[] {"duckdb", "h2"}) {
+                long[] t = new long[7];
+                for (int i = 0; i < t.length; i++) {
+                    t[i] = db.equals("duckdb") ? make("jdbc:duckdb:", false, rows, false)
+                            : make("jdbc:h2:mem:m" + i + ";DB_CLOSE_DELAY=-1", true, rows, true);
+                }
+                long[] warm = Arrays.copyOfRange(t, 2, t.length);
+                Arrays.sort(warm);
+                System.out.printf("%-6s %,8d rows: make (open, CREATE, INSERT in batches of 1000) median %4d ms of 5 warm runs%n",
+                        db, rows, warm[warm.length / 2]);
+            }
+        }
+    }
+}
