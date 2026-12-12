@@ -28,13 +28,13 @@
   },
   {
    "key": "shard-02",
-   "title": "shard-02: checks 96, datacube 77, ui 8, pct_duckdb 1",
+   "title": "shard-02: checks 98, datacube 77, ui 8, pct_duckdb 1",
    "stage": "early",
    "noc": false,
    "est_s": 657,
    "waits_for": [],
    "lanes": {
-    "checks": 96,
+    "checks": 98,
     "datacube": 77,
     "ui": 8,
     "pct_duckdb": 1
@@ -208,6 +208,7 @@
     "//tools/deps:engine_client_run_alone_test",
     "//tools/deps:pools_list_test",
     "//tools/deps:warehouse_closure_test",
+    "//tools/format:format_test_Python_with_ruff",
     "//tools/gs-quant-oracle:tools_build_test",
     "//tools/gs-quant-oracle:update_generated_1_test",
     "//tools/guards:ci_policy_test",
@@ -218,7 +219,8 @@
     "//tools/junit:pins_test",
     "//tools/junit:runner_test",
     "//tools/junit:tools_build_test",
-    "//tools/python:lock_matches_requirements",
+    "//tools/python:lock_matches_pyproject",
+    "//tools/python:uv_lock_check",
     "//warehouse:update_reachability_metadata_test"
    ]
   },
@@ -896,7 +898,7 @@
   },
   {
    "key": "shard-19",
-   "title": "shard-19: ui 8, datacube 5, checks 4",
+   "title": "shard-19: ui 8, checks 6, datacube 5",
    "stage": "late",
    "noc": false,
    "est_s": 407,
@@ -909,8 +911,8 @@
    ],
    "lanes": {
     "ui": 8,
-    "datacube": 5,
-    "checks": 4
+    "checks": 6,
+    "datacube": 5
    },
    "targets": [
     "//core:guardrails_edge",
@@ -924,6 +926,8 @@
     "//engine-client:model_data_test",
     "//engine-client:plan_runner_test",
     "//engine-client:snap_test",
+    "//python:ruff_test",
+    "//python:ty_test",
     "//studio:engine_test",
     "//studio:query_builder_test",
     "//studio:run_test",
@@ -1249,7 +1253,9 @@
    "//projects:valuation-core_test",
    "//python:host_sql_test",
    "//python:planned_guard_test",
+   "//python:ruff_test",
    "//python:run_closure_test",
+   "//python:ty_test",
    "//python:update_generated_0_test",
    "//python:update_generated_1_test",
    "//python:update_generated_2_test",
@@ -1297,6 +1303,7 @@
    "//tools/deps:warehouse_closure_test",
    "//tools/deps:wasm_planner_closure_test",
    "//tools/engine-runner:update_vocab_test",
+   "//tools/format:format_test_Python_with_ruff",
    "//tools/gs-quant-oracle:tools_build_test",
    "//tools/gs-quant-oracle:update_generated_0_test",
    "//tools/gs-quant-oracle:update_generated_1_test",
@@ -1320,7 +1327,8 @@
    "//tools/junit:runner_test",
    "//tools/junit:tools_build_test",
    "//tools/neo4j-oracle:tools_build_test",
-   "//tools/python:lock_matches_requirements",
+   "//tools/python:lock_matches_pyproject",
+   "//tools/python:uv_lock_check",
    "//tools/teavm:data_offsets_test",
    "//warehouse:update_reachability_metadata_test"
   ],
@@ -1837,9 +1845,13 @@
  "unmeasured": [
   "//core:arrow_scorecard_heap_test",
   "//core:arrow_scorecard_test",
+  "//python:ruff_test",
+  "//python:ty_test",
   "//tools/ci:audit_test",
   "//tools/compile-bench:tools_build_test",
+  "//tools/format:format_test_Python_with_ruff",
   "//tools/guards:classpath_test",
-  "//tools/guards:markdown_inputs_test"
+  "//tools/guards:markdown_inputs_test",
+  "//tools/python:uv_lock_check"
  ]
 }

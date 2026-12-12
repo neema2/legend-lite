@@ -18,9 +18,9 @@
 # release.MODULE.bazel's MongoDB exclusion). A test that cannot run on a platform says so itself
 # (target_compatible_with: a fact, never where CI chooses to run it), and Bazel skips it there, in a suite or named in a
 # shard, on a desk as in CI: the embedded MariaDB, MySQL, ClickHouse and MongoDB on Linux x86-64 alone (their builds),
-# Trino's PCT on Linux and macOS alone (LINUX_AND_MACOS, 2026-12-11: Trino starts on no other OS), the Python lock's
-# re-resolution on Linux alone (LINUX_ONLY, 2026-12-11: its check compares the lock's text, written on Linux), the
-# browser harnesses where the pinned Chromium is. A landing is AGENTS.md's "Landing a change" (the merge flow,
+# Trino's PCT on Linux and macOS alone (LINUX_AND_MACOS, 2026-12-11: Trino starts on no other OS), Python's linter, type
+# checker and formatter on Linux and macOS alone (LINUX_AND_MACOS, #133: rules_lint's actions are bash), the browser
+# harnesses where the pinned Chromium is. A landing is AGENTS.md's "Landing a change" (the merge flow,
 # docs/decisions/merge-flow-2026-12-10.md).
 load("//tools/guards:defs.bzl", "guards_package")
 
@@ -186,10 +186,14 @@ test_suite(
         "//projects:tests",
         "//python:host_sql_test",
         "//python:planned_guard_test",
+        # Python's linter and type checker over legend-lite's package (#133): Ruff's default rules and ty, each with
+        # nothing to say (Linux and macOS; tools/lint)
+        "//python:ruff_test",
         # Python's plan/exec split, a plain dependency rule (C5-P, 2026-11-15: it replaced the run wall's Python half,
         # //python:run_wall_test, in this suite since the final audit of 9af16fbe58's P1, 2026-11-14); TypeScript's, the
         # layers' rule (C5-T, 2026-11-15: //tools/deps:layers_alone and //tools/deps:ts_layering_test, in the checks above)
         "//python:run_closure_test",
+        "//python:ty_test",
         "//scripts/corpus:changed_test",
         "//scripts/corpus:density_gate",
         "//scripts/corpus:executed_gate",
@@ -245,6 +249,8 @@ test_suite(
         "//tools/deps:warehouse_closure_test",
         # the tab's planner module is a product root: its closure holds no edge (the user's K2 ruling, 2026-11-18)
         "//tools/deps:wasm_planner_closure_test",
+        # Python's formatter over legend-lite's package (#133): Ruff's format, with nothing to say (Linux and macOS)
+        "//tools/format:format_test",
         # the #TS{...}# island's gs-quant oracle (tools/gs-quant-oracle/README.md): built here, run by hand (snap.sh installs
         # the pin, tools/gs-quant-oracle/pins.env)
         "//tools/gs-quant-oracle:tools_build_test",
@@ -278,7 +284,11 @@ test_suite(
         "//tools/junit:tools_build_test",
         # the #Cypher{}# island's oracle (tools/neo4j-oracle/README.md): built here, run by hand where a Neo4j runs
         "//tools/neo4j-oracle:tools_build_test",
-        "//tools/python:lock_matches_requirements",
+        "//tools/python:lock_matches_pyproject",
+        # uv's own check of the Python lock, offline: the lock holds the resolution `uv lock` writes from pyproject.toml
+        # now (#133,
+        # in place of pip-compile's network re-resolution, //tools/python:requirements.test, in `corpora` until then)
+        "//tools/python:uv_lock_check",
         # the WebAssembly modules' data segment offsets re-encoded after TeaVM writes them (PARK-40, 2026-10-26)
         "//tools/teavm:data_offsets_test",
     ],
@@ -642,8 +652,7 @@ test_suite(
 )
 
 # the corpora and the oracles: the corpus's door parity, the reference lane, the manifest world's and the grammar's
-# census floors, the warehouse corpus's verdict (it builds the GraalVM server), legend-engine re-asked, the Python lock
-# re-resolved
+# census floors, the warehouse corpus's verdict (it builds the GraalVM server), legend-engine re-asked
 test_suite(
     name = "corpora",
     tags = ["manual"],
@@ -666,8 +675,8 @@ test_suite(
         # the pure/v1 golden requests planned and run by legend-engine 4.145.0, its answers and how each golden differs
         # from them pinned
         "//tools/engine-runner:pure_v1_oracle_test",
-        # the Python lock re-resolved against PyPI (rules_python's requirements-network test)
-        "//tools/python:requirements.test",
+        # //tools/python:requirements.test went with pip-compile's lock (#133: the Python lock is uv's, //:uv.lock; uv's
+        # own check of it, offline, is //tools/python:uv_lock_check, in `checks`)
     ],
 )
 
@@ -709,12 +718,12 @@ test_suite(
 # every platform. The user, of a first cut that put constraints on each test: "What is the right expert bazel way to do
 # this 'run everything on Linux x86, run subset on everything else'? That makes it simple and easy"; and of PR 3's
 # browser tests: "We shouldn't just group these tests as a grouping or something?". So the split is Bazel's usual one: a
-# test's target_compatible_with says where it CANNOT run (a fact: Trino off Windows, the Python lock's check on Linux
-# alone, the embedded servers' builds), and this suite says, lane by lane, what each platform's CI CHOOSES to run (a
-# policy); every test still runs on any desk it can run on. tools/ci/platform_suites.bzl maps each CI platform to its
-# suite; each platform's shard map is packed from its suite's lanes (tools/ci/repack.sh) and held to exactly its tests
-# (//tools/ci:shards_test), and gates-run.yml's lanes mode runs the lanes of the platform's map. Widening it is a line
-# here and a repack of the three maps.
+# test's target_compatible_with says where it CANNOT run (a fact: Trino and Python's lint off Windows, the embedded
+# servers' builds), and this suite says, lane by lane, what each platform's CI CHOOSES to run (a policy); every test
+# still runs on any desk it can run on. tools/ci/platform_suites.bzl maps each CI platform to its suite; each platform's
+# shard map is packed from its suite's lanes (tools/ci/repack.sh) and held to exactly its tests (//tools/ci:shards_test),
+# and gates-run.yml's lanes mode runs the lanes of the platform's map. Widening it is a line here and a repack of the
+# three maps.
 test_suite(
     name = "lanes_every_platform",
     tags = ["manual"],
