@@ -46,14 +46,12 @@ final class SideParityCorpus {
         return out;
     }
 
-    /** The two plans of every corpus body whose name holds {@code part}, in full. */
-    static String explain(String part) throws IOException {
-        StringBuilder out = new StringBuilder();
+    /** Prints the two plans of every corpus body whose name holds {@code part}, in full, a body at a time. */
+    static void explain(String part) throws IOException {
         ExecuteOptions door = door();
-        visit(part, (test, admitted, refusal) -> out.append(refusal != null
+        visit(part, (test, admitted, refusal) -> System.out.print(refusal != null
                 ? "== " + test + "\nthe corpus's door refuses it: " + refusal + "\n"
                 : SideParity.explain(test, admitted, MinimalCorpus.RUNTIME, door)));
-        return out.toString();
     }
 
     private interface Visitor {
@@ -87,7 +85,7 @@ final class SideParityCorpus {
 
     public static void main(String[] args) throws IOException {
         if (args.length == 2 && args[0].equals("explain")) {
-            System.out.print(explain(args[1]));
+            explain(args[1]);
             return;
         }
         if (args.length != 1 || !Files.isDirectory(Path.of(args[0]))) {

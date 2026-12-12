@@ -31,6 +31,7 @@ import com.legend.testexecutionplan.TestPlan;
 import com.legend.testexecutionplan.TestPlanJson;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -47,10 +48,12 @@ import java.util.regex.Pattern;
  * Measures whether a test sends the product's own statement for each side of its asserts.
  *
  * <p>A side is an argument of an assert that stands at a statement's root of a test body, its failure message left
- * out. Each side is planned twice. Once inside the body, as the test door plans it
- * ({@link TestExecution#planBody}). Once alone, as a product query: the lets the side reads, then the side as the
- * query's answer ({@link TypedQuery#executionPlan}). The product's answering statement is then looked for among the
- * statements the test plan holds.
+ * out; for an assert a compatibility door hands to its edge, what the assert compares and then what the edge reads at
+ * the verdict ({@link TypedJudgedAtEdge#carried}, marked {@link #CARRIED}). Each side is planned twice. Once inside
+ * the body, as the test door plans it ({@link TestExecution#planBody}). Once alone, as a product query: the lets the
+ * side reads, then the side as the query's answer ({@link TypedQuery#executionPlan}). The product's answering
+ * statement is then looked for among the statements the test plan holds. Each row also says whether its body's whole
+ * test plan holds nothing to send ({@link Side#nothingToSend}).
  *
  * <p>A body may run an {@code execute(...)} at a let and assert on what it answered. The product's query door plans
  * no such program: a query reads an {@code execute(...)} inline ({@link QueryDoor.TestOnly#LET_EXECUTE}). So the
@@ -64,9 +67,10 @@ import java.util.regex.Pattern;
  * <p>Its limits. An assert inside a branch or a function is not read, nor is one that is neither judged at the edge
  * nor of a {@link NativeFn.Verdict} family (an {@code assertError}). A side the host judge splits further before it
  * reads it (the two operands of a condition's {@code ==}) is measured whole. A statement is matched by its text
- * alone, so two plans that send the same text to different targets count as the same statement. A side the product
- * answers with a value its plan wrote is compared with the values the test plan wrote, by type and cells, and never
- * with a statement the test plan may send for it.
+ * alone and looked for anywhere in the test plan, so two plans that send the same text to different targets, or at
+ * different sides, count as the same statement. A side the product answers with a value its plan wrote is compared
+ * with the values the assert's own verdict wrote, by type and cells; the verdict is found by its place among the
+ * plan's verdicts and its arm's name, and one judge's plan alone is read.
  */
 public final class SideParity {
 
@@ -117,24 +121,30 @@ public final class SideParity {
      * @param readsARun whether the side reads a run at a let, so the product was asked it with the run inline
      * @param note      a refusal's first line, where the nearest statement of the test plan parts from the product's,
      *                  or the root statements of a body with no side
+     * @param nothingToSend whether the body's whole test plan holds no statement and no load, the same on every row
+     *                  of a body
      */
     public record Side(String test, int statement, String family, int side, String type, String shape,
-            boolean readsARun, Verdict verdict, String note) {
+            boolean readsARun, Verdict verdict, String note, boolean nothingToSend) {
 
         /** This side as one tab-separated line. */
         public String line() {
             String n = note.replace('\n', ' ').replace('\t', ' ');
             return String.join("\t", test, Integer.toString(statement), family, Integer.toString(side), type, shape,
                     readsARun ? "reads a run" : "-", verdict.name(),
-                    n.length() > 300 ? n.substring(0, 300) + "..." : n);
+                    n.length() > 300 ? n.substring(0, 300) + "..." : n, nothingToSend ? "nothing to send" : "-");
         }
     }
 
     /** What follows the name of an assert that a compatibility door judges at the edge, in {@link Side#family}. */
     public static final String AT_THE_EDGE = " at the edge";
 
+    /** What follows {@link #AT_THE_EDGE} in the family of a side the edge reads at the verdict and the assert does not
+     *  compare ({@link TypedJudgedAtEdge#carried}). */
+    public static final String CARRIED = ", carried";
+
     /** The note of a constant side that the program wrote as a literal. */
-    public static final String WRITTEN = "a literal the program wrote";
+    public static final String WRITTEN = "a literal the program or its door wrote";
 
     /** What starts the note of a constant side the compiler folded an expression to; the expression's root follows. */
     public static final String FOLDED = "the compiler folded ";
@@ -156,14 +166,45 @@ public final class SideParity {
         }
         Json.Node written = Json.parse(TestPlanJson.write(plan), DEEP);
         Set<String> sent = new LinkedHashSet<>();
-        Set<Constant> constants = new HashSet<>();
-        held(written, sent, constants);
+        held(written, sent, new HashSet<>());
+        boolean nothingToSend = holdsNothingToSend(written);
+        List<Json.Obj> verdicts = new ArrayList<>();
+        verdicts(written, verdicts);
+        int next = 0;
         List<Side> out = new ArrayList<>();
-        for (Asked asked : asked(body, runtime)) {
-            out.add(measured(test, asked, body, runtime, options, sent, constants));
+        List<Asked> all = asked(body, runtime);
+        for (int from = 0; from < all.size(); ) {
+            int to = from;
+            while (to < all.size() && all.get(to).at() == all.get(from).at()) {
+                to++;
+            }
+            List<Asked> sides = all.subList(from, to);
+            String arm = sides.get(0).arm();
+            int found = next;
+            while (found < verdicts.size() && !(verdicts.get(found).fields().get("arm") instanceof Json.Str s
+                    && s.value().equals(arm))) {
+                found++;
+            }
+            List<Json.Node> own = null;
+            if (found < verdicts.size()) {
+                own = new ArrayList<>(((Json.Arr) verdicts.get(found).fields().get("base")).items());
+                next = found + 1;
+            }
+            // the sides the program wrote as a literal first: where two sides write one value and the verdict holds it
+            // once, the literal is the one the verdict holds
+            List<Asked> ordered = new ArrayList<>(sides);
+            ordered.sort(Comparator.comparing(a -> !literal(a.spec())));
+            Map<Asked, Side> measured = new HashMap<>();
+            for (Asked asked : ordered) {
+                measured.put(asked, measured(test, asked, body, runtime, options, sent, own, nothingToSend));
+            }
+            for (Asked asked : sides) {
+                out.add(measured.get(asked));
+            }
+            from = to;
         }
-        return out.isEmpty() ? List.of(new Side(test, -1, "", -1, "", "", false, Verdict.NO_SIDE, rootsOf(body)))
-                : out;
+        return out.isEmpty() ? List.of(new Side(test, -1, "", -1, "", "", false, Verdict.NO_SIDE, rootsOf(body),
+                nothingToSend)) : out;
     }
 
     /** What stands at each root statement of {@code body}: a call's function by its bare name, or the node's kind. */
@@ -186,8 +227,9 @@ public final class SideParity {
     }
 
     /** One side the product is asked to plan alone, with the lets it reads; {@code runs} names those of the lets that
-     *  are runs. */
-    private record Asked(int at, String family, int side, TypedSpec spec, List<TypedLet> lets, Set<String> runs) {
+     *  are runs; {@code arm} is the assert as a test plan's verdict names its arm. */
+    private record Asked(int at, String family, String arm, int side, TypedSpec spec, List<TypedLet> lets,
+            Set<String> runs) {
 
         /** The product's query: the lets that are no run, then the spec, each run written where its let is read. */
         List<TypedSpec> program() {
@@ -219,16 +261,27 @@ public final class SideParity {
                 continue;
             }
             TypedSpec root = Lets.bare(statements.get(at));
+            String family = familyOf(root);
+            String arm = root instanceof TypedJudgedAtEdge judged ? judged.name() : family;
             List<TypedSpec> sides = sidesOf(root, body);
             for (int s = 0; s < sides.size(); s++) {
-                out.add(asked(at, familyOf(root), s, sides.get(s) instanceof TypedPrinted p ? p.operand()
+                out.add(asked(at, family, arm, s, sides.get(s) instanceof TypedPrinted p ? p.operand()
                         : sides.get(s), before, runs));
+            }
+            if (root instanceof TypedJudgedAtEdge judged) {
+                List<TypedSpec> withTheDoorsLets = new ArrayList<>(before);
+                withTheDoorsLets.addAll(judged.carriedLets());
+                for (int c = 0; c < judged.carried().size(); c++) {
+                    TypedSpec carried = judged.carried().get(c);
+                    out.add(asked(at, family + CARRIED, arm, sides.size() + c,
+                            carried instanceof TypedPrinted p ? p.operand() : carried, withTheDoorsLets, runs));
+                }
             }
         }
         return out;
     }
 
-    private static Asked asked(int at, String family, int side, TypedSpec spec, List<TypedSpec> before,
+    private static Asked asked(int at, String family, String arm, int side, TypedSpec spec, List<TypedSpec> before,
             Set<String> runs) {
         List<TypedLet> lets = letsReadBy(spec, before);
         Set<String> read = new HashSet<>();
@@ -237,7 +290,7 @@ public final class SideParity {
                 read.add(let.name());
             }
         }
-        return new Asked(at, family, side, spec, lets, read);
+        return new Asked(at, family, arm, side, spec, lets, read);
     }
 
     /**
@@ -273,11 +326,11 @@ public final class SideParity {
 
     /** The one row of a body that has no test plan: the test door, or a door before it, refused it with {@code e}. */
     public static Side refused(String test, RuntimeException e) {
-        return new Side(test, -1, "", -1, "", "", false, Verdict.TEST_REFUSES, firstLine(e));
+        return new Side(test, -1, "", -1, "", "", false, Verdict.TEST_REFUSES, firstLine(e), false);
     }
 
     private static Side measured(String test, Asked asked, TypedQuery body, @Nullable String runtime,
-            ExecuteOptions options, Set<String> sent, Set<Constant> constants) {
+            ExecuteOptions options, Set<String> sent, @Nullable List<Json.Node> own, boolean nothingToSend) {
         Verdict verdict;
         String note = "";
         try {
@@ -287,9 +340,15 @@ public final class SideParity {
             } else if (!product.sendsTheAnswer()) {
                 Set<Constant> wrote = new HashSet<>();
                 held(Json.parse(PlanJson.write(product), DEEP), new HashSet<>(), wrote);
-                verdict = constants.containsAll(wrote) ? Verdict.CONSTANT_IDENTICAL : Verdict.CONSTANT_DIFFERENT;
-                note = asked.spec() instanceof TypedCString || asked.spec() instanceof TypedCBoolean ? WRITTEN
-                        : FOLDED + named(asked.spec());
+                note = literal(asked.spec()) ? WRITTEN : FOLDED + named(asked.spec());
+                Json.Node holds = own == null ? null : holding(own, wrote);
+                if (holds != null) {
+                    own.remove(holds);
+                    verdict = Verdict.CONSTANT_IDENTICAL;
+                } else {
+                    verdict = Verdict.CONSTANT_DIFFERENT;
+                    note += own == null ? "; no verdict of the test plan is this assert's" : "; " + insteadOf(own);
+                }
             } else {
                 String statement = product.answerSql().statement();
                 verdict = found(statement, sent);
@@ -301,7 +360,7 @@ public final class SideParity {
         }
         return new Side(test, asked.at(), asked.family(), asked.side(),
                 asked.spec().info().type().getClass().getSimpleName(), asked.spec().getClass().getSimpleName(),
-                !asked.runs().isEmpty(), verdict, note);
+                !asked.runs().isEmpty(), verdict, note, nothingToSend);
     }
 
     /**
@@ -386,6 +445,62 @@ public final class SideParity {
 
     private static final Json.Config DEEP = new Json.Config(4096);
 
+    private static boolean literal(TypedSpec spec) {
+        return spec instanceof TypedCString || spec instanceof TypedCBoolean;
+    }
+
+    /** Every verdict of a test plan's written form, in the plan's order: each object with an arm and its sides. */
+    private static void verdicts(Json.Node node, List<Json.Obj> out) {
+        if (node instanceof Json.Obj object) {
+            if (object.fields().get("arm") instanceof Json.Str && object.fields().get("base") instanceof Json.Arr) {
+                out.add(object);
+            }
+            object.fields().values().forEach(value -> verdicts(value, out));
+        } else if (node instanceof Json.Arr array) {
+            array.items().forEach(each -> verdicts(each, out));
+        }
+    }
+
+    /** The side of {@code sides}, a verdict's own, that is every value of {@code wrote}, written; null where none. */
+    private static Json.@Nullable Node holding(List<Json.Node> sides, Set<Constant> wrote) {
+        for (Json.Node side : sides) {
+            Set<Constant> constants = new HashSet<>();
+            held(side, new HashSet<>(), constants);
+            if (!wrote.isEmpty() && constants.equals(wrote)) {
+                return side;
+            }
+        }
+        return null;
+    }
+
+    /** What a verdict's sides not yet matched are, for a value the verdict does not hold written. */
+    private static String insteadOf(List<Json.Node> sides) {
+        for (Json.Node side : sides) {
+            Set<String> statements = new LinkedHashSet<>();
+            held(side, statements, new HashSet<>());
+            if (!statements.isEmpty()) {
+                return "the test sends " + cut(statements.iterator().next(), 0);
+            }
+        }
+        return sides.isEmpty() ? "the verdict holds no side apart" : "the verdict's sides are read another way";
+    }
+
+    /** Whether a plan's written form holds no {@code statement} field and no load, wherever it could hold one. */
+    private static boolean holdsNothingToSend(Json.Node node) {
+        if (node instanceof Json.Obj object) {
+            for (Map.Entry<String, Json.Node> field : object.fields().entrySet()) {
+                boolean sends = field.getKey().equals("statement") && field.getValue() instanceof Json.Str
+                        || field.getKey().equals("loads") && field.getValue() instanceof Json.Arr loads
+                                && !loads.items().isEmpty();
+                if (sends || !holdsNothingToSend(field.getValue())) {
+                    return false;
+                }
+            }
+            return true;
+        }
+        return !(node instanceof Json.Arr array) || array.items().stream().allMatch(SideParity::holdsNothingToSend);
+    }
+
     /** Everything a plan's written form holds, wherever it holds it: each {@code statement} field into
      *  {@code statements}, and each constant node (its first column's type, its cells) into {@code constants}. */
     private static void held(Json.Node node, Set<String> statements, Set<Constant> constants) {
@@ -456,21 +571,26 @@ public final class SideParity {
         Set<String> differing = new HashSet<>();
         Map<String, Integer> folded = new TreeMap<>();
         Map<String, int[]> sent = new HashMap<>();
+        Set<String> silent = new HashSet<>();
         int refused = 0;
         int sideless = 0;
         int literals = 0;
         for (Side side : sides) {
             tests.add(side.test());
+            if (side.nothingToSend()) {
+                silent.add(side.test());
+            }
             refused += side.verdict() == Verdict.TEST_REFUSES ? 1 : 0;
             sideless += side.verdict() == Verdict.NO_SIDE ? 1 : 0;
             boolean constant = side.verdict() == Verdict.CONSTANT_IDENTICAL
                     || side.verdict() == Verdict.CONSTANT_DIFFERENT;
             if (side.statement() >= 0) {
                 int[] counts = sent.computeIfAbsent(side.test(), k -> new int[2]);
-                counts[constant ? 0 : 1]++;
+                counts[side.verdict() == Verdict.CONSTANT_IDENTICAL ? 0 : 1]++;
             }
             if (constant && side.note().startsWith(FOLDED)) {
-                folded.merge(side.note().substring(FOLDED.length()), 1, Integer::sum);
+                String root = side.note().substring(FOLDED.length());
+                folded.merge(root.contains(";") ? root.substring(0, root.indexOf(';')) : root, 1, Integer::sum);
             } else if (constant) {
                 literals++;
             }
@@ -488,15 +608,16 @@ public final class SideParity {
         out.append("bodies=").append(tests.size()).append(" refused whole=").append(refused)
                 .append(" with no side=").append(sideless).append(" sides=")
                 .append(sides.size() - refused - sideless).append(" bodies with a DIFFERENT side=")
-                .append(differing.size()).append('\n');
+                .append(differing.size()).append(" bodies whose test plan holds nothing to send=")
+                .append(silent.size()).append('\n');
         plain.forEach((k, n) -> out.append(k).append('\t').append(n).append('\n'));
         out.append("-- of the sides that read a run\n");
         readingARun.forEach((k, n) -> out.append(k).append('\t').append(n).append('\n'));
         out.append("-- by family\n");
         byFamily.forEach((k, n) -> out.append(k).append('\t').append(n).append('\n'));
-        out.append("-- constant sides: ").append(literals).append(" literals the program wrote, ")
+        out.append("-- constant sides: ").append(literals).append(" literals the program or its door wrote, ")
                 .append(folded.values().stream().mapToInt(Integer::intValue).sum())
-                .append(" the compiler folded; bodies whose every side is a constant=")
+                .append(" the compiler folded; bodies whose every side is a constant both plans wrote=")
                 .append(sent.values().stream().filter(c -> c[1] == 0).count())
                 .append("; folded, by the expression's root\n");
         folded.entrySet().stream().sorted((a, b) -> b.getValue() - a.getValue())

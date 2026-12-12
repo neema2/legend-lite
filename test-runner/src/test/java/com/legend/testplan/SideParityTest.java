@@ -92,6 +92,24 @@ class SideParityTest {
     }
 
     @Test
+    void aValueTheProductWritesAndTheTestSendsIsADifferentConstant() {
+        List<SideParity.Side> sides = SideParity.measure("written here", Compiler.query(Compiler.compileModel(
+                StorelessRuntime.with("function m::anything(s: String[1]): Any[1] { $s }", Databases.PLATFORM)),
+                "|meta::pure::functions::asserts::assertEq('echo', m::anything('echo'))"), StorelessRuntime.RUNTIME,
+                ExecuteOptions.NONE.withJudgeMode(PlanningOptions.JudgeMode.HOST));
+        assertEquals(List.of(Verdict.CONSTANT_IDENTICAL, Verdict.CONSTANT_DIFFERENT),
+                sides.stream().map(SideParity.Side::verdict).toList(), sides.toString());
+    }
+
+    @Test
+    void aBodyWhoseTestPlanHoldsNoStatementHasNothingToSend() {
+        assertEquals(List.of(true), measure("|meta::pure::functions::asserts::assert(3 < 4)").stream()
+                .map(SideParity.Side::nothingToSend).toList());
+        assertEquals(List.of(false, false), measure("|meta::pure::functions::asserts::assertEquals(3, 1 + 2)")
+                .stream().map(SideParity.Side::nothingToSend).toList());
+    }
+
+    @Test
     void aSideThatReadsALetIsPlannedWithIt() {
         for (SideParity.Side side : measure(
                 "{|let two = 1 + 1; meta::pure::functions::asserts::assertEquals(4, $two * 2);}")) {
