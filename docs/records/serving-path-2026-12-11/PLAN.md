@@ -6,9 +6,9 @@ and what it changed, each step's brief with its spikes, what the user must rule,
 found. The design is `docs/designs/2026-12-11-serving-path.md` (one page; read it second). The measurements and the
 programs that made them are `HOMEWORK.md` and `probes/` beside this file.
 
-**Status, 2026-12-12.** The design is **not yet signed off**: no step from 0 on starts until the user signs it (its
-"Signed off" line, in their words). Step A is PR #252; step B, this folder's own PR, is #255. Nothing else of this
-plan is built. This branch was cut from main at `9db5e751` (PR #165, the Arrow data path's P0, merged 2026-12-11 as
+**Status, 2026-12-12.** The design is **signed off** (the user, 2026-12-12: section 3's last entry). Step A, PR
+#252, is merged (`c4513ae8df`); step B, this folder's own PR, is #255; step 0 is next. Nothing else of this plan is
+built. Step B's branch was cut from main at `9db5e751` (PR #165, the Arrow data path's P0, merged 2026-12-11 as
 `93005e7c81`), and section 5's files and lines are that commit's; main has moved since (its rules of 2026-12-12 among
 it).
 Progress goes in section 11, one line a PR.
@@ -98,8 +98,24 @@ And with the fewest outside jars, each behind a wall that cannot leak into the p
   sheet look at the design and plan, tell me if it's the right plan and if you like it or what you would change";
   "Then come up with final design and plan we can look at together and execute on"; "Feel free to do spikes or write
   spikes into the plan as needed"; "Want the end product to be an expert system". (The decisions are section 9 now.)
+- **2026-12-12, questions on the second draft**, each answered from a run where one could be made (`HOMEWORK.md` 4,
+  11 and 12): "What are jetty 4 jars?  What does each do/have?"; "Do we want to repackage our own single slim jetty
+  with only what we need?  Or bad idea" (answered: a bad idea, and the design keeps the four jars as published); "Am
+  I reading correctly that we still need to roll our own slow client code?  What do expert systems do?  Http servers
+  don't have this built in?" (answered: Jetty cuts a reader that stops and limits the data routes by settings; the
+  run's deadline bounds a reader that is slow but never stops; the one piece of our own is step 3's watch of the
+  connection); "Does http2 help?  Does everything support that" (answered: with a client that leaves, yes, and not
+  every client speaks it; kept under "later").
+- **2026-12-12, the checkpoint: the sign-off.** Asked "What are the questions so we can implement", the user was put
+  eight, numbered, each with a recommendation: (1) merge PR #252; (2) "Sign off the design in PR #255?"; (3) allow a
+  third audit round on PR #255; (4) step 0 as its own PR (D2); (5) one row for this plan in
+  `docs/decisions/standing-documents.md` (D3); (6) the scorecard's concurrency row (D19); (7) this design in place of
+  a separate P0 design page (D22); (8) one thread pool with a limit on data routes, and "busy" at step 6 (D23). Their
+  answer, whole: "1 okay", "2 okay", "3 okay", "4 yes", "5 okay", "6 what is the concurrency row do", "7 okay",
+  "8 okay". So D19 is still open (it was explained to them, with the choice, the same day).
 
-None of these is a sign-off of the design. Never write a ruling or words the user did not give. The entries of
+The checkpoint's entry is the design's sign-off; none of the others is. Never write a ruling or words the user did not
+give. The entries of
 2026-12-11 and the first of 2026-12-12 were recorded by the session that wrote the first draft, from its own
 conversation; they are not on GitHub, and the session that wrote this draft could not check them (the owner's reason
 for the 30 s wait is on #165 in other words, comment `7631557549`).
@@ -109,13 +125,14 @@ for the 30 s wait is on #165 in other words, comment `7631557549`).
 - **PR #165** (contributor `rafaelbey`): merged 2026-12-11 as `93005e7c81` (head `35c4b83a8b`). The owner's side
   promised on it (the audit record, `7631557549`) a follow-up "straight after the merge" with two must-fixes: (1) the
   scorecard's speed row reported without a gate until the nightly has about two weeks of history; (2) a signed-off
-  design page and two corrected sentences in the records. Step A does (1); step B does (2), with one difference that
-  is the user's to accept (D22): the record named a page of P0's own, `docs/designs/2026-12-07-arrow-data-path-p0.md`
-  ("P0 as built, the rulings of 2026-12-09, and decision 9's wait dropped, with the owner's reason"), and step B
-  offers this design in its place (say so on #165 only on their word).
-- **Step A is PR #252** (branch `claude/serving-path-step-a-2f1ffk`): tested, CI green, both rounds of its audit
-  passed with no must-fix and their findings are fixed. The audit found that on GitHub's runner the row nearest its
-  limit is concurrency (50 to 56 against 57), which is put to the user (section 9, D19).
+  design page and two corrected sentences in the records. Step A does (1); step B does (2), with one difference the
+  user accepted (D22, 2026-12-12): the record named a page of P0's own,
+  `docs/designs/2026-12-07-arrow-data-path-p0.md` ("P0 as built, the rulings of 2026-12-09, and decision 9's wait
+  dropped, with the owner's reason"), and this design stands in its place (say so on #165 only on their word).
+- **Step A is PR #252** (branch `claude/serving-path-step-a-2f1ffk`), merged 2026-12-12 as `c4513ae8df` on the
+  user's word: tested, CI green, both rounds of its audit passed with no must-fix and their findings fixed. The audit
+  found that on GitHub's runner the row nearest its limit is concurrency (50 to 56 against 57), which is put to the
+  user (section 9, D19).
 - **Issue #171** (open): its order of work is replaced by this plan. **PR #217** (draft, docs only, head `fd91657a`,
   not reviewed by the owner's side): `docs/designs/2026-12-11-connection-pools.md` with probes in
   `docs/records/connection-pools-2026-12-11/`; it asks nine rulings (step 6).
@@ -326,7 +343,8 @@ step's code is written, its program and numbers added to `HOMEWORK.md`.
 
 - **Change:** `"arrow.speed_x100"` leaves `PINS` and `TOLERANCE_PERCENT` with a dated note; the row stays in `TIMED`
   and prints as "reported". The records say so (the old plan's scorecard table, a gates log entry).
-- **State:** tested here (the card prints the unpinned row and gates nothing), CI green, the audit passed.
+- **State:** merged 2026-12-12 as `c4513ae8df`, on the user's word (tested here: the card prints the unpinned row
+  and gates nothing; CI green; the audit passed).
 - **Then:** after about two weeks of nightly history, a later change pins speed from it. Not this plan's.
 
 ### Step B. The design and this plan land (the user's word)
@@ -336,15 +354,15 @@ step's code is written, its program and numbers added to `HOMEWORK.md`.
   `7631557549`, replacing "as the contributor reports, not yet in the pull request's thread"; "#171's connection per
   read" replaced by "not planned for now: the owner, 2026-12-11"), the same two sentences wherever that file says them
   (section 4's item 2 and its SHOULD-FIX 5 bullet, section 5's opening and row 9; row 2 marked replaced) and in
-  `docs/gates/log/2026-12-07-the-arrow-data-path-s-p0-the-scorecard-on-every-ci-run.md`. Ask the user whether
-  `docs/decisions/standing-documents.md` gets a row for this plan (a rules file, D3), and whether this design may
-  stand for the P0 page #165's record named (D22).
-- **With PR #252:** both PRs edit the old plan's section 5, rows 9 and 10, on adjacent lines, so the second to land
-  needs a merge that resolves a conflict, which no audit carries across. Land #252 first (the user's word), merge
-  `main` into this branch keeping both rows' new text, and let the last audit read that merge.
-- **Sign-off:** the user's own words in the design's line, `**Signed off:** the user, <date>: "<their words>"`, before
-  the last audit. Comments on #165, #171 and #217 pointing here: only on the user's word, with the footer the
-  environment requires.
+  `docs/gates/log/2026-12-07-the-arrow-data-path-s-p0-the-scorecard-on-every-ci-run.md`. On the user's word of
+  2026-12-12, `docs/decisions/standing-documents.md` has a row for this plan (an "Amended" section, D3) and this
+  design stands for the P0 page #165's record named (D22).
+- **With PR #252:** both PRs edited the old plan's section 5, rows 9 and 10, on adjacent lines. #252 landed first;
+  `main` was then merged into this branch, row 9 kept from this branch and row 10 from #252, and the last audit reads
+  that merge.
+- **Sign-off:** in, 2026-12-12, in the user's own words (the design's `**Signed off:**` line; section 3's last
+  entry), before the last audit. Comments on #165, #171 and #217 pointing here: only on the user's word, with the
+  footer the environment requires.
 
 ### Step 0. The server's routes on a contract of core's own (no jar, no behaviour change)
 
@@ -636,9 +654,9 @@ without TLS and Python's `requests` among them); Arrow Flight SQL as a door.
 
 | | When | The question | Recommendation |
 |---|---|---|---|
-| D1 | now | Sign off the design | Yes: nothing from step 0 on starts without it |
-| D2 | now | Step 0 as its own PR before steps 1 and 2 (the user said steps 1 and 2 are one PR; step 0 is new) | Yes: no jar and no behaviour change, so it is reviewable and green alone; steps 1 and 2 stay one PR |
-| D3 | now | `docs/decisions/standing-documents.md`: a row for this plan | Yes, one row (a rules file, so their word) |
+| D1 | now | Sign off the design | Yes: nothing from step 0 on starts without it. **Signed off 2026-12-12:** "2 okay" |
+| D2 | now | Step 0 as its own PR before steps 1 and 2 (the user said steps 1 and 2 are one PR; step 0 is new) | Yes: no jar and no behaviour change, so it is reviewable and green alone; steps 1 and 2 stay one PR. **Ruled 2026-12-12:** "4 yes" |
+| D3 | now | `docs/decisions/standing-documents.md`: a row for this plan | Yes, one row (a rules file, so their word). **Ruled 2026-12-12:** "5 okay"; the row is that file's "Amended 2026-12-12" section |
 | D4 | step 2 | The limits' numbers (section 8's table), the 64 MiB body limit and its 413 among them | P0's numbers where P0 had one, with Jetty's own threads added to the pool; 64 MiB; no minimum data rate (its spike was not clean: `HOMEWORK.md` 11), the run's deadline bounding a slow reader from step 3 |
 | D5 | step 2 | Jetty's logging, and a line a request. A provider of our own (zero jars) is found one of two ways, and either way code that is not ours loads our class by its name: a `META-INF/services` file (the JDK's `ServiceLoader`; one new row of `ServiceLoaderSitesTest.PROVIDERS`), or the system property `slf4j.provider` (slf4j's own `loadClass`; no row, set first thing in `main`) | The provider, by the service file: the declared route, on their word for the row; the request line on |
 | D6 | step 3 | The run's deadline | A flag, `--run-deadline`, default 10 minutes, refused at 0 |
@@ -654,11 +672,11 @@ without TLS and Python's `requests` among them); Arrow Flight SQL as a door.
 | D16 | step 8 | Go or no-go on DuckDB through its C library, on 8a's findings | To be recommended from the findings |
 | D17 | step 8 | Where the C binding lives under `REFLECTION_BANNED`, and its one class that finds its own methods by name (`AuthenticatedUser`, the warehouse's callbacks): is that reflection in their sense | Outside the judged jars, with its own narrow rule (downcalls alone, no Java member looked up by name); that class stays in the warehouse |
 | D18 | step 8 | Shipping DuckDB's native library with the server | Beside the jar by default, a flag to override |
-| D19 | now, from step A's audit | The scorecard's concurrency row reads 50 to 56 against its limit of 57 on GitHub's runner | Report it without a gate, as speed, until the nightly's history can pin it; or leave it and accept a flaky nightly. Their word either way (a pin moves up or out only on it) |
+| D19 | now, from step A's audit | The scorecard's concurrency row (`arrow.concurrent_x100`: four requests at once, their time over the same four one after another, times 100; 100 is a server that answers one at a time) reads 50 to 56 on GitHub's runner against its limit of 57 (pinned at 50, with 15% of room) | **Asked 2026-12-12; the user: "6 what is the concurrency row do"; explained to them that day, still open.** Three ways: (a) keep it gated, pinned at the plan's own target, 60, and held to it as the rows pinned at a target are (its limit 69): it still catches a server gone back to one at a time, the one thing it is for, while the transport is replaced; (b) report it without a gate, as speed, until the nightly's history can pin it; (c) leave it, and accept a nightly that can go red on noise. Recommended: (a). Their word whichever (a pin moves up or out only on it) |
 | D20 | step 8 | A timestamp column when DuckDB's buffers are framed as they are: a `TIMESTAMP` column gives microseconds and a `TIMESTAMP_NS` column nanoseconds, and the answer today is `timestamp[ns, UTC]` for both (the old plan's decision 5, never ruled; register S125 pending); and the old plan's reading that any such conversion, a widening included, is against tenet 2 of the six and `WriterCarriageGuardTest` | Step 8 moves no answer: the writer converts in bulk what it converts a cell at a time today, with today's refusal outside the nanosecond range; the unit itself stays its own question, ruled with S125, with 8a's cost of the conversion beside it |
 | D21 | step 3 | The cancel is called from a second thread: against Q4 ("no queue, no second thread", ratified 2026-10-18) and outside the run wall's rule 3 (a thread's scope) | Yes, named in both: the second thread carries no row, sends no statement and only signals the driver; the run's thread still does every read and write |
-| D22 | now | This design stands as the signed-off page #165's record asked for, in place of a page of P0's own (`docs/designs/2026-12-07-arrow-data-path-p0.md`) | Yes: P0 as built stays recorded in the old plan's sections 3 to 5, and this page carries the reason for decision 9's drop and what replaces P1 to P6. If they want the P0 page too, it is a small follow-up |
-| D23 | now, with the sign-off | Against the words of 2026-12-09 ("A bounded queue that answers 'busy, retry later', per-database limits and a separate pool for control routes are wanted, together"): control routes are kept answering by a limit on data routes in one pool, not a second pool (step 2); "busy" comes at step 6, not together with it; the per-database limit is one request at a time for a kept in-memory database, and none of its own for a file or server database until its connections are kept | Yes: one pool with a limit reaches the same end by a setting, with no second pool to size; "busy" waits for the keeper that makes it true |
+| D22 | now | This design stands as the signed-off page #165's record asked for, in place of a page of P0's own (`docs/designs/2026-12-07-arrow-data-path-p0.md`) | Yes: P0 as built stays recorded in the old plan's sections 3 to 5, and this page carries the reason for decision 9's drop and what replaces P1 to P6. If they want the P0 page too, it is a small follow-up. **Ruled 2026-12-12:** "7 okay" |
+| D23 | now, with the sign-off | Against the words of 2026-12-09 ("A bounded queue that answers 'busy, retry later', per-database limits and a separate pool for control routes are wanted, together"): control routes are kept answering by a limit on data routes in one pool, not a second pool (step 2); "busy" comes at step 6, not together with it; the per-database limit is one request at a time for a kept in-memory database, and none of its own for a file or server database until its connections are kept | Yes: one pool with a limit reaches the same end by a setting, with no second pool to size; "busy" waits for the keeper that makes it true. **Ruled 2026-12-12:** "8 okay" |
 
 Ask once, at the step's natural checkpoint, every open decision of that step together, each with its reason
 (`AGENTS.md`, "Asking the user"). Escalate unmerged: any test whose answer moves, any new difference from upstream, a
@@ -694,9 +712,9 @@ pin of `OneEqualityLedgerTest` or `OneSeamLedgerTest` rising, a known red.
 | Step | PR | State | Date |
 |---|---|---|---|
 | Design and plan, first draft | (branch `claude/sweet-mendel-0cnjcc`) | superseded by the second draft | 2026-12-12 |
-| A. The speed row reported, not gated | #252 | ready: CI green, the audit passed (two rounds, no must-fix); waits on the user's word to merge | 2026-12-12 |
-| B. Design and plan, second draft | #255 | draft, **not yet signed off**; the audit's first round failed on the text (two must-fix, fixed), its second passed (four should-fix, fixed); the sign-off line and the merge after #252 are read by a third, which is the user's to allow | 2026-12-12 |
-| 0. The routes on core's contract | | waits on the sign-off | |
+| A. The speed row reported, not gated | #252 | **merged** as `c4513ae8df`, on the user's word (CI green; the audit passed, two rounds, no must-fix) | 2026-12-12 |
+| B. Design and plan, second draft | #255 | **signed off** by the user (2026-12-12); `main` merged in after #252; the audit's first round failed on the text (two must-fix, fixed), its second passed (four should-fix, fixed), and the third, which the user allowed, reads what came after | 2026-12-12 |
+| 0. The routes on core's contract | | next: its own PR (D2), once #255 has landed | |
 | 1 and 2. The wall, and Jetty | | waits on step 0 | |
 | 3. A deadline and a cancel | | | |
 | 4. Cursors | | | |

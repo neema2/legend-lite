@@ -2,9 +2,9 @@
 
 > **Of record: P0 as built, alone (section 4, "P0 as built"; section 3, the scorecard as built). P1 to P6 and decision
 > 2 are replaced by the serving path** (2026-12-12: the design `docs/designs/2026-12-11-serving-path.md`, which the user
-> signs off, and its plan of work `docs/records/serving-path-2026-12-11/PLAN.md`; they also replace the order of work
-> of issue #171, "Serving answers after #165: stream every format, free the database before the client reads, admission
-> control"). What follows of P1 to P6 is history, not instructions. The owner's review of P0's pull request,
+> signed off that day, and its plan of work `docs/records/serving-path-2026-12-11/PLAN.md`; they also replace the
+> order of work of issue #171, "Serving answers after #165: stream every format, free the database before the client
+> reads, admission control"). What follows of P1 to P6 is history, not instructions. The owner's review of P0's pull request,
 > 2026-12-09, of this document: "lands as a draft". The owner ruled that day on decisions 2, 4, 7, 8, 9 and 10 (section
 > 5, each in the owner's words), the server's thread pool, the guard changes P0 made and the scorecard lane (section 4,
 > P0 as built); on 2026-12-10 decision 9's 30 s wait was dropped, proposed by the contributor and agreed by the owner
@@ -442,7 +442,7 @@ by the serving path (row 2).
 | # | Decision | Recommendation | Needed before |
 |---|---|---|---|
 | 1 | How Arrow buffers reach the writers, and whether an Arrow route may become a connection's default (the 2026-10-26 ruling said "never in the compiler or the native image, never the default") | An accessor on `Batch`, its Arrow-backed implementation exec-side, no second sink; a database switches to its Arrow route once its lanes pass at JDBC's counts (lifts "never the default" only) | P2 |
-| 2 | Jetty now, or after spike S4's measurement | **ACCEPTED by the owner 2026-12-09:** "Decision 2 (the JDK server now; Jetty only if spike S4 measures a gap): accepted." (Proposed by the contributor 2026-12-07, "JDK server now, Jetty after S4".) P0 streams on the JDK server; Jetty lands in P6 only if S4 measures a gap worth a new jar. **REPLACED 2026-12-12 by the serving path** (`docs/designs/2026-12-11-serving-path.md`, step 2, the design the user signs off): Jetty is the one transport, for what it protects, not for a gap S4 would measure | P0 |
+| 2 | Jetty now, or after spike S4's measurement | **ACCEPTED by the owner 2026-12-09:** "Decision 2 (the JDK server now; Jetty only if spike S4 measures a gap): accepted." (Proposed by the contributor 2026-12-07, "JDK server now, Jetty after S4".) P0 streams on the JDK server; Jetty lands in P6 only if S4 measures a gap worth a new jar. **REPLACED 2026-12-12 by the serving path** (`docs/designs/2026-12-11-serving-path.md`, step 2, the design the user signed off that day): Jetty is the one transport, for what it protects, not for a gap S4 would measure | P0 |
 | 3 | Where FFM downcalls live, given `REFLECTION_BANNED` ("no pardons") | A driver module outside the judged jars, with guards of its own (S3) | P2 |
 | 4 | A failure after the 200 | **ACCEPTED by the owner 2026-12-09:** "Decision 4 (an answer that fails after its first 64 KiB is cut, with no terminal chunk): accepted. An explicit end-of-answer status on lite's own API comes later (#171). legend-engine's door keeps the cut, to match its format." (Proposed by the contributor 2026-12-07, "Abort now, trailer later".) Abort without the terminal chunk now; the native protocol draft's JSON trailer after the end marker was the contributor's later step, now the end-of-answer status of #171 | end of P0 |
 | 5 | The timestamp unit | The slot's unit, us or ns (register S125 settled with it) | P3 |

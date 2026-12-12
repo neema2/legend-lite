@@ -1,6 +1,8 @@
 # The serving path: Jetty behind a wall, every run bounded, every format streamed, DuckDB by its C library (2026-12-11)
 
-Not yet signed off.
+**Signed off:** the user, 2026-12-12: "2 okay", their answer to the second of eight questions put to them that day,
+"Sign off the design in PR #255?". With it they ruled four of the plan's decisions as recommended (D2, D3, D22 and
+D23: the plan's section 9 has each with their words); every other decision is asked at its step, as below.
 
 Revised 2026-12-12 after a clean-sheet review the user asked for; what it changed, and why, is section 7 of the plan
 (`docs/records/serving-path-2026-12-11/PLAN.md`).
@@ -154,6 +156,6 @@ exceptions: step 5 needs step 0 alone and may land before steps 3 and 4, and ste
 and may start at any time. The plan of work, each step's brief and the decisions it asks:
 `docs/records/serving-path-2026-12-11/PLAN.md`. This page and its record land first, on the user's word, with the old
 plan's status note (its P1 to P6 and decision 2 replaced by this page). PR #165's audit record (2026-12-11) asked for
-a signed-off page of P0's own (`docs/designs/2026-12-07-arrow-data-path-p0.md`); this page is offered in its place, if
-the user agrees: P0 as built stays recorded in the old plan. A step that must depart from this page stops and asks the
-user.
+a signed-off page of P0's own (`docs/designs/2026-12-07-arrow-data-path-p0.md`); this page stands in its place (the
+user, 2026-12-12: "7 okay"): P0 as built stays recorded in the old plan. A step that must depart from this page stops
+and asks the user.
