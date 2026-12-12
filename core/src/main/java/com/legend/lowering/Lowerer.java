@@ -2615,9 +2615,9 @@ public final class Lowerer {
             case TypedIf i -> {
                 TypedSpec thenB = PureSql.thunkBody(i.thenBranch());
                 TypedSpec elseB = i.elseBranch().map(PureSql::thunkBody).orElse(null);
-                yield MixedEncoding.lubCase(i.info().type(), thenB, elseB,
+                yield NullGuards.lean(MixedEncoding.lubCase(i.info().type(), thenB, elseB,
                         asCondition(i.condition(), () -> overReducers(base, a, i.condition())),
-                        overReducers(base, a, thenB), elseB == null ? new SqlExpr.NullLit() : overReducers(base, a, elseB));
+                        overReducers(base, a, thenB), elseB == null ? new SqlExpr.NullLit() : overReducers(base, a, elseB)));
             }
             case TypedNativeCall c -> {
                 List<SqlExpr> args = new ArrayList<>();
@@ -3856,12 +3856,12 @@ public final class Lowerer {
             // if(cond, |then, |else) in a window body: CASE WHEN whose arms
             // stay on the window channel (lead/lag accesses inside branches).
             case TypedIf i -> {
-                return new SqlExpr.Case(
+                return NullGuards.lean(new SqlExpr.Case(
                         List.of(new SqlExpr.Case.When(
                                 asCondition(i.condition(), () -> windowScalar(i.condition(), base, over)),
                                 windowScalar(PureSql.thunkBody(i.thenBranch()), base, over))),
                         i.elseBranch().map(e -> windowScalar(PureSql.thunkBody(e), base, over))
-                                .orElse(new SqlExpr.NullLit()), SqlExpr.Reason.USER);
+                                .orElse(new SqlExpr.NullLit()), SqlExpr.Reason.USER));
             }
             default -> {
                 return scalar(body, (v, name) -> resolveOrThrow(base, name));
@@ -4614,11 +4614,11 @@ public final class Lowerer {
                         .map(PureSql::thunkBody).orElse(null);
                 // Any-LUB branch alignment (variant carrier) lives in
                 // MixedEncoding.lubCase — the mixed-kind discipline.
-                yield flatCase(MixedEncoding.lubCase(i.info().type(), thenB, elseB,
+                yield flatCase(NullGuards.lean(MixedEncoding.lubCase(i.info().type(), thenB, elseB,
                         asCondition(i.condition(), () -> scalar(i.condition(), columns)),
                         scalar(thenB, columns),
                         elseB == null ? new SqlExpr.NullLit()
-                                : scalar(elseB, columns)));
+                                : scalar(elseB, columns))));
             }
 
             // An enum VALUE in scalar position renders as its name string
