@@ -74,7 +74,7 @@ final class ArrowScorecardTest {
 
     /**
      * THE PINS (each lower is better; a ratio in hundredths), both cards'. A row absent here is reported, not gated.
-     * The timing rows ({@link #TIMED}) are gated on Linux x86_64 alone, by the nightly ({@link
+     * The pinned timing rows ({@link #TIMED}) are gated on Linux x86_64 alone, by the nightly ({@link
      * ArrowScorecardTimingTest}).
      * Each pin moves with a dated line: down when the card says a row has improved, up only on the user's word.
      */
@@ -100,12 +100,16 @@ final class ArrowScorecardTest {
             // gated, until the nightly has about two weeks of its own runs to pin it from. The audit of P0's pull
             // request (#165, must-fix 1, 2026-12-11) ran the timing card 32 times on Linux x86_64, 4 cores: 190 to
             // 221 in four runs beside other work (one over 219), 160 to 230 in eight with no other job running (two
-            // over, 225 and 230), 172 to 207 in twenty that evening (none over, fourteen above 191). A wall-clock
-            // ratio whose limit a quiet machine crosses twice in eight would turn the nightly, and a run-heavy PR,
-            // red for no change.
-            // The user, 2026-12-11: "Let's run speed check here again a bunch of times again and see what it looks
-            // like one more time - then we ask for that small change", then, merging P0 as it was: "then we can work
-            // on it here to make it better". The other three timing rows held in all 32 runs and stay gated.
+            // over, 225 and 230), 172 to 207 in twenty that evening (none over, fourteen above 191). Those were a
+            // 4-core container's runs; on GitHub's runner, which judges, speed read 165 to 193 in eight runs (the
+            // fork's four and this repository's first four), never over. A wall-clock ratio whose limit a quiet
+            // machine crosses twice in eight can turn the nightly, or a run-heavy PR, red for no change (CI retries
+            // a failed test once, so one crossing reads as flaky and two as red).
+            // The owner's word, in that audit's record on #165 (2026-12-11): "report `arrow.speed_x100` without
+            // gating until the nightly has about two weeks of history, then pin it from that history". The other
+            // three timing rows held in all 32 runs and stay gated; on GitHub's runner concurrency read 50 to 56
+            // against its limit of 57 (the runs: docs/gates/log/,
+            // 2026-12-12-the-arrow-scorecard-s-speed-row-reported-not-gated.md).
             "arrow.concurrent_x100", 50);
 
     /** The plan's targets, printed beside each row (not gated: a target becomes the pin once a phase meets it). */
@@ -120,7 +124,8 @@ final class ArrowScorecardTest {
 
     /** How much worse than its pin a row may be: 10% for an allocation count, 15% for a timed ratio; and never less
      *  than {@link #SLACK} (a small ratio's 15% is no room at all). A pinned row's alone: speed's went with its pin
-     *  (2026-12-12, {@link #PINS}) and returns with it. */
+     *  (2026-12-12, {@link #PINS}) and returns with it: a pin restored without its entry here fails in {@code limit}
+     *  only where the card gates (the nightly's timing card on Linux x86_64), on no PR's own lanes. */
     private static final Map<String, Integer> TOLERANCE_PERCENT = Map.of(
             "arrow.alloc_bytes_per_row", 10,
             "arrow.alloc_x100_per_answer_byte", 10,

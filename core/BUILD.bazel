@@ -1294,7 +1294,8 @@ junit_test(
 # every PR's, in //gates:perf -- the allocation rows, the same answer and the capped heap (a target of its own, its heap
 # the cap); and the timing rows' (first byte, run-ahead, speed, concurrency), which the nightly runs on Linux x86_64
 # (//gates:nightly_reports) and no per-push PR shard does (a PR labelled run-heavy runs the nightly's extra lanes, these
-# with them), each row gated there alone (the test reads the platform).
+# with them), each pinned row gated there alone (the test reads the platform; speed has no pin since 2026-12-12 and is
+# printed, gated nowhere).
 junit_test(
     name = "arrow_scorecard_test",
     memory_mb = 2048,

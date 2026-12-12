@@ -132,15 +132,17 @@ pull request, 2026-12-09: "Gate PRs on the measures that repeat; move the timing
   answer byte, the same answer, and the planted copy that bites) and `//core:arrow_scorecard_heap_test`
   (`ArrowScorecardHeapTest.java`: 10M rows in a 256 MB heap). `arrow.same_answer` and the planted copy stay on the
   PR's card, which the owner's ruling names neither way: both are exact, so they repeat (proposed by the contributor,
-  2026-12-10, awaiting the owner's ruling). The PR's card no longer runs alone (no `exclusive`): its rows count the
-  allocation of the test's own thread, and it measured 1,398 and 2,573, its pins, with other tests running beside it
-  on macOS (proposed by the contributor, 2026-12-10, awaiting the owner's ruling).
+  2026-12-10; merged as built, the owner on P0's pull request, 2026-12-11: "The four proposals and the `run-heavy`
+  behaviour merge as built"). The PR's card no longer runs alone (no `exclusive`): its rows count the allocation of
+  the test's own thread, and it measured 1,398 and 2,573, its pins, with other tests running beside it on macOS
+  (proposed by the contributor, 2026-12-10; merged as built, the same word).
 - **The nightly** (Linux x86's extra lanes, `//gates:nightly_reports`; in `//gates:heavy`):
   `//core:arrow_scorecard_timing_test` (`ArrowScorecardTimingTest.java`: first byte, run-ahead, speed, concurrency),
   each pinned row gated on Linux x86_64 alone and printed elsewhere (`ArrowScorecardTest.TIMED`); speed has no pin
   since 2026-12-12 and is printed, gated nowhere (the table's row). No per-push PR shard runs
   it; a PR labelled `run-heavy` runs the nightly's extra lanes, and this card with them (so a PR that takes
-  `run-heavy` meets the first-byte row's narrow margin: put to the owner, 2026-12-10). `exclusive`: no other test runs
+  `run-heavy` meets the first-byte row's narrow margin: put to the owner, 2026-12-10; merged as built, the same word
+  of 2026-12-11). `exclusive`: no other test runs
   beside it, as its rows were pinned from runs where the perf lane had a job of its own. It runs first what ran before
   its rows while the card was one, in JUnit's default order: the planted copies' five in-process runs, the allocation
   rows' five and the same answer's one, and one request over HTTP. So its rows are measured after the same warm-up as
@@ -252,18 +254,19 @@ optional writer work) not started.
   above); a failure after the first bytes leaves no terminal chunk (`StreamedResponseTest`); four requests at once take
   26% of four in a row; the planted copies turn the allocation row red.
 - Done 2026-12-07: the two timed rows (`speed`, `concurrent`) pinned at the worst of four Linux x86_64 runs of the
-  `perf` lane on the fork's CI ("Worst of four", proposed by the contributor, awaiting the owner's ruling: the owner
-  accepted the scorecard lane on 2026-12-09, not its pins' values by name; the rows were unpinned, so nothing loosens):
-  191 and 50, gated at 219 and 57. The first-byte row measured 9-11 there against its gate of 12: a platform-bound row
+  `perf` lane on the fork's CI ("Worst of four", proposed by the contributor; the owner accepted the scorecard lane on
+  2026-12-09, not its pins' values by name, and on 2026-12-11, on P0's pull request: "The four proposals and the
+  `run-heavy` behaviour merge as built"; the rows were unpinned, so nothing loosens): 191 and 50, gated at 219 and 57. The first-byte row measured 9-11 there against its gate of 12: a platform-bound row
   with little room on that runner.
 - Split 2026-12-10, by the owner's ruling of 2026-12-09 on the scorecard lane ("accepted, with the change in item 2"):
   every PR gates on the rows that repeat; first byte, run-ahead, speed and concurrency moved, their pins unchanged, to
   `//core:arrow_scorecard_timing_test`, which the nightly runs, gated on Linux x86_64 (section 3).
 - Speed unpinned 2026-12-12 (must-fix 1 of the owner's side's audit of P0's pull request, 2026-12-11): 32 runs of the
-  timing card on Linux x86_64 measured 160 to 230 against its limit of 219, three of them over, so the row is measured
-  and reported with no gate until the nightly's own runs, about two weeks of them, give it a pin
+  timing card on Linux x86_64, in a 4-core container, measured 160 to 230 against its limit of 219, three of them over,
+  so the row is measured and reported with no gate until the nightly's own runs, about two weeks of them, give it a pin
   (`ArrowScorecardTest.PINS`; `docs/gates/log/2026-12-12-the-arrow-scorecard-s-speed-row-reported-not-gated.md`). The
-  other three timing rows held in all 32 and stay gated.
+  other three timing rows held in all 32 and stay gated. On the runner that judges (GitHub's), speed read 165 to 193 in
+  eight runs, and the row nearest its limit there is concurrency, 50 to 56 against 57 (the log entry has the runs).
 - Differences from the items above: the streamed answer is data the route writes to a response the server owns
   (`LiteV1Api.Response`), not a callback; a response the edge made would be a hook, so the response that holds whole
   answers is the product's (`LiteV1Api.Buffered`, pinned as edge-only with its reason). `LiteV1Api.route` takes the
@@ -325,7 +328,8 @@ optional writer work) not started.
      mechanism may change."): a streamed answer's write that makes no progress for `--write-stall SECONDS` (20 by
      default; more than 0 and less than 30, refused by name otherwise since 2026-12-10, the owner's review's item 3: it
      bounds how long one stalled client holds its database; the number stays item 3's, its reason, decision 9's wait,
-     gone: the contributor's choice, 2026-12-10, awaiting the owner's ruling) is cut (`server.WriteStall`: the writing
+     gone: the contributor's choice, 2026-12-10; merged as built, the owner on P0's pull request, 2026-12-11: "The
+     four proposals and the `run-heavy` behaviour merge as built") is cut (`server.WriteStall`: the writing
      thread interrupted inside that write, which closes the connection; the run unwinds and lets its database go, about
      22 s after its client stopped at the default; no terminal chunk). Writes are timed in 64 KiB pieces, so a client
      that reads at least one piece per limit (about 3 KB/s at 20 s) is not cut. A spike on JDK 25's server measured it
