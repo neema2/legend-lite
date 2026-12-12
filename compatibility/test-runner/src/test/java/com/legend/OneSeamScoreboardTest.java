@@ -2458,7 +2458,8 @@ class OneSeamScoreboardTest {
         assertEquals(pairs(plain.counted().get(HOOK)), pairs(named.counted().get(HOOK)),
                 "a named entry moved the calls from outside the place");
         assertEquals(plain.ends(), named.ends(), "the chain no longer ends at the step, which a call on no row reaches");
-        assertEquals(plain.raw().get(WRITER), named.raw().get(WRITER), "a named entry moved another hook type's count");
+        assertEquals(pairs(plain.raw().get(WRITER)), pairs(named.raw().get(WRITER)),
+                "a named entry moved another hook type's count");
         // the same call, another method of the place; the same call, another hook type: neither is met
         String elsewhere = HOOK + " <- " + call + ", entering " + STEP + "#<init>";
         String another = WRITER + " <- " + call + ", entering " + STEP + "#step";
