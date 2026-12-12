@@ -301,6 +301,13 @@ class ScaleCostsDuckDbTest {
             values.add(row.get(1));
         }
         assertEquals(List.of(false, true, false, false, true, false), values);
+        // a conjunct after the comparison that may raise keeps the test: Pure's && stops at the missing age, and a
+        // database that evaluates the AND in order stops at FALSE but not at NULL -- without the test H2 went on to
+        // the division and raised it for ID 4, which has no age (the audit of #260)
+        String raisingAfter = rows + "->filter(r|$r.age->isNotEmpty() && ($r.age->toOne() > 2)"
+                + " && ((100 / ($r.ID - 4)) > 1))->select(~[ID])->sort(~ID->ascending())";
+        assertEquals(1, nullTests(renderQuery(raisingAfter)), renderQuery(raisingAfter));
+        assertEquals(List.of(List.of(5.0), List.of(6.0)), doubles(raisingAfter, 0));
     }
 
     @Test

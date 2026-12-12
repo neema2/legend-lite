@@ -28,17 +28,21 @@ import java.util.Set;
  * ({@code personExtensionTable.NUMBER}, advancedRelationalSetUp.pure:19).
  *
  * <p>CONSERVATIVE by construction: only plain-column projections of a
- * {@link SqlSource.Subselect}'s inner select are dropped (and, off the
- * engine-text printer, a computed one whose value raises nothing:
- * {@link #prune(SqlQuery, boolean)}), only when the
+ * {@link SqlSource.Subselect}'s inner select, or of a common table
+ * expression's (by the reads of every alias that reads it, 2026-12-12),
+ * are dropped (and, off the engine-text printer, a computed one whose
+ * value raises nothing: {@link #prune(SqlQuery, boolean)}), only when the
  * output name is unreferenced under the subselect's alias anywhere in the
  * tree (aliases are globally unique — t0..tN, one counter), and never when
  * the inner select is {@code distinct} / grouped / having / qualified
  * (column sets are semantics there), never when a star reads the alias,
- * never in set-operation branches (positional columns), and never the
- * ROOT query (executors read root columns by index). Star projections
- * inside a select always survive. At least one projection is kept —
- * an empty SELECT list is not SQL.
+ * never in set-operation branches (positional columns), never a CTE an
+ * expression's subquery reads or two WITHs name, and never the ROOT query
+ * (executors read root columns by index). A star inside a select survives
+ * but where it narrows to the columns read: a qualified star, and (where
+ * that drops a column computed below it) a star frame or an unqualified
+ * star over one source. At least one projection is kept — an empty
+ * SELECT list is not SQL.
  */
 public final class SubselectPrune {
 

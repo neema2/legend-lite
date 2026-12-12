@@ -66,7 +66,7 @@ corpus	DuckDB	meta::relational::tests::functions::pureToSqlQuery::calendarAggreg
 corpus	DuckDB	meta::relational::tests::functions::sqlstring	0	0	0	0	0	14
 corpus	DuckDB	meta::relational::tests::getter	2	380	6688	0	0	0
 corpus	DuckDB	meta::relational::tests::groupBy	46	14023	326307	15	445	0
-corpus	DuckDB	meta::relational::tests::groupBy::datePeriods	2	1459	92519	4	145	0
+corpus	DuckDB	meta::relational::tests::groupBy::datePeriods	2	1583	102926	5	252	0
 corpus	DuckDB	meta::relational::tests::injection	0	0	0	0	0	0
 corpus	DuckDB	meta::relational::tests::json	0	0	0	0	0	1
 corpus	DuckDB	meta::relational::tests::loadCsv	2	372	4211	0	0	0
@@ -310,7 +310,7 @@ corpus	DuckDB	meta::relational::tests::tds::tdsWindow	5	2510	34051	1	355	0
 corpus	DuckDB	meta::relational::tests::tds::window::routing	0	0	0	0	0	0
 corpus	DuckDB	meta::relational::tests::typeInference	0	0	0	0	0	1
 corpus	DuckDB	meta::relational::transform::autogen::tests	0	0	0	0	0	1
-corpus	DuckDB	meta::relational::validation::complex	10	8618	200060	34	44	0
+corpus	DuckDB	meta::relational::validation::complex	10	8641	200367	34	44	0
 corpus	DuckDB	meta::relational::validation::showcase::standalone	8	11690	243355	17	0	0
 corpus	DuckDB	meta::relational::validation::tests::milestoning	14	9489	174827	20	0	0
 corpus	H2	meta::external::store::relational::modelJoins::test	0	0	0	0	0	2
@@ -379,7 +379,7 @@ corpus	H2	meta::relational::tests::functions::pureToSqlQuery::calendarAggregatio
 corpus	H2	meta::relational::tests::functions::sqlstring	0	0	0	0	0	14
 corpus	H2	meta::relational::tests::getter	2	412	7764	0	0	0
 corpus	H2	meta::relational::tests::groupBy	46	14989	351995	15	292	0
-corpus	H2	meta::relational::tests::groupBy::datePeriods	2	1611	93793	4	182	0
+corpus	H2	meta::relational::tests::groupBy::datePeriods	2	1743	104216	5	297	0
 corpus	H2	meta::relational::tests::injection	0	0	0	0	0	0
 corpus	H2	meta::relational::tests::json	0	0	0	0	0	1
 corpus	H2	meta::relational::tests::loadCsv	2	389	5227	0	0	0
@@ -623,6 +623,6 @@ corpus	H2	meta::relational::tests::tds::tdsWindow	5	1432	35662	1	0	0
 corpus	H2	meta::relational::tests::tds::window::routing	0	0	0	0	0	0
 corpus	H2	meta::relational::tests::typeInference	0	0	0	0	0	1
 corpus	H2	meta::relational::transform::autogen::tests	0	0	0	0	0	1
-corpus	H2	meta::relational::validation::complex	10	9631	207263	34	48	0
+corpus	H2	meta::relational::validation::complex	10	9656	207574	34	48	0
 corpus	H2	meta::relational::validation::showcase::standalone	8	12780	249421	17	0	0
 corpus	H2	meta::relational::validation::tests::milestoning	14	10490	183846	20	23	0

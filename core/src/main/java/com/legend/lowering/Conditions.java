@@ -23,10 +23,18 @@ import java.util.Set;
  * every level below, that read doubles what z compiles to).
  *
  * <p>A conjunct {@code x IS NOT NULL} (or {@code NOT x IS NULL}) is left out of an AND in a condition where another
- * conjunct is an order comparison ({@link #COMPARES}) one side of which is NULL wherever x is (x itself, or SQL's NULL-strict
- * operators and casts over it: NullGuards' {@code strictIn}) and which raises nothing: where x is NULL, that comparison
- * is NULL, so the AND is not taken either way; where it is not, the test was TRUE. Never in a value (a SELECT's column,
- * a THEN): there the AND's FALSE and NULL differ. The Pure keeps its test; only its SQL is left out.
+ * conjunct is an order comparison ({@link #COMPARES}) one side of which is NULL wherever x is (x itself, or SQL's
+ * NULL-strict operators and casts over it that raise nothing: NullGuards' {@code strictIn}) and whose other side raises
+ * nothing, and where every other conjunct raises nothing: where x is NULL, that comparison is NULL, so the AND is not
+ * taken either way; where it is not, the test was TRUE. Never in a value (a SELECT's column, a THEN): there the AND's
+ * FALSE and NULL differ.
+ *
+ * <p>Why every other conjunct must raise nothing (the audit of #260, 2026-12-12): Pure's {@code &&} stops at its first
+ * false operand, and a database that evaluates an AND left to right stops at FALSE but not at NULL. With the test
+ * written, a row where x is NULL stops at it; without it, the comparison is NULL and the database goes on to the
+ * conjuncts after it -- on H2 {@code age > 2 AND 100 / (ID - 4) > 1} raised the division's error for the row with no
+ * age, where Pure answers. The test is kept where a later (or earlier) conjunct may raise. The Pure keeps its test;
+ * only its SQL is left out.
  */
 final class Conditions {
 
@@ -91,7 +99,7 @@ final class Conditions {
             boolean redundant = false;
             if (tested != null) {
                 for (int j = 0; j < conjuncts.size() && !redundant; j++) {
-                    redundant = j != i && rejects(conjuncts.get(j), tested);
+                    redundant = j != i && rejects(conjuncts.get(j), tested) && othersQuiet(conjuncts, i, j);
                 }
             }
             if (!redundant) {
@@ -106,6 +114,17 @@ final class Conditions {
             out = SqlExpr.Call.of(SqlFn.AND, out, kept.get(i));
         }
         return out;
+    }
+
+    /** Whether every conjunct but the test {@code i} and the comparison {@code j} raises nothing: a row the test stopped
+     *  at would reach them once it is gone. */
+    private static boolean othersQuiet(List<SqlExpr> conjuncts, int i, int j) {
+        for (int k = 0; k < conjuncts.size(); k++) {
+            if (k != i && k != j && !SqlExpr.raisesNothing(conjuncts.get(k))) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** {@code e}'s conjuncts, through its nested ANDs and parentheses. */
