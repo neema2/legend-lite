@@ -2325,7 +2325,10 @@ class SystemArchitectureTest {
                     java.util.Map.entry("com.legend.compiler.spec.Overloads", 2),
                     java.util.Map.entry("com.legend.compiler.spec.ProjectChecker", 15),
                     java.util.Map.entry("com.legend.compiler.spec.SortChecker", 8),
-                    java.util.Map.entry("com.legend.compiler.spec.SourceSubst", 10),
+                    // 10 -> 11 (2026-12-12, PR #250, the lean SQL's let sharing): inlineLets(lam, keep) rebuilds a generic
+                    // function's own lambda with its table lets kept as statements, to bind once (Overloads' expansion),
+                    // a sibling of inlineLets' own rebuild -- no program spelled by hand
+                    java.util.Map.entry("com.legend.compiler.spec.SourceSubst", 11),
                     java.util.Map.entry("com.legend.compiler.spec.StaticFold", 12),
                     // 58 -> 55 (2026-11-16, W1 of docs/records/d-plan-2026-11-16.md: D1.3's merge -- a TDS cell's text is
                     // one cellText call, the TDSNull desugar the edge's -- shrinkage, ratcheted down)

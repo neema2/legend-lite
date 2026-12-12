@@ -104,7 +104,12 @@ class SqlFnSortedTest {
             "LIST_SORT", "LIST_SORT_DESC", "LIST_SUM", "LIST_TAIL", "LIST_TRANSFORM", "LIST_ZIP", "LN", "LOG10",
             "LOWER", "LPAD", "LTRIM", "MAKE_DATE", "MAKE_TIMESTAMP", "MAP_CONCAT", "MAP_EMPTY", "MAP_EXTRACT",
             "MAP_FROM_ENTRIES", "MAP_FROM_LISTS", "MAP_KEYS", "MAP_VALUES", "MATCHES", "MD5", "MINUS", "MOD",
-            "MONTHNAME", "NEGATE", "NOT", "NOT_EQUAL", "NOW", "NULL_SAFE_EQUAL", "NULL_SAFE_NOT_EQUAL", "OR",
+            "MONTHNAME", "NEGATE", "NOT", "NOT_EQUAL", "NOW", "NULL_SAFE_EQUAL", "NULL_SAFE_NOT_EQUAL",
+            // NULLIF (2026-12-12, PR #250, the lean SQL): a ratio's divisor NULL where it is 0, written by
+            // lowering.NullGuards where a guard's d = 0 term is left out -- product code alone writes it: PRODUCT, by the
+            // user's standing rule of 2026-11-23
+            "NULLIF",
+            "OR",
             "PARSE_DATE", "PARSE_INT", "PI", "PLUS", "POW", "PURE_SPLIT_PART", "RADIANS", "RANDOM", "RANGE_FN",
             "REGEXP_EXTRACT", "REGEXP_EXTRACT_ALL", "REGEXP_FULL_MATCH", "REGEXP_REPLACE", "REM", "REPEAT_STR",
             "REPEAT_VALUE", "REPLACE", "REVERSE_STRING", "RIGHT", "ROUND", "ROUND_HALF_UP",
@@ -288,6 +293,7 @@ class SqlFnSortedTest {
                     "com.legend.sql.ExistsJoins", "com.legend.lowering.Fold",
                     "com.legend.lowering.ListEncodings", "com.legend.lowering.LiteralSpelling",
                     "com.legend.lowering.MixedEncoding",
+                    "com.legend.lowering.NullGuards",   // 2026-12-12, PR #250, the lean SQL: it reads a guard's IS NULL terms to leave out a guard SQL already gives (a reader, never a writer of one)
                     "com.legend.lowering.Scalars", "com.legend.lowering.VariantShapes",
                     "com.legend.testplan.VerdictSql", "com.legend.sql.dialect.AsOfAsPick",
                     "com.legend.sql.dialect.CarrierStrategies", "com.legend.sql.dialect.CellTexts",
