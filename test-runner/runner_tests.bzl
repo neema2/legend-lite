@@ -63,6 +63,7 @@ TEST_RUNNER_TEST_SRCS = [
     "src/test/java/com/legend/testplan/ForeignSqlTest.java",
     "src/test/java/com/legend/testplan/RefereeCopyTest.java",
     "src/test/java/com/legend/testplan/RenderedTextTest.java",
+    "src/test/java/com/legend/testplan/SideParityTest.java",
     "src/test/java/com/legend/testplan/TestDoorTest.java",
     "src/test/java/com/legend/testplan/TestPlannerIsolationTest.java",
     "src/test/java/com/legend/testplan/VerdictBatchSplitRungTest.java",

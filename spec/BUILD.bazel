@@ -147,6 +147,8 @@ legend_java_library(
         "//core:lean_sql_baseline_lib",
         # A10's proof, the corpus's run (2026-11-30)
         "//compatibility/test-runner:door_parity_lib",
+        # the side-parity measure, the corpus's run (SideParityCorpus)
+        "//test-runner:side_parity_lib",
         "//testing",
         # CorpusOne runs a corpus pass through JUnitAction
         "//tools/junit",
@@ -325,6 +327,27 @@ corpus_lane(
         "-Xmx4096m",
     ],
     main_class = "com.legend.rcorpus.DoorParityCorpusTest",
+    tags = ["manual"],
+    runtime_deps = [":spec_tests_lib"],
+) for lane in ["duckdb", "h2"]]
+
+# The side-parity measure on the corpus (SideParityCorpus), run by hand:
+#   bazel run //spec:side_parity_corpus_<lane> -- <an existing folder>
+[legend_java_binary(
+    name = "side_parity_corpus_" + lane,
+    testonly = True,
+    data = _INPUTS + UPSTREAM_TREES,
+    jvm_flags = [
+        "-Drcorpus.backend=" + lane,
+        "-Dlegend.engine.root.rlocation=$(rlocationpath @legend_engine_src//:pom.xml)",
+        "-Dlegend.pure.root.rlocation=$(rlocationpath @legend_pure_src//:pom.xml)",
+        "-Duser.timezone=GMT",
+        "-Duser.language=en",
+        "-Duser.country=US",
+        "-Dfile.encoding=UTF-8",
+        "-Xmx4096m",
+    ],
+    main_class = "com.legend.rcorpus.SideParityCorpus",
     tags = ["manual"],
     runtime_deps = [":spec_tests_lib"],
 ) for lane in ["duckdb", "h2"]]
