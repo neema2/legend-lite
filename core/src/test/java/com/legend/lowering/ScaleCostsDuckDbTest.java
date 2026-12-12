@@ -107,11 +107,10 @@ class ScaleCostsDuckDbTest {
         // level k reads level k-1's x twice: without the budget each level doubled the text (2^k reads of age)
         String twelve = render(nest(12));
         int reads = count(twelve, "age");
-        // x + x lowers null-safe (CASE WHEN x IS NULL OR x IS NULL THEN NULL ELSE x + x END): four reads of x, eleven
-        // nodes. A level over a plain column costs nothing; the next folds into it (three further reads of eleven
-        // nodes, 30); the one after would cost three of fifty-one, past the budget, so it isolates. Two levels a
-        // select, and the base column is read by the first level alone, four times (4^11 before)
-        assertEquals(4, reads, "reads of the base column in 12 levels");
+        // x + x is NULL where x is, with no guard written (NullGuards, the lean SQL, 2026-12-12; a null-safe CASE of
+        // four reads until then): two reads of x a level, the budget folding and isolating as before, and the base
+        // column read by the first level alone, twice (4 with the guard, 4^11 before the budget)
+        assertEquals(2, reads, "reads of the base column in 12 levels");
         assertTrue(twelve.length() < 6_000, "chars: " + twelve.length());
         // the answer is DuckDB's own, across the isolation the budget forces
         assertEquals(direct(nest(9)), island(nest(9)));
@@ -148,8 +147,11 @@ class ScaleCostsDuckDbTest {
         // sqrts, its warm-up's count and its deviation, and wrote it 59 times, 74% of its SQL); the copies are counted
         // as written (Fold.overCopied), and past the budget the column stays in the select below, read by name. An
         // extend, as the timeseries library writes one (a SQL island writes a subquery's column into its reader itself)
+        // (x - 0): a value not non-negative by its construction, whose root writes its check (the band's own root
+        // writes none, NonNegative: aRootNonNegativeByConstructionWritesNoCheck)
         String query = AGED + "->extend(~x: r|" + BAND + ")"
-                + "->extend(~[s: r|$r.x->sqrt(), t: r|$r.x->sqrt() + 1])->select(~[ID, s, t])->sort(~ID->ascending())";
+                + "->extend(~[s: r|($r.x - 0)->sqrt(), t: r|($r.x - 0)->sqrt() + 1])->select(~[ID, s, t])"
+                + "->sort(~ID->ascending())";
         String rendered = renderQuery(query);
         assertEquals(1, count(rendered, "< 26"), rendered);
         List<List<Double>> expected = new ArrayList<>();
@@ -160,12 +162,31 @@ class ScaleCostsDuckDbTest {
     }
 
     @Test
+    @DisplayName("the root of a value non-negative by its construction writes no check")
+    void aRootNonNegativeByConstructionWritesNoCheck() throws SQLException {
+        // the band's arms are 1 to 7: its root can never raise, so sqrt writes no CASE WHEN x < 0 THEN <raise> check,
+        // which read x a second time (NonNegative, the lean SQL, 2026-12-12); a square and a clamp are so too
+        String query = AGED + "->extend(~[s: r|" + BAND + "->sqrt(),"
+                + " q: r|($r.age->toOne() * $r.age->toOne())->sqrt(),"
+                + " c: r|if(($r.age->toOne() - 30) < 0, |0, |$r.age->toOne() - 30)->sqrt()])->select(~[ID, s, q, c])"
+                + "->sort(~ID->ascending())";
+        String rendered = renderQuery(query);
+        assertEquals(0, count(rendered, "LG#"), rendered);
+        List<List<Double>> expected = new ArrayList<>();
+        int[] ages = {30, 40, 25, 35, 30};
+        for (int i = 0; i < BANDS.size(); i++) {
+            expected.add(List.of(Math.sqrt(BANDS.get(i)), (double) ages[i], Math.sqrt(Math.max(ages[i] - 30, 0))));
+        }
+        assertEquals(expected, doubles(query, 1, 2, 3));
+    }
+
+    @Test
     @DisplayName("a window's columns that write a computed column again and again read it by name too")
     void aWindowsCopiedArgumentIsReadByName() throws SQLException {
         // the window's pass (Lowerer.extendWindow), the shape of the 63-day volatility itself: two aggregates of the
         // band's square root over each department
         String query = AGED + "->extend(~x: r|" + BAND + ")"
-                + "->extend(over(~dept), ~[s: {p,w,r|$r.x->sqrt()}:y|$y->sum(), t: {p,w,r|$r.x->sqrt()}:y|$y->max()])"
+                + "->extend(over(~dept), ~[s: {p,w,r|($r.x - 0)->sqrt()}:y|$y->sum(), t: {p,w,r|($r.x - 0)->sqrt()}:y|$y->max()])"
                 + "->select(~[ID, s, t])->sort(~ID->ascending())";
         String rendered = renderQuery(query);
         assertEquals(1, count(rendered, "< 26"), rendered);
@@ -269,10 +290,10 @@ class ScaleCostsDuckDbTest {
         // nodes; without that the sizes grew as Fibonacci's numbers (the audit's find)
         String twenty = render(fib(20));
         int reads = count(twenty, "age");
-        // the budget folds c2, c3 and c4 into the base's select (the null-safe sum reads each operand twice, so c4
-        // alone reads the base column 28 times: 1 + 1 + 4 + 10 + 28), and c5's reads of c3 and c4 would add more than
-        // 100 nodes, so it isolates; every later block reads the aliases below it (Fibonacci's growth before)
-        assertEquals(44, reads, "reads of the base column in 20 levels");
+        // each sum reads its operands once, no guard written (NullGuards, 2026-12-12: the null-safe sum read each twice
+        // and the count was 44), so each level is smaller and the budget folds more of them before one's growth passes
+        // 100 nodes and it isolates; every later block reads the aliases below it (Fibonacci's growth before)
+        assertEquals(54, reads, "reads of the base column in 20 levels");
         assertTrue(twenty.length() < 12_000, "chars: " + twenty.length());
         assertEquals(direct(fib(9)), island(fib(9)));
     }
