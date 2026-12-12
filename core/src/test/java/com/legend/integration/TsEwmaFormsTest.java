@@ -194,26 +194,26 @@ class TsEwmaFormsTest {
     private static final String RECURSIVE = "|#>{e::DB.p}#->timeseries::ewmaRecursive(~sym, ~d, ~x, 0.8, 0, ~x, ~r)";
 
     @Test
-    void theRecursionIsOneWithRecursiveAnAverageClickHouseLiftsItsDepthAndSnowflakeNamesItUpperCase() throws Exception {
-        String duck = sql("type: DuckDB;\n  " + TestBackends.platform().specificationAndAuth() + ";", RECURSIVE
+    void theRecursionIsOneWithRecursiveAnAverageInEachDialectsSpelling() throws Exception {
+        String inProcess = sql("type: DuckDB;\n  " + TestBackends.platform().specificationAndAuth() + ";", RECURSIVE
                 + "->timeseries::ewmaRecursive(~sym, ~d, ~x, 0.9, 0, ~x, ~q)");
-        assertEquals(2, duck.split("WITH RECURSIVE", -1).length - 1, duck);
-        String clickHouse = sql("type: ClickHouse;\n  specification: Static { name: 'default'; host: 'localhost';"
+        assertEquals(2, inProcess.split("WITH RECURSIVE", -1).length - 1, inProcess);
+        String deep = sql("type: ClickHouse;\n  specification: Static { name: 'default'; host: 'localhost';"
                 + " port: 8123; };\n  auth: Test;", RECURSIVE);
-        assertTrue(clickHouse.contains("max_recursive_cte_evaluation_depth = 100000000"), clickHouse);
+        assertTrue(deep.contains("max_recursive_cte_evaluation_depth = 100000000"), deep);
         String closed = sql("type: ClickHouse;\n  specification: Static { name: 'default'; host: 'localhost';"
                 + " port: 8123; };\n  auth: Test;", "|#>{e::DB.p}#->timeseries::ewmaClosed(~sym, ~d, ~x, 0.8, 0, ~x,"
                 + " ~c)");
         assertTrue(!closed.contains("max_recursive_cte_evaluation_depth"), closed);
         // Snowflake refuses a recursive CTE whose quoted name has a lower-case letter (measured 2026-12-11)
-        String snowflake = sql("type: Snowflake;\n  specification: Snowflake { name: 'D'; account: 'a'; warehouse: 'w';"
+        String upper = sql("type: Snowflake;\n  specification: Snowflake { name: 'D'; account: 'a'; warehouse: 'w';"
                 + " region: 'r'; };\n  auth: SnowflakePublic { publicUserName: 'u'; privateKeyVaultReference: 'k';"
                 + " passPhraseVaultReference: 'p'; };", RECURSIVE);
-        assertTrue(snowflake.contains("WITH RECURSIVE \"__WALK0\"") && !snowflake.contains("\"__walk0\""), snowflake);
+        assertTrue(upper.contains("WITH RECURSIVE \"__WALK0\"") && !upper.contains("\"__walk0\""), upper);
     }
 
     @Test
-    void bigQueryRefusesTheRecursionByName() {
+    void aDatabaseTakingARecursionAtTheTopAloneRefusesItByName() {
         Exception e = assertThrows(Exception.class, () -> sql("type: BigQuery;\n  specification: BigQuery { projectId:"
                 + " 'p'; defaultDataset: 'd'; };\n  auth: GCPApplicationDefaultCredentials;", RECURSIVE));
         assertTrue(String.valueOf(e.getMessage()).contains("WITH RECURSIVE inside a query reached BigQuery"),
