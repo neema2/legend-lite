@@ -314,17 +314,17 @@ around Helidon's data routes):
 | The client leaves while its route computes: is the route told | no | no | no (no API) | no (no API) |
 | 524 MB streamed, three times | 274, 248, 142 ms | 302, 260, 272 ms | 525, 516, 456 ms | 571, 424, 411 ms |
 
-**Jetty's core is the only one of the four that passes every check but the last, the client that leaves, which none
-passes; its limits are classes it ships, with one line of ours (the idle listener), on 5 jars.** Undertow is the
-nearest (the limit that holds no thread is there too) on twice the jars, under seven project names, with a chunked
-body over the limit dropped unanswered and a JDK-internal call the JDK warns will go. Tomcat is the fewest jars, and
-the two limits this plan leans on (a wait that holds no thread, a bound on a body) would be ours to write. Helidon
-does not fit this server: every query is a native call, which is what holds its threads. Looked at and not run, with
-the reason each: Netty and Apache HttpCore (toolkits: every limit above would be ours to write), Grizzly (3 jars, Java
-21; left out by judgement as the least used of the whole servers, which nothing here measures), Vert.x (23 jars, 10
-MB), and the JDK's own, which is what P0 runs on. What the record does not say: it is one container on loopback with
-made-up routes, not a load test, and it measures no project's health. **No server tells a route its client has left
-over HTTP/1.1:** step 3's watch of the connection is needed on any of them.
+**Jetty's core is the only one of the four that passes every check but the client that leaves, which none passes; its
+limits are classes it ships, with one line of ours (the idle listener), on 5 jars.** Undertow is the nearest (the
+limit that holds no thread is there too) on twice the jars, under seven project names, with a chunked body over the
+limit dropped unanswered and a JDK-internal call the JDK warns will go. Tomcat is the fewest jars, and the two limits
+this plan leans on (a wait that holds no thread, a bound on a body) would be ours to write. Helidon does not fit this
+server: every query is a native call, which is what holds its threads. Looked at and not run, with the reason each:
+Netty and Apache HttpCore (toolkits: every limit above would be ours to write), Grizzly (3 jars, Java 21; left out by
+judgement as the least used of the whole servers, which nothing here measures), Vert.x (23 jars, 10 MB), and the JDK's
+own, which is what P0 runs on. What the record does not say: it is one container on loopback with made-up routes, not
+a load test, and it measures no project's health. **No server tells a route its client has left over HTTP/1.1:** step
+3's watch of the connection is needed on any of them.
 
 Releases on Maven Central on 2026-12-11: Jetty 12.1.16, Arrow Java 20.0.0, ADBC 0.25.0, HikariCP 7.1.0, Tomcat
 11.0.30. Maven Central answers bursts with 429: fetch with a retry and a pause.

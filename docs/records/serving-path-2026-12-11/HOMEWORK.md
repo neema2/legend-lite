@@ -37,10 +37,10 @@ is built.
 
 **What section 14 added: the server choice revalidated.** Sections 4, 9, 11 and 12 ran Jetty alone. Four servers under
 the same checks, each limit set with classes the server ships: Jetty is the only one that passes every check but one,
-the client that leaves while its route computes, which none of the four passes; and it is the fewest jars of the four
-after Tomcat's two. Undertow comes closest, on eleven jars. Tomcat has no wait that holds no thread and no limit on a
-body. Helidon never cuts a stalled reader, and its virtual threads are held by native calls, which is what a DuckDB
-query is.
+the client that leaves while its route computes, which none of the four passes; and it is the smallest of the four by
+bytes (Tomcat is fewer jars). Undertow comes closest, on eleven jars. Tomcat has no wait that holds no thread and no
+limit on a body. Helidon never cuts a stalled reader, and its virtual threads are held by native calls, which is what
+a DuckDB query is.
 
 ## Where and with what
 
@@ -587,17 +587,17 @@ Each candidate's newest release on Maven Central on 2026-12-12, resolved with Ma
 the runtime scope) into a folder of its own: the jars a server needs as run. `servers/closures.txt` lists every jar
 with its size, and each closure's class files' level, read from the jars, at that file's end.
 
-| Server | Release | Jars as run | Size | Class files | What it is |
+| Server | Release | Jars as run | Size | Class files, the closure's highest | What it is |
 |---|---|---|---|---|---|
 | Jetty's core (`jetty-server`) | 12.1.16 | 5 | 2.4 MB | Java 17 | a server with handlers of its own, no servlet API; `slf4j-api` is the fifth jar |
 | Undertow's core (`undertow-core`) | 2.4.4.Final | 11 | 3.7 MB | Java 17 | a server with handlers of its own; XNIO (2 jars), `jboss-logging`, `jboss-threads`, `wildfly-common`, `wildfly-client-config`, four `smallrye-common` jars |
 | Tomcat embedded (`tomcat-embed-core`) | 11.0.30 | 2 | 3.7 MB | Java 17 | a servlet container; the servlet API is inside the jar; the second jar is 13 KB of annotations |
 | Helidon SE's server (`helidon-webserver`) | 4.5.7 | 34 | 2.9 MB | Java 21 | a server on virtual threads, a request a thread |
 | the same | 27.0.2 | 33 | 3.1 MB | **Java 27** | its current line: does not load on the build's JDK 25 |
-| Netty's HTTP codec (`netty-codec-http`) | 4.2.22.Final | 9 | 3.6 MB | Java 8 | a toolkit: channels, an HTTP codec, handlers to compose; no server |
+| Netty's HTTP codec (`netty-codec-http`) | 4.2.22.Final | 9 | 3.6 MB | Java 11 (its own jar 8) | a toolkit: channels, an HTTP codec, handlers to compose; no server |
 | Apache HttpCore (`httpcore5`) | 5.5.1 | 1 | 1.0 MB | Java 8 | a toolkit under Apache's HTTP client, with a server bootstrap; no other jar, no logging API |
 | Grizzly (`grizzly-http-server`) | 5.0.3 | 3 | 1.5 MB | Java 21 | GlassFish's server |
-| Vert.x (`vertx-core`) | 5.2.4 | 23 | 10.5 MB | Java 11 | an event loop on Netty, with Jackson |
+| Vert.x (`vertx-core`) | 5.2.4 | 23 | 10.5 MB | Java 17 (its own jar 11; Jackson's are 17) | an event loop on Netty, with Jackson |
 | the JDK's own (`jdk.httpserver`) | the JDK's | 0 | | | today's: its pool and `WriteStall` are ours (P0) |
 
 ### (b) Which were run, and why those
