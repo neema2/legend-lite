@@ -57,16 +57,33 @@ public sealed interface SqlExpr
      * grouping reads it), no star, deferred text or temp table. A window over such values is one.
      */
     static boolean raisesNothing(SqlExpr e) {
+        return quiet(e, SqlFn.RAISING);
+    }
+
+    /**
+     * Whether a pass may drop {@code e} where nothing reads it: {@link #raisesNothing}, but a function that raises only
+     * where the database cannot hold the value Pure computes ({@link SqlFn#BEYOND_CAPACITY}: a date past its years) is
+     * quiet here -- no answer shows a value nobody reads, and Pure, whose date has no such bound, computes it without a
+     * raise (the user, 2026-12-12, on the review of the SQL's guards: "yes to D"). Never a licence to move {@code e}
+     * out of a branch: there the refusal would reach rows the branch never takes.
+     */
+    static boolean droppableUnread(SqlExpr e) {
+        return quiet(e, SqlFn.RAISING_WITHIN_CAPACITY);
+    }
+
+    /** {@link #raisesNothing} with {@code raising} the functions that raise. */
+    private static boolean quiet(SqlExpr e, java.util.Set<SqlFn> raising) {
         return switch (e) {
-            case Call c -> !SqlFn.RAISING.contains(c.fn()) && c.fn() != SqlFn.UNNEST && allRaiseNothing(e.children());
-            case Cast c -> c.target() != SqlType.Scalar.JSON && !mayFailToParse(c) && raisesNothing(c.value());
-            case WindowCall w -> allRaiseNothing(w.fn().args())
-                    && (!(w.fn() instanceof SqlAgg.Reducer r) || r.orderBy().stream().allMatch(k -> raisesNothing(k.expr())))
-                    && allRaiseNothing(w.partitionBy())
-                    && w.orderBy().stream().allMatch(k -> raisesNothing(k.expr()))
+            case Call c -> !raising.contains(c.fn()) && c.fn() != SqlFn.UNNEST && allQuiet(e.children(), raising);
+            case Cast c -> c.target() != SqlType.Scalar.JSON && !mayFailToParse(c) && quiet(c.value(), raising);
+            case WindowCall w -> allQuiet(w.fn().args(), raising)
+                    && (!(w.fn() instanceof SqlAgg.Reducer r)
+                            || r.orderBy().stream().allMatch(k -> quiet(k.expr(), raising)))
+                    && allQuiet(w.partitionBy(), raising)
+                    && w.orderBy().stream().allMatch(k -> quiet(k.expr(), raising))
                     // a bound the database computes is written inside its check, which raises (FrameGuard; the
                     // final review of PR #81, 2026-11-09: such a window had been dropped unread, its check with it)
-                    && (w.frame() == null || !w.frame().computed() && allRaiseNothing(w.frame().offsets()));
+                    && (w.frame() == null || !w.frame().computed() && allQuiet(w.frame().offsets(), raising));
             case CheckedOne c -> false;
             case CheckedDefects c -> false;
             case CheckedChildValue c -> false;
@@ -78,7 +95,7 @@ public sealed interface SqlExpr
             case StarExcept st -> false;
             // an aggregate of any record (SqlAgg's, OrderedListAgg, JsonArrayAgg: SqlAgg.aggregatesSelect) keeps no row
             // of its own: dropped unread, its select's rows would be its source's (the final review of PR #81)
-            default -> !(e instanceof SqlAgg) && !SqlAgg.aggregatesSelect(e) && allRaiseNothing(e.children());
+            default -> !(e instanceof SqlAgg) && !SqlAgg.aggregatesSelect(e) && allQuiet(e.children(), raising);
         };
     }
 
@@ -127,9 +144,9 @@ public sealed interface SqlExpr
         };
     }
 
-    private static boolean allRaiseNothing(List<SqlExpr> es) {
+    private static boolean allQuiet(List<SqlExpr> es, java.util.Set<SqlFn> raising) {
         for (SqlExpr x : es) {
-            if (!raisesNothing(x)) {
+            if (!quiet(x, raising)) {
                 return false;
             }
         }
