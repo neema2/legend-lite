@@ -41,8 +41,15 @@ final class ServerWireTest {
 
     private static LegendHttpServer server;
 
+    /** The same routes with no socket ({@link Call}): each pinned request is answered by them too, and the answer is
+     *  the one the socket carried ({@link Call#sameAs}). Its saved queries are a store of its own. */
+    private static LegendHttpServer direct;
+
     @TempDir
     static Path store;
+
+    @TempDir
+    static Path directStore;
 
     /** {@code /test/stream?size=N[&fail]}: N bytes of a pattern in 1 KiB writes, then a refusal if asked. */
     private static final LegendHttpServer.Routes STREAM = new LegendHttpServer.Routes() {
@@ -135,10 +142,12 @@ final class ServerWireTest {
 
     @BeforeAll
     static void start() throws IOException {
+        LegendHttpServer.Mount modules =
+                context -> List.of(STREAM, ANSWER, FAULT, echo("/test/echo", false), echo("/test/raw", true));
         server = new LegendHttpServer(0, java.net.InetAddress.getLoopbackAddress(), LegendHttpServer.Origins.LOOPBACK,
-                store, LegendHttpServer.NO_SOURCES,
-                context -> List.of(STREAM, ANSWER, FAULT, echo("/test/echo", false), echo("/test/raw", true)));
+                store, LegendHttpServer.NO_SOURCES, modules);
         server.start();
+        direct = Call.server(directStore, LegendHttpServer.NO_SOURCES, modules);
     }
 
     @AfterAll
@@ -146,9 +155,14 @@ final class ServerWireTest {
         server.stop();
     }
 
-    /** {@code requests} sent in order, their lines ({@link Wire#lines}) the ones pinned. */
+    /** {@code requests} sent in order, their lines ({@link Wire#lines}) the ones pinned; and each answered the same by
+     *  the routes with no socket ({@link Call#sameAs}). */
     private static void pinned(String lines, Wire.Request... requests) throws IOException {
-        assertEquals(lines, Wire.lines(server.getPort(), requests));
+        List<Wire.Answer> onTheWire = Wire.answers(server.getPort(), requests);
+        assertEquals(lines, Wire.lines(requests, onTheWire));
+        for (int i = 0; i < requests.length; i++) {
+            Call.sameAs(onTheWire.get(i), requests[i], direct);
+        }
     }
 
     private static Wire.Request get(String target) {
@@ -286,6 +300,7 @@ final class ServerWireTest {
                     + routed.contentType() + ", legend-execution-id: (a run's id) | length " + routed.body().length,
                     sent.head(), arrow.label());
             assertArrayEquals(routed.body(), sent.body(), arrow.label());
+            Call.sameAs(sent, arrow, direct);
         }
     }
 
@@ -377,6 +392,13 @@ final class ServerWireTest {
                     cut.head(), after);
             assertTrue(cut.body().length >= LegendHttpServer.Streamed.HELD && cut.body().length < 196608,
                     after + ": " + cut.body().length + " bytes came");
+            // with no socket the routes say the same, and how: every byte written, then a throw with the body open
+            Wire.Request asked = post("/test/stream?size=196608&" + after, "");
+            Call.sameAs(cut, asked, direct);
+            Call.Answered said = Call.send(direct, asked);
+            assertEquals("stream", said.sent(), after);
+            assertEquals(196608, said.body().length, after);
+            assertTrue(said.thrown() != null, after + ": a cut answer is a route's throw");
         }
         pinned("""
                 the server goes on serving => 200 OK |  | content-type: application/json | length 15 | {"status":"ok"}

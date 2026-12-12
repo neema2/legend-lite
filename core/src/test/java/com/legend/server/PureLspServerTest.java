@@ -5,9 +5,6 @@ import com.legend.json.Json;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.net.HttpURLConnection;
-import java.net.URI;
-import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -194,39 +191,33 @@ class PureLspServerTest {
 
     @Test
     void testHttpRoundTrip() throws Exception {
-        // port 0: the OS picks a free port, so parallel runs and other checkouts never collide
-        LegendHttpServer httpServer = new LegendHttpServer(0);
-        httpServer.start();
-        int port = httpServer.getPort();
-        try {
-            // Initialize
-            String initResp = httpPost(port, "/lsp", """
-                    {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"processId":null,"rootUri":null,"capabilities":{}}}""");
-            var initResult = parseAsMap(initResp);
-            assertEquals(1, ((Number) initResult.get("id")).intValue());
-            assertNotNull(obj(initResult, "result").get("capabilities"));
+        // the server's routes asked with no socket (Call): the LSP route's answers, whatever carries them
+        LegendHttpServer httpServer = Call.lite();
+        // Initialize
+        String initResp = httpPost(httpServer, "/lsp", """
+                {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"processId":null,"rootUri":null,"capabilities":{}}}""");
+        var initResult = parseAsMap(initResp);
+        assertEquals(1, ((Number) initResult.get("id")).intValue());
+        assertNotNull(obj(initResult, "result").get("capabilities"));
 
-            // didOpen with valid code — single file → single notification (not array)
-            String openResp = httpPost(port, "/lsp", """
-                    {"jsonrpc":"2.0","method":"textDocument/didOpen","params":{"textDocument":{"uri":"file:///http-test.pure","languageId":"pure","version":1,"text":"Class test::Foo { x: String[1]; }"}}}""");
-            var openResult = parseAsMap(openResp);
-            assertEquals("textDocument/publishDiagnostics", openResult.get("method"));
-            var openParams = obj(openResult, "params");
-            assertEquals("file:///http-test.pure", openParams.get("uri"));
-            assertTrue(((List<?>) openParams.get("diagnostics")).isEmpty());
+        // didOpen with valid code — single file → single notification (not array)
+        String openResp = httpPost(httpServer, "/lsp", """
+                {"jsonrpc":"2.0","method":"textDocument/didOpen","params":{"textDocument":{"uri":"file:///http-test.pure","languageId":"pure","version":1,"text":"Class test::Foo { x: String[1]; }"}}}""");
+        var openResult = parseAsMap(openResp);
+        assertEquals("textDocument/publishDiagnostics", openResult.get("method"));
+        var openParams = obj(openResult, "params");
+        assertEquals("file:///http-test.pure", openParams.get("uri"));
+        assertTrue(((List<?>) openParams.get("diagnostics")).isEmpty());
 
-            // didOpen second file — returns JSON array of 2 notifications
-            String open2Resp = httpPost(port, "/lsp", """
-                    {"jsonrpc":"2.0","method":"textDocument/didOpen","params":{"textDocument":{"uri":"file:///http-test2.pure","languageId":"pure","version":1,"text":"Class test::Bar { y: Integer[1]; }"}}}""");
-            // HTTP layer returns JSON array when >1 notification
-            assertTrue(open2Resp.trim().startsWith("["), "Multi-file response should be JSON array");
+        // didOpen second file — returns JSON array of 2 notifications
+        String open2Resp = httpPost(httpServer, "/lsp", """
+                {"jsonrpc":"2.0","method":"textDocument/didOpen","params":{"textDocument":{"uri":"file:///http-test2.pure","languageId":"pure","version":1,"text":"Class test::Bar { y: Integer[1]; }"}}}""");
+        // HTTP layer returns JSON array when >1 notification
+        assertTrue(open2Resp.trim().startsWith("["), "Multi-file response should be JSON array");
 
-            // Health check
-            String healthResp = httpGet(port, "/health");
-            assertTrue(healthResp.contains("\"ok\""));
-        } finally {
-            httpServer.stop();
-        }
+        // Health check
+        String healthResp = httpGet(httpServer, "/health");
+        assertTrue(healthResp.contains("\"ok\""));
     }
 
     // ==================== Helpers ====================
@@ -236,20 +227,18 @@ class PureLspServerTest {
         return (Map<String, Object>) parent.get(key);
     }
 
-    private static String httpPost(int port, String path, String body) throws Exception {
-        HttpURLConnection conn = (HttpURLConnection) URI.create(
-                "http://localhost:" + port + path).toURL().openConnection();
-        conn.setRequestMethod("POST");
-        conn.setRequestProperty("Content-Type", "application/json");
-        conn.setDoOutput(true);
-        conn.getOutputStream().write(body.getBytes(StandardCharsets.UTF_8));
-        return new String(conn.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+    private static String httpPost(LegendHttpServer server, String path, String body) {
+        return answered(Call.send(server, "POST", path, body, "Content-Type: application/json"));
     }
 
-    private static String httpGet(int port, String path) throws Exception {
-        HttpURLConnection conn = (HttpURLConnection) URI.create(
-                "http://localhost:" + port + path).toURL().openConnection();
-        return new String(conn.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+    private static String httpGet(LegendHttpServer server, String path) {
+        return answered(Call.send(server, "GET", path, null));
+    }
+
+    /** An answer's body; a refusal fails the test, as reading a refused connection's stream did. */
+    private static String answered(Call.Answered answer) {
+        assertEquals(200, answer.status(), answer.text());
+        return answer.text();
     }
 
     // ==================== LspTestClient ====================

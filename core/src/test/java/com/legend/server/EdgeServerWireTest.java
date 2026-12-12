@@ -31,8 +31,14 @@ final class EdgeServerWireTest {
 
     private static LegendHttpServer server;
 
+    /** The same routes with no socket, a store of their own ({@code ServerWireTest}'s). */
+    private static LegendHttpServer direct;
+
     @TempDir
     static Path store;
+
+    @TempDir
+    static Path directStore;
 
     private static final String LAMBDA = "/api/pure/v1/grammar/grammarToJson/lambda";
 
@@ -43,6 +49,7 @@ final class EdgeServerWireTest {
         server = new LegendHttpServer(0, java.net.InetAddress.getLoopbackAddress(), LegendHttpServer.Origins.LOOPBACK,
                 store, LegendHttpServer.NO_SOURCES, com.legend.edge.EdgeServer.UPSTREAM);
         server.start();
+        direct = Call.server(directStore, LegendHttpServer.NO_SOURCES, com.legend.edge.EdgeServer.UPSTREAM);
     }
 
     @AfterAll
@@ -50,9 +57,14 @@ final class EdgeServerWireTest {
         server.stop();
     }
 
-    /** {@code requests} sent in order, their lines ({@link Wire#lines}) the ones pinned. */
+    /** {@code requests} sent in order, their lines ({@link Wire#lines}) the ones pinned; and each answered the same by
+     *  the routes with no socket ({@link Call#sameAs}). */
     private static void pinned(String lines, Wire.Request... requests) throws IOException {
-        assertEquals(lines, Wire.lines(server.getPort(), requests));
+        List<Wire.Answer> onTheWire = Wire.answers(server.getPort(), requests);
+        assertEquals(lines, Wire.lines(requests, onTheWire));
+        for (int i = 0; i < requests.length; i++) {
+            Call.sameAs(onTheWire.get(i), requests[i], direct);
+        }
     }
 
     private static Wire.Request get(String target) {
@@ -72,6 +84,25 @@ final class EdgeServerWireTest {
                 + ",\"model\":" + Json.toCompact(Map.of("_type", "text", "code", ServerWireTest.PARTY))
                 + ",\"runtime\":{\"_type\":\"runtimePointer\",\"runtime\":\"proj::RT\"}"
                 + ",\"context\":{\"_type\":\"BaseExecutionContext\"}}";
+    }
+
+    @Test
+    @DisplayName("the shipped server as the edge makes it (EdgeServer.loopback), started on a socket: lite's routes"
+            + " and legend-engine's")
+    void theShippedServer() throws IOException {
+        LegendHttpServer shipped = com.legend.edge.EdgeServer.loopback(0);
+        shipped.start();
+        try {
+            assertEquals("""
+                    POST /api/lite/v1/model/check => 200 OK |  | content-type: application/json | length 13 | {"errors":[]}
+                    GET /api/server/v1/currentUser => 200 OK |  | content-type: application/json | length 11 | "anonymous"
+                    GET /api/pure/v1/query/q1 => 500 Internal Server Error |  | content-type: application/json | length 140 | {"code":-1,"message":"Query store has not been configured properly (legend-lite: start the server with --query-store DIR)","status":"error"}
+                    """,
+                    Wire.lines(shipped.getPort(), post("/api/lite/v1/model/check", ServerWireTest.A_CLASS),
+                            get("/api/server/v1/currentUser"), get("/api/pure/v1/query/q1")));
+        } finally {
+            shipped.stop();
+        }
     }
 
     @Test
@@ -121,6 +152,7 @@ final class EdgeServerWireTest {
                     + routed.contentType() + ", x-legend-response-format: FormatNotSet | length "
                     + routed.body().length, sent.head(), arrow.label());
             assertArrayEquals(Wire.idsAsWords(routed.body()), Wire.idsAsWords(sent.body()), arrow.label());
+            Call.sameAs(sent, arrow, direct);
         }
     }
 

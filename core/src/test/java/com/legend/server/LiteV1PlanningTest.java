@@ -413,34 +413,30 @@ class LiteV1PlanningTest {
     @Test
     @DisplayName("lite's server mounts its operations: query/run over HTTP; a GET refused; user from the store")
     void theServerMountsThem() throws Exception {
-        LegendHttpServer server = new LegendHttpServer(0);
-        server.start();
-        try {
-            java.net.http.HttpClient client = java.net.http.HttpClient.newHttpClient();
-            String base = "http://localhost:" + server.getPort() + LiteV1Planning.API;
-            java.net.http.HttpResponse<String> r = client.send(java.net.http.HttpRequest.newBuilder()
-                    .uri(java.net.URI.create(base + "query/run"))
-                    .POST(java.net.http.HttpRequest.BodyPublishers.ofString(Json.toCompact(request("model", PARTY,
-                            "query", lambdaOf(SINCE), "runtime", RUNTIME, "format", "json",
-                            "params", request("since", "2022-01-01")))))
-                    .build(), java.net.http.HttpResponse.BodyHandlers.ofString());
-            assertEquals(200, r.statusCode(), r.body());
-            assertEquals("[[9223372036854775807,\"Halberd Securities\",\"2022-05-06\"]]",
-                    Json.toCompact(Json.parseObject(r.body()).get("rows")));
-            java.net.http.HttpResponse<String> get = client.send(java.net.http.HttpRequest.newBuilder()
-                    .uri(java.net.URI.create(base + "query/run")).GET().build(),
-                    java.net.http.HttpResponse.BodyHandlers.ofString());
-            assertEquals(400, get.statusCode(), get.body());
-            assertEquals("{\"kind\":\"request\",\"message\":\"lite's operations take POST, not GET: "
-                    + LiteV1Planning.API + "query/run\"}", get.body());
-            java.net.http.HttpResponse<String> user = client.send(java.net.http.HttpRequest.newBuilder()
-                    .uri(java.net.URI.create(base + "user"))
-                    .POST(java.net.http.HttpRequest.BodyPublishers.noBody()).build(),
-                    java.net.http.HttpResponse.BodyHandlers.ofString());
-            assertEquals(200, user.statusCode(), user.body());
-            assertEquals("{\"user\":\"anonymous\"}", user.body());
-        } finally {
-            server.stop();
-        }
+        // the server's routes asked with no socket (Call): that they are mounted is the routes' answer
+        LegendHttpServer server = Call.lite();
+        java.net.http.HttpClient client = Call.client(server);
+        String base = "http://localhost" + LiteV1Planning.API;
+        java.net.http.HttpResponse<String> r = client.send(java.net.http.HttpRequest.newBuilder()
+                .uri(java.net.URI.create(base + "query/run"))
+                .POST(java.net.http.HttpRequest.BodyPublishers.ofString(Json.toCompact(request("model", PARTY,
+                        "query", lambdaOf(SINCE), "runtime", RUNTIME, "format", "json",
+                        "params", request("since", "2022-01-01")))))
+                .build(), java.net.http.HttpResponse.BodyHandlers.ofString());
+        assertEquals(200, r.statusCode(), r.body());
+        assertEquals("[[9223372036854775807,\"Halberd Securities\",\"2022-05-06\"]]",
+                Json.toCompact(Json.parseObject(r.body()).get("rows")));
+        java.net.http.HttpResponse<String> get = client.send(java.net.http.HttpRequest.newBuilder()
+                .uri(java.net.URI.create(base + "query/run")).GET().build(),
+                java.net.http.HttpResponse.BodyHandlers.ofString());
+        assertEquals(400, get.statusCode(), get.body());
+        assertEquals("{\"kind\":\"request\",\"message\":\"lite's operations take POST, not GET: "
+                + LiteV1Planning.API + "query/run\"}", get.body());
+        java.net.http.HttpResponse<String> user = client.send(java.net.http.HttpRequest.newBuilder()
+                .uri(java.net.URI.create(base + "user"))
+                .POST(java.net.http.HttpRequest.BodyPublishers.noBody()).build(),
+                java.net.http.HttpResponse.BodyHandlers.ofString());
+        assertEquals(200, user.statusCode(), user.body());
+        assertEquals("{\"user\":\"anonymous\"}", user.body());
     }
 }

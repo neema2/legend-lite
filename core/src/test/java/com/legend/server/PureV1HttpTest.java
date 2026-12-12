@@ -1,7 +1,6 @@
 package com.legend.server;
 
 import com.legend.json.Json;
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -26,7 +25,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class PureV1HttpTest {
 
     private static LegendHttpServer server;
-    private static final HttpClient HTTP = HttpClient.newHttpClient();
+
+    /** The server's routes asked with no socket ({@link Call}: a route's answer is the routes', whatever carries it;
+     *  what a socket carries is {@code EdgeServerWireTest}'s). */
+    private static HttpClient http;
 
     private static final String MODEL = """
             ###Pure
@@ -45,19 +47,14 @@ class PureV1HttpTest {
 
     @BeforeAll
     static void start() throws Exception {
-        // the shipped server: lite's own with legend-engine's API mounted (D1.0b, 2026-11-12)
-        server = com.legend.edge.EdgeServer.loopback(0);
-        server.start();
-    }
-
-    @AfterAll
-    static void stop() {
-        server.stop();
+        // the shipped server's routes: lite's own with legend-engine's API mounted (D1.0b, 2026-11-12)
+        server = Call.server(null, LegendHttpServer.NO_SOURCES, com.legend.edge.EdgeServer.UPSTREAM);
+        http = Call.client(server);
     }
 
     private static HttpResponse<String> post(String path, String body) throws Exception {
-        return HTTP.send(HttpRequest.newBuilder()
-                .uri(URI.create("http://localhost:" + server.getPort() + "/api/pure/v1" + path))
+        return http.send(HttpRequest.newBuilder()
+                .uri(URI.create("http://localhost/api/pure/v1" + path))
                 .POST(HttpRequest.BodyPublishers.ofString(body)).build(),
                 HttpResponse.BodyHandlers.ofString());
     }
@@ -120,9 +117,8 @@ class PureV1HttpTest {
     @Test
     @DisplayName("only POST, and only legend-engine's own paths")
     void onlyPostAndOnlyUpstreamPaths() throws Exception {
-        HttpResponse<String> get = HTTP.send(HttpRequest.newBuilder()
-                .uri(URI.create("http://localhost:" + server.getPort()
-                        + "/api/pure/v1/execution/generatePlan")).GET().build(),
+        HttpResponse<String> get = http.send(HttpRequest.newBuilder()
+                .uri(URI.create("http://localhost/api/pure/v1/execution/generatePlan")).GET().build(),
                 HttpResponse.BodyHandlers.ofString());
         assertEquals(405, get.statusCode());
         assertEquals(404, post("/execution/somethingOfOurOwn", "{}").statusCode());
@@ -132,8 +128,8 @@ class PureV1HttpTest {
     @DisplayName("the made-up /engine/plan and /engine/execute are gone")
     void theMadeUpEndpointsAreGone() throws Exception {
         for (String path : new String[] {"/engine/plan", "/engine/execute"}) {
-            HttpResponse<String> r = HTTP.send(HttpRequest.newBuilder()
-                    .uri(URI.create("http://localhost:" + server.getPort() + path))
+            HttpResponse<String> r = http.send(HttpRequest.newBuilder()
+                    .uri(URI.create("http://localhost" + path))
                     .POST(HttpRequest.BodyPublishers.ofString("{}")).build(),
                     HttpResponse.BodyHandlers.ofString());
             assertEquals(404, r.statusCode(), path);

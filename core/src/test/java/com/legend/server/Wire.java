@@ -64,6 +64,12 @@ final class Wire {
             return status + " | " + (cors ? "cors" : "") + " | " + String.join(", ", rest) + " | " + framing;
         }
 
+        /** The status's number, or {@code -1} where no answer came. */
+        int status() {
+            String[] words = statusLine.split(" ");
+            return words.length > 1 && words[0].startsWith("HTTP/") ? Integer.parseInt(words[1]) : -1;
+        }
+
         /** {@link #head} and the body ({@link Wire#shown}). */
         String line() {
             return head() + " | " + shown(body);
@@ -143,9 +149,24 @@ final class Wire {
 
     /** Each of {@code requests} sent in order, a line each: its label, {@code =>}, its answer's {@link Answer#line}. */
     static String lines(int port, Request... requests) throws IOException {
-        StringBuilder all = new StringBuilder();
+        return lines(requests, answers(port, requests));
+    }
+
+    /** Each of {@code requests} sent in order: their answers. */
+    static List<Answer> answers(int port, Request... requests) throws IOException {
+        List<Answer> all = new ArrayList<>();
         for (Request r : requests) {
-            all.append(r.label()).append(" => ").append(r.send(port).line()).append('\n');
+            all.add(r.send(port));
+        }
+        return all;
+    }
+
+    /** {@code requests} and their {@code answers}, a line each: its label, {@code =>}, its answer's
+     *  {@link Answer#line}. */
+    static String lines(Request[] requests, List<Answer> answers) {
+        StringBuilder all = new StringBuilder();
+        for (int i = 0; i < requests.length; i++) {
+            all.append(requests[i].label()).append(" => ").append(answers.get(i).line()).append('\n');
         }
         return all.toString();
     }
@@ -240,7 +261,7 @@ final class Wire {
     }
 
     /** A header as its line; a run's id, which is each run's own, as a word. */
-    private static String header(String name, String value) {
+    static String header(String name, String value) {
         if (name.equals(LiteV1Planning.EXECUTION_HEADER.toLowerCase(Locale.ROOT))) {
             java.util.UUID.fromString(value);
             return name + ": (a run's id)";
@@ -314,6 +335,13 @@ final class Wire {
         CRC32 crc = new CRC32();
         crc.update(body);
         return "(" + body.length + " bytes, crc32 " + Long.toHexString(crc.getValue()) + ")";
+    }
+
+    /** {@code bytes} with every id and every saved record's time in them the same word: the same request's answers
+     *  from two servers then compare byte for byte. */
+    static byte[] steady(byte[] bytes) {
+        return TIME.matcher(ID.matcher(new String(bytes, StandardCharsets.ISO_8859_1)).replaceAll("(an id)"))
+                .replaceAll("$1(a time)").getBytes(StandardCharsets.ISO_8859_1);
     }
 
     /** {@code bytes} with every id in them the same word: two runs' answers then compare byte for byte. */
