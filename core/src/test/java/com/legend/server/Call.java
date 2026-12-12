@@ -36,8 +36,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * length or chunks, a client that stops reading, the cut as a closed connection) is tested on a socket
  * ({@code ServerWireTest}, {@code StreamedResponseTest}, {@code WriteStallTest}).
  *
- * <p>It holds the contract's rules a route must keep, and fails the route that breaks one: an exchange is answered
- * once, and a streamed body of a stated length is exactly that long.
+ * <p>It holds the contract's rules a route must keep, and fails the call whose route breaks one, whatever the route
+ * does with the refusal thrown into it: an exchange is answered once, no header is given after the answer went, and a
+ * streamed body of a stated length is exactly that long and is not written after its end.
  */
 final class Call implements Exchange {
 
@@ -114,6 +115,8 @@ final class Call implements Exchange {
     private int status = -1;
     private String sent = "";
     private boolean ended;
+    /** The first rule of the contract the route broke, or null ({@link #broke}). */
+    private @com.legend.base.Nullable IllegalStateException broken;
 
     private Call(String method, String target, String protocol, List<String> headers, byte[] payload) {
         this.method = method;
@@ -144,6 +147,11 @@ final class Call implements Exchange {
         } catch (IOException | RuntimeException e) {
             // what a transport ends the connection on: the cut, or no answer
             thrown = e;
+        }
+        if (call.broken != null) {
+            // whatever the route did with what was thrown into it (a catch-all that answers again swallows it)
+            throw new AssertionError("the route broke the exchange's contract, " + method + " " + target + ": "
+                    + call.broken.getMessage(), call.broken);
         }
         return new Answered(call.status, List.copyOf(call.headers), call.sent,
                 call.status == -1 ? Outcome.NOTHING : call.ended ? Outcome.ENDED : Outcome.CUT, call.body.toByteArray(),
@@ -233,7 +241,7 @@ final class Call implements Exchange {
     @Override
     public void header(String name, String value) {
         if (status != -1) {
-            throw new IllegalStateException("a header given after the answer went: " + name);
+            throw broke("a header given after the answer went: " + name);
         }
         headers.add(name.toLowerCase(Locale.ROOT) + ": " + value);
     }
@@ -277,10 +285,10 @@ final class Call implements Exchange {
             @Override
             public void write(byte[] b, int off, int len) {
                 if (ended) {
-                    throw new IllegalStateException("a streamed body written after its end");
+                    throw broke("a streamed body written after its end");
                 }
                 if (length != NOT_STATED && body.size() + len > length) {
-                    throw new IllegalStateException("a streamed body of " + length + " bytes stated, and more written");
+                    throw broke("a streamed body of " + length + " bytes stated, and more written");
                 }
                 body.write(b, off, len);
             }
@@ -288,17 +296,27 @@ final class Call implements Exchange {
             @Override
             public void close() {
                 if (length != NOT_STATED && body.size() != length) {
-                    throw new IllegalStateException("a streamed body of " + length + " bytes stated, and "
-                            + body.size() + " written");
+                    throw broke("a streamed body of " + length + " bytes stated, and " + body.size()
+                            + " written");
                 }
                 ended = true;
             }
         };
     }
 
+    /** A rule of the contract a route broke: kept, so the call fails even where the route catches what is thrown
+     *  here ({@link #send}), and thrown into the route as a transport's refusal would be. */
+    private IllegalStateException broke(String rule) {
+        IllegalStateException breach = new IllegalStateException(rule);
+        if (broken == null) {
+            broken = breach;
+        }
+        return breach;
+    }
+
     private void begin(int status, String sent) {
         if (this.status != -1) {
-            throw new IllegalStateException("an exchange is answered once: " + this.status + ", then " + status);
+            throw broke("an exchange is answered once: " + this.status + ", then " + status);
         }
         this.status = status;
         this.sent = sent;

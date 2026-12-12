@@ -56,7 +56,9 @@ public interface Exchange {
      */
     String protocol();
 
-    /** The request's body, to be read once. */
+    /** The request's body, to be read once. No limit on its size is part of this contract: a transport reads what
+     *  the client sends, as the JDK's server does today, and a limit comes as a setting of the transport that has one
+     *  (the serving path's step 2). */
     InputStream body();
 
     // ---- what a route writes --------------------------------------------------------------------------------------
@@ -67,8 +69,9 @@ public interface Exchange {
     /** The answer sent with no body: {@code status} and the headers given. The exchange is over. */
     void none(int status) throws IOException;
 
-    /** The answer sent in one piece: {@code status}, the headers given, then {@code body}, its length stated. The
-     *  exchange is over. */
+    /** The answer sent in one piece: {@code status}, the headers given, then {@code body}, all of it in hand, so a
+     *  transport can state its length (how a body of no bytes is framed is the transport's own: the JDK's adapter
+     *  sends it as chunks with none). The exchange is over. */
     void whole(int status, byte[] body) throws IOException;
 
     /**
