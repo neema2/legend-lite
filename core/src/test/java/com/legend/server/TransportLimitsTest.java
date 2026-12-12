@@ -45,9 +45,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * first byte or between two writes, for longer than the limit, is not taken for a client gone. That a run on a kept
  * database lets it go when its answer's write fails is {@code LiteV1PlanningTest.aFailedStreamLetsItsKeptDatabaseGo}'s.
  *
- * <p>THE REST: the routes that run a query are admitted a few at once, the others waiting with no thread, and every
- * other route answers meanwhile; a body over the limit is refused, a 413 that names the limit; a stop waits for the
- * request inside.
+ * <p>THE REST (the plan's D4: each limit a flag of the server's, each default read from the machine): the routes that
+ * run a query are admitted a few at once, the others waiting with no thread; every other route but health is admitted
+ * a few at once under a limit of its own, outside the first; health answers with both limits full; a body over the
+ * limit is refused, a 413 that names the limit; a stop waits for the request inside.
  */
 final class TransportLimitsTest {
 
@@ -62,10 +63,9 @@ final class TransportLimitsTest {
     private static LegendHttpServer server;
     private static com.legend.server.jetty.JettyTransport transport;
 
-    /** The limits here: two of the routes that run a query inside at once, two threads beyond them, a body of 1 KiB
+    /** The limits here: two of the routes that run a query inside at once, two of every other route, a body of 1 KiB
      *  at most, a stop that waits five seconds. */
-    private static final com.legend.server.jetty.JettyTransport.Limits LIMITS =
-            new com.legend.server.jetty.JettyTransport.Limits(2, 2, 1024, Duration.ofSeconds(5));
+    private static final Transport.Limits LIMITS = new Transport.Limits(2, 2, 1024, Duration.ofSeconds(5));
 
     /** {@code /test/data}: the route that stands for one running a query (the mount names it so: its {@code runs}).
      *  It waits until it is let go. */
@@ -91,6 +91,34 @@ final class TransportLimitsTest {
                 return new LiteV1Api.Answer(500, "interrupted");
             } finally {
                 INSIDE.decrementAndGet();
+            }
+        }
+    };
+
+    /** {@code /test/held}: a route that runs no query (the mount names it in no list). It waits until it is let
+     *  go. */
+    private static final CountDownLatch HELD_GO = new CountDownLatch(1);
+    private static final AtomicInteger HELD = new AtomicInteger();
+    private static final AtomicInteger MOST_HELD = new AtomicInteger();
+    private static final LegendHttpServer.Routes HOLDS = new LegendHttpServer.Routes() {
+        @Override
+        public String prefix() {
+            return "/test/held";
+        }
+
+        @Override
+        public LiteV1Api.Answer answer(String method, String path, String rawQuery, String body,
+                LiteV1Api.Response response) {
+            int now = HELD.incrementAndGet();
+            MOST_HELD.accumulateAndGet(now, Math::max);
+            try {
+                return HELD_GO.await(30, TimeUnit.SECONDS) ? new LiteV1Api.Answer(200, "held")
+                        : new LiteV1Api.Answer(500, "never let go");
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return new LiteV1Api.Answer(500, "interrupted");
+            } finally {
+                HELD.decrementAndGet();
             }
         }
     };
@@ -185,7 +213,7 @@ final class TransportLimitsTest {
     @BeforeAll
     static void start() throws IOException {
         Served.Carried carried = Served.on(context -> new LegendHttpServer.Mounted(
-                List.of(ENDLESS, SIZED, DATA, ECHO, THINKS), List.of("/test/data")), LIMIT, LIMITS);
+                List.of(ENDLESS, SIZED, DATA, HOLDS, ECHO, THINKS), List.of("/test/data")), LIMIT, LIMITS);
         server = carried.server();
         transport = carried.transport();
         server.start();
@@ -262,7 +290,8 @@ final class TransportLimitsTest {
         assertEquals(Duration.ofSeconds(7), Transport.Listen.stall("7"));
         assertEquals(Duration.ofSeconds(29), Transport.Listen.stall(" 29 "));
         assertEquals(Duration.ofSeconds(5), Transport.Listen.stall("+5"));
-        assertEquals(Duration.ofSeconds(29), new Transport.Listen(here, 0, Transport.Listen.stall("29")).stall());
+        assertEquals(Duration.ofSeconds(29),
+                new Transport.Listen(here, 0, Transport.Listen.stall("29"), LIMITS).stall());
         var notANumber = org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
                 () -> Transport.Listen.stall("soon"));
         assertTrue(notANumber.getMessage().contains("--write-stall takes a whole number of seconds, not soon"),
@@ -272,7 +301,7 @@ final class TransportLimitsTest {
         for (String refused : List.of("0", "-5", "30", "+30", "31", "86400", String.valueOf(Long.MAX_VALUE),
                 "99999999999999999999", "-99999999999999999999")) {
             var e = org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
-                    () -> new Transport.Listen(here, 0, Transport.Listen.stall(refused)), refused);
+                    () -> new Transport.Listen(here, 0, Transport.Listen.stall(refused), LIMITS), refused);
             assertTrue(e.getMessage().startsWith("--write-stall must be more than 0 and less than 30 seconds"),
                     e.getMessage());
             assertTrue(e.getMessage().endsWith("not " + refused), e.getMessage());
@@ -281,7 +310,7 @@ final class TransportLimitsTest {
         for (Duration refused : List.of(Duration.ZERO, Duration.ofSeconds(30), Duration.ofSeconds(Long.MAX_VALUE),
                 Duration.ofSeconds(-1))) {
             var e = org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
-                    () -> new Transport.Listen(here, 0, refused), refused.toString());
+                    () -> new Transport.Listen(here, 0, refused, LIMITS), refused.toString());
             assertTrue(e.getMessage().startsWith("--write-stall must be more than 0 and less than 30 seconds"),
                     e.getMessage());
         }
@@ -290,13 +319,73 @@ final class TransportLimitsTest {
                 "the usage names the ceiling: " + LegendHttpServer.USAGE);
         assertTrue(Transport.Listen.DEFAULT_STALL.compareTo(Transport.Listen.STALL_CEILING) < 0,
                 "the default limit is under the ceiling");
-        // the standing limits beside it (the plan's table; the numbers are the user's to rule, D4)
-        var standing = com.legend.server.jetty.JettyTransport.Limits.standard();
-        int cores = Runtime.getRuntime().availableProcessors();
-        assertEquals(Math.max(8, 2 * cores), standing.runs());
-        assertEquals(Math.max(4, cores), standing.control());
+    }
+
+    @Test
+    @DisplayName("--max-queries, --max-control, --max-body, --stop-wait: each read from the machine or stated once"
+            + " unless named; a value that is no whole number in its range refused by name")
+    void theOtherLimitsAreSettings() {
+        // unless named: the machine's processors for the queries (HOMEWORK.md 15: more finish no sooner), the same
+        // and four at least for every other route, 64 MiB, ten seconds
+        int processors = Runtime.getRuntime().availableProcessors();
+        Transport.Limits standing = Transport.Limits.named(null, null, null, null);
+        assertEquals(processors, standing.queries());
+        assertEquals(Math.max(4, processors), standing.control());
         assertEquals(64L << 20, standing.body());
         assertEquals(Duration.ofSeconds(10), standing.stop());
+        // named: each alone, the others as they stood
+        assertEquals(new Transport.Limits(32, standing.control(), standing.body(), standing.stop()),
+                Transport.Limits.named("32", null, null, null));
+        assertEquals(new Transport.Limits(standing.queries(), 3, standing.body(), standing.stop()),
+                Transport.Limits.named(null, " 3 ", null, null));
+        assertEquals(new Transport.Limits(standing.queries(), standing.control(), 256L << 20, standing.stop()),
+                Transport.Limits.named(null, null, "+256", null));
+        assertEquals(new Transport.Limits(standing.queries(), standing.control(), standing.body(), Duration.ZERO),
+                Transport.Limits.named(null, null, null, "0"));
+        assertEquals(new Transport.Limits(10_000, 10_000, 2_047L << 20, Duration.ofHours(1)),
+                Transport.Limits.named("10000", "10000", "2047", "3600"), "each at its most");
+        // refused by name: no whole number, or one out of its range, however long
+        record Refused(String flag, String range, List<String> values) {
+        }
+        for (Refused r : List.of(
+                new Refused("--max-queries", "from 1 to 10000", List.of("0", "-1", "10001", "many", "1.5", "",
+                        "99999999999999999999")),
+                new Refused("--max-control", "from 1 to 10000", List.of("0", "-4", "10001", "few",
+                        "99999999999999999999")),
+                new Refused("--max-body", "from 1 to 2047", List.of("0", "2048", "64MiB", "-64",
+                        "99999999999999999999")),
+                new Refused("--stop-wait", "from 0 to 3600", List.of("-1", "3601", "soon",
+                        "99999999999999999999")))) {
+            for (String value : r.values()) {
+                var e = org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                        () -> Transport.Limits.named(
+                                r.flag().equals("--max-queries") ? value : null,
+                                r.flag().equals("--max-control") ? value : null,
+                                r.flag().equals("--max-body") ? value : null,
+                                r.flag().equals("--stop-wait") ? value : null), r.flag() + " " + value);
+                assertTrue(e.getMessage().startsWith(r.flag() + " "), e.getMessage());
+                assertTrue(e.getMessage().contains(r.range()), e.getMessage());
+                assertTrue(e.getMessage().endsWith("not " + value), e.getMessage());
+            }
+        }
+        // and limits given as numbers (the record's own check)
+        for (org.junit.jupiter.api.function.Executable refused : List.<org.junit.jupiter.api.function.Executable>of(
+                () -> new Transport.Limits(0, 1, 1, Duration.ZERO),
+                () -> new Transport.Limits(1, 0, 1, Duration.ZERO),
+                () -> new Transport.Limits(1, 10_001, 1, Duration.ZERO),
+                () -> new Transport.Limits(1, 1, 0, Duration.ZERO),
+                () -> new Transport.Limits(1, 1, (2_047L << 20) + 1, Duration.ZERO),
+                () -> new Transport.Limits(1, 1, 1, Duration.ofSeconds(-1)),
+                () -> new Transport.Limits(1, 1, 1, Duration.ofSeconds(Long.MAX_VALUE)))) {
+            org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class, refused);
+        }
+        // the usage names each flag, and the server's start says what is in force
+        for (String flag : List.of("--max-queries N", "--max-control N", "--max-body MIB", "--stop-wait SECONDS")) {
+            assertTrue(LegendHttpServer.USAGE.contains(flag), flag + ": " + LegendHttpServer.USAGE);
+        }
+        assertEquals("32 queries at once (--max-queries), 3 other requests (--max-control), a body of 256 MiB at most"
+                + " (--max-body), a stop that waits 7 s (--stop-wait); " + processors + " processors",
+                Transport.Limits.named("32", "3", "256", "7").said());
     }
 
     @Test
@@ -338,31 +427,41 @@ final class TransportLimitsTest {
     }
 
     @Test
-    @DisplayName("the routes that run a query: two inside at once here, the others waiting with no thread; health"
-            + " answers meanwhile; none is refused")
-    void theRoutesThatRunAQueryAreAdmittedAFewAtOnce() throws Exception {
+    @DisplayName("two limits, neither inside the other: of the routes that run a query two inside at once here, of"
+            + " every other route two, the rest of each waiting with no thread; health and a preflight answer with"
+            + " both full; none is refused")
+    void theRoutesAreAdmittedAFewAtOnceUnderTwoLimits() throws Exception {
         int asked = 8;
+        int askedOthers = 6;
         List<CompletableFuture<Http.Response>> answers = new ArrayList<>();
-        try (var clients = java.util.concurrent.Executors.newFixedThreadPool(asked)) {
+        List<CompletableFuture<Http.Response>> others = new ArrayList<>();
+        try (var clients = java.util.concurrent.Executors.newFixedThreadPool(asked + askedOthers)) {
             for (int i = 0; i < asked; i++) {
-                answers.add(CompletableFuture.supplyAsync(() -> {
-                    try {
-                        return Http.post(server.getPort(), "/test/data", "", null);
-                    } catch (IOException e) {
-                        throw new java.io.UncheckedIOException(e);
-                    }
-                }, clients));
+                answers.add(CompletableFuture.supplyAsync(() -> post("/test/data"), clients));
             }
             // every request has arrived: two inside, six waiting
             long until = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
-            while ((INSIDE.get() < LIMITS.runs() || transport.waiting() < asked - LIMITS.runs())
+            while ((INSIDE.get() < LIMITS.queries() || transport.waiting() < asked - LIMITS.queries())
                     && System.nanoTime() < until) {
                 Thread.sleep(10);
             }
-            assertEquals(LIMITS.runs(), INSIDE.get(), "inside at once");
-            assertEquals(asked - LIMITS.runs(), transport.waiting(), "waiting for a turn");
-            // a waiting request holds no thread: the pool has only two threads beyond those inside and Jetty's own,
-            // six wait, and health is still answered at once, many times over
+            assertEquals(LIMITS.queries(), INSIDE.get(), "inside at once");
+            assertEquals(asked - LIMITS.queries(), transport.waiting(), "waiting for a turn");
+            // the other routes' limit is its own: with the queries' full and six waiting, two of a route that runs
+            // no query are let in, and the other four wait behind those two alone
+            for (int i = 0; i < askedOthers; i++) {
+                others.add(CompletableFuture.supplyAsync(() -> post("/test/held"), clients));
+            }
+            until = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+            while ((HELD.get() < LIMITS.control() || transport.waitingControl() < askedOthers - LIMITS.control())
+                    && System.nanoTime() < until) {
+                Thread.sleep(10);
+            }
+            assertEquals(LIMITS.control(), HELD.get(), "of the other routes, inside at once");
+            assertEquals(askedOthers - LIMITS.control(), transport.waitingControl(), "of the other routes, waiting");
+            assertEquals(asked - LIMITS.queries(), transport.waiting(), "the queries' line is the queries' alone");
+            // both limits full, ten requests waiting, and none of them holds a thread: health is under neither
+            // limit, and is answered at once, many times over, on the threads no limit can take
             long worst = 0;
             for (int i = 0; i < 20; i++) {
                 long t0 = System.nanoTime();
@@ -371,23 +470,48 @@ final class TransportLimitsTest {
                 assertEquals(200, health.status(), health.text());
             }
             assertTrue(worst < TimeUnit.SECONDS.toNanos(2), "health at worst, ms: " + worst / 1_000_000);
-            // a preflight of the limited route is not one that runs a query: it does not wait either
-            Http.Response preflight = send("OPTIONS /test/data HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n");
-            assertEquals(204, preflight.status());
-            // and a wait for a turn is not a client gone: the six wait past the limit on a write, with nothing read
+            // a preflight runs nothing, so it is under neither limit either, whichever route it asks about
+            for (String route : List.of("/test/data", "/test/held")) {
+                Http.Response preflight = send("OPTIONS " + route + " HTTP/1.1\r\nHost: localhost\r\n"
+                        + "Connection: close\r\n\r\n");
+                assertEquals(204, preflight.status(), route);
+            }
+            // and a wait for a turn is not a client gone: the ten wait past the limit on a write, with nothing read
             // or written on their connections, and are answered whole all the same
             Thread.sleep(LIMIT.toMillis() * 5 / 2);
-            assertEquals(asked - LIMITS.runs(), transport.waiting(), "still waiting, past the limit on a write");
+            assertEquals(asked - LIMITS.queries(), transport.waiting(), "still waiting, past the limit on a write");
+            assertEquals(askedOthers - LIMITS.control(), transport.waitingControl(), "the others still waiting too");
+            // the queries let go while the other routes' limit is still full: all eight run, so the other routes'
+            // line holds no query back
             LET_GO.countDown();
             for (CompletableFuture<Http.Response> answer : answers) {
                 Http.Response got = answer.get(20, TimeUnit.SECONDS);
                 assertEquals(200, got.status(), got.text());
                 assertEquals("ran", got.text());
             }
-            assertEquals(LIMITS.runs(), MOST_INSIDE.get(), "never more inside than the limit");
+            assertEquals(LIMITS.queries(), MOST_INSIDE.get(), "never more inside than the limit");
             assertEquals(0, transport.waiting());
+            assertEquals(LIMITS.control(), HELD.get(), "the other routes' two still inside");
+            assertEquals(askedOthers - LIMITS.control(), transport.waitingControl(), "and their four still waiting");
+            HELD_GO.countDown();
+            for (CompletableFuture<Http.Response> answer : others) {
+                Http.Response got = answer.get(20, TimeUnit.SECONDS);
+                assertEquals(200, got.status(), got.text());
+                assertEquals("held", got.text());
+            }
+            assertEquals(LIMITS.control(), MOST_HELD.get(), "never more of the other routes inside than their limit");
+            assertEquals(0, transport.waitingControl());
         } finally {
             LET_GO.countDown();
+            HELD_GO.countDown();
+        }
+    }
+
+    private static Http.Response post(String path) {
+        try {
+            return Http.post(server.getPort(), path, "", null);
+        } catch (IOException e) {
+            throw new java.io.UncheckedIOException(e);
         }
     }
 

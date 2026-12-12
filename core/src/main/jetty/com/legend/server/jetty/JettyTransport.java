@@ -41,63 +41,36 @@ import java.util.List;
  * is handed this one's {@link #MAKER} by the module's {@link Main}.
  *
  * <p>It carries each request to the server's routes as an {@link Exchange} and sends what they write, deciding nothing
- * about an answer. What is its own, each a setting of a class Jetty ships ({@link Limits}):
+ * about an answer. What is its own, each a setting of a class Jetty ships, at the limits the server's settings name
+ * ({@link Transport.Limits}: each a flag, each default read from the machine; the plan's D4):
  * <ul>
  *   <li><b>Threads:</b> one pool of platform threads (a native driver's call would hold a virtual thread's carrier:
- *       the homework's section 14 measured it), sized for the requests that run a query, room for every other route,
- *       and the acceptor and selectors Jetty takes from the same pool.</li>
+ *       the homework's section 14 measured it), sized for the requests that run a query, those of every other route,
+ *       the paths answered always, and the acceptor and selectors Jetty takes from the same pool.</li>
  *   <li><b>The requests that run a query</b> ({@link Transport.Binder}'s {@code runs}): {@link QoSHandler} admits
- *       {@link Limits#runs} at once; one over the limit waits, holding no thread, and none is refused (a refusal,
- *       "busy", is the design's step 6). Every other route is outside the limit, so health, the LSP, compile and plan
- *       always have a thread.</li>
+ *       {@link Transport.Limits#queries} at once; one over the limit waits, holding no thread, and none is refused (a
+ *       refusal, "busy", is the design's step 6).</li>
+ *   <li><b>Every other route</b> (the LSP, compile, plan, the stores): a second {@link QoSHandler}, outside the
+ *       first, admits {@link Transport.Limits#control} at once, the others waiting likewise. <b>The paths answered
+ *       always</b> ({@code always}: health), a preflight and the transport's own refusals are under neither: the pool
+ *       keeps threads no limit can take ({@link #FREE}), so health answers with both limits full.</li>
  *   <li><b>A client that accepts no bytes:</b> the connector's idle timeout is the write stall
  *       ({@link Transport.Listen#stall}): a write that makes no progress that long fails, the route's write throws, and
  *       the answer is cut, so its run lets its database go. A request that only computes is not idle: the idle
  *       listener answers so whenever Jetty asks, which it does only while no read or write is pending (the homework's
  *       section 9).</li>
- *   <li><b>A request's body:</b> {@link SizeLimitHandler}, {@link Limits#body} bytes on every route, refused as a 413
- *       that names the limit. <b>Its headers:</b> Jetty's default, 8 KiB.</li>
- *   <li><b>Stop:</b> no new request is taken, those inside are waited for up to {@link Limits#stop}, then the
- *       connections are closed and the threads interrupted.</li>
+ *   <li><b>A request's body:</b> {@link SizeLimitHandler}, {@link Transport.Limits#body} bytes on every route,
+ *       refused as a 413 that names the limit. <b>Its headers:</b> Jetty's default, 8 KiB.</li>
+ *   <li><b>Stop:</b> no new request is taken, those inside are waited for up to {@link Transport.Limits#stop}, then
+ *       the connections are closed and the threads interrupted.</li>
  * </ul>
  */
 public final class JettyTransport implements Transport {
 
-    static {
-        // before the first class of Jetty's is initialized: its loggers are asked for in their static initializers
-        Logs.install();
-    }
-
-    /** The module's transport for the server's settings, at the standing limits: what {@link Main} hands the core. */
-    public static final Transport.Maker MAKER = maker(Limits.standard());
-
-    /** The module's transport at {@code limits}. */
-    public static Transport.Maker maker(Limits limits) {
-        return listen -> (routes, runs) -> new JettyTransport(listen, routes, runs, limits);
-    }
-
-    /**
-     * The transport's limits beside the write stall, each a setting (numbers the user rules: the plan's D4; these are
-     * the plan's recommendation). {@code runs}: the requests that run a query inside at once. {@code control}: the
-     * threads kept beyond those, for every other route. {@code body}: the most bytes a request's body may have.
-     * {@code stop}: how long a stop waits for the requests inside.
-     */
-    public record Limits(int runs, int control, long body, Duration stop) {
-        public Limits {
-            if (runs < 1 || control < 1 || body < 1 || stop.isNegative()) {
-                throw new IllegalArgumentException("a transport's limits are each at least 1, and its stop no less than"
-                        + " none: " + runs + ", " + control + ", " + body + ", " + stop);
-            }
-        }
-
-        /** The standing limits: as many queries at once as P0's pool had threads ({@code max(8, 2 x cores)}: the
-         *  Arrow data path's P0, 2026-12-07), {@code max(4, cores)} threads beyond them, 64 MiB for a body (a model
-         *  travels in it), 10 s to stop (P0's wait for its handlers). */
-        public static Limits standard() {
-            int cores = Runtime.getRuntime().availableProcessors();
-            return new Limits(Math.max(8, 2 * cores), Math.max(4, cores), 64L * 1024 * 1024, Duration.ofSeconds(10));
-        }
-    }
+    /** The module's transport for the server's settings, its limits among them ({@link Transport.Listen}): what
+     *  {@link Main} hands the core. */
+    public static final Transport.Maker MAKER =
+            listen -> (routes, runs, always) -> new JettyTransport(listen, routes, runs, always);
 
     /** One thread accepts; Jetty's own default of selectors, written out so the pool's size is arithmetic and not a
      *  default read back (the homework's section 11: Jetty takes its acceptors and selectors from the handlers' pool,
@@ -108,14 +81,20 @@ public final class JettyTransport implements Transport {
         return Math.max(1, Math.min(4, Runtime.getRuntime().availableProcessors() / 2));
     }
 
+    /** The threads no limit can take: for the paths answered always (health), a preflight and the transport's own
+     *  refusals, each a moment's work. Two, so one health check never waits for another. */
+    private static final int FREE = 2;
+
     private final Server server;
     private final ServerConnector connector;
-    private final QoSHandler admitted;
+    private final QoSHandler queries;
+    private final QoSHandler control;
 
-    private JettyTransport(Transport.Listen listen, Transport.Handler routes, List<String> runs, Limits limits)
+    private JettyTransport(Transport.Listen listen, Transport.Handler routes, List<String> runs, List<String> always)
             throws IOException {
+        Transport.Limits limits = listen.limits();
         int selectors = selectors();
-        int threads = limits.runs() + limits.control() + ACCEPTORS + selectors;
+        int threads = limits.queries() + limits.control() + FREE + ACCEPTORS + selectors;
         QueuedThreadPool pool = new QueuedThreadPool(threads, Math.min(8, threads));
         pool.setName("legend-http");
         this.server = new Server(pool);
@@ -132,15 +111,14 @@ public final class JettyTransport implements Transport {
         connector.setIdleTimeout(listen.stall().toMillis());
         server.addConnector(connector);
 
-        this.admitted = new QoSHandler(new Routes(routes));
-        admitted.include(request -> runsAQuery(request, runs));
-        admitted.setMaxRequestCount(limits.runs());
-        // one over the limit waits, however many wait (a negative count is Jetty's "no limit"; its default refuses
-        // the 1025th) and however long (zero is its "forever"): nothing is refused before the design's step 6
-        admitted.setMaxSuspendedRequestCount(-1);
-        admitted.setMaxSuspend(Duration.ZERO);
+        // two limits, neither inside the other's count: a request is under the first if its path runs a query, under
+        // the second if it is any other route but one answered always, and under none if it is a preflight
+        this.control = admitting(new Routes(routes), limits.control(),
+                request -> under(request, runs, always) == Under.CONTROL);
+        this.queries = admitting(control, limits.queries(),
+                request -> under(request, runs, always) == Under.QUERIES);
         SizeLimitHandler sized = new SizeLimitHandler(limits.body(), -1);
-        sized.setHandler(new NeverIdle(admitted));
+        sized.setHandler(new NeverIdle(queries));
         // the transport's own refusals (a body over the limit, a request line or headers it cannot read) are Jetty's
         // error handler's, in plain text unless the client asks for HTML or JSON; no route writes them
         ErrorHandler refusals = new ErrorHandler();
@@ -162,27 +140,49 @@ public final class JettyTransport implements Transport {
         }
     }
 
-    /** Whether {@code request} is one of the routes that run a query: its path starts with one of {@code runs}, by its
-     *  characters, the rule the routes choose by. A preflight is never one: it runs nothing. */
-    private static boolean runsAQuery(Request request, List<String> runs) {
+    /** {@code next} behind a limit of {@code most} of the requests {@code limited} takes, inside at once: one over
+     *  it waits, however many wait (a negative count is Jetty's "no limit"; its default refuses the 1025th) and
+     *  however long (zero is its "forever"). Nothing is refused before the design's step 6. */
+    private static QoSHandler admitting(org.eclipse.jetty.server.Handler next, int most,
+            java.util.function.Predicate<Request> limited) {
+        QoSHandler admitting = new QoSHandler(next);
+        admitting.include(limited);
+        admitting.setMaxRequestCount(most);
+        admitting.setMaxSuspendedRequestCount(-1);
+        admitting.setMaxSuspend(Duration.ZERO);
+        return admitting;
+    }
+
+    /** Which limit a request is under. */
+    private enum Under { QUERIES, CONTROL, NONE }
+
+    /** The limit {@code request} is under, by its path's characters, the rule the routes choose by: the queries' if
+     *  it starts with one of {@code runs}; none if it starts with one of {@code always}; else the other routes'. A
+     *  preflight is under none (it runs nothing), and neither is a target no route will see. */
+    private static Under under(Request request, List<String> runs, List<String> always) {
         if ("OPTIONS".equals(request.getMethod())) {
-            return false;
+            return Under.NONE;
         }
         String path;
         try {
             path = target(request).getPath();
         } catch (URISyntaxException unreadable) {
-            return false;   // refused where the routes would have been called (Routes), running nothing
+            return Under.NONE;   // refused where the routes would have been called (Routes), running nothing
         }
         if (path == null) {
-            return false;
+            return Under.NONE;
         }
         for (String run : runs) {
             if (path.startsWith(run)) {
-                return true;
+                return Under.QUERIES;
             }
         }
-        return false;
+        for (String free : always) {
+            if (path.startsWith(free)) {
+                return Under.NONE;
+            }
+        }
+        return Under.CONTROL;
     }
 
     /** The request's target as {@link URI} reads it: the reading the routes had under the JDK's server, which made a
@@ -200,8 +200,8 @@ public final class JettyTransport implements Transport {
         }
     }
 
-    /** Stopped: no new request taken, those inside waited for ({@link Limits#stop}), then the connections closed and
-     *  the threads interrupted. A handler inside a native driver's call may not hear the interrupt; it then runs on,
+    /** Stopped: no new request taken, those inside waited for ({@link Transport.Limits#stop}), then the connections
+     *  closed and the threads interrupted. A handler inside a native driver's call may not hear the interrupt; it then runs on,
      *  holding its database (as before this transport: the design's step 3 adds the cancel). */
     @Override
     public void stop() {
@@ -220,13 +220,18 @@ public final class JettyTransport implements Transport {
     /** The requests that run a query and wait for a turn now: read by the tests of the limit (and by the design's
      *  step 6, where "busy" is answered). */
     public int waiting() {
-        return admitted.getSuspendedRequestCount();
+        return queries.getSuspendedRequestCount();
+    }
+
+    /** The requests of the other routes that wait for a turn now. */
+    public int waitingControl() {
+        return control.getSuspendedRequestCount();
     }
 
     /**
-     * A request that has arrived is never idle, whatever it waits for: its turn among the requests that run a query
-     * (so this stands before the {@link QoSHandler}: a request with no listener is failed by the timeout, and one
-     * waiting for a turn has not reached the routes), or its route's computing. Jetty asks only while no read or write
+     * A request that has arrived is never idle, whatever it waits for: its turn under a limit (so this stands before
+     * both {@link QoSHandler}s: a request with no listener is failed by the timeout, and one waiting for a turn has
+     * not reached the routes), or its route's computing. Jetty asks only while no read or write
      * is pending; a write that makes no progress, or a body that stops coming, fails by the same timeout without
      * asking (HOMEWORK.md 9).
      */

@@ -43,7 +43,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 final class Call implements Exchange {
 
     /** A server's transport that binds nothing: its routes are called through {@link Call}. */
-    static final Transport.Binder NO_SOCKET = (routes, runs) -> new Transport() {
+    static final Transport.Binder NO_SOCKET = (routes, runs, always) -> new Transport() {
         @Override
         public void start() {
             throw new IllegalStateException("this server has no socket: its routes are called directly (Call)");

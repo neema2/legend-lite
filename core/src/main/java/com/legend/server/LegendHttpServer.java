@@ -83,8 +83,9 @@ public class LegendHttpServer {
     /**
      * What a mount hands the server, plain data: its {@code modules}, and {@code runs}, the paths under them whose
      * routes run a query on a database (a request's decoded path starts with one). The server hands the paths on to
-     * its transport, which bounds how many such requests are inside at once ({@link Transport.Binder}: the serving
-     * path's step 2, 2026-12-12); nothing else reads them, and no route is chosen by them.
+     * its transport, which bounds how many such requests are inside at once ({@link Transport.Binder},
+     * {@link Transport.Limits#queries}: the serving path's step 2, 2026-12-12); nothing else reads them, and no route
+     * is chosen by them.
      */
     public record Mounted(List<Routes> modules, List<String> runs) {
         public Mounted {
@@ -104,6 +105,10 @@ public class LegendHttpServer {
 
     /** Lite's own routes that run a query on a database ({@link Mounted#runs}'s meaning): {@code query/run}. */
     static final List<String> RUNS = List.of("/api/lite/v1/query/run");
+
+    /** The paths answered whatever is inside, under no limit of the transport's ({@link Transport.Binder}): health,
+     *  which whoever watches the server asks while every turn is taken (the serving path's step 2, D4). */
+    static final List<String> ALWAYS = List.of("/health");
 
     /**
      * The server's routes, carried by the transport {@code transport} binds for them: the one constructor, and it
@@ -137,7 +142,7 @@ public class LegendHttpServer {
         }
         List<String> runs = new java.util.ArrayList<>(RUNS);
         runs.addAll(mounted.runs());
-        this.transport = transport.bind(new Entry(), List.copyOf(runs));
+        this.transport = transport.bind(new Entry(), List.copyOf(runs), ALWAYS);
     }
 
     /**
@@ -751,7 +756,8 @@ public class LegendHttpServer {
     /** The server's command line, its {@code --help}. */
     static final String USAGE = """
             legend-lite server: [PORT] [--query-store DIR] [--sources DIR]... [--engine NAME] [--query-log FILE]
-                                [--write-stall SECONDS] [--help]
+                                [--write-stall SECONDS] [--max-queries N] [--max-control N] [--max-body MIB]
+                                [--stop-wait SECONDS] [--help]
               PORT                the port to listen on (or $PORT; 8080 by default)
               --query-store DIR   the saved queries' directory (DataCube's saved pages in DIR/dataCube)
               --sources DIR       a folder a model's file: sources may read, repeatable (or $LEGEND_LITE_SOURCE_DIRS,
@@ -765,6 +771,17 @@ public class LegendHttpServer {
               --write-stall SECONDS  cut a streamed answer whose client has accepted no bytes for SECONDS, so its run
                                   lets its database go (20 by default; more than 0 and less than 30; a stalled
                                   client holds its database for about that long, and the requests behind it wait)
+              --max-queries N     the most requests that run a query inside at once; one over it waits for a turn
+                                  (the machine's processors by default: more finish no sooner on a database in
+                                  this process and each holds memory; raise it where queries run on another
+                                  machine; 1 to 10000)
+              --max-control N     the most requests of every other route inside at once (compile, plan, the LSP,
+                                  the stores; the processors by default, 4 at least; 1 to 10000); /health is under
+                                  neither limit and always answers
+              --max-body MIB      the most a request's body may be, in MiB; one over it is refused, a 413 (64 by
+                                  default; 1 to 2047)
+              --stop-wait SECONDS how long a stop waits for the requests inside before it ends them (10 by
+                                  default; 0 to 3600)
             Environment: LEGEND_LITE_BIND (the listen address, loopback by default), LEGEND_LITE_ALLOWED_ORIGINS (the
             pages beside loopback that may call it), LEGEND_LITE_SOURCE_DIRS (as
             --sources).""";
@@ -868,7 +885,8 @@ public class LegendHttpServer {
     /** A server started from the command line's {@code args} and the environment (the port, {@code --query-store DIR},
      *  {@code --sources DIR}..., {@code LEGEND_LITE_BIND}, {@code LEGEND_LITE_ALLOWED_ORIGINS},
      *  {@code LEGEND_LITE_SOURCE_DIRS}), {@code mount}'s modules beside lite's own routes, carried by the transport
-     *  {@code transport} makes for the address, the port and the write stall the settings name. */
+     *  {@code transport} makes for the address, the port, the write stall and the limits the settings name
+     *  ({@link Transport.Limits}: each a flag, each default read from the machine). */
     public static void serve(String[] args, Mount mount, Transport.Maker transport) throws IOException {
         int port = 8080;
         String envPort = System.getenv("PORT");
@@ -883,6 +901,10 @@ public class LegendHttpServer {
         // a model's file: sources may read) [--help]
         java.nio.file.Path queryStore = null;
         String writeStall = null;
+        String maxQueries = null;
+        String maxControl = null;
+        String maxBody = null;
+        String stopWait = null;
         for (int i = 0; i < args.length; i++) {
             if ("--help".equals(args[i]) || "-h".equals(args[i])) {
                 System.out.println(USAGE);
@@ -899,6 +921,16 @@ public class LegendHttpServer {
                 // 10, accepted by the owner 2026-12-09); read where the server is made, a value that is no whole
                 // number of seconds from 1 to 29 refusing the start by name
                 writeStall = args[++i];
+            } else if ("--max-queries".equals(args[i]) && i + 1 < args.length) {
+                // how much the transport takes in at once (Transport.Limits; the serving path's step 2, D4): read
+                // where the server is made, as --write-stall is, a value out of its range refusing the start by name
+                maxQueries = args[++i];
+            } else if ("--max-control".equals(args[i]) && i + 1 < args.length) {
+                maxControl = args[++i];
+            } else if ("--max-body".equals(args[i]) && i + 1 < args.length) {
+                maxBody = args[++i];
+            } else if ("--stop-wait".equals(args[i]) && i + 1 < args.length) {
+                stopWait = args[++i];
             } else if ("--query-log".equals(args[i]) && i + 1 < args.length) {
                 // the query log (step 9's S11, 2026-11-30): the planner's typed observer heard by the server, which
                 // owns the file; off unless named
@@ -930,18 +962,22 @@ public class LegendHttpServer {
                     + " file).");
         }
         LegendHttpServer server;
+        Transport.Limits limits;
         try {
+            limits = Transport.Limits.named(maxQueries, maxControl, maxBody, stopWait);
             server = new LegendHttpServer(Origins.fromEnv(System.getenv("LEGEND_LITE_ALLOWED_ORIGINS")), queryStore,
                     sources, mount,
-                    transport.at(new Transport.Listen(address, port, Transport.Listen.stall(writeStall))));
+                    transport.at(new Transport.Listen(address, port, Transport.Listen.stall(writeStall), limits)));
         } catch (IllegalArgumentException refused) {
-            // a startup setting that names no folder, or a --write-stall that is no whole number of seconds from 1 to
-            // 29: refused by name, the server not started
+            // a startup setting that names no folder, a --write-stall that is no whole number of seconds from 1 to
+            // 29, or a limit out of its range: refused by name, the server not started
             System.err.println("ERROR: " + refused.getMessage());
             System.exit(2);
             return;
         }
         server.start();
+        // what is in force, said once: each default is read from this machine (Transport.Limits)
+        System.out.println("Limits: " + limits.said());
 
         System.out.println();
         System.out.println("======================================");

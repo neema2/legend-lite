@@ -19,8 +19,7 @@ public final class Main {
     }
 
     public static void main(String[] args) throws IOException {
-        // first, before a class of Jetty's or slf4j's is initialized: Jetty's lines go to the JDK's own logger
-        Logs.install();
+        // before the first line is logged: a record on one line, unless whoever runs the server configured logging
         Logs.oneLine();
         LegendHttpServer.launch(args, JettyTransport.MAKER);
     }

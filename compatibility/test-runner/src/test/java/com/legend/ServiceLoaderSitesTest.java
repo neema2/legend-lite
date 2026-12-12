@@ -82,6 +82,14 @@ class ServiceLoaderSitesTest {
             // ships it, item 24)
             Map.entry("libedge.jar!/META-INF/services/com.legend.compiler.spec.edition.EditionRows",
                     Set.of("com.legend.edge.PureEditionRows", "com.legend.edge.EngineEditionRows")),
+            // 2026-12-12, the serving path's step 2 (docs/designs/2026-12-11-serving-path.md; the plan's D5, the user:
+            // "For logs your pick"): the transport module's logging backend, com.legend.server.jetty.Logs, named to
+            // slf4j by its service file. The SPI is slf4j's and the loader's call is slf4j's own, in its jar: no site
+            // of the product's is added (SITES is unchanged), and the provider is a class of the module that alone
+            // names slf4j, handing each of Jetty's lines to the JDK's logger. The other way to name it, the system
+            // property slf4j.provider, needed no row but had to be set before Jetty's first class was initialized
+            Map.entry("libjetty_transport.jar!/META-INF/services/org.slf4j.spi.SLF4JServiceProvider",
+                    Set.of("com.legend.server.jetty.Logs")),
             Map.entry("libmongodb_connector.jar!/META-INF/services/com.legend.exec.DatabaseConnector",
                     Set.of("com.legend.exec.MongoDbConnector")),
             Map.entry("libpostgres_cells.jar!/META-INF/services/com.legend.exec.DriverCells",

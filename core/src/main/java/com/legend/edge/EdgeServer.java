@@ -97,7 +97,7 @@ public final class EdgeServer {
     public static LegendHttpServer loopback(int port, Transport.Maker transport) throws IOException {
         return new LegendHttpServer(LegendHttpServer.Origins.LOOPBACK, null, LegendHttpServer.NO_SOURCES, UPSTREAM,
                 transport.at(new Transport.Listen(java.net.InetAddress.getLoopbackAddress(), port,
-                        Transport.Listen.DEFAULT_STALL)));
+                        Transport.Listen.DEFAULT_STALL, Transport.Limits.named(null, null, null, null))));
     }
     /** The product store's routes at legend-engine's path, each answer in legend-engine's shape and words ({@link
      *  StoreWords#engineAnswer}; J9 of the edge audit, 2026-11-17: the envelope moved here from the product's store;

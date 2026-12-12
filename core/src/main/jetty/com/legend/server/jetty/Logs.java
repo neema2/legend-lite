@@ -24,20 +24,13 @@ import java.util.concurrent.ConcurrentHashMap;
  * sets levels and destinations the JDK's way ({@code java.util.logging}'s configuration, by default: its console
  * handler prints INFO and above on standard error).
  *
- * <p>slf4j finds it by the system property {@code slf4j.provider}, which {@link #install} sets before the first class
- * of Jetty's is initialized ({@link Main}, and {@link JettyTransport}'s own initializer for whoever makes a transport
- * without the main): slf4j loads the class the property names. No service file names it, so no service loader's site
- * is added (the service file is the other answer, and the user's to choose: D5). A provider someone else names in that
- * property is left as theirs.
+ * <p>slf4j finds it by its service file ({@code META-INF/services/org.slf4j.spi.SLF4JServiceProvider} in this
+ * module's jar, a row of {@code ServiceLoaderSitesTest.PROVIDERS}; the plan's D5, the user, 2026-12-12: "For logs your
+ * pick"): the declared way, which needs nothing set before Jetty's first class is initialized and which a merged
+ * jar keeps. The loader's call is slf4j's own; no code of the product looks a provider up. Until then it was named by
+ * the system property {@code slf4j.provider}, set by the module's {@code main} and by the transport's own initializer.
  */
 public final class Logs implements SLF4JServiceProvider {
-
-    /** slf4j's own property for a provider named outright ({@code LoggerFactory.PROVIDER_PROPERTY_KEY}). */
-    private static final String PROVIDER = "slf4j.provider";
-
-    /** slf4j's own property for how much it says about itself: without it, one line a process that it took the
-     *  provider {@link #PROVIDER} names. */
-    private static final String VERBOSITY = "slf4j.internal.verbosity";
 
     /** The logger a request's one line goes to ({@code JettyTransport}'s request log), at INFO. */
     private static final System.Logger REQUESTS = System.getLogger("com.legend.server.request");
@@ -46,18 +39,8 @@ public final class Logs implements SLF4JServiceProvider {
     private final IMarkerFactory markers = new BasicMarkerFactory();
     private final MDCAdapter mdc = new NOPMDCAdapter();
 
-    /** For slf4j, which makes one by its name. */
+    /** For slf4j's loader, which makes the one its service file names. */
     public Logs() {
-    }
-
-    /** This provider named to slf4j, unless one is named already. Called before any class of Jetty's is initialized. */
-    static void install() {
-        if (System.getProperty(PROVIDER) == null) {
-            System.setProperty(PROVIDER, Logs.class.getName());
-            if (System.getProperty(VERBOSITY) == null) {
-                System.setProperty(VERBOSITY, "WARN");
-            }
-        }
     }
 
     /** {@code java.util.logging}'s own property for its console's line. */

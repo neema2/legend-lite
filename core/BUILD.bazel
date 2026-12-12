@@ -440,11 +440,16 @@ legend_java_library(
 # off by the user 2026-12-12; "Jetty yes", the same day): the one library of the product that names Jetty or slf4j
 # (tools/deps' SERVER_JARS; the jars table lists it as their one user). It adapts core's transport contract
 # (com.legend.server.Transport, Exchange) to Jetty's handler and holds the shipped server's main, handing core its
-# transport: core names none, and looks none up at run time (no ServiceLoader site). A source root of its own, so
+# transport: core names none, and looks none up at run time (no ServiceLoader site of the product's; the module's one
+# service file names its logging backend to slf4j, whose own loader reads it). A source root of its own, so
 # :server_lib's glob of com/legend/server does not swallow it.
 legend_java_library(
     name = "jetty_transport",
     srcs = glob(["src/main/jetty/**/*.java"]),
+    # slf4j's provider of the module's own (Logs), named to slf4j by its service file (the plan's D5, the user,
+    # 2026-12-12: "For logs your pick"; a row of ServiceLoaderSitesTest.PROVIDERS)
+    resources = glob(["src/main/jetty/META-INF/**"]),
+    resource_strip_prefix = "core/src/main/jetty",
     # the server's library alone, never the umbrella: its layer line (tools/deps/core-layers.txt) is these seven
     deps = [
         ":server_lib",
