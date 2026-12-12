@@ -10,9 +10,10 @@ library and JDK internals the JDK says it will remove; and it is not needed: Duc
 alone, in 117 lines, is as fast. The gain is DuckDB's export, about 10 times the JDBC read, whoever reads it.
 
 The evidence for `docs/designs/2026-12-11-serving-path.md`; the plan of work is `PLAN.md` beside this. Two cloud
-sessions' measurements (sections 1 to 5 on 2026-12-11; sections 6 to 12, the clean-sheet review's spikes, on
-2026-12-12), each run listed; nothing here is a gate, and no test reads this folder. The programs are in `probes/`,
-as run.
+sessions' measurements (sections 1 to 5 on 2026-12-11; sections 6 to 12, the clean-sheet review's spikes, section 13,
+the baseline, and section 14, the server choice revalidated, on 2026-12-12), each run listed; nothing here is a gate,
+and no test reads this folder. The programs are in `probes/`, as run (but `Hand.java`, reshaped since for section 13:
+section 3 says how).
 
 **What the review's spikes added** (sections 6 to 10). A DuckDB answer read through JDBC is built whole in native
 memory before its first row, outside the heap the scorecard caps; one connection property makes it a cursor, and the
@@ -25,6 +26,21 @@ hundred call sites, which is the size of the step that takes JDBC away.
 holds no thread. Its minimum response rate cannot tell a slow reader from a slow query, so a reader that is slow but
 never stops is bounded by the run's deadline, not by Jetty. Over HTTP/2 Jetty itself reports a client that leaves;
 HTTP/1.1, where it does not, stays the protocol every client has.
+
+**What section 13 added: the baseline.** Every measure of this path taken beside its floor, before any step, in a
+4-core container and on GitHub's runner. A request of 1,000,000 rows is 11 to 12 times DuckDB's own Arrow export of
+them, and nine tenths of it is Java work a cell at a time; the server and its socket cost nothing measurable. The
+scorecard's concurrency number is the machine's cores (GitHub's runner has 2 under its 4 processors, and the raw JDBC
+read with no server reads the same 50 there), and it should rise as the read gets cheaper. An answer in flight holds
+twice its size outside the heap, `/health` waits seconds behind data requests, and JSON sends nothing until all of it
+is built.
+
+**What section 14 added: the server choice revalidated.** Sections 4, 9, 11 and 12 ran Jetty alone. Four servers under
+the same checks, each limit set with classes the server ships: Jetty is the only one that passes every check but one,
+the client that leaves while its route computes, which none of the four passes; and it is the smallest of the four by
+bytes (Tomcat is fewer jars). Undertow comes closest, on eleven jars. Tomcat has no wait that holds no thread and no
+limit on a body. Helidon never cuts a stalled reader, and its virtual threads are held by native calls, which is what
+a DuckDB query is.
 
 ## Where and with what
 
@@ -78,7 +94,9 @@ project publishes as a stable interface, for consumers without its library). `Ha
 buffers, their lengths worked out from the format and the row count, copied out, and released. 117 lines of code, the
 JDK and the driver's jar alone; it needs `--enable-native-access=ALL-UNNAMED`, which the driver's own JNI loading
 already asks for (JDK 25, with the driver alone: `WARNING: Restricted methods will be blocked in a future release
-unless native access is enabled`).
+unless native access is enabled`). (The file in `probes/` is no longer the one this section ran: on 2026-12-12 it was
+reshaped for section 13, the same reads as one method that keeps nothing between calls, the SQL an argument; 130 lines
+with its header before, 144 after.)
 
 What the sketch does not settle:
 
@@ -319,7 +337,7 @@ system property`). The provider is about 60 lines over `slf4j-api`'s own helper 
 property names by its name (`loadExplicitlySpecified`); the other route, a `META-INF/services` file read by the JDK's
 `ServiceLoader`, was not run.
 
-## 12. HTTP/2 on the same server (`probes/H2Spike.java`, 2026-12-12)
+## 12. HTTP/2 on the same server (`probes/Http2Spike.java`, 2026-12-12)
 
 **Question** (the user, 2026-12-12): "Does http2 help?  Does everything support that".
 
@@ -363,3 +381,315 @@ After its cancel the JDK's client asked `/health` on the same connection and was
   3 and 7 proven a second time (over HTTP/2 a cut answer is a reset stream, not a body without its last chunk).
 - Not run: HTTP/2 over TLS (two more jars, `jetty-alpn-server` and `jetty-alpn-java-server`, 15 KB together), a big
   answer's speed under HTTP/2's windows, many streams on one connection against step 2's limit on data routes.
+
+## 13. The baseline: each serving measure beside its floor (`probes/ServingBaselineProbeTest.java`, 2026-12-12)
+
+**Question** (the user, 2026-12-12, asked what the scorecard's concurrency row means, and before any step was
+started): "Should we actually measure that as part of this work at understand the number and what we want it to be in
+our new version?  Same with speed and the others too?  Before we start".
+
+**What ran.** The scorecard's own bench (`ArrowScorecardTest.generate`: 1,000,000 rows of the five columns of "Where
+and with what", in a DuckDB file) and its own request (every row in id order, as Arrow: about 55 MB, from (g)'s
+553,656,128 bytes at ten times the rows), the same rows taken five ways in one JVM:
+
+| Path | What it is |
+|---|---|
+| over HTTP | `query/run` on the server, through a socket: the product, as the timing card measures it |
+| the route in process | the same route called on the test's thread, its answer written to a counter: no socket, no HTTP |
+| the raw JDBC read | the request's SQL sent through DuckDB's JDBC driver, a getter a cell: the card's reference for speed, and what the read costs before lite touches a row |
+| DuckDB's Arrow export | the same SQL's answer taken as DuckDB's Arrow stream, every buffer copied out (`Hand.java`, section 3): the read with no getter and no Java object a cell, the floor step 8 reads at |
+| the engine alone | the same SQL's rows made into a temporary table inside DuckDB, none read out |
+
+Each is taken once (the median of 7) and at 1, 2, 4 and 8 at once (the median of 5), with the process's CPU time
+beside each wall time ("cores busy" is the one over the other). Then the same with DuckDB held to one thread, the
+card's first byte and run-ahead, memory, lite's JSON, and `/health` under load. The probe asserts nothing about a time.
+
+**Where.** Three runs in this session's container (Linux x86-64, an Intel Xeon at 2.3 GHz, 4 processors on 4 cores, 15
+GB, nothing else running) and two on GitHub's `ubuntu-24.04` runner, the machine that judges the timing card (an AMD
+EPYC 7763 the first time and an Intel Xeon Platinum 8573C the second, each **4 processors on 2 cores**:
+`/proc/cpuinfo`'s `siblings` 4, `cpu cores` 2). JDK 25, DuckDB's JDBC driver
+1.5.6.0, the server's pool at 8 threads, on both. The runs on GitHub were dispatches of the perf lane (`gate.yml`,
+`gates=perf`) on a scratch branch that builds the probe as the probe's header says
+(`claude/serving-path-baseline-probe-2f1ffk`, never merged): runs 48985110820 and 48985809445, the second with one
+more printed line so that the cache held no answer for it. The container's first run
+was an earlier form of the probe, with no Arrow path and no JSON, and its memory was taken in the one JVM, so its
+memory figures are not used. Every run's printed lines are in `baseline/`.
+
+### (a) One request
+
+Milliseconds, the median of 7:
+
+| Path | Container, run 1 | run 2 | run 3 | GitHub, run 1 | run 2 | Cores busy |
+|---|---|---|---|---|---|---|
+| over HTTP | 931 | 861 | 879 | 1,014 | 764 | 1.2 to 1.3 |
+| the route in process | 846 | 871 | 852 | 979 | 699 | 1.2 to 1.8 |
+| the raw JDBC read | 546 | 504 | 508 | 593 | 432 | 1.2 to 1.3 |
+| DuckDB's Arrow export | | 79 | 76 | 87 | 64 | 2.2 to 2.6 |
+| the engine alone | 61 | 59 | 62 | 86 | 59 | 3.1 to 3.4 |
+| speed, as the card has it (HTTP over the JDBC read, times 100) | 170 | 170 | 172 | 171 | 176 | |
+| HTTP over DuckDB's Arrow export, times 100 | | 1,090 | 1,146 | 1,159 | 1,176 | |
+
+- **Where a request's time goes** (the container's three runs; GitHub's two in brackets): the engine, about 60 ms,
+  7% (86 and 59 ms, 8%); reading the rows out a getter a cell, 445 to 485 ms more, about half (507 and 373 ms, half);
+  lite's own work on those rows, the batch filled a row at a time and the writer reading it back a cell at a time,
+  300 to 367 ms more, a third to two fifths (386 and 267 ms, 38% and 35%); the server and its socket, 85, -10 and 27
+  ms, inside the spread between runs (35 and 65 ms).
+- **A request is one thread's work:** it keeps 1.2 to 1.3 of the machine's 4 processors busy.
+- **The floor:** DuckDB's own export of the same rows, copied out, is 64 to 87 ms. The request is 11 to 12 times
+  that, in each of the four runs that took it. (`Hand` alone in a JVM of its own, on one connection, in the
+  container, `Hand bench.duckdb 5` with the request's SQL: 154 ms the first read, then 56, 55, 55 and 55 ms,
+  50,513,954 buffer bytes copied out each time. Here each read opens its connection.)
+- **Speed as the card has it** read 170, 170, 172, 171 and 176: the steadiest number here, on every machine.
+
+### (b) Several at once
+
+Four at once, the card's case: the time for all four in ms; the card's ratio (that time over four singles, times 100:
+100 is one at a time, 25 is free); millions of rows a second.
+
+| Path | Container, run 1 | run 2 | run 3 | GitHub, run 1 | run 2 |
+|---|---|---|---|---|---|
+| over HTTP | 1,198; 32; 3.3 | 1,167; 33; 3.4 | 1,169; 33; 3.4 | 2,057; 50; 1.9 | 1,624; 53; 2.5 |
+| the route in process | 1,081; 31; 3.7 | 1,068; 30; 3.7 | 1,075; 31; 3.7 | 1,929; 49; 2.1 | 1,542; 55; 2.6 |
+| the raw JDBC read | 651; 29; 6.1 | 636; 31; 6.3 | 662; 32; 6.0 | 1,257; 52; 3.2 | 1,010; 58; 4.0 |
+| DuckDB's Arrow export | | 185; 58; 21.6 | 194; 63; 20.5 | 242; 69; 16.5 | 195; 75; 20.5 |
+| the engine alone | 204; 83; 19.6 | 203; 86; 19.6 | 203; 81; 19.7 | 288; 83; 13.9 | 214; 90; 18.7 |
+
+The ratio at two and at eight at once (the container's three runs; GitHub's):
+
+| Path | Two at once | Eight at once |
+|---|---|---|
+| over HTTP | 55, 55, 54; 56, 55 | 30, 31, 32; 50, 53 |
+| the raw JDBC read | 50, 66, 56; 56, 56 | 28, 32, 31; 51, 58 |
+| DuckDB's Arrow export | 83, 81; 83, 82 | 59, 57; 66, 71 |
+| the engine alone | 98, 99, 94; 91, 93 | 77, 81, 79; 77, 86 |
+
+With DuckDB held to one thread (`SET threads TO 1` on a connection kept open; another connection read `threads` as
+1): one request, and all of four at once, in ms.
+
+| Path | One: container's runs; GitHub's | Four at once: container's runs; GitHub's |
+|---|---|---|
+| over HTTP | 905, 906, 937; 1,018, 775 | 1,070, 1,031, 1,102; 1,953, 1,555 |
+| the raw JDBC read | 562, 554, 587; 645, 482 | 604, 588, 659; 1,204, 986 |
+| DuckDB's Arrow export | 134, 139; 138, 112 | 156, 169; 217, 176 |
+| the engine alone | 159, 157, 166; 155, 121 | 154, 161, 164; 267, 198 |
+
+- **The server adds nothing to what the machine allows.** At four at once the product reads 32 to 33 in the
+  container and 50 and 53 on GitHub's runner; the raw JDBC read alone, with no server, reads 29 to 32 and 52 and 58.
+  Nothing in the server makes requests wait on one another.
+- **GitHub's 50 is its cores.** Its 4 processors are 2 cores' two threads each. A request is one Java thread's work,
+  so four at once get about two cores' worth (two threads on a core do a little more than one's work), and every
+  path that is one thread's work reads about 50 there: 49 to 58 at four at once across the product, the route in
+  process and the raw JDBC read, and 46 to 51 with DuckDB held to one thread. The card pins the row at 50 and fails
+  it above 57 (50 to 56 in the card's own five runs in this repository, 44 to 50 in the fork's four: step A's entry
+  in `docs/gates/log/`), so on the runner that judges, the gate sits on what the machine allows: in the second run
+  here the raw JDBC read, with no server at all, read 58. Step A's audit found the same from the other side: held to
+  2 processors, the container read 58 to 67.
+- **The row is low today because a request is slow in a way that overlaps.** Most of a request is one Java thread
+  reading and writing cells, and four such threads share four processors well. DuckDB's Arrow export reads 58 to 63 in
+  the container and 69 and 75 on GitHub, and the engine alone 81 to 86 and 83 and 90, because DuckDB already uses
+  every processor for one request. Yet at four at once the export moves 20.5 to 21.6 million rows a second against the
+  product's 3.3 to 3.4 (GitHub: 16.5 and 20.5 against 1.9 and 2.5). **So when step 8 takes the getter read away, this
+  ratio should rise toward the export's own while the product becomes several times faster**: a gate on it would then
+  fail the step it is meant to reward. What says "faster under load" is rows a second at four at once, beside the
+  floor's in the same run.
+- **DuckDB's threads are not what a request waits on.** Held to one thread, one request over HTTP takes the same
+  (905 to 937 ms against 861 to 931) and four at once take less, not more (1,031 to 1,102 ms against 1,167 to
+  1,198; on GitHub 1,953 and 1,555 against 2,057 and 1,624): at four at once DuckDB's threads and the requests' own
+  compete for the same processors.
+- Eight at once read as four do, on both machines: the pool is 8 threads, so none waited.
+
+### (c) The first byte and the run-ahead
+
+The first byte came at 68, 56 and 73 ms, 7%, 6% and 7% of the request (GitHub: 72 and 61 ms, 7% and 8%). The
+run-ahead, the share of the answer's work done while a client that read 1 MB waits: 10%, 9%, 10% (GitHub: 7%, 7%).
+The card pins them at 10 and 25.
+
+### (d) Memory outside the heap
+
+One JVM a case, its heap fixed at 512 MB and touched at its start (`-Xms512m -Xmx512m -XX:+AlwaysPreTouch`), so the
+whole heap is resident throughout and what is resident beyond it is outside the heap: the JVM's own and DuckDB's. One
+request to warm, the resident memory then ("at rest"), and its peak while N run at once, sampled every 5 ms
+(`VmRSS`). The growth from rest to peak, in MB, at one, four and eight at once:
+
+| Path | Container, run 2 | run 3 | GitHub, run 1 | run 2 |
+|---|---|---|---|---|
+| over HTTP | 121, 377, 663 | 120, 398, 688 | 122, 334, 722 | 122, 390, 722 |
+| the raw JDBC read | 112, 372, 680 | 113, 342, 727 | 114, 361, 710 | 114, 381, 710 |
+| the raw JDBC read, results streamed | 74, 258, 502 | 73, 260, 502 | 74, 259, 502 | 74, 260, 501 |
+| DuckDB's Arrow export | 115, 365, 721 | 115, 392, 692 | 114, 354, 734 | 114, 390, 725 |
+
+At rest the process held 612 to 619 MB without the server and 653 to 673 MB with it, 512 MB of it the heap.
+
+- **An answer in flight holds about twice its size outside the heap,** and it is DuckDB's: about 115 MB for this 55
+  MB answer, 83 to 100 MB each at four and eight at once, the same whether the server, the raw JDBC read or the Arrow
+  export takes it. The driver builds the answer whole before its first row (section 6). Eight of these at once are
+  0.7 GB that no heap limit sees and nothing bounds.
+- **Streamed results** (`jdbc_stream_results`, the plan's step 4) lower it by a third here, to 74 MB, because this
+  request sorts and a sort holds its input in the engine either way (section 6, where an unsorted read of 10,000,000
+  rows fell from 718 MB to 294 MB).
+- These figures repeat: within 2 MB at one at once across the four runs that took them, on three machines.
+
+### (e) Lite's JSON
+
+The same request with `"format": "json"`, the median of 5: 1,662 ms in the container's third run, and 1,898 and
+1,507 ms on GitHub; 188, 187 and 197 against the Arrow request's 100; 70,001,216 bytes; **its first byte at 99%, 98%
+and 98% of the request**, 1,647, 1,873 and 1,483 ms in. The answer is built whole and then sent (the plan's step 5).
+
+### (f) `/health` while data requests fill the pool
+
+Alone, `/health` answers in 0 ms at the median and 1 to 2 ms at worst (20 calls a run). With 16 data requests sent
+at once to the pool of 8 threads, asked again every 20 ms until they end:
+
+| | Container, run 1 | run 2 | run 3 | GitHub, run 1 | run 2 |
+|---|---|---|---|---|---|
+| `/health` at worst | 2,704 ms | 4,089 ms | 2,502 ms | 8,523 ms | 7,065 ms |
+| all 16 answered whole in | 4,555 ms | 4,256 ms | 4,978 ms | 9,162 ms | 7,550 ms |
+
+`/health` waits for a thread in the same line as the data requests, and the second eight wait for the first: nothing
+is refused and no wait is bounded. (PR #165's live probe found 24 s with slow readers on the eight threads:
+`PLAN.md`, section 6.)
+
+### (g) The scorecard's own cards, the same day, in the container
+
+`bazel test //core:arrow_scorecard_test //core:arrow_scorecard_heap_test //core:arrow_scorecard_timing_test
+--cache_test_results=no`, 3 of 3 passed: 1,397 bytes of heap allocated a row (pinned 1,398) and 2,570 for every 100
+bytes of the answer (pinned 2,573); 10,000,000 rows, 553,656,128 bytes, whole in a 256 MB heap; the timing card's
+first byte 7, speed 178, concurrent 37, run-ahead 14.
+
+### What the baseline says
+
+- **Speed is step 8's.** Nine tenths of a request is Java work a cell at a time, in the driver's getters and in
+  lite's batch and writer, over an engine that needs 60 ms. The floor, DuckDB's own export copied out, is 11 times
+  faster. The HTTP server and the socket cost nothing that can be measured here, so the transport's step (Jetty) is
+  about safety and should move no time: the server's share (HTTP over the route in process) read 110, 98 and 103 in
+  the container and 103 and 109 on GitHub, and is what step 2 must not move.
+- **The concurrency row measures the machine.** It reads the runner's cores today, and it should rise as the read
+  gets cheaper (the export's own ratio is 58 to 75). What it was pinned for, a server gone back to one request at a
+  time, is a yes-or-no a test can ask without a clock: a second request finishes while the first is held.
+- **Memory outside the heap is unmeasured by the card and unbounded:** twice the answer, an answer in flight.
+- **`/health` waits seconds behind data requests,** and a request beyond the pool waits with no bound and no answer.
+- **JSON sends nothing until all of it is built.**
+
+Not run: any database but DuckDB; a wider or a longer answer on these paths (sections 1 and 6 have 10,000,000 rows on
+the JDBC read alone); a slow reader (PR #165's live probe); a client that leaves (section 8); macOS, Windows, arm64.
+
+## 14. The server choice revalidated: four servers under the same checks (`probes/Bake.java`, 2026-12-12)
+
+**Question** (the user, 2026-12-12): "Can we revalidate our server choice? Should we compare some of most minimal but
+battle tested product java servers? I wonder if there are better choices?", and then: "Why not helidon".
+
+**Why it was owed.** Until here Jetty was the only server run (sections 4, 9, 11, 12); Tomcat's jar was named once,
+"not run". The choice had never been set beside another.
+
+### (a) What each one is, as published
+
+Each candidate's newest release on Maven Central on 2026-12-12, resolved with Maven (`dependency:copy-dependencies`,
+the runtime scope) into a folder of its own: the jars a server needs as run. `servers/closures.txt` lists every jar
+with its size, and each closure's class files' level, read from the jars, at that file's end.
+
+| Server | Release | Jars as run | Size | Class files, the closure's highest | What it is |
+|---|---|---|---|---|---|
+| Jetty's core (`jetty-server`) | 12.1.16 | 5 | 2.4 MB | Java 17 | a server with handlers of its own, no servlet API; `slf4j-api` is the fifth jar |
+| Undertow's core (`undertow-core`) | 2.4.4.Final | 11 | 3.7 MB | Java 17 | a server with handlers of its own; XNIO (2 jars), `jboss-logging`, `jboss-threads`, `wildfly-common`, `wildfly-client-config`, four `smallrye-common` jars |
+| Tomcat embedded (`tomcat-embed-core`) | 11.0.30 | 2 | 3.7 MB | Java 17 | a servlet container; the servlet API is inside the jar; the second jar is 13 KB of annotations |
+| Helidon SE's server (`helidon-webserver`) | 4.5.7 | 34 | 2.9 MB | Java 21 | a server on virtual threads, a request a thread |
+| the same | 27.0.2 | 33 | 3.1 MB | **Java 27** | its current line: does not load on the build's JDK 25 |
+| Netty's HTTP codec (`netty-codec-http`) | 4.2.22.Final | 9 | 3.6 MB | Java 11 (its own jar 8) | a toolkit: channels, an HTTP codec, handlers to compose; no server |
+| Apache HttpCore (`httpcore5`) | 5.5.1 | 1 | 1.0 MB | Java 8 | a toolkit under Apache's HTTP client, with a server bootstrap; no other jar, no logging API |
+| Grizzly (`grizzly-http-server`) | 5.0.3 | 3 | 1.5 MB | Java 21 | GlassFish's server |
+| Vert.x (`vertx-core`) | 5.2.4 | 23 | 10.5 MB | Java 17 (its own jar 11; Jackson's are 17) | an event loop on Netty, with Jackson |
+| the JDK's own (`jdk.httpserver`) | the JDK's | 0 | | | today's: its pool and `WriteStall` are ours (P0) |
+
+### (b) Which were run, and why those
+
+Four were run: Jetty, Undertow, Tomcat and Helidon 4.5.7 (the line that loads on JDK 25). Each is a whole server
+whose limits are settings. The others, read from their jars and not run:
+
+- **Netty and HttpCore are toolkits.** Netty ships a write timeout, an idle state and a bound on a body
+  (`WriteTimeoutHandler`, `IdleStateHandler`, `HttpObjectAggregator`), and HttpCore a server bootstrap and timeouts on
+  reads; neither has routes, a blocking stream over its channel, a limit on some paths, or a stop that waits. Those
+  would be ours to write and to test, which is what this step exists to stop doing.
+- **The JDK's own** is what the product has: section 13's `/health` at 2.5 to 8.5 s behind data requests, and
+  `WriteStall` and the pool, are it.
+- **Grizzly** has an idle timeout, a suspend and a graceful stop (`IdleTimeoutFilter`, `SuspendContext`,
+  `GracefulShutdownRunner`); it was left out, by judgement and not by any measurement here, as the least used of the
+  whole servers outside the application server it comes from. **Vert.x** is 23 jars and an event loop a blocking
+  database read does not belong on.
+
+### (c) The checks
+
+One program (`probes/Bake.java`): seven routes written against a small exchange (a request's method, path, query and
+body; an answer's status, length and stream: step 0's contract in small), and a client on raw sockets. Each server has
+an adapter (`probes/JettySut.java`, `UndertowSut.java`, `TomcatSut.java`, `HelidonSut.java`: 104, 93, 111 and 80
+lines) that sets each limit with classes that server ships; what an adapter had to write itself is said under the
+table. One JVM a check, the build's JDK 25, a 4-processor container, loopback. The settings: 8 threads, 2 requests at
+once on the data routes (`/data/*`), 3 s for a client that takes no bytes, 1 MiB for a body, 10 s to stop. Every line
+printed is in `servers/runs.txt`.
+
+| Check | Jetty 12.1.16 | Undertow 2.4.4 | Tomcat 11.0.30 | Helidon 4.5.7 |
+|---|---|---|---|---|
+| A reader takes 1 KiB and stops; the limit is 3 s | the route's write failed at 3,011 ms | at 3,076 ms with the socket's write timeout; **not in 8 s with its idle timeout alone** | at 3,010 ms | **not in 8 s: no setting bounds a write** (its socket options are a connect and a read timeout) |
+| `/health` meanwhile, at worst | 7 ms | 4 ms | 3 ms | 6 ms |
+| A route computes 8 s before its first byte, the limit 3 s | whole, 200 | whole, 200 | whole, 200 | whole, 200 |
+| A route computes 8 s between two writes | whole | whole | whole | whole |
+| 20 requests at a data route that admits 2, on 8 threads: inside at once | 2 | 2 | 2 | 2 |
+| `/health` meanwhile | 6 ms at worst | 7 ms | **no answer in 3 s**: the 18 that wait each hold a thread | 2 ms (the 18 wait on virtual threads) |
+| the same on 200 threads | | | 2 ms | |
+| A body of 2 MiB, its length stated, the limit 1 MiB | 413 | 413 | **200: read whole** | 413 |
+| the same in chunks | 413 | **the connection closed, no answer** (the route's read throws) | **200: read whole** | 413 |
+| A header of 64 KiB | 431 | 200 (its default is 1 MiB; a setting) | 400 | 400 |
+| Stop with a request in flight | the request whole, then refused; 1.7 s | the same | the same | the same |
+| 8 requests inside native code for 5 s, 4 processors, 16 threads: `/health` | 3 ms at worst | 6 ms | 3 ms | **no answer in 3 s** |
+| those 8 answered in | 5.1 s | 5.1 s | 5.1 s | **10.0 s**: four at a time |
+| the same with the JVM's virtual-thread scheduler given 32 threads | | | | 3 ms; 5.0 s |
+| A client leaves while its route computes: the route is told | no (section 8's watch of the channel is how) | no | no, and a servlet has no listener for it | no, and no listener for it |
+| 524 MB streamed, three times | 274, 248, 142 ms | 302, 260, 272 ms | 525, 516, 456 ms | 571, 424, 411 ms |
+| Start to the first answer | 430 to 470 ms | 310 to 440 ms | 560 to 690 ms | 510 to 640 ms |
+| Classes loaded, the JDK's and the probe's among them | about 2,700 | about 2,500 | about 3,000 | about 3,250 |
+
+How each limit was set:
+
+- **Jetty:** the connector's idle timeout with an idle listener that answers "not idle" (section 9); `QoSHandler` on
+  `/data/*`; `SizeLimitHandler`; `GracefulHandler` and the server's stop timeout.
+- **Undertow:** the socket option `WRITE_TIMEOUT` (XNIO's); `RequestLimitingHandler` under a path prefix;
+  `UndertowOptions.MAX_ENTITY_SIZE`; `GracefulShutdownHandler`. On JDK 25 it printed, once: "sun.misc.Unsafe::
+  invokeCleaner has been called by io.undertow.server.DirectByteBufferDeallocator ... will be removed in a future
+  release".
+- **Tomcat:** the connector's `connectionTimeout`; `SemaphoreValve`, subclassed to choose the paths (its
+  `controlConcurrency` is there for that), which waits on the request's own thread; `maxPostSize`, which bounds a
+  form's parameters and not a body a servlet reads; the service's graceful stop.
+- **Helidon:** `maxPayloadSize`; `shutdownGracePeriod`; its limit is a whole listener's (`concurrencyLimit`), so the
+  adapter holds a `FixedLimit` around the data routes itself. It runs every request on a virtual thread and offers no
+  other. A virtual thread inside native code cannot be parked, so it holds one of the scheduler's threads, as many as
+  the machine has processors by default: the native check is that, and a query in DuckDB's driver is a native call.
+
+### (d) What it says
+
+- **Jetty is the only one that passes every check but the client that leaves, which none of the four passes.** Its
+  limits are classes it ships, with one line of ours: the idle listener that tells a reader that stopped from a route
+  that computes (section 9). It is the smallest of the four whole servers by bytes (5 jars, 2.4 MB); Tomcat is fewer
+  jars.
+- **Undertow is the nearest.** It has the same kinds of setting (a limit that queues without a thread, a body's
+  bound, a stop that waits) and HTTP/2 inside its core jar. Against it: eleven jars under seven project names (Undertow,
+  XNIO, JBoss Logging, JBoss Threads, WildFly Common, WildFly Client Config, SmallRye Common); a body over
+  the limit sent in chunks is a dropped connection, not a 413, unless the route catches the read's failure; its idle
+  timeout is not the setting that cuts a stalled reader; and it calls a JDK internal the JDK says it will remove.
+- **Tomcat is the fewest jars** (one, with 13 KB of annotations) and the same cut of a stalled reader with no
+  listener to write. Against it: the servlet API and its container; the only wait it ships holds a thread, so
+  "control routes always answer" becomes a matter of how many threads (true at 200 until 198 requests wait); no bound
+  on a body; and its one jar is larger than Jetty's five.
+- **Helidon does not fit this workload.** A stalled reader holds its request, and its database, for as long as it
+  likes. Its requests are virtual threads, and eight of them inside native code on four processors stopped `/health`
+  and ran four at a time; the cure is a JVM-wide flag that makes the scheduler a pool of platform threads again. Its
+  current line needs Java 27, and either line is 33 or 34 jars.
+- **None of the four tells a route that its client left while it computes.** Section 8's watch of the connection's
+  channel is the answer for Jetty, which hands the channel over; whether the other three do was not looked for.
+- **Speed is not what chooses.** The slowest moved 524 MB in half a second; section 13 found the server's share of a
+  request too small to measure.
+
+**Answer: Jetty's core stands.** What would change it: a wish for one jar above all (Tomcat, and then the wait and
+the body's bound are ours), or HTTP/2 without three more jars (Undertow).
+
+Not run: TLS and HTTP/2 on any but Jetty (section 12); many connections at once (this is a check of behaviour, not a
+load test); each server's request log; Netty, HttpCore, Grizzly and Vert.x (read from their jars, above); how long
+each project has been run in production, which nothing here measures.
