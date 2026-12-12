@@ -319,7 +319,7 @@ system property`). The provider is about 60 lines over `slf4j-api`'s own helper 
 property names by its name (`loadExplicitlySpecified`); the other route, a `META-INF/services` file read by the JDK's
 `ServiceLoader`, was not run.
 
-## 12. HTTP/2 on the same server (`probes/H2Spike.java`, 2026-12-12)
+## 12. HTTP/2 on the same server (`probes/Http2Spike.java`, 2026-12-12)
 
 **Question** (the user, 2026-12-12): "Does http2 help?  Does everything support that".
 
