@@ -1044,7 +1044,6 @@ public class MongoDb extends AnsiSqlRenderer {
         List<SqlExpr> a = c.args();
         // every function, each by name: MongoDB's operator, an emulation over its operators, or a refusal
         return switch (c.fn()) {
-            // NULLIF(x, y): x, or null where it equals y (the lean SQL's divisor, NullGuards)
             case NULLIF -> writer.append("{\"$cond\": [{\"$eq\": [").expr(a.get(0), 0).append(", ").expr(a.get(1), 0)
                     .append("]}, null, ").expr(a.get(0), 0).append("]}");
             // census J20 (2026-11-18): the one numeric rule, this dialect's full match (AnsiSqlRenderer.isNumeric)

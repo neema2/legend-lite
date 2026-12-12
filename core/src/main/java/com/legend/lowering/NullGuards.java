@@ -79,7 +79,7 @@ final class NullGuards {
                 nulls.add(call.args().get(0));
                 yield true;
             }
-            case SqlExpr.Call call when call.fn() == SqlFn.EQUAL && call.args().size() == 2
+            case SqlExpr.Call call when EqSame.isEquality(call)
                     && (zero(call.args().get(1)) || zero(call.args().get(0))) -> {
                 boolean right = zero(call.args().get(1));
                 zeros.put(call.args().get(right ? 0 : 1), call.args().get(right ? 1 : 0));
