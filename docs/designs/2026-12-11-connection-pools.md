@@ -9,11 +9,10 @@ independent audits' rounds 1 to 6 (PR #217) and the contributor's direction of 2
 library in the core; the core's own code does what it does today, for the library, local runs and tests; the server
 injects a pool built on Apache Commons Pool; a request holds the connection it borrows for its whole run; the wait for a
 busy database is the pool's own, never a lock in front of it; the pool clears no database to make room for another
-(`maxTotal` -1); a kept connection is keyed by what it reaches, never the model, and a declared setup's leftovers are
-cleaned in the plan before the connection goes back; and the page covers every database the server's project path opens,
-the in-memory ones (step 1) and the ones opened per request today (step 2: a server's database, an H2 database the user
-named), but for a file's database, plans that write, `SHARED` and `NAMED`, the system catalog, MongoDB and connections
-that carry a credential. It asks sign-off for both steps.
+(`maxTotal` -1); a kept connection is keyed by what it reaches, never the model; and the page covers every database the
+server's project path opens, the in-memory ones (step 1) and the ones opened per request today (step 2: a server's
+database, an H2 database the user named), but for a file's database, plans that write, `SHARED` and `NAMED`, the system
+catalog, MongoDB and connections that carry a credential. It asks sign-off for both steps.
 
 ## The problem
 
@@ -105,13 +104,6 @@ no change, so the server's plans are not shown to reach them, and they are left 
     allowed"), nor among the forms AGENTS.md invariant 3 and `docs/TOTAL_WALL_START_HERE_2026_11_11.md` §5.5 allow ("and
     no others"), nor G4's "exec runs only the plan's statements". Step 2's PR amends them as a ruling, on the owner's
     word (item 9); without it, step 2 runs with no check;
-  - step 2, in the plan: a target's release, its dialect's session reset, run before its connection goes back (step 2,
-    "Cleaned in the plan"). The owner deleted the plan's release on 2026-11-11 (it dropped the payloads' session tables;
-    "get rid of all the temp table code completely"): census M18 pins its symbols at zero (`ExecutionPlan.Release`,
-    `Cadence.AT_RELEASE`, `PlanSessions.releasing(`), and `DataReleaseTest` asserts that no plan carries one. Step 2's
-    PR brings a release back for a declared setup's leftovers alone, on the owner's word (item 9): M18's row and
-    `DataReleaseTest` move with a dated note naming that ruling, and the plan's version goes from 62 to 63
-    (`PlanJson.VERSION`, the TypeScript runner's and Python's `PLAN_VERSION`, `PlanVersionsAgreeTest`);
   - #171's order: its step 3 (connections per read) follows the pools.
 
 ## The approach (step 1): in-memory databases
@@ -196,30 +188,30 @@ server stops ends there (above).
 
 **It covers what `projectDatabase` opens per request on a server:** a database reached over the network (Postgres,
 MariaDB, MySQL, Trino, an H2 server) and an in-memory H2 database the user named, a connection onto a database that
-lives by its name. A file's database (a connection whose specification is `LocalFile`: DuckDB, SQLite or H2 by a
-file) stays as today, a connection opened for its run: a kept connection would hold the file open after the run, and
-a database that locks its file would keep other processes out. Which is which is read from the connection's
-specification (`LocalFile` against `StaticDatasource` and `Trino`), since both open by a URL (`Opening.Url`). The
-core's keeper for them is today's code (a connection opened for the run, closed with it). The server's module keeps
-them in a second `GenericKeyedObjectPool`, since Commons Pool's per-key settings are a pool's, not a key's, and lends
-slots as step 1 does:
-- **The key is what the connection reaches, never the model:** the URL the connector opens for the connection, the
-  target's session statements, settings, error read-back and transaction, and the identity of the setup each acquisition
-  runs (the target's `PER_ACQUISITION` load, the declared setup, `LoadPlanner.targetLoads`). Not the model's stores or
-  Data rows, which the target's project key carries (`Project.key`, `PlanMaker.target`), nor the connection element's
-  name, which reaches `PlanSessions.projectKey` through `Database.Declared.connection` (`PlanJson.writeHeldDatabase`):
-  so an edit of the model reuses the connections its last edition used. No connection that carries a credential opens
-  today.
+lives by its name. A file's database (a connection whose specification is `LocalFile`: DuckDB, SQLite or H2 by a file)
+stays as today, a connection opened for its run: a kept connection would hold the file open after the run, and a
+database that locks its file would keep other processes out. Which is which is read from the connection's specification:
+`LocalFile` against `StaticDatasource` and `Trino`, all three opened by a URL (`Opening.Url`), and `EmbeddedH2`, the H2
+database the user named, opened by its name (`Opening.Named`). The core's keeper for them is today's code (a connection
+opened for the run, closed with it). The server's module keeps them in a second `GenericKeyedObjectPool`, since Commons
+Pool's per-key settings are a pool's, not a key's, and lends slots as step 1 does:
+- **The key is what the connection reaches, never the model:** the URL the connector opens for the connection (the
+  database's name, for an H2 database the user named), and the target's session statements, settings, error read-back
+  and transaction. Not the model's stores or Data rows, which the target's project key carries (`Project.key`,
+  `PlanMaker.target`), nor the connection element's name, which reaches `PlanSessions.projectKey` through
+  `Database.Declared.connection` (`PlanJson.writeHeldDatabase`): so an edit of the model reuses the connections its last
+  edition used. These targets carry no setup (below), so none is in the key. No connection that carries a credential
+  opens today.
 - **As many slots for a key as its requests use at once** (`maxTotalPerKey` -1, `maxTotal` -1), as today, where the
   server's handler threads bound them: no request waits, and none is cleared.
 - **Kept for reuse, at most 8 a key** (`maxIdlePerKey`: more given back at once are closed), **closed when idle** (10
   minutes, as step 1), and **held by a request for its whole run**, through the same open as step 1. A database server's
   connection limit is the server's, across all its databases and clients (Postgres's `max_connections`, 100 by default;
   MariaDB's and MySQL's `max_connections` too), while each URL on it is its own key (another database name, or one host
-  spelled two ways, is another URL). So the idle connections kept onto one server are at most 8 for each URL, setup and
-  list of session statements used on it in the last 10 minutes, beside those in use: 13 databases on one Postgres read
-  in the last 10 minutes could keep 104, past its default limit, and connects would then fail for every client of that
-  server. The owner sets the 8 against that (item 9).
+  spelled two ways, is another URL). So the idle connections kept onto one server are at most 8 for each URL and list of
+  session statements used on it in the last 10 minutes, beside those in use: 13 databases on one Postgres read in the
+  last 10 minutes could keep 104, past its default limit, and connects would then fail for every client of that server.
+  The owner sets the 8 against that (item 9).
 - **The borrower opens and checks, on its own thread.** A slot lent empty is filled by the borrower with exec's maker;
   a failed open empties it and is that request's answer, as today. A slot that holds a connection given back before is
   checked first by exec (the liveness check, under "It would change"); one that fails is closed and the borrower opens
@@ -228,30 +220,20 @@ slots as step 1 does:
   failure can leave it inside a transaction, holding a raise its reset could not clear (`SessionState`), or partway
   through a result, and the next request must not inherit that. One given back inside a transaction or holding a raise
   is closed too.
-- **Cleaned in the plan before it goes back** (the contributor's direction of 2026-12-12). What a declared setup leaves
-  on a session (a temporary table, a session setting, a prepared statement) is that connection's alone, so the next
-  request lent it would meet it: the setup run again would fail on its own temporary table, or add its rows twice. For a
-  target that carries a declared setup on a database step 2 reaches (a `StaticDatasource`, `Trino` or `EmbeddedH2`
-  specification), the planner writes its dialect's session reset as the target's release, plan data like the session
-  statements; exec runs it at the end of every run on that target, outside its transaction, after its answer is written
-  and before the session goes back, then forgets what it ran on the session (`SessionState`), so the next request runs
-  the session statements and the setup again on a clean session. A release that fails closes its connection: the answer
-  is already written, so it fails no request. A failed run's connection is closed, not released. Which statement resets
-  a session is each dialect's, and step 2 measures it before relying on it: Postgres's `DISCARD ALL` is documented to
-  drop temporary tables, reset settings (lite's own `SET TimeZone` among them, hence the session statements again),
-  deallocate prepared statements and release advisory locks; for MariaDB, MySQL, H2 and Trino the contributor knows no
-  statement that does (not probed), and a target there that carries a setup is opened per run, as today, until a probe
-  shows one.
-- **Where a setup comes from.** Only a `LocalH2` specification declares test data (`ConnectionSpecification.testData`),
-  and a target's setup is drawn from every connection of its runtime (`CsvSeed.declaredSteps`): a server's target
-  carries one only when its runtime also binds a `LocalH2` connection with test data. legend-engine plans statements
-  after its query too (`postExecutionNodes`, `postProcessor.pure`, at the pinned tag), for the temporary tables its own
-  plan makes; whether it resets a declared setup's session was not read.
+- **No setup runs on these connections, and a target that carries one is refused.** A declared setup is a connection's
+  test data, and only a `LocalH2` specification declares it (`ConnectionSpecification.testData`,
+  `CsvSeed.declaredSteps`); a query's runtime binds one connection, the planner refusing two ("the runtime binds [...],
+  different connections: a query runs on one session") and databases of two kinds ("runtime ... mixes databases"); so a
+  target whose specification is `StaticDatasource`, `Trino` or `EmbeddedH2` carries no load. Probed on the core's jars
+  built 2026-12-10 (`Compiler`, `PlanMaker`, `LoadPlanner`, `CsvSeed` and `ConnectionSpecification` unchanged since): a
+  Postgres `Static` target and an H2 server's carry none, a `LocalH2` target carries its setup, and a runtime binding a
+  `Static` connection beside a `LocalH2` one with test data is refused, of one kind or two. Nothing a setup leaves is on
+  a kept connection, then, and nothing needs cleaning before it goes back. Exec refuses by name to lend a kept
+  connection for a target that carries a load: a change that lets a setup reach these databases fails its request, never
+  leaves a setup's tables for the next.
 
-**What a request sees:** the same answers as today, with no connect when a kept connection is lent. A target that
-carries a declared setup is cleaned before its connection goes back, or opened per run where its dialect has no reset,
-so every request's setup runs on a clean session, as today. The invariant: nothing a request leaves on a kept connection
-is read by a later request; step 2 tests it, the setup's leftovers included.
+**What a request sees:** the same answers as today, with no connect when a kept connection is lent. The invariant:
+nothing a request leaves on a kept connection is read by a later request; step 2 tests it.
 
 ## Later, each on its own page (not signed off with this one)
 
@@ -267,8 +249,7 @@ is read by a later request; step 2 tests it, the setup's leftovers included.
 
 - No change in what the core's own path answers: the library, local runs and tests keep today's behaviour, but for the
   one H2 line above.
-- Step 1 changes no plan, the plan format or the goldens. Step 2 adds a target's release, written only for a target that
-  carries a declared setup on a database step 2 reaches, so a golden moves only where one does.
+- No change to plans, the plan format or the goldens, in either step.
 - Not `SHARED` or `NAMED`; not a plan that writes; not a file's database; not the system catalog; not MongoDB, whose
   connector opens its own sessions.
 
@@ -297,16 +278,12 @@ is read by a later request; step 2 tests it, the setup's leftovers included.
   threads and memory once the databases go idle.
 - Step 2, the server's module, on Postgres (`tools/postgres`), MariaDB, MySQL, Trino (`tools/trino`), an H2 server and
   an H2 database the user named: the next request reuses a connection given back; requests at once open as many
-  connections, and none waits; reads of many models, and of many editions of one, on one Postgres with one setup keep at
-  most 8 idle connections; a target with other session statements or another setup is never lent another's connection; a
-  kept connection the database dropped is replaced when lent and the request answers; a connection whose run failed, or
-  given back in a transaction, is closed; on MariaDB and MySQL, one holding a raise its reset could not clear is closed;
-  a failed open reaches its own request; a connection idle past its time is closed; the invariant; a file's database
-  still opened per run. The release: on Postgres, a target whose runtime binds a `LocalH2` connection with test data
-  that makes a temporary table answers the same on three requests in a row on one kept connection, and a release that
-  fails closes its connection after the answer is written; on MariaDB, such a target is opened per run; each dialect's
-  reset is probed for what a setup can leave (a temporary table, a setting, a prepared statement), and the page's list
-  follows the probe.
+  connections, and none waits; reads of many models, and of many editions of one, on one Postgres keep at most 8 idle
+  connections; a target with other session statements is never lent another's connection; a kept connection the database
+  dropped is replaced when lent and the request answers; a connection whose run failed, or given back in a transaction,
+  is closed; on MariaDB and MySQL, one holding a raise its reset could not clear is closed; a failed open reaches its
+  own request; a connection idle past its time is closed; a target that carries a load is refused by name; the
+  invariant; a file's database still opened per run.
 
 ## Tier and landing
 
@@ -314,11 +291,10 @@ xhigh (`core/`, the build). Step 1 is one PR: exec's interface and keeper, the s
 `run-heavy` on its final commit. The guards that move, each with its dated reason in the same change:
 `ServiceLoaderSitesTest`'s `SITES` and `PROVIDERS`; the new closure pin on `//core:server`; `tools/deps`' layer and jar
 lists where they name the new target and jar (`CoreClosureTest` itself should not move: `//core:core` reaches no new
-jar). Step 2 is a second PR, after step 1: the second pool, exec's liveness check, the target's release in the plan and
-exec's run of it, `ProductRun`'s failed run marked before the close, and their tests, with any row of the JDBC census
-the check moves. It amends A3, invariant 3, §5.5 and G4 as a ruling, brings back the release census M18 and
-`DataReleaseTest` pin at zero, and raises the plan's version, so it lands only on the owner's word. This PR lands only
-this page and its records, on the owner's word.
+jar). Step 2 is a second PR, after step 1: the second pool, exec's liveness check and its refusal of a target that
+carries a load, `ProductRun`'s failed run marked before the close, and their tests, with any row of the JDBC census the
+check moves. It amends A3, invariant 3, §5.5 and G4 as a ruling, so it lands only on the owner's word. This PR lands
+only this page and its records, on the owner's word.
 
 ## For the owner to rule
 
@@ -342,8 +318,6 @@ this page and its records, on the owner's word.
 9. Step 2: a connection onto a database opened per request today, kept and reused across requests on the server (a
    file's database left as today); keyed by what it reaches, never the model; at most 8 kept a key, set against each
    server's connection limit, across its databases; a connection whose run failed, or given back in a transaction or
-   holding a raise, closed; a declared setup's leftovers cleaned in the plan before the connection goes back (its
-   dialect's reset, Postgres's `DISCARD ALL`; opened per run where a dialect has none), which brings back the plan's
-   release the owner deleted on 2026-11-11 and moves census M18's row and `DataReleaseTest`; and exec's liveness check,
-   the driver's `Connection.isValid`, as an amendment of the charter's A3, AGENTS.md invariant 3, the total wall's §5.5
-   and G4, or no check and a failed first request on each kept connection after its database restarts.
+   holding a raise, closed; a target that carries a declared setup refused by name, none doing so today; and exec's
+   liveness check, the driver's `Connection.isValid`, as an amendment of the charter's A3, AGENTS.md invariant 3, the
+   total wall's §5.5 and G4, or no check and a failed first request on each kept connection after its database restarts.
