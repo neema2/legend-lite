@@ -729,7 +729,7 @@ pin of `OneEqualityLedgerTest` or `OneSeamLedgerTest` rising, a known red.
 | 5. Every format streamed | | needs step 0 only | |
 | 6. Kept databases, "busy" | | | |
 | 7. The end of an answer | | | |
-| 8. The batch seam, DuckDB by C | 8a: branch `claude/serving-8a-duckdb-c-e5bd31` (fork) | **8a recorded:** `docs/records/serving-path-8a-2026-12-12/RECORD.md` (`HOMEWORK.md` 13), D16 PROPOSED GO on five conditions, with a size for 8b to 8f; the spike's branch is never merged. The rest waits on D16 | 2026-12-12 |
+| 8. The batch seam, DuckDB by C | 8a: #265 | **8a recorded:** `docs/records/serving-path-8a-2026-12-12/RECORD.md` (`HOMEWORK.md` 13), D16 PROPOSED GO on six conditions, with a size for 8b to 8f; the spike's branch is never merged. The rest waits on D16 | 2026-12-12 |
 
 ## 12. Traps already found
 

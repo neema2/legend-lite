@@ -370,11 +370,12 @@ Step 8a's homework and spike are recorded in their own folder, being longer than
 `docs/records/serving-path-8a-2026-12-12/RECORD.md`, with its probes, the guards' objections and the 446 test call
 sites sorted. The spike's branch is `claude/serving-8a-duckdb-c-spike` on the fork `rafaelbey/legend-lite`, never
 merged.
-- With a `java.sql` facade over a copy of the warehouse's binding, the main test targets of every module ran with
-  DuckDB's connector on the C binding: 9,854 tests, 50 of the 314 lane tests that carry DuckDB's jar. All pass but two
-  of core's, which are the tests' own JDBC reads, and the scorecard's two allocation pins (the facade boxes every cell).
-  PCT's five DuckDB suites give the same verdicts on both roads. The record lists the DuckDB lanes not run, the corpus
-  among them.
+- With a `java.sql` facade over a copy of the warehouse's binding, the main test targets of core, the test runner,
+  compatibility, `spec` and `pct` ran with DuckDB's connector on the C binding: 9,854 tests, 50 of the 314 lane tests
+  that carry DuckDB's jar. All pass but two of core's, which are the tests' own JDBC reads, and the scorecard's two
+  allocation pins (the facade boxes every cell). PCT's five DuckDB suites give the same verdicts on both roads. The
+  record lists the DuckDB lanes not run, the corpus among them.
 - Core gives DuckDB no callback (section 10's "to confirm in the plan's 8a"). So, PROPOSED (D17), `AuthenticatedUser`
   stays in the warehouse.
-- Its D16 is PROPOSED GO, on five conditions.
+- Its D16 is PROPOSED GO, on six conditions, two of them choices the design leaves open: what lies under a null slot
+  as the writer frames it, and the tests' `java.sql` facade.

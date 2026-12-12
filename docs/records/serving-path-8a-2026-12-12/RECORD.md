@@ -16,7 +16,8 @@ the same call-site counts.
 - `probes/`: the programs. `CProbe.java` calls the C API through `java.lang.foreign` with nothing but the JDK.
   `JdbcRead.java` reads through JDBC with a getter per cell. `JdbcMeta.java` prints JDBC's metadata and runs the trap.
   `JdbcIsolation.java` asks DuckDB's driver for each isolation level.
-- `sort/sites.csv`: the 446 test call sites of section 3, one row each, with the evidence for the group given.
+- `sort/sites.csv`: the 446 test call sites of section 3, one row each, with the evidence for the group given. Its
+  line numbers are those at `c4513ae8df`.
 - The spike branch, `rafaelbey/legend-lite` `claude/serving-8a-duckdb-c-spike`: `c5663ac517` (variant A) and
   `38b8796bdc` (variant B), on `c4513ae8df`.
 
@@ -25,8 +26,9 @@ is marked **PROPOSED**.
 
 ## The answer in brief
 
-- **D16, go or no-go: GO, PROPOSED, on five conditions** (section 7).
-- **The spike:** the main test targets of every module ran with DuckDB's connector on the C binding, through a
+- **D16, go or no-go: GO, PROPOSED, on six conditions** (section 7).
+- **The spike:** the main test targets of core, the test runner, compatibility, `spec` and `pct` ran with DuckDB's
+  connector on the C binding, through a
   `java.sql` facade over a copy of the warehouse's binding. That is core's 23 package targets and its edge tests, the
   test runner's 11, compatibility's tests at both doors, `spec_tests`, and PCT's ten DuckDB suites: 9,854 tests, 36,374
   of the product's statements on the binding. They are 50 of the 314 lane tests that carry DuckDB's jar; section 5
@@ -184,17 +186,20 @@ at `c4513ae8df` and `df616950b0`.
      - The 25 files that name `jdbc:duckdb` are each moved, or kept only where they share no database with the
        product.
      - The scorecard writes its file through JDBC and closes it before the product opens it, so that stays safe.
-     - `ArrowScorecardTimingTest`'s raw read opens the file while no product session holds it. It may stay on JDBC as
-       the speed reference, or read through the binding.
+     - `ArrowScorecardTimingTest`'s raw read opens the file after the served requests. Whether the product's
+       database on that file is still open then was not measured (in the spike's run, section 5, it may have been).
+       Both only read. The raw read may stay on JDBC as the speed reference, or read through the binding.
   4. **8e adds a guard** that no product class opens `jdbc:duckdb`, as the plan says. `duckdb_jdbc` leaves the
      product's driver list and stays in tests only for the cases in 3.
 - **Counts for the ways:**
-  - **The test-only facade (PROPOSED):** test code changes at the 10 sites of group (c), at the 2 classes the spike
-    failed, and in the backends: `DuckDbBackend`, `InProcessBackend`, `TestSessions`, and wherever `TestBackends.of`
-    reads `getMetaData()`. The 436 other sites stay as they are:
+  - **The test-only facade (PROPOSED, and the owner's to rule under D16):** test code changes at the 10 sites of group
+    (c), at the 2 classes the spike failed (unless the facade matches JDBC's carriers there, section 7), and in the
+    backends: `DuckDbBackend`, `InProcessBackend`, `TestSessions`, and wherever `TestBackends.of` reads `getMetaData()`.
+    The 436 other sites stay as they are:
     - 360 are in test classes that ran on the facade and passed, and 20 in helpers those tests use (`Lean` 9,
       `PlanCases` 4, `PctBackend` 3, `DeliveryFixtures` 2, `LaneFloor`, `Program`). For these 380, "no change" is
-      shown.
+      shown with the product itself reading through the facade. 8e's arrangement (the product on its own
+      `Statements`, `TestSessions.over` taking the facade apart) was not built, so for it this is projected.
     - 56 are in suites not run here: 37 in test classes (`TsIslandTest` 12, the other timeseries and parity suites,
       `MinimalCorpusTest` 3, PostgreSQL's and MongoDB's own) and 19 in their helpers (the stress suites 12, `ChannelB`
       2, `ResolvedSql` 2, `SqlStressOnPostgres` 2, `MinimalCorpus`). For these 56 it is projected.
@@ -224,8 +229,11 @@ at `c4513ae8df` and `df616950b0`.
     name, with no reflection and no proxy.
   - Per test class, at exit, it prints the binding's opens, the product's statements on the binding, the product's
     statements on a DuckDB JDBC connection, and the rows read.
-  - The library is core's own 1.5.6.0, taken out of `@duckdb_jdbc` by the warehouse's `jar_entry`, and passed as
-    `-Dlegend.duckdb.library=$(rlocationpath ...)` with `--enable-native-access=ALL-UNNAMED`.
+  - The library is core's own 1.5.6.0, taken out of `@duckdb_jdbc` by the warehouse's `jar_entry`. Core's 22 package
+    targets and the two scorecard targets get it as `-Dlegend.duckdb.library=$(rlocationpath ...)`, with
+    `--enable-native-access=ALL-UNNAMED`, from the spike's `core/BUILD.bazel`. Every other target run here (core's root,
+    edge and timing targets, the test runner, compatibility, `spec`, `pct`) got the same file, taken out of the same
+    jar, by an absolute path through `--jvmopt`.
   - Queries stream (the deprecated call).
 - **Variant A, `c5663ac517`** (`-Dlegend.duckc=true`): the product's own openings go through the binding. These are
   `Sessions.open` of a `jdbc:duckdb:` URL (a file), `Sessions.openHeld` (an in-memory database) and
@@ -297,12 +305,12 @@ and `//compatibility/test-runner:guardrails` on variant B, with the binding's co
 **The timing scorecard** (`//core:arrow_scorecard_timing_test`, alone, `--local_test_jobs=1`, one run each; the same
 1,000,000 rows served over HTTP from a DuckDB file):
 
-| Row | JDBC (main's code) | Variant A | Gate |
+| Row | JDBC (main's code) | Variant A | Pin, and the limit that gates it on Linux x86-64 only (reported on macOS) |
 |---|---|---|---|
-| `arrow.first_byte_x100` | 2 | 5 | 10 or less |
-| `arrow.speed_x100` | 130 | **57** | reported (P2's target: 130 or less) |
-| `arrow.concurrent_x100` | 33 | 28 | 50 or less |
-| `arrow.run_ahead_x100` | 4 | 3 | 25 or less |
+| `arrow.first_byte_x100` | 2 | 5 | pin 10, limit 12 |
+| `arrow.speed_x100` | 130 | **57** | no pin: reported (P2's target: 130 or less) |
+| `arrow.concurrent_x100` | 33 | 28 | pin 50, limit 57 |
+| `arrow.run_ahead_x100` | 4 | 3 | pin 25, limit 27 |
 
 - `speed_x100` is the served answer's time over the test's raw read, times 100. The raw read is a getter per cell
   through DuckDB's JDBC in both runs (`TestBackends.platformFile` uses `DriverManager`). So on the binding, the
@@ -310,8 +318,9 @@ and `//compatibility/test-runner:guardrails` on variant B, with the binding's co
   through the facade's boxed values and today's row seam.
 - One run each on macOS arm64. Timing rows gate on Linux x86-64 only, and their spread between runs is wide
   (`PLAN.md` section 6). So these figures are a direction, not a measurement to pin.
-- In that run the product's file and the raw read's file were two engines on one file, as section 4 measured. Both
-  only read, so it did no harm.
+- In that run the raw read's DuckDB (JDBC's copy) and the product's (the binding's) were two engines whenever both
+  had the file open, as section 4 measured. Whether the product's was still open during the raw read was not
+  measured. Both only read.
 
 **PCT on the binding** (variant B; `//pct:pct_duckdb_<suite>`, each run once with the binding and once without, on the
 spike's code; the default door):
@@ -363,7 +372,11 @@ them ran above, and these 264 did not:
 - The corpus's workspaces open their root with `DriverManager.getConnection("jdbc:duckdb:")` and the rest by
   `duplicate()` and `unwrap` (`DuckDbBackend`), so the corpus would stay on JDBC until 8e moves them. That is read from
   the code, not run.
-- Everything else in the table can run on the spike's variant B now, as the suites above did.
+- The lanes of the table's Bazel targets can run on the spike's variant B now, as the suites above did, with the
+  flags and the library's path through `--jvmopt`. That is read, not run. The apps and servers start the server
+  through their own launchers (`query-store/test/lite-server.ts` spawns it, for one), which `--jvmopt` does not reach:
+  each would need the flags added to its launcher. The guards are D17's evidence, not a condition: they object to the
+  binding inside the judged jars by design.
 
 ## 6. What P1's spikes gave, reused or measured again
 
@@ -412,7 +425,7 @@ P1's records are on `rafaelbey/legend-lite` `claude/arrow-p1-spikes` (`docs/reco
 
 ## 7. The decisions, each PROPOSED
 
-**D16, go or no-go: GO, on five conditions.**
+**D16, go or no-go: GO, on six conditions.**
 - **The evidence for going:**
   - Correctness: every target section 5 lists as run passes on the binding, with core's own decode unchanged, save two
     of core's tests that read through JDBC themselves and the scorecard's allocation pins (condition 1).
@@ -427,18 +440,34 @@ P1's records are on `rafaelbey/legend-lite` `claude/arrow-p1-spikes` (`docs/reco
 - **The conditions:**
   1. **8b and 8d land before 8e.** Read through today's row seam, the spike's facade allocated 28% more on the
      scorecard. The gain needs 8b's batch seam and 8d's buffers.
-  2. **8d zeroes what lies under null slots** before any buffer is framed, with a planted dirty buffer as its test.
+  2. **8d writes zeros where a null slot's bytes would go,** with a planted dirty buffer as its test. This departs
+     from the design's text ("`ArrowWriter` frames them as they are"), so it is the owner's to rule here. Three ways:
+     - zero DuckDB's buffers in place, against the Arrow C data interface (a consumer "SHOULD consider the exported
+       data ... to be immutable");
+     - copy each buffer and zero the copy, whose allocation is what step 8's proof pins falling;
+     - **PROPOSED:** the writer writes zeros in place of each null's bytes as it frames, reading the validity bitmap,
+       with no copy and no change to DuckDB's buffers. A null carries no value, so the zeros are how the answer is
+       written, never what it is (tenet 2 of the six). Its cost was not measured: 8d measures it on the scorecard.
   3. **The streaming calls are accepted as deprecated,** watched at every DuckDB bump, with step 4's memory row as the
      guard. DuckDB has no other streamed route: materialized, the peak is 716-722 MB.
   4. **The transactions take section 1's way (2),** the plan's declared statements, with the snapshot's level checked
      against DuckDB's one (SERIALIZABLE refused, as today). The keyword read is settled the same way: it becomes plan
-     data or goes. If the owner prefers way (1), the driver's verbs are read as
-     within A3. If the owner reads them as a fourth act, 8e changes A3 first.
-  5. **The DuckDB lanes not run here run green on the binding.** PCT's channel B and door parity, core's parity,
-     timeseries and stress suites, and the regenerated goldens (section 5's table) need nothing 8b to 8e builds, so
-     they run on the spike's variant B before 8b starts. The corpus can run only once 8e moves its workspaces.
+     data or goes. If the owner prefers way (1), the driver's verbs are read as within A3. If the owner reads them as
+     a fourth act, 8e changes A3 first.
+  5. **Every lane of section 5's "not run" table runs green on the binding,** but the guards (D17's evidence). That
+     is PCT's channel B and door parity, core's parity, timeseries and stress suites, the regenerated goldens, the
+     other databases' lanes, and the apps and servers (their launchers given the flags). They need nothing 8b to 8e
+     builds, so they run on the spike's variant B before 8b starts. The corpus can run only once 8e moves its
+     workspaces.
+  6. **The test-only `java.sql` facade is accepted** as how the tests keep their JDBC connection after 8e (section 4).
+     On the spike it is about 2,060 lines (`DuckCJdbc` 1,419, `DuckCStubs` 645). It decodes DuckDB's answers into Java
+     values for the tests' own reads only, never for the product's. Against the design's "no second route, no new
+     reader", the owner rules it. The alternative is section 4's second way (the tests on a session handle): 118 sites
+     rewritten, and the helpers behind 186 more. PROPOSED too: the facade matches JDBC's carriers where the two failing
+     classes need them (`java.sql.Timestamp` from `getObject` on a TIMESTAMP, and `DatabaseMetaData.getColumns`), so
+     core's tests pass unchanged, as the design's proof asks.
 - **What would turn it to no-go:** one of those lanes showing on the binding a difference the suites run here did not,
-  or the owner refusing the deprecated streaming call.
+  the owner refusing the deprecated streaming call, or the owner refusing both the facade and section 4's second way.
 
 **D17, where the binding lives: as the plan recommends.**
 - The moved module stays outside the judged jars, with a narrow ArchUnit rule of its own: `java.lang.foreign` and
