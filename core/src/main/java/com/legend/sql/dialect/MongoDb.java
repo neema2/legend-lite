@@ -1284,7 +1284,7 @@ public class MongoDb extends AnsiSqlRenderer {
             // a Float's full-precision text: the pipeline's own $toString (1e+20, 2: numberText's javadoc), never
             // laid out
             case FLOAT_FULL_TEXT -> MongoJson.op1(writer, "$toString", a.get(0));
-            case DATETIME_TO_TEXT, DATETIME_CANON_TEXT, CELL_TEXT ->
+            case DATETIME_TO_TEXT, DATETIME_CANON_TEXT, CELL_TEXT, ERF ->
                     throw expandedFirst(c);
             // ---- raising
             case ERROR -> raise(writer, a);

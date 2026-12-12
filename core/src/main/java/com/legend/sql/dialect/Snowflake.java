@@ -1513,7 +1513,7 @@ public class Snowflake extends AnsiSqlRenderer {
             case FLOAT_TO_TEXT -> floatToText(writer, a.get(0));
             // a Float's full-precision text: Snowflake's own casts, never laid out (floatFullText)
             case FLOAT_FULL_TEXT -> floatFullText(writer, a.get(0));
-            case DATETIME_TO_TEXT, DATETIME_CANON_TEXT, CELL_TEXT ->
+            case ERF, DATETIME_TO_TEXT, DATETIME_CANON_TEXT, CELL_TEXT ->
                     throw expandedFirst(c);
             // the hooks: this dialect's own (or the base's refusal)
             case ROUND -> roundHalfEven(writer, c.args());

@@ -419,7 +419,7 @@ public final class SqlTyping {
                     // says UBIGINT — the CEILING lesson again: rules
                     // describe what WE deliver, not the raw builtin.
                     HASH -> T_BIGINT;
-            case SQRT, CBRT, EXP, LN, LOG10, POW, PI, SIN, COS, TAN, ASIN, RANDOM,
+            case SQRT, CBRT, EXP, LN, LOG10, POW, PI, ERF, SIN, COS, TAN, ASIN, RANDOM,
                     ACOS, ACOS_IN_DOMAIN, ASIN_IN_DOMAIN, ATAN, ATAN2, SINH, COSH, TANH, COT, RADIANS,
                     DEGREES, DIVIDE, JARO_WINKLER, CAST_FLOAT -> T_DOUBLE;
             case TODAY, MAKE_DATE -> T_DATE;
