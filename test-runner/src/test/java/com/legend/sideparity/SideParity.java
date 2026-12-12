@@ -64,8 +64,9 @@ import java.util.regex.Pattern;
  * <p>Planning only: it opens no session and sends nothing. It judges nothing: a side that is not
  * {@link Verdict#IDENTICAL} is a measurement, never a failure.
  *
- * <p>Its limits. An assert inside a branch or a function is not read, nor is one that is neither judged at the edge
- * nor of a {@link NativeFn.Verdict} family (an {@code assertError}). A side the host judge splits further before it
+ * <p>Its limits. An assert inside a branch or a lambda is not read. One inside a function is read only where the
+ * typed body has it at a statement's root. One that is neither judged at the edge nor of a {@link NativeFn.Verdict}
+ * family (an {@code assertError}) is not read. A side the host judge splits further before it
  * reads it (the two operands of a condition's {@code ==}) is measured whole. A statement is matched by its text
  * alone and looked for anywhere in the test plan, so two plans that send the same text to different targets, or at
  * different sides, count as the same statement. A side the product answers with a value its plan wrote is compared
@@ -92,10 +93,11 @@ public final class SideParity {
         DIFFERENT,
         /**
          * The product sends no statement for the side: its plan wrote the value (a String or a Boolean the program
-         * wrote, or one the compiler folded an expression to), and the test plan holds the same value, written.
+         * wrote, or one the compiler folded an expression to), and the assert's own verdict holds the same value,
+         * written.
          */
         CONSTANT_IDENTICAL,
-        /** The product's plan wrote the side's value and the test plan holds no such written value. */
+        /** The product's plan wrote the side's value and the assert's own verdict holds no such written value. */
         CONSTANT_DIFFERENT,
         /** The product's plan for the side answers nothing. Not compared. */
         NO_ANSWER,

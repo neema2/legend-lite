@@ -25,7 +25,9 @@ would send for the same expression as a query?
 `com.legend.sideparity.SideParity` (`test-runner/src/test/java`). A side is an argument of an assert that stands at a
 statement's root of a test body, without its failure message. An assert a compatibility door hands to its edge (most
 of the corpus's asserts of SQL text and of rows, `TypedJudgedAtEdge`) has two kinds of side: what the assert compares
-(the expected text the door wrote), and what the edge reads at the verdict (the rows), marked "carried".
+(mostly the expected text the door wrote; 101 of the 1,730 on DuckDB and of the 1,691 on H2 are statements, 94 of
+`assertEquals` and 7 of `assertSameSQL`, every one IDENTICAL), and what the edge reads at the verdict (the rows),
+marked "carried".
 
 1. The whole body is planned as the test door plans it (`TestExecution.planBody`). Every statement the test plan
    holds is collected: each `statement` field of its written form.
@@ -113,15 +115,18 @@ IDENTICAL, 733 DIFFERENT, 23 PRODUCT_REFUSES; H2 4,054, of which 3,371, 660 and 
 For 99 of the 106 the test plan holds no statement that even starts as the product's does. They part two ways.
 
 **68 sides in 31 tests: one statement of the judge's for the whole assert.** The test reads those asserts' sides
-through one statement the host judge writes (`testplan.HostSideBatch`), in which the product's expression is one
-column; every one of the 31 test plans holds it. `collection::tests::put::testPut_emptyMap`, side 0:
+through one statement the host judge writes (`testplan.HostSideBatch`); every one of the 31 test plans holds it. For
+40 of the 68 sides the product's expression is one column of it, by its text; for the others (the sides of instances,
+`testFindInstance` and the like) the column is the judge's own form of the value.
+`collection::tests::put::testPut_emptyMap`, side 0:
 
 - the product: `SELECT map_from_entries([{'first': 'key1', 'second': 1}]) AS value`
 - the test: `WITH __bs0 AS MATERIALIZED (SELECT 0 AS __ix, 1 AS __rn, map_from_entries([{'first': 'key1', 'second':
   1}]) AS __h0_0, CAST(NULL AS MAP(VARCHAR, BIGINT)) AS __h1_0) SELECT ... UNION ALL SELECT 1 AS __ix, ...`
 
-**31 sides in 19 tests: the test sends nothing at all, and the product would send a statement.** The whole test plan
-holds no statement.
+**31 sides in 19 tests: the test plan holds no statement of the body's own, and the product would send one.** (What
+is counted is a statement or a load of the body. The statements that set a session up, which every plan holds, are
+not counted, and whether they are sent for such a body was not read.)
 
 - 13 tests of a function on an empty list (`drop` 4, `take` 4, `zip` 3, `slice` 1, `first` 1), each one `assertEmpty`.
   `collection::tests::drop::testDropOneOnEmptyList`: the product sends
@@ -134,8 +139,8 @@ holds no statement.
   is already `Decided`, held, written when the test was planned. These 6 are the PCT test plans that hold a `Decided`
   judgment.
 
-In these 19 tests the answer is already in the test's plan when it is planned, and the database is never asked; the
-product would ask it. Why each is planned so was not read.
+In these 19 tests the answer is already in the test's plan when it is planned, and the database is asked nothing
+of the body's; the product would ask it. Why each is planned so was not read.
 
 These three kinds of value are the sides `HostSides.writable` keeps from the product's planner (the census of
 2026-12-06, `docs/records/test-vs-product-census-2026-12-06/CENSUS.md`, H6 and F1, counted there by body with print
@@ -185,8 +190,11 @@ There are two kinds of side.
 - **A fold.** The compiler answers the expression itself, before planning, under the fold rule
   (`docs/decisions/folds-and-error-records.md`). On PCT, by the expression's root: `and` 23, `or` 21, `not` 19,
   `equal` 12, `match` 11, `eq` 9, `in` 8, `at` 6, each of `<`, `<=`, `>`, `>=` 6, `isEmpty` 5, `isNotEmpty` 5,
-  `first` 2, `last` 2, and 8 others. On the corpus, 134 are an equality of two SQL texts (`assertSqlEquals`), the
-  test's expected text and the text the test-data generator wrote, and 3 are variables.
+  `first` 2, `last` 2, and 8 others. On the corpus, 134 are one check of two sizes: `assert($columnNames->size() ==
+  $columnValues->size(), ...)` in upstream's helper `createRowIdentifier`
+  (`core_relational/relational/testDataGeneration/testDataGeneration.pure`), over two written lists, one row for each
+  call of the helper, in 49 tests; and 3 are variables. (`assertSqlEquals`'s own assert is not among the measure's
+  rows: see "What it does not measure".)
 
 ### The tests that send nothing to the database at all
 
@@ -217,8 +225,10 @@ holds a statement.
 - 1 on DuckDB and 2 on H2 whose rows side the product's planner refuses.
 
 Another 18 corpus tests have every side a value both plans wrote and still send statements: the test-data
-generator's tests. Their asserts fold; the one test plan read (`testAlloyTestDatGenForNestedViews`) holds set-up
-statements and the statements of an assert inside a function.
+generator's `alloy` tests. The only asserts the measure reads in them are `createRowIdentifier`'s check of two sizes
+(51 rows), which folds. In the one test plan read (`testAlloyTestDatGenForNestedViews`) that check is the plan's
+first verdict, its message is held 4 times for the body's 4 calls, and the plan holds no verdict for the test's own
+`assertTestData`.
 
 ### The corpus: one shape is most of it
 
@@ -273,14 +283,20 @@ only where its let is a statement of the body, and which let these read was not 
 
 ## What it does not measure
 
-- An assert inside a branch or a function.
+- An assert inside a branch or a lambda, and some asserts inside functions. Which rule of the compiler decides
+  that a function's assert reaches the body's root was not read; what was seen: on each lane 196 measured sides are
+  of asserts inside functions (the 134 of `createRowIdentifier`, and 62 `assertSameElements` sides in 31 tests that
+  call `assertTestData`), and `assertSqlEquals`'s own assert has no row though the test plan holds its verdict and
+  sends both its texts as statements (`testDataGeneration::tests::testSimpleTwoTable`).
 - An assert that is neither judged at the edge nor one of the verdict functions (`NativeFn.Verdict`): an
   `assertError` gives no side. A body with no other assert at its root is one NO_SIDE row.
 - For a side the product answers with a statement: whether the test sends that statement for that side. The
   statement is looked for anywhere in the test plan, so the same text sent for another side or at another step
   counts. Only a value the product's plan wrote is compared at the assert's own verdict.
-- The assert's own verdict is found by its place among the plan's verdicts and its arm's name. No side of these runs
-  was left without one; a body whose plan orders its verdicts otherwise would be misread.
+- The assert's own verdict is found by its place among the plan's verdicts and its arm's name. No constant side of
+  these runs was left without one (the 62 `assertSameElements` sides above have no verdict of that arm: the plan's
+  arm is `assert`; the product refuses each, so no count changes); a body whose plan orders its verdicts otherwise
+  would be misread.
 - The statement the test sends at a let that runs an `execute(...)`: the product has no statement of its own to
   compare it with. The sides that read the run are compared.
 - A side the host judge splits further before it reads it: it is measured whole.
@@ -349,7 +365,15 @@ The second independent audit, of `91cfeec8`, found two statements of this record
    and never the rows its edge reads. It now reads them (1,750 sides on DuckDB, 1,711 on H2), and the bodies that send
    nothing are counted directly: 22 and 23.
 
-Also corrected: the 26 sides of `sqlRemoveFormatting` (25 was written); that only one of an `assertSqlEquals`'s two
-texts is the test-data generator's; that `assert($f->eval(|3 < 4))` is the first of six asserts; and the counts by
+Also corrected: the 26 sides of `sqlRemoveFormatting` (25 was written); that `assert($f->eval(|3 < 4))` is the first
+of six asserts; and the counts by
 cause of the corpus's differing sides, whose sorting rule is now stated (393 and 365 were written for the first row's
 compared sides, by a rule not written down).
+
+The third independent audit, of `a53b71a6`, found one more false: **"On the corpus, 134 are an equality of two SQL
+texts (`assertSqlEquals`)"**, which the correction above had only narrowed. They are `createRowIdentifier`'s check of
+two sizes, and `assertSqlEquals`'s own assert is not read by the measure at all. With it: "An assert inside a branch
+or a function is not read" (196 sides a lane are of asserts inside functions); "sends nothing at all" and "the
+database is never asked" (what is measured is no statement of the body's own); and three statements made of all of a
+group that hold for part of it (the batch statement's column, the compared sides of an edge-judged assert, the
+verdict found for every side). No count changed.
