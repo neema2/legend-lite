@@ -47,8 +47,25 @@ class LetSharingTest extends AbstractDatabaseTest {
             }
             """;
 
+    /** A function GENERIC over relations (its body typed into each call, Overloads' expansion) whose let is read
+     *  twice: each row joined to its table's total (2026-12-12; the shape of the timeseries library's exponential
+     *  average, whose block totals join back onto the rows they total). */
+    private static final String GENERIC = """
+            ###Pure
+            function test::withTotal<T,V,O>(t: Relation<T>[1], value: ColSpec<V⊆T>[1], out: ColSpec<O>[1]): Relation<T+O>[1]
+            {
+              let b = $t->extend(~[k:r|1, v:r|$r->read($value)]);
+              $b->join($b->groupBy(~[k], ~tt:x|$x.v:y|$y->plus())->rename(~k, ~tk),
+                       meta::pure::functions::relation::JoinKind.INNER, {a, c|$a.k == $c.tk})
+                ->without(~[k, v, tk])->rename(~tt, $out);
+            }
+            """;
+
     private static final String PEOPLE =
             "#>{store::PersonDatabase.T_PERSON}#->select(~[ID, AGE_VAL])";
+
+    /** The table itself, a read never shared (SharedRelations: no larger than a reference to it). */
+    private static final String TABLE = "#>{store::PersonDatabase.T_PERSON}#";
 
     @BeforeEach
     void setUp() throws SQLException {
@@ -65,7 +82,7 @@ class LetSharingTest extends AbstractDatabaseTest {
 
     @Override
     protected String getCompletePureModelWithRuntime() {
-        return super.getCompletePureModelWithRuntime() + "\n" + FUNCTIONS + "\n" + UNIONED;
+        return super.getCompletePureModelWithRuntime() + "\n" + FUNCTIONS + "\n" + UNIONED + "\n" + GENERIC;
     }
 
     private static int count(String sql, String pattern) {
@@ -106,6 +123,39 @@ class LetSharingTest extends AbstractDatabaseTest {
         assertEquals(List.of(List.of(1, 30), List.of(2, 28), List.of(3, 45)),
                 result.rows().stream().map(r -> List.of(((Number) r.get(0)).intValue(),
                         ((Number) r.get(1)).intValue())).toList());
+    }
+
+    @Test
+    @DisplayName("a let read twice in a function generic over relations is one common table expression: its body is"
+            + " typed into the call, the let bound once")
+    void aGenericFunctionsLetReadTwiceIsWrittenOnce() throws SQLException {
+        // until 2026-12-12 the expansion spliced the let's source at each read, so each read was typed, inlined and
+        // written apart: the table read twice, no common table expression
+        String q = "test::withTotal(" + TABLE + ", ~AGE_VAL, ~TOTAL)->select(~[ID, AGE_VAL, TOTAL])"
+                + "->sort(ascending(~ID))->from(test::TestRuntime)";
+        String sql = generateSql(q);
+        assertEquals(1, tableReads(sql), sql);
+        assertEquals(1, count(sql, "__let\\d+\\s+AS\\s*\\("), sql);
+        var result = executeRelation(q);
+        assertEquals(List.of(List.of(1, 30, 103), List.of(2, 28, 103), List.of(3, 45, 103)),
+                result.rows().stream().map(r -> List.of(((Number) r.get(0)).intValue(),
+                        ((Number) r.get(1)).intValue(), ((Number) r.get(2)).intValue())).toList());
+    }
+
+    @Test
+    @DisplayName("a generic function's let read twice, the function called three deep: one table read, not eight")
+    void aGenericFunctionsNestedCallsStayLinear() throws SQLException {
+        String q = "test::withTotal(test::withTotal(test::withTotal(" + TABLE + ", ~AGE_VAL, ~T1), ~AGE_VAL, ~T2),"
+                + " ~T1, ~T3)->select(~[ID, AGE_VAL, T1, T2, T3])->sort(ascending(~ID))->from(test::TestRuntime)";
+        String sql = generateSql(q);
+        assertEquals(1, tableReads(sql), sql);
+        assertEquals(3, count(sql, "__let\\d+\\s+AS\\s*\\("), sql);
+        var result = executeRelation(q);
+        assertEquals(List.of(List.of(1, 30, 103, 103, 309), List.of(2, 28, 103, 103, 309),
+                        List.of(3, 45, 103, 103, 309)),
+                result.rows().stream().map(r -> List.of(((Number) r.get(0)).intValue(),
+                        ((Number) r.get(1)).intValue(), ((Number) r.get(2)).intValue(),
+                        ((Number) r.get(3)).intValue(), ((Number) r.get(4)).intValue())).toList());
     }
 
     @Test

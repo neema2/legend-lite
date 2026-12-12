@@ -361,9 +361,15 @@ final class Overloads {
                     + chosen.qualifiedName() + "' cannot be inlined: it expands within itself more than "
                     + MAX_NESTED_EXPANSIONS + " deep (" + key + ")");
         }
+        // A TABLE A LET NAMES, READ MORE THAN ONCE (2026-12-12): Pure's let binds one value. Spliced at each read, the
+        // body's table was typed, inlined and written once per read -- the exponential average's block totals joined
+        // back onto the rows they total wrote the rows' query twice, and three stacked averages compounded it. Such a
+        // let -- its value a call every function of its name and arity declares a table -- stays a statement through
+        // the passes below and is bound once (typedWithLets); every other let is spliced, so its reads fold as before.
+        java.util.Set<String> readTwice = SourceSubst.letsReadTwice(chosen.body().orElseThrow(), this::declaresATable);
         LambdaFunction folded = SourceSubst.inlineLets(
                 new LambdaFunction(List.of(),
-                        chosen.body().orElseThrow()));
+                        chosen.body().orElseThrow()), readTwice);
         if (folded == null) {
             throw new TypeInferenceException("NormalizeRequired function '"
                     + chosen.qualifiedName()
@@ -403,7 +409,8 @@ final class Overloads {
         // `filter(r:TDSRow[1]|…)`) must never be captured by the splice.
         // and a function generic over relations renames the columns its body makes for its own use, before the
         // call's arguments are in it (ColumnHygiene; the user, 2026-10-27)
-        ValueSpecification own = alpha.apply(folded.body().get(0));
+        // (a body with lets kept passes as its lambda of statements: each pass walks a lambda's lets)
+        ValueSpecification own = alpha.apply(readTwice.isEmpty() ? folded.body().get(0) : folded);
         boolean generic = RelationGenerics.of(chosen);
         ColumnHygiene.Renamed hygienic = generic
                 ? columns.apply(own, chosen.returnType(), takenColumns(af, a))
@@ -411,7 +418,9 @@ final class Overloads {
         ValueSpecification body = SourceSubst.substitute(hygienic.body(), subst);
         normalizing.push(key);
         try {
-            TypedSpec typed = t.withPretyped(typedArgs, () -> synth(new StaticFold(t, env).fold(body), env));
+            TypedSpec typed = t.withPretyped(typedArgs, () -> readTwice.isEmpty()
+                    ? synth(new StaticFold(t, env).fold(body), env)
+                    : typedWithLets((LambdaFunction) body, env));
             if (generic) {
                 holdToDeclared(chosen, a.out(), typed);
             }
@@ -425,6 +434,54 @@ final class Overloads {
         } finally {
             normalizing.pop();
         }
+    }
+
+    /** Whether every function {@code call} may be, of its arity, declares a table as its answer: a let of its value is a
+     *  table, whatever the call's arguments (SourceSubst.letsReadTwice). */
+    private boolean declaresATable(AppliedFunction call) {
+        List<TypedFunction> may = functionCandidates(call).stream()
+                .filter(f -> f.parameters().size() == call.parameters().size()).toList();
+        return !may.isEmpty() && may.stream().allMatch(f -> Type.isRelation(f.returnType()));
+    }
+
+    /**
+     * An expanded body whose tables a let names and the body reads more than once were kept
+     * ({@link SourceSubst#letsReadTwice}), typed in {@code env}: each such let's value folded and typed once, on its
+     * own, as Pure types a let, and bound to its name, the rest typed with the name in scope --
+     * {@code {b | rest}->eval(value)}, the binding the inliner substitutes by reference
+     * ({@code UserCallInliner.reduceEval}), so the one table stands at each read and the planner writes it once
+     * ({@code lowering.SharedRelations}).
+     */
+    private TypedSpec typedWithLets(LambdaFunction body, Env env) {
+        List<ValueSpecification> statements = body.body();
+        List<String> names = new ArrayList<>();
+        List<TypedSpec> values = new ArrayList<>();
+        Env scope = env;
+        for (ValueSpecification statement : statements.subList(0, statements.size() - 1)) {
+            CString name = SourceSubst.letName(statement);
+            if (name == null) {
+                throw new IllegalStateException("typer bug: a kept let's statement is no longer a let: " + statement);
+            }
+            TypedSpec value = synth(new StaticFold(t, scope).fold(((AppliedFunction) statement).parameters().get(1)),
+                    scope);
+            if (!Type.isRelation(value.info().type())) {
+                throw new IllegalStateException("typer bug: the let '" + name.value() + "', a call every function of"
+                        + " its name declares a table, typed " + value.info().type().typeName());
+            }
+            names.add(name.value());
+            values.add(value);
+            scope = scope.with(name.value(), value.info());
+        }
+        TypedSpec typed = synth(new StaticFold(t, scope).fold(statements.get(statements.size() - 1)), scope);
+        for (int i = names.size() - 1; i >= 0; i--) {
+            TypedSpec value = values.get(i);
+            typed = new com.legend.compiler.spec.typed.TypedEval(new TypedLambda(List.of(names.get(i)), List.of(typed),
+                    ExprType.one(new Type.FunctionType(
+                            List.of(new Type.Param(value.info().type(), value.info().multiplicity())),
+                            new Type.Param(typed.info().type(), typed.info().multiplicity())))),
+                    List.of(value), typed.info());
+        }
+        return typed;
     }
 
     /** {@code e} in the names the user wrote (stage B's B1, 2026-11-20; the one error model, BE, 2026-11-21): an error

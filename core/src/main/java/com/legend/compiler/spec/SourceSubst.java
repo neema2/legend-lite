@@ -61,6 +61,54 @@ public final class SourceSubst {
                 List.of(substitute(lam.body().get(lam.body().size() - 1), env)));
     }
 
+    /** {@link #inlineLets}, but the lets {@code keep} names stay statements, their values with the other lets inlined
+     *  ({@code [let k = v; ...; final]}); as {@link #inlineLets} where it names none. Null as there. */
+    static @com.legend.base.Nullable LambdaFunction inlineLets(LambdaFunction lam, java.util.Set<String> keep) {
+        if (keep.isEmpty()) {
+            return inlineLets(lam);
+        }
+        Map<String, ValueSpecification> env = new LinkedHashMap<>();
+        List<ValueSpecification> statements = new java.util.ArrayList<>();
+        for (int i = 0; i < lam.body().size() - 1; i++) {
+            CString name = letName(lam.body().get(i));
+            if (name == null) {
+                return null;
+            }
+            AppliedFunction let = (AppliedFunction) lam.body().get(i);
+            ValueSpecification value = substitute(let.parameters().get(1), env);
+            if (keep.contains(name.value())) {
+                statements.add(let.withParameters(List.of(let.parameters().get(0), value)));
+            } else {
+                env.put(name.value(), value);
+            }
+        }
+        statements.add(substitute(lam.body().get(lam.body().size() - 1), env));
+        return new LambdaFunction(lam.parameters(), statements);
+    }
+
+    /** The lets of {@code body} ({@code [let*, final]}) whose value is a call {@code kept} takes and which the statements
+     *  after them read more than once: where the body is inlined into its call, each is a value to bind once rather than
+     *  splice at each read (Overloads' expansion of a function generic over relations). None where a statement before
+     *  the last is no let, or a name is bound twice. */
+    static java.util.Set<String> letsReadTwice(List<ValueSpecification> body,
+            java.util.function.Predicate<AppliedFunction> kept) {
+        java.util.Set<String> out = new java.util.LinkedHashSet<>();
+        java.util.Set<String> names = new java.util.HashSet<>();
+        for (int i = 0; i < body.size() - 1; i++) {
+            CString name = letName(body.get(i));
+            if (name == null || !names.add(name.value())) {
+                return java.util.Set.of();
+            }
+            int[] uses = {0, 0};
+            usesOf(name.value(), body.subList(i + 1, body.size()), 0, uses);
+            if (uses[0] > 1 && ((AppliedFunction) body.get(i)).parameters().get(1) instanceof AppliedFunction call
+                    && kept.test(call)) {
+                out.add(name.value());
+            }
+        }
+        return out;
+    }
+
     /** The source nodes whose objects the let splice gives more than one evaluation where Pure's let names one
      *  (docs/OBJECT_IDENTITY_2026_10_20.md §4.4), by identity: the constructions and calls in the value of a let of
      *  {@code lam}'s body read inside a nested lambda (a use there is evaluated once per the inner lambda's elements),
