@@ -130,7 +130,7 @@ and a `filter` over a spelled list in an inlined function decide their condition
 
 - PCT: no test's verdict changes. Corpus (DuckDB): 172 bodies refused, 5 more than today (four of
   `toPostgresModel`'s tests leave `getDynaFunctionConverterMap` uninlined, one a class query under an `eval`): two
-  demand sites are not all of them. Not pursued further.
+  demand sites are not all of them. Taken further in S8.
 
 **S3. "Or only what the query itself writes."** The same, but only where the inliner is in no inlined function
 (`stack.isEmpty()`); inside one, everything folds as today.
@@ -197,13 +197,58 @@ The 13 `assertEmpty` tests of a function on an empty list then send the product'
 (`SELECT UNNEST(list_filter(NULL, x -> x IS NOT NULL)) AS value`) and still pass. On the corpus one side moves (one
 more IDENTICAL, one fewer DIFFERENT). The corpus's verdicts were not run.
 
+**S8. "A fold may be covering for something the product cannot do."** The user, 2026-12-12, of the draft: "The thing
+I didn't like is if the folds are compensating for product / compiler deficiency". Two checks.
+
+*What the 123 fold.* The 123 are the corpus bodies that stop planning on DuckDB when every fold of a native call is
+off (S1). A temporary log of every such fold that fires, by test, with whether its operands and result are all values
+a statement can carry, and one test read from each group in upstream's source:
+
+| The 123, by what stops them | Tests | Where | The folds they need | Over |
+|---|---|---|---|---|
+| A class query under a `map` | 47 | the model-join mapping tests | `toOne` and `==` on the store's connection, found in the runtime by the test's set-up helper | model objects |
+| A class query under a property read | 58 | the test-data generator's tests (44), 14 others | `toOne` of the generator's result and of a spelled object; `zip` of spelled names and values into its input | model objects, pairs |
+| An `if` whose arms are objects of different classes | 8 | the Postgres model's translator | `==`, `in`, `and`, `contains` on spelled names | plain values, deciding which object is built |
+| An `if` between class queries; an undecided `instanceOf` | 9 | the SQL printer's debug tests | the same, as the printer walks a spelled SQL tree | plain values, deciding the walk |
+| A helper left uninlined | 1 | a semi-structured test | `get` of a function from a spelled map | a function |
+
+- 106 of the 123 need no fold over plain values: with those alone off they plan (184 refused, the 17 others). What
+  they fold is a model object or a pair: the connection a runtime holds for a store, one object taken from a list of
+  one, a field the program spelled. Nothing there is data, and no database could be asked.
+- The other 17 are two of upstream's programs that walk a spelled tree of objects and build another (the SQL
+  printer, the Postgres model's translator). A comparison of two spelled names decides which object comes next. With
+  the compiler deciding such a comparison only where a choice asks (S2's two places), 12 of the 17 plan; the 5 left are
+  the translator's: 4 look a converter function up in a map by a spelled name (`getDynaFunctionConverterMap`), a third
+  place of choice the spike did not have, and 1 leaves a class query under an `eval`. *Not spiked:* that place.
+- So in none of the 123 is a fold standing in for a statement the database should have been sent.
+
+*Where a fold does cover a gap.* Found by sending the call and reading what breaks for a reason other than a choice
+the compiler must make:
+
+| The fold | What it hides | How found |
+|---|---|---|
+| The size check of two spelled lists in `createRowIdentifier` (15 corpus tests on H2) | Lite's H2 dialect writes no list filter: "LIST_FILTER reached a dialect without a list encoding". The same gap refuses 13 other corpus tests on H2 today, and the dialect's missing list forms refuse 136 in all that DuckDB plans | S3 on H2; again with S2's rule on H2: 306 refused to 321, the same 15, nothing else |
+| `toOne` in `letFn::testLetWithParam` (1 PCT test) | The database judge's cast of an `Any`-typed String | S1 |
+
+- S3's rule ("inside a function, fold as today", and "the query's own must follow a lifted statement") would have kept
+  the first hidden: the 15 are why S3's test had to follow a lifted statement at all.
+- With S2's rule (a call over plain values is sent wherever it is written; the compiler decides one only where a
+  choice asks) there is no test of position, and no fold is left that could hide a gap: PCT, no verdict moves, the
+  same pins as S3; the corpus on DuckDB, the 5 above; the corpus on H2, the 15 above.
+- Across the corpus on DuckDB the log counted folds of plain values inside functions in 2,248 of the 2,613 bodies
+  (`isEmpty`, `==`, `contains`, `assert` most of all): the helpers' plumbing. Under S2's rule the corpus still plans
+  but for the 5, and the sides that fold fall from 137 to 3.
+
 ## 6. What the spikes say together
 
 - The compare-only folds are needed where the corpus's library code must choose between things no statement can
   carry. No test in either suite needs the compiler to answer a call over plain values that the query itself writes.
 - Leaving those calls to the database moves no PCT verdict, brings the tests of `and`, `or`, `not`, `isEmpty` and the
   inequalities to the database, and shows one defect a fold was hiding.
-- "The query's own" must follow a statement lifted out of a function, or H2 loses 15 bodies.
+- A rule by position ("the query's own") must follow a statement lifted out of a function, or H2 loses 15 bodies; and
+  those 15 are a fold hiding a gap of the H2 dialect (S8). A rule by need (S2) has no such test and hides nothing: it
+  costs one more place of choice (5 bodies) and the H2 dialect's list filter (15 bodies).
+- In none of the 123 bodies that need folds is a fold standing in for the database (S8).
 - The test planner folds more than the product does, and need not.
 - Two folds do more than their ruling allows (the schema fold in a data position, S5; the strip, S6) and one has no
   ruling (Floats in the resolver, S4).
@@ -211,6 +256,8 @@ more IDENTICAL, one fewer DIFFERENT). The corpus's verdicts were not run.
 ## 7. What was not checked
 
 - The corpus's verdicts under any spike: the corpus runs here planned only.
+- The third place of choice (a function looked up by a spelled name), and what it takes for the H2 dialect to write
+  the list filter.
 - Any database but DuckDB (PCT) and DuckDB and H2 (corpus planning).
 - Every `SqlExpr` literal the lowering builds: row 18 may be longer.
 - Rows 15, 16, 17, 19, 20 and 21 of the inventory were not re-read by the author.
