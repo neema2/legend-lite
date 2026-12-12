@@ -155,7 +155,7 @@ class LowerRelationDuckDbTest {
         // reads the expression by its own name, and the database stops the recursion
         String sql = sqlOf("#TDS{n\n1\n}#->meta::legend::lite::recurse(r|$r->filter(x|$x.n < 5)"
                 + "->project(~[n:x|$x.n + 1]))->sort(~n->ascending())");
-        assertTrue(sql.contains("WITH RECURSIVE __walk0 AS ("), sql);
+        assertTrue(sql.contains("WITH RECURSIVE __WALK0 AS ("), sql);
         assertTrue(sql.contains("UNION ALL"), sql);
         assertEquals(List.of("1", "2", "3", "4", "5"), exec(sql), sql);
     }

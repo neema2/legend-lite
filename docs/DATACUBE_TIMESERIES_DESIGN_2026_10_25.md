@@ -271,8 +271,9 @@ over the series' own rows does.
   `exponential_volatility`, `exponential_spread_volatility`, `macd`, `smoothed_moving_average`, and RSI now Wilder's,
   as gs-quant's). Each is a recursion, `y = beta·y[-1] + (1 - beta)·x` (pandas `ewm(adjust=False)`). A window frame
   cannot recurse -- its reducer must be an aggregate: the planner refuses a `fold` there ("aggregate reduce must be a
-  native reducer call"), so a recursive form would be a core compiler change of its own, and the databases' recursive
-  queries are not reachable from a relation's Pure. So the DATABASE computes the recursion's CLOSED FORM: `y_t =
+  native reducer call"). So the DATABASE computes the recursion's CLOSED FORM (since 2026-12-11 `ewmaClosed`, every
+  word's; the recursion itself is `ewmaRecursive`, through lite's own `recurse`, a `WITH RECURSIVE`, which no word calls:
+  quadratic per line on Postgres and ClickHouse, docs/designs/2026-12-11-ts-exponential-averages-recursive.md): `y_t =
   (1 - beta)·Σ beta^(t-i)·x'_i`, `x'_0 = x_0 / (1 - beta)`, summed in blocks of W values (W the fewest with `beta^W`
   under 2^-60, so `beta^-pos` stays under 2^60 in a double): a running sum within a block, the block before carried in
   whole -- its total a window over the block, read at this block's first value as the value before it (a lag over the
@@ -413,8 +414,9 @@ of the first date shown, `valueAt`'s), and the multi-step windows (`zscores`, `w
 `bollingerBandsPeriod` over a calendar one, each nesting `overPeriod`'s statistics, whose output columns are the
 body's own by hygiene), and the self-joins (`percentiles` and `quantile` -- a median its 0.5th -- over the rows back,
 `percentilesPeriod` and `quantilePeriod` over a calendar period, each the line joined to itself on its window, and
-`quantileOfLine`, one aggregate a line), and the exponentials (`ewmaFrom`, the recursion's closed form in blocks,
-the database's; `ewma`, `ewmStd`, Wilder's `smoothedMean`, `ewmaSpan`, `macd`, `rsi`, `exponentialVolatility`,
+`quantileOfLine`, one aggregate a line), and the exponentials (`ewmaClosed`, the recursion's closed form in blocks,
+the database's; `ewmaRecursive`, the recursion itself, which no word calls (2026-12-11); `ewma`, `ewmStd`, Wilder's
+`smoothedMean`, `ewmaSpan`, `macd`, `rsi`, `exponentialVolatility`,
 `exponentialSpreadVolatility` over it -- every exponential average the tile draws, an ATR's and a Keltner channel's
 among them), and the technicals over a row's fixed roles (`trueRange`, `atr`, `stochastic`, `keltnerChannels`,
 `donchianChannels` and its `...Period` form, `obv`, `vwap`), the row maths (`log`, `exp`, `sqrt`, `abs`, `power`,

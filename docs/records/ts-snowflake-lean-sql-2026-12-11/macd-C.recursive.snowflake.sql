@@ -1,0 +1,10 @@
+WITH RECURSIVE a AS (
+  SELECT date, close AS x, ROW_NUMBER() OVER (ORDER BY date) - 1 AS k
+  FROM GALLERY_PRICES WHERE symbol = 'SPX' AND date IS NOT NULL AND close IS NOT NULL
+), r (k, date, em, en, sg) AS (
+  SELECT k, date, CAST(x AS DOUBLE), CAST(x AS DOUBLE), CAST(0.0 AS DOUBLE) FROM a WHERE k = 0
+  UNION ALL
+  SELECT a.k, a.date, 0.8461538461538461 * r.em + 0.15384615384615385 * a.x, 0.9259259259259259 * r.en + 0.07407407407407407 * a.x, 0.8 * r.sg + 0.19999999999999996 * ((0.8461538461538461 * r.em + 0.15384615384615385 * a.x) - (0.9259259259259259 * r.en + 0.07407407407407407 * a.x))
+  FROM r JOIN a ON a.k = r.k + 1
+)
+SELECT date, (em - en) - sg AS ts_value FROM r ORDER BY date

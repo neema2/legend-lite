@@ -35,6 +35,8 @@ import re
 import sys
 
 EFFORTS = ("low", "medium", "high", "xhigh", "max")
+# each tier's effort: the most a change of those paths needs; a smaller change takes less (the merge flow, amended
+# 2026-12-12: an audit proportional to its change)
 EFFORT = {0: "medium", 1: "high", 2: "xhigh"}
 
 _TIER2_DIRS = ("core/", ".github/", "gates/", "tools/", "third_party/",
@@ -112,7 +114,7 @@ def main(argv):
     for p in argv:
         print("%d %s" % (tier(p, named, watch, archunit), p))
     t = pr_tier(argv, named, watch, archunit)
-    print("tier %d (audit effort %s)" % (t, EFFORT[t]))
+    print("tier %d (audit effort up to %s)" % (t, EFFORT[t]))
     return 0
 
 
