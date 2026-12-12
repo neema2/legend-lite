@@ -1112,9 +1112,24 @@ class OneSeamScoreboardTest {
             // request. The JDK's server made this call unseen until step 0; it is written since as a call of
             // Transport.Handler, which the server answers with a class of its own (LegendHttpServer$Entry) and not a
             // method reference, so that it is read here
-            "com.legend.server.LegendHttpServer$Routes <- com.legend.server.JdkHttpTransport#<init>"
+            // (2026-12-12, the serving path's step 2: the caller is the Jetty module's handler, JettyTransport$Routes,
+            // since JdkHttpTransport is deleted; the row is the same call from its new writer)
+            "com.legend.server.LegendHttpServer$Routes <- com.legend.server.jetty.JettyTransport$Routes#handle"
                     + " -> com.legend.server.Transport$Handler.handle,"
-                    + " entering com.legend.server.LegendHttpServer$Entry#handle");
+                    + " entering com.legend.server.LegendHttpServer$Entry#handle",
+            // 2026-12-12, the serving path's step 2 (the user, "1 - option a"): the transport's module starts the
+            // server. The JVM made this call, into LegendHttpServer.main, unseen until step 2; the module's main
+            // makes it since, into the core's entry, LegendHttpServer.launch. One row for each hook type launch
+            // reaches: which doors a server serves (Mount, MountProvider) and their routes (Routes)
+            "com.legend.server.LegendHttpServer$Mount <- com.legend.server.jetty.Main#main"
+                    + " -> com.legend.server.LegendHttpServer.launch,"
+                    + " entering com.legend.server.LegendHttpServer#launch",
+            "com.legend.server.LegendHttpServer$Routes <- com.legend.server.jetty.Main#main"
+                    + " -> com.legend.server.LegendHttpServer.launch,"
+                    + " entering com.legend.server.LegendHttpServer#launch",
+            "com.legend.server.MountProvider <- com.legend.server.jetty.Main#main"
+                    + " -> com.legend.server.LegendHttpServer.launch,"
+                    + " entering com.legend.server.LegendHttpServer#launch");
 
     /** What is wrong with the door's entries: each pinned row no call matched, and each that is no call from the
      *  product into a door's own class; empty when the list is exact. */
@@ -1648,8 +1663,12 @@ class OneSeamScoreboardTest {
             // 44 -> 42 (2026-12-06, PlanStyle deleted, the user's "agree on b - lets delete the code"; a shrink): the
             // styled overloads of Execution#run and #runOnProjectDatabases, each a caller of the writer, deleted
             Map.entry("com.legend.result.ResultSink", c(42, 42, 42, 0, 42, 0, 0)),
-            Map.entry("com.legend.server.LegendHttpServer$Mount", c(1, 1, 1, 0, 0, 1, 2)),
-            Map.entry("com.legend.server.LegendHttpServer$Routes", c(3, 3, 3, 0, 0, 3, 2)),
+            // ways in 2 -> 1, both rows (2026-12-12, the serving path's step 2): the edge's own main is deleted, and
+            // with it its call of LegendHttpServer.serve; a server is started by the transport's module, whose call
+            // of LegendHttpServer.launch is one of the door's named entries (DOOR_ENTRIES; the user, 2026-12-12,
+            // "1 - option a"), so no counted way in. The one left is the edge's loopback server
+            Map.entry("com.legend.server.LegendHttpServer$Mount", c(1, 1, 1, 0, 0, 1, 1)),
+            Map.entry("com.legend.server.LegendHttpServer$Routes", c(3, 3, 3, 0, 0, 3, 1)),
             Map.entry("com.legend.server.LiteV1Api$Models", c(7, 7, 7, 1, 0, 3, 3)),
             Map.entry("com.legend.server.LiteV1Api$Runner", c(0, 0, 0, 0, 0, 0, 0)),
             Map.entry("com.legend.server.LiteV1Planning$Runner", c(2, 2, 2, 1, 0, 0, 0)),
@@ -1751,7 +1770,13 @@ class OneSeamScoreboardTest {
             // the rows' history before it is the guard's branch's (claude/build-guard-f4703r, build-5.md), the
             // changes on main in docs/records/build-guard-pin-2026-12-06/BUILD.md
             Map.entry("AFTER_INLINING", 0),
-            Map.entry("DOOR_INPUT", 5),
+            // 5 -> 4 (2026-12-12, the serving path's step 2). The way in that went is the edge's own main
+            // (EdgeServer#main -> LegendHttpServer.serve), deleted: one module starts every server. What starts it
+            // now, the module's main calling LegendHttpServer.launch, is the door's named entry and no counted way
+            // in (DOOR_ENTRIES). The raw total did not fall with it, so this is a drop the entry's label decides, the
+            // user's word: "1 - option a", 2026-12-12, of the option put to them (the calls by which a server is
+            // started and handed each request are the door's entry, listed by name, every other call still counted)
+            Map.entry("DOOR_INPUT", 4),
             Map.entry("HARNESS", 9));
 
     /** M4: the "what am I" methods of the hook types, at the raw level (target: none but the edition rows' own, the
@@ -2458,7 +2483,8 @@ class OneSeamScoreboardTest {
         assertEquals(pairs(plain.counted().get(HOOK)), pairs(named.counted().get(HOOK)),
                 "a named entry moved the calls from outside the place");
         assertEquals(plain.ends(), named.ends(), "the chain no longer ends at the step, which a call on no row reaches");
-        assertEquals(plain.raw().get(WRITER), named.raw().get(WRITER), "a named entry moved another hook type's count");
+        assertEquals(pairs(plain.raw().get(WRITER)), pairs(named.raw().get(WRITER)),
+                "a named entry moved another hook type's count");
         // the same call, another method of the place; the same call, another hook type: neither is met
         String elsewhere = HOOK + " <- " + call + ", entering " + STEP + "#<init>";
         String another = WRITER + " <- " + call + ", entering " + STEP + "#step";
