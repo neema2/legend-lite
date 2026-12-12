@@ -10,7 +10,7 @@ less those that carry the last audit forward: each commit by `git show <commit>`
 2026-12-11), unless that audit failed, when every one of them is read); `{earlier}` the links to the earlier audits'
 reports on the PR, or "none"; `{tier}`; `{design}` (`docs/designs/....md`, `docs/decisions/....md` for a ruling, which
 is its own design, or "none claimed: <kind>", the kind one of fix, test, refactor, revert, bump, docs); `{effort}` the
-effort the author runs the auditor at, the tier's. The record line's `<...>` are the auditor's to fill.
+effort the author runs the auditor at, proportional to the change and at most the tier's. The record line's `<...>` are the auditor's to fill.
 
 ---
 
@@ -35,6 +35,9 @@ ruling, or a big refactor needs a signed-off design, and its absence is must-fix
 
 **The tier.** It is the highest tier of the PR's paths (the merge flow's section 4; `tools/ci/tiers.py` once the
 second PR lands). Raise it if the change is riskier than its paths say; never lower it.
+
+**The effort.** The author sized it to the change, at most the tier's (the merge flow, amended 2026-12-12). If the
+change needed more, that is a must-fix: name the effort it needs.
 
 **Do not** edit, push, label, comment on or merge anything.
 

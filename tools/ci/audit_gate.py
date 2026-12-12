@@ -9,8 +9,9 @@ and the user's approving review):
 - a comment by an owner or member of the repository, or by the PR's own author (the merge flow, amended 2026-12-11),
   starts with the record line `independent-audit sha=<head> tier=<n> effort=<e> verdict=pass design=<design>` (the
   last record for the head decides), where the tier is at least the paths' (tools/ci/tiers.py, with the AGENTS.md and
-  shrink_only.py the PR would land, and the text of each Java test it changes, at its head and its base), the effort at
-  least that tier's, and the design either `none:` with a known kind, or a file in docs/designs/ or docs/decisions/ at
+  shrink_only.py the PR would land, and the text of each Java test it changes, at its head and its base), the effort
+  one tiers.EFFORTS names (proportional to the change, at most the tier's: the merge flow, amended 2026-12-12; the
+  auditor holds it to the change, the gate does not), and the design either `none:` with a known kind, or a file in docs/designs/ or docs/decisions/ at
   the PR's head holding a sign-off line (`**Signed off:** the user, <date>` and the user's quoted words);
 - with no record for the head, such a record for an earlier commit of the PR carries forward (the merge flow, amended
   2026-12-11: "an audit carries forward"; carry): the nearest one on the head's first-parent line, when every commit
@@ -84,8 +85,8 @@ def judge_record(rec, paths_tier, read_file):
         return "tier %d is below the paths' tier %d" % (rec["tier"], paths_tier)
     if rec["tier"] not in tiers.EFFORT:
         return "no tier %d" % rec["tier"]
-    if not tiers.effort_at_least(rec["effort"], tiers.EFFORT[rec["tier"]]):
-        return "effort %s is below tier %d's %s" % (rec["effort"], rec["tier"], tiers.EFFORT[rec["tier"]])
+    if rec["effort"] not in tiers.EFFORTS:
+        return "no effort %s" % rec["effort"]
     design = rec["design"]
     if design.startswith("none:"):
         return None if design[5:] in KINDS else "no design kind %r" % design[5:]
